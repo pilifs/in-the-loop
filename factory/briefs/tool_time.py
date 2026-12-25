@@ -17,9 +17,11 @@ What it counts:
   A batch costs the time its calls cover, once, and that time goes to the category of the call
   that finished last, the one the agent was waiting for. A call over two hours (a question left
   overnight, a session suspended) is left out.
-- A call is put in the first category its command matches (CATEGORIES). A call that only reads
-  or waits on the output of a command started in the background (its task id, its output file, or
-  a file it redirected to) counts as waiting on that command's category.
+- A call is put in the first category its command matches (CATEGORIES). Whether it is a test run or
+  a wait on the job queue at all is decided as for a turn's split (session_costs.call_kind), so
+  reading a test file is no test run, and `python3 factory test run`, `change check` and `job wait`
+  count. A call that only reads or waits on the output of a command started in the background (its
+  task id, its output file, or a file it redirected to) counts as waiting on that command's category.
 - Cargo's own timings come from the output a cargo test call kept: `Running X` followed by
   `test result: ... finished in Ns` gives a binary's time, `Finished ... in Ns` the compile time.
   Output cut by `grep` or `tail` keeps only some of them, so per-binary numbers are a sample.
@@ -50,6 +52,8 @@ ROOT = Path(__file__).resolve().parents[2]
 CACHE = Path.home() / ".cache" / "llm-traces" / "logs"
 LONG_MS = 2 * 3600_000
 
+OTHER_TESTS = "factory or project tests"   # python3 factory, validate_example.py, default_run.py, Maven and Gradle
+JOBS = "job waits"                         # a wait on the job queue or a look at it
 # (category, pattern over a Bash command), first match wins. Order matters: an integration script
 # runs cargo test, and `cargo test && sync.py commit` is a test run.
 CATEGORIES = [
@@ -60,9 +64,12 @@ CATEGORIES = [
     ("benchmark inline", r"\bbenchmark/run\.py\b"),
     ("cargo build", r"\bcargo\s+(?:\+\S+\s+)?(?:build|check|clippy|run|doc)\b"),
     ("python tests", r"\btest_\w+\.py\b|\bunittest\b|\bpytest\b"),
+    (OTHER_TESTS, ""),
     ("build.py", r"\bbuild\.py\b"),
     ("sync.py", r"\bsync\.py\b"),
+    (JOBS, ""),
 ]
+KINDS = {"python tests": "tests", OTHER_TESTS: "tests", JOBS: "jobs"}   # these also need this answer of session_costs.call_kind
 NON_BASH = {"AskUserQuestion": "asking the user", "Agent": "subagents", "Task": "subagents"}
 WAIT = "waiting on background "
 OTHER = "other"
@@ -160,10 +167,12 @@ def read_jsonl(data: bytes) -> list[dict]:
 
 
 def classify(name: str, inp: dict) -> str:
+    from factory.briefs import session_costs
     if name != "Bash":
         return NON_BASH.get(name, OTHER)
     command = inp.get("command") or ""
-    return next((cat for cat, pattern in CATEGORIES if re.search(pattern, command)), OTHER)
+    kind = session_costs.call_kind(name, command)
+    return next((cat for cat, pattern in CATEGORIES if kind == KINDS.get(cat, kind) and re.search(pattern, command)), OTHER)
 
 
 def _redirects(command: str) -> set[str]:
@@ -209,7 +218,7 @@ def read_calls(entries: list[dict]) -> list[dict]:
                     continue
                 call["end"], call["text"] = metrics._ms(ts), _text(b.get("content"))
                 inp = call["input"]
-                if call["category"] == OTHER and background:
+                if call["category"] in (OTHER, JOBS) and background:   # a loop on a result file may wait on one of these
                     said = json.dumps(inp)
                     for names, category in reversed(background):
                         if any(n in said for n in names):
@@ -437,19 +446,20 @@ def markdown(a: dict, missing: list[str], top: int = 15) -> str:
 
 # --------------------------------------------------------------------------- one turn's split, after the fact
 
-TEST_CATEGORIES = ("integration check", "cargo test", "python tests")
+# What a call that reads a background command's output waits on, for the split.
+WAITS = {WAIT + category: kind for category, kind in {"integration check": "tests", "cargo test": "tests", **KINDS}.items()}
 
 
 def split_calls(calls: list[dict]) -> list[dict]:
     """read_calls' calls as session_costs.split_of reads them (seconds, with each call's kind for the split). A
-    call that only waits on a test run started in the background is a test's time; Codex's `wait` on a running
-    command is a sleep, which split_of counts with what the turn last looked at."""
+    call that only waits on a test run or a job wait started in the background is that one's time; Codex's `wait` on a
+    running command is a sleep, which split_of counts with what the turn last looked at."""
     from factory.briefs import session_costs
     rows = []
     for c in calls:
         kind = "sleep" if c["name"] == "wait" else session_costs.call_kind(c["name"], c["input"].get("command"))
-        if kind == "other" and c["category"].startswith(WAIT) and c["category"].removeprefix(WAIT) in TEST_CATEGORIES:
-            kind = "tests"
+        if kind in ("other", "jobs"):   # a loop on a result file looks like a job wait, whatever writes that file
+            kind = WAITS.get(c["category"], kind)
         rows.append({"kind": kind, "start": c["start"] / 1000, "end": c["end"] / 1000})
     return rows
 

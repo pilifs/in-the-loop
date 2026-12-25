@@ -54,6 +54,10 @@ an open pairs round keep both workspaces" on do that. They came after those name
 - If the journal or an assignment can't be read, or somebody joins at each of three attempts to read them, the owner is unknown and
   every workspace is kept. Who is active is read at one moment, together with whether anybody has joined since the list.
 
+`PairOwners` and `OwnersInTheAudit` show this in quick tests on a stand-in journal. `PairOwnersInTheRealJournal` lets two made-up agents
+join and close in a journal of their own. It is one of the slower tests, and passed on both versions of the change. The quick run for
+them is in [the results of the next change](dlc-07-tool-time-results.md#checks-and-stopping-point). No real journal was read.
+
 Between two rounds a workspace has no owner there. The names of the queue are compared with the workspace's name only. If `jj` has
 forgotten a workspace whose folder isn't called after it, the queue's claim isn't recognized.
 

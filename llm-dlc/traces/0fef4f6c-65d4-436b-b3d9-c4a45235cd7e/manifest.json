@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2026-12-25T18:10:53.259Z",
-  "duration_seconds": 209647,
+  "ended": "2026-12-25T18:14:38.192Z",
+  "duration_seconds": 209872,
   "stats": {
     "turns": 64,
-    "api_calls": 1240,
-    "tool_calls": 1695,
+    "api_calls": 1246,
+    "tool_calls": 1703,
     "tool_errors": 28,
     "compactions": 11,
     "peak_context_tokens": 567004,
     "usage": {
-      "input_tokens": 2604,
-      "output_tokens": 1930201,
-      "cache_read_input_tokens": 401275812,
-      "cache_creation_input_tokens": 6820443
+      "input_tokens": 2616,
+      "output_tokens": 1948339,
+      "cache_read_input_tokens": 404177606,
+      "cache_creation_input_tokens": 6852593
     }
   },
   "tools": {
-    "Bash": 1658,
+    "Bash": 1666,
     "TaskStop": 13,
     "ToolSearch": 9,
     "Skill": 4,
@@ -203,24 +203,24 @@
     {
       "index": 11,
       "started": "2026-12-25T15:23:13.030Z",
-      "ended": "2026-12-25T18:10:53.259Z",
+      "ended": "2026-12-25T18:14:38.192Z",
       "turns": 12,
-      "api_calls": 102,
+      "api_calls": 108,
       "usage": {
-        "input_tokens": 230,
-        "output_tokens": 156224,
-        "cache_read_input_tokens": 28217719,
-        "cache_creation_input_tokens": 443886
+        "input_tokens": 242,
+        "output_tokens": 174362,
+        "cache_read_input_tokens": 31119513,
+        "cache_creation_input_tokens": 476036
       },
-      "peak_context_tokens": 465679
+      "peak_context_tokens": 497829
     }
   ],
   "log": {
-    "sha256": "ba018eb496db24696f882968a8c7b9f9d5e73ce0f17edbdc2718accfdda5aeee",
-    "bytes": 14370743,
-    "lines": 13356,
+    "sha256": "141d7c50e2d3e793cc0d604db4e4134ce955fae9f460e4b371ee51e9215edf4b",
+    "bytes": 14462517,
+    "lines": 13419,
     "gzip_bytes": null,
-    "cutId": "55cfa5c5b2e0a1eeda0ecbd543146545d63c4a01ee2bd2527661f2c7e590a9f7",
+    "cutId": "84aea69db99d5d9cdd2fd8d7acbb9230f2535f0c797f50332cdfba80568d1383",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -1017,6 +1017,14 @@
       "summary": "Read the open pairs at one moment and refuse incomplete records",
       "body": "Between the list of assignments and the question who is active, a partner could join a round for the first time while the other closed it. The round then looked closed. The second question now also asks whether anybody has joined since the list, and starts again if so.\n\nA journal folder that can't be read or is a broken link looked like one that was never set up. An assignment without a workspace, folder or role, or one that nobody ever activated, was passed over. In all these cases the owner is now unknown and every workspace is kept. la-r found them in review.\n\nVerified with quick tests on a stand-in journal, one slower test by name with a real one, the quick tests and replays that the change reaches, lint and the guide links.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "ba018eb496db24696f882968a8c7b9f9d5e73ce0f17edbdc2718accfdda5aeee"
+    },
+    {
+      "change_id": "puqymzvoqlxxlnsxspznrkxwkkkvntpx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Count factory tests and job waits in the tool-time report",
+      "body": "The report put python3 factory test run, change check and job wait under other, and counted reading a test file as python tests. A turn's split already told these apart. The report now asks the same classifier and has two new labels, factory or project tests and job waits. Its more specific labels and their order stay.\n\nA call that waits on the output of a background factory test or job wait counts as waiting on it, in the report and in a split that is read from a log. A loop on the result file of a background test is a test's time there too. The split measured while a turn runs is unchanged, and so is the total blocked time.\n\nThe results pages have the comparison and the quick test run. Verified on made-up logs with overlapping calls, background commands and a Codex wrapper, and with the quick tests and replays that the series reaches, lint and the guide links. No real session log was read. The slower tests haven't been judged on this commit.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "141d7c50e2d3e793cc0d604db4e4134ce955fae9f460e4b371ee51e9215edf4b"
     }
   ],
   "logs": {
@@ -1863,6 +1871,15 @@
       "lines": 13356,
       "gzip_bytes": null,
       "cutId": "55cfa5c5b2e0a1eeda0ecbd543146545d63c4a01ee2bd2527661f2c7e590a9f7",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "141d7c50e2d3e793cc0d604db4e4134ce955fae9f460e4b371ee51e9215edf4b": {
+      "url": null,
+      "bytes": 14462517,
+      "lines": 13419,
+      "gzip_bytes": null,
+      "cutId": "84aea69db99d5d9cdd2fd8d7acbb9230f2535f0c797f50332cdfba80568d1383",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }

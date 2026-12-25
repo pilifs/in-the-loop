@@ -8,7 +8,9 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
+import test_turn_split
 from factory.briefs import tool_time as tt
 
 SID = "00000000-0000-4000-8000-000000000001"
@@ -75,6 +77,25 @@ class Classify(unittest.TestCase):
         self.assertEqual(tt.classify("AskUserQuestion", {}), "asking the user")
         self.assertEqual(tt.classify("Edit", {}), "other")
 
+    def test_a_test_run_and_a_job_wait_are_what_they_are_for_a_turns_split(self):
+        tests = {"integration check", "cargo test", "python tests", tt.OTHER_TESTS}
+        for command, kind in test_turn_split.KINDS.items():
+            category = tt.classify("Bash", {"command": command})
+            self.assertIn(category, tests if kind == "tests" else {tt.JOBS} if kind == "jobs" else {tt.OTHER}, command)
+        cases = {
+            "python3 factory test run --slow": tt.OTHER_TESTS,
+            "python3 factory change check": tt.OTHER_TESTS,
+            "./mvnw -o -q test": tt.OTHER_TESTS,
+            "python3 factory job wait --batch b": tt.JOBS,
+            "python3 lib/tools/test_costs.py run --changed": "python tests",   # the more specific labels stay
+            "cargo build && python3 factory test run": "cargo build",         # and so does the order of a mixed command
+            "python3 factory test run && python3 llm-dlc/tools/sync.py commit -m x": tt.OTHER_TESTS,
+            "python3 factory job list; python3 llm-dlc/tools/sync.py check": "sync.py",
+            "cat llm-dlc/tools/test_landing.py; python3 llm-dlc/tools/sync.py check": "sync.py",
+        }
+        for command, category in cases.items():
+            self.assertEqual(tt.classify("Bash", {"command": command}), category, command)
+
 
 class Batches(unittest.TestCase):
     def test_parallel_calls_count_once_for_the_one_that_finished_last(self):
@@ -105,6 +126,54 @@ class Batches(unittest.TestCase):
         self.assertEqual(tt.batches(tt.read_calls(entries)),
                          [("cargo test", 1_000), ("waiting on background cargo test", 60_000),
                           ("cargo build", 1_000), ("waiting on background cargo build", 30_000), ("other", 1_000)])
+
+
+    def factory_log(self):
+        """Tests and a job wait in the background and in front, with calls that overlap. 100 seconds are blocked."""
+        def started(second, tid, task):
+            return result(second, tid, f"Command running in background with ID: {task}.", {"backgroundTaskId": task})
+        return [prompt(0),
+                reply(1, "m1", bash("a", "python3 factory test run", run_in_background=True)), started(2, "a", "bx1"),       # 1 s
+                reply(3, "m2", bash("b", "sleep 20; tail -3 /x/tasks/bx1.output"), read("c", "/y")), result(5, "c"), result(23, "b"),   # 20 s
+                reply(24, "m3", bash("d", "python3 factory job wait --batch s > /x/job.log 2>&1 &")), result(25, "d"),       # 1 s
+                reply(26, "m4", bash("e", "until grep -q passed /x/job.log; do sleep 5; done")), result(56, "e"),           # 30 s
+                reply(57, "m5", read("f", "/x/another.log")), result(58, "f"),                                              # 1 s
+                reply(59, "m6", bash("g", "python3 factory change check"), bash("h", "python3 factory job show j")),        # 10 s
+                result(60, "h"), result(69, "g"),
+                reply(70, "m7", bash("i", "python3 factory job wait --batch s"), read("j", "/y")), result(71, "j"), result(107, "i")]   # 37 s
+
+    def test_a_wait_on_a_background_factory_command_is_a_wait_on_what_it_does(self):
+        blocked = tt.batches(tt.read_calls(self.factory_log()))
+        self.assertEqual(blocked, [(tt.OTHER_TESTS, 1_000), (tt.WAIT + tt.OTHER_TESTS, 20_000), (tt.JOBS, 1_000), (tt.WAIT + tt.JOBS, 30_000),
+                                   (tt.OTHER, 1_000), (tt.OTHER_TESTS, 10_000), (tt.JOBS, 37_000)])
+        with mock.patch.object(tt, "classify", lambda *_: tt.OTHER):   # the labels move time, they make none
+            self.assertEqual(sum(ms for _, ms in tt.batches(tt.read_calls(self.factory_log()))), 100_000)
+        self.assertEqual(sum(ms for _, ms in blocked), 100_000)
+        # The turn's split agrees: 31 s of tests, 68 s of job waits.
+        self.assertEqual([call["kind"] for call in tt.split_calls(tt.read_calls(self.factory_log()))],
+                         ["tests", "tests", "other", "jobs", "jobs", "other", "tests", "jobs", "jobs", "other"])
+
+    def test_a_loop_on_a_background_test_runs_result_file_waits_on_that_test_run(self):
+        for command, category in (("cargo test", "cargo test"), ("python3 factory change check", tt.OTHER_TESTS)):
+            entries = [prompt(0), reply(1, "m1", bash("a", f"{command} > /x/result.json 2>&1 &")), result(2, "a"),
+                       reply(3, "m2", bash("b", "until [ -s /x/result.json ]; do sleep 5; done")), result(33, "b"),
+                       reply(34, "m3", bash("c", "until [ -s /y/result.json ]; do sleep 5; done")), result(44, "c")]
+            calls = tt.read_calls(entries)
+            self.assertEqual(tt.batches(calls), [(category, 1_000), (tt.WAIT + category, 30_000), (tt.JOBS, 10_000)])
+            self.assertEqual([call["kind"] for call in tt.split_calls(calls)], ["tests", "tests", "jobs"])
+
+    def test_the_report_names_factory_time_and_a_codex_wrapper_adds_none(self):
+        ran = {"type": "assistant", "timestamp": at(110), "message": {"id": "r1", "model": "m", "content": [
+            {**bash("c1", "python3 factory test run"), "codexResult": {"end": at(150), "content": "ok", "is_error": False}}]}}
+        entries = [*self.factory_log(), reply(110, "r1", {"type": "tool_use", "id": "w1", "name": "exec", "input": {"code": "x"}}), ran,
+                   result(130, "w1", "still running")]
+        found = tt.analyse({SID: ("loop", tt.session_time(SID, entries))})
+        self.assertEqual({row["category"]: row["ms"] for row in found["by_category"]},
+                         {tt.OTHER_TESTS: 51_000, tt.WAIT + tt.OTHER_TESTS: 20_000, tt.JOBS: 38_000, tt.WAIT + tt.JOBS: 30_000, tt.OTHER: 1_000})
+        self.assertEqual((found["tool_ms"], found["cargo_test"]["calls"]), (140_000, 0))
+        long = {**found, "by_category": [{**row, "ms": row["ms"] * 100} for row in found["by_category"]]}
+        self.assertIn("| factory or project tests | 1.4 | 36% |", tt.markdown(long, []))
+        self.assertIn("| job waits | 1.1 | 27% |", tt.markdown(long, []))
 
 
 class Cargo(unittest.TestCase):
