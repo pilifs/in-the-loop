@@ -1,0 +1,215 @@
+{
+ "schema": "stateful-io-run/v1",
+ "label": "buffers",
+ "case": "T4",
+ "registrationSha256": "3deb638e437a660ae5acfd8fda5bc981f1ff32bb3656c61414876de4a92a2ea1",
+ "checkerSha256": "cb9faced697e9ca3d78f7a18b4ddc92feaf2f3071654dc334050b232853a4788",
+ "leastSeconds": 600,
+ "job": "20261225-023200-proof-03-buffers-t4-b39cc5a0",
+ "source": "5f6cad3a0f8dd1c26a9e98e2f078a3044881e9ab",
+ "deployments": {
+  "fix": {
+   "archives": [
+    {
+     "file": "commons-io-2.23.0-SNAPSHOT.jar",
+     "sha256": "c291a2cb101b0e27ccd313d697f9dd0e1f7f0694f90fa64c1a2c6814581b1f53"
+    }
+   ],
+   "subjectFrom": "commons-io-2.23.0-SNAPSHOT.jar"
+  }
+ },
+ "answers": {
+  "T4.1-repeated": {
+   "fix": {
+    "jvm": {
+     "points": 1920,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 3.272,
+     "output": "T4.1-repeated.fix.json",
+     "sha256": "542d10e8c796a3440d5e43cb06640f1b56f8566585aa809066c497bbc15c18bc",
+     "paths": 90,
+     "solver_calls": 1544,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "front.length <= 3 && size >= 0 && size <= 3 && count >= -2 && count <= 5",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "T4.2-counted": {
+   "fix": {
+    "jvm": {
+     "points": 24,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 113.614,
+     "output": "T4.2-counted.fix.json",
+     "sha256": "8a7b0d17fee59f676be444b26294482e5daab0cd97a347ea45b530aff7425388",
+     "paths": 164,
+     "merges": 1,
+     "loops": [
+      "org.apache.commons.io.output.AbstractByteArrayOutputStream.writeRepeat at pc 2"
+     ],
+     "relations": [
+      "org.apache.commons.io.output.AbstractByteArrayOutputStream.writeRepeat at pc 2: ByteArrayOutputStream.count - ByteArrayOutputStream.currentBufferIndex <= 0 or ByteArrayOutputStream.count > ByteArrayOutputStream.currentBufferIndex",
+      "org.apache.commons.io.output.AbstractByteArrayOutputStream.writeRepeat at pc 2: ByteArrayOutputStream.count - ByteArrayOutputStream.currentBufferIndex <= the length of ByteArrayOutputStream.currentBuffer",
+      "org.apache.commons.io.output.AbstractByteArrayOutputStream.writeRepeat at pc 2: ByteArrayOutputStream.count - ByteArrayOutputStream.currentBufferIndex <= writeRepeat's local 2",
+      "org.apache.commons.io.output.AbstractByteArrayOutputStream.writeRepeat at pc 2: ByteArrayOutputStream.count - ByteArrayOutputStream.currentBufferIndex = writeRepeat's local 3",
+      "org.apache.commons.io.output.AbstractByteArrayOutputStream.writeRepeat at pc 2: ByteArrayOutputStream.count - ByteArrayOutputStream.filledBufferSum <= the length of ByteArrayOutputStream.currentBuffer",
+      "org.apache.commons.io.output.AbstractByteArrayOutputStream.writeRepeat at pc 2: ByteArrayOutputStream.count - ByteArrayOutputStream.filledBufferSum <= writeRepeat's local 2",
+      "org.apache.commons.io.output.AbstractByteArrayOutputStream.writeRepeat at pc 2: ByteArrayOutputStream.count - ByteArrayOutputStream.filledBufferSum <= writeRepeat's local 3",
+      "org.apache.commons.io.output.AbstractByteArrayOutputStream.writeRepeat at pc 2: ByteArrayOutputStream.count - ByteArrayOutputStream.filledBufferSum = writeRepeat's local 3 - 524287",
+      "org.apache.commons.io.output.AbstractByteArrayOutputStream.writeRepeat at pc 2: ByteArrayOutputStream.count - ByteArrayOutputStream.filledBufferSum >= ByteArrayOutputStream.currentBufferIndex",
+      "org.apache.commons.io.output.AbstractByteArrayOutputStream.writeRepeat at pc 2: ByteArrayOutputStream.count - ByteArrayOutputStream.filledBufferSum >= ByteArrayOutputStream.reuseBuffers",
+      "org.apache.commons.io.output.AbstractByteArrayOutputStream.writeRepeat at pc 2: ByteArrayOutputStream.count <= the length of ByteArrayOutputStream.currentBuffer",
+      "org.apache.commons.io.output.AbstractByteArrayOutputStream.writeRepeat at pc 2: ByteArrayOutputStream.count <= writeRepeat's local 2",
+      "org.apache.commons.io.output.AbstractByteArrayOutputStream.writeRepeat at pc 2: ByteArrayOutputStream.count > ArrayList.modCount",
+      "org.apache.commons.io.output.AbstractByteArrayOutputStream.writeRepeat at pc 2: ByteArrayOutputStream.count > ByteArrayOutputStream.currentBufferIndex",
+      "org.apache.commons.io.output.AbstractByteArrayOutputStream.writeRepeat at pc 2: ByteArrayOutputStream.count > ByteArrayOutputStream.filledBufferSum",
+      "org.apache.commons.io.output.AbstractByteArrayOutputStream.writeRepeat at pc 2: ByteArrayOutputStream.count > ByteArrayOutputStream.reuseBuffers",
+      "org.apache.commons.io.output.AbstractByteArrayOutputStream.writeRepeat at pc 2: ByteArrayOutputStream.count > the length of ArrayList.elementData",
+      "org.apache.commons.io.output.AbstractByteArrayOutputStream.writeRepeat at pc 2: ByteArrayOutputStream.count > writeRepeat's local 1",
+      "org.apache.commons.io.output.AbstractByteArrayOutputStream.writeRepeat at pc 2: ByteArrayOutputStream.count >= ArrayList.modCount",
+      "org.apache.commons.io.output.AbstractByteArrayOutputStream.writeRepeat at pc 2: ByteArrayOutputStream.count >= ByteArrayOutputStream.currentBufferIndex",
+      "org.apache.commons.io.output.AbstractByteArrayOutputStream.writeRepeat at pc 2: ByteArrayOutputStream.count >= ByteArrayOutputStream.filledBufferSum",
+      "org.apache.commons.io.output.AbstractByteArrayOutputStream.writeRepeat at pc 2: ByteArrayOutputStream.count >= ByteArrayOutputStream.reuseBuffers",
+      "org.apache.commons.io.output.AbstractByteArrayOutputStream.writeRepeat at pc 2: ByteArrayOutputStream.count >= the length of ArrayList.elementData",
+      "org.apache.commons.io.output.AbstractByteArrayOutputStream.writeRepeat at pc 2: ByteArrayOutputStream.count >= the length of ByteArrayOutputStream.currentBuffer",
+      "org.apache.commons.io.output.AbstractByteArrayOutputStream.writeRepeat at pc 2: ByteArrayOutputStream.count >= writeRepeat's local 1",
+      "org.apache.commons.io.output.AbstractByteArrayOutputStream.writeRepeat at pc 2: writeRepeat's local 3 <= the length of ByteArrayOutputStream.currentBuffer",
+      "org.apache.commons.io.output.AbstractByteArrayOutputStream.writeRepeat at pc 2: writeRepeat's local 3 <= writeRepeat's local 2",
+      "org.apache.commons.io.output.AbstractByteArrayOutputStream.writeRepeat at pc 2: writeRepeat's local 3 = ByteArrayOutputStream.count",
+      "org.apache.commons.io.output.AbstractByteArrayOutputStream.writeRepeat at pc 2: writeRepeat's local 3 > ArrayList.modCount",
+      "org.apache.commons.io.output.AbstractByteArrayOutputStream.writeRepeat at pc 2: writeRepeat's local 3 > ByteArrayOutputStream.currentBufferIndex",
+      "org.apache.commons.io.output.AbstractByteArrayOutputStream.writeRepeat at pc 2: writeRepeat's local 3 > ByteArrayOutputStream.filledBufferSum",
+      "org.apache.commons.io.output.AbstractByteArrayOutputStream.writeRepeat at pc 2: writeRepeat's local 3 > ByteArrayOutputStream.reuseBuffers",
+      "org.apache.commons.io.output.AbstractByteArrayOutputStream.writeRepeat at pc 2: writeRepeat's local 3 > the length of ArrayList.elementData",
+      "org.apache.commons.io.output.AbstractByteArrayOutputStream.writeRepeat at pc 2: writeRepeat's local 3 > writeRepeat's local 1",
+      "org.apache.commons.io.output.AbstractByteArrayOutputStream.writeRepeat at pc 2: writeRepeat's local 3 >= ArrayList.modCount",
+      "org.apache.commons.io.output.AbstractByteArrayOutputStream.writeRepeat at pc 2: writeRepeat's local 3 >= ByteArrayOutputStream.currentBufferIndex",
+      "org.apache.commons.io.output.AbstractByteArrayOutputStream.writeRepeat at pc 2: writeRepeat's local 3 >= ByteArrayOutputStream.filledBufferSum",
+      "org.apache.commons.io.output.AbstractByteArrayOutputStream.writeRepeat at pc 2: writeRepeat's local 3 >= ByteArrayOutputStream.reuseBuffers",
+      "org.apache.commons.io.output.AbstractByteArrayOutputStream.writeRepeat at pc 2: writeRepeat's local 3 >= the length of ArrayList.elementData",
+      "org.apache.commons.io.output.AbstractByteArrayOutputStream.writeRepeat at pc 2: writeRepeat's local 3 >= the length of ByteArrayOutputStream.currentBuffer",
+      "org.apache.commons.io.output.AbstractByteArrayOutputStream.writeRepeat at pc 2: writeRepeat's local 3 >= writeRepeat's local 1",
+      "org.apache.commons.io.output.AbstractByteArrayOutputStream.writeRepeat at pc 2: writeRepeat's local 3 is what it was or ByteArrayOutputStream.count > ArrayList.modCount",
+      "org.apache.commons.io.output.AbstractByteArrayOutputStream.writeRepeat at pc 2: writeRepeat's local 3 is what it was or ByteArrayOutputStream.count > the length of ByteArrayOutputStream.currentBuffer"
+     ],
+     "exhausted_unwinding": [
+      {
+       "class": "org.apache.commons.io.output.AbstractByteArrayOutputStream",
+       "method": "writeRepeat",
+       "pc": 2,
+       "line": 371,
+       "unwind": 1
+      }
+     ],
+     "solver_calls": 2332,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "size >= 0 && size <= 1024 && count >= 0 && count <= 1000000",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      },
+      {
+       "kind": "library",
+       "text": "the JVM has the memory for every array of up to 2147483645 elements that is asked for",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "T4.3-control": {
+   "fix": {
+    "jvm": {
+     "points": 1,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.091,
+     "output": "T4.3-control.fix.json",
+     "sha256": "4f0a4b5acf5c98ee9adc6d52b71e4dff444e9db2830fee3ab22e586586d3f446",
+     "paths": 2,
+     "solver_calls": 6,
+     "verdict": "established",
+     "assumed": [
+      {
+       "kind": "precondition",
+       "text": "count == 3",
+       "basis": "stated"
+      },
+      {
+       "kind": "initialization",
+       "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+       "basis": "engine"
+      }
+     ]
+    }
+   }
+  },
+  "T4.4-false": {
+   "fix": {
+    "jvm": {
+     "points": 1,
+     "false": 1,
+     "threw": 0,
+     "first": [
+      "2 -> false"
+     ],
+     "answer": "broken",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.213,
+     "output": "T4.4-false.fix.json",
+     "sha256": "a5a4d81e515c6c5550a590c9f3cc9c3a6bf1f7237407c119e9575c9ec678bb67",
+     "paths": 1,
+     "solver_calls": 8,
+     "verdict": "refuted",
+     "witness": "2",
+     "replayed": {
+      "fix": {
+       "points": 1,
+       "false": 1,
+       "threw": 0,
+       "first": [
+        "2 -> false"
+       ]
+      }
+     }
+    }
+   }
+  }
+ }
+}
