@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2026-12-25T16:19:49.375Z",
-  "duration_seconds": 330006,
+  "ended": "2026-12-25T16:26:26.779Z",
+  "duration_seconds": 330403,
   "stats": {
     "turns": 107,
-    "api_calls": 2848,
-    "tool_calls": 4572,
+    "api_calls": 2866,
+    "tool_calls": 4593,
     "tool_errors": 64,
     "compactions": 40,
     "peak_context_tokens": 566434,
     "usage": {
-      "input_tokens": 5884,
-      "output_tokens": 6628178,
-      "cache_read_input_tokens": 970866453,
-      "cache_creation_input_tokens": 20487437
+      "input_tokens": 5920,
+      "output_tokens": 6664444,
+      "cache_read_input_tokens": 978766267,
+      "cache_creation_input_tokens": 20536767
     }
   },
   "tools": {
-    "Bash": 4420,
+    "Bash": 4441,
     "Write": 37,
     "Read": 31,
     "ToolSearch": 22,
@@ -642,24 +642,24 @@
     {
       "index": 40,
       "started": "2026-12-25T15:28:06.631Z",
-      "ended": "2026-12-25T16:19:49.375Z",
+      "ended": "2026-12-25T16:26:26.779Z",
       "turns": 1,
-      "api_calls": 68,
+      "api_calls": 86,
       "usage": {
-        "input_tokens": 138,
-        "output_tokens": 149467,
-        "cache_read_input_tokens": 21336335,
-        "cache_creation_input_tokens": 395980
+        "input_tokens": 174,
+        "output_tokens": 185733,
+        "cache_read_input_tokens": 29236149,
+        "cache_creation_input_tokens": 445310
       },
-      "peak_context_tokens": 417531
+      "peak_context_tokens": 466861
     }
   ],
   "log": {
-    "sha256": "4aa64a027e45857244b3fdf31e5372d4e1674e862e07fc91f7147f76cc9e09bb",
-    "bytes": 42734883,
-    "lines": 35350,
+    "sha256": "fdecf84c24a91c000f17396a128d6c2c8187f9df2c8edb98988fd3c5514be413",
+    "bytes": 42883325,
+    "lines": 35519,
     "gzip_bytes": null,
-    "cutId": "eab77f34dde7ddaf1a95f272e99e797f5625ce8e62b1cdfc752aa472c87abcef",
+    "cutId": "5396a4c26423eb7a8b3b2eabb0740cc795619a6454d3fbe55cfffc035734c2a6",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -2538,6 +2538,14 @@
       "summary": "Say when a run's scratch holds newer work",
       "body": "proof-03 had last committed 8 hours earlier and its workspace was clean, while the newest state of its checker lay in two copies of the repository in its scratch. Nothing said so.\n\nEach copy of the scratch is now compared with the run's last commit. A scratch folder counts as a copy of repository files if at least three files in it show where they come from, by their whole repository path or by name and content. A file in it is new work if the repository has never held its content and it was changed after the last commit. Equal names alone show nothing: with that rule the results of proof-01's experiments would have been reported too.\n\nThe question at a compaction, the one after a cycle, `status`, the summaries, `land` and `brief_queue.py next` name the folders with the number of changed lines and how long ago they were changed. The handover makes a fresh copy first, because a loop that was killed made none of its last turn. All of this warns and blocks nothing.\n\nThis closes the finding about the stop that did not reach a long run.\n\nVerified with the quick tests and replays, 22 deliberate faults, proof-03's scratch against its last commit (it finds `dev2` with 1,269 lines and `dev3` with 3,419 in about a second), and a real run on Haiku 5.5 that worked only in its scratch: after `stop --now` its scratch folder was deleted, and the copy gave every file back. One quick test fails on the line without this change as well (test_capture_store.py, test_metric_deliveries_cover_the_union_then_skip_late_requests).\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "4aa64a027e45857244b3fdf31e5372d4e1674e862e07fc91f7147f76cc9e09bb"
+    },
+    {
+      "change_id": "rvvrlmtkppwonkltqytvvppuypknzorx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Compare scratch with what was committed, not with every draft",
+      "body": "The warning about newer work in a run's scratch asked whether the repository's store had ever held a content. jj keeps every uncommitted state there, and those of other agents' workspaces, so a draft that was set aside again hid the very work the warning is for (found by sp-r). It now asks the history of the run's last commit, limited to the places in question, which takes half a second. On proof-03's scratch it finds 3,483 lines in `dev2` and 3,789 in `dev3`. The numbers in the commit before, 1,269 and 3,419, were too low.\n\n`single_run.py land` made the comparison after the landing, when the last commit was another one, and an error in it would have made a landing look failed. It now compares first, and no error of the warning can stop a landing or `brief_queue.py next`. The text names the copy and how to restore it, which also holds after the landing. If the last commit can't be read, the warning stays.\n\nVerified with the quick tests and replays, 40 deliberate faults, sp-r's reproduction, and the real loop with a stand-in client. One quick test fails on the line without this change as well (test_capture_store.py, test_metric_deliveries_cover_the_union_then_skip_late_requests).\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "fdecf84c24a91c000f17396a128d6c2c8187f9df2c8edb98988fd3c5514be413"
     }
   ],
   "logs": {
@@ -3879,6 +3887,15 @@
       "lines": 35350,
       "gzip_bytes": null,
       "cutId": "eab77f34dde7ddaf1a95f272e99e797f5625ce8e62b1cdfc752aa472c87abcef",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "fdecf84c24a91c000f17396a128d6c2c8187f9df2c8edb98988fd3c5514be413": {
+      "url": null,
+      "bytes": 42883325,
+      "lines": 35519,
+      "gzip_bytes": null,
+      "cutId": "5396a4c26423eb7a8b3b2eabb0740cc795619a6454d3fbe55cfffc035734c2a6",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }

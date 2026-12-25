@@ -6,13 +6,15 @@ to whoever judges the run or hands it over. It blocks nothing.
 
 A scratch folder counts as a copy if at least three files in it show where they come from: by their whole path in the
 repository, or by their name and content. Equal names alone show nothing, because results have them too. A file in a copy is
-new work if the repository has never held its content and it was changed after the last commit.
+new work if it was changed after the last commit and the history of that commit has never held its content. That the content
+is somewhere in the repository's store would prove nothing: jj keeps every uncommitted state there, of all workspaces.
 """
 from __future__ import annotations
 
 from collections import Counter, defaultdict
 import os
 from pathlib import Path
+import re
 import subprocess
 import time
 
@@ -48,16 +50,16 @@ def apart(one: str, other: str) -> tuple[str, str]:
     return "/".join(a), "/".join(b)
 
 
-def changed(scratch: dict[str, str], tracked: dict[str, str]) -> list[tuple[str, str, str | None]]:
+def changed(scratch: dict[str, str], tracked: dict[str, str]) -> list[tuple[str, str, str]]:
     """The files of the copies that differ from the repository: the copy's folder, the file, and its place there. A new file
-    in a copy has no place there. It counts too, but not in the scratch folder itself, where everything else lies."""
+    in a copy counts too, but not in the scratch folder itself, where everything else lies."""
     origin, rows = origins(scratch, tracked), []
     for path, content in scratch.items() if origin else ():
         parts, spots = path.split("/"), []  # the copies that it lies in, the outermost first, and its place by each
         for i in range(len(parts)):
             if (mine := "/".join(parts[:i])) in origin:
                 spots.append((mine, "/".join(filter(None, (origin[mine], *parts[i:])))))
-        found = next((row for row in spots if row[1] in tracked), None) or next(((mine, None) for mine, _ in spots if mine), None)
+        found = next((row for row in spots if row[1] in tracked), None) or next((row for row in spots if row[0]), None)
         if found and tracked.get(found[1]) != content:
             rows.append((found[0], path, found[1]))
     return rows
@@ -70,7 +72,7 @@ def last_commit(folder: Path | None = None) -> dict | None:
     try:
         r = subprocess.run(["jj", "log", "--ignore-working-copy", "--no-graph", "-r", "@-", "-T",
                             'change_id ++ " " ++ commit_id ++ " " ++ committer.timestamp().utc().format("%s")'],
-                           capture_output=True, text=True, timeout=120, cwd=folder)
+                           capture_output=True, text=True, timeout=20, cwd=folder)
         change, commit, at = r.stdout.split()
         return {"change": change, "commit": commit, "at": int(at)}
     except (OSError, ValueError, subprocess.TimeoutExpired):
@@ -88,17 +90,17 @@ def compare(store, folder: Path, checkout: Path) -> dict:
     repository = repository_of(checkout)
 
     def ours(*args, feed: str | None = None) -> bytes:
-        return subprocess.run(["git", f"--git-dir={repository}", *args], input=feed and feed.encode(), capture_output=True, check=True).stdout
+        return subprocess.run(["git", f"--git-dir={repository}", *args], input=feed and os.fsencode(feed), capture_output=True, check=True).stdout
     tracked = listed(ours("ls-tree", "-r", "-z", LISTED, commit["commit"]))
     scratch = listed(store.git("ls-files", "-z", LISTED))
     files = [(mine, path, spot, at) for mine, path, spot in changed(scratch, tracked) if (at := written(folder / path)) > commit["at"]]
-    seen = ours("cat-file", "--batch-check", feed="".join(f"{scratch[path]}\n" for _, path, _, _ in files)).decode().splitlines()
-    files = [row for row, said in zip(files, seen, strict=True) if said.endswith(" missing")]
+    held = {*tracked.values(), *versions(ours, commit["commit"], {spot for _, _, spot, _ in files})}
+    files = [row for row in files if scratch[row[1]] not in held]
 
     # Two small trees with the same names, before and after, so that Git counts the lines of all files at once.
     def flat(contents) -> str:
         return store.git("mktree", feed="".join(f"100644 blob {c}\t{i}\n" for i, c in contents).encode(), borrow=repository).decode().strip()
-    before = flat((i, tracked[spot]) for i, (_, _, spot, _) in enumerate(files) if spot)
+    before = flat((i, tracked[spot]) for i, (_, _, spot, _) in enumerate(files) if spot in tracked)
     after = flat((i, scratch[path]) for i, (_, path, _, _) in enumerate(files))
     lines = {int(i): max(int(a), int(b)) for a, b, i in
              (row.split("\t") for row in store.git("diff-tree", "--numstat", before, after, borrow=repository).decode().splitlines()) if a != "-"}
@@ -109,6 +111,15 @@ def compare(store, folder: Path, checkout: Path) -> dict:
         row.update(lines=row["lines"] + lines.get(i, 0), files=row["files"] + 1, changed=max(row["changed"], when))
     rows = sorted(found.values(), key=lambda row: (-row["lines"], row["folder"]))
     return {"since": commit["commit"], "newer": rows[:ROWS], "newerFolders": len(rows)}
+
+
+def versions(ours, commit: str, places: set[str]) -> list[str]:
+    """What the history of COMMIT has held at these PLACES. Git goes through it in well under a second, limited to them."""
+    if not places:
+        return []  # without a limit it would list everything
+    out = ours("--literal-pathspecs", "log", "--stdin", "--full-history", "--raw", "-z", "--no-abbrev", "--no-renames", "--format=",
+               feed="\n".join([commit, "--", *sorted(places)]) + "\n")
+    return [content.decode() for pair in re.findall(rb":[0-7]{6} [0-7]{6} ([0-9a-f]{40,}) ([0-9a-f]{40,}) ", out) for content in pair]
 
 
 def listed(rows: bytes) -> dict[str, str]:

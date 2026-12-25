@@ -319,21 +319,28 @@ def reason(error: BaseException) -> str:
 def newer(directory: Path, checkout: Path | None = None) -> list[dict]:
     """The newer work that the last copy found (scratch_newer.py). None once the run has committed again in CHECKOUT: only
     the next copy tells what is left of it."""
-    event = last(directory, lambda e: "since" in e)
-    if not event.get("newer") or (scratch_newer.last_commit(checkout) or {}).get("commit") != event["since"]:
-        return []
-    return event["newer"]
+    event = last(directory, compared)
+    commit = scratch_newer.last_commit(checkout) if event.get("newer") else None
+    return [] if commit and commit["commit"] != event["since"] else event.get("newer", [])
+
+
+def compared(event: dict) -> bool:
+    return "since" in event
 
 
 def handover(run) -> str | None:
-    """What to know of an ended run's scratch before its work is taken as it was committed. It blocks nothing. The copy is a
-    fresh one: a loop that was killed made none of its last turn, and somebody may have committed by hand since."""
+    """What to know of an ended run's scratch when its work is taken as it was committed. The copy is a fresh one: a loop that
+    was killed made none of its last turn, and somebody may have committed by hand since. It blocks nothing, so no error
+    leaves here. The text also holds once the work has landed."""
     now(run.dir, "the handover")
-    event, rows = last(run.dir), newer(run.dir, run.folder)
-    said = [told(event) + "."] if event.get("failed") or event.get("notCompared") else []
-    if rows:
-        said += [scratch_newer.words(rows, time.time()), f"`single_run.py start {run.name}` lets its agent bring that in, and "
-                 f"`single_run.py scratch {run.name} --restore FOLDER` gives you the copy"]
+    try:
+        event, rows = last(run.dir), newer(run.dir, run.folder)
+        said = [told(event) + "."] if event.get("failed") or event.get("notCompared") else []
+        if rows:
+            said += [scratch_newer.words(rows, time.time()), f"`single_run.py scratch {run.name} --restore FOLDER --copy "
+                     f"{last(run.dir, compared)['copy'][:12]}` gives it to you"]
+    except Exception as e:
+        said = [f"its scratch could not be looked at ({reason(e)})"]
     return f"{run.name}: {' '.join(said)}" if said else None
 
 

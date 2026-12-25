@@ -198,13 +198,13 @@ class Scratch(unittest.TestCase):
                    **{f"results/{n}.rs": "only the name is the same" for n in "abcd"}, "results/e.rs": "e"}
         self.assertEqual(scratch_newer.origins(scratch, tracked), {"dev": "", "saved/one": "lib/src", "draft": ""})
         self.assertEqual(scratch_newer.changed(scratch, tracked), [
-            ("dev", "dev/lib/src/b.rs", "lib/src/b.rs"), ("saved/one", "saved/one/c.rs", "lib/src/c.rs"), ("dev", "dev/lib/new/g.rs", None),
+            ("dev", "dev/lib/src/b.rs", "lib/src/b.rs"), ("saved/one", "saved/one/c.rs", "lib/src/c.rs"), ("dev", "dev/lib/new/g.rs", "lib/new/g.rs"),
             *(("draft", f"draft/lib/src/{n}.rs", f"lib/src/{n}.rs") for n in "abc")])
         loose = {"a.rs": "a", "b.rs": "b", "c.rs": "c", "d.rs": "d2", "notes.txt": "n"}
         self.assertEqual(scratch_newer.changed(loose, tracked), [("", "d.rs", "lib/src/d.rs")], "a new file there is anything")
 
     @cost("tool")
-    def test_newer_work_was_never_in_the_repository_and_is_younger_than_the_last_commit(self):
+    def test_newer_work_was_never_committed_and_is_younger_than_the_last_commit(self):
         self.store()
         repo = self.base / "repo"
 
@@ -217,28 +217,34 @@ class Scratch(unittest.TestCase):
                     "at": time.time() - 100}
         (repo / "lib").mkdir(parents=True)
         subprocess.run(["git", "init", "-q", repo], check=True)
-        commit(**dict.fromkeys(("same", "same2", "same3", "back", "old", "work"), "1\n2\n"))
-        last = commit(back="1\n2\n3\n")
+        commit(back="an old version\n", same3="held elsewhere\n", **dict.fromkeys(("same", "same2", "old", "work"), "1\n2\n"))
+        last = commit(back="the version of today\n")
         shutil.copytree(repo / "lib", self.scratch / "dev/lib")
-        self.write(**{"dev/lib/back.rs": "1\n2\n", "dev/lib/old.rs": "1\n", "dev/lib/work.rs": "1\nb\nc\nd\n",
-                      "dev/lib/new.rs": "a\nb\n", "dev/lib/known.rs": "1\n2\n"})
+        self.write(**{"dev/lib/back.rs": "an old version\n", "dev/lib/old.rs": "1\n", "dev/lib/work.rs": "1\nb\nc\nd\n",
+                      "dev/lib/new.rs": "a\nb\n", "dev/lib/known.rs": "held elsewhere\n", os.fsdecode(b"dev/lib/\xff\n.rs"): "c\n"})
         os.utime(self.scratch / "dev/lib/old.rs", (0, last["at"] - 1))
+        # The store holds it, as it holds every state that jj has seen, but no commit does.
+        subprocess.run(["git", "-C", repo, "hash-object", "-w", self.scratch / "dev/lib/work.rs"], check=True, capture_output=True)
         with mock.patch.object(scratch_newer, "last_commit", return_value=last), \
                 mock.patch.object(scratch_newer, "repository_of", return_value=f"{repo}/.git") as repository, \
                 mock.patch.object(scratch_copy, "now") as fresh:
             done = scratch_copy.copy(self.run_, "one")
             row, = done["newer"]
-            self.assertEqual((row["folder"], row["files"], row["lines"], done["since"]), ("dev", 2, 5, last["commit"]))
+            self.assertEqual((row["folder"], row["files"], row["lines"], done["since"]), ("dev", 3, 6, last["commit"]))
             conductor.append_event(self.run_.dir, type="scratch-copy", when="one", **done)
             self.assertRegex(scratch_copy.handover(self.run_), r"^made-up: Its scratch holds changed copies of repository files, newer than its "
-                             r"last commit: dev \(5 lines, changed 0 min ago\)\. `single_run.py start made-up` lets")
+                             r"last commit: dev \(6 lines, changed 0 min ago\)\. `single_run.py scratch made-up --restore FOLDER --copy " + done["copy"][:12] + "` gives it to you$")
             fresh.assert_called_once_with(self.run_.dir, "the handover")
             repository.side_effect = OSError("a-telling-name")
             conductor.append_event(self.run_.dir, type="scratch-copy", **(done := scratch_copy.copy(self.run_, "two")), when="two")
             self.assertEqual(scratch_copy.handover(self.run_).split(".")[1], " It could not be compared with the last commit (OSError)")
             self.assertEqual(scratch_copy.newer(self.run_.dir), [row], "what the copy before found still holds")
+            scratch_newer.last_commit.return_value = None
+            self.assertEqual(scratch_copy.newer(self.run_.dir), [row], "nor does it fall silent when jj doesn't answer")
             scratch_newer.last_commit.return_value = {"commit": "another"}
             self.assertEqual(scratch_copy.newer(self.run_.dir), [], "only the next copy tells what a commit has left")
+            (self.run_.dir / conductor.EVENTS).chmod(0)
+            self.assertEqual(scratch_copy.handover(self.run_), "made-up: its scratch could not be looked at (PermissionError: Permission denied)")
 
 
 if __name__ == "__main__":

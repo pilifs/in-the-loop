@@ -362,8 +362,9 @@ class ControllerEnd(unittest.TestCase):
         for name, value in (("uncommitted", []), ("waiting_behind", []), ("queue_counts", {"unknown": True}), ("messages", [])):
             self.enterContext(mock.patch.object(single_run, name, return_value=value))
         self.enterContext(mock.patch.object(single_run.run_common, "commits", return_value=[]))
-        self.enterContext(mock.patch.object(single_run.landing, "land", lambda *args, **more: {}))
-        self.enterContext(mock.patch.object(single_run.scratch_copy, "now"))
+        order = []
+        self.enterContext(mock.patch.object(single_run.landing, "land", lambda *args, **more: order.append("landed") or {}))
+        self.enterContext(mock.patch.object(single_run.scratch_copy, "now", lambda *args: order.append("copied")))
         commit = self.enterContext(mock.patch.object(single_run.scratch_newer, "last_commit", return_value={"commit": "c"}))
 
         def says():
@@ -373,11 +374,11 @@ class ControllerEnd(unittest.TestCase):
             fingerprints.append(single_run.summary_fingerprint(state))
             return [part.count("dev (1,200 lines, changed ") for part in (single_run.summary(state), cycle["hint"], cycle.get("scratch", ""), out.getvalue())]
         row, fingerprints = {"folder": "dev", "lines": 1200, "files": 3, "changed": "2026-12-25T10:00:00Z"}, []
-        copied = dict(type="scratch-copy", when="the end of cycle 1", files=9, changed=9, leftOut=0, since="c")
+        copied = dict(type="scratch-copy", when="the end of cycle 1", copy="a" * 40, files=9, changed=9, leftOut=0, since="c")
         conductor.append_event(run.dir, **copied, newer=[])
         self.assertEqual(says(), [0, 0, 0, 0])
         conductor.append_event(run.dir, **copied, newer=[row])
-        self.assertEqual(says(), [1, 1, 1, 1])
+        self.assertEqual((says(), order), ([1, 1, 1, 1], ["copied", "landed"] * 2), "compared before the landing moves the last commit")
         self.assertEqual(single_run.state(run)["scratch"]["newer"], [row])
         self.assertNotEqual(*fingerprints, "a summary that is due says it")
         run.update(queue={"entry": "one"})

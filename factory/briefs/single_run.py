@@ -1983,6 +1983,7 @@ def cmd_land(run: Run) -> int:
         f"The single-agent run {run.name} (session {data.get('session')}) worked in the workspace {workspace} while "
         f"this line moved on, so its commits come in by a merge. Nothing but the generated trace files met; they "
         f"were regenerated from the session files.")
+    scratch = None if data.get("queue") else scratch_copy.handover(run)  # of a queue's run `next` says it
     out = landing.land(run, workspace, land_message, attempts=3)
     run.update(landed=out.get("commit"))
     from factory.briefs import writer_runs
@@ -1995,8 +1996,8 @@ def cmd_land(run: Run) -> int:
                    "question it would answer: `python3 lib/tools/default_run.py after-merge`"
                    if out.get("landed", "").startswith("merged") else
                    "the line moved forward to the run's commits: nothing was merged, and no test run is owed for a landing")
-    if not data.get("queue") and (said := scratch_copy.handover(run)):  # of a queue's run `next` says it
-        out["scratch"] = said
+    if scratch:
+        out["scratch"] = scratch
     print(json.dumps(out, indent=1))
     return 0
 
