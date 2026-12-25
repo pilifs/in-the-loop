@@ -1363,7 +1363,8 @@ class Quick(unittest.TestCase):
         self.enterContext(mock.patch.dict(os.environ, {
             "ITL_ORIGINALS_HOME": str(self.dir), "ITL_ORIGINALS_STORE": f"dir:{self.dir / 'store'}", "ITL_TRANSFERS_HOME": str(self.dir / "transfers")}))
         self.enterContext(mock.patch.object(os, "fsync", lambda fd: None))
-        os.environ.pop("ITL_ORIGINALS_OFF", None)
+        for name in ("ITL_ORIGINALS_OFF", "ITL_ORIGINALS_UPLOAD", "ITL_DEFAULT_CHECKOUT"):
+            os.environ.pop(name, None)
 
     def test_a_fresh_machine_asks_only_for_what_was_captured_at_the_time_it_names(self):
         ids = ["20261224T235959Z-0000010000000000", "20261225T000031Z-0000020000000000", "20261225T140000Z-0000030000000000"]

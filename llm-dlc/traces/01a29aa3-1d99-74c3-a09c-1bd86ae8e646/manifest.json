@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-21T22:06:12.973Z",
-  "ended": "2026-12-24T22:43:43.136Z",
-  "duration_seconds": 261450,
+  "ended": "2026-12-25T00:51:47.886Z",
+  "duration_seconds": 269135,
   "stats": {
-    "turns": 15,
-    "api_calls": 3110,
-    "tool_calls": 6243,
-    "tool_errors": 59,
-    "compactions": 8,
+    "turns": 16,
+    "api_calls": 3200,
+    "tool_calls": 6425,
+    "tool_errors": 61,
+    "compactions": 9,
     "peak_context_tokens": 550457,
     "usage": {
-      "input_tokens": 5297826,
-      "output_tokens": 1041557,
-      "cache_read_input_tokens": 844733429,
+      "input_tokens": 5471737,
+      "output_tokens": 1065498,
+      "cache_read_input_tokens": 854982203,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 3070,
-    "Bash": 2952,
-    "apply_patch": 203,
+    "exec": 3159,
+    "Bash": 3044,
+    "apply_patch": 204,
     "sleep": 15,
     "send_message_to_user_async": 3
   },
@@ -220,6 +220,7 @@
     "~/code/in-the-loop-spy-proof-outcomes-review/llm-dlc/tools/held_results.py",
     "~/code/in-the-loop-spy-proof-outcomes-review/llm-dlc/tools/judged_results.py",
     "~/code/in-the-loop-spy-proof-outcomes-review/llm-dlc/tools/release_check.py",
+    "~/code/in-the-loop-spy-proof-outcomes-review/llm-dlc/tools/test_artifacts.py",
     "~/code/in-the-loop-spy-proof-outcomes-review/llm-dlc/tools/test_brief_queue.py",
     "~/code/in-the-loop-spy-proof-outcomes-review/llm-dlc/tools/test_finding_confirmation.py",
     "~/code/in-the-loop-spy-proof-outcomes-review/llm-dlc/tools/test_held_results.py",
@@ -354,24 +355,38 @@
     {
       "index": 8,
       "started": "2026-12-24T21:15:18.596Z",
-      "ended": "2026-12-24T22:43:43.136Z",
+      "ended": "2026-12-25T00:00:11.405Z",
       "turns": 1,
-      "api_calls": 182,
+      "api_calls": 183,
       "usage": {
-        "input_tokens": 225139,
-        "output_tokens": 53396,
-        "cache_read_input_tokens": 26956682,
+        "input_tokens": 225221,
+        "output_tokens": 56185,
+        "cache_read_input_tokens": 27190410,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 233522
+      "peak_context_tokens": 233810
+    },
+    {
+      "index": 9,
+      "started": "2026-12-25T00:00:11.411Z",
+      "ended": "2026-12-25T00:51:47.886Z",
+      "turns": 1,
+      "api_calls": 89,
+      "usage": {
+        "input_tokens": 173829,
+        "output_tokens": 21152,
+        "cache_read_input_tokens": 10015046,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 182963
     }
   ],
   "log": {
-    "sha256": "961d37878575404df4ddb56c1d0c84dfc898c710ca63602146b485f72c63f604",
-    "bytes": 32728727,
-    "lines": 25629,
+    "sha256": "3a7e57b9786e1d04c37e5af8cb4f0f0c0fbce62491a1a25403a5ca6757af28ac",
+    "bytes": 34156764,
+    "lines": 26289,
     "gzip_bytes": null,
-    "cutId": "ef5ece40378df0afa27ae4b7a2af9caa34c13af223abea62ebfa745f6042c7d1",
+    "cutId": "987019f74d1e0e2f7d9710a231af2510c43c29c64eee30eec85c6f2a0472d9b8",
     "generation": 1,
     "stream": "01a29aa3-1d99-74c3-a09c-1bd86ae8e646"
   },
@@ -880,6 +895,14 @@
       "summary": "Job results · 1 failed",
       "body": "Outputs applied for 0 of the 1 job(s); 1 declared or produced none. 20261224-223019-resolve-ef4ed2115b09-u18-build-the-jars: failed: 1 failed step(s) in 18m41s, peak 6.8 GiB (estimated 20m00s, 6.0 GiB) Collected by the shared verification keeper.",
       "log_sha256": "961d37878575404df4ddb56c1d0c84dfc898c710ca63602146b485f72c63f604"
+    },
+    {
+      "change_id": "rzrtntnryxnnqlwkrqxwpypwpnpymuvr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Isolate the archive uploader test from local settings",
+      "body": "A caller who configures manual uploads or names a default checkout changes the result of the new service launch test. Clear both options inside the temporary environment that already isolates its spool. The uploader and the caller’s settings stay unchanged.\n\nReproduced both failures with mocked process launches. All three environments now pass and their settings are restored after the test. Quick run 8f6a847c9d3547c288bb76db25881117 passed 30 tests in four targets with all 168 saved cases matching. Left 61 slower artifact tests to the user.",
+      "log_sha256": "3a7e57b9786e1d04c37e5af8cb4f0f0c0fbce62491a1a25403a5ca6757af28ac"
     }
   ],
   "logs": {
@@ -1429,6 +1452,15 @@
       "lines": 25629,
       "gzip_bytes": null,
       "cutId": "ef5ece40378df0afa27ae4b7a2af9caa34c13af223abea62ebfa745f6042c7d1",
+      "stream": "01a29aa3-1d99-74c3-a09c-1bd86ae8e646",
+      "generation": 1
+    },
+    "3a7e57b9786e1d04c37e5af8cb4f0f0c0fbce62491a1a25403a5ca6757af28ac": {
+      "url": null,
+      "bytes": 34156764,
+      "lines": 26289,
+      "gzip_bytes": null,
+      "cutId": "987019f74d1e0e2f7d9710a231af2510c43c29c64eee30eec85c6f2a0472d9b8",
       "stream": "01a29aa3-1d99-74c3-a09c-1bd86ae8e646",
       "generation": 1
     }
