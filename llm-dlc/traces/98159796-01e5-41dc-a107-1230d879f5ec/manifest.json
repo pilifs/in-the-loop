@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2026-12-25T22:58:35.489Z",
-  "duration_seconds": 353932,
+  "ended": "2026-12-25T22:59:55.959Z",
+  "duration_seconds": 354013,
   "stats": {
     "turns": 123,
-    "api_calls": 3277,
-    "tool_calls": 5164,
+    "api_calls": 3278,
+    "tool_calls": 5166,
     "tool_errors": 70,
     "compactions": 45,
     "peak_context_tokens": 566885,
     "usage": {
-      "input_tokens": 6770,
-      "output_tokens": 7473991,
-      "cache_read_input_tokens": 1113410379,
-      "cache_creation_input_tokens": 22869845
+      "input_tokens": 6772,
+      "output_tokens": 7475518,
+      "cache_read_input_tokens": 1113660815,
+      "cache_creation_input_tokens": 22871998
     }
   },
   "tools": {
-    "Bash": 5008,
+    "Bash": 5010,
     "Write": 39,
     "Read": 31,
     "ToolSearch": 23,
@@ -714,24 +714,24 @@
     {
       "index": 45,
       "started": "2026-12-25T22:46:24.140Z",
-      "ended": "2026-12-25T22:58:35.489Z",
+      "ended": "2026-12-25T22:59:55.959Z",
       "turns": 1,
-      "api_calls": 32,
+      "api_calls": 33,
       "usage": {
-        "input_tokens": 66,
-        "output_tokens": 59118,
-        "cache_read_input_tokens": 6183695,
-        "cache_creation_input_tokens": 228887
+        "input_tokens": 68,
+        "output_tokens": 60645,
+        "cache_read_input_tokens": 6434131,
+        "cache_creation_input_tokens": 231040
       },
-      "peak_context_tokens": 250438
+      "peak_context_tokens": 252591
     }
   ],
   "log": {
-    "sha256": "1f0e1f76265a093eabae602f2b98972901eb64779ea82dda95d85f71a95a07e6",
-    "bytes": 47810400,
-    "lines": 39918,
+    "sha256": "f7721166f832eebd97f8ee88410f8670f119eccc128a0954e8981599ef490223",
+    "bytes": 47820123,
+    "lines": 39932,
     "gzip_bytes": null,
-    "cutId": "9e20ed11ad1352049aace452095b8c390b76004dd2acae7e04710f61a7849a16",
+    "cutId": "f475836209dccfe97216645afa586a0bfe1d4b04b6056fd9cae633f4100b8c8b",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -2962,6 +2962,14 @@
       "summary": "Read the intake tests' templates once per class",
       "body": "Each test of the intake set up its own small checkout: it searched the template folder three times, read the same eight files and built the queue's parser again. 31 setups made 93 searches, 248 reads and 31 parsers. The class now lists the folder once, reads each file once and builds one parser. Every test still gets files of its own.\n\nThe tests can't simply share what the parser returns. Without --set every parse gives the parser's own list, so a change to it would reach the next test. Each test therefore gets a copy of its options. The queue's own code is unchanged.\n\n32 setups take 54 ms instead of 229. A new quick test edits and deletes files and changes options, and the next setup starts clean. Each of 6 deliberate faults fails it. On this line the official quick check stops before any test, because six tests of other rounds lack a guard mark. The commit 183a7ec712e0 adds them. The same quick tests were run with those three messages passed over. Tests that take over 0.2 seconds haven't run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "1f0e1f76265a093eabae602f2b98972901eb64779ea82dda95d85f71a95a07e6"
+    },
+    {
+      "change_id": "lxrzzoultyuqmtmmxtzmrzouyqmlwror",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Open only its own files to confirm an automatic draft",
+      "body": "Before a watcher's confirmation of an automatic draft goes through, the queue checks that the draft has stopped changing. For that it read the text, the note and the attachments of every draft in both folders and then picked the one row. Beside 100 other drafts with a note each, one confirmation opened 203 files, and 200 of them were not its own. Confirming many drafts one after the other multiplied that.\n\nThe scan can now be limited to one draft. The confirmation opens that draft's files alone, whatever lies beside them. The rules are the same code: a fresh edit of the text, the note or an attachment still makes the draft wait. The list of drafts, the search for conflicts and the notices read all of them, as before.\n\nEach of 7 deliberate faults fails a quick test. The three known messages about guard marks (183a7ec712e0) were passed over again. Tests that take over 0.2 seconds haven't run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "f7721166f832eebd97f8ee88410f8670f119eccc128a0954e8981599ef490223"
     }
   ],
   "logs": {
@@ -4654,6 +4662,15 @@
       "lines": 39918,
       "gzip_bytes": null,
       "cutId": "9e20ed11ad1352049aace452095b8c390b76004dd2acae7e04710f61a7849a16",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "f7721166f832eebd97f8ee88410f8670f119eccc128a0954e8981599ef490223": {
+      "url": null,
+      "bytes": 47820123,
+      "lines": 39932,
+      "gzip_bytes": null,
+      "cutId": "f475836209dccfe97216645afa586a0bfe1d4b04b6056fd9cae633f4100b8c8b",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }

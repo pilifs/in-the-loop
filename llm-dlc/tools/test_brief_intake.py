@@ -338,6 +338,27 @@ class Intake(unittest.TestCase):
             self.assertEqual(len(inbox.inventory(self.root, q.read(self.root))), 1)
         self.assertEqual(len(q.read(self.root)["entries"]), 1)
 
+    def test_an_automatic_draft_waits_for_its_own_files_alone(self):
+        auto, now = self.file.parent.parent / "auto", time.time_ns() + 60 * 10**9
+        for name in ("sample", "other"):
+            (auto / f"{name}.artifacts").mkdir(parents=True)
+            for file in (".md", ".intake.md", ".artifacts/data.txt"):
+                (auto / (name + file)).write_text(name)
+        # The warning ends every attempt that finds the draft ready, before anything is written.
+        view = dict(preview="a" * 64, mode="auto", settings={"earlySetup": "no"}, origins={}, warnings=["made up"])
+        args = self.args("--reason", "made up")
+        args.automatic = view["preview"]
+        self.enterContext(patch.object(inbox.time, "time_ns", return_value=now))
+        ready, settling = "review these warnings", "still settling"
+        for edited, said in (("other.md", ready), ("sample.md", settling), ("sample.intake.md", settling), ("sample.artifacts/data.txt", settling)):
+            with self.subTest(edited), patch.object(inbox, "regular", side_effect=inbox.regular) as opened:
+                os.utime(auto / edited, ns=(now, now))
+                with self.assertRaisesRegex(q.Problem, said):
+                    delivery.apply(q, self.root, args, lambda *_: (view, None, None, auto / "sample.md"))
+                self.assertEqual({str(call.args[0].relative_to(auto)) for call in opened.call_args_list},
+                                 {"sample.md", "sample.intake.md", "sample.artifacts/data.txt"})
+                os.utime(auto / edited, ns=(0, 0))
+
     def notices(self, *times):
         """Which drafts a look names at each of TIMES, with the reminder clock standing still in between."""
         out = []
