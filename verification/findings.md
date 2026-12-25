@@ -257,7 +257,7 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 ### VF-133: `setup.py released` looks for the git mirror under the job's empty home, so a released-inputs fallback cannot run
 
 - **Importance**: 4
-- **Status**: open. For main:2 or main:4: a fix in `jobs/` (the job sandbox or `setup.py released`), then rerun spring-04-batch's J09 and J10 pins unchanged.
+- **Status**: open, fixed. The four pins of J09 and J10 were submitted again on 2026-12-25 with the same work. Their results decide.
 - **Raised**: 2026-12-14 by the watcher, from the spring-04-batch setup.
   - Jobs: `20261214-210208-spring-04-batch-pin-released-j09-8294d25f` and `-cf469892`; the `released-j09-parent`, `released-j10` and `released-j10-parent` pins.
   - Line: `2d2ec22de2be`.
@@ -265,7 +265,10 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
   - **Why the fallback was needed.** J09 and J10 (Spring Batch 4.x, Gradle) need `io.spring.gradle:spring-io-plugin:0.0.5.RELEASE`. Only `repo.spring.io/plugins-release` served it, and that now answers HTTP 401, so their resolutions were withheld at the fetch stage (`repository-unavailable`).
   - **What failed.** Under the user's 2026-11-26 decision, the setup fell back to released Spring Batch jars (candidates 4.2.0–4.3.0) with `setup.py released` match jobs. Each crashed in under a second, before comparing anything. `git -C /run/itl-home/.cache/in-the-loop/git-mirrors/spring-batch.git diff …` exited 128: the job sandbox gives an empty `HOME` (`/run/itl-home`), and the tool resolves the mirror under `~`, where nothing is.
   - **Effect.** No request change can work around it. J09 and J10 stay withheld, and the spring-04-batch domain run goes ahead on the other cases.
-- **Needs**: `setup.py released` to read the mirror from a declared input (as `reads` does for other operations), or the sandbox to provide the mirror path. Then pin the two cases again; the same candidates should match.
+- **The fix** (`28020cf491`, 2026-12-15): the runner now takes a release match for one of its own services, as it does the pin (`storage_service_step`, [`jobs/pipeline.py`](../jobs/pipeline.py)). The step runs the runner's own `setup.py` with the real home, and may read only the mirror, the keys and the files its request names. Two tests in [`jobs/test_setup.py`](../jobs/test_setup.py) hold that.
+- **Submitted again** (each supersedes its failed job of 2026-12-14):
+  - J09: `20261225-020923-match-released-inputs-for-j09-of-the-set`, and `20261225-020924-match-released-inputs-for-j09-parent-rel` for the parent.
+  - J10: `20261225-020924-match-released-inputs-for-j10-of-the-set`, and `20261225-020925-match-released-inputs-for-j10-parent-rel` for the parent.
 - **Closes when**: J09 and J10's released-match pins pass, and their tasks are ready or withheld for a reason in the releases themselves.
 
 ### VF-127: the concurrency proof library closed after round 8 at the user's word; its open gates wait for the efficiency fixes, and this is what resuming needs

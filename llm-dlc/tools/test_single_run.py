@@ -31,8 +31,6 @@ TOOLS = Path(__file__).resolve().parent
 CODEX_STANDIN = str(TOOLS.parents[1] / "factory/clients/codex_standin.py")
 sys.path.append(str(TOOLS.parents[1] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
-sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
-from cost_tier import cost  # noqa: E402
 
 PARENT = "0f0f0f0f-1111-4222-8333-444455556666"
 PROMPT = "Make the made-up thing work, and say when it does."

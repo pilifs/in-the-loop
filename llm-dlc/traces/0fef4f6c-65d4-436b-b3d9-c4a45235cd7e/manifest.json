@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2026-12-25T02:08:20.283Z",
-  "duration_seconds": 151894,
+  "ended": "2026-12-25T02:10:10.809Z",
+  "duration_seconds": 152005,
   "stats": {
     "turns": 45,
-    "api_calls": 1048,
-    "tool_calls": 1419,
+    "api_calls": 1051,
+    "tool_calls": 1423,
     "tool_errors": 26,
     "compactions": 9,
     "peak_context_tokens": 567004,
     "usage": {
-      "input_tokens": 2180,
-      "output_tokens": 1664122,
-      "cache_read_input_tokens": 347288936,
-      "cache_creation_input_tokens": 5578424
+      "input_tokens": 2186,
+      "output_tokens": 1667386,
+      "cache_read_input_tokens": 348223929,
+      "cache_creation_input_tokens": 5590491
     }
   },
   "tools": {
-    "Bash": 1391,
+    "Bash": 1395,
     "TaskStop": 9,
     "ToolSearch": 6,
     "ListAgents": 3,
@@ -174,24 +174,24 @@
     {
       "index": 9,
       "started": "2026-12-25T01:56:22.408Z",
-      "ended": "2026-12-25T02:08:20.283Z",
+      "ended": "2026-12-25T02:10:10.809Z",
       "turns": 3,
-      "api_calls": 26,
+      "api_calls": 29,
       "usage": {
-        "input_tokens": 54,
-        "output_tokens": 44856,
-        "cache_read_input_tokens": 4779298,
-        "cache_creation_input_tokens": 284436
+        "input_tokens": 60,
+        "output_tokens": 48120,
+        "cache_read_input_tokens": 5714291,
+        "cache_creation_input_tokens": 296503
       },
-      "peak_context_tokens": 305987
+      "peak_context_tokens": 318054
     }
   ],
   "log": {
-    "sha256": "9bf6a3910a10ce8be4477ba067f3fd2b45ac6e46bbabf73a3ab7f42019b7d9ea",
-    "bytes": 12051605,
-    "lines": 11188,
+    "sha256": "21efad1fab05622a27518b81d7ce0efb1080c17528cbb2e66f9b7ab465e01868",
+    "bytes": 12089368,
+    "lines": 11223,
     "gzip_bytes": null,
-    "cutId": "0f91379c63ef9cc5d6d3b684cfb03b535e385ceac2b541d8f33fe5335e4f4220",
+    "cutId": "13ed74c17326f0af24ff8253de01c4d0cb77949556fbe8bb5ba3ec537c73a611",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -748,6 +748,14 @@
       "summary": "Close VF-135 and narrow VF-140 to its last two points",
       "body": "VF-135 closes. In the trial of 2026-12-24 the landed tests of U16 and U18 ran with no network, from what setup had prepared: 281 and 112, none failed or set aside. The entry names both receipts, resolutions and jobs.\n\nVF-140 stays open for two things. A setup whose landing changed a test that needs a network hasn't happened yet, so nobody has seen it stop and report. And the user has to decide whether a test run with the network on may count as evidence. Two guides already say that it never does. That was taken from the principle in VF-135 and is not the user's decision, so the entry now says so.\n\nChecked against the receipts themselves. Links are clean.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "9bf6a3910a10ce8be4477ba067f3fd2b45ac6e46bbabf73a3ab7f42019b7d9ea"
+    },
+    {
+      "change_id": "plsqmyyxuqtlzuwqplltzkkzqwqzswku",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue the release matches of J09 and J10 again (verification pending)",
+      "body": "The four match jobs of the setup spring-04-batch failed on 2026-12-14 before they compared anything: their step looked for the git mirror in the job's empty home (VF-133). The runner has taken such a step for its own service since 2026-12-15, so the jobs go back into the queue with the same work and the same candidates. Each supersedes its failed job.\n\n20261225-020923-match-released-inputs-for-j09-of-the-set\n20261225-020924-match-released-inputs-for-j09-parent-rel\n20261225-020924-match-released-inputs-for-j10-of-the-set\n20261225-020925-match-released-inputs-for-j10-parent-rel\n\nVF-133 stays open until their results are in. A doubled import in test_single_run.py goes, as la-r pointed out.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "21efad1fab05622a27518b81d7ce0efb1080c17528cbb2e66f9b7ab465e01868"
     }
   ],
   "logs": {
@@ -1324,6 +1332,15 @@
       "lines": 11188,
       "gzip_bytes": null,
       "cutId": "0f91379c63ef9cc5d6d3b684cfb03b535e385ceac2b541d8f33fe5335e4f4220",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "21efad1fab05622a27518b81d7ce0efb1080c17528cbb2e66f9b7ab465e01868": {
+      "url": null,
+      "bytes": 12089368,
+      "lines": 11223,
+      "gzip_bytes": null,
+      "cutId": "13ed74c17326f0af24ff8253de01c4d0cb77949556fbe8bb5ba3ec537c73a611",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }
