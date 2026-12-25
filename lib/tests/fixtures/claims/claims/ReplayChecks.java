@@ -40,7 +40,13 @@ public class ReplayChecks {
                 && Arrays.hashCode(f) == Arrays.hashCode(f0) && Arrays.hashCode(d) == Arrays.hashCode(d0);
     }
 
+    public static boolean flagHashes() {
+        return Arrays.hashCode(new boolean[]{true, false}) == 31 * (31 + 1231) + 1237
+                && Arrays.hashCode(new byte[]{1, 0}) == 31 * (31 + 1);
+    }
+
     public static void main(String[] args) {
+        if (!flagHashes()) throw new AssertionError();
         if (!signedZeros() || !nanPayloads()) throw new AssertionError();
         if (!range() || !comparator() || !copiedClass() || !slicedClass()) throw new AssertionError();
     }

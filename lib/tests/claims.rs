@@ -2271,7 +2271,7 @@ fn replay_preserves_the_values_observed_by_java() {
     let Some(c) = classes() else { return };
     assert!(Command::new("java").arg("-cp").arg(c).arg("claims.ReplayChecks").status().unwrap().success());
     let cp = jvmcontract::witness::classpath([c]).unwrap();
-    for method in ["signedZeros", "nanPayloads"] {
+    for method in ["signedZeros", "nanPayloads", "flagHashes"] {
         let result = Machine::new(&cp).call_static("claims/ReplayChecks", method, "()Z", vec![]);
         assert_eq!(result, Ok(Some(Value::Int(1))), "{method}");
     }

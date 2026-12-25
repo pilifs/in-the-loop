@@ -3163,13 +3163,17 @@ fn arrays(m: &mut Machine, name: &str, descriptor: &str, a: &[Value]) -> Exec<Va
         }
         "hashCode" => {
             let Some(r) = a[0].as_ref() else { return Ok(Value::Int(0)) };
-            let data = match m.heap.get(r) {
-                Object::Array { data, .. } => data.clone(),
+            let (element, data) = match m.heap.get(r) {
+                Object::Array { element, data } => (element.clone(), data.clone()),
                 _ => return unsupported("Arrays.hashCode of a non-array"),
             };
             let mut h: i32 = 1;
             for v in data {
-                h = h.wrapping_mul(31).wrapping_add(hash_code(m, v)?);
+                let of_element = match v {
+                    Value::Int(x) if element == Type::Boolean => if x != 0 { 1231 } else { 1237 },
+                    _ => hash_code(m, v)?,
+                };
+                h = h.wrapping_mul(31).wrapping_add(of_element);
             }
             Value::Int(h)
         }

@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-25T16:08:52.431Z",
-  "ended": "2026-12-25T19:36:02.158Z",
-  "duration_seconds": 12430,
+  "ended": "2026-12-25T19:37:07.814Z",
+  "duration_seconds": 12495,
   "stats": {
     "turns": 8,
-    "api_calls": 1052,
-    "tool_calls": 2002,
+    "api_calls": 1061,
+    "tool_calls": 2017,
     "tool_errors": 32,
     "compactions": 4,
     "peak_context_tokens": 427992,
     "usage": {
-      "input_tokens": 1847311,
-      "output_tokens": 306872,
-      "cache_read_input_tokens": 276329066,
+      "input_tokens": 1854782,
+      "output_tokens": 308103,
+      "cache_read_input_tokens": 278530489,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1041,
-    "Bash": 925,
+    "exec": 1050,
+    "Bash": 931,
     "apply_patch": 36
   },
   "files_touched": [
@@ -117,24 +117,24 @@
     {
       "index": 4,
       "started": "2026-12-25T19:11:08.723Z",
-      "ended": "2026-12-25T19:36:02.158Z",
+      "ended": "2026-12-25T19:37:07.814Z",
       "turns": 2,
-      "api_calls": 91,
+      "api_calls": 100,
       "usage": {
-        "input_tokens": 232960,
-        "output_tokens": 24141,
-        "cache_read_input_tokens": 14211624,
+        "input_tokens": 240431,
+        "output_tokens": 25372,
+        "cache_read_input_tokens": 16413047,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 241574
+      "peak_context_tokens": 248895
     }
   ],
   "log": {
-    "sha256": "f0503ad2675ce842ef54232ef1f8dd70bea0df6d4e98b4b06e8cf26ee491e9e8",
-    "bytes": 14856654,
-    "lines": 8460,
+    "sha256": "a70c2cf7463d46cf2916fa55678598ec4372f378fd0310ddcfefa99b2fd39c1e",
+    "bytes": 14924225,
+    "lines": 8536,
     "gzip_bytes": null,
-    "cutId": "f4f281dc8e93a3334570dd291e79a1662b8b8b73d87fbdddcf6d1dcb0c08beea",
+    "cutId": "37ddee254c8999c2d5a0ec76c0f190ab78a2bdf053b931e7a717a3c7b22c2ecd",
     "generation": 1,
     "stream": "01a2adf6-55c3-7362-b931-6886f6752877"
   },
@@ -499,6 +499,14 @@
       "summary": "Preserve signed zero and canonical NaNs in array replays",
       "body": "Check the interpreter alongside the case 9 equivalence harness. The old Arrays.equals model accepted opposite signs of zero and rejected different NaN payloads. Use the same primitive comparison as boxed values and hash NaNs by canonical bits as in proof-01.\n\nThe Java witnesses held on JDK 21 and 25 and failed in the old interpreter. Both replay tests passed, as did inventory lint, 27 quick Python checks and 70 saved replays.",
       "log_sha256": "f0503ad2675ce842ef54232ef1f8dd70bea0df6d4e98b4b06e8cf26ee491e9e8"
+    },
+    {
+      "change_id": "zqlkomrkppnstxvxmrurmymzsltvnmwp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Use the boolean component type when replaying array hashes",
+      "body": "The case 6 allocation fix preserved the class, but Arrays.hashCode still hashed false and true as integers. Use the JVM boolean hash constants as in proof-01. Keep the byte array calculation unchanged.\n\nThe old interpreter failed the Java comparison that JDK 21 and 25 passed. Both replay tests, inventory lint, 27 quick checks and 70 saved replays passed.",
+      "log_sha256": "a70c2cf7463d46cf2916fa55678598ec4372f378fd0310ddcfefa99b2fd39c1e"
     }
   ],
   "logs": {
@@ -904,6 +912,15 @@
       "lines": 8460,
       "gzip_bytes": null,
       "cutId": "f4f281dc8e93a3334570dd291e79a1662b8b8b73d87fbdddcf6d1dcb0c08beea",
+      "stream": "01a2adf6-55c3-7362-b931-6886f6752877",
+      "generation": 1
+    },
+    "a70c2cf7463d46cf2916fa55678598ec4372f378fd0310ddcfefa99b2fd39c1e": {
+      "url": null,
+      "bytes": 14924225,
+      "lines": 8536,
+      "gzip_bytes": null,
+      "cutId": "37ddee254c8999c2d5a0ec76c0f190ab78a2bdf053b931e7a717a3c7b22c2ecd",
       "stream": "01a2adf6-55c3-7362-b931-6886f6752877",
       "generation": 1
     }
