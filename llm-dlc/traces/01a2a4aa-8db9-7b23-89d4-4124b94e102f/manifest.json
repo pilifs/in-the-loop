@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T20:50:56.625Z",
-  "ended": "2026-12-25T19:30:16.595Z",
-  "duration_seconds": 167960,
+  "ended": "2026-12-25T19:35:56.650Z",
+  "duration_seconds": 168300,
   "stats": {
     "turns": 39,
-    "api_calls": 2284,
-    "tool_calls": 3820,
-    "tool_errors": 61,
+    "api_calls": 2312,
+    "tool_calls": 3882,
+    "tool_errors": 62,
     "compactions": 7,
     "peak_context_tokens": 550035,
     "usage": {
-      "input_tokens": 3562915,
-      "output_tokens": 698765,
-      "cache_read_input_tokens": 556720632,
+      "input_tokens": 3592337,
+      "output_tokens": 709406,
+      "cache_read_input_tokens": 564845995,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1934,
-    "Bash": 1581,
-    "apply_patch": 130,
+    "exec": 1962,
+    "Bash": 1612,
+    "apply_patch": 133,
     "followup_task": 71,
     "send_message": 68,
     "spawn_agent": 20,
@@ -249,24 +249,24 @@
     {
       "index": 7,
       "started": "2026-12-25T17:43:43.262Z",
-      "ended": "2026-12-25T19:30:16.595Z",
+      "ended": "2026-12-25T19:35:56.650Z",
       "turns": 6,
-      "api_calls": 194,
+      "api_calls": 222,
       "usage": {
-        "input_tokens": 273785,
-        "output_tokens": 59808,
-        "cache_read_input_tokens": 29785387,
+        "input_tokens": 303207,
+        "output_tokens": 70449,
+        "cache_read_input_tokens": 37910750,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 275669
+      "peak_context_tokens": 304828
     }
   ],
   "log": {
-    "sha256": "6c9d2db61601bc306532631807b80a12f4876919b801fb49a18b6b38d31f9b0d",
-    "bytes": 24039393,
-    "lines": 18085,
+    "sha256": "6b5da4aae84317a87d6aad9a806ed009aeb719e396a1635f13e69d2e2cbaa64d",
+    "bytes": 24277638,
+    "lines": 18329,
     "gzip_bytes": null,
-    "cutId": "2cbe46bf6f642d09c339f62d50ab813ebbb62f52193a4a87bb223ecb1637da8f",
+    "cutId": "da09ecb6ee4dc70e10a33eece3cbb852d99a640f9257f9967ade0abd98045c23",
     "generation": 1,
     "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f"
   },
@@ -759,6 +759,14 @@
       "summary": "Replay uploader waits and check lock release at a barrier",
       "body": "Separate the handover decision and delay from SQLite and waiting. Check retry and lease eligibility in the real queue and use one waiting callback to let another drainer finish the due work. Keep the original timing probe. Quick run 089914565fef401aaa1ea90b86e9e043 passed 191 targets and 198 saved replays. Under the experiment limit all 15 rule changes were detected, as were a held upload slot and a missing lease check. No slow tests.",
       "log_sha256": "6c9d2db61601bc306532631807b80a12f4876919b801fb49a18b6b38d31f9b0d"
+    },
+    {
+      "change_id": "zyxvlknvnuzomxospozszrlyplxkkpll",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check archive settlement by the transfers it admits",
+      "body": "Drive one local transfer lane with a scripted archive clock. Check the exact pending states after an intent crosses the deadline, the first object reaches it and the last readback finishes. A later settlement must finish all six occurrences without duplicate writes. Skip power-loss synchronization only in these temporary fixtures. The two new lock and lease tests now share a fixture for this. Quick check 7ee99865eadd4d9f9f18daf79b092a56 passed all four targets. Three bounded controls caught late admission of intents, objects and receipts. No slow tests.",
+      "log_sha256": "6b5da4aae84317a87d6aad9a806ed009aeb719e396a1635f13e69d2e2cbaa64d"
     }
   ],
   "logs": {
@@ -1200,6 +1208,15 @@
       "lines": 18085,
       "gzip_bytes": null,
       "cutId": "2cbe46bf6f642d09c339f62d50ab813ebbb62f52193a4a87bb223ecb1637da8f",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
+    "6b5da4aae84317a87d6aad9a806ed009aeb719e396a1635f13e69d2e2cbaa64d": {
+      "url": null,
+      "bytes": 24277638,
+      "lines": 18329,
+      "gzip_bytes": null,
+      "cutId": "da09ecb6ee4dc70e10a33eece3cbb852d99a640f9257f9967ade0abd98045c23",
       "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
       "generation": 1
     }
