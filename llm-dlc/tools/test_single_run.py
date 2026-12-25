@@ -751,7 +751,7 @@ summarize() { echo summary; }
 
     @cost("tool")
     def test_idle_timeout_records_the_decision_then_preserves_context_and_refuses_a_late_answer(self):
-        folder, result = self.shell("cycle=1 before=a after=a; echo '1 inf' >$STATE; finish_cycle; exit 42")
+        folder, result = self.shell("""cycle=1 before=a after=a; echo '1 inf' >"$STATE"; finish_cycle; exit 42""")
         self.assertEqual(result.returncode, 1, result.stderr + result.stdout)
         self.assertEqual(result.stdout.splitlines(), ["decided cycle=1 session=fixture decision=stop basis=timeout committed=no left=inf unwatched=1",
                                  "observe decision"])
@@ -823,6 +823,8 @@ try commanded 'apply_commands() { left 0 1; }'
 try unavailable 'reply="continue\tlost"; compact_session() { echo compact; apply_commands() { left 0; }; }'
 try uncompacted 'reply="stop\tdone"; compact_session() { failure=full; }'
 try undecided 'reply="continue\tgo" UNWATCHED=unreadable'
+try empty 'reply=none CYCLE_RULE='
+try malformed 'reply=none CYCLE_RULE="print(42)"'
 '''), [
             "== unavailable",
             self.ASKED + "made-up", "  - decided to continue: no verdict came from the watcher in 9s, and the cycle committed, so the run goes on as a loop nobody watches does",
@@ -831,6 +833,10 @@ try undecided 'reply="continue\tgo" UNWATCHED=unreadable'
             self.ASKED + "made-up", "  - decided to stop: the watcher: done", "decision=stop basis=watcher unwatched=0", "summary",
             "Stopped now: the compaction after cycle 1 did not end well: full; session fixture needs attention.", "status 1",
             "== undecided",
+            self.ASKED + "made-up", "Stopped now: the rule for the end of cycle 1 failed; session fixture needs attention.", "status 1",
+            "== empty",
+            self.ASKED + "made-up", "Stopped now: the rule for the end of cycle 1 failed; session fixture needs attention.", "status 1",
+            "== malformed",
             self.ASKED + "made-up", "Stopped now: the rule for the end of cycle 1 failed; session fixture needs attention.", "status 1"])
 
 

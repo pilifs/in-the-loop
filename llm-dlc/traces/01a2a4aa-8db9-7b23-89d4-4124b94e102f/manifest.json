@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T20:50:56.625Z",
-  "ended": "2026-12-25T22:11:48.707Z",
-  "duration_seconds": 177652,
+  "ended": "2026-12-25T22:20:19.251Z",
+  "duration_seconds": 178163,
   "stats": {
     "turns": 40,
-    "api_calls": 2435,
-    "tool_calls": 4147,
+    "api_calls": 2460,
+    "tool_calls": 4197,
     "tool_errors": 66,
     "compactions": 7,
     "peak_context_tokens": 550035,
     "usage": {
-      "input_tokens": 3738419,
-      "output_tokens": 758964,
-      "cache_read_input_tokens": 610525540,
+      "input_tokens": 3755520,
+      "output_tokens": 765417,
+      "cache_read_input_tokens": 621920732,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 2082,
-    "Bash": 1745,
-    "apply_patch": 144,
+    "exec": 2107,
+    "Bash": 1769,
+    "apply_patch": 145,
     "followup_task": 71,
     "send_message": 68,
     "spawn_agent": 21,
@@ -113,6 +113,7 @@
     "~/code/in-the-loop-factory-views/llm-dlc/loops/itl-test-strategy-timing-a-results.md",
     "~/code/in-the-loop-factory-views/llm-dlc/tools/artifacts.py",
     "~/code/in-the-loop-factory-views/llm-dlc/tools/held_results.py",
+    "~/code/in-the-loop-factory-views/llm-dlc/tools/loop-common.sh",
     "~/code/in-the-loop-factory-views/llm-dlc/tools/test_artifacts.py",
     "~/code/in-the-loop-factory-views/llm-dlc/tools/test_brief_queue.py",
     "~/code/in-the-loop-factory-views/llm-dlc/tools/test_conductor.py",
@@ -261,24 +262,24 @@
     {
       "index": 7,
       "started": "2026-12-25T17:43:43.262Z",
-      "ended": "2026-12-25T22:11:48.707Z",
+      "ended": "2026-12-25T22:20:19.251Z",
       "turns": 7,
-      "api_calls": 345,
+      "api_calls": 370,
       "usage": {
-        "input_tokens": 449289,
-        "output_tokens": 120007,
-        "cache_read_input_tokens": 83590295,
+        "input_tokens": 466390,
+        "output_tokens": 126460,
+        "cache_read_input_tokens": 94985487,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 448259
+      "peak_context_tokens": 465086
     }
   ],
   "log": {
-    "sha256": "8fd9c5f155fd1e96e478bd5bb645a4bf9fdc3a362f1ef0a7ea944cdb6cee9960",
-    "bytes": 25575563,
-    "lines": 19372,
+    "sha256": "3a09c994b9014d9dbcbb71ae32d756afcf79e94b8cb1a87f7690267b49ff4428",
+    "bytes": 25742471,
+    "lines": 19590,
     "gzip_bytes": null,
-    "cutId": "ae5d56a6eee5972fbd2d7918a7356568416516a7f205f55ff97bc6777bf2186b",
+    "cutId": "41e8b33a08c070abeed70c3fe2cfadda9685993411dd2e8ce20e86153956585b",
     "generation": 1,
     "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f"
   },
@@ -827,6 +828,14 @@
       "summary": "Record timing B coverage and keep the stop target observable",
       "body": "Document the controlled shell, compaction and locked-answer checks, bounded faults and remaining real-time probes. Keep the simulated process tree tied to the requested PID so a wrong target cannot pass. No real client, run or signal is needed. Quick run d643394bc36f48ec968d3f4d9d9d1b9c passed 275 tests on 28 targets and 206 replays. The test register, guide and retired-name checks passed. No slow tests.",
       "log_sha256": "8fd9c5f155fd1e96e478bd5bb645a4bf9fdc3a362f1ef0a7ea944cdb6cee9960"
+    },
+    {
+      "change_id": "lmuxqqplxzpullyqukuzpvptkxpyvsts",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Stop before compaction on an unusable cycle decision",
+      "body": "Keep the startup snapshot and explicit rule failure from the review. An empty Python program or a single printed number can also return success. Reject both before recording a decision or compacting, and explain the stop. Update the measured costs and coverage of the scripted checks. Quick series f9d6a65f3aca4d3884d6157260cd3415 passed 276 tests and 206 saved replays. The 32 valid synthetic shell cases agreed with the base. Both malformed controls now exit 1. Guide links passed. No slow tests.",
+      "log_sha256": "3a09c994b9014d9dbcbb71ae32d756afcf79e94b8cb1a87f7690267b49ff4428"
     }
   ],
   "logs": {
@@ -1331,6 +1340,15 @@
       "lines": 19372,
       "gzip_bytes": null,
       "cutId": "ae5d56a6eee5972fbd2d7918a7356568416516a7f205f55ff97bc6777bf2186b",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
+    "3a09c994b9014d9dbcbb71ae32d756afcf79e94b8cb1a87f7690267b49ff4428": {
+      "url": null,
+      "bytes": 25742471,
+      "lines": 19590,
+      "gzip_bytes": null,
+      "cutId": "41e8b33a08c070abeed70c3fe2cfadda9685993411dd2e8ce20e86153956585b",
       "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
       "generation": 1
     }
