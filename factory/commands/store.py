@@ -1,13 +1,46 @@
-"""The operational store. Only initialization and ingestion may change its contents."""
+"""The operational store. Initialization, ingestion and explicit rebuild are the only writes."""
 
 from .. import ROOT
-from ..run import Answer, CHANGE, DONE, LATER, START, WRONG, command
+from ..run import Answer, CHANGE, DONE, LATER, NO, START, WRONG, command
+
+
+def _record_lines(record):
+    def describe(label, row):
+        if not row:
+            return label + " absent"
+        parts = [label, row["state"]]
+        if row["state"] == "valid":
+            parts.extend(filter(None, (row.get("purpose"), row.get("status"), row.get("fulfillment"))))
+        if row["blob"]:
+            parts.append(row["blob"][:12])
+        if row["layouts"]:
+            parts.append("+".join(row["layouts"]))
+        return " ".join(parts)
+
+    lines = [record["job"], describe("Job", record["specification"]), describe("Receipt", record["receipt"])]
+    for pair in record.get("history", ()):
+        details = [describe(name, pair[name]) for name in ("specification", "receipt") if name in pair]
+        lines.append(f"  {pair['seq']}  " + " · ".join(details))
+    if record.get("more"):
+        lines.append(f"More history with --after {record['after']}")
+    return lines
 
 
 def answer(data):
     state = data["state"]
+    if state in ("agrees", "different"):
+        outcome = "agrees" if state == "agrees" else "differs"
+        lines = [f"Stored history {outcome} at writer position {data['compared']}." if "compared" in data
+                 else f"Comparison · {state} · live holds apply"]
+        if data.get("differences"):
+            lines.append("Differences in " + ", ".join(data["differences"]))
+        return Answer(lines, data, code=DONE if state == "agrees" else NO)
+    if state == "rebuilt":
+        return Answer([f"Rebuilt through writer position {data['through']}." if "through" in data else "Rebuilt."],
+                      data, next="store status")
     if "producer" not in data:
-        then = {"missing": "store init", "initialized": "store ingest", "cursor-expired": "store status"}.get(state, "")
+        then = {"missing": "store init", "initialized": "store ingest", "cursor-expired": "store status",
+                "rebuild-required": "store rebuild", "unread": "store ingest"}.get(state, "")
         code = DONE if state == "initialized" else WRONG if state == "bad-query" else LATER
         return Answer([f"Operational store · {state}"], data, next=then, code=code)
     position = data["position"]
@@ -26,6 +59,15 @@ def answer(data):
         lines.append("The follower needs a restart with the landed code and declaration.")
     if data.get("unavailable_sources"):
         lines.append("This version follows only the writer.")
+    if data.get("catalog") == "rebuild-required":
+        lines.append("Use store rebuild to include canonical jobs and receipts.")
+    if stats := data.get("catalog_counts"):
+        lines.append(f"Canonical records · {stats['jobs']} jobs, {stats['results']} receipts, {stats['dependencies']} dependencies")
+        lines.append(f"{stats['missing_jobs']} receipts without jobs, {stats['mismatches']} mismatches, "
+                     f"{stats['conflicts']} conflicts, {stats['invalid']} invalid records")
+    if "record" in data:
+        lines.extend(_record_lines(data["record"]))
+        return Answer(lines, data, code=LATER if state in ("gap", "unverified") else DONE, whole=True)
     if counts := data["counts"]:
         lines.append(f"Recorded actions · {counts['open']} open, {counts['cleared']} cleared of {counts['observed']} observed")
     if data["restricted"]:
@@ -49,7 +91,7 @@ def answer(data):
 @command("store", group=True)
 @command("store status")
 def status():
-    """Check the local action history, its coverage and its follower. See store --help.
+    """Check recorded actions, canonical jobs, receipts and coverage. See store --help.
 
     Read only. Use --json for exact positions, source lag and the cursor for future changes."""
     from ..operational import query
@@ -87,6 +129,42 @@ def actions(*, job=None, open=False, after="first", limit=25):
     from ..operational import query
     return answer(query.read(ROOT, "actions", job=job, open_only=open,
                              after=None if after == "first" else after, limit=limit))
+
+
+@command("store result")
+def result(job, *, history=False, after="first", limit=25, follow=False):
+    """Show a job and its canonical receipt at the saved position.
+
+    --json includes exact blob and specification identities. --history includes admissions, moves,
+    replacements and removals. Continue with --after CURSOR and --history (1 to 100 per page).
+    --follow includes history and waits for further admissions. Resume with record.after from --json.
+    A missing receipt says nothing about attempts or work in private checkouts."""
+    from ..operational import query
+    if follow:
+        from ..operational import follow as stream
+        return map(answer, stream.changes(ROOT, job=job, after=None if after == "first" else after,
+                                          limit=limit, follow=True))
+    return answer(query.read(ROOT, "result", job=job, history=history,
+                             after=None if after == "first" else after, limit=limit))
+
+
+@command("store compare")
+def compare():
+    """Compare saved history with a fresh replay and a Git tree at the same position.
+
+    Reads the full retained history into temporary memory. This never advances the store."""
+    from ..operational import maintenance
+    return answer(maintenance.run(ROOT))
+
+
+@command("store rebuild", CHANGE)
+def rebuild():
+    """Replay this repository and atomically replace its verified views.
+
+    Stop the follower first. Upgrades an action-only store. Existing readers finish their snapshots.
+    All cursors on this database expire after a successful rebuild."""
+    from ..operational import maintenance
+    return answer(maintenance.run(ROOT, rebuild=True))
 
 
 @command("store changes")

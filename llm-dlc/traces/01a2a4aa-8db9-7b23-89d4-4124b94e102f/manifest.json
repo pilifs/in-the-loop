@@ -12,37 +12,38 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T20:50:56.625Z",
-  "ended": "2026-12-24T23:35:07.510Z",
-  "duration_seconds": 96251,
+  "ended": "2026-12-25T00:15:21.204Z",
+  "duration_seconds": 98665,
   "stats": {
-    "turns": 25,
-    "api_calls": 1103,
-    "tool_calls": 1812,
+    "turns": 26,
+    "api_calls": 1190,
+    "tool_calls": 1943,
     "tool_errors": 32,
     "compactions": 4,
     "peak_context_tokens": 550035,
     "usage": {
-      "input_tokens": 1881779,
-      "output_tokens": 331194,
-      "cache_read_input_tokens": 267991309,
+      "input_tokens": 1993215,
+      "output_tokens": 362818,
+      "cache_read_input_tokens": 286600815,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 906,
-    "Bash": 758,
-    "followup_task": 52,
-    "apply_patch": 47,
-    "send_message": 29,
+    "exec": 969,
+    "Bash": 803,
+    "apply_patch": 57,
+    "followup_task": 55,
+    "send_message": 38,
     "spawn_agent": 9,
     "interrupt_agent": 4,
-    "list_agents": 3,
+    "list_agents": 4,
     "request_user_input_async": 2,
     "send_message_to_user_async": 2
   },
   "files_touched": [
     "~/code/in-the-loop-factory-views/.itl/README.md",
     "~/code/in-the-loop-factory-views/.itl/factory-views.toml",
+    "~/code/in-the-loop-factory-views/.itl/operational-store.toml",
     "~/code/in-the-loop-factory-views/factory/README.md",
     "~/code/in-the-loop-factory-views/factory/actions.md",
     "~/code/in-the-loop-factory-views/factory/borders.py",
@@ -51,11 +52,16 @@
     "~/code/in-the-loop-factory-views/factory/commands/now.py",
     "~/code/in-the-loop-factory-views/factory/commands/store.py",
     "~/code/in-the-loop-factory-views/factory/operational/README.md",
+    "~/code/in-the-loop-factory-views/factory/operational/catalog.py",
     "~/code/in-the-loop-factory-views/factory/operational/database.py",
     "~/code/in-the-loop-factory-views/factory/operational/follow.py",
+    "~/code/in-the-loop-factory-views/factory/operational/maintenance.py",
     "~/code/in-the-loop-factory-views/factory/operational/project.py",
     "~/code/in-the-loop-factory-views/factory/operational/query.py",
+    "~/code/in-the-loop-factory-views/factory/operational/test_admissions.py",
+    "~/code/in-the-loop-factory-views/factory/operational/test_database.py",
     "~/code/in-the-loop-factory-views/factory/operational/test_disclosure.py",
+    "~/code/in-the-loop-factory-views/factory/operational/test_maintenance.py",
     "~/code/in-the-loop-factory-views/factory/operational/test_store.py",
     "~/code/in-the-loop-factory-views/factory/run.py",
     "~/code/in-the-loop-factory-views/factory/services/job_cache.py",
@@ -158,24 +164,24 @@
     {
       "index": 4,
       "started": "2026-12-24T23:20:14.886Z",
-      "ended": "2026-12-24T23:35:07.510Z",
-      "turns": 1,
-      "api_calls": 99,
+      "ended": "2026-12-25T00:15:21.204Z",
+      "turns": 2,
+      "api_calls": 186,
       "usage": {
-        "input_tokens": 163852,
-        "output_tokens": 31849,
-        "cache_read_input_tokens": 10607075,
+        "input_tokens": 275288,
+        "output_tokens": 63473,
+        "cache_read_input_tokens": 29216581,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 163450
+      "peak_context_tokens": 258077
     }
   ],
   "log": {
-    "sha256": "a068b40883f7d341b5bc535db947d6c79af226fc3aba5d4f581f40ab22153287",
-    "bytes": 12514891,
-    "lines": 8761,
+    "sha256": "d935782dafc565542827b7ad60c4f31640a8cc0d5eb2e5928fb06ad7f34ec353",
+    "bytes": 13375652,
+    "lines": 9442,
     "gzip_bytes": null,
-    "cutId": "b331df1d745e4d95cca970b3fb4120961b33440607c8a886d747839c3b617146",
+    "cutId": "9874a596741e695e81b53c4aba3b186fc80a8288695d1206d7d83394a6ade916",
     "generation": 1,
     "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f"
   },
@@ -356,6 +362,14 @@
       "summary": "Stream recorded job actions into a private SQLite document store",
       "body": "Add explicit initialization, catch-up and a foreground follower. Read a verified window of the writer ledger and commit each occurrence, change and position together. The job queue and landing writer remain independent.\n\nOffer direct status, action pages and resumable subscriptions with live holds. Verify historical lines, handle reconciliation lag and keep known gaps visible. The optional service checks its own landed files.\n\nAll 178 quick targets passed and 164 replays agreed. At ledger position 16691 all 47 observations, 43 clears and four open IDs matched independent replay. Isolated trials covered 24 process kills, a split commit and eight readers. Slow testing is left to the operator.",
       "log_sha256": "a068b40883f7d341b5bc535db947d6c79af226fc3aba5d4f581f40ab22153287"
+    },
+    {
+      "change_id": "nrnksukxrlsylvmrlykpoyosnmlrqwuo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Project canonical jobs and receipts at each writer admission",
+      "body": "Verify the writer descriptors and compare exact predecessor trees. Commit each admission with its job versions, dependency links, receipt identities and writer position. Expose job history through guarded lookup and follow commands.\n\nCompare saved views at their original cut and validate incremental results against a fresh Git listing. Rebuild under one ownership lock with a bounded replay and atomic replacement. Keep action reads compatible and require explicit replay before upgrading an older store.\n\nAt writer position 16724 all 4396 job blobs and 4422 receipt blobs matched the pipeline inventory. Isolated trials recovered a removal, resubmission and receipt during downtime. The quick run across both milestones passed 181 targets and 164 replays. Slow testing remains with the operator.",
+      "log_sha256": "d935782dafc565542827b7ad60c4f31640a8cc0d5eb2e5928fb06ad7f34ec353"
     }
   ],
   "logs": {
@@ -527,6 +541,15 @@
       "lines": 8761,
       "gzip_bytes": null,
       "cutId": "b331df1d745e4d95cca970b3fb4120961b33440607c8a886d747839c3b617146",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
+    "d935782dafc565542827b7ad60c4f31640a8cc0d5eb2e5928fb06ad7f34ec353": {
+      "url": null,
+      "bytes": 13375652,
+      "lines": 9442,
+      "gzip_bytes": null,
+      "cutId": "9874a596741e695e81b53c4aba3b186fc80a8288695d1206d7d83394a6ade916",
       "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
       "generation": 1
     }

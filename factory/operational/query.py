@@ -6,7 +6,7 @@ import re
 import time
 
 from factory.base.refs import key
-from . import database, disclosure, project, revision, source
+from . import catalog, database, disclosure, project, revision, source
 
 MAX_PAGE = 100
 TOTAL_LIMIT = 512  # Bound policy work even if the underlying inventory grows.
@@ -49,7 +49,71 @@ def _page(db, repo, table, start, limit, job, open_only):
     return items[:limit], len(items) > limit
 
 
-def _snapshot(db, repo, policy, result, question, after, job, open_only, limit):
+def _versions(db, repo, job, table, start, limit, *, latest=False):
+    prefix = f"{repo}:{job}:"
+    order = "DESC" if latest else "ASC"
+    sql = f"SELECT key,doc FROM {table} WHERE key>? AND key<? ORDER BY key {order} LIMIT ?"
+    for name, raw in db.execute(sql, (prefix + f"{start:019}", prefix + ";", limit)):
+        row = catalog.decode(table, raw, repo)
+        if row["job"] != job or name != prefix + f"{row['seq']:019}":
+            raise database.Error("bad-document")
+        yield row
+
+
+def _history(db, repo, job, start, limit):
+    """Group the two version streams by admission. A page never splits one admission."""
+    rows = {}
+    for table, name in (("job_versions", "specification"), ("result_versions", "receipt")):
+        for row in _versions(db, repo, job, table, start, limit + 1):
+            rows.setdefault(row["seq"], {})[name] = row
+    return [(seq, rows[seq]) for seq in sorted(rows)[:limit]], len(rows) > limit
+
+
+def _record(db, repo, job, last, scope, history, after, limit):
+    result = {"job": job}
+    for table, name in (("jobs", "specification"), ("results", "receipt")):
+        current = catalog.get(db, table, repo, job)
+        latest = next(_versions(db, repo, job, catalog.VERSION[table], 0, 1, latest=True), None)
+        if latest and latest["seq"] > last:
+            raise database.Error("inconsistent-position")
+        expected = dict(latest, type=table) if latest and latest["state"] != "removed" else None
+        if current != expected:
+            raise database.Error("inconsistent-position")
+        result[name] = current
+    receipt = result["receipt"]
+    if receipt and receipt["spec_sha256"] and receipt["state"] != catalog.association(result["specification"], receipt):
+        raise database.Error("inconsistent-position")
+    if history:
+        scope = [*scope, "result", job]
+        start = _start(scope, after, last)
+        page, more = _history(db, repo, job, start, limit)
+        result.update(history=[dict(seq=seq, **pair) for seq, pair in page], more=more,
+                      after=_cursor(scope, page[-1][0] if page else start))
+    return result
+
+
+def _visible_record(policy, position, record):
+    # A receipt can predate a change of job. Check each historical association and the saved cut.
+    rows = [pair[name] for pair in (record, *record.get("history", ()))
+            for name in ("specification", "receipt") if pair.get(name)]
+    if any(row["job"] != record["job"] or row["seq"] > position["seq"] for row in rows):
+        raise database.Error("inconsistent-position")
+    pins = {(record["job"], line) for line in (position["line"], *(row["line"] for row in rows))}
+    policy.prepare(pins)
+    if any(not policy.visible(*pair) for pair in pins):
+        raise database.Error("withheld")
+    # Never emit a copy from a conflicting layout, other jobs' IDs or producer text.
+    public = {"seq", "line", "state", "blob", "digest", "spec_sha256", "schema", "purpose",
+              "submitted_at", "status", "source_commit", "finished_at", "fulfillment"}
+    for row in rows:
+        layouts = [form for form in ("flat", "shard") if row[form] is not None]
+        for field in row.keys() - public:
+            del row[field]
+        row["layouts"] = layouts
+    return record
+
+
+def _snapshot(db, repo, policy, result, question, after, job, open_only, limit, history):
     db.execute("BEGIN")
     instance = database.instance(db)
     position = project.get(db, "positions", repo)
@@ -74,7 +138,26 @@ def _snapshot(db, repo, policy, result, question, after, job, open_only, limit):
     # Under a hold, landing a changed case or receipt can also change visibility.
     scope = [instance, repo, "writer", policy.stamp]
     result["changes_after"] = _cursor([*scope, "changes"], last)
-    if question != "status":
+    record = None
+    if question in ("status", "result"):
+        version = database.version(db)
+        stats = catalog.counts(db, repo) if version >= 2 else None
+        if stats and (not position or stats["last"] > position["seq"]):
+            raise database.Error("inconsistent-position")
+        if version == 1 or position and stats is None:
+            result["catalog"] = "rebuild-required"
+        else:
+            result["catalog"] = "available" if stats else "unread"
+        if question == "status":
+            result["writer_version"] = version
+            result["catalog_counts"] = ({k: stats[k] for k in ("jobs", "results", "dependencies", "conflicts",
+                                                               "invalid", "missing_jobs", "mismatches")}
+                                        if stats and not policy.restricted else None)
+        elif result["catalog"] != "available":
+            raise database.Error(result["catalog"])
+        else:
+            record = _record(db, repo, job, stats["last"], scope, history, after, limit)
+    else:
         scope = [*scope, question]
         if question == "actions":
             scope.extend([last, job, open_only])
@@ -88,7 +171,7 @@ def _snapshot(db, repo, policy, result, question, after, job, open_only, limit):
         if extra or len(totals) != counts["observed"]:
             raise database.Error("bad-counts")
     db.execute("COMMIT")
-    return position, counts, items, totals
+    return position, counts, items, totals, record
 
 
 def _visible(result, policy, items, totals, counts):
@@ -140,12 +223,14 @@ def _coverage(result, root, position, cfg, restricted):
         result["producer"]["behind"] = True
 
 
-def read(root, question="status", *, job=None, open_only=False, after=None, limit=25):
+def read(root, question="status", *, job=None, open_only=False, after=None, limit=25, history=False):
     """Return one guarded page. A changes cursor names the last scanned reference, including hidden ones."""
     try:
-        if (question not in ("status", "actions", "changes") or type(limit) is not int or not 1 <= limit <= MAX_PAGE
+        if (question not in ("status", "actions", "changes", "result") or type(limit) is not int or not 1 <= limit <= MAX_PAGE
                 or job is not None and not project._match(project.JOB, job)
-                or question != "actions" and (job is not None or open_only)):
+                or question != "actions" and open_only or question != "result" and history
+                or question == "result" and (not job or after and not history)
+                or question not in ("actions", "result") and job is not None):
             raise database.Error("bad-query")
         cfg = database.config(root)
         policy = disclosure.read(root)
@@ -154,11 +239,14 @@ def read(root, question="status", *, job=None, open_only=False, after=None, limi
                       restricted=policy.restricted)
         with database.reader(cfg) as db:
             repo = source.repository(root)
-            position, counts, items, totals = _snapshot(db, repo, policy, result, question, after, job, open_only, limit)
+            position, counts, items, totals, record = _snapshot(
+                db, repo, policy, result, question, after, job, open_only, limit, history)
         _coverage(result, root, position, cfg, policy.restricted)
         if question == "status" and "head" in result:
             result["follower_start"] = revision.readiness(root, result["head"]["tip_line"])
         _visible(result, policy, items, totals, counts)
+        if record:
+            result["record"] = _visible_record(policy, position, record)
         if disclosure.read(root).stamp != policy.stamp:
             return {"state": "policy-changed"}
         return result

@@ -1,4 +1,4 @@
-"""Fold one verified transition into the action history. The writer alone decides what was recorded."""
+"""Advance the writer position and every view of that transition in one commit."""
 
 from __future__ import annotations
 
@@ -169,11 +169,21 @@ def _fold(db, at, action):
 
 
 def apply(db, instance, saved, at, event, started):
-    """Acknowledge only after COMMIT. A through marker covers a verified interval without actions."""
-    try:
-        action = _event(at, event) if event is not None else None
-    except (KeyError, TypeError, ValueError, AttributeError):
-        raise source.Gap("invalid-action") from None
+    """Parse the changes before taking SQLite's write lock. One admission can change many files."""
+    from . import admissions, catalog
+
+    action = prepared = None
+    if isinstance(event, admissions.Delta):
+        # Replaying the committed endpoint must not try to apply its before-images a second time.
+        if not saved or at["seq"] > saved["seq"]:
+            if get(db, "positions", at["repository"]) != saved:
+                raise Moved
+            prepared = catalog.prepare(db, at, event.entries)
+    elif event is not None:
+        try:
+            action = _event(at, event)
+        except (KeyError, TypeError, ValueError, AttributeError):
+            raise source.Gap("invalid-action") from None
     repo = at["repository"]
     with db:
         db.execute("BEGIN IMMEDIATE")
@@ -191,21 +201,29 @@ def apply(db, instance, saved, at, event, started):
         if current:
             if at["baseline"] != current["baseline"] or at["seq"] < current["seq"]:
                 raise source.Gap("source-regressed")
-            if at["seq"] == current["seq"] and (action or any(at[k] != current[k] for k in ("id", "digest"))):
-                raise source.Gap("conflicting-event")
+            if at["seq"] == current["seq"]:
+                if action or any(at[k] != current[k] for k in POSITION):
+                    raise source.Gap("conflicting-event")
+                return current
         else:
             put(db, "repositories", repo, baseline=at["baseline"])
             put(db, "sources", repo, name="writer")
             put(db, "counts", repo, observed=0, cleared=0, open=0, last=0)
         if action:
             _fold(db, at, action)
+        if prepared is not None:
+            catalog.apply(db, at, prepared)
         return put(db, "positions", repo, **{k: at[k] for k in POSITION[1:]}, applied=started)
 
 
-def catch_up(db, root, repo, *, check=lambda: None):
+def catch_up(db, root, repo, *, check=lambda: None, target=None):
     """One pin, streamed through the reducer. Revalidate from the last safe row after an interruption."""
+    from . import catalog
+
     instance = database.instance(db)
     saved = get(db, "positions", repo)
+    if saved and not catalog.counts(db, repo):
+        raise database.Error("rebuild-required")
     gap = get(db, "gaps", repo)
     until = gap and gap["until"]
     started = time.time()
@@ -213,13 +231,14 @@ def catch_up(db, root, repo, *, check=lambda: None):
         # A restore ending at the last good row cannot erase an already observed bad interval.
         if until:
             source.pin(root, until)
-        head = source.pin(root, saved)
+        # Maintenance can replay into scratch at a previously verified, older pin.
+        head = source.pin(root, saved) if target is None else target
         if head["repository"] != repo:
             raise source.Gap("repository-changed")
         if until and head["seq"] < until["seq"]:
             raise source.Gap("missing-endpoint")
         until = {k: head[k] for k in POSITION}
-        for at, event in source.transitions(root, saved, head):
+        for at, event in source.transitions(root, saved, head, canonical=True):
             check()
             if at["repository"] != repo or at["baseline"] != head["baseline"]:
                 raise source.Gap("repository-changed")

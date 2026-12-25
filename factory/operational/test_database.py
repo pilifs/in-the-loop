@@ -104,7 +104,8 @@ class Database(unittest.TestCase):
                 self.fail()
             self.assertEqual(stat.S_IMODE(self.path.parent.stat().st_mode), 0o700)
             self.assertTrue(all(stat.S_IMODE(p.stat().st_mode) == 0o600 for p in self.path.parent.iterdir()))
-            for setting, value in (("synchronous", 2), ("busy_timeout", 1000), ("cache_size", -8192), ("journal_mode", "wal")):
+            for setting, value in (("synchronous", 2), ("busy_timeout", 1000), ("cache_size", -8192),
+                                   ("journal_mode", "wal"), ("page_size", store.PAGE_BYTES)):
                 self.assertEqual(db.execute("PRAGMA " + setting).fetchone()[0], value)
             with store.reader(self.cfg) as other:
                 self.assertEqual(other.execute("PRAGMA busy_timeout").fetchone()[0], 100)
@@ -147,18 +148,91 @@ class Database(unittest.TestCase):
         db.execute("CREATE TABLE other(id INT)")
         db.close()
         before = self.path.read_bytes()
-        with self.refusal("foreign"), store.writer(self.cfg, "local", True):
-            self.fail()
+        for rebuild in (False, True):
+            with self.refusal("foreign"), store.writer(self.cfg, "local", False, rebuild=rebuild):
+                self.fail()
         self.assertEqual(self.path.read_bytes(), before)
 
     def test_new_writer_version_can_be_read_but_cannot_be_overwritten(self):
         store.init(self.cfg)
         with store.writer(self.cfg, "local", True) as db:
-            db.execute("UPDATE metadata SET doc=json_set(doc, '$.writer', 2)")
+            db.execute("CREATE TABLE extra(key TEXT PRIMARY KEY, doc TEXT)")
+            db.execute("UPDATE metadata SET doc=json_set(doc, '$.writer', 3)")
         with store.reader(self.cfg) as db:
+            self.assertEqual(store.version(db), 3)
             self.assertTrue(store.instance(db))
-        with self.refusal("incompatible"), store.writer(self.cfg, "local", False):
+        for rebuild in (False, True):
+            with self.refusal("incompatible"), store.writer(self.cfg, "local", False, rebuild=rebuild):
+                self.fail()
+
+    def test_legacy_store_upgrades_only_with_the_replay_transaction(self):
+        with (patch.object(store, "TABLES", store.ACTION_TABLES), patch.object(store, "WRITER", 1),
+              patch.object(store, "PAGE_BYTES", 4096)):
+            store.init(self.cfg)
+        with self.refusal("rebuild-required"), store.writer(self.cfg, "local", False):
             self.fail()
+        with store.reader(self.cfg) as old, store.writer(self.cfg, "local", False, rebuild=True) as db:
+            old.execute("BEGIN")
+            original = store.instance(old)
+            self.assertEqual(store.version(old), 1)
+            self.assertEqual(old.execute("SELECT count(*) FROM actions").fetchone(), (0,))
+            with self.refusal("rebuild-required"):
+                store.renew(db)
+            with self.assertRaisesRegex(ValueError, "failed replay"), db:
+                db.execute("BEGIN IMMEDIATE")
+                store.renew(db)
+                self.assertEqual(store.version(db), 2)
+                raise ValueError("failed replay")
+            self.assertEqual((store.version(db), store.instance(db)), (1, original))
+            self.assertFalse(db.execute("SELECT 1 FROM sqlite_schema WHERE name='jobs'").fetchone())
+            with db:
+                db.execute("BEGIN IMMEDIATE")
+                current = store.renew(db)
+                db.execute("""INSERT INTO jobs VALUES ('j', '{"type":"jobs","version":1}')""")
+            self.assertNotEqual(current, original)
+            self.assertEqual((store.version(old), store.instance(old)), (1, original))
+            self.assertFalse(old.execute("SELECT 1 FROM sqlite_schema WHERE name='jobs'").fetchone())
+            old.commit()
+            self.assertEqual((store.version(old), store.instance(old)), (2, current))
+            self.assertEqual(old.execute("SELECT key FROM jobs").fetchall(), [("j",)])
+            self.assertEqual(old.execute("PRAGMA user_version").fetchone(), (1,))
+            self.assertEqual(old.execute("PRAGMA page_size").fetchone(), (4096,))
+        with store.writer(self.cfg, "local", False, rebuild=True) as db, db:
+            db.execute("BEGIN IMMEDIATE")
+            self.assertNotEqual(store.renew(db), current)
+        with patch.object(store, "WRITER", 1), patch.object(store, "TABLES", store.ACTION_TABLES):
+            with store.reader(self.cfg) as db:
+                self.assertEqual(db.execute("SELECT count(*) FROM actions").fetchone(), (0,))
+            with self.refusal("incompatible"), store.writer(self.cfg, "local", True):
+                self.fail()
+
+    def test_incomplete_catalog_and_malformed_writer_are_refused(self):
+        store.init(self.cfg)
+        with store.writer(self.cfg, "local", False) as db:
+            db.execute("UPDATE metadata SET doc=json_set(doc, '$.writer', '2')")
+            with self.refusal("corrupt"), store.reader(self.cfg):
+                self.fail()
+            db.execute("UPDATE metadata SET doc=json_set(doc, '$.writer', 2)")
+            db.execute("DROP TABLE job_versions")
+        with self.refusal("corrupt"), store.reader(self.cfg):
+            self.fail()
+        with self.refusal("corrupt"), store.writer(self.cfg, "local", False, rebuild=True):
+            self.fail()
+
+    def test_replay_is_bounded_and_isolated_with_the_same_document_checks(self):
+        with store.scratch() as db:
+            self.assertEqual(store.version(db), 2)
+            self.assertEqual(db.execute("PRAGMA database_list").fetchone()[2], "")
+            page = db.execute("PRAGMA page_size").fetchone()[0]
+            self.assertLessEqual(db.execute("PRAGMA max_page_count").fetchone()[0] * page, 128 * 1024**2)
+            for table in store.CATALOG_TABLES:
+                db.execute(f"INSERT INTO {table} VALUES ('j', ?)", ('{"type":"' + table + '","version":1}',))
+                with self.assertRaises(sqlite3.IntegrityError):
+                    db.execute(f"""INSERT INTO {table} VALUES ('k', '{{"type":"actions","version":1}}')""")
+            with store.scratch() as other:
+                self.assertNotEqual(store.instance(other), store.instance(db))
+                self.assertEqual(other.execute("SELECT count(*) FROM jobs").fetchone(), (0,))
+        self.assertFalse(self.state.exists())
 
 
 if __name__ == "__main__":

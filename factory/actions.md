@@ -26,7 +26,8 @@ An action changes something: a file, a store, a process or something outside thi
 | Raise a problem of a job | `factory/briefs/writer_attention.py` `record_job_actions` | ledger | copied |
 | Clear a problem of a job | `factory/briefs/writer_attention.py` `record_job_actions` | ledger | copied |
 | Create the local operational store | `factory/operational/database.py` `init` | private database | missing |
-| Advance the view of recorded job actions | `factory/operational/project.py` `catch_up` | private database | missing |
+| Advance recorded actions, jobs and receipts | `factory/operational/project.py` `catch_up` | private database | missing |
+| Replace the operational views after verified replay | `factory/operational/maintenance.py` `_rebuild` | private database | missing |
 | Note an intervention in a run | `factory/briefs/writer_attention.py` `record_report` | ledger | copied |
 | Count the interventions of a period | `factory/briefs/writer_attention.py` `record_report` | ledger | copied |
 | Retry a piece of work by hand | `factory/older/sync_commands/writer.py` `run` | ledger | in part |

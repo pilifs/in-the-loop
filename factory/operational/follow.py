@@ -51,25 +51,31 @@ def ingest(root, *, follow=False):
         yield {"state": "source-unavailable"}
 
 
-def changes(root, *, after=None, limit=25, follow=False):
+def changes(root, *, after=None, limit=25, follow=False, job=None):
     """Arm before reading. A blocked consumer holds neither a WAL read transaction nor the writer lock."""
+    def read_page():
+        if job is not None:
+            return query.read(root, "result", job=job, history=True, after=after, limit=limit)
+        return query.read(root, "changes", after=after, limit=limit)
+
     if not follow:
-        yield query.read(root, "changes", after=after, limit=limit)
+        yield read_page()
         return
     try:
         path = database.config(root).path
         first, woken = True, False
         while True:
             with wake.watch(path, disclosure.watch(root)) as wait:
-                result = query.read(root, "changes", after=after, limit=limit)
-                if "after" not in result or result["state"] in ("gap", "unverified"):
+                result = read_page()
+                page = result.get("record", result)
+                if "after" not in page or result["state"] in ("gap", "unverified"):
                     yield result
                     return
-                if first or result["after"] != after:
+                if first or page["after"] != after:
                     yield result
                     first = False
-                after = result["after"]
-                if not result["more"]:
+                after = page["after"]
+                if not page["more"]:
                     woken = wait(0.2 if woken else wake.LIVENESS)
     except database.Error as error:
         yield {"state": str(error)}

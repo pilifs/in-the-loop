@@ -150,9 +150,10 @@ def pin(root: Path, saved: dict | None) -> dict:
                 time.sleep(0.01)
 
 
-def transitions(root: Path, saved: dict | None, head: dict):
+def transitions(root: Path, saved: dict | None, head: dict, *, canonical=False):
     """Yield each action at its own journal cut and one final through for a filtered tail.
 
+    In canonical mode include one Delta per admission affecting jobs or receipts.
     Verify every row, including those outside the filter. Never hold the source open
     while the reducer works, and compare both ends again in every read transaction.
     """
@@ -175,6 +176,7 @@ def transitions(root: Path, saved: dict | None, head: dict):
                 raise Gap("missing-ledger-boundary")
             if window.journal != head["journal"] and not authority.ancestor(head["journal"], _oid(window.journal)):
                 raise Gap("journal-diverged")
+            selected, descriptors = [], {}
             for row in window.events:
                 event = _payload(row, repo)
                 if row.kind in DESCRIPTORS:
@@ -184,11 +186,24 @@ def transitions(root: Path, saved: dict | None, head: dict):
                             or row.id != key([repo, "develop", oid]) or not journal and oid != base):
                         raise Gap("broken-journal")
                     journal, line = oid, _oid(event["after"])
+                    if canonical:
+                        descriptors[row.seq] = event
                 if not journal:
                     raise Gap("missing-baseline")
                 if row.seq == head["seq"] and (journal, line) != (head["journal"], head["line"]):
                     raise Gap("changed-descriptor")
-                if row.kind in ACTIONS or row.seq == head["seq"]:
-                    yield _position(repo, base, journal, line, row), event if row.kind in ACTIONS else None
+                if row.kind in ACTIONS or row.seq in descriptors or row.seq == head["seq"]:
+                    selected.append((_position(repo, base, journal, line, row), event if row.kind in ACTIONS else None))
+            deltas = {}
+            if descriptors:
+                from . import admissions
+
+                if journal != head["journal"] and not authority.ancestor(journal, head["journal"]):
+                    raise Gap("journal-diverged")
+                deltas = admissions.deltas(root, descriptors)
+            for at, event in selected:
+                item = deltas.get(at["seq"], event)
+                if item is not None or at["seq"] == head["seq"]:
+                    yield at, item
             previous = _position(repo, base, journal, line, window.events[-1])
             after = previous["seq"]

@@ -36,7 +36,9 @@ an unreadable or missing follow-up ledger returns 3. Only a successful lookup ca
 Use the [operational store](operational/README.md) to see recorded problems and the observations each clear resolved.
 Run `python3 factory store status` to check coverage. After an explicit `store init` and `store ingest`,
 `python3 factory store actions --open` lists outstanding observations. `store changes --follow` streams their history.
-The store has no role in admission or scheduling. Use `job show` for a job's outcome.
+`python3 factory store result JOB --history` shows the canonical job and receipt at each admission that changed them.
+Use `store compare` to check the saved cut and `store rebuild` for a verified replacement or an action-only store upgrade.
+The store has no role in admission or scheduling. Use `job show` for live work in progress.
 
 ## Interactive pairs
 

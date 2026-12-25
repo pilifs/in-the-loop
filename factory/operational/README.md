@@ -1,4 +1,4 @@
-# Recorded job actions
+# Recorded job actions, specifications and receipts
 
 The watcher and keeper record observations and clears in the [writer ledger](../briefs/writer_attention.py).
 A job can have several outstanding problems. A clear resolves a particular observation. A recurrence gets a new
@@ -14,6 +14,8 @@ python3 factory store init                  # once, explicitly
 python3 factory store ingest                # catch up to one verified ledger head
 python3 factory store actions --open
 python3 factory store actions --job JOB --json
+python3 factory store result JOB --history --json
+python3 factory store result JOB --follow --json
 python3 factory store status --json
 python3 factory store changes --after CURSOR --follow --json
 ```
@@ -22,13 +24,47 @@ Use the status field `changes_after` as CURSOR for future events. Without `--aft
 A follow command prints one JSON object per page, including an initial page even when empty. Persist the page's
 `after` only after processing it. A stalled consumer holds no database transaction. Without `--follow`, repeat
 the same options with `--after` while `more` is true. Each page scans up to `--limit` rows (default 25, maximum 100).
-An empty page can include withheld rows. Only the changes cursor is intended for a growing stream.
+An empty page can include withheld rows. Changes and individual job histories can grow while you read.
 An actions cursor expires on a new observation or clear. If a cursor expires, read again from the beginning or take
 a fresh status for future events. Cursors are specific to this database instance, repository, question, filter and policy.
 
 Python callers use `factory.operational.query.read(root, "actions", open_only=True)` or
 `factory.operational.follow.changes(root, after=cursor, follow=True)`. Both use the same disclosure checks as the CLI.
 Handle `state` before using a page. Keep results private and read again before showing them elsewhere.
+
+## Read a canonical job and receipt
+
+`python3 factory store result JOB` reads the job specification and its own `result.json` at the saved position.
+With `--json`, `record.specification` and `record.receipt` give their latest recorded versions, or null when absent.
+Each version names its writer sequence, canonical line, layouts, Git blob, digest of the original bytes and the specification
+digest used to match job and receipt. The latter is [the pipeline's digest](../../jobs/records.py).
+The stored fields exclude titles, commands, case labels, logs and result output. A missing receipt cannot say
+whether work is in progress. Use `python3 factory job show JOB` for the live answer.
+
+Add `--history` to see one entry per admission affecting this job, including moves and removals.
+An entry includes only the records changed at that admission. A job update can also change the match of an
+existing receipt. The receipt keeps its original blob identity. `--follow` includes history and streams new pages.
+Persist `record.after` and pass it to `--after` with the same job and either option. Python callers can use
+`query.read(root, "result", job=job, history=True)` and `follow.changes(root, job=job, follow=True)`.
+
+The baseline gives the first retained inventory. Its sequence cannot tell when an older job was first submitted.
+The [admission reader](admissions.py) checks each later descriptor and compares the named before and after trees,
+including merges. It reads only changed specifications and receipt blobs in bounded windows. The
+[layout resolver](../../verification/layout.py) identifies both layouts and excludes indexes and nested result files.
+The [catalog](catalog.py) retains both copies' identities and stores each dependency once. A second observation
+of the same Git line cannot create another receipt.
+
+| Record state | Meaning |
+|---|---|
+| `valid` | The projected fields and identities check out. A valid receipt matches the canonical job. Check its status and fulfillment separately. |
+| `missing-job` | A recorded receipt has no specification at this cut. Its embedded job does not create a canonical job. |
+| `mismatch` | A job exists, but it cannot be matched to the receipt's specification digest. |
+| `conflict` | Flat and sharded copies differ. Neither is presented as a verified answer. Identical copies count once. |
+| `invalid` | An identity, schema or projected field failed validation. No status is inferred. |
+| `removed` | This history entry records a deletion of the last copy. |
+
+While holds apply, the command checks the job's current association, the saved cut and every returned version.
+A held or uncertain association withholds the answer. Catalog totals are unavailable during holds.
 
 ## Read the coverage
 
@@ -47,6 +83,9 @@ Handle `state` before using a page. Keep results private and read again before s
 - `counts` covers all visible actions in this repository at the cut, independent of the page filter.
   With active holds only status computes these totals, bounded to 512 observations. Otherwise the field is null
   when visibility or coverage cannot be established. `withheld` counts omitted rows in this answer.
+- `catalog_counts` counts current jobs, receipts, dependency links and unresolved identities at the same cut.
+  These are totals of canonical files, including records with a problem. The action and catalog counts
+  answer different questions. Both use the writer source.
 
 ## Operate the follower
 
@@ -72,11 +111,31 @@ listed separately. An incompatible writer cannot change the store. Initializatio
 
 ## Recover and verify
 
+`python3 factory store compare` pins the saved position, releases the read transaction and replays the
+retained ledger to that cut. It compares keys and documents across the action and catalog tables, including
+the version histories. A separate full Git tree listing checks the current jobs, receipts and dependencies
+at the same line. Exit 0 means agreement. A difference returns 1. A missing anchor or a failed check returns 3.
+An older cut can still agree. Check `store status` for lag. Comparison never advances ingestion.
+
+For an action-only store, old action reads remain available. Stop the follower and run
+`python3 factory store rebuild` from the new checkout. This is also the repair path for a damaged projection
+with intact source evidence and anchors. The command takes the writer lock, streams a fresh replay into
+bounded temporary memory, checks the full Git inventory and catches up once if new events arrived.
+One SQLite transaction replaces this repository's views, upgrades the schema when necessary and renews
+the instance ID. All cursors for the database expire. An old reader can finish its previous snapshot.
+A failed verification or interrupted transaction leaves the earlier instance intact. An older writer
+cannot advance an upgraded position. Check status and resume ingestion for any later events.
+
+The durable database uses 8 KiB pages on new installations. Upgrades preserve the existing page size.
+Temporary replay is limited to 128 MiB of SQLite pages. A single input blob can be at most 4 MiB,
+including historical receipts that exceed today's warning threshold. Oversized input stops projection.
+Do not bypass a gap by discarding the saved position.
+
 Each document type has a table of keys and versioned JSON. The [reader](../landing/writer_window.py) captures
 the anchor, endpoint, descriptor cursor and bounded input in a short read transaction. The [source adapter](source.py)
 checks the original bytes, repository, journal lineage and current line. The [reducer](project.py) rechecks the
-predecessor under a write lock. Each action, occurrence link, change, counts and position commit together in WAL
-mode with full synchronization. Verified unrelated events can advance the position without an action. Restart
+predecessor under a write lock. One action or admission commits with all changed rows, version links,
+counts and the position in WAL mode with full synchronization. Verified unrelated events can advance the position. Restart
 after interruption with `store ingest`. Compare the exact occurrence IDs, clears and open set at the same cut.
 A different event at an old anchor requires investigation. Never infer missing observations from the current queue.
 

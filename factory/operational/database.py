@@ -18,11 +18,17 @@ from pathlib import Path
 from factory.base.refs import encoded, key
 
 APP_ID = 0x49544C4F  # ITLO
-FORMAT = WRITER = 1
+FORMAT = 1  # File identity and the shared action documents stay compatible.
+WRITER = 2  # Advancing a position now requires projecting jobs and results too.
+# At 4 KiB, most receipt documents force an overflow page in a WITHOUT ROWID table.
+# Keep existing stores readable at their original page size, including during a v1 upgrade.
+PAGE_BYTES = 8192
 NAME = "operational"
 LOCATION = "in-the-loop/operational.sqlite"
-TABLES = ("metadata", "repositories", "sources", "positions", "gaps",
-          "action_events", "actions", "last_by_blocker", "changes", "counts")
+ACTION_TABLES = ("metadata", "repositories", "sources", "positions", "gaps",
+                 "action_events", "actions", "last_by_blocker", "changes", "counts")
+CATALOG_TABLES = ("jobs", "job_versions", "job_dependencies", "results", "result_versions", "catalog_counts")
+TABLES = ACTION_TABLES + CATALOG_TABLES
 LOCAL = {"ext2", "ext3", "ext4", "btrfs", "xfs", "zfs", "f2fs", "bcachefs", "overlay"}
 
 
@@ -165,6 +171,29 @@ def _open(path, write=False):
         yield db
 
 
+def _create_tables(db, tables):
+    for table in tables:
+        db.execute(f"""CREATE TABLE {table}(
+            key TEXT PRIMARY KEY, doc TEXT NOT NULL CHECK (
+                length(CAST(doc AS BLOB)) <= 16384 AND json_valid(doc)
+                AND json_extract(doc,'$.type') IS '{table}'
+                AND json_type(doc,'$.version') IS 'integer' AND json_extract(doc,'$.version') IS 1
+            )) STRICT, WITHOUT ROWID""")
+
+
+def _initialize(db, identity):
+    with db:
+        db.execute("BEGIN IMMEDIATE")
+        db.execute(f"PRAGMA application_id={APP_ID}")
+        db.execute(f"PRAGMA user_version={FORMAT}")
+        _create_tables(db, TABLES)
+        for field in ("job", "open"):
+            db.execute(f"""CREATE INDEX actions_{field} ON actions(
+                json_extract(doc,'$.repository'), json_extract(doc,'$.{field}'), key)""")
+        doc = dict(type="metadata", version=1, writer=WRITER, identity=identity, instance=uuid.uuid4().hex)
+        db.execute("INSERT INTO metadata VALUES('store', ?)", (encoded(doc),))
+
+
 def init(cfg: Config):
     with _errors():
         _check(cfg.path, create=True)
@@ -174,24 +203,22 @@ def init(cfg: Config):
             raise Error("exists") from None
         os.close(fd)
         with _open(cfg.path, write=True) as db:
+            db.execute(f"PRAGMA page_size={PAGE_BYTES}")
             if db.execute("PRAGMA journal_mode=WAL").fetchone()[0] != "wal":
                 raise Error("unavailable")
-            db.execute("BEGIN IMMEDIATE")
-            db.execute(f"PRAGMA application_id={APP_ID}")
-            db.execute(f"PRAGMA user_version={FORMAT}")
-            for table in TABLES:
-                db.execute(f"""CREATE TABLE {table}(
-                    key TEXT PRIMARY KEY, doc TEXT NOT NULL CHECK (
-                        length(CAST(doc AS BLOB)) <= 16384 AND json_valid(doc)
-                        AND json_extract(doc,'$.type') IS '{table}'
-                        AND json_type(doc,'$.version') IS 'integer' AND json_extract(doc,'$.version') IS 1
-                    )) STRICT, WITHOUT ROWID""")
-            for field in ("job", "open"):
-                db.execute(f"""CREATE INDEX actions_{field} ON actions(
-                    json_extract(doc,'$.repository'), json_extract(doc,'$.{field}'), key)""")
-            doc = dict(type="metadata", version=1, writer=WRITER, identity=cfg.identity, instance=uuid.uuid4().hex)
-            db.execute("INSERT INTO metadata VALUES('store', ?)", (encoded(doc),))
-            db.execute("COMMIT")
+            _initialize(db, cfg.identity)
+
+
+@contextmanager
+def scratch():
+    """A private replay, capped at 128 MiB of database pages. Nothing survives close."""
+    with _errors(), closing(sqlite3.connect(":memory:", isolation_level=None)) as db:
+        db.execute("PRAGMA trusted_schema=OFF")
+        db.execute("PRAGMA temp_store=MEMORY")
+        db.execute(f"PRAGMA page_size={PAGE_BYTES}")
+        db.execute(f"PRAGMA max_page_count={(128 << 20) // PAGE_BYTES}")
+        _initialize(db, "scratch")
+        yield db
 
 
 def _metadata(db):
@@ -200,6 +227,7 @@ def _metadata(db):
         try:
             data = json.loads(row[0])
             if (isinstance(data, dict) and data.get("type") == "metadata" and data.get("version") == 1
+                    and type(data.get("writer")) is int and data["writer"] > 0
                     and isinstance(data.get("instance"), str) and re.fullmatch("[0-9a-f]{32}", data["instance"])):
                 return data
         except (ValueError, RecursionError):
@@ -211,7 +239,26 @@ def instance(db) -> str:
     return _metadata(db)["instance"]
 
 
-def _verify(db, cfg, *, write=False):
+def version(db) -> int:
+    """Minimum writer required to advance positions in this snapshot."""
+    return _metadata(db)["writer"]
+
+
+def renew(db) -> str:
+    """Part of the caller's rebuild transaction. Readers see the new schema, rows and cursors together."""
+    if not db.in_transaction:
+        raise Error("rebuild-required")
+    doc = _metadata(db)
+    if doc["writer"] == 1:
+        _create_tables(db, CATALOG_TABLES)
+    elif doc["writer"] != WRITER:
+        raise Error("incompatible")
+    doc.update(writer=WRITER, instance=uuid.uuid4().hex)
+    db.execute("UPDATE metadata SET doc=? WHERE key='store'", (encoded(doc),))
+    return doc["instance"]
+
+
+def _verify(db, cfg, *, write=False, rebuild=False):
     if db.execute("PRAGMA application_id").fetchone()[0] != APP_ID:
         raise Error("foreign")
     if db.execute("PRAGMA user_version").fetchone()[0] != FORMAT:
@@ -221,10 +268,15 @@ def _verify(db, cfg, *, write=False):
     metadata = _metadata(db)
     if metadata.get("identity") != cfg.identity:
         raise Error("foreign")
-    if write and (type(metadata.get("writer")) is not int or metadata["writer"] != WRITER):
-        raise Error("incompatible")
-    if set(TABLES) - {row[0] for row in db.execute("SELECT name FROM sqlite_schema WHERE type='table'")}:
+    level = metadata["writer"]
+    required = ACTION_TABLES if level == 1 else TABLES
+    if set(required) - {row[0] for row in db.execute("SELECT name FROM sqlite_schema WHERE type='table'")}:
         raise Error("corrupt")
+    if write and level != WRITER:
+        if level != 1:
+            raise Error("incompatible")
+        if not rebuild:
+            raise Error("rebuild-required")
 
 
 @contextmanager
@@ -281,11 +333,11 @@ def checkpoint(db):
 
 
 @contextmanager
-def writer(cfg: Config, revision: str, follow: bool):
+def writer(cfg: Config, revision: str, follow: bool, *, rebuild=False):
     with _errors():
         _check(cfg.path)
         with _open(cfg.path) as db:
-            _verify(db, cfg, write=True)
+            _verify(db, cfg, write=True, rebuild=rebuild)
         fd = os.open(str(cfg.path) + ".lock", os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW, 0o600)
         with os.fdopen(fd, "r+b") as handle:
             try:
@@ -299,5 +351,5 @@ def writer(cfg: Config, revision: str, follow: bool):
             handle.write(encoded(record).encode())
             handle.flush()
             with _open(cfg.path, write=True) as db:
-                _verify(db, cfg, write=True)
+                _verify(db, cfg, write=True, rebuild=rebuild)
                 yield db
