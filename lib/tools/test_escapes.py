@@ -41,7 +41,7 @@ class Escapes(unittest.TestCase):
         with mock.patch("test_costs.changed_paths", return_value=["jobs/read.py"]) as diff:
             shown = tests.escapes(changed=True, from_="base")
             diff.assert_called_once_with(self.root, "base")
-        self.assertEqual(shown.data["guardHealth"], "not checked")
+        self.assertEqual(shown.data["guardHealth"], "no linked guards")
         self.assertIn("No guard recorded", " ".join(shown.lines))
         self.assertIn(first["next"], " ".join(shown.lines))
         for kind in ("suspected flake", "pre-existing", "new requirement"):
@@ -109,7 +109,7 @@ class Escapes(unittest.TestCase):
             self.assertEqual(check.data["tests"]["run"], "r1")
             self.assertEqual(check.data["tests"]["related"], [record["id"]])
             self.assertIn(record["next"], "\n".join(check.lines))
-            self.assertIn("guard health not checked", "\n".join(check.lines))
+            self.assertIn("guard health no linked guards", "\n".join(check.lines))
             (self.root / file).write_text("{")
             check = changes.check()
             self.assertEqual(check.code, 0)

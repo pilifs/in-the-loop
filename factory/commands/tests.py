@@ -31,6 +31,36 @@ def escapes(query: "PATH|ID|VF|TEST" = None, *, changed=False, from_: "REV" = No
     return Answer(lines, data, details=tuple(details), code=0 if data.get("status", "matched") == "matched" else NO)
 
 
+@command("test strategy")
+def strategy(query: "PATH|ID|VF|TEST" = None):
+    """Show what replay and real tests cover, their tiers and remaining gaps.
+
+    Look up a behavior by path or record, or give an exact test or replay selector.
+    Unlinked inventory tests are unreviewed. No guard runs here."""
+    try:
+        lines, data = load("escapes").strategy(ROOT, query)
+    except (OSError, ValueError) as exc:
+        raise Refused(str(exc)) from None
+    return Answer(lines, data, code=NO if data["issues"] else 0)
+
+
+@command("test guards")
+def guards(*, run: "RUN_ID", escape: "ID|VF" = None, guard: "SELECTOR" = (), rev: "REV" = None):
+    """Check exact guard results in one private test run without running tests.
+
+    By default check all active guards against the last jj snapshot. --rev selects a Git commit.
+    Use --escape or --guard to narrow the obligations. A missing or incomplete match returns 1."""
+    try:
+        data = load("guard_evidence").verify(ROOT, run, escape=escape, guard=guard, rev=rev)
+    except (OSError, ValueError) as exc:
+        return Answer([str(exc)], dict(run=run, guards=[], passed=False, problem=str(exc)), code=NO)
+    lines = [f"{run}  {data['revision'][:12]}  {len(data['guards'])} guards"]
+    for g in data["guards"]:
+        proof = "demonstrated" if g["demonstrated"] else "not demonstrated"
+        lines.append(f"  {g['execution']} · linked · {proof} · {g['escape']}  {g['identity']}")
+    return Answer(lines, data, code=0 if data["passed"] else NO)
+
+
 def account(text: str) -> dict:
     """The runner's own account of a run, which it prints as data."""
     line = next((row for row in reversed(text.splitlines()) if row.startswith("ITL test evidence ")), None)
@@ -46,8 +76,9 @@ def handoff(files, since, output):
             return [], {}
         run = account(output).get("run")
         see = "python3 factory test escapes --changed" + (" --from " + since if since else "")
-        lines = [f"Quick run  {run or 'no receipt'} · details with {see}", *log.summary(records, files)]
-        return lines, {"run": run, "related": [r["id"] for r in records], "guardHealth": "not checked"}
+        health = log.health(ROOT, records)["guardHealth"]
+        lines = [f"Quick run  {run or 'no receipt'} · details with {see}", *log.summary(records, files, health)]
+        return lines, {"run": run, "related": [r["id"] for r in records], "guardHealth": health}
     except Exception:
         return ["Related lessons unavailable. Check llm-dlc/regressions/."], {"guardHealth": "not checked"}
 

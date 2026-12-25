@@ -4,8 +4,33 @@ Before changing a component, look up its path with `python3 factory test escapes
 Use `--search "shallow mirror"` to check the symptom or invariant too. An exact guard selector,
 VF or record ID works in place of the path. `--changed` uses the working diff, or add `--from REV`
 for a series. `--patterns` groups independent escapes and counts additional sightings separately.
-Use `--full` or `--json` for evidence and open work. Guard health is **not checked** by these views.
+Use `--full` or `--json` for evidence and open work. Link health and past demonstrations are shown separately.
 The [VF-150 example](esc-9248288247824aef8feceefd20471776.json) also has a named check, `python3 factory test escapes VF-150`.
+
+## Link a guard
+
+Keep a guard's claim, control and reason in its record. Check the exact selector with
+`python3 factory test strategy SELECTOR`. The overview also counts unreviewed inventory tests.
+
+- For Python use `path/to/test_name.py::Class.test_method`. Put `# guards: ID` on the line before the
+  method and its decorators. List multiple IDs separated by spaces.
+- For Rust use the repository-relative Cargo target source path and the qualified name, such as
+  `lib/src/lib.rs::module::tests::name`. Put `// guards: ID` before the attributes in the actual source file.
+- For a replay use the saved JSON file as `selector`, the exact JSON ID as `caseId` and the reviewed
+  `digest` of the input and effective answer. The metadata check gives the digest. Keep linkage outside
+  the case. The stable lookup form is `replay:COMPONENT:ID`. The runner uses `now.answer` when present.
+  `known.json` cannot be a guard. Bulk save retains linked cases even after a return to the original answer.
+
+When a guard discriminates, attach a `demonstration` with `kind` (`historical` or `reconstruction`), an
+`evidence` reference and, for saved cases, the reviewed digest. When changing the case provide a new
+reference and a `reason`. When replacing a guard, name the earlier selector in `replaces`. Otherwise
+update the `gap` with an owner, next step and closure condition. Git preserves the earlier evidence.
+
+Both `factory change check` and `test_costs.py run --changed` check metadata even on a dry run.
+For actual execution use `python3 factory test guards --run RUN_ID` with an optional `--escape ID`
+or `--guard SELECTOR`. The read-only check compares the named private run with the last jj snapshot
+or `--rev COMMIT`. It requires complete first attempts for the exact scope. A retry, skipped test,
+unavailable history or omitted slow test cannot certify a guard. A narrow pass covers only the listed checks.
 
 ## Capture the first failure
 

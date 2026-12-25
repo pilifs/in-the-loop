@@ -1507,6 +1507,10 @@ python3 lib/tools/replay.py run COMPONENT --code REV    # what would an earlier 
 `run --changed` includes the first and `--slow` the second. With `--code REV`, today's cases ask the tools
 from that revision, including the Python helpers for client turns and verdicts. A difference is a warning.
 
+The runner passes `--outcomes FILE` to keep case IDs, digests and outcomes privately from that same pass.
+History completeness is separate. The [guard check](../llm-dlc/regressions/README.md#link-a-guard)
+uses these results and exact attempts. A console summary alone cannot certify a case.
+
 - **You didn't intend it:** find the cause. The line names the case and what changed in its answer.
 - **You did:** `replay.py accept COMPONENT --why "..."` keeps the new answer beside the recorded one, with the reason.
 - **A real run went wrong:** `replay.py save COMPONENT ID --why "..." --answer FILE` keeps its record with the right

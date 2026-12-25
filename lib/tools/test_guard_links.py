@@ -128,6 +128,31 @@ class Links(unittest.TestCase):
                 self.assertNotIn("--history", out.getvalue())
             launch.assert_not_called()
 
+    def test_dry_run_checks_removed_links_against_both_merge_parents_before_selection(self):
+        import git_objects
+        import test_costs as tc
+        parents = ["a" * 40, "b" * 40]
+        file = links.escapes.FOLDER + "/" + self.key + ".json"
+        previous = {(parents[0], file): None, (parents[1], file): json.dumps(self.row).encode()}
+        current = dict(self.row, guards=[], stage="review", paths=["reader.py"], evidence="case.md",
+                       next="repeat", symptom="wrong")
+        path = self.root / file
+        path.parent.mkdir(parents=True)
+        path.write_text(json.dumps(current))
+        log = SimpleNamespace(returncode=0, stdout="\n".join(parents))
+        with (patch.object(tc, "ROOT", self.root), patch.object(tc, "changed_paths", return_value=[file]),
+              patch.object(tc, "parents_of", return_value=parents), patch.object(tc, "join_kill_order"),
+              patch.object(tc, "run_tier") as start, patch.object(tc.subprocess, "run", return_value=log),
+              patch.object(git_objects, "tree_files", return_value=previous) as prior):
+            for removed in (False, True):
+                if removed:
+                    path.unlink()
+                with contextlib.redirect_stdout(io.StringIO()) as output:
+                    self.assertEqual(tc.main(["run", "--changed", "--dry-run"]), 1)
+                self.assertIn("Guard metadata", output.getvalue())
+                self.assertCountEqual(prior.call_args.args[2], list(previous))
+            start.assert_not_called()
+
     def test_a_missing_private_result_cannot_be_certified_from_console_text(self):
         run = object.__new__(run_evidence.Run)
         run.doc = {"replays": "replays: 1 saved cases agree"}

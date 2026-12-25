@@ -24,7 +24,7 @@ NEW += ("store open",)
 NEW += ("store now",)
 NEW += ("redaction", "redaction list", "redaction show", "redaction impact")
 NEW += ("store pairs", "store pairs-access", "store serve-pairs")
-NEW += ("test escapes",)
+NEW += ("test escapes", "test strategy", "test guards")
 NEW += ("memory-limit",)
 
 PAIR_COMMANDS = ("pairs", "pairs desk", "pairs updates", "pairs join", "pairs leave", "pairs check", "pairs inbox", "pairs decide", "pairs withdraw",

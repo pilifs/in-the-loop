@@ -31,6 +31,11 @@ def selectors(record):
     return [guard["selector"] for guard in record.get("guards", [])]
 
 
+def case_ids(record):
+    return [f"replay:{Path(g['selector']).parent.name}:{g['caseId']}"
+            for g in record.get("guards", []) if g.get("caseId")]
+
+
 def paths(record):
     """Guard changes deserve the lesson too, including a change to a test's file or replay adapter."""
     result = {*record["paths"], f"{FOLDER}/{record['id']}.json"}
@@ -58,7 +63,7 @@ def lookup(root, query=None, *, files=None, search=None):
         if query.startswith("VF-"):
             from factory.landing import finding_numbers
             numbers = finding_numbers.read_map(root)
-        rows = [r for r in rows if query in (r["id"], *selectors(r), *r.get("symbols", []))
+        rows = [r for r in rows if query in (r["id"], *selectors(r), *case_ids(r), *r.get("symbols", []))
                 or ("::" not in query and any(p == query or p.startswith(query + "/") or query.startswith(p + "/")
                                               for p in paths(r)))
                 or numbers.get(query, query) == numbers.get(r.get("vf"), r.get("vf"))]
@@ -71,9 +76,9 @@ def lookup(root, query=None, *, files=None, search=None):
     return rows
 
 
-def summary(rows, files=()):
+def summary(rows, files=(), health="not checked"):
     changed = set(files)
-    lines = [f"Related records  {len(rows)} · guard health not checked"]
+    lines = [f"Related records  {len(rows)} · guard health {health}"]
     for r in rows:
         updated = "changed record · " if f"{FOLDER}/{r['id']}.json" in changed else ""
         lines += [f"{updated}{r['id']}  {r.get('vf', '')}  {r.get('classification', 'unknown')} during {r['stage']}",
@@ -83,7 +88,7 @@ def summary(rows, files=()):
     return lines
 
 
-def patterns(rows):
+def patterns(rows, health="not checked"):
     """Count once per independent defect. Sightings are additional reports of the same fault."""
     groups = {key: defaultdict(list) for key in GROUPS}
     counts = Counter(r.get("classification", "unknown") for r in rows)
@@ -94,7 +99,7 @@ def patterns(rows):
             for key in GROUPS:
                 groups[key][r.get(key, "unknown")].append(r)
     report = {}
-    lines = [f"Independent escapes  {counts['escape']} · additional sightings  {sightings} · guard health not checked"]
+    lines = [f"Independent escapes  {counts['escape']} · additional sightings  {sightings} · guard health {health}"]
     for key, buckets in groups.items():
         report[key] = {}
         for name, members in sorted(buckets.items(), key=lambda item: (-len(item[1]), item[0])):
@@ -140,13 +145,52 @@ def outcomes(answer):
     return str(answer)
 
 
+def health(root, rows):
+    import guard_links
+    if not any(selectors(r) for r in rows):
+        return {"guardHealth": "no linked guards", "guards": [], "issues": []}
+    all_links, issues = guard_links.inspect(root, records(root))
+    ids = {r["id"] for r in rows}
+    links = [dict(g, linked=True, execution="not checked") for g in all_links if g["escape"] in ids]
+    state = "broken" if issues else f"{len(links)} linked, {sum(g['demonstrated'] for g in links)} demonstrated, execution not checked"
+    return {"guardHealth": state, "guards": links, "issues": issues}
+
+
+def strategy(root, query=None):
+    """What the guards claim and what still depends on real systems. An unlinked test is unreviewed."""
+    import test_costs
+    rows = lookup(root, query)
+    data = health(root, rows)
+    inventory = json.loads((root / test_costs.INVENTORY_PATH).read_bytes())
+    linked = {s for row in records(root) for s in selectors(row)}
+    legacy = []
+    for lang in ("python", "rust"):
+        for test in inventory[lang]:
+            target = test["file"] if lang == "python" else test_costs._rust_target(test["file"], root)
+            selector = f"{target}::{test['name']}"
+            if selector not in linked and (not query or query in (selector, test["file"], target)):
+                legacy.append(dict(selector=selector, tier=test["tier"]))
+    lines = [f"Guard health  {data['guardHealth']} · {len(legacy)} unreviewed tests in scope", *data["issues"]]
+    for row in rows:
+        lines.append(f"{row['id']}  {row.get('invariant', row['symptom'])}")
+        for guard in row.get("guards", []):
+            g = next((g for g in data["guards"] if g["escape"] == row["id"] and g["selector"] == guard["selector"]), None)
+            if g:
+                proof = "demonstrated" if g["demonstrated"] else "not demonstrated"
+                lines += [f"  {g['tier']}  {g['identity']}  ({proof})", f"    {guard.get('claim', row['symptom'])}"]
+        lines.append(f"  Open  {row.get('gap', row['next'])}")
+    if query and not rows and legacy:
+        lines += [f"  unreviewed  {r['tier']}  {r['selector']}" for r in legacy]
+    return lines, dict(data, records=rows, unreviewed=len(legacy), legacy=legacy if query else [])
+
+
 def view(root, query=None, *, files=None, grouped=False, search=None):
     rows = lookup(root, query, files=files, search=search)
-    data = {"records": rows, "guardHealth": "not checked"}
+    data = {"records": rows, **health(root, rows)}
     if grouped:
-        lines, groups = patterns(rows)
+        lines, groups = patterns(rows, data["guardHealth"])
         return lines, {**data, **groups}
-    lines = summary(rows, files or ())
+    lines = summary(rows, files or (), data["guardHealth"])
     if query in ("VF-150", PIN) and files is None:
         pin = next((r for r in rows if r["id"] == PIN), None)
         if pin:
@@ -154,7 +198,7 @@ def view(root, query=None, *, files=None, grouped=False, search=None):
             data.update(status=status, current=answer)
             lines = [f"VF-150  verification/findings.md#vf-150  {pin['id']}", pin["symptom"], pin["evidence"],
                      "Reader  jobs/setup.py::lock_problems with jobs/schema/input-lock.schema.json",
-                     "Replay  python3 lib/tools/replay.py run setups", *selectors(pin),
+                     "Replay  python3 lib/tools/replay.py run setups", *selectors(pin), f"Guard health  {data['guardHealth']}",
                      f"{pin['head'][:12]}  {outcomes(pin['differential']['failure'])}",
                      f"{pin['fix'][:12]}  {outcomes(pin['differential']['fixed'])}",
                      f"Current replay  {status}  {outcomes(answer)}", pin["lesson"], f"Still to confirm  {pin['settledBy']}"]
