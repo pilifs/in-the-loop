@@ -50,7 +50,8 @@ class ARunsState(unittest.TestCase):
         with mock.patch.object(Path, "read_text", side_effect=OSError(errno.EIO, "Input/output error")):
             self.assertRaisesRegex(run_common.Problem, r"\(Input/output error\)", self.run.update, interval=45)
         with self.assertRaises(ZeroDivisionError), self.run.edit() as state:
-            state["interval"] = 1 / 0
+            state.update(session="another")
+            raise ZeroDivisionError
         self.assertEqual(self.run.update(interval=45), {"session": "s", "of a later version": 1, "interval": 45})
         self.assertEqual({p.name for p in self.run.dir.iterdir()}, {"watch.json", "watch.lock"})
 

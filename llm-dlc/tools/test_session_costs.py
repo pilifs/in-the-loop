@@ -160,6 +160,7 @@ class WhatATurnCost(unittest.TestCase):
                 self.assertTrue(all(path.read_bytes().startswith(old) for path, old in zip(files.values(), before)))
                 self.assertEqual((turn(1, 1.0), turn(2, 3.0), rows()), (1.0, 2.0, [[1.0, 2.0]] * 2), "each is on record already")
                 self.assertEqual((turn(3, 6.0), costs.spent(run)["usd"]), (3.0, 6.0), "counted from the turn before it")
+                self.assertFalse(any(b"\n\n" in path.read_bytes() for path in files.values()), "a clean end needs no line break")
 
     def test_unknown_stays_unknown_and_is_counted_as_a_turn(self):
         run = self.run_dir("quiet")
@@ -201,7 +202,7 @@ class TheEndOfATurn(unittest.TestCase):
                 done = result(1.0, result=f"All{mark}done.")
                 self.assertEqual(self.end(says(f"All{mark}done."), done, line_end=line_end, tail=tail), ([done], f"All{mark}done."))
         last = result(2.0, n=2)
-        self.assertEqual(self.end(done, tail=json.dumps(last).encode())[0], [done, last], "in order, and one without a line break counts")
+        self.assertEqual(self.end(done, tail=json.dumps(last).replace(", ", ",\r").encode())[0], [done, last], "in order, and only \\n ends one")
 
     def test_only_what_the_agent_says_is_its_closing_message(self):
         call = {"type": "assistant", "message": {"content": [{"type": "tool_use", "name": "Bash", "input": {}}]}}

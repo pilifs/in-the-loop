@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2026-12-25T19:54:09.179Z",
-  "duration_seconds": 342866,
+  "ended": "2026-12-25T19:57:09.451Z",
+  "duration_seconds": 343046,
   "stats": {
     "turns": 118,
-    "api_calls": 3114,
-    "tool_calls": 4949,
+    "api_calls": 3123,
+    "tool_calls": 4958,
     "tool_errors": 68,
     "compactions": 43,
     "peak_context_tokens": 566885,
     "usage": {
-      "input_tokens": 6434,
-      "output_tokens": 7173897,
-      "cache_read_input_tokens": 1056842242,
-      "cache_creation_input_tokens": 21837112
+      "input_tokens": 6452,
+      "output_tokens": 7191100,
+      "cache_read_input_tokens": 1061187577,
+      "cache_creation_input_tokens": 21862987
     }
   },
   "tools": {
-    "Bash": 4795,
+    "Bash": 4804,
     "Write": 37,
     "Read": 31,
     "ToolSearch": 23,
@@ -684,24 +684,24 @@
     {
       "index": 43,
       "started": "2026-12-25T19:21:48.534Z",
-      "ended": "2026-12-25T19:54:09.179Z",
+      "ended": "2026-12-25T19:57:09.451Z",
       "turns": 1,
-      "api_calls": 66,
+      "api_calls": 75,
       "usage": {
-        "input_tokens": 136,
-        "output_tokens": 160023,
-        "cache_read_input_tokens": 21042403,
-        "cache_creation_input_tokens": 450784
+        "input_tokens": 154,
+        "output_tokens": 177226,
+        "cache_read_input_tokens": 25387738,
+        "cache_creation_input_tokens": 476659
       },
-      "peak_context_tokens": 472335
+      "peak_context_tokens": 498210
     }
   ],
   "log": {
-    "sha256": "479701424136a16e527973d720dc7eb2ef7a6e368088c67b934413adba195b07",
-    "bytes": 45919079,
-    "lines": 38209,
+    "sha256": "52c134d849a3d1508afe6a8640bd8f50a10df3bf5320d15f1a785df415129aaa",
+    "bytes": 45995217,
+    "lines": 38277,
     "gzip_bytes": null,
-    "cutId": "4420f9dfc077648588b37c3f32138a397bd5b675fb7b153f6799ecfbb68d3db3",
+    "cutId": "7b9a322a89ec53b1bf6517fd35fc90b18bec1f916fe81029753867f39de9fd27",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -2788,6 +2788,14 @@
       "summary": "Don't take a client's error message for the agent's report",
       "body": "If the client fails after a finished turn, the watcher gets the agent's last message as the report of the cycle. Claude Code writes its own error into the same stream as a message, and that one was taken for the agent's. It is marked, so the reader now leaves it out, by the same marks that the check for an expired login uses. Messages of the agent that only talk about errors stay.\n\nIf the agent left no message of its own, the report is empty and the hint says so. Before, the client's error text stood there under the words \"the report is the agent's own\".\n\nFound by sp-r in review, with a reproduction for each of the four forms. Tests that take over 0.2 seconds haven't run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "479701424136a16e527973d720dc7eb2ef7a6e368088c67b934413adba195b07"
+    },
+    {
+      "change_id": "prpqmwmtyqzqosqmmpnqzmtxsmltzoxy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Never count a run as landed whose state can't be read",
+      "body": "`brief_queue.py next --finished RUN` lands the workspace of a run that has finished. If the run's watch.json was cut off, the queue took it for a run without a workspace: it landed nothing, counted the landing as done and went on to the next brief. The work stayed in its workspace, and nothing said so. The step now reads the state strictly, so the queue stops there and passes the refusal on.\n\nThis was so before the changes of this round and isn't one of its tasks. It came up while checking who acts on a run's state. The commit also tightens three tests of the round, so that each of 44 deliberate faults in the new code fails a quick test. Tests that take over 0.2 seconds haven't run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "52c134d849a3d1508afe6a8640bd8f50a10df3bf5320d15f1a785df415129aaa"
     }
   ],
   "logs": {
@@ -4318,6 +4326,15 @@
       "lines": 38209,
       "gzip_bytes": null,
       "cutId": "4420f9dfc077648588b37c3f32138a397bd5b675fb7b153f6799ecfbb68d3db3",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "52c134d849a3d1508afe6a8640bd8f50a10df3bf5320d15f1a785df415129aaa": {
+      "url": null,
+      "bytes": 45995217,
+      "lines": 38277,
+      "gzip_bytes": null,
+      "cutId": "7b9a322a89ec53b1bf6517fd35fc90b18bec1f916fe81029753867f39de9fd27",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }

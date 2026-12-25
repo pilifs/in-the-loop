@@ -154,18 +154,16 @@ class LoopEnvironment(unittest.TestCase):
         for name, value in (("uncommitted", []), ("waiting_behind", []), ("queue_counts", {})):
             self.enterContext(mock.patch.object(single_run, name, return_value=value))
         run, turn, looks = single_run.Run(root, "fixture"), root / "a.turn", []
-        said = "One\u2028two."
-        turn.write_text("".join(json.dumps(e, ensure_ascii=False) + "\n" for e in (
-            {"type": "assistant", "message": {"content": [{"type": "text", "text": said}]}},
-            {"type": "result", "session_id": PARENT, "client": "codex", "total_cost_usd": 1.5, "result": "at capacity"})))
-        read = io.open
+        said, real = "One\u2028two.", io.open
+        own = {"type": "assistant", "message": {"content": [{"type": "text", "text": said}]}}
+        result = {"type": "result", "session_id": PARENT, "client": "codex", "total_cost_usd": 1.5, "result": "at capacity"}
 
         def looked(file, *args, **more):
-            stream = read(file, *args, **more)
+            stream = real(file, *args, **more)
             looks.extend([file] if str(file) == str(turn) else [])
             if not looks or not fails:
                 return stream
-            with stream:
+            with stream:  # one line, and then nothing more can be read
                 return contextlib.nullcontext(itertools.chain([next(stream)], broken()))
 
         def broken():
@@ -174,12 +172,15 @@ class LoopEnvironment(unittest.TestCase):
         self.enterContext(mock.patch.dict(os.environ, AGENT_CLIENT_STATE=str(root / "state")))
         self.enterContext(mock.patch("io.open", looked)), self.enterContext(mock.patch("builtins.open", looked))
         run.update(folder=str(root), session="made-up", legs=[{}])
-        for fails, cost, report in ((True, None, ""), (False, 1.5, said), (False, 1.5, said)):  # the last time with a saved cost
+        for events, fails, cost, report in (([own, result], True, None, ""), ([own, result], False, 1.5, said),
+                                            ([own, result], False, 1.5, said), ([result], False, 1.5, "")):  # these two with a saved cost
+            with real(turn, "w") as out:
+                out.writelines(json.dumps(e, ensure_ascii=False) + "\n" for e in events)
             looks.clear()
             cycle = single_run.assessment(run, {"cycle": 1, "turn": str(turn), "clientError": "at capacity"})
             self.assertEqual((cycle["cost"], cycle["report"], len(looks)), (cost, report, 1))
             self.assertEqual((run.dir / "turns.jsonl").exists() or (root / "state").exists(), not fails)
-            self.assertIn("the agent left no message of its own" if fails else "the report is the agent's own", cycle["hint"])
+            self.assertIn("the report is the agent's own" if report else "the agent left no message of its own", cycle["hint"])
 
     def test_open_messages_keep_ownership_and_ask_for_the_next_direction(self):
         queue = dict(phase="domain", kind="product", settings={"proofMode": "single-parent"})

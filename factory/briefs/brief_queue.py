@@ -1611,6 +1611,7 @@ def land_phase(root: Path, data: dict, entry: dict, name: str, finished: bool) -
     final = entry["runs"].get("final") if review_run else None
     active = final or review_run or run
     for controller in filter(None, (final, review_run, run)):
+        single_run.Run(root, controller).read(strict=True)  # one that can't be read would pass for a run with nothing to land
         state = run_state(root, controller)
         if state == "running":
             return {"underWay": controller, "next": f"single_run.py wait {controller}"}

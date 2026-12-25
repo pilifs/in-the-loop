@@ -90,6 +90,15 @@ class Operations(unittest.TestCase):
             for look in says:
                 self.assertIn("may not be finished", look()["next"])
 
+    def test_next_never_counts_a_run_as_landed_whose_state_cannot_be_read(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            run = brief_queue.single_run.Run(Path(tmp), "one")
+            run.update(session="s", workspace="made-up")
+            run.path.write_bytes(run.path.read_bytes()[:-9])
+            for name in ("setup-land", "domain-land"):
+                with self.subTest(name), self.assertRaisesRegex(brief_queue.Problem, "the run's state can't be read"):
+                    brief_queue.land_phase(Path(tmp), {}, {"name": "one", "runs": {"setup": "one", "domain": "one"}}, name, True)
+
     def test_next_says_what_an_ended_run_has_only_in_its_scratch_and_goes_on(self):
         root = Path(self.enterContext(tempfile.TemporaryDirectory()))
         file = root / brief_queue.QUEUE
