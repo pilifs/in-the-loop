@@ -1364,7 +1364,7 @@ def changed_selection(root, doc, changed):
         only_tests = all(re.fullmatch(r"lib/tests/[^/]+\.rs", c) or TIERS_READS.fullmatch(c) for c in rust_changed)
         rust = sorted({"tiers" if TIERS_READS.fullmatch(c) else Path(c).stem for c in rust_changed
                        if TIERS_READS.fullmatch(c) or (root / c).is_file()}) if only_tests else []
-    modules, cache, chosen, real = _python_modules(root), {}, {}, root.resolve()
+    cache, chosen, real, everywhere = {}, {}, root.resolve(), "it reads the whole repository"
     changed_abs = {(root / c).resolve(): c for c in changed}
     named = [(c, CASE_LOCAL.match(c)) for c in changed if not NOT_BY_NAME.search(c)]
     cases = {m[1]: c for c, m in reversed(named) if m}  # each case with a changed file: the first one, to say why
@@ -1384,10 +1384,13 @@ def changed_selection(root, doc, changed):
                              or c.name == "__init__.py" and (real / c).parent in file.parents)]
         return used
 
-    if keep := FACTS_KEPT if real == ROOT else None:
-        _facts(cache).load(keep)
     tests = {rel: test for rel in sorted({r["file"] for r in doc["python"]} | new_tests) if (test := (root / rel).resolve()).exists()}
     python = [f for f in changed_abs if f.suffix == ".py"]
+    if not named and not python:  # records alone, which no test imports or is taken to name: there is nothing to look up
+        return rust, {rel: everywhere for rel in tests if rel in quick_tests.EVERYWHERE}
+    modules = _python_modules(root)
+    if keep := FACTS_KEPT if real == ROOT else None:
+        _facts(cache).load(keep)
     users = importers(python, tests.values(), direct_of) if python else {}
     scripts = {}  # for each test that nothing else chose, the scripts it runs as commands
     for rel, test in tests.items():
@@ -1395,7 +1398,7 @@ def changed_selection(root, doc, changed):
         if test in changed_abs:
             why = "it changed"
         elif rel in quick_tests.EVERYWHERE:
-            why = "it reads the whole repository"
+            why = everywhere
         elif hit := next((changed_abs[f] for f in python if test in users[f]), None):  # the first, as CHANGED lists them
             why = f"it imports {hit}" + ("" if (root / hit).exists() else ", which is gone")
         elif case_of(rel) in cases:

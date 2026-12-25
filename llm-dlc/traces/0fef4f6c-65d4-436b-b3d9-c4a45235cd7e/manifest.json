@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2026-12-25T23:11:08.460Z",
-  "duration_seconds": 227662,
+  "ended": "2026-12-25T23:14:05.529Z",
+  "duration_seconds": 227839,
   "stats": {
     "turns": 81,
-    "api_calls": 1426,
-    "tool_calls": 1940,
+    "api_calls": 1429,
+    "tool_calls": 1943,
     "tool_errors": 30,
     "compactions": 13,
     "peak_context_tokens": 567004,
     "usage": {
-      "input_tokens": 3004,
-      "output_tokens": 2221286,
-      "cache_read_input_tokens": 461605642,
-      "cache_creation_input_tokens": 7734677
+      "input_tokens": 3010,
+      "output_tokens": 2229763,
+      "cache_read_input_tokens": 463289278,
+      "cache_creation_input_tokens": 7742503
     }
   },
   "tools": {
-    "Bash": 1898,
+    "Bash": 1901,
     "TaskStop": 14,
     "ToolSearch": 10,
     "Read": 4,
@@ -231,24 +231,24 @@
     {
       "index": 13,
       "started": "2026-12-25T20:48:25.532Z",
-      "ended": "2026-12-25T23:11:08.460Z",
+      "ended": "2026-12-25T23:14:05.529Z",
       "turns": 5,
-      "api_calls": 100,
+      "api_calls": 103,
       "usage": {
-        "input_tokens": 208,
-        "output_tokens": 165946,
-        "cache_read_input_tokens": 34403866,
-        "cache_creation_input_tokens": 536727
+        "input_tokens": 214,
+        "output_tokens": 174423,
+        "cache_read_input_tokens": 36087502,
+        "cache_creation_input_tokens": 544553
       },
-      "peak_context_tokens": 558278
+      "peak_context_tokens": 566104
     }
   ],
   "log": {
-    "sha256": "cb47c6c3f508b27a96df2dde7ca8ce97ad5a99832d751aab66051e2aeea29dda",
-    "bytes": 16872543,
-    "lines": 15342,
+    "sha256": "e81f1cd8bfa0f1a48bbccad890d4c102f91b1a748d84389dd3c6d6b17ef7cc1f",
+    "bytes": 16905159,
+    "lines": 15369,
     "gzip_bytes": null,
-    "cutId": "28017421620ad2e61ef5591f97b8571cf1bb87d619df518d67581e489c7181a7",
+    "cutId": "c2cb72c64dc0e5c897ab25bcd3c9b72db0348ce2d69dd2bfe6c85423fdd33e50",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -1381,6 +1381,14 @@
       "summary": "Remove a backup file that patch left behind",
       "body": "lib/tools/test_quick_tests.py.orig came in with 64c59e1581a5. It is a copy of the test file before that change. la-r's review found it, and there is no other.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "cb47c6c3f508b27a96df2dde7ca8ce97ad5a99832d751aab66051e2aeea29dda"
+    },
+    {
+      "change_id": "nulrxtslptvwztsnznpyzuxpwmwqozwt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Choose tests for records alone without reading a source",
+      "body": "A change of traces, decisions, job results or findings alone always chooses the three test files that read the whole repository. The selection still read and parsed every test and its imports to find that out. It now stops before that if nothing else has changed. That takes 0.01 seconds here instead of 0.8, or of 10 with sources that hadn't been analyzed before.\n\nTen made-up changes of this repository gave the same answer before and after. The quick tests that this reaches pass, and so does the Rust lint of the test tiers.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "e81f1cd8bfa0f1a48bbccad890d4c102f91b1a748d84389dd3c6d6b17ef7cc1f"
     }
   ],
   "logs": {
@@ -2524,6 +2532,15 @@
       "lines": 15342,
       "gzip_bytes": null,
       "cutId": "28017421620ad2e61ef5591f97b8571cf1bb87d619df518d67581e489c7181a7",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "e81f1cd8bfa0f1a48bbccad890d4c102f91b1a748d84389dd3c6d6b17ef7cc1f": {
+      "url": null,
+      "bytes": 16905159,
+      "lines": 15369,
+      "gzip_bytes": null,
+      "cutId": "c2cb72c64dc0e5c897ab25bcd3c9b72db0348ce2d69dd2bfe6c85423fdd33e50",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }

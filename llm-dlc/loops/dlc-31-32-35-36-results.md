@@ -84,3 +84,17 @@ Checked on this repository's sources, without running a test:
 - `factory/operational/open_jobs.py` had missed 227 test files, because `factory/commands` has a file of the same name.
 - About 17,000 pairs are gone and 6,600 are new. No pair that is gone was among the files really loaded.
 - The four that remain are loaded in ways that the source doesn't show. An import inside a function follows the same rule, but this check didn't cover it.
+
+## Records alone need no look at the sources (32)
+
+A change of traces, decisions, job results or findings alone always chooses the same three test files, the ones that read the whole repository.
+To find that out, the selection read and parsed every test and what it imports. It now stops before that if nothing else has changed.
+
+| 100 made-up tests with a module each, one trace changed | Before | After |
+| --- | --- | --- |
+| Chosen | 3 files | the same 3 |
+| Sources read, parsed | 503, 300 | 0, 0 |
+
+On this repository such a selection took 0.8 seconds, and over 10 if the sources hadn't been analyzed before. It now takes 0.01. Ten changes gave the same
+answer before and after, among them records beside a module, beside a guide and beside a Rust test, and a Python file in a folder of records. All but
+the records alone are looked up as before.

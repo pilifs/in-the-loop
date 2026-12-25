@@ -7,6 +7,7 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 import test_costs as tc
 
@@ -222,6 +223,28 @@ class DirectNames(unittest.TestCase):
         self.doc["python"].append({"file": "tools/test_unrelated.py", "name": "T.test", "tier": "unit"})
         (self.root / "tools/checkout.py").unlink()
         self.assertEqual(self.chosen("tools/checkout.py"), {"tools/test_made_up_checkout.py", "tools/test_unrelated.py"})
+
+
+    def test_records_alone_choose_the_tests_that_read_everything_without_reading_a_source(self):
+        always = tc.quick_tests.EVERYWHERE[:2]  # the third isn't there
+        for rel, text in {**dict.fromkeys(always, "import checkout\n"), "llm-dlc/decisions/made_up.py": "x = 1\n",
+                          "tools/test_of_record.py": "import made_up\n"}.items():
+            (self.root / rel).parent.mkdir(parents=True, exist_ok=True)
+            (self.root / rel).write_text(text)
+        self.doc["python"] += [{"file": rel, "name": "T.test", "tier": "unit"} for rel in (*always, tc.quick_tests.EVERYWHERE[2], "tools/test_of_record.py")]
+        records = ["llm-dlc/traces/a.json", "llm-dlc/README.md", "verification/jobs/b.json", "lib/tests/costs.json"]
+        chosen = lambda *changed: tc.changed_selection(self.root, self.doc, list(changed))
+        with mock.patch.object(tc, "_python_modules") as walk, mock.patch.object(tc.Facts, "of") as read:
+            for some in (records[:1], records[1:], records):
+                self.assertEqual(chosen(*some), (None, dict.fromkeys(sorted(always), "it reads the whole repository")))
+            self.assertEqual(chosen("lib/tests/costs.json"), (None, {}))
+            walk.assert_not_called(), read.assert_not_called()
+        # Anything else beside them is looked up as before, also a Python file among the records.
+        for more, test in (("tools/checkout.py", "tools/test_made_up_checkout.py"), ("llm-dlc/decisions/made_up.py", "tools/test_of_record.py"),
+                           ("jobs/README.md", "tools/test_reads_guide.py"), ("tools/test_script.py", "tools/test_script.py")):
+            with self.subTest(more):
+                self.assertEqual(chosen(*records, more), chosen(more))
+                self.assertIn(test, chosen(*records, more)[1])
 
 
 class KeptFacts(unittest.TestCase):
