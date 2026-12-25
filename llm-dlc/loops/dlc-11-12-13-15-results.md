@@ -51,7 +51,7 @@ python3 lib/tools/test_costs.py run --changed --from 98e7268abd4bdec40f6a25a83d0
 
 - The old and the new readers agree on all 431 real Codex and Antigravity turns on this machine (60,248 events), written as
   our wrapper writes them and with every character as it is.
-- Each of 45 deliberate faults in the new code fails a quick test.
+- Each of 46 deliberate faults in the new code fails a quick test.
 - A made-up run with real processes and a stand-in client went through the damage during its turn. With a made-up writer,
   a dead leg was settled with a damaged state, and the run went on as its second leg once the file was restored.
 - An assessment of a turn of 47 MB takes 0.16 seconds instead of 0.38.

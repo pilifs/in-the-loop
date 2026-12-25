@@ -94,10 +94,27 @@ class Operations(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             run = brief_queue.single_run.Run(Path(tmp), "one")
             run.update(session="s", workspace="made-up")
+            read, looks = Path.read_text, []
+
+            def fails(path, *args, **more):
+                looks.extend([path] if path == run.path else [])
+                if path == run.path and len(looks) == bad:
+                    raise OSError("Input/output error")
+                return read(path, *args, **more)
+
+            def lands(name):
+                looks.clear()
+                brief_queue.land_phase(Path(tmp), data, {"name": "one", "runs": {"setup": "one", "domain": "one"}}, name, True)
+            data = {}
+            with mock.patch("factory.landing.landing_timing.attempt", side_effect=InterruptedError("it lands")), mock.patch.object(Path, "read_text", fails):
+                for bad in range(1, 9):  # whichever look at the state fails: it lands, or it says why not
+                    with self.subTest(bad=bad), self.assertRaisesRegex((InterruptedError, brief_queue.Problem), "it lands|the run's state can't be read"):
+                        lands("domain-land")
             run.path.write_bytes(run.path.read_bytes()[:-9])
             for name in ("setup-land", "domain-land"):
                 with self.subTest(name), self.assertRaisesRegex(brief_queue.Problem, "the run's state can't be read"):
-                    brief_queue.land_phase(Path(tmp), {}, {"name": "one", "runs": {"setup": "one", "domain": "one"}}, name, True)
+                    lands(name)
+            self.assertEqual(data, {})
 
     def test_next_says_what_an_ended_run_has_only_in_its_scratch_and_goes_on(self):
         root = Path(self.enterContext(tempfile.TemporaryDirectory()))
