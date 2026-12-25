@@ -12,32 +12,34 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-25T00:41:35Z",
-  "ended": "2026-12-25T02:22:04Z",
-  "duration_seconds": 6029,
+  "ended": "2026-12-25T14:20:50Z",
+  "duration_seconds": 49155,
   "stats": {
-    "turns": 4,
-    "api_calls": 176,
-    "tool_calls": 268,
-    "tool_errors": 7,
-    "compactions": 1,
+    "turns": 8,
+    "api_calls": 233,
+    "tool_calls": 360,
+    "tool_errors": 10,
+    "compactions": 2,
     "peak_context_tokens": 495367,
     "usage": {
-      "input_tokens": 1385763,
-      "output_tokens": 234021,
-      "cache_read_input_tokens": 51475546,
+      "input_tokens": 2447979,
+      "output_tokens": 303233,
+      "cache_read_input_tokens": 63014850,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 133,
-    "Read": 104,
-    "Write": 20,
+    "Bash": 176,
+    "Read": 149,
+    "Write": 24,
     "Edit": 8,
     "manage_task": 3
   },
   "files_touched": [
     "~/.cache/in-the-loop/sh-r/adopt-provenance.txt",
     "~/.cache/in-the-loop/sh-r/adopt-sha-2-phase-one.txt",
+    "~/.cache/in-the-loop/sh-r/decide-findings-merge.txt",
+    "~/.cache/in-the-loop/sh-r/decide-pass-two.txt",
     "~/.cache/in-the-loop/sh-r/disprove_sha2.py",
     "~/.cache/in-the-loop/sh-r/disprove_sha2_p2.py",
     "~/.cache/in-the-loop/sh-r/note-across-ambiguity.txt",
@@ -72,24 +74,38 @@
     {
       "index": 1,
       "started": "2026-12-25T02:03:26Z",
-      "ended": "2026-12-25T02:22:04Z",
-      "turns": 0,
-      "api_calls": 40,
+      "ended": "2026-12-25T11:28:09Z",
+      "turns": 3,
+      "api_calls": 58,
       "usage": {
-        "input_tokens": 350571,
-        "output_tokens": 86734,
-        "cache_read_input_tokens": 8613844,
+        "input_tokens": 1108754,
+        "output_tokens": 106798,
+        "cache_read_input_tokens": 14315091,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 332989
+      "peak_context_tokens": 387292
+    },
+    {
+      "index": 2,
+      "started": "2026-12-25T11:28:09Z",
+      "ended": "2026-12-25T14:20:50Z",
+      "turns": 1,
+      "api_calls": 39,
+      "usage": {
+        "input_tokens": 304033,
+        "output_tokens": 49148,
+        "cache_read_input_tokens": 5838057,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 277477
     }
   ],
   "log": {
-    "sha256": "60755b5bb0993db9e3e4fc83e09ba5216ad500b11e67a56347bac4790dccebd4",
-    "bytes": 2149726,
-    "lines": 498,
+    "sha256": "3f06cea68878731eca1818e0683c0b163bdc021de431cebd6c79e7f23a28f6e5",
+    "bytes": 3031724,
+    "lines": 665,
     "gzip_bytes": null,
-    "cutId": "8c296011e56835ca90ed2ce147aced58fb747805029f5b6ec9627c38b6911ae3",
+    "cutId": "dc0251a8bf3bc0951ef8ec55454aa25143f16372aa3272c5eebfcc251ba306dd",
     "generation": 1,
     "stream": "b849930f-3079-4855-858d-d433ad6435d3"
   },
@@ -174,6 +190,14 @@
       "summary": "proof-01-final random-pairs-numbers · 1 job passed",
       "body": "Outputs applied for 1 of the 1 job(s). 20261224-235943-proof-01-final-random-pairs-numbers-84768050: passed: 1 passed step(s) in 1h02m, peak 679.9 MiB (estimated 1h05m, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
       "log_sha256": "60755b5bb0993db9e3e4fc83e09ba5216ad500b11e67a56347bac4790dccebd4"
+    },
+    {
+      "change_id": "prtukznqnzsyromxtnzzksukvpntqvun",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 5 passed",
+      "body": "Outputs applied for 5 of the 5 job(s). 20261225-130102-proof-01-checked-a5-leaps-189ebcea: passed: 2 passed step(s) in 58.9s, peak 111.9 MiB (estimated 11m00s, 4.0 GiB); 54 output file(s) changed Applied 54 output(s). 20261225-130102-proof-01-checked-random-arrays-cd7ca8a1: passed: 1 passed step(s) in 3m50s, peak 383.9 MiB (estimated 10m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261225-130102-proof-01-checked-random-collections-d1bf1862: passed: 1 passed step(s) in 2m47s, peak 260.3 MiB (estimated 15m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261225-130102-proof-01-checked-random-wide-76044744: passed: 1 passed step(s) in 3m29s, peak 848.0 MiB (estimated 6m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261225-133831-proof-01-months-a5-months-d7edfb8c: passed: 1 passed step(s) in 24m09s, peak 182.7 MiB (estimated 25m00s, 4.0 GiB); 13 output file(s) changed Applied 13 output(s). Collected by the shared verification keeper.",
+      "log_sha256": "3f06cea68878731eca1818e0683c0b163bdc021de431cebd6c79e7f23a28f6e5"
     }
   ],
   "logs": {
@@ -246,6 +270,15 @@
       "lines": 498,
       "gzip_bytes": null,
       "cutId": "8c296011e56835ca90ed2ce147aced58fb747805029f5b6ec9627c38b6911ae3",
+      "stream": "b849930f-3079-4855-858d-d433ad6435d3",
+      "generation": 1
+    },
+    "3f06cea68878731eca1818e0683c0b163bdc021de431cebd6c79e7f23a28f6e5": {
+      "url": null,
+      "bytes": 3031724,
+      "lines": 665,
+      "gzip_bytes": null,
+      "cutId": "dc0251a8bf3bc0951ef8ec55454aa25143f16372aa3272c5eebfcc251ba306dd",
       "stream": "b849930f-3079-4855-858d-d433ad6435d3",
       "generation": 1
     }

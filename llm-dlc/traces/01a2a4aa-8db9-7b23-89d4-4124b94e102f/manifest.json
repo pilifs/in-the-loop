@@ -12,29 +12,29 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T20:50:56.625Z",
-  "ended": "2026-12-25T04:18:50.092Z",
-  "duration_seconds": 113273,
+  "ended": "2026-12-25T14:15:18.673Z",
+  "duration_seconds": 149062,
   "stats": {
-    "turns": 30,
-    "api_calls": 1802,
-    "tool_calls": 2931,
-    "tool_errors": 46,
-    "compactions": 5,
+    "turns": 31,
+    "api_calls": 1877,
+    "tool_calls": 3062,
+    "tool_errors": 49,
+    "compactions": 6,
     "peak_context_tokens": 550035,
     "usage": {
-      "input_tokens": 2663233,
-      "output_tokens": 536458,
-      "cache_read_input_tokens": 466526362,
+      "input_tokens": 3012527,
+      "output_tokens": 557931,
+      "cache_read_input_tokens": 472343786,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1488,
-    "Bash": 1177,
-    "apply_patch": 103,
+    "exec": 1559,
+    "Bash": 1234,
+    "apply_patch": 105,
     "followup_task": 70,
     "send_message": 67,
-    "spawn_agent": 12,
+    "spawn_agent": 13,
     "interrupt_agent": 4,
     "list_agents": 4,
     "send_message_to_user_async": 4,
@@ -87,6 +87,7 @@
     "~/code/in-the-loop-factory-views/factory/test_job_cache.py",
     "~/code/in-the-loop-factory-views/factory/test_run.py",
     "~/code/in-the-loop-factory-views/factory/words.py",
+    "~/code/in-the-loop-factory-views/jobs/job_report.py",
     "~/code/in-the-loop-factory-views/jobs/job_times.py",
     "~/code/in-the-loop-factory-views/jobs/pipeline.py",
     "~/code/in-the-loop-factory-views/llm-dlc/tools/test_brief_queue.py",
@@ -199,24 +200,38 @@
     {
       "index": 5,
       "started": "2026-12-25T01:51:05.585Z",
-      "ended": "2026-12-25T04:18:50.092Z",
+      "ended": "2026-12-25T14:03:46.107Z",
       "turns": 2,
-      "api_calls": 282,
+      "api_calls": 283,
       "usage": {
-        "input_tokens": 322941,
-        "output_tokens": 71108,
-        "cache_read_input_tokens": 42630181,
+        "input_tokens": 571960,
+        "output_tokens": 74497,
+        "cache_read_input_tokens": 42639525,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 258081
+      "peak_context_tokens": 258363
+    },
+    {
+      "index": 6,
+      "started": "2026-12-25T14:03:46.136Z",
+      "ended": "2026-12-25T14:15:18.673Z",
+      "turns": 1,
+      "api_calls": 74,
+      "usage": {
+        "input_tokens": 100275,
+        "output_tokens": 18084,
+        "cache_read_input_tokens": 5808080,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 108161
     }
   ],
   "log": {
-    "sha256": "839bea4995e1096840a90d7685b09dfb20ec0c180687c3774e507e284b181d00",
-    "bytes": 18509722,
-    "lines": 14208,
+    "sha256": "91ee3238c1e6fd198cee94c52f6f35adea88d8ae61d3bec64dcfbdff31c16f25",
+    "bytes": 19284112,
+    "lines": 14794,
     "gzip_bytes": null,
-    "cutId": "9075eb9acd69f139e3aea841a0f29731b579a9703e27934e57345dfbc245c7c6",
+    "cutId": "fe7d5961c1a36d9979461bfbeee7123a36a17dc2ce36bca18141fe0e08aaaa55",
     "generation": 1,
     "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f"
   },
@@ -501,6 +516,14 @@
       "summary": "Job results · 2 passed",
       "body": "Outputs applied for 1 of the 2 job(s); 1 declared or produced none. 20261225-041637-check-the-saved-native-claims-and-concre: passed: 1 passed step(s) in 2m19s, peak 3.5 GiB (estimated 6m00s, 7.0 GiB); signals: cargo:tests×2 20261225-042349-resolve-d9c136fc9322-make-offline-inputs: passed: 1 passed step(s) in 1.0s, peak 171.3 MiB (estimated 20m00s, 2.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
       "log_sha256": "839bea4995e1096840a90d7685b09dfb20ec0c180687c3774e507e284b181d00"
+    },
+    {
+      "change_id": "prtukznqnzsyromxtnzzksukvpntqvun",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 5 passed",
+      "body": "Outputs applied for 5 of the 5 job(s). 20261225-130102-proof-01-checked-a5-leaps-189ebcea: passed: 2 passed step(s) in 58.9s, peak 111.9 MiB (estimated 11m00s, 4.0 GiB); 54 output file(s) changed Applied 54 output(s). 20261225-130102-proof-01-checked-random-arrays-cd7ca8a1: passed: 1 passed step(s) in 3m50s, peak 383.9 MiB (estimated 10m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261225-130102-proof-01-checked-random-collections-d1bf1862: passed: 1 passed step(s) in 2m47s, peak 260.3 MiB (estimated 15m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261225-130102-proof-01-checked-random-wide-76044744: passed: 1 passed step(s) in 3m29s, peak 848.0 MiB (estimated 6m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261225-133831-proof-01-months-a5-months-d7edfb8c: passed: 1 passed step(s) in 24m09s, peak 182.7 MiB (estimated 25m00s, 4.0 GiB); 13 output file(s) changed Applied 13 output(s). Collected by the shared verification keeper.",
+      "log_sha256": "91ee3238c1e6fd198cee94c52f6f35adea88d8ae61d3bec64dcfbdff31c16f25"
     }
   ],
   "logs": {
@@ -753,6 +776,15 @@
       "lines": 14208,
       "gzip_bytes": null,
       "cutId": "9075eb9acd69f139e3aea841a0f29731b579a9703e27934e57345dfbc245c7c6",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
+    "91ee3238c1e6fd198cee94c52f6f35adea88d8ae61d3bec64dcfbdff31c16f25": {
+      "url": null,
+      "bytes": 19284112,
+      "lines": 14794,
+      "gzip_bytes": null,
+      "cutId": "fe7d5961c1a36d9979461bfbeee7123a36a17dc2ce36bca18141fe0e08aaaa55",
       "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
       "generation": 1
     }
