@@ -91,8 +91,9 @@ class Switch:
     @contextlib.contextmanager
     def alone(self):
         for folder in (self.site, self.folder):
-            if folder.exists() and (folder.resolve() != folder or not folder.is_dir() or folder.stat().st_uid != os.getuid()):
-                raise Problem(f"{folder} is a link or belongs to somebody else. Nothing is changed")
+            # Also when it isn't there yet: a folder above it can be a link, and then `off` would not find what `on` made.
+            if folder.resolve() != folder or folder.exists() and (not folder.is_dir() or folder.stat().st_uid != os.getuid()):
+                raise Problem(f"{folder} is behind a link or belongs to somebody else. Nothing is changed")
         self.folder.mkdir(mode=0o700, parents=True, exist_ok=True)
         folder = os.open(self.folder, os.O_RDONLY)
         try:
@@ -170,22 +171,27 @@ class Switch:
 # What runs now. Reading only.
 
 
-def clients(home: Path) -> dict[str, tuple[str, int]]:
-    """{digest of a conversation: its client and process}, for every client of this user that runs now."""
+def processes() -> list[int]:
+    return [int(folder.name) for folder in Path("/proc").iterdir() if folder.name.isdigit()]
+
+
+def clients(home: Path, wanted) -> dict[str, tuple[str, int, int]]:
+    """{digest: client, process and when it started} for each wanted conversation that a client of this user has open now."""
     found = {}
-    for folder in Path("/proc").iterdir():
-        if folder.name.isdigit():
-            with contextlib.suppress(OSError, ValueError, KeyError):
-                pid = int(folder.name)
-                if folder.stat().st_uid == os.getuid() and (client := start.name_of(pid)) in start.MARKS:
-                    found.update({start.digest(client, word): (client, pid) for word in start.conversations(client, pid, home)})
+    for pid in processes():
+        with contextlib.suppress(OSError, ValueError, KeyError):
+            if os.stat(f"/proc/{pid}").st_uid == os.getuid() and (client := start.name_of(pid)) in start.MARKS:
+                if held := wanted & {start.digest(client, word) for word in start.conversations(client, pid, home)}:
+                    found.update(dict.fromkeys(held, (client, pid, began(pid))))
     return found
 
 
 def without(digest: str, client: str, pid: int) -> int:
     """How many Python programs that carry this conversation's mark are in the scope of its client, so without a limit."""
-    count = 0
-    for other in start.read("/sys/fs/cgroup" + start.group(pid), "cgroup.procs").split():
+    count, others = 0, []
+    with contextlib.suppress(OSError):  # the client has just ended
+        others = start.read("/sys/fs/cgroup" + start.group(pid), "cgroup.procs").split()
+    for other in others:
         with contextlib.suppress(OSError, ValueError):
             if os.path.basename(os.readlink(f"/proc/{other}/exe")).startswith("python"):
                 word = start.said(client, start.environment_of(other))
@@ -226,22 +232,24 @@ def began(pid: int) -> int:
 def look(switch: Switch, now: int, known) -> dict:
     """Everything the report says. KNOWN gives what the journal says of a name now (`identity`)."""
     day = now - DAY * SECOND
-    ran, live, running, killed = switch.starts(day), clients(switch.home), scopes(), stopped(day // SECOND)
+    listed = sorted(switch.agents().items())
+    ran, live, running, killed = switch.starts(day), clients(switch.home, {digest for _, (digest, _) in listed}), scopes(), stopped(day // SECOND)
     agents = []
-    for name, (digest, since) in sorted(switch.agents().items()):
+    for name, (digest, since) in listed:
         mine = [row for row in ran if row["digest"] == digest and row["at"] > since]
         units, got = {row["unit"] for row in mine}, [row for row in mine if row["code"] in (start.LIMITED, start.NO_ORDER)]
-        client, pid = live.get(digest, (None, None))
-        # An earlier success says nothing of a client that has started since.
-        fresh = [row for row in mine if row["code"] != start.NOT_ITS_OWN and client and row["at"] > began(pid)]
+        client, pid, there = live.get(digest, (None, None, 0))
+        # An earlier success says nothing of a client that has started since. The kernel's start time can be off by a second or so.
+        fresh = [row for row in mine if client and row["at"] > there + 2 * SECOND]
+        left = without(digest, client, pid) if client else 0
         says = known(name)
         agents.append({
             "name": name, "since": since, "sameConversation": says["digest"] == digest, "role": says["role"], "client": client,
-            "limited": len(got), "lastLimited": max((row["at"] for row in got), default=None), "last": fresh and ("limited" if fresh[-1] in got else "without") or None,
-            "notConfirmed": dict(Counter(start.WHY.get(row["code"], "the helper failed") for row in mine if row not in got and row["code"] != start.NOT_ITS_OWN)),
+            "limited": len(got), "lastLimited": max((row["at"] for row in got), default=None), "last": fresh and ("limited" if fresh[-1]["code"] in (start.LIMITED, start.NO_ORDER) else "without") or None,
+            "notConfirmed": dict(Counter(start.WHY.get(row["code"], "the helper failed") for row in mine if row["code"] not in (start.LIMITED, start.NO_ORDER))),
             "withoutOrder": sum(row["code"] == start.NO_ORDER for row in mine), "milliseconds": sorted(row["ms"] for row in got),
             "stopped": None if killed is None else len(killed & units), "now": sorted(running[u] for u in units & running.keys()),
-            "withoutNow": without(digest, client, pid) if client else 0})
+            "withoutNow": left})
     installed = switch.installed()
     return {"installed": installed, "loads": installed != "no" and loads(switch.home), "agents": agents}
 
@@ -318,7 +326,7 @@ def main(words: list[str], switch: Switch | None = None, work=None) -> list[str]
     if not loads(switch.home):
         switch.off(name)
         raise Problem("a new Python doesn't load the limit, so it was taken back. Nothing is changed")
-    return [f"{name}: the memory limit is on for each Python script it starts from now on." + ("" if says["digest"] in clients(switch.home) else " It isn't running now."),
+    return [f"{name}: the memory limit is on for each Python script it starts from now on." + ("" if clients(switch.home, {says["digest"]}) else " It isn't running now."),
             "What already runs is unchanged. After its next script, python3 factory memory-limit shows whether it worked.",
             f"To take it back: python3 -m factory.services.python_limit off {name}"]
 

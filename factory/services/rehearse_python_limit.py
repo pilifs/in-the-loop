@@ -20,6 +20,7 @@ import sys
 import tempfile
 import threading
 import time
+from unittest import mock
 
 from . import python_limit, python_limit_start as start
 
@@ -161,6 +162,13 @@ def tree(home: Path):
 
 def rehearse(stage: Stage, overrun: bool, say) -> None:
     switch, home = stage.switch, stage.home
+    # The report looks for its agents among all clients of this user. Here it may see the stand-ins only.
+    panes = lambda: [int(pid) for pid in stage.tmux("list-panes", "-s", "-F", "#{pane_pid}").split()]  # noqa: E731
+    with mock.patch.object(python_limit, "processes", panes):
+        play(stage, switch, home, overrun, say)
+
+
+def play(stage: Stage, switch: python_limit.Switch, home: Path, overrun: bool, say) -> None:
     on = lambda name, client, word: switch.on(name, start.digest(client, word))  # noqa: E731
     (home / ".local/lib").mkdir(parents=True)
     before = tree(home)
@@ -176,6 +184,7 @@ def rehearse(stage: Stage, overrun: bool, say) -> None:
         seen = client.look(word)
         free(seen, client)
         assert not seen["loaded"]
+    time.sleep(2)  # what a client starts in its first two seconds doesn't count for the report
     say("off: every client's script runs in its client's own scope, and nothing is loaded")
 
     on("INK", "claude", "c-ink")
@@ -238,6 +247,11 @@ def rehearse(stage: Stage, overrun: bool, say) -> None:
     shared.ask(show=["t-inr", "t-axe"])
     bounded(shared.look("t-axe"))
     say("a borrowed mark, or a conversation that the service doesn't hold, is never moved, and says so")
+    count = lambda name: sum(row["digest"] == known[name]["digest"] for row in switch.starts(0))  # noqa: E731
+    was = count("INK"), count("AXE")
+    bounded(shared.look("t-axe", env={"CLAUDE_CODE_SESSION_ID": "c-ink", "CLAUDE_PID": "1"}))
+    assert (count("INK"), count("AXE")) == (was[0], was[1] + 1)
+    say("a script with the marks of two listed agents counts for the nearest one")
     ink.ask(show=["c-new"])
     free(ink.look("c-new"), ink)
     seen = python_limit.look(switch, time.time_ns(), {**known, "INK": {"digest": start.digest("claude", "c-new"), "role": "worker"}}.get)
@@ -290,6 +304,9 @@ def rehearse(stage: Stage, overrun: bool, say) -> None:
         wait(lambda: unit in (python_limit.stopped(time.time() - 60) or ()))
         say(f"48 MiB under a limit of 32 MiB: only that script is stopped ({unit}). Its agent, all windows, a second script and the next command go on, and the report counts it")
 
+    time.sleep(2)  # the service has been restarted
+    for client, word in ((ink, "c-ink"), (shared, "t-axe"), (solo, "t-solo"), (agy, "g-axr")):
+        bounded(client.look(word))
     seen = python_limit.look(switch, time.time_ns(), known.get)
     assert (seen["installed"], seen["loads"]) == ("yes", True) and [r["name"] for r in seen["agents"]] == ["AXE", "INK", "ax-r", "solo"], seen
     assert {r["name"]: python_limit.state(r, seen) for r in seen["agents"]} == dict.fromkeys(("AXE", "INK", "ax-r", "solo"), "works: its last script got the limit")

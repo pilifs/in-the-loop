@@ -21,6 +21,7 @@ LEDGER_SIZE = 1 << 20
 # How each client names its conversation to the commands it runs, as in factory/base/person.py.
 MARKS = {"claude": ("CLAUDE_CODE_SESSION_ID",), "codex": ("CODEX_SESSION_ID", "CODEX_THREAD_ID"), "agy": ("ANTIGRAVITY_CONVERSATION_ID",)}
 LIMITED, NOT_ITS_OWN, UNPROVEN, NO_SCOPE, WRONG_SCOPE, NO_ORDER, SANDBOX, TOO_SLOW = 0, 3, 4, 5, 6, 7, 8, -14  # the last is the alarm of `attach`
+OF_CLIENT = 16  # the helper's exit code also says which client it found: this much for the first in MARKS, twice for the second
 WHY = {UNPROVEN: "the agent's conversation could not be confirmed", NO_SCOPE: "systemd made no scope for it", WRONG_SCOPE: "the scope has other limits",
        SANDBOX: "it runs in a sandbox", TOO_SLOW: "systemd did not answer in time"}
 # What runs jobs, landings and managed runs is no experiment, and what it starts has limits of its own. By file and first words.
@@ -72,20 +73,23 @@ def start():
         if not os.path.basename(group()).startswith("tmux-spawn-"):
             return
         agents = listed()
-        mine = next((d for client in MARKS if (word := said(client, os.environ)) and (d := digest(client, word)) in agents), None)
-        if not mine or os.environ.get(DECIDED) == mine:
+        mine = {client: d for client in MARKS if (word := said(client, os.environ)) and (d := digest(client, word)) in agents}
+        if not mine or set(mine.values()) <= set(os.environ.get(DECIDED, "").split(",")):
             return
     except Exception:
         warn("the list of agents could not be read")
         return
     import time
 
-    began, code, unit = time.monotonic(), None, "-"
+    began, code, unit, whose = time.monotonic(), None, "-", list(mine.values())
     try:
         me = f"{os.getpid()}, {stat('self')[1]!r}"
         helper = f"import sys; sys.path.insert(0, {SITE!r}); import {__name__} as m; sys.exit(m.attach({me}))"
         # A sandbox of its own, as Antigravity can use, hides the client above and has no way to systemd.
         code = SANDBOX if read("/proc/1/comm").strip() != "systemd" else spawn(["/usr/bin/python3", "-ISB", "-c", helper])
+        if code and code >= OF_CLIENT:  # the helper found the nearest client. An agent can have the marks of the one that started it, too
+            client, code = list(MARKS)[code // OF_CLIENT - 1], code % OF_CLIENT
+            whose = [mine[client]]
         if code == LIMITED:
             code = WRONG_SCOPE  # until this process has seen it for itself
         if limited():
@@ -96,12 +100,16 @@ def start():
             code = LIMITED
     except Exception:
         pass
-    if code not in (LIMITED, NO_ORDER):
-        os.environ[DECIDED] = mine
-        if code != NOT_ITS_OWN:
-            warn(WHY.get(code, "the helper failed"), agents[mine])
+    if code in (LIMITED, NO_ORDER):
+        whose = whose if len(whose) == 1 else []  # nobody is credited with a script that could be somebody else's
+    else:
+        os.environ[DECIDED] = ",".join(mine.values())
+        if code == NOT_ITS_OWN:
+            return
+        warn(WHY.get(code, "the helper failed"), " or ".join(agents[d] for d in whose))
     try:
-        note(f"{time.time_ns()} {mine} {code} {unit} {round((time.monotonic() - began) * 1000)}\n")
+        for one in whose:
+            note(f"{time.time_ns()} {one} {code} {unit} {round((time.monotonic() - began) * 1000)}\n")
     except Exception:
         pass  # Counting comes after protecting, and before nothing.
 
@@ -208,30 +216,32 @@ def confirmed(client, pid, environment):
 
 
 def verdict(pid, environment):
-    """Whether a listed agent started this process in its own scope. The nearest client above the process decides."""
+    """Whether a listed agent started this process in its own scope, and the client. The nearest client above the process decides."""
     if name_of(pid) in MARKS or managed(pid, environment):
-        return NOT_ITS_OWN
+        return NOT_ITS_OWN, None
     agents, own = listed(), group(pid)
     top, up = pid, stat(pid)[0]
     while up > 1 and group(up) == own:
         if (client := name_of(up)) in MARKS:
             word = said(client, environment)
             if digest(client, word) not in agents:
-                return NOT_ITS_OWN
+                return NOT_ITS_OWN, None
             # The client gave the mark to the command it started. A mark that was changed on the way down proves nothing. One case
             # can't be seen: on the shared Codex service a command that replaces its own shell and names another conversation.
             given = environment_of(top)
             if client == "claude" and "CLAUDE_PID" not in given:
-                return NOT_ITS_OWN  # a tool server that Claude keeps, no command of the agent
+                return NOT_ITS_OWN, None  # a tool server that Claude keeps, no command of the agent
             same = all(given.get(name) == environment.get(name) for name in MARKS[client])
-            return LIMITED if same and confirmed(client, up, environment) else UNPROVEN
+            return LIMITED if same and confirmed(client, up, environment) else UNPROVEN, client
         top, up = up, stat(up)[0]
     # What started the script has already ended, as with `script &`. The scope still says whose it is, unless clients share it.
     marks = {client: word for client in MARKS if (word := said(client, environment))}
     near = [(name_of(p), p) for p in read("/sys/fs/cgroup" + own, "cgroup.procs").split()]
     holders = [(client, p) for client, p in near if client in MARKS]
-    alone = [p for client, p in holders if client in marks and digest(client, marks[client]) in agents and confirmed(client, p, environment)]
-    return LIMITED if len(marks) == len(holders) == len(alone) == 1 and "app-server" not in words(alone[0], "cmdline") else UNPROVEN
+    alone = [(client, p) for client, p in holders if client in marks and digest(client, marks[client]) in agents and confirmed(client, p, environment)]
+    if len(marks) == len(holders) == len(alone) == 1 and "app-server" not in words(alone[0][1], "cmdline"):
+        return LIMITED, alone[0][0]
+    return UNPROVEN, None
 
 
 def scope(pinned, unit):
@@ -265,19 +275,20 @@ def attach(pid, began):
         pinned = os.pidfd_open(pid)
         if os.getppid() != pid or stat(pid)[1] != began:
             return UNPROVEN
-        found = verdict(pid, os.environ)
+        found, client = verdict(pid, os.environ)
     except Exception:
         return UNPROVEN
+    of = OF_CLIENT * (list(MARKS).index(client) + 1) if client else 0
     if found != LIMITED:
-        return found
+        return found + of
     unit = f"{UNIT}{os.urandom(12).hex()}.scope"
     try:
         scope(pinned, unit)
         end = time.monotonic() + 1
         while os.path.basename(group(pid)) != unit:
             if time.monotonic() > end:
-                return NO_SCOPE
+                return NO_SCOPE + of
             time.sleep(.002)
     except Exception:
-        return NO_SCOPE
-    return LIMITED
+        return NO_SCOPE + of
+    return LIMITED + of

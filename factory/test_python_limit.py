@@ -94,11 +94,14 @@ class Files(unittest.TestCase):
         self.assertEqual(switch.installed(), "no")
         self.assertEqual(switch.off("INK"), (True, [str(switch.line)]))
         self.assertEqual((switch.line.exists(), switch.module.exists(), switch.agents()), (True, False, {}))
-        for way in ("a link to the folder", "a link to the file"):
+        for way in ("a link to the folder", ".local", ".local/lib", ".local/state", "a link to the file"):
             switch, elsewhere = self.home(), self.home().home
             if way == "a link to the folder":
                 switch.site.parent.mkdir(parents=True)
                 switch.site.symlink_to(elsewhere)
+            elif way.startswith("."):  # the folder isn't there yet, and one above it leads elsewhere
+                (switch.home / way).parent.mkdir(exist_ok=True)
+                (switch.home / way).symlink_to(elsewhere)
             else:
                 switch.site.mkdir(parents=True)
                 (elsewhere / "x").write_text(limit.LINE)
@@ -175,6 +178,7 @@ class Whose(unittest.TestCase):
                 (unproven, "the conversation was cleared since", (shell, ("claude", {}, {"c-new"})), {"mark": ink}),
                 (unproven, "the service doesn't hold it", (("bash", axe), ("codex", {}, {"t-inr"})), {"mark": axe}),
                 (unproven, "the mark was changed below the client", (("bash", {"CODEX_THREAD_ID": "t-inr"}), codex), {"mark": axe}),
+                (own, "a listed agent that another listed one started: the nearest counts", (("bash", {**ink, **axe}), codex, shell, claude), {"mark": {**axe, "CLAUDE_CODE_SESSION_ID": "c-ink"}}),
                 (not_its, "another agent that this one started", (("bash", {"CODEX_THREAD_ID": "t-new"}), ("codex", {}, {"t-new"}), shell, claude),
                  {"mark": {**ink, "CODEX_THREAD_ID": "t-new"}}),
                 (not_its, "a tool server that Claude keeps", (("npm", {"CLAUDE_CODE_SESSION_ID": "c-ink"}), claude), {"mark": {"CLAUDE_CODE_SESSION_ID": "c-ink"}}),
@@ -189,22 +193,25 @@ class Whose(unittest.TestCase):
                 (unproven, "its shell has ended, and two clients share the window", (), {"mark": ink, "near": (claude, ("codex", {}, {"t"}))}),
                 (unproven, "nobody above it and nobody near", (), {"mark": ink})):
             with self.subTest(why):
-                self.assertEqual(self.ask(*above, **more), expected)
+                code, client = self.ask(*above, **more)
+                self.assertEqual(code, expected)
+                if code == own:
+                    self.assertEqual(client, "claude" if more["mark"].get("CLAUDE_PID") else "codex")
 
     def test_a_client_itself_is_never_moved(self):
         for client in start.MARKS:
             with mock.patch.object(start, "name_of", lambda pid: client):
-                self.assertEqual(start.verdict(100, {}), start.NOT_ITS_OWN)
+                self.assertEqual(start.verdict(100, {}), (start.NOT_ITS_OWN, None))
 
     def test_a_helper_moves_nothing_if_its_script_has_ended(self):
         parent, began = os.getppid(), start.stat(os.getppid())[1]
         with (mock.patch("signal.alarm"), mock.patch("signal.signal"), mock.patch("signal.pthread_sigmask"), mock.patch.object(start, "scope") as scope,
-              mock.patch.object(start, "verdict", return_value=start.LIMITED) as verdict, mock.patch.object(start, "group", lambda pid: "/x")):
+              mock.patch.object(start, "verdict", return_value=(start.LIMITED, "codex")) as verdict, mock.patch.object(start, "group", lambda pid: "/x")):
             for pid, ticks in ((os.getpid(), began), (parent, "1"), (2 ** 22 + 1, "1")):  # its parent now is another process, or a new one of that number
                 self.assertEqual(start.attach(pid, ticks), start.UNPROVEN)
             self.assertEqual((verdict.call_count, scope.call_count), (0, 0))
             scope.side_effect = OSError("no systemd")
-            self.assertEqual((start.attach(parent, began), scope.call_count), (start.NO_SCOPE, 1))
+            self.assertEqual((start.attach(parent, began), scope.call_count), (start.NO_SCOPE + 2 * start.OF_CLIENT, 1))
 
     def test_the_program_is_found_behind_pythons_own_options_and_from_any_folder(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -241,10 +248,11 @@ class Start(unittest.TestCase):
               tempfile.TemporaryDirectory() as folder, mock.patch.object(start, "FOLDER", folder), mock.patch.object(start, "group", lambda pid="self": group),
               mock.patch.object(start, "limited", mock.Mock(side_effect=limited if isinstance(limited, Exception) else None, return_value=limited)), mock.patch.object(start, "spawn", mock.Mock(side_effect=helper)) as spawn,
               mock.patch.object(start, "warn") as warn, mock.patch.dict(os.environ, environment or {"CLAUDE_CODE_SESSION_ID": "c-ink"}, clear=True)):
-            Path(folder, "agents").write_text(f"{INK} INK 5\n")
+            Path(folder, "agents").write_text(f"{INK} INK 5\n{AXE} AXE 5\n")
             start.start()
             ledger = Path(folder, "starts")
-            return spawn.call_count, [c.args for c in warn.call_args_list], os.environ.get(start.DECIDED), ledger.read_text().split()[1:3] if ledger.exists() else None
+            rows = [line.split()[1:3] for line in ledger.read_text().splitlines()] if ledger.exists() else []
+            return spawn.call_count, [c.args for c in warn.call_args_list], os.environ.get(start.DECIDED), rows[0] if len(rows) == 1 else rows or None
 
     def test_a_script_without_its_limit_goes_on_with_one_warning_and_what_it_starts_does_not_ask_again(self):
         for helper, code in ((OSError("no such file"), None), ([start.NO_SCOPE], start.NO_SCOPE), ([start.TOO_SLOW], start.TOO_SLOW), ([1], 1), ([None], None),
@@ -256,8 +264,17 @@ class Start(unittest.TestCase):
         self.assertEqual(lost, (1, [(start.WHY[start.WRONG_SCOPE], "INK")], INK, [INK, str(start.WRONG_SCOPE)]))
         with mock.patch.object(start, "OUT_OF_MEMORY", "none"):  # the limit counts, and that it isn't in the kill order is kept
             self.assertEqual(self.go([None], limited=True), (1, [], None, [INK, str(start.NO_ORDER)]))
-        self.assertEqual(self.go([start.NOT_ITS_OWN]), (1, [], INK, [INK, str(start.NOT_ITS_OWN)]))
+        self.assertEqual(self.go([start.NOT_ITS_OWN]), (1, [], INK, None))
         self.assertEqual(self.go([], environment={"CLAUDE_CODE_SESSION_ID": "c-ink", start.DECIDED: INK})[:2], (0, []))
+
+    def test_a_script_with_the_marks_of_two_listed_agents_counts_for_the_nearest(self):
+        both, claude, codex = {"CLAUDE_CODE_SESSION_ID": "c-ink", "CODEX_THREAD_ID": "t-axe"}, start.OF_CLIENT, 2 * start.OF_CLIENT
+        self.assertEqual(self.go([start.LIMITED + codex], limited=True, environment=both), (1, [], None, [AXE, "0"]))
+        self.assertEqual(self.go([start.LIMITED + claude], limited=True, environment=both), (1, [], None, [INK, "0"]))
+        self.assertEqual(self.go([start.NO_SCOPE + codex], environment=both), (1, [(start.WHY[start.NO_SCOPE], "AXE")], f"{INK},{AXE}", [AXE, str(start.NO_SCOPE)]))
+        self.assertEqual(self.go([None], limited=True, environment=both), (1, [], None, None), "credited to nobody")
+        self.assertEqual(self.go([start.UNPROVEN], environment=both),
+                         (1, [(start.WHY[start.UNPROVEN], "INK or AXE")], f"{INK},{AXE}", [[INK, str(start.UNPROVEN)], [AXE, str(start.UNPROVEN)]]))
 
     def test_only_a_listed_agents_script_in_a_windows_scope_asks(self):
         for more in ({"environment": {"CLAUDE_CODE_SESSION_ID": "c-jet"}}, {"environment": {"PATH": ""}}, {"group": "/app/run-1.scope"}, {"group": f"/app/{start.UNIT}1.scope"}):
@@ -274,20 +291,35 @@ class Report(unittest.TestCase):
 
             def say(*codes, now=INK, loads=True, at=1100 * second, client=1050, role="worker", without=0):
                 (switch.folder / "starts").write_text("".join(f"{at} {INK} {code} {unit} 60\n" for code in codes))
-                with (mock.patch.object(limit, "clients", lambda home: {INK: ("claude", 7)} if client else {}), mock.patch.object(limit, "began", lambda pid: client * second),
+                with (mock.patch.object(limit, "clients", lambda home, wanted: {INK: ("claude", 7, client * second)} if client else {}),
                       mock.patch.object(limit, "scopes", lambda: {unit: 3 << 30}), mock.patch.object(limit, "without", lambda *who: without),
                       mock.patch.object(limit, "stopped", lambda since: {unit}), mock.patch.object(limit, "loads", lambda home: loads)):
                     return limit.report(limit.look(switch, 1200 * second, lambda name: {"digest": now, "role": role}), 1200 * second)
             self.assertEqual(say(0, 0)[1:4], ["INK  works: its last script got the limit", "    since 3 min: 2 with the limit, the last 1 min ago; stopped at the limit: 1",
                                               "    now: 1 with the limit, the largest 3.0 GiB; 0 Python programs without"])
-            for lines, word in ((say(0, at=900 * second), "not proven yet"), (say(0, at=1000 * second), "not proven yet"), (say(0, client=1150), "not proven yet"),
+            for lines, word in ((say(0, at=900 * second), "not proven yet"), (say(0, at=1000 * second), "not proven yet"), (say(0, client=1150), "not proven yet"), (say(0, client=1099), "not proven yet"),
                                 (say(0, client=0), "isn't running now"), (say(0, 5), "NOT CONFIRMED"), (say(0, None), "NOT CONFIRMED"), (say(0, now=JET), "NOT PROTECTED"),
                                 (say(0, now=None), "NOT PROTECTED"), (say(0, loads=False), "NOT PROTECTED"), (say(0, role="watcher"), "NOT RIGHT"),
-                                (say(0, without=2), "works, but 2 of its Python programs run without"), (say(0, 3), "works: "), (say(7, role=None), "works: ")):
+                                (say(0, without=2), "works, but 2 of its Python programs run without"), (say(7, role=None), "works: ")):
                 self.assertIn(word, lines[1])
             self.assertIn("1 with the limit but not their place in the kill order", say(7)[2])
             switch.off("INK")
             self.assertEqual(limit.report({"agents": [], "installed": "no"}, 0), ["The memory limit is off for every agent."])
+
+    def test_only_the_wanted_conversations_are_looked_for_and_a_client_that_ends_meanwhile_is_not_running(self):
+        asked = []
+
+        def began(pid):
+            asked.append(pid)
+            if pid == 2:
+                raise FileNotFoundError
+            return 5
+        with (mock.patch.object(limit, "processes", lambda: [1, 2, 3, 4]), mock.patch.object(limit, "began", began), mock.patch.object(limit.os, "stat", lambda path: SimpleNamespace(st_uid=os.getuid())),
+              mock.patch.object(start, "name_of", lambda pid: "claude" if pid < 4 else "bash"),
+              mock.patch.object(start, "conversations", lambda client, pid, home: {1: {"c-ink"}, 2: {"c-jet"}, 3: {"c-other"}}[pid])):
+            self.assertEqual(limit.clients(Path("/x"), {INK, JET}), {INK: ("claude", 1, 5)})
+        self.assertEqual(asked, [1, 2])
+        self.assertEqual(limit.without(INK, "claude", 2 ** 22 + 1), 0)
 
     def test_when_a_process_started(self):
         self.assertLess(abs(time.time_ns() - limit.began(os.getpid())), 3600 * limit.SECOND)
@@ -305,7 +337,7 @@ class Command(unittest.TestCase):
             with mock.patch.object(limit.person, "at_terminal", lambda: False), self.assertRaisesRegex(Problem, "only a person"):
                 limit.main(["on", "INK"], switch, work)
             with (mock.patch.object(limit.person, "at_terminal", lambda: True), mock.patch.object(limit.person, "actor", lambda: {"kind": "person", "known": "terminal"}),
-                  mock.patch.object(limit.subprocess, "run"), mock.patch.object(limit, "clients", lambda home: {}), mock.patch.object(limit, "loads") as loads):
+                  mock.patch.object(limit.subprocess, "run"), mock.patch.object(limit, "clients", lambda home, wanted: {}), mock.patch.object(limit, "loads") as loads):
                 for name, why in (("wat", "job queue"), ("nobody", "no open round"), ("closed", "no open round"), ("moved", "no open round")):
                     with self.assertRaisesRegex(Problem, why):
                         limit.main(["on", name], switch, work)

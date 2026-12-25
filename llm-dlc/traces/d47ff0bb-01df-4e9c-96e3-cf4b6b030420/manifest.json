@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:55:45.394Z",
-  "ended": "2026-12-25T19:50:31.873Z",
-  "duration_seconds": 215686,
+  "ended": "2026-12-25T19:54:53.475Z",
+  "duration_seconds": 215948,
   "stats": {
-    "turns": 66,
-    "api_calls": 1378,
-    "tool_calls": 1930,
+    "turns": 67,
+    "api_calls": 1384,
+    "tool_calls": 1936,
     "tool_errors": 23,
     "compactions": 14,
     "peak_context_tokens": 566512,
     "usage": {
-      "input_tokens": 2900,
-      "output_tokens": 2503123,
-      "cache_read_input_tokens": 463414840,
-      "cache_creation_input_tokens": 7870732
+      "input_tokens": 2914,
+      "output_tokens": 2520012,
+      "cache_read_input_tokens": 466693207,
+      "cache_creation_input_tokens": 7894072
     }
   },
   "tools": {
-    "Bash": 1855,
+    "Bash": 1861,
     "SendMessage": 17,
     "Agent": 14,
     "Write": 13,
@@ -254,24 +254,24 @@
     {
       "index": 14,
       "started": "2026-12-25T18:40:31.079Z",
-      "ended": "2026-12-25T19:50:31.873Z",
-      "turns": 5,
-      "api_calls": 82,
+      "ended": "2026-12-25T19:54:53.475Z",
+      "turns": 6,
+      "api_calls": 88,
       "usage": {
-        "input_tokens": 168,
-        "output_tokens": 203875,
-        "cache_read_input_tokens": 26730727,
-        "cache_creation_input_tokens": 515784
+        "input_tokens": 182,
+        "output_tokens": 220764,
+        "cache_read_input_tokens": 30009094,
+        "cache_creation_input_tokens": 539124
       },
-      "peak_context_tokens": 537335
+      "peak_context_tokens": 560675
     }
   ],
   "log": {
-    "sha256": "5bf566868a26a0fc69acf049ec12b63f59b20b2a3eb9d277237fbcc72744f39a",
-    "bytes": 18420545,
-    "lines": 15200,
+    "sha256": "bd5dff0b1198762ae19eeae270c31816f0a59c086d2b48a01db0d5387f1139f5",
+    "bytes": 18482265,
+    "lines": 15253,
     "gzip_bytes": null,
-    "cutId": "3b7c150973fe6d838665214b5866c4e2950cc2556c83db3374f81243b184d1ec",
+    "cutId": "77fe17db65a1b85fe6174cd338be6100bb6c07841cf48bd1adb3b3665a5be8ae",
     "generation": 1,
     "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420"
   },
@@ -1731,6 +1731,14 @@
       "summary": "Pin the script to be limited and keep somebody else's files",
       "body": "in-r reproduced nine faults in the memory limit of 2d13e76a2d0f, before it was used anywhere.\n\nThe helper took its own parent for the waiting script. If that script had just ended, the parent could have been the agent itself. It now gets the exact process and its start time, and it never moves a client. The job runner, the services of the commit writer and single_run.py are recognised by the file they run and left alone. Every mark of a Codex command has to be unchanged, and the service has to hold each conversation they name.\n\non and off only touch files that they made, by digest, and refuse links. A limit counts only after the script has read it for itself. The report says works only for a script of the client that runs now and only since the switch, and it counts scripts in a sandbox, where no limit is possible. Switching on needs an open round in factory pairs.\n\n15 unit tests and 20 rehearsed cases pass, and so do the quick tests of the series. Slower tests have not run. It is still off everywhere.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "5bf566868a26a0fc69acf049ec12b63f59b20b2a3eb9d277237fbcc72744f39a"
+    },
+    {
+      "change_id": "yqspxkknnnsztnmuswpprltmkmmxyuzq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Credit the memory limit to the agent that started the script",
+      "body": "in-r found four more faults with stand-ins. A script can carry the marks of two listed agents, when one has started the other. It counted for the first one in a fixed order. The helper now says which client is the nearest, and only that agent is credited or warned.\n\nSwitching on refuses a folder that is behind a link, also when it does not exist yet, because off could not have removed the files. The report reads the start of each client once, says nothing good of a script from a client's first two seconds, and survives a client that ends meanwhile. It only looks for the conversations on its list, and the rehearsal lets it see the stand-ins only.\n\nThe finding no longer calls anything proven on a real agent. 17 unit tests, 21 rehearsed cases and the quick tests of the series pass. Slower tests have not run. It is still off everywhere.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "bd5dff0b1198762ae19eeae270c31816f0a59c086d2b48a01db0d5387f1139f5"
     }
   ],
   "logs": {
@@ -2919,6 +2927,15 @@
       "lines": 15200,
       "gzip_bytes": null,
       "cutId": "3b7c150973fe6d838665214b5866c4e2950cc2556c83db3374f81243b184d1ec",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "bd5dff0b1198762ae19eeae270c31816f0a59c086d2b48a01db0d5387f1139f5": {
+      "url": null,
+      "bytes": 18482265,
+      "lines": 15253,
+      "gzip_bytes": null,
+      "cutId": "77fe17db65a1b85fe6174cd338be6100bb6c07841cf48bd1adb3b3665a5be8ae",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     }
