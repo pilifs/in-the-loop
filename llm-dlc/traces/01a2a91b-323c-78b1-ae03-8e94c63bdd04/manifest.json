@@ -12,29 +12,29 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T17:31:35.909Z",
-  "ended": "2026-12-25T22:02:31.408Z",
-  "duration_seconds": 102655,
+  "ended": "2026-12-25T23:01:27.389Z",
+  "duration_seconds": 106191,
   "stats": {
-    "turns": 11,
-    "api_calls": 891,
-    "tool_calls": 1654,
-    "tool_errors": 18,
+    "turns": 13,
+    "api_calls": 1082,
+    "tool_calls": 2046,
+    "tool_errors": 21,
     "compactions": 3,
-    "peak_context_tokens": 400492,
+    "peak_context_tokens": 426417,
     "usage": {
-      "input_tokens": 1688560,
-      "output_tokens": 297330,
-      "cache_read_input_tokens": 167785421,
+      "input_tokens": 1888599,
+      "output_tokens": 355651,
+      "cache_read_input_tokens": 231313810,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 871,
-    "Bash": 711,
-    "apply_patch": 65,
-    "wait": 5,
-    "request_user_input_async": 1,
-    "send_message_to_user_async": 1
+    "exec": 1059,
+    "Bash": 898,
+    "apply_patch": 80,
+    "wait": 6,
+    "send_message_to_user_async": 2,
+    "request_user_input_async": 1
   },
   "files_touched": [
     "~/.cache/in-the-loop/tmp/st-edit-ZBcydCYb/jobs/job_copies_until_itl.py",
@@ -55,11 +55,21 @@
     "~/code/in-the-loop-set/jobs/source_grants.py",
     "~/code/in-the-loop-set/jobs/storage.md",
     "~/code/in-the-loop-set/jobs/storage.py",
+    "~/code/in-the-loop-set/jobs/storage_capacity.py",
     "~/code/in-the-loop-set/jobs/storage_copy.py",
     "~/code/in-the-loop-set/jobs/test_delayed_setup.py",
+    "~/code/in-the-loop-set/jobs/test_disk_admission.py",
+    "~/code/in-the-loop-set/jobs/test_job_attempt_events.py",
     "~/code/in-the-loop-set/jobs/test_repository_cleanup.py",
     "~/code/in-the-loop-set/jobs/test_source_grants.py",
+    "~/code/in-the-loop-set/jobs/test_storage.py",
+    "~/code/in-the-loop-set/jobs/test_view.py",
+    "~/code/in-the-loop-set/llm-dlc/loops/job-queue-set-3-results.md",
     "~/code/in-the-loop-set/llm-dlc/loops/proof-export-cleanup-set-2-results.md",
+    "~/code/in-the-loop-set/llm-dlc/regressions/esc-564b3b140dbf4032b4ef85a71d441736.json",
+    "~/code/in-the-loop-set/llm-dlc/specification.md",
+    "~/code/in-the-loop-set/llm-dlc/tools/delegation.py",
+    "~/code/in-the-loop-set/llm-dlc/tools/test_delegation.py",
     "~/code/in-the-loop-set/verification/findings.md",
     "~/code/in-the-loop-set/verification/storage/cleanup_impact.py",
     "~/code/in-the-loop-set/verification/storage/cleanup_trial.py",
@@ -123,24 +133,24 @@
     {
       "index": 3,
       "started": "2026-12-25T17:44:14.215Z",
-      "ended": "2026-12-25T22:02:31.408Z",
-      "turns": 2,
-      "api_calls": 199,
+      "ended": "2026-12-25T23:01:27.389Z",
+      "turns": 4,
+      "api_calls": 390,
       "usage": {
-        "input_tokens": 219888,
-        "output_tokens": 54609,
-        "cache_read_input_tokens": 28775409,
+        "input_tokens": 419927,
+        "output_tokens": 112930,
+        "cache_read_input_tokens": 92303798,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 227445
+      "peak_context_tokens": 426417
     }
   ],
   "log": {
-    "sha256": "dbbc101d4d3163479274446738e4bf886276eb9a1755046a1361f094c6f9d1a5",
-    "bytes": 9423805,
-    "lines": 7148,
+    "sha256": "158b8c18de0775c1ed33ca1e242d1ec7a5803ed09c3083bb751e71818705233e",
+    "bytes": 11139886,
+    "lines": 8738,
     "gzip_bytes": null,
-    "cutId": "9cf42d00bef429146968d1a0bd3214b1942b289be1504769cefe2cf1749e8db1",
+    "cutId": "61ed7b80b03595d1c55a2961763e9a48b71de0a3284df9be2753fb936bfa3e12",
     "generation": 1,
     "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04"
   },
@@ -369,6 +379,46 @@
       "summary": "Merge local bundle recovery on top of reviewed export cleanup",
       "body": "Bring f34f00a08cdd onto b120ba4476b9 as the second candidate in the run-loop pause. Keep the exact recovery and transfer limits alongside the evidence rules from the writer line. The only merge conflict was a generated session manifest. Record the round in one results page.\n\nAll 14 original non-generated path changes match the reviewed bundle revision. The two merges together passed 1,671 quick tests and 200 replays against 60532d27d239. The registers, guides and results page passed. Slow checks remain for the integrated line. Cleanup stays off.",
       "log_sha256": "dbbc101d4d3163479274446738e4bf886276eb9a1755046a1361f094c6f9d1a5"
+    },
+    {
+      "change_id": "qkqnsxqlpwpmxynvnsvumxqxxokmlptu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Release the storage journal lock before measuring job folders",
+      "body": "Keep the allocation and hold snapshot together under the lock, then run owner checks and both filesystem walks outside it. Skip mismatched accounting generations or states. Record the plan once and keep the release and purge checks serialized.\n\nOn a disposable volume an independent allocation could not take the writer lock from any of the three checks before the change. All three allocations now complete during the checks. The quick selection passed 1,580 tests, 200 replays and both registers. No live storage was exercised.",
+      "log_sha256": "63deeebce08f3526638613dc2d315517ca80ee8d43609a69b85c02d1d6a9c358"
+    },
+    {
+      "change_id": "xvozmxskspkylnrzklnxyxwnlpwkwzqo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Distinguish queue previews from completed writes",
+      "body": "Use prospective wording in resolve and manifest previews and omit the instruction to commit a simulated resolution. Expose dryRun in both JSON reports while preserving written and the existing batch row actions for callers.\n\nA disposable one-request fixture and a two-row manifest reproduced the misleading success messages with zero job files. The corrected outputs describe the proposed writes and leave the fixture empty. The quick selection passed 1,661 tests and 200 replays. The guides and registers passed.",
+      "log_sha256": "db8cee6866f2fb42e7e71cb108e85901fb12b7df380a43d7eec10b0a08b95253"
+    },
+    {
+      "change_id": "tlswytvpkvzqzwzzkupspqktqxmlrwrs",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Install collected outputs atomically so retries see whole files",
+      "body": "Replace a matching checkout file only after writing the new output beside it. Retain its permission bits, use ordinary creation permissions for new files and keep a conflicting local symlink intact.\n\nA simulated interruption in a throwaway checkout previously left the first three bytes and made the retry report a local edit. The retry now installs the complete file with mode 0751. The quick selection passed 1,671 tests, 200 replays and the guide and register checks.",
+      "log_sha256": "14bb96db692e566fc5367e618bf608a606bf4d3539c680e172f16a52630c64c5"
+    },
+    {
+      "change_id": "mlnuvqlxptqtmlxxqkwwyumvqnptkunl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Serialize job admission changes and preserve stop reasons",
+      "body": "Make drain and admit take the same lock beside the shared admission mark. Check its identity and change time before removal so a detected replacement survives without a nudge. Preserve the previous JSON escaping in the atomic writer. An earlier candidate could reject a filesystem byte in a reason and fail to stop admission.\n\nThe disposable race and encoding fixtures failed on the old implementations and passed after the corrections. The series check passed 1,675 quick tests, 200 replays, both registers, 192 guides and the round report. The regression record covers the stop reason. Slower checks await the integrated line.",
+      "log_sha256": "dc6330ad8dda10da15f7e3fb0a53462cdfa3ec8c28315c1b80b4ce607f998fb5"
+    },
+    {
+      "change_id": "olymryntmrzxsyprztnrmvzswktqsznn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Serialize delegation across checkouts and merge the queue fixes",
+      "body": "Take one machine lock beside the grant for changes from any checkout. Leave it free during the person's confirmation and recheck the grant and the requesting client after the answer. Serialize key initialization with the grant update. Preserve the wait controller's new evidence in VF-121, record the user's acceptance of concurrent direct resolution, and leave the finding open.\n\nThe four queue fixes through d5df15314913 and the delegation correction form one series on 56c7d3c49315. Two stand-in checkouts reproduced a lost revocation and now keep delegation off. The quick series passed 1,677 tests, 207 replays, both registers, 192 guides and the results page. The stop reason regression was linked and its execution confirmed. Slower tests remain for the integrated line.",
+      "log_sha256": "158b8c18de0775c1ed33ca1e242d1ec7a5803ed09c3083bb751e71818705233e"
     }
   ],
   "logs": {
@@ -576,6 +626,51 @@
       "lines": 7148,
       "gzip_bytes": null,
       "cutId": "9cf42d00bef429146968d1a0bd3214b1942b289be1504769cefe2cf1749e8db1",
+      "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04",
+      "generation": 1
+    },
+    "63deeebce08f3526638613dc2d315517ca80ee8d43609a69b85c02d1d6a9c358": {
+      "url": null,
+      "bytes": 9794533,
+      "lines": 7490,
+      "gzip_bytes": null,
+      "cutId": "a93d090eb3f826ffb4f34fa9b7e3a407ddc230139d264339585c775b6fb584f8",
+      "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04",
+      "generation": 1
+    },
+    "db8cee6866f2fb42e7e71cb108e85901fb12b7df380a43d7eec10b0a08b95253": {
+      "url": null,
+      "bytes": 9963956,
+      "lines": 7587,
+      "gzip_bytes": null,
+      "cutId": "d99b91be622cd7d15a5dfb5148e33ad469be05e8432b671b3f660afe61355a0b",
+      "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04",
+      "generation": 1
+    },
+    "14bb96db692e566fc5367e618bf608a606bf4d3539c680e172f16a52630c64c5": {
+      "url": null,
+      "bytes": 10120311,
+      "lines": 7683,
+      "gzip_bytes": null,
+      "cutId": "7d86ddc20a24828d934a3489741b9babd0d10f56c8dc9c5b13163ae423d430a7",
+      "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04",
+      "generation": 1
+    },
+    "dc6330ad8dda10da15f7e3fb0a53462cdfa3ec8c28315c1b80b4ce607f998fb5": {
+      "url": null,
+      "bytes": 10451527,
+      "lines": 7975,
+      "gzip_bytes": null,
+      "cutId": "f4a370eaa4815d5d2f77e7a8892e119051c698469d496cddcdf9553c19f3da27",
+      "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04",
+      "generation": 1
+    },
+    "158b8c18de0775c1ed33ca1e242d1ec7a5803ed09c3083bb751e71818705233e": {
+      "url": null,
+      "bytes": 11139886,
+      "lines": 8738,
+      "gzip_bytes": null,
+      "cutId": "61ed7b80b03595d1c55a2961763e9a48b71de0a3284df9be2753fb936bfa3e12",
       "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04",
       "generation": 1
     }

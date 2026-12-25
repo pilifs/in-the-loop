@@ -4,6 +4,7 @@ a decision stop counting. jj and the process table are stood in for; every value
 where the redactor would find it. Run: python3 llm-dlc/tools/test_delegation.py"""
 from __future__ import annotations
 
+import fcntl
 import gzip
 import hashlib
 import io
@@ -12,6 +13,7 @@ import os
 import re
 import tempfile
 import unittest
+from dataclasses import replace
 from pathlib import Path
 from unittest import mock
 
@@ -97,6 +99,52 @@ class Case(unittest.TestCase):
 
 
 class Who(Case):
+    def checkouts(self):
+        s = sync.services()
+        self.assertEqual(delegation.grant_path(s).parent, self.dir / "state")
+        self.assertEqual(delegation.key_path(), self.dir / "key")
+        s = replace(s, state=replace(s.state, person_at_terminal=lambda: True, run_command=lambda *args: "fixture"))
+        folder = s.state.STATE / "delegation-requests"
+        folder.mkdir(parents=True)
+        (folder / "example.json").write_text(json.dumps(dict(run="demo", session=SESSION, repo="one", at="earlier", process=WATCHER)))
+        return s, replace(s, repo=replace(s.repo, REPO=self.dir / "second"))
+
+    def test_revocation_during_confirmation_wins_and_an_ended_client_cannot_be_granted(self):
+        one, two = self.checkouts()
+        lock = fcntl.flock
+        def revoke(prompt):
+            with mock.patch.object(fcntl, "flock", lambda fd, how: lock(fd, how | fcntl.LOCK_NB)):
+                self.assertEqual(delegation.cmd_delegate(two, ["off"]), 0)
+            return delegation.CONFIRM
+
+        with mock.patch("builtins.input", return_value=delegation.CONFIRM):
+            self.assertEqual(delegation.cmd_delegate(one, ["on", "example"]), 0)
+        with mock.patch("builtins.input", side_effect=revoke):
+            self.assertEqual(delegation.cmd_delegate(one, ["on", "example", "--fresh"]), 1)
+        stopped = delegation.load_grant(two)
+        self.assertFalse(stopped["enabled"])
+        with mock.patch("builtins.input", return_value=delegation.CONFIRM), mock.patch.object(delegation, "process", side_effect=[WATCHER, None]):
+            self.assertEqual(delegation.cmd_delegate(one, ["on", "example"]), 1)
+        self.assertEqual(delegation.load_grant(two), stopped)
+
+    def test_other_checkout_must_wait_through_key_and_grant_publication(self):
+        one, two = self.checkouts()
+        lock, writes = fcntl.flock, []
+        def write(path, *args, **kwargs):
+            with mock.patch.object(fcntl, "flock", lambda fd, how: lock(fd, how | fcntl.LOCK_NB)):
+                with self.assertRaises(BlockingIOError):
+                    delegation.cmd_delegate(two, ["off"])
+            writes.append(path)
+            one.state.atomic_write(path, *args, **kwargs)
+
+        writer = replace(one, state=replace(one.state, atomic_write=write))
+        with mock.patch("builtins.input", return_value=delegation.CONFIRM):
+            self.assertEqual(delegation.cmd_delegate(writer, ["on", "example", "--fresh"]), 0)
+        self.assertEqual(delegation.cmd_delegate(writer, ["off"]), 0)
+        self.assertEqual(writes, [delegation.key_path(), delegation.grant_path(one), delegation.grant_path(one)])
+        stopped = delegation.load_grant(two)
+        self.assertEqual((stopped["enabled"], stopped["epoch"], len(stopped["grants"])), (False, 1, 1))
+
     def test_off_by_default_the_watcher_form_is_refused_and_a_decision_stays_a_persons(self):
         self.propose(IP)
         self.me = WATCHER

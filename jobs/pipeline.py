@@ -3397,6 +3397,16 @@ def admission_report(state) -> dict:
     return {"runner": {"pid": pid, "atWork": bool(pid), "elsewhere": other}, "running": running}
 
 
+@contextmanager
+def editing_drain(state):
+    """All workspaces lock the same stable neighbor across the read and the change."""
+    path = drain_file(state)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.with_suffix(".lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        yield path
+
+
 def cmd_drain(args):
     """Stop the admission of new jobs for this repository, and let the running ones finish (VF-097 item 1: until
     2026-12-03 the pipeline had no pause, hold or drain, and stopping an agent left the jobs it had committed, so
@@ -3406,15 +3416,13 @@ def cmd_drain(args):
     removes the mark. Asked twice, it leaves the first mark as it is: since when admission is stopped stays true.
     Any agent may run it, and the mark records who."""
     state = load_config(args)["runner"]["state_dir"]
-    path, before = drain_file(state), drain_mark(state)
-    mark = before
-    if before is None:
-        document = {"schema": DRAIN_SCHEMA, "at": iso(now()), "by": asked_by(args), "reason": args.reason, "root": str(ROOT)}
-        path.parent.mkdir(parents=True, exist_ok=True)
-        partial = path.with_name(f"{path.name}.{os.getpid()}.partial")
-        partial.write_text(json.dumps(document, indent=2) + "\n")
-        os.replace(partial, path)      # whole or not there: a runner never reads half a mark
-        mark = drain_mark(state)
+    with editing_drain(state) as path:
+        before = mark = drain_mark(state)
+        if before is None:
+            document = {"schema": DRAIN_SCHEMA, "at": iso(now()), "by": asked_by(args), "reason": args.reason, "root": str(ROOT)}
+            # Preserve escaped filesystem bytes in arguments and checkout paths.
+            replace_file(path, (json.dumps(document, indent=2) + "\n").encode())
+            mark = drain_mark(state)
     found = admission_report(state)
     if args.json:
         print(json.dumps({"schema": DRAIN_SCHEMA, "draining": True, "changed": before is None, "mark": mark, **found}, indent=2))
@@ -3435,9 +3443,17 @@ def cmd_admit(args):
     """The inverse of `drain`: remove the mark, so that the runner admits jobs again, and nudge it. Says what it
     found; with no mark there, that nothing was stopped."""
     state = load_config(args)["runner"]["state_dir"]
-    path, before = drain_file(state), drain_mark(state)
+    before = None
+    with editing_drain(state) as path, suppress(FileNotFoundError):
+        seen = path.lstat()
+        mark = drain_mark(state)
+        # Older checkouts can still replace the mark without taking this lock.
+        current = path.lstat()
+        if mark is None or not os.path.samestat(seen, current) or seen.st_ctime_ns != current.st_ctime_ns:
+            sys.exit("the drain mark changed while being read. Check the current stop before admitting jobs.")
+        path.unlink()
+        before = mark
     if before is not None:
-        path.unlink(missing_ok=True)
         try:        # the runner reads the mark at each pass; the nudge has it read the queue as well, for what was committed meanwhile
             state.mkdir(parents=True, exist_ok=True)
             (state / NUDGE).write_text(iso(now()) + "\n")
@@ -3993,15 +4009,16 @@ def cmd_resolve(args):
             written[-1]["inventory"] = {p.relative_to(ROOT).as_posix(): sha256(p.read_bytes()) for p in (path, target)}
         uncommitted_resolvers[key] = written[-1]["path"]
     if args.json:
-        print(json.dumps({"schema": "itl-job-resolve/v1", "written": written, "skipped": skipped}, indent=2))
+        print(json.dumps({"schema": "itl-job-resolve/v1", "dryRun": args.dry_run, "written": written, "skipped": skipped}, indent=2))
         return 0
+    verb = "would write" if args.dry_run else "wrote"
     for row in written:
-        print(f"wrote {row['path']}: resolves readiness {row['key'][:12]} for {', '.join(row['wantedBy'])}")
+        print(f"{verb} {row['path']}: resolves readiness {row['key'][:12]} for {', '.join(row['wantedBy'])}")
     for row in skipped:
         print(f"readiness {row['key'][:12]}: no job written: {row['why']}")
     if not written and not skipped:
         print("no readiness request is unanswered")
-    elif written:
+    elif written and not args.dry_run:
         print(f"Commit {JOBS} and " + " ".join(sorted({row['operation'] for row in written})) + " to admit " +
               ("it" if len(written) == 1 else "them") + ": the resolution job runs on the tree of its commit, which has to hold its operation.")
     return 0
@@ -6054,9 +6071,9 @@ def collect_locked(args, config, receipts, apart=frozenset()):
                 if current != source:
                     matched_local.add(job_id)
                 applied.append(rel)
-            elif current == source:
-                current_path.parent.mkdir(parents=True, exist_ok=True)
-                current_path.write_bytes(new)
+            elif current == source and not current_path.is_symlink():
+                # A retry must see either the source or the whole output, never a partial local edit.
+                replace_file(current_path, new, mode=current_path.stat().st_mode & 0o777 if current is not None else None)
                 applied.append(rel)
             else:
                 conflicts.append(rel)
@@ -6736,7 +6753,7 @@ def cmd_submit_manifest(args):
                     register_storage_needs(settings, json.loads(file.read_bytes()))
                 job_moment(state, row["job"], "written", known, by="submit --manifest", batch=said["batch"])
     if args.json:
-        print(json.dumps({"schema": "itl-job-batch-submit/v1", **said}, indent=2))
+        print(json.dumps({"schema": "itl-job-batch-submit/v1", "dryRun": args.dry_run, **said}, indent=2))
         return 0
     did = {}
     for row in said["rows"]:
@@ -6746,7 +6763,10 @@ def cmd_submit_manifest(args):
     print(f"batch {said['batch']}: {len(said['rows'])} row(s), {len(set(said['jobs']))} job(s)" + (" (dry run: nothing written)" if args.dry_run else ""))
     for key in ("written", "there", "superseded"):
         if did.get(key):
-            print(f"  {did[key]} {words[key]}")
+            if args.dry_run and key != "there":
+                print(f"  would write {did[key]} " + ("replacement job(s)" if key == "superseded" else "new job(s)"))
+            else:
+                print(f"  {did[key]} {words[key]}")
     if said["withdrawn"]:
         print(f"  {len(said['withdrawn'])} row(s) the manifest no longer has keep their jobs: {', '.join(said['withdrawn'])}")
     if not args.dry_run:
@@ -7204,7 +7224,7 @@ def main(argv=None):
     p.add_argument("--by")
     p.add_argument("--session")
     p.add_argument("--run-phase", choices=["generation", "setup", "domain", "watcher"])
-    p.add_argument("--dry-run", action="store_true")
+    p.add_argument("--dry-run", action="store_true", help="show which resolution jobs would be written without creating them")
     p.add_argument("--json", action="store_true")
     p.set_defaults(func=cmd_resolve)
 
