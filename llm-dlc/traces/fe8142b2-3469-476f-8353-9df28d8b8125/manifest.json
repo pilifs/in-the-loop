@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T02:35:44.105Z",
-  "ended": "2026-12-25T14:14:39.840Z",
-  "duration_seconds": 128336,
+  "ended": "2026-12-25T14:31:35.139Z",
+  "duration_seconds": 129351,
   "stats": {
-    "turns": 1,
-    "api_calls": 2632,
-    "tool_calls": 3313,
-    "tool_errors": 27,
-    "compactions": 20,
+    "turns": 3,
+    "api_calls": 2659,
+    "tool_calls": 3362,
+    "tool_errors": 28,
+    "compactions": 21,
     "peak_context_tokens": 566826,
     "usage": {
-      "input_tokens": 5276,
-      "output_tokens": 4465928,
-      "cache_read_input_tokens": 869310471,
-      "cache_creation_input_tokens": 11528289
+      "input_tokens": 5330,
+      "output_tokens": 4515104,
+      "cache_read_input_tokens": 873488579,
+      "cache_creation_input_tokens": 11710410
     }
   },
   "tools": {
-    "Bash": 3286,
+    "Bash": 3335,
     "TaskStop": 11,
     "Read": 7,
     "ToolSearch": 6,
@@ -324,24 +324,38 @@
     {
       "index": 20,
       "started": "2026-12-25T12:28:30.054Z",
-      "ended": "2026-12-25T14:14:39.840Z",
-      "turns": 0,
-      "api_calls": 157,
+      "ended": "2026-12-25T14:22:37.100Z",
+      "turns": 2,
+      "api_calls": 161,
       "usage": {
-        "input_tokens": 314,
-        "output_tokens": 180993,
-        "cache_read_input_tokens": 51454032,
-        "cache_creation_input_tokens": 532803
+        "input_tokens": 322,
+        "output_tokens": 186570,
+        "cache_read_input_tokens": 53100232,
+        "cache_creation_input_tokens": 550148
       },
-      "peak_context_tokens": 546920
+      "peak_context_tokens": 564267
+    },
+    {
+      "index": 21,
+      "started": "2026-12-25T14:24:24.577Z",
+      "ended": "2026-12-25T14:31:35.139Z",
+      "turns": 0,
+      "api_calls": 23,
+      "usage": {
+        "input_tokens": 46,
+        "output_tokens": 43599,
+        "cache_read_input_tokens": 2531908,
+        "cache_creation_input_tokens": 164776
+      },
+      "peak_context_tokens": 178893
     }
   ],
   "log": {
-    "sha256": "9ebaac9541e6af7b527cd38cae61dc786811e399d6fa5df7c07ee1921cd63cbb",
-    "bytes": 28224156,
-    "lines": 20439,
+    "sha256": "bf7e67f047489d829265cb64c25a2a23dee24aba6ebf495ba00e599026396271",
+    "bytes": 28598659,
+    "lines": 20739,
     "gzip_bytes": null,
-    "cutId": "490bc058379f5e333c908ec57f37f6671a7b37f2c5df47a694e1cc56b80efb13",
+    "cutId": "42308d01f1421fbc34ee3f6b1a4c77670181c19860d285632db94a2394e0d932",
     "generation": 1,
     "stream": "fe8142b2-3469-476f-8353-9df28d8b8125"
   },
@@ -762,6 +776,14 @@
       "summary": "Report seven settled merges and seven corrected rules",
       "body": "The results page of proof-01 leads with the state of the seven merges now. Each new version computes what its pull request says on every registered row, and where the old one was wrong the checker found an input that fails on a JVM. It names the last wrong rule with what rested on it, the check of every step in a release build, what each of the newest steps is worth, and the next experiment with what prototypes showed.\n\nThe tables come from the jobs collected so far. 135 of the 192 rows were asked again on the corrected checker, plainly and with every step held to real arithmetic, and all have the same answer. The rest of the batch is still running and is marked so.\n\nThe wrong answers that the old checker gave to the new kind of random methods are kept beside the earlier ones. 29 of 29 groups of quick tests pass.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "9ebaac9541e6af7b527cd38cae61dc786811e399d6fa5df7c07ee1921cd63cbb"
+    },
+    {
+      "change_id": "kntlqmqusvzulmmywszskulutzlmtqyq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Say what is left out of the checker, and where it lies",
+      "body": "The results page of proof-01 has a new section. It lists the prototypes that are not in the checker, with their state and their folder. It also names what is open about the committed work: jobs of the batch checked that are still out, one deliberate fault that was not tried again, and the slow tests, which were not run.\n\nNo finished checker work was left to bring over. Every copy under ~/.cache/in-the-loop/proof-01/ was compared with the commit it started from. What differs are prototypes without tests, older states and switches for measuring.\n\nIt also corrects the page. The page said that today's checker leaves all twelve rows about months open. The job 20261225-133831-proof-01-months-a5-months-d7edfb8c refutes one of them on the fix, for the reason it was registered for. The tables now have what was recorded since. The times at the top came from earlier batches, and are those of the newest jobs now.\n\nVerified: the page's links, the files it names, and the quick tests. Its numbers are read from the recorded jobs, but for those of the prototypes, which it says were read off by hand.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "bf7e67f047489d829265cb64c25a2a23dee24aba6ebf495ba00e599026396271"
     }
   ],
   "logs": {
@@ -1230,6 +1252,15 @@
       "lines": 20439,
       "gzip_bytes": null,
       "cutId": "490bc058379f5e333c908ec57f37f6671a7b37f2c5df47a694e1cc56b80efb13",
+      "stream": "fe8142b2-3469-476f-8353-9df28d8b8125",
+      "generation": 1
+    },
+    "bf7e67f047489d829265cb64c25a2a23dee24aba6ebf495ba00e599026396271": {
+      "url": null,
+      "bytes": 28598659,
+      "lines": 20739,
+      "gzip_bytes": null,
+      "cutId": "42308d01f1421fbc34ee3f6b1a4c77670181c19860d285632db94a2394e0d932",
       "stream": "fe8142b2-3469-476f-8353-9df28d8b8125",
       "generation": 1
     }

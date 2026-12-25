@@ -1,31 +1,31 @@
 # Proof 01 · Prove the arithmetic behind an optimization
 
-**The arithmetic of all seven merges is settled.** Each new version computes what its pull request says, on every row that was registered for it. Where the old version was wrong, the checker found an input that fails again on a JVM. The widest claims hold for whole types. ThreeTen-Extra's corrected `OffsetDate.until` counts the days between any two of the 730 billion dates of `LocalDate`, at any two offsets to the second, in 11 to 19 s. Jackson's multiplication and shift is the division by 1,000 for every nonnegative `int`. No proof here assumes a gap or a contract.
+**The arithmetic of all seven merges is settled.** Each new version computes what its pull request says, on every row that was registered for it. Where the old version was wrong, the checker found an input that fails again on a JVM. The widest claims hold for whole types. ThreeTen-Extra's corrected `OffsetDate.until` counts the days between any two of the 730 billion dates of `LocalDate`, at any two offsets to the second, in 11 s. Jackson's multiplication and shift is the division by 1,000 for every nonnegative `int`. No proof here assumes a gap or a contract.
 
-**Of 192 rows, 191 come out as registered, and the last one better.** Eight are open on purpose. The first checker managed 43 of the 113 rows that it was asked. Twelve more rows are registered for the [next experiment](#next), and today's checker leaves all of them open.
+**Of 192 rows, 191 come out as registered, and the last one better.** Eight are open on purpose. The first checker managed 43 of the 113 rows that it was asked. Twelve more rows are registered for the [next experiment](#next). Today's checker refutes one of them and leaves eleven open, two of these on purpose.
 
-**The newest proof is about any number of years from any new year's day.** It had been [registered](#durations-of-whole-months) as the hard case that no rule helps with. Avro's pull request adds a class for durations, `TimePeriod`. Its sum is right for every year up to 642 million before or after year zero and every number of years up to 357 million, and the proof takes 0.7 s. Three small rules decide it, and none of them names a calendar: a division by −4 is the one by 4 with the other sign, numbers beside each other are divided once, and the formulas for the years before and after zero stay apart. The step before these had been made for [three open questions about other calendars](#other-calendars), and then decided a new question of Avro's at the first try.
+**The newest proof is about any number of years from any new year's day.** It had been [registered](#durations-of-whole-months) as the hard case that no rule helps with. Avro's pull request adds a class for durations, `TimePeriod`. Its sum is right for every year up to 642 million before or after year zero and every number of years up to 357 million, and the proof takes 0.9 s. Three small rules decide it, and none of them names a calendar: a division by −4 is the one by 4 with the other sign, numbers beside each other are divided once, and the formulas for the years before and after zero stay apart. The step before these had been made for [three open questions about other calendars](#other-calendars), and then decided a new question of Avro's at the first try.
 
-**Seven rules of the checker were wrong, and are corrected.** Five came with this work and could prove a false claim. Three of these are about a sum near the end of the `int` or `long` range. The fourth took what one path knows of a division for true on every path. The fifth gave a division by zero another value in one part of the checker than in the next. Two are older than this work. A `boolean[]` made by a method was taken for a `byte[]`, and the interpreter that confirms counterexamples read a `HashSet` in the order of insertion. [A comparison with a JVM on random programs](#seven-wrong-rules-and-how-they-were-found) led to five of them, and reading the code found the other two. No registered answer had used any of them. The rows are being asked again with a checker that holds every step of its own to real arithmetic, and none of its steps has been wrong. **Elsewhere, ask again any proof that clones, casts, tests or copies a `boolean[]` that a method made, and any refutation that rests on the order of a set and that no JVM repeated.** Two of the [examples](../../examples/README.md) call a method that makes such an array, 359 and 388, and neither looks at its class.
+**Seven rules of the checker were wrong, and are corrected.** Five came with this work and could prove a false claim. Three of these are about a sum near the end of the `int` or `long` range. The fourth took what one path knows of a division for true on every path. The fifth gave a division by zero another value in one part of the checker than in the next. Two are older than this work. A `boolean[]` made by a method was taken for a `byte[]`, and the interpreter that confirms counterexamples read a `HashSet` in the order of insertion. [A comparison with a JVM on random programs](#seven-wrong-rules-and-how-they-were-found) led to five of them, and reading the code found the other two. No registered answer had used any of them. So far 161 rows have been asked again with a checker that holds every step of its own to real arithmetic, and none of its steps was wrong. **Elsewhere, ask again any proof that clones, casts, tests or copies a `boolean[]` that a method made, and any refutation that rests on the order of a set and that no JVM repeated.** Two of the [examples](../../examples/README.md) call a method that makes such an array, 359 and 388, and neither looks at its class.
 
-The limits: the proofs are about the bytecode of each merge and of JDK 21.0.13, without the text of a date or a clock. A claim that ties two free dates together by more than their distance stays open, such as one about the months between them.
+The limits: the proofs are about the bytecode of each merge and of JDK 21.0.13, without the text of a date or a clock. No claim is proved that ties two free dates together by more than their distance, such as one about the months between them.
 
-To inspect the evidence, run `python3 verification/experiments/proof-01-arithmetic/results.py`. It lists every row with its first and its newest answer, read from the collected jobs. Add a case, or `--open` for the open rows.
+To inspect the evidence, run `python3 verification/experiments/proof-01-arithmetic/results.py`. It lists every row with its first and its newest answer, read from the collected jobs. Add a case, or `--open` for the open rows. The times below are those of each row's newest job.
 
 | What stands out | Before | Now | What it means |
 |---|---|---|---|
-| [Any span of years](#durations-of-whole-months) | Open | Proved in 0.7 s | Avro's new `TimePeriod` adds any number of years to any new year's day right, also across year zero. |
-| [Twelve months are a year](#durations-of-whole-months) | Open | Proved in 0.8 s | Avro's new `TimePeriod` moves the first of March by 365 or 366 days, as the next February has it. Any number of months, taken off again, leads back to every date up to the 28th. |
-| [Years of other calendars](#other-calendars) | Open | Proved in 1 to 2 s | A Pax year is as long as its leap status says, for two billion years, and each of the calendar's 730 billion days comes back. |
-| [Common divisors](#common-divisors-beside-a-small-number) | Open | Proved in 0.1 to 33 s | `gcd` and `lcm` of Commons Numbers are right for every `int` or `long` beside a small number. |
-| [Printed numbers of Jackson](#a2--a-faster-division-by-1000) | Open | Proved in 2 to 3 s | The helper's multiplication and shift is the division by 1,000 for every nonnegative int. A multiplier or a shift off by one is refuted. |
-| [`Long` fields of `BitField`](#a1--unsigned-fields-in-signed-holders) | 1 of 21 rows | 21 of 21, each in 0.5 s at most | The corrected `getValue` is right for every holder and every shift. The parent fails first at −1. |
-| [Any two offset dates](#a5--whole-units-in-either-direction) | Open | Proved in 11 to 19 s | The corrected `until` counts whole days right for every two dates and every two offsets to the second. The parent is refuted. Weeks are decided too. |
-| [Avro's dates and timestamps](#dates-and-timestamps-for-every-value) | Open | Proved in 0.4 to 21 s | Every number of days, milliseconds or microseconds comes back, and becomes the date and the time that an independent count gives. |
+| [Any span of years](#durations-of-whole-months) | Open | Proved in 0.9 s | Avro's new `TimePeriod` adds any number of years to any new year's day right, also across year zero. |
+| [Twelve months are a year](#durations-of-whole-months) | Open | Proved in 1.5 s, and in 45 s for any number of months | Avro's new `TimePeriod` moves the first of March by 365 or 366 days, as the next February has it. Any number of months, taken off again, leads back to every date up to the 28th. |
+| [Years of other calendars](#other-calendars) | Open | Proved in 2 to 4 s | A Pax year is as long as its leap status says, for two billion years, and each of the calendar's 730 billion days comes back. |
+| [Common divisors](#common-divisors-beside-a-small-number) | Open | Proved in 0.1 to 53 s | `gcd` and `lcm` of Commons Numbers are right for every `int` or `long` beside a small number. |
+| [Printed numbers of Jackson](#a2--a-faster-division-by-1000) | Open | Proved in 0.8 s at most | The helper's multiplication and shift is the division by 1,000 for every nonnegative int. A multiplier or a shift off by one is refuted. |
+| [`Long` fields of `BitField`](#a1--unsigned-fields-in-signed-holders) | 1 of 21 rows | 21 of 21, each in 0.06 s at most | The corrected `getValue` is right for every holder and every shift. The parent fails first at −1. |
+| [Any two offset dates](#a5--whole-units-in-either-direction) | Open | Proved in 10 to 11 s | The corrected `until` counts whole days right for every two dates and every two offsets to the second. The parent is refuted. Weeks are decided too. |
+| [Avro's dates and timestamps](#dates-and-timestamps-for-every-value) | Open | Proved in 0.1 to 2.6 s | Every number of days, milliseconds or microseconds comes back, and becomes the date and the time that an independent count gives. |
 | [A grid of 1,024 divisions](#a3--reduce-the-quotient-before-narrowing) | Open | Proved in 2 s | The corrected `Fraction.divideBy` agrees with exact arithmetic on all pairs of the 32 registered fractions. |
-| [Any numerator](#a3--reduce-the-quotient-before-narrowing) | Open | Proved in 8 s, and in 1.5 s over the least `int` | The corrected `Fraction.divideBy` reduces every `int` over a small denominator, or gives the overflow that is due. |
-| [Any numerator, old version](#a3--reduce-the-quotient-before-narrowing) | Open | Proved in 59 s | The old `Fraction.divideBy` is right too over 48 small choices of the other terms. Its loops that subtract and halve are done at once. |
-| [An Avro duration](#a4--three-unsigned-words-with-independent-units) | Open | Proved in 0.03 s | Three arbitrary unsigned words survive reading and writing. Swapped words and a signed read are refuted. |
+| [Any numerator](#a3--reduce-the-quotient-before-narrowing) | Open | Proved in 1.5 s, and in 0.7 s over the least `int` | The corrected `Fraction.divideBy` reduces every `int` over a small denominator, or gives the overflow that is due. |
+| [Any numerator, old version](#a3--reduce-the-quotient-before-narrowing) | Open | Proved in 29 s | The old `Fraction.divideBy` is right too over 48 small choices of the other terms. Its loops that subtract and halve are done at once. |
+| [An Avro duration](#a4--three-unsigned-words-with-independent-units) | Open | Proved in 0.05 s | Three arbitrary unsigned words survive reading and writing. Swapped words and a signed read are refuted. |
 | [A NaN of any encoding](#a6--a-nan-search-without-committing-to-a-payload) | Open for a difference that is NaN | 16 of 16 | The checker answers only where every encoding the JVM may choose gives the same result. Two claims that depend on the encoding stay open, as they should. |
 | [Two versions of `pow`](#a7--confine-the-change-to-the-minimum-representable-power) | Out of time | Proved in 1 to 2 minutes | The change is confined to (−2, 63), for every base and every nonnegative exponent. |
 
@@ -114,7 +114,7 @@ The corrected checker gives the same answers.
 | final | `b907d1bab09d` | 62,800 | 199,830 | 188,696 | No answer. Three true counterexamples were not confirmed. `text.replace("2", ":")` gives back the same `String` where there is nothing to replace, and the interpreter made a new one, which `==` tells apart. |
 | closing | `53f8baf3c9b3` | 49,700 | 164,271 | 153,513 | One counterexample that no run confirms: the last rule above. |
 | years | `e8bc0c170538` | 7,000 | 26,793 | 24,862 | Nothing. |
-| checked, each step held to real arithmetic | `0b24555ba2ba` | 30,400 | running | | Nothing in the jobs that are done. |
+| checked, each step held to real arithmetic | `0b24555ba2ba` | 13,600 of 30,400 so far | 48,576 | 45,290 | Nothing so far. |
 
 Jobs that found something wrong are recorded as failed. So are five that asked nothing or not all. Four were to build a checker with debug assertions and had no `cargo`, which is why a release build can check its steps now. One made a second version of a method that does not compile, and the comparison no longer does that.
 
@@ -124,7 +124,7 @@ Jobs that found something wrong are recorded as failed. So are five that asked n
 
 One build of today's checker with a switch for each step was asked the same questions with one step left out at a time:
 
-| | All steps | No start again with cycles | Neighbours divided apart | No side of a limit | Negative divisors divided by | All paths merged |
+| | All steps | No start again with cycles | Neighbours divided apart | No side of a limit | Negative divisors on their own | All paths merged |
 |---|---|---|---|---|---|---|
 | A4.no-advantage-years, 30 s | proved | open | open | proved | open | open |
 | A4.11, 30 s | proved | open | proved | proved | open | proved |
@@ -290,8 +290,8 @@ These claims have finitely many inputs, so a JVM tried two of them for all 4,294
 
 These rows were [registered later](../../verification/experiments/proof-01-arithmetic/registration.calendar.json), after local probes had answered them. They ask whether the rule for calendars carries over to a project it was not made for. The pull request does not touch this code, and both of its versions have it.
 
-- **Out and back.** Every `int` of days, and every `long` of milliseconds or microseconds, comes back from the date, the instant or the local time it is turned into. The slowest of these takes 21 s.
-- **Against an independent count.** The date has the year, month and day that counting from March in eras of 400 years gives, for every `int`, in 0.4 s. The local time has that date and the hour, minute, second and nanosecond left of the day, for every `long`, in 4 s.
+- **Out and back.** Every `int` of days, and every `long` of milliseconds or microseconds, comes back from the date, the instant or the local time it is turned into. The slowest of these takes 2.6 s.
+- **Against an independent count.** The date has the year, month and day that counting from March in eras of 400 years gives, for every `int`, in 0.2 s. The local time has that date and the hour, minute, second and nanosecond left of the day, for every `long`, in 1 s.
 - **Before.** The first checker stops at the first call of `java.time`. The checker of the last commit, which runs those classes and knows whole days only, left eight of the nine questions open after 60 s.
 
 On the JVM, 3 million sampled values agree on both versions.
@@ -300,10 +300,10 @@ On the JVM, 3 million sampled values agree on both versions.
 
 The pull request adds the class `TimePeriod`, whose `addTo` and `subtractFrom` move a date. These nine questions were [registered](../../verification/experiments/proof-01-arithmetic/registration.periods.json) before any checker was asked, to try on another project what the calendars of A5 had led to. The parent has no such class.
 
-- **Twelve months** from the first of March are a year (A4.11). The checker before this change had no answer after 60 s. The current one takes 0.8 s.
+- **Twelve months** from the first of March are a year (A4.11). The checker before this change had no answer after 60 s. The current one takes 1.5 s.
 - **From any date** that an `int` holds, twelve months are a year too (A4.12). A leap day counts to the year after it, since twelve months lead from it to the 28th of February.
 - **4,800 months** are 146,097 days from any date (A4.13), one whole cycle of the calendar.
-- **Any number of months**, up to the largest unsigned word, leads back when it is taken off again, from every date up to the 28th (A4.14). This one takes 50 to 60 s. The study computes the same date three times over, and with one date the same claim takes 2 s.
+- **Any number of months**, up to the largest unsigned word, leads back when it is taken off again, from every date up to the 28th (A4.14). This one takes 45 s. The study computes the same date three times over, and with one date the same claim takes 2 s.
 - **Any number of years** from any new year's day is as long as the leap years between the two say (A4.no-advantage-years). It was registered to stay open, since the later year is a sum of two inputs. That was not what stopped it. The JDK counts leap years by one formula from year zero on and by another before it. The second one divides by −4, −100 and −400, which the checker took for divisions of their own. And where the paths of the two formulas met, a choice between two sums took the place of either. With both mended the claim is proved.
 - **Four claims are wrong on purpose** and are refuted in 1 to 2 s. One of them is wrong on leap days alone, one date in 1,506.
 
@@ -359,7 +359,7 @@ A checker without the start again with cycles decides all but the first claim an
 
 **Settled.** The landing counts whole days and weeks toward zero on the registered grid, in both directions and at the first and last date. Whole days are right for every two dates of `LocalDate` and every two offsets to the second. The parent rounds down, which is proved on the grid too, and fails at the extremes with a `DateTimeException`. In 100,000 random pairs on the JVM, 28,487 differ on the parent and none on the landing.
 
-Whole weeks between every two dates were asked later. They are proved on the landing in 17 s, and the parent is refuted in 28 s. Rounding down in place of toward zero is refuted on the landing.
+Whole weeks between every two dates were asked later. They are proved on the landing in 10 s, and the parent is refuted in 14 s. Rounding down in place of toward zero is refuted on the landing.
 
 ### Other calendars
 
@@ -393,46 +393,46 @@ A JVM found no wrong year from −999,999 to 999,998 and no wrong day of 726 mil
 | A5.7 | fix | every two dates LocalDate has and every two offsets, WEEKS | establish | not asked | proved 10.04 s, 89 MB | checked |
 | A5.n-down | fix | the same, DAYS rounded down | refute | not asked | refuted 10.59 s, 90 MB | checked |
 | A5.no-advantage | fix | every two dates in order, and the MONTHS between them added to the first | undecided | not asked | open 120.09 s, 142 MB | checked |
-| A5.8 | parent | every long as a year of the Pax calendar | establish | not asked | proved 0.07 s, 29 MB | years |
-| A5.8 | fix | every long as a year of the Pax calendar | establish | not asked | proved 0.06 s, 29 MB | years |
-| A5.9 | parent | every long as a year of the International Fixed calendar | establish | not asked | proved 0.05 s, 29 MB | years |
-| A5.9 | fix | every long as a year of the International Fixed calendar | establish | not asked | proved 0.05 s, 29 MB | years |
-| A5.10 | parent | every long as a year of the Discordian calendar, also where 1166 years earlier wraps | establish | not asked | proved 0.06 s, 29 MB | years |
-| A5.10 | fix | every long as a year of the Discordian calendar, also where 1166 years earlier wraps | establish | not asked | proved 0.06 s, 29 MB | years |
-| A5.11 | parent | every long as a year of the Pax and the common calendar | establish | not asked | proved 0.04 s, 29 MB | years |
-| A5.11 | fix | every long as a year of the Pax and the common calendar | establish | not asked | proved 0.04 s, 29 MB | years |
-| A5.12 | parent | the length of each of the two billion Pax years that have a next one | establish | not asked | proved 1.02 s, 39 MB | years |
-| A5.12 | fix | the length of each of the two billion Pax years that have a next one | establish | not asked | proved 1.21 s, 38 MB | years |
-| A5.13 | parent | the length of each year of the International Fixed calendar that has a next one | establish | not asked | proved 1.17 s, 35 MB | years |
-| A5.13 | fix | the length of each year of the International Fixed calendar that has a next one | establish | not asked | proved 1.11 s, 34 MB | years |
-| A5.14 | parent | the count of leap years before a year of the Symmetry454 calendar and before the next, where neither product wraps | establish | not asked | proved 0.05 s, 29 MB | years |
-| A5.14 | fix | the count of leap years before a year of the Symmetry454 calendar and before the next, where neither product wraps | establish | not asked | proved 0.04 s, 29 MB | years |
-| A5.15 | parent | each of the 730 billion days that the Pax calendar has | establish | not asked | proved 2.85 s, 48 MB | years |
-| A5.15 | fix | each of the 730 billion days that the Pax calendar has | establish | not asked | proved 2.71 s, 48 MB | years |
-| A5.16 | parent | each day of the International Fixed calendar | establish | not asked | proved 0.49 s, 38 MB | years |
-| A5.16 | fix | each day of the International Fixed calendar | establish | not asked | proved 0.50 s, 38 MB | years |
-| A5.17 | parent | each day of the Symmetry454 calendar that it converts | establish | not asked | proved 0.23 s, 36 MB | years |
-| A5.17 | fix | each day of the Symmetry454 calendar that it converts | establish | not asked | proved 0.25 s, 36 MB | years |
-| A5.n-two-hundred | parent | every long, with every second century left out in place of every fourth | refute | not asked | refuted 0.12 s, 29 MB | years |
-| A5.n-two-hundred | fix | every long, with every second century left out in place of every fourth | refute | not asked | refuted 0.15 s, 29 MB | years |
-| A5.n-rare | parent | every long, wrong for one in some twelve thousand years after zero | refute | not asked | refuted 0.08 s, 29 MB | years |
-| A5.n-rare | fix | every long, wrong for one in some twelve thousand years after zero | refute | not asked | refuted 0.14 s, 29 MB | years |
-| A5.n-next | parent | the length of each Pax year by whether the next one is leap | refute | not asked | refuted 1.15 s, 38 MB | years |
-| A5.n-next | fix | the length of each Pax year by whether the next one is leap | refute | not asked | refuted 1.19 s, 38 MB | years |
+| A5.8 | parent | every long as a year of the Pax calendar | establish | not asked | proved 0.09 s, 29 MB | checked |
+| A5.8 | fix | every long as a year of the Pax calendar | establish | not asked | proved 0.10 s, 29 MB | checked |
+| A5.9 | parent | every long as a year of the International Fixed calendar | establish | not asked | proved 0.08 s, 29 MB | checked |
+| A5.9 | fix | every long as a year of the International Fixed calendar | establish | not asked | proved 0.07 s, 29 MB | checked |
+| A5.10 | parent | every long as a year of the Discordian calendar, also where 1166 years earlier wraps | establish | not asked | proved 0.10 s, 29 MB | checked |
+| A5.10 | fix | every long as a year of the Discordian calendar, also where 1166 years earlier wraps | establish | not asked | proved 0.09 s, 29 MB | checked |
+| A5.11 | parent | every long as a year of the Pax and the common calendar | establish | not asked | proved 0.05 s, 29 MB | checked |
+| A5.11 | fix | every long as a year of the Pax and the common calendar | establish | not asked | proved 0.06 s, 29 MB | checked |
+| A5.12 | parent | the length of each of the two billion Pax years that have a next one | establish | not asked | proved 1.58 s, 38 MB | checked |
+| A5.12 | fix | the length of each of the two billion Pax years that have a next one | establish | not asked | proved 1.72 s, 37 MB | checked |
+| A5.13 | parent | the length of each year of the International Fixed calendar that has a next one | establish | not asked | proved 1.25 s, 33 MB | checked |
+| A5.13 | fix | the length of each year of the International Fixed calendar that has a next one | establish | not asked | proved 1.38 s, 34 MB | checked |
+| A5.14 | parent | the count of leap years before a year of the Symmetry454 calendar and before the next, where neither product wraps | establish | not asked | proved 0.08 s, 29 MB | checked |
+| A5.14 | fix | the count of leap years before a year of the Symmetry454 calendar and before the next, where neither product wraps | establish | not asked | proved 0.06 s, 29 MB | checked |
+| A5.15 | parent | each of the 730 billion days that the Pax calendar has | establish | not asked | proved 3.82 s, 47 MB | checked |
+| A5.15 | fix | each of the 730 billion days that the Pax calendar has | establish | not asked | proved 3.63 s, 46 MB | checked |
+| A5.16 | parent | each day of the International Fixed calendar | establish | not asked | proved 0.58 s, 37 MB | checked |
+| A5.16 | fix | each day of the International Fixed calendar | establish | not asked | proved 0.58 s, 37 MB | checked |
+| A5.17 | parent | each day of the Symmetry454 calendar that it converts | establish | not asked | proved 0.22 s, 35 MB | checked |
+| A5.17 | fix | each day of the Symmetry454 calendar that it converts | establish | not asked | proved 0.24 s, 35 MB | checked |
+| A5.n-two-hundred | parent | every long, with every second century left out in place of every fourth | refute | not asked | refuted 0.10 s, 29 MB | checked |
+| A5.n-two-hundred | fix | every long, with every second century left out in place of every fourth | refute | not asked | refuted 0.15 s, 29 MB | checked |
+| A5.n-rare | parent | every long, wrong for one in some twelve thousand years after zero | refute | not asked | refuted 0.09 s, 29 MB | checked |
+| A5.n-rare | fix | every long, wrong for one in some twelve thousand years after zero | refute | not asked | refuted 0.08 s, 29 MB | checked |
+| A5.n-next | parent | the length of each Pax year by whether the next one is leap | refute | not asked | refuted 1.04 s, 37 MB | checked |
+| A5.n-next | fix | the length of each Pax year by whether the next one is leap | refute | not asked | refuted 1.16 s, 37 MB | checked |
 | A5.no-advantage-cycles | parent | every long by a cycle of any two lengths | undecided | not asked | open 120.07 s, 113 MB | years |
 | A5.no-advantage-cycles | fix | every long by a cycle of any two lengths | undecided | not asked | open 120.05 s, 121 MB | years |
-| A5.18 | parent | every two dates in order: the MONTHS between them, by the months and days of both | establish | not asked | not asked |  |
-| A5.18 | fix | every two dates in order: the MONTHS between them, by the months and days of both | establish | not asked | not asked |  |
-| A5.19 | parent | every two dates in order: so many months after the first is not past the second | establish | not asked | not asked |  |
-| A5.19 | fix | every two dates in order: so many months after the first is not past the second | establish | not asked | not asked |  |
-| A5.20 | parent | every two dates in order, the first up to the 28th: one month more is past the second | establish | not asked | not asked |  |
-| A5.20 | fix | every two dates in order, the first up to the 28th: one month more is past the second | establish | not asked | not asked |  |
-| A5.n-from-any | parent | the same from any day of the month, wrong at the ends of longer months | refute | not asked | not asked |  |
-| A5.n-from-any | fix | the same from any day of the month, wrong at the ends of longer months | refute | not asked | not asked |  |
-| A5.n-last-month | parent | the same up to the last date of all, where one month more throws | refute | not asked | not asked |  |
-| A5.n-last-month | fix | the same up to the last date of all, where one month more throws | refute | not asked | not asked |  |
-| A5.no-advantage-order | parent | every two days: in the order of their years, months and days | undecided | not asked | not asked |  |
-| A5.no-advantage-order | fix | every two days: in the order of their years, months and days | undecided | not asked | not asked |  |
+| A5.18 | parent | every two dates in order: the MONTHS between them, by the months and days of both | establish | not asked | open 120.06 s, 104 MB | months |
+| A5.18 | fix | every two dates in order: the MONTHS between them, by the months and days of both | establish | not asked | open 120.73 s, 161 MB | months |
+| A5.19 | parent | every two dates in order: so many months after the first is not past the second | establish | not asked | open 120.16 s, 125 MB | months |
+| A5.19 | fix | every two dates in order: so many months after the first is not past the second | establish | not asked | open 120.14 s, 171 MB | months |
+| A5.20 | parent | every two dates in order, the first up to the 28th: one month more is past the second | establish | not asked | open 120.25 s, 113 MB | months |
+| A5.20 | fix | every two dates in order, the first up to the 28th: one month more is past the second | establish | not asked | open 120.15 s, 172 MB | months |
+| A5.n-from-any | parent | the same from any day of the month, wrong at the ends of longer months | refute | not asked | open 120.16 s, 123 MB | months |
+| A5.n-from-any | fix | the same from any day of the month, wrong at the ends of longer months | refute | not asked | open 120.25 s, 155 MB | months |
+| A5.n-last-month | parent | the same up to the last date of all, where one month more throws | refute | not asked | open 120.15 s, 130 MB | months |
+| A5.n-last-month | fix | the same up to the last date of all, where one month more throws | refute | not asked | refuted 120.15 s, 127 MB | months |
+| A5.no-advantage-order | parent | every two days: in the order of their years, months and days | undecided | not asked | open 120.11 s, 97 MB | months |
+| A5.no-advantage-order | fix | every two days: in the order of their years, months and days | undecided | not asked | open 120.08 s, 96 MB | months |
 
 <!-- end -->
 
@@ -521,11 +521,12 @@ At first the rule carried over to three of the six positive questions, and to th
 
 ## What stays open
 
-All of these were registered to stay open.
+All rows in this table were registered to stay open. Nine rows about the months between two dates are open as well, where an answer was registered. They are the [next experiment](#next).
 
 | Row | First barrier |
 |---|---|
 | A5.no-advantage | The months between two free dates, added to the first. They depend on the position of both days in their cycles, and trying all pairs of these is out of reach. The [next experiment](#next) takes it apart. |
+| A5.no-advantage-order | That days are in the order of their dates. It depends on both positions as well. |
 | A5.no-advantage-cycles | A remainder by a cycle of any two lengths. No divisor is known. |
 | A2.no-advantage-2 | `(a + b) * (a - b) == a * a - b * b`. A product of two free factors has no sum, cycle or short list of inputs. |
 | A7.no-advantage | The common divisor of any two `int`s. The loop has up to 31 steps for every pair. |
@@ -556,10 +557,11 @@ Every batch was built from its own commit. The baseline has the library as it wa
 | final | `b907d1bab09d` | `e591f9b60b1f` | 18 | 139 | 138 |
 | closing | `53f8baf3c9b3` | `694e09d7d7e4` | 24 | 192 | 192 |
 | years | `e8bc0c170538` | `a92a6063265f` | 9 | 87 | 86 |
-| checked | `0b24555ba2ba` | `9d4a8829ef00` | 17 | 135 | 134 |
-| checked-steps | `0b24555ba2ba` | `9d4a8829ef00` | 17 | 135 | 134 |
+| checked | `0b24555ba2ba` | `9d4a8829ef00` | 18 | 161 | 160 |
+| checked-steps | `0b24555ba2ba` | `9d4a8829ef00` | 18 | 161 | 160 |
+| months | `0b24555ba2ba` | `5dc262df2370` | 1 | 12 | 3 |
 
-With every step held to real arithmetic, 135 of 135 rows have the same answer, and the checker never stopped itself. In 133 rows there were steps and inputs to compare, 275,087,598 times in all. They took 835 s, and 765 s without.
+With every step held to real arithmetic, 161 of 161 rows have the same answer, and the checker never stopped itself. In 159 rows there were steps and inputs to compare, 296,000,186 times in all. They took 855 s, and 783 s without.
 
 <!-- end -->
 
@@ -595,15 +597,33 @@ For the user's list of questions and reports. No agent contacts a project. None 
 | Avro | `TimeConversions.DateConversion.toInt` cuts the day down to an `int`. A date after +5881580-07-11 is written as another date without a message. `LocalDate.MAX` comes back as +466210-05-14. | **Possible report.** Seen on the JAR of `abe6d421e82f`. First run it on a release. |
 | ThreeTen-Extra | Six calendars declare days by `range(EPOCH_DAY)` that their `dateEpochDay` refuses. The Discordian calendar declares −1,145,400 to 365,242,134 and takes −1,145,035 to 364,097,099. The International Fixed one refuses the first 366 days that it declares. The two Symmetry calendars refuse the last three. The Julian and the British one declare the whole range of `LocalDate`, and end with their own years. | **Question** of low weight. [Ranges.java](../../verification/experiments/proof-01-arithmetic/cases/A5/calendars/Ranges.java) prints all of them. First run it on a release. |
 
+## Left out, and where it lies
+
+All finished checker work is in the repository, the last of it in `59f5397fc139` and `32860d21b397`. **The prototypes below are not in the checker, and no answer on this page rests on them.** None has a test, and none was compared with a JVM on random programs. What this page says about them was read off by hand, and no run of them is kept. They lie on the machine of these runs, under `~/.cache/in-the-loop/proof-01/`. Each `-src` folder is a whole copy of `lib/src`.
+
+| What | State | Where |
+|---|---|---|
+| The rules for the months between two dates that [the next experiment](#next) lists | Unfinished. They refute both wrong claims and leave the true ones open. They were asked about `LocalDate` alone, never the registered rows. | `saved/pair6-src`. Earlier states are in `saved/pair1-src` and `saved/pair4-src`. |
+| One more step for them: a number that depends on one date is tried at all its positions | Broken off, never built. | `parts-build/lib/src`: `tried_alone` in `bmc/bits/bounds.rs`, `is_position` in `bmc/bits/cycles.rs` |
+| A cut to `short` that changes nothing is the number itself | Tried on A4.14 alone. | `saved/cut1-src` |
+| Three ways to compute the same date only once | Tried on A4.14 alone. No clear gain, so not adopted. | `saved/same1-src`, `saved/fun1-src`, `saved/reach1-src` |
+| Switches that leave out one step each | Only for measuring [what the steps are worth](#what-the-newest-steps-are-worth). | `sw/sw9.diff` |
+
+Three things about the committed work are open too:
+
+- **Jobs.** Of the 46 jobs of the batch `checked`, 30 are recorded and in the tables here, as of 14:27 UTC on 2026-12-25. Six more have passed and wait to be recorded, and ten are running or queued. 31 of the 192 rows are still missing there: those of A7 about `pow`, the ten of A6 that are not about every encoding, A7.no-advantage and A5.no-advantage-cycles. Their newest answers here are from the batches `closing` and `years`.
+- **One deliberate fault.** Of the 19 newest ones, the quick tests noticed 17, and one changes nothing. For the last one `what_the_circuits_say_is_so_for_every_input` has a new line. Whether that line catches it has not been tried. The fault is "fact: wrong where it says something else" in `faults.json`, in the same folder.
+- **Slow tests.** They were not run on these two commits, as the user asked.
+
 ## Next
 
-1. **The months between any two dates.** Three true claims, two wrong ones and one hard case are [registered](../../verification/experiments/proof-01-arithmetic/registration.months.json), about any two of 730 billion days. Today's checker leaves all six open. They take apart A5.no-advantage, the first row that was registered to stay open. Prototypes show what is missing, in small steps that name no calendar:
+1. **The months between any two dates.** Three true claims, two wrong ones and one hard case are [registered](../../verification/experiments/proof-01-arithmetic/registration.months.json), about any two of 730 billion days. They take apart A5.no-advantage, the first row that was registered to stay open. Today's checker answers one of the twelve rows. On the fix it refutes the claim that is wrong only after the last month of the calendar, at the very end of its two minutes. On the parent the time ran out. [Prototypes](#left-out-and-where-it-lies) show what is missing, in small steps that name no calendar:
    - A question about two dates is tried by all that it can see of each. A day of the month has 31 values, and what one larger question sees of a date has 4,896, in place of the 146,097 positions. The prototype settles all 24 million pairs of such views in 1.2 s.
    - A number that is cut to a `short` keeps the limits that trying gives it. `LocalDate` stores its month and day so, and the checker forgets there that a month is at most 12.
    - A sum has the limits of other sums that the path compares, also where these are `int`s and the sum is a `long`. Thirty-two times some months, and some days, are more than zero where the months are.
    - A number that is not above another and not equal to it is below it.
 
-   With these, and with some paths apart, a prototype refutes both wrong claims in 8 to 15 s. The second had been written as a true one: after the last month of the calendar, one month more throws. The true claims get further and stay open. The division by 32 in `LocalDate.until` does not use the new limits yet. These rules are ready to be built one at a time, each with the wrong claims as its first test.
+   With these, and with some paths apart, a prototype refutes both wrong claims in 8 to 15 s, when they are asked about `LocalDate` without the project's class. The second had been written as a true one: after the last month of the calendar, one month more throws. The true claims get further and stay open. The division by 32 in `LocalDate.until` does not use the new limits yet. These rules are ready to be built one at a time, each with the wrong claims as its first test.
 2. **The same date computed again.** A4.14 computes a date three times over and takes 35 to 55 s, nearly all of which go into comparing the last two. A prototype that keeps the limits of the cuts to `short` needs a third fewer conflicts. This would be the second use of that step.
 3. **What random methods do not show yet.** Two versions that differ in a class or an object have no kind of their own. The last two wrong rules each needed a new profile.
 4. **Ask again elsewhere** what rests on the class of a `boolean[]` or on the order of a set, as [the top of this page](#proof-01--prove-the-arithmetic-behind-an-optimization) says.
