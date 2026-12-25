@@ -348,5 +348,10 @@ public final class AppendAndSplit {
             sink_append["outcome"]["problem"].as_str().unwrap().contains("output premise does not cover"),
             "{sink_append}"
         );
+    } else {
+        use std::io::Write;
+        let reason = "the writer checks require Temurin-21.0.13+9 on PATH or in $HOME/.sdkman/candidates/java/21.0.13.0+9-tem";
+        assert!(std::env::var("JVMCONTRACT_SKIP_MISSING_TOOLS").is_ok_and(|v| v == "1"), "{reason}");
+        writeln!(std::io::stderr(), "Skipping the pinned Appendable checks because {reason}.").unwrap();
     }
 }

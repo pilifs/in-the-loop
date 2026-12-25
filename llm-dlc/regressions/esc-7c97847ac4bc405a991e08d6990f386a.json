@@ -1,0 +1,33 @@
+{
+  "id": "esc-7c97847ac4bc405a991e08d6990f386a",
+  "date": "2026-12-25",
+  "classification": "pre-existing",
+  "stage": "review",
+  "component": "Appendable checker test",
+  "paths": [
+    "lib/tests/appendable_and_linebreaks.rs"
+  ],
+  "head": "b96bcfff88146786f22e83e735900668b96b68b7",
+  "originalRun": "unknown",
+  "detectingRun": "isolated JDK selection",
+  "symptom": "The test silently omitted seven of ten checker calls with an empty home and a different Java version.",
+  "expected": "A missing pinned JDK is visible to the caller.",
+  "evidence": "llm-dlc/loops/age-6-results.md#missing-pinned-jdk",
+  "invariant": "A passing test must not silently omit the pinned cases.",
+  "cause": "unchecked optional prerequisite",
+  "miss": "missing scenario",
+  "whyMissed": "A configured home can supply the JDK even when it is absent from the default path.",
+  "lesson": "Exercise tool selection with an empty home as well as a configured one.",
+  "guards": [
+    {
+      "selector": "lib/tests/appendable_and_linebreaks.rs::appendable_dispatch_and_unicode_linebreak_split_match_the_jvm",
+      "strategy": "tool",
+      "claim": "The pinned cases require an available JDK unless an explicit skip is requested.",
+      "control": "A matching default Java or an SDKMAN JDK both select the pinned cases."
+    }
+  ],
+  "gap": "Only the selection logic ran with stand-ins. The complete test is slow.",
+  "owner": "Integrated test operator",
+  "next": "Check the pinned cases on the user's next integrated run.",
+  "settledBy": "The complete test executes the pinned branch on the intended JDK."
+}
