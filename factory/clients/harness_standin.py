@@ -82,6 +82,20 @@ def compactable(entries):
     return False
 
 
+def pi_summary(entries):
+    """Pi keeps the newest reply. It sums up everything before the latest turn first, then the start of that turn."""
+    last = max((i for i, e in enumerate(entries) if e["type"] == "compaction"), default=-1)
+    messages = [e["message"] for e in entries[last+1:] if e["type"] == "message" and e["message"]["role"] != "system"]
+    if last >= 0:
+        messages.insert(0, next(e["message"] for e in entries if e["id"] == entries[last]["firstKeptEntryId"]))
+    turn = max(i for i, m in enumerate(messages) if m["role"] == "user")
+    history = "No prior history."
+    if turn:
+        history = model([dict(role="user", content="<conversation>\n" + json.dumps(messages[:turn]) + "\n</conversation>")])["content"]
+    start = model([dict(role="user", content="# Conversation\n" + json.dumps(messages[turn:-1]) + "\n\n# Instructions\n")])["content"]
+    return history + "\n\n---\n\n**Turn Context (split turn):**\n\n" + start
+
+
 def pi():
     def say(kind, **data):
         print(json.dumps(dict(type=kind, **data)) + "\r", flush=True)
@@ -153,8 +167,7 @@ def pi():
             if not compactable(entries):
                 say("response", id=command["id"], command=kind, success=False, error="Already compacted")
                 continue
-            messages = [e["message"] for e in entries if e["type"] == "message"][:-1]  # the newest stays as it is
-            data = dict(summary=model(messages)["content"])
+            data = dict(summary=pi_summary(entries))
             system = next(e["message"] for e in reversed(entries)
                           if e["type"] == "message" and e["message"]["role"] == "system")
             add("compaction", firstKeptEntryId=entries[-1]["id"], systemMessage=system, **data)

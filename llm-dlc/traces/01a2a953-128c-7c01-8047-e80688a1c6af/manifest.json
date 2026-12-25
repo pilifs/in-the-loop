@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T18:33:55.359Z",
-  "ended": "2026-12-25T02:02:12.136Z",
-  "duration_seconds": 26897,
+  "ended": "2026-12-25T02:04:37.747Z",
+  "duration_seconds": 27042,
   "stats": {
     "turns": 14,
-    "api_calls": 748,
-    "tool_calls": 1417,
+    "api_calls": 765,
+    "tool_calls": 1450,
     "tool_errors": 34,
     "compactions": 1,
     "peak_context_tokens": 550633,
     "usage": {
-      "input_tokens": 1182134,
-      "output_tokens": 295823,
-      "cache_read_input_tokens": 202201768,
+      "input_tokens": 1193473,
+      "output_tokens": 298861,
+      "cache_read_input_tokens": 208752430,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 732,
-    "Bash": 608,
-    "apply_patch": 75,
+    "exec": 749,
+    "Bash": 623,
+    "apply_patch": 76,
     "request_user_input_async": 1,
     "send_message_to_user_async": 1
   },
@@ -81,24 +81,24 @@
     {
       "index": 1,
       "started": "2026-12-24T22:01:07.025Z",
-      "ended": "2026-12-25T02:02:12.136Z",
+      "ended": "2026-12-25T02:04:37.747Z",
       "turns": 5,
-      "api_calls": 256,
+      "api_calls": 273,
       "usage": {
-        "input_tokens": 376013,
-        "output_tokens": 119233,
-        "cache_read_input_tokens": 57316170,
+        "input_tokens": 387352,
+        "output_tokens": 122271,
+        "cache_read_input_tokens": 63866832,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 380625
+      "peak_context_tokens": 391757
     }
   ],
   "log": {
-    "sha256": "fa7d6ece9e4f002869061ac11fc190fb5e12dfe2f98f9d347580114da1d1b76b",
-    "bytes": 9458987,
-    "lines": 6238,
+    "sha256": "95e23b190508f4e6fd6442134e76c71e23b2d09d57918e401a21f1392675d528",
+    "bytes": 9681050,
+    "lines": 6384,
     "gzip_bytes": null,
-    "cutId": "ac3333a06ddf347ad7010cfc93efc9a8c06497f1bbdccb7e4c51ff583e2d794a",
+    "cutId": "f35c72f516ca1712e3f3f096d24573406fbb8364d2e756a70e98a82059baa9d9",
     "generation": 1,
     "stream": "01a2a953-128c-7c01-8047-e80688a1c6af"
   },
@@ -303,6 +303,14 @@
       "summary": "Keep the newest exchange in scripted OpenCode compaction",
       "body": "Summarize the older exchanges and record the ID of the latest user message when the small fixture has a turn to retain. Rebuild the retained prompt, command, tool output and answer when opening the stored conversation. Check the model context and the independent transcript reader across two compactions.\n\nRecord the earlier release checks with denied skills and the later two-turn results. The regression reproduced the missing keepID before the fix. The changed run passed 60 quick tests and 163 replays. Guide links and inventory lint passed. Slow tests and real clients were not run on this change.",
       "log_sha256": "fa7d6ece9e4f002869061ac11fc190fb5e12dfe2f98f9d347580114da1d1b76b"
+    },
+    {
+      "change_id": "mrnwnynrlqozopuxvwykxuyostnskppz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the offline Pi and OpenCode compaction fixes",
+      "body": "Keep the interrupted first-launch checks and Pi’s two-request compaction test. Exercise two turns before the first OpenCode compaction and a second compaction for each client. Check the retained context and the different checkpoint and attempt counts.\n\nThe combined changed run passed 1,376 quick tests and 163 replays. The regenerated inventory, lint and guide links passed. The slow scripted lifecycles and the real programs were not run on this merge.",
+      "log_sha256": "95e23b190508f4e6fd6442134e76c71e23b2d09d57918e401a21f1392675d528"
     }
   ],
   "logs": {
@@ -492,6 +500,15 @@
       "lines": 6238,
       "gzip_bytes": null,
       "cutId": "ac3333a06ddf347ad7010cfc93efc9a8c06497f1bbdccb7e4c51ff583e2d794a",
+      "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
+      "generation": 1
+    },
+    "95e23b190508f4e6fd6442134e76c71e23b2d09d57918e401a21f1392675d528": {
+      "url": null,
+      "bytes": 9681050,
+      "lines": 6384,
+      "gzip_bytes": null,
+      "cutId": "f35c72f516ca1712e3f3f096d24573406fbb8364d2e756a70e98a82059baa9d9",
       "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
       "generation": 1
     }

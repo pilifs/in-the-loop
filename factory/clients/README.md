@@ -205,6 +205,9 @@ The linked summaries retain counts and the original report digests.
 - [Pi 1.11.0](../../verification/experiments/harness-continuity/pi-worker-0a5bbc5bbe9b.json)
   completed two turns and replayed four checkpoints. The local provider
   refused Pi's second request during compaction. The third turn did not run.
+  The fixture in `efd49ebf3e4b` handles the earlier history and the start
+  of the latest turn separately, and refuses an unfinished pair. The stock
+  Pi release has yet to run with that change.
 
 The release checks did not exercise `workspace-write`, cancellation or
 `reconcile`.
