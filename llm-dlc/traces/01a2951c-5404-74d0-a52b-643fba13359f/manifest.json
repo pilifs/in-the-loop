@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-20T20:20:02.422Z",
-  "ended": "2026-12-25T18:19:46.185Z",
-  "duration_seconds": 424784,
+  "ended": "2026-12-25T18:23:46.891Z",
+  "duration_seconds": 425024,
   "stats": {
     "turns": 95,
-    "api_calls": 6132,
-    "tool_calls": 11301,
+    "api_calls": 6157,
+    "tool_calls": 11347,
     "tool_errors": 130,
     "compactions": 21,
     "peak_context_tokens": 550518,
     "usage": {
-      "input_tokens": 12233467,
-      "output_tokens": 2329565,
-      "cache_read_input_tokens": 1724964727,
+      "input_tokens": 12248299,
+      "output_tokens": 2335885,
+      "cache_read_input_tokens": 1730672373,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 5637,
-    "Bash": 5358,
-    "apply_patch": 78,
+    "exec": 5662,
+    "Bash": 5377,
+    "apply_patch": 80,
     "followup_task": 65,
     "sleep": 46,
     "send_message": 42,
@@ -117,6 +117,7 @@
     "~/code/in-the-loop-zip-held-review/llm-dlc/tools/review_index.py",
     "~/code/in-the-loop-zip-held-review/llm-dlc/tools/test_held_back.py",
     "~/code/in-the-loop-zip-held-review/llm-dlc/tools/test_held_results.py",
+    "~/code/in-the-loop-zip-held-review/llm-dlc/tools/test_review_inventory.py",
     "~/code/in-the-loop-zip-jbmc-review/lib/src/jbmc.rs"
   ],
   "context_windows": [
@@ -417,24 +418,24 @@
     {
       "index": 21,
       "started": "2026-12-25T17:07:11.178Z",
-      "ended": "2026-12-25T18:19:46.185Z",
+      "ended": "2026-12-25T18:23:46.891Z",
       "turns": 2,
-      "api_calls": 147,
+      "api_calls": 172,
       "usage": {
-        "input_tokens": 411172,
-        "output_tokens": 54285,
-        "cache_read_input_tokens": 21497656,
+        "input_tokens": 426004,
+        "output_tokens": 60605,
+        "cache_read_input_tokens": 27205302,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 220914
+      "peak_context_tokens": 235473
     }
   ],
   "log": {
-    "sha256": "238c9220a6f3b3fc072777df2ec15c5781e964b1cf6d3252176d38ed24f24f11",
-    "bytes": 81186455,
-    "lines": 48700,
+    "sha256": "7c6ced43c8aff22e7f8312acc3e6d53e2524a8cc396610ee373b1b9831249963",
+    "bytes": 81330942,
+    "lines": 48910,
     "gzip_bytes": null,
-    "cutId": "ec7e34a50f5c94dc5a3d0aea3fb7565c5f11ca072015b55d623b29be4baa0637",
+    "cutId": "4b0014b3ed38d2d4be2cdc126cf4b53ea9495ec3eda2ab73f6cf31991990678e",
     "generation": 1,
     "stream": "01a2951c-5404-74d0-a52b-643fba13359f"
   },
@@ -1983,6 +1984,14 @@
       "summary": "Index private review items for targeted offline lookups",
       "body": "One explicit refresh records eligible targets under full session identities, preserving review numbers and prior observations. A person can inspect selected evidence privately. Factory shows only counts and states. Neither public delivery nor a held decision depends on this optional view.\n\nTen lookups over 1,000 synthetic targets open no log and use no fallback scan. The changed quick run passed 1,811 tests in 187 targets and matched 192 replays. Tier lint and guide links passed. Slower tests remain with the operator.",
       "log_sha256": "238c9220a6f3b3fc072777df2ec15c5781e964b1cf6d3252176d38ed24f24f11"
+    },
+    {
+      "change_id": "lsnpulyqpyxrkyzvyoxvlxkmwwwzvyto",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep older review gaps visible and recheck withdrawals",
+      "body": "Count open warnings from other scopes separately from current attention. Explain a damaged index and reject unrecognized filters. Verify a fresh withdrawal before reading any private evidence.\n\nFocused coverage includes a new hold after refresh, withholding, scope change, count limits and an unknown schema version. Changed quick checks passed 1,784 tests across 187 targets plus 192 replays. No slow tests or real evidence.",
+      "log_sha256": "7c6ced43c8aff22e7f8312acc3e6d53e2524a8cc396610ee373b1b9831249963"
     }
   ],
   "logs": {
@@ -3594,6 +3603,15 @@
       "lines": 48700,
       "gzip_bytes": null,
       "cutId": "ec7e34a50f5c94dc5a3d0aea3fb7565c5f11ca072015b55d623b29be4baa0637",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "7c6ced43c8aff22e7f8312acc3e6d53e2524a8cc396610ee373b1b9831249963": {
+      "url": null,
+      "bytes": 81330942,
+      "lines": 48910,
+      "gzip_bytes": null,
+      "cutId": "4b0014b3ed38d2d4be2cdc126cf4b53ea9495ec3eda2ab73f6cf31991990678e",
       "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
       "generation": 1
     }

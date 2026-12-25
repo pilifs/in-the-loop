@@ -15,6 +15,9 @@ import stat
 
 import held_results
 
+STATES = {"warning", "masked", "error", "reviewed", "approved", "check", "unresolved", "restoration eligible",
+          "published", "withdrawn", "unpublished", "resealed", "withheld", "unknown", "open", "historical", "not checked"}
+
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS coverage(
     scope TEXT PRIMARY KEY, at TEXT NOT NULL, targets INTEGER, omissions TEXT, stamp TEXT, cold INTEGER);
@@ -124,8 +127,10 @@ class Hit:
 
 def _summary(rows, workspace):
     current = [r for r in rows if r["current"] and r["scope"] == workspace]
+    older = [r for r in rows if r["current"] and r["scope"] != workspace and r["policy"] == "check"]
     return dict(observed=sorted({r["observed"] for r in current or rows}),
                 policy=sorted({r["policy"] for r in current}) or ["not checked"],
+                earlierCheck=max((r["at"] for r in older), default=None) if not current else None,
                 everObserved=sorted({r["observed"] for r in rows}),
                 delivery=sorted({r["delivery"] for r in rows}),
                 sessions=len({r["session"] for r in rows}),
@@ -170,12 +175,13 @@ def replace(db, workspace, namespace, at, observations, omissions, stamp, cold, 
             db.execute("INSERT OR REPLACE INTO links VALUES(?,?,?,?)", (tid, ids[key], hit.observed, hit.policy))
 
     grouped = defaultdict(list)
-    for row in db.execute("SELECT t.*,l.item,l.observed,l.policy FROM links l JOIN targets t ON t.id=l.target"):
+    for row in db.execute("""SELECT t.*,l.item,l.observed,l.policy,c.at FROM links l JOIN targets t ON t.id=l.target
+                             LEFT JOIN coverage c ON c.scope=t.scope"""):
         grouped[row["item"]].append(row)
     for item in db.execute("SELECT id,facts FROM items"):
         rows = grouped[item["id"]]
         facts = _summary(rows, workspace) if rows else dict(json.loads(item["facts"]), available=0,
-                                                          historical=True, policy=["not checked"])
+                                                          historical=True, policy=["not checked"], earlierCheck=None)
         result = json.dumps(facts, sort_keys=True)
         if result != item["facts"]:
             db.execute("UPDATE items SET facts=?,version=version+1 WHERE id=?", (result, item["id"]))
@@ -212,6 +218,9 @@ def for_session(db, sid, sha=None):
 
 def describe(item):
     facts = json.loads(item["facts"])
+    earlier = facts.pop("earlierCheck", None)
+    if earlier:
+        earlier = datetime.fromisoformat(earlier).isoformat()
     if not re.fullmatch("[a-z0-9][a-z0-9._-]{0,80}", item["kind"]):
         raise ValueError("bad kind")
     for key in ("first", "last"):
@@ -226,7 +235,7 @@ def describe(item):
         raise ValueError("bad report")
     due = bool(set(facts["policy"]) & {"check", "restoration eligible"})
     return dict(id=f"R{item['id']}", kind=item["kind"], first=item["first"], last=item["last"],
-                due=due, attention="open", reminder=None, **facts)
+                due=due, attention="open", reminder=None, earlierCheck=earlier, **facts)
 
 
 def read(root, *, ident=None, include_all=False, kind=None, state=None, due=False, limit=20):
@@ -249,11 +258,15 @@ def read(root, *, ident=None, include_all=False, kind=None, state=None, due=Fals
             item = describe(row)
             return dict(coverage=coverage, items=[item], count=1)
         results = []
+        earlier = 0
         for row in db.execute("SELECT * FROM items" + (" WHERE kind=?" if kind else ""), (kind,) if kind else ()):
             item = describe(row)
+            earlier += bool(item["earlierCheck"])
             states = {*item["observed"], *item["policy"], *item["delivery"], item["attention"]}
             if include_all:
                 states.update(item["everObserved"])
+                if item["earlierCheck"]:
+                    states.add("check")
             if item["historical"]:
                 states.add("historical")
             if state and state not in states:
@@ -262,4 +275,4 @@ def read(root, *, ident=None, include_all=False, kind=None, state=None, due=Fals
                 continue
             results.append(item)
         results.sort(key=lambda x: (not x["due"], x["first"], x["id"]))
-        return dict(coverage=coverage, items=results[:limit], count=len(results))
+        return dict(coverage=coverage, items=results[:limit], count=len(results), earlier=earlier)

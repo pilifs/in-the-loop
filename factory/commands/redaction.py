@@ -22,12 +22,17 @@ def _reviews(*, ident=None, **filters):
             lines.append(f"Policy or scope may be stale. Run {REFRESH}.")
         if not ident:
             lines.append(f"Review        {result['count']} matching, {len(result['items'])} shown")
+            if result["earlier"]:
+                lines.append(f"Earlier       {result['earlier']} open in older workspaces. Use --all --state check.")
         for item in result["items"]:
             status = "due" if item["due"] else item["attention"]
+            words = [status] if status != "open" else []
             if item["historical"]:
-                status += ", historical"
-            lines.append(f"{item['id']}  {item['kind']}  {status}  " + ", ".join(item["observed"]))
+                words.append("historical")
+            lines.append(f"{item['id']}  {item['kind']}  " + ", ".join(words + item["observed"]))
             if ident:
+                if item["earlierCheck"]:
+                    lines.append("Open in another workspace at " + when(item["earlierCheck"]))
                 lines += ["Policy at refresh  " + ", ".join(item["policy"]),
                           "Delivery recorded  " + ", ".join(item["delivery"]),
                           f"Seen  {when(item['first'])} to {when(item['last'])}, "
@@ -41,7 +46,9 @@ def _reviews(*, ident=None, **filters):
     except index.Missing as error:
         return Answer([str(error)], {"problem": str(error)}, code=NO)
     except Exception:
-        message = "Inventory unavailable."
+        message = ("Inventory unavailable. If damaged, restore a private backup of the review file "
+                   + index.file(ROOT).name + " in the llm-traces/review state folder before refreshing.")
+        return Answer([message], {"problem": message}, code=LATER)
     return Answer([message + " Run " + REFRESH], {"problem": message}, code=LATER)
 
 
@@ -168,6 +175,8 @@ def listing(*, all=False, kind=None, state=None, due=False, limit=20):
     """
     if limit < 1:
         return Answer(["Use a positive limit."], code=WRONG)
+    if state is not None and state not in load("review_index").STATES:
+        return Answer(["Choose a state from " + ", ".join(sorted(load("review_index").STATES))], code=WRONG)
     return _answer(include_all=all, kind=kind, state=state, due=due, limit=limit)
 
 

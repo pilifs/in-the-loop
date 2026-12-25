@@ -5,6 +5,7 @@ import io
 import json
 import os
 from pathlib import Path
+import sqlite3
 import tempfile
 import unittest
 from unittest import mock
@@ -241,3 +242,46 @@ class Inventory(unittest.TestCase):
         (self.state / "facts").mkdir()
         (self.state / "facts/publications.jsonl").write_bytes(b"")
         self.assertTrue(self.factory("show", "R1")["coverage"]["stale"])
+
+    def test_another_workspaces_older_warning_stays_findable_without_changing_the_due_count(self):
+        peer = self.root.parent / "second"
+        (peer / ".jj").mkdir(parents=True)
+        (peer / ".jj/repo").write_text(str(self.root / ".jj/repo"))
+        self.log(self.sid, text(VALUE))
+        self.command("refresh")
+        self.docs.clear()
+        with mock.patch.object(sync, "REPO", peer):
+            self.command("refresh")
+        self.assertEqual(self.factory("list", "--due")["review"]["count"], 0)
+        self.assertEqual(self.factory("list")["review"]["earlier"], 1)
+        saved, = self.factory("list", "--all", "--state", "check")["review"]["items"]
+        self.assertTrue(saved["earlierCheck"])
+        self.factory("list", "--state", "invalid", code=2)
+
+    def test_hold_and_withdrawal_after_refresh_prevent_a_context_read(self):
+        sha = self.log(self.sid, text(self.mark))
+        self.command("refresh")
+        with mock.patch.object(sync, "load_log", side_effect=AssertionError) as opened:
+            self.receipts[self.sid, "sha256:" + sha] = dict(disposition="withdrawn")
+            self.assertIn("unavailable", self.command("inspect", "R1"))
+            self.receipts.clear()
+            (self.root / "made/up").mkdir(parents=True)
+            held_results.add(self.root, "made/up", "private reason", by="fixture", sessions=[self.sid])
+            self.assertIn("unavailable", self.command("inspect", "R1"))
+            opened.assert_not_called()
+
+    def test_withheld_copy_limit_and_future_database_version(self):
+        sha = self.log(self.sid, text(self.mark) + text("someone" + "@" + "corp.test"))
+        self.command("refresh")
+        view = self.factory("list", "--all", "--limit", "1")["review"]
+        self.assertEqual((len(view["items"]), view["count"]), (1, 2))
+        self.docs[self.sid]["logs"][sha].update(withdrawn=True, withheldOccurrence="synthetic")
+        self.command("refresh")
+        with mock.patch.object(sync, "load_log", side_effect=AssertionError) as opened:
+            self.assertIn("unavailable", self.command("inspect", "R1"))
+            opened.assert_not_called()
+        with contextlib.closing(sqlite3.connect(self.path)) as db:
+            db.execute("PRAGMA user_version=500")
+        before = self.path.read_bytes()
+        self.command("refresh", code=1)
+        self.assertEqual(self.path.read_bytes(), before)

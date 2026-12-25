@@ -213,6 +213,7 @@ def inspect(services, args):
             return 0
         selections = [(item, list(index.references(db, item["id"]))) for item in (index.resolve(db, arg) for arg in args)]
     private = {index.digest(s) for hold in holds for s in hold["sessions"]}
+    withdrawn = services.traces.withdrawn_logs()
     redact = services.state.Redactor()
     for item, refs in selections:
         print(f"R{item['id']}  {item['kind']}")
@@ -221,7 +222,8 @@ def inspect(services, args):
             if len(shown) == limit:
                 break
             if (item["namespace"] != services.state.finding_key_id() or row["scope"] != index.scope(services.repo.REPO)
-                    or row["session"] in private or row["delivery"] in ("withdrawn", "withheld")):
+                    or row["session"] in private or row["delivery"] in ("withdrawn", "withheld")
+                    or (row["locator"], row["digest"]) in withdrawn or (row["locator"], row["served"]) in withdrawn):
                 missing += 1
                 continue
             try:
