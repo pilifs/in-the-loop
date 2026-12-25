@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-20T20:20:02.422Z",
-  "ended": "2026-12-25T01:55:00.538Z",
-  "duration_seconds": 365698,
+  "ended": "2026-12-25T01:59:33.802Z",
+  "duration_seconds": 365971,
   "stats": {
     "turns": 87,
-    "api_calls": 5712,
-    "tool_calls": 10542,
-    "tool_errors": 122,
+    "api_calls": 5740,
+    "tool_calls": 10593,
+    "tool_errors": 123,
     "compactions": 20,
     "peak_context_tokens": 550439,
     "usage": {
-      "input_tokens": 11211603,
-      "output_tokens": 2151308,
-      "cache_read_input_tokens": 1603067511,
+      "input_tokens": 11236544,
+      "output_tokens": 2159850,
+      "cache_read_input_tokens": 1609554944,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 5228,
-    "Bash": 5019,
+    "exec": 5256,
+    "Bash": 5042,
     "apply_patch": 69,
     "followup_task": 65,
     "sleep": 46,
@@ -390,24 +390,24 @@
     {
       "index": 20,
       "started": "2026-12-25T00:42:21.244Z",
-      "ended": "2026-12-25T01:55:00.538Z",
+      "ended": "2026-12-25T01:59:33.802Z",
       "turns": 2,
-      "api_calls": 130,
+      "api_calls": 158,
       "usage": {
-        "input_tokens": 214777,
-        "output_tokens": 39966,
-        "cache_read_input_tokens": 19435083,
+        "input_tokens": 239718,
+        "output_tokens": 48508,
+        "cache_read_input_tokens": 25922516,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 219473
+      "peak_context_tokens": 244053
     }
   ],
   "log": {
-    "sha256": "fefde6220f2a1ab37034af31ad96055931016bc82c8485a626ffa313ee83a2bf",
-    "bytes": 76456466,
-    "lines": 45331,
+    "sha256": "26fbf7a195131148fcc20453f4a6ccec3ef81b7888c1dd5267e32b8f1c2c8c6b",
+    "bytes": 76671506,
+    "lines": 45577,
     "gzip_bytes": null,
-    "cutId": "4205fb1a604fbfbafab0a222cd7176f755c570b49ba4ca393bb8ab4fc971732f",
+    "cutId": "f21638110d2f61b01336273df0c42ab9abbde9c3d7959de7cb30ff39f343dc23",
     "generation": 1,
     "stream": "01a2951c-5404-74d0-a52b-643fba13359f"
   },
@@ -1860,6 +1860,14 @@
       "summary": "Share the landing decision and replay selected writer heads",
       "body": "Both writer paths and the older checkout now share the ancestry choice. Keep the order and short circuits of the original repository reads. Compare the selected head and expected line with completed receipts, distinguishing a forwarded merge commit from one built for admission. Cover pending work, failed regeneration and take-back separately. All 145 historical decisions agreed and a stand-in matched the original checkout calls and answers in 20,000 states. All 1,394 selected quick tests passed.",
       "log_sha256": "fefde6220f2a1ab37034af31ad96055931016bc82c8485a626ffa313ee83a2bf"
+    },
+    {
+      "change_id": "zypussxpwyztxzksvtttpmrquzkuotkt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check checkout rollback calls with an in-process jj stand-in",
+      "body": "Run the checkout through a forward conflict, failed regeneration and incomplete conflict resolution. Assert the exact restore set and the current parent on rollback. These quick tests detected all six faults injected at the call sites. All 94 selected tests and 188 saved replay cases passed. Keep the real checkout tests for file preservation and concurrency.",
+      "log_sha256": "26fbf7a195131148fcc20453f4a6ccec3ef81b7888c1dd5267e32b8f1c2c8c6b"
     }
   ],
   "logs": {
@@ -3390,6 +3398,15 @@
       "lines": 45331,
       "gzip_bytes": null,
       "cutId": "4205fb1a604fbfbafab0a222cd7176f755c570b49ba4ca393bb8ab4fc971732f",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "26fbf7a195131148fcc20453f4a6ccec3ef81b7888c1dd5267e32b8f1c2c8c6b": {
+      "url": null,
+      "bytes": 76671506,
+      "lines": 45577,
+      "gzip_bytes": null,
+      "cutId": "f21638110d2f61b01336273df0c42ab9abbde9c3d7959de7cb30ff39f343dc23",
       "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
       "generation": 1
     }
