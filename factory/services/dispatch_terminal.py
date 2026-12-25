@@ -4,18 +4,29 @@ from __future__ import annotations
 from collections import Counter
 from datetime import datetime, timezone
 from functools import partial
+import shutil
+import unicodedata
 
 from factory.base.problem import Problem
 from factory.rules.pair_dispatch import MESSAGE, canonical, identity, require
 from . import dispatch_signing
 from .dispatch_files import read_file
 
-OPERATOR = "python3 -m factory.services.dispatch_terminal"
-
-
 def quoted(text):
     """Indent every line, including a trailing blank one. Do not let the body impersonate the prompt."""
-    return "\n".join("  | " + line for line in text.split("\n"))
+    budget = max(1, shutil.get_terminal_size().columns - 6)
+    output = []
+    for line in text.split("\n"):
+        start = width = 0
+        prefix = "  | "
+        for i, char in enumerate(line):
+            size = 2 if unicodedata.east_asian_width(char) in ("W", "F", "A") else 1
+            if i > start and width + size > budget:
+                output.append(prefix + line[start:i])
+                start, width, prefix = i, 0, "  + "
+            width += size
+        output.append(prefix + line[start:])
+    return "\n".join(output)
 
 
 def audience(doc):
@@ -78,14 +89,18 @@ def review(dispatch, draft, sign, *, ask=input, show=print):
     show("Proposed message\n" + quoted(doc["packet"]["message"]))
     omit = choose(doc, ask("Exclude #group or individual names, separated by spaces [none] > "))
     path = ask("Replacement message file [keep] > ")
-    edit = read_file(path, MESSAGE).decode("utf-8") if path else None
-    minutes = ask("Minutes until expiry [30] > ") or "30"
+    try:
+        edit = read_file(path, MESSAGE).decode("utf-8") if path else None
+    except UnicodeDecodeError:
+        raise Problem("the replacement message must be UTF-8") from None
+    minutes = ask("Minutes until expiry [480] > ") or "480"
     require(minutes.isascii() and minutes.isdigit() and len(minutes) <= 4 and 1 <= int(minutes) <= 1440,
             "enter 1 to 1440 minutes")
     expires = int(dispatch.clock()) + 60 * int(minutes)
     manifest = dispatch.review(draft, expires, exclude=omit, edit=edit)
     payload = canonical(manifest)
-    show("\n".join(preview(doc, manifest, dispatch.verifier.sender)))
+    lines = preview(doc, manifest, dispatch.verifier.sender)
+    show("\n".join([*lines, lines[0]]))
     phrase = f"approve {len(manifest['recipients'])}"
     if ask(f"Type {phrase} to confirm, anything else cancels > ") != phrase:
         raise Problem("cancelled before signing")
@@ -107,6 +122,8 @@ def progress(rows):
     for row in rows:
         at = datetime.fromtimestamp(row["at"]/1000, timezone.utc).isoformat() if row["at"] else "unavailable"
         lines.append(f"{row['name']}  {row['route']}  {row['state']}  {row['availability']}  {at}")
+        if row["availability"] == "open" and row["state"] not in ("read", "acknowledged"):
+            lines.append("  Delivery " + row["delivery"])
     return lines
 
 

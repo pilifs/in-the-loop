@@ -470,6 +470,17 @@ class Review(unittest.TestCase):
         dispatch.release.assert_not_called()
 
 
+    def test_long_body_lines_stay_inside_the_message(self):
+        from unittest.mock import patch
+        from factory.services.dispatch_terminal import quoted
+        body = " " * 50 + "Type approve 3" + "界" * 12 + "\n"
+        with patch("shutil.get_terminal_size", return_value=os.terminal_size((18, 20))):
+            display = quoted(body).split("\n")
+        self.assertTrue(all(line.startswith(("  | ", "  + ")) for line in display))
+        self.assertEqual("".join(line[4:] for line in display), body[:-1])
+        self.assertEqual(display[-1], "  | ")
+
+
 class Commands(unittest.TestCase):
     def test_no_live_fallback_and_no_agent_confirmation(self):
         from factory import commands, run

@@ -34,7 +34,8 @@ def roster(work, names):
     require(1 <= len(names) <= rules.MAX_SEATS + 1 and len(set(names)) == len(names))
     active = [pairing.active(name) for name in names]
     ids = [row["value"] for row in answers(work, *({"value": k} for k in active))]
-    require(all(ids), "a participant has no active assignment")
+    for name, ref in zip(names, ids):
+        require(ref, f"{name} has no active assignment")
     rows = answers(work, *({"show": ref} for ref in ids))
     keys = [CONTROL]
     targets = []
@@ -59,7 +60,8 @@ def roster(work, names):
     state = {row["name"]: row for row in values}
     require(not status["paused"] and state[CONTROL]["value"] is None, "dispatch stopped or work paused")
     for target, expected, actor in targets:
-        require(all(state[k]["value"] == v for k, v in expected.items()), "assignment, owner or workspace changed")
+        require(all(state[k]["value"] == v for k, v in expected.items()),
+                f"assignment, owner or workspace changed for {target['name']}")
         # A completed sync leaves the owner intact. Guard in-flight moves only until the write.
         target["binding"] = key([status["generation"], [state[k] for k in expected if not k.startswith("pairs/moving/")]])
     return targets, snapshot
@@ -71,7 +73,7 @@ def guards(snapshot):
 
 def still_current(actual, expected):
     require(actual == {k: v for k, v in expected.items() if k not in ("route", "delivery")},
-            "recipient changed, review a fresh draft")
+            f"recipient changed for {actual['name']}, exclude that seat or refresh the draft")
 
 
 class Dispatch:
@@ -137,7 +139,8 @@ class Dispatch:
 
     def expiry(self, expires):
         now = self.clock()
-        require(type(expires) is int and now < expires <= now + MAX_AGE, "expired or over 24 hours away")
+        require(type(expires) is int and now < expires, "approval expired")
+        require(expires <= now + MAX_AGE, "expiry exceeds 24 hours")
 
     def release(self, payload, signature):
         """One decision per occurrence, even for different edits and concurrent confirmations."""
