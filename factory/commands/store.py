@@ -223,13 +223,14 @@ def serve_pairs(*, socket):
         try:
             for sig in (signal.SIGINT, signal.SIGTERM):
                 previous[sig] = signal.signal(sig, lambda *_: stop.set())
-            pairs_provider.serve(path, lambda: pairs_read.read(ROOT), stop)
+            totals = pairs_provider.serve(path, lambda: pairs_read.read(ROOT), stop)
         finally:
             for sig, handler in previous.items():
                 signal.signal(sig, handler)
     except (ValueError, OSError, RuntimeError, database.Error):
         return Answer(["Pairs socket unavailable."], {"state": "unavailable"}, code=NO)
-    return Answer(["Pairs provider stopped."], {"state": "stopped"})
+    return Answer(["Pairs provider stopped.", " ".join(f"{k}={v}" for k, v in totals.items())],
+                  {"state": "stopped", "outcomes": totals})
 
 
 @command("store open")

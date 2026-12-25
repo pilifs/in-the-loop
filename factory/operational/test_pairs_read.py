@@ -89,7 +89,11 @@ class Guard(unittest.TestCase):
         packed = self.root / ".git/packed-refs"
         packed.write_bytes(b"# pack-refs with: peeled fully-peeled sorted\n" + many + line + b"\n")
         self.assertEqual(guard.read(self.root), (200, raw))
-        for other in (many, many + line + b"-other\n", many + line.replace(b"f", b"e", 40) + b"\n", b""):
+        with patch.object(policy.os, "pread", wraps=os.pread) as checked:
+            self.assertEqual(guard.read(self.root), (200, raw))
+            self.assertEqual(checked.call_count, 2)  # The offset alone cannot authorize a read.
+        for other in (many, many + line + b"-other\n", many + line.replace(b"f", b"e", 40) + b"\n",
+                      line + b"\n" + line + b"\n", b""):
             packed.write_bytes(other)
             self.assertEqual(guard.read(self.root), guard.WITHHELD)
 

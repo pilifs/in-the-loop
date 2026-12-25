@@ -35,6 +35,16 @@ def histories(count, *, close=False):
 
 
 class Mapping(unittest.TestCase):
+    def test_silent_assignment_and_silent_successor_are_distinct(self):
+        assigned = replace(desk.WORKER, actor=desk.W.owner)
+        cut = replace(PAIR, events=(assigned,), seq=1, bindings=(desk.W,))
+        first = pairs_board.board(cut, desk.LINE_OUTSIDE, **INFO)
+        self.assertEqual(first["rounds"][0]["seats"][0]["progress"], "assigned")
+        new = replace(cut, bindings=(replace(desk.W, owner="successor", generation=2),))
+        after = pairs_board.board(new, desk.LINE_OUTSIDE, **INFO)
+        self.assertEqual(after["rounds"][0]["seats"][0]["progress"], "unknown")
+        self.assertEqual(after["gaps"], ["current-owner-report"])
+
     def test_match_retraction_pins_and_no_text(self):
         doc = show()
         row, = doc["rounds"]
@@ -138,7 +148,7 @@ class Mapping(unittest.TestCase):
     def test_the_writer_is_asked_only_about_rounds_that_are_shown(self):
         def shown(rounds, still_open):
             cut = histories(rounds, close=True)
-            events, seq = [], 0
+            events = []
             for e in cut.events:
                 if e.kind != "PairAssigned" and int(e.member[6:]) < still_open:
                     continue

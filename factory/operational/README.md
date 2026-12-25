@@ -204,6 +204,8 @@ those records change, as with each heartbeat of a run, the follower reads them w
 
 ## Observe pairs
 
+Use the [operator runbook](pairs.md) for the approval boundary, scope, startup and recovery.
+
 `python3 factory store ingest --pairs` requests one observation of the desk alongside the writer.
 It requires a separate installation permit. An unavailable pair source cannot publish an empty success.
 With `--follow`, one isolated reader checks the work journal and writer receipts about every 15 seconds.

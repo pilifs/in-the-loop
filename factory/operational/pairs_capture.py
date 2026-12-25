@@ -40,8 +40,15 @@ def _produce(root, stamp, epoch, serial, checked):
 
 if __name__ == "__main__":
     from pathlib import Path
+    import os
+    import signal
     import sys
     try:
+        # Parent-side poll intervals also include unrelated writer work. Bound
+        # the reader itself even while the parent is occupied or has exited.
+        evidence.require(os.getsid(0) == os.getpid())
+        signal.signal(signal.SIGALRM, lambda *_: os.killpg(os.getpid(), signal.SIGKILL))
+        signal.alarm(10)
         _produce(Path(sys.argv[1]), *sys.argv[2:4], *map(int, sys.argv[4:6]))
     except Exception:
         sys.exit(1)

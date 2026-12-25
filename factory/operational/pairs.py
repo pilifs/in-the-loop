@@ -16,6 +16,7 @@ CHUNK = 9 * 1024
 MAX_PARTS = (wire.MAX_BYTES + CHUNK - 1) // CHUNK
 SCALAR = "current"
 RETIRED = b"retired:"
+FORMAT = "factory.pairs.publication/1"
 
 
 def require(ok):
@@ -61,7 +62,8 @@ def _manifest(db, cfg):
         require(policy.read(witness(cfg), 64, private=True) == key(manifest).encode())
     except policy.Denied:
         raise ValueError("invalid publication witness") from None
-    require(manifest["instance"] == database.instance(db) and manifest["contract"] == wire.CONTRACT)
+    require(manifest["instance"] == database.instance(db) and manifest["contract"] == wire.CONTRACT
+            and manifest["format"] == FORMAT)
     return manifest
 
 
@@ -71,7 +73,7 @@ def next_version(db, cfg, permit):
         old = _current(db, "pair_manifest")
         seal = key(old).encode()
         require(policy.read(witness(cfg), 72, private=True) in (seal, RETIRED + seal))
-        require(old["instance"] == database.instance(db) and old["contract"] == wire.CONTRACT)
+        require(old["instance"] == database.instance(db) and old["contract"] == wire.CONTRACT and old["format"] == FORMAT)
         if (old["binding"] == permit.stamp and old["scope"] == permit.scope and
                 type(old["serial"]) is int and 0 < old["serial"] < wire.MAX_INTEGER
                 and re.fullmatch("[a-f0-9]{32}", old["epoch"])):
@@ -103,7 +105,7 @@ def publish(db, cfg, permit, instance, payload):
     for i, off in enumerate(range(0, len(payload), CHUNK)):
         data = b64encode(payload[off:off+CHUNK]).decode()
         parts.append((f"{digest}:{i:03}", _document("pair_fragment", digest=digest, index=i, data=data)))
-    fields = dict(contract=wire.CONTRACT, instance=instance, binding=permit.stamp, scope=permit.scope,
+    fields = dict(format=FORMAT, contract=wire.CONTRACT, instance=instance, binding=permit.stamp, scope=permit.scope,
                   epoch=board["epoch"], serial=board["version"], checked=board["checkedAtMs"], expires=board["expiresAtMs"],
                   work=board["workPin"], writer=board["writerPin"], size=len(payload), count=len(parts), digest=digest)
     seal = key(dict(fields, type="pair_manifest", version=1))

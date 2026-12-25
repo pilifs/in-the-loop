@@ -1,5 +1,6 @@
 """Small private publication inputs. No subprocess or checkout-wide traversal in the reader."""
 from dataclasses import dataclass
+from functools import lru_cache
 import json
 import mmap
 import os
@@ -56,16 +57,31 @@ def replace_file(path, raw):
             tmp.unlink(missing_ok=True)
 
 
-def _packed(path, ref, limit=1 << 28):
-    """One line of packed-refs. The file grows with every ref of the repository, so map it instead of copying it."""
+@lru_cache(maxsize=8)
+def _offset(path, identity, needle):
+    """Remember only where to look in this immutable Git file. Never retain a ref or a permit."""
     fd = os.open(path, os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW)
     with os.fdopen(fd, "rb") as file:
         info = os.fstat(fd)
+        require(identity == (info.st_dev, info.st_ino, info.st_size, info.st_ctime_ns))
+        with mmap.mmap(fd, 0, access=mmap.ACCESS_READ) as rows:
+            at = rows.find(needle)
+            require(at >= 40 and rows.find(needle, at+1) < 0)
+            return at
+
+
+def _packed(path, ref, limit=1 << 28):
+    """Always read and verify the entire record. A repack invalidates the offset."""
+    fd = os.open(path, os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW)
+    with os.fdopen(fd, "rb"):
+        info = os.fstat(fd)
         require(stat.S_ISREG(info.st_mode) and 0 < info.st_size <= limit)
-        with mmap.mmap(fd, 0, access=mmap.ACCESS_READ) as rows:  # Git replaces this file and never edits it.
-            at = rows.find(b" " + ref.encode() + b"\n")
-            require(at >= 40)
-            return full_sha(rows[rows.rfind(b"\n", 0, at) + 1:at].decode("ascii"))
+        needle = b" " + ref.encode() + b"\n"
+        at = _offset(path, (info.st_dev, info.st_ino, info.st_size, info.st_ctime_ns), needle)
+        start = max(0, at-65)
+        row = os.pread(fd, at-start+len(needle), start)
+        require(row.endswith(needle) and path.lstat().st_ctime_ns == info.st_ctime_ns)
+        return full_sha(row[:-len(needle)].rsplit(b"\n", 1)[-1].decode("ascii"))
 
 
 def _directory(path):
@@ -194,5 +210,5 @@ def permit(root, cfg):
         stamp = key([doc, info.st_ino, info.st_ctime_ns, cfg.max_age_seconds, tool(), holds])
         require(path.lstat().st_ctime_ns == info.st_ctime_ns)
         return Permit(doc["scope"], doc["work"], doc["writer"], stamp)
-    except (OSError, TypeError, ValueError, RecursionError, KeyError):
+    except (OSError, TypeError, ValueError, RuntimeError, KeyError, OverflowError):
         raise Denied() from None

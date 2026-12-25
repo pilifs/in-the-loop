@@ -50,7 +50,7 @@ class Provider(unittest.TestCase):
                 yield
             finally:
                 stop.set()
-                service.result(timeout=2)
+                self.totals = service.result(timeout=2)
 
     @contextmanager
     def connected(self, request):
@@ -85,6 +85,9 @@ class Provider(unittest.TestCase):
             self.expect(GET, "503 Service Unavailable", unavailable)
             self.expect(CURL, "200 OK", BOARD)
         self.assertEqual(read.call_count, 6)
+        self.assertEqual([self.totals[k] for k in ("ok", "withheld", "unavailable")], [2, 2, 2])
+        self.assertTrue(all(type(n) is int for n in self.totals.values()))
+        self.assertGreaterEqual(self.totals["totalUs"], self.totals["maxUs"])
         self.assertFalse(self.path.exists())
 
     @cost("tool")

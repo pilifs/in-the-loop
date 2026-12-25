@@ -1,0 +1,135 @@
+# Private pairs board
+
+The board is a read-only observation of the [pairs desk](../pairs.md#read-the-advisors-overview).
+A match describes what active assignments reported. It establishes no verdict, permission to land,
+test result, watcher status or client availability. The normal desk and writer do not consult the board.
+
+## Before any live use
+
+This feature is off by default. Keep using invented data until both owners accept the
+[draft contract](../contracts/pairs_board_v1/README.md), the operator approves the audience,
+names and hold policy, and an independent review is complete. Run the following checks from the
+integration checkout. They touch only the contract fixtures. The offline checker needs jsonschema 4.
+
+```sh
+sha256sum --check factory/contracts/pairs_board_v1.sha256
+(cd factory/contracts/pairs_board_v1 && sha256sum --check SHA256SUMS && python3 -B check.py)
+```
+
+The SHA-256 of `SHA256SUMS` must match the viewer's pin,
+`7da37a617d187c494c75ede857f2c259fe2ea6beef4aa17822ea9824884096a6`.
+A mismatch stops adoption. Keep both original files intact until a new exchange has been reviewed.
+
+The reader accepts a loose writer baseline or one in a Git packed-refs file up to 256 MiB.
+For a packed baseline it remembers the byte offset keyed by file identity and reads the actual
+record at every check. A repack makes it locate the record again.
+
+* Use an integrated Linux checkout with its own `.git` directory, a checked ITL work journal,
+  the writer and the same local account and state home used for the [operational store](README.md).
+  Setup and repair are separate operator actions. Check `python3 factory store status` and the existing
+  [journal setup](../pairs.md#enable-the-shared-journal) first. Initialize a missing store only if
+  the operator has chosen to do so. Never initialize a second journal to clear an error.
+* **Audience.** The Unix socket checks for the same user. The viewer's loopback web server has
+  **no sign-in**. Other accounts on this machine can open the page. Accept that exposure explicitly
+  or leave the listener off. Never tunnel the HTTP port or expose the socket to another account.
+* **Holds.** The default `--kept strict` refuses the entire board during a pending or permanent hold.
+  With a permanent hold this can last indefinitely. Only after a separate decision about the relevance
+  of kept cases may the operator specify `--kept independent`. That setting allows kept cases to
+  coexist with a board of typed pair metadata. Pending, malformed or unverifiable decisions still
+  refuse the whole board. A change of policy or hold state requires a new observation.
+* **Names.** Only generated round, seat and phase aliases are supported. Names and revisions are
+  display hints. Never use one as a Git target. A future approved list would need explicit mappings
+  and an epoch change. Nothing copies free-form phase names, actor IDs, workspaces, reports or advice.
+
+## Authorize and start
+
+These are proposed operator steps after approval. Generate a fresh scope once per installation
+and view. Retain it out of band for both processes across restarts and rebuilds. A scope is a
+32-character lower-case hex ID. It conveys no authority.
+
+```sh
+PAIRS_SCOPE=$(python3 -c 'import secrets; print(secrets.token_hex(16))')
+PAIRS_SOCKET="$HOME/.cache/in-the-loop/pairs-provider/board.sock"
+mkdir -m 700 "$(dirname "$PAIRS_SOCKET")"
+python3 factory store pairs-access allow --audience loopback --scope "$PAIRS_SCOPE"
+python3 factory store ingest --pairs
+python3 factory store pairs
+```
+
+Use an ordinary operator terminal for the loopback permit. A separate `--audience fixture` permit
+is limited to synthetic checkout and state directories under `~/.cache/in-the-loop/`. Do not copy
+a permit or publication digest into another installation. Each grant invalidates the old grant.
+The command writes a private setting next to the database. It starts no process.
+
+Start the following in **separate terminals**, setting the same socket path. If a follower already
+runs, arrange for that owner to add `--pairs` or declare `"pairs"` alongside the existing
+`sources` in `.itl/operational-store.toml` and restart it. Keep all its other requested sources.
+Only one ingester can run at a time.
+
+```sh
+python3 factory store ingest --pairs --follow
+python3 factory store serve-pairs --socket "$PAIRS_SOCKET"
+```
+
+The directory must be dedicated, outside the store and checkout, with no symlink in the path.
+Use an absolute path of at most 107 filesystem bytes. The listener creates a 0600 socket and a
+reserved hard link, `.pairs-provider.sock`. Leave both in place after a crash for the next start.
+A conflicting listener or unrelated file requires investigation. Never remove it automatically.
+
+Start the separate viewer in its own directory with the identical `PAIRS_SOCKET`, `PAIRS_SCOPE`
+and a free loopback port. The viewer owner controls this step. Its live command rebuilds the viewer,
+so use a separate copy if another viewer already runs. Never use fixture mode to check a live socket.
+
+## Check, refuse and recover
+
+```sh
+python3 factory store pairs
+curl --max-time 2 --silent --show-error --output /dev/null --dump-header - \
+  --unix-socket "$PAIRS_SOCKET" http://pairs/v1/pairs
+python3 factory store pairs-access deny
+python3 factory store pairs
+```
+
+The first command prints the permitted scope, epoch, version, UTC millisecond timestamps, `workPin`
+and `writerPin`. Compare both pins against **Source pins** in a round's details on the visible page.
+Compare the same epoch and version. If publication intervenes, check again. A writer-only change can
+move integration independently of the work journal. A missing writer can leave verified work visible
+as partial. `store pairs --json` returns the complete guarded document. Do not log its contents.
+
+Denial takes effect on the next guarded request. An already open page learns of it at the next
+poll. A healthy visible page polls about every 15 seconds. Hidden pages clear. A 403 shows Withheld.
+A missing, failed or expired observation returns 503 and shows Unavailable. Both responses clear
+the former display. A stopped provider has the same visible effect as unavailability. Retry waits
+grow to 60 seconds. The page also clears locally at expiry, including while waiting on a request.
+
+To restore permission, repeat the `allow` command with the **saved** scope and approved hold setting.
+Wait for the next follower observation or, if it is stopped, run `python3 factory store ingest --pairs`.
+Check `python3 factory store pairs` again. A service restart alone cannot restore permission or
+publish a new version. Stop the provider with Ctrl-C or SIGTERM and the foreground follower with
+Ctrl-C. The viewer is separate. Refuse access first when decommissioning.
+On a normal stop the provider prints aggregate counts, response bytes and elapsed microseconds.
+It keeps no request details and never logs a board.
+
+## Freshness and limits
+
+The follower targets a new observation every 15 seconds. Its single child has ten seconds to read the desk
+inputs without a store writer handle. A completed observation can wait for other work until it is
+25 seconds old. A failed capture gets one early retry after about two seconds. The owner publishes
+a complete version in one SQLite transaction,
+with an independent digest to reject a database-only rollback. Never restore a prior permit or
+digest together with old data. After restoring a backup keep the viewer disconnected, issue a new
+grant and [rebuild](README.md#recover-and-verify) before serving. Do not resurrect a retired epoch.
+
+Validity starts before source verification and lasts at most 60 seconds, bounded by the configured
+age. A future observation or one with fewer than 20 seconds remaining is unavailable. Use the
+default 60 seconds for service. A setting below 35 seconds leaves a gap between normal refreshes.
+A stale or unreadable
+work journal cannot establish an empty board. The provider includes all open rounds then up to
+eight recent closures. It refuses overflow above 64 open rounds, 12 seats or 48 actions per round,
+999999 per count or 262144 bytes in total. Reusing seat names cannot bypass the seat limit.
+Running the desk by hand and repairing a source remain separate operations.
+
+The child checks writer receipts only for rounds that can appear. It still reads the work journal
+from the beginning for each observation. A long history can exhaust the ten-second budget, especially
+under load. Repeated 503 responses with a healthy source merit a check of refresh cost and journal size.
+Do not discard older events to speed up this view.

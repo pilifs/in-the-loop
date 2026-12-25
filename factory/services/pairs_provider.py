@@ -9,7 +9,7 @@ import re
 import socket
 import stat
 import struct
-from threading import BoundedSemaphore, Event
+from threading import BoundedSemaphore, Event, Lock
 import time
 
 
@@ -150,7 +150,23 @@ def _send(client, status, body):
     client.sendall(response.encode("ascii") + body)
 
 
-def _handle(client, read, started, capacity):
+class _Outcomes:
+    """No per-client records. A slow log sink cannot hold a request or admission slot."""
+    def __init__(self):
+        self.lock = Lock()
+        self.totals = dict(ok=0, withheld=0, unavailable=0, disconnected=0, busy=0, bytes=0, totalUs=0, maxUs=0)
+
+    def record(self, started, outcome, size=0):
+        elapsed = round((time.monotonic() - started) * 1_000_000)
+        with self.lock:
+            self.totals[outcome] += 1
+            self.totals["bytes"] += size
+            self.totals["totalUs"] += elapsed
+            self.totals["maxUs"] = max(self.totals["maxUs"], elapsed)
+
+
+def _handle(client, read, started, capacity, outcomes):
+    outcome, size = "disconnected", 0
     try:
         with client:
             status, body = _answer(client, read, started)
@@ -158,9 +174,12 @@ def _handle(client, read, started, capacity):
             if remaining > 0:
                 client.settimeout(remaining)
                 _send(client, status, body)
+                outcome = {200: "ok", 403: "withheld", 503: "unavailable"}[status]
+                size = len(body)
     except OSError:
         pass  # Empty connection, timeout or disconnect. Never log a request or an exception.
     finally:
+        outcomes.record(started, outcome, size)
         capacity.release()
 
 
@@ -176,9 +195,10 @@ def _busy(client):
             pass
 
 
-def serve(path: Path, read: _GUARD, stop: Event) -> None:
+def serve(path: Path, read: _GUARD, stop: Event) -> dict:
     """Serve until stopped. The bounded reader returns verified bytes after closing its snapshot."""
     capacity = BoundedSemaphore(_CLIENTS)
+    outcomes = _Outcomes()
     try:
         with _listen(path) as listener, ThreadPoolExecutor(max_workers=_CLIENTS) as pool:
             while not stop.is_set():
@@ -186,9 +206,14 @@ def serve(path: Path, read: _GUARD, stop: Event) -> None:
                     client, _ = listener.accept()
                 except (TimeoutError, ConnectionAbortedError):
                     continue
-                if capacity.acquire(blocking=False):
-                    pool.submit(_handle, client, read, time.monotonic(), capacity)
+                started = time.monotonic()
+                # A caller can consume Content-Length and reconnect just before
+                # its previous worker releases the slot. Allow that handoff.
+                if capacity.acquire(timeout=0.015):
+                    pool.submit(_handle, client, read, started, capacity, outcomes)
                 else:
                     _busy(client)
+                    outcomes.record(started, "busy")
+        return outcomes.totals
     except (OSError, ValueError, RuntimeError):
         raise ValueError("pairs-socket-unavailable") from None

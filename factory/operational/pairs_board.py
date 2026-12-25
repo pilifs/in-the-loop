@@ -56,6 +56,11 @@ def _owned(journal):
                 state = e.state if e.state in ("working", "testing") else "unknown"
                 e = replace(e, state=state, phase="", base="", revision="", report=False)
         events.append(e)
+    # A silent original assignment is known. A silent replacement is not a
+    # fresh assignment event and has not reported anything about that work.
+    for member, assigned in assignments.items():
+        if assigned.actor and assigned.actor != owners.get(member):
+            reporters.setdefault(member, assigned.actor)
     return replace(journal, events=tuple(events)), owners, closed, last_boundary, reporters
 
 

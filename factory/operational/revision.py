@@ -41,6 +41,7 @@ def _git(root, *args):
 def _code(root, tip, files=FILES):
     if root / ".git" != Path(_git(root, "rev-parse", "--path-format=absolute", "--git-common-dir").strip()):
         raise database.Error("integrated-checkout-required")
+
     def relevant(name):
         return not (Path(name).name.startswith("test_") or
                     name.startswith("factory/operational/pairs") and PAIR_FILES[1] not in files)
@@ -61,6 +62,14 @@ def _code(root, tip, files=FILES):
     return local
 
 
+def _itl():
+    from .pairs_policy import Denied, tool
+    try:
+        return tool()
+    except (Denied, OSError, TypeError, ValueError, RuntimeError):
+        return "unavailable"
+
+
 class Code:
     def __init__(self, root, *, local=False, briefing=False, pairs=False):
         self.root = root
@@ -70,18 +79,15 @@ class Code:
             self.paths += BRIEFING_FILES
         self.itl = None
         if pairs:
-            from .pairs_policy import tool
             self.paths += PAIR_FILES
-            self.itl = tool()
+            self.itl = _itl()
         self.files = _code(root, self.revision, self.paths)
         self.checked = time.monotonic()
 
     def verify(self, *, force=False):
         if force or time.monotonic() - self.checked >= 1:
-            if self.itl:
-                from .pairs_policy import tool
-                if tool() != self.itl:
-                    raise database.Error("restart-required")
+            if self.itl and _itl() != self.itl:
+                raise database.Error("restart-required")
             if _code(self.root, _git(self.root, "rev-parse", LINE).strip(), self.paths) != self.files:
                 raise database.Error("restart-required")
             self.checked = time.monotonic()

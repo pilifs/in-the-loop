@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T20:50:56.625Z",
-  "ended": "2026-12-25T17:05:41.203Z",
-  "duration_seconds": 159285,
+  "ended": "2026-12-25T17:17:40.103Z",
+  "duration_seconds": 160003,
   "stats": {
     "turns": 33,
-    "api_calls": 2007,
-    "tool_calls": 3299,
-    "tool_errors": 51,
+    "api_calls": 2063,
+    "tool_calls": 3413,
+    "tool_errors": 53,
     "compactions": 6,
     "peak_context_tokens": 550035,
     "usage": {
-      "input_tokens": 3202685,
-      "output_tokens": 602364,
-      "cache_read_input_tokens": 498661870,
+      "input_tokens": 3267354,
+      "output_tokens": 626463,
+      "cache_read_input_tokens": 516992299,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1676,
-    "Bash": 1343,
-    "apply_patch": 111,
+    "exec": 1732,
+    "Bash": 1396,
+    "apply_patch": 116,
     "followup_task": 71,
     "send_message": 68,
     "spawn_agent": 16,
@@ -66,7 +66,10 @@
     "~/code/in-the-loop-factory-views/factory/operational/maintenance.py",
     "~/code/in-the-loop-factory-views/factory/operational/observe.py",
     "~/code/in-the-loop-factory-views/factory/operational/open_jobs.py",
+    "~/code/in-the-loop-factory-views/factory/operational/pairs.md",
     "~/code/in-the-loop-factory-views/factory/operational/pairs.py",
+    "~/code/in-the-loop-factory-views/factory/operational/pairs_board.py",
+    "~/code/in-the-loop-factory-views/factory/operational/pairs_capture.py",
     "~/code/in-the-loop-factory-views/factory/operational/pairs_policy.py",
     "~/code/in-the-loop-factory-views/factory/operational/pairs_read.py",
     "~/code/in-the-loop-factory-views/factory/operational/project.py",
@@ -81,14 +84,18 @@
     "~/code/in-the-loop-factory-views/factory/operational/test_maintenance.py",
     "~/code/in-the-loop-factory-views/factory/operational/test_observe.py",
     "~/code/in-the-loop-factory-views/factory/operational/test_open_jobs.py",
+    "~/code/in-the-loop-factory-views/factory/operational/test_pairs_board.py",
+    "~/code/in-the-loop-factory-views/factory/operational/test_pairs_read.py",
     "~/code/in-the-loop-factory-views/factory/operational/test_store.py",
     "~/code/in-the-loop-factory-views/factory/operational/test_throttle.py",
     "~/code/in-the-loop-factory-views/factory/operational/wake.py",
     "~/code/in-the-loop-factory-views/factory/pairs.md",
     "~/code/in-the-loop-factory-views/factory/run.py",
     "~/code/in-the-loop-factory-views/factory/services/job_cache.py",
+    "~/code/in-the-loop-factory-views/factory/services/pairs_provider.py",
     "~/code/in-the-loop-factory-views/factory/test_commands.py",
     "~/code/in-the-loop-factory-views/factory/test_job_cache.py",
+    "~/code/in-the-loop-factory-views/factory/test_pairs_provider.py",
     "~/code/in-the-loop-factory-views/factory/test_run.py",
     "~/code/in-the-loop-factory-views/factory/words.py",
     "~/code/in-the-loop-factory-views/jobs/job_report.py",
@@ -219,24 +226,24 @@
     {
       "index": 6,
       "started": "2026-12-25T14:03:46.136Z",
-      "ended": "2026-12-25T17:05:41.203Z",
+      "ended": "2026-12-25T17:17:40.103Z",
       "turns": 3,
-      "api_calls": 204,
+      "api_calls": 260,
       "usage": {
-        "input_tokens": 290433,
-        "output_tokens": 62517,
-        "cache_read_input_tokens": 32126164,
+        "input_tokens": 355102,
+        "output_tokens": 86616,
+        "cache_read_input_tokens": 50456593,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 294471
+      "peak_context_tokens": 358502
     }
   ],
   "log": {
-    "sha256": "95fbb41415283b1b5dda908bfc6ff1c312144f393e0a7813cc9d02647c112b9f",
-    "bytes": 21088112,
-    "lines": 15833,
+    "sha256": "64493f78200a625dd743b3de06282bf917c8622f9ebdf0066688675aaab35570",
+    "bytes": 21627315,
+    "lines": 16321,
     "gzip_bytes": null,
-    "cutId": "512984e1c4a78a109d0bfe759625ad8060f09c21defc442cf873885c5cba54bf",
+    "cutId": "365be18410e113dfd7c35a9a27ae45ad332a2bd48addfaa4f98358c8c176d252",
     "generation": 1,
     "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f"
   },
@@ -593,6 +600,14 @@
       "summary": "Serve one guarded pairs request over a private Unix socket",
       "body": "Use a foreground same-user listener in a dedicated directory. Bind and publish a mode-0600 socket under a directory lock, recognize the listener after a crash and leave unrelated objects alone. Bound each connection and return only fixed failures or the validated board. The listener cannot trigger ingestion. Quick selection passed 1,810 tests and 192 replays. No slow tests ran.",
       "log_sha256": "95fbb41415283b1b5dda908bfc6ff1c312144f393e0a7813cc9d02647c112b9f"
+    },
+    {
+      "change_id": "sxlnvtroupszzyyuzqokqxlkporxqukk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Document and exercise the private pairs provider end to end",
+      "body": "Add the operator runbook and fixed aggregate timing and outcome counts. Read the packed baseline anew at a checked offset, let a busy socket finish releasing a slot, and distinguish an original assignment from a silent replacement. Bound the isolated source process even while the ingester is occupied. Include both reviewer follow-ups for the storage and receipt lookups. The actual viewer on invented data cleared on denial and expiry, followed writer-only movement, and recovered in the same tab after a forced provider exit. The quick series passed 1,854 tests and 192 replays. The 1,585 deferred entries and extended history remain for the user.",
+      "log_sha256": "64493f78200a625dd743b3de06282bf917c8622f9ebdf0066688675aaab35570"
     }
   ],
   "logs": {
@@ -926,6 +941,15 @@
       "lines": 15833,
       "gzip_bytes": null,
       "cutId": "512984e1c4a78a109d0bfe759625ad8060f09c21defc442cf873885c5cba54bf",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
+    "64493f78200a625dd743b3de06282bf917c8622f9ebdf0066688675aaab35570": {
+      "url": null,
+      "bytes": 21627315,
+      "lines": 16321,
+      "gzip_bytes": null,
+      "cutId": "365be18410e113dfd7c35a9a27ae45ad332a2bd48addfaa4f98358c8c176d252",
       "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
       "generation": 1
     }
