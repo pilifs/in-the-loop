@@ -110,6 +110,7 @@ class OlderLayout(unittest.TestCase):
     def test_an_older_layout_run_keeps_the_statistics_the_checker_printed_and_fails_without_them(self):
         printed = {"target": "A#b", "verdict": "verified", "proof": "1 properties proved",
                    "search": {"engine": "native", "native": {"paths": 3, "cycles": [146097]}}, "stated": {"search": "no check"}}
+        printed["pair"] = {"target": "Pair#agree", "search": printed["search"]}  # the same search again, no second check
 
         def run(logs, search={"engine": "native", "native": {"paths": 3}}, work=True, change=lambda record: None):
             """One run of 123. build.py's record has the counts without the lists, the attempt's logs have what was printed."""
@@ -208,8 +209,13 @@ class Compare(unittest.TestCase):
                                "observations": [{"target": "A#b", "verdict": "verified", "proof": "1 properties proved", "search": search, "work": "w"}]}}
 
         partly = record(search)
+        # A pair of versions repeats its search under `pair`. That is no second check, and can't stand in for a silent one.
+        partly["record"]["observations"][0]["pair"] = {"target": "Pair#agree", "search": search}
         partly["record"]["observations"].append({"target": "A#c", "verdict": "verified", "search": None})
+        paired = record(search)
+        paired["record"]["observations"][0]["pair"] = {"target": "Pair#agree", "search": search}
         runs = (("same verdict, with statistics", "established", record(search), 0, [], []),
+                ("same verdict, a pair of versions", "established", paired, 0, [], []),
                 ("same verdict, no record of the checker", "established", None, 1, [], ["example"]),
                 ("same verdict, a record without the search", "established", record(None), 1, [], ["example"]),
                 ("same verdict, a search without the engine's own counts", "established", record({"engine": "native", "seconds": 0.1}), 1, [], ["example"]),
@@ -300,6 +306,10 @@ class Compare(unittest.TestCase):
                 self.assertEqual(again.queued(REVISION), [f"a: 5 rows, 4 in the queue; 1 on {REVISION[:12]}; 1 wait for briefs; neither, or not in the queue: 3, 4, 5",
                                                           "b: not in the queue, 1 rows to come", "c: not in the queue, 0 rows to come"])
                 self.assertIn("0 on no revision; 1 wait for briefs; neither, or not in the queue: 1, 3, 4, 5", again.queued()[0])
+                # A later submission that names only its own rows takes the earlier ones out of the batch. Their jobs stay.
+                put("verification/batches/a.json", {"rows": {"1": {"current": "j1"}, "2": {"current": "j2"}}, "withdrawn": ["1"]})
+                self.assertEqual(again.queued(REVISION)[0], f"a: 5 rows, 1 in the queue; 0 on {REVISION[:12]}; 1 wait for briefs; "
+                                                            "neither, or not in the queue: 3, 4, 5; WITHDRAWN by a submission that left them out: 1")
 
     def test_a_job_runs_again_only_for_the_answers_that_still_rest_on_it(self):
         with tempfile.TemporaryDirectory() as directory:

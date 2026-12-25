@@ -95,14 +95,20 @@ def compare(before: dict, after: dict | None) -> dict:
     return {**row, "same": then == now}
 
 
+def searched(check: dict) -> dict:
+    return {k: check.get(k) for k in ("target", "verdict", "proof", "search")}
+
+
 def searches(said) -> list[dict]:
-    """Every check in the checker's own output, however deep, with what it says of its search: a row a check."""
+    """Every check in what a command printed, however deep, with what it says of its search: a row a check. Nothing
+    below a check is another one: a pair of versions repeats its own search under `pair`."""
     if isinstance(said, list):
         return [row for item in said for row in searches(item)]
     if not isinstance(said, dict):
         return []
-    own = [{k: said.get(k) for k in ("target", "verdict", "proof", "search")}] if isinstance(said.get("search"), dict) else []
-    return own + [row for key, value in said.items() if key != "search" for row in searches(value)]
+    if isinstance(said.get("search"), dict):
+        return [searched(said)]
+    return [row for value in said.values() for row in searches(value)]
 
 
 def counted(rows: list[dict]) -> list[dict] | None:
@@ -117,10 +123,9 @@ def statistics(attempt: Path) -> list[dict] | None:
     try:
         said = json.loads((attempt / "records/verifier.json").read_text())
         records = [said["record"]] if "record" in said else said["records"]
-        rows = [{**row, "checker": {k: (r.get("identities") or {}).get(k) for k in ("jvmcontract", "commit", "libTree")}}
-                for r in records for row in searches(r["observations"])]
-        # A check that says nothing of its search leaves the task without statistics, whatever the others say.
-        return counted(rows) if len(rows) >= sum(len(r["observations"]) for r in records) else None
+        # A row an observation: one that says nothing of its search leaves the task without statistics, whatever the others say.
+        return counted([{**searched(o), "checker": {k: (r.get("identities") or {}).get(k) for k in ("jvmcontract", "commit", "libTree")}}
+                        for r in records for o in r["observations"]])
     except (OSError, ValueError, KeyError, TypeError, AttributeError):
         return None
 
@@ -414,7 +419,8 @@ def single(job: str) -> dict:
 
 def queued(revision: str | None = None) -> list[str]:
     """A line a batch, from its map and the job each row has now: how many rows are in the queue, how many of their jobs
-    run on REVISION, how many still wait for briefs, and the rows that do neither or that the map lacks. Reading only."""
+    run on REVISION, how many still wait for briefs, and the rows that do neither, that the map lacks, or that a later
+    submission left out (the map lists those as withdrawn and keeps their jobs). Reading only."""
     lines = []
     for document in (manifest(""), beside(""), layout("")):
         name, rows = document["batch"], [r["row"] for r in document["rows"]]
@@ -422,15 +428,18 @@ def queued(revision: str | None = None) -> list[str]:
         if not at.is_file():
             lines.append(f"{name}: not in the queue, {len(rows)} rows to come")
             continue
-        has = json.loads(at.read_text())["rows"]
+        map_ = json.loads(at.read_text())
+        has, gone = map_["rows"], [r for r in rows if r in (map_.get("withdrawn") or [])]
         on, waiting, other = [], [], []
         for row in rows:
-            job = next(ROOT.glob(f"verification/jobs/**/{has[row]['current']}.json"), None) if row in has else None
+            job = next(ROOT.glob(f"verification/jobs/**/{has[row]['current']}.json"), None) if row in has and row not in gone else None
             said = json.loads(job.read_text()) if job else {}
             source = (said.get("source") or {}).get("revision") or said.get("revision")
             (on if revision and source == revision else waiting if "afterBriefs" in (said.get("links") or {}) else other).append(row)
-        lines.append(f"{name}: {len(rows)} rows, {len(has)} in the queue; {len(on)} on {(revision or 'no revision')[:12]}; {len(waiting)} wait for briefs"
-                     + (f"; neither, or not in the queue: {', '.join(other)}" if other else ""))
+        other = [r for r in other if r not in gone]
+        lines.append(f"{name}: {len(rows)} rows, {len(has) - len(gone)} in the queue; {len(on)} on {(revision or 'no revision')[:12]}; {len(waiting)} wait for briefs"
+                     + (f"; neither, or not in the queue: {', '.join(other)}" if other else "")
+                     + (f"; WITHDRAWN by a submission that left them out: {', '.join(gone)}" if gone else ""))
     return lines
 
 

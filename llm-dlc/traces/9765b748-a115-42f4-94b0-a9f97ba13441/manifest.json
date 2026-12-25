@@ -12,53 +12,56 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-25T19:15:54.097Z",
-  "ended": "2026-12-25T20:13:14.754Z",
-  "duration_seconds": 3441,
+  "ended": "2026-12-25T20:20:07.761Z",
+  "duration_seconds": 3854,
   "stats": {
-    "turns": 5,
-    "api_calls": 125,
-    "tool_calls": 131,
+    "turns": 7,
+    "api_calls": 137,
+    "tool_calls": 142,
     "tool_errors": 2,
     "compactions": 0,
-    "peak_context_tokens": 401897,
+    "peak_context_tokens": 421993,
     "usage": {
-      "input_tokens": 250,
-      "output_tokens": 137768,
-      "cache_read_input_tokens": 30690930,
-      "cache_creation_input_tokens": 379087
+      "input_tokens": 278,
+      "output_tokens": 148513,
+      "cache_read_input_tokens": 35614930,
+      "cache_creation_input_tokens": 398369
     }
   },
   "tools": {
-    "Bash": 122,
-    "Read": 7,
-    "Write": 2
+    "Bash": 130,
+    "Read": 8,
+    "Write": 3,
+    "Edit": 1
   },
   "files_touched": [
     "~/.cache/in-the-loop/reports/prf-1-commands-for-window-0.md",
-    "~/.cache/in-the-loop/reports/prf-1-prf.md"
+    "~/.cache/in-the-loop/reports/prf-1-prf.md",
+    "~/.claude/projects/-home-user-code-in-the-loop/memory/MEMORY.md",
+    "~/.claude/projects/-home-user-code-in-the-loop/memory/prf-1-older-proofs.md"
   ],
   "context_windows": [
     {
       "index": 0,
       "started": "2026-12-25T19:15:54.097Z",
-      "ended": "2026-12-25T20:13:14.754Z",
-      "turns": 5,
-      "api_calls": 125,
+      "ended": "2026-12-25T20:20:07.761Z",
+      "turns": 7,
+      "api_calls": 137,
       "usage": {
-        "input_tokens": 250,
-        "output_tokens": 137768,
-        "cache_read_input_tokens": 30690930,
-        "cache_creation_input_tokens": 379087
+        "input_tokens": 278,
+        "output_tokens": 148513,
+        "cache_read_input_tokens": 35614930,
+        "cache_creation_input_tokens": 398369
       },
-      "peak_context_tokens": 401897
+      "peak_context_tokens": 421993
     }
   ],
   "log": {
-    "sha256": "82ea97cb3d8fa3ebe4fc45f8999bab9f8bbebbcc8731d94280186449ba769eea",
-    "bytes": 1059865,
-    "lines": 953,
+    "sha256": "27288f3ac4ce202883afa4f8bfa409c9f06a912e50027d0d635b3fb36cb302c6",
+    "bytes": 1133369,
+    "lines": 1043,
     "gzip_bytes": null,
-    "cutId": "c3722251410d570680e2797a789d4a39e7944648aa151f1ec4a5d68829a73485",
+    "cutId": "dd45a48ef62bbd59828a0f4efa7ca229d3e07593caae541677077ebdae1aa4d8",
     "generation": 1,
     "stream": "9765b748-a115-42f4-94b0-a9f97ba13441"
   },
@@ -87,6 +90,14 @@
       "summary": "Fix the review's faults in the statistics of rechecked proofs",
       "body": "The reviewer pr-r found four things in d74b888b7e35. The cache decorator of fixed() had moved onto the new statistics(), so the selection asked Git twice a receipt and a path's statistics could be answered from memory: it is back on fixed(). Statistics now count only if every check says what its own engine did (search.native, not empty), and a task with one check that says nothing has none. single JOB says that a job is missing instead of ending in a traceback. The test of a failed build writes the checker's record, so that the build alone fails it.\n\nThe larger one: for an example of the older layout build.py writes its record through checker_output.py, which leaves out every count that is a list. A timestamp's cycles, proof-01's rule that proved a false claim in the review, is such a list. run NNN now reads the statistics as the checker printed them, from the logs of the job's attempt under VERIFY_WORKDIR, puts them into the report and exits 1 when the record names a search (its own or a property's, as for 149) and no log has the counts. The stored results under examples/ and build.py are untouched. The effect and joint runs (170 to 172, 190 to 195) stay without: their commands print none.\n\nTests: 12 unit tests in test_again.py, quick run of the series from f097e1fe6553 504ca788a2a142fb8e27e53ee0443e6e clean, 4 of 4 targets and 197 replays. No slower test ran. No checker ran: the log layout is read from build.py (stage, attempt_directory) and tried on made-up logs only. Round prf-1, worker PRF.",
       "log_sha256": "82ea97cb3d8fa3ebe4fc45f8999bab9f8bbebbcc8731d94280186449ba769eea"
+    },
+    {
+      "change_id": "srolnsqvsznrmqskrqooxolvsxzsrqnq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Count a pair of versions once and show rows a submission withdrew",
+      "body": "The reviewer pr-r found two things in 97f877b97b18. The checker repeats the search of a pair of versions under pair, so every equivalence task got its statistics twice, and the second copy could stand in for a check that said nothing: the count of rows was compared with the count of observations. A task's statistics are now one row an observation, each held to its own counts, and the reader of a command's output stops at a check. On the 299 stored receipts that gives one row for each of the 297 that have the checker's record.\n\nagain.py queued read only the rows of a batch's map. A submission that names only its own portion makes the queue list the earlier rows as withdrawn while keeping them among the rows, so the count still said that all ran on the revision. Withdrawn rows are now left out of the counts and named.\n\nTests: 12 unit tests in test_again.py, quick run of the series from f097e1fe6553 clean, 4 of 4 targets and 197 replays. No slower test ran, no checker ran. Round prf-1, worker PRF.",
+      "log_sha256": "27288f3ac4ce202883afa4f8bfa409c9f06a912e50027d0d635b3fb36cb302c6"
     }
   ],
   "logs": {
@@ -114,6 +125,15 @@
       "lines": 953,
       "gzip_bytes": null,
       "cutId": "c3722251410d570680e2797a789d4a39e7944648aa151f1ec4a5d68829a73485",
+      "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
+      "generation": 1
+    },
+    "27288f3ac4ce202883afa4f8bfa409c9f06a912e50027d0d635b3fb36cb302c6": {
+      "url": null,
+      "bytes": 1133369,
+      "lines": 1043,
+      "gzip_bytes": null,
+      "cutId": "dd45a48ef62bbd59828a0f4efa7ca229d3e07593caae541677077ebdae1aa4d8",
       "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
       "generation": 1
     }
