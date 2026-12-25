@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T09:18:20.560Z",
-  "ended": "2026-12-25T19:42:46.839Z",
-  "duration_seconds": 210266,
+  "ended": "2026-12-25T19:45:03.250Z",
+  "duration_seconds": 210403,
   "stats": {
     "turns": 29,
-    "api_calls": 4827,
-    "tool_calls": 10146,
-    "tool_errors": 125,
+    "api_calls": 4842,
+    "tool_calls": 10172,
+    "tool_errors": 126,
     "compactions": 10,
     "peak_context_tokens": 550314,
     "usage": {
-      "input_tokens": 5667640,
-      "output_tokens": 1512005,
-      "cache_read_input_tokens": 1335457510,
+      "input_tokens": 5675679,
+      "output_tokens": 1516055,
+      "cache_read_input_tokens": 1339510713,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 5060,
-    "exec": 4592,
-    "apply_patch": 295,
+    "Bash": 5069,
+    "exec": 4607,
+    "apply_patch": 297,
     "sleep": 184,
     "send_message_to_user_async": 14,
     "request_user_input_async": 1
@@ -274,8 +274,10 @@
     "~/code/in-the-loop-u33-keeper/llm-dlc/README.md",
     "~/code/in-the-loop-u33-keeper/llm-dlc/durable-briefs.md",
     "~/code/in-the-loop-u33-keeper/llm-dlc/loops/itl-test-strategy-1-results.md",
+    "~/code/in-the-loop-u33-keeper/llm-dlc/loops/itl-test-strategy-2-results.md",
     "~/code/in-the-loop-u33-keeper/llm-dlc/loops/review-agent-template.md",
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/README.md",
+    "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/esc-73221f6cd91d47faa80456236431a888.json",
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/esc-9248288247824aef8feceefd20471776.json",
     "~/code/in-the-loop-u33-keeper/llm-dlc/tools/test_review_phase.py",
     "~/code/in-the-loop-u33-keeper/replays/setups/component.py",
@@ -425,24 +427,24 @@
     {
       "index": 10,
       "started": "2026-12-25T18:39:35.079Z",
-      "ended": "2026-12-25T19:42:46.839Z",
+      "ended": "2026-12-25T19:45:03.250Z",
       "turns": 2,
-      "api_calls": 192,
+      "api_calls": 207,
       "usage": {
-        "input_tokens": 258794,
-        "output_tokens": 67005,
-        "cache_read_input_tokens": 32980611,
+        "input_tokens": 266833,
+        "output_tokens": 71055,
+        "cache_read_input_tokens": 37033814,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 266886
+      "peak_context_tokens": 274764
     }
   ],
   "log": {
-    "sha256": "952a790e5bb8e8b24747e141a4d29323ade9b30200f7721fe4dad069873073a6",
-    "bytes": 47210310,
-    "lines": 39663,
+    "sha256": "4bd4112e950d10108a68d16effbda1d20639cee78d68872ddc45c5ea089df83c",
+    "bytes": 47283134,
+    "lines": 39786,
     "gzip_bytes": null,
-    "cutId": "4b02d24fe622187656d2589824721ad890acd1b0e67e98d25ef9b7b5c65bfc72",
+    "cutId": "24abae3d4397efb4d2ce24c7f2612e1a9ec093b309120fbc85d0c30ce57c048d",
     "generation": 1,
     "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e"
   },
@@ -1183,6 +1185,14 @@
       "summary": "Check every cited escape against the same record requirements",
       "body": "Accept Markdown and punctuation around record IDs in a review. Flag conflicting dispositions, malformed IDs and incomplete records for reconciliation. Share the small record reader with the test tools while keeping the queue independent of them. Run 4bbcc01230454261bfd929a45b3c1464 passed 1738 quick tests and 197 saved cases. All nine targeted review and lookup tests passed. No slow suites ran.",
       "log_sha256": "952a790e5bb8e8b24747e141a4d29323ade9b30200f7721fe4dad069873073a6"
+    },
+    {
+      "change_id": "zktvznnnwuzqrssnskoxszxwrxtlwswt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Document the handoff checks and separate a pre-existing failure",
+      "body": "Record the two brief formats, the isolated pair and the lookup costs. Preserve the unrelated Rust action inventory failure reported during review as pre-existing. The quick selector omitted that test. Series run 44ae128e48cb4dc09d9e960b6a429aac from 98e7268abd4b passed 1772 tests, including all nine new tests, and 197 saved cases. Replay review found no differences. Guide links, the register and retired names passed. No slow suites ran.",
+      "log_sha256": "4bd4112e950d10108a68d16effbda1d20639cee78d68872ddc45c5ea089df83c"
     }
   ],
   "logs": {
@@ -1939,6 +1949,15 @@
       "lines": 39663,
       "gzip_bytes": null,
       "cutId": "4b02d24fe622187656d2589824721ad890acd1b0e67e98d25ef9b7b5c65bfc72",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
+    "4bd4112e950d10108a68d16effbda1d20639cee78d68872ddc45c5ea089df83c": {
+      "url": null,
+      "bytes": 47283134,
+      "lines": 39786,
+      "gzip_bytes": null,
+      "cutId": "24abae3d4397efb4d2ce24c7f2612e1a9ec093b309120fbc85d0c30ce57c048d",
       "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
       "generation": 1
     }
