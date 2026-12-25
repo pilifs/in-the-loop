@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-25T16:08:52.431Z",
-  "ended": "2026-12-25T18:16:39.656Z",
-  "duration_seconds": 7667,
+  "ended": "2026-12-25T18:20:16.092Z",
+  "duration_seconds": 7884,
   "stats": {
     "turns": 6,
-    "api_calls": 673,
-    "tool_calls": 1273,
-    "tool_errors": 25,
+    "api_calls": 699,
+    "tool_calls": 1324,
+    "tool_errors": 26,
     "compactions": 3,
     "peak_context_tokens": 427992,
     "usage": {
-      "input_tokens": 1308909,
-      "output_tokens": 197333,
-      "cache_read_input_tokens": 181692264,
+      "input_tokens": 1379415,
+      "output_tokens": 203407,
+      "cache_read_input_tokens": 185372695,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 665,
-    "Bash": 572,
+    "exec": 691,
+    "Bash": 597,
     "apply_patch": 36
   },
   "files_touched": [
@@ -103,24 +103,24 @@
     {
       "index": 3,
       "started": "2026-12-25T17:59:19.005Z",
-      "ended": "2026-12-25T18:16:39.656Z",
+      "ended": "2026-12-25T18:20:16.092Z",
       "turns": 2,
-      "api_calls": 29,
+      "api_calls": 55,
       "usage": {
-        "input_tokens": 90974,
-        "output_tokens": 10349,
-        "cache_read_input_tokens": 1738777,
+        "input_tokens": 161480,
+        "output_tokens": 16423,
+        "cache_read_input_tokens": 5419208,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 100035
+      "peak_context_tokens": 170318
     }
   ],
   "log": {
-    "sha256": "5dfaeee1bcfd65ab32670d7b67cd313725a578cf3237736f796574a4424af67d",
-    "bytes": 10488896,
-    "lines": 5450,
+    "sha256": "4fc28e050b283987362e2693fdf4a5a05e8a42e724c65b2e2789f12ca3b229ac",
+    "bytes": 11073851,
+    "lines": 5651,
     "gzip_bytes": null,
-    "cutId": "97ad570dd119c248c643b9b62f80c800df81a2b0021ac82c4a394414f6e707e2",
+    "cutId": "cab978de453cb32afe39a319dd921b7c1fb2f0694149242618a85935b623d2a5",
     "generation": 1,
     "stream": "01a2adf6-55c3-7362-b931-6886f6752877"
   },
@@ -301,6 +301,14 @@
       "summary": "Repeat ten Java verdict cases on the baseline (verification pending)",
       "body": "Job 20261225-181547-repeat-ten-java-verdict-cases-before-cor-603b210b51b5 asks the checker built from 9ad09ed1b58c0d93d4ba4765dec65a0dda6a7be1 for all ten reported cases and their controls. The JVM gives a different result on the small heap and under COMPAT encoding. Record a solver abort separately from a verdict. The local JVM witnesses, submission preview, 27 quick checks and 70 saved replays passed.",
       "log_sha256": "5dfaeee1bcfd65ab32670d7b67cd313725a578cf3237736f796574a4424af67d"
+    },
+    {
+      "change_id": "xlroznqsnxuwxnntlupqxqyoyvzqkzwx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Build the baseline for all ten Java cases (verification pending)",
+      "body": "The generic workload looked for an installed checker, so 20261225-181547-repeat-ten-java-verdict-cases-before-cor-603b210b51b5 ran no steps. Job 20261225-181943-build-the-baseline-checker-for-the-ten-v-42c573eb5015 uses the verification workload to build the checker from the same prepared revision 9ad09ed1b58c0d93d4ba4765dec65a0dda6a7be1. The cases and the predicted outcomes are unchanged. Preview, quick checks and saved replays passed.",
+      "log_sha256": "4fc28e050b283987362e2693fdf4a5a05e8a42e724c65b2e2789f12ca3b229ac"
     }
   ],
   "logs": {
@@ -499,6 +507,15 @@
       "lines": 5450,
       "gzip_bytes": null,
       "cutId": "97ad570dd119c248c643b9b62f80c800df81a2b0021ac82c4a394414f6e707e2",
+      "stream": "01a2adf6-55c3-7362-b931-6886f6752877",
+      "generation": 1
+    },
+    "4fc28e050b283987362e2693fdf4a5a05e8a42e724c65b2e2789f12ca3b229ac": {
+      "url": null,
+      "bytes": 11073851,
+      "lines": 5651,
+      "gzip_bytes": null,
+      "cutId": "cab978de453cb32afe39a319dd921b7c1fb2f0694149242618a85935b623d2a5",
       "stream": "01a2adf6-55c3-7362-b931-6886f6752877",
       "generation": 1
     }
