@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2026-12-25T16:55:20.830Z",
-  "duration_seconds": 205115,
+  "ended": "2026-12-25T16:59:10.796Z",
+  "duration_seconds": 205345,
   "stats": {
-    "turns": 56,
-    "api_calls": 1190,
-    "tool_calls": 1633,
+    "turns": 57,
+    "api_calls": 1199,
+    "tool_calls": 1645,
     "tool_errors": 27,
     "compactions": 11,
     "peak_context_tokens": 567004,
     "usage": {
-      "input_tokens": 2486,
-      "output_tokens": 1852642,
-      "cache_read_input_tokens": 382468865,
-      "cache_creation_input_tokens": 6658162
+      "input_tokens": 2506,
+      "output_tokens": 1874667,
+      "cache_read_input_tokens": 385317003,
+      "cache_creation_input_tokens": 6694636
     }
   },
   "tools": {
-    "Bash": 1598,
+    "Bash": 1610,
     "TaskStop": 12,
     "ToolSearch": 8,
     "Skill": 4,
@@ -203,24 +203,24 @@
     {
       "index": 11,
       "started": "2026-12-25T15:23:13.030Z",
-      "ended": "2026-12-25T16:55:20.830Z",
-      "turns": 4,
-      "api_calls": 52,
+      "ended": "2026-12-25T16:59:10.796Z",
+      "turns": 5,
+      "api_calls": 61,
       "usage": {
-        "input_tokens": 112,
-        "output_tokens": 78665,
-        "cache_read_input_tokens": 9410772,
-        "cache_creation_input_tokens": 281605
+        "input_tokens": 132,
+        "output_tokens": 100690,
+        "cache_read_input_tokens": 12258910,
+        "cache_creation_input_tokens": 318079
       },
-      "peak_context_tokens": 303156
+      "peak_context_tokens": 339630
     }
   ],
   "log": {
-    "sha256": "7d158c1740213b83ace149d85ef35fe0b0a3b6ccdbb5571cb076cfca265c3eba",
-    "bytes": 13844460,
-    "lines": 12858,
+    "sha256": "10ff82330e79726dc32c868a60ca68e3913af319e1c9f09bc2d74455c4a9c358",
+    "bytes": 13955598,
+    "lines": 12947,
     "gzip_bytes": null,
-    "cutId": "8b25c6a2147d48778718d645d3b5e32877f5ee90c31719b20a66e18267a7076b",
+    "cutId": "ff67672a10dee29f0b4169800faec03263b8660dec8e7dad48e3d689a4e5be34",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -945,6 +945,14 @@
       "summary": "Keep a workspace whose owner can't be established",
       "body": "prune_workspaces.py offered a workspace for deletion whenever the brief queue named no owner for it. A queue that is damaged, unreadable or behind a broken link named none either, and neither did a live entry whose run record is damaged or missing. These cases now have an answer of their own: the owner can't be established. Such a record doesn't say which workspace it was about, so every workspace is kept, out of the byte counts, the safe count and both printed commands. Owners that can still be read are named. Shapes that used to crash the audit give the same answer.\n\nAfter the person's confirmation only running processes were checked again. Now the unfinished loop and the queue are read again too, before a workspace's recording is saved and right before the workspace is forgotten and removed. No lock is held, and the help says what that leaves open.\n\nVerified with quick tests on made-up workspaces, where everything that forgets or deletes is replaced and counted. They fail on the old code. On today's queue both versions find the same owners. The slower tests with real jj repositories haven't been judged on this commit.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "7d158c1740213b83ace149d85ef35fe0b0a3b6ccdbb5571cb076cfca265c3eba"
+    },
+    {
+      "change_id": "qnvummpourowlsmukpqvnxkkvqkzvuoq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Know every workspace the brief queue will use, and check it once more",
+      "body": "A brief that waits and names no workspace runs in the one that its admission pinned, the queue's defaults or the built-in setting gives. The audit took that one for unowned. It now follows the same order as the queue's settings, and a test compares the two. The built-in name moved to factory/base, because the landing area may not import the queue's code.\n\nEntries without a name or a known state, broken archive records, and run records that lack a workspace field or belong to another run no longer pass for sound ones. Ownership is read again after jj has forgotten a workspace, before its folder is removed. If it has an owner by then, the folder stays and the message says so. la-r found these cases in review.\n\nVerified with quick tests on made-up workspaces, the quick tests and replays that the series reaches, lint and the guide links. On today's queue the owners are the same as before. The slower tests haven't been judged on this commit.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "10ff82330e79726dc32c868a60ca68e3913af319e1c9f09bc2d74455c4a9c358"
     }
   ],
   "logs": {
@@ -1710,6 +1718,15 @@
       "lines": 12858,
       "gzip_bytes": null,
       "cutId": "8b25c6a2147d48778718d645d3b5e32877f5ee90c31719b20a66e18267a7076b",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "10ff82330e79726dc32c868a60ca68e3913af319e1c9f09bc2d74455c4a9c358": {
+      "url": null,
+      "bytes": 13955598,
+      "lines": 12947,
+      "gzip_bytes": null,
+      "cutId": "ff67672a10dee29f0b4169800faec03263b8660dec8e7dad48e3d689a4e5be34",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }

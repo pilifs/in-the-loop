@@ -7,6 +7,8 @@ import tempfile
 
 from .problem import Problem
 
+SHARED_WORKSPACE = "foundation-domain-streams"   # where a queued brief runs if nothing names another workspace
+
 
 def watcher_root(root):
     """The checkout that owns the queue and lands: the default workspace, seen from any other one."""

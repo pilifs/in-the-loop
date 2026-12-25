@@ -304,46 +304,70 @@ class QueueOwners(MadeUpQueue):
 
     def test_queue_owners_are_named_as_the_queue_names_its_workspaces(self):
         def entry(name, state, **more):
-            return {"name": name, "state": state, "runs": {"domain": name}, **more}
+            return {"name": name, "state": state, "runs": {"domain": name}, "settings": {"workspace": "a-lane"}, **more}
         archived = {"blocker": {}, "archive": {"outcome": "superseded", "reason": "r"}}
         # A finished or archived entry owns nothing, so its run may have no record any more.
-        self.write({"entries": [entry("live", "domain"), entry("finished", "done"),
-                                {"name": "chosen", "state": "queued", "settings": {"workspace": "a-lane"}},
-                                {"name": "ahead", "state": "queued", "preparation": {"workspace": "early-setup-x"}}],
+        self.write({"entries": [{"name": "chosen", "state": "queued", "settings": {"workspace": "a-lane"}}, entry("live", "domain"),
+                                entry("finished", "done"), {"name": "ahead", "state": "queued", "preparation": {"workspace": "early-setup-x"}}],
                     "deadLetter": [entry("aside", "setup", deadLetter={"blocker": {}}), entry("archived", "domain", deadLetter=archived)]},
                    live={"workspace": "of-live"}, aside={"workspace": "of-aside"})
         owners = prune_workspaces.queue_owners(self.root)
         # A brief set aside keeps its workspace, where a release resumes it. Nobody resumes an archived one.
+        # After its early setup, "ahead" runs where every brief does that names no workspace.
         self.assertEqual(owners.known, {"of-live": "active queue entry live (domain)", "a-lane": "active queue entry chosen (queued)",
-                                        "early-setup-x": "active early setup ahead", "of-aside": "set-aside queue entry aside (setup)"})
+                                        "early-setup-x": "active early setup ahead", "of-aside": "set-aside queue entry aside (setup)",
+                                        "foundation-domain-streams": "active queue entry ahead (queued)"})
         self.assertEqual(owners.unknown, [])
+
+    def test_a_brief_that_waits_owns_the_workspace_that_the_queue_will_give_it(self):
+        from factory.briefs import queue_order
+        own, pinned = {"settings": {"workspace": "own"}}, {"settingsBy": "durable", "durableBrief": {"pinnedSettings": {"workspace": "pinned"}}}
+        for more in ({}, own, pinned, {**own, **pinned}, {**pinned, "settingsBy": "kind"}, {**pinned, "durableBrief": {"pinnedSettings": {}}},
+                     {"settingsBy": "durable"}):
+            for defaults in ({}, {"workspace": "usual"}):
+                with self.subTest(more, defaults=defaults):
+                    entry = {"name": "waits", "state": "queued", "runs": {}, "done": [], **more}
+                    self.write({"version": 1, "defaults": defaults, "entries": [entry]})
+                    self.assertEqual(list(prune_workspaces.queue_owners(self.root).known), [queue_order.workspace({"defaults": defaults}, entry)])
 
     def test_no_owner_and_no_answer_are_told_apart(self):
         live = {"name": "live", "state": "domain", "settings": {"workspace": "lane"}, "runs": {"domain": "r"}}
-        nobody = [{}, {"entries": []}, {"version": 1, "entries": [], "deadLetter": []}, {"entries": [{"name": "new", "state": "queued"}]},
-                  {"version": 1, "entries": [{"name": "over", "state": "done", "runs": {"domain": "gone"}, "settings": 3}]}]
-        for data in nobody:
+        aside = {**live, "deadLetter": {"blocker": {}}}
+        done = {"name": "over", "state": "done", "runs": {"domain": "gone"}, "settings": 3}
+        for data in ({}, {"entries": []}, {"version": 1, "defaults": {}, "entries": [], "deadLetter": []},
+                     {"version": 1, "defaults": {}, "entries": [done]}):
             with self.subTest(data):
                 self.write(data)
                 self.assertEqual(prune_workspaces.queue_owners(self.root), prune_workspaces.Owners())
-        self.write({"entries": [live]}, r={"session": "s"})   # a run in the default workspace names none
+        record = {"name": "r", "queue": {"entry": "live", "phase": "domain"}}
+        self.write({"entries": [live]}, r={**record, "workspace": None})   # a run in the default workspace
         self.assertEqual(prune_workspaces.queue_owners(self.root).problems("other"), [])
         damaged = [("", "queue can't be read (no valid JSON)"), ('{"entries": [{"name": "li', "no valid JSON"), ("[]", "no JSON object"),
-                   ("[" * 100_000, "no valid JSON"), ({"version": 2, "entries": [live]}, "unknown version"), ({"version": 1}, "entries can't"),
+                   ("[" * 100_000, "no valid JSON"), ({"version": 2, "defaults": {}, "entries": [live]}, "unknown version"),
+                   ({"version": 1, "defaults": {}}, "entries can't"), ({"version": 1, "entries": [live]}, "defaults can't be read"),
                    ({"entries": {"live": live}}, "entries can't be read"), ({"entries": [live], "deadLetter": 3}, "deadLetter can't be read"),
-                   ({"entries": [live, "live"]}, "one of the brief queue's entries"), ({"entries": [live, {**live, "runs": ["r"]}]}, "live (domain) can't"),
-                   ({"entries": [live, {**live, "settings": ["lane"]}]}, "live (domain) can't"),
-                   ({"version": 1, "entries": [{"name": "live", "state": "domain"}]}, "live (domain) can't"),
+                   ({"entries": [live, "live"]}, "one of the brief queue's entries"), ({"entries": [live, {}]}, "no name or no known state"),
+                   ({"entries": [live, {**live, "state": "typo"}]}, "no known state"), ({"entries": [live, {**live, "name": ["b"]}]}, "no name"),
+                   ({"entries": [live, {**live, "runs": ["r"]}]}, "the runs of active queue entry live (domain) can't"),
+                   ({"entries": [live, {**live, "settings": ["lane"]}]}, "the settings of active"),
+                   ({"version": 1, "defaults": {}, "entries": [{"name": "live", "state": "domain", "settings": {}}]}, "the runs of active"),
                    ({"entries": [live, {**live, "settings": {"workspace": 3}}]}, "doesn't say which workspace"),
-                   ({"entries": [live, {**live, "preparation": {"state": "running"}}]}, "early setup live doesn't say")]
+                   ({"entries": [live, {**live, "settings": {"workspace": " "}}]}, "doesn't say which workspace"),
+                   ({"entries": [live, {**live, "preparation": {"state": "running"}}]}, "early setup live doesn't say"),
+                   ({"entries": [live, {**live, "preparation": None}]}, "the preparation of active"),
+                   ({"entries": [live, {**live, "deadLetter": {"archive": {"reason": "r"}}}]}, "is set aside or archived in a way"),
+                   ({"entries": [live], "deadLetter": [live]}, "is set aside or archived in a way"),
+                   ({"entries": [live], "deadLetter": [{**aside, "deadLetter": {"archive": "broken"}}]}, "is set aside or archived in a way")]
         for data, reason in damaged:
-            with self.subTest(str(data)[:60]):
+            with self.subTest(str(data)[:90]):
                 self.write(data)
                 owners = prune_workspaces.queue_owners(self.root)
                 self.assertIn(reason, owners.problems("other")[0])
                 if isinstance(data, dict) and isinstance(data.get("entries"), list) and live in data["entries"]:
                     self.assertEqual(owners.problems("lane"), ["owned by active queue entry live (domain)"])   # what is known stays known
-        for watch, reason in (('{"works', "is damaged (no valid JSON)"), ("[]", "no JSON object"), ({"workspace": ["w"]}, "doesn't say which")):
+        for watch, reason in (('{"works', "is damaged (no valid JSON)"), ("[]", "no JSON object"), ({}, "is incomplete"), (record, "is incomplete"),
+                              ({**record, "workspace": ["w"]}, "doesn't say which"), ({**record, "workspace": "w", "name": "s"}, "another run"),
+                              ({**record, "workspace": "w", "queue": {"entry": "another"}}, "another run")):
             with self.subTest(watch):
                 self.write({"entries": [live]}, r=watch)
                 self.assertIn(reason, prune_workspaces.queue_owners(self.root).problems("other")[0])
@@ -412,18 +436,20 @@ class OwnersInTheAudit(MadeUpQueue):
 
     def test_an_owner_that_turns_up_after_the_audit_keeps_its_workspace(self):
         owned = {"entries": [{"name": "late", "state": "queued", "settings": {"workspace": "one"}}]}
-        for change, reason in ((owned, "one: not deleted, owned by active queue entry late (queued)"), ("{", "one: not deleted, its owner can't")):
-            for when in ("answer", "snapshot"):   # while the person decides, and while the recording is saved
+        for change, reason in ((owned, "not deleted, owned by active queue entry late (queued)"), ("{", "not deleted, its owner can't be established")):
+            for when in ("the person decides", "its recording is saved", "jj forgets it"):
                 with self.subTest(reason, when=when):
                     self.write({"entries": []})
                     self.jj.reset_mock(), self.rmtree.reset_mock()
-                    self.preserve.side_effect = (lambda *_: self.write(change)) if when == "snapshot" else None
-                    code, said = self.main("--delete", "one", "two", answer=lambda: when == "answer" and self.write(change))
+                    self.preserve.side_effect = lambda *_: when == "its recording is saved" and self.write(change)
+                    self.jj.side_effect = lambda *args: (when == "jj forgets it" and "forget" in args and self.write(change)) or ""
+                    code, said = self.main("--delete", "one", "two", answer=lambda: when == "the person decides" and self.write(change))
                     self.assertEqual(code, 1)
-                    self.assertIn(reason, said)
-                    kept = change == "{"   # two has no owner in the sound queue, so it goes
-                    self.assertEqual(self.forgotten(), [] if kept else ["two"])
-                    self.assertEqual([call.args[0] for call in self.rmtree.call_args_list], [] if kept else [self.spaces["two"]])
+                    late = when == "jj forgets it"
+                    self.assertIn(f"one: forgotten by jj, but {self.spaces['one']} was {reason}" if late else f"one: {reason}", said)
+                    others = ["two"] if change == owned else []   # nobody owns it, as long as the queue can be read
+                    self.assertEqual(self.forgotten(), ["one"] * late + others)
+                    self.assertEqual([call.args[0] for call in self.rmtree.call_args_list], [self.spaces[name] for name in others])
 
 
 if __name__ == "__main__":

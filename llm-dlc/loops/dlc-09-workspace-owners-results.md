@@ -15,22 +15,28 @@ All inputs are made up. "Offered" means named in the printed command and counted
 | Behind a link that leads nowhere, or unreadable | offered | all kept |
 | An unknown version | offered, apart from known owners | all kept |
 | `entries` is a number, or an entry's `runs` or `settings` is a list | the audit crashed | all kept |
-| A live entry whose run record is damaged, missing or names no readable workspace | offered | all kept |
+| An entry without a name or a known state, or archived in a way that can't be read | offered | all kept |
+| A live entry whose run record is damaged, missing, without a workspace field, or another run's | offered | all kept |
+| A waiting entry that gets its workspace from its admission, the queue's defaults or the built-in setting | that one offered | that one kept |
 | A finished, removed or archived entry whose run has no record any more | offered | offered |
 
 A damaged record doesn't say which workspace it was about, so it holds back all of them. Owners that can still be read are named.
 The reason is at most three problems long and quotes nothing from a damaged file. Text, JSON, byte counts and both printed
 commands use the same answer.
 
+The last row but one names an owner that the audit didn't know before. A brief that names no workspace will run in the shared one, so that one
+is kept while such a brief waits or runs. A test compares this with the queue's own reader for every order of the settings.
+
 A run enters the queue only once it has a record, so a live entry without one has lost it. None is missing or damaged in
 today's queue, where the old and the new code find the same owners.
 
 ## After the person's confirmation
 
-Before, only the processes using a workspace were checked again. Now the unfinished loop, the queue and the processes are checked
-again twice for each workspace: before its recording is saved, and right before it is forgotten and removed. In the tests an owner
-or a damaged queue appears while the person decides, and while the recording is saved. The old code went on to delete the workspace in
-all four cases. The new code never does, and still deletes the other one if the queue is sound.
+Before, only the processes using a workspace were checked again. Now the processes, the unfinished loop and, last, the queue are
+checked again for each workspace: before its recording is saved, before `jj` forgets it, and before its folder is removed. In the
+tests an owner or a damaged queue appears while the person decides, while the recording is saved, and while `jj` forgets the
+workspace. The new code never removes the folder then, and still deletes the other workspace if the queue is sound. In the last
+case it says that `jj` has forgotten the workspace and that the folder is still there.
 
 **What remains.** No lock is held. An owner that turns up between the last check and the removal isn't seen.
 
@@ -42,7 +48,7 @@ in it has landed and no process is in it. Whether an open round should keep a wo
 
 ## Checks and stopping point
 
-[The quick tests](../tools/test_prune_workspaces.py) `QueueOwners` and `OwnersInTheAudit` take 0.04 s. Everything that forgets or
+[The quick tests](../tools/test_prune_workspaces.py) `QueueOwners` and `OwnersInTheAudit` take 0.05 s. Everything that forgets or
 deletes is replaced there, and the tests count its calls. No real workspace was audited, and none was removed.
 
 The goal of the brief is met. The slower tests that use real `jj` repositories haven't been judged on this revision.
