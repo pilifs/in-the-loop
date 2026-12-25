@@ -3,6 +3,7 @@ import argparse
 import contextlib
 from datetime import datetime, timezone
 import hashlib
+import io
 import json
 import subprocess
 from pathlib import Path
@@ -391,6 +392,58 @@ class PrivateCache(unittest.TestCase):
             now += 61
             refresh()
             self.assertEqual(view.call_count, 3)
+
+    def test_a_deadline_counts_from_the_moment_of_reading_while_the_list_holds(self):
+        def said(age, state="observed", reasons=(), observedAt=100.4, **fields):
+            row = {"key": "k", "id": "writer/metrics/k", "owner": "maintenance", "state": "leased", "reason": "lease active", "dueAt": 130.4, **fields}
+            doc = {"state": state, "observedAt": observedAt, "ageSeconds": age, "reasons": list(reasons), "sources": {}, "omitted": {}, "items": [row]}
+            before = json.dumps(doc)
+            text = upcoming.human(doc)
+            self.assertEqual(json.dumps(doc), before)
+            self.assertEqual(("verify before acting" in text), bool(reasons))
+            line, = (line for line in text.splitlines() if line.startswith("k  "))
+            self.assertLessEqual(len(line), len("k  ") + 12 + 2 + 10 + 2 + 27 + 2 + 55)
+            return line.split("k  ", 1)[1][12 + 2 + 10 + 2 + 27 + 2:]
+
+        self.assertEqual([said(age) for age in (0, 20, 29)], [f"lease active · in {left}s" for left in (30, 10, 1)])
+        self.assertEqual(said(20, "partial", ["jobs unavailable"]), "lease active · in 10s")
+        for age, why in ((20, "queue"), (30, "deadline"), (31, "deadline"), (130, "expired")):    # a stale list promises nothing
+            self.assertEqual(said(age, "stale", [why]), "lease active")
+        self.assertEqual(said(20, reason="retry backoff", dueAt=3700.4), "retry backoff · in 3580s")
+        self.assertEqual(said(20, reason="a long reason " * 6), ("a long reason " * 6)[:55 - len(" · in 10s")] + " · in 10s")
+        self.assertEqual((said(29, dueAt=129.9), said(20, dueAt=131.3)), ("lease active · in 1s", "lease active · in 10s"))
+        for part in range(200):    # times as they are today, where adding seconds is not exact
+            at = 1766683000 + part * 0.00517
+            self.assertEqual(said(20, dueAt=at + 30, observedAt=at), "lease active · in 10s")
+        self.assertEqual([said(20, dueAt=due) for due in (None, 0, 90, 120.4)], ["lease active"] * 4)
+        for more, shown in (({"nextStep": "domain"}, "domain"), ({"dependency": "alpha", "nextStep": "domain"}, "alpha"),
+                            ({"batchCounts": {"passed": 2}, "dependency": "alpha"}, "2 passed")):
+            self.assertEqual(said(20, **more), "lease active · " + shown)
+        unknown = {"state": "unknown", "reason": "snapshot unavailable", "fallback": ["the writer"]}
+        self.assertEqual(upcoming.human(unknown), "Unknown · snapshot unavailable\nCheck the writer")
+
+    @cost("tool")
+    def test_reading_a_lease_later_shows_less_time_and_changes_nothing(self):
+        with fixture(0, 1) as (writer, jobs):
+            now = time.time()
+            with writer.ledger() as ledger:
+                ledger.claim("metrics", seconds=30, now=now)
+            self.assertTrue(upcoming._refresh(writer, read_jobs=lambda _: jobs, clock=lambda: now))
+            cache = writer.directory / upcoming.CACHE
+            before, rows = (cache.stat().st_ino, cache.read_bytes()), []
+            with mock.patch.object(upcoming, "refresh", side_effect=AssertionError), mock.patch.object(upcoming, "_refresh", side_effect=AssertionError):
+                for age, left, reasons in ((0, "in 30s", []), (20, "in 10s", []), (30, "", ["deadline"]), (31, "", ["deadline"])):
+                    with self.subTest(age=age):
+                        doc = upcoming.read(writer, options("--consumer", "metrics"), clock=lambda: now + age)
+                        rows.append(doc["items"])
+                        out = io.StringIO()
+                        with mock.patch.object(upcoming, "read", return_value=doc), contextlib.redirect_stdout(out):
+                            code = upcoming.run(writer, options("--consumer", "metrics"))
+                        text = out.getvalue()
+                        self.assertEqual((code, doc["reasons"]), (int(bool(reasons)), reasons))
+                        self.assertEqual((" · in " in text, left in text, "STALE · verify before acting" in text), (bool(left), True, bool(reasons)))
+            self.assertEqual(rows, rows[:1] * 4)
+            self.assertEqual((cache.stat().st_ino, cache.read_bytes()), before)
 
     def test_which_rows_a_source_can_change(self):
         rows = {"brief": {"id": "brief/a", "run": "one"}, "batch": {"id": "brief/b", "run": "two", "batch": "x"}, "service": {"id": "service/restart"},

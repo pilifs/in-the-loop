@@ -240,7 +240,6 @@ class RunningATier(unittest.TestCase):
             self.assertEqual(env["PYTHONPATH"], os.pathsep.join(["tools", "tools/targets"]))
             self.assertEqual(runs[2][2]["PYTHONPATH"], "tools")
 
-    @cost("tool")
     def test_every_test_is_started_off_this_machines_sessions_state_and_clients(self):
         # 2026-12-03: a test of cmd_sync rewrote real sessions' manifests in the working copy, so the next commit
         # synced them again, and a test of a command that is gone now started this machine's own Codex.
@@ -252,6 +251,9 @@ class RunningATier(unittest.TestCase):
             # Nor with the permit or the routing of the setup run whose agent started them.
             of_a_setup = {"PATH": "/usr/bin", "ITL_EARLY_SETUP": "{}", "ITL_SETUP_ROUTING_INDEX": "{}"}
             self.assertEqual(tc.tests_own(own, of_a_setup), {**given, "ITL_EARLY_SETUP": "", "ITL_SETUP_ROUTING_INDEX": ""})
+            # Nor with a program that this machine starts as a client.
+            of_a_client = {"PATH": "/usr/bin", "AGENT_CLIENT_AGY": "/made/up/agy", "AGENT_CLIENT_CODEX": "/made/up/codex"}
+            self.assertEqual(tc.tests_own(own, of_a_client), {**given, "AGENT_CLIENT_AGY": "", "AGENT_CLIENT_CODEX": ""})
             for label, argv, env, cwd in tc.tier_runs("default", self.DOC, self.root, own=own):
                 with self.subTest(run=label):
                     self.assertEqual({k: env.get(k) for k in ("ITL_UNDER_TEST", "XDG_STATE_HOME", "CODEX_HOME")},
@@ -260,17 +262,64 @@ class RunningATier(unittest.TestCase):
                     self.assertEqual(env["PATH"].split(os.pathsep)[0], str(tc.GUARDS))
             real = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local" / "state")
             self.assertNotEqual(Path(given["XDG_STATE_HOME"]), real)
-        # The guards are there, and each fails with the reason where the client would have started.
-        for client in ("claude", "codex"):
-            with self.subTest(client=client):
-                guard = tc.GUARDS / client
-                self.assertTrue(os.access(guard, os.X_OK), guard)
-                said = subprocess.run([str(guard), "exec", "made-up"], capture_output=True, text=True)
-                self.assertEqual(said.returncode, 97)
-                self.assertIn(f"a test reached this machine's real {client} client", said.stderr)
-                standin = next(word.split("=", 1)[1] for word in said.stderr.split() if word.startswith("AGENT_CLIENT_CODEX="))
-                self.assertTrue((tc.ROOT / standin).is_file() and os.access(tc.ROOT / standin, os.X_OK), standin)
-                self.assertEqual(said.stdout, "")
+
+    @cost("tool")
+    def test_no_live_client_is_reached_and_a_tests_own_stand_in_is(self):
+        marks, clients = self.root / "marks", ("agy", "claude", "codex")
+        behind = self.root / "bin"      # in place of the real clients: each leaves a mark
+        behind.mkdir()
+        for client in clients:
+            (behind / client).write_text(f"#!/bin/sh\necho {client} >> {marks}\n")
+            (behind / client).chmod(0o755)
+        standin = self.root / "standin"
+        standin.write_text("#!/bin/sh\necho stand-in\n")
+        standin.chmod(0o755)
+        inherited = {"AGENT_CLIENT_AGY": str(behind / "agy"), "AGENT_CLIENT_CODEX": str(behind / "codex"), "PRIVATE": "a secret"}
+        for path in ({"PATH": str(behind)}, {}, {"PATH": ""}):
+            env = {**inherited, **path}
+            env.update(tc.tests_own(self.root / "own", env))
+            for client in clients:
+                with self.subTest(client=client, path=path):
+                    name = f"AGENT_CLIENT_{client.upper()}"      # as factory/clients starts them
+                    said = subprocess.run([env.get(name) or client, "-p", "a made-up prompt"], env=env, capture_output=True, text=True)
+                    self.assertEqual((said.returncode, said.stdout), (97, ""))
+                    self.assertIn(f"{client}: a test reached this machine's real {client} client", said.stderr)
+                    for private in ("prompt", "secret", str(behind)):
+                        self.assertNotIn(private, said.stderr)
+                    if client != "claude":
+                        named = next(word.split("=", 1)[1] for word in said.stderr.split() if word.startswith(name + "="))
+                        self.assertTrue(os.access(tc.ROOT / named, os.X_OK), named)
+                        own = {**env, name: str(standin)}
+                        self.assertEqual(subprocess.run([own.get(name) or client], env=own, capture_output=True, text=True).stdout, "stand-in\n")
+        self.assertFalse(marks.exists())
+        self.assertEqual(len({(tc.GUARDS / client).read_bytes() for client in clients}), 1)
+
+    def test_measuring_keeps_the_tests_off_live_clients_too(self):
+        class Started(Exception):
+            pass
+        starts = {"measure": (tc, "_run", lambda: tc.measure(self.root / "out", 1, "a test")),
+                  "watch": (tc.os, "posix_spawnp", lambda: tc.watch(["true"])),
+                  "python": (tc, "_run_python_file", lambda: tc.run_python_file("test_x.py", None))}
+        guarded = f"{tc.GUARDS}{os.pathsep}/usr/bin"
+        for path in ("/usr/bin", guarded):      # `measure` starts the other two, whose tests see the guards once
+            for name, (where, start, call) in starts.items():
+                seen = {}
+
+                def started(*args, **_):
+                    seen.update(next((a for a in args if isinstance(a, dict)), os.environ))
+                    raise Started
+                with self.subTest(name, path=path), \
+                     mock.patch.dict(os.environ, {"AGENT_CLIENT_AGY": "/made/up/agy", "ITL_EVENT_CLI": "/made/up/itl", "PATH": path}), \
+                     mock.patch.object(tc.subprocess, "run", return_value=mock.Mock(stdout="")), \
+                     mock.patch.object(where, start, side_effect=started), self.assertRaises(Started):
+                    call()
+                self.assertEqual((seen["AGENT_CLIENT_AGY"], seen["PATH"], seen.get("ITL_EVENT_CLI") or ""), ("", guarded, ""), name)
+        # The wrapper itself starts the guard for a client's name, and any other program as it was given.
+        for given, program in (("agy", tc.GUARDS / "agy"), (sys.executable, sys.executable), ("no-such-program", "no-such-program")):
+            with mock.patch.dict(os.environ, PATH="/usr/bin"), mock.patch.object(tc.os, "posix_spawnp", side_effect=Started) as start, \
+                 self.assertRaises(Started):
+                tc.watch([given, "-p"])
+            self.assertEqual(start.call_args.args[:2], (str(program), [given, "-p"]))
 
     @cost("tool")
     def test_a_run_gives_its_tests_a_folder_of_its_own_that_goes_with_it(self):

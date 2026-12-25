@@ -176,7 +176,9 @@ def watch(argv, out_dir=None):
     """Run one test's command, wait for it with wait4, and write what it cost to $TEST_COSTS_DIR/PID.json."""
     out_dir = out_dir or os.environ.get("TEST_COSTS_DIR")
     start = time.monotonic()
-    pid = os.posix_spawnp(argv[0], argv, _without_observer())
+    env = _measured_env()
+    # posix_spawnp looks a name up on this process's PATH, which has no guards when nobody's run started the wrapper.
+    pid = os.posix_spawnp(shutil.which(argv[0], path=env["PATH"]) or argv[0], argv, env)
     for sig in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):
         signal.signal(sig, lambda s, _f: os.kill(pid, s))
     tree = Tree(pid, include_root=True)
@@ -262,7 +264,7 @@ def run_python_file(path, out):
     from unittest.mock import patch
 
     with tempfile.TemporaryDirectory(prefix="itl-tests-own-") as own:
-        env = _without_observer()
+        env = _measured_env()
         env.update(tests_own(own, env), VERIFY_MACHINE_CONFIG="", ITL_ORIGINALS_OFF="1")
         with patch.dict(os.environ, env, clear=True):
             return _run_python_file(path, out)
@@ -712,7 +714,7 @@ def _binaries(env, flags, ignored):
 def measure(out, threads, source):
     out = Path(out).resolve()
     out.mkdir(parents=True, exist_ok=True)
-    env = _without_observer()
+    env = _measured_env()
     env["TEST_COSTS_DIR"] = str(out / "watch")
     env.pop("JVMCONTRACT_SKIP_MISSING_TOOLS", None)
     meta = {"started": time.strftime("%Y-%m-%dT%H:%M:%S%z"), "cpus": os.cpu_count(), "test_threads": threads,
@@ -766,16 +768,27 @@ PY_RAN_LINE = re.compile(r"^Ran \d+ tests? in [\d.]+s$", re.M)
 PY_OUTCOME_LINE = re.compile(r"^(?:OK|FAILED|NO TESTS RAN)\b.*$", re.M)
 
 
-# First on every test's PATH: `claude` and `codex` scripts that fail with the reason (lib/tools/test_guards).
+# First on every test's PATH: one script per live client, which fails with the reason (lib/tools/test_guards).
 GUARDS = Path(__file__).resolve().parent / "test_guards"
+
+
+def off_live_clients(environ):
+    """The part of a test's environment that keeps it off the live clients. GUARDS come first on `PATH`, so a test that
+    reaches one without a stand-in fails with the reason. `AGENT_CLIENT_AGY` and its like name another program for a
+    client, and one inherited from this machine would go around the guards. It is emptied, which counts as unset,
+    because this is laid over a whole environment and can take no name out of it. A test still sets its own."""
+    path = environ.get("PATH") or ""
+    return {**{k: "" for k in (f"AGENT_CLIENT_{guard.name.upper()}" for guard in GUARDS.iterdir()) if k in environ},
+            "PATH": path if path.split(os.pathsep)[0] == str(GUARDS) else os.pathsep.join(filter(None, [str(GUARDS), path]))}
 
 
 def _observer_key(name):
     return name.startswith("ITL_EVENT_") or name == "AGENT_CLIENT_ITL_JOURNAL_WRITE"
 
 
-def _without_observer():
-    return {k: v for k, v in os.environ.items() if not _observer_key(k)}
+def _measured_env():
+    """What a test that is measured starts from: this process's environment without its observer and the live clients."""
+    return {**{k: v for k, v in os.environ.items() if not _observer_key(k)}, **off_live_clients(os.environ)}
 
 
 def tests_own(folder, environ=os.environ):
@@ -792,13 +805,12 @@ def tests_own(folder, environ=os.environ):
       mistake has no login.
     - `ITL_EARLY_SETUP`, `ITL_SETUP_ROUTING_INDEX`: of the setup run whose agent started the tests. The repositories the
       tests build have no such run, and refuse its permit.
-    - `PATH`: GUARDS first, so a test that reaches `claude` or `codex` without a stand-in fails with the reason."""
+    - `PATH`, `AGENT_CLIENT_CODEX`, `AGENT_CLIENT_AGY`: no live client (off_live_clients)."""
     folder = Path(folder)
     return {**{k: "" for k in environ if _observer_key(k) or k in ("ITL_EARLY_SETUP", "ITL_SETUP_ROUTING_INDEX")},
             "ITL_UNDER_TEST": "1", "XDG_STATE_HOME": str(folder / "state"), "CODEX_HOME": str(folder / "codex"),
             "CLAUDE_CONFIG_DIR": str(folder/"claude"), "ITL_TEST_RUNS": str(folder/"run-evidence"),
-            "ITL_TRANSFERS_HOME": str(folder/"transfers"),
-            "PATH": os.pathsep.join([str(GUARDS)] + ([environ["PATH"]] if environ.get("PATH") else []))}
+            "ITL_TRANSFERS_HOME": str(folder/"transfers"), **off_live_clients(environ)}
 
 
 ENGINE_RUN = "cargo test (engine)"
