@@ -542,6 +542,11 @@ class Merges(unittest.TestCase):
         self.assertIn("no path named after --only has a change that a commit could take", code)
         self.assertIn("NOT in the commit:  é.txt: its change is made on top of the merge in progress", out)
         self.whole_merge(f, root, theirs, there={"copy": "their note\n"}, gone=[" é.txt"])
+        # An ordinary commit takes such a name too. The writer refused it until 2026-12-25.
+        whole, = run_common.working_parents(root)
+        (root / "ü.txt").write_text("new\n")
+        code, out, _ = self.commit_only(root, "ü.txt")
+        self.assertEqual((code, f.authority.changes(whole, run_common.working_parents(root)[0])), (0, ["ü.txt"]), out)
 
     @cost("tool")
     def test_an_unresolved_conflict_is_refused_whatever_the_number_of_parents(self):

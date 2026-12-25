@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:55:45.394Z",
-  "ended": "2026-12-25T18:13:43.334Z",
-  "duration_seconds": 209878,
+  "ended": "2026-12-25T18:15:47.533Z",
+  "duration_seconds": 210002,
   "stats": {
-    "turns": 58,
-    "api_calls": 1285,
-    "tool_calls": 1805,
+    "turns": 59,
+    "api_calls": 1289,
+    "tool_calls": 1808,
     "tool_errors": 17,
     "compactions": 13,
     "peak_context_tokens": 566512,
     "usage": {
-      "input_tokens": 2704,
-      "output_tokens": 2289615,
-      "cache_read_input_tokens": 430944844,
-      "cache_creation_input_tokens": 7334361
+      "input_tokens": 2714,
+      "output_tokens": 2295125,
+      "cache_read_input_tokens": 433004607,
+      "cache_creation_input_tokens": 7341649
     }
   },
   "tools": {
-    "Bash": 1731,
+    "Bash": 1734,
     "SendMessage": 17,
     "Agent": 14,
     "Write": 12,
@@ -239,24 +239,24 @@
     {
       "index": 13,
       "started": "2026-12-25T15:07:47.374Z",
-      "ended": "2026-12-25T18:13:43.334Z",
-      "turns": 10,
-      "api_calls": 122,
+      "ended": "2026-12-25T18:15:47.533Z",
+      "turns": 11,
+      "api_calls": 126,
       "usage": {
-        "input_tokens": 264,
-        "output_tokens": 189558,
-        "cache_read_input_tokens": 35304544,
-        "cache_creation_input_tokens": 489316
+        "input_tokens": 274,
+        "output_tokens": 195068,
+        "cache_read_input_tokens": 37364307,
+        "cache_creation_input_tokens": 496604
       },
-      "peak_context_tokens": 511527
+      "peak_context_tokens": 518815
     }
   ],
   "log": {
-    "sha256": "29ca81078efaf347675f9bfe7930902d627eb6ca1d37b99cbcc738f35cf335a6",
-    "bytes": 17050875,
-    "lines": 14211,
+    "sha256": "f8da7b37ba5832d233b44733ed3a71432350c301ea930e09724e64a9ea226797",
+    "bytes": 17074573,
+    "lines": 14241,
     "gzip_bytes": null,
-    "cutId": "fc3eba193ccb8d6d88b4eb72aa3aaf5c6c174b7ccc76ad892f9aaab4d74d6c14",
+    "cutId": "2454a7e8e65614aee43d7330e42b432d2e72b155d3f66e9d72be1c3e7aac5a3b",
     "generation": 1,
     "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420"
   },
@@ -1588,6 +1588,14 @@
       "summary": "Tell the user's decision on moves from how it is built",
       "body": "The closing of VF-156 presented two things as the user's decision. The decision is that --only keeps the two ends of a move together in a merge, so that both are held back and named. That a move with nothing of the other side in it is committed whole, as before, is how INK read it. The finding now says which is which, with the reason. The review pointed this out. Only the finding changes.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "29ca81078efaf347675f9bfe7930902d627eb6ca1d37b99cbcc738f35cf335a6"
+    },
+    {
+      "change_id": "wxwvnzmrmznkumuytymyvlkyoqzturty",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Say that file names with accents can now be committed",
+      "body": "The fix of VF-156 also changed one thing for commits without a move. The writer passed file names to jj with escapes such as \\u00e9, which jj doesn't read, so it refused any commit of such a file. Now it writes them as they are. The finding had said that a commit outside a merge is unchanged. It now names this exception, a change note records it, and a test commits such a file outside a merge.\n\nThe review measured the difference. The code is the same as in the commit before. Quick tests and replays passed.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "f8da7b37ba5832d233b44733ed3a71432350c301ea930e09724e64a9ea226797"
     }
   ],
   "logs": {
@@ -2677,6 +2685,15 @@
       "lines": 14211,
       "gzip_bytes": null,
       "cutId": "fc3eba193ccb8d6d88b4eb72aa3aaf5c6c174b7ccc76ad892f9aaab4d74d6c14",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "f8da7b37ba5832d233b44733ed3a71432350c301ea930e09724e64a9ea226797": {
+      "url": null,
+      "bytes": 17074573,
+      "lines": 14241,
+      "gzip_bytes": null,
+      "cutId": "2454a7e8e65614aee43d7330e42b432d2e72b155d3f66e9d72be1c3e7aac5a3b",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     }
