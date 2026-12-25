@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T18:46:08.169Z",
-  "ended": "2026-12-25T01:09:08.511Z",
-  "duration_seconds": 22980,
+  "ended": "2026-12-25T01:46:13.478Z",
+  "duration_seconds": 25205,
   "stats": {
-    "turns": 19,
-    "api_calls": 227,
-    "tool_calls": 371,
+    "turns": 22,
+    "api_calls": 252,
+    "tool_calls": 401,
     "tool_errors": 3,
     "compactions": 2,
     "peak_context_tokens": 495607,
     "usage": {
-      "input_tokens": 500,
-      "output_tokens": 302000,
-      "cache_read_input_tokens": 65099690,
-      "cache_creation_input_tokens": 1422640
+      "input_tokens": 556,
+      "output_tokens": 339549,
+      "cache_read_input_tokens": 71613092,
+      "cache_creation_input_tokens": 1544490
     }
   },
   "tools": {
-    "Bash": 359,
+    "Bash": 389,
     "CronCreate": 3,
     "CronDelete": 3,
     "TaskStop": 2,
@@ -72,24 +72,24 @@
     {
       "index": 2,
       "started": "2026-12-25T01:00:46.260Z",
-      "ended": "2026-12-25T01:09:08.511Z",
-      "turns": 3,
-      "api_calls": 22,
+      "ended": "2026-12-25T01:46:13.478Z",
+      "turns": 6,
+      "api_calls": 47,
       "usage": {
-        "input_tokens": 44,
-        "output_tokens": 37480,
-        "cache_read_input_tokens": 3365553,
-        "cache_creation_input_tokens": 189717
+        "input_tokens": 100,
+        "output_tokens": 75029,
+        "cache_read_input_tokens": 9878955,
+        "cache_creation_input_tokens": 311567
       },
-      "peak_context_tokens": 211268
+      "peak_context_tokens": 333118
     }
   ],
   "log": {
-    "sha256": "8c2e5d127055cb1ee6b104bb5e98bb5b4e9b9ebeb7445ee8f8a44ada79104e40",
-    "bytes": 3173914,
-    "lines": 2883,
+    "sha256": "9802d2d257fe380d24b369fe68db4cf3eb318cdbcfa08534a28a8ad47c6f3781",
+    "bytes": 3530642,
+    "lines": 3137,
     "gzip_bytes": null,
-    "cutId": "876b21d7071443e254f763fcdb627500cdf3226a03ac1a7377dbb0e35bb84969",
+    "cutId": "97d15af211d6949b1dd690941d6b7085898eae35545786f821a5eb7a5d6517a8",
     "generation": 1,
     "stream": "76a8c58f-df10-4c50-83a0-5f793297776b"
   },
@@ -238,6 +238,14 @@
       "summary": "Notice late denied skills and wait for a neighbour's clean-up",
       "body": "OpenCode lists a skill that appears after the first turn without the outer catalog tag. The local provider has no system updates, so OpenCode 2.6.7 sends that notice as escaped user text. The model-side check read neither form, and a denied skill announced this way passed. It now reads the notices and every single skill entry. A notice counts only against a skill, because a user can write one too.\n\nA launch that clears abandoned preflight folders holds the lock of each killed session for a moment. When eight killed sessions started again together, 82 of 640 starts were refused as already in use, although nobody used them. A launch now waits for the clean-up and is still refused at once by a session at work. The same measurement then showed no refusal.\n\nBoth new tests failed before the fix. The quick tests and 163 replays passed, and so did both scripted lifecycles and trials, the test lint and the guide links. Six scripted sessions of each client, killed during startup and started again together, all completed and left no folder behind. Slow tests and the stock clients were not run on this change.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "8c2e5d127055cb1ee6b104bb5e98bb5b4e9b9ebeb7445ee8f8a44ada79104e40"
+    },
+    {
+      "change_id": "umzmwwonuxumuqrzqutzvzqplnorvnor",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Rebuild offline context the way the pinned clients do",
+      "body": "The transcript reader rebuilt a conversation's context differently from the clients in three cases. Pi 1.11.0 stores a context edit as an object with the new content, and the reader expected the bare content, so any such edit made the replay fail. A second compaction whose kept range reaches back past the first brought the older summary back, which Pi leaves out. OpenCode 2.6.7 keeps the newest exchange beside a summary once there are two, and refers to it by message ID. The reader dropped that reference, so the exchange was missing without a notice.\n\nThe reader now follows the pinned sources. It refuses text that a Pi extension added for the model instead of leaving it out silently. The guide says that a session with a gap is not captured any further.\n\nFour tests in the clients' own formats failed before the fix. Saved sessions of earlier runs of both stock clients replay at every step, with the same counts as before. The quick tests and 163 replays passed, and so did both scripted lifecycles and trials, the test lint and the guide links. Scripted launches killed or stopped just before the store moves all recovered by reconcile and by a new launch. The remaining slow tests were not run, and neither stock client was started.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "9802d2d257fe380d24b369fe68db4cf3eb318cdbcfa08534a28a8ad47c6f3781"
     }
   ],
   "logs": {
@@ -355,6 +363,15 @@
       "lines": 2883,
       "gzip_bytes": null,
       "cutId": "876b21d7071443e254f763fcdb627500cdf3226a03ac1a7377dbb0e35bb84969",
+      "stream": "76a8c58f-df10-4c50-83a0-5f793297776b",
+      "generation": 1
+    },
+    "9802d2d257fe380d24b369fe68db4cf3eb318cdbcfa08534a28a8ad47c6f3781": {
+      "url": null,
+      "bytes": 3530642,
+      "lines": 3137,
+      "gzip_bytes": null,
+      "cutId": "97d15af211d6949b1dd690941d6b7085898eae35545786f821a5eb7a5d6517a8",
       "stream": "76a8c58f-df10-4c50-83a0-5f793297776b",
       "generation": 1
     }

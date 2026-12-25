@@ -66,4 +66,4 @@ def row(session, client, source, kind, *, content=None, timestamp=None, summary=
 
 def history(rows):
     """Keep compaction boundaries but not the private replacement text in the trace view."""
-    return [{k: v for k, v in r.items() if k != "summary"} for r in rows]
+    return [{k: v for k, v in r.items() if k not in ("summary", "kept")} for r in rows]

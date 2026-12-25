@@ -304,7 +304,7 @@ class Conversation(unittest.TestCase):
             dict(type="message", id="kept", parentId="b", message=dict(role="assistant", content=[text("answer")])),
             dict(type="compaction", id="c", parentId="kept", summary="condensed", firstKeptEntryId="kept",
                  systemMessage=dict(role="system", content="new rules", tools=["bash"])),
-            dict(type="context_edit", id="e", parentId="c", targetId="kept", replacement="edited"),
+            dict(type="context_edit", id="e", parentId="c", targetId="kept", replacement=dict(content="edited")),
             dict(type="context_edit", id="drop", parentId="e", targetId="kept", replacement=None),
         ]
         raw = lines([self.header, *entries])
@@ -329,6 +329,60 @@ class Conversation(unittest.TestCase):
             pi_transcript.read(lines([self.header, *entries]), record, "c")
         with self.assertRaisesRegex(Problem, "unknown Pi leaf"):
             view("missing")
+
+    def test_pi_edits_replace_the_content_of_any_role(self):
+        # session-manager.ts of the pinned release: a replacement is {"content": text or blocks}, or null.
+        record = dict(trace=self.trace, native=dict(id=self.header["id"]), cwd="/lab/a")
+        call = dict(type="toolCall", id="call", name="bash", arguments=dict(command="inspect"))
+        entries = [
+            dict(type="message", id="u", parentId=None, message=dict(role="user", content=[text("original")])),
+            dict(type="message", id="a", parentId="u", message=dict(role="assistant", content=[text("original"), call])),
+            dict(type="message", id="r", parentId="a", message=dict(role="toolResult", toolCallId="call",
+                                                                     content=[text("original")], isError=False))]
+        for target in entries:
+            for content in ("edited", [text("edited")]):
+                change = dict(type="context_edit", id="e", parentId="r", targetId=target["id"], replacement=dict(content=content))
+                view = pi_transcript.read(lines([self.header, *entries, change]), record, "e")
+                self.assertEqual((str(view.context).count("original"), str(view.context).count("edited")), (2, 1))
+                self.assertEqual((str(view.history).count("original"), str(view.history).count("edited")), (3, 0))
+
+    def test_pi_context_has_only_the_newest_summary(self):
+        record = dict(trace=self.trace, native=dict(id=self.header["id"]), cwd="/lab/a")
+        user = lambda name, parent: dict(type="message", id=name, parentId=parent, message=dict(role="user", content=name))
+        entries = [
+            user("early", None), user("kept", "early"),
+            dict(type="compaction", id="c1", parentId="kept", summary="older summary", firstKeptEntryId="kept",
+                 systemMessage=dict(role="system", content="old rules")),
+            user("later", "c1"),
+            dict(type="compaction", id="c2", parentId="later", summary="newest summary", firstKeptEntryId="kept")]
+        view = pi_transcript.read(lines([self.header, *entries]), record, "c2")
+        self.assertEqual([r.get("summary") or r["message"]["content"] for r in view.context], ["newest summary", "kept", "later"])
+        self.assertEqual(sum(r.get("subtype") == "compact_boundary" for r in view.history), 2)
+        entries.append(dict(type="custom_message", id="x", parentId="c2", customType="other", content="from an extension"))
+        with self.assertRaisesRegex(Problem, "unsupported Pi"):
+            pi_transcript.read(lines([self.header, *entries]), record, "x")
+
+    def test_opencode_context_keeps_the_messages_beside_the_summary(self):
+        # With two exchanges, OpenCode keeps the newest one word for word and refers to its first message.
+        reply = lambda name: dict(id=name, type="assistant", content=[text(name)], time=dict(created=2, completed=3))
+        idle = lambda name: dict(id=name, type="idle")
+        compact = dict(id="c", type="compaction", status="completed", summary="condensed", time=dict(created=4))
+        before = [dict(id="u1", type="user", text="u1"), reply("a1"), idle("i1"), dict(id="u2", type="user", text="u2"), reply("a2"), idle("i2")]
+        after = [idle("i3"), dict(id="u3", type="user", text="u3")]
+
+        def view(metadata):
+            rows = opencode_transcript.project([*before, dict(compact, **metadata), *after], self.trace)
+            found = opencode_transcript.read(lines(rows), self.trace)
+            self.assertEqual(len(found.history), 6)
+            self.assertFalse(any("condensed" in str(r) or "kept" in r for r in found.history))
+            return [r.get("summary") or opencode_transcript.tr.text(r["message"]["content"]) for r in found.context]
+
+        self.assertEqual(view({}), ["condensed", "u3"])
+        self.assertEqual(view(dict(metadata=dict(keepID="u2"))), ["condensed", "u2", "a2", "u3"])
+        self.assertEqual(view(dict(metadata=dict(keepID="a2"))), ["condensed", "a2", "u3"])
+        for wrong in ("missing", "c"):
+            with self.assertRaisesRegex(Problem, "retained range"):
+                view(dict(metadata=dict(keepID=wrong)))
 
     def test_pi_rpc_ahead_of_disk_cannot_create_a_cut(self):
         self.initialize("pi")

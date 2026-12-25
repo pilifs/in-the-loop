@@ -33,6 +33,7 @@ def convert(entry, session, parent):
     fields = dict(parent=parent, timestamp=entry.get("timestamp"))
     if kind in ("compaction", "branch_summary"):
         return tr.row(session, "pi", entry["id"], kind, summary=entry["summary"], **fields)
+    require(kind != "custom_message", "unsupported Pi transcript message")  # an extension's text for the model
     if kind != "message" or tr.private(entry):
         return None
     message = entry["message"]
@@ -76,7 +77,9 @@ def read(raw, record, leaf):
     path = selected(entries, branch)
     edits = {e["targetId"]: e["replacement"] for e in path if e["type"] == "context_edit"}
     context = []
-    for entry in path:
+    for place, entry in enumerate(path):
+        if entry["type"] == "compaction" and place:
+            continue  # an older one inside the retained range. Pi uses only the newest summary.
         system = entry.get("systemMessage") if entry["type"] == "compaction" else entry.get("message")
         if system and system.get("role") == "system":
             # Track system prompt and tool changes without copying instructions into a trace.
@@ -85,9 +88,10 @@ def read(raw, record, leaf):
             replacement = edits[entry["id"]]
             if replacement is None:
                 continue
-            if isinstance(replacement, str) and entry["message"]["role"] != "user":
-                replacement = [dict(type="text", text=replacement)]
-            entry = dict(entry, message=dict(entry["message"], content=replacement))
+            content = replacement["content"]
+            if isinstance(content, str) and entry["message"]["role"] != "user":
+                content = [dict(type="text", text=content)]
+            entry = dict(entry, message=dict(entry["message"], content=content))
         row = convert(entry, trace, previous[entry["parentId"]])
         if row:
             context.append(row)

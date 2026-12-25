@@ -12,15 +12,15 @@ from cache_files import sha256
 
 def project(messages, session):
     """Split a mutable native shell message into a stable call and a later result."""
-    rows, ids = [], set()
+    rows, starts = [], {}
 
     def emit(kind, **fields):
         rows.append(tr.row(session, "opencode", item["id"], kind,
                            parent=rows[-1]["uuid"] if rows else None, **fields))
 
     for item in messages:
-        require(item["id"] not in ids, "duplicate OpenCode transcript message")
-        ids.add(item["id"])
+        require(item["id"] not in starts, "duplicate OpenCode transcript message")
+        starts[item["id"]] = len(rows)
         if tr.private(item):
             continue
         time = item.get("time", {})
@@ -50,7 +50,12 @@ def project(messages, session):
                 emit("result", content=[completed], timestamp=time.get("completed"))
         elif kind == "compaction":
             require(item["status"] == "completed" and not item.get("native"), "unsupported OpenCode compaction")
+            keep = (item.get("metadata") or {}).get("keepID")
+            require(keep is None or starts.get(keep, len(rows)) < len(rows), "invalid OpenCode retained range")
             emit("compaction", summary=item["summary"], timestamp=time.get("created"))
+            if keep is not None:
+                # The model keeps the messages from this one on, as text beside the summary.
+                rows[-1]["kept"] = rows[starts[keep]]["uuid"]
         else:
             raise ValueError("unsupported OpenCode transcript message")
     return rows
@@ -88,5 +93,8 @@ def read(raw, session):
     rows = [json.loads(line) for line in raw[:-1].split(b"\n")]
     require(all(row["sessionId"] == session for row in rows)
             and len({r["uuid"] for r in rows}) == len(rows), "wrong OpenCode transcript")
-    start = max((i for i, row in enumerate(rows) if row.get("subtype") == "compact_boundary"), default=0)
-    return tr.View(tr.history(rows), rows[start:])
+    last = max((i for i, row in enumerate(rows) if row.get("subtype") == "compact_boundary"), default=None)
+    if last is None:
+        return tr.View(tr.history(rows), rows)
+    kept = next((i for i, row in enumerate(rows[:last]) if row["uuid"] == rows[last].get("kept")), last)
+    return tr.View(tr.history(rows), [rows[last], *rows[kept:last], *rows[last + 1:]])

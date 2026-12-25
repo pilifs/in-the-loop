@@ -115,6 +115,7 @@ change the answer for an earlier checkpoint.
   messages to a private JSONL file beside the native binding. It records
   the running command and later result separately so the first record stays
   unchanged. It checks every previously captured byte before appending.
+  Replay also returns the messages that OpenCode keeps beside a summary.
 - [Pi](../../llm-dlc/tools/pi_transcript.py) keeps the native file as its
   source. Each checkpoint records the exact byte range that agreed with
   RPC and the selected leaf. Replay follows parents, branch summaries,
@@ -129,6 +130,7 @@ These files stay in the private offline store. Automatic publication, job
 attribution and commit linking remain disabled.
 
 A capture failure reports a gap separately from the client's outcome.
+Later turns of that session are not captured either.
 Inspect an earlier checkpoint by number if needed. Never repeat an attempt
 to fill a gap. A session created before transcript capture can have no
 saved checkpoints.
