@@ -352,6 +352,13 @@ The queue records handover wait and occupancy in `llm-dlc/loop-summaries/queue.n
 
 ## Checkpoints
 
+`python3 factory redaction impact [--rev REV]` checks only hold coverage against local `origin/develop` and
+`origin/main`. It includes every merge parent, counts each distinct path and blob pair once and reports
+the first affected step on the first-parent line. It never fetches or authorizes a push. A later checkpoint
+receipt can already cover the selection. Only the authorized public selection is eligible in a protected rehearsal.
+The [local comparison](loops/itl-redaction-implementation-brief-results.md) cannot answer for claims, retained
+history or scanning. For the definitive check use `python3 llm-dlc/tools/sync.py checkpoint --dry-run --rev REV`.
+
 `sync.py checkpoint --rev REV` ([`tools/checkpoint.py`](tools/checkpoint.py)) puts one committed revision on `origin`'s `develop`, so that another agent, or a planner on another machine, can read the code while this machine is still at work. It is not a promotion: it runs no test, renders no trace file, uploads no log, waits for no proof job and no uploader, and confers no test, proof or release status. `main` moves only by a promotion.
 
 - **What it reads.** Git objects and commit messages only. Every jj call it makes ignores the working copy, so another session's uncommitted files are neither snapshotted nor moved, and uncommitted work stays local: `REV` must name exactly one revision that has a description.

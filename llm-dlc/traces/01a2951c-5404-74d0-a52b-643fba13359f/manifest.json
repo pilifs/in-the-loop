@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-20T20:20:02.422Z",
-  "ended": "2026-12-25T14:44:59.600Z",
-  "duration_seconds": 411897,
+  "ended": "2026-12-25T17:11:30.885Z",
+  "duration_seconds": 420688,
   "stats": {
-    "turns": 91,
-    "api_calls": 5906,
-    "tool_calls": 10885,
-    "tool_errors": 124,
-    "compactions": 20,
-    "peak_context_tokens": 550439,
+    "turns": 93,
+    "api_calls": 6013,
+    "tool_calls": 11085,
+    "tool_errors": 125,
+    "compactions": 21,
+    "peak_context_tokens": 550518,
     "usage": {
-      "input_tokens": 11690143,
-      "output_tokens": 2228037,
-      "cache_read_input_tokens": 1665017159,
+      "input_tokens": 11918947,
+      "output_tokens": 2283963,
+      "cache_read_input_tokens": 1705633269,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 5417,
-    "Bash": 5173,
-    "apply_patch": 69,
+    "exec": 5522,
+    "Bash": 5264,
+    "apply_patch": 73,
     "followup_task": 65,
     "sleep": 46,
     "send_message": 42,
@@ -96,12 +96,21 @@
     "~/code/in-the-loop-zip-disk-review/jobs/job_copies_until_itl.py",
     "~/code/in-the-loop-zip-disk-review/jobs/storage.md",
     "~/code/in-the-loop-zip-disk-review/jobs/test_job_copies_until_itl.py",
+    "~/code/in-the-loop-zip-held-review/.claude/skills/review-findings/SKILL.md",
+    "~/code/in-the-loop-zip-held-review/factory/README.md",
+    "~/code/in-the-loop-zip-held-review/factory/actions.md",
+    "~/code/in-the-loop-zip-held-review/factory/commands/redaction.py",
     "~/code/in-the-loop-zip-held-review/factory/commands/results.py",
+    "~/code/in-the-loop-zip-held-review/factory/test_redaction.py",
     "~/code/in-the-loop-zip-held-review/jobs/README.md",
     "~/code/in-the-loop-zip-held-review/jobs/held_back.py",
     "~/code/in-the-loop-zip-held-review/jobs/pipeline.py",
     "~/code/in-the-loop-zip-held-review/llm-dlc/finding-confirmation.md",
+    "~/code/in-the-loop-zip-held-review/llm-dlc/loops/itl-redaction-implementation-brief-results.md",
+    "~/code/in-the-loop-zip-held-review/llm-dlc/specification.md",
+    "~/code/in-the-loop-zip-held-review/llm-dlc/tools/git_objects.py",
     "~/code/in-the-loop-zip-held-review/llm-dlc/tools/held_results.py",
+    "~/code/in-the-loop-zip-held-review/llm-dlc/tools/hold_impact.py",
     "~/code/in-the-loop-zip-held-review/llm-dlc/tools/test_held_back.py",
     "~/code/in-the-loop-zip-held-review/llm-dlc/tools/test_held_results.py",
     "~/code/in-the-loop-zip-jbmc-review/lib/src/jbmc.rs"
@@ -390,24 +399,38 @@
     {
       "index": 20,
       "started": "2026-12-25T00:42:21.244Z",
-      "ended": "2026-12-25T14:44:59.600Z",
-      "turns": 6,
-      "api_calls": 324,
+      "ended": "2026-12-25T17:07:11.166Z",
+      "turns": 8,
+      "api_calls": 403,
       "usage": {
-        "input_tokens": 693317,
-        "output_tokens": 116695,
-        "cache_read_input_tokens": 81384731,
+        "input_tokens": 825469,
+        "output_tokens": 163938,
+        "cache_read_input_tokens": 119834643,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 428318
+      "peak_context_tokens": 550518
+    },
+    {
+      "index": 21,
+      "started": "2026-12-25T17:07:11.178Z",
+      "ended": "2026-12-25T17:11:30.885Z",
+      "turns": 0,
+      "api_calls": 28,
+      "usage": {
+        "input_tokens": 96652,
+        "output_tokens": 8683,
+        "cache_read_input_tokens": 2166198,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 100605
     }
   ],
   "log": {
-    "sha256": "c45526197fbbf1dff725b06ac77ce6e1ad1d0ecd44de9fe63e1dcd6cc014d51d",
-    "bytes": 78320669,
-    "lines": 46953,
+    "sha256": "344b8ccdc27bd1edf070d7b9a633a7bafbb27dad0645de9399aeebe3c6985588",
+    "bytes": 80046704,
+    "lines": 47792,
     "gzip_bytes": null,
-    "cutId": "aefccccc2c9075efe0251dcbdae372b70048d70453d0403f03bb109ed7c68677",
+    "cutId": "e742a1215f8a09b56659fb5afb75533e2f7c207d71b1e598984e52fe900aeda0",
     "generation": 1,
     "stream": "01a2951c-5404-74d0-a52b-643fba13359f"
   },
@@ -1940,6 +1963,14 @@
       "summary": "proof-01-checked · 6 passed",
       "body": "Outputs applied for 6 of the 6 job(s). 20261225-130102-proof-01-checked-a7-free-eae0fb73: passed: 2 passed step(s) in 8m14s, peak 103.6 MiB (estimated 11m00s, 4.0 GiB); 6 output file(s) changed Applied 6 output(s). 20261225-130102-proof-01-checked-random-calendar-0fd29f1a: passed: 1 passed step(s) in 12m46s, peak 1.1 GiB (estimated 20m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261225-130102-proof-01-checked-random-cut-pairs-391d6089: passed: 1 passed step(s) in 14m13s, peak 442.9 MiB (estimated 15m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261225-130102-proof-01-checked-random-edges-0726f58e: passed: 1 passed step(s) in 5m23s, peak 745.0 MiB (estimated 10m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261225-130102-proof-01-checked-random-library-f3e7712e: passed: 1 passed step(s) in 3m52s, peak 498.1 MiB (estimated 10m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261225-130102-proof-01-checked-random-zeros-6d4b91e7: passed: 1 passed step(s) in 29m28s, peak 577.3 MiB (estimated 25m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
       "log_sha256": "c45526197fbbf1dff725b06ac77ce6e1ad1d0ecd44de9fe63e1dcd6cc014d51d"
+    },
+    {
+      "change_id": "rtosnnxmtvpsslzrswzkzlotrlxrutmr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Explain local checkpoint holds by number",
+      "body": "A watcher can list waiting and kept holds, inspect coverage by number and compare a selection against local tracking refs. Use the checkpoint's own placement and hold rules across all merge parents. Keep private details behind a terminal prompt and the reason behind a second prompt. The report never authorizes publication.\n\nVerified with disposable merges, a bare destination, protected selection, a later receipt and incomplete reads. The quick run passed 1,824 tests across 191 targets and matched 192 replays. Guide links and tier lint passed. The 1,472 slower tests were left to the integrated line.",
+      "log_sha256": "344b8ccdc27bd1edf070d7b9a633a7bafbb27dad0645de9399aeebe3c6985588"
     }
   ],
   "logs": {
@@ -3533,6 +3564,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "69f1162c27f625ed9d3725e580a75d9727442c19c83d38d6abfc5bf5bf36e201",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "344b8ccdc27bd1edf070d7b9a633a7bafbb27dad0645de9399aeebe3c6985588": {
+      "url": null,
+      "bytes": 80046704,
+      "lines": 47792,
+      "gzip_bytes": null,
+      "cutId": "e742a1215f8a09b56659fb5afb75533e2f7c207d71b1e598984e52fe900aeda0",
       "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
       "generation": 1
     }

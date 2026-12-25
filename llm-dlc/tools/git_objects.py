@@ -1,6 +1,8 @@
 """Read Git objects in pages or streams. Callers own policy, verdicts and when to fall back to jj."""
 from __future__ import annotations
 
+from contextlib import contextmanager
+from contextvars import ContextVar
 import hashlib
 import re
 import subprocess
@@ -22,9 +24,25 @@ def jj_git_directory(repo: Path) -> Path | None:
         return None
 
 
+_OFFLINE = ContextVar("git_objects_offline", default=False)
+
+
+@contextmanager
+def offline():
+    """Keep a local comparison local, including object reads in a partial clone."""
+    token = _OFFLINE.set(True)
+    try:
+        yield
+    finally:
+        _OFFLINE.reset(token)
+
+
 def git_command(repo: Path):
     root = Path(repo)
     cmd = ["git", "-C", str(root)]
+    if _OFFLINE.get():
+        cmd.extend(["--no-lazy-fetch", "--no-replace-objects", "--no-optional-locks",
+                    "-c", "protocol.allow=never", "-c", "log.showSignature=false"])
     if not (root / ".git").exists() and (target := jj_git_directory(root)):
         cmd += ["--git-dir=" + str(target), "--work-tree=" + str(root.resolve())]
     return cmd
@@ -86,7 +104,7 @@ def commit_objects(git, commits: list[str], page_size: int):
 def batch_process(repo: Path, names, *, stderr=None):
     """Feed object names concurrently so a full pipe on either side cannot stop the reader."""
     proc = subprocess.Popen([*git_command(repo), "cat-file", "--batch"], stdin=subprocess.PIPE,
-                            stdout=subprocess.PIPE, stderr=stderr)
+                            stdout=subprocess.PIPE, stderr=subprocess.DEVNULL if _OFFLINE.get() else stderr)
 
     def feed():
         try:

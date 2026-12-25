@@ -6,6 +6,11 @@ disable-model-invocation: true
 
 Go through what `sync.py` raises with the user, and help them decide each one. The user decides. You show the evidence, recommend, and write down what they chose.
 
+Start with `python3 factory redaction list`. If the comparison is absent or stale, use
+`python3 factory redaction impact`. Report holds by number only. Use `python3 factory redaction show H7`
+for counts. Leave the separate private terminal command to the person. A hold can stop the checkpoint
+before claim checks and scanning, so report those as unchecked.
+
 There are two things to go through, and they are not alike:
 
 - **Errors** (`ERROR`): something the redactor removes is still in a file, or a file is broken. These must be settled before a push.

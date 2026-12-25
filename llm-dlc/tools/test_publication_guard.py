@@ -1,6 +1,7 @@
 """Disclosure from a private producer through an actual local checkpoint."""
 import hashlib
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -39,6 +40,28 @@ class Guarded(Sandbox):
         with self.a.ledger() as ledger:
             self.a.reconcile(ledger)
         self.g = self.enterContext(publication_guard.rehearsal(self.a, self.base))
+
+    @cost("tool")
+    def test_local_hold_impact_uses_only_the_authorized_public_selection(self):
+        import hold_impact
+
+        self.enterContext(mock.patch.dict(os.environ, {"XDG_STATE_HOME": str(self.root.parent / "xdg")}))
+        def git(*args):
+            return subprocess.check_output(["git", "-C", self.root, *args])
+        for branch in ("develop", "main"):
+            git("update-ref", f"refs/remotes/origin/{branch}", self.base)
+        before = git("show-ref")
+        with mock.patch.object(commit_writer.Authority, "transaction", side_effect=AssertionError("changed refs")), \
+                mock.patch.object(commit_writer.Authority, "ledger", side_effect=AssertionError("opened a writable ledger")):
+            report = hold_impact.report(self.root, compare=True)
+            self.assertEqual(report["checkpoint"]["selection"], "public")
+            with self.assertRaisesRegex(hold_impact.Unavailable, "public selection"):
+                hold_impact.report(self.root, compare=True, rev="HEAD")
+            self.assertEqual(git("show-ref"), before)
+        self.admit({"fixture": "unprojected"})
+        with self.assertRaisesRegex(hold_impact.Unavailable, "public selection"):
+            hold_impact.report(self.root, compare=True)
+        self.assertEqual(hold_impact.report(self.root)["checkpoint"]["state"], "stale")
 
     def admit(self, files=None):
         pin = self.commit("Unapproved description", files)

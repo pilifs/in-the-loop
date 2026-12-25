@@ -8,11 +8,11 @@ from factory.base.refs import WriterError, encoded, key
 from . import current, now, protected, isolated_destination
 
 
-def public_target(root, revision, *, promotion=False):
+def public_target(root, revision, *, promotion=False, readonly=False):
     guard = current(root)
     if not guard:
         return None
-    view = guard.view()
+    view = guard.view(readonly=True) if readonly else guard.view()
     target = view["boundary" if promotion else "commit"]
     if not view["active"]:
         raise WriterError("public projection is pending or paused")

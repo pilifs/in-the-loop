@@ -10,7 +10,7 @@ import json
 from pathlib import Path
 import re
 
-from factory.landing.commit_writer import Authority
+from factory.landing.commit_writer import Authority, Ledger
 from factory.base import person
 from factory.base.refs import LINE, PREFIX, WriterError, encoded, full_sha, key, path_scope
 from git_objects import jj_git_directory
@@ -189,8 +189,8 @@ class Guard:
         ledger.fact(self.authority.baseline()["repository"], "DisclosureChanged", "public",
                     key(fact), {"generation": state["generation"]}, ["public-projection"])
 
-    def view(self):
-        with self.authority.ledger() as ledger:
+    def view(self, *, readonly=False):
+        with (Ledger(self.authority.directory / "events.sqlite", readonly=True) if readonly else self.authority.ledger()) as ledger:
             state = self.state(ledger)
         fresh = state["projected"] == state["generation"] and state["source"] == self.authority.ref(LINE)
         return {**{k: state[k] for k in ("commit", "boundary", "generation", "publishedAt", "paths")},

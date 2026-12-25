@@ -5,12 +5,10 @@ from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 
 from ..areas import ROOT, Said, load, tool
+from ..base.refs import LINE, PLACES
 from ..run import CHANGE, LATER, NO, START, WRONG, Answer, Refused, command
 from ..words import cut, when
 from . import tests
-
-LINE = "refs/itl/writer/v1/line"
-PLACES = (("the line", LINE), ("develop", "refs/remotes/origin/develop"), ("main", "refs/remotes/origin/main"))
 
 
 def git(*words) -> str | None:
