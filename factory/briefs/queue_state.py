@@ -1074,8 +1074,9 @@ def journal_bytes(root: Path) -> bytes:
 
 
 def journal_lines(root: Path) -> list[str]:
-    # Only a line break ends a record. splitlines would cut one whose text holds U+2028, and both parts would be passed over.
-    return [line for line in journal_bytes(root).decode(errors="replace").split("\n") if line.strip()]
+    # Byte lines recognize LF, CRLF and CR. Unicode separators like U+2028 are part of a decision's text.
+    lines = (raw.decode(errors="replace") for raw in journal_bytes(root).splitlines())
+    return [line for line in lines if line.strip()]
 
 
 def parsed_rows(lines) -> list[dict]:

@@ -390,8 +390,11 @@ class DurableQueue(unittest.TestCase):
                 file = root / q.journal_name(n, raw)
                 file.parent.mkdir(parents=True, exist_ok=True)
                 file.write_bytes(raw)
-            (root / q.JOURNAL).write_bytes(b"\r\n".join([*map(q.row_bytes, rows), b"cut off"]))
-            self.assertEqual(q.journal_rows(root), rows * 2)
+            frozen = [q.row_bytes(row).removesuffix(b"\n") for row in rows]
+            for ending in (b"\n", b"\r\n", b"\r"):
+                with self.subTest(ending=ending):
+                    (root / q.JOURNAL).write_bytes(ending.join([*frozen, b"cut off"]))
+                    self.assertEqual(q.journal_rows(root), rows * 2)
 
     def test_old_removed_names_cannot_collapse_during_merge(self):
         gone = {**q.new_entry("sample"), "state": "removed"}
