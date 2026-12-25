@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:55:45.394Z",
-  "ended": "2026-12-25T18:39:29.445Z",
-  "duration_seconds": 211424,
+  "ended": "2026-12-25T18:45:23.564Z",
+  "duration_seconds": 211778,
   "stats": {
-    "turns": 61,
-    "api_calls": 1296,
-    "tool_calls": 1812,
-    "tool_errors": 17,
-    "compactions": 13,
+    "turns": 64,
+    "api_calls": 1312,
+    "tool_calls": 1845,
+    "tool_errors": 18,
+    "compactions": 14,
     "peak_context_tokens": 566512,
     "usage": {
-      "input_tokens": 2732,
-      "output_tokens": 2299248,
-      "cache_read_input_tokens": 436684113,
-      "cache_creation_input_tokens": 7354948
+      "input_tokens": 2764,
+      "output_tokens": 2327649,
+      "cache_read_input_tokens": 438919149,
+      "cache_creation_input_tokens": 7554176
     }
   },
   "tools": {
-    "Bash": 1738,
+    "Bash": 1771,
     "SendMessage": 17,
     "Agent": 14,
     "Write": 12,
@@ -239,7 +239,7 @@
     {
       "index": 13,
       "started": "2026-12-25T15:07:47.374Z",
-      "ended": "2026-12-25T18:39:29.445Z",
+      "ended": "2026-12-25T18:40:31.238Z",
       "turns": 13,
       "api_calls": 133,
       "usage": {
@@ -249,14 +249,28 @@
         "cache_creation_input_tokens": 509903
       },
       "peak_context_tokens": 532114
+    },
+    {
+      "index": 14,
+      "started": "2026-12-25T18:40:31.079Z",
+      "ended": "2026-12-25T18:45:23.564Z",
+      "turns": 3,
+      "api_calls": 16,
+      "usage": {
+        "input_tokens": 32,
+        "output_tokens": 28401,
+        "cache_read_input_tokens": 2235036,
+        "cache_creation_input_tokens": 199228
+      },
+      "peak_context_tokens": 220779
     }
   ],
   "log": {
-    "sha256": "fc95053cce4d689ff38abf12163b2fdbc334366621b191af13d5c3c5fb85b1dc",
-    "bytes": 17109257,
-    "lines": 14293,
+    "sha256": "c0b86aa60ae88e8740fb3b0c4ad376f04f8a780cb770792b410d306a5f576cba",
+    "bytes": 17558938,
+    "lines": 14555,
     "gzip_bytes": null,
-    "cutId": "35eb89633fddc78ab430f630cc1e519f5b22cdc4f68f5816d35e528718dec63c",
+    "cutId": "c08a73ecfdce090f69b2cb2ad95d11019505a3c63af8259b11b26b8c064e4e10",
     "generation": 1,
     "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420"
   },
@@ -1628,6 +1642,14 @@
       "summary": "Job results · 1 passed",
       "body": "Outputs applied for 0 of the 1 job(s); 1 declared or produced none. 20261225-183159-test-the-first-six-java-verdict-cases-816c8793c316: passed: 3 passed step(s) in 4m57s, peak 3.1 GiB (estimated 4m00s, 6.0 GiB); signals: cargo:tests×1 Collected by the shared verification keeper.",
       "log_sha256": "fc95053cce4d689ff38abf12163b2fdbc334366621b191af13d5c3c5fb85b1dc"
+    },
+    {
+      "change_id": "ovxsvynyvmtzlpqyxplwstspvtsorypm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record two decisions of the user on moves and file names",
+      "body": "On 25 December 2026 the user confirmed two points of VF-156 that INK had built and asked about. In a merge, sync.py commit --only commits a move right away if both ends are named and nothing from the other side is in it. File names with letters such as é are accepted in ordinary commits too.\n\nThe operating notes and the finding now say so. The finding still called the first point INK's own reading, and gave a reason that was too broad: only a commit with such a move would have waited. Text only. The quick tests and the link check pass.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "c0b86aa60ae88e8740fb3b0c4ad376f04f8a780cb770792b410d306a5f576cba"
     }
   ],
   "logs": {
@@ -2753,6 +2775,15 @@
       "lines": 14293,
       "gzip_bytes": null,
       "cutId": "35eb89633fddc78ab430f630cc1e519f5b22cdc4f68f5816d35e528718dec63c",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "c0b86aa60ae88e8740fb3b0c4ad376f04f8a780cb770792b410d306a5f576cba": {
+      "url": null,
+      "bytes": 17558938,
+      "lines": 14555,
+      "gzip_bytes": null,
+      "cutId": "c08a73ecfdce090f69b2cb2ad95d11019505a3c63af8259b11b26b8c064e4e10",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     }
