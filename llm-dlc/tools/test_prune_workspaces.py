@@ -22,6 +22,7 @@ from factory.landing import prune_workspaces  # noqa: E402
 from factory.services import pair_moves, pairs  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[2]
+COMMON_DIR = pairing.common_dir
 SCRIPT = Path(__file__).resolve().with_name("prune_workspaces.py")    # the command
 # The machine's own private archive is no part of these tests: off, except in the one test that gives it a home.
 ENV = {**os.environ, "JJ_USER": "Test", "JJ_EMAIL": "test@example.invalid", "JJ_CONFIG": "/dev/null", "ITL_ORIGINALS_OFF": "1"}
@@ -296,6 +297,7 @@ class MadeUpQueue(unittest.TestCase):
         self.root = Path(tmp.name) / "repo"
         self.queue = self.root / "llm-dlc/loop-summaries/queue.json"
         self.queue.parent.mkdir(parents=True)
+        self.enterContext(mock.patch.object(pairing, "common_dir", lambda root: root / ".git"))
 
     def write(self, data, **watches):
         self.queue.write_text(data if isinstance(data, str) else json.dumps(data))
@@ -305,16 +307,22 @@ class MadeUpQueue(unittest.TestCase):
             path.write_text(watch if isinstance(watch, str) else json.dumps(watch))
 
 
-def journal(assigned, *looks):
-    """A shared journal with these assignments of pairs. Each of `looks` says which are active, the last one from then on."""
-    looks = list(looks)
+def journal(assigned, *looks, joined=()):
+    """A shared journal with these assignments of pairs. Each of `looks` says which are active, the last one from then on.
+    Those in `joined` come between the first list and the look that follows it."""
+    looks, known = list(looks), {i: data for i, data in assigned.items() if i not in joined}
+
+    def events(**_):
+        return iter([{"seq": n, "event": {"id": i, "data": data}} for n, (i, data) in enumerate(known.items(), 1)])
 
     def ask(*questions):
-        active = looks.pop(0) if len(looks) > 1 else looks[0]
-        seats = {assigned[identity]["seat"]: identity for identity in active if identity in assigned}
-        new = [identity for identity in active if identity not in assigned]   # joined since the list was read
-        return {"answers": [{"value": seats.get(question["value"].rpartition("/")[2], *new[:1])} for question in questions]}
-    return mock.Mock(**{"events.side_effect": lambda **_: iter([{"event": {"id": i, "data": data}} for i, data in assigned.items()])}, ask=ask)
+        after, new = questions[-1]["list"]["after"], len(assigned) > len(known)
+        known.update(assigned)
+        active = {assigned[i]["seat"]: i for i in (looks.pop(0) if len(looks) > 1 else looks[0])}
+        assert after == len(known) - len(joined) * new
+        return {"answers": [*({"value": active.get(q["value"].rpartition("/")[2]), "generation": 1} for q in questions[:-1]),
+                            {"events": [{}] * new}]}
+    return mock.Mock(events=events, ask=ask)
 
 
 def assignment(seat, round_, **more):
@@ -530,22 +538,37 @@ class PairOwners(MadeUpQueue):
         self.assertEqual(self.problems("other-name", journal(assigned, {"b"}), Path("/x/A")), [kept.format("A", "new")])   # jj forgot the name
         self.assertEqual(self.problems("other-name", journal(assigned, {"b"}), Path("/x/E")), [])
         self.assertEqual(self.problems("ws-A", journal({}, set())), [])
+        # Between the two questions, A joins B's round for the first time, and B closes it.
+        first = journal({"b": assigned["b"], "a2": assigned["a2"]}, {"a2"}, joined=("a2",))
+        self.assertEqual(self.problems("ws-B", first), [kept.format("B", "new")])
         self.write({"entries": [{"name": "b", "state": "queued", "settings": {"workspace": "ws-A"}}]})
         self.assertEqual(self.problems("ws-A", journal(assigned, {"b"})), ["owned by active queue entry b (queued)"])
 
-    def test_pairs_that_change_or_cannot_be_read_leave_the_owner_unknown(self):
-        (self.root / ".git/itl/pairs").mkdir(parents=True)   # pairs were used here, whatever became of the journal's name
+    def test_pairs_that_cannot_be_read_leave_the_owner_unknown(self):
+        unknown = ["its owner can't be established: the records of the pairs can't be read (`python3 factory pairs` says why)"]
+        (marks := self.root / ".git/itl").parent.mkdir()
         sound = assignment("A", "r")
-        self.assertIn("owned by A", self.problems("ws-A", journal({"a": sound}, {"new"}, {"a"}))[0])   # somebody joined meanwhile
+        marks.symlink_to(self.root / "a-drive-that-is-not-there")
+        self.assertEqual(self.problems("other", journal({"a": sound}, {"a"})), unknown)
+        marks.unlink(), marks.mkdir()
+        self.assertEqual(self.problems("ws-A", journal({"a": sound}, {"a"})), [])   # itl is here for something else
+        with mock.patch.object(prune_workspaces.os, "listdir", side_effect=PermissionError(13, "Permission denied")):
+            self.assertEqual(self.problems("other", journal({"a": sound}, {"a"})), unknown)
+        (marks / "pairs").mkdir()   # pairs were used here, whatever became of the journal's name
         unused = itl_work.Refused("undeclared", "nobody declared a kind PairAssigned in this journal")
         self.assertEqual(self.problems("ws-A", mock.Mock(**{"events.side_effect": unused})), [])
-        damaged = [journal({"a": sound}, {"new"}), journal({"a": {**sound, "workspace": None}}, {"a"}), journal({"a": {"seat": "A"}}, {"a"}),
+        row, active, quiet = {"seq": 1, "event": {"id": "a", "data": sound}}, {"value": "a", "generation": 1}, {"events": []}
+        without = [{k: v for k, v in sound.items() if k != key} for key in ("workspace", "folder", "role", "team", "seat")]
+        damaged = [*(journal({"a": data}, {"a"}) for data in ({**sound, "workspace": None}, {**sound, "folder": 3}, *without[:-1])),
+                   *(mock.Mock(**{"events.side_effect": lambda rows=rows, **_: iter(rows), "ask.return_value": {"answers": answers}})
+                     for rows, answers in (([row], [quiet]), ([row], []), ([row], [{**active, "value": "unlisted"}, quiet]),
+                                           ([row], [{"value": None, "generation": 0}, quiet]), ([row], [active, {"events": [{}]}]),
+                                           ([{**row, "event": {"id": "a", "data": without[-1]}}], [active, quiet]))),
                    *(mock.Mock(**{"events.side_effect": error}) for error in (
                        itl_work.Unavailable("no journal"), itl_work.Unrecorded("too slow"), itl_work.Refused("paused", "x"), OSError()))]
-        for work in damaged:
-            with self.subTest(work):
-                self.assertEqual(self.problems("other", work), [
-                    "its owner can't be established: the records of the pairs can't be read (`python3 factory pairs` says why)"])
+        for number, work in enumerate(damaged):
+            with self.subTest(number):
+                self.assertEqual(self.problems("other", work), unknown)
         self.write({"entries": [{"name": "b", "state": "queued", "settings": {"workspace": "lane"}}]})
         self.assertEqual(self.problems("lane", damaged[0]), ["owned by active queue entry b (queued)"])
 
@@ -560,6 +583,7 @@ class PairOwnersInTheRealJournal(MadeUpQueue):
         self.enterContext(mock.patch.dict(os.environ, XDG_STATE_HOME=str(state), ITL_HOOKS="off"))
         for name in ("GIT_DIR", "GIT_WORK_TREE", "GIT_COMMON_DIR"):
             os.environ.pop(name, None)
+        self.enterContext(mock.patch.object(pairing, "common_dir", COMMON_DIR))
         self.enterContext(mock.patch.object(pairing, "location", side_effect=lambda path: path.name))
         self.enterContext(mock.patch.object(pair_moves, "ready"))
 

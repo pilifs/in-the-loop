@@ -87,19 +87,24 @@ def open_workspaces(work):
     agents. Each is there by the name that jj gave it and by its enrolled folder's key, since jj can forget the name."""
     for _ in range(3):
         try:
-            assigned = {row["event"]["id"]: row["event"]["data"] for row in work.events(kind="PairAssigned")}
+            rows = list(work.events(kind="PairAssigned"))
         except itl.Refused as nobody:
             if nobody.reason == "undeclared":   # no pair has ever used this journal
                 return {}
             raise
-        names = [active(seat) for seat in sorted({data["seat"] for data in assigned.values()})]
-        current = {row["value"] for row in values(work, *names) if row["value"] is not None} if names else set()
-        if current <= assigned.keys():
-            rounds = {(assigned[identity]["team"], assigned[identity]["round"]) for identity in current}
-            return {where: f"{data['seat']} in the open pairs round {data['team']}/{data['round']}"
-                    for data in assigned.values() if (data["team"], data["round"]) in rounds and "workspace" in data
-                    for where in (word(data["workspace"], "workspace"), data["folder"])}
-        # Somebody joined between the two questions.
+        assigned = {row["event"]["id"]: row["event"]["data"] for row in rows}
+        seats = sorted({data["seat"] for data in assigned.values()})
+        # One moment for all of this: who is active, and whether anybody has joined since the list.
+        *current, later = work.ask(*({"value": active(seat)} for seat in seats), {"list": {
+            "keys": {"kind": "PairAssigned"}, "after": rows[-1]["seq"] if rows else 0, "limit": 1}})["answers"]
+        if later["events"]:
+            continue
+        if len(current) != len(seats) or not all(row["generation"] for row in current):   # joining sets it with the assignment
+            raise Problem("the assignments of the pairs are incomplete")
+        rounds = {(assigned[row["value"]]["team"], assigned[row["value"]]["round"]) for row in current if row["value"] is not None}
+        return {where: f"{data['seat']} in the open pairs round {data['team']}/{data['round']}" for data in assigned.values()
+                if (data["team"], data["round"]) in rounds and (data["role"] in EDITORS or "workspace" in data)
+                for where in (word(data["workspace"], "workspace"), word(data["folder"], "folder key"))}
     raise Problem("the pairs changed while they were read")
 
 

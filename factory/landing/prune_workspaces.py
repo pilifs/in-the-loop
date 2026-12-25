@@ -434,10 +434,10 @@ def queue_owners(root: Path) -> Owners:
 def all_owners(root: Path) -> Owners:
     """The owners in the brief queue, and those in the open rounds of `factory pairs` if this repository has ever used them."""
     owners = queue_owners(root)
-    marks = root / ".git/itl"   # where the repository names its shared journal, and pairs leaves its markers
-    if not any(os.path.lexists(marks / name) for name in ("repository", "pairs")):
-        return owners
     try:
+        marks = pairing.common_dir(root) / "itl"   # where the repository names its shared journal, and pairs leaves its markers
+        if not os.path.lexists(marks) or not {"repository", "pairs"} & set(os.listdir(marks)):
+            return owners
         for name, owner in pairing.open_workspaces(itl_work.Work(root)).items():
             owners.known.setdefault(name, owner)
     except (itl_work.WorkError, Problem, OSError, KeyError, TypeError, ValueError, AttributeError):
