@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T17:31:35.909Z",
-  "ended": "2026-12-25T18:06:38.156Z",
-  "duration_seconds": 88502,
+  "ended": "2026-12-25T18:20:06.983Z",
+  "duration_seconds": 89311,
   "stats": {
     "turns": 10,
-    "api_calls": 776,
-    "tool_calls": 1430,
+    "api_calls": 812,
+    "tool_calls": 1504,
     "tool_errors": 16,
     "compactions": 3,
     "peak_context_tokens": 400492,
     "usage": {
-      "input_tokens": 1601590,
-      "output_tokens": 271962,
-      "cache_read_input_tokens": 146900930,
+      "input_tokens": 1628208,
+      "output_tokens": 282997,
+      "cache_read_input_tokens": 152374342,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 757,
-    "Bash": 611,
-    "apply_patch": 55,
+    "exec": 793,
+    "Bash": 641,
+    "apply_patch": 63,
     "wait": 5,
     "request_user_input_async": 1,
     "send_message_to_user_async": 1
@@ -122,24 +122,24 @@
     {
       "index": 3,
       "started": "2026-12-25T17:44:14.215Z",
-      "ended": "2026-12-25T18:06:38.156Z",
+      "ended": "2026-12-25T18:20:06.983Z",
       "turns": 1,
-      "api_calls": 84,
+      "api_calls": 120,
       "usage": {
-        "input_tokens": 132918,
-        "output_tokens": 29241,
-        "cache_read_input_tokens": 7890918,
+        "input_tokens": 159536,
+        "output_tokens": 40276,
+        "cache_read_input_tokens": 13364330,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 141704
+      "peak_context_tokens": 168005
     }
   ],
   "log": {
-    "sha256": "80cd39f81265dc2aa9f78ddafd0302eb16d313deab69ba3fe587d871f6eb50f3",
-    "bytes": 8640206,
-    "lines": 6209,
+    "sha256": "bc2f3c8e6fb936ffdcf2e08f169e20254ebdaea467bd3f9f8fa00f2df5d36a0c",
+    "bytes": 8870269,
+    "lines": 6503,
     "gzip_bytes": null,
-    "cutId": "2a1f565a622a59d4403532cde922f920894be361759a3c92363e6dfe3e9f3366",
+    "cutId": "bb989a1d3e70a88a7bd7fcfe5636c77c55b9ba7c1bdc6418ff8b60089dd47f5f",
     "generation": 1,
     "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04"
   },
@@ -288,6 +288,14 @@
       "summary": "Recover unlanded proof exports from private depth-one bundles",
       "body": "Add a separate, disabled local-bundle mode. Unpublished sources need one verified bundle per exact commit on the proof volume. A written recovery trial, a fresh isolated Git import, admission and allocation checks and a durable note precede removal. Restore uses the recorded bundle even after a push, replacement, interrupted trim or verified volume switch. Keep the bundles outside all capture and transfer paths.\n\nThe quick check passed 1,849 tests and 193 replays, guide links and both registers. Disposable trials without the original repository restored 43 of 43 regular files and 45 of 45 after an interrupted trim, with identical inventories and a changed file creation mask. Slow tests await integration. No live cleanup or queue change.",
       "log_sha256": "80cd39f81265dc2aa9f78ddafd0302eb16d313deab69ba3fe587d871f6eb50f3"
+    },
+    {
+      "change_id": "vpzpwyzoukzwkkvoppqulyoztzuwxslt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Clean up interrupted bundle trials and restore directory modes",
+      "body": "Let a normal worker stop unwind its private trial. Count abandoned trials in read-only reports, and remove only idle trial directories under lock on the next authorized trimming pass. Keep unusual directory modes in place and restore other directories with their recorded permissions. Give an intelligible reason for missing source data without echoing private Git output.\n\nThe quick series check passed 1,814 tests, 193 replays, both registers and 191 guides. Two disposable bundle trials matched all files and directory modes after changing the creation mask and taking the original repository away. One stopped three files into removal. Slow tests remain for the integrated line.",
+      "log_sha256": "bc2f3c8e6fb936ffdcf2e08f169e20254ebdaea467bd3f9f8fa00f2df5d36a0c"
     }
   ],
   "logs": {
@@ -441,6 +449,15 @@
       "lines": 6209,
       "gzip_bytes": null,
       "cutId": "2a1f565a622a59d4403532cde922f920894be361759a3c92363e6dfe3e9f3366",
+      "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04",
+      "generation": 1
+    },
+    "bc2f3c8e6fb936ffdcf2e08f169e20254ebdaea467bd3f9f8fa00f2df5d36a0c": {
+      "url": null,
+      "bytes": 8870269,
+      "lines": 6503,
+      "gzip_bytes": null,
+      "cutId": "bb989a1d3e70a88a7bd7fcfe5636c77c55b9ba7c1bdc6418ff8b60089dd47f5f",
       "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04",
       "generation": 1
     }

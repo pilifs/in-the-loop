@@ -22,7 +22,6 @@ import json
 import os
 import multiprocessing
 from pathlib import Path
-import stat
 import subprocess
 import sys
 import time
@@ -41,12 +40,12 @@ def inventory(root):
     for path in sorted(root.rglob("*")):
         info = path.lstat()
         disk += info.st_blocks * 512
-        row = [str(path.relative_to(root)), stat.S_IFMT(info.st_mode)]
+        row = [str(path.relative_to(root)), info.st_mode]
         if path.is_symlink():
             row.append(os.readlink(path))
         elif path.is_file():
             with path.open("rb") as data:
-                row.extend([info.st_mtime_ns, info.st_mode, info.st_size, hashlib.file_digest(data, "sha256").hexdigest()])
+                row.extend([info.st_mtime_ns, info.st_size, hashlib.file_digest(data, "sha256").hexdigest()])
             count += 1
             size += info.st_size
         digest.update(json.dumps(row).encode() + b"\n")

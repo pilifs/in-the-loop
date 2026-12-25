@@ -11,6 +11,7 @@ import os
 from pathlib import Path
 import re
 import shutil
+import signal
 import stat
 import subprocess
 import tempfile
@@ -22,7 +23,8 @@ SCHEMA = "repository-copy/v3"
 REF = "refs/heads/source"
 COMMIT = re.compile("[0-9a-f]{40}")
 BUNDLE = "source.bundle"
-MODES = {"file": (0o644, 0o664, 0o600, 0o640), "executable": (0o755, 0o775, 0o700, 0o750)}
+MODES = {"file": (0o644, 0o664, 0o600, 0o640), "executable": (0o755, 0o775, 0o700, 0o750),
+         "directory": (0o755, 0o775, 0o700, 0o750)}
 
 
 def environment():
@@ -33,8 +35,17 @@ def environment():
 
 
 def git(repo, *args, **extra):
-    return subprocess.run(["git", "--no-replace-objects", "-c", "pack.threads=1", *args], cwd=repo, env={**environment(), **extra},
-                          capture_output=True, check=True).stdout
+    try:
+        return subprocess.run(["git", "--no-replace-objects", "-c", "pack.threads=1", *args], cwd=repo,
+                              env={**environment(), **extra}, capture_output=True, check=True).stdout
+    except subprocess.CalledProcessError as exc:
+        # Git's full diagnostic can include private paths and commit titles.
+        reasons = {b"no space left": "out of space", b"permission denied": "permission denied",
+                   b"missing": "missing object", b"bad object": "unreadable object", b"corrupt": "corrupt object"}
+        for text, reason in reasons.items():
+            if text in exc.stderr.lower():
+                raise storage.Held(f"local recovery Git {args[0]} failed ({reason})") from exc
+        raise
 
 
 def shallow(repo, source):
@@ -88,23 +99,49 @@ def store(root, *, create=False):
     return base
 
 
-@contextlib.contextmanager
-def scratch(base, *, reap=False):
-    """A killed editor can leave a whole export. Reap only our idle, disposable stages."""
-    with contextlib.ExitStack() as active:
-        with storage.directory_lock(base):
-            if reap:
+def abandoned(router, *, remove=False):
+    """Count or remove idle trials after a hard kill. A live restore has its own directory lock."""
+    count = size = 0
+    if (router.root / storage.EXPORT_BUNDLES).exists():
+        with storage.directory_lock(router.root, fcntl.LOCK_SH):
+            router.verify()
+            base = store(router.root)
+            with storage.directory_lock(base):
                 for path in base.glob(".trial-*"):
                     if not re.fullmatch(r"\.trial-[a-z0-9_]{8}", path.name):
                         continue
-                    private(path, base.stat().st_dev, directory=True)
-                    with contextlib.suppress(BlockingIOError), storage.directory_lock(path):
+                    with contextlib.suppress(BlockingIOError, FileNotFoundError), storage.directory_lock(path):
+                        private(path, base.stat().st_dev, directory=True)
                         if any(m.is_relative_to(path) for m in storage.mounts()):
                             raise storage.Held("mount inside a disposable bundle trial")
-                        shutil.rmtree(path)
-            stage = Path(active.enter_context(tempfile.TemporaryDirectory(prefix=".trial-", dir=base)))
+                        if remove:
+                            shutil.rmtree(path)
+                        else:
+                            size += sum(st.st_blocks * 512 for st, _ in storage.members(path))
+                        count += 1
+    return {"count": count, "bytes": size}
+
+
+@contextlib.contextmanager
+def scratch(base):
+    """Unwind a runner stop during a trial, deferring it across setup and teardown."""
+    def stop(*_):
+        raise SystemExit(0)
+
+    with contextlib.ExitStack() as active:
+        previous = signal.pthread_sigmask(signal.SIG_BLOCK, {signal.SIGTERM})
+        active.callback(signal.pthread_sigmask, signal.SIG_SETMASK, previous)
+        with storage.directory_lock(base):
+            stage = Path(tempfile.mkdtemp(prefix=".trial-", dir=base))
             active.enter_context(storage.directory_lock(stage))
-        yield stage
+            active.callback(shutil.rmtree, stage)
+        handler = signal.signal(signal.SIGTERM, stop)
+        try:
+            signal.pthread_sigmask(signal.SIG_SETMASK, previous)
+            yield stage
+        finally:
+            signal.pthread_sigmask(signal.SIG_BLOCK, {signal.SIGTERM})
+            signal.signal(signal.SIGTERM, handler)
 
 
 def check_room(root, size, count, floor):
@@ -161,7 +198,7 @@ def prepare(root, router, source, files, floor, exercise, prior=None):
         router.verify()
         base = store(router.root, create=prior is None)
         folder = base / source
-        with scratch(base, reap=True) as stage:
+        with scratch(base) as stage:
             if not folder.exists() and prior is None:
                 check_room(base, 3 * sum(size for _, _, size in files.values()), len(files), floor)
                 pending = stage / "pending"

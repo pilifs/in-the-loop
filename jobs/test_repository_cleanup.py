@@ -4,6 +4,7 @@ import json
 import os
 from pathlib import Path
 import shutil
+import signal
 import subprocess
 import sys
 import tarfile
@@ -49,7 +50,7 @@ class Watching(unittest.TestCase):
     def test_backoff_is_per_attempt_and_a_pass_is_bounded(self):
         with tempfile.TemporaryDirectory() as tmp, mock.patch.object(copies, "named", return_value={}), \
                 mock.patch.object(pipeline, "repository_copy_mode", return_value="published"):
-            router = SimpleNamespace(control=Path(tmp))
+            router = SimpleNamespace(control=Path(tmp), root=Path(tmp))
             jobs = [{"id": str(i), "finished": "now", "published": True} for i in range(cleanup.LIMIT + 1)]
             with mock.patch.object(cleanup, "candidates", return_value=(jobs, {})), \
                     mock.patch.object(cleanup, "trim_one", side_effect=storage.Held("busy")) as trim:
@@ -412,13 +413,36 @@ class Protection(unittest.TestCase):
             old = base / ".trial-abcd1234"
             old.mkdir(mode=0o700)
             (old / "export").write_text("unfinished recovery")
-            with bundles.scratch(base) as live, bundles.scratch(base, reap=True) as new:
+            (retained / bundles.BUNDLE).write_text("kept")
+            (retained / bundles.BUNDLE).chmod(0o600)
+            router = SimpleNamespace(root=root, verify=mock.Mock(), control=root)
+            with bundles.scratch(base) as live, bundles.scratch(base) as new, \
+                    mock.patch.object(cleanup, "candidates", return_value=([], {})), \
+                    mock.patch.object(cleanup, "bundle_report", return_value={}), \
+                    mock.patch.object(pipeline, "repository_copy_mode", return_value="published"):
+                report = cleanup.run_pass(router, None, "report")
+                self.assertEqual(report["abandonedTrials"]["count"], 1)
+                self.assertGreater(report["abandonedTrials"]["bytes"], 0)
+                self.assertTrue(old.exists())
+                self.assertEqual(cleanup.run_pass(router, None, "published")["removedTrials"], 1)
                 self.assertFalse(old.exists())
                 self.assertTrue(live.exists() and new.exists() and retained.exists())
             base.rename(root / "elsewhere")
             base.symlink_to(root / "elsewhere")
             with self.assertRaises(storage.Held):
                 bundles.store(root, create=True)
+
+    def test_term_during_written_trial_removes_its_files_and_restores_the_handler(self):
+        before = signal.getsignal(signal.SIGTERM)
+        with tempfile.TemporaryDirectory() as tmp:
+            with self.assertRaises(SystemExit), bundles.scratch(Path(tmp)) as stage:
+                (stage / "export").write_text("disposable")
+                self.assertNotEqual(signal.getsignal(signal.SIGTERM), before)
+                signal.raise_signal(signal.SIGTERM)
+            self.assertFalse(stage.exists())
+        self.assertEqual(signal.getsignal(signal.SIGTERM), before)
+        with self.assertRaisesRegex(storage.Held, "missing or unreadable source blob"):
+            copies.regular_files(b"100644 blob abc BAD\tfile\0")
 
     def test_missing_bundle_fields_and_changed_state_cannot_fall_back_to_the_checkout(self):
         source = "a" * 40

@@ -78,6 +78,8 @@ def regular_files(listing):
         if row.startswith(b"100"):
             meta, _, path = row.partition(b"\t")
             mode, _, digest, size = meta.split()
+            if not size.isdigit():
+                raise storage.Held(f"missing or unreadable source blob {digest.decode()}")
             files[os.fsdecode(path)] = (mode == b"100755", digest.decode(), int(size))
     return files
 
@@ -269,7 +271,7 @@ def checked_work(router, attempt, generation, work_id, review=None, *, restore_n
 
 
 @contextlib.contextmanager
-def directory(work, subdir, *, create=False):
+def directory(work, subdir, *, create=False, mode=None):
     """Resolve each directory at the point of use. A link substituted since planning must never redirect a write."""
     flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
     fd = os.open(work, flags)
@@ -277,12 +279,16 @@ def directory(work, subdir, *, create=False):
         for part in subdir.split("/") if subdir else ():
             if part in ("", ".", ".."):
                 raise ValueError("invalid directory in commit")
+            made = False
             if create:
                 with contextlib.suppress(FileExistsError):
-                    os.mkdir(part, dir_fd=fd)
+                    os.mkdir(part, 0o777 if mode is None else mode, dir_fd=fd)
+                    made = True
             child = os.open(part, flags, dir_fd=fd)
             os.close(fd)
             fd = child
+            if made and mode is not None:
+                os.fchmod(fd, mode)
         yield fd
     finally:
         os.close(fd)
@@ -397,6 +403,10 @@ def trim_locked(job, keep, authorize, bundle=None):
     emptied = []
     for folder in folders:
         if folder in touched:
+            if bundle:
+                mode = stat.S_IMODE((note.parent / "work" / folder).lstat().st_mode)
+                if mode not in repository_bundle.MODES["directory"] or modes.setdefault("directory", mode) != mode:
+                    continue
             emptied.append(folder)
             touched.add(os.path.dirname(folder))
     text = {**identity, "state": "trimming",
@@ -501,7 +511,7 @@ def put_back(work, note, *, repo=None):
         with subprocess.Popen(command, cwd=repo or ROOT, env=repository_bundle.environment() if repo else None,
                               stdin=requests, stdout=subprocess.PIPE) as git_files, git_files.stdout as stream:
             for parent, paths in itertools.groupby(missing, key=lambda row: os.path.dirname(row[0])):
-                with directory(work, parent, create=True) as fd:
+                with directory(work, parent, create=True, mode=modes.get("directory") if modes else None) as fd:
                     for path, permissions in paths:
                         restore_blob(stream, fd, path, files[path], unpacked, permissions)
             if git_files.wait():

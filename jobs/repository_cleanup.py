@@ -139,11 +139,13 @@ def run_pass(router, state, mode, *, target=None, generation=None, watch=False, 
         if generation is not None:
             raise storage.Held("report mode cannot trim")
         result["bundles"] = bundle_report(router)
+        result["abandonedTrials"] = repository_bundle.abandoned(router)
         return result
     if mode not in pipeline.TRIM_MODES or pipeline.repository_copy_mode() != mode:
         raise storage.Held("automatic trim disabled or mode changed")
     if target and generation is None:
         raise storage.Held("missing allocation generation")
+    result["removedTrials"] = repository_bundle.abandoned(router, remove=True)["count"]
     status = router.control / STATUS
     retry = {}
     if watch and status.is_file():
@@ -208,7 +210,7 @@ def main(argv=None):
                           floor=(runner["disk_floor"], runner["disk_inode_floor"]))
         if watching:
             attempts.write_durably(router.control / STATUS, result)
-            if result["trimmed"] or result["errors"]:
+            if result["trimmed"] or result["errors"] or result.get("removedTrials"):
                 with (router.control / "repository-cleanup.jsonl").open("a") as history:
                     print(json.dumps(result), file=history)
         else:
