@@ -1,5 +1,6 @@
 """A small in-process queue and writer, with a single handover and failure cuts."""
 from contextlib import nullcontext
+import copy
 import json
 import math
 import os
@@ -23,13 +24,19 @@ from factory.landing import writer_workspace
 
 
 class Intake(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        """Read once what every test starts from. Each gets files and options of its own."""
+        patterns = "brief-kinds.json", "*template.md", "domain-prompt-*.md"
+        cls.templates = tuple((path.name, path.read_bytes()) for path in (q.REPO / q.LOOPS).iterdir() if any(map(path.match, patterns)))
+        cls.parser = q.queue_parser()
+
     def setUp(self):
         self.root = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
         loops = self.root / q.LOOPS
         loops.mkdir(parents=True)
-        for pattern in ("brief-kinds.json", "*template.md", "domain-prompt-*.md"):
-            for path in (q.REPO / q.LOOPS).glob(pattern):
-                (loops / path.name).write_bytes(path.read_bytes())
+        for name, raw in self.templates:
+            (loops / name).write_bytes(raw)
         self.file = self.root / inbox.INBOX / "manual/sample.md"
         self.file.parent.mkdir(parents=True)
         self.file.write_text("# Example\n\n## Stopping point\nA passing test.\n")
@@ -37,10 +44,12 @@ class Intake(unittest.TestCase):
         # This temporary queue models its watcher even when the suite runs in a feature loop.
         self.loop = self.enterContext(patch.object(q.run_common, "enclosing_loop", return_value=None))
         self.verify = self.enterContext(patch.object(delivery, "verify", return_value="a"*40))
-        self.parser = q.queue_parser()
+
+    def parsed(self, *words):
+        return copy.deepcopy(self.parser.parse_args(words))  # without --set, every parse gives the parser's own list
 
     def args(self, *options, name="sample", operation="preview"):
-        return self.parser.parse_args(["intake", operation, name, *options])
+        return self.parsed("intake", operation, name, *options)
 
     def preview(self, args):
         return intake.prepare(q, self.root, state.read(self.root), args)[0]
@@ -48,6 +57,21 @@ class Intake(unittest.TestCase):
     def approve(self, args):
         args.confirm = self.preview(args)["preview"]
         return delivery.apply(q, self.root, args, intake.prepare)
+
+    def test_the_next_test_starts_from_the_templates_and_options_as_they_were(self):
+        files = lambda test: {path.name: path.read_bytes() for path in (test.root / q.LOOPS).iterdir()}
+        before = files(self)
+        self.args().set.append("effort=high")
+        self.args("--set", "effort=high", "--set", "cycles=3").set.clear()
+        for path, damage in zip((self.root / q.LOOPS).iterdir(), (Path.unlink, lambda path: path.write_text("edited"))):
+            damage(path)
+        after = type(self)(self._testMethodName)
+        self.addCleanup(after.doCleanups)
+        with patch.object(q, "REPO", self.root), patch.object(q, "queue_parser", side_effect=AssertionError("built again")):
+            after.setUp()
+        self.assertEqual(files(after), before)
+        self.assertLess({"brief-kinds.json", "review-agent-template.md", "domain-prompt-aspirational.md"}, set(before))
+        self.assertEqual(after.args().set, [])
 
     def test_confirmed_admission_records_only_after_save_and_can_recover_from_receipt(self):
         import intake_events as observer
@@ -905,7 +929,7 @@ class Intake(unittest.TestCase):
         self.assertEqual(rows[0]["status"], "admission pending")
         self.assertTrue(q.describe(self.root)["queue"][0]["pendingAdmission"])
         with self.assertRaisesRegex(q.Problem, "pending intake"):
-            q.cli_remove(self.root, self.parser.parse_args(["remove", "sample"]))
+            q.cli_remove(self.root, self.parsed("remove", "sample"))
         with self.assertRaisesRegex(q.Problem, "pending intake"):
             q.cmd_hold_entry(self.root, "sample", "wait")
         self.commit.side_effect = None
