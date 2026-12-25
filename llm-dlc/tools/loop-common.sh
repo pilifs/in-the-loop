@@ -1,5 +1,5 @@
-# What feature-loop.sh sources from the root of the repo: log lines, and the live display
-# of a turn with its compaction watch.
+# What feature-loop.sh sources from the root of the repo: log lines, the live display
+# with its compaction watch, and the end of a cycle.
 
 log() { printf '[%s] %s\n' "$(date '+%F %T')" "$*"; }
 
@@ -206,4 +206,89 @@ if recording:
 if mirror is not None:
     mirror.close()
 '
+}
+
+# Once per successful cycle. The conductor owns the whole wait, including
+# its final locked read. Only the answer word goes into the decision rule.
+finish_cycle() {
+  local left committed=no change=none asked= result decision basis disposition run_reason
+  apply_commands  # a stop left during the turn ends the run without a question
+  read -r _ left <"$STATE"
+  [[ "$before" != "$after" ]] && committed=yes
+  if [[ "$left" != 0 ]]; then
+    [[ "$committed" == yes ]] && change=$(jj log --no-graph -r @- -T 'change_id.short()')
+    asked=$(python3 llm-dlc/tools/conductor.py ask "$LOOP_CONDUCTOR" run --answers continue,stop --wait "$JUDGE_WAIT" \
+      "cycle=$cycle" "session=$SESSION_ID" "turn=$STATE.turn" "before=$before" "commit=$change" \
+      ${client_error:+"clientError=$(one_line "$client_error")"}) || asked=
+  fi
+  # An empty file or truncated program can exit successfully without producing a decision.
+  local format='^(continue|stop|not-asked) (watcher|timeout|unavailable|count|asked) [0-9]+ (continue|end|attention|recheck)$'
+  if ! result=$(python3 -I -S -c "$CYCLE_RULE" "$committed" "$left" "$stop_asked" "${asked%%$'\t'*}" "$unwatched" "$UNWATCHED") ||
+      [[ ! "$result" =~ $format ]]; then
+    # Never go on without a decision. As for an idle cycle, the session keeps its full context.
+    log "cycle $cycle: the rule for the end of a cycle failed, stopping; session $SESSION_ID needs attention"
+    note; note "Stopped $(stamp): the rule for the end of cycle $cycle failed; session $SESSION_ID needs attention."
+    exit 1
+  fi
+  read -r decision basis unwatched disposition <<<"$result"
+  if [[ "$disposition" != recheck ]]; then
+    if [[ "$basis" == watcher ]]; then
+      run_reason="the watcher: ${asked#*$'\t'}"
+    elif [[ "$disposition" == attention ]]; then
+      run_reason="no verdict came from the watcher in ${JUDGE_WAIT}s, and the cycle made no commit"
+    elif [[ "$disposition" == end ]]; then
+      run_reason="no verdict came from the watcher after $unwatched cycle(s) in a row, so nothing watches the run"
+    else
+      run_reason="no verdict came from the watcher in ${JUDGE_WAIT}s, and the cycle committed, so the run goes on as a loop nobody watches does"
+    fi
+    log "cycle $cycle: the run is to $decision: $run_reason"
+    note "  - decided to $decision: $run_reason"
+  fi
+  tell decided "cycle=$cycle" "session=$SESSION_ID" "decision=$decision" "basis=$basis" "committed=$committed" \
+    "left=$left" "unwatched=$unwatched"
+  if [[ -n "$cycle_selection" ]]; then
+    observe_loop decision "$STATE.turn" "$cycle_invocation" "$cycle_selection" "$decision" "$basis" "$committed"
+  fi
+  if [[ "$disposition" == attention ]]; then
+    # Before the compact, so the session keeps its full context for the person who looks at why.
+    log "cycle $cycle: no commit and no verdict, stopping; session $SESSION_ID needs attention"
+    note; note "Stopped $(stamp): cycle $cycle made no commit, and no verdict came from the watcher; session $SESSION_ID needs attention."
+    exit 1
+  fi
+
+  if [[ "$CLIENT" == agy ]]; then
+    observe_loop compact "$CLIENT" skipped-auto
+    log "cycle $cycle: skipping end-of-cycle compaction for agy (agy uses automatic mid-turn compaction)"
+  else
+    compact_session "cycle $cycle"
+    if [[ -n "$failure" ]]; then
+      observe_loop compact "$CLIENT" failed
+      # A cycle is one context window, so the next would start on this one's: the loop stops and says so. A run
+      # that was ending here anyway still gets its summary, since its work is committed; its status is not 0.
+      log "cycle $cycle: the compaction did not end well ($failure), stopping; session $SESSION_ID needs attention"
+      read -r _ left <"$STATE"
+      [[ "$disposition" == end || "$left" == 0 ]] && summarize
+      note; note "Stopped $(stamp): the compaction after cycle $cycle did not end well: $failure; session $SESSION_ID needs attention."
+      log "record of the run: $SUMMARY"
+      exit 1
+    fi
+    observe_loop compact "$CLIENT" completed
+  fi
+
+  apply_commands
+  read -r cycle remaining <"$STATE"
+  if [[ "$disposition" == end ]]; then
+    log "the run ends after cycle $cycle: $run_reason"
+    summarize
+    note; note "Ended $(stamp) after $cycle cycle(s): the run was ended there ($run_reason)."
+    log "record of the run: $SUMMARY"
+    exit 0
+  fi
+  if [[ "$remaining" == 0 ]]; then
+    log "no cycles left: stopping after cycle $cycle"
+    summarize
+    note; note "Ended $(stamp) after $cycle cycle(s)."
+    log "record of the run: $SUMMARY"
+    exit 0
+  fi
 }

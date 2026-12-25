@@ -1,0 +1,24 @@
+{
+ "id": "made-up/stop",
+ "why": "A watcher can end an idle cycle normally. The session compacts and the unanswered streak resets.",
+ "input": {
+  "limit": 2,
+  "unwatched": 1,
+  "cycles": [
+   {
+    "response": "stop",
+    "committed": false,
+    "exhausted": false,
+    "stop_requested": false
+   }
+  ]
+ },
+ "answer": [
+  {
+   "decision": "stop",
+   "basis": "watcher",
+   "unwatched": 0,
+   "disposition": "end"
+  }
+ ]
+}

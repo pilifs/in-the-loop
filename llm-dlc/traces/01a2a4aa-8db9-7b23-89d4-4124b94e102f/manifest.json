@@ -12,29 +12,29 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T20:50:56.625Z",
-  "ended": "2026-12-25T19:43:49.747Z",
-  "duration_seconds": 168773,
+  "ended": "2026-12-25T22:20:19.251Z",
+  "duration_seconds": 178163,
   "stats": {
-    "turns": 39,
-    "api_calls": 2353,
-    "tool_calls": 3977,
-    "tool_errors": 65,
+    "turns": 40,
+    "api_calls": 2460,
+    "tool_calls": 4197,
+    "tool_errors": 66,
     "compactions": 7,
     "peak_context_tokens": 550035,
     "usage": {
-      "input_tokens": 3624863,
-      "output_tokens": 724537,
-      "cache_read_input_tokens": 577995919,
+      "input_tokens": 3755520,
+      "output_tokens": 765417,
+      "cache_read_input_tokens": 621920732,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 2003,
-    "Bash": 1662,
-    "apply_patch": 137,
+    "exec": 2107,
+    "Bash": 1769,
+    "apply_patch": 145,
     "followup_task": 71,
     "send_message": 68,
-    "spawn_agent": 20,
+    "spawn_agent": 21,
     "send_message_to_user_async": 5,
     "interrupt_agent": 4,
     "list_agents": 4,
@@ -47,6 +47,8 @@
     "~/code/in-the-loop-factory-views/factory/README.md",
     "~/code/in-the-loop-factory-views/factory/actions.md",
     "~/code/in-the-loop-factory-views/factory/borders.py",
+    "~/code/in-the-loop-factory-views/factory/briefs/compaction_watch.py",
+    "~/code/in-the-loop-factory-views/factory/briefs/cycle_decision.py",
     "~/code/in-the-loop-factory-views/factory/calls.py",
     "~/code/in-the-loop-factory-views/factory/commands/__init__.py",
     "~/code/in-the-loop-factory-views/factory/commands/now.py",
@@ -111,10 +113,16 @@
     "~/code/in-the-loop-factory-views/llm-dlc/loops/itl-test-strategy-timing-a-results.md",
     "~/code/in-the-loop-factory-views/llm-dlc/tools/artifacts.py",
     "~/code/in-the-loop-factory-views/llm-dlc/tools/held_results.py",
+    "~/code/in-the-loop-factory-views/llm-dlc/tools/loop-common.sh",
     "~/code/in-the-loop-factory-views/llm-dlc/tools/test_artifacts.py",
     "~/code/in-the-loop-factory-views/llm-dlc/tools/test_brief_queue.py",
+    "~/code/in-the-loop-factory-views/llm-dlc/tools/test_conductor.py",
+    "~/code/in-the-loop-factory-views/llm-dlc/tools/test_feature_loop.py",
     "~/code/in-the-loop-factory-views/llm-dlc/tools/test_performance.py",
+    "~/code/in-the-loop-factory-views/llm-dlc/tools/test_single_run.py",
     "~/code/in-the-loop-factory-views/llm-dlc/tools/trace_store.py",
+    "~/code/in-the-loop-factory-views/replays/compactions/component.py",
+    "~/code/in-the-loop-factory-views/replays/cycles/component.py",
     "~/code/in-the-loop-factory-views/replays/drain/component.py",
     "~/code/in-the-loop-factory-views/replays/spans/component.py",
     "~/code/in-the-loop-inventory-next/factory/README.md",
@@ -254,24 +262,24 @@
     {
       "index": 7,
       "started": "2026-12-25T17:43:43.262Z",
-      "ended": "2026-12-25T19:43:49.747Z",
-      "turns": 6,
-      "api_calls": 263,
+      "ended": "2026-12-25T22:20:19.251Z",
+      "turns": 7,
+      "api_calls": 370,
       "usage": {
-        "input_tokens": 335733,
-        "output_tokens": 85580,
-        "cache_read_input_tokens": 51060674,
+        "input_tokens": 466390,
+        "output_tokens": 126460,
+        "cache_read_input_tokens": 94985487,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 336836
+      "peak_context_tokens": 465086
     }
   ],
   "log": {
-    "sha256": "0fc9565bd8982c1b9f2d65b9b45657a266af2f6d0c52623bee036ca4b58fb205",
-    "bytes": 24577155,
-    "lines": 18687,
+    "sha256": "3a09c994b9014d9dbcbb71ae32d756afcf79e94b8cb1a87f7690267b49ff4428",
+    "bytes": 25742471,
+    "lines": 19590,
     "gzip_bytes": null,
-    "cutId": "e72a954324314b4c9339db04fb6d04226040dbf736827ccc826405d9330c400b",
+    "cutId": "41e8b33a08c070abeed70c3fe2cfadda9685993411dd2e8ce20e86153956585b",
     "generation": 1,
     "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f"
   },
@@ -796,6 +804,38 @@
       "summary": "Record deterministic coverage and remaining timing checks",
       "body": "Document the archive and span examples, observed costs, behavioral limits, bounded controls and follow-ups from the inventory screen. The quick series from 98e7268abd4b passed 1,787 tests across 192 targets and 199 saved replays (fc87991be319432d9358f74505efa05a). Guide, retired-name and test inventory checks passed. Both original timing probes remain. No slow tests.",
       "log_sha256": "0fc9565bd8982c1b9f2d65b9b45657a266af2f6d0c52623bee036ca4b58fb205"
+    },
+    {
+      "change_id": "osmxuytrwtqlkmxkskluywznyzoxqmsr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Replay unanswered cycle decisions and test the shell boundary",
+      "body": "Apply one rule after each successful cycle and keep polling in the conductor. Keep idle sessions intact before compaction, count consecutive committed timeouts and recheck commands after a counted stop. Preserve the decided event before observation and compaction. Quick check 9a84f51f8cb741cab79d196fdc4e6a5e passed 28 targets with 205 saved cases. Two isolated Bash controls caught a lost idle stop and a missed normal stop. No slow run or live loop.",
+      "log_sha256": "e34b03d891d7ab9c7309ba88df84f239892f8b3536a45a8bc99101de3ddc8e2f"
+    },
+    {
+      "change_id": "prrwvqzslvnlokqzmpwmruvpolklurrz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Replay mid-turn settlement and exercise the final locked read",
+      "body": "Use the same settlement rule for withdrawal, the recorded verdict and the effect on the turn. Check timely and late publications at the final lock, both stop paths and a display stream whose next message arrives only after silence has been settled. Keep the original timing probe. Quick checks passed all 12 targets. Saved compaction and cycle cases agreed. Bounded controls caught 27 rule changes and five settlement faults. No slow test or live loop.",
+      "log_sha256": "318fb4c4f9192bbbf4d9b2cfdc8e16b1dddbbfd8931874a1b7462b18e5e93f97"
+    },
+    {
+      "change_id": "yqywzzqzmtkxrlynuluztuuqyvtklzwl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record timing B coverage and keep the stop target observable",
+      "body": "Document the controlled shell, compaction and locked-answer checks, bounded faults and remaining real-time probes. Keep the simulated process tree tied to the requested PID so a wrong target cannot pass. No real client, run or signal is needed. Quick run d643394bc36f48ec968d3f4d9d9d1b9c passed 275 tests on 28 targets and 206 replays. The test register, guide and retired-name checks passed. No slow tests.",
+      "log_sha256": "8fd9c5f155fd1e96e478bd5bb645a4bf9fdc3a362f1ef0a7ea944cdb6cee9960"
+    },
+    {
+      "change_id": "lmuxqqplxzpullyqukuzpvptkxpyvsts",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Stop before compaction on an unusable cycle decision",
+      "body": "Keep the startup snapshot and explicit rule failure from the review. An empty Python program or a single printed number can also return success. Reject both before recording a decision or compacting, and explain the stop. Update the measured costs and coverage of the scripted checks. Quick series f9d6a65f3aca4d3884d6157260cd3415 passed 276 tests and 206 saved replays. The 32 valid synthetic shell cases agreed with the base. Both malformed controls now exit 1. Guide links passed. No slow tests.",
+      "log_sha256": "3a09c994b9014d9dbcbb71ae32d756afcf79e94b8cb1a87f7690267b49ff4428"
     }
   ],
   "logs": {
@@ -1273,6 +1313,42 @@
       "lines": 18687,
       "gzip_bytes": null,
       "cutId": "e72a954324314b4c9339db04fb6d04226040dbf736827ccc826405d9330c400b",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
+    "e34b03d891d7ab9c7309ba88df84f239892f8b3536a45a8bc99101de3ddc8e2f": {
+      "url": null,
+      "bytes": 25320113,
+      "lines": 19086,
+      "gzip_bytes": null,
+      "cutId": "0e91135c6273b8fb51c8e135460d9b8f2f3de7fe29e5ccf6a3432c9cc2d33d05",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
+    "318fb4c4f9192bbbf4d9b2cfdc8e16b1dddbbfd8931874a1b7462b18e5e93f97": {
+      "url": null,
+      "bytes": 25465789,
+      "lines": 19235,
+      "gzip_bytes": null,
+      "cutId": "5244b29cfa7a41a40328b978afa1c4868c9c1fbab0ba3703bdd74a211f782bab",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
+    "8fd9c5f155fd1e96e478bd5bb645a4bf9fdc3a362f1ef0a7ea944cdb6cee9960": {
+      "url": null,
+      "bytes": 25575563,
+      "lines": 19372,
+      "gzip_bytes": null,
+      "cutId": "ae5d56a6eee5972fbd2d7918a7356568416516a7f205f55ff97bc6777bf2186b",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
+    "3a09c994b9014d9dbcbb71ae32d756afcf79e94b8cb1a87f7690267b49ff4428": {
+      "url": null,
+      "bytes": 25742471,
+      "lines": 19590,
+      "gzip_bytes": null,
+      "cutId": "41e8b33a08c070abeed70c3fe2cfadda9685993411dd2e8ce20e86153956585b",
       "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
       "generation": 1
     }

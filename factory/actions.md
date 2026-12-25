@@ -183,7 +183,7 @@ An action changes something: a file, a store, a process or something outside thi
 | Make or move a workspace | `factory/briefs/single_run.py` `workspace_folder` | nowhere | missing |
 | Reserve a session on the machine | `factory/briefs/machine_budget.py` `reserve` | nowhere | missing |
 | Answer whether a run goes on | `factory/briefs/single_run.py` `cmd_answer` | decision files | in part |
-| Decide when nobody answered | `llm-dlc/tools/feature-loop.sh` `judge_run` | decision files | itself |
+| Decide after a cycle, including silence | `factory/briefs/cycle_decision.py` `decide` | decision files and decided event | itself |
 | Stop at the cycle count | `llm-dlc/tools/feature-loop.sh` `next_cycle` | run folder | in part |
 | End a turn at a compaction | `llm-dlc/tools/loop_events.py` `check_compaction` | decision files | in part |
 | Change the continue message | `factory/briefs/single_run.py` `cmd_message` | run folder | missing |
