@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T21:50:29.434Z",
-  "ended": "2026-12-25T00:24:53.982Z",
-  "duration_seconds": 268465,
+  "ended": "2026-12-25T00:39:24.766Z",
+  "duration_seconds": 269335,
   "stats": {
-    "turns": 74,
-    "api_calls": 1879,
-    "tool_calls": 3070,
+    "turns": 75,
+    "api_calls": 1889,
+    "tool_calls": 3082,
     "tool_errors": 38,
     "compactions": 30,
     "peak_context_tokens": 566517,
     "usage": {
-      "input_tokens": 3892,
-      "output_tokens": 3630368,
-      "cache_read_input_tokens": 564948852,
-      "cache_creation_input_tokens": 14615578
+      "input_tokens": 3914,
+      "output_tokens": 3648404,
+      "cache_read_input_tokens": 569983651,
+      "cache_creation_input_tokens": 14641726
     }
   },
   "tools": {
-    "Bash": 2983,
+    "Bash": 2995,
     "Read": 26,
     "Write": 17,
     "TaskStop": 11,
@@ -484,24 +484,24 @@
     {
       "index": 30,
       "started": "2026-12-24T21:55:41.346Z",
-      "ended": "2026-12-25T00:24:53.982Z",
-      "turns": 5,
-      "api_calls": 93,
+      "ended": "2026-12-25T00:39:24.766Z",
+      "turns": 6,
+      "api_calls": 103,
       "usage": {
-        "input_tokens": 198,
-        "output_tokens": 185047,
-        "cache_read_input_tokens": 31531474,
-        "cache_creation_input_tokens": 471077
+        "input_tokens": 220,
+        "output_tokens": 203083,
+        "cache_read_input_tokens": 36566273,
+        "cache_creation_input_tokens": 497225
       },
-      "peak_context_tokens": 492628
+      "peak_context_tokens": 518776
     }
   ],
   "log": {
-    "sha256": "44fa28d60b8a7b4f3b8e601bc9e9de6d561d74b0ffe71d8ea515c2e70c34ed74",
-    "bytes": 32075725,
-    "lines": 23620,
+    "sha256": "18bbe5674c32f4f296aad069c4627667985532666e78e637bf946e62dd4e85fc",
+    "bytes": 32165029,
+    "lines": 23722,
     "gzip_bytes": null,
-    "cutId": "5edf66ba78db68c0ca2270a3b0b1b30e1fdf90a0dba63382903efbdd5066afc6",
+    "cutId": "18ece83de32bc37decba25b42ade40d22533c5cf5bfb9cab248815b87513c802",
     "generation": 1,
     "stream": "7d663278-cddd-41c6-8982-a4bd1f388931"
   },
@@ -1404,6 +1404,14 @@
       "summary": "Merge the line into the held-results work",
       "body": "The line had gained the runner's published notices in the keeper's look (e05d30bf8d88), in the same place where this work adds the finished jobs that a held result keeps back. Both keys stay. The dark run reads each on its own. The test costs were estimated again from the merged tests, and the two session manifests were merged by the tool.\n\nVerified on the merged state: all 67 tests of the two hold files pass, and the quick tests pass (223 targets, 168 replays agree). 1,694 slower tests have not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "44fa28d60b8a7b4f3b8e601bc9e9de6d561d74b0ffe71d8ea515c2e70c34ed74"
+    },
+    {
+      "change_id": "xwlkvsmntslyyvvyoknootusworlqtwp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Never take a failed Git read for a missing file",
+      "body": "When results come out of the checkout, a file that the commit does not have is deleted. The reader said None both for such a file and for a read that failed, so a short Git failure could delete a tracked file and report success. The review reproduced it. Versions are now read by a reader that raises an error if Git fails. All of them are read before anything changes, each once, so Git isn't needed after that.\n\nRight before each change the removal looks once more whether the file, the index or the folder is still what it checked. If somebody edited it meanwhile, it stops there and leaves the edit alone. An ignored output that is put back before a staged copy goes is compared with its checksum first, and it never replaces a file that somebody has written in the meantime.\n\nVerified with three new tests: Git failing from the start, on resuming and once the first file is written, an edit of an index, an output and a folder right after the record is written, and a damaged or overtaken ignored output. All 70 tests of the two hold files pass, and a test notices each of 10 faults built in on purpose. The quick tests pass (173 targets, 168 replays agree). 1,483 slower tests have not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "18bbe5674c32f4f296aad069c4627667985532666e78e637bf946e62dd4e85fc"
     }
   ],
   "logs": {
@@ -2043,6 +2051,15 @@
       "lines": 23620,
       "gzip_bytes": null,
       "cutId": "5edf66ba78db68c0ca2270a3b0b1b30e1fdf90a0dba63382903efbdd5066afc6",
+      "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
+      "generation": 1
+    },
+    "18bbe5674c32f4f296aad069c4627667985532666e78e637bf946e62dd4e85fc": {
+      "url": null,
+      "bytes": 32165029,
+      "lines": 23722,
+      "gzip_bytes": null,
+      "cutId": "18ece83de32bc37decba25b42ade40d22533c5cf5bfb9cab248815b87513c802",
       "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
       "generation": 1
     }

@@ -674,8 +674,9 @@ def schema_ref(path, name, v2=False):
     return os.path.relpath(ROOT / ("jobs" if v2 else HERE) / "schema" / name, Path(path).parent)
 
 
-def replace_file(path, data, mode=None):
-    """Write the file whole or not at all, and never through a link: the temporary file beside it is always a new one."""
+def replace_file(path, data, mode=None, *, new_only=False):
+    """Write the file whole or not at all, and never through a link: the temporary file beside it is always a new one. With NEW_ONLY a
+    file that is there by then stays as it is."""
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_name(f"{path.name}.{os.urandom(6).hex()}.tmp")
     new = tmp.open("xb")    # fails if anything has this name, and leaves that alone
@@ -684,7 +685,14 @@ def replace_file(path, data, mode=None):
             new.write(data)
         if mode is not None:
             tmp.chmod(mode)
-        tmp.replace(path)
+        if new_only:
+            try:
+                os.link(tmp, path)    # unlike a replacement, this never takes the place of anything
+            except FileExistsError:
+                pass
+            tmp.unlink()
+        else:
+            tmp.replace(path)
     except BaseException:
         tmp.unlink(missing_ok=True)
         raise
@@ -6073,8 +6081,12 @@ def release_staged(capture, config, job_id, src, dest, collected, staged, sealed
     No commit holds an applied output that Git ignores, so the one in the checkout is all its reader has. If it is gone, because results
     were taken out (held_back.py) before somebody landed them, it is put back while the staged copy still has it."""
     gone = [name for name in (collected.get("collected") or {}).get("applied") or [] if not os.path.lexists(ROOT / name)]
+    digests = {out["path"]: out.get("sha256") for out in collected.get("outputs") or []}
     for name in ignored_untracked(gone):
-        replace_file(ROOT / name, (src / "outputs" / name).read_bytes())
+        data = (src / "outputs" / name).read_bytes()
+        if sha256(data) != digests.get(name):
+            raise ValueError(f"{job_id}: the staged copy of an output is damaged, and the checkout has none. The staged copy stays")
+        replace_file(ROOT / name, data, new_only=True)
     state_dir = config["runner"]["state_dir"]
     if sealed is None:
         run_dir = recorded_run_dir(state_dir, staged)

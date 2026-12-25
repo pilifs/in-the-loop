@@ -10,6 +10,7 @@ Nothing here says which job is held: what an agent reads ends up in its log.
 from __future__ import annotations
 
 import contextlib
+import functools
 import gzip
 import hashlib
 import json
@@ -175,10 +176,25 @@ def _direct(root: Path, path: Path) -> bool:
             and (not path.exists() or path.is_file() and path.stat().st_nlink == 1))
 
 
-def _which(path: Path) -> list[int]:
+def _which(path: Path) -> list[int] | None:
     """Tells this file from any that is written later in its place, even with the same bytes."""
+    if not path.exists():
+        return None
     found = path.stat()
     return [found.st_ino, found.st_mtime_ns, found.st_ctime_ns]
+
+
+def _versions(p):
+    """Read a file at a commit, each once. None is a file that isn't there. A read that fails is an error, because `None` here can mean
+    that a file has to go."""
+    @functools.cache
+    def version(commit: str, name: str) -> bytes | None:
+        try:
+            entry = p.git("--literal-pathspecs", "ls-tree", "-z", commit, "--", name).stdout.split()
+            return p.git("cat-file", "blob", entry[2], binary=True).stdout if entry else None
+        except RuntimeError:    # its text names the file
+            raise ValueError("Git can't read a version that has to be put back. Nothing is collected until it can") from None
+    return version
 
 
 def _put(p, path: Path, data: bytes | None) -> None:
@@ -217,7 +233,8 @@ def take_out(p, config: dict, *, everything: bool = False) -> set[str]:
     begun = {job for job in set(record["jobs"]).difference(landed)
              if folders[job].exists() or any((results / job / name).exists() for name in MARKS[:2 if job in held else 1])}
     parent = p.default_rev() if here or noted or resumed else None
-    earlier = {job for job in here.union(begun, noted) if p.show(parent, (folders[job] / "result.json").relative_to(root).as_posix()) is not None}
+    version = _versions(p)
+    earlier = {job for job in here.union(begun, noted) if version(parent, (folders[job] / "result.json").relative_to(root).as_posix()) is not None}
     here, begun = ({job for job in some if job not in earlier or folders[job].exists()} for some in (here, begun))
     leaving = here.union(begun, noted if everything else ())
     if not leaving and not resumed:
@@ -257,7 +274,9 @@ def take_out(p, config: dict, *, everything: bool = False) -> set[str]:
     back = {}
     for name, one in record["back"].items():
         path = root / name
-        if one["job"] in landed or content(path) in (p.show(parent, name), p.show(one["from"], name)):
+        if one["job"] in landed:
+            continue
+        if content(path) in (version(parent, name), version(one["from"], name)):
             continue
         if not _direct(root, path) or not path.exists() or _which(path) != one["file"]:
             stop("one of its outputs has changed since it was put back")
@@ -266,8 +285,8 @@ def take_out(p, config: dict, *, everything: bool = False) -> set[str]:
         path = root / name
         if not _direct(root, path):
             stop("one of its outputs is no longer a regular file of its own")
-        one, now = wrote[name], content(path)
-        versions = p.show(one["source"], name), p.show(parent, name)
+        one, which, now = wrote[name], _which(path), content(path)
+        versions = version(one["source"], name), version(parent, name)
         # A job can match an uncommitted file that was there already. Its output digest alone proves no write.
         if one["before"] != "" and all(sha256(data) != one["before"] for data in versions):
             stop("an output's previous contents are unavailable")
@@ -275,7 +294,7 @@ def take_out(p, config: dict, *, everything: bool = False) -> set[str]:
         if now not in (versions[old], versions[1]):
             if sha256(now) not in one["new"]:
                 stop("one of its outputs has changed since")
-            back[name] = {"job": one["job"], "from": (one["source"], parent)[old], "file": _which(path)}
+            back[name] = {"job": one["job"], "from": (one["source"], parent)[old], "file": which}
     removed, again = sorted({*out, *record["jobs"]}), sorted({*wrote, *record["applied"]})
     # Everything below is checked before anything is written. First where it goes: the hooks write in place, so a link would change
     # another file. What they made may differ, because they make it again from the checkout with everybody's changes, as after each collect.
@@ -284,21 +303,31 @@ def take_out(p, config: dict, *, everything: bool = False) -> set[str]:
         stop("an index or a generated file is no longer a regular file of its own")
     # An index is as the collector left it if its checksum is the saved one. After a collect that was cut off the saved one is older or
     # missing, so what the receipts give counts as well. A row of a receipt that somebody deleted has only the checksum.
-    unsaved = {name: content(root / name) for name in indexes}
-    unsaved = {name: data for name, data in unsaved.items() if data is None or sha256(data) != known.get(name)}
+    found = {name: content(root / name) for name in indexes}
+    before = {name: version(parent, name) for name in indexes}
+    unsaved = {name: data for name, data in found.items() if data is None or sha256(data) != known.get(name)}
     expected = p.result_indexes() if unsaved else {}
     for name, data in unsaved.items():
         written = name in expected and data == p.json_bytes(expected[name])
-        if data is None or not written and data != p.show(parent, name):
+        if data is None or not written and data != before[name]:
             stop("an index has changed since collection")
+
+    def still(unchanged):
+        """Looks once more right before a change, because all of the above took a while."""
+        if not unchanged:
+            raise ValueError("somebody changed a file while results were taken out of the checkout. That file was left alone, and the "
+                             "rest isn't finished")
     # If this is cut off anywhere, the next collect goes on from here.
     p.write_json(unfinished, {"jobs": removed, "applied": again, "back": back})
     for name in indexes:
-        _put(p, root / name, p.show(parent, name))
+        still(content(root / name) == found[name])
+        _put(p, root / name, before[name])
     for name, one in back.items():
-        _put(p, root / name, p.show(one["from"], name))
+        still(_which(root / name) == one["file"])
+        _put(p, root / name, version(one["from"], name))
     for job in out:
         if folders[job].exists():
+            still(_complete(p, results / job, folders[job], job, known))
             shutil.rmtree(folders[job])
         (results / job / p.COLLECTED_MARK).unlink(missing_ok=True)
         if job in held:

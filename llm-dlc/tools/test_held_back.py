@@ -550,6 +550,83 @@ class TakenOut(Checkout):
         self.assertEqual((self.root / "moved/shared.txt").read_text(), "SECRET change")
 
     @cost("tool")
+    def test_a_version_that_git_cannot_read_is_not_taken_for_a_missing_one(self):
+        self.finished(HELD, **{SHARED: "SECRET change"})
+        self.collect()
+        self.hold()
+        git, replace, fails = pipeline.git, pipeline.replace_file, [True]
+
+        def broken(*args, **more):
+            if fails and {"ls-tree", "cat-file"}.intersection(args):
+                raise RuntimeError(f"git: cannot read {SHARED}")
+            return git(*args, **more)
+
+        def then_broken(path, *more):
+            replace(path, *more)
+            fails.append(path.name)
+        for resumed in (False, True):
+            if resumed:
+                with mock.patch.object(held_back, "_put", side_effect=KeyboardInterrupt), self.assertRaises(KeyboardInterrupt):
+                    self.collect()
+            before = self.files()
+            with mock.patch.object(pipeline, "git", broken):
+                refusal = self.collect()
+            self.assertIn("Git can't read", refusal)
+            self.assertNotIn(SHARED, refusal)
+            self.assertEqual(self.files(), before)
+        # Once the first file is written, every version has been read, and Git isn't asked again.
+        fails.clear()
+        with mock.patch.object(pipeline, "git", broken), mock.patch.object(pipeline, "replace_file", then_broken):
+            self.assertIsInstance(self.collect(), dict)
+        self.assertEqual(fails[0], held_back.UNFINISHED)
+        self.on_the_line()
+
+    @cost("tool")
+    def test_an_edit_during_the_way_out_is_left_alone(self):
+        self.finished(HELD, **{SHARED: "SECRET change"})
+        self.collect()
+        self.hold()
+        replace, note = pipeline.replace_file, self.root / DAY / HELD / "note.md"
+        for path in (self.root / "verification/results/index.json", self.root / SHARED, note):
+            with self.subTest(path=path.name):
+                old = path.read_bytes() if path.exists() else None
+
+                def edited(target, *more):
+                    replace(target, *more)
+                    if target.name == held_back.UNFINISHED:
+                        path.write_text("an edit")
+                with mock.patch.object(pipeline, "replace_file", side_effect=edited):
+                    self.assertIn("left alone", self.collect())
+                self.assertEqual(path.read_text(), "an edit")
+                self.assertIsInstance(self.collect(), str)
+                self.assertEqual(path.read_text(), "an edit")
+                path.unlink() if path == note else path.write_text("as it was") if path.name == "shared.txt" else path.write_bytes(old)
+        self.assertIsInstance(self.collect(), dict)
+        self.on_the_line()
+
+    @cost("tool")
+    def test_an_ignored_output_comes_back_only_whole_and_never_over_another_file(self):
+        name = "llm-dlc/loop-summaries/out.txt"
+        self.finished(SECOND, **{name: "for its reader"})
+        self.collect()
+        self.somebody_lands(*self.changed())
+        self.refresh()
+        path, staged, ignored = self.root / name, self.spool / "results" / SECOND, pipeline.ignored_untracked
+        path.unlink()
+        (staged / "outputs" / name).write_text("for its")
+        self.assertIn("damaged", self.collect("--release-staged", SECOND))
+        self.assertTrue(staged.exists() and not path.exists())
+        (staged / "outputs" / name).write_text("for its reader")
+
+        def another_writes(names):
+            found = ignored(names)
+            path.write_text("newer")
+            return found
+        with mock.patch.object(pipeline, "ignored_untracked", side_effect=another_writes):
+            self.collect("--release-staged", SECOND)
+        self.assertEqual((path.read_text(), staged.exists(), path.stat().st_nlink, [*path.parent.glob("*.tmp")]), ("newer", False, 1, []))
+
+    @cost("tool")
     def test_a_local_return_to_the_version_of_the_jobs_commit_comes_back(self):
         self.write(SHARED, "newer")
         self.git("commit", "-qam", "a newer version")
