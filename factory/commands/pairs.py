@@ -290,3 +290,57 @@ def overview(data):
     for row in rounds:
         details.extend(evidence(row))
     return Answer(lines, data, code=LATER if gaps else 0, details=tuple(details))
+
+
+@command("pairs updates")
+def updates(name=None, *, wait: "SECONDS" = 0):
+    """Show one current work update per open editor round or for an exact seat.
+
+    --wait SECONDS watches one case-sensitive name for up to 300 seconds at a
+    natural break. Polls about every 15 seconds. Read the result even on exit 0.
+    A review or timeout cannot establish inclusion. Exit 3 means check the evidence.
+    --full adds the handoff ranges and source positions. Use pairs -- updates
+    for the participant literally named updates. No advice is released."""
+    from ..base.pairing import word
+    from ..run import WRONG
+    from ..services.pair_updates import watch
+
+    if not 0 <= wait <= 300 or (wait and not name):
+        raise Refused("give one name and wait from 0 to 300 seconds", WRONG)
+    if name is not None:
+        try:
+            word(name, "seat")
+        except Problem as error:
+            raise Refused(str(error), WRONG) from None
+    return update_lines(watch(ROOT, name, wait))
+
+
+def update_lines(data):
+    from datetime import datetime, timezone
+
+    when = datetime.fromtimestamp(data["observedAt"] / 1000, timezone.utc)
+    cut, rows, gaps = data["cut"], data["updates"], data["problems"]
+    if rows is None:
+        return Answer([f"Factory updates unavailable  {when:%Y-%m-%d %H:%M:%S UTC}  {', '.join(gaps)}",
+                       "No conclusion about open work or inclusion."], data, code=LATER)
+    lines = [f"Factory updates  {when:%Y-%m-%d %H:%M:%S UTC}  ITL #{cut['seq']}",
+             "Observations only. Existing instructions still govern."]
+    if gaps:
+        lines.append(f"Partial evidence  {', '.join(gaps)}. Inclusion cannot be confirmed.")
+    if reason := data.get("wait"):
+        lines.append(f"Wait ended ({reason}). Exit status alone does not establish inclusion.")
+    if not rows:
+        lines.append("No matching open editor assignment at this check.")
+    details = [f"Work head  {cut['head']}", f"Writer line  {cut['line'] or 'unknown'}",
+               f"Writer journal  {cut['writerJournal'] or 'unknown'}  control  {cut['writerControl'] or 'none'}"]
+    for row in rows:
+        group = f"{row['team']}/{row['round']}"
+        seats = [*row["open"], *(f"{s} (unconfirmed)" for s in row["uncertain"])]
+        lines.append(f"{group}  {', '.join(seats)}  {row['message']}")
+        if scope := row["handoff"]:
+            details.append(f"{group}  {scope['phase']}  {scope['base']}..{scope['revision']}"
+                           f"  review {row['review']}  inclusion {row['integration'] or 'unverified'}")
+            details.extend(f"  Other reported review base  {base}" for base in row["otherReviewBases"])
+    # All non-row lines precede the list, so the standard overflow count counts whole rounds.
+    partial = gaps or any(r["kind"] == "check" for r in rows)
+    return Answer(lines, data, code=LATER if partial else 0, details=tuple(details))

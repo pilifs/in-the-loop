@@ -10,6 +10,27 @@ After the [event declarations](../.itl/events/pairs.toml) land, run `itl work ki
 
 The user chooses the participants. Give each editor an existing private jj workspace to keep. Follow the [workspace procedure](../llm-dlc/operating-notes.md#a-fresh-jj-workspace) once if none exists. Keep all prior workspaces intact. Inspect the roster with `python3 factory pairs`.
 
+## Check the current work update
+
+```sh
+python3 factory pairs updates
+python3 factory pairs updates Cedar
+python3 factory pairs updates Cedar --wait 120
+python3 factory pairs updates --full
+python3 factory pairs updates Cedar --json
+python3 factory pairs -- updates   # roster entry for a participant literally named updates
+```
+
+At a natural break, read one current message per open worker or reviewer round. Give the exact, case-sensitive seat name to narrow the list. Each row names the seats still open. One partner closing leaves the other partner's row in place, even if the worker has already started another round. Support roles have no row here. Checks and blockers come first, then inclusion, matching reviews, other handoffs and ordinary progress. The short answer counts any hidden rows at the end.
+
+A review can match the phase, base and revision while the handoff remains outside the line. A review from another base covers a different range. Only writer evidence establishes inclusion, including through a different merge. A blocker can remain after inclusion. A newer handoff or resumed work supersedes the old one. Check the full range with `--full` or `--json` before relying on a short revision. A missing or replaced base, equal endpoints, contradictory evidence or uncertain ownership cannot confirm inclusion.
+
+Use `--wait` with one name for up to 300 seconds. It reads immediately and about every 15 seconds, including a final read at timeout. Source reads take additional time. It ends on a changed update, inclusion, a blocker, uncertainty, loss of assignment or timeout. Each read checks the writer again even at the same ITL sequence. Equivalent reports and unrelated line movement stay quiet. A moving read gets one retry. Observations taking a minute or longer are discarded. Changes between reads can go unseen.
+
+Read the UTC observation and message even on exit 0, which includes a quiet timeout or an empty selection. Exit 2 means invalid arguments. Exit 3 means evidence needs checking. An unreadable journal gives no answer about open work. In JSON, `updates` is then null. A verified empty selection is an empty list. Compare `material` only for the same assignment and repository. For independent verification use `python3 factory change show REVISION`.
+
+The board never delivers advice, wakes a client or grants authority. The usual Factory call accounting applies. If the user's existing instruction says to continue after inclusion, return to “Everybody” and your own section once you verify the revision. If told to wait for the user, keep waiting.
+
 ## Read the advisor’s overview
 
 The [private web projection](operational/README.md#observe-pairs) shares the desk rules. It omits the
