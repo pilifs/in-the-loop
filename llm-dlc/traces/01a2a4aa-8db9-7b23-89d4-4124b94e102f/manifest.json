@@ -12,33 +12,33 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T20:50:56.625Z",
-  "ended": "2026-12-25T01:25:43.940Z",
-  "duration_seconds": 102887,
+  "ended": "2026-12-25T01:57:41.412Z",
+  "duration_seconds": 104805,
   "stats": {
     "turns": 28,
-    "api_calls": 1374,
-    "tool_calls": 2225,
-    "tool_errors": 37,
-    "compactions": 4,
+    "api_calls": 1574,
+    "tool_calls": 2537,
+    "tool_errors": 42,
+    "compactions": 5,
     "peak_context_tokens": 550035,
     "usage": {
-      "input_tokens": 2201581,
-      "output_tokens": 420912,
-      "cache_read_input_tokens": 351357864,
+      "input_tokens": 2406335,
+      "output_tokens": 474795,
+      "cache_read_input_tokens": 426494666,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1108,
-    "Bash": 904,
-    "apply_patch": 73,
-    "followup_task": 62,
-    "send_message": 57,
+    "exec": 1278,
+    "Bash": 1018,
+    "apply_patch": 86,
+    "followup_task": 67,
+    "send_message": 66,
     "spawn_agent": 9,
     "interrupt_agent": 4,
     "list_agents": 4,
-    "request_user_input_async": 2,
-    "send_message_to_user_async": 2
+    "send_message_to_user_async": 3,
+    "request_user_input_async": 2
   },
   "files_touched": [
     "~/code/in-the-loop-factory-views/.itl/README.md",
@@ -53,11 +53,14 @@
     "~/code/in-the-loop-factory-views/factory/commands/open_jobs.py",
     "~/code/in-the-loop-factory-views/factory/commands/store.py",
     "~/code/in-the-loop-factory-views/factory/operational/README.md",
+    "~/code/in-the-loop-factory-views/factory/operational/attempt_history.py",
+    "~/code/in-the-loop-factory-views/factory/operational/briefing.py",
     "~/code/in-the-loop-factory-views/factory/operational/catalog.py",
     "~/code/in-the-loop-factory-views/factory/operational/database.py",
     "~/code/in-the-loop-factory-views/factory/operational/disclosure.py",
     "~/code/in-the-loop-factory-views/factory/operational/follow.py",
     "~/code/in-the-loop-factory-views/factory/operational/local.py",
+    "~/code/in-the-loop-factory-views/factory/operational/local_inputs.py",
     "~/code/in-the-loop-factory-views/factory/operational/local_views.py",
     "~/code/in-the-loop-factory-views/factory/operational/maintenance.py",
     "~/code/in-the-loop-factory-views/factory/operational/observe.py",
@@ -65,7 +68,9 @@
     "~/code/in-the-loop-factory-views/factory/operational/project.py",
     "~/code/in-the-loop-factory-views/factory/operational/query.py",
     "~/code/in-the-loop-factory-views/factory/operational/revision.py",
+    "~/code/in-the-loop-factory-views/factory/operational/test_activity_events.py",
     "~/code/in-the-loop-factory-views/factory/operational/test_admissions.py",
+    "~/code/in-the-loop-factory-views/factory/operational/test_briefing.py",
     "~/code/in-the-loop-factory-views/factory/operational/test_database.py",
     "~/code/in-the-loop-factory-views/factory/operational/test_disclosure.py",
     "~/code/in-the-loop-factory-views/factory/operational/test_local_inputs.py",
@@ -79,6 +84,7 @@
     "~/code/in-the-loop-factory-views/factory/services/job_cache.py",
     "~/code/in-the-loop-factory-views/factory/test_job_cache.py",
     "~/code/in-the-loop-factory-views/factory/test_run.py",
+    "~/code/in-the-loop-factory-views/factory/words.py",
     "~/code/in-the-loop-factory-views/jobs/job_times.py",
     "~/code/in-the-loop-factory-views/jobs/pipeline.py",
     "~/code/in-the-loop-factory-views/llm-dlc/tools/test_brief_queue.py",
@@ -177,24 +183,38 @@
     {
       "index": 4,
       "started": "2026-12-24T23:20:14.886Z",
-      "ended": "2026-12-25T01:25:43.940Z",
+      "ended": "2026-12-25T01:51:05.561Z",
       "turns": 4,
-      "api_calls": 370,
+      "api_calls": 516,
       "usage": {
-        "input_tokens": 483654,
-        "output_tokens": 121567,
-        "cache_read_input_tokens": 93973630,
+        "input_tokens": 622365,
+        "output_tokens": 166005,
+        "cache_read_input_tokens": 166511947,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 435309
+      "peak_context_tokens": 549812
+    },
+    {
+      "index": 5,
+      "started": "2026-12-25T01:51:05.585Z",
+      "ended": "2026-12-25T01:57:41.412Z",
+      "turns": 0,
+      "api_calls": 54,
+      "usage": {
+        "input_tokens": 66043,
+        "output_tokens": 9445,
+        "cache_read_input_tokens": 2598485,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 70772
     }
   ],
   "log": {
-    "sha256": "63769f09bcc1706c98a784467c36b0450301dfe5a12bee39f7a2033a38184759",
-    "bytes": 15116887,
-    "lines": 10856,
+    "sha256": "ebca53dee552e4f7c53c670fb7c6562c4946f255478047523c5669dbc47ab4a3",
+    "bytes": 16776305,
+    "lines": 12374,
     "gzip_bytes": null,
-    "cutId": "50395cb4d83a1b3a62913ab0093840a4732e17443da0170c735bd363bd87a88d",
+    "cutId": "1affa68a566312b1398d79247179fb8c6f6bc7cca8d3d03610f7b44d80d93972",
     "generation": 1,
     "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f"
   },
@@ -415,6 +435,14 @@
       "summary": "Throttle local job observations and warn on repeated discards",
       "body": "Space full follower readings by three times their duration, bounded to one to fifteen seconds. Continue ledger ingestion and recheck on a new line, catalog change or collection deadline. Record consecutive discarded observations and warn until the next stable reading.\n\nKeep immutable history lookups inside the follower session so an independent comparison asks Git again. Preserve unknown dependencies on malformed jobs. Quick verification across the review and this change passed 177 targets and 164 replays. Slow tests remain with the operator.",
       "log_sha256": "63769f09bcc1706c98a784467c36b0450301dfe5a12bee39f7a2033a38184759"
+    },
+    {
+      "change_id": "qlxwzpuvlupoouwkyynyspqxmnuqmzvr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue the resolution of 1 readiness request(s) (verification pending)",
+      "body": "Jobs: 20261225-020156-resolve-4399f3821fec-read-the-checker-to. Each resolves a waiting request. 4399f3821fec for 20261225-020039-time-the-quick-checker-check-with-declar-a6dbdb44152e. Admitted by the watcher of the proof-01-arithmetic run.",
+      "log_sha256": "ebca53dee552e4f7c53c670fb7c6562c4946f255478047523c5669dbc47ab4a3"
     }
   ],
   "logs": {
@@ -631,6 +659,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "f12027a2b691f6ef426ed0be7e397b5de4b409e2d2138ab0774fa851616c0dae",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
+    "ebca53dee552e4f7c53c670fb7c6562c4946f255478047523c5669dbc47ab4a3": {
+      "url": null,
+      "bytes": 16776305,
+      "lines": 12374,
+      "gzip_bytes": null,
+      "cutId": "1affa68a566312b1398d79247179fb8c6f6bc7cca8d3d03610f7b44d80d93972",
       "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
       "generation": 1
     }
