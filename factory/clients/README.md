@@ -357,13 +357,20 @@ conversation. Each run used the read-only fixture with `brief` and
 | OpenCode 2.6.7 | `8525b864819b` | [All three steps passed](../../verification/experiments/harness-continuity/opencode-worker-8525b864819b.json) |
 | OpenCode 2.6.7 | `1bbab8a0442f` | [Two commands, exit 0 then 17](../../verification/experiments/harness-continuity/opencode-worker-1bbab8a0442f.json) |
 | Pi 1.11.0 | `1bbab8a0442f` | [Two commands, success then error](../../verification/experiments/harness-continuity/pi-worker-1bbab8a0442f.json) |
+| OpenCode 2.6.7 | `e45e26a5058f` | [Completed after two failed commands](../../verification/experiments/harness-continuity/opencode-worker-e45e26a5058f.json) |
+| Pi 1.11.0 | `e45e26a5058f` | [Completed after two failed commands](../../verification/experiments/harness-continuity/pi-worker-e45e26a5058f.json) |
 
 The two runs at 19:11 UTC on 25 December 2026 used `--offline-commands ok,fail`.
 Both captured the two results and all three checkpoints without a gap.
 ITL matched the three model steps and 6,006 input and 306 output tokens.
-That adapter still marked the **turn** failed and left the session pending.
-The [scripted checks](../../llm-dlc/tools/test_offline_transcript.py) cover
-continuing after the failed command, compaction and resume with the new adapter.
+On `1bbab8a0442f` the adapter marked the turn failed and left the session pending.
+
+At 22:05 UTC the same day, both releases ran `--offline-commands fail,ok+fail+ok`
+on `e45e26a5058f`. Each continued after the first failure, handled three calls
+in one message, kept all four results in order and left the session ready.
+ITL recorded ten new events on first import and zero on repeat. The
+[scripted checks](../../llm-dlc/tools/test_offline_transcript.py) also cover
+compaction and resume after a failed command.
 
 On `d1328ce63bea`, the [first OpenCode check](../../verification/experiments/harness-continuity/opencode-worker-d1328ce63bea.json)
 stopped at compaction. The compaction finished between message pages. An early page
