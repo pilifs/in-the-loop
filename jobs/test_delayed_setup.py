@@ -344,7 +344,9 @@ class DelayedSetup(unittest.TestCase):
         check an agent's shell fails answered as a terminal answers it. What it prints, or the words it exits with."""
         import pipeline
         said = io.StringIO()
-        with mock.patch.object(pipeline, "person_at_terminal", return_value=True), mock.patch.dict(os.environ, {"VERIFY_MACHINE_CONFIG": str(machine)}), \
+        with mock.patch.object(pipeline, "ROOT", self.repo.dir), mock.patch.object(pipeline, "person_at_terminal", return_value=True), \
+                mock.patch.object(pipeline.source_grants, "record"), mock.patch("builtins.input", return_value="y"), \
+                mock.patch.dict(os.environ, {"VERIFY_MACHINE_CONFIG": str(machine)}), \
                 contextlib.redirect_stdout(said), contextlib.redirect_stderr(said):
             try:
                 code = pipeline.main(["sources", *argv])

@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T17:31:35.909Z",
-  "ended": "2026-12-24T23:17:38.733Z",
-  "duration_seconds": 20763,
+  "ended": "2026-12-25T02:16:08.661Z",
+  "duration_seconds": 31473,
   "stats": {
-    "turns": 7,
-    "api_calls": 425,
-    "tool_calls": 762,
-    "tool_errors": 10,
-    "compactions": 1,
+    "turns": 8,
+    "api_calls": 501,
+    "tool_calls": 905,
+    "tool_errors": 13,
+    "compactions": 2,
     "peak_context_tokens": 286693,
     "usage": {
-      "input_tokens": 489784,
-      "output_tokens": 142022,
-      "cache_read_input_tokens": 75711205,
+      "input_tokens": 646939,
+      "output_tokens": 173843,
+      "cache_read_input_tokens": 83918329,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 410,
-    "Bash": 324,
-    "apply_patch": 21,
+    "exec": 485,
+    "Bash": 384,
+    "apply_patch": 29,
     "wait": 5,
     "request_user_input_async": 1,
     "send_message_to_user_async": 1
@@ -44,6 +44,12 @@
     "~/.cache/in-the-loop/tmp/st-edit-ZBcydCYb/jobs/storage.py",
     "~/.cache/in-the-loop/tmp/st-edit-ZBcydCYb/jobs/test_job_copies_until_itl.py",
     "~/.cache/in-the-loop/tmp/st-edit-ZBcydCYb/jobs/test_repository_cleanup.py",
+    "~/code/in-the-loop-set/factory/actions.md",
+    "~/code/in-the-loop-set/jobs/README.md",
+    "~/code/in-the-loop-set/jobs/pipeline.py",
+    "~/code/in-the-loop-set/jobs/source_grants.py",
+    "~/code/in-the-loop-set/jobs/test_delayed_setup.py",
+    "~/code/in-the-loop-set/jobs/test_source_grants.py",
     "~/code/in-the-loop-st/docs/architecture.md",
     "~/code/in-the-loop-st/jobs/job_copies_until_itl.py",
     "~/code/in-the-loop-st/jobs/storage.md",
@@ -75,24 +81,38 @@
     {
       "index": 1,
       "started": "2026-12-24T19:40:33.959Z",
-      "ended": "2026-12-24T23:17:38.733Z",
+      "ended": "2026-12-25T02:01:43.158Z",
       "turns": 3,
-      "api_calls": 100,
+      "api_calls": 101,
       "usage": {
-        "input_tokens": 210099,
-        "output_tokens": 50079,
-        "cache_read_input_tokens": 14383059,
+        "input_tokens": 210172,
+        "output_tokens": 53630,
+        "cache_read_input_tokens": 14601811,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 218453
+      "peak_context_tokens": 218825
+    },
+    {
+      "index": 2,
+      "started": "2026-12-25T02:01:43.179Z",
+      "ended": "2026-12-25T02:16:08.661Z",
+      "turns": 1,
+      "api_calls": 75,
+      "usage": {
+        "input_tokens": 157082,
+        "output_tokens": 28270,
+        "cache_read_input_tokens": 7988372,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 166008
     }
   ],
   "log": {
-    "sha256": "0059b7a25f2184b40b52f3c89757a16d38d2c70a9f6d29cf07598973d12ad29a",
-    "bytes": 4278433,
-    "lines": 3460,
+    "sha256": "c4e04df5a2c9ac6df85dc30dd7e1acec2c280bab9f518659e5a9aa37866d71cc",
+    "bytes": 5549372,
+    "lines": 4038,
     "gzip_bytes": null,
-    "cutId": "7e620eee3b5ab17efe95af81dd1e1290be41f432d3ea0267c7e1ee0cd0b6a916",
+    "cutId": "1188eb665efe1e10d0443aa527adc47d0358705b912f3943c4db3ac0cd9d1045",
     "generation": 1,
     "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04"
   },
@@ -129,6 +149,14 @@
       "summary": "Prepare the JARs of case U18 again (verification pending)",
       "body": "The first preparation of 2026-12-24 failed in our own setup code: it could not move a file that nothing vouches for to another drive. 9e97c2a61441 fixes that, and no longer asks for the path list that stopped it. The user asked for this second try.\n\n20261224-232058-resolve-ef4ed2115b09-u18-build-the-jars\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "0059b7a25f2184b40b52f3c89757a16d38d2c70a9f6d29cf07598973d12ad29a"
+    },
+    {
+      "change_id": "oqsvsmtotnxxnlnxpzprxptlxkyuwkzv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record machine-local source decisions through the commit writer",
+      "body": "Keep fetch permissions local. Show a person the proposed public entries and offer older grants separately without their private reasons. Save a pending record with the grants under a short lock. Release the lock before committing just that record in the default checkout. Reconcile retries with the exact bytes on the writer line. A replacement and any grant for its stand-in share one decision batch.\n\nFor VF-121, exercise concurrent decisions, failures, private fields, earlier grants and a dirty checkout with stand-in settings and writer. The quick checks passed 1,408 tests and 168 replays. The disposable Git writer test passed on the earlier draft and exceeded the quick threshold on this revision. Slow tests await the integrated line.",
+      "log_sha256": "c4e04df5a2c9ac6df85dc30dd7e1acec2c280bab9f518659e5a9aa37866d71cc"
     }
   ],
   "logs": {
@@ -156,6 +184,15 @@
       "lines": 3460,
       "gzip_bytes": null,
       "cutId": "7e620eee3b5ab17efe95af81dd1e1290be41f432d3ea0267c7e1ee0cd0b6a916",
+      "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04",
+      "generation": 1
+    },
+    "c4e04df5a2c9ac6df85dc30dd7e1acec2c280bab9f518659e5a9aa37866d71cc": {
+      "url": null,
+      "bytes": 5549372,
+      "lines": 4038,
+      "gzip_bytes": null,
+      "cutId": "1188eb665efe1e10d0443aa527adc47d0358705b912f3943c4db3ac0cd9d1045",
       "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04",
       "generation": 1
     }
