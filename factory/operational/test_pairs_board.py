@@ -41,7 +41,8 @@ class Mapping(unittest.TestCase):
             cut = replace(PAIR, events=assigned + EVENTS[2:])
             return pairs_board.board(cut, desk.LINE_OUTSIDE, **INFO)["rounds"][0]
 
-        for team, names in (("ink", ("INK", "in-r")), ("zip", ("zi-r", "ZIP")), ("mat", ("MAT", "ma-r"))):
+        for team, names in (("ink", ("INK", "in-r")), ("zip", ("zi-r", "ZIP")), ("mat", ("MAT", "ma-r")),
+                            ("age", ("AGE", "ad-r"))):
             shown = row(team, team+"-123", *names)
             self.assertEqual(shown["label"], team+"-123")
             self.assertEqual(tuple(s["label"] for s in shown["seats"]), names)

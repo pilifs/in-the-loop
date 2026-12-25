@@ -8,6 +8,7 @@ from . import pairs_wire as wire
 
 # Only these literals may become participant names. Roles can swap between rounds.
 TEAMS = {
+    "age": ("AGE", "ad-r", "ag-r"),  # The review changed hands on 25 December 2026.
     "axe": ("AXE", "ax-r"), "ink": ("INK", "in-r"), "jet": ("JET", "je-r"),
     "lab": ("LAB", "la-r"), "mat": ("MAT", "ma-r"), "oco": ("OCO", "oc-r"),
     "set": ("SET", "se-r"), "sha": ("SHA", "sh-r"), "spy": ("SPY", "sp-r"),
