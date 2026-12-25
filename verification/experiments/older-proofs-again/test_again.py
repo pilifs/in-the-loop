@@ -107,6 +107,52 @@ class OlderLayout(unittest.TestCase):
         self.assertEqual(portion["rows"][0]["override"]["links"], {"findings": ["VF-055"], "examples": ["123"]})  # no condition, and the row's own name
 
 
+    def test_an_older_layout_run_keeps_the_statistics_the_checker_printed_and_fails_without_them(self):
+        printed = {"target": "A#b", "verdict": "verified", "proof": "1 properties proved",
+                   "search": {"engine": "native", "native": {"paths": 3, "cycles": [146097]}}, "stated": {"search": "no check"}}
+
+        def run(logs, search={"engine": "native", "native": {"paths": 3}}, work=True, change=lambda record: None):
+            """One run of 123. build.py's record has the counts without the lists, the attempt's logs have what was printed."""
+            with tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                page = root / "examples/123-sample/result.json"
+                page.parent.mkdir(parents=True)
+                page.write_text(json.dumps(second(attempt="old", commit="old")))
+
+                def build(*args, **kwargs):
+                    new = second(**({"search": search} if search else {}))
+                    change(new)
+                    page.write_text(json.dumps(new))
+                    (page.parent / "verifier-output.txt").write_text("said")
+                    folder = root / "work/.build-py/examples-x/attempts/123/attempt-y/logs"
+                    folder.mkdir(parents=True)
+                    for name, text in logs.items():
+                        (folder / name).write_text(text)
+                    return subprocess.CompletedProcess([], 0, stdout="")
+
+                environment = {"VERIFY_WORKDIR": str(root / "work")} if work else {}
+                with (patch.object(again, "ROOT", root), patch.object(again, "HERE", root), patch.object(again.subprocess, "run", build),
+                      patch.dict(again.os.environ, environment), contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO())):
+                    again.os.environ.pop("VERIFY_WORKDIR", None) if not work else None
+                    exits = again.main(["run", "123"])
+                report = json.loads((root / "results/123.json").read_text())
+                return exits, report["withoutStatistics"], report["tasks"][again.LAYOUT]
+
+        logs = {"01-compile.stdout": "no JSON here", "02-jvmcontract-equivalence.stdout": json.dumps(printed), "03-jvmcontract-prove.stdout": json.dumps([printed])}
+        exits, blind, row = run(logs)
+        kept = {k: printed[k] for k in ("target", "verdict", "proof", "search")}
+        self.assertEqual((exits, blind, row["same"], row["statistics"]), (0, [], True, [kept, kept]))  # the list of cycles is there
+        # The record says a checker searched, and nothing shows what it printed: outside a job, or a job without the log.
+        def property_only(record):  # as for 149: the record's own search is empty, its property has one
+            record["conclusion"]["obligations"][0]["evidence"]["search"] = {"engine": "native", "native": {"paths": 3}}
+        for missing in (run({}), run(logs, work=False), run({"02-jvmcontract-equivalence.stdout": json.dumps({**printed, "search": {"engine": "native"}})}),
+                        run({}, search=None, change=property_only)):
+            self.assertEqual((missing[0], missing[1], missing[2]["same"], missing[2]["statistics"]), (1, [again.LAYOUT], True, None))
+        # An effect or joint run: its commands print no statistics and its record has no search. Nothing is missing.
+        exits, blind, row = run({"02-jvmcontract-effects-json.stdout": json.dumps([{"entry": "e", "checked": {"outcome": {"verdict": "verified"}, "proof": "p"}}])}, search=None)
+        self.assertEqual((exits, blind, "statistics" in row), (0, [], False))
+
+
 class Compare(unittest.TestCase):
     def test_a_verdict_is_the_same_only_with_its_obligations_and_a_task_without_one_is_not(self):
         self.assertTrue(again.compare(receipt(), receipt(at="2026-12-24"))["same"])
@@ -128,8 +174,9 @@ class Compare(unittest.TestCase):
     def test_a_failed_build_cannot_pass_with_a_matching_receipt(self):
         def emit(date):
             folder = root / "examples/123-sample/receipts/example" / date
-            folder.mkdir(parents=True)
+            (folder / "records").mkdir(parents=True)
             (folder / "result.json").write_text(json.dumps(receipt(at=date)))
+            (folder / "records/verifier.json").write_text(json.dumps({"record": {"observations": [{"search": {"native": {"paths": 1}}}]}}))
 
         def build(*args, **kwargs):
             emit("2026-12-23")
@@ -144,7 +191,7 @@ class Compare(unittest.TestCase):
                 self.assertEqual(again.run("123", ["example"], None), 1)
             report = json.loads((root / "results/123.json").read_text())
             self.assertTrue(report["tasks"]["example"]["same"])
-            self.assertEqual(report["buildExit"], 1)
+            self.assertEqual((report["buildExit"], report["changed"], report["withoutStatistics"]), (1, [], []))  # the build alone fails it
 
     def test_every_decided_task_leaves_the_checkers_statistics_and_one_without_them_fails(self):
         search = {"engine": "native", "native": {"paths": 1, "cycles": [146097]}}
@@ -160,9 +207,13 @@ class Compare(unittest.TestCase):
             return {"record": {"identities": {"jvmcontract": "digest", "commit": "c", "libTree": "t", "jdkHome": "/somewhere"},
                                "observations": [{"target": "A#b", "verdict": "verified", "proof": "1 properties proved", "search": search, "work": "w"}]}}
 
+        partly = record(search)
+        partly["record"]["observations"].append({"target": "A#c", "verdict": "verified", "search": None})
         runs = (("same verdict, with statistics", "established", record(search), 0, [], []),
                 ("same verdict, no record of the checker", "established", None, 1, [], ["example"]),
                 ("same verdict, a record without the search", "established", record(None), 1, [], ["example"]),
+                ("same verdict, a search without the engine's own counts", "established", record({"engine": "native", "seconds": 0.1}), 1, [], ["example"]),
+                ("same verdict, one check of two says nothing of its search", "established", partly, 1, [], ["example"]),
                 ("another verdict", "refuted", record(search), 1, ["example"], []))
         for name, status, said, exits, changed, blind in runs:
             with self.subTest(name), tempfile.TemporaryDirectory() as directory:
@@ -177,7 +228,7 @@ class Compare(unittest.TestCase):
                 self.assertEqual((report["changed"], report["withoutStatistics"]), (changed, blind))
                 self.assertEqual(row["same"], not changed)  # the statistics are no part of the comparison
                 self.assertEqual("without statistics" in printed.getvalue(), bool(blind))
-                if said and said["record"]["observations"][0]["search"]:
+                if exits == 0 or changed:
                     # The new attempt's, never the stored one's, and only what names the proof and its checker.
                     self.assertEqual(row["statistics"], [{"target": "A#b", "verdict": "verified", "proof": "1 properties proved", "search": search,
                                                           "checker": {"jvmcontract": "digest", "commit": "c", "libTree": "t"}}])
@@ -227,7 +278,7 @@ class Compare(unittest.TestCase):
             with patch.object(again, "ROOT", root):
                 self.assertEqual(again.single("j147"), {"schema": "verification-job/v1", "title": "t", "priority": -1, "links": {"examples": ["147"]},
                                                         "steps": [{"name": "n", "run": "r"}], "supersedes": "j147"})
-                for other in ("row", "free"):
+                for other in ("row", "free", "no-such-job"):
                     with self.assertRaises(SystemExit):
                         again.single(other)
 

@@ -27,17 +27,20 @@ whose `native` part counts the rules a proof used). A proof that only a new rule
 nothing else shows it afterwards.
 
 An example of the older layout keeps one result.json in its own folder. `run NNN` keeps the whole new record in
-results/older-layout, also when nothing changed, because its statistics show which rules a proof used. (The effect and
-joint runs, 170 to 172 and 190 to 195, record none.) It then puts the example's own files back, so that a second run
-compares with the stored answer too.
+results/older-layout, also when nothing changed. That record leaves out the counts that are lists, so the report keeps
+the statistics as the checker printed them, from the logs of the job's attempt, and a run that has none of them exits 1
+as for a task. (The effect and joint runs, 170 to 172 and 190 to 195, have none: their commands print no statistics.)
+It then puts the example's own files back, so that a second run compares with the stored answer too.
 """
 import collections
 import functools
 import json
+import os
 import re
 import shutil
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -92,21 +95,51 @@ def compare(before: dict, after: dict | None) -> dict:
     return {**row, "same": then == now}
 
 
-@functools.cache
+def searches(said) -> list[dict]:
+    """Every check in the checker's own output, however deep, with what it says of its search: a row a check."""
+    if isinstance(said, list):
+        return [row for item in said for row in searches(item)]
+    if not isinstance(said, dict):
+        return []
+    own = [{k: said.get(k) for k in ("target", "verdict", "proof", "search")}] if isinstance(said.get("search"), dict) else []
+    return own + [row for key, value in said.items() if key != "search" for row in searches(value)]
+
+
+def counted(rows: list[dict]) -> list[dict] | None:
+    """The rows, if every check counted what its own engine did (`search.native`). None otherwise, and for no check at
+    all, because then nobody can say which rule decided it."""
+    return rows if rows and all(isinstance(r["search"], dict) and isinstance(r["search"].get("native"), dict) and r["search"]["native"]
+                                for r in rows) else None
+
+
 def statistics(attempt: Path) -> list[dict] | None:
-    """What the checker said of its own search in one attempt, a row a check: the proof's line and `search`. None when
-    a check left none, because then nobody can say which rule decided it."""
+    """What the checker said of its own search in one attempt of a task, with the checker's identity."""
     try:
         said = json.loads((attempt / "records/verifier.json").read_text())
         records = [said["record"]] if "record" in said else said["records"]
-        rows = [{"target": o.get("target"), "verdict": o.get("verdict"), "proof": o.get("proof"), "search": o.get("search"),
-                 "checker": {k: (r.get("identities") or {}).get(k) for k in ("jvmcontract", "commit", "libTree")}}
-                for r in records for o in r["observations"]]
+        rows = [{**row, "checker": {k: (r.get("identities") or {}).get(k) for k in ("jvmcontract", "commit", "libTree")}}
+                for r in records for row in searches(r["observations"])]
+        # A check that says nothing of its search leaves the task without statistics, whatever the others say.
+        return counted(rows) if len(rows) >= sum(len(r["observations"]) for r in records) else None
     except (OSError, ValueError, KeyError, TypeError, AttributeError):
         return None
-    return rows if rows and all(isinstance(r["search"], dict) and r["search"] for r in rows) else None
 
 
+def logged(number: str, since: float) -> list[dict] | None:
+    """The same for an example of the older layout. build.py leaves out of its record every count that is a list (the
+    cycles of a timestamp, for one), so this reads what each command printed, which a queue job keeps in the attempt's
+    logs ($VERIFY_WORKDIR/.build-py). Outside a job nothing is kept."""
+    work = os.environ.get("VERIFY_WORKDIR")
+    rows = []
+    for log in sorted(Path(work).glob(f".build-py/*/attempts/{number}/attempt-*/logs/*.stdout")) if work else []:
+        try:
+            rows += searches(json.loads(log.read_text())) if log.stat().st_mtime >= since else []
+        except (OSError, ValueError):
+            pass  # a command that printed no JSON
+    return counted(rows)
+
+
+@functools.cache
 def fixed(commit: str | None) -> bool:
     """Whether the checker of this commit has both fixes."""
     return bool(commit) and all(subprocess.run(["git", "merge-base", "--is-ancestor", fix, commit], cwd=ROOT, capture_output=True).returncode == 0
@@ -176,7 +209,7 @@ def old_layout() -> dict[str, dict]:
 
 def report(folder: Path, build: subprocess.CompletedProcess, rows: dict[str, dict]) -> int:
     changed = [t for t, r in rows.items() if not r["same"]]
-    # A row of the older layout has no such key: its whole new record is kept beside the report.
+    # An effect or joint run of the older layout has no such key: the checker prints no statistics for it.
     blind = [t for t, r in rows.items() if r["after"] and "statistics" in r and not r["statistics"]]
     (HERE / "results" / f"{folder.name[:3]}.json").write_text(json.dumps(
         {"example": folder.name, "buildExit": build.returncode, "tasks": rows, "changed": changed, "withoutStatistics": blind}, indent=1) + "\n")
@@ -199,6 +232,7 @@ def run_layout(number: str) -> int:
         return {f: f.read_bytes() for f in files if f.is_file()}
 
     kept = written()
+    began = time.time() - 2  # a file system can keep times coarsely
     before = json.loads(kept[folder / "result.json"])
     out = HERE / "results" / LAYOUT / folder.name
     shutil.rmtree(out, ignore_errors=True)
@@ -219,7 +253,13 @@ def run_layout(number: str) -> int:
         for f, content in kept.items():
             if now.get(f) != content:
                 f.write_bytes(content)
-    return report(folder, build, {LAYOUT: compare_layout(before, after)})
+    row = compare_layout(before, after)
+    # After the comparison, as for a task. An effect or joint run has no statistics to keep: its commands print none,
+    # and its record names no search, neither its own nor one of a property.
+    flat = result_format.view(after) if after else {}
+    if after and ((found := logged(number, began)) or flat.get("search") or any(q.get("search") for q in flat.get("properties") or [])):
+        row["statistics"] = found
+    return report(folder, build, {LAYOUT: row})
 
 
 def run(number: str, tasks: list[str], seconds: str | None) -> int:
@@ -362,7 +402,10 @@ def layout(created: str, revision: str | None = None, portion: list[str] | None 
 def single(job: str) -> dict:
     """A queued job that is no row of a batch, as a new one that takes its place: without its ID, its date and the
     condition `afterBriefs`. `pipeline.py submit --from-file FILE --revision REVISION` gives it the revision."""
-    was = json.loads(next(ROOT.glob(f"verification/jobs/**/{job}.json")).read_text())
+    path = next(ROOT.glob(f"verification/jobs/**/{job}.json"), None)
+    if path is None:
+        raise SystemExit(f"{job}: no such job under verification/jobs")
+    was = json.loads(path.read_text())
     if "batch" in was or "afterBriefs" not in (was.get("links") or {}):
         raise SystemExit(f"{job} is a row of a batch or waits for no briefs: change the batch's manifest instead")
     return {**{k: v for k, v in was.items() if k not in ("id", "submitted", "supersedes", "revision", "source", "format", "$schema")},

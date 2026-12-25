@@ -12,49 +12,53 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-25T19:15:54.097Z",
-  "ended": "2026-12-25T20:08:06.055Z",
-  "duration_seconds": 3132,
+  "ended": "2026-12-25T20:13:14.754Z",
+  "duration_seconds": 3441,
   "stats": {
     "turns": 5,
-    "api_calls": 108,
-    "tool_calls": 114,
+    "api_calls": 125,
+    "tool_calls": 131,
     "tool_errors": 2,
     "compactions": 0,
-    "peak_context_tokens": 362315,
+    "peak_context_tokens": 401897,
     "usage": {
-      "input_tokens": 216,
-      "output_tokens": 109727,
-      "cache_read_input_tokens": 24233529,
-      "cache_creation_input_tokens": 339505
+      "input_tokens": 250,
+      "output_tokens": 137768,
+      "cache_read_input_tokens": 30690930,
+      "cache_creation_input_tokens": 379087
     }
   },
   "tools": {
-    "Bash": 107,
-    "Read": 7
+    "Bash": 122,
+    "Read": 7,
+    "Write": 2
   },
-  "files_touched": [],
+  "files_touched": [
+    "~/.cache/in-the-loop/reports/prf-1-commands-for-window-0.md",
+    "~/.cache/in-the-loop/reports/prf-1-prf.md"
+  ],
   "context_windows": [
     {
       "index": 0,
       "started": "2026-12-25T19:15:54.097Z",
-      "ended": "2026-12-25T20:08:06.055Z",
+      "ended": "2026-12-25T20:13:14.754Z",
       "turns": 5,
-      "api_calls": 108,
+      "api_calls": 125,
       "usage": {
-        "input_tokens": 216,
-        "output_tokens": 109727,
-        "cache_read_input_tokens": 24233529,
-        "cache_creation_input_tokens": 339505
+        "input_tokens": 250,
+        "output_tokens": 137768,
+        "cache_read_input_tokens": 30690930,
+        "cache_creation_input_tokens": 379087
       },
-      "peak_context_tokens": 362315
+      "peak_context_tokens": 401897
     }
   ],
   "log": {
-    "sha256": "1b879a2c50911168f9afd63769c940633168d387df8263951abcaccf673f43ad",
-    "bytes": 932049,
-    "lines": 828,
+    "sha256": "82ea97cb3d8fa3ebe4fc45f8999bab9f8bbebbcc8731d94280186449ba769eea",
+    "bytes": 1059865,
+    "lines": 953,
     "gzip_bytes": null,
-    "cutId": "1a6fb81bdeb2c0489ba32c1618211085ef55f584556ca48e7eb6d115dc448b93",
+    "cutId": "c3722251410d570680e2797a789d4a39e7944648aa151f1ec4a5d68829a73485",
     "generation": 1,
     "stream": "9765b748-a115-42f4-94b0-a9f97ba13441"
   },
@@ -75,6 +79,14 @@
       "summary": "Count what the queue holds of the three recheck batches",
       "body": "again.py queued [REVISION] prints a line a batch from the batch's map and the job each row has now: rows in the queue, rows whose job runs on REVISION, rows that still wait for briefs, and the rows that do neither or that the map lacks. It only reads. Window 0 uses it to check each step of the change of condition: before the first portion it gives 48 and 11 rows waiting for briefs and the older-layout batch not in the queue, which is what the queue has today.\n\nTests: one more unit test (11 in test_again.py), quick run of the series from f097e1fe6553 441ab34c9e704e4c969a8eff808744ad clean, 4 of 4 targets and 197 replays. No slower test ran. Round prf-1, worker PRF, review by pr-r pending.",
       "log_sha256": "1b879a2c50911168f9afd63769c940633168d387df8263951abcaccf673f43ad"
+    },
+    {
+      "change_id": "untmvyvyoqpxqxooplkppkwowwrnnlpt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Fix the review's faults in the statistics of rechecked proofs",
+      "body": "The reviewer pr-r found four things in d74b888b7e35. The cache decorator of fixed() had moved onto the new statistics(), so the selection asked Git twice a receipt and a path's statistics could be answered from memory: it is back on fixed(). Statistics now count only if every check says what its own engine did (search.native, not empty), and a task with one check that says nothing has none. single JOB says that a job is missing instead of ending in a traceback. The test of a failed build writes the checker's record, so that the build alone fails it.\n\nThe larger one: for an example of the older layout build.py writes its record through checker_output.py, which leaves out every count that is a list. A timestamp's cycles, proof-01's rule that proved a false claim in the review, is such a list. run NNN now reads the statistics as the checker printed them, from the logs of the job's attempt under VERIFY_WORKDIR, puts them into the report and exits 1 when the record names a search (its own or a property's, as for 149) and no log has the counts. The stored results under examples/ and build.py are untouched. The effect and joint runs (170 to 172, 190 to 195) stay without: their commands print none.\n\nTests: 12 unit tests in test_again.py, quick run of the series from f097e1fe6553 504ca788a2a142fb8e27e53ee0443e6e clean, 4 of 4 targets and 197 replays. No slower test ran. No checker ran: the log layout is read from build.py (stage, attempt_directory) and tried on made-up logs only. Round prf-1, worker PRF.",
+      "log_sha256": "82ea97cb3d8fa3ebe4fc45f8999bab9f8bbebbcc8731d94280186449ba769eea"
     }
   ],
   "logs": {
@@ -93,6 +105,15 @@
       "lines": 828,
       "gzip_bytes": null,
       "cutId": "1a6fb81bdeb2c0489ba32c1618211085ef55f584556ca48e7eb6d115dc448b93",
+      "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
+      "generation": 1
+    },
+    "82ea97cb3d8fa3ebe4fc45f8999bab9f8bbebbcc8731d94280186449ba769eea": {
+      "url": null,
+      "bytes": 1059865,
+      "lines": 953,
+      "gzip_bytes": null,
+      "cutId": "c3722251410d570680e2797a789d4a39e7944648aa151f1ec4a5d68829a73485",
       "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
       "generation": 1
     }
