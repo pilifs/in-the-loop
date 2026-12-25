@@ -285,7 +285,7 @@ class Pi:
             key = self.send("prompt", **payload)
             if submitted:
                 submitted(payload["message"])
-            deadline = time.monotonic() + 30
+            deadline = time.monotonic() + (timeout if on_tool else 30)
             acknowledged = False
             announced = set()
             while True:
@@ -518,7 +518,7 @@ class OpenCode:
         if not capture:
             require(response["id"] == pending["message"] and response["sessionID"] == native["id"],
                     "wrong OpenCode acknowledgement")
-        deadline = time.monotonic() + (timeout if operation == "compact" else 30)
+        deadline = time.monotonic() + (timeout if operation == "compact" or on_tool else 30)
         self.cut = None
         announced = set()
         while time.monotonic() < deadline:

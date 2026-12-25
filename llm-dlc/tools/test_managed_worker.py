@@ -627,7 +627,8 @@ class Managed(unittest.TestCase):
         self.plan += selected
         text = "Inspect the document.\nSecond line – π\n"
         first = list(map(json.loads, self.call("run", client, *self.plan, "-", text=text).splitlines()))
-        self.assertEqual([r["type"] for r in first], ["system", "assistant", "assistant", "result"])
+        self.assertEqual([r["type"] for r in first], ["system", "assistant", "user", "assistant", "result"])
+        self.assertEqual(first[2]["message"]["content"][0]["tool_use_id"], first[1]["message"]["content"][0]["id"])
         self.assertEqual(first[0]["subtype"], "init")
         self.assertEqual(first[1]["message"]["content"][0]["type"], "tool_use")
         self.assertEqual(first[-1]["subtype"], "success")

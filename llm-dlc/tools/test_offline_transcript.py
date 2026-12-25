@@ -454,9 +454,12 @@ class Conversation(unittest.TestCase):
                                              content=[text(self.examples.get("reply", "reply"))], **self.counts(2)))
                 end = len(self.entries) + 2
                 outcome = "interrupted" if self.fault == "late-compact" else "succeeded"
+                if self.fault == "length":
+                    self.entries[-1].update(finish="length")
                 if self.fault in ("early", "late", "abort", "foreign"):
                     outcome = "interrupted" if self.fault == "abort" else "failed"
-                    self.entries[-1].update(finish="error", error=dict(message=self.examples["diagnostic"], status=429))
+                    self.entries[-1].update(finish="error", error=dict(message=self.examples["diagnostic"],
+                                                                        status=self.examples.get("status", 429)))
                     if self.fault == "foreign":
                         self.entries[-1]["model"] = dict(providerID="fixture", id="other")
                 self.entries.append(dict(type="idle", id=last["id"]+"i", outcome=outcome, time=dict(created=end)))
@@ -523,8 +526,12 @@ class Conversation(unittest.TestCase):
                     dict(type="tool_execution_end", toolCallId=c["id"], isError=c != calls[2]) for c in reversed(calls)]
             if self.fault in ("early", "late", "shell_then_error", "abort", "foreign"):
                 final.update(stopReason="aborted" if self.fault == "abort" else "error")
+                if "status" in self.examples:
+                    final["status"] = self.examples["status"]
                 if self.fault == "foreign":
                     final["model"] = "other"
+            if self.fault == "length":
+                final.update(stopReason="length")
             return "r"
 
         def read(deadline):
@@ -735,6 +742,10 @@ class Conversation(unittest.TestCase):
                                       resume=lambda *_: self.public,
                                       attempt_path=lambda *_: self.cwd / "attempt", now=lambda: "now")
         self.assertEqual(code, int(failed))
+        if not failed:
+            from factory.briefs import session_costs
+            results, closing = session_costs.turn_end(self.cwd / "attempt")
+            self.assertEqual((len(results), closing), (1, "ok"))
         self.assertEqual(rows[-1]["kind"], "ClientAttempt")
         if fallback:
             send.assert_not_called()
@@ -862,6 +873,67 @@ class Conversation(unittest.TestCase):
             stream = transcript.event_stream(client, self.trace, self.cwd, self.state)
             phases = [e["phase"] for e in map(json.loads, stream.splitlines()) if e["type"] == "turn_end"]
             self.assertEqual(phases, ["settled", report["phase"], "settled"])
+
+    def role_failures(self, client):
+        from factory.harness_roles import outcome
+        self.initialize(client)
+        original = self.public["thread"]
+        for fault, status, subtype in (("early", 401, "error_authentication"), ("early", 429, "error_quota"),
+                                       ("early", 503, "error_provider"), ("length", None, "error_no_result"),
+                                       ("empty", None, "error_no_result"), ("abort", None, "error_cancelled")):
+            self.fault = fault
+            self.examples = dict(status=status, diagnostic="fixture", reply="" if fault == "empty" else "partial")
+            with self.assertRaises(continuity.ClientFailure) as failed:
+                self.operation("prompt", "check")
+            self.assertEqual(failed.exception.subtype, subtype)
+            self.assertIsNone(self.inspect()["contextTokens"])
+            path = self.cwd / "last"
+            path.write_bytes(lines([dict(type="result", subtype=subtype, is_error=True, result=str(failed.exception))]))
+            self.assertEqual(outcome(path)[1], "sign-in" if status == 401 else "stopped")
+            self.assertEqual(self.public["thread"], original)
+            self.fault, self.examples = None, {}
+            self.operation("prompt", "explicit continuation")
+            self.assertEqual(self.inspect()["contextTokens"], 38)  # final model call, not the 57-token turn
+        self.operation("compact")
+        self.assertIsNone(self.inspect()["contextTokens"])
+        self.assertTrue(self.inspect()["compactedSince"])
+
+    def test_pi_role_failure_does_not_finish_the_phase(self):
+        self.role_failures("pi")
+
+    def test_opencode_role_failure_does_not_finish_the_phase(self):
+        self.role_failures("opencode")
+
+    def test_final_resume_checks_the_pinned_pi_branch_and_profile_before_launch(self):
+        from factory import harness_roles as roles
+        self.initialize("pi")
+        self.enterContext(patch.dict(os.environ, AGENT_CLIENT_STATE=str(self.state)))
+        (self.cwd / "CLAUDE.md").write_text("fixture")
+        plan = managed_worker.plan("pi", managed_worker.MODEL, "low", sandbox="workspace-write")
+        build = managed_worker.build_of("pi", None)
+        self.public.update(plan, build=build, attempts=1, instructionsSha256=sha256(b"fixture"))
+        private = json.loads(self.path.read_bytes())
+        private["build"] = continuity.digest([build, self.public["thread"], sha256(b"fixture"), 2, "workspace-write", {}])
+        continuity.persist(self.path, private)
+        self.operation("prompt", "domain")
+        args = self.cwd, self.state, self.trace
+        saved = roles.binding(*args, plan)
+        with patch.object(agent_client, "main") as launch:
+            for change in (dict(client="opencode"), dict(sandbox="read-only"), dict(billingProfile="other")):
+                with self.assertRaises(Problem):
+                    roles.exercise_turn(self.cwd, self.state, dict(plan, **change), self.trace, "final", saved)
+            with self.assertRaises(Problem):
+                roles.binding(self.cwd, self.cwd / "moved", self.trace, plan)
+            for key in ("checkpoint", "identity", "thread"):
+                with self.assertRaises(Problem):
+                    roles.exercise_turn(self.cwd, self.state, plan, self.trace, "final", dict(saved, **{key: "old"}))
+            private = json.loads(self.path.read_bytes())
+            private["checkpoint"]["leaf"] = self.entries[0]["id"]
+            continuity.persist(self.path, private)
+            continuity.persist(self.host, dict(self.public, checkpoint=sha256(self.path.read_bytes())))
+            with self.assertRaises(Problem):
+                roles.exercise_turn(self.cwd, self.state, plan, self.trace, "final", saved)
+        launch.assert_not_called()
 
     def test_empty_reply_does_not_prevent_the_next_prompt(self):
         self.initialize("pi")

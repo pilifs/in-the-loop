@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T18:33:55.359Z",
-  "ended": "2026-12-25T23:17:37.980Z",
-  "duration_seconds": 103423,
+  "ended": "2026-12-25T23:40:34.781Z",
+  "duration_seconds": 104799,
   "stats": {
     "turns": 24,
-    "api_calls": 1564,
-    "tool_calls": 3207,
-    "tool_errors": 57,
-    "compactions": 3,
+    "api_calls": 1657,
+    "tool_calls": 3411,
+    "tool_errors": 60,
+    "compactions": 4,
     "peak_context_tokens": 550633,
     "usage": {
-      "input_tokens": 2937209,
-      "output_tokens": 589832,
-      "cache_read_input_tokens": 446012087,
+      "input_tokens": 3112515,
+      "output_tokens": 638848,
+      "cache_read_input_tokens": 479805141,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1533,
-    "Bash": 1509,
-    "apply_patch": 160,
+    "exec": 1625,
+    "Bash": 1609,
+    "apply_patch": 172,
     "send_message_to_user_async": 3,
     "request_user_input_async": 2
   },
@@ -64,6 +64,7 @@
     "~/code/in-the-loop-opencode-pi/factory/clients/transcript_rows.py",
     "~/code/in-the-loop-opencode-pi/factory/clients/trial_transport.py",
     "~/code/in-the-loop-opencode-pi/factory/harness_fixture.py",
+    "~/code/in-the-loop-opencode-pi/factory/harness_roles.py",
     "~/code/in-the-loop-opencode-pi/factory/harness_trial.py",
     "~/code/in-the-loop-opencode-pi/factory/older/sync_commands/writer.py",
     "~/code/in-the-loop-opencode-pi/itl/changes/2026/12/offline-skill-visibility-8d3ed008fff55df8.md",
@@ -80,6 +81,7 @@
     "~/code/in-the-loop-opencode-pi/llm-dlc/tools/opencode_transcript.py",
     "~/code/in-the-loop-opencode-pi/llm-dlc/tools/pi_transcript.py",
     "~/code/in-the-loop-opencode-pi/llm-dlc/tools/test_client_continuity.py",
+    "~/code/in-the-loop-opencode-pi/llm-dlc/tools/test_harness_roles.py",
     "~/code/in-the-loop-opencode-pi/llm-dlc/tools/test_harness_trial.py",
     "~/code/in-the-loop-opencode-pi/llm-dlc/tools/test_managed_worker.py",
     "~/code/in-the-loop-opencode-pi/llm-dlc/tools/test_offline_policy.py",
@@ -131,24 +133,38 @@
     {
       "index": 3,
       "started": "2026-12-25T19:42:02.325Z",
-      "ended": "2026-12-25T23:17:37.980Z",
+      "ended": "2026-12-25T23:36:24.878Z",
       "turns": 4,
-      "api_calls": 302,
+      "api_calls": 365,
       "usage": {
-        "input_tokens": 454349,
-        "output_tokens": 110235,
-        "cache_read_input_tokens": 79701140,
+        "input_tokens": 543751,
+        "output_tokens": 151649,
+        "cache_read_input_tokens": 111690971,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 461594
+      "peak_context_tokens": 550617
+    },
+    {
+      "index": 4,
+      "started": "2026-12-25T23:36:24.888Z",
+      "ended": "2026-12-25T23:40:34.781Z",
+      "turns": 0,
+      "api_calls": 30,
+      "usage": {
+        "input_tokens": 85904,
+        "output_tokens": 7602,
+        "cache_read_input_tokens": 1803223,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 89062
     }
   ],
   "log": {
-    "sha256": "ac97b20d2d0fec7b5d30533ff34559218b29ea383bf883e7fd5a9fff1bda4c77",
-    "bytes": 22977679,
-    "lines": 13015,
+    "sha256": "0ebb1d81e29bc7a6ef1867b3c558e7a192e488c1115664ca6382a8e36ef0f77b",
+    "bytes": 24675867,
+    "lines": 13780,
     "gzip_bytes": null,
-    "cutId": "9a6a1a720f25492e6bb206794302629759dd6f91b5c35c3cf72b349e62ebffab",
+    "cutId": "34d038af649d35b7d0278312c86462d7abd6e23e3e289ed43c917d4b9135f2e0",
     "generation": 1,
     "stream": "01a2a953-128c-7c01-8047-e80688a1c6af"
   },
@@ -577,6 +593,14 @@
       "summary": "Test when the managed worker withdraws an unsent request",
       "body": "Exercise the OpenCode and Pi exception paths through the managed trial. A stop after saving an intent but before sending must restore the previous bytes. An interrupted send must preserve the pending attempt. Link the earlier regression guards to their sources and document the new check.\n\nIn a bounded fixture, removing withdrawal and making it unconditional each broke the new test at the expected assertion. The managed path passed. The guard check confirmed execution, and all 71 changed quick tests, 207 replays, tier lint and guide checks passed.",
       "log_sha256": "ac97b20d2d0fec7b5d30533ff34559218b29ea383bf883e7fd5a9fff1bda4c77"
+    },
+    {
+      "change_id": "trkzyutnuxwykxrlzuttswzzyoonowyk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Exercise all four queue roles with scripted OpenCode and Pi",
+      "body": "Run two in-memory entries through the existing queue steps and the isolated workers. Require a verified stop and explicit same-thread continuation in each role, compact measured context, then return to the original domain conversation for one final pass. The live settings still reject both clients.\n\nClose progress tool calls before reporting the answer and measure the last model call from verified history. All eight role cases passed in the scripted exercise. The quick run passed 1,635 tests and 207 replays. The round report records the real trial limits and the remaining checks.",
+      "log_sha256": "0ebb1d81e29bc7a6ef1867b3c558e7a192e488c1115664ca6382a8e36ef0f77b"
     }
   ],
   "logs": {
@@ -1000,6 +1024,15 @@
       "lines": 13015,
       "gzip_bytes": null,
       "cutId": "9a6a1a720f25492e6bb206794302629759dd6f91b5c35c3cf72b349e62ebffab",
+      "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
+      "generation": 1
+    },
+    "0ebb1d81e29bc7a6ef1867b3c558e7a192e488c1115664ca6382a8e36ef0f77b": {
+      "url": null,
+      "bytes": 24675867,
+      "lines": 13780,
+      "gzip_bytes": null,
+      "cutId": "34d038af649d35b7d0278312c86462d7abd6e23e3e289ed43c917d4b9135f2e0",
       "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
       "generation": 1
     }

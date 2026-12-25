@@ -209,11 +209,14 @@ class WorkerProvider(Provider):
                 require(json.dumps(text)[1:-1] in context, "missing project instructions")
             if self.server.after_compact:
                 require(self.server.summary in context, "missing summary after compaction")
+            if (retry := request.get("fixtureRetry")) and len(self.server.calls) == 1:
+                self.server.stage = "first"
+                return dict(content="Partial" if retry == "length" else "", fixtureRetry=retry), "stop"
         if stage in ("first", "result"):
             groups = policy.inspections(self.server.request_data["commands"])
             def call_id(step, slot):
                 return f"call_{self.server.attempt}_{step}_{slot}"
-            step = 0 if stage == "first" else len(self.server.calls) - 1
+            step = self.server.calls.count("result") if stage == "result" else 0
             if step:
                 expected = groups[step-1]
                 # Ignore earlier turns, even if they ran identical commands.

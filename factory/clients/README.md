@@ -6,6 +6,42 @@ billing profiles and cannot replace a missing client in an existing binding.
 The [terminal recording proposal](../../docs/opencode-pi-terminal-recording.md)
 describes a separate decision. No terminal recorder is installed by these workers.
 
+## Exercise the four queue roles offline
+
+On Linux with Bubblewrap, Git and Python 3.12 or newer, run the scripted
+exercise from the checkout root.
+
+```sh
+python3 -I factory/harness_roles.py
+```
+
+It accepts no archive, credentials, settings file or real brief. Two entries
+exist only in memory. Each uses `fixture/local`, low effort, offline billing,
+`session=new`, two domain cycles and `holdAfter=yes`. Each client takes the
+domain and final roles once, with the other client on setup and review.
+Choosing a different harness for the same model cannot establish an opposing
+model family, so the reviewer must be explicit.
+
+| Role | Sandbox | What must pass before the next step |
+|---|---|---|
+| Setup | Read-only | Inspect the fixture instructions in a fresh session. Give the domain the resulting checkpoint. |
+| Domain | Disposable workspace-write | Reopen the same thread, compact at 2,000 tokens and answer a second request with the summary present. |
+| Review | Read-only | Select the previous review session separately from domain history. Compact it and check a new answer for the exact fixture range. |
+| Final | Disposable workspace-write | Start once on the stopped domain session with unchanged instructions, client, build, model, profile, store and checkpoint, including Pi's branch. End held. |
+
+Every role stops during a fixed inspection. The exercise checks the stop
+and explicitly continues that run on the same thread. A fresh final start
+is refused. Missing evidence blocks progress. See the
+[checks and limits](../../llm-dlc/loops/oco-6-results.md) for error handling.
+
+The exercise uses the queue's settings resolution, steps, session history
+and handover checks with temporary worker state. It simulates controller
+acknowledgement and uses checkpoint IDs for revision ranges. It never starts
+a run, submits a job, lands a change or writes to the journal. Both clients
+must still fail validation in `client`, `setupClient` and `reviewClient`.
+Live roles require separate approval, subscription and model checks, role
+permissions, controller and work evidence, and trials with the actual releases.
+
 ## Run an isolated worker
 
 From the checkout root on Linux with Bubblewrap, Git and Python 3.12 or newer,
@@ -109,6 +145,8 @@ After manual compaction it checks that the next prompt carries the summary.
 A second compaction with no turn in between is refused before it starts.
 
 Each attempt emits the usual progress stream and a single closing result.
+Before the closing answer the worker pairs every tool use with a result
+containing the call ID and error flag. Command output stays in private capture.
 The adapter reports [the turn's own usage and cost](#usage-and-cost). `thread --session ID` prints an
 opaque handle. `exists --client CLIENT --session ID` checks the local binding
 and private checkpoint without launching a client. Dispatch also verifies the
@@ -275,6 +313,13 @@ and `totals` for all work through it. A running checkpoint describes partial
 work. Never add snapshots together. The adapter's closing result gives
 only the current attempt's `usage` and `turn_cost_usd`. As with Codex, the
 compatibility field `total_cost_usd` repeats that turn amount.
+
+For handover, `contextTokens` counts fresh input, cache reads, cache writes
+and output of the last model call alone. It stays null for an incomplete
+count or an interrupted turn. After a successful manual compaction
+`compactedSince` is true and the summary size is unknown. The exercise refuses
+to treat an unknown count as small or to use a threshold outside the
+fixture's 32,768-token window.
 
 Fresh input, cache reads and cache writes are separate. Output includes
 reasoning. OpenCode supplies reasoning separately and Pi already includes it
@@ -570,5 +615,5 @@ These trials exercise explicit attribution and a disposable writer. Production
 shell discovery, trace publication, live billing checks, interactive recording
 and standalone stream import remain separate work. A synthetic branch tests
 the Pi reader. A branch selection made inside the stock Pi process remains
-unverified. Keep both clients outside dispatch until continuity and the
-remaining role and billing checks are qualified.
+unverified. The [offline role exercise](#exercise-the-four-queue-roles-offline)
+covers the scripted clients only. Keep both clients outside dispatch.

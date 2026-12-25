@@ -18,6 +18,7 @@ if __name__ == "__main__":
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from factory.clients import offline_policy as policy
+from factory.clients.opencode_messages import CONTINUED
 from factory.clients.continuity import require
 from cache_files import atomic_write
 from factory.clients.trial_transport import COMMAND, LAB, MODEL, TREE, isolated
@@ -206,6 +207,14 @@ def pi():
         messages = pi_context(entries)
         response = model(messages)
         base = dict(role="assistant", provider="fixture", model="local")
+        if response.get("fixtureRetry") == "error":
+            failed = dict(base, content=[], stopReason="error", errorMessage="Fixture provider unavailable",
+                          usage=pi_counts(response))
+            add("message", message=failed)
+            say("message_end", message=failed)
+            say("agent_end", willRetry=True)
+            say("agent_start")
+            response = model(messages)
         while "tool_calls" in response:
             calls = [dict(type="toolCall", id=t["id"], name="bash", arguments=json.loads(t["function"]["arguments"]))
                      for t in response["tool_calls"]]
@@ -373,6 +382,24 @@ def execute(request, compact):
         save(session)
         answer = model(messages)
         index = 0
+        retry = answer.get("fixtureRetry")
+        if retry == "error":
+            # Before any output the same step waits and starts again with the same ID.
+            failure = dict(type="provider.unknown", message="Fixture provider unavailable", status=529)
+            history.append(dict(id=mid+"a0", type="assistant", agent="build", model=info["model"],
+                                content=[], time=dict(created=started), retry=dict(attempt=2, at=started+1, error=failure)))
+            save(session)
+            answer = model(messages)
+            history.pop()
+        elif retry:
+            step = dict(id=mid+"retry", type="assistant", agent="build", model=info["model"],
+                        content=[dict(type="text", text=answer["content"])], time=dict(created=started, completed=started+1),
+                        finish="stop" if retry == "empty" else retry, **opencode_counts(answer))
+            notice = CONTINUED[retry]
+            history.extend([step, dict(id=mid+"notice", type="synthetic", text=notice)])
+            messages.extend([dict(role="assistant", content=answer["content"]), dict(role="user", content=notice)])
+            save(session)
+            answer = model(messages)
         while "tool_calls" in answer:
             # As over the chat protocol, all calls of the message are open before the first one starts.
             parts = [dict(type="tool", name=c["function"]["name"], id=c["id"], state=dict(status="streaming", input=""))
