@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T21:23:42.211Z",
-  "ended": "2026-12-25T17:46:04.092Z",
-  "duration_seconds": 73342,
+  "ended": "2026-12-25T17:47:45.600Z",
+  "duration_seconds": 73443,
   "stats": {
     "turns": 16,
-    "api_calls": 965,
-    "tool_calls": 1686,
+    "api_calls": 973,
+    "tool_calls": 1700,
     "tool_errors": 8,
     "compactions": 3,
     "peak_context_tokens": 515306,
     "usage": {
-      "input_tokens": 1815747,
-      "output_tokens": 367316,
-      "cache_read_input_tokens": 237031934,
+      "input_tokens": 1823828,
+      "output_tokens": 371183,
+      "cache_read_input_tokens": 238868391,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 943,
-    "Bash": 737,
+    "exec": 951,
+    "Bash": 743,
     "send_message_to_user_async": 3,
     "wait": 2,
     "sleep": 1
@@ -82,24 +82,24 @@
     {
       "index": 3,
       "started": "2026-12-25T17:03:59.187Z",
-      "ended": "2026-12-25T17:46:04.092Z",
+      "ended": "2026-12-25T17:47:45.600Z",
       "turns": 2,
-      "api_calls": 139,
+      "api_calls": 147,
       "usage": {
-        "input_tokens": 215979,
-        "output_tokens": 52155,
-        "cache_read_input_tokens": 19219413,
+        "input_tokens": 224060,
+        "output_tokens": 56022,
+        "cache_read_input_tokens": 21055870,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 226111
+      "peak_context_tokens": 234110
     }
   ],
   "log": {
-    "sha256": "ee21e040b52a24cc0a8d0ee9e259d4b2d97df387fb6dade778203311e8f37e6c",
-    "bytes": 10962486,
-    "lines": 7753,
+    "sha256": "506c62e8144a4938f29cfdfaa58352055e422c4a15fd95dfa4df1b695e33fb01",
+    "bytes": 11037938,
+    "lines": 7819,
     "gzip_bytes": null,
-    "cutId": "303890e089888e7ca49bb5b230897fda54ab6e3253983fcb80e5068a8bbe7c01",
+    "cutId": "5bf3f771249cd18446e61858a4f74486f5b9000671a1634fedc31db1d51cd98e",
     "generation": 1,
     "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2"
   },
@@ -328,6 +328,14 @@
       "summary": "Freeze named recipients and exact instructions for Pairs dispatch",
       "body": "Keep the audience independent of the packet sections. A changed pair cannot substitute for a missing pair, and exclusions preserve the original order and text. Keep private bytes in bounded write-once files and derive delivery IDs from the draft occurrence and recipient.\n\nThe changed quick check passed 33 tests and 192 replays. Five new tests include equal section counts with different names, partial pairs, changed text, ambiguous input and links.",
       "log_sha256": "ee21e040b52a24cc0a8d0ee9e259d4b2d97df387fb6dade778203311e8f37e6c"
+    },
+    {
+      "change_id": "volovxtqzykrlqrxzozupqvxsonxlztv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Separate Pairs message signing from public verification",
+      "body": "Give the interactive signer only canonical bytes and verify those same bytes with an independent public key and namespace. A separate child signs rehearsal messages with a temporary key. No production key is installed.\n\nThe quick check passed 36 tests and 192 replays, including changed content, expiry, recipients, signers and namespaces. Agent and nonterminal callers never reached the operator signer.",
+      "log_sha256": "506c62e8144a4938f29cfdfaa58352055e422c4a15fd95dfa4df1b695e33fb01"
     }
   ],
   "logs": {
@@ -571,6 +579,15 @@
       "lines": 7753,
       "gzip_bytes": null,
       "cutId": "303890e089888e7ca49bb5b230897fda54ab6e3253983fcb80e5068a8bbe7c01",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "506c62e8144a4938f29cfdfaa58352055e422c4a15fd95dfa4df1b695e33fb01": {
+      "url": null,
+      "bytes": 11037938,
+      "lines": 7819,
+      "gzip_bytes": null,
+      "cutId": "5bf3f771249cd18446e61858a4f74486f5b9000671a1634fedc31db1d51cd98e",
       "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
       "generation": 1
     }

@@ -1,0 +1,82 @@
+"""Detached approval. Only the foreground operator adapter ever starts a signer."""
+from dataclasses import dataclass
+from pathlib import Path
+import re
+import subprocess
+import tempfile
+
+from factory.base import person
+from factory.base.problem import Problem
+from factory.rules.pair_dispatch import canonical, decode, require
+
+KEYGEN = "/usr/bin/ssh-keygen"
+# No production trust anchor in this release. A draft, an environment variable,
+# a journal record and a file in the user's account cannot install one.
+OPERATOR_KEY = None
+DOMAIN = "itl-pairs-message-v1"
+TRIAL = "itl-pairs-rehearsal-v1"
+MAX_SIGNATURE = 4096
+
+
+def terminal():
+    require(person.at_terminal() and person.actor() == {"kind": "person", "known": "terminal"},
+            "only a person at their own terminal can confirm")
+
+
+def ssh_sign(payload, key_file, *, namespace=DOMAIN):
+    """Signer interface: bytes in, detached signature out. OpenSSH owns the TTY prompt."""
+    terminal()
+    require(namespace in (DOMAIN, TRIAL) and Path(key_file).is_absolute(), "invalid signing request")
+    try:
+        signed = subprocess.run([KEYGEN, "-Y", "sign", "-f", str(key_file), "-n", namespace],
+                                input=payload, stdout=subprocess.PIPE, timeout=120, env={"LC_ALL": "C"})
+    except (OSError, subprocess.TimeoutExpired):
+        raise Problem("signing stopped") from None
+    require(signed.returncode == 0, "no signature, nothing released")
+    return signed.stdout
+
+
+@dataclass(frozen=True)
+class Verifier:
+    public: str
+    rehearsal: bool
+
+    def __post_init__(self):
+        require(self.rehearsal is True or (self.rehearsal is False and OPERATOR_KEY
+                                          and self.public == OPERATOR_KEY), "operator key is not installed")
+        require(isinstance(self.public, str) and re.fullmatch(
+            r"(ssh-ed25519|sk-ssh-ed25519@openssh\.com) [A-Za-z0-9+/]{40,1024}={0,2}", self.public),
+            "expected one pinned public key without options or comment")
+
+    @property
+    def namespace(self):
+        return TRIAL if self.rehearsal else DOMAIN
+
+    @property
+    def sender(self):
+        return "Rehearsal operator" if self.rehearsal else "Filip"
+
+    def verify(self, payload, signature):
+        """Use the same in-memory bytes for verification and interpretation."""
+        require(isinstance(signature, bytes) and 0 < len(signature) <= MAX_SIGNATURE and
+                re.fullmatch(rb"-----BEGIN SSH SIGNATURE-----\n[A-Za-z0-9+/=\n]+-----END SSH SIGNATURE-----\n",
+                             signature), "invalid signature envelope")
+        principal = "trial" if self.rehearsal else "operator"
+        line = f'{principal} namespaces="{self.namespace}" {self.public}\n'.encode("ascii")
+        # The verifier opens only these anonymous files. No pathname to swap
+        # between checking a key and asking OpenSSH to use it.
+        with tempfile.TemporaryFile() as keys, tempfile.TemporaryFile() as proof:
+            for file, raw in ((keys, line), (proof, signature)):
+                file.write(raw)
+                file.seek(0)
+            args = [KEYGEN, "-Y", "verify", "-I", principal, "-n", self.namespace,
+                    "-f", f"/proc/self/fd/{keys.fileno()}", "-s", f"/proc/self/fd/{proof.fileno()}"]
+            try:
+                result = subprocess.run(args, input=payload, capture_output=True, env={"LC_ALL": "C"},
+                                        pass_fds=(keys.fileno(), proof.fileno()), timeout=5)
+            except (OSError, subprocess.TimeoutExpired):
+                raise Problem("signature verification unavailable") from None
+        require(result.returncode == 0, "signature does not cover this message")
+        document = decode(payload)
+        require(canonical(document) == payload, "noncanonical approval")
+        return document

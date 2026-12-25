@@ -11,6 +11,9 @@ from factory.base.problem import Problem
 from factory.base.refs import key
 from factory.rules import pair_dispatch as rules
 from factory.services.dispatch_files import Vault, read_file
+sys.path.append(str(Path(__file__).resolve().parents[1] / "lib/tools"))
+from cost_tier import cost  # noqa: E402
+from factory.services import dispatch_signing as signing  # noqa: E402
 
 
 def example():
@@ -103,6 +106,61 @@ class Packet(unittest.TestCase):
             self.assertEqual(path.read_bytes(), b"red")
             with self.assertRaises(Problem):
                 vault.read("../file")
+
+
+
+@cost("tool")
+class Signatures(unittest.TestCase):
+    def signer(self):
+        import subprocess
+        child = subprocess.Popen([sys.executable, "-m", "factory.services.dispatch_trial_signer"],
+                                 stdin=subprocess.PIPE, stdout=subprocess.PIPE)
+        self.addCleanup(child.stdout.close)
+        self.addCleanup(child.wait, 4)
+        self.addCleanup(child.stdin.close)
+        return signing.Verifier(child.stdout.readline().decode().strip(), True), child
+
+    @cost("tool")
+    def test_verified_bytes_pin_occurrence_recipients_and_expiry(self):
+        verifier, child = self.signer()
+        manifest = rules.select(proposal(), 456)
+        payload = rules.canonical(manifest)
+        child.stdin.write(payload + b"\n")
+        child.stdin.flush()
+        signature = bytes.fromhex(child.stdout.readline().decode())
+        self.assertEqual(verifier.verify(payload, signature), manifest)
+        self.assertNotEqual(verifier.sender, "Filip")
+        for change in [dict(draft=key("elsewhere")), dict(expires=457), dict(message="a newline\n"),
+                       dict(recipients=manifest["recipients"][:-1]), dict(sections=[])]:
+            with self.assertRaises(Problem):
+                verifier.verify(rules.canonical(dict(manifest, **change)), signature)
+        with self.assertRaises(Problem):
+            verifier.verify(payload, signature + b"junk")
+        with self.assertRaises(Problem):
+            self.signer()[0].verify(payload, signature)
+        with self.assertRaises(Problem):
+            signing.Verifier(verifier.public, False)
+        from unittest.mock import patch
+        with patch.object(signing, "OPERATOR_KEY", verifier.public):
+            with self.assertRaises(Problem):
+                signing.Verifier(verifier.public, False).verify(payload, signature)
+
+
+class Operator(unittest.TestCase):
+    def test_agent_or_nonterminal_cannot_reach_a_signer(self):
+        from unittest.mock import patch
+        with patch.object(signing.subprocess, "run") as run:
+            for tty, role in [(True, "agent"), (True, "service"), (True, "unknown"), (False, "person")]:
+                with patch.object(signing.person, "at_terminal", return_value=tty), \
+                        patch.object(signing.person, "actor", return_value=dict(kind=role, known="terminal")), \
+                        self.assertRaises(Problem):
+                    signing.ssh_sign(b"message", "/unused")
+            run.assert_not_called()
+
+    def test_an_allowed_signers_line_cannot_be_supplied_as_a_key(self):
+        for key_line in ["*", "one\ntwo", "key options", "ssh-ed25519 " + "x" * 50 + "\nsecond"]:
+            with self.assertRaises(Problem):
+                signing.Verifier(key_line, True)
 
 
 if __name__ == "__main__":
