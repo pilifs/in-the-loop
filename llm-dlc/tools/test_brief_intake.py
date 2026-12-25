@@ -337,7 +337,7 @@ class Intake(unittest.TestCase):
         start = 1_800_000_000.0
         self.assertEqual(self.notices(start), [["sample.md", "drop.md", "empty.md"]])
         good = json.loads(seen.read_bytes())
-        mine = str(drop.relative_to(self.root))
+        mine, theirs = (str(path.relative_to(self.root)) for path in (drop, manual))
 
         def row(value):
             return json.dumps({**good, mine: value}).encode()
@@ -362,6 +362,12 @@ class Intake(unittest.TestCase):
         self.assertEqual(self.notices(later, later), [["drop.md"], []])
         manual.write_text("# Example, revised\n")
         self.assertEqual(self.notices(later, later), [["sample.md"], []])
+        # No reminder reads the time of a manual draft, and a row without a real one is still replaced.
+        rows = json.loads(seen.read_bytes())
+        for value in ({"at": False}, {"at": None}, {}):
+            seen.write_text(json.dumps({**rows, theirs: {"key": rows[theirs]["key"], **value}}))
+            self.assertEqual(self.notices(later, later), [["sample.md"], []])
+            self.assertEqual(json.loads(seen.read_bytes()), rows)
         # Nothing to say, and still repaired.
         for path in (manual, drop, broken, busy):
             path.unlink()

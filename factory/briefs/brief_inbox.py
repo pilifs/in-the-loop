@@ -147,7 +147,7 @@ def earlier_notices(path):
     so whatever is damaged counts as never said. A list that can't be read is an error of its own."""
     def sound(row):
         try:
-            return isinstance(row["key"], str) and math.isfinite(row["at"])
+            return isinstance(row["key"], str) and not isinstance(row["at"], bool) and math.isfinite(row["at"])
         except (KeyError, TypeError, OverflowError):
             return False
 
@@ -179,7 +179,8 @@ def notice(root, data=None):
     # A time far ahead, from a clock that was wrong, must not silence the retry.
     changed = [r for r in rows if previous.get(r["file"], {}).get("key") != current[r["file"]]
                or (r["status"] == "needs watcher assessment" and abs(now - previous[r["file"]]["at"]) >= REMIND_SECONDS)]
-    new = {r["file"]: {"key": current[r["file"]], "at": now} if r in changed else previous[r["file"]] for r in rows}
+    named = {r["file"] for r in changed}
+    new = {file: {"key": key, "at": now} if file in named else previous[file] for file, key in current.items()}
     if not failed and new != saved:
         try:
             durable_brief.write_atomic(seen, json.dumps(new))

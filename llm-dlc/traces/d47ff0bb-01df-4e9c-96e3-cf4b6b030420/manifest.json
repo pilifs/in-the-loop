@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:55:45.394Z",
-  "ended": "2026-12-25T16:54:06.108Z",
-  "duration_seconds": 205101,
+  "ended": "2026-12-25T16:56:15.254Z",
+  "duration_seconds": 205230,
   "stats": {
     "turns": 51,
-    "api_calls": 1197,
-    "tool_calls": 1697,
+    "api_calls": 1202,
+    "tool_calls": 1702,
     "tool_errors": 16,
     "compactions": 13,
     "peak_context_tokens": 566512,
     "usage": {
-      "input_tokens": 2512,
-      "output_tokens": 2140571,
-      "cache_read_input_tokens": 399633194,
-      "cache_creation_input_tokens": 7013058
+      "input_tokens": 2522,
+      "output_tokens": 2152938,
+      "cache_read_input_tokens": 400628336,
+      "cache_creation_input_tokens": 7033842
     }
   },
   "tools": {
-    "Bash": 1625,
+    "Bash": 1630,
     "SendMessage": 17,
     "Agent": 14,
     "Write": 12,
@@ -239,24 +239,24 @@
     {
       "index": 13,
       "started": "2026-12-25T15:07:47.374Z",
-      "ended": "2026-12-25T16:54:06.108Z",
+      "ended": "2026-12-25T16:56:15.254Z",
       "turns": 3,
-      "api_calls": 34,
+      "api_calls": 39,
       "usage": {
-        "input_tokens": 72,
-        "output_tokens": 40514,
-        "cache_read_input_tokens": 3992894,
-        "cache_creation_input_tokens": 168013
+        "input_tokens": 82,
+        "output_tokens": 52881,
+        "cache_read_input_tokens": 4988036,
+        "cache_creation_input_tokens": 188797
       },
-      "peak_context_tokens": 189564
+      "peak_context_tokens": 210348
     }
   ],
   "log": {
-    "sha256": "75ec31166820b1785b359551669bb60afa50cf6a842d8fecd444f34d22998aec",
-    "bytes": 16075217,
-    "lines": 13347,
+    "sha256": "f388d15fc8d84a8f62917f4c8957023a35513bea12dd94994832a2820e7430bd",
+    "bytes": 16128073,
+    "lines": 13389,
     "gzip_bytes": null,
-    "cutId": "2275ebb1c1e0b5e6022e21cd91f3f747a4e153dc472e426e13968bd72b8edf12",
+    "cutId": "a1206e8c322ae1b92640787f3e983a0b4467c8585d2779a9990cd95a29e85e68",
     "generation": 1,
     "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420"
   },
@@ -1484,6 +1484,14 @@
       "summary": "Keep new briefs visible when the list of notices is damaged",
       "body": "The watcher keeps seen.json, a local list of the drafts in briefs/inbox it was already told about. A torn or empty file hid every new draft behind an error, and a list, null or a null row in it ended the look with an exception. That exception also swallowed the message about an ended phase, which was already marked as said.\n\nRows are now checked one by one. Unusable ones count as never said, the others keep their time, and the list is rebuilt. A denied read or a failed write stays visible, resets nothing and no longer hides the drafts. A time far in the future no longer silences the reminder. Quiet period, reminder and admission are unchanged.\n\nTwo new tests fail against the earlier code. 1,920 quick tests and 192 replays passed. No slower tests ran. Before and after are in llm-dlc/loops/dlc-01-inbox-recovery-results.md.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "75ec31166820b1785b359551669bb60afa50cf6a842d8fecd444f34d22998aec"
+    },
+    {
+      "change_id": "suotlkptmkzzzzzopryoqlsvptwpstry",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Replace a notice row whose time is no number, also for manual drafts",
+      "body": "In JSON, false passed for a time. A manual draft gets no reminder, so nothing read that time and the damaged row stayed in the list for good. It is now replaced like a null or a missing time, which costs one repeat. Rebuilding the list looks up the changed drafts in a set, so a very large inbox no longer takes quadratic time.\n\nBoth came from the review of the previous commit. The test covers false, null and a missing time in the manual draft's row. Quick tests and replays passed. No slower tests ran.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "f388d15fc8d84a8f62917f4c8957023a35513bea12dd94994832a2820e7430bd"
     }
   ],
   "logs": {
@@ -2483,6 +2491,15 @@
       "lines": 13347,
       "gzip_bytes": null,
       "cutId": "2275ebb1c1e0b5e6022e21cd91f3f747a4e153dc472e426e13968bd72b8edf12",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "f388d15fc8d84a8f62917f4c8957023a35513bea12dd94994832a2820e7430bd": {
+      "url": null,
+      "bytes": 16128073,
+      "lines": 13389,
+      "gzip_bytes": null,
+      "cutId": "a1206e8c322ae1b92640787f3e983a0b4467c8585d2779a9990cd95a29e85e68",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     }

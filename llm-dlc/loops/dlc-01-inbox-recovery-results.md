@@ -15,7 +15,8 @@ now, one second later and after more than 900 seconds.
 | A list, a number, a text or `null` in place of the table | `AttributeError` at every look | The same |
 | Very deep nesting | `RecursionError` at every look | The same |
 | One row that is `null` | `AttributeError` at every look | Only that draft is named again |
-| One row without a time, or with a text as its time | An error at every look, no draft named | Only that draft is named again |
+| The auto drop's row without a time, or with a text as its time | An error at every look, no draft named | Only that draft is named again |
+| The same in the manual draft's row | Quiet, because nothing reads that time, and the row stays damaged | Only that draft is named again, and the row is repaired |
 | One time that is NaN, infinite or far in the future | The auto drop is never named again | It is named again |
 
 The error had a second effect. `brief_queue.py watch` saves what it has said about ended phases and jobs before it looks
