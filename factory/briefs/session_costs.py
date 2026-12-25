@@ -333,7 +333,11 @@ def cents(usd: float) -> int:
 
 def spent(run_dir: str | Path) -> dict | None:
     """What a run's turns have reported so far: None when it has recorded no turn at all."""
-    rows = rows_of(journal_path(run_dir))
+    return total_of(rows_of(journal_path(run_dir)))
+
+
+def total_of(rows: list[dict]) -> dict | None:
+    """What these turns add up to. Whoever shows the turns too passes the same rows: a run can record a turn meanwhile."""
     if not rows:
         return None
     known = [r["turnUsd"] for r in rows if r.get("turnUsd") is not None]
@@ -645,7 +649,8 @@ def main(argv=None) -> int:
     log.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)
     if args.command == "run":
-        rows, total = rows_of(journal_path(args.directory)), spent(args.directory)
+        rows = rows_of(journal_path(args.directory))
+        total = total_of(rows)
         if args.json:
             print(json.dumps({"turns": rows, "spent": total}, indent=1))
             return 0

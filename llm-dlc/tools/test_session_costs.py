@@ -149,6 +149,26 @@ class WhatATurnCost(unittest.TestCase):
         after = costs.account(self.root, result(4.5, n=3))
         self.assertEqual((after["turnUsd"], after["sessionUsd"], after["basis"]), (1.5, 54.5, "ledger"))
 
+    def test_a_runs_total_is_that_of_the_turns_shown_with_it_even_if_a_turn_ends_meanwhile(self):
+        run = self.run_dir("goes-on")
+        costs.account(self.root, codex(1.0, 1), run_dir=run)
+        one = costs.rows_of(costs.journal_path(run))
+        costs.account(self.root, codex(2.0, 2), run_dir=run)
+        two = costs.rows_of(costs.journal_path(run))
+
+        def shown(*flags, journal):
+            with mock.patch.object(costs, "rows_of", side_effect=journal) as read, redirect_stdout(io.StringIO()) as out:
+                self.assertEqual(costs.main(["run", str(run), *flags]), 0)
+            read.assert_called_once()
+            return out.getvalue()
+        for now, usd in ((one, 1.0), (two, 3.0)):  # the next call sees the second turn, in both
+            with self.subTest(turns=len(now)):
+                doc = json.loads(shown("--json", journal=[now, two]))
+                self.assertEqual((doc["turns"], doc["spent"]["turns"], doc["spent"]["usd"]), (now, len(now), usd))
+                *turns, total = shown(journal=[now, two]).splitlines()
+                self.assertEqual(len(turns), len(now))
+                self.assertTrue(total.startswith(f"{len(now)} turn(s), ${usd:.2f} for"), total)
+
     def test_cents_are_whole_and_never_a_float_away_from_the_dollars(self):
         self.assertEqual([costs.cents(v) for v in (0.07, 5.0, 75.81, 0.001, 0.0)], [7, 500, 7581, 1, 0])
 

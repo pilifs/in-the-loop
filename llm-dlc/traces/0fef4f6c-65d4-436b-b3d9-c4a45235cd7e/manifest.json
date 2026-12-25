@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2026-12-25T19:53:35.047Z",
-  "duration_seconds": 215809,
+  "ended": "2026-12-25T21:55:59.426Z",
+  "duration_seconds": 223153,
   "stats": {
-    "turns": 76,
-    "api_calls": 1326,
-    "tool_calls": 1806,
+    "turns": 77,
+    "api_calls": 1336,
+    "tool_calls": 1828,
     "tool_errors": 28,
-    "compactions": 12,
+    "compactions": 13,
     "peak_context_tokens": 567004,
     "usage": {
-      "input_tokens": 2796,
-      "output_tokens": 2055340,
-      "cache_read_input_tokens": 427201776,
-      "cache_creation_input_tokens": 7197950
+      "input_tokens": 2816,
+      "output_tokens": 2064542,
+      "cache_read_input_tokens": 428173683,
+      "cache_creation_input_tokens": 7327653
     }
   },
   "tools": {
-    "Bash": 1767,
+    "Bash": 1789,
     "TaskStop": 14,
     "ToolSearch": 10,
     "Skill": 4,
@@ -227,14 +227,28 @@
         "cache_creation_input_tokens": 319266
       },
       "peak_context_tokens": 341358
+    },
+    {
+      "index": 13,
+      "started": "2026-12-25T20:48:25.532Z",
+      "ended": "2026-12-25T21:55:59.426Z",
+      "turns": 1,
+      "api_calls": 10,
+      "usage": {
+        "input_tokens": 20,
+        "output_tokens": 9202,
+        "cache_read_input_tokens": 971907,
+        "cache_creation_input_tokens": 129703
+      },
+      "peak_context_tokens": 151254
     }
   ],
   "log": {
-    "sha256": "2e11a740019bb34a9ac3c8301d267132fe58482e105087cae893d84580fecc3e",
-    "bytes": 15409800,
-    "lines": 14252,
+    "sha256": "cc64ca553608bef171d9c51ed829572b31e91f30d324a37dac4ec9de6bc5561f",
+    "bytes": 15671377,
+    "lines": 14438,
     "gzip_bytes": null,
-    "cutId": "ded355a5a76c432714cb4a7d7a1394ca8e8e63c49a188a887cc50fbe26a8e87c",
+    "cutId": "bfc5edbcc293080047a261600635e0413b7e8d33d33c0cb3473e9d8d688a6fdd",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -1207,6 +1221,14 @@
       "summary": "Job results · 2 passed",
       "body": "Outputs applied for 1 of the 2 job(s); 1 declared or produced none. 20261225-194501-check-the-interpreter-against-java-and-r-fb2e1f03f5cf: passed: 11 passed step(s) in 9m32s, peak 3.1 GiB (estimated 10m00s, 6.0 GiB); signals: cargo:tests×1 20261225-194503-repeat-the-ten-java-cases-with-the-repla-860c14b9898a: passed: 1 passed step(s) in 1m51s, peak 76.8 MiB (estimated 4m00s, 3.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
       "log_sha256": "2e11a740019bb34a9ac3c8301d267132fe58482e105087cae893d84580fecc3e"
+    },
+    {
+      "change_id": "xolqtttvwryztsumoolpnnvuvuxxsvtw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Take a run's total from the turns shown with it",
+      "body": "session_costs.py run read the journal once for the turns and once more for the total. If a turn ended in between, one turn was shown and the total said two. Both now come from one reading. The new total_of adds up the rows it is given, and spent keeps its answer for its other callers.\n\nThe old and the new command gave the same 3,000 outputs on random made-up journals. The quick tests that this reaches pass, except Parity.test_every_action_on_the_list_names_a_function_that_exists, which fails the same way on the line without this change.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "cc64ca553608bef171d9c51ed829572b31e91f30d324a37dac4ec9de6bc5561f"
     }
   ],
   "logs": {
@@ -2170,6 +2192,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "aa23cbda4df11c303374ab9d877bfef131bcb46d654c1d6308c175074e8ac50c",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "cc64ca553608bef171d9c51ed829572b31e91f30d324a37dac4ec9de6bc5561f": {
+      "url": null,
+      "bytes": 15671377,
+      "lines": 14438,
+      "gzip_bytes": null,
+      "cutId": "bfc5edbcc293080047a261600635e0413b7e8d33d33c0cb3473e9d8d688a6fdd",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }
