@@ -44,10 +44,15 @@ def project(messages, session):
                 content.append(tr.tool(session, "opencode", part["id"], state["input"]["command"]))
                 if state["status"] == "completed":
                     completed = tr.result(session, "opencode", part["id"], state["content"])
-            if content:
+            error = tr.error_text(item)
+            if content or error:
                 emit("assistant", content=content, timestamp=time.get("created"))
+                if error:
+                    rows[-1]["error"] = error
             if completed:
                 emit("result", content=[completed], timestamp=time.get("completed"))
+                if error := tr.error_text(state):
+                    rows[-1]["error"] = error
         elif kind == "compaction":
             require(item["status"] == "completed" and not item.get("native"), "unsupported OpenCode compaction")
             keep = (item.get("metadata") or {}).get("keepID")
@@ -86,6 +91,19 @@ def append(path: Path, session, checkpoint, messages, prior, *, active):
             os.fsync(out.fileno())
         sync_directory(path.parent)
     return dict(bytes=len(raw), sha256=sha256(raw))
+
+
+def capture_rows(rows, session, cursor):
+    """The adapter already split mutable steps. Check each new source record once."""
+    seen = set(cursor.state.get("seen", ()))
+    for item in rows:
+        ref = digest(item["uuid"])
+        require(item["sessionId"] == session and ref not in seen, "wrong OpenCode transcript")
+        if "kept" in item:
+            require(digest(item["kept"]) in seen, "invalid retained OpenCode prefix")
+        seen.add(ref)
+    cursor.state["seen"] = sorted(seen)
+    return rows
 
 
 def read(raw, session):

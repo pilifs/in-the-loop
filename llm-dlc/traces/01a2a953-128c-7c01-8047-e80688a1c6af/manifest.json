@@ -334,6 +334,30 @@
       "log_sha256": "598e84654b017f876b8f7ec86677e86655aa963cf4aad32dc08a7ed27a717080"
     },
     {
+      "change_id": "upkvtrukssvspxppqyoqooyptuzomvxv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Seal verified offline transcript prefixes through CaptureStore",
+      "body": "Bind a worker checkpoint to the session, native byte boundary and reader fingerprint. Use the existing segment index, normalization, redactor and verification path. Keep summaries and diagnostic text on their originating private records and preserve the latest state when an older cut is requested.\n\nSynthetic OpenCode and Pi sessions restored five prefixes after compaction and restart. Claude, Codex and agy matched the previous pipeline byte for byte and by cut ID on initial, incremental and repeated captures. The changed run passed 1,271 quick tests and 190 replays. No slow tests or real programs ran.",
+      "log_sha256": "789b57f16143f06c3cd516fd9be83c31451edab899ecae4e5d42d6b07c05bd0a"
+    },
+    {
+      "change_id": "pvkxwvwuqlvpvxpqrrplwqzknowznvxn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Capture and verify offline worker checkpoints with the private writer",
+      "body": "Add an explicit offline client and checkpoint to writer capture. Apply the existing writer-line redactor and verify the sealed segments before returning a receipt. Verification by exact receipt works without the source. Keep these captures out of hook discovery, activity registration and publication.\n\nSynthetic tests cover interrupted state writes, incomplete tails, binding and receipt mismatches, gaps, diagnostic privacy and replay after source removal. The changed run passed 1,273 quick tests and 190 replays. Test lint and documentation checks passed. No slower suite or installed client ran.",
+      "log_sha256": "b44e3b3cf0c74067e48e600ed573f6c8dffce4232537026c415bc5f521eaf479"
+    },
+    {
+      "change_id": "xxuwornzrkopnununlsytvzlpyzpqnzu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Resume OpenCode and Pi conversion from the capture store cursor",
+      "body": "Normalize new native records in the shared suffix reader. Keep opaque IDs and source coordinates for Pi parents, edits and earlier private rows. Preserve summary IDs across branches, redact replacements as separate events and leave the original message unchanged.\n\nInclude the reviewer’s diagnostic, error fixture and timestamp changes. Verify running capture, side branches and full replay against incremental output. The combined series passed 1,293 quick tests and 190 replays. Test inventory and documentation checks passed. No slower suite, installed client, publication or attribution changes were included.",
+      "log_sha256": "b5b53c1119444abe4733573dc82641ac45e818660d8919e34eb6e2f6f7f10cac"
+    },
+    {
       "change_id": "qzqykkrtwvtqlwlqousszsxmnutuuppy",
       "commit_id": null,
       "immutable": false,
@@ -379,6 +403,15 @@
       "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
       "generation": 1
     },
+    "598e84654b017f876b8f7ec86677e86655aa963cf4aad32dc08a7ed27a717080": {
+      "bytes": 9857162,
+      "lines": 6496,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "baf6ba88f6fca8ab0648f78e003d644e2068537a875c75937e1c9750752a65e0",
+      "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
+      "generation": 1
+    },
     "5cd9bb7e94f32affcb80edd5bba9e2356760f31582a6c5f2a31e628b625bc41e": {
       "bytes": 5958020,
       "lines": 4353,
@@ -397,6 +430,15 @@
       "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
       "generation": 1
     },
+    "6fb98ad8cd475fdc1fff062b0c7ac1f973f42386ee7389c0dd32db7b0da16191": {
+      "bytes": 11334946,
+      "lines": 7400,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "df64a5f96b233c6e3c789c408fdef19c4fcc26522d65c900306600e22cbf9f30",
+      "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
+      "generation": 1
+    },
     "72902d35bfda2921948b437870e797190686895256034ddf915cf32b452a3551": {
       "bytes": 2340832,
       "lines": 1889,
@@ -412,6 +454,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "af48cc7a0d05a272c3a1a9375fce2b4c0ad3e92e059b3b8e46475892d00516d7",
+      "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
+      "generation": 1
+    },
+    "789b57f16143f06c3cd516fd9be83c31451edab899ecae4e5d42d6b07c05bd0a": {
+      "bytes": 10527105,
+      "lines": 6830,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "1973d2273b41e77d78c15312002d5f8307a1b8ba4b750fc8e7e0aae0fae94573",
       "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
       "generation": 1
     },
@@ -475,6 +526,24 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "fd3a67f263efd785ccf535324d45bd691981f8d00a3cbc512f4adb8c2f105801",
+      "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
+      "generation": 1
+    },
+    "b44e3b3cf0c74067e48e600ed573f6c8dffce4232537026c415bc5f521eaf479": {
+      "bytes": 10753077,
+      "lines": 6998,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "b9f789afaf8a79c689f5ecaef90d601d4adb706c573445f3b871362a8c8648ce",
+      "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
+      "generation": 1
+    },
+    "b5b53c1119444abe4733573dc82641ac45e818660d8919e34eb6e2f6f7f10cac": {
+      "bytes": 11200546,
+      "lines": 7297,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "eb5572adde57c4193c78e37fcc4b26b7f2ebf8e98ba20f7a7389eea61de2d005",
       "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
       "generation": 1
     },
@@ -547,24 +616,6 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "ac3333a06ddf347ad7010cfc93efc9a8c06497f1bbdccb7e4c51ff583e2d794a",
-      "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
-      "generation": 1
-    },
-    "598e84654b017f876b8f7ec86677e86655aa963cf4aad32dc08a7ed27a717080": {
-      "url": null,
-      "bytes": 9857162,
-      "lines": 6496,
-      "gzip_bytes": null,
-      "cutId": "baf6ba88f6fca8ab0648f78e003d644e2068537a875c75937e1c9750752a65e0",
-      "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
-      "generation": 1
-    },
-    "6fb98ad8cd475fdc1fff062b0c7ac1f973f42386ee7389c0dd32db7b0da16191": {
-      "url": null,
-      "bytes": 11334946,
-      "lines": 7400,
-      "gzip_bytes": null,
-      "cutId": "df64a5f96b233c6e3c789c408fdef19c4fcc26522d65c900306600e22cbf9f30",
       "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
       "generation": 1
     }

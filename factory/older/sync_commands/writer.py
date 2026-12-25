@@ -9,6 +9,7 @@ import sqlite3
 import sys
 from pathlib import Path
 
+from factory.base.problem import shown
 from factory.landing.commit_writer import Authority, LINE, WriterError, full_sha
 from factory.landing.writer_checks import Evidence
 from sync_interfaces import Services
@@ -147,6 +148,34 @@ def _prune_heads(writer, *, dry_run=False):
     return {"dryRun": bool(dry_run), "count": len(targets), "pruned": targets}
 
 
+def offline_capture(services, writer, args):
+    """Seal or verify one explicit worker checkpoint. Never expose native diagnostics on failure."""
+    from capture_store import CaptureStore, capture_session
+    from factory.clients import agent_client, offline_transcript
+
+    if not agent_client.SESSION.fullmatch(args.session):
+        raise WriterError("expected an offline session UUID")
+    try:
+        if args.verify:
+            cut_id, sha = args.verify
+            store = CaptureStore.producer(writer)
+            restored = store.restore(args.session, sha, cut_id, return_plain=False)
+            if not restored or restored[0].get("provider", {}).get("client") != args.client:
+                raise WriterError("no matching private provider cut")
+            cut = restored[0]
+            return dict(session=args.session, cuts=[dict(cutId=cut_id, verified=True, **{
+                k: cut[k] for k in ("sha256", "lines", "bytes", "sourceEnd", "stream", "provider")})])
+        prefix = offline_transcript.provider_prefix(args.client, args.session, writer.root,
+                                                    agent_client.state_dir(writer.root), args.cut)
+        return capture_session(services, writer, args.session, prefix=prefix, register=False)
+    except Exception as exc:
+        # Parser errors, file names and database diagnostics can contain source values. Say only the words
+        # that stand in the code.
+        reason = shown(exc).get("reason")
+        raise WriterError("offline capture could not verify the requested checkpoint or stored cut"
+                          + (f" ({reason})" if reason else "")) from None
+
+
 def run(services: Services, argv: list[str]) -> int:
     parser = argparse.ArgumentParser(prog="sync.py writer", description=__doc__)
     commands = parser.add_subparsers(dest="action", required=True)
@@ -207,9 +236,15 @@ def run(services: Services, argv: list[str]) -> int:
     status.add_argument("--at", metavar="HEAD", help="bound the available writer scans to this ITL revision in --history")
     status.add_argument("--cut", help="select one DeliveriesObserved event ID in --history")
     status.add_argument("--itl", help="absolute path of the trusted itl executable for --history")
-    capture = commands.add_parser("capture", help="seal complete public records of a known provider session")
+    capture = commands.add_parser("capture", help="seal complete records of a known session or a private offline checkpoint")
     capture.add_argument("session")
     capture.add_argument("--pending", action="store_true", help="consume a pending or interrupted client hook")
+    capture.add_argument("--client", choices=("opencode", "pi"),
+                         help="explicit private offline capture, no hook, publication or provider launch")
+    selection = capture.add_mutually_exclusive_group()
+    selection.add_argument("--cut", type=int, help="one-based offline transcript checkpoint, default latest")
+    selection.add_argument("--verify", nargs=2, metavar=("CUT_ID", "SHA256"),
+                           help="verify a stored offline receipt without its original transcript")
     retry = commands.add_parser("retry")
     retry.add_argument("event")
     retry.add_argument("consumer")
@@ -465,8 +500,15 @@ def run(services: Services, argv: list[str]) -> int:
         elif args.action == "capture":
             from capture_store import capture_pending, capture_session
 
+            if args.client and args.pending:
+                raise WriterError("--pending cannot be used with offline capture")
+            if not args.client and (args.cut is not None or args.verify):
+                raise WriterError("--cut and --verify require an offline --client")
             writer.baseline()
-            result = (capture_pending if args.pending else capture_session)(services, writer, args.session)
+            if args.client:
+                result = offline_capture(services, writer, args)
+            else:
+                result = (capture_pending if args.pending else capture_session)(services, writer, args.session)
         elif args.action == "hand-over":
             from factory.services import effects
 

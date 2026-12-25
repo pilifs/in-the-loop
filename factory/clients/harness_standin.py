@@ -6,6 +6,7 @@ import secrets
 import subprocess
 import sys
 import threading
+from datetime import datetime, timezone
 from http.client import HTTPConnection
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -113,7 +114,8 @@ def pi():
         with file.open("a") as out:
             if not entries:
                 print(json.dumps(header), file=out)
-            row = dict(type=kind, parentId=entries[-1]["id"] if entries else None, id=f"e{len(entries)}", **data)
+            row = dict(type=kind, parentId=entries[-1]["id"] if entries else None, id=f"e{len(entries)}",
+                       timestamp=datetime.now(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z"), **data)
             print(json.dumps(row), file=out)
         entries.append(row)
 

@@ -65,16 +65,27 @@ def parse(raw, native, cwd):
         header, *entries = [json.loads(line) for line in raw[:-1].split(b"\n")]
     except ValueError:
         raise Problem("malformed Pi session") from None
+    check_header(header, native, cwd)
+    parents = {}
+    for entry in entries:
+        name, parent = entry_link(entry, parents)
+        parents[name] = parent
+    return entries, parents
+
+
+def check_header(header, native, cwd):
     require(isinstance(header, dict) and header.get("type") == "session" and header.get("version") == 3
             and header.get("id") == native["id"] and header.get("timestamp") and header.get("cwd") == str(cwd),
             "wrong Pi header")
-    parents = {}
-    for entry in entries:
-        require(isinstance(entry, dict) and isinstance(entry.get("id"), str) and entry["id"]
-                and entry["id"] not in parents and "parentId" in entry
-                and (entry["parentId"] is None or entry["parentId"] in parents), "broken Pi lineage")
-        parents[entry["id"]] = entry["parentId"]
-    return entries, parents
+
+
+def entry_link(entry, parents, *, encode=lambda value: value):
+    require(isinstance(entry, dict) and isinstance(entry.get("id"), str) and entry["id"]
+            and "parentId" in entry, "broken Pi lineage")
+    name = encode(entry["id"])
+    parent = None if entry["parentId"] is None else encode(entry["parentId"])
+    require(name not in parents and (parent is None or parent in parents), "broken Pi lineage")
+    return name, parent
 
 
 def lineage(parents, leaf):

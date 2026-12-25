@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import stat
+import uuid
 
 from factory.base.problem import Problem
 from factory.clients.continuity import digest, require
@@ -89,14 +90,18 @@ def source(store, record):
     return store / "profile/sessions" / file.name
 
 
-def replay(store, record, number=None):
-    """Open exactly one saved prefix. Later appends cannot change a previous cut."""
+def selected_cut(record, number):
     history = cuts(record)
     if number is None:
         require(not record.get("transcriptGap"), "offline transcript has a gap")
         number = len(history)
-    require(0 < number <= len(history), "no such offline transcript checkpoint")
-    cut = history[number - 1]
+    require(type(number) is int and 0 < number <= len(history), "no such offline transcript checkpoint")
+    return history[number - 1]
+
+
+def replay(store, record, number=None):
+    """Open exactly one saved prefix. Later appends cannot change a previous cut."""
+    cut = selected_cut(record, number)
     path = source(store, record)
     require(path == path.resolve() and path.is_file(), "missing or moved offline transcript")
     with os.fdopen(os.open(path, os.O_RDONLY | os.O_NOFOLLOW), "rb") as stream:
@@ -104,20 +109,19 @@ def replay(store, record, number=None):
         raw = stream.read(cut["bytes"])
     require(len(raw) == cut["bytes"] and sha256(raw) == cut["sha256"], "changed offline transcript prefix")
     if record["client"] == "opencode":
-        view = opencode_transcript.read(raw, record["trace"])
-    else:
-        view = pi_transcript.read(raw, record, cut["leaf"])
-    return cut, view
+        return cut, opencode_transcript.read(raw, record["trace"])
+    return cut, pi_transcript.read(raw, record, cut["leaf"])
 
 
-def describe(client, trace, cwd, state, number=None):
-    """Expose counts and opaque checkpoints only, including while the host holds the launch lock."""
+def verified(client, trace, cwd, state, number):
+    """Pin the private binding and selection before opening a source, even on an active turn."""
     from factory.clients.managed_worker import SCHEMA
     state = state.resolve()
     store = state / "offline" / trace
     path = state / (trace + ".json")
     private = store / "bindings" / (trace + ".json")
     try:
+        require(client in ("opencode", "pi") and str(uuid.UUID(trace)) == trace, "invalid offline session")
         require(path == path.resolve() and private == private.resolve(), "moved offline transcript binding")
         host = path.read_bytes()
         bound = json.loads(host)
@@ -139,13 +143,27 @@ def describe(client, trace, cwd, state, number=None):
         delivery = record["last" if ready else "pending"]
         require(delivery["attempt"] == bound["attemptId"] and delivery["promptSha256"] == bound["promptSha256"]
                 and delivery["operation"] == bound["operation"], "unmatched offline transcript attempt")
-        cut, view = replay(store, record, number)
+        cut = selected_cut(record, number)
         if number is None:
             require(cut["attempt"] == delivery["attempt"] and cut["phase"] == ("settled" if ready else "running"),
                     "latest offline transcript is incomplete")
             if ready:
                 require(cut["nativeCheckpoint"] == digest(record["checkpoint"]), "changed transcript history")
-        require(path.read_bytes() == host and private.read_bytes() == raw, "offline transcript advanced during inspection")
+
+        def validate():
+            require(path.read_bytes() == host and private.read_bytes() == raw, "offline transcript advanced during inspection")
+
+        return store, record, cut, validate
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, IndexError, OverflowError):
+        raise Problem("offline transcript could not be verified") from None
+
+
+def describe(client, trace, cwd, state, number=None):
+    """Expose counts and opaque checkpoints only, including while the host holds the launch lock."""
+    store, record, cut, validate = verified(client, trace, cwd, state, number)
+    try:
+        _, view = replay(store, record, number)
+        validate()
         return dict(schema=VERSION, session=trace, client=client, cut=number or len(record["transcript"]),
                     cuts=len(record["transcript"]), phase=cut["phase"], operation=cut["operation"],
                     id=cut["id"], bytes=cut["bytes"], sha256=cut["sha256"], gap=bool(record.get("transcriptGap")),
@@ -153,3 +171,25 @@ def describe(client, trace, cwd, state, number=None):
                     compactions=sum(r.get("subtype") == "compact_boundary" for r in view.history))
     except (OSError, ValueError, KeyError, TypeError, AttributeError, IndexError, OverflowError):
         raise Problem("offline transcript could not be verified") from None
+
+
+def provider_prefix(client, trace, cwd, state, number=None):
+    """Select the existing CaptureStore's input. No file discovery, launch or unredacted staging copy."""
+    from capture_store import ProviderPrefix
+    from factory.clients import pi_client, transcript_rows
+
+    store, record, cut, validate = verified(client, trace, cwd, state, number)
+    path = source(store, record)
+    require(path.resolve() == path and path.is_file(), "missing or moved offline transcript")
+    modules = (opencode_transcript,) if client == "opencode" else (pi_transcript, pi_client)
+    files = [Path(__file__), Path(transcript_rows.__file__), *(Path(m.__file__) for m in modules)]
+    fingerprint = digest([sha256(file.read_bytes()) for file in files])
+    stream = f"{trace}/offline/{client}/" + digest([record["native"], record["build"]])
+
+    def project(rows, cursor):
+        if client == "opencode":
+            return opencode_transcript.capture_rows(rows, trace, cursor)
+        return pi_transcript.capture_rows(rows, record, cut["leaf"], cursor)
+
+    return ProviderPrefix(path, trace, stream, client, cut["bytes"], cut["sha256"], cut["id"],
+                          number or len(record["transcript"]), fingerprint, project, validate)

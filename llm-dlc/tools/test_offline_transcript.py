@@ -1,5 +1,5 @@
 """Run the worker transports against synthetic memory-only replies, reopening the files between operations."""
-from contextlib import redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
 from copy import deepcopy
 from io import StringIO
 import json
@@ -7,14 +7,19 @@ import os
 from pathlib import Path
 import tempfile
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 import uuid
 
 from factory.base.problem import Problem
+from factory.base.refs import WriterError
 from factory.clients import agent_client, continuity, managed_worker, offline_transcript as transcript, pi_client
 from factory.clients import harness_standin as scripted
 from factory.clients.trial_transport import Pi, OpenCode
+from factory.older.sync_commands import writer
 from cache_files import sha256
+from capture_store import CaptureStore, ProviderPrefix
+import capture_store
+import redactor
 import pi_transcript
 import opencode_transcript
 import trace_cut
@@ -60,6 +65,261 @@ class Conversation(unittest.TestCase):
     def inspect(self, number=None):
         return transcript.describe(self.client, self.trace, self.cwd, self.state, number)
 
+    def prepare_capture(self, client):
+        self.initialize(client)
+        self.enterContext(patch.dict(os.environ, ITL_ORIGINALS_OFF="", ITL_ORIGINALS_RESERVE="0",
+                                     ITL_ORIGINALS_HOME=str(self.cwd / "archive")))
+        self.archive = self.cwd / "archive/trace-cuts"
+        self.redact = redactor.Redactor(([], "fixtureuser"), {}, (bytes(range(32)).hex(), [], []))
+
+    def seal(self, number=None, **options):
+        prefix = transcript.provider_prefix(self.client, self.trace, self.cwd, self.state, number)
+        return CaptureStore(self.archive).capture(prefix.source, self.trace, prefix.stream, self.redact,
+                                                  prefix=prefix, **options)
+
+    def check_incremental(self, client):
+        self.prepare_capture(client)
+        copies = []
+        for op, prompt, checkpoints in (("prompt", "first", (1, 2)), ("compact", "", (3,)),
+                                        ("prompt", "again", (4, 5))):
+            self.operation(op, prompt)
+            for n in checkpoints:
+                cut, state, plain = self.seal(n)
+                self.assertEqual(cut["provider"]["checkpoint"], self.inspect(n)["id"])
+                self.assertEqual((cut["lines"], cut["sourceEnd"]), (len(plain.splitlines()), self.inspect(n)["bytes"]))
+                self.assertEqual(cut["lines"], [2, 4, 5, 7, 9][n - 1])
+                self.assertEqual(state["pendingSourceBytes"], 0)
+                if copies:
+                    last, _, before = copies[-1]
+                    self.assertTrue(plain.startswith(before))
+                    self.assertEqual(state["segmentsReused"], last["lines"])
+                    self.assertEqual(cut["segments"][:last["lines"]], last["segments"])
+                copies.append((cut, state, plain))
+        latest, work, data = copies[-1]
+        self.assertEqual(self.seal(1)[1]["cutId"], copies[0][1]["cutId"])
+        same, warm, again = self.seal()
+        self.assertEqual((same, again), (latest, data))
+        self.assertEqual((warm["recordsNormalized"], warm["recordsRedacted"]), (0, 0))
+        fresh, audit, plain = self.seal(full=True)
+        self.assertEqual((fresh, audit["cutId"], plain), (latest, work["cutId"], data))
+        self.assertEqual(sum(json.loads(line).get("subtype") == "compact_boundary" for line in data.splitlines()), 1)
+        self.assertNotIn(b"omit-", data)
+        # Restore immutable prefixes even with no native source or running process.
+        transcript.source(self.store, json.loads(self.path.read_bytes())).unlink()
+        for cut, state, plain in copies:
+            restored = CaptureStore(self.archive).restore(self.trace, cut["sha256"], state["cutId"])
+            self.assertEqual(restored, (cut, plain))
+
+    def test_opencode_incremental_capture_and_restore(self):
+        self.check_incremental("opencode")
+
+    def test_pi_incremental_capture_and_restore(self):
+        self.check_incremental("pi")
+
+    def test_a_running_tool_can_be_captured_before_its_result(self):
+        self.prepare_capture("pi")
+        early = []
+        self.on_running = lambda: early.append(self.writer_command("--client", "pi"))
+        self.operation("prompt", "capture the running boundary")
+        first, = early
+        self.assertEqual((first["lines"], first["provider"]["number"]), (2, 1))
+        self.assertEqual(first["provider"]["checkpoint"], self.inspect(1)["id"])
+        settled = self.writer_command("--client", "pi")
+        self.assertEqual((settled["segmentsReused"], settled["lines"]), (2, 4))
+        self.assertEqual(self.writer_command("--client", "pi", "--cut", "1")["cutId"], first["cutId"])
+
+    def redaction_case(self, client):
+        self.prepare_capture(client)
+        # Each value is new for this test, including the one in private reasoning.
+        labels = ["prompt", "command", "tool-output", "reply", "summary"]
+        if client == "pi":
+            labels.append("diagnostic")  # OpenCode's checks refuse a step that has an error
+        examples = {label: label + " " + "sk" + "-" + uuid.uuid4().hex for label in labels}
+        hidden = "not-for-capture-" + uuid.uuid4().hex
+        self.examples = examples
+        self.hidden = hidden
+        self.operation("prompt", examples["prompt"])
+        self.operation("compact")
+        cut, state, plain = self.seal()
+        self.assertEqual(cut["lines"], 5)
+        self.assertEqual(state["recordsRedacted"], 5)
+        self.assertFalse(hidden.encode() in plain)
+        self.assertTrue(all((label + " ").encode() in plain for label in labels))
+        self.assertFalse(any(value.encode() in plain for value in examples.values()))
+        rows = [json.loads(line) for line in plain.splitlines()]
+        self.assertTrue(rows[2]["message"]["content"][0]["content"].startswith("tool-output "))
+        if client == "pi":
+            self.assertTrue(rows[3]["error"].startswith("diagnostic "))
+        self.assertTrue(rows[4]["summary"].startswith("summary "))
+        for path in self.archive.rglob("*"):
+            if path.is_file():
+                data = path.read_bytes()
+                self.assertFalse(any(value.split()[1].encode() in data for value in examples.values()))
+                self.assertFalse(hidden.encode() in data)
+
+    def test_opencode_private_capture_redacts_every_text_field(self):
+        self.redaction_case("opencode")
+
+    def test_pi_private_capture_redacts_every_text_field(self):
+        self.redaction_case("pi")
+
+    def test_a_failed_opencode_step_keeps_its_redacted_message_without_the_response(self):
+        self.prepare_capture("opencode")
+        secret, body = "sk" + "-" + uuid.uuid4().hex, "not-for-capture-" + uuid.uuid4().hex
+        # The pinned release's own form (packages/schema/src/session-message.ts and session-error.ts).
+        error = dict(type="provider.unknown", message="failed with " + secret, status=500, response=dict(body=body))
+        step = dict(type="assistant", id="msg_1", agent="build", content=[], finish="error", error=error,
+                    model=dict(providerID="fixture", id="local"), time=dict(created=5, completed=6))
+        raw = lines(opencode_transcript.project([step], self.trace))
+        file = self.cwd / "failed.jsonl"
+        file.write_bytes(raw)
+        prefix = ProviderPrefix(file, self.trace, "failed", "opencode", len(raw), sha256(raw), "0" * 64, 1, "0" * 64,
+                                lambda rows, cursor: opencode_transcript.capture_rows(rows, self.trace, cursor), lambda: None)
+        _, _, plain = CaptureStore(self.archive).capture(file, self.trace, "failed", self.redact, prefix=prefix)
+        self.assertTrue(json.loads(plain)["error"].startswith("failed with "))
+        self.assertFalse(secret.encode() in plain or body.encode() in raw)
+
+    def test_pi_converts_only_new_entries_including_an_edit_on_a_side_branch(self):
+        self.prepare_capture("pi")
+        secret = "sk" + "-" + uuid.uuid4().hex
+        opaque = "private-" + uuid.uuid4().hex
+        record = dict(trace=self.trace, native=dict(id=self.header["id"]), cwd="/lab/a")
+        def seal(entries, full=False):
+            data = lines([self.header, *entries])
+            self.file.write_bytes(data)
+            prefix = ProviderPrefix(self.file, self.trace, "branch", "pi", len(data), sha256(data), sha256(data),
+                                    len(entries), "0" * 64, lambda rows, cursor:
+                                    pi_transcript.capture_rows(rows, record, entries[-1]["id"], cursor), lambda: None)
+            return CaptureStore(self.archive).capture(self.file, self.trace, "branch", self.redact, prefix=prefix, full=full)
+
+        entries = [dict(type="message", id=opaque, parentId=None, message=dict(role="user", content="original")),
+                   dict(type="message", id="a", parentId=opaque, message=dict(role="assistant", content=[text("answer")]))]
+        first, _, original = seal(entries)
+        entries.extend([
+            dict(type="message", id="sys", parentId=opaque, message=dict(role="system", content="omit-prompt")),
+            dict(type="branch_summary", id="b", parentId="sys", fromId="a", summary="earlier " + secret),
+            dict(type="context_edit", id="e", parentId="b", targetId=opaque,
+                 replacement=dict(content=[text("replacement " + secret)])),
+            dict(type="message", id="tail", parentId="e", message=dict(role="user", content="later"))])
+        with patch.object(pi_transcript, "convert", wraps=pi_transcript.convert) as convert:
+            latest, work, data = seal(entries)
+        self.assertNotIn("a", [c.args[0]["id"] for c in convert.call_args_list])
+        self.assertTrue(data.startswith(original))
+        self.assertEqual((work["recordsNormalized"], work["segmentsReused"]), (4, 2))
+        self.assertEqual(latest["segments"][:2], first["segments"])
+        self.assertFalse(any(value in data.decode() or value in json.dumps(work)
+                             for value in (secret, opaque, "omit-prompt")))
+        rows = [json.loads(line) for line in data.splitlines()]
+        self.assertEqual(len(rows), 5)
+        self.assertTrue(rows[2]["summary"].startswith("earlier "))
+        self.assertEqual(rows[3]["subtype"], "context_edit")
+        self.assertTrue(rows[3]["replacement"].startswith("replacement "))
+        self.assertEqual(rows[3]["targetUuid"], rows[0]["uuid"])
+        self.assertEqual(rows[4]["parentUuid"], rows[2]["uuid"])
+        cold, _, fresh = seal(entries, full=True)
+        self.assertEqual((latest, data), (cold, fresh))
+
+    def writer_command(self, *args, code=0):
+        out, err = StringIO(), StringIO()
+        services, authority = Mock(), Mock(root=self.cwd)
+        services.repo.REPO = self.cwd
+        services.state.Redactor.return_value = self.redact
+        services.state.full_audit.return_value = False
+        authority.ref.return_value = "7" * 40
+        with (patch.object(writer, "Authority", return_value=authority),
+              patch.dict(os.environ, AGENT_CLIENT_STATE=str(self.state)),
+              redirect_stdout(out), redirect_stderr(err)):
+            actual = writer.run(services, ["capture", self.trace, *args])
+        self.assertEqual(actual, code)
+        services.traces.transcript_of.assert_not_called()
+        services.traces.transcripts_of.assert_not_called()
+        services.traces.seal_transcripts.assert_not_called()
+        if code:
+            self.assertFalse(out.getvalue())
+            return err.getvalue()
+        if "--verify" in args:
+            services.state.Redactor.assert_not_called()
+        else:
+            services.state.Redactor.assert_called_once_with(at=authority.ref.return_value)
+        self.assertFalse(err.getvalue())
+        result = json.loads(out.getvalue())
+        self.assertEqual(result["session"], self.trace)
+        receipt, = result["cuts"]
+        self.assertIs(receipt["verified"], True)
+        return receipt
+
+    def test_explicit_writer_capture_and_readback_without_registration_or_source(self):
+        self.prepare_capture("opencode")
+        secret = "sk" + "-" + uuid.uuid4().hex
+        self.operation("prompt", "test request " + secret)
+        args = ["--client", self.client]
+        with patch.object(capture_store, "register_activity") as register:
+            opening = self.writer_command(*args, "--cut", "1")
+            end = self.writer_command(*args)
+            self.assertEqual((opening["lines"], end["lines"], end["segmentsReused"]), (2, 4, 2))
+            self.assertEqual(end["provider"]["checkpoint"], self.inspect()["id"])
+            self.assertFalse(secret in json.dumps([opening, end]))
+            register.assert_not_called()
+        self.path.unlink()
+        self.host.unlink()
+        self.path.with_suffix(".opencode.jsonl").unlink()
+        check = ["--verify", opening["cutId"], opening["sha256"]]
+        restored = self.writer_command(*args, *check)
+        self.assertTrue(all(opening[k] == v for k, v in restored.items()))
+        self.writer_command("--client", "pi", *check, code=1)
+        self.writer_command(*args, "--verify", end["cutId"], opening["sha256"], code=1)
+        self.writer_command(*args, "--pending", code=1)
+        self.writer_command("--cut", "1", code=1)
+
+    def test_a_torn_pi_tail_or_interrupted_seal_cannot_duplicate_a_record(self):
+        self.prepare_capture("pi")
+        self.operation("prompt", "first")
+        args = ["--client", "pi"]
+        before = self.writer_command(*args)
+        self.operation("compact")
+        complete = self.file.read_bytes()
+        self.file.write_bytes(complete[:-2])
+        self.writer_command(*args, code=1)
+        self.assertEqual(self.writer_command(*args, "--cut", "2")["cutId"], before["cutId"])
+        self.file.write_bytes(complete + b'{"text":"\xe2')
+        save = capture_store.save
+        def interrupted(path, *values, **options):
+            if path.name == "state.json":
+                raise InterruptedError("synthetic interruption")
+            return save(path, *values, **options)
+        with patch.object(capture_store, "save", side_effect=interrupted):
+            self.writer_command(*args, code=1)
+        recovered = self.writer_command(*args)
+        self.assertEqual((recovered["lines"], recovered["segmentsReused"]), (5, 4))
+        self.assertEqual(recovered["sourceEnd"], len(complete))
+        self.assertEqual(self.writer_command(*args)["cutId"], recovered["cutId"])
+        self.assertEqual(self.seal(full=True)[1]["cutId"], recovered["cutId"])
+        self.file.write_bytes(complete)
+        self.operation("prompt", "resume")
+        self.assertEqual(self.writer_command(*args)["lines"], 9)
+
+    def test_missing_or_mutated_source_and_gaps_never_fall_back_to_a_different_reader(self):
+        self.prepare_capture("pi")
+        self.operation("prompt", "first")
+        args = ["--client", "pi"]
+        self.writer_command("--client", "opencode", code=1)
+        self.writer_command(*args, "--cut", "0", code=1)
+        internal = json.loads(self.path.read_bytes())
+        continuity.persist(self.path, dict(internal, transcriptGap=True))
+        continuity.persist(self.host, dict(self.public, checkpoint=sha256(self.path.read_bytes())))
+        self.assertIn("(offline transcript has a gap)", self.writer_command(*args, code=1))
+        early = self.writer_command(*args, "--cut", "1")
+        self.assertEqual(early["lines"], 2)
+        self.file.write_bytes(self.file.read_bytes().replace(b"first", b"other"))
+        self.writer_command(*args, "--cut", "1", code=1)
+        # Even a parser diagnostic containing sensitive data must stay off stderr.
+        synthetic = "sk" + "-" + uuid.uuid4().hex
+        with patch.object(transcript, "provider_prefix", side_effect=ValueError(synthetic)):
+            self.assertFalse(synthetic in self.writer_command(*args, code=1))
+
+    examples = {}
+    hidden = "omit-reasoning"
+
     def operation(self, operation, prompt=""):
         # Each invocation starts with just the persisted binding, not the previous transport object.
         binding = continuity.Binding(self.path, json.loads(self.path.read_bytes()))
@@ -70,10 +330,12 @@ class Conversation(unittest.TestCase):
 
         def started(cut, observation):
             self.assertEqual(self.inspect()["phase"], "running")
-            self.assertEqual(observation.command, "inspect")
+            self.assertEqual(observation.command, self.examples.get("command", "inspect"))
             at = json.loads(self.path.read_bytes())
             _, view = transcript.replay(self.store, at)
             self.assertEqual(view.history[-1]["message"]["content"][0]["type"], "tool_use")
+            if getattr(self, "on_running", None):
+                self.on_running()
 
         if self.client == "opencode":
             session = self.open_code(binding)
@@ -96,14 +358,14 @@ class Conversation(unittest.TestCase):
             mid = body["id"]
             self.info["time"]["busy"] = len(self.entries) + 2
             if path.endswith("/compact"):
-                self.entries.append(dict(id=mid, type="compaction", summary="remember this", status="completed",
+                self.entries.append(dict(id=mid, type="compaction", summary=self.examples.get("summary", "remember this"), status="completed",
                                          reason="manual", credentialID="omit-profile"))
             else:
                 self.entries.append(dict(id=mid, type="user", text=body["text"]))
                 tool = dict(type="tool", id="call-" + mid, name="shell",
-                            state=dict(status="running", input=dict(command="inspect")))
+                            state=dict(status="running", input=dict(command=self.examples.get("command", "inspect"))))
                 self.entries.append(dict(id=mid+"a", type="assistant", agent="build", model=self.info["model"], time=dict(created=3),
-                                         content=[dict(type="reasoning", text="omit-reasoning"), tool]))
+                                         content=[dict(type="reasoning", text=self.hidden), tool]))
             return dict(id=mid, sessionID=self.info["id"])
 
         def snapshot(native, **options):
@@ -114,11 +376,12 @@ class Conversation(unittest.TestCase):
                     if not getattr(session, "shown", False):
                         session.shown = True
                         return dict(messages=deepcopy(self.entries), inbox=[], info=self.info)
-                    tool["state"].update(status="completed", content=[text("output")],
+                    tool["state"].update(status="completed", content=[text(self.examples.get("tool-output", "output"))],
                                          metadata=dict(status="completed", exit=0))
                     last.update(time=dict(created=3, completed=4), finish="tool-calls")
                     self.entries.append(dict(type="assistant", id=last["id"]+"b", model=self.info["model"],
-                                             finish="stop", time=dict(created=5, completed=6), content=[text("reply")]))
+                                             finish="stop", time=dict(created=5, completed=6),
+                                             content=[text(self.examples.get("reply", "reply"))]))
                 end = len(self.entries) + 2
                 self.entries.append(dict(type="idle", id=last["id"]+"i", outcome="succeeded", time=dict(created=end)))
                 self.info["time"]["idle"] = end
@@ -143,7 +406,7 @@ class Conversation(unittest.TestCase):
                 return dict(sessionId=self.header["id"], sessionFile="/lab/profile/sessions/pi.jsonl", isStreaming=False,
                             pendingMessageCount=0, isCompacting=False, thinkingLevel="off", model=dict(provider="fixture", id="local"))
             if command == "compact":
-                add("compaction", firstKeptEntryId=self.entries[-1]["id"], summary="remember this",
+                add("compaction", firstKeptEntryId=self.entries[-1]["id"], summary=self.examples.get("summary", "remember this"),
                     systemMessage=dict(role="system", content="omit-instructions"))
                 return {}
             self.assertEqual(command, "get_entries")
@@ -154,10 +417,12 @@ class Conversation(unittest.TestCase):
             if not self.entries:
                 add("message", message=dict(role="system", content="omit-instructions"))
             add("message", message=dict(role="user", content=[text(message)]))
-            call = dict(type="toolCall", name="bash", id="private"+str(len(self.entries)), arguments=dict(command="inspect"))
+            call = dict(type="toolCall", name="bash", id="private"+str(len(self.entries)),
+                        arguments=dict(command=self.examples.get("command", "inspect")))
             base = dict(role="assistant", provider="fixture", model="local")
-            add("message", message=dict(base, stopReason="toolUse", content=[call, dict(type="thinking", thinking="omit-reasoning")]))
-            final = dict(base, stopReason="stop", content=[text("reply")])
+            add("message", message=dict(base, stopReason="toolUse", content=[call, dict(type="thinking", thinking=self.hidden)]))
+            final = dict(base, stopReason="stop", content=[text(self.examples.get("reply", "reply"))],
+                         errorMessage=self.examples.get("diagnostic"))
             pending.extend([dict(type="response", id="r", command="prompt", success=True, data=dict(disposition="started")),
                             dict(type="tool_execution_start", toolName="bash", args=call["arguments"], toolCallId=call["id"]),
                             dict(type="message_end", message=final), dict(type="agent_settled", aborted=False)])
@@ -167,7 +432,7 @@ class Conversation(unittest.TestCase):
             event = pending.pop(0)
             if event["type"] == "message_end":
                 add("message", message=dict(role="toolResult", toolCallId=self.entries[-1]["message"]["content"][0]["id"],
-                                            content=[text("output")], isError=False))
+                                            content=[text(self.examples.get("tool-output", "output"))], isError=False))
                 add("message", message=event["message"])
             return event
         session.request, session.send, session.read = request, send, read

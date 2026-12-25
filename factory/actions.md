@@ -249,6 +249,7 @@ An action changes something: a file, a store, a process or something outside thi
 | Test the store's credentials | `llm-dlc/tools/artifacts.py` `canary` | nowhere | missing |
 | Ask for a copy of a session log | `llm-dlc/tools/capture_store.py` `request_capture` | nowhere | missing |
 | Seal a part of a session log | `llm-dlc/tools/capture_store.py` `save_cut` | capture store | missing |
+| Seal or verify an explicit offline worker checkpoint | `factory/older/sync_commands/writer.py` `offline_capture` | private capture store | missing |
 | Bring logs back from the archive | `factory/older/sync.py` `adopt_logs` | nowhere | missing |
 
 ## 7 Redaction and publication

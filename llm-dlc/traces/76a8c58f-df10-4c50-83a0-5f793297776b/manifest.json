@@ -319,6 +319,14 @@
       "log_sha256": "b1cc156e8d352d2eabe7176e9c44c08ea823cd44271375252ef569a18ddcb41a"
     },
     {
+      "change_id": "vzstuvvnrqsyqmpwvzlopqqqklxnomrw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name why an offline capture is refused, test real error shapes",
+      "body": "The private capture command gave the same sentence for a gap, an incomplete last turn, a missing checkpoint and a worker that is just finishing. It now adds the reason, limited to words that stand in our own code, so no source value can reach the terminal. The guide says when to ask again and when to name an earlier checkpoint.\n\nThe OpenCode redaction test carried its diagnostic in a field that OpenCode 2.6.7 does not have. A new test uses the pinned release's own error form at the reader, keeps the redacted message and leaves out the provider's response. The scripted Pi now writes entry timestamps like the real one.\n\nChecked on this change: 1,275 quick tests, 190 replays, test lint and guide links. Scripted workers of both clients with captures running beside them gave the clean cuts, and their traces now have the same rows and fields as the saved real runs. No slower tests and no real client ran.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "b31290035e36215411223f2b80768474bf724fd66de2043ef04b906e76e59688"
+    },
+    {
       "change_id": "royqlwtxnkswmkyzmxznyllxwsnzypqr",
       "commit_id": null,
       "immutable": false,
@@ -360,6 +368,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "151c491bb34c7595ed3451ecfc113585739b5bf1675506e893d19700e61742c6",
+      "stream": "76a8c58f-df10-4c50-83a0-5f793297776b",
+      "generation": 1
+    },
+    "2fbc535224999455d2d3b70733a377d69743dc22f060545950e7092cfb7ad15e": {
+      "bytes": 4058274,
+      "lines": 3663,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "cf95ed801c363488f423c14759c872a6be36651e36307e31db2b8950ffbf977f",
       "stream": "76a8c58f-df10-4c50-83a0-5f793297776b",
       "generation": 1
     },
@@ -480,12 +497,30 @@
       "stream": "76a8c58f-df10-4c50-83a0-5f793297776b",
       "generation": 1
     },
+    "aaa6cb06169bc321368b4675f88c56ddce99ad3b967bd06bba28635e6e377d9c": {
+      "bytes": 4647488,
+      "lines": 4151,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "bfe07b64676f81c1ed92e083428fa93737f6f39cc8d8be3246f6df9336b40f7e",
+      "stream": "76a8c58f-df10-4c50-83a0-5f793297776b",
+      "generation": 1
+    },
     "b1cc156e8d352d2eabe7176e9c44c08ea823cd44271375252ef569a18ddcb41a": {
       "bytes": 3812422,
       "lines": 3429,
       "gzip_bytes": null,
       "url": null,
       "cutId": "3048ff0d767215aa5fc32b2fda0b7a10fdff544dc4a8026b57ec5aa8f6668541",
+      "stream": "76a8c58f-df10-4c50-83a0-5f793297776b",
+      "generation": 1
+    },
+    "b31290035e36215411223f2b80768474bf724fd66de2043ef04b906e76e59688": {
+      "bytes": 4496492,
+      "lines": 3995,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "aa3e46bec33b491c93a4565ad23dcd43479b47504ae8620bcc36439b2fb41f83",
       "stream": "76a8c58f-df10-4c50-83a0-5f793297776b",
       "generation": 1
     },
@@ -513,24 +548,6 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "bda0432ed81783bef410ec300bed05a2fd16dedd274433c918da02e9aa1d6bd5",
-      "stream": "76a8c58f-df10-4c50-83a0-5f793297776b",
-      "generation": 1
-    },
-    "2fbc535224999455d2d3b70733a377d69743dc22f060545950e7092cfb7ad15e": {
-      "url": null,
-      "bytes": 4058274,
-      "lines": 3663,
-      "gzip_bytes": null,
-      "cutId": "cf95ed801c363488f423c14759c872a6be36651e36307e31db2b8950ffbf977f",
-      "stream": "76a8c58f-df10-4c50-83a0-5f793297776b",
-      "generation": 1
-    },
-    "aaa6cb06169bc321368b4675f88c56ddce99ad3b967bd06bba28635e6e377d9c": {
-      "url": null,
-      "bytes": 4647488,
-      "lines": 4151,
-      "gzip_bytes": null,
-      "cutId": "bfe07b64676f81c1ed92e083428fa93737f6f39cc8d8be3246f6df9336b40f7e",
       "stream": "76a8c58f-df10-4c50-83a0-5f793297776b",
       "generation": 1
     }

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import contextlib
+from dataclasses import dataclass
 import fcntl
 import gzip
 import hashlib
@@ -13,6 +14,7 @@ import sqlite3
 import sys
 import tempfile
 import time
+from typing import Callable
 
 import agy_transcript
 import artifacts
@@ -62,14 +64,68 @@ def checkpoint_digest(state):
     )])
 
 
-def normalize_suffix(raw, start=0, state=None):
+def normalize_suffix(raw, start=0, state=None, *, prefix=None):
     rows, offsets = trace_cut.complete(raw[start:])
     if start:
         offsets = [offset + start for offset in offsets]
     unknown = {provider: set(names) for provider, names in (state or {}).get("unknownRecordTypes", {}).items()}
     cursor = trace_cut.Cursor(raw, offsets, (state or {}).get("parser"))
+    if prefix is not None:
+        if not offsets or offsets[-1] != len(raw):
+            raise WriterError("incomplete provider checkpoint")
+        rows = prefix.project(rows, cursor)
+        if len(rows) != len(offsets):
+            raise WriterError("provider checkpoint lost record alignment")
+        # Preserve native coordinates for the header and omitted private entries.
+        rows = [r if r is not None else {"type": "system", "visibility": "private"} for r in rows]
+        cursor.state["provider"] = prefix.client
     normalized, safe = trace_cut.normalize(rows, unknown=unknown, cursor=cursor)
+    if prefix is not None:
+        if safe != len(rows):
+            raise WriterError("unfinished provider checkpoint")
+        prefix.private_fields(rows, normalized)
     return normalized, offsets, safe, cursor.checkpoint(safe), unknown
+
+
+@dataclass(frozen=True)
+class ProviderPrefix:
+    """One explicit provider boundary. Its reader supplies rows, never redacted bytes or segments."""
+
+    source: Path
+    session: str
+    stream: str
+    client: str
+    end: int
+    sha256: str
+    checkpoint: str
+    number: int
+    reader: str
+    project: Callable
+    validate: Callable
+
+    def descriptor(self):
+        return dict(client=self.client, checkpoint=self.checkpoint, number=self.number, sourceSha256=self.sha256)
+
+    @staticmethod
+    def private_fields(rows, normalized):
+        # Keep private summaries and diagnostics on their own record. They
+        # still go through serialize, the scanner, and redaction below.
+        for row, item in zip(rows, normalized):
+            if row is None or item is None:
+                continue
+            if row.get("type") == "system":
+                # The ordinary system boundary has no UUID, but later worker
+                # messages can name this summary as their parent.
+                item.update({k: row[k] for k in ("sessionId", "uuid", "parentUuid") if k in row})
+            if row.get("type") == "system" and row.get("subtype") in ("compact_boundary", "branch_summary"):
+                item["subtype"] = row["subtype"]
+                if isinstance(row.get("summary"), str):
+                    item["summary"] = row["summary"]
+            if row.get("type") == "system" and row.get("subtype") == "context_edit":
+                item.update(subtype="context_edit", targetUuid=row["targetUuid"],
+                            replacement=trace_cut.visible(row["replacement"]))
+            if isinstance(row.get("error"), str):
+                item["error"] = row["error"]
 
 
 class CaptureStore:
@@ -105,9 +161,11 @@ class CaptureStore:
             fcntl.flock(lock, fcntl.LOCK_EX if exclusive else fcntl.LOCK_SH)
             yield
 
-    def capture(self, source, session, stream, redact, *, full=False, return_plain=True):
+    def capture(self, source, session, stream, redact, *, full=False, return_plain=True, prefix=None):
         if artifacts.off():
             raise WriterError("required local capture storage is disabled")
+        if prefix is not None and (Path(source), session, stream) != (prefix.source, prefix.session, prefix.stream):
+            raise WriterError("wrong provider checkpoint source")
         self.root.mkdir(mode=0o700, parents=True, exist_ok=True)
         directory = self.stream(stream)
         directory.mkdir(mode=0o700, parents=True, exist_ok=True)
@@ -115,7 +173,8 @@ class CaptureStore:
             fcntl.flock(lock, fcntl.LOCK_EX)
             with contextlib.closing(CaptureIndex(directory)) as index:
                 return self._capture(
-                    Path(source), session, stream, directory, redact, full, index, return_plain=return_plain
+                    Path(source), session, stream, directory, redact, full, index, return_plain=return_plain,
+                    prefix=prefix,
                 )
 
     def save_cut(self, directory, cut):
@@ -125,15 +184,20 @@ class CaptureStore:
         save(directory / "cuts" / identity, stored, replace=False)
         return identity
 
-    def _capture(self, source, session, stream, directory, redact, full, store, *, return_plain=True):
+    def _capture(self, source, session, stream, directory, redact, full, store, *, return_plain=True, prefix=None):
         started = time.monotonic()
         report_at = started + 5
+        if prefix is not None and (source.resolve() != source or not source.is_file()):
+            raise WriterError("missing or moved provider checkpoint")
         with source.open("rb") as f:
             st = os.fstat(f.fileno())
-            raw = f.read(st.st_size)
+            end = st.st_size if prefix is None else prefix.end
+            if not 0 <= end <= st.st_size:
+                raise WriterError("missing provider checkpoint bytes")
+            raw = f.read(end)
             after = os.fstat(f.fileno())
         read = time.monotonic()
-        if (len(raw) != st.st_size or not os.path.samestat(st, source.stat())
+        if (len(raw) != end or not os.path.samestat(st, source.stat())
                 or (st.st_size == after.st_size and
                     (st.st_mtime_ns, st.st_ctime_ns) != (after.st_mtime_ns, after.st_ctime_ns))):
             raise WriterError("capture source changed while it was frozen")
@@ -150,6 +214,18 @@ class CaptureStore:
             and source_hash.hexdigest() == old["sourceSha256"]
         )
         source_hash.update(memoryview(raw)[prior_end:])
+        normalizer = NORMALIZER
+        historical = False
+        if prefix is not None:
+            if source.resolve() != source or source_hash.hexdigest() != prefix.sha256:
+                raise WriterError("changed provider checkpoint bytes")
+            prefix.validate()
+            normalizer = key([NORMALIZER, prefix.client, prefix.reader,
+                              digest(cache_files.loaded_code(normalize_suffix.__code__)),
+                              digest(cache_files.loaded_code(ProviderPrefix.private_fields.__code__))])
+            # An old verified checkpoint can be requested after a newer one.
+            # Keep the head and its parser cursor pointing at the longer source.
+            historical = end < prior_end and old["sourceIdentity"] == [st.st_dev, st.st_ino]
         timing = {"sourceRead": read - started, "sourceHash": time.monotonic() - before_hash,
                   "normalize": 0.0, "redact": 0.0, "verifyPrefix": 0.0}
         safe_at = time.time()
@@ -160,12 +236,13 @@ class CaptureStore:
         allowed = set(redact.approved_ids()) | set(redact.reviewed)
         policy_selection = key(sorted(allowed))
         prior = load(directory / "cuts" / old["cutId"]) if same_source and old.get("cutId") else None
-        generation = old.get("generation", 0) + (0 if same_source else 1)
+        generation = old.get("generation", 0) + (0 if same_source or historical else 1)
         reusable = (
             not full and prior and prior.get("generation") == generation and old.get("marker") == marker
             and old.get("checkpointSha256") == checkpoint_digest(old)
             and (prior["session"], prior["stream"], prior["normalizer"], prior["scanner"], prior["policySelection"])
-            == (session, stream, NORMALIZER, scanner, policy_selection)
+            == (session, stream, normalizer, scanner, policy_selection)
+            and (prefix is None or len(raw) != prior_end or prior.get("provider") == prefix.descriptor())
             and load(self.root / "bindings" / key([session, prior["sha256"]]) / old["cutId"])
             == {"stream": stream, "cutId": old["cutId"]}
         )
@@ -185,12 +262,13 @@ class CaptureStore:
                     "bytesHashed": verified["bytes"], "seconds": timing,
                 }, plain
         tick = time.monotonic()
+        options = {} if prefix is None else {"prefix": prefix}
         try:
-            batch = normalize_suffix(raw, verified["sourceEnd"], old) if verified else normalize_suffix(raw)
+            batch = normalize_suffix(raw, verified["sourceEnd"], old, **options) if verified else normalize_suffix(raw, **options)
         except trace_cut.ReplayRequired:
             # A later Codex usage record can change the rendering of a previous response.
             verified = None
-            batch = normalize_suffix(raw)
+            batch = normalize_suffix(raw, **options)
         if verified:
             parts = verified["segments"]
             chain, previous_end = verified["head"], verified["sourceEnd"]
@@ -221,7 +299,7 @@ class CaptureStore:
             text = trace_cut.serialize(row)
             timing["normalize"] += time.monotonic() - tick
             normalized_sha = digest(text.encode())
-            identity = key([NORMALIZER, scanner, marker, normalized_sha])
+            identity = key([normalizer, scanner, marker, normalized_sha])
             cached = store.record(identity)
             if cached is None:
                 cached = load(directory / "records" / identity, {}) if loose_cache else {}
@@ -262,7 +340,7 @@ class CaptureStore:
                 "sha256": segment,
                 "bytes": len(data),
                 "scanner": scanner,
-                "normalizer": NORMALIZER,
+                "normalizer": normalizer,
             }
             chain = key(item)
             store.observe(chain, item, safe_at, time.time())
@@ -281,7 +359,7 @@ class CaptureStore:
             "session": session,
             "stream": stream,
             "generation": generation,
-            "normalizer": NORMALIZER,
+            "normalizer": normalizer,
             "scanner": scanner,
             "policySelection": policy_selection,
             "sha256": sha,
@@ -291,6 +369,8 @@ class CaptureStore:
             "sourceEnd": offsets[safe - 1] if safe else previous_end,
             "segments": parts,
         }
+        if prefix is not None:
+            cut["provider"] = prefix.descriptor()
         cut_id = self.save_cut(directory, cut)
         # One byte digest can have several qualified versions. A binding names the exact cutId it used.
         save(self.root / "bindings" / key([session, sha]) / cut_id, {"stream": stream, "cutId": cut_id}, replace=False)
@@ -321,7 +401,8 @@ class CaptureStore:
             ),
         }
         state["checkpointSha256"] = checkpoint_digest(state)
-        save(directory / "state.json", state)
+        if not historical:
+            save(directory / "state.json", state)
         if self.progress and time.monotonic() - started >= 1:
             print(f"sealed {stream}: {len(parts)} records, {rescanned} redacted, {store.batches} batches, "
                   f"{time.monotonic() - started:.1f}s, {reused} reused, "
@@ -386,22 +467,25 @@ class CaptureStore:
                     chains.update(self._prefix_boundaries(store.expand(old), new, heads))
                 if not chains[identity][1]:
                     continue
-            if (count, old["sourceEnd"]) not in saved:
+            coordinate = (count, old["sourceEnd"], key(old.get("provider")))
+            if coordinate not in saved:
                 parts = new["segments"][:count]
                 corrected = {**new, **prefixes[count], "segments": parts, "sourceEnd": old["sourceEnd"],
                              "head": key(parts[-1])}
+                if "provider" in old:
+                    corrected["provider"] = old["provider"]
                 cut_id = self.save_cut(directory, corrected)
                 ref = {"stream": new["stream"], "cutId": cut_id}
                 binding = self.root / "bindings" / key([new["session"], corrected["sha256"]]) / cut_id
                 save(binding, ref, replace=False)
-                saved[count, old["sourceEnd"]] = ref
+                saved[coordinate] = ref
             lookup = key([new["session"], old["sha256"], *policy])
             target = self.root / "renditions" / lookup
             if not target.exists():
                 save(
                     target,
                     {
-                        **saved[count, old["sourceEnd"]],
+                        **saved[coordinate],
                         "named": old["sha256"],
                         "sha256": prefixes[count]["sha256"],
                         "bytes": prefixes[count]["bytes"],
@@ -599,22 +683,42 @@ def capture_pending(services, authority, sid):
     return result if result is not None else {"session": sid, "state": "covered"}
 
 
-def capture_session(services, authority, sid, *, register=True):
+def capture_session(services, authority, sid, *, register=True, prefix=None):
     import re
 
     if not re.fullmatch(r"[A-Za-z0-9_-]+", identifier(sid)):
         raise WriterError("invalid capture session")
-    source = services.traces.transcript_of(sid)
-    if not source.is_file() or services.traces.sid_of(source) != sid:
-        raise WriterError("capture source is unavailable for " + sid)
-    if register:
-        register_activity(authority, sid, source)
-    redact = services.state.Redactor(at=authority.ref("refs/itl/writer/v1/line"))
-    services.traces.seal_transcripts([source])
+    if prefix is None:
+        source = services.traces.transcript_of(sid)
+        if not source.is_file() or services.traces.sid_of(source) != sid:
+            raise WriterError("capture source is unavailable for " + sid)
+        if register:
+            register_activity(authority, sid, source)
+    elif register or prefix.session != sid:
+        raise WriterError("a private provider checkpoint requires its own unregistered session")
+    line = authority.ref("refs/itl/writer/v1/line")
+    if prefix is not None and not line:
+        raise WriterError("missing writer line for private capture")
+    redact = services.state.Redactor(at=line)
+    if prefix is None:
+        services.traces.seal_transcripts([source])
+        streams = services.traces.transcripts_of(source)
+    else:
+        # The native file can contain bytes past this cut. Never archive it,
+        # discover siblings or enroll the session for a future commit.
+        streams = [(prefix.stream, prefix.source)]
     outputs = []
     store = CaptureStore.producer(authority)
-    for stream, path in services.traces.transcripts_of(source):
-        cut, state, _ = store.capture(path, sid, stream, redact, full=services.state.full_audit([]), return_plain=False)
+    for stream, path in streams:
+        options = {} if prefix is None else {"prefix": prefix}
+        cut, state, _ = store.capture(path, sid, stream, redact, full=services.state.full_audit([]),
+                                      return_plain=False, **options)
+        verified = {}
+        if prefix is not None:
+            held = store.restore(sid, cut["sha256"], state["cutId"], return_plain=False)
+            if not held or held[0] != cut or cut.get("provider") != prefix.descriptor() or cut["sourceEnd"] != prefix.end:
+                raise WriterError("private provider cut failed readback")
+            verified = dict(provider=cut["provider"], sourceEnd=cut["sourceEnd"], lines=cut["lines"], verified=True)
         outputs.append(
             {
                 k: state[k]
@@ -632,6 +736,7 @@ def capture_session(services, authority, sid, *, register=True):
                 )
             }
             | {"stream": stream, "bytes": cut["bytes"]}
+            | verified
             | ({"unknownRecordTypes": state["unknownRecordTypes"]} if state.get("unknownRecordTypes") else {})
         )
     return {"session": sid, "cuts": outputs}

@@ -141,6 +141,48 @@ Inspect an earlier checkpoint by number if needed. Never repeat an attempt
 to fill a gap. A session created before transcript capture can have no
 saved checkpoints.
 
+### Seal and verify a private trace
+
+From the worker's checkout, use the same session UUID and client name
+(`opencode` or `pi`) as above. Keep `AGENT_CLIENT_STATE` set to the same
+directory if you overrode the default. To seal the first running checkpoint
+and then the latest available one, run
+
+```sh
+python3 llm-dlc/tools/sync.py writer capture "$session" --client "$client" --cut 1
+python3 llm-dlc/tools/sync.py writer capture "$session" --client "$client"
+```
+
+The [capture store](../../llm-dlc/tools/capture_store.py) checks the
+binding, native prefix and checkpoint. It uses the writer line's redaction
+policy for every included record, including shell input, output, diagnostic
+text and summaries. It stores chronological history once. A turn retained
+beside a summary does not appear twice. A Pi context edit has its own
+redacted record and preserves the original message. The private capture excludes
+reasoning and the system prompt. Raw native files stay in the worker store.
+Neither command starts a client, registers a session for a commit or
+publishes a trace. The hook option `--pending` is separate.
+
+The receipt's `cuts[0]` includes `cutId`, `sha256`, the source boundary
+and the verified line count. To check the stored segments again, use the
+two digests from that same receipt. This also works after the original
+worker store becomes unavailable.
+
+```sh
+python3 llm-dlc/tools/sync.py writer capture "$session" --client "$client" --verify CUT_ID SHA256
+```
+
+The command verifies the chain and the redacted byte digest without
+printing the trace. An incomplete write after the selected boundary is
+ignored. A change inside it prevents capture. A retry reuses verified
+segments. Reopening an older checkpoint preserves the most recent one.
+
+A refusal names its reason. While a worker is finishing a turn, the latest
+checkpoint can need reconciliation for a moment. Ask again. If a compaction
+failed, or a turn failed before its shell command started, the latest one is
+incomplete. Name an earlier checkpoint with `--cut`. A turn that failed later
+keeps the part up to its running command.
+
 ### An interrupted attempt
 
 An isolation or startup failure before the client is ready to receive a
