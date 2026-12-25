@@ -12,28 +12,28 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T09:18:20.560Z",
-  "ended": "2026-12-25T23:16:30.896Z",
-  "duration_seconds": 223090,
+  "ended": "2026-12-25T23:19:56.941Z",
+  "duration_seconds": 223296,
   "stats": {
     "turns": 31,
-    "api_calls": 5183,
-    "tool_calls": 10777,
+    "api_calls": 5208,
+    "tool_calls": 10825,
     "tool_errors": 132,
     "compactions": 11,
     "peak_context_tokens": 550314,
     "usage": {
-      "input_tokens": 5984648,
-      "output_tokens": 1632881,
-      "cache_read_input_tokens": 1478958093,
+      "input_tokens": 6023597,
+      "output_tokens": 1639319,
+      "cache_read_input_tokens": 1480403067,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 5306,
-    "exec": 4943,
-    "apply_patch": 327,
+    "Bash": 5327,
+    "exec": 4967,
+    "apply_patch": 329,
     "sleep": 184,
-    "send_message_to_user_async": 16,
+    "send_message_to_user_async": 17,
     "request_user_input_async": 1
   },
   "files_touched": [
@@ -479,24 +479,24 @@
     {
       "index": 11,
       "started": "2026-12-25T23:16:03.559Z",
-      "ended": "2026-12-25T23:16:30.896Z",
+      "ended": "2026-12-25T23:19:56.941Z",
       "turns": 0,
-      "api_calls": 5,
+      "api_calls": 30,
       "usage": {
-        "input_tokens": 30762,
-        "output_tokens": 695,
-        "cache_read_input_tokens": 122769,
+        "input_tokens": 69711,
+        "output_tokens": 7133,
+        "cache_read_input_tokens": 1567743,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 34525
+      "peak_context_tokens": 73291
     }
   ],
   "log": {
-    "sha256": "97515fd686aa41e729b2539a4606e21839239be098130a968937c19c1b47fa5c",
-    "bytes": 49993421,
-    "lines": 42497,
+    "sha256": "ee45e768cde906238723c5fe05fd1477f4535c8fe8ef1810d50d406bc02ca718",
+    "bytes": 50348537,
+    "lines": 42679,
     "gzip_bytes": null,
-    "cutId": "60a0e9d2cf2e74ba21dd035a00280791d0fe859742e9a3a54cb07163693382b1",
+    "cutId": "37444dd48d8a54060af00cc80698edd1ed82e4a06a343ed5c2341c59c5760b8f",
     "generation": 1,
     "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e"
   },
@@ -1333,6 +1333,14 @@
       "summary": "Group recurring escapes by violated invariant and missed check",
       "body": "Surface the shared ownership issue in VF-144 once two distinct defects have escaped. Show the proposed change, counterexample and remaining boundary while keeping repeated sightings out of the count. Quick run d1c19cc7df0e4cdeb84a8da7fcf803b6 passed 1,597 tests and 208 saved cases. Slow tests were excluded.",
       "log_sha256": "97515fd686aa41e729b2539a4606e21839239be098130a968937c19c1b47fa5c"
+    },
+    {
+      "change_id": "ryppvllrrqtstmzszptqtplmkkwppntz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Preserve an unknown setup count when replay cannot read the queue",
+      "body": "Match the existing caller when a valid marker survives an unread queue. A two-look case distinguishes an unknown count from settlement on the next read. Both setup cases matched. Quick run 3747cb6e4cb446ae809b273926eaaf4a passed 1,632 tests and 209 replays with the guide draft. Slow tests were excluded.",
+      "log_sha256": "ee45e768cde906238723c5fe05fd1477f4535c8fe8ef1810d50d406bc02ca718"
     }
   ],
   "logs": {
@@ -2197,6 +2205,15 @@
       "lines": 42497,
       "gzip_bytes": null,
       "cutId": "60a0e9d2cf2e74ba21dd035a00280791d0fe859742e9a3a54cb07163693382b1",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
+    "ee45e768cde906238723c5fe05fd1477f4535c8fe8ef1810d50d406bc02ca718": {
+      "url": null,
+      "bytes": 50348537,
+      "lines": 42679,
+      "gzip_bytes": null,
+      "cutId": "37444dd48d8a54060af00cc80698edd1ed82e4a06a343ed5c2341c59c5760b8f",
       "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
       "generation": 1
     }

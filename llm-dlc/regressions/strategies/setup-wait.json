@@ -11,8 +11,15 @@
       "strategy": "replay",
       "claim": "Follow the marker for this generation and leg through collection and a repeated look.",
       "tests": [
-        "replay:setup-waits:made-up/own-batch"
+        "replay:setup-waits:made-up/own-batch",
+        "replay:setup-waits:made-up/unread"
       ],
+      "exceptions": {
+        "replay:setup-waits:made-up/unread": {
+          "claim": "An unread queue cannot settle the marked batch.",
+          "expected": "Even a matching marker leaves the count unknown until a new observation confirms collection."
+        }
+      },
       "rule": "factory/briefs/queue_keeping.py::marked_batch",
       "origin": "synthetic",
       "expected": "Count a pending collection once. Once committed, unrelated running jobs no longer hold the setup. A later leg or generation ignores that marker."

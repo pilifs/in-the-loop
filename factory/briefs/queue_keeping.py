@@ -88,7 +88,7 @@ def setup_batch(run: Run, status: dict | None) -> dict | None:
 
 def marked_batch(marker, status, leg, generation):
     """The current leg's batch from one observation of the wait marker and queue."""
-    if (not isinstance(marker, dict) or str(marker.get("generation", 0)) != str(generation)
+    if (not status or not isinstance(marker, dict) or str(marker.get("generation", 0)) != str(generation)
             or marker.get("leg") != leg or not isinstance(marker.get("rows"), dict)
             or not marker["rows"] or not marker.get("batch")):
         return None

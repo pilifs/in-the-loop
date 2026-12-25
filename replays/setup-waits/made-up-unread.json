@@ -1,0 +1,42 @@
+{
+ "id": "made-up/unread",
+ "why": "The marker can outlive a queue read failure. Keep the count unknown until a successful read shows the job is collected.",
+ "input": {
+  "marker": {
+   "batch": "setup",
+   "leg": 1,
+   "rows": {
+    "pin": "own"
+   }
+  },
+  "looks": [
+   {
+    "leg": 1,
+    "generation": 0,
+    "status": null
+   },
+   {
+    "leg": 1,
+    "generation": 0,
+    "status": {
+     "jobs": [
+      {
+       "id": "own",
+       "state": "collected"
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "answer": [
+  [
+   null,
+   null
+  ],
+  [
+   "setup",
+   0
+  ]
+ ]
+}
