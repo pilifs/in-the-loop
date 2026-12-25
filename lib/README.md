@@ -1132,11 +1132,12 @@ an unchanged form conversion return the original object. Malformed escapes, non-
 custom CharSequences and unknown receivers retain their boundary. An inherited fixed-size list iterator
 uses the actual initialized backing array.
 
-A straight-line varargs call can construct an exception with a formatted integer diagnostic. The
-[constructor rule](src/bmc/throwables.rs) requires a fresh object array, boxed int loads with optional
-constant masks, a constant pattern consuming every argument through `%02X`, `%,d` or `%d`, and the
-constructor's direct call to a plain JDK superclass. Other expressions and side effects run normally.
-Only the exception class is available. Inspecting its diagnostic remains unsupported.
+`String.format` of a constant pattern gives a new String whose text is not computed, since it depends on
+the JVM's locale. The [rule](src/bmc/formats.rs) needs an argument for each conversion that it takes for
+certain: a whole number for `%d` or `%x`, a floating-point one for `%.2f`, a character for `%c`, a String, a
+box or null for `%s`, and anything for `%b`. So an exception with such a message is thrown and caught like
+any other, and what reads the message is refused by name. Another conversion, a missing argument, an object
+with a `toString()` of its own and a pattern that can give an empty text stay the JDK's call.
 
 ### Bytes, digits and ordered registrations
 

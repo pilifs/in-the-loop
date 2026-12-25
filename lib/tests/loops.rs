@@ -259,9 +259,11 @@ fn only_concrete_initializers_have_the_extra_loop_budget() {
 fn total_integer_diagnostics_only_establish_the_exception_class() {
     jvmcontract::tool_tier!();
     let Some(classes) = classes() else { return };
-    let out = table(classes, "reported", "true", "result", 3);
-    assert_eq!(out.verdict, Verdict::Verified, "{}", out.output);
-    for (method, post) in [("invalid", "result"), ("content", "result != null")] {
+    for (method, post) in [("reported", "result"), ("content", "result != null")] {
+        let out = table(classes, method, "true", post, 3);
+        assert_eq!(out.verdict, Verdict::Verified, "{method}: {}", out.output);
+    }
+    for (method, post) in [("invalid", "result"), ("content", "result.length() > 3")] {
         let out = table(classes, method, "true", post, 3);
         assert_eq!(out.verdict, Verdict::Unverifiable, "{method}: {}", out.output);
     }

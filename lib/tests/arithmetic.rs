@@ -858,6 +858,34 @@ fn a_few_choices_of_an_input_are_taken_one_by_one() {
     }
 }
 
+/// An exception whose message `String.format` makes is thrown like any other, where the pattern and the arguments leave nothing
+/// that can go wrong. What reads the text stays open, and so does a call that can throw.
+#[test]
+fn a_formatted_message_is_a_string_that_nothing_reads() {
+    jvmcontract::tool_tier!();
+    let Some(classes) = fixture("Messages") else { return };
+    run(Command::new("java").arg("-cp").arg(&classes).arg("Messages"));
+    for method in ["thrown", "anew"] {
+        let answer = asked(&classes, "Messages", method, "true");
+        assert_eq!(answer.verdict, Verdict::Verified, "{method}: {}", answer.output);
+    }
+    let answer = asked(&classes, "Messages", "butOne", "true");
+    refuted_at(&answer);
+    assert_eq!(answer.counterexample.as_ref().unwrap().inputs[1].value, Some("-5".into()), "{}", answer.output);
+    for (method, reason) in [("read", "the text that String.format makes"), ("missing", "String.format"), ("ofText", "String.format"), ("empty", "String.format")] {
+        let answer = asked(&classes, "Messages", method, "true");
+        assert_eq!(answer.verdict, Verdict::Unverifiable, "{method}: {}", answer.output);
+        assert!(answer.output.contains(reason), "{method}: {}", answer.output);
+    }
+    // A class path with a provider of its own for a number's symbols, which the JVM may run.
+    let service = classes.join("META-INF/services/java.text.spi.DecimalFormatSymbolsProvider");
+    std::fs::create_dir_all(service.parent().unwrap()).unwrap();
+    std::fs::write(&service, "Own").unwrap();
+    let answer = asked(&classes, "Messages", "anew", "true");
+    std::fs::remove_file(service).unwrap();
+    assert_eq!(answer.verdict, Verdict::Unverifiable, "{}", answer.output);
+}
+
 /// A program on JDK 21.0.13 where that is installed. A later one keeps its zone offsets in an array of atomic references,
 /// which the checker does not run.
 fn on_21(program: &str) -> Command {

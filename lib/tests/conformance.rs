@@ -1709,6 +1709,45 @@ fn text_that_does_not_change_is_the_same_object() {
     assert!(lines.len() == 594 && wrong.is_empty(), "{} of {} differ\n{}", wrong.len(), lines.len(), wrong[..wrong.len().min(12)].join("\n"));
 }
 
+/// A pattern of `String.format` that the checker takes gives a new text on a JVM, whatever the arguments of the classes it
+/// names are. The patterns are all of one conversion with any flag, width and precision, and those of three plain ones.
+#[test]
+fn a_pattern_that_the_checker_takes_never_throws() {
+    jvmcontract::tool_tier!();
+    use jvmcontract::bmc::formats::{asked_by, Takes};
+    let mut patterns = Vec::new();
+    for place in ["", "1$", "2$", "0$", "01$"] {
+        for flag in ["", "-", "0", ",", "+", " ", "#", "(", "<", "-0", ",0"] {
+            for width in ["", "5", "05", "999", "1000"] {
+                for precision in ["", ".", ".0", ".1", ".12", ".123"] {
+                    patterns.extend(('A'..='Z').chain('a'..='z').chain(['%', 'é']).flat_map(|c| ["", "x"].map(|text| format!("{text}%{place}{flag}{width}{precision}{c}"))));
+                }
+            }
+        }
+    }
+    let plain = ["%d", "%2$s", "%1$d", "%c", "%3$b", "%n", "%,.2f", "%%"];
+    patterns.extend((0..512).map(|i| [plain[i >> 6], plain[i >> 3 & 7], plain[i & 7]].concat()));
+    let mut lines = Vec::new();
+    for takes in [Takes::Whole, Takes::Real, Takes::Unit, Takes::Text, Takes::Anything] {
+        let classes = ["java/lang/Byte", "java/lang/Short", "java/lang/Integer", "java/lang/Long", "java/lang/Character", "java/lang/Boolean", "java/lang/Float",
+            "java/lang/Double", "java/lang/String", "java/math/BigInteger", "java/math/BigDecimal", "Patterns$Own"];
+        lines.extend(classes.iter().filter(|class| takes.fits(class)).map(|class| format!("{takes:?} {}", class.replace('/', "."))));
+    }
+    let own = lines.len();
+    for pattern in &patterns {
+        if let Some(asked) = asked_by(pattern) {
+            let asked: Vec<String> = asked.iter().map(|(at, takes)| format!("{at} {takes:?}")).collect();
+            lines.push(format!("{pattern}\t{}", asked.join(" ")));
+        }
+    }
+    let file = target_tmp().join("patterns.txt");
+    std::fs::write(&file, lines.join("\n")).unwrap();
+    let Some((_, said)) = numbers_of("Patterns", &[file.to_str().unwrap()]) else { return };
+    let wrong: Vec<&String> = said[1..].iter().map(|n| &lines[own + n[0] as usize]).collect();
+    assert!(wrong.is_empty(), "{} patterns differ: {:?}", wrong.len(), &wrong[..wrong.len().min(12)]);
+    assert_eq!((said[0][0], lines.len() - own), (1028, 1028));
+}
+
 /// The interpreter reads the JDK's sets and maps in the JVM's order: hashed, linked and sorted ones, under random steps, with
 /// keys that collide, that have a `compareTo` of their own, or whose `hashCode` does not go with their `equals`.
 #[test]

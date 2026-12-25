@@ -74,6 +74,7 @@
 //! | `invokestatic` of any other JDK method that takes numbers and gives one or a `String`, when nothing its bytecode reaches is a gap or refused, and with a floating-point one when HotSpot puts no instructions of its own in its place ([`gaps::runs_from_image`]) | runs the selected image's bytecode |
 //! | `invokestatic` of `Objects.requireNonNull(Object)` and `(Object, String)`, and of `Pattern.compile(String)` ([`models_jdk_reference_static`]) | modelled in [`Engine::call_jdk_static`]: `requireNonNull` returns its argument or throws `NullPointerException`; `compile` throws it for null, returns a new `Pattern` with no content (its methods the JDK calls they name) for a constant regular expression of the plain form ([`crate::jdk_facts::plain_regex`]), which the JDK compiles whatever it is, and is the gap `jdk-static-method` for any other |
 //! | `invokestatic` of `String.valueOf(Object)` | the argument itself for a String, the interned `"null"` for null; for any other object the gap `jdk-static-method` (the object's `toString()`), which the scan names wherever the call is |
+//! | `invokestatic` of `String.format`, with or without a Locale | a new String whose text is a named limit, where the pattern is constant and each of its conversions is a plain one with an argument it takes ([`formats`]); the gap `jdk-static-method` otherwise |
 //! | `Math.hypot(double, double)` and `StrictMath.hypot` on a JDK image | runs the selected image's bytecode, including the FdLibm scaling and high-word helpers. Its synthetic assertion flags cover both settings. Floor and ceiling use bounded operand coverage. `atan2` is exact on nonzero axes, preserving signed zero and quadrant. |
 //! | `Math.sin/cos` and `StrictMath.sin/cos` on finite operand sets | Signed zero follows the specified special cases. For nonzero angles up to eight radians in magnitude, exact rational Taylor bounds certify adjacent binary64 endpoints. Every call covers both permitted roundings independently; the counterexample qualifier requires failure for every choice. A missing bracket leaves the claim open. |
 //! | Calendar factories after an observed UTC Gregorian startup | The JVM qualifies its default and explicit UTC calendars, cutover, era, leniency and zone rules. The checker converts complete canonical civil fields to epoch milliseconds and returns a fresh Date on each getTime. A receipt states the startup assumption. |
@@ -145,6 +146,7 @@ mod enum_universe;
 pub mod bits;
 mod finite_words;
 mod floating;
+pub mod formats;
 mod trig;
 pub mod gaps;
 mod byte_views;
@@ -4313,9 +4315,6 @@ impl<'a> Engine<'a> {
             self.halve_at_once(path)?;
             self.subtract_at_once(path)?;
         }
-        if let Insn::ANewArray(element) = insn {
-            if let Some(step) = self.integer_diagnostic(path, element) { return step; }
-        }
         match insn {
             Insn::Nop => {}
             Insn::AConstNull => self.push(path, Val::R(None)),
@@ -6173,7 +6172,10 @@ impl<'a> Engine<'a> {
         match treatment {
             JdkCall::Exact => self.call_jdk_static(path, &member.owner, &member.name, &member.descriptor, &descriptor, args),
             JdkCall::Refused => unsupported(format!("{}.{}{}", member.owner.replace('/', "."), member.name, member.descriptor)),
-            JdkCall::Gap(kind) => Ok(self.meet(path, kind, &member.owner, &member.name, &member.descriptor)),
+            JdkCall::Gap(kind) => match self.format_string(path, member, &args) {
+                Some(step) => step,
+                None => Ok(self.meet(path, kind, &member.owner, &member.name, &member.descriptor)),
+            },
         }
     }
 

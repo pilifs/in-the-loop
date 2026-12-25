@@ -156,6 +156,10 @@ OBJECTS = """    static class Node {
     }
     static int what(Object o) { return o == null ? 0 : o.getClass() == Node.class ? 1 : o instanceof Far ? 2 : o instanceof Integer ? (Integer) o : 4; }
     static int down(int x) { if (x % 5 == 0) throw new Halt(x); return x / (x % 3); }
+    static int under(int x, int y) {
+        if (x > y) throw new IllegalStateException(String.format("%d is not under %,d", x, y));
+        return y - x;
+    }
 
 """
 TEXT = """    static String cut(int x, int y) {
@@ -519,6 +523,7 @@ class Method:
                      f"try {{ {p}.next.n++; }} catch (NullPointerException e) {{ {q}.n--; }}", f"try {{ ((Far) {p}).n -= {x}; }} catch (ClassCastException e) {{ {p}.n = {y}; }}",
                      f"try {{ {p}.n = down({x}); }} catch (Halt e) {{ {q}.n = e.code; }} catch (ArithmeticException e) {{ {p}.n = -9; }} finally {{ {q}.w++; }}",
                      f"try {{ if ({self.condition()}) throw new Halt({x}); {p}.n += {y}; }} catch (RuntimeException e) {{ {q}.n ^= e instanceof Halt ? ((Halt) e).code : 1; }}",
+                     f"try {{ {p}.n = under({x}, {y}); }} catch (IllegalStateException e) {{ {q}.n = e.getMessage() == null ? 1 : {x}; }}",
                      f"synchronized ({p}) {{ {p}.n++; }}", f"for (Node at = {p}; at != {q} && at != null; at = at.next) {{ at.n += 3; if (at.next == {p}) break; if (at.next == at) break; }}",
                      f"switch ({x} % 4) {{ case 0: {p}.n = {y}; case 1: {p}.n++; break; case 3: {q}.n -= 2; break; default: {q}.w = 5; }}",
                      f"switch ({x}) {{ case 0: case 7: case -100: {p}.n = 1; break; case 1000: {p}.n = 2; }}"]
