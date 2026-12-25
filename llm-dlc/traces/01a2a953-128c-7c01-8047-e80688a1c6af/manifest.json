@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T18:33:55.359Z",
-  "ended": "2026-12-25T22:42:47.992Z",
-  "duration_seconds": 101333,
+  "ended": "2026-12-25T23:17:37.980Z",
+  "duration_seconds": 103423,
   "stats": {
-    "turns": 23,
-    "api_calls": 1521,
-    "tool_calls": 3104,
+    "turns": 24,
+    "api_calls": 1564,
+    "tool_calls": 3207,
     "tool_errors": 57,
     "compactions": 3,
     "peak_context_tokens": 550633,
     "usage": {
-      "input_tokens": 2875241,
-      "output_tokens": 578522,
-      "cache_read_input_tokens": 427580964,
+      "input_tokens": 2937209,
+      "output_tokens": 589832,
+      "cache_read_input_tokens": 446012087,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1491,
-    "Bash": 1450,
-    "apply_patch": 158,
+    "exec": 1533,
+    "Bash": 1509,
+    "apply_patch": 160,
     "send_message_to_user_async": 3,
     "request_user_input_async": 2
   },
@@ -70,6 +70,9 @@
     "~/code/in-the-loop-opencode-pi/llm-dlc/factory-events.md",
     "~/code/in-the-loop-opencode-pi/llm-dlc/loops/oco-4-results.md",
     "~/code/in-the-loop-opencode-pi/llm-dlc/loops/oco-5-results.md",
+    "~/code/in-the-loop-opencode-pi/llm-dlc/loops/oco-6-results.md",
+    "~/code/in-the-loop-opencode-pi/llm-dlc/regressions/esc-9d66ef9c7d87491fa16471ba3343b4ce.json",
+    "~/code/in-the-loop-opencode-pi/llm-dlc/regressions/esc-ea78203e17474a798b19df49d3ccd18b.json",
     "~/code/in-the-loop-opencode-pi/llm-dlc/specification.md",
     "~/code/in-the-loop-opencode-pi/llm-dlc/tools/capture_store.py",
     "~/code/in-the-loop-opencode-pi/llm-dlc/tools/client_events.py",
@@ -128,24 +131,24 @@
     {
       "index": 3,
       "started": "2026-12-25T19:42:02.325Z",
-      "ended": "2026-12-25T22:42:47.992Z",
-      "turns": 3,
-      "api_calls": 259,
+      "ended": "2026-12-25T23:17:37.980Z",
+      "turns": 4,
+      "api_calls": 302,
       "usage": {
-        "input_tokens": 392381,
-        "output_tokens": 98925,
-        "cache_read_input_tokens": 61270017,
+        "input_tokens": 454349,
+        "output_tokens": 110235,
+        "cache_read_input_tokens": 79701140,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 399947
+      "peak_context_tokens": 461594
     }
   ],
   "log": {
-    "sha256": "5ae88fb6f10398100e42c6e8badb3de186e83fae328fb8e1f7ec6e78c7191a2f",
-    "bytes": 22003171,
-    "lines": 12662,
+    "sha256": "ac97b20d2d0fec7b5d30533ff34559218b29ea383bf883e7fd5a9fff1bda4c77",
+    "bytes": 22977679,
+    "lines": 13015,
     "gzip_bytes": null,
-    "cutId": "65fdc94ccdd426e2b6a0d0f7ee25569b68db1f8c3fe770c286907e63b55ec8f3",
+    "cutId": "9a6a1a720f25492e6bb206794302629759dd6f91b5c35c3cf72b349e62ebffab",
     "generation": 1,
     "stream": "01a2a953-128c-7c01-8047-e80688a1c6af"
   },
@@ -566,6 +569,14 @@
       "summary": "Record the offline recovery regressions found during review",
       "body": "Preserve the first observations of an unsent request that left an existing session pending and a refused Pi compaction that acquired a second outcome. Link the two records from the round results with the tested limits of recovery.\n\nBoth primary regression tests failed at the expected assertions on 5ab311b00c27 and passed on b430e7439c8a in a bounded comparison using synthetic data. Verified the other three guards, 28 changed quick tests, 199 replays and report links.",
       "log_sha256": "5ae88fb6f10398100e42c6e8badb3de186e83fae328fb8e1f7ec6e78c7191a2f"
+    },
+    {
+      "change_id": "rqoukkxvsopvrknzmlnrqmlouzuxlpyr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Test when the managed worker withdraws an unsent request",
+      "body": "Exercise the OpenCode and Pi exception paths through the managed trial. A stop after saving an intent but before sending must restore the previous bytes. An interrupted send must preserve the pending attempt. Link the earlier regression guards to their sources and document the new check.\n\nIn a bounded fixture, removing withdrawal and making it unconditional each broke the new test at the expected assertion. The managed path passed. The guard check confirmed execution, and all 71 changed quick tests, 207 replays, tier lint and guide checks passed.",
+      "log_sha256": "ac97b20d2d0fec7b5d30533ff34559218b29ea383bf883e7fd5a9fff1bda4c77"
     }
   ],
   "logs": {
@@ -980,6 +991,15 @@
       "lines": 12662,
       "gzip_bytes": null,
       "cutId": "65fdc94ccdd426e2b6a0d0f7ee25569b68db1f8c3fe770c286907e63b55ec8f3",
+      "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
+      "generation": 1
+    },
+    "ac97b20d2d0fec7b5d30533ff34559218b29ea383bf883e7fd5a9fff1bda4c77": {
+      "url": null,
+      "bytes": 22977679,
+      "lines": 13015,
+      "gzip_bytes": null,
+      "cutId": "9a6a1a720f25492e6bb206794302629759dd6f91b5c35c3cf72b349e62ebffab",
       "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
       "generation": 1
     }

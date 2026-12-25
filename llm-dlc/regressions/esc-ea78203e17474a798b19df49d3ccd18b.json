@@ -24,8 +24,23 @@
   "lesson": "Interrupt both sides of the worker's intent write and check the next prompt on the same thread.",
   "guards": [
     {
+      "selector": "llm-dlc/tools/test_managed_worker.py::Managed.test_managed_withdraws_only_before_the_first_send",
+      "strategy": "unit",
+      "demonstration": {
+        "kind": "reconstruction",
+        "evidence": "llm-dlc/loops/oco-6-results.md#interrupted-delivery"
+      },
+      "reason": "The managed exception handler is the only caller that knows whether delivery began.",
+      "claim": "The host can reuse the previous binding after an interruption inside the unsent intent write.",
+      "control": "An interruption at the transport send keeps the new attempt pending and requests cancellation."
+    },
+    {
       "selector": "llm-dlc/tools/test_managed_worker.py::Managed.test_host_reuses_only_the_exact_terminal_failure_receipt",
       "strategy": "unit",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/oco-5-results.md#checks-added-during-review"
+      },
       "claim": "A stop before the worker begins preserves the previous binding, also after reconciliation.",
       "control": "Saving a new worker intent prevents reuse of the previous receipt."
     },
@@ -50,7 +65,7 @@
     "fixed": "The prior binding is restored byte for byte. The test also refuses a stale receipt after a new intent.",
     "evidence": "llm-dlc/tools/test_managed_worker.py"
   },
-  "gap": "The scripted sandbox exercised withdrawal through harness_trial.managed. The unit tests check the host and worker sides separately. A first launch after removal of the preflight links has no prior binding to restore.",
+  "gap": "A first launch after removal of the preflight links has no prior binding to restore.",
   "owner": "Offline client maintainers",
   "settledBy": "A test that stops at the first handoff to the worker distinguishes a provably unsent prompt from one that might have reached the client."
 }

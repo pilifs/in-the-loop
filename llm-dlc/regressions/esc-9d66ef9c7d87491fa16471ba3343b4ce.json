@@ -24,6 +24,10 @@
     {
       "selector": "llm-dlc/tools/test_offline_transcript.py::Conversation.test_a_stop_does_not_rename_a_compaction_that_pi_had_refused",
       "strategy": "unit",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/oco-5-results.md#checks-added-during-review"
+      },
       "claim": "An already refused compaction stays failed when the stop arrives.",
       "control": "A stop before a summary with no refusal still records cancellation."
     },
