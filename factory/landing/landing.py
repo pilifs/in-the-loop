@@ -457,6 +457,32 @@ def script_inventory(root: Path, workspace: str) -> dict | None:
     return {"changed": changed, "added": added, "removed": removed}
 
 
+def pending_work(files: list[str], at_work: bool) -> list[str]:
+    """What the incoming workspace must commit first. Its candidates page will be rendered again."""
+    return [] if at_work else [path for path in files if path != CANDIDATES_PAGE]
+
+
+def movement(*, already: bool, forward: bool) -> str:
+    """Choose from the two ancestry facts. Equal heads count as already on the line."""
+    if already:
+        return "already"
+    return "forward" if forward else "merge"
+
+
+def after_move(conflicts: list[str], *, failed: bool = False, settle_except: list[str] | None = None) -> tuple[str, list[str]]:
+    """Only the first look after a merge can try the rules. Exclude other sessions' uncommitted files.
+    A failed regeneration on its own is enough to take the merge back, even with a clean conflict list."""
+    if failed:
+        return "take-back", []
+    if not conflicts:
+        return "done", []
+    if settle_except is not None:
+        mine = [path for path in conflicts if path not in settle_except]
+        if mine:
+            return "settle", mine
+    return "take-back", []
+
+
 def _land(run: Run, workspace: str, message: tuple[str, str] | None, at_work: bool = False) -> dict:
     root = run.root
     # Before anything moves: a line whose allow list or reviewed findings hold a decision no person is recorded as
@@ -482,13 +508,14 @@ def _land(run: Run, workspace: str, message: tuple[str, str] | None, at_work: bo
             raise Problem(f"the default working copy is a merge in progress (of {', '.join(c[:12] for c in under)}): commit it "
                           f"or take it back (llm-dlc/operating-notes.md, \"A landing that conflicts\") before anything lands")
         theirs, ours = commit_id(root, f"{workspace}@-"), commit_id(root, "@-")
-        # The page of review candidates is rendered again from the landed records below: a copy a workspace
-        # rendered and did not commit is nobody's unfinished work, and single_run.uncommitted does not name it.
-        left = [f for f in jj(root, "diff", "-r", f"{workspace}@", "--name-only", snapshot=False).stdout.split()
-                if f != CANDIDATES_PAGE]
-        if left and not at_work:
+        incoming_files = jj(root, "diff", "-r", f"{workspace}@", "--name-only", snapshot=False).stdout.split()
+        if left := pending_work(incoming_files, at_work):
             raise Problem(f"the workspace {workspace} has uncommitted changes ({', '.join(left[:5])}): its session commits them first")
-        if is_ancestor(root, theirs, ours):
+        already = is_ancestor(root, theirs, ours)
+        # Preserve the short circuit and the order of the checkout reads. Nothing is dropped on a no-op.
+        dropped = [] if already else [f for f in dirty if regenerable(root, f)]
+        move = movement(already=already, forward=not already and is_ancestor(root, ours, theirs))
+        if move == "already":
             moving.rename("what-to-land", kind="checks")  # what this stage did was ask, and the answer was nothing
             for kind, name in (("merge", "merge"), ("projections", "trace-files"), ("commits", "merge")):
                 timing.skip(kind, name, "nothing to land: the line already has it")
@@ -496,13 +523,11 @@ def _land(run: Run, workspace: str, message: tuple[str, str] | None, at_work: bo
         # Uncommitted trace output is nobody's work, and the next sync.py run writes it again from the session
         # files: it neither waits for a session's commit nor comes along onto the other line, where it would meet
         # that line's own.
-        dropped = [f for f in dirty if regenerable(root, f)]
         dirty = [f for f in dirty if f not in dropped]
-        forward = is_ancestor(root, ours, theirs)
         if dropped:
             jj(root, "restore", "--", *dropped)
         before = jj(root, "log", "--no-graph", "-r", "@", "-T", "change_id", snapshot=False).stdout.strip()
-        if forward:
+        if move == "forward":
             moving.rename("move-forward")
             timing.skip("projections", "trace-files", forward_only)
             timing.skip("commits", "merge", forward_only)
@@ -510,7 +535,7 @@ def _land(run: Run, workspace: str, message: tuple[str, str] | None, at_work: bo
             if r.returncode != 0:
                 raise Problem(f"could not move the line forward: {r.stderr.strip()}")
             files = conflicted(root)
-            if files:
+            if after_move(files)[0] == "take-back":
                 jj(root, "rebase", "-s", "@", "-d", ours)
                 raise Problem(f"another session's uncommitted files here conflict with {workspace}'s line in "
                               f"{', '.join(files[:8])}: the line is left where it was. Land again once that session has "
@@ -542,14 +567,16 @@ def _land(run: Run, workspace: str, message: tuple[str, str] | None, at_work: bo
             if r.returncode != 0 and not files:  # it failed, and not on a conflict it left: the merge's files are not regenerated
                 failed = (r.stderr or r.stdout).strip()[-600:] or f"exit {r.returncode}"
     settled = {}
-    if files and not failed and (mine := [f for f in files if f not in dirty]):
+    step, mine = after_move(files, failed=bool(failed), settle_except=dirty)
+    if step == "settle":
         # What else needs no judgment (the frozen queue log, the findings page, the test inventory) is settled by its
         # rule, and named in the merge's words. Not a file another session has an uncommitted change in: its work.
         with timing.stage("projections", "merge-rules"):
             settled = merge_resolution.settle(root, mine)
             if settled:
                 files = conflicted(root)
-    if files or failed:
+        step, _ = after_move(files)
+    if step == "take-back":
         with timing.stage("merge", "take-back"), sync_lock(root):
             taken_back(root, merge, line_under(root, merge, workspace) or ours, settled)
         if failed:

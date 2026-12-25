@@ -771,6 +771,35 @@ class TheSyncLock(unittest.TestCase):
             self.assertEqual(landing.sync_lock_path(sync.REPO), sync.Operation("check").lock_path)
 
 
+class LandingDecisions(unittest.TestCase):
+    def test_only_uncommitted_work_in_the_incoming_workspace_waits(self):
+        files = ["verification/review-candidates.md", "notes.md", "work.py"]
+        self.assertEqual(landing.pending_work(files, False), ["notes.md", "work.py"])
+        self.assertEqual(landing.pending_work(files, True), [])
+        self.assertEqual(landing.pending_work(files[:1], False), [])
+
+    def test_one_try_at_a_merge_never_settles_somebody_elses_files(self):
+        costs, other = "lib/tests/costs.json", "verification/findings.md"
+        self.assertEqual(landing.after_move([costs, other], settle_except=[other]), ("settle", [costs]))
+        self.assertEqual(landing.after_move([other], settle_except=[other]), ("take-back", []))
+        self.assertEqual(landing.after_move([costs], settle_except=[]), ("settle", [costs]))
+        self.assertEqual(landing.after_move([costs]), ("take-back", []))
+        self.assertEqual(landing.after_move([]), ("done", []))
+        self.assertEqual(landing.after_move([], failed=True), ("take-back", []))
+
+    def test_writer_checks_reverse_ancestry_only_when_needed(self):
+        from factory.landing import writer_workspace
+
+        for incoming, responses, expected in (("line", [True], "already"), ("tip", [True], "forward"),
+                                              ("tip", [False, True], "already"), ("tip", [False, False], "merge")):
+            with self.subTest(expected=expected, incoming=incoming):
+                authority = mock.Mock()
+                authority.ancestor.side_effect = responses
+                self.assertEqual(writer_workspace._movement(authority, "line", incoming), expected)
+                calls = [mock.call("line", incoming), mock.call(incoming, "line")]
+                self.assertEqual(authority.ancestor.call_args_list, calls[:len(responses)])
+
+
 class ConflictListing(unittest.TestCase):
     """What jj 0.47 prints for `jj resolve --list`: a path is padded to a column only up to 35 characters, so a
     longer one, which every trace file's is, is followed by a single space."""
