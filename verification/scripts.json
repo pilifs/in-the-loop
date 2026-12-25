@@ -4393,9 +4393,10 @@
    ],
    "code": [],
    "pages": [
-    "verification/experiments/older-proofs-again/batch.json"
+    "verification/experiments/older-proofs-again/batch.json",
+    "verification/experiments/older-proofs-again/older-layout.json"
    ],
-   "pagesCount": 1,
+   "pagesCount": 2,
    "records": [
     "verification/findings.md"
    ],
@@ -7403,6 +7404,7 @@
    "tests": [
     "examples/tools/targets/test_workflow.py",
     "examples/tools/test_build.py",
+    "factory/operational/test_briefing.py",
     "factory/test_dark_jobs.py",
     "factory/test_dark_queue.py",
     "jobs/test_batch.py",
@@ -7413,10 +7415,13 @@
     "jobs/test_job_report.py",
     "jobs/test_job_times.py",
     "jobs/test_readiness.py",
+    "jobs/test_rust_tools.py",
     "jobs/test_script_inventory.py",
     "jobs/test_setup.py",
     "jobs/test_setup_hardening.py",
     "jobs/test_setup_permits.py",
+    "jobs/test_source_grants.py",
+    "jobs/test_step_tools.py",
     "jobs/test_view.py",
     "jobs/test_workloads.py",
     "lib/tools/test_changed_selection.py",
@@ -7475,6 +7480,7 @@
     "jobs/script_inventory.py",
     "jobs/setup.py",
     "jobs/setup_prepare.py",
+    "jobs/source_grants.py",
     "jobs/storage.py",
     "jobs/storage_service.py",
     "jobs/workloads/generic.py",
@@ -8318,18 +8324,19 @@
   {
    "script": "verification/projects/apache/commons-imaging/558/ebe0572d828c9129869ec9d8b12e326cf4701681-cb880244831a5a1dc11144b5002993050aad01f2/assessments/consumer-evidence/observer/measure.py",
    "class": "supported campaign replay",
-   "why": "other code or a live page names it, beside the jobs that ran it",
+   "why": "a test names it, and the default test run runs that test",
    "owner": "projects",
    "jobs": 1,
    "lastJob": "20261205-034300-pr-consumer-evidence-resolved-dependency-9881f705",
    "lastJobStatus": "passed",
    "lastWorkedAt": "19dafc4eaa7d6d9c6fc838f717cbb303e2803925",
    "replayCheck": {
-    "kind": "job",
-    "by": "20261205-034300-pr-consumer-evidence-resolved-dependency-9881f705",
-    "at": "19dafc4eaa7d6d9c6fc838f717cbb303e2803925"
+    "kind": "test",
+    "by": "lib/tools/test_costs.py"
    },
-   "tests": [],
+   "tests": [
+    "lib/tools/test_costs.py"
+   ],
    "code": [
     "examples/374-spring-formatter-binding/companions/registration.py",
     "examples/tools/targets/stream_evidence.py",
