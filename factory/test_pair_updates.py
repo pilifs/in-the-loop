@@ -8,6 +8,7 @@ from unittest.mock import Mock, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from engine.python import itl_work
+from factory import run
 from factory import test_pairs_desk as desk
 from factory.base import pairing
 from factory.base.refs import key
@@ -340,6 +341,87 @@ class Wait(unittest.TestCase):
             self.assertEqual((result["wait"], sleeps), (reason, [15]))
             self.assertNotIn("is on the line", str(result))
         self.assertEqual(self.watch(first, name="cedar")[0]["updates"], [])
+
+
+class Terminal(unittest.TestCase):
+    def command(self, data, *args):
+        out, err = [], []
+        with patch.object(source, "read", return_value=data):
+            code = run.run(["pairs", "updates", *args], out=out.append, err=err.append)
+        return code, "".join(out or err)
+
+    def test_help_wait_bounds_and_literal_seat_escape(self):
+        help_text = self.command(None, "--help")[1]
+        self.assertIn("pairs updates [NAME] [--wait SECONDS]", help_text)
+        self.assertIn("pairs -- updates", help_text)
+        for args in [("--wait", "15"), ("Cedar", "--wait", "301"), ("Cedar", "--wait", "-1"),
+                     ("Cedar", "--wait", "word"), ("Cedar", "Oak"), ("",)]:
+            self.assertEqual(self.command(None, *args)[0], 2)
+        with patch("factory.services.pairs.Pairs") as participant:
+            participant.return_value.board.return_value = []
+            self.assertEqual(run.run(["pairs", "--", "updates"], out=lambda s: None), 0)
+            participant.return_value.board.assert_called_once_with("updates")
+
+    def test_full_range_and_short_overflow_belong_to_the_same_snapshot(self):
+        cut = updates.prepare(journal(HAND, replace(REVIEW, base=OTHER)))
+        data = updates.board(cut, LANDED, 1000)
+        data["updates"] = [dict(data["updates"][0], round=f"round-{i}") for i in range(17)]
+        code, short = self.command(data)
+        self.assertEqual(code, 0)
+        self.assertIn("1970-01-01 00:00:01 UTC", short)
+        self.assertIn("Cedar, Oak", short)
+        self.assertIn(HEAD[:12], short)
+        self.assertNotIn(HEAD, short)
+        self.assertIn("4 more lines with --full", short)
+        full = self.command(data, "--full")[1]
+        self.assertIn("round-16", full)
+        self.assertIn(f"{BASE}..{HEAD}", full)
+        self.assertIn(OTHER, full)
+        self.assertEqual(json.loads(self.command(data, "--json")[1]), data)
+
+    def test_empty_selection_unreadable_source_and_unconfirmed_ownership_are_distinct(self):
+        data = updates.board(updates.prepare(journal(HAND)), LANDED, 0)
+        code, text = self.command(data, "cedar")
+        self.assertEqual(code, 0)
+        self.assertIn("No matching", text)
+        self.assertEqual(json.loads(self.command(data, "Cedar", "--wait", "300", "--json")[1])["wait"], "included")
+        with patch.object(pairing, "common_dir", side_effect=OSError("private text")):
+            failed = source.read(None)
+        code, text = self.command(failed, "Cedar")
+        self.assertEqual(code, 3)
+        self.assertIn("unavailable", text)
+        self.assertNotIn("private text", text)
+        self.assertNotIn("No matching", text)
+        self.assertIsNone(json.loads(self.command(failed, "--json")[1])["updates"])
+        uncertain = updates.board(updates.prepare(journal(HAND, bindings=(W,))), LANDED, 0)
+        code, text = self.command(uncertain, "Oak")
+        self.assertEqual(code, 3)
+        self.assertIn("Oak (unconfirmed)", text)
+        self.assertNotIn("on the line", text)
+
+    def test_attention_order_and_scope_of_a_named_read(self):
+        events, bindings = [], []
+        for i, kind in enumerate(reversed(updates.ORDER)):
+            name, partner = f"w{i}", f"r{i}"
+            revision = HEAD if kind == "included" else OTHER
+            events.extend([replace(WORKER, seq=len(events)+1, id=name, member=name, seat=name, round=kind),
+                           replace(REVIEWER, seq=len(events)+2, id=partner, member=partner, seat=partner, round=kind)])
+            bindings.extend([replace(W, member=name), replace(R, member=partner)])
+            if kind != "active":
+                events.append(replace(HAND, seq=len(events)+1, id="h"+name, member=name, revision=revision,
+                                      base=revision if kind == "check" else BASE))
+            if kind in ("reviewed", "blocked"):
+                events.append(replace(REVIEW, seq=len(events)+1, id="v"+name, member=partner, revision=revision,
+                                      state=kind))
+        cut = Journal("repo", "head", len(events), tuple(events), tuple(bindings))
+        data = updates.board(updates.prepare(cut), replace(LANDED, results=(*LANDED.results, Inclusion(OTHER, "outside"))), 0)
+        self.assertEqual([r["kind"] for r in data["updates"]], list(updates.ORDER))
+        self.assertEqual(self.command(data)[0], 3)
+        selected = next(r for r in data["updates"] if r["kind"] == "included")
+        for name in selected["open"]:
+            code, text = self.command(data, name, "--json")
+            self.assertEqual(code, 0)
+            self.assertEqual(json.loads(text)["updates"], [selected])
 
 
 if __name__ == "__main__":

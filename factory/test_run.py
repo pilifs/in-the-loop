@@ -26,7 +26,7 @@ NEW += ("redaction", "redaction list", "redaction show", "redaction impact")
 NEW += ("store pairs", "store pairs-access", "store serve-pairs")
 NEW += ("test escapes",)
 
-PAIR_COMMANDS = ("pairs", "pairs desk", "pairs join", "pairs leave", "pairs check", "pairs inbox", "pairs decide", "pairs withdraw",
+PAIR_COMMANDS = ("pairs", "pairs desk", "pairs updates", "pairs join", "pairs leave", "pairs check", "pairs inbox", "pairs decide", "pairs withdraw",
                  "pairs status", "pairs sync", "pairs close")
 DISPATCH_COMMANDS = ("dispatch", "dispatch draft", "dispatch withdraw", "dispatch status", "dispatch inbox", "dispatch wait",
                      "dispatch read", "dispatch ack", "dispatch relay", "dispatch relayed", "dispatch example", "dispatch demo")
