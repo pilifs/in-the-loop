@@ -1,0 +1,669 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/apache/commons-io/pull/932",
+  "kind": "landed",
+  "summary": "S03 · A reader positioned partway through a sequence should skip at most the characters still available, even when the request is the largest positive long.",
+  "revisions": {
+    "parent": "841736875c179084964a688753c3857003e709a1",
+    "fix": "8b35938f980905e35a0f5274d0afaf5f2d5e2bd9"
+  },
+  "compare": "https://github.com/apache/commons-io/compare/841736875c179084964a688753c3857003e709a1...8b35938f980905e35a0f5274d0afaf5f2d5e2bd9",
+  "submittedHead": "5a89e679e5651da7a11b8910eed371922b5977aa",
+  "targetTip": "841736875c179084964a688753c3857003e709a1",
+  "previousReport": "verification/projects/apache/commons-io/932/841736875c179084964a688753c3857003e709a1-8b35938f980905e35a0f5274d0afaf5f2d5e2bd9/review.md",
+  "state": "reported",
+  "claims": [
+    {
+      "id": "S03.1",
+      "role": "Intent",
+      "statement": "Parent: −1 skipped, then `b`. Landed: 1 skipped, then EOF. Reset yields `c` on both.",
+      "subjectId": "subject-f06d17a5d7fd",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "control": "S03.3",
+      "domain": "Use `n = Long.MAX_VALUE` at index 2.",
+      "basis": "Only one character remains. On the parent, adding the request to index 2 wraps and narrowing the result yields index 1.",
+      "falsifier": "A different result, exception phase or post-state on either side.",
+      "observerChallenge": {
+        "alternative": "Reset returns to the post-skip cursor.",
+        "observation": "Use `n = Long.MAX_VALUE` at index 2. Compare the complete registered return or exception.",
+        "independentControl": "S03.3"
+      },
+      "parentQuestions": [
+        "q1"
+      ],
+      "deployment": "pins",
+      "expected": {
+        "parent": {
+          "return": "-1,98,99"
+        },
+        "fix": {
+          "return": "1,-1,99"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "S03.1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "-1,98,99"
+          },
+          "receipt": "runs/20261215-095516-pr-commons-io-932-22-review-7137aeef/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "S03.1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "1,-1,99"
+          },
+          "receipt": "runs/20261215-095516-pr-commons-io-932-22-review-7137aeef/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "S03.2",
+      "role": "Variation",
+      "statement": "Parent: −2 skipped, then `a`. Landed: 1 skipped, then EOF. Reset still yields `c`.",
+      "subjectId": "subject-f06d17a5d7fd",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "control": "S03.3",
+      "domain": "Change only the request to `Long.MAX_VALUE - 1`.",
+      "basis": "The overflowing parent sum now narrows to zero. The remaining extent stays one.",
+      "falsifier": "A different result, exception phase or post-state on either side.",
+      "observerChallenge": {
+        "alternative": "Reset returns to the post-skip cursor.",
+        "observation": "Change only the request to `Long.MAX_VALUE - 1`. Compare the complete registered return or exception.",
+        "independentControl": "S03.3"
+      },
+      "parentQuestions": [
+        "q2"
+      ],
+      "deployment": "pins",
+      "expected": {
+        "parent": {
+          "return": "-2,97,99"
+        },
+        "fix": {
+          "return": "1,-1,99"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "S03.2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "-2,97,99"
+          },
+          "receipt": "runs/20261215-095516-pr-commons-io-932-22-review-7137aeef/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "S03.2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "1,-1,99"
+          },
+          "receipt": "runs/20261215-095516-pr-commons-io-932-22-review-7137aeef/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "S03.3",
+      "role": "Control",
+      "statement": "Both return 1, reach EOF and reset to `c`.",
+      "subjectId": "subject-f06d17a5d7fd",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "control": "S03.3",
+      "domain": "From the same mark request exactly 1.",
+      "basis": "The exact remaining distance fits in both arithmetic types.",
+      "falsifier": "A different result, exception phase or post-state on either side.",
+      "observerChallenge": {
+        "alternative": "Reset returns to the post-skip cursor.",
+        "observation": "From the same mark request exactly 1. Compare the complete registered return or exception.",
+        "independentControl": "S03.3"
+      },
+      "parentQuestions": [
+        "q3"
+      ],
+      "deployment": "pins",
+      "expected": {
+        "parent": {
+          "return": "1,-1,99"
+        },
+        "fix": {
+          "return": "1,-1,99"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "S03.3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "1,-1,99"
+          },
+          "receipt": "runs/20261215-095516-pr-commons-io-932-22-review-7137aeef/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "S03.3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "1,-1,99"
+          },
+          "receipt": "runs/20261215-095516-pr-commons-io-932-22-review-7137aeef/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "S03.4",
+      "role": "Challenge",
+      "statement": "Both return 0 while the cursor lies beyond the current end. After regrowth the next character is `c`.",
+      "subjectId": "subject-f06d17a5d7fd",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "control": "S03.3",
+      "domain": "Back the reader with `StringBuilder(\"abc\")`. After marking at index 2 shrink it to length 1, request the maximum skip, then restore `bc` and read.",
+      "basis": "Changing the backing length does not move the saved cursor. Regrowth makes its position observable.",
+      "falsifier": "A different result, exception phase or post-state on either side.",
+      "observerChallenge": {
+        "alternative": "Reset returns to the post-skip cursor.",
+        "observation": "Back the reader with `StringBuilder(\"abc\")`. After marking at index 2 shrink it to length 1, request the maximum skip, then restore `bc` and read. Compare the complete registered return or exception.",
+        "independentControl": "S03.3"
+      },
+      "parentQuestions": [
+        "q4"
+      ],
+      "deployment": "pins",
+      "expected": {
+        "parent": {
+          "return": "0,99"
+        },
+        "fix": {
+          "return": "0,99"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "S03.4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "0,99"
+          },
+          "receipt": "runs/20261215-095516-pr-commons-io-932-22-review-7137aeef/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "S03.4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "0,99"
+          },
+          "receipt": "runs/20261215-095516-pr-commons-io-932-22-review-7137aeef/observations.json",
+          "deployment": "pins"
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261215-095516-pr-commons-io-932-22-review-7137aeef",
+      "state": "collected",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "f3555b3d28cfe062cc71ec7c0fd7b54cdde789dd",
+      "finishedAt": "2026-12-15T14:15:29+00:00",
+      "receiptSha256": "c40223970cfad0e3a8cace5a96a656adc229dafcf0a952d2a0433008a9d901d8",
+      "specification": "../../../../../../../jobs/2026/12/15/20261215-095516-pr-commons-io-932-22-review-7137aeef.json",
+      "wallSeconds": 56.5,
+      "evidence": "runs/20261215-095516-pr-commons-io-932-22-review-7137aeef/execution.json"
+    }
+  ],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setup": {
+    "lock": "verification/setups/java-pr-fast-follow/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-21",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/93a5f95eb8195d6df9e6cdd9fe97c78cf2312ea58e67e01d7d002031da6ca098.json",
+        "job": "20261201-043000-java-pr-fast-follow-commons-io-932-lande-40147b10",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "S03.3"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 8
+    },
+    "timeToFirstUsefulSeconds": 15612.006532,
+    "maintainerQuestions": 0,
+    "openFormalSides": 0
+  },
+  "questions": [],
+  "priorWork": "verification/projects/apache/commons-io/932/841736875c179084964a688753c3857003e709a1-8b35938f980905e35a0f5274d0afaf5f2d5e2bd9/review.md supplies the original histories. Only the registered child domain is in scope.",
+  "planSha256": "22868382777b831f97dc7f502e1aaa451b774ddb83522b41c4e23386efc3ee9f",
+  "assessment": "backlog-s03-v1",
+  "previousAssessment": "../../review.md",
+  "originalDeployment": "original-deployment.json",
+  "routing": {
+    "schema": "project-routing/v1",
+    "url": "https://github.com/apache/commons-io/pull/932",
+    "revisions": {
+      "parent": "841736875c179084964a688753c3857003e709a1",
+      "fix": "8b35938f980905e35a0f5274d0afaf5f2d5e2bd9"
+    },
+    "trees": {
+      "parent": "3876d5d4eabc9d96a110c74674fc8f841bb99299",
+      "fix": "3fd3bec53125865614f1cf00d17946222dd72d3a"
+    },
+    "changedFiles": 2,
+    "complete": true,
+    "rows": [
+      {
+        "id": "subject-f06d17a5d7fd",
+        "subject": "shipped-runtime",
+        "consumer": "callers of the shipped API",
+        "relation": "intent",
+        "method": "original-jvm",
+        "decision": "build-proof",
+        "minimumInput": "original module, ordered dependencies and observation JVM",
+        "rationale": [
+          "The changed Java source belongs to the module's main implementation."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "src/main/java/org/apache/commons/io/input/CharSequenceReader.java",
+            "blob": "ffa1e987cf1d8bf235eed4c59c7295f4dd206d31",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "commons-io",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "76892cd0f10b8a7a19e00557fac4581a9a3a8f6d"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "src/main/java/org/apache/commons/io/input/CharSequenceReader.java",
+            "blob": "e81e8622973235868ab352b27320f34ca2aff556",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "commons-io",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "76892cd0f10b8a7a19e00557fac4581a9a3a8f6d"
+            }
+          }
+        ],
+        "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+      },
+      {
+        "id": "subject-38c92dcfc159",
+        "subject": "published-test-tooling",
+        "consumer": "downstream consumers of the attached test JAR",
+        "relation": "intent",
+        "method": "artifact-check",
+        "decision": "focused",
+        "minimumInput": "the commons-io:tests test JAR, its member inventory and a consumer",
+        "rationale": [
+          "The declaring POM binds the test-jar goal to package test classes and resources."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "src/test/java/org/apache/commons/io/input/CharSequenceReaderTest.java",
+            "blob": "133a1108afeb87cf3691da7106f4ad5769f18bbb",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "commons-io",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "76892cd0f10b8a7a19e00557fac4581a9a3a8f6d",
+              "testArchive": "tests"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "src/test/java/org/apache/commons/io/input/CharSequenceReaderTest.java",
+            "blob": "425755ce78f78e58653ef41da1c3d8fccad664be",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "commons-io",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "76892cd0f10b8a7a19e00557fac4581a9a3a8f6d",
+              "testArchive": "tests"
+            }
+          }
+        ],
+        "question": "What does the change to published-test-tooling mean for downstream consumers of the attached test JAR?"
+      }
+    ],
+    "decision": "build-proof",
+    "auditRequested": false,
+    "decidedBy": "pinned Git tree classifier",
+    "firstBlocker": null,
+    "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+  },
+  "qualifiedQuestions": [
+    {
+      "id": "S03.1",
+      "domain": "Use `n = Long.MAX_VALUE` at index 2.",
+      "role": "Intent",
+      "population": "new",
+      "statement": "Parent: −1 skipped, then `b`. Landed: 1 skipped, then EOF. Reset yields `c` on both.",
+      "basis": "Only one character remains. On the parent, adding the request to index 2 wraps and narrowing the result yields index 1.",
+      "falsifier": "A different result, exception phase or post-state on either side.",
+      "control": "S03.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "-1,98,99"
+        },
+        "fix": {
+          "return": "1,-1,99"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261215-095516-pr-commons-io-932-22-review-7137aeef/observations.json",
+          "observed": {
+            "return": "-1,98,99"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261215-095516-pr-commons-io-932-22-review-7137aeef/observations.json",
+          "observed": {
+            "return": "1,-1,99"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "S03.2",
+      "domain": "Change only the request to `Long.MAX_VALUE - 1`.",
+      "role": "Variation",
+      "population": "new",
+      "statement": "Parent: −2 skipped, then `a`. Landed: 1 skipped, then EOF. Reset still yields `c`.",
+      "basis": "The overflowing parent sum now narrows to zero. The remaining extent stays one.",
+      "falsifier": "A different result, exception phase or post-state on either side.",
+      "control": "S03.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "-2,97,99"
+        },
+        "fix": {
+          "return": "1,-1,99"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261215-095516-pr-commons-io-932-22-review-7137aeef/observations.json",
+          "observed": {
+            "return": "-2,97,99"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261215-095516-pr-commons-io-932-22-review-7137aeef/observations.json",
+          "observed": {
+            "return": "1,-1,99"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "S03.3",
+      "domain": "From the same mark request exactly 1.",
+      "role": "Control",
+      "population": "new",
+      "statement": "Both return 1, reach EOF and reset to `c`.",
+      "basis": "The exact remaining distance fits in both arithmetic types.",
+      "falsifier": "A different result, exception phase or post-state on either side.",
+      "control": "S03.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "1,-1,99"
+        },
+        "fix": {
+          "return": "1,-1,99"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261215-095516-pr-commons-io-932-22-review-7137aeef/observations.json",
+          "observed": {
+            "return": "1,-1,99"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261215-095516-pr-commons-io-932-22-review-7137aeef/observations.json",
+          "observed": {
+            "return": "1,-1,99"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "S03.4",
+      "domain": "Back the reader with `StringBuilder(\"abc\")`. After marking at index 2 shrink it to length 1, request the maximum skip, then restore `bc` and read.",
+      "role": "Challenge",
+      "population": "new",
+      "statement": "Both return 0 while the cursor lies beyond the current end. After regrowth the next character is `c`.",
+      "basis": "Changing the backing length does not move the saved cursor. Regrowth makes its position observable.",
+      "falsifier": "A different result, exception phase or post-state on either side.",
+      "control": "S03.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted preservation",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "0,99"
+        },
+        "fix": {
+          "return": "0,99"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261215-095516-pr-commons-io-932-22-review-7137aeef/observations.json",
+          "observed": {
+            "return": "0,99"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261215-095516-pr-commons-io-932-22-review-7137aeef/observations.json",
+          "observed": {
+            "return": "0,99"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    }
+  ],
+  "primaryOutcome": "covered",
+  "evidenceClasses": {
+    "finite original JVM": 4
+  },
+  "pairedProductProofs": 0,
+  "environmentAdmission": {
+    "eligible": [
+      "S03.1",
+      "S03.2",
+      "S03.3",
+      "S03.4"
+    ],
+    "blocked": {},
+    "prepared": {
+      "compile": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "21.0.13+9-LTS",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "93a5f95eb8195d6df9e6cdd9fe97c78cf2312ea58e67e01d7d002031da6ca098",
+        "jobReceiptSha256": "491f8104fc68387df15e2a663857a9bdaa273e5a49f886b58e6ee7e55fc41b30",
+        "revisions": {
+          "parent": "841736875c179084964a688753c3857003e709a1",
+          "fix": "8b35938f980905e35a0f5274d0afaf5f2d5e2bd9"
+        }
+      },
+      "observation": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "21.0.13+9-LTS",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "93a5f95eb8195d6df9e6cdd9fe97c78cf2312ea58e67e01d7d002031da6ca098",
+        "jobReceiptSha256": "491f8104fc68387df15e2a663857a9bdaa273e5a49f886b58e6ee7e55fc41b30",
+        "revisions": {
+          "parent": "841736875c179084964a688753c3857003e709a1",
+          "fix": "8b35938f980905e35a0f5274d0afaf5f2d5e2bd9"
+        }
+      },
+      "checker": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "21.0.13+9-LTS",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "93a5f95eb8195d6df9e6cdd9fe97c78cf2312ea58e67e01d7d002031da6ca098",
+        "jobReceiptSha256": "491f8104fc68387df15e2a663857a9bdaa273e5a49f886b58e6ee7e55fc41b30",
+        "revisions": {
+          "parent": "841736875c179084964a688753c3857003e709a1",
+          "fix": "8b35938f980905e35a0f5274d0afaf5f2d5e2bd9"
+        }
+      }
+    },
+    "roleStops": {}
+  },
+  "limitation": "The evidence covers the registered inputs and environments.",
+  "findings": []
+}
