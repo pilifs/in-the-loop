@@ -3,6 +3,8 @@
 Only Claude Code, Codex and Antigravity are available for queue dispatch. The
 OpenCode and Pi workers use a local fixture provider. They have no live
 billing profiles and cannot replace a missing client in an existing binding.
+The [terminal recording proposal](../../docs/opencode-pi-terminal-recording.md)
+describes a separate decision. No terminal recorder is installed by these workers.
 
 ## Run an isolated worker
 

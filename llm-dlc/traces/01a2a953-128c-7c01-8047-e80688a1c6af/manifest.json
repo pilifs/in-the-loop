@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T18:33:55.359Z",
-  "ended": "2026-12-25T18:30:50.127Z",
-  "duration_seconds": 86215,
+  "ended": "2026-12-25T18:32:08.252Z",
+  "duration_seconds": 86293,
   "stats": {
     "turns": 20,
-    "api_calls": 1195,
-    "tool_calls": 2362,
+    "api_calls": 1204,
+    "tool_calls": 2384,
     "tool_errors": 44,
     "compactions": 2,
     "peak_context_tokens": 550633,
     "usage": {
-      "input_tokens": 2431437,
-      "output_tokens": 459717,
-      "cache_read_input_tokens": 337466168,
+      "input_tokens": 2435994,
+      "output_tokens": 461632,
+      "cache_read_input_tokens": 341129113,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1169,
-    "Bash": 1066,
-    "apply_patch": 122,
+    "exec": 1178,
+    "Bash": 1078,
+    "apply_patch": 123,
     "send_message_to_user_async": 3,
     "request_user_input_async": 2
   },
@@ -110,24 +110,24 @@
     {
       "index": 2,
       "started": "2026-12-25T16:16:19.431Z",
-      "ended": "2026-12-25T18:30:50.127Z",
+      "ended": "2026-12-25T18:32:08.252Z",
       "turns": 4,
-      "api_calls": 306,
+      "api_calls": 315,
       "usage": {
-        "input_tokens": 720173,
-        "output_tokens": 106787,
-        "cache_read_input_tokens": 71105851,
+        "input_tokens": 724730,
+        "output_tokens": 108702,
+        "cache_read_input_tokens": 74768796,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 405402
+      "peak_context_tokens": 409871
     }
   ],
   "log": {
-    "sha256": "6d3499c36d308364ffc2b582940bdb62a31f9882b1d75bbea82968b0e017995e",
-    "bytes": 16244333,
-    "lines": 9859,
+    "sha256": "44466dc7bc6ded3b7eacaf9caf0212302df8a005b5ead51e8f3dc438ca184fe6",
+    "bytes": 16376103,
+    "lines": 9940,
     "gzip_bytes": null,
-    "cutId": "640c372e2c72f260162f1d206b8b55ca36f450fe117ecd9482bfbc7279e24278",
+    "cutId": "df6b0ab9bed3bdb22f481cf9afbc27e5b023fdb4094ac5e4d71ff2e70c6a020a",
     "generation": 1,
     "stream": "01a2a953-128c-7c01-8047-e80688a1c6af"
   },
@@ -444,6 +444,14 @@
       "summary": "Keep sequential commands and failed results in one offline turn",
       "body": "Authorize the same fixed inspection separately for each verified OpenCode or Pi call. Keep a running prefix per call, preserve each result, and reject an unmatched or reused call. Allow an explicit ok,fail inspection sequence in the offline fixture. The original one-job continuity check remains strict.\n\nBoth scripted clients completed two commands, resumed and recorded a failed second command through six checkpoints. Quick run 7e4f866ceab2436d87074ec0cc74aca6 passed 1729 tests and 192 replays. The new tests checked independent restore, redaction and cumulative usage. Lint and guide checks passed. No real clients, slow suites or installs.",
       "log_sha256": "6d3499c36d308364ffc2b582940bdb62a31f9882b1d75bbea82968b0e017995e"
+    },
+    {
+      "change_id": "pqlzvnmmyyvrtoulyolwnxltrsoytrrt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Describe the decision on ordinary terminal recording",
+      "body": "Describe consent, per-profile settings, worktree isolation and opt-out for a future OpenCode plugin and Pi extension. Keep installation, configuration changes and implementation outside the offline work.\n\nAll 192 guides passed the link check. Run 664b3fea6a87404ba0d456bcfbba1ca1 passed 28 quick tests and 192 replays. No client was started or installed.",
+      "log_sha256": "44466dc7bc6ded3b7eacaf9caf0212302df8a005b5ead51e8f3dc438ca184fe6"
     }
   ],
   "logs": {
@@ -759,6 +767,15 @@
       "lines": 9859,
       "gzip_bytes": null,
       "cutId": "640c372e2c72f260162f1d206b8b55ca36f450fe117ecd9482bfbc7279e24278",
+      "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
+      "generation": 1
+    },
+    "44466dc7bc6ded3b7eacaf9caf0212302df8a005b5ead51e8f3dc438ca184fe6": {
+      "url": null,
+      "bytes": 16376103,
+      "lines": 9940,
+      "gzip_bytes": null,
+      "cutId": "df6b0ab9bed3bdb22f481cf9afbc27e5b023fdb4094ac5e4d71ff2e70c6a020a",
       "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
       "generation": 1
     }
