@@ -393,8 +393,9 @@ class Conversation(unittest.TestCase):
         scripted.execute(dict(id="msg_c", text=""), True)
         compacted = scripted.snapshot()["messages"]
         self.assertEqual(compacted[-2].get("metadata", {}).get("keepID"), "msg_two")
+        # The summary covers the kept exchange too. OpenCode leaves it out only if the request would not fit.
         self.assertIn("reply-output-inspect-older", str(requests[-1]))
-        self.assertNotIn("latest", str(requests[-1]))
+        self.assertIn("reply-output-inspect-latest", str(requests[-1]))
         scripted.execute(dict(id="msg_three", text="resume"), False)
         request = str(requests[-2])
         saved = scripted.snapshot()["messages"]
@@ -408,7 +409,7 @@ class Conversation(unittest.TestCase):
             self.assertNotIn("older", content)
         scripted.execute(dict(id="msg_c2"), True)
         self.assertIn("reply-output-inspect-latest", str(requests[-1]))
-        self.assertNotIn("resume", str(requests[-1]))
+        self.assertIn("reply-output-inspect-resume", str(requests[-1]))
         scripted.execute(dict(id="msg_four", text="next"), False)
         self.assertIn("reply-output-inspect-resume", str(requests[-2]))
         self.assertNotIn("latest", str(requests[-2]))

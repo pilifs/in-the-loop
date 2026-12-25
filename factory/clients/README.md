@@ -118,10 +118,10 @@ change the answer for an earlier checkpoint.
   Replay also returns the messages that OpenCode keeps beside a summary.
   For the small exchanges in the scripted client, a single turn is
   summarized in full. With two or more turns, `metadata.keepID` identifies
-  the newest user message. The client summarizes the earlier work and
-  includes the retained prompt, shell command, result and reply beside the
-  summary when it reopens the session. This fixture covers exchanges that
-  fit the retention budget.
+  the newest user message. As in the pinned release, the summary covers the
+  whole conversation. The client includes the retained prompt, shell command,
+  result and reply beside the summary when it reopens the session. This
+  fixture covers exchanges that fit the retention budget.
 - [Pi](../../llm-dlc/tools/pi_transcript.py) keeps the native file as its
   source. Each checkpoint records the exact byte range that agreed with
   RPC and the selected leaf. Replay follows parents, branch summaries,
@@ -206,8 +206,10 @@ The linked summaries retain counts and the original report digests.
   completed two turns and replayed four checkpoints. The local provider
   refused Pi's second request during compaction. The third turn did not run.
   The fixture in `efd49ebf3e4b` handles the earlier history and the start
-  of the latest turn separately, and refuses an unfinished pair. The stock
-  Pi release has yet to run with that change.
+  of the latest turn separately, and refuses an unfinished pair.
+- [Pi 1.11.0 on `ead6aa8ffb56`](../../verification/experiments/harness-continuity/pi-worker-ead6aa8ffb56.json),
+  which contains that change, completed compaction and a third turn. All
+  seven checkpoints replayed.
 
 The release checks did not exercise `workspace-write`, cancellation or
 `reconcile`.

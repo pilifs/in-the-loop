@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T18:46:08.169Z",
-  "ended": "2026-12-25T01:57:52.480Z",
-  "duration_seconds": 25904,
+  "ended": "2026-12-25T03:53:11.222Z",
+  "duration_seconds": 32823,
   "stats": {
-    "turns": 24,
-    "api_calls": 265,
-    "tool_calls": 413,
-    "tool_errors": 3,
+    "turns": 26,
+    "api_calls": 279,
+    "tool_calls": 433,
+    "tool_errors": 4,
     "compactions": 2,
     "peak_context_tokens": 495607,
     "usage": {
-      "input_tokens": 586,
-      "output_tokens": 358965,
-      "cache_read_input_tokens": 76153570,
-      "cache_creation_input_tokens": 1583671
+      "input_tokens": 618,
+      "output_tokens": 374186,
+      "cache_read_input_tokens": 81243899,
+      "cache_creation_input_tokens": 1978567
     }
   },
   "tools": {
-    "Bash": 401,
+    "Bash": 421,
     "CronCreate": 3,
     "CronDelete": 3,
     "TaskStop": 2,
@@ -72,24 +72,24 @@
     {
       "index": 2,
       "started": "2026-12-25T01:00:46.260Z",
-      "ended": "2026-12-25T01:57:52.480Z",
-      "turns": 8,
-      "api_calls": 60,
+      "ended": "2026-12-25T03:53:11.222Z",
+      "turns": 10,
+      "api_calls": 74,
       "usage": {
-        "input_tokens": 130,
-        "output_tokens": 94445,
-        "cache_read_input_tokens": 14419433,
-        "cache_creation_input_tokens": 350748
+        "input_tokens": 162,
+        "output_tokens": 109666,
+        "cache_read_input_tokens": 19509762,
+        "cache_creation_input_tokens": 745644
       },
-      "peak_context_tokens": 372299
+      "peak_context_tokens": 412191
     }
   ],
   "log": {
-    "sha256": "65a3614612e675e720645d3347c47722db670e51cbde7717ed29c1bdee91aff5",
-    "bytes": 3654024,
-    "lines": 3252,
+    "sha256": "122b7b91f403c41554f97b1237ef1c2fd2daea8bf79f703b1b380476f837c2b0",
+    "bytes": 3797351,
+    "lines": 3409,
     "gzip_bytes": null,
-    "cutId": "3ee0b3a561db3909e668f255a34e25893a85da3b64d974f0f84f5926c0aaf6eb",
+    "cutId": "829ced63890119b239e422e4d0634c6fdb9e16c5162a8b1ffc0d818fd3cbffff",
     "generation": 1,
     "stream": "76a8c58f-df10-4c50-83a0-5f793297776b"
   },
@@ -254,6 +254,14 @@
       "summary": "Answer both requests of one Pi compaction in the offline fixture",
       "body": "Pi 1.11.0 sums up a conversation in two requests when something precedes the latest turn. The first covers the earlier turns, the second the start of the latest one. The local model accepted one compaction request and refused the second, so an offline check with two turns before the compaction stopped there. A second compaction later in a conversation would have stopped too. Earlier checks had a single turn, which needs one request.\n\nThe local model now answers the history request and waits for the one with the latest turn, which must still carry the tool evidence. Only Pi may ask twice, and an unfinished pair fails the attempt. The scripted Pi sends the same two requests, and both lifecycles compact a second time.\n\nThe stock OpenCode 2.6.7 passed that check on the parent revision, with seven transcript checkpoints and the exchange it kept beside the summary. The stock Pi 1.11.0 passed both turns with four checkpoints, stopped at the compaction and has not run with this fix. The scripted Pi lifecycle and the new test failed before it. The quick tests, 163 replays, both scripted lifecycles and trials, the test lint and the guide links passed. The remaining slow tests were not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "65a3614612e675e720645d3347c47722db670e51cbde7717ed29c1bdee91aff5"
+    },
+    {
+      "change_id": "yowssqyzurlskttmkxvxytztqxuxsunr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Summarize the whole conversation in the scripted OpenCode",
+      "body": "The scripted OpenCode left the exchange it keeps beside a summary out of the summary request. OpenCode 2.6.7 sends the whole conversation and leaves that exchange out only if the request would not fit. The scripted client, its test and the guide now follow the pinned source.\n\nThe stock Pi 1.11.0 passed the offline check with two turns before the compaction on ead6aa8ffb56. All seven transcript checkpoints replayed, and the saved summary has both of Pi's parts. The condensed report and the guide record it.\n\nThe corrected test failed before the fix. The quick tests, 163 replays, both scripted lifecycles and trials, the test lint and the guide links passed. The remaining slow tests were not run, and neither stock client has run on this revision. It changes no file that Pi uses.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "122b7b91f403c41554f97b1237ef1c2fd2daea8bf79f703b1b380476f837c2b0"
     }
   ],
   "logs": {
@@ -389,6 +397,15 @@
       "lines": 3252,
       "gzip_bytes": null,
       "cutId": "3ee0b3a561db3909e668f255a34e25893a85da3b64d974f0f84f5926c0aaf6eb",
+      "stream": "76a8c58f-df10-4c50-83a0-5f793297776b",
+      "generation": 1
+    },
+    "122b7b91f403c41554f97b1237ef1c2fd2daea8bf79f703b1b380476f837c2b0": {
+      "url": null,
+      "bytes": 3797351,
+      "lines": 3409,
+      "gzip_bytes": null,
+      "cutId": "829ced63890119b239e422e4d0634c6fdb9e16c5162a8b1ffc0d818fd3cbffff",
       "stream": "76a8c58f-df10-4c50-83a0-5f793297776b",
       "generation": 1
     }

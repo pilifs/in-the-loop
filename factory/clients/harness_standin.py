@@ -194,7 +194,7 @@ def save(session):
 
 
 def opencode_context(history, compact):
-    """Rebuild the small fixture window and split off the newest exchange when summarizing."""
+    """Rebuild the small fixture window and name the exchange that a summary keeps beside it."""
     boundary = next((i for i in reversed(range(len(history))) if history[i]["type"] == "compaction"), None)
     messages = []
     active = history
@@ -209,14 +209,14 @@ def opencode_context(history, compact):
             require(start is not None and history[start]["type"] == "user", "missing retained fixture exchange")
             active = history[start:boundary] + active
 
-    # The fixture exchanges fit the stock client's retention budget. Leave
-    # one exchange out of the summary only when there is older work to summarize.
+    # The fixture exchanges fit the stock client's retention budget. It keeps the
+    # newest one only when there is older work, and still sends the whole
+    # conversation to be summarized (deliver in core/src/session/compaction.ts).
     keep = None
     if compact:
         inputs = [i for i, row in enumerate(active) if row["type"] == "user"]
         if len(inputs) > 1:
             keep = active[inputs[-1]]["id"]
-            active = active[:inputs[-1]]
     for row in active:
         if row["type"] == "user":
             messages.append(dict(role="user", content=row["text"]))
