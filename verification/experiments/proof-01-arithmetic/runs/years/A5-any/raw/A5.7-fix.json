@@ -1,0 +1,198 @@
+[
+  {
+    "wire_version": 1,
+    "verdict": "verified",
+    "target": "Any#weeks(long, long, int, int)",
+    "domain": "a: long × b: long × from: int × to: int",
+    "assume": "a >= -365243219162L && a <= 365241780471L && b >= -365243219162L && b <= 365241780471L && from >= -64800 && from <= 64800 && to >= -64800 && to <= 64800",
+    "assert": "result",
+    "throws": [],
+    "throws_checked": [],
+    "counterexample": null,
+    "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over a: long × b: long × from: int × to: int in 10.7 s; loops unwound 32 times with unwinding assertions",
+    "problem": null,
+    "statement": "/tmp/proof-01-ag948ciq/fix/tmp/jvmcontract-property-175-1798200187684695172-0/harness/PropertyHarness.java",
+    "findings": [],
+    "output": "✓ Any#weeks(long, long, int, int) satisfies `result` on every input where a >= -365243219162L && a <= 365241780471L && b >= -365243219162L && b <= 365241780471L && from >= -64800 && from <= 64800 && to >= -64800 && to <= 64800 (jvmcontract's own checker (CaDiCaL): 1 properties proved over a: long × b: long × from: int × to: int in 10.7 s; loops unwound 32 times with unwinding assertions)\n  not vacuous: weeks(a=7, b=7, from=20, to=20) reaches the calls\n",
+    "work": "/tmp/proof-01-ag948ciq/fix/tmp/jvmcontract-property-175-1798200187684695172-0",
+    "search": {
+      "engine": "native",
+      "checker": "jvmcontract's own checker (CaDiCaL)",
+      "seconds": 10.717204177,
+      "properties": 1,
+      "unwind": 32,
+      "max_array_length": 16,
+      "stage": null,
+      "native": {
+        "paths": 104,
+        "merges": 98,
+        "solver_calls": 60,
+        "conflicts": 54881,
+        "calls_drawn": 8,
+        "cycles": [
+          146097,
+          146097
+        ],
+        "solving_seconds": 3.995024794,
+        "gates_evaluated": 576856,
+        "evaluating_seconds": 6.3147286760000005,
+        "divisions": 39,
+        "divisions_built": 17,
+        "multiplications": 0,
+        "multiplications_built": 0,
+        "quotients": 126,
+        "variables": 55525,
+        "clauses": 189323,
+        "seconds": 10.698675238,
+        "loading_seconds": 0.004317507,
+        "decoding_seconds": 0.002674073,
+        "encoding_seconds": 0.12945605100000002,
+        "witness_seconds": 0.0
+      },
+      "gap_mode": "strict",
+      "deadline_seconds": 120.0,
+      "runs": [
+        {
+          "checker": "native",
+          "purpose": "proof",
+          "stage": null,
+          "budget_seconds": 120.0,
+          "seconds": 10.699,
+          "ended": "verified",
+          "ending": "verified",
+          "phases": {
+            "loading": 0.004,
+            "lowering": 0.003,
+            "symbolic": 6.567,
+            "encoding": 0.129,
+            "solving": 3.995,
+            "trace": 0.0,
+            "other": 0.0
+          },
+          "formula": {
+            "variables": 55525,
+            "clauses": 189323
+          }
+        },
+        {
+          "checker": "native",
+          "purpose": "probe",
+          "stage": null,
+          "budget_seconds": 109.283,
+          "seconds": 0.005,
+          "ended": "violation",
+          "ending": "counterexample",
+          "phases": {
+            "loading": 0.0,
+            "lowering": 0.0,
+            "symbolic": 0.005,
+            "encoding": 0.0,
+            "solving": 0.0,
+            "trace": 0.0,
+            "other": 0.0
+          },
+          "formula": {
+            "variables": 860,
+            "clauses": 2002
+          }
+        }
+      ],
+      "phases": {
+        "seconds": 10.742,
+        "setup": 0.0,
+        "harness": 0.0,
+        "gaps": 0.0,
+        "contracts": 0.0,
+        "runs": 10.704,
+        "replay": 0.0,
+        "jvm": 0.0,
+        "other": 0.038
+      }
+    },
+    "stated": {
+      "kind": "property",
+      "domain": {
+        "parameters": [
+          {
+            "name": "a",
+            "type": "long",
+            "kind": "primitive",
+            "null": false
+          },
+          {
+            "name": "b",
+            "type": "long",
+            "kind": "primitive",
+            "null": false
+          },
+          {
+            "name": "from",
+            "type": "int",
+            "kind": "primitive",
+            "null": false
+          },
+          {
+            "name": "to",
+            "type": "int",
+            "kind": "primitive",
+            "null": false
+          }
+        ],
+        "shared_arrays": false,
+        "text": "a: long × b: long × from: int × to: int"
+      },
+      "assumptions": [
+        {
+          "kind": "precondition",
+          "text": "a >= -365243219162L && a <= 365241780471L && b >= -365243219162L && b <= 365241780471L && from >= -64800 && from <= 64800 && to >= -64800 && to <= 64800",
+          "basis": "stated"
+        },
+        {
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+          "basis": "engine"
+        }
+      ],
+      "observations": {
+        "result": "the result and the parameters, against result",
+        "exceptions": "none may be thrown"
+      },
+      "bounds": {
+        "unwind": 32,
+        "max_array_length": null,
+        "complete": true
+      },
+      "models": {
+        "used": true,
+        "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
+        "classes": 40,
+        "jdk": "21.0.13"
+      },
+      "checker": {
+        "engine": "native",
+        "name": "jvmcontract's own checker (CaDiCaL)",
+        "solver": "CaDiCaL 1.9.5 (bundled)",
+        "fallback": null,
+        "sat": {
+          "solver": "CaDiCaL",
+          "version": "1.9.5",
+          "source": "bundled by the Rust crate cadical 0.1.16",
+          "configuration": [
+            "CaDiCaL's default options",
+            "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
+            "the run's deadline through CaDiCaL's terminate callback",
+            "native per-call conflict limits, with deterministic termination polls for scheduling"
+          ]
+        }
+      },
+      "gap_mode": "strict",
+      "confirmation": null,
+      "vacuity": {
+        "status": "non-vacuous",
+        "basis": "probe",
+        "text": "Some input in the domain reaches the calls: the tool's own checker found weeks(a=7, b=7, from=20, to=20).",
+        "witness": "weeks(a=7, b=7, from=20, to=20)"
+      }
+    }
+  }
+]
