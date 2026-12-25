@@ -48646,6 +48646,14 @@
       "summary": "Let prune_workspaces.py start by its old name",
       "body": "The tool imports the engine package, but a start as llm-dlc/tools/prune_workspaces.py finds only factory on the path. It stopped with ModuleNotFoundError before it read anything, so nothing was ever deleted. It now adds the checkout's root to the path first.\n\nVerified: all 27 tests of test_prune_workspaces.py pass, and the command itself lists workspaces again.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "edfa96fcacabb82f9a2dbf55c2a7b913fbb9bca8fdf83adbcfb9820c95ea2e46"
+    },
+    {
+      "change_id": "lmsxsrxplnstkztomvqyvwnuyqmpqxwp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Number the findings the landing brought",
+      "body": "A finding is written under a provisional id and numbered on the line, where one writer works at a time, so that two sessions never take the same number (llm-dlc/tools/finding_numbers.py): VF-NEW-older-layout-answers-recheck is VF-158. The ids were rewritten in 1 file(s), and verification/finding-ids.json records each, for the commit messages and logs that keep the provisional id.",
+      "log_sha256": "edfa96fcacabb82f9a2dbf55c2a7b913fbb9bca8fdf83adbcfb9820c95ea2e46"
     }
   ],
   "logs": {
