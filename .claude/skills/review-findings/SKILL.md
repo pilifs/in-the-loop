@@ -14,6 +14,8 @@ before claim checks and scanning, so report those as unchecked.
 After blockers, look at `python3 factory redaction list --due` and `python3 factory redaction show R12`.
 Mention stale or incomplete coverage. Offer `python3 llm-dlc/tools/sync.py review refresh` to the user.
 Leave the first refresh and private inspection to them. A masked marker alone needs no approval.
+For reminders the person may use `sync.py review snooze`, `seen`, `reopen` or `undo` in private.
+Leave hold history, preview and restore to them too. Never use a reminder to settle a disclosure question.
 
 There are two things to go through, and they are not alike:
 

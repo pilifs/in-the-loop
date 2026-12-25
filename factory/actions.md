@@ -51,9 +51,10 @@ An action changes something: a file, a store, a process or something outside thi
 | Record the judgments that landed with a case | `llm-dlc/tools/judged_results.py` `recorded` | decisions file | copied |
 | Mark a judgment as complete | `llm-dlc/tools/judged_results.py` `judge` | the case's file | missing |
 | Hold a possible security problem | `llm-dlc/tools/held_results.py` `add` | private file | missing |
-| Clear or keep a held case | `llm-dlc/tools/held_results.py` `decide` | private file | missing |
+| Clear, keep or restore a hold policy | `llm-dlc/tools/held_policy.py` `apply` | authoritative private hold and setting history | missing |
 | Save the local hold comparison for the writer line | `llm-dlc/tools/hold_impact.py` `_read` | private counts | missing |
 | Refresh the local review inventory | `llm-dlc/tools/review_index.py` `replace` | private SQLite file | missing |
+| Schedule, acknowledge, reopen or undo a review group | `llm-dlc/tools/review_attention.py` `apply` | private action history | missing |
 | Ask for a review | `llm-dlc/tools/writer_reviews.py` `register` | ledger | copied |
 | Let review evidence wait, or block it | `llm-dlc/tools/writer_reviews.py` `intake` | ledger | in part |
 

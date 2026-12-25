@@ -46,6 +46,13 @@ markers. Filter the inventory with `--kind`, `--state`, `--due` and `--limit`. H
 `python3 factory redaction show R12` also accepts a unique marker ID. It reports the last observation,
 policy at refresh and known delivery separately. [Scope and recovery](../llm-dlc/loops/itl-redaction-implementation-brief-results.md).
 
+For personal review reminders use `python3 llm-dlc/tools/sync.py review snooze R12 R31 --until 2027-01-08`
+with a future UTC date. The same command accepts `seen R12`, `reopen R12` and `undo A17`. Inspect the whole
+preview before confirming. The action number opens a way back even after a restart. `retry A17` checks a
+receipt without repeating the action. A stale item stops the group. Errors and holds stay visible.
+An older workspace's unchecked warnings have a separate count. Find them with `list --all --state check`.
+Hold decisions have their own [private preview and history](../llm-dlc/finding-confirmation.md#before-the-next-push).
+
 For evidence about who ran a commit command, use [`itl why REV --origins`](../engine/cli/README.md#find-the-command-that-made-a-commit).
 The writer asks the installed `itl events origin` once, before preparing the selected files. This can flush one batch of
 queued hook events through the caller's own tool start. If the command is unavailable, too old or takes more than two

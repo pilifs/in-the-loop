@@ -8,6 +8,8 @@ ends up in that agent's log.
     python3 llm-dlc/tools/held_results.py show                  what waits
     python3 llm-dlc/tools/held_results.py show H1               who saw it, and after Enter why it waits
     python3 llm-dlc/tools/held_results.py show H1 --impact      also show affected paths and records locally
+    python3 llm-dlc/tools/held_results.py history H1            private record of earlier settings
+    python3 llm-dlc/tools/held_results.py restore H1 CHANGE     preview the settings immediately before CHANGE
     python3 llm-dlc/tools/held_results.py clear H1 --why TEXT   it is no security problem: everything goes on
     python3 llm-dlc/tools/held_results.py keep H1 --why TEXT    it stays on this machine, and so do its sessions' logs
 
@@ -364,7 +366,11 @@ def before_a_job(root, case, plan) -> list[str]:
 @reasons
 def before_an_upload(root, session) -> list[str]:
     """Why this session's log may not be uploaded now."""
-    rows = holds(root)
+    return upload_stops(holds(root), session)
+
+
+def upload_stops(rows, session):
+    """The public transfer gate for one snapshot of the decisions."""
     open_ = [row for row in rows if row["state"] == WAITS]
     kept = [row for row in rows if row["state"] == KEPT and session in row["sessions"]]
     return ([f"no session log is uploaded while a case waits for a person's look ({_named(open_)})"] if open_ else
@@ -474,7 +480,7 @@ def _write(folder: Path, row) -> dict:
 ADDITION = re.compile(r"\n\nAdded \d{4}-\d{2}-\d{2}T\S+ by [^\n]+:\n")
 
 
-def _update(previous, sessions, decision=None, more="", by=None):
+def _update(previous, sessions, more="", by=None):
     """Serialize decisions, new reporting sessions and what they add to the reason, so that none overwrites another. MORE goes into
     the reason itself: a workspace on older code takes a hold with a new field for damaged, and then stops everything."""
     folder = home() / previous["id"]
@@ -485,18 +491,16 @@ def _update(previous, sessions, decision=None, more="", by=None):
             if current["repository"] != previous["repository"] or current["case"] != previous["case"]:
                 raise ValueError("changed hold")
             added = False
-            if decision:
-                current.update(decision)
-            elif current["state"] == CLEARED:
+            if current["state"] == CLEARED:
                 return current
             elif more and more not in ADDITION.split(current["why"]):
                 current["why"] += f"\n\nAdded {now()} by {by}:\n{more}"
                 added = True
-            if decision or added or not set(sessions).issubset(current["sessions"]):
+            if added or not set(sessions).issubset(current["sessions"]):
                 current["sessions"] = sorted({*current["sessions"], *sessions})
                 _write(folder, current)
             # Only the locked read tells which caller added it. Keep the reply flag out of the shared record.
-            return current if decision else {**current, "added": added}
+            return {**current, "added": added}
     except (OSError, ValueError, TypeError):
         raise Problem(f"cannot update {previous['id']}. Ask a person to check the held results") from None
 
@@ -572,13 +576,12 @@ def decide(root, ident, state, why, sessions=(), may_go=()) -> dict:
     files or folders of a kept case that may leave all the same."""
     if not person.at_terminal():
         raise Problem("only a person at their own terminal decides this")
+    import held_policy
+    if state not in (KEPT, CLEARED):
+        raise Problem("use restore to return to waiting")
     row = _find(root, ident)
-    if not why.strip():
-        raise Problem("say why, for your own record. It stays on this machine")
-    parts = [os.path.normpath(part.removeprefix(row["case"] + "/")) for part in may_go]
-    if any(part.startswith(("/", "..")) or part == "." for part in parts):
-        raise Problem("name files or folders inside the case, such as runs")
-    return _update(row, sessions, {"state": state, "decided": {"at": now(), "by": person.actor(), "why": why.strip(), **({"mayGo": sorted(set(parts))} if parts else {})}})
+    after, expected = held_policy.choose(row, state, sessions, may_go)
+    return held_policy.apply(row, after, expected, why)[1]
 
 
 def described(row) -> list[str]:
@@ -632,16 +635,19 @@ def show(row, impact=()) -> int:
 
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("action", choices=("show", "clear", "keep"))
+    parser.add_argument("action", choices=("show", "clear", "keep", "history", "restore"))
     parser.add_argument("id", nargs="?")
+    parser.add_argument("change", nargs="?", help="restore: applied change number from history")
     parser.add_argument("--impact", action="store_true", help="show ID: include private local checkpoint details")
-    parser.add_argument("--why", default="")
+    parser.add_argument("--why", default="", help="keep or clear: private reason. Omit to enter privately after the preview")
     parser.add_argument("--session", action="append", default=[], help="keep: another session that saw it, such as the reviewer's or the watcher's")
     parser.add_argument("--may-go", action="append", default=[], metavar="PATH", help="keep: a file or folder of the case that may be published all the same")
     args = parser.parse_args(argv)
     try:
         if not person.at_terminal():
             raise Problem("only a person at their own terminal can do this")
+        if (args.action == "restore") != bool(args.change):
+            raise Problem("only restore takes a change number, as in restore H7 CHANGE")
         if args.impact:
             if args.action != "show" or not args.id:
                 raise Problem("--impact requires show and a hold number")
@@ -659,17 +665,12 @@ def main(argv=None) -> int:
             print("\n".join(f"{row['id']}  {row['at']}  {row['case']}" for row in waiting(ROOT)) or "nothing waits")
         elif not args.id:
             raise Problem(f"say which one, as in {TOOL} {args.action} H1 --why TEXT")
-        elif args.action == "clear":
-            row = decide(ROOT, args.id, CLEARED, args.why)
-            print(f"{row['id']} is cleared. Its case can land, and logs are uploaded again as before.")
         else:
-            row = decide(ROOT, args.id, KEPT, args.why, args.session, args.may_go)
-            print(f"{row['id']} stays private: its case can't land or be pushed, and these sessions' logs are never uploaded:")
-            print("\n".join(f"  {name}" for name in row["sessions"]) or "  none")
-            print("Name the others that saw it with --session: the reviewer's and the watcher's, for example.")
-            if not row["decided"].get("mayGo"):
-                print("The line holds what its jobs measured as soon as they have finished, and then no push goes out. Look at the case's runs folder. "
-                      "If it may be published, decide again with --may-go runs.")
+            import held_policy
+            return held_policy.command(ROOT, args)
+    except (KeyboardInterrupt, EOFError):
+        print("Interrupted. Check history before trying again.", file=sys.stderr)
+        return 1
     except Problem as error:
         print(error, file=sys.stderr)
         return 1

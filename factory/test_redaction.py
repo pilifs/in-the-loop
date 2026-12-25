@@ -198,3 +198,35 @@ class Comparison(unittest.TestCase):
                 db.commit()
                 self.ask("impact", code=code)
         self.assertEqual(self.ask("list", "--json")["checkpoint"]["state"], "covered")
+
+    @cost("tool")
+    def test_a_person_sees_pending_uploads_and_only_fully_released_job_records(self):
+        from held_policy import choose, preview
+
+        item = self.paths["H1"]
+        tip = self.commit({self.log: json.dumps({"id": "synthetic-job", "outputs": [{"path": item + "/a"}]})}, self.base)
+        self.git("update-ref", LINE, tip)
+        self.hold("H1", held.KEPT, ["participant"])
+        ledger = self.root / ".git/itl-writer-v1/events.sqlite"
+        ledger.parent.mkdir()
+        with contextlib.closing(sqlite3.connect(ledger)) as db:
+            db.executescript("""
+                CREATE TABLE events(seq INTEGER PRIMARY KEY, id TEXT, kind TEXT, payload TEXT);
+                CREATE TABLE deliveries(event TEXT, consumer TEXT, state TEXT);
+                INSERT INTO deliveries VALUES('X','public-transfer','pending'),('Y','public-transfer','done');
+            """)
+            db.executemany("INSERT INTO events(id,kind,payload) VALUES (?,?,?)",
+                           [(i, "PublicTransferRequested", json.dumps({"session": "participant"})) for i in "XY"])
+            db.commit()
+        with mock.patch.object(held.person, "at_terminal", return_value=True):
+            row = held._find(self.root, "H1")
+            proposed, _ = choose(row, held.CLEARED)
+            with contextlib.redirect_stdout(out := io.StringIO()):
+                preview(self.root, row, proposed)
+            self.assertIn("Newly permitted by holds  1", out.getvalue())
+            self.assertIn(self.log, out.getvalue())
+            self.hold("H2", held.KEPT, ["participant"])
+            with contextlib.redirect_stdout(out := io.StringIO()):
+                preview(self.root, row, proposed)
+            self.assertIn("Newly permitted by holds  0", out.getvalue())
+        self.assertEqual(held._find(self.root, "H1"), row)

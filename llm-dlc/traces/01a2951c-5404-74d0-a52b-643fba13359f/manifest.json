@@ -1997,6 +1997,30 @@
       "log_sha256": "7c6ced43c8aff22e7f8312acc3e6d53e2524a8cc396610ee373b1b9831249963"
     },
     {
+      "change_id": "ppmurtsswlwmzxpukvsxmllsostorssr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Make private review reminders and batch decisions reversible",
+      "body": "Preview exact versions outside the lock. Confirm a whole group atomically, retain receipts for retries and append inverse actions for undo and redo. New risks can interrupt reminders while hold and error blockers remain visible. Serialize first-time initialization of the private inventory.\n\nVerified on stand-ins with concurrent confirmations, rollback between members, a stale batch, a restored backup, a second workspace and the quick run of 1,761 tests and 192 replays. No live policy changes or slow tests.",
+      "log_sha256": "f25107ef60beec11ddc451c38cbb70475bd154ba131e12c833ffe7637dc86e41"
+    },
+    {
+      "change_id": "ryyznrmuwylquuzrkznspprukmxqolvn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Preview and restore private hold settings across interruptions",
+      "body": "Keep the hold document authoritative. Save the previous settings under the registration lock before replacement. Reconcile a cut against the document, make gaps visible and keep later participants and notes. The private preview checks released job records and pending uploads. Only changes in actual review signals interrupt attention.\n\nStand-ins covered both sides of replacement, an outside change, overlap, concurrency, retry and undo after a longer log. The quick run passed 1,759 tests and 192 replays. Lint and guide checks passed. Slow tests and live policy operations were excluded.",
+      "log_sha256": "44c549331e12e3ec3b00cbcd23354c4f31fb09dc19d5298fe90995fb48fb8cdd"
+    },
+    {
+      "change_id": "mnqypklltxmusnlwumkwosnsyzxtprow",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Cover review refusals and changing public transfer scope",
+      "body": "Check that a group needs an explicit yes, past reminders are refused and a later action prevents an old undo even when settings match. A waiting hold becoming kept can free unrelated uploads, so verify the effect again before confirmation.\n\nPassed the new focused cases and 55 quick tests in five targets plus 192 replays, with synthetic inputs only.",
+      "log_sha256": "95554426de54977427f17389bd9455cdaf2b0ab50bdd69482c6479f3fb4b3340"
+    },
+    {
       "change_id": "oqxnotxtkpmnrxlxmluoousywonyvtqt",
       "commit_id": null,
       "immutable": false,
@@ -2199,6 +2223,15 @@
       "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
       "generation": 1
     },
+    "238c9220a6f3b3fc072777df2ec15c5781e964b1cf6d3252176d38ed24f24f11": {
+      "bytes": 81186455,
+      "lines": 48700,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "ec7e34a50f5c94dc5a3d0aea3fb7565c5f11ca072015b55d623b29be4baa0637",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
     "23f2b5915525fa0896e4a8a6f116cbf5b64949fcca62f2f6542ed8c1c35112ce": {
       "bytes": 16163515,
       "lines": 9718,
@@ -2271,6 +2304,15 @@
       "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
       "generation": 1
     },
+    "2cd753c13c3656f0e22f6894886068d72b60be2738a7abf88f3ce5db6a49edbd": {
+      "bytes": 82350079,
+      "lines": 50003,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "bf41a79a753ef4202c4b38c7927596ec6a08605d647fece247802cc18d58bbcd",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
     "2d0d3f551ed000df98a47f3f6276dc5ea6e6e86455edf006f24ff1c2a7871ee1": {
       "bytes": 13547545,
       "lines": 8190,
@@ -2304,6 +2346,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "add9b859a2e4131af33031e95526cb3f27c542db0e8d0b352965eed5439419e3",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "344b8ccdc27bd1edf070d7b9a633a7bafbb27dad0645de9399aeebe3c6985588": {
+      "bytes": 80046704,
+      "lines": 47792,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "e742a1215f8a09b56659fb5afb75533e2f7c207d71b1e598984e52fe900aeda0",
       "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
       "generation": 1
     },
@@ -2394,6 +2445,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "24492df05267bef92220b875f9cde46eeb45eaa7934b3c392f687d6706a69c1d",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "44c549331e12e3ec3b00cbcd23354c4f31fb09dc19d5298fe90995fb48fb8cdd": {
+      "bytes": 81832939,
+      "lines": 49471,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "de06d16e0aed38e94164125fca7ad6a7c3fa8490902fdacba75eb479c27c2552",
       "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
       "generation": 1
     },
@@ -2829,6 +2889,15 @@
       "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
       "generation": 1
     },
+    "7c6ced43c8aff22e7f8312acc3e6d53e2524a8cc396610ee373b1b9831249963": {
+      "bytes": 81330942,
+      "lines": 48910,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "4b0014b3ed38d2d4be2cdc126cf4b53ea9495ec3eda2ab73f6cf31991990678e",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
     "7d28cb697e044ae4639a4d6759ac17d04bbe23dd06615b28243d021dcbf7b8d8": {
       "bytes": 5088981,
       "lines": 2739,
@@ -2952,6 +3021,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "25073db3206eefb0c6b871812b905643d313b2e4dd15e5a5441b0e641e1d082a",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "95554426de54977427f17389bd9455cdaf2b0ab50bdd69482c6479f3fb4b3340": {
+      "bytes": 82040554,
+      "lines": 49696,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "2efa1a109fd44ba44c1f8fbdbb43ff98c39644d2ab494fadda2e08c151c7b916",
       "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
       "generation": 1
     },
@@ -3558,6 +3636,15 @@
       "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
       "generation": 1
     },
+    "f25107ef60beec11ddc451c38cbb70475bd154ba131e12c833ffe7637dc86e41": {
+      "bytes": 81577646,
+      "lines": 49206,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "6b781d0cbb4d76ece214544f8a89ecdc91172dc222705b33cfb337f26a3b5618",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
     "f26581d3d79c9471e3332efacd77e89f1a148f61cb0cd408cc4f7e2d79844732": {
       "bytes": 5146491,
       "lines": 2783,
@@ -3636,42 +3723,6 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "69f1162c27f625ed9d3725e580a75d9727442c19c83d38d6abfc5bf5bf36e201",
-      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
-      "generation": 1
-    },
-    "344b8ccdc27bd1edf070d7b9a633a7bafbb27dad0645de9399aeebe3c6985588": {
-      "url": null,
-      "bytes": 80046704,
-      "lines": 47792,
-      "gzip_bytes": null,
-      "cutId": "e742a1215f8a09b56659fb5afb75533e2f7c207d71b1e598984e52fe900aeda0",
-      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
-      "generation": 1
-    },
-    "238c9220a6f3b3fc072777df2ec15c5781e964b1cf6d3252176d38ed24f24f11": {
-      "url": null,
-      "bytes": 81186455,
-      "lines": 48700,
-      "gzip_bytes": null,
-      "cutId": "ec7e34a50f5c94dc5a3d0aea3fb7565c5f11ca072015b55d623b29be4baa0637",
-      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
-      "generation": 1
-    },
-    "7c6ced43c8aff22e7f8312acc3e6d53e2524a8cc396610ee373b1b9831249963": {
-      "url": null,
-      "bytes": 81330942,
-      "lines": 48910,
-      "gzip_bytes": null,
-      "cutId": "4b0014b3ed38d2d4be2cdc126cf4b53ea9495ec3eda2ab73f6cf31991990678e",
-      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
-      "generation": 1
-    },
-    "2cd753c13c3656f0e22f6894886068d72b60be2738a7abf88f3ce5db6a49edbd": {
-      "url": null,
-      "bytes": 82350079,
-      "lines": 50003,
-      "gzip_bytes": null,
-      "cutId": "bf41a79a753ef4202c4b38c7927596ec6a08605d647fece247802cc18d58bbcd",
       "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
       "generation": 1
     }
