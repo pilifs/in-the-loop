@@ -2739,7 +2739,7 @@ def unrecorded_decisions(rev: str | None = None) -> dict[str, dict[str, dict]]:
 
 def cmd_decisions(args: list[str]) -> int:
     """`sync.py decisions [--at REV]`: the decisions no person is recorded as having taken, in this working copy or
-    in a commit. Status 1 when there is one: landing.py's `land` asks it of a workspace's line before merging."""
+    in a commit. Returns 1 for an unrecorded decision. The writer checks decision provenance before admission."""
     from factory.older.sync_commands.decisions import run as command
     return command(services(), args)
 

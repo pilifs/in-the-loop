@@ -61,9 +61,9 @@ is feature-loop.sh's `single-agent`, with this run's directory as its conductor.
                                         block until no verification job is queued, running or back and not collected,
                                         keeping the queue meanwhile: for a run stopped only to wait on its jobs,
                                         which `start` then continues. Returns early with a result that did not pass.
-    single_run.py land NAME             bring a workspace's commits to this checkout's line (landing.py's `land`);
-                                        `timing` in what it prints says where the attempt's time went, and a
-                                        refused attempt's is kept too (landing_timing.py NAME reads them)
+    single_run.py land NAME             ask the canonical writer to admit a stopped workspace's commits
+                                        and report the receipt, checkout state and timing. If unavailable,
+                                        check the integration checkout with sync.py writer status.
     single_run.py unhang NAME [--min-age MINUTES] [--dry-run]
                                         end the run's hung waits: a wait loop (until/while ... pgrep -f PATTERN ...) in
                                         the run's processes, at least MINUTES old (10), whose PATTERN no process matches
@@ -2022,14 +2022,7 @@ def cmd_land(run: Run) -> int:
     run.update(landed=out.get("commit"))
     from factory.briefs import writer_runs
     writer_runs.release_host_budget(run.root, run.name)
-    # Until 2026-12-03 a merge was followed here by "run the default test run inline, as CLAUDE.md asks after a merge".
-    # CLAUDE.md and the operating notes have said otherwise since 2026-11-21: that run is owed at a promotion to
-    # `main` alone, which runs it itself.
-    out["next"] = ("merged, and no test run is owed for it: the default test run belongs to a promotion to `main`, which runs "
-                   "it itself when no passed run covers the commit (CLAUDE.md, Tests). Run it only when the merge raises a "
-                   "question it would answer: `python3 lib/tools/default_run.py after-merge`"
-                   if out.get("landed", "").startswith("merged") else
-                   "the line moved forward to the run's commits: nothing was merged, and no test run is owed for a landing")
+    out["next"] = "The writer has the run’s commits. The full default test run is due at promotion."
     if scratch:
         out["scratch"] = scratch
     print(json.dumps(out, indent=1))

@@ -550,6 +550,30 @@ class ControllerEnd(unittest.TestCase):
                 self.assertEqual(single_run.next_thing(run, 60)["event"]["status"], 0)
 
 
+def admit_in_fixture(checkout, run, workspace, message, *, attempts):
+    """Give the run and queue tests a real, clean merge in their disposable repository.
+
+    These checkouts have no canonical writer. The tests exercise the handover and restart,
+    while writer tests exercise admission, conflicts and recovery.
+    """
+    checkout.assertEqual(run.root, checkout.root)
+    single_run.landing.commit_pending_decisions(run)
+    # Another run may already have a decision in @. Keep that draft off the merge and on disk.
+    checkout.jj("new", "--no-edit", "@-", f"{workspace}@-", "-m", message[0])
+    merge = single_run.landing.commit_id(
+        run.root, f"(heads(all()) & children(@-) & children({workspace}@-)) ~ working_copies()")
+    conflicts = checkout.jj("log", "--no-graph", "-r", f"{merge} & conflicts()", "-T", "commit_id")
+    checkout.assertFalse(conflicts.strip(), "the fixture only models clean merges")
+    dirty = set(checkout.jj("diff", "--name-only").splitlines())
+    if dirty:
+        changed = checkout.jj("diff", "--from", "@-", "--to", merge, "--name-only").splitlines()
+        checkout.assertFalse(dirty.intersection(changed), "the fixture only models disjoint drafts")
+    checkout.jj("rebase", "-r", "@", "-d", merge)
+    checkout.assertEqual(single_run.landing.commit_id(run.root, "@-"), merge)
+    single_run.landing.timing.note_landed("merged")
+    return {"landed": "merged", "commit": merge}
+
+
 @cost("tool")
 class SingleRunTest(unittest.TestCase):
     def setUp(self):
@@ -595,6 +619,8 @@ class SingleRunTest(unittest.TestCase):
         self.jj("git", "init", str(self.root), cwd=self.tmp)
         self.jj("describe", "-m", "The made-up checkout")
         self.jj("new")
+        from functools import partial
+        self.enterContext(mock.patch.object(single_run.landing, "land", partial(admit_in_fixture, self)))
         self.addCleanup(self.end)
 
     def jj(self, *args, cwd=None):

@@ -1,4 +1,4 @@
-"""The ancestry decision shared by the writer and a checkout with no installed writer.
+"""Replay the canonical writer's ancestry decision without moving the line.
 
 Use completed attempts that recorded the incoming head *before* preparing the candidate. In particular, a
 two-parent candidate that is itself the selected head can move the line forward. A bare merge commit cannot

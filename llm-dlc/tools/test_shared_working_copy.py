@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Tests for commits made from a working copy that several sessions share: `sync.py commit --only`, the queue's
-commands that commit through it, the landing's own steps around its merge, and the paths a commit of results names.
+commands that commit through it, and the paths a commit of results names.
 Run: python3 llm-dlc/tools/test_shared_working_copy.py
 
 A default checkout is written by the watcher, the queue's commands, the result collector and other sessions at once.
@@ -9,7 +9,7 @@ manifests alone, an advisor's finding note went into a commit of verification re
 landed change became the commit of a queue `add`. Each test builds one of those states in a made-up jj repository
 and runs the real code on it: sync.py's `commit --only` with its sync, its check and its nudge replaced by
 stand-ins (the stand-in sync writes one manifest that names the commit being made, as the real one does), the
-queue's `add` and `remove` through `brief_queue.main`, `landing.land`, and `pipeline.py commit-paths`. No command
+queue's `add` and `remove` through `brief_queue.main`, and `pipeline.py commit-paths`. No command
 is refused or made to wait in any of them, and nothing touches this repository."""
 from __future__ import annotations
 
@@ -27,8 +27,6 @@ from pathlib import Path
 from unittest import mock
 
 from factory.briefs import brief_queue
-from factory.landing import landing
-import test_landing
 
 TOOLS = Path(__file__).resolve().parent
 sys.path.append(str(TOOLS.parents[1] / "lib/tools"))
@@ -390,69 +388,6 @@ class TheQueuesCommands(SharedCheckout):
         self.assertEqual(len(self.parents("@")), 2)
         self.assertIn(FINDINGS, self.files("@"))
         untouched()
-
-
-class TheLandingsOwnSteps(test_landing.Fixture):
-    """landing.py's steps around its merge, with sync.py's stand-in of test_landing.py."""
-
-    @cost("tool")
-    def test_another_sessions_commit_made_right_after_the_merges_keeps_its_file(self):
-        # 2026-12-04 12:36:18Z: the landing returned "another session's files" from `@-`, which by then was an
-        # advisor's commit of a brief, made in the 17 seconds since the merge's own commit: the brief went back to
-        # being uncommitted and the advisor's commit kept its trace manifests alone.
-        sync = self.root / "llm-dlc/tools/sync.py"
-        # The stand-in's `commit` of the merge is followed, before the landing goes on, by another session's own
-        # commit of its own file.
-        ends = 'sys.exit(subprocess.run(["jj", "commit", "-m", message, *paths]).returncode)'
-        self.assertIn(ends, sync.read_text())
-        sync.write_text(sync.read_text().replace(ends, (
-            'code = subprocess.run(["jj", "commit", "-m", message, *paths]).returncode\n'
-            '    if not Path("brief.md").exists():\n'
-            '        Path("brief.md").write_text("an advisor\'s brief\\n")\n'
-            '        subprocess.run(["jj", "commit", "-m", "An advisor\'s commit of its brief", "brief.md"])\n'
-            '    sys.exit(code)')))
-        self.jj(self.root, "commit", "-m", "the stand-in, with another session at work beside it")
-        self.work()
-        self.write("lib.txt", "two\n", message="the line moves")
-        with mock.patch.dict(os.environ, {"STANDIN_LATE": "1"}):
-            out = landing.land(self.run, "ws", MESSAGE)
-        self.assertIn("merged", out["landed"])
-        advisors = self.jj(self.root, "log", "--no-graph", "-r", 'description(substring:"An advisor")', "-T", "change_id")
-        self.assertEqual(self.jj(self.root, "diff", "-r", advisors, "--name-only").split(), ["brief.md"],
-                         "the advisor's commit still holds the file it committed")
-        self.assertEqual(out["leftUncommitted"], ["verification/late.txt"], "what was written during the merge is returned from the merge")
-        self.assertEqual(self.jj(self.root, "diff", "-r", "@", "--name-only").split(), ["verification/late.txt"])
-        merge = self.jj(self.root, "log", "--no-graph", "-r", f'description(substring:"{MESSAGE[0]}")', "-T", "change_id")
-        self.assertNotIn("verification/late.txt", self.jj(self.root, "diff", "-r", merge, "--name-only"))
-
-    @cost("tool")
-    def test_a_merge_taken_back_leaves_a_commit_made_beside_it_on_the_line(self):
-        self.work()
-        self.write("lib.txt", "two\n", message="the line moves")
-        ours = self.head()
-        # As sync.py's `commit --only` leaves things beside a merge in progress: its commit on the line, and the
-        # merge on top of it. The regeneration then fails, and the merge is taken back.
-        real = landing.jj
-
-        def jj(root, *args, **kw):
-            done = real(root, *args, **kw)
-            if args[:3] == ("rebase", "-r", "@") and args.count("-d") == 2:  # the merge was just made
-                merge = real(root, "log", "--no-graph", "-r", "@", "-T", "change_id").stdout.strip()
-                theirs = real(root, "log", "--no-graph", "-r", "ws@-", "-T", "commit_id").stdout.strip()
-                real(root, "new", "--no-edit", ours, "-m", "A commit made beside the merge")
-                beside = real(root, "log", "--no-graph", "-r", 'description(substring:"A commit made beside")', "-T", "change_id").stdout.strip()
-                real(root, "rebase", "-s", merge, "-d", beside, "-d", theirs)
-            return done
-
-        with mock.patch.object(landing, "jj", jj), mock.patch.dict(os.environ, {"STANDIN_REGENERATE": "fails"}):
-            with self.assertRaisesRegex(landing.Problem, "taken back"):
-                landing.land(self.run, "ws", MESSAGE)
-        self.assertEqual(self.head("description").strip(), "A commit made beside the merge",
-                         "the working copy is back on the line as it is now, with the commit made meanwhile")
-        self.assertEqual(self.jj(self.root, "log", "--no-graph", "-r", "merges()", "-T", "change_id"), "")
-
-
-MESSAGE = test_landing.MESSAGE
 
 
 class WhatACommitOfResultsNames(unittest.TestCase):
