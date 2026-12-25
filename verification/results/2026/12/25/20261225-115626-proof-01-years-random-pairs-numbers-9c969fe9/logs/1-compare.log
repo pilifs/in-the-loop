@@ -1,0 +1,41 @@
+plain pairs seed 3001: 100 methods, 100 claims, 100 decided, 0 wrong, 37.1 s
+plain pairs seed 3002: 100 methods, 100 claims, 99 decided, 0 wrong, 39.0 s
+plain pairs seed 3003: 100 methods, 100 claims, 99 decided, 0 wrong, 43.6 s
+wide pairs  seed 3001: 100 methods, 100 claims, 100 decided, 0 wrong, 35.1 s
+wide pairs  seed 3002: 100 methods, 100 claims, 100 decided, 0 wrong, 34.5 s
+wide pairs  seed 3003: 100 methods, 100 claims, 100 decided, 0 wrong, 40.2 s
+calendar pairs seed 3001: 100 methods, 100 claims, 95 decided, 0 wrong, 46.0 s
+calendar pairs seed 3002: 100 methods, 100 claims, 96 decided, 0 wrong, 43.5 s
+calendar pairs seed 3003: 100 methods, 100 claims, 93 decided, 0 wrong, 71.6 s
+years pairs seed 3001: 100 methods, 100 claims, 95 decided, 0 wrong, 72.4 s
+years pairs seed 3002: 100 methods, 100 claims, 97 decided, 0 wrong, 65.9 s
+/tmp/arithmetic-9l8ulu32/after/Arithmetic.java:181: error: cannot find symbol
+        long v0 = (long) p * (-7L) + (long) p;
+                         ^
+  symbol:   variable p
+  location: class Arithmetic
+/tmp/arithmetic-9l8ulu32/after/Arithmetic.java:181: error: cannot find symbol
+        long v0 = (long) p * (-7L) + (long) p;
+                                            ^
+  symbol:   variable p
+  location: class Arithmetic
+2 errors
+Traceback (most recent call last):
+  File "/srv/in-the-loop/proof-data/work/20261225-115626-proof-01-years-random-pairs-numbers-9c969fe9/20261225-115626-proof-01-years-random-pairs-numbers-9c969fe9.001.d024ed/work/lib/tools/random_arithmetic.py", line 1089, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "/srv/in-the-loop/proof-data/work/20261225-115626-proof-01-years-random-pairs-numbers-9c969fe9/20261225-115626-proof-01-years-random-pairs-numbers-9c969fe9.001.d024ed/work/lib/tools/random_arithmetic.py", line 1067, in main
+    row, found = compare(args.checker, home, profile, seed, args.methods, args.seconds, args.jobs, args.pairs, args.unwind)
+                 ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/srv/in-the-loop/proof-data/work/20261225-115626-proof-01-years-random-pairs-numbers-9c969fe9/20261225-115626-proof-01-years-random-pairs-numbers-9c969fe9.001.d024ed/work/lib/tools/random_arithmetic.py", line 1019, in compare
+    said = compared(chosen, others, Path(home) / "bin", folder, min(jobs, 4))
+  File "/srv/in-the-loop/proof-data/work/20261225-115626-proof-01-years-random-pairs-numbers-9c969fe9/20261225-115626-proof-01-years-random-pairs-numbers-9c969fe9.001.d024ed/work/lib/tools/random_arithmetic.py", line 990, in compared
+    compiled(java, folder / "after", {"Arithmetic": public(after) + rest})
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/srv/in-the-loop/proof-data/work/20261225-115626-proof-01-years-random-pairs-numbers-9c969fe9/20261225-115626-proof-01-years-random-pairs-numbers-9c969fe9.001.d024ed/work/lib/tools/random_arithmetic.py", line 970, in compiled
+    subprocess.run([java / "javac", "-proc:none", "-parameters", "-g", "-d", classes, *(classes / f"{name}.java" for name in sources)], check=True)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/subprocess.py", line 578, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '[PosixPath('/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem/bin/javac'), '-proc:none', '-parameters', '-g', '-d', PosixPath('/tmp/arithmetic-9l8ulu32/after'), PosixPath('/tmp/arithmetic-9l8ulu32/after/Arithmetic.java')]' returned non-zero exit status 1.

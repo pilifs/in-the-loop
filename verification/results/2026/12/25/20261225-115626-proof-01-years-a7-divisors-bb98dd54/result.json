@@ -1,0 +1,665 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261225-115626-proof-01-years-a7-divisors-bb98dd54",
+  "title": "A7 divisors · Common divisors and multiples beside a small number",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 5m38s, peak 207.1 MiB (estimated 7m00s, 4.0 GiB); 15 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/25/20261225-115626-proof-01-years-a7-divisors-bb98dd54.json",
+    "sha256": "6049b2858ea163dc999175da29d603dab90556f26b8283e87024770b584a21f0",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261225-115626-proof-01-years-a7-divisors-bb98dd54",
+      "title": "A7 divisors · Common divisors and multiples beside a small number",
+      "description": "The registered obligations about dates, durations and common divisors again, on the same deployments, studies, bounds and time limits as the batch proof-01-closing. The checker is the one of this commit. A division by a negative constant is the one by its size there, numbers beside each other are divided once also where an input is written as cycles, and a check that starts again keeps its first eight paths apart. The other rows make the same search as before, conflict for conflict, and are not asked again. A4.no-advantage-years was registered to stay open and is expected to be proved. An obligation left open is a result here. The step fails when a control gets an impossible verdict.",
+      "purpose": "verify",
+      "workload": "verification",
+      "labels": {
+        "capability": [
+          "jvmcontract:prove",
+          "jvmcontract:equivalence",
+          "public:jvm"
+        ]
+      },
+      "expected": "exits 0. summary.json gives one outcome for each obligation and side, and a first blocker for each that stays open",
+      "case": "A7",
+      "batch": {
+        "id": "proof-01-years",
+        "row": "A7-divisors",
+        "work": "bb98dd548b44fe9cc0ac91b015a91465253e49cbe31a88579f1590455e605487"
+      },
+      "submitted": {
+        "at": "2026-12-25T11:56:26+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "56050f6e007c3dbb7c4adee7e2867df71ad6174c880d88e705679c436c513a34"
+        }
+      ],
+      "requires": [
+        "java",
+        "javac",
+        "jvmcontract"
+      ],
+      "resources": {
+        "cpus": 2,
+        "memory": "4G",
+        "duration": "7m",
+        "timeout": "60m",
+        "disk": "3G"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "measure",
+          "phase": "proof",
+          "run": "python3 verification/experiments/proof-01-arithmetic/measure.py A7 years --part divisors --only A7.8,A7.9,A7.10,A7.11,A7.12,A7.13,A7.n-wraps --registration verification/experiments/proof-01-arithmetic/registration.divisors.json"
+        }
+      ],
+      "outputs": [
+        "verification/experiments/proof-01-arithmetic/runs/years/A7-divisors"
+      ]
+    }
+  },
+  "sourceCommit": "a92a6063265f0a84b2fed3bd2ff486de848951f1",
+  "runnerRoles": {
+    "source": "a92a6063265f0a84b2fed3bd2ff486de848951f1",
+    "requiredLevel": 2,
+    "capabilities": [
+      "resources.disk"
+    ],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "d8eee92a9d1579f58cea0863059cc0927c3911ae",
+        "digest": "9a030b230f20f3c8969994e802286c203144ade7841c94080c0be53eaa3757ee",
+        "formatLevel": 13
+      },
+      "inputs": [
+        {
+          "key": "56050f6e007c3dbb7c4adee7e2867df71ad6174c880d88e705679c436c513a34",
+          "bundleDigest": "dd765cebf52310e0a0bc133cb87ff33de529bbbff577539b3605803e581745aa",
+          "resolvedBy": {
+            "job": "20261223-225553-resolve-56050f6e007c-a7-build-the-jars-a",
+            "host": "claude-vm"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "d8eee92a9d1579f58cea0863059cc0927c3911ae",
+        "digest": "9a030b230f20f3c8969994e802286c203144ade7841c94080c0be53eaa3757ee",
+        "formatLevel": 13
+      }
+    }
+  },
+  "startedAt": "2026-12-25T12:10:26+00:00",
+  "finishedAt": "2026-12-25T12:16:31+00:00",
+  "wallSeconds": 365.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3837924,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "assignment": {
+      "schema": "itl-worker-slots/v1",
+      "instance": "d4920dd8579d44c78e92ec72924c9b04",
+      "sequence": 11,
+      "active": [
+        4,
+        7,
+        8,
+        9,
+        10
+      ],
+      "early": false
+    },
+    "capacity": {
+      "schema": "itl-runner-capacity/v1",
+      "active": [
+        {
+          "sequence": 4,
+          "cpus": 2.0,
+          "memoryBytes": 8589934592
+        },
+        {
+          "sequence": 7,
+          "cpus": 2.0,
+          "memoryBytes": 8589934592
+        },
+        {
+          "sequence": 8,
+          "cpus": 4.0,
+          "memoryBytes": 16106127360
+        },
+        {
+          "sequence": 9,
+          "cpus": 4.0,
+          "memoryBytes": 9663676416
+        },
+        {
+          "sequence": 10,
+          "cpus": 2.0,
+          "memoryBytes": 6442450944
+        }
+      ],
+      "floorBytes": 8589934592,
+      "probes": [
+        {
+          "cpus": 2.0,
+          "memoryBytes": 6442450944,
+          "availableBytes": 89863467008
+        }
+      ]
+    },
+    "code": {
+      "digest": "9a030b230f20f3c8969994e802286c203144ade7841c94080c0be53eaa3757ee",
+      "commit": "d8eee92a9d1579f58cea0863059cc0927c3911ae",
+      "formatLevel": 13
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 3600.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 420.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 217165824,
+    "wallSeconds": 338.6,
+    "cpuSeconds": 343.0,
+    "memoryOfEstimate": 0.05,
+    "durationOfEstimate": 0.81
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "java": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+      "javac": "javac 25.0.5",
+      "jbmc": "6.11.0 (cbmc-6.11.0)",
+      "tlc": "2.0 2024-08-08",
+      "tla2toolsJar": "/home/filip/tools/tla2tools.jar",
+      "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+      "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "measure",
+      "run": "python3 verification/experiments/proof-01-arithmetic/measure.py A7 years --part divisors --only A7.8,A7.9,A7.10,A7.11,A7.12,A7.13,A7.n-wraps --registration verification/experiments/proof-01-arithmetic/registration.divisors.json",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 338.36285940001835,
+        "truncated": false
+      },
+      "timeoutSeconds": 3600.0,
+      "cancelled": false,
+      "wallSeconds": 338.563,
+      "cpuSeconds": 342.981,
+      "cpuThrottledSeconds": 0.561,
+      "peakMemoryBytes": 217165824,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-measure.log",
+        "lines": 14,
+        "bytes": 1082,
+        "sha256": "9872ce97213efd7b30035ea3511a21478fa2ababecf66dbd1a28d4ef42f7fc9d",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "A7.8                   parent  established  as predicted         0.509 s  ",
+        "A7.8                   fix     established  as predicted         0.527 s  ",
+        "A7.9                   parent  established  as predicted        43.993 s  ",
+        "A7.9                   fix     established  as predicted        44.276 s  ",
+        "A7.10                  parent  established  as predicted         0.092 s  ",
+        "A7.10                  fix     established  as predicted         0.081 s  ",
+        "A7.11                  parent  established  as predicted        51.880 s  ",
+        "A7.11                  fix     established  as predicted        52.328 s  ",
+        "A7.12                  parent  established  as predicted        22.683 s  ",
+        "A7.12                  fix     established  as predicted        19.485 s  ",
+        "A7.13                  parent  established  as predicted        41.402 s  ",
+        "A7.13                  fix     established  as predicted        41.521 s  ",
+        "A7.n-wraps             parent  refuted      as predicted         1.803 s  [2147483637, 12]",
+        "A7.n-wraps             fix     refuted      as predicted         1.651 s  [2147483637, 12]"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "proof",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/years/A7-divisors/raw/A7.10-fix.json",
+      "change": "added",
+      "bytes": 5330,
+      "sha256": "86c20cc17ba712ca856643f806e585bf474a631985ff9e6c851c4a6cbe264ec3",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/years/A7-divisors/raw/A7.10-parent.json",
+      "change": "added",
+      "bytes": 5336,
+      "sha256": "cc3dc30413370f277290e5a2ebb4725b368031748d73d1e340397161c36f6a8c",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/years/A7-divisors/raw/A7.11-fix.json",
+      "change": "added",
+      "bytes": 5759,
+      "sha256": "8b68b3058d6b41ff731005a323518ccad8f87cd92378e1488b157cac1bbc6769",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/years/A7-divisors/raw/A7.11-parent.json",
+      "change": "added",
+      "bytes": 5766,
+      "sha256": "b23e7d447693cd2c5dfedbf0365f8cd3d446a07066a101ac4d5625281f04e1df",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/years/A7-divisors/raw/A7.12-fix.json",
+      "change": "added",
+      "bytes": 5615,
+      "sha256": "62cfde4288ec6fb23c0360e992d594fdb2925a0e89d09cd8ef9ea75d7d60f89d",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/years/A7-divisors/raw/A7.12-parent.json",
+      "change": "added",
+      "bytes": 5623,
+      "sha256": "d2e3b976882b0745a1e768ec48418f834183ab8f00345f503ba84d8762885bcd",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/years/A7-divisors/raw/A7.13-fix.json",
+      "change": "added",
+      "bytes": 5731,
+      "sha256": "847b4b877aabda4c780440f9105893108ea4b2dbb02853d4aed5da0b314d753b",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/years/A7-divisors/raw/A7.13-parent.json",
+      "change": "added",
+      "bytes": 5753,
+      "sha256": "6d59eb6ed1a6f8322e606185666c9f98dd207ceeff060a95ec067907a0526dee",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/years/A7-divisors/raw/A7.8-fix.json",
+      "change": "added",
+      "bytes": 5687,
+      "sha256": "09f48473ceccb84dedfcb09bd0159a5b5d0c89cca6101786c68dd7116c947ef7",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/years/A7-divisors/raw/A7.8-parent.json",
+      "change": "added",
+      "bytes": 5694,
+      "sha256": "e4d3805c4317db777985ffa737ba5cc4b2524c6f0ab10d18062165647b6c904e",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/years/A7-divisors/raw/A7.9-fix.json",
+      "change": "added",
+      "bytes": 5746,
+      "sha256": "133efdacd84b908ae66537ecbcbcf4f29fb9a3ea52a841c07f492e6a6f47e7fc",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/years/A7-divisors/raw/A7.9-parent.json",
+      "change": "added",
+      "bytes": 5752,
+      "sha256": "9cd032f97de6840733cc2107d9a44186f98e5d567a0c021ca7f09f042b617fe0",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/years/A7-divisors/raw/A7.n-wraps-fix.json",
+      "change": "added",
+      "bytes": 6680,
+      "sha256": "667af3f0a7a3adbe3d8a88be7f4fd7a85ec5b33ec0fd81c8a18cb34a6dcefdd0",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/years/A7-divisors/raw/A7.n-wraps-parent.json",
+      "change": "added",
+      "bytes": 6681,
+      "sha256": "3ef09b6de47e5d883fc756265f695f90b9a22c4e355a630f2f2c8aa5c14fe126",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/years/A7-divisors/summary.json",
+      "change": "added",
+      "bytes": 26105,
+      "sha256": "de5c25f0b48b3d3fa16a3f72bf78252919f167e3a6f3ac7fa721e680ec5bddaf",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-25T12:31:05+00:00",
+    "applied": [
+      "verification/experiments/proof-01-arithmetic/runs/years/A7-divisors/raw/A7.10-fix.json",
+      "verification/experiments/proof-01-arithmetic/runs/years/A7-divisors/raw/A7.10-parent.json",
+      "verification/experiments/proof-01-arithmetic/runs/years/A7-divisors/raw/A7.11-fix.json",
+      "verification/experiments/proof-01-arithmetic/runs/years/A7-divisors/raw/A7.11-parent.json",
+      "verification/experiments/proof-01-arithmetic/runs/years/A7-divisors/raw/A7.12-fix.json",
+      "verification/experiments/proof-01-arithmetic/runs/years/A7-divisors/raw/A7.12-parent.json",
+      "verification/experiments/proof-01-arithmetic/runs/years/A7-divisors/raw/A7.13-fix.json",
+      "verification/experiments/proof-01-arithmetic/runs/years/A7-divisors/raw/A7.13-parent.json",
+      "verification/experiments/proof-01-arithmetic/runs/years/A7-divisors/raw/A7.8-fix.json",
+      "verification/experiments/proof-01-arithmetic/runs/years/A7-divisors/raw/A7.8-parent.json",
+      "verification/experiments/proof-01-arithmetic/runs/years/A7-divisors/raw/A7.9-fix.json",
+      "verification/experiments/proof-01-arithmetic/runs/years/A7-divisors/raw/A7.9-parent.json",
+      "verification/experiments/proof-01-arithmetic/runs/years/A7-divisors/raw/A7.n-wraps-fix.json",
+      "verification/experiments/proof-01-arithmetic/runs/years/A7-divisors/raw/A7.n-wraps-parent.json",
+      "verification/experiments/proof-01-arithmetic/runs/years/A7-divisors/summary.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "before": {
+      "verification/experiments/proof-01-arithmetic/runs/years/A7-divisors/raw/A7.10-fix.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/years/A7-divisors/raw/A7.10-parent.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/years/A7-divisors/raw/A7.11-fix.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/years/A7-divisors/raw/A7.11-parent.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/years/A7-divisors/raw/A7.12-fix.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/years/A7-divisors/raw/A7.12-parent.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/years/A7-divisors/raw/A7.13-fix.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/years/A7-divisors/raw/A7.13-parent.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/years/A7-divisors/raw/A7.8-fix.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/years/A7-divisors/raw/A7.8-parent.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/years/A7-divisors/raw/A7.9-fix.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/years/A7-divisors/raw/A7.9-parent.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/years/A7-divisors/raw/A7.n-wraps-fix.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/years/A7-divisors/raw/A7.n-wraps-parent.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/years/A7-divisors/summary.json": null
+    },
+    "why": null,
+    "staged": "0bd5e1c1268d813521322d925809e3f7d20c8ab02a9da4e9c96cb2e303129149",
+    "disk": {
+      "resultBytes": 155648,
+      "retainedBytes": 4134338560
+    }
+  },
+  "attempt": {
+    "id": "20261225-115626-proof-01-years-a7-divisors-bb98dd54.001.b89133",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261225-115626-proof-01-years-a7-divisors-bb98dd54/001-b89133",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "56050f6e007c3dbb7c4adee7e2867df71ad6174c880d88e705679c436c513a34",
+      "view": "/srv/in-the-loop/proof-data/work/20261225-115626-proof-01-years-a7-divisors-bb98dd54/20261225-115626-proof-01-years-a7-divisors-bb98dd54.001.b89133/readiness/56050f6e007c3dbb",
+      "env": "PROOF01_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/srv/in-the-loop/proof-data/work/20261225-115626-proof-01-years-a7-divisors-bb98dd54/20261225-115626-proof-01-years-a7-divisors-bb98dd54.001.b89133/readiness/56050f6e007c3dbb/m2",
+        "ITL_READINESS_FETCHED_M2": "/srv/in-the-loop/proof-data/work/20261225-115626-proof-01-years-a7-divisors-bb98dd54/20261225-115626-proof-01-years-a7-divisors-bb98dd54.001.b89133/readiness/56050f6e007c3dbb/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/srv/in-the-loop/proof-data/work/20261225-115626-proof-01-years-a7-divisors-bb98dd54/20261225-115626-proof-01-years-a7-divisors-bb98dd54.001.b89133/readiness/56050f6e007c3dbb/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml",
+        "ITL_RETAINED_JARS": "/home/filip/.cache/in-the-loop/readiness/produced/c7134887b27f255fe5199b0e10cd4e8a5bfcf39986d6b57903933ff491ba2e56",
+        "ITL_RETAINED_JARS_DIGEST": "c7134887b27f255fe5199b0e10cd4e8a5bfcf39986d6b57903933ff491ba2e56"
+      },
+      "bundleDigest": "dd765cebf52310e0a0bc133cb87ff33de529bbbff577539b3605803e581745aa",
+      "receiptAt": "2026-12-23T23:14:48+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/commons-numbers.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/maven/3.10.0",
+          "verified": true,
+          "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+          "files": 113,
+          "bytes": 11784219
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261223-225553-resolve-56050f6e007c-a7-build-the-jars-a",
+        "host": "claude-vm"
+      },
+      "downloadWaitSeconds": 0,
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "jvmcontract": {
+    "libTree": "0bfe21955420aff546e3fa2e72ce16469d4f7d31",
+    "path": "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/0bfe21955420aff546e3fa2e72ce16469d4f7d31/jvmcontract",
+    "built": false
+  },
+  "preparationSeconds": 26.4,
+  "declared": [
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/years/A7-divisors",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 15
+      },
+      "producer": "20261225-115626-proof-01-years-a7-divisors-bb98dd54.001.b89133"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 840.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 365.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 26.4,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 338.6,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 343.0,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "proof": 338.6
+    },
+    "queue": {
+      "writtenAt": "2026-12-25T11:56:33+00:00",
+      "announcedAt": null,
+      "seenAt": "2026-12-25T11:58:05+00:00",
+      "admittedAt": "2026-12-25T12:10:26+00:00",
+      "startedAt": "2026-12-25T12:10:26+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 741.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 833.0,
+        "state": "measured"
+      },
+      "decisions": [
+        {
+          "state": "deferred",
+          "why": "waiting for shared memory capacity",
+          "at": "2026-12-25T11:58:07+00:00"
+        }
+      ],
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "conclusion": {
+    "workload": "verification",
+    "verdict": "none",
+    "scope": "the claims this job's steps put to a checker, at the bounds and the source revision of the job",
+    "counts": {
+      "established": 0,
+      "refuted": 0,
+      "open": 0
+    },
+    "asExpected": {
+      "examples": 0,
+      "unexpected": 0
+    },
+    "evidence": "the verdict lines in each step's `signals`, with their line numbers in its log"
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261225T121631Z-8593136bf6bdad97",
+      "outputs": "20261225T121631Z-924192e8bf546e93",
+      "diff": "20261225T121631Z-969127715820d1ff"
+    }
+  },
+  "storage": {
+    "allocation": "20261225-115626-proof-01-years-a7-divisors-bb98dd54.001.b89133",
+    "generation": "d13b2d7082466426a1b9a065d56ff1af",
+    "access": "ordinary",
+    "review": {
+      "members": 52,
+      "bytes": 237330,
+      "allocation": "3340781d66e37a23252d53b9adb815f5",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 3221225472,
+    "freeAtStartBytes": 348215668736,
+    "peakBytes": 4134678528,
+    "endBytes": 4134313984,
+    "retainedBytes": 4134313984,
+    "samples": 9,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 4134658048,
+        "bytes": 4134293504,
+        "inodes": 157113
+      }
+    }
+  }
+}
