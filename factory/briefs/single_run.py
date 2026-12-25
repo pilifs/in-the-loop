@@ -1615,6 +1615,15 @@ def cmd_wait(run: Run, interval: float | None, timeout: float) -> int:
     until, looked = time.monotonic() + timeout, None
     while True:
         thing = next_thing(run, interval)
+        if thing is not None and thing["kind"] == "summary":
+            current = state(run)
+            fp = summary_fingerprint(current)
+            prior = (run.read().get("lastSummary") or {}).get("fingerprint")
+            run.update(lastSummary={"time": run_common.now(), "fingerprint": fp})
+            if prior is None or fp != prior:
+                print(summary(current))
+                return 0
+            thing = None  # nothing to say, so the queue gets its look
         if thing is None and (looked is None or time.monotonic() - looked >= queue_keeping.QUEUE_LOOK):
             looked = time.monotonic()
             if keeps_queue(run):
@@ -1627,17 +1636,8 @@ def cmd_wait(run: Run, interval: float | None, timeout: float) -> int:
                 reconcile_capacity(run)
             if thing["kind"] == "results":
                 thing["note"] = RESULTS_NOTE if thing.get("attention") else "say what came back in a line: every job passed"
-            if thing["kind"] == "summary":
-                current = state(run)
-                fp = summary_fingerprint(current)
-                prior = (run.read().get("lastSummary") or {}).get("fingerprint")
-                run.update(lastSummary={"time": run_common.now(), "fingerprint": fp})
-                if prior is None or fp != prior:
-                    print(summary(current))
-                    return 0
-            else:
-                print(json.dumps(thing, indent=1))
-                return 0
+            print(json.dumps(thing, indent=1))
+            return 0
         if time.monotonic() >= until:
             print(json.dumps({"kind": "nothing", "note": "nothing yet: wait again"}))
             return 3

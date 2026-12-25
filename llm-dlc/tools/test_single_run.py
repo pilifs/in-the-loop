@@ -568,6 +568,28 @@ class ControllerEnd(unittest.TestCase):
                 self.assertEqual(shown and shown["cycle"], mine if kept is mine else None, "otherwise `wait` looks again")
                 self.assertEqual(json.loads(conductor.assessment_path(run.dir, 1).read_text()), kept)
 
+    def test_a_summary_with_nothing_new_leaves_the_queue_its_look(self):
+        run, now, looks = single_run.Run(Path(self.enterContext(tempfile.TemporaryDirectory())), "fixture"), [0], []
+        clock = mock.Mock(monotonic=lambda: now[0], sleep=lambda seconds: now.append(now.pop() + seconds))
+
+        def wait(kind, back=None, timeout=0):
+            """What `wait` says to a run where this KIND of thing is always due, and when it looked at the queue meanwhile."""
+            now[:], looks[:] = [0], []
+            with mock.patch.multiple(single_run, time=clock, next_thing=lambda *_: {"kind": kind}, state=lambda _: {}, summary=lambda _: "news",
+                                     keeps_queue=lambda _: True, reconcile_capacity=lambda _: None), \
+                    mock.patch.object(single_run.queue_keeping, "tend", lambda _: looks.append(now[0]) or back), \
+                    contextlib.redirect_stdout(io.StringIO()) as said:
+                single_run.cmd_wait(run, 1, timeout)
+            return said.getvalue().strip(), list(looks)
+        self.assertEqual(wait("summary"), ("news", []))  # the first one is new
+        said, looked = wait("summary", timeout=90)
+        self.assertEqual((json.loads(said)["kind"], looked), ("nothing", [0, 30, 60, 90]))
+        said, looked = wait("summary", back={"kind": "attention"})
+        self.assertEqual((json.loads(said)["kind"], looked), ("attention", [0]), "in the same pass")
+        for kind in ("question", "ended", "stop-overdue"):
+            said, looked = wait(kind, back={"kind": "attention"})
+            self.assertEqual((json.loads(said)["kind"], looked), (kind, []), "these come before the queue")
+
     def test_wait_uses_the_latest_end_even_when_it_arrives_after_the_first_poll(self):
         with tempfile.TemporaryDirectory() as tmp, mock.patch.object(single_run, "state", return_value={}):
             run = single_run.Run(Path(tmp), "fixture")

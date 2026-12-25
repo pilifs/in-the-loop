@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2026-12-25T19:50:04.080Z",
-  "duration_seconds": 342621,
+  "ended": "2026-12-25T19:52:18.021Z",
+  "duration_seconds": 342755,
   "stats": {
     "turns": 118,
-    "api_calls": 3105,
-    "tool_calls": 4940,
+    "api_calls": 3110,
+    "tool_calls": 4945,
     "tool_errors": 68,
     "compactions": 43,
     "peak_context_tokens": 566885,
     "usage": {
-      "input_tokens": 6416,
-      "output_tokens": 7156251,
-      "cache_read_input_tokens": 1052730531,
-      "cache_creation_input_tokens": 21809523
+      "input_tokens": 6426,
+      "output_tokens": 7165588,
+      "cache_read_input_tokens": 1054985115,
+      "cache_creation_input_tokens": 21823917
     }
   },
   "tools": {
-    "Bash": 4786,
+    "Bash": 4791,
     "Write": 37,
     "Read": 31,
     "ToolSearch": 23,
@@ -684,24 +684,24 @@
     {
       "index": 43,
       "started": "2026-12-25T19:21:48.534Z",
-      "ended": "2026-12-25T19:50:04.080Z",
+      "ended": "2026-12-25T19:52:18.021Z",
       "turns": 1,
-      "api_calls": 57,
+      "api_calls": 62,
       "usage": {
-        "input_tokens": 118,
-        "output_tokens": 142377,
-        "cache_read_input_tokens": 16930692,
-        "cache_creation_input_tokens": 423195
+        "input_tokens": 128,
+        "output_tokens": 151714,
+        "cache_read_input_tokens": 19185276,
+        "cache_creation_input_tokens": 437589
       },
-      "peak_context_tokens": 444746
+      "peak_context_tokens": 459140
     }
   ],
   "log": {
-    "sha256": "3531438580da5f0544c29107d2babee2867c372ea11994c00aafe5d7a2b708c5",
-    "bytes": 45841169,
-    "lines": 38133,
+    "sha256": "a3f5486b89708fad9af1ae558ab5b00ea0e25a4c5a1bbf9b21e6d5ddbe73fe89",
+    "bytes": 45882406,
+    "lines": 38176,
     "gzip_bytes": null,
-    "cutId": "7ea7a30332758691e9a7e60570a0fde2f3d9fb7a0094b7600a14a52478e84afe",
+    "cutId": "5e55a7de472d680eb1b836c98a3878737d15c61494d81aafc290828fb338a99c",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -2772,6 +2772,14 @@
       "summary": "Read a finished turn once and by the rules of the loop",
       "body": "After each cycle the watcher gets the agent's report and what the turn cost. Three functions read them from the turn's file, and they also split a line at U+2028, U+2029 and U+0085, which a client may write inside a text. The result was then not found: the watcher judged an empty report with no cost, although the loop had read the same turn correctly. A file that ends in the middle of a character raised an error in all three.\n\nOne function now reads the file once for an assessment, as the loop does: only a line break ends an event, and a cut-off line costs itself alone. It is done before anything is booked, and if reading fails halfway nothing is booked. The three functions stay for whoever wants one of the answers. The count of a turn's tool calls had the same trouble with a cut-off character, and there it kept `wait` from telling the end of a run.\n\nThe old and the new readers say the same of all 431 real Codex and Antigravity turns on this machine (60,248 events). An assessment opens the file once instead of up to three times, and takes 0.16 instead of 0.38 seconds for a turn of 47 MB. Tests that take over 0.2 seconds haven't run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "3531438580da5f0544c29107d2babee2867c372ea11994c00aafe5d7a2b708c5"
+    },
+    {
+      "change_id": "nnsymktusvpwquwnsqoplykzurttpoqm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Look at the queue after a summary that says nothing new",
+      "body": "`wait` gives the watcher a summary of the run at a set interval, and leaves out one that would say nothing new. It also looks at the job queue every 30 seconds, but only in a pass without a summary. With a summary every one or two seconds each pass had one, so after the first look the queue was never looked at again. An unprinted summary now counts as a quiet pass, and the queue gets its look in the same one.\n\nA question, the end of a run, an overdue stop and a summary with news still come first. With a made-up clock and a job that finishes after 100 seconds, an interval of 1 second gave one look in five minutes and no result. Now `wait` looks every 30 seconds at any interval and tells the result at 120. All runs on record use 30 minutes, where it was seen at most one pass later. Tests that take over 0.2 seconds haven't run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "a3f5486b89708fad9af1ae558ab5b00ea0e25a4c5a1bbf9b21e6d5ddbe73fe89"
     }
   ],
   "logs": {
@@ -4284,6 +4292,15 @@
       "lines": 38133,
       "gzip_bytes": null,
       "cutId": "7ea7a30332758691e9a7e60570a0fde2f3d9fb7a0094b7600a14a52478e84afe",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "a3f5486b89708fad9af1ae558ab5b00ea0e25a4c5a1bbf9b21e6d5ddbe73fe89": {
+      "url": null,
+      "bytes": 45882406,
+      "lines": 38176,
+      "gzip_bytes": null,
+      "cutId": "5e55a7de472d680eb1b836c98a3878737d15c61494d81aafc290828fb338a99c",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }
