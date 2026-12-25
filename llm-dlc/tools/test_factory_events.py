@@ -1188,6 +1188,8 @@ class Integration(unittest.TestCase):
         argv.extend(["--autocompact", "450k", "--disallowedTools", "Agent", "Task",
                      "--permission-mode", "auto", "--output-format", "stream-json", "--verbose"])
         self.assertEqual(claude_events.permission_mode([*argv, "--permission-mode", "other"]), "unknown")
+        for settings, mode in (('{"hooks": {}}', "auto"), ('{"hooks": {}, "permissions": {}}', "unknown"), ("a file", "unknown")):
+            self.assertEqual(claude_events.permission_mode([*argv[:11], "--settings", settings, *argv[11:]]), mode)
         self.assertEqual(claude_events.permission_mode(
             ["claude", "-p", private, "--permission-mode", "dontAsk", "--model", "model", "--effort", "high",
              "--permission-mode", "auto", "--output-format", "stream-json", "--verbose"]), "unknown")

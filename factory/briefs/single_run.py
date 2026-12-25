@@ -44,7 +44,11 @@ is feature-loop.sh's `single-agent`, with this run's directory as its conductor.
     single_run.py summary NAME          a summary now
     single_run.py interval NAME SECONDS how often `wait` gives a summary from now on
     single_run.py cycles NAME LINE      change how many cycles are left: +N, -N, =N, inf
-    single_run.py stop NAME [--now]     end the run after the cycle under way (it still compacts and summarizes);
+    single_run.py stop NAME [--now]     end the run with the cycle under way (it still compacts and summarizes).
+                                        A Claude Code agent is told after its next tool call, in fixed words
+                                        (conductor.py, STOPPING): commit what is tested, write down the rest, end
+                                        the turn. `status` says whether it was told, and `wait` when the turn still
+                                        runs after 30 minutes. `cycles NAME 0` lets the cycle end by itself.
                                         --now interrupts it mid-cycle instead. `start` continues it.
     single_run.py collect NAME          collect and commit the verification results that are back, as `wait` does
     single_run.py jobs NAME [--timeout SECONDS]
@@ -1198,6 +1202,39 @@ def queue_counts(root: Path) -> dict:
     return {k: len(jobs.get(k) or []) for k in ("pending", "running", "finished")}
 
 
+def latest(events: list[dict], kind: str, *since: str) -> dict | None:
+    """The last event of this kind, unless one of the kinds in SINCE came after it."""
+    last = next((e for e in reversed(events) if e.get("type") in (kind, *since)), None)
+    return last if last and last["type"] == kind else None
+
+
+def open_cycle(events: list[dict]) -> dict | None:
+    """The start of the cycle whose turn is under way, by the loop's events. None between two turns and at the end."""
+    return latest(events, "cycle-start", "run", "decided", "ended")
+
+
+STOP_PATIENCE = 1800  # seconds a turn may go on after a stop before the watcher hears of it
+
+
+def stopping(run: Run, data: dict) -> dict | None:
+    """The stop asked of the leg under way, and whether its agent knows. None without one."""
+    asked = data.get("stopAsked") or {}
+    if asked.get("leg") != len(data.get("legs") or []) or not run.running():
+        return None
+    events = conductor.read_events(run.dir)
+    told, cycle = latest(events, "stop-given", "cycle-start"), open_cycle(events)
+    client = data.get("client") or "claude"
+    agent = (f"was told at {told['time']}" if told else "has ended its turn" if not cycle else
+             "is interrupted" if asked.get("now") else
+             "is not told: the cycle ends by itself" if asked.get("by") == "cycles 0" else
+             "is told after its next tool call" if cycle.get("stopFile") else
+             "can't be told during its turn: " + (f"{client} takes no such text" if client != "claude" else
+                                                  "its loop is older than that"))
+    late = (cycle and asked.get("by") != "cycles 0"
+            and run_common.now() - (run_common.stamp(asked["at"]) or 0) >= STOP_PATIENCE)
+    return {"asked": asked["at"], "agent": agent, "turn": "under way" if cycle else "over", **({"late": True} if late else {})}
+
+
 def current_cycle(run: Run) -> dict | None:
     """The cycle under way, or the last one: its number, when it began, its turn's stream."""
     started = [e for e in conductor.read_events(run.dir) if e.get("type") == "cycle-start"]
@@ -1344,10 +1381,9 @@ def state(run: Run, *, jobs: bool = True) -> dict:
     asked = conductor.pending(run.dir)
     under_way = None
     if cycle:
-        answered = any(e.get("type") == "run" and e.get("cycle") == cycle.get("cycle") for e in events)
         t = run_common.turn(cycle.get("turn"))
         under_way = {"cycle": cycle.get("cycle"), "began": cycle.get("time"),
-                     "state": "running" if running and not answered else "ended",
+                     "state": "running" if running and open_cycle(events) else "ended",
                      "toolCalls": t["toolCalls"],
                      "lastOutput": run_common.span(run_common.now() - t["lastOutput"]) + " ago" if t["lastOutput"] else None}
     first = run_common.stamp((data.get("legs") or [{}])[0].get("started"))
@@ -1365,6 +1401,7 @@ def state(run: Run, *, jobs: bool = True) -> dict:
             "elapsed": run_common.span(run_common.now() - first) if first else None, "legs": len(data.get("legs") or []),
             "cycle": under_way,
             "question": {k: asked.get(k) for k in ("n", "type", "cycle")} if asked and asked.get("needsVerdict") else None,
+            **({"stop": stop} if (stop := stopping(run, data)) else {}),
             "commits": run_common.commits(folder, data["base"]) if data.get("base") and folder.is_dir() else [],
             **({} if folder.is_dir() else {"workspaceGone": True}),     # its commits can't be asked for any more
             # What the run's turns reported, every one of them (its cycles, and the compactions and summaries
@@ -1392,6 +1429,7 @@ def summary_fingerprint(s: dict) -> str:
         "needs": s.get("needs"),
         "preservationReview": s.get("preservationReview"),
         "question": s.get("question"),
+        "stop": s.get("stop"),
         "cycle": {"cycle": c.get("cycle"), "state": c.get("state"), "toolCalls": c.get("toolCalls")} if c else None,
         "commits": list(s.get("commits") or []),
         "spent": s.get("spent"),
@@ -1418,6 +1456,8 @@ def summary(s: dict) -> str:
                      + (f", last output {c['lastOutput']}" if c["lastOutput"] else ""))
     if s["question"]:
         lines.append(f"- a question is open ({s['question']['type']}, event {s['question']['n']}): the loop waits for its answer")
+    if stop := s.get("stop"):
+        lines.append(f"- a stop was asked at {stop['asked']}. The agent {stop['agent']}")
     commits = s["commits"]
     lines.append(f"- commits this run: {len(commits)}" + (f", the last: {commits[-1]}" if commits else ""))
     if (turns := s.get("turnCosts")) and turns["turns"] == turns["unknownTurns"]:
@@ -1526,6 +1566,12 @@ def next_thing(run: Run, interval: float) -> dict | None:
                     "note": "the loop's process is gone and recorded no end: read the end of its output (`output`), "
                             "and `single_run.py start NAME` continues the run"}
         return {"kind": "not-running", "state": state(run), "note": "the run has ended: `start` continues it"}
+    stop = stopping(run, data) or {}
+    if stop.get("late") and once(f"stop:{stop['asked']}"):
+        return {"kind": "stop-overdue", "stop": stop, "cycle": state(run, jobs=False)["cycle"],
+                "next": f"The turn still runs {STOP_PATIENCE // 60} minutes after the stop, and nothing ends it by itself. Look at what it "
+                        f"is doing and tell the user. At their word `single_run.py stop {run.name} --now` interrupts it: what "
+                        f"it has not committed stays in its working copy"}
     last = (data.get("lastSummary") or {}).get("time") or run_common.stamp(loop.get("started")) or 0
     if run_common.now() - last >= interval:
         return {"kind": "summary"}
@@ -1631,6 +1677,13 @@ def queue_command(run, data, line, *, stop=None):
             run.update(stopAsked={"at": at, "leg": leg, "by": by, **stop})
         if line is not None:
             conductor.publish_locked(run.dir, line)
+            # Published first. A cycle that starts now finds the line, and one that has started is in the events.
+            events = conductor.read_events(run.dir)
+            if file := (open_cycle(events) or {}).get("stopFile"):
+                if line != "stop":
+                    Path(file).unlink(missing_ok=True)  # an agent that wasn't told yet is left to its work
+                elif not latest(events, "stop-given", "cycle-start"):
+                    Path(file).touch()
         else:
             os.killpg(int(current["loop"]["pid"]), signal.SIGINT)
     with decided.recording(*key):
@@ -1682,10 +1735,15 @@ def cmd_stop(run: Run, now: bool, reason: str | None = None) -> int:
         print(f"interrupted the run {run.name} (pid {loop['pid']}) mid-cycle: what it had not committed stays in the "
               f"working copy, and `single_run.py start {run.name}` continues the session")
         return 0
+    stop = stopping(run, run.read()) or {"agent": "has ended its turn"}
+    print(f"the run {run.name} ends with its cycle under way, which still compacts and summarizes. Its agent {stop['agent']}. `wait` "
+          f"returns `ended` when the run has, and says so if the turn still runs in {STOP_PATIENCE // 60} minutes")
+    if "can't be told" in stop["agent"]:
+        print(f"a turn can go on for hours. At the user's word `single_run.py stop {run.name} --now` interrupts it: what it has "
+              f"not committed stays in its working copy")
     asked = conductor.pending(run.dir)
-    print(f"the run {run.name} ends after its cycle under way, which still compacts and summarizes; `wait` returns "
-          f"`ended` when it has" + (f". A question is open (event {asked['n']}): answer it `stop`, which ends the run now"
-                                    if asked and asked.get("needsVerdict") else ""))
+    if asked and asked.get("type") == "run":
+        print(f"a question is open (event {asked['n']}): answer it `stop`, which ends the run now")
     return 0
 
 

@@ -240,7 +240,7 @@ While it runs, the watcher changes how many cycles are left with `single_run.py 
 | --- | --- |
 | `+N`, `-N` | run N more or N fewer cycles after the current one (`+` and `-` alone mean 1) |
 | `=N`, `N` | run exactly N more cycles after the current one |
-| `0`, `stop` | end after the current cycle |
+| `0`, `stop` | end after the current cycle. `stop NAME` also [tells the agent](#a-single-agents-run) |
 | `inf` | no limit |
 | `?`, `help` | where the loop stands, or the list of commands |
 
@@ -342,7 +342,11 @@ acknowledgment can repeat a report. A flush alone says nothing about who read it
   kept. A Codex run is checked before it starts: that Codex is given the
   checkout's `CLAUDE.md` whole in the agent's folder, and at a restart that the thread the run had can still be
   found (a new thread would know nothing of the run).
-- **Stopping and continuing.** `stop NAME` ends the run after the cycle under way, `stop NAME --now` interrupts it,
+- **Stopping and continuing.** `stop NAME` ends the run with the cycle under way. One turn can compact many times and go on
+  for days, so the agent is told during it: the loop gives Claude Code a hook for each cycle, which looks for the stop after
+  every tool call and hands over a fixed text once ([conductor.py](../factory/briefs/conductor.py), `STOPPING`). The agent
+  commits what is tested, writes down the rest and ends its turn. An agent of Codex or Antigravity can't be told, and `stop`
+  says so. `wait` reports a turn that still runs after 30 minutes. `stop NAME --now` interrupts it,
   and `start NAME` on a run that has ended continues its session, the first cycle taking the continue message as
   it stands (or a new `--prompt` of the user's). `cycles NAME +N` changes the count.
 - **A setup phase** (`--setup`; `single_run.py setup NAME --brief FILE`). Before a brief's domain run, a setup agent

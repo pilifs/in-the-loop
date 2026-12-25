@@ -31,6 +31,8 @@ TOOLS = Path(__file__).resolve().parent
 CODEX_STANDIN = str(TOOLS.parents[1] / "factory/clients/codex_standin.py")
 sys.path.append(str(TOOLS.parents[1] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
+sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
+from cost_tier import cost  # noqa: E402
 
 PARENT = "0f0f0f0f-1111-4222-8333-444455556666"
 PROMPT = "Make the made-up thing work, and say when it does."
@@ -60,9 +62,16 @@ mode = modes[min(turns, len(modes) - 1)]
 session = value("--session-id") or value("--resume")
 if work:
     call["work"] = True
+    def told():  # after each tool call, as the client does it: the hooks it was given, and what they say
+        for group in json.loads(value("--settings") or "{}").get("hooks", {}).get("PostToolUse", []):
+            for hook in group["hooks"]:
+                r = subprocess.run(hook["command"], shell=True, input="{}", stdout=subprocess.PIPE, text=True, check=True)
+                if r.stdout:
+                    call.setdefault("told", []).append(json.loads(r.stdout)["reason"])
+        return "told" in call
     if mode == "wait":
         until = time.time() + 30
-        while time.time() < until and not Path(os.environ["STANDIN_GO"]).exists():
+        while time.time() < until and not Path(os.environ["STANDIN_GO"]).exists() and not told():
             time.sleep(0.1)
     if mode in ("commit", "wait", "stale"):
         Path("work.txt").write_text("turn %d at %s\n" % (turns + 1, time.time()))
@@ -289,6 +298,31 @@ class ControllerEnd(unittest.TestCase):
                         signal_group.assert_not_called()
                     self.assertIsNone(run.read().get("stopAsked"))
                     self.assertFalse((run.dir / "commands").exists())
+
+    def test_a_stop_is_left_for_the_agent_of_the_turn_under_way_and_the_watcher_hears_of_a_turn_that_goes_on(self):
+        looks, blind = ("cycle-start", {"stopFile": "stop"}), ("cycle-start", {})
+        for events, client, line, left, agent, late in (
+                ([looks], "claude", "stop", True, "is told after its next tool call", True),
+                ([looks, ("stop-given", {})], "claude", "stop", False, "was told at", True),
+                ([looks, ("stop-given", {}), ("decided", {}), looks], "claude", "stop", True, "is told after its next tool call", True),
+                ([blind], "claude", "stop", False, "can't be told during its turn: its loop is older", True),
+                ([blind], "codex", "stop", False, "can't be told during its turn: codex takes no such text", True),
+                ([looks, ("run", {})], "claude", "stop", False, "has ended its turn", False),
+                ([looks], "claude", "=0", False, "the cycle ends by itself", False)):
+            with self.subTest(events=events, client=client, line=line), tempfile.TemporaryDirectory() as tmp, \
+                    mock.patch.object(single_run, "state", return_value={"cycle": {}}):
+                run, file = single_run.Run(Path(tmp), "fixture"), Path(tmp) / "stop"
+                run.update(client=client, loop=dict(started=conductor.now(), pid=os.getpid()), legs=[{}])
+                for kind, more in events:
+                    conductor.append_event(run.dir, type=kind, **{k: str(file) for k in more})
+                single_run.queue_command(run, run.read(), line, stop={"now": False, **({} if line == "stop" else {"by": "cycles 0"})})
+                self.assertEqual(file.exists(), left)
+                self.assertIn(agent, single_run.stopping(run, run.read())["agent"])
+                for minutes, said in ((29, False), (31, late), (32, False)):
+                    with mock.patch.object(single_run.run_common, "now", return_value=time.time() + 60 * minutes):
+                        self.assertEqual((single_run.next_thing(run, 1e9) or {}).get("kind") == "stop-overdue", said, minutes)
+                single_run.queue_command(run, run.read(), "+1")
+                self.assertFalse(file.exists(), "a run that goes on after all doesn't tell its agent")
 
     def test_wait_uses_the_latest_end_even_when_it_arrives_after_the_first_poll(self):
         with tempfile.TemporaryDirectory() as tmp, mock.patch.object(single_run, "state", return_value={}):
@@ -602,13 +636,15 @@ class SingleRunTest(unittest.TestCase):
         started = self.start("--prompt", PROMPT, "--continue", CONTINUE, modes="wait")
         self.under_way()
         self.assertEqual(self.tool("start", "thing")[1].split(":")[0], "the run thing is already under way (pid %d)" % started["pid"])
-        self.assertIn("ends after its cycle under way", self.tool("stop", "thing")[1])
-        self.go.write_text("go\n")
+        self.assertIn("Its agent is told after its next tool call", self.tool("stop", "thing")[1])
         ended = self.wait(kind="ended")  # with no question: the stop was applied before one was asked
         self.assertEqual((ended["event"]["status"], len(ended["state"]["commits"])), (0, 1))
+        self.assertEqual([c.get("told") for c in self.calls()], [[conductor.STOPPING], None, None], "the compaction and the summary are left alone")
+        self.assertIn("a stop was asked during the cycle, and the agent was told", self.record())
+        self.assertEqual(list(self.tmp.glob("feature-loop.*")), [])
         events = conductor.read_events(self.run_dir())
-        self.assertEqual([e["type"] for e in events], ["cycle-start", "decided", "ended"])
-        self.assertEqual((events[1]["decision"], events[1]["basis"]), ("stop", "asked"))    # someone's word, and not the count
+        self.assertEqual([e["type"] for e in events], ["cycle-start", "stop-given", "decided", "ended"])
+        self.assertEqual((events[2]["decision"], events[2]["basis"]), ("stop", "asked"))    # someone's word, and not the count
         # The loop took the command and its file is gone, and the status is a run's that ended by itself: that a
         # stop was asked of this leg is in the run's own state, for whoever reads how it ended.
         self.assertFalse(any((self.run_dir() / name).exists() for name in ("commands", "commands.taken")))

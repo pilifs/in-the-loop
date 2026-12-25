@@ -4,6 +4,8 @@ Run: python3 llm-dlc/tools/test_conductor.py"""
 import contextlib
 import io
 import json
+import subprocess
+import sys
 import tempfile
 import time
 import unittest
@@ -12,6 +14,8 @@ from unittest import mock
 
 from factory.briefs import conductor
 import decisions
+sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
+from cost_tier import cost  # noqa: E402
 
 
 def call(*argv):
@@ -110,6 +114,20 @@ class ConductorTest(unittest.TestCase):
         with open(self.dir / conductor.EVENTS, "a") as f:
             f.write('{"n": 2, "type": "compac')
         self.assertEqual(len(conductor.read_events(self.dir)), 1)
+
+    @cost("tool")
+    def test_a_stop_is_given_once_to_the_run_s_own_agent_and_its_hook_starts_nothing_before(self):
+        self.dir.mkdir()
+        file = self.dir / "it's here"
+        hooks = conductor.stop_hook(self.dir / "no-such-tool.py", self.dir, file)["hooks"]
+        command, = {hook["command"] for groups in hooks.values() for group in groups for hook in group["hooks"]}
+        look = lambda: subprocess.run(command, shell=True, capture_output=True).returncode
+        self.assertEqual(look(), 0)
+        file.touch()
+        self.assertNotEqual(look(), 0, "only now it asks the tool, which isn't there")
+        self.assertIsNone(conductor.give_stop(file, {"agent_id": "a helper"}))
+        self.assertEqual(conductor.give_stop(file, {}), {"decision": "block", "reason": conductor.STOPPING})
+        self.assertIsNone(conductor.give_stop(file, {}))
 
     def test_a_question_takes_only_its_own_answers(self):
         conductor.append_event(self.dir, type="cycle", item="007", needsVerdict=True, deadline=time.time() + 600,

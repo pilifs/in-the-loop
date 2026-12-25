@@ -12,26 +12,26 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2026-12-25T02:25:47.257Z",
-  "duration_seconds": 279964,
+  "ended": "2026-12-25T14:41:26.225Z",
+  "duration_seconds": 324103,
   "stats": {
-    "turns": 102,
-    "api_calls": 2574,
-    "tool_calls": 4223,
-    "tool_errors": 62,
-    "compactions": 37,
+    "turns": 106,
+    "api_calls": 2673,
+    "tool_calls": 4354,
+    "tool_errors": 63,
+    "compactions": 38,
     "peak_context_tokens": 566434,
     "usage": {
-      "input_tokens": 5326,
-      "output_tokens": 6063608,
-      "cache_read_input_tokens": 871052986,
-      "cache_creation_input_tokens": 17982106
+      "input_tokens": 5530,
+      "output_tokens": 6235408,
+      "cache_read_input_tokens": 910020052,
+      "cache_creation_input_tokens": 19532403
     }
   },
   "tools": {
-    "Bash": 4076,
-    "Write": 36,
-    "Read": 29,
+    "Bash": 4204,
+    "Write": 37,
+    "Read": 31,
     "Agent": 21,
     "ToolSearch": 21,
     "TaskStop": 11,
@@ -55,6 +55,7 @@
     "~/.cache/in-the-loop/reports/itl-setup-viewer-in-the-loop.md",
     "~/.cache/in-the-loop/reports/proof-results-2026-12-23/plan.md",
     "~/.cache/in-the-loop/reports/python-orchestration-itl-plan-2026-12-21.md",
+    "~/.cache/in-the-loop/reports/spy-2-spy.md",
     "~/.cache/in-the-loop/tmp/claude-1001/s/499746230479/scratchpad/overlap.py",
     "~/.cache/in-the-loop/tmp/claude-1001/s/499746230479/scratchpad/race.py",
     "~/.cache/in-the-loop/tmp/claude-1001/s/499746230479/scratchpad/race_child.py",
@@ -599,24 +600,38 @@
     {
       "index": 37,
       "started": "2026-12-25T01:44:04.070Z",
-      "ended": "2026-12-25T02:25:47.257Z",
-      "turns": 3,
-      "api_calls": 72,
+      "ended": "2026-12-25T11:25:24.003Z",
+      "turns": 6,
+      "api_calls": 94,
       "usage": {
-        "input_tokens": 146,
-        "output_tokens": 142908,
-        "cache_read_input_tokens": 22418029,
-        "cache_creation_input_tokens": 452765
+        "input_tokens": 196,
+        "output_tokens": 166292,
+        "cache_read_input_tokens": 32410358,
+        "cache_creation_input_tokens": 1474488
       },
-      "peak_context_tokens": 474316
+      "peak_context_tokens": 518298
+    },
+    {
+      "index": 38,
+      "started": "2026-12-25T12:21:28.279Z",
+      "ended": "2026-12-25T14:41:26.225Z",
+      "turns": 1,
+      "api_calls": 77,
+      "usage": {
+        "input_tokens": 154,
+        "output_tokens": 148416,
+        "cache_read_input_tokens": 28974737,
+        "cache_creation_input_tokens": 528574
+      },
+      "peak_context_tokens": 550125
     }
   ],
   "log": {
-    "sha256": "7857fcfac859bf1d2e2fe6ccc3b4bd9d35f259ee71de3ee6307e002a2d42e708",
-    "bytes": 39354528,
-    "lines": 32642,
+    "sha256": "c04248396613cc8ef93eb594d71d1db93235ab842b130a1bb299280a235b25a1",
+    "bytes": 40807261,
+    "lines": 33635,
     "gzip_bytes": null,
-    "cutId": "8f694f7ba2b1e04db48ebecd2f6651e1b6e6abf2859289adc74243c4a1f7fc98",
+    "cutId": "898cca43a4cb58c207d3eb2debf26b73c4aa700041799478c9e23f47488ae99c",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -2431,6 +2446,14 @@
       "summary": "Register the test of a write beside a damaged group",
       "body": "The register of test costs did not have the new Rust test yet, so its lint failed (seen by sp-r).\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "7857fcfac859bf1d2e2fe6ccc3b4bd9d35f259ee71de3ee6307e002a2d42e708"
+    },
+    {
+      "change_id": "tsqlpvkxmupokxmvyntmuvvoqrmqxqow",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Let a stop reach the agent of a run during its turn",
+      "body": "A cycle of a run ends only when its agent ends the turn. At the compaction point Claude Code compacts and goes on in the same turn, so two runs were still in their first cycle after 33 hours, and `single_run.py stop` waited for an end that didn't come. The only other way was to kill the turn together with its builds.\n\nThe loop now gives Claude Code a hook for each cycle (`--settings`). After every tool call the shell looks for a file, and `single_run.py stop` leaves that file. The hook then hands the agent a fixed text, once: commit what is tested, write down the rest, end the turn. The loop compacts and summarizes as after any last cycle. The hook belongs to that one turn, so other sessions don't pay for it and a stop can't reach a later leg. A subagent's call leaves the stop for the agent it works for.\n\nRuns on Codex or Antigravity can't be told, nor can a loop that started before this. `stop` says so and does what it did. `status` says whether the agent was told, and `wait` reports a turn that still runs after 30 minutes. Nothing is killed by itself. The queue's watch names a run that was stopped, because it ends with status 0 like a finished one.\n\nVerified with the quick tests and replays, twelve deliberate faults, the end-to-end stop test, and three made-up runs on Haiku 5.5 that were stopped in the middle of their work: told within a second, turn over after 15 to 27 seconds, run over after 45 to 71 seconds with its summary. The finding records what is still open: more questions at compactions, a copy of the scratch, and a warning when scratch is newer than the last commit.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "c04248396613cc8ef93eb594d71d1db93235ab842b130a1bb299280a235b25a1"
     }
   ],
   "logs": {
@@ -3700,6 +3723,15 @@
       "lines": 32642,
       "gzip_bytes": null,
       "cutId": "8f694f7ba2b1e04db48ebecd2f6651e1b6e6abf2859289adc74243c4a1f7fc98",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "c04248396613cc8ef93eb594d71d1db93235ab842b130a1bb299280a235b25a1": {
+      "url": null,
+      "bytes": 40807261,
+      "lines": 33635,
+      "gzip_bytes": null,
+      "cutId": "898cca43a4cb58c207d3eb2debf26b73c4aa700041799478c9e23f47488ae99c",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }

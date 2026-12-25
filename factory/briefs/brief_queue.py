@@ -2147,9 +2147,10 @@ def ended_unlanded(root: Path, data: dict, entry: dict) -> dict | None:
     run = due_run(entry, due)
     if not run or run_state(root, run) != "stopped":
         return None
-    at = run_end(root, run).get("ended")
-    since = machine_budget.stamp_epoch(at)
-    return {"entry": entry["name"], "stage": due, "run": run, "at": at,
+    end = run_end(root, run)
+    since = machine_budget.stamp_epoch(end["ended"])
+    return {"entry": entry["name"], "stage": due, "run": run, "at": end["ended"],
+            **({"stopAsked": True} if end["stopAsked"] else {}),
             "minutes": int((time.time() - since) // 60) if since is not None else None}
 
 
@@ -2196,7 +2197,8 @@ def watch_look(root: Path) -> dict | None:
             **({"queueTended": tended} if tended else {}),
             **({"jobObservations": observations} if observations else {}),
             "note": "a phase under `flags.unlanded` has ended and is not landed: one that waits on its own jobs is continued when they "
-                    "are back (`single_run.py start RUN`), one that has finished is handed over (`brief_queue.py next --finished RUN`)"}
+                    "are back (`single_run.py start RUN`), one that has finished is handed over (`brief_queue.py next --finished RUN`). "
+                    "One with `stopAsked` was stopped, so its work may not be finished"}
 
 
 def cmd_watch(root: Path, timeout: float, interval: float = WATCH_LOOK) -> tuple[int, dict]:

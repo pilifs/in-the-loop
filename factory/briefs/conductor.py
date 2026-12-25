@@ -3,7 +3,8 @@
 A run has no acceptance criteria of its own, so a session outside it, the conductor (the run's watcher), judges
 what a rule can't. feature-loop.sh is given a conductor directory (LOOP_CONDUCTOR, the run's directory:
 llm-dlc/loop-summaries/single-NAME, which single_run.py sets). It appends each question to DIR/events.jsonl and
-waits for a verdict until the question's deadline. The conductor never talks to the loop's session.
+waits for a verdict until the question's deadline. The conductor never talks to the loop's session. A stop is the one
+thing that reaches it during a turn, and what the agent then reads is fixed here (STOPPING), never a watcher's words.
 
 The loop asks two questions, each an event with the answers it takes, and each with a default when no verdict
 comes before its deadline, so a conductor that has gone away never stops the work:
@@ -40,6 +41,11 @@ The loop's side, for feature-loop.sh:
     conductor.py commands DIR --leg N [--ack ID REMAINING]
         print the lines the watcher sent. A loop claims one batch for its leg,
         then acknowledges the batch after applying the ordered lines.
+    conductor.py stop-hook DIR FILE
+        print the settings for one turn of Claude Code: a hook that looks for FILE after each tool call.
+        `single_run.py stop` leaves FILE there
+    conductor.py give-stop DIR FILE
+        what that hook runs once FILE is there: it gives STOPPING to the run's own agent, once
 
 To judge: read what the session did since the cycle began or the last compaction (the transcript the event names,
 the commits and the working copy's diff, the test runs and jobs), and whether the same failure or file keeps
@@ -62,6 +68,7 @@ import hashlib
 import json
 import os
 import re
+import shlex
 import sys
 import tempfile
 import time
@@ -352,6 +359,41 @@ def cmd_commands(directory: Path, leg: int, ack=None) -> int:
     return 0
 
 
+# -- a stop that reaches the agent during its turn
+
+STOPPING = ("The user's watcher has stopped this run (`single_run.py stop`), and this hook tells you so during your turn. It "
+            "replaces the rest of your task: this turn is the last. Start nothing new. Commit what is finished and tested, as "
+            "CLAUDE.md describes. Write down what is not finished or not tested, and which folder it is in: in the run's "
+            "results page, if it has one, and in your closing message. End the commands you still have running in the "
+            "background, because the turn stays open until they end. Then end your turn. After it the loop asks you for a "
+            "summary of the run.")
+
+
+def stop_hook(tool: Path, directory: Path, file: Path) -> dict:
+    """The settings one turn's client is given beside the project's. After each tool call its shell looks for FILE and
+    does nothing without it. FILE belongs to one loop process, so no other session and no later leg looks for it."""
+    give = shlex.join(["python3", str(tool.resolve()), "give-stop", str(directory.resolve()), str(file)])
+    command = f"if [ -e {shlex.quote(str(file))} ]; then {give}; fi"
+    # A call that fails has an event of its own.
+    return {"hooks": {event: [{"hooks": [{"type": "command", "command": command, "timeout": 30}]}]
+                      for event in ("PostToolUse", "PostToolUseFailure")}}
+
+
+def give_stop(file: Path, call: dict) -> dict | None:
+    """What the hook answers after CALL. Of all calls that find FILE one can rename it, so the text is given once.
+    A subagent's call leaves it for the agent it works for, which alone can end the turn.
+
+    It's given as the hook's objection. As `additionalContext`, Haiku 5.5 took it for a part of the tool's output in 5 of 28
+    trials and went on. It followed the objection in all 21 (2026-12-25, Claude Code 2.1.358)."""
+    if call.get("agent_id"):
+        return None
+    try:
+        file.rename(f"{file}.given")
+    except FileNotFoundError:
+        return None
+    return {"decision": "block", "reason": STOPPING}
+
+
 def main(argv: list[str]) -> int:
     p = argparse.ArgumentParser(description="How a run's loop and the session that watches it talk.")
     sub = p.add_subparsers(dest="command", required=True)
@@ -376,6 +418,11 @@ def main(argv: list[str]) -> int:
     t.add_argument("directory", type=Path)
     t.add_argument("--leg", type=int, required=True)
     t.add_argument("--ack", nargs=2, metavar=("ID", "REMAINING"))
+    for name, does in (("stop-hook", "the loop's side: print the settings that let a stop reach a turn"),
+                       ("give-stop", "that hook's side: tell the agent of a stop, once")):
+        h = sub.add_parser(name, help=does)
+        h.add_argument("directory", type=Path)
+        h.add_argument("file", type=Path)
     args = p.parse_args(argv)
     if args.command == "decide":
         return cmd_decide(args.directory, args.n, args.verdict, args.reason, args.confidence)
@@ -383,5 +430,14 @@ def main(argv: list[str]) -> int:
         return cmd_ask(args.directory, args.type, args.answers.split(","), args.wait, args.fields)
     if args.command == "note":
         append_event(args.directory, type=args.type, **fields(args.fields))
+        return 0
+    if args.command == "stop-hook":
+        print(json.dumps(stop_hook(Path(sys.argv[0]), args.directory, args.file)))
+        return 0
+    if args.command == "give-stop":
+        if answer := give_stop(args.file, json.load(sys.stdin)):
+            print(json.dumps(answer), flush=True)
+            with suppress(OSError):  # a hook that fails says nothing to the agent
+                append_event(args.directory, type="stop-given")
         return 0
     return cmd_commands(args.directory, args.leg, args.ack)
