@@ -20,6 +20,14 @@ what could be told to other projects, what is wrong with the daily backup, which
 A stopped run that also appears in the queue asks for help once in the text answer.
 Use `python3 llm-dlc/tools/sync.py writer upcoming` for the integration service's private forecast and its freshness.
 
+For one `factory now` report, workspaces with the same Git tree for `verification/jobs` share a file listing.
+Once every job path in the first tree has supplied a job, only added paths can supply another.
+Git lists those additions in batches. An incomplete first tree or uncertain diff falls back to full listings.
+The report checks each head in order for the source commit, any brief landings and any unreadable jobs.
+It checks full commit IDs in batches and uses the same snapshot of result locations for job dependencies.
+Collected jobs retain their place in the successor chain so a later pass can still clear an open failure.
+The runner, keeper and dark comparisons continue to read their own inputs.
+
 `python3 factory change show REVISION` reads the same Git history as the writer. For a commit on the writer line,
 an unreadable or missing follow-up ledger returns 3. Only a successful lookup can report no follow-up work.
 
@@ -113,7 +121,7 @@ Each area answers for one part of the work. **It may use the areas above it in t
 |---|---|
 | base | Small helpers for everyone: who asks, refusals, the writer's names in Git, locks |
 | publish | Session logs, redaction, the archive, releases |
-| clients | Claude Code, Codex and Antigravity, plus [OpenCode and Pi offline trials](clients/README.md) |
+| clients | Claude Code, Codex and Antigravity, plus [OpenCode and Pi offline workers and trials](clients/README.md) |
 | landing | Commits and the line |
 | jobs | Jobs, setup and the storage for proof data |
 | proof | Plans, evidence, reviews and findings |
@@ -191,6 +199,9 @@ somebody has to collect, for which jobs a runner is needed, and which builds nob
   machine, what the store of receipts said about a build. That's in the rows `jobs/start` and `keeper/act` [above](#what-a-decision-looked-at).
   The queue itself, its order and what each job waits for, `itl` finds in Git ([`dark_jobs.py`](services/dark_jobs.py)). The answers in a row
   stay outside the box.
+- **A cancelled job can still have a claim.** The runner drops the job from its running list before releasing the claim.
+  It saves the claim IDs it saw when scanning the queue. A job claimed at that scan stays out of that queue even if
+  the worker releases it before the pass is saved. Only a later scan can put the cancelled job back.
 - **What came of a start is compared too.** `itl` follows each start to the end of its attempt, which it learns from the next look that the
   runner saves. So it knows at every look which jobs should be at work, and the runner's own list has to say the same. After a difference
   that list counts, so one cause shows up only once.
@@ -205,6 +216,10 @@ somebody has to collect, for which jobs a runner is needed, and which builds nob
   though the queue lists the result as finished. A local check that returned nothing waits for that resolver. A storage error that
   returned `waiting` without naming a resolver leaves a request to resolve. A missing or mismatched observation stays visible as
   `unread` on that look alone. It asks for no work.
+- **Published runner notices** (`scheduling.json` from the local or another workspace's runner) are captured when the job view reads
+  them, including absence, read errors and PIDs, without free-text reasons or paths. The shadow checks PID, job digest, source commit
+  and runner code version independently before applying a notice. Missing or unavailable notice capture stays visible as `unread`
+  (`runner-notices`) and never silently agrees.
 - **A look whose commits are gone** can't be decided any more. It's counted as explained, and the next one goes on.
 - **Looks are decided together,** at the latest ten minutes after the first of them, because reading the queue takes seconds. Until then
   they're shown as waiting.

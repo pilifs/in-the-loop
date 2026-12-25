@@ -1,0 +1,184 @@
+--- /dev/null
++++ b/verification/readiness/receipts/001c8e621a84017bb7eeb138f1b34bccb69f3c4fa3a6f634cfba50ecb4f6389e.json
+@@ -0,0 +1,181 @@
++{
++  "schema": "itl-readiness-receipt/v1",
++  "key": "001c8e621a84017bb7eeb138f1b34bccb69f3c4fa3a6f634cfba50ecb4f6389e",
++  "operation": {
++    "schema": "itl-readiness-operation/v1",
++    "describes": {
++      "project": "ITL Factory",
++      "task": "Read the pinned redb 5.0.1 archive manifest offline"
++    },
++    "level": "readable",
++    "base": {
++      "path": "~/.cargo/registry/cache/index.crates.io-1949cf8c6b5b557f"
++    },
++    "pinned": [
++      {
++        "path": "redb-5.0.1.crate",
++        "url": "https://static.crates.io/crates/redb/redb-5.0.1.crate",
++        "sha256": "ef6032b210f6fbd634cb44e40f960d25b7b48f93f7e6a7d4b4e30692f5c7717c"
++      }
++    ],
++    "task": {
++      "steps": [
++        {
++          "name": "read manifest",
++          "run": "tar -xOzf \"$ITL_READINESS_VIEW/redb-5.0.1.crate\" redb-5.0.1/Cargo.toml > \"$ITL_READINESS_OUT/manifest.toml\""
++        }
++      ]
++    },
++    "outputs": [
++      {
++        "path": "manifest.toml"
++      }
++    ]
++  },
++  "level": "readable",
++  "state": "ready",
++  "stage": null,
++  "outcome": "ready",
++  "why": null,
++  "bundle": {
++    "path": "/home/filip/.cache/in-the-loop/readiness/bundles/001c8e621a84017bb7eeb138f1b34bccb69f3c4fa3a6f634cfba50ecb4f6389e",
++    "digest": "dd92e6c38e5161c49d8e61e7359a5d2b4e475a9bfa14017e9f25355441d07289",
++    "files": [
++      {
++        "path": "redb-5.0.1.crate",
++        "sha256": "ef6032b210f6fbd634cb44e40f960d25b7b48f93f7e6a7d4b4e30692f5c7717c",
++        "bytes": 458883,
++        "source": "https://static.crates.io/crates/redb/redb-5.0.1.crate",
++        "verifiedBy": "the operation's sha256",
++        "phase": "pinned"
++      }
++    ]
++  },
++  "offline": {
++    "network": {
++      "mode": "none",
++      "enforced": true,
++      "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
++      "probe": {
++        "interfaces": [
++          "lo"
++        ],
++        "connect": "OSError: Network is unreachable",
++        "lookup": "gaierror: Temporary failure in name resolution",
++        "processes": 2,
++        "sockets": []
++      },
++      "alone": {
++        "home": "empty, of this run",
++        "tmp": "empty, of this run",
++        "reads": [
++          "/home/filip/.cargo/registry/cache/index.crates.io-1949cf8c6b5b557f",
++          "/home/filip/.cache/in-the-loop/readiness/staging/001c8e621a84017b-4b0848dc"
++        ],
++        "workTree": "the task's own, as each round leaves it for the next"
++      }
++    },
++    "steps": [
++      {
++        "name": "read manifest",
++        "run": "tar -xOzf \"$ITL_READINESS_VIEW/redb-5.0.1.crate\" redb-5.0.1/Cargo.toml > \"$ITL_READINESS_OUT/manifest.toml\"",
++        "exitCode": 0,
++        "seconds": 0.0,
++        "logStart": 18,
++        "logEnd": 18
++      }
++    ],
++    "round": 1,
++    "log": "/srv/in-the-loop/proof-data/work/20261224-230748-resolve-001c8e621a84/20261224-230748-resolve-001c8e621a84.001.253247/resolution/001c8e621a84017b-b2b564ed/consumer-1.log",
++    "outputs": [
++      {
++        "path": "manifest.toml",
++        "sha256": "d4db4591ef93143495ea1307e31297a616abcbd869b082b95095a279e3299605"
++      }
++    ]
++  },
++  "rounds": [
++    {
++      "n": 1,
++      "fetched": [
++        {
++          "path": "redb-5.0.1.crate",
++          "source": "https://static.crates.io/crates/redb/redb-5.0.1.crate",
++          "bytes": 458883,
++          "verifiedBy": "the operation's sha256",
++          "seconds": 0.07,
++          "phase": "pinned"
++        }
++      ],
++      "missing": [],
++      "result": "passed",
++      "offlineSeconds": 0.1,
++      "askedNew": 0
++    }
++  ],
++  "fetch": {
++    "files": 1,
++    "bytes": 458883,
++    "seconds": 0.07,
++    "reused": 0,
++    "reusedBytes": 0,
++    "outside": {
++      "files": 1,
++      "bytes": 458883
++    },
++    "doorAsked": {
++      "questions": 0,
++      "outside": 0
++    },
++    "unlistedMode": "warn",
++    "unlisted": [
++      {
++        "folder": "https://static.crates.io/crates/",
++        "first": "https://static.crates.io/crates/redb/redb-5.0.1.crate",
++        "requests": 1
++      }
++    ],
++    "redirects": [],
++    "downloadWaitSeconds": 0.005
++  },
++  "base": {
++    "path": "/home/filip/.cargo/registry/cache/index.crates.io-1949cf8c6b5b557f",
++    "without": [],
++    "reconstructed": false
++  },
++  "reads": [],
++  "startedAt": "2026-12-24T23:08:30+00:00",
++  "at": "2026-12-24T23:08:31+00:00",
++  "resolvedBy": {
++    "job": "20261224-230748-resolve-001c8e621a84",
++    "host": "claude-vm",
++    "sourceLists": "d6b0262d74328284357bcb0aff36fa18d96596ce6537c2e35b9ba69f6c051bfc"
++  },
++  "attempts": [],
++  "starts": {
++    "fetchRun": 0,
++    "offline": 1
++  },
++  "resolution": {
++    "rounds": 1,
++    "fetchRuns": 0,
++    "ceiling": 50,
++    "ceilingFrom": "the resolver's backstop",
++    "askedNew": [
++      0
++    ],
++    "stopped": "ran-through",
++    "why": "round 1 ran through with no network and asked for nothing new"
++  },
++  "warnings": [
++    "this resolution fetched from https://static.crates.io/crates/ (1 request(s), first https://static.crates.io/crates/redb/redb-5.0.1.crate): outside the sources this machine allows. Each is proposed for the list (`pipeline.py sources`); a person adds it with `pipeline.py sources allow FOLDER`, or says why not"
++  ],
++  "disk": {
++    "peakBytes": 380928,
++    "endBytes": 380928,
++    "samples": 2,
++    "seconds": 15.0,
++    "of": "the resolution's work folder and what it staged",
++    "bundleBytes": 471040
++  }
++}

@@ -12,25 +12,25 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2026-12-24T20:34:19.425Z",
-  "duration_seconds": 131853,
+  "ended": "2026-12-24T23:09:02.075Z",
+  "duration_seconds": 141136,
   "stats": {
-    "turns": 38,
-    "api_calls": 982,
-    "tool_calls": 1312,
+    "turns": 40,
+    "api_calls": 1002,
+    "tool_calls": 1341,
     "tool_errors": 25,
     "compactions": 8,
     "peak_context_tokens": 567004,
     "usage": {
-      "input_tokens": 2036,
-      "output_tokens": 1563812,
-      "cache_read_input_tokens": 327832256,
-      "cache_creation_input_tokens": 4491407
+      "input_tokens": 2082,
+      "output_tokens": 1587431,
+      "cache_read_input_tokens": 334323819,
+      "cache_creation_input_tokens": 4848381
     }
   },
   "tools": {
-    "Bash": 1289,
-    "TaskStop": 8,
+    "Bash": 1317,
+    "TaskStop": 9,
     "ToolSearch": 5,
     "Write": 3,
     "ListAgents": 2,
@@ -160,24 +160,24 @@
     {
       "index": 8,
       "started": "2026-12-24T01:00:36.578Z",
-      "ended": "2026-12-24T20:34:19.425Z",
-      "turns": 11,
-      "api_calls": 81,
+      "ended": "2026-12-24T23:09:02.075Z",
+      "turns": 13,
+      "api_calls": 101,
       "usage": {
-        "input_tokens": 188,
-        "output_tokens": 74223,
-        "cache_read_input_tokens": 16596904,
-        "cache_creation_input_tokens": 403902
+        "input_tokens": 234,
+        "output_tokens": 97842,
+        "cache_read_input_tokens": 23088467,
+        "cache_creation_input_tokens": 760876
       },
-      "peak_context_tokens": 296591
+      "peak_context_tokens": 378525
     }
   ],
   "log": {
-    "sha256": "05ff99e93c97b1f20904d1d30485c87c510d312b5fe6e961d041cbc280ec2d75",
-    "bytes": 10805909,
-    "lines": 9213,
+    "sha256": "54141d58d7ed74261c5303c7a2133b98833481a9b94ef50435eca393327fa7b3",
+    "bytes": 11137611,
+    "lines": 10570,
     "gzip_bytes": null,
-    "cutId": "a6a03e8db0bc814a86eec6566fe034d3bb621859f04efb690ed4aee1b1f95ed0",
+    "cutId": "844becfb5d029f5fda4c73e89e5ba2445040b78e3c871cb5e5c6f7bbca2ec4aa",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -622,9 +622,42 @@
       "summary": "Set proof-02-collections aside",
       "body": "proof-02-collections leaves its turn on the brief queue with its runs and its place: The user holds the queue after proof-01 and proof-03 are done. The setup stays ready.. `brief_queue.py release proof-02-collections` returns it.",
       "log_sha256": "05ff99e93c97b1f20904d1d30485c87c510d312b5fe6e961d041cbc280ec2d75"
+    },
+    {
+      "change_id": "kqpqvnxvslkkonxmotrqrxmqpvlsttrs",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue the resolution of 2 readiness request(s) (verification pending)",
+      "body": "Jobs: 20261224-223019-resolve-d23e379a2975-u16-build-the-jars, 20261224-223019-resolve-ef4ed2115b09-u18-build-the-jars. Each resolves a waiting request. d23e379a2975 for 20261223-233000-setup-three-builds-t-u16-landed-tests-7ac68282; ef4ed2115b09 for 20261223-233000-setup-three-builds-t-u18-landed-tests-d95a3f47. Admitted by the watcher of the proof-01-arithmetic run.",
+      "log_sha256": "e25a87211ae56ff58e7e39d24502d2e30f362f2309af3160de53dd99f652f3e8"
+    },
+    {
+      "change_id": "rlqunpyyxuwkqytqpyyzxkxqqymkyznu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Set an unvouched file aside across drives and do without a path list",
+      "body": "U18 of setup-three-builds-trial stopped with \"Invalid cross-device link\" (job 20261224-223019-resolve-ef4ed2115b09-u18-build-the-jars). A file that nothing vouches for was renamed from the readiness store on the home drive into the job's work folder on the other drive. It is moved now, which copies where a rename can't. The other moves in readiness.py stay within one folder tree.\n\nThe file was .meta/prefixes.txt, which a Maven client asks for to learn which paths a repository holds. Maven Central serves it with no checksum, so the task would have been withheld as unverifiable next. The door now answers that it isn't there, as the closed door did for U18's own test, which went on to ask for each file. It is never fetched, served or published.\n\nVerified with two tests, one with two stand-in drives and one with a task of U18's shape. Both fail on the previous code. 168 of 168 affected quick test targets pass, and 63 recorded setup operations keep their keys. The slow tests have not run on this revision.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "914bbd52e3e99f2c01a8309d25b3abba4b13dc7a3c685baf27e5f5bab600fcf5"
+    },
+    {
+      "change_id": "zosqqypnztukvompzpqqyqoyzkqnzktt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 2 passed",
+      "body": "Outputs applied for 2 of the 2 job(s). 20261223-233000-setup-three-builds-t-u16-landed-tests-7ac68282: passed: 1 passed step(s) in 0.4s, peak 38.0 MiB (estimated 2m00s, 1.0 GiB); 6 output file(s) changed Applied 6 output(s). 20261224-230748-resolve-001c8e621a84: passed: 1 passed step(s) in 0.4s, peak 36.0 MiB (estimated 20m00s, 2.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
+      "log_sha256": "54141d58d7ed74261c5303c7a2133b98833481a9b94ef50435eca393327fa7b3"
     }
   ],
   "logs": {
+    "05ff99e93c97b1f20904d1d30485c87c510d312b5fe6e961d041cbc280ec2d75": {
+      "bytes": 10805909,
+      "lines": 9213,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "a6a03e8db0bc814a86eec6566fe034d3bb621859f04efb690ed4aee1b1f95ed0",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
     "06665be8e3a9000378cae116d8e551ea67cb562680015ff207f6ba746d421cda": {
       "bytes": 4906258,
       "lines": 4298,
@@ -667,6 +700,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "22e443308d59b9c1fc494d67a972ef182f15b4984b30d1c4c242141fb7b8f536",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "107eb840d77f2ecef05a1384b378b0fd1cc65a107e351ad96adaa0cac5772d54": {
+      "bytes": 10783957,
+      "lines": 9179,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "49dae74952cd1d3bcfed3fe346e994f14a04f300dad1440fa1cb4ea1e70df505",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     },
@@ -775,6 +817,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "15915b86892ecb2c3472999aa6a3af5dfc31b2434e4d79c41590353f031bdd49",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "54141d58d7ed74261c5303c7a2133b98833481a9b94ef50435eca393327fa7b3": {
+      "bytes": 11137611,
+      "lines": 10570,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "844becfb5d029f5fda4c73e89e5ba2445040b78e3c871cb5e5c6f7bbca2ec4aa",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     },
@@ -892,6 +943,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "99701a94f33c0bc61ca28234da66e06624e09d61b760dbcffbd7126f27caa62c",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "914bbd52e3e99f2c01a8309d25b3abba4b13dc7a3c685baf27e5f5bab600fcf5": {
+      "bytes": 11106808,
+      "lines": 10524,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "33b17e016c5319e7653dffa6a18cbf985d87cec04264270f4e5a1307fa8b2e2a",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     },
@@ -1030,6 +1090,15 @@
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     },
+    "e25a87211ae56ff58e7e39d24502d2e30f362f2309af3160de53dd99f652f3e8": {
+      "bytes": 10905615,
+      "lines": 10382,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "0abb17a73733a442b4f5443f89f757a72fa2c9a0261a2728a8a3c6ad160dd0c7",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
     "e9c398838df42d24a2268fd60336649f3c568bce854057f76006a0dcd644f20a": {
       "bytes": 10265566,
       "lines": 8590,
@@ -1056,27 +1125,9 @@
       "cutId": "e131ba3c09b41a7a3815c5b0b5c179aec5aa68dcf30c7cc334bb161eb9e2a9be",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
-    },
-    "107eb840d77f2ecef05a1384b378b0fd1cc65a107e351ad96adaa0cac5772d54": {
-      "url": null,
-      "bytes": 10783957,
-      "lines": 9179,
-      "gzip_bytes": null,
-      "cutId": "49dae74952cd1d3bcfed3fe346e994f14a04f300dad1440fa1cb4ea1e70df505",
-      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
-      "generation": 1
-    },
-    "05ff99e93c97b1f20904d1d30485c87c510d312b5fe6e961d041cbc280ec2d75": {
-      "url": null,
-      "bytes": 10805909,
-      "lines": 9213,
-      "gzip_bytes": null,
-      "cutId": "a6a03e8db0bc814a86eec6566fe034d3bb621859f04efb690ed4aee1b1f95ed0",
-      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
-      "generation": 1
     }
   },
-  "redaction_policy": 11,
+  "redaction_policy": 12,
   "generator": "llm-dlc/tools/sync.py",
   "workspace": "~/code/in-the-loop-faster-tests"
 }

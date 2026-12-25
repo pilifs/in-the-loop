@@ -15,7 +15,7 @@ def now():
     from . import changes, dark, jobs, queue, results, runs, upstream
     from ..base import decided
     backup, at = load("factory.services.backup"), datetime.now(timezone.utc)
-    briefs, work, landed, activity = queue.view(), jobs.view(), changes.line(), runs.known()
+    briefs, work, landed, activity = queue.view(), jobs.view(for_now=True), changes.line(), runs.known()
     gaps, held, told = decided.lately(decided.folder(ROOT), at), results.waiting(), upstream.view()
     try:
         unsaved = backup.overdue(backup.known(), at)

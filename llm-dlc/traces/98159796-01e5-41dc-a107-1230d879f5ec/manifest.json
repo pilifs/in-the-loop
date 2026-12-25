@@ -12,34 +12,35 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2026-12-24T20:14:49.992Z",
-  "duration_seconds": 257707,
+  "ended": "2026-12-25T00:10:27.638Z",
+  "duration_seconds": 271844,
   "stats": {
-    "turns": 89,
-    "api_calls": 2354,
-    "tool_calls": 3863,
-    "tool_errors": 59,
-    "compactions": 34,
+    "turns": 96,
+    "api_calls": 2438,
+    "tool_calls": 4001,
+    "tool_errors": 62,
+    "compactions": 36,
     "peak_context_tokens": 566434,
     "usage": {
-      "input_tokens": 4870,
-      "output_tokens": 5551839,
-      "cache_read_input_tokens": 797587317,
-      "cache_creation_input_tokens": 16548535
+      "input_tokens": 5046,
+      "output_tokens": 5740883,
+      "cache_read_input_tokens": 823884996,
+      "cache_creation_input_tokens": 17121703
     }
   },
   "tools": {
-    "Bash": 3736,
+    "Bash": 3859,
+    "Write": 36,
     "Read": 28,
-    "Write": 28,
     "Agent": 21,
-    "ToolSearch": 19,
+    "ToolSearch": 20,
     "WebSearch": 10,
-    "SendMessage": 7,
-    "TaskStop": 7,
+    "SendMessage": 9,
+    "TaskStop": 9,
+    "ListAgents": 3,
     "Monitor": 3,
-    "ListAgents": 2,
-    "mcp__easel__chart": 2
+    "mcp__easel__chart": 2,
+    "Skill": 1
   },
   "files_touched": [
     "~/.cache/in-the-loop/itl-init/clean/follow.sh",
@@ -54,6 +55,12 @@
     "~/.cache/in-the-loop/reports/itl-setup-viewer-in-the-loop.md",
     "~/.cache/in-the-loop/reports/proof-results-2026-12-23/plan.md",
     "~/.cache/in-the-loop/reports/python-orchestration-itl-plan-2026-12-21.md",
+    "~/.cache/in-the-loop/tmp/claude-1001/s/499746230479/scratchpad/overlap.py",
+    "~/.cache/in-the-loop/tmp/claude-1001/s/499746230479/scratchpad/race.py",
+    "~/.cache/in-the-loop/tmp/claude-1001/s/499746230479/scratchpad/race_child.py",
+    "~/.cache/in-the-loop/tmp/claude-1001/s/499746230479/scratchpad/try_all.py",
+    "~/.cache/in-the-loop/tmp/claude-1001/s/499746230479/scratchpad/try_decision.py",
+    "~/.claude/projects/-home-user-code-in-the-loop/memory/decision-lock-fix.md",
     "~/.claude/projects/-home-user-code-in-the-loop/memory/itl-agents-hooks-plan.md",
     "~/.claude/projects/-home-user-code-in-the-loop/memory/proof-results-plan.md",
     "~/code/in-the-loop-itl-init/engine/cli/src/events/hooks/caller.rs",
@@ -62,11 +69,13 @@
     "~/code/in-the-loop-itl-init/engine/release-test/projects.sh",
     "~/code/in-the-loop-itl-init/engine/release-test/run.py",
     "~/code/in-the-loop-itl-init/engine/release-test/test_run.py",
+    "~/code/in-the-loop-itl-init/factory/base/own_lock.py",
     "~/code/in-the-loop-itl-init/factory/services/backup.py",
     "~/code/in-the-loop-itl-init/llm-dlc/tools/experiment_results.py",
     "~/code/in-the-loop-itl-init/llm-dlc/tools/held_results.py",
     "~/code/in-the-loop-itl-init/llm-dlc/tools/judged_results.py",
-    "~/code/in-the-loop-itl-init/llm-dlc/tools/release_check.py"
+    "~/code/in-the-loop-itl-init/llm-dlc/tools/release_check.py",
+    "~/code/in-the-loop-itl-init/llm-dlc/tools/test_decision_commit.py"
   ],
   "context_windows": [
     {
@@ -558,14 +567,42 @@
         "cache_creation_input_tokens": 511991
       },
       "peak_context_tokens": 533542
+    },
+    {
+      "index": 35,
+      "started": "2026-12-24T21:16:40.230Z",
+      "ended": "2026-12-24T22:15:02.869Z",
+      "turns": 4,
+      "api_calls": 73,
+      "usage": {
+        "input_tokens": 152,
+        "output_tokens": 176225,
+        "cache_read_input_tokens": 25398654,
+        "cache_creation_input_tokens": 486355
+      },
+      "peak_context_tokens": 507906
+    },
+    {
+      "index": 36,
+      "started": "2026-12-25T00:01:26.191Z",
+      "ended": "2026-12-25T00:10:27.638Z",
+      "turns": 3,
+      "api_calls": 11,
+      "usage": {
+        "input_tokens": 24,
+        "output_tokens": 12819,
+        "cache_read_input_tokens": 899025,
+        "cache_creation_input_tokens": 86813
+      },
+      "peak_context_tokens": 108364
     }
   ],
   "log": {
-    "sha256": "8a700b03fd339318be8691dcb07015519741896a26e9e8784848709ea0fada08",
-    "bytes": 35769846,
-    "lines": 26996,
+    "sha256": "ed630cb5159737aa06a9a0955dde4e7ec3a7fd7d5e24829f5648ed2745134c2d",
+    "bytes": 37219874,
+    "lines": 31006,
     "gzip_bytes": null,
-    "cutId": "215b4629e217c28d396c8dfb77bd9965011ed590a44a6952d9c47ab942aa4b5b",
+    "cutId": "192a01f229ef0de39fb7c423ee22256c6a588f05bebe58e7f2ef33c1e09b1363",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -594,7 +631,7 @@
         "bytes": 110307,
         "lines": 52,
         "gzip_bytes": null,
-        "cutId": "9d2f865970972f70ae51b2b719d52eb569fbcf31257ec0379d311c069ff6bf2e",
+        "cutId": "174bb9c6a4319e00381c5617a6204b0f5fbd40c8025271dcb8a996e0674ed48b",
         "generation": 1,
         "stream": "98159796-01e5-41dc-a107-1230d879f5ec/agent-a00d8ba0317fc9055"
       }
@@ -623,7 +660,7 @@
         "bytes": 849176,
         "lines": 578,
         "gzip_bytes": null,
-        "cutId": "116aa532b155736e2da32a40abe0fe9a618963ee9f8d2a79b2e5292226ca179e",
+        "cutId": "862d40c24246b2e7f79b069c69616277698111ecace69d408a6ed212673edec5",
         "generation": 1,
         "stream": "98159796-01e5-41dc-a107-1230d879f5ec/agent-a02a1279862c99a56"
       }
@@ -652,7 +689,7 @@
         "bytes": 82411,
         "lines": 81,
         "gzip_bytes": null,
-        "cutId": "1bce22a1bf2ee49387a08295c77fdbe58027f1c1072dc9618e3f68ea6b814a2e",
+        "cutId": "1e3bcb7adc8fa69a8bad5dea3c047eaa0bc344663954457ea1f36900c39ad12a",
         "generation": 1,
         "stream": "98159796-01e5-41dc-a107-1230d879f5ec/agent-a045fec52a78a2337"
       }
@@ -681,7 +718,7 @@
         "bytes": 39952,
         "lines": 48,
         "gzip_bytes": null,
-        "cutId": "9ac31740e1aa93a97131d2a2fc78fbe4310bbbc65d448ac1a3058616f0637015",
+        "cutId": "e477a5133138ca0bef5b7b5e73e13b6a65f0d4d4ea0ef1f497c310fbb04f8a5d",
         "generation": 1,
         "stream": "98159796-01e5-41dc-a107-1230d879f5ec/agent-a20e80c05671988c7"
       }
@@ -710,7 +747,7 @@
         "bytes": 41674,
         "lines": 53,
         "gzip_bytes": null,
-        "cutId": "d6254d3ece05345ec728e015d5e0244a4b07fc0fada40949972a9cf82fc91501",
+        "cutId": "15610ccadf99098bf677e694b70a04f6ef8ded3083725c51934b8594f885b673",
         "generation": 1,
         "stream": "98159796-01e5-41dc-a107-1230d879f5ec/agent-a4ed45a5949da8eb3"
       }
@@ -739,7 +776,7 @@
         "bytes": 1489266,
         "lines": 909,
         "gzip_bytes": null,
-        "cutId": "b478c70baa01d3b88d20a478cf29ae7e7c5706059f296469cb9203d330ca22a6",
+        "cutId": "ced57e103f25689eb324c817c97eec1eb551e98ab4fd7ecd56ce8db706e5afb8",
         "generation": 1,
         "stream": "98159796-01e5-41dc-a107-1230d879f5ec/agent-a4ffadc7f9eb1cca6"
       }
@@ -768,7 +805,7 @@
         "bytes": 1547990,
         "lines": 835,
         "gzip_bytes": null,
-        "cutId": "6634cad2564f2452b6149220da7d1bf4d3391c9569f5d13420de3156948212b1",
+        "cutId": "e6e9d1d61f3282296eea4e3394b123adae37df97e76cdc6b9a632c5ca815c461",
         "generation": 1,
         "stream": "98159796-01e5-41dc-a107-1230d879f5ec/agent-a51f340125194654d"
       }
@@ -797,7 +834,7 @@
         "bytes": 1759769,
         "lines": 992,
         "gzip_bytes": null,
-        "cutId": "42a9de7753829217cfdada3ab57f8bcd4acd80ee4b50449a14e1085346f9a188",
+        "cutId": "d453401ca286d7fa6d014f6ac1d311e812e6a00fe6823c431b22dd52bdb68724",
         "generation": 1,
         "stream": "98159796-01e5-41dc-a107-1230d879f5ec/agent-a51fc7d63fa97e519"
       }
@@ -826,7 +863,7 @@
         "bytes": 1821275,
         "lines": 882,
         "gzip_bytes": null,
-        "cutId": "c959e7f14da118c0839602ffd0a7cb75d9562bbea3356083dfb21b354e8d5fec",
+        "cutId": "33e6148c74fa68e048cde22aa3f8de28a63e271577cfe42e6a984a3bc72e6c32",
         "generation": 1,
         "stream": "98159796-01e5-41dc-a107-1230d879f5ec/agent-a539a733713539782"
       }
@@ -855,7 +892,7 @@
         "bytes": 149598,
         "lines": 30,
         "gzip_bytes": null,
-        "cutId": "68bdd33770cadec3f9ce80c7902b7c82baccc70ff3b51918e73f663e9e080b84",
+        "cutId": "71e382f759b8828b2a90a707defc34c708d6f66f3c718a8aa49198cb2643b8f5",
         "generation": 1,
         "stream": "98159796-01e5-41dc-a107-1230d879f5ec/agent-a7ecbb230ea0ffb05"
       }
@@ -884,7 +921,7 @@
         "bytes": 117336,
         "lines": 34,
         "gzip_bytes": null,
-        "cutId": "4266dcadbac365e10a13bed5d0715e7d01d4c962a3f0b34b9e32067e6cec14ac",
+        "cutId": "6fdcd8d88e633e41ae6d3e2b47c2806c059fd5e506223b178ff260678d821afa",
         "generation": 1,
         "stream": "98159796-01e5-41dc-a107-1230d879f5ec/agent-a82c665ce65af2c8f"
       }
@@ -913,7 +950,7 @@
         "bytes": 242389,
         "lines": 37,
         "gzip_bytes": null,
-        "cutId": "c77bec3b7c2bddb6e9657e6a626b0b7171ebcac56142f1c45b6e68296d25d4ac",
+        "cutId": "1b69ee4e8e3f7cd96988e1c9126051bd05a24a84aef15eb7e0130a4bd02d5710",
         "generation": 1,
         "stream": "98159796-01e5-41dc-a107-1230d879f5ec/agent-a8cff38626669d727"
       }
@@ -942,7 +979,7 @@
         "bytes": 2233992,
         "lines": 856,
         "gzip_bytes": null,
-        "cutId": "d604e8464c5da439f6a79eb1dca048bd51a5689cf85949a6abb7ca5c142cf5c2",
+        "cutId": "ca606241aa3e5a554972d2abe799298287ce38e68142c33a255c719f08ff50b8",
         "generation": 1,
         "stream": "98159796-01e5-41dc-a107-1230d879f5ec/agent-a96f153b0d2ded70f"
       }
@@ -971,7 +1008,7 @@
         "bytes": 2273575,
         "lines": 1106,
         "gzip_bytes": null,
-        "cutId": "ac1d45fcab61f2a5d570e5baebeed7b53a737ccdf102c37e96d23e5f3032c520",
+        "cutId": "53254c7e6a28e3de3424860ad13b14f87c5c92ad6b063fd072278a9423ca0e80",
         "generation": 1,
         "stream": "98159796-01e5-41dc-a107-1230d879f5ec/agent-a9edb540787e6e25d"
       }
@@ -1000,7 +1037,7 @@
         "bytes": 6817,
         "lines": 29,
         "gzip_bytes": null,
-        "cutId": "cc1d33907cf23acc7c0fd5b8ae2d9f32bada27376b1e6de07ad9e24740cd7143",
+        "cutId": "cb68e572c64c70b81977e0f7902686d773153640ee5fc7fa573a5cd38ccfd478",
         "generation": 1,
         "stream": "98159796-01e5-41dc-a107-1230d879f5ec/agent-aac4c95969fe7843e"
       }
@@ -1029,7 +1066,7 @@
         "bytes": 56835,
         "lines": 20,
         "gzip_bytes": null,
-        "cutId": "2b7a31bd789de7c68fcb2ec63b05ce37093aad774cdd366649e684537576b17e",
+        "cutId": "beffd82450430563f59eb7b60d401931e84adf942275d1ab0f891c99e42a73eb",
         "generation": 1,
         "stream": "98159796-01e5-41dc-a107-1230d879f5ec/agent-aadd3d0e15cbb9cda"
       }
@@ -1058,7 +1095,7 @@
         "bytes": 2660455,
         "lines": 1218,
         "gzip_bytes": null,
-        "cutId": "dce984b6c7b9a8ed13ded9410acce34e592b9fa6fca4721d562aa8dc9b63a2b3",
+        "cutId": "233088fd849f0211c811ddd040acbf89fa3ca231fdf5445130a29aa993ac206d",
         "generation": 1,
         "stream": "98159796-01e5-41dc-a107-1230d879f5ec/agent-ab07da32c8e39e9cb"
       }
@@ -1087,7 +1124,7 @@
         "bytes": 1978006,
         "lines": 1123,
         "gzip_bytes": null,
-        "cutId": "8f78ae460da77f10a6ae72699ae1298beb11f30417c940346a4c804fbc816f30",
+        "cutId": "147479db341a7ca3c3df198f927e95de4fca43c43bc23c6b7c483ff25145fb3f",
         "generation": 1,
         "stream": "98159796-01e5-41dc-a107-1230d879f5ec/agent-ac1c765b1ee802449"
       }
@@ -1116,7 +1153,7 @@
         "bytes": 1479869,
         "lines": 753,
         "gzip_bytes": null,
-        "cutId": "0d2c917a262e0ca63db32bd4ea10e55f843bab634f4d2bbf6211723e225e5dec",
+        "cutId": "649d698ef6cf2e97157726ba02cebc80b1f6b25572eb683ebd6bbc15fa47dc64",
         "generation": 1,
         "stream": "98159796-01e5-41dc-a107-1230d879f5ec/agent-ad0544b59e7b153b1"
       }
@@ -1145,7 +1182,7 @@
         "bytes": 69136,
         "lines": 85,
         "gzip_bytes": null,
-        "cutId": "1412b579f17ba06ebe8e72844659408460468502a36b80b4eeb7bb0e9dd33f60",
+        "cutId": "ad1aa86ecf4511c0ac715991dd241d487790a661dc181773dd84d910118126a7",
         "generation": 1,
         "stream": "98159796-01e5-41dc-a107-1230d879f5ec/agent-aea6e4ff30f004e96"
       }
@@ -1174,7 +1211,7 @@
         "bytes": 1748400,
         "lines": 854,
         "gzip_bytes": null,
-        "cutId": "ca76625e0b12185e8f6b61bcda857ebc04398eaefb85701d78a59c71ce13c3c1",
+        "cutId": "6909ec08d04896611821130749fe64ca8d28fe7e183dd9912c9759beb5d05b5c",
         "generation": 1,
         "stream": "98159796-01e5-41dc-a107-1230d879f5ec/agent-af170a104718a7782"
       }
@@ -2292,6 +2329,22 @@
       "summary": "proof-01-corrected random-calendar · 1 failed",
       "body": "Outputs applied for 0 of the 1 job(s); 1 declared or produced none. 20261224-185147-proof-01-corrected-random-calendar-db7ae825: failed: 1 failed step(s) in 0.2s, peak 13.7 MiB (estimated 15m00s, 6.0 GiB); not fulfilled: required output verification/experiments/proof-01-arithmetic/runs/corrected/random-calendar is not there (missing) Collected by the shared verification keeper.",
       "log_sha256": "8a700b03fd339318be8691dcb07015519741896a26e9e8784848709ea0fada08"
+    },
+    {
+      "change_id": "uoozwnsmqvynwowromqqtzwxxzmqnrnv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Commit a decision only after its command has let go of the lock",
+      "body": "The commands allow, review and delegate write a decision or a proposal under this repository's lock and then commit it, and the commit takes the same lock itself. On 2026-12-24 such a command waited nine minutes for itself, with every landing behind it. d6a1dd040b40 gave the lock back for the commit but took it again afterwards, so after Ctrl+C the command could wait once more. Now the commit runs once the lock is free for good. No other command that takes this lock commits under it.\n\nWhoever asks for this lock while its own thread holds it stops at once, with an error that names the command. sync.py and the landings share one function for that, factory/base/repository_lock.py. Another thread still waits its turn, as two landings in one process do.\n\nIf the commit fails or is stopped, the command says that the decision is written but its commit did not finish, and prints the command that makes it. A decision that is committed already, such as the same proposal made twice, ends with 0.\n\nA command that cannot start now gives the lock back and leaves the journal of an earlier interrupted command alone. SPY-R found both.\n\nThe new tests use the real lock file and the real commit writer in a small repository, with a time limit, and run the printed command. On the code before d6a1dd040b40 all of them fail. 172 of 172 quick test files pass and 163 saved cases agree. No slow tests have run on this revision, as the user wants it.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "9140df0b0bd0939ec3ea7b65bf2b2c93892cc2cb630248594a7e562474a118f1"
+    },
+    {
+      "change_id": "xruxwwzvsqxkuswqtpwwkvtunuqquups",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 2 passed",
+      "body": "Outputs applied for 2 of the 2 job(s). 20261223-233000-setup-three-builds-t-u18-landed-tests-d95a3f47: passed: 1 passed step(s) in 0.6s, peak 38.8 MiB (estimated 2m00s, 1.0 GiB); 6 output file(s) changed Applied 6 output(s). 20261224-232058-resolve-ef4ed2115b09-u18-build-the-jars: passed: 1 passed step(s) in 29m10s, peak 9.0 GiB (estimated 20m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
+      "log_sha256": "ed630cb5159737aa06a9a0955dde4e7ec3a7fd7d5e24829f5648ed2745134c2d"
     }
   ],
   "logs": {
@@ -3464,9 +3517,27 @@
       "cutId": "f528b3ae249fc5d1284a90eb994d65f213b901a79b737aab9f62c5230245a03f",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
+    },
+    "9140df0b0bd0939ec3ea7b65bf2b2c93892cc2cb630248594a7e562474a118f1": {
+      "url": null,
+      "bytes": 36961322,
+      "lines": 30664,
+      "gzip_bytes": null,
+      "cutId": "39096a81a7efd0d22d52fb2324cbcea801142a2967d63360173779e33fd51215",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "ed630cb5159737aa06a9a0955dde4e7ec3a7fd7d5e24829f5648ed2745134c2d": {
+      "url": null,
+      "bytes": 37219874,
+      "lines": 31006,
+      "gzip_bytes": null,
+      "cutId": "192a01f229ef0de39fb7c423ee22256c6a588f05bebe58e7f2ef33c1e09b1363",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
     }
   },
-  "redaction_policy": 11,
+  "redaction_policy": 12,
   "generator": "llm-dlc/tools/sync.py",
   "workspace": "~/code/in-the-loop"
 }

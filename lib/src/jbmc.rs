@@ -76,7 +76,8 @@ pub enum Ending {
     /// JBMC could not take the program: an unreadable class path entry, a class or method it could not load or
     /// convert, an option it refused.
     UnsupportedInput,
-    /// JBMC is not installed.
+    /// JBMC did not run: it is not installed, the system could not start it, or `--version` fails. The problem says
+    /// which ([`available`]).
     Unavailable,
     /// Output that says none of these, cut off or of another shape.
     Unreadable,
@@ -304,9 +305,22 @@ impl JbmcResult {
     }
 }
 
-/// Whether `jbmc` can be run.
-pub fn available(executable: &str) -> bool {
-    std::process::Command::new(executable).arg("--version").output().map(|o| o.status.success()).unwrap_or(false)
+/// Whether `jbmc` can be run, and if not, why: it isn't there, the system can't start it, or `--version` fails.
+pub fn available(executable: &str) -> Result<(), Error> {
+    let output = match std::process::Command::new(executable).arg("--version").output() {
+        Ok(output) => output,
+        // The system says "not found" of a file that is there too, when the interpreter or loader it names is missing.
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound && executable_path(executable, std::env::var_os("PATH")).is_none() => {
+            return Err(Error::new(format!("jbmc is not installed ({executable} not found)")));
+        }
+        Err(e) => return Err(Error::new(format!("jbmc could not be started ({executable}: {e})"))),
+    };
+    if output.status.success() {
+        return Ok(());
+    }
+    let last_line = |bytes: &[u8]| String::from_utf8_lossy(bytes).lines().map(str::trim).rfind(|l| !l.is_empty()).map(|l| format!(": {l}"));
+    let said = last_line(&output.stderr).or_else(|| last_line(&output.stdout)).unwrap_or_default();
+    Err(Error::new(format!("jbmc --version failed ({executable}, {}){said}", output.status)))
 }
 
 /// An absolute path: JBMC runs in the work directory, so class path entries given relative to the current
@@ -370,8 +384,9 @@ pub fn standing_options(refine_strings: bool, sat_solver: Option<&str>) -> Vec<S
 /// linked into the executable, and the options the runs pass. A JBMC built without it answers "unknown solver"
 /// and [`run`] repeats the run with JBMC's default: an executable that holds no CaDiCaL is recorded so.
 pub fn sat(executable: &str, sat_solver: Option<&str>, refine_strings: bool) -> crate::statement::Sat {
-    let path = executable_path(executable);
-    let (linked, executable) = (linked_cadical(&path), path.display());
+    let path = executable_path(executable, std::env::var_os("PATH"));
+    let linked = path.as_deref().map_or(Linked::Unread, linked_cadical);
+    let executable = path.as_deref().unwrap_or_else(|| Path::new(executable)).display();
     let (solver, version, sat_solver, source) = match sat_solver {
         None => (DEFAULT_SOLVER.to_string(), None, None, format!("JBMC's own ({executable})")),
         Some(s) if s.eq_ignore_ascii_case("cadical") => match linked {
@@ -396,13 +411,14 @@ enum Linked {
     Unread,
 }
 
-/// The executable's path: as given when it has a directory, otherwise found on `PATH`.
-fn executable_path(executable: &str) -> PathBuf {
+/// A bare name only refers to a local file when `PATH` includes the current directory.
+fn executable_path(executable: &str, path: Option<std::ffi::OsString>) -> Option<PathBuf> {
     let given = Path::new(executable);
     if given.components().count() > 1 {
-        return given.to_path_buf();
+        return given.is_file().then(|| given.to_path_buf());
     }
-    std::env::var_os("PATH").and_then(|paths| std::env::split_paths(&paths).map(|d| d.join(executable)).find(|p| p.is_file())).unwrap_or_else(|| given.to_path_buf())
+    let path = path?;
+    std::env::split_paths(&path).map(|d| d.join(executable)).find(|p| p.is_file())
 }
 
 /// CaDiCaL's version as linked into an executable, read once per path: CaDiCaL compiles its signature,
@@ -497,7 +513,7 @@ pub(crate) fn run_for_property(run: &JbmcRun, class: &str, function: &str) -> Re
 
 fn run_checking(run: &JbmcRun, z3: Option<&Path>, patience: Duration, class: &str, function: &str, memory_mb: Option<u64>) -> Result<JbmcResult, Error> {
     let cmd = limited(command(run), memory_mb);
-    if !available(&run.executable) {
+    if let Err(why) = available(&run.executable) {
         return Ok(JbmcResult {
             verdict: Verdict::Unverifiable,
             version: "JBMC".into(),
@@ -506,7 +522,7 @@ fn run_checking(run: &JbmcRun, z3: Option<&Path>, patience: Duration, class: &st
             raw_arrays: BTreeMap::new(),
             raw_same: BTreeMap::new(),
             stage: run.stage.clone(),
-            problem: Some(format!("jbmc is not installed ({} not found)", run.executable)),
+            problem: Some(why.0),
             log: run.log.clone(),
             seconds: 0.0,
             native: None,
@@ -982,6 +998,19 @@ mod tests {
     }
 
     #[test]
+    fn a_missing_command_has_no_fallback_outside_the_search_path() {
+        let dir = tempfile::tempdir().unwrap();
+        let bin = dir.path().join("bin");
+        std::fs::create_dir(&bin).unwrap();
+        let file = dir.path().join("jbmc");
+        std::fs::write(&file, b"stand-in").unwrap();
+        assert_eq!(executable_path("jbmc", None), None);
+        assert_eq!(executable_path("jbmc", Some(bin.into_os_string())), None);
+        assert_eq!(executable_path("jbmc", Some(dir.path().into())), Some(file.clone()));
+        assert_eq!(executable_path(file.to_str().unwrap(), None), Some(file));
+    }
+
+    #[test]
     fn cadicals_version_is_read_from_its_signature_in_a_binary() {
         crate::tool_tier!();
         // As JBMC 6.11.0's executable holds it, among CaDiCaL's source file names.
@@ -1225,7 +1254,13 @@ mod tests {
         let executable = dir.join(name);
         let body = body.replace("$PROVED", &format!("cat '{}'", dir.join("proved.json").display()));
         crate::test_tier::program(&executable, &format!("#!/bin/sh\n[ \"$1\" = --version ] && exit 0\n{body}\n"));
-        let request = JbmcRun {
+        let request = request(&executable);
+        run_checking(&request, None, request.timeout, &request.class, &request.function, Some(256)).unwrap()
+    }
+
+    /// A run of this executable, its log beside it.
+    fn request(executable: &Path) -> JbmcRun {
+        JbmcRun {
             executable: executable.to_string_lossy().into_owned(),
             class: "PropertyHarness".into(),
             function: "check".into(),
@@ -1235,11 +1270,50 @@ mod tests {
             stage: None,
             refine_strings: false,
             sat_solver: Some("cadical".into()),
-            log: dir.join(format!("{name}.log")),
+            log: executable.with_extension("log"),
             extra_args: Vec::new(),
             tells_exceptions: true,
-        };
-        run_checking(&request, None, request.timeout, &request.class, &request.function, Some(256)).unwrap()
+        }
+    }
+
+    #[test]
+    fn a_jbmc_that_is_not_there_is_not_installed() {
+        crate::tool_tier!();
+        let missing = tempfile::tempdir().unwrap().path().join("jbmc").display().to_string();
+        assert_eq!(available(&missing).unwrap_err().0, format!("jbmc is not installed ({missing} not found)"));
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_jbmc_the_system_cannot_start_is_named_with_its_error() {
+        crate::tool_tier!();
+        let dir = tempfile::tempdir().unwrap();
+        let (plain, orphan) = (dir.path().join("plain"), dir.path().join("orphan"));
+        std::fs::write(&plain, "not a program\n").unwrap();
+        crate::test_tier::program(&orphan, "#!/no/such/interpreter\n");
+        for (file, error) in [(plain, "Permission denied (os error 13)"), (orphan, "No such file or directory (os error 2)")] {
+            let file = file.display().to_string();
+            assert_eq!(available(&file).unwrap_err().0, format!("jbmc could not be started ({file}: {error})"));
+        }
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_jbmc_whose_version_fails_says_how_it_ended_and_the_run_and_the_preflight_repeat_it() {
+        crate::tool_tier!();
+        let dir = tempfile::tempdir().unwrap();
+        for (name, body, how) in [
+            ("exits", "echo starting; echo 'libz3.so: cannot open' >&2; exit 127", "exit status: 127): libz3.so: cannot open"),
+            ("killed", "echo starting; kill -9 $$", "signal: 9 (SIGKILL)): starting"),
+        ] {
+            let executable = dir.path().join(name);
+            crate::test_tier::program(&executable, &format!("#!/bin/sh\n{body}\n"));
+            let run = request(&executable);
+            let why = format!("jbmc --version failed ({}, {how}", run.executable);
+            let result = run_with(&run, None, run.timeout).unwrap();
+            assert_eq!((result.verdict, result.ending, result.problem), (Verdict::Unverifiable, Ending::Unavailable, Some(why.clone())));
+            assert_eq!(crate::jbmc_gaps::preflight(&run, run.timeout).unwrap().problem, Some(why));
+        }
     }
 
     /// A run of a stand-in for JBMC that knows the three ways the second attempt calls it (crate::congruence): asked

@@ -143,6 +143,8 @@ What can follow the ends is therefore either confirmed or was never told to anyb
 
 - The next command, also a question, keeps every whole group there whose payloads are there too, writes and syncs it
   again, and cuts the rest.
+- A power cut can leave both slots intact and one write behind. If more events follow the visible end, a live reader
+  that cannot finish recovery reports an unfinished append. Otherwise it could quietly omit a confirmed group.
 - In a private copy nobody can finish anything. If a slot is torn and something follows the ends, the copy is refused.
 - If something is missing that the slots or the rows have seen as confirmed, no command writes or cuts anything.
 - The tip only says that a newer `itl` is needed, in a way that all older versions refuse. It gets its name after
@@ -167,7 +169,8 @@ of 4 MB, with Zstandard. Payloads repeat each other a lot, and with small blocks
   could otherwise remove what the other has just made.
 - A reader that comes late looks up the new list if a pack is gone, since another one has the same blocks. A new pack takes
   in those before it that are not much larger. So there are only a few at any size.
-- A payload from the first format moves to `payloads` first, in the order in which the history names it.
+- A payload from the first format moves to `payloads` first, in the order in which the history names it. When `--free`
+  removes its separate file, an open reader can find the bytes by the original digest in the new file. Its head stays the same.
 - **A full check** (`itl history check`) reads every group, payload and pack, and compares the rows with new ones. The
   daily backup of this machine also replays each journal that it has copied.
 

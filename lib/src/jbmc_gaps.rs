@@ -1357,8 +1357,8 @@ pub fn preflight(run: &JbmcRun, budget: Duration) -> Result<Preflight, Error> {
 fn preflight_untimed(run: &JbmcRun, budget: Duration) -> Result<Preflight, Error> {
     let log = run.log.with_file_name("jbmc-goto.txt");
     let started = std::time::Instant::now();
-    if !crate::jbmc::available(&run.executable) {
-        return Ok(Preflight { found: None, problem: Some(format!("jbmc is not installed ({} not found)", run.executable)), log, seconds: 0.0, paths: None, probes: None });
+    if let Err(why) = crate::jbmc::available(&run.executable) {
+        return Ok(Preflight { found: None, problem: Some(why.0), log, seconds: 0.0, paths: None, probes: None });
     }
     let cwd = run.log.parent().filter(|p| !p.as_os_str().is_empty()).map(Path::to_path_buf).unwrap_or_else(|| PathBuf::from("."));
     let output = crate::tla::run_with_timeout(&crate::jbmc::limited(command(run), crate::jbmc::memory_limit_mb()), &cwd, budget.min(Duration::from_secs(PREFLIGHT_SECONDS)))?;
@@ -1914,8 +1914,8 @@ java.util.ArrayList.<init>() /* java::java.util.ArrayList.<init>:(I)V */
     fn a_stub_on_no_path_the_proof_takes_is_no_gap() {
         crate::tool_tier!();
         let Some((dir, _cp)) = defect_fixture() else { return };
-        if !crate::jbmc::available("jbmc") {
-            assert!(std::env::var("JVMCONTRACT_SKIP_MISSING_TOOLS").is_ok_and(|v| v == "1"), "jbmc not found: put it on the PATH, or set JVMCONTRACT_SKIP_MISSING_TOOLS=1 to skip this test");
+        if let Err(why) = crate::jbmc::available("jbmc") {
+            assert!(std::env::var("JVMCONTRACT_SKIP_MISSING_TOOLS").is_ok_and(|v| v == "1"), "{why}: put jbmc on the PATH, or set JVMCONTRACT_SKIP_MISSING_TOOLS=1 to skip this test");
             return;
         }
         let source = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/jbmc-paths/P.java");
@@ -1957,8 +1957,8 @@ java.util.ArrayList.<init>() /* java::java.util.ArrayList.<init>:(I)V */
     fn the_preflight_reads_jbmc_listing_by_instruction_index() {
         crate::tool_tier!();
         let Some((dir, _cp)) = defect_fixture() else { return };
-        if !crate::jbmc::available("jbmc") {
-            assert!(std::env::var("JVMCONTRACT_SKIP_MISSING_TOOLS").is_ok_and(|v| v == "1"), "jbmc not found: put it on the PATH, or set JVMCONTRACT_SKIP_MISSING_TOOLS=1 to skip this test");
+        if let Err(why) = crate::jbmc::available("jbmc") {
+            assert!(std::env::var("JVMCONTRACT_SKIP_MISSING_TOOLS").is_ok_and(|v| v == "1"), "{why}: put jbmc on the PATH, or set JVMCONTRACT_SKIP_MISSING_TOOLS=1 to skip this test");
             return;
         }
         // The proof's harness is the tool's own, and the preflight reads the methods it calls.
@@ -2168,8 +2168,8 @@ VERIFICATION SUCCESSFUL
     fn a_stub_behind_a_condition_only_the_solver_decides_is_no_gap() {
         crate::tool_tier!();
         let Some((dir, _cp)) = defect_fixture() else { return };
-        if !crate::jbmc::available("jbmc") {
-            assert!(std::env::var("JVMCONTRACT_SKIP_MISSING_TOOLS").is_ok_and(|v| v == "1"), "jbmc not found: put it on the PATH, or set JVMCONTRACT_SKIP_MISSING_TOOLS=1 to skip this test");
+        if let Err(why) = crate::jbmc::available("jbmc") {
+            assert!(std::env::var("JVMCONTRACT_SKIP_MISSING_TOOLS").is_ok_and(|v| v == "1"), "{why}: put jbmc on the PATH, or set JVMCONTRACT_SKIP_MISSING_TOOLS=1 to skip this test");
             return;
         }
         let source = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/jbmc-paths/P.java");

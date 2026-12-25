@@ -116,13 +116,14 @@ class Jobs(unittest.TestCase):
         activity = [{"name": "a", "running": False, "needs": "sign in again"},
                     {"name": "b", "running": True, "workspace": "w", "started": LONG}]
         briefs = {"queue": [], "deadLetter": [], "needsAPerson": [{"run": "a", "reason": "sign in"}]}
-        with (mock.patch.object(queue, "view", return_value=briefs), mock.patch.object(jobs, "view", return_value=view),
+        with (mock.patch.object(queue, "view", return_value=briefs), mock.patch.object(jobs, "view", return_value=view) as report,
               mock.patch.object(changes, "line", return_value={"last": None, "maintenance": {"state": None}}),
               mock.patch("factory.services.backup.known", return_value=["itl-20200102T030405Z.tar.zst"]) as copies,
               mock.patch("factory.services.dark_run.known", return_value=None) as beside,
               mock.patch("factory.services.dark_run.given", return_value=[]) as given,
               mock.patch.object(runs, "known", return_value=activity) as known):
             answer = now.now()
+            report.assert_called_once_with(for_now=True)
             known.assert_called_once_with()
             self.assertFalse([s for s in answer.lines if s.startswith("Dark run")])
             given.side_effect = PermissionError("cannot read control")
@@ -161,11 +162,13 @@ class Jobs(unittest.TestCase):
             view.return_value = {"snapshot": {"views": {}}, "runner": {"atWork": False}, "jobs": [{**row, "steps": [no_path]}]}
             answer = jobs.show("j")
             self.assertTrue(view.call_args.kwargs["with_steps"])
+            self.assertFalse(view.call_args.kwargs["for_now"])
             self.assertEqual(answer.data["steps"], [no_path])
             self.assertIn("  step prove: failed, exit 1", answer.lines)
             self.assertFalse(any("log:" in line for line in answer.lines))
             jobs.listing()
             self.assertFalse(view.call_args.kwargs["with_steps"])
+            self.assertFalse(view.call_args.kwargs["for_now"])
         with mock.patch.object(jobs, "view", side_effect=AssertionError("an unknown state needs no look at the queue")):
             for state in ("blokced", "collected", ""):
                 with self.assertRaisesRegex(jobs.Refused, "no state of an open job. Choose .*blocked, .*finished"):
@@ -286,6 +289,8 @@ class Commits(unittest.TestCase):
         done, asked = self.commit(Said(0, f"note\n{json.dumps(self.RECEIPT)}\n", Path("/l")), "a", "b", m=["Do it", "Because."], only=["x", "y"])
         self.assertEqual(asked[1:], ("commit", "--only", "x", "y", "-m", "Do it", "-m", "Because."))
         self.assertEqual((done.code, done.lines), (0, ["0123456789ab  Do it", "  prepared, waits for its landing", "  submission: commit/1", "  left uncommitted: a, b"]))
+        merge = json.dumps({**self.RECEIPT, "mergeInProgress": ["fedcba9876543210"]})
+        self.assertIn("the other side (fedcba987654) stays out", self.commit(Said(0, merge, Path("/l")), m=["Do it"], only=["x"])[0].lines[-1])
         landed = {**self.RECEIPT, "state": "landed", "integrity": {"errors": 0}}
         self.assertEqual(changes.said_commit(landed, "Do it", [])[1::2], ["  landed, 0 error(s)", "  left uncommitted: nothing"])
         accepted = {"state": "accepted", "submission": "commit/1", "candidate": self.RECEIPT["candidate"],
@@ -310,6 +315,8 @@ class Commits(unittest.TestCase):
         done, _ = self.commit(Said(1, "commit: the summary is too long\n", Path("/l")), m=["Do it"])
         self.assertEqual((done.code, done.lines[0]), (1, "not committed (exit 1)"))
         self.assertIn("  commit: the summary is too long", done.lines)
+        done, _ = self.commit(Said(1, f"NOT in the commit: a: why\n{json.dumps(self.RECEIPT)}\n", Path("/l")), m=["Do it"], only=["a", "b"])
+        self.assertEqual((done.code, done.lines[:2]), (1, ["committed, but not every file you named (exit 1)", "  NOT in the commit: a: why"]))
         self.assertRaises(Refused, changes.commit_change)
         resolution = {"state": "needs-resolution", "workspace": "watcher-merge-a"}
         with mock.patch.object(changes, "tool", return_value=Said(1, json.dumps(resolution), Path("/l"))):

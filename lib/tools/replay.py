@@ -28,6 +28,7 @@ with their recorded and accepted values. A different change needs its own explan
     replay.py review --from REV                what a reviewer should look at
 
 A difference is a warning and stops nobody. A replay starts no process, uses no network and writes no file.
+Bulk save and break run changed code. All workers together get 1 GiB and one minute inline, or a queued job's limits.
 """
 from __future__ import annotations
 
@@ -189,10 +190,11 @@ def right(case):
 
 
 def write(component, case, name=None):
+    from cache_files import atomic_write
     path = component.folder / f"{name or hashlib.sha256(case['id'].encode()).hexdigest()[:10]}.json"
     if path.exists() and json.loads(path.read_bytes())["id"] != case["id"]:
         raise SystemExit(f"{path.name} already holds another record")
-    path.write_text(json.dumps(case, indent=1, ensure_ascii=False) + "\n")
+    atomic_write(path, json.dumps(case, indent=1, ensure_ascii=False) + "\n")
     return path
 
 
@@ -647,6 +649,8 @@ def explain(component, why, pins):
 @contextlib.contextmanager
 def little_room():
     """Limit the data segment of this process and its children. Keep stricter limits."""
+    import experiment
+    experiment.require()
     before = resource.getrlimit(resource.RLIMIT_DATA)
     resource.setrlimit(resource.RLIMIT_DATA, (min([ROOM, *(n for n in before if n != resource.RLIM_INFINITY)]), before[1]))
     try:
@@ -690,7 +694,7 @@ def tests_that_notice(files, missed, jobs=12):
                  folder + "/results.json", f"{module}.{one}".rstrip(".")],
                 env={**os.environ, **test_costs.tests_own(folder + "/own"), "TEST_COST": "tool", "JVMCONTRACT_TEST_TIER": "tool",
                      "ITL_TESTS_LEFT_OUT": "", "ITL_TESTS_ONLY": "", "VERIFY_MACHINE_CONFIG": "", "ITL_ORIGINALS_OFF": "1", "PYTHONPATH": f"{top}{os.pathsep}{here}"},
-                capture_output=True, text=True, errors="replace")
+                stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True, errors="replace")
             events = Path(folder, "events.jsonl")
             if not events.is_file():
                 raise SystemExit(f"{file}: its tests could not be started: {done.stderr[-300:]}")
@@ -844,6 +848,13 @@ def main(argv=None):
     a = parser.parse_args(argv)
     if a.command == "save" and a.made_up and not a.id:
         parser.error("save --made-up needs a case name")
+    if a.command == "break" and a.kept and not a.tests:
+        parser.error("--kept requires --tests")
+    if a.command == "break" or a.command == "save" and not a.id:
+        import experiment
+        if argv is None and not experiment.bounded():
+            experiment.launch([sys.executable, "-B", str(Path(__file__).resolve()), *sys.argv[1:]])
+        experiment.require()
     if a.command == "run":
         with code_of(a.code) if a.code else contextlib.nullcontext(ROOT) as code:
             lines, loaded = run(a.components, code)
@@ -873,8 +884,6 @@ def main(argv=None):
     elif a.command == "save":
         print(save(component, a.again))
     else:
-        if a.kept and not a.tests:
-            parser.error("--kept requires --tests")
         count, missed = unnoticed(component, a.also)
         print(f"{component.name}: the saved cases notice {count - len(missed)} of {count} changes. The saved cases miss changes to these lines:")
         places = defaultdict(list)

@@ -360,6 +360,7 @@ class Contain(Case):
         self.assertEqual({r["action"] for r in self.ledger()}, {"private-only", "mask"})
         for text in (escalation, self.said(), delegation.ledger_path(sync.services()).read_text(), delegation.escalations_path(sync.services()).read_text()):
             self.assertNotIn(LONG, text)
+            self.assertNotIn(sync._mask(LONG), text)  # nor its ends and its length (VF-115)
         ident = re.search(r"escalation ([0-9a-f]{6})", escalation)[1]
         self.assertEqual(sync.cmd_review(["close", ident, "--reason", "left as it is"]), 1)  # an agent cannot close it
         terminal, answer = self.as_person()
@@ -373,13 +374,16 @@ class Contain(Case):
         self.assertIn("not looked at: 1 log(s) of these sessions are not in this checkout, 1 of them public", self.said())
         self.assertIn(f"adopt-logs --session {SESSION}", self.said())
 
-    def test_anyone_escalates_with_masked_ids_only(self):
+    def test_anyone_escalates_with_ids_and_kinds_only(self):
         self.me = WORKER
         self.assertEqual(sync.cmd_review(["escalate", self.ids[LONG][:8], "--reason", "looks like a live key", "--contained", "nothing yet"]), 0)
         (escalation,) = delegation.open_escalations(sync.services())
         self.assertIn("looks like a live key", escalation)
         self.assertIn(self.ids[LONG][:8], escalation)
-        self.assertNotIn(LONG, escalation + delegation.escalations_path(sync.services()).read_text())
+        record = delegation.escalations_path(sync.services()).read_text()
+        self.assertIn("long-token", record)
+        for shown in (LONG, sync._mask(LONG)):
+            self.assertNotIn(shown, escalation + record + self.said())
 
 
 if __name__ == "__main__":

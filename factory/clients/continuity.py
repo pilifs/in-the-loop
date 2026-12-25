@@ -9,6 +9,7 @@ from __future__ import annotations
 import fcntl
 import json
 import os
+import re
 import tempfile
 import uuid
 from contextlib import contextmanager
@@ -22,6 +23,34 @@ from cache_files import sha256
 def require(condition, reason):
     if not condition:
         raise Problem(reason)
+
+
+class ClientFailure(Problem):
+    """Only client-owned diagnostics can classify a failed request. Keep the raw payload private."""
+    def __init__(self, subtype, message):
+        self.subtype = subtype
+        super().__init__(message)
+
+
+# The kinds OpenCode 2.6.7 declares (core/src/session/to-session-error.ts). Every "-limit" is a quota or a budget.
+QUOTA = re.compile(r"provider\.(quota|[a-z-]+-limit)")
+
+
+def failed_request(error):
+    status = error.get("status") if isinstance(error, dict) else None
+    kind = error.get("type") if isinstance(error, dict) else None
+    kind = kind if isinstance(kind, str) and re.fullmatch(r"[a-z][a-z.-]{0,60}", kind) else ""
+    text = (error.get("message") if isinstance(error, dict) else error) or ""
+    text = text.lower() if isinstance(text, str) else ""
+    if status == 429 or QUOTA.fullmatch(kind) or any(k in text for k in ("quota", "rate limit", "too many requests")):
+        raise ClientFailure("error_quota", "provider quota or rate limit reached")
+    if status == 401 or kind == "provider.auth" or any(k in text for k in (
+            "401 unauthorized", "not logged in", "authentication required", "invalid api key", "no api key", "token expired")):
+        raise ClientFailure("error_authentication", "client authentication required")
+    known = [kind] if kind else []
+    if type(status) is int and 100 <= status <= 599:
+        known.append(f"HTTP {status}")
+    raise ClientFailure("error_provider", "provider request failed" + (f" ({', '.join(known)})" if known else ""))
 
 
 def digest(value):
@@ -75,10 +104,10 @@ class Binding:
         require(self.record["state"] == "creating" and native, "unexpected session creation")
         self.save(state="ready", native=native, checkpoint=checkpoint)
 
-    def begin(self, operation, text=""):
+    def begin(self, operation, text="", *, attempt=None):
         require(self.record["state"] == "ready", "unresolved delivery")
         require(operation in ("prompt", "compact"), "unknown operation")
-        pending = dict(operation=operation, attempt=str(uuid.uuid4()), promptSha256=sha256(text.encode()))
+        pending = dict(operation=operation, attempt=attempt or str(uuid.uuid4()), promptSha256=sha256(text.encode()))
         if self.record["client"] == "opencode":
             pending["message"] = "msg_" + uuid.uuid4().hex
         self.save(state="pending", pending=pending)
@@ -97,7 +126,7 @@ class Binding:
 
 
 @contextmanager
-def locked(folder: Path, trace: str, *, client, cwd, profile, build, fresh=False, recover=None):
+def locked(folder: Path, trace: str, *, client, cwd, profile, build, fresh=False, recover=None, policy=1):
     """Hold across preflight, transport and reconciliation. A pending intent survives a crash."""
     try:
         require(str(uuid.UUID(trace)) == trace, "expected a canonical loop UUID")
@@ -110,7 +139,7 @@ def locked(folder: Path, trace: str, *, client, cwd, profile, build, fresh=False
     selection = dict(schema="itl-continuity/v1", session=trace, trace=trace, client=client,
                      cwd=str(cwd.resolve(strict=True)), profile=str(profile.resolve(strict=True)),
                      build=build, provider="fixture", model="local", agent="default",
-                     billing="offline", policy=1)
+                     billing="offline", policy=policy)
     with path.with_suffix(".lock").open("a") as guard:
         try:
             fcntl.flock(guard, fcntl.LOCK_EX | fcntl.LOCK_NB)

@@ -159,7 +159,8 @@ def commit_change(*, m: "TEXT" = (), only: "PATH" = ()):
     done = tool("llm-dlc/tools/sync.py", "commit", *(["--only", *only] if only else []), *(word for text in m for word in ("-m", text)))
     receipt = receipt_of(done)
     if done.code or not receipt.get("state"):
-        why = "not committed" if done.code else "no writer receipt, check the history before retrying"
+        made = receipt.get("state") in ("prepared", "accepted", "satisfied")  # but a named file was held back
+        why = "committed, but not every file you named" if made else "not committed" if done.code else "no writer receipt, check the history before retrying"
         return Answer([f"{why} (exit {done.code})", *done.end()], {**receipt, "exit": done.code, "log": str(done.log)}, code=NO)
     # The writer already answered. A second look at the workspace cannot undo that result.
     view = receipt.get("workspaceView") or {}
@@ -172,6 +173,8 @@ def commit_change(*, m: "TEXT" = (), only: "PATH" = ()):
         except (Refused, OSError, UnicodeError) as exc:
             warning = f"cannot list remaining edits: {exc}"
     lines = said_commit(receipt, m[0], left)
+    if others := receipt.get("mergeInProgress"):
+        lines.append(f"  a merge is in progress: the other side ({' '.join(p[:12] for p in others)}) stays out. Commit the whole merge without --only")
     if warning:
         lines.append(f"  {warning}")
     return Answer(lines, {**receipt, "left": left, **({"leftProblem": warning} if warning else {})})

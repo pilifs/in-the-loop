@@ -907,10 +907,13 @@ SHARED = {"cost_tier.py"}  # imported by every test file: what it names says not
 
 
 def parents_of(root):
-    """The commits that @ builds on, after recording the files on disk."""
+    """The commits that @ builds on, after recording the files on disk. A failure ends the run: with an empty answer, a
+    change that was not recorded would read as nothing to test."""
     r = subprocess.run(["jj", "--quiet", "log", "--no-graph", "-r", "parents(@)", "-T", 'commit_id ++ "\\n"'],
                        cwd=root, capture_output=True, text=True)
-    return [] if r.returncode else r.stdout.split()
+    if r.returncode:
+        raise SystemExit(f"jj log: {r.stderr.strip()}")
+    return r.stdout.split()
 
 
 def changed_paths(root, since=None):

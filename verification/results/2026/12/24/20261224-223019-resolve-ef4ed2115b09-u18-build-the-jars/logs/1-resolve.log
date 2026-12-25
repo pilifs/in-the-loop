@@ -1,0 +1,19 @@
+Traceback (most recent call last):
+  File "/home/filip/code/in-the-loop/jobs/readiness.py", line 3686, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "/home/filip/code/in-the-loop/jobs/readiness.py", line 3656, in main
+    receipt = resolve(operation, store, Path.cwd(), work, allow, by={"job": os.environ.get("VERIFY_JOB_ID")})
+  File "/home/filip/code/in-the-loop/jobs/readiness.py", line 2983, in resolve
+    return _resolve(operation, store, cwd, work, allow, by)
+  File "/home/filip/code/in-the-loop/jobs/readiness.py", line 3341, in _resolve
+    faults = collect_misses(missed, upstream)
+  File "/home/filip/code/in-the-loop/jobs/readiness.py", line 2990, in collect_misses
+    result = upstream(path)
+  File "/home/filip/code/in-the-loop/jobs/readiness.py", line 3098, in upstream
+    got = fetch_file(url, staging, rel, allow, store, aside=work / "unverified", changing=door.mutable(path),
+                     pin=pins.get(path) or pins.get(url), use_absent=use_absent)
+  File "/home/filip/code/in-the-loop/jobs/readiness.py", line 1984, in fetch_file
+    os.replace(arrived, aside / rel)
+    ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+OSError: [Errno 18] Invalid cross-device link: '/home/filip/.cache/in-the-loop/readiness/staging/ef4ed2115b090ead-074b55ac.incoming/m2/.meta/prefixes.txt' -> '/srv/in-the-loop/proof-data/work/20261224-223019-resolve-ef4ed2115b09-u18-build-the-jars/20261224-223019-resolve-ef4ed2115b09-u18-build-the-jars.001.756a39/resolution/ef4ed2115b090ead-168b9d14/unverified/m2/.meta/prefixes.txt'

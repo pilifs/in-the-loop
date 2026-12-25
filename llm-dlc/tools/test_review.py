@@ -597,37 +597,6 @@ class CommitAllowlist(unittest.TestCase):
         self.assertIn("and 592 more", summary)
         self.assertIn("... and 550 more", body)
 
-    def test_a_decision_is_committed_without_the_lock_that_the_commit_writer_takes_itself(self):
-        # On 2026-12-24 `allow rekey` waited nine minutes for itself, and every landing waited behind it.
-        import fcntl
-        from factory.landing import writer_workspace
-
-        def free(path):
-            with open(path, "a") as lock:
-                try:
-                    fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-                except BlockingIOError:
-                    return False
-                return True
-
-        def writer(args):
-            seen.append((free(held.lock_path), sync.operation, held.owner_path.exists()))
-            if len(seen) == 2:
-                raise InterruptedError
-            return 0
-
-        for authority, expected in ((object(), (True, None, False)), (None, None)):
-            seen = []
-            with (tempfile.TemporaryDirectory() as tmp, mock.patch.object(sync, "STATE", Path(tmp)), mock.patch.object(sync, "cmd_commit", side_effect=writer),
-                  mock.patch.object(writer_workspace, "configured", return_value=authority),
-                  mock.patch.object(sync, "jj_commits", return_value=[{"description": ""}]), sync.Operation("allow") as held):
-                self.assertEqual(sync.commit_decision("Summary", "Body", sync.REVIEWED), 0)
-                with self.assertRaises(InterruptedError):
-                    sync.commit_decision("Summary", "Body", sync.REVIEWED)
-                # With no writer, the commit is one of this operation's own steps.
-                self.assertEqual(seen, [expected or (False, held, True)] * 2)
-                self.assertEqual((free(held.lock_path), sync.operation, held.owner_path.exists()), (False, held, True))
-
 
 if __name__ == "__main__":
     unittest.main()

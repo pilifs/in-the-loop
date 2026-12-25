@@ -186,6 +186,51 @@ class Calls(unittest.TestCase):
     def tearDown(self):
         self.tmp.cleanup()
 
+    def test_rust_follows_a_same_named_module_helper_without_following_the_declaration(self):
+        suite = self.root / "lib/tests/made_up.rs"
+        suite.write_text("""
+            mod fixture;
+            mod tools { pub fn launch() { run_tlc(); } }
+            use tools::launch;
+            struct Other;
+            impl Other { fn launch() {} }
+            #[test] fn imported() { launch(); }
+            #[test] fn act() { fixture::act::<u8>(); }
+            #[test] fn idle() { /* fixture::act(); */ let _ = "fixture::act()"; }
+            mod nested {
+                #[test] fn again() { if false { again(); } }
+                #[test] fn via_parent() { super::act(); }
+            }
+        """)
+        (suite.parent / "fixture/mod.rs").write_text("""
+            pub fn act<T>() { start(); }
+            fn start() { if false { self::act::<u8>(); } Command::new("tool"); }
+            pub fn idle() { Command::new("tool"); }
+        """)
+        rows = {t["name"]: t for t in ci.rust_tests(self.root) if t["file"].endswith("made_up.rs")}
+        self.assertEqual(rows["act"]["calls"], ["process"])
+        self.assertEqual(rows["act"]["helpers"], ["act", "start"])
+        self.assertEqual(rows["imported"]["calls"], ["tlc"])
+        self.assertEqual(rows["nested::via_parent"]["calls"], ["process"])
+        for name in ("idle", "nested::again"):
+            self.assertEqual((rows[name]["calls"], rows[name]["helpers"]), ([], []))
+
+    def test_rust_follows_every_function_of_a_called_name_since_imports_and_impls_are_not_read(self):
+        (self.root / "lib/tests/fixture/mod.rs").write_text('''
+            pub fn act() { Command::new("tool"); }
+            impl Act for Tool { fn act() { Command::new("tool"); } }
+        ''')
+        suite = self.root / "lib/tests/made_up.rs"
+        for beside, call in (
+                ("use fixture::act; impl Own { fn act(&self) {} }", "act();"),
+                ("fn act() {}", "use fixture::act; act();"),
+                ("fn act() {}", "fixture::Tool::<u8>::act();"),
+                ("fn act() {}", "<fixture::Tool as Act>::act();")):
+            with self.subTest(beside=beside, call=call):
+                suite.write_text(f"mod fixture; {beside}\n#[test] fn starts_a_tool() {{ {call} }}\n")
+                row = next(t for t in ci.rust_tests(self.root) if t["name"] == "starts_a_tool")
+                self.assertEqual(row["calls"], ["process"])
+
     def test_what_each_rust_test_calls(self):
         tests = {t["name"]: t for t in ci.rust_tests(self.root)}
         self.assertEqual(tests["tla::tests::models_the_spec"]["binary"], "src/lib.rs")

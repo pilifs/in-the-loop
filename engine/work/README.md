@@ -197,7 +197,7 @@ Each write waits for the disk once. All programs that wait at that moment [share
 
 Nobody is told of an entry before it is confirmed. If a writer was killed or a sync failed, whoever comes next writes the entry again and syncs it. Linux reports a failed sync only once, and then takes the data for saved.
 Folders that a killed `init` or `restore` left are synced in the same way.
-So while the last entries may not be saved, somebody who may only read can get an error. It is gone once anybody with write access has asked something. All else can be read without write access.
+If entries follow the end that the slots show, even two intact slots can be behind a confirmed write. When recovery cannot finish, a reader reports the interruption. A command with write access can finish recovery. All else can be read without write access.
 A command checks the last entry, what follows its rows and everything that it reads. `itl work audit` and `backup` check all of it.
 Damage to the journal is never repaired, and `itl` stops instead of leaving out what it cannot read. Restore a backup, which starts paused.
 `itl work init` finds the journal again if the ID gets lost. If a new repository took the place of the one that had it, a person or an agent has to say whether it goes on with the same journal.

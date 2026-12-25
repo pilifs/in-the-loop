@@ -287,19 +287,70 @@ def companions(authority, snapshot, parents, paths, folder, only):
     return extra
 
 
+def changed_in(folder, revision):
+    # --name-only omits a rename's deletion. Select each endpoint independently
+    # so --only can still take one side. A copy leaves its source alone.
+    template = r'"\0" ++ if(status == "renamed", source.path() ++ "\0") ++ target.path() ++ "\0"'
+    return [p for p in jj(folder, "diff", "-r", revision, "-T", template).split("\0") if p]
+
+
+def take(folder, revision, paths):
+    for i in range(0, len(paths), 150):
+        names = ["root-file:" + json.dumps(p) for p in paths[i : i + 150]]
+        jj(folder, "restore", "--from", revision, "--into", "@", "--", *names, snapshot=True)
+
+
+def conflicts(folder):
+    from factory.landing import merge_resolution
+
+    return merge_resolution.conflicted(folder)
+
+
+def refuse_conflicts(folder, first, paths):
+    # Cleanup deliberately protects conflicted heads. Clear only this disposable
+    # preparation before refusing it. The producer still owns the original tree.
+    with contextlib.suppress(WriterError):
+        jj(folder, "restore", "--from", first, "--into", "@", snapshot=True)
+    where = " in " + ", ".join(paths[:8]) if paths else ""
+    raise WriterError(f"unresolved conflicts{where}. Settle them before you commit")
+
+
+HELD = ("its change is made on top of the merge in progress in the working copy, whose other side changes the same part "
+        "of the file, so it does not stand on the line alone")
+
+
+def beside_merge(root, snapshot, parents, own, only):
+    """What a merge in progress changes in the named files, as it stands on the line, the merge's first parent.
+
+    The files on disk also hold what the other side changed in them. Committed as they are, that would go in under this
+    commit's message. So only the change made on top of the merge is taken, as the older `--only` does (sync.beside).
+    Returns a revision to take the files from, and the files that are held back. A settled conflict is always held back:
+    it belongs to the merge. So is a change that leaves nothing on the line, such as deleting a file of the other side."""
+    with preparation(root, parents, abandon=True) as folder:
+        disputed = set(conflicts(folder))
+        take(folder, snapshot, own)
+        if unresolved := selected(conflicts(folder), only):
+            refuse_conflicts(folder, parents[0], unresolved)
+        jj(folder, "rebase", "-r", "@", "-d", parents[0], snapshot=True)
+        # Keep the independent edits and leave no conflict in the scratch head.
+        blocked = conflicts(folder)
+        take(folder, parents[0], blocked)
+        source = jj(folder, "log", "--no-graph", "-r", "@", "-T", "commit_id", snapshot=True)
+        stands = set(changed_in(folder, source)) - disputed - set(blocked)
+        return source, [path for path in own if path not in stands]
+
+
 def prepare(services, authority, snapshot, parents, paths, message, *, only=None):
     with preparation(authority.root, parents) as folder:
-        for i in range(0, len(paths), 150):
-            names = ["root-file:" + json.dumps(p) for p in paths[i : i + 150]]
-            jj(folder, "restore", "--from", snapshot, "--into", "@", "--", *names, snapshot=True)
+        take(folder, snapshot, paths)
         change = jj(folder, "log", "--no-graph", "-r", "@", "-T", "change_id", snapshot=True)
         extra = companions(authority, snapshot, parents, paths, folder, only)
         description, traced = manifests(services, authority, parents, folder, message, change)
         traced.extend(extra)
         jj(folder, "describe", "-m", description, snapshot=True)
-        if len(parents) > 1 and jj(folder, "log", "--no-graph", "-r", "@", "-T", "conflict") == "true":
-            raise WriterError("private merge still has unresolved conflicts")
-        candidate = jj(folder, "log", "--no-graph", "-r", "@", "-T", "commit_id", snapshot=True)
+        candidate, conflict = jj(folder, "log", "--no-graph", "-r", "@", "-T", 'commit_id ++ " " ++ conflict', snapshot=True).split()
+        if conflict == "true":
+            refuse_conflicts(folder, parents[0], conflicts(folder))
         # With --only, an evidence file can still have its parent's bytes even
         # when the producer's checkout matches the note. Check the frozen tree.
         if extra or any(path.startswith(change_log.ROOT) for path in paths):
@@ -373,9 +424,11 @@ def commit(services, authority, only, message, explicit=None):
     result = replaced = None
     snapshot = candidate = change = None
     parents = []
-    own = []
+    own, held = [], []
     for attempt_no in range(max_attempts):
-        if integration and not explicit and run_common.working_parents(root) != [authority.ref(LINE)]:
+        # A merge in progress on the line stays in the working copy. With --only, nothing has to be refreshed for it.
+        if (integration and not explicit
+                and run_common.working_parents(root)[: 1 if only else None] != [authority.ref(LINE)]):
             with landing.sync_lock(root):
                 refresh(authority)
         snapshot, *parents = jj(
@@ -397,20 +450,23 @@ def commit(services, authority, only, message, explicit=None):
             with landing.sync_lock(root):
                 refresh(authority)
             continue
-        # --name-only omits a rename's deletion. Select each endpoint independently
-        # so --only can still take one side. A copy leaves its source alone.
-        template = r'"\0" ++ if(status == "renamed", source.path() ++ "\0") ++ target.path() ++ "\0"'
-        changed = [p for p in jj(root, "diff", "-r", snapshot, "-T", template).split("\0") if p]
-        own = selected(changed, only)
+        own, source = selected(changed_in(root, snapshot), only), snapshot
+        if only and len(parents) > 1:
+            print(f"the working copy is a merge in progress: this commit goes on its first parent {parents[0][:12]}, and the other side "
+                  f"({' '.join(p[:12] for p in parents[1:])}) stays out, uncommitted. Commit the whole merge without --only")
+            source, held = beside_merge(root, snapshot, parents, own, only)
+            own = [p for p in own if p not in held]
+            for path in held:
+                print(f"NOT in the commit: {path}: {HELD}")
         if explicit and explicit["submission"].startswith("keeper/"):
             from factory.briefs.keeper_receipts import verify_tree
 
             if not only or not integration or any(path not in only for path in own):
                 raise WriterError("keeper admission needs individual files in the default workspace")
-            verify_tree(authority, snapshot, only, explicit["submission"].split("/")[-1])
+            verify_tree(authority, source, only, explicit["submission"].split("/")[-1])
         if only is not None and not own:
             raise WriterError("no path named after --only has a change that a commit could take")
-        candidate, change, traced = prepare(services, authority, snapshot, parents[:1] if only else parents, own, message, only=only)
+        candidate, change, traced = prepare(services, authority, source, parents[:1] if only else parents, own, message, only=only)
         services.operations.note_commit_made(change, services.state.running_session())
         submission = explicit["submission"] if explicit else "commit/" + key([snapshot, own, message])
         # jj diff on a merge shows resolutions alone. Validate the entire incoming change from parent one.
@@ -464,6 +520,8 @@ def commit(services, authority, only, message, explicit=None):
             update_view(root, view_target, snapshot, parents[1:] if only else [])
         except WriterError as exc:
             result["workspaceView"] = {"state": "pending", "reason": str(exc)}
+    if only and len(parents) > 1:
+        result["mergeInProgress"] = parents[1:]
     if result["state"] == "prepared":
         print(f"prepared {change[:12]} in this workspace, awaiting canonical admission and integrity checks")
     else:
@@ -474,8 +532,11 @@ def commit(services, authority, only, message, explicit=None):
         if selected(own, [path]):
             print("in the commit: " + path)
     print(json.dumps(result, sort_keys=True))
+    if held:
+        print(f"the commit {change[:12]} does NOT hold {' '.join(held)}, which had a change: it is still uncommitted in the working "
+              "copy. Read the lines above for why", file=sys.stderr)
     services.traces.seal_run_records(root / "llm-dlc/loop-summaries")
-    return 0
+    return 1 if held else 0
 
 
 def after_plain_commit(services, authority, transcript, parent, working):

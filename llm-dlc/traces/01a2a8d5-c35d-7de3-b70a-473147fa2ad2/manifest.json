@@ -1,0 +1,224 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+  "status": "open",
+  "title": null,
+  "first_prompt": "The agent in main:10 (\"JET\") is working on implementing a new itl feature and building the project. Review its work for any possible issues, then if high confidence / no regrets you can update code di",
+  "client": {
+    "tool": "codex",
+    "version": "0.180.0"
+  },
+  "models": [
+    "gpt-6.3-astra"
+  ],
+  "started": "2026-12-24T21:23:42.211Z",
+  "ended": "2026-12-24T23:15:44.440Z",
+  "duration_seconds": 6722,
+  "stats": {
+    "turns": 6,
+    "api_calls": 172,
+    "tool_calls": 313,
+    "tool_errors": 2,
+    "compactions": 0,
+    "peak_context_tokens": 409451,
+    "usage": {
+      "input_tokens": 401184,
+      "output_tokens": 83241,
+      "cache_read_input_tokens": 41680240,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "exec": 164,
+    "Bash": 146,
+    "send_message_to_user_async": 2,
+    "sleep": 1
+  },
+  "files_touched": [],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-24T21:23:42.211Z",
+      "ended": "2026-12-24T23:15:44.440Z",
+      "turns": 6,
+      "api_calls": 172,
+      "usage": {
+        "input_tokens": 401184,
+        "output_tokens": 83241,
+        "cache_read_input_tokens": 41680240,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 409451
+    }
+  ],
+  "log": {
+    "sha256": "58cc82b9e8dcb8850d58dda757ce0d6ab63421f33e39252c264f568c209232cb",
+    "bytes": 3064275,
+    "lines": 1426,
+    "gzip_bytes": null,
+    "cutId": "792f34a3296a5ebb52598d44d1e9e1c65377ab60f6230a8219135578cfb23da6",
+    "generation": 1,
+    "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "qzvvnmvltxyukwmyrzrtzolqnwuksvuq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bound streaming writes and match refusals to work requests",
+      "body": "Both Python writers blocked on a full input pipe before timing the reply. A stand-in that waited 600 ms before reading a 500 kB request succeeded with an 80 ms limit. The clients now write in pipe-sized pieces and read diagnostics and replies in the same wait. On that input both report an unknown outcome after about 84 ms.\n\nA refusal for a different work request or one without a status now preserves the request for retry. An unreadable event answer closes the stream. All 25 client tests passed, including sending and receiving more than a pipe holds at once. The changed run passed 173 targets and 159 replays, with the slower suite deferred.",
+      "log_sha256": "b5bb89812eab0d26c665c6b7da02b627d5385e5962098dd1e683d93637f81a51"
+    },
+    {
+      "change_id": "truxyklntvqxlmvuzkvokvyyqoxslvso",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Refuse a stale journal head after failed recovery",
+      "body": "A power cut can leave both slots intact at the previous write. When the attempt to settle the journal failed, the next read could still answer from that earlier head. Live readers of checkout and shared journals now require recovery if events follow the visible end. Optional cleanup and rebuilding lookup tables can still wait.\n\nBoth regression checks failed before the change and passed afterward. With the ends file read-only in two throwaway journals, the CLI now reports the interruption instead of returning the previous head. After restoring write access both journals recover the acknowledged head. The changed tests passed across 22 Rust binaries, three Python files and 159 replays. Guide links are clean.",
+      "log_sha256": "ab79b687bd20b1a2b8d2a5cb305355ef71979b0f615586c0884f34f2c77bc7d4"
+    },
+    {
+      "change_id": "pkptsnovmxzlpszsszlwzyvtrurzursw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep journal data past a stale end in a flagged backup",
+      "body": "An acknowledged group can outlast the slot naming it. The daily backup used to cut at that slot before checking its copy. When an extra group could fit, copy the growing files under the journal lock and mark the archive for recovery. Normal copies still drop the lock before copying large files and ignore reserved zeros.\n\nIn disposable checkout and shared journals, saving both older slots after an append used to make the archive lose the group. Live reads of both extracted archives now recover the exact acknowledged heads. All 16 backup tests, the seven selected Python targets and 159 replays passed. Guide checks found no errors.",
+      "log_sha256": "8901a678a04fe5fb1f3ca26401c90e9dd65f281cd34d8702afc62fe26fa40188"
+    },
+    {
+      "change_id": "vylxlqrmsppmkylrqonusqxzllsyxxmr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep invalid stream input distinct from a lost reply",
+      "body": "The CLI sends an explicit null request ID with status 3 when it cannot parse the input. Keep the single-command Invalid result in that case. A wrong ID, missing status or anonymous refusal still leaves the outcome unknown. A real CLI and a stand-in both exercise the distinction. The 25 client tests, 171 selected targets and 159 replays passed.",
+      "log_sha256": "169f92d2de33dc328b19c7c8619b032e20ac1d66db342b243ecac5a646204b98"
+    },
+    {
+      "change_id": "ntykuyltpyvlxnkxmlqnrywrkxzptzov",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Find moved payloads for readers opened before packing",
+      "body": "The first pack with --free can remove separate payloads while an older reader still needs them. On a missing file, find the original digest in the newer payload file and verify its contents. Keep the reader's journal and head fixed. Writers already hold the lock and keep their normal lookup path.\n\nAn open CLI stream used to stop after one of eight pages. The rebuilt CLI returned all eight unchanged, both below and above a payload block. The regression failed on the previous source and now passes with a pre-upgrade lookup and a detached reader. All four packing tests, 22 Rust test binaries, three selected Python targets, 159 replays and guide checks passed.",
+      "log_sha256": "3c1535aa32026b9a18f7bb9fdb5fe2811c6b5bde60ad0a43653db1c2bd9535bb"
+    },
+    {
+      "change_id": "kqpqvnxvslkkonxmotrqrxmqpvlsttrs",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue the resolution of 2 readiness request(s) (verification pending)",
+      "body": "Jobs: 20261224-223019-resolve-d23e379a2975-u16-build-the-jars, 20261224-223019-resolve-ef4ed2115b09-u18-build-the-jars. Each resolves a waiting request. d23e379a2975 for 20261223-233000-setup-three-builds-t-u16-landed-tests-7ac68282; ef4ed2115b09 for 20261223-233000-setup-three-builds-t-u18-landed-tests-d95a3f47. Admitted by the watcher of the proof-01-arithmetic run.",
+      "log_sha256": "8e80974434634fdc070f54d7e8826f85fb396c84237ce49b9f5464d1ffb8fe70"
+    },
+    {
+      "change_id": "wwmnxlnutnzlmstotntzrommznlkwyos",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 1 failed",
+      "body": "Outputs applied for 0 of the 1 job(s); 1 declared or produced none. 20261224-223019-resolve-ef4ed2115b09-u18-build-the-jars: failed: 1 failed step(s) in 18m41s, peak 6.8 GiB (estimated 20m00s, 6.0 GiB) Collected by the shared verification keeper.",
+      "log_sha256": "38be189c024e99d1c0448644f01ece4811eb69624a0a7f6d0ff58b1fbc50fd84"
+    },
+    {
+      "change_id": "zosqqypnztukvompzpqqyqoyzkqnzktt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 2 passed",
+      "body": "Outputs applied for 2 of the 2 job(s). 20261223-233000-setup-three-builds-t-u16-landed-tests-7ac68282: passed: 1 passed step(s) in 0.4s, peak 38.0 MiB (estimated 2m00s, 1.0 GiB); 6 output file(s) changed Applied 6 output(s). 20261224-230748-resolve-001c8e621a84: passed: 1 passed step(s) in 0.4s, peak 36.0 MiB (estimated 20m00s, 2.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
+      "log_sha256": "0f77b82184d461b154db3805a83f8e32bd77b30e880892d878d0bfd8390d3747"
+    },
+    {
+      "change_id": "txunskpmqmuzmwlzqolllzvynllxxmwo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Prepare the JARs of case U18 again (verification pending)",
+      "body": "The first preparation of 2026-12-24 failed in our own setup code: it could not move a file that nothing vouches for to another drive. 9e97c2a61441 fixes that, and no longer asks for the path list that stopped it. The user asked for this second try.\n\n20261224-232058-resolve-ef4ed2115b09-u18-build-the-jars\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "58cc82b9e8dcb8850d58dda757ce0d6ab63421f33e39252c264f568c209232cb"
+    }
+  ],
+  "logs": {
+    "b5bb89812eab0d26c665c6b7da02b627d5385e5962098dd1e683d93637f81a51": {
+      "url": null,
+      "bytes": 1308761,
+      "lines": 290,
+      "gzip_bytes": null,
+      "cutId": "5757a2593360dd3ccfe6c75f6bf50d1c171ee5143e363b6e72f77d7c5b63452a",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "ab79b687bd20b1a2b8d2a5cb305355ef71979b0f615586c0884f34f2c77bc7d4": {
+      "url": null,
+      "bytes": 1509058,
+      "lines": 466,
+      "gzip_bytes": null,
+      "cutId": "4ffe716bdce4a2136ad96b43a9b12fb4545b7d6a22f34ad24e5071d0a467531a",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "8901a678a04fe5fb1f3ca26401c90e9dd65f281cd34d8702afc62fe26fa40188": {
+      "url": null,
+      "bytes": 1707109,
+      "lines": 607,
+      "gzip_bytes": null,
+      "cutId": "a0b32dfdc02cd5efbd158b682a077a8a88ad7a4fdf87ada3b1ec3dab119de156",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "169f92d2de33dc328b19c7c8619b032e20ac1d66db342b243ecac5a646204b98": {
+      "url": null,
+      "bytes": 1927157,
+      "lines": 743,
+      "gzip_bytes": null,
+      "cutId": "9a495b05407855cb639b655a17ed1a6a27a892a68dbaf57a4265292fb19a864d",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "3c1535aa32026b9a18f7bb9fdb5fe2811c6b5bde60ad0a43653db1c2bd9535bb": {
+      "url": null,
+      "bytes": 2020855,
+      "lines": 861,
+      "gzip_bytes": null,
+      "cutId": "c948c92260a8923c7ac905055fedc4aa853b92bc384718fbfaba3d315f7b7d16",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "8e80974434634fdc070f54d7e8826f85fb396c84237ce49b9f5464d1ffb8fe70": {
+      "url": null,
+      "bytes": 2165817,
+      "lines": 1014,
+      "gzip_bytes": null,
+      "cutId": "f4ad68b5ed47468f175f30299d120ce9ee32af9a4fcc16683e22c077734685a8",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "38be189c024e99d1c0448644f01ece4811eb69624a0a7f6d0ff58b1fbc50fd84": {
+      "url": null,
+      "bytes": 2782446,
+      "lines": 1308,
+      "gzip_bytes": null,
+      "cutId": "ea4c99045eb1c3fc6ea013574e7a182a98c8bf1a380888384d2c2f4fdafa1f2f",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "0f77b82184d461b154db3805a83f8e32bd77b30e880892d878d0bfd8390d3747": {
+      "url": null,
+      "bytes": 3031633,
+      "lines": 1400,
+      "gzip_bytes": null,
+      "cutId": "33f27408b4fd22b77abc687733603f3b5804b1da700afcd0a12f3ca1874f390a",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "58cc82b9e8dcb8850d58dda757ce0d6ab63421f33e39252c264f568c209232cb": {
+      "url": null,
+      "bytes": 3064275,
+      "lines": 1426,
+      "gzip_bytes": null,
+      "cutId": "792f34a3296a5ebb52598d44d1e9e1c65377ab60f6230a8219135578cfb23da6",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    }
+  },
+  "redaction_policy": 12,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-jet-followup"
+}

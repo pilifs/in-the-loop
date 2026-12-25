@@ -12,7 +12,8 @@ from types import SimpleNamespace
 import unittest
 from unittest import mock
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve().parents[2] / "llm-dlc/tools")]
+import experiment
 import replay
 from cost_tier import cost  # noqa: E402
 
@@ -59,6 +60,8 @@ class Replays(unittest.TestCase):
         self.enterContext(mock.patch.multiple(replay, ROOT=folder, REPLAYS=folder / "replays", CODE=(".",), PATIENCE=0.1, COUNTS=folder / "counts"))
         self.enterContext(mock.patch.object(sys, "path", list(sys.path)))
         self.enterContext(mock.patch.dict(sys.modules))
+        # Only the tiny shop runs in process. The experiment guard has its own controls below.
+        self.enterContext(mock.patch.object(experiment, "require", return_value=None))
         self.shop, = replay.components(code=folder)
         self.folder = folder
 
@@ -92,8 +95,9 @@ class Replays(unittest.TestCase):
                          {"order 2": {"count": 4, "each": 5, "voucher": "WINTER"}, "order 3": {"count": 11, "each": 10}})
         self.assertRegex(replay.run()[0][0], "2 saved cases of 1 components agree")
         before = self.saved()
-        with mock.patch.object(replay, "write", side_effect=OSError("interrupted")), self.assertRaises(OSError):
+        with mock.patch.object(os, "replace", side_effect=OSError("interrupted")), self.assertRaises(OSError):
             replay.save(self.shop, again=True)
+        self.assertFalse(list(self.shop.folder.glob("*.tmp")))
         self.assertEqual(self.saved(), before)
         repeated = next(self.shop.history())
         self.shop.history = lambda: iter([repeated, repeated])
@@ -276,6 +280,87 @@ class Replays(unittest.TestCase):
         self.assertNotEqual(pin, replay.agreement(observed, {"subtype": "no"}))
         self.assertEqual(replay.difference({"rows": [{"state": "open"}, 2]}, {"rows": [{"state": "closed"}, 2]}), ["rows[0].state: open → closed"])
         self.assertEqual(json.loads(json.dumps(replay.plain({1: ("a",)}))), {"1": ["a"]})
+
+
+class ExperimentLimits(unittest.TestCase):
+    def setUp(self):
+        self.folder = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.score = self.folder / "oom_score_adj"
+        self.score.write_text("500")
+        self.enterContext(mock.patch.object(experiment, "SCORE", self.score))
+        self.group = self.enterContext(mock.patch.object(experiment, "group"))
+        self.enterContext(mock.patch.dict(os.environ))
+        os.environ.pop("VERIFY_STEP_RUN", None)
+        self.scope("session.scope", "max")
+        experiment.require.cache_clear()
+        self.addCleanup(experiment.require.cache_clear)
+
+    def scope(self, name, memory, swap=0, together=1):
+        here = self.group.return_value = self.folder / name
+        here.mkdir(exist_ok=True)
+        for key, value in (("memory.max", memory), ("memory.swap.max", swap), ("memory.oom.group", together)):
+            (here / key).write_text(str(value))
+
+    def test_the_whole_command_is_capped_before_bulk_save_or_a_deliberate_change(self):
+        for score, args in ((0, ["save", "shop", "--again"]), (800, ["break", "shop", "--tests", "a $b.py"])):
+            self.score.write_text(str(score))
+            with self.subTest(args=args), mock.patch.object(sys, "argv", ["replay.py", *args]), \
+                    mock.patch.object(os, "execvp", side_effect=FileNotFoundError) as launch, mock.patch.object(replay, "components") as load:
+                with self.assertRaisesRegex(SystemExit, "Cannot start an experiment"):
+                    replay.main()
+                load.assert_not_called()
+                exe, command = launch.call_args.args
+                self.assertEqual(exe, "systemd-run")
+                self.assertEqual(command[-len(args):], args)
+                for setting in ("--user", "--scope", "--slice-inherit", "--expand-environment=no", "MemoryMax=1073741824", "MemorySwapMax=0",
+                                "OOMPolicy=kill", "RuntimeMaxSec=60s", "TimeoutStopSec=2s", "--check"):
+                    self.assertIn(setting, command)
+                self.assertEqual(command[command.index("choom") + 2], str(max(500, score)))
+        for args in (["run"], ["save", "shop", "id", "--why", "correct"], ["save", "shop", "id", "--made-up", "input", "--why", "new"]):
+            with self.subTest(args=args), mock.patch.object(sys, "argv", ["replay.py", *args]), \
+                    mock.patch.object(replay, "components", side_effect=ValueError("loading")), mock.patch.object(experiment, "bounded") as check:
+                with self.assertRaisesRegex(ValueError, "loading"):
+                    replay.main()
+                check.assert_not_called()
+
+    def test_a_script_cannot_swap_code_or_start_trial_workers_outside_a_budget(self):
+        change = replay.Change(self.scope.__func__, self.setUp.__code__, 1, "example", None)
+        before = change.function.__code__
+        with self.assertRaisesRegex(SystemExit, "experiment.py"), change:
+            self.fail("changed code ran")
+        self.assertIs(change.function.__code__, before)
+        with mock.patch.object(replay, "ThreadPoolExecutor") as workers, self.assertRaisesRegex(SystemExit, "experiment.py"):
+            replay.tests_that_notice([], [])
+        workers.assert_not_called()
+        name = "itl-experiment-123.scope"
+        for memory, swap, together in (("max", 0, 1), (2**31, 0, 1), (2**30, 1, 1), (2**30, 0, 0), ("bad", 0, 1)):
+            self.scope(name, memory, swap, together)
+            with self.subTest(memory=memory, swap=swap, together=together), self.assertRaises(SystemExit):
+                experiment.require()
+        self.scope(name, 2**30)
+        self.score.write_text("0")
+        with self.assertRaisesRegex(SystemExit, "kill order"):
+            experiment.require()
+        self.score.write_text("500")
+        experiment.require()
+
+    def test_a_queued_job_keeps_its_own_budget_and_an_existing_limit_is_never_escaped(self):
+        self.scope("vjob-test-1.scope", 2**32, together=0)
+        self.score.write_text("1000")
+        self.assertTrue(experiment.bounded())
+        self.scope("vjob-test-1.scope", "max")
+        with self.assertRaises(SystemExit):
+            experiment.bounded()
+        self.scope("session.scope", 1024)
+        with self.assertRaisesRegex(SystemExit, "outside"):
+            experiment.bounded()
+        self.scope("session.scope", "max")
+        os.environ["VERIFY_STEP_RUN"] = "fixture"
+        with self.assertRaisesRegex(SystemExit, "outside"):
+            experiment.bounded()
+        self.group.side_effect = OSError("unreadable")
+        with self.assertRaisesRegex(SystemExit, "Cannot verify"):
+            experiment.bounded()
 
 
 class HistoricalCode(unittest.TestCase):

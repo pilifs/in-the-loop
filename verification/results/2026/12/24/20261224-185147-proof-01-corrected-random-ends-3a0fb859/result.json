@@ -1,0 +1,516 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261224-185147-proof-01-corrected-random-ends-3a0fb859",
+  "title": "Random methods · Numbers at the ends of the int and long ranges",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 2m43s, peak 686.8 MiB (estimated 15m00s, 6.0 GiB); 1 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/24/20261224-185147-proof-01-corrected-random-ends-3a0fb859.json",
+    "sha256": "0ae29edb64eb988f7fca0aa0abb81bab20d0e822a0bc6e46dfcd4c845bb7bef9",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261224-185147-proof-01-corrected-random-ends-3a0fb859",
+      "title": "Random methods · Numbers at the ends of the int and long ranges",
+      "description": "Compares the checker of this job's commit with a JVM on 2,000 random methods of two integers. The JVM tries every pair of values that a method's guard allows, so it is known which of the claims about it are true. A wrong answer of the checker fails the step. An open answer is counted and is no defect. The prepared inputs of A7 are named for the JDK they bring, which is the one of the proofs. Without them a job has no JDK.",
+      "purpose": "verify",
+      "workload": "verification",
+      "labels": {
+        "capability": [
+          "jvmcontract:prove",
+          "jvmcontract:equivalence",
+          "public:jvm"
+        ]
+      },
+      "expected": "exits 0. summary.json has the counts for each of the 20 seeds and an empty list of wrong answers",
+      "case": "random-ends",
+      "batch": {
+        "id": "proof-01-corrected",
+        "row": "random-ends",
+        "work": "3a0fb859b95eb4690300ed39327b6d4a6b4d011e6af2cce73101e173ccb6941b"
+      },
+      "submitted": {
+        "by": "the domain agent of briefs/accepted/proof-01-arithmetic.md",
+        "at": "2026-12-24T18:51:47+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "56050f6e007c3dbb7c4adee7e2867df71ad6174c880d88e705679c436c513a34"
+        }
+      ],
+      "requires": [
+        "java",
+        "javac",
+        "jvmcontract"
+      ],
+      "resources": {
+        "cpus": 4,
+        "memory": "6G",
+        "duration": "15m",
+        "timeout": "90m",
+        "disk": "3G"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "compare",
+          "phase": "proof",
+          "run": "python3 lib/tools/random_arithmetic.py --profile ends --seeds 1-20 --methods 100 --seconds 5 --jobs 4 --java-home ~/.sdkman/candidates/java/21.0.13.0+9-tem --out verification/experiments/proof-01-arithmetic/runs/corrected/random-ends"
+        }
+      ],
+      "outputs": [
+        "verification/experiments/proof-01-arithmetic/runs/corrected/random-ends"
+      ],
+      "supersedes": "20261224-185147-proof-01-corrected-random-ends-bec84ed4"
+    }
+  },
+  "sourceCommit": "0f064f437e4e1a7487ef6d08f1de9dddfca1149e",
+  "runnerRoles": {
+    "source": "0f064f437e4e1a7487ef6d08f1de9dddfca1149e",
+    "requiredLevel": 2,
+    "capabilities": [
+      "resources.disk"
+    ],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "b694961bbe37fb4df7f46f95192890d320e14cee",
+        "digest": "93923317ad3075835dbeaddc6db767a0d43defccc19cf8b42b837747f8655bd9",
+        "formatLevel": 13
+      },
+      "inputs": [
+        {
+          "key": "56050f6e007c3dbb7c4adee7e2867df71ad6174c880d88e705679c436c513a34",
+          "bundleDigest": "dd765cebf52310e0a0bc133cb87ff33de529bbbff577539b3605803e581745aa",
+          "resolvedBy": {
+            "job": "20261223-225553-resolve-56050f6e007c-a7-build-the-jars-a",
+            "host": "claude-vm"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "b694961bbe37fb4df7f46f95192890d320e14cee",
+        "digest": "93923317ad3075835dbeaddc6db767a0d43defccc19cf8b42b837747f8655bd9",
+        "formatLevel": 13
+      }
+    }
+  },
+  "startedAt": "2026-12-24T20:53:05+00:00",
+  "finishedAt": "2026-12-24T21:01:26+00:00",
+  "wallSeconds": 501.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3837924,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "assignment": {
+      "schema": "itl-worker-slots/v1",
+      "instance": "1bf12f0e58794c1ba159d44d7855b702",
+      "sequence": 2,
+      "active": [
+        1
+      ],
+      "early": false
+    },
+    "capacity": {
+      "schema": "itl-runner-capacity/v1",
+      "active": [
+        {
+          "sequence": 1,
+          "cpus": 4.0,
+          "memoryBytes": 9663676416
+        }
+      ],
+      "floorBytes": 8589934592,
+      "probes": [
+        {
+          "cpus": 4.0,
+          "memoryBytes": 9663676416,
+          "availableBytes": 89886216192
+        }
+      ]
+    },
+    "code": {
+      "digest": "93923317ad3075835dbeaddc6db767a0d43defccc19cf8b42b837747f8655bd9",
+      "commit": "b694961bbe37fb4df7f46f95192890d320e14cee",
+      "formatLevel": 13
+    }
+  },
+  "limits": {
+    "cpus": 4.0,
+    "memoryLimitBytes": 9663676416,
+    "timeoutSeconds": 5400.0
+  },
+  "estimate": {
+    "cpus": 4.0,
+    "memoryBytes": 6442450944,
+    "durationSeconds": 900.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 720195584,
+    "wallSeconds": 163.6,
+    "cpuSeconds": 458.9,
+    "memoryOfEstimate": 0.11,
+    "durationOfEstimate": 0.18
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "java": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+      "javac": "javac 25.0.5",
+      "jbmc": "6.11.0 (cbmc-6.11.0)",
+      "tlc": "2.0 2024-08-08",
+      "tla2toolsJar": "/home/filip/tools/tla2tools.jar",
+      "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+      "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "compare",
+      "run": "python3 lib/tools/random_arithmetic.py --profile ends --seeds 1-20 --methods 100 --seconds 5 --jobs 4 --java-home ~/.sdkman/candidates/java/21.0.13.0+9-tem --out verification/experiments/proof-01-arithmetic/runs/corrected/random-ends",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 163.42054411499703,
+        "truncated": false
+      },
+      "timeoutSeconds": 5400.0,
+      "cancelled": false,
+      "wallSeconds": 163.621,
+      "cpuSeconds": 458.936,
+      "cpuThrottledSeconds": 3.851,
+      "peakMemoryBytes": 720195584,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-compare.log",
+        "lines": 20,
+        "bytes": 1474,
+        "sha256": "035dfd4c6d1b441495cfcb7b3e947d4cb83830bbc38d9d52b5162f4cac2321a6",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "ends        seed 1: 100 methods, 366 claims, 366 decided, 0 wrong, 3.9 s",
+        "ends        seed 2: 100 methods, 365 claims, 363 decided, 0 wrong, 6.1 s",
+        "ends        seed 3: 100 methods, 366 claims, 365 decided, 0 wrong, 5.9 s",
+        "ends        seed 4: 100 methods, 374 claims, 372 decided, 0 wrong, 6.8 s",
+        "ends        seed 5: 100 methods, 372 claims, 372 decided, 0 wrong, 2.6 s",
+        "ends        seed 6: 100 methods, 365 claims, 363 decided, 0 wrong, 6.8 s",
+        "ends        seed 7: 100 methods, 371 claims, 370 decided, 0 wrong, 6.9 s",
+        "ends        seed 8: 100 methods, 358 claims, 358 decided, 0 wrong, 7.1 s",
+        "ends        seed 9: 100 methods, 368 claims, 365 decided, 0 wrong, 9.4 s",
+        "ends        seed 10: 100 methods, 372 claims, 372 decided, 0 wrong, 2.8 s",
+        "ends        seed 11: 100 methods, 371 claims, 371 decided, 0 wrong, 3.7 s",
+        "ends        seed 12: 100 methods, 375 claims, 375 decided, 0 wrong, 3.4 s",
+        "ends        seed 13: 100 methods, 367 claims, 367 decided, 0 wrong, 5.1 s",
+        "ends        seed 14: 100 methods, 371 claims, 368 decided, 0 wrong, 11.1 s",
+        "ends        seed 15: 100 methods, 374 claims, 374 decided, 0 wrong, 2.7 s",
+        "ends        seed 16: 100 methods, 370 claims, 368 decided, 0 wrong, 5.2 s",
+        "ends        seed 17: 100 methods, 360 claims, 360 decided, 0 wrong, 2.2 s",
+        "ends        seed 18: 100 methods, 371 claims, 369 decided, 0 wrong, 10.2 s",
+        "ends        seed 19: 100 methods, 365 claims, 362 decided, 0 wrong, 7.9 s",
+        "ends        seed 20: 100 methods, 375 claims, 373 decided, 0 wrong, 10.2 s"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "proof",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/corrected/random-ends/summary.json",
+      "change": "added",
+      "bytes": 9689,
+      "sha256": "4b19401a6644299d38e4a5fbd6ff8dd72e96b6699face1a9443efd2179975933",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-24T21:32:15+00:00",
+    "applied": [
+      "verification/experiments/proof-01-arithmetic/runs/corrected/random-ends/summary.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "before": {
+      "verification/experiments/proof-01-arithmetic/runs/corrected/random-ends/summary.json": null
+    },
+    "why": null,
+    "staged": "b26f8411bda7b8cefa37b566d3f20196bc4b21c088eadc055c09bc6efef1e635",
+    "disk": {
+      "resultBytes": 45056,
+      "retainedBytes": 4132495360
+    }
+  },
+  "attempt": {
+    "id": "20261224-185147-proof-01-corrected-random-ends-3a0fb859.001.97f168",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261224-185147-proof-01-corrected-random-ends-3a0fb859/001-97f168",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "56050f6e007c3dbb7c4adee7e2867df71ad6174c880d88e705679c436c513a34",
+      "view": "/srv/in-the-loop/proof-data/work/20261224-185147-proof-01-corrected-random-ends-3a0fb859/20261224-185147-proof-01-corrected-random-ends-3a0fb859.001.97f168/readiness/56050f6e007c3dbb",
+      "env": "PROOF01_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/srv/in-the-loop/proof-data/work/20261224-185147-proof-01-corrected-random-ends-3a0fb859/20261224-185147-proof-01-corrected-random-ends-3a0fb859.001.97f168/readiness/56050f6e007c3dbb/m2",
+        "ITL_READINESS_FETCHED_M2": "/srv/in-the-loop/proof-data/work/20261224-185147-proof-01-corrected-random-ends-3a0fb859/20261224-185147-proof-01-corrected-random-ends-3a0fb859.001.97f168/readiness/56050f6e007c3dbb/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/srv/in-the-loop/proof-data/work/20261224-185147-proof-01-corrected-random-ends-3a0fb859/20261224-185147-proof-01-corrected-random-ends-3a0fb859.001.97f168/readiness/56050f6e007c3dbb/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml",
+        "ITL_RETAINED_JARS": "/home/filip/.cache/in-the-loop/readiness/produced/c7134887b27f255fe5199b0e10cd4e8a5bfcf39986d6b57903933ff491ba2e56",
+        "ITL_RETAINED_JARS_DIGEST": "c7134887b27f255fe5199b0e10cd4e8a5bfcf39986d6b57903933ff491ba2e56"
+      },
+      "bundleDigest": "dd765cebf52310e0a0bc133cb87ff33de529bbbff577539b3605803e581745aa",
+      "receiptAt": "2026-12-23T23:14:48+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/commons-numbers.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/maven/3.10.0",
+          "verified": true,
+          "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+          "files": 113,
+          "bytes": 11784219
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261223-225553-resolve-56050f6e007c-a7-build-the-jars-a",
+        "host": "claude-vm"
+      },
+      "downloadWaitSeconds": 0,
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "jvmcontract": {
+    "libTree": "f3eba7cbff4443d2df7f7023c2245df9afd41e87",
+    "path": "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/f3eba7cbff4443d2df7f7023c2245df9afd41e87/jvmcontract",
+    "built": false
+  },
+  "preparationSeconds": 327.0,
+  "declared": [
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/corrected/random-ends",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261224-185147-proof-01-corrected-random-ends-3a0fb859.001.97f168"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 7278.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 501.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 327.0,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 163.6,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 458.9,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "proof": 163.6
+    },
+    "queue": {
+      "writtenAt": "2026-12-24T20:51:23+00:00",
+      "announcedAt": null,
+      "seenAt": "2026-12-24T20:53:04+00:00",
+      "admittedAt": "2026-12-24T20:53:05+00:00",
+      "startedAt": "2026-12-24T20:53:05+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 1.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 102.0,
+        "state": "measured"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "conclusion": {
+    "workload": "verification",
+    "verdict": "none",
+    "scope": "the claims this job's steps put to a checker, at the bounds and the source revision of the job",
+    "counts": {
+      "established": 0,
+      "refuted": 0,
+      "open": 0
+    },
+    "asExpected": {
+      "examples": 0,
+      "unexpected": 0
+    },
+    "evidence": "the verdict lines in each step's `signals`, with their line numbers in its log"
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261224T210126Z-142353383fd04e64",
+      "outputs": "20261224T210126Z-21232308ed6dd11c",
+      "diff": "20261224T210126Z-262114f635d1f464"
+    }
+  },
+  "storage": {
+    "allocation": "20261224-185147-proof-01-corrected-random-ends-3a0fb859.001.97f168",
+    "generation": "e695ea22868d1bf13bc1169eb806efb9",
+    "access": "ordinary",
+    "review": {
+      "members": 34,
+      "bytes": 11418,
+      "allocation": "3d1cb3e8d346d2fea049e2a1c24f89e7",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 3221225472,
+    "freeAtStartBytes": 482429722624,
+    "peakBytes": 4310097920,
+    "endBytes": 4132474880,
+    "retainedBytes": 4132474880,
+    "samples": 19,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 4310077440,
+        "bytes": 4132454400,
+        "inodes": 156906
+      }
+    }
+  }
+}

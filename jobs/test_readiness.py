@@ -9,6 +9,7 @@ namespace, cannot reach. That it cannot is part of what the consumer checks.
 """
 
 import contextlib
+import errno
 import functools
 import hashlib
 import http.server
@@ -818,6 +819,26 @@ class AnOperation(unittest.TestCase):
             readiness.authorise("https://elsewhere.example.org/x.jar", [repo], mode="refuse")
         self.assertEqual((refused.exception.outcome, refused.exception.asked), ("unauthorized-source", "https://elsewhere.example.org/x.jar"))
         self.assertIn("is refuse", refused.exception.why)
+
+    def test_a_file_nothing_vouches_for_is_set_aside_on_another_drive_than_the_store(self):
+        """U18 of setup-three-builds-trial, 2026-12-24: the store was on the home drive and the job's work folder on another."""
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            store, work = root / "store", root / "work"
+            (root / "repository").mkdir()
+            (root / "repository/a.pom").write_bytes(b"the bytes")
+
+            def within_a_drive(move):
+                def moved(source, target, *args, **more):
+                    if (work in Path(source).parents) != (work in Path(target).parents):
+                        raise OSError(errno.EXDEV, "Invalid cross-device link", str(source), None, str(target))
+                    return move(source, target, *args, **more)
+                return moved
+            with unittest.mock.patch.object(os, "rename", within_a_drive(os.rename)), \
+                    unittest.mock.patch.object(os, "replace", within_a_drive(os.replace)), self.assertRaises(readiness.Withheld) as refused:
+                readiness.fetch_file((root / "repository/a.pom").as_uri(), store / "staging", "m2/a.pom", [], aside=work / "unverified")
+            self.assertEqual((refused.exception.outcome, refused.exception.kept.read_bytes()), ("unverifiable", b"the bytes"))
+            self.assertEqual([p for p in store.rglob("*") if p.is_file()], [])
 
     def test_requests_to_outside_take_turns_in_one_queue_and_keep_their_distance_to_a_host(self):
         self.assertEqual([readiness.outside(u) for u in ("file:///srv/mirror/a.pom", "http://127.0.0.1:8081/a.pom", "https://repo.maven.apache.org/maven2/a.pom")],

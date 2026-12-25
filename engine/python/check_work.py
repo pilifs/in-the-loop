@@ -271,6 +271,7 @@ def run(program, base):
         two.apply(put("many", 2, 1))
         raises(Refused, lambda: writer.apply(put("many", 3, 1)), "generationMoved")
         raises(Conflict, lambda: writer.apply(PAUSE, id="m1"))
+        raises(Invalid, lambda: writer.apply(put("n", "\ud800", 0)))
         raises(Invalid, lambda: writer.apply({"claim": {"consumer": "c", "seconds": 1, "extra": 1}}), "extra")
         assert writer.apply(put("many", 1, 0), id="m1")["repeated"] and writer.value("many") == (2, 2)
         assert writer.apply(*(put(f"many/{n}", n, 0) for n in range(300)))["head"] == two.status()["head"]

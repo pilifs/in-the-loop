@@ -4,7 +4,7 @@ from __future__ import annotations
 import base64
 import json
 import os
-import secrets
+import re
 import select
 import shlex
 import signal
@@ -12,13 +12,13 @@ import socket
 import subprocess
 import time
 import uuid
-from contextlib import contextmanager
-from http.client import HTTPConnection
+from contextlib import contextmanager, suppress
+from http.client import HTTPConnection, HTTPException
 from pathlib import Path
 
 from factory.base.problem import Problem
-from factory.clients import opencode_client as oc, opencode_messages, pi_client as pi
-from factory.clients.continuity import digest, locked, persist, require
+from factory.clients import offline_policy, opencode_client as oc, opencode_messages, pi_client as pi
+from factory.clients.continuity import ClientFailure, digest, failed_request, locked, persist, require
 
 # Both the direct launcher and the isolated pipeline step give this process
 # a fresh home beside the two disposable worktrees.
@@ -77,8 +77,7 @@ def process(argv, cwd, env):
     isolated()
     # Never expose server output (including startup credentials) to a worker or report.
     stderr = None if argv[1] == "-I" else subprocess.DEVNULL
-    stdout = subprocess.PIPE if "rpc" in argv else subprocess.DEVNULL
-    with subprocess.Popen(argv, cwd=cwd, env=env, stdin=subprocess.PIPE, stdout=stdout,
+    with subprocess.Popen(argv, cwd=cwd, env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                           stderr=stderr, start_new_session=True) as child:
         try:
             yield child
@@ -94,6 +93,17 @@ def process(argv, cwd, env):
                     os.killpg(child.pid, signal.SIGKILL)
 
 
+def pi_failure(row):
+    """Use a structured response when available. Pi can also supply just errorMessage."""
+    error = row.get("error")
+    detail = error if isinstance(error, dict) else {}
+    for source in (detail, row):
+        for key in ("status", "statusCode"):
+            if type(source.get(key)) is int:
+                failed_request(dict(status=source[key]))
+    failed_request(detail.get("message") or row.get("errorMessage") or error)
+
+
 class Pi:
     def __init__(self, child, binding):
         self.child = child
@@ -106,12 +116,29 @@ class Pi:
         fd = self.child.stdout.fileno()
         while b"\n" not in self.buffer:
             left = deadline - time.monotonic()
-            require(left > 0 and select.select([fd], [], [], left)[0], "Pi RPC timeout")
+            if left <= 0 or not select.select([fd], [], [], left)[0]:
+                raise ClientFailure("error_timeout", "Pi RPC timeout")
             chunk = os.read(fd, 65536)
             require(chunk and len(self.buffer) < 8 << 20, "Pi RPC closed or oversized record")
             self.buffer += chunk
         line, self.buffer = self.buffer.split(b"\n", 1)
-        return json.loads(line.decode("utf8"))
+        row = json.loads(line.decode("utf8"))
+        if row.get("type") == "extension_ui_request" and row.get("id"):
+            reply = dict(type="extension_ui_response", id=row["id"], cancelled=True)
+            self.child.stdin.write(json.dumps(reply).encode() + b"\n")
+            self.child.stdin.flush()
+        return row
+
+    def stop(self):
+        """Drain only until this process acknowledges cancellation or the deadline expires."""
+        deadline = time.monotonic() + 1
+        self.send("clear_queue")
+        self.send("abort_retry")
+        key = self.send("abort")
+        while time.monotonic() < deadline:
+            row = self.read(deadline)
+            if row.get("type") == "response" and row.get("id") == key:
+                break
 
     def send(self, command, **fields):
         key = str(uuid.uuid4())
@@ -119,14 +146,16 @@ class Pi:
         self.child.stdin.flush()
         return key
 
-    def request(self, command):
+    def request(self, command, *, timeout=20):
         key = self.send(command)
-        deadline = time.monotonic() + 20
+        deadline = time.monotonic() + timeout
         while True:
             row = self.read(deadline)
             if row["type"] == "response":
-                require(row["id"] == key and row["command"] == command and row["success"] is True,
+                require(row["id"] == key and row["command"] == command,
                         "failed or unmatched Pi response to " + command)
+                if row["success"] is not True:
+                    pi_failure(row)
                 return row["data"]
             self.events.append(row)
 
@@ -152,15 +181,20 @@ class Pi:
                                        live=live)
         return checkpoint, pi.observe(added, pending, self.events)
 
-    def run(self, operation, text, capture=None):
+    def run(self, operation, text, capture=None, *, submitted=None, on_tool=None, authorize=None, timeout=20):
         self.events.clear()
         self.verify()
-        pending = self.binding.begin(operation, text)
+        pending = self.binding.begin(operation, text, attempt=authorize() if authorize else None)
         cut = None
         if operation == "compact":
-            self.request("compact")
+            self.request("compact", timeout=timeout)
+            if submitted:
+                submitted("")
         else:
-            key = self.send("prompt", message=text)
+            payload = {"message": text}
+            key = self.send("prompt", **payload)
+            if submitted:
+                submitted(payload["message"])
             deadline = time.monotonic() + 30
             acknowledged = False
             while True:
@@ -169,18 +203,27 @@ class Pi:
                 if kind == "response":
                     require(row["id"] == key and row["command"] == "prompt" and not acknowledged,
                             "unmatched Pi prompt response")
-                    require(row["success"] is True and row["data"]["disposition"] == "started",
-                            "Pi did not start the prompt")
+                    if row["success"] is not True:
+                        pi_failure(row)
+                    if row["data"]["disposition"] == "handled":
+                        raise ClientFailure("error_no_run", "Pi handled the prompt without a model turn")
+                    require(row["data"]["disposition"] == "started", "Pi did not start the prompt")
                     if not capture:  # suppress the first successful acknowledgement
                         acknowledged = True
                     continue
                 self.events.append(row)
                 if kind == "tool_execution_start":
-                    require(capture, "unexpected shell call")
+                    require((capture or on_tool) and not cut, "unexpected shell call")
                     cut, observation = self.snapshot(pending, self.request("get_entries"))
-                    capture(cut, observation)
+                    (capture or on_tool)(cut, observation)
                 if kind == "agent_settled":
                     require(capture or acknowledged, "missing Pi acknowledgement")
+                    if row.get("aborted"):
+                        raise ClientFailure("error_cancelled", "Pi execution aborted")
+                    last = next((e["message"] for e in reversed(self.events) if e["type"] == "message_end"
+                                 and e["message"]["role"] == "assistant"), None)
+                    if last and last.get("stopReason") == "error":
+                        pi_failure(last)
                     break
         state = self.request("get_state")
         pi.check_state(state, self.binding.record)
@@ -191,19 +234,23 @@ class Pi:
         if capture:
             keep_terminal(self.binding, cut, state=state, live=live, events=self.events)
             return  # simulate a crash after settlement but before advancing the binding
-        checkpoint, observed = self.snapshot(pending, live)
+        checkpoint, observed = self.snapshot(pending, live, cut)
         self.binding.finish(checkpoint, observed)
         return observed
 
 
 @contextmanager
-def pi_worker(command, binding, env):
+def pi_worker(command, binding, env, *, skills=None):
     record = binding.record
+    require(record["state"] in ("creating", "ready") and not record.get("pending"),
+            "cannot start Pi during reconciliation")
     profile = Path(record["profile"])
     sessions = profile / "sessions"
     args = ["--mode", "rpc", "--agent-dir", str(profile), "--session-dir", str(sessions),
             "--provider", "fixture", "--model", "local", "--thinking", "off", "--tools", "bash",
             "--no-approve", "--no-extensions", "--no-mcp", "--no-skills", "--no-prompt-templates"]
+    for name in skills or ():
+        args.extend(["--skill", str(offline_policy.skill_path(name))])
     if record["state"] == "creating":
         sessions.mkdir(mode=0o700)
     else:
@@ -212,7 +259,16 @@ def pi_worker(command, binding, env):
         pi.history(native, record["cwd"], record["checkpoint"])
         args.extend(["--session", native["file"]])
     with process([*command, *args], record["cwd"], env) as child:
-        yield Pi(child, binding)
+        client = Pi(child, binding)
+        try:
+            if skills is not None:
+                offline_policy.verify_registered("pi", skills, client.request("get_commands")["commands"])
+            yield client
+        except BaseException:
+            if binding.record.get("pending"):
+                with suppress(OSError, ValueError, Problem):
+                    client.stop()
+            raise
 
 
 class OpenCode:
@@ -221,8 +277,32 @@ class OpenCode:
         self.auth = "Basic " + base64.b64encode(("opencode:"+password).encode()).decode()
         self.binding = binding
 
-    def http(self, path, body=None, *, discard=False, method=None, page=False):
-        conn = HTTPConnection("127.0.0.1", self.port, timeout=10)
+    @classmethod
+    def from_startup(cls, stream, port, binding, deadline):
+        """Read the owned foreground server's announcement within the startup deadline."""
+        fd = stream.fileno()
+        expected = f"server listening on http://127.0.0.1:{port}".encode()
+        listening = False
+        buffer = b""
+        while True:
+            left = deadline - time.monotonic()
+            require(left > 0 and select.select([fd], [], [], left)[0], "OpenCode startup timeout")
+            chunk = os.read(fd, 4096)
+            require(chunk and len(buffer) + len(chunk) <= 16384, "invalid OpenCode startup")
+            buffer += chunk
+            while b"\n" in buffer:
+                line, buffer = buffer.split(b"\n", 1)
+                line = line.rstrip(b"\r")
+                if line.startswith(b"server listening on "):
+                    require(not listening and line.removesuffix(b"/") == expected, "unexpected OpenCode address")
+                    listening = True
+                elif line.startswith(b"server password "):
+                    match = re.fullmatch(rb"server password ([a-zA-Z0-9_-]{43})", line)
+                    require(listening and match, "invalid OpenCode startup")
+                    return cls(port, match[1].decode("ascii"), binding)
+
+    def http(self, path, body=None, *, discard=False, method=None, page=False, timeout=10):
+        conn = HTTPConnection("127.0.0.1", self.port, timeout=timeout)
         try:
             conn.request(method or ("GET" if body is None else "POST"), "/api/" + path,
                          None if body is None else json.dumps(body),
@@ -251,6 +331,14 @@ class OpenCode:
             conn.close()
         require(status in (200, 503), f"OpenCode HTTP {status}")
         return status == 200
+
+    def stop(self):
+        record = self.binding.record
+        path = "session/" + record["native"]["id"]
+        with suppress(OSError, HTTPException, Problem):
+            self.http(path + "/inbox/" + record["pending"]["message"], method="DELETE", timeout=1)
+        with suppress(OSError, HTTPException, Problem):
+            self.http(path + "/interrupt?resume=false", method="POST", discard=True, timeout=1)
 
     def snapshot(self, native):
         path = "session/" + native["id"]
@@ -297,26 +385,28 @@ class OpenCode:
             require(oc.identity(info, record["cwd"]) == native, "changed OpenCode identity")
             opencode_messages.verify(native, previous=record["checkpoint"], **self.snapshot(native))
 
-    def run(self, operation, text, capture=None):
+    def run(self, operation, text, capture=None, *, submitted=None, on_tool=None, authorize=None, timeout=30):
         self.verify()
         record = self.binding.record
         native = record["native"]
-        pending = self.binding.begin(operation, text)
+        pending = self.binding.begin(operation, text, attempt=authorize() if authorize else None)
         body = dict(id=pending["message"])
         if operation == "prompt":
             body["text"] = text
         response = self.http("session/" + native["id"] + "/" + operation, body, discard=bool(capture))
+        if submitted:
+            submitted(body.get("text", ""))
         if not capture:
             require(response["id"] == pending["message"] and response["sessionID"] == native["id"],
                     "wrong OpenCode acknowledgement")
-        deadline = time.monotonic() + 30
+        deadline = time.monotonic() + (timeout if operation == "compact" else 30)
         cut = None
         while time.monotonic() < deadline:
             snapshot = self.snapshot(native)
             checkpoint, observed = opencode_messages.observe(native, record["checkpoint"], pending, cut=cut, **snapshot)
             if observed.call and not cut:
-                require(capture and not observed.finished, "unexpected or missed OpenCode shell")
-                capture(checkpoint, observed)
+                require((capture or on_tool) and not observed.finished, "unexpected or missed OpenCode shell")
+                (capture or on_tool)(checkpoint, observed)
                 cut = checkpoint
             if observed.reply or observed.compacted:
                 if capture:
@@ -325,11 +415,21 @@ class OpenCode:
                 self.binding.finish(checkpoint, observed)
                 return observed
             time.sleep(.04)
-        raise Problem("OpenCode execution timeout")
+        raise ClientFailure("error_timeout", "OpenCode execution timeout")
+
+
+def wait_for_skills(client, skills, deadline):
+    """A cold location answers before its plugins are active, with no skills, then with its own first."""
+    while True:
+        rows = client.http("skill")
+        own = sum(map(offline_policy.built_in, rows))
+        if (own and len(rows) - own >= len(skills)) or time.monotonic() >= deadline:
+            return offline_policy.verify_registered("opencode", skills, rows)
+        time.sleep(.04)
 
 
 @contextmanager
-def opencode_worker(command, binding, env):
+def opencode_worker(command, binding, env, *, skills=None):
     # Server startup itself can continue an interrupted execution. Only
     # offline reconciliation may open an unresolved binding.
     record = binding.record
@@ -338,14 +438,22 @@ def opencode_worker(command, binding, env):
     with socket.socket() as sock:
         sock.bind(("127.0.0.1", 0))
         port = sock.getsockname()[1]
-    password = secrets.token_urlsafe(24)
     args = ["serve", "--hostname", "127.0.0.1", "--port", str(port)]
-    env = dict(env, OPENCODE_SERVER_PASSWORD=password, OPENCODE_DISABLE_MODELS_FETCH="1",
+    env = dict(env, OPENCODE_DISABLE_MODELS_FETCH="1",
                OPENCODE_DISABLE_PROJECT_CONFIG="1", OPENCODE_DISABLE_FILEWATCHER="1")
+    for key in ("OPENCODE_PASSWORD", "OPENCODE_SERVER_PASSWORD"):
+        env.pop(key, None)
     with process([*command, *args], binding.record["cwd"], env) as child:
-        client = OpenCode(port, password, binding)
         deadline = time.monotonic() + 20
+        client = OpenCode.from_startup(child.stdout, port, binding, deadline)
         while not client.ready():
             require(child.poll() is None and time.monotonic() < deadline, "OpenCode server failed to start")
             time.sleep(.04)
-        yield client
+        try:
+            if skills is not None:
+                wait_for_skills(client, skills, deadline)
+            yield client
+        except BaseException:
+            if binding.record.get("pending"):
+                client.stop()
+            raise

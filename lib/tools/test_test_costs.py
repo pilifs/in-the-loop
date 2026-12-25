@@ -611,6 +611,24 @@ class Changed(unittest.TestCase):
                 os.environ.clear()
                 os.environ.update(old)
 
+    def test_a_failed_jj_log_ends_the_run_and_never_reads_as_nothing_changed(self):
+        # Until 2026-12-24 a failed `jj log` counted as "no parents". It is also what records the files on disk, so the
+        # run missed new edits, said "nothing to run for what changed" and ended with 0. In a merge it missed all that
+        # the merge brought in.
+        said = lambda out: subprocess.CompletedProcess([], 0, out, "")
+        failed = subprocess.CompletedProcess([], 1, "", "Error: the lock was not given\n")
+        parents, an_edit = said("a" * 40 + "\n" + "b" * 40 + "\n"), "edit.py\0edit.py\0"
+        for name, logs, seen in (("an ordinary change", [failed], ""),
+                                 ("a merge, of which jj diff shows the resolution alone", [failed, parents], "notes.md\0notes.md\0"),
+                                 ("the second log, which names the parents to compare with", [parents, failed], an_edit)):
+            answers = iter(logs)
+            run = lambda argv, **kw: next(answers) if "log" in argv else said(seen)
+            with self.subTest(name), mock.patch.object(tc.subprocess, "run", run), \
+                    mock.patch.object(tc, "join_kill_order"), mock.patch.object(tc, "run_tier", return_value=0) as tier:
+                with self.assertRaisesRegex(SystemExit, "jj log: Error: the lock was not given"):
+                    tc.main(["run", "--changed", "--dry-run"])
+                tier.assert_not_called()
+
 
 class ListedRustTests(unittest.TestCase):
     """A tier's run names its Rust tests from the inventory. One that is gone must fail the run, not shorten it."""

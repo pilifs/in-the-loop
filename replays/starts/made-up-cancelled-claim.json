@@ -1,0 +1,96 @@
+{
+ "id": "made-up/cancelled-claim",
+ "why": "The second job was cancelled. Its claim remained at the scan, so the first job alone was deferred at the memory floor. Supply both jobs' files and levels so ignoring the claim would defer both.",
+ "input": {
+  "look": {
+   "began": "2026-12-24T12:00:00.000+00:00",
+   "broken": [],
+   "drain": null,
+   "ended": [
+    "two-attempt"
+   ],
+   "handover": null,
+   "heard": null,
+   "ids": [],
+   "jobs": {
+    "one": {
+     "memory": 1,
+     "plan": {
+      "cannotRun": [],
+      "cpus": 1,
+      "diskReservation": 1,
+      "memoryLimit": 1
+     },
+     "probes": [
+      {
+       "availableBytes": 100,
+       "cpus": 1,
+       "memoryBytes": 1
+      }
+     ],
+     "running": []
+    }
+   },
+   "level": 1,
+   "minPriority": null,
+   "permits": null,
+   "rehearsal": null,
+   "revs": [
+    "rev"
+   ],
+   "running": [],
+   "scanClaims": [
+    "two"
+   ],
+   "settings": {
+    "cpus": 2,
+    "disk_floor": null,
+    "disk_mode": "off",
+    "disk_recover": null,
+    "fetch_slots": null,
+    "job_memory_max": 1024,
+    "memory": 1024,
+    "memory_floor": 100,
+    "workers": 2
+   },
+   "since": "2026-12-24T12:00:00.000+00:00",
+   "stagedAway": {},
+   "watch": true
+  },
+  "statuses": {
+   "two": "cancelled"
+  },
+  "files": {
+   "jobs": [
+    [
+     "one",
+     {
+      "id": "one"
+     },
+     "rev"
+    ],
+    [
+     "two",
+     {
+      "id": "two"
+     },
+     "rev"
+    ]
+   ],
+   "levels": {
+    "one": 1,
+    "two": 1
+   },
+   "priorities": {},
+   "problems": {}
+  },
+  "kept": {}
+ },
+ "answer": {
+  "started": [],
+  "jobs": {
+   "one": "deferred"
+  },
+  "order": "79b2a602ceb42ef0c50814dc8e90274ab9c06e8fc8fab32355703f1dd6ccb452"
+ }
+}

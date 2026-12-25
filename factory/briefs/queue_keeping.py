@@ -463,7 +463,25 @@ def _look(status, automatic, looked):
     results = {job: row.get("result") or {} for job, row in rows.items()}
     ended = lambda jobs: {job: results.get(job, {}).get("status") for job in jobs or ()}
     finished = {job: results[job] for job, row in rows.items() if _local_finish(row)}
-    reads = (status.get("runner") or {}).get("reads") or {}
+    runner = status.get("runner") or {}
+    reads = runner.get("reads") or {}
+    raw_notices = runner.get("notices")
+    if isinstance(raw_notices, dict):
+        local_notice, away_notice = raw_notices.get("local"), raw_notices.get("away")
+    elif runner.get("atWork") or runner.get("pid") or runner.get("elsewhere"):
+        local_notice = {"status": "unavailable"}
+        away_notice = {"status": "unavailable"}
+    else:
+        local_notice = {"status": "no-runner"}
+        away_notice = {"status": "no-runner"}
+    notices = {
+        "local": local_notice,
+        "away": away_notice,
+        "code": (reads.get("code") or {}).get("digest"),
+        "level": reads.get("level"),
+        "landedLevel": reads.get("landedLevel"),
+        "handsOver": bool(reads.get("handsOver")),
+    }
     at = looked["at"].isoformat() if "at" in looked else status.get("generatedAt")
     return {"stopped": False, "meanwhile": [], **looked, "at": at, "automatic": automatic,
             "revs": (status.get("snapshot") or {}).get("queueHeads"), "permits": status.get("setupPermits"), "drain": status.get("drain"),
@@ -475,6 +493,7 @@ def _look(status, automatic, looked):
             "asked": status.get("collectionRequestedAt"), "refused": [job for job, row in rows.items() if row.get("lastAdmission")],
             "cannotRun": {job: why for job, row in rows.items() if (why := (row.get("plan") or {}).get("cannotRun"))},
             "builds": {job: row["builds"] for job, row in rows.items() if row.get("builds")},
+            "notices": notices,
             # Finished, and left where they are. The dark run must not take them for work.
             **({"resting": resting} if (resting := ended(job for job, row in rows.items() if row.get("heldBack"))) else {})}
 

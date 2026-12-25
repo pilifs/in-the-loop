@@ -287,10 +287,10 @@ impl Shared {
                 return Ok((open.lock, open.ends.ok_or("no confirmed ends")?));
             }
             let ends = Ends::load(dir)?;
-            // Somebody could have been told of what is there.
-            if ends.torn && ends.unsettled(dir)? { return Err(Unfinished.into()); }
+            // The last slot can be entirely lost, leaving two sound but older ones.
+            if ends.unsettled(dir)? { return Err(Unfinished.into()); }
             Ok((Some(lock), ends))
-        }, |(_, ends)| Ok(ends.torn || ends.unsettled(dir)? || !has_rows(dir)));
+        }, |(_, ends)| Ok(ends.torn || !has_rows(dir)));
         let (lock, ends) = found.map_err(|error| if error.is::<Unfinished>() {
             Trouble::Unsure("the last write was interrupted, and only somebody with write access can finish it".into())
         } else { error.into() })?;
