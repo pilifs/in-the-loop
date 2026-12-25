@@ -12,35 +12,36 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2026-12-25T02:13:11.416Z",
-  "duration_seconds": 152185,
+  "ended": "2026-12-25T02:18:08.735Z",
+  "duration_seconds": 152482,
   "stats": {
-    "turns": 45,
-    "api_calls": 1054,
-    "tool_calls": 1427,
+    "turns": 46,
+    "api_calls": 1064,
+    "tool_calls": 1438,
     "tool_errors": 26,
     "compactions": 9,
     "peak_context_tokens": 567004,
     "usage": {
-      "input_tokens": 2192,
-      "output_tokens": 1671316,
-      "cache_read_input_tokens": 349186848,
-      "cache_creation_input_tokens": 5599096
+      "input_tokens": 2214,
+      "output_tokens": 1681143,
+      "cache_read_input_tokens": 352552263,
+      "cache_creation_input_tokens": 5626369
     }
   },
   "tools": {
-    "Bash": 1399,
+    "Bash": 1409,
     "TaskStop": 9,
     "ToolSearch": 6,
+    "Write": 4,
     "ListAgents": 3,
     "Skill": 3,
-    "Write": 3,
     "SendMessage": 2,
     "AskUserQuestion": 1,
     "Read": 1
   },
   "files_touched": [
     "lib/tools/code_units.py",
+    "~/.cache/in-the-loop/reports/findings-streams-2026-12-25/LAB-lab-1-handoff.md",
     "~/.cache/in-the-loop/reports/plan-brief-setup-2026-12-23.md",
     "~/.claude/projects/-home-user-code-in-the-loop/memory/brief-setup-work.md"
   ],
@@ -174,24 +175,24 @@
     {
       "index": 9,
       "started": "2026-12-25T01:56:22.408Z",
-      "ended": "2026-12-25T02:13:11.416Z",
-      "turns": 3,
-      "api_calls": 32,
+      "ended": "2026-12-25T02:18:08.735Z",
+      "turns": 4,
+      "api_calls": 42,
       "usage": {
-        "input_tokens": 66,
-        "output_tokens": 52050,
-        "cache_read_input_tokens": 6677210,
-        "cache_creation_input_tokens": 305108
+        "input_tokens": 88,
+        "output_tokens": 61877,
+        "cache_read_input_tokens": 10042625,
+        "cache_creation_input_tokens": 332381
       },
-      "peak_context_tokens": 326659
+      "peak_context_tokens": 353932
     }
   ],
   "log": {
-    "sha256": "e0888168566504faaa9368cb24491bfb4a23dce38f7effeb9a2d7d6098654307",
-    "bytes": 12119257,
-    "lines": 11249,
+    "sha256": "746a92d95a093ee3b5612d6a20919410a47f09f9a50a899d43c35c33e23a855d",
+    "bytes": 12208636,
+    "lines": 11347,
     "gzip_bytes": null,
-    "cutId": "d45ea17af2b1892345ecafab5607e9dd32e54e4194dff78dc0d2b5aa372259c2",
+    "cutId": "c75799ada48bbaa38954b5b35f60eccc2312f84fbd8c104d6a15252e5f75b7ee",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -764,6 +765,14 @@
       "summary": "Say in both setup guides that needs-network is never retried",
       "body": "The guide for setup agents still allowed two retries on any stuck case. A case withheld as needs-network now gets none: setting a test aside by itself is the only fallback, and what is left goes to the user with the test and what it lacks. The watcher's guide says to ask before the brief starts, and whether the case can go on without the test or should wait. Whether a run with the network on may count is the user's to decide (VF-140), so the sentences about it stay as they are.\n\nVF-140 now also says exactly what a withheld receipt lists: up to three tests, with what each lacked. la-r found both.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "e0888168566504faaa9368cb24491bfb4a23dce38f7effeb9a2d7d6098654307"
+    },
+    {
+      "change_id": "rvuqrklrpzumkouqvropupumqzvvrwqo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Close VF-133 with the release matches of J09 and J10",
+      "body": "The four match jobs ran with the same request, and each compared all its candidates. J09 has released inputs for both sides, and J10 for its parent. J10's fix has none: the one file it changed differs in all four releases that the request names. That is a reason in the releases themselves, so the finding closes. Other releases were not compared.\n\nThe lock and the record of spring-04-batch are written again by jobs/setup.py from these results. The old judgment that nothing had been compared is replaced by J21. The newer code also prints the record's details more briefly. They are all in setup-record.json. The domain run of that brief ended long before and used none of this.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "746a92d95a093ee3b5612d6a20919410a47f09f9a50a899d43c35c33e23a855d"
     }
   ],
   "logs": {
@@ -1358,6 +1367,15 @@
       "lines": 11249,
       "gzip_bytes": null,
       "cutId": "d45ea17af2b1892345ecafab5607e9dd32e54e4194dff78dc0d2b5aa372259c2",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "746a92d95a093ee3b5612d6a20919410a47f09f9a50a899d43c35c33e23a855d": {
+      "url": null,
+      "bytes": 12208636,
+      "lines": 11347,
+      "gzip_bytes": null,
+      "cutId": "c75799ada48bbaa38954b5b35f60eccc2312f84fbd8c104d6a15252e5f75b7ee",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }
