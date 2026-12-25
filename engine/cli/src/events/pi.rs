@@ -142,9 +142,9 @@ impl Parser {
                 return Some(Update::TurnEnd);
             }
             "compaction_end" => {
-                if row["result"].is_object() { self.turns.usage()?.pi(&row["result"]["usage"])?; }
+                if row["result"].is_object() { self.turns.between(line)?.pi(&row["result"]["usage"])?; }
             }
-            "entry_appended" if row["entry"]["type"] == "usage" => self.turns.usage()?.pi(&row["entry"]["usage"])?,
+            "entry_appended" if row["entry"]["type"] == "usage" => self.turns.between(line)?.pi(&row["entry"]["usage"])?,
             "message_start" | "message_end" if matches!(message["role"].as_str(), Some("custom" | "system")) => {}
             "auto_retry_end" if row["success"] == false => self.last = Some("failed"),
             "message_update" | "tool_execution_update" if self.attempt => {}

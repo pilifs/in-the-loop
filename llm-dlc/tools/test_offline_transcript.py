@@ -656,6 +656,14 @@ class Conversation(unittest.TestCase):
         self.assertEqual([e["phase"] for e in events if e["type"] == "turn_end"], ["settled", "settled", "failed"])
         self.assertEqual([e["status"] for e in events if e["type"] == "tool_end"], ["completed", "failed"])
         self.assertEqual([e["usage"]["input_tokens"] for e in events if e["type"] == "turn_start"], [33, 33, 33])
+        # A turn keeps its digest in every export, so ITL can refuse to count it for a second invocation.
+        turns = [e["turn"] for e in events if e["type"] == "turn_start"]
+        self.assertEqual((len(set(turns)), json.loads(early.splitlines()[1])["turn"]), (3, turns[0]))
+        for cut, turn in ((2, 0), (3, 1), (5, 2)):
+            head, *rest = map(json.loads, transcript.event_stream(*args, cut, last_turn=True).splitlines())
+            start = events.index(next(e for e in events if e.get("turn") == turns[turn]))
+            self.assertEqual((head["turns"], rest), (1, events[start:start + len(rest)]))
+            self.assertEqual(rest[-1]["type"], "turn_end")
         self.file.write_bytes(self.file.read_bytes()[:-1])
         with self.assertRaises(Problem):
             transcript.event_stream(*args)

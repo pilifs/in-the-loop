@@ -221,7 +221,7 @@ def describe(client, trace, cwd, state, number=None):
         raise Problem("offline transcript could not be verified") from None
 
 
-def turn_events(history, cut):
+def turn_events(history, cut, turn):
     """Only counts, ordinals and recognized outcomes cross the stream boundary."""
     phase = cut["phase"]
     require(phase in ("running", "settled", *FAILED) and cut["operation"] in ("prompt", "compact"),
@@ -230,7 +230,7 @@ def turn_events(history, cut):
     usage = dict(data["usage"], **{k: data[k] for k in ("known_usage", "steps", "steps_without_usage",
                                                       "incomplete_steps", "reported_cost_usd")})
     usage["provider_cost_usd"] = data["reported_cost_usd"] if data["reported_cost_source"] == "provider" else None
-    yield dict(type="turn_start", operation=cut["operation"], usage=usage)
+    yield dict(type="turn_start", operation=cut["operation"], turn=turn, usage=usage)
     calls = {}
     opened = 0
     for row in history:
@@ -253,8 +253,9 @@ def turn_events(history, cut):
     yield dict(type="turn_end", phase=phase)
 
 
-def event_stream(client, trace, cwd, state, number=None):
-    """Export the verified chronology offline. Exclude intermediate snapshots of the same request."""
+def event_stream(client, trace, cwd, state, number=None, last_turn=False):
+    """Export the verified chronology offline, or only its last request. Exclude intermediate
+    snapshots of the same request. ITL records a turn's opaque digest for one invocation only."""
     store, record, cut, validate = verified(client, trace, cwd, state, number)
     selected = record["transcript"][:number]
     body, before, seen = [], [], set()
@@ -269,11 +270,12 @@ def event_stream(client, trace, cwd, state, number=None):
             _, view = replay(store, record, i)
             start = len(before)
             require(view.history[:start] == before, "worker history changed between cuts")
-            body.extend(turn_events(view.history[start:], boundary))
+            events = turn_events(view.history[start:], boundary, digest(["worker turn", trace, attempt]))
+            body = [*events] if last_turn else [*body, *events]
             before = view.history
         validate()
         payload = "".join(json.dumps(event, allow_nan=False, separators=(",", ":")) + "\n" for event in body)
-        header = dict(type="itl-offline-stream", version=1, client=client, turns=len(seen),
+        header = dict(type="itl-offline-stream", version=1, client=client, turns=1 if last_turn else len(seen),
                       sha256=sha256(payload.encode()), checkpoint=cut["id"])
         return json.dumps(header, separators=(",", ":")) + "\n" + payload
     except (OSError, ValueError, KeyError, TypeError, AttributeError, IndexError, OverflowError):

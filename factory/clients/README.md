@@ -208,8 +208,16 @@ Each request appears once through that checkpoint. A running command has
 no invented finish. The stream contains a checkpoint digest, request
 boundaries, numeric usage, tool ordinals and outcomes. It omits native IDs,
 text and tool arguments. A missing or changed record stops the import.
-Repeat with the same bytes to check a recording after a restart. A newer
-prefix needs its own invocation. No client program or archive is needed.
+Repeat with the same bytes to check a recording after a restart. No client
+program or archive is needed.
+
+Every export starts at the beginning of the conversation. One ITL history
+records each turn for a single invocation and refuses it for a second one,
+so that its tokens and tools never count twice. For a conversation that goes on, use a new
+invocation for each turn and add `--last-turn` to the export. Import a turn
+that is still running only if it will not continue. Its finished form is
+refused afterwards. The digest that names a turn comes from random IDs and
+reveals neither.
 
 For saved command-line output, use the [native JSON stream import](../../engine/cli/README.md#read-saved-opencode-and-pi-streams).
 Pi RPC replies and raw session files do not have that format.

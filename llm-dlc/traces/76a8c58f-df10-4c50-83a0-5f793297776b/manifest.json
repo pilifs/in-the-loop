@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T18:46:08.169Z",
-  "ended": "2026-12-25T17:51:53.543Z",
-  "duration_seconds": 83145,
+  "ended": "2026-12-25T18:30:38.306Z",
+  "duration_seconds": 85470,
   "stats": {
-    "turns": 44,
-    "api_calls": 434,
-    "tool_calls": 647,
-    "tool_errors": 7,
-    "compactions": 4,
-    "peak_context_tokens": 495607,
+    "turns": 50,
+    "api_calls": 475,
+    "tool_calls": 700,
+    "tool_errors": 8,
+    "compactions": 5,
+    "peak_context_tokens": 566869,
     "usage": {
-      "input_tokens": 962,
-      "output_tokens": 564618,
-      "cache_read_input_tokens": 118021571,
-      "cache_creation_input_tokens": 3115850
+      "input_tokens": 1056,
+      "output_tokens": 628367,
+      "cache_read_input_tokens": 133001717,
+      "cache_creation_input_tokens": 3418727
     }
   },
   "tools": {
-    "Bash": 632,
+    "Bash": 685,
     "CronCreate": 3,
     "CronDelete": 3,
     "Read": 3,
@@ -101,24 +101,38 @@
     {
       "index": 4,
       "started": "2026-12-25T15:54:10.218Z",
-      "ended": "2026-12-25T17:51:53.543Z",
-      "turns": 11,
-      "api_calls": 88,
+      "ended": "2026-12-25T18:21:36.917Z",
+      "turns": 16,
+      "api_calls": 112,
       "usage": {
-        "input_tokens": 196,
-        "output_tokens": 103656,
-        "cache_read_input_tokens": 22221948,
-        "cache_creation_input_tokens": 428851
+        "input_tokens": 254,
+        "output_tokens": 135249,
+        "cache_read_input_tokens": 34471292,
+        "cache_creation_input_tokens": 544873
       },
-      "peak_context_tokens": 450847
+      "peak_context_tokens": 566869
+    },
+    {
+      "index": 5,
+      "started": "2026-12-25T18:21:38.175Z",
+      "ended": "2026-12-25T18:30:38.306Z",
+      "turns": 1,
+      "api_calls": 17,
+      "usage": {
+        "input_tokens": 36,
+        "output_tokens": 32156,
+        "cache_read_input_tokens": 2730802,
+        "cache_creation_input_tokens": 186855
+      },
+      "peak_context_tokens": 208406
     }
   ],
   "log": {
-    "sha256": "2119d1ef2626634e97ddc435a6e0f092cd554a38fe0423a4d25352cb34357e06",
-    "bytes": 5845103,
-    "lines": 5089,
+    "sha256": "07a7c1557d2a824641ebc6c71957d97ba2afcd304fbffcb4a2209b6c05b4e598",
+    "bytes": 6443491,
+    "lines": 5545,
     "gzip_bytes": null,
-    "cutId": "6ff71ce7be3ad4c7b99c921d8e634f6988f94ab218f9fd23a55230f7b47cb768",
+    "cutId": "0f61d078524d330cb3006b20d6eac88c4c66f42789b5dc8cfdad79fda61d5053",
     "generation": 1,
     "stream": "76a8c58f-df10-4c50-83a0-5f793297776b"
   },
@@ -403,6 +417,14 @@
       "summary": "Job results · 1 passed",
       "body": "Outputs applied for 0 of the 1 job(s); 1 declared or produced none. 20261225-174439-test-stream-and-paired-proofs-after-corr-2593260745f3: passed: 7 passed step(s) in 7m00s, peak 3.3 GiB (estimated 8m00s, 6.0 GiB); signals: cargo:tests×1 Collected by the shared verification keeper.",
       "log_sha256": "2119d1ef2626634e97ddc435a6e0f092cd554a38fe0423a4d25352cb34357e06"
+    },
+    {
+      "change_id": "zzwrzumkzurkmzumulpwyuskuoqmonrs",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Count each OpenCode and Pi worker turn once in ITL",
+      "body": "Every checkpoint export starts at the beginning of the conversation, and a newer prefix needed its own invocation. Its earlier turns, tokens and tools then counted twice. Each turn now carries an opaque digest that one ITL history accepts for a single invocation. A second one is refused with advice. The new --last-turn export adds a conversation that goes on turn by turn.\n\nTwo kinds of real Pi streams were refused as a whole. A resumed conversation can be compacted before its first request, and the row that ends a run repeats all its messages and can pass 2 MiB. Both are read now. Other rows and clients keep their bound.\n\nVerified with 71 random worker conversations at every checkpoint and turn by turn, 906 refused repeats, the three saved real runs, 100 random command-line streams and unchanged results for Codex, Claude and agy. Quick run 5c868bec8b9d4622a45e8607fe242c11 passed, one unrelated engine test on its second try. No slower tests, no real programs.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "07a7c1557d2a824641ebc6c71957d97ba2afcd304fbffcb4a2209b6c05b4e598"
     }
   ],
   "logs": {
@@ -655,6 +677,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "bda0432ed81783bef410ec300bed05a2fd16dedd274433c918da02e9aa1d6bd5",
+      "stream": "76a8c58f-df10-4c50-83a0-5f793297776b",
+      "generation": 1
+    },
+    "07a7c1557d2a824641ebc6c71957d97ba2afcd304fbffcb4a2209b6c05b4e598": {
+      "url": null,
+      "bytes": 6443491,
+      "lines": 5545,
+      "gzip_bytes": null,
+      "cutId": "0f61d078524d330cb3006b20d6eac88c4c66f42789b5dc8cfdad79fda61d5053",
       "stream": "76a8c58f-df10-4c50-83a0-5f793297776b",
       "generation": 1
     }

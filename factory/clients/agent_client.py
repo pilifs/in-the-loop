@@ -1450,6 +1450,7 @@ def main(argv: list[str] | None = None) -> int:
     transcript.add_argument("--client", choices=OFFLINE_CLIENTS, required=True)
     transcript.add_argument("--cut", type=int, help="one-based saved checkpoint number, default latest")
     transcript.add_argument("--stream", action="store_true", help="emit verified turn metadata for itl events import with --checkpoints")
+    transcript.add_argument("--last-turn", action="store_true", help="with --stream, only the turn of the chosen checkpoint")
     common(sub.add_parser("exists"))
     common(sub.add_parser("binding"), client=False)
     common(sub.add_parser("thread"), client=False)
@@ -1508,8 +1509,10 @@ def main(argv: list[str] | None = None) -> int:
             if a.command == "transcript":
                 from factory.clients.offline_transcript import describe, event_stream
                 inputs = a.client, a.session, cwd, state_dir(cwd), a.cut
+                if a.last_turn and not a.stream:
+                    raise Problem("--last-turn needs --stream")
                 if a.stream:
-                    sys.stdout.write(event_stream(*inputs))
+                    sys.stdout.write(event_stream(*inputs, last_turn=a.last_turn))
                 else:
                     print(json.dumps(describe(*inputs)))
                 return 0

@@ -3968,6 +3968,28 @@ fn offline_opencode_and_pi_streams_match_after_restart_and_reject_substitutions(
         }
         snapshots.push((owner, head, answer));
     }
+    // An export repeats the worker's conversation. Each of its turns counts for one invocation only.
+    let worker = |turns: &[&str]| {
+        let usage = r#"{"steps":1,"incomplete_steps":1,"steps_without_usage":0,"input_tokens":5,"output_tokens":null,"cache_read_input_tokens":null,"cache_creation_input_tokens":null,"reasoning_output_tokens":null,"known_usage":{"input_tokens":5,"output_tokens":null,"cache_read_input_tokens":null,"cache_creation_input_tokens":null,"reasoning_output_tokens":null},"reported_cost_usd":null,"provider_cost_usd":null}"#;
+        let body: String = turns.iter().map(|turn| format!("{{\"type\":\"turn_start\",\"operation\":\"prompt\",\"turn\":\"{}\",\"usage\":{usage}}}\n{{\"type\":\"turn_end\",\"phase\":\"settled\"}}\n", turn.repeat(64))).collect();
+        format!("{{\"type\":\"itl-offline-stream\",\"version\":1,\"client\":\"pi\",\"turns\":{},\"checkpoint\":\"{}\",\"sha256\":\"{}\"}}\n{body}",
+                turns.len(), "0".repeat(64), itl_engine::journal::sha256_hex(body.as_bytes()))
+    };
+    let ids = [0; 2].map(|_| read(&repo, &["id"]).trim().to_owned());
+    for id in &ids { good(itl(&repo, &["run", "--once", id, "--", "true"]).output().unwrap()); }
+    let import = |i: usize, turns: &[&str]| send(&["events", "import-pi", &ids[i], "--checkpoints"], &worker(turns));
+    assert!(good(import(0, &["a", "b"])).contains("3 new events"));
+    assert!(good(import(0, &["a", "b"])).contains("0 new events"));
+    for (i, turns) in [(0, &["a", "b", "c"][..]), (1, &["a", "b", "c"]), (1, &["b"])] {
+        let refused = import(i, turns);
+        assert!(!refused.status.success() && String::from_utf8_lossy(&refused.stderr).contains("--last-turn"));
+    }
+    assert!(good(import(1, &["c"])).contains("2 new events"));
+    let turns = ids.each_ref().map(|id| {
+        let doc: serde_json::Value = serde_json::from_str(&read(&repo, &["show", id, "--tools", "--json"])).unwrap();
+        doc["invocations"][0]["turns"].as_array().unwrap().len()
+    });
+    assert_eq!(turns, [2, 1]);
     let dest = tmp.path().join("saved");
     fs::DirBuilder::new().mode(0o700).create(&dest).unwrap();
     let copy = read(&repo, &["snapshot", dest.to_str().unwrap()]);

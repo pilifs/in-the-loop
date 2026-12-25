@@ -49,6 +49,8 @@ fn event(source: &str, key: String, kind: &str, parent: Id) -> Event {
 }
 
 pub(crate) const MAX_BYTES: usize = 32 * 1024 * 1024;
+/// One event for each worker turn, named by the digest that the worker's own records give it.
+const WORKER_TURN: &str = "worker-turn";
 pub(super) const IMPORTS: [&str; 5] = [codex::IMPORT, agy::IMPORT, claude::IMPORT, opencode::IMPORT, pi::IMPORT];
 
 pub(super) fn check(store: &impl Known, id: Id, source: &str) -> Result<()> {
@@ -138,6 +140,7 @@ impl Format {
 
     pub(super) fn import(self, invocation: Id) -> Result<()> {
         const MAX: u64 = MAX_BYTES as u64;
+        let worker = matches!(self, Self::OpenCodeWorker | Self::PiWorker);
         let (name, source, mut stream) = self.stream();
         // Drain the producer before taking the writer lock. A pipe from itl run
         // may still need to record its start or completion in the same worktree.
@@ -160,13 +163,18 @@ impl Format {
         // never extend it or change its basis.
         let observed = matches!(store.record(id)?.map(|r| r.fact),
             Some(Fact::Extension { topic: APPLICATION, cause, .. }) if cause == invocation);
+        let again = |error: Box<dyn std::error::Error>| match worker && error.is::<super::OccurrenceConflict>() {
+            true => "a turn of this worker is already recorded, here or for another invocation. \
+                     Use a new invocation and transcript --stream --last-turn to add a later turn".into(),
+            false => error,
+        };
         let (added, rows) = if observed {
             events[0].kind = "TurnObserved".into();
             events[0].data.insert("basis".into(), "stdout".into());
             let added = super::stage(&store, invocation, None, &Events::of(events)?, &mut Vec::new())?;
             if !added.is_empty() { return Err("stdout recording differs from import".into()); }
             (added, vec![])
-        } else { records(&root, &store, None, &Events::of(events)?)? };
+        } else { records(&root, &store, None, &Events::of(events)?).map_err(again)? };
         if !rows.is_empty() { store.prepare(rows)?; }
         store.confirm()?;
         let action = if added.is_empty() { "matched" } else { "declared" };
@@ -194,7 +202,9 @@ impl Stream {
         let mut outcome = None;
         for raw in bytes.split_inclusive(|&b| b == b'\n') {
             lines += 1;
-            if raw.len() > 2 * 1024 * 1024 {
+            // Pi ends a run with one row that repeats all its messages, so it grows with the run.
+            let whole_run = matches!(self, Self::Pi(_)) && raw.starts_with(br#"{"type":"agent_end","#);
+            if raw.len() > 2 * 1024 * 1024 && !whole_run {
                 return Err(format!("provider line {lines} exceeds 2 MiB").into());
             }
             // Never include a parser diagnostic or a value from the input in an error.
@@ -263,7 +273,15 @@ impl Stream {
                 root.data.insert("usage".into(), serde_json::to_value(&p.usage)?);
             }
             Self::Pi(p) => outcome = Some(p.finish(&mut root.data).ok_or("missing Pi agent_start or invalid usage")?),
-            Self::Worker(_, p) => outcome = Some(p.finish(&mut root.data).ok_or("incomplete worker stream")?),
+            Self::Worker(_, p) => {
+                outcome = Some(p.finish(&mut root.data).ok_or("incomplete worker stream")?);
+                // Every export repeats the conversation from its start. The journal admits one
+                // event for a key, so the same turn cannot count for a second invocation.
+                if rows.len() + p.turns_seen.len() > limit {
+                    return Err(format!("at most {limit} tool observations and turns per stream").into());
+                }
+                rows.extend(p.turns_seen.drain(..).map(|turn| event(WORKER_TURN, turn, "WorkerTurnRecorded", parent)));
+            }
             _ => {}
         }
         root.data.insert("sha256".into(), itl_engine::digest_hex(itl_engine::sha256(bytes)).into());
@@ -287,11 +305,11 @@ mod tests {
     fn worker_stream_is_bounded_by_its_digest_client_and_turns() {
         let usage = serde_json::to_value(super::super::usage::Usage::default()).unwrap();
         let body = [
-            serde_json::json!({"type":"turn_start","operation":"prompt","usage":usage}),
+            serde_json::json!({"type":"turn_start","operation":"prompt","turn":"a".repeat(64),"usage":usage}),
             serde_json::json!({"type":"tool_start","call":1}),
             serde_json::json!({"type":"tool_end","call":1,"status":"completed"}),
             serde_json::json!({"type":"turn_end","phase":"settled"}),
-            serde_json::json!({"type":"turn_start","operation":"prompt","usage":usage}),
+            serde_json::json!({"type":"turn_start","operation":"prompt","turn":"b".repeat(64),"usage":usage}),
             serde_json::json!({"type":"tool_start","call":1}),
             serde_json::json!({"type":"tool_end","call":1,"status":"failed","exit":7}),
             serde_json::json!({"type":"turn_end","phase":"failed"}),
@@ -304,7 +322,13 @@ mod tests {
         };
         let stream = wrap(&body);
         let events = parse(Format::PiWorker, &stream).unwrap();
-        assert_eq!(events.len(), 5);
+        assert_eq!(events.len(), 7);
+        let turns: Vec<_> = events[5..].iter().map(|e| (e.source.as_str(), e.key.clone(), e.inputs.clone())).collect();
+        let root = events[0].id().unwrap();
+        assert_eq!(turns, [(WORKER_TURN, "a".repeat(64), vec![root]), (WORKER_TURN, "b".repeat(64), vec![root])]);
+        for turn in ["a".repeat(64), "private".into()] {
+            assert!(parse(Format::PiWorker, &wrap(&body.replace(&"b".repeat(64), &turn))).is_err());
+        }
         assert_eq!(events[4].inputs[1], events[3].id().unwrap());
         assert_eq!(events[4].data["exit"], 7);
         assert_eq!(events[0].data["turns"][1]["outcome"], "failed");
@@ -340,6 +364,30 @@ mod tests {
             let error = parse(Format::OpenCode, &invalid).err().unwrap();
             assert!(!error.to_string().contains("private-"));
         }
+    }
+
+    #[test]
+    fn pi_keeps_early_compactions_and_the_long_last_row_of_a_run() {
+        let compaction = r#"{"type":"compaction_start","reason":"threshold"}
+{"type":"compaction_end","reason":"threshold","result":{"summary":"private","usage":{"input":50,"output":5}}}
+"#;
+        let prompt = |text: &str| [r#"{"type":"agent_start"}"#, r#"{"type":"turn_start"}"#,
+            r#"{"type":"message_end","message":{"role":"assistant","stopReason":"stop","usage":{"input":7,"output":3}}}"#,
+            &format!(r#"{{"type":"agent_end","messages":[{{"role":"toolResult","content":"{text}"}}],"willRetry":false}}"#),
+            r#"{"type":"agent_settled","aborted":false}"#, ""].join("\n");
+        let session = "{\"type\":\"session\",\"version\":3,\"id\":\"a\"}\n";
+        let (short, long) = (prompt("private"), prompt(&"x".repeat(3 << 20)));
+        // A resumed conversation near its limit is compacted before its first request.
+        let events = parse(Format::Pi, &format!("{session}{compaction}{long}")).unwrap();
+        assert_eq!(events[0].data["outcome"], "completed");
+        assert_eq!(events[0].data["usage"]["input_tokens"], 57);
+        assert_eq!(events[0].data["usage"]["steps"], 2);
+        let events = parse(Format::Pi, &format!("{session}{short}{compaction}{short}")).unwrap();
+        let inputs = [0, 1].map(|i| events[0].data["turns"][i]["usage"]["input_tokens"].clone());
+        assert_eq!(inputs, [57, 7]);
+        // Only that row can be long. It never makes room for another one.
+        let other = long.replace("agent_end\",\"messages", "queue_update\",\"steering");
+        assert!(parse(Format::Pi, &format!("{session}{other}")).err().unwrap().to_string().contains("exceeds 2 MiB"));
     }
 
     #[test]
