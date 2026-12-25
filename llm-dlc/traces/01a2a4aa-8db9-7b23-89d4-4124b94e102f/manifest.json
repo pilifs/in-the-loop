@@ -12,29 +12,29 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T20:50:56.625Z",
-  "ended": "2026-12-25T19:43:49.747Z",
-  "duration_seconds": 168773,
+  "ended": "2026-12-25T22:04:58.626Z",
+  "duration_seconds": 177242,
   "stats": {
-    "turns": 39,
-    "api_calls": 2353,
-    "tool_calls": 3977,
+    "turns": 40,
+    "api_calls": 2403,
+    "tool_calls": 4076,
     "tool_errors": 65,
     "compactions": 7,
     "peak_context_tokens": 550035,
     "usage": {
-      "input_tokens": 3624863,
-      "output_tokens": 724537,
-      "cache_read_input_tokens": 577995919,
+      "input_tokens": 3707604,
+      "output_tokens": 744531,
+      "cache_read_input_tokens": 596601915,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 2003,
-    "Bash": 1662,
-    "apply_patch": 137,
+    "exec": 2050,
+    "Bash": 1711,
+    "apply_patch": 139,
     "followup_task": 71,
     "send_message": 68,
-    "spawn_agent": 20,
+    "spawn_agent": 21,
     "send_message_to_user_async": 5,
     "interrupt_agent": 4,
     "list_agents": 4,
@@ -47,6 +47,7 @@
     "~/code/in-the-loop-factory-views/factory/README.md",
     "~/code/in-the-loop-factory-views/factory/actions.md",
     "~/code/in-the-loop-factory-views/factory/borders.py",
+    "~/code/in-the-loop-factory-views/factory/briefs/cycle_decision.py",
     "~/code/in-the-loop-factory-views/factory/calls.py",
     "~/code/in-the-loop-factory-views/factory/commands/__init__.py",
     "~/code/in-the-loop-factory-views/factory/commands/now.py",
@@ -114,7 +115,9 @@
     "~/code/in-the-loop-factory-views/llm-dlc/tools/test_artifacts.py",
     "~/code/in-the-loop-factory-views/llm-dlc/tools/test_brief_queue.py",
     "~/code/in-the-loop-factory-views/llm-dlc/tools/test_performance.py",
+    "~/code/in-the-loop-factory-views/llm-dlc/tools/test_single_run.py",
     "~/code/in-the-loop-factory-views/llm-dlc/tools/trace_store.py",
+    "~/code/in-the-loop-factory-views/replays/cycles/component.py",
     "~/code/in-the-loop-factory-views/replays/drain/component.py",
     "~/code/in-the-loop-factory-views/replays/spans/component.py",
     "~/code/in-the-loop-inventory-next/factory/README.md",
@@ -254,24 +257,24 @@
     {
       "index": 7,
       "started": "2026-12-25T17:43:43.262Z",
-      "ended": "2026-12-25T19:43:49.747Z",
-      "turns": 6,
-      "api_calls": 263,
+      "ended": "2026-12-25T22:04:58.626Z",
+      "turns": 7,
+      "api_calls": 313,
       "usage": {
-        "input_tokens": 335733,
-        "output_tokens": 85580,
-        "cache_read_input_tokens": 51060674,
+        "input_tokens": 418474,
+        "output_tokens": 105574,
+        "cache_read_input_tokens": 69666670,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 336836
+      "peak_context_tokens": 417785
     }
   ],
   "log": {
-    "sha256": "0fc9565bd8982c1b9f2d65b9b45657a266af2f6d0c52623bee036ca4b58fb205",
-    "bytes": 24577155,
-    "lines": 18687,
+    "sha256": "e34b03d891d7ab9c7309ba88df84f239892f8b3536a45a8bc99101de3ddc8e2f",
+    "bytes": 25320113,
+    "lines": 19086,
     "gzip_bytes": null,
-    "cutId": "e72a954324314b4c9339db04fb6d04226040dbf736827ccc826405d9330c400b",
+    "cutId": "0e91135c6273b8fb51c8e135460d9b8f2f3de7fe29e5ccf6a3432c9cc2d33d05",
     "generation": 1,
     "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f"
   },
@@ -796,6 +799,14 @@
       "summary": "Record deterministic coverage and remaining timing checks",
       "body": "Document the archive and span examples, observed costs, behavioral limits, bounded controls and follow-ups from the inventory screen. The quick series from 98e7268abd4b passed 1,787 tests across 192 targets and 199 saved replays (fc87991be319432d9358f74505efa05a). Guide, retired-name and test inventory checks passed. Both original timing probes remain. No slow tests.",
       "log_sha256": "0fc9565bd8982c1b9f2d65b9b45657a266af2f6d0c52623bee036ca4b58fb205"
+    },
+    {
+      "change_id": "osmxuytrwtqlkmxkskluywznyzoxqmsr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Replay unanswered cycle decisions and test the shell boundary",
+      "body": "Apply one rule after each successful cycle and keep polling in the conductor. Keep idle sessions intact before compaction, count consecutive committed timeouts and recheck commands after a counted stop. Preserve the decided event before observation and compaction. Quick check 9a84f51f8cb741cab79d196fdc4e6a5e passed 28 targets with 205 saved cases. Two isolated Bash controls caught a lost idle stop and a missed normal stop. No slow run or live loop.",
+      "log_sha256": "e34b03d891d7ab9c7309ba88df84f239892f8b3536a45a8bc99101de3ddc8e2f"
     }
   ],
   "logs": {
@@ -1273,6 +1284,15 @@
       "lines": 18687,
       "gzip_bytes": null,
       "cutId": "e72a954324314b4c9339db04fb6d04226040dbf736827ccc826405d9330c400b",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
+    "e34b03d891d7ab9c7309ba88df84f239892f8b3536a45a8bc99101de3ddc8e2f": {
+      "url": null,
+      "bytes": 25320113,
+      "lines": 19086,
+      "gzip_bytes": null,
+      "cutId": "0e91135c6273b8fb51c8e135460d9b8f2f3de7fe29e5ccf6a3432c9cc2d33d05",
       "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
       "generation": 1
     }

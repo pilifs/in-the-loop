@@ -1,0 +1,71 @@
+{
+ "id": "made-up/watcher-reset",
+ "why": "A watcher answer resets the streak even after an idle cycle. A failed ask counts separately from a timeout. After three unanswered commits the loop compacts and ends.",
+ "input": {
+  "limit": 3,
+  "cycles": [
+   {
+    "response": "none",
+    "committed": true,
+    "exhausted": false,
+    "stop_requested": false
+   },
+   {
+    "response": "continue",
+    "committed": false,
+    "exhausted": false,
+    "stop_requested": false
+   },
+   {
+    "response": "",
+    "committed": true,
+    "exhausted": false,
+    "stop_requested": false
+   },
+   {
+    "response": "none",
+    "committed": true,
+    "exhausted": false,
+    "stop_requested": false
+   },
+   {
+    "response": "none",
+    "committed": true,
+    "exhausted": false,
+    "stop_requested": false
+   }
+  ]
+ },
+ "answer": [
+  {
+   "decision": "continue",
+   "basis": "timeout",
+   "unwatched": 1,
+   "disposition": "continue"
+  },
+  {
+   "decision": "continue",
+   "basis": "watcher",
+   "unwatched": 0,
+   "disposition": "continue"
+  },
+  {
+   "decision": "continue",
+   "basis": "unavailable",
+   "unwatched": 1,
+   "disposition": "continue"
+  },
+  {
+   "decision": "continue",
+   "basis": "timeout",
+   "unwatched": 2,
+   "disposition": "continue"
+  },
+  {
+   "decision": "stop",
+   "basis": "timeout",
+   "unwatched": 3,
+   "disposition": "end"
+  }
+ ]
+}

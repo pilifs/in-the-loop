@@ -722,6 +722,65 @@ def admit_in_fixture(checkout, run, workspace, message, *, attempts):
 
 
 @cost("tool")
+class CycleBoundary(unittest.TestCase):
+    """Use the loop's actual end of cycle, without starting a client, run or workspace."""
+
+    def finish(self, mode, expected):
+        folder = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        (folder / "context").write_text("uncompacted")
+        script = r'''
+set -uo pipefail
+source llm-dlc/tools/loop-common.sh
+LOOP_CONDUCTOR=$1 STATE=$1/state SUMMARY=$1/summary SESSION_ID=fixture CLIENT=claude
+JUDGE_WAIT=0 UNWATCHED=2 unwatched=0 stop_asked= failure= client_error=
+cycle_selection=selection cycle_invocation=turn
+log() { :; }
+note() { echo "$*" >>"$SUMMARY"; }
+stamp() { echo now; }
+jj() { echo made-up; }
+apply_commands() { :; }
+tell() { echo "$*"; }
+observe_loop() { echo "observe $1"; }
+compact_session() { echo compact; echo compacted >"$LOOP_CONDUCTOR/context"; }
+summarize() { echo summary; }
+for cycle in 1 2; do
+  echo "$cycle inf" >"$STATE"
+  before=a after=$2
+  finish_cycle
+done
+exit 42  # a missed stop must fail, without an unbounded loop
+'''
+        result = subprocess.run(["bash", "-c", script, "fixture", str(folder), mode], cwd=TOOLS.parents[1],
+                                capture_output=True, text=True, timeout=15)
+        self.assertEqual(result.returncode, expected, result.stderr + result.stdout)
+        return folder, result.stdout.splitlines()
+
+    @cost("tool")
+    def test_idle_timeout_records_the_decision_then_preserves_context_and_refuses_a_late_answer(self):
+        folder, lines = self.finish("a", 1)
+        self.assertEqual(lines, ["decided cycle=1 session=fixture decision=stop basis=timeout committed=no left=inf unwatched=1",
+                                 "observe decision"])
+        self.assertEqual((folder / "context").read_text(), "uncompacted")
+        self.assertIn("cycle 1 made no commit, and no verdict came", (folder / "summary").read_text())
+        event, = conductor.read_events(folder)
+        self.assertEqual((event["type"], event["cycle"], event["commit"]), ("run", 1, "none"))
+        run = mock.Mock(dir=folder)
+        run.read.return_value = {"legs": [{}]}
+        with self.assertRaisesRegex(single_run.Problem, "no longer open"):
+            single_run.cmd_answer(run, "continue", "too late", "high", f"1.{event['n']}")
+        self.assertIsNone(conductor.read_verdict(folder, event["n"]))
+
+    @cost("tool")
+    def test_committed_timeouts_compact_before_a_normal_stop_at_the_limit(self):
+        folder, lines = self.finish("b", 0)
+        after = ["observe decision", "compact", "observe compact"]
+        self.assertEqual(lines, [
+            "decided cycle=1 session=fixture decision=continue basis=timeout committed=yes left=inf unwatched=1", *after,
+            "decided cycle=2 session=fixture decision=stop basis=timeout committed=yes left=inf unwatched=2", *after, "summary"])
+        self.assertEqual([e["commit"] for e in conductor.read_events(folder)], ["made-up", "made-up"])
+        self.assertIn("after 2 cycle(s) in a row", (folder / "summary").read_text())
+
+
 class SingleRunTest(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()

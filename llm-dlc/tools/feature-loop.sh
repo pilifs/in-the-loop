@@ -703,40 +703,7 @@ summarize() {
   rm -f "$stream"
 }
 
-# After a cycle, committed or not: the run's watcher (the conductor's `run` question) decides whether there is
-# another. Sets $decision to continue or stop, $run_reason, and $run_unanswered when the run ends for want of a
-# verdict on a cycle with no commit, which is a session that needs attention.
 unwatched=0
-judge_run() {
-  local asked committed=none
-  run_unanswered=
-  [[ "$after" != "$before" ]] && committed=$(jj log --no-graph -r @- -T 'change_id.short()')
-  asked=$(python3 llm-dlc/tools/conductor.py ask "$LOOP_CONDUCTOR" run --answers continue,stop --wait "$JUDGE_WAIT" \
-    "cycle=$cycle" "session=$SESSION_ID" "turn=$STATE.turn" "before=$before" "commit=$committed" \
-    ${client_error:+"clientError=$(one_line "$client_error")"}) || asked=
-  if [[ -n "$asked" && "$asked" != none ]]; then
-    decision_basis=watcher
-    unwatched=0
-    decision=${asked%%$'\t'*}
-    run_reason="the watcher: ${asked#*$'\t'}"
-  else
-    decision_basis=timeout
-    [[ -n "$asked" ]] || decision_basis=unavailable
-    unwatched=$(( unwatched + 1 ))
-    if [[ "$committed" == none ]]; then
-      decision=stop run_unanswered=1
-      run_reason="no verdict came from the watcher in ${JUDGE_WAIT}s, and the cycle made no commit"
-    elif (( unwatched >= UNWATCHED )); then
-      decision=stop
-      run_reason="no verdict came from the watcher after $unwatched cycle(s) in a row, so nothing watches the run"
-    else
-      decision=continue
-      run_reason="no verdict came from the watcher in ${JUDGE_WAIT}s, and the cycle committed, so the run goes on as a loop nobody watches does"
-    fi
-  fi
-  log "cycle $cycle: the run is to $decision: $run_reason"
-  note "  - decided to $decision: $run_reason"
-}
 
 # The watcher's command lines, in the order they were sent.
 apply_batch() {
@@ -957,65 +924,5 @@ while :; do
     while IFS= read -r line; do note "  - $line"; done <"$STATE.notes"
   fi
 
-  decision=continue
-  run_unanswered=
-  apply_commands  # a stop left during the turn ends the run without a question
-  # The last cycle of a count ends the loop anyway, so there is nothing to decide.
-  read -r _ left <"$STATE"
-  decision_basis=count
-  [[ "$left" == 0 ]] || judge_run
-  observed_decision=$decision
-  if [[ "$decision_basis" == count ]]; then
-    observed_decision=not-asked
-    if [[ -n "$stop_asked" ]]; then observed_decision=stop decision_basis=asked; fi
-  fi
-  committed=no
-  [[ "$before" != "$after" ]] && committed=yes
-  tell decided "cycle=$cycle" "session=$SESSION_ID" "decision=$observed_decision" "basis=$decision_basis" "committed=$committed" \
-    "left=$left" "unwatched=$unwatched"
-  if [[ -n "$cycle_selection" ]]; then
-    observe_loop decision "$STATE.turn" "$cycle_invocation" "$cycle_selection" "$observed_decision" "$decision_basis" "$committed"
-  fi
-  if [[ -n "$run_unanswered" ]]; then
-    # Before the compact, so the session keeps its full context for the person who looks at why.
-    log "cycle $cycle: no commit and no verdict, stopping; session $SESSION_ID needs attention"
-    note; note "Stopped $(stamp): cycle $cycle made no commit, and no verdict came from the watcher; session $SESSION_ID needs attention."
-    exit 1
-  fi
-
-  if [[ "$CLIENT" == agy ]]; then
-    observe_loop compact "$CLIENT" skipped-auto
-    log "cycle $cycle: skipping end-of-cycle compaction for agy (agy uses automatic mid-turn compaction)"
-  else
-    compact_session "cycle $cycle"
-    if [[ -n "$failure" ]]; then
-      observe_loop compact "$CLIENT" failed
-      # A cycle is one context window, so the next would start on this one's: the loop stops and says so. A run
-      # that was ending here anyway still gets its summary, since its work is committed; its status is not 0.
-      log "cycle $cycle: the compaction did not end well ($failure), stopping; session $SESSION_ID needs attention"
-      read -r _ left <"$STATE"
-      [[ "$decision" == stop || "$left" == 0 ]] && summarize
-      note; note "Stopped $(stamp): the compaction after cycle $cycle did not end well: $failure; session $SESSION_ID needs attention."
-      log "record of the run: $SUMMARY"
-      exit 1
-    fi
-    observe_loop compact "$CLIENT" completed
-  fi
-
-  apply_commands
-  read -r cycle remaining <"$STATE"
-  if [[ "$decision" == stop ]]; then
-    log "the run ends after cycle $cycle: $run_reason"
-    summarize
-    note; note "Ended $(stamp) after $cycle cycle(s): the run was ended there ($run_reason)."
-    log "record of the run: $SUMMARY"
-    exit 0
-  fi
-  if [[ "$remaining" == 0 ]]; then
-    log "no cycles left: stopping after cycle $cycle"
-    summarize
-    note; note "Ended $(stamp) after $cycle cycle(s)."
-    log "record of the run: $SUMMARY"
-    exit 0
-  fi
+  finish_cycle
 done

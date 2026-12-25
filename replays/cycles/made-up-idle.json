@@ -1,0 +1,23 @@
+{
+ "id": "made-up/idle",
+ "why": "Idle silence preserves context before compaction even when the consecutive limit is also reached.",
+ "input": {
+  "limit": 1,
+  "cycles": [
+   {
+    "response": "none",
+    "committed": false,
+    "exhausted": false,
+    "stop_requested": false
+   }
+  ]
+ },
+ "answer": [
+  {
+   "decision": "stop",
+   "basis": "timeout",
+   "unwatched": 1,
+   "disposition": "attention"
+  }
+ ]
+}

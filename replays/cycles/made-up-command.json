@@ -1,0 +1,24 @@
+{
+ "id": "made-up/command",
+ "why": "A stop command sets zero remaining. Announce that decision without asking and recheck the count after compaction.",
+ "input": {
+  "limit": 2,
+  "unwatched": 1,
+  "cycles": [
+   {
+    "response": "",
+    "committed": false,
+    "exhausted": true,
+    "stop_requested": true
+   }
+  ]
+ },
+ "answer": [
+  {
+   "decision": "stop",
+   "basis": "asked",
+   "unwatched": 1,
+   "disposition": "recheck"
+  }
+ ]
+}
