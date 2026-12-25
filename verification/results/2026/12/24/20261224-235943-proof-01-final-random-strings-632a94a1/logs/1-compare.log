@@ -1,0 +1,61 @@
+strings     seed 1001: 100 methods, 351 claims, 351 decided, 0 wrong, 4.9 s
+strings     seed 1002: 100 methods, 347 claims, 347 decided, 0 wrong, 4.9 s
+strings     seed 1003: 100 methods, 350 claims, 337 decided, 0 wrong, 5.1 s
+strings     seed 1004: 100 methods, 360 claims, 353 decided, 0 wrong, 6.0 s
+strings     seed 1005: 100 methods, 353 claims, 344 decided, 0 wrong, 8.9 s
+strings     seed 1006: 100 methods, 357 claims, 340 decided, 0 wrong, 10.5 s
+strings     seed 1007: 100 methods, 358 claims, 342 decided, 0 wrong, 15.3 s
+strings     seed 1008: 100 methods, 352 claims, 346 decided, 0 wrong, 10.9 s
+strings     seed 1009: 100 methods, 359 claims, 355 decided, 0 wrong, 5.5 s
+strings     seed 1010: 100 methods, 366 claims, 355 decided, 0 wrong, 5.8 s
+strings     seed 1011: 100 methods, 358 claims, 352 decided, 0 wrong, 5.3 s
+strings     seed 1012: 100 methods, 348 claims, 340 decided, 0 wrong, 4.5 s
+strings     seed 1013: 100 methods, 354 claims, 350 decided, 1 wrong, 6.8 s
+strings     seed 1014: 100 methods, 344 claims, 344 decided, 0 wrong, 7.5 s
+strings     seed 1015: 100 methods, 353 claims, 346 decided, 0 wrong, 8.2 s
+strings     seed 1016: 100 methods, 355 claims, 352 decided, 0 wrong, 7.3 s
+strings     seed 1017: 100 methods, 353 claims, 346 decided, 0 wrong, 7.8 s
+strings     seed 1018: 100 methods, 352 claims, 342 decided, 0 wrong, 12.1 s
+strings     seed 1019: 100 methods, 361 claims, 358 decided, 0 wrong, 6.4 s
+strings     seed 1020: 100 methods, 351 claims, 338 decided, 0 wrong, 5.1 s
+strings     seed 1021: 100 methods, 362 claims, 346 decided, 0 wrong, 9.1 s
+strings     seed 1022: 100 methods, 358 claims, 354 decided, 0 wrong, 6.2 s
+strings     seed 1023: 100 methods, 354 claims, 340 decided, 0 wrong, 5.0 s
+strings     seed 1024: 100 methods, 361 claims, 354 decided, 0 wrong, 6.8 s
+strings     seed 1025: 100 methods, 360 claims, 349 decided, 0 wrong, 12.2 s
+strings     seed 1026: 100 methods, 353 claims, 353 decided, 0 wrong, 8.7 s
+strings     seed 1027: 100 methods, 353 claims, 342 decided, 0 wrong, 5.6 s
+strings     seed 1028: 100 methods, 347 claims, 333 decided, 0 wrong, 5.0 s
+strings     seed 1029: 100 methods, 358 claims, 348 decided, 0 wrong, 4.9 s
+strings     seed 1030: 100 methods, 359 claims, 355 decided, 1 wrong, 5.3 s
+open    227: the tool's own checker met N gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-reference-method:java.lang.String.replace(Ljava/lang/CharSequence;Ljava/lang/Ch
+open      4: the engine did not finish within the time limit
+open      2: the solver did not finish within the time limit
+open      2: The tool's own checker's counterexample fN(a=N, b=N) does not reproduce: the method returns N in the interpreter and the property holds on it. A method the target calls is probably missing from JBMC's
+
+NOT CONFIRMED: unverifiable for a false claim
+    static int f22(int a, int b) {
+        String t = cut(b, b);
+        String u = cut(b, b);
+        u = u.substring(0, Math.floorMod(a, u.length() + 1));
+        t = u.replace("2", ":");
+        int o0 = t == u ? 1 : 0;
+        int o1 = t.indexOf("");
+        return (int) o0 * 100 + (int) o1 * 1;
+    }
+    a >= (-500) && a <= 499 && b >= 0 && b <= 0
+    result != 100
+
+NOT CONFIRMED: unverifiable for a false claim
+    static long f83(long a, int b) {
+        String t = " " + 'x' + b + " ";
+        String u = cut((int) a, b);
+        if (t.length() > 3) t = t.substring(1, 3);
+        u += b;
+        u = t.replace("-", "0");
+        int o0 = u == t ? 1 : 0;
+        int o1 = t.endsWith(u) ? 1 : 0;
+        return (long) o0 * 1L + (long) o1 * 1000L;
+    }
+    a >= (-474L) && a <= 19525L && b >= 0 && b <= 0
+    result != 1001L

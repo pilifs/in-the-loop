@@ -12,28 +12,28 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-24T18:43:07Z",
-  "ended": "2026-12-24T23:12:11Z",
-  "duration_seconds": 16144,
+  "ended": "2026-12-25T00:38:10Z",
+  "duration_seconds": 21303,
   "stats": {
-    "turns": 14,
-    "api_calls": 265,
-    "tool_calls": 564,
+    "turns": 15,
+    "api_calls": 283,
+    "tool_calls": 590,
     "tool_errors": 22,
     "compactions": 3,
     "peak_context_tokens": 509475,
     "usage": {
-      "input_tokens": 1997218,
-      "output_tokens": 385314,
-      "cache_read_input_tokens": 54964763,
+      "input_tokens": 2297537,
+      "output_tokens": 408285,
+      "cache_read_input_tokens": 59509172,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 231,
-    "Read": 230,
-    "Edit": 57,
+    "Read": 242,
+    "Bash": 239,
+    "Edit": 60,
+    "update_steps": 22,
     "manage_task": 19,
-    "update_steps": 19,
     "Write": 7,
     "schedule": 1
   },
@@ -51,6 +51,7 @@
     "~/code/in-the-loop-timing-tier/factory/services/dark_jobs.py",
     "~/code/in-the-loop-timing-tier/factory/services/dark_queue.py",
     "~/code/in-the-loop-timing-tier/factory/test_dark_jobs.py",
+    "~/code/in-the-loop-timing-tier/factory/test_dark_queue.py",
     "~/code/in-the-loop-timing-tier/jobs/pipeline.py",
     "~/code/in-the-loop-timing-tier/jobs/test_door.py",
     "~/code/in-the-loop-timing-tier/jobs/test_readiness.py",
@@ -132,24 +133,24 @@
     {
       "index": 3,
       "started": "2026-12-24T22:28:42Z",
-      "ended": "2026-12-24T23:12:11Z",
-      "turns": 1,
-      "api_calls": 71,
+      "ended": "2026-12-25T00:38:10Z",
+      "turns": 2,
+      "api_calls": 89,
       "usage": {
-        "input_tokens": 287952,
-        "output_tokens": 65259,
-        "cache_read_input_tokens": 8373702,
+        "input_tokens": 588271,
+        "output_tokens": 88230,
+        "cache_read_input_tokens": 12918111,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 232235
+      "peak_context_tokens": 289856
     }
   ],
   "log": {
-    "sha256": "2346120e7af79e6aaa90095754a36bf25bc0d3950dc949848ea21c942c35000f",
-    "bytes": 3999160,
-    "lines": 888,
+    "sha256": "9cd0fb5422b3f0ec56bcfc931d6468460e88381288641ec892022cb3ea37d34a",
+    "bytes": 4141884,
+    "lines": 936,
     "gzip_bytes": null,
-    "cutId": "6b57ba50ccb779b72f6c14cb83aa281d9c822b0e2ba389e02dcd1192f0ae17ba",
+    "cutId": "ccd0605c5ed2aa430821a00218e4f36f9fe60f8f80ab1b78b8f7b33ee16e1dae",
     "generation": 1,
     "stream": "e3dfa478-9fee-4256-a6ed-3edc9f11baf3"
   },
@@ -274,6 +275,14 @@
       "summary": "Prepare the JARs of case U18 again (verification pending)",
       "body": "The first preparation of 2026-12-24 failed in our own setup code: it could not move a file that nothing vouches for to another drive. 9e97c2a61441 fixes that, and no longer asks for the path list that stopped it. The user asked for this second try.\n\n20261224-232058-resolve-ef4ed2115b09-u18-build-the-jars\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "2346120e7af79e6aaa90095754a36bf25bc0d3950dc949848ea21c942c35000f"
+    },
+    {
+      "change_id": "zwzumkrluuklzkwxmywotnqmomnusumw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "proof-01-final · 18 passed, 1 failed",
+      "body": "Outputs applied for 18 of the 19 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261224-235943-proof-01-final-a1-fields-6df1580c: passed: 1 passed step(s) in 5.6s, peak 112.1 MiB (estimated 1m00s, 4.0 GiB); 22 output file(s) changed Applied 22 output(s). 20261224-235943-proof-01-final-a2-bytes-a8eb6859: passed: 1 passed step(s) in 5.6s, peak 114.8 MiB (estimated 1m00s, 4.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261224-235943-proof-01-final-a2-chars-306b9a88: passed: 1 passed step(s) in 5.6s, peak 99.4 MiB (estimated 1m00s, 4.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261224-235943-proof-01-final-a2-formula-82579392: passed: 1 passed step(s) in 4.4s, peak 98.8 MiB (estimated 1m00s, 4.0 GiB); 13 output file(s) changed Applied 13 output(s). 20261224-235943-proof-01-final-a2-pairs-b400bca1: passed: 1 passed step(s) in 5.4s, peak 113.4 MiB (estimated 1m00s, 4.0 GiB); 3 output file(s) changed Applied 3 output(s). 20261224-235943-proof-01-final-a2-product-6fd1821f: passed: 1 passed step(s) in 2m02s, peak 95.6 MiB (estimated 3m00s, 4.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261224-235943-proof-01-final-a3-free-c07053c4: passed: 1 passed step(s) in 2m07s, peak 318.4 MiB (estimated 6m00s, 4.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261224-235943-proof-01-final-a3-grid-92bdf7f5: passed: 1 passed step(s) in 9.0s, peak 123.6 MiB (estimated 1m00s, 4.0 GiB); 13 output file(s) changed Applied 13 output(s). 20261224-235943-proof-01-final-a4-calendar-721e2a08: passed: 1 passed step(s) in 15.2s, peak 149.9 MiB (estimated 3m00s, 4.0 GiB); 19 output file(s) changed Applied 19 output(s). 20261224-235943-proof-01-final-a4-words-f872435c: passed: 1 passed step(s) in 5.0s, peak 136.5 MiB (estimated 1m00s, 4.0 GiB); 11 output file(s) changed Applied 11 output(s). 20261224-235943-proof-01-final-a5-any-39b15273: passed: 1 passed step(s) in 2m42s, peak 150.0 MiB (estimated 4m00s, 4.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261224-235943-proof-01-final-a5-grid-58893b31: passed: 1 passed step(s) in 10.3s, peak 115.6 MiB (estimated 1m00s, 4.0 GiB); 11 output file(s) changed Applied 11 output(s). 20261224-235943-proof-01-final-a5-wide-ba399f91: passed: 1 passed step(s) in 39.7s, peak 112.6 MiB (estimated 1m00s, 4.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261224-235943-proof-01-final-a6-payload-a26da028: passed: 1 passed step(s) in 4.1s, peak 106.9 MiB (estimated 1m00s, 4.0 GiB); 7 output file(s) changed Applied 7 output(s). 20261224-235943-proof-01-final-a6-search-0545a182: passed: 1 passed step(s) in 30.3s, peak 128.5 MiB (estimated 1m00s, 4.0 GiB); 11 output file(s) changed Applied 11 output(s). 20261224-235943-proof-01-final-a7-int-5cb06a7b: passed: 1 passed step(s) in 27.9s, peak 154.9 MiB (estimated 2m00s, 4.0 GiB); 4 output file(s) changed Applied 4 output(s). 20261224-235943-proof-01-final-a7-pairs-04b3abb1: passed: 1 passed step(s) in 2m06s, peak 556.2 MiB (estimated 3m00s, 4.0 GiB); 3 output file(s) changed Applied 3 output(s). 20261224-235943-proof-01-final-a7-points-4f8b5fe0: passed: 1 passed step(s) in 14.5s, peak 120.1 MiB (estimated 1m00s, 4.0 GiB); 13 output file(s) changed Applied 13 output(s). 20261224-235943-proof-01-final-random-strings-632a94a1: failed: 1 failed step(s) in 4m41s, peak 493.0 MiB (estimated 8m00s, 6.0 GiB); 1 output file(s) changed Collected by the shared verification keeper.",
+      "log_sha256": "9cd0fb5422b3f0ec56bcfc931d6468460e88381288641ec892022cb3ea37d34a"
     }
   ],
   "logs": {
@@ -364,6 +373,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "525477b6503a555f5e36f5f98873720e025be2c592cb495f89fa8ab4bef700d3",
+      "stream": "e3dfa478-9fee-4256-a6ed-3edc9f11baf3",
+      "generation": 1
+    },
+    "9cd0fb5422b3f0ec56bcfc931d6468460e88381288641ec892022cb3ea37d34a": {
+      "url": null,
+      "bytes": 4141884,
+      "lines": 936,
+      "gzip_bytes": null,
+      "cutId": "ccd0605c5ed2aa430821a00218e4f36f9fe60f8f80ab1b78b8f7b33ee16e1dae",
       "stream": "e3dfa478-9fee-4256-a6ed-3edc9f11baf3",
       "generation": 1
     }

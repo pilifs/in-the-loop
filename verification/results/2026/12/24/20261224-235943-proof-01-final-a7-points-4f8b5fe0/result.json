@@ -1,0 +1,651 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261224-235943-proof-01-final-a7-points-4f8b5fe0",
+  "title": "A7 points · Confine the change to the minimum representable power",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 14.5s, peak 120.1 MiB (estimated 1m00s, 4.0 GiB); 13 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/24/20261224-235943-proof-01-final-a7-points-4f8b5fe0.json",
+    "sha256": "fd267f115afeea5eca5885498ff4fe86d26601f05c42cf512bd668d5042a31ee",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261224-235943-proof-01-final-a7-points-4f8b5fe0",
+      "title": "A7 points · Confine the change to the minimum representable power",
+      "description": "The registered obligations of the seven cases and the questions of registration.calendar.json again, on the same deployments, studies, bounds and time limits as the batch proof-01-corrected. The checker is the one of this commit. It corrects three rules that could give a wrong answer: one about a constant near the end of the int or long range, one about the class of a boolean[], and one about the order of a HashSet in the interpreter that confirms counterexamples. No registered row had reached the first, none reads what the second got wrong, and a JVM repeated every refutation. A3.6 on the parent is expected to stay open. An obligation left open is a result here. The step fails when a control gets an impossible verdict.",
+      "purpose": "verify",
+      "workload": "verification",
+      "labels": {
+        "capability": [
+          "jvmcontract:prove",
+          "jvmcontract:equivalence",
+          "public:jvm"
+        ]
+      },
+      "expected": "exits 0. summary.json gives one outcome for each obligation and side, and a first blocker for each that stays open",
+      "case": "A7",
+      "batch": {
+        "id": "proof-01-final",
+        "row": "A7-points",
+        "work": "4f8b5fe048b6944cd7932f1ec02c9d8d8b800e8ca377f8d141b9232df9639b4c"
+      },
+      "submitted": {
+        "at": "2026-12-24T23:59:43+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "56050f6e007c3dbb7c4adee7e2867df71ad6174c880d88e705679c436c513a34"
+        }
+      ],
+      "requires": [
+        "java",
+        "javac",
+        "jvmcontract"
+      ],
+      "resources": {
+        "cpus": 2,
+        "memory": "4G",
+        "duration": "1m",
+        "timeout": "60m",
+        "disk": "3G"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "measure",
+          "phase": "proof",
+          "run": "python3 verification/experiments/proof-01-arithmetic/measure.py A7 final --part points --only A7.1,A7.1-throws,A7.2,A7.3,A7.4,A7.5"
+        }
+      ],
+      "outputs": [
+        "verification/experiments/proof-01-arithmetic/runs/final/A7-points"
+      ]
+    }
+  },
+  "sourceCommit": "e591f9b60b1f7626cb9fd6c2fb5b505ecc29e38c",
+  "runnerRoles": {
+    "source": "e591f9b60b1f7626cb9fd6c2fb5b505ecc29e38c",
+    "requiredLevel": 2,
+    "capabilities": [
+      "resources.disk"
+    ],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "a16742107bb342becddcb61dc5d52d38f482ab8b",
+        "digest": "47bb4c0131d3ae34a9a4951c15c0592aa5cc2d9eacbc6eeb05f743c54ff43889",
+        "formatLevel": 13
+      },
+      "inputs": [
+        {
+          "key": "56050f6e007c3dbb7c4adee7e2867df71ad6174c880d88e705679c436c513a34",
+          "bundleDigest": "dd765cebf52310e0a0bc133cb87ff33de529bbbff577539b3605803e581745aa",
+          "resolvedBy": {
+            "job": "20261223-225553-resolve-56050f6e007c-a7-build-the-jars-a",
+            "host": "claude-vm"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "a16742107bb342becddcb61dc5d52d38f482ab8b",
+        "digest": "47bb4c0131d3ae34a9a4951c15c0592aa5cc2d9eacbc6eeb05f743c54ff43889",
+        "formatLevel": 13
+      }
+    }
+  },
+  "startedAt": "2026-12-25T00:25:54+00:00",
+  "finishedAt": "2026-12-25T00:26:44+00:00",
+  "wallSeconds": 50.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3837924,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "assignment": {
+      "schema": "itl-worker-slots/v1",
+      "instance": "f5ed2f5ec1be48b7a0c8ff3099b556ca",
+      "sequence": 22,
+      "active": [
+        13,
+        17,
+        18,
+        19,
+        20,
+        21
+      ],
+      "early": false
+    },
+    "capacity": {
+      "schema": "itl-runner-capacity/v1",
+      "active": [
+        {
+          "sequence": 13,
+          "cpus": 2.0,
+          "memoryBytes": 6442450944
+        },
+        {
+          "sequence": 17,
+          "cpus": 4.0,
+          "memoryBytes": 9663676416
+        },
+        {
+          "sequence": 18,
+          "cpus": 4.0,
+          "memoryBytes": 9663676416
+        },
+        {
+          "sequence": 19,
+          "cpus": 2.0,
+          "memoryBytes": 6442450944
+        },
+        {
+          "sequence": 20,
+          "cpus": 2.0,
+          "memoryBytes": 6442450944
+        },
+        {
+          "sequence": 21,
+          "cpus": 2.0,
+          "memoryBytes": 6442450944
+        }
+      ],
+      "floorBytes": 8589934592,
+      "probes": [
+        {
+          "cpus": 2.0,
+          "memoryBytes": 6442450944,
+          "availableBytes": 87713071104
+        }
+      ]
+    },
+    "code": {
+      "digest": "47bb4c0131d3ae34a9a4951c15c0592aa5cc2d9eacbc6eeb05f743c54ff43889",
+      "commit": "a16742107bb342becddcb61dc5d52d38f482ab8b",
+      "formatLevel": 13
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 3600.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 60.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 125947904,
+    "wallSeconds": 14.5,
+    "cpuSeconds": 11.5,
+    "memoryOfEstimate": 0.03,
+    "durationOfEstimate": 0.24
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "java": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+      "javac": "javac 25.0.5",
+      "jbmc": "6.11.0 (cbmc-6.11.0)",
+      "tlc": "2.0 2024-08-08",
+      "tla2toolsJar": "/home/filip/tools/tla2tools.jar",
+      "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+      "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "measure",
+      "run": "python3 verification/experiments/proof-01-arithmetic/measure.py A7 final --part points --only A7.1,A7.1-throws,A7.2,A7.3,A7.4,A7.5",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 14.274102178998874,
+        "truncated": false
+      },
+      "timeoutSeconds": 3600.0,
+      "cancelled": false,
+      "wallSeconds": 14.476,
+      "cpuSeconds": 11.488,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 125947904,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-measure.log",
+        "lines": 12,
+        "bytes": 906,
+        "sha256": "b67b2382b622400be6b3152119e0a3c639dc86dffc0faab78ae8b74c68538d57",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "A7.1                   parent  refuted      as predicted         0.064 s  [0]",
+        "A7.1                   fix     established  as predicted         0.063 s  ",
+        "A7.1-throws            parent  established  as predicted         0.040 s  ",
+        "A7.1-throws            fix     refuted      as predicted         0.053 s  [0]",
+        "A7.2                   parent  established  as predicted         0.044 s  ",
+        "A7.2                   fix     established  as predicted         0.042 s  ",
+        "A7.3                   parent  established  as predicted         0.052 s  ",
+        "A7.3                   fix     established  as predicted         0.063 s  ",
+        "A7.4                   parent  established  as predicted         0.052 s  ",
+        "A7.4                   fix     established  as predicted         0.042 s  ",
+        "A7.5                   parent  established  as predicted         0.041 s  ",
+        "A7.5                   fix     established  as predicted         0.042 s  "
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "proof",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/final/A7-points/raw/A7.1-fix.json",
+      "change": "added",
+      "bytes": 5275,
+      "sha256": "6e2076557607acb05bcf9e746f41bb7fb8d9343ebd51fc773dfd5866ababbd29",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/final/A7-points/raw/A7.1-parent.json",
+      "change": "added",
+      "bytes": 5661,
+      "sha256": "49ec76f80a6db1a3c3aa01346a9ee31264e061f6b2bd78a87a2dafedc4272c00",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/final/A7-points/raw/A7.1-throws-fix.json",
+      "change": "added",
+      "bytes": 5676,
+      "sha256": "c2cb06902787ee275ad404e688521e58ef8e6bb2a1f07064633437705de03e0c",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/final/A7-points/raw/A7.1-throws-parent.json",
+      "change": "added",
+      "bytes": 5294,
+      "sha256": "f3d13156f28674a34c4bf9163949cd30edeccfd89127333a1cc6172f400777f9",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/final/A7-points/raw/A7.2-fix.json",
+      "change": "added",
+      "bytes": 5354,
+      "sha256": "2c025e1ac258e07825f1ef3653f26d11c98d765816b848c229a1be0299ee30a6",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/final/A7-points/raw/A7.2-parent.json",
+      "change": "added",
+      "bytes": 5355,
+      "sha256": "13b2cc10d45e08977cd7e19db1e854bbf4b8528aefc49455935212db9bf04fad",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/final/A7-points/raw/A7.3-fix.json",
+      "change": "added",
+      "bytes": 5601,
+      "sha256": "975c2fdf90cab5ca668f89a4a4ad49d0faf2cb33f1b52456ca9a354cbb8495cd",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/final/A7-points/raw/A7.3-parent.json",
+      "change": "added",
+      "bytes": 5609,
+      "sha256": "abf7e667fa2a6e7d0b19261a931d13b57ad68664a4ca8de20326968422b5420e",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/final/A7-points/raw/A7.4-fix.json",
+      "change": "added",
+      "bytes": 5534,
+      "sha256": "188f1b4b5aad2923b9cf67560e5fe3288f83df3bf41247770c27037ca6c36d54",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/final/A7-points/raw/A7.4-parent.json",
+      "change": "added",
+      "bytes": 5541,
+      "sha256": "aa7439383bec7ffcb6d7ec670fbea8fce0d2eadfea5541c4d080ac60dd6908d6",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/final/A7-points/raw/A7.5-fix.json",
+      "change": "added",
+      "bytes": 5590,
+      "sha256": "2fc28e8da3fddb53bdc24c5c982f6a6415dbfdb0c29802d2ee2faa3316458172",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/final/A7-points/raw/A7.5-parent.json",
+      "change": "added",
+      "bytes": 5596,
+      "sha256": "5ffd7e9267c6a9538fa79750673395e9626f6b98cea3f82dfa663fa7edc1892e",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/final/A7-points/summary.json",
+      "change": "added",
+      "bytes": 19767,
+      "sha256": "6af787d0e3d483b9b80e2895d852876ca205473839f03e9682e69218a75fadc1",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-25T00:37:58+00:00",
+    "applied": [
+      "verification/experiments/proof-01-arithmetic/runs/final/A7-points/raw/A7.1-fix.json",
+      "verification/experiments/proof-01-arithmetic/runs/final/A7-points/raw/A7.1-parent.json",
+      "verification/experiments/proof-01-arithmetic/runs/final/A7-points/raw/A7.1-throws-fix.json",
+      "verification/experiments/proof-01-arithmetic/runs/final/A7-points/raw/A7.1-throws-parent.json",
+      "verification/experiments/proof-01-arithmetic/runs/final/A7-points/raw/A7.2-fix.json",
+      "verification/experiments/proof-01-arithmetic/runs/final/A7-points/raw/A7.2-parent.json",
+      "verification/experiments/proof-01-arithmetic/runs/final/A7-points/raw/A7.3-fix.json",
+      "verification/experiments/proof-01-arithmetic/runs/final/A7-points/raw/A7.3-parent.json",
+      "verification/experiments/proof-01-arithmetic/runs/final/A7-points/raw/A7.4-fix.json",
+      "verification/experiments/proof-01-arithmetic/runs/final/A7-points/raw/A7.4-parent.json",
+      "verification/experiments/proof-01-arithmetic/runs/final/A7-points/raw/A7.5-fix.json",
+      "verification/experiments/proof-01-arithmetic/runs/final/A7-points/raw/A7.5-parent.json",
+      "verification/experiments/proof-01-arithmetic/runs/final/A7-points/summary.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "before": {
+      "verification/experiments/proof-01-arithmetic/runs/final/A7-points/raw/A7.1-fix.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/final/A7-points/raw/A7.1-parent.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/final/A7-points/raw/A7.1-throws-fix.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/final/A7-points/raw/A7.1-throws-parent.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/final/A7-points/raw/A7.2-fix.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/final/A7-points/raw/A7.2-parent.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/final/A7-points/raw/A7.3-fix.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/final/A7-points/raw/A7.3-parent.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/final/A7-points/raw/A7.4-fix.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/final/A7-points/raw/A7.4-parent.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/final/A7-points/raw/A7.5-fix.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/final/A7-points/raw/A7.5-parent.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/final/A7-points/summary.json": null
+    },
+    "why": null,
+    "staged": "cd2f2b1d660cdda902685d7f83194d3c323196d79a5195965a63f4cddf805cb2",
+    "disk": {
+      "resultBytes": 131072,
+      "retainedBytes": 4133388288
+    }
+  },
+  "attempt": {
+    "id": "20261224-235943-proof-01-final-a7-points-4f8b5fe0.001.fb22a9",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261224-235943-proof-01-final-a7-points-4f8b5fe0/001-fb22a9",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "56050f6e007c3dbb7c4adee7e2867df71ad6174c880d88e705679c436c513a34",
+      "view": "/srv/in-the-loop/proof-data/work/20261224-235943-proof-01-final-a7-points-4f8b5fe0/20261224-235943-proof-01-final-a7-points-4f8b5fe0.001.fb22a9/readiness/56050f6e007c3dbb",
+      "env": "PROOF01_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/srv/in-the-loop/proof-data/work/20261224-235943-proof-01-final-a7-points-4f8b5fe0/20261224-235943-proof-01-final-a7-points-4f8b5fe0.001.fb22a9/readiness/56050f6e007c3dbb/m2",
+        "ITL_READINESS_FETCHED_M2": "/srv/in-the-loop/proof-data/work/20261224-235943-proof-01-final-a7-points-4f8b5fe0/20261224-235943-proof-01-final-a7-points-4f8b5fe0.001.fb22a9/readiness/56050f6e007c3dbb/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/srv/in-the-loop/proof-data/work/20261224-235943-proof-01-final-a7-points-4f8b5fe0/20261224-235943-proof-01-final-a7-points-4f8b5fe0.001.fb22a9/readiness/56050f6e007c3dbb/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml",
+        "ITL_RETAINED_JARS": "/home/filip/.cache/in-the-loop/readiness/produced/c7134887b27f255fe5199b0e10cd4e8a5bfcf39986d6b57903933ff491ba2e56",
+        "ITL_RETAINED_JARS_DIGEST": "c7134887b27f255fe5199b0e10cd4e8a5bfcf39986d6b57903933ff491ba2e56"
+      },
+      "bundleDigest": "dd765cebf52310e0a0bc133cb87ff33de529bbbff577539b3605803e581745aa",
+      "receiptAt": "2026-12-23T23:14:48+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/commons-numbers.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/maven/3.10.0",
+          "verified": true,
+          "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+          "files": 113,
+          "bytes": 11784219
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261223-225553-resolve-56050f6e007c-a7-build-the-jars-a",
+        "host": "claude-vm"
+      },
+      "downloadWaitSeconds": 0,
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "jvmcontract": {
+    "libTree": "8cb55e5ab3bcf3b6780a1877bfe522e42c0ff3e6",
+    "path": "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/8cb55e5ab3bcf3b6780a1877bfe522e42c0ff3e6/jvmcontract",
+    "built": false
+  },
+  "preparationSeconds": 34.1,
+  "declared": [
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/final/A7-points",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 13
+      },
+      "producer": "20261224-235943-proof-01-final-a7-points-4f8b5fe0.001.fb22a9"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 1571.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 50.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 34.1,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 14.5,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 11.5,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "proof": 14.5
+    },
+    "queue": {
+      "writtenAt": "2026-12-25T00:00:06+00:00",
+      "announcedAt": null,
+      "seenAt": "2026-12-25T00:01:40+00:00",
+      "admittedAt": "2026-12-25T00:25:54+00:00",
+      "startedAt": "2026-12-25T00:25:54+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 1454.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 1548.0,
+        "state": "measured"
+      },
+      "decisions": [
+        {
+          "state": "deferred",
+          "why": "waiting for shared memory capacity",
+          "at": "2026-12-25T00:01:44+00:00"
+        }
+      ],
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "conclusion": {
+    "workload": "verification",
+    "verdict": "none",
+    "scope": "the claims this job's steps put to a checker, at the bounds and the source revision of the job",
+    "counts": {
+      "established": 0,
+      "refuted": 0,
+      "open": 0
+    },
+    "asExpected": {
+      "examples": 0,
+      "unexpected": 0
+    },
+    "evidence": "the verdict lines in each step's `signals`, with their line numbers in its log"
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261225T002644Z-3918991bbe1dda24",
+      "outputs": "20261225T002644Z-453422b39743705e",
+      "diff": "20261225T002644Z-5057561d9d69f8ff"
+    }
+  },
+  "storage": {
+    "allocation": "20261224-235943-proof-01-final-a7-points-4f8b5fe0.001.fb22a9",
+    "generation": "061eec6755ba6a1bafbda1511252ee02",
+    "access": "ordinary",
+    "review": {
+      "members": 50,
+      "bytes": 215909,
+      "allocation": "67949e722fabc13593f73c21ab955ef5",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 3221225472,
+    "freeAtStartBytes": 430310920192,
+    "peakBytes": 4133363712,
+    "endBytes": 4133363712,
+    "retainedBytes": 4133363712,
+    "samples": 5,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 4133343232,
+        "bytes": 4133343232,
+        "inodes": 156994
+      }
+    }
+  }
+}
