@@ -1,4 +1,4 @@
-"""A message never grants authority. All operations here are confined to a rehearsal."""
+"""A message never grants authority. Live operations require a separate installation."""
 from functools import wraps
 import inspect
 
@@ -10,7 +10,7 @@ def participant(call):
     def invoke(*args, **kwargs):
         from engine.python import itl_work as itl
         from ..services.dispatch_delivery import Deliveries, recipient_actor
-        from ..services.dispatch_lab import connect
+        from ..services.dispatch_installation import connect
         try:
             return call(Deliveries(connect()), recipient_actor(), *args, **kwargs)
         except (itl.WorkError, OSError, ValueError, KeyError, TypeError):
@@ -29,13 +29,22 @@ def dispatch():
 @command("dispatch draft", CHANGE)
 @participant
 def draft(desk, actor, file):
-    """Freeze the exact message and named sections from a private JSON packet."""
+    """Freeze final seats, text, sections and UTC expires (YYYY-MM-DDTHH:MM:SSZ).
+
+    A new final draft replaces your previous pending approval line.
+    Remove excluded names from seats and sections before submitting.
+    """
     from ..base.pairing import session
     name = desk.work.value(session(actor))[0]
     if not name:
         raise Refused("drafting requires an active actions assignment")
     ref = desk.d.draft(file, name, actor)
     n = len(desk.d.proposal(ref)["recipients"])
+    if desk.d.programs:
+        from ..services.dispatch_approval import line
+        command = line(desk.d, ref)
+        audience = "1 recipient" if n == 1 else f"{n} recipients"
+        return Answer([f"Draft {ref} · {audience}", command], dict(draft=ref, count=n, approval=command))
     return Answer([f"Draft {ref} · {n} proposed"], dict(draft=ref, count=n))
 
 
@@ -76,6 +85,9 @@ def wait(desk, actor, *, seconds=120, draft=""):
         batch = desk.wait_decision(draft, actor, seconds)
         if not batch:
             return Answer(["No approved batch."], {"batch": None})
+        if desk.d.programs:
+            from ..services.dispatch_approval import executable
+            return Answer(["Approved batch " + batch, f"{executable(desk.d)} relay {batch}"], {"batch": batch})
         return Answer(["Approved batch " + batch], {"batch": batch}, next="dispatch relay " + batch)
     found = desk.inbox(actor, seconds)
     return Answer(found or ["No unread messages."], found)
@@ -104,6 +116,14 @@ def relay(desk, actor, batch):
     results = relay_offers(desk, actor, batch)
     lines = [f"{x['name']} · to {x['to']} · {x['notice']}" if x["to"] else
              f"{x['name']} · no unique open session, still waiting" for x in results]
+    if desk.d.programs and any(not row["to"] for row in results):
+        lines.append("Check for a missing or duplicate name. Never guess. After a session change, "
+                     "confirm enrollment and submit a new draft just for the replaced seat.")
+    if desk.d.programs and any(row["to"] for row in results):
+        from ..services.dispatch_approval import executable
+        lines.extend(["Use SendMessage once per named session with just its waiting notice. "
+                      "Never guess another name. Report accepted or unknown for each delivery.",
+                      f"{executable(desk.d)} relayed ID accepted"])
     return Answer(lines or ["No relay offers."], results, whole=True)
 
 
@@ -113,7 +133,8 @@ def relayed(desk, actor, delivery, outcome):
     """Record accepted or unknown for a notice offered to the Claude relay."""
     if outcome not in ("accepted", "unknown"):
         raise Refused("record accepted or unknown")
-    desk.finish(delivery, outcome, relay=actor)
+    from ..services.dispatch_routes import relayed as record
+    outcome = record(desk, actor, delivery, outcome)
     return Answer([delivery + " · " + outcome], dict(delivery=delivery, outcome=outcome))
 
 

@@ -87,7 +87,7 @@ def rehearsal(count=16, *, sessions=None, relay_names=None, public=None):
         def setup(*args):
             return subprocess.run(args, env=env, cwd=root, check=True, timeout=4, capture_output=True).stdout
 
-        setup("git", "init", "-q")
+        setup("git", "init", "-q", str(root.absolute()))
         require(Path(os.fsdecode(setup("git", "rev-parse", "--show-toplevel").strip())) == root.resolve(),
                 "not a fresh rehearsal repository")
         kinds = root / ".itl/events"
@@ -139,7 +139,7 @@ def trial_work(top):
 def connect():
     """The only CLI backend. No fallback to the installation or its work journal."""
     value = os.environ.get("ITL_DISPATCH_TRIAL")
-    require(value, "live dispatch is off, use the terminal rehearsal")
+    require(value, "live dispatch is off in a checkout, use the rehearsal or /usr/local/lib/itl-pairs/dispatch")
     top = Path(value)
     require(top.is_absolute() and top.name.startswith("pair-message-") and top.resolve() == top
             and top.stat().st_uid == os.getuid() and not top.stat().st_mode & 0o077,

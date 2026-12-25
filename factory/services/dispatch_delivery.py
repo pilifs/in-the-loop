@@ -4,7 +4,6 @@ from __future__ import annotations
 from dataclasses import dataclass
 from functools import wraps
 import os
-import subprocess
 import time
 
 from engine.python import itl_work as itl
@@ -12,6 +11,7 @@ from factory.base import pairing
 from factory.base.problem import Problem
 from factory.base.refs import key
 from factory.rules.pair_dispatch import identity, instructions, require, verify_selection
+from .dispatch_clients import NotStarted
 from .pair_dispatch import CONTROL, event, guards, roster, slot, still_current
 
 SERVICE = itl.service("dispatch-notices")
@@ -94,7 +94,8 @@ class Deliveries:
                 "approval mismatch")
         payload, proof = (self.d.vault.read(data[k]) for k in ("manifest", "proof"))
         manifest = self.d.verifier.verify(payload, proof)
-        require(manifest["draft"] == data["draft"] and manifest["scope"] == self.d.scope, "wrong scope")
+        require(manifest["draft"] == data["draft"], "wrong draft")
+        require(manifest["scope"] == self.d.scope, "message from another activation, ask for a new draft")
         verify_selection(self.d.proposal(data["draft"]), manifest)
         return manifest
 
@@ -130,7 +131,7 @@ class Deliveries:
         if bool(state) != stopped:
             self.work.apply(itl.put(CONTROL, True if stopped else None, generation))
 
-    def transition(self, ticket, result, actor):
+    def transition(self, ticket, result, actor, *, destination=None):
         ident = ticket.delivery
         receipt = key(["receipt", ident, result])
         state = "completed" if result == "acknowledged" else result
@@ -138,7 +139,12 @@ class Deliveries:
                    itl.check(item="dispatch/" + ident, generation=1),
                    itl.check(command=ident, state=[ticket.state])]
         if result == "attempting":
-            changes.append(itl.put("dispatch/attempt/" + ident, True, 0))
+            name = "dispatch/attempt/" + ident
+            prior, generation = self.work.value(name)
+            require(prior is None, "already attempted")
+            if generation:
+                receipt = key(["receipt", ident, result, generation])
+            changes.append(itl.put(name, key(destination) if destination else True, generation))
         changes.extend([event(actor, "DispatchReceipt", receipt, dict(delivery=ident, result=result), ident),
                         itl.answer(ident, state, receipt, states=[ticket.state])])
         self.d.expiry(ticket.document["expires"])
@@ -148,7 +154,7 @@ class Deliveries:
         return self.work.apply(*changes, expect=head)
 
     @reconcile
-    def begin(self, delivery, route, *, relay=None):
+    def begin(self, delivery, route, *, relay=None, destination=None):
         """Return the notice only to the process that made this exact transition."""
         ticket = self.ticket(delivery)
         require(ticket.seat["route"] == route, "wrong notice route")
@@ -156,7 +162,7 @@ class Deliveries:
             self.check_relay(ticket, relay)
         if ticket.state != "pending":
             return None
-        result = self.transition(ticket, "attempting", SERVICE)
+        result = self.transition(ticket, "attempting", SERVICE, destination=destination)
         if result["repeated"]:
             return None  # A reply was lost. Do not interpret a replay as permission.
         current = self.ticket(delivery)
@@ -190,7 +196,16 @@ class Deliveries:
             return
         try:
             accepted = send(notice) is True
-        except (OSError, subprocess.SubprocessError):
+        except NotStarted:
+            # Only a failed exec can give the reservation back. An exit code,
+            # timeout, lost reply or failure recording this transition cannot.
+            name = "dispatch/attempt/" + delivery
+            value, generation = self.work.value(name)
+            require(value is True, "expected a reserved queue attempt")
+            self.work.apply(itl.put(name, None, generation),
+                            itl.answer(delivery, "pending", states=["attempting"]))
+            return
+        except Exception:  # A faulty adapter consumes this attempt, never the next recipient.
             accepted = False
         self.finish(delivery, "accepted" if accepted else "unknown")
 
@@ -237,7 +252,7 @@ class Deliveries:
         deadline = time.monotonic() + seconds
         while True:
             value, generation = self.work.value(slot(draft))
-            if generation == 2 and value not in ("withdrawn", "cancelled"):
+            if generation == 2 and value not in ("withdrawn", "cancelled", "superseded"):
                 entries, _ = roster(self.work, [doc["author"]])
                 still_current(entries[0][0], doc["origin"])
                 self.d.expiry(self.manifest(value)["expires"])

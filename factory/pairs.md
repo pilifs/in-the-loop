@@ -206,3 +206,67 @@ Keep real delivery off. A real rollout requires separate authorization, a truste
 an independently pinned public key, a rule the clients actually load and a way for sandboxed clients to
 use the reader. The actions advisor needs an active assignment. A simulated acceptance cannot settle
 whether a particular client can read in its current environment.
+
+## Use the separately installed dispatcher
+
+The checkout has no switch for live delivery. The [bundle builder](dispatch_bundle.py)
+writes one executable with isolated Python imports. An administrator must separately protect
+the executable, an ITL copy, the public key and an activation file under
+`/usr/local/lib/itl-pairs`. Keep dispatch off until the operator has reviewed that installation
+and the recipient rule. A trusted terminal, an administrative boundary independent of the
+agents and a private password are required. Processes that control the host can replace the
+program that displays the message or checks its signature.
+
+A connected trial uses a private journal, a disposable key and only the launcher's explicit
+list of seats, clients and session IDs. The ordinary build includes no such list. A rehearsal
+always identifies its own signer. Neither the source tree nor a configured rehearsal directory
+selects the installation.
+
+### Submit a final draft
+
+The active Claude actions advisor can work from the integration checkout without an editor
+workspace. Agree the recipients, exclusions, wording and UTC deadline in chat. Choose a deadline that covers the work and any compaction. If the user
+has given no time, propose a full 24 hours from preparation and show the exact UTC deadline.
+Even a session that read in time cannot read or acknowledge after expiry. If it needs the
+instructions again, it must stop and ask the user directly. Never extend a signed deadline.
+
+Prepare a private UTF-8 JSON file using the [example packet](commands/dispatch.py) fields. Remove
+excluded names from both `seats` and `sections`, delete empty sections and add `expires`
+in `YYYY-MM-DDTHH:MM:SSZ` form, at most 24 hours away. Submit the absolute path and keep that
+file unchanged through approval. A new final draft replaces the advisor's earlier pending one.
+
+```sh
+/usr/local/lib/itl-pairs/dispatch draft FILE
+/usr/local/lib/itl-pairs/dispatch wait --draft DRAFT --seconds 28800
+```
+
+Give the person the exact printed line. Only the 64 hexadecimal digits change.
+The person pastes `/usr/local/lib/itl-pairs/dispatch approve DRAFT` in a personal foreground
+terminal and checks every recipient, the full text and the deadline before typing the key
+password. The OpenSSH software signer uses the dedicated, encrypted `~/.ssh/itl-pairs`
+key. Keep it out of ssh-agent. Ctrl-C at the prompt or a wrong password leaves the line
+usable until expiry. A replacement or a changed session requires a fresh draft.
+Repeating an approved line shows status only.
+
+### Deliver a notice and check the result
+
+The program calls `codex queue` once per registered root conversation. The Claude advisor
+uses the installed `dispatch relay BATCH` after its wait and passes only the returned notice
+to the named session via SendMessage. The name must still be unique for the registered ID.
+A missing or ambiguous listing leaves the notice waiting. Use `dispatch relayed ID accepted`
+after a positive answer or `dispatch relayed ID unknown` after an uncertain one. A changed
+window can invalidate that answer. For Antigravity, the person pastes the final line once.
+
+The recipient uses the installed `dispatch read ID` and `dispatch ack ID` in the original
+session. A neutral notice, a copied header and a message from a relay establish no authority.
+The signature covers the final text, audience, expiration and the limit to ordinary messages.
+Landings, pushes, publication, permissions and exceptions from holds or reviews always require
+the established direct channels.
+
+Use `dispatch status BATCH` to check acknowledgment. Only the person can use `dispatch continue BATCH`
+for remaining queue and paste offers after an interruption. A client failure after starting stays
+unknown. A person can cancel outstanding delivery with `dispatch cancel BATCH`. The terminal
+commands `dispatch stop` and `dispatch restart` pause and resume through the journal.
+The independent off switch is removal of the protected `enabled` file. A fresh activation
+value prevents an old signature being used on a later activation. An in-flight client call
+can still finish. Stopping cannot recall text already collected.

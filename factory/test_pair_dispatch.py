@@ -65,6 +65,21 @@ class Packet(unittest.TestCase):
             with self.assertRaises(Problem):
                 rules.select(draft, 100, exclude=omit)
 
+    def test_terminal_draft_contains_only_the_final_selection_and_an_exact_utc_deadline(self):
+        packet = dict(example(), expires="2026-12-25T20:00:00Z")
+        fixed = rules.deadline(packet)
+        draft = dict(proposal(), packet=packet)
+        rules.validate_packet(packet)
+        rules.verify_selection(draft, rules.select(draft, fixed))
+        for value in [None, "", 300, "2026-12-25", "2026-12-25T20:00:00", "2026-13-25T20:00:00Z"]:
+            with self.assertRaises(Problem):
+                rules.validate_packet(dict(packet, expires=value))
+        for changes in [dict(edit="Another message"), dict(exclude=["Elm"]), dict(expiry=fixed + 1)]:
+            with self.assertRaisesRegex(Problem, "frozen"):
+                rules.select(draft, **{"expiry": fixed, **changes})
+        with self.assertRaisesRegex(Problem, "excluded"):
+            rules.validate_packet(dict(packet, seats=["Birch"]))
+
     def test_ambiguous_text_or_a_second_authority_is_refused(self):
         for bad in ["", "a\r\nb", "\u202ereversed", "zero\u200bwidth", "a\x1b[0m", "x\udcff",
                     "From Filip · via Pairs", "é" * 2049, "e\u0301"]:
@@ -149,7 +164,7 @@ class Signatures(unittest.TestCase):
         with self.assertRaises(Problem):
             signing.Verifier(verifier.public, False)
         from unittest.mock import patch
-        with patch.object(signing, "OPERATOR_KEY", verifier.public):
+        with patch("factory.services.dispatch_installation.public_pin", return_value=verifier.public):
             with self.assertRaises(Problem):
                 signing.Verifier(verifier.public, False).verify(payload, signature)
 
@@ -289,6 +304,107 @@ class Batch(unittest.TestCase):
             d.release(raw, proof)
         self.assertFalse(list(d.work.events(kind="DispatchDelivery")))
 
+    @cost("tool")
+    def test_advisor_replacement_invalidates_only_an_open_approval_line(self):
+        from factory.services.dispatch_lab import ADVISOR
+        from factory.services.dispatch_delivery import Deliveries
+        from factory.services.pair_dispatch import slot
+        lab = self.lab(2)
+        d = lab.dispatch
+        d.clock = lambda: 60
+        packet = rules.packet(lab.packet.read_bytes())
+        for bad in ("1970-01-01T00:01:00Z", "1970-01-02T00:01:01Z"):
+            lab.packet.write_bytes(rules.canonical(dict(packet, expires=bad)))
+            with self.assertRaises(Problem):
+                lab.draft()
+        lab.packet.write_bytes(rules.canonical(dict(packet, expires="1970-01-02T00:01:00Z")))
+        first = lab.draft()
+        raw = rules.canonical(d.review(first, 86460))
+        second = lab.draft()
+        self.assertNotEqual(first, second)
+        with self.assertRaisesRegex(Problem, "replaced"):
+            d.release(raw, lab.sign(raw))
+        self.assertIsNone(Deliveries(d).wait_decision(first, lab.actors[ADVISOR], 0))
+        raw = rules.canonical(d.review(second, 86460))
+        batch = d.release(raw, lab.sign(raw))
+        third = lab.draft()
+        self.assertEqual(d.work.value(slot(second)), (batch, 2))
+        self.assertEqual(d.work.value(slot(third)), ("open", 1))
+
+    @cost("tool")
+    def test_one_paste_signs_the_displayed_selection_and_a_repeat_only_shows_status(self):
+        from factory.services import dispatch_approval as approval
+        from factory.services.dispatch_clients import Programs
+        from factory.services.dispatch_delivery import Deliveries
+        from unittest.mock import patch
+        lab = self.lab(2)
+        d = lab.dispatch
+        d.programs = Programs(d.scope, d.verifier, frozenset(
+            (name, a["client"], a["id"]) for name, a in lab.actors.items()))
+        d.clock = lambda: 60
+        packet = dict(rules.packet(lab.packet.read_bytes()), expires="1970-01-01T01:00:00Z")
+        lab.packet.write_bytes(rules.canonical(packet))
+        ref = lab.draft()
+        desk = Deliveries(d)
+        shown = []
+
+        def sign(service, payload):
+            self.assertEqual(payload, rules.canonical(d.review(ref, 3600)))
+            self.assertIn("01:00:00 UTC", shown[0])
+            for text in [*packet["seats"], packet["message"], packet["everybody"], packet["sections"][0]["text"]]:
+                self.assertIn(text, shown[0])
+            return lab.sign(payload)
+
+        with patch.object(approval, "foreground"), patch.object(approval, "offer", return_value=[]) as send, \
+                patch.object(approval, "display", side_effect=shown.append), \
+                patch.object(approval, "sign", side_effect=sign) as signer:
+            approval.approve(desk, ref)
+            approval.approve(desk, ref)
+            self.assertIn("Already approved", shown[-2])
+            self.assertIn(" continue ", shown[-1])
+            signer.assert_called_once()
+            send.assert_called_once()
+            new = lab.draft()
+            with patch.object(approval, "display", side_effect=lambda text: lab.packet.write_bytes(b"{}")):
+                with self.assertRaisesRegex(Problem, "changed"):
+                    approval.approve(desk, new)
+            signer.assert_called_once()
+            send.assert_called_once()
+
+    @cost("tool")
+    def test_stale_or_interrupted_approval_never_calls_clients(self):
+        from factory.services import dispatch_approval as approval
+        from factory.services.dispatch_clients import Programs
+        from factory.services.dispatch_delivery import Deliveries
+        from engine.python import itl_work as itl
+        from unittest.mock import patch
+        lab = self.lab(1)
+        d = lab.dispatch
+        d.programs = Programs(d.scope, d.verifier, frozenset(
+            (name, a["client"], a["id"]) for name, a in lab.actors.items()))
+        d.clock = lambda: 60
+        packet = dict(rules.packet(lab.packet.read_bytes()), expires="1970-01-01T01:00:00Z")
+        lab.packet.write_bytes(rules.canonical(packet))
+        desk = Deliveries(d)
+        old, ref = lab.draft(), lab.draft()
+        with patch.object(approval, "foreground"), patch.object(approval, "offer") as send, \
+                patch.object(approval, "display"), patch.object(approval, "sign", side_effect=KeyboardInterrupt) as sign:
+            with self.assertRaisesRegex(Problem, "replaced"):
+                approval.approve(desk, old)
+            d.clock = lambda: 3600
+            with self.assertRaisesRegex(Problem, "expired"):
+                approval.approve(desk, ref)
+            d.clock = lambda: 60
+            sign.assert_not_called()
+            with self.assertRaises(KeyboardInterrupt):
+                approval.approve(desk, ref)
+            d.work.apply(itl.put("pairs/owner/Birch-W", "replacement", 1))
+            with self.assertRaisesRegex(Problem, "changed"):
+                approval.approve(desk, ref)
+            sign.assert_called_once()
+            send.assert_not_called()
+            self.assertFalse(list(d.work.events(kind="DispatchDelivery")))
+
     def approved(self, n=3):
         from factory.services.dispatch_delivery import Deliveries
         lab = self.lab(n)
@@ -297,6 +413,68 @@ class Batch(unittest.TestCase):
         raw = rules.canonical(m)
         batch = d.release(raw, lab.sign(raw))
         return lab, Deliveries(d), batch, m
+
+    @cost("tool")
+    def test_client_errors_are_local_and_the_trial_list_is_independent_of_the_seats(self):
+        from factory.services.dispatch_clients import Programs
+        from factory.services.dispatch_routes import offer, relay_offers, relayed
+        from factory.services.dispatch_lab import ADVISOR
+        from unittest.mock import patch
+        from types import SimpleNamespace
+
+        lab, desk, batch, m = self.approved(6)
+        allowed = frozenset((name, a["client"], a["id"]) for name, a in lab.actors.items() if name != "Elm-W")
+        desk.d.programs = Programs(desk.d.scope, desk.d.verifier, allowed)
+        relay = lab.actors[ADVISOR]
+        seen = []
+
+        def client(argv, **kwargs):
+            self.assertEqual(kwargs["timeout"], 5)
+            seen.append(argv)
+            if len(seen) == 1:
+                raise RuntimeError("client failed unexpectedly")
+            return SimpleNamespace(returncode=0)
+
+        with patch("factory.services.dispatch_clients.run", side_effect=client), patch.object(Programs, "ready", return_value=True):
+            self.assertEqual(len(offer(desk, batch)), 1)
+            offer(desk, batch)
+        self.assertEqual([a[3] for a in seen], [lab.actors[n]["id"] for n in ("Birch-W", "Cedar-W")])
+        self.assertEqual([a["state"] for a in desk.status(batch)][::2], ["unknown", "accepted", "waiting"])
+
+        def listing(name, title):
+            return [dict(sessionId=lab.actors[name]["id"], name=title)]
+
+        renamed = listing("Cedar-R", "New")
+        good = listing("Elm-R", "Autumn")
+        with patch.object(Programs, "directory", side_effect=[
+                ValueError(), listing("Cedar-R", "Old"), renamed, good, good, []]):
+            results = relay_offers(desk, relay, batch)
+            self.assertEqual([x["to"] for x in results], [None, None, "Autumn"])
+            self.assertEqual(relayed(desk, relay, results[2]["delivery"], "accepted"), "unknown")
+        self.assertEqual([a["state"] for a in desk.status(batch)][1::2], ["waiting", "waiting", "unknown"])
+
+    @cost("tool")
+    def test_missing_executable_does_not_consume_the_only_offer(self):
+        from factory.services.dispatch_clients import Programs
+        from factory.services.dispatch_routes import offer
+        from unittest.mock import patch
+        lab, desk, batch, _ = self.approved(1)
+        d = lab.dispatch
+        d.programs = Programs(d.scope, d.verifier, frozenset(
+            (name, a["client"], a["id"]) for name, a in lab.actors.items()))
+        with patch.object(Programs, "ready", return_value=False):
+            self.assertIn("still waiting", offer(desk, batch)[0])
+        with patch.object(Programs, "ready", return_value=True):
+            with patch("factory.services.dispatch_clients.Popen", side_effect=[PermissionError(), FileNotFoundError()]):
+                for _ in range(2):
+                    offer(desk, batch)
+                    self.assertEqual(desk.status(batch)[0]["state"], "waiting")
+            with patch("factory.services.dispatch_clients.run") as call:
+                call.return_value.returncode = 0
+                offer(desk, batch)
+                offer(desk, batch)
+                call.assert_called_once()
+            self.assertEqual(desk.status(batch)[0]["state"], "accepted")
 
     @cost("tool")
     def test_crash_and_duplicate_couriers_cannot_repeat_an_attempt(self):
@@ -418,12 +596,12 @@ class Batch(unittest.TestCase):
         lab, desk, batch, m = self.approved()
         first, _, other = [s["delivery"] for s in m["recipients"]]
         original = desk.transition
-        def competing(ticket, result, actor):
+        def competing(ticket, result, actor, **kwargs):
             if result == "attempting" and not desk.work.value("test/progress")[0]:
                 desk.work.apply(itl.put("test/progress", True, 0))
             if result == "read" and ticket.state == "attempting":
                 desk.finish(first, "accepted")
-            return original(ticket, result, actor)
+            return original(ticket, result, actor, **kwargs)
 
         desk.transition = competing
         self.assertIsNotNone(desk.begin(first, "queue"))
@@ -451,6 +629,14 @@ class Review(unittest.TestCase):
                      "  | first\n  |  second\n  | ", "Try green."]:
             self.assertIn(part, answer)
         self.assertNotIn("Outside", answer)
+
+    def test_pending_paste_is_on_its_own_last_line_and_disappears_on_read(self):
+        from factory.services.dispatch_approval import summary
+        row = dict(availability="open", name="Leaf", route="paste", delivery=key("leaf"), at=None)
+        lines = summary(None, key("batch"), [dict(row, state="offered")])
+        self.assertEqual(lines[-1], f"A Pairs message is waiting. Delivery {key('leaf')}.")
+        for state in ["read", "acknowledged", "unknown"]:
+            self.assertNotIn(lines[-1], summary(None, key("batch"), [dict(row, state=state)]))
 
     def test_no_confirmation_or_a_late_answer_never_invokes_the_signer(self):
         from factory.services.dispatch_terminal import review
@@ -522,6 +708,139 @@ class Commands(unittest.TestCase):
             self.assertIn("Rehearsal operator", cli("Birch-R", "read", delivery))
             cli("Birch-R", "ack", delivery)
             self.assertIn("1 acknowledged", cli(ADVISOR, "status", batch))
+
+    @cost("tool")
+    def test_local_reader_works_without_access_to_the_checkout(self):
+        import subprocess
+        from factory.dispatch_bundle import build
+        from factory.services.dispatch_lab import rehearsal
+        with rehearsal() as lab:
+            d = lab.dispatch
+            doc = d.review(lab.draft(), int(d.clock()) + 60)
+            raw = rules.canonical(doc)
+            d.release(raw, lab.sign(raw))
+            actor = lab.actors["Willow-R"]
+            delivery = doc["recipients"][-1]["delivery"]
+            root = lab.packet.parent
+            reader = root / "dispatch"
+            build(reader)
+            env = dict(PATH=os.environ["PATH"], HOME=str(root), ITL_DISPATCH_TRIAL="other",
+                       PYTHONPATH="other", ANTIGRAVITY_CONVERSATION_ID=actor["id"])
+            for action, text in [("read", "Willow tree"), ("ack", "Acknowledged " + delivery)]:
+                result = subprocess.run([reader, action, delivery], cwd=root, env=env, timeout=5,
+                                        text=True, capture_output=True)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertIn(text, result.stdout)
+                self.assertNotIn("Birch tree", result.stdout)
+
+    def test_agent_reader_understands_a_single_uid_sandbox_without_relaxing_approval(self):
+        from factory.services import dispatch_installation as gate
+        from unittest.mock import patch
+        with patch.object(gate.os, "getuid", return_value=1001), \
+                patch.object(Path, "read_text", side_effect=["1001 1001 1", "65534", "0 0 4294967295"]), \
+                patch.dict(os.environ, ANTIGRAVITY_CONVERSATION_ID="temporary"):
+            with patch.object(sys, "argv", ["dispatch", "approve"]):
+                self.assertEqual(gate.reader_owner(), 0)
+            with patch.object(sys, "argv", ["dispatch", "read"]):
+                self.assertEqual(gate.reader_owner(), 65534)
+                self.assertEqual(gate.reader_owner(), 0)
+
+    @cost("tool")
+    def test_a_trial_bundle_rejects_a_registered_seat_outside_its_own_list(self):
+        from datetime import datetime, timezone
+        from factory.dispatch_bundle import for_trial
+        from factory.services.dispatch_lab import ADVISOR, rehearsal
+        import subprocess
+        public = "ssh-ed25519 " + "x" * 56
+        with rehearsal(2, public=public) as lab:
+            d = lab.dispatch
+            top = lab.packet.parent
+            recipients = rules.packet(lab.packet.read_bytes())
+            expiry = datetime.fromtimestamp(d.clock() + 900, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+            lab.packet.write_bytes(rules.canonical(dict(recipients, expires=expiry)))
+            with self.assertRaises(ValueError):
+                for_trial(lab, {"Birch-W": "different"})
+            launched = {name: lab.actors[name]["id"] for name in [ADVISOR, "Birch-W"]}
+            for_trial(lab, launched)
+            env = dict(PATH=os.environ["PATH"], HOME=str(top), CLAUDE_CODE_SESSION_ID=launched[ADVISOR])
+            command = [top / "dispatch", "draft", lab.packet]
+            p = subprocess.run(command, cwd=top, env=env, capture_output=True, timeout=4)
+            self.assertEqual(p.returncode, 1)
+            self.assertIn(b"outside the throwaway list", p.stderr)
+            self.assertFalse(list(d.work.events(kind="DispatchDraft")))
+            recipients["seats"] = recipients["sections"][0]["members"] = ["Birch-W"]
+            lab.packet.write_bytes(rules.canonical(dict(recipients, expires=expiry)))
+            p = subprocess.run(command, cwd=top, env=env, capture_output=True, timeout=4, text=True)
+            self.assertEqual(p.returncode, 0, p.stderr)
+            ref = next(d.work.events(kind="DispatchDraft"))["event"]["id"]
+            self.assertEqual(p.stdout.splitlines()[-1], f"{top}/dispatch approve {ref}")
+
+    def test_an_unreadable_journal_names_the_installed_copy_without_exposing_the_error(self):
+        from factory.services.dispatch_installation import journal_reply
+        from types import SimpleNamespace
+        broken = SimpleNamespace(returncode=2, stdout=b"", stderr=b"itl: damaged journal: private detail")
+        with self.assertRaisesRegex(Problem, "protected ITL copy") as err:
+            journal_reply(broken)
+        self.assertNotIn("private detail", str(err.exception))
+        other = SimpleNamespace(returncode=6, stdout=b"", stderr=b"generationMoved")
+        self.assertEqual(journal_reply(other), (6, b"", "generationMoved"))
+
+    def test_checkout_cannot_enable_itself_and_the_switch_has_its_own_generation(self):
+        from factory.services import dispatch_installation as gate
+        from unittest.mock import patch
+        with self.assertRaisesRegex(Problem, "off"):
+            gate.public_pin()
+        with tempfile.TemporaryDirectory() as folder:
+            switch = Path(folder) / "enabled"
+            switch.write_text(key("first") + "\n")
+            with self.assertRaises(Problem):
+                gate.protected(switch)
+            with patch.object(gate, "protected", return_value=switch):
+                first = gate.scope("public")
+                switch.write_text(key("again") + "\n")
+                self.assertNotEqual(first, gate.scope("public"))
+                self.assertNotEqual(gate.scope("other"), gate.scope("public"))
+                switch.unlink()
+                with self.assertRaises(Problem):
+                    gate.scope("public")
+
+    @cost("tool")
+    def test_regular_bundle_is_reproducible_and_cannot_be_enabled_by_environment(self):
+        from factory.dispatch_bundle import build
+        import subprocess
+        import zipfile
+        with tempfile.TemporaryDirectory() as folder:
+            first, other = (Path(folder) / name for name in ("dispatch", "second"))
+            build(first)
+            build(other)
+            self.assertEqual(first.read_bytes(), other.read_bytes())
+            with zipfile.ZipFile(first) as z:
+                self.assertNotIn("trial.json", z.namelist())
+            env = dict(HOME=folder, PATH=folder, ITL_DISPATCH_TRIAL=folder, ITL_DISPATCH_ENABLED="1")
+            p = subprocess.run([first, "inbox"], cwd=folder, env=env, capture_output=True, timeout=4)
+            self.assertEqual(p.returncode, 1)
+            self.assertIn(b"off", p.stderr)
+
+    def test_off_and_wrong_session_start_neither_program(self):
+        from factory.services.dispatch_clients import Programs
+        from factory.services.dispatch_delivery import Notice
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        import uuid
+        scope = key("this trial")
+        actor = dict(client="codex", id=str(uuid.uuid4()))
+        other = dict(client="claude", id=str(uuid.uuid4()))
+        notice = Notice("A", "queue", key("notice"))
+        with patch("factory.services.dispatch_clients.Popen") as launch:
+            for trial in (True, False):
+                d = SimpleNamespace(scope=scope, verifier=SimpleNamespace(rehearsal=trial))
+                for allowed in [None, frozenset(), frozenset({("B", "codex", actor["id"])})]:
+                    clients = Programs(scope, d.verifier, allowed)
+                    with self.assertRaises(Problem):
+                        clients.queue(d, actor, notice)
+                    with self.assertRaises(Problem):
+                        clients.directory(d, "A", other)
+            launch.assert_not_called()
 
     def test_session_name_must_be_unique_and_current(self):
         from factory.services.dispatch_routes import claude_name

@@ -82,22 +82,39 @@ class Dispatch:
     def __init__(self, work, vault, scope, verifier, *, clock=time.time):
         self.work, self.vault, self.scope = work, vault, identity(scope)
         self.verifier, self.clock = verifier, clock
+        self.programs = None
 
     def draft(self, path, author, actor):
         path = Path(path).absolute()
         raw = read_file(path)
-        names = rules.packet(raw)["seats"]
+        packet = rules.packet(raw)
+        names = packet["seats"]
+        fixed = "expires" in packet
+        if fixed or self.programs or not self.verifier.rehearsal:
+            self.expiry(rules.deadline(packet))
         roles, snapshot = roster(self.work, list(dict.fromkeys([author, *names])))
         by, _, who = roles[0]
         require(who == actor and by["role"] == "actions", "only the assigned actions advisor drafts")
+        if self.programs:
+            for seat, _, client in roles:
+                self.programs.check(self, seat["name"], client)
         current = {seat["name"]: seat for seat, _, _ in roles}
         ref = key(["draft", self.scope, uuid.uuid4().hex])
         proposal = rules.freeze(raw, scope=self.scope, occurrence=ref, author=author,
                                 seats=[current[name] for name in names])
         proposal.update(origin=by, path=str(path))
         facts = dict(document=self.vault.save(canonical(proposal)), scope=self.scope, author=by["owner"])
-        self.work.apply(*guards(snapshot), event(actor, "DispatchDraft", ref, facts),
-                        itl.put(slot(ref), "open", 0))
+        changes = [event(actor, "DispatchDraft", ref, facts), itl.put(slot(ref), "open", 0)]
+        if fixed:
+            # One pending terminal line per advisor. Submit and invalidate its predecessor atomically.
+            latest = "dispatch/latest/" + key([self.scope, author])
+            old, generation = self.work.value(latest)
+            changes.append(itl.put(latest, ref, generation))
+            if old and self.work.value(slot(old)) == ("open", 1):
+                previous = self.proposal(old)
+                require(previous["author"] == author, "previous draft belongs to another advisor")
+                changes.append(itl.put(slot(old), "superseded", 1))
+        self.work.apply(*guards(snapshot), *changes)
         return ref
 
     def proposal(self, ref):
@@ -106,19 +123,28 @@ class Dispatch:
         doc = rules.decode(self.vault.read(data["document"]))
         rules.validate_packet(doc["packet"])
         rules.label(doc["author"])
-        require(doc["scope"] == data["scope"] == self.scope and doc["draft"] == ref
+        require(data["scope"] == self.scope, "draft from another activation, ask for a new line")
+        require(doc["scope"] == data["scope"] and doc["draft"] == ref
                 and doc["origin"]["owner"] == data["author"] == pairing.session(entry["actor"]).split("/")[-1],
                 "wrong draft scope or author")
         return doc
 
     def check_source(self, doc, selected):
         ref = doc["draft"]
-        require(self.work.value(slot(ref)) == ("open", 1), "draft is no longer open")
-        raw = read_file(doc["path"])
+        state = self.work.value(slot(ref))
+        require(state[0] != "superseded", "draft replaced, use the newer number")
+        require(state == ("open", 1), "draft is no longer open")
+        try:
+            raw = read_file(doc["path"])
+        except Problem:
+            raise Problem("draft file missing or unreadable, ask for a new line") from None
         require(rules.digest(raw) == doc["source"] and rules.packet(raw) == doc["packet"],
                 "packet changed, submit a new draft")
         names = list(dict.fromkeys([doc["author"], *(t["name"] for t in selected)]))
         entries, snapshot = roster(self.work, names)
+        if self.programs:
+            for seat, _, client in entries:
+                self.programs.check(self, seat["name"], client)
         current = {t["name"]: t for t, _, _ in entries}
         still_current(current[doc["author"]], doc["origin"])
         require(current[doc["author"]]["role"] == "actions", "author changed")
@@ -142,11 +168,13 @@ class Dispatch:
         require(type(expires) is int and now < expires, "approval expired")
         require(expires <= now + MAX_AGE, "expiry exceeds 24 hours")
 
-    def release(self, payload, signature):
+    def release(self, payload, signature, *, fresh=False):
         """One decision per occurrence, even for different edits and concurrent confirmations."""
         manifest = self.verifier.verify(payload, signature)
         ref = identity(manifest["draft"])
         doc = self.proposal(ref)
+        if self.programs or not self.verifier.rehearsal:
+            rules.deadline(doc["packet"])
         rules.verify_selection(doc, manifest)
         actor = itl.service("dispatch-rehearsal") if self.verifier.rehearsal else itl.PERSON
         channel = "rehearsal" if self.verifier.rehearsal else "terminal"
@@ -164,12 +192,14 @@ class Dispatch:
                                       command, actor=actor, inputs=[batch], expect=0),
                             itl.answer(delivery, "pending", states=["recorded"])])
         if self.work.value(slot(ref)) == (batch, 2):
+            require(not fresh, "already approved, reuse the line for status")
             previous = pairing.event(self.work, batch, "DispatchApproval")
             require(previous["data"]["manifest"] == pin, "approval mismatch")
             return batch
         snapshot = self.check_source(doc, manifest["recipients"])
         self.expiry(manifest["expires"])
-        self.work.apply(*guards(snapshot), *changes, id=key(["release", ref, pin]))
+        result = self.work.apply(*guards(snapshot), *changes, id=key(["release", ref, pin]))
+        require(not fresh or not result["repeated"], "already approved, reuse the line for status")
         return batch
 
     def close(self, ref, *, withdraw_by=None):
@@ -185,6 +215,6 @@ class Dispatch:
                 terminal()
             actor = itl.service("dispatch-rehearsal") if self.verifier.rehearsal else itl.PERSON
             reason = "cancelled"
-        require(generation in (1, 2) and selected not in ("withdrawn", "cancelled"), "already closed")
+        require(generation in (1, 2) and selected not in ("withdrawn", "cancelled", "superseded"), "already closed")
         self.work.apply(itl.put(slot(ref), reason, generation),
                         event(actor, "DispatchClosed", key([ref, reason]), dict(draft=ref, reason=reason), ref))
