@@ -97,6 +97,19 @@ executable there as `rg`. The runner exposes that single binary read-only at `/r
 step. Declare `--requires rg` when a search is essential. Submission warns about commands absent from the runner
 environment and preparation records a missing declared prerequisite by name.
 
+Declare `--requires cargo` even when a Python script starts Cargo. For a compiler alone use `--requires rustc`.
+An ordinary job on routed storage starts each step with an empty home. During preparation the runner checks
+for system tools or selects the installed rustup toolchain. The step gets that toolchain read-only and calls
+the binaries directly. If the runner cannot provide the declared Rust tools, preparation stops before any step.
+For Rust tests that also need Java, declare `java` and `javac` as needed. The verification workload can also
+provide `tlc` as `TLA2TOOLS_JAR`.
+
+Cargo unpacks sources and keeps its locks in private step scratch. It can read the runner's public crates.io
+sparse index and downloaded archives read-only. The runner keeps its own `~/.cargo/config.toml`, other registries
+and unpacked sources private. Use `--locked --offline` with a populated cache. Declaring Cargo does not fetch missing crates.
+A job that sets its own `CARGO_HOME` supplies that cache itself. A job with a readiness keeps its declared
+input view and must include the tools and dependencies it needs there.
+
 `--phase`, `--tests`, `--test-reports` and `--expect-failing` describe the steps given on the same command line.
 A job with steps that differ is written as a file ([`schema/job.schema.json`](schema/job.schema.json)) and
 submitted with `--from-file`.

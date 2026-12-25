@@ -181,6 +181,9 @@ Use [the verification workload](../jobs/workloads/verification.py) for TLC. It r
 configured tools JAR even when there is no `tlc` executable on the runner’s path.
 Both [Rust integration tests for TLC](../lib/tests/integration.rs) are ignored by default.
 Without `--ignored`, a filter can select zero runnable tests and Cargo can still exit successfully.
+Keep `--requires cargo` even if a script launches the test. The [runner](../jobs/README.md) checks the Rust
+toolchain and gives an ordinary isolated step a private Cargo home with read-only public downloads.
+The offline test below needs the locked crates on the runner, a JDK and the configured TLC jar.
 
 ```sh
 python3 jobs/pipeline.py submit --dry-run --purpose test --workload verification \
