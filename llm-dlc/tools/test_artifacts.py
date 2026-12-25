@@ -858,6 +858,21 @@ class Reads(Case):
         with self.assertRaises(Unavailable):
             Reader(cache=self.dir / "empty", offline=True).fetch(record["id"], self.dir / "none")
 
+    def test_a_fresh_machine_asks_only_for_what_was_captured_at_the_time_it_names(self):
+        ids = ["20261224T235959Z-0000010000000000", "20261225T000031Z-0000020000000000", "20261225T140000Z-0000030000000000"]
+        with mock.patch.object(artifacts, "new_id", side_effect=ids):
+            for n in range(3):
+                self.archive.capture(self.tree(f"w{n}"), "run-record", f"made-up/{n}", run="r")
+        self.upload()
+        for captured, found in ("20261225", ids[1:]), ("20261225T00", ids[1:2]), ("20261226", []):
+            with mock.patch.object(Reader, "_get_json", autospec=True, side_effect=Reader._get_json) as asked:
+                self.assertEqual([d["id"] for d in self.fresh_reader(captured).find(captured=captured)], found)
+            self.assertEqual(asked.call_count, len(found))
+            self.assertEqual([d["id"] for d in Reader(cache=self.dir / "here", journal=self.archive).find(captured=captured)], found)
+        with contextlib.redirect_stderr(io.StringIO()) as said, self.assertRaises(SystemExit):
+            artifacts.main(["list", "--captured", "2026"])
+        self.assertIn("at least its day", said.getvalue())
+
     def test_a_damaged_or_missing_object_makes_the_occurrence_unavailable_not_wrong(self):
         root, record = self.verified({"big": os.urandom(2 << 20)})
         part = self.archive.db.execute("SELECT * FROM objects WHERE role='part'").fetchone()
@@ -1303,6 +1318,23 @@ class Harness(Case):
             self.assertEqual(argv[1:], [str(default / "llm-dlc" / "tools" / "artifacts.py"), "upload", "--drain", "--stay"])
             self.assertEqual(sorted(k for k in env if k.startswith(("ITL_", "CLAUDE", "CODEX", "MADE_UP"))), [])
             self.assertEqual((env["HOME"], env["PATH"], env["LC_ALL"]), (os.environ["HOME"], os.environ["PATH"], "C.UTF-8"))
+
+    def test_a_service_starts_the_uploader_in_a_unit_of_its_own_and_otherwise_as_everybody_does(self):
+        words = [sys.executable, str(Path(artifacts.__file__).resolve()), "upload", "--drain", "--stay"]
+        with mock.patch("subprocess.Popen") as popen, mock.patch("subprocess.run") as run:
+            run.return_value.returncode = 0
+            self.assertTrue(artifacts.kick(own_unit=True))
+            [argv], how = run.call_args
+            self.assertEqual((argv[:4], argv[argv.index("--") + 1:]), (["systemd-run", "--user", "--quiet", "--collect"], words))
+            self.assertIn("--setenv=ITL_ORIGINALS_HOME", argv)    # a name only: the value stays out of the process list
+            self.assertEqual(how["env"]["ITL_ORIGINALS_HOME"], str(self.dir / "home"))
+            popen.assert_not_called()
+            for run.return_value.returncode, run.side_effect in (1, None), (0, FileNotFoundError("no systemd-run")):
+                self.assertTrue(artifacts.kick(own_unit=True))
+                self.assertEqual(popen.call_args.args[0], words)
+            run.reset_mock()
+            self.assertTrue(artifacts.kick())
+            run.assert_not_called()
 
     def test_the_canarys_probes_are_admitted_by_the_budget_and_measured(self):
         """VF-101 item 4: the probes `attention` names as the way to settle an authorization case went out beside

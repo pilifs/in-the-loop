@@ -12,31 +12,31 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2026-12-25T00:29:08.419Z",
-  "duration_seconds": 272965,
+  "ended": "2026-12-25T00:44:39.707Z",
+  "duration_seconds": 273896,
   "stats": {
     "turns": 97,
-    "api_calls": 2456,
-    "tool_calls": 4051,
+    "api_calls": 2472,
+    "tool_calls": 4074,
     "tool_errors": 62,
     "compactions": 36,
     "peak_context_tokens": 566434,
     "usage": {
-      "input_tokens": 5084,
-      "output_tokens": 5817958,
-      "cache_read_input_tokens": 828120858,
-      "cache_creation_input_tokens": 17360767
+      "input_tokens": 5118,
+      "output_tokens": 5878532,
+      "cache_read_input_tokens": 834308890,
+      "cache_creation_input_tokens": 17449641
     }
   },
   "tools": {
-    "Bash": 3908,
+    "Bash": 3928,
     "Write": 36,
     "Read": 29,
     "Agent": 21,
-    "ToolSearch": 20,
+    "ToolSearch": 21,
+    "TaskStop": 11,
     "WebSearch": 10,
     "SendMessage": 9,
-    "TaskStop": 9,
     "ListAgents": 3,
     "Monitor": 3,
     "mcp__easel__chart": 2,
@@ -585,24 +585,24 @@
     {
       "index": 36,
       "started": "2026-12-25T00:01:26.191Z",
-      "ended": "2026-12-25T00:29:08.419Z",
+      "ended": "2026-12-25T00:44:39.707Z",
       "turns": 4,
-      "api_calls": 29,
+      "api_calls": 45,
       "usage": {
-        "input_tokens": 62,
-        "output_tokens": 89894,
-        "cache_read_input_tokens": 5134887,
-        "cache_creation_input_tokens": 325877
+        "input_tokens": 96,
+        "output_tokens": 150468,
+        "cache_read_input_tokens": 11322919,
+        "cache_creation_input_tokens": 414751
       },
-      "peak_context_tokens": 347428
+      "peak_context_tokens": 436302
     }
   ],
   "log": {
-    "sha256": "440f30e2b33a78705c6a263b45ec2e7acae6a8ab16f53a4f430a1477cd891174",
-    "bytes": 37810592,
-    "lines": 31308,
+    "sha256": "69cb0de850ab32d2f1fbc64edadd93ec86c0b1fae96827e0357f17bddd8258a4",
+    "bytes": 38017990,
+    "lines": 31489,
     "gzip_bytes": null,
-    "cutId": "6333e240a5cbe8e69aa608f29c9507ed1c4b36a6d4052439a1e8385088d5c0ae",
+    "cutId": "9eb800b84558aaf97e40ba1dcd9b9aed484751b5a03722d39dae8b8d6c48b820",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -2345,6 +2345,14 @@
       "summary": "Make the daily backup need less memory",
       "body": "The peak of itl-backup.service rose from 487 to 947 MB in three runs, close to its limit of 1 GB. Most of that is file cache, which the kernel drops at the limit: the backup also succeeded with 440 MB. The programs themselves needed up to 430 MB. Git took 390 of them for the bundle of the writer's refs. With a smaller cache for delta bases it takes about 230, for a bundle of the same size and in the same time.\n\nThe other part grows. itl replay holds a listing of all events in memory, about four bytes for each byte of events, and the largest journal gained 17 MB of events in a day. itl history check finds the same damage in both formats, needs less than half of that memory and takes 0.3 instead of 2 seconds.\n\nMeasured with the real journals and temporary folders as destination, in a unit with the service's limit: the programs now need at most 272 MB, and a limit of 300 MB is enough. The service itself stays as it is. Quick tests: 94 in 7 files, 168 saved cases agree.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "440f30e2b33a78705c6a263b45ec2e7acae6a8ab16f53a4f430a1477cd891174"
+    },
+    {
+      "change_id": "otuzsluyslrpxywqkmzwkssvzrqtmtql",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Copy the daily backup of itl's journals to the private archive",
+      "body": "Both copies of the daily backup lie on disks of one virtual machine. After each run the newest good copy is now sealed in the private archive as well, as the restricted kind itl-backup. A copy marked .problem never is. If sealing fails, the backup still counts as good and the next run comes back to it.\n\nThe archive's uploader sends it from a systemd unit of its own. A process that a service starts itself counts towards the service's limits and is stopped with it. In a trial, a copy whose uploader was started that way never left the machine.\n\nfactory now warns if the archive has given back no copy of the last two days unchanged. One that is only sealed doesn't count. It also warns if the copies on this machine are gone although the archive has one.\n\nSo far nobody could read restricted bytes back. A person can now fetch an itl-backup, and only that kind, in their own terminal. An agent's session is refused. On a new machine, artifacts.py list --captured 20261226T00 finds it without reading the record of all 71,000 occurrences.\n\nTried with folders in place of the store, also as a whole service with the settings of itl-backup.service and copied journals: it needed 270 MB of memory, and the store had the same bytes, verified, a moment later. Nothing went to the real archive. Quick tests: 1,476 in 172 files, 168 saved cases agree.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "69cb0de850ab32d2f1fbc64edadd93ec86c0b1fae96827e0357f17bddd8258a4"
     }
   ],
   "logs": {
@@ -3533,6 +3541,15 @@
       "lines": 31308,
       "gzip_bytes": null,
       "cutId": "6333e240a5cbe8e69aa608f29c9507ed1c4b36a6d4052439a1e8385088d5c0ae",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "69cb0de850ab32d2f1fbc64edadd93ec86c0b1fae96827e0357f17bddd8258a4": {
+      "url": null,
+      "bytes": 38017990,
+      "lines": 31489,
+      "gzip_bytes": null,
+      "cutId": "9eb800b84558aaf97e40ba1dcd9b9aed484751b5a03722d39dae8b8d6c48b820",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }
