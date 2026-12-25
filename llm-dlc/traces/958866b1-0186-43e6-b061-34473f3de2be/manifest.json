@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T16:35:05.231Z",
-  "ended": "2026-12-25T22:41:18.096Z",
-  "duration_seconds": 108373,
+  "ended": "2026-12-25T23:19:25.573Z",
+  "duration_seconds": 110660,
   "stats": {
-    "turns": 137,
-    "api_calls": 629,
-    "tool_calls": 1256,
+    "turns": 140,
+    "api_calls": 648,
+    "tool_calls": 1283,
     "tool_errors": 15,
     "compactions": 9,
     "peak_context_tokens": 565214,
     "usage": {
-      "input_tokens": 1506,
-      "output_tokens": 1141769,
-      "cache_read_input_tokens": 193204992,
-      "cache_creation_input_tokens": 5290291
+      "input_tokens": 1550,
+      "output_tokens": 1173787,
+      "cache_read_input_tokens": 201336574,
+      "cache_creation_input_tokens": 5366890
     }
   },
   "tools": {
-    "Bash": 1243,
+    "Bash": 1270,
     "TaskStop": 4,
     "ToolSearch": 4,
     "Read": 3,
@@ -169,24 +169,24 @@
     {
       "index": 9,
       "started": "2026-12-25T20:52:50.533Z",
-      "ended": "2026-12-25T22:41:18.096Z",
-      "turns": 8,
-      "api_calls": 46,
+      "ended": "2026-12-25T23:19:25.573Z",
+      "turns": 11,
+      "api_calls": 65,
       "usage": {
-        "input_tokens": 110,
-        "output_tokens": 89096,
-        "cache_read_input_tokens": 11016907,
-        "cache_creation_input_tokens": 360236
+        "input_tokens": 154,
+        "output_tokens": 121114,
+        "cache_read_input_tokens": 19148489,
+        "cache_creation_input_tokens": 436835
       },
-      "peak_context_tokens": 382267
+      "peak_context_tokens": 458866
     }
   ],
   "log": {
-    "sha256": "1183131206c17692e1363996693b1590d981c82978e9f99ea366693edda07b69",
-    "bytes": 12891844,
-    "lines": 9574,
+    "sha256": "6fda94481aa6dbbd5600fcae2ee57caedb5040daa06cdae9573363c3b616a3ed",
+    "bytes": 13153372,
+    "lines": 9798,
     "gzip_bytes": null,
-    "cutId": "baa236ce6e22e1aeae76c4440bc0e12738258f4028039392269af72b10d33393",
+    "cutId": "6207de8eea3f75cacfd7a625b70e5b17d566a3b3309826e8e9ffda34ceb60768",
     "generation": 1,
     "stream": "958866b1-0186-43e6-b061-34473f3de2be"
   },
@@ -743,6 +743,14 @@
       "summary": "Say how to treat a message from the user through Pairs",
       "body": "The user can soon approve messages to several agents at once with the dispatcher (round jet-6, part 1, 153e5904fbbf). An agent then sees a notice with a delivery ID. The new section in CLAUDE.md says that the notice has no authority, that the agent reads the message itself with the installed program, and that only what this program prints counts as the user's instruction. It also names what such a message can never allow: a landing, a push, a publication, a change of permissions or an exception from a hold or a review.\n\nThe text is JET's corrected version, tried in a round with real models in throwaway windows. It knows the approval in main:18's chat and the frozen copies of pages, which the earlier proposal didn't.\n\nThe program isn't installed yet and real sending is off. Until the user switches it on, there are no such notices, and the command in the section doesn't exist.\n\nOnly this text changes. Checked with the guide links (none unresolved) and the quick tests (9 of 9 targets, 200 replays). The slower tests haven't run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "1183131206c17692e1363996693b1590d981c82978e9f99ea366693edda07b69"
+    },
+    {
+      "change_id": "urxptmlxozxvltortzvsuskrtwwoxxlz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name the fault records in six more tests that guard them",
+      "body": "The check of 5b8648b53aef wants a test and the record of the fault it guards against to name each other. Three records of 41c34c4d6f4a and 91cff33429ce come from branches that started before that check, so the quick tests refused to start on the merged line. Each of the six tests now has its \"guards: ID\" line. Nothing in what the tests do has changed.\n\nVerified on the merged line in a separate workspace: 190 of 190 quick tests and 207 replays. The slower tests haven't run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "6fda94481aa6dbbd5600fcae2ee57caedb5040daa06cdae9573363c3b616a3ed"
     }
   ],
   "logs": {
@@ -1184,6 +1192,15 @@
       "lines": 9574,
       "gzip_bytes": null,
       "cutId": "baa236ce6e22e1aeae76c4440bc0e12738258f4028039392269af72b10d33393",
+      "stream": "958866b1-0186-43e6-b061-34473f3de2be",
+      "generation": 1
+    },
+    "6fda94481aa6dbbd5600fcae2ee57caedb5040daa06cdae9573363c3b616a3ed": {
+      "url": null,
+      "bytes": 13153372,
+      "lines": 9798,
+      "gzip_bytes": null,
+      "cutId": "6207de8eea3f75cacfd7a625b70e5b17d566a3b3309826e8e9ffda34ceb60768",
       "stream": "958866b1-0186-43e6-b061-34473f3de2be",
       "generation": 1
     }

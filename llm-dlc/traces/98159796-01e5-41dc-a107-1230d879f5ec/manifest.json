@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2026-12-25T22:58:35.489Z",
-  "duration_seconds": 353932,
+  "ended": "2026-12-25T23:10:07.479Z",
+  "duration_seconds": 354624,
   "stats": {
-    "turns": 123,
-    "api_calls": 3277,
-    "tool_calls": 5164,
+    "turns": 124,
+    "api_calls": 3305,
+    "tool_calls": 5198,
     "tool_errors": 70,
     "compactions": 45,
     "peak_context_tokens": 566885,
     "usage": {
-      "input_tokens": 6770,
-      "output_tokens": 7473991,
-      "cache_read_input_tokens": 1113410379,
-      "cache_creation_input_tokens": 22869845
+      "input_tokens": 6828,
+      "output_tokens": 7510318,
+      "cache_read_input_tokens": 1121264441,
+      "cache_creation_input_tokens": 22930739
     }
   },
   "tools": {
-    "Bash": 5008,
+    "Bash": 5042,
     "Write": 39,
     "Read": 31,
     "ToolSearch": 23,
@@ -714,24 +714,24 @@
     {
       "index": 45,
       "started": "2026-12-25T22:46:24.140Z",
-      "ended": "2026-12-25T22:58:35.489Z",
-      "turns": 1,
-      "api_calls": 32,
+      "ended": "2026-12-25T23:10:07.479Z",
+      "turns": 2,
+      "api_calls": 60,
       "usage": {
-        "input_tokens": 66,
-        "output_tokens": 59118,
-        "cache_read_input_tokens": 6183695,
-        "cache_creation_input_tokens": 228887
+        "input_tokens": 124,
+        "output_tokens": 95445,
+        "cache_read_input_tokens": 14037757,
+        "cache_creation_input_tokens": 289781
       },
-      "peak_context_tokens": 250438
+      "peak_context_tokens": 311332
     }
   ],
   "log": {
-    "sha256": "1f0e1f76265a093eabae602f2b98972901eb64779ea82dda95d85f71a95a07e6",
-    "bytes": 47810400,
-    "lines": 39918,
+    "sha256": "0ae1ad03cc6a5c9421b000e36c248bf9a7c051d578a0f372b0321594c74310e5",
+    "bytes": 48025285,
+    "lines": 40186,
     "gzip_bytes": null,
-    "cutId": "9e20ed11ad1352049aace452095b8c390b76004dd2acae7e04710f61a7849a16",
+    "cutId": "70087ba1bb43566a8916635e63623716cda0899fe7b9c997e85dbca79993b5ba",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -2962,6 +2962,14 @@
       "summary": "Name the fault records in the six tests that guard them",
       "body": "The check of 5b8648b53aef wants a test and the record of the fault it guards against to name each other. Six records of 3578f752e5d3 and 153e5904fbbf were written before that check existed, so the quick tests refused to start on the merged line. Each of the six tests now has its \"# guards: ID\" line. Nothing in what the tests do has changed.\n\nVerified on the merged line in a separate workspace: 194 of 194 quick tests and 207 replays. The slower tests haven't run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "1f0e1f76265a093eabae602f2b98972901eb64779ea82dda95d85f71a95a07e6"
+    },
+    {
+      "change_id": "urxptmlxozxvltortzvsuskrtwwoxxlz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name the fault records in six more tests that guard them",
+      "body": "The check of 5b8648b53aef wants a test and the record of the fault it guards against to name each other. Three records of 41c34c4d6f4a and 91cff33429ce come from branches that started before that check, so the quick tests refused to start on the merged line. Each of the six tests now has its \"guards: ID\" line. Nothing in what the tests do has changed.\n\nVerified on the merged line in a separate workspace: 190 of 190 quick tests and 207 replays. The slower tests haven't run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "0ae1ad03cc6a5c9421b000e36c248bf9a7c051d578a0f372b0321594c74310e5"
     }
   ],
   "logs": {
@@ -4654,6 +4662,15 @@
       "lines": 39918,
       "gzip_bytes": null,
       "cutId": "9e20ed11ad1352049aace452095b8c390b76004dd2acae7e04710f61a7849a16",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "0ae1ad03cc6a5c9421b000e36c248bf9a7c051d578a0f372b0321594c74310e5": {
+      "url": null,
+      "bytes": 48025285,
+      "lines": 40186,
+      "gzip_bytes": null,
+      "cutId": "70087ba1bb43566a8916635e63623716cda0899fe7b9c997e85dbca79993b5ba",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }

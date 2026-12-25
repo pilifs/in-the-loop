@@ -12,26 +12,26 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-09T22:57:09Z",
-  "ended": "2026-12-25T22:50:49Z",
-  "duration_seconds": 1382020,
+  "ended": "2026-12-25T23:19:19Z",
+  "duration_seconds": 1383730,
   "stats": {
     "turns": 72,
-    "api_calls": 4052,
-    "tool_calls": 10848,
+    "api_calls": 4060,
+    "tool_calls": 10896,
     "tool_errors": 199,
     "compactions": 56,
     "peak_context_tokens": 513739,
     "usage": {
-      "input_tokens": 46145777,
-      "output_tokens": 8955910,
-      "cache_read_input_tokens": 1103343968,
+      "input_tokens": 46232025,
+      "output_tokens": 8993614,
+      "cache_read_input_tokens": 1104828988,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 7848,
-    "Read": 1836,
-    "Edit": 936,
+    "Bash": 7893,
+    "Read": 1837,
+    "Edit": 938,
     "manage_task": 83,
     "update_steps": 74,
     "Write": 40,
@@ -1027,24 +1027,24 @@
     {
       "index": 56,
       "started": "2026-12-25T22:39:23Z",
-      "ended": "2026-12-25T22:50:49Z",
+      "ended": "2026-12-25T23:19:19Z",
       "turns": 0,
-      "api_calls": 9,
+      "api_calls": 17,
       "usage": {
-        "input_tokens": 156264,
-        "output_tokens": 27212,
-        "cache_read_input_tokens": 836784,
+        "input_tokens": 242512,
+        "output_tokens": 64916,
+        "cache_read_input_tokens": 2321804,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 152160
+      "peak_context_tokens": 232257
     }
   ],
   "log": {
-    "sha256": "dbd48edf4bca6a2863f23309f799e2cfeff38e2283f75bcc258069660f96c0bc",
-    "bytes": 79443344,
-    "lines": 15872,
+    "sha256": "285f35327bfe7e4b5f828e8e8c7c6b0361a57ce31450a114d8a407872d696962",
+    "bytes": 79735211,
+    "lines": 15931,
     "gzip_bytes": null,
-    "cutId": "146632d752981d03ffec04ea131854b6dc1a6d8b62f11362d027256ab82df5ac",
+    "cutId": "8cbb243a05f860c1676d1baa31d0ec4645a9dd75efd6879c064b171d8fcb6099",
     "generation": 1,
     "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176"
   },
@@ -5856,6 +5856,14 @@
       "summary": "Name the fault records in the six tests that guard them",
       "body": "The check of 5b8648b53aef wants a test and the record of the fault it guards against to name each other. Six records of 3578f752e5d3 and 153e5904fbbf were written before that check existed, so the quick tests refused to start on the merged line. Each of the six tests now has its \"# guards: ID\" line. Nothing in what the tests do has changed.\n\nVerified on the merged line in a separate workspace: 194 of 194 quick tests and 207 replays. The slower tests haven't run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "dbd48edf4bca6a2863f23309f799e2cfeff38e2283f75bcc258069660f96c0bc"
+    },
+    {
+      "change_id": "urxptmlxozxvltortzvsuskrtwwoxxlz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name the fault records in six more tests that guard them",
+      "body": "The check of 5b8648b53aef wants a test and the record of the fault it guards against to name each other. Three records of 41c34c4d6f4a and 91cff33429ce come from branches that started before that check, so the quick tests refused to start on the merged line. Each of the six tests now has its \"guards: ID\" line. Nothing in what the tests do has changed.\n\nVerified on the merged line in a separate workspace: 190 of 190 quick tests and 207 replays. The slower tests haven't run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "285f35327bfe7e4b5f828e8e8c7c6b0361a57ce31450a114d8a407872d696962"
     }
   ],
   "logs": {
@@ -8625,6 +8633,15 @@
       "lines": 15872,
       "gzip_bytes": null,
       "cutId": "146632d752981d03ffec04ea131854b6dc1a6d8b62f11362d027256ab82df5ac",
+      "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176",
+      "generation": 1
+    },
+    "285f35327bfe7e4b5f828e8e8c7c6b0361a57ce31450a114d8a407872d696962": {
+      "url": null,
+      "bytes": 79735211,
+      "lines": 15931,
+      "gzip_bytes": null,
+      "cutId": "8cbb243a05f860c1676d1baa31d0ec4645a9dd75efd6879c064b171d8fcb6099",
       "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176",
       "generation": 1
     }

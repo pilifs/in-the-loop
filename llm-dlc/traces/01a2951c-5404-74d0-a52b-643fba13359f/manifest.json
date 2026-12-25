@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-20T20:20:02.422Z",
-  "ended": "2026-12-25T19:53:56.558Z",
-  "duration_seconds": 430434,
+  "ended": "2026-12-25T23:18:22.282Z",
+  "duration_seconds": 442700,
   "stats": {
-    "turns": 96,
-    "api_calls": 6462,
-    "tool_calls": 11922,
-    "tool_errors": 134,
-    "compactions": 21,
+    "turns": 99,
+    "api_calls": 6655,
+    "tool_calls": 12382,
+    "tool_errors": 139,
+    "compactions": 22,
     "peak_context_tokens": 550518,
     "usage": {
-      "input_tokens": 12514944,
-      "output_tokens": 2435513,
-      "cache_read_input_tokens": 1843121979,
+      "input_tokens": 12797327,
+      "output_tokens": 2499391,
+      "cache_read_input_tokens": 1885448317,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 5963,
-    "Bash": 5638,
+    "exec": 6152,
+    "Bash": 5909,
     "apply_patch": 91,
     "followup_task": 65,
     "sleep": 46,
@@ -429,24 +429,38 @@
     {
       "index": 21,
       "started": "2026-12-25T17:07:11.178Z",
-      "ended": "2026-12-25T19:53:56.558Z",
-      "turns": 3,
-      "api_calls": 477,
+      "ended": "2026-12-25T22:00:58.353Z",
+      "turns": 4,
+      "api_calls": 512,
       "usage": {
-        "input_tokens": 692649,
-        "output_tokens": 160233,
-        "cache_read_input_tokens": 139654908,
+        "input_tokens": 742226,
+        "output_tokens": 177259,
+        "cache_read_input_tokens": 158092053,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 499531
+      "peak_context_tokens": 548999
+    },
+    {
+      "index": 22,
+      "started": "2026-12-25T22:00:58.367Z",
+      "ended": "2026-12-25T23:18:22.282Z",
+      "turns": 2,
+      "api_calls": 158,
+      "usage": {
+        "input_tokens": 232806,
+        "output_tokens": 46852,
+        "cache_read_input_tokens": 23889193,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 235798
     }
   ],
   "log": {
-    "sha256": "5ac6769f15bdb4e47794c22a354b84792612b7744414919e717e1c9392c27405",
-    "bytes": 84011473,
-    "lines": 51351,
+    "sha256": "e6209f7a075966513790947ffba9a1ad7b09fbc231fd8227791a39368efac728",
+    "bytes": 86368260,
+    "lines": 53023,
     "gzip_bytes": null,
-    "cutId": "445a1a28ceb5c2ae1f5b39144f55f5ecf177cc67557adb7e3d592e01b1da64d5",
+    "cutId": "298f2afb3f27fa32fbf0a4338adc87a34b0b406c461261782681f7d836067589",
     "generation": 1,
     "stream": "01a2951c-5404-74d0-a52b-643fba13359f"
   },
@@ -2115,6 +2129,14 @@
       "summary": "Job results · 2 passed",
       "body": "Outputs applied for 1 of the 2 job(s); 1 declared or produced none. 20261225-194501-check-the-interpreter-against-java-and-r-fb2e1f03f5cf: passed: 11 passed step(s) in 9m32s, peak 3.1 GiB (estimated 10m00s, 6.0 GiB); signals: cargo:tests×1 20261225-194503-repeat-the-ten-java-cases-with-the-repla-860c14b9898a: passed: 1 passed step(s) in 1m51s, peak 76.8 MiB (estimated 4m00s, 3.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
       "log_sha256": "5ac6769f15bdb4e47794c22a354b84792612b7744414919e717e1c9392c27405"
+    },
+    {
+      "change_id": "urxptmlxozxvltortzvsuskrtwwoxxlz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name the fault records in six more tests that guard them",
+      "body": "The check of 5b8648b53aef wants a test and the record of the fault it guards against to name each other. Three records of 41c34c4d6f4a and 91cff33429ce come from branches that started before that check, so the quick tests refused to start on the merged line. Each of the six tests now has its \"guards: ID\" line. Nothing in what the tests do has changed.\n\nVerified on the merged line in a separate workspace: 190 of 190 quick tests and 207 replays. The slower tests haven't run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "e6209f7a075966513790947ffba9a1ad7b09fbc231fd8227791a39368efac728"
     }
   ],
   "logs": {
@@ -3816,6 +3838,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "69f1162c27f625ed9d3725e580a75d9727442c19c83d38d6abfc5bf5bf36e201",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "e6209f7a075966513790947ffba9a1ad7b09fbc231fd8227791a39368efac728": {
+      "url": null,
+      "bytes": 86368260,
+      "lines": 53023,
+      "gzip_bytes": null,
+      "cutId": "298f2afb3f27fa32fbf0a4338adc87a34b0b406c461261782681f7d836067589",
       "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
       "generation": 1
     }

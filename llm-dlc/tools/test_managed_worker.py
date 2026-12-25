@@ -434,6 +434,7 @@ class Managed(unittest.TestCase):
         confirmed = True
         handler(signal.SIGINT, None)
 
+    # guards: esc-ea78203e17474a798b19df49d3ccd18b
     def test_host_reuses_only_the_exact_terminal_failure_receipt(self):
         args = ["run", "--client", "opencode", "--session", self.sid, "--cwd", str(self.cwd), *self.plan]
         attempts = []

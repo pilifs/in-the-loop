@@ -2,6 +2,7 @@
 use serde_json::Value;
 use std::process::Command;
 
+// guards: esc-7c97847ac4bc405a991e08d6990f386a
 #[test]
 fn appendable_dispatch_and_unicode_linebreak_split_match_the_jvm() {
     jvmcontract::tool_tier!();

@@ -12,28 +12,28 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-25T00:41:15.726Z",
-  "ended": "2026-12-25T22:05:37.258Z",
-  "duration_seconds": 77062,
+  "ended": "2026-12-25T23:19:33.929Z",
+  "duration_seconds": 81498,
   "stats": {
-    "turns": 12,
-    "api_calls": 1125,
-    "tool_calls": 1837,
-    "tool_errors": 25,
-    "compactions": 2,
-    "peak_context_tokens": 548331,
+    "turns": 13,
+    "api_calls": 1298,
+    "tool_calls": 2137,
+    "tool_errors": 33,
+    "compactions": 3,
+    "peak_context_tokens": 549718,
     "usage": {
-      "input_tokens": 1581035,
-      "output_tokens": 342768,
-      "cache_read_input_tokens": 338096744,
+      "input_tokens": 1757958,
+      "output_tokens": 394516,
+      "cache_read_input_tokens": 402433739,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 847,
-    "Bash": 798,
-    "wait": 76,
+    "exec": 988,
+    "Bash": 931,
+    "wait": 99,
     "send_message": 63,
-    "followup_task": 39,
+    "followup_task": 42,
     "send_message_to_user_async": 5,
     "sleep": 4,
     "spawn_agent": 3,
@@ -72,24 +72,38 @@
     {
       "index": 2,
       "started": "2026-12-25T18:17:05.728Z",
-      "ended": "2026-12-25T22:05:37.258Z",
-      "turns": 2,
-      "api_calls": 299,
+      "ended": "2026-12-25T23:09:36.487Z",
+      "turns": 3,
+      "api_calls": 425,
       "usage": {
-        "input_tokens": 470924,
-        "output_tokens": 99260,
-        "cache_read_input_tokens": 69593253,
+        "input_tokens": 590096,
+        "output_tokens": 143652,
+        "cache_read_input_tokens": 131785795,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 436325
+      "peak_context_tokens": 549718
+    },
+    {
+      "index": 3,
+      "started": "2026-12-25T23:09:36.532Z",
+      "ended": "2026-12-25T23:19:33.929Z",
+      "turns": 0,
+      "api_calls": 47,
+      "usage": {
+        "input_tokens": 57751,
+        "output_tokens": 7356,
+        "cache_read_input_tokens": 2144453,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 62520
     }
   ],
   "log": {
-    "sha256": "5ba814d81478e33aa771b399d4ca0a5669f09a198f59df3857d5e8af9689ba3d",
-    "bytes": 12833820,
-    "lines": 8814,
+    "sha256": "45f81be4d5bc422186f91a5276e53ab27bd8edf5716eba0cbf33ac015578c1a9",
+    "bytes": 14272765,
+    "lines": 10148,
     "gzip_bytes": null,
-    "cutId": "4aebaebb78c225f3270cfae2e8547126774a9c65c93a9cd06ac82328d44c3218",
+    "cutId": "1521a4da2b0bede20787da1039b43be719cc991864f4eee52e53838308b2a8a7",
     "generation": 1,
     "stream": "01a2aa9f-e107-74b2-ab0a-99cace6d752d"
   },
@@ -294,6 +308,14 @@
       "summary": "Verify journal copies one group at a time",
       "body": "Run the standard rule over a compact record of first deliveries and applied causes. Verify both the head and byte boundary before checking unique payloads. Build the payload location table once, limit concurrent inflation of packed blocks and retain the independent pack and live row checks.\n\nOn the same 300,000-event synthetic packed copy, peak RSS fell from 219,752 to 54,324 KiB. Both the copy and row checks passed with a 128 MiB limit. The old and new binaries agreed on 21 intact and damaged examples. See llm-dlc/loops/sha-7-results.md for setup and limits.\n\nFour focused unit checks passed. Quick run be4761b77f4d4cdc98d85da9f655c139 passed with a verified retry of the independent simulator shutdown test. All 199 saved replays agreed.",
       "log_sha256": "5ba814d81478e33aa771b399d4ca0a5669f09a198f59df3857d5e8af9689ba3d"
+    },
+    {
+      "change_id": "urxptmlxozxvltortzvsuskrtwwoxxlz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name the fault records in six more tests that guard them",
+      "body": "The check of 5b8648b53aef wants a test and the record of the fault it guards against to name each other. Three records of 41c34c4d6f4a and 91cff33429ce come from branches that started before that check, so the quick tests refused to start on the merged line. Each of the six tests now has its \"guards: ID\" line. Nothing in what the tests do has changed.\n\nVerified on the merged line in a separate workspace: 190 of 190 quick tests and 207 replays. The slower tests haven't run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "45f81be4d5bc422186f91a5276e53ab27bd8edf5716eba0cbf33ac015578c1a9"
     }
   ],
   "logs": {
@@ -492,6 +514,15 @@
       "lines": 8814,
       "gzip_bytes": null,
       "cutId": "4aebaebb78c225f3270cfae2e8547126774a9c65c93a9cd06ac82328d44c3218",
+      "stream": "01a2aa9f-e107-74b2-ab0a-99cace6d752d",
+      "generation": 1
+    },
+    "45f81be4d5bc422186f91a5276e53ab27bd8edf5716eba0cbf33ac015578c1a9": {
+      "url": null,
+      "bytes": 14272765,
+      "lines": 10148,
+      "gzip_bytes": null,
+      "cutId": "1521a4da2b0bede20787da1039b43be719cc991864f4eee52e53838308b2a8a7",
       "stream": "01a2aa9f-e107-74b2-ab0a-99cace6d752d",
       "generation": 1
     }

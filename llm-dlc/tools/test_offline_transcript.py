@@ -918,6 +918,7 @@ class Conversation(unittest.TestCase):
         self.fault = None
         self.operation("prompt", "after summary")
 
+    # guards: esc-9d66ef9c7d87491fa16471ba3343b4ce
     def test_pi_compact_response_can_follow_abort_or_precede_it(self):
         self.initialize("pi")
         self.operation("prompt", "first")
@@ -987,12 +988,15 @@ class Conversation(unittest.TestCase):
         self.operation("prompt", "second")
         self.assertEqual(self.inspect()["phase"], "settled")
 
+    # guards: esc-ea78203e17474a798b19df49d3ccd18b
     def test_opencode_takes_back_an_intent_that_was_never_sent(self):
         self.unsent_request("opencode")
 
+    # guards: esc-ea78203e17474a798b19df49d3ccd18b
     def test_pi_takes_back_an_intent_that_was_never_sent(self):
         self.unsent_request("pi")
 
+    # guards: esc-9d66ef9c7d87491fa16471ba3343b4ce
     def test_a_stop_does_not_rename_a_compaction_that_pi_had_refused(self):
         self.initialize("pi")
         self.operation("prompt", "first")
