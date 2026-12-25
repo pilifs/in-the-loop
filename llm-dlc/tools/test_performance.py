@@ -1993,6 +1993,8 @@ class Incremental(SyncFixture):
                  for i in range(302)}
         spans["s30"] = spans["s300"]  # the old substring query matches s300 too
         with self._fixed_history():
+            index = sync.commit_index()
+            self.assertIsNotNone(index)
             with mock.patch.object(sync, "jj", wraps=sync.jj) as commands:
                 wanted = self._reference_changes(spans)
                 self.assertEqual(commands.call_count, 3)
@@ -2009,11 +2011,16 @@ class Incremental(SyncFixture):
                 self.assertNotIn(blank, dates)
                 self.assertEqual(trailers, {earlier} if sid in ("s30", "s300") else set())
                 self.assertEqual(wanted[sid], dates | trailers, sid)
+                with mock.patch.object(sync, "load_manifest", return_value=m):
+                    state = sync.session_state(self.src / f"{sid}.jsonl", "ended", False, index)
+                self.assertLessEqual(dates | trailers, {row[0] for row in state["commits"]}, sid)
             for sid, span in spans.items():
                 expected = {start, work} if span["started"] == stamp(1) else {work, end}
                 if sid in ("s30", "s300"):
                     expected.add(earlier)
                 self.assertEqual(wanted[sid], expected, sid)
+                selected = sync.trace_store.session_commits(index, span, False, f"{sync.TRAILER}: {sid}")
+                self.assertLessEqual(wanted[sid], {row[0] for row in selected}, sid)
 
 
 class RunningSession(SyncFixture):
