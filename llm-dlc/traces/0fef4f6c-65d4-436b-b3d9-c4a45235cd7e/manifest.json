@@ -12,29 +12,29 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2026-12-25T16:24:28.010Z",
-  "duration_seconds": 203262,
+  "ended": "2026-12-25T16:55:20.830Z",
+  "duration_seconds": 205115,
   "stats": {
-    "turns": 53,
-    "api_calls": 1165,
-    "tool_calls": 1598,
+    "turns": 56,
+    "api_calls": 1190,
+    "tool_calls": 1633,
     "tool_errors": 27,
     "compactions": 11,
     "peak_context_tokens": 567004,
     "usage": {
-      "input_tokens": 2428,
-      "output_tokens": 1811177,
-      "cache_read_input_tokens": 376822963,
-      "cache_creation_input_tokens": 6544356
+      "input_tokens": 2486,
+      "output_tokens": 1852642,
+      "cache_read_input_tokens": 382468865,
+      "cache_creation_input_tokens": 6658162
     }
   },
   "tools": {
-    "Bash": 1564,
+    "Bash": 1598,
     "TaskStop": 12,
     "ToolSearch": 8,
+    "Skill": 4,
     "Write": 4,
     "ListAgents": 3,
-    "Skill": 3,
     "SendMessage": 2,
     "AskUserQuestion": 1,
     "Read": 1
@@ -203,24 +203,24 @@
     {
       "index": 11,
       "started": "2026-12-25T15:23:13.030Z",
-      "ended": "2026-12-25T16:24:28.010Z",
-      "turns": 1,
-      "api_calls": 27,
+      "ended": "2026-12-25T16:55:20.830Z",
+      "turns": 4,
+      "api_calls": 52,
       "usage": {
-        "input_tokens": 54,
-        "output_tokens": 37200,
-        "cache_read_input_tokens": 3764870,
-        "cache_creation_input_tokens": 167799
+        "input_tokens": 112,
+        "output_tokens": 78665,
+        "cache_read_input_tokens": 9410772,
+        "cache_creation_input_tokens": 281605
       },
-      "peak_context_tokens": 189350
+      "peak_context_tokens": 303156
     }
   ],
   "log": {
-    "sha256": "087a21d3f73ab52b1144cf95b73093d910b8940bc2643b78cd4a2183bf9faa8c",
-    "bytes": 13511268,
-    "lines": 12597,
+    "sha256": "7d158c1740213b83ace149d85ef35fe0b0a3b6ccdbb5571cb076cfca265c3eba",
+    "bytes": 13844460,
+    "lines": 12858,
     "gzip_bytes": null,
-    "cutId": "13c9eb550c95d701a2d7a29036c66ccea49ee0b1a635bb7c7c576ef36ac6a7fb",
+    "cutId": "8b25c6a2147d48778718d645d3b5e32877f5ee90c31719b20a66e18267a7076b",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -937,6 +937,14 @@
       "summary": "Recover trimmed folders from any backup with one command",
       "body": "The guide's recovery fetched the writer's line by name. A backup made while the line equals develop has no such ref, so the command failed, although the backup still held the replaced commits that a folder may need. One command now fetches whatever writer refs the backup has, into refs of their own, and the guide says how to check for the commit in a folder's note.\n\nThe estimate said that GitHub would get the commit of every trimmed folder that relies on this machine. A replaced commit never goes there. The two groups now have words of their own, and a note without a commit is listed instead of ending the estimate. la-r found all of this in review.\n\nVerified with made-up bundles of both kinds, the extended quick test, the quick tests and replays that the series reaches, lint and the guide links. The tool's own slower test hasn't run on this commit.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "087a21d3f73ab52b1144cf95b73093d910b8940bc2643b78cd4a2183bf9faa8c"
+    },
+    {
+      "change_id": "rkrrmrlwnmolonqmlokpzowqxvmqxlnz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep a workspace whose owner can't be established",
+      "body": "prune_workspaces.py offered a workspace for deletion whenever the brief queue named no owner for it. A queue that is damaged, unreadable or behind a broken link named none either, and neither did a live entry whose run record is damaged or missing. These cases now have an answer of their own: the owner can't be established. Such a record doesn't say which workspace it was about, so every workspace is kept, out of the byte counts, the safe count and both printed commands. Owners that can still be read are named. Shapes that used to crash the audit give the same answer.\n\nAfter the person's confirmation only running processes were checked again. Now the unfinished loop and the queue are read again too, before a workspace's recording is saved and right before the workspace is forgotten and removed. No lock is held, and the help says what that leaves open.\n\nVerified with quick tests on made-up workspaces, where everything that forgets or deletes is replaced and counted. They fail on the old code. On today's queue both versions find the same owners. The slower tests with real jj repositories haven't been judged on this commit.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "7d158c1740213b83ace149d85ef35fe0b0a3b6ccdbb5571cb076cfca265c3eba"
     }
   ],
   "logs": {
@@ -1693,6 +1701,15 @@
       "lines": 12597,
       "gzip_bytes": null,
       "cutId": "13c9eb550c95d701a2d7a29036c66ccea49ee0b1a635bb7c7c576ef36ac6a7fb",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "7d158c1740213b83ace149d85ef35fe0b0a3b6ccdbb5571cb076cfca265c3eba": {
+      "url": null,
+      "bytes": 13844460,
+      "lines": 12858,
+      "gzip_bytes": null,
+      "cutId": "8b25c6a2147d48778718d645d3b5e32877f5ee90c31719b20a66e18267a7076b",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }
