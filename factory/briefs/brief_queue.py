@@ -73,7 +73,8 @@ Commands (python3 llm-dlc/tools/brief_queue.py COMMAND ...):
         the clean workspace once, mirror `## Review & Fixer Notes` back to the external brief if one exists,
         checkpoint develop, clear what is safe to clear, and go on to the next brief. A run that has stopped is taken
         as finished only with --finished: one stopped to wait on its jobs is continued with `single_run.py jobs` and
-        `start`, not handed over. While several briefs are at work, name the RUN. A brief that cannot go on stops no
+        `start`, not handed over. `scratch` in the report names work that an ended run has only in its scratch, and stops
+        nothing. While several briefs are at work, name the RUN. A brief that cannot go on stops no
         other one, and the report has the other briefs under `others`. It never promotes `main` and never runs the
         default tests: both are the user's to decide, and it says so when a brief is done. A domain start that
         continues a session measures its context first (the settings `handover` and `handoverCompactAt`). On a line
@@ -159,6 +160,7 @@ from factory.briefs import queue_dispatch
 import queue_lock as locks
 from factory.briefs import queue_order
 from factory.briefs import queue_state
+from factory.briefs import scratch_copy
 from factory.briefs import session_record
 from factory.briefs import single_run
 
@@ -1236,6 +1238,16 @@ def launch_review(root, authority, run, *args):
         return run_tool(root, "review", run, *args)
 
 
+def ended_run(root: Path, run: str, advice: str) -> dict:
+    """What `next` answers for a run that has ended, until the watcher says that it has finished. One that was stopped
+    ended with status 0 too, so the answer says so."""
+    if not run_end(root, run)["stopAsked"]:
+        return {"stopped": run, "next": advice}
+    return {"stopped": run, "stopAsked": True,
+            "next": f"{run} was stopped, so its work may not be finished. `single_run.py start {run}` continues it. "
+                    f"`brief_queue.py next --finished {run}` takes what it has committed as the finished phase"}
+
+
 def _start_review_step(root: Path, data: dict, entry: dict, s: dict, finished: bool) -> dict | None:
     """Keep a failed launch at review-start. Once started, the review's findings remain advisory."""
     from factory.landing.writer_workspace import LINE as WRITER_LINE, configured
@@ -1247,8 +1259,8 @@ def _start_review_step(root: Path, data: dict, entry: dict, s: dict, finished: b
     if d_state == "running":
         return {"underWay": domain_run, "next": f"`single_run.py wait {domain_run}`: nothing to hand over yet"}
     if not finished:
-        return {"stopped": domain_run, "next": f"if {domain_run} has finished, `brief_queue.py next --finished {domain_run}`; if it only waits on "
-                                               f"its jobs, `single_run.py jobs {domain_run}` and then `single_run.py start {domain_run}`"}
+        return ended_run(root, domain_run, f"if {domain_run} has finished, `brief_queue.py next --finished {domain_run}`; if it only waits on "
+                                           f"its jobs, `single_run.py jobs {domain_run}` and then `single_run.py start {domain_run}`")
 
     run = _review_run_name(entry)
     authority = configured(root)
@@ -1497,7 +1509,7 @@ def _start_final_step(root, data, entry, finished):
         if run_state(root, name) == "running":
             return {"underWay": name, "next": f"single_run.py wait {name}"}
     if not finished:
-        return {"stopped": reviewer, "next": f"brief_queue.py next --finished {reviewer}"}
+        return ended_run(root, reviewer, f"brief_queue.py next --finished {reviewer}")
     domain = single_run.Run(root, domain_run).read()
     if domain.get("landed"):
         return None
@@ -1612,8 +1624,8 @@ def land_phase(root: Path, data: dict, entry: dict, name: str, finished: bool) -
         if owed := single_run.unfinished_setup(single_run.Run(root, run)):
             return owed
     if not finished:
-        return {"stopped": active, "next": f"if {active} has finished, brief_queue.py next --finished {active}. "
-                                           f"If waiting on jobs, check single_run.py jobs {active}."}
+        advice = f"if {active} has finished, brief_queue.py next --finished {active}. If waiting on jobs, check single_run.py jobs {active}."
+        return {"stopped": final, "next": advice} if final else ended_run(root, active, advice)  # a final pass has one leg
     landed = single_run.Run(root, run).read().get("landed")
     landed_commit = None
     if review_run and not landed:
@@ -2147,9 +2159,10 @@ def ended_unlanded(root: Path, data: dict, entry: dict) -> dict | None:
     run = due_run(entry, due)
     if not run or run_state(root, run) != "stopped":
         return None
-    at = run_end(root, run).get("ended")
-    since = machine_budget.stamp_epoch(at)
-    return {"entry": entry["name"], "stage": due, "run": run, "at": at,
+    end = run_end(root, run)
+    since = machine_budget.stamp_epoch(end["ended"])
+    return {"entry": entry["name"], "stage": due, "run": run, "at": end["ended"],
+            **({"stopAsked": True} if end["stopAsked"] else {}),
             "minutes": int((time.time() - since) // 60) if since is not None else None}
 
 
@@ -2196,7 +2209,8 @@ def watch_look(root: Path) -> dict | None:
             **({"queueTended": tended} if tended else {}),
             **({"jobObservations": observations} if observations else {}),
             "note": "a phase under `flags.unlanded` has ended and is not landed: one that waits on its own jobs is continued when they "
-                    "are back (`single_run.py start RUN`), one that has finished is handed over (`brief_queue.py next --finished RUN`)"}
+                    "are back (`single_run.py start RUN`), one that has finished is handed over (`brief_queue.py next --finished RUN`). "
+                    "One with `stopAsked` was stopped, so its work may not be finished"}
 
 
 def cmd_watch(root: Path, timeout: float, interval: float = WATCH_LOOK) -> tuple[int, dict]:
@@ -2244,6 +2258,12 @@ def remember(root: Path, name: str, looked: dict | None, answer: dict) -> None:
             decided.save(*key, looked, answer, code=OWN and OWN.loaded)
 
 
+def tell_scratch(root: Path, report: dict, run: str | None) -> None:
+    """Add to the answer what the ended RUN has only in its scratch. The run is handed over all the same."""
+    if run and (said := scratch_copy.handover(single_run.Run(root, run))):
+        report.setdefault("scratch", []).append(said)
+
+
 def next_steps(root: Path, finished: bool | str, carried: dict | None = None, hold_before_domain: bool = False) -> dict:
     """Every step that is due, for each brief that has the turn in its workspace (queue_order.py): first for the one
     --finished speaks for. The report says where it came to a stop, and under `others` where the other briefs are."""
@@ -2287,6 +2307,8 @@ def next_steps(root: Path, finished: bool | str, carried: dict | None = None, ho
                 finished = False
                 continue
             s = effective(data, entry)
+            if finished:  # before anything of the run is landed or cleared
+                tell_scratch(root, report, due_run(entry, queue_state.next_step(entry, _entry_steps(root, entry, s))))
             # Older code completed review-start on launch failure. A resumed waiver also
             # has to match the workspace again if landing was interrupted.
             if (finished and entry.get("state") == "domain" and "review-start" in entry["done"]
@@ -2370,6 +2392,7 @@ def next_steps(root: Path, finished: bool | str, carried: dict | None = None, ho
             log(root, "held", name, step=held)
         elif stop is not None:
             out = stop
+            tell_scratch(root, report, out.get("stopped"))
         if stop is not None:
             outcomes.append({"brief": name, **out})
             continue

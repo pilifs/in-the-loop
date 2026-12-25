@@ -1,0 +1,41 @@
+{
+ "id": "single-registered-schedule-checks/1",
+ "input": {
+  "compactions": [
+   {
+    "at": 670,
+    "committed": false
+   },
+   {
+    "at": 3250,
+    "committed": false
+   },
+   {
+    "at": 6816,
+    "committed": true
+   }
+  ]
+ },
+ "answer": {
+  "asks": [
+   true,
+   true,
+   false
+  ]
+ },
+ "now": {
+  "answer": {
+   "asks": [
+    true,
+    true,
+    true
+   ],
+   "commitSince": [
+    false,
+    false,
+    true
+   ]
+  },
+  "why": "The third compaction followed a commit, so the watcher heard nothing of the last 78 minutes of this turn"
+ }
+}

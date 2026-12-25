@@ -22,11 +22,10 @@
 # handed over near its compaction point, which would otherwise compact itself in the middle of that cycle.
 #
 # Within a turn the session compacts itself at 600k tokens (FEATURE_LOOP_AUTOCOMPACT, 100k to 1M, or auto for
-# Claude Code's default), and each compaction is logged. A compaction with no commit since the cycle began, or
-# since the last such compaction, is where the work is either hard and going well or stuck. A compaction alone
-# doesn't say which, so it is put to the conductor: the turn goes on while it judges, for
-# FEATURE_LOOP_CONDUCTOR_WAIT seconds (900). Its stop ends the turn and the loop; its continue, or its silence,
-# lets the turn run.
+# Claude Code's default). A turn can do that many times and go on for days, so each compaction is put to the conductor,
+# after a commit too (factory/briefs/compaction_watch.py). The turn goes on while it judges, for
+# FEATURE_LOOP_CONDUCTOR_WAIT seconds (900), and its continue, or its silence, lets it run. Its stop reaches the agent
+# as `single_run.py stop` does. A client that takes no such text has its turn ended, and the loop stops there.
 #
 # The loop re-executes itself in a systemd scope with a memory cap, feature-loop-NAME.scope, so a proof that runs
 # away is killed alone and cannot exhaust the machine. On a machine without systemd user scopes it refuses to
@@ -47,7 +46,8 @@
 #
 # While it runs, the watcher changes the number of cycles left through the conductor directory (single_run.py
 # cycles, stop): +N, -N, =N, inf, or 0 or stop to end after the cycle under way. A cycle always finishes, compact
-# included.
+# included. `single_run.py stop` also has the agent told during its turn, by a hook that Claude Code gets for each
+# cycle (conductor.py, STOPPING), since a turn can compact many times and go on for days.
 #
 # Each run keeps a record in llm-dlc/loop-summaries/ (gitignored, never pushed): a line per cycle as it ends, so
 # it survives a restart, and when the run ends the session's own summary of it, written for the person reading
@@ -482,6 +482,8 @@ run_claude() {
   if (( ${#wrapper[@]} )); then
     signal_file=$(mktemp "$LOOP_RUNTIME_TMP/feature-loop-observation.XXXXXX") || signal_file=
   fi
+  local reach=()
+  [[ "${3:-turn}" == cycle && -n "$stop_hook" ]] && reach=(--settings "$stop_hook")
   local agent_options=() expected_thread=${FEATURE_LOOP_REQUIRE_RESUME:-}
   if [[ -n "${FEATURE_LOOP_SINGLE_PARENT:-}" || -n "${FEATURE_LOOP_REQUIRE_RESUME:-}" ]]; then
     case "$CLIENT" in
@@ -535,7 +537,7 @@ run_claude() {
     unset AGENT_CLIENT_ITL_JOURNAL_WRITE
     unset CODEX_THREAD_ID CODEX_SESSION_ID "${!ANTIGRAVITY_@}"  # a Codex or agy session that started this loop is not this session
     exec "${wrapper[@]}" claude -p "$1" "${session[@]}" --model "$MODEL" --effort "$EFFORT" "${compact[@]}" \
-      "${agent_options[@]}" --permission-mode auto --output-format stream-json --verbose </dev/null
+      "${reach[@]}" "${agent_options[@]}" --permission-mode auto --output-format stream-json --verbose </dev/null
   ) | tee ${2:+"$2"} | LOOP_WATCH_HANDOVER=$pre_turn_compaction LOOP_EVENT_MARKER=$signal_file LOOP_EVENT_CLI=$event_cli \
     LOOP_TURN_SESSION=$SESSION_ID LOOP_TURN_CLIENT=$CLIENT LOOP_TURN_KIND=${3:-turn} LOOP_TURN_FRESH=$fresh show_progress
   local pipeline_status=$? client_status=${PIPESTATUS[0]}
@@ -801,6 +803,13 @@ next_cycle() {
 
 with_state standing
 
+# The hook that tells the agent of a stop during its turn. The event of each cycle says whether it has one. Codex runs a
+# hook only once a person has trusted it, and Antigravity is untried.
+stop_hook=
+if [[ "$CLIENT" == claude ]]; then
+  stop_hook=$(python3 llm-dlc/tools/conductor.py stop-hook "$LOOP_CONDUCTOR") || stop_hook=
+fi
+
 # A continued session that is near its compaction point is compacted here, at the handover, and not in the middle
 # of the first cycle with the cycle's work uncommitted. The conductor is told, in an event that asks nothing. A
 # compaction that does not end well is said and the first cycle starts all the same, on the session as it is,
@@ -866,12 +875,12 @@ while :; do
   else
     log "cycle $cycle: $PROMPT, the run's first text"
   fi
-  tell cycle-start "cycle=$cycle" "turn=$STATE.turn" "base=$before"
+  tell cycle-start "cycle=$cycle" "turn=$STATE.turn" "base=$before" ${stop_hook:+takesStop=yes}
   with_state standing
   # The compaction watch of the turn (show_progress, loop-common.sh).
   rm -f "$STATE.compacted" "$STATE.notes"
   export LOOP_WATCH_BASE=$before LOOP_WATCH_PID=$STATE.pid LOOP_WATCH_MARK=$STATE.compacted LOOP_WATCH_NOTES=$STATE.notes
-  export LOOP_WATCH_CYCLE=$cycle LOOP_WATCH_SESSION=$SESSION_ID
+  export LOOP_WATCH_CYCLE=$cycle LOOP_WATCH_SESSION=$SESSION_ID LOOP_WATCH_STOP=${stop_hook:+yes}
   export LOOP_WATCH_TRANSCRIPT="$(project_dir "$ROOT")/$SESSION_ID.jsonl"
   [[ "$CLIENT" == codex || "$CLIENT" == agy ]] && export LOOP_WATCH_TRANSCRIPT="$ROOT/llm-dlc/loop-summaries/agent-sessions/$SESSION_ID.json"
   # What the cycle is told, by digest: the same task given to another client shows the same one.
@@ -888,6 +897,9 @@ while :; do
     fi
   fi
   unset LOOP_WATCH_BASE LOOP_WATCH_PID LOOP_WATCH_MARK LOOP_WATCH_NOTES LOOP_WATCH_STOP LOOP_WATCH_CYCLE LOOP_WATCH_SESSION LOOP_WATCH_TRANSCRIPT
+  # What the agent has only in its scratch is copied before anybody judges the cycle.
+  python3 -B -m factory.briefs.scratch_copy "$LOOP_CONDUCTOR" "the end of cycle $cycle" || true
+  if rm "$LOOP_CONDUCTOR/stop.given" 2>/dev/null; then echo "a stop was asked during the cycle, and the agent was told" >>"$STATE.notes"; fi
   if [[ -s "$STATE.compacted" ]]; then
     compacted=$(<"$STATE.compacted")
     log "cycle $cycle: $compacted, stopping; session $SESSION_ID needs attention"

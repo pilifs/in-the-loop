@@ -158,6 +158,15 @@ class Advance(unittest.TestCase):
             early_dispatch.accept(q, self.root, run)
         self.assertEqual(len(self.starts), 1)
 
+    def test_a_setup_that_was_stopped_does_not_count_as_finished(self):
+        run = self.prepare()
+        self.ended(run)  # with status 0 and a complete record, as after a stop that reached its agent
+        run_record.Run(self.root, run).update(stopAsked={"leg": 1, "now": False})
+        with self.assertRaisesRegex(q.Problem, "needs a successful, stopped leg"):
+            early_dispatch.accept(q, self.root, run)
+        self.poll()
+        self.assertEqual(self.entry("one")["preparation"]["state"], "blocked")
+
     def test_turn_consumes_same_private_run_before_domain(self):
         run = self.prepare()
         self.ended(run)

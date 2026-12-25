@@ -2,16 +2,21 @@
 """Tests for conductor.py: the events a moonshot loop asks its conductor about, and the verdicts that answer them.
 Run: python3 llm-dlc/tools/test_conductor.py"""
 import contextlib
+import importlib.util
 import io
 import json
+import subprocess
+import sys
 import tempfile
 import time
 import unittest
 from pathlib import Path
 from unittest import mock
 
-from factory.briefs import conductor
+from factory.briefs import compaction_watch, conductor
 import decisions
+sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
+from cost_tier import cost  # noqa: E402
 
 
 def call(*argv):
@@ -111,6 +116,26 @@ class ConductorTest(unittest.TestCase):
             f.write('{"n": 2, "type": "compac')
         self.assertEqual(len(conductor.read_events(self.dir)), 1)
 
+    @cost("tool")
+    def test_a_stop_is_given_once_a_cycle_to_the_run_s_own_agent_and_its_hook_starts_nothing_before(self):
+        run = self.dir / "it's here"
+        run.mkdir(parents=True)
+        hooks = conductor.stop_hook(self.dir / "no-such-tool.py", run)["hooks"]
+        command, = {hook["command"] for groups in hooks.values() for group in groups for hook in group["hooks"]}
+        look = lambda: subprocess.run(command, shell=True, capture_output=True).returncode
+        self.assertEqual(look(), 0)
+        conductor.publish_locked(run, "stop")
+        self.assertNotEqual(look(), 0, "only now it asks the tool, which isn't there")
+        self.assertIsNone(conductor.give_stop(run, {"agent_id": "a helper"}))
+        self.assertEqual(conductor.give_stop(run, {}), {"decision": "block", "reason": conductor.STOPPING})
+        conductor.publish_locked(run, "stop")
+        self.assertIsNone(conductor.give_stop(run, {}), "it knows")
+        self.assertEqual(look(), 0)
+        (run / conductor.GIVEN).unlink()  # the loop ends the cycle
+        for line, left in (("stop", True), ("-1", True), ("0", False), ("stop", True), ("+1", False)):
+            conductor.publish_locked(run, line)
+            self.assertEqual((run / conductor.STOP).exists(), left, line)
+        self.assertIsNone(conductor.give_stop(run, {}), "taken back")
     def test_a_question_takes_only_its_own_answers(self):
         conductor.append_event(self.dir, type="cycle", item="007", needsVerdict=True, deadline=time.time() + 600,
                                answers=["finished", "continue", "waiting"])
@@ -270,6 +295,99 @@ class DecisionRecordTest(unittest.TestCase):
 
     def test_a_run_directory_outside_a_checkout_has_no_record(self):
         self.assertIsNone(conductor.decision_record(self.checkout / "run"))
+
+
+
+class Compactions(unittest.TestCase):
+    """The watch over a turn that compacts, without a loop."""
+
+    def setUp(self):
+        self.dir = Path(self.enterContext(tempfile.TemporaryDirectory())) / "single-one"
+        self.dir.mkdir()
+        self.enterContext(mock.patch.object(compaction_watch, "LOOK", 0.005))
+        self.commit = self.enterContext(mock.patch.object(compaction_watch.scratch_newer, "last_commit"))
+        self.commit.return_value = {"change": "a", "at": 0}
+        self.files = {f"LOOP_WATCH_{name}": str(self.dir / name) for name in ("NOTES", "MARK", "PID")}
+        self.history = mock.Mock()
+        self.copied = self.enterContext(mock.patch.object(compaction_watch.scratch_copy, "now"))
+
+    def watch(self, **environ):
+        watch = compaction_watch.Watch(self.dir, "a", lambda text: None, self.history, {**self.files, **environ})
+        self.addCleanup(watch.turn_ended)
+        return watch
+
+    def ask(self, watch, answer=None, trigger="auto"):
+        """One compaction. Its question, answered with ANSWER, or None if it asked nothing."""
+        before, waiter = len(conductor.read_events(self.dir)), watch.waiter
+        watch.compacted(trigger, 600000, " at 600000 tokens", 7)
+        until = time.time() + 2
+        while watch.waiter is not waiter and len(conductor.read_events(self.dir)) == before and time.time() < until:
+            time.sleep(0.001)
+        asked, = conductor.read_events(self.dir)[before:] or [None]
+        if asked and answer:
+            conductor.verdict_path(self.dir, asked["n"]).write_text(json.dumps({"verdict": answer, "reason": "so it is"}))
+            watch.waiter.join(2)
+        return asked
+
+    def test_every_compaction_asks_and_says_when_the_work_was_last_committed(self):
+        watch, at = self.watch(), time.time() - 7500
+        self.assertIsNone(self.ask(watch, trigger="manual"))
+        for commit, since, says in (({"change": "a", "at": at}, False, "No commit since the cycle began. The last one is 2 h 05 min old"),
+                                    ({"change": "b", "at": at}, True, "It has committed since the last question, last 2 h 05 min ago"),
+                                    ({"change": "b", "at": at}, False, "No commit since the last question"),
+                                    (None, None, "The last commit couldn't be read"),
+                                    ({"change": "c", "at": at}, True, "It has committed since the last question")):
+            self.commit.return_value = commit
+            asked = self.ask(watch, "continue")
+            self.assertEqual((asked["commitSince"], asked["topLevelToolCalls"]), (since, 7))
+            self.assertIn(says, asked["question"])
+            self.assertNotIn("scratch", asked["question"])
+        self.assertEqual(Path(self.files["LOOP_WATCH_NOTES"]).read_text().splitlines()[:2],
+                         ["compacted with no commit at 600000 tokens; the conductor let the turn go on: so it is",
+                          "compacted after a commit at 600000 tokens; the conductor let the turn go on: so it is"])
+        with mock.patch.object(compaction_watch.scratch_copy, "newer",
+                               return_value=[{"folder": "dev", "lines": 1200, "files": 3, "changed": "2026-12-25T10:00:00Z"}]):
+            self.assertIn("newer than its last commit: dev (1,200 lines, changed ", self.ask(watch)["question"])
+        self.assertIsNone(self.ask(watch), "one question is open")
+        watch.turn_ended()
+        self.assertEqual(self.copied.call_args_list, [mock.call(self.dir, "a compaction")] * 7, "the scratch is copied each time")
+        self.assertEqual(conductor.read_events(self.dir)[-1]["type"], "withdrawn")
+        self.assertEqual([call.args[2] for call in self.history.question.call_args_list], [False, True, False, None, True, False])
+        self.assertEqual([call.args[1] for call in self.history.decision.call_args_list], ["continue"] * 5 + ["withdrawn"])
+
+    def test_only_a_turn_that_can_not_be_told_is_ended_by_a_stop(self):
+        mark, pid = Path(self.files["LOOP_WATCH_MARK"]), Path(self.files["LOOP_WATCH_PID"])
+        with mock.patch.object(compaction_watch.os, "kill") as kill:
+            pid.write_text("4000000\n")
+            self.assertTrue(self.ask(self.watch(LOOP_WATCH_STOP="yes"), "stop")["takesStop"])
+            self.assertFalse(mark.exists() or kill.called, "its agent is told, and the loop ends as after any last cycle")
+            self.ask(self.watch(), "stop")
+            kill.assert_called_once_with(4000000, compaction_watch.signal.SIGTERM)
+            self.assertIn("and the conductor said stop: so it is", mark.read_text())
+            kill.reset_mock(), mark.unlink()
+            late, event = self.watch(), conductor.read_events(self.dir)[-1]  # its answer and the end of the turn come together
+            late.over.set()
+            late._settle(event, "compacted", None)
+            self.assertTrue(mark.exists() and not kill.called, "over already, but the loop still stops")
+
+    def test_the_replay_reads_what_the_loop_logs_now_and_what_it_logged_before(self):
+        spec = importlib.util.spec_from_file_location("compactions", Path(__file__).parents[2] / "replays/compactions/component.py")
+        spec.loader.exec_module(replay := importlib.util.module_from_spec(spec))
+        lines = ["cycle 1: the instruction is made up"]
+        for said in ("", "compacted with no commit at 9 tokens", "compacted after a commit at 9 tokens", "compacted at 9 tokens"):
+            lines += ["compacted (auto) at 9 tokens"] + ([f"{said}: asking the conductor (event 2), for up to 900 s", "the conductor says stop: x"] if said else [])
+        log = "".join(f"[2026-12-25 12:00:{n:02d}] {line}\n" for n, line in enumerate([*lines, "cycle 1: committed"]))
+        (_, turn, recorded), = replay.turns("made-up", log)
+        self.assertEqual([row["committed"] for row in turn["compactions"]], [True, False, True, None])
+        self.assertEqual(recorded, {"asks": [False, True, True, True]})
+
+    def test_silence_lets_the_turn_go_on(self):
+        watch = self.watch(FEATURE_LOOP_CONDUCTOR_WAIT="0")
+        self.ask(watch)
+        watch.waiter.join(2)
+        self.assertIn("no verdict came from the conductor", Path(self.files["LOOP_WATCH_NOTES"]).read_text())
+        self.assertFalse(Path(self.files["LOOP_WATCH_MARK"]).exists())
+        self.assertEqual(self.history.decision.call_args.args[1], "timeout-continue")
 
 
 if __name__ == "__main__":

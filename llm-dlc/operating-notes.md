@@ -55,9 +55,9 @@ deal there. On 2026-11-18 it filled (about 1.45 million files, VF-036): every sh
 output was lost ("Disk quota used up", EDQUOT), and shell here-documents failed. On 2026-11-17 it ran out of
 inodes instead and no command could start (ENOSPC: check `df -i /tmp`).
 
-- Set `TMPDIR` to a folder under `~/.cache/in-the-loop/` for tests, probes and scratch files, and redirect a
-  command's output to a file there when the shell loses it. A Codex turn started by `agent_client.py` gets such
-  a folder of its own.
+- Keep the `TMPDIR` you were given for tests, probes and scratch files. Each run gets one of its own, and its loop
+  [copies that folder and no other](../factory/briefs/scratch_copy.py). If none is set, choose one under
+  `~/.cache/in-the-loop/`. Redirect a command's output to a file there when the shell loses it.
 - `test_costs.py run` gives its tests a temporary folder of their own inside your `TMPDIR` and removes it at the end
   (since 2026-12-23). A test started directly still leaves its files in `TMPDIR`.
 - Never put `TMPDIR` inside the checkout for a test run: `llm-dlc/tools/test_claude_setup.py` and

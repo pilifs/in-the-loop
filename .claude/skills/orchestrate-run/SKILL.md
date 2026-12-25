@@ -50,6 +50,8 @@ to find it. Don't start one, and don't look for its commands.
   message reads, **end it**: answer `stop`, say why, and the user decides what comes next. Ending the loop is
   almost always better than a run that goes on under a message that no longer fits.
 - **Never write into the agent's session**, and leave the files of the folder it works in alone while it runs.
+  Only a stop reaches the agent during its turn, and its words are fixed in the code
+  ([`conductor.py`](../../../factory/briefs/conductor.py), `STOPPING`).
 - **Own routine conflicts on ad hoc landings.** When asked to land a handoff, run
   `python3 llm-dlc/tools/sync.py writer land-candidate WORKSPACE_OR_REV --prepare-on-conflict` from integration.
   Use the exact revision when the producer is already working on something else.
@@ -200,9 +202,11 @@ again, until it returns `ended`. With several runs at once, keep one such task f
     before a promotion (VF-053): the count and ids of open findings and allow-list proposals
     (`python3 llm-dlc/tools/sync.py review`), any open escalation, and the decisions of this run you flagged.
     One line when there is nothing new since the last cycle.
-- **A `question` of type `compaction`**: the agent's session compacted itself with no commit since the cycle
-  began. `continue` while the work is moving (read the transcript the event names, and the working copy's diff),
-  `stop` when it is stuck.
+- **A `question` of type `compaction`**: the agent's session compacted itself during its turn. Every such compaction
+  asks, because one turn can go on for days, and the question says when the run last committed. `continue` while the
+  work is moving (read the transcript the event names, and the working copy's diff). `stop` when it is stuck or past the
+  stopping point: the agent then ends its turn as after `single_run.py stop`. On Codex and Antigravity a `stop` here ends
+  the turn at once, and what isn't committed stays in the working copy. Without an answer in 15 minutes the turn goes on.
 - **`results`**: verification results came back, and `wait` collected and committed them. Say what came back in a
   line, and triage what is in `attention` as its note says.
 - **`verification`**: jobs waited and no runner was at work, and one was started. Say so in a line, and go on.
@@ -210,6 +214,8 @@ again, until it returns `ended`. With several runs at once, keep one such task f
   it, and not from a checkout that is not the default workspace.
 - **`intake`**: a new or updated submission appeared in `briefs/inbox/`. Surface manual drops to the user and assess
   only explicit `briefs/inbox/auto/` drops per [`queue.md`](queue.md) and `/intake-brief`; handle due landings first.
+- **`stop-overdue`**: the turn still runs 30 minutes after a stop. Nothing ends it by itself. See what it is doing, and tell
+  the user whether the agent was told. `stop NAME --now` only at their word.
 - **`ended`**: go to stage 3.
 
 **The continue message is the user's to change, in their own terminal.** They may steer the run between two
@@ -230,8 +236,21 @@ at the user's word only.
 
 The user may also ask about the run at any time: answer from `single_run.py status NAME`, the loop's output (its
 `output`) and the queue (`python3 jobs/pipeline.py status`, or `view` for every job's state and reason as data). `single_run.py cycles NAME +N|-N|=N|inf`
-changes how many cycles are left. `single_run.py stop NAME` ends the run after the cycle under way, which still
-compacts and summarizes, so nothing is cut off. Fix what is small yourself (a runner that died, a workspace jj
+changes how many cycles are left.
+
+`single_run.py stop NAME` ends the run with the cycle under way, and nothing is cut off. A Claude Code agent is told
+after its next tool call: it commits what is tested, writes down the rest and ends its turn. The loop then compacts and
+summarizes. A long tool call delays that, and `status` says whether the agent was told. An agent on Codex or Antigravity can't
+be told during its turn, nor can one whose loop started before 2026-12-25. `stop` says so then, and the run ends when the
+cycle does, which can take many hours. `cycles NAME 0` lets any cycle come to its own end.
+
+The loop copies the agent's scratch, its `TMPDIR`, at each compaction and at the end of each turn, and `stop NAME --now`
+does so before it interrupts. The questions, `status` and the handover say if newer work than the last commit lies only there.
+`single_run.py scratch NAME` lists the copies and restores one into an empty folder. **A copy can hold details of a possible
+security problem**: nothing from it goes into the repository, an artifact or a report. It is released only once the run has
+landed and the user agrees.
+
+Fix what is small yourself (a runner that died, a workspace jj
 calls stale: `python3 llm-dlc/tools/unstale.py` from that workspace), say what you did, and leave the rest to the
 user.
 

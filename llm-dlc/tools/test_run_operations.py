@@ -59,6 +59,9 @@ class Operations(unittest.TestCase):
                 self.assertEqual((ended["entry"], ended["stage"], ended["run"]), ("one", "domain-land", "one"))
                 self.assertGreater(ended["minutes"], 0)
                 self.assertIsNone(look(), "said once")
+                self.assertNotIn("stopAsked", ended)
+                run.update(stopAsked={"leg": 1})
+                self.assertTrue(look()["flags"]["unlanded"][0]["stopAsked"])
                 rows.append(hook("a", "t1"))
                 self.assertEqual([r["job"] for r in look()["flags"]["jobActions"]], ["a"], "and the run is not named again")
                 self.assertIsNone(look())
@@ -72,6 +75,35 @@ class Operations(unittest.TestCase):
                 data["entries"][0]["parked"] = {"at": "then", "by": "a test"}
                 file.write_text(json.dumps({"defaults": {}, "entries": data["entries"][::-1]}))
                 self.assertNotIn("unlanded", look()["flags"], "a brief that was moved back waits for its turn")
+
+    def test_next_tells_a_run_that_was_stopped_from_one_that_ended_by_itself(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            run = brief_queue.single_run.Run(Path(tmp), "one")
+            run.dir.mkdir(parents=True)
+            run.update(legs=[{}], loop={"pid": 0, "status": 0, "ended": "2026-12-09T10:00:00Z"})
+            entry = {"name": "one", "runs": {"domain": "one"}}
+            says = [lambda: brief_queue.land_phase(Path(tmp), {}, entry, "domain-land", False),
+                    lambda: brief_queue._start_review_step(Path(tmp), {}, entry, {}, False)]
+            for look in says:
+                self.assertNotIn("stopAsked", look())
+            run.update(stopAsked={"leg": 1})
+            for look in says:
+                self.assertIn("may not be finished", look()["next"])
+
+    def test_next_says_what_an_ended_run_has_only_in_its_scratch_and_goes_on(self):
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        file = root / brief_queue.QUEUE
+        file.parent.mkdir(parents=True)
+        entry = {"name": "one", "state": "domain", "done": ["setup-start", "setup-land", "notes", "domain-start"], "runs": {"domain": "one"}}
+        asked, said = [], ["one: Its scratch holds newer work"]
+        for name, value in (("conflict_refusal", None), ("commit_log", None), ("log", None), ("run_state", "stopped"), ("taken_up", None)):
+            self.enterContext(mock.patch.object(brief_queue, name, return_value=value))
+        self.enterContext(mock.patch.object(brief_queue.scratch_copy, "handover", side_effect=lambda run: asked.append(run.name) or said[0]))
+        landed = self.enterContext(mock.patch.object(brief_queue, "step", side_effect=[{"stopped": "one", "next": "x"}, {"started": "two"}]))
+        for finished in (False, "one"):
+            file.write_text(json.dumps({"defaults": {}, "entries": [entry]}))
+            self.assertEqual(brief_queue.next_steps(root, finished)["scratch"], said)
+        self.assertEqual((asked, landed.call_count), (["one", "one"], 2))
 
     def test_passing_hook_incident_is_independent_of_later_passes_and_quota_notes(self):
         passed = {"id": "job", "state": "collected", "result": {"status": "passed", "finishedAt": "t1",

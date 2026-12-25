@@ -55,8 +55,8 @@ llm-dlc/
                                     prepared or decided from its own folder, and the ones still to prove, in order;
                                     test_changes.py tests it
   tools/conductor.py                how a run's loop and the session that watches it talk: the loop's questions (a
-                                    cycle's end, a compaction with no commit) and the verdicts; test_conductor.py
-                                    tests it
+                                    cycle's end, a compaction during a turn: factory/briefs/compaction_watch.py) and the
+                                    verdicts; test_conductor.py tests both
   tools/checkpoint.py               `sync.py checkpoint`: one committed revision to origin's develop, forward only, after
                                     reading every git object and message the push would expose (specification.md#checkpoints);
                                     test_checkpoint.py tests it on real jj repositories with a bare remote
@@ -240,7 +240,7 @@ While it runs, the watcher changes how many cycles are left with `single_run.py 
 | --- | --- |
 | `+N`, `-N` | run N more or N fewer cycles after the current one (`+` and `-` alone mean 1) |
 | `=N`, `N` | run exactly N more cycles after the current one |
-| `0`, `stop` | end after the current cycle |
+| `0`, `stop` | end after the current cycle. `stop NAME` also [tells the agent](#a-single-agents-run) |
 | `inf` | no limit |
 | `?`, `help` | where the loop stands, or the list of commands |
 
@@ -315,7 +315,7 @@ acknowledgment can repeat a report. A flush alone says nothing about who read it
 - **A cycle is a context window.** The loop is `feature-loop.sh single-agent`: the text, the agent's turn, the
   watcher's verdict, a compact. The session starts fresh or continues one (`--session`), and with
   `--compact-first` a continued session is compacted before the run's first text. Within a turn the session compacts itself at
-  600k tokens, and a compaction with no commit since the cycle began is put to the watcher.
+  600k tokens, which can happen many times. Each time the watcher is asked whether the turn goes on, and silence lets it.
 - **After each cycle the watcher decides** (`single_run.py wait NAME`, then `answer NAME continue|stop --reason
   ...`): it is given the agent's report, the cycle's commits, what was left uncommitted and the queue, and
   judges them against the outcome. A cycle with no commit does not stop the loop by rule: it is the watcher's to read (the outcome reached, a question, or stuck). The loop waits 45 minutes for
@@ -342,9 +342,19 @@ acknowledgment can repeat a report. A flush alone says nothing about who read it
   kept. A Codex run is checked before it starts: that Codex is given the
   checkout's `CLAUDE.md` whole in the agent's folder, and at a restart that the thread the run had can still be
   found (a new thread would know nothing of the run).
-- **Stopping and continuing.** `stop NAME` ends the run after the cycle under way, `stop NAME --now` interrupts it,
+- **Stopping and continuing.** `stop NAME` ends the run with the cycle under way. One turn can compact many times and go on
+  for days, so the agent is told during it: the loop gives Claude Code a hook for each cycle, which looks for the stop after
+  every tool call and hands over a fixed text once ([conductor.py](../factory/briefs/conductor.py), `STOPPING`). The agent
+  commits what is tested, writes down the rest and ends its turn. An agent of Codex or Antigravity can't be told, and `stop`
+  says so. `wait` reports a turn that still runs after 30 minutes. `stop NAME --now` interrupts it,
   and `start NAME` on a run that has ended continues its session, the first cycle taking the continue message as
   it stands (or a new `--prompt` of the user's). `cycles NAME +N` changes the count.
+- **Scratch.** The loop copies the agent's scratch, which is its `TMPDIR`, at each compaction and at the end of each turn,
+  and `stop NAME --now` copies it before it interrupts ([scratch_copy.py](../factory/briefs/scratch_copy.py)).
+  `scratch NAME` lists the copies and restores one into an empty folder. They lie in a private folder of the
+  [proof storage](../jobs/storage.md), because they can hold details of a possible security problem.
+  Each copy is compared with the run's last commit. If changed copies of repository files are newer, the questions, `status`
+  and the handover name their folders ([scratch_newer.py](../factory/briefs/scratch_newer.py)). That blocks nothing.
 - **A setup phase** (`--setup`; `single_run.py setup NAME --brief FILE`). Before a brief's domain run, a setup agent
   does only the setup, through the `/run-setup` skill
   ([`jobs/README.md`](../jobs/README.md#setup-as-a-tool)): it writes one request for what the brief needs (the
@@ -476,8 +486,8 @@ cycle, the watcher's verdict, the conductor's questions, the verification queue,
   `FEATURE_LOOP_AUTOCOMPACT` is a size for Claude Code's window and is not passed on). When Codex compacts by
   itself in the middle of a turn, `codex exec --json` prints nothing (probed 2026-11-19, CLI 0.170), but the
   thread's log gets a `compacted` line: `agent_client.py` reads the log as the turn goes and tells the loop of
-  each one as Claude Code would (`compact_boundary`, with the size of the context it replaced), so a run's
-  compaction with no commit is put to its watcher under either client.
+  each one as Claude Code would (`compact_boundary`, with the size of the context it replaced), so a
+  compaction during a turn is put to the run's watcher under either client.
 - **What a turn cost means the same under either client.** Claude Code ends a turn with its session's running
   total, and the Codex binding with the turn's own cost, priced from the thread's log (`turn_cost_usd`). The loop
   records each turn once ([`tools/session_costs.py`](../factory/briefs/session_costs.py)): its own cost and the session's

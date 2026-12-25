@@ -29,7 +29,7 @@ import trace_publisher
 
 TOOLS = Path(__file__).resolve().parent
 CODEX_STANDIN = str(TOOLS.parents[1] / "factory/clients/codex_standin.py")
-sys.path.append(str(TOOLS.parents[1] / "lib/tools"))
+sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
 
 PARENT = "0f0f0f0f-1111-4222-8333-444455556666"
@@ -60,9 +60,16 @@ mode = modes[min(turns, len(modes) - 1)]
 session = value("--session-id") or value("--resume")
 if work:
     call["work"] = True
+    def told():  # after each tool call, as the client does it: the hooks it was given, and what they say
+        for group in json.loads(value("--settings") or "{}").get("hooks", {}).get("PostToolUse", []):
+            for hook in group["hooks"]:
+                r = subprocess.run(hook["command"], shell=True, input="{}", stdout=subprocess.PIPE, text=True, check=True)
+                if r.stdout:
+                    call.setdefault("told", []).append(json.loads(r.stdout)["reason"])
+        return "told" in call
     if mode == "wait":
         until = time.time() + 30
-        while time.time() < until and not Path(os.environ["STANDIN_GO"]).exists():
+        while time.time() < until and not Path(os.environ["STANDIN_GO"]).exists() and not told():
             time.sleep(0.1)
     if mode in ("commit", "wait", "stale"):
         Path("work.txt").write_text("turn %d at %s\n" % (turns + 1, time.time()))
@@ -289,6 +296,117 @@ class ControllerEnd(unittest.TestCase):
                         signal_group.assert_not_called()
                     self.assertIsNone(run.read().get("stopAsked"))
                     self.assertFalse((run.dir / "commands").exists())
+
+    def test_a_stop_says_whether_the_agent_knows_and_the_watcher_hears_of_a_turn_that_goes_on(self):
+        looks, blind, told = ("cycle-start", {"takesStop": "yes"}), ("cycle-start", {}), ("stop-given", {})
+        for events, client, line, agent, late in (
+                ([looks], "claude", "stop", "is told after its next tool call", True),
+                ([looks, told], "claude", "stop", "was told at", True),
+                ([looks, told, ("decided", {}), looks], "claude", "stop", "is told after its next tool call", True),
+                ([blind], "claude", "stop", "can't be told during its turn: its loop is older", True),
+                ([blind], "codex", "stop", "can't be told during its turn: codex takes no such text", True),
+                ([looks, ("run", {})], "claude", "stop", "has ended its turn", False),
+                ([looks], "claude", "=0", "the cycle ends by itself", False)):
+            with self.subTest(events=events, client=client, line=line), tempfile.TemporaryDirectory() as tmp, \
+                    mock.patch.object(single_run, "state", return_value={"cycle": {}}):
+                run = single_run.Run(Path(tmp), "fixture")
+                run.update(client=client, loop=dict(started=conductor.now(), pid=os.getpid()), legs=[{}])
+                for kind, more in events:
+                    conductor.append_event(run.dir, type=kind, **more)
+                how = {"now": False, **({} if line == "stop" else {"by": "cycles 0"})}
+                says = lambda: (single_run.stopping(run, run.read()) or {}).get("agent")
+                single_run.queue_command(run, run.read(), line, stop=how)
+                self.assertIn(agent, says())
+                for minutes, said in ((29, False), (31, late), (32, False)):
+                    with mock.patch.object(single_run.run_common, "now", return_value=time.time() + 60 * minutes):
+                        self.assertEqual((single_run.next_thing(run, 1e9) or {}).get("kind") == "stop-overdue", said, minutes)
+                first = run.read()["stopAsked"]
+                with mock.patch.object(conductor, "now", return_value="later"):
+                    single_run.queue_command(run, run.read(), line, stop=how)
+                self.assertEqual(run.read()["stopAsked"] == first, line == "stop", "a stop that stands keeps its time")
+                run.update(loop={**run.read()["loop"], "ended": conductor.now()})
+                self.assertIn("was told at" if "was" in agent else "was not told", says())
+                run.update(loop={k: v for k, v in run.read()["loop"].items() if k != "ended"})
+                single_run.queue_command(run, run.read(), "+1")
+                self.assertIsNone(says(), "taken back")
+
+    def test_stop_as_the_answer_to_a_compaction_stops_the_run_as_the_command_does(self):
+        for told in (True, False):
+            with self.subTest(told=told), tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()) as said:
+                run = single_run.Run(Path(tmp), "fixture")
+                run.update(loop=dict(started=conductor.now(), pid=os.getpid()), legs=[{}])
+                conductor.append_event(run.dir, type="cycle-start", takesStop="yes")
+                asked = conductor.append_event(run.dir, type="compaction", needsVerdict=True, takesStop=told, deadline=time.time() + 60)
+                if told:
+                    with self.assertRaises(SystemExit):  # the raw command can't leave the stop for the agent
+                        conductor.main(["decide", str(run.dir), str(asked["n"]), "stop", "--reason", "made up"])
+                self.assertEqual(single_run.cmd_answer(run, "stop", "it goes round in circles", "high"), 0)
+                self.assertEqual(conductor.read_verdict(run.dir, asked["n"])["verdict"], "stop")
+                self.assertEqual((run.dir / conductor.STOP).exists(), told)
+                self.assertEqual((run.read().get("stopAsked") or {}).get("reason"), "it goes round in circles" if told else None)
+                self.assertEqual("is told after its next tool call" in said.getvalue(), told)
+
+    def test_stop_now_copies_the_scratch_before_it_interrupts(self):
+        with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()):
+            run, done = single_run.Run(Path(tmp), "fixture"), []
+            run.update(loop=dict(started=conductor.now(), pid=os.getpid()), legs=[{}])
+            with mock.patch.object(single_run.scratch_copy, "now", lambda *args: done.append(args)), \
+                    mock.patch.object(os, "killpg", lambda *args: done.append("interrupted")):
+                self.assertEqual(single_run.cmd_stop(run, True), 0)
+            self.assertEqual(done, [(run.dir, "before stop --now"), "interrupted"])
+
+    def test_work_that_is_only_in_scratch_is_said_wherever_the_run_is_judged_or_landed(self):
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        run = single_run.Run(root, "fixture")
+        run.update(folder=str(root), workspace="made-up", cycleCosts={"0.1": 0}, loop={}, legs=[])
+        for name, value in (("uncommitted", []), ("waiting_behind", []), ("queue_counts", {"unknown": True}), ("messages", [])):
+            self.enterContext(mock.patch.object(single_run, name, return_value=value))
+        self.enterContext(mock.patch.object(single_run.run_common, "commits", return_value=[]))
+        order = []
+        self.enterContext(mock.patch.object(single_run.landing, "land", lambda *args, **more: order.append("landed") or {}))
+        self.enterContext(mock.patch.object(single_run.scratch_copy, "now", lambda *args: order.append("copied")))
+        commit = self.enterContext(mock.patch.object(single_run.scratch_newer, "last_commit", return_value={"commit": "c"}))
+
+        def says():
+            with contextlib.redirect_stdout(io.StringIO()) as out:
+                single_run.cmd_land(run)
+            state, cycle = single_run.state(run), single_run.assessment(run, {"cycle": 1})
+            fingerprints.append(single_run.summary_fingerprint(state))
+            return [part.count("dev (1,200 lines, changed ") for part in (single_run.summary(state), cycle["hint"], cycle.get("scratch", ""), out.getvalue())]
+        row, fingerprints = {"folder": "dev", "lines": 1200, "files": 3, "changed": "2026-12-25T10:00:00Z"}, []
+        copied = dict(type="scratch-copy", when="the end of cycle 1", copy="a" * 40, files=9, changed=9, leftOut=0, since="c")
+        conductor.append_event(run.dir, **copied, newer=[])
+        self.assertEqual(says(), [0, 0, 0, 0])
+        conductor.append_event(run.dir, **copied, newer=[row])
+        self.assertEqual((says(), order), ([1, 1, 1, 1], ["copied", "landed"] * 2), "compared before the landing moves the last commit")
+        self.assertEqual(single_run.state(run)["scratch"]["newer"], [row])
+        self.assertNotEqual(*fingerprints, "a summary that is due says it")
+        run.update(queue={"entry": "one"})
+        self.assertEqual(says(), [1, 1, 1, 0], "`brief_queue.py next` says it of its own runs")
+        commit.return_value = {"commit": "another"}
+        self.assertEqual(says(), [0, 0, 0, 0])
+
+    def test_an_answer_that_comes_too_late_stops_nothing(self):
+        answer = conductor.cmd_decide
+        for late in ("another answer", "the turn ended", "the next leg asks"):
+            with self.subTest(late=late), tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stderr(io.StringIO()):
+                run = single_run.Run(Path(tmp), "fixture")
+                run.update(loop=dict(started=conductor.now(), pid=os.getpid()), legs=[{}])
+                n = conductor.append_event(run.dir, type="compaction", needsVerdict=True, takesStop=True, deadline=time.time() + 60)["n"]
+
+                def meanwhile(*args):
+                    if late == "another answer":
+                        conductor.verdict_path(run.dir, n).write_text('{"verdict": "continue"}')
+                    elif late == "the turn ended":
+                        conductor.append_event(run.dir, type="withdrawn", event=n)
+                    else:  # with a number that the leg before has used
+                        (run.dir / conductor.EVENTS).unlink()
+                        conductor.append_event(run.dir, type="compaction", needsVerdict=True, takesStop=True, deadline=time.time() + 90)
+                    return answer(*args)
+                with mock.patch.object(conductor, "cmd_decide", meanwhile):
+                    self.assertEqual(single_run.cmd_answer(run, "stop", "too late", "high"), 2)
+                self.assertFalse((run.dir / conductor.STOP).exists() or (run.dir / conductor.COMMANDS).exists())
+                self.assertIsNone(run.read().get("stopAsked"))
 
     def test_wait_uses_the_latest_end_even_when_it_arrives_after_the_first_poll(self):
         with tempfile.TemporaryDirectory() as tmp, mock.patch.object(single_run, "state", return_value={}):
@@ -602,13 +720,15 @@ class SingleRunTest(unittest.TestCase):
         started = self.start("--prompt", PROMPT, "--continue", CONTINUE, modes="wait")
         self.under_way()
         self.assertEqual(self.tool("start", "thing")[1].split(":")[0], "the run thing is already under way (pid %d)" % started["pid"])
-        self.assertIn("ends after its cycle under way", self.tool("stop", "thing")[1])
-        self.go.write_text("go\n")
+        self.assertIn("Its agent is told after its next tool call", self.tool("stop", "thing")[1])
         ended = self.wait(kind="ended")  # with no question: the stop was applied before one was asked
         self.assertEqual((ended["event"]["status"], len(ended["state"]["commits"])), (0, 1))
+        self.assertEqual([c.get("told") for c in self.calls()], [[conductor.STOPPING], None, None], "the compaction and the summary are left alone")
+        self.assertIn("a stop was asked during the cycle, and the agent was told", self.record())
+        self.assertEqual(list(self.tmp.glob("feature-loop.*")), [])
         events = conductor.read_events(self.run_dir())
-        self.assertEqual([e["type"] for e in events], ["cycle-start", "decided", "ended"])
-        self.assertEqual((events[1]["decision"], events[1]["basis"]), ("stop", "asked"))    # someone's word, and not the count
+        self.assertEqual([e["type"] for e in events], ["cycle-start", "stop-given", "decided", "ended"])
+        self.assertEqual((events[2]["decision"], events[2]["basis"]), ("stop", "asked"))    # someone's word, and not the count
         # The loop took the command and its file is gone, and the status is a run's that ended by itself: that a
         # stop was asked of this leg is in the run's own state, for whoever reads how it ended.
         self.assertFalse(any((self.run_dir() / name).exists() for name in ("commands", "commands.taken")))

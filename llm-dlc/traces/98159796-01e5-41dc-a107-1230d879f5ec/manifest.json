@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2026-12-25T15:51:40.855Z",
-  "duration_seconds": 328317,
+  "ended": "2026-12-25T16:29:01.405Z",
+  "duration_seconds": 330558,
   "stats": {
-    "turns": 106,
-    "api_calls": 2831,
-    "tool_calls": 4554,
+    "turns": 108,
+    "api_calls": 2872,
+    "tool_calls": 4600,
     "tool_errors": 64,
     "compactions": 40,
     "peak_context_tokens": 566434,
     "usage": {
-      "input_tokens": 5848,
-      "output_tokens": 6608698,
-      "cache_read_input_tokens": 964078260,
-      "cache_creation_input_tokens": 20452032
+      "input_tokens": 5934,
+      "output_tokens": 6672207,
+      "cache_read_input_tokens": 981601338,
+      "cache_creation_input_tokens": 20549891
     }
   },
   "tools": {
-    "Bash": 4402,
+    "Bash": 4448,
     "Write": 37,
     "Read": 31,
     "ToolSearch": 22,
@@ -642,24 +642,24 @@
     {
       "index": 40,
       "started": "2026-12-25T15:28:06.631Z",
-      "ended": "2026-12-25T15:51:40.855Z",
-      "turns": 0,
-      "api_calls": 51,
+      "ended": "2026-12-25T16:29:01.405Z",
+      "turns": 2,
+      "api_calls": 92,
       "usage": {
-        "input_tokens": 102,
-        "output_tokens": 129987,
-        "cache_read_input_tokens": 14548142,
-        "cache_creation_input_tokens": 360575
+        "input_tokens": 188,
+        "output_tokens": 193496,
+        "cache_read_input_tokens": 32071220,
+        "cache_creation_input_tokens": 458434
       },
-      "peak_context_tokens": 382126
+      "peak_context_tokens": 479985
     }
   ],
   "log": {
-    "sha256": "183a0b4b666e039f3824ba79b50f5fd0649046b1ea352114d809b37c60d6f9f9",
-    "bytes": 42605986,
-    "lines": 35203,
+    "sha256": "dff6f61aa824b8c2dd17d8ccc2b985520e521811615ec97efcf061a9e5ed63a3",
+    "bytes": 42926328,
+    "lines": 35572,
     "gzip_bytes": null,
-    "cutId": "71406f31bfa1bb6b2d9a49bfe94f6c2c72be9cd6536343b12fe825df0018e8ae",
+    "cutId": "1282ef09e8c192c92f235347e76e84cda7e2c464b591161236af750969129099",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -2482,6 +2482,86 @@
       "summary": "Set proof-01-arithmetic aside",
       "body": "proof-01-arithmetic leaves its turn on the brief queue with its runs and its place: OpenAI's cybersecurity filter stopped the Codex review in round 2 of 3 on 2026-12-25 at 15:59 UTC, while it checked the arithmetic rules of our own checker. Round 1 is committed (33ad3c1a1011). Neither retried nor given to another model or client: the user decides.. `brief_queue.py release proof-01-arithmetic` returns it.",
       "log_sha256": "183a0b4b666e039f3824ba79b50f5fd0649046b1ea352114d809b37c60d6f9f9"
+    },
+    {
+      "change_id": "tsqlpvkxmupokxmvyntmuvvoqrmqxqow",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Let a stop reach the agent of a run during its turn",
+      "body": "A cycle of a run ends only when its agent ends the turn. At the compaction point Claude Code compacts and goes on in the same turn, so two runs were still in their first cycle after 33 hours, and `single_run.py stop` waited for an end that didn't come. The only other way was to kill the turn together with its builds.\n\nThe loop now gives Claude Code a hook for each cycle (`--settings`). After every tool call the shell looks for a file, and `single_run.py stop` leaves that file. The hook then hands the agent a fixed text, once: commit what is tested, write down the rest, end the turn. The loop compacts and summarizes as after any last cycle. The hook belongs to that one turn, so other sessions don't pay for it and a stop can't reach a later leg. A subagent's call leaves the stop for the agent it works for.\n\nRuns on Codex or Antigravity can't be told, nor can a loop that started before this. `stop` says so and does what it did. `status` says whether the agent was told, and `wait` reports a turn that still runs after 30 minutes. Nothing is killed by itself. The queue's watch names a run that was stopped, because it ends with status 0 like a finished one.\n\nVerified with the quick tests and replays, twelve deliberate faults, the end-to-end stop test, and three made-up runs on Haiku 5.5 that were stopped in the middle of their work: told within a second, turn over after 15 to 27 seconds, run over after 45 to 71 seconds with its summary. The finding records what is still open: more questions at compactions, a copy of the scratch, and a warning when scratch is newer than the last commit.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "c04248396613cc8ef93eb594d71d1db93235ab842b130a1bb299280a235b25a1"
+    },
+    {
+      "change_id": "ouqzrztsoqxpqoopqnyyputqqszvpuyu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Tell the agent of a stop once a cycle, and keep the answer",
+      "body": "From sp-r's review of the commit before. A second stop before the first one's event was written gave the agent the text again, and any repeated stop restarted the 30 minutes after which the watcher hears of a turn that goes on. A `cycles 0` that came just before a cycle started told the agent to stop, although it means that the cycle ends by itself. And `status` forgot whether the agent had been told as soon as the run ended.\n\nThe stop now lies in the run's own folder. `publish_locked` leaves it with the command `stop` and takes it back with a later one, under the lock that every command takes. The call that tells the agent leaves a claim (a hard link) until the loop ends the cycle, so one cycle is told once. The loop itself no longer leaves anything, and a new leg clears both files. A command that lets the run go on also clears the recorded stop, so the queue doesn't take the run for a stopped one.\n\nVerified with the quick tests and replays, 13 deliberate faults, the end-to-end stop test, three provoked races at the start of a cycle, and one more made-up run on Haiku 5.5: told after its next tool call, turn over 20 seconds after the stop with its tested work committed.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "ad95bb83825769c33049ea41dbb3cc7f823f2d304b8a735efa1816947db0f5e1"
+    },
+    {
+      "change_id": "kwvpnzrozumqmtnunmlloqzwtszzuyxr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Say in `next` that a run was stopped",
+      "body": "A run that was stopped ends with status 0, like one that finished. `brief_queue.py next` answered both with the advice to hand the run over once it has finished. For a stopped run it now says that the work may not be finished, how to continue the run, and what `next --finished RUN` means then. Found by sp-r.\n\n`next --finished RUN` itself is unchanged. It stays the watcher's explicit word, because handing over what a stopped run has committed can be the reason to stop it. A stopped early setup was refused already.\n\nVerified with the quick tests and replays, and with three deliberate faults.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "bee5a2b01c326c88a8486aee3825a2e34b727eb302161b40412b27c8b7a4add7"
+    },
+    {
+      "change_id": "vrvwlyyptzkuwrzoqqlvuqzskllsszym",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Ask a run's watcher at every compaction during a turn",
+      "body": "The watcher was only asked when a session had compacted with no commit since the last look. One turn can compact many times and go on for days, and an agent that commits now and then was never put to its watcher: 3 of 19 compactions in one run of 33 hours. Now every compaction during a turn asks, and the question says how old the last commit is. The turn goes on meanwhile, silence still lets it, and one question is open at a time.\n\n`stop` as the answer no longer kills the turn. `single_run.py answer` does what `single_run.py stop` does, so the agent commits what is tested and ends its turn, and the run counts as stopped. Only on a client that takes no such text is the turn still ended from outside, as before.\n\nThe decision moved from the shell file into `factory/briefs/compaction_watch.py`, with plain functions for when to ask, what to ask and what an answer does. The new replay `compactions` puts past runs to them: of 143 recorded compactions 44 asked, all 143 would now, and none that asked before is lost.\n\nVerified with the quick tests and replays, 12 deliberate faults, and the end-to-end stop test, which the quick run chose because its text changed.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "e7abced487ba65ce691aec1089194b583b4cc5df398144538bb0e2787aba6576"
+    },
+    {
+      "change_id": "nuvpzywqyqwlslksvtswsqwvmtsznkpu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Give an answer to a run's question whole or not at all",
+      "body": "From sp-r's review of the commit before. `single_run.py answer NAME stop` left the stop for the agent before it was certain that the question was still open. If somebody else had answered `continue` in between, or the turn had just ended, the answer was refused but the run stopped all the same.\n\nThe look at the question, the stop and the verdict now happen under the lock that every command takes. The end of a question takes it too, so an answer either counts or leaves nothing behind.\n\nThe replay of recorded compactions took every question in a new log for one without a commit. It now reads what the new lines say.\n\nVerified with the quick tests and replays and four deliberate faults. A made-up run on Haiku 5.5 committed, compacted, was asked with the note that it had committed, went on after `continue`, and after `stop` ended its turn within 14 seconds and the run within 34 seconds, with status 0 and its summary.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "a5d998ad25dba7f35550edf5ebc9edc38e5688c937a8fa6a76507f0c1434ae86"
+    },
+    {
+      "change_id": "xvrsypozutrxvxtuvrurpnrtyyvxnyqt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Copy a run's scratch, so that work outlives the folder",
+      "body": "What an agent has only in its scratch was lost with the folder. In one run about 3,800 changed lines of a checker lay only in two scratch copies, eight hours after the last commit.\n\nThe loop now copies the run's scratch at each compaction and at the end of each turn, and `single_run.py stop NAME --now` does so before it interrupts. A copy runs beside the run, two never overlap, and the run waits a minute for one at most. A failed or slow copy is said in the log and in `status`. `single_run.py scratch NAME` lists the copies and restores one into an empty folder.\n\nEach run has a Git store of its own in a private folder that the proof storage hands out. The storage is the register: it names the owner and holds the folder until somebody has reviewed it. A copy can contain details of a possible security problem, so the store has no remote, and logs, events and answers give counts and never a file's name. Build folders, compiled code, programs, repositories and files over 20 MB are left out and listed in the copy.\n\n`CLAUDE.md` now says to keep scratch in the `TMPDIR` that the agent was given. The run's own guidance could not say it, because runs with the user's verbatim instructions don't get any, and both agents had chosen a folder of their own.\n\nVerified with the quick tests and replays, 23 deliberate faults, and the real loop with a stand-in client: after `stop --now` a file that was only in the scratch came back although the folder had been deleted. On the scratch of two real runs (35,378 and 70,973 files) a first copy took 14 and 24 seconds, the next under a second, and the restored folders were identical.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "7b53fcbab9df11ddae6d3091700d9884303dce4c119dca6eb168484c7064e5e5"
+    },
+    {
+      "change_id": "zstzlxmqnuurpnnysrqxlklproopyoss",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep a run's scratch copy honest when it fails",
+      "body": "Four cases found by sp-r in the review. A file that could no longer be read when it was copied a second time came back in its older version, as if it were current. It is now left out and listed. A copy that went on in the background held the caller's output open, so whoever read that output waited until the copy was over. It writes into a log of its own now.\n\nA copy whose process was killed left no trace, and an event log that can't be written stopped `single_run.py stop NAME --now` before it had interrupted the run. Both are now said, and neither the interrupt nor the question at a compaction depends on the copy any more.\n\nAn answer counts only for the question that was read. The next leg numbers its questions from 1 again, so an answer that was held up across a restart could have stopped the new leg.\n\nThe client's own compile cache is left out of the copies.\n\nVerified with the quick tests and replays, 28 deliberate faults and sp-r's own reproductions. One quick test fails on the line without this change as well (test_capture_store.py, test_metric_deliveries_cover_the_union_then_skip_late_requests).\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "80019d5098b1958a9a72582d0f9a59427400315d9f5f6a4326717cea9a1cb2e0"
+    },
+    {
+      "change_id": "yuqskknmqwmvwppmvsotsvznmzzyukxp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Say when a run's scratch holds newer work",
+      "body": "proof-03 had last committed 8 hours earlier and its workspace was clean, while the newest state of its checker lay in two copies of the repository in its scratch. Nothing said so.\n\nEach copy of the scratch is now compared with the run's last commit. A scratch folder counts as a copy of repository files if at least three files in it show where they come from, by their whole repository path or by name and content. A file in it is new work if the repository has never held its content and it was changed after the last commit. Equal names alone show nothing: with that rule the results of proof-01's experiments would have been reported too.\n\nThe question at a compaction, the one after a cycle, `status`, the summaries, `land` and `brief_queue.py next` name the folders with the number of changed lines and how long ago they were changed. The handover makes a fresh copy first, because a loop that was killed made none of its last turn. All of this warns and blocks nothing.\n\nThis closes the finding about the stop that did not reach a long run.\n\nVerified with the quick tests and replays, 22 deliberate faults, proof-03's scratch against its last commit (it finds `dev2` with 1,269 lines and `dev3` with 3,419 in about a second), and a real run on Haiku 5.5 that worked only in its scratch: after `stop --now` its scratch folder was deleted, and the copy gave every file back. One quick test fails on the line without this change as well (test_capture_store.py, test_metric_deliveries_cover_the_union_then_skip_late_requests).\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "4aa64a027e45857244b3fdf31e5372d4e1674e862e07fc91f7147f76cc9e09bb"
+    },
+    {
+      "change_id": "rvvrlmtkppwonkltqytvvppuypknzorx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Compare scratch with what was committed, not with every draft",
+      "body": "The warning about newer work in a run's scratch asked whether the repository's store had ever held a content. jj keeps every uncommitted state there, and those of other agents' workspaces, so a draft that was set aside again hid the very work the warning is for (found by sp-r). It now asks the history of the run's last commit, limited to the places in question, which takes half a second. On proof-03's scratch it finds 3,483 lines in `dev2` and 3,789 in `dev3`. The numbers in the commit before, 1,269 and 3,419, were too low.\n\n`single_run.py land` made the comparison after the landing, when the last commit was another one, and an error in it would have made a landing look failed. It now compares first, and no error of the warning can stop a landing or `brief_queue.py next`. The text names the copy and how to restore it, which also holds after the landing. If the last commit can't be read, the warning stays.\n\nVerified with the quick tests and replays, 40 deliberate faults, sp-r's reproduction, and the real loop with a stand-in client. One quick test fails on the line without this change as well (test_capture_store.py, test_metric_deliveries_cover_the_union_then_skip_late_requests).\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "fdecf84c24a91c000f17396a128d6c2c8187f9df2c8edb98988fd3c5514be413"
+    },
+    {
+      "change_id": "trnrsuxlkvsnlnloyqolpsxznuuumuyv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Write down what the scratch warning misses",
+      "body": "In a trial an agent copied a folder of five files under another name and changed all five. Neither the paths nor the contents show then where the files come from, only their names, and results have equal names too. The warning stays silent in that case, and the copy of the scratch holds the work all the same. The module and the finding say so now. Text only.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "dff6f61aa824b8c2dd17d8ccc2b985520e521811615ec97efcf061a9e5ed63a3"
     }
   ],
   "logs": {
@@ -2647,6 +2727,15 @@
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec/agent-a51f340125194654d",
       "generation": 1
     },
+    "183a0b4b666e039f3824ba79b50f5fd0649046b1ea352114d809b37c60d6f9f9": {
+      "bytes": 42605986,
+      "lines": 35203,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "71406f31bfa1bb6b2d9a49bfe94f6c2c72be9cd6536343b12fe825df0018e8ae",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
     "1abe058ccdd68c977d35e53709d419ff7de80d791c9d52d49c8171925de764fd": {
       "bytes": 18780686,
       "lines": 14254,
@@ -2707,6 +2796,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "f471cbc45bc9e36fdbd7aa725793ff423a12a1c79e51a18128a52a767d62264e",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "1ec15c21c39634ba240fe5f9d64202d491efaf9ce12343fd54d5367be12094f1": {
+      "bytes": 39042588,
+      "lines": 32373,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "224c6cfe8e0ec0b34554b42d7552759b14fa7bb430081f7050cd0c7b7bc158b1",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     },
@@ -2825,6 +2923,15 @@
       "url": null,
       "cutId": "0d2c917a262e0ca63db32bd4ea10e55f843bab634f4d2bbf6211723e225e5dec",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec/agent-ad0544b59e7b153b1",
+      "generation": 1
+    },
+    "4aa64a027e45857244b3fdf31e5372d4e1674e862e07fc91f7147f76cc9e09bb": {
+      "bytes": 42734883,
+      "lines": 35350,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "eab77f34dde7ddaf1a95f272e99e797f5625ce8e62b1cdfc752aa472c87abcef",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     },
     "4be8aa468dd43ad781cb19d147a9420116d864174842c82897c52daa90a1f695": {
@@ -3016,12 +3123,30 @@
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     },
+    "7857fcfac859bf1d2e2fe6ccc3b4bd9d35f259ee71de3ee6307e002a2d42e708": {
+      "bytes": 39354528,
+      "lines": 32642,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "8f694f7ba2b1e04db48ebecd2f6651e1b6e6abf2859289adc74243c4a1f7fc98",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
     "799b757b127311bbb36eb7b5f1a140669beb8dd7c467828e031132487e22660e": {
       "bytes": 34599135,
       "lines": 25946,
       "gzip_bytes": null,
       "url": null,
       "cutId": "bb9eac10006926866af8c0308301bf2df92e90d614a62d7c2437a998c90ef30d",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "7b53fcbab9df11ddae6d3091700d9884303dce4c119dca6eb168484c7064e5e5": {
+      "bytes": 41989967,
+      "lines": 34682,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "050b618e1302b18330dafdaa427048787f1dfc7c761389f96477e8d91798606f",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     },
@@ -3041,6 +3166,15 @@
       "url": null,
       "cutId": "45041d0900f9155f39ddd3d3abbcc00e48d849ca6a84f6085195726db10bb27a",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec/agent-a02a1279862c99a56",
+      "generation": 1
+    },
+    "80019d5098b1958a9a72582d0f9a59427400315d9f5f6a4326717cea9a1cb2e0": {
+      "bytes": 42701515,
+      "lines": 35314,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "4449b5a40de9c6078042beb9d23952df58a913b915b54d49c8a1529e122c527f",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     },
     "807bdf8b66342ff3ff6fdb0d158f101e37be669d263bac9858e779e443a51f84": {
@@ -3259,6 +3393,15 @@
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     },
+    "a09977fb978f4d1b356e01bc6f6cc33752383c9af928e2e34f77b99ecb4a77d3": {
+      "bytes": 39341675,
+      "lines": 32625,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "39d2e061fb6af97328872d637fb9c27931040b3131efe10026445a521642804a",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
     "a11b4448c66fa6c2b30bc4dde6dc853a345ef6dd54b3c680c114f2340567ef5b": {
       "bytes": 23889449,
       "lines": 17837,
@@ -3277,12 +3420,30 @@
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec/agent-a045fec52a78a2337",
       "generation": 1
     },
+    "a5d998ad25dba7f35550edf5ebc9edc38e5688c937a8fa6a76507f0c1434ae86": {
+      "bytes": 41668061,
+      "lines": 34392,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "7d6aa1ce02a6119dc49fcd8c2f63787801472a5e199c4050ffe84b561a928abe",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
     "abfbcefb01d07e8ff8db4913f9b6bbe27a72b581eff2d9cd87ed488b1928ca50": {
       "bytes": 30074272,
       "lines": 22074,
       "gzip_bytes": null,
       "url": null,
       "cutId": "8591b84a2f0c074e24cc8d72fb4790e7647cb897601e15ac84af0a564bc3d3cd",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "ad95bb83825769c33049ea41dbb3cc7f823f2d304b8a735efa1816947db0f5e1": {
+      "bytes": 41037527,
+      "lines": 33872,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "af800da2fcb557e6d1f0a99dc82b95136cf43676f8cb14dcab95c6ab3a4f8307",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     },
@@ -3331,6 +3492,15 @@
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     },
+    "b673fd3bdadd57c0c07fc3caeb4b8214980d3c8b6a802e73b5ab86fa3364eaf4": {
+      "bytes": 38864979,
+      "lines": 32207,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "e0b2838ba2a4d065413c01bedc42891a25fde99d2d25345be2e9a2f6716b6e4f",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
     "b93dbcab3d221792766991260f4f7f1f35edbcb74d26b3691bd3ef11f36ab732": {
       "bytes": 38229628,
       "lines": 31728,
@@ -3340,12 +3510,30 @@
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     },
+    "bee5a2b01c326c88a8486aee3825a2e34b727eb302161b40412b27c8b7a4add7": {
+      "bytes": 41099197,
+      "lines": 33920,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "e336ab9b2709a3b3da1098b88d319e3c9f2b48bd10e33a2b661d7d2e3441c8a1",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
     "bf8e3591354b14af3ef281246bf402b73bd2ebe801909e950463d14bf71ec966": {
       "bytes": 24732104,
       "lines": 18327,
       "gzip_bytes": null,
       "url": null,
       "cutId": "6a1e8b2ca980f6cd6ae2fb70ea7519211647463847d4f36f3461ea28f8217bbb",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "c04248396613cc8ef93eb594d71d1db93235ab842b130a1bb299280a235b25a1": {
+      "bytes": 40807261,
+      "lines": 33635,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "898cca43a4cb58c207d3eb2debf26b73c4aa700041799478c9e23f47488ae99c",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     },
@@ -3556,6 +3744,15 @@
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     },
+    "dff6f61aa824b8c2dd17d8ccc2b985520e521811615ec97efcf061a9e5ed63a3": {
+      "bytes": 42926328,
+      "lines": 35572,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "1282ef09e8c192c92f235347e76e84cda7e2c464b591161236af750969129099",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
     "e064a87967dc420372651b41765a3f28ccbed78a9cbefc100b096956b4d71333": {
       "bytes": 15790964,
       "lines": 11664,
@@ -3589,6 +3786,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "7789ff782fcea92c1e44ad0ac167421f63a3c412c0244de699434f09df6b2914",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "e7abced487ba65ce691aec1089194b583b4cc5df398144538bb0e2787aba6576": {
+      "bytes": 41489934,
+      "lines": 34246,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "c57b1d1c35554fb020021f9894883e2967bb01eee6c17fa288f8577943eba880",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     },
@@ -3700,6 +3906,15 @@
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     },
+    "fba8f16d81f29121f80ca10bb773ec247d350e0d75950d1dbae145338817ec0c": {
+      "bytes": 39311614,
+      "lines": 32601,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "5327a8e69bee5403c67069272b082f1b4c0d3d67d49156966b33d6105915b76a",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
     "fd12c8859ea512cd291a4ac664e04bf93cf01d8767fc33abfee5cff99ceb0fa8": {
       "bytes": 14399865,
       "lines": 10464,
@@ -3709,57 +3924,12 @@
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     },
-    "b673fd3bdadd57c0c07fc3caeb4b8214980d3c8b6a802e73b5ab86fa3364eaf4": {
-      "url": null,
-      "bytes": 38864979,
-      "lines": 32207,
+    "fdecf84c24a91c000f17396a128d6c2c8187f9df2c8edb98988fd3c5514be413": {
+      "bytes": 42883325,
+      "lines": 35519,
       "gzip_bytes": null,
-      "cutId": "e0b2838ba2a4d065413c01bedc42891a25fde99d2d25345be2e9a2f6716b6e4f",
-      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
-      "generation": 1
-    },
-    "1ec15c21c39634ba240fe5f9d64202d491efaf9ce12343fd54d5367be12094f1": {
       "url": null,
-      "bytes": 39042588,
-      "lines": 32373,
-      "gzip_bytes": null,
-      "cutId": "224c6cfe8e0ec0b34554b42d7552759b14fa7bb430081f7050cd0c7b7bc158b1",
-      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
-      "generation": 1
-    },
-    "fba8f16d81f29121f80ca10bb773ec247d350e0d75950d1dbae145338817ec0c": {
-      "url": null,
-      "bytes": 39311614,
-      "lines": 32601,
-      "gzip_bytes": null,
-      "cutId": "5327a8e69bee5403c67069272b082f1b4c0d3d67d49156966b33d6105915b76a",
-      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
-      "generation": 1
-    },
-    "a09977fb978f4d1b356e01bc6f6cc33752383c9af928e2e34f77b99ecb4a77d3": {
-      "url": null,
-      "bytes": 39341675,
-      "lines": 32625,
-      "gzip_bytes": null,
-      "cutId": "39d2e061fb6af97328872d637fb9c27931040b3131efe10026445a521642804a",
-      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
-      "generation": 1
-    },
-    "7857fcfac859bf1d2e2fe6ccc3b4bd9d35f259ee71de3ee6307e002a2d42e708": {
-      "url": null,
-      "bytes": 39354528,
-      "lines": 32642,
-      "gzip_bytes": null,
-      "cutId": "8f694f7ba2b1e04db48ebecd2f6651e1b6e6abf2859289adc74243c4a1f7fc98",
-      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
-      "generation": 1
-    },
-    "183a0b4b666e039f3824ba79b50f5fd0649046b1ea352114d809b37c60d6f9f9": {
-      "url": null,
-      "bytes": 42605986,
-      "lines": 35203,
-      "gzip_bytes": null,
-      "cutId": "71406f31bfa1bb6b2d9a49bfe94f6c2c72be9cd6536343b12fe825df0018e8ae",
+      "cutId": "5396a4c26423eb7a8b3b2eabb0740cc795619a6454d3fbe55cfffc035734c2a6",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }

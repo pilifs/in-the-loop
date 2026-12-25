@@ -17,6 +17,11 @@ def permission_mode(argv):
     args = argv[9:]
     if len(args) >= 2 and args[0] == "--autocompact" and args[1] and not args[1].startswith("-"):
         args = args[2:]
+    if len(args) >= 2 and args[0] == "--settings":  # the loop's hook for a stop. Other settings could change the mode
+        try:
+            args = args[2:] if json.loads(args[1]).keys() == {"hooks"} else args
+        except (ValueError, AttributeError):
+            pass
     if args[:3] == ["--disallowedTools", "Agent", "Task"]:
         args = args[3:]
     return "auto" if args == ["--permission-mode", "auto", "--output-format", "stream-json", "--verbose"] else "unknown"
