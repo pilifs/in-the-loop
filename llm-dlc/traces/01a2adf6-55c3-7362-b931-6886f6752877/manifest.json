@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-25T16:08:52.431Z",
-  "ended": "2026-12-25T16:34:25.476Z",
-  "duration_seconds": 1533,
+  "ended": "2026-12-25T16:49:02.554Z",
+  "duration_seconds": 2410,
   "stats": {
-    "turns": 1,
-    "api_calls": 150,
-    "tool_calls": 302,
-    "tool_errors": 5,
-    "compactions": 0,
-    "peak_context_tokens": 395829,
+    "turns": 3,
+    "api_calls": 230,
+    "tool_calls": 444,
+    "tool_errors": 13,
+    "compactions": 1,
+    "peak_context_tokens": 396977,
     "usage": {
-      "input_tokens": 387501,
-      "output_tokens": 45115,
-      "cache_read_input_tokens": 38927951,
+      "input_tokens": 601876,
+      "output_tokens": 70196,
+      "cache_read_input_tokens": 47490738,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 150,
-    "Bash": 139,
+    "exec": 227,
+    "Bash": 204,
     "apply_patch": 13
   },
   "files_touched": [
@@ -46,24 +46,38 @@
     {
       "index": 0,
       "started": "2026-12-25T16:08:52.431Z",
-      "ended": "2026-12-25T16:34:25.476Z",
+      "ended": "2026-12-25T16:35:48.028Z",
       "turns": 1,
-      "api_calls": 150,
+      "api_calls": 153,
       "usage": {
-        "input_tokens": 387501,
-        "output_tokens": 45115,
-        "cache_read_input_tokens": 38927951,
+        "input_tokens": 388671,
+        "output_tokens": 47892,
+        "cache_read_input_tokens": 40116695,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 395829
+      "peak_context_tokens": 396977
+    },
+    {
+      "index": 1,
+      "started": "2026-12-25T16:35:48.035Z",
+      "ended": "2026-12-25T16:49:02.554Z",
+      "turns": 2,
+      "api_calls": 77,
+      "usage": {
+        "input_tokens": 213205,
+        "output_tokens": 22304,
+        "cache_read_input_tokens": 7374043,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 195700
     }
   ],
   "log": {
-    "sha256": "e88aa80991ddbc7b479cc05928b5a63f1043f26c4f00824a030a5de1e9dc8eb6",
-    "bytes": 3138768,
-    "lines": 1234,
+    "sha256": "896c6a3597ff1b305852e00e28892d5856ff7fb9506daebc9a175ded9001ae24",
+    "bytes": 4661948,
+    "lines": 1835,
     "gzip_bytes": null,
-    "cutId": "233a70114325f08a70d2d7d672c901269c159140ed80eb5c2ab23d074da2a9ad",
+    "cutId": "5a6b691d5c4cd0e76bace87a88cf8f4da04e3de2a2c333cde672bd487bec057a",
     "generation": 1,
     "stream": "01a2adf6-55c3-7362-b931-6886f6752877"
   },
@@ -108,6 +122,14 @@
       "summary": "Record the pre-landing review of stateful I/O",
       "body": "Attach the review findings and verification results to the delivery record. The slow run passed 181 of 183 suites. The two failing checks and three differing historical landings agree with current integration tooling. All 70 saved replays agree. The authored definition and settings are unchanged, and the annotation passed the selected checks and link validation.",
       "log_sha256": "e88aa80991ddbc7b479cc05928b5a63f1043f26c4f00824a030a5de1e9dc8eb6"
+    },
+    {
+      "change_id": "svtkqrwtkxylynktuzpoqxqzwkrynrnq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check the old stream decisions against later records and JVMs",
+      "body": "Matched the 96 coupled rows by frozen statement, caller, deployment and side. All 54 decisions recur after both fixes and four open rows changed in settled. Checked 2,267 archived outputs against their digests and gap modes, examined the benchmark assumptions and compared the 471 any-length rows with JVM observations. The registration, link check, 27 quick checks and 70 saved replays passed.",
+      "log_sha256": "896c6a3597ff1b305852e00e28892d5856ff7fb9506daebc9a175ded9001ae24"
     }
   ],
   "logs": {
@@ -153,6 +175,15 @@
       "lines": 1234,
       "gzip_bytes": null,
       "cutId": "233a70114325f08a70d2d7d672c901269c159140ed80eb5c2ab23d074da2a9ad",
+      "stream": "01a2adf6-55c3-7362-b931-6886f6752877",
+      "generation": 1
+    },
+    "896c6a3597ff1b305852e00e28892d5856ff7fb9506daebc9a175ded9001ae24": {
+      "url": null,
+      "bytes": 4661948,
+      "lines": 1835,
+      "gzip_bytes": null,
+      "cutId": "5a6b691d5c4cd0e76bace87a88cf8f4da04e3de2a2c333cde672bd487bec057a",
       "stream": "01a2adf6-55c3-7362-b931-6886f6752877",
       "generation": 1
     }

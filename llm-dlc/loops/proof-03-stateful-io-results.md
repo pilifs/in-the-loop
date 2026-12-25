@@ -17,7 +17,7 @@ To inspect the evidence in a checkout with collected job outputs, run `python3 v
 | [The same laws, any length](#a-text-of-any-length) | 129 | not asked | 110 | No bound on the text or on the caller's array |
 | [Buffers of any size](#buffers-of-any-size) | 101 | not asked | 48 | A source that gives as little as it likes per call. Six classes are new |
 
-No answer contradicts a JVM, and no question that an earlier checker decided is open now. Three answers stand out:
+The recorded comparisons below found no disagreement with a JVM. They describe the named builds. A later change to the checker needs its own measurements.
 
 - **A bounded reader and its source stay in step through the scripted histories** ([Commons IO #860](#i1--how-far-did-the-underlying-reader-move)). I1.11 uses a stand-in source with a fixed positive cap on each skip. For every nonnegative `int` window and source length, the latest recorded checker proved the landing in 17 s and refuted the parent in 0.067 s.
 - **A CPIO checksum covers the bytes that were delivered** ([Commons Compress #725](#i4--checksum-the-bytes-actually-delivered)), for every payload of one to four bytes at offsets 0–3 with two alternating request sizes of 1–4 bytes. The parent is refuted.
@@ -347,7 +347,7 @@ None of these steps names a library, and none adds an assumption that a proof do
 
 **Rules that were too broad, and what caught them.**
 
-- My first version of the relations took a missing entry of an object for Java's default. That holds for a field, not for what the checker keeps beside the fields, such as a thread local's value. It proved false statements. I set aside every verdict of the batch `proof-03-coupled` and corrected the rule (`5c2db76bfc81`, `7ca240dcf7cb`). The next batch gave each of those verdicts again. Looking for relatives of that error turned up [an older one in the unmodified checker](../../verification/findings.md#vf-new-proof-03-assumed-objects), outside the strict mode, which nothing recorded rests on.
+- The checker once took absent state, including a thread local's binding, for a field's default. The fixes are `5c2db76bfc81` and `7ca240dcf7cb`. The latter also fixed [merging a returned object of uncertain class](../../verification/findings.md#vf-new-proof-03-assumed-objects). That fault requires an assumed reference return. The raw checker outputs examined at review all report strict mode. The checks on the old batch are [below](#what-was-run).
 - The interpreter that repeats counterexamples listed hash sets in the order in which their elements came, so it could confirm a difference that no JVM shows. It now runs the JDK's sorted collections and refuses to list what a JVM orders by hash (`bebeb2a9a836`). No recorded answer rests on it.
 - A JVM run that ended because a class was missing on the class path counted as a refutation. I left a library out of a try, and the checker reported a violation of a law that holds. Such a run gives no answer now, and the reason names the class (`40762d171484`). No recorded answer names such an error.
 - The part that makes a counterexample smaller could report an input on which the claim holds, because static state carried over between tries. It starts on a new machine now (`0abbbd90b87e`). No recorded input is affected.
@@ -656,19 +656,20 @@ I5, I6, L4, U2, U4, B3 and B5 ran on Temurin 25.0.5, the others on 21.0.13. Memo
 | [`related-laws`](../../verification/batches/proof-03-related-laws.json) | `c569ccf840b9`, from `0003c9b05431` | 67 | 67 | 175 s |
 | [`unmodified-unseen-laws`](../../verification/batches/proof-03-unmodified-unseen-laws.json) | `013c08c9b14c` | 110 | 54 | 80 s |
 | [`unseen-laws`](../../verification/batches/proof-03-unseen-laws.json), first answers | `c569ccf840b9`, from `62aec1ca1177` | 110 | 76 | 948 s |
-| [`any-length`](../../verification/batches/proof-03-any-length.json), [`any-length-laws`](../../verification/batches/proof-03-any-length-laws.json) | `b835e549aefb`, from `aa9f6399e4dd` | 471 | 394 | 9,957 s |
+| [`any-length`](../../verification/batches/proof-03-any-length.json) | `b835e549aefb`, from `aa9f6399e4dd` | 165 | 126 | 2,013 s |
+| [`any-length-laws`](../../verification/batches/proof-03-any-length-laws.json) | `b835e549aefb`, from `aa9f6399e4dd` | 306 | 268 | 7,944 s |
 | [`buffers`](../../verification/batches/proof-03-buffers.json), [`buffers-laws`](../../verification/batches/proof-03-buffers-laws.json) | `cb9faced697e`, from `5f6cad3a0f8d` | 471 | 409 | 5,684 s |
 | [`paced-laws`](../../verification/batches/proof-03-paced-laws.json), first answers | `ba55ff7b155d`, from `9a589ee944a1` | 101 | 48 | 9,936 s |
 
 [The registration](../../verification/experiments/proof-03-stateful-io/registration.json) holds all 501 questions with prediction, domain, bounds and 4.7 million JVM points a side. A question is never changed once it was answered. A follow-up has an id of its own and names what it follows.
 
-Two sets of jobs failed before any checker ran, and count for nothing. The first 13 of `unmodified` could not see the old checker's file, and the first job of T5 could not see its JDK. Both were gaps in what I had told the queue.
+The first 13 jobs of `unmodified` lacked the baseline binary. Two attempts at T5 lacked `javac`. All 15 failed before checking and have passing replacements.
 
-**Regressions.** None is left. T2.3-history on the landing and U1.limited-history ran out of 240 s in the any-length batch, after earlier checkers had proved both. The checker of `5f6cad3a0f8d` proves them in 32 and 12 s. Every question that any earlier checker decided has the same answer from it. The 471 answers took 5,684 s of checking, against 9,957 s before.
+**Repetition after the fixes.** Compare `coupled` at `bff78b4223c9` with `settled` at `f4440633f5c2` using the inspection command above with `--labels coupled settled`. The latter revision contains both fixes. The registered statements, caller digests and deployments agree for the shared rows. All 96 question and side pairs recur. The 24 proofs and 30 refutations keep their verdicts, and 38 stay open. Four open rows changed. The checker proved I1.11-any-length, I2.4-prefix and I3.2-memory on the landing and refuted I3.2-memory on the parent. The parent of I1.12-late-drift stayed open in `settled` and was refuted in `renewed`. Use the later evidence for decisions.
 
-The checker of this commit was asked all 457 questions that an earlier one had decided, in tries and one at a time. Every answer is the same.
+**Measured results for any length.** The two batches from `aa9f6399e4dd` ran 609,743 and 3,981,227 JVM points respectively, including the JVM-only questions. The first gave 63 proofs, 63 refutations and 39 open answers. The laws gave 190 proofs, 78 refutations and 38 open answers. No registered point broke a proved statement. Each of the 141 refutations has a matching single-point JVM replay on its own side. Run the inspection command with `--labels any-length any-length-laws` for those rows alone. The tables above include later measurements.
 
-The tests that the change reaches passed before it was committed, 994 in Rust and 7 Python files. The slow tests were not run.
+**Regressions.** T2.3-history on the landing and U1.limited-history ran out of 240 s in these batches after earlier proofs. The checker of `5f6cad3a0f8d` proved them in 32 and 12 s. It retained all 394 decisions and settled 15 more among the same 471 questions in 5,684 s of checking, against 9,957 s before. Development trials on later revisions do not establish coverage of the final checker.
 
 ## Left out of this commit
 
