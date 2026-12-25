@@ -26,8 +26,9 @@ fn both((c, m): (i128, i128), (r, d): (i128, i128)) -> Option<(i128, i128)> {
         (x, next) = (next, x - times * next);
     }
     let by = d / g;
+    let common = m.checked_mul(by)?;
     let steps = ((r - c) / g).rem_euclid(by) * x.rem_euclid(by) % by;
-    ((r - c) % g == 0).then_some((c + m * steps, m.checked_mul(by)?))
+    ((r - c) % g == 0).then_some((c + m * steps, common))
 }
 
 impl Blaster {
@@ -110,7 +111,7 @@ impl Blaster {
         });
         let (c, m) = left.try_fold((was.abs() % (1 << kept), 1 << kept), both)?;
         let near = c + (was.abs() - c + m / 2).div_euclid(m) * m;
-        let to = [near, near - m, near + m].into_iter().find(|to| (0..=most).contains(to))?;
+        let to = [Some(near), near.checked_sub(m), near.checked_add(m)].into_iter().flatten().find(|to| (0..=most).contains(to))?;
         Some((sign * to) as i64).filter(|&to| can_be(a, to))
     }
 }
@@ -122,6 +123,10 @@ mod tests {
     /// Two remainders, by every two divisors up to 40, against the numbers counted one by one.
     #[test]
     fn two_remainders_are_one_by_the_common_multiple() {
+        // The first two divisors have a common multiple that fits, the third takes it past i128.
+        let large = i128::from(i64::MAX);
+        let pair = both((0, large), (0, large - 1)).unwrap();
+        assert_eq!(both(pair, (1, 5)), None);
         for (m, d) in (1..=40).flat_map(|m| (1..=40).map(move |d| (m, d))) {
             let common = m * d / gcd(m, d);
             for (c, r) in [(0, 0), (m - 1, d / 2), (m / 3, d - 1), (m / 2, 0)] {

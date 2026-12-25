@@ -11,7 +11,7 @@ use super::bits::{Bits, Lit, FALSE, TRUE};
 
 /// A word of more terms than this is taken as it is, and so is one built by a longer chain of operations than
 /// [`CHAIN`], where its sum over the integers is asked for.
-const TERMS: usize = 16;
+pub(super) const TERMS: usize = 16;
 const CHAIN: usize = 32;
 
 /// A constant plus multiples of words, which are numbered as they come up and in that order here.
@@ -325,12 +325,8 @@ impl Sums {
 
     /// Whether a sum fits the width for every value of its words.
     pub(super) fn fits(&mut self, sum: &Sum, width: usize) -> bool {
-        let (mut low, mut high) = (sum.constant, sum.constant);
-        for &(id, k) in &sum.terms {
-            let (least, most) = self.limits(&self.words[id as usize].clone());
-            (low, high) = (low + (k * least).min(k * most), high + (k * least).max(k * most));
-        }
-        low == wrap(low, width) && high == wrap(high, width)
+        let limits: Vec<_> = sum.terms.iter().map(|&(id, _)| (id, self.limits(&self.word_of(id)))).collect();
+        sum.span(&limits).is_some_and(|(low, high)| low == wrap(low, width) && high == wrap(high, width))
     }
 
     /// What `k * a + l * b` can be over the integers. `None` where the width may be too small for it.
@@ -485,7 +481,8 @@ impl Sums {
         let words = |x: &Bits, sum: &Sum| [vec![x.clone()], sum.terms.iter().map(|&(id, _)| self.word_of(id)).collect()].concat();
         let value = |sum: &Sum| {
             let sum = sum.clone();
-            move |values: &[i64]| sum.terms.iter().zip(&values[1..]).fold(sum.constant, |all, (&(_, k), &v)| all + k * i128::from(v))
+            // The low bits of a sum of products are defined even when the sum exceeds i128.
+            move |values: &[i64]| sum.terms.iter().zip(&values[1..]).fold(sum.constant, |all, (&(_, k), &v)| all.wrapping_add(k.wrapping_mul(i128::from(v))))
         };
         let quotient = |a: i64, d: i128, width: usize| wrap(i128::from(a) / d, width);
         let mut notes = Vec::new();

@@ -118,8 +118,17 @@ impl Blaster {
         });
         let (by, from) = (i128::from(shape.size), i128::from(shape.offset));
         let [first, last] = [ends.0, ends.1].map(|end| (end - from).div_euclid(by));
+        // The bounds above count whole cycles. They would exclude inputs if the cycle count
+        // or the constant of the reconstructed sum wrapped, or a partial sum became opaque.
+        // Keep the same units but count from zero without the other inputs in those cases.
+        let origin = shape.units.iter().rev().fold(from, |n, unit| n * i128::from(unit.size) - i128::from(unit.constant));
+        let terms = 2 + shape.units.iter().map(|unit| 1 + unit.words.len()).sum::<usize>();
+        if !within((first, last), all(width)) || !within((origin, origin), all(width)) || terms > super::super::sums::TERMS {
+            let units = shape.units.iter().map(|unit| Unit { size: unit.size, constant: 0, words: Vec::new() }).collect();
+            return self.cycled(width, &Shape { units, size: shape.size, offset: 0 }, (least, most));
+        }
         let places = (128 - last.max(-first - 1).leading_zeros()) as usize + 1;
-        let cycles = self.fresh(places.min(width));
+        let cycles = self.fresh(places);
         let cycles = self.sext(&cycles, width);
         for l in cycles.iter().filter(|&&l| !is_const(l)) {
             self.leaves.insert(l.unsigned_abs() as usize, OTHER | CYCLES);
@@ -249,7 +258,8 @@ impl Blaster {
         let mut found: Vec<(Source, i64, i128)> = Vec::new();
         for (x, d) in dividends {
             let Some((of, k, constant)) = self.dividend(x) else { continue };
-            let size = i128::from(*d).abs() / gcd((*d).into(), k);
+            let divisor = i128::from(*d).abs();
+            let size = divisor / gcd(divisor, k);
             let known = found.iter_mut().find(|(other, ..)| (&other.input, &other.units) == (&of.input, &of.units));
             let all = known.as_ref().map_or(size, |(_, all, _)| size / gcd(size, (*all).into()) * i128::from(*all));
             match known {
@@ -309,7 +319,7 @@ impl Blaster {
                     let constant = source.before.rem_euclid(size.into()) as i64;
                     source.before = source.before.div_euclid(size.into());
                     let others = words.iter().enumerate().filter(|(j, (word, _))| *j != i && self.is_input(word));
-                    let words = others.filter_map(|(_, (word, k))| Some((word.clone(), i64::try_from(*k).ok().filter(|k| k.abs() == 1)?))).collect();
+                    let words = others.filter(|(_, (_, k))| matches!(k, -1 | 1)).map(|(_, (word, k))| (word.clone(), *k as i64)).collect();
                     source.units.push(Unit { size, constant, words });
                 }
                 Some(source)
@@ -1081,6 +1091,26 @@ pub(super) mod tests {
         }
     }
 
+    /// A large origin scales with its unit, and several other long arguments can push
+    /// the cycle count past a long. Neither may rule out even one input.
+    #[test]
+    fn large_offsets_leave_the_whole_input_range() {
+        for (offset, others) in [(i64::MAX, 0), (0, 6)] {
+            let mut b = Blaster::new();
+            let words: Vec<_> = (0..others).map(|_| (b.fresh(64), 1)).collect();
+            let mut fixed: Vec<_> = words.iter().map(|(word, _)| b.is_zero(word)).collect();
+            let unit = Unit { size: 2, constant: 0, words };
+            let shape = Shape { units: vec![unit], size: 3, offset };
+            let (x, conditions) = b.cycled(64, &shape, all(64));
+            fixed.extend(conditions);
+            for value in [0, i64::MIN, i64::MAX] {
+                fixed.push(b.eq(&x, &b.constant(value, 64)));
+                assert_eq!(b.solve_with(&fixed), Some(true), "{value} at {offset} with {others} other inputs");
+                fixed.pop();
+            }
+        }
+    }
+
     /// Some random computations on such an input, as words and as numbers at every choice of its bits.
     struct Case {
         seed: u64,
@@ -1264,6 +1294,12 @@ pub(super) mod tests {
         let (y, z, w, int) = (b.fresh(64), b.fresh(64), b.fresh(64), b.fresh(32));
         let (days, _) = b.sdivrem_lazy(&z, &b.constant(86_400, 64));
         let (wide, twice) = (b.sext(&int, 64), b.add(&w, &w));
+        assert_eq!(b.repeated(&[(twice.clone(), -3)])[0].1, 3);
+        // Only unit coefficients are offsets. The minimum long cannot be negated as a long.
+        let scaled = b.mul(&y, &b.constant(i64::MIN, 64));
+        let total = b.add(&w, &scaled);
+        let (part, _) = b.sdivrem_lazy(&total, &b.constant(3, 64));
+        assert!(b.source(&part).unwrap().units[0].words.is_empty());
         // A cycle that goes into a large prime as well would be too long.
         let of = [(&z, 0, 86_400), (&days, 4, 7), (&y, -1, 4), (&z, 0, 8), (&y, -101, 100), (&y, 0, 1_000_003), (&y, 399, 400), (&int, 0, 100), (&wide, 1, 300), (&twice, 0, 500)];
         let divided = of.map(|(x, more, d)| (b.add(x, &b.constant(more, x.len())), d));

@@ -1142,15 +1142,18 @@ impl Blaster {
 
     /// Whether a sum has a value over the integers that fits the width.
     pub(super) fn sum_fits(&mut self, sum: &Sum, width: usize) -> Lit {
-        // As wide as it takes to add it up without wrapping.
-        let mut most = sum.constant().abs();
-        for &(id, k) in sum.terms() {
+        // Even the bound can overflow. In that case allow a full signed product
+        // for each term and enough carry bits to add them and the constant.
+        let most = sum.terms().iter().try_fold(sum.constant().abs(), |most, &(id, k)| {
             let (low, high) = self.limits(&self.word_of(id).clone());
-            most += k.abs() * low.abs().max(high.abs());
-        }
-        let wide = (129 - most.leading_zeros() as usize).max(width);
+            most.checked_add(k.abs() * low.abs().max(high.abs()))
+        });
+        let wide = match most {
+            Some(n) => (129 - n.leading_zeros() as usize).max(width),
+            None => 128 + (sum.terms().len() + 1).next_power_of_two().ilog2() as usize,
+        };
         self.encoding(|s| {
-            let bits = |k: i128| -> Bits { (0..wide).map(|i| if k >> i & 1 == 1 { TRUE } else { FALSE }).collect() };
+            let bits = |k: i128| -> Bits { (0..wide).map(|i| if k >> i.min(127) & 1 == 1 { TRUE } else { FALSE }).collect() };
             let mut all = bits(sum.constant());
             for &(id, k) in sum.terms() {
                 let word = s.word_of(id);
@@ -2319,6 +2322,30 @@ mod tests {
     #[test]
     fn long_arithmetic_is_the_jvms() {
         long_arithmetic_on(&Blaster::new);
+    }
+
+    /// Four products of two minimum longs add to 2^128. Neither sizing the circuit nor
+    /// computing the sum inside it can discard that carry.
+    #[test]
+    fn a_sum_can_need_more_than_twice_the_width_of_a_long() {
+        let mut b = Blaster::new();
+        let words = [(); 4].map(|_| b.fresh(64));
+        let mut total = b.constant(0, 64);
+        for word in &words {
+            let product = b.mul(word, &b.constant(i64::MIN, 64));
+            total = b.add(&total, &product);
+        }
+        let sum = b.sum_of(&total);
+        let fits = b.sum_fits(&sum, 64);
+        assert!(!b.sums.fits(&sum, 64));
+        let minimum: Vec<_> = words.iter().cloned().map(|word| (word, vec![i64::MIN])).collect();
+        b.trials.push(trials::Trials::of(&minimum, 1, usize::MAX));
+        assert_eq!(b.wrong_note(), None);
+        for (values, expected) in [([i64::MIN; 4], false), ([1, 1, 0, 0], false), ([1, -1, 1, 0], true), ([0; 4], true)] {
+            let at: Vec<_> = words.iter().cloned().zip(values).collect();
+            let mut model = b.moved(&Model::default(), &at);
+            assert_eq!(b.holds(&mut model, fits), expected, "{values:?}");
+        }
     }
 
     /// A blaster over Bitwuzla given terms, if it is installed here.
