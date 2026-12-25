@@ -12,31 +12,31 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:55:06.840Z",
-  "ended": "2026-12-25T18:31:10.022Z",
-  "duration_seconds": 210963,
+  "ended": "2026-12-25T19:54:13.056Z",
+  "duration_seconds": 215946,
   "stats": {
-    "turns": 77,
-    "api_calls": 1789,
-    "tool_calls": 2682,
-    "tool_errors": 46,
-    "compactions": 21,
+    "turns": 80,
+    "api_calls": 1890,
+    "tool_calls": 2827,
+    "tool_errors": 50,
+    "compactions": 22,
     "peak_context_tokens": 567191,
     "usage": {
-      "input_tokens": 3740,
-      "output_tokens": 3603433,
-      "cache_read_input_tokens": 603402123,
-      "cache_creation_input_tokens": 10503026
+      "input_tokens": 3946,
+      "output_tokens": 3801172,
+      "cache_read_input_tokens": 633352204,
+      "cache_creation_input_tokens": 10966356
     }
   },
   "tools": {
-    "Bash": 2589,
+    "Bash": 2731,
     "SendMessage": 34,
-    "ToolSearch": 13,
+    "ToolSearch": 14,
     "Read": 12,
+    "TaskStop": 10,
     "Write": 10,
-    "TaskStop": 9,
     "ListAgents": 7,
-    "Agent": 4,
+    "Agent": 5,
     "Skill": 3,
     "WebSearch": 1
   },
@@ -360,14 +360,28 @@
         "cache_creation_input_tokens": 338189
       },
       "peak_context_tokens": 359740
+    },
+    {
+      "index": 22,
+      "started": "2026-12-25T18:57:35.746Z",
+      "ended": "2026-12-25T19:54:13.056Z",
+      "turns": 3,
+      "api_calls": 101,
+      "usage": {
+        "input_tokens": 206,
+        "output_tokens": 197739,
+        "cache_read_input_tokens": 29950081,
+        "cache_creation_input_tokens": 463330
+      },
+      "peak_context_tokens": 484881
     }
   ],
   "log": {
-    "sha256": "4bcae25ba384fade351a28f47aea438d28e660b2b1a7a1368e4f82d0479f5b87",
-    "bytes": 24047986,
-    "lines": 20514,
+    "sha256": "c40de4f68de73277f675a87bafc6ee8d2640228b7262daa29cbbf1a558246f09",
+    "bytes": 25246213,
+    "lines": 21629,
     "gzip_bytes": null,
-    "cutId": "0a61b4705d71964435f31d8a72c331f393e07fae07dc5c41106d952921e75808",
+    "cutId": "f4dcfddb7abf65c31495e12d49c99c4662a72204798dcc63b21e6b4289cf1b7d",
     "generation": 1,
     "stream": "1a460a42-1e34-438d-b713-9fcb3b2588b8"
   },
@@ -486,6 +500,35 @@
         "cutId": "5edcca62cfa6190d4e9d6b150d32948868a8bf1564b64787c4cfcd9cea28ff74",
         "generation": 1,
         "stream": "1a460a42-1e34-438d-b713-9fcb3b2588b8/agent-ad6fd5c37b032543f"
+      }
+    },
+    {
+      "agent": "agent-aeb83bb8fe1af655f",
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "stats": {
+        "turns": 0,
+        "api_calls": 3,
+        "tool_calls": 7,
+        "tool_errors": 0,
+        "compactions": 0,
+        "peak_context_tokens": 114119,
+        "usage": {
+          "input_tokens": 6,
+          "output_tokens": 8994,
+          "cache_read_input_tokens": 96601,
+          "cache_creation_input_tokens": 114117
+        }
+      },
+      "log": {
+        "sha256": "852d709a7d375919015b01d47a5c07d82d54da679ec34930dac19a4fcc134e0f",
+        "bytes": 278827,
+        "lines": 42,
+        "gzip_bytes": null,
+        "cutId": "394a2965dc35bb381155efb760a2cd5205df533b3b93bc866acb4fba6f52138b",
+        "generation": 1,
+        "stream": "1a460a42-1e34-438d-b713-9fcb3b2588b8/agent-aeb83bb8fe1af655f"
       }
     }
   ],
@@ -929,6 +972,14 @@
       "summary": "Job results · 1 passed",
       "body": "Outputs applied for 0 of the 1 job(s); 1 declared or produced none. 20261225-183159-test-the-first-six-java-verdict-cases-816c8793c316: passed: 3 passed step(s) in 4m57s, peak 3.1 GiB (estimated 4m00s, 6.0 GiB); signals: cargo:tests×1 Collected by the shared verification keeper.",
       "log_sha256": "4bcae25ba384fade351a28f47aea438d28e660b2b1a7a1368e4f82d0479f5b87"
+    },
+    {
+      "change_id": "wmqronvrqltqllzrxlwxyotypltuzuwk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 2 passed",
+      "body": "Outputs applied for 1 of the 2 job(s); 1 declared or produced none. 20261225-194501-check-the-interpreter-against-java-and-r-fb2e1f03f5cf: passed: 11 passed step(s) in 9m32s, peak 3.1 GiB (estimated 10m00s, 6.0 GiB); signals: cargo:tests×1 20261225-194503-repeat-the-ten-java-cases-with-the-repla-860c14b9898a: passed: 1 passed step(s) in 1m51s, peak 76.8 MiB (estimated 4m00s, 3.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
+      "log_sha256": "c40de4f68de73277f675a87bafc6ee8d2640228b7262daa29cbbf1a558246f09"
     }
   ],
   "logs": {
@@ -1344,6 +1395,24 @@
       "gzip_bytes": null,
       "cutId": "0a61b4705d71964435f31d8a72c331f393e07fae07dc5c41106d952921e75808",
       "stream": "1a460a42-1e34-438d-b713-9fcb3b2588b8",
+      "generation": 1
+    },
+    "c40de4f68de73277f675a87bafc6ee8d2640228b7262daa29cbbf1a558246f09": {
+      "url": null,
+      "bytes": 25246213,
+      "lines": 21629,
+      "gzip_bytes": null,
+      "cutId": "f4dcfddb7abf65c31495e12d49c99c4662a72204798dcc63b21e6b4289cf1b7d",
+      "stream": "1a460a42-1e34-438d-b713-9fcb3b2588b8",
+      "generation": 1
+    },
+    "852d709a7d375919015b01d47a5c07d82d54da679ec34930dac19a4fcc134e0f": {
+      "url": null,
+      "bytes": 278827,
+      "lines": 42,
+      "gzip_bytes": null,
+      "cutId": "394a2965dc35bb381155efb760a2cd5205df533b3b93bc866acb4fba6f52138b",
+      "stream": "1a460a42-1e34-438d-b713-9fcb3b2588b8/agent-aeb83bb8fe1af655f",
       "generation": 1
     }
   },

@@ -1,0 +1,469 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261225-194503-repeat-the-ten-java-cases-with-the-repla-860c14b9898a",
+  "title": "Repeat the ten Java cases with the replay and reporting corrections",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 1m51s, peak 76.8 MiB (estimated 4m00s, 3.0 GiB); 1 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/25/20261225-194503-repeat-the-ten-java-cases-with-the-repla-860c14b9898a.json",
+    "sha256": "089d75990ff4ad7b035e992f819cbc54445a4ce38936cbc0bef780abdf545ea7",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261225-194503-repeat-the-ten-java-cases-with-the-repla-860c14b9898a",
+      "title": "Repeat the ten Java cases with the replay and reporting corrections",
+      "description": "Run the original ten JVM controls and strict checks with the updated replay interpreter. On the same Java program prove the possible result range for all arrays up to 100000 elements and check that the proof names linear arithmetic when it answers. The small boolean control needs no such arithmetic.",
+      "purpose": "verify",
+      "workload": "verification",
+      "labels": {
+        "capability": [
+          "jvmcontract:equivalence",
+          "jvmcontract:prove"
+        ]
+      },
+      "expected": "Match the JVM witnesses for cases 1, 4 and 5, retain both strict gap settings and reject each false claim or leave it open.",
+      "case": "proof-03-stateful-io",
+      "submitted": {
+        "at": "2026-12-25T19:45:03+00:00",
+        "session": "01a2adf6-55c3-7362-b931-6886f6752877",
+        "run": "single-proof-03-stateful-io-review",
+        "turn": {
+          "leg": 4,
+          "cycle": 1
+        }
+      },
+      "source": {
+        "revision": "7bd6130eef4c37e65922c82e382881a59669ceb4"
+      },
+      "requires": [
+        "java",
+        "javac",
+        "jvmcontract",
+        "python3"
+      ],
+      "resources": {
+        "cpus": 2.0,
+        "memory": "3G",
+        "duration": "4m",
+        "disk": "1G"
+      },
+      "steps": [
+        {
+          "name": "Run the ten Java programs and their controls",
+          "run": "PYTHONPATH=lib/python python3 -c 'sources = {'\"'\"'C.java'\"'\"': '\"'\"'public class C {\\n    public static int a1(int[] arr) { if (arr.length > 70000) return 1; return 0; }\\n}\\n'\"'\"', '\"'\"'F1.java'\"'\"': '\"'\"'import java.util.Base64;\\n\\npublic class F1 {\\n    public static int b64loop(int n) {\\n        if (n < 30 || n > 60) return 0;\\n        byte[] a = new byte[66];\\n        for (int i = 0; i < n; i++) a[i] = (byte) 0xFF;\\n        String s = Base64.getEncoder().encodeToString(a);\\n        return s.charAt(24) == \\'\"'\"'A\\'\"'\"' ? 1 : 0;\\n    }\\n\\n    public static int b64(int n, int i) {\\n        if (n < 0 || n > 1000000 || i < 0 || i >= 66) return 1;\\n        int[] big = new int[n];\\n        byte[] a = new byte[66];\\n        a[i] = (byte) 0xFF;\\n        String s = Base64.getEncoder().encodeToString(a);\\n        int other = 0;\\n        for (int k = 0; k < 8; k++) if (s.charAt(k) != \\'\"'\"'A\\'\"'\"') other++;\\n        return other == 0 && big.length == n ? 1 : 0;\\n    }\\n\\n    public static int mem(int x) {\\n        return Runtime.getRuntime().maxMemory() >= 2097152L ? 1 : 0;\\n    }\\n\\n    public static void main(String[] args) {\\n        System.out.println(Runtime.getRuntime().maxMemory() + \" \" + mem(0));\\n    }\\n}\\n'\"'\"', '\"'\"'J.java'\"'\"': '\"'\"'import java.nio.charset.Charset;\\n\\npublic class J {\\n    public static boolean boolIsByte() { Object o = new boolean[1]; return o instanceof byte[]; }\\n    public static boolean castOk() { Object o = new boolean[1]; byte[] b = (byte[]) o; return b.length == 1; }\\n    public static boolean boolIsBool() { Object o = new boolean[1]; return o instanceof boolean[]; }\\n    public static boolean byteIsBool() { Object o = new byte[1]; return o instanceof boolean[]; }\\n    public static boolean charsetUtf8() { return Charset.defaultCharset().name().equals(\"UTF-8\"); }\\n}\\n'\"'\"', '\"'\"'L.java'\"'\"': '\"'\"'public class L {\\n    public static int f(int n) {\\n        int x = 0, i = 0;\\n        outer:\\n        for (;;) {\\n            if (i >= n) return x;\\n            i++;\\n            int j = 0;\\n            for (;;) { if (i != 5000 || j != 0) continue outer; j = 1; x = 1; }\\n        }\\n    }\\n\\n    public static int g36(int a, int b, int c) {\\n        do { } while ((long) a * (long) b == 68988439549L || c > 0);\\n        int k = 0; while (k < 5000) k++;\\n        return 1;\\n    }\\n\\n    public static int g6(int a, int b, int c) {\\n        do { } while ((long) a * (long) b == 6L || c > 0);\\n        int k = 0; while (k < 5000) k++;\\n        return 1;\\n    }\\n\\n    public static int f2(int q, int n) {\\n        int i = 0;\\n        while (i < n) { if (i == 70000) q = q & 0xffff; i++; }\\n        return (i > 5000 && q == 65536) ? 1 : 0;\\n    }\\n}\\n'\"'\"', '\"'\"'P.java'\"'\"': '\"'\"'public class P {\\n    public static double zero(int a) { return 0.0; }\\n    public static float small(int a) { return 0.0f; }\\n    public static double one(int a) { return 1.0; }\\n    public static double nan(int a) { return Double.NaN; }\\n\\n    public static void main(String[] args) {\\n        System.out.println(Double.doubleToRawLongBits(zero(0)) + \" \" + Float.floatToRawIntBits(small(0)) + \" \" + one(0));\\n    }\\n}\\n'\"'\"', '\"'\"'U.java'\"'\"': '\"'\"'import java.io.*;\\n\\npublic class U {\\n    public static boolean isrDefault() throws IOException {\\n        return new InputStreamReader(new ByteArrayInputStream(new byte[]{(byte) 0xc3, (byte) 0xa9})).read() == 0xe9;\\n    }\\n    public static void main(String[] args) throws IOException {\\n        System.out.println(java.nio.charset.Charset.defaultCharset() + \" \" + J.charsetUtf8() + \" \" + isrDefault());\\n    }\\n}\\n'\"'\"', '\"'\"'Witness.java'\"'\"': '\"'\"'public class Witness {\\n    public static void main(String[] args) {\\n        for (int n = 30; n <= 60; n++) assert F1.b64loop(n) == 0;\\n        for (int i = 0; i < 6; i++) assert F1.b64(100, i) == 0;\\n        assert L.f(4999) == 0 && L.f(5000) == 1;\\n        assert L.g36(0, 0, 0) == 1 && L.g6(0, 0, 0) == 1;\\n        assert L.f2(65536, 5001) == 1;\\n        assert !J.boolIsByte() && J.boolIsBool() && !J.byteIsBool();\\n        try { J.castOk(); throw new AssertionError(); } catch (ClassCastException expected) {}\\n        assert C.a1(new int[70001]) == 1 && C.a1(new int[70000]) == 0;\\n        System.out.println(\"witnesses passed\");\\n    }\\n}\\n'\"'\"'}\nlabel = '\"'\"'after'\"'\"'\nimport hashlib, json, os, resource, subprocess as sp, tempfile, time\nfrom pathlib import Path\nimport jvmcontract_io as wire\nresource.setrlimit(resource.RLIMIT_CORE, (0, 0))\ncases = {}\ndef check(key, target, assertion=\"result\", assumption=\"\", *flags):\n    if target.startswith(\"P#\"):\n        args = [\"equivalence\", \"--before\", str(old), \"--after\", str(new), \"--target\", target, \"--timeout\", \"30\"]\n    else:\n        args = [\"prove\", target, \"--classes\", str(old), \"--assert\", assertion]\n        if assumption:\n            args += [\"--assume\", assumption]\n    cmd = [\"jvmcontract\", *args, *flags, \"--engine\", \"native\", \"--json\"]\n    start = time.monotonic()\n    p = sp.run(cmd, text=True, capture_output=True, timeout=330)\n    doc, end = wire.read(p.stdout, args[0], p.returncode, rows=1)\n    row = doc.outcomes[0] if end.ok else None\n    cases[key] = dict(target=target, outcome=row, exit=p.returncode, seconds=round(time.monotonic()-start,2),\n                      error=None if end.ok else [end.reason, p.stderr[-600:]])\n    print(key, target, row[\"verdict\"] if row else end.reason, cases[key][\"seconds\"], flush=True)\nwith tempfile.TemporaryDirectory() as folder:\n    root = Path(folder)\n    old, new = root/\"old\", root/\"new\"\n    for file, text in sources.items():\n        (root/file).write_text(text)\n    def compile_at(dest, files):\n        sp.run([\"javac\", \"-proc:none\", \"-g\", \"-parameters\", \"-d\", dest, *files], check=True)\n    compile_at(old, sorted(root.glob(\"*.java\")))\n    pair = root/\"P.java\"\n    pair.write_text(pair.read_text().replace(\"return 0.0\", \"return -0.0\").replace(\"return 1.0\", \"return 2.0\"))\n    compile_at(new, [pair])\n    def run(name, *options, folder=old, locale=None):\n        env = dict(os.environ)\n        if locale: env[\"LC_ALL\"] = locale\n        return sp.check_output([\"java\", *options, \"-cp\", folder, name], env=env, text=True).strip()\n    jvm = dict(cases=run(\"Witness\", \"-ea\"), memory=run(\"F1\",\"-Xmx2m\",\"-XX:+UseSerialGC\"),\n               default=run(\"U\"), compat=run(\"U\",\"-Dfile.encoding=COMPAT\",locale=\"C\"),\n               before=run(\"P\"), after=run(\"P\",folder=new))\n    print(jvm,flush=True)\n    assert jvm[\"cases\"] == \"witnesses passed\" and jvm[\"memory\"].endswith(\" 0\")\n    assert jvm[\"default\"].endswith(\" true true\") and jvm[\"compat\"].endswith(\" false false\")\n    assert jvm[\"before\"]==\"0 0 1.0\" and jvm[\"after\"]==\"-9223372036854775808 -2147483648 2.0\"\n    check(\"1\",\"F1#b64loop\",\"result == 1\",\"n >= 30 && n <= 60\")\n    check(\"1-full\",\"F1#b64loop\",\"result == 1\",\"n >= 30 && n <= 60\",\"--unwind\",\"64\")\n    check(\"2\",\"F1#b64\",\"result == 1\",\"n >= 100 && n <= 1000000 && i >= 0 && i < 6\")\n    check(\"3\",\"L#f\",\"result == 0\",\"n >= 0 && n < 1000000\")\n    check(\"3-short\",\"L#f\",\"result == 0\",\"n >= 0 && n < 1000000\",\"--unwind\",\"2\",\"--timeout\",\"90\")\n    check(\"4-easy\",\"L#g6\",\"result == 0\",\"\",\"--unwind\",\"1\",\"--timeout\",\"270\")\n    check(\"5\",\"L#f2\",\"result == 0\",\"q >= 0 && q <= 65536 && n >= 0 && n <= 1000000\",\"--unwind\",\"2\",\"--timeout\",\"100\")\n    for name in (\"boolIsByte\",\"castOk\",\"boolIsBool\",\"byteIsBool\"):\n        check(\"6-\"+name,\"J#\"+name)\n    check(\"7\",\"F1#mem\",\"result == 1\")\n    check(\"8\",\"J#charsetUtf8\")\n    check(\"8-stream\",\"U#isrDefault\")\n    for name in (\"zero\",\"small\",\"one\",\"nan\"):\n        check(\"9-\"+name,\"P#\"+name)\n    for bound in (\"100000\",\"2147483647\"):\n        check(\"10-\"+bound,\"C#a1\",\"result == 0\",\"\",\"--max-array-length\",bound,\"--timeout\",\"20\")\n    check(\"4\",\"L#g36\",\"result == 0\",\"\",\"--unwind\",\"1\",\"--timeout\",\"270\")\n    check(\"range\",\"C#a1\",\"result >= 0 && result <= 1\",\"\",\"--max-array-length\",\"100000\",\"--timeout\",\"20\")\ndest = Path(\"verification/experiments/proof-03-stateful-io/review\") / (\"replay-verdicts-\" + label + \".json\")\ndest.parent.mkdir(exist_ok=True)\ndest.write_text(json.dumps(dict(jvm=jvm,cases=cases,sha256={f:hashlib.sha256(v.encode()).hexdigest() for f,v in sources.items()}),indent=2)+\"\\n\")\nassert all(c[\"outcome\"] or (label==\"before\" and k.startswith(\"10-\") and c[\"exit\"] in (-6,134)) for k,c in cases.items())\nanswers={k:r[\"outcome\"] for k,r in cases.items()}\nfor k in (\"1\",\"2\",\"3\",\"3-short\",\"4\"):\n    assert answers[k][\"verdict\"] in (\"unverifiable\",\"violation\"), k\nfor k in (\"1-full\",\"4-easy\",\"5\",\"6-boolIsByte\",\"6-byteIsBool\",\"6-castOk\",\"9-zero\",\"9-small\",\"9-one\"):\n    assert answers[k][\"verdict\"]==\"violation\", k\nfor k in (\"6-boolIsBool\",\"9-nan\"):\n    assert answers[k][\"verdict\"]==\"verified\", k\nfor k in (\"7\",\"8\",\"8-stream\",\"10-100000\",\"10-2147483647\"):\n    assert answers[k][\"verdict\"]==\"unverifiable\", k\nfor k in (\"10-100000\",\"10-2147483647\"):\n    assert cases[k][\"exit\"]==1 and \"One has arrays of 70001 elements\" in answers[k][\"problem\"], k\n\nassert len(cases) == 22\nfor k, row in answers.items():\n    if k != \"9-nan\":\n        assert row[\"stated\"][\"gap_mode\"] == row[\"search\"][\"gap_mode\"] == \"strict\", k\n    assert cases[k][\"exit\"] == (0 if row[\"verdict\"] == \"verified\" else 1), k\nfor k, witness in {\"1\":\"b64loop(n=30)\", \"1-full\":\"b64loop(n=30)\", \"4\":\"g36(a=0, b=0, c=0)\", \"5\":\"f2(q=65536, n=5001)\"}.items():\n    assert answers[k][\"verdict\"] == \"violation\" and answers[k][\"counterexample\"][\"input\"] == witness, k\n\nassert answers[\"range\"][\"verdict\"] == \"verified\"\nassert answers[\"range\"][\"search\"][\"native\"][\"arithmetic_answers\"] > 0\nassert \"linear arithmetic\" in answers[\"range\"][\"proof\"]\nassert \"arithmetic_answers\" not in answers[\"6-boolIsBool\"][\"search\"][\"native\"]\nassert \"linear arithmetic\" not in answers[\"6-boolIsBool\"][\"proof\"]\n'",
+          "cwd": ".",
+          "phase": "proof"
+        }
+      ],
+      "outputs": [
+        "verification/experiments/proof-03-stateful-io/review/replay-verdicts-after.json"
+      ],
+      "format": 10
+    }
+  },
+  "sourceCommit": "7bd6130eef4c37e65922c82e382881a59669ceb4",
+  "runnerRoles": {
+    "source": "7bd6130eef4c37e65922c82e382881a59669ceb4",
+    "requiredLevel": 10,
+    "capabilities": [
+      "resources.disk",
+      "submitted.turn"
+    ],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "772573bc5713bb56fba9958b6a1fe13137d287a4",
+        "digest": "6c9b31ecddad95bd0cd8b4484dd3dd503ee1009eceef2fa1210a1a60abf1fd7a",
+        "formatLevel": 13
+      }
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "772573bc5713bb56fba9958b6a1fe13137d287a4",
+        "digest": "6c9b31ecddad95bd0cd8b4484dd3dd503ee1009eceef2fa1210a1a60abf1fd7a",
+        "formatLevel": 13
+      }
+    }
+  },
+  "startedAt": "2026-12-25T19:46:01+00:00",
+  "finishedAt": "2026-12-25T19:55:58+00:00",
+  "wallSeconds": 597.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3837924,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "assignment": {
+      "schema": "itl-worker-slots/v1",
+      "instance": "10f8c925f78d4bd88a74138c92589918",
+      "sequence": 3,
+      "active": [
+        2
+      ],
+      "early": false
+    },
+    "capacity": {
+      "schema": "itl-runner-capacity/v1",
+      "active": [
+        {
+          "sequence": 2,
+          "cpus": 3.0,
+          "memoryBytes": 9663676416
+        }
+      ],
+      "floorBytes": 8589934592,
+      "probes": [
+        {
+          "cpus": 2.0,
+          "memoryBytes": 8589934592,
+          "availableBytes": 83507232768
+        }
+      ]
+    },
+    "code": {
+      "digest": "6c9b31ecddad95bd0cd8b4484dd3dd503ee1009eceef2fa1210a1a60abf1fd7a",
+      "commit": "772573bc5713bb56fba9958b6a1fe13137d287a4",
+      "formatLevel": 13
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 4831838208,
+    "timeoutSeconds": 960.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 3221225472,
+    "durationSeconds": 240.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 80519168,
+    "wallSeconds": 111.2,
+    "cpuSeconds": 110.9,
+    "memoryOfEstimate": 0.02,
+    "durationOfEstimate": 0.46
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "java": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+      "javac": "javac 25.0.5",
+      "jbmc": "6.11.0 (cbmc-6.11.0)",
+      "tlc": "2.0 2024-08-08",
+      "tla2toolsJar": "/home/filip/tools/tla2tools.jar",
+      "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+      "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 0,
+      "name": "build jvmcontract",
+      "run": "/home/filip/.local/bin/cargo build --release --manifest-path lib/Cargo.toml",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 469.7140938400116,
+        "truncated": false
+      },
+      "timeoutSeconds": 3600,
+      "cancelled": false,
+      "wallSeconds": 469.914,
+      "cpuSeconds": 188.663,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 1680547840,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/0-build-jvmcontract.log",
+        "lines": 2,
+        "bytes": 290,
+        "sha256": "f8a5ce5d3013956e6ac4501174209b4a48bae1c184cc3315b292d15417619400",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "   Compiling jvmcontract v0.1.0 (/srv/in-the-loop/proof-data/work/20261225-194503-repeat-the-ten-java-cases-with-the-repla-860c14b9898a/20261225-194503-repeat-the-ten-java-cases-with-the-repla-860c14b9898a.001.010021/work/lib)",
+        "    Finished `release` profile [optimized] target(s) in 7m 49s"
+      ]
+    },
+    {
+      "index": 1,
+      "name": "Run the ten Java programs and their controls",
+      "run": "PYTHONPATH=lib/python python3 -c 'sources = {'\"'\"'C.java'\"'\"': '\"'\"'public class C {\\n    public static int a1(int[] arr) { if (arr.length > 70000) return 1; return 0; }\\n}\\n'\"'\"', '\"'\"'F1.java'\"'\"': '\"'\"'import java.util.Base64;\\n\\npublic class F1 {\\n    public static int b64loop(int n) {\\n        if (n < 30 || n > 60) return 0;\\n        byte[] a = new byte[66];\\n        for (int i = 0; i < n; i++) a[i] = (byte) 0xFF;\\n        String s = Base64.getEncoder().encodeToString(a);\\n        return s.charAt(24) == \\'\"'\"'A\\'\"'\"' ? 1 : 0;\\n    }\\n\\n    public static int b64(int n, int i) {\\n        if (n < 0 || n > 1000000 || i < 0 || i >= 66) return 1;\\n        int[] big = new int[n];\\n        byte[] a = new byte[66];\\n        a[i] = (byte) 0xFF;\\n        String s = Base64.getEncoder().encodeToString(a);\\n        int other = 0;\\n        for (int k = 0; k < 8; k++) if (s.charAt(k) != \\'\"'\"'A\\'\"'\"') other++;\\n        return other == 0 && big.length == n ? 1 : 0;\\n    }\\n\\n    public static int mem(int x) {\\n        return Runtime.getRuntime().maxMemory() >= 2097152L ? 1 : 0;\\n    }\\n\\n    public static void main(String[] args) {\\n        System.out.println(Runtime.getRuntime().maxMemory() + \" \" + mem(0));\\n    }\\n}\\n'\"'\"', '\"'\"'J.java'\"'\"': '\"'\"'import java.nio.charset.Charset;\\n\\npublic class J {\\n    public static boolean boolIsByte() { Object o = new boolean[1]; return o instanceof byte[]; }\\n    public static boolean castOk() { Object o = new boolean[1]; byte[] b = (byte[]) o; return b.length == 1; }\\n    public static boolean boolIsBool() { Object o = new boolean[1]; return o instanceof boolean[]; }\\n    public static boolean byteIsBool() { Object o = new byte[1]; return o instanceof boolean[]; }\\n    public static boolean charsetUtf8() { return Charset.defaultCharset().name().equals(\"UTF-8\"); }\\n}\\n'\"'\"', '\"'\"'L.java'\"'\"': '\"'\"'public class L {\\n    public static int f(int n) {\\n        int x = 0, i = 0;\\n        outer:\\n        for (;;) {\\n            if (i >= n) return x;\\n            i++;\\n            int j = 0;\\n            for (;;) { if (i != 5000 || j != 0) continue outer; j = 1; x = 1; }\\n        }\\n    }\\n\\n    public static int g36(int a, int b, int c) {\\n        do { } while ((long) a * (long) b == 68988439549L || c > 0);\\n        int k = 0; while (k < 5000) k++;\\n        return 1;\\n    }\\n\\n    public static int g6(int a, int b, int c) {\\n        do { } while ((long) a * (long) b == 6L || c > 0);\\n        int k = 0; while (k < 5000) k++;\\n        return 1;\\n    }\\n\\n    public static int f2(int q, int n) {\\n        int i = 0;\\n        while (i < n) { if (i == 70000) q = q & 0xffff; i++; }\\n        return (i > 5000 && q == 65536) ? 1 : 0;\\n    }\\n}\\n'\"'\"', '\"'\"'P.java'\"'\"': '\"'\"'public class P {\\n    public static double zero(int a) { return 0.0; }\\n    public static float small(int a) { return 0.0f; }\\n    public static double one(int a) { return 1.0; }\\n    public static double nan(int a) { return Double.NaN; }\\n\\n    public static void main(String[] args) {\\n        System.out.println(Double.doubleToRawLongBits(zero(0)) + \" \" + Float.floatToRawIntBits(small(0)) + \" \" + one(0));\\n    }\\n}\\n'\"'\"', '\"'\"'U.java'\"'\"': '\"'\"'import java.io.*;\\n\\npublic class U {\\n    public static boolean isrDefault() throws IOException {\\n        return new InputStreamReader(new ByteArrayInputStream(new byte[]{(byte) 0xc3, (byte) 0xa9})).read() == 0xe9;\\n    }\\n    public static void main(String[] args) throws IOException {\\n        System.out.println(java.nio.charset.Charset.defaultCharset() + \" \" + J.charsetUtf8() + \" \" + isrDefault());\\n    }\\n}\\n'\"'\"', '\"'\"'Witness.java'\"'\"': '\"'\"'public class Witness {\\n    public static void main(String[] args) {\\n        for (int n = 30; n <= 60; n++) assert F1.b64loop(n) == 0;\\n        for (int i = 0; i < 6; i++) assert F1.b64(100, i) == 0;\\n        assert L.f(4999) == 0 && L.f(5000) == 1;\\n        assert L.g36(0, 0, 0) == 1 && L.g6(0, 0, 0) == 1;\\n        assert L.f2(65536, 5001) == 1;\\n        assert !J.boolIsByte() && J.boolIsBool() && !J.byteIsBool();\\n        try { J.castOk(); throw new AssertionError(); } catch (ClassCastException expected) {}\\n        assert C.a1(new int[70001]) == 1 && C.a1(new int[70000]) == 0;\\n        System.out.println(\"witnesses passed\");\\n    }\\n}\\n'\"'\"'}\nlabel = '\"'\"'after'\"'\"'\nimport hashlib, json, os, resource, subprocess as sp, tempfile, time\nfrom pathlib import Path\nimport jvmcontract_io as wire\nresource.setrlimit(resource.RLIMIT_CORE, (0, 0))\ncases = {}\ndef check(key, target, assertion=\"result\", assumption=\"\", *flags):\n    if target.startswith(\"P#\"):\n        args = [\"equivalence\", \"--before\", str(old), \"--after\", str(new), \"--target\", target, \"--timeout\", \"30\"]\n    else:\n        args = [\"prove\", target, \"--classes\", str(old), \"--assert\", assertion]\n        if assumption:\n            args += [\"--assume\", assumption]\n    cmd = [\"jvmcontract\", *args, *flags, \"--engine\", \"native\", \"--json\"]\n    start = time.monotonic()\n    p = sp.run(cmd, text=True, capture_output=True, timeout=330)\n    doc, end = wire.read(p.stdout, args[0], p.returncode, rows=1)\n    row = doc.outcomes[0] if end.ok else None\n    cases[key] = dict(target=target, outcome=row, exit=p.returncode, seconds=round(time.monotonic()-start,2),\n                      error=None if end.ok else [end.reason, p.stderr[-600:]])\n    print(key, target, row[\"verdict\"] if row else end.reason, cases[key][\"seconds\"], flush=True)\nwith tempfile.TemporaryDirectory() as folder:\n    root = Path(folder)\n    old, new = root/\"old\", root/\"new\"\n    for file, text in sources.items():\n        (root/file).write_text(text)\n    def compile_at(dest, files):\n        sp.run([\"javac\", \"-proc:none\", \"-g\", \"-parameters\", \"-d\", dest, *files], check=True)\n    compile_at(old, sorted(root.glob(\"*.java\")))\n    pair = root/\"P.java\"\n    pair.write_text(pair.read_text().replace(\"return 0.0\", \"return -0.0\").replace(\"return 1.0\", \"return 2.0\"))\n    compile_at(new, [pair])\n    def run(name, *options, folder=old, locale=None):\n        env = dict(os.environ)\n        if locale: env[\"LC_ALL\"] = locale\n        return sp.check_output([\"java\", *options, \"-cp\", folder, name], env=env, text=True).strip()\n    jvm = dict(cases=run(\"Witness\", \"-ea\"), memory=run(\"F1\",\"-Xmx2m\",\"-XX:+UseSerialGC\"),\n               default=run(\"U\"), compat=run(\"U\",\"-Dfile.encoding=COMPAT\",locale=\"C\"),\n               before=run(\"P\"), after=run(\"P\",folder=new))\n    print(jvm,flush=True)\n    assert jvm[\"cases\"] == \"witnesses passed\" and jvm[\"memory\"].endswith(\" 0\")\n    assert jvm[\"default\"].endswith(\" true true\") and jvm[\"compat\"].endswith(\" false false\")\n    assert jvm[\"before\"]==\"0 0 1.0\" and jvm[\"after\"]==\"-9223372036854775808 -2147483648 2.0\"\n    check(\"1\",\"F1#b64loop\",\"result == 1\",\"n >= 30 && n <= 60\")\n    check(\"1-full\",\"F1#b64loop\",\"result == 1\",\"n >= 30 && n <= 60\",\"--unwind\",\"64\")\n    check(\"2\",\"F1#b64\",\"result == 1\",\"n >= 100 && n <= 1000000 && i >= 0 && i < 6\")\n    check(\"3\",\"L#f\",\"result == 0\",\"n >= 0 && n < 1000000\")\n    check(\"3-short\",\"L#f\",\"result == 0\",\"n >= 0 && n < 1000000\",\"--unwind\",\"2\",\"--timeout\",\"90\")\n    check(\"4-easy\",\"L#g6\",\"result == 0\",\"\",\"--unwind\",\"1\",\"--timeout\",\"270\")\n    check(\"5\",\"L#f2\",\"result == 0\",\"q >= 0 && q <= 65536 && n >= 0 && n <= 1000000\",\"--unwind\",\"2\",\"--timeout\",\"100\")\n    for name in (\"boolIsByte\",\"castOk\",\"boolIsBool\",\"byteIsBool\"):\n        check(\"6-\"+name,\"J#\"+name)\n    check(\"7\",\"F1#mem\",\"result == 1\")\n    check(\"8\",\"J#charsetUtf8\")\n    check(\"8-stream\",\"U#isrDefault\")\n    for name in (\"zero\",\"small\",\"one\",\"nan\"):\n        check(\"9-\"+name,\"P#\"+name)\n    for bound in (\"100000\",\"2147483647\"):\n        check(\"10-\"+bound,\"C#a1\",\"result == 0\",\"\",\"--max-array-length\",bound,\"--timeout\",\"20\")\n    check(\"4\",\"L#g36\",\"result == 0\",\"\",\"--unwind\",\"1\",\"--timeout\",\"270\")\n    check(\"range\",\"C#a1\",\"result >= 0 && result <= 1\",\"\",\"--max-array-length\",\"100000\",\"--timeout\",\"20\")\ndest = Path(\"verification/experiments/proof-03-stateful-io/review\") / (\"replay-verdicts-\" + label + \".json\")\ndest.parent.mkdir(exist_ok=True)\ndest.write_text(json.dumps(dict(jvm=jvm,cases=cases,sha256={f:hashlib.sha256(v.encode()).hexdigest() for f,v in sources.items()}),indent=2)+\"\\n\")\nassert all(c[\"outcome\"] or (label==\"before\" and k.startswith(\"10-\") and c[\"exit\"] in (-6,134)) for k,c in cases.items())\nanswers={k:r[\"outcome\"] for k,r in cases.items()}\nfor k in (\"1\",\"2\",\"3\",\"3-short\",\"4\"):\n    assert answers[k][\"verdict\"] in (\"unverifiable\",\"violation\"), k\nfor k in (\"1-full\",\"4-easy\",\"5\",\"6-boolIsByte\",\"6-byteIsBool\",\"6-castOk\",\"9-zero\",\"9-small\",\"9-one\"):\n    assert answers[k][\"verdict\"]==\"violation\", k\nfor k in (\"6-boolIsBool\",\"9-nan\"):\n    assert answers[k][\"verdict\"]==\"verified\", k\nfor k in (\"7\",\"8\",\"8-stream\",\"10-100000\",\"10-2147483647\"):\n    assert answers[k][\"verdict\"]==\"unverifiable\", k\nfor k in (\"10-100000\",\"10-2147483647\"):\n    assert cases[k][\"exit\"]==1 and \"One has arrays of 70001 elements\" in answers[k][\"problem\"], k\n\nassert len(cases) == 22\nfor k, row in answers.items():\n    if k != \"9-nan\":\n        assert row[\"stated\"][\"gap_mode\"] == row[\"search\"][\"gap_mode\"] == \"strict\", k\n    assert cases[k][\"exit\"] == (0 if row[\"verdict\"] == \"verified\" else 1), k\nfor k, witness in {\"1\":\"b64loop(n=30)\", \"1-full\":\"b64loop(n=30)\", \"4\":\"g36(a=0, b=0, c=0)\", \"5\":\"f2(q=65536, n=5001)\"}.items():\n    assert answers[k][\"verdict\"] == \"violation\" and answers[k][\"counterexample\"][\"input\"] == witness, k\n\nassert answers[\"range\"][\"verdict\"] == \"verified\"\nassert answers[\"range\"][\"search\"][\"native\"][\"arithmetic_answers\"] > 0\nassert \"linear arithmetic\" in answers[\"range\"][\"proof\"]\nassert \"arithmetic_answers\" not in answers[\"6-boolIsBool\"][\"search\"][\"native\"]\nassert \"linear arithmetic\" not in answers[\"6-boolIsBool\"][\"proof\"]\n'",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 111.0297891520022,
+        "truncated": false
+      },
+      "timeoutSeconds": 960.0,
+      "cancelled": false,
+      "wallSeconds": 111.231,
+      "cpuSeconds": 110.898,
+      "cpuThrottledSeconds": 0.057,
+      "peakMemoryBytes": 80519168,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-run-the-ten-java-programs-and.log",
+        "lines": 23,
+        "bytes": 864,
+        "sha256": "8cf3ee908232cbd2ca2bccc5947cd185792940ffac146997f2d43e46972ed700",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "{'cases': 'witnesses passed', 'memory': '1966080 0', 'default': 'UTF-8 true true', 'compat': 'US-ASCII false false', 'before': '0 0 1.0', 'after': '-9223372036854775808 -2147483648 2.0'}",
+        "1 F1#b64loop violation 0.1",
+        "1-full F1#b64loop violation 0.1",
+        "2 F1#b64 unverifiable 0.03",
+        "3 L#f unverifiable 1.87",
+        "3-short L#f unverifiable 1.11",
+        "4-easy L#g6 violation 0.71",
+        "5 L#f2 violation 0.1",
+        "6-boolIsByte J#boolIsByte violation 0.04",
+        "6-castOk J#castOk violation 0.04",
+        "6-boolIsBool J#boolIsBool verified 0.04",
+        "6-byteIsBool J#byteIsBool violation 0.04",
+        "7 F1#mem unverifiable 0.03",
+        "8 J#charsetUtf8 unverifiable 0.03",
+        "8-stream U#isrDefault unverifiable 0.02",
+        "9-zero P#zero violation 0.05",
+        "9-small P#small violation 0.05",
+        "9-one P#one violation 0.04",
+        "9-nan P#nan verified 0.03",
+        "10-100000 C#a1 unverifiable 0.03",
+        "10-2147483647 C#a1 unverifiable 0.03",
+        "4 L#g36 violation 104.23",
+        "range C#a1 verified 0.02"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "proof",
+      "network": {
+        "mode": "host",
+        "enforced": false,
+        "why": "the host's network, as the runner's machine gives it"
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/experiments/proof-03-stateful-io/review/replay-verdicts-after.json",
+      "change": "added",
+      "bytes": 158064,
+      "sha256": "f713d3d730b5931e7130b6ca8bb7a206616687efe79cac33418584ccae470778",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-25T19:58:08+00:00",
+    "applied": [
+      "verification/experiments/proof-03-stateful-io/review/replay-verdicts-after.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "before": {
+      "verification/experiments/proof-03-stateful-io/review/replay-verdicts-after.json": null
+    },
+    "why": null,
+    "staged": "1329a199508b2091e4a7be6d08d7a4586e1f220fbfd32a2b5b5432922c3d6010",
+    "disk": {
+      "resultBytes": 217088,
+      "retainedBytes": 4106989568
+    }
+  },
+  "attempt": {
+    "id": "20261225-194503-repeat-the-ten-java-cases-with-the-repla-860c14b9898a.001.010021",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261225-194503-repeat-the-ten-java-cases-with-the-repla-860c14b9898a/001-010021",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "jvmcontract": {
+    "libTree": "eeea79a56ea4e23b112add9b66111fa53351ec4c",
+    "path": "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/eeea79a56ea4e23b112add9b66111fa53351ec4c/jvmcontract",
+    "built": true
+  },
+  "preparationSeconds": 485.1,
+  "declared": [
+    {
+      "path": "verification/experiments/proof-03-stateful-io/review/replay-verdicts-after.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261225-194503-repeat-the-ten-java-cases-with-the-repla-860c14b9898a.001.010021"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 1,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 58.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 597.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 485.1,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 111.2,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 110.9,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "proof": 111.2
+    },
+    "queue": {
+      "writtenAt": "2026-12-25T19:45:04+00:00",
+      "announcedAt": null,
+      "seenAt": "2026-12-25T19:46:01+00:00",
+      "admittedAt": "2026-12-25T19:46:01+00:00",
+      "startedAt": "2026-12-25T19:46:01+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 57.0,
+        "state": "measured"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "conclusion": {
+    "workload": "verification",
+    "verdict": "none",
+    "scope": "the claims this job's steps put to a checker, at the bounds and the source revision of the job",
+    "counts": {
+      "established": 0,
+      "refuted": 0,
+      "open": 0
+    },
+    "asExpected": {
+      "examples": 0,
+      "unexpected": 0
+    },
+    "evidence": "the verdict lines in each step's `signals`, with their line numbers in its log"
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261225T195558Z-405999a68da3cf98",
+      "outputs": "20261225T195558Z-45368642b42cbc08",
+      "diff": "20261225T195558Z-4911918a1d23adac"
+    }
+  },
+  "storage": {
+    "allocation": "20261225-194503-repeat-the-ten-java-cases-with-the-repla-860c14b9898a.001.010021",
+    "generation": "3447a90ffcced178cf7710b94e7f2df5",
+    "access": "ordinary",
+    "review": {
+      "members": 35,
+      "bytes": 205535,
+      "allocation": "28b5a626aaa1fee91e2d4ed6369e7e4d",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 1073741824,
+    "freeAtStartBytes": 308445192192,
+    "peakBytes": 4107366400,
+    "endBytes": 4106952704,
+    "retainedBytes": 4106952704,
+    "samples": 37,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 28672,
+        "bytes": 28672,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 4107337728,
+        "bytes": 4106924032,
+        "inodes": 149228
+      }
+    }
+  }
+}

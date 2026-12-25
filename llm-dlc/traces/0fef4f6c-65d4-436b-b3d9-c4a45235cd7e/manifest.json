@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2026-12-25T19:33:15.399Z",
-  "duration_seconds": 214589,
+  "ended": "2026-12-25T19:53:35.047Z",
+  "duration_seconds": 215809,
   "stats": {
-    "turns": 72,
-    "api_calls": 1309,
-    "tool_calls": 1788,
+    "turns": 76,
+    "api_calls": 1326,
+    "tool_calls": 1806,
     "tool_errors": 28,
     "compactions": 12,
     "peak_context_tokens": 567004,
     "usage": {
-      "input_tokens": 2754,
-      "output_tokens": 2037904,
-      "cache_read_input_tokens": 421693990,
-      "cache_creation_input_tokens": 7164783
+      "input_tokens": 2796,
+      "output_tokens": 2055340,
+      "cache_read_input_tokens": 427201776,
+      "cache_creation_input_tokens": 7197950
     }
   },
   "tools": {
-    "Bash": 1749,
+    "Bash": 1767,
     "TaskStop": 14,
     "ToolSearch": 10,
     "Skill": 4,
@@ -217,24 +217,24 @@
     {
       "index": 12,
       "started": "2026-12-25T18:39:51.795Z",
-      "ended": "2026-12-25T19:33:15.399Z",
-      "turns": 5,
-      "api_calls": 48,
+      "ended": "2026-12-25T19:53:35.047Z",
+      "turns": 9,
+      "api_calls": 65,
       "usage": {
-        "input_tokens": 102,
-        "output_tokens": 77619,
-        "cache_read_input_tokens": 9858504,
-        "cache_creation_input_tokens": 286099
+        "input_tokens": 144,
+        "output_tokens": 95055,
+        "cache_read_input_tokens": 15366290,
+        "cache_creation_input_tokens": 319266
       },
-      "peak_context_tokens": 307650
+      "peak_context_tokens": 341358
     }
   ],
   "log": {
-    "sha256": "8703b18bc55a5cf178867d7aa5115e5912fac7ffdf8e611cea50f3231d7d1b51",
-    "bytes": 15291852,
-    "lines": 14089,
+    "sha256": "2e11a740019bb34a9ac3c8301d267132fe58482e105087cae893d84580fecc3e",
+    "bytes": 15409800,
+    "lines": 14252,
     "gzip_bytes": null,
-    "cutId": "fb6f57b220c47cc5f18ac2225b7dfcbf1d00cc71ec538c6e91a2e8a0215179cc",
+    "cutId": "ded355a5a76c432714cb4a7d7a1394ca8e8e63c49a188a887cc50fbe26a8e87c",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -1191,6 +1191,14 @@
       "summary": "Open only a brief's own runs for its report",
       "body": "`brief_queue.py report NAME` opened the records of all runs and then kept those of one brief. The queue already says which runs belong to a brief, so the others are now left out before any record is opened. The reports with --session and --sessions are as before.\n\nVerified by comparing the full output of the old and the new code on a made-up queue with 409 runs: a run that two entries name, a restarted one, missing records, runs known only from the log, removed and set-aside briefs, an unknown name and --since. A report opens at most 3 records there instead of 409. The quick tests and replays pass for all commits of the round in run 496f35026f984f80a6954c77e9503eeb. The slower tests that the selection left out haven't been judged.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "8703b18bc55a5cf178867d7aa5115e5912fac7ffdf8e611cea50f3231d7d1b51"
+    },
+    {
+      "change_id": "wmqronvrqltqllzrxlwxyotypltuzuwk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 2 passed",
+      "body": "Outputs applied for 1 of the 2 job(s); 1 declared or produced none. 20261225-194501-check-the-interpreter-against-java-and-r-fb2e1f03f5cf: passed: 11 passed step(s) in 9m32s, peak 3.1 GiB (estimated 10m00s, 6.0 GiB); signals: cargo:tests×1 20261225-194503-repeat-the-ten-java-cases-with-the-repla-860c14b9898a: passed: 1 passed step(s) in 1m51s, peak 76.8 MiB (estimated 4m00s, 3.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
+      "log_sha256": "2e11a740019bb34a9ac3c8301d267132fe58482e105087cae893d84580fecc3e"
     }
   ],
   "logs": {
@@ -2136,6 +2144,15 @@
       "lines": 14089,
       "gzip_bytes": null,
       "cutId": "fb6f57b220c47cc5f18ac2225b7dfcbf1d00cc71ec538c6e91a2e8a0215179cc",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "2e11a740019bb34a9ac3c8301d267132fe58482e105087cae893d84580fecc3e": {
+      "url": null,
+      "bytes": 15409800,
+      "lines": 14252,
+      "gzip_bytes": null,
+      "cutId": "ded355a5a76c432714cb4a7d7a1394ca8e8e63c49a188a887cc50fbe26a8e87c",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }
