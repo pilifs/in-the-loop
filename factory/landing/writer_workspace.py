@@ -501,6 +501,13 @@ def _movement(authority, old, incoming):
     return landing.movement(already=already, forward=forward)
 
 
+def current_receipt(authority, receipt):
+    after = authority.current_revision(receipt["after"])
+    if not authority.ancestor(after, authority.ref(LINE)):
+        raise WriterError("the earlier receipt does not identify an ancestor of this line")
+    return receipt if after == receipt["after"] else {**receipt, "after": after, "original": receipt["after"]}
+
+
 def land_candidate(services, authority, target, message=None, *, dry_run=False, prepare_on_conflict=False):
     """Admit one immutable producer head, rebuilding only the merge on a lost race.
 
@@ -537,6 +544,7 @@ def land_candidate(services, authority, target, message=None, *, dry_run=False, 
     refuse(authority, authority.mode(), incoming)
     submission = "land-candidate/" + incoming
     if prior := authority.receipt(submission):
+        prior = current_receipt(authority, prior)
         return prior if dry_run else _retire_resolution(authority, target, folder, incoming, prior)
     old = authority.ref(LINE)
 
@@ -609,6 +617,8 @@ def land_candidate(services, authority, target, message=None, *, dry_run=False, 
         result = submit(services, authority, submission, old, candidate, producer_root=folder,
                         producer=attributed(services, incoming), fence=fence, predecessor=previous, selection=selection,
                         integration=_selected_integration(authority, target, folder, old, incoming, candidate))
+        if result["state"] == "blocked" and candidate != incoming:
+            abandon_candidate(root, candidate, failed=True)
         if result["state"] != "stale":
             return _retire_resolution(authority, target, folder, incoming, result)
         previous = result["attempt"]
@@ -633,6 +643,7 @@ def land(run, workspace, message, authority, *, attempts=1):
     if len(parents) != 1:
         raise run_common.Problem(f"producer workspace {workspace} has {len(parents)} parents; expected a single commit to land")
     incoming = parents[0]
+    authority.guard_candidate(incoming)
     source_change = jj(folder, "log", "--no-graph", "-r", incoming, "-T", "change_id")
     name = getattr(run, "name", None) or run.dir.name
     generation = len(run.read().get("legs") or [])
@@ -640,6 +651,8 @@ def land(run, workspace, message, authority, *, attempts=1):
     result = authority.receipt(submission)
     resolutions = None  # a replay may still owe cleanup after a lost acknowledgment
     try:
+        if result is not None:
+            result = current_receipt(authority, result)
         if result is None:
             from factory.briefs import early_setup
             with authority.record.asking(submission, incoming):
@@ -710,8 +723,8 @@ def land(run, workspace, message, authority, *, attempts=1):
                     predecessor=previous,
                     integration=_integration(incoming, list(resolutions.values()), candidate),
                 )
-                if result["state"] == "stale" and candidate != tip:
-                    abandon_candidate(root, candidate)
+                if result["state"] in ("stale", "blocked") and candidate != tip:
+                    abandon_candidate(root, candidate, failed=result["state"] == "blocked")
                 if result["state"] != "stale":
                     break
                 previous = result["attempt"]

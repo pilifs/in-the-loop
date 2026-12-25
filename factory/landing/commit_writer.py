@@ -567,6 +567,17 @@ class Authority:
                 return mapping.get(record["before"], record["before"])
         return None
 
+    def current_revision(self, revision):
+        """Map a recorded input to the equivalent revision in the current history."""
+        return self.replacements().get(revision, revision)
+
+    def guard_candidate(self, candidate, *, preparing=False, base=None):
+        from factory.landing.held_line import refuse
+        mode = self.mode()
+        if preparing and mode["mode"] != "active":
+            raise WriterError("writer intake is paused at the cutover barrier")
+        refuse(self, mode, candidate, base)
+
     def request(
         self, submission, expected, candidate, *, paths=None, attempt=None, producer=None, policy=None, phase=None, predecessor=None, selection=None,
         prepared=False, replaces=None, because=(), origin=None, integration=None
@@ -577,6 +588,7 @@ class Authority:
         committed resolutions selected before making the candidate."""
         base = self.baseline()
         expected, candidate = full_sha(expected), full_sha(candidate)
+        self.guard_candidate(candidate)
         tree, *parents = self.call("show", "-s", "--format=%T %P", candidate).decode().strip().split()
         request = {
             "schema": FORMAT,
@@ -628,6 +640,9 @@ class Authority:
                     return retired[0]
                 if barrier and barrier["mode"] != "active":
                     raise WriterError("writer intake is paused at the cutover barrier")
+                if barrier and barrier.get("excluded"):
+                    from factory.landing.held_line import refuse
+                    refuse(self, barrier, candidate)
                 records.objects.append(frozen)
                 records.ask(request, oid, replaces=replaces, prepared=prepared, because=causes, origin=origin, integration=integration)
                 self.transaction([f"create {name} {oid}", f"create {by_submission} {oid}", f"create {by_candidate} {oid}",

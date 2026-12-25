@@ -227,7 +227,9 @@ def before_landing(root, paths) -> list[str]:
     """Why a commit with files at PATHS may not reach the line. It names the hold, never the case or the reason. What a job
     measured may, and so may all of an experiment: the collector puts every result there at once, and refusing one would keep
     the others waiting."""
-    return _stopped(holds(root), [path for path in paths if not path.startswith(experiment_results.FOLDER)], free=MEASURED.fullmatch)
+    rows = holds(root)
+    kept = _stopped([row for row in rows if row["state"] == KEPT], paths)
+    return kept or _stopped(rows, [path for path in paths if not path.startswith(experiment_results.FOLDER)], free=MEASURED.fullmatch)
 
 
 @reasons

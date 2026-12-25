@@ -6,6 +6,8 @@ from unittest import mock
 
 from factory.landing import commit_writer as writer, held_line
 from factory.services import writer_recovery, writer_gc
+from factory.older import sync
+import checkpoint
 import held_results
 import test_checkpoint
 
@@ -85,14 +87,84 @@ class Replacement(test_checkpoint.Sandbox):
         a.set_mode("active")
         create = ("-c", "user.name=Example", "-c", "user.email=a@example.invalid", "commit-tree", new + "^{tree}", "-p", new)
         merge = a.call(*create, "-p", self.old, "-m", "old parent").decode().strip()
-        reply = self.admit(merge)
-        self.assertEqual(reply["state"], "blocked")
-        self.assertIn("private history", reply["reason"])
+        with self.assertRaisesRegex(writer.WriterError, "private history"):
+            self.admit(merge)
         self.assertEqual(a.ref(writer.LINE), new)
         reapplied = a.call(*create[:-3], self.old + "^{tree}", "-p", new, "-m", "recollect").decode().strip()
         self.assertIn("retained collection", self.admit(reapplied)["reason"])
         forward = a.call(*create, "-m", "forward").decode().strip()
         self.assertEqual(self.admit(forward)["state"], "accepted")
+
+    @cost("tool")
+    def test_visible_retired_commits_and_copied_messages_are_excluded_even_after_another_pause(self):
+        a = self.writer
+        prior = a.ref(writer.JOURNAL)
+        plan = self.run_isolation()
+        new = plan["after"]
+        a.set_mode("paused")
+        self.run_isolation(new, plan["mapping"][self.first])
+        with a.lock():
+            step = a.record.step()
+            step._catch_up(prior)
+            self.assertEqual(json.loads(step.objects[-1][1].partition(b"\n\n")[2])["data"]["line"], new)
+        a.set_mode("active")
+        a.set_mode("paused")
+        a.set_mode("active")
+        a.call("update-ref", "refs/heads/replacement", new)
+        self.jj("git", "import")
+        self.assertEqual(self.jj("log", "-r", self.old, "--no-graph", "-T", "commit_id"), self.old)
+        both = f"{self.old} | {new} | {self.first}"
+        self.assertEqual(self.jj("log", "-r", sync.session_revisions(both), "--no-graph", "-T", "commit_id"), new)
+        self.jj("new", new)
+        copied = self.commit("innocent summary", {"note": self.body})
+        self.assertIn("retained collection", self.admit(copied)["reason"])
+        self.assertTrue(checkpoint.held_back(sync.services(), [], copied, self.base))
+        self.assertFalse(checkpoint.held_back(sync.services(), [], new, self.base))
+
+    @cost("tool")
+    def test_result_pin_keeps_its_digest_and_reads_the_replacement(self):
+        import immutable
+        import result_inputs
+        a = self.writer
+        plan = self.run_isolation()
+        a.set_mode("paused")
+        self.run_isolation(plan["after"], plan["mapping"][self.first])
+        raw = b'{"outputs":[]}'
+        pin = {"canonicalCommit": self.first, "job": "other", "receiptSha256": immutable.digest(raw)}
+        with mock.patch.object(result_inputs, "receipt", return_value=("other", raw)) as read:
+            commit, _, _ = result_inputs.verified(a, pin)
+            self.assertEqual(commit, plan["mapping"][self.first])
+            read.assert_called_once_with(a, commit, "other")
+            with self.assertRaisesRegex(ValueError, "digest"):
+                result_inputs.verified(a, dict(pin, receiptSha256="different"))
+
+    @cost("tool")
+    def test_mapped_metrics_and_stage_identity_follow_the_current_line(self):
+        import writer_projections
+        import writer_reviews
+        from factory.landing import writer_workspace
+        import held_back
+        a = self.writer
+        plan = self.run_isolation()
+        a.set_mode("paused")
+        self.run_isolation(plan["after"], plan["mapping"][self.first])
+        a.set_mode("active")
+        self.assertEqual(held_back.jobs(self.root, self.root / "spool", [self.job, "other"]), {self.job})
+        self.assertTrue(held_results.before_landing(self.root, [self.case + "/output"]))
+        with self.assertRaisesRegex(writer.WriterError, "private history"):
+            a.request("stale-work", plan["after"], self.old, prepared=True)
+        mapped = writer_workspace.current_receipt(a, {"after": self.old})
+        self.assertEqual(mapped["after"], plan["after"])
+        with a.ledger() as ledger:
+            ledger.db.execute("INSERT INTO views VALUES (?,?,?)", ("projection/metrics", 1, json.dumps({"input": self.old})))
+            scope = writer_projections.metric_scope(a, ledger, plan["mapping"][self.first], plan["after"])
+            self.assertEqual(scope, {"state": "covered", "revision": plan["after"]})
+        cmd = dict(kind="PrepareReview", state="completed", id="check", aggregate="review/case",
+                   answer={"revision": self.old}, payload={"source": self.old})
+        evidence = dict(kind="ReviewEvidenceAvailable", aggregate="review/case", case="case", revision=self.first)
+        with mock.patch.object(a, "receipt", return_value=None) as receipt:
+            self.assertFalse(writer_reviews.covers(a, cmd, evidence, plan["after"]))
+            receipt.assert_called_once_with("review/check")
 
     @cost("tool")
     def test_markers_in_deleted_versions_or_messages_refuse_the_preview(self):

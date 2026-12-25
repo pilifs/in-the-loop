@@ -228,7 +228,7 @@ def inclusion(authority, incoming, line, journal):
         integrity = evidence["integrity"]
         valid = (receipt["submission"] == submission and included and evidence["checkedBase"] == before
                  and type(integrity["errors"]) is int and integrity["errors"] == 0
-                 and authority.ancestor(descriptor, journal) and authority.ancestor(after, line))
+                 and authority.ancestor(descriptor, journal) and authority.ancestor(authority.current_revision(after), line))
         if receipt["state"] == "accepted":
             valid = (valid and receipt["kind"] == "CommitLanded" and integrity["status"] == "passed"
                      and candidate == after == evidence["candidate"] and authority.ancestor(before, after)

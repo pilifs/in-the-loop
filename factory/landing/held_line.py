@@ -13,7 +13,7 @@ from types import SimpleNamespace
 import checkpoint
 import git_objects
 import held_results
-from factory.base.refs import CONTROL, JOURNAL, LINE, PREFIX, WriterError, full_sha
+from factory.base.refs import CONTROL, JOURNAL, LINE, PREFIX, WriterError, encoded, full_sha, key
 from factory.landing.commit_writer import FORMAT, GUARDED
 
 SAVED = PREFIX + "retained/"
@@ -36,6 +36,22 @@ def inventory(root, number, path):
     return case, job, markers
 
 
+def inventories(authority, mode):
+    held = {r["id"]: r for r in held_results.holds(authority.root)}
+    for oid in mode.get("replacements", []):
+        record = authority.read(oid)[0]
+        number = record["hold"]
+        try:
+            digest = record["inventory"]
+            require(re.fullmatch("[a-f0-9]{64}", digest), "invalid private inventory key")
+            items = json.loads((authority.directory / "private-line" / digest).read_bytes())
+            require(key(items) == digest and number in held and items[0] == held[number]["case"],
+                    "cannot verify the retained inventory")
+            yield number, items
+        except (KeyError, OSError, ValueError, RuntimeError, TypeError) as exc:
+            raise WriterError("cannot verify retained collection " + number) from exc
+
+
 def refuse(authority, mode, candidate, base=None):
     """Check all parents, even when the proposed tree deletes the files again."""
     for first in mode.get("excluded", []):
@@ -43,13 +59,11 @@ def refuse(authority, mode, candidate, base=None):
             raise WriterError("candidate contains replaced private history. Move only the producer's changes to the current line")
     if base and mode.get("excluded"):
         # A fresh collection can bring back the same outputs even without an old parent.
-        held = {r["id"]: r for r in held_results.holds(authority.root)}
-        paths = [p for _, p in checkpoint.placements(SimpleNamespace(repo=SimpleNamespace(REPO=authority.root)),
-                                                     candidate, [base])]
-        for oid in mode["replacements"]:
-            number = authority.read(oid)[0]["hold"]
-            if number not in held or held_results._stopped([held[number]], paths):
-                raise WriterError("candidate cannot be cleared against the retained collection " + number)
+        for number, items in inventories(authority, mode):
+            try:
+                verify(authority, base, candidate, items[:2], items[2])
+            except WriterError as exc:
+                raise WriterError(f"candidate refused: {held_results.STOPPED} ({number}). Check the retained collection") from exc
 
 
 def object_id(writer, kind, data):
@@ -179,6 +193,9 @@ def verify(writer, base, tip, forbidden, markers):
     patterns = [(m.encode(), re.compile(rb"(?<![\w.-])" + re.escape(m.encode()) + rb"(?![\w.-])")) for m in markers]
 
     def clean(data):
+        if b"\\/" in data or b"\\u" in data:
+            data = data.replace(b"\\/", b"/")
+            data = re.sub(rb"\\u([0-9a-fA-F]{4})", lambda m: chr(int(m[1], 16)).encode(errors="replace"), data)
         require(not any(w in data for w in words) and not any(m in data and rule.search(data) for m, rule in patterns),
                 "a private identifier remains in the proposed history")
 
@@ -259,6 +276,9 @@ def build(writer, expected, base, case, job, markers):
 
 def install(writer, plan, number, barrier):
     """One recoverable writer step. Only called with the exclusive effect and writer locks."""
+    from factory.base.decided import actor
+    from factory.landing.landing_record import now
+
     before, after, first = plan["before"], plan["after"], plan["first"]
     step = writer.record.step(also=(LINE, CONTROL))
     require(not step.silent and step.line == step.oid(LINE) == before and barrier["mode"] == "paused"
@@ -272,6 +292,7 @@ def install(writer, plan, number, barrier):
     step.restart(after)
     control = {k: v for k, v in barrier.items() if k != "ref"}
     control.update(schema=GUARDED, generation=barrier["generation"] + 1, tip=after, journal=step.journal,
+                   actor=actor(), occurred=now(),
                    excluded=[*barrier.get("excluded", []), first], replacements=[*barrier.get("replacements", []), step.journal])
     next_mode = step.descriptor(control, [barrier["ref"]])
     writer.transaction([f"create {SAVED}{step.journal} {before}", f"update {LINE} {after} {before}",
@@ -300,10 +321,15 @@ def isolate(writer, number, inventory_path, expected, base, apply=None, *, colle
     if not apply:
         return dict(plan, state="preview")
     require(plan["after"] == apply, "the checked replacement differs from the requested tip")
+    from artifacts import write_durably
     with writer.effect_lock(exclusive=True), writer.ledger() as ledger, writer.lock():
         writer.reconcile(ledger)
         require(writer.ref("refs/remotes/origin/develop") == base and inventory(writer.root, number, inventory_path) == inputs,
                 "the hold, inventory or published base changed")
+        folder = writer.directory / "private-line"
+        folder.mkdir(mode=0o700, exist_ok=True)
+        plan["inventory"] = key(inputs)
+        write_durably(folder / plan["inventory"], encoded(inputs).encode())
         journal = install(writer, plan, number, barrier)
         writer.reconcile(ledger)
     return dict(plan, state="replaced-paused", journal=journal)

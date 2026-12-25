@@ -69,9 +69,14 @@ def brings(root: Path, spool: Path, job: str) -> list[str]:
 def jobs(root: Path, spool: Path, ids) -> set[str]:
     """Which of these jobs can't land now. The writer's own check decides. Holds that nobody can read are an error."""
     held = _holds()
-    if not held or not any(row["state"] != held.CLEARED for row in held.holds(root)):
+    if not held:
         return set()
-    return {job for job in ids if held.before_landing(root, brings(root, spool, job))}
+    from factory.landing import held_line, writer_workspace
+    authority = writer_workspace.configured(root)
+    private = {data[1] for _, data in held_line.inventories(authority, authority.mode())} if authority else set()
+    if not private and not any(row["state"] != held.CLEARED for row in held.holds(root)):
+        return set()
+    return {job for job in ids if job in private or held.before_landing(root, brings(root, spool, job))}
 
 
 def numbers(root: Path) -> str:

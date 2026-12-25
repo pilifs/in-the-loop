@@ -260,6 +260,8 @@ def metric_scope(authority, ledger, original, before):
     # including those delivered late. A retry must still include intervening edits.
     prior = ledger.db.execute("SELECT payload FROM views WHERE aggregate='projection/metrics'").fetchone()
     since = json.loads(prior[0])["input"] if prior else authority.baseline()["after"]
+    if prior:
+        since = authority.current_revision(since)
     if prior and authority.ancestor(original, since):
         return {"state": "covered", "revision": since}
     return {"sessions": metric_sessions(authority.changes(since, before))}
@@ -282,7 +284,7 @@ def _awaiting_private_transfer(services, authority, ledger, before, sessions, *,
     for row in rows:
         landed = json.loads(row[0])
         after = landed.get("after")
-        if not after or not authority.ancestor(after, before):
+        if not after or not authority.ancestor(authority.current_revision(after), before):
             continue
         for cut in landed.get("evidence", {}).get("bindings", []):
             if not cut.get("cutId"):
@@ -391,7 +393,8 @@ def render(services, authority, event, acts=lambda: True):
             pending = ledger.db.execute("""SELECT d.event,json_extract(e.payload,'$.revision')
                 FROM deliveries d JOIN events e ON e.id=d.event
                 WHERE d.consumer='metrics' AND d.state='pending' AND d.tries=0""").fetchall()
-            covered = [identity for identity, revision in pending if authority.ancestor(revision, before)]
+            mapping = authority.replacements()
+            covered = [identity for identity, revision in pending if authority.ancestor(mapping.get(revision, revision), before)]
         with ledger.transaction():
             ledger.fact(event["repository"], "ViewPublished", "projection/" + name, submission, payload)
             for identity in covered:

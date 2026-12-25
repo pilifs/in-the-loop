@@ -696,6 +696,15 @@ still has to match its pinned digest. The swap schedules no repeat deliveries.
 Refresh integration under the workspace lock and verify local edits before activation. Check a
 clean candidate and a refused old parent. Older tools cannot write under the new barrier. Move
 producer changes to the new base before requesting a landing. Check all outgoing commits again.
+The writer retains the identifiers needed for this check in its private state. It refuses a
+newly copied message or file even when no old parent comes with it. A sync omits descendants
+of replaced commits when looking for session trailers. The jobs queue still counts a result
+on a retained tip as finished, without treating it as an input on the current line.
+
+A backup from before the swap restores the original history without the new barrier.
+Keep that writer paused, stop the consumers and repeat the isolation before resuming.
+Check the exact line, journal and recovery point before any restore. Do not replace a writer
+that has already resumed from a newer boundary.
 
 ### The record of landing requests
 

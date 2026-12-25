@@ -17,6 +17,13 @@ says = "The writer took over a line"
 keys = { commit = "after" }
 facts = { line = "name", after = "git", descriptor = "git", migration = { elsewhere = "a-document" } }
 
+[LineReplaced]
+version = 1
+role = "outcome"
+says = "The paused writer replaced an unpublished collection and retained its earlier history locally"
+keys = { commit = "after" }
+facts = { line = "name", before = "git", after = "git", previous = "git", descriptor = "git", hold = "name", first = "git", base = "git", mapping = { map = ["git", "git"] }, outgoing = "number", removed = "number", versions = "number", inventory = "digest" }
+
 [BaselineImported]
 version = 1
 role = "outcome"
