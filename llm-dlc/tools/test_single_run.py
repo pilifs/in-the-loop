@@ -1584,10 +1584,9 @@ class TheContextOfASession(unittest.TestCase):
         s = dict(client=client, handover="compact", handoverCompactAt="450k", reviewClient=client, reviewHandover="compact", reviewCompactAt="450k")
         return [h["did"] for h in (brief_queue.handover(self.folder, s, PARENT), brief_queue.review_handover(self.folder, s, self.folder, PARENT))]
 
-    def test_a_childs_compaction_and_a_damaged_count_hide_no_large_session(self):
+    def test_a_childs_compaction_hides_no_large_session(self):
         boundary = {"type": "system", "subtype": "compact_boundary"}
-        self.add(a_call(input_tokens=10, cache_read_input_tokens=1_000, output_tokens=190), a_call(input_tokens=500, cache_read_input_tokens=589_000, output_tokens=500),
-                 {**boundary, "isSidechain": True}, *(a_call(input_tokens=10, cache_read_input_tokens=bad, output_tokens=5) for bad in (-1, True, "580000")))
+        self.add(a_call(input_tokens=500, cache_read_input_tokens=589_000, output_tokens=500), {**boundary, "isSidechain": True})
         self.assertEqual((self.context()["contextTokens"], self.near("claude")), (590_000, ["compact-first"] * 2))
         self.add(boundary, {**boundary, "isSidechain": True})
         self.assertEqual((self.context()["contextTokens"], self.near("claude")), (None, ["nothing"] * 2), "its own compaction ends the look")

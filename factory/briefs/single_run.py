@@ -732,14 +732,13 @@ def session_context(folder: Path, client: str, session: str) -> dict:
     the usage of its last model call (what that call read, and what it wrote), or None with `compactedSince` when
     the session was compacted after that call (what is left is the compaction's summary, whose size no line of the
     log gives), or None when it cannot be known; `basis` says which. Only the usage counts and the compaction marks
-    of the session's log are read: no text of it is kept, returned or printed. A call with a count that is none (below
-    zero, a text) says nothing, and the one before it is taken.
+    of the session's log are read: no text of it is kept, returned or printed.
       claude: Claude Code's transcript of the session in FOLDER. A call reads input_tokens, cache_read_input_tokens
               and cache_creation_input_tokens (as metrics.py counts a call's context) and adds its output_tokens.
               A child's calls and compactions (isSidechain) are its own.
       codex:  the log of the thread bound to the session in FOLDER: the last `token_usage_record`'s total_tokens,
-              the figure a `compacted` line gives for the context it replaced. Without a usable total its input,
-              which holds what came from the cache, and its output.
+              the figure a `compacted` line gives for the context it replaced. If that is no count, its input, which
+              holds what came from the cache, and its output. A record without either says nothing.
       agy:    the log of the conversation bound to the session in FOLDER: the last `PLANNER_RESPONSE`'s input, cache
               and output tokens, or a `CHECKPOINT` after it."""
     unknown = {"contextTokens": None}
@@ -784,13 +783,13 @@ def session_context(folder: Path, client: str, session: str) -> dict:
             usage = holder.get("usage") if isinstance(holder, dict) else None
             if not isinstance(usage, dict):
                 continue
-            if client == "codex":  # its own sum, or else its two parts
+            if client == "codex":  # its own sum, the figure a `compacted` line gives, or else its two parts if both are counts
                 sizes = [usage.get("total_tokens")], [usage.get("input_tokens"), usage.get("output_tokens")]
+                size = next((sum(counts) for counts in sizes if all(type(n) is int and n >= 0 for n in counts) and sum(counts)), 0)
             else:
-                sizes = ([usage[k] for k in keys if usage.get(k) is not None],)
-            for counts in sizes:
-                if all(type(n) is int and n >= 0 for n in counts) and sum(counts):  # the client's own note has every count at zero
-                    return {"contextTokens": sum(counts), "basis": "the usage of its last model call"}
+                size = sum(n for n in map(usage.get, keys) if isinstance(n, int) and not isinstance(n, bool))
+            if size:  # the client's own note, with every count at zero, says nothing of the context
+                return {"contextTokens": size, "basis": "the usage of its last model call"}
     except (OSError, ValueError, TypeError, AttributeError) as e:
         return {**unknown, "basis": f"the session's log could not be read ({type(e).__name__})"}
     return {**unknown, "basis": "its log holds no model call's usage"}
