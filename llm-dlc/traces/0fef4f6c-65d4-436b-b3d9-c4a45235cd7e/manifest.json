@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2026-12-25T02:10:10.809Z",
-  "duration_seconds": 152005,
+  "ended": "2026-12-25T02:13:11.416Z",
+  "duration_seconds": 152185,
   "stats": {
     "turns": 45,
-    "api_calls": 1051,
-    "tool_calls": 1423,
+    "api_calls": 1054,
+    "tool_calls": 1427,
     "tool_errors": 26,
     "compactions": 9,
     "peak_context_tokens": 567004,
     "usage": {
-      "input_tokens": 2186,
-      "output_tokens": 1667386,
-      "cache_read_input_tokens": 348223929,
-      "cache_creation_input_tokens": 5590491
+      "input_tokens": 2192,
+      "output_tokens": 1671316,
+      "cache_read_input_tokens": 349186848,
+      "cache_creation_input_tokens": 5599096
     }
   },
   "tools": {
-    "Bash": 1395,
+    "Bash": 1399,
     "TaskStop": 9,
     "ToolSearch": 6,
     "ListAgents": 3,
@@ -174,24 +174,24 @@
     {
       "index": 9,
       "started": "2026-12-25T01:56:22.408Z",
-      "ended": "2026-12-25T02:10:10.809Z",
+      "ended": "2026-12-25T02:13:11.416Z",
       "turns": 3,
-      "api_calls": 29,
+      "api_calls": 32,
       "usage": {
-        "input_tokens": 60,
-        "output_tokens": 48120,
-        "cache_read_input_tokens": 5714291,
-        "cache_creation_input_tokens": 296503
+        "input_tokens": 66,
+        "output_tokens": 52050,
+        "cache_read_input_tokens": 6677210,
+        "cache_creation_input_tokens": 305108
       },
-      "peak_context_tokens": 318054
+      "peak_context_tokens": 326659
     }
   ],
   "log": {
-    "sha256": "21efad1fab05622a27518b81d7ce0efb1080c17528cbb2e66f9b7ab465e01868",
-    "bytes": 12089368,
-    "lines": 11223,
+    "sha256": "e0888168566504faaa9368cb24491bfb4a23dce38f7effeb9a2d7d6098654307",
+    "bytes": 12119257,
+    "lines": 11249,
     "gzip_bytes": null,
-    "cutId": "13ed74c17326f0af24ff8253de01c4d0cb77949556fbe8bb5ba3ec537c73a611",
+    "cutId": "d45ea17af2b1892345ecafab5607e9dd32e54e4194dff78dc0d2b5aa372259c2",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -756,6 +756,14 @@
       "summary": "Queue the release matches of J09 and J10 again (verification pending)",
       "body": "The four match jobs of the setup spring-04-batch failed on 2026-12-14 before they compared anything: their step looked for the git mirror in the job's empty home (VF-133). The runner has taken such a step for its own service since 2026-12-15, so the jobs go back into the queue with the same work and the same candidates. Each supersedes its failed job.\n\n20261225-020923-match-released-inputs-for-j09-of-the-set\n20261225-020924-match-released-inputs-for-j09-parent-rel\n20261225-020924-match-released-inputs-for-j10-of-the-set\n20261225-020925-match-released-inputs-for-j10-parent-rel\n\nVF-133 stays open until their results are in. A doubled import in test_single_run.py goes, as la-r pointed out.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "21efad1fab05622a27518b81d7ce0efb1080c17528cbb2e66f9b7ab465e01868"
+    },
+    {
+      "change_id": "lvmulwvskquqzrlsrkxztsxyqmyxswvn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Say in both setup guides that needs-network is never retried",
+      "body": "The guide for setup agents still allowed two retries on any stuck case. A case withheld as needs-network now gets none: setting a test aside by itself is the only fallback, and what is left goes to the user with the test and what it lacks. The watcher's guide says to ask before the brief starts, and whether the case can go on without the test or should wait. Whether a run with the network on may count is the user's to decide (VF-140), so the sentences about it stay as they are.\n\nVF-140 now also says exactly what a withheld receipt lists: up to three tests, with what each lacked. la-r found both.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "e0888168566504faaa9368cb24491bfb4a23dce38f7effeb9a2d7d6098654307"
     }
   ],
   "logs": {
@@ -1341,6 +1349,15 @@
       "lines": 11223,
       "gzip_bytes": null,
       "cutId": "13ed74c17326f0af24ff8253de01c4d0cb77949556fbe8bb5ba3ec537c73a611",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "e0888168566504faaa9368cb24491bfb4a23dce38f7effeb9a2d7d6098654307": {
+      "url": null,
+      "bytes": 12119257,
+      "lines": 11249,
+      "gzip_bytes": null,
+      "cutId": "d45ea17af2b1892345ecafab5607e9dd32e54e4194dff78dc0d2b5aa372259c2",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }

@@ -146,8 +146,10 @@ its two retries.
      start of a test JVM whose class path holds it. Each of these is in `tests-STEP.json` under `decisions`, and the setup record repeats them.
 
      **Don't name tests one by one to leave out those that need a network.** The step sets them aside and the receipt
-     names them. A case withheld as `needs-network` changed such a test itself: record it as waiting for the user, with
-     the test and what it lacks ([the rule](../../../jobs/README.md#tests-that-need-a-network)).
+     names them. That is the only fallback for them. A case is withheld as `needs-network` when the landing changed such
+     a test, or when no other test is left. Don't retry it and don't look for a way round it. Record it as waiting for
+     the user, with the tests and what they lack as the receipt gives it, and go on with the other cases
+     ([the rule](../../../jobs/README.md#tests-that-need-a-network)).
 
    `expand` changes the request's tools, so pin (again) after it. A case the template does not fit (no Maven or
    Gradle build, more than one build) keeps a task you write, as before.
@@ -186,7 +188,8 @@ its two retries.
    - A readiness that is **withheld** names its stage and outcome (`absent`, `digest-mismatch`, `undiagnosed`,
      `tests-not-shown`, ...). It is a result: record it. Fill it only from a source the request may name.
    - **Stuck-case budget cap:** Spend at most **two** retry iterations (rebuilds, resolution adjustments, or fallback
-     re-submissions) on any single case after its initial attempt. If a case is still withheld after two failed
+     re-submissions) on any single case after its initial attempt, and none on one withheld as `needs-network`
+     (step 1a). If a case is still withheld after two failed
      retries, record a judgment call (`--rely may-not`) stating the root blocker and what was tried, keep that case
      withheld in the setup record, and let the batch proceed with its ready cases rather than burning further turns
      chasing one outlier.

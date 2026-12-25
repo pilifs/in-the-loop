@@ -207,7 +207,7 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 ### VF-140: setup agents work around tests that need the network, where stopping early and asking would be simpler
 
 - **Importance**: 3
-- **Status**: open. For the owner of the setup instructions ([`/run-setup`](../.claude/skills/run-setup/SKILL.md), the watcher's [`setup.md`](../.claude/skills/orchestrate-run/setup.md)). The user asked for it to be recorded (2026-12-22). What it asked for is built (`1163e09b491d`, 2026-12-23). Left are the user's decision below and one real case.
+- **Status**: open. For the owner of the setup instructions ([`/run-setup`](../.claude/skills/run-setup/SKILL.md), the watcher's [`setup.md`](../.claude/skills/orchestrate-run/setup.md)). The user asked for it to be recorded (2026-12-22). Built on 2026-12-23 (`1163e09b491d`), and the rule in both pages completed on 2026-12-25. Left are the user's decision below and one real case.
 - **Raised**: 2026-12-22 on `claude-vm` by the watcher (session `6c5c7798…`), from the early setup of `boot-v01-v10-organic` (run `prep-boot-v01-v10-organic-7e07bfde013f`, Claude Opus 5.6).
 - **The user's point**: when network access would probably solve the problem, an agent should not spend much on getting round it. A person or the watcher can supply the access later, before the brief runs, or requeue the case.
 - **Found**:
@@ -218,14 +218,14 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
   - **The instructions do not single this out.** `/run-setup` allows two retries on any stuck case, whatever the cause. It has no outcome for "this needs the network while the test runs", and names nobody to ask for it.
   - **The cause is hard to see.** V03's receipt and collected log say only "There were failing tests". They name neither the test nor the DNS error, so each agent has to dig for it.
 - **Built**:
-  1. The setup step itself sets a test aside if it lacks a network at both revisions and the landing didn't change it. The agent no longer names tests by hand. If the landing changed the test, the case is withheld as `needs-network`, and [`/run-setup`](../.claude/skills/run-setup/SKILL.md) has the agent record it as waiting for the user.
-  2. The watcher puts such a case to the user, with the test and what it lacks ([`setup.md`](../.claude/skills/orchestrate-run/setup.md)).
-  3. A withheld receipt names the failed tests and the last exception of each.
+  1. The setup step itself sets a test aside if it lacks a network at both revisions and the landing didn't change it. The agent no longer names tests by hand. That is the one fallback. If the landing changed the test, or no other test is left, the case is withheld as `needs-network`. [`/run-setup`](../.claude/skills/run-setup/SKILL.md) then allows no retry: the agent records it as waiting for the user and goes on with the other cases.
+  2. The watcher puts such a case to the user before the brief starts, with the test and what it lacks ([`setup.md`](../.claude/skills/orchestrate-run/setup.md)).
+  3. A withheld receipt names up to three of the tests. For `needs-network` it says what each lacked, with the host if the test's report gives one. For ordinary failures it gives the last exception of each.
 - **Seen in a real setup**: V03 ran again on 2026-12-24 (receipt `268fd9819b3a`). `protocolCanBeConfigured()` was set aside, the other 58 test runs passed, and it took one resolution and no way round. The receipt says that the test "needs a network". It doesn't name the host.
 - **Not seen yet**: a case withheld as `needs-network`. No receipt had that outcome on 2026-12-25.
 - **To decide (the user)**: whether a test run with the network on may count as evidence. VF-135 records the principle that tests run only on what setup prepared, and none of its options allows the network during a test. Such a run could be kept as a labelled check beside the offline evidence. Whether the network would have made V03's test pass has not been tried.
   - Since 2026-12-23 both [`jobs/README.md`](../jobs/README.md#tests-that-need-a-network) and `setup.md` say that such a run is never evidence. That was taken from VF-135's principle. The user hasn't decided it, and another decision would change both.
-- **Closes when**: the user has decided, and a later setup whose landing changed such a test stops, reports `needs-network` and leaves the choice to the user.
+- **Closes when**: the user has decided, and a later setup has a case withheld as `needs-network`, stops after that one fallback, reports the test and what it lacks, and leaves the choice to the user.
 
 ### VF-134: seven of proof-backlog-stages-2-3's eight pilot project reviews fail staging and land unstaged
 
