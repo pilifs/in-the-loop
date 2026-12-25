@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T09:18:20.560Z",
-  "ended": "2026-12-25T18:15:53.468Z",
-  "duration_seconds": 205053,
+  "ended": "2026-12-25T18:45:56.997Z",
+  "duration_seconds": 206856,
   "stats": {
-    "turns": 27,
-    "api_calls": 4634,
-    "tool_calls": 9806,
-    "tool_errors": 122,
-    "compactions": 9,
+    "turns": 28,
+    "api_calls": 4671,
+    "tool_calls": 9872,
+    "tool_errors": 124,
+    "compactions": 10,
     "peak_context_tokens": 550314,
     "usage": {
-      "input_tokens": 5408550,
-      "output_tokens": 1441674,
-      "cache_read_input_tokens": 1302205966,
+      "input_tokens": 5510272,
+      "output_tokens": 1458488,
+      "cache_read_input_tokens": 1305288432,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 4928,
-    "exec": 4401,
-    "apply_patch": 278,
+    "Bash": 4954,
+    "exec": 4437,
+    "apply_patch": 282,
     "sleep": 184,
     "send_message_to_user_async": 14,
     "request_user_input_async": 1
@@ -255,9 +255,17 @@
     "~/code/in-the-loop-main8-steps-review/llm-dlc/tools/test_writer_recovery.py",
     "~/code/in-the-loop-u33-keeper/factory/README.md",
     "~/code/in-the-loop-u33-keeper/factory/briefs/queue_keeping.py",
+    "~/code/in-the-loop-u33-keeper/factory/commands/tests.py",
     "~/code/in-the-loop-u33-keeper/factory/services/dark_queue.py",
+    "~/code/in-the-loop-u33-keeper/factory/test_commands.py",
     "~/code/in-the-loop-u33-keeper/factory/test_dark_jobs.py",
-    "~/code/in-the-loop-u33-keeper/factory/test_dark_queue.py"
+    "~/code/in-the-loop-u33-keeper/factory/test_dark_queue.py",
+    "~/code/in-the-loop-u33-keeper/factory/test_run.py",
+    "~/code/in-the-loop-u33-keeper/jobs/README.md",
+    "~/code/in-the-loop-u33-keeper/lib/tools/escapes.py",
+    "~/code/in-the-loop-u33-keeper/lib/tools/replay.py",
+    "~/code/in-the-loop-u33-keeper/replays/setups/component.py",
+    "~/code/in-the-loop-u33-keeper/verification/findings.md"
   ],
   "context_windows": [
     {
@@ -389,24 +397,38 @@
     {
       "index": 9,
       "started": "2026-12-25T14:20:12.050Z",
-      "ended": "2026-12-25T18:15:53.468Z",
+      "ended": "2026-12-25T18:39:35.061Z",
       "turns": 6,
-      "api_calls": 259,
+      "api_calls": 260,
       "usage": {
-        "input_tokens": 268164,
-        "output_tokens": 75013,
-        "cache_read_input_tokens": 42945359,
+        "input_tokens": 268460,
+        "output_tokens": 78339,
+        "cache_read_input_tokens": 43216292,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 270949
+      "peak_context_tokens": 271229
+    },
+    {
+      "index": 10,
+      "started": "2026-12-25T18:39:35.079Z",
+      "ended": "2026-12-25T18:45:56.997Z",
+      "turns": 1,
+      "api_calls": 36,
+      "usage": {
+        "input_tokens": 101426,
+        "output_tokens": 13488,
+        "cache_read_input_tokens": 2811533,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 110562
     }
   ],
   "log": {
-    "sha256": "ed61fb4f8c53959726debe2d781d83f660a1e31eab910d56f805d6af639c0a1c",
-    "bytes": 45122935,
-    "lines": 38111,
+    "sha256": "375feb92b71c673ffec28b9231f3d37b9b073c903f3062938e4285c9be7b7b30",
+    "bytes": 45853863,
+    "lines": 38393,
     "gzip_bytes": null,
-    "cutId": "a6f8d923785198640037cfb7e3dac0c7cc2fe18e5ecaaf2d033a2ef34c1b8ea8",
+    "cutId": "0b4e0a305f8ae80894fab8cecf7975f26e019c354173ead3a701778c11e8a5d7",
     "generation": 1,
     "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e"
   },
@@ -1035,6 +1057,14 @@
       "summary": "Job results · 1 passed",
       "body": "Outputs applied for 1 of the 1 job(s). 20261225-181943-build-the-baseline-checker-for-the-ten-v-42c573eb5015: passed: 1 passed step(s) in 1m50s, peak 79.8 MiB (estimated 4m00s, 3.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
       "log_sha256": "ed61fb4f8c53959726debe2d781d83f660a1e31eab910d56f805d6af639c0a1c"
+    },
+    {
+      "change_id": "wzlxmwusvxlqzwnprwrqmnoqknpnwtqn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Replay the first pin and show what caught VF-150",
+      "body": "The pin job knew unshallowed but the lock reader refused it. A retry changed the evidence to held. Replay the first entry and two controls through lock_problems, refusing a reader cached from another checkout. The named check distinguishes the exact failure from missing validation and other errors. VF-150 stays open for the next natural setup. Quick run 9a8e73222d85427a9ad4700b0b16af86 passed 1723 tests and 193 cases. The saved case reproduced the failure on aca4df77ca7b and with only its schema restored, then matched da185afa0a32 and the current reader. No slow tests ran.",
+      "log_sha256": "375feb92b71c673ffec28b9231f3d37b9b073c903f3062938e4285c9be7b7b30"
     }
   ],
   "logs": {
@@ -1710,6 +1740,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "d0e54c5af530f0fdc0e05aeaa0dd75a2bfe797d085a180489954e60b82c52058",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
+    "375feb92b71c673ffec28b9231f3d37b9b073c903f3062938e4285c9be7b7b30": {
+      "url": null,
+      "bytes": 45853863,
+      "lines": 38393,
+      "gzip_bytes": null,
+      "cutId": "0b4e0a305f8ae80894fab8cecf7975f26e019c354173ead3a701778c11e8a5d7",
       "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
       "generation": 1
     }

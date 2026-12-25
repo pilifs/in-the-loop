@@ -289,6 +289,32 @@ def test_run(last, *suites, code=0, more=""):
 
 
 class Checks(unittest.TestCase):
+    def test_only_the_exact_pin_failure_reproduces_vf_150(self):
+        import replay
+
+        ok = {"unshallowed": [], "held": [], "other": ["entries/0/how"]}
+        for answer, status in [
+            (ok, "matched"),
+            ({**ok, "unshallowed": ["entries/0/how"]}, "reproduced"),
+            ({**ok, "unshallowed": ["entries/0/name"]}, "unverified"),
+            ({**ok, "other": []}, "unverified"),
+            ({"raises": "FileNotFoundError"}, "unverified"),
+        ]:
+            with self.subTest(answer), mock.patch.object(replay, "ask", return_value=answer):
+                shown = tests.escapes("VF-150")
+                self.assertEqual((shown.code, shown.data["status"]), (0 if status == "matched" else 1, status))
+                self.assertIn("replays/setups/made-up-vf-150.json", "\n".join(shown.lines))
+        with self.assertRaises(Refused):
+            tests.escapes("VF-151")
+
+    def test_no_validator_and_a_cached_reader_from_another_checkout_leave_the_guard_unverified(self):
+        foreign = mock.Mock(__file__="/another/jobs/setup.py")
+        for missing, why in [({"jsonschema": None}, "jsonschema"), ({"setup": foreign}, "another checkout")]:
+            with self.subTest(why), mock.patch.dict(sys.modules, missing):
+                shown = tests.escapes("VF-150")
+                self.assertEqual((shown.code, shown.data["status"]), (1, "unverified"))
+                self.assertIn(why, "\n".join(shown.lines))
+
     def test_a_test_run_is_one_line_when_it_passes_and_says_what_failed_and_where_to_read(self):
         self.assertEqual(tests.said(test_run("9 of 9 passed", more="replays: 3 agree"), 4.4), ["tests: 9 of 9 passed (4 s)"])
         failed = test_run("8 of 9 passed; failed: x.py", ("x.py", "failed/incomplete", ["A.a", "A.b", "A.c", "A.d"]), ("y.py", "verified-retry", ["B.b"]),

@@ -173,6 +173,7 @@ def components(names=(), code=ROOT):
         spec = importlib.util.spec_from_file_location("replay_of_" + name.replace("-", "_"), found[name])
         component = importlib.util.module_from_spec(spec)
         component.name, component.folder, component.broken = name, found[name].parent, None
+        component.code = Path(code).resolve()  # a reader can check the origin of a cached import
         try:
             spec.loader.exec_module(component)
         except Exception as error:  # the code under change may not even load

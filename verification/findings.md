@@ -85,6 +85,7 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 - **Cost**: brief 03 needed two pin jobs and brief 02 three, each with a commit and a wait. The next pin passes, because the mirror is complete by then and counts as `held`. The lock then no longer says that this setup had fetched anything.
 - **Needs**: `unshallowed` in the schema's list, with its meaning, and a test that takes such a pin through `setup.py lock`. Check whether the job format needs a new level for the added word.
 - **Fixed by**: `da185afa0a32`, on the line since `9f631615978a` (2026-12-24). The setup of `proof-04-unicode-parsing` met it once more before that. No setup has pinned a shallow mirror with the new code yet.
+- **Guard**: `python3 factory test escapes VF-150` checks the [first pin and its controls](../replays/setups/made-up-vf-150.json) and names the test with a local shallow mirror.
 - **Closes when**: a setup with a shallow mirror gets its lock from its first pin job.
 
 ### VF-149: the speed of the shadow recorder has not been measured yet
