@@ -66,6 +66,24 @@ pub(crate) struct Asker {
     pub call: Option<Id>,
 }
 
+impl Asker {
+    /// A nested agent or a detached service can inherit a launcher's variables.
+    /// Its live wrapper must still enclose this client in the same checkout.
+    pub(in crate::events) fn launched_by(&self, wrapper: &Path, root: &Path) -> bool {
+        if !wrapper.is_absolute() || wrapper.starts_with(root) { return false; }
+        let mut lineage = parents();
+        if !lineage.any(|(_, pid)| Some(&pid) == self.pid.as_ref()) { return false; }
+        for (name, pid) in lineage {
+            if CLIENTS.iter().any(|other| other.name == name) { return false; }
+            if fs::read_link(format!("/proc/{pid}/exe")).is_ok_and(|exe| exe == wrapper) {
+                return fs::read_link(format!("/proc/{pid}/cwd")).ok().and_then(|cwd| checkout(&cwd).ok())
+                    .is_some_and(|(dir, _)| dir == root);
+            }
+        }
+        false
+    }
+}
+
 /// None if no agent runs it. One that cannot be named is an error.
 pub(crate) fn asker() -> Result<Option<Asker>, String> {
     let Some((client, pid)) = nearest(parents(), variable("SANDBOX_RUNTIME").is_some()) else { return Ok(None) };

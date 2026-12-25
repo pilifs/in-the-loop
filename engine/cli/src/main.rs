@@ -60,7 +60,7 @@ const HELP: &str = "itl  ·  local agent history
                                    Follow application inputs and results
       [--source NAME] [--source-prefix TEXT] [--kind NAME]  Show matching steps along the trace
       [--at HEAD] [--offline DIR]   Keep event, session and commit links at this revision
-  itl events origin                 Record a queued caller start and print private references as JSON
+  itl events origin                 Identify a native caller or managed attempt as private JSON
   itl events inspect ID [--json] [--at HEAD] [--offline DIRECTORY]
                                    Open one event's recorded data and direct inputs
   itl events inputs ID [--at HEAD] [--offline DIRECTORY]
@@ -155,7 +155,7 @@ const HELP: &str = "itl  ·  local agent history
   itl withdraw ASSERTION            Take back a link, keeping its history
   itl why [REV] [--tools] [--json]  Show the sessions that a commit names, what is linked to it, and how it came to land
                                     if this repository has a shared journal, see itl work
-  itl why [REV] --origins [--json]  Inspect private writer receipts and recorded turns for this exact commit
+  itl why [REV] --origins [--json]  Inspect recorded turns, attempts and integration for this commit
   itl why [REV] --changed           Look for outputs matching files changed since each parent
   itl why [REV] --file PATH         Find possible contributions by committed file bytes
   itl why COMMIT [--tools] [--json] [--at HEAD] [--offline DIR]  Inspect a full commit ID in recorded history

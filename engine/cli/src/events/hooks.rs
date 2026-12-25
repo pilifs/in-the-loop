@@ -633,6 +633,71 @@ pub(crate) fn during(store: &Store, session: Id, second: u64) -> Result<Option<D
     at(events, second)
 }
 
+/// The journal and event offset have been verified against the receipt.
+/// Count only this launch, agent and turn, up to the named start itself.
+pub(crate) fn through(store: &Store, marker: &super::window::Boundary) -> Result<Option<During>> {
+    let Some(turn) = marker.turn else { return Ok(None) };
+    let mut read = super::entries(store);
+    let (mut since, mut began, mut count) = (None, None, 0);
+    for (offset, id, cause, pin) in packs(store) {
+        if offset > marker.offset { break; }
+        if cause != marker.session { continue; }
+        let event = read(id, pin)?.event;
+        let Some(time) = event.occurred.as_ref() else { continue };
+        since.get_or_insert_with(|| time.clone());
+        if event.version != 1 || event.inputs != [marker.launch]
+            || !client(&event.source).is_some_and(|c| c.name == marker.client)
+            || super::origin::handle(&event, "agent")? != marker.agent
+            || super::origin::handle(&event, "turn")? != Some(turn) { continue; }
+        match event.kind.as_str() {
+            "PromptSubmitted" => began = Some(time.clone()),
+            "ToolStarted" => count += 1,
+            _ => continue,
+        }
+        if offset == marker.offset && id == marker.call {
+            return Ok(since.map(|recorded_since| During {
+                recorded_since, turn: began.map(|began| Turn { began, tool_calls: count }),
+            }));
+        }
+    }
+    Ok(None)
+}
+
+/// Historical message references have only Git's second. Compare each
+/// journal's own turns without pairing a call or result across journals.
+/// A stopped or interrupted turn followed by a later prompt is superseded.
+/// Concurrent candidates remain unresolved.
+pub(crate) fn across(stores: &[&Store], session: Id, second: u64) -> Result<(Option<usize>, Option<During>)> {
+    if second > 253_402_300_799 { return Ok((None, None)); }
+    let from = crate::sessions::timestamp(second * 1000);
+    let to = crate::sessions::timestamp(second * 1000 + 999);
+    let mut earliest: Option<String> = None;
+    let mut candidates = Vec::new();
+    for (index, store) in stores.iter().enumerate() {
+        let mut read = super::entries(*store);
+        let (mut last, mut closed) = (String::new(), false);
+        let events = packs(store).filter(|(_, _, cause, _)| *cause == session).map(|(_, id, _, pin)| {
+            let event = read(id, pin)?.event;
+            if let Some(time) = event.occurred.as_ref().filter(|t| **t <= to && **t >= last) {
+                if !event.data.contains_key("agent") && event.kind != "ToolFinished" {
+                    last.clone_from(time);
+                    closed = ENDS.contains(&event.kind.as_str());
+                }
+            }
+            Ok((id, event))
+        });
+        if let Some(During { recorded_since, turn }) = at(events, second)? {
+            if earliest.as_ref().is_none_or(|first| recorded_since < *first) { earliest = Some(recorded_since); }
+            if let Some(turn) = turn { candidates.push((index, turn, last, closed)); }
+        }
+    }
+    candidates.sort_by(|a, b| a.1.began.cmp(&b.1.began));
+    let selected = candidates.pop().filter(|(_, latest, ..)| candidates.iter().all(|(_, _, last, closed)|
+        last < &latest.began && (*closed || last < &from)));
+    let (index, turn) = selected.map(|(i, turn, ..)| (i, turn)).unzip();
+    Ok((index, earliest.map(|recorded_since| During { recorded_since, turn })))
+}
+
 fn at(events: impl Iterator<Item = Result<(Id, Event)>>, second: u64) -> Result<Option<During>> {
     // Git also takes dates after the year 9999. Their text does not sort like that of the times here.
     if second > 253_402_300_799 { return Ok(None); }

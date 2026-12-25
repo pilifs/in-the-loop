@@ -1,5 +1,7 @@
 //! A bounded live view of the writer's private chain. No message search, projector,
 //! wall clock, mutable checkout state or shared-journal cursor participates.
+mod integration;
+use integration::Integration;
 use crate::{events::{hooks, window::{self, Boundary}}, Result};
 use itl_adapters::{git, Commit};
 use itl_standard::{Id, Oid};
@@ -37,6 +39,10 @@ struct Caller {
 #[serde(tag = "basis", rename_all = "kebab-case")]
 enum Link {
     ObservedCall(Boundary),
+    ManagedAttempt {
+        client: String, journal: String, head: String, offset: u64, session: Id,
+        launch: Id, start: String, wrapper_session: Id, attempt: Id, selection: Id, supplied: Id, binding: Id,
+    },
     ObservedSession { journal: String, head: String, client: String, session: Id },
     Unavailable,
 }
@@ -49,7 +55,7 @@ impl Caller {
     fn session(&self) -> Option<(&str, Id)> {
         match &self.link {
             Link::ObservedCall(b) => Some((&b.client, b.session)),
-            Link::ObservedSession { client, session, .. } => Some((client, *session)),
+            Link::ObservedSession { client, session, .. } | Link::ManagedAttempt { client, session, .. } => Some((client, *session)),
             Link::Unavailable => None,
         }
     }
@@ -61,6 +67,10 @@ impl Caller {
         let (journal, head) = match &self.link {
             Link::ObservedCall(b) => (&b.journal, &b.head),
             Link::ObservedSession { journal, head, .. } => (journal, head),
+            Link::ManagedAttempt { client, journal, head, start, .. } => {
+                if client != "codex" || !digest(start) || self.gap.as_deref() != Some("turn-unavailable") { return false; }
+                (journal, head)
+            }
             Link::Unavailable => return self.gap.is_some(),
         };
         digest(journal) && digest(head) && matches!(self.session(), Some(("codex" | "agy" | "claude", _)))
@@ -92,10 +102,12 @@ struct Record {
     actor: Value,
     data: Facts,
     origin: Option<Value>,
+    integration: Option<Value>,
 }
 
 #[derive(Deserialize)]
 struct Facts {
+    before: Option<Oid>,
     candidate: Option<Oid>,
     request: Option<Oid>,
     attempt: Option<String>,
@@ -134,7 +146,7 @@ fn conflicts(who: &Value, caller: &Caller) -> bool {
     if who["kind"] == "unknown" { return false; }
     match &caller.link {
         Link::ObservedCall(b) => !agrees(who, b),
-        Link::ObservedSession { client, session, .. } => actor(who) != format!("{client} {session}"),
+        Link::ObservedSession { client, session, .. } | Link::ManagedAttempt { client, session, .. } => actor(who) != format!("{client} {session}"),
         Link::Unavailable => false,
     }
 }
@@ -144,6 +156,8 @@ struct Event {
     record: String,
     kind: Kind,
     actor: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    integration: Option<Integration>,
     inputs: Vec<Oid>,
     request: Option<Oid>,
     landing: Option<Oid>,
@@ -171,6 +185,8 @@ struct Operation {
     actor: Value,
     receipt: Option<Receipt>,
     conflict: bool,
+    integration: bool,
+    related: bool,
 }
 
 impl Operation {
@@ -200,6 +216,7 @@ impl Operation {
         let mut gap = None;
         for op in earlier {
             let Some(end) = op.end else { continue };
+            if op.integration { continue; }
             let marker = op.receipt.as_ref().filter(|_| !op.conflict).and_then(|r| match &r.caller.link {
                 Link::ObservedCall(b) if r.workspace.is_some() => Some((r, b)),
                 _ => None,
@@ -208,7 +225,7 @@ impl Operation {
                 if op.interrupts(target, through) { gap = Some("previous-boundary-interrupted"); }
                 continue;
             };
-            if r.repository != target.repository || r.workspace != target.workspace || !b.same_launch(through) { continue; }
+            if r.repository != target.repository || r.workspace != target.workspace || !b.same_stream(through) { continue; }
             if end >= self.seq { return blocked("ambiguous-order"); }
             if high.is_some_and(|(_, old)| !ordered(old, b)) {
                 gap = Some("ambiguous-order");
@@ -219,6 +236,9 @@ impl Operation {
         }
         if let Some(reason) = gap { return blocked(reason); }
         match high {
+            Some((op, b)) if !b.same_launch(through) && (target.caller.gap.as_deref() == Some("launch-incomplete")
+                || op.receipt.as_ref().and_then(|r| r.caller.gap.as_deref()) == Some("launch-incomplete")) =>
+                blocked("continuation-unverified"),
             Some((op, b)) if ordered(b, through) => (Window::After(b.clone()), Some(op.record.clone()), None),
             Some(_) => blocked("ambiguous-order"),
             None if intact => (Window::Launch, None, Some("previous-boundary-unknown")),
@@ -250,7 +270,7 @@ impl Report {
 
     // Only the current contiguous generation can order operations. Within it,
     // a disposition answers its actual inputs, never every matching candidate.
-    fn reduce(&mut self, rows: Vec<git::Message>, omitted: bool) {
+    fn reduce(&mut self, rows: Vec<git::Message>, omitted: bool, mut ancestry: impl FnMut(&Oid) -> Option<Vec<Oid>>) {
         self.record_head = rows.first().map(|row| row.id.clone());
         if rows.is_empty() { self.gaps.insert("no-writer-record"); return; }
         let mut history = Vec::new();
@@ -283,6 +303,23 @@ impl Report {
             let data = row.data;
             let who = actor(&row.actor);
             let mut relevant = data.candidate.as_ref() == Some(&self.commit);
+            let mut integration = None;
+            let selecting = row.integration.is_some() && row.kind == LandingRequested && row.origin.is_none();
+            if let Some(raw) = row.integration {
+                let parsed = serde_json::from_value::<Integration>(raw).ok();
+                let mentions = parsed.as_ref().is_some_and(|i| i.incoming == self.commit || i.resolutions.contains(&self.commit));
+                if relevant || mentions {
+                    if selecting && data.request.is_some() {
+                        integration = parsed.and_then(|action| {
+                            action.checked(data.before.as_ref()?, data.candidate.as_ref()?, |oid| {
+                                if oid == &self.commit { Some(self.parents.clone()) } else { ancestry(oid) }
+                            })
+                        });
+                    }
+                    if integration.is_none() { self.gaps.insert("integration-unverified"); }
+                    relevant |= integration.is_some();
+                }
+            }
             if matches!(row.kind, CommitPrepared | LandingRequested) {
                 if let (Some(candidate), Some(attempt), Some(submission)) = (&data.candidate, &data.attempt, &data.submission) {
                     // A process retry can get a fresh request event after a
@@ -304,7 +341,10 @@ impl Report {
                         let conflict = receipt.as_ref().is_some_and(|r| conflicts(&row.actor, &r.caller));
                         if relevant && conflict { self.gaps.insert("actor-conflict"); }
                         operations.push(Operation { record: id.clone(), seq, end: (row.kind == CommitPrepared).then_some(seq),
-                                                    actor: row.actor, receipt, conflict });
+                                                    actor: row.actor, receipt, conflict, integration: selecting,
+                                                    related: integration.is_some() });
+                    } else {
+                        relevant |= operations[production].related;
                     }
                 }
             } else {
@@ -315,11 +355,11 @@ impl Report {
                     if row.kind == CommitLanded && data.line.as_ref() == Some(candidate) {
                         operations[*production].end.get_or_insert(seq);
                     }
-                    relevant |= candidate == &self.commit;
+                    relevant |= candidate == &self.commit || operations[*production].related;
                 }
             }
             if relevant {
-                self.events.push(Event { record: id, actor: who, kind: row.kind, inputs: row.inputs,
+                self.events.push(Event { record: id, actor: who, kind: row.kind, integration, inputs: row.inputs,
                                          request: data.request, landing: data.landing, line: data.line });
             }
         }
@@ -342,7 +382,20 @@ impl Report {
             let after = match &origin.window {
                 Window::Withheld => continue,
                 Window::Launch => None,
-                Window::After(b) => Some(b),
+                Window::After(b) if b.same_launch(through) => Some(b),
+                Window::After(b) => match window::continuation(root, through, b) {
+                    Ok(Some(turns)) => { origin.turns = turns; continue; }
+                    Ok(None) => {
+                        origin.after = None;
+                        self.gaps.insert("previous-boundary-unknown");
+                        None
+                    }
+                    Err(_) => {
+                        origin.after = None;
+                        self.gaps.insert("continuation-unverified");
+                        continue;
+                    }
+                },
             };
             match window::turns(root, through, after) {
                 Ok(turns) => origin.turns = turns,
@@ -362,9 +415,13 @@ impl Report {
             };
             let line = event.line.as_ref().map(|id| format!("  ·  line {id}")).unwrap_or_default();
             writeln!(out, "{action:<10} {}  ·  record {}{line}", event.actor, &event.record[..12])?;
+            if let Some(integration) = &event.integration { writeln!(out, "  Selected {integration}")?; }
             for origin in self.origins.iter().filter(|o| o.record == event.record) {
                 let caller = &origin.receipt.caller;
                 if let Some((client, session)) = caller.session() { writeln!(out, "  Caller   {client} {session}")?; }
+                if let Link::ManagedAttempt { attempt, selection, binding, .. } = &caller.link {
+                    writeln!(out, "  Attempt  {attempt}  ·  selection {selection}  ·  binding {binding}")?;
+                }
                 if let Link::ObservedCall(b) = &caller.link {
                     writeln!(out, "  Call     {}  ·  event {} in {}", b.call, b.offset, &b.journal[..12])?;
                     if let Some(turn) = b.turn { writeln!(out, "  Turn     {turn}")?; }
@@ -389,13 +446,39 @@ fn ordered(earlier: &Boundary, later: &Boundary) -> bool {
     earlier.offset < later.offset || earlier == later
 }
 
-pub fn show(root: &Path, commit: Commit, json: bool, out: &mut impl Write) -> Result<()> {
+fn read(root: &Path, commit: Commit) -> Result<Report> {
     let tree = git::tree(root, &commit.id)?;
     let mut report = Report::new(commit, tree)?;
     match git::landing_records(root) {
-        Ok((records, older)) => report.reduce(records, older),
+        Ok((records, older)) => {
+            // Only follow explicit integration references to the selected
+            // object. Bound repeated stale attempts and long resolution chains.
+            let mut parents = HashMap::new();
+            report.reduce(records, older, |oid| {
+                if parents.len() >= 32 && !parents.contains_key(oid) { return None; }
+                parents.entry(oid.clone()).or_insert_with(|| {
+                    let commit = git::resolve(root, &oid.to_string()).ok()?;
+                    commit.parents.into_iter().map(|p| Oid::try_from(p).ok()).collect::<Option<Vec<_>>>()
+                }).clone()
+            });
+        }
         Err(_) => { report.gaps.insert("writer-record-unavailable"); }
     }
+    Ok(report)
+}
+
+/// Only for disambiguating a live message reference. The caller must
+/// verify the named journal and call before displaying the turn.
+pub(crate) fn calls(root: &Path, commit: &Commit) -> Result<Vec<Boundary>> {
+    let report = read(root, commit.clone())?;
+    Ok(report.origins.into_iter().filter_map(|origin| match origin.receipt.caller.link {
+        Link::ObservedCall(b) => Some(b),
+        _ => None,
+    }).collect())
+}
+
+pub fn show(root: &Path, commit: Commit, json: bool, out: &mut impl Write) -> Result<()> {
+    let mut report = read(root, commit)?;
     report.expand(root);
     if json {
         serde_json::to_writer(&mut *out, &report)?;
@@ -440,7 +523,7 @@ mod tests {
     fn reduce(candidate: usize, mut rows: Vec<git::Message>) -> Report {
         let mut report = Report::new(Commit { id: oid(candidate), parents: vec![oid(0)] }, oid(9)).unwrap();
         rows.reverse();
-        report.reduce(rows, false);
+        report.reduce(rows, false, |_| None);
         report
     }
 
@@ -579,5 +662,55 @@ mod tests {
         assert!(!matched.gaps.contains("actor-conflict"));
         let other = reduce(11, vec![start(), child("sibling")]);
         assert!(other.origins.is_empty() && other.gaps.contains("actor-conflict"));
+    }
+
+    #[test]
+    fn a_managed_receipt_identifies_the_attempt_without_taking_a_native_turn() {
+        let caller = json!({
+            "version":1, "basis":"managed-attempt", "client":"codex", "gap":"turn-unavailable",
+            "journal":"5".repeat(64), "head":"6".repeat(64), "offset":12, "start":"7".repeat(64),
+            "session":Id(1), "launch":Id(2), "wrapper_session":Id(3), "attempt":Id(4),
+            "selection":Id(5), "supplied":Id(6), "binding":Id(7)
+        });
+        let row = changed(request(3, "CommitPrepared", 12, 2), |v| v["origin"]["caller"] = caller.clone());
+        let report = reduce(12, vec![start(), request(2, "CommitPrepared", 11, 1), row]);
+        let found = json!(report)["origins"][0].clone();
+        assert_eq!(found["receipt"]["caller"], caller);
+        assert!(found["after"].is_null() && found["turns"] == json!([]));
+        let mut out = Vec::new();
+        report.print(&mut out).unwrap();
+        let said = String::from_utf8(out).unwrap();
+        assert!(said.contains("Attempt") && said.contains("turn-unavailable") && !said.contains("  Call     "));
+    }
+
+    #[test]
+    fn an_integration_connects_the_tip_and_resolution_to_the_actual_merge() {
+        let make = |target: usize, right: usize| {
+            let request = changed(message(3, "LandingRequested", &[], json!({
+                "submission":"same", "attempt":"3", "before":oid(20), "candidate":oid(25), "request":oid(50)
+            }), Value::Null), |v| v["integration"] = json!({
+                "version":1, "incoming":oid(11), "resolutions":[oid(15)], "generated":true, "candidate":oid(25)
+            }));
+            let parents = |n| match n { 25 => vec![oid(20), oid(15)], 15 => vec![oid(9), oid(right)], _ => vec![oid(0)] };
+            let mut report = Report::new(Commit { id: oid(target), parents: parents(target) }, oid(9)).unwrap();
+            report.reduce(vec![answer(4, "CommitLanded", 3, 25), request,
+                self::request(2, "CommitPrepared", 11, 1), start()], false, |id| {
+                    let n = if id.to_string() == oid(25) { 25 } else { 15 };
+                    Some(parents(n).into_iter().map(|p| Oid::try_from(p).unwrap()).collect())
+                });
+            report
+        };
+        for target in [11, 15, 25] {
+            let report = make(target, 11);
+            assert_eq!(report.origins.len(), usize::from(target == 11));
+            let request = report.events.iter().find(|event| event.kind == Kind::LandingRequested).unwrap();
+            let integration = request.integration.as_ref().unwrap();
+            assert_eq!(integration.incoming.to_string(), oid(11));
+            assert_eq!(integration.resolutions[0].to_string(), oid(15));
+            assert!(integration.generated && report.events.last().unwrap().kind == Kind::CommitLanded);
+        }
+        let wrong = make(11, 13);
+        assert!(wrong.gaps.contains("integration-unverified"));
+        assert_eq!(wrong.events.len(), 1);
     }
 }

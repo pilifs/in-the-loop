@@ -283,7 +283,7 @@ itl why 42bd103 --origins --json
 
 Omit the revision for this checkout's HEAD. A prepared commit is visible immediately by ID, even from another linked worktree.
 This preview reads the private writer record directly. It works without a background process or a push.
-The ordinary `why`, `--json`, `--tools`, file searches and saved histories keep their existing behavior.
+The ordinary `why` still shows [message references](#let-a-commit-name-its-session). File searches and saved histories keep their existing behavior.
 Only a live query can use `--origins`. It reads no message trailers and never runs project code.
 
 * **Prepared** and **Requested** identify the actor the writer recorded for that action. An integration request can come from
@@ -291,11 +291,18 @@ Only a live query can use `--origins`. It reads no message trailers and never ru
 * **Caller** comes from the recording at the time of the command. A recorded native Codex tool start can identify the exact call,
   turn and launch. Claude can identify the session from its project checkout. An agy child call must match its handle in
   the root conversation. A session alone gives no turn. A service or managed run cannot borrow its launching agent's call.
-* **Turns** lists recorded prompts and tool turns in the same launch through the initiating call. The list starts just after the
+* **Attempt** identifies a managed Codex attempt in the launch checkout when the live wrapper, selection, delivery and
+  thread binding agree. A missing binding or a closed attempt leaves a gap. The attempt alone identifies no turn or call.
+* **Selected** identifies the incoming tip, any recorded conflict resolutions and a merge the writer created. You can
+  query either end of this relationship. The selected tip keeps its own maker even when the watcher asks for integration.
+* **Turns** lists recorded prompts and tool turns through the initiating call. The list starts just after the
   last observed successful operation for this workspace, journal, session and agent. A private preparation counts immediately.
   A direct request counts when it lands, even if a later process retries that same pinned attempt. The original
   caller supplies the boundary. A failed attempt or an already satisfied request does not advance it.
-  Two operations inside a call can share a turn. The list describes activity and makes no claim about which lines it produced.
+  Two operations inside a call can share a turn. An explicit resume after a recorded session end in the same journal
+  can continue an interval. A fork starts its own history. A missing close, an intervening gap or competing launches
+  prevent a join. Matching session IDs alone never carry an interval across journals or subagents.
+  The list describes activity and makes no claim about which lines it produced.
 * **Gap** explains missing evidence. For the first visible operation in an intact history the list starts at the recorded
   launch. It may miss earlier turns or include activity before an unrecorded commit. If a relevant success lacks a marker,
   markers arrive out of order, or history ends before a predecessor can be established, the report withholds that list.
@@ -306,6 +313,9 @@ Only a live query can use `--origins`. It reads no message trailers and never ru
 `--origins --json` returns `itl-commit-origins/v1`. The report includes the exact commit, tree, parents, pinned `record_head`,
 ordered writer `events`, `origins` and `gaps`. Each origin includes a record ID, receipt, previous record ID (`after`, or null)
 and ordered turn handles. Qualify each call by the receipt's journal, group head and absolute event offset.
+A `managed-attempt` identifies its wrapper launch and the selection, delivery and thread binding events. The offset
+and head identify the binding. An integration event records its incoming commit, ordered resolutions and candidate.
+Only verified Git parent relationships connect them. The query looks up at most 32 additional commits for this check.
 The query considers the latest 4,096 writer records (16 MiB), up to 1,024 registered Git worktrees (1 MiB) and intervals
 of up to 4,096 journal events. It reports a gap when evidence falls outside these bounds. Keep reports private.
 
@@ -316,9 +326,14 @@ This can be the client's own ID or the one that `itl agents session` prints. It 
 last line like `Session: ID`. Other than a link, it is still there when a rebase gives the commit a new ID.
 A merge also shows the sessions that the commits it brings in name.
 
-Git dates a commit to the second. If several turns had calls running in that second, `itl` shows the first such turn.
-Its count includes calls that started through the end of that second. If the commit is older than the recording, it says so.
-`itl` finds the session in the journal of any checkout on this machine, and prints what opens it there.
+When several journals recorded the same session, `itl` checks them together. For a commit that names the session
+and has a verified writer call, it opens the journal that owns that call and counts through its exact start.
+A call ID reused in a different checkout cannot supply the turn.
+
+Without that evidence, Git's commit second gives a timing hint. In each journal the first turn with a call running
+in that second supplies a candidate and a count through the end of the second. A clearly later prompt can supersede
+an interrupted turn in another checkout. Overlapping candidates leave the turn unresolved. Where the journal can
+be identified, `itl` prints what opens it there.
 
 This is what the author of the message says. `itl` reads it from Git each time and records nothing of it. A rebase also
 changes the commit's time, so the turn can be missing then, or be a later one. With `--at` or `--offline` all of this is
@@ -428,7 +443,8 @@ journal `head`. In an empty history the head is null.
 * `named` lists the recorded sessions that the [message names](#let-a-commit-name-its-session), if there are any. Each has
   the `client`, the `commits` whose messages name it, and `recorded_since`. For the first of these commits, `turn` has
   when the turn began and its `tool_calls` until then, or null. `journal` is null if this checkout recorded the session.
-  If a different checkout's journal path contains bytes outside UTF-8, the report omits `journal` and keeps the session.
+  If several recordings are ambiguous or a journal path contains bytes outside UTF-8, the report omits `journal`
+  and keeps the session. An ambiguous match supplies no turn.
 * With `--tools --json`, each invocation also includes `turns` and
   `capture_failure` from the [tool report](#read-recorded-tools-in-a-program).
   This still includes private labels and file fingerprints. A missing

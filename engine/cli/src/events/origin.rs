@@ -1,5 +1,7 @@
-//! Qualify a native tool start at the time of a commit. Only the hook history can
-//! supply the launch and turn. Never include a client ID, path or payload text.
+//! Qualify a native tool start or a managed attempt at the time of a commit.
+//! Never include a client ID, path or payload text.
+mod managed;
+
 use super::{entries, hooks, Event};
 use crate::Result;
 use itl_local::{agents::checkout, Known, Lookup, APPLICATION};
@@ -68,11 +70,14 @@ fn recorded(root: &Path, client: &str, caller: hooks::Caller) -> Result<Option<E
 }
 
 fn capture() -> Result<Value> {
-    // A service or managed invocation can inherit the launching agent's
-    // environment. It needs its own binding, including when hooks are on.
-    if ["ITL_WRITER_SERVICE", "ITL_EVENT_INVOCATION", "ITL_EVENT_START", "ITL_EVENT_SESSION"].iter()
-        .any(|name| env::var_os(name).is_some()) {
+    if env::var_os("ITL_WRITER_SERVICE").is_some() || env::var_os("ITL_EVENT_NATIVE").is_some() {
         return Ok(unavailable("unavailable"));
+    }
+    // A managed leg switches off native hooks. Never fall back to an
+    // enclosing session if its own launch cannot be confirmed.
+    if ["ITL_EVENT_INVOCATION", "ITL_EVENT_START", "ITL_EVENT_SESSION", "ITL_EVENT_INPUT"]
+        .iter().any(|name| env::var_os(name).is_some()) {
+        return Ok(managed::capture().unwrap_or_else(|_| unavailable("managed")));
     }
     let (destination, common) = checkout(&env::current_dir()?)?;
     let (caller, pid) = hooks::caller_process(&destination)?;
@@ -120,6 +125,13 @@ fn capture() -> Result<Value> {
         answer["gap"] = "call-unconfirmed".into();
         return Ok(answer);
     };
+    // A child thread shares its parent's conversation. Without its
+    // own hook handle the call must not close the parent's interval.
+    if client.name == "codex" && start.agent.is_none()
+        && env::var_os("CODEX_THREAD_ID").is_some_and(|thread| Some(thread) != env::var_os("CODEX_SESSION_ID")) {
+        answer["gap"] = "call-unconfirmed".into();
+        return Ok(answer);
+    }
     answer["basis"] = "observed-call".into();
     answer["head"] = start.head.into();
     answer["call"] = json!(call);

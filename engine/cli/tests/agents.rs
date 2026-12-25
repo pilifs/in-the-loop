@@ -1158,6 +1158,7 @@ fn recorded_commit_origins_stop_at_their_own_call() {
     let first = begin(worker, "first");
     assert_eq!(observe_in(&elsewhere, worker, "first", &[])["basis"], "unavailable");
     assert_eq!(observe(worker, "missing", &[])["basis"], "observed-session");
+    assert_eq!(observe(worker, "first", &[("CODEX_THREAD_ID", "child")])["basis"], "observed-session");
     for setting in [("ITL_HOOKS", "off"), ("ITL_WRITER_SERVICE", "worker"), ("ITL_EVENT_INPUT", "selected")] {
         assert_eq!(observe(worker, "first", &[setting])["basis"], "unavailable");
     }
@@ -1174,31 +1175,7 @@ fn recorded_commit_origins_stop_at_their_own_call() {
 
     // Emulate the private records in the same Git store. No trailers, relay or running watcher.
     let base = machine.git(&source, &["rev-parse", "HEAD"]).trim().to_owned();
-    let tree = machine.git(&source, &["rev-parse", "HEAD^{tree}"]).trim().to_owned();
-    let commit = |parent: Option<&str>, message: &str| {
-        let mut args = vec!["-c", "user.name=A", "-c", "user.email=a@example.invalid", "commit-tree", &tree, "-m", message];
-        if let Some(parent) = parent { args.extend(["-p", parent]); }
-        machine.git(&source, &args).trim().to_owned()
-    };
-    let mut tip = commit(None, &json!({
-        "schema":"itl-landing-record/v1", "version":1, "kind":"LandingRecordStarted", "actor":{"kind":"unknown"},
-        "journal":base, "inputs":[], "data":{"landing":base, "line":base},
-    }).to_string());
-    let mut prepare = |n: usize, who: &str, caller: &Value, parent: &str| {
-        let candidate = commit(Some(parent), &format!("change {n}"));
-        let record = json!({
-            "schema":"itl-landing-record/v1", "version":1, "kind":"CommitPrepared", "inputs":[], "journal":base,
-            "actor":{"kind":"agent", "known":"session", "id":who, "client":"codex"},
-            "data":{"submission":format!("commit/{n}"), "before":parent, "attempt":format!("test-{n}"),
-                    "candidate":candidate, "request":base},
-            "origin":{"version":1, "repository":"1".repeat(64), "workspace":"2".repeat(64), "operation":format!("{n:032x}"),
-                      "occurrence":0, "candidate":candidate, "snapshot":candidate, "source":candidate, "parents":[parent],
-                      "tree":tree, "selected":"3".repeat(64), "generated":"4".repeat(64), "caller":caller},
-        });
-        tip = commit(Some(&tip), &record.to_string());
-        machine.git(&source, &["update-ref", "refs/itl/writer/v1/record", &tip]);
-        (candidate, tip.clone())
-    };
+    let mut prepare = writer(&machine, &source);
     let (one, first_record) = prepare(1, worker, &first, &base);
     prepare(2, other, &unrelated, &base);
     let (two, second_record) = prepare(3, worker, &second, &one);
@@ -1280,4 +1257,208 @@ fn linked_commands_find_their_hooks_despite_another_sessions_backlog() {
     assert_eq!(agy("unknown")["basis"], "unavailable");
     hook(&linked, "agy-1", "PreToolUse", "here");
     assert_eq!(agy("here")["gap"], "session-unconfirmed");
+}
+
+/// VF-154.3. The first checkout has an interrupted turn with four calls.
+/// The same session resumes and commits during its first call in the second.
+#[test]
+fn same_session_in_two_checkouts_leads_to_the_committing_turn_from_either() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    let machine = machine();
+    let (a, b) = (machine.repository("old"), machine.path("continued"));
+    machine.git(&a, &["worktree", "add", "-q", "--detach", b.to_str().unwrap()]);
+    machine.read(&a, &["agents", "on"]);
+    machine.script("codex", &client(""));
+    let who = "same-session-in-both";
+    let hook = |root: &Path, event: &str, turn: &str, call: &str| {
+        let message = json!({"session_id":who, "turn_id":turn,"hook_event_name":event, "tool_name":"Bash",
+                             "source":if root == a { "startup" } else { "resume" }, "tool_use_id":call});
+        machine.call(&mut machine.command(root, "sh"), "itl hook codex", message, json!({}));
+    };
+    for name in ["SessionStart", "UserPromptSubmit"] { hook(&a, name, "old", ""); }
+    for call in ["a", "b", "c", "commit"] { hook(&a, "PreToolUse", "old", call); }
+    hook(&a, "Interrupt", "old", "");
+    for name in ["SessionStart", "UserPromptSubmit"] { hook(&b, name, "new", ""); }
+    // Even the tool ID can be reused. Its journal distinguishes it.
+    hook(&b, "PreToolUse", "new", "commit");
+    let out = machine.command(&b, "codex").env("CODEX_SESSION_ID", who).env("CODEX_TOOL_CALL_ID", "commit")
+        .args(["run", "itl", "events", "origin"]).output().unwrap();
+    let caller: Value = serde_json::from_str(&good(out)).unwrap();
+    assert_eq!(caller["basis"], "observed-call");
+    let base = machine.git(&b, &["rev-parse", "HEAD"]);
+    let (made, _) = writer(&machine, &b)(1, who, &caller, base.trim());
+    let check = |repo: &Path, revision: &str| {
+        let report = machine.json(repo, &["why", revision, "--json"]);
+        let named = &report["named"][0];
+        assert_eq!(named["turn"]["tool_calls"], 1, "{report}");
+        assert_eq!(named["journal"].is_null(), repo == b);
+        let text = machine.read(repo, &["why", revision]);
+        assert!(text.contains("1 tool call") && !text.contains("4 tool calls"), "{text}");
+        named["turn"].clone()
+    };
+    assert_eq!(check(&a, &made), check(&b, &made));
+    let origins = |repo: &Path| machine.json(repo, &["why", &made, "--origins", "--json"]);
+    let report = origins(&a);
+    assert_eq!(report, origins(&b));
+    assert_eq!(report["origins"][0]["turns"], json!([caller["turn"]]));
+    assert_eq!(report["origins"][0]["receipt"]["caller"], caller);
+
+    // Without a writer record a message still gives a timing hint.
+    let legacy = machine.git(&b, &["-c", "user.name=A", "-c", "user.email=a@example.invalid",
+        "commit-tree", "HEAD^{tree}", "-p", "HEAD", "-m", who]);
+    assert_eq!(check(&a, legacy.trim()), check(&b, legacy.trim()));
+    hook(&b, "PreToolUse", "new", "later");
+    hook(&b, "Stop", "new", "");
+    assert_eq!(check(&a, &made), check(&b, &made));
+}
+
+// Private writer records in this repository's Git store. No trailers or relay.
+fn writer<'a>(machine: &'a Machine, repo: &'a Path) -> impl FnMut(usize, &str, &Value, &str) -> (String, String) + 'a {
+    let base = machine.git(repo, &["rev-parse", "HEAD"]).trim().to_owned();
+    let tree = machine.git(repo, &["rev-parse", "HEAD^{tree}"]).trim().to_owned();
+    let commit = move |parent: Option<&str>, message: &str| {
+        let mut args = vec!["-c", "user.name=A", "-c", "user.email=a@example.invalid", "commit-tree", "HEAD^{tree}", "-m", message];
+        if let Some(parent) = parent { args.extend(["-p", parent]); }
+        machine.git(repo, &args).trim().to_owned()
+    };
+    let mut tip = commit(None, &json!({
+        "schema":"itl-landing-record/v1", "version":1, "kind":"LandingRecordStarted", "actor":{"kind":"unknown"},
+        "journal":base, "inputs":[], "data":{"landing":base, "line":base},
+    }).to_string());
+    move |n: usize, who: &str, caller: &Value, parent: &str| {
+        let candidate = commit(Some(parent), &format!("change {n} by {who}"));
+        let record = json!({
+            "schema":"itl-landing-record/v1", "version":1, "kind":"CommitPrepared", "inputs":[], "journal":base,
+            "actor":{"kind":"agent", "known":"session", "id":who, "client":"codex"},
+            "data":{"submission":format!("commit/{n}"), "before":parent, "attempt":format!("test-{n}"),
+                    "candidate":candidate, "request":base},
+            "origin":{"version":1, "repository":"1".repeat(64), "workspace":"2".repeat(64), "operation":format!("{n:032x}"),
+                      "occurrence":0, "candidate":candidate, "snapshot":candidate, "source":candidate, "parents":[parent],
+                      "tree":tree, "selected":"3".repeat(64), "generated":"4".repeat(64), "caller":caller},
+        });
+        tip = commit(Some(&tip), &record.to_string());
+        machine.git(repo, &["update-ref", "refs/itl/writer/v1/record", &tip]);
+        (candidate, tip.clone())
+    }
+}
+
+#[test]
+fn only_a_closed_launch_can_contribute_turns_to_a_resume() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    let machine = machine();
+    let repo = machine.repository("resumed");
+    machine.read(&repo, &["agents", "on"]);
+    machine.script("codex", &client(""));
+    let worker = "worker";
+    let hook = |name: &str, more| {
+        let message = json!({"session_id":worker, "hook_event_name":name, "tool_name":"Bash"});
+        machine.call(&mut machine.command(&repo, "sh"), "itl hook codex", message, more);
+    };
+    let begin = |mode: &str| hook("SessionStart", json!({"source":mode}));
+    let close = || hook("SessionEnd", json!({"reason":"resume"}));
+    let call = |turn: &str| -> Value {
+        hook("UserPromptSubmit", json!({"turn_id":turn}));
+        hook("PreToolUse", json!({"turn_id":turn, "tool_use_id":turn}));
+        let out = machine.command(&repo, "codex").env("CODEX_SESSION_ID", worker).env("CODEX_TOOL_CALL_ID", turn)
+            .args(["run", "itl", "events", "origin"]).output().unwrap();
+        let answer: Value = serde_json::from_str(&good(out)).unwrap();
+        assert_eq!(answer["basis"], "observed-call", "{answer}");
+        hook("Stop", json!({"turn_id":turn}));
+        answer
+    };
+    let mut prepare = writer(&machine, &repo);
+    let why = |oid: &str| machine.json(&repo, &["why", oid, "--origins", "--json"]);
+    let base = machine.git(&repo, &["rev-parse", "HEAD"]);
+    begin("startup");
+    let (one, record) = prepare(1, worker, &call("first"), base.trim());
+    let pending = call("not-committed");
+    close();
+    begin("resume");
+    hook("PreToolUse", json!({"turn_id":"child", "tool_use_id":"child", "agent_id":"child"}));
+    let after = call("continued");
+    let (two, _) = prepare(2, worker, &after, &one);
+    let joined = why(&two);
+    assert_eq!(joined["origins"][0]["after"], record, "{joined}");
+    assert_eq!(joined["origins"][0]["turns"], json!([pending["turn"], after["turn"]]));
+
+    // A stopped turn is not evidence that the earlier client exited.
+    begin("resume");
+    let (three, _) = prepare(3, worker, &call("overlap"), &two);
+    let overlap = why(&three);
+    assert!(overlap["origins"][0]["after"].is_null() && overlap["gaps"] != json!([]), "{overlap}");
+
+    // A fork can report its own turns but must never inherit the earlier interval.
+    close();
+    begin("fork");
+    let fork = call("independent");
+    let (four, _) = prepare(4, worker, &fork, &three);
+    let fresh = why(&four);
+    assert!(fresh["origins"][0]["after"].is_null() && fresh["gaps"] != json!([]), "{fresh}");
+    assert_eq!(fresh["origins"][0]["turns"], json!([fork["turn"]]));
+
+    // Losing a hook between successful boundaries breaks the chain.
+    hook("UserPromptSubmit", json!({"turn_id":"pending"}));
+    let [file]: [PathBuf; 1] = machine.queue().try_into().unwrap();
+    fs::write(file, "").unwrap();
+    machine.later();
+    close();
+    begin("resume");
+    let (five, _) = prepare(5, worker, &call("after-loss"), &four);
+    let lost = why(&five);
+    assert!(lost["origins"][0]["after"].is_null() && lost["gaps"] != json!([]), "{lost}");
+    assert_eq!(why(&two)["origins"], joined["origins"]);
+}
+
+#[test]
+fn a_managed_attempt_needs_the_live_launch_and_its_delivered_thread() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    let machine = machine();
+    machine.script("codex", &client(""));
+    let repo = machine.repository("managed");
+    let script = r#"
+import json, os, subprocess
+cli, launch, wrapper, start = (os.environ['ITL_EVENT_' + name] for name in ('CLI', 'INVOCATION', 'SESSION', 'START'))
+thread, actor = 'private-codex-thread', 'private-factory-session'
+attempt, digest = 'a' * 32, 'b' * 64
+
+def append(source, key, kind, inputs, **data):
+    row = dict(source=source, key=key, kind=kind, version=1, inputs=inputs, data=data)
+    out = subprocess.check_output([cli, 'events', 'append', '--launch', launch, start], input=json.dumps([row]).encode())
+    return json.loads(out)['added'][0]
+
+def add(suffix, kind, inputs, **data):
+    return append('agent-client/codex', attempt + '/' + suffix, kind, inputs, attempt=attempt, **data)
+
+def ask(prefix=('codex','run'), **changes):
+    env = dict(os.environ, CODEX_SESSION_ID=thread, CODEX_THREAD_ID=thread, CODEX_TOOL_CALL_ID='private-call',
+               ITL_EVENT_INPUT=selection)
+    raw = subprocess.check_output([*prefix, cli, 'events', 'origin'], env=env | changes)
+    assert b'private' not in raw and digest.encode() not in raw and b'/' not in raw
+    return json.loads(raw)
+
+leg = append('writer-run/repo', 'cmd', 'AgentLegBound', [], repository='repo', command='cmd',
+             session=actor, run='run', phase='domain')
+selection = add('selection', 'ContextSelected', [launch, leg], invocation=launch, session=actor,
+                itlSession=wrapper, legBinding=leg, run='run', phase='domain', promptSha256=digest)
+supplied = add('argv', 'ContextSupplied', [selection], via='argv', promptSha256=digest)
+assert ask()['basis'] == 'unavailable'
+binding = add('binding', 'ThreadBound', [supplied], thread=thread)
+found = ask()
+assert found['basis'] == 'managed-attempt' and found['gap'] == 'turn-unavailable', found
+assert (found['selection'], found['supplied'], found['binding']) == (selection, supplied, binding)
+assert (found['launch'], found['wrapper_session'], found['start']) == (launch, wrapper, start)
+assert found['attempt'] == attempt and 'call' not in found and 'turn' not in found
+assert found['session'] != wrapper and found['head'] != start and found['offset'] > 0
+for changes in [dict(prefix=()), dict(prefix=('codex','run','codex','run')), dict(ITL_EVENT_CLI='/not-the-wrapper'),
+                dict(ITL_EVENT_START=found['head']), dict(ITL_EVENT_SESSION=launch), dict(ITL_EVENT_INPUT=supplied),
+                dict(ITL_EVENT_NATIVE='codex'), dict(ITL_WRITER_SERVICE='worker'), dict(CODEX_THREAD_ID='child'),
+                dict(CODEX_SESSION_ID='other', CODEX_THREAD_ID='other')]:
+    assert ask(**changes)['basis'] == 'unavailable', changes
+import hashlib
+key = hashlib.sha256(json.dumps(['repo', 'AgentLegEnded', 'run/run', 'cmd'], separators=(',', ':')).encode()).hexdigest()
+append('writer/repo', key, 'AgentLegEnded', [leg])
+assert ask()['basis'] == 'unavailable'
+"#;
+    good(machine.command(&repo, "itl").env("ITL_HOOKS", "off")
+        .args(["run", "--events", "--", "python3", "-c", script]).output().unwrap());
 }

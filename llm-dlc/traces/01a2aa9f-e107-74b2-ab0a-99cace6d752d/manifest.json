@@ -12,53 +12,54 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-25T00:41:15.726Z",
-  "ended": "2026-12-25T01:49:49.241Z",
-  "duration_seconds": 4114,
+  "ended": "2026-12-25T02:08:55.579Z",
+  "duration_seconds": 5260,
   "stats": {
-    "turns": 4,
-    "api_calls": 203,
-    "tool_calls": 330,
-    "tool_errors": 5,
+    "turns": 5,
+    "api_calls": 287,
+    "tool_calls": 444,
+    "tool_errors": 6,
     "compactions": 0,
-    "peak_context_tokens": 326822,
+    "peak_context_tokens": 419747,
     "usage": {
-      "input_tokens": 331008,
-      "output_tokens": 53891,
-      "cache_read_input_tokens": 42780457,
+      "input_tokens": 446022,
+      "output_tokens": 79109,
+      "cache_read_input_tokens": 74028892,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 174,
-    "Bash": 138,
-    "send_message": 7,
-    "followup_task": 4,
+    "exec": 235,
+    "Bash": 180,
+    "send_message": 11,
+    "followup_task": 10,
     "wait": 4,
-    "spawn_agent": 3
+    "spawn_agent": 3,
+    "send_message_to_user_async": 1
   },
   "files_touched": [],
   "context_windows": [
     {
       "index": 0,
       "started": "2026-12-25T00:41:15.726Z",
-      "ended": "2026-12-25T01:49:49.241Z",
-      "turns": 4,
-      "api_calls": 203,
+      "ended": "2026-12-25T02:08:55.579Z",
+      "turns": 5,
+      "api_calls": 287,
       "usage": {
-        "input_tokens": 331008,
-        "output_tokens": 53891,
-        "cache_read_input_tokens": 42780457,
+        "input_tokens": 446022,
+        "output_tokens": 79109,
+        "cache_read_input_tokens": 74028892,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 326822
+      "peak_context_tokens": 419747
     }
   ],
   "log": {
-    "sha256": "8ca7d9906eb91e43a2642a3807cff13a9ca7132538bc01cb02f6d518a90b6c9c",
-    "bytes": 2672494,
-    "lines": 1635,
+    "sha256": "27644fdc056c9b28677be5740715e5b822cc1c941aebaeca310a49115093e62a",
+    "bytes": 3449090,
+    "lines": 2268,
     "gzip_bytes": null,
-    "cutId": "c76511071e719ba699cdc944fa020c4b0a37d7331a2d53a80edfc918a82e2e81",
+    "cutId": "b2e8a9c6b30c478832caf713ebfe0e06a45c78cf3b6a40bc61147f65e2f06879",
     "generation": 1,
     "stream": "01a2aa9f-e107-74b2-ab0a-99cace6d752d"
   },
@@ -111,6 +112,14 @@
       "summary": "Job results · 1 failed",
       "body": "Outputs applied for 0 of the 1 job(s); 1 declared or produced none. 20261225-014954-measure-where-one-quick-checker-commit-c-11f913c80e13: failed: 1 failed step(s) in 0.8s, peak 30.8 MiB (estimated 10m00s, 12.0 GiB); not fulfilled: 0 test(s) executed, and the step promised at least 600 (the log has no per-file summary from the required repository test runner) (and 1 more) Collected by the shared verification keeper.",
       "log_sha256": "8ca7d9906eb91e43a2642a3807cff13a9ca7132538bc01cb02f6d518a90b6c9c"
+    },
+    {
+      "change_id": "wuunytysrukullyqyuzotrrsrnzrxzvp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Trace committing turns across checkouts and verified resumes",
+      "body": "Address VF-154 point 3. Compare recordings of a named session across checkouts and use the qualified writer call when available. Leave competing timing hints unresolved. Require an explicit resume after a closed launch to carry an interval forward. Keep forks and child activity separate.\n\nCapture a managed Codex attempt only when its live wrapper, selection, delivery and thread binding agree. Save workspace integration selections separately from the maker. Verify incoming and resolution parents before following a merge in either direction.\n\nThe two-checkout regression failed before the reader change and passed from both checkouts afterward. Quick run eb760b1f15b14f9685d1dd235c67ed72 passed with 168 matching replays. The existing stream size test passed on automatic retry. Test inventory lint, guide links and retired names passed.",
+      "log_sha256": "27644fdc056c9b28677be5740715e5b822cc1c941aebaeca310a49115093e62a"
     }
   ],
   "logs": {
@@ -165,6 +174,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "18f2e1e1723f68d0511bc2f82fc574c699763b95a777e9710ac37199ceb6e617",
+      "stream": "01a2aa9f-e107-74b2-ab0a-99cace6d752d",
+      "generation": 1
+    },
+    "27644fdc056c9b28677be5740715e5b822cc1c941aebaeca310a49115093e62a": {
+      "url": null,
+      "bytes": 3449090,
+      "lines": 2268,
+      "gzip_bytes": null,
+      "cutId": "b2e8a9c6b30c478832caf713ebfe0e06a45c78cf3b6a40bc61147f65e2f06879",
       "stream": "01a2aa9f-e107-74b2-ab0a-99cace6d752d",
       "generation": 1
     }

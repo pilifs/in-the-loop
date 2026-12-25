@@ -60,8 +60,8 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 - **Needs**:
   - Ask the shared history before giving up on a commit that Git doesn't know.
   - Say that a call is still waiting, for example by looking into the queues of the other checkouts without saving them.
-  - Take a session's events from all histories that have it, in the order of their time.
   - Compare the digest at the end of the last good copy, as for the history of a checkout. This belongs on top of the faster write path, which changes the same function.
+- **Point 3 checked on 2026-12-25** in [the two-checkout regression](../engine/cli/tests/agents.rs), `same_session_in_two_checkouts_leads_to_the_committing_turn_from_either`. The original reader selected the first checkout's interrupted history. Both checkouts now identify the second turn and its single call. A verified writer receipt fixes the cutoff even when a later command runs. Without a receipt, the reader compares timing evidence and leaves competing candidates unresolved. Points 1, 2 and 4 remain open.
 - **Closes when**: a test for each of the four fails on today's code and passes.
 
 ### VF-153: OpenAI's filter stopped a reviewer of our own storage code, and nobody noticed for eight hours
