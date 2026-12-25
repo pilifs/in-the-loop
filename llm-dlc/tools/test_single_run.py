@@ -13,6 +13,7 @@ import io
 import itertools
 import json
 import os
+import re
 import shlex
 import shutil
 import subprocess
@@ -439,7 +440,7 @@ class ControllerEnd(unittest.TestCase):
         root = Path(self.enterContext(tempfile.TemporaryDirectory()))
         run = single_run.Run(root, "fixture")
         run.update(loop=dict(started=conductor.now(), pid=os.getpid()), legs=[{}])
-        ask = lambda seconds=60, kind="compaction": conductor.append_event(run.dir, type=kind, needsVerdict=True, deadline=time.time() + seconds)
+        ask = lambda seconds=60, kind="compaction": conductor.append_event(run.dir, type=kind, cycle=7, needsVerdict=True, deadline=time.time() + seconds)
         shown = lambda: single_run.next_thing(run, 1e9)["answer"]
         verdict = lambda n: (conductor.read_verdict(run.dir, n) or {}).get("verdict")
 
@@ -453,7 +454,7 @@ class ControllerEnd(unittest.TestCase):
         self.assertIn(" --question 1.1 ", first)
         status, said = says("python3 single_run.py answer fixture stop --reason TEXT")  # as it was before a question had a number
         self.assertEqual((status, verdict(1)), (1, None))
-        self.assertIn("say which question you answer", said)
+        self.assertRegex(said, r"say which question you answer. Open is question 1.1 \(compaction, cycle 7\), asked at \S+Z: `single_run.py wait fixture` shows it")
         self.assertEqual((says(said.splitlines()[-1])[0], verdict(1)), (0, "stop"), "it prints the command that works")
         self.assertEqual(says(first), (2, "event 1 already has its verdict: stop\n"))
 
@@ -461,7 +462,7 @@ class ControllerEnd(unittest.TestCase):
         for number, why in (("1.2", "no longer open"), ("1.9", "asked no question"), ("3", "asked no question"), ("1.x", "asked no question")):
             status, said = says(first.replace("1.1", number))
             self.assertEqual((status, verdict(2), verdict(3)), (1, None, None), said)
-            self.assertRegex(said, f"{why}.*Open is question 1.3: `single_run.py wait fixture`")
+            self.assertRegex(said, f"{why}.*Open is question 1.3 .*: `single_run.py wait fixture` shows it$")
         third = shown()
         conductor.append_event(run.dir, type="withdrawn", event=3)
         self.assertRegex(says(third)[1], "no longer open: the loop went on without an answer$")
@@ -469,11 +470,44 @@ class ControllerEnd(unittest.TestCase):
         single_run.prepare_leg_files(run, False, "", "")  # the run is started again, and counts its events from 1
         run.update(legs=[{}, {}])
         ask(kind="run")
-        self.assertRegex(says(first)[1], "asked no question 1.1 since it was last started. Open is question 2.1")
+        self.assertRegex(says(first)[1], r"asked no question 1.1 since it was last started. Open is question 2.1 \(run, ")
         self.assertIsNone(verdict(1))
         with contextlib.redirect_stdout(io.StringIO()) as said:
             single_run.cmd_stop(run, False)
         self.assertEqual((says(said.getvalue().splitlines()[-1].partition("now: ")[2])[0], verdict(1)), (0, "stop"), "so does `stop`")
+
+    def test_a_question_and_its_number_come_from_the_same_start_of_the_run(self):
+        def refused(run):
+            with self.assertRaises(single_run.Problem) as no:
+                single_run.cmd_answer(run, "stop", "made up", "high")
+            return str(no.exception)
+
+        def stopped(run):
+            with contextlib.redirect_stdout(io.StringIO()) as said:
+                single_run.cmd_stop(run, False)
+            return said.getvalue()
+        places = dict(wait=("compaction", lambda run: single_run.next_thing(run, 1e9)["answer"]), answer=("run", refused), stop=("run", stopped),
+                      status=("run", lambda run: json.dumps(single_run.state(run, jobs=False)["question"])))
+        for (place, (kind, shown)), early in itertools.product(places.items(), (True, False)):
+            with self.subTest(place, early=early), tempfile.TemporaryDirectory() as tmp:
+                run = single_run.Run(Path(tmp), "fixture")
+                run.update(folder=tmp, loop=dict(started=conductor.now(), pid=os.getpid()), legs=[{}])
+                ask = lambda: conductor.append_event(run.dir, type=kind, needsVerdict=True, deadline=time.time() + 60)
+                conductor.append_event(run.dir, type="scratch-copy")
+                ask()  # 1.2
+                real = conductor.pending
+
+                def started_again(directory):  # right before the look at the questions, or right after it
+                    patched.stop()
+                    found = real(directory)
+                    single_run.prepare_leg_files(run, False, "", "")
+                    run.update(legs=[{}, {}])
+                    ask()  # 2.1
+                    return real(directory) if early else found
+                patched = mock.patch.object(conductor, "pending", started_again)
+                patched.start()
+                self.addCleanup(patched.stop)
+                self.assertEqual(set(re.findall(r"\b[12]\.[12]\b", shown(run))), {"2.1"})
 
     def test_wait_uses_the_latest_end_even_when_it_arrives_after_the_first_poll(self):
         with tempfile.TemporaryDirectory() as tmp, mock.patch.object(single_run, "state", return_value={}):

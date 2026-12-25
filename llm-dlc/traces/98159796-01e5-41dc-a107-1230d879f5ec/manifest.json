@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2026-12-25T18:07:46.905Z",
-  "duration_seconds": 336483,
+  "ended": "2026-12-25T18:14:37.441Z",
+  "duration_seconds": 336894,
   "stats": {
     "turns": 116,
-    "api_calls": 3007,
-    "tool_calls": 4787,
+    "api_calls": 3021,
+    "tool_calls": 4804,
     "tool_errors": 68,
     "compactions": 42,
     "peak_context_tokens": 566885,
     "usage": {
-      "input_tokens": 6214,
-      "output_tokens": 6945399,
-      "cache_read_input_tokens": 1025820034,
-      "cache_creation_input_tokens": 21269000
+      "input_tokens": 6242,
+      "output_tokens": 6978222,
+      "cache_read_input_tokens": 1028644861,
+      "cache_creation_input_tokens": 21321428
     }
   },
   "tools": {
-    "Bash": 4635,
+    "Bash": 4652,
     "Write": 37,
     "Read": 31,
     "ToolSearch": 22,
@@ -670,24 +670,24 @@
     {
       "index": 42,
       "started": "2026-12-25T17:58:16.356Z",
-      "ended": "2026-12-25T18:07:46.905Z",
+      "ended": "2026-12-25T18:14:37.441Z",
       "turns": 1,
-      "api_calls": 15,
+      "api_calls": 29,
       "usage": {
-        "input_tokens": 32,
-        "output_tokens": 28306,
-        "cache_read_input_tokens": 2215219,
-        "cache_creation_input_tokens": 156508
+        "input_tokens": 60,
+        "output_tokens": 61129,
+        "cache_read_input_tokens": 5040046,
+        "cache_creation_input_tokens": 208936
       },
-      "peak_context_tokens": 178059
+      "peak_context_tokens": 230487
     }
   ],
   "log": {
-    "sha256": "c8e86d5e27d51dfbc49b6d75f1e6787f336d62929bb09287f21915d947b9c4a3",
-    "bytes": 44480543,
-    "lines": 37033,
+    "sha256": "e93540d2de0308f0087d5767eaad7c750b9c09cf302c2fad84cada29d0c18831",
+    "bytes": 44614939,
+    "lines": 37164,
     "gzip_bytes": null,
-    "cutId": "fd57716d7f911cb2c4805a3033cac9d2f20d9a4487ceeba4bda5d9f2d612fde2",
+    "cutId": "aefa422da7bc0a06d70997554f7b77595bfdfbc9bbb1923f25d56b94470bef7d",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -2638,6 +2638,14 @@
       "summary": "Make an answer name the run's question it is for",
       "body": "`single_run.py answer` took whatever question of a run was open. If a question's time ran out while its watcher was thinking and the loop asked the next one, the next one got the answer. The runs' records show no such case, but a made-up run does.\n\n`wait` now prints the question's number in the command it suggests, such as 2.3: event 3 of the run's second start, because each start counts its events from 1 again. `answer --question 2.3` answers only that question. Once it has closed, the answer is refused and the message names the question that is open. Without a number `answer` refuses too and prints the whole command, so a watcher who still knows the old form loses one step and isn't locked out.\n\n`run show`, the summary and the hint of `stop` show the same number. `factory run answer` passes it on. The orchestrate-run page and the guide say what the number is for, and the results page of dlc-02 closes the case it had left open.\n\nChecked with the quick tests (187), 12 deliberate faults that all fail a test, and once the end-to-end test of a run that is stopped, started again and answered in its second start. The other slower tests that answer a run get the number through the helper they share and haven't run.\n\nThis changes the watcher's side of the run loop, so it should land in a pause between runs.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "c8e86d5e27d51dfbc49b6d75f1e6787f336d62929bb09287f21915d947b9c4a3"
+    },
+    {
+      "change_id": "vqqxzskylstnnstrtzzksuvnsvtmysol",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Show a run's question only with the number that belongs to it",
+      "body": "From sp-r's review of the commit before. A question's number is made of the run's count of starts and the question's own number in that start. They were read one after the other. If the run was started again exactly in between, `answer` without a number described the old question and printed a command for the new one, and whoever followed it answered a question they hadn't judged. `wait` could print a number that fit neither, which was then refused.\n\n`wait`, `answer`, `status` and the hint of `stop` now take both from one look. A start sets the old questions aside, then counts itself, then asks. So the two belong together if the count is the same before and after, and otherwise the look is repeated. This takes no lock.\n\nA refusal now also says the type, cycle and time of the open question and points to `wait`, so a watcher sees whether it is the one they judged.\n\nChecked with the quick tests and 18 deliberate faults that all fail a test. In a race of real processes with about 2,300 starts in 12 seconds, reading the two apart gave 320 pairs that didn't belong together. The new look gave none in 44,471.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "e93540d2de0308f0087d5767eaad7c750b9c09cf302c2fad84cada29d0c18831"
     }
   ],
   "logs": {
@@ -4060,6 +4068,15 @@
       "lines": 37033,
       "gzip_bytes": null,
       "cutId": "fd57716d7f911cb2c4805a3033cac9d2f20d9a4487ceeba4bda5d9f2d612fde2",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "e93540d2de0308f0087d5767eaad7c750b9c09cf302c2fad84cada29d0c18831": {
+      "url": null,
+      "bytes": 44614939,
+      "lines": 37164,
+      "gzip_bytes": null,
+      "cutId": "aefa422da7bc0a06d70997554f7b77595bfdfbc9bbb1923f25d56b94470bef7d",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }

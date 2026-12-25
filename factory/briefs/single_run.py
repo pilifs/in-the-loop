@@ -1383,7 +1383,7 @@ def watched_plan(folder, data):
 
 def state(run: Run, *, jobs: bool = True) -> dict:
     """Where the run stands. JOBS off leaves out the queue's counts, which take seconds."""
-    data = run.read()
+    data, asked = open_event(run)
     if not data:
         raise Problem(f"no run {run.name} here ({run.dir}): `single_run.py list` names the ones there are")
     folder = Path(data["folder"])
@@ -1391,7 +1391,6 @@ def state(run: Run, *, jobs: bool = True) -> dict:
     running = run.running()
     cycle = current_cycle(run) if loop else None
     events = conductor.read_events(run.dir)
-    asked = conductor.pending(run.dir)
     under_way = None
     if cycle:
         t = run_common.turn(cycle.get("turn"))
@@ -1515,6 +1514,15 @@ def keeps_queue(run: Run) -> bool:
     return run.read().get("verification") == "on"
 
 
+def open_event(run: Run) -> tuple[dict, dict | None]:
+    """The run's record and the event that waits for its watcher, both of one start of the run: a question's number takes both.
+    A start sets the old events aside, counts itself and only then asks. So they fit if the count has not changed in between."""
+    while True:
+        data, event = run.read(), conductor.pending(run.dir)
+        if len(run.read().get("legs") or []) == len(data.get("legs") or []):
+            return data, event
+
+
 def question_number(data: dict, event: dict) -> str:
     """The number of a run's question: its start of the run, and its event there. Each start counts its events from 1 again."""
     return f"{len(data.get('legs') or [])}.{event['n']}"
@@ -1526,7 +1534,7 @@ def answer_command(run: Run, data: dict, event: dict, verdict: str = "") -> str:
 
 
 def next_thing(run: Run, interval: float) -> dict | None:
-    data = run.read()
+    data, event = open_event(run)
     if not data:
         raise Problem(f"no run {run.name} here ({run.dir})")
     told = list(data.get("told") or [])
@@ -1560,7 +1568,6 @@ def next_thing(run: Run, interval: float) -> dict | None:
                     "your own session stops at its next turn if it shares this login"} if needs else {}),
                 "event": event, "state": state(run), **final_recovery()}
 
-    event = conductor.pending(run.dir)
     if event is not None:
         if event.get("type") == "ended":
             return ended_reply(event)
@@ -1655,17 +1662,17 @@ def cmd_wait(run: Run, interval: float | None, timeout: float) -> int:
 
 def cmd_answer(run: Run, verdict: str, reason: str, confidence: str, question: str = "") -> int:
     """Answer the question with this number, as `wait` shows it. If it has closed, no other question gets the answer."""
-    opened = conductor.pending(run.dir)
+    data, opened = open_event(run)
     opened = opened if opened and opened.get("needsVerdict") else None
-    data = run.read()  # after the question: if the run was started again in between, its number no longer fits
+    instead = opened and (f"Open is question {question_number(data, opened)} ({opened['type']}, cycle {opened.get('cycle')}), asked at {opened['time']}: "
+                          f"`single_run.py wait {run.name}` shows it")
     if not question:
         if opened is None:
             raise Problem(f"no question of the run {run.name} is open (one that was is past its deadline: the loop went on without an answer)")
-        raise Problem(f"say which question you answer. Open is one of type {opened['type']}, asked at {opened['time']}. If you have judged that one:\n"
-                      f"{answer_command(run, data, opened, verdict)}")
+        raise Problem(f"say which question you answer. {instead}. If you have judged that one:\n{answer_command(run, data, opened, verdict)}")
     start, _, n = question.partition(".")
     event = conductor.numbered(run.dir, int(n)) if n.isdecimal() and start == str(len(data.get("legs") or [])) else None
-    instead = f". Open is question {question_number(data, opened)}: `single_run.py wait {run.name}` shows it" if opened else ""
+    instead = f". {instead}" if instead else ""
     if event is None:
         raise Problem(f"the run {run.name} has asked no question {question} since it was last started{instead}")
     if event != opened and conductor.read_verdict(run.dir, event["n"]) is None:  # one with a verdict says so below
@@ -1798,7 +1805,7 @@ def cmd_stop(run: Run, now: bool, reason: str | None = None) -> int:
     if "can't be told" in stop["agent"]:
         print(f"a turn can go on for hours. At the user's word `single_run.py stop {run.name} --now` interrupts it: what it has "
               f"not committed stays in its working copy")
-    asked = conductor.pending(run.dir)
+    data, asked = open_event(run)
     if asked and asked.get("type") == "run":
         print(f"a question is open. This ends the run now: {answer_command(run, data, asked, 'stop')}")
     return 0
