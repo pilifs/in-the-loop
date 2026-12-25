@@ -12,6 +12,7 @@ import stat
 import subprocess
 
 import immutable
+import repository_bundle
 import storage
 
 NOTE = "repository-copy.json"
@@ -34,6 +35,7 @@ def read_note(folder):
         raise storage.Held("unreadable repository copy note") from exc
     if not isinstance(note, dict) or not note:
         raise storage.Held("invalid repository copy note")
+    repository_bundle.validate(note)
     return note, immutable.digest(raw)
 
 
@@ -44,7 +46,7 @@ def export_binding(root, volume, row, folder, note, digest):
 
 def verify_export(db, router, row, folder, note, digest):
     """Only a verified volume switch can replace the note's original directory identity."""
-    if (note.get("schema") != "repository-copy/v2" or note.get("attempt") != row["id"]
+    if (note.get("schema") not in ("repository-copy/v2", repository_bundle.SCHEMA) or note.get("attempt") != row["id"]
             or note.get("generation") != row["generation"] or not isinstance(note.get("source"), str)
             or not re.fullmatch("[0-9a-f]{40}", note["source"]) or not isinstance(note.get("kept"), list)
             or not all(isinstance(p, str) for p in note["kept"])):
@@ -72,7 +74,7 @@ def bound(db, old, new, binding):
 
 def allocations(db, router):
     """Each allocation with its trim note and the note's digest, checked on the volume it is bound to. Names all that hold a switch."""
-    found, held = [], []
+    found, held, checked = [], [], {}
     for row in db.execute("SELECT * FROM allocations WHERE state!='purged'").fetchall():
         note = digest = None
         try:
@@ -85,6 +87,9 @@ def allocations(db, router):
                         raise storage.Held("missing copied trim note")
                 elif note.get("state") == "trimmed":
                     verify_export(db, router, row, here, note, digest)
+                    if note.get("localBundle") and checked.get(note["source"]) != note["localBundle"]:
+                        repository_bundle.check(router.root, note["source"], note["localBundle"])
+                        checked[note["source"]] = note["localBundle"]
                 elif note.get("state") != "restored":
                     raise storage.Held("unfinished or unknown repository trim")
         except (OSError, storage.Held) as why:

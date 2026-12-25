@@ -15,9 +15,10 @@ reads files with a newer change time in the file or a parent directory. A durabl
 Restore checks the Git bytes and stops on conflicts. Keep other programs out of the selected folders.
 The journal excludes new leases, release and volume changes during a trim or restore.
 
-A running or uncollected job stays whole. The source commit must have a copy off this machine too: on GitHub, as the local
+A running or uncollected job stays whole. Manual trim needs a copy off this machine too: on GitHub, as the local
 origin/develop ref says, or on the writer's line as the newest verified backup holds it. The estimate names the folders that
 rely on the line. The archive must have verified the recorded originals. Outputs that were never created are exempt.
+Only the separate automatic local-bundle mode can use a private, rehearsed copy on the proof volume.
 """
 from __future__ import annotations
 
@@ -46,6 +47,7 @@ sys.path[:0] = [str(ROOT / "jobs"), str(ROOT / "verification")]
 import attempts
 import capture
 import pipeline
+import repository_bundle
 import storage
 import storage_copy
 import repository_source
@@ -59,17 +61,25 @@ READERS = 4   # for a whole folder: one took 107 to 125 s, four took 40 s (a bus
 
 
 def git(*args, **options) -> bytes:
-    return subprocess.run(["git", "--no-replace-objects", *args], cwd=ROOT, capture_output=True, check=True, **options).stdout
+    env = options.pop("env", os.environ)
+    return subprocess.run(["git", "--no-replace-objects", *args], cwd=ROOT, capture_output=True, check=True,
+                          env={**env, "GIT_NO_LAZY_FETCH": "1", "GIT_ALLOW_PROTOCOL": ""}, **options).stdout
 
 
 @functools.lru_cache(maxsize=2)
 def tree(commit: str) -> dict[str, tuple]:
     """A commit's regular files: whether each is executable, its digest and its length. Links are left to the folder."""
+    return regular_files(git("ls-tree", "-rlz", commit))
+
+
+def regular_files(listing):
     files = {}
-    for row in git("ls-tree", "-rlz", commit).split(b"\0"):
+    for row in listing.split(b"\0"):
         if row.startswith(b"100"):
             meta, _, path = row.partition(b"\t")
             mode, _, digest, size = meta.split()
+            if not size.isdigit():
+                raise storage.Held(f"missing or unreadable source blob {digest.decode()}")
             files[os.fsdecode(path)] = (mode == b"100755", digest.decode(), int(size))
     return files
 
@@ -80,6 +90,12 @@ def blocks(length: int) -> int:
 
 def note_of(folder) -> dict:
     return storage_copy.read_note(folder)[0]
+
+
+def write_note(path, note):
+    if note["schema"] == repository_bundle.SCHEMA:
+        note = {**note, "planSha256": repository_bundle.plan_digest(note)}
+    attempts.write_durably(path, note)
 
 
 def commits(*revs) -> set[str]:
@@ -100,12 +116,12 @@ def relying(router) -> list[tuple[str, str]]:
     for row in rows:
         with contextlib.suppress(OSError, ValueError):   # an unreadable note is a matter for `folders`
             note = note_of(router.root / row["rel"])
-            if note.get("state") in ("trimming", "trimmed") and note.get("source") not in pushed:
+            if note.get("state") in ("trimming", "trimmed") and not note.get("localBundle") and note.get("source") not in pushed:
                 found.append((note.get("source") or "no commit", row["id"]))
     return found
 
 
-def folders(router, state_dir, *, target=None, automatic=False, backup_cache=None) -> tuple[list[dict], collections.Counter]:
+def folders(router, state_dir, *, target=None, automatic=False, backup_cache=None, local_bundle=False) -> tuple[list[dict], collections.Counter]:
     """The job folders that can be trimmed, oldest first, and how many stay whole for which reason."""
     with router.reader() as db:
         rows = db.execute("SELECT * FROM allocations WHERE kind='work' AND state='live' AND access='ordinary' "
@@ -121,12 +137,16 @@ def folders(router, state_dir, *, target=None, automatic=False, backup_cache=Non
             stay["allocation path changed"] += 1
             continue
         try:
-            state = note_of(folder).get("state")
+            note = note_of(folder)
+            state = note.get("state")
         except (OSError, ValueError, AttributeError):
             stay["unreadable trim note"] += 1
             continue
         if state and state != "trimming":
             stay[state] += 1
+            continue
+        if note.get("localBundle") and not (automatic and local_bundle):
+            stay["interrupted local-bundle trim needs that mode or restore"] += 1
             continue
         here = Path(state_dir) / attempts.FOLDER / row["owner"] / row["id"][len(row["owner"]) + 1:].replace(".", "-")
         try:
@@ -164,7 +184,8 @@ def folders(router, state_dir, *, target=None, automatic=False, backup_cache=Non
                       "result": str(here / "result.json"),
                       "review": review["id"], "list": str(router.root / review["rel"] / "review.json"),
                       "finished": record["finishedAt"], "status": record["status"],
-                      "originals": original.get("occurrences") or {}})
+                      "originals": original.get("occurrences") or {}, "prior": note.get("schema"),
+                      "localBundle": note.get("localBundle")})
     if not found:
         return found, stay
     pushed = commits(PUSHED)
@@ -176,6 +197,12 @@ def folders(router, state_dir, *, target=None, automatic=False, backup_cache=Non
         states = archive.occurrence_states([oid for job in found for oid in job["originals"].values()])
         backup = repository_source.verified_backup(archive, backup_cache) if any(job["source"] in line for job in found) else None
     saved = commits(backup["line"]) & line if backup and backup["line"] in line else set()
+    local = set()
+    if automatic and local_bundle:
+        sources = {j["source"] for j in found if j["source"] not in pushed or j["localBundle"]}
+        if sources:
+            listing = git("cat-file", "--batch-check=%(objectname) %(objecttype)", input=("\n".join(sources) + "\n").encode())
+            local = {row.split()[0] for row in listing.decode().splitlines() if row.endswith(" commit")}
     ready = []
     for job in found:
         if pipeline.verified(states, job["originals"], job["job"], job["number"], never_captured=lambda: None):
@@ -183,8 +210,15 @@ def folders(router, state_dir, *, target=None, automatic=False, backup_cache=Non
         elif automatic and any(states[oid]["attempt"] != job["number"] or states[oid]["kind"] != "job-" + part
                                for part, oid in job["originals"].items()):
             stay["original belongs to another attempt or kind"] += 1
-        elif job["source"] in pushed:
+        elif job["source"] in pushed and not job["localBundle"]:
             ready.append({**job, "published": True, "ref": PUSHED})
+        elif automatic and local_bundle:
+            if job["prior"] and not job["localBundle"]:
+                stay["interrupted earlier trim needs its original mode or restore"] += 1
+            elif job["source"] not in local:
+                stay["source commit unavailable locally"] += 1
+            else:
+                ready.append({**job, "published": False, "ref": None})
         elif automatic and backup_cache is None:
             stay["source is not on local origin/develop"] += 1
         elif job["source"] in saved and (not automatic or backup["occurrence"]):
@@ -237,7 +271,7 @@ def checked_work(router, attempt, generation, work_id, review=None, *, restore_n
 
 
 @contextlib.contextmanager
-def directory(work, subdir, *, create=False):
+def directory(work, subdir, *, create=False, mode=None):
     """Resolve each directory at the point of use. A link substituted since planning must never redirect a write."""
     flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
     fd = os.open(work, flags)
@@ -245,18 +279,22 @@ def directory(work, subdir, *, create=False):
         for part in subdir.split("/") if subdir else ():
             if part in ("", ".", ".."):
                 raise ValueError("invalid directory in commit")
+            made = False
             if create:
                 with contextlib.suppress(FileExistsError):
-                    os.mkdir(part, dir_fd=fd)
+                    os.mkdir(part, 0o777 if mode is None else mode, dir_fd=fd)
+                    made = True
             child = os.open(part, flags, dir_fd=fd)
             os.close(fd)
             fd = child
+            if made and mode is not None:
+                os.fchmod(fd, mode)
         yield fd
     finally:
         os.close(fd)
 
 
-def plan(job: dict, keep: set = frozenset(), *, verify_all=False) -> tuple[dict, list, list]:
+def plan(job: dict, keep: set = frozenset(), *, verify_all=False, modes=None) -> tuple[dict, list, list]:
     """What can go from a job's repository copy: the files, the folders that are then empty unless the job put something there, and
     which of the commit's files are not there any more."""
     work = checked_work(job["router"], job["id"], job["generation"], job["work"], job["review"])
@@ -308,6 +346,13 @@ def plan(job: dict, keep: set = frozenset(), *, verify_all=False) -> tuple[dict,
             absent.append(path)
         elif (path not in changed and path not in held and above not in held and stat.S_ISREG(look.st_mode) and look.st_nlink == 1
               and look.st_size == length and bool(look.st_mode & 0o100) == executable and look.st_mtime_ns == unpacked):
+            if modes is not None:
+                # Remember the extraction permissions across a change of umask.
+                # Keep atypical or individually chmod'ed files in the export.
+                mode = stat.S_IMODE(look.st_mode)
+                key = "executable" if executable else "file"
+                if mode not in repository_bundle.MODES[key] or modes.setdefault(key, mode) != mode:
+                    continue
             go[path] = look.st_ino, look.st_ctime_ns
             if verify_all or above in moved or look.st_ctime >= ended:
                 read.append(path)
@@ -326,23 +371,28 @@ def plan(job: dict, keep: set = frozenset(), *, verify_all=False) -> tuple[dict,
 exclusive = storage.directory_lock
 
 
-def trim(job: dict, keep: set = frozenset(), *, authorize=None) -> dict:
+def trim(job: dict, keep: set = frozenset(), *, authorize=None, bundle=None) -> dict:
     with job["router"].edit_export(job["id"], job["generation"], job["review"]) as folder:
         if folder != Path(job["folder"]):
             raise ValueError("work allocation changed")
-        return trim_locked(job, keep, authorize)
+        return trim_locked(job, keep, authorize, bundle)
 
 
-def trim_locked(job, keep, authorize):
+def trim_locked(job, keep, authorize, bundle=None):
     """Remove from one job's folder what its commit holds. Its note is on disk before the first file goes."""
     began, note = time.monotonic(), Path(job["folder"]) / NOTE
-    identity = {"schema": "repository-copy/v2", "attempt": job["id"], "source": job["source"],
+    identity = {"schema": repository_bundle.SCHEMA if bundle else "repository-copy/v2", "attempt": job["id"], "source": job["source"],
                 "generation": job["generation"], "work": job["work"]}
+    if bundle:
+        if not authorize or job["ref"] is not None:
+            raise storage.Held("local bundle requires explicit automatic authorization")
+        identity["localBundle"] = bundle
     before = note_of(job["folder"])
     if before and (before["state"] != "trimming" or any(before[k] != v for k, v in identity.items())):
         raise ValueError("existing trim record does not belong to this operation")
     saved = set(before["kept"]) if before else set()
-    go, folders, absent = plan(job, keep | saved, verify_all=authorize is not None)
+    modes = dict(before.get("modes", {})) if bundle else None
+    go, folders, absent = plan(job, keep | saved, verify_all=authorize is not None, modes=modes)
     files = tree(job["source"])
     # Record the small complement of the removal list. This also excludes edits, named files and links on restore.
     gone = set(go)
@@ -353,19 +403,29 @@ def trim_locked(job, keep, authorize):
     emptied = []
     for folder in folders:
         if folder in touched:
+            if bundle:
+                mode = stat.S_IMODE((note.parent / "work" / folder).lstat().st_mode)
+                if mode not in repository_bundle.MODES["directory"] or modes.setdefault("directory", mode) != mode:
+                    continue
             emptied.append(folder)
             touched.add(os.path.dirname(folder))
     text = {**identity, "state": "trimming",
             "why": "Git holds the removed files byte for byte. What the job made or changed is still here.",
             "restore": f"python3 jobs/job_copies_until_itl.py restore {job['job']}", "kept": sorted(files.keys() - gone)}
+    if bundle:
+        verified = repository_bundle.check(job["router"].root, job["source"], bundle)
+        text["modes"] = modes
     if authorize:
         authorize(job)
-    git("merge-base", "--is-ancestor", job["source"], job["ref"])
+    if not bundle:
+        git("merge-base", "--is-ancestor", job["source"], job["ref"])
     if job.get("dailyBackup"):
         text["dailyBackup"] = job["dailyBackup"]
     work = checked_work(job["router"], job["id"], job["generation"], job["work"], job["review"])
-    attempts.write_durably(note, text)
+    write_note(note, text)
     storage.sync_dir(note.parent)
+    if bundle:
+        repository_bundle.unchanged(job["router"].root, job["source"], verified)
     with job["router"].reader() as db:
         for batch in itertools.batched(go, 256):
             check_lease(db, job["id"])
@@ -383,12 +443,12 @@ def trim_locked(job, keep, authorize):
                 with directory(work, os.path.dirname(folder)) as fd, contextlib.suppress(OSError):
                     os.rmdir(os.path.basename(folder), dir_fd=fd)
     size = sum(blocks(files[path][2]) for path in gone)
-    attempts.write_durably(note, {**text, "state": "trimmed", "at": attempts.now(), "files": len(gone), "bytes": size})
+    write_note(note, {**text, "state": "trimmed", "at": attempts.now(), "files": len(gone), "bytes": size})
     removed = go if authorize else gone
     return {"files": len(removed), "bytes": sum(blocks(files[path][2]) for path in removed), "seconds": time.monotonic() - began}
 
 
-def restore_blob(stream, fd, path, entry, unpacked):
+def restore_blob(stream, fd, path, entry, unpacked, permissions=None):
     executable, digest, length = entry
     if stream.readline() != f"{digest} blob {length}\n".encode():
         raise ValueError(f"Git could not restore {path}")
@@ -407,44 +467,78 @@ def restore_blob(stream, fd, path, entry, unpacked):
         if stream.read(1) != b"\n" or check.hexdigest() != digest:
             raise ValueError(f"incorrect blob for {path}")
         out.flush()
+        if permissions is not None:
+            os.fchmod(out.fileno(), permissions)
         os.utime(out.fileno(), (unpacked, unpacked))
         os.link(f"/proc/self/fd/{out.fileno()}", os.path.basename(path), dst_dir_fd=fd, follow_symlinks=True)
 
 
-def put_back(work, note):
+def put_back(work, note, *, repo=None):
     """Read just the planned blobs. Link a complete, checked file into an empty spot. A retry checks prior results too."""
     source = note["source"]
     if not re.fullmatch("[0-9a-f]{40}", source):
         raise ValueError("invalid source in trim record")
-    files = tree(source)
+    if repo is None:
+        files = tree(source)
+        unpacked = int(git("show", "-s", "--format=%ct", source))
+    else:
+        # Never share the checkout's tree cache or object search path.
+        files = regular_files(repository_bundle.git(repo, "ls-tree", "-rlz", source))
+        unpacked = int(repository_bundle.git(repo, "show", "-s", "--format=%ct", source))
     saved = set(note["kept"])
-    unpacked = int(git("show", "-s", "--format=%ct", source))
-    with tempfile.TemporaryFile() as requests:
+    modes = note.get("modes") if repo else None
+    with tempfile.TemporaryFile(dir=repo) as requests:
         missing = []
         for path, (executable, digest, _) in files.items():
             if path in saved:
                 continue
+            permissions = modes["executable" if executable else "file"] if modes is not None else None
             target = work / path
             try:
                 look = target.lstat()
             except FileNotFoundError:
-                missing.append(path)
+                missing.append((path, permissions))
                 requests.write(digest.encode() + b"\n")
                 continue
             if (not stat.S_ISREG(look.st_mode) or bool(look.st_mode & 0o100) != executable or look.st_mtime_ns != unpacked * 10**9
+                    or (permissions is not None and stat.S_IMODE(look.st_mode) != permissions)
                     or target.resolve() != target or capture._git_blob(target) != digest):
                 raise ValueError(f"restore stopped at a different file: {path}")
         if not missing:
             return
         requests.seek(0)
         command = ["git", "--no-replace-objects", "cat-file", "--batch"]
-        with subprocess.Popen(command, cwd=ROOT, stdin=requests, stdout=subprocess.PIPE) as git_files, git_files.stdout as stream:
-            for parent, paths in itertools.groupby(missing, key=os.path.dirname):
-                with directory(work, parent, create=True) as fd:
-                    for path in paths:
-                        restore_blob(stream, fd, path, files[path], unpacked)
+        with subprocess.Popen(command, cwd=repo or ROOT, env=repository_bundle.environment() if repo else None,
+                              stdin=requests, stdout=subprocess.PIPE) as git_files, git_files.stdout as stream:
+            for parent, paths in itertools.groupby(missing, key=lambda row: os.path.dirname(row[0])):
+                with directory(work, parent, create=True, mode=modes.get("directory") if modes else None) as fd:
+                    for path, permissions in paths:
+                        restore_blob(stream, fd, path, files[path], unpacked, permissions)
             if git_files.wait():
                 raise ValueError("Git failed during restore")
+
+
+def prepare_bundle(job, floor):
+    source = job["source"]
+    files = tree(source)
+    unpacked = int(git("show", "-s", "--format=%ct", source))
+
+    def exercise(repo, work):
+        if (regular_files(repository_bundle.git(repo, "ls-tree", "-rlz", source)) != files
+                or int(repository_bundle.git(repo, "show", "-s", "--format=%ct", source)) != unpacked):
+            raise storage.Held("local recovery tree differs from the source")
+        if work is not None:
+            work.mkdir()
+            trial = {"source": source, "kept": []}
+            put_back(work, trial, repo=repo)
+            for path, (executable, digest, length) in files.items():
+                entry = work / path
+                info = entry.lstat()
+                if (not stat.S_ISREG(info.st_mode) or bool(info.st_mode & 0o100) != executable
+                        or info.st_size != length or info.st_mtime_ns != unpacked * 10**9 or capture._git_blob(entry) != digest):
+                    raise storage.Held("written bundle recovery differs from the source")
+
+    return repository_bundle.prepare(ROOT, job["router"], source, files, floor, exercise, job["localBundle"])
 
 
 def restore(router, name: str) -> int:
@@ -462,10 +556,14 @@ def restore(router, name: str) -> int:
                     continue
                 found = True
                 work = checked_work(router, row["id"], row["generation"], None, restore_note=(note, digest))
-                put_back(work, note)
+                if note.get("schema") == repository_bundle.SCHEMA:
+                    with repository_bundle.reader(router.root, note) as repo:
+                        put_back(work, note, repo=repo)
+                else:
+                    put_back(work, note)
                 # Without this the durable note can say "restored" while the new files are only in memory, and a crash empties them.
                 subprocess.run(["sync", "-f", work], check=True)
-                attempts.write_durably(folder / NOTE, {**note, "state": "restored"})
+                write_note(folder / NOTE, {**note, "state": "restored"})
                 print(f"{work}: restored the repository files. `trim` leaves it whole from now on")
         except (OSError, ValueError, KeyError, subprocess.CalledProcessError) as e:
             print(f"restore incomplete for {row['id']}: {e}", file=sys.stderr)

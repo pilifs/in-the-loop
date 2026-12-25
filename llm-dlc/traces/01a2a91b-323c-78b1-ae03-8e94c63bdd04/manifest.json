@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T17:31:35.909Z",
-  "ended": "2026-12-25T22:00:00.539Z",
-  "duration_seconds": 102505,
+  "ended": "2026-12-25T22:02:31.408Z",
+  "duration_seconds": 102655,
   "stats": {
     "turns": 11,
-    "api_calls": 874,
-    "tool_calls": 1620,
+    "api_calls": 891,
+    "tool_calls": 1654,
     "tool_errors": 18,
     "compactions": 3,
     "peak_context_tokens": 400492,
     "usage": {
-      "input_tokens": 1675783,
-      "output_tokens": 294167,
-      "cache_read_input_tokens": 164039892,
+      "input_tokens": 1688560,
+      "output_tokens": 297330,
+      "cache_read_input_tokens": 167785421,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 854,
-    "Bash": 695,
-    "apply_patch": 64,
+    "exec": 871,
+    "Bash": 711,
+    "apply_patch": 65,
     "wait": 5,
     "request_user_input_async": 1,
     "send_message_to_user_async": 1
@@ -59,6 +59,7 @@
     "~/code/in-the-loop-set/jobs/test_delayed_setup.py",
     "~/code/in-the-loop-set/jobs/test_repository_cleanup.py",
     "~/code/in-the-loop-set/jobs/test_source_grants.py",
+    "~/code/in-the-loop-set/llm-dlc/loops/proof-export-cleanup-set-2-results.md",
     "~/code/in-the-loop-set/verification/findings.md",
     "~/code/in-the-loop-set/verification/storage/cleanup_impact.py",
     "~/code/in-the-loop-set/verification/storage/cleanup_trial.py",
@@ -122,24 +123,24 @@
     {
       "index": 3,
       "started": "2026-12-25T17:44:14.215Z",
-      "ended": "2026-12-25T22:00:00.539Z",
+      "ended": "2026-12-25T22:02:31.408Z",
       "turns": 2,
-      "api_calls": 182,
+      "api_calls": 199,
       "usage": {
-        "input_tokens": 207111,
-        "output_tokens": 51446,
-        "cache_read_input_tokens": 25029880,
+        "input_tokens": 219888,
+        "output_tokens": 54609,
+        "cache_read_input_tokens": 28775409,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 214953
+      "peak_context_tokens": 227445
     }
   ],
   "log": {
-    "sha256": "74715aa5330ecc2b85da468ff7d7971ae7b95705c4e7b326a733f8b6d3377789",
-    "bytes": 9307278,
-    "lines": 7005,
+    "sha256": "dbbc101d4d3163479274446738e4bf886276eb9a1755046a1361f094c6f9d1a5",
+    "bytes": 9423805,
+    "lines": 7148,
     "gzip_bytes": null,
-    "cutId": "1eebee01f5233d5659e24b6b75ae97869762002b36f43639e9850780b7ae6c64",
+    "cutId": "9cf42d00bef429146968d1a0bd3214b1942b289be1504769cefe2cf1749e8db1",
     "generation": 1,
     "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04"
   },
@@ -282,6 +283,30 @@
       "log_sha256": "2da9716166953523c33d5fc9e20fca401999fd3c8d2aec4d477dd4ef2742aefc"
     },
     {
+      "change_id": "tlzkowwltursmomturwovzvnkrutwokt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Recover unlanded proof exports from private depth-one bundles",
+      "body": "Add a separate, disabled local-bundle mode. Unpublished sources need one verified bundle per exact commit on the proof volume. A written recovery trial, a fresh isolated Git import, admission and allocation checks and a durable note precede removal. Restore uses the recorded bundle even after a push, replacement, interrupted trim or verified volume switch. Keep the bundles outside all capture and transfer paths.\n\nThe quick check passed 1,849 tests and 193 replays, guide links and both registers. Disposable trials without the original repository restored 43 of 43 regular files and 45 of 45 after an interrupted trim, with identical inventories and a changed file creation mask. Slow tests await integration. No live cleanup or queue change.",
+      "log_sha256": "80cd39f81265dc2aa9f78ddafd0302eb16d313deab69ba3fe587d871f6eb50f3"
+    },
+    {
+      "change_id": "vpzpwyzoukzwkkvoppqulyoztzuwxslt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Clean up interrupted bundle trials and restore directory modes",
+      "body": "Let a normal worker stop unwind its private trial. Count abandoned trials in read-only reports, and remove only idle trial directories under lock on the next authorized trimming pass. Keep unusual directory modes in place and restore other directories with their recorded permissions. Give an intelligible reason for missing source data without echoing private Git output.\n\nThe quick series check passed 1,814 tests, 193 replays, both registers and 191 guides. Two disposable bundle trials matched all files and directory modes after changing the creation mask and taking the original repository away. One stopped three files into removal. Slow tests remain for the integrated line.",
+      "log_sha256": "bc2f3c8e6fb936ffdcf2e08f169e20254ebdaea467bd3f9f8fa00f2df5d36a0c"
+    },
+    {
+      "change_id": "monowztkmvqllwuklmzsowrukmpqxlkr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Report an interrupted bundle restore with a nonzero exit code",
+      "body": "A shared trial directory also serves the operator's restore command. A termination request must clean the temporary directory and signal interruption to the caller even when a retry could recover the remaining files.\n\nAssert exit 143 and removal of the temporary trial. The quick series check passed 1,764 tests, 193 replays, both registers and 191 guides. Slower cases remain for the integrated line.",
+      "log_sha256": "6f97c1c742def7b5398d28b7ce6f928eb10b6bffef00de09ddf183cc129ad611"
+    },
+    {
       "change_id": "nwnuxxqrpplwynwklwoxxuzxuwpozqnl",
       "commit_id": null,
       "immutable": false,
@@ -336,6 +361,14 @@
       "summary": "Merge reviewed proof export cleanup onto the current writer line",
       "body": "Combine 2100c82645a9 with the line containing 26a3d5be5da4. Keep the evidence for Git observations and worker streams alongside the rules for recovering a trimmed export. Regenerate the session indexes and script inventory. This first candidate leaves local recovery of unlanded exports for its separate successor.\n\nThe changes in all 35 non-generated paths match the reviewed cleanup. The inventory matches all 440 scripts. Against 60532d27d239 the quick run passed 1,668 tests, 200 replays and both registers. Guide checks passed on 192 guides. Slow tests await the integrated line. No setting or job was changed.",
       "log_sha256": "74715aa5330ecc2b85da468ff7d7971ae7b95705c4e7b326a733f8b6d3377789"
+    },
+    {
+      "change_id": "xyrtsnvqonykvxstnyzmszmxrqzvlmoy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge local bundle recovery on top of reviewed export cleanup",
+      "body": "Bring f34f00a08cdd onto b120ba4476b9 as the second candidate in the run-loop pause. Keep the exact recovery and transfer limits alongside the evidence rules from the writer line. The only merge conflict was a generated session manifest. Record the round in one results page.\n\nAll 14 original non-generated path changes match the reviewed bundle revision. The two merges together passed 1,671 quick tests and 200 replays against 60532d27d239. The registers, guides and results page passed. Slow checks remain for the integrated line. Cleanup stays off.",
+      "log_sha256": "dbbc101d4d3163479274446738e4bf886276eb9a1755046a1361f094c6f9d1a5"
     }
   ],
   "logs": {
@@ -447,6 +480,33 @@
       "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04",
       "generation": 1
     },
+    "6f97c1c742def7b5398d28b7ce6f928eb10b6bffef00de09ddf183cc129ad611": {
+      "bytes": 8966190,
+      "lines": 6656,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "41b13f27d2c3a555a4ed63865d35fcdabcf09afd0eefa3c0609314f6fc50dc5a",
+      "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04",
+      "generation": 1
+    },
+    "74715aa5330ecc2b85da468ff7d7971ae7b95705c4e7b326a733f8b6d3377789": {
+      "bytes": 9307278,
+      "lines": 7005,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "1eebee01f5233d5659e24b6b75ae97869762002b36f43639e9850780b7ae6c64",
+      "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04",
+      "generation": 1
+    },
+    "80cd39f81265dc2aa9f78ddafd0302eb16d313deab69ba3fe587d871f6eb50f3": {
+      "bytes": 8640206,
+      "lines": 6209,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "2a1f565a622a59d4403532cde922f920894be361759a3c92363e6dfe3e9f3366",
+      "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04",
+      "generation": 1
+    },
     "8a3b4a15bbf86d89bf0a5f01272c44c68452bbef34e8372c2c41e7c23666f11d": {
       "bytes": 1800356,
       "lines": 1399,
@@ -492,6 +552,15 @@
       "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04",
       "generation": 1
     },
+    "bc2f3c8e6fb936ffdcf2e08f169e20254ebdaea467bd3f9f8fa00f2df5d36a0c": {
+      "bytes": 8870269,
+      "lines": 6503,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "bb989a1d3e70a88a7bd7fcfe5636c77c55b9ba7c1bdc6418ff8b60089dd47f5f",
+      "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04",
+      "generation": 1
+    },
     "c4e04df5a2c9ac6df85dc30dd7e1acec2c280bab9f518659e5a9aa37866d71cc": {
       "bytes": 5549372,
       "lines": 4038,
@@ -501,12 +570,12 @@
       "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04",
       "generation": 1
     },
-    "74715aa5330ecc2b85da468ff7d7971ae7b95705c4e7b326a733f8b6d3377789": {
+    "dbbc101d4d3163479274446738e4bf886276eb9a1755046a1361f094c6f9d1a5": {
       "url": null,
-      "bytes": 9307278,
-      "lines": 7005,
+      "bytes": 9423805,
+      "lines": 7148,
       "gzip_bytes": null,
-      "cutId": "1eebee01f5233d5659e24b6b75ae97869762002b36f43639e9850780b7ae6c64",
+      "cutId": "9cf42d00bef429146968d1a0bd3214b1942b289be1504769cefe2cf1749e8db1",
       "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04",
       "generation": 1
     }
