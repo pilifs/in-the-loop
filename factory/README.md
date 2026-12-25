@@ -46,6 +46,8 @@ The store has no role in admission or scheduling. Use `job show` for live work i
 
 Run `python3 factory pairs` to see interactive assignments and `python3 factory pairs --help` to list the group’s commands. The [pairs skill and commands](pairs.md) coordinate reviews, deliver advice at a recipient’s stopping point and keep one jj workspace per agent across domains.
 
+Use [`python3 factory pairs desk`](pairs.md#read-the-advisors-overview) for outstanding checks, reported review coverage, writer evidence and each participant’s cleanup. It reads metadata without joining a round or delivering advice.
+
 ## What every command keeps to
 
 - **A short answer shows up to 15 lines** followed by any continuation notice and suggested command. `--full` prints all lines and `--json` gives the data. Guide sections, findings and answers passed through from older tools are shown in full.

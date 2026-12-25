@@ -10,6 +10,31 @@ After the [event declarations](../.itl/events/pairs.toml) land, run `itl work ki
 
 The user chooses the participants. Give each editor an existing private jj workspace to keep. Follow the [workspace procedure](../llm-dlc/operating-notes.md#a-fresh-jj-workspace) once if none exists. Keep all prior workspaces intact. Inspect the roster with `python3 factory pairs`.
 
+## Read the advisor’s overview
+
+Anyone in the checkout can ask. The desk never joins, watches windows, opens private notes or reports, delivers advice, moves workspaces or runs a landing preview. Normal Factory call accounting still applies.
+
+```sh
+python3 factory pairs desk
+python3 factory pairs desk --full
+python3 factory pairs desk --json
+python3 factory pairs -- desk     # the participant literally named desk
+```
+
+Read **Needs you** as a suggestion to verify. A declared stop followed by several held checkpoint items for one owner gives one return check. A later start can leave a partial batch. Check the remaining offers until the items leave holding. Decisions on released advice and any outstanding review are separate. A stop says nothing about client health. Never wake a client from this view.
+
+**Working** shows the latest reported work. A review matches only an observed worker handoff with the same phase, full base and revision, from the current assignments. Resuming work retires the old handoff. Listed reviewers may be only part of the required set. **Ready to land** stays unestablished. Verify verdicts, series checks, current preview, holds and user authorization through the existing [handoff procedure](#review-and-handoff).
+
+**Coming up** names the next check and owner. A direct acceptance can admit a merge commit. A satisfied request found the revision already included. Indirect inclusion has ancestry evidence without a direct receipt. Each owner's close is separate. A closed roster cannot prove a landing. **Watcher questions** need the owning queue, outside this view.
+
+Use `--full` for reasons, expiry, event IDs and history. In `--json`, compare two saved answers offline.
+
+- Check the response `schema`, `policy` and `cut.repository` first. The work head and sequence and the writer line and journal are independent pins. `observedAt` is the read time in Unix milliseconds.
+- Compare `coverage` and the `subject` and `material` fields on rounds and actions. A stable subject groups a concern. A changed material version warrants another look. Pure clock changes and unrelated commits leave versions alone. Check assignment and owner generation before acting.
+- Read each seat's progress, last boundary, earliest release counts, inbox size and cleanup separately. Use `history` for the sequence behind a recommendation. The desk saves no cursor or private text. Keep any captures private.
+
+Exit 3 means coverage is partial. Check the listed gaps and retry at a safe boundary. A moving journal gets one retry. Recheck writer evidence with `python3 factory change show REVISION`. A missing source cannot clear an earlier concern. If an owner disagrees or the desk is unavailable, disregard that suggestion and continue with the existing roster, manual checks and writer. No installation or rollback operation is needed.
+
 ## Start a round
 
 Load `/pairs worker WORKER` in Claude or `$pairs reviewer REVIEWER` in Codex, or read the skill directly. Use the team name and round to identify the current piece of work. Example commands for three different sessions follow. Each runs from its own assigned checkout.
