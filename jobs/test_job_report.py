@@ -220,7 +220,11 @@ class OpenJobs(unittest.TestCase):
         self.assertEqual(jobs.said(now), jobs.said(reference))
         self.assertEqual([r["id"] for r in jobs.open_jobs(now)], ["failed"])
         self.assertEqual(jobs.open_jobs(now)[0]["operationalReasons"][0]["successor"], "pass")
-        for key in ("runner", "drain", "sources"):
+        # Only the full view carries the keeper's observations.
+        self.assertNotIn("notices", now["runner"])
+        notices = {side: {"status": "no-runner"} for side in ("local", "away")}
+        self.assertEqual(reference["runner"], {**now["runner"], "notices": notices})
+        for key in ("drain", "sources"):
             self.assertEqual(now[key], reference[key])
 
 

@@ -922,6 +922,14 @@
       "log_sha256": "f322fbe3fde3cf933d7447a8a0b1a292523593148ebb292ebae22cff56047d83"
     },
     {
+      "change_id": "mqquzupvkvylmrkmturuspyurpvuxwsz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge bounded job file reuse with queue type checks",
+      "body": "Combine ax-r's e0f8d639fbba with the writer line after 080640199172. Keep the type guard on every path, including cache hits. Reuse parsed JSON only in the passive comparison and replay batches. Resolve each job's source in the current revision, even when two revisions share the same tree.\n\nVerify every new job blob before caching it. A missing or mismatched Git reply stops the comparison so a later revision cannot silently supply its job. An actual malformed file still yields a diagnostic and permits fallback. Nested replays restore the outer cache. The job report test checks that only the full view has keeper notices.\n\nThe combined quick Python selection passed 1,607 tests and all 188 saved replays, with five unrelated skips. Also passed 38 targeted tests, 120 cached versus ordinary reads, inventory lint and guide checks. No slow suites, unrelated Rust workspace build or long benchmark ran.",
+      "log_sha256": "0cb39c409298b9f5d3da13d9b26a1dc910b70aed5ae44004eb6845e2b0538233"
+    },
+    {
       "change_id": "swyyrqtnqoortmtykktwklqyxrlknnyu",
       "commit_id": null,
       "immutable": false,
@@ -939,6 +947,15 @@
     }
   ],
   "logs": {
+    "019a0d5ec4a624d7290f54c0f8042e43c9ae07010befb92cabcf5396cae4357e": {
+      "bytes": 41838048,
+      "lines": 35320,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "929e27e627595a2a988428f0b8edd51f1650a16b1be9f117e214bf61bbb8d463",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
     "02901d63bd36190456e29e9ada54186ea8e17941f48548155bd1df0f6b25ac5d": {
       "bytes": 4926718,
       "lines": 2175,
@@ -963,6 +980,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "3463e7f4f93dbaae2ba7850f0bd80231199701866a57c0aef703a261c4993002",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
+    "0cb39c409298b9f5d3da13d9b26a1dc910b70aed5ae44004eb6845e2b0538233": {
+      "bytes": 41729778,
+      "lines": 35147,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "b13e25f5be402bd6f05af5a69d83cf5822a960767258e0f350099f1ed99ec03c",
       "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
       "generation": 1
     },
@@ -1497,6 +1523,15 @@
       "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
       "generation": 1
     },
+    "f322fbe3fde3cf933d7447a8a0b1a292523593148ebb292ebae22cff56047d83": {
+      "bytes": 40850501,
+      "lines": 34466,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "6bf394323a390684f08c36455606e5faa0413a08c9cb2da13ebe58561edd8cb6",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
     "f5e02367018aa1137b99a53d22c970f2453db33fe442d59053e4cf015c67c7c2": {
       "bytes": 7699090,
       "lines": 5068,
@@ -1521,24 +1556,6 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "d0e54c5af530f0fdc0e05aeaa0dd75a2bfe797d085a180489954e60b82c52058",
-      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
-      "generation": 1
-    },
-    "f322fbe3fde3cf933d7447a8a0b1a292523593148ebb292ebae22cff56047d83": {
-      "url": null,
-      "bytes": 40850501,
-      "lines": 34466,
-      "gzip_bytes": null,
-      "cutId": "6bf394323a390684f08c36455606e5faa0413a08c9cb2da13ebe58561edd8cb6",
-      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
-      "generation": 1
-    },
-    "019a0d5ec4a624d7290f54c0f8042e43c9ae07010befb92cabcf5396cae4357e": {
-      "url": null,
-      "bytes": 41838048,
-      "lines": 35320,
-      "gzip_bytes": null,
-      "cutId": "929e27e627595a2a988428f0b8edd51f1650a16b1be9f117e214bf61bbb8d463",
       "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
       "generation": 1
     }

@@ -333,6 +333,14 @@
       "log_sha256": "3d862b88a19a0303041e607837f82eed65b5f38de3c65dbe81eac18147ccdd1f"
     },
     {
+      "change_id": "rnmpnqrsnrzzpowrumtwktyywqrnzstv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Reuse parsed unchanged job specifications within one dark-queue batch",
+      "body": "Stage 2 of bounded queue-input reuse: profile dark_jobs.read() and reuse parsed, unchanged job specifications (plus single-base tree additions) within one comparison or replay batch, while keeping eligibility, validation, claims, held results, notices, priorities and decisions fresh on every look.\n\nRoot cause of slow queue reads (profiled on real 10-look batch without tracemalloc: 28.05s total in dark_jobs.read()):\n- show_many + json.loads re-read and re-parsed 51,671 job blobs when only 4,780 unique Git blob OIDs existed (~91% duplicate reads).\n- _job_listing (3.86s across 842 head visits) + job_id_of (1.57s across 3.43M path checks) re-parsed cached ls-tree output across ~85 heads even though 41 non-base trees only added 288 paths total over head 0.\n\nWhat changed:\n- jobs/pipeline.py: add opt-in specs=None hook to committed_jobs() and queued_jobs() (default None leaves the real runner, keeper, status, wait and for_now paths untouched). When enabled, cached blob OIDs skip show_many/json.loads; malformed JSON, non-dict JSON, and non-string job IDs are never cached; any None blob from show_many clears specs and caches nothing from that call.\n- factory/services/dark_queue.py: add _JobSpecs bounded per-batch cache (LRU capped at 8,192 specs / 24 MiB raw JSON, 512 rev->tree OIDs, 1 active base listing + 128 diff-tree additions via job_report._additions with ids <= held fallback). Specs are deep-cloned via _clone_spec on put/get so callers cannot mutate cached dicts/lists. Preload job_report in in_the_box() before dark_box.version() so nothing_late() stays clean. Clear specs on gone(), read errors, and batch exit.\n- factory/test_dark_queue.py: add ParsedJobSpecsReuse covering entry/byte LRU bounds, oversized skip, mutation isolation, malformed/non-string-id/failed blob invalidation and recovery, notice-PID validation flip, level change, scanClaims/held-result freshness, reordered heads, corrupt head-0 fallback, and dark_box.nothing_late().\n- factory/README.md, lib/tests/costs.json: document Stage 2 parsed-spec reuse and update test inventory.\n\nLive counts:\n- Landing does NOT restart starts or keeper live counts under the current watched-file rule: dark_jobs.py and all modules in RULES['starts'] and RULES['keeper'] are untouched and FORM stays 4.\n\nMeasurement (pinned real 20-row interleaved batch [925:945]: 19 keeper/act, 1 jobs/start, 7 distinct revs; 3 interleaved before/after wall runs without tracemalloc + 1 separate tracemalloc pass; full data in ~/.cache/in-the-loop/reports/axe-passive-review-2026-12-24/stage2-spec-reuse-benchmark.json):\n- dark_jobs.read() wall time (median): 41.324s -> 14.022s (-66.1%, 2.95x faster)\n- Total batch wall time (median, with Stage 1 active in both): 72.685s -> 47.060s (-35.3%, 1.54x faster)\n- show_many blobs read: 100,542 -> 11,428 (-88.6%; 4,691 unique job specs read once)\n- validate() calls: 3,441 before == 3,441 after (computed afresh every look)\n- Peak RSS (median): 210.12 MiB -> 147.56 MiB (-62.56 MiB / -29.8%)\n- Peak tracemalloc: 138.47 MiB -> 79.92 MiB (-58.55 MiB / -42.3%); cached specs 4,691 (11.15 MiB raw), end_traced 35.99 vs 36.00 MiB after clear()\n- Parity across all 8 runs (id, statuses, files, answer): byte-for-byte identical (SHA-256 79ee348f43d9b56610fb398ceee7eb76506131412ac7b891763215a94a47e671)\n\nVerification (quick tests only; slow suites and mutation campaigns not run):\n- factory.test_dark_queue (ParsedJobSpecsReuse, CommittedResultsReuse, JobsAtWork, SavedRows), factory/test_dark_jobs.py, factory/test_borders.py: 29/29 OK\n- test_architecture, jobs/test_scheduling.py, jobs/test_batch.py: all passed\n- replay.py run: 168/168 saved cases across 15 components agree\n- test_costs.py tag + estimate + lint, doc_links.py --changed, dark_box.nothing_late(): all clean",
+      "log_sha256": "91d2876dbfbf0c14cbd46637de31e51da3cf944d38d8dabe844a4bbe0b812bab"
+    },
+    {
       "change_id": "yruuwlmvvxkzxymwwlmmtuztlzwtunux",
       "commit_id": null,
       "immutable": false,
@@ -383,12 +391,30 @@
       "stream": "e3dfa478-9fee-4256-a6ed-3edc9f11baf3",
       "generation": 1
     },
+    "1653e514f377886cb570c319f4f4f1091b17b287c16ab15e28d03ba587246abe": {
+      "bytes": 4445623,
+      "lines": 1026,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "84be46858bf272bfa9535e88e90f8ec3256a78c716128343afd1322a026374eb",
+      "stream": "e3dfa478-9fee-4256-a6ed-3edc9f11baf3",
+      "generation": 1
+    },
     "2346120e7af79e6aaa90095754a36bf25bc0d3950dc949848ea21c942c35000f": {
       "bytes": 3999160,
       "lines": 888,
       "gzip_bytes": null,
       "url": null,
       "cutId": "6b57ba50ccb779b72f6c14cb83aa281d9c822b0e2ba389e02dcd1192f0ae17ba",
+      "stream": "e3dfa478-9fee-4256-a6ed-3edc9f11baf3",
+      "generation": 1
+    },
+    "3d862b88a19a0303041e607837f82eed65b5f38de3c65dbe81eac18147ccdd1f": {
+      "bytes": 4394587,
+      "lines": 1005,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "cc9ef851c6d006499d6084ff341b3d22656f975b7eae78caa1290a4b2a0bf715",
       "stream": "e3dfa478-9fee-4256-a6ed-3edc9f11baf3",
       "generation": 1
     },
@@ -428,6 +454,15 @@
       "stream": "e3dfa478-9fee-4256-a6ed-3edc9f11baf3",
       "generation": 1
     },
+    "91d2876dbfbf0c14cbd46637de31e51da3cf944d38d8dabe844a4bbe0b812bab": {
+      "bytes": 4480997,
+      "lines": 1037,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "b7844884438017362a3df1684df352218233cf85659f52c26601350a4f37308b",
+      "stream": "e3dfa478-9fee-4256-a6ed-3edc9f11baf3",
+      "generation": 1
+    },
     "9cd0fb5422b3f0ec56bcfc931d6468460e88381288641ec892022cb3ea37d34a": {
       "bytes": 4141884,
       "lines": 936,
@@ -437,12 +472,39 @@
       "stream": "e3dfa478-9fee-4256-a6ed-3edc9f11baf3",
       "generation": 1
     },
+    "a2b1424faddf44452494d80243fa661d6e33f0bc3687ce0097c18388b9f76b24": {
+      "bytes": 4382684,
+      "lines": 992,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "a55ee101b5ae64caeeb9111d6b2f3411ba029e2cd9befcfadb03e07a986c170a",
+      "stream": "e3dfa478-9fee-4256-a6ed-3edc9f11baf3",
+      "generation": 1
+    },
+    "a3cd752e869757bfc8eac9c240b171d4847d324edd6dbf013df604b75bf9e234": {
+      "bytes": 4266173,
+      "lines": 969,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "4c5531ecdddb6a5394de247f0f40c0f23dac7415bb294c3890849cbeb7ea6fe8",
+      "stream": "e3dfa478-9fee-4256-a6ed-3edc9f11baf3",
+      "generation": 1
+    },
     "b6f61bff211cedaa98a14241496a9236087823c57345cb6f6f1c1256fca5bc8d": {
       "bytes": 2005062,
       "lines": 416,
       "gzip_bytes": null,
       "url": null,
       "cutId": "b96774c0bb84b5acaa8261e02cc0f057c13935610a14040787127abc77e13af7",
+      "stream": "e3dfa478-9fee-4256-a6ed-3edc9f11baf3",
+      "generation": 1
+    },
+    "be165942b6502ead9776b948f08fded781f6203e2934cf8ea85dab1fe2d627b2": {
+      "bytes": 4392875,
+      "lines": 1002,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "70f3bae9e10aef622f89edf945f4d9da3850190886f60037def68f8c66289d0d",
       "stream": "e3dfa478-9fee-4256-a6ed-3edc9f11baf3",
       "generation": 1
     },
@@ -482,66 +544,21 @@
       "stream": "e3dfa478-9fee-4256-a6ed-3edc9f11baf3",
       "generation": 1
     },
+    "ed2a9fda4f3cfe98afc020756a66535bab017f4a2c197c00bdc028609f484ab7": {
+      "bytes": 4490903,
+      "lines": 1042,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "1bb70f57b87a8d00d17403ce634a02de72f1781cd03f3b619d19f72cf1667bba",
+      "stream": "e3dfa478-9fee-4256-a6ed-3edc9f11baf3",
+      "generation": 1
+    },
     "f8777d5255755cd0a534cfc0b0c78e0a31ac0ee1003ea2d5b6b54cddf5569595": {
       "bytes": 2333976,
       "lines": 469,
       "gzip_bytes": null,
       "url": null,
       "cutId": "525477b6503a555f5e36f5f98873720e025be2c592cb495f89fa8ab4bef700d3",
-      "stream": "e3dfa478-9fee-4256-a6ed-3edc9f11baf3",
-      "generation": 1
-    },
-    "a3cd752e869757bfc8eac9c240b171d4847d324edd6dbf013df604b75bf9e234": {
-      "url": null,
-      "bytes": 4266173,
-      "lines": 969,
-      "gzip_bytes": null,
-      "cutId": "4c5531ecdddb6a5394de247f0f40c0f23dac7415bb294c3890849cbeb7ea6fe8",
-      "stream": "e3dfa478-9fee-4256-a6ed-3edc9f11baf3",
-      "generation": 1
-    },
-    "a2b1424faddf44452494d80243fa661d6e33f0bc3687ce0097c18388b9f76b24": {
-      "url": null,
-      "bytes": 4382684,
-      "lines": 992,
-      "gzip_bytes": null,
-      "cutId": "a55ee101b5ae64caeeb9111d6b2f3411ba029e2cd9befcfadb03e07a986c170a",
-      "stream": "e3dfa478-9fee-4256-a6ed-3edc9f11baf3",
-      "generation": 1
-    },
-    "be165942b6502ead9776b948f08fded781f6203e2934cf8ea85dab1fe2d627b2": {
-      "url": null,
-      "bytes": 4392875,
-      "lines": 1002,
-      "gzip_bytes": null,
-      "cutId": "70f3bae9e10aef622f89edf945f4d9da3850190886f60037def68f8c66289d0d",
-      "stream": "e3dfa478-9fee-4256-a6ed-3edc9f11baf3",
-      "generation": 1
-    },
-    "3d862b88a19a0303041e607837f82eed65b5f38de3c65dbe81eac18147ccdd1f": {
-      "url": null,
-      "bytes": 4394587,
-      "lines": 1005,
-      "gzip_bytes": null,
-      "cutId": "cc9ef851c6d006499d6084ff341b3d22656f975b7eae78caa1290a4b2a0bf715",
-      "stream": "e3dfa478-9fee-4256-a6ed-3edc9f11baf3",
-      "generation": 1
-    },
-    "1653e514f377886cb570c319f4f4f1091b17b287c16ab15e28d03ba587246abe": {
-      "url": null,
-      "bytes": 4445623,
-      "lines": 1026,
-      "gzip_bytes": null,
-      "cutId": "84be46858bf272bfa9535e88e90f8ec3256a78c716128343afd1322a026374eb",
-      "stream": "e3dfa478-9fee-4256-a6ed-3edc9f11baf3",
-      "generation": 1
-    },
-    "ed2a9fda4f3cfe98afc020756a66535bab017f4a2c197c00bdc028609f484ab7": {
-      "url": null,
-      "bytes": 4490903,
-      "lines": 1042,
-      "gzip_bytes": null,
-      "cutId": "1bb70f57b87a8d00d17403ce634a02de72f1781cd03f3b619d19f72cf1667bba",
       "stream": "e3dfa478-9fee-4256-a6ed-3edc9f11baf3",
       "generation": 1
     }
