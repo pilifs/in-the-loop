@@ -404,7 +404,7 @@ impl FieldEquation {
             Some(c) => c.text_with(&|p| format!("new.{new_root}.{p}"), &|n| format!("new.{n}")),
             None => self.new_side(&format!("new.{new_root}")),
         };
-        format!("old.{old_root}.{} == {new_side}", self.old)
+        same_value(&self.ty, &format!("old.{old_root}.{}", self.old), &new_side)
     }
 
     /// The new side over the object `root`: `root.amount.cents`, or `root.dollars * 100 + root.cents`; a parameter
@@ -2821,7 +2821,7 @@ fn generate_in(class_internal: &str, method: &str, layout: &Layout, ret: &Type, 
                 code.load(Kind::Ref, b);
                 code.op(0xbe); // arraylength
                 code.if_icmp(Cond::Ne, fail);
-                compare_arrays(&mut code, a, b, element, None, index, fail);
+                compare_arrays(&mut code, &mut writer.pool, a, b, element, None, index, fail);
             }
             Type::Object(_) if layout.result.0.is_some() && layout.result.1.is_some() => {
                 // Two records agree when both are null or every component agrees, read from the fields.
@@ -2838,7 +2838,7 @@ fn generate_in(class_internal: &str, method: &str, layout: &Layout, ret: &Type, 
                 for ((name, t), (old_name, _)) in record.components.iter().zip(&previous.components) {
                     let old_field = writer.pool.field_ref(&format!("before/{}", previous.class), old_name, &t.descriptor());
                     let new_field = writer.pool.field_ref(&record.class, name, &t.descriptor());
-                    compare_values(&mut code, t, fail, &|code, side| {
+                    compare_values(&mut code, &mut writer.pool, t, fail, &|code, side| {
                         code.load(Kind::Ref, if side == 0 { a } else { b });
                         code.op_u16(0xb4, if side == 0 { old_field } else { new_field }); // getfield
                     });
@@ -2876,12 +2876,12 @@ fn generate_in(class_internal: &str, method: &str, layout: &Layout, ret: &Type, 
                 code.op_u16(0xb8, equals);
                 code.if_zero(Cond::Eq, fail);
             }
-            _ => compare_values(&mut code, ret, fail, &|code, side| code.load(ret_kind, if side == 0 { a } else { b })),
+            _ => compare_values(&mut code, &mut writer.pool, ret, fail, &|code, side| code.load(ret_kind, if side == 0 { a } else { b })),
         }
         code.bind(arrays);
     }
     for (slot, copy, element) in &copies {
-        compare_arrays(&mut code, *slot, *copy, element, Some(bound), index, fail);
+        compare_arrays(&mut code, &mut writer.pool, *slot, *copy, element, Some(bound), index, fail);
     }
     // Each object made by its constructor, as both versions leave it: its fields compared, followed into the
     // objects they refer to, two locals a level for the pair being compared.
@@ -3060,7 +3060,7 @@ fn compare_fields(code: &mut CodeBuilder, pool: &mut crate::classfile::writer::P
             }
         };
         match (kind, old_kind) {
-            (FieldKind::Value(t), _) => compare_values(code, t, fail, &|code, side| {
+            (FieldKind::Value(t), _) => compare_values(code, pool, t, fail, &|code, side| {
                 code.load(Kind::Ref, if side == 0 { old } else { new });
                 read(code, if side == 0 { old_field } else { new_field });
             }),
@@ -3090,7 +3090,7 @@ fn compare_fields(code: &mut CodeBuilder, pool: &mut crate::classfile::writer::P
                 code.load(Kind::Ref, y);
                 code.op(0xbe); // arraylength
                 code.if_icmp(Cond::Ne, fail);
-                compare_arrays(code, x, y, &element, None, index, fail);
+                compare_arrays(code, pool, x, y, &element, None, index, fail);
                 code.bind(done);
                 used = used.max(scratch + 2);
             }
@@ -3219,7 +3219,7 @@ fn compare_corresponding(code: &mut CodeBuilder, pool: &mut crate::classfile::wr
         code.if_icmp(Cond::Ne, fail);
         code.load(Kind::Int, old_present);
         code.if_zero(Cond::Eq, next);
-        compare_values(code, &ty, fail, &|code, side| code.load(kind_of(&ty), if side == 0 { old_value } else { new_value }));
+        compare_values(code, pool, &ty, fail, &|code, side| code.load(kind_of(&ty), if side == 0 { old_value } else { new_value }));
         code.bind(next);
     }
     // Each output relation for a field (H5's rest): its paths read from both objects, failing where one goes
@@ -3325,39 +3325,44 @@ fn emit_construct(code: &mut CodeBuilder, pool: &mut crate::classfile::writer::P
     code.op_u16(0xb7, init); // invokespecial
 }
 
-/// Emits a jump to `fail` unless the two values `push` loads (`push(code, 0)` the first, `push(code, 1)` the
-/// second, of the primitive type `ty`) are equal, where two NaNs count as equal: the versions agree.
-fn compare_values(code: &mut CodeBuilder, ty: &Type, fail: Label, push: &dyn Fn(&mut CodeBuilder, u8)) {
-    push(code, 0);
-    push(code, 1);
+/// Compare observations as Float.equals and Double.equals do. Canonicalization
+/// identifies NaNs but keeps the two observable signs of zero.
+fn compare_values(code: &mut CodeBuilder, pool: &mut crate::classfile::writer::PoolBuilder, ty: &Type, fail: Label, push: &dyn Fn(&mut CodeBuilder, u8)) {
+    let canonical = match ty {
+        Type::Float => Some(pool.method_ref("java/lang/Float", "floatToIntBits", "(F)I")),
+        Type::Double => Some(pool.method_ref("java/lang/Double", "doubleToLongBits", "(D)J")),
+        _ => None,
+    };
+    for side in [0, 1] {
+        push(code, side);
+        if let Some(method) = canonical {
+            code.op_u16(0xb8, method); // invokestatic
+        }
+    }
     match kind_of(ty) {
-        Kind::Int => code.if_icmp(Cond::Ne, fail),
-        Kind::Long => {
+        Kind::Int | Kind::Float => code.if_icmp(Cond::Ne, fail),
+        Kind::Long | Kind::Double => {
             code.op(0x94); // lcmp
             code.if_zero(Cond::Ne, fail);
-        }
-        Kind::Float | Kind::Double => {
-            let cmp = if kind_of(ty) == Kind::Float { 0x95 } else { 0x97 }; // fcmpl, dcmpl
-            let equal = code.label();
-            code.op(cmp);
-            code.if_zero(Cond::Eq, equal);
-            push(code, 0);
-            push(code, 0);
-            code.op(cmp);
-            code.if_zero(Cond::Eq, fail); // the first is a number, so they differ
-            push(code, 1);
-            push(code, 1);
-            code.op(cmp);
-            code.if_zero(Cond::Eq, fail); // the first is NaN and the second is not
-            code.bind(equal);
         }
         Kind::Ref => unreachable!("compared by Objects.equals"),
     }
 }
 
+/// The Java rendering of the default primitive comparison in compare_values.
+fn same_value(ty: &Type, a: &str, b: &str) -> String {
+    let bits = match ty {
+        Type::Float => "java.lang.Float.floatToIntBits",
+        Type::Double => "java.lang.Double.doubleToLongBits",
+        _ => return format!("{a} == {b}"),
+    };
+    format!("{bits}({a}) == {bits}({b})")
+}
+
 /// Emits a loop over the arrays in `x` and `y` (of `element`s, as long as each other) that jumps to `fail` at the
 /// first index where they differ: up to `bound` indices when given, else up to the length of `x`.
-fn compare_arrays(code: &mut CodeBuilder, x: u16, y: u16, element: &Type, bound: Option<i32>, index: u16, fail: Label) {
+#[allow(clippy::too_many_arguments)]
+fn compare_arrays(code: &mut CodeBuilder, pool: &mut crate::classfile::writer::PoolBuilder, x: u16, y: u16, element: &Type, bound: Option<i32>, index: u16, fail: Label) {
     let loop_ = code.label();
     let done = code.label();
     code.iconst(0);
@@ -3372,7 +3377,7 @@ fn compare_arrays(code: &mut CodeBuilder, x: u16, y: u16, element: &Type, bound:
     code.load(Kind::Ref, x);
     code.op(0xbe); // arraylength
     code.if_icmp(Cond::Ge, done);
-    compare_values(code, element, fail, &|code, side| {
+    compare_values(code, pool, element, fail, &|code, side| {
         code.load(Kind::Ref, if side == 0 { x } else { y });
         code.load(Kind::Int, index);
         code.op(array_load(element));
@@ -3619,12 +3624,11 @@ pub fn source(class_internal: &str, method: &str, layout: &Layout, ret: &Type, u
         s.push_str("        assert ea == eb");
         if !is_void {
             let equal = match ret {
-                Type::Float | Type::Double => "a == b || (a != a && b != b)".to_string(),
                 Type::Array(_) => "java.util.Arrays.equals(a, b)".to_string(),
-                t if t.is_primitive() => "a == b".to_string(),
+                t if t.is_primitive() => same_value(t, "a", "b"),
                 Type::Object(_) if layout.result.0.is_some() && layout.result.1.is_some() => {
                     let (Some(record), Some(previous)) = (&layout.result.0, &layout.result.1) else { unreachable!("checked") };
-                    let components = record.components.iter().zip(&previous.components).map(|((n, _), (o, _))| format!("a.{o} == b.{n}")).collect::<Vec<_>>().join(" && ");
+                    let components = record.components.iter().zip(&previous.components).map(|((n, t), (o, _))| same_value(t, &format!("a.{o}"), &format!("b.{n}"))).collect::<Vec<_>>().join(" && ");
                     format!("(a == null ? b == null : b != null && {components})")
                 }
                 Type::Object(_) if layout.result_equations.is_some() => format!("(a == null ? b == null : b != null && {})", equations_source("a", "b", layout.result_equations.as_deref().unwrap_or_default())),
@@ -3726,7 +3730,7 @@ fn construction_source_of(record: &RecordType, prefix: &str, leaves: &mut dyn It
 /// The Java for two objects satisfying a correspondence's equations, as [`compare_corresponding`] compares them
 /// (a path through null reading as absent is left out, for brevity): `(q_before.cents == q_after.amount.cents)`.
 fn equations_source(old: &str, new: &str, equations: &[FieldEquation]) -> String {
-    let parts: Vec<String> = equations.iter().map(|e| format!("{old}.{} == {}", e.old, e.computed.as_ref().map(|_| format!("({})", e.new_side(new).trim())).unwrap_or_else(|| e.new_side(new)))).collect();
+    let parts: Vec<String> = equations.iter().map(|e| same_value(&e.ty, &format!("{old}.{}", e.old), &e.computed.as_ref().map(|_| format!("({})", e.new_side(new).trim())).unwrap_or_else(|| e.new_side(new)))).collect();
     format!("({})", if parts.is_empty() { "true".to_string() } else { parts.join(" && ") })
 }
 
@@ -3739,8 +3743,7 @@ fn fields_source(old: &str, new: &str, old_fields: &Fields, fields: &Fields) -> 
         .map(|((name, kind), (old_name, old_kind))| {
             let (x, y) = (format!("{old}.{old_name}"), format!("{new}.{name}"));
             match (kind, old_kind) {
-                (FieldKind::Value(Type::Float | Type::Double), _) => format!("({x} == {y} || ({x} != {x} && {y} != {y}))"),
-                (FieldKind::Value(_), _) => format!("{x} == {y}"),
+                (FieldKind::Value(ty), _) => same_value(ty, &x, &y),
                 (FieldKind::Array(_), _) => format!("java.util.Arrays.equals({x}, {y})"),
                 (FieldKind::Object(inner), FieldKind::Object(old_inner)) => format!("({x} == null ? {y} == null : {y} != null && {})", fields_source(&x, &y, old_inner, inner)),
                 (FieldKind::String, FieldKind::String) => format!("({x} == null ? {y} == null : {x}.equals({y}))"),
@@ -5179,8 +5182,12 @@ mod tests {
         assert!(class.method(METHOD, "([I)V").unwrap().code.as_ref().unwrap().bytes.contains(&0xc6), "ifnull on the results");
         let scalar = super::params(&["x".into()], &[Type::Float]);
         let floating = generate("net/example/Maths", "f", &flat(&scalar), &Type::Float, None, 8, None).unwrap();
-        assert!(floating.source.contains("(ea != 0 || a == b || (a != a && b != b))"), "{}", floating.source);
-        assert_eq!(ClassFile::parse(&floating.bytes).unwrap().method(METHOD, "(F)V").unwrap().code.as_ref().unwrap().bytes.iter().filter(|b| **b == 0x95).count(), 3, "three fcmpl");
+        assert!(floating.source.contains("(ea != 0 || java.lang.Float.floatToIntBits(a) == java.lang.Float.floatToIntBits(b))"), "{}", floating.source);
+        let class = ClassFile::parse(&floating.bytes).unwrap();
+        let insns = class.method(METHOD, "(F)V").unwrap().code.as_ref().unwrap().instructions().unwrap();
+        let conversions = insns.iter().filter(|(_, op)| matches!(op, crate::classfile::Insn::InvokeStatic(i)
+            if class.pool.member(*i).unwrap().name == "floatToIntBits"));
+        assert_eq!(conversions.count(), 2);
         assert!(generate("net/example/Utf8", "encodeInto", &flat(&params), &Type::Int, Some("chars.length"), 6, None).unwrap_err().to_string().contains("boolean"));
     }
 }

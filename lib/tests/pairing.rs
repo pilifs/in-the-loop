@@ -852,3 +852,39 @@ fn a_followed_jdk_method_given_an_application_object_leaves_the_code_compared_op
     let o = equivalence::run(&o).unwrap();
     assert!(o.verdict != Verdict::Verified && !o.output.contains("nothing to prove"), "{}", o.output);
 }
+
+/// A caller can observe the sign of zero in a scalar or an array.
+#[test]
+fn equivalence_distinguishes_signed_zeros_but_canonicalizes_nans() {
+    jvmcontract::tool_tier!();
+    let source = r#"package app;
+public class P {
+    public static double zero(int a) { return SIGN0.0; }
+    public static float small(int a) { return SIGN0.0f; }
+    public static double[] array(int a) { return new double[] {SIGN0.0}; }
+    public static float nan(int a) { return Float.intBitsToFloat(PAYLOAD); }
+    public static void main(String[] args) {
+        if (Double.doubleToLongBits(array(0)[0]) != Double.doubleToLongBits(zero(0))) throw new AssertionError();
+        if (!Float.isNaN(nan(0))) throw new AssertionError();
+        System.out.println(Double.doubleToRawLongBits(zero(0)) + " " + Float.floatToRawIntBits(small(0)));
+    }
+}"#;
+    let [old, new] = [("plus", "", "0x7fc00000", "0 0"), ("minus", "-", "0x7fc00001", "-9223372036854775808 -2147483648")]
+        .map(|(dir, sign, nan, want)| {
+            let text = source.replace("SIGN", sign).replace("PAYLOAD", nan);
+            let classes = compile(dir, &[("app/P.java", text)], &[]);
+            let jvm = Command::new("java").arg("-cp").arg(&classes).arg("app.P").output().unwrap();
+            assert!(jvm.status.success(), "{}", String::from_utf8_lossy(&jvm.stderr));
+            assert_eq!(String::from_utf8_lossy(&jvm.stdout).trim(), want);
+            classes
+        });
+    for method in ["zero", "small", "array", "nan"] {
+        let mut o = equivalence::Options::new(&old, &new, &format!("app.P#{method}"));
+        o.engine = Engine::Native;
+        o.jbmc = NO_JBMC.into();
+        o.work = Some(tmp(&format!("zero-{method}")));
+        let answer = equivalence::run(&o).unwrap();
+        let expected = if method == "nan" { Verdict::Verified } else { Verdict::Violation };
+        assert_eq!(answer.verdict, expected, "{method}: {}", answer.output);
+    }
+}

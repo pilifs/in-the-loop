@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-25T16:08:52.431Z",
-  "ended": "2026-12-25T18:35:03.200Z",
-  "duration_seconds": 8771,
+  "ended": "2026-12-25T18:36:20.854Z",
+  "duration_seconds": 8848,
   "stats": {
     "turns": 6,
-    "api_calls": 782,
-    "tool_calls": 1484,
+    "api_calls": 789,
+    "tool_calls": 1498,
     "tool_errors": 27,
     "compactions": 3,
     "peak_context_tokens": 427992,
     "usage": {
-      "input_tokens": 1457776,
-      "output_tokens": 228420,
-      "cache_read_input_tokens": 202781647,
+      "input_tokens": 1462309,
+      "output_tokens": 230269,
+      "cache_read_input_tokens": 204531553,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 774,
-    "Bash": 674,
+    "exec": 781,
+    "Bash": 681,
     "apply_patch": 36
   },
   "files_touched": [
@@ -103,24 +103,24 @@
     {
       "index": 3,
       "started": "2026-12-25T17:59:19.005Z",
-      "ended": "2026-12-25T18:35:03.200Z",
+      "ended": "2026-12-25T18:36:20.854Z",
       "turns": 2,
-      "api_calls": 138,
+      "api_calls": 145,
       "usage": {
-        "input_tokens": 239841,
-        "output_tokens": 41436,
-        "cache_read_input_tokens": 22828160,
+        "input_tokens": 244374,
+        "output_tokens": 43285,
+        "cache_read_input_tokens": 24578066,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 247980
+      "peak_context_tokens": 252444
     }
   ],
   "log": {
-    "sha256": "32036e0cd3882a7ad855a1538c734d611a9e8fdf0f977e343c798004fc6f3bd3",
-    "bytes": 11760908,
-    "lines": 6306,
+    "sha256": "1f4f93ff482fff4c95e29cd832257e1d3adac973d07b698a8fff7e4b3083c100",
+    "bytes": 11807658,
+    "lines": 6363,
     "gzip_bytes": null,
-    "cutId": "27bb2fa720b6c4bb67a1575481b89b536b75d2deca7e23ae836c419fba570093",
+    "cutId": "c333643fb53bf753c2e9709d56fd718a2cf782518fe104b3454a1e542248621e",
     "generation": 1,
     "stream": "01a2adf6-55c3-7362-b931-6886f6752877"
   },
@@ -365,6 +365,14 @@
       "summary": "Leave the JVM default charset out of the fixed charset model",
       "body": "A VM using COMPAT under the C locale can choose US-ASCII. Remove the unconditional UTF-8 body from the model and rebuild its embedded class. Keep explicit standard charsets and the separate observed-startup path intact.\n\nThe direct query and stream reader both changed their answers on JDK 21 and 25. Checked embedded model parity, compilation, quick Python checks, tier lint, links and saved replays. The strict controls follow in the queue.",
       "log_sha256": "32036e0cd3882a7ad855a1538c734d611a9e8fdf0f977e343c798004fc6f3bd3"
+    },
+    {
+      "change_id": "nyytnrwmwqvvrpuzmpzvvvlmunuoslul",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Distinguish signed zero in JVM equivalence harnesses",
+      "body": "Canonicalize floating-point observations before comparing them, including array elements, record components and fields. Keep NaN agreement and leave explicit user result relations alone. Render the same comparison in the Java view.\n\nThe generated harness test checks both conversions in bytecode. Checked the Java witnesses, compilation, harness generation, the Python quick selection, inventory lint, links and saved replays. The paired executions follow in the queue.",
+      "log_sha256": "1f4f93ff482fff4c95e29cd832257e1d3adac973d07b698a8fff7e4b3083c100"
     }
   ],
   "logs": {
@@ -635,6 +643,15 @@
       "lines": 6306,
       "gzip_bytes": null,
       "cutId": "27bb2fa720b6c4bb67a1575481b89b536b75d2deca7e23ae836c419fba570093",
+      "stream": "01a2adf6-55c3-7362-b931-6886f6752877",
+      "generation": 1
+    },
+    "1f4f93ff482fff4c95e29cd832257e1d3adac973d07b698a8fff7e4b3083c100": {
+      "url": null,
+      "bytes": 11807658,
+      "lines": 6363,
+      "gzip_bytes": null,
+      "cutId": "c333643fb53bf753c2e9709d56fd718a2cf782518fe104b3454a1e542248621e",
       "stream": "01a2adf6-55c3-7362-b931-6886f6752877",
       "generation": 1
     }
