@@ -7469,6 +7469,7 @@
     "factory/operational/local_inputs.py",
     "factory/operational/observe.py",
     "factory/services/dark_queue.py",
+    "factory/services/python_limit_start.py",
     "factory/services/rehearse_keeper.py",
     "factory/services/writer_service.py",
     "jobs/attempts.py",
@@ -7497,6 +7498,7 @@
     "verification/experiments/event-driven-commits-hardening/settlement.py",
     "verification/experiments/guided-java-pr-calibration-10/evaluate.py",
     "verification/experiments/java-pr-proof-transfer-20/publish.py",
+    "verification/experiments/older-proofs-again/again.py",
     "verification/experiments/pr-first-attempt-evidence/writer_replay.py",
     "verification/experiments/pr-intake-routing/evaluate.py",
     "verification/experiments/proof-backlog-stages-2-3/collate_backlog23.py",
@@ -11364,19 +11366,20 @@
   },
   {
    "script": "verification/storage/hardening/reader.py",
-   "class": "historical-only tool",
-   "why": "committed jobs ran it, and nothing live names it: it stays where their commands find it",
+   "class": "supported campaign replay",
+   "why": "a test names it, and the default test run runs that test",
    "owner": "storage",
    "jobs": 1,
    "lastJob": "20261209-085920-read-the-six-storage-replay-attempts-bac-8579826205b9",
    "lastJobStatus": "passed",
    "lastWorkedAt": "7409e2c043883dbb025dbc4be05d747dcd7582bf",
    "replayCheck": {
-    "kind": "job",
-    "by": "20261209-085920-read-the-six-storage-replay-attempts-bac-8579826205b9",
-    "at": "7409e2c043883dbb025dbc4be05d747dcd7582bf"
+    "kind": "test",
+    "by": "llm-dlc/tools/test_review_phase.py"
    },
-   "tests": [],
+   "tests": [
+    "llm-dlc/tools/test_review_phase.py"
+   ],
    "code": [],
    "pages": [],
    "pagesCount": 0,
@@ -11812,8 +11815,8 @@
    "shared runner code": 2,
    "compatibility entry point": 1,
    "test": 12,
-   "supported campaign replay": 283,
-   "historical-only tool": 103,
+   "supported campaign replay": 284,
+   "historical-only tool": 102,
    "orphan candidate": 31
   }
  }
