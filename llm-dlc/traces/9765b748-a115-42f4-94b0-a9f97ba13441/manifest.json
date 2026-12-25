@@ -12,24 +12,24 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-25T19:15:54.097Z",
-  "ended": "2026-12-25T22:50:47.637Z",
-  "duration_seconds": 12894,
+  "ended": "2026-12-25T22:57:57.585Z",
+  "duration_seconds": 13323,
   "stats": {
     "turns": 13,
-    "api_calls": 271,
-    "tool_calls": 278,
+    "api_calls": 290,
+    "tool_calls": 297,
     "tool_errors": 3,
     "compactions": 1,
-    "peak_context_tokens": 471824,
+    "peak_context_tokens": 527192,
     "usage": {
-      "input_tokens": 556,
-      "output_tokens": 322564,
-      "cache_read_input_tokens": 71918090,
-      "cache_creation_input_tokens": 863873
+      "input_tokens": 594,
+      "output_tokens": 359938,
+      "cache_read_input_tokens": 81429597,
+      "cache_creation_input_tokens": 919241
     }
   },
   "tools": {
-    "Bash": 260,
+    "Bash": 279,
     "Read": 9,
     "Write": 8,
     "Edit": 1
@@ -61,24 +61,24 @@
     {
       "index": 1,
       "started": "2026-12-25T21:19:47.129Z",
-      "ended": "2026-12-25T22:50:47.637Z",
+      "ended": "2026-12-25T22:57:57.585Z",
       "turns": 5,
-      "api_calls": 127,
+      "api_calls": 146,
       "usage": {
-        "input_tokens": 262,
-        "output_tokens": 166996,
-        "cache_read_input_tokens": 33299128,
-        "cache_creation_input_tokens": 449014
+        "input_tokens": 300,
+        "output_tokens": 204370,
+        "cache_read_input_tokens": 42810635,
+        "cache_creation_input_tokens": 504382
       },
-      "peak_context_tokens": 471824
+      "peak_context_tokens": 527192
     }
   ],
   "log": {
-    "sha256": "31eef9b508f7aeea0bfe40f4c6f8cd7649c35c73263e73c1751736559359e8a6",
-    "bytes": 2327564,
-    "lines": 2114,
+    "sha256": "e55e87afc11787c008178ccec240d0bfac5d81dae9a8e23fe20daf678f92bee0",
+    "bytes": 2479200,
+    "lines": 2250,
     "gzip_bytes": null,
-    "cutId": "8df19b6f4daf9dfcbd52a4d057d200987217403257509b0dc8f7b91d1347bb39",
+    "cutId": "800a7e5e36a5f15f2560e2778ec5e61d410a6a2d9db6d1b04a19848a0c34d1a7",
     "generation": 1,
     "stream": "9765b748-a115-42f4-94b0-a9f97ba13441"
   },
@@ -123,6 +123,14 @@
       "summary": "Ask each older task with the solver of its stored answer",
       "body": "VF-055, round prf-3, the user's decision of 2026-12-25. 128 of the 299 tasks that the recheck asks again were decided with Bitwuzla (126 with JVMCONTRACT_SOLVER=bitwuzla-finite, 2 with bitwuzla-words: rows 310 and 313 to 331). The queued jobs set no solver, and 310's clock-fix-observed is known not to end in 600 seconds without it.\n\nagain.py run now reads the setting from the stored attempt's record of the checker (identities.environment), runs build.py once for each setting among its tasks, removes a setting of its own process for the tasks decided without one, and counts the same verdict from another solver as changed. Each row of the report names both settings. again.py list names the tasks with a setting. The written batch is byte for byte the same, so no row gets new work.\n\nVerified: 13 unit tests in test_again.py, one of them new with made-up receipts; test_costs.py lint; doc_links.py --changed; quick run 3e21b978e32a4152a4af7d79d1348ed5 clean (4 of 4 targets, 200 replays). No slower test ran, no checker ran, no job was submitted.\n\n- Escapes none",
       "log_sha256": "31eef9b508f7aeea0bfe40f4c6f8cd7649c35c73263e73c1751736559359e8a6"
+    },
+    {
+      "change_id": "nnyslytyypokmqlxklkstsrzwlknruny",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Ask the older task answers kept outside the receipts again",
+      "body": "VF-055, round prf-3, part 1 of the extension the user decided on 2026-12-25. Round prf-2 found 71 task answers of 12 examples that only an older checker decided and that no batch asks, because again.py read only receipts/ and a root result.json.\n\nTwelve are receipts kept in a stage folder under records/ or only in a job's results (360's eight -observed tasks, 366's four). stored.json names the file of each, and 'again.py stored NNN' asks them through build.py as 'run' does, with the stored file as the answer to compare with, into results/stored.\n\nThe other 59 were decided by the selector tool (build.py NNN --native-selectors), case by case, 6,684 cases in all. 'again.py selectors NNN' runs the tool once for each revision and compares the claim, revision, entry, guard, assertion, bounds, admitted values, status and every case both results have. A proved task must have proved every admitted value. A refuted one may stop at another counterexample. The new run is moved out of the example into results/selectors, with every case as the checker printed it, and a case without the checker's statistics fails the run.\n\n'again.py outside' writes the batch older-answers-outside-receipts, one job an example, 12 rows, to outside.json. It is not submitted. 'queued' and 'list' show it.\n\nVerified: 15 unit tests in test_again.py, two new, on made-up records; the three existing batches are written byte for byte as before; pipeline.py submit --manifest --dry-run accepts the new batch whole and as a portion with a stand-in revision (nothing written); test_costs.py lint; doc_links.py --changed; quick run f25e0534de834e29b76575bc6850566f clean (6 of 6 targets, 200 replays). No slower test ran, no checker and no selector tool ran, no job was submitted.\n\n- Escapes none",
+      "log_sha256": "e55e87afc11787c008178ccec240d0bfac5d81dae9a8e23fe20daf678f92bee0"
     }
   ],
   "logs": {
@@ -168,6 +176,15 @@
       "lines": 2114,
       "gzip_bytes": null,
       "cutId": "8df19b6f4daf9dfcbd52a4d057d200987217403257509b0dc8f7b91d1347bb39",
+      "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
+      "generation": 1
+    },
+    "e55e87afc11787c008178ccec240d0bfac5d81dae9a8e23fe20daf678f92bee0": {
+      "url": null,
+      "bytes": 2479200,
+      "lines": 2250,
+      "gzip_bytes": null,
+      "cutId": "800a7e5e36a5f15f2560e2778ec5e61d410a6a2d9db6d1b04a19848a0c34d1a7",
       "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
       "generation": 1
     }
