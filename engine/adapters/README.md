@@ -62,8 +62,10 @@ Use a trusted local repository. The jj binary still loads its repository
 settings and may maintain internal caches.
 
 For a secondary checkout or an internal Git store, `jj::workspace` verifies the saved checkout,
-the owner’s repository and existing local config registration, the Git store and the exact root
-in `jj workspace list`. A missing or ambiguous saved parent stops resolution. A linked Git
+the owner’s repository, the Git store and the exact root in `jj workspace list`. A repository
+with a config ID must have its matching local registration. Fresh repositories without an ID
+need no setup. A missing or ambiguous saved parent stops relative resolution. A full object ID
+still works in a merge working copy. A linked Git
 worktree must also appear in Git’s own worktree list. `jj::predecessors` reads only the specified
 object’s direct edges from `jj evolog`, with its operation ID. Both readers ignore the working
 copy, pin the operation selector and refuse project-local jj configuration files.

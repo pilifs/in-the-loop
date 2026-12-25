@@ -1,8 +1,18 @@
 use super::*;
 
+// The shell running Cargo can have umask 0000. Give each synthetic
+// hook target the ordinary permissions required for recording.
+pub(super) fn prepare(repo: &Path) {
+    fs::create_dir_all(repo.join(".git/hooks")).unwrap();
+    for (name, mode) in [(".git", 0o755), (".git/hooks", 0o755), (".git/config", 0o644)] {
+        fs::set_permissions(repo.join(name), fs::Permissions::from_mode(mode)).unwrap();
+    }
+}
+
 pub(super) fn run(m: Machine) {
     fs::set_permissions(m.path(""), fs::Permissions::from_mode(0o700)).unwrap();
     let repo = m.repository("project");
+    prepare(&repo);
     let linked = m.path("linked");
     m.git(&repo, &["worktree", "add", "-q", "--detach", linked.to_str().unwrap()]);
     let hooks = repo.join(".git/hooks");
@@ -13,6 +23,12 @@ pub(super) fn run(m: Machine) {
     m.read(&repo, &["agents", "on"]);
     assert!(!transaction.exists() && !commit.exists() && !rewrite.exists());
 
+    for (name, mode) in [(".git", 0o777), (".git/hooks", 0o777), (".git/config", 0o666)] {
+        fs::set_permissions(repo.join(name), fs::Permissions::from_mode(mode)).unwrap();
+        assert!(!m.itl(&repo, &on).status.success());
+        assert!(!commit.exists() && !rewrite.exists() && !transaction.exists());
+        prepare(&repo);
+    }
     // A configured path can come from outside the repository.
     let custom = m.command(&repo, "itl").env("GIT_CONFIG_COUNT", "1").env("GIT_CONFIG_KEY_0", "core.hooksPath")
         .env("GIT_CONFIG_VALUE_0", "somewhere").args(on).output().unwrap();

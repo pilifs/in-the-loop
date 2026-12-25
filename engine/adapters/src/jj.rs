@@ -27,13 +27,12 @@ pub fn resolve(cwd: &Path, revision: &str) -> io::Result<Commit> {
         ));
     }
     if revision == "@-" {
-        if let Some(ws) = workspace(cwd)? { return git::resolve(&ws.git_dir, &ws.parent); }
+        if let Some(ws) = workspace(cwd)? { return ws.saved(); }
     }
     let root = git::root(cwd)?;
     let repo = root.join(".jj/repo");
     if revision == "@-" && root.join(".git").is_file() && repo.is_file() {
-        let ws = workspace::verified(&root, true)?;
-        return git::resolve(&root, &ws.parent);
+        return workspace::verified(&root, true)?.saved();
     }
     let store = repo.join("store");
     let target = fs::read_to_string(store.join("git_target"))?;

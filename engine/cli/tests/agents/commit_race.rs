@@ -3,6 +3,7 @@ use super::*;
 pub(super) fn run(m: Machine) {
     fs::set_permissions(m.path(""), fs::Permissions::from_mode(0o700)).unwrap();
     let repo = m.repository("race");
+    git_opt::prepare(&repo);
     let base = m.git(&repo, &["rev-parse", "HEAD"]);
     m.read(&repo, &["agents", "git", "on"]);
 

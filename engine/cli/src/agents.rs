@@ -26,7 +26,8 @@ Record the agents that work in this repository: Claude Code, Codex and agy. They
   itl agents git off   Disable Git recording and remove only the hooks itl installed unchanged
 
 Git recording is a separate opt-in. It requires the default hooks directory and vacant hook names.
-The Git and hooks folders must belong to you. Group writes require a private enclosing folder.
+The Git and hooks folders must belong to you. Group writes require a private enclosing
+folder or a verified private primary group with no additional access ACL.
 The hooks run the installed itl by its absolute path. Recorded history survives switching off.
 
 What an agent runs with itl run joins its session, and so does what its programs send to itl events append.

@@ -1,6 +1,6 @@
 //! Resolve from the owner's saved workspace list. The child's pointer
 //! alone cannot select a different repository's private history.
-use crate::git;
+use crate::{git, Commit};
 use std::{
     env, fs::File, io::{self, Error, ErrorKind, Read},
     os::unix::{ffi::OsStrExt, fs::OpenOptionsExt},
@@ -15,14 +15,25 @@ pub struct Workspace {
     /// The owner's common .git directory or jj's private bare Git store.
     pub git_dir: PathBuf,
     pub internal: bool,
-    pub parent: String,
+    width: usize,
+    parent: Option<String>,
 }
 
 impl Workspace {
+    pub(super) fn saved(&self) -> io::Result<Commit> {
+        let id = self.parent.as_deref().ok_or_else(invalid)?;
+        let commit = git::resolve(&self.git_dir, id)?;
+        if commit.id != id { return Err(invalid()); }
+        Ok(commit)
+    }
+
     /// Never interpret a workspace-relative name against the owner's HEAD.
     pub fn revision<'a>(&'a self, rev: &'a str) -> io::Result<&'a str> {
-        if matches!(rev, "HEAD" | "jj:@-") { return Ok(&self.parent); }
-        if rev.len() == self.parent.len() && git::full_id(rev) { return Ok(rev); }
+        if matches!(rev, "HEAD" | "jj:@-") {
+            self.saved()?;
+            return self.parent.as_deref().ok_or_else(invalid);
+        }
+        if rev.len() == self.width && git::full_id(rev) && rev.bytes().any(|b| b != b'0') { return Ok(rev); }
         Err(Error::new(ErrorKind::InvalidInput, "expected jj:@- or a full Git commit ID in this jj workspace"))
     }
 }
@@ -73,30 +84,36 @@ fn output(mut command: Command) -> io::Result<Vec<u8>> {
     Ok(bytes)
 }
 
-fn check_git(at: &Path, common: &Path, bare: bool) -> io::Result<()> {
+fn check_git(at: &Path, common: &Path, bare: bool) -> io::Result<usize> {
     let mut git = git::reader("git", at);
     git.args(["-c", "core.hooksPath=/dev/null", "-c", "core.fsmonitor=false", "-c", "fetch.bundleURI=",
-              "rev-parse", "--path-format=absolute", "--git-common-dir", "--is-bare-repository"]);
+              "rev-parse", "--path-format=absolute", "--git-common-dir", "--is-bare-repository", "--show-object-format"]);
     let answer = output(git)?;
-    let rest = answer.strip_prefix(common.as_os_str().as_bytes());
-    if rest != Some(if bare { b"\ntrue\n".as_slice() } else { b"\nfalse\n" }) { return Err(invalid()); }
-    Ok(())
+    let rest = answer.strip_prefix(common.as_os_str().as_bytes()).ok_or_else(invalid)?;
+    let mode: &[u8] = if bare { b"\ntrue\n" } else { b"\nfalse\n" };
+    match rest.strip_prefix(mode) {
+        Some(b"sha1\n") => Ok(40),
+        Some(b"sha256\n") => Ok(64),
+        _ => Err(invalid()),
+    }
 }
 
-// Run only in a registered repository. Never register one as a side
-// effect of a read, or interpret project-local settings in a new checkout.
+// An existing per-repo config ID needs its local registration. A fresh
+// repository can have neither. Reject project settings in either case.
 fn reader(owner: &Path, root: &Path) -> io::Result<Command> {
     let home = env::var_os("HOME").map(PathBuf::from).filter(|p| p.is_absolute()).ok_or_else(invalid)?;
     let config = env::var_os("XDG_CONFIG_HOME").map(PathBuf::from).filter(|p| p.is_absolute())
         .unwrap_or_else(|| home.join(".config"));
     let repo = owner.join(".jj/repo");
-    let id = text(&repo.join("config-id"))?;
-    if id.len() > 128 || !id.bytes().all(|b| b.is_ascii_hexdigit()) { return Err(invalid()); }
-    let registered = config.join("jj/repos").join(id).join("metadata.binpb");
-    if registered.starts_with(owner) || registered.starts_with(root) || registered.canonicalize()? != registered
-        || !registered.symlink_metadata()?.is_file() || exists(&repo.join("config.toml"))?
-        || exists(&owner.join(".jj/config.toml"))? {
-        return Err(invalid());
+    if exists(&repo.join("config.toml"))? || exists(&owner.join(".jj/config.toml"))? { return Err(invalid()); }
+    if exists(&repo.join("config-id"))? {
+        let id = text(&repo.join("config-id"))?;
+        if id.len() > 128 || !id.bytes().all(|b| b.is_ascii_hexdigit()) { return Err(invalid()); }
+        let registered = config.join("jj/repos").join(id).join("metadata.binpb");
+        if registered.starts_with(owner) || registered.starts_with(root) || registered.canonicalize()? != registered
+            || !registered.symlink_metadata()?.is_file() {
+            return Err(invalid());
+        }
     }
     let mut jj = git::reader("jj", owner);
     jj.env("HOME", home).env("XDG_CONFIG_HOME", config).env("JJ_CONFIG", "")
@@ -104,9 +121,9 @@ fn reader(owner: &Path, root: &Path) -> io::Result<Command> {
     Ok(jj)
 }
 
-// Read the location and committed parents together at one operation.
-// No trust in a child-provided workspace name.
-fn saved_parent(owner: &Path, root: &Path) -> io::Result<String> {
+// Establish unique membership even when the workspace is at the empty
+// root or between merge parents. Only a default lookup needs a parent.
+fn membership(owner: &Path, root: &Path, width: usize) -> io::Result<Option<String>> {
     let mut jj = reader(owner, root)?;
     jj.args(["workspace", "list", "-T", r#"root ++ "\0" ++ target.parents().map(|p| p.commit_id()).join(" ") ++ "\0""#]);
     let list = output(jj)?;
@@ -114,15 +131,16 @@ fn saved_parent(owner: &Path, root: &Path) -> io::Result<String> {
     let mut selected = None;
     while let Some(path) = fields.next() {
         let parents = fields.next().ok_or_else(invalid)?;
-        if path != root.as_os_str().as_bytes() { continue; }
-        let parent = std::str::from_utf8(parents).map_err(|_| invalid())?;
-        if selected.is_some() || !git::full_id(parent) || parent.bytes().all(|b| b == b'0') { return Err(invalid()); }
-        selected = Some(parent.to_owned());
+        if path == root.as_os_str().as_bytes() && selected.replace(parents).is_some() { return Err(invalid()); }
     }
-    selected.ok_or_else(invalid)
+    let parents = std::str::from_utf8(selected.ok_or_else(invalid)?).map_err(|_| invalid())?;
+    if parents.is_empty() { return Ok(None); }
+    if !parents.split(' ').all(|p| p.len() == width && git::full_id(p)) { return Err(invalid()); }
+    let single = !parents.contains(' ') && parents.bytes().any(|b| b != b'0');
+    Ok(single.then(|| parents.to_owned()))
 }
 
-fn store(root: &Path, linked: bool) -> io::Result<(PathBuf, PathBuf, bool)> {
+fn store(root: &Path, linked: bool) -> io::Result<(PathBuf, PathBuf, bool, usize)> {
     if !root.join(".jj").symlink_metadata()?.is_dir()
         || !root.join(".jj/working_copy").symlink_metadata()?.is_dir()
         || !root.join(".jj/working_copy/checkout").symlink_metadata()?.is_file() {
@@ -136,27 +154,27 @@ fn store(root: &Path, linked: bool) -> io::Result<(PathBuf, PathBuf, bool)> {
     if !store.symlink_metadata()?.is_dir() { return Err(invalid()); }
     let git_dir = target(&store.join("git_target"))?;
     let internal = git_dir == store.join("git");
-    if internal {
+    let width = if internal {
         if linked || exists(&owner.join(".git"))? { return Err(invalid()); }
-        check_git(&git_dir, &git_dir, true)?;
+        check_git(&git_dir, &git_dir, true)?
     } else {
         if git_dir != owner.join(".git") || git::root(owner)? != owner { return Err(invalid()); }
-        check_git(owner, &git_dir, false)?;
+        let width = check_git(owner, &git_dir, false)?;
         if linked {
             if !root.join(".git").symlink_metadata()?.is_file() || !git::worktrees(owner)?.iter().any(|at| at == root) {
                 return Err(invalid());
             }
-            check_git(root, &git_dir, false)?;
+            if check_git(root, &git_dir, false)? != width { return Err(invalid()); }
         }
-    }
-    Ok((owner.to_owned(), git_dir, internal))
+        width
+    };
+    Ok((owner.to_owned(), git_dir, internal, width))
 }
 
 pub(super) fn verified(root: &Path, linked: bool) -> io::Result<Workspace> {
-    let (owner, git_dir, internal) = store(root, linked)?;
-    let parent = saved_parent(&owner, root)?;
-    if git::resolve(&git_dir, &parent)?.id != parent { return Err(invalid()); }
-    Ok(Workspace { root: root.to_owned(), owner, git_dir, parent, internal })
+    let (owner, git_dir, internal, width) = store(root, linked)?;
+    let parent = membership(&owner, root, width)?;
+    Ok(Workspace { root: root.to_owned(), owner, git_dir, parent, internal, width })
 }
 
 /// Find a jj workspace lacking its own .git. An ordinary Git worktree
@@ -177,8 +195,9 @@ pub fn predecessors(cwd: &Path, oid: &str) -> io::Result<Option<(String, Vec<Str
     let root = cwd.canonicalize()?;
     if !exists(&root.join(".jj/repo"))? { return Ok(None); }
     if !git::full_id(oid) { return Err(invalid()); }
-    let (owner, git_dir, _) = store(&root, root.join(".git").is_file())?;
-    if owner != root { saved_parent(&owner, &root)?; }
+    let (owner, git_dir, _, width) = store(&root, root.join(".git").is_file())?;
+    if oid.len() != width { return Err(invalid()); }
+    if owner != root { let _ = membership(&owner, &root, width)?; }
     if git::resolve(&git_dir, oid)?.id != oid { return Err(invalid()); }
     let mut jj = reader(&owner, &root)?;
     jj.args(["evolog", "-r", oid, "-n", "1", "--no-graph", "-T",

@@ -18,6 +18,23 @@ fn owner(m: &Machine, root: &Path, target: &str, id: &str) {
     fs::write(config.join("metadata.binpb"), "registered").unwrap();
 }
 
+fn fake_jj(m: &Machine) {
+    m.script("jj", r#"#!/bin/sh
+set -eu
+case "$PWD" in "${HOME%/}/project"|"${HOME%/}/internal") ;; *) exit 1;; esac
+[ "$JJ_CONFIG" = "" ]
+[ "$1 $2 $3 $4 $5 $6" = "--no-pager --quiet --color never --ignore-working-copy --at-operation=@" ]
+shift 6
+case "$1" in
+workspace) [ "$2 $3" = "list -T" ]; cat "$HOME/list";;
+evolog) [ "$2" = "-r" ]; [ "$4 $5 $6 $7" = "-n 1 --no-graph -T" ]
+    if [ "$3" = "$(cat "$HOME/revision")" ]; then cat "$HOME/evolution"
+    else printf '%s %s ' "$3" "$(cat "$HOME/op")"; fi;;
+*) exit 2;;
+esac
+"#);
+}
+
 pub(super) fn run(m: Machine) {
     use collaboration::{Pair, REVIEWER, WORKER};
     let p = Pair::new(&m);
@@ -44,20 +61,7 @@ pub(super) fn run(m: Machine) {
         checkout(at);
         fs::write(at.join(".jj/repo"), "../../project/.jj/repo\n").unwrap();
     }
-    m.script("jj", r#"#!/bin/sh
-set -eu
-case "$PWD" in "${HOME%/}/project"|"${HOME%/}/internal") ;; *) exit 1;; esac
-[ "$JJ_CONFIG" = "" ]
-[ "$1 $2 $3 $4 $5 $6" = "--no-pager --quiet --color never --ignore-working-copy --at-operation=@" ]
-shift 6
-case "$1" in
-workspace) [ "$2 $3" = "list -T" ]; cat "$HOME/list";;
-evolog) [ "$2" = "-r" ]; [ "$4 $5 $6 $7" = "-n 1 --no-graph -T" ]
-    if [ "$3" = "$(cat "$HOME/revision")" ]; then cat "$HOME/evolution"
-    else printf '%s %s ' "$3" "$(cat "$HOME/op")"; fi;;
-*) exit 2;;
-esac
-"#);
+    fake_jj(&m);
     let list = |root: &Path, parents: &str| format!("{}\0{parents}\0", root.display());
     let saved = list(&child, &new) + &list(&linked, &new);
     let operation = "b".repeat(128);
@@ -126,4 +130,52 @@ esac
     let saved = m.path("pinned-bare");
     fs::write(&saved, facts.to_string()).unwrap();
     assert_eq!(m.json(&internal, &["why", id.trim(), "--as-of", saved.to_str().unwrap()]),facts);
+}
+
+// A new repository can have no config-id yet. Its registered workspace
+// can be a valid place to ask about a commit without having a unique @-.
+pub(super) fn explicit(m: Machine) {
+    let repo = m.repository("project");
+    let child = m.path("side");
+    let linked = m.path("linked");
+    m.git(&repo, &["worktree", "add", "-q", "--detach", linked.to_str().unwrap()]);
+    checkout(&repo);
+    let local = repo.join(".jj/repo");
+    fs::create_dir_all(local.join("store")).unwrap();
+    fs::write(local.join("store/git_target"), "../../../.git").unwrap();
+    for at in [&child, &linked] {
+        checkout(at);
+        fs::write(at.join(".jj/repo"), "../../project/.jj/repo").unwrap();
+    }
+    fake_jj(&m);
+    let old = m.git(&repo, &["rev-parse", "HEAD"]).trim().to_owned();
+    let new = m.git(&repo, &["-c","user.name=A","-c","user.email=a@example.invalid",
+        "commit-tree","HEAD^{tree}","-m","rewritten"]).trim().to_owned();
+    let operation = "a".repeat(128);
+    fs::write(m.path("revision"), &new).unwrap();
+    fs::write(m.path("evolution"), format!("{new} {operation} {old}")).unwrap();
+    let list = |parents: &str| fs::write(m.path("list"), format!(
+        "{}\0{parents}\0{}\0{parents}\0", child.display(), linked.display())).unwrap();
+    list(&new);
+    let answer = m.json(&child, &["why", "--json=v2"]);
+    assert_eq!(answer["commit"], new);
+    assert_eq!(answer["predecessors"], json!([{"commit":old, "basis":"jj-evolog", "operation":operation}]));
+    let saved = m.path("answer");
+    fs::write(&saved, answer.to_string()).unwrap();
+    for parents in [format!("{old} {new}"), "0".repeat(40), String::new(), "f".repeat(40)] {
+        list(&parents);
+        for rev in ["HEAD", "jj:@-"] {
+            assert!(!m.itl(&child, &["why", rev, "--json=v2"]).status.success());
+        }
+        assert_eq!(m.json(&child, &["why", &new, "--json=v2"]), answer);
+        assert_eq!(m.json(&child, &["why", &new, "--as-of", saved.to_str().unwrap()]), answer);
+        assert_eq!(m.json(&linked, &["why", &new, "--json=v2"])["predecessors"], answer["predecessors"]);
+    }
+    assert!(!m.itl(&child, &["why", &"f".repeat(64), "--json=v2"]).status.success());
+    list(&format!("{old} malformed"));
+    assert!(!m.itl(&child, &["why", &new, "--json=v2"]).status.success());
+    list(&new);
+    assert!(!local.join("config-id").exists());
+    fs::write(local.join("config.toml"), "[aliases]").unwrap();
+    assert!(!m.itl(&child, &["why", &new, "--json=v2"]).status.success());
 }

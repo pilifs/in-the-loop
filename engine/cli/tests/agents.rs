@@ -2126,3 +2126,10 @@ fn provenance_requires_an_authorized_writer_line_replacement() {
     if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
     line_move::run(machine());
 }
+
+#[cfg(feature = "jj")]
+#[test]
+fn provenance_uses_full_ids_in_fresh_and_merge_jj_workspaces() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    noncolocated::explicit(machine());
+}

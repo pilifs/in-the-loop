@@ -25,7 +25,7 @@ fn session(root: &Path, journal: &str, client: &str, id: Id) -> bool {
         .is_some_and(|owner| owner.name == client)
 }
 
-pub(super) fn explain(root: &Path, commit: &Oid, object: &mut Value, origins: &mut Vec<Value>,
+pub(super) fn explain(root: &Path, commit: &Oid, object: Option<&mut Value>, origins: &mut Vec<Value>,
     predecessors: &mut Vec<Value>, records: Vec<Seen>, tools: bool,
     covered: impl Fn(&str, &str) -> bool) -> Vec<&'static str> {
     let mut gaps = vec![];
@@ -45,6 +45,9 @@ pub(super) fn explain(root: &Path, commit: &Oid, object: &mut Value, origins: &m
                 predecessors.push(row);
             }
             Observation::Commit { operation, tree, parents, caller, .. } => {
+                // A pruned target still has its journaled rewrite edges.
+                // Only attribute a maker against the actual Git object.
+                let Some(object) = object.as_deref() else { continue; };
                 if object["tree"] != json!(tree) || object["parents"] != json!(parents) {
                     gaps.push("object-mismatch");
                     continue;
@@ -82,7 +85,7 @@ pub(super) fn explain(root: &Path, commit: &Oid, object: &mut Value, origins: &m
             }
         }
     }
-    object["observations"] = observations.into();
+    if let Some(object) = object { object["observations"] = observations.into(); }
     gaps
 }
 

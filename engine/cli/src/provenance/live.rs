@@ -311,12 +311,10 @@ fn live(at: &Location, tools: bool) -> Result<Value> {
     let mut origins = writer.into_iter().flat_map(|r| r.origins).map(serde_json::to_value)
         .collect::<std::result::Result<Vec<_>,_>>()?;
     let mut predecessors = Vec::new();
-    if let Some(object) = &mut git {
-        let records = std::mem::take(&mut found.git);
-        let result = native::explain(root, &commit, object, &mut origins, &mut predecessors, records, tools,
-            |stream, head| covered(root, &pins, stream, head));
-        for gap in result { found.gap("git", "", gap); }
-    }
+    let records = std::mem::take(&mut found.git);
+    let result = native::explain(root, &commit, git.as_mut(), &mut origins, &mut predecessors, records, tools,
+        |stream, head| covered(root, &pins, stream, head));
+    for gap in result { found.gap("git", "", gap); }
     match native::replacements(root, &commit, pins.descriptor.as_deref(), &mut predecessors) {
         Ok(pin) => pins.control = pin,
         Err(_) => found.behind("rewrite", "", "writer-mapping-unavailable"),

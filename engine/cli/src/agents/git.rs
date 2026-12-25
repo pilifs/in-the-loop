@@ -1,5 +1,6 @@
 //! Ordinary Git recording is opt-in per user and Git store. The private
 //! manifest binds each hook to both its contents and its original inode.
+mod ownership;
 use crate::Result;
 use itl_engine::journal::sha256_hex;
 use itl_local::{agents::checkout, fresh, provenance};
@@ -20,11 +21,7 @@ fn uid() -> Result<u32> { Ok(fs::metadata("/proc/self")?.uid()) }
 // hooks folder, including when a concurrent edit replaces the directory.
 fn directory(at: &Path) -> Result<File> {
     let dir = File::options().read(true).custom_flags(libc::O_DIRECTORY | libc::O_NOFOLLOW).open(at)?;
-    let meta = dir.metadata()?;
-    let owner = uid()?;
-    let enclosed = || fs::read_link(path(&dir)).is_ok_and(|real| real.ancestors().skip(1).any(|p|
-        p.symlink_metadata().is_ok_and(|m| m.is_dir() && m.uid() == owner && m.mode() & 0o077 == 0)));
-    if meta.uid() != owner || meta.mode() & 0o002 != 0 || meta.mode() & 0o020 != 0 && !enclosed() {
+    if !ownership::safe(&dir)? {
         return Err("unsafe Git directory ownership or write permissions".into());
     }
     Ok(dir)
@@ -66,11 +63,13 @@ fn owner(root: &Path) -> Result<PathBuf> {
 fn defaults(root: &Path, git: &Path) -> Result<()> {
     directory(git)?;
     for name in ["config", "config.worktree"] {
-        match git.join(name).symlink_metadata() {
-            Ok(meta) if !meta.is_file() || meta.uid() != uid()? || meta.mode() & 0o002 != 0 =>
-                return Err("unsafe Git configuration file".into()),
-            Err(e) if e.kind() != ErrorKind::NotFound => return Err(e.into()),
-            _ => (),
+        let config = File::options().read(true).custom_flags(libc::O_NOFOLLOW | libc::O_NONBLOCK).open(git.join(name));
+        let file = match config {
+            Err(e) if e.kind() == ErrorKind::NotFound => continue,
+            other => other?,
+        };
+        if !file.metadata()?.is_file() || !ownership::safe(&file)? {
+            return Err("unsafe Git configuration file".into());
         }
     }
     let program = owner(root)?;

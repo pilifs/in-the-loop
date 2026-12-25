@@ -340,7 +340,9 @@ itl agents git off
 
 This opt-in covers the common Git directory and linked worktrees for this user. The installed
 `itl` must be on PATH outside the checkout. The default hooks directory and Git directory must
-belong to the user. Group writes require a private enclosing folder. A custom hooks path,
+belong to the user. World-writable directories and Git config files are refused. Group writes
+require a private enclosing folder or a verified private primary group with no access ACL.
+Only local membership files are checked. A custom hooks path,
 configured hook for these events or occupied hook name prevents setup. `itl agents` reports status.
 `itl agents off` disables both kinds of recording. Either off command preserves history and
 leaves edited or replaced Git hooks in place. `ITL_HOOKS=off` excludes a command.
@@ -361,12 +363,14 @@ Each `predecessors` entry gives an earlier commit and the evidence for that dire
 Git's `post-rewrite` supplies amend and rebase pairs, including multiple inputs to a squash.
 A registered jj repository can supply a `jj-evolog` operation. A verified writer replacement
 supplies a `writer-line` record. Ask about the earlier ID separately for its maker, turns
-and review. A review covers only its recorded range. No rewrite extends that range.
+and review. The recorded edge remains visible if Git prunes an
+intermediate object. Its unavailable tree and unconfirmed maker stay out of the answer.
+A review covers only its recorded range. No rewrite extends that range.
 
 In a registered jj workspace without its own `.git`, these optional views and `--origins`
 resolve the default or `jj:@-` to the single saved parent. You can also give a full commit ID.
-The [workspace check](../adapters/README.md#local-history) verifies the owner, workspace registration
-and Git store. A shared store uses the owner's recorded evidence. A jj internal bare store
+A merge or root working copy requires the full ID. The [workspace check](../adapters/README.md#local-history)
+verifies the owner, workspace registration and Git store. Fresh repositories need no config ID. A shared store uses the owner's recorded evidence. A jj internal bare store
 has no worktree streams to discover. Unsaved edits remain untouched. A linked Git worktree
 keeps its own HEAD.
 

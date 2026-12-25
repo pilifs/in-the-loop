@@ -7,6 +7,7 @@ pub(super) fn run(m: Machine) {
     fs::set_permissions(m.path(""), fs::Permissions::from_mode(0o700)).unwrap();
     let p = Pair::new(&m);
     let repo = &p.repo;
+    git_opt::prepare(repo);
     let head = || m.git(repo, &["rev-parse", "HEAD"]).trim().to_owned();
     let before = p.why(&p.base);
     assert_eq!(before["git"]["parents"], json!([]));
@@ -67,6 +68,7 @@ pub(super) fn run(m: Machine) {
     git(&["reset","--hard","-q",&new]);
     git(&["rebase","--onto",&branch,&p.base]);
     let rebased = head();
+    let amend_edges = result["predecessors"].clone();
     let result = p.why(&rebased);
     assert_eq!(result["predecessors"][0]["action"],"rebase");
     assert_eq!(result["predecessors"][0]["commit"],new);
@@ -83,4 +85,16 @@ pub(super) fn run(m: Machine) {
     assert_eq!(ordinary["git"]["parents"],json!([branch]));
     for field in ["maker","review","predecessor"] { assert_eq!(ordinary["coverage"][field],"not on record"); }
     assert!(ordinary["predecessors"].as_array().unwrap().is_empty());
+
+    // Remove only the unreachable intermediate object in this fixture.
+    // Its recorded predecessor still explains the next step of the chain.
+    fs::remove_file(repo.join(".git/objects").join(&new[..2]).join(&new[2..])).unwrap();
+    let pruned = p.why(&new);
+    assert!(pruned["git"].is_null());
+    assert_eq!(pruned["predecessors"], amend_edges);
+    assert_eq!(pruned["coverage"]["predecessor"],"recorded");
+    assert_eq!(pruned["origins"],json!([]));
+    assert!(p.text(&new).contains(&format!("Predecessor  {old}  ·  amend")));
+    fs::write(&saved, pruned.to_string()).unwrap();
+    assert_eq!(m.json(repo, &["why",&new,"--as-of",saved.to_str().unwrap()]),pruned);
 }
