@@ -86,7 +86,7 @@ After manual compaction it checks that the next prompt carries the summary.
 A second compaction with no turn in between is refused before it starts.
 
 Each attempt emits the usual progress stream and a single closing result.
-The adapter leaves usage and cost unknown. `thread --session ID` prints an
+The adapter reports [the turn's own usage and cost](#usage-and-cost). `thread --session ID` prints an
 opaque handle. `exists --client CLIENT --session ID` checks the local binding
 and private checkpoint without launching a client. Dispatch also verifies the
 build, instructions and native history under lock.
@@ -106,7 +106,7 @@ python3 "$adapter" transcript --client "$client" --session "$session" --cut 1
 
 Both commands work without the client or release archive. The first checks
 the latest capture and the second checks just the chosen prefix. They print
-counts, digests and the checkpoint's phase. They never print the conversation,
+counts, costs, digests and the checkpoint's phase. They never print the conversation,
 native session ID, file path or compaction summary. A changed binding, missing
 prefix or mismatched hash stops the read. An incomplete later write cannot
 change the answer for an earlier checkpoint.
@@ -178,10 +178,57 @@ ignored. A change inside it prevents capture. A retry reuses verified
 segments. Reopening an older checkpoint preserves the most recent one.
 
 A refusal names its reason. While a worker is finishing a turn, the latest
-checkpoint can need reconciliation for a moment. Ask again. If a compaction
-failed, or a turn failed before its shell command started, the latest one is
-incomplete. Name an earlier checkpoint with `--cut`. A turn that failed later
-keeps the part up to its running command.
+checkpoint can need reconciliation for a moment. Ask again. On an error or
+cancellation, a verified terminal snapshot adds a `failed` or `cancelled`
+checkpoint. It keeps the observed work, including nonzero shell results,
+partial replies, diagnostics and usage. An OpenCode command counts as failed
+too when a signal ended it, its process was lost or it moved to the
+background. This leaves the binding pending.
+It cannot stand in for a successful result or authorize a second attempt.
+If the client disappears before a matching snapshot can be verified, the
+last running checkpoint is still partial. For a failed request with no new
+records, name an earlier checkpoint with `--cut`.
+
+### Usage and cost
+
+The `transcript` answer has `turn` for the request ending at this checkpoint
+and `totals` for all work through it. A running checkpoint describes partial
+work. Never add snapshots together. The adapter's closing result gives
+only the current attempt's `usage` and `turn_cost_usd`. As with Codex, the
+compatibility field `total_cost_usd` repeats that turn amount.
+
+Fresh input, cache reads and cache writes are separate. Output includes
+reasoning. OpenCode supplies reasoning separately and Pi already includes it
+in output. An absent counter stays unknown. A completely empty set of zero
+counters can be the client's initial placeholder. Individual zero counters
+in an otherwise populated record are taken as recorded. A client can fill
+in a zero without saying whether its provider sent one.
+When a total is unknown, `known_usage` still shows the subtotal for each
+available counter. `incomplete_steps` counts records missing input, cache
+or output counts. `steps_without_usage` counts those with no counters at all.
+
+* OpenCode records a tool step before its counters settle. The result adds
+  usage to that same call. A compaction has its own counters. When the server
+  supplies session totals the reader checks them separately. Title or
+  generation requests can leave no corresponding message. The reader reports
+  discrepancies in `issues` and never assigns a residual to a turn.
+  For older recordings the private reader can recover omitted counts from
+  the saved 2.6.7 database only when the ordered messages and parts reproduce
+  the bound digest. No server or release archive is needed.
+* Pi counts the whole file, including abandoned branches, retries, tool
+  usage, branch and compaction summaries and standalone usage entries.
+  An edit or a retained message adds no usage. A summary can aggregate more
+  than one model request. The count of `steps` describes usage records.
+  Neither reader admits copied history from a fork as new work.
+
+Each record separates `reported_cost_usd` from the estimate calculated
+with [the existing prices](../../llm-dlc/pricing.json). Pi flags a provider
+amount explicitly. Its catalog amounts and OpenCode's unclassified amounts
+are shown separately from any confirmed price. The turn amount uses the
+provider total when confirmed for every step, otherwise a complete list-price
+estimate. `fixture/local` has no list price. Unknown amounts stay null,
+even when the fixture client reports zero. `unpriced_calls` counts missing
+estimates. A missing cache lifetime prevents an estimate when the rates differ.
 
 ### An interrupted attempt
 

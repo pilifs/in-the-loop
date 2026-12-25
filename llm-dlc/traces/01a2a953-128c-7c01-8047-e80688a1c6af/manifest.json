@@ -382,6 +382,22 @@
       "log_sha256": "6fb98ad8cd475fdc1fff062b0c7ac1f973f42386ee7389c0dd32db7b0da16191"
     },
     {
+      "change_id": "sxtostvrrmrkkkrkuzzvpzrynsqrnvyz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Count OpenCode and Pi usage once per private model step",
+      "body": "Keep native counters on verified private records and settle a running OpenCode call on its result. Measure the attempt and full history separately from retained context. Expose unknown counters and separate client amounts from list prices. For older OpenCode checkpoints require the stored message digest before recovering missing counters.\n\nReplayed all 18 available checkpoints of three saved fixtures offline through the private store and metrics. OpenCode matched 14000 input and 700 output, Pi 16000 and 800, and interrupted Pi 8000 and 400. Compared 105 synthetic Claude, Codex and agy metric documents and events with the base byte for byte. Quick run 7cf1576eedb940c395aa64233e5cf7d2 passed 1836 tests and 192 replays. Lint and guide links passed. No real clients or slow tests ran.",
+      "log_sha256": "750c56e5660d74f693f7f0cfb12b14add04764e4e8688f6a210b9d2d1418ff97"
+    },
+    {
+      "change_id": "wzuwtrozuxypskluvrmyzqlxlrmmpozr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep verified failed and cancelled OpenCode and Pi turns",
+      "body": "Record terminal evidence from a matching session, delivery and tool after a provider error, cancellation or nonzero exit. Preserve tool output, redacted diagnostics and usage while leaving the attempt pending. Keep known subtotals when another step has missing counts. Include the scripted stream fix from review.\n\nQuick run cd8e104a052a4df59c50427031d5e109 passed 1829 tests and 192 replays. Checked the three saved runs at 18 checkpoints offline, including earlier partial cuts and metrics. Compared 105 synthetic Claude, Codex and agy sessions with the base. Lint and guide links passed. No real programs or slow tests ran.",
+      "log_sha256": "2fca1f65edfe8acf161b27c9a24710a8fa5da16f5d9721b8b2dc25f7d5fc8ec2"
+    },
+    {
       "change_id": "nwnuxxqrpplwynwklwoxxuzxuwpozqnl",
       "commit_id": null,
       "immutable": false,
@@ -400,12 +416,30 @@
       "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
       "generation": 1
     },
+    "057038e24748a8faf7597b647617c8ffe97c75a82a66ec2c3bdb94b94142e7f6": {
+      "bytes": 14328450,
+      "lines": 8728,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "2f7dd12fd4289e574e53b43e73015eb36a604fc272302b08139a0e6cf3d6c27f",
+      "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
+      "generation": 1
+    },
     "0c3795a3a9a5e8ddc68944d55cbdac7b40c04a0a9692e7e5c032ef81d61492e2": {
       "bytes": 4081242,
       "lines": 3390,
       "gzip_bytes": null,
       "url": null,
       "cutId": "489109c17b27f6b0c4c79fd1399c28db32a98dbd8b1b04584f3276d8babd28ec",
+      "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
+      "generation": 1
+    },
+    "2fca1f65edfe8acf161b27c9a24710a8fa5da16f5d9721b8b2dc25f7d5fc8ec2": {
+      "bytes": 13702222,
+      "lines": 8434,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "1a9fbc3178eed5a2de461fe0e7c305d57335b9f5ff8f54aca711c7ba2cb4be92",
       "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
       "generation": 1
     },
@@ -469,6 +503,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "154c1717eee0b7cda8d9ebfebb3aa2f730b3c8ea7f941fbaf176c12b9bbdab32",
+      "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
+      "generation": 1
+    },
+    "750c56e5660d74f693f7f0cfb12b14add04764e4e8688f6a210b9d2d1418ff97": {
+      "bytes": 13061616,
+      "lines": 8099,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "1719811024110dabafaf94a1bcc26880d2a696fe57bf8c6644e94241e7006a3b",
       "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
       "generation": 1
     },
@@ -640,15 +683,6 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "ac3333a06ddf347ad7010cfc93efc9a8c06497f1bbdccb7e4c51ff583e2d794a",
-      "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
-      "generation": 1
-    },
-    "057038e24748a8faf7597b647617c8ffe97c75a82a66ec2c3bdb94b94142e7f6": {
-      "url": null,
-      "bytes": 14328450,
-      "lines": 8728,
-      "gzip_bytes": null,
-      "cutId": "2f7dd12fd4289e574e53b43e73015eb36a604fc272302b08139a0e6cf3d6c27f",
       "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
       "generation": 1
     }

@@ -6,6 +6,7 @@ import secrets
 import subprocess
 import sys
 import threading
+import time
 from datetime import datetime, timezone
 from http.client import HTTPConnection
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -20,6 +21,13 @@ from factory.clients.continuity import require
 from factory.clients.managed_worker import CHECK
 from cache_files import atomic_write
 from factory.clients.trial_transport import COMMAND, LAB, MODEL, TREE, isolated
+
+
+STOP = threading.Event()  # the harness asked to cancel the turn at work
+
+
+class Interrupted(Exception):
+    """The command was stopped before it ended."""
 
 
 BUILT_INS = [dict(id=n, name=n.title(), path=f"skill://{n}/SKILL.md", content=f"Bundled {n} instructions.",
@@ -60,17 +68,49 @@ def model(messages):
     conn.request("POST", "/v1/chat/completions", json.dumps(body))
     response = conn.getresponse()
     require(response.status == 200, "provider rejected the request")
-    delta = json.loads(response.readline().removeprefix(b"data: "))["choices"][0]["delta"]
-    response.read()
+    # A blank line follows each event. The first chunk has the message and the last one the usage.
+    first, last = [json.loads(line.removeprefix(b"data: ")) for line in response if line.startswith(b"data: {")]
     conn.close()
-    return delta
+    return dict(first["choices"][0]["delta"], usage=last["usage"])
+
+
+def opencode_counts(reply):
+    if "usage" not in reply:
+        return {}
+    u = reply["usage"]
+    return dict(tokens=dict(input=u["prompt_tokens"], output=u["completion_tokens"], reasoning=0,
+                            cache=dict(read=0, write=0)), cost=0)
+
+
+def session_tokens(history):
+    """The real server also keeps the sum on the session itself."""
+    steps = [m["tokens"] for m in history if "tokens" in m]
+    return dict(**{k: sum(t[k] for t in steps) for k in ("input", "output", "reasoning")},
+                cache={k: sum(t["cache"][k] for t in steps) for k in ("read", "write")})
+
+
+def pi_counts(*replies):
+    def tokens(key):
+        return sum(r["usage"][key] for r in replies)
+    return dict(input=tokens("prompt_tokens"), output=tokens("completion_tokens"), totalTokens=tokens("total_tokens"),
+                reasoning=0, cacheRead=0, cacheWrite=0, cost=dict(total=0, totalFromProvider=False))
 
 
 def shell(args, **identity):
     command = CHECK if os.environ.get("ITL_FIXTURE_MODE") == "inspect" else COMMAND
     require(args["command"] == command, "invalid fixture command")
     env = dict(os.environ, **identity)
-    result = subprocess.check_output(["/bin/sh", "-c", command], text=True, env=env, timeout=18)
+    limit = time.monotonic() + 18
+    with subprocess.Popen(["/bin/sh", "-c", command], text=True, env=env, stdout=subprocess.PIPE) as child:
+        while True:
+            try:
+                result, _ = child.communicate(timeout=.02)
+                break
+            except subprocess.TimeoutExpired:
+                if STOP.is_set() or time.monotonic() > limit:
+                    child.kill()
+                    raise Interrupted from None
+    require(child.returncode == 0, "fixture command failed")
     return dict(role="tool", content=result)
 
 
@@ -90,11 +130,13 @@ def pi_summary(entries):
     if last >= 0:
         messages.insert(0, next(e["message"] for e in entries if e["id"] == entries[last]["firstKeptEntryId"]))
     turn = max(i for i, m in enumerate(messages) if m["role"] == "user")
-    history = "No prior history."
+    replies = []
     if turn:
-        history = model([dict(role="user", content="<conversation>\n" + json.dumps(messages[:turn]) + "\n</conversation>")])["content"]
-    start = model([dict(role="user", content="# Conversation\n" + json.dumps(messages[turn:-1]) + "\n\n# Instructions\n")])["content"]
-    return history + "\n\n---\n\n**Turn Context (split turn):**\n\n" + start
+        replies.append(model([dict(role="user", content="<conversation>\n" + json.dumps(messages[:turn]) + "\n</conversation>")]))
+    history = replies[0]["content"] if turn else "No prior history."
+    replies.append(model([dict(role="user", content="# Conversation\n" + json.dumps(messages[turn:-1]) + "\n\n# Instructions\n")]))
+    return dict(summary=history + "\n\n---\n\n**Turn Context (split turn):**\n\n" + replies[-1]["content"],
+                usage=pi_counts(*replies))
 
 
 def pi():
@@ -137,20 +179,35 @@ def pi():
             tool, = response["tool_calls"]
             args = json.loads(tool["function"]["arguments"])
             call = dict(type="toolCall", id=tool["id"], name="bash", arguments=args)
-            assistant = dict(**base, content=[call], stopReason="toolUse")
+            assistant = dict(**base, content=[call], stopReason="toolUse", usage=pi_counts(response))
             add("message", message=assistant)
             say("message_end", message=assistant)
             say("tool_execution_start", toolName="bash", toolCallId=call["id"], args=args)
-            output = shell(args, PI_SESSION_ID=header["id"], PI_SESSION_FILE=str(file))
+            try:
+                output = shell(args, PI_SESSION_ID=header["id"], PI_SESSION_FILE=str(file))
+            except Interrupted:
+                # The next model request then ends at once, with the usage that every reply starts from.
+                add("message", message=dict(role="toolResult", toolCallId=call["id"], isError=True,
+                                            content=[dict(type="text", text="Command aborted")]))
+                say("tool_execution_end", toolCallId=call["id"], isError=True)
+                unused = dict(input=0, output=0, cacheRead=0, cacheWrite=0, totalTokens=0, cost=dict(total=0))
+                assistant = dict(**base, content=[], stopReason="aborted", errorMessage="Request was aborted", usage=unused)
+                add("message", message=assistant)
+                say("message_end", message=assistant)
+                say("agent_end")
+                say("agent_settled", aborted=True)
+                return
             add("message", message=dict(output, role="toolResult", toolCallId=call["id"], isError=False))
             say("tool_execution_end", toolCallId=call["id"], isError=False)
             response = model(messages+[output])
-        assistant = dict(**base, content=[dict(type="text", text=response["content"])], stopReason="stop")
+        assistant = dict(**base, content=[dict(type="text", text=response["content"])], stopReason="stop",
+                         usage=pi_counts(response))
         add("message", message=assistant)
         say("message_end", message=assistant)
         say("agent_end")
         say("agent_settled", aborted=False)
 
+    working = None
     for line in sys.stdin.buffer:
         command = json.loads(line)
         kind = command["type"]
@@ -169,7 +226,7 @@ def pi():
             if not compactable(entries):
                 say("response", id=command["id"], command=kind, success=False, error="Already compacted")
                 continue
-            data = dict(summary=pi_summary(entries))
+            data = pi_summary(entries)
             system = next(e["message"] for e in reversed(entries)
                           if e["type"] == "message" and e["message"]["role"] == "system")
             add("compaction", firstKeptEntryId=entries[-1]["id"], systemMessage=system, **data)
@@ -177,11 +234,15 @@ def pi():
             data = dict(disposition="started")
         elif kind in ("clear_queue", "abort_retry", "abort"):
             data = {}
+            if kind == "abort" and working:  # answered once the turn has settled
+                STOP.set()
+                working.join()
         else:
             raise ValueError("unexpected command")
         say("response", id=command["id"], command=kind, success=True, data=data)
         if kind == "prompt":
-            threading.Thread(target=turn, args=(command["message"],), daemon=True).start()
+            working = threading.Thread(target=turn, args=(command["message"],), daemon=True)
+            working.start()
 
 
 STORE = LAB / "profile/session.json"
@@ -244,14 +305,23 @@ def execute(request, compact):
     info["time"]["busy"] = started
     session["inbox"] = []
     messages, keep = opencode_context(history, compact)
+
+    def settle(outcome):
+        history.append(dict(id=mid+"i", type="idle", outcome=outcome, time=dict(created=started+4)))
+        info["time"]["idle"] = started+4
+        info["tokens"] = session_tokens(history)
+        info["outcome"] = outcome
+        save(session)
+
     if compact:
         messages.append(dict(role="user", content="Summarize the conversation using this format.\n## Work State"))
         row = dict(id=mid, type="compaction", reason="manual", time=dict(created=started), status="running", summary="")
         history.append(row)
         save(session)
-        summary = model(messages)["content"]
+        answer = model(messages)
+        summary = answer["content"]
         require("## Work State" in summary.splitlines(), "invalid fixture summary format")
-        row.update(status="completed", summary=summary, model=info["model"])
+        row.update(status="completed", summary=summary, model=info["model"], **opencode_counts(answer))
         if keep is not None:
             row["metadata"] = dict(keepID=keep)
     else:
@@ -268,19 +338,24 @@ def execute(request, compact):
                         time=dict(created=started))
             history.append(step)
             save(session)
-            output = shell(args, OPENCODE_SESSION_ID=info["id"])
+            try:
+                output = shell(args, OPENCODE_SESSION_ID=info["id"])
+            except Interrupted:
+                # The model had finished this step, so its usage is known.
+                state.update(status="error", metadata=dict(interrupted=True, truncated=False),
+                             error=dict(type="tool.execution", message="Command interrupted by the user (shell ID: sh_fixture)."))
+                step.update(finish="error", error=dict(type="aborted", message="Step interrupted"),
+                            time=dict(created=started, completed=started+1), **opencode_counts(answer))
+                return settle("interrupted")
             state.update(status="completed", content=[dict(type="text", text=output["content"])],
                          metadata=dict(status="completed", exit=0))
             save(session)  # the tool can settle before the model step does
-            step.update(finish="tool-calls", time=dict(created=started, completed=started+1))
+            step.update(finish="tool-calls", time=dict(created=started, completed=started+1), **opencode_counts(answer))
             answer = model(messages+[output])
         history.append(dict(id=mid+"b", type="assistant", agent="build", model=info["model"],
                             content=[dict(type="text", text=answer["content"])], finish="stop",
-                            time=dict(created=started+2, completed=started+3)))
-    history.append(dict(id=mid+"i", type="idle", outcome="succeeded", time=dict(created=started+4)))
-    info["time"]["idle"] = started+4
-    info["outcome"] = "succeeded"
-    save(session)
+                            time=dict(created=started+2, completed=started+3), **opencode_counts(answer)))
+    settle("succeeded")
 
 
 class Server(BaseHTTPRequestHandler):
@@ -350,6 +425,7 @@ class Server(BaseHTTPRequestHandler):
     def do_POST(self):
         require(not Server.starting, "request before the server was ready")
         if self.path == "/api/session/ses_fixture/interrupt?resume=false":
+            STOP.set()
             self.send_response(204)
             return self.end_headers()
         body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))

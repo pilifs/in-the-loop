@@ -26,7 +26,8 @@ SOURCES = (
     "llm-dlc/tools/opencode_transcript.py", "llm-dlc/tools/pi_transcript.py",
     *("factory/clients/" + name + ".py" for name in (
         "__init__", "managed_worker", "offline_policy", "continuity", "harness_standin",
-        "pi_client", "opencode_client", "opencode_messages", "trial_transport", "offline_transcript", "transcript_rows")),
+        "pi_client", "opencode_client", "opencode_messages", "trial_transport", "offline_transcript", "transcript_rows",
+        "offline_usage")),
 )
 
 

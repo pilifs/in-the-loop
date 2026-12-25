@@ -140,7 +140,11 @@ class Provider(BaseHTTPRequestHandler):
 
     def write_reply(self, body, stage, message, finish):
         base = dict(id="chatcmpl-" + stage, created=1800000000, model="local")
-        usage = dict(prompt_tokens=2000, completion_tokens=100, total_tokens=2100)
+        # A lost tool step must not cancel out a duplicate final step in an accounting check.
+        index = ("first", "result", "compact", "resume").index(stage) + 1
+        if stage == "compact" and len(self.server.calls) > 1 and self.server.calls[-2] == "compact":
+            index += 1
+        usage = dict(prompt_tokens=2000 + index, completion_tokens=100 + index, total_tokens=2100 + 2 * index)
         self.send_response(200)
         if body.get("stream"):
             self.send_header("Content-Type", "text/event-stream")

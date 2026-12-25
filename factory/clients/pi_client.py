@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 
 from factory.base.problem import Problem
-from factory.clients.continuity import Observation, require
+from factory.clients.continuity import ClientFailure, Observation, failed_request, require
 from cache_files import sha256
 
 
@@ -77,6 +77,7 @@ def check_header(header, native, cwd):
     require(isinstance(header, dict) and header.get("type") == "session" and header.get("version") == 3
             and header.get("id") == native["id"] and header.get("timestamp") and header.get("cwd") == str(cwd),
             "wrong Pi header")
+    require(not header.get("parentSession"), "cannot separate copied Pi fork usage")
 
 
 def entry_link(entry, parents, *, encode=lambda value: value):
@@ -98,7 +99,18 @@ def lineage(parents, leaf):
     return branch
 
 
-def observe(entries, pending, events):
+def pi_failure(row):
+    """Use a structured response when available. Pi can also supply just errorMessage."""
+    error = row.get("error")
+    detail = error if isinstance(error, dict) else {}
+    for source in (detail, row):
+        for key in ("status", "statusCode"):
+            if type(source.get(key)) is int:
+                failed_request(dict(status=source[key]))
+    failed_request(detail.get("message") or row.get("errorMessage") or error)
+
+
+def observe(entries, pending, events, *, on_failure=None):
     """Reconcile a lost response only with *new* entries and the matching live boundary."""
     # Pi saves its system prompt, and any later change to it, ahead of the prompt that first uses it.
     messages = [e["message"] for e in entries if e["type"] == "message" and e["message"]["role"] != "system"]
@@ -120,8 +132,8 @@ def observe(entries, pending, events):
         content = content[0]["text"]
     require(sha256(content.encode()) == pending["promptSha256"], "wrong Pi prompt")
     assistants = [m for m in messages if m["role"] == "assistant"]
-    require(assistants and all(m.get("provider") == "fixture" and m.get("model") == "local"
-                               for m in assistants), "unexpected Pi assistant")
+    require(all(m.get("provider") == "fixture" and m.get("model") == "local"
+                for m in assistants), "unexpected Pi assistant")
     calls = [c for m in assistants for c in m["content"] if c["type"] == "toolCall"]
     starts = [e for e in events if e["type"] == "tool_execution_start"]
     results = [m for m in messages if m["role"] == "toolResult"]
@@ -133,14 +145,32 @@ def observe(entries, pending, events):
         require(call and starts[0]["toolCallId"] == call and starts[0]["toolName"] == calls[0]["name"] == "bash"
                 and starts[0]["args"] == calls[0]["arguments"], "unmatched Pi tool")
         if results:
-            require(results[0]["toolCallId"] == call and results[0].get("isError") is False, "failed Pi tool")
+            require(results[0]["toolCallId"] == call and type(results[0].get("isError")) is bool, "unmatched Pi result")
     settled = [e for e in events if e["type"] == "agent_settled"]
     if not settled:
+        require(assistants and not any(r["isError"] for r in results), "failed Pi tool")
         return Observation(call, bool(results), command=command)
-    require(len(settled) == 1 and settled[0].get("aborted") is False, "Pi aborted or settled twice")
+    require(len(settled) == 1 and type(settled[0].get("aborted")) is bool, "ambiguous Pi settlement")
+    if settled[0]["aborted"]:
+        if on_failure:
+            on_failure("cancelled")
+        raise ClientFailure("error_cancelled", "Pi execution aborted")
+    require(assistants, "unexpected Pi assistant")
     last = assistants[-1]
     ends = [e["message"] for e in events if e["type"] == "message_end" and e["message"]["role"] == "assistant"]
-    require(ends and ends[-1] == last == messages[-1] and last.get("stopReason") == "stop",
-            "Pi has no matching final reply")
+    if any(r["isError"] for r in results):
+        if on_failure:
+            on_failure("failed")
+        raise ClientFailure("error_provider", "failed Pi tool")
+    require(ends and ends[-1] == last == messages[-1], "Pi has no matching final reply")
+    if last.get("stopReason") != "stop":
+        cancelled = last.get("stopReason") == "aborted"
+        if on_failure:
+            on_failure("cancelled" if cancelled else "failed")
+        if cancelled:
+            raise ClientFailure("error_cancelled", "Pi execution aborted")
+        if last.get("stopReason") == "error":
+            pi_failure(last)
+        raise ClientFailure("error_no_result", "Pi has no matching final reply")
     text = "".join(part["text"] for part in last["content"] if part["type"] == "text")
     return Observation(call, bool(results), text, command=command)

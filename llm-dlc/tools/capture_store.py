@@ -126,6 +126,12 @@ class ProviderPrefix:
                             replacement=trace_cut.visible(row["replacement"]))
             if isinstance(row.get("error"), str):
                 item["error"] = row["error"]
+            if row.get("subtype") in ("failure", "cancelled"):
+                item["subtype"] = row["subtype"]
+            if "usageKind" in row:
+                item.update({k: row[k] for k in ("usageKind", "usageModel", "usageFor", "usage") if k in row})
+                if row.get("subtype") == "usage":
+                    item["subtype"] = "usage"
 
 
 class CaptureStore:

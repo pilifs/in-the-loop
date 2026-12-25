@@ -357,6 +357,22 @@
       "log_sha256": "aaa6cb06169bc321368b4675f88c56ddce99ad3b967bd06bba28635e6e377d9c"
     },
     {
+      "change_id": "lnpltmkzlnllyrtnnvprxtmyvwxsslxy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Let the scripted clients read the usage that the provider streams",
+      "body": "Since the previous commit both scripted clients took the usage from the second line of a streamed reply. That line is the blank separator between two events, so every scripted worker turn ended in a timeout. No quick test starts such a worker. They now read the data lines, and a quick test feeds them what the scripted provider writes.\n\nThe scripted OpenCode also keeps the sum of tokens on its session, as the real server does. The reader's comparison with that total now runs with a worker too.\n\nChecked with scripted workers for both clients: four turns each with captures beside them, and a worker killed in its second turn. The turns add up to the session totals. Quick run cb29dfce1be3454baf7b5f82561e6983 passed with 192 replays, lint and guide links passed. The slower tests and the real programs did not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "f6d672b8245d288adc33e669bfe99bf918878288aee491d1c62b4490c2a1eeca"
+    },
+    {
+      "change_id": "ntsrrxkpssuozxompkpxqkzlrylysvxp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep OpenCode turns whose command ended without an exit code",
+      "body": "A command that a signal ended, whose process was lost or that moved to the background has no exit code in OpenCode 2.6.7. Such a turn was refused before its evidence was kept, so the trace stopped at the start of the command. It now gets a failed checkpoint with everything that followed, and the first two are marked as errors.\n\nThe scripted clients now settle as cancelled when the harness asks them to stop, with the records that the pinned releases write. Before, no worker process ever reached that path.\n\nChecked with 18 failure forms from the pinned sources, and with scripted workers that were cancelled, cancelled as a background job and killed in the middle of a command. The totals of the three saved real runs are unchanged. Quick run 4c7e7c23b7114907a12e80f8a602cef3 passed 1,843 tests and 192 replays over the series, lint and guide links passed. The slower tests and the real programs did not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "82063f5112c8359d9b81a06326e2e741c23b62f4c88b498c7a601c35bc3461ca"
+    },
+    {
       "change_id": "lutlxxzsztwmxlzskvylkmyososqmnmp",
       "commit_id": null,
       "immutable": false,
@@ -390,6 +406,15 @@
     }
   ],
   "logs": {
+    "04a66393d734a89c4c95beddc9992f043249fb5640058ba49d82ae6823a33f5a": {
+      "bytes": 5782700,
+      "lines": 5035,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "9396e2ca3231492525728a4c5bb3ab3ff06c18ec3bc1f2b2eaa1f09c6b5100fb",
+      "stream": "76a8c58f-df10-4c50-83a0-5f793297776b",
+      "generation": 1
+    },
     "1105adc3884db19d2738317792a64bf8e50298d8d3e70a681ff4d6017106592a": {
       "bytes": 1855186,
       "lines": 1822,
@@ -414,6 +439,24 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "151c491bb34c7595ed3451ecfc113585739b5bf1675506e893d19700e61742c6",
+      "stream": "76a8c58f-df10-4c50-83a0-5f793297776b",
+      "generation": 1
+    },
+    "2119d1ef2626634e97ddc435a6e0f092cd554a38fe0423a4d25352cb34357e06": {
+      "bytes": 5845103,
+      "lines": 5089,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "6ff71ce7be3ad4c7b99c921d8e634f6988f94ab218f9fd23a55230f7b47cb768",
+      "stream": "76a8c58f-df10-4c50-83a0-5f793297776b",
+      "generation": 1
+    },
+    "23f4c45d5f171a8cca021e661d03fef6cf8f95a7dbc3fb123b74d19a3c85689b": {
+      "bytes": 5459864,
+      "lines": 4790,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "8f5a5db866936fbf4343eb30ae2bb7a0fdcbb13bb919c2e1022fcc2421c42b1b",
       "stream": "76a8c58f-df10-4c50-83a0-5f793297776b",
       "generation": 1
     },
@@ -495,6 +538,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "a79fa8bd634e97d9e3672970ac6acfc4bdedb8284ebf4635e521865fbb46d22d",
+      "stream": "76a8c58f-df10-4c50-83a0-5f793297776b",
+      "generation": 1
+    },
+    "82063f5112c8359d9b81a06326e2e741c23b62f4c88b498c7a601c35bc3461ca": {
+      "bytes": 5709107,
+      "lines": 4939,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "b67f45b8e93f88889a8a8f84af340389785b08b18a3f94bc3c53ff98e798bc7c",
       "stream": "76a8c58f-df10-4c50-83a0-5f793297776b",
       "generation": 1
     },
@@ -588,39 +640,21 @@
       "stream": "76a8c58f-df10-4c50-83a0-5f793297776b",
       "generation": 1
     },
+    "f6d672b8245d288adc33e669bfe99bf918878288aee491d1c62b4490c2a1eeca": {
+      "bytes": 5361861,
+      "lines": 4718,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "d7b93430825c8be6e7e6e061d769035ae29802819af023bcb839694ba2380f8e",
+      "stream": "76a8c58f-df10-4c50-83a0-5f793297776b",
+      "generation": 1
+    },
     "ffe124f967f3b53a386c09ce1bd8e78014bf4b1efbd21a6e2d83cca2f2b3d02f": {
       "bytes": 3548098,
       "lines": 3161,
       "gzip_bytes": null,
       "url": null,
       "cutId": "bda0432ed81783bef410ec300bed05a2fd16dedd274433c918da02e9aa1d6bd5",
-      "stream": "76a8c58f-df10-4c50-83a0-5f793297776b",
-      "generation": 1
-    },
-    "23f4c45d5f171a8cca021e661d03fef6cf8f95a7dbc3fb123b74d19a3c85689b": {
-      "url": null,
-      "bytes": 5459864,
-      "lines": 4790,
-      "gzip_bytes": null,
-      "cutId": "8f5a5db866936fbf4343eb30ae2bb7a0fdcbb13bb919c2e1022fcc2421c42b1b",
-      "stream": "76a8c58f-df10-4c50-83a0-5f793297776b",
-      "generation": 1
-    },
-    "04a66393d734a89c4c95beddc9992f043249fb5640058ba49d82ae6823a33f5a": {
-      "url": null,
-      "bytes": 5782700,
-      "lines": 5035,
-      "gzip_bytes": null,
-      "cutId": "9396e2ca3231492525728a4c5bb3ab3ff06c18ec3bc1f2b2eaa1f09c6b5100fb",
-      "stream": "76a8c58f-df10-4c50-83a0-5f793297776b",
-      "generation": 1
-    },
-    "2119d1ef2626634e97ddc435a6e0f092cd554a38fe0423a4d25352cb34357e06": {
-      "url": null,
-      "bytes": 5845103,
-      "lines": 5089,
-      "gzip_bytes": null,
-      "cutId": "6ff71ce7be3ad4c7b99c921d8e634f6988f94ab218f9fd23a55230f7b47cb768",
       "stream": "76a8c58f-df10-4c50-83a0-5f793297776b",
       "generation": 1
     }
