@@ -1175,6 +1175,14 @@
       "summary": "Repeat nothing but times in the stop line of run show",
       "body": "The line about a stop repeated whatever stood in place of a time in a damaged record, and it needed every field. It now shows a time only if it is one, and says so if it isn't known whether the agent was told. la-r found it.\n\nVerified with made-up records. The quick tests pass in run 3535a3a6615d40498eacb2afbb191831.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "5ef6e3d1899c2d36879fc8e8ec37a1fdbfb75000ef3a4382e8b45d93a12388a2"
+    },
+    {
+      "change_id": "qrwwusvwmznpurxxzmuzoqmwwzpyyvzw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Compare transfer times as the UTC times they are",
+      "body": "The report on transfers counts how many requests held a slot at the same moment. It read their UTC times as local time. In a zone with summer time, two writes an hour apart counted as simultaneous in spring, and a real overlap was missed in autumn. It now compares the times as they are written. Two requests of which one ends in the very microsecond in which the other begins no longer count as simultaneous, which rounding could cause in every zone.\n\nVerified with made-up rows in UTC and by New York's rule, written out so that no time zone data is needed. The old and the new code agree on 3,000 random sets in UTC. The new test fails on the old code. The quick tests and replays pass in run 3535a3a6615d40498eacb2afbb191831. The slower tests that the selection left out haven't run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "5ef6e3d1899c2d36879fc8e8ec37a1fdbfb75000ef3a4382e8b45d93a12388a2"
     }
   ],
   "logs": {

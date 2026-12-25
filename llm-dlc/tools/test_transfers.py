@@ -93,6 +93,29 @@ class TheBudget(Case):
         self.assertEqual(admitted.record["ms"], admitted.record["held_ms"])
         self.assertGreaterEqual(admitted.record["held_ms"], 10)
 
+    def test_the_peak_is_the_same_in_every_time_zone(self):
+        write = lambda at, held=None, **more: {"at": f"{at}Z", "write": True, **({} if held is None else {"held_ms": held}), **more}
+        spring, autumn = "2026-03-08T{}:15:00.000000", "2026-11-01T{}:15:00.000000"
+        slack = transfers.EARLIER_SLACK_MS
+        cases = (([write(spring.format("02"), 1000), write(spring.format("03"), 1000)], 1),  # read as local times these are the same moment
+                 ([write(spring.format("02"), 3_600_001), write(spring.format("03"), 1000)], 2),
+                 ([write(autumn.format("01"), 3_600_001), write(autumn.format("02"), 1000)], 2),  # and these are two hours apart
+                 ([write(autumn.format("01"), 3_600_000), write(autumn.format("02"), 1000)], 1),
+                 # One ends as the next begins, to the microsecond in which the times are written.
+                 ([write("2026-03-08T03:15:00.002000", 1.1), write("2026-03-08T03:15:00.003100", 1.1)], 1),
+                 ([write("2026-03-08T03:15:00.002000", 1.1), write("2026-03-08T03:15:00.003099", 1.1)], 2),
+                 # A line from before the slot was measured.
+                 ([write(spring.format("02"), ms=1000 + slack), write("2026-03-08T02:15:01.000000", ms=1000)], 1),
+                 ([write(spring.format("02"), ms=1001 + slack), write("2026-03-08T02:15:01.000000", ms=1000)], 2),
+                 ([], 0))
+        self.addCleanup(time.tzset)  # after the environment is back
+        # Written out as a rule, so it needs no time zone data. New York and Toronto follow it.
+        for zone in ("UTC0", "EST5EDT,M3.2.0/2,M11.1.0/2"):
+            with mock.patch.dict(os.environ, TZ=zone, TZDIR=str(self.dir / "none")):
+                time.tzset()
+                for rows, most in cases:
+                    self.assertEqual((transfers.peak(rows), transfers.peak(rows, only_writes=True)), (most, most), (zone, rows))
+
     def test_a_large_request_leaves_a_slot_of_each_kind_to_the_small_ones(self):
         budget, large = transfers.Budget(), 2 << 20
         held = [budget.admit("made-up", "PUT", write=True, size=large)]
