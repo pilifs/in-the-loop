@@ -394,9 +394,9 @@ class PrivateCache(unittest.TestCase):
             self.assertEqual(view.call_count, 3)
 
     def test_a_deadline_counts_from_the_moment_of_reading_while_the_list_holds(self):
-        def said(age, state="observed", reasons=(), **fields):
+        def said(age, state="observed", reasons=(), observedAt=100.4, **fields):
             row = {"key": "k", "id": "writer/metrics/k", "owner": "maintenance", "state": "leased", "reason": "lease active", "dueAt": 130.4, **fields}
-            doc = {"state": state, "observedAt": 100.4, "ageSeconds": age, "reasons": list(reasons), "sources": {}, "omitted": {}, "items": [row]}
+            doc = {"state": state, "observedAt": observedAt, "ageSeconds": age, "reasons": list(reasons), "sources": {}, "omitted": {}, "items": [row]}
             before = json.dumps(doc)
             text = upcoming.human(doc)
             self.assertEqual(json.dumps(doc), before)
@@ -411,7 +411,10 @@ class PrivateCache(unittest.TestCase):
             self.assertEqual(said(age, "stale", [why]), "lease active")
         self.assertEqual(said(20, reason="retry backoff", dueAt=3700.4), "retry backoff · in 3580s")
         self.assertEqual(said(20, reason="a long reason " * 6), ("a long reason " * 6)[:55 - len(" · in 10s")] + " · in 10s")
-        self.assertEqual(said(29, dueAt=129.9), "lease active · in 1s")
+        self.assertEqual((said(29, dueAt=129.9), said(20, dueAt=131.3)), ("lease active · in 1s", "lease active · in 10s"))
+        for part in range(200):    # times as they are today, where adding seconds is not exact
+            at = 1766683000 + part * 0.00517
+            self.assertEqual(said(20, dueAt=at + 30, observedAt=at), "lease active · in 10s")
         self.assertEqual([said(20, dueAt=due) for due in (None, 0, 90, 120.4)], ["lease active"] * 4)
         for more, shown in (({"nextStep": "domain"}, "domain"), ({"dependency": "alpha", "nextStep": "domain"}, "alpha"),
                             ({"batchCounts": {"passed": 2}, "dependency": "alpha"}, "2 passed")):

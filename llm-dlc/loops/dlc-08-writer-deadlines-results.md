@@ -11,15 +11,17 @@ A lease that runs out 30 seconds after the snapshot, read at different times.
 | --- | --- | --- |
 | 0 s | `lease active · in 30s` | `lease active · in 30s` |
 | 20 s | `lease active · in 30s` | `lease active · in 10s` |
-| 20 s, and the queue has changed | `STALE`, with `in 30s` | `STALE`, without a time |
+| 20 s, and the list is stale for another reason | `STALE`, with `in 30s` | `STALE`, without a time |
 | 30 s and 31 s | `STALE`, with `in 30s` | `STALE`, without a time |
 | Any, with a reason of 50 characters | The number is cut off: `· in` | The reason is shortened, the number stays |
 
 ## How it works
 
 - `human` in `factory/briefs/writer_upcoming.py` takes one moment for all rows: the time of the snapshot plus the age that
-  `read` has measured already. That age is in whole seconds, so the time shown can be up to a second too long.
-- A stale list shows no time in any row and keeps its line `STALE · verify before acting`. A deadline that has passed always
+  `read` has measured already. Both the age and the time shown are rounded down to whole seconds, so the time can be off by
+  up to a second either way. In the last second it says `in 1s`.
+- What makes a list stale is unchanged. A source that can't change the listed rows doesn't, so a list of deliveries keeps
+  its times when only the queue moves. A stale list shows no time in any row and keeps its line `STALE · verify before acting`. A deadline that has passed always
   makes the list stale. The list doesn't say that the work ran.
 - An incomplete list still shows the time, beside its line `INCOMPLETE · verify before acting`.
 - What a row says first is unchanged: the counts of a batch, then a dependency, then the next step, then the time.
@@ -30,8 +32,9 @@ A lease that runs out 30 seconds after the snapshot, read at different times.
 `test_a_deadline_counts_from_the_moment_of_reading_while_the_list_holds` covers all states of a list, a retry, long reasons,
 missing and past deadlines and the order above. `test_reading_a_lease_later_shows_less_time_and_changes_nothing` reads one real
 snapshot of a throwaway writer at 0, 20, 30 and 31 seconds: the rows and the file stay the same, and nothing asks for a refresh.
-Both fail against the earlier code. The second takes 0.3 seconds, so the quick run leaves it out. It was run by name.
-The quick tests and the replays passed. The other slower tests have not run on this change.
+Both fail against the earlier code. The first quick run included both. The second took 0.6 seconds there, so later quick runs
+leave it out. It has not run since the time is rounded down, which the first test covers.
+The quick tests and the replays passed. The slower tests have not run on this change.
 
 A snapshot belongs to the exact code that wrote it. After this change lands, the list says `Unknown` until the integration service
 runs the new code and writes the next snapshot, as after every change to this file.

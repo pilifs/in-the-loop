@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:55:45.394Z",
-  "ended": "2026-12-25T17:33:04.031Z",
-  "duration_seconds": 207439,
+  "ended": "2026-12-25T17:35:20.316Z",
+  "duration_seconds": 207575,
   "stats": {
     "turns": 53,
-    "api_calls": 1240,
-    "tool_calls": 1749,
+    "api_calls": 1243,
+    "tool_calls": 1754,
     "tool_errors": 16,
     "compactions": 13,
     "peak_context_tokens": 566512,
     "usage": {
-      "input_tokens": 2602,
-      "output_tokens": 2215306,
-      "cache_read_input_tokens": 411350492,
-      "cache_creation_input_tokens": 7192645
+      "input_tokens": 2608,
+      "output_tokens": 2223579,
+      "cache_read_input_tokens": 412469053,
+      "cache_creation_input_tokens": 7204688
     }
   },
   "tools": {
-    "Bash": 1677,
+    "Bash": 1682,
     "SendMessage": 17,
     "Agent": 14,
     "Write": 12,
@@ -239,24 +239,24 @@
     {
       "index": 13,
       "started": "2026-12-25T15:07:47.374Z",
-      "ended": "2026-12-25T17:33:04.031Z",
+      "ended": "2026-12-25T17:35:20.316Z",
       "turns": 5,
-      "api_calls": 77,
+      "api_calls": 80,
       "usage": {
-        "input_tokens": 162,
-        "output_tokens": 115249,
-        "cache_read_input_tokens": 15710192,
-        "cache_creation_input_tokens": 347600
+        "input_tokens": 168,
+        "output_tokens": 123522,
+        "cache_read_input_tokens": 16828753,
+        "cache_creation_input_tokens": 359643
       },
-      "peak_context_tokens": 369151
+      "peak_context_tokens": 381194
     }
   ],
   "log": {
-    "sha256": "155cf494ae6310ad162c485cda1a464c06ddbd8e6e21255018011e47875d0f5d",
-    "bytes": 16607970,
-    "lines": 13762,
+    "sha256": "ec8344c69a0fa232e4037a42e90e98d248570c2615a731996b136882344a5e3b",
+    "bytes": 16645480,
+    "lines": 13805,
     "gzip_bytes": null,
-    "cutId": "84051ce87e6b777eedbadf23e3b3f6587e4931168965832ca09a36170f66c481",
+    "cutId": "7a959ea61ec303c19402783bfddeb6d162723baeb567cedc4dce717e4d6fb3c4",
     "generation": 1,
     "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420"
   },
@@ -1532,6 +1532,14 @@
       "summary": "Show the time left when the list of upcoming work is read",
       "body": "writer upcoming reads a snapshot that can be up to two minutes old. A lease or retry was counted from the moment of the snapshot, so 20 seconds later it still said in 30s, also in a stale list. A long reason cut the number off.\n\nThe time now counts from the moment of reading, one moment for all rows. A stale list shows none and still says to verify before acting. The reason is shortened before the time is. The snapshot, the JSON answer, the exit status and the refresh are unchanged.\n\nTwo new tests fail against the earlier code. Quick tests and replays passed. The second new test takes 0.3 s and ran by name, no other slower test did. Details are in llm-dlc/loops/dlc-08-writer-deadlines-results.md.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "155cf494ae6310ad162c485cda1a464c06ddbd8e6e21255018011e47875d0f5d"
+    },
+    {
+      "change_id": "qtxkokxtrlluqyylwvtrxsuzvtkmulvk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Round the time left down in the list of upcoming work",
+      "body": "The age of a snapshot is rounded down to whole seconds, and the time left was then rounded to the nearest one. Together they could show almost 1.5 seconds too much. The time is now rounded down as well, so it is off by a second at most.\n\nThe results pages of both tasks now say exactly which slower test ran, and that a list is stale only when something changed that can touch its rows. Both points came from the review. Quick tests and replays passed, no slower test ran for this commit.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "ec8344c69a0fa232e4037a42e90e98d248570c2615a731996b136882344a5e3b"
     }
   ],
   "logs": {
@@ -2576,6 +2584,15 @@
       "lines": 13762,
       "gzip_bytes": null,
       "cutId": "84051ce87e6b777eedbadf23e3b3f6587e4931168965832ca09a36170f66c481",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "ec8344c69a0fa232e4037a42e90e98d248570c2615a731996b136882344a5e3b": {
+      "url": null,
+      "bytes": 16645480,
+      "lines": 13805,
+      "gzip_bytes": null,
+      "cutId": "7a959ea61ec303c19402783bfddeb6d162723baeb567cedc4dce717e4d6fb3c4",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     }

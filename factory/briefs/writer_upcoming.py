@@ -642,7 +642,8 @@ def human(doc, *, inspect=False):
             elif row.get("nextStep"):
                 reason += " · " + row["nextStep"]
             elif doc["state"] != "stale" and (row.get("dueAt") or 0) > read_at:    # a stale list promises nothing
-                left = f" · in {max(1, round(row['dueAt'] - read_at))}s"
+                # Rounded down: the age is too. The thousandth keeps a sum of two times from falling just short of a second.
+                left = f" · in {max(1, int(row['dueAt'] - read_at + 0.001))}s"
             lines.append(f"{row['key']}  {row['owner'][:12]:12}  {row['state'][:10]:10}  {shown[:27]:27}  {reason[:55 - len(left)]}{left}")
         if not doc["items"]:
             lines.append("No matching rows in this snapshot.")

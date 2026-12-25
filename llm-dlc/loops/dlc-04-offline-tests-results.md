@@ -32,9 +32,11 @@ The clients behind the guards were made-up programs that leave a mark.
 
 The new tests fail against the earlier runner and its two guards. During one quick run the guards also wrote down who
 reached them. Only their own test did, so no other of the 1,795 quick tests depends on a live client by name. The quick tests and the
-replays passed. The slower tests have not run on this change, except those of `watch` itself. Among the others are the two that take a whole turn through the
-stand-ins for `agy` and Codex (`test_run_resume_and_env_isolation`, `test_a_later_turn_resumes_that_exact_thread_and_each_attempt_keeps_its_own_files`). One of the slower tests
-could still turn out to need a stand-in. It would now fail with exit 97 instead of starting `agy`.
+replays passed. Of the slower tests one ran, once and by name: `test_watch_records_a_spawned_process_and_passes_the_exit_on`,
+two seconds, for the change to `watch`. The others have not run on this change. Among them are the two that take a whole turn
+through the stand-ins for `agy` and Codex: `test_run_resume_and_env_isolation` in `test_agy.py` and
+`test_a_later_turn_resumes_that_exact_thread_and_each_attempt_keeps_its_own_files` in `test_agent_client.py`.
+One of them could still turn out to need a stand-in. It would now fail with exit 97 instead of starting `agy`.
 
 A test file started by hand, without the runner, has no guards. That was so before.
 
