@@ -44,8 +44,6 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "jobs"), str(ROOT / "verification")]
-sys.path.append(str(ROOT / "llm-dlc/tools"))
-import artifacts
 import attempts
 import capture
 import pipeline
@@ -53,6 +51,7 @@ import storage
 from factory.base.refs import LINE
 
 NOTE = "repository-copy.json"
+PUSHED = "refs/remotes/origin/develop"
 WORKERS = 8   # mostly waiting for the disk, at the lowest priority
 SPOT_CHECK = 50
 
@@ -88,20 +87,37 @@ def commits(*revs) -> set[str]:
     return set(git("rev-list", *revs).decode().split())
 
 
-def line_in_backup() -> str | None:
+def line_in_backup(archive) -> str | None:
     """The tip of the writer's line in the newest daily backup that the private archive has given back unchanged. The backup has a
     bundle of all commits that develop lacked (factory/services/backup.py). A later commit may be nowhere but in this repository."""
-    name = Path(artifacts.last_verified("itl-backup") or "none").name
-    place = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local/state") / "itl-backups" / name
-    if not place.is_file():
+    backups = archive.rows(kind="itl-backup", access="restricted", status="complete", state="remote_verified")
+    if not backups:
         return None
-    with tarfile.open(place) as tar:
-        bundle = next((tar.extractfile(part) for part in tar if part.name == "writer/refs.bundle"), ())
-        for row in itertools.takewhile(lambda row: row != b"\n", bundle):   # its header ends at the first empty line
-            tip, _, ref = row.decode().strip().partition(" ")
-            if ref == LINE:
-                return tip
+    place = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local/state") / backups[-1]["logical"]
+    try:
+        with place.open("rb") as file:
+            if hashlib.file_digest(file, "sha256").hexdigest() != backups[-1]["raw"]["sha256"]:   # not what the archive has
+                return None
+            file.seek(0)
+            with tarfile.open(fileobj=file) as tar:
+                bundle = next((tar.extractfile(part) for part in tar if part.name == "writer/refs.bundle"), ())
+                for row in itertools.takewhile(lambda row: row != b"\n", bundle):   # its header ends at the first empty line
+                    tip, _, ref = row.decode().strip().partition(" ")
+                    if ref == LINE:
+                        return tip
+    except OSError:
+        pass
     return None
+
+
+def relying(router) -> list[tuple[str, str]]:
+    """The trimmed folders whose commit isn't on GitHub yet: the commit and the attempt."""
+    pushed = commits(PUSHED)
+    with router.reader() as db:
+        rows = db.execute("SELECT id, rel FROM allocations WHERE kind='work' AND state='live' ORDER BY id").fetchall()
+    notes = ((note_of(router.root / row["rel"]), row["id"]) for row in rows)
+    return [(str(note.get("source")), attempt) for note, attempt in notes
+            if note.get("state") in ("trimming", "trimmed") and note.get("source") not in pushed]
 
 
 def folders(router, state_dir) -> tuple[list[dict], collections.Counter]:
@@ -112,18 +128,15 @@ def folders(router, state_dir) -> tuple[list[dict], collections.Counter]:
         collected = {r[0] for r in db.execute("SELECT subject FROM events WHERE action='collection complete'")}
         lists = {r["key"][len("review/"):]: r for r in db.execute(
             "SELECT s.key, a.* FROM settings s JOIN allocations a ON a.id=s.value WHERE s.key LIKE 'review/%' AND a.state='live'")}
-    pushed = commits("refs/remotes/origin/develop")
-    line = commits(LINE) - pushed if git("for-each-ref", LINE) else set()
     found, stay = [], collections.Counter()
     for row in rows:
         folder = router.root / row["rel"]
         if row["rel"] != f"work/{row['owner']}/{row['id']}" or folder.resolve() != folder:
             stay["allocation path changed"] += 1
             continue
-        note = note_of(folder)
-        if state := note.get("state"):
+        if state := note_of(folder).get("state"):
             if state != "trimming":
-                stay["trimmed, relies on the local writer line" if state == "trimmed" and note["source"] in line else state] += 1
+                stay[state] += 1
                 continue
         here = Path(state_dir) / attempts.FOLDER / row["owner"] / row["id"][len(row["owner"]) + 1:].replace(".", "-")
         try:
@@ -156,24 +169,25 @@ def folders(router, state_dir) -> tuple[list[dict], collections.Counter]:
                       "originals": original.get("occurrences") or {}})
     if not found:
         return found, stay
-    saved = set()
-    if any(job["source"] in line for job in found) and (tip := line_in_backup()) in line:
-        saved = line & commits(tip)
+    pushed = commits(PUSHED)
+    line = commits(LINE) - pushed if git("for-each-ref", LINE) else set()
     archive = pipeline.open_archive()
     if archive is None:
         return [], stay + collections.Counter({"the archive's journal can't be read": len(found)})
     with contextlib.closing(archive):
         states = archive.occurrence_states([oid for job in found for oid in job["originals"].values()])
+        tip = line_in_backup(archive) if any(job["source"] in line for job in found) else None
+    saved = commits(tip) if tip in line else set()
     ready = []
     for job in found:
         if pipeline.verified(states, job["originals"], job["job"], job["number"], never_captured=lambda: None):
             stay["originals not verified in the archive"] += 1
-        elif job["source"] in line - saved:
+        elif job["source"] in pushed or job["source"] in saved:
+            ready.append({**job, "ref": PUSHED if job["source"] in pushed else LINE})
+        elif job["source"] in line:
             stay["commit on the local writer line, but not in a verified backup yet"] += 1
-        elif job["source"] not in pushed | saved:
-            stay["commit not reachable from local origin/develop or the writer line"] += 1
         else:
-            ready.append({**job, "line": job["source"] in saved})
+            stay["commit not reachable from local origin/develop or the writer line"] += 1
     return ready, stay
 
 
@@ -330,6 +344,7 @@ def trim_locked(job, keep):
     text = {**identity, "state": "trimming",
             "why": "Git holds the removed files byte for byte. What the job made or changed is still here.",
             "restore": f"python3 jobs/job_copies_until_itl.py restore {job['job']}", "kept": sorted(files.keys() - gone)}
+    git("merge-base", "--is-ancestor", job["source"], job["ref"])
     work = checked_work(job["router"], job["id"], job["generation"], job["work"], job["review"])
     attempts.write_durably(note, text)
     with job["router"].reader() as db:
@@ -441,19 +456,20 @@ def restore(router, name: str) -> int:
     return int(failed or not found)
 
 
-def check(ready: list[dict], stay: collections.Counter) -> None:
+def check(ready: list[dict], stay: collections.Counter, trimmed: list[tuple[str, str]]) -> None:
     sources = [job["source"] for job in ready]
     sample = collections.Counter(sources[::max(1, len(sources) // 6)])
     with ThreadPoolExecutor(4) as pool:
         sizes = pool.map(lambda commit: sum(blocks(length) for *_, length in tree.__wrapped__(commit).values()), sample)
         size = sum(count * length for count, length in zip(sample.values(), sizes)) / sample.total() * len(ready) if sample else 0
     print(f"{len(ready)} job folders can be trimmed" + (f", about {size / 1e9:.0f} GB: python3 jobs/job_copies_until_itl.py trim" if ready else ""))
-    if line := [job for job in ready if job["line"]]:
-        print(f"{len(line)} of them rely on the local writer line. GitHub lacks their commit, a verified backup has it:")
-        for job in line:
-            print(f"       {job['source'][:12]} {job['id']}")
     for reason, n in stay.most_common():
         print(f"{n:6} {reason}")
+    for what, some in (("can be trimmed", [(job["source"], job["id"]) for job in ready if job["ref"] == LINE]), ("are trimmed", trimmed)):
+        if some:
+            print(f"{len(some)} that {what} rely on the local writer line until the next push, and on the daily backup if it is lost:")
+            for commit, attempt in some:
+                print(f"       {commit[:12]} {attempt}")
 
 
 def follow(main: int) -> None:
@@ -512,7 +528,7 @@ def main(args: list[str]) -> int:
         print(__doc__)
         return 1
     if not args:
-        check(*folders(router, pipeline.load_config()["runner"]["state_dir"]))
+        check(*folders(router, pipeline.load_config()["runner"]["state_dir"]), relying(router))
         return 0
     try:
         with exclusive(router.root / "work"):

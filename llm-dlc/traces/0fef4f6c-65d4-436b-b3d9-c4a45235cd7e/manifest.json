@@ -869,6 +869,14 @@
       "log_sha256": "47d20117373b50f5be1a0bc6d7f6eb418ea75770e1bf39c3912b5c8c162d4378"
     },
     {
+      "change_id": "pxzmlnpspxqkvlyqyqmlrrlkzszvtzno",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Tie a line-only trim to the backup's checksum and list what relies on it",
+      "body": "la-r found three gaps in the previous commit. A backup file with other bytes under the same name counted as verified, and a damaged one ended the estimate for every folder. Already trimmed folders that rely on the line were only counted.\n\nThe tool now compares the backup file with the checksum in the archive's own record before it reads the line's place in it. A missing or different file holds only the folders that need the line. The estimate names every folder that relies on the line, trimmed ones included. Trim asks Git once more that the ref still holds the commit, after planning and before the first file goes.\n\nRehearsed: a new repository with only develop and a bundle made by the backup's Git command got the line's tip and all 77 unpushed commits back, with every object. The tool's own test and the quick series pass. No folder was trimmed.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "038ec53217e4bab1442a87c825f6f78e6c9125add48e3bed0aa18b6b7048c812"
+    },
+    {
       "change_id": "royqlwtxnkswmkyzmxznyllxwsnzypqr",
       "commit_id": null,
       "immutable": false,
@@ -878,6 +886,15 @@
     }
   ],
   "logs": {
+    "038ec53217e4bab1442a87c825f6f78e6c9125add48e3bed0aa18b6b7048c812": {
+      "bytes": 13025000,
+      "lines": 12121,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "e3f11f66a53704a44524f14ce581dae257643e3cead629d9caa727866b5bb9d5",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
     "05ff99e93c97b1f20904d1d30485c87c510d312b5fe6e961d041cbc280ec2d75": {
       "bytes": 10805909,
       "lines": 9213,
