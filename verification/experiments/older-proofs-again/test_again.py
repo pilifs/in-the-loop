@@ -2,6 +2,7 @@ import contextlib
 import io
 import json
 import subprocess
+import tarfile
 import tempfile
 import unittest
 from pathlib import Path
@@ -353,9 +354,10 @@ class Compare(unittest.TestCase):
             put("verification/jobs/2026/12/23/j2.json", {"links": {"afterBriefs": ["p"]}})
             put("verification/jobs/2026/12/26/j3.json", {"source": {"revision": "f" * 40}, "links": {}})
             with (patch.object(again, "ROOT", root), patch.object(again, "manifest", batch("a", "12345")), patch.object(again, "beside", batch("b", "1")),
-                  patch.object(again, "layout", batch("c", [])), patch.object(again, "outside", batch("d", "12"))):
+                  patch.object(again, "layout", batch("c", [])), patch.object(again, "outside", batch("d", "12")), patch.object(again, "statements", batch("e", "1"))):
                 self.assertEqual(again.queued(REVISION), [f"a: 5 rows, 4 in the queue; 1 on {REVISION[:12]}; 1 wait for briefs; neither, or not in the queue: 3, 4, 5",
-                                                          "b: not in the queue, 1 rows to come", "c: not in the queue, 0 rows to come", "d: not in the queue, 2 rows to come"])
+                                                          "b: not in the queue, 1 rows to come", "c: not in the queue, 0 rows to come", "d: not in the queue, 2 rows to come",
+                                                          "e: not in the queue, 1 rows to come"])
                 self.assertIn("0 on no revision; 1 wait for briefs; neither, or not in the queue: 1, 3, 4, 5", again.queued()[0])
                 # A later submission that names only its own rows takes the earlier ones out of the batch. Their jobs stay.
                 put("verification/batches/a.json", {"rows": {"1": {"current": "j1"}, "2": {"current": "j2"}}, "withdrawn": ["1"]})
@@ -510,6 +512,125 @@ class Compare(unittest.TestCase):
             self.assertIsNone(second_["tasks"]["b"]["statistics"])
         self.assertEqual((row["vars"], row["override"]["requires"][-1]), ({"example": "123-sample", "kind": "selectors", "count": "3", "limit": ""}, "maven"))
         self.assertEqual(row["override"]["outputs"], ["./results/selectors/123.json", "./results/selectors/123-sample"])
+
+    def test_an_experiment_script_runs_again_and_every_stored_output_of_the_checker_is_held_against_the_new_one(self):
+        def check(verdict="verified", target="A#b", assume="code >= 0", search={"native": {"paths": 1}}):
+            return json.dumps([{"target": target, "domain": "code: int", "assume": assume, "assert": "result == 1", "verdict": verdict, "search": search}])
+
+        def write(folder, files):
+            for name, text in files.items():
+                if ":" in name:
+                    pack, member = name.split(":")
+                    (folder / pack).parent.mkdir(parents=True, exist_ok=True)
+                    with tarfile.open(folder / pack, "w:gz") as archive:
+                        info = tarfile.TarInfo(member)
+                        info.size = len(text.encode())
+                        archive.addfile(info, io.BytesIO(text.encode()))
+                else:
+                    (folder / name).parent.mkdir(parents=True, exist_ok=True)
+                    (folder / name).write_text(text)
+
+        def tree(folder):
+            return {str(p.relative_to(folder)): p.read_bytes() for p in sorted(folder.rglob("*")) if p.is_file()}
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            example = root / "examples/123-sample"
+            given = {"parent/a.stdout": check(), "parent/open.stdout": check("unverifiable"), "parent/baseline-a.stdout": check("unverifiable"),
+                     "parent/measurement.json": json.dumps({"verdict": "verified"}), "parent/a.stderr": "not JSON"}
+            write(example / "records/given", given)
+            packed = {"cases.tar.gz:cases/0/native.json": check(target="Calls#p0()"), "jvm.stdout": "1 | 1"}
+            write(example / "records/written", packed)
+            before = tree(example)
+            (example / "target.json").write_text("upstream-build")
+            (root / "experiments.json").write_text(json.dumps({"123-sample": {"resources": {"cpus": 2.0, "memory": "2G", "duration": "5m"}, "experiments": {
+                "given": {"run": ["python3", "-B", "script.py", "--output", "{output}"], "stored": "examples/123-sample/records/given", "without": ["*/baseline-*"]},
+                "written": {"run": ["python3", "-B", "other.py"], "stored": "examples/123-sample/records/written"}}}}))
+            calls, answers, seen = [], {}, {}
+
+            def script(argv, env, **kwargs):
+                calls.append(argv[1:])
+                if "--output" in argv:
+                    write(Path(argv[argv.index("--output") + 1]), answers.get("given", given))
+                    return subprocess.CompletedProcess([], answers.get("exit", 0), stdout="")
+                seen["stored while it runs"] = (example / "records/written").exists()  # aside, so that nothing stale can pass for new
+                write(example / "records/written", answers.get("written", packed))
+                return subprocess.CompletedProcess([], 0, stdout="")
+
+            with (patch.object(again, "ROOT", root), patch.object(again, "HERE", root), patch.object(again.subprocess, "run", script),
+                  contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO())):
+                row, = again.statements("now")["rows"]
+                self.assertEqual(again.main(["experiments", "123"]), 0)
+                first = json.loads((root / "results/experiments/123.json").read_text())
+                self.assertEqual({k: v for k, v in tree(example).items() if k != "target.json"}, before)  # the stored outputs are back, byte for byte
+                self.assertEqual(tree(root / "results/experiments/123-sample/written"), tree(example / "records/written"))
+                changes = {"a verdict": ({"given": {**given, "parent/a.stdout": check("violation")}}, ["given/parent/a.stdout"], []),
+                           "another question": ({"given": {**given, "parent/a.stdout": check(assume="code >= 1")}}, ["given/parent/a.stdout"], []),
+                           "an open one decided": ({"given": {**given, "parent/open.stdout": check()}}, ["given/parent/open.stdout"], []),
+                           "a missing output": ({"given": {k: v for k, v in given.items() if k != "parent/a.stdout"}}, ["given/parent/a.stdout"], []),
+                           "a missing case": ({"written": {"jvm.stdout": "1 | 1"}}, ["written/cases.tar.gz:cases/0/native.json"], []),
+                           "no statistics": ({"written": {**packed, "cases.tar.gz:cases/0/native.json": check(target="Calls#p0()", search={"engine": "native"})}}, [], ["written/cases.tar.gz:cases/0/native.json"]),
+                           "a failed script": ({"exit": 3}, [], [])}
+                for name, (said, changed, blind) in changes.items():
+                    answers.clear()
+                    answers.update(said)
+                    self.assertEqual(again.main(["experiments", "123"]), 1, name)
+                    report = json.loads((root / "results/experiments/123.json").read_text())
+                    self.assertEqual((report["changed"], report["withoutStatistics"], report["buildExit"]), (changed, blind, said.get("exit", 0)), name)
+                # A run that was killed left the stored outputs aside: the next one puts them back first.
+                answers.clear()
+                (root / "results/experiments/123-sample/written.stored").parent.mkdir(parents=True, exist_ok=True)
+                (example / "records/written").rename(root / "results/experiments/123-sample/written.stored")
+                self.assertEqual(again.main(["experiments", "123"]), 0)
+                self.assertEqual({k: v for k, v in tree(example).items() if k != "target.json"}, before)
+                with self.assertRaises(SystemExit):
+                    again.main(["experiments", "124"])
+            self.assertEqual(calls[:2], [["-B", "script.py", "--output", str(root / "results/experiments/123-sample/given")], ["-B", "other.py"]])
+            self.assertEqual(seen, {"stored while it runs": False})
+            self.assertEqual((first["changed"], first["withoutStatistics"], sorted(first["tasks"])),
+                             ([], [], ["given/parent/a.stdout", "given/parent/open.stdout", "written/cases.tar.gz:cases/0/native.json"]))  # not the baseline
+            self.assertEqual(first["tasks"]["given/parent/a.stdout"]["statistics"], {"kept": "results/experiments/123-sample/given"})
+            self.assertNotIn("statistics", first["tasks"]["given/parent/open.stdout"])  # an undecided one owes none
+        self.assertEqual((row["row"], row["vars"], row["override"]["requires"][-1]), ("123", {"example": "123-sample", "count": "3", "scripts": "2"}, "maven"))
+        self.assertEqual(row["override"]["outputs"], ["./results/experiments/123.json", "./results/experiments/123-sample"])
+        self.assertEqual(row["override"]["resources"], {"cpus": 2.0, "memory": "2G", "duration": "5m"})
+
+    def test_an_experiment_that_is_a_task_without_a_receipt_is_asked_through_the_build_with_its_solver(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            example = root / "examples/123-sample"
+            (example / "records").mkdir(parents=True)
+            stored = {"target": "A#score", "domain": "left: int", "assume": "left >= 0", "assert": "result == 1", "verdict": "verified", "search": {"native": {"paths": 1}}}
+            (example / "records/score-native.json").write_text(json.dumps([stored]))
+            (root / "experiments.json").write_text(json.dumps({"123-sample": {"resources": {}, "experiments": {
+                "score": {"task": "score", "solver": "bitwuzla-finite", "stored": "examples/123-sample/records/score-native.json"}}}}))
+            calls, answer = [], {}
+
+            def build(argv, env, **kwargs):
+                calls.append((argv[2:], env.get("JVMCONTRACT_SOLVER"), env.get("JVMCONTRACT_BITWUZLA")))
+                if answer:
+                    attempt = example / "receipts/score" / f"2026-12-2{len(calls)}"
+                    (attempt / "records").mkdir(parents=True)
+                    (attempt / "result.json").write_text(json.dumps(receipt(at=attempt.name)))
+                    (attempt / "records/verifier.json").write_text(json.dumps({"record": {"observations": [{**stored, **answer}]}}))
+                return subprocess.CompletedProcess([], 0, stdout="")
+
+            def said():
+                return json.loads((root / "results/experiments/123.json").read_text())["tasks"]["score/score-native.json"]
+
+            with (patch.object(again, "ROOT", root), patch.object(again, "HERE", root), patch.object(again.subprocess, "run", build),
+                  patch.dict(again.os.environ, {"JVMCONTRACT_BITWUZLA": "/made/up"}), contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO())):
+                self.assertEqual(again.main(["experiments", "123"]), 1)  # no new receipt is no answer
+                self.assertEqual((said()["after"], said()["same"]), (None, False))
+                answer.update(target="A#score(int)")  # build.py names the parameters, the script of November did not
+                self.assertEqual(again.main(["experiments", "123"]), 0)
+                self.assertEqual((said()["same"], said()["after"][0]["target"], said()["statistics"]), (True, "A#score(int)", {"kept": "results/experiments/123-sample/score"}))
+                self.assertTrue((root / "results/experiments/123-sample/score/result.json").is_file())  # the new receipt, out of the job's copy
+                answer.update(target="A#other(int)")
+                self.assertEqual(again.main(["experiments", "123"]), 1)
+                answer.update(target="A#score(int)", verdict="violation")
+                self.assertEqual(again.main(["experiments", "123"]), 1)
+            self.assertEqual(calls[0], (["123", "--tasks", "score"], "bitwuzla-finite", "/made/up"))
 
     def test_the_newest_decided_receipt_counts(self):
         found = {"a": receipt("refuted", "2026-11-01"), "b": receipt("established", "2026-11-02"), "c": receipt(None, "2026-11-03")}

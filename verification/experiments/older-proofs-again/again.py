@@ -12,14 +12,16 @@ On 2026-11-23 two faults of the checker were fixed that could let it prove a fal
     again.py stored NNN [SECONDS]              the same for the tasks of NNN whose answer is a receipt outside receipts/
     again.py selectors NNN [SECONDS]           the same for the tasks of NNN that the selector tool decided, case by case
     again.py outside CREATED [REVISION [ROWS]]    the batch for those two kinds, a job an example
+    again.py experiments NNN                   run the experiment scripts of NNN again and compare what the checker printed
+    again.py statements CREATED [REVISION [ROWS]] the batch for those, a job an example
     again.py single JOB                        a queued job of its own (VF-002) without its condition, for `submit --from-file`
     again.py queued [REVISION]                 what the queue has of the batches: rows on REVISION, rows that still wait
 
 REVISION is the commit whose checker and whose copy of this script a job uses. It takes the place of the condition
 "after the landings of the briefs", which a job cannot have beside it. ROWS (105,197,...) names the rows that get it:
 the user releases the recheck in portions, and a job with a revision waits for nothing but its priority. A row of
-`manifest` or `beside` that is not named stays as it was queued. A row of `layout` or `outside` that is not named is left
-out, since those batches were never queued. Name every row released so far each time, so that the committed batch says what the
+`manifest` or `beside` that is not named stays as it was queued. A row of `layout`, `outside` or `statements` that is not
+named is left out, since those batches were never queued. Name every row released so far each time, so that the committed batch says what the
 queue has. Leaving a row out later takes nothing back: its job with the revision stays the row's.
 
 `run` exits 1 if the build failed, a task gave no verdict, the source claim, revisions, engine, solver setting,
@@ -47,6 +49,15 @@ one stops at its first counterexample, which may be another value than the store
 example: the new run is moved to results/selectors, with every case as the checker printed it (packed, as the tool
 packs it), and a case without the checker's statistics fails the run as a task without them does.
 
+Some pages rest a label or the proof of a part on what an experiment script printed, outside any task (round prf-2,
+part 2). experiments.json names them, an example at a time: the script as its job of November ran it, and the folder
+with the stored outputs. `experiments NNN` runs each script and compares every stored file that holds what the checker
+printed (also inside a pack) with the new file of the same name: the target, the domain, the assumption, the assertion
+and the verdict. A script that takes no folder writes where the stored outputs are, so those are moved aside for the
+run and put back after it. Either way the new outputs go to results/experiments, and a decided one without the
+checker's statistics fails the run. An experiment with a "task" is a task of its example that has no receipt (308):
+it is asked through build.py and its new receipt is held against the stored output.
+
 An example of the older layout keeps one result.json in its own folder. `run NNN` keeps the whole new record in
 results/older-layout, also when nothing changed. That record leaves out the counts that are lists, so the report keeps
 the statistics as the checker printed them, from the logs of the job's attempt, and a run that has none of them exits 1
@@ -54,6 +65,7 @@ as for a task. (The effect and joint runs, 170 to 172 and 190 to 195, have none:
 It then puts the example's own files back, so that a second run compares with the stored answer too.
 """
 import collections
+import fnmatch
 import functools
 import json
 import os
@@ -61,6 +73,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tarfile
 import time
 from pathlib import Path
 
@@ -83,6 +96,7 @@ SAID_SINCE = (", not null", "; no two the same array")
 SOLVER, BITWUZLA = "JVMCONTRACT_SOLVER", "JVMCONTRACT_BITWUZLA"  # lib/src/bmc/sat.rs and bitwuzla.rs
 OUTSIDE = "older-answers-outside-receipts"
 STORED, SELECTORS = "stored", "selectors"  # the two kinds of that batch, and their folders under results/
+STATEMENTS, EXPERIMENTS = "older-experiment-statements", "experiments"
 
 
 def receipts(task: Path) -> dict[str, dict]:
@@ -462,6 +476,110 @@ def run_selectors(number: str, seconds: str | None) -> int:
     return report(folder, build, rows, out)
 
 
+def printed(data: bytes) -> list[dict] | None:
+    """What the checker printed for one question, if DATA is that: a list of checks, each with a target and a verdict."""
+    try:
+        said = json.loads(data)
+    except ValueError:
+        return None
+    return said if isinstance(said, list) and said and all(isinstance(c, dict) and "target" in c and "verdict" in c for c in said) else None
+
+
+def outputs(where: Path) -> dict[str, list[dict]]:
+    """{file: what the checker printed into it} for one file, or for every file below a folder and in its packs."""
+    if where.is_file():
+        return {where.name: said} if (said := printed(where.read_bytes())) else {}
+    found = {}
+    for path in sorted(p for p in where.rglob("*") if p.is_file()):
+        name = str(path.relative_to(where))
+        if path.name.endswith(".tar.gz"):
+            with tarfile.open(path) as pack:
+                for member in pack.getmembers():
+                    if member.isfile() and (said := printed(pack.extractfile(member).read())):
+                        found[f"{name}:{member.name}"] = said
+        elif said := printed(path.read_bytes()):
+            found[name] = said
+    return found
+
+
+def compare_outputs(before: list[dict], after: list[dict] | None, parameters: bool = True) -> dict:
+    """One stored output against the new one of the same name. Without PARAMETERS a target counts as the same with or
+    without its parameter list: build.py names it, a script that calls the checker itself may not."""
+    def stated(checks):
+        return [{k: c.get(k) for k in ("target", "domain", "assume", "assert", "verdict")} for c in checks]
+
+    def held(checks):
+        return checks if parameters else [{**c, "target": str(c["target"]).split("(")[0]} for c in checks]
+
+    row = {"before": stated(before), "after": after and stated(after)}
+    return {**row, "same": bool(after) and held(row["before"]) == held(row["after"])}
+
+
+def experiments() -> dict[str, dict]:
+    return json.loads((HERE / f"{EXPERIMENTS}.json").read_text())
+
+
+def asked(experiment: dict) -> dict[str, list[dict]]:
+    """The stored outputs of an experiment that a run of today asks again."""
+    return {file: said for file, said in outputs(ROOT / experiment["stored"]).items()
+            if not any(fnmatch.fnmatch(file, pattern) for pattern in experiment.get("without", []))}
+
+
+def run_experiments(number: str) -> int:
+    example = next((e for e in experiments() if e.startswith(number + "-")), None)
+    if example is None:
+        raise SystemExit(f"{number}: {EXPERIMENTS}.json names no experiment of this example")
+    folder, out = ROOT / "examples" / example, HERE / "results" / EXPERIMENTS
+    table = experiments()[example]["experiments"]
+
+    def aside(name: str) -> Path:
+        return out / example / f"{name}.stored"
+
+    for name, experiment in table.items():  # a run that was killed left the stored outputs aside
+        if aside(name).exists() and not (ROOT / experiment["stored"]).exists():
+            shutil.move(aside(name), ROOT / experiment["stored"])
+    shutil.rmtree(out / example, ignore_errors=True)
+    (out / example).mkdir(parents=True)
+    rows, runs = {}, []
+    for name, experiment in table.items():
+        stored, new, env = ROOT / experiment["stored"], out / example / name, environment(experiment.get("solver"))
+        before = asked(experiment)
+        if "task" in experiment:
+            task = folder / "receipts" / experiment["task"]
+            had = set(receipts(task))
+            runs.append(subprocess.run([sys.executable, "examples/tools/build.py", number, "--tasks", experiment["task"]], cwd=ROOT, env=env, stdout=subprocess.PIPE, text=True))
+            after = {}
+            for attempt in sorted(set(receipts(task)) - had)[-1:]:
+                shutil.copytree(task / attempt, new)
+                try:
+                    said = json.loads((new / "records/verifier.json").read_text())
+                    records = [said["record"]] if "record" in said else said["records"]
+                    after = {file: [check for record in records for check in record["observations"]] for file in before}
+                except (OSError, ValueError, KeyError, TypeError):
+                    pass
+        else:
+            here = "{output}" not in experiment["run"]  # the script writes where the stored outputs are
+            if here:
+                shutil.move(stored, aside(name))
+            try:
+                runs.append(subprocess.run([sys.executable if a == "python3" else str(new) if a == "{output}" else a for a in experiment["run"]],
+                                           cwd=ROOT, env=env, stdout=subprocess.PIPE, text=True))
+            finally:
+                if here:
+                    if stored.exists():
+                        shutil.move(stored, new)
+                    shutil.move(aside(name), stored)
+            after = outputs(new) if new.exists() else {}
+        print(runs[-1].stdout, flush=True)
+        for file, said in before.items():
+            now = after.get(file)
+            rows[f"{name}/{file}"] = row = compare_outputs(said, now, "task" not in experiment)
+            if now and any(c["verdict"] in ("verified", "violation") for c in now):
+                row["statistics"] = {"kept": str(new.relative_to(HERE))} if counted(searches(now)) else None
+    build = subprocess.CompletedProcess([], next((r.returncode for r in runs if r.returncode), 0), stdout="".join(r.stdout for r in runs))
+    return report(folder, build, rows, out)
+
+
 def pinned(document: dict, revision: str | None, rows: list[str] | None, queued: bool = True) -> dict:
     """The batch with REVISION as the source of ROWS, or of every row. A job can't have a revision and the condition
     `afterBriefs`, so a row with the revision loses the condition. A row of another portion stays as it was QUEUED, or
@@ -610,6 +728,32 @@ def outside(created: str, revision: str | None = None, portion: list[str] | None
             "rows": sorted(rows, key=lambda r: r["row"])}, revision, portion, queued=False)
 
 
+def statements(created: str, revision: str | None = None, portion: list[str] | None = None) -> dict:
+    """A job an example, for what its experiment scripts printed. The resources are those of the jobs of November,
+    with room: no job has run these scripts since."""
+    where = HERE.relative_to(ROOT)
+    rows = []
+    for example, row in experiments().items():
+        count = sum(len(asked(experiment)) for experiment in row["experiments"].values())
+        builds = "upstream-build" in (ROOT / "examples" / example / "target.json").read_text()
+        rows.append({"row": example[:3], "vars": {"example": example, "count": str(count), "scripts": str(len(row["experiments"]))},
+                     "override": {"resources": row["resources"], **({"requires": [*REQUIRES, "maven"]} if builds else {}),
+                                  "outputs": [f"{where}/results/{EXPERIMENTS}/{example[:3]}.json", f"{where}/results/{EXPERIMENTS}/{example}"]}})
+    return pinned({"schema": "itl-job-batch/v1", "batch": STATEMENTS, "title": "Older statements of experiment scripts on today's checker", "created": created,
+            "submitted": {"by": "the recheck of older proofs"},
+            "template": {
+                "title": "Ask {count} older statements of example {row}'s experiments again",
+                "description": "VF-055: the checker had two faults until 2026-11-23 that could prove a false claim. The page of {example} rests on {count} "
+                               "answers that an older checker gave in experiments outside its tasks' receipts ({scripts} of them). This runs each experiment "
+                               "with the current checker and compares every answer with the stored one.",
+                "purpose": "verify", "workload": "verification",
+                "priority": -1, "labels": {"capability": ["jvmcontract:prove"]}, "links": {"findings": ["VF-055"], "examples": ["{row}"], "afterBriefs": LAYOUT_AFTER},
+                "expected": "every answer is the same as the stored one, every decided one leaves the checker's statistics, and the script exits 0",
+                "requires": REQUIRES,
+                "steps": [{"name": "run and compare", "run": f"python3 {where}/again.py {EXPERIMENTS} {{row}}"}]},
+            "rows": sorted(rows, key=lambda r: r["row"])}, revision, portion, queued=False)
+
+
 def single(job: str) -> dict:
     """A queued job that is no row of a batch, as a new one that takes its place: without its ID, its date and the
     condition `afterBriefs`. `pipeline.py submit --from-file FILE --revision REVISION` gives it the revision."""
@@ -628,7 +772,7 @@ def queued(revision: str | None = None) -> list[str]:
     run on REVISION, how many still wait for briefs, and the rows that do neither, that the map lacks, or that a later
     submission left out (the map lists those as withdrawn and keeps their jobs). Reading only."""
     lines = []
-    for document in (manifest(""), beside(""), layout(""), outside("")):
+    for document in (manifest(""), beside(""), layout(""), outside(""), statements("")):
         name, rows = document["batch"], [r["row"] for r in document["rows"]]
         at = ROOT / "verification/batches" / f"{name}.json"
         if not at.is_file():
@@ -668,6 +812,10 @@ def main(argv: list[str]) -> int:
             print(f"{example}, {'a receipt outside receipts/' if tasks is kept.get(example) else 'results of the selector tool'}: {', '.join(tasks)}")
         print(f"{sum(map(len, kept.values()))} tasks of {len(kept)} examples with a receipt outside receipts/, "
               f"{sum(map(len, split.values()))} tasks of {len(split)} examples decided by the selector tool")
+        scripts = {example: {name: len(asked(experiment)) for name, experiment in row["experiments"].items()} for example, row in experiments().items()}
+        for example, counts in scripts.items():
+            print(f"{example}, statements of experiment scripts: {', '.join(f'{name} {count}' for name, count in counts.items())}")
+        print(f"{sum(sum(c.values()) for c in scripts.values())} statements of {sum(map(len, scripts.values()))} experiments in {len(scripts)} examples")
         return 0
     if argv[:1] == ["run"] and len(argv) == 2:
         return run_layout(argv[1])
@@ -680,8 +828,10 @@ def main(argv: list[str]) -> int:
         return run(argv[1], list(kept["tasks"]), argv[2] if len(argv) == 3 else None, kept["tasks"])
     if argv[:1] == [SELECTORS] and len(argv) in (2, 3):
         return run_selectors(argv[1], argv[2] if len(argv) == 3 else None)
-    if argv[:1] in (["manifest"], ["beside"], ["layout"], ["outside"]) and len(argv) in (2, 3, 4):
-        batch = {"manifest": manifest, "beside": beside, "layout": layout, "outside": outside}[argv[0]]
+    if argv[:1] == [EXPERIMENTS] and len(argv) == 2:
+        return run_experiments(argv[1])
+    if argv[:1] in (["manifest"], ["beside"], ["layout"], ["outside"], ["statements"]) and len(argv) in (2, 3, 4):
+        batch = {"manifest": manifest, "beside": beside, "layout": layout, "outside": outside, "statements": statements}[argv[0]]
         print(json.dumps(batch(*argv[1:3], *([argv[3].split(",")] if len(argv) == 4 else [])), indent=1))
         return 0
     if argv[:1] == ["queued"] and len(argv) in (1, 2):

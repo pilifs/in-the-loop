@@ -1,0 +1,157 @@
+{
+ "308-commons-text-longest-common-subsequence": {
+  "resources": {
+   "cpus": 2.0,
+   "memory": "2G",
+   "memoryLimit": "4G",
+   "duration": "5m",
+   "timeout": "15m"
+  },
+  "experiments": {
+   "score": {
+    "task": "score",
+    "solver": "bitwuzla-finite",
+    "stored": "examples/308-commons-text-longest-common-subsequence/records/release-score-native.json"
+   }
+  }
+ },
+ "362-avro-buffered-encoder-cursor": {
+  "resources": {
+   "cpus": 2.0,
+   "memory": "2G",
+   "duration": "5m",
+   "timeout": "15m"
+  },
+  "experiments": {
+   "encoder-paths": {
+    "run": [
+     "python3",
+     "-B",
+     "lib/benchmark/domain-foundations/encoder_segments.py",
+     "--output",
+     "{output}"
+    ],
+    "stored": "verification/domain-foundations/encoder-paths-final"
+   }
+  }
+ },
+ "365-jackson-async-token-offsets": {
+  "resources": {
+   "cpus": 2.0,
+   "memory": "4G",
+   "duration": "8m",
+   "timeout": "20m"
+  },
+  "experiments": {
+   "ready-parser": {
+    "run": [
+     "python3",
+     "-B",
+     "lib/benchmark/java-domain-proof/ready_parser.py",
+     "--output",
+     "{output}",
+     "--followup-only"
+    ],
+    "stored": "examples/365-jackson-async-token-offsets/records/ready-parser",
+    "without": [
+     "*/baseline-*"
+    ]
+   }
+  }
+ },
+ "366-commons-csv-delimiter-lookahead": {
+  "resources": {
+   "cpus": 2.0,
+   "memory": "3G",
+   "duration": "6m",
+   "timeout": "20m"
+  },
+  "experiments": {
+   "input-segmentation": {
+    "run": [
+     "python3",
+     "-B",
+     "lib/benchmark/java-domain-proof/window_experiments.py",
+     "366",
+     "--output",
+     "{output}"
+    ],
+    "stored": "examples/366-commons-csv-delimiter-lookahead/records/input-segmentation"
+   }
+  }
+ },
+ "370-spring-role-hierarchy": {
+  "resources": {
+   "cpus": 2.0,
+   "memory": "3G",
+   "duration": "10m",
+   "timeout": "45m"
+  },
+  "experiments": {
+   "fluent-lines": {
+    "run": [
+     "python3",
+     "-B",
+     "lib/benchmark/spring-java-data/fluent_lines.py"
+    ],
+    "stored": "examples/370-spring-role-hierarchy/records/fluent-lines"
+   },
+   "fluent-counterexample": {
+    "run": [
+     "python3",
+     "-B",
+     "lib/benchmark/spring-java-data/fluent_witness.py"
+    ],
+    "stored": "examples/370-spring-role-hierarchy/records/fluent-counterexample"
+   },
+   "edge-control": {
+    "run": [
+     "python3",
+     "-B",
+     "lib/benchmark/spring-java-data/role_edge.py"
+    ],
+    "stored": "examples/370-spring-role-hierarchy/records/edge-control"
+   }
+  }
+ },
+ "371-javaslang-matrix-transpose": {
+  "resources": {
+   "cpus": 2.0,
+   "memory": "2G",
+   "duration": "5m",
+   "timeout": "15m"
+  },
+  "experiments": {
+   "references": {
+    "run": [
+     "python3",
+     "-B",
+     "lib/benchmark/spring-java-data/matrix_references.py",
+     "--output",
+     "{output}"
+    ],
+    "stored": "examples/371-javaslang-matrix-transpose/records/references"
+   }
+  }
+ },
+ "373-commons-lang-nan-search": {
+  "resources": {
+   "cpus": 2.0,
+   "memory": "2G",
+   "duration": "5m",
+   "timeout": "15m"
+  },
+  "experiments": {
+   "positive-tolerance": {
+    "run": [
+     "python3",
+     "-B",
+     "lib/benchmark/spring-java-data/positive_tolerance.py",
+     "--output",
+     "{output}"
+    ],
+    "stored": "examples/373-commons-lang-nan-search/records/positive-tolerance"
+   }
+  }
+ }
+}

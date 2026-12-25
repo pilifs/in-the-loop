@@ -12,24 +12,24 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-25T19:15:54.097Z",
-  "ended": "2026-12-25T22:57:57.585Z",
-  "duration_seconds": 13323,
+  "ended": "2026-12-25T23:11:08.786Z",
+  "duration_seconds": 14115,
   "stats": {
     "turns": 13,
-    "api_calls": 290,
-    "tool_calls": 297,
-    "tool_errors": 3,
-    "compactions": 1,
-    "peak_context_tokens": 527192,
+    "api_calls": 318,
+    "tool_calls": 325,
+    "tool_errors": 4,
+    "compactions": 2,
+    "peak_context_tokens": 560284,
     "usage": {
-      "input_tokens": 594,
-      "output_tokens": 359938,
-      "cache_read_input_tokens": 81429597,
-      "cache_creation_input_tokens": 919241
+      "input_tokens": 650,
+      "output_tokens": 407077,
+      "cache_read_input_tokens": 89731104,
+      "cache_creation_input_tokens": 1094830
     }
   },
   "tools": {
-    "Bash": 279,
+    "Bash": 307,
     "Read": 9,
     "Write": 8,
     "Edit": 1
@@ -61,24 +61,38 @@
     {
       "index": 1,
       "started": "2026-12-25T21:19:47.129Z",
-      "ended": "2026-12-25T22:57:57.585Z",
+      "ended": "2026-12-25T23:01:34.112Z",
       "turns": 5,
-      "api_calls": 146,
+      "api_calls": 157,
       "usage": {
-        "input_tokens": 300,
-        "output_tokens": 204370,
-        "cache_read_input_tokens": 42810635,
-        "cache_creation_input_tokens": 504382
+        "input_tokens": 322,
+        "output_tokens": 221189,
+        "cache_read_input_tokens": 48789478,
+        "cache_creation_input_tokens": 537474
       },
-      "peak_context_tokens": 527192
+      "peak_context_tokens": 560284
+    },
+    {
+      "index": 2,
+      "started": "2026-12-25T23:01:35.911Z",
+      "ended": "2026-12-25T23:11:08.786Z",
+      "turns": 0,
+      "api_calls": 17,
+      "usage": {
+        "input_tokens": 34,
+        "output_tokens": 30320,
+        "cache_read_input_tokens": 2322664,
+        "cache_creation_input_tokens": 142497
+      },
+      "peak_context_tokens": 165307
     }
   ],
   "log": {
-    "sha256": "e55e87afc11787c008178ccec240d0bfac5d81dae9a8e23fe20daf678f92bee0",
-    "bytes": 2479200,
-    "lines": 2250,
+    "sha256": "dcf44bf7b237cc763b99b756bebf0b9b35a9de887a2cdcdc500ba25d8201e5e9",
+    "bytes": 2714349,
+    "lines": 2476,
     "gzip_bytes": null,
-    "cutId": "800a7e5e36a5f15f2560e2778ec5e61d410a6a2d9db6d1b04a19848a0c34d1a7",
+    "cutId": "51ec3e32c8dbde660cb90aba3bfe3ab154552f94598ee08cdcf9160c1ddb7e36",
     "generation": 1,
     "stream": "9765b748-a115-42f4-94b0-a9f97ba13441"
   },
@@ -131,6 +145,14 @@
       "summary": "Ask the older task answers kept outside the receipts again",
       "body": "VF-055, round prf-3, part 1 of the extension the user decided on 2026-12-25. Round prf-2 found 71 task answers of 12 examples that only an older checker decided and that no batch asks, because again.py read only receipts/ and a root result.json.\n\nTwelve are receipts kept in a stage folder under records/ or only in a job's results (360's eight -observed tasks, 366's four). stored.json names the file of each, and 'again.py stored NNN' asks them through build.py as 'run' does, with the stored file as the answer to compare with, into results/stored.\n\nThe other 59 were decided by the selector tool (build.py NNN --native-selectors), case by case, 6,684 cases in all. 'again.py selectors NNN' runs the tool once for each revision and compares the claim, revision, entry, guard, assertion, bounds, admitted values, status and every case both results have. A proved task must have proved every admitted value. A refuted one may stop at another counterexample. The new run is moved out of the example into results/selectors, with every case as the checker printed it, and a case without the checker's statistics fails the run.\n\n'again.py outside' writes the batch older-answers-outside-receipts, one job an example, 12 rows, to outside.json. It is not submitted. 'queued' and 'list' show it.\n\nVerified: 15 unit tests in test_again.py, two new, on made-up records; the three existing batches are written byte for byte as before; pipeline.py submit --manifest --dry-run accepts the new batch whole and as a portion with a stand-in revision (nothing written); test_costs.py lint; doc_links.py --changed; quick run f25e0534de834e29b76575bc6850566f clean (6 of 6 targets, 200 replays). No slower test ran, no checker and no selector tool ran, no job was submitted.\n\n- Escapes none",
       "log_sha256": "e55e87afc11787c008178ccec240d0bfac5d81dae9a8e23fe20daf678f92bee0"
+    },
+    {
+      "change_id": "wtnyttqvwmnpnkqzkpvyyomvzwlxmwzm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Run the older experiment scripts again and compare their answers",
+      "body": "VF-055, round prf-3, part 2 of the extension the user decided on 2026-12-25, without examples 368 and 374. Seven examples' pages rest a label or the proof of a part on what an experiment script printed outside any task: 71 stored outputs of nine experiments (308, 362, 365, 366, 370 with three, 371, 373), all from a checker without both fixes.\n\nexperiments.json names each script as its job of November ran it, the folder of its stored outputs and the job's resources. 'again.py experiments NNN' runs the experiments of one example and compares every stored file that holds what the checker printed (also inside a pack) with the new file of the same name: target, domain, assumption, assertion and verdict. Three scripts take no folder and write where the stored outputs are: those are moved aside for the run and put back after it, also after a killed run. The new outputs go to results/experiments, and a decided one without the checker's statistics fails the run. 308's statement is its task 'score', which has no receipt: it is asked through build.py with Bitwuzla, as in November, and its new receipt is held against the stored output.\n\nready_parser.py gets --followup-only: its run also asked a checker build of November, which the recheck must not ask again and which may no longer exist.\n\n'again.py statements' writes the batch older-experiment-statements, one job an example, 7 rows, to statements.json. It is not submitted. 'queued' and 'list' show it.\n\nVerified: 17 unit tests in test_again.py (two new) and one in test_ready_parser.py, all on made-up files; the four earlier batches are written byte for byte as before; pipeline.py submit --manifest --dry-run accepts the new batch whole and as a portion (nothing written); the eight scripts import on today's tree and the shared functions they call take the arguments they pass; test_costs.py lint; doc_links.py --changed; quick run adff0f45c3bf4094a28131a82b81646a clean (10 of 10 targets; it reached the Rust unit tests because a file under lib/ changed). No slower test ran, no script, checker or selector tool ran on a claim, no job was submitted. Whether the scripts still run to their end can only be seen in a job: the first one should run alone.\n\n- Escapes none",
+      "log_sha256": "dcf44bf7b237cc763b99b756bebf0b9b35a9de887a2cdcdc500ba25d8201e5e9"
     }
   ],
   "logs": {
@@ -185,6 +207,15 @@
       "lines": 2250,
       "gzip_bytes": null,
       "cutId": "800a7e5e36a5f15f2560e2778ec5e61d410a6a2d9db6d1b04a19848a0c34d1a7",
+      "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
+      "generation": 1
+    },
+    "dcf44bf7b237cc763b99b756bebf0b9b35a9de887a2cdcdc500ba25d8201e5e9": {
+      "url": null,
+      "bytes": 2714349,
+      "lines": 2476,
+      "gzip_bytes": null,
+      "cutId": "51ec3e32c8dbde660cb90aba3bfe3ab154552f94598ee08cdcf9160c1ddb7e36",
       "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
       "generation": 1
     }

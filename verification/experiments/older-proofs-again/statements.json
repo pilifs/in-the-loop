@@ -1,0 +1,230 @@
+{
+ "schema": "itl-job-batch/v1",
+ "batch": "older-experiment-statements",
+ "title": "Older statements of experiment scripts on today's checker",
+ "created": "2026-12-25T23:05:00+00:00",
+ "submitted": {
+  "by": "the recheck of older proofs"
+ },
+ "template": {
+  "title": "Ask {count} older statements of example {row}'s experiments again",
+  "description": "VF-055: the checker had two faults until 2026-11-23 that could prove a false claim. The page of {example} rests on {count} answers that an older checker gave in experiments outside its tasks' receipts ({scripts} of them). This runs each experiment with the current checker and compares every answer with the stored one.",
+  "purpose": "verify",
+  "workload": "verification",
+  "priority": -1,
+  "labels": {
+   "capability": [
+    "jvmcontract:prove"
+   ]
+  },
+  "links": {
+   "findings": [
+    "VF-055"
+   ],
+   "examples": [
+    "{row}"
+   ],
+   "afterBriefs": [
+    "proof-01-arithmetic",
+    "proof-03-stateful-io"
+   ]
+  },
+  "expected": "every answer is the same as the stored one, every decided one leaves the checker's statistics, and the script exits 0",
+  "requires": [
+   "java",
+   "javac",
+   "git",
+   "python3",
+   "jvmcontract"
+  ],
+  "steps": [
+   {
+    "name": "run and compare",
+    "run": "python3 verification/experiments/older-proofs-again/again.py experiments {row}"
+   }
+  ]
+ },
+ "rows": [
+  {
+   "row": "308",
+   "vars": {
+    "example": "308-commons-text-longest-common-subsequence",
+    "count": "1",
+    "scripts": "1"
+   },
+   "override": {
+    "resources": {
+     "cpus": 2.0,
+     "memory": "2G",
+     "memoryLimit": "4G",
+     "duration": "5m",
+     "timeout": "15m"
+    },
+    "outputs": [
+     "verification/experiments/older-proofs-again/results/experiments/308.json",
+     "verification/experiments/older-proofs-again/results/experiments/308-commons-text-longest-common-subsequence"
+    ]
+   }
+  },
+  {
+   "row": "362",
+   "vars": {
+    "example": "362-avro-buffered-encoder-cursor",
+    "count": "8",
+    "scripts": "1"
+   },
+   "override": {
+    "resources": {
+     "cpus": 2.0,
+     "memory": "2G",
+     "duration": "5m",
+     "timeout": "15m"
+    },
+    "requires": [
+     "java",
+     "javac",
+     "git",
+     "python3",
+     "jvmcontract",
+     "maven"
+    ],
+    "outputs": [
+     "verification/experiments/older-proofs-again/results/experiments/362.json",
+     "verification/experiments/older-proofs-again/results/experiments/362-avro-buffered-encoder-cursor"
+    ]
+   }
+  },
+  {
+   "row": "365",
+   "vars": {
+    "example": "365-jackson-async-token-offsets",
+    "count": "4",
+    "scripts": "1"
+   },
+   "override": {
+    "resources": {
+     "cpus": 2.0,
+     "memory": "4G",
+     "duration": "8m",
+     "timeout": "20m"
+    },
+    "requires": [
+     "java",
+     "javac",
+     "git",
+     "python3",
+     "jvmcontract",
+     "maven"
+    ],
+    "outputs": [
+     "verification/experiments/older-proofs-again/results/experiments/365.json",
+     "verification/experiments/older-proofs-again/results/experiments/365-jackson-async-token-offsets"
+    ]
+   }
+  },
+  {
+   "row": "366",
+   "vars": {
+    "example": "366-commons-csv-delimiter-lookahead",
+    "count": "14",
+    "scripts": "1"
+   },
+   "override": {
+    "resources": {
+     "cpus": 2.0,
+     "memory": "3G",
+     "duration": "6m",
+     "timeout": "20m"
+    },
+    "requires": [
+     "java",
+     "javac",
+     "git",
+     "python3",
+     "jvmcontract",
+     "maven"
+    ],
+    "outputs": [
+     "verification/experiments/older-proofs-again/results/experiments/366.json",
+     "verification/experiments/older-proofs-again/results/experiments/366-commons-csv-delimiter-lookahead"
+    ]
+   }
+  },
+  {
+   "row": "370",
+   "vars": {
+    "example": "370-spring-role-hierarchy",
+    "count": "38",
+    "scripts": "3"
+   },
+   "override": {
+    "resources": {
+     "cpus": 2.0,
+     "memory": "3G",
+     "duration": "10m",
+     "timeout": "45m"
+    },
+    "outputs": [
+     "verification/experiments/older-proofs-again/results/experiments/370.json",
+     "verification/experiments/older-proofs-again/results/experiments/370-spring-role-hierarchy"
+    ]
+   }
+  },
+  {
+   "row": "371",
+   "vars": {
+    "example": "371-javaslang-matrix-transpose",
+    "count": "4",
+    "scripts": "1"
+   },
+   "override": {
+    "resources": {
+     "cpus": 2.0,
+     "memory": "2G",
+     "duration": "5m",
+     "timeout": "15m"
+    },
+    "requires": [
+     "java",
+     "javac",
+     "git",
+     "python3",
+     "jvmcontract",
+     "maven"
+    ],
+    "outputs": [
+     "verification/experiments/older-proofs-again/results/experiments/371.json",
+     "verification/experiments/older-proofs-again/results/experiments/371-javaslang-matrix-transpose"
+    ]
+   }
+  },
+  {
+   "row": "373",
+   "vars": {
+    "example": "373-commons-lang-nan-search",
+    "count": "2",
+    "scripts": "1"
+   },
+   "override": {
+    "resources": {
+     "cpus": 2.0,
+     "memory": "2G",
+     "duration": "5m",
+     "timeout": "15m"
+    },
+    "requires": [
+     "java",
+     "javac",
+     "git",
+     "python3",
+     "jvmcontract",
+     "maven"
+    ],
+    "outputs": [
+     "verification/experiments/older-proofs-again/results/experiments/373.json",
+     "verification/experiments/older-proofs-again/results/experiments/373-commons-lang-nan-search"
+    ]
+   }
+  }
+ ]
+}

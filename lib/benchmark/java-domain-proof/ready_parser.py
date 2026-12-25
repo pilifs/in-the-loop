@@ -106,7 +106,22 @@ def replay_native_input(raw, out, work):
     return {"claimKey": review["claimKey"], "file": review["path"], "sha256": SHA(FOLDER / review["path"])}
 
 
-def run(side, out, physical_only):
+def stages(checker, followup_only=False):
+    """The checkers a run asks, in order, each as (stage, binary, source commit). The baseline is the build of
+    November that left these claims open, and has to lie beside the job's checker with the digest recorded then. A run
+    that only asks today's checker again (VF-055) needs neither that binary nor its answers."""
+    asked = [("followup", checker, os.environ["VERIFY_SOURCE_COMMIT"])]
+    if followup_only:
+        return asked
+    previous = read(ROOT / "verification/results" / BASE_JOB / "result.json")
+    baseline = checker.parent.parent / previous["jvmcontract"]["libTree"] / "jvmcontract"
+    old_digest = read(ROOT / "verification/java-domain-proof/name-validation/367/fix/measurement.json")["checker"]
+    if SHA(baseline) != old_digest:
+        raise ValueError("different baseline checker")
+    return [("baseline", baseline, previous["sourceCommit"]), *asked]
+
+
+def run(side, out, physical_only, followup_only=False):
     jdk = Path(runtime_jdk.home("21"))
     out.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="jackson-ready-") as tmp:
@@ -144,14 +159,7 @@ def run(side, out, physical_only):
                   "ordinary": str(reference.relative_to(ROOT)), "ordinarySha256": SHA(reference),
                   "physical": physical, "counts": counts}
         if not physical_only:
-            checker = Path(os.environ["JVMCONTRACT"]).resolve()
-            previous = read(ROOT / "verification/results" / BASE_JOB / "result.json")
-            baseline = checker.parent.parent / previous["jvmcontract"]["libTree"] / "jvmcontract"
-            old_digest = read(ROOT / "verification/java-domain-proof/name-validation/367/fix/measurement.json")["checker"]
-            if SHA(baseline) != old_digest:
-                raise ValueError("different baseline checker")
-            for stage, exe, source in [("baseline", baseline, previous["sourceCommit"]),
-                                       ("followup", checker, os.environ["VERIFY_SOURCE_COMMIT"])]:
+            for stage, exe, source in stages(Path(os.environ["JVMCONTRACT"]).resolve(), followup_only):
                 results = {}
                 report[stage] = {"checker": SHA(exe), "source": source, "proofs": results}
                 for label, (method, guard, assertion) in queries(side).items():
@@ -169,6 +177,7 @@ if __name__ == "__main__":
     cli.add_argument("--output", required=True, type=Path)
     cli.add_argument("--side", choices=("parent", "fix"))
     cli.add_argument("--physical-only", action="store_true")
+    cli.add_argument("--followup-only", action="store_true", help="ask the job's checker alone, without the baseline build of November")
     args = cli.parse_args()
     for side in (args.side,) if args.side else ("parent", "fix"):
-        run(side, args.output.resolve() / side, args.physical_only)
+        run(side, args.output.resolve() / side, args.physical_only, args.followup_only)
