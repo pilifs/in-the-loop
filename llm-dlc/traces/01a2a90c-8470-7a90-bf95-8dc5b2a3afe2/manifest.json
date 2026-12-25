@@ -12,29 +12,29 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T17:17:04.365Z",
-  "ended": "2026-12-25T18:14:24.434Z",
-  "duration_seconds": 89840,
+  "ended": "2026-12-25T18:20:48.978Z",
+  "duration_seconds": 90225,
   "stats": {
     "turns": 17,
-    "api_calls": 866,
-    "tool_calls": 1979,
+    "api_calls": 893,
+    "tool_calls": 2027,
     "tool_errors": 15,
     "compactions": 1,
-    "peak_context_tokens": 476816,
+    "peak_context_tokens": 506337,
     "usage": {
-      "input_tokens": 897133,
-      "output_tokens": 277420,
-      "cache_read_input_tokens": 236628191,
+      "input_tokens": 926903,
+      "output_tokens": 291018,
+      "cache_read_input_tokens": 249949271,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 1125,
-    "exec": 754,
+    "Bash": 1146,
+    "exec": 779,
     "sleep": 62,
     "wait": 28,
-    "send_message_to_user_async": 8,
-    "request_user_input_async": 2
+    "send_message_to_user_async": 9,
+    "request_user_input_async": 3
   },
   "files_touched": [],
   "context_windows": [
@@ -55,24 +55,24 @@
     {
       "index": 1,
       "started": "2026-12-25T01:53:04.025Z",
-      "ended": "2026-12-25T18:14:24.434Z",
+      "ended": "2026-12-25T18:20:48.978Z",
       "turns": 9,
-      "api_calls": 489,
+      "api_calls": 516,
       "usage": {
-        "input_tokens": 468316,
-        "output_tokens": 146143,
-        "cache_read_input_tokens": 128896800,
+        "input_tokens": 498086,
+        "output_tokens": 159741,
+        "cache_read_input_tokens": 142217880,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 476816
+      "peak_context_tokens": 506337
     }
   ],
   "log": {
-    "sha256": "c562e25ee33fa0bec37261689352513b898d35257fc223c1eabb76d7ab30f8e0",
-    "bytes": 8132307,
-    "lines": 7094,
+    "sha256": "a4d6c79c0da70b55b04fa0c2b5a8416108a1b85d3566c589e2de804bce1fd8ce",
+    "bytes": 8384355,
+    "lines": 7328,
     "gzip_bytes": null,
-    "cutId": "59f7bd82b2bdc84e973bfa978903a256b1b0c87dee96471cb07aa3f1283b430f",
+    "cutId": "0d24813e276a4814a889127a78b3a45336972be665af599939cd148320218fee",
     "generation": 1,
     "stream": "01a2a90c-8470-7a90-bf95-8dc5b2a3afe2"
   },
@@ -197,6 +197,14 @@
       "summary": "Keep closed receipt gaps local and flag replaced handoff bases",
       "body": "Use the writer’s excluded ancestry to distinguish an obsolete base from a still valid stack of unlanded changes. Pin the control ref alongside the line and journal. An old receipt conflict remains visible on a closed round without reopening it. All 117 historical partial captures recovered, the six stale open ranges asked for a move and the unaffected range stayed eligible for verification. The quick run passed 186 targets and 194 replays.",
       "log_sha256": "c562e25ee33fa0bec37261689352513b898d35257fc223c1eabb76d7ab30f8e0"
+    },
+    {
+      "change_id": "mnmlunuxkupqtrsxxsxrsrnqznxmrtou",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Show new desk checks first and group waits across pairs",
+      "body": "Order the next checks by current responsibility and evidence sequence, coalescing repeated reports. Keep shared waits together, count hidden rows after grouping, and leave individual owners in the full answer. Preserve review obligations when writer evidence is missing. The complete desk policy for the series is pairs-desk/2 and needs its matching web adapter before integration. The quick run passed 183 targets and 195 replays. Replaying the recorded observations recovered all four previously hidden verification checks.",
+      "log_sha256": "a4d6c79c0da70b55b04fa0c2b5a8416108a1b85d3566c589e2de804bce1fd8ce"
     }
   ],
   "logs": {
@@ -323,6 +331,15 @@
       "lines": 7094,
       "gzip_bytes": null,
       "cutId": "59f7bd82b2bdc84e973bfa978903a256b1b0c87dee96471cb07aa3f1283b430f",
+      "stream": "01a2a90c-8470-7a90-bf95-8dc5b2a3afe2",
+      "generation": 1
+    },
+    "a4d6c79c0da70b55b04fa0c2b5a8416108a1b85d3566c589e2de804bce1fd8ce": {
+      "url": null,
+      "bytes": 8384355,
+      "lines": 7328,
+      "gzip_bytes": null,
+      "cutId": "0d24813e276a4814a889127a78b3a45336972be665af599939cd148320218fee",
       "stream": "01a2a90c-8470-7a90-bf95-8dc5b2a3afe2",
       "generation": 1
     }

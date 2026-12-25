@@ -16,7 +16,11 @@ def answer(given):
     work = pairs.Journal("demo", "work", events[-1].seq, events, bindings)
     results = tuple(pairs.Inclusion(**result) for result in given["results"])
     writer = pairs.Writer("line", "writer", results, replaced_bases=tuple(given.get("replaced", ())))
-    view = pairs.evaluate(work, writer, 0)
+    view = pairs.evaluate(work, writer, given.get("now", 0), landing_hold=given.get("hold", False))
+    if given.get("short"):
+        summary = view["comingUp"]
+        return dict(hidden=summary["hidden"], rows=[
+            [row["reason"], [item["round"] for item in row["members"]]] for row in summary["rows"]])
     return [dict(coverage=r["review"]["state"], integration=r["integration"]["state"], ready=r["ready"],
                  actions=[[a["owner"], a["reason"]] for a in r["actions"]],
                  batches=[len(batch["items"]) for seat in r["seats"] for batch in seat["returns"]])

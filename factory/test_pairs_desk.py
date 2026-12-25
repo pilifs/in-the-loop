@@ -247,6 +247,10 @@ class WriterEvidence(unittest.TestCase):
         active = snapshot(events, writer=landing)
         self.assertEqual(active["coverage"]["gaps"], ["writer-conflict"])
         self.assertEqual(reasons(active["rounds"][0]), ["check-writer"])
+        for missing in (landing, Writer("", "", problem="writer-moved")):
+            self.assertEqual(reasons(row(status(3), writer=missing)), ["check-writer", "review"])
+            solo = snapshot([WORKER, status(3)], (W,), missing)
+            self.assertEqual(reasons(solo["rounds"][0]), ["check-writer", "roster"])
         events += [status(5, state="closed"), status(6, "r", "closed")]
         view = snapshot(events, (replace(W, active=False), replace(R, active=False)), landing)
         past, = view["rounds"]
@@ -312,7 +316,7 @@ class Interface(unittest.TestCase):
         busy = snapshot(
             [e for i in range(7) for e in (
                 replace(WORKER, id=f"w{i}", member=f"w{i}", seq=2*i+1, seat=f"w{i}", round=str(i)),
-                replace(status(2*i+2, member=f"w{i}"), id=f"h{i}"))],
+                replace(status(2*i+2, member=f"w{i}", state="blocked"), id=f"h{i}"))],
             [replace(W, member=f"w{i}") for i in range(7)],
             Writer("", "", problem="writer-unavailable"))
         busy_code, busy_text = answer(busy)
@@ -331,6 +335,56 @@ class Interface(unittest.TestCase):
         with patch.object(source, "read", side_effect=AssertionError), patch("factory.services.pairs.Pairs", return_value=room):
             run.run(["pairs", "--", "desk"], out=lambda line: None)
         room.board.assert_called_once_with("desk")
+
+    def test_new_unclaimed_checks_precede_ongoing_work_and_repeat_reports_do_not_jump(self):
+        events, owners = [], []
+        for i, name in enumerate(("alfa", "bravo", "charlie", "zulu", "busy")):
+            w, r, start = f"w{i}", f"r{i}", i * 4
+            events += [replace(WORKER, id=w, member=w, seq=start+1, seat=w, round=name),
+                       replace(REVIEW, id=r, member=r, seq=start+2, seat=r, round=name),
+                       status(start+3, w, actor="one"),
+                       status(start+4, r, "working" if name == "busy" else "reviewed")]
+            owners += [replace(W, member=w), replace(R, member=r)]
+
+        def upcoming():
+            return snapshot(events, owners)["comingUp"]
+        checks = upcoming()
+        self.assertEqual([x["members"][0]["round"] for x in checks["rows"]],
+                         ["zulu", "charlie", "bravo", "alfa", "busy"])
+        self.assertEqual(checks["hidden"], 2)
+        events.append(status(21, "r0", "reviewed"))
+        self.assertEqual(upcoming(), checks)
+        code, full = answer(snapshot(events, owners), "--full")
+        self.assertEqual(code, 0)
+        self.assertIn("More checks\nalfa  w0", full)
+        self.assertIn("busy  r4", full)
+        missing = snapshot(events, owners[:-1])["comingUp"]["rows"][0]
+        self.assertEqual((missing["priority"], missing["members"][0]["owner"]), ("unassigned", None))
+
+    def test_a_shared_wait_is_one_row_and_keeps_each_subject_in_full(self):
+        events, owners = [], []
+        for i in range(6):
+            w, r = f"w{i}", f"r{i}"
+            events.extend([replace(WORKER, id=w, member=w, seq=4*i+1, seat=w, round=w),
+                           replace(REVIEW, id=r, member=r, seq=4*i+2, seat=r, round=w),
+                           status(4*i+3, w, actor="one"), status(4*i+4, r, "reviewed")])
+            owners.extend([replace(W, member=w), replace(R, member=r)])
+        j = Journal("repo", "head", 24, tuple(events), tuple(owners))
+        for writer, hold, reason in [(replace(LINE_OUTSIDE, paused=True), False, "writer-paused"),
+                                     (LINE_OUTSIDE, True, "landing-hold"),
+                                     (replace(LINE_OUTSIDE, replaced_bases=(BASE,)), False, "move"),
+                                     (Writer(TIP, DESCRIPTOR, (Inclusion(REV, "accepted"),)), False, "cleanup"),
+                                     (Writer("", "", problem="writer-unavailable"), False, "check-writer")]:
+            view = pairs.evaluate(j, writer, 1, landing_hold=hold)
+            item, = view["comingUp"]["rows"]
+            self.assertEqual(item["reason"], reason)
+            self.assertEqual(view["comingUp"]["hidden"], 0)
+            self.assertEqual(len(item["members"]), 12 if reason == "cleanup" else 6)
+            self.assertIn("6 rounds", answer(view)[1])
+        with patch.object(source, "read", return_value=view) as read:
+            run.run(["pairs", "desk", "--landing-hold"], out=lambda _: None)
+            read.assert_called_once_with(commands.ROOT, landing_hold=True)
+        self.assertEqual(pairs.evaluate(j, LINE_OUTSIDE, 1)["comingUp"]["hidden"], 3)
 
     def test_empty_and_unreadable_are_different(self):
         valid = pairs.evaluate(Journal("repo", "here", 0), LINE_OUTSIDE, 0)

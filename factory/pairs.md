@@ -29,7 +29,11 @@ When a handoff reports its base as its head, the desk shows `no-change`. Review 
 
 If a handoff base descends from history the writer has replaced, the worker needs to coordinate a move and refresh both reports. A base on an earlier private part remains valid unless it contains replaced history. The desk never performs the move. Receipt disagreement on a closed round stays in its history without reopening the round or making current coverage partial. Missing live writer evidence still needs a check.
 
-**Coming up** names the next check and owner. A direct acceptance can admit a merge commit. A satisfied request found the revision already included. Indirect inclusion has ancestry evidence without a direct receipt. Each owner's close is separate. A closed roster cannot prove a landing. **Watcher questions** need the owning queue, outside this view.
+**Coming up** shows three rows and counts the remaining rows after grouping. Unassigned checks come first. Fresh evidence outranks work already in progress with a partner. The journal sequence orders checks within each group, and repeating an equivalent report does not advance it. **Needs you** already covers return checks. Use `--full` to see the rest and each owner's evidence.
+
+Owners returning after integration share one reminder. Moves off replaced history, a missing writer, and verification waiting for a paused writer each get a single row for all affected rounds. When the user has announced a landing hold outside the writer, use `python3 factory pairs desk --landing-hold` to show it for this read only. It never sets or clears a hold. The desk cannot infer a private decision from silence. In JSON, `comingUp.rows` carries the ordered groups and their original action subjects, and `comingUp.hidden` counts rows outside the short view.
+
+A direct acceptance can admit a merge commit. A satisfied request found the revision already included. Indirect inclusion has ancestry evidence without a direct receipt. Each owner's close is separate. A closed roster cannot prove a landing. **Watcher questions** need the owning queue, outside this view.
 
 Use `--full` for reasons, expiry, event IDs and history. In `--json`, compare two saved answers offline.
 

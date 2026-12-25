@@ -1,0 +1,144 @@
+{
+ "id": "made-up/shared-hold",
+ "why": "Several reports match before a single external hold clears. Preserve every handoff in one wait row with the newest first.",
+ "input": {
+  "events": [
+   {
+    "seq": 1,
+    "id": "w0",
+    "kind": "PairAssigned",
+    "member": "w0",
+    "seat": "w0",
+    "team": "example",
+    "round": "Zinc",
+    "role": "worker"
+   },
+   {
+    "seq": 2,
+    "id": "r0",
+    "kind": "PairAssigned",
+    "member": "r0",
+    "seat": "r0",
+    "team": "example",
+    "round": "Zinc",
+    "role": "reviewer"
+   },
+   {
+    "seq": 3,
+    "id": "h0",
+    "kind": "PairHandoff",
+    "member": "w0",
+    "state": "handoff",
+    "actor": "first",
+    "phase": "final",
+    "base": "1111111111111111111111111111111111111111",
+    "revision": "2222222222222222222222222222222222222222",
+    "report": true
+   },
+   {
+    "seq": 4,
+    "id": "p0",
+    "kind": "PairHandoff",
+    "member": "r0",
+    "state": "reviewed",
+    "actor": "second",
+    "phase": "final",
+    "base": "1111111111111111111111111111111111111111",
+    "report": true,
+    "revision": "2222222222222222222222222222222222222222"
+   },
+   {
+    "seq": 5,
+    "id": "w1",
+    "kind": "PairAssigned",
+    "member": "w1",
+    "seat": "w1",
+    "team": "example",
+    "round": "Birch",
+    "role": "worker"
+   },
+   {
+    "seq": 6,
+    "id": "r1",
+    "kind": "PairAssigned",
+    "member": "r1",
+    "seat": "r1",
+    "team": "example",
+    "round": "Birch",
+    "role": "reviewer"
+   },
+   {
+    "seq": 7,
+    "id": "h1",
+    "kind": "PairHandoff",
+    "member": "w1",
+    "state": "handoff",
+    "actor": "first",
+    "phase": "final",
+    "base": "1111111111111111111111111111111111111111",
+    "revision": "2222222222222222222222222222222222222222",
+    "report": true
+   },
+   {
+    "seq": 8,
+    "id": "p1",
+    "kind": "PairHandoff",
+    "member": "r1",
+    "state": "reviewed",
+    "actor": "second",
+    "phase": "final",
+    "base": "1111111111111111111111111111111111111111",
+    "report": true,
+    "revision": "2222222222222222222222222222222222222222"
+   }
+  ],
+  "bindings": [
+   {
+    "member": "w0",
+    "active": true,
+    "generation": 1,
+    "owner": "first",
+    "held": []
+   },
+   {
+    "member": "r0",
+    "active": true,
+    "generation": 1,
+    "owner": "second"
+   },
+   {
+    "member": "w1",
+    "active": true,
+    "generation": 1,
+    "owner": "first",
+    "held": []
+   },
+   {
+    "member": "r1",
+    "active": true,
+    "generation": 1,
+    "owner": "second"
+   }
+  ],
+  "results": [
+   {
+    "incoming": "2222222222222222222222222222222222222222",
+    "state": "outside"
+   }
+  ],
+  "short": true,
+  "hold": true
+ },
+ "answer": {
+  "hidden": 0,
+  "rows": [
+   [
+    "landing-hold",
+    [
+     "Birch",
+     "Zinc"
+    ]
+   ]
+  ]
+ }
+}

@@ -11,7 +11,7 @@ import re
 
 from factory.base.refs import OID, key
 
-POLICY = "pairs-desk/3"
+POLICY = "pairs-desk/2"
 INCLUDED = ("accepted", "satisfied", "indirect")
 
 
@@ -85,6 +85,7 @@ class Writer:
     replaced_bases: tuple[str, ...] = ()
     unknown_bases: tuple[str, ...] = ()
     control: str | None = None
+    paused: bool = False
 
 
 def progress(events):
@@ -320,11 +321,12 @@ def describe(journal, writer, events, bindings, results):
             suggest(worker, "move", [report["id"]])
         elif unknown or integration.state in ("unknown", "conflict"):
             suggest(worker, "check-writer", [report["id"]])
-        elif scope(worker, "handoff"):
+        # Missing writer evidence gates a preview, not a review of the range.
+        if not replaced and scope(worker, "handoff"):
             if review["state"] == "unknown":
                 suggest(worker, "roster", [report["id"]])
             elif review["state"] == "observed-match":
-                if integration.state != "no-change":
+                if not unknown and integration.state == "outside":
                     suggest(worker, "verify", [report["id"], *(p["progress"]["id"] for p in people
                                                                if p["assignment"] in review["matches"])])
             else:
@@ -357,7 +359,65 @@ def describe(journal, writer, events, bindings, results):
                 history=[timeline(e) for e in events])
 
 
-def evaluate(journal: Journal, writer: Writer, now_ms: int):
+def evidence_order(history):
+    """An equivalent report can update its evidence ID without renewing the check."""
+    reports, order = {}, {}
+    for event in history:
+        identity, seq = event["id"], event["seq"]
+        if event["kind"] == "PairHandoff":
+            member = event["assignment"]
+            scope = tuple(event.get(k) for k in ("state", "phase", "base", "revision"))
+            before, first = reports.get(member, (None, None))
+            seq = first if before == scope else seq
+            reports[member] = scope, seq
+        order[identity] = seq
+    return order
+
+
+SHORT_CHECKS = 3
+
+
+def coming_up(rounds, writer, landing_hold):
+    """Rank checks by who can act and when the need arose. Group only known common conditions."""
+    wait = "writer-paused" if writer.paused else "landing-hold" if landing_hold else None
+    grouped = {}
+    for row in rounds:
+        order = evidence_order(row["history"])
+        members = {p["assignment"]: p for p in row["seats"]}
+        for a in row["actions"]:
+            why = a["reason"]
+            if why in ("observe", "check-return"):
+                continue  # Passive work and the separate Needs you section.
+            member = members[a["assignment"]]
+            reported = (member["progress"] or {}).get("state")
+            working = member["current"] and reported in ("working", "testing")
+            # The named worker is the contact for a verification. A matching
+            # report does not establish anyone has taken that check.
+            underway = why == "decide" or (why == "review" and working)
+            if why == "blocked" and member["role"] == "reviewer":
+                underway = any(p["role"] == "worker" and p["current"] and
+                               (p["progress"] or {}).get("state") in ("working", "testing") for p in members.values())
+            if why == "verify" and wait:
+                why = wait
+            shared = why in ("cleanup", "move", "writer-paused", "landing-hold") or (
+                why == "check-writer" and writer.problem)
+            group = why if shared else a["subject"]
+            priority = ("unassigned" if not a["owner"] else "in-progress" if underway else
+                        "waiting" if why in ("writer-paused", "landing-hold") else "check")
+            seq = max((order[ref] for ref in a["evidence"]), default=0)
+            item = grouped.setdefault(group, dict(reason=why, priority=priority, since=seq, members=[]))
+            item["since"] = max(item["since"], seq)
+            item["members"].append(dict(team=row["team"], round=row["round"], owner=a["owner"],
+                                        subject=a["subject"], revision=row["integration"]["incoming"], since=seq))
+    for item in grouped.values():
+        item["members"].sort(key=lambda m: (-m["since"], m["subject"]))
+    priority = ("unassigned", "check", "waiting", "in-progress")
+    rows = sorted(grouped.values(), key=lambda g: (priority.index(g["priority"]), -g["since"],
+                                                  g["members"][0]["subject"]))
+    return dict(rows=rows, hidden=max(0, len(rows) - SHORT_CHECKS), landingWait=wait)
+
+
+def evaluate(journal: Journal, writer: Writer, now_ms: int, *, landing_hold=False):
     """Return one reproducible observation. Only the adapter selects evidence."""
     groups, members = defaultdict(list), {}
     for event in journal.events:
@@ -381,4 +441,4 @@ def evaluate(journal: Journal, writer: Writer, now_ms: int):
                          seq=journal.seq if journal.head else None, line=writer.line or None,
                          writerJournal=writer.journal or None, writerControl=writer.control),
                 coverage=dict(roster=roster, gaps=sorted(gaps), watcher="unknown", clients="unknown"),
-                rounds=rounds)
+                rounds=rounds, comingUp=coming_up(rounds, writer, landing_hold))

@@ -272,7 +272,7 @@ def writer(authority, revisions, bases=()):
         if (line, head) != position(authority) or authority.mode().get("ref") != control:
             return rules.Writer(line, head, problem="writer-moved")
         return rules.Writer(line, head, results, replaced_bases=tuple(replaced),
-                            unknown_bases=tuple(unknown), control=control)
+                            unknown_bases=tuple(unknown), control=control, paused=mode.get("mode") == "paused")
     except UNREADABLE:
         return rules.Writer(line, head, problem="writer-unavailable")
 
@@ -283,7 +283,7 @@ class LocalAuthority(Authority):
         return super().command("--no-lazy-fetch", *args, **options)
 
 
-def read(root):
+def read(root, *, landing_hold=False):
     cut = rules.Journal("", "", 0, problem="journal-unavailable")
     try:
         path = pairing.common_dir(root) / "itl/repository"
@@ -298,4 +298,4 @@ def read(root):
         line = writer(LocalAuthority(root), rules.candidates(cut.events), rules.open_bases(cut))
     except UNREADABLE:
         line = rules.Writer("", "", problem="writer-unavailable")
-    return rules.evaluate(cut, line, time.time_ns() // 1_000_000)
+    return rules.evaluate(cut, line, time.time_ns() // 1_000_000, landing_hold=landing_hold)
