@@ -39,7 +39,8 @@
     "fixed": "All three ways to go on settle, and the four unattributed sequences stay refused.",
     "evidence": "llm-dlc/tools/test_client_continuity.py"
   },
-  "gap": "The unit test uses constructed rows. The real client's rows for an empty reply and a retried error have not been read yet.",
+  "gap": "The real client has shown the empty replies and a retry that failed. A retry that succeeds and a cut reply are only simulated from its source.",
   "owner": "Offline client maintainers",
-  "settledBy": "One offline run with the real OpenCode through an empty reply and a retried provider error."
+  "settledBy": "An offline run in which the real OpenCode gets a complete reply after HTTP 529 and after a reply cut by the output limit.",
+  "fix": "821bcc8c6522a7d88a8cd8899fbe20502788ed12"
 }

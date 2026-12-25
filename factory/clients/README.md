@@ -332,8 +332,9 @@ the idle client. A refused manual compaction can be retried when the native
 history confirms the refusal. A process exit alone cannot release a session.
 
 OpenCode 2.6.7 asks the model again by itself after an empty reply, a reply
-cut by the output limit or a passing provider error. How its last step and
-the execution end decides the turn. After a cut the reply is joined from both
+cut by the output limit or a passing provider error. If nothing had arrived
+yet, the same step waits and starts over. Otherwise a new one follows. How
+the last step and the execution end decides the turn. After a cut the reply is joined from both
 steps. OpenCode gives up after two more empty or cut replies, and the turn
 then ends as `failed`. Pi ends the turn at the first one.
 
@@ -387,6 +388,8 @@ conversation. Each run used the read-only fixture with `brief` and
 | Pi 1.11.0 | `1bbab8a0442f` | [Two commands, success then error](../../verification/experiments/harness-continuity/pi-worker-1bbab8a0442f.json) |
 | OpenCode 2.6.7 | `e45e26a5058f` | [Completed after two failed commands](../../verification/experiments/harness-continuity/opencode-worker-e45e26a5058f.json) |
 | Pi 1.11.0 | `e45e26a5058f` | [Completed after two failed commands](../../verification/experiments/harness-continuity/pi-worker-e45e26a5058f.json) |
+| OpenCode 2.6.7 | `821bcc8c6522` | [Next prompt worked after a stop, an empty reply and a model error](../../verification/experiments/harness-continuity/opencode-worker-821bcc8c6522.json) |
+| Pi 1.11.0 | `821bcc8c6522` | [Next prompt worked after a stop, an empty reply and a model error](../../verification/experiments/harness-continuity/pi-worker-821bcc8c6522.json) |
 
 The two runs at 19:11 UTC on 25 December 2026 used `--offline-commands ok,fail`.
 Both captured the two results and all three checkpoints without a gap.
@@ -424,8 +427,16 @@ The linked summaries retain counts and the original report digests.
   which contains that change, completed compaction and a third turn. All
   seven checkpoints replayed.
 
-The release checks did not exercise `workspace-write`, cancellation or
-`reconcile`.
+At 23:33 UTC the same day, both releases went through six prompts in one
+session on `821bcc8c6522`. The first was stopped while two of its three
+commands were running, the third got only empty replies and the fifth a
+provider error. The normal prompt after each of them settled on the same
+thread. Both clients confirmed the stop within half a second. OpenCode asked
+twice more after the empty reply and retried HTTP 529 inside the same step.
+The retry then got HTTP 400, so no run has shown a retry that succeeds.
+
+The release checks did not exercise `workspace-write`, `reconcile` or a stop
+during a compaction.
 
 During development both [OpenCode](../../verification/experiments/harness-continuity/opencode-worker.json)
 and [Pi](../../verification/experiments/harness-continuity/pi-worker.json)

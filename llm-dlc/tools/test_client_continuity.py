@@ -95,7 +95,7 @@ class MessageReplay(unittest.TestCase):
 
     # guards: esc-7cdd9a4125c14f88adbe77a7c7e4a98e
     def test_opencode_goes_on_by_itself_after_a_cut_an_empty_or_a_failed_step(self):
-        """core/src/session/runner/llm.ts adds a message of its own, model-retry.ts just takes another step."""
+        """runner/llm.ts adds a message of its own. After a provider error runner/step.ts starts the step over or takes a new one."""
         def step(number, said, finish="stop", **fields):
             return dict(self.reply, id=f"msg_try{number}", finish=finish, content=[dict(type="text", text=said)], **fields)
 
@@ -111,6 +111,10 @@ class MessageReplay(unittest.TestCase):
                 seen = self.read(self.user, *rows[:end], managed=True, on_failure=self.fail)
                 self.assertEqual(seen, (None, continuity.Observation()))
             self.assertEqual(self.read(self.user, *rows, self.idle, managed=True)[1].reply, reply)
+        waiting = dict(self.reply, id="msg_try1", content=[], time=dict(created=5), finish=None,
+                       retry=dict(attempt=2, at=6, error=busy["error"]))  # nothing had arrived, the same step starts over
+        self.assertEqual(self.read(self.user, waiting, managed=True, on_failure=self.fail), (None, continuity.Observation()))
+        self.assertEqual(self.read(self.user, step(1, "done"), self.idle, managed=True)[1].reply, "done")
         for rows in ([step(1, " "), added(1, "length"), step(2, "done")], [step(1, " "), step(2, "done")],
                      [step(1, "done"), added(1, "empty"), step(2, "more")],
                      [step(1, " "), dict(added(1, "empty"), text="Go on."), step(2, "done")]):

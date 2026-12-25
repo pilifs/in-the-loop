@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T18:46:08.169Z",
-  "ended": "2026-12-25T23:22:59.549Z",
-  "duration_seconds": 103011,
+  "ended": "2026-12-25T23:35:21.250Z",
+  "duration_seconds": 103753,
   "stats": {
-    "turns": 69,
-    "api_calls": 708,
-    "tool_calls": 1022,
-    "tool_errors": 11,
+    "turns": 72,
+    "api_calls": 726,
+    "tool_calls": 1046,
+    "tool_errors": 12,
     "compactions": 8,
     "peak_context_tokens": 566869,
     "usage": {
-      "input_tokens": 1554,
-      "output_tokens": 933284,
-      "cache_read_input_tokens": 201774329,
-      "cache_creation_input_tokens": 4603983
+      "input_tokens": 1596,
+      "output_tokens": 950319,
+      "cache_read_input_tokens": 204741500,
+      "cache_creation_input_tokens": 4654446
     }
   },
   "tools": {
-    "Bash": 1006,
+    "Bash": 1030,
     "CronCreate": 3,
     "CronDelete": 3,
     "Read": 3,
@@ -157,24 +157,24 @@
     {
       "index": 8,
       "started": "2026-12-25T23:20:54.625Z",
-      "ended": "2026-12-25T23:22:59.549Z",
-      "turns": 0,
-      "api_calls": 5,
+      "ended": "2026-12-25T23:35:21.250Z",
+      "turns": 3,
+      "api_calls": 23,
       "usage": {
-        "input_tokens": 10,
-        "output_tokens": 4409,
-        "cache_read_input_tokens": 567336,
-        "cache_creation_input_tokens": 122662
+        "input_tokens": 52,
+        "output_tokens": 21444,
+        "cache_read_input_tokens": 3534507,
+        "cache_creation_input_tokens": 173125
       },
-      "peak_context_tokens": 144213
+      "peak_context_tokens": 195531
     }
   ],
   "log": {
-    "sha256": "56749dd19836695d89fda699ed857cfd5c2ade971957916b45c99462d83ff03c",
-    "bytes": 9597398,
-    "lines": 8114,
+    "sha256": "8ee8863e5cae6245396af7377a8aa11b50c4220f6a5fb3a123f120c1b61254cf",
+    "bytes": 9772532,
+    "lines": 8296,
     "gzip_bytes": null,
-    "cutId": "edcb647461cc3ea558cac33b37508714712ab3269ff0a30a42922259f8efca41",
+    "cutId": "cf84d9738212b507f37a5fc6bc6ec00895e2f3db6eba37a0f7e94baaa75911c1",
     "generation": 1,
     "stream": "76a8c58f-df10-4c50-83a0-5f793297776b"
   },
@@ -611,6 +611,14 @@
       "summary": "Follow OpenCode when it continues a turn by itself",
       "body": "After an empty reply or one cut by the output limit, OpenCode 2.6.7 adds a message of its own and asks the model again, at most twice. After a passing provider error it takes another step. The reader refused the added message or reported the turn as failed, so a session could stay blocked. It now accepts exactly these two texts at the place where the client adds them, and the last step and the closing idle row decide how the turn ended.\n\nThe client gets five seconds instead of about one to confirm a stop, and the host waits ten before it ends the sandbox. A stop without a confirmation leaves the session blocked.\n\nChecked with 1,300 simulated conversations, none wrong (76 of 80 wrong before), eleven counter-checks that stay blocked, 181 quick test files and 207 replays. 1,973 slower tests were not run. No real client has run on this revision yet.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "56749dd19836695d89fda699ed857cfd5c2ade971957916b45c99462d83ff03c"
+    },
+    {
+      "change_id": "qvtyzzsytplvmtlrsyqrqyyvmxnlxnzr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record both real clients going on after broken-off turns",
+      "body": "OpenCode 2.6.7 and Pi 1.11.0 each ran six prompts in one session on 821bcc8c6522, offline with a scripted model. After a stop, empty replies and a provider error, the next normal prompt settled on the same thread every time. The outcomes, command results and token counts agree with the clients' own records, and ITL recorded nothing twice.\n\nThe run also corrected our description. If nothing had arrived before a provider error, OpenCode starts the same step over and clears its retry field. The reader handled that already. A test and 440 simulated conversations now cover it, none wrong. No run has shown a retry that succeeds or a reply cut by the output limit.\n\nChecked with the quick tests and replays. The slower tests were not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "8ee8863e5cae6245396af7377a8aa11b50c4220f6a5fb3a123f120c1b61254cf"
     }
   ],
   "logs": {
@@ -998,6 +1006,15 @@
       "lines": 8114,
       "gzip_bytes": null,
       "cutId": "edcb647461cc3ea558cac33b37508714712ab3269ff0a30a42922259f8efca41",
+      "stream": "76a8c58f-df10-4c50-83a0-5f793297776b",
+      "generation": 1
+    },
+    "8ee8863e5cae6245396af7377a8aa11b50c4220f6a5fb3a123f120c1b61254cf": {
+      "url": null,
+      "bytes": 9772532,
+      "lines": 8296,
+      "gzip_bytes": null,
+      "cutId": "cf84d9738212b507f37a5fc6bc6ec00895e2f3db6eba37a0f7e94baaa75911c1",
       "stream": "76a8c58f-df10-4c50-83a0-5f793297776b",
       "generation": 1
     }
