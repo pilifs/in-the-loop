@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T18:33:55.359Z",
-  "ended": "2026-12-25T23:40:34.781Z",
-  "duration_seconds": 104799,
+  "ended": "2026-12-25T23:43:31.339Z",
+  "duration_seconds": 104976,
   "stats": {
     "turns": 24,
-    "api_calls": 1657,
-    "tool_calls": 3411,
-    "tool_errors": 60,
+    "api_calls": 1675,
+    "tool_calls": 3455,
+    "tool_errors": 62,
     "compactions": 4,
     "peak_context_tokens": 550633,
     "usage": {
-      "input_tokens": 3112515,
-      "output_tokens": 638848,
-      "cache_read_input_tokens": 479805141,
+      "input_tokens": 3138085,
+      "output_tokens": 643466,
+      "cache_read_input_tokens": 481616710,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1625,
-    "Bash": 1609,
-    "apply_patch": 172,
+    "exec": 1643,
+    "Bash": 1634,
+    "apply_patch": 173,
     "send_message_to_user_async": 3,
     "request_user_input_async": 2
   },
@@ -147,24 +147,24 @@
     {
       "index": 4,
       "started": "2026-12-25T23:36:24.888Z",
-      "ended": "2026-12-25T23:40:34.781Z",
+      "ended": "2026-12-25T23:43:31.339Z",
       "turns": 0,
-      "api_calls": 30,
+      "api_calls": 48,
       "usage": {
-        "input_tokens": 85904,
-        "output_tokens": 7602,
-        "cache_read_input_tokens": 1803223,
+        "input_tokens": 111474,
+        "output_tokens": 12220,
+        "cache_read_input_tokens": 3614792,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 89062
+      "peak_context_tokens": 114415
     }
   ],
   "log": {
-    "sha256": "0ebb1d81e29bc7a6ef1867b3c558e7a192e488c1115664ca6382a8e36ef0f77b",
-    "bytes": 24675867,
-    "lines": 13780,
+    "sha256": "b7bf4b71a29f3517674cdb78ad79a90b07b2baaed73d1582b114ba03346e2586",
+    "bytes": 25021700,
+    "lines": 13936,
     "gzip_bytes": null,
-    "cutId": "34d038af649d35b7d0278312c86462d7abd6e23e3e289ed43c917d4b9135f2e0",
+    "cutId": "1bd15b5705dd3e9e0bc78403858a4f6f9103d2d8dfced7b8d777b005b5cfa8b9",
     "generation": 1,
     "stream": "01a2a953-128c-7c01-8047-e80688a1c6af"
   },
@@ -601,6 +601,14 @@
       "summary": "Exercise all four queue roles with scripted OpenCode and Pi",
       "body": "Run two in-memory entries through the existing queue steps and the isolated workers. Require a verified stop and explicit same-thread continuation in each role, compact measured context, then return to the original domain conversation for one final pass. The live settings still reject both clients.\n\nClose progress tool calls before reporting the answer and measure the last model call from verified history. All eight role cases passed in the scripted exercise. The quick run passed 1,635 tests and 207 replays. The round report records the real trial limits and the remaining checks.",
       "log_sha256": "0ebb1d81e29bc7a6ef1867b3c558e7a192e488c1115664ca6382a8e36ef0f77b"
+    },
+    {
+      "change_id": "vlvtoslunvvoroynlvntvovvnnykszyk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep scripted OpenCode continuations visible to the reader",
+      "body": "Hold a retry or follow-up until the reader has fetched it and asked for the inbox. An immediate second model call could otherwise hide a wrong decision about the pending step. Clarify the gap in live handover support and place the new withdrawal test after the existing receipt guard so its link agrees with the integrated copy.\n\nBoth scripted rotations passed with all eight stops and continuations. The changed quick run passed 83 tests and 207 replays. The withdrawal guard matched, the tier inventory and guide links checked out, and a three-way comparison kept both test links.",
+      "log_sha256": "b7bf4b71a29f3517674cdb78ad79a90b07b2baaed73d1582b114ba03346e2586"
     }
   ],
   "logs": {
@@ -1033,6 +1041,15 @@
       "lines": 13780,
       "gzip_bytes": null,
       "cutId": "34d038af649d35b7d0278312c86462d7abd6e23e3e289ed43c917d4b9135f2e0",
+      "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
+      "generation": 1
+    },
+    "b7bf4b71a29f3517674cdb78ad79a90b07b2baaed73d1582b114ba03346e2586": {
+      "url": null,
+      "bytes": 25021700,
+      "lines": 13936,
+      "gzip_bytes": null,
+      "cutId": "1bd15b5705dd3e9e0bc78403858a4f6f9103d2d8dfced7b8d777b005b5cfa8b9",
       "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
       "generation": 1
     }

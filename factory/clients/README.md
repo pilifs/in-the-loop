@@ -9,7 +9,7 @@ describes a separate decision. No terminal recorder is installed by these worker
 ## Exercise the four queue roles offline
 
 On Linux with Bubblewrap, Git and Python 3.12 or newer, run the scripted
-exercise from the checkout root.
+exercise by hand once per revision from the checkout root.
 
 ```sh
 python3 -I factory/harness_roles.py
@@ -320,6 +320,9 @@ count or an interrupted turn. After a successful manual compaction
 `compactedSince` is true and the summary size is unknown. The exercise refuses
 to treat an unknown count as small or to use a threshold outside the
 fixture's 32,768-token window.
+Only this exercise uses the counts for handover. The live loop's
+`single_run.session_context` would need support for these clients before
+either could resume a queued session.
 
 Fresh input, cache reads and cache writes are separate. Output includes
 reasoning. OpenCode supplies reasoning separately and Pi already includes it

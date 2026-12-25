@@ -436,50 +436,6 @@ class Managed(unittest.TestCase):
         handler(signal.SIGINT, None)
 
     # guards: esc-ea78203e17474a798b19df49d3ccd18b
-    def test_managed_withdraws_only_before_the_first_send(self):
-        request = dict(policy=2, skills={}, sandbox="read-only", build={}, session=self.sid, operation="prompt",
-                       thread=str(uuid.uuid4()), attemptId=str(uuid.uuid4()), timeout=5, reservation="reservation",
-                       prompt="inspect", fresh=False, commands=["ok"], instructionsSha256=sha256(self.doc.read_bytes()))
-        self.enterContext(patch("os.umask"))
-        self.enterContext(patch("os.fsync"))
-        self.enterContext(patch.object(harness_trial, "TREE", self.cwd))
-        self.enterContext(patch.object(harness_trial.policy, "check_mounts"))
-        self.enterContext(patch.object(harness_trial, "configure", return_value={}))
-        self.enterContext(patch.object(harness_trial, "executable", return_value=([], {})))
-        self.enterContext(patch.object(harness_trial, "stop_on_eof"))
-        self.enterContext(redirect_stdout(StringIO()))
-        path = self.cwd / "binding.json"
-        save = continuity.persist
-
-        def interrupt_write(file, record):
-            save(file, record)
-            if record["state"] == "pending" and not sent:
-                raise KeyboardInterrupt  # after rename, before the in-memory state changes
-
-        for client in ("pi", "opencode"):
-            for sent in (False, True):
-                record = dict(client=client, native=dict(id="test"), state="ready", checkpoint=dict(count=1))
-                save(path, record)
-                before = path.read_bytes()
-                binding = continuity.Binding(path, record)
-                session = Pi(None, binding) if client == "pi" else OpenCode(1, "", binding)
-                session.verify, session.cancel, session.denied_skills = Mock(), Mock(), ()
-                send = session.send = session.http = Mock(side_effect=KeyboardInterrupt)
-                with (self.subTest(client=client, sent=sent),
-                      patch.object(sys, "stdin", Mock(buffer=BytesIO(b"deliver\n"))),
-                      patch.object(continuity, "persist", interrupt_write),
-                      patch.object(harness_trial, "locked", return_value=nullcontext(binding)),
-                      patch.object(harness_trial, client + "_worker", return_value=nullcontext(session)),
-                      self.assertRaises(KeyboardInterrupt)):
-                    harness_trial.managed(client, Mock(), None, request)
-                self.assertEqual(send.call_count, int(sent))
-                self.assertEqual(session.cancel.call_count, int(sent))
-                if sent:
-                    self.assertEqual(json.loads(path.read_bytes())["pending"]["attempt"], request["attemptId"])
-                else:
-                    self.assertEqual(path.read_bytes(), before)
-
-    # guards: esc-ea78203e17474a798b19df49d3ccd18b
     def test_host_reuses_only_the_exact_terminal_failure_receipt(self):
         args = ["run", "--client", "opencode", "--session", self.sid, "--cwd", str(self.cwd), *self.plan]
         attempts = []
@@ -529,6 +485,50 @@ class Managed(unittest.TestCase):
                 worker.reconcile("opencode", self.sid, self.cwd, self.state, adapter.now)
             self.assertEqual(adapter.main([*args, "same"]), 1)
         self.assertEqual(attempts, [attempts[0]] * 6)
+
+    # guards: esc-ea78203e17474a798b19df49d3ccd18b
+    def test_managed_withdraws_only_before_the_first_send(self):
+        request = dict(policy=2, skills={}, sandbox="read-only", build={}, session=self.sid, operation="prompt",
+                       thread=str(uuid.uuid4()), attemptId=str(uuid.uuid4()), timeout=5, reservation="reservation",
+                       prompt="inspect", fresh=False, commands=["ok"], instructionsSha256=sha256(self.doc.read_bytes()))
+        self.enterContext(patch("os.umask"))
+        self.enterContext(patch("os.fsync"))
+        self.enterContext(patch.object(harness_trial, "TREE", self.cwd))
+        self.enterContext(patch.object(harness_trial.policy, "check_mounts"))
+        self.enterContext(patch.object(harness_trial, "configure", return_value={}))
+        self.enterContext(patch.object(harness_trial, "executable", return_value=([], {})))
+        self.enterContext(patch.object(harness_trial, "stop_on_eof"))
+        self.enterContext(redirect_stdout(StringIO()))
+        path = self.cwd / "binding.json"
+        save = continuity.persist
+
+        def interrupt_write(file, record):
+            save(file, record)
+            if record["state"] == "pending" and not sent:
+                raise KeyboardInterrupt  # after rename, before the in-memory state changes
+
+        for client in ("pi", "opencode"):
+            for sent in (False, True):
+                record = dict(client=client, native=dict(id="test"), state="ready", checkpoint=dict(count=1))
+                save(path, record)
+                before = path.read_bytes()
+                binding = continuity.Binding(path, record)
+                session = Pi(None, binding) if client == "pi" else OpenCode(1, "", binding)
+                session.verify, session.cancel, session.denied_skills = Mock(), Mock(), ()
+                send = session.send = session.http = Mock(side_effect=KeyboardInterrupt)
+                with (self.subTest(client=client, sent=sent),
+                      patch.object(sys, "stdin", Mock(buffer=BytesIO(b"deliver\n"))),
+                      patch.object(continuity, "persist", interrupt_write),
+                      patch.object(harness_trial, "locked", return_value=nullcontext(binding)),
+                      patch.object(harness_trial, client + "_worker", return_value=nullcontext(session)),
+                      self.assertRaises(KeyboardInterrupt)):
+                    harness_trial.managed(client, Mock(), None, request)
+                self.assertEqual(send.call_count, int(sent))
+                self.assertEqual(session.cancel.call_count, int(sent))
+                if sent:
+                    self.assertEqual(json.loads(path.read_bytes())["pending"]["attempt"], request["attemptId"])
+                else:
+                    self.assertEqual(path.read_bytes(), before)
 
     def test_reconcile_lost_completion_once_without_starting_a_client(self):
         def lost(argv, request, timeout):
