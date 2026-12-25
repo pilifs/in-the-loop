@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2026-12-25T22:01:10.913Z",
-  "duration_seconds": 223465,
+  "ended": "2026-12-25T22:02:20.018Z",
+  "duration_seconds": 223534,
   "stats": {
     "turns": 77,
-    "api_calls": 1344,
-    "tool_calls": 1842,
+    "api_calls": 1346,
+    "tool_calls": 1844,
     "tool_errors": 28,
     "compactions": 13,
     "peak_context_tokens": 567004,
     "usage": {
-      "input_tokens": 2832,
-      "output_tokens": 2092066,
-      "cache_read_input_tokens": 429537448,
-      "cache_creation_input_tokens": 7385355
+      "input_tokens": 2836,
+      "output_tokens": 2095638,
+      "cache_read_input_tokens": 429962276,
+      "cache_creation_input_tokens": 7395177
     }
   },
   "tools": {
-    "Bash": 1803,
+    "Bash": 1805,
     "TaskStop": 14,
     "ToolSearch": 10,
     "Skill": 4,
@@ -231,24 +231,24 @@
     {
       "index": 13,
       "started": "2026-12-25T20:48:25.532Z",
-      "ended": "2026-12-25T22:01:10.913Z",
+      "ended": "2026-12-25T22:02:20.018Z",
       "turns": 1,
-      "api_calls": 18,
+      "api_calls": 20,
       "usage": {
-        "input_tokens": 36,
-        "output_tokens": 36726,
-        "cache_read_input_tokens": 2335672,
-        "cache_creation_input_tokens": 187405
+        "input_tokens": 40,
+        "output_tokens": 40298,
+        "cache_read_input_tokens": 2760500,
+        "cache_creation_input_tokens": 197227
       },
-      "peak_context_tokens": 208956
+      "peak_context_tokens": 218778
     }
   ],
   "log": {
-    "sha256": "1586c82922b870dae09e9d7ff7e243e58c7257b8f0e05984b93d399927bec580",
-    "bytes": 15819408,
-    "lines": 14536,
+    "sha256": "518e60633e95d68d36b89d61ba2296c74d54cee65a5ade7f9c4e73969c8732c0",
+    "bytes": 15852649,
+    "lines": 14559,
     "gzip_bytes": null,
-    "cutId": "87015b07b5348ec8b0be0a2d8af19a66dff522d8fe361904b55b3a2921ace0f7",
+    "cutId": "414718a55fa074a4c369ed7bf59c703a17dd12d41fe394576c44851fa99a5ac1",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -1253,6 +1253,14 @@
       "summary": "Leave out a log that is replaced while it is read",
       "body": "Two findings of la-r's review. A Codex log that was replaced or removed while its first line was read could still be listed once under the checkout that the old one named. It is now left out of that look, and the next one finds what is there. A log that only grew still counts.\n\nEach restore of a scratch copy has an index name of its own. With the process number in the name, a refused restore could remove the index of another one.\n\nBoth have a test with made-up files. The quick tests that this reaches pass, except the Parity test that already fails on the line.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "1586c82922b870dae09e9d7ff7e243e58c7257b8f0e05984b93d399927bec580"
+    },
+    {
+      "change_id": "ytknltvmtywtsozwsnxnlxkvvnvmmyxs",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Say in brief show that a brief is parked",
+      "body": "python3 factory brief show NAME named the next step of a brief that is parked or waits for its intake, as if it could start. Its first line now says parked or pending intake, by the rule that queue list uses. A pending brief has no next step in it, because no phase starts before the intake is finished. The data is the same.\n\nTested with made-up briefs. The quick tests that this reaches pass, except the Parity test that already fails on the line.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "518e60633e95d68d36b89d61ba2296c74d54cee65a5ade7f9c4e73969c8732c0"
     }
   ],
   "logs": {
@@ -2252,6 +2260,15 @@
       "lines": 14536,
       "gzip_bytes": null,
       "cutId": "87015b07b5348ec8b0be0a2d8af19a66dff522d8fe361904b55b3a2921ace0f7",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "518e60633e95d68d36b89d61ba2296c74d54cee65a5ade7f9c4e73969c8732c0": {
+      "url": null,
+      "bytes": 15852649,
+      "lines": 14559,
+      "gzip_bytes": null,
+      "cutId": "414718a55fa074a4c369ed7bf59c703a17dd12d41fe394576c44851fa99a5ac1",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }

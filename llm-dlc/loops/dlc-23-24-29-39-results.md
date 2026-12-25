@@ -49,3 +49,15 @@ read from, and never remembers a failure.
 | First line is a list, a number, or names a number as the folder | `AttributeError`, no session found at all | skipped, all others found |
 
 An unchanged log is still opened only once. A log that has grown is opened again, for its first line only.
+
+## `brief show` says what keeps a brief from its next step (C293)
+
+`queue list` already said that a brief is parked or waits for its intake. `python3 factory brief show NAME` didn't, and named a next step that
+can't start. Its first line now uses the same rule ([`one`](../../factory/commands/queue.py)). The data (`--json`) is the same.
+
+| Made-up brief | Before | After |
+| --- | --- | --- |
+| Parked, its run has stopped | `domain, next domain-land` | `domain, parked, next domain-land` |
+| Waits for its intake | `queued, next domain-start` | `queued, pending intake` |
+| Both | `queued, next domain-start` | `queued, parked, pending intake` |
+| Parked, but its run is back | `domain, next domain-land` | the same |
