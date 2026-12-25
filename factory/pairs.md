@@ -150,3 +150,20 @@ The dispatcher exposes no such operation. A notice grants nothing, even when the
 An attempt with an uncertain outcome stays unknown. Check the recipient's read and acknowledgment
 before doing anything else. Stopping the dispatcher leaves the rest of ITL work running. Restarting
 does not retry a notice. Cancelling a batch stops future reads and leaves observed receipts visible.
+
+### Check the rehearsal result
+
+For the unedited example expect eight Codex acceptances, seven Claude acceptances and one paste line.
+The first summary has 15 accepted, one offered and zero acknowledged. The final summary has 16
+acknowledged after the fictional readers run. A receipt means the recipient acknowledged the message.
+It says nothing about whether the task started.
+
+For a shorter exercise exclude `#2 #3 #4 #5 #6 #7 Willow-W`. The terminal should show Birch-W,
+Birch-R and Willow-R, flag the incomplete Willow group and ask for `approve 3`. The Birch reader
+gets the shared text and its own section. It never needs to reopen the file that supplied the draft.
+Try cancelling before collection to see the difference between offering a notice and retrieving the message.
+
+Keep real delivery off. A real rollout requires separate authorization, a trusted installation of the reader,
+an independently pinned public key, a rule the clients actually load and a way for sandboxed clients to
+use the reader. The actions advisor needs an active assignment. A simulated acceptance cannot settle
+whether a particular client can read in its current environment.
