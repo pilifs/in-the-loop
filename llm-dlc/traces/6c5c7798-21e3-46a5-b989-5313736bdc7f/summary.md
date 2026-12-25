@@ -48294,6 +48294,24 @@ change `sllvqpwlzoot` · [log `7b8b445f8da8`](https://terminalvalue.net/raw-trac
 
 Outputs applied for 1 of the 1 job(s). 20261225-091704-proof-01-closing-random-years-f43712cb: passed: 1 passed step(s) in 57m16s, peak 854.3 MiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.
 
+### proof-01-years · 8 passed, 1 failed
+
+change `wvxsumnsrpqt` · [log `7b8b445f8da8`](https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/7b8b445f8da83c1b2d619daed1c5102fbcf1f71cc97ac1ae67017defc39452cc.jsonl.gz)
+
+Outputs applied for 8 of the 9 job(s); 1 declared or produced none. 20261225-115626-proof-01-years-a4-calendar-b3cfdd38: passed: 1 passed step(s) in 16.6s, peak 137.3 MiB (estimated 3m00s, 4.0 GiB); 19 output file(s) changed Applied 19 output(s). 20261225-115626-proof-01-years-a4-periods-e37d435d: passed: 1 passed step(s) in 46.9s, peak 126.6 MiB (estimated 4m00s, 4.0 GiB); 9 output file(s) changed Applied 9 output(s). 20261225-115626-proof-01-years-a4-years-3eb0a24c: passed: 1 passed step(s) in 4.3s, peak 111.1 MiB (estimated 3m00s, 4.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261225-115626-proof-01-years-a5-any-e7ebf404: passed: 1 passed step(s) in 2m34s, peak 168.4 MiB (estimated 4m00s, 4.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261225-115626-proof-01-years-a5-grid-9403d846: passed: 1 passed step(s) in 9.1s, peak 109.3 MiB (estimated 1m00s, 4.0 GiB); 11 output file(s) changed Applied 11 output(s). 20261225-115626-proof-01-years-a5-leaps-d447574a: passed: 1 passed step(s) in 21.0s, peak 111.8 MiB (estimated 5m00s, 4.0 GiB); 27 output file(s) changed Applied 27 output(s). 20261225-115626-proof-01-years-a5-nested-8662f65a: passed: 1 passed step(s) in 4m03s, peak 133.4 MiB (estimated 5m00s, 4.0 GiB); 3 output file(s) changed Applied 3 output(s). 20261225-115626-proof-01-years-a5-wide-1c9cbea6: passed: 1 passed step(s) in 26.4s, peak 109.5 MiB (estimated 1m00s, 4.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261225-115626-proof-01-years-random-held-02e5c85d: failed: 1 failed, 1 skipped step(s) in 0.2s, peak 16.4 MiB (estimated 1h00m, 10.0 GiB); not fulfilled: required output verification/experiments/proof-01-arithmetic/runs/years/random-held is not there (never-reached) Collected by the shared verification keeper.
+
+### proof-01-years · 5 passed, 1 failed
+
+change `trznnkkysxom` · [log `7b8b445f8da8`](https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/7b8b445f8da83c1b2d619daed1c5102fbcf1f71cc97ac1ae67017defc39452cc.jsonl.gz)
+
+Outputs applied for 5 of the 6 job(s); 1 declared or produced none. 20261225-115626-proof-01-years-a7-divisors-bb98dd54: passed: 1 passed step(s) in 5m38s, peak 207.1 MiB (estimated 7m00s, 4.0 GiB); 15 output file(s) changed Applied 15 output(s). 20261225-115626-proof-01-years-random-edges-5155421b: passed: 1 passed step(s) in 4m22s, peak 427.1 MiB (estimated 8m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261225-115626-proof-01-years-random-pairs-numbers-9c969fe9: failed: 1 failed step(s) in 9m36s, peak 408.6 MiB (estimated 45m00s, 6.0 GiB); not fulfilled: required output verification/experiments/proof-01-arithmetic/runs/years/random-pairs-numbers is not there (missing) 20261225-115626-proof-01-years-random-paths-fe976891: passed: 1 passed step(s) in 6m18s, peak 449.5 MiB (estimated 8m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261225-115626-proof-01-years-random-plain-c2432d41: passed: 1 passed step(s) in 3m20s, peak 344.5 MiB (estimated 5m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261225-115626-proof-01-years-random-wide-7e7bdd1d: passed: 1 passed step(s) in 2m54s, peak 949.1 MiB (estimated 5m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.
+
+### proof-01-years random-held-pairs · 1 failed
+
+change `nxwstukpzwks` · [log `7b8b445f8da8`](https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/7b8b445f8da83c1b2d619daed1c5102fbcf1f71cc97ac1ae67017defc39452cc.jsonl.gz)
+
+Outputs applied for 0 of the 1 job(s); 1 declared or produced none. 20261225-115626-proof-01-years-random-held-pairs-849ed634: failed: 1 failed, 1 skipped step(s) in 0.2s, peak 16.9 MiB (estimated 1h00m, 10.0 GiB); not fulfilled: required output verification/experiments/proof-01-arithmetic/runs/years/random-held-pairs is not there (never-reached) Collected by the shared verification keeper.
+
 ## Conversation
 
 Each prompt with the final reply to it, shortened where long. The [log](https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/7b8b445f8da83c1b2d619daed1c5102fbcf1f71cc97ac1ae67017defc39452cc.jsonl.gz) has every step in between: reasoning, tool calls and their results.
