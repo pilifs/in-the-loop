@@ -118,7 +118,11 @@ fn handle(parts: &[&str]) -> Id {
 pub(crate) fn session(client: &str, conversation: &str) -> Id { handle(&["session", client, conversation]) }
 
 /// A private handle for something that the client named within this conversation.
-fn within(session: Id, what: &str, id: &str) -> String { handle(&[what, &session.to_string(), id]).to_string() }
+fn scoped(session: Id, what: &str, id: &str) -> Id { handle(&[what, &session.to_string(), id]) }
+
+fn within(session: Id, what: &str, id: &str) -> String { scoped(session, what, id).to_string() }
+
+pub(crate) fn agent_handle(session: Id, id: &str) -> Id { scoped(session, "agent", id) }
 
 /// The fields of one call. Each is read on its own, so that a field of an unexpected type costs only itself.
 struct Call<'a> {
@@ -328,17 +332,26 @@ pub(crate) fn write(root: &Path) -> Result<()> {
     Ok(())
 }
 
-/// The tool can still be running. Seal just its session through its start, in at most one batch.
-/// If its start is missing or blocked, leave the queue for the ordinary hook writer.
-pub(super) fn through_call(root: &Path, session: Id, call: Id) -> Result<()> {
+/// Seal just this session through the tool start, or the session start if
+/// the client names no call. A missing or blocked start leaves the queue alone.
+pub(super) fn through_start(root: &Path, client: &str, session: Id, call: Option<Id>) -> Result<()> {
     let queue = Queue::of(root)?;
     if queue.count_up_to(1)? == 0 { return Ok(()); }
     let store = Lookup::writer(root)?;
-    if store.knows(call)? { return Ok(()); }
+    match call {
+        Some(id) if store.knows(id)? => return Ok(()),
+        None if store.launch(session)?.is_some() => return Ok(()),
+        _ => (),
+    }
+    // An unrelated backlog must neither exhaust this caller's allowance nor
+    // make us decode other sessions. Include unfinished slots in the prefix.
+    let owner = format!("{client}-{session}");
+    let files = queue.files()?.into_iter().filter(|file| Place::of(file).is_some_and(|place| place.owner == owner))
+        .take(4 * FULL).collect();
     let mut batch = Vec::new();
-    for (file, queued) in ready(queue.files()?).take(4 * FULL) {
-        if queued.session != session { continue; }
-        let last = queued.event.id()? == call;
+    for (file, queued) in ready(files) {
+        if queued.session != session { break; }
+        let last = match call { Some(id) => queued.event.id()? == id, None => queued.event.kind == "SessionStarted" };
         batch.push((file, queued));
         if last { return flush(store, batch.into_iter()); }
     }

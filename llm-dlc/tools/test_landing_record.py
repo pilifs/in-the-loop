@@ -176,6 +176,36 @@ class Landings(unittest.TestCase):
         self.assertEqual(landed["inputs"], [asked["id"]])
 
     @cost("tool")
+    def test_direct_origin_survives_refusal_and_lost_landing_reply(self):
+        candidate = self.commit("direct")
+        op = commit_origin.Operation("a" * 32, "b" * 64, commit_origin.gap("unavailable"))
+        origin = op.selected(0, candidate, candidate, [], [])
+        request = self.ask("direct", candidate, origin=origin)
+        attempt = request["attempt"]
+        refused = self.authority.admit(attempt, mock.Mock(side_effect=ValueError("blocked")))
+        self.assertEqual(refused["state"], "blocked")
+        self.assertEqual(self.ask("direct", candidate, origin=dict(origin, operation="c" * 32)), request)
+
+        # Git has committed the landing before the writer remembers its answer.
+        with mock.patch.object(self.authority.record, "landed", side_effect=InterruptedError), self.assertRaises(InterruptedError):
+            self.authority.admit(attempt, lambda *_: {})
+        receipt = Authority(self.root).admit(attempt, self.fail)
+        self.assertEqual((receipt["state"], receipt["after"]), ("accepted", candidate))
+
+        _, first, refusal, retry, landed = self.records()
+        rows = [first, refusal, retry, landed]
+        self.assertEqual([row["kind"] for row in rows], ["LandingRequested", "LandingRefused", "LandingRequested", "CommitLanded"])
+        self.assertEqual([row["inputs"] for row in rows], [[], [first["id"]], [refusal["id"]], [retry["id"]]])
+        self.assertEqual({row["data"]["attempt"] for row in rows}, {attempt})
+        self.assertEqual(first["origin"]["operation"], op.operation)
+        for row in (refusal, retry, landed):
+            self.assertNotIn("origin", row)
+        pin = first["data"]["request"]
+        self.assertEqual(retry["data"]["request"], pin)
+        self.assertEqual(self.authority.read(pin)[0], request)
+        self.assertEqual(landed["data"]["landing"], receipt["descriptor"])
+
+    @cost("tool")
     def test_batched_reads_reject_invalid_control_and_journal_descriptors(self):
         before = self.authority.ref(LINE)
         self.git("update-ref", commit_writer.CONTROL, before)  # an ordinary commit is valid only for the line

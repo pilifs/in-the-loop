@@ -1222,3 +1222,52 @@ fn recorded_commit_origins_stop_at_their_own_call() {
     hook(worker, "", "SessionStart");
     assert_eq!(observe(worker, "last", &[]), second);
 }
+
+#[test]
+fn linked_commands_find_their_hooks_despite_another_sessions_backlog() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    let machine = machine();
+    let (source, linked) = (machine.repository("project"), machine.path("linked"));
+    machine.git(&source, &["worktree", "add", "-q", "--detach", linked.to_str().unwrap()]);
+    machine.read(&source, &["agents", "on"]);
+    machine.script("agy", &client(""));
+    let observe = |from: &Path, client: &str, variables: &[(&str, &str)]| -> Value {
+        let out = machine.command(from, client).envs(variables.iter().copied())
+            .args(["run", "sh", "-c", "cd \"$1\" && itl events origin", "sh"]).arg(&linked).output().unwrap();
+        serde_json::from_str(&good(out)).unwrap()
+    };
+    // Claude can identify its session without knowing the command's tool ID.
+    let own = ("CLAUDE_CODE_SESSION_ID", "claude-1");
+    machine.hook(&machine.line(), &source, own.1, "SessionStart", json!({}));
+    let claude = observe(&source, "claude", &[own]);
+    assert_eq!(claude["basis"], "observed-session");
+    assert_eq!(observe(&linked, "claude", &[own, ("CLAUDE_PROJECT_DIR", source.to_str().unwrap())]), claude);
+
+    let hook = |dir: &Path, who: &str, name: &str, call: &str| {
+        let data = json!({"conversationId":who, "hookEventName":name, "cwd":dir, "toolCall":{"name":"run_command","id":call}});
+        machine.call(&mut machine.command(dir, "sh"), "itl hook agy", data, json!({}));
+    };
+    let agy = |id: &str| {
+        let metadata = json!({"tool":{"toolCall":{"id":id}}}).to_string();
+        observe(&source, "agy", &[("ANTIGRAVITY_CONVERSATION_ID", "agy-1"), ("ANTIGRAVITY_SOURCE_METADATA", &metadata)])
+    };
+    for dir in [&source, &linked] { hook(dir, "agy-1", "SessionStart", ""); }
+    // A batch of 800 older slots for someone else must not hide our start.
+    hook(&source, "someone-else", "PreToolUse", "theirs");
+    let [file]: [PathBuf; 1] = machine.queue().try_into().unwrap();
+    let (_, rest) = file.file_name().unwrap().to_str().unwrap().split_once('-').unwrap();
+    for n in 0..800 { fs::hard_link(&file, file.with_file_name(format!("{n:020}-{rest}"))).unwrap(); }
+    hook(&source, "agy-1", "PreToolUse", "here");
+    let here = agy("here");
+    assert_eq!(here["basis"], "observed-call", "{here}");
+    assert_eq!(here["journal"], claude["journal"]);
+    assert_eq!(fs::read_dir(file.parent().unwrap()).unwrap().count(), 801);
+    hook(&linked, "agy-1", "PreToolUse", "there");
+    let there = agy("there");
+    assert_eq!(there["basis"], "observed-call", "{there}");
+    assert_ne!(there["journal"], here["journal"]);
+    // Neither two sessions nor two matching calls admit a unique answer.
+    assert_eq!(agy("unknown")["basis"], "unavailable");
+    hook(&linked, "agy-1", "PreToolUse", "here");
+    assert_eq!(agy("here")["gap"], "session-unconfirmed");
+}

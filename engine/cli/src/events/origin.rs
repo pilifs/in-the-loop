@@ -5,7 +5,7 @@ use crate::Result;
 use itl_local::{agents::checkout, Known, Lookup, APPLICATION};
 use itl_standard::{Id, Invocation};
 use serde_json::{json, Value};
-use std::{env, fs, io::{self, Write}};
+use std::{env, fs, io::{self, Write}, path::{Path, PathBuf}};
 
 pub(super) struct Start {
     pub launch: Id,
@@ -48,6 +48,25 @@ pub(super) fn start(store: &Lookup, client: &str, session: Id, call: Id) -> Resu
 
 fn unavailable(gap: &str) -> Value { json!({"version": 1, "basis": "unavailable", "gap": gap}) }
 
+struct Evidence {
+    journal: String,
+    head: String,
+    start: Option<Start>,
+}
+
+fn recorded(root: &Path, client: &str, caller: hooks::Caller) -> Result<Option<Evidence>> {
+    let session = caller.session;
+    // If a write failed, still check for an earlier durable start.
+    let _ = hooks::through_start(root, client, session, caller.call);
+    let Some(store) = Lookup::reader(root)? else { return Ok(None) };
+    // A command can introduce its session by itself, without any hook.
+    if store.session(session)? != Some(caller.agent) || store.launch(session)?.is_none() { return Ok(None); }
+    let journal = store.path().file_name().and_then(|name| name.to_str()).ok_or("missing journal")?.to_owned();
+    let head = store.head().ok_or("empty journal")?.sha256.clone();
+    let start = caller.call.map(|call| start(&store, client, session, call)).transpose()?.flatten();
+    Ok(Some(Evidence { journal, head, start }))
+}
+
 fn capture() -> Result<Value> {
     // A service or managed invocation can inherit the launching agent's
     // environment. It needs its own binding, including when hooks are on.
@@ -59,36 +78,44 @@ fn capture() -> Result<Value> {
     let (caller, pid) = hooks::caller_process(&destination)?;
     let session = caller.session;
     let client = hooks::conversation(session, caller.agent).ok_or("unknown caller")?;
-    // Codex hooks run in the client's checkout. The command it ran can use
-    // another worktree. Never search unrelated histories for a matching ID.
-    let root = if client.name == "codex" {
-        let pid = pid.ok_or("unknown process")?;
-        let (source, git) = checkout(&fs::read_link(format!("/proc/{pid}/cwd"))?)?;
-        if git != common { return Ok(unavailable("session-unconfirmed")); }
-        source
-    } else {
-        destination
+    // Claude names the project of its hooks. Otherwise Claude and Codex
+    // run hooks in the client's directory, even when the command changes it.
+    let project = if client.name == "claude" { env::var_os("CLAUDE_PROJECT_DIR").map(PathBuf::from) } else { None };
+    let folder = match project {
+        Some(path) if path.is_absolute() => path,
+        Some(_) => return Ok(unavailable("session-unconfirmed")),
+        // Claude's sandbox can hide the process tree.
+        None if client.name == "claude" && pid.is_none() => destination.clone(),
+        None => {
+            let pid = pid.ok_or("unknown process")?;
+            fs::read_link(format!("/proc/{pid}/cwd"))?
+        }
     };
-    if let Some(call) = caller.call {
-        // If a write failed, still check for an earlier durable start.
-        let _ = hooks::through_call(&root, session, call);
+    let (source, git) = checkout(&folder)?;
+    if git != common { return Ok(unavailable("session-unconfirmed")); }
+    let mut found = recorded(&source, client.name, caller)?;
+    // agy hooks carry their own cwd. Check only the two participating
+    // worktrees, prefer an exact call and refuse equally strong matches.
+    if client.name == "agy" && source != destination {
+        if let Some(here) = recorded(&destination, client.name, caller)? {
+            found = match found {
+                None => Some(here),
+                Some(there) if there.start.is_some() == here.start.is_some() =>
+                    return Ok(unavailable("session-unconfirmed")),
+                Some(there) => Some(if here.start.is_some() { here } else { there }),
+            };
+        }
     }
-    let Some(store) = Lookup::reader(&root)? else { return Ok(unavailable("session-unconfirmed")) };
-    // A command can introduce its session by itself, without any hook.
-    if store.session(session)? != Some(caller.agent) || store.launch(session)?.is_none() {
-        return Ok(unavailable("session-unconfirmed"));
-    }
-    let journal = store.path().file_name().and_then(|name| name.to_str()).ok_or("missing journal")?;
-    let head = store.head().ok_or("empty journal")?;
+    let Some(Evidence { journal, head, start }) = found else { return Ok(unavailable("session-unconfirmed")) };
     let mut answer = json!({
         "version": 1, "basis": "observed-session", "client": client.name,
-        "journal": journal, "head": head.sha256, "session": session,
+        "journal": journal, "head": head, "session": session,
     });
     let Some(call) = caller.call else {
         answer["gap"] = "call-unavailable".into();
         return Ok(answer);
     };
-    let Ok(Some(start)) = start(&store, client.name, session, call) else {
+    let Some(start) = start else {
         answer["gap"] = "call-unconfirmed".into();
         return Ok(answer);
     };

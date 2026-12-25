@@ -289,13 +289,18 @@ Only a live query can use `--origins`. It reads no message trailers and never ru
 * **Prepared** and **Requested** identify the actor the writer recorded for that action. An integration request can come from
   somebody else. **Landed** moves the line. **Satisfied** can mean another landing brought the commit in.
 * **Caller** comes from the recording at the time of the command. A recorded native Codex tool start can identify the exact call,
-  turn and launch. A recorded session alone gives no turn. A service or managed run cannot borrow its launching agent's call.
+  turn and launch. Claude can identify the session from its project checkout. An agy child call must match its handle in
+  the root conversation. A session alone gives no turn. A service or managed run cannot borrow its launching agent's call.
 * **Turns** lists recorded prompts and tool turns in the same launch through the initiating call. The list starts just after the
   last observed successful operation for this workspace, journal, session and agent. A private preparation counts immediately.
-  A direct request counts when it lands. A failed attempt or an already satisfied request does not advance the boundary.
+  A direct request counts when it lands, even if a later process retries that same pinned attempt. The original
+  caller supplies the boundary. A failed attempt or an already satisfied request does not advance it.
   Two operations inside a call can share a turn. The list describes activity and makes no claim about which lines it produced.
-* **Gap** explains missing evidence. With no known predecessor the list starts at the recorded launch and may be partial.
-  A missing producer checkout or unverifiable interval leaves the receipt visible. Older commits may have only writer events.
+* **Gap** explains missing evidence. For the first visible operation in an intact history the list starts at the recorded
+  launch. It may miss earlier turns or include activity before an unrecorded commit. If a relevant success lacks a marker,
+  markers arrive out of order, or history ends before a predecessor can be established, the report withholds that list.
+  The next reliable marker can start a new interval. A missing producer checkout leaves the receipt visible.
+  Older commits may have only writer events.
   A clone without private refs yields Git facts and a gap. Reviews, edits and contributions are outside this preview.
 
 `--origins --json` returns `itl-commit-origins/v1`. The report includes the exact commit, tree, parents, pinned `record_head`,
