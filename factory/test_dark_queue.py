@@ -557,6 +557,53 @@ class ParsedJobSpecsReuse(unittest.TestCase):
         git(root, "update-ref", "HEAD", rev)
         return rev
 
+    @cost("tool")
+    def test_other_results_belong_to_just_the_named_job_and_look(self):
+        from factory.test_dark_jobs import KEEPS, READER, OTHER, files
+        root = self._git_repo()
+        queue = self._commit(root, {"queue": ""})
+        path = "verification/results/undated/reader/result.json"
+        passed = self._commit(root, {path: '{"id":"reader","status":"passed"}',
+                                     "verification/results/other/result.json": '{"id":"other","status":"passed"}'})
+        failed = self._commit(root, {path: '{"id":"reader","status":"failed"}'})
+        cancelled = self._commit(root, {path: '{"id":"reader","status":"cancelled"}'})
+        wrong = self._commit(root, {path: '{"id":"other","status":"passed"}'})
+        broken = self._commit(root, {path: "{"})
+        unknown = self._commit(root, {path: '{"id":"reader","status":"unknown"}'})
+        after = {"id": "after", "needs": [{"job": "reader"}]}
+        cache = dark_queue._CommittedResults()
+        look = dark_jobs.keeper_saw({"look": dict(KEEPS, revs=[queue])})
+
+        def answer(head):
+            here = dict(look, otherResults={"reader": head}) if head else look
+            given = dark_queue.asked("keeper", here, [], {}, committed=cache)
+            self.assertNotIn("other", given["statuses"])
+            return dark_jobs.due(**given)
+
+        with dark_queue.commits_of(root), mock.patch.object(dark_jobs, "read", return_value=files([READER, after, OTHER])):
+            missing = {"runner": ["other"], "unread": ["reader"]}
+            self.assertEqual(answer(None), missing)
+            self.assertEqual(answer(passed), {"runner": ["after", "other"]})
+            self.assertEqual(answer(failed), {"runner": ["other"]})
+            self.assertEqual(answer(cancelled), {"runner": ["other"]})
+            self.assertEqual(answer(None), missing)
+            self.assertIsNone(dark_queue.gone(root, dict(look, otherResults={"reader": passed})))
+            self.assertEqual(dark_queue.gone(root, dict(look, otherResults={"reader": "a" * 40})), "a" * 40)
+            with self.assertRaises(Problem):
+                dark_queue.gone(root, dict(look, otherResults={"reader": "not-a-commit"}))
+            for bad in (wrong, broken, queue, unknown):
+                with self.subTest(bad=bad):
+                    self.assertEqual(answer(bad), missing)
+                    # A bad receipt must not discard a good one in the same look.
+                    both = dict(look, otherResults={"reader": bad, "other": passed})
+                    given = dark_queue.asked("keeper", both, [], {}, committed=cache)
+                    self.assertEqual(given["statuses"], {"other": "passed"})
+                    self.assertEqual(dark_jobs.due(**given), {"unread": ["reader"]})
+            for malformed in (["reader"], {"reader": "HEAD"}):
+                with self.subTest(malformed=malformed), self.assertRaises(Problem):
+                    dark_queue.asked("keeper", dict(look, otherResults=malformed), [], {}, committed=cache)
+            self.assertEqual(answer(passed), {"runner": ["after", "other"]})
+
     def test_spec_cache_bounds_entries_bytes_eviction_and_mutation_isolation(self):
         a, b, c = "a" * 40, "b" * 40, "c" * 40
         cache = dark_queue._JobSpecs(max_entries=2, max_bytes=100)

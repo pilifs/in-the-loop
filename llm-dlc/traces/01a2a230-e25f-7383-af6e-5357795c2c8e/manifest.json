@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T09:18:20.560Z",
-  "ended": "2026-12-25T16:44:33.430Z",
-  "duration_seconds": 199573,
+  "ended": "2026-12-25T17:13:24.174Z",
+  "duration_seconds": 201304,
   "stats": {
-    "turns": 24,
-    "api_calls": 4537,
-    "tool_calls": 9636,
+    "turns": 25,
+    "api_calls": 4551,
+    "tool_calls": 9664,
     "tool_errors": 122,
     "compactions": 9,
     "peak_context_tokens": 550314,
     "usage": {
-      "input_tokens": 5341002,
-      "output_tokens": 1415652,
-      "cache_read_input_tokens": 1278827735,
+      "input_tokens": 5355925,
+      "output_tokens": 1420878,
+      "cache_read_input_tokens": 1281806748,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 4854,
-    "exec": 4310,
-    "apply_patch": 276,
+    "Bash": 4866,
+    "exec": 4324,
+    "apply_patch": 278,
     "sleep": 184,
     "send_message_to_user_async": 11,
     "request_user_input_async": 1
@@ -389,24 +389,24 @@
     {
       "index": 9,
       "started": "2026-12-25T14:20:12.050Z",
-      "ended": "2026-12-25T16:44:33.430Z",
-      "turns": 3,
-      "api_calls": 162,
+      "ended": "2026-12-25T17:13:24.174Z",
+      "turns": 4,
+      "api_calls": 176,
       "usage": {
-        "input_tokens": 200616,
-        "output_tokens": 48991,
-        "cache_read_input_tokens": 19567128,
+        "input_tokens": 215539,
+        "output_tokens": 54217,
+        "cache_read_input_tokens": 22546141,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 204353
+      "peak_context_tokens": 219132
     }
   ],
   "log": {
-    "sha256": "e558f1ca5362f2cc8dad55f61d971995283c79841cf339a32fdbe02317655952",
-    "bytes": 44432843,
-    "lines": 37292,
+    "sha256": "00f9342baae891a6d9bc02e400675df5c36c5daff24336d8137ee749c91f30b2",
+    "bytes": 44572332,
+    "lines": 37423,
     "gzip_bytes": null,
-    "cutId": "ed21b6332420edfc093786ade76af9a389cb025cd0ecf1fcea1f68c532b68295",
+    "cutId": "84c59394e6f9fb70c5baf0f4c6e45fce6f753969c98ea5ae3db69da486ca9547",
     "generation": 1,
     "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e"
   },
@@ -987,6 +987,14 @@
       "summary": "Load the source decision helpers only when they are used",
       "body": "The job queue imports source_grants.py at start-up, and that file imported git_objects, immutable and run_common from llm-dlc/tools with it. A checkout without that folder, such as the small repository of the pipeline tests, could not start the queue at all. test_view.py and test_setup.py failed that way once the source decisions had landed. The three modules are now loaded when a person's decision first needs them. All 202 selected quick test files, among them these two and test_source_grants.py, and 192 replays passed on the integrated line. The slower tests have not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "e558f1ca5362f2cc8dad55f61d971995283c79841cf339a32fdbe02317655952"
+    },
+    {
+      "change_id": "purqlqnpnrtnpuqrokxkssstkukuuqpr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep outside results and skip unverifiable receipts one at a time",
+      "body": "The keeper can see results on heads outside the job queue. Save where it found each receipt, then check only that job and commit when comparing the look. A missing, damaged, misidentified or unknown result leaves the missing build check unread. Keep comparing valid entries and later looks. Malformed result locations still fail validation.\n\nReplaces 78b0a08c4b2d. Tested all four failures alongside a valid receipt and a later good look. All 1,780 quick tests passed and all 192 saved cases agreed. No live journal, decision rule or scheduler changes.",
+      "log_sha256": "00f9342baae891a6d9bc02e400675df5c36c5daff24336d8137ee749c91f30b2"
     }
   ],
   "logs": {
@@ -1626,6 +1634,15 @@
       "lines": 37292,
       "gzip_bytes": null,
       "cutId": "ed21b6332420edfc093786ade76af9a389cb025cd0ecf1fcea1f68c532b68295",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
+    "00f9342baae891a6d9bc02e400675df5c36c5daff24336d8137ee749c91f30b2": {
+      "url": null,
+      "bytes": 44572332,
+      "lines": 37423,
+      "gzip_bytes": null,
+      "cutId": "84c59394e6f9fb70c5baf0f4c6e45fce6f753969c98ea5ae3db69da486ca9547",
       "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
       "generation": 1
     }
