@@ -818,6 +818,7 @@ class ThePlannedHold(TwoWorkspaces):
             data["entries"][0].update(state="review", done=["domain-start", "review-start"], runs={"domain": "a", "review": "a-review"})
         self.queue("hold", "a", "--policy", "provider-filter-stop", "--reason", "made up")
         self.enterContext(mock.patch.object(brief_queue.single_run, "person_at_terminal", lambda: True))
+        self.enterContext(mock.patch.object(brief_queue.person, "actor", lambda: {"kind": "person", "known": "terminal"}))
         self.enterContext(mock.patch.object(brief_queue, "stopped_review", lambda *a: {"run": "a-review", "finished": 1, "planned": 3}))
         return lambda: self.queue("release", "a", "--end-review", "--reason", "an exception")
 

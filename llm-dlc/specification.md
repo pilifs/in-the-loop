@@ -279,7 +279,8 @@ The order is a person’s or the watcher’s to change, and nothing else changes
   (`--policy provider-filter-stop`) is not released. A person can make one exception: `release NAME --end-review` ends a
   stopped review that has finished and committed at least one round, before any final pass. The brief goes on to its
   author’s final pass. Its history keeps the stop, the rounds that never finished, and who ended the review. The stopped
-  session stays flagged, and no run starts with it.
+  session stays flagged, and no run starts with it. No other review of that work starts either, under any name, client or
+  model, until it has landed.
 - **Holding the queue.** `hold` lets what is under way finish and land, and nothing new starts until `resume`, in any
   workspace. That includes a review, a final pass and a restart of a brief at work. A hold a person set is not ended from
   inside a run, and a session’s hold never takes the place of a person’s. A brief with `holdAfter=yes` holds the queue

@@ -21,7 +21,7 @@ Standard library only.
 """
 from __future__ import annotations
 
-from factory.briefs import queue_state
+from factory.briefs import queue_order, queue_state
 
 from factory.briefs.queue_state import everywhere, transition  # noqa: F401  (`everywhere` is read through this module)
 from factory.briefs.queue_settings import Problem
@@ -111,7 +111,29 @@ def back(data: dict, entry: dict, *, at: str, commit: str | None, why: str) -> d
 
 def ended_review(entry: dict, run: str) -> dict | None:
     """How a person ended the review RUN of this brief after a provider's filter had stopped it, or None."""
-    return next((row for row in reversed(queue_state.history_of(entry)) if row.get("action") == "review-ended" and row.get("run") == run), None)
+    return next((row for row in reversed(entry.get("history") or []) if row.get("action") == "review-ended" and row.get("run") == run), None)
+
+
+def start_refusal(data: dict, run: str, session: str | None, queue: dict, review: dict | None, workspace: str | None) -> str | None:
+    """Why RUN does not start after a provider's filter stop, or None. It would go on with the stopped session, or it would be
+    another review of the work whose review was stopped, by whatever name, client or model. QUEUE is the queue's record of the
+    run, REVIEW what it reviews. The author's final pass is no review."""
+    if why := queue_state.flag_refusal(data, session, run):
+        return why
+    if queue.get("phase") == "final" or not review and queue.get("phase") != "review":
+        return None
+    for entry in everywhere(data):
+        if entry.get("state") in ("done", "removed"):
+            continue
+        runs, aside = entry.get("runs") or {}, entry.get(LIST) or {}
+        ended = ended_review(entry, runs.get("review"))
+        stopped = (aside.get("blocker") or {}).get("policy") in POLICIES and entry.get("state") == "review"
+        # While it has the turn, whatever is reviewed in its workspace is its work, also under another domain run's name.
+        there = ended and not aside and workspace and workspace == queue_order.workspace(data, entry)
+        if (ended or stopped) and (entry["name"] == queue.get("entry") or there or runs.get("domain") and runs["domain"] == (review or {}).get("domainRun")):
+            return (f"{run} does not start: a provider's filter stopped the review of {entry['name']}"
+                    + (", and a person ended it there" if ended else "") + f". The work gets no other review: {POLICY_NOTE}")
+    return None
 
 
 def told_of(ended: dict) -> str:

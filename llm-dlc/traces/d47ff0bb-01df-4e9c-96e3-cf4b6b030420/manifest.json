@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:55:45.394Z",
-  "ended": "2026-12-25T23:53:13.009Z",
-  "duration_seconds": 230248,
+  "ended": "2026-12-25T23:57:37.514Z",
+  "duration_seconds": 230512,
   "stats": {
     "turns": 75,
-    "api_calls": 1471,
-    "tool_calls": 2046,
+    "api_calls": 1478,
+    "tool_calls": 2055,
     "tool_errors": 25,
-    "compactions": 15,
+    "compactions": 16,
     "peak_context_tokens": 566512,
     "usage": {
-      "input_tokens": 3104,
-      "output_tokens": 2679996,
-      "cache_read_input_tokens": 494883260,
-      "cache_creation_input_tokens": 8548080
+      "input_tokens": 3118,
+      "output_tokens": 2696554,
+      "cache_read_input_tokens": 496967722,
+      "cache_creation_input_tokens": 8683091
     }
   },
   "tools": {
-    "Bash": 1971,
+    "Bash": 1980,
     "SendMessage": 17,
     "Agent": 14,
     "Write": 13,
@@ -268,24 +268,38 @@
     {
       "index": 15,
       "started": "2026-12-25T19:56:30.502Z",
-      "ended": "2026-12-25T23:53:13.009Z",
+      "ended": "2026-12-25T23:55:13.249Z",
       "turns": 7,
-      "api_calls": 85,
+      "api_calls": 88,
       "usage": {
-        "input_tokens": 184,
-        "output_tokens": 158952,
-        "cache_read_input_tokens": 27065508,
-        "cache_creation_input_tokens": 649642
+        "input_tokens": 190,
+        "output_tokens": 169503,
+        "cache_read_input_tokens": 28724660,
+        "cache_creation_input_tokens": 664258
       },
-      "peak_context_tokens": 548909
+      "peak_context_tokens": 563525
+    },
+    {
+      "index": 16,
+      "started": "2026-12-25T23:55:27.081Z",
+      "ended": "2026-12-25T23:57:37.514Z",
+      "turns": 0,
+      "api_calls": 4,
+      "usage": {
+        "input_tokens": 8,
+        "output_tokens": 6007,
+        "cache_read_input_tokens": 425310,
+        "cache_creation_input_tokens": 120395
+      },
+      "peak_context_tokens": 141946
     }
   ],
   "log": {
-    "sha256": "c16f697ec95219cedacdbea372236232af7a05a473bde3789286e6c255fc5164",
-    "bytes": 19761191,
-    "lines": 16165,
+    "sha256": "95fc08f4565d181e1d0ae68a02b47e57a8cc69a5a15cc3f793b0fd83f489db04",
+    "bytes": 19852082,
+    "lines": 16268,
     "gzip_bytes": null,
-    "cutId": "7f8365fb771b3062750c7cbde1ad068540709044ba5a9d26ef4fb91c8874cdd4",
+    "cutId": "de280266759aecd5f47218ba32d9c6a9e21f9b96f509c94da36f842e275c837e",
     "generation": 1,
     "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420"
   },
@@ -1817,6 +1831,14 @@
       "summary": "Let a person end a review that a provider's filter stopped",
       "body": "The review of proof-01-arithmetic was stopped by OpenAI's filter in round 2 of 3. By the user's policy such a stop is neither retried nor given to another model or client, and until now no command could take the brief further, so its commits could never land. On 25 December the user decided one exception: this review ends after round 1.\n\nrelease NAME --end-review --reason TEXT does that. Only a person at a terminal can run it. It asks for the policy stop, a stopped and flagged review run, at least one round that finished and is committed, and no final pass yet. --dry-run shows what would happen and changes nothing. A plain release of such a brief is refused as before.\n\nThe exception ends the review and never repeats it. No run starts with the flagged session any more, by its own name, by another name or from a ticket issued before the stop. next --finished then goes the way of a crashed reviewer: it saves uncommitted work as a diff and starts the author's final pass. The history keeps the stop, the rounds that never finished and who ended the review, and the author and the final report read the same.\n\nA planned hold that names the brief waits for it again. If the hold has already taken effect, the final pass waits for resume.\n\nTested on made-up queues only: every refusal, the whole way to the landing with stand-in agents, a real writer ledger, and both orders of the planned hold. The quick tests pass. Slower tests have not run, apart from the two new ones by name.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "c16f697ec95219cedacdbea372236232af7a05a473bde3789286e6c255fc5164"
+    },
+    {
+      "change_id": "tqzpwxxlyoqqpstvxuklosvuzqvsmlzp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Refuse any other review of a stopped review's work",
+      "body": "in-r found two ways round the last commit. A new review run under another name has no session yet, so the check of the flagged session let it through, and another client or model could have reviewed the work that a filter had stopped. Now no review of that work starts, whether it is named by its entry, its domain run or its workspace, and also not from a ticket issued before the stop. That holds while the brief is set aside and after a person ended the review, until the work has landed. The author's final pass is no review and starts as before.\n\nThe other way was a service or a run's loop that has a terminal of its own: it counted as a person. Ending a review now asks for a person at an ordinary terminal, as the switch of the memory limit does, and refuses inside a loop whatever the environment says.\n\nTested on made-up queues, with stand-in agents and a real writer ledger. The new tests ran by name, because most take longer than the quick set allows. The quick tests pass. Other slower tests have not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "95fc08f4565d181e1d0ae68a02b47e57a8cc69a5a15cc3f793b0fd83f489db04"
     }
   ],
   "logs": {
@@ -3086,6 +3108,15 @@
       "lines": 16165,
       "gzip_bytes": null,
       "cutId": "7f8365fb771b3062750c7cbde1ad068540709044ba5a9d26ef4fb91c8874cdd4",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "95fc08f4565d181e1d0ae68a02b47e57a8cc69a5a15cc3f793b0fd83f489db04": {
+      "url": null,
+      "bytes": 19852082,
+      "lines": 16268,
+      "gzip_bytes": null,
+      "cutId": "de280266759aecd5f47218ba32d9c6a9e21f9b96f509c94da36f842e275c837e",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     }

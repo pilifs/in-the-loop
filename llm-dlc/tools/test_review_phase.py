@@ -584,8 +584,21 @@ class SingleRunReviewCommandTest(unittest.TestCase):
             with contextlib.redirect_stderr(io.StringIO()) as said:
                 self.assertEqual(single_run.main(command, root=self.root), 1, command)
             self.assertIn("never continued, retried or given to another model", said.getvalue(), command)
+        fresh = ["review", "fresh", *again[2:]]
+        by_hand = fresh[:fresh.index("--queue-record")] + ["--base", chosen["base"]]
+        for released in (False, True):
+            if released:
+                del entry["deadLetter"]
+                entry["history"] = [{"action": "review-ended", **ended, "by": "a person", "at": "then"}]
+            for command in (fresh, by_hand):
+                with contextlib.redirect_stderr(io.StringIO()) as said:
+                    self.assertEqual(single_run.main(command, root=self.root), 1, command)
+                self.assertIn("gets no other review", said.getvalue(), (released, command))
         with auth.ledger() as ledger:
             self.assertEqual(ledger.selected("run/" + review.name)["command"], ticket["id"], "no new leg is on record")
+            self.assertIsNone(ledger.selected("run/fresh")["command"])
+            self.assertIn("gets no other review", writer_runs.blocked(auth, ledger, single_run.Run(self.root, "older"), {**ticket, "aggregate": "run/" + review.name}),
+                          "a ticket from before the stop is not launched")
 
     @cost("tool")
     def test_writer_runs_reserve_accepts_descendant_parent_only_for_review_phase(self):
@@ -1092,13 +1105,18 @@ class BriefQueueReviewFlowTest(unittest.TestCase):
         self.data("hold", "stopped-review", "--policy", "provider-filter-stop", "--reason", "a filter stopped round 2 of 3")
         end = ("release", "stopped-review", "--end-review", "--reason", "an exception for this brief")
         self.assertIn("a person's call", self.queue(*end, ok=False)[2])
-        with mock.patch.object(single_run, "person_at_terminal", lambda: True):
+        with (mock.patch.object(single_run, "person_at_terminal", lambda: True),
+              mock.patch.object(brief_queue.person, "actor", lambda: {"kind": "person", "known": "terminal"})):
             ended = self.data(*end)["reviewEnded"]
         self.assertEqual((ended["finished"], ended["planned"], [ended["head"]]), (1, 3, round_one))
 
         # Neither by hand nor through the queue does the stopped session go on.
         self.assertIn("never continued", self.tool("start", name, ok=False)[2])
         self.assertIn("never continued", self.data("next")["next"])
+        copy = brief_queue.read(self.root)["entries"][0]["copy"]
+        for domain in ("stopped-review", "made-up"):  # nor does anybody else review the work
+            self.assertIn("gets no other review", self.tool("review", "fresh", "--brief", copy, "--domain-run", domain, "--workspace", "ws", "--base", ended["base"],
+                                                            "--client", "claude", "--model", "claude-fable-5-2", "--effort", "high", ok=False)[2], domain)
         self.assertEqual(len(self.calls()), turns)
 
         out = self.data("next", "--finished", name)

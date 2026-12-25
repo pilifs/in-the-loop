@@ -14,6 +14,7 @@ import sys
 
 import artifacts
 from factory.landing.commit_writer import LINE, WriterError, full_sha, identifier, key
+from factory.briefs import dead_letter
 from factory.briefs import planned_hold
 from factory.briefs import queue_order
 from factory.briefs import queue_state
@@ -458,8 +459,9 @@ def _register(authority, services, run, args, record, data, queue, *, extra, gen
     if (record.get("queue") or {}).get("phase") == "final" and record.get("session") and queue != record["queue"]:
         raise WriterError("the final review must keep its original handover")
     entry = next((row for row in data.get("entries", []) if row.get("name") == queue.get("entry")), {})
-    session = getattr(args, "session", None) or record.get("session")
-    if why := queue_state.flag_refusal(data, session, run.name) or _out_of_turn(data, entry, run, queue.get("phase")):
+    stopped = dead_letter.start_refusal(data, run.name, getattr(args, "session", None) or record.get("session"), queue,
+                                        (extra or {}).get("review") or record.get("review"), getattr(args, "workspace", None) or record.get("workspace"))
+    if why := stopped or _out_of_turn(data, entry, run, queue.get("phase")):
         raise WriterError(why)
     final = queue.get("phase") == "final"
     if final and not entry:
@@ -743,7 +745,9 @@ def blocked(authority, ledger, run, command, *, seen=None):
     if seen is not None:
         seen["queue"] = data
     entry = next((r for r in data.get("entries", []) if r["name"] == payload.get("entry")), None)
-    if why := queue_state.flag_refusal(data, run.read().get("session"), run.name) or _out_of_turn(data, entry, run, payload.get("phase")):
+    reviews = {"domainRun": payload["review"].get("domain")} if payload.get("review") else None
+    if why := (dead_letter.start_refusal(data, run.name, run.read().get("session"), payload, reviews, None)
+               or _out_of_turn(data, entry, run, payload.get("phase"))):
         return why
     if entry and entry.get("state") == "removed":
         return "queue held or prerequisite not met"

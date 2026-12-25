@@ -512,7 +512,9 @@ def cmd_start(run: Run, a: argparse.Namespace, extra: dict | None = None) -> int
                 print(f"temporary review launch failure: {exc}", file=sys.stderr)
                 return os.EX_TEMPFAIL
             raise Problem(str(exc)) from exc
-    if why := queue_state.flag_refusal(queue_state.read(run.root), a.session or previous.get("session"), run.name):
+    from factory.briefs import dead_letter
+    if why := dead_letter.start_refusal(queue_state.read(run.root), run.name, a.session or previous.get("session"), start_queue_record(a, previous) or {},
+                                        (extra or {}).get("review") or previous.get("review"), a.workspace or previous.get("workspace")):
         raise Problem(why)
     return _start(run,a,extra)
 

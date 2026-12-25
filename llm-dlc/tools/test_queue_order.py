@@ -436,6 +436,12 @@ class Commands(QueueFile):
         self.assertEqual(((would["run"], would["finished"], would["planned"], would["head"]), (self.root / queue.QUEUE).read_bytes()), ((name, 1, 3, head), stored))
 
         self.person = True
+        for asks in ({"kind": "service", "id": "a watcher", "known": "process"}, {"kind": "agent", "id": "x", "client": "codex", "known": "session"}, {"kind": "unknown"}):
+            with mock.patch.object(queue.person, "actor", lambda: asks):  # with a terminal of its own
+                refused("and this is " + asks["kind"])
+        self.enterContext(mock.patch.object(queue.person, "actor", lambda: {"kind": "person", "known": "terminal"}))
+        with mock.patch.object(queue.run_common, "enclosing_loop", lambda *a: "a-loop"):
+            refused("inside the loop a-loop")
         refused("neither retried nor rerouted", "release", "first")
         for command in (("release", "first", "--end-review"), ("release", "first", "--reason", "x"), ("release", "first", "--dry-run")):
             refused("belong to it alone", *command)
@@ -503,6 +509,26 @@ class Commands(QueueFile):
         advice = queue.ended_run(self.root, "stopped-review", "the usual", data)["next"]
         self.assertNotIn("single_run.py start", advice)
         self.assertIn("next --finished stopped-review", advice)
+
+    def test_no_other_review_of_the_stopped_work_starts_until_it_has_landed(self):
+        ended = {"action": "review-ended", "run": "first-review", "finished": 1, "planned": 3, "by": "a person", "at": "then"}
+        aside = {"blocker": {"kind": "policy", "policy": "provider-filter-stop", "stage": "review", "why": "x"}}
+        entry = lambda **more: brief("first", "review", runs={"domain": "first", "review": "first-review"}, settings={"workspace": "ws"}, **more)
+        other = brief("other", "domain", runs={"domain": "other"}, settings={"workspace": "ws-2"})
+        ask = lambda row, queue={}, review=None, workspace=None: dead_letter.start_refusal(
+            {"defaults": {}, "entries": [other] + [row] * ("deadLetter" not in row), "deadLetter": [row] * ("deadLetter" in row)}, "fresh", None, queue, review, workspace)
+        by_domain, by_entry = dict(review={"domainRun": "first"}), dict(queue={"phase": "review", "entry": "first"})
+        for row in (entry(history=[ended]), entry(deadLetter=aside), entry(deadLetter=aside, history=[ended])):
+            for asked in (by_domain, by_entry):
+                self.assertIn("The work gets no other review", ask(row, **asked))
+        released = entry(history=[ended])
+        self.assertIn("a person ended it there", ask(released, review={"domainRun": "a made-up name"}, workspace="ws"), "its workspace has its work")
+        for asked in (dict(queue={"phase": "final", "entry": "first"}, workspace="ws"), dict(queue={"phase": "domain", "entry": "first"}, workspace="ws"),
+                      dict(review={"domainRun": "other"}, workspace="ws-2"), dict(queue={"phase": "review", "entry": "other"})):
+            self.assertIsNone(ask(released, **asked), asked)
+        self.assertIsNone(ask(entry(deadLetter=aside), review={"domainRun": "another"}, workspace="ws"), "set aside, it doesn't keep its workspace")
+        for row in (entry(), {**released, "state": "done"}):
+            self.assertIsNone(ask(row, **by_domain, workspace="ws"))
 
     def start(self, name):
         with contextlib.redirect_stderr(io.StringIO()) as said:

@@ -139,7 +139,7 @@ import time
 from pathlib import Path
 
 from factory.briefs import conductor
-from factory.base import decided, own_code
+from factory.base import decided, own_code, person
 from factory.briefs import brief_records
 from factory.briefs import brief_inbox
 from factory.briefs import brief_intake
@@ -2617,6 +2617,15 @@ def person_only(what: str) -> None:
                       f"what it would do)")
 
 
+def person_alone(what: str) -> None:
+    """As `person_only`, and also refused to a service or a run's loop that happens to have a terminal."""
+    person_only(what)
+    if loop := run_common.enclosing_loop():  # asked directly: no setting of the environment allows this
+        raise Problem(f"{what} is a person's call, and this process runs inside the loop {loop}")
+    if (asks := person.actor()) != {"kind": "person", "known": "terminal"}:
+        raise Problem(f"{what} is a person's call, and this is {asks['kind']} {asks.get('id', '')}".rstrip())
+
+
 def cmd_hold_entry(root: Path, name: str, reason: str, policy: str | None = None) -> dict:
     """`hold NAME`: take a brief out of turn, with no run of it under way, until `release NAME`. A brief that has begun
     and has holdAfter=yes was to be looked at before anything else starts, so the queue is held with it."""
@@ -2716,7 +2725,7 @@ def cmd_release(root: Path, name: str, end_review: str | None = None, dry_run: b
     With END_REVIEW, a person's reason, it also ends a review that a provider's filter stopped. That is the user's exception
     from their policy (VF-061) for one brief: nothing repeats the review or gives it to anybody else."""
     if end_review is not None and not dry_run:
-        person_only(f"ending the review of {name}")
+        person_alone(f"ending the review of {name}")
     at_line = line(root)
     with (contextlib.nullcontext(read(root)) if dry_run else locked(root)) as data:
         found = dead_letter.find(data, name)
