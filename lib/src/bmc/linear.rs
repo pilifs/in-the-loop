@@ -1688,9 +1688,10 @@ mod tests {
     /// Asks about random literals, each question a few more or fewer than the one before, and compares each answer with the solver's.
     /// Gives how many were refuted, how many held, and how many there were.
     fn compared(seeds: std::ops::Range<u64>) -> [u32; 3] {
-        let mut count = [0; 3];
+        let mut count = [0u32; 3];
         for seed in seeds {
             let mut r = Random::new(seed);
+            let before = count[0] + count[1];
             let mut lits: Vec<Lit> = Vec::new();
             for _ in 0..24 {
                 lits.truncate(lits.len().saturating_sub(r.draw(4)));
@@ -1715,6 +1716,7 @@ mod tests {
             let all: Vec<Lit> = (0..12).map(|_| r.literal()).collect();
             let (kept, order) = all.split_at(3);
             let found = r.b.implied_by_numbers(kept, order);
+            assert_eq!(r.b.arithmetic_answers, u64::from(count[0] + count[1] - before) + found.len() as u64);
             let left: Vec<Lit> = all.iter().copied().filter(|lit| !found.contains(lit)).collect();
             for &lit in &found {
                 assert!(!r.solved(&[&left[..], &[-lit]].concat()), "seed {seed}: {lit} is not said by {left:?}, kept {kept:?} of {order:?}");

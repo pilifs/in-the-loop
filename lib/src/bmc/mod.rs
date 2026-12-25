@@ -421,6 +421,8 @@ pub struct Outcome {
     /// How many paths were absorbed into another at a join point ([`Engine::merge`]).
     pub merges: u64,
     pub solves: u64,
+    /// Answers from linear arithmetic during search, including implications between loop candidates.
+    pub arithmetic_answers: u64,
     pub solving: f64,
     pub evaluated: u64,
     pub evaluating: f64,
@@ -461,8 +463,8 @@ pub struct Outcome {
     /// What those invariants say of two numbers together, each as `p.C.m at pc N: Bounded.count = Source.at`: two
     /// cursors that every further iteration moves alike, or a counter and what it runs up to.
     pub relations: Vec<String>,
-    /// Where an array was made that may be larger than the engine holds cells for, each as `p.C.m`: past the bound only
-    /// its length is known ([`Engine::new_large_array`]), and a witness past one is run before it is believed.
+    /// Methods that allocated an array without individual cells ([`Engine::new_large_array`]).
+    /// The length and any recorded writes remain available. A witness still needs replay.
     pub large_arrays: Vec<String>,
     /// The loops whose unwinding ran out at the bound, covered by an invariant or not ([`loops::Exhausted`]): each
     /// with how often it goes round and the bound that covers it, where its code says so.
@@ -526,6 +528,7 @@ impl Outcome {
             paths: self.paths,
             merges: self.merges,
             solver_calls: self.solves,
+            arithmetic_answers: self.arithmetic_answers,
             solving_seconds: self.solving,
             gates_evaluated: self.evaluated,
             evaluating_seconds: self.evaluating,
@@ -572,6 +575,7 @@ impl Outcome {
             }
         };
         format!("{:?}: {} paths, {} merged at joins, {} solver calls ({:.2} s), {} gates evaluated in path models ({:.2} s), {} of {} divisions and {} of {} multiplications built in full, {}{} variables, {} clauses, {:.2} s{gaps}{}", self.verdict, self.paths, self.merges, self.solves, self.solving, self.evaluated, self.evaluating, self.refined, self.divisions, self.refined_multiplications, self.multiplications, if self.word_operations > 0 { format!("{} word-level operations given as terms, ", self.word_operations) } else { String::new() }, self.variables, self.clauses, self.seconds, self.problem.as_deref().map(|p| format!("; {p}")).unwrap_or_default())
+            + &arithmetic_summary(self.arithmetic_answers)
             + &self.call_boundary.as_ref().map(|calls| format!("; solver boundary [{calls}]")).unwrap_or_default()
             + &self.transcript.as_ref().map(|t| format!("; solver calls written to {}", t.display())).unwrap_or_default()
     }
@@ -592,6 +596,9 @@ pub struct Stats {
     pub paths: u64,
     pub merges: u64,
     pub solver_calls: u64,
+    /// Arithmetic answers during search, separate from SAT calls.
+    #[serde(skip_serializing_if = "is_zero")]
+    pub arithmetic_answers: u64,
     pub solving_seconds: f64,
     pub gates_evaluated: u64,
     pub evaluating_seconds: f64,
@@ -625,7 +632,7 @@ pub struct Stats {
     /// What those invariants say of two numbers together ([`Outcome::relations`]); absent when they say nothing.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub relations: Vec<String>,
-    /// Where an array was made of which only the length is known ([`Outcome::large_arrays`]); absent when none was.
+    /// Methods that allocated arrays without individual cells ([`Outcome::large_arrays`]).
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub large_arrays: Vec<String>,
     /// The loops whose unwinding ran out at the bound ([`Outcome::exhausted`]), each with its class, method, line,
@@ -652,9 +659,16 @@ pub struct Stats {
     pub needs_jvm: bool,
 }
 
+fn arithmetic_summary(answers: u64) -> String {
+    match answers {
+        0 => String::new(),
+        1 => "; linear arithmetic gave one answer during search".into(),
+        n => format!("; linear arithmetic gave {n} answers during search"),
+    }
+}
+
 impl Stats {
-    /// Whether the statement assumes the memory for the arrays a JVM is asked for: it does where an array has its
-    /// length alone ([`Engine::new_large_array`]).
+    /// Whether a large allocation required a memory assumption ([`Engine::new_large_array`]).
     pub(crate) fn assumes_memory(&self) -> bool {
         !self.large_arrays.is_empty()
     }
@@ -668,6 +682,7 @@ impl Stats {
             1 => format!("; 1 loop beyond the bound covered by an invariant the checker found and proved ({})", self.loops[0]),
             n => format!("; {n} loops beyond the bound covered by invariants the checker found and proved ({})", self.loops.join(", ")),
         };
+        out.push_str(&arithmetic_summary(self.arithmetic_answers));
         if self.calls_as_one_function > 0 {
             out.push_str(&format!("; {} calls of methods both versions share taken as one function of both, {} of them related to an earlier call by their inputs", self.calls_as_one_function, self.calls_related));
         }
@@ -1667,7 +1682,7 @@ struct Engine<'a> {
     loops: std::collections::BTreeSet<String>,
     /// What the invariants of those loops say of two numbers together, each with its loop ([`Engine::related`]).
     relations: std::collections::BTreeSet<String>,
-    /// The methods that made an array of which only the length is known ([`Engine::new_large_array`]), for the outcome.
+    /// Methods that allocated arrays without individual cells ([`Engine::new_large_array`]).
     large_arrays: std::collections::BTreeSet<String>,
     /// The loops whose unwinding ran out at the bound, by class, method and head ([`loops::Exhausted`]).
     exhausted: BTreeMap<(String, String, u32), Exhausted>,
@@ -1913,6 +1928,7 @@ fn check_once(cp: &ClassPath, class: &str, method: &str, options: &Options) -> R
         paths: engine.paths,
         merges: engine.merges,
         solves: engine.b.solves,
+        arithmetic_answers: engine.b.arithmetic_answers,
         solving: engine.b.solving.as_secs_f64(),
         evaluated: engine.b.evaluated,
         evaluating: engine.b.evaluating.as_secs_f64(),
@@ -3907,14 +3923,10 @@ impl<'a> Engine<'a> {
         })
     }
 
-    /// A new array of numbers whose size may pass what the engine holds cells for: what a decoder makes for a length it has
-    /// just read. The path parts at the bound on array parameters. Within it the array is made like any other. Past it only
-    /// the length is known: the cells hold any values from the first, zeros or not, and what is written there is lost
-    /// ([`Obj::unknown`]). A proof then holds whatever they are, and a failure is asked of a run. That there is memory for
-    /// it is assumed, but for the lengths a JVM refuses however much it has ([`crate::interp::LONGEST_ARRAY`]).
-    ///
-    /// Where the caller's arrays may have any length, what is written there is kept ([`fills`]). The array then has no cells
-    /// whatever its size is, and one path stands for a stream's buffer of any size.
+    /// Split at the parameter bound unless one path already covers every length.
+    /// On the large side, keep the length and track writes over the initial zeros
+    /// with [`fills`]. A pair of versions keeps only the length. In either case
+    /// assume enough memory up to [`crate::interp::LONGEST_ARRAY`].
     fn new_large_array(&mut self, path: &mut Path, element: Type, count: Bits) -> Step {
         let class = Type::Array(Box::new(element)).descriptor();
         self.push(path, Val::I(count.clone()));
@@ -3935,8 +3947,7 @@ impl<'a> Engine<'a> {
         make(self, path, class)
     }
 
-    /// `Arrays.copyOf` of an array of numbers, to a length no bound holds of: the path parts likewise, and past the bound
-    /// the copy has its length alone.
+    /// A large `Arrays.copyOf` keeps the shorter prefix over zeros when the source is tracked.
     fn new_large_copy(&mut self, path: &mut Path, original: usize, length: &Bits, held: usize) -> Step {
         let class = path.objects[original].class.clone();
         let make: fn(&mut Self, &mut Path, &str) -> Step = |engine, path, class| {
@@ -9662,8 +9673,7 @@ pub(crate) mod tests {
         let out = run(&cp);
         assert_eq!(out.verdict, Verdict::Verified, "{:?} {:?} {}", out.problem, out.raw_arrays, out.paths);
 
-        // Of a size no bound holds of, an array has every cell up to the bound on array parameters and past it its
-        // length alone. A negative size throws like any other.
+        // The requested length is known even without individual cells. A negative size throws.
         let as_long_as_asked = |shift: u8, by: i32| harness("(I)V", |code, _, fail| {
             code.load(Kind::Int, 0);
             code.iconst(by);

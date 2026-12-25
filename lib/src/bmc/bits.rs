@@ -372,8 +372,8 @@ pub struct Blaster {
     made: Option<linear::Made>,
     /// What was worked out of them for the last question.
     kept: Option<linear::Kept>,
-    /// How many questions that answered ([`Blaster::by_numbers`]), for reporting.
-    pub counted: u64,
+    /// Decided arithmetic queries and proved implications, including during loop search.
+    pub arithmetic_answers: u64,
     /// The model of the last question, where its numbers gave one and the solver was not asked.
     at_hand: Option<Model>,
 }
@@ -500,7 +500,7 @@ impl Blaster {
         let words = solver.terms().is_some();
         assert!(!(words && transcript.is_some()), "a transcript records clauses, and this solver is given terms");
         let call_boundary = transcript.as_ref().map(|_| String::new());
-        let mut b = Blaster { words, word_ops: Vec::new(), word_keys: HashMap::new(), solver, next: 2, defs: vec![Def::Input, Def::Input], inputs: Vec::new(), gates: GateMap::default(), lazy: Vec::new(), divisions: HashMap::new(), products: HashMap::new(), congruences: 0, clauses: 0, solves: 0, solving: std::time::Duration::ZERO, evaluated: 0, evaluating: std::time::Duration::ZERO, encoding: std::time::Duration::ZERO, timing: false, sampling: 0x9E37_79B9_7F4A_7C15, clock: clock_cost(), transcript, call_boundary, limit: None, work_limit: None, deferred: None, needed: Vec::new(), held: Vec::new(), numbers: 0, numbered_inputs: Vec::new(), congruent: Vec::new(), reads: Vec::new(), read_at: HashMap::new(), agreed: Vec::new(), together: None, solvers: Solvers { at: 1, variables: 0, work: 0, again: 0, before: None, idle: 0, refuting: 0, least: LEAST_LEFT }, made: None, kept: None, counted: 0, at_hand: None };
+        let mut b = Blaster { words, word_ops: Vec::new(), word_keys: HashMap::new(), solver, next: 2, defs: vec![Def::Input, Def::Input], inputs: Vec::new(), gates: GateMap::default(), lazy: Vec::new(), divisions: HashMap::new(), products: HashMap::new(), congruences: 0, clauses: 0, solves: 0, solving: std::time::Duration::ZERO, evaluated: 0, evaluating: std::time::Duration::ZERO, encoding: std::time::Duration::ZERO, timing: false, sampling: 0x9E37_79B9_7F4A_7C15, clock: clock_cost(), transcript, call_boundary, limit: None, work_limit: None, deferred: None, needed: Vec::new(), held: Vec::new(), numbers: 0, numbered_inputs: Vec::new(), congruent: Vec::new(), reads: Vec::new(), read_at: HashMap::new(), agreed: Vec::new(), together: None, solvers: Solvers { at: 1, variables: 0, work: 0, again: 0, before: None, idle: 0, refuting: 0, least: LEAST_LEFT }, made: None, kept: None, arithmetic_answers: 0, at_hand: None };
         b.clause(&[TRUE]);
         b
     }
@@ -1196,7 +1196,7 @@ impl Blaster {
         let point = match answer {
             linear::Answer::Open => return ByNumbers::Open(Vec::new()),
             linear::Answer::Refuted => {
-                self.counted += 1;
+                self.arithmetic_answers += 1;
                 return ByNumbers::Refuted;
             }
             linear::Answer::Fits(point) => point,
@@ -1211,7 +1211,7 @@ impl Blaster {
             }
         }
         if lits.iter().all(|&lit| self.holds(&mut model, lit)) {
-            self.counted += 1;
+            self.arithmetic_answers += 1;
             self.at_hand = Some(model);
             return ByNumbers::Holds;
         }
@@ -1219,8 +1219,11 @@ impl Blaster {
     }
 
     /// Of the literals in `order`, some that `kept` and the others say, by what they say of numbers ([`linear::implied`]).
-    pub(super) fn implied_by_numbers(&self, kept: &[Lit], order: &[Lit]) -> std::collections::HashSet<Lit> {
-        self.made.as_ref().map_or_else(Default::default, |made| linear::implied(made, &|v| self.as_said(v), kept, order).into_iter().collect())
+    pub(super) fn implied_by_numbers(&mut self, kept: &[Lit], order: &[Lit]) -> std::collections::HashSet<Lit> {
+        let Some(made) = &self.made else { return Default::default() };
+        let found = linear::implied(made, &|v| self.as_said(v), kept, order);
+        self.arithmetic_answers += found.len() as u64;
+        found.into_iter().collect()
     }
 
     fn ult_built(&mut self, a: &Bits, b: &Bits) -> Lit {
