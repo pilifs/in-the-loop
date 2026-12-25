@@ -1,11 +1,14 @@
 """A small in-process queue and writer, with a single handover and failure cuts."""
 from contextlib import nullcontext
 import json
+import math
+import os
 from pathlib import Path
 from types import SimpleNamespace
 from factory.landing import writer_ledger
 from factory.briefs import writer_runs
 import tempfile
+import time
 import unittest
 from unittest.mock import patch
 
@@ -310,6 +313,93 @@ class Intake(unittest.TestCase):
             delivery.apply(q, self.root, args, intake.prepare)
             self.assertEqual(len(inbox.inventory(self.root, q.read(self.root))), 1)
         self.assertEqual(len(q.read(self.root)["entries"]), 1)
+
+    def notices(self, *times):
+        """Which drafts a look names at each of TIMES, with the reminder clock standing still in between."""
+        out = []
+        for at in times:
+            with patch.object(inbox.time, "time", return_value=at):
+                said = inbox.notice(self.root) or {}
+            out.append([Path(r["file"]).name for r in said.get("submissions", [])])
+        return out
+
+    def test_a_damaged_list_of_notices_costs_one_repeat_and_hides_no_draft(self):
+        self.enterContext(patch.object(inbox, "QUIET_SECONDS", 0))
+        self.enterContext(patch.object(db.os, "fsync"))     # some fifty small writes, and no power cut
+        auto = self.file.parent.parent / "auto"
+        auto.mkdir()
+        manual, drop, broken, busy = self.file, auto / "drop.md", auto / "empty.md", auto / "busy.md"
+        drop.write_text("# Drop\n")
+        broken.touch()
+        busy.write_text("# Still being written\n")
+        os.utime(busy, (time.time() + 3600,) * 2)
+        seen = inbox.private(self.root) / "seen.json"
+        start = 1_800_000_000.0
+        self.assertEqual(self.notices(start), [["sample.md", "drop.md", "empty.md"]])
+        good = json.loads(seen.read_bytes())
+        mine = str(drop.relative_to(self.root))
+
+        def row(value):
+            return json.dumps({**good, mine: value}).encode()
+
+        key = good[mine]["key"]
+        whole = {"torn": json.dumps(good).encode()[:60], "empty": b"", "no text": b"\xff\xfe\x00{", "list": b"[]", "scalar": b"7",
+                 "null": b"null", "nested": b"[" * 200_000}
+        one = {"null row": row(None), "no time": row({"key": key}), "text time": row({"key": key, "at": "x"}),
+               "no number": row({"key": key, "at": math.nan}), "endless": row({"key": key, "at": 10**400}), "no key": row({"at": start})}
+        later = start + 100
+        for name, content in (whole | one).items():
+            with self.subTest(name):
+                seen.write_bytes(content)
+                names = ["drop.md"] if name in one else ["sample.md", "drop.md", "empty.md"]
+                self.assertEqual(self.notices(later, later, later + 899, later + 900), [names, [], [], ["drop.md"]])
+                rows = json.loads(seen.read_bytes())
+                self.assertEqual(rows[mine]["at"], later + 900)
+                if name in one:      # the rows beside the broken one keep their own time
+                    self.assertEqual({k: v for k, v in rows.items() if k != mine}, {k: v for k, v in good.items() if k != mine})
+        # A clock that was far ahead does not silence the reminder, and only a changed draft wakes again.
+        seen.write_bytes(row({"key": key, "at": start * 2}))
+        self.assertEqual(self.notices(later, later), [["drop.md"], []])
+        manual.write_text("# Example, revised\n")
+        self.assertEqual(self.notices(later, later), [["sample.md"], []])
+        # Nothing to say, and still repaired.
+        for path in (manual, drop, broken, busy):
+            path.unlink()
+        seen.write_bytes(b"[]")
+        self.assertEqual((self.notices(later), json.loads(seen.read_bytes())), ([[]], {}))
+
+    def test_a_file_error_stays_visible_beside_the_drafts_and_resets_nothing(self):
+        self.enterContext(patch.object(inbox, "QUIET_SECONDS", 0))
+        self.file.with_suffix(".intake.md").write_text("private advice")
+        inbox.notice(self.root)
+        seen = inbox.private(self.root) / "seen.json"
+        before, read = seen.read_bytes(), Path.read_bytes
+
+        def denied(path):
+            if path == seen:
+                raise PermissionError(13, "Permission denied")
+            return read(path)
+
+        failures = {"read": patch.object(Path, "read_bytes", denied),
+                    "write": patch.object(db, "write_atomic", side_effect=PermissionError(13, "Permission denied"))}
+        for name, failure in failures.items():
+            with self.subTest(name):
+                if name == "write":
+                    self.file.write_text("# Example, revised\n")
+                with failure:
+                    said = [q.watch_look(self.root)["flags"]["intake"] for _ in range(2)]
+                self.assertEqual(said[0], said[1])
+                self.assertIn("Permission denied", said[0]["problem"])
+                self.assertEqual([Path(r["file"]).name for r in said[0]["submissions"]], ["sample.md"])
+                self.assertNotIn("private advice", json.dumps(said))
+                self.assertEqual(seen.read_bytes(), before)
+        self.assertEqual(q.read(self.root)["entries"], [])
+        self.commit.assert_not_called()
+        # The queue itself is no list of notices: a damaged one still stops the look.
+        (self.root / q.QUEUE).write_text("[]")
+        self.assertIn("invalid existing queue", inbox.notice(self.root)["problem"])
+        with self.assertRaisesRegex(q.Problem, "invalid existing queue"):
+            q.watch_look(self.root)
 
     def test_admission_crash_does_not_start_or_duplicate(self):
         args = self.args()

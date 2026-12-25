@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import os
 from pathlib import Path
 import stat
@@ -14,6 +15,7 @@ from factory.briefs.queue_settings import Problem
 
 INBOX = Path("briefs/inbox")
 QUIET_SECONDS = 5
+REMIND_SECONDS = 900
 
 
 def private(root):
@@ -140,28 +142,53 @@ def inventory(root, data):
     return items
 
 
+def earlier_notices(path):
+    """The saved list of earlier notices, and the rows of it that can be relied on. The list only prevents repeats,
+    so whatever is damaged counts as never said. A list that can't be read is an error of its own."""
+    def sound(row):
+        try:
+            return isinstance(row["key"], str) and math.isfinite(row["at"])
+        except (KeyError, TypeError, OverflowError):
+            return False
+
+    try:
+        saved = json.loads(path.read_bytes())
+    except FileNotFoundError:
+        return {}, {}
+    except (ValueError, RecursionError):
+        return None, {}
+    return saved, {file: row for file, row in saved.items() if sound(row)} if isinstance(saved, dict) else {}
+
+
 def notice(root, data=None):
     """Wake an existing watcher on a new or changed submission, including an idle queue."""
     try:
         if not (root / INBOX).is_dir():
             return None
-        seen = private(root) / "seen.json"
         rows = [r for r in inventory(root, data if data is not None else queue_state.read(root))
                 if r["status"] != "settling"]
-        current = {r["file"]: queue_state.digest(r) for r in rows}
-        previous = json.loads(seen.read_bytes()) if seen.exists() else {}
-        now = time.time()
-        # Retry an unhandled automatic request after a lost wake. Manual drafts notify once.
-        changed = [r for r in rows if previous.get(r["file"], {}).get("key") != current[r["file"]]
-                   or (r["status"] == "needs watcher assessment"
-                       and previous[r["file"]]["at"] + 900 <= now)]
-        if changed or current.keys() != previous.keys():
-            new = {r["file"]: {"key": current[r["file"]], "at": now} if r in changed
-                   else previous[r["file"]] for r in rows}
-            durable_brief.write_atomic(seen, json.dumps(new))
-        if changed:
-            return {"kind": "intake", "submissions": changed,
-                    "note": "Review auto submissions with /intake-brief. Manual drafts await the user."}
     except (OSError, Problem, KeyError, ValueError, TypeError) as exc:
         return {"kind": "intake", "problem": str(exc)}
-    return None
+    seen, now, failed = private(root) / "seen.json", time.time(), None
+    current = {r["file"]: queue_state.digest(r) for r in rows}
+    try:
+        saved, previous = earlier_notices(seen)
+    except OSError as exc:
+        saved, previous, failed = None, {}, exc
+    # Retry an unhandled automatic request after a lost wake. Manual drafts notify once.
+    # A time far ahead, from a clock that was wrong, must not silence the retry.
+    changed = [r for r in rows if previous.get(r["file"], {}).get("key") != current[r["file"]]
+               or (r["status"] == "needs watcher assessment" and abs(now - previous[r["file"]]["at"]) >= REMIND_SECONDS)]
+    new = {r["file"]: {"key": current[r["file"]], "at": now} if r in changed else previous[r["file"]] for r in rows}
+    if not failed and new != saved:
+        try:
+            durable_brief.write_atomic(seen, json.dumps(new))
+        except OSError as exc:
+            failed = exc
+    said = {"kind": "intake", **({"problem": str(failed)} if failed else {})}
+    if changed:
+        said.update(submissions=changed, note="Review auto submissions with /intake-brief. Manual drafts await the user."
+                    + (" The list of earlier notices can't be read or saved, so these repeat until that is fixed." if failed else
+                       " The list of earlier notices was damaged and is rebuilt, so some of these can be repeats." if saved != previous
+                       else ""))
+    return said if changed or failed else None
