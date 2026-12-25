@@ -1,0 +1,11 @@
+# Landing checks and cleanup
+
+The starting line was `9230966fcab89e3f5214fcf1d4cd37cb9536cb87`. The examples below use invented observations and temporary files. Each check ran against its original implementation before the change.
+
+## Terminal work updates
+
+The new web display rules tighten what the [terminal board](../../factory/pairs.md#check-the-current-work-update) may say. With one invented accepted revision, the old short answer was identical with and without a matching review. It also ignored a blocker reported by a logger in the same round. At the boundary between the desk and terminal, an unchecked active base without a gap, inconsistent reports and explicit requests to recheck ownership or inclusion still showed success.
+
+A second active worker, a missing worker and a different incoming revision already required a check. A worker who closed after handing off is a separate case. The desk has no active base for that seat. The terminal independently verifies the retained base and range while the reviewer remains.
+
+The [synthetic cases](../../factory/test_pair_updates.py) now distinguish an open or partial review alongside inclusion, count active support blockers without adding editor seats, and refuse a success on an unchecked active base, inconsistent scope or an explicit recheck. The web contract and journal are unchanged.

@@ -47,7 +47,8 @@ def prepare(journal: pairs.Journal) -> pairs.Journal:
 
     editors = {m: (a.team, a.round) for m, a in assignments.items() if a.role in ("worker", "reviewer")}
     opened = {group for m, group in editors.items() if m not in closed or m not in bindings}
-    keep = {m for m, group in editors.items() if group in opened}
+    # Support seats can report a blocker, but cannot open a round by themselves.
+    keep = {m for m, a in assignments.items() if (a.team, a.round) in opened}
     events = []
     for e in journal.events:
         if e.member not in keep:
@@ -83,14 +84,14 @@ def other_bases(seats, handoff, events):
 
 
 def notice(row, cut, writer, owners, last, silent, invalid):
-    seats = row["seats"]
+    seats = [p for p in row["seats"] if p["role"] in ("worker", "reviewer")]
     active = [p for p in seats if p["active"]]
     uncertain = [p["seat"] for p in seats if p["active"] is None]
     workers = [p for p in active if p["role"] == "worker"] or [p for p in seats if p["role"] == "worker"]
     worker = workers[0] if len(workers) == 1 else None
     report = worker and last.get(worker["assignment"])
     handoff = report and report.state == "handoff"
-    blockers = [p["seat"] for p in active if p["current"]
+    blockers = [p["seat"] for p in row["seats"] if p["active"] and p["current"]
                 and (p["progress"] or {}).get("state") in ("blocked", "incomplete")]
     blocker = ", ".join(blockers) + " reported blocked or incomplete work." if blockers else ""
     scope = dict(phase=report.phase, base=report.base, revision=report.revision) if handoff else None
@@ -130,7 +131,10 @@ def notice(row, cut, writer, owners, last, silent, invalid):
 
     result = row["integration"]
     base, rev = report.base, report.revision
-    if not (report.report and report.phase and rev and base and result["incoming"] == rev):
+    progress = worker["progress"] or {}
+    if not (report.report and report.phase and rev and base and result["incoming"] == rev
+            and progress.get("state") == "handoff" and all(progress.get(k) == v for k, v in scope.items())
+            and review != "no-current-handoff"):
         return show("check", "Check the current handoff.")
     full_sha(base)
     label = full_sha(rev)[:12]
@@ -140,22 +144,28 @@ def notice(row, cut, writer, owners, last, silent, invalid):
         return show("check", f"Inclusion of {label} could not be verified.")
     if base in writer.replaced_bases or row["baseReplaced"]:
         return show("check", f"{label} is based on replaced history.")
-    if base in writer.unknown_bases or (base, rev) in invalid:
+    # The desk leaves a closed worker's base unset. writer_inputs and
+    # invalid_ranges independently cover that retained handoff.
+    if (worker["active"] and row["baseReplaced"] is None) or base in writer.unknown_bases or (base, rev) in invalid:
         return show("check", f"The base of {label} could not be verified.")
     state = result["state"]
     if state == "conflict":
         return show("check", f"Writer evidence conflicts for {label}.", state)
     if state not in (*pairs.INCLUDED, "outside"):
         return show("check", f"Inclusion of {label} could not be verified.")
+    if any(a["reason"] in ("check-binding", "check-writer", "check-holding") for a in row["actions"]):
+        return show("check", f"Recheck ownership or inclusion of {label}.")
     if moving:
         return show("blocked" if blockers else "active", "Workspace move in progress.")
     different = other_bases(active, report, cut.events)
     if state in pairs.INCLUDED:
         detail = {"accepted": "", "satisfied": " It was already included.",
                   "indirect": " Inclusion is indirect."}[state]
+        if review in ("unmatched", "partial"):
+            detail += " Review still open."
         return show("blocked" if blockers else "included", f"{label} is on the line.{detail}", state)
     if review == "observed-match":
-        return show("reviewed", f"Matching review reported for {label}. Still outside the line.", state)
+        return show("blocked" if blockers else "reviewed", f"Matching review reported for {label}. Still outside the line.", state)
     return show("blocked" if blockers else "handoff",
                 f'{worker["seat"]} handed over {label}. Still outside the line.', state)
 
