@@ -564,8 +564,9 @@ def run_experiments(number: str) -> int:
     def aside(name: str) -> Path:
         return out / example / f"{name}.stored"
 
-    for name, experiment in table.items():  # a run that was killed left the stored outputs aside
-        if aside(name).exists() and not (ROOT / experiment["stored"]).exists():
+    for name, experiment in table.items():
+        if aside(name).exists():  # a run that was killed left the stored outputs aside, and maybe new ones in their place
+            shutil.rmtree(ROOT / experiment["stored"], ignore_errors=True)
             shutil.move(aside(name), ROOT / experiment["stored"])
     shutil.rmtree(out / example, ignore_errors=True)
     (out / example).mkdir(parents=True)

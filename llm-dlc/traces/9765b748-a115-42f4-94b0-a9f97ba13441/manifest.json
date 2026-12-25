@@ -12,25 +12,25 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-25T19:15:54.097Z",
-  "ended": "2026-12-25T23:22:33.547Z",
-  "duration_seconds": 14799,
+  "ended": "2026-12-25T23:34:02.523Z",
+  "duration_seconds": 15488,
   "stats": {
-    "turns": 13,
-    "api_calls": 347,
-    "tool_calls": 356,
+    "turns": 16,
+    "api_calls": 365,
+    "tool_calls": 374,
     "tool_errors": 4,
     "compactions": 2,
     "peak_context_tokens": 560284,
     "usage": {
-      "input_tokens": 710,
-      "output_tokens": 445273,
-      "cache_read_input_tokens": 95420213,
-      "cache_creation_input_tokens": 1163892
+      "input_tokens": 752,
+      "output_tokens": 457471,
+      "cache_read_input_tokens": 100064134,
+      "cache_creation_input_tokens": 1218156
     }
   },
   "tools": {
-    "Bash": 334,
-    "Read": 13,
+    "Bash": 346,
+    "Read": 19,
     "Write": 8,
     "Edit": 1
   },
@@ -75,24 +75,24 @@
     {
       "index": 2,
       "started": "2026-12-25T23:01:35.911Z",
-      "ended": "2026-12-25T23:22:33.547Z",
-      "turns": 0,
-      "api_calls": 46,
+      "ended": "2026-12-25T23:34:02.523Z",
+      "turns": 3,
+      "api_calls": 64,
       "usage": {
-        "input_tokens": 94,
-        "output_tokens": 68516,
-        "cache_read_input_tokens": 8011773,
-        "cache_creation_input_tokens": 211559
+        "input_tokens": 136,
+        "output_tokens": 80714,
+        "cache_read_input_tokens": 12655694,
+        "cache_creation_input_tokens": 265823
       },
-      "peak_context_tokens": 234369
+      "peak_context_tokens": 289746
     }
   ],
   "log": {
-    "sha256": "6562c12b0750db08488ebd3a0540298102e20efc6c8ea6647f46d0a305929def",
-    "bytes": 2933962,
-    "lines": 2702,
+    "sha256": "4e807472b32e51c6ddc7ff8816db066eeeb3f63837970d330db6417bd531f10f",
+    "bytes": 3105688,
+    "lines": 2839,
     "gzip_bytes": null,
-    "cutId": "1ccefc16af7905e4981f3b6f717bc9c96763300d1a29601d9683132f290d580f",
+    "cutId": "d9a5e717a8774a10673506e2d05396ee84ccdf362fdfe0bfbff069a4e6f5ca3d",
     "generation": 1,
     "stream": "9765b748-a115-42f4-94b0-a9f97ba13441"
   },
@@ -169,6 +169,14 @@
       "summary": "Fix three faults pr-r found in the recheck's new commands",
       "body": "VF-055, round prf-3. pr-r read commits 5692285bda53, 2b0d52b39240 and 6c87617ae93a against the stored records and found three faults that would each have cost a job. I confirmed each in the code before changing anything.\n\n1. Example 341, task units-separate: its guard admits 5,578 values and it was asked with that limit of cases, the selector tool's own is 4,096 and it refuses the guard. 'again.py selectors' now makes one call for each revision and stored limit and passes --max-cases.\n\n2. Today's selector tool proves every admitted value before it names a counterexample, where the tool of November stopped at the first: 13,614 cases against the 6,684 stored. The estimates of the batch scale with that (row 341 from 6 to 56 minutes, 345 from 44 to 72, 223 minutes in all). outside.json is written again, still not submitted.\n\n3. Example 308: 'build.py 308 --tasks score' would not ask the stored question, because the claim names no adapter and resolves to the library's method. The experiment now runs the example's pilot.py as its job of November did, with the JDK, the checker and the output folder as arguments and Bitwuzla as the solver. Both jars are in the local cache under their pinned digests, so --fetch-locked needs no network. The special case for a task and the looser comparison of targets are gone.\n\nAlso from the review: environment() names Bitwuzla's library only for a Bitwuzla setting and replaces an empty value, an older-layout run no longer passes on a solver setting of its shell, and a folder the selector tool made for a revision without a stored run there (363) is removed after the move.\n\nVerified: 18 unit tests in test_again.py on made-up files (the limit of cases, the removed folder, the arguments and solver of a script, the environment); batch.json, beside.json and older-layout.json are written byte for byte as before; pipeline.py submit --manifest --dry-run accepts both new batches (nothing written); test_costs.py lint; doc_links.py --changed; quick run 789c5157075d432abc742ee36aade18d clean (6 of 6 targets). No slower test ran, no checker, selector tool or script ran on a claim, no job was submitted.\n\n- Escapes none",
       "log_sha256": "6562c12b0750db08488ebd3a0540298102e20efc6c8ea6647f46d0a305929def"
+    },
+    {
+      "change_id": "rqplwzyrmvlnwkyxvskllpslqqqpzznr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Put stored experiment outputs back after any killed run",
+      "body": "VF-055, round prf-3, from pr-r's review of 8e20e161e050. Three experiment scripts write where the stored outputs are, so 'again.py experiments' moves those aside for the run. If a run was killed after its script had begun to write, the next run found a folder in the stored place, took the outputs as back in place and deleted the ones set aside with the old results. They are tracked files, so jj could restore them, and a job's copy never repeats a run. Now the next run always puts the set-aside outputs back and drops what the killed script wrote.\n\nVerified: the unit test of the experiment command covers both killed runs (18 tests in test_again.py); test_costs.py lint; the quick run for the change. No slower test ran, no script or checker ran on a claim, no job was submitted.\n\n- Escapes none",
+      "log_sha256": "4e807472b32e51c6ddc7ff8816db066eeeb3f63837970d330db6417bd531f10f"
     }
   ],
   "logs": {
@@ -250,6 +258,15 @@
       "lines": 2702,
       "gzip_bytes": null,
       "cutId": "1ccefc16af7905e4981f3b6f717bc9c96763300d1a29601d9683132f290d580f",
+      "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
+      "generation": 1
+    },
+    "4e807472b32e51c6ddc7ff8816db066eeeb3f63837970d330db6417bd531f10f": {
+      "url": null,
+      "bytes": 3105688,
+      "lines": 2839,
+      "gzip_bytes": null,
+      "cutId": "d9a5e717a8774a10673506e2d05396ee84ccdf362fdfe0bfbff069a4e6f5ca3d",
       "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
       "generation": 1
     }
