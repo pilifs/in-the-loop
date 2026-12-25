@@ -20,6 +20,7 @@ from factory.briefs import compaction_watch, conductor
 import decisions
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
+from child_processes import until  # noqa: E402
 
 
 def call(*argv):
@@ -32,21 +33,26 @@ def call(*argv):
 @contextlib.contextmanager
 def slow_answers():
     """ANSWER(directory, n, verdict, reason) starts an answer in a thread and returns when it is about to be published. That
-    goes on once another caller waits for the lock, or once THROUGH() says that the other one got past it without waiting."""
+    goes on once another caller waits for the lock, or once THROUGH() says that the other one got past it without waiting.
+    A wait that never ends fails after 5 seconds, one for a lock too."""
     about, other, flock = threading.Event(), threading.Event(), conductor.fcntl.flock
 
     def publish():
         about.set()
-        other.wait(5)
+        until(other.is_set, seconds=5)
 
-    def lock(*args):
+    def lock(file, how):
+        def taken():
+            with contextlib.suppress(BlockingIOError):
+                flock(file, how | conductor.fcntl.LOCK_NB)
+                return True
         if about.is_set():
             other.set()
-        return flock(*args)
+        until(taken, seconds=5)
 
     def answer(*args):
         running = pool.submit(conductor.cmd_decide, *args, first=publish)
-        about.wait(5)
+        until(about.is_set, seconds=5)
         return running
     with mock.patch.object(conductor.fcntl, "flock", lock), ThreadPoolExecutor(1) as pool:
         yield answer, other.set
@@ -183,17 +189,24 @@ class ConductorTest(unittest.TestCase):
         self.assertEqual((asked["cycle"], asked["item"]), (3, "007"), "an item stays text")
         self.assertEqual(call("ask", self.dir, "example", "--answers", "continue,stop", "--wait", 0.2)[1], "none\n")
 
-    def test_an_answer_that_is_published_as_the_deadline_passes_still_reaches_the_loop(self):
-        clock, answers = [1e9], []
-        with slow_answers() as (answer, through), contextlib.redirect_stdout(io.StringIO()):
-            def sleep(seconds):  # the loop's. Its next look comes after the deadline, and before the answer is there
-                answers.append(answer(self.dir, 1, "stop", "in time"))
-                clock[0] += 60
-            with mock.patch.object(conductor, "time", types.SimpleNamespace(time=lambda: clock[0], sleep=sleep)):
-                said = call("ask", self.dir, "run", "--answers", "continue,stop", "--wait", 60)[1].splitlines()
-                through()
-                self.assertEqual([a.result(5) for a in answers], [0])
-        self.assertIn("stop\tin time", said)
+    def test_at_the_deadline_an_answer_counts_by_when_it_was_checked_not_by_when_it_is_published(self):
+        for n, (late, says) in enumerate(((False, "stop\tso it is"), (True, "none")), 1):
+            with self.subTest(late=late), slow_answers() as (answer, through), contextlib.redirect_stdout(io.StringIO()):
+                clock, answers = [1e9], []
+
+                def sleep(seconds):  # the loop's. Its next look comes after the deadline
+                    if late:
+                        clock[0] += 60.002
+                        answers.append(conductor.cmd_decide(self.dir, n, "stop", "so it is"))
+                    else:
+                        answers.append(answer(self.dir, n, "stop", "so it is").result)
+                        clock[0] += 60
+                with mock.patch.object(conductor, "time", types.SimpleNamespace(time=lambda: clock[0], sleep=sleep)):
+                    said = call("ask", self.dir, "run", "--answers", "continue,stop", "--wait", 60)[1].splitlines()
+                    through()
+                    self.assertEqual([a if late else a(5) for a in answers], [0])
+                self.assertIn(says, said)
+                self.assertEqual(any("after its deadline" in line for line in said), late)
 
     def test_a_note_asks_nothing(self):
         call("note", self.dir, "cycle-start", "cycle=1", "item=901")
@@ -437,9 +450,12 @@ class Compactions(unittest.TestCase):
         watch = self.watch(FEATURE_LOOP_CONDUCTOR_WAIT="0")
         self.ask(watch)
         watch.waiter.join(2)
-        self.assertIn("no verdict came from the conductor", Path(self.files["LOOP_WATCH_NOTES"]).read_text())
+        late = conductor.append_event(self.dir, type="compaction", needsVerdict=True, deadline=time.time() - 1)
+        self.assertEqual(call("decide", self.dir, late["n"], "stop", "--reason", "too late")[0], 0)
+        watch._settle(late, "compacted", None)
+        self.assertEqual(Path(self.files["LOOP_WATCH_NOTES"]).read_text().count("no verdict came from the conductor"), 2)
         self.assertFalse(Path(self.files["LOOP_WATCH_MARK"]).exists())
-        self.assertEqual(self.history.decision.call_args.args[1], "timeout-continue")
+        self.assertEqual([call.args[1] for call in self.history.decision.call_args_list], ["timeout-continue"] * 2)
 
 
 if __name__ == "__main__":

@@ -12,26 +12,30 @@ Three gaps next to it were still open at `5371bed262c7b31c3247464428a5a7c30510ab
 | An answer in the last second before the deadline | accepted, but the loop reads none | accepted, but the loop reads none | the loop takes it |
 | A second watcher answers after the first | hears that the deadline passed without an answer | same | hears which answer counts |
 
-[`cmd_decide`](../../factory/briefs/conductor.py) now compares the event again under the lock for a direct answer as well.
-A direct answer to the same question after its deadline is still kept and called late. `cmd_ask`, the loop's side, looks
-once more under that lock when the deadline has passed. `single_run.py answer` hands a question that was answered
-meanwhile to `cmd_decide`, which names the answer that counts. The verdict's file, the deadlines and the defaults
-are unchanged.
+[`cmd_decide`](../../factory/briefs/conductor.py) selects the question once and compares it again under the lock, for a direct
+answer as well. It also refuses a direct stop that has to reach the agent, so no caller can record one without passing it on.
+`single_run.py answer` hands a question that was answered meanwhile to `cmd_decide`, which names the answer that counts.
+
+`cmd_ask`, the loop's side, looks once more under that lock when the deadline has passed. An answer counts by the moment of its
+check, which its file carries as its modification time. One that was checked in time counts even if it is published after the
+deadline. A direct answer that came too late is still kept and called late, and neither this look nor the one after a
+compaction takes it. The verdict's text, the deadlines and the defaults are unchanged.
 
 ## Checks
 
 [The conductor's tests](../tools/test_conductor.py) hold one answer in a thread until the other caller waits for the lock,
-without sleeping. They cover both winners, a decision record that can't be written and the look after the deadline.
-[The run's tests](../tools/test_single_run.py) put another answer, the end of the turn or a real leg rotation between the
-question and the lock. Thirteen deliberate faults, the earlier behavior among them, all fail a test.
+without sleeping. They cover both winners, a decision record that can't be written and an answer right before and right after
+the deadline. A lock that nobody gives back fails them after five seconds.
+[The run's tests](../tools/test_single_run.py) put another answer, the end of the turn or a real leg rotation right after the
+question was read and right before the lock. Seventeen deliberate faults, the earlier behavior among them, all fail a test.
 
-In a trial with real processes, a loop asked 160 times with a deadline of 0.25 seconds, and four watchers answered at random
-moments before it and just after it. At most one answer was accepted each time. The loop took exactly that one, and it alone
-was recorded.
+In a trial with real processes, a loop asked 146 times with a deadline of 0.25 seconds. Two watchers and two direct commands
+answered at random moments before it and just after it. The loop went on with the one answer that was accepted in time, or with
+none, and nothing else was recorded. In 47 rounds a direct answer came too late and didn't count.
 
 The runs' own records hold 517 answers. The slowest had used two thirds of its time, so the last second has cost nothing so far.
 
-Tests above 0.2 seconds haven't run, among them the end-to-end tests of the loop.
+Tests above 0.2 seconds haven't run, except the end-to-end test in which the watcher says stop at a compaction.
 
 ## Stopping point
 

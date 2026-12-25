@@ -10,6 +10,7 @@ from __future__ import annotations
 import contextlib
 import hashlib
 import io
+import itertools
 import json
 import os
 import shutil
@@ -339,8 +340,8 @@ class ControllerEnd(unittest.TestCase):
                 conductor.append_event(run.dir, type="cycle-start", takesStop="yes")
                 asked = conductor.append_event(run.dir, type="compaction", needsVerdict=True, takesStop=told, deadline=time.time() + 60)
                 if told:
-                    with self.assertRaises(SystemExit):  # the raw command can't leave the stop for the agent
-                        conductor.main(["decide", str(run.dir), str(asked["n"]), "stop", "--reason", "made up"])
+                    with contextlib.redirect_stderr(io.StringIO()):  # the raw command can't leave the stop for the agent
+                        self.assertEqual(conductor.main(["decide", str(run.dir), str(asked["n"]), "stop", "--reason", "made up"]), 2)
                 self.assertEqual(single_run.cmd_answer(run, "stop", "it goes round in circles", "high"), 0)
                 self.assertEqual(conductor.read_verdict(run.dir, asked["n"])["verdict"], "stop")
                 self.assertEqual((run.dir / conductor.STOP).exists(), told)
@@ -388,20 +389,21 @@ class ControllerEnd(unittest.TestCase):
         self.assertEqual(says(), [0, 0, 0, 0])
 
     def test_an_answer_that_comes_too_late_stops_nothing(self):
-        lock = conductor.command_lock
         watcher = lambda run, n: single_run.cmd_answer(run, "stop", "too late", "high")
-        direct = lambda run, n: conductor.cmd_decide(run.dir, n, "stop", "too late")
-        for answer, late in ((watcher, "another answer"), (watcher, "the turn ended"), (watcher, "the next leg asks"),
-                             (direct, "another answer"), (direct, "the next leg asks")):
-            with self.subTest(late=late, direct=answer is direct), tempfile.TemporaryDirectory() as tmp, \
+        direct = lambda run, n: conductor.main(["decide", str(run.dir), str(n), "stop", "--reason", "too late"])
+        cases = ((watcher, "another answer"), (watcher, "the turn ended"), (watcher, "the next leg asks"),
+                 (direct, "another answer"), (direct, "the next leg asks"))
+        for (answer, late), at in itertools.product(cases, ("read_events", "command_lock")):
+            with self.subTest(late=late, direct=answer is direct, at=at), tempfile.TemporaryDirectory() as tmp, \
                     contextlib.redirect_stderr(io.StringIO()):
                 run = single_run.Run(Path(tmp), "fixture")
                 run.update(loop=dict(started=conductor.now(), pid=os.getpid()), legs=[{}])
-                ask = lambda: conductor.append_event(run.dir, type="compaction", needsVerdict=True, takesStop=True, deadline=time.time() + 60)["n"]
-                n = ask()
+                ask = lambda: conductor.append_event(run.dir, type="compaction", needsVerdict=True, takesStop=answer is watcher, deadline=time.time() + 60)["n"]
+                n, real = ask(), getattr(conductor, at)
 
-                def meanwhile(directory):  # between the question that was read and the lock
+                def meanwhile(directory):  # right after the question was read, or right before the lock
                     patched.stop()
+                    found = real(directory)
                     if late == "another answer":
                         conductor.verdict_path(run.dir, n).write_text('{"verdict": "continue"}')
                     elif late == "the turn ended":
@@ -409,8 +411,8 @@ class ControllerEnd(unittest.TestCase):
                     else:
                         single_run.prepare_leg_files(run, False, "", "")
                         self.assertEqual(ask(), n, "with the number that the leg before has used")
-                    return lock(directory)
-                patched = mock.patch.object(conductor, "command_lock", meanwhile)
+                    return found
+                patched = mock.patch.object(conductor, at, meanwhile)
                 patched.start()
                 self.addCleanup(patched.stop)
                 self.assertEqual(answer(run, n), 2)
