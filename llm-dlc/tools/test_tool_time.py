@@ -97,6 +97,21 @@ class Classify(unittest.TestCase):
             self.assertEqual(tt.classify("Bash", {"command": command}), category, command)
 
 
+    def test_a_log_whose_command_is_a_list_reads_as_with_its_text(self):
+        def read(command, **more):
+            use = {"type": "tool_use", "id": "a", "name": "Bash", "input": {"command": command, **more}}
+            look = {"type": "tool_use", "id": "b", "name": "Read", "input": {"file_path": "/x/out.log"}}
+            says = lambda at, kind, block: {"type": kind, "timestamp": f"2026-01-01T00:0{at}:00Z", "message": {"id": f"m{at}", "content": [block]}}
+            log = [says(0, "assistant", use), says(1, "user", {"type": "tool_result", "tool_use_id": "a", "content": "ok"}),
+                   says(2, "assistant", look), says(4, "user", {"type": "tool_result", "tool_use_id": "b", "content": "ok"})]
+            return tt.turn_split(log), tt.batches(tt.read_calls(log)), tt.session_time("s", log)["cargo"]
+        for text, words in (("python3 test_x.py > /x/out.log &", ["bash", "-lc", "python3 test_x.py > /x/out.log &"]),
+                            ("cargo test --release", ["cargo", "test", "--release"]), ("", 7)):
+            with self.subTest(text):
+                self.assertEqual(read(words), read(text))
+        self.assertEqual(read(["python3", "test_x.py"])[0]["testsSeconds"], 60)
+
+
 class Batches(unittest.TestCase):
     def test_parallel_calls_count_once_for_the_one_that_finished_last(self):
         entries = [prompt(0), reply(1, "m1", bash("a", "cargo test"), read("b", "/x")),

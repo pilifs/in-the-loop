@@ -193,6 +193,7 @@ def _text(content) -> str:
 
 def read_calls(entries: list[dict]) -> list[dict]:
     """The main transcript's tool calls in order, each with its batch, category, span and output."""
+    from factory.briefs import session_costs
     calls: dict[str, dict] = {}
     background: list[tuple[set[str], str]] = []  # (what names its output, its category)
     for e in entries:
@@ -204,6 +205,8 @@ def read_calls(entries: list[dict]) -> list[dict]:
             for b in metrics._blocks(msg):
                 if b.get("type") == "tool_use" and b.get("id") not in calls:
                     inp = b.get("input") or {}
+                    if b.get("name") == "Bash" and not isinstance(inp.get("command"), str):
+                        inp = {**inp, "command": session_costs.command_text(inp.get("command"))}
                     calls[b["id"]] = {"batch": msg.get("id") or e.get("requestId"), "name": b.get("name"),
                                       "input": inp, "category": classify(b.get("name"), inp),
                                       "start": metrics._ms(ts), "end": None, "text": ""}

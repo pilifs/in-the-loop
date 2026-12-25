@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2026-12-25T22:02:20.018Z",
-  "duration_seconds": 223534,
+  "ended": "2026-12-25T22:05:11.513Z",
+  "duration_seconds": 223705,
   "stats": {
     "turns": 77,
-    "api_calls": 1346,
-    "tool_calls": 1844,
+    "api_calls": 1353,
+    "tool_calls": 1852,
     "tool_errors": 28,
     "compactions": 13,
     "peak_context_tokens": 567004,
     "usage": {
-      "input_tokens": 2836,
-      "output_tokens": 2095638,
-      "cache_read_input_tokens": 429962276,
-      "cache_creation_input_tokens": 7395177
+      "input_tokens": 2850,
+      "output_tokens": 2108620,
+      "cache_read_input_tokens": 431572706,
+      "cache_creation_input_tokens": 7424529
     }
   },
   "tools": {
-    "Bash": 1805,
+    "Bash": 1813,
     "TaskStop": 14,
     "ToolSearch": 10,
     "Skill": 4,
@@ -231,24 +231,24 @@
     {
       "index": 13,
       "started": "2026-12-25T20:48:25.532Z",
-      "ended": "2026-12-25T22:02:20.018Z",
+      "ended": "2026-12-25T22:05:11.513Z",
       "turns": 1,
-      "api_calls": 20,
+      "api_calls": 27,
       "usage": {
-        "input_tokens": 40,
-        "output_tokens": 40298,
-        "cache_read_input_tokens": 2760500,
-        "cache_creation_input_tokens": 197227
+        "input_tokens": 54,
+        "output_tokens": 53280,
+        "cache_read_input_tokens": 4370930,
+        "cache_creation_input_tokens": 226579
       },
-      "peak_context_tokens": 218778
+      "peak_context_tokens": 248130
     }
   ],
   "log": {
-    "sha256": "518e60633e95d68d36b89d61ba2296c74d54cee65a5ade7f9c4e73969c8732c0",
-    "bytes": 15852649,
-    "lines": 14559,
+    "sha256": "bea3e588b7843fbd247e085a550c46322e68dd0cf22adcd5e5802e6c49e0f9e6",
+    "bytes": 15940841,
+    "lines": 14623,
     "gzip_bytes": null,
-    "cutId": "414718a55fa074a4c369ed7bf59c703a17dd12d41fe394576c44851fa99a5ac1",
+    "cutId": "7dc77abd9dc4a3eba98ea34a7b4325f37581ede9fe61096cef53c77d2fd795bf",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -1261,6 +1261,14 @@
       "summary": "Say in brief show that a brief is parked",
       "body": "python3 factory brief show NAME named the next step of a brief that is parked or waits for its intake, as if it could start. Its first line now says parked or pending intake, by the rule that queue list uses. A pending brief has no next step in it, because no phase starts before the intake is finished. The data is the same.\n\nTested with made-up briefs. The quick tests that this reaches pass, except the Parity test that already fails on the line.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "518e60633e95d68d36b89d61ba2296c74d54cee65a5ade7f9c4e73969c8732c0"
+    },
+    {
+      "change_id": "qkkmluzmtxwtwkwwpzkvkqqoqrulopzy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Count a command that comes as a list like its text",
+      "body": "A turn's time split asks for each tool call whether it was a test, a wait on jobs or something else. A command given as a list of words ended that with a TypeError. The loop's display passed over the call, so its time counted as the rest, and tool_time.py split stopped. The list is now turned into text first, for the split and for the report on tool time.\n\nA test file that is itself the command, such as ./test_x.py, now counts as a test. As a word of another command (cat ./test_x.py) it still doesn't. Splits on record stay as they are.\n\nTested with made-up calls and logs. The quick tests that this reaches pass, and so do the replays.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "bea3e588b7843fbd247e085a550c46322e68dd0cf22adcd5e5802e6c49e0f9e6"
     }
   ],
   "logs": {
@@ -2269,6 +2277,15 @@
       "lines": 14559,
       "gzip_bytes": null,
       "cutId": "414718a55fa074a4c369ed7bf59c703a17dd12d41fe394576c44851fa99a5ac1",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "bea3e588b7843fbd247e085a550c46322e68dd0cf22adcd5e5802e6c49e0f9e6": {
+      "url": null,
+      "bytes": 15940841,
+      "lines": 14623,
+      "gzip_bytes": null,
+      "cutId": "7dc77abd9dc4a3eba98ea34a7b4325f37581ede9fe61096cef53c77d2fd795bf",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }

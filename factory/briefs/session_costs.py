@@ -63,6 +63,7 @@ import math
 import mmap
 import os
 import re
+import shlex
 import sys
 import time
 from pathlib import Path
@@ -376,6 +377,8 @@ SPLIT_SCHEMA = "turn-split/v1"
 TESTS = re.compile(r"\btest_costs\.py\s+run\b|\bpython[\d.]*\s+(?:-\S+\s+)*\S*\b(?:default_run|validate_example)\.py\b|-integration\.sh\b"
                    r"|\bcargo\s+(?:\+\S+\s+)?(?:test|nextest)\b|\bpython[\d.]*\s+(?:-(?!m\b)\S+\s+)*\S*\btest_\w+\.py\b"
                    r"|\bpython[\d.]*\s+(?:-\S+\s+)*-m\s+(?:unittest|pytest)\b|\bpytest\b"
+                   # a test file as the command itself, not as a word of one: `./test_x.py`, `timeout 60 ~/a/test_x.py`
+                   r"|(?:^|[;&|(]|(?<!\\)\n)\s*(?:(?:\w+=\S*|time|timeout\s+\S+)\s+)*[.~/$][^\s;&|()'\"]*/test_\w+\.py\b"
                    r"|\b(?:mvn|mvnw|gradle|gradlew)\b[^|;&\n]*(?<![\w.=-])(?:test|verify|check)(?![\w.=-])")
 # The job queue: a wait on it, a look at it, or a loop that sleeps until a result is there.
 JOB_WAITS = re.compile(r"\bpipeline\.py\s+(?:wait|view|status|report)\b|\bsingle_run\.py\s+jobs\b"
@@ -391,13 +394,21 @@ SPLIT_SOURCES = {"display": "the clock of the loop's display, as the turn's even
                  "log": "the times in the session's own log"}
 
 
-def call_kind(name: str | None, command: str | None) -> str:
+def command_text(command) -> str:
+    """A tool's command as text. It can come as a list of words: a program with its arguments, or a shell with its script last."""
+    if isinstance(command, list) and all(isinstance(word, str) for word in command):
+        a_shell = len(command) > 2 and re.search(r"(?:^|/)(?:ba|da|z)?sh$", command[0]) and re.fullmatch(r"-\w*c", command[-2])
+        return command[-1] if a_shell else shlex.join(command)
+    return command if isinstance(command, str) else ""
+
+
+def call_kind(name: str | None, command: str | list | None) -> str:
     """What a tool call is for the split: `tests`, `jobs` (a wait on the job queue or a look at it), `sleep` (a bare
     sleep: a wait on whatever the turn last looked at, split_of decides) or `other`. A command that is both a test
     run and a look at the queue is a test run."""
     if name in ("sleep", "Sleep"):
         return "sleep"
-    command = command or ""
+    command = command_text(command)
     if name not in ("Bash", "Monitor", "exec", "shell", "local_shell_call", "run_command") and not command:
         return "other"
     if TESTS.search(command):

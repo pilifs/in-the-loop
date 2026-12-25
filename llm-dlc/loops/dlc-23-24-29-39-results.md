@@ -61,3 +61,20 @@ can't start. Its first line now uses the same rule ([`one`](../../factory/comman
 | Waits for its intake | `queued, next domain-start` | `queued, pending intake` |
 | Both | `queued, next domain-start` | `queued, parked, pending intake` |
 | Parked, but its run is back | `domain, next domain-land` | the same |
+
+## A command that comes as a list counts like its text (C287)
+
+A turn's time split asks for each tool call whether it was a test, a wait on jobs or something else. A command given as a list of words ended that
+with a `TypeError`. The loop's display passed over the call, so its time counted as the rest. `tool_time.py split` stopped.
+[`command_text`](../../factory/briefs/session_costs.py) now turns the list into text first, for the split and for the
+[report on tool time](../../factory/briefs/tool_time.py).
+
+| Made-up call | Before | After |
+| --- | --- | --- |
+| `["python3", "test_x.py"]` | `TypeError` | tests |
+| `["bash", "-lc", "sleep 30"]` | `TypeError` | a bare sleep |
+| `./test_x.py`, `timeout 60 ~/a/test_x.py` | other | tests |
+| `cat ./test_x.py`, `git add ./test_x.py` | other | other |
+
+A test file counts when it is the command itself, by a path that begins with `.`, `~`, `/` or a variable. `llm-dlc/tools/test_x.py` without `./`
+still counts as other. Splits that are on record already stay as they are.
