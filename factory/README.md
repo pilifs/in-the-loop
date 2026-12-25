@@ -31,6 +31,12 @@ The runner, keeper and dark comparisons continue to read their own inputs.
 `python3 factory change show REVISION` reads the same Git history as the writer. For a commit on the writer line,
 an unreadable or missing follow-up ledger returns 3. Only a successful lookup can report no follow-up work.
 
+For evidence about who ran a commit command, use [`itl why REV --origins`](../engine/cli/README.md#find-the-command-that-made-a-commit).
+The writer asks the installed `itl events origin` once, before preparing the selected files. This can flush one batch of
+queued hook events through the caller's own tool start. If the command is unavailable, too old or takes more than two
+seconds, the commit proceeds with a gap. A lookup never retries the operation. Older receipts and existing recording
+preferences remain in force.
+
 ## Recorded job actions
 
 Use the [operational store](operational/README.md) to see recorded problems and the observations each clear resolved.

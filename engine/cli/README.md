@@ -272,6 +272,43 @@ session and an empty list. An unknown explicit selection fails.
 The report omits labels, paths, provider conversation IDs and payloads.
 Keep it private. A client or declared event still depends on its producer.
 
+### Find the command that made a commit
+
+In a checkout that uses the [Factory commit writer](../../llm-dlc/specification.md#local-commit-writer), try
+
+```sh
+itl why HEAD --origins
+itl why 42bd103 --origins --json
+```
+
+Omit the revision for this checkout's HEAD. A prepared commit is visible immediately by ID, even from another linked worktree.
+This preview reads the private writer record directly. It works without a background process or a push.
+The ordinary `why`, `--json`, `--tools`, file searches and saved histories keep their existing behavior.
+Only a live query can use `--origins`. It reads no message trailers and never runs project code.
+
+* **Prepared** and **Requested** identify the actor the writer recorded for that action. An integration request can come from
+  somebody else. **Landed** moves the line. **Satisfied** can mean another landing brought the commit in.
+* **Caller** comes from the recording at the time of the command. A recorded native Codex tool start can identify the exact call,
+  turn and launch. Claude can identify the session from its project checkout. An agy child call must match its handle in
+  the root conversation. A session alone gives no turn. A service or managed run cannot borrow its launching agent's call.
+* **Turns** lists recorded prompts and tool turns in the same launch through the initiating call. The list starts just after the
+  last observed successful operation for this workspace, journal, session and agent. A private preparation counts immediately.
+  A direct request counts when it lands, even if a later process retries that same pinned attempt. The original
+  caller supplies the boundary. A failed attempt or an already satisfied request does not advance it.
+  Two operations inside a call can share a turn. The list describes activity and makes no claim about which lines it produced.
+* **Gap** explains missing evidence. For the first visible operation in an intact history the list starts at the recorded
+  launch. It may miss earlier turns or include activity before an unrecorded commit. If a relevant success lacks a marker,
+  markers arrive out of order, or history ends before a predecessor can be established, the report withholds that list.
+  The next reliable marker can start a new interval. A missing producer checkout leaves the receipt visible.
+  Older commits may have only writer events.
+  A clone without private refs yields Git facts and a gap. Reviews, edits and contributions are outside this preview.
+
+`--origins --json` returns `itl-commit-origins/v1`. The report includes the exact commit, tree, parents, pinned `record_head`,
+ordered writer `events`, `origins` and `gaps`. Each origin includes a record ID, receipt, previous record ID (`after`, or null)
+and ordered turn handles. Qualify each call by the receipt's journal, group head and absolute event offset.
+The query considers the latest 4,096 writer records (16 MiB), up to 1,024 registered Git worktrees (1 MiB) and intervals
+of up to 4,096 journal events. It reports a gap when evidence falls outside these bounds. Keep reports private.
+
 ### Let a commit name its session
 
 `itl why COMMIT` shows every [recorded conversation](#record-the-agents-in-a-project) whose ID is in the commit's message.

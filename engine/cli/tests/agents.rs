@@ -1120,3 +1120,164 @@ fn a_non_utf8_journal_path_does_not_hide_a_named_session() {
     assert_eq!(report["named"][0]["session"], here["named"][0]["session"]);
     assert!(report["named"][0].get("journal").is_none());
 }
+
+#[test]
+fn recorded_commit_origins_stop_at_their_own_call() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    let machine = machine();
+    let (source, linked) = (machine.repository("project"), machine.path("linked"));
+    machine.git(&source, &["worktree", "add", "-q", "--detach", linked.to_str().unwrap()]);
+    let elsewhere = machine.repository("different");
+    for dir in [&source, &elsewhere] { machine.read(dir, &["agents", "on"]); }
+    machine.script("codex", &client(""));
+
+    let hook = |session: &str, turn: &str, name: &str| {
+        let message = json!({"session_id":session, "hook_event_name":name, "source":"startup",
+                             "tool_name":"Bash", "turn_id":turn, "tool_use_id":turn});
+        machine.call(&mut machine.command(&source, "sh"), "itl hook codex", message, json!({}));
+    };
+    // The client and its hook stay in the first checkout. The command works in another.
+    let observe_in = |dir: &Path, session: &str, call: &str, extra: &[(&str, &str)]| -> Value {
+        let text = good(machine.command(&source, "codex").env("CODEX_SESSION_ID", session).env("CODEX_TOOL_CALL_ID", call)
+            .envs(extra.iter().copied()).args(["run", "sh", "-c", "cd \"$1\" && itl events origin", "sh"])
+            .arg(dir).output().unwrap());
+        assert!(!text.contains(session) && !text.contains("project"), "{text}");
+        serde_json::from_str(&text).unwrap()
+    };
+    let observe = |session: &str, call: &str, extra: &[(&str, &str)]| observe_in(&linked, session, call, extra);
+    let (worker, other) = ("private-worker", "private-other");
+    for who in [worker, other] { hook(who, "", "SessionStart"); }
+    let begin = |who: &str, turn: &str| {
+        hook(who, turn, "UserPromptSubmit");
+        hook(who, turn, "PreToolUse");
+        let caller = observe(who, turn, &[]);
+        assert_eq!(caller["basis"], "observed-call", "{caller}");
+        assert!(caller["turn"].is_string() && caller["offset"].is_number() && caller.get("gap").is_none());
+        caller
+    };
+    let first = begin(worker, "first");
+    assert_eq!(observe_in(&elsewhere, worker, "first", &[])["basis"], "unavailable");
+    assert_eq!(observe(worker, "missing", &[])["basis"], "observed-session");
+    for setting in [("ITL_HOOKS", "off"), ("ITL_WRITER_SERVICE", "worker"), ("ITL_EVENT_INPUT", "selected")] {
+        assert_eq!(observe(worker, "first", &[setting])["basis"], "unavailable");
+    }
+    hook(worker, "first", "Stop");
+    let unrelated = begin(other, "first");
+    assert_ne!(first["call"], unrelated["call"]);
+    hook(other, "first", "Stop");
+    // This turn has no tools, but is part of the worker's interval.
+    for name in ["UserPromptSubmit", "Stop"] { hook(worker, "middle", name); }
+    let prompts = machine.json(&source, &["events", "--kind", "PromptSubmitted", "--json"]);
+    let middle = &prompts[2]["data"]["turn"];
+    assert!(middle.is_string());
+    let second = begin(worker, "last");
+
+    // Emulate the private records in the same Git store. No trailers, relay or running watcher.
+    let base = machine.git(&source, &["rev-parse", "HEAD"]).trim().to_owned();
+    let tree = machine.git(&source, &["rev-parse", "HEAD^{tree}"]).trim().to_owned();
+    let commit = |parent: Option<&str>, message: &str| {
+        let mut args = vec!["-c", "user.name=A", "-c", "user.email=a@example.invalid", "commit-tree", &tree, "-m", message];
+        if let Some(parent) = parent { args.extend(["-p", parent]); }
+        machine.git(&source, &args).trim().to_owned()
+    };
+    let mut tip = commit(None, &json!({
+        "schema":"itl-landing-record/v1", "version":1, "kind":"LandingRecordStarted", "actor":{"kind":"unknown"},
+        "journal":base, "inputs":[], "data":{"landing":base, "line":base},
+    }).to_string());
+    let mut prepare = |n: usize, who: &str, caller: &Value, parent: &str| {
+        let candidate = commit(Some(parent), &format!("change {n}"));
+        let record = json!({
+            "schema":"itl-landing-record/v1", "version":1, "kind":"CommitPrepared", "inputs":[], "journal":base,
+            "actor":{"kind":"agent", "known":"session", "id":who, "client":"codex"},
+            "data":{"submission":format!("commit/{n}"), "before":parent, "attempt":format!("test-{n}"),
+                    "candidate":candidate, "request":base},
+            "origin":{"version":1, "repository":"1".repeat(64), "workspace":"2".repeat(64), "operation":format!("{n:032x}"),
+                      "occurrence":0, "candidate":candidate, "snapshot":candidate, "source":candidate, "parents":[parent],
+                      "tree":tree, "selected":"3".repeat(64), "generated":"4".repeat(64), "caller":caller},
+        });
+        tip = commit(Some(&tip), &record.to_string());
+        machine.git(&source, &["update-ref", "refs/itl/writer/v1/record", &tip]);
+        (candidate, tip.clone())
+    };
+    let (one, first_record) = prepare(1, worker, &first, &base);
+    prepare(2, other, &unrelated, &base);
+    let (two, second_record) = prepare(3, worker, &second, &one);
+    let why = |root: &Path, oid: &str| {
+        let answer = machine.json(root, &["why", oid, "--origins", "--json"]);
+        assert_eq!(answer["origins"].as_array().unwrap().len(), 1, "{answer}");
+        answer["origins"][0].clone()
+    };
+    let live = why(&source, &two);
+    assert_eq!(live["record"], second_record);
+    assert_eq!(live["after"], first_record);
+    assert_eq!(live["turns"], json!([middle, second["turn"]]));
+    assert_eq!(live["receipt"]["caller"], second);
+    assert_eq!(why(&linked, &two), live);
+    let report = machine.read(&linked, &["why", &two, "--origins"]);
+    assert!(report.contains("2 after record") && !report.contains(worker) && !report.contains(other), "{report}");
+    hook(worker, "last", "Stop");
+    for name in ["UserPromptSubmit", "Stop"] { hook(worker, "later", name); }
+    assert_eq!(why(&source, &two)["turns"], live["turns"]);
+    assert_eq!(why(&source, &one)["turns"], json!([first["turn"]]));
+    hook(worker, "", "SessionStart");
+    assert_eq!(observe(worker, "last", &[]), second);
+}
+
+#[test]
+fn linked_commands_find_their_hooks_despite_another_sessions_backlog() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    let machine = machine();
+    let (source, linked) = (machine.repository("project"), machine.path("linked"));
+    machine.git(&source, &["worktree", "add", "-q", "--detach", linked.to_str().unwrap()]);
+    machine.read(&source, &["agents", "on"]);
+    machine.script("agy", &client(""));
+    let observe = |from: &Path, client: &str, variables: &[(&str, &str)]| -> Value {
+        let out = machine.command(from, client).envs(variables.iter().copied())
+            .args(["run", "sh", "-c", "cd \"$1\" && itl events origin", "sh"]).arg(&linked).output().unwrap();
+        serde_json::from_str(&good(out)).unwrap()
+    };
+    // Claude can identify its session without knowing the command's tool ID.
+    let own = ("CLAUDE_CODE_SESSION_ID", "claude-1");
+    machine.hook(&machine.line(), &source, own.1, "SessionStart", json!({}));
+    let claude = observe(&source, "claude", &[own]);
+    assert_eq!(claude["basis"], "observed-session");
+    assert_eq!(observe(&linked, "claude", &[own, ("CLAUDE_PROJECT_DIR", source.to_str().unwrap())]), claude);
+
+    let hook = |dir: &Path, who: &str, name: &str, call: &str| {
+        let data = json!({"conversationId":who, "hookEventName":name, "cwd":dir, "toolCall":{"name":"run_command","id":call}});
+        machine.call(&mut machine.command(dir, "sh"), "itl hook agy", data, json!({}));
+    };
+    let agy_at = |from: &Path, id: &str| {
+        let metadata = json!({"tool":{"toolCall":{"id":id}}}).to_string();
+        observe(from, "agy", &[("ANTIGRAVITY_CONVERSATION_ID", "agy-1"), ("ANTIGRAVITY_SOURCE_METADATA", &metadata)])
+    };
+    let agy = |id: &str| agy_at(&source, id);
+    for dir in [&source, &linked] { hook(dir, "agy-1", "SessionStart", ""); }
+    // A batch of 800 older slots for someone else must not hide our start.
+    hook(&source, "someone-else", "PreToolUse", "theirs");
+    let [file]: [PathBuf; 1] = machine.queue().try_into().unwrap();
+    let (_, rest) = file.file_name().unwrap().to_str().unwrap().split_once('-').unwrap();
+    for n in 0..800 { fs::hard_link(&file, file.with_file_name(format!("{n:020}-{rest}"))).unwrap(); }
+    hook(&source, "agy-1", "PreToolUse", "here");
+    let here = agy("here");
+    assert_eq!(here["basis"], "observed-call", "{here}");
+    assert_eq!(here["journal"], claude["journal"]);
+    assert_eq!(fs::read_dir(file.parent().unwrap()).unwrap().count(), 801);
+    hook(&linked, "agy-1", "PreToolUse", "there");
+    let there = agy("there");
+    assert_eq!(there["basis"], "observed-call", "{there}");
+    assert_ne!(there["journal"], here["journal"]);
+    // agy's process can start outside the command's repository. Only
+    // the destination can supply evidence in that case.
+    assert_eq!(agy_at(machine.home.path(), "there"), there);
+    let unrelated = machine.repository("unrelated");
+    machine.read(&unrelated, &["agents", "on"]);
+    hook(&unrelated, "agy-1", "SessionStart", "");
+    hook(&unrelated, "agy-1", "PreToolUse", "their-call");
+    assert_eq!(agy_at(&unrelated, "there"), there);
+    assert_eq!(agy_at(&unrelated, "their-call")["basis"], "observed-session");
+    // Neither two sessions nor two matching calls admit a unique answer.
+    assert_eq!(agy("unknown")["basis"], "unavailable");
+    hook(&linked, "agy-1", "PreToolUse", "here");
+    assert_eq!(agy("here")["gap"], "session-unconfirmed");
+}

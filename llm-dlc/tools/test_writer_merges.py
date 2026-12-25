@@ -437,6 +437,12 @@ class Merges(unittest.TestCase):
         mine, *rest = run_common.working_parents(root)
         self.assertEqual((code, rest, jj("log", "-r", mine + "-", "--no-graph", "-T", "commit_id")), (1, [theirs], ours))
         self.assertEqual(f.authority.changes(ours, mine), ["both", "brief"])
+        origins = [row["origin"] for row in f.authority.record.read()["records"] if "origin" in row]
+        [receipt] = [entry for entry in origins if entry["candidate"] == mine]
+        self.assertEqual(receipt["parents"], [ours])
+        self.assertNotEqual(receipt["source"], receipt["snapshot"])
+        self.assertEqual(receipt["selected"], commit_writer.key(["both", "brief"]))
+        self.assertNotIn("lib/a.txt", json.dumps(receipt))
         self.assertEqual(show("both"), "our first line\n1\n2\n3\n", "without the other side's last line")
         self.assertEqual((show("lib/a.txt"), show("page")), ("one\n", "ours\n"))
         self.assertIn(f"the other side ({theirs[:12]}) stays out", out)

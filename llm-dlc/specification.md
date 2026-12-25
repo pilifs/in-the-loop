@@ -86,6 +86,17 @@ sessions the writer recorded for that change (`made by`). The writer attributes 
 only when all its records agree. A damaged session on that change or an unreadable change identifier leaves the
 maker unknown. A damaged session on an identifiable different change has no effect. These records stay local.
 
+The writer also keeps a private [operation receipt](../engine/cli/README.md#find-the-command-that-made-a-commit)
+for `sync.py commit`. The optional `origin` v1 field sits beside the event data on the original `CommitPrepared` or
+`LandingRequested` record. The same Git transaction pins both. The receipt identifies one command and its candidate
+occurrence, the repository and workspace, original snapshot, effective source, tree and ordered parents. Separate
+digests cover the sorted selected and generated path sets. A partial merge uses the selection after held files are
+removed, even when the command returns 1. The caller observation carries private journal handles or an explicit gap.
+
+This evidence has no authority over admission. It stays out of the request key, shared event data and dark feed.
+Reading an existing request preserves its original observation. A request to integrate an incoming tip does not
+inherit that tip's caller. Trace selection, sealing and publication continue independently.
+
 **The session that makes a commit is one of them, wherever it was started.** `sync.py commit` syncs the session
 that runs it (`ANTIGRAVITY_CONVERSATION_ID`, Codex's `CODEX_THREAD_ID`, or `CLAUDE_CODE_SESSION_ID`) even when its client keeps the transcript in
 another workspace's project folder. Until

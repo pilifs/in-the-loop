@@ -12,52 +12,53 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-25T00:41:15.726Z",
-  "ended": "2026-12-25T01:04:31.320Z",
-  "duration_seconds": 1396,
+  "ended": "2026-12-25T01:46:58.595Z",
+  "duration_seconds": 3943,
   "stats": {
-    "turns": 2,
-    "api_calls": 107,
-    "tool_calls": 172,
-    "tool_errors": 3,
+    "turns": 4,
+    "api_calls": 195,
+    "tool_calls": 317,
+    "tool_errors": 5,
     "compactions": 0,
-    "peak_context_tokens": 220922,
+    "peak_context_tokens": 322162,
     "usage": {
-      "input_tokens": 221343,
-      "output_tokens": 29750,
-      "cache_read_input_tokens": 15475143,
+      "input_tokens": 326253,
+      "output_tokens": 52201,
+      "cache_read_input_tokens": 40187560,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 88,
-    "Bash": 74,
-    "send_message": 5,
-    "spawn_agent": 3,
-    "followup_task": 2
+    "exec": 167,
+    "Bash": 132,
+    "send_message": 7,
+    "followup_task": 4,
+    "wait": 4,
+    "spawn_agent": 3
   },
   "files_touched": [],
   "context_windows": [
     {
       "index": 0,
       "started": "2026-12-25T00:41:15.726Z",
-      "ended": "2026-12-25T01:04:31.320Z",
-      "turns": 2,
-      "api_calls": 107,
+      "ended": "2026-12-25T01:46:58.595Z",
+      "turns": 4,
+      "api_calls": 195,
       "usage": {
-        "input_tokens": 221343,
-        "output_tokens": 29750,
-        "cache_read_input_tokens": 15475143,
+        "input_tokens": 326253,
+        "output_tokens": 52201,
+        "cache_read_input_tokens": 40187560,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 220922
+      "peak_context_tokens": 322162
     }
   ],
   "log": {
-    "sha256": "bbd28d7ea8ad21fa65e9deab2d70f8c9a216cf116706fadf8ed5e49d15d93e9e",
-    "bytes": 1755366,
-    "lines": 845,
+    "sha256": "7b095e2b780ce8d6b7ad2cf7cfeb1c496fa5b74603c1bffb90e57abc2661d579",
+    "bytes": 2618649,
+    "lines": 1568,
     "gzip_bytes": null,
-    "cutId": "8d73ef10afbaeeb8c2888aab18f382aaf9ae81651a5f5ad4ee26549802233e76",
+    "cutId": "d0d27e54866802296e06309f22e0e0e7faf2a2cc12790084e41de5182aebbe9b",
     "generation": 1,
     "stream": "01a2aa9f-e107-74b2-ab0a-99cace6d752d"
   },
@@ -70,20 +71,88 @@
       "summary": "proof-01-final · 4 passed",
       "body": "Outputs applied for 4 of the 4 job(s). 20261224-235943-proof-01-final-random-arrays-4c59e65b: passed: 1 passed step(s) in 10m05s, peak 644.0 MiB (estimated 20m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261224-235943-proof-01-final-random-edges-e41b9e08: passed: 1 passed step(s) in 15m05s, peak 584.2 MiB (estimated 25m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261224-235943-proof-01-final-random-loops-c2cbcbbc: passed: 1 passed step(s) in 10m01s, peak 827.1 MiB (estimated 35m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261224-235943-proof-01-final-random-wide-537c8ca8: passed: 1 passed step(s) in 14m06s, peak 1.3 GiB (estimated 15m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
       "log_sha256": "bbd28d7ea8ad21fa65e9deab2d70f8c9a216cf116706fadf8ed5e49d15d93e9e"
+    },
+    {
+      "change_id": "wtrmrulnktyttkplwtnwtmomzyovqvrs",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bind writer commits to native calls and show their recorded turns",
+      "body": "Attach a private origin to the first durable preparation or request, preserving retry identity and shared event data. Capture a verified native call before preparation and retain the effective source and selection for partial merges.\n\nAdd the live itl why --origins preview. Pin the writer chain, keep request actors distinct from the recorded caller, and read a bounded interval from the matching launch across linked worktrees. Show gaps for unavailable evidence. Existing why reports and log custody stay unchanged.\n\nVerified with quick run 79e7fb63fcaa4b39a332b9ec548f475c including 168 agreeing replays. An existing stream size check passed on automatic retry. Also checked an isolated writer and CLI round trip, test registration and guide links.",
+      "log_sha256": "378578402794bd1eeaaaab06f9ce2d0d19fd5a100e9c09d165da6a9ee35df8b7"
+    },
+    {
+      "change_id": "qkmtwuumkxvkvrmoymlvwnywstpwnyqz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep turn intervals accurate across retries and missing calls",
+      "body": "Resolve a successful retry through the original frozen attempt. Withhold affected intervals when intervening evidence is missing, the chain is cut or offsets move backwards. A subsequent reliable marker can start a new interval.\n\nMatch agy subagents within the recorded root session. Resolve linked Claude and agy checkouts within the common Git store, reject ambiguous matches and count queued calls against their own session.\n\nVerified the review examples against the rebuilt client. Quick series f553c03771bd4447979504b782adb2eb passed without retries, including 168 agreeing replays. Test registration, retired names and guide links passed.",
+      "log_sha256": "37e36dbe9b00dbb5e7b4b1f456984edfc7c95ab68d99127691223c9ba9986363"
+    },
+    {
+      "change_id": "vszumzmttywvowuqnyrokpulzxsolkpt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep agy call evidence when the client runs outside the project",
+      "body": "An agy hook names its checkout even when the client process starts elsewhere. Check the destination journal when the process has no checkout in the same Git store. Preserve ambiguity checks when two linked checkouts have evidence.\n\nReproduced the loss with a client outside Git and checked that an unrelated repository cannot supply its calls. Quick series 3614baeb4e3f435eb6999f78eac0cf32 passed cleanly with 168 replay matches. Test inventory lint passed.",
+      "log_sha256": "c5562fbb3ac2ee163ee0040acf9e99edfda4d8ea4ea5470851a3b3518360842d"
+    },
+    {
+      "change_id": "xptlquorzrrpyxnrnpsqzspxnxompqyx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the commit provenance preview onto the writer line",
+      "body": "Preserve the operating instructions for recorded job actions and add the commit origin lookup beside change show. Use the repository resolver to reconcile the session manifest and regenerate its views. The writer line is the first parent and the reviewed provenance series is the second.\n\nVerified the guide against both parents and ran the quick merge checks in 074a74c541794a839f0adbc9b4651782. Test register lint and guide links passed.",
+      "log_sha256": "7b095e2b780ce8d6b7ad2cf7cfeb1c496fa5b74603c1bffb90e57abc2661d579"
     }
   ],
   "logs": {
-    "bbd28d7ea8ad21fa65e9deab2d70f8c9a216cf116706fadf8ed5e49d15d93e9e": {
+    "378578402794bd1eeaaaab06f9ce2d0d19fd5a100e9c09d165da6a9ee35df8b7": {
+      "bytes": 1697042,
+      "lines": 755,
+      "gzip_bytes": null,
       "url": null,
+      "cutId": "f4fdea39dc1e662a2b56c19482544e92b670a9c62a736b6f535348942149f326",
+      "stream": "01a2aa9f-e107-74b2-ab0a-99cace6d752d",
+      "generation": 1
+    },
+    "37e36dbe9b00dbb5e7b4b1f456984edfc7c95ab68d99127691223c9ba9986363": {
+      "bytes": 2161965,
+      "lines": 1105,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "dd5861b34a731b86bb0feef5a45daa8abc06464b6748894bbc58175b31f3839a",
+      "stream": "01a2aa9f-e107-74b2-ab0a-99cace6d752d",
+      "generation": 1
+    },
+    "bbd28d7ea8ad21fa65e9deab2d70f8c9a216cf116706fadf8ed5e49d15d93e9e": {
       "bytes": 1755366,
       "lines": 845,
       "gzip_bytes": null,
+      "url": null,
       "cutId": "8d73ef10afbaeeb8c2888aab18f382aaf9ae81651a5f5ad4ee26549802233e76",
+      "stream": "01a2aa9f-e107-74b2-ab0a-99cace6d752d",
+      "generation": 1
+    },
+    "c5562fbb3ac2ee163ee0040acf9e99edfda4d8ea4ea5470851a3b3518360842d": {
+      "bytes": 2276804,
+      "lines": 1237,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "18f2e1e1723f68d0511bc2f82fc574c699763b95a777e9710ac37199ceb6e617",
+      "stream": "01a2aa9f-e107-74b2-ab0a-99cace6d752d",
+      "generation": 1
+    },
+    "7b095e2b780ce8d6b7ad2cf7cfeb1c496fa5b74603c1bffb90e57abc2661d579": {
+      "url": null,
+      "bytes": 2618649,
+      "lines": 1568,
+      "gzip_bytes": null,
+      "cutId": "d0d27e54866802296e06309f22e0e0e7faf2a2cc12790084e41de5182aebbe9b",
       "stream": "01a2aa9f-e107-74b2-ab0a-99cace6d752d",
       "generation": 1
     }
   },
   "redaction_policy": 12,
   "generator": "llm-dlc/tools/sync.py",
-  "workspace": "~/code/in-the-loop"
+  "workspace": "~/code/in-the-loop-sha"
 }

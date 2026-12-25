@@ -1,12 +1,12 @@
 //! Local raw tree comparisons. Each path stays paired with its own base,
 //! including when the same result tree is compared to multiple parents.
-use super::{full_id, git, Commit};
+use super::{full_id, git, read_git, Commit};
 use std::collections::BTreeMap;
 use std::ffi::OsString;
 use std::io::{self, BufRead, BufReader, Error, ErrorKind, Read, Write};
 use std::os::unix::ffi::OsStringExt;
 use std::path::{Path, PathBuf};
-use std::process::{Child, Command, Stdio};
+use std::process::Stdio;
 
 /// A regular file added or changed relative to one immediate parent.
 /// An oversized blob has no fingerprint.
@@ -22,21 +22,6 @@ fn too_large() -> Error {
 
 fn invalid() -> Error {
     Error::new(ErrorKind::InvalidData, "invalid Git tree comparison")
-}
-
-// Closing both pipes before waiting also lets Git exit after a limit or
-// protocol error. Never return a partial result on a failed Git command.
-fn read_git<T>(cmd: &mut Command, read: impl FnOnce(&mut Child) -> io::Result<T>) -> io::Result<T> {
-    let mut child = cmd.stdout(Stdio::piped()).spawn()?;
-    let result = read(&mut child);
-    drop(child.stdin.take());
-    drop(child.stdout.take());
-    let status = child.wait()?;
-    let value = result?;
-    if !status.success() {
-        return Err(Error::new(ErrorKind::NotFound, "Git comparison requires local commits, parents and blobs"));
-    }
-    Ok(value)
 }
 
 fn header(reader: &mut impl BufRead, oid: &str) -> io::Result<u64> {

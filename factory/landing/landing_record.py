@@ -9,7 +9,7 @@ land it. Each ref and object of a step costs a wait for the disk, which is why a
 
 Records say what was done, when and by whom, never why in free text. The words of a refusal lie in a private file, and the
 record names it. The kinds and the fields around `data` are shared with ITL's event format (.itl/events/landings.toml).
-Change them only together."""
+Change them only together. The optional private origin beside an event stays out of its shared data."""
 
 from __future__ import annotations
 
@@ -184,13 +184,15 @@ class Step:
         self.objects.append(made)
         return made[0]
 
-    def _put(self, kind, data, inputs=(), who=None):
+    def _put(self, kind, data, inputs=(), who=None, origin=None):
         if unknown := data.keys() - KINDS[kind]:
             raise WriterError(f"{kind} has no field {min(unknown)}")
         if kind == "LandingRefused" and data["reason"] not in REASONS:
             raise WriterError(f"unknown reason for a refusal: {data['reason']}")
         doc = {"schema": SCHEMA, "version": VERSION, "kind": kind, **({} if data.get("late") else {"occurred": now()}),
                "actor": who or actor(), "inputs": sorted(set(inputs)), "data": data, "journal": self.journal}
+        if origin is not None:
+            doc["origin"] = origin
         self.head = self.descriptor(doc, [self.head] if self.head else [])
         return {"id": self.head, **doc}
 
@@ -198,14 +200,14 @@ class Step:
         lost = {"lost": self.old} if self.old and not self.head else {}
         self._put("LandingRecordStarted", {"landing": self.start, "line": self.line, **lost})
 
-    def add(self, kind, submission, attempt=None, *, inputs=(), who=None, **data):
+    def add(self, kind, submission, attempt=None, *, inputs=(), who=None, origin=None, **data):
         """One more record. `inputs` are the records it follows from."""
         if not self.head:
             here, self.journal = self.journal, self.start
             self._begin()
             self.journal = here
         data = {"submission": submission, **({"attempt": attempt} if attempt else {}), **data}
-        record = self._put(kind, data, inputs, who)
+        record = self._put(kind, data, inputs, who, origin)
         if attempt:
             self.added.setdefault(attempt, []).append(record)
         return record
@@ -219,14 +221,14 @@ class Step:
                          f"verify {JOURNAL} {self.journal}"]
         return record
 
-    def ask(self, request, pin, *, replaces=None, prepared=False, known=(), because=()):
+    def ask(self, request, pin, *, replaces=None, prepared=False, known=(), because=(), origin=None):
         """A private commit, or a request to land. A retry names the attempt it replaces, whatever it is called now.
         `known` is what the chain has unanswered for this attempt. `because` are the records of what led to the request."""
         name, attempt = request["submission"], request["attempt"]
         facts = {"request": pin, "candidate": request["candidate"], "before": request["before"]}
         inputs = [known[-1]["id"]] if known else []
         if prepared:
-            return self.add(PREPARED, name, attempt, inputs=inputs, **facts)
+            return self.add(PREPARED, name, attempt, inputs=inputs, origin=origin, **facts)
         if not known:
             if replaces := replaces or request.get("predecessor"):
                 inputs = self.record.answer_to(replaces)
@@ -234,7 +236,7 @@ class Step:
                 replaces, inputs = earlier["data"]["attempt"], [earlier["id"]]
             if replaces:
                 facts["replaces"] = replaces
-        return self.add(ASKED, name, attempt, inputs=[*inputs, *because], process=process(), **facts)
+        return self.add(ASKED, name, attempt, inputs=[*inputs, *because], process=process(), origin=origin, **facts)
 
     def _earlier(self, submission, attempt):
         """The last attempt under this name that has ended without landing. One that nobody works on any more ends here."""

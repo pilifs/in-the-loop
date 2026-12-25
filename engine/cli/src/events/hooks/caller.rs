@@ -31,8 +31,8 @@ fn process(stat: &str) -> Option<(&str, &str)> {
     Some((name, rest.split(' ').nth(1)?))
 }
 
-/// The names of the parent processes, nearest first.
-fn parents() -> impl Iterator<Item = String> {
+/// The names and PIDs of the parent processes, nearest first.
+fn parents() -> impl Iterator<Item = (String, String)> {
     let mut next = Some("self".to_owned());
     iter::from_fn(move || {
         let id = next.take()?;
@@ -43,22 +43,23 @@ fn parents() -> impl Iterator<Item = String> {
         // For its sandbox agy starts itself again through a link with this name.
         let file = if name == "exe" { fs::read_link(format!("/proc/{id}/exe")).ok() } else { None };
         let file = file.as_deref().and_then(Path::file_name).and_then(OsStr::to_str);
-        Some(file.unwrap_or(name).to_owned())
+        Some((file.unwrap_or(name).to_owned(), id))
     }).skip(1)
 }
 
 /// An agent's variables also reach another agent that it starts, and programs that outlive it. So the nearest
 /// agent among the parent processes decides, and without one the command belongs to nobody. Only the sandbox
 /// of Claude Code hides the parents. Nothing in it outlives the command, so there its variables are enough.
-fn nearest(parents: impl IntoIterator<Item = String>, sandbox: bool) -> Option<&'static Client> {
-    parents.into_iter().find_map(|name| CLIENTS.iter().find(|client| client.name == name))
-        .or_else(|| sandbox.then_some(&claude::CLIENT))
+fn nearest(parents: impl IntoIterator<Item = (String, String)>, sandbox: bool) -> Option<(&'static Client, Option<String>)> {
+    parents.into_iter().find_map(|(name, pid)| CLIENTS.iter().find(|client| client.name == name).map(|client| (client, Some(pid))))
+        .or_else(|| sandbox.then_some((&claude::CLIENT, None)))
 }
 
 /// The agent that runs this command, as its client names it. Whether itl
 /// records the conversation is another question.
 pub(crate) struct Asker {
     pub client: &'static Client,
+    pid: Option<String>,
     pub conversation: String,
     /// The event that starts the tool call, if the client names the call. It
     /// has the same ID in whichever checkout's journal the hooks record it.
@@ -67,22 +68,25 @@ pub(crate) struct Asker {
 
 /// None if no agent runs it. One that cannot be named is an error.
 pub(crate) fn asker() -> Result<Option<Asker>, String> {
-    let Some(client) = nearest(parents(), variable("SANDBOX_RUNTIME").is_some()) else { return Ok(None) };
+    let Some((client, pid)) = nearest(parents(), variable("SANDBOX_RUNTIME").is_some()) else { return Ok(None) };
     let (conversation, call) = (client.inside)()
         .ok_or_else(|| format!("{} does not name its conversation here", client.title))?;
     let started = |id: String| identity(client.source, &format!("{}/start", within(session(client.name, &conversation), "call", &id)));
-    Ok(Some(Asker { client, call: call.map(started), conversation }))
+    Ok(Some(Asker { client, call: call.map(started), conversation, pid }))
 }
 
 /// The agent that runs this command, if itl records its conversation in this checkout.
-pub(crate) fn caller(start: &Path) -> Result<Caller, String> {
+pub(crate) fn caller(start: &Path) -> Result<Caller, String> { Ok(caller_process(start)?.0) }
+
+/// Also keep the process that named the caller, to locate its recording worktree.
+pub(in crate::events) fn caller_process(start: &Path) -> Result<(Caller, Option<String>), String> {
     if left_out() { return Err("this session is left out of the recording".into()); }
-    let Asker { client, conversation, call } = asker()?.ok_or("no agent runs this command")?;
+    let Asker { client, conversation, call, pid } = asker()?.ok_or("no agent runs this command")?;
     if !checkout(start).and_then(|(root, git)| Switch::of(&root, &git)).is_ok_and(|switch| switch.is_on()) {
         return Err("recording is off in this repository, see itl agents".into());
     }
     let session = session(client.name, &conversation);
-    Ok(Caller { agent: client.agent(session), session, call })
+    Ok((Caller { agent: client.agent(session), session, call }, pid))
 }
 
 #[test]
@@ -90,7 +94,7 @@ fn only_the_nearest_agent_among_the_parents_counts() {
     assert_eq!(process("12 (claude) S 7 12 12 0"), Some(("claude", "7")));
     assert_eq!(process("12 (a) b (c) R 1 12"), Some(("a) b (c", "1")));
     assert_eq!(process("no line of a process"), None);
-    let found = |names: &[&str], sandbox| nearest(names.iter().map(ToString::to_string), sandbox).map(|client| client.name);
+    let found = |names: &[&str], sandbox| nearest(names.iter().map(|name| (name.to_string(), "1".into())), sandbox).map(|(client, _)| client.name);
     assert_eq!(found(&["bash", "codex", "bash", "claude"], false), Some("codex"));
     assert_eq!(found(&["bash", "tmux: server", "systemd"], false), None);
     assert_eq!((found(&["bash"], true), found(&["bash", "codex"], true)), (Some("claude"), Some("codex")));
