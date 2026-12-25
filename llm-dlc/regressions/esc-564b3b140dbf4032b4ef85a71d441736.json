@@ -1,0 +1,35 @@
+{
+  "id": "esc-564b3b140dbf4032b4ef85a71d441736",
+  "date": "2026-12-25",
+  "stage": "review",
+  "classification": "escape",
+  "component": "jobs/pipeline",
+  "paths": ["jobs/pipeline.py"],
+  "symbols": ["jobs/pipeline.py::cmd_drain"],
+  "originalRun": "set-3",
+  "detectingRun": "set-3 review",
+  "head": "ae1d5418ba54c86a4918428ba96436c5c66dd790",
+  "expected": "A stop reason containing a byte decoded by the shell argument reader survives the drain mark.",
+  "symptom": "A reason containing a non-UTF-8 byte raised UnicodeEncodeError and left admission open.",
+  "evidence": "llm-dlc/loops/job-queue-set-3-results.md#stop-reason-encoding",
+  "invariant": "A reason accepted by the previous command must still allow the operator to stop new jobs.",
+  "cause": "The general JSON writer encodes strings directly as UTF-8. The previous mark writer escaped non-ASCII values.",
+  "miss": "missing scenario",
+  "whyMissed": "The competing callers used ordinary text or malformed JSON on disk. No test supplied a non-UTF-8 argument.",
+  "lesson": "Exercise the same byte-bearing reason through the writer and reader when changing how a control file is published.",
+  "guards": [
+    {
+      "selector": "jobs/test_disk_admission.py::TheDrainMark.test_stop_reason_round_trips_a_filesystem_byte",
+      "strategy": "unit",
+      "claim": "A reason containing a filesystem byte survives the stop mark and the resume report.",
+      "control": "An ordinary text reason survives the same two commands."
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "failure": {"ordinary": "round trip", "filesystemByte": "UnicodeEncodeError, no mark"},
+    "fixed": {"ordinary": "round trip", "filesystemByte": "round trip"},
+    "evidence": "llm-dlc/loops/job-queue-set-3-results.md#stop-reason-encoding"
+  },
+  "next": "Keep both input forms covered when changing admission controls."
+}

@@ -3397,6 +3397,16 @@ def admission_report(state) -> dict:
     return {"runner": {"pid": pid, "atWork": bool(pid), "elsewhere": other}, "running": running}
 
 
+@contextmanager
+def editing_drain(state):
+    """All workspaces lock the same stable neighbor across the read and the change."""
+    path = drain_file(state)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.with_suffix(".lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        yield path
+
+
 def cmd_drain(args):
     """Stop the admission of new jobs for this repository, and let the running ones finish (VF-097 item 1: until
     2026-12-03 the pipeline had no pause, hold or drain, and stopping an agent left the jobs it had committed, so
@@ -3406,15 +3416,13 @@ def cmd_drain(args):
     removes the mark. Asked twice, it leaves the first mark as it is: since when admission is stopped stays true.
     Any agent may run it, and the mark records who."""
     state = load_config(args)["runner"]["state_dir"]
-    path, before = drain_file(state), drain_mark(state)
-    mark = before
-    if before is None:
-        document = {"schema": DRAIN_SCHEMA, "at": iso(now()), "by": asked_by(args), "reason": args.reason, "root": str(ROOT)}
-        path.parent.mkdir(parents=True, exist_ok=True)
-        partial = path.with_name(f"{path.name}.{os.getpid()}.partial")
-        partial.write_text(json.dumps(document, indent=2) + "\n")
-        os.replace(partial, path)      # whole or not there: a runner never reads half a mark
-        mark = drain_mark(state)
+    with editing_drain(state) as path:
+        before = mark = drain_mark(state)
+        if before is None:
+            document = {"schema": DRAIN_SCHEMA, "at": iso(now()), "by": asked_by(args), "reason": args.reason, "root": str(ROOT)}
+            # Preserve escaped filesystem bytes in arguments and checkout paths.
+            replace_file(path, (json.dumps(document, indent=2) + "\n").encode())
+            mark = drain_mark(state)
     found = admission_report(state)
     if args.json:
         print(json.dumps({"schema": DRAIN_SCHEMA, "draining": True, "changed": before is None, "mark": mark, **found}, indent=2))
@@ -3435,9 +3443,17 @@ def cmd_admit(args):
     """The inverse of `drain`: remove the mark, so that the runner admits jobs again, and nudge it. Says what it
     found; with no mark there, that nothing was stopped."""
     state = load_config(args)["runner"]["state_dir"]
-    path, before = drain_file(state), drain_mark(state)
+    before = None
+    with editing_drain(state) as path, suppress(FileNotFoundError):
+        seen = path.lstat()
+        mark = drain_mark(state)
+        # Older checkouts can still replace the mark without taking this lock.
+        current = path.lstat()
+        if mark is None or not os.path.samestat(seen, current) or seen.st_ctime_ns != current.st_ctime_ns:
+            sys.exit("the drain mark changed while being read. Check the current stop before admitting jobs.")
+        path.unlink()
+        before = mark
     if before is not None:
-        path.unlink(missing_ok=True)
         try:        # the runner reads the mark at each pass; the nudge has it read the queue as well, for what was committed meanwhile
             state.mkdir(parents=True, exist_ok=True)
             (state / NUDGE).write_text(iso(now()) + "\n")

@@ -271,6 +271,59 @@ class TheDrainMark(unittest.TestCase):
         patch.start()
         self.addCleanup(patch.stop)
 
+    def change(self, command, state, reason="first stop"):
+        from types import SimpleNamespace
+        with (mock.patch.object(pipeline, "ROOT", state.parent),
+              mock.patch.object(pipeline, "load_config", return_value={"runner": {"state_dir": state}}),
+              mock.patch.object(pipeline, "admission_report", return_value={"runner": {}, "running": []}),
+              mock.patch.object(pipeline, "asked_by", return_value={}), redirect_stdout(io.StringIO()) as output):
+            command(SimpleNamespace(json=True, reason=reason))
+        return json.loads(output.getvalue())
+
+    def test_stop_reason_round_trips_a_filesystem_byte(self):
+        state = Path(self.tmp.name) / "state"
+        for reason in ("ordinary stop", os.fsdecode(b"stop for file-\xff")):
+            self.assertTrue(self.change(pipeline.cmd_drain, state, reason)["changed"])
+            self.assertEqual(pipeline.drain_mark(state)["reason"], reason)
+            self.assertEqual(self.change(pipeline.cmd_admit, state)["mark"]["reason"], reason)
+
+    def test_both_writers_hold_one_shared_lock_while_reading_the_mark(self):
+        one, two = Path(self.tmp.name) / "one", Path(self.tmp.name) / "two"
+        read, lock = pipeline.drain_mark, pipeline.fcntl.flock
+
+        def while_reading(state):
+            other = two if state == one else one
+            with mock.patch.object(pipeline.fcntl, "flock", lambda fd, how: lock(fd, how | pipeline.fcntl.LOCK_NB)):
+                with self.assertRaises(BlockingIOError), pipeline.editing_drain(other):
+                    self.fail("another workspace could change the mark")
+            return read(state)
+
+        with mock.patch.object(pipeline, "drain_mark", side_effect=while_reading):
+            self.assertTrue(self.change(pipeline.cmd_drain, one)["changed"])
+            self.assertFalse(self.change(pipeline.cmd_drain, two)["changed"])
+            self.assertTrue(self.change(pipeline.cmd_admit, two)["changed"])
+        self.assertFalse(self.change(pipeline.cmd_admit, one)["changed"])
+        self.assertTrue((two / pipeline.NUDGE).is_file())
+
+    def test_admit_preserves_a_replacement_even_when_both_stop_times_match(self):
+        state = Path(self.tmp.name) / "state"
+        path = pipeline.drain_file(state)
+        read = pipeline.drain_mark
+        path.write_text('{"at":"same","reason":"first"}')
+
+        def replace_during_read(where):
+            old = read(where)
+            pipeline.write_json(path, {"at": "same", "reason": "new stop"})
+            return old
+
+        with mock.patch.object(pipeline, "drain_mark", side_effect=replace_during_read), self.assertRaisesRegex(SystemExit, "mark changed"):
+            self.change(pipeline.cmd_admit, state)
+        self.assertEqual(read(state)["reason"], "new stop")
+        self.assertFalse((state / pipeline.NUDGE).exists())
+        path.write_text("{ half a mark")
+        self.assertTrue(self.change(pipeline.cmd_admit, state)["changed"])
+        self.assertFalse(path.exists())
+
     def test_it_is_in_the_store_every_workspace_shares_and_a_runner_reads_it_again_only_when_it_changed(self):
         one, other = Path(self.tmp.name) / "one" / ".state", Path(self.tmp.name) / "other" / ".state"
         self.assertEqual(pipeline.drain_file(one), self.store / "verification-drain.json")

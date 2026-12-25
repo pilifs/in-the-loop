@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T17:31:35.909Z",
-  "ended": "2026-12-25T22:25:08.754Z",
-  "duration_seconds": 104013,
+  "ended": "2026-12-25T22:32:32.825Z",
+  "duration_seconds": 104457,
   "stats": {
     "turns": 12,
-    "api_calls": 956,
-    "tool_calls": 1787,
+    "api_calls": 989,
+    "tool_calls": 1864,
     "tool_errors": 18,
     "compactions": 3,
     "peak_context_tokens": 400492,
     "usage": {
-      "input_tokens": 1766509,
-      "output_tokens": 314905,
-      "cache_read_input_tokens": 184452291,
+      "input_tokens": 1806509,
+      "output_tokens": 328727,
+      "cache_read_input_tokens": 195236215,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 935,
-    "Bash": 776,
-    "apply_patch": 69,
+    "exec": 968,
+    "Bash": 814,
+    "apply_patch": 75,
     "wait": 5,
     "request_user_input_async": 1,
     "send_message_to_user_async": 1
@@ -58,12 +58,15 @@
     "~/code/in-the-loop-set/jobs/storage_capacity.py",
     "~/code/in-the-loop-set/jobs/storage_copy.py",
     "~/code/in-the-loop-set/jobs/test_delayed_setup.py",
+    "~/code/in-the-loop-set/jobs/test_disk_admission.py",
     "~/code/in-the-loop-set/jobs/test_job_attempt_events.py",
     "~/code/in-the-loop-set/jobs/test_repository_cleanup.py",
     "~/code/in-the-loop-set/jobs/test_source_grants.py",
     "~/code/in-the-loop-set/jobs/test_storage.py",
     "~/code/in-the-loop-set/jobs/test_view.py",
+    "~/code/in-the-loop-set/llm-dlc/loops/job-queue-set-3-results.md",
     "~/code/in-the-loop-set/llm-dlc/loops/proof-export-cleanup-set-2-results.md",
+    "~/code/in-the-loop-set/llm-dlc/regressions/esc-564b3b140dbf4032b4ef85a71d441736.json",
     "~/code/in-the-loop-set/verification/findings.md",
     "~/code/in-the-loop-set/verification/storage/cleanup_impact.py",
     "~/code/in-the-loop-set/verification/storage/cleanup_trial.py",
@@ -127,24 +130,24 @@
     {
       "index": 3,
       "started": "2026-12-25T17:44:14.215Z",
-      "ended": "2026-12-25T22:25:08.754Z",
+      "ended": "2026-12-25T22:32:32.825Z",
       "turns": 3,
-      "api_calls": 264,
+      "api_calls": 297,
       "usage": {
-        "input_tokens": 297837,
-        "output_tokens": 72184,
-        "cache_read_input_tokens": 45442279,
+        "input_tokens": 337837,
+        "output_tokens": 86006,
+        "cache_read_input_tokens": 56226203,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 304760
+      "peak_context_tokens": 344384
     }
   ],
   "log": {
-    "sha256": "14bb96db692e566fc5367e618bf608a606bf4d3539c680e172f16a52630c64c5",
-    "bytes": 10120311,
-    "lines": 7683,
+    "sha256": "dc6330ad8dda10da15f7e3fb0a53462cdfa3ec8c28315c1b80b4ce607f998fb5",
+    "bytes": 10451527,
+    "lines": 7975,
     "gzip_bytes": null,
-    "cutId": "7d86ddc20a24828d934a3489741b9babd0d10f56c8dc9c5b13163ae423d430a7",
+    "cutId": "f4a370eaa4815d5d2f77e7a8892e119051c698469d496cddcdf9553c19f3da27",
     "generation": 1,
     "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04"
   },
@@ -397,6 +400,14 @@
       "summary": "Install collected outputs atomically so retries see whole files",
       "body": "Replace a matching checkout file only after writing the new output beside it. Retain its permission bits, use ordinary creation permissions for new files and keep a conflicting local symlink intact.\n\nA simulated interruption in a throwaway checkout previously left the first three bytes and made the retry report a local edit. The retry now installs the complete file with mode 0751. The quick selection passed 1,671 tests, 200 replays and the guide and register checks.",
       "log_sha256": "14bb96db692e566fc5367e618bf608a606bf4d3539c680e172f16a52630c64c5"
+    },
+    {
+      "change_id": "mlnuvqlxptqtmlxxqkwwyumvqnptkunl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Serialize job admission changes and preserve stop reasons",
+      "body": "Make drain and admit take the same lock beside the shared admission mark. Check its identity and change time before removal so a detected replacement survives without a nudge. Preserve the previous JSON escaping in the atomic writer. An earlier candidate could reject a filesystem byte in a reason and fail to stop admission.\n\nThe disposable race and encoding fixtures failed on the old implementations and passed after the corrections. The series check passed 1,675 quick tests, 200 replays, both registers, 192 guides and the round report. The regression record covers the stop reason. Slower checks await the integrated line.",
+      "log_sha256": "dc6330ad8dda10da15f7e3fb0a53462cdfa3ec8c28315c1b80b4ce607f998fb5"
     }
   ],
   "logs": {
@@ -631,6 +642,15 @@
       "lines": 7683,
       "gzip_bytes": null,
       "cutId": "7d86ddc20a24828d934a3489741b9babd0d10f56c8dc9c5b13163ae423d430a7",
+      "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04",
+      "generation": 1
+    },
+    "dc6330ad8dda10da15f7e3fb0a53462cdfa3ec8c28315c1b80b4ce607f998fb5": {
+      "url": null,
+      "bytes": 10451527,
+      "lines": 7975,
+      "gzip_bytes": null,
+      "cutId": "f4a370eaa4815d5d2f77e7a8892e119051c698469d496cddcdf9553c19f3da27",
       "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04",
       "generation": 1
     }
