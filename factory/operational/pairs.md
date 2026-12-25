@@ -7,18 +7,20 @@ test result, watcher status or client availability. The normal desk and writer d
 ## Before any live use
 
 This feature is off by default. Keep using invented data until both owners accept the
-[draft contract](../contracts/pairs_board_v1/README.md), an independent review is complete
+[draft contract](../contracts/pairs_board_v2/README.md), an independent review is complete
 and the operator explicitly authorizes activation. Run the following checks from the
 integration checkout. They touch only the contract fixtures. The offline checker needs jsonschema 4.
 
 ```sh
-sha256sum --check factory/contracts/pairs_board_v1.sha256
-(cd factory/contracts/pairs_board_v1 && sha256sum --check SHA256SUMS && python3 -B check.py)
+sha256sum --check factory/contracts/pairs_board_v2.sha256
+(cd factory/contracts/pairs_board_v2 && sha256sum --check SHA256SUMS && python3 -B check.py)
 ```
 
 The SHA-256 of `SHA256SUMS` must match the viewer's pin,
-`7da37a617d187c494c75ede857f2c259fe2ea6beef4aa17822ea9824884096a6`.
-A mismatch stops adoption. Keep both original files intact until a new exchange has been reviewed.
+`a27aba7275fe8183cd031159e1414c2f829cd587b0c9d2fc3df6ad3cd9477690`.
+A mismatch stops adoption. The [v1 snapshot](../contracts/pairs_board_v1/README.md) is frozen.
+This provider serves only v2. An old permit or stored board cannot be reused. Keep the listener off
+until the viewer supports the v2 route, envelopes, round fields and evidence rules.
 
 The reader accepts a loose writer baseline or one in a Git packed-refs file up to 256 MiB.
 For a packed baseline it remembers the byte offset keyed by file identity and reads the actual
@@ -97,7 +99,7 @@ so use a separate copy if another viewer already runs. Never use fixture mode to
 ```sh
 python3 factory store pairs
 curl --max-time 2 --silent --show-error --output /dev/null --dump-header - \
-  --unix-socket "$PAIRS_SOCKET" http://pairs/v1/pairs
+  --unix-socket "$PAIRS_SOCKET" http://pairs/v2/pairs
 python3 factory store pairs-access deny
 python3 factory store pairs
 ```

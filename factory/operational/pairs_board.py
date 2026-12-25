@@ -142,10 +142,10 @@ def _round(row, labels, owners, boundaries, reporters):
     if integration["state"] in ("accepted", "satisfied"):
         admitted = labels.label("revision", full_sha(integration["after"]))
     ident = labels.opaque("round", row["subject"])
-    return dict(id=ident, material=labels.opaque("round-material", row["material"]),
+    return dict(id=ident, material=labels.opaque("round-material", row["material"], row["baseReplaced"]),
                 label=labels.round(row["team"], row["round"], ident), closed=row["closed"], review=row["review"]["state"],
                 integration=integration["state"], incoming=labels.label("revision", integration["incoming"]),
-                admitted=admitted, seats=seats, actions=actions, gaps=sorted(gaps))
+                admitted=admitted, baseReplaced=row["baseReplaced"], seats=seats, actions=actions, gaps=sorted(gaps))
 
 
 def _listed(view, closed):
@@ -157,12 +157,12 @@ def _listed(view, closed):
     return opened + history[:8]
 
 
-def candidates(journal: rules.Journal):
-    """The revisions a board can name. Each costs the writer some 50 ms, and finished rounds only ever add to them."""
+def writer_inputs(journal: rules.Journal):
+    """Limit receipt lookups to listed rounds. Check all current bases after retiring old owners."""
     cut, _, closed, *_ = _owned(journal)
     rows = _listed(rules.evaluate(cut, rules.Writer("", "", problem="writer-unavailable"), 0), closed)
     seats = {p["assignment"] for row in rows for p in row["seats"]}
-    return rules.candidates([e for e in cut.events if e.member in seats])
+    return rules.candidates([e for e in cut.events if e.member in seats]), rules.open_bases(cut)
 
 
 def board(journal: rules.Journal, writer: rules.Writer, *, scope, epoch, version, checked, expires):
@@ -176,7 +176,8 @@ def board(journal: rules.Journal, writer: rules.Writer, *, scope, epoch, version
         gaps.add(writer.problem)
         writer = rules.Writer("", "", problem=writer.problem)
     else:
-        writer_pin = labels.opaque("writer", full_sha(writer.line), full_sha(writer.journal))
+        control = full_sha(writer.control) if writer.control is not None else None
+        writer_pin = labels.opaque("writer", full_sha(writer.line), full_sha(writer.journal), control)
         require(len({r.incoming for r in writer.results}) == len(writer.results))
     view = rules.evaluate(cut, writer, checked)
     require(view["policy"] == wire.POLICY)

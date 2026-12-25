@@ -21,8 +21,8 @@ _MAX_REQUEST = 8192
 _MAX_BODY = 262144
 _CLIENTS = 8
 _BUDGET = 1.5
-_REFUSED = b'{"schema":"pairs.board/1","state":"withheld"}'
-_UNAVAILABLE = b'{"schema":"pairs.board/1","state":"unavailable"}'
+_REFUSED = b'{"schema":"pairs.board/2","state":"withheld"}'
+_UNAVAILABLE = b'{"schema":"pairs.board/2","state":"unavailable"}'
 
 
 def _info(directory, name):
@@ -104,7 +104,7 @@ def _request(client, deadline):
         data.extend(part)
     headers, _, extra = bytes(data).partition(b"\r\n\r\n")
     lines = headers.split(b"\r\n")
-    if extra or lines[0] != b"GET /v1/pairs HTTP/1.1" or len(lines) > 65:
+    if extra or lines[0] != b"GET /v2/pairs HTTP/1.1" or len(lines) > 65:
         return False
     seen = set()
     for line in lines[1:]:

@@ -1,0 +1,86 @@
+{
+ "id": "made-up/same-base",
+ "why": "A worker reported its base as the head while review continued. An earlier round had already landed that base. Keep review open and do not issue cleanup.",
+ "input": {
+  "events": [
+   {
+    "seq": 1,
+    "id": "a",
+    "kind": "PairAssigned",
+    "member": "a",
+    "seat": "Smith",
+    "team": "example",
+    "round": "repair",
+    "role": "worker"
+   },
+   {
+    "seq": 2,
+    "id": "b",
+    "kind": "PairAssigned",
+    "member": "b",
+    "seat": "Lee",
+    "team": "example",
+    "round": "repair",
+    "role": "reviewer"
+   },
+   {
+    "seq": 3,
+    "id": "send",
+    "kind": "PairHandoff",
+    "member": "a",
+    "state": "handoff",
+    "actor": "first",
+    "phase": "final",
+    "base": "1111111111111111111111111111111111111111",
+    "revision": "1111111111111111111111111111111111111111",
+    "report": true
+   },
+   {
+    "seq": 4,
+    "id": "seen",
+    "kind": "PairHandoff",
+    "member": "b",
+    "state": "working",
+    "actor": "second",
+    "phase": "final",
+    "base": "1111111111111111111111111111111111111111",
+    "report": true
+   }
+  ],
+  "bindings": [
+   {
+    "member": "a",
+    "active": true,
+    "generation": 1,
+    "owner": "first",
+    "held": []
+   },
+   {
+    "member": "b",
+    "active": true,
+    "generation": 1,
+    "owner": "second"
+   }
+  ],
+  "results": [
+   {
+    "incoming": "1111111111111111111111111111111111111111",
+    "state": "indirect"
+   }
+  ]
+ },
+ "answer": [
+  {
+   "coverage": "unmatched",
+   "integration": "no-change",
+   "ready": null,
+   "actions": [
+    [
+     "Lee",
+     "review"
+    ]
+   ],
+   "batches": []
+  }
+ ]
+}

@@ -11,7 +11,7 @@ def capture(work, authority, repository):
         try:
             cut, consumers = evidence.history(work, repository, None)
             cut = replace(cut, bindings=tuple(evidence.bindings(work, cut, consumers)))
-            line = evidence.writer(authority, pairs_board.candidates(cut))
+            line = evidence.writer(authority, *pairs_board.writer_inputs(cut))
             _, _, (status,) = evidence.ask(work, [{"status": {}}], cut)
             evidence.require(status["events"] == cut.seq and status["paused"] is cut.paused)
             if not attempt and line.problem == "writer-moved":
