@@ -730,42 +730,25 @@ that does not yet hold are named in the bullets below, each as an exception.
   commit your note as soon as it is written.
 - **Of `llm-dlc/README.md` only the session table travels with the trace files.** A commit takes the trace files a
   sync wrote, and that page with them while nothing but its generated table differs from the line's. With a hand
-  edit outside the table it is another session's file: left where it is, and listed as left uncommitted. A
-  landing's merge is the exception: it regenerates the page, and a hand edit that was uncommitted there goes into
-  the merge's commit. Commit a hand edit of that page before anything lands.
+  edit outside the table it stays uncommitted. The writer prepares merges in isolation, so the edit stays
+  in your checkout until you commit it.
 - **A commit of results names what the job tools write, never the folder.** `pipeline.py commit-paths` names
   `verification/results`, `jobs`, `priorities.json`, `batches`, `readiness` and `test-costs`, the
   examples table, and each output a collect applied, wherever it is. It does not name `verification/` whole: a
   README, a case's or a setup's files, a run's scripts and the findings page are written by sessions, and stay
   theirs. The findings page is named with `--findings`, which the session that wrote the note passes; the queue
   keeper's own commit of results never does.
-- **A landing does not wait for the working copy to be clear, and nobody asks another session to commit first.**
-  When the line has moved and another session has uncommitted files in the default checkout, the working-copy
-  change becomes the merge (it is rebased onto both lines, so no file leaves the disk, a file written a moment
-  after the landing's look included), and once the merge is committed they are uncommitted again, bytes as they
-  were, and in no commit. Between the merge's commit and that step the merge's commit holds them, for as long as
-  the commit's own check takes: nothing is pushed in between, and the step runs also when the check reported an
-  error. A `commit --only` of such a file that runs in that gap is told `NOT in the commit: ... a commit just
-  before changed that path` and exits 1; nothing is lost, and the same command a moment later commits it. A file
-  both sides changed shows conflict markers on disk while the merge is in progress: don't save over one. A merge that
-  is taken back (a conflict in real work, a regeneration that failed) is rebased back onto the line, never
-  abandoned: what another session had there, and what it wrote while the merge was in progress, stays on disk. A
-  working copy that is already a merge in progress (a landing whose commit was never made) is named and nothing
-  lands on it.
-  The one conflict this adds: another session's uncommitted file that the incoming line also changed. The merge is
-  taken back, the file is as it was, and the landing says which file; its entry is set aside as a refused landing,
-  and `brief_queue.py release NAME` lands it once that session has committed.
-  Until 2026-12-04 a merge landing was refused outright while any such file was there, and a take-back removed
-  from disk whatever had been written during the merge.
+- **Admission and the checkout can finish at different times.** The writer prepares a merge in an isolated
+  folder and admits the committed revision. It then tries to move the default working copy onto that line,
+  preserving uncommitted edits. If a path has changed both on the line and in the checkout, identical edits
+  can move together. For different edits the checkout stays where it is. The admission stands.
+  Check `workspaceView` in the receipt. For `pending`, read the reason and preserve the edits before
+  reconciling the checkout. Use `python3 factory change show REV` to check whether the revision is already on
+  the line. A [conflict in the proposed merge](#a-landing-that-conflicts) stops admission itself.
 
-**Why:** three commits on 2026-12-04 took what another session had left. (1) An advisor's `commit --only` of a brief
-finished 17 seconds before the last step of a landing, which returns "another session's files" from its merge to
-the working copy; the step read them from `@-`, which was by then the advisor's commit, took the brief out of it and
-left the commit with its trace manifests alone; the next landing waited for the file. The step now names the merge
-by its change id. (2) An advisor's note in `verification/findings.md` went into the queue keeper's "Record
-verification results" commit, whose paths named the whole folder. (3) An advisor's queue `add` ran while `@` was the
-watcher's merge of a landed change: `--only` committed `@` itself, so the merge went onto the line under the add's
-message (as a commit of results had done on 2026-11-16). The tests are in `llm-dlc/tools/test_shared_working_copy.py`.
+**Why this matters.** On 2026-12-04 an advisor's note in `verification/findings.md` went into a results commit
+that named the whole folder. Another commit of a queue addition took a merge that was in progress.
+[Shared working copy tests](tools/test_shared_working_copy.py) exercise both cases.
 
 ## Merging lines that both committed
 
@@ -1087,20 +1070,18 @@ and backup digest. Run the consumers using the integration checkout. An expired 
 its own destination. For rollback, retain the latest admitted SHA and use the compatible version identified by
 the control ref. [Migration and rollback](specification.md#migration-and-rollback)
 
-Every landing attempt leaves one line in its run's folder, `llm-dlc/loop-summaries/single-RUN/landings.jsonl`,
-whether it landed, found nothing to land or was refused; a retry is the next line. Read them with
+The queue opens one timing record around its land step. A manual landing starts one after it finds the writer.
+The run keeps each attempt in `llm-dlc/loop-summaries/single-RUN/landings.jsonl`. Read the records with
 `python3 llm-dlc/tools/landing_timing.py [RUN ...] [--since TIME] [--json]`, which prints each attempt and then the
 slowest stage over all of them. `single_run.py land` gives the same figures as `timing` in what it prints. Read
 this before you conclude that a landing is slow, hung, or held up by another one:
 
 - `waitingForWriterSeconds` is the time before the attempt held the landing writer: another landing's time. It is
   not part of `underWriterSeconds`, which runs from holding the writer to giving it back.
-- Under the writer each stage is counted once, under one of five kinds: `merge` (the move forward or the merge,
-  and what is given back to another session), `checks` (the incoming line's conflicts, a phase's declared outputs,
-  the decisions only a person takes, the landed tree), `projections` by name (`trace-files`, `test-costs`,
-  `script-inventory-listing` and the render itself, `script-inventory`), `checks` (`trace-inputs`), and `publication` (the queue adds
-  a review's publication and the develop checkpoint), and `commits`. A wait for sync.py's lock, which another
-  session's commit holds, is a kind of its own, `waits`, and is not in the stage that waited.
+- The current `landing` stage covers canonical admission and checkout. The queue can include its own
+  commits, phase checks and publication. Use `python3 factory change show REV` for the writer’s follow-up
+  work. Older records may list each projection, merge and check separately. A wait for sync.py’s lock
+  has its own `waits` stage, counted once.
 - A kind says `measured`, `skipped` with the reason (a move forward has no merge to commit), `not reached` (the
   attempt stopped first) or `not measured` (the attempt ended and nothing timed that kind: a gap in the
   measurement, never zero seconds). `overhead` is what no stage accounts for. A refused attempt names the stage it

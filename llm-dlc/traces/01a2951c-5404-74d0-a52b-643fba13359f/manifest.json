@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-20T20:20:02.422Z",
-  "ended": "2026-12-25T19:39:44.151Z",
-  "duration_seconds": 429582,
+  "ended": "2026-12-25T19:44:04.750Z",
+  "duration_seconds": 429842,
   "stats": {
     "turns": 96,
-    "api_calls": 6392,
-    "tool_calls": 11793,
+    "api_calls": 6417,
+    "tool_calls": 11840,
     "tool_errors": 134,
     "compactions": 21,
     "peak_context_tokens": 550518,
     "usage": {
-      "input_tokens": 12466030,
-      "output_tokens": 2416538,
-      "cache_read_input_tokens": 1809641939,
+      "input_tokens": 12488112,
+      "output_tokens": 2423957,
+      "cache_read_input_tokens": 1821197936,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 5894,
-    "Bash": 5580,
-    "apply_patch": 89,
+    "exec": 5919,
+    "Bash": 5601,
+    "apply_patch": 90,
     "followup_task": 65,
     "sleep": 46,
     "send_message": 42,
@@ -103,6 +103,7 @@
     "~/code/in-the-loop-zip-held-review/factory/borders.py",
     "~/code/in-the-loop-zip-held-review/factory/commands/redaction.py",
     "~/code/in-the-loop-zip-held-review/factory/commands/results.py",
+    "~/code/in-the-loop-zip-held-review/factory/landing/landing_timing.py",
     "~/code/in-the-loop-zip-held-review/factory/older/sync.py",
     "~/code/in-the-loop-zip-held-review/factory/older/sync_commands/inventory.py",
     "~/code/in-the-loop-zip-held-review/factory/test_redaction.py",
@@ -123,8 +124,11 @@
     "~/code/in-the-loop-zip-held-review/llm-dlc/tools/review_index.py",
     "~/code/in-the-loop-zip-held-review/llm-dlc/tools/test_held_back.py",
     "~/code/in-the-loop-zip-held-review/llm-dlc/tools/test_held_results.py",
+    "~/code/in-the-loop-zip-held-review/llm-dlc/tools/test_landing_timing.py",
     "~/code/in-the-loop-zip-held-review/llm-dlc/tools/test_review_actions.py",
     "~/code/in-the-loop-zip-held-review/llm-dlc/tools/test_review_inventory.py",
+    "~/code/in-the-loop-zip-held-review/llm-dlc/tools/test_single_run.py",
+    "~/code/in-the-loop-zip-held-review/replays/moves/component.py",
     "~/code/in-the-loop-zip-jbmc-review/lib/src/jbmc.rs"
   ],
   "context_windows": [
@@ -425,24 +429,24 @@
     {
       "index": 21,
       "started": "2026-12-25T17:07:11.178Z",
-      "ended": "2026-12-25T19:39:44.151Z",
+      "ended": "2026-12-25T19:44:04.750Z",
       "turns": 3,
-      "api_calls": 407,
+      "api_calls": 432,
       "usage": {
-        "input_tokens": 643735,
-        "output_tokens": 141258,
-        "cache_read_input_tokens": 106174868,
+        "input_tokens": 665817,
+        "output_tokens": 148677,
+        "cache_read_input_tokens": 117730865,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 451416
+      "peak_context_tokens": 473256
     }
   ],
   "log": {
-    "sha256": "4880daec2baa68afb3c2221ec8af67992ed81b43c3f60f94de12ffd59c39bd9a",
-    "bytes": 83539141,
-    "lines": 50761,
+    "sha256": "d6f459ebecd623dba600fc43ee7a82abea2ed816c233376896e90dd9348641da",
+    "bytes": 83758506,
+    "lines": 50969,
     "gzip_bytes": null,
-    "cutId": "00a5fb35d99c491472ba4900bbef97de1bc9b016f2cd78cd31063e75771227d4",
+    "cutId": "454a98b06612c360d603ad6bbcc3b010c8354718b2b32a19dc5dc723d0ded9eb",
     "generation": 1,
     "stream": "01a2951c-5404-74d0-a52b-643fba13359f"
   },
@@ -2087,6 +2091,14 @@
       "summary": "Register the retired landing path and update the run guides",
       "body": "Name the removing change in the retirement register. Explain how a writer receipt relates to the local checkout, prepared conflicts, candidate pages, script inventory and finding numbers. Keep the historical timing format readable.\n\nThe register check found no retired names in live callers or missing history links. All 192 guides passed link and prompt checks. The quick run passed 1,779 tests in 189 targets and matched 197 replays.",
       "log_sha256": "4880daec2baa68afb3c2221ec8af67992ed81b43c3f60f94de12ffd59c39bd9a"
+    },
+    {
+      "change_id": "ooxplxlnnwnxyrkmxuwzqswlwsmtlzzq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep landing report coverage and clarify pending checkouts",
+      "body": "Test the timing command with synthetic admission and refusal records, including text, JSON, waits and a stopped stage. Make the shared handover fixture reject unrelated files and conflicts. Explain how admission can stand when refreshing the checkout is unsafe.\n\nThe focused report test passed. A bounded disposable fixture accepted a clean merge, preserved a draft and refused a conflict. Quick checks passed 1,734 tests across 186 targets and all 197 replays. Tier lint, retirement checks, links and whitespace passed.",
+      "log_sha256": "d6f459ebecd623dba600fc43ee7a82abea2ed816c233376896e90dd9348641da"
     }
   ],
   "logs": {
@@ -3761,6 +3773,15 @@
       "lines": 50761,
       "gzip_bytes": null,
       "cutId": "00a5fb35d99c491472ba4900bbef97de1bc9b016f2cd78cd31063e75771227d4",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "d6f459ebecd623dba600fc43ee7a82abea2ed816c233376896e90dd9348641da": {
+      "url": null,
+      "bytes": 83758506,
+      "lines": 50969,
+      "gzip_bytes": null,
+      "cutId": "454a98b06612c360d603ad6bbcc3b010c8354718b2b32a19dc5dc723d0ded9eb",
       "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
       "generation": 1
     }

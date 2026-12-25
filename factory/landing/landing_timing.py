@@ -6,7 +6,8 @@ with what each part cost. Every attempt now leaves one line in the run's own fol
 
   llm-dlc/loop-summaries/single-RUN/landings.jsonl
 
-whether it landed, found nothing to land, or was refused (a retry is the next line). A line says:
+for each recorded attempt. A retry starts another line. The reader keeps the outcomes and stages
+of earlier versions, including nothing-to-land and synchronous projections. A line records
 
   run, workspace, phase     who was landing: the run, its workspace, and what the queue or the Proof Workflow said
                             of it (the entry, the stage, the case and generation)
@@ -16,20 +17,18 @@ whether it landed, found nothing to land, or was refused (a retry is the next li
   underWriterSeconds        from holding the writer to giving it back: the total the stages are counted against
   outsideWriterSeconds      the rest of the attempt: what the queue did for it before and after
   stages                    each stage once, with its kind, where it ran (before, writer, after) and its seconds
-  byKind                    the five kinds a landing has: merge (the rebase or the merge), checks, projections (the
-                            files generated from the landed tree, each by name), publication, commits. Each is
-                            `measured`, `skipped` (with why: the attempt had no such work), `not reached` (the
-                            attempt stopped first) or `not measured` (it ended and nothing timed that kind)
+  byKind                    admission and checkout (landing), preparation, commits, waits and any other
+                            recorded kinds. The historical kinds include merge, checks, projections and
+                            publication. Each can be measured, skipped, not reached or not measured.
   overhead                  underWriterSeconds and outsideWriterSeconds less their stages: what no stage accounts for
   stopped                   the stage an attempt stopped in, when it stopped in one; its partial time is in `stages`
 
-Each interval is counted once. A stage entered inside another stops the outer one's clock until it ends, so the
-seconds of the stages and the overhead add up to the elapsed time exactly. `waits` is a sixth kind for a lock other
-than the writer that a stage had to wait for (sync.py's, which another session's commit holds).
+Each interval is counted once. A nested stage pauses the outer clock, so the recorded seconds and
+overhead add up to the elapsed time. The waits category includes contention for sync.py's lock.
 
-landing.py opens the record when nothing else has (`single_run.py land` by hand) and times its own stages. The
-brief queue opens it around a land step, so that what it does before and after the writer is in the same record,
-and adds what a later step does for the same landing (`following`).
+The canonical writer path groups admission and checkout in one stage. The brief queue opens a record
+around the land step, including its own work before and after admission. A manual landing opens
+its own record after locating the writer. A later step can continue the same attempt (`following`).
 
   python3 llm-dlc/tools/landing_timing.py [RUN ...] [--json] [--since TIME]
         every attempt on record in this checkout (or of the runs named), one line each with its kinds, then the

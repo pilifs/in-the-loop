@@ -558,8 +558,12 @@ def admit_in_fixture(checkout, run, workspace, message, *, attempts):
     """
     checkout.assertEqual(run.root, checkout.root)
     single_run.landing.commit_pending_decisions(run)
+    checkout.assertFalse(checkout.jj("diff", "--name-only").strip(), "fixture has unrelated uncommitted files")
     checkout.jj("new", "@-", f"{workspace}@-", "-m", message[0])
+    conflicts = checkout.jj("log", "--no-graph", "-r", "@ & conflicts()", "-T", "commit_id")
+    checkout.assertFalse(conflicts.strip(), "the fixture only models clean merges")
     checkout.jj("new")
+    single_run.landing.timing.note_landed("merged")
     return {"landed": "merged", "commit": single_run.landing.commit_id(run.root, "@-")}
 
 

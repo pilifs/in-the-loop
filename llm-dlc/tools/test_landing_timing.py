@@ -7,6 +7,7 @@ The clock is made up and advances only when the test asks it to.
 from __future__ import annotations
 
 import contextlib
+import io
 import json
 import tempfile
 import unittest
@@ -51,6 +52,33 @@ class AnAttemptsRecord(unittest.TestCase):
 
     def spend(self, seconds: float) -> None:
         self.clock.t += seconds
+
+    def test_report_names_the_slowest_stage_and_a_refused_retry_after_waiting(self):
+        root = Path(self.tmp.name)
+        folder = root / "llm-dlc/loop-summaries/single-made-up"
+        with timing.attempt(folder, run="made-up") as first:
+            with first.stage("landing", "canonical admission and checkout"):
+                self.spend(8)
+            first.note_landed("accepted")
+        with self.assertRaises(run_common.Problem):
+            with timing.attempt(folder, run="made-up") as retry:
+                retry.asks()
+                self.spend(30)
+                retry.holds()
+                with retry.stage("checks", "decisions"):
+                    self.spend(2)
+                    raise run_common.Problem("missing decision")
+
+        with contextlib.redirect_stdout(io.StringIO()) as text:
+            self.assertEqual(timing.main(["made-up"], root=root), 0)
+        self.assertIn("slowest stage: landing/canonical admission and checkout 8.0s, in made-up", text.getvalue())
+        self.assertIn("refused; waited 30.0s for the writer", text.getvalue())
+        self.assertIn("stopped in checks/decisions", text.getvalue())
+        with contextlib.redirect_stdout(io.StringIO()) as data:
+            self.assertEqual(timing.main(["--json"], root=root), 0)
+        records = json.loads(data.getvalue())["attempts"]
+        self.assertEqual([a["outcome"] for a in records], ["landed", "refused"])
+        self.assertEqual(records[1]["waitingForWriterSeconds"], 30.0)
 
     def test_each_interval_is_counted_once_and_what_no_stage_holds_is_said(self):
         with timing.attempt(self.dir, run="made-up", workspace="ws", phase={"entry": "pr-made-up", "stage": "domain"}) as a:
