@@ -32,7 +32,7 @@ def cuts(record):
     return history
 
 
-def capture(binding, checkpoint, evidence, *, active, session_tokens=None, failure=None):
+def capture(binding, checkpoint, evidence, *, active, call=None, session_tokens=None, failure=None):
     """Called under the native binding lock, only after verifying the transport snapshot."""
     record = binding.record
     pending = record["pending"]
@@ -42,11 +42,16 @@ def capture(binding, checkpoint, evidence, *, active, session_tokens=None, failu
     require(failure is None or (failure in FAILED and not active), "invalid offline failure boundary")
     phase = failure or ("running" if active else "settled")
     same = prior and (prior["attempt"], prior["phase"]) == (pending["attempt"], phase)
+    next_call = same and active and call and prior.get("activeCall") != digest(call)
+    if next_call:
+        require(all(c.get("activeCall") != digest(call) for c in history if c["attempt"] == pending["attempt"]),
+                "repeated offline tool")
+        same = False
     require(not active or pending["operation"] == "prompt", "compaction cannot have a running tool")
     if same:
         require(prior["nativeCheckpoint"] == digest(checkpoint), "conflicting transcript checkpoint")
     elif prior:
-        require((prior["phase"] == "running" and not active and prior["attempt"] == pending["attempt"])
+        require((prior["phase"] == "running" and (not active or next_call) and prior["attempt"] == pending["attempt"])
                 or (prior["phase"] == "settled" and prior["attempt"] != pending["attempt"]
                     and prior["nativeCheckpoint"] == digest(record["checkpoint"])), "unexpected transcript transition")
     if record["client"] == "opencode":
@@ -57,6 +62,8 @@ def capture(binding, checkpoint, evidence, *, active, session_tokens=None, failu
         position = pi_transcript.checkpoint(record, checkpoint, evidence)
     data = dict(position, attempt=pending["attempt"], operation=pending["operation"],
                 phase=phase, nativeCheckpoint=digest(checkpoint))
+    if active and call:
+        data["activeCall"] = digest(call)
     if isinstance(session_tokens, dict) and record["client"] == "opencode" and not active:
         usage = offline_usage.counters(dict(tokens=session_tokens), "opencode")
         data["sessionUsage"] = {k: v for k, v in usage.items() if k.endswith("_tokens") and k != "reported_total_tokens"}
@@ -80,11 +87,11 @@ class Recorder:
         self.binding = binding
         self.gap = binding.record.get("transcriptGap", False)
 
-    def __call__(self, checkpoint, evidence, *, active, session_tokens=None, failure=None):
+    def __call__(self, checkpoint, evidence, *, active, call=None, session_tokens=None, failure=None):
         if self.gap:
             return
         try:
-            capture(self.binding, checkpoint, evidence, active=active, session_tokens=session_tokens, failure=failure)
+            capture(self.binding, checkpoint, evidence, active=active, call=call, session_tokens=session_tokens, failure=failure)
         except (Problem, OSError, ValueError, KeyError, TypeError, AttributeError, IndexError, OverflowError):
             self.gap = True
             self.binding.save(transcriptGap=True)
@@ -180,7 +187,9 @@ def accounting(store, record, cut, history):
     running = cut["phase"] == "running"
     turn = offline_usage.summarize(history[start:], pricing, running=running)
     totals = offline_usage.summarize(history, pricing, running=running, native=cut.get("sessionUsage"))
-    return dict(turn=turn, totals=totals)
+    results = [dict(status=e["status"], exit_code=e["exit"]) for e in turn_events(history[start:], cut)
+               if e["type"] == "tool_end"]
+    return dict(turn=turn, totals=totals, tool_results=results)
 
 
 def result_fields(client, trace, cwd, state, attempt):
@@ -196,6 +205,7 @@ def result_fields(client, trace, cwd, state, attempt):
         turn = measure["turn"]
         usd = turn["cost_usd"]
         return dict(usage=turn["usage"], turn_cost_usd=usd, total_cost_usd=usd,
+                    tool_results=measure["tool_results"],
                     known_usage=turn["known_usage"], steps_without_usage=turn["steps_without_usage"],
                     incomplete_steps=turn["incomplete_steps"],
                     reported_cost_usd=turn["reported_cost_usd"], reported_cost_source=turn["reported_cost_source"],
@@ -219,6 +229,73 @@ def describe(client, trace, cwd, state, number=None):
                     compactions=sum(r.get("subtype") == "compact_boundary" for r in view.history), **measured)
     except (OSError, ValueError, KeyError, TypeError, AttributeError, IndexError, OverflowError):
         raise Problem("offline transcript could not be verified") from None
+
+
+def turn_events(history, cut):
+    """Only counts, ordinals and recognized outcomes cross the stream boundary."""
+    phase = cut["phase"]
+    require(phase in ("running", "settled", *FAILED) and cut["operation"] in ("prompt", "compact"),
+            "unknown worker phase")
+    data = offline_usage.summarize(history, {"models": {}}, running=phase == "running")
+    usage = dict(data["usage"], **{k: data[k] for k in ("known_usage", "steps", "steps_without_usage",
+                                                      "incomplete_steps", "reported_cost_usd")})
+    usage["provider_cost_usd"] = data["reported_cost_usd"] if data["reported_cost_source"] == "provider" else None
+    yield dict(type="turn_start", operation=cut["operation"], usage=usage)
+    calls = {}
+    opened = 0
+    for row in history:
+        blocks = row.get("message", {}).get("content")
+        if not isinstance(blocks, list):
+            continue
+        for block in blocks:
+            if block["type"] == "tool_use":
+                require(block["name"] == "Bash" and block["id"] not in calls, "ambiguous worker tool")
+                opened += 1
+                calls[block["id"]] = opened
+                yield dict(type="tool_start", call=opened)
+            if block["type"] == "tool_result":
+                call = calls.pop(block["tool_use_id"])
+                code = block.get("exit_code")
+                require(type(block["is_error"]) is bool and (code is None or type(code) is int), "invalid worker result")
+                yield dict(type="tool_end", call=call, exit=code,
+                           status="failed" if block["is_error"] else "completed")
+    require(not calls or phase != "settled", "missing completed worker result")
+    yield dict(type="turn_end", phase=phase)
+
+
+def event_stream(client, trace, cwd, state, number=None, last_turn=False):
+    """Export the verified chronology offline, or only its last request. Exclude intermediate
+    snapshots of the same request. ITL records a turn's opaque digest for one invocation only."""
+    store, record, cut, validate = verified(client, trace, cwd, state, number)
+    selected = record["transcript"][:number]
+    body, before, seen = [], [], set()
+    try:
+        for i, boundary in enumerate(selected, 1):
+            attempt = boundary["attempt"]
+            if i < len(selected) and selected[i]["attempt"] == attempt:
+                require(boundary["phase"] == "running", "overlapping settled worker turns")
+                continue
+            require(attempt not in seen, "repeated worker delivery")
+            seen.add(attempt)
+            if last_turn and attempt != cut["attempt"]:
+                if selected[i]["attempt"] == cut["attempt"]:
+                    _, previous = replay(store, record, i)
+                    before = previous.history
+                continue
+            _, view = replay(store, record, i)
+            start = len(before)
+            require(view.history[:start] == before, "worker history changed between cuts")
+            events = [*turn_events(view.history[start:], boundary)]
+            events[0]["turn"] = digest(["worker turn", trace, attempt])
+            body.extend(events)
+            before = view.history
+        validate()
+        payload = "".join(json.dumps(event, allow_nan=False, separators=(",", ":")) + "\n" for event in body)
+        header = dict(type="itl-offline-stream", version=1, client=client, turns=1 if last_turn else len(seen),
+                      sha256=sha256(payload.encode()), checkpoint=cut["id"])
+        return json.dumps(header, separators=(",", ":")) + "\n" + payload
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, IndexError, OverflowError):
+        raise Problem("offline worker stream could not be verified") from None
 
 
 def provider_prefix(client, trace, cwd, state, number=None):

@@ -322,6 +322,7 @@ class Conversation(unittest.TestCase):
     examples = {}
     hidden = "omit-reasoning"
     fault = None
+    twice = False
     endings = dict(shell=dict(status="completed", exit=17), signal=dict(status="completed", signal="SIGKILL"),
                    lost=dict(status="completed", killed=True), background=dict(status="running", shellID="sh_fixture"))
 
@@ -384,6 +385,16 @@ class Conversation(unittest.TestCase):
                     if not getattr(session, "shown", False):
                         session.shown = True
                         return dict(messages=deepcopy(self.entries), inbox=[], info=self.info)
+                    if self.twice and not getattr(session, "second", False):
+                        session.second = True
+                        next_step = deepcopy(last)
+                        next_step["id"] += "_next"
+                        next_step["content"][-1]["id"] += "_next"
+                        tool["state"].update(status="completed", content=[text("first result")],
+                                             metadata=dict(status="completed", exit=0))
+                        last.update(time=dict(created=3, completed=4), finish="tool-calls", **self.counts(4))
+                        self.entries.append(next_step)
+                        return dict(messages=deepcopy(self.entries), inbox=[], info=self.info)
                     tool["state"].update(status="completed", content=[text(self.examples.get("tool-output", "output"))],
                                          metadata=self.endings.get(self.fault, dict(status="completed", exit=0)))
                     last.update(time=dict(created=3, completed=4), finish="tool-calls", **self.counts(1))
@@ -445,6 +456,8 @@ class Conversation(unittest.TestCase):
             if self.fault == "early":
                 pending.pop(1)
                 final.update(content=[text("partial")], **self.counts(1))
+            if self.twice:
+                pending.insert(2, dict(pending[1], toolCallId=call["id"] + "_next"))
             if self.fault in ("early", "late", "abort", "foreign"):
                 final.update(stopReason="aborted" if self.fault == "abort" else "error")
                 if self.fault == "foreign":
@@ -453,6 +466,14 @@ class Conversation(unittest.TestCase):
 
         def read(deadline):
             event = pending.pop(0)
+            if event["type"] == "tool_execution_start" and event["toolCallId"].endswith("_next"):
+                previous = self.entries[-1]["message"]
+                add("message", message=dict(role="toolResult", toolCallId=previous["content"][0]["id"],
+                                            content=[text("first result")], isError=False))
+                step = deepcopy(previous)
+                step["content"][0]["id"] = event["toolCallId"]
+                step.update(**self.counts(4))
+                add("message", message=step)
             if event["type"] == "message_end":
                 if self.fault != "early":
                     add("message", message=dict(role="toolResult", toolCallId=self.entries[-1]["message"]["content"][0]["id"],
@@ -461,6 +482,46 @@ class Conversation(unittest.TestCase):
             return event
         session.request, session.send, session.read = request, send, read
         return session
+
+    def two_commands(self, client):
+        self.prepare_capture(client)
+        self.twice = True
+        self.operation("prompt", "two checks")
+        self.assertEqual(self.inspect()["cuts"], 3)
+        self.assertEqual(self.inspect()["turn"]["total_tokens"], 7 * 19)
+        self.fault = "shell"
+        secret = "sk" + "-" + uuid.uuid4().hex
+        self.examples = {"tool-output": "second result " + secret, "reply": "after the failure"}
+        with self.assertRaises(continuity.ClientFailure):
+            self.operation("prompt", "second one fails")
+        report = self.inspect()
+        self.assertEqual((report["phase"], report["cuts"]), ("failed", 6))
+        self.assertEqual(report["totals"]["total_tokens"], 14 * 19)
+        self.assertEqual([t["status"] for t in report["tool_results"]], ["completed", "failed"])
+        if client == "opencode":
+            self.assertEqual([t["exit_code"] for t in report["tool_results"]], [0, 17])
+        self.assertEqual([len(self.inspect(i)["tool_results"]) for i in range(1, 7)], [0, 1, 2, 0, 1, 2])
+        before = self.seal(4)[2]
+        middle = self.seal(5)[2]
+        complete = self.seal(6)[2]
+        self.assertTrue(middle.startswith(before) and complete.startswith(middle))
+        self.assertEqual(complete, self.seal(full=True)[2])
+        self.assertIn(b"first result", middle[len(before):])
+        self.assertIn(b"second result", complete[len(middle):])
+        self.assertIn(b"after the failure", complete[len(middle):])
+        self.assertFalse(secret.encode() in complete)
+        rows = list(map(json.loads, complete[len(middle):].splitlines()))
+        self.assertTrue(rows[0]["message"]["content"][0]["is_error"])
+        saved = transcript.event_stream(client, self.trace, self.cwd, self.state)
+        self.assertFalse(secret in saved)
+        self.assertEqual([e["status"] for e in map(json.loads, saved.splitlines()) if e["type"] == "tool_end"],
+                         ["completed", "completed", "completed", "failed"])
+
+    def test_two_commands_and_a_failed_second_result_in_pi(self):
+        self.two_commands("pi")
+
+    def test_two_commands_and_a_failed_second_result_in_opencode(self):
+        self.two_commands("opencode")
 
     def failed_attempt(self, client, fault):
         self.prepare_capture(client)
@@ -634,12 +695,47 @@ class Conversation(unittest.TestCase):
     def test_opencode_turn_and_session_costs_across_restarts(self):
         self.accounting("opencode")
 
+    def test_offline_stream_counts_overlapping_checkpoints_once_and_drops_all_text(self):
+        self.initialize("pi")
+        marker = "sk" + "-" + uuid.uuid4().hex
+        self.examples = {k: marker for k in ("command", "tool-output", "reply", "summary", "diagnostic")}
+        self.operation("prompt", marker)
+        args = self.client, self.trace, self.cwd, self.state
+        early = transcript.event_stream(*args, 1)
+        self.operation("compact")
+        self.fault = "shell"
+        with self.assertRaises(Problem):
+            self.operation("prompt", marker)
+        self.assertEqual(early, transcript.event_stream(*args, 1))
+        self.assertEqual(json.loads(early.splitlines()[-1])["phase"], "running")
+        result = transcript.event_stream(*args)
+        self.assertEqual(result, transcript.event_stream(*args, 5))
+        self.assertFalse(any(name in result for name in (self.trace, marker, self.header["id"], "private")))
+        header, payload = result.split("\n", 1)
+        self.assertEqual(json.loads(header)["sha256"], sha256(payload.encode()))
+        events = list(map(json.loads, payload.splitlines()))
+        self.assertEqual([e["phase"] for e in events if e["type"] == "turn_end"], ["settled", "settled", "failed"])
+        self.assertEqual([e["status"] for e in events if e["type"] == "tool_end"], ["completed", "failed"])
+        self.assertEqual([e["usage"]["input_tokens"] for e in events if e["type"] == "turn_start"], [33, 33, 33])
+        # A turn keeps its digest in every export, so ITL can refuse to count it for a second invocation.
+        turns = [e["turn"] for e in events if e["type"] == "turn_start"]
+        self.assertEqual((len(set(turns)), json.loads(early.splitlines()[1])["turn"]), (3, turns[0]))
+        for cut, turn in ((2, 0), (3, 1), (5, 2)):
+            head, *rest = map(json.loads, transcript.event_stream(*args, cut, last_turn=True).splitlines())
+            start = events.index(next(e for e in events if e.get("turn") == turns[turn]))
+            self.assertEqual((head["turns"], rest), (1, events[start:start + len(rest)]))
+            self.assertEqual(rest[-1]["type"], "turn_end")
+        self.file.write_bytes(self.file.read_bytes()[:-1])
+        with self.assertRaises(Problem):
+            transcript.event_stream(*args)
+
     def test_pre_usage_opencode_store_needs_the_exact_bound_message_digest(self):
         self.initialize("opencode")
         self.operation("prompt", "fixture")
         rec = json.loads(self.path.read_bytes())
         file = transcript.source(self.store, rec)
         old = [json.loads(line) for line in file.read_bytes().splitlines()]
+        self.assertEqual(old[2]["message"]["content"][0].pop("exit_code"), 0)
         for row in old:
             for field in ("usageKind", "usageModel", "usageFor", "usage"):
                 row.pop(field, None)
@@ -676,6 +772,11 @@ class Conversation(unittest.TestCase):
         con.execute("update session_part set data='{}'")
         con.commit()
         self.assertIsNone(total()["total_tokens"])
+        self.assertEqual(file.read_bytes(), raw)
+        # Resuming an older binding preserves every verified byte, even if
+        # today's adapter would have stored the successful exit status.
+        current = rec["transcript"][-1]
+        opencode_transcript.append(file, self.trace, rec["checkpoint"], self.entries, current, active=False)
         self.assertEqual(file.read_bytes(), raw)
 
     def test_pi_totals_cover_retries_tool_usage_branches_compaction_and_warming_once(self):

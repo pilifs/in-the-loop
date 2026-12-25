@@ -166,6 +166,8 @@ def observe(native, previous, pending, *, info, messages, inbox, cut=None, on_fa
             and not any(delivered.get(k) for k in ("agents", "skills", "files")), "wrong OpenCode prompt")
     call = command = reply = marker = None
     finished = False
+    checked_cut = cut is None
+    calls = set()
     for index, step in enumerate(steps):
         if notice(step):
             continue
@@ -180,26 +182,30 @@ def observe(native, previous, pending, *, info, messages, inbox, cut=None, on_fa
         require(all(part["type"] in ("text", "reasoning", "tool") for part in content),
                 "unknown OpenCode content")
         if tools:
-            require(len(tools) == 1 and not call and tools[0]["name"] == "shell", "unexpected OpenCode tool")
+            require(len(tools) == 1 and tools[0]["name"] == "shell", "unexpected OpenCode tool")
             tool = tools[0]
             state = tool["state"]
             status = state["status"]
             if status == "streaming":
-                require(not idle and not cut and step is steps[-1], "incomplete OpenCode tool")
+                require(not idle and checked_cut and step is steps[-1], "incomplete OpenCode tool")
                 return None, Observation()
             require(tool.get("id") and status in ("running", "completed", "failed", "error"), "failed OpenCode shell")
             call, command = tool["id"], state["input"].get("command")
+            require(isinstance(call, str) and call not in calls, "duplicate OpenCode tool")
+            calls.add(call)
             marker = tool_cut(messages[:count+1+index], step, tool)
             busy = info["time"].get("busy")
             require(busy is not None and (previous["idle"] is None or busy > previous["idle"]),
                     "no new OpenCode execution for the tool")
             marker["busy"] = busy
-            if cut:
+            if cut and marker["count"] == cut["count"]:
                 require(marker == cut, "changed OpenCode tool cut")
+                checked_cut = True
             if status == "running":
-                if failed:
+                if failed and (idle or step.get("error")):
                     continue
-                require(not idle and step is steps[-1] and not step.get("finish"), "unfinished OpenCode shell")
+                require(checked_cut and not idle and step is steps[-1] and not step.get("finish"),
+                        "unfinished or changed OpenCode shell")
                 return marker, Observation(call=call, command=command)
             metadata = state.get("metadata") or {}
             if status != "completed" or (metadata.get("status") in ("completed", "running")
@@ -218,7 +224,7 @@ def observe(native, previous, pending, *, info, messages, inbox, cut=None, on_fa
         if not tools:
             reply = "".join(part["text"] for part in content if part["type"] == "text")
             require(reply.strip(), "empty OpenCode reply")
-    require(not cut or marker == cut, "lost OpenCode tool cut")
+    require(checked_cut, "lost OpenCode tool cut")
     if failed:
         if not idle and on_failure:
             return None, Observation()

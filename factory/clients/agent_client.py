@@ -1434,6 +1434,7 @@ def main(argv: list[str] | None = None) -> int:
                         "workspace-write and danger-full-access. Offline workspace-write grants only a temporary work/ directory.")
     r.add_argument("--require-thread", action="store_true", help="refuse to start a new thread or conversation on this turn")
     r.add_argument("--no-subagents", action="store_true", help="disable Codex agent spawning (always off for offline clients)")
+    r.add_argument("--offline-commands", help="ordered outcomes for the fixed offline inspection, e.g. ok,fail (default ok)")
     r.add_argument("--compact-at", help="the tokens at which the thread compacts itself (600k), over the machine's own setting")
     r.add_argument("prompt", help="the turn's text; - reads it from stdin")
     c = sub.add_parser("compact")
@@ -1449,6 +1450,8 @@ def main(argv: list[str] | None = None) -> int:
     common(transcript, client=False)
     transcript.add_argument("--client", choices=OFFLINE_CLIENTS, required=True)
     transcript.add_argument("--cut", type=int, help="one-based saved checkpoint number, default latest")
+    transcript.add_argument("--stream", action="store_true", help="emit verified turn metadata for itl events import with --checkpoints")
+    transcript.add_argument("--last-turn", action="store_true", help="with --stream, only the turn of the chosen checkpoint")
     common(sub.add_parser("exists"))
     common(sub.add_parser("binding"), client=False)
     common(sub.add_parser("thread"), client=False)
@@ -1505,8 +1508,14 @@ def main(argv: list[str] | None = None) -> int:
                 print(json.dumps(managed_worker.reconcile(a.client, a.session, cwd, state_dir(cwd), now)))
                 return 0
             if a.command == "transcript":
-                from factory.clients.offline_transcript import describe
-                print(json.dumps(describe(a.client, a.session, cwd, state_dir(cwd), a.cut)))
+                from factory.clients.offline_transcript import describe, event_stream
+                inputs = a.client, a.session, cwd, state_dir(cwd), a.cut
+                if a.last_turn and not a.stream:
+                    raise Problem("--last-turn needs --stream")
+                if a.stream:
+                    sys.stdout.write(event_stream(*inputs, last_turn=a.last_turn))
+                else:
+                    print(json.dumps(describe(*inputs)))
                 return 0
             if a.command == "exists":
                 bound = binding(a.session, cwd) or {}
@@ -1517,6 +1526,8 @@ def main(argv: list[str] | None = None) -> int:
                                       resume=resume_binding, attempt_path=attempt_path, now=now)
         if getattr(a, "archive", None):
             raise Problem("--archive is only for offline clients")
+        if getattr(a, "offline_commands", None) is not None:
+            raise Problem("--offline-commands is only for offline clients")
         if a.command == "thread":  # the Codex thread or agy conversation a loop's session is bound to, for the loop's record
             bound = binding(a.session, cwd) or {}
             if bound.get("client") in OFFLINE_CLIENTS:

@@ -110,8 +110,8 @@ def shell(args, **identity):
                 if STOP.is_set() or time.monotonic() > limit:
                     child.kill()
                     raise Interrupted from None
-    require(child.returncode == 0, "fixture command failed")
-    return dict(role="tool", content=result)
+    require(child.returncode == 0 or (command == CHECK and child.returncode == 17), "fixture command failed")
+    return dict(role="tool", content=result, exit=child.returncode)
 
 
 def compactable(entries):
@@ -175,7 +175,7 @@ def pi():
         messages.append(dict(role="user", content=prompt))
         response = model(messages)
         base = dict(role="assistant", provider="fixture", model="local")
-        if "tool_calls" in response:
+        while "tool_calls" in response:
             tool, = response["tool_calls"]
             args = json.loads(tool["function"]["arguments"])
             call = dict(type="toolCall", id=tool["id"], name="bash", arguments=args)
@@ -197,9 +197,11 @@ def pi():
                 say("agent_end")
                 say("agent_settled", aborted=True)
                 return
-            add("message", message=dict(output, role="toolResult", toolCallId=call["id"], isError=False))
-            say("tool_execution_end", toolCallId=call["id"], isError=False)
-            response = model(messages+[output])
+            failed = output.pop("exit", 0) != 0
+            add("message", message=dict(output, role="toolResult", toolCallId=call["id"], isError=failed))
+            say("tool_execution_end", toolCallId=call["id"], isError=failed)
+            messages = [*messages, output]
+            response = model(messages)
         assistant = dict(**base, content=[dict(type="text", text=response["content"])], stopReason="stop",
                          usage=pi_counts(response))
         add("message", message=assistant)
@@ -329,12 +331,13 @@ def execute(request, compact):
         history.append(dict(id=mid, type="user", text=request["text"], time=dict(created=started)))
         save(session)
         answer = model(messages)
-        if "tool_calls" in answer:
+        index = 0
+        while "tool_calls" in answer:
             call, = answer["tool_calls"]
             args = json.loads(call["function"]["arguments"])
             state = dict(status="running", input=args, metadata={})
             part = dict(type="tool", name=call["function"]["name"], id=call["id"], state=state)
-            step = dict(id=mid+"a", type="assistant", agent="build", model=info["model"], content=[part],
+            step = dict(id=mid+"a"+str(index), type="assistant", agent="build", model=info["model"], content=[part],
                         time=dict(created=started))
             history.append(step)
             save(session)
@@ -348,10 +351,12 @@ def execute(request, compact):
                             time=dict(created=started, completed=started+1), **opencode_counts(answer))
                 return settle("interrupted")
             state.update(status="completed", content=[dict(type="text", text=output["content"])],
-                         metadata=dict(status="completed", exit=0))
+                         metadata=dict(status="completed", exit=output.pop("exit", 0)))
             save(session)  # the tool can settle before the model step does
             step.update(finish="tool-calls", time=dict(created=started, completed=started+1), **opencode_counts(answer))
-            answer = model(messages+[output])
+            index += 1
+            messages = [*messages, output]
+            answer = model(messages)
         history.append(dict(id=mid+"b", type="assistant", agent="build", model=info["model"],
                             content=[dict(type="text", text=answer["content"])], finish="stop",
                             time=dict(created=started+2, completed=started+3), **opencode_counts(answer)))

@@ -281,7 +281,10 @@ def managed(client, provider, archive, request):
     worker = pi_worker if client == "pi" else opencode_worker
     with locked(LAB / "bindings", trace, fresh=request["fresh"], **settings) as binding:
         provider.after_compact = (binding.record.get("last") or {}).get("operation") == "compact"
-        tool = None
+        tools = []
+        commands = request["commands"]
+        require(isinstance(commands, list) and all(item in ("ok", "fail") for item in commands)
+                and bool(commands) == (operation == "prompt"), "invalid inspection sequence")
 
         def authorize():
             print(json.dumps(dict(kind="prepared", reservation=request["reservation"])), flush=True)
@@ -295,12 +298,13 @@ def managed(client, provider, archive, request):
             print(json.dumps(dict(kind="submitted", sha256=stamp, operation=operation)), flush=True)
 
         def started(checkpoint, observation):
-            nonlocal tool
-            require(tool is None and checkpoint and observation.call and observation.command == CHECK
+            require(len(tools) < len(commands) and checkpoint and observation.call and observation.command == CHECK
                     and not observation.finished, "unexpected offline tool")
             tool = digest([binding.record["pending"]["attempt"], observation.call])
+            require(tool not in tools and not gate.exists(), "repeated offline tool or unused gate")
+            tools.append(tool)
             print(json.dumps(dict(kind="tool", id=tool)), flush=True)
-            persist(gate, dict(mode=request["sandbox"], skills=request["skills"]))
+            persist(gate, dict(mode=request["sandbox"], skills=request["skills"], outcome=commands[len(tools)-1]))
 
         transcript = Recorder(binding)
         with worker(command, binding, env, skills=provider.skills) as session:
@@ -316,16 +320,16 @@ def managed(client, provider, archive, request):
                         session.cancel(transcript)
                 raise
         # The fixture lets only Pi ask twice for one compaction, and then waits for the second request.
-        expected = (["compact"], ["compact"] * 2) if operation == "compact" else (["first", "result"],)
+        expected = (["compact"], ["compact"] * 2) if operation == "compact" else (["first"] + ["result"] * len(commands),)
         require(provider.calls in expected and provider.stage == "idle" and not provider.unexpected,
                 "unexpected offline provider activity")
         if operation == "prompt":
-            require(tool and result.finished and result.command == CHECK
-                    and tool == digest([binding.record["last"]["attempt"], result.call]), "unmatched offline tool")
+            require(len(tools) == len(commands) and "fail" not in commands and result.finished and result.command == CHECK
+                    and tools[-1] == digest([binding.record["last"]["attempt"], result.call]), "unmatched offline tool")
         checkpoint = sha256(binding.path.read_bytes())
         # A lost final pipe write must never require a second delivery.
         persist(binding.path.with_suffix(".settled"), dict(reservation=request["reservation"], checkpoint=checkpoint))
-        print(json.dumps(dict(kind="completed", operation=operation, build=build, tool=tool,
+        print(json.dumps(dict(kind="completed", operation=operation, build=build, tools=tools,
                               reply=result.reply, compacted=result.compacted, checkpoint=checkpoint,
                               transcriptGap=transcript.gap)), flush=True)
 

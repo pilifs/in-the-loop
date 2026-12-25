@@ -3,6 +3,8 @@
 Only Claude Code, Codex and Antigravity are available for queue dispatch. The
 OpenCode and Pi workers use a local fixture provider. They have no live
 billing profiles and cannot replace a missing client in an existing binding.
+The [terminal recording proposal](../../docs/opencode-pi-terminal-recording.md)
+describes a separate decision. No terminal recorder is installed by these workers.
 
 ## Run an isolated worker
 
@@ -74,9 +76,16 @@ Repeat the selected skills and mode on every turn and compaction. A changed
 selection or an older binding without the current policy cannot resume.
 Keep the original binding intact. Use a new UUID for a separate experiment.
 
-The local model always requests one fixed inspection command. The launcher
-checks the mounts before starting the client. The command checks access
-again from the client shell and returns only the `CLAUDE.md` digest.
+The local model requests the same fixed inspection command once by default.
+For several sequential commands add `--offline-commands ok,ok` to `run`.
+Use `--offline-commands ok,fail` in a disposable session to make the second
+command exit with status 17. Only `ok` and `fail` are accepted. They select
+the outcomes of the inspections and cannot supply shell text. Each command
+waits for its own running checkpoint before consuming a one-use gate.
+The launcher checks the mounts before starting the client. The command checks
+access again from the client shell and prints the `CLAUDE.md` digest plus a
+fixed diagnostic on a requested failure. Each result appears in order in
+`tool_results`. A failed inspection leaves the session pending.
 [Permission tests](../../llm-dlc/tools/test_offline_policy.py) exercise the
 same mounts with a pseudo-terminal and no client process.
 
@@ -93,7 +102,7 @@ build, instructions and native history under lock.
 
 ### Check a private transcript
 
-The offline adapter saves a checkpoint while the fixed command is running,
+The offline adapter saves a checkpoint while each fixed command is running,
 before letting it finish. It saves another after the answer settles. A
 manual compaction adds one checkpoint. In the three-command example above,
 the first and fourth checkpoints are partial, the third is the compaction,
@@ -188,6 +197,39 @@ It cannot stand in for a successful result or authorize a second attempt.
 If the client disappears before a matching snapshot can be verified, the
 last running checkpoint is still partial. For a failed request with no new
 records, name an earlier checkpoint with `--cut`.
+
+### Import worker history into ITL
+
+Use the worker binding and a recorded ITL invocation. The invocation
+identifies the recording in its ITL session. This offline declaration
+does not identify who made a commit or submitted a job.
+
+```sh
+set -o pipefail
+python3 "$adapter" transcript --client "$client" --session "$session" --stream |
+  itl events "import-$client" "$invocation" --checkpoints
+itl show "$invocation" --tools --json
+```
+
+The export verifies the saved prefixes before printing anything. Use
+`--cut N` to select the last verified prefix of an interrupted run.
+Each request appears once through that checkpoint. A running command has
+no invented finish. The stream contains a checkpoint digest, request
+boundaries, numeric usage, tool ordinals and outcomes. It omits native IDs,
+text and tool arguments. A missing or changed record stops the import.
+Repeat with the same bytes to check a recording after a restart. No client
+program or archive is needed.
+
+By default an export starts at the beginning of the conversation. One ITL history
+records each turn for a single invocation and refuses it for a second one,
+so that its tokens and tools never count twice. For a conversation that goes on, use a new
+invocation for each turn and add `--last-turn` to the export. Import a turn
+that is still running only if it will not continue. Its finished form is
+refused afterwards. The digest that names a turn comes from random IDs and
+reveals neither.
+
+For saved command-line output, use the [native JSON stream import](../../engine/cli/README.md#read-saved-opencode-and-pi-streams).
+Pi RPC replies and raw session files do not have that format.
 
 ### Usage and cost
 
@@ -343,8 +385,8 @@ completion advances the checkpoint. Replaying evidence never sends a prompt.
   of the prompt. A retry can follow `agent_end`, so wait for settlement.
 
 Run `python3 llm-dlc/tools/test_client_continuity.py` to replay synthetic
-records without either executable. The checks deliberately cover one prompt
-at a time with at most one shell call. They assume a private store and an
+records without either executable. The checks cover one prompt at a time,
+with sequential shell calls in managed offline workers. They assume a private store and an
 exclusive worker. Interactive sessions, children and concurrent writers need
 separate attribution before dispatch can open.
 

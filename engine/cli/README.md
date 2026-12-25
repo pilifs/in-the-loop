@@ -625,7 +625,8 @@ Use `itl run --tools FORMAT -- PROGRAM ...` to follow one JSON stream from
 a command you trust. The child sees a pipe for stdout. ITL forwards those
 bytes to your terminal or the next program as they arrive. **That output
 can contain private text.** The recorder reads it in memory and saves only
-a digest, positions, tool categories, links and reported outcomes. Plain
+a digest, positions, tool categories, links, reported outcomes and
+[OpenCode and Pi token counts](#read-saved-opencode-and-pi-streams). Plain
 `itl run` leaves stdout alone.
 
 Try a fixture in an ordinary Git checkout. It needs no agent or network.
@@ -672,6 +673,56 @@ stderr for the reason. The wrapper keeps the child's exit or signal and
 any successful output fingerprint. If you have a separate authorized
 recording, import it against the same invocation. It appears as a declared
 import and the earlier failure remains visible. Importing a recording never launches the agent.
+
+## Read saved OpenCode and Pi streams
+
+Use the invocation ID from the original recording. These commands need
+only the saved JSON lines and a local ITL history.
+
+```sh
+itl events import-opencode INVOCATION < authorized-opencode.jsonl
+itl events import-pi INVOCATION < authorized-pi.jsonl
+itl show INVOCATION --tools --json
+```
+
+Each invocation admits one format and one immutable byte stream. Repeating
+the import matches the first recording, even after restart. A changed byte
+or a conflicting format refuses the import. For a saved stream relayed
+through `itl run --tools opencode -- cat FILE` or `--tools pi`, the original
+stdout observation keeps its basis. The relay passes through private text.
+Use import when only metadata should reach the terminal. Neither path
+installs a recorder or enables live dispatch.
+
+For [verified offline worker checkpoints](../../factory/clients/README.md#import-worker-history-into-itl),
+use `--checkpoints` after the invocation ID and supply the output of
+`agent_client.py transcript --stream`. This mode checks the client,
+payload digest, turn count and tool pairs before appending. One recording
+can include several prompts and manual compactions. Each worker turn belongs
+to one invocation. A second one that contains it is refused.
+
+* OpenCode 2.6.7 `run --format json` emits the tool at completion. A
+  `tool_use` gives a finish without a recorded start. A nonzero shell exit
+  is a tool failure. An error event can fail or cancel the turn. A final
+  model step by itself leaves the turn outcome unknown. The recorded process
+  exit remains separate. Only step counters are present. Automatic summaries,
+  titles and child work can make the session total larger.
+* Pi 1.11 `--mode json` starts with one v3 session header. Each settlement
+  ends a logical prompt. Model turns and automatic retries stay together.
+  A final assistant error still counts as failure when the agent settles.
+  A compaction before a prompt counts toward that prompt. A missing
+  settlement leaves the outcome unknown. A long `agent_end` that repeats
+  the messages can exceed the 2 MiB line limit even when every individual
+  message fits. The importer refuses that stream. RPC and saved session
+  trees have different boundaries and are refused here.
+
+The existing stream limits apply. Native IDs, arguments, outputs, diagnostic
+text and reasoning stay out of the event log. Lookup is by ITL session or
+invocation. The association is declared and supplies no commit attribution.
+Use `show --tools` for token counts or add `--json` for known subtotals and
+client-reported amounts. Output includes reasoning, cache reads and writes
+are separate from fresh input, and missing counts stay unknown. OpenCode
+does not distinguish billed amounts from estimates. Pi can identify a
+provider amount explicitly.
 
 ## Follow the tools in a Codex turn
 

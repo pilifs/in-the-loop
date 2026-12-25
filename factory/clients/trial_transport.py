@@ -227,11 +227,12 @@ class Pi:
                     continue
                 self.events.append(row)
                 if kind == "tool_execution_start":
-                    require((capture or on_tool) and not self.cut, "unexpected shell call")
+                    require(on_tool or (capture and not self.cut), "unexpected shell call")
                     live = self.request("get_entries")
-                    self.cut, observation = self.snapshot(pending, live)
+                    self.cut, observation = self.snapshot(pending, live, self.cut)
+                    require(observation.call == row["toolCallId"] and not observation.finished, "missed Pi shell")
                     if transcript:
-                        transcript(self.cut, live, active=True)
+                        transcript(self.cut, live, active=True, call=observation.call)
                     (capture or on_tool)(self.cut, observation)
                 if kind == "agent_settled":
                     require(capture or acknowledged, "missing Pi acknowledgement")
@@ -437,11 +438,12 @@ class OpenCode:
         while time.monotonic() < deadline:
             snapshot = self.snapshot(native, deadline=deadline)
             checkpoint, observed = self.observe(snapshot, transcript)
-            if observed.call and not self.cut:
-                require((capture or on_tool) and not observed.finished, "unexpected or missed OpenCode shell")
+            if observed.call and (not self.cut or observed.call != self.cut["call"]):
+                require((on_tool or (capture and not self.cut)) and not observed.finished,
+                        "unexpected or missed OpenCode shell")
                 self.cut = checkpoint
                 if transcript:
-                    transcript(checkpoint, snapshot["messages"], active=True)
+                    transcript(checkpoint, snapshot["messages"], active=True, call=observed.call)
                 (capture or on_tool)(checkpoint, observed)
             if observed.reply or observed.compacted:
                 if capture:

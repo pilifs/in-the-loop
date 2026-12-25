@@ -415,6 +415,54 @@
       "log_sha256": "057038e24748a8faf7597b647617c8ffe97c75a82a66ec2c3bdb94b94142e7f6"
     },
     {
+      "change_id": "mzorrlrzlmzrqxmpmyulmlnuwtuklvuv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Import OpenCode and Pi JSON streams through the ITL event store",
+      "body": "Use the same immutable invocation slot for declared recordings and observed stdout. Keep native IDs, text, tool inputs and outputs out of the journal. Match Pi results within a model turn, count authoritative usage only and display distinct prompt settlements. Preserve finish-only OpenCode tools and unknown outcomes.\n\nThe two Rust parser tests and a targeted CLI test covered retries, invalid input, parallel calls, repeated imports, offline snapshots and private fields. Changed Python run 1e8003d42daa4f2b9b60685908441e01 passed 50 tests and 192 replays. Lint and guide links passed. No full Rust targets, slow suites, real programs or installs.",
+      "log_sha256": "6fd2f8802d1cb652df764715da18e41a4aeac3cfee2d283e5a688ec33c9194f7"
+    },
+    {
+      "change_id": "xvkluyqrswnkssrryvwklnswtktunlpn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Import verified offline checkpoints as ITL turns",
+      "body": "Add an explicit metadata stream for saved worker records. Verify each attempt boundary, omit overlapping snapshots and import all turns and tool pairs through the same bounded invocation slot as native streams. Keep ordinary JSON mode distinct from RPC and worker histories.\n\nThe saved runs reproduced 14000 and 700 tokens for OpenCode, 16000 and 800 for Pi and 8000 and 400 for the last verified interrupted Pi prefix. Fresh CLI processes matched prior imports and offline snapshots. Three Rust parser tests and 1757 changed Python tests with 192 replays passed in run bf170905ec234345a97ba4dc0695a210 and separate targeted Cargo checks. No full Rust targets, real clients, installation or slow suite.",
+      "log_sha256": "aa58d054769762bb90775158efa5b2a0698b2ec7b671933428ad7a82f2564736"
+    },
+    {
+      "change_id": "ylmuzzuroslmtkrvkouqqvpuzyvpupnv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Count Pi compaction before a resumed prompt",
+      "body": "Use the review finding about usage outside an active Pi turn. Associate preparation with the next request so settled totals stay fixed. Keep and document the existing per-line bound on repeated messages.\n\nFour Rust parser tests, 28 changed Python tests, 192 replays, lint and guide checks passed. Python run d210cf37c3d04f1c9cb59c92bb11264f. No whole Rust suites or real client runs.",
+      "log_sha256": "84bc08c77b84257305a4bf7c3c4ea3df890914b742676bf1ccd0b7038c61fbd1"
+    },
+    {
+      "change_id": "zltmzknxytsvwqlpwpwywoutmzrlpuzr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep sequential commands and failed results in one offline turn",
+      "body": "Authorize the same fixed inspection separately for each verified OpenCode or Pi call. Keep a running prefix per call, preserve each result, and reject an unmatched or reused call. Allow an explicit ok,fail inspection sequence in the offline fixture. The original one-job continuity check remains strict.\n\nBoth scripted clients completed two commands, resumed and recorded a failed second command through six checkpoints. Quick run 7e4f866ceab2436d87074ec0cc74aca6 passed 1729 tests and 192 replays. The new tests checked independent restore, redaction and cumulative usage. Lint and guide checks passed. No real clients, slow suites or installs.",
+      "log_sha256": "6d3499c36d308364ffc2b582940bdb62a31f9882b1d75bbea82968b0e017995e"
+    },
+    {
+      "change_id": "pqlzvnmmyyvrtoulyolwnxltrsoytrrt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Describe the decision on ordinary terminal recording",
+      "body": "Describe consent, per-profile settings, worktree isolation and opt-out for a future OpenCode plugin and Pi extension. Keep installation, configuration changes and implementation outside the offline work.\n\nAll 192 guides passed the link check. Run 664b3fea6a87404ba0d456bcfbba1ca1 passed 28 quick tests and 192 replays. No client was started or installed.",
+      "log_sha256": "44466dc7bc6ded3b7eacaf9caf0212302df8a005b5ead51e8f3dc438ca184fe6"
+    },
+    {
+      "change_id": "qxvlsqtrpmyutwrtoyvrkzsxkkyqtsxz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge worker turn deduplication with sequential command capture",
+      "body": "Integrate the reviewed checkpoint import and its one-turn export. Refuse overlapping imports in another invocation. Keep the common stream limits and count preparation toward the next prompt. Preserve successful OpenCode exit codes on new recordings without changing old prefixes. Clarify recorder permissions and emergency opt-out in the decision note.\n\nCompared the resolved files with the tested patch. Four Rust parser checks passed. Verified repeated imports, refusal of overlapping exports and offline reads of all three saved runs. Merge run e22aad1e983c489db7d41644f7cd4dad passed 1705 Python tests and 192 replays. Test lint and guide checks passed. No real clients, full Rust targets, slow suite or installation.",
+      "log_sha256": "9d4aed369a54eaad82231ac481b9db3de178e20b0d3503f551485e74dea7b048"
+    },
+    {
       "change_id": "lsytmzyxnqzmlzlpprxszyymzmouztvs",
       "commit_id": null,
       "immutable": false,
@@ -476,6 +524,15 @@
       "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
       "generation": 1
     },
+    "44466dc7bc6ded3b7eacaf9caf0212302df8a005b5ead51e8f3dc438ca184fe6": {
+      "bytes": 16376103,
+      "lines": 9940,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "df6b0ab9bed3bdb22f481cf9afbc27e5b023fdb4094ac5e4d71ff2e70c6a020a",
+      "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
+      "generation": 1
+    },
     "4db9483084dd7299b580cee1142cacdb0a8d34591a07492ba5fc8658a97d179a": {
       "bytes": 8746382,
       "lines": 5843,
@@ -521,12 +578,30 @@
       "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
       "generation": 1
     },
+    "6d3499c36d308364ffc2b582940bdb62a31f9882b1d75bbea82968b0e017995e": {
+      "bytes": 16244333,
+      "lines": 9859,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "640c372e2c72f260162f1d206b8b55ca36f450fe117ecd9482bfbc7279e24278",
+      "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
+      "generation": 1
+    },
     "6fb98ad8cd475fdc1fff062b0c7ac1f973f42386ee7389c0dd32db7b0da16191": {
       "bytes": 11334946,
       "lines": 7400,
       "gzip_bytes": null,
       "url": null,
       "cutId": "df64a5f96b233c6e3c789c408fdef19c4fcc26522d65c900306600e22cbf9f30",
+      "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
+      "generation": 1
+    },
+    "6fd2f8802d1cb652df764715da18e41a4aeac3cfee2d283e5a688ec33c9194f7": {
+      "bytes": 15338680,
+      "lines": 9357,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "9f2c37a73301fb9f61b00c67b3432aa3b6d9621e05bd624a1e63175aed16eb83",
       "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
       "generation": 1
     },
@@ -566,6 +641,15 @@
       "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
       "generation": 1
     },
+    "84bc08c77b84257305a4bf7c3c4ea3df890914b742676bf1ccd0b7038c61fbd1": {
+      "bytes": 15877786,
+      "lines": 9648,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "47acb881fd6f3c69c6f3c08a378c3c134a7c0c64b8960fe7b0382b5d5f30e93e",
+      "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
+      "generation": 1
+    },
     "891463913808556d78ddcc5f43569b9882672e740ef8bb286ccb9d38e0118595": {
       "bytes": 4051349,
       "lines": 3360,
@@ -602,6 +686,15 @@
       "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
       "generation": 1
     },
+    "9d4aed369a54eaad82231ac481b9db3de178e20b0d3503f551485e74dea7b048": {
+      "bytes": 16937364,
+      "lines": 10310,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "a0f7e9f99720ba398f9e67b26dfca60fc04b7e7c029754a1b40c7a9f530a152f",
+      "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
+      "generation": 1
+    },
     "a3fa90a1dd6b1babcf7030fbce1cbbb1f22d1227e8f65364d5047cc5da94fe50": {
       "bytes": 7553790,
       "lines": 5281,
@@ -626,6 +719,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "fd3a67f263efd785ccf535324d45bd691981f8d00a3cbc512f4adb8c2f105801",
+      "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
+      "generation": 1
+    },
+    "aa58d054769762bb90775158efa5b2a0698b2ec7b671933428ad7a82f2564736": {
+      "bytes": 15614145,
+      "lines": 9520,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "7d248c87c5686c3576e2bdf0d14a4471762234059fa24792fd047220d450384c",
       "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
       "generation": 1
     },
@@ -683,6 +785,15 @@
       "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
       "generation": 1
     },
+    "e3928318e28f383c919ef2e37b207b7dd60998b7cca0b804e25d9d99a4d30ebb": {
+      "bytes": 17169066,
+      "lines": 10418,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "f93effcb3987ba449ab2ccb2f3381741fc9603ef7b52120ae0b7542f029e71b9",
+      "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
+      "generation": 1
+    },
     "f29bf00e7fc00f58814d6fb86e4602fd9fafad131b60b27d40ef24a2a2bac757": {
       "bytes": 9191362,
       "lines": 6070,
@@ -716,15 +827,6 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "ac3333a06ddf347ad7010cfc93efc9a8c06497f1bbdccb7e4c51ff583e2d794a",
-      "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
-      "generation": 1
-    },
-    "e3928318e28f383c919ef2e37b207b7dd60998b7cca0b804e25d9d99a4d30ebb": {
-      "url": null,
-      "bytes": 17169066,
-      "lines": 10418,
-      "gzip_bytes": null,
-      "cutId": "f93effcb3987ba449ab2ccb2f3381741fc9603ef7b52120ae0b7542f029e71b9",
       "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
       "generation": 1
     }

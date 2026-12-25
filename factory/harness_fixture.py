@@ -142,6 +142,9 @@ class Provider(BaseHTTPRequestHandler):
         base = dict(id="chatcmpl-" + stage, created=1800000000, model="local")
         # A lost tool step must not cancel out a duplicate final step in an accounting check.
         index = ("first", "result", "compact", "resume").index(stage) + 1
+        if stage == "result" and len(self.server.calls) > 2:
+            index = len(self.server.calls)
+            base["id"] += "-" + str(index)
         if stage == "compact" and len(self.server.calls) > 1 and self.server.calls[-2] == "compact":
             index += 1
         usage = dict(prompt_tokens=2000 + index, completion_tokens=100 + index, total_tokens=2100 + 2 * index)
@@ -165,7 +168,7 @@ class Provider(BaseHTTPRequestHandler):
 
 
 class WorkerProvider(Provider):
-    """One fixed inspection per prompt. An instruction digest is the tool's whole output."""
+    """One or more separately gated inspections. Never accept a command from a prompt."""
     def do_POST(self):
         try:
             super().do_POST()
@@ -187,9 +190,15 @@ class WorkerProvider(Provider):
                 require(json.dumps(text)[1:-1] in context, "missing project instructions")
             if self.server.after_compact:
                 require(self.server.summary in context, "missing summary after compaction")
+        if stage == "result":
+            require(self.server.document in context, "wrong fixture tool result")
+        commands = self.server.request_data.get("commands") if stage in ("first", "result") else None
+        if stage == "first" or (stage == "result" and commands and len(self.server.calls) <= len(commands)):
+            self.server.stage = "result"
             name = "shell" if self.server.client == "opencode" else "bash"
             require(any(t["function"]["name"] == name for t in body["tools"]), "missing fixture tool")
-            call = dict(id="call_" + self.server.attempt, type="function",
+            suffix = "" if stage == "first" else "_" + str(len(self.server.calls))
+            call = dict(id="call_" + self.server.attempt + suffix, type="function",
                         function=dict(name=name, arguments=json.dumps(dict(command=CHECK))))
             return dict(tool_calls=[call]), "tool_calls"
         if stage == "compact":
@@ -208,8 +217,12 @@ def inspect_document():
     for _ in range(400):
         if (LAB / "inspect").is_file():
             access = json.loads((LAB / "inspect").read_bytes())
+            (LAB / "inspect").unlink()  # the next command must wait for its own checkpoint
             policy.check_mounts(TREE, access["mode"], policy.inventory(access["skills"]))
             print(sha256((TREE / "CLAUDE.md").read_bytes()))
+            if access["outcome"] == "fail":
+                print("Inspection failed as requested")
+                raise SystemExit(17)
             return
         time.sleep(.025)
     raise Problem("unconfirmed fixture tool")

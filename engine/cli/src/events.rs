@@ -1,8 +1,12 @@
 //! A source occurrence has one identity across retries, independent of
 //! arrival time and batch boundaries. Only producers interpret the data.
 mod agy;
+mod checkpoints;
 mod claude;
 mod codex;
+mod opencode;
+mod pi;
+mod usage;
 pub(crate) mod git;
 pub(crate) mod observations;
 pub(crate) mod hooks;
@@ -1069,6 +1073,18 @@ pub fn run(mut args: &[&str]) -> Result<()> {
     }
     if let ["import-agy", id] = args {
         return stream::Format::Agy.import(id.parse()?);
+    }
+    if let ["import-opencode", id] = args {
+        return stream::Format::OpenCode.import(id.parse()?);
+    }
+    if let ["import-opencode", id, "--checkpoints"] = args {
+        return stream::Format::OpenCodeWorker.import(id.parse()?);
+    }
+    if let ["import-pi", id, "--checkpoints"] = args {
+        return stream::Format::PiWorker.import(id.parse()?);
+    }
+    if let ["import-pi", id] = args {
+        return stream::Format::Pi.import(id.parse()?);
     }
     if let ["append", options @ ..] = args {
         let (stream, options) = match options { ["--stream", options @ ..] => (true, options), _ => (false, options) };

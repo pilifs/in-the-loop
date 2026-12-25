@@ -1,5 +1,5 @@
 //! Tool activity reported on stdout, declared by import or observed by the factory.
-use super::{agy, claude, codex, hooks, stream::status, Export};
+use super::{agy, claude, codex, hooks, opencode, pi, stream::status, usage::Usage, Export};
 use itl_local::Store;
 use itl_standard::{Id, Invocation, Outcome};
 use serde::Serialize;
@@ -39,6 +39,10 @@ struct Turn {
     #[serde(skip)]
     stdout: Option<Id>,
     outcome: Option<&'static str>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    usage: Option<Usage>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    operation: Option<&'static str>,
     result: Option<Id>,
     #[serde(skip_serializing_if = "Option::is_none")]
     init_line: Option<u64>,
@@ -56,10 +60,18 @@ struct Turn {
     open: HashMap<Id, usize>,
 }
 
+fn worker_operation(value: Option<&Value>) -> Option<&'static str> {
+    match value?.as_str()? {
+        "prompt" => Some("prompt"),
+        "compact" => Some("compact"),
+        _ => None,
+    }
+}
+
 impl Turn {
     // One stream root still owns every tool. Resolve each line against
     // explicit, nonoverlapping ranges, including turns with no tools.
-    fn claude_turns(&self, parts: &Value, lines: u64) -> Option<Vec<Self>> {
+    fn stream_turns(&self, parts: &Value, lines: u64) -> Option<Vec<Self>> {
         let parts = parts.as_array()?;
         if !(2..=itl_local::MAX_RECORDS).contains(&parts.len()) { return None; }
         let mut previous = 0;
@@ -76,6 +88,10 @@ impl Turn {
             Some(Self {
                 source: self.source, basis: self.basis, stdout: self.stdout, result: self.result,
                 init_line: Some(init), result_line: result,
+                usage: if self.source == claude::IMPORT { None } else {
+                    Some(serde_json::from_value(part.get("usage")?.clone()).ok()?)
+                },
+                operation: if self.source == claude::IMPORT { None } else { worker_operation(part.get("operation")) },
                 outcome: result.and_then(|_| status(part.get("outcome"))), ..Self::default()
             })
         }).collect()
@@ -86,7 +102,7 @@ impl Turn {
         let name = e.data.get("tool");
         let agy = || name.and_then(Value::as_str).and_then(agy::category);
         let name = match self.source {
-            claude::IMPORT => claude::tool(name),
+            claude::IMPORT | opencode::IMPORT | pi::IMPORT => claude::tool(name),
             AGY | agy::IMPORT => agy(),
             CODEX | codex::IMPORT => codex::tool(name),
             // The hook readers share one set of words.
@@ -101,7 +117,9 @@ impl Turn {
             call.finish = Some(row.id);
             call.finish_offset = Some(row.offset);
             call.status = status(e.data.get("status"));
-            if matches!(self.source, CODEX | codex::IMPORT) { call.exit = e.data.get("exit").and_then(Value::as_i64); }
+            if matches!(self.source, CODEX | codex::IMPORT | opencode::IMPORT) {
+                call.exit = e.data.get("exit").and_then(Value::as_i64);
+            }
             if let [_, start] = e.inputs.as_slice() {
                 if let Some(&i) = self.open.get(start) {
                     if self.calls[i].name == name {
@@ -159,6 +177,7 @@ impl Turns {
         if event.version != 1 { return; }
         let source = match event.source.as_str() {
             codex::IMPORT => codex::IMPORT, agy::IMPORT => agy::IMPORT, claude::IMPORT => claude::IMPORT,
+            opencode::IMPORT => opencode::IMPORT, pi::IMPORT => pi::IMPORT,
             CODEX => CODEX, AGY => AGY,
             _ => return if let Some(client) = row.hook(store) { self.hook(store, selected, row, client) },
         };
@@ -187,14 +206,21 @@ impl Turns {
                 if event.key != parent.to_string() || data.get("basis").and_then(Value::as_str) != Some(basis) { return; }
                 turn.basis = basis;
                 turn.outcome = status(data.get("outcome"));
+                if matches!(source, opencode::IMPORT | pi::IMPORT) {
+                    // Application events are untrusted. Only display typed numeric fields.
+                    turn.usage = data.get("usage").and_then(|u| serde_json::from_value(u.clone()).ok());
+                    if data.get("checkpoints") == Some(&Value::Bool(true)) {
+                        turn.operation = worker_operation(data.get("operation"));
+                    }
+                }
                 if source == agy::IMPORT {
                     turn.skipped_foreign = data.get("skippedForeignSteps").and_then(Value::as_u64).unwrap_or(0);
                 }
                 turn.result = Some(row.id);
-                if source == claude::IMPORT {
+                if matches!(source, claude::IMPORT | pi::IMPORT | opencode::IMPORT) {
                     if let Some(parts) = data.get("turns") {
                         let Some(lines) = data.get("lines").and_then(Value::as_u64) else { return };
-                        let Some(parts) = turn.claude_turns(parts, lines) else { return };
+                        let Some(parts) = turn.stream_turns(parts, lines) else { return };
                         let turns = self.turns.entry(parent).or_default();
                         self.owners.insert(row.id, (parent, turns.len(), Stage::Stream(parts.len())));
                         turns.extend(parts);
@@ -333,19 +359,29 @@ impl Turns {
         let earlier = if all || turns.iter().any(|turn| turn.basis != "hooks") { 0 } else { turns.len().saturating_sub(3) };
         if earlier > 0 { writeln!(out, "    {earlier} earlier turns  → itl show {invocation} --tools{suffix}")?; }
         for turn in &turns[earlier..] {
-            let client = ["agy", "Claude"].into_iter().find(|name| turn.source.contains(&name.to_lowercase())).unwrap_or("Codex");
+            let client = match turn.source {
+                opencode::IMPORT => "OpenCode", pi::IMPORT => "Pi",
+                s if s.contains("agy") => "agy", s if s.contains("claude") => "Claude", _ => "Codex",
+            };
             let agent = if turn.subagent { " subagent" } else { "" };
             let source = match turn.basis {
                 "client" => "client adapter", "stdout" => "observed stdout", "hooks" => "hooks", _ => "declared import",
             };
             let outcome = turn.outcome.unwrap_or("outcome unknown");
             write!(out, "    {client}{agent} turn ({source})  {outcome}  ·  tool entries {}", turn.calls.len())?;
+            if turn.operation == Some("compact") { write!(out, "  ·  compaction")?; }
             if turn.skipped_foreign != 0 {
                 write!(out, "  ·  other conversation tool updates skipped {}", turn.skipped_foreign)?;
             }
             if let Some(code) = turn.exit { write!(out, "  ·  child exit {code}")?; }
             if let Some(result) = turn.result { write!(out, "  → itl events inspect {result}{suffix}")?; }
             writeln!(out)?;
+            if let Some(u) = &turn.usage {
+                let show = |n: Option<u64>| n.map_or_else(|| "?".to_owned(), |n| n.to_string());
+                writeln!(out, "      tokens  input {}  output {}  cache read {}  cache write {}  reasoning {}",
+                         show(u.counts.input_tokens), show(u.counts.output_tokens), show(u.counts.cache_read_input_tokens),
+                         show(u.counts.cache_creation_input_tokens), show(u.counts.reasoning_output_tokens))?;
+            }
             if let Some(Interruption { stage, event: id }) = &turn.interruption {
                 writeln!(out, "      observation stopped at {stage} · client identity unconfirmed  → itl events inspect {id}{suffix}")?;
                 if turn.binding.is_none() && !turn.calls.is_empty() {
