@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T02:35:44.105Z",
-  "ended": "2026-12-24T23:58:41.434Z",
-  "duration_seconds": 76977,
+  "ended": "2026-12-25T00:01:13.255Z",
+  "duration_seconds": 77129,
   "stats": {
     "turns": 1,
-    "api_calls": 1650,
-    "tool_calls": 2097,
+    "api_calls": 1654,
+    "tool_calls": 2101,
     "tool_errors": 19,
     "compactions": 13,
     "peak_context_tokens": 566826,
     "usage": {
-      "input_tokens": 3308,
-      "output_tokens": 2921717,
-      "cache_read_input_tokens": 529487248,
-      "cache_creation_input_tokens": 7455140
+      "input_tokens": 3316,
+      "output_tokens": 2930408,
+      "cache_read_input_tokens": 530758915,
+      "cache_creation_input_tokens": 7472714
     }
   },
   "tools": {
-    "Bash": 2083,
+    "Bash": 2087,
     "TaskStop": 6,
     "ToolSearch": 4,
     "Read": 2,
@@ -225,24 +225,24 @@
     {
       "index": 13,
       "started": "2026-12-24T23:27:00.548Z",
-      "ended": "2026-12-24T23:58:41.434Z",
+      "ended": "2026-12-25T00:01:13.255Z",
       "turns": 0,
-      "api_calls": 69,
+      "api_calls": 73,
       "usage": {
-        "input_tokens": 138,
-        "output_tokens": 88077,
-        "cache_read_input_tokens": 13371033,
-        "cache_creation_input_tokens": 297945
+        "input_tokens": 146,
+        "output_tokens": 96768,
+        "cache_read_input_tokens": 14642700,
+        "cache_creation_input_tokens": 315519
       },
-      "peak_context_tokens": 312062
+      "peak_context_tokens": 329636
     }
   ],
   "log": {
-    "sha256": "d4c108a70276a34d297c28d21579aa5d6d0750235cd87a6d75c09105a218bf67",
-    "bytes": 18067713,
-    "lines": 13072,
+    "sha256": "b4a300b845cc62659082cf12aa90e5bbaeda32f31c99cbdf7609df2dbe24eba1",
+    "bytes": 18106409,
+    "lines": 13095,
     "gzip_bytes": null,
-    "cutId": "c0bc93eeafa47af41df807ba8bccd7cde3eaddc76846bb803ef0d04850a837c5",
+    "cutId": "e93758ca8ff11bab4f859442e50e9b4be054547d3a77d3cfb7a3223b938c948e",
     "generation": 1,
     "stream": "fe8142b2-3469-476f-8353-9df28d8b8125"
   },
@@ -543,6 +543,14 @@
       "summary": "Compare two versions of random methods beside a JVM",
       "body": "The random comparison edits each method in one small way with --pairs and asks the checker whether the two versions agree. A JVM tries both on every input, so it is known whether they ever differ. With a small --unwind the loops of every profile go past the bound.\n\nThe first pairs gave no wrong answer and five counterexamples that did not repeat. A call that both versions share is taken as one function, whose value is free where its inputs differ, so a counterexample can rest on a value that no run gives. The pair is now checked again with every call as written in the time that is left. Four pairs of the older fixtures, which had stayed open, are refuted that way.\n\nBoxes of any number work in a pair as they do in one version, and so do the hash maps and linked maps of the JDK image. The greatest Integer that a JVM caches is one unknown for the whole check, so both versions run under the same one. An input that fails under the usual limit of 127 is a counterexample now, so Integers compared with == are refuted at 128. A method reference boxes the numbers that it is given or returns, which left one in sixteen random claims about objects open.\n\n5,600 pairs on JDK 21 gave 5,175 decisions, 2,800 programs on JDK 25 and 3,600 with loops cut off after one to three rounds gave no wrong answer either. 131 of the registered rows come out as predicted. Nine deliberate faults in the new code are caught. The quick tests pass.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "d4c108a70276a34d297c28d21579aa5d6d0750235cd87a6d75c09105a218bf67"
+    },
+    {
+      "change_id": "pzwltqryoqsmkzzsksxzqqxqkxkxnwpv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue every row and 62,800 random programs (verification pending)",
+      "body": "The last official run used the checker of ff6cbae8c22d. Since then three rules that could give a wrong answer were corrected: a constant near the end of the int or long range, the class of a boolean[], and the order of a HashSet in the interpreter that confirms counterexamples. The 18 case jobs ask every registered row again on the checker of this commit. A3.6 on the parent is expected to stay open.\n\nEighteen more jobs compare that checker with a JVM on random programs with seeds that no build has seen: 3,000 for each of the 14 profiles, 12,400 pairs of versions, and 8,400 programs whose loops are cut off after two rounds. The record of the wrong answer that the official job random-plain found with the third rule is kept beside them.\n\nJobs:\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "b4a300b845cc62659082cf12aa90e5bbaeda32f31c99cbdf7609df2dbe24eba1"
     }
   ],
   "logs": {
@@ -876,6 +884,15 @@
       "lines": 13072,
       "gzip_bytes": null,
       "cutId": "c0bc93eeafa47af41df807ba8bccd7cde3eaddc76846bb803ef0d04850a837c5",
+      "stream": "fe8142b2-3469-476f-8353-9df28d8b8125",
+      "generation": 1
+    },
+    "b4a300b845cc62659082cf12aa90e5bbaeda32f31c99cbdf7609df2dbe24eba1": {
+      "url": null,
+      "bytes": 18106409,
+      "lines": 13095,
+      "gzip_bytes": null,
+      "cutId": "e93758ca8ff11bab4f859442e50e9b4be054547d3a77d3cfb7a3223b938c948e",
       "stream": "fe8142b2-3469-476f-8353-9df28d8b8125",
       "generation": 1
     }

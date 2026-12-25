@@ -1,0 +1,56 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261224-235943-proof-01-final-a6-payload-a26da028",
+  "title": "A6 payload · A NaN search without committing to a payload",
+  "description": "The registered obligations of the seven cases and the questions of registration.calendar.json again, on the same deployments, studies, bounds and time limits as the batch proof-01-corrected. The checker is the one of this commit. It corrects three rules that could give a wrong answer: one about a constant near the end of the int or long range, one about the class of a boolean[], and one about the order of a HashSet in the interpreter that confirms counterexamples. No registered row had reached the first, none reads what the second got wrong, and a JVM repeated every refutation. A3.6 on the parent is expected to stay open. An obligation left open is a result here. The step fails when a control gets an impossible verdict.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "jvmcontract:prove",
+      "jvmcontract:equivalence",
+      "public:jvm"
+    ]
+  },
+  "expected": "exits 0. summary.json gives one outcome for each obligation and side, and a first blocker for each that stays open",
+  "case": "A6",
+  "batch": {
+    "id": "proof-01-final",
+    "row": "A6-payload",
+    "work": "a26da0282d38f6e7ee7fea371718a64babd57b8a66dea00719f40d294d501bbc"
+  },
+  "submitted": {
+    "at": "2026-12-24T23:59:43+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "fa88a8bdb2887fd3e4466b8dd0396bc6cb4aedb9ab13c52fc4e65caf0177b4d0"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "1m",
+    "timeout": "60m",
+    "disk": "3G"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "measure",
+      "phase": "proof",
+      "run": "python3 verification/experiments/proof-01-arithmetic/measure.py A6 final --part payload --only A6.unordered,A6.addition,A6.classified,A6.n-finite,A6.open-kept,A6.open-canonical --no-table"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/proof-01-arithmetic/runs/final/A6-payload"
+  ]
+}
