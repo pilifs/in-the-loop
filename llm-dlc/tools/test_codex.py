@@ -218,11 +218,19 @@ class FindingAgain(unittest.TestCase):
 
         def replaced_meanwhile(path):
             cwd = read(path)
-            self.write("a", "/rep2")
+            self.write("b", "/rep2")
+            (self.day / "rollout-b.jsonl").replace(path)
             return cwd
-        path.touch()
-        with mock.patch.object(codex_rollout, "rollout_cwd", replaced_meanwhile):
-            codex_rollout.rollouts_in(Path("/repo"))
+
+        def grown_meanwhile(path):
+            cwd = read(path)
+            with path.open("a") as file:
+                file.write("{}\n")
+            return cwd
+        for meanwhile, now in ((grown_meanwhile, [path]), (replaced_meanwhile, [])):
+            path.touch()
+            with mock.patch.object(codex_rollout, "rollout_cwd", meanwhile):
+                self.assertEqual(codex_rollout.rollouts_in(Path("/repo")), now)
         self.assertEqual((self.found(), self.found("/rep2")), ([], ["a"]))
 
     def test_a_first_line_of_another_kind_hides_no_neighbor_and_an_unchanged_one_is_read_once(self):

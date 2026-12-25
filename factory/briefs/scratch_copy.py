@@ -26,6 +26,7 @@ import stat
 import subprocess
 import sys
 import time
+import uuid
 
 from factory.base.problem import Problem
 from factory.briefs import conductor, scratch_newer
@@ -253,7 +254,7 @@ def restore(run, target: Path, copy: str | None = None) -> dict:
         raise Problem((f"{len(found)} copies of the run {run.name} begin like that" if found else f"the run {run.name} has no such copy of its scratch")
                       + f". `single_run.py scratch {run.name}` lists them with their whole names")
     copy, = found
-    index, before = f"restore-{os.getpid()}", os.umask(0o077)
+    index, before = f"restore-{uuid.uuid4().hex}", os.umask(0o077)
     try:
         target.mkdir(parents=True, exist_ok=True)
         if any(target.iterdir()):

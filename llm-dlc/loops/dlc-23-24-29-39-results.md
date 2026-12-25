@@ -45,7 +45,7 @@ read from, and never remembers a failure.
 | Half a first line, then the whole one | not found | found |
 | Unreadable for a moment | not found | found |
 | Replaced by a log of another checkout, as long as before | still under the first checkout | under the second |
-| Replaced while it was read | the same | right at the next look |
+| Replaced while it was read | still under the first checkout | left out of that look, right at the next one |
 | First line is a list, a number, or names a number as the folder | `AttributeError`, no session found at all | skipped, all others found |
 
 An unchanged log is still opened only once. A log that has grown is opened again, for its first line only.

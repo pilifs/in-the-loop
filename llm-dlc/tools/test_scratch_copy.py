@@ -147,6 +147,8 @@ class Scratch(unittest.TestCase):
             if args[0] == "checkout-index":
                 raise scratch_copy.GitError("no space", b"")
             return real(store, *args, **more)
+        other = self.base / "store" / f"restore-{os.getpid()}"
+        other.write_text("another restore's")
         file = Path(self.back()["to"]) / "work"
         self.assertEqual((os.umask(0o022), file.stat().st_mode & 0o077, file.parent.stat().st_mode & 0o077), (0o022, 0, 0))
         for name, broken in (("not empty", contextlib.nullcontext()), ("no space", mock.patch.object(scratch_copy.Store, "git", git)),
@@ -154,7 +156,7 @@ class Scratch(unittest.TestCase):
             with self.subTest(name), broken, self.assertRaisesRegex((scratch_copy.Problem, OSError), name):
                 scratch_copy.restore(self.run_, self.base / ("back-None" if name == "not empty" else name))
             self.assertEqual(os.umask(0o022), 0o022)
-            self.assertEqual(list((self.base / "store").glob("restore-*")), [])
+            self.assertEqual(list((self.base / "store").glob("restore-*")), [other], "it leaves nothing behind and takes nothing else away")
 
     def test_two_copies_never_overlap(self):
         self.store()

@@ -90,8 +90,10 @@ def rollouts_in(repo: Path) -> list[Path]:
         state = _state(p)
         known, cwd = _CWD.get(str(p), (None, None))
         if state is None or state != known:
-            cwd = rollout_cwd(p)
-            if cwd and state and state == _state(p):  # the file stayed the same while it was read
+            cwd, after = rollout_cwd(p), _state(p)
+            if state is None or after is None or after[:2] != state[:2]:
+                continue  # gone or replaced while it was read: the next look finds what is there then
+            if cwd and after == state:
                 _CWD[str(p)] = state, cwd
         if cwd and (cwd == root or cwd.startswith(root + "/")):
             found.append(p)
