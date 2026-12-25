@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:55:45.394Z",
-  "ended": "2026-12-25T02:04:44.655Z",
-  "duration_seconds": 151739,
+  "ended": "2026-12-25T02:06:30.315Z",
+  "duration_seconds": 151845,
   "stats": {
     "turns": 42,
-    "api_calls": 1123,
-    "tool_calls": 1605,
+    "api_calls": 1129,
+    "tool_calls": 1611,
     "tool_errors": 16,
     "compactions": 12,
     "peak_context_tokens": 566512,
     "usage": {
-      "input_tokens": 2348,
-      "output_tokens": 2051451,
-      "cache_read_input_tokens": 383692513,
-      "cache_creation_input_tokens": 6191538
+      "input_tokens": 2360,
+      "output_tokens": 2056490,
+      "cache_read_input_tokens": 385264956,
+      "cache_creation_input_tokens": 6198964
     }
   },
   "tools": {
-    "Bash": 1533,
+    "Bash": 1539,
     "SendMessage": 17,
     "Agent": 14,
     "Write": 12,
@@ -225,24 +225,24 @@
     {
       "index": 12,
       "started": "2026-12-25T01:55:29.151Z",
-      "ended": "2026-12-25T02:04:44.655Z",
+      "ended": "2026-12-25T02:06:30.315Z",
       "turns": 3,
-      "api_calls": 28,
+      "api_calls": 34,
       "usage": {
-        "input_tokens": 58,
-        "output_tokens": 34279,
-        "cache_read_input_tokens": 4693485,
-        "cache_creation_input_tokens": 237049
+        "input_tokens": 70,
+        "output_tokens": 39318,
+        "cache_read_input_tokens": 6265928,
+        "cache_creation_input_tokens": 244475
       },
-      "peak_context_tokens": 258600
+      "peak_context_tokens": 266026
     }
   ],
   "log": {
-    "sha256": "048420be3d7a36b36e845e4188f389d22d02cc2ed0e28729f6d7df7d69c62cef",
-    "bytes": 15261452,
-    "lines": 12586,
+    "sha256": "765387b6ae32bb0a6f3bb9a5b201f0039629f39fef882ec443fc7d3c6cddd7c1",
+    "bytes": 15293249,
+    "lines": 12629,
     "gzip_bytes": null,
-    "cutId": "3a8dd7949bce28c5ce18a3d17d13e91a1deb3ea750f8fa0a9b5a5db5cd6f942b",
+    "cutId": "8d0f7c573681475f92144dbb8652440d727e12891ec01431a9a6a19242ff2160",
     "generation": 1,
     "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420"
   },
@@ -1366,6 +1366,14 @@
       "summary": "Judge S10.5 and bring VF-113 and VF-134 up to date",
       "body": "Seven reviews of the backlog pilot can be published now (VF-134). They were frozen, prepared and rendered again on the line 1244d48c3109, in a scratch folder. S10 of Commons Lang #1758 brings one new result into the list of findings, a remaining defect. The first review of that pull request observed the same two results and they were judged harmless, so the case now holds the same judgment. After the publication nothing is left to judge there.\n\nVF-113 still said that 61 claims wait to be classified. In fact 138 of 139 results are judged since 2026-12-24, among them 56 of the 57 claims whose two revisions differ. The 139 'to-classify' in the summary of review_candidates.py say what was known before the judgments. The last open result, RC-f9513f7408, is the decoder that our own Example 341 gets wrong on purpose. Its decision is prepared outside the repository and waits for the integration writer.\n\nVerified: a scratch copy with the seven reviews published, the judgment recorded and the prepared decision applied lists 140 results and none to judge. Quick tests, replays and guide links pass. No slower tests were run, by the user's decision.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "048420be3d7a36b36e845e4188f389d22d02cc2ed0e28729f6d7df7d69c62cef"
+    },
+    {
+      "change_id": "xpxuyomwonsxywsuomxxsmuryomyvzkz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Say where the 35 reports for the user come from",
+      "body": "VF-113 read as if all 35 things the user can file came from its 138 judged results. 23 do. The other 12 were noticed beside the claims. VF-134 now says only what the seven publications add. Both points came from the review by in-r.\n\nVerified: counted again from factory upstream --json. Quick tests, replays and guide links pass. No slower tests were run, by the user's decision.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "765387b6ae32bb0a6f3bb9a5b201f0039629f39fef882ec443fc7d3c6cddd7c1"
     }
   ],
   "logs": {
@@ -2275,6 +2283,15 @@
       "lines": 12586,
       "gzip_bytes": null,
       "cutId": "3a8dd7949bce28c5ce18a3d17d13e91a1deb3ea750f8fa0a9b5a5db5cd6f942b",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "765387b6ae32bb0a6f3bb9a5b201f0039629f39fef882ec443fc7d3c6cddd7c1": {
+      "url": null,
+      "bytes": 15293249,
+      "lines": 12629,
+      "gzip_bytes": null,
+      "cutId": "8d0f7c573681475f92144dbb8652440d727e12891ec01431a9a6a19242ff2160",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     }
