@@ -1524,6 +1524,14 @@
       "summary": "Let the test wrapper look a program up behind the guards",
       "body": "test_costs.py watch starts one test's command and gives it an environment with the guards for live clients. The command's own name was still looked up on the wrapper's PATH, because posix_spawnp uses the parent's. With made-up clients, watch -- agy started the program behind the guard. The name is now looked up on the guarded PATH. A path given in full starts as before.\n\nThe check that every live client has a guard now also asks for a file, since a folder counts as executable. Both came from the review of the previous commit. Quick tests and replays passed. The five tests of the wrapper and the guards ran by name, no other slower test did.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "155cf494ae6310ad162c485cda1a464c06ddbd8e6e21255018011e47875d0f5d"
+    },
+    {
+      "change_id": "zuxrusxmzyztrxzwzvnssrqrmskmprxl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Show the time left when the list of upcoming work is read",
+      "body": "writer upcoming reads a snapshot that can be up to two minutes old. A lease or retry was counted from the moment of the snapshot, so 20 seconds later it still said in 30s, also in a stale list. A long reason cut the number off.\n\nThe time now counts from the moment of reading, one moment for all rows. A stale list shows none and still says to verify before acting. The reason is shortened before the time is. The snapshot, the JSON answer, the exit status and the refresh are unchanged.\n\nTwo new tests fail against the earlier code. Quick tests and replays passed. The second new test takes 0.3 s and ran by name, no other slower test did. Details are in llm-dlc/loops/dlc-08-writer-deadlines-results.md.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "155cf494ae6310ad162c485cda1a464c06ddbd8e6e21255018011e47875d0f5d"
     }
   ],
   "logs": {

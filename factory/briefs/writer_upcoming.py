@@ -631,18 +631,19 @@ def human(doc, *, inspect=False):
         for row in doc["items"]:
             lines.append(json.dumps(row, indent=2, sort_keys=True))
     else:
+        read_at = doc["observedAt"] + doc["ageSeconds"]    # one moment for all rows, to the second
         for row in doc["items"]:
             shown = (row.get("case") or row.get("brief") or row.get("job") or row.get("consumer") or row["id"])
-            reason = row["reason"]
+            reason, left = row["reason"], ""
             if row.get("batchCounts"):
                 reason += " · " + ", ".join(f"{n} {s}" for s, n in row["batchCounts"].items())
             elif row.get("dependency"):
                 reason += " · " + row["dependency"]
             elif row.get("nextStep"):
                 reason += " · " + row["nextStep"]
-            elif row.get("dueAt") and row["dueAt"] > doc["observedAt"]:
-                reason += f" · in {int(row['dueAt'] - doc['observedAt'])}s"
-            lines.append(f"{row['key']}  {row['owner'][:12]:12}  {row['state'][:10]:10}  {shown[:27]:27}  {reason[:55]}")
+            elif doc["state"] != "stale" and (row.get("dueAt") or 0) > read_at:    # a stale list promises nothing
+                left = f" · in {max(1, round(row['dueAt'] - read_at))}s"
+            lines.append(f"{row['key']}  {row['owner'][:12]:12}  {row['state'][:10]:10}  {shown[:27]:27}  {reason[:55 - len(left)]}{left}")
         if not doc["items"]:
             lines.append("No matching rows in this snapshot.")
         if omitted := [f"{k} {n}" for k, n in doc["omitted"].items() if n]:
