@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2026-12-25T19:29:48.161Z",
-  "duration_seconds": 214382,
+  "ended": "2026-12-25T19:31:23.824Z",
+  "duration_seconds": 214478,
   "stats": {
     "turns": 72,
-    "api_calls": 1302,
-    "tool_calls": 1780,
+    "api_calls": 1305,
+    "tool_calls": 1784,
     "tool_errors": 28,
     "compactions": 12,
     "peak_context_tokens": 567004,
     "usage": {
-      "input_tokens": 2740,
-      "output_tokens": 2019402,
-      "cache_read_input_tokens": 419651748,
-      "cache_creation_input_tokens": 7137209
+      "input_tokens": 2746,
+      "output_tokens": 2029339,
+      "cache_read_input_tokens": 420503955,
+      "cache_creation_input_tokens": 7148505
     }
   },
   "tools": {
-    "Bash": 1741,
+    "Bash": 1745,
     "TaskStop": 14,
     "ToolSearch": 10,
     "Skill": 4,
@@ -217,24 +217,24 @@
     {
       "index": 12,
       "started": "2026-12-25T18:39:51.795Z",
-      "ended": "2026-12-25T19:29:48.161Z",
+      "ended": "2026-12-25T19:31:23.824Z",
       "turns": 5,
-      "api_calls": 41,
+      "api_calls": 44,
       "usage": {
-        "input_tokens": 88,
-        "output_tokens": 59117,
-        "cache_read_input_tokens": 7816262,
-        "cache_creation_input_tokens": 258525
+        "input_tokens": 94,
+        "output_tokens": 69054,
+        "cache_read_input_tokens": 8668469,
+        "cache_creation_input_tokens": 269821
       },
-      "peak_context_tokens": 280078
+      "peak_context_tokens": 291372
     }
   ],
   "log": {
-    "sha256": "ba40dd6efd6e909593b6c0749cbaf95f77879cb6db7805ce2688a9bf9355853b",
-    "bytes": 15212365,
-    "lines": 14022,
+    "sha256": "5ef6e3d1899c2d36879fc8e8ec37a1fdbfb75000ef3a4382e8b45d93a12388a2",
+    "bytes": 15246114,
+    "lines": 14048,
     "gzip_bytes": null,
-    "cutId": "fac45debcf74b59af8e9e1580ab016fcfa1df09fe60773dec8e060970fb0793f",
+    "cutId": "71f5e9ec95471c929f292ed65f3825fb29727978b8f5464bb269ac1aabaaa152",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -1167,6 +1167,14 @@
       "summary": "Show overdue stops and failed scratch copies in run show",
       "body": "`python3 factory run show NAME` had the facts about a stop and about the copies of a run's scratch, but its text was the same with and without them. It now says that a stop was asked, whether the agent was told, whether its turn is over, and clearly when the stop is overdue. For the scratch it tells a failed copy, one that couldn't be compared with the last commit, and newer work apart. It says so when that work is from an earlier copy than the last one.\n\nOnly short labels and counts are shown. Reasons, folder names and paths stay in the data, which is unchanged like the exit code. A run without a stop, whose copy holds no newer work, reads as before.\n\nVerified with made-up rows and with a made-up run read through the real state, which has a private word in every reason. The new tests fail on the old code. 1,769 quick tests and 197 replays pass in run 00eccaa639c04570a54b5a41517870d8. The slower tests that the selection left out haven't been judged.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "ba40dd6efd6e909593b6c0749cbaf95f77879cb6db7805ce2688a9bf9355853b"
+    },
+    {
+      "change_id": "lymywmzxqtsmprppzuupvklrqlzvlzxt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Repeat nothing but times in the stop line of run show",
+      "body": "The line about a stop repeated whatever stood in place of a time in a damaged record, and it needed every field. It now shows a time only if it is one, and says so if it isn't known whether the agent was told. la-r found it.\n\nVerified with made-up records. The quick tests pass in run 3535a3a6615d40498eacb2afbb191831.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "5ef6e3d1899c2d36879fc8e8ec37a1fdbfb75000ef3a4382e8b45d93a12388a2"
     }
   ],
   "logs": {
@@ -2094,6 +2102,15 @@
       "lines": 14022,
       "gzip_bytes": null,
       "cutId": "fac45debcf74b59af8e9e1580ab016fcfa1df09fe60773dec8e060970fb0793f",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "5ef6e3d1899c2d36879fc8e8ec37a1fdbfb75000ef3a4382e8b45d93a12388a2": {
+      "url": null,
+      "bytes": 15246114,
+      "lines": 14048,
+      "gzip_bytes": null,
+      "cutId": "71f5e9ec95471c929f292ed65f3825fb29727978b8f5464bb269ac1aabaaa152",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }

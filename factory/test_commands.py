@@ -184,6 +184,9 @@ class Runs(unittest.TestCase):
                 ("was not told", "over", False, "stop, asked 2 Jan 2020: the agent was not told, its turn is over"),
                 ("has ended its turn", "over", False, "stop, asked 2 Jan 2020: the agent has ended its turn")):
             self.assertEqual(self.more(stop={"asked": LONG, "agent": agent, "turn": turn, **({"late": True} if late else {})}), [said])
+        # A damaged record: what isn't a time is not repeated, and what is missing is not guessed.
+        self.assertEqual(self.more(stop={"asked": "SECRET", "agent": "was told at SECRET", "turn": "over"}), ["stop, asked: the agent was told, its turn is over"])
+        self.assertEqual(self.more(stop={"asked": LONG}), ["stop, asked 2 Jan 2020: not known if the agent was told"])
 
     def test_a_scratch_copy_that_failed_was_not_compared_or_holds_newer_work_is_said(self):
         row, compared = {"folder": "SECRET", "lines": 9, "files": 3, "changed": LONG}, {"when": "x", "files": 5, "since": "c" * 40}

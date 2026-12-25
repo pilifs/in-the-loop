@@ -1,4 +1,6 @@
 """Agents at work, each on one brief or one task."""
+import re
+
 from ..areas import ROOT, load, tool, whole
 from ..run import CHANGE, LATER, Answer, command
 from ..words import cut, home, when
@@ -21,13 +23,18 @@ def at_work(rows: list[dict]) -> list[str]:
             *(f"{r['name']}  since {when(r['started'])}, in {r['workspace']}" for r in working)] or ["none at work"]
 
 
+TIME = re.compile(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d+)?(Z|[+-]\d\d:\d\d)")
+
+
 def stop_said(stop: dict) -> str:
     """That a stop was asked proves neither that the agent has heard of it nor that its turn is over, so each is said."""
-    told, turn = stop["agent"].partition(": ")[0], stop["turn"]  # what follows explains it
-    if told.startswith("was told at "):
-        told = f"was told {when(told.removeprefix('was told at '))}"
-    return (f"  {'overdue stop' if stop.get('late') else 'stop'}, asked {when(stop['asked'])}: the agent {told}"
-            + ("" if told == "has ended its turn" else f", its turn is {turn}"))
+    at = lambda stamp: f" {when(stamp)}" if TIME.fullmatch(str(stamp)) else ""  # nothing else is repeated here
+    agent = str(stop.get("agent") or "").partition(": ")[0]  # what follows explains it
+    if agent.startswith("was told at "):
+        agent = "was told" + at(agent.removeprefix("was told at "))
+    turn = stop.get("turn") if agent != "has ended its turn" else None
+    return (f"  {'overdue stop' if stop.get('late') else 'stop'}, asked{at(stop.get('asked'))}: "
+            + (f"the agent {agent}" if agent else "not known if the agent was told") + (f", its turn is {turn}" if turn else ""))
 
 
 def scratch_said(kept: dict) -> list[str]:
