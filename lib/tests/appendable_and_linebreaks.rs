@@ -2,6 +2,7 @@
 use serde_json::Value;
 use std::process::Command;
 
+// guards: esc-7c97847ac4bc405a991e08d6990f386a
 #[test]
 fn appendable_dispatch_and_unicode_linebreak_split_match_the_jvm() {
     jvmcontract::tool_tier!();
@@ -348,5 +349,10 @@ public final class AppendAndSplit {
             sink_append["outcome"]["problem"].as_str().unwrap().contains("output premise does not cover"),
             "{sink_append}"
         );
+    } else {
+        use std::io::Write;
+        let reason = "the writer checks require Temurin-21.0.13+9 on PATH or in $HOME/.sdkman/candidates/java/21.0.13.0+9-tem";
+        assert!(std::env::var("JVMCONTRACT_SKIP_MISSING_TOOLS").is_ok_and(|v| v == "1"), "{reason}");
+        writeln!(std::io::stderr(), "Skipping the pinned Appendable checks because {reason}.").unwrap();
     }
 }

@@ -18,6 +18,7 @@ if __name__ == "__main__":
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from factory.clients import offline_policy as policy
+from factory.clients.opencode_messages import CONTINUED
 from factory.clients.continuity import require
 from cache_files import atomic_write
 from factory.clients.trial_transport import COMMAND, LAB, MODEL, TREE, isolated
@@ -132,10 +133,32 @@ def run_tools(arguments, **identity):
 def compactable(entries):
     for row in reversed(entries):
         if row["type"] == "compaction":
+            if row.get("status") == "failed":
+                continue
             return False
         if row["type"] == "user" or (row["type"] == "message" and row["message"]["role"] == "user"):
             return True
     return False
+
+
+def pi_context(entries):
+    """Keep the unanswered user message and completed tools, omitting aborted assistant text."""
+    last = next((i for i in reversed(range(len(entries))) if entries[i]["type"] == "compaction"), None)
+    context = []
+    if last is not None:
+        cut = entries[last]
+        context.append(dict(role="system", content=cut["summary"]))
+        first = next(i for i, entry in enumerate(entries) if entry["id"] == cut["firstKeptEntryId"])
+        entries = entries[first:]
+    for entry in entries:
+        if entry["type"] != "message":
+            continue
+        message = entry["message"]
+        if message["role"] == "system" or (message["role"] == "assistant"
+                                           and message.get("stopReason") in ("aborted", "error")):
+            continue
+        context.append(message)
+    return context
 
 
 def pi_summary(entries):
@@ -181,15 +204,17 @@ def pi():
             add("message", message=dict(role="system", content="", sections={}))
         add("message", message=dict(role="user", content=[dict(type="text", text=prompt)]))
         say("agent_start")
-        summary = next((e for e in reversed(entries) if e["type"] == "compaction"), None)
-        messages = []
-        if summary:
-            messages.append(dict(role="system", content=summary["summary"]))
-            retained = next(e for e in entries if e["id"] == summary["firstKeptEntryId"])
-            messages.append(retained["message"])
-        messages.append(dict(role="user", content=prompt))
+        messages = pi_context(entries)
         response = model(messages)
         base = dict(role="assistant", provider="fixture", model="local")
+        if response.get("fixtureRetry") == "error":
+            failed = dict(base, content=[], stopReason="error", errorMessage="Fixture provider unavailable",
+                          usage=pi_counts(response))
+            add("message", message=failed)
+            say("message_end", message=failed)
+            say("agent_end", willRetry=True)
+            say("agent_start")
+            response = model(messages)
         while "tool_calls" in response:
             calls = [dict(type="toolCall", id=t["id"], name="bash", arguments=json.loads(t["function"]["arguments"]))
                      for t in response["tool_calls"]]
@@ -278,7 +303,8 @@ def save(session):
 
 def opencode_context(history, compact):
     """Rebuild the small fixture window and name the exchange that a summary keeps beside it."""
-    boundary = next((i for i in reversed(range(len(history))) if history[i]["type"] == "compaction"), None)
+    boundary = next((i for i in reversed(range(len(history))) if history[i]["type"] == "compaction"
+                     and history[i].get("status") != "failed"), None)
     messages = []
     active = history
     if boundary is not None:
@@ -305,16 +331,21 @@ def opencode_context(history, compact):
             messages.append(dict(role="user", content=row["text"]))
         elif row["type"] == "assistant":
             parts = []
+            keep_parts = 0
             for part in row["content"]:
                 if part["type"] == "text":
                     parts.append(part["text"])
                 elif part["type"] == "tool":
                     state = part["state"]
-                    require(state["status"] == "completed" or (state["status"] == "error"
-                            and state["metadata"].get("interrupted")), "unfinished retained fixture tool")
-                    parts.append(state["input"]["command"])
-                    parts.extend(item["text"] for item in state["content"] if item["type"] == "text")
-            messages.append(dict(role="assistant", content="\n".join(parts)))
+                    require(state["status"] in ("completed", "error", "failed"), "unfinished retained fixture tool")
+                    if command := state["input"].get("command"):
+                        parts.append(command)
+                        parts.extend(item["text"] for item in state.get("content", []) if item["type"] == "text")
+                        keep_parts = len(parts)
+            if row.get("error") and row["error"].get("type") != "aborted":
+                parts = parts[:keep_parts]
+            if parts:
+                messages.append(dict(role="assistant", content="\n".join(parts)))
     return messages, keep
 
 
@@ -351,6 +382,27 @@ def execute(request, compact):
         save(session)
         answer = model(messages)
         index = 0
+        if retry := answer.get("fixtureRetry"):
+            step = dict(id=mid+"a0", type="assistant", agent="build", model=info["model"],
+                        content=[], time=dict(created=started))
+            history.append(step)
+            if retry == "error":
+                # Before any output the same step waits and starts again with the same ID.
+                failure = dict(type="provider.unknown", message="Fixture provider unavailable", status=529)
+                step["retry"] = dict(attempt=2, at=started+1, error=failure)
+            else:
+                step.update(id=mid+"retry", content=[dict(type="text", text=answer["content"])],
+                            time=dict(created=started, completed=started+1),
+                            finish="stop" if retry == "empty" else retry, **opencode_counts(answer))
+                notice = CONTINUED[retry]
+                history.append(dict(id=mid+"notice", type="synthetic", text=notice))
+                messages.extend([dict(role="assistant", content=answer["content"]), dict(role="user", content=notice)])
+            Server.continuation_read.clear()
+            save(session)
+            require(Server.continuation_read.wait(5), "reader missed the scripted continuation")
+            answer = model(messages)
+            if retry == "error":
+                history.pop()
         while "tool_calls" in answer:
             # As over the chat protocol, all calls of the message are open before the first one starts.
             parts = [dict(type="tool", name=c["function"]["name"], id=c["id"], state=dict(status="streaming", input=""))
@@ -392,6 +444,7 @@ def execute(request, compact):
 class Server(BaseHTTPRequestHandler):
     starting = True
     cold = True
+    continuation_read = threading.Event()
 
     def parse_request(self):
         if not super().parse_request():
@@ -443,9 +496,14 @@ class Server(BaseHTTPRequestHandler):
                 offset = int(query["cursor"][0].removeprefix("after/+"))
             rows = session["messages"]
             shown = rows[offset:offset+2]
+            if shown and shown[-1] is rows[-1]:
+                self.server.continuation = bool(shown[-1].get("retry") or shown[-1]["type"] == "synthetic")
             # The stock server offers another page after every page that has a row, the last one included.
             response = dict(data=shown, cursor={"next": f"after/+{offset+len(shown)}"} if shown else {})
         elif self.path == "/api/session/ses_fixture/inbox":
+            # The reader asks for the inbox only after the message pages have settled.
+            if getattr(self.server, "continuation", False):
+                Server.continuation_read.set()
             response = dict(data=session["inbox"])
         elif self.path == "/api/session/ses_fixture":
             response = dict(data=session["info"])

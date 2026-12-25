@@ -1,4 +1,5 @@
 """Cheap regression controls for the last-copy and interrupted-purge decisions."""
+import fcntl
 import hashlib
 import json
 import os
@@ -52,6 +53,30 @@ class Release(unittest.TestCase):
             self.addCleanup(guard.stop)
         self.router = storage.Router(base / "disk", base / "journal")
         self.router.initialize()
+
+    def test_allocation_can_finish_during_both_plan_walks_and_the_owner_check(self):
+        r = self.router
+        flock, measure, members = fcntl.flock, storage.measure, storage.members
+        completed = []
+
+        def allocate(stage):
+            # Turn a lock wait into an immediate failure. No thread scheduling or sleep.
+            with patch.object(fcntl, "flock", lambda fd, how: flock(fd, how | fcntl.LOCK_NB)):
+                r.allocate("scratch", stage, "independent")
+            completed.append(stage)
+
+        with patch.object(r, "backup"), patch.object(os, "fsync"):
+            first = r.allocate("work", "job", "test")
+            with patch.object(storage, "measure", lambda path: allocate("measure") or measure(path)):
+                plan = r.plan(lambda _: allocate("owner"))
+            self.assertEqual([row["id"] for row in plan], [first["id"]])
+            with patch.object(storage, "members", lambda path: allocate("accounting") or members(path)):
+                totals = storage_capacity.accounting(r, plan)
+            self.assertEqual(completed, ["owner", "measure", "accounting"])
+            self.assertEqual(totals["uniqueInodes"], 1)
+            self.assertEqual(storage_capacity.accounting(r, [{**plan[0], "generation": "old"}])["uniqueInodes"], 0)
+            with r.reader() as db:
+                self.assertEqual(db.execute("SELECT count(*) FROM events WHERE action='plan'").fetchone()[0], 1)
 
     def test_a_question_checks_the_volume_once_and_a_writer_every_time(self):
         with patch.object(self.router, "check_mount") as look:

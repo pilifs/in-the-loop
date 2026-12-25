@@ -1,6 +1,6 @@
 //! Work that every checkout of a repository shares. The commands print JSON,
 //! and none goes on as if a change was recorded when it was not.
-use super::{events::{check_integers, hooks::{asker, left_out, switched_off, Asker}}, lines::{lines, LONGEST}, Result};
+use super::{events::{check_integers, hooks::{asker, left_out, switched_off, Asker}}, lines::{lines, Limit, LONGEST}, Result};
 use itl_local::{fresh, work::{verify, Applied, Shared, Start, Trouble}};
 use itl_work::{Actor, Basis, Call, Failed, Fault, Filter, Names, Question, Request, Told, Who};
 use serde_json::{json, Map, Value};
@@ -364,7 +364,7 @@ fn asked(bytes: &[u8]) -> std::result::Result<Request, Failure> {
 fn apply_stream() -> Result<()> {
     let (call, mut output) = (call(), io::stdout().lock());
     let mut open: Option<(Shared, itl_local::work::Writer)> = None;
-    lines(|| Failure { code: 3, text: LARGE.into() }.into(), |lines| {
+    lines(Limit::Unfinished, || Failure { code: 3, text: LARGE.into() }.into(), |lines| {
         // The repository can have got another journal since.
         let shared = shared()?;
         if open.as_ref().is_none_or(|(old, _)| old.path() != shared.path()) { let writer = shared.writer(); open = Some((shared, writer)); }

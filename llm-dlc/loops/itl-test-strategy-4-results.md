@@ -15,7 +15,10 @@ so it could not flag the combination.
 | `a178f85aad31` | Preserve unknown counts on a missing observation |
 
 `python3 factory test strategy --json` resolves 14 behaviors, 39 distinct inventory tests
-and 12 saved cases on this series. It leaves 6,554 inventory tests unreviewed. These numbers
+and 12 saved cases. The unreviewed inventory grew from 6,554 at `5984d052974d` to 6,641
+on merging the line at `918728a6740b`, including the landed test tools at `1c52668f49ba`.
+The setup wait check moved to the unit class `KeeperDecisions` in `2ce247d9f4`. Its
+declaration follows the new selector. These numbers
 describe the declarations, without claiming that the tests ran. Source discovery now reads
 test definitions without estimating their cost a second time. In one local comparison the
 proof lookup went from 1.68 s to 0.54 s. These are individual observations.
@@ -48,7 +51,8 @@ argument preserves old callers. The command, stored marker and watcher protocol 
 ## Repeated mistakes
 
 `python3 factory test escapes --patterns` found 16 independent escapes and five additional
-sightings on this series. Nineteen guards resolve and eight have recorded demonstrations.
+sightings at `5984d052974d`. Including the other work on `918728a6740b` gives 22 escapes
+and six additional sightings. Thirty guards resolve and 14 have recorded demonstrations.
 The only family meeting the two-defect threshold was
 [VF-144](../../verification/findings.md#vf-144-a-hard-kill-in-the-middle-of-a-landing-could-block-every-later-one).
 Both fixtures had missed a competing owner. [One defect](../regressions/esc-e21f4734a61844df8f54c234d8faa9bb.json)
@@ -84,6 +88,8 @@ expected a refusal for VF-151 after this series had added its record. The first 
 The [escape](../regressions/esc-f8fcbe02fc3a4fa1a7e2269cbabb234b.json) reproduced in 0.416 s.
 The corrected test passed in 0.452 s. It queries the same number in a temporary folder before
 and after adding a record. New entries in the public directory cannot break that control.
+Run `df3d06ad91dc4061b70482dc24bd850a` passed 1,661 quick tests and 209 saved cases.
+The guard query for `5984d052974d` confirmed that the corrected method ran and matched.
 
 ## Checks and remaining work
 

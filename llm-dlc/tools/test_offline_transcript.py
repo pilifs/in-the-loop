@@ -349,6 +349,18 @@ class Conversation(unittest.TestCase):
             self.assertEqual(view.history[-1]["message"]["content"][0]["type"], "tool_use")
             if getattr(self, "on_running", None):
                 self.on_running()
+            if self.fault == "late-stop":
+                # The answer is durable by the time the client processes the stop.
+                def drain():
+                    if self.client == "pi":
+                        while True:
+                            event = session.read(0)
+                            session.events.append(event)
+                            if event["type"] == "agent_settled":
+                                break
+                session.stop = drain
+                session.cancel(recorder)
+                raise KeyboardInterrupt
 
         if self.client == "opencode":
             session = self.open_code(binding)
@@ -356,7 +368,16 @@ class Conversation(unittest.TestCase):
             session = self.pi(binding)
         with (patch.object(pi_client, "read_session", side_effect=lambda native: self.file.read_bytes()),
               patch("factory.clients.trial_transport.time.sleep")):
-            observed = session.run(operation, prompt, on_tool=started, authorize=lambda: attempt, transcript=recorder)
+            try:
+                observed = session.run(operation, prompt, on_tool=started, authorize=lambda: attempt, transcript=recorder)
+            except (continuity.ClientFailure, KeyboardInterrupt) as exc:
+                if binding.record["state"] == "ready":
+                    receipt = dict(reservation=continuity.digest(self.public), checkpoint=sha256(self.path.read_bytes()))
+                    continuity.persist(self.path.with_suffix(".settled"), receipt)
+                    managed_worker.release_after_error(self.store, self.host, self.public, lambda: "now",
+                                                       stopped=isinstance(exc, KeyboardInterrupt))
+                    self.public = json.loads(self.host.read_bytes())
+                raise
         self.assertFalse(recorder.gap)
         self.assertEqual(observed.compacted, operation == "compact")
         self.public.update(status="ready", checkpoint=sha256(self.path.read_bytes()))
@@ -388,7 +409,10 @@ class Conversation(unittest.TestCase):
         def snapshot(native, **options):
             if binding.record.get("pending"):
                 last = self.entries[-1]
-                if self.fault == "early":
+                if self.fault == "no-step":
+                    self.entries.pop()
+                    last = self.entries[-1]
+                elif self.fault == "early":
                     last.update(content=[text("partial")], finish="error", **self.counts(1))
                 elif last["type"] == "assistant":
                     tool = last["content"][-1]
@@ -429,10 +453,13 @@ class Conversation(unittest.TestCase):
                                              finish="stop", time=dict(created=5, completed=6),
                                              content=[text(self.examples.get("reply", "reply"))], **self.counts(2)))
                 end = len(self.entries) + 2
-                outcome = "succeeded"
+                outcome = "interrupted" if self.fault == "late-compact" else "succeeded"
+                if self.fault == "length":
+                    self.entries[-1].update(finish="length")
                 if self.fault in ("early", "late", "abort", "foreign"):
                     outcome = "interrupted" if self.fault == "abort" else "failed"
-                    self.entries[-1].update(finish="error", error=dict(message=self.examples["diagnostic"], status=429))
+                    self.entries[-1].update(finish="error", error=dict(message=self.examples["diagnostic"],
+                                                                        status=self.examples.get("status", 429)))
                     if self.fault == "foreign":
                         self.entries[-1]["model"] = dict(providerID="fixture", id="other")
                 self.entries.append(dict(type="idle", id=last["id"]+"i", outcome=outcome, time=dict(created=end)))
@@ -458,6 +485,8 @@ class Conversation(unittest.TestCase):
                 return dict(sessionId=self.header["id"], sessionFile="/lab/profile/sessions/pi.jsonl", isStreaming=False,
                             pendingMessageCount=0, isCompacting=False, thinkingLevel="off", model=dict(provider="fixture", id="local"))
             if command == "compact":
+                if self.fault == "refused":
+                    raise continuity.ClientFailure("error_provider", "compaction refused")
                 add("compaction", firstKeptEntryId=self.entries[-1]["id"], summary=self.examples.get("summary", "remember this"),
                     systemMessage=dict(role="system", content="omit-instructions"), **self.counts(3))
                 return {}
@@ -497,8 +526,12 @@ class Conversation(unittest.TestCase):
                     dict(type="tool_execution_end", toolCallId=c["id"], isError=c != calls[2]) for c in reversed(calls)]
             if self.fault in ("early", "late", "shell_then_error", "abort", "foreign"):
                 final.update(stopReason="aborted" if self.fault == "abort" else "error")
+                if "status" in self.examples:
+                    final["status"] = self.examples["status"]
                 if self.fault == "foreign":
                     final["model"] = "other"
+            if self.fault == "length":
+                final.update(stopReason="length")
             return "r"
 
         def read(deadline):
@@ -574,7 +607,9 @@ class Conversation(unittest.TestCase):
             self.operation("prompt", "abort")
         self.assertEqual(self.inspect()["phase"], "cancelled")
         self.assertEqual([t["status"] for t in self.inspect()["tool_results"]], ["failed", "cancelled", "completed"])
-        self.assertEqual(json.loads(self.path.read_bytes())["state"], "pending")
+        self.assertEqual(json.loads(self.path.read_bytes())["state"], "ready")
+        self.fault, self.siblings = None, False
+        self.operation("prompt", "after the stop")
 
     def test_opencode_extends_a_message_without_rewriting_earlier_tools(self):
         self.grouped_commands("opencode")
@@ -707,6 +742,10 @@ class Conversation(unittest.TestCase):
                                       resume=lambda *_: self.public,
                                       attempt_path=lambda *_: self.cwd / "attempt", now=lambda: "now")
         self.assertEqual(code, int(failed))
+        if not failed:
+            from factory.briefs import session_costs
+            results, closing = session_costs.turn_end(self.cwd / "attempt")
+            self.assertEqual((len(results), closing), (1, "ok"))
         self.assertEqual(rows[-1]["kind"], "ClientAttempt")
         if fallback:
             send.assert_not_called()
@@ -798,9 +837,10 @@ class Conversation(unittest.TestCase):
         with self.assertRaises(Problem):
             self.operation("prompt", "second")
         last = json.loads(self.path.read_bytes())
-        self.assertEqual(last["state"], "pending")
-        self.assertEqual(last["checkpoint"], before)
-        self.assertFalse(managed_worker.ready(self.public, self.state, self.cwd, self.trace))
+        unresolved = fault in ("foreign", "lost", "background")
+        self.assertEqual(last["state"], "pending" if unresolved else "ready")
+        self.assertEqual(last["checkpoint"] == before, unresolved)
+        self.assertEqual(managed_worker.ready(self.public, self.state, self.cwd, self.trace), not unresolved)
         report = self.inspect()
         if fault == "foreign":
             self.assertEqual((report["cuts"], report["phase"]), (3, "running"))
@@ -824,6 +864,227 @@ class Conversation(unittest.TestCase):
             block = rows[0]["message"]["content"][0]
             self.assertEqual(block["is_error"], fault == "lost")
         self.assertEqual(self.inspect(), report)
+        if not unresolved:
+            self.assertEqual(last["last"]["phase"], report["phase"])
+            self.examples, self.fault = {}, None
+            self.operation("prompt", "continue")
+            self.assertTrue(self.seal()[2].startswith(data))
+            self.assertEqual(self.inspect()["totals"]["total_tokens"], report["totals"]["total_tokens"] + 57)
+            stream = transcript.event_stream(client, self.trace, self.cwd, self.state)
+            phases = [e["phase"] for e in map(json.loads, stream.splitlines()) if e["type"] == "turn_end"]
+            self.assertEqual(phases, ["settled", report["phase"], "settled"])
+
+    def role_failures(self, client):
+        from factory.harness_roles import outcome
+        self.initialize(client)
+        original = self.public["thread"]
+        for fault, status, subtype in (("early", 401, "error_authentication"), ("early", 429, "error_quota"),
+                                       ("early", 503, "error_provider"), ("length", None, "error_no_result"),
+                                       ("empty", None, "error_no_result"), ("abort", None, "error_cancelled")):
+            self.fault = fault
+            self.examples = dict(status=status, diagnostic="fixture", reply="" if fault == "empty" else "partial")
+            with self.assertRaises(continuity.ClientFailure) as failed:
+                self.operation("prompt", "check")
+            self.assertEqual(failed.exception.subtype, subtype)
+            self.assertIsNone(self.inspect()["contextTokens"])
+            path = self.cwd / "last"
+            path.write_bytes(lines([dict(type="result", subtype=subtype, is_error=True, result=str(failed.exception))]))
+            self.assertEqual(outcome(path)[1], "sign-in" if status == 401 else "stopped")
+            self.assertEqual(self.public["thread"], original)
+            self.fault, self.examples = None, {}
+            self.operation("prompt", "explicit continuation")
+            self.assertEqual(self.inspect()["contextTokens"], 38)  # final model call, not the 57-token turn
+        self.operation("compact")
+        self.assertIsNone(self.inspect()["contextTokens"])
+        self.assertTrue(self.inspect()["compactedSince"])
+
+    def test_pi_role_failure_does_not_finish_the_phase(self):
+        self.role_failures("pi")
+
+    def test_opencode_role_failure_does_not_finish_the_phase(self):
+        self.role_failures("opencode")
+
+    def test_final_resume_checks_the_pinned_pi_branch_and_profile_before_launch(self):
+        from factory import harness_roles as roles
+        self.initialize("pi")
+        self.enterContext(patch.dict(os.environ, AGENT_CLIENT_STATE=str(self.state)))
+        (self.cwd / "CLAUDE.md").write_text("fixture")
+        plan = managed_worker.plan("pi", managed_worker.MODEL, "low", sandbox="workspace-write")
+        build = managed_worker.build_of("pi", None)
+        self.public.update(plan, build=build, attempts=1, instructionsSha256=sha256(b"fixture"))
+        private = json.loads(self.path.read_bytes())
+        private["build"] = continuity.digest([build, self.public["thread"], sha256(b"fixture"), 2, "workspace-write", {}])
+        continuity.persist(self.path, private)
+        self.operation("prompt", "domain")
+        args = self.cwd, self.state, self.trace
+        saved = roles.binding(*args, plan)
+        with patch.object(agent_client, "main") as launch:
+            for change in (dict(client="opencode"), dict(sandbox="read-only"), dict(billingProfile="other")):
+                with self.assertRaises(Problem):
+                    roles.exercise_turn(self.cwd, self.state, dict(plan, **change), self.trace, "final", saved)
+            with self.assertRaises(Problem):
+                roles.binding(self.cwd, self.cwd / "moved", self.trace, plan)
+            for key in ("checkpoint", "identity", "thread"):
+                with self.assertRaises(Problem):
+                    roles.exercise_turn(self.cwd, self.state, plan, self.trace, "final", dict(saved, **{key: "old"}))
+            private = json.loads(self.path.read_bytes())
+            private["checkpoint"]["leaf"] = self.entries[0]["id"]
+            continuity.persist(self.path, private)
+            continuity.persist(self.host, dict(self.public, checkpoint=sha256(self.path.read_bytes())))
+            with self.assertRaises(Problem):
+                roles.exercise_turn(self.cwd, self.state, plan, self.trace, "final", saved)
+        launch.assert_not_called()
+
+    def test_empty_reply_does_not_prevent_the_next_prompt(self):
+        self.initialize("pi")
+        self.examples = {"reply": "  "}
+        for i in range(2):
+            with self.assertRaisesRegex(continuity.ClientFailure, "empty"):
+                self.operation("prompt", "no answer")
+            self.assertEqual(self.inspect()["phase"], "failed")
+        self.examples = {}
+        self.operation("compact")
+        self.operation("prompt", "next")
+        self.assertEqual(self.inspect()["totals"]["total_tokens"], 12 * 19)
+
+    def test_empty_opencode_reply_and_no_step_have_terminal_checkpoints(self):
+        self.initialize("opencode")
+        self.examples = {"reply": "  "}
+        for fault, steps in ((None, 2), ("no-step", 0)):
+            self.fault = fault
+            with self.assertRaises(continuity.ClientFailure):
+                self.operation("prompt", "missing reply")
+            report = self.inspect()
+            self.assertEqual((report["phase"], report["turn"]["steps"]), ("failed", steps))
+            self.assertFalse(report["gap"])
+        self.fault, self.examples = None, {}
+        self.operation("prompt", "again")
+        self.assertEqual(self.inspect()["totals"]["steps"], 4)
+
+    def late_stop(self, client):
+        self.initialize(client)
+        self.fault = "late-stop"
+        with self.assertRaises(KeyboardInterrupt):
+            self.operation("prompt", "complete before stop")
+        final = self.inspect()
+        self.assertEqual((final["phase"], final["cuts"], final["turn"]["total_tokens"]), ("settled", 2, 57))
+        self.assertEqual(final["tool_results"][0]["status"], "completed")
+        self.assertTrue(managed_worker.ready(self.public, self.state, self.cwd, self.trace))
+        self.fault = None
+        self.operation("prompt", "next")
+        self.assertEqual(self.inspect(2), dict(final, cuts=4))
+        self.assertEqual(self.inspect()["totals"]["total_tokens"], 114)
+
+    def test_stop_reaches_opencode_after_settlement(self):
+        self.late_stop("opencode")
+
+    def test_stop_reaches_pi_after_settlement(self):
+        self.late_stop("pi")
+
+    def test_stop_reaches_opencode_after_the_summary_before_idle(self):
+        self.initialize("opencode")
+        self.operation("prompt", "first")
+        self.fault = "late-compact"
+        self.operation("compact")
+        self.assertEqual(self.inspect()["compactions"], 1)
+        self.fault = None
+        self.operation("prompt", "after summary")
+
+    # guards: esc-9d66ef9c7d87491fa16471ba3343b4ce
+    def test_pi_compact_response_can_follow_abort_or_precede_it(self):
+        self.initialize("pi")
+        self.operation("prompt", "first")
+        for late, saved in [(False, False), (True, False), (True, True)]:
+            binding = continuity.Binding(self.path, json.loads(self.path.read_bytes()))
+            pending = binding.begin("compact")
+            session = self.pi(binding)
+            if saved:
+                session.request("compact")
+            answer = dict(type="response", id="compact", command="compact", success=saved)
+            abort = dict(type="response", id="abort", command="abort", success=True)
+            responses = [abort, answer] if late else [answer, abort]
+            for command in ("get_state", "get_entries"):
+                responses.append(dict(type="response", id=command, command=command, success=True,
+                                      data=session.request(command)))
+            session.read = Mock(side_effect=[KeyboardInterrupt, *responses])
+            session.send = lambda command: command
+            session.request = Pi.request.__get__(session)
+            with self.assertRaises(KeyboardInterrupt):
+                session.request("compact")
+            with patch.object(pi_client, "read_session", side_effect=lambda native: self.file.read_bytes()):
+                session.cancel(transcript.Recorder(binding))
+            self.assertEqual(binding.record["state"], "ready")
+            self.public.update(checkpoint=sha256(self.path.read_bytes()), operation="compact",
+                               attemptId=pending["attempt"], promptSha256=pending["promptSha256"])
+            continuity.persist(self.host, self.public)
+            self.assertEqual(self.inspect()["phase"], "settled" if saved else "cancelled")
+        self.operation("prompt", "after summary")
+        self.assertEqual(self.inspect()["compactions"], 1)
+
+    def test_refused_pi_compaction_keeps_the_prefix_and_can_be_retried(self):
+        self.prepare_capture("pi")
+        self.operation("prompt", "first")
+        previous = self.inspect()
+        self.fault = "refused"
+        with self.assertRaises(continuity.ClientFailure):
+            self.operation("compact")
+        failed = self.inspect()
+        self.assertEqual((failed["phase"], failed["sha256"]), ("failed", previous["sha256"]))
+        self.assertEqual(failed["turn"]["steps"], 0)
+        self.assertEqual(self.seal(2)[2], self.seal(3)[2])
+        self.fault = None
+        self.operation("compact")
+        self.operation("prompt", "after summary")
+        self.assertEqual(self.inspect()["compactions"], 1)
+        self.assertEqual(self.inspect()["totals"]["total_tokens"], 9 * 19)
+
+    def unsent_request(self, client):
+        self.initialize(client)
+        self.operation("prompt", "first")
+        previous = self.path.read_bytes()
+        binding = continuity.Binding(self.path, json.loads(previous))
+        session = self.open_code(binding) if client == "opencode" else self.pi(binding)
+        save = continuity.persist
+
+        def stopped(path, document):
+            save(path, document)
+            raise KeyboardInterrupt
+
+        with (patch.object(continuity, "persist", stopped), self.assertRaises(KeyboardInterrupt),
+              patch.object(pi_client, "read_session", side_effect=lambda native: self.file.read_bytes())):
+            session.run("prompt", "second", on_tool=lambda *unused: None)
+        self.assertFalse(session.sent)
+        self.assertEqual(json.loads(self.path.read_bytes())["state"], "pending")
+        binding.withdraw()
+        self.assertEqual(self.path.read_bytes(), previous)
+        self.operation("prompt", "second")
+        self.assertEqual(self.inspect()["phase"], "settled")
+
+    # guards: esc-ea78203e17474a798b19df49d3ccd18b
+    def test_opencode_takes_back_an_intent_that_was_never_sent(self):
+        self.unsent_request("opencode")
+
+    # guards: esc-ea78203e17474a798b19df49d3ccd18b
+    def test_pi_takes_back_an_intent_that_was_never_sent(self):
+        self.unsent_request("pi")
+
+    # guards: esc-9d66ef9c7d87491fa16471ba3343b4ce
+    def test_a_stop_does_not_rename_a_compaction_that_pi_had_refused(self):
+        self.initialize("pi")
+        self.operation("prompt", "first")
+        binding = continuity.Binding(self.path, json.loads(self.path.read_bytes()))
+        binding.begin("compact")
+        session, recorder = self.pi(binding), transcript.Recorder(binding)
+        session.events.append(dict(type="compaction_end", reason="manual", aborted=False, errorMessage="refused"))
+        session.stop = lambda: setattr(session, "abort_confirmed", True)
+        with patch.object(pi_client, "read_session", side_effect=lambda native: self.file.read_bytes()):
+            _, live = session.final_entries()
+            # The stop strikes between the saved checkpoint and the binding's own end.
+            recorder(binding.record["checkpoint"], live, active=False, failure="failed")
+            session.cancel(recorder)
+        self.assertFalse(recorder.gap)
+        self.assertEqual((binding.record["state"], binding.record["last"]["phase"]), ("ready", "failed"))
+        self.assertEqual([c["phase"] for c in binding.record["transcript"]], ["running", "settled", "failed"])
 
     def test_failed_before_tool_opencode(self):
         self.failed_attempt("opencode", "early")

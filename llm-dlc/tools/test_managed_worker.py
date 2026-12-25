@@ -1,8 +1,9 @@
 """Offline managed clients at the shared CLI boundary. Default tests always select stand-ins."""
-from contextlib import ExitStack, redirect_stdout
-from io import StringIO
+from contextlib import ExitStack, nullcontext, redirect_stdout
+from io import BytesIO, StringIO
 import json
 import os
+import signal
 from pathlib import Path
 import shutil
 import subprocess
@@ -17,11 +18,13 @@ import uuid
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from factory.base.problem import Problem
+from factory import harness_trial
 from factory.briefs import queue_settings
 from factory.clients import agent_client as adapter, continuity, managed_worker as worker
 from factory.clients.harness_standin import compactable
 from factory.clients.trial_transport import OpenCode, Pi, pi_failure
 from factory.harness_fixture import WorkerProvider
+from factory.harness_trial import stop_on_eof
 from cache_files import sha256
 import client_events
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
@@ -422,6 +425,111 @@ class Managed(unittest.TestCase):
             self.assertIn("already in use", out.getvalue())
             launch.assert_called_once()
 
+    def test_stop_during_shutdown_cannot_interrupt_the_receipt(self):
+        confirmed = False
+        with patch("signal.signal") as install, patch("threading.Thread"):
+            stop_on_eof(lambda: confirmed)
+        handler = install.call_args.args[1]
+        with self.assertRaises(KeyboardInterrupt):
+            handler(signal.SIGINT, None)
+        confirmed = True
+        handler(signal.SIGINT, None)
+
+    # guards: esc-ea78203e17474a798b19df49d3ccd18b
+    def test_host_reuses_only_the_exact_terminal_failure_receipt(self):
+        args = ["run", "--client", "opencode", "--session", self.sid, "--cwd", str(self.cwd), *self.plan]
+        attempts = []
+
+        def exchange(argv, request, timeout):
+            attempts.append(request["thread"])
+            yield dict(kind="prepared", reservation=request["reservation"])
+            if len(attempts) in (4, 5):
+                raise KeyboardInterrupt  # before the worker saved an intent of its own
+            stamp = sha256(request["prompt"].encode())
+            folder = self.state / "offline" / self.sid / "bindings"
+            path = folder / (self.sid + ".json")
+            if len(attempts) == 6:
+                begun = dict(json.loads(path.read_bytes()), state="pending", pending=dict(attempt=request["attemptId"]))
+                continuity.persist(path, begun)
+            yield dict(kind="submitted", operation="prompt", sha256=stamp)
+            if len(attempts) == 6:
+                raise KeyboardInterrupt  # the old receipt must never release the new intent
+            phase = ("cancelled", "failed", "settled")[len(attempts)-1]
+            last = dict(operation="prompt", attempt=request["attemptId"], promptSha256=stamp, phase=phase)
+            continuity.persist(path, dict(session=self.sid, trace=self.sid, client="opencode", state="ready",
+                                          native=dict(id="test"), checkpoint=dict(count=len(attempts)), last=last))
+            continuity.persist(path.with_suffix(".settled"), dict(reservation=request["reservation"],
+                                                                  checkpoint=sha256(path.read_bytes())))
+            if phase in ("cancelled", "settled"):
+                raise KeyboardInterrupt
+            yield dict(kind="error", subtype="error_provider", reason="model error")
+
+        with (patch.dict(os.environ, self.env, clear=True), patch.object(worker.shutil, "which", return_value="bwrap"),
+              patch.object(worker, "exchange", exchange), redirect_stdout(StringIO())):
+            for phase in ("cancelled", "failed", "settled"):
+                self.assertEqual(adapter.main([*args, "same"]), 1)
+                bound = adapter.binding(self.sid, self.cwd)
+                self.assertEqual((bound["status"], bound["phase"]), ("ready", phase))
+            # A request that never began leaves the previous turn in place, also when the host died.
+            self.assertEqual(adapter.main([*args, "same"]), 1)
+            self.assertEqual(adapter.binding(self.sid, self.cwd), bound)
+            with patch.object(worker, "release_after_error"):
+                self.assertEqual(adapter.main([*args, "same"]), 1)
+            self.assertEqual(adapter.binding(self.sid, self.cwd)["status"], "pending")
+            found = [worker.reconcile("opencode", self.sid, self.cwd, self.state, adapter.now) for _ in range(2)]
+            self.assertEqual([(f["status"], f["recovered"]) for f in found], [("unstarted", True), ("ready", False)])
+            self.assertEqual(adapter.binding(self.sid, self.cwd), bound)
+            self.assertEqual(adapter.main([*args, "same"]), 1)
+            self.assertEqual(adapter.binding(self.sid, self.cwd)["status"], "pending")
+            with self.assertRaises(Problem):
+                worker.reconcile("opencode", self.sid, self.cwd, self.state, adapter.now)
+            self.assertEqual(adapter.main([*args, "same"]), 1)
+        self.assertEqual(attempts, [attempts[0]] * 6)
+
+    # guards: esc-ea78203e17474a798b19df49d3ccd18b
+    def test_managed_withdraws_only_before_the_first_send(self):
+        request = dict(policy=2, skills={}, sandbox="read-only", build={}, session=self.sid, operation="prompt",
+                       thread=str(uuid.uuid4()), attemptId=str(uuid.uuid4()), timeout=5, reservation="reservation",
+                       prompt="inspect", fresh=False, commands=["ok"], instructionsSha256=sha256(self.doc.read_bytes()))
+        self.enterContext(patch("os.umask"))
+        self.enterContext(patch("os.fsync"))
+        self.enterContext(patch.object(harness_trial, "TREE", self.cwd))
+        self.enterContext(patch.object(harness_trial.policy, "check_mounts"))
+        self.enterContext(patch.object(harness_trial, "configure", return_value={}))
+        self.enterContext(patch.object(harness_trial, "executable", return_value=([], {})))
+        self.enterContext(patch.object(harness_trial, "stop_on_eof"))
+        self.enterContext(redirect_stdout(StringIO()))
+        path = self.cwd / "binding.json"
+        save = continuity.persist
+
+        def interrupt_write(file, record):
+            save(file, record)
+            if record["state"] == "pending" and not sent:
+                raise KeyboardInterrupt  # after rename, before the in-memory state changes
+
+        for client in ("pi", "opencode"):
+            for sent in (False, True):
+                record = dict(client=client, native=dict(id="test"), state="ready", checkpoint=dict(count=1))
+                save(path, record)
+                before = path.read_bytes()
+                binding = continuity.Binding(path, record)
+                session = Pi(None, binding) if client == "pi" else OpenCode(1, "", binding)
+                session.verify, session.cancel, session.denied_skills = Mock(), Mock(), ()
+                send = session.send = session.http = Mock(side_effect=KeyboardInterrupt)
+                with (self.subTest(client=client, sent=sent),
+                      patch.object(sys, "stdin", Mock(buffer=BytesIO(b"deliver\n"))),
+                      patch.object(continuity, "persist", interrupt_write),
+                      patch.object(harness_trial, "locked", return_value=nullcontext(binding)),
+                      patch.object(harness_trial, client + "_worker", return_value=nullcontext(session)),
+                      self.assertRaises(KeyboardInterrupt)):
+                    harness_trial.managed(client, Mock(), None, request)
+                self.assertEqual(send.call_count, int(sent))
+                self.assertEqual(session.cancel.call_count, int(sent))
+                if sent:
+                    self.assertEqual(json.loads(path.read_bytes())["pending"]["attempt"], request["attemptId"])
+                else:
+                    self.assertEqual(path.read_bytes(), before)
+
     def test_reconcile_lost_completion_once_without_starting_a_client(self):
         def lost(argv, request, timeout):
             yield dict(kind="prepared", reservation=request["reservation"])
@@ -519,7 +627,8 @@ class Managed(unittest.TestCase):
         self.plan += selected
         text = "Inspect the document.\nSecond line – π\n"
         first = list(map(json.loads, self.call("run", client, *self.plan, "-", text=text).splitlines()))
-        self.assertEqual([r["type"] for r in first], ["system", "assistant", "assistant", "result"])
+        self.assertEqual([r["type"] for r in first], ["system", "assistant", "user", "assistant", "result"])
+        self.assertEqual(first[2]["message"]["content"][0]["tool_use_id"], first[1]["message"]["content"][0]["id"])
         self.assertEqual(first[0]["subtype"], "init")
         self.assertEqual(first[1]["message"]["content"][0]["type"], "tool_use")
         self.assertEqual(first[-1]["subtype"], "success")

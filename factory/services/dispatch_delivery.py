@@ -12,10 +12,13 @@ from factory.base.problem import Problem
 from factory.base.refs import key
 from factory.rules.pair_dispatch import identity, instructions, require, verify_selection
 from .dispatch_clients import NotStarted
+from . import dispatch_line as line
+from factory.rules.pair_dispatch import landed
 from .pair_dispatch import CONTROL, event, guards, roster, slot, still_current
 
 SERVICE = itl.service("dispatch-notices")
-STATES = {"pending", "attempting", "offered", "accepted", "unknown", "read", "completed"}
+AWAITING_DELIVERY = {"pending", "attempting"}
+STATES = AWAITING_DELIVERY | {"offered", "accepted", "unknown", "read", "completed"}
 
 
 def recipient_actor():
@@ -76,6 +79,7 @@ class Ticket:
     snapshot: dict
     state: str
     checks: tuple = ()
+    revisions: tuple = ()
 
     @property
     def delivery(self):
@@ -119,6 +123,7 @@ class Deliveries:
         require(seat and data == dict(batch=batch, owner=seat["owner"], manifest=key(m), route=seat["route"])
                 and row["event"]["item"] == "dispatch/" + delivery, "not an approved delivery")
         command = row.get("command", {})
+        require(command.get("state") != "withdrawn", "section withdrawn")
         require(command.get("state") in STATES and command["selected"] and command["generation"] == 1,
                 "delivery is no longer selected")
         if command["state"] in ("read", "completed"):
@@ -131,10 +136,15 @@ class Deliveries:
         require(self.work.value(slot(m["draft"])) == (batch, 2), "delivery cancelled or superseded")
         self.d.expiry(m["expires"])
         checks = []
-        if "chat" in m and command["state"] in ("pending", "attempting"):
+        pending = command["state"] in AWAITING_DELIVERY
+        if "chat" in m and pending:
             from .dispatch_permission import active
             _, checks = active(self.d, m["chat"])
-        return Ticket(batch, m, seat, caller, snapshot, command["state"], tuple(checks))
+        revisions, extra = line.gate(self.d, m, seat, pending)
+        self.d.expiry(m["expires"])
+        if "chat" in m and pending:
+            require(self.d.clock() < m["chat"]["until"], "chat permission expired")
+        return Ticket(batch, m, seat, caller, snapshot, command["state"], tuple(checks + extra), tuple(revisions))
 
     def stop(self, *, stopped=True):
         if not self.d.verifier.rehearsal:
@@ -160,8 +170,9 @@ class Deliveries:
             changes.append(itl.put(name, key(destination) if destination else True, generation))
         changes.extend([event(actor, "DispatchReceipt", receipt, dict(delivery=ident, result=result), ident),
                         itl.answer(ident, state, receipt, states=[ticket.state])])
+        line.check(self.d, ticket.revisions)
         self.d.expiry(ticket.document["expires"])
-        if "chat" in ticket.document and ticket.checks:
+        if "chat" in ticket.document and ticket.state in AWAITING_DELIVERY:
             require(self.d.clock() < ticket.document["chat"]["until"], "chat permission expired")
         # Pause affects claims but not plain writes. At the effect boundary pin the
         # same work head at which the pause state was checked.
@@ -244,6 +255,10 @@ class Deliveries:
             from .dispatch_permission import utc
             chat = doc["chat"]
             approval = f"Approved in main:18's chat at {utc(chat['at'])} · permission until {utc(chat['until'])}\n"
+        if t.revisions:
+            approval += line.confirmation(self.d, t.revisions)
+            line.check(self.d, t.revisions)
+            self.d.expiry(doc["expires"])
         return "\n\n".join((f"From {self.d.verifier.sender} · via Pairs\n"
                             f"Drafted by {doc['author']}{note} · for {t.seat['name']} · Delivery {delivery}\n"
                             f"{approval}Message only. No landing, push, publication or permission grant.",
@@ -306,6 +321,13 @@ class Deliveries:
                 active_permission(self.d, m["chat"])
             except Problem:
                 permission_closed = True
+        conditions = {}
+        sender_changed = False
+        if any(landed(s) for s in m["sections"]) and availability == "open":
+            try:
+                line.sender(self.d, m)
+            except Problem:
+                sender_changed = True
         receipt_ids = [(row or {}).get("command", {}).get("answer") for row in rows]
         receipts = self.work.ask(*({"show": ref} for ref in receipt_ids if ref))["answers"] if any(receipt_ids) else []
         notes = {note["event"]["id"]: note for note in receipts if note}
@@ -322,7 +344,16 @@ class Deliveries:
                         or note["event"]["kind"] != "DispatchReceipt"
                         or note["event"]["data"] != dict(delivery=delivery, result=expected)))):
                 last = "unknown"
-            valid = "permission closed" if permission_closed and state in ("pending", "attempting") else availability
+            index, section = line.section_for(m, seat["name"])
+            required = landed(section)
+            valid = availability
+            if required and state == "withdrawn":
+                valid = last = "withdrawn"
+            elif valid == "open" and state in AWAITING_DELIVERY:
+                if required and sender_changed:
+                    valid = "sender changed"
+                elif permission_closed:
+                    valid = "permission closed"
             if valid == "open":
                 try:
                     if state in ("read", "completed"):
@@ -331,7 +362,18 @@ class Deliveries:
                         entries, _ = roster(self.work, [seat["name"]])
                         still_current(entries[0][0], seat)
                 except Problem:
-                    valid = "stale"
+                    if required and self.work.value("pairs/moving/" + seat["name"])[0]:
+                        valid = "moving"
+                    else:
+                        valid = "recipient changed" if required else "stale"
+            extra = {}
+            if required:
+                if index not in conditions:
+                    conditions[index] = line.missing(self.d, required)
+                absent = conditions[index]
+                if valid == "open" and absent:
+                    valid = "awaiting landing"
+                extra = dict(section=index, landed=required, missing=absent)
             result.append(dict(name=seat["name"], delivery=delivery, route=seat["route"], state=last,
-                               at=(note or row or {}).get("recorded", {}).get("at"), availability=valid))
+                               at=(note or row or {}).get("recorded", {}).get("at"), availability=valid, **extra))
         return result

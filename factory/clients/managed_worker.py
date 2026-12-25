@@ -19,7 +19,7 @@ from types import SimpleNamespace
 
 from factory.base.problem import Problem
 from factory.clients import offline_policy as policy
-from factory.clients.continuity import digest, persist, require, sync_directory
+from factory.clients.continuity import FAILED, digest, persist, require, sync_directory
 from cache_files import sha256
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -56,6 +56,7 @@ def box(scratch, archive=None, *, managed=False):
 
 MODEL = "fixture/local"
 SCHEMA = "itl-offline-worker/v1"
+GRACE = 10  # seconds for the worker to confirm a stop, save its receipt and end its client
 VIA = {"opencode": "http", "pi": "rpc"}
 CHECK = policy.CHECK
 
@@ -256,7 +257,35 @@ def completion(store, record):
             and private["native"] and private["state"] == "ready" and not private.get("pending") and private.get("checkpoint")
             and last["attempt"] == record["attemptId"] and last["operation"] == record["operation"]
             and last["promptSha256"] == record["promptSha256"], "unconfirmed offline completion")
-    return checksum
+    phase = last.get("phase", "settled")
+    require(phase in ("settled", *FAILED), "invalid offline completion")
+    return checksum, phase
+
+
+def undo_unbegun(store, path, record):
+    """The worker saves its own intent before it sends a later request. Under its lock, a private binding
+    with the bytes of the previous turn proves that this one never began."""
+    previous = record.get("previous")
+    private = store / "bindings" / (record["session"] + ".json")
+    if not previous or private.resolve() != private or sha256(private.read_bytes()) != previous["checkpoint"]:
+        return False
+    persist(path, previous)
+    return True
+
+
+def release_after_error(store, path, record, now, *, stopped=False):
+    """The control pipe may already be closed. Trust only the receipt for this reservation."""
+    if record["status"] != "pending" or path.resolve() != path or store.resolve() != store:
+        return
+    with suppress(Problem, OSError, ValueError, KeyError, TypeError, AttributeError):
+        with exclusive(store / "bindings" / (record["session"] + ".lock")):
+            if json.loads(path.read_bytes()) != record or undo_unbegun(store, path, record):
+                return
+            checkpoint, phase = completion(store, record)
+            if phase in FAILED or stopped:
+                ended = dict(record, checkpoint=checkpoint, status="ready", phase=phase, updated=now())
+                ended.pop("previous", None)
+                persist(path, ended)
 
 
 def reconcile(client, trace, cwd, state, now):
@@ -277,8 +306,12 @@ def reconcile(client, trace, cwd, state, now):
                 if undo_preflight(folder, trace, guard, record):
                     return dict(client=client, session=trace, status="unstarted", operation="prompt", recovered=True)
                 with exclusive(store / "bindings" / (trace + ".lock")):
-                    checkpoint = completion(store, record)
-                    record.update(checkpoint=checkpoint, status="ready", updated=now())
+                    if undo_unbegun(store, path, record):
+                        return dict(client=client, session=trace, thread=record["thread"], status="unstarted",
+                                    operation=record["operation"], recovered=True)
+                    checkpoint, phase = completion(store, record)
+                    record.update(checkpoint=checkpoint, status="ready", phase=phase, updated=now())
+                    record.pop("previous", None)
                     require(ready(record, state, cwd, trace), "missing offline checkpoint")
                     persist(path, record)
             else:
@@ -336,7 +369,7 @@ def exchange_stream(child, request, timeout):
             with suppress(OSError):
                 child.stdin.close()
             try:
-                child.wait(3)
+                child.wait(GRACE)
             except subprocess.TimeoutExpired:
                 child.kill()
 
@@ -417,7 +450,7 @@ def run(args, cwd, state, prompt, *, emit, observer, resume, attempt_path, now):
         reclaim_launches(folder)
         store = folder / trace
         path = state / (trace + ".json")
-        with claimed(folder, trace) as guard:
+        with claimed(folder, trace) as guard, ExitStack() as final:
             before = resume(trace, cwd)
             selection = dict(schema=SCHEMA, session=trace, folder=str(cwd), build=build, instructionsSha256=doc, **selected)
             if before:
@@ -427,7 +460,8 @@ def run(args, cwd, state, prompt, *, emit, observer, resume, attempt_path, now):
             if before:
                 require(ready(before, state, cwd, trace), "offline session needs reconciliation")
                 # The stock clients can refuse this. Asked after the attempt is pending, their answer would block the session.
-                require(not compact or before["operation"] != "compact", "already compacted, with no turn since")
+                require(not compact or before["operation"] != "compact" or before.get("phase") in FAILED,
+                        "already compacted, with no turn since")
                 thread = before["thread"]
             else:
                 require(not compact and not args.require_thread, "no bound offline session to resume")
@@ -447,7 +481,8 @@ def run(args, cwd, state, prompt, *, emit, observer, resume, attempt_path, now):
                                    number, given, None, prompt=prompt)
                 observe("policy", client, [], args.sandbox, False, None)
             record = dict(selection, thread=thread, attempts=number, attempt=str(attempt), status="pending", commands=commands,
-                          operation=operation, updated=now(), attemptId=str(worker_attempt), promptSha256=stamp)
+                          operation=operation, updated=now(), attemptId=str(worker_attempt), promptSha256=stamp,
+                          **({"previous": before} if before else {}))
             request = dict(session=trace, thread=thread, fresh=before is None, prompt=prompt, operation=operation,
                            build=build, instructionsSha256=doc, reservation=digest(record),
                            attemptId=record["attemptId"], timeout=timeout, skills=selected["skills"],
@@ -465,6 +500,10 @@ def run(args, cwd, state, prompt, *, emit, observer, resume, attempt_path, now):
                         if kind == "prepared":
                             require(not admitted and row["reservation"] == request["reservation"],
                                     "unmatched offline preflight")
+                            def recover(kind, error, traceback):
+                                stopped = isinstance(error, (KeyboardInterrupt, TimeoutError, subprocess.TimeoutExpired))
+                                release_after_error(store, path, record, now, stopped=stopped or subtype == "error_timeout")
+                            final.push(recover)  # a stop can strike while the intent is being saved
                             if before:
                                 persist(path, record)
                             else:
@@ -510,17 +549,24 @@ def run(args, cwd, state, prompt, *, emit, observer, resume, attempt_path, now):
                         else:
                             raise Problem("unexpected offline record")
             require(done, "no confirmed offline result")
-            require(completion(store.resolve(), record) == done["checkpoint"], "changed private checkpoint")
+            require(completion(store.resolve(), record) == (done["checkpoint"], "settled"), "changed private checkpoint")
             if done.get("transcriptGap"):
                 print("offline transcript has a gap", file=sys.stderr)
                 common["transcriptGap"] = True
             record.update(checkpoint=done["checkpoint"], status="ready", updated=now())
+            record.pop("previous", None)
             persist(path, record)
             if compact:
                 send(dict(common, type="system", subtype="compact_boundary", compact_metadata={"trigger": "manual"}))
                 output = "compacted"
             else:
                 output = done["reply"]
+                # The loop's existing turn reader needs each tool closed before
+                # the final answer. Keep command output in private capture.
+                blocks = [dict(type="tool_result", tool_use_id=t["id"], content="",
+                               is_error=r["status"] != "completed")
+                          for t, r in zip(tools, done["results"], strict=True)]
+                send(dict(common, type="user", message=dict(role="user", content=blocks)))
                 send(dict(common, type="assistant", message=dict(role="assistant", content=[dict(type="text", text=output)])))
             subtype = "success"
     except (TimeoutError, subprocess.TimeoutExpired):
@@ -548,7 +594,8 @@ def run(args, cwd, state, prompt, *, emit, observer, resume, attempt_path, now):
                 observe("item", "item.completed", dict(tools[index], status=result["status"], exit_code=result["exit_code"]))
         # Only results read back from a complete checkpoint can bind a tool to this delivery.
         # Several calls of one message share a checkpoint, so they stay without a link.
-        if tools and len(recorded) == len(tools) == len(commands):
+        if (tools and len(recorded) == len(tools) == len(commands)
+                and all(r["status"] in ("completed", "failed") for r in recorded)):
             observe("worker_checkpoint", state, record["attemptId"])
         observe("finished", code, subtype)
     else:

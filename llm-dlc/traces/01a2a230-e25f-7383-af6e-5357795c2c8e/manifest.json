@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T09:18:20.560Z",
-  "ended": "2026-12-25T23:27:32.593Z",
-  "duration_seconds": 223752,
+  "ended": "2026-12-25T23:56:44.987Z",
+  "duration_seconds": 225504,
   "stats": {
     "turns": 31,
-    "api_calls": 5254,
-    "tool_calls": 10913,
-    "tool_errors": 132,
+    "api_calls": 5318,
+    "tool_calls": 11033,
+    "tool_errors": 134,
     "compactions": 11,
     "peak_context_tokens": 550314,
     "usage": {
-      "input_tokens": 6055068,
-      "output_tokens": 1648509,
-      "cache_read_input_tokens": 1484397469,
+      "input_tokens": 6091224,
+      "output_tokens": 1659854,
+      "cache_read_input_tokens": 1492206913,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 5364,
-    "exec": 5013,
-    "apply_patch": 334,
+    "Bash": 5417,
+    "exec": 5077,
+    "apply_patch": 337,
     "sleep": 184,
     "send_message_to_user_async": 17,
     "request_user_input_async": 1
@@ -481,24 +481,24 @@
     {
       "index": 11,
       "started": "2026-12-25T23:16:03.559Z",
-      "ended": "2026-12-25T23:27:32.593Z",
+      "ended": "2026-12-25T23:56:44.987Z",
       "turns": 0,
-      "api_calls": 76,
+      "api_calls": 140,
       "usage": {
-        "input_tokens": 101182,
-        "output_tokens": 16323,
-        "cache_read_input_tokens": 5562145,
+        "input_tokens": 137338,
+        "output_tokens": 27668,
+        "cache_read_input_tokens": 13371589,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 104358
+      "peak_context_tokens": 140111
     }
   ],
   "log": {
-    "sha256": "80a7ee118ca191ed80e78d87525c6f77ade917d14553a38f0d0c59a63c174cc6",
-    "bytes": 50663659,
-    "lines": 43035,
+    "sha256": "7902d16e95c8adc370eb23f0a576f2537af65252b06790935b4b0ce239a959f0",
+    "bytes": 51043887,
+    "lines": 43524,
     "gzip_bytes": null,
-    "cutId": "10eb76a9b932ec3c781aa1c04a5b42faf83218ec7132d5e775fdba5229c0ec0d",
+    "cutId": "e7984b766726df5e80199398f04b8a9b83501d7c85b661c2a0a0be42af269c32",
     "generation": 1,
     "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e"
   },
@@ -1359,6 +1359,14 @@
       "summary": "Isolate the missing finding check from future backfills",
       "body": "The first handoff c8bae6996846 failed its VF-150 command test after VF-151 gained a record. Check the same lookup before and after adding a private fixture. Record the escaped test defect and its exact guard. Run df3d06ad91dc4061b70482dc24bd850a passed 1,661 quick tests including the named guard and all 209 saved cases. Slow tests were excluded.",
       "log_sha256": "80a7ee118ca191ed80e78d87525c6f77ade917d14553a38f0d0c59a63c174cc6"
+    },
+    {
+      "change_id": "lsppllllvwslvxmnqsxwzlwrvtsmvqny",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the test strategy with the line containing the new test tools",
+      "body": "Combine the reviewed 5984d052974d with 918728a6740b, including the landed 1c52668f49ba. Follow the setup decision test into its new unit class and refresh the inventory counts. Quick series c70d4fb16053408ca4dc1a8888c8a542 passed 1,819 tests including the moved method and the isolated finding control. All 209 saved cases matched. Slow suites and live proofs were excluded.",
+      "log_sha256": "7902d16e95c8adc370eb23f0a576f2537af65252b06790935b4b0ce239a959f0"
     }
   ],
   "logs": {
@@ -2250,6 +2258,15 @@
       "lines": 43035,
       "gzip_bytes": null,
       "cutId": "10eb76a9b932ec3c781aa1c04a5b42faf83218ec7132d5e775fdba5229c0ec0d",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
+    "7902d16e95c8adc370eb23f0a576f2537af65252b06790935b4b0ce239a959f0": {
+      "url": null,
+      "bytes": 51043887,
+      "lines": 43524,
+      "gzip_bytes": null,
+      "cutId": "e7984b766726df5e80199398f04b8a9b83501d7c85b661c2a0a0be42af269c32",
       "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
       "generation": 1
     }

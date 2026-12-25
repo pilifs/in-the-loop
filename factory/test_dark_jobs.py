@@ -12,7 +12,7 @@ import unittest
 from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path[:0] = [str(ROOT), str(ROOT / "jobs")]
+sys.path[:0] = [str(ROOT), str(ROOT / "jobs"), str(ROOT / "llm-dlc/tools")]
 import admission_history  # noqa: E402
 import pipeline  # noqa: E402
 import setup_permits  # noqa: E402

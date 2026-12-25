@@ -738,7 +738,9 @@ For [verified offline worker checkpoints](../../factory/clients/README.md#import
 use `--checkpoints` after the invocation ID and supply the output of
 `agent_client.py transcript --stream`. This mode checks the client,
 payload digest, turn count and tool pairs before appending. One recording
-can include several prompts and manual compactions. Each worker turn belongs
+can include several prompts and manual compactions. A failed or cancelled
+turn can precede another prompt. Unfinished calls stay in the original
+turn. A running turn must be last. Each worker turn belongs
 to one invocation. A second one that contains it is refused.
 To [trace an action](#trace-an-opencode-or-pi-action), export just the
 last prompt of a verified worker attempt and keep its host observations.

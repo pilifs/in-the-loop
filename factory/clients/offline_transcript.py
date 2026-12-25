@@ -11,13 +11,12 @@ import uuid
 
 from factory.base.problem import Problem
 from factory.clients import offline_usage, transcript_rows
-from factory.clients.continuity import digest, require
+from factory.clients.continuity import FAILED, digest, require
 from cache_files import sha256
 import opencode_transcript
 import pi_transcript
 
 VERSION = "itl-offline-transcript/v1"
-FAILED = ("failed", "cancelled")
 
 
 def identifier(record, prior, data):
@@ -54,7 +53,7 @@ def capture(binding, checkpoint, evidence, *, active, call=None, session_tokens=
         require(prior["nativeCheckpoint"] == digest(checkpoint), "conflicting transcript checkpoint")
     elif prior:
         require((prior["phase"] == "running" and (not active or next_call) and prior["attempt"] == pending["attempt"])
-                or (prior["phase"] == "settled" and prior["attempt"] != pending["attempt"]
+                or (prior["phase"] in ("settled", *FAILED) and prior["attempt"] != pending["attempt"]
                     and prior["nativeCheckpoint"] == digest(record["checkpoint"])), "unexpected transcript transition")
     if record["client"] == "opencode":
         path = binding.path.with_suffix(".opencode.jsonl")
@@ -80,8 +79,9 @@ def capture(binding, checkpoint, evidence, *, active, call=None, session_tokens=
         require(data == {k: v for k, v in prior.items() if k != "id"}, "conflicting offline transcript observation")
         return prior
     if prior:
-        # Cancellation can settle a running Pi call without appending a tool result.
-        unchanged = (failure and prior["phase"] == "running" and record["client"] == "pi"
+        # Pi can settle a cancellation or refuse compaction without appending an entry.
+        unchanged = (failure and (prior["phase"] == "running" or pending["operation"] == "compact")
+                     and record["client"] == "pi"
                      and prior["nativeCheckpoint"] == data["nativeCheckpoint"])
         require(position["bytes"] > prior["bytes"] or unchanged, "offline transcript did not advance")
     item = dict(data, id=identifier(record, prior["id"] if prior else None, data))
@@ -181,7 +181,9 @@ def verified(client, trace, cwd, state, number, *, expected=None):
                 and delivery["operation"] == bound["operation"], "unmatched offline transcript attempt")
         cut = selected_cut(record, number)
         if number is None:
-            phases = ("settled",) if ready else ("running", *FAILED)
+            phases = (delivery.get("phase", "settled"),) if ready else ("running", *FAILED)
+            if ready:
+                require(phases[0] in ("settled", *FAILED), "invalid offline terminal phase")
             require(cut["attempt"] == delivery["attempt"] and cut["phase"] in phases,
                     "latest offline transcript is incomplete")
             if ready:
@@ -193,6 +195,19 @@ def verified(client, trace, cwd, state, number, *, expected=None):
         return store, record, cut, validate
     except (OSError, ValueError, KeyError, TypeError, AttributeError, IndexError, OverflowError):
         raise Problem("offline transcript could not be verified") from None
+
+
+def context_size(rows, cut):
+    """The last answer alone determines handover size. Never fall back to an older step."""
+    if cut["phase"] != "settled" or cut["operation"] == "compact":
+        return None
+    last = next((row for row in reversed(rows) if row.get("usageKind") == "assistant"), None)
+    if not last:
+        return None
+    usage = (last.get("message") if last["type"] == "assistant" else last)["usage"]
+    # Reasoning is already included in output. All four categories must be known.
+    return offline_usage.total(offline_usage.count(usage.get(field)) for field in (
+        "input_tokens", "cache_read_input_tokens", "cache_creation_input_tokens", "output_tokens")) or None
 
 
 def accounting(store, record, cut, history):
@@ -215,7 +230,8 @@ def accounting(store, record, cut, history):
         if e["call"] != len(results) + 1:
             result["call"] = e["call"]
         results.append(result)
-    return dict(turn=turn, totals=totals, tool_results=results)
+    return dict(turn=turn, totals=totals, tool_results=results, contextTokens=context_size(history[start:], cut),
+                compactedSince=cut["phase"] == "settled" and cut["operation"] == "compact")
 
 
 def result_fields(client, trace, cwd, state, attempt):

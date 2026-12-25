@@ -35,8 +35,8 @@ def journal(*events, bindings=(W, R), **changes):
     return replace(Journal("repo", "1" * 64, 10, (WORKER, REVIEWER, *events), bindings), **changes)
 
 
-def rows(cut, writer=OUTSIDE, invalid=()):
-    return updates.board(updates.prepare(cut), writer, 123, invalid)["updates"]
+def rows(cut, writer=OUTSIDE, issues=None):
+    return updates.board(updates.prepare(cut), writer, 123, issues)["updates"]
 
 
 def row(*events, writer=OUTSIDE, **options):
@@ -76,19 +76,46 @@ class Notices(unittest.TestCase):
             self.assertIn("Pine", item["message"])
             self.assertEqual("on the line" in item["message"], writer == LANDED)
 
+    def test_only_the_independent_location_survives_incomplete_scope(self):
+        for line, word in [(LANDED, "on the line"), (OUTSIDE, "outside the line")]:
+            for item in [row(replace(HAND, base=""), REVIEW, writer=line),
+                         row(replace(HAND, report=False), REVIEW, writer=line),
+                         row(HAND, REVIEW, writer=replace(line, unknown_bases=(BASE,)))]:
+                self.assertEqual((item["kind"], item["integration"]), ("check", line.results[0].state))
+                self.assertIn(word, item["message"])
+        for state in ("unknown", "conflict"):
+            item = row(HAND, writer=replace(LANDED, results=(Inclusion(HEAD, state),), unknown_bases=(BASE,)))
+            self.assertNotIn("on the line", item["message"])
+
     def test_uncertain_base_contradicted_handoff_and_rechecks_withhold_success(self):
         cut = updates.prepare(journal(HAND, REVIEW))
-        for change in [lambda r: r.update(baseReplaced=None),
-                       lambda r: r["review"].update(state="no-current-handoff"),
-                       lambda r: r["seats"][0]["progress"].update(revision=OTHER),
-                       lambda r: r["actions"].append(dict(reason="check-binding")),
-                       lambda r: r["actions"].append(dict(reason="check-writer"))]:
+        for change, visible in [(lambda r: r.update(baseReplaced=None), True),
+                                (lambda r: r["review"].update(state="no-current-handoff"), True),
+                                (lambda r: r["seats"][0]["progress"].update(revision=OTHER), False),
+                                (lambda r: r["actions"].append(dict(reason="check-binding")), False),
+                                (lambda r: r["actions"].append(dict(reason="check-writer")), False)]:
             view = updates.pairs.evaluate(cut, LANDED, 0)
             change(view["rounds"][0])
             with patch.object(updates.pairs, "evaluate", return_value=view):
                 item, = updates.board(cut, LANDED, 0)["updates"]
             self.assertEqual(item["kind"], "check")
-            self.assertNotIn("on the line", item["message"])
+            self.assertEqual("on the line" in item["message"], visible)
+
+    def test_new_worker_keeps_a_previous_location_separate_until_a_new_handoff(self):
+        new = replace(WORKER, seq=6, id="new", member="new", actor="three", seat="Pine")
+        work = replace(HAND, seq=7, id="work", member="new", actor="three", state="working", revision=OTHER)
+        bindings = (LEFT_W, R, replace(W, member="new", owner="three"))
+        story = (HAND, REVIEW, CLOSE_W, new, work)
+        for line, word in [(LANDED, "on the line"), (OUTSIDE, "outside the line")]:
+            item = row(*story, bindings=bindings, writer=line)
+            self.assertEqual((item["kind"], item["handoff"], item["integration"]), ("active", None, None))
+            self.assertEqual(item["earlierHandoff"]["revision"], HEAD)
+            self.assertIn("Pine working", item["message"])
+            self.assertIn("Earlier handoff (Cedar)", item["message"])
+            self.assertIn(word, item["message"])
+        next_hand = replace(work, seq=8, id="next", state="handoff")
+        for extra in [(next_hand,), (next_hand, replace(work, id="again", seq=9))]:
+            self.assertNotIn(HEAD[:12], str(row(*story, *extra, bindings=bindings, writer=LANDED)))
 
     def test_close_in_either_order_and_keep_the_remaining_owner(self):
         for close, bindings, remaining in [(CLOSE_W, (LEFT_W, R), "Oak"), (CLOSE_R, (W, LEFT_R), "Cedar")]:
@@ -210,7 +237,7 @@ class Notices(unittest.TestCase):
         for cut in [journal(HAND, paused=True), journal(HAND, bindings=(W,)), journal(replace(HAND, base=HEAD)),
                     journal(HAND, bindings=(replace(W, generation=0), R)), journal(replace(HAND, report=False))]:
             self.assertEqual(rows(cut, LANDED)[0]["kind"], "check")
-        self.assertEqual(rows(journal(HAND), LANDED, [(BASE, HEAD)])[0]["kind"], "check")
+        self.assertNotIn("on the line", rows(journal(HAND), LANDED, {(BASE, HEAD): "unrelated"})[0]["message"])
 
     def test_contradictory_history_or_receipts_fail_closed(self):
         for cut in [journal(HAND, CLOSE_W), journal(HAND, bindings=(W, W)), journal(HAND, seq=1),
@@ -363,7 +390,8 @@ class Capture(unittest.TestCase):
         self.authority.ancestor.side_effect = lambda a, b: (a, b) != (BASE, HEAD)
         self.assertEqual(self.capture()["updates"][0]["kind"], "check")
         self.authority.ancestor.side_effect = [True, OSError("missing base")]
-        self.assertEqual(self.capture()["updates"][0]["kind"], "check")
+        item, = self.capture()["updates"]
+        self.assertEqual((item["kind"], item["integration"]), ("check", "indirect"))
 
 
 class Wait(unittest.TestCase):

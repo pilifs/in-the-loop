@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Whose turn it is on the brief queue (queue_order.py), and the commands that change it: `move`, `hold NAME`,
 `release`, `archive`, `remove`. The queue files are made up, a commit is recorded and not made, and no run starts.
-One test replays the queue's recorded log.
+One test replays what the queue's log recorded.
 Run: python3 llm-dlc/tools/test_queue_order.py"""
 from __future__ import annotations
 
@@ -10,6 +10,7 @@ import io
 import itertools
 import json
 import os
+import subprocess
 import tempfile
 import threading
 import time
@@ -80,21 +81,41 @@ class Turns(unittest.TestCase):
 
 
 class TheRecordedStarts(unittest.TestCase):
-    """The queue's own log from the last case of the old assembly line (2026-12-12) to 2026-12-22, replayed against the
-    order of today. The queue still worked in families then (llm-dlc/retired.md). A family's park counts as `hold NAME`
-    of its briefs, and its end as `release NAME`."""
+    """What the queue's own log says from the last case of the old assembly line (2026-12-12) to 2026-12-22, replayed against
+    the order of today. The queue still worked in families then (llm-dlc/retired.md). A family's park counts as `hold NAME`
+    of its briefs, and its end as `release NAME`. The input is a file of its own (`record`), so a new decision changes nothing."""
 
+    FIXED = Path(__file__).with_name("fixtures") / "recorded-starts.json"
     SINCE, UNTIL = "2026-12-12T01", "2026-12-22T17"
+    MOVED = ("add", "move", "start", "transition")
     # One waited for the user's word all that time. The other was a blocked case of the old line, archived on 12-14.
     OUT_OF_TURN = {"apache-kafka-30-pr-project-affinity", "pr-json-java-1078-88baa33522f2-brief"}
 
-    def rows(self):
-        loops = queue.REPO / "llm-dlc/loops"
-        rows = [json.loads(line) for line in (loops / "queue.jsonl").read_text().splitlines()]
-        rows += [json.loads(path.read_text()) for path in sorted((loops / "queue-journal").rglob("*.json"))]
+    @classmethod
+    def record(cls, revision):
+        """Write the input again from the log in REVISION, a full commit ID. The file names the one it came from. No test calls
+        this. From llm-dlc/tools: python3 -c "import test_queue_order as t; t.TheRecordedStarts.record('REVISION')" """
+        state = queue.queue_state
+        with tempfile.TemporaryDirectory() as folder:
+            log = subprocess.run(["git", "archive", revision, state.JOURNAL, state.JOURNAL_DIR], cwd=queue.REPO, capture_output=True, check=True)
+            subprocess.run(["tar", "-x", "-C", folder], input=log.stdout, check=True)
+            rows = [row for row in state.journal_rows(Path(folder)) if row["time"] < cls.UNTIL]
         # One save writes a row for each brief it changed: what ended counts before what started.
-        saves = itertools.groupby((row for row in rows if row["time"] < self.UNTIL), key=lambda row: str(row.get("id") or id(row)).split("/")[0])
-        return [row for _, save in saves for row in sorted(save, key=lambda row: self.started(row) is not None)]
+        saves = itertools.groupby(rows, key=lambda row: str(row.get("id") or id(row)).split("/")[0])
+        # The log of the first weeks does not say how every brief ended. One that nothing touched in this time had.
+        acted = {row.get("name") for row in rows if row["time"] >= cls.SINCE and row["action"] in cls.MOVED} - {None}
+        used = {*cls.MOVED, "done", "remove", "dead-letter", "archive-dead-letter", "release"}
+        fixed = []
+        for _, save in saves:
+            for row in sorted(save, key=lambda row: cls.started(row) is not None):
+                if row["action"] in used and row.get("name") in acted or row["action"] in ("family-parked", "family-unparked"):
+                    fact = {"time": row["time"][:16], **{key: row[key] for key in ("action", "name", "family", "position", "other") if row.get(key)}}
+                    if row["action"] == "family-parked":
+                        fact["landed"] = (row.get("until") or {}).get("landed")
+                    if row["action"] == "transition":
+                        fact.update(started=cls.started(row), after={key: row["after"][key] for key in ("done", "runs", "state") if key in row["after"]})
+                    fixed.append(json.dumps(fact))
+        cls.FIXED.write_text(f'{{"revision": "{revision}", "rows": [\n' + ",\n".join(fixed) + "\n]}\n")
 
     @staticmethod
     def started(row):
@@ -103,10 +124,8 @@ class TheRecordedStarts(unittest.TestCase):
         return next((step["args"]["phase"] for step in steps if step["event"] == "phase-start"), None)
 
     def test_the_order_of_today_picks_every_brief_that_was_started_but_in_one_episode(self):
-        rows = self.rows()
-        # The log of the first weeks does not say how every brief ended. One that nothing touched in this time had.
-        acted = {row.get("name") for row in rows if row["time"] >= self.SINCE and row["action"] in ("add", "move", "start", "transition")}
-        acted -= self.OUT_OF_TURN
+        rows = json.loads(self.FIXED.read_text())["rows"]
+        acted = {row.get("name") for row in rows} - self.OUT_OF_TURN
         family = {row["name"]: row["family"] for row in rows if row["action"] == "start" and row.get("family")}
         entries, by, parks, same, other = [], {}, {}, 0, []
 
@@ -124,7 +143,7 @@ class TheRecordedStarts(unittest.TestCase):
                 by[name] = brief(name)
                 place(by[name], row.get("position"), row.get("other"))
             elif action == "family-parked":
-                parks[row["family"]] = (row.get("until") or {}).get("landed")
+                parks[row["family"]] = row["landed"]
             elif action == "family-unparked":
                 parks.pop(row["family"], None)
             if not (entry := by.get(name)):
@@ -136,7 +155,7 @@ class TheRecordedStarts(unittest.TestCase):
             elif action == "release" and entry.pop("aside", None):
                 entry["state"] = "queued"
             elif action == "transition":
-                if row["time"] >= self.SINCE and (phase := self.started(row)) not in (None, "generate"):
+                if row["time"] >= self.SINCE and (phase := row["started"]) not in (None, "generate"):
                     parks = {key: until for key, until in parks.items() if by.get(until, {}).get("state") != "done"}
                     now = first({"entries": [e for e in entries if family.get(e["name"], e["name"]) not in parks]})
                     same += now is entry

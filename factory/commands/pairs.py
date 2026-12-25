@@ -340,8 +340,10 @@ def update_lines(data):
         group = f"{row['team']}/{row['round']}"
         seats = [*row["open"], *(f"{s} (unconfirmed)" for s in row["uncertain"])]
         lines.append(f"{group}  {', '.join(seats)}  {row['message']}")
+        if earlier := row.get("earlierHandoff"):
+            details.append(f"{group}  earlier handoff by {earlier['seat']}  {earlier['revision']}  {earlier['integration']}")
         if scope := row["handoff"]:
-            details.append(f"{group}  {scope['phase']}  {scope['base']}..{scope['revision']}"
+            details.append(f"{group}  {scope['phase']}  {scope['base'] or '?'}..{scope['revision']}"
                            f"  review {row['review']}  inclusion {row['integration'] or 'unverified'}")
             details.extend(f"  Other reported review base  {base}" for base in row["otherReviewBases"])
     # All non-row lines precede the list, so the standard overflow count counts whole rounds.

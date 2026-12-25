@@ -40,6 +40,7 @@ DAYS = 14                     # the newest days that keep their copy, besides th
 LATE = timedelta(days=2)
 SLOT = re.compile(rb'\{"sha256":"([0-9a-f]{64})","tip":(.*)\}\0*', re.DOTALL)    # one of the two in the file `ends`
 BLOCK = {"events": 64 << 10, "payloads": 4 << 20}    # how much itl compresses at once
+WARN_BYTES = 300_000_000      # confirmed event bytes, including the packed prefix
 KIND = "itl-backup"           # a copy in the private archive
 
 
@@ -192,6 +193,7 @@ def may_have_group(file, end: int, size: int) -> bool:
 def pack(tar: tarfile.TarFile, itl: Path) -> list[str]:
     """Everything in itl's folder, each journal as it was at one moment. Say which ones need recovery."""
     problems = []
+    largest = 0
     name = lambda path: str(path.relative_to(itl.parent))
 
     def add(*paths):
@@ -202,6 +204,7 @@ def pack(tar: tarfile.TarFile, itl: Path) -> list[str]:
     def journal(folder):
         """What itl needs of it. Writers give up after two seconds. But the journal only grows, so it is enough to see where
         it ends. A new one has neither file yet."""
+        nonlocal largest
         with contextlib.ExitStack() as opened:
             with held(folder):
                 counts = confirmed(folder)
@@ -214,6 +217,8 @@ def pack(tar: tarfile.TarFile, itl: Path) -> list[str]:
                     if path.exists():
                         file = opened.enter_context(path.open("rb"))
                         parts[key] = tar.gettarinfo(arcname=name(path), fileobj=file), file
+                if counts or "events" in parts:
+                    largest = max(largest, counts["events"] if counts else parts["events"][0].size)
                 # A whole group past the visible end may already have been acknowledged.
                 # In this case keep both growing files before a writer can cut them.
                 if any(key.startswith("events") and key in sizes and may_have_group(file, sizes[key], part.size)
@@ -246,6 +251,8 @@ def pack(tar: tarfile.TarFile, itl: Path) -> list[str]:
             journal(folder)
         else:
             add(folder, *sorted(folder.rglob("*")))
+    if largest > WARN_BYTES:
+        print(f"warning: largest journal has {largest:,} event bytes before compression (over 300 MB)", file=sys.stderr)
     return problems
 
 

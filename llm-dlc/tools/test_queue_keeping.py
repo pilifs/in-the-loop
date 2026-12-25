@@ -316,38 +316,6 @@ class KeepingTheQueue(test_landing.Fixture):
         self.assertEqual(queue_keeping.tend(self.run)["kind"], "results")  # the next look collects it
         self.assertIsNone(self.run.read()["collectFailed"])
 
-    def test_setup_wait_settles_its_current_batch_and_leg_even_with_unrelated_jobs(self):
-        self.run.update(setup={"record": "setup.md"}, folder=str(self.root), legs=[{}])
-        marker = self.root / "verification/.state/setup-waits/single-made-up.json"
-        marker.parent.mkdir(parents=True)
-        marker.write_text(json.dumps({"batch": "setup", "phase": "tasks", "leg": 1, "rows": {"case": self.JOB}}))
-        status = {"jobs": [{"id": self.JOB, "state": "waiting", "supersededBy": [self.OTHER]},
-                           {"id": self.OTHER, "state": "blocked", "why": "missing JDK"},
-                           {"id": "another-brief", "state": "running"}]}
-        batch = queue_keeping.setup_batch(self.run, status)
-        self.assertEqual((batch["left"], batch["jobs"][0]["job"], batch["jobs"][0]["why"]), (0, self.OTHER, "missing JDK"))
-        self.run.update(legs=[{}, {}])
-        self.assertIsNone(queue_keeping.setup_batch(self.run, status))
-        self.assertIsNone(queue_keeping.ensure_runner(self.root, {"jobs": [{"id": self.JOB, "state": "queued", "result": {"status": "passed"}}]}, run=self.run))
-
-        # The old runner has gone since view began. Four completed jobs await
-        # collection, even though that view still says queued or deferred.
-        ids = [self.JOB, self.OTHER, "third", "fourth"]
-        status = {"snapshot": {"stateDir": str(self.state)}, "runner": {"atWork": False},
-                  "jobs": [{"id": job, "state": "queued" if i % 2 else "deferred"} for i, job in enumerate(ids)]}
-        for job in ids:
-            path = self.state / "results" / job / "result.json"
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(json.dumps({"id": job, "status": "passed" if job == self.JOB else "failed"}))
-        with mock.patch.object(queue_keeping, "detached") as spawn:
-            self.assertIsNone(queue_keeping.ensure_runner(self.root, status, run=self.run))
-            self.assertIsNone(queue_keeping.ensure_runner(self.root, status))
-            spawn.assert_not_called()
-        path.write_text(json.dumps({"id": ids[-1], "status": "cancelled"}))
-        self.assertEqual(queue_keeping.runnable_jobs(status), [ids[-1]])
-        path.write_text(json.dumps({"id": ids[0], "status": "passed"}))
-        self.assertEqual(queue_keeping.runnable_jobs(status), [ids[-1]])
-
     def test_jobs_waiting_with_no_runner_start_one_and_a_job_that_comes_while_it_runs_is_announced_once(self):
         self.waiting(f"{self.JOB} queued", "20260101-000009-too-big unschedulable", "20260101-000010-behind-it blocked")
         thing = queue_keeping.tend(self.run)
@@ -471,40 +439,6 @@ class KeepingTheQueue(test_landing.Fixture):
         self.assertIn("Triage each one in `attention`", thing["note"])
         self.assertIsInstance(self.run, run_common.Run)
 
-    def test_tend_watch_starts_runner_for_queued_pin_jobs_and_respects_drain_and_unanswered(self):
-        # Group 4: brief_queue.py watch tends the job queue without needing an active single_run.py wait.
-        pin_job = "20261211-120000-setup-pin-deadbeef"
-        unanswered_job = "20261211-120001-needs-readiness-deadbeef"
-        status = {
-            "jobs": [
-                {"id": pin_job, "state": "queued", "result": None},
-                {"id": unanswered_job, "state": "queued", "result": None},
-            ],
-            "readiness": [{"unanswered": True, "wantedBy": [unanswered_job]}],
-            "runner": {"atWork": False},
-            "drain": None,
-        }
-        # Drain prevents starting any runner.
-        self.assertIsNone(queue_keeping.ensure_runner(self.root, {**status, "drain": {"reason": "paused"}}))
-        # Starts runner for the queued pin job while skipping the job waiting on unanswered readiness.
-        started = queue_keeping.ensure_runner(self.root, status)
-        self.assertIsNotNone(started)
-        self.assertEqual(started["jobs"], [pin_job])
-        self.assertTrue((self.root / queue_keeping.WATCH_RUNNER_STATE).is_file())
-        # While the runner is at work, a repeat call does not start a second runner or re-nudge the same job.
-        with mock.patch.object(queue_keeping, "nudge") as nudged:
-            self.assertIsNone(queue_keeping.ensure_runner(self.root, {**status, "runner": {"atWork": True}}))
-            nudged.assert_not_called()
-            # A new queued job nudges the running runner once.
-            second = "20261211-120002-second-pin-deadbeef"
-            self.assertIsNone(queue_keeping.ensure_runner(
-                self.root, {**status, "jobs": [*status["jobs"], {"id": second, "state": "queued", "result": None}], "runner": {"atWork": True}}))
-            nudged.assert_called_once_with(self.root)
-        # tend_watch no-ops cleanly in a directory without jobs/pipeline.py.
-        bare = self.root.parent / "bare-no-pipeline"
-        bare.mkdir(exist_ok=True)
-        self.assertIsNone(queue_keeping.tend_watch(bare))
-
 
 class KeeperDecisions(unittest.TestCase):
     def setUp(self):
@@ -517,6 +451,7 @@ class KeeperDecisions(unittest.TestCase):
         self.enterContext(mock.patch.object(queue_keeping, "queue", return_value=self.status))
         self.enterContext(mock.patch.object(queue_keeping, "nudge", return_value="nudged"))
         self.spawn = self.enterContext(mock.patch.object(queue_keeping, "detached", return_value=os.getpid()))
+        self.enterContext(mock.patch("subprocess.Popen", side_effect=AssertionError("a decision starts no process")))
 
     def serve(self, authorize=lambda p: True):
         return queue_keeping.keep(self.root, service=True, authorize=authorize)
@@ -532,6 +467,74 @@ class KeeperDecisions(unittest.TestCase):
         authority.call.return_value = f"100644 blob {blob}\t{name}\0".encode()
         self.enterContext(mock.patch.object(keeper_receipts.writer_workspace, "configured", return_value=authority))
         return path
+
+    def test_setup_wait_settles_its_current_batch_and_leg_even_with_unrelated_jobs(self):
+        mine, other, spool = "20260101-000000-made-up", "20260101-000001-made-up", self.root / "spool"
+        marker = self.root / "verification/.state/setup-waits/single-boot.json"
+        marker.parent.mkdir(parents=True)
+        marker.write_text(json.dumps({"batch": "setup", "phase": "tasks", "generation": 2, "leg": 1, "rows": {"case": mine}}))
+        status = {"jobs": [{"id": mine, "state": "waiting", "supersededBy": [other]},
+                           {"id": other, "state": "blocked", "why": "missing JDK"},
+                           {"id": "another-brief", "state": "running"}]}
+        batch = queue_keeping.setup_batch(self.run, status)
+        self.assertEqual((batch["left"], batch["jobs"][0]["job"], batch["jobs"][0]["why"]), (0, other, "missing JDK"))
+        self.run.update(legs=[{}, {}])
+        self.assertIsNone(queue_keeping.setup_batch(self.run, status))
+        self.assertIsNone(queue_keeping.ensure_runner(self.root, {"jobs": [{"id": mine, "state": "queued", "result": {"status": "passed"}}]}, run=self.run))
+
+        # The old runner has gone since view began. Four completed jobs await
+        # collection, even though that view still says queued or deferred.
+        ids = [mine, other, "third", "fourth"]
+        status = {"snapshot": {"stateDir": str(spool)}, "runner": {"atWork": False},
+                  "jobs": [{"id": job, "state": "queued" if i % 2 else "deferred"} for i, job in enumerate(ids)]}
+        for job in ids:
+            path = spool / "results" / job / "result.json"
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(json.dumps({"id": job, "status": "passed" if job == mine else "failed"}))
+        self.assertIsNone(queue_keeping.ensure_runner(self.root, status, run=self.run))
+        self.assertIsNone(queue_keeping.ensure_runner(self.root, status))
+        self.spawn.assert_not_called()
+        path.write_text(json.dumps({"id": ids[-1], "status": "cancelled"}))
+        self.assertEqual(queue_keeping.runnable_jobs(status), [ids[-1]])
+        path.write_text(json.dumps({"id": ids[0], "status": "passed"}))
+        self.assertEqual(queue_keeping.runnable_jobs(status), [ids[-1]])
+
+    def test_tend_watch_starts_runner_for_queued_pin_jobs_and_respects_drain_and_unanswered(self):
+        # Group 4: brief_queue.py watch tends the job queue without needing an active single_run.py wait.
+        pin_job = "20261211-120000-setup-pin-deadbeef"
+        unanswered_job = "20261211-120001-needs-readiness-deadbeef"
+        status = {
+            "jobs": [
+                {"id": pin_job, "state": "queued", "result": None},
+                {"id": unanswered_job, "state": "queued", "result": None},
+            ],
+            "readiness": [{"unanswered": True, "wantedBy": [unanswered_job]}],
+            "runner": {"atWork": False},
+            "drain": None,
+        }
+        # Drain prevents starting any runner.
+        self.assertIsNone(queue_keeping.ensure_runner(self.root, {**status, "drain": {"reason": "paused"}}))
+        self.spawn.assert_not_called()
+        # Starts runner for the queued pin job while skipping the job waiting on unanswered readiness.
+        started = queue_keeping.ensure_runner(self.root, status)
+        self.assertIsNotNone(started)
+        self.assertEqual(started["jobs"], [pin_job])
+        self.assertTrue((self.root / queue_keeping.WATCH_RUNNER_STATE).is_file())
+        # While the runner is at work, a repeat call does not start a second runner or re-nudge the same job.
+        with mock.patch.object(queue_keeping, "nudge") as nudged:
+            self.assertIsNone(queue_keeping.ensure_runner(self.root, {**status, "runner": {"atWork": True}}))
+            nudged.assert_not_called()
+            # A new queued job nudges the running runner once, however often it is seen.
+            second = {"id": "20261211-120002-second-pin-deadbeef", "state": "queued", "result": None}
+            for _ in range(2):
+                self.assertIsNone(queue_keeping.ensure_runner(
+                    self.root, {**status, "jobs": [*status["jobs"], second], "runner": {"atWork": True}}))
+                nudged.assert_called_once_with(self.root)
+        self.spawn.assert_called_once()
+        # tend_watch no-ops cleanly in a directory without jobs/pipeline.py.
+        bare = self.root / "bare-no-pipeline"
+        bare.mkdir()
+        self.assertIsNone(queue_keeping.tend_watch(bare))
 
     def test_admission_recovery_clears_only_the_unchanged_locked_collection_note(self):
         import fcntl

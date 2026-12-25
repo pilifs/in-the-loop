@@ -64,7 +64,13 @@ def seal(rows, info):
     return dict(prefix(rows), idle=info["time"].get("idle"), busy=info["time"].get("busy"))
 
 
-def verify(native, info, messages, inbox, previous=None):
+def stopped_after_summary(message, idle):
+    return bool(idle and idle.get("outcome") == "interrupted" and not idle.get("error")
+                and message["type"] == "compaction" and message["status"] == "completed"
+                and not message.get("error") and message["summary"].strip())
+
+
+def verify(native, info, messages, inbox, previous=None, *, after_failure=False, after_compact=False):
     """At every dispatch, require the exact previous checkpoint and an empty inbox."""
     require(oc.identity(info, native["directory"]) == native, "changed OpenCode identity")
     require(not inbox and isinstance(inbox, list), "OpenCode has pending input")
@@ -75,7 +81,8 @@ def verify(native, info, messages, inbox, previous=None):
     else:
         require(previous == checkpoint and messages and messages[-1]["type"] == "idle",
                 "unexpected OpenCode activity")
-        terminal(info, messages[-1], None)
+        late = after_compact and len(messages) >= 2 and stopped_after_summary(messages[-2], messages[-1])
+        terminal(info, messages[-1], None, allow_failure=after_failure or late)
     return checkpoint
 
 
@@ -125,6 +132,16 @@ def notice(row):
     return row["type"] == "system" and (row.get("metadata") or {}).get("notice") == "instructions"
 
 
+# OpenCode answers a cut or an empty reply itself and asks the model again, at most twice in a row.
+# Then the execution fails (core/src/session/runner/llm.ts, 2.6.7). Any other synthetic message is unowned.
+CONTINUED = {
+    "length": "Your last response hit the output token limit (stop reason: length). Do not apologize, recap, or repeat "
+              "yourself. Break the remaining work into smaller pieces.",
+    "empty": "Your previous response had no visible output. Continue and produce a visible response.",
+}
+NO_REPLY = ("empty-response", "output-limit")
+
+
 def observe(native, previous, pending, *, info, messages, inbox, cut=None, on_failure=None, managed=False):
     """Return a checkpoint and the evidence available now for one trial operation.
 
@@ -156,15 +173,18 @@ def observe(native, previous, pending, *, info, messages, inbox, cut=None, on_fa
     cancelled = idle and idle.get("outcome") == "interrupted"
     error = idle and idle.get("error")
     failed = idle and (idle.get("outcome") != "succeeded" or error)
+    unresolved_shell = False
     if idle:
         terminal(info, idle, previous["idle"], allow_failure=True)
 
     def reject():
-        # The caller may keep this evidence, but it can never advance the binding.
         if idle and on_failure:
-            on_failure(seal(messages, info), "cancelled" if cancelled else "failed")
+            on_failure(seal(messages, info), "cancelled" if cancelled else "failed",
+                       resumable=not unresolved_shell and (not compact or delivered["status"] == "failed"))
         if cancelled:
             raise ClientFailure("error_cancelled", "OpenCode execution interrupted")
+        if isinstance(error, dict) and error.get("type") in NO_REPLY:
+            raise ClientFailure("error_no_result", "OpenCode got no complete reply")
         if error:
             failed_request(error)
         raise ClientFailure("error_no_result", "failed OpenCode execution")
@@ -173,7 +193,7 @@ def observe(native, previous, pending, *, info, messages, inbox, cut=None, on_fa
         require(delivered["type"] == "compaction" and delivered["reason"] == "manual" and not steps
                 and delivered["status"] in ("running", "completed", "failed") and not cut
                 and ("model" not in delivered or oc.fixture_model(delivered["model"])), "unexpected OpenCode compaction")
-        if failed or delivered["status"] == "failed":
+        if (failed and not (managed and stopped_after_summary(delivered, idle))) or delivered["status"] == "failed":
             if not idle and on_failure:
                 return None, Observation()
             error = error or delivered.get("error")
@@ -191,12 +211,26 @@ def observe(native, previous, pending, *, info, messages, inbox, cut=None, on_fa
     checked_cut = cut is None
     calls = set()
     results = []
+    execution = failed, error
+    unfinished = None  # why the step before gave no complete reply
+    carried = ""  # the beginning of a reply that the output limit cut
     for index, step in enumerate(steps):
         if notice(step):
             continue
-        require(step["type"] == "assistant" and not reply, "unowned OpenCode step")
+        if step["type"] == "synthetic":
+            require(managed and unfinished in CONTINUED and step.get("text") == CONTINUED[unfinished],
+                    "unowned OpenCode step")
+            unfinished = None
+            failed, error = execution
+            continue
+        require(step["type"] == "assistant" and reply is None and unfinished not in CONTINUED, "unowned OpenCode step")
         require(oc.fixture_model(step["model"]), "OpenCode changed step model")
-        if step.get("error") or step.get("retry") or step.get("finish") in ("error", "length"):
+        if managed:
+            # The client tried a failed step again by itself. How the last one ended decides.
+            failed, error = execution
+        unfinished = None
+        # "error", "length", "content-filter" and "unknown" also end a step, but never a complete reply.
+        if step.get("error") or step.get("retry") or step.get("finish") not in (None, "stop", "tool-calls"):
             error = error or step.get("error") or (step.get("retry") or {}).get("error")
             failed = True
         require(not native["agent"] or step["agent"] == native["agent"], "OpenCode changed agent")
@@ -204,7 +238,14 @@ def observe(native, previous, pending, *, info, messages, inbox, cut=None, on_fa
         tools = [part for part in content if part["type"] == "tool"]
         require(all(part["type"] in ("text", "reasoning", "tool") for part in content),
                 "unknown OpenCode content")
+        text = "".join(part["text"] for part in content if part["type"] == "text")
+        if not tools and not step.get("error"):
+            if step.get("finish") == "length":
+                unfinished, carried = "length", carried + text
+            elif step.get("finish") == "stop" and not text.strip():
+                unfinished, failed = "empty", True
         if tools:
+            carried = ""  # what followed the cut led to a command, the reply comes later
             require((managed or len(tools) == 1) and all(t["name"] == "shell" for t in tools), "unexpected OpenCode tool")
             # The last parts may still be getting their arguments while an earlier shell is waiting.
             # The chat protocol completes all calls of a message only at its end (ai/src/protocols/utils/tool-stream.ts).
@@ -238,6 +279,7 @@ def observe(native, previous, pending, *, info, messages, inbox, cut=None, on_fa
                 elif status == "completed" and oc.shell_succeeded(state.get("metadata")):
                     pass
                 else:
+                    unresolved_shell = True
                     failed = True
             if running and not (failed and (idle or step.get("error"))):
                 require(checked_cut and not idle and step is steps[-1] and not step.get("finish"),
@@ -253,14 +295,16 @@ def observe(native, previous, pending, *, info, messages, inbox, cut=None, on_fa
         require(step["time"].get("completed") is not None and finish == ("tool-calls" if tools else "stop"),
                 "incomplete OpenCode reply")
         if not tools:
-            reply = "".join(part["text"] for part in content if part["type"] == "text")
-            require(reply.strip(), "empty OpenCode reply")
+            reply = carried + text
     require(checked_cut, "lost OpenCode tool cut")
-    if failed:
+    if failed or unresolved_shell:
         if not idle and on_failure:
             return None, Observation()
         reject()
     if not idle:
         return None, Observation(call, finished, command=command, results=tuple(results))
-    require(reply, "missing final OpenCode reply")
+    if not reply:
+        # The idle marker also closes a delivery for which no assistant
+        # step was produced. It cannot supply a successful answer.
+        reject()
     return seal(messages, info), Observation(call, finished, reply, command=command, results=tuple(results))

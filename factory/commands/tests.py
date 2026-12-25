@@ -90,7 +90,7 @@ def said(run: Said, seconds: float) -> list[str]:
     if not data:
         return [f"the tests did not run to their end (exit {run.code}, {seconds:.0f} s)", *run.end()]
     total = rows[-1].partition(" tier: ")[2] or rows[-1]
-    lines = [f"tests: {total.partition(';')[0]} ({seconds:.0f} s)"]
+    lines = [f"tests: {total.partition(';')[0]} ({seconds:.0f} s)", *(row for row in rows if " tests that take over " in row)]
     if saved := data.get("replaySummary"):
         counts = saved["counts"]
         detail = ", ".join(f"{n} {name}" for name, n in sorted(counts.items()))
@@ -108,13 +108,16 @@ def said(run: Said, seconds: float) -> list[str]:
 
 
 @command("test run", START, replaces=["test_costs.py run --changed"])
-def run_tests(*, from_: "REV" = None, slow=False):
-    """The quick tests that a change reaches.
+def run_tests(*files: "FILE", from_: "REV" = None, slow=False):
+    """The quick tests that a change reaches, or those of the test files you name.
 
     The change is what isn't committed yet, or with --from REV everything since REV. --slow adds the tests that take
-    longer and the whole recorded history. Only the user decides when those run."""
+    longer and the whole recorded history. Only the user decides when those run. With files, their slower tests stay out."""
+    if files and (from_ or slow):
+        raise Refused("name test files, or choose by the change with --from and --slow", WRONG)
     began = time.monotonic()
-    done = tool(RUNNER, "run", "--changed", *(["--from", from_] if from_ else []), *(["--slow"] if slow else []), slow=True)
+    which = files or ("--changed", *(["--from", from_] if from_ else []), *(["--slow"] if slow else []))
+    done = tool(RUNNER, "run", *which, slow=True)
     return Answer(said(done, time.monotonic() - began), {"exit": done.code, "log": str(done.log), **account(done.text)}, code=NO if done.code else 0)
 
 

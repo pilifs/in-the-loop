@@ -359,7 +359,9 @@ with Events().writer() as append:
 call returns, and other programs can write in between. Use one writer per thread. With an older `itl` each call starts a
 program as before. Other languages can run `itl events append --stream`: it reads one JSON array per line and answers each
 with one line, `{"added": [...]}` or `{"error": "...", "status": 5}` with the exit status that a single append would have.
-It writes lines together that arrive together.
+It writes lines together that arrive together. A line over 8 MiB, excluding the newline, ends the stream
+with exit 3. Earlier batches keep their replies. The oversized line and later lines receive no reply and
+make no changes. An ordinary JSON error within that limit still gets a reply and the stream continues.
 
 ### Add many events in one go
 

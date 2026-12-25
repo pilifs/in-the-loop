@@ -1,0 +1,342 @@
+{
+  "client": "pi",
+  "revision": "821bcc8c6522",
+  "real": true,
+  "date": "2026-12-25T23:33Z",
+  "build": {
+    "kind": "stock",
+    "version": "1.11.0",
+    "archiveSha256": "347e2f9f2a33eca08b60587e227ea9262772bf1f344708a9b7fc31f7d2bcb6ba"
+  },
+  "originalReportSha256": "6fdcb2bf9efb612e417c7615493642f44c89a7b6421764ab41563560ba69df35",
+  "fixture": "A throwaway copy of the revision. Only the scripted model (empty replies, HTTP 529 then 400) and the inspection command (a hold in the stop step) differed from it. The adapter was unchanged.",
+  "steps": [
+    {
+      "step": "stop",
+      "seconds": 2.9,
+      "exit": 1,
+      "outcome": "error_cancelled",
+      "result": "offline attempt interrupted",
+      "toolResults": [
+        "completed",
+        "cancelled",
+        "cancelled"
+      ],
+      "usage": {
+        "input_tokens": 2001,
+        "output_tokens": 101,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 0,
+        "reasoning_output_tokens": 0
+      },
+      "binding": "ready",
+      "checkpoint": {
+        "phase": "cancelled",
+        "cuts": 2,
+        "gap": false,
+        "steps": 2,
+        "input": 2001
+      },
+      "stopTook": 0.2
+    },
+    {
+      "step": "after the stop",
+      "seconds": 1.5,
+      "exit": 0,
+      "outcome": "success",
+      "result": "Offline fixture verified CLAUDE.md (2a850bbb8ee1).",
+      "toolResults": [
+        "completed"
+      ],
+      "usage": {
+        "input_tokens": 4003,
+        "output_tokens": 203,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 0,
+        "reasoning_output_tokens": 0
+      },
+      "binding": "ready",
+      "checkpoint": {
+        "phase": "settled",
+        "cuts": 4,
+        "gap": false,
+        "steps": 2,
+        "input": 4003
+      }
+    },
+    {
+      "step": "empty reply",
+      "seconds": 1.5,
+      "exit": 1,
+      "outcome": "error_no_result",
+      "result": "empty Pi reply (fixture calls 2, unexpected 0)",
+      "toolResults": [
+        "completed"
+      ],
+      "usage": {
+        "input_tokens": 4003,
+        "output_tokens": 203,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 0,
+        "reasoning_output_tokens": 0
+      },
+      "binding": "ready",
+      "checkpoint": {
+        "phase": "failed",
+        "cuts": 6,
+        "gap": false,
+        "steps": 2,
+        "input": 4003
+      }
+    },
+    {
+      "step": "after the empty reply",
+      "seconds": 1.5,
+      "exit": 0,
+      "outcome": "success",
+      "result": "Offline fixture verified CLAUDE.md (2a850bbb8ee1).",
+      "toolResults": [
+        "completed"
+      ],
+      "usage": {
+        "input_tokens": 4003,
+        "output_tokens": 203,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 0,
+        "reasoning_output_tokens": 0
+      },
+      "binding": "ready",
+      "checkpoint": {
+        "phase": "settled",
+        "cuts": 8,
+        "gap": false,
+        "steps": 2,
+        "input": 4003
+      }
+    },
+    {
+      "step": "model error",
+      "seconds": 1.5,
+      "exit": 1,
+      "outcome": "error_provider",
+      "result": "provider request failed (fixture calls 2, unexpected 0)",
+      "toolResults": [
+        "completed"
+      ],
+      "usage": {
+        "input_tokens": 2001,
+        "output_tokens": 101,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 0,
+        "reasoning_output_tokens": 0
+      },
+      "binding": "ready",
+      "checkpoint": {
+        "phase": "failed",
+        "cuts": 10,
+        "gap": false,
+        "steps": 2,
+        "input": 2001
+      }
+    },
+    {
+      "step": "after the model error",
+      "seconds": 1.5,
+      "exit": 0,
+      "outcome": "success",
+      "result": "Offline fixture verified CLAUDE.md (2a850bbb8ee1).",
+      "toolResults": [
+        "completed"
+      ],
+      "usage": {
+        "input_tokens": 4003,
+        "output_tokens": 203,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 0,
+        "reasoning_output_tokens": 0
+      },
+      "binding": "ready",
+      "checkpoint": {
+        "phase": "settled",
+        "cuts": 12,
+        "gap": false,
+        "steps": 2,
+        "input": 4003
+      }
+    }
+  ],
+  "itl": {
+    "imports": [
+      "23 new events",
+      "0 new events"
+    ],
+    "error": "",
+    "turns": [
+      [
+        "cancelled",
+        [
+          "completed",
+          "cancelled",
+          "cancelled"
+        ],
+        2001
+      ],
+      [
+        "completed",
+        [
+          "completed"
+        ],
+        4003
+      ],
+      [
+        "failed",
+        [
+          "completed"
+        ],
+        4003
+      ],
+      [
+        "completed",
+        [
+          "completed"
+        ],
+        4003
+      ],
+      [
+        "failed",
+        [
+          "completed"
+        ],
+        2001
+      ],
+      [
+        "completed",
+        [
+          "completed"
+        ],
+        4003
+      ]
+    ]
+  },
+  "traceRows": 26,
+  "leftovers": [],
+  "processesLeft": 0,
+  "clientRecord": [
+    {
+      "type": "system",
+      "end": null
+    },
+    {
+      "type": "user",
+      "end": null
+    },
+    {
+      "type": "assistant",
+      "end": "toolUse"
+    },
+    {
+      "type": "toolResult",
+      "end": null,
+      "isError": false
+    },
+    {
+      "type": "toolResult",
+      "end": null,
+      "isError": true
+    },
+    {
+      "type": "toolResult",
+      "end": null,
+      "isError": true
+    },
+    {
+      "type": "assistant",
+      "end": "aborted"
+    },
+    {
+      "type": "user",
+      "end": null
+    },
+    {
+      "type": "assistant",
+      "end": "toolUse"
+    },
+    {
+      "type": "toolResult",
+      "end": null,
+      "isError": false
+    },
+    {
+      "type": "assistant",
+      "end": "stop"
+    },
+    {
+      "type": "user",
+      "end": null
+    },
+    {
+      "type": "assistant",
+      "end": "toolUse"
+    },
+    {
+      "type": "toolResult",
+      "end": null,
+      "isError": false
+    },
+    {
+      "type": "assistant",
+      "end": "stop"
+    },
+    {
+      "type": "user",
+      "end": null
+    },
+    {
+      "type": "assistant",
+      "end": "toolUse"
+    },
+    {
+      "type": "toolResult",
+      "end": null,
+      "isError": false
+    },
+    {
+      "type": "assistant",
+      "end": "stop"
+    },
+    {
+      "type": "user",
+      "end": null
+    },
+    {
+      "type": "assistant",
+      "end": "toolUse"
+    },
+    {
+      "type": "toolResult",
+      "end": null,
+      "isError": false
+    },
+    {
+      "type": "assistant",
+      "end": "error"
+    },
+    {
+      "type": "user",
+      "end": null
+    },
+    {
+      "type": "assistant",
+      "end": "toolUse"
+    },
+    {
+      "type": "toolResult",
+      "end": null,
+      "isError": false
+    },
+    {
+      "type": "assistant",
+      "end": "stop"
+    }
+  ]
+}

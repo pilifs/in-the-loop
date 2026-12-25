@@ -209,6 +209,7 @@ def main(argv=None, root: Path = ROOT, run=None) -> int:
             sys.executable,
             str(root / "lib/tools/test_costs.py"),
             "run",
+            "--whole",
             "--only",
             "python",
             "--path",

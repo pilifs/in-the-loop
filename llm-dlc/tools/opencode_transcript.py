@@ -108,8 +108,8 @@ def project(messages, session, *, sealed=None):
             if error := tr.error_text(item):
                 rows[-1]["error"] = error
             continue
-        if kind in ("idle", "system"):
-            continue
+        if kind in ("idle", "system", "synthetic"):
+            continue  # a notice from the client to the model, no prompt and no reply
         if kind == "user":
             emit("user", content=item["text"], timestamp=time.get("created"))
         elif kind == "assistant":

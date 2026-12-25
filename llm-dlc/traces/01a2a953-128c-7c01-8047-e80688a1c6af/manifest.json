@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T18:33:55.359Z",
-  "ended": "2026-12-25T22:00:46.586Z",
-  "duration_seconds": 98811,
+  "ended": "2026-12-25T23:48:42.110Z",
+  "duration_seconds": 105287,
   "stats": {
-    "turns": 22,
-    "api_calls": 1415,
-    "tool_calls": 2851,
-    "tool_errors": 55,
-    "compactions": 3,
+    "turns": 24,
+    "api_calls": 1695,
+    "tool_calls": 3501,
+    "tool_errors": 62,
+    "compactions": 4,
     "peak_context_tokens": 550633,
     "usage": {
-      "input_tokens": 2743892,
-      "output_tokens": 534132,
-      "cache_read_input_tokens": 391845753,
+      "input_tokens": 3155333,
+      "output_tokens": 646992,
+      "cache_read_input_tokens": 484078301,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1386,
-    "Bash": 1317,
-    "apply_patch": 143,
+    "exec": 1662,
+    "Bash": 1661,
+    "apply_patch": 173,
     "send_message_to_user_async": 3,
     "request_user_input_async": 2
   },
@@ -39,6 +39,7 @@
     "~/code/in-the-loop-opencode-pi/docs/opencode-pi-terminal-recording.md",
     "~/code/in-the-loop-opencode-pi/engine/cli/README.md",
     "~/code/in-the-loop-opencode-pi/engine/cli/src/events.rs",
+    "~/code/in-the-loop-opencode-pi/engine/cli/src/events/checkpoints.rs",
     "~/code/in-the-loop-opencode-pi/engine/cli/src/events/opencode.rs",
     "~/code/in-the-loop-opencode-pi/engine/cli/src/events/pi.rs",
     "~/code/in-the-loop-opencode-pi/engine/cli/src/events/stream.rs",
@@ -63,11 +64,16 @@
     "~/code/in-the-loop-opencode-pi/factory/clients/transcript_rows.py",
     "~/code/in-the-loop-opencode-pi/factory/clients/trial_transport.py",
     "~/code/in-the-loop-opencode-pi/factory/harness_fixture.py",
+    "~/code/in-the-loop-opencode-pi/factory/harness_roles.py",
     "~/code/in-the-loop-opencode-pi/factory/harness_trial.py",
     "~/code/in-the-loop-opencode-pi/factory/older/sync_commands/writer.py",
     "~/code/in-the-loop-opencode-pi/itl/changes/2026/12/offline-skill-visibility-8d3ed008fff55df8.md",
     "~/code/in-the-loop-opencode-pi/llm-dlc/factory-events.md",
     "~/code/in-the-loop-opencode-pi/llm-dlc/loops/oco-4-results.md",
+    "~/code/in-the-loop-opencode-pi/llm-dlc/loops/oco-5-results.md",
+    "~/code/in-the-loop-opencode-pi/llm-dlc/loops/oco-6-results.md",
+    "~/code/in-the-loop-opencode-pi/llm-dlc/regressions/esc-9d66ef9c7d87491fa16471ba3343b4ce.json",
+    "~/code/in-the-loop-opencode-pi/llm-dlc/regressions/esc-ea78203e17474a798b19df49d3ccd18b.json",
     "~/code/in-the-loop-opencode-pi/llm-dlc/specification.md",
     "~/code/in-the-loop-opencode-pi/llm-dlc/tools/capture_store.py",
     "~/code/in-the-loop-opencode-pi/llm-dlc/tools/client_events.py",
@@ -75,6 +81,7 @@
     "~/code/in-the-loop-opencode-pi/llm-dlc/tools/opencode_transcript.py",
     "~/code/in-the-loop-opencode-pi/llm-dlc/tools/pi_transcript.py",
     "~/code/in-the-loop-opencode-pi/llm-dlc/tools/test_client_continuity.py",
+    "~/code/in-the-loop-opencode-pi/llm-dlc/tools/test_harness_roles.py",
     "~/code/in-the-loop-opencode-pi/llm-dlc/tools/test_harness_trial.py",
     "~/code/in-the-loop-opencode-pi/llm-dlc/tools/test_managed_worker.py",
     "~/code/in-the-loop-opencode-pi/llm-dlc/tools/test_offline_policy.py",
@@ -126,24 +133,38 @@
     {
       "index": 3,
       "started": "2026-12-25T19:42:02.325Z",
-      "ended": "2026-12-25T22:00:46.586Z",
-      "turns": 2,
-      "api_calls": 153,
+      "ended": "2026-12-25T23:36:24.878Z",
+      "turns": 4,
+      "api_calls": 365,
       "usage": {
-        "input_tokens": 261032,
-        "output_tokens": 54535,
-        "cache_read_input_tokens": 25534806,
+        "input_tokens": 543751,
+        "output_tokens": 151649,
+        "cache_read_input_tokens": 111690971,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 269683
+      "peak_context_tokens": 550617
+    },
+    {
+      "index": 4,
+      "started": "2026-12-25T23:36:24.888Z",
+      "ended": "2026-12-25T23:48:42.110Z",
+      "turns": 0,
+      "api_calls": 68,
+      "usage": {
+        "input_tokens": 128722,
+        "output_tokens": 15746,
+        "cache_read_input_tokens": 6076383,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 131468
     }
   ],
   "log": {
-    "sha256": "33ea6797cd2578882c322ca706551040fb7970c35aac53e5691394335973209b",
-    "bytes": 20122204,
-    "lines": 11704,
+    "sha256": "8e03d881873c74a1cc35f4013a2a652d2950b2309100a0f01ff5e2829f88aea6",
+    "bytes": 25335950,
+    "lines": 14102,
     "gzip_bytes": null,
-    "cutId": "51c7389afbfbbc96210951e6a3d3e83b7ac86eeeaa0c2fb54c962764b0678f34",
+    "cutId": "cd075c16c6d5f6e9490c22194e6b646877e81f2cead599ee74aa024faabc97ab",
     "generation": 1,
     "stream": "01a2a953-128c-7c01-8047-e80688a1c6af"
   },
@@ -532,6 +553,70 @@
       "summary": "Merge OpenCode and Pi command results with worker checkpoints",
       "body": "Join the offline worker changes with the line containing 26a3d5be5da4. Keep each confirmed tool result for progress, including failures after a gap in capture. Count only results read back from the verified transcript when deciding whether to submit a worker checkpoint. Grouped calls still have no individual checkpoint link.\n\nScripted OpenCode and Pi each retained seven results across three prompts and submitted only the verified sequential checkpoint. All 1,755 changed quick Python tests, 199 replays, four Rust stream tests, tier lint and guide checks passed. The slower tests were left out.",
       "log_sha256": "33ea6797cd2578882c322ca706551040fb7970c35aac53e5691394335973209b"
+    },
+    {
+      "change_id": "tuuoqswxknvzzxwupmokqpqmvqnzmzop",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the OpenCode and Pi trials with grouped commands",
+      "body": "Add the two approved offline release summaries from e45e26a5058f with their source digests. Both clients handled the first failure and three more calls together, kept all results in order and left their session ready. Distinguish these runs from the earlier adapter that kept the session pending.\n\nChecked release identities, tool outcomes, checkpoint phases and repeat import counts in the existing reports. The 28 changed quick tests, 199 replays and guide checks passed. No new client trials ran.",
+      "log_sha256": "e615c57cb232d4c60509d2c06a0d0670c284630760b74555fdc85e06646b6ef0"
+    },
+    {
+      "change_id": "lnnolnuvvskyrnpzqomoqqkmvtsstlmk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Resume offline sessions after a confirmed failed or cancelled turn",
+      "body": "Keep the client error and terminal checkpoint while allowing a new prompt on the same thread. The host accepts a receipt for this exact attempt even if it closed the control pipe to cancel. OpenCode must confirm idle and Pi must settle with matching history. A lost delivery, wrong model or unconfirmed shell stays pending. Replay clears unfinished calls at a failed turn boundary.\n\nBoth scripted clients cancelled grouped commands, compacted and resumed. A stale receipt could not release another delivery. The changed quick Python run passed 1,590 tests and 199 replays. The four Rust stream tests, tier lint and guide checks passed. No release programs or slower tests ran.",
+      "log_sha256": "e114db13820b1c17bf5f2e6f1088951a2d62e478372bdcdfe96314c3477c2520"
+    },
+    {
+      "change_id": "tlqnvuykkkpsuqmnlqrryqozovzwrtzl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record how an offline turn ended when a stop arrives late",
+      "body": "Use the same terminal observation on the stop path as on a normal finish. A completed answer or compaction stays settled even if its caller has stopped waiting. Write the receipt before client shutdown. Match late Pi compaction replies to their request, preserve a confirmed cancellation with unchanged history, and mark an empty OpenCode delivery failed.\n\nChecked both reply orders, a stop during shutdown, empty replies and interrupted turns in temporary sessions. Both scripted workers resumed after early and late stops. The changed quick tests passed 1,596 cases and 199 replays. Lint and guide checks passed. No real programs or slow tests ran.",
+      "log_sha256": "a781ca5a5c2ed11ee75e60ed187452f6401ab222676b21784974f9a2cf28a8ac"
+    },
+    {
+      "change_id": "vxmqzwlovnpllpktyzyxtrnpoqsqxotp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the offline recovery regressions found during review",
+      "body": "Preserve the first observations of an unsent request that left an existing session pending and a refused Pi compaction that acquired a second outcome. Link the two records from the round results with the tested limits of recovery.\n\nBoth primary regression tests failed at the expected assertions on 5ab311b00c27 and passed on b430e7439c8a in a bounded comparison using synthetic data. Verified the other three guards, 28 changed quick tests, 199 replays and report links.",
+      "log_sha256": "5ae88fb6f10398100e42c6e8badb3de186e83fae328fb8e1f7ec6e78c7191a2f"
+    },
+    {
+      "change_id": "rqoukkxvsopvrknzmlnrqmlouzuxlpyr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Test when the managed worker withdraws an unsent request",
+      "body": "Exercise the OpenCode and Pi exception paths through the managed trial. A stop after saving an intent but before sending must restore the previous bytes. An interrupted send must preserve the pending attempt. Link the earlier regression guards to their sources and document the new check.\n\nIn a bounded fixture, removing withdrawal and making it unconditional each broke the new test at the expected assertion. The managed path passed. The guard check confirmed execution, and all 71 changed quick tests, 207 replays, tier lint and guide checks passed.",
+      "log_sha256": "ac97b20d2d0fec7b5d30533ff34559218b29ea383bf883e7fd5a9fff1bda4c77"
+    },
+    {
+      "change_id": "trkzyutnuxwykxrlzuttswzzyoonowyk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Exercise all four queue roles with scripted OpenCode and Pi",
+      "body": "Run two in-memory entries through the existing queue steps and the isolated workers. Require a verified stop and explicit same-thread continuation in each role, compact measured context, then return to the original domain conversation for one final pass. The live settings still reject both clients.\n\nClose progress tool calls before reporting the answer and measure the last model call from verified history. All eight role cases passed in the scripted exercise. The quick run passed 1,635 tests and 207 replays. The round report records the real trial limits and the remaining checks.",
+      "log_sha256": "0ebb1d81e29bc7a6ef1867b3c558e7a192e488c1115664ca6382a8e36ef0f77b"
+    },
+    {
+      "change_id": "vlvtoslunvvoroynlvntvovvnnykszyk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep scripted OpenCode continuations visible to the reader",
+      "body": "Hold a retry or follow-up until the reader has fetched it and asked for the inbox. An immediate second model call could otherwise hide a wrong decision about the pending step. Clarify the gap in live handover support and place the new withdrawal test after the existing receipt guard so its link agrees with the integrated copy.\n\nBoth scripted rotations passed with all eight stops and continuations. The changed quick run passed 83 tests and 207 replays. The withdrawal guard matched, the tier inventory and guide links checked out, and a three-way comparison kept both test links.",
+      "log_sha256": "b7bf4b71a29f3517674cdb78ad79a90b07b2baaed73d1582b114ba03346e2586"
+    },
+    {
+      "change_id": "xnlskrusylrwxqnysyvnpqoyprtywppl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name the fault records in the tests that guard them",
+      "body": "The quick tests want a test and the record of the fault it guards against to name each other. Records that landed from older branches lacked that. Each of these tests now has its \"guards: ID\" line. Nothing in what the tests do has changed. Verified by the quick tests of the merged line, before the checkpoint.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "8e03d881873c74a1cc35f4013a2a652d2950b2309100a0f01ff5e2829f88aea6"
     }
   ],
   "logs": {
@@ -910,6 +995,78 @@
       "lines": 11704,
       "gzip_bytes": null,
       "cutId": "51c7389afbfbbc96210951e6a3d3e83b7ac86eeeaa0c2fb54c962764b0678f34",
+      "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
+      "generation": 1
+    },
+    "e615c57cb232d4c60509d2c06a0d0670c284630760b74555fdc85e06646b6ef0": {
+      "url": null,
+      "bytes": 20572183,
+      "lines": 11900,
+      "gzip_bytes": null,
+      "cutId": "506c5cf69d5a5b81fa4a5ef7d2cbef208aff2ed3c47cb5f9754de172064a5fb9",
+      "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
+      "generation": 1
+    },
+    "e114db13820b1c17bf5f2e6f1088951a2d62e478372bdcdfe96314c3477c2520": {
+      "url": null,
+      "bytes": 21085462,
+      "lines": 12185,
+      "gzip_bytes": null,
+      "cutId": "7b4dcfb52f01c774be00c2e82d568d90b24f4b48c8c92d8664220410adbdbc4c",
+      "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
+      "generation": 1
+    },
+    "a781ca5a5c2ed11ee75e60ed187452f6401ab222676b21784974f9a2cf28a8ac": {
+      "url": null,
+      "bytes": 21527326,
+      "lines": 12435,
+      "gzip_bytes": null,
+      "cutId": "84c060d24adfe430e7f485e20382184b77da60e9396bf909f3fee30ca580c10e",
+      "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
+      "generation": 1
+    },
+    "5ae88fb6f10398100e42c6e8badb3de186e83fae328fb8e1f7ec6e78c7191a2f": {
+      "url": null,
+      "bytes": 22003171,
+      "lines": 12662,
+      "gzip_bytes": null,
+      "cutId": "65fdc94ccdd426e2b6a0d0f7ee25569b68db1f8c3fe770c286907e63b55ec8f3",
+      "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
+      "generation": 1
+    },
+    "ac97b20d2d0fec7b5d30533ff34559218b29ea383bf883e7fd5a9fff1bda4c77": {
+      "url": null,
+      "bytes": 22977679,
+      "lines": 13015,
+      "gzip_bytes": null,
+      "cutId": "9a6a1a720f25492e6bb206794302629759dd6f91b5c35c3cf72b349e62ebffab",
+      "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
+      "generation": 1
+    },
+    "0ebb1d81e29bc7a6ef1867b3c558e7a192e488c1115664ca6382a8e36ef0f77b": {
+      "url": null,
+      "bytes": 24675867,
+      "lines": 13780,
+      "gzip_bytes": null,
+      "cutId": "34d038af649d35b7d0278312c86462d7abd6e23e3e289ed43c917d4b9135f2e0",
+      "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
+      "generation": 1
+    },
+    "b7bf4b71a29f3517674cdb78ad79a90b07b2baaed73d1582b114ba03346e2586": {
+      "url": null,
+      "bytes": 25021700,
+      "lines": 13936,
+      "gzip_bytes": null,
+      "cutId": "1bd15b5705dd3e9e0bc78403858a4f6f9103d2d8dfced7b8d777b005b5cfa8b9",
+      "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
+      "generation": 1
+    },
+    "8e03d881873c74a1cc35f4013a2a652d2950b2309100a0f01ff5e2829f88aea6": {
+      "url": null,
+      "bytes": 25335950,
+      "lines": 14102,
+      "gzip_bytes": null,
+      "cutId": "cd075c16c6d5f6e9490c22194e6b646877e81f2cead599ee74aa024faabc97ab",
       "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
       "generation": 1
     }

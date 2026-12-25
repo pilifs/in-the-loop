@@ -1,0 +1,71 @@
+{
+  "id": "esc-ea78203e17474a798b19df49d3ccd18b",
+  "date": "2026-12-25",
+  "classification": "escape",
+  "stage": "review",
+  "originalRun": "unknown",
+  "detectingRun": "oco-5 scripted Pi review, about 22:35 UTC",
+  "head": "5ab311b00c2760f4b0245a2074708f2cfe009632",
+  "fix": "b430e7439c8a82ec7fcd6b4f33793d3748434b3e",
+  "evidence": "llm-dlc/loops/oco-5-results.md#checks",
+  "paths": [
+    "factory/clients/managed_worker.py",
+    "factory/clients/continuity.py",
+    "factory/clients/trial_transport.py",
+    "factory/harness_trial.py"
+  ],
+  "component": "offline delivery",
+  "symptom": "A stop 0.25 s into a later Pi compaction left the host pending and the worker ready. Reconciliation reported unconfirmed offline completion. The request had not gone out.",
+  "expected": "An unsent request leaves the previous verified turn usable. A request that may have reached the client needs terminal evidence.",
+  "invariant": "Only verified delivery or verified non-delivery can resolve a pending request.",
+  "cause": "The host had no proof of the earlier binding when the worker had not sent a request.",
+  "miss": "missing scenario",
+  "whyMissed": "The stop tests started at a running tool or after a reply.",
+  "lesson": "Interrupt both sides of the worker's intent write and check the next prompt on the same thread.",
+  "guards": [
+    {
+      "selector": "llm-dlc/tools/test_managed_worker.py::Managed.test_managed_withdraws_only_before_the_first_send",
+      "strategy": "unit",
+      "demonstration": {
+        "kind": "reconstruction",
+        "evidence": "llm-dlc/loops/oco-6-results.md#interrupted-delivery"
+      },
+      "reason": "The managed exception handler is the only caller that knows whether delivery began.",
+      "claim": "The host can reuse the previous binding after an interruption inside the unsent intent write.",
+      "control": "An interruption at the transport send keeps the new attempt pending and requests cancellation."
+    },
+    {
+      "selector": "llm-dlc/tools/test_managed_worker.py::Managed.test_host_reuses_only_the_exact_terminal_failure_receipt",
+      "strategy": "unit",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/oco-5-results.md#checks-added-during-review"
+      },
+      "claim": "A stop before the worker begins preserves the previous binding, also after reconciliation.",
+      "control": "Saving a new worker intent prevents reuse of the previous receipt."
+    },
+    {
+      "selector": "llm-dlc/tools/test_offline_transcript.py::Conversation.test_opencode_takes_back_an_intent_that_was_never_sent",
+      "strategy": "unit",
+      "claim": "A stop inside the worker intent write restores the exact previous bytes.",
+      "control": "The next prompt on that same session settles."
+    },
+    {
+      "selector": "llm-dlc/tools/test_offline_transcript.py::Conversation.test_pi_takes_back_an_intent_that_was_never_sent",
+      "strategy": "unit",
+      "claim": "A stop inside the worker intent write restores the exact previous bytes.",
+      "control": "The next prompt on that same session settles."
+    }
+  ],
+  "next": "Keep the unsent request and the unresolved delivery as separate cases when changing the handshake.",
+  "differential": {
+    "kind": "historical",
+    "selector": "llm-dlc/tools/test_managed_worker.py::Managed.test_host_reuses_only_the_exact_terminal_failure_receipt",
+    "failure": "The host binding differed from the earlier ready binding after a stop before delivery.",
+    "fixed": "The prior binding is restored byte for byte. The test also refuses a stale receipt after a new intent.",
+    "evidence": "llm-dlc/tools/test_managed_worker.py"
+  },
+  "gap": "A first launch after removal of the preflight links has no prior binding to restore.",
+  "owner": "Offline client maintainers",
+  "settledBy": "A test that stops at the first handoff to the worker distinguishes a provably unsent prompt from one that might have reached the client."
+}

@@ -6,6 +6,42 @@ billing profiles and cannot replace a missing client in an existing binding.
 The [terminal recording proposal](../../docs/opencode-pi-terminal-recording.md)
 describes a separate decision. No terminal recorder is installed by these workers.
 
+## Exercise the four queue roles offline
+
+On Linux with Bubblewrap, Git and Python 3.12 or newer, run the scripted
+exercise by hand once per revision from the checkout root.
+
+```sh
+python3 -I factory/harness_roles.py
+```
+
+It accepts no archive, credentials, settings file or real brief. Two entries
+exist only in memory. Each uses `fixture/local`, low effort, offline billing,
+`session=new`, two domain cycles and `holdAfter=yes`. Each client takes the
+domain and final roles once, with the other client on setup and review.
+Choosing a different harness for the same model cannot establish an opposing
+model family, so the reviewer must be explicit.
+
+| Role | Sandbox | What must pass before the next step |
+|---|---|---|
+| Setup | Read-only | Inspect the fixture instructions in a fresh session. Give the domain the resulting checkpoint. |
+| Domain | Disposable workspace-write | Reopen the same thread, compact at 2,000 tokens and answer a second request with the summary present. |
+| Review | Read-only | Select the previous review session separately from domain history. Compact it and check a new answer for the exact fixture range. |
+| Final | Disposable workspace-write | Start once on the stopped domain session with unchanged instructions, client, build, model, profile, store and checkpoint, including Pi's branch. End held. |
+
+Every role stops during a fixed inspection. The exercise checks the stop
+and explicitly continues that run on the same thread. A fresh final start
+is refused. Missing evidence blocks progress. See the
+[checks and limits](../../llm-dlc/loops/oco-6-results.md) for error handling.
+
+The exercise uses the queue's settings resolution, steps, session history
+and handover checks with temporary worker state. It simulates controller
+acknowledgement and uses checkpoint IDs for revision ranges. It never starts
+a run, submits a job, lands a change or writes to the journal. Both clients
+must still fail validation in `client`, `setupClient` and `reviewClient`.
+Live roles require separate approval, subscription and model checks, role
+permissions, controller and work evidence, and trials with the actual releases.
+
 ## Run an isolated worker
 
 From the checkout root on Linux with Bubblewrap, Git and Python 3.12 or newer,
@@ -87,8 +123,8 @@ A comma starts another model step. A plus sign groups calls in one message.
 | `ok+cancel+fail` | Complete one, cancel one and fail one in the same message. |
 
 Only scripted clients support `cancel`. They simulate an interrupted command
-while the rest of the turn continues. Cancelling the whole turn still leaves
-the session pending. The options cannot supply shell text. Each sibling has
+while the rest of the turn continues. Cancelling the whole turn requires
+[confirmation from the client](#an-interrupted-attempt). The options cannot supply shell text. Each sibling has
 an adapter-assigned number and a separate one-use gate. The OpenCode profile
 allows only the exact inspection commands needed for the widest message.
 The launcher checks the mounts before starting the client. The command checks
@@ -109,6 +145,8 @@ After manual compaction it checks that the next prompt carries the summary.
 A second compaction with no turn in between is refused before it starts.
 
 Each attempt emits the usual progress stream and a single closing result.
+Before the closing answer the worker pairs every tool use with a result
+containing the call ID and error flag. Command output stays in private capture.
 The adapter reports [the turn's own usage and cost](#usage-and-cost). `thread --session ID` prints an
 opaque handle. `exists --client CLIENT --session ID` checks the local binding
 and private checkpoint without launching a client. Dispatch also verifies the
@@ -207,8 +245,8 @@ A refusal names its reason. While a worker is finishing a turn, the latest
 checkpoint can need reconciliation for a moment. Ask again. On an error or
 cancellation, a verified terminal snapshot adds a `failed` or `cancelled`
 checkpoint. It keeps the observed work, including nonzero shell results,
-partial replies, diagnostics and usage. A failed or cancelled turn leaves
-the binding pending. A nonzero exit or an OpenCode signal can finish a
+partial replies, diagnostics and usage. A confirmed failure ends that turn
+and permits a new prompt in the same session. A nonzero exit or an OpenCode signal can finish a
 command within a successful turn. A lost or background shell cannot confirm
 completion. The separate two-cycle trial still requires its one shell to succeed.
 If the client disappears before a matching snapshot can be verified, the
@@ -276,6 +314,16 @@ work. Never add snapshots together. The adapter's closing result gives
 only the current attempt's `usage` and `turn_cost_usd`. As with Codex, the
 compatibility field `total_cost_usd` repeats that turn amount.
 
+For handover, `contextTokens` counts fresh input, cache reads, cache writes
+and output of the last model call alone. It stays null for an incomplete
+count or an interrupted turn. After a successful manual compaction
+`compactedSince` is true and the summary size is unknown. The exercise refuses
+to treat an unknown count as small or to use a threshold outside the
+fixture's 32,768-token window.
+Only this exercise uses the counts for handover. The live loop's
+`single_run.session_context` would need support for these clients before
+either could resume a queued session.
+
 Fresh input, cache reads and cache writes are separate. Output includes
 reasoning. OpenCode supplies reasoning separately and Pi already includes it
 in output. An absent counter stays unknown. A completely empty set of zero
@@ -320,8 +368,36 @@ match the folder's ownership marker. Older unmarked folders, active stores
 and sessions with a binding stay untouched. Another launch waits for this
 clean-up instead of being refused.
 The host saves its intent before permitting delivery. Cancellation asks the
-owned client to stop, then ends the isolated process tree after a short grace
-period. Pi uses the requested compaction timeout within the host deadline.
+owned client to stop. It has five seconds to confirm the end. After ten the
+host ends the isolated process tree. Pi uses the requested compaction timeout within the host deadline.
+
+When the client confirms cancellation, a model error or an empty answer,
+the caller still receives an error. The binding becomes `ready` for the next
+prompt. The previous failure stays in the transcript and counts toward
+session usage. Nothing resends the request. OpenCode must supply the matching
+closing `idle` message. Pi must settle and its saved entries must agree with
+the idle client. A refused manual compaction can be retried when the native
+history confirms the refusal. A process exit alone cannot release a session.
+
+OpenCode 2.6.7 asks the model again by itself after an empty reply, a reply
+cut by the output limit or a passing provider error. If nothing had arrived
+yet, the same step waits and starts over. Otherwise a new one follows. How
+the last step and the execution end decides the turn. After a cut the reply is joined from both
+steps. OpenCode gives up after two more empty or cut replies, and the turn
+then ends as `failed`. Pi ends the turn at the first one.
+
+If the stop reaches the client after its answer has settled, the caller
+still sees the interruption or timeout. The checkpoint says `settled` and
+the next prompt continues on that thread. An OpenCode delivery that closes
+with no assistant step or with only whitespace ends as `failed`. Until
+the client supplies a matching terminal observation, the latest tool
+checkpoint stays `running`.
+
+The worker saves its own intent before it sends a request, and takes it back
+if a stop comes before the first byte. Its binding then has the bytes of the
+previous turn, and the host returns to that turn. After a crash `reconcile`
+does the same and answers `unstarted`. Send that request again. The very first
+turn has no previous one. It relies on the two links described below.
 
 If `binding` shows `pending`, keep the files and run
 
@@ -331,7 +407,8 @@ python3 "$adapter" reconcile --client "$client" --session "$session"
 
 This checks the saved completion against the exact attempt, prompt digest
 and private checkpoint under lock. It can repair a lost final acknowledgement
-for a turn or a compaction without launching a client. `recovered` is true
+for a turn or a compaction, including a confirmed failure, without launching
+a client. `recovered` is true
 only on the call that repaired the binding. A conflicting receipt or an older
 pending attempt without evidence stays blocked.
 
@@ -357,13 +434,22 @@ conversation. Each run used the read-only fixture with `brief` and
 | OpenCode 2.6.7 | `8525b864819b` | [All three steps passed](../../verification/experiments/harness-continuity/opencode-worker-8525b864819b.json) |
 | OpenCode 2.6.7 | `1bbab8a0442f` | [Two commands, exit 0 then 17](../../verification/experiments/harness-continuity/opencode-worker-1bbab8a0442f.json) |
 | Pi 1.11.0 | `1bbab8a0442f` | [Two commands, success then error](../../verification/experiments/harness-continuity/pi-worker-1bbab8a0442f.json) |
+| OpenCode 2.6.7 | `e45e26a5058f` | [Completed after two failed commands](../../verification/experiments/harness-continuity/opencode-worker-e45e26a5058f.json) |
+| Pi 1.11.0 | `e45e26a5058f` | [Completed after two failed commands](../../verification/experiments/harness-continuity/pi-worker-e45e26a5058f.json) |
+| OpenCode 2.6.7 | `821bcc8c6522` | [Next prompt worked after a stop, an empty reply and a model error](../../verification/experiments/harness-continuity/opencode-worker-821bcc8c6522.json) |
+| Pi 1.11.0 | `821bcc8c6522` | [Next prompt worked after a stop, an empty reply and a model error](../../verification/experiments/harness-continuity/pi-worker-821bcc8c6522.json) |
 
 The two runs at 19:11 UTC on 25 December 2026 used `--offline-commands ok,fail`.
 Both captured the two results and all three checkpoints without a gap.
 ITL matched the three model steps and 6,006 input and 306 output tokens.
-That adapter still marked the **turn** failed and left the session pending.
-The [scripted checks](../../llm-dlc/tools/test_offline_transcript.py) cover
-continuing after the failed command, compaction and resume with the new adapter.
+On `1bbab8a0442f` the adapter marked the turn failed and left the session pending.
+
+At 22:05 UTC the same day, both releases ran `--offline-commands fail,ok+fail+ok`
+on `e45e26a5058f`. Each continued after the first failure, handled three calls
+in one message, kept all four results in order and left the session ready.
+ITL recorded ten new events on first import and zero on repeat. The
+[scripted checks](../../llm-dlc/tools/test_offline_transcript.py) also cover
+compaction and resume after a failed command.
 
 On `d1328ce63bea`, the [first OpenCode check](../../verification/experiments/harness-continuity/opencode-worker-d1328ce63bea.json)
 stopped at compaction. The compaction finished between message pages. An early page
@@ -389,8 +475,16 @@ The linked summaries retain counts and the original report digests.
   which contains that change, completed compaction and a third turn. All
   seven checkpoints replayed.
 
-The release checks did not exercise `workspace-write`, cancellation or
-`reconcile`.
+At 23:33 UTC the same day, both releases went through six prompts in one
+session on `821bcc8c6522`. The first was stopped while two of its three
+commands were running, the third got only empty replies and the fifth a
+provider error. The normal prompt after each of them settled on the same
+thread. Both clients confirmed the stop within half a second. OpenCode asked
+twice more after the empty reply and retried HTTP 529 inside the same step.
+The retry then got HTTP 400, so no run has shown a retry that succeeds.
+
+The release checks did not exercise `workspace-write`, `reconcile` or a stop
+during a compaction.
 
 During development both [OpenCode](../../verification/experiments/harness-continuity/opencode-worker.json)
 and [Pi](../../verification/experiments/harness-continuity/pi-worker.json)
@@ -524,5 +618,5 @@ These trials exercise explicit attribution and a disposable writer. Production
 shell discovery, trace publication, live billing checks, interactive recording
 and standalone stream import remain separate work. A synthetic branch tests
 the Pi reader. A branch selection made inside the stock Pi process remains
-unverified. Keep both clients outside dispatch until continuity and the
-remaining role and billing checks are qualified.
+unverified. The [offline role exercise](#exercise-the-four-queue-roles-offline)
+covers the scripted clients only. Keep both clients outside dispatch.

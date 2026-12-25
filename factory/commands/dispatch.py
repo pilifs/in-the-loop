@@ -40,7 +40,18 @@ def group(desk, actor, file, *, single=False):
 @participant
 def show(desk, actor, group):
     """Display a frozen group directly without approving or delivering."""
-    from ..services.dispatch_groups import listing
+    from ..services.dispatch_groups import frozen, listing
+    from ..rules.pair_dispatch import landed
+    _, docs = frozen(desk.d, group)
+    if any(landed(s) for doc in docs for s in doc["packet"]["sections"]):
+        if actor.get("kind") == "person":
+            from ..services.dispatch_signing import terminal
+            terminal()
+        else:
+            from ..services.dispatch_prompt import check_sender
+            if actor.get("client") != "claude":
+                raise Refused("conditional lists are for the person or the drafting session")
+            check_sender(desk.d, actor["id"], group)
     lines = listing(desk.d, group)
     return Answer(lines, lines, whole=True)
 
@@ -69,10 +80,26 @@ def draft(desk, actor, file):
 
 @command("dispatch withdraw", CHANGE)
 @participant
-def withdraw(desk, actor, draft):
-    """Withdraw your own unapproved draft."""
+def withdraw(desk, actor, draft, *, section=0):
+    """Withdraw an open draft or use GROUP-N or BATCH with --section N for unsent seats."""
+    if section:
+        from ..services.dispatch_line import withdraw as take_back
+        names, unchanged = take_back(desk, draft, section, actor)
+        lines = ["Withdrawn for " + ", ".join(names)]
+        if unchanged:
+            lines.append("Already attempted or closed · unchanged for " + ", ".join(unchanged))
+        return Answer(lines, dict(withdrawn=names, unchanged=unchanged, section=section))
     desk.d.close(draft, withdraw_by=actor)
     return Answer(["Withdrawn " + draft], dict(withdrawn=draft))
+
+
+@command("dispatch overview")
+@participant
+def overview(desk, actor):
+    """List open deliveries, missing revisions and sections that need attention."""
+    from ..services.dispatch_wait import display, overview as collect
+    entries = collect(desk, actor)
+    return Answer(display(desk.d, entries), entries, whole=True)
 
 
 @command("dispatch status")
@@ -92,14 +119,20 @@ def inbox(desk, actor):
     return Answer(found or ["No messages."], found)
 
 
-@command("dispatch wait")
+@command("dispatch wait", CHANGE)
 @participant
-def wait(desk, actor, *, seconds=120, draft="", group=""):
-    """Wait for unread messages or decisions on your --draft or --group.
+def wait(desk, actor, *, seconds=120, draft="", group="", landings=False):
+    """Wait for unread messages, your --draft or --group, or deliver with --landings.
 
     A recipient can wait up to 300 seconds. The Claude actions advisor can
-    wait up to eight hours for a draft decision. Neither route sends.
+    wait up to eight hours. Only --landings offers notices for approved messages.
     """
+    if landings:
+        if draft or group:
+            raise Refused("--landings covers all open messages, omit --draft and --group")
+        from ..services.dispatch_wait import wait as watch
+        lines, more = watch(desk, actor, seconds)
+        return Answer(lines, dict(lines=lines, waitAgain=more), whole=True)
     if group:
         if draft:
             raise Refused("choose one group or one draft")
@@ -112,7 +145,15 @@ def wait(desk, actor, *, seconds=120, draft="", group=""):
             return Answer(["No approved batch."], {"batch": None})
         if desk.d.programs:
             from ..services.dispatch_approval import executable
-            return Answer(["Approved batch " + batch, f"{executable(desk.d)} relay {batch}"], {"batch": batch})
+            from ..services.dispatch_wait import needs_watch, watch_line
+            rows = desk.status(batch)
+            lines = ["Approved batch " + batch]
+            if any(row["route"] == "relay" and row["state"] == "waiting" and row["availability"] == "open"
+                   for row in rows):
+                lines.append(f"{executable(desk.d)} relay {batch}")
+            if needs_watch(rows):
+                lines.append("Keep one background wait running · " + watch_line(desk.d))
+            return Answer(lines, {"batch": batch})
         return Answer(["Approved batch " + batch], {"batch": batch}, next="dispatch relay " + batch)
     found = desk.inbox(actor, seconds)
     return Answer(found or ["No unread messages."], found)

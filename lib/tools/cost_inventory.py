@@ -631,11 +631,14 @@ def cost_decorators(src: str, rel: str, rows: dict, root: Path | None = ROOT) ->
         src = src[:block.start()] + src[block.end():]
     elif tagged and not block:
         tree = ast.parse(src)
-        imported = {a.asname or a.name for n in tree.body if isinstance(n, (ast.Import, ast.ImportFrom))
-                    for a in n.names}
+        imports = [n for n in tree.body if isinstance(n, (ast.Import, ast.ImportFrom))]
+        if any(getattr(n, "module", None) in ("cost_tier", "lib.tools.cost_tier")
+               and any(a.name == "cost" and a.asname in (None, "cost") for a in n.names) for n in imports):
+            return src, changed  # the file has its own way to import it
+        imported = {a.asname or a.name for n in imports for a in n.names}
         if not {"sys", "Path"} <= imported:
             raise SystemExit(f"{rel}: import sys and pathlib's Path at the top, for the import of `cost`")
-        last = max(n.end_lineno for n in tree.body if isinstance(n, (ast.Import, ast.ImportFrom)))
+        last = max(n.end_lineno for n in imports)
         lines = _lines(src)
         lines.insert(last, COST_IMPORT.format(depth=len(Path(rel).parts) - 1))
         src = "".join(lines)

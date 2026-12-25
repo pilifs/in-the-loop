@@ -11,6 +11,7 @@ import unittest
 from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import default_run
 import quick_tests
 import run_evidence
 import test_costs
@@ -37,10 +38,11 @@ class QuickTests(unittest.TestCase):
         return {label: env.get("ITL_TESTS_LEFT_OUT", "").split() for label, _, env, _ in kept}, left
 
     def test_slow_tests_wait_and_a_file_that_has_no_others_is_not_started(self):
-        kept, left = self.only({"tools/test_some.py": {"T.test_a": [0.1], "T.test_b": [3.0, 0.9]}, "tools/test_slow.py": {"T.test_c": [2.0]},
-                                "tools/test_busy.py": {"T.test_d": [0.05, 4.0]}, "llm-dlc/tools/test_architecture.py": {"T.test_e": [1.7]},
-                                "factory/test_borders.py": {"T.test_f": [0.3]}})
+        kept, left = self.only({"tools/test_some.py": {"T.test_a": [0.1], "T.test_b": [3.0, 0.9, 0.8]}, "tools/test_slow.py": {"T.test_c": [2.0] * 3},
+                                "tools/test_busy.py": {"T.test_d": [0.05, 4.0, 4.0]}, "llm-dlc/tools/test_architecture.py": {"T.test_e": [1.7] * 3},
+                                "tools/test_twice.py": {"T.test_g": [9.0, 9.0]}, "factory/test_borders.py": {"T.test_f": [0.3] * 3}})
         self.assertEqual(kept, {"cargo test": [], "tools/test_some.py": ["T.test_b"], "tools/test_busy.py": [],  # it was quick once: the computer was busy
+                                "tools/test_twice.py": [],  # the third time decides
                                 "tools/test_new.py": [], "llm-dlc/tools/test_architecture.py": [], "factory/test_borders.py": []})
         self.assertEqual(left, 2)
         cache = self.root / "times.json"
@@ -53,7 +55,7 @@ class QuickTests(unittest.TestCase):
         (self.root / "tools").mkdir()
         (self.root / "tools/test_it.py").write_text(PARENT.replace("test_edited(self):\n        check(1)", "test_edited(self):\n        check(2)")
                                                     .replace("test_same(self):", "test_same(self):  # a comment"))
-        slow = {"tools/test_it.py": {"T.test_same": [5.0], "T.test_edited": [5.0]}}
+        slow = {"tools/test_it.py": {"T.test_same": [5.0] * 3, "T.test_edited": [5.0] * 3}}
         self.assertEqual(self.only(slow, ["tools/test_it.py"])[0]["tools/test_it.py"], ["T.test_same"])
         (self.root / "tools/test_it.py").write_text("class T:\n    def test_same(self:")
         self.assertEqual(self.only(slow, ["tools/test_it.py"])[0]["tools/test_it.py"], [])  # it fails, and says so
@@ -195,6 +197,63 @@ class QuickTests(unittest.TestCase):
             self.assertEqual((row["failureKind"], row["complete"], row["errors"], row["parts"]), (kind, False, errors, 3), what)
             self.assertTrue(unexecuted in row["unexecuted"] if unexecuted else not row["unexecuted"], what)
             self.assertRegex(said, r"FAIL test_long.py: Ran \d+ tests in [\d.]+s, FAILED")
+
+    def test_named_files_run_their_quick_tests_and_count_for_no_whole_run(self):
+        for name in ("t/test_a.py", "t/test_b.py", "t/test_new.py", "t/helper.py"):
+            (self.root / name).parent.mkdir(exist_ok=True)
+            (self.root / name).write_text("")
+        inventory = self.root / "costs.json"
+        inventory.write_text(json.dumps({"rust": [], "python": [
+            {"file": f"t/test_{f}.py", "name": f"T.test_{n}", "tier": "unit"} for f, n in (("a", 1), ("a", 2), ("b", 1))]}))
+        known = {"t/test_a.py": {"T.test_1": [0.1], "T.test_2": [3.0] * 3}, "t/test_b.py": {"T.test_1": [3.0] * 3}}
+        self.enterContext(mock.patch.multiple(test_costs, ROOT=self.root, INVENTORY=inventory, join_kill_order=mock.DEFAULT))
+        self.enterContext(mock.patch.object(quick_tests, "times", return_value=known))
+        whole = self.enterContext(mock.patch.multiple(default_run, tree_of=mock.Mock(return_value=None), lock=mock.DEFAULT,
+                                                      Started=mock.DEFAULT, attempted=mock.DEFAULT))
+        self.enterContext(mock.patch.dict("os.environ", {"ITL_TEST_RUNS": str(self.root / "runs")}))
+        replays = self.enterContext(mock.patch.object(test_costs.subprocess, "Popen"))
+        results = self.enterContext(mock.patch.object(test_costs, "python_results", return_value=([], [], [])))
+        for files, ran, says in ((["t/test_a.py"], {"t/test_a.py": "T.test_2"}, "1 tests that take over 0.2 s are left out"),
+                                 (["t/test_new.py", "t/test_a.py"], {"t/test_a.py": "T.test_2", "t/test_new.py": ""}, "2 of 2 passed"),
+                                 (["t/test_b.py"], None, "nothing to run in these files")):
+            results.reset_mock()
+            with self.subTest(files), contextlib.redirect_stdout(io.StringIO()) as out:
+                self.assertEqual(test_costs.main(["run", *files, "--path", str(inventory)]), 0)
+            started = {label: env.get("ITL_TESTS_LEFT_OUT", "") for label, _, env, _ in results.call_args.args[0]} if results.called else None
+            self.assertEqual(started, ran)
+            self.assertIn(says, out.getvalue())
+        for source in ("class T:\n    def test_1(self): pass\n    def test_new(self): pass\n", "class T(:\n"):  # not registered, or not even Python
+            (self.root / "t/test_b.py").write_text(source)
+            results.reset_mock()
+            with self.subTest(source), contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(test_costs.main(["run", "t/test_b.py", "--path", str(inventory)]), 0)
+                self.assertEqual([(label, env["ITL_TESTS_LEFT_OUT"]) for label, _, env, _ in results.call_args.args[0]], [("t/test_b.py", "T.test_1")])
+        replays.assert_not_called()
+        whole["Started"].assert_not_called(), whole["attempted"].assert_not_called()
+        (self.root / "t/test_link.py").symlink_to("helper.py")
+        for words, says in ((["t/helper.py"], "no Python test file"), (["t/test_a.py", "t/test_link.py"], "test_link.py: no Python test file"), (["t/test_gone.py"], "no Python test file"), (["../test_x.py"], "no Python test file"),
+                            (["t/test_a.py", "--changed"], "2"), (["t/test_a.py", "--tier", "unit"], "2")):
+            with self.subTest(words), contextlib.redirect_stderr(io.StringIO()), self.assertRaisesRegex(SystemExit, says):
+                test_costs.main(["run", *words])
+
+    def test_an_agent_says_whole_before_it_starts_every_test(self):
+        self.enterContext(mock.patch.multiple(test_costs, join_kill_order=mock.DEFAULT, changed_paths=mock.Mock(return_value=[])))
+        self.enterContext(mock.patch.multiple(default_run, lock=mock.DEFAULT, Started=mock.DEFAULT, attempted=mock.DEFAULT))
+        start = self.enterContext(mock.patch.object(test_costs, "run_tier", return_value=0))
+        agent = self.enterContext(mock.patch.object(test_costs.person, "in_agent_session", return_value=True))
+        for words, env, starts in (([], {}, False), (["--only", "python"], {}, False), (["--rust-jobs", "2"], {}, False), (["--whole"], {}, True),
+                                   ([], {"VERIFY_JOB_ID": "20261225-1"}, True), ([], {"ITL_TEST_CONTEXT": "promotion"}, True),
+                                   (["--changed"], {}, True), (["--dry-run"], {}, True), (["--only", "rust", "--test", "tiers"], {}, True),
+                                   (["--test", "tiers"], {}, False), (["--only", "python", "--test", "tiers"], {}, False)):
+            for name in ("VERIFY_JOB_ID", "ITL_TEST_CONTEXT"):
+                env.setdefault(name, "")
+            for agent.return_value in (True, False):
+                start.reset_mock()
+                with self.subTest(words, env=env, agent=agent.return_value), mock.patch.dict("os.environ", env), \
+                        contextlib.redirect_stderr(io.StringIO()) as err:
+                    goes = starts or not agent.return_value
+                    self.assertEqual((test_costs.main(["run", *words]), start.called), (0, True) if goes else (2, False))
+                    self.assertEqual("add --whole" in err.getvalue(), not goes)
 
     def test_the_longest_pieces_start_first(self):
         (self.root / "test_long.py").write_text(textwrap.dedent(self.MADE_UP))

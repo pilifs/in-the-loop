@@ -27,11 +27,8 @@ BOARD = json.dumps(dict(schema="pairs.board/2", policy="pairs-desk/2", state="co
                         limits=dict.fromkeys(("readiness", "approval", "clients", "watcher"), "unknown"))).encode()
 
 
-class Provider(unittest.TestCase):
-    def setUp(self):
-        self.home = Path(self.enterContext(tempfile.TemporaryDirectory()))
-        self.path = self.home / "board.sock"
-
+class SocketFixture:
+    """A private listener on self.path. Wait for bind without a probe request."""
     @contextmanager
     def running(self, read):
         stop, started = Event(), Event()
@@ -64,6 +61,12 @@ class Provider(unittest.TestCase):
         with self.connected(request) as peer:
             with peer.makefile("rb") as stream:
                 return stream.read()
+
+
+class Provider(SocketFixture, unittest.TestCase):
+    def setUp(self):
+        self.home = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.path = self.home / "board.sock"
 
     def expect(self, request, status, body):
         head = (f"HTTP/1.1 {status}\r\nContent-Type: application/json\r\n"

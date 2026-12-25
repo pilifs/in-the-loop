@@ -118,7 +118,8 @@ class Dispatch:
     def draft(self, path, author, actor):
         path = Path(path).absolute()
         raw = read_file(path)
-        packet = rules.packet(raw)
+        from .dispatch_line import finalize
+        packet = finalize(self, rules.packet(raw))
         names = packet["seats"]
         fixed = "expires" in packet
         if fixed or self.programs or not self.verifier.rehearsal:
@@ -133,7 +134,7 @@ class Dispatch:
         ref = key(["draft", self.scope, uuid.uuid4().hex])
         proposal = rules.freeze(raw, scope=self.scope, occurrence=ref, author=author,
                                 seats=[current[name] for name in names])
-        proposal.update(origin=by, path=str(path))
+        proposal.update(origin=by, path=str(path), packet=packet)
         facts = dict(document=self.vault.save(canonical(proposal)), scope=self.scope, author=by["owner"])
         changes = [event(actor, "DispatchDraft", ref, facts), itl.put(slot(ref), "open", 0)]
         if fixed:
@@ -172,8 +173,7 @@ class Dispatch:
                 raw = read_file(doc["path"])
             except Problem:
                 raise Problem("draft file missing or unreadable, ask for a new line") from None
-        require(rules.digest(raw) == doc["source"] and rules.packet(raw) == doc["packet"],
-                "packet changed, submit a new draft")
+        require(rules.digest(raw) == doc["source"], "packet changed, submit a new draft")
         # A group signs the frozen audience, never a replacement session.
         # Recheck each individual target on delivery so one stale seat cannot
         # hold back the other seats. Keep the original single-draft contract.
@@ -191,6 +191,9 @@ class Dispatch:
             still_current(current[target["name"]], target)
         rebuilt = rules.freeze(raw, scope=self.scope, occurrence=ref, author=doc["author"],
                                seats=doc["recipients"])
+        if any(rules.landed(s) for s in rebuilt["packet"]["sections"]):
+            rebuilt["packet"].setdefault("expires", doc["packet"]["expires"])
+        require(rebuilt["packet"] == doc["packet"], "packet changed, submit a new draft")
         rebuilt.update(origin=doc["origin"])
         if "group" in doc:
             rebuilt.update(group=doc["group"])

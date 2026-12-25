@@ -12,13 +12,19 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from factory import ROOT, commands, run
 from factory.base.refs import BASE, encoded
 from factory.operational import database, pairs, pairs_policy as policy, pairs_read as guard, pairs_wire
-from factory.operational.test_pairs_store import SCOPE
+from factory.operational.test_pairs_store import SCOPE, no_disk
 from factory.operational.test_pairs_wire import example
+from factory.test_pairs_provider import SocketFixture
 import held_results
+from cost_tier import cost
+sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
+from cost_tier import cost  # noqa: E402
 
 
-class Guard(unittest.TestCase):
+class Access(SocketFixture, unittest.TestCase):
     def setUp(self):
+        no_disk(self)
+        self.enterContext(patch.object(guard.time, "sleep"))
         base = Path(self.enterContext(tempfile.TemporaryDirectory()))
         self.state = base / "state"
         self.root = base / "checkout"
@@ -89,6 +95,65 @@ class Guard(unittest.TestCase):
         new = self.publish()
         self.assertNotEqual(json.loads(new)["epoch"], json.loads(old)["epoch"])
         self.assertEqual(guard.read(self.root), (200, new))
+        with patch.object(pairs_wire, "CONTRACT", (ROOT / "factory/contracts/pairs_board_v1.sha256").read_text().split()[0]):
+            self.allow()  # Permission for v1 doesn't cover v2.
+        self.assertRaises(policy.Denied, self.publish)
+
+    @cost("tool")
+    def test_v2_publications_reach_the_socket_and_command_with_the_same_evidence(self):
+        from dataclasses import replace
+        from factory.operational.test_pairs_board import PAIR, desk, evidence, pairs_board, Inclusion
+
+        self.path = self.root.parent / "runtime/board.sock"
+        self.path.parent.mkdir(mode=0o700)
+
+        def request(status):
+            head, _, body = self.exchange().partition(b"\r\n\r\n")
+            self.assertEqual(int(head.split()[1]), status)
+            self.assertTrue(json.loads(body) == commands.store.pairs().data)
+            return body
+
+        def publish(cut, line):
+            access = policy.permit(self.root, self.cfg)
+            epoch, serial = pairs.next_version(db, self.cfg, access)
+            doc = pairs_board.board(cut, line, scope=SCOPE, epoch=epoch, version=serial, checked=1000, expires=61000)
+            raw = pairs_wire.encode(doc)
+            pairs.publish(db, self.cfg, access, database.instance(db), raw)
+            self.assertTrue(request(200) == raw)
+            return doc, doc["rounds"][0]
+
+        with self.running(lambda: guard.read(self.root)), database.writer(self.cfg, "local", False) as db:
+            database.enable_pairs(db)
+            self.assertTrue(self.path.is_socket() and not self.path.is_symlink())
+            old = (ROOT / "factory/contracts/pairs_board_v1.sha256").read_text().split()[0]
+            with patch.object(pairs_wire, "CONTRACT", old):
+                self.allow()
+            self.assertEqual(request(403), guard.WITHHELD[1])
+            self.allow("independent")
+            first, row = publish(PAIR, desk.LINE_OUTSIDE)
+            self.assertEqual((row["review"], row["integration"]), ("observed-match", "outside"))
+            self.assertTrue(request(200) == pairs_wire.encode(first))
+            receipt = evidence.writer(desk.authority(), [desk.REV])
+            second, landed = publish(PAIR, receipt)
+            self.assertEqual((second["epoch"], second["version"], second["workPin"]),
+                             (first["epoch"], first["version"]+1, first["workPin"]))
+            self.assertNotEqual(second["writerPin"], first["writerPin"])
+            self.assertEqual(landed["integration"], "accepted")
+            self.assertTrue(landed["admitted"] and landed["admitted"] != landed["incoming"])
+            revision, base = "f"*40, "9"*40
+            newer = replace(PAIR, seq=5, head="b"*64,
+                            events=PAIR.events+(desk.status(5, revision=revision, base=base),))
+            line = replace(receipt, results=(Inclusion(revision, "outside"),), replaced_bases=(base,), control="8"*40)
+            _, current = publish(newer, line)
+            self.assertEqual(current["id"], row["id"])
+            self.assertNotEqual(current["incoming"], landed["incoming"])
+            self.assertEqual((current["review"], current["integration"], current["admitted"], current["baseReplaced"]),
+                             ("unmatched", "outside", None, True))
+            self.assertEqual([a["reason"] for a in current["actions"]], ["move"])
+            with patch.object(pairs, "now", return_value=61000):
+                self.assertEqual(request(503), guard.UNAVAILABLE[1])
+            policy.configure(self.root, self.cfg, "deny")
+            self.assertEqual(request(403), guard.WITHHELD[1])
 
     def test_the_baseline_is_found_in_a_large_packed_file(self):
         self.allow()
@@ -148,6 +213,7 @@ class Guard(unittest.TestCase):
         self.assertEqual(guard.read(self.root), (200, raw))
         path = self.hold(held_results.WAITS)
         self.assertEqual(guard.read(self.root), guard.WITHHELD)
+        self.assertRaises(policy.Denied, self.publish)  # Nor does the next observation show anything.
         path.write_bytes(b'{}')
         self.assertEqual(guard.read(self.root), guard.WITHHELD)
         path.unlink()

@@ -83,6 +83,12 @@ def open_channel(d, hours, requested):
         grant = dict(format="pairs.dispatch.permission/1", authority=rules.SCOPE, scope=d.scope,
                      origin=sender, seats=names, start=start, until=end, control=control,
                      generation=generation+1, public=public, signer=path.name)
+        if previous:
+            from .dispatch_wait import pending_chat
+            count = pending_chat(d, previous)
+            if count:
+                terminal.display(f"Replacing this permission stops {count} pending chat deliveries "
+                                 "with landing conditions. They will need a new approval.")
         terminal.display(f"Allow typed /dispatch-approve in main:18 · {sender['name']} · Claude {sender['owner']}\n"
                          f"Until {utc(end)} · {hours} hours · only these seats\n" + ", ".join(names) +
                          "\nOrdinary messages only. No landing, push, publication, permission or further delegation."
@@ -143,9 +149,10 @@ def limited(d, envelope):
     grant = permission(d, chat["permission"])
     require(grant["start"] <= chat["at"] < grant["until"] == chat["until"], CLOSED)
     for message in envelope["messages"]:
-        require(message["chat"] == chat and message["author"] == grant["origin"]["name"]
-                and all(seat["name"] in grant["seats"] for seat in message["recipients"]),
-                "selection outside the permitted seats")
+        require(message["chat"] == chat and message["author"] == grant["origin"]["name"],
+                "wrong chat or sender")
+        outside = sorted({seat["name"] for seat in message["recipients"]} - set(grant["seats"]))
+        require(not outside, "selection outside the permitted seats · " + ", ".join(outside))
         require(d.proposal(message["draft"])["origin"] == grant["origin"], "different drafting session")
     return grant
 

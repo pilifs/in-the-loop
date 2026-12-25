@@ -87,17 +87,23 @@ def approve(d, session, word, request):
     except Problem as exc:
         return {"decision": "block", "reason": f"{exc}. Nothing sent.\n{executable(d)} approve {word}"}
     batches = groups.release(d, word, payload, signature)
-    lines, instructions = [], []
+    from .dispatch_wait import needs_watch, watch_line
+    lines, instructions, watch = [], [], False
     for number, batch in batches:
         lines.extend(t for t in offer(desk, batch) if not t.startswith("Paste for "))
+        rows = desk.status(batch)
+        watch |= needs_watch(rows)
         if any(row["route"] == "relay" and row["state"] == "waiting" and row["availability"] == "open"
-               for row in desk.status(batch)):
+               for row in rows):
             instructions.append(f"{executable(d)} relay {batch}")
+    if watch:
+        instructions.append("Keep one background wait running. Restart when requested. " + watch_line(d))
     lines.extend(groups.receipts(desk, prior + batches, concise=True))
     result = "\n".join(lines)
     if not instructions:
         return {"decision": "block", "reason": result}
-    note = "Pass on only the neutral notices from these relay commands.\n" + "\n".join(instructions)
+    note = ("Run any landing wait below in the background. Pass on only neutral notices from relay commands.\n"
+            + "\n".join(instructions))
     return dict(systemMessage=result, hookSpecificOutput=dict(hookEventName="UserPromptExpansion",
                                                               additionalContext=note, suppressOriginalPrompt=True))
 

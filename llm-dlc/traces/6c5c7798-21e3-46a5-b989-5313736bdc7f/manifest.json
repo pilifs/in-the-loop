@@ -13,31 +13,31 @@
     "claude-opus-5-6"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-25T22:58:32.968Z",
-  "duration_seconds": 3475866,
+  "ended": "2026-12-25T23:50:51.215Z",
+  "duration_seconds": 3479004,
   "stats": {
-    "turns": 5031,
-    "api_calls": 24003,
-    "tool_calls": 22553,
+    "turns": 5049,
+    "api_calls": 24076,
+    "tool_calls": 22642,
     "tool_errors": 245,
     "compactions": 76,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 58638,
-      "output_tokens": 11601900,
-      "cache_read_input_tokens": 7468815490,
-      "cache_creation_input_tokens": 46806368
+      "input_tokens": 58822,
+      "output_tokens": 11660284,
+      "cache_read_input_tokens": 7501467493,
+      "cache_creation_input_tokens": 47002544
     }
   },
   "tools": {
-    "Bash": 21686,
+    "Bash": 21774,
     "SendMessage": 343,
     "Edit": 120,
     "TaskStop": 88,
     "ToolSearch": 83,
     "Read": 73,
     "AskUserQuestion": 58,
-    "Write": 52,
+    "Write": 53,
     "ListAgents": 20,
     "Skill": 7,
     "WebFetch": 5,
@@ -100,6 +100,7 @@
     "~/.claude/projects/-home-user-code-in-the-loop/memory/away-2026-12-21-doa.md",
     "~/.claude/projects/-home-user-code-in-the-loop/memory/brief-generation-flow.md",
     "~/.claude/projects/-home-user-code-in-the-loop/memory/filter-stop-no-fallback.md",
+    "~/.claude/projects/-home-user-code-in-the-loop/memory/guard-lines-standing-authority.md",
     "~/.claude/projects/-home-user-code-in-the-loop/memory/itl-recording-global.md",
     "~/.claude/projects/-home-user-code-in-the-loop/memory/java-checker-streams.md",
     "~/.claude/projects/-home-user-code-in-the-loop/memory/next-briefs-queue.md",
@@ -1204,24 +1205,24 @@
     {
       "index": 76,
       "started": "2026-12-25T21:02:10.885Z",
-      "ended": "2026-12-25T22:58:32.968Z",
-      "turns": 10,
-      "api_calls": 47,
+      "ended": "2026-12-25T23:50:51.215Z",
+      "turns": 28,
+      "api_calls": 120,
       "usage": {
-        "input_tokens": 112,
-        "output_tokens": 42312,
-        "cache_read_input_tokens": 11330319,
-        "cache_creation_input_tokens": 335304
+        "input_tokens": 296,
+        "output_tokens": 100696,
+        "cache_read_input_tokens": 43982322,
+        "cache_creation_input_tokens": 531480
       },
-      "peak_context_tokens": 349435
+      "peak_context_tokens": 549446
     }
   ],
   "log": {
-    "sha256": "69957c966752a929ccb5662b4b26bd8796ba42bc335490edd6aca5fe34a6bc2c",
-    "bytes": 108130953,
-    "lines": 135994,
+    "sha256": "e65f65ee3e862be002b3f232dedae5d004e389b0537294c3a105438eda88a6b2",
+    "bytes": 108836533,
+    "lines": 136762,
     "gzip_bytes": null,
-    "cutId": "5c71bee77fd4ef9134ddbf2ca95eb3c50bd62d41b25a213c91ec53e8b3fe7e8a",
+    "cutId": "bc9723ed6b795d7e58df87849d8c47269feda0f245a33c61bb450aba92ad260b",
     "generation": 1,
     "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f"
   },
@@ -60205,6 +60206,30 @@
       "summary": "Name the fault records in the six tests that guard them",
       "body": "The check of 5b8648b53aef wants a test and the record of the fault it guards against to name each other. Six records of 3578f752e5d3 and 153e5904fbbf were written before that check existed, so the quick tests refused to start on the merged line. Each of the six tests now has its \"# guards: ID\" line. Nothing in what the tests do has changed.\n\nVerified on the merged line in a separate workspace: 194 of 194 quick tests and 207 replays. The slower tests haven't run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "69957c966752a929ccb5662b4b26bd8796ba42bc335490edd6aca5fe34a6bc2c"
+    },
+    {
+      "change_id": "urxptmlxozxvltortzvsuskrtwwoxxlz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name the fault records in six more tests that guard them",
+      "body": "The check of 5b8648b53aef wants a test and the record of the fault it guards against to name each other. Three records of 41c34c4d6f4a and 91cff33429ce come from branches that started before that check, so the quick tests refused to start on the merged line. Each of the six tests now has its \"guards: ID\" line. Nothing in what the tests do has changed.\n\nVerified on the merged line in a separate workspace: 190 of 190 quick tests and 207 replays. The slower tests haven't run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "3d4288722996814216b352042c76e9a2bc81d4fc071edf4a9cfabab0df1eb9c8"
+    },
+    {
+      "change_id": "lrrottvwksuwrpqxppmslylystplnkyq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the brief queue's handover",
+      "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started and the briefs it finished.",
+      "log_sha256": "272766c710991edddb98745f2d3914b80d871506c685edcbbc597ff896888735"
+    },
+    {
+      "change_id": "xnlskrusylrwxqnysyvnpqoyprtywppl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name the fault records in the tests that guard them",
+      "body": "The quick tests want a test and the record of the fault it guards against to name each other. Records that landed from older branches lacked that. Each of these tests now has its \"guards: ID\" line. Nothing in what the tests do has changed. Verified by the quick tests of the merged line, before the checkpoint.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "e65f65ee3e862be002b3f232dedae5d004e389b0537294c3a105438eda88a6b2"
     }
   ],
   "logs": {
@@ -85606,6 +85631,33 @@
       "lines": 135994,
       "gzip_bytes": null,
       "cutId": "5c71bee77fd4ef9134ddbf2ca95eb3c50bd62d41b25a213c91ec53e8b3fe7e8a",
+      "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+      "generation": 1
+    },
+    "3d4288722996814216b352042c76e9a2bc81d4fc071edf4a9cfabab0df1eb9c8": {
+      "url": null,
+      "bytes": 108283458,
+      "lines": 136158,
+      "gzip_bytes": null,
+      "cutId": "19f561ace59c083caa4a359d1d4c41526bbae21ca09ce39917098cc102fb9462",
+      "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+      "generation": 1
+    },
+    "272766c710991edddb98745f2d3914b80d871506c685edcbbc597ff896888735": {
+      "url": null,
+      "bytes": 108391290,
+      "lines": 136253,
+      "gzip_bytes": null,
+      "cutId": "ed887b299e7e3ae9a78e69c7897fb920195c80f7f5c3b6445f2a6291adf740a9",
+      "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+      "generation": 1
+    },
+    "e65f65ee3e862be002b3f232dedae5d004e389b0537294c3a105438eda88a6b2": {
+      "url": null,
+      "bytes": 108836533,
+      "lines": 136762,
+      "gzip_bytes": null,
+      "cutId": "bc9723ed6b795d7e58df87849d8c47269feda0f245a33c61bb450aba92ad260b",
       "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
       "generation": 1
     }

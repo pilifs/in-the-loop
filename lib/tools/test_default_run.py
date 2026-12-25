@@ -109,7 +109,7 @@ class Records(unittest.TestCase):
                 mock.patch.object(dr.subprocess, "run") as run, contextlib.redirect_stderr(io.StringIO()):
             ok, said = dr.gate("@-", run=True, root=self.root)
         self.assertTrue(ok, said)
-        self.assertEqual(run.call_args.args[0][-1], "run")
+        self.assertEqual(run.call_args.args[0][-2:], ["run", "--whole"])
 
     def test_the_gate_without_run_only_says_what_to_do(self):
         with mock.patch.object(dr, "last", return_value=None), mock.patch.object(dr.subprocess, "run") as run, \
@@ -170,7 +170,7 @@ class AfterAMerge(unittest.TestCase):
         argv = run.call_args.args[0]
         self.assertEqual(argv[:2], ["systemd-run", "--user"])
         self.assertIn("MemoryMax=8G", argv)
-        self.assertEqual(argv[-3:], ["run", "--rust-jobs", "2"])
+        self.assertEqual(argv[-4:], ["run", "--whole", "--rust-jobs", "2"])
         with mock.patch.object(dr, "due", return_value=(False, "made up")), mock.patch.object(dr.subprocess, "run") as run, \
                 contextlib.redirect_stdout(io.StringIO()) as out:
             self.assertEqual(dr.after_merge(self.root), 0)

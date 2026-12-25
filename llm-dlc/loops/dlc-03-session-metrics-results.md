@@ -1,8 +1,8 @@
 # Long-session metrics
 
-On 25 December 2026, revision `1112e599380c55f677cb4efc367e596b6a3dd058` still scanned all calls
+On 25 December 2026, revision `3b5a9bcdb6133effd466d2e9953b0a0c88a279e1` still scanned all calls
 and tools for every prompt. With 512 prompts, these two lists held 1,024 rows and received 524,288 visits.
-Prepared revision `84c33a31951d8f36465180a02f0dd0b92181987e` visits each row once in that phase.
+Prepared revision `514453b36df2b9121ff6cc08b08d1050a16f6e0d` visits each row once in that phase.
 The four serialized outputs matched byte for byte.
 
 The implementation commit is “Group session metrics by assigned prompt, commit and window”.

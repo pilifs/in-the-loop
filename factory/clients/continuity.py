@@ -25,6 +25,9 @@ def require(condition, reason):
         raise Problem(reason)
 
 
+FAILED = ("failed", "cancelled")
+
+
 class ClientFailure(Problem):
     """Only client-owned diagnostics can classify a failed request. Keep the raw payload private."""
     def __init__(self, subtype, message):
@@ -103,6 +106,7 @@ class Binding:
     def __init__(self, path, record):
         self.path = path
         self.record = record
+        self.before = None  # the record that an unsent request can go back to
 
     def save(self, **changes):
         updated = dict(self.record, **changes)
@@ -119,8 +123,15 @@ class Binding:
         pending = dict(operation=operation, attempt=attempt or str(uuid.uuid4()), promptSha256=sha256(text.encode()))
         if self.record["client"] == "opencode":
             pending["message"] = "msg_" + uuid.uuid4().hex
+        self.before = self.record
         self.save(state="pending", pending=pending)
         return pending
+
+    def withdraw(self):
+        """Only while nothing was sent. The same bytes as before tell the host that this request never began."""
+        if self.before:
+            persist(self.path, self.before)
+            self.record = self.before
 
     def finish(self, checkpoint, result):
         require(self.record["state"] == "pending", "no pending delivery")
@@ -132,6 +143,14 @@ class Binding:
         else:
             require(result.reply and result.reply.strip(), "no confirmed reply")
         self.save(state="ready", checkpoint=checkpoint, last=pending, pending=None)
+
+    def finish_failure(self, checkpoint, phase):
+        """Only after the client confirmed a terminal failure of the bound request."""
+        require(self.record["state"] == "pending" and phase in FAILED, "no failed delivery")
+        pending = self.record["pending"]
+        require(checkpoint and (checkpoint != self.record["checkpoint"] or pending["operation"] == "compact"),
+                "no new prompt history")
+        self.save(state="ready", checkpoint=checkpoint, last=dict(pending, phase=phase), pending=None)
 
 
 @contextmanager

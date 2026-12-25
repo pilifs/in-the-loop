@@ -88,8 +88,9 @@ def submit(d, actor, file, *, single=False):
         if reserved(d.work, packet):
             manual.append(", ".join(packet["seats"]) + " · " + "\n".join(text for text, _ in locations(packet)))
             continue
-        raw = canonical(packet)
-        names = rules.packet(raw)["seats"]
+        from .dispatch_line import finalize
+        names = rules.validate_packet(packet)["seats"]
+        raw = canonical(finalize(d, packet))
         d.expiry(rules.deadline(packet))
         entries, state = roster(d.work, names)
         changes.extend(guards(state))
@@ -140,13 +141,14 @@ def label(doc):
     return f"{doc['group']['number']}-{doc['group']['index']}"
 
 
-def describe(doc):
+def describe(d, doc):
+    from .dispatch_line import review
     info, packet = doc["group"], doc["packet"]
     people = [f"{s['name']} (window {info['windows'][s['name']]}, {s['client']})" for s in doc["recipients"]]
     lines = [f"{label(doc)} · " + ", ".join(people), "Expires " + packet["expires"],
              quoted(packet["message"]), quoted(packet["everybody"])]
     for section in packet["sections"]:
-        lines.extend([", ".join(section["members"]), quoted(section["text"])])
+        lines.extend([", ".join(section["members"]), *review(d, section), quoted(section["text"])])
     for page in info["pages"]:
         if page["digest"]:
             lines.append(f"Frozen page · {page['path']} · SHA-256 {page['digest']}")
@@ -162,7 +164,7 @@ def listing(d, number):
     lines.append(f"Check directly · /dispatch-show {number} · {executable(d)} show {number}")
     pending = []
     for doc in docs:
-        lines.extend(describe(doc))
+        lines.extend(describe(d, doc))
         state = d.work.value(slot(doc["draft"]))[0]
         if state == "open":
             pending.append(label(doc))
@@ -265,6 +267,9 @@ def receipts(desk, batches, *, concise=False):
     from .dispatch_delivery import Notice
     lines, pastes = [], []
     reasons = {
+        "sender changed": "sender changed · submit a new draft",
+        "recipient changed": "recipient changed · submit a new draft",
+        "withdrawn": "section withdrawn",
         "stale": "session, assignment or workspace changed. Check the seat before a new draft",
         "expired": "message expired",
         "permission closed": "chat permission ended. Ask main:18 for a new draft for unsent seats",
@@ -284,11 +289,16 @@ def receipts(desk, batches, *, concise=False):
         for row in rows:
             if row["availability"] != "open":
                 outcome = row["availability"]
+            elif row.get("landed") and row["route"] == "paste" and row["state"] in ("waiting", "offered"):
+                outcome = "paste via main:18"
             elif row["state"] == "waiting" and row["route"] == "relay":
                 outcome = "awaiting Claude"
             else:
                 outcome = row["state"]
-            if outcome in labels:
+            if outcome == "awaiting landing":
+                lines.append(f"{number} · {row['name']} · awaiting landing of " +
+                             ", ".join(rev[:12] for rev in row["missing"]))
+            elif outcome in labels:
                 counts[labels[outcome]] += 1
             else:
                 lines.append(f"{number} · {row['name']} · {reasons.get(outcome, outcome)}")
@@ -327,7 +337,7 @@ def approve(desk, selector):
     require(d.programs is not None, "connected trial or protected installation required")
     lines = ["Approve " + selector + " · " + d.verifier.sender]
     for doc in docs:
-        lines.extend(describe(doc))
+        lines.extend(describe(d, doc))
     total = "1 message" if len(docs) == 1 else f"{len(docs)} messages"
     lines.extend([f"{total} · messages only · no landing, push, publication or permissions",
                   "Ctrl-C cancels. The key password approves the selection above."])
@@ -353,8 +363,9 @@ def wait_group(desk, actor, number, seconds):
     # Most approvals in a partial group need no further relay. Poll the cheap
     # slots for new decisions and revisit old batches only once a minute.
     checked = {}
+    from .dispatch_wait import needs_watch, reachable, watch_line
     while True:
-        pending, lines = False, []
+        pending, lines, watch = False, [], False
         for doc in docs:
             ref = doc["draft"]
             state, generation = d.work.value(slot(ref))
@@ -364,11 +375,18 @@ def wait_group(desk, actor, number, seconds):
                 if state in checked and monotonic() < checked[state]:
                     continue
                 checked[state] = monotonic() + 60
-                if any(row["route"] == "relay" and row["state"] == "waiting" and row["availability"] == "open"
-                       for row in desk.status(state)):
+                rows = desk.status(state)
+                watch |= needs_watch(rows)
+                ready = [r for r in rows if r["route"] == "relay" and r["state"] == "waiting"
+                         and r["availability"] == "open"]
+                if any(reachable(desk, actor, row) for row in ready):
                     lines.append(f"{executable(d)} relay {state}")
+                elif ready:
+                    watch = True
+        if watch:
+            lines.append("Keep one background wait running · " + watch_line(d))
         if pending and not lines:
             group_guard(d, group)
         if lines or not pending or end <= monotonic():
-            return lines + (["Run the wait again for remaining decisions."] if pending else [])
+            return lines + (["Run the wait again for remaining decisions."] if pending and not watch else [])
         sleep(min(2, max(0, end - monotonic())))

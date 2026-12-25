@@ -125,7 +125,7 @@ def _apply(api, root, args, prepare):
     if auto:
         if view["mode"] != "auto" or not args.reason.strip():
             raise Problem("automatic admission needs an explicit auto drop and a public reason")
-        row = next((r for r in inbox.inventory(root, data) if r["file"] == str(source.relative_to(root))), {})
+        row = next((row for row, _ in inbox.submissions(root, data, only=(view["mode"], source))), {})
         if row.get("status") != "needs watcher assessment":
             raise Problem("automatic submission is still settling or needs attention")
         if view["settings"]["earlySetup"] == "yes" and view["origins"]["earlySetup"] != "review override":
