@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-25T16:08:52.431Z",
-  "ended": "2026-12-25T17:44:07.967Z",
-  "duration_seconds": 5716,
+  "ended": "2026-12-25T17:45:08.452Z",
+  "duration_seconds": 5776,
   "stats": {
     "turns": 4,
-    "api_calls": 563,
-    "tool_calls": 1063,
+    "api_calls": 569,
+    "tool_calls": 1075,
     "tool_errors": 19,
     "compactions": 2,
     "peak_context_tokens": 396977,
     "usage": {
-      "input_tokens": 1170907,
-      "output_tokens": 159896,
-      "cache_read_input_tokens": 147084741,
+      "input_tokens": 1174504,
+      "output_tokens": 161628,
+      "cache_read_input_tokens": 149384894,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 558,
-    "Bash": 469,
+    "exec": 564,
+    "Bash": 475,
     "apply_patch": 36
   },
   "files_touched": [
@@ -89,24 +89,24 @@
     {
       "index": 2,
       "started": "2026-12-25T17:18:37.948Z",
-      "ended": "2026-12-25T17:44:07.967Z",
+      "ended": "2026-12-25T17:45:08.452Z",
       "turns": 1,
-      "api_calls": 174,
+      "api_calls": 180,
       "usage": {
-        "input_tokens": 374693,
-        "output_tokens": 40967,
-        "cache_read_input_tokens": 48044998,
+        "input_tokens": 378290,
+        "output_tokens": 42699,
+        "cache_read_input_tokens": 50345151,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 382031
+      "peak_context_tokens": 385521
     }
   ],
   "log": {
-    "sha256": "b6f4a3e2344d890c5336da496159c3e22ddfc37335e754a5d291a305c611ee23",
-    "bytes": 9397034,
-    "lines": 4537,
+    "sha256": "9cf621bb9526ee796e09b19ff941bb218d2c2e6226c2128af9d73049e1d8302c",
+    "bytes": 9429935,
+    "lines": 4591,
     "gzip_bytes": null,
-    "cutId": "f025cf51c2cead8166fece1e5c7270aa8ef8bc57285ffc0b10ad0d7a5696bfac",
+    "cutId": "48c64654f5a2c0052a32c87c14eddd73a1e0953d7f4a1ef62dcd32772c9d0051",
     "generation": 1,
     "stream": "01a2adf6-55c3-7362-b931-6886f6752877"
   },
@@ -255,6 +255,14 @@
       "summary": "Keep boolean and byte allocations distinct during array copies",
       "body": "The decoder turned both newarray operands into byte arrays. Job 20261225-173940-check-the-component-type-of-a-new-array-8acca23436d1 on 30374af398da proved that copying a boolean array to a byte array would succeed, although a JVM rejected the copy even with zero elements. Keep the allocated type through the checker and interpreter, including arbitrary-length arrays. The shared baload and bastore instructions still handle both.\n\nThe new decoder regression failed before the change. Both decoder tests now pass. JDK 21 and 25 passed the positive and negative controls at lengths 0, 1 and 100000. The claims test compiled, 86 quick Python checks, 70 saved replays, inventory lint and links passed. Proofs run separately on the prepared checker.",
       "log_sha256": "b6f4a3e2344d890c5336da496159c3e22ddfc37335e754a5d291a305c611ee23"
+    },
+    {
+      "change_id": "myytmtpszskyzvyswxkounzyvmytvzny",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Repeat the two array counterexamples (verification pending)",
+      "body": "On 9871ab90a1b8d5ed388ee4cc79a52e4cc2807634, job 20261225-174441-recheck-both-false-array-claims-against-2a67e05c0472 repeats the two false claims and the original JVM witnesses. Job 20261225-174439-test-stream-and-paired-proofs-after-corr-2593260745f3 checks paired comparisons, stateful I/O, the decoder, generated JVM programs and arithmetic. The added type checks cover a valid copy and a rejected copy in both the checker and the interpreter.\n\nThe previews, 27 quick checks and 70 saved replays passed.",
+      "log_sha256": "9cf621bb9526ee796e09b19ff941bb218d2c2e6226c2128af9d73049e1d8302c"
     }
   ],
   "logs": {
@@ -417,6 +425,15 @@
       "lines": 4537,
       "gzip_bytes": null,
       "cutId": "f025cf51c2cead8166fece1e5c7270aa8ef8bc57285ffc0b10ad0d7a5696bfac",
+      "stream": "01a2adf6-55c3-7362-b931-6886f6752877",
+      "generation": 1
+    },
+    "9cf621bb9526ee796e09b19ff941bb218d2c2e6226c2128af9d73049e1d8302c": {
+      "url": null,
+      "bytes": 9429935,
+      "lines": 4591,
+      "gzip_bytes": null,
+      "cutId": "48c64654f5a2c0052a32c87c14eddd73a1e0953d7f4a1ef62dcd32772c9d0051",
       "stream": "01a2adf6-55c3-7362-b931-6886f6752877",
       "generation": 1
     }
