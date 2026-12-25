@@ -665,6 +665,7 @@ I5, I6, L4, U2, U4, B3 and B5 ran on Temurin 25.0.5, the others on 21.0.13. Memo
 | [`any-length-laws`](../../verification/batches/proof-03-any-length-laws.json) | `b835e549aefb`, from `aa9f6399e4dd` | 306 | 268 | 7,944 s |
 | [`buffers`](../../verification/batches/proof-03-buffers.json), [`buffers-laws`](../../verification/batches/proof-03-buffers-laws.json) | `cb9faced697e`, from `5f6cad3a0f8d` | 471 | 409 | 5,684 s |
 | [`paced-laws`](../../verification/batches/proof-03-paced-laws.json), first answers | `ba55ff7b155d`, from `9a589ee944a1` | 101 | 48 | 9,936 s |
+| [`heap-only`](../../verification/jobs/2026/12/25/20261225-184835-isolate-the-usable-heap-change-in-the-cp-b3883eb92cc7.json), diagnostic | `4cf9799aced8`, from `89bae68e7385` | 10 | 5 | 264 s |
 | [`review-heap`](../../verification/jobs/2026/12/25/20261225-183744-recheck-cpio-stream-claims-without-heap-06db814ed0a4.json) | `f6cfdc8e6bb4`, from `4af140cf348a` | 10 | 0 | 30 s |
 
 [The registration](../../verification/experiments/proof-03-stateful-io/registration.json) holds all 501 questions with prediction, domain, bounds and 4.7 million JVM points a side. A question is never changed once it was answered. A follow-up has an id of its own and names what it follows.
@@ -679,7 +680,7 @@ The first 13 jobs of `unmodified` lacked the baseline binary. Two attempts at T5
 
 ## Review of the checker
 
-The review matched each of 140 available job receipts to its result and raw archive. Both gap-mode fields say strict on all 2,267 checker outputs, including repeats. The old and fixed `coupled` and `settled` jobs used the builds of library trees `2039a18cc4e0` and `82bcafa0e9e0` respectively. Each tree matches the job's source revision.
+The earlier review matched each of 140 available job receipts to its result and raw archive. Both gap-mode fields say strict on all 2,267 checker outputs, including repeats. The old and fixed `coupled` and `settled` jobs used the builds of library trees `2039a18cc4e0` and `82bcafa0e9e0` respectively. Each tree matches the job's source revision.
 
 - `f5d809809a49` repeats induction when even one entry condition weakens. A heap join that would give two live objects the same allocation number now leaves the paths separate. A first write to unknown numeric state needs a separate state unless it is a field with a known default. Arithmetic outside JVM word widths goes to the bit solver.
 - `6c7153f3e345` leaves clock identity to the JDK's `Instant.create`. A clock reading at zero can return `Instant.EPOCH`. The new [boundary cases](../../lib/tests/fixtures/loop-countermodels/README.md#boundary-cases-in-lolimits) each have a passing control and a JVM counterexample. None of the false claims was proved with early or late merging.
@@ -693,7 +694,30 @@ The review matched each of 140 available job receipts to its result and raw arch
 - `9871ab90a1b8` fixed [a second false proof](../../verification/findings.md#vf-new-proof-03-boolean-arrays). [The previous checker](../../verification/jobs/2026/12/25/20261225-173940-check-the-component-type-of-a-new-array-8acca23436d1.json) treated a new boolean array as a byte array. The JVM rejected a copy between them even at length zero. No registered stream caller directly allocates a boolean array. The records do not exclude an allocation in a callee.
 - On `9871ab90a1b8` (library tree `c028e0fa2c9d`), [both strict claims](../../verification/jobs/2026/12/25/20261225-174441-recheck-both-false-array-claims-against-2a67e05c0472.json) were refuted. The two-loop witness was x = 0 and the mixed copy witness was n = 0. Both repeated in the interpreter and independently on the JVM. [All 73 tests](../../verification/jobs/2026/12/25/20261225-174439-test-stream-and-paired-proofs-after-corr-2593260745f3.json) passed in seven steps, with none skipped. The steps took 7 min and peaked at 3.3 GiB. The generated programs showed no disagreement with the JVM. The arithmetic decisions and open count matched the earlier review.
 
-The review ran the targeted queue jobs and quick tests. The full slow selection has only run on the earlier review tree. The registered questions still need a run on the combined checker.
+### Ten independent cases
+
+The [baseline](../../verification/jobs/2026/12/25/20261225-181943-build-the-baseline-checker-for-the-ten-v-42c573eb5015.json) ran on `9ad09ed1b58c` (library tree `c028e0fa2c9d`). The [final repeat](../../verification/jobs/2026/12/25/20261225-185434-confirm-all-ten-cases-on-the-final-strea-36442fac09f9.json) ran on `3faa65e6fef1` (`aa451bf5f521`). The jobs compile the same Java files with parameter names and run the JVM controls separately. The data files in `verification/experiments/proof-03-stateful-io/review/` are `verdicts-before.json` and `final-verdicts-after.json`. Each holds the file digests, JVM results and a row for each of the 21 checks. In seven cases the baseline proved a claim contradicted by a JVM or dependent on a JVM setting. It aborted in one more. Two earlier corrections already held. The identical NaN control used bytecode identity. The other 20 final checks used strict gap handling.
+
+| Case | What the caller observes | Baseline | Final result |
+|---|---|---|---|
+| 1 | [Base64 after a loop](../../verification/findings.md#vf-new-proof-03-unknown-bytes) | False proof | Refuted for n = 30, also with full unwinding |
+| 2 | Base64 after an unrelated allocation and a computed store | False proof | Open. The encoder refuses stale bytes |
+| 3 | [A labelled continue](../../verification/findings.md#vf-new-proof-03-loop-interval) | False proof | Open at bounds 2 and 16. The JVM returns one at 5,000 |
+| 4 | [A covered backward jump](../../verification/findings.md#vf-new-proof-03-branch-exit) | False proof | Refuted for a = b = c = 0, as for the small-product control |
+| 5 | A weaker condition at entry | Refuted | Still refuted for q = 65,536 and n = 5,001 |
+| 6 | [Boolean array type](../../verification/findings.md#vf-new-proof-03-boolean-arrays) | Correct | All four checks agree with the JVM, including the failed cast |
+| 7 | [Usable JVM memory](../../verification/findings.md#vf-new-proof-03-memory-size) | Proved under a floor that excludes a working JVM | Open. A 2 MiB heap gave 1,966,080 usable bytes |
+| 8 | [The default charset](../../verification/findings.md#vf-new-proof-03-default-charset) | Two proofs with an implicit default | Both open. Under COMPAT in the C locale both results change |
+| 9 | [Signed zeros](../../verification/findings.md#vf-new-proof-03-signed-zero) | Both widths reported equivalent | Both refuted at a = 0. NaNs still agree |
+| 10 | [An oversized witness](../../verification/findings.md#vf-new-proof-03-length-model) | Abort or stale length | Open with an exit code of 1 and 70,001 elements at both bounds |
+
+The [first repeat](../../verification/jobs/2026/12/25/20261225-183743-check-all-ten-java-verdict-cases-after-c-f8b7beacb108.json) on `4af140cf348a` and the [second](../../verification/jobs/2026/12/25/20261225-184426-repeat-java-counterexamples-after-separa-198c232d323f.json) on `b86070ea4e42` agreed with the final case results. The second revision separates choices used in arithmetic reasoning. A unit test demonstrated that the same bits first read as a zero extension and later as a sum reused names for different alternatives. No Java verdict is known to depend on that collision.
+
+The [first suite](../../verification/jobs/2026/12/25/20261225-183746-check-the-corrected-java-verdicts-and-ge-0bc87f4158bb.json) and its [repeat](../../verification/jobs/2026/12/25/20261225-184424-retest-stream-and-arithmetic-choices-aft-d64c88e231f9.json) exposed the same extra failure. The harness tried to read a double array with an integer instruction. The [final suite](../../verification/jobs/2026/12/25/20261225-185432-test-stream-and-floating-array-regressio-bfa26e7335b7.json) checks the decoded instructions, scalar results, both array widths and distinct NaN payloads. The comparison step for the ten cases and their controls ran in 106 s. All 85 tests ran without skips or failures in 375 s, peaking at 3.1 GiB. The generated programs showed no JVM disagreement. Across 240 arithmetic seeds, 5,689 decisions agreed with the bit solver and 71 stayed open.
+
+**Heap and charset dependencies.** Of 2,267 archived checker outputs, 50 named the old heap floor. These are ten I4 sides in each of `settled`, `renewed`, `related`, `any-length` and `buffers`. The [diagnostic](../../verification/jobs/2026/12/25/20261225-184835-isolate-the-usable-heap-change-in-the-cp-b3883eb92cc7.json) at `89bae68e7385` used the earlier UTF-8 default with the heap floors removed. It repeated all five refutations with JVM witnesses. The five proofs reopened on candidates that require an independent JVM memory observation. These were I4.6 and I4.7 on the landing, I4.8 on the parent and I4.9 on both sides. No JVM point contradicted them. This comparison does not identify which individual floor mattered. The [later check](#i4--checksum-the-bytes-actually-delivered) refused the charset lookup on all ten sides.
+
+The [first submission](../../verification/jobs/2026/12/25/20261225-181547-repeat-ten-java-verdict-cases-before-cor-603b210b51b5.json) looked for an installed checker and stopped before the first case. The verification workload built the pinned checker for the replacement. The full slow selection ran only on the first review tree. The 501 registered questions and both sets of generated comparisons still need a run on the combined checker.
 
 ## Left out of this commit
 

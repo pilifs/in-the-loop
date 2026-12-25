@@ -2913,6 +2913,55 @@ that did not execute can also cause refusal.
 
 ## Decided and closed
 
+### VF-NEW-proof-03-unknown-bytes: Base64 could encode stale bytes
+
+- **Status** closed by `607d996928cc`. [Repeat on the corrected checker](jobs/2026/12/25/20261225-185434-confirm-all-ten-cases-on-the-final-strea-36442fac09f9.json) at `3faa65e6fef1`.
+- **Raised** on 2026-12-25 on vm-1. [Independent cases](jobs/2026/12/25/20261225-181943-build-the-baseline-checker-for-the-ten-v-42c573eb5015.json) on `9ad09ed1b58c`.
+- **Found** A loop or a computed store after an unrelated allocation marked a 66-byte array unknown. The encoder read old zeroes and proved both claims about the encoded text. A JVM refuted the loop claim for every length from 30 to 60 and the store claim for each index from 0 to 5. The encoder now requires current bytes. The loop gives a counterexample and the computed store leaves the claim open.
+- **Scope** Check older proofs of the basic encoder after an array summary. The [regression](../lib/tests/fixtures/claims/claims/Encoded.java) exercises both ways to lose the bytes.
+
+### VF-NEW-proof-03-loop-interval: a labelled continue could hide the rest of an iteration
+
+- **Status** closed by `7ae4ca51bb2e`. [Repeat on the corrected checker](jobs/2026/12/25/20261225-185434-confirm-all-ten-cases-on-the-final-strea-36442fac09f9.json) at `3faa65e6fef1`.
+- **Raised** on 2026-12-25 on vm-1. [Independent cases](jobs/2026/12/25/20261225-181943-build-the-baseline-checker-for-the-ten-v-42c573eb5015.json) on `9ad09ed1b58c`.
+- **Found** The outer loop's last back edge can precede the code that changes a local and jumps back into the loop. The checker accepted result zero at both bounds. On a JVM the value became one at 5,000. The search now declines crossing intervals and exceptional re-entry before using an invariant.
+- **Scope** The [countermodels](../lib/tests/fixtures/loop-countermodels/lo/L.java) also cover a late exception and restarting a scan after a repair.
+
+### VF-NEW-proof-03-branch-exit: one covered back edge could discard a loop exit
+
+- **Status** closed by `8e500075b2f6`. [Repeat on the corrected checker](jobs/2026/12/25/20261225-185434-confirm-all-ten-cases-on-the-final-strea-36442fac09f9.json) at `3faa65e6fef1`.
+- **Raised** on 2026-12-25 on vm-1. [Independent cases](jobs/2026/12/25/20261225-181943-build-the-baseline-checker-for-the-ten-v-42c573eb5015.json) on `9ad09ed1b58c`.
+- **Found** The checker verified a zero result when it explored only a jump to a covered head. The JVM returned one on three zero inputs. The jump now executes on its own path, including a switch target. The other path still has to justify its result.
+- **Scope** The [test](../lib/src/bmc/mod.rs) forces unanswered branch probes on a conditional and a switch. The measurement includes the original product 68,988,439,549 and a control using 6.
+
+### VF-NEW-proof-03-memory-size: configured heap limits could be mistaken for usable memory
+
+- **Status** closed by `89bae68e7385`. [Repeat on the corrected checker](jobs/2026/12/25/20261225-185434-confirm-all-ten-cases-on-the-final-strea-36442fac09f9.json) at `3faa65e6fef1`.
+- **Raised** on 2026-12-25 on vm-1. [Independent cases](jobs/2026/12/25/20261225-181943-build-the-baseline-checker-for-the-ten-v-42c573eb5015.json) on `9ad09ed1b58c`.
+- **Found** With a 2 MiB maximum heap and Serial GC, the JVM reported 1,966,080 bytes. The checker proved a 2 MiB lower bound under an assumption that excluded this working configuration. It now allows any nonnegative reading of all three Runtime memory figures.
+- **Scope** The [platform control](../lib/tests/fixtures/claims/claims/Platform.java) checks the small heap. In the [CPIO diagnostic](jobs/2026/12/25/20261225-184835-isolate-the-usable-heap-change-in-the-cp-b3883eb92cc7.json), five proofs reopened and five refutations repeated.
+
+### VF-NEW-proof-03-default-charset: an unnamed UTF-8 default could determine a proof
+
+- **Status** closed by `c12fd6ed837f`. [Repeat on the corrected checker](jobs/2026/12/25/20261225-185434-confirm-all-ten-cases-on-the-final-strea-36442fac09f9.json) at `3faa65e6fef1`.
+- **Raised** on 2026-12-25 on vm-1. [Independent cases](jobs/2026/12/25/20261225-181943-build-the-baseline-checker-for-the-ten-v-42c573eb5015.json) on `9ad09ed1b58c`.
+- **Found** Both a direct lookup and a reader using its default charset appeared to require UTF-8. Both answers changed on the JVM under LC_ALL=C with -Dfile.encoding=COMPAT. The embedded model leaves the default unspecified.
+- **Scope** Recheck callers relying on an implicit encoding. The [controls](../lib/tests/fixtures/claims/claims/Defaults.java) cover both paths.
+
+### VF-NEW-proof-03-signed-zero: equivalence could hide the sign of a floating zero
+
+- **Status** closed by `45fbc1e9c687`. [Repeat on the corrected checker](jobs/2026/12/25/20261225-185434-confirm-all-ten-cases-on-the-final-strea-36442fac09f9.json) at `3faa65e6fef1`.
+- **Raised** on 2026-12-25 on vm-1. [Independent cases](jobs/2026/12/25/20261225-181943-build-the-baseline-checker-for-the-ten-v-42c573eb5015.json) on `9ad09ed1b58c`.
+- **Found** The JVM exposed different bits for both widths, yet the harness accepted equality of positive and negative zero. Default comparisons now use canonical bits for scalar results, array cells and fields. Two NaNs still agree.
+- **Scope** The generated code also used integer loads on floating arrays. `3faa65e6fef1` corrects the loads and stores. Recheck older equivalence proofs with floating-point observations. The [paired test](../lib/tests/pairing.rs) also compares distinct NaN payloads.
+
+### VF-NEW-proof-03-length-model: shortening a large array witness could abort the checker
+
+- **Status** closed by `4af140cf348a`. [Repeat on the corrected checker](jobs/2026/12/25/20261225-185434-confirm-all-ten-cases-on-the-final-strea-36442fac09f9.json) at `3faa65e6fef1`.
+- **Raised** on 2026-12-25 on vm-1. [Independent cases](jobs/2026/12/25/20261225-181943-build-the-baseline-checker-for-the-ten-v-42c573eb5015.json) on `9ad09ed1b58c`.
+- **Found** The length search read a SAT model after arithmetic alone had answered. At a bound of 100,000 the process aborted. At 2,147,483,647 it reported 1,073,807,360 elements. The search now obtains a satisfying SAT model before reading its lengths.
+- **Scope** The [CLI regression](../lib/tests/claims.rs) requires exit 1 and an open result naming 70,001 elements at both bounds. An abort provided no verdict.
+
 ### VF-NEW-proof-03-second-loop: a later loop could keep two changed arrays equal
 
 - **Status** closed by `c7c38a930f11`. The paired checker now records a write when a named array’s contents change or lose their name.
