@@ -8,6 +8,9 @@ A scratch folder counts as a copy if at least three files in it show where they 
 repository, or by their name and content. Equal names alone show nothing, because results have them too. A file in a copy is
 new work if it was changed after the last commit and the history of that commit has never held its content. That the content
 is somewhere in the repository's store would prove nothing: jj keeps every uncommitted state there, of all workspaces.
+
+It misses a copy under another folder name in which fewer than three files are still as they were, such as a small package
+that was rewritten. The copy of the scratch holds that all the same.
 """
 from __future__ import annotations
 
