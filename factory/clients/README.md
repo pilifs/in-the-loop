@@ -157,7 +157,8 @@ The [capture store](../../llm-dlc/tools/capture_store.py) checks the
 binding, native prefix and checkpoint. It uses the writer line's redaction
 policy for every included record, including shell input, output, diagnostic
 text and summaries. It stores chronological history once. A turn retained
-beside a summary does not appear twice. The private capture excludes
+beside a summary does not appear twice. A Pi context edit has its own
+redacted record and preserves the original message. The private capture excludes
 reasoning and the system prompt. Raw native files stay in the worker store.
 Neither command starts a client, registers a session for a commit or
 publishes a trace. The hook option `--pending` is separate.

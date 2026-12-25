@@ -64,13 +64,26 @@ def checkpoint_digest(state):
     )])
 
 
-def normalize_suffix(raw, start=0, state=None):
+def normalize_suffix(raw, start=0, state=None, *, prefix=None):
     rows, offsets = trace_cut.complete(raw[start:])
     if start:
         offsets = [offset + start for offset in offsets]
     unknown = {provider: set(names) for provider, names in (state or {}).get("unknownRecordTypes", {}).items()}
     cursor = trace_cut.Cursor(raw, offsets, (state or {}).get("parser"))
+    if prefix is not None:
+        if not offsets or offsets[-1] != len(raw):
+            raise WriterError("incomplete provider checkpoint")
+        rows = prefix.project(rows, cursor)
+        if len(rows) != len(offsets):
+            raise WriterError("provider checkpoint lost record alignment")
+        # Preserve native coordinates for the header and omitted private entries.
+        rows = [r if r is not None else {"type": "system", "visibility": "private"} for r in rows]
+        cursor.state["provider"] = prefix.client
     normalized, safe = trace_cut.normalize(rows, unknown=unknown, cursor=cursor)
+    if prefix is not None:
+        if safe != len(rows):
+            raise WriterError("unfinished provider checkpoint")
+        prefix.private_fields(rows, normalized)
     return normalized, offsets, safe, cursor.checkpoint(safe), unknown
 
 
@@ -93,34 +106,26 @@ class ProviderPrefix:
     def descriptor(self):
         return dict(client=self.client, checkpoint=self.checkpoint, number=self.number, sourceSha256=self.sha256)
 
-    def normalize(self, raw, start, state):
-        # Provider coordinates refer to the original bytes, including records
-        # with no visible text. A context reconstruction is not an append log.
-        _, ends = trace_cut.complete(raw[start:])
-        if not ends or ends[-1] != len(raw) - start:
-            raise WriterError("incomplete provider checkpoint")
-        rows = self.project(raw, start)
-        if len(rows) != len(ends):
-            raise WriterError("provider checkpoint lost record alignment")
-        safe_rows = [r if r is not None else {"type": "system", "visibility": "private"} for r in rows]
-        offsets = [start + end for end in ends]
-        cursor = trace_cut.Cursor(raw, offsets, state.get("parser") if start else None)
-        cursor.state["provider"] = self.client
-        normalized, safe = trace_cut.normalize(safe_rows, cursor=cursor)
-        if safe != len(rows):
-            raise WriterError("unfinished provider checkpoint")
+    @staticmethod
+    def private_fields(rows, normalized):
         # Keep private summaries and diagnostics on their own record. They
         # still go through serialize, the scanner, and redaction below.
         for row, item in zip(rows, normalized):
             if row is None or item is None:
                 continue
+            if row.get("type") == "system":
+                # The ordinary system boundary has no UUID, but later worker
+                # messages can name this summary as their parent.
+                item.update({k: row[k] for k in ("sessionId", "uuid", "parentUuid") if k in row})
             if row.get("type") == "system" and row.get("subtype") in ("compact_boundary", "branch_summary"):
                 item["subtype"] = row["subtype"]
                 if isinstance(row.get("summary"), str):
                     item["summary"] = row["summary"]
+            if row.get("type") == "system" and row.get("subtype") == "context_edit":
+                item.update(subtype="context_edit", targetUuid=row["targetUuid"],
+                            replacement=trace_cut.visible(row["replacement"]))
             if isinstance(row.get("error"), str):
                 item["error"] = row["error"]
-        return normalized, offsets, safe, cursor.checkpoint(safe), {}
 
 
 class CaptureStore:
@@ -182,6 +187,8 @@ class CaptureStore:
     def _capture(self, source, session, stream, directory, redact, full, store, *, return_plain=True, prefix=None):
         started = time.monotonic()
         report_at = started + 5
+        if prefix is not None and (source.resolve() != source or not source.is_file()):
+            raise WriterError("missing or moved provider checkpoint")
         with source.open("rb") as f:
             st = os.fstat(f.fileno())
             end = st.st_size if prefix is None else prefix.end
@@ -210,11 +217,12 @@ class CaptureStore:
         normalizer = NORMALIZER
         historical = False
         if prefix is not None:
-            if source_hash.hexdigest() != prefix.sha256:
+            if source.resolve() != source or source_hash.hexdigest() != prefix.sha256:
                 raise WriterError("changed provider checkpoint bytes")
             prefix.validate()
             normalizer = key([NORMALIZER, prefix.client, prefix.reader,
-                              digest(cache_files.loaded_code(ProviderPrefix.normalize.__code__))])
+                              digest(cache_files.loaded_code(normalize_suffix.__code__)),
+                              digest(cache_files.loaded_code(ProviderPrefix.private_fields.__code__))])
             # An old verified checkpoint can be requested after a newer one.
             # Keep the head and its parser cursor pointing at the longer source.
             historical = end < prior_end and old["sourceIdentity"] == [st.st_dev, st.st_ino]
@@ -254,15 +262,13 @@ class CaptureStore:
                     "bytesHashed": verified["bytes"], "seconds": timing,
                 }, plain
         tick = time.monotonic()
+        options = {} if prefix is None else {"prefix": prefix}
         try:
-            if prefix is not None:
-                batch = prefix.normalize(raw, verified["sourceEnd"] if verified else 0, old)
-            else:
-                batch = normalize_suffix(raw, verified["sourceEnd"], old) if verified else normalize_suffix(raw)
+            batch = normalize_suffix(raw, verified["sourceEnd"], old, **options) if verified else normalize_suffix(raw, **options)
         except trace_cut.ReplayRequired:
             # A later Codex usage record can change the rendering of a previous response.
             verified = None
-            batch = prefix.normalize(raw, 0, {}) if prefix is not None else normalize_suffix(raw)
+            batch = normalize_suffix(raw, **options)
         if verified:
             parts = verified["segments"]
             chain, previous_end = verified["head"], verified["sourceEnd"]

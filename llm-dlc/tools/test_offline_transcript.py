@@ -116,6 +116,18 @@ class Conversation(unittest.TestCase):
     def test_pi_incremental_capture_and_restore(self):
         self.check_incremental("pi")
 
+    def test_a_running_tool_can_be_captured_before_its_result(self):
+        self.prepare_capture("pi")
+        early = []
+        self.on_running = lambda: early.append(self.writer_command("--client", "pi"))
+        self.operation("prompt", "capture the running boundary")
+        first, = early
+        self.assertEqual((first["lines"], first["provider"]["number"]), (2, 1))
+        self.assertEqual(first["provider"]["checkpoint"], self.inspect(1)["id"])
+        settled = self.writer_command("--client", "pi")
+        self.assertEqual((settled["segmentsReused"], settled["lines"]), (2, 4))
+        self.assertEqual(self.writer_command("--client", "pi", "--cut", "1")["cutId"], first["cutId"])
+
     def redaction_case(self, client):
         self.prepare_capture(client)
         # Each value is new for this test, including the one in private reasoning.
@@ -158,15 +170,54 @@ class Conversation(unittest.TestCase):
         error = dict(type="provider.unknown", message="failed with " + secret, status=500, response=dict(body=body))
         step = dict(type="assistant", id="msg_1", agent="build", content=[], finish="error", error=error,
                     model=dict(providerID="fixture", id="local"), time=dict(created=5, completed=6))
-        raw, rows = lines(opencode_transcript.project([step], self.trace)), []
-        opencode_transcript.read(raw, self.trace, capture=rows)
+        raw = lines(opencode_transcript.project([step], self.trace))
         file = self.cwd / "failed.jsonl"
         file.write_bytes(raw)
         prefix = ProviderPrefix(file, self.trace, "failed", "opencode", len(raw), sha256(raw), "0" * 64, 1, "0" * 64,
-                                lambda data, start: rows, lambda: None)
+                                lambda rows, cursor: opencode_transcript.capture_rows(rows, self.trace, cursor), lambda: None)
         _, _, plain = CaptureStore(self.archive).capture(file, self.trace, "failed", self.redact, prefix=prefix)
         self.assertTrue(json.loads(plain)["error"].startswith("failed with "))
         self.assertFalse(secret.encode() in plain or body.encode() in raw)
+
+    def test_pi_converts_only_new_entries_including_an_edit_on_a_side_branch(self):
+        self.prepare_capture("pi")
+        secret = "sk" + "-" + uuid.uuid4().hex
+        opaque = "private-" + uuid.uuid4().hex
+        record = dict(trace=self.trace, native=dict(id=self.header["id"]), cwd="/lab/a")
+        def seal(entries, full=False):
+            data = lines([self.header, *entries])
+            self.file.write_bytes(data)
+            prefix = ProviderPrefix(self.file, self.trace, "branch", "pi", len(data), sha256(data), sha256(data),
+                                    len(entries), "0" * 64, lambda rows, cursor:
+                                    pi_transcript.capture_rows(rows, record, entries[-1]["id"], cursor), lambda: None)
+            return CaptureStore(self.archive).capture(self.file, self.trace, "branch", self.redact, prefix=prefix, full=full)
+
+        entries = [dict(type="message", id=opaque, parentId=None, message=dict(role="user", content="original")),
+                   dict(type="message", id="a", parentId=opaque, message=dict(role="assistant", content=[text("answer")]))]
+        first, _, original = seal(entries)
+        entries.extend([
+            dict(type="message", id="sys", parentId=opaque, message=dict(role="system", content="omit-prompt")),
+            dict(type="branch_summary", id="b", parentId="sys", fromId="a", summary="earlier " + secret),
+            dict(type="context_edit", id="e", parentId="b", targetId=opaque,
+                 replacement=dict(content=[text("replacement " + secret)])),
+            dict(type="message", id="tail", parentId="e", message=dict(role="user", content="later"))])
+        with patch.object(pi_transcript, "convert", wraps=pi_transcript.convert) as convert:
+            latest, work, data = seal(entries)
+        self.assertNotIn("a", [c.args[0]["id"] for c in convert.call_args_list])
+        self.assertTrue(data.startswith(original))
+        self.assertEqual((work["recordsNormalized"], work["segmentsReused"]), (4, 2))
+        self.assertEqual(latest["segments"][:2], first["segments"])
+        self.assertFalse(any(value in data.decode() or value in json.dumps(work)
+                             for value in (secret, opaque, "omit-prompt")))
+        rows = [json.loads(line) for line in data.splitlines()]
+        self.assertEqual(len(rows), 5)
+        self.assertTrue(rows[2]["summary"].startswith("earlier "))
+        self.assertEqual(rows[3]["subtype"], "context_edit")
+        self.assertTrue(rows[3]["replacement"].startswith("replacement "))
+        self.assertEqual(rows[3]["targetUuid"], rows[0]["uuid"])
+        self.assertEqual(rows[4]["parentUuid"], rows[2]["uuid"])
+        cold, _, fresh = seal(entries, full=True)
+        self.assertEqual((latest, data), (cold, fresh))
 
     def writer_command(self, *args, code=0):
         out, err = StringIO(), StringIO()
@@ -283,6 +334,8 @@ class Conversation(unittest.TestCase):
             at = json.loads(self.path.read_bytes())
             _, view = transcript.replay(self.store, at)
             self.assertEqual(view.history[-1]["message"]["content"][0]["type"], "tool_use")
+            if getattr(self, "on_running", None):
+                self.on_running()
 
         if self.client == "opencode":
             session = self.open_code(binding)

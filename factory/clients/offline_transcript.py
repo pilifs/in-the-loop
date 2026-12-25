@@ -99,12 +99,6 @@ def selected_cut(record, number):
     return history[number - 1]
 
 
-def projection(raw, record, cut, *, capture=None):
-    if record["client"] == "opencode":
-        return opencode_transcript.read(raw, record["trace"], capture=capture)
-    return pi_transcript.read(raw, record, cut["leaf"], capture=capture)
-
-
 def replay(store, record, number=None):
     """Open exactly one saved prefix. Later appends cannot change a previous cut."""
     cut = selected_cut(record, number)
@@ -114,7 +108,9 @@ def replay(store, record, number=None):
         require(stat.S_ISREG(os.fstat(stream.fileno()).st_mode), "invalid offline transcript file")
         raw = stream.read(cut["bytes"])
     require(len(raw) == cut["bytes"] and sha256(raw) == cut["sha256"], "changed offline transcript prefix")
-    return cut, projection(raw, record, cut)
+    if record["client"] == "opencode":
+        return cut, opencode_transcript.read(raw, record["trace"])
+    return cut, pi_transcript.read(raw, record, cut["leaf"])
 
 
 def verified(client, trace, cwd, state, number):
@@ -190,10 +186,10 @@ def provider_prefix(client, trace, cwd, state, number=None):
     fingerprint = digest([sha256(file.read_bytes()) for file in files])
     stream = f"{trace}/offline/{client}/" + digest([record["native"], record["build"]])
 
-    def project(raw, start):
-        rows = []
-        projection(raw, record, cut, capture=rows)
-        return rows[raw.count(b"\n", 0, start):]
+    def project(rows, cursor):
+        if client == "opencode":
+            return opencode_transcript.capture_rows(rows, trace, cursor)
+        return pi_transcript.capture_rows(rows, record, cut["leaf"], cursor)
 
     return ProviderPrefix(path, trace, stream, client, cut["bytes"], cut["sha256"], cut["id"],
                           number or len(record["transcript"]), fingerprint, project, validate)

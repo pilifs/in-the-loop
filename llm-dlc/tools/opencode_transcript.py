@@ -93,13 +93,24 @@ def append(path: Path, session, checkpoint, messages, prior, *, active):
     return dict(bytes=len(raw), sha256=sha256(raw))
 
 
-def read(raw, session, *, capture=None):
+def capture_rows(rows, session, cursor):
+    """The adapter already split mutable steps. Check each new source record once."""
+    seen = set(cursor.state.get("seen", ()))
+    for item in rows:
+        ref = digest(item["uuid"])
+        require(item["sessionId"] == session and ref not in seen, "wrong OpenCode transcript")
+        if "kept" in item:
+            require(digest(item["kept"]) in seen, "invalid retained OpenCode prefix")
+        seen.add(ref)
+    cursor.state["seen"] = sorted(seen)
+    return rows
+
+
+def read(raw, session):
     require(raw.endswith(b"\n"), "incomplete OpenCode transcript")
     rows = [json.loads(line) for line in raw[:-1].split(b"\n")]
     require(all(row["sessionId"] == session for row in rows)
             and len({r["uuid"] for r in rows}) == len(rows), "wrong OpenCode transcript")
-    if capture is not None:
-        capture.extend(rows)
     last = max((i for i, row in enumerate(rows) if row.get("subtype") == "compact_boundary"), default=None)
     if last is None:
         return tr.View(tr.history(rows), rows)
