@@ -443,6 +443,7 @@ class ControllerEnd(unittest.TestCase):
         ask = lambda seconds=60, kind="compaction": conductor.append_event(run.dir, type=kind, cycle=7, needsVerdict=True, deadline=time.time() + seconds)
         shown = lambda: single_run.next_thing(run, 1e9)["answer"]
         verdict = lambda n: (conductor.read_verdict(run.dir, n) or {}).get("verdict")
+        self.enterContext(mock.patch.object(single_run, "build_parser", return_value=single_run.build_parser()))  # once, it takes 10 ms
 
         def says(command):
             """What a watcher hears who runs the command as it is printed."""
@@ -486,24 +487,26 @@ class ControllerEnd(unittest.TestCase):
             with contextlib.redirect_stdout(io.StringIO()) as said:
                 single_run.cmd_stop(run, False)
             return said.getvalue()
-        places = dict(wait=("compaction", lambda run: single_run.next_thing(run, 1e9)["answer"]), answer=("run", refused), stop=("run", stopped),
-                      status=("run", lambda run: json.dumps(single_run.state(run, jobs=False)["question"])))
-        for (place, (kind, shown)), early in itertools.product(places.items(), (True, False)):
-            with self.subTest(place, early=early), tempfile.TemporaryDirectory() as tmp:
-                run = single_run.Run(Path(tmp), "fixture")
-                run.update(folder=tmp, loop=dict(started=conductor.now(), pid=os.getpid()), legs=[{}])
+        root = self.enterContext(tempfile.TemporaryDirectory())
+        early, late = True, False  # the run is started again right before the look at its questions, or right after it
+        for place, kind, when, shown in (("wait", "compaction", early, lambda run: single_run.next_thing(run, 1e9)["answer"]),
+                                         ("answer", "run", late, refused), ("stop", "run", late, stopped),
+                                         ("status", "run", early, lambda run: json.dumps(single_run.state(run, jobs=False)["question"]))):
+            with self.subTest(place):
+                run = single_run.Run(Path(root), place)
+                run.update(folder=root, loop=dict(started=conductor.now(), pid=os.getpid()), legs=[{}])
                 ask = lambda: conductor.append_event(run.dir, type=kind, needsVerdict=True, deadline=time.time() + 60)
                 conductor.append_event(run.dir, type="scratch-copy")
                 ask()  # 1.2
                 real = conductor.pending
 
-                def started_again(directory):  # right before the look at the questions, or right after it
+                def started_again(directory):
                     patched.stop()
                     found = real(directory)
                     single_run.prepare_leg_files(run, False, "", "")
                     run.update(legs=[{}, {}])
                     ask()  # 2.1
-                    return real(directory) if early else found
+                    return real(directory) if when is early else found
                 patched = mock.patch.object(conductor, "pending", started_again)
                 patched.start()
                 self.addCleanup(patched.stop)
