@@ -142,6 +142,7 @@ class TheRequestAndTheRecord(unittest.TestCase):
             with self.assertRaisesRegex(setup.Problem, "recorded no digest"):
                 setup.output_of(job, path, historical=True)
 
+    @unittest.mock.patch.object(setup, "mark_wait", new=lambda *args: None)  # a setup agent may run this in its own workspace
     def test_transfer_10_short_pin_rounds_return_in_the_same_cycle(self):
         # Replay D003–D007. The two long batches were still out; the three pins already had results on another line.
         source = HERE / "fixtures/transfer-10-waits.json"

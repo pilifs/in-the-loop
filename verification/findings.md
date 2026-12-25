@@ -254,6 +254,31 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 - **Tracked in**: [`llm-dlc/loops/proof-backlog-stages-2-3-results.md`](../llm-dlc/loops/proof-backlog-stages-2-3-results.md) (*Final scorecard*, its Delivery row) and the roster's `backlog-s01` to `backlog-s12` rows.
 - **Closes when**: the seven reviews are published with matching receipts, or recorded as superseded by later jobs.
 
+### VF-133: `setup.py released` looks for the git mirror under the job's empty home, so a released-inputs fallback cannot run
+
+- **Importance**: 4
+- **Status**: open for the user. The tool is fixed and three of the four pins pass. J10's fix doesn't, so the closing condition isn't met word for word. The four match jobs ran again on 2026-12-25 with the same request, and each compared all its candidates:
+
+  | Side | Result | Releases that hold the changed file | Job |
+  |---|---|---|---|
+  | J09, fix | passed | 4.3.0-M1, 4.3.0-M2, 4.2.2 | `20261225-020923-match-released-inputs-for-j09-of-the-set` |
+  | J09, parent | passed | 4.2.0, 4.2.1 | `20261225-020924-match-released-inputs-for-j09-parent-rel` |
+  | J10, fix | failed: no match | none of 4.3.0-M1, 4.2.1, 4.2.2 and 4.3.0 | `20261225-020924-match-released-inputs-for-j10-of-the-set` |
+  | J10, parent | passed | 4.2.0 | `20261225-020925-match-released-inputs-for-j10-parent-rel` |
+
+  - J10's fix is withheld for a reason in the releases themselves: its `FlatFileItemReaderBuilder.java` differs in all four. Other releases were not compared.
+  - The setup's [lock and record](setups/spring-04-batch/setup-record.md) are written again from these results. The domain run of `spring-04-batch` ended without them.
+- **Raised**: 2026-12-14 by the watcher, from the spring-04-batch setup.
+  - Jobs: `20261214-210208-spring-04-batch-pin-released-j09-8294d25f` and `-cf469892`; the `released-j09-parent`, `released-j10` and `released-j10-parent` pins.
+  - Line: `2d2ec22de2be`.
+- **Found**:
+  - **Why the fallback was needed.** J09 and J10 (Spring Batch 4.x, Gradle) need `io.spring.gradle:spring-io-plugin:0.0.5.RELEASE`. Only `repo.spring.io/plugins-release` served it, and that now answers HTTP 401, so their resolutions were withheld at the fetch stage (`repository-unavailable`).
+  - **What failed.** Under the user's 2026-11-26 decision, the setup fell back to released Spring Batch jars (candidates 4.2.0–4.3.0) with `setup.py released` match jobs. Each crashed in under a second, before comparing anything. `git -C /run/itl-home/.cache/in-the-loop/git-mirrors/spring-batch.git diff …` exited 128: the job sandbox gives an empty `HOME` (`/run/itl-home`), and the tool resolves the mirror under `~`, where nothing is.
+  - **Effect.** No request change can work around it. J09 and J10 stay withheld, and the spring-04-batch domain run goes ahead on the other cases.
+- **The fix** (`28020cf491`, 2026-12-15): the runner now takes a release match for one of its own services, as it does the pin (`storage_service_step`, [`jobs/pipeline.py`](../jobs/pipeline.py)). The step runs the runner's own `setup.py` with the real home, and may read only the mirror, the keys and the files its request names. Two tests in [`jobs/test_setup.py`](../jobs/test_setup.py) hold that.
+- **To decide (the user)**: whether this answer for J10 is enough to close the finding, or whether other releases should be compared first.
+- **Closes when**: J09 and J10's released-match pins pass, and their tasks are ready or withheld for a reason in the releases themselves.
+
 ### VF-127: the concurrency proof library closed after round 8 at the user's word; its open gates wait for the efficiency fixes, and this is what resuming needs
 
 - **Importance**: 3
@@ -810,30 +835,6 @@ Streams that remember a failure and rethrow the same instance make the first cas
   through `run()`; then resubmit 147 and 148 unchanged. VF-002 stays open.
 
 ## Decided and closed
-
-### VF-133: `setup.py released` looks for the git mirror under the job's empty home, so a released-inputs fallback cannot run
-
-- **Importance**: 4
-- **Status**: closed 2026-12-25. The four match jobs ran again with the same request, and each compared all its candidates:
-
-  | Side | Result | Releases that hold the changed file | Job |
-  |---|---|---|---|
-  | J09, fix | passed | 4.3.0-M1, 4.3.0-M2, 4.2.2 | `20261225-020923-match-released-inputs-for-j09-of-the-set` |
-  | J09, parent | passed | 4.2.0, 4.2.1 | `20261225-020924-match-released-inputs-for-j09-parent-rel` |
-  | J10, fix | failed: no match | none of 4.3.0-M1, 4.2.1, 4.2.2 and 4.3.0 | `20261225-020924-match-released-inputs-for-j10-of-the-set` |
-  | J10, parent | passed | 4.2.0 | `20261225-020925-match-released-inputs-for-j10-parent-rel` |
-
-  - J10's fix stays withheld for a reason in the releases themselves: its `FlatFileItemReaderBuilder.java` differs in all four. Other releases were not compared.
-  - The setup's [lock and record](setups/spring-04-batch/setup-record.md) are written again from these results. The domain run of `spring-04-batch` ended without them.
-- **Raised**: 2026-12-14 by the watcher, from the spring-04-batch setup.
-  - Jobs: `20261214-210208-spring-04-batch-pin-released-j09-8294d25f` and `-cf469892`; the `released-j09-parent`, `released-j10` and `released-j10-parent` pins.
-  - Line: `2d2ec22de2be`.
-- **Found**:
-  - **Why the fallback was needed.** J09 and J10 (Spring Batch 4.x, Gradle) need `io.spring.gradle:spring-io-plugin:0.0.5.RELEASE`. Only `repo.spring.io/plugins-release` served it, and that now answers HTTP 401, so their resolutions were withheld at the fetch stage (`repository-unavailable`).
-  - **What failed.** Under the user's 2026-11-26 decision, the setup fell back to released Spring Batch jars (candidates 4.2.0–4.3.0) with `setup.py released` match jobs. Each crashed in under a second, before comparing anything. `git -C /run/itl-home/.cache/in-the-loop/git-mirrors/spring-batch.git diff …` exited 128: the job sandbox gives an empty `HOME` (`/run/itl-home`), and the tool resolves the mirror under `~`, where nothing is.
-  - **Effect.** No request change can work around it. J09 and J10 stay withheld, and the spring-04-batch domain run goes ahead on the other cases.
-- **The fix** (`28020cf491`, 2026-12-15): the runner now takes a release match for one of its own services, as it does the pin (`storage_service_step`, [`jobs/pipeline.py`](../jobs/pipeline.py)). The step runs the runner's own `setup.py` with the real home, and may read only the mirror, the keys and the files its request names. Two tests in [`jobs/test_setup.py`](../jobs/test_setup.py) hold that.
-- **Closes when**: J09 and J10's released-match pins pass, and their tasks are ready or withheld for a reason in the releases themselves.
 
 ### VF-135: tests that download their own dependencies at run time cannot be made ready, so their cases fall back to jars alone
 
