@@ -41,7 +41,7 @@ def assistant(item, session, emit, *, interrupted):
         result = tr.result(session, "opencode", part["id"], state.get("content", []), failed)
         if type(metadata.get("exit")) is int:
             result["exit_code"] = metadata["exit"]
-        if metadata.get("interrupted") is True or (status == "running" and interrupted):
+        if opencode_client.interrupted(state) or (status == "running" and interrupted):
             result["is_cancelled"] = True
         results.append((result, tr.error_text(state)))
     if not pieces:

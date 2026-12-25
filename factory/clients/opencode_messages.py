@@ -112,9 +112,7 @@ def shell_result(tool):
     state = tool["state"]
     metadata = state.get("metadata") or {}
     if state["status"] in ("failed", "error"):
-        if metadata.get("interrupted") is True:
-            return ToolResult(tool["id"], "cancelled")
-        return ToolResult(tool["id"], "failed")
+        return ToolResult(tool["id"], "cancelled" if oc.interrupted(state) else "failed")
     code = metadata.get("exit")
     signal = metadata.get("signal")
     if (state["status"] == "completed" and metadata.get("status") == "completed"
@@ -208,13 +206,14 @@ def observe(native, previous, pending, *, info, messages, inbox, cut=None, on_fa
                 "unknown OpenCode content")
         if tools:
             require((managed or len(tools) == 1) and all(t["name"] == "shell" for t in tools), "unexpected OpenCode tool")
-            # The last part may still be getting its arguments while an earlier shell is waiting.
-            if tools[-1]["state"]["status"] == "streaming":
+            # The last parts may still be getting their arguments while an earlier shell is waiting.
+            # The chat protocol completes all calls of a message only at its end (ai/src/protocols/utils/tool-stream.ts).
+            while tools and tools[-1]["state"]["status"] == "streaming":
                 require(not idle and step is steps[-1] and not step.get("finish"), "incomplete OpenCode tool")
                 tools.pop()
-                if not tools:
-                    require(checked_cut, "lost OpenCode tool cut")
-                    return None, Observation()
+            if not tools:
+                require(checked_cut, "lost OpenCode tool cut")
+                return None, Observation()
             busy = info["time"].get("busy")
             require(busy is not None and (previous["idle"] is None or busy > previous["idle"]),
                     "no new OpenCode execution for the tool")

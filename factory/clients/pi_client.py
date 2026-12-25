@@ -113,11 +113,14 @@ def pi_failure(row):
 def tool_status(message):
     if not message["isError"]:
         return "completed"
-    # Pi's bash cancellation is a single diagnostic, including when a sibling never began.
+    # Pi ends the text with one notice (appendStatus in bash.ts), after any output so far.
+    # A sibling that never began has only its own notice.
     content = message.get("content")
     if (isinstance(content, list) and len(content) == 1 and content[0].get("type") == "text"
-            and content[0].get("text") in ("Command aborted", "Operation aborted")):
-        return "cancelled"
+            and isinstance(content[0].get("text"), str)):
+        text = content[0]["text"]
+        if text in ("Command aborted", "Operation aborted") or text.endswith("\n\nCommand aborted"):
+            return "cancelled"
     return "failed"
 
 

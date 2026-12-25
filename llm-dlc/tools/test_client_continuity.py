@@ -64,6 +64,35 @@ class MessageReplay(unittest.TestCase):
         with self.assertRaisesRegex(Problem, "activity"):
             pages.verify(self.native, self.info, [self.user, self.reply, self.idle], [], checkpoint)
 
+    def test_calls_of_one_message_can_all_still_be_streaming(self):
+        """The chat protocol completes them together at the end of the message."""
+        started = dict(self.state)
+        waiting = dict(status="streaming", input="")
+        calls = [dict(self.tool, id=name, state=dict(waiting)) for name in ("call", "b", "c")]
+        self.step["content"] = calls
+        args = self.user, self.step
+        self.assertEqual(self.read(*args, managed=True), (None, continuity.Observation()))
+        cut = None
+        for i, tool in enumerate(calls, 1):
+            tool["state"] = dict(started)
+            cut, active = self.read(*args, cut=cut, managed=True)
+            self.assertEqual([call for call, _ in active.running], ["call", "b", "c"][:i])
+        calls[0]["state"] = dict(waiting)
+        with self.assertRaises(Problem):
+            self.read(*args, managed=True)
+
+    def test_a_stop_is_told_from_a_failure_in_both_clients(self):
+        result = lambda **state: pages.shell_result(dict(self.tool, state=state)).status
+        self.assertEqual(result(status="error", input={}, error=dict(type="aborted", message="Tool execution interrupted")),
+                         "cancelled")  # it had not begun
+        self.assertEqual(result(status="error", input={}, error=dict(type="tool.execution", message="not allowed")), "failed")
+        for ending, expected in (("Command aborted", "cancelled"), ("Operation aborted", "cancelled"),
+                                 ("half a line\n\nCommand aborted", "cancelled"),
+                                 ("Command aborted\n\nCommand exited with code 1", "failed")):
+            message = dict(isError=True, content=[dict(type="text", text=ending)])
+            self.assertEqual(pi.tool_status(message), expected)
+            self.assertEqual(pi.tool_status(dict(message, isError=False)), "completed")
+
     def test_each_sibling_binds_its_input_and_a_refusal_can_have_no_command(self):
         second = dict(self.tool, id="other", state=dict(status="running", input=dict(command="false")))
         self.step["content"].append(second)

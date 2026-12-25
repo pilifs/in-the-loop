@@ -352,13 +352,16 @@ def execute(request, compact):
         answer = model(messages)
         index = 0
         while "tool_calls" in answer:
-            parts = [dict(type="tool", name=c["function"]["name"], id=c["id"],
-                          state=dict(status="running", input=json.loads(c["function"]["arguments"]), metadata={}))
+            # As over the chat protocol, all calls of the message are open before the first one starts.
+            parts = [dict(type="tool", name=c["function"]["name"], id=c["id"], state=dict(status="streaming", input=""))
                      for c in answer["tool_calls"]]
             step = dict(id=mid+"a"+str(index), type="assistant", agent="build", model=info["model"], content=parts,
                         time=dict(created=started))
             history.append(step)
             save(session)
+            for part, c in zip(parts, answer["tool_calls"]):
+                part["state"] = dict(status="running", input=json.loads(c["function"]["arguments"]), metadata={})
+                save(session)
             stopped, outputs = False, {}
             for i, output in run_tools([p["state"]["input"] for p in parts], OPENCODE_SESSION_ID=info["id"]):
                 state = parts[i]["state"]
