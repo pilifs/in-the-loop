@@ -9,6 +9,7 @@ mod init;
 mod lines;
 mod named;
 mod pick;
+mod provenance;
 mod report;
 mod sessions;
 mod shared;
@@ -59,6 +60,7 @@ const HELP: &str = "itl  ·  local agent history
                                    Follow application inputs and results
       [--source NAME] [--source-prefix TEXT] [--kind NAME]  Show matching steps along the trace
       [--at HEAD] [--offline DIR]   Keep event, session and commit links at this revision
+  itl events origin                 Record a queued caller start and print private references as JSON
   itl events inspect ID [--json] [--at HEAD] [--offline DIRECTORY]
                                    Open one event's recorded data and direct inputs
   itl events inputs ID [--at HEAD] [--offline DIRECTORY]
@@ -153,6 +155,7 @@ const HELP: &str = "itl  ·  local agent history
   itl withdraw ASSERTION            Take back a link, keeping its history
   itl why [REV] [--tools] [--json]  Show the sessions that a commit names, what is linked to it, and how it came to land
                                     if this repository has a shared journal, see itl work
+  itl why [REV] --origins [--json]  Inspect private writer receipts and recorded turns for this exact commit
   itl why [REV] --changed           Look for outputs matching files changed since each parent
   itl why [REV] --file PATH         Find possible contributions by committed file bytes
   itl why COMMIT [--tools] [--json] [--at HEAD] [--offline DIR]  Inspect a full commit ID in recorded history
@@ -427,14 +430,22 @@ fn dispatch(args: &[OsString]) -> Result<i32> {
                 ["--file", path] => ("HEAD", Search::File(path)),
                 [rev, "--file", path] if !rev.starts_with('-') => (*rev, Search::File(path)),
                 _ => {
-                    let (mut rev, mut tools, mut json) = (None, false, false);
+                    let (mut rev, mut tools, mut json, mut origins) = (None, false, false, false);
                     for arg in args {
                         match arg {
                             "--tools" if !tools => tools = true,
+                            "--origins" if !origins => origins = true,
                             "--json" if !json => json = true,
                             word if !word.starts_with('-') && rev.is_none() => rev = Some(word),
-                            _ => return Err("expected why [REV] [--tools] [--json] or why [REV] (--changed | --file PATH)".into()),
+                            _ => return Err("expected why [REV] [--tools | --origins] [--json] or why [REV] (--changed | --file PATH)".into()),
                         }
+                    }
+                    if origins {
+                        if tools || selection.historical() { return Err("expected live why [REV] --origins [--json]".into()); }
+                        let root = git::root(&env::current_dir()?)?;
+                        let (commit, _) = resolve(&root, rev.unwrap_or("HEAD"))?;
+                        provenance::show(&root, commit, json, &mut inference::stdout())?;
+                        return Ok(0);
                     }
                     let shared = shared::Shared::find(selection.historical());
                     selection.commit(rev.unwrap_or("HEAD"), |s, history, commit, suffix, out|

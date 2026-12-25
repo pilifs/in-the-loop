@@ -4,9 +4,11 @@ mod agy;
 mod claude;
 mod codex;
 pub(crate) mod hooks;
+mod origin;
 mod reactions;
 pub(crate) mod stream;
 mod turns;
+pub(crate) mod window;
 pub use turns::{tools, ToolDetails, Turns};
 
 use crate::{lines::{at_once, lines, LONGEST}, Result};
@@ -1043,6 +1045,7 @@ fn changes(mut args: &[&str]) -> Result<()> {
 }
 
 pub fn run(mut args: &[&str]) -> Result<()> {
+    if args == ["origin"] { return origin::run(); }
     if let ["inputs", tail @ ..] = args {
         let usage = "expected events inputs ID [--at HEAD] [--offline DIRECTORY]";
         let [id, tail @ ..] = tail else { return Err(usage.into()) };

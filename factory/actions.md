@@ -309,6 +309,7 @@ An action changes something: a file, a store, a process or something outside thi
 | Action | Carried out by | Kept today | In itl |
 |---|---|---|---|
 | Ask to land a commit, or prepare a private one | `factory/landing/commit_writer.py` `request` | landing record | in part |
+| Bind a commit operation to its recorded caller | `factory/landing/commit_origin.py` `observe` | landing record | in part |
 | Land a commit | `factory/landing/commit_writer.py` `_admit` | landing record | copied |
 | Close a request whose commit is there already | `factory/landing/commit_writer.py` `_admit` | landing record | copied |
 | Set up the writer | `factory/landing/commit_writer.py` `initialize` | landing journal | copied |

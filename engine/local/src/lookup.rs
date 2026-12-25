@@ -310,6 +310,16 @@ impl Lookup {
         Ok(Some(open))
     }
 
+    /// Inspect only the expected stream, without finishing a write or saving new rows.
+    pub fn inspect(root: &Path, stream: &str) -> Result<Option<Self>> {
+        let dir = super::location(root, false)?;
+        if past::stream(&dir)? != stream { return Err("another worktree recorded this history".into()); }
+        let store = Store::open(dir, false, super::BRIEF)?;
+        let Store { dir, lock, access: Access::Reader(journal), payloads, .. } = store else { return Ok(None) };
+        if payloads.file.is_some() && journal.goes_on()? { return Err(super::Unfinished.into()); }
+        Ok(Some(Self::read(&dir, lock, journal, Rc::new(payloads))?))
+    }
+
     /// Whether the rows say what follows from the history. Wrong ones are removed.
     pub(super) fn rows_agree(dir: &Path) -> Result<bool> {
         let Store { lock, access: Access::Reader(journal), payloads, .. } = Store::live(dir.to_owned(), super::PATIENT)? else { return Ok(true) };
@@ -430,6 +440,17 @@ impl Lookup {
 
     /// The full head of a recorded group, by its digest.
     pub fn revision(&self, sha256: &str) -> Result<Option<Head>> { Ok(self.boundary(sha256)?.map(|(head, _)| head)) }
+
+    /// Resume before a record's group, so a window can start inside a batch.
+    /// None means the first group. An unknown record cannot select the start.
+    pub fn before_group(&self, id: Id) -> Result<Option<Head>> {
+        let Place(at, _) = self.place(id)?.ok_or("unknown record")?;
+        let group = self.past.group(at)?;
+        if group.first == 0 { return Ok(None); }
+        let parent = self.revision(&group.parent)?.filter(|head| head.next == group.first)
+            .ok_or("unknown parent group")?;
+        Ok(Some(parent))
+    }
 
     /// The groups after a head, or all of them. Each gets the checks of a full read.
     pub fn groups(&self, after: Option<&Head>) -> Result<impl Iterator<Item = Result<Added>> + '_> {

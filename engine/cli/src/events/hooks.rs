@@ -10,6 +10,7 @@ mod caller;
 mod claude;
 mod codex;
 pub(crate) use caller::{asker, caller, Asker, Caller};
+pub(super) use caller::caller_process;
 
 use super::{identity, stage, unpack, visit, Event, Events};
 use crate::{observed, Result};
@@ -322,14 +323,36 @@ pub(crate) fn write(root: &Path) -> Result<()> {
     while ready(queue.files()?).next().is_some() {
         let store = Lookup::writer(root)?;
         // Look again. Another process may have written them while this one waited for its turn.
-        let (files, queued): (Vec<_>, Vec<_>) = ready(queue.files()?).take(4 * FULL).unzip();
-        let rows = records(&store, queued)?;
-        if !rows.is_empty() { store.append_with_head(rows)?; }
-        for file in files {
-            match fs::remove_file(file) {
-                Err(e) if e.kind() != io::ErrorKind::NotFound => return Err(e.into()),
-                _ => {}
-            }
+        flush(store, ready(queue.files()?).take(4 * FULL))?;
+    }
+    Ok(())
+}
+
+/// The tool can still be running. Seal just its session through its start, in at most one batch.
+/// If its start is missing or blocked, leave the queue for the ordinary hook writer.
+pub(super) fn through_call(root: &Path, session: Id, call: Id) -> Result<()> {
+    let queue = Queue::of(root)?;
+    if queue.count_up_to(1)? == 0 { return Ok(()); }
+    let store = Lookup::writer(root)?;
+    if store.knows(call)? { return Ok(()); }
+    let mut batch = Vec::new();
+    for (file, queued) in ready(queue.files()?).take(4 * FULL) {
+        if queued.session != session { continue; }
+        let last = queued.event.id()? == call;
+        batch.push((file, queued));
+        if last { return flush(store, batch.into_iter()); }
+    }
+    Ok(())
+}
+
+fn flush(store: Lookup, batch: impl Iterator<Item = (PathBuf, Queued)>) -> Result<()> {
+    let (files, queued): (Vec<_>, Vec<_>) = batch.unzip();
+    let rows = records(&store, queued)?;
+    if !rows.is_empty() { store.append_with_head(rows)?; }
+    for file in files {
+        match fs::remove_file(file) {
+            Err(e) if e.kind() != io::ErrorKind::NotFound => return Err(e.into()),
+            _ => {}
         }
     }
     Ok(())

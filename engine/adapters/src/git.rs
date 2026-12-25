@@ -8,10 +8,10 @@ mod nearest;
 use crate::Commit;
 use std::env;
 use std::ffi::OsString;
-use std::io::{self, Error, ErrorKind};
+use std::io::{self, Error, ErrorKind, Read};
 use std::os::unix::ffi::OsStringExt;
 use std::path::{Path, PathBuf};
-use std::process::{Command, Stdio};
+use std::process::{Child, Command, Stdio};
 
 /// Keep inherited repository overrides, trace destinations, and injected
 /// configuration out of both history readers. Trust binaries on PATH.
@@ -57,8 +57,44 @@ fn git(cwd: &Path) -> Command {
     cmd
 }
 
+// Close both pipes before waiting so Git can exit after a limit or
+// protocol error. Never return partial results from a failed command.
+fn read_git<T>(cmd: &mut Command, read: impl FnOnce(&mut Child) -> io::Result<T>) -> io::Result<T> {
+    let mut child = cmd.stdout(Stdio::piped()).spawn()?;
+    let result = read(&mut child);
+    drop(child.stdin.take());
+    drop(child.stdout.take());
+    let status = child.wait()?;
+    let value = result?;
+    if !status.success() {
+        return Err(Error::new(ErrorKind::NotFound, "Git requires local commits, parents and blobs"));
+    }
+    Ok(value)
+}
+
 /// Discover a non-bare Git worktree. This starts Git only where its answer is not certain.
 pub fn root(cwd: &Path) -> io::Result<PathBuf> { nearest::worktree(cwd).map_or_else(|| ask(cwd), Ok) }
+
+/// Worktree registrations are only leads. Callers must check the owning Git
+/// directory before using one, since a path can have changed hands.
+pub fn worktrees(cwd: &Path) -> io::Result<Vec<PathBuf>> {
+    const BYTES: u64 = 1 << 20;
+    let invalid = || Error::new(ErrorKind::InvalidData, "invalid or oversized Git worktree list");
+    let raw = read_git(git(cwd).args(["worktree", "list", "--porcelain", "-z"]), |child| {
+        let mut raw = Vec::new();
+        child.stdout.take().unwrap().take(BYTES + 1).read_to_end(&mut raw)?;
+        if raw.len() as u64 > BYTES || !raw.ends_with(b"\0\0") { return Err(invalid()); }
+        Ok(raw)
+    })?;
+    let mut roots = Vec::new();
+    for field in raw.split(|&b| b == 0) {
+        let Some(path) = field.strip_prefix(b"worktree ") else { continue };
+        let root = PathBuf::from(OsString::from_vec(path.to_vec()));
+        if !root.is_absolute() || roots.len() == 1024 { return Err(invalid()); }
+        roots.push(root);
+    }
+    Ok(roots)
+}
 
 // Preserve non-UTF-8 paths and embedded newlines.
 fn ask(cwd: &Path) -> io::Result<PathBuf> {
@@ -107,6 +143,20 @@ pub fn resolve(cwd: &Path, revision: &str) -> io::Result<Commit> {
     read(cwd, revision, None, 1)?
         .pop()
         .ok_or_else(|| Error::new(ErrorKind::NotFound, "no local commit"))
+}
+
+/// The tree of a particular local commit. Reject abbreviated IDs even
+/// when they would happen to be unambiguous in this object store.
+pub fn tree(cwd: &Path, commit: &str) -> io::Result<String> {
+    if !full_id(commit) { return Err(Error::new(ErrorKind::InvalidInput, "expected a full commit ID")); }
+    let result = git(cwd).args(["rev-list", "--no-walk", "--no-commit-header", "--format=%H %T", commit, "--"]).output()?;
+    let absent = || Error::new(ErrorKind::NotFound, "commit tree unavailable locally");
+    let line = std::str::from_utf8(&result.stdout).map_err(|_| absent())?;
+    let (id, tree) = line.trim_end().split_once(' ').ok_or_else(absent)?;
+    if !result.status.success() || !id.eq_ignore_ascii_case(commit) || !full_id(tree) || tree.len() != id.len() {
+        return Err(absent());
+    }
+    Ok(tree.to_owned())
 }
 
 /// Read one literal, repository-relative regular file from a resolved commit.
@@ -161,6 +211,50 @@ pub struct Message {
     pub id: String,
     pub seconds: u64,
     pub text: String,
+}
+
+/// A bounded suffix of the private landing record, newest first. The flag
+/// says that older records were omitted. Only a missing ref gives no rows.
+pub fn landing_records(cwd: &Path) -> io::Result<(Vec<Message>, bool)> {
+    const CHAIN: &str = "refs/itl/writer/v1/record";
+    const LIMIT: usize = 4096;
+    const BYTES: u64 = 16 << 20;
+    let invalid = || Error::new(ErrorKind::InvalidData, "invalid Git landing record");
+    // Pin the exact ref before walking. A branch with the same spelling
+    // must not supply evidence in a repository without a writer.
+    let tip = git(cwd).args(["show-ref", "--verify", "--hash", CHAIN]).output()?;
+    if !tip.status.success() {
+        // --quiet distinguishes absence (1) from a broken object (128).
+        let status = git(cwd).args(["show-ref", "--verify", "--quiet", CHAIN]).status()?;
+        return if status.code() == Some(1) { Ok((Vec::new(), false)) } else { Err(invalid()) };
+    }
+    let tip = std::str::from_utf8(&tip.stdout).map_err(|_| invalid())?.trim_end();
+    if !full_id(tip) { return Err(invalid()); }
+    let mut cmd = git(cwd);
+    cmd.env("GIT_SHALLOW_FILE", "").args(["rev-list", "--first-parent", &format!("--max-count={LIMIT}"),
+        "--no-commit-header", "--format=%H%x00%P%x00%ct%x00%B%x00", tip, "--"]);
+    let raw = read_git(&mut cmd, |child| {
+        let mut raw = Vec::new();
+        child.stdout.take().unwrap().take(BYTES + 1).read_to_end(&mut raw)?;
+        if raw.len() as u64 > BYTES { return Err(Error::new(ErrorKind::InvalidData, "landing record exceeds 16 MiB")); }
+        Ok(raw)
+    })?;
+    let text = std::str::from_utf8(&raw).map_err(|_| invalid())?;
+    let mut records = Vec::new();
+    let mut expected = tip;
+    for entry in text.strip_suffix("\0\n").ok_or_else(invalid)?.split("\0\n") {
+        let mut fields = entry.split('\0');
+        let (Some(id), Some(parent), Some(seconds), Some(body), None) =
+            (fields.next(), fields.next(), fields.next(), fields.next(), fields.next()) else { return Err(invalid()); };
+        if id != expected || id.is_empty() || records.len() >= LIMIT
+            || !parent.is_empty() && (parent.len() != tip.len() || !full_id(parent)) {
+            return Err(invalid());
+        }
+        records.push(Message { id: id.to_owned(), seconds: seconds.parse().map_err(|_| invalid())?, text: body.to_owned() });
+        expected = parent;
+    }
+    if !expected.is_empty() && records.len() != LIMIT { return Err(invalid()); }
+    Ok((records, !expected.is_empty()))
 }
 
 /// The messages of these commits, in their order.
