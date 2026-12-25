@@ -371,10 +371,23 @@ def _commit_rows(manifest: dict, transcript: dict) -> tuple[list[dict], list[int
     return rows, cuts, owners
 
 
+def _by_index(rows: Iterable[dict], key: str) -> dict[int, list[dict]]:
+    """Keep assigned rows in source order. Each phase pops its groups as it fills the output rows."""
+    groups: dict[int, list[dict]] = {}
+    for row in rows:
+        if (index := row[key]) is not None:
+            groups.setdefault(index, []).append(row)
+    return groups
+
+
 def _prompt_rows(prompts: list[dict], calls: list[dict], tools: list[dict]) -> None:
+    if not prompts:
+        return
+    calls_by_prompt = _by_index(calls, "prompt")
+    tools_by_prompt = _by_index(tools, "prompt")
     for p in prompts:
-        own = [c for c in calls if c["prompt"] == p["index"]]
-        own_tools = [t for t in tools if t["prompt"] == p["index"]]
+        own = calls_by_prompt.pop(p["index"], [])
+        own_tools = tools_by_prompt.pop(p["index"], [])
         main = [c for c in own if c["agent"] is None]
         tool_spans = [(_ms(t["start"]), _ms(t["end"])) for t in own_tools if t["agent"] is None and t["end"]]
         model_spans = [(_ms(c["start"]), _ms(c["end"])) for c in main]
@@ -382,6 +395,38 @@ def _prompt_rows(prompts: list[dict], calls: list[dict], tools: list[dict]) -> N
         p.update(tool_errors=sum(t["status"] == "error" for t in own_tools), models=sorted({c["model"] for c in own}),
                  agent_ms=_ms(p["end"]) - _ms(p["ts"]), model_ms=covered_ms(model_spans),
                  tool_ms=covered_ms(tool_spans), busy_ms=covered_ms(model_spans + tool_spans))
+
+
+def _summarize_commits(commits: list[dict], prompts: list[dict], calls: list[dict], tools: list[dict]) -> None:
+    if not commits:
+        return
+    calls_by_commit = _by_index(calls, "commit")
+    for row in commits:
+        row.update(tally(calls_by_commit.pop(row["index"], [])))
+        row.update(prompts=0, agent_ms=0, tool_errors=0)
+    for p in prompts:
+        if p["commit"] is not None:
+            row = commits[p["commit"]]
+            row["prompts"] += p["kind"] == "human"
+            row["agent_ms"] += p["agent_ms"]
+    for t in tools:
+        if t["commit"] is not None and t["status"] == "error":
+            commits[t["commit"]]["tool_errors"] += 1
+
+
+def _window_rows(count: int, prompts: list[dict], calls: list[dict]) -> list[dict]:
+    # A child's window numbers belong to its own transcript.
+    calls_by_window = _by_index((c for c in calls if c["agent"] is None), "window")
+    windows = []
+    for w in range(count):
+        own = calls_by_window.pop(w, [])
+        windows.append({"index": w, "started": own[0]["start"] if own else None, "ended": own[-1]["end"] if own else None,
+                        "prompts": 0,
+                        "peak_context_tokens": max((c["context_tokens"] for c in own), default=0), **tally(own)})
+    for p in prompts:
+        if p["kind"] == "human":
+            windows[p["window"]]["prompts"] += 1
+    return windows
 
 
 def _reported(found: tuple[int, dict] | None, calls: list[dict]) -> dict | None:
@@ -438,19 +483,8 @@ def session(manifest: dict, entries: list[dict], subagents: list[tuple[str, list
         row["commit"] = commit_of(row["line"]) if row["agent"] is None else \
             prompts[row["prompt"]]["commit"] if row["prompt"] is not None else None
     _prompt_rows(prompts, calls, tools)
-    for row in commits:
-        own = [c for c in calls if c["commit"] == row["index"]]
-        row.update(tally(own))
-        ps = [p for p in prompts if p["commit"] == row["index"]]
-        row.update(prompts=sum(p["kind"] == "human" for p in ps), agent_ms=sum(p["agent_ms"] for p in ps),
-                   tool_errors=sum(t["status"] == "error" for t in tools if t["commit"] == row["index"]))
-
-    windows = []
-    for w in range(len(compactions) + 1):
-        own = [c for c in calls if c["window"] == w and c["agent"] is None]
-        windows.append({"index": w, "started": own[0]["start"] if own else None, "ended": own[-1]["end"] if own else None,
-                        "prompts": sum(p["window"] == w and p["kind"] == "human" for p in prompts),
-                        "peak_context_tokens": max((c["context_tokens"] for c in own), default=0), **tally(own)})
+    _summarize_commits(commits, prompts, calls, tools)
+    windows = _window_rows(len(compactions) + 1, prompts, calls)
 
     events = [e for stream in streams for e in cache_events(stream, pricing)]
     stamps = main["stamps"]
