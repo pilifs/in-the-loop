@@ -13,7 +13,6 @@ from uuid import uuid4
 sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve().parents[2])]
 import escapes
 import replay
-from cost_tier import cost
 from factory.commands import tests
 from factory.landing import finding_numbers
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
@@ -71,13 +70,32 @@ class Escapes(unittest.TestCase):
             self.assertCountEqual(group["ids"], [first["id"], repeat["id"]])
             self.assertEqual((group["defects"], group["sightings"]), (2, 1))
 
+    def test_a_directory_covers_children_but_not_neighboring_names_or_other_selectors(self):
+        row = capture(self.root, paths=["jobs"], component="pins", symbols=["jobs/setup.py::_obtain"])
+        self.assertEqual(escapes.lookup(self.root, files=["jobs/other.py"]), [row])
+        self.assertEqual(escapes.lookup(self.root, "jobs/other.py"), [row])
+        self.assertEqual(escapes.lookup(self.root, "jobs/setup.py::different"), [])
+        self.assertEqual(escapes.lookup(self.root, files=["jobs2/other.py"]), [])
+        self.assertEqual(escapes.lookup(self.root, "jobs2"), [])
+        for word in ("pins", "_obtain"):
+            self.assertEqual(tests.escapes(search=word).data["records"], [row])
+        for args in ({"search": " "}, {"query": "./"}):
+            with self.assertRaises(tests.Refused):
+                tests.escapes(**args)
+
     def test_a_bad_id_or_non_repository_path_cannot_disappear_from_the_count(self):
         first = capture(self.root)
         path = self.root / escapes.FOLDER / (first["id"] + ".json")
-        for contents in ("{", json.dumps(dict(first, id="other")), json.dumps(dict(first, paths=["/outside"]))):
+        invalid = ("/outside", "./jobs/setup.py", "jobs/setup.py/", "jobs//setup.py", "jobs/../setup.py")
+        for contents in ("{", json.dumps(dict(first, id="other")), *(json.dumps(dict(first, paths=[p])) for p in invalid)):
             path.write_text(contents)
             with self.assertRaises(tests.Refused):
                 tests.escapes(patterns=True)
+        path.unlink()
+        path.parent.rmdir()
+        path.parent.write_text("misplaced file")
+        with self.assertRaises(tests.Refused):
+            tests.escapes(patterns=True)
 
     @cost("tool")
     def test_two_independent_captures_survive_merge_numbering_and_replay_maintenance(self):

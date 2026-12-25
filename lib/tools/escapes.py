@@ -16,7 +16,8 @@ def _text(value):
 
 
 def _path(value):
-    return (_text(value) and not value.startswith(("/", "~")) and ".." not in value.split("/")
+    return (_text(value) and value == value.strip() and not value.startswith("~")
+            and all(part not in ("", ".", "..") for part in value.partition("::")[0].split("/"))
             and not any(c in value for c in "\r\n\\"))
 
 
@@ -37,7 +38,7 @@ def records(root):
     """Read each file once. A bad record makes the view incomplete, never an empty history."""
     found = []
     folder = root / FOLDER
-    if folder.resolve() != root.resolve() / FOLDER:
+    if folder.resolve() != root.resolve() / FOLDER or (folder.exists() and not folder.is_dir()):
         raise ValueError("expected a tracked directory at " + FOLDER)
     for path in sorted(folder.glob("*.json")):
         if path.is_symlink() or not re.fullmatch(r"esc-[0-9a-f]{32}", path.stem):
@@ -71,21 +72,28 @@ def lookup(root, query=None, *, files=None, search=None):
     rows = records(root)
     if files is not None:
         changed = set(files)
-        rows = [r for r in rows if changed & paths(r)]
+        affected = changed | {str(parent) for file in changed for parent in Path(file).parents}
+        rows = [r for r in rows if affected & paths(r)]
         # Newly captured or amended records come before older lessons.
         rows.sort(key=lambda r: f"{FOLDER}/{r['id']}.json" not in changed)
-    if query:
+    if query is not None:
         query = query.removeprefix("./").rstrip("/")
+        if not _text(query):
+            raise ValueError("give a path, ID, VF or exact selector")
         numbers = {}
         if query.startswith("VF-"):
             from factory.landing import finding_numbers
             numbers = finding_numbers.read_map(root)
         rows = [r for r in rows if query in (r["id"], *selectors(r), *r.get("symbols", []))
-                or any(p == query or p.startswith(query + "/") for p in paths(r))
+                or ("::" not in query and any(p == query or p.startswith(query + "/") or query.startswith(p + "/")
+                                              for p in paths(r)))
                 or numbers.get(query, query) == numbers.get(r.get("vf"), r.get("vf"))]
-    if search:
+    if search is not None:
+        if not _text(search):
+            raise ValueError("give search text")
         rows = [r for r in rows if any(search.casefold() in text.casefold()
-                for text in (*r["paths"], r["symptom"], r.get("invariant", ""), r.get("lesson", "")))]
+                for text in (*r["paths"], *r.get("symbols", []), r.get("component", ""),
+                             r["symptom"], r.get("invariant", ""), r.get("lesson", "")))]
     return rows
 
 
