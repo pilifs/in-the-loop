@@ -78,6 +78,10 @@ const HELP: &str = "itl  ·  local agent history
                                    Read one declared Claude Code stream-json recording from standard input
   itl events import-agy INVOCATION
                                    Read one declared agy print-mode JSON stream from standard input
+  itl events import-opencode INVOCATION
+                                   Read one saved OpenCode run --format json stream
+  itl events import-pi INVOCATION
+                                   Read one saved Pi --mode json stream
   itl events append [--launch INVOCATION HEAD]
                                    Record a JSON array from stdin, optionally checking its launch
                                    Use [] to reconcile an interrupted write without adding work
@@ -93,7 +97,7 @@ const HELP: &str = "itl  ·  local agent history
   itl log                           Show the sessions that recent commits name or that are linked to them
   itl id                            Print a fresh handle for a planned invocation or pick
   itl run -- PROGRAM [ARGS...]      Record one foreground invocation, in the session of a recorded agent that runs it
-      [--tools codex|claude|agy]   Mirror one JSON stream on stdout and record tool metadata
+      [--tools codex|claude|agy|opencode|pi]  Mirror one JSON stream and record tool metadata
       [--events]                    Supply the child with this binary, invocation ID and start revision
       [--events-if-available]       Allow launch without events or tool capture if recording cannot start
       [--label TEXT]                Save a short private description of this step

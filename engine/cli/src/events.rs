@@ -3,6 +3,9 @@
 mod agy;
 mod claude;
 mod codex;
+mod opencode;
+mod pi;
+mod usage;
 pub(crate) mod hooks;
 pub(crate) mod origin;
 mod reactions;
@@ -1067,6 +1070,12 @@ pub fn run(mut args: &[&str]) -> Result<()> {
     }
     if let ["import-agy", id] = args {
         return stream::Format::Agy.import(id.parse()?);
+    }
+    if let ["import-opencode", id] = args {
+        return stream::Format::OpenCode.import(id.parse()?);
+    }
+    if let ["import-pi", id] = args {
+        return stream::Format::Pi.import(id.parse()?);
     }
     if let ["append", options @ ..] = args {
         let (stream, options) = match options { ["--stream", options @ ..] => (true, options), _ => (false, options) };

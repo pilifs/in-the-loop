@@ -3891,3 +3891,93 @@ fn missing_private_files_keep_process_history_without_reviving_a_withdrawn_link(
     assert!(!view.contains("Edited") && !view.contains("itl why"));
     assert!(cli(&["show", b]).contains("Edited"));
 }
+
+#[test]
+fn offline_opencode_and_pi_streams_match_after_restart_and_reject_substitutions() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    let (tmp, repo) = dirty();
+    let send = |args: &[&str], bytes: &str| {
+        let mut child = itl(&repo, args).stdin(Stdio::piped())
+            .stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().unwrap();
+        child.stdin.take().unwrap().write_all(bytes.as_bytes()).unwrap();
+        child.wait_with_output().unwrap()
+    };
+    let marker = format!("{}-{}", "sk", read(&repo, &["id"]).trim().replace('-', ""));
+    let oc = r#"{"type":"step_start","sessionID":"private-session","part":{"sessionID":"private-session","type":"step-start","messageID":"a"}}
+{"type":"tool_use","sessionID":"private-session","part":{"sessionID":"private-session","messageID":"a","id":"private-call","tool":"private-extension","type":"tool","state":{"status":"error","error":"private-body"}}}
+{"type":"step_finish","sessionID":"private-session","part":{"sessionID":"private-session","type":"step-finish","messageID":"a","tokens":{"input":10,"output":5,"reasoning":2,"cache":{"read":3,"write":4}}}}
+{"type":"error","sessionID":"private-session","error":{"type":"aborted","message":"private-body"}}
+"#.replace("private-body", &marker);
+    let pi = r#"{"type":"session","version":3,"id":"private-session","cwd":"private-folder"}
+{"type":"agent_start"}
+{"type":"turn_start"}
+{"type":"message_end","message":{"role":"user","content":"private-instruction"}}
+{"type":"message_end","message":{"role":"assistant","stopReason":"toolUse","usage":{"input":6,"cacheRead":2,"cacheWrite":0,"output":3}}}
+{"type":"tool_execution_start","toolName":"bash","toolCallId":"private-command","args":{"command":"private-body"}}
+{"type":"tool_execution_start","toolName":"read","toolCallId":"private-read"}
+{"type":"tool_execution_end","toolName":"read","toolCallId":"private-read","isError":false}
+{"type":"tool_execution_end","toolName":"bash","toolCallId":"private-command","isError":true,"result":{"content":"private-body"}}
+{"type":"turn_end"}
+{"type":"turn_start"}
+{"type":"message_end","message":{"role":"assistant","stopReason":"error","errorMessage":"private-body","usage":{"input":4,"cacheRead":2,"cacheWrite":0,"output":4}}}
+{"type":"agent_end","willRetry":false}
+{"type":"agent_settled","aborted":false}
+"#.replace("private-body", &marker).replace("private-instruction", "private-line\u{2028}separator");
+    let mut snapshots = vec![];
+    for (format, stream, other, other_stream) in [("opencode", &oc, "pi", &pi), ("pi", &pi, "opencode", &oc)] {
+        let key = read(&repo, &["id"]);
+        let id = key.trim();
+        let args = ["events", &format!("import-{format}"), id];
+        let launch = if format == "pi" {
+            send(&["run", "--once", id, "--tools", format, "--", "cat"], stream)
+        } else {
+            itl(&repo, &["run", "--once", id, "--", "true"]).output().unwrap()
+        };
+        let owner = session(&launch);
+        if format == "pi" {
+            assert_eq!(good(launch), *stream);
+        } else {
+            assert!(good(send(&args, stream)).contains("2 new events"));
+        }
+        let head = read(&repo, &["impact", "--head"]);
+        assert!(good(send(&args, stream)).contains("0 new events"));
+        assert!(!send(&args, &stream.replace(&marker, "changed")).status.success());
+        assert!(!send(&["events", &format!("import-{other}"), id], other_stream).status.success());
+        assert_eq!(head, read(&repo, &["impact", "--head"]));
+        let answer = read(&repo, &["show", &owner, "--tools", "--json"]);
+        let doc: serde_json::Value = serde_json::from_str(&answer).unwrap();
+        let turns = doc["invocations"][0]["turns"].as_array().unwrap();
+        assert_eq!(turns.len(), 1);
+        let turn = &turns[0];
+        assert_eq!(turn["source"], format!("{format}-stream"));
+        assert_eq!(turn["usage"]["input_tokens"], 10);
+        assert_eq!(turn["usage"]["output_tokens"], 7);
+        let tools = turn["tools"].as_array().unwrap();
+        assert_eq!(tools[0]["status"], "failed");
+        if format == "pi" {
+            assert_eq!(turn["basis"], "stdout");
+            assert_eq!(turn["outcome"], "failed");
+            assert_eq!(tools.len(), 2);
+            assert_eq!(tools[1]["status"], "completed");
+            assert!(tools.iter().all(|tool| tool["start"].is_string() && tool["finish"].is_string()));
+        } else {
+            assert_eq!(turn["outcome"], "cancelled");
+            assert_eq!(turn["basis"], "declared");
+            assert_eq!(tools.len(), 1);
+            assert!(tools[0]["start"].is_null());
+        }
+        snapshots.push((owner, head, answer));
+    }
+    let dest = tmp.path().join("saved");
+    fs::DirBuilder::new().mode(0o700).create(&dest).unwrap();
+    let copy = read(&repo, &["snapshot", dest.to_str().unwrap()]);
+    for (_, (_, bytes)) in snapshot(Path::new(copy.trim())) {
+        assert!(!bytes.windows(8).any(|w| w == b"private-"));
+        assert!(!bytes.windows(marker.len()).any(|w| w == marker.as_bytes()));
+    }
+    for (owner, head, answer) in snapshots {
+        let offline = good(itl(tmp.path(), &["show", &owner, "--tools", "--json", "--at", head.trim(),
+            "--offline", copy.trim()]).env("PATH", "").output().unwrap());
+        assert_eq!(offline, answer);
+    }
+}
