@@ -1,0 +1,170 @@
+"""Invented data in temporary stores. Nothing here uses an operator's source."""
+from copy import deepcopy
+import json
+import os
+from pathlib import Path
+import shutil
+import sqlite3
+import subprocess
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from factory import ROOT
+from factory.base.refs import encoded
+from factory.operational import database, follow, maintenance, pairs, pairs_policy as policy, pairs_refresh
+from factory.operational import pairs_wire as wire
+from factory.operational.test_pairs_wire import example
+from factory.operational.test_source import fixture
+from cost_tier import cost
+sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
+from cost_tier import cost  # noqa: E402
+
+SCOPE = "3"*32
+ACCESS = policy.Permit(SCOPE, "4"*32, "fixture", "5"*64)
+
+
+class Storage(unittest.TestCase):
+    def setUp(self):
+        self.base = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.cfg = database.Config(self.base / "demo.sqlite", ("writer",), 60)
+        self.db = self.enterContext(database.scratch())
+        self.instance = database.instance(self.db)
+        database.enable_pairs(self.db)
+
+    def publish(self, board):
+        return pairs.publish(self.db, self.cfg, ACCESS, self.instance, wire.encode(dict(board, scope=SCOPE)))
+
+    def read(self):
+        with self.db:
+            self.db.execute("BEGIN")
+            return pairs.snapshot(self.db, self.cfg, ACCESS)[0]
+
+    def test_exact_limit_and_obsolete_chunks_are_replaced_together(self):
+        doc = full_board(scope=SCOPE)
+        self.assertEqual(len(wire.encode(doc)), wire.MAX_BYTES)
+        self.publish(doc)
+        self.assertEqual(self.read(), doc)
+        self.assertEqual(pairs.next_version(self.db, self.cfg, ACCESS), (doc["epoch"], doc["version"]+1))
+        self.assertRaises(ValueError, wire.encode, full_board(size=wire.MAX_BYTES+1))
+        small = dict(example("06-empty"), scope=SCOPE)
+        self.publish(small)
+        self.assertEqual(self.read(), small)
+        self.assertEqual(self.db.execute("SELECT count(*) FROM pair_fragment").fetchone(), (1,))
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.db.execute("INSERT INTO pair_fragment VALUES('other', ?)",
+                            (encoded(dict(type="pair_fragment", version=1, data="a"*16384)),))
+
+    def test_failure_during_swap_and_rollback_of_the_database_do_not_leak_the_old_epoch(self):
+        self.publish(example("06-empty"))
+        old = self.read()
+        for table in database.PAIR_TABLES:
+            self.db.execute(f"CREATE TEMP TRIGGER abort BEFORE INSERT ON {table} BEGIN SELECT RAISE(ABORT,'stop'); END")
+            with self.assertRaises(sqlite3.IntegrityError):
+                self.publish(example("08-eleven"))
+            self.assertFalse(self.db.in_transaction)
+            self.assertRaises(ValueError, self.read)
+            self.db.execute("DROP TRIGGER abort")
+            self.publish(old)
+            self.assertEqual(old, self.read())
+        pairs.failed(self.db, self.cfg)
+        self.assertRaises(ValueError, self.read)
+        self.assertNotEqual(pairs.next_version(self.db, self.cfg, ACCESS)[0], old["epoch"])
+
+    def test_missing_extra_and_corrupt_fragments_and_older_tool_rebuild(self):
+        for sql in ("DELETE FROM pair_fragment",
+                    "UPDATE pair_fragment SET key='wrong' || key",
+                    "UPDATE pair_fragment SET doc=json_set(doc,'$.data','eA==')",
+                    "UPDATE pair_manifest SET doc=json_set(doc,'$.count',4)",
+                    "INSERT INTO pair_fragment SELECT 'other',doc FROM pair_fragment LIMIT 1"):
+            self.publish(example("08-eleven"))
+            self.db.execute(sql)
+            self.assertRaises(ValueError, self.read)
+        self.publish(example("06-empty"))
+        with self.db:
+            self.db.execute("BEGIN")
+            database.renew(self.db)
+        self.assertRaises(ValueError, self.read)
+
+    def test_a_failed_pair_refresh_never_stops_ordinary_ingestion_or_retries_at_every_wake(self):
+        refresh = pairs_refresh.Refresh(self.base, self.cfg, ACCESS.writer)
+        with patch.object(policy, "permit", side_effect=policy.Denied()) as check:
+            refresh.tick(self.db)
+            refresh.tick(self.db)
+            self.assertEqual(check.call_count, 1)
+            self.assertEqual(refresh.state, "unavailable")
+            self.assertGreater(refresh.wait_time(60), 13)
+            refresh.due = 0
+            refresh.tick(self.db)
+            self.assertEqual(check.call_count, 2)
+
+
+class Collection(unittest.TestCase):
+    @cost("tool")
+    @unittest.skipUnless(shutil.which("itl"), "needs the installed ITL reader")
+    def test_independent_synthetic_journal_survives_repeats_and_rebuild(self):
+        base = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        root = base / "demo"
+        self.enterContext(patch.dict(os.environ, XDG_STATE_HOME=str(base / "state"), ITL_HOOKS="off"))
+        for name in ("GIT_DIR", "GIT_WORK_TREE", "GIT_COMMON_DIR"):
+            os.environ.pop(name, None)
+        fixture(root)
+        (root / ".itl/events").mkdir(parents=True)
+        shutil.copy(ROOT / ".itl/operational-store.toml", root / ".itl")
+        shutil.copy(ROOT / ".itl/events/pairs.toml", root / ".itl/events")
+        for args in (["init"], ["kinds", "update", "--by", "service:fixture"]):
+            subprocess.run(["itl", "work", *args], cwd=root, check=True, stdout=subprocess.DEVNULL)
+        cfg = database.config(root)
+        database.init(cfg)
+        with database.reader(cfg) as db:
+            self.assertFalse(database.has_pairs(db))
+        self.assertEqual(next(follow.ingest(root, pairs=True))["state"], "pairs-unavailable")
+        work, identity = policy.installation(root, cfg)
+        permit = dict(contract=wire.CONTRACT, scope=SCOPE, generation="f"*32, installation=identity,
+                      audience="fixture", aliases="neutral-v1", kept="strict", work=work, writer="fixture")
+        policy.replace_file(cfg.path.parent / "pairs-access.json", encoded(permit).encode())
+        def observe():
+            result = next(follow.ingest(root, pairs=True))
+            self.assertIn("producer", result)
+            with database.reader(cfg) as db:
+                db.execute("BEGIN")
+                return pairs.snapshot(db, cfg, policy.permit(root, cfg))[0]
+        first, second = observe(), observe()
+        self.assertEqual((first["state"], first["rounds"]), ("complete", []))
+        self.assertEqual(first["epoch"], second["epoch"])
+        self.assertEqual(first["version"]+1, second["version"])
+        self.assertEqual(maintenance.run(root)["state"], "agrees")
+        self.assertEqual(maintenance.run(root, rebuild=True)["state"], "rebuilt")
+        self.assertNotEqual(observe()["epoch"], first["epoch"])
+
+
+def full_board(size=262_144, **metadata):
+    """A made-up publication at the exact byte boundary, without padding the JSON."""
+    board = dict(example("01-open"), **metadata)
+    row = board["rounds"][0]
+    board["rounds"] = []
+    ids = iter(range(10_000))
+    for _ in range(64):
+        copy = deepcopy(row)
+        copy["label"] = "A"
+        copy["actions"] = []
+        for item in (copy, *copy["seats"]):
+            item["id"] = f"{next(ids):032x}"
+        board["rounds"].append(copy)
+    remaining = size - len(wire.encode(board))
+    sample = dict(id="f" * 32, material="e" * 32, reason="review", seat="a" * 32)
+    width = len(json.dumps(sample, separators=(",", ":")))
+    for _ in range(48):
+        for current in board["rounds"]:
+            cost = width + bool(current["actions"])
+            if remaining >= cost:
+                current["actions"].append(dict(sample, id=f"{next(ids):032x}", seat=current["seats"][1]["id"]))
+                remaining -= cost
+    for current in board["rounds"]:
+        extra = min(remaining, 31)
+        current["label"] += "a" * extra
+        remaining -= extra
+    assert remaining == 0
+    return board

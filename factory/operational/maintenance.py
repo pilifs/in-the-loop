@@ -97,6 +97,9 @@ def _publish(db, temp, repo, instance, saved):
         if database.instance(db) != instance or project.get(db, "positions", repo) != saved:
             raise project.Moved
         new = database.renew(db)
+        if database.has_pairs(db):
+            for table in database.PAIR_TABLES:
+                db.execute(f"DELETE FROM {table}")
         # No current checkout can say what a past runner was doing. Drop its observations.
         if database.has_local(db):
             for table in database.LOCAL_TABLES:

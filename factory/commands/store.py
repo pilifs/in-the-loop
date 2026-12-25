@@ -79,7 +79,7 @@ def _answer(data):
     if data.get("follower_start") == "restart-required":
         lines.append("The follower needs a restart with the landed code and declaration.")
     if data.get("unavailable_sources"):
-        lines.append("This version supports the writer, local observations and briefing.")
+        lines.append("This version supports the writer, local observations, briefing and pairs.")
     if report := data.get("briefing"):
         lines.append(f"Briefing · {report['state']} · activity through {report['through'] or 'unknown'}")
         if "briefs" in report:
@@ -141,15 +141,16 @@ def init():
 
 
 @command("store ingest", START)
-def ingest(*, follow=False, local=False, briefing=False):
+def ingest(*, follow=False, local=False, briefing=False, pairs=False):
     """Catch up to the writer ledger. Use --follow to keep ingesting from the integrated checkout.
 
     --local also observes this checkout's queue, attempts, claims and runner. Use store open to read it.
     --briefing includes --local plus briefs and runs. Use store compare --briefing to check the preview.
+    --pairs also observes the pairs desk every 15 seconds while following, with a separate private permit.
     The follower spaces out full local readings and warns after three consecutive discarded readings.
     One foreground process owns ingestion at a time. Restart a follower when its code changes."""
     from ..operational import follow as stream
-    return map(answer, stream.ingest(ROOT, follow=follow, local=local, briefing=briefing))
+    return map(answer, stream.ingest(ROOT, follow=follow, local=local, briefing=briefing, pairs=pairs))
 
 
 @command("store now")

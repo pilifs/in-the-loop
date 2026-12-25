@@ -22,6 +22,10 @@ BRIEFING_FILES = tuple(f"factory/briefs/{name}.py" for name in (
     "queue_state", "queue_settings", "brief_queue", "single_run", "run_record",
     "session_costs", "dead_letter", "queue_order", "early_setup"
 )) + ("factory/briefs/queue.schema.json",)
+PAIR_FILES = ("factory/base/pairing.py", "factory/rules/pairs.py", "factory/services/pair_evidence.py",
+              "factory/services/pairs.py", ".itl/events/pairs.toml", "engine/python/itl_work.py",
+              "factory/contracts/pairs_board_v1/board.schema.json", "factory/contracts/pairs_board_v1/SHA256SUMS",
+              "factory/contracts/pairs_board_v1.sha256")
 
 
 def _git(root, *args):
@@ -37,15 +41,19 @@ def _git(root, *args):
 def _code(root, tip, files=FILES):
     if root / ".git" != Path(_git(root, "rev-parse", "--path-format=absolute", "--git-common-dir").strip()):
         raise database.Error("integrated-checkout-required")
+    def relevant(name):
+        return not (Path(name).name.startswith("test_") or
+                    name.startswith("factory/operational/pairs") and PAIR_FILES[1] not in files)
+
     landed = {}
     for row in _git(root, "ls-tree", "-r", tip, "--", *files).splitlines():
         details, name = row.split("\t", 1)
-        if not Path(name).name.startswith("test_") and name.endswith((".py", ".toml", ".json")):
+        if relevant(name) and (name.endswith((".py", ".toml", ".json")) or name in PAIR_FILES):
             landed[name] = details.split()[2]
     try:
         local = {(item.relative_to(root)).as_posix(): git_objects.git_blob_id(item.read_bytes(), len(tip))
                  for file in files for item in ((root / file).glob("*.py") if file == "factory/operational" else [root / file])
-                 if not item.name.startswith("test_") and not item.is_symlink()}
+                 if relevant(item.relative_to(root).as_posix()) and not item.is_symlink()}
     except OSError:
         raise database.Error("restart-required") from None
     if landed != local:
@@ -54,17 +62,26 @@ def _code(root, tip, files=FILES):
 
 
 class Code:
-    def __init__(self, root, *, local=False, briefing=False):
+    def __init__(self, root, *, local=False, briefing=False, pairs=False):
         self.root = root
         self.revision = _git(root, "rev-parse", LINE).strip()
         self.paths = FILES + LOCAL_FILES if local else FILES
         if briefing:
             self.paths += BRIEFING_FILES
+        self.itl = None
+        if pairs:
+            from .pairs_policy import tool
+            self.paths += PAIR_FILES
+            self.itl = tool()
         self.files = _code(root, self.revision, self.paths)
         self.checked = time.monotonic()
 
     def verify(self, *, force=False):
         if force or time.monotonic() - self.checked >= 1:
+            if self.itl:
+                from .pairs_policy import tool
+                if tool() != self.itl:
+                    raise database.Error("restart-required")
             if _code(self.root, _git(self.root, "rev-parse", LINE).strip(), self.paths) != self.files:
                 raise database.Error("restart-required")
             self.checked = time.monotonic()

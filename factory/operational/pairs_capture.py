@@ -20,3 +20,28 @@ def capture(work, authority, repository):
         except evidence.Moved:
             continue
     raise ValueError("unstable work position")
+
+
+def _produce(root, stamp, epoch, serial, checked):
+    """This bounded child has no SQLite handle or publication authority."""
+    import sys
+    from engine.python import itl_work
+    from . import database, pairs_board, pairs_policy, pairs_wire, source
+
+    cfg = database.config(root)
+    access = pairs_policy.permit(root, cfg)
+    evidence.require(access.stamp == stamp and source.repository(root) == access.writer)
+    cut, line = capture(itl_work.Work(root, timeout=5, attempts=1), evidence.LocalAuthority(root), access.work)
+    evidence.require(source.repository(root) == access.writer and pairs_policy.permit(root, cfg) == access)
+    board = pairs_board.board(cut, line, scope=access.scope, epoch=epoch, version=serial, checked=checked,
+                              expires=checked + min(60, cfg.max_age_seconds)*1000)
+    sys.stdout.buffer.write(pairs_wire.encode(board))
+
+
+if __name__ == "__main__":
+    from pathlib import Path
+    import sys
+    try:
+        _produce(Path(sys.argv[1]), *sys.argv[2:4], *map(int, sys.argv[4:6]))
+    except Exception:
+        sys.exit(1)

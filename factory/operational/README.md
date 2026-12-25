@@ -202,6 +202,15 @@ A fault in the brief or run records, or in their events, withholds the preview a
 keeps observing jobs, and a one-shot `store ingest --briefing` saves the jobs and ends with that state. When only
 those records change, as with each heartbeat of a run, the follower reads them without reading the jobs again.
 
+## Observe pairs
+
+`python3 factory store ingest --pairs` requests one observation of the desk alongside the writer.
+It requires a separate installation permit. An unavailable pair source cannot publish an empty success.
+With `--follow`, one isolated reader checks the work journal and writer receipts about every 15 seconds.
+The ingester alone replaces the manifest and fragments in a short transaction. The independent publication
+digest prevents an old database from silently serving a retired version. A failed verification invalidates
+the previous publication. Recovery or rebuild can start a new epoch. Neither reading nor rebuilding runs the desk.
+
 ## Read the coverage
 
 - `current` means the saved position passed a fresh check against both the ledger and the writer's Git journal.
@@ -242,7 +251,7 @@ The [declaration](../../.itl/operational-store.toml) names a single SQLite file 
 `$XDG_STATE_HOME/in-the-loop/operational.sqlite`, normally `~/.local/state/in-the-loop/operational.sqlite`.
 Use the same state home as the held results. Use a local Linux filesystem and an owned 0700 final directory,
 with 0600 files. Redirects, checkout paths, shared writable ancestors and linked files are refused. Different
-checkouts can request different ages and sources. This version supports `writer`, `local` and `briefing`. Unsupported sources are
+checkouts can request different ages and sources. This version supports `writer`, `local`, `briefing` and `pairs`. Unsupported sources are
 listed separately. An incompatible writer cannot change the store. Initialization never overwrites a database.
 An interrupted one can be repeated. At worst it leaves a small `.new-` folder beside the store.
 
