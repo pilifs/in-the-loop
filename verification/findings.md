@@ -21,6 +21,31 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 
 ## Open
 
+### VF-NEW-older-layout-answers-recheck: 30 older example answers are in no recheck after the checker fixes of 23 November
+
+- **Importance**: 1
+- **Status**: open. No verdict is known to be wrong. The recheck that [VF-055](#vf-055-the-native-checker-chose-the-declaration-order-interface-default-accepting-a-result-the-jvm-refutes) asks for doesn't cover these 30.
+- **Raised**: 2026-12-25 by the independent review of the Java checker, while it prepared the recheck of VF-055 (read at `cd9a38671a`, no job run). The advisor (session `e61d882b…`) logged it at the user's request and counted the 30 again from the repository, with the same result.
+- **Found**: [`again.py`](experiments/older-proofs-again/again.py) looks for older answers in two places, `examples/NNN/receipts/` and the jobs beside the route in `target.json`. Examples of the older layout keep a single `result.json` in their own folder, and the script never opens it. Thirty of these hold a verdict of our own checker from 4 to 8 November, before both fixes (`20db45cd35`, `45faa5d32e`): 16 proofs and 14 refutations.
+
+  | Layout | Proved | Refuted |
+  | --- | --- | --- |
+  | `"format": 2`, engine `native`, 20 answers | 133, 144, 145, 149, 150, 152, 160, 170, 190, 195 | 132, 143, 151, 161, 171, 172, 191, 192, 193, 194 |
+  | No `format`, "jvmcontract's own checker (CaDiCaL)", 10 answers | 125, 135, 137, 138, 141, 142 | 124, 136, 139, 140 |
+
+  - All compare two versions of a method (approach B9), except 149 (B11).
+  - The 20 answers name the commit that decided them, and none of those commits contains either fix. The other 10 name no commit. Their records were last committed on 4 November.
+  - The reruns of 23 and 24 November were of statements and benchmark claims, not of these examples. A text search of the later job files found no job for any of the 30. A job with another wording could have escaped it.
+- **Why it matters**: a checker without the fixes could prove a false claim, and 16 of the 30 are proofs.
+- **Not part of it**: 41 answers of the older layout that JBMC decided, the unresolved answer of 196, and 147 and 148, whose jobs are under VF-002. 19 contract checks name no engine (014, 019, 025, 026, 028, 038 to 041, 110 to 119). Nobody has checked whether the two fixes concern them.
+- **Not affected by a newer fault**: the same review found that the checker calls two versions equal when one returns `0.0` and the other `-0.0`. 150 and 152 were suspected of resting on that. They don't: their comparison covers only a `boolean` and `int` fields.
+- **Needs**:
+  1. A third selection in `again.py`: a decided answer of our own checker in an example's own `result.json`, without a source commit that has both fixes.
+  2. A batch of 30 jobs, one an example, that builds the example again and compares the new verdict with the stored one. The job has to read the stored `result.json` before `build.py` writes the new one. The jobs for 147 and 148 show the shape. Each job folder takes about 4 to 7 GB on drive 2.
+  3. The same checker revision and priority as the two batches of VF-055, so that everything runs once.
+- **Tracked in**: this finding. The table of all 91 older records is on this machine, in `~/.cache/in-the-loop/checker-review/areas/verdict/older-layout.json`.
+- **Closes when**: a checker with both fixes has decided all 30 again, each verdict is compared with the stored one, and every changed verdict is a finding of its own.
+
 ### VF-155: two briefs set aside before the order fix can still come back swapped
 
 - **Importance**: 4
@@ -638,6 +663,7 @@ Entries 30–32 come from the Proof Workflow's published reviews. [VF-113](#vf-1
 - **Importance**: 1
 - **Status**: fixed in the checker. The recheck of earlier verdicts is under way, approved by the user on 2026-12-23. Rerun before, with no verdict changed: 38 historical and 60 campaign statements and all 187 benchmark claims (`20261124-124601-recheck-the-exact-historical-187-after-t`). Queued since at low priority, everything in the examples that only an older checker had decided ([script](experiments/older-proofs-again/again.py)): 299 tasks of 48 examples with receipts (216 proved, 83 refuted) in batch `older-example-proofs`, and the 19 answers of six Spring examples beside the route (286 to 290 and 307) in batch `older-answers-beside-the-route`.
 - **2026-12-24** · Both batches and the two jobs in VF-002 [wait for the same checker](../jobs/README.md#wait-for-the-checker-built-by-several-briefs). It comes from the first common tree after the domain landings of `proof-01-arithmetic`, `proof-02-collections`, `proof-03-stateful-io` and `proof-04-unicode-parsing`. All 61 jobs keep priority −1.
+- **2026-12-25** · The two batches miss 30 answers of the older example layout: VF-NEW-older-layout-answers-recheck. "Everything in the examples" is complete only with them.
 - **Raised**: 2026-11-23 by the watcher, from the first cycle of jbmc-java-semantics-gap (decision single-jbmc-java-semantics-gap-D001). The advisor session asked for it to be recorded.
 - **Found**:
   - **The bug.** When a class inherits a default method from more than one interface, Java selects the maximally specific one (JLS 9.4.1.3, JVMS 5.4.3.3). The native checker took the default declared first instead. In example 382 (refined default dispatch) both opening verdicts were wrong and contradicted the JVM:
