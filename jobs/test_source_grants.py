@@ -99,6 +99,8 @@ class Sources(unittest.TestCase):
         self.assertEqual(self.answer("allow", FIRST[:-1], FIRST, "--reason", "build dependencies"), 0)
         self.assertEqual(self.answer("allow", FIRST), 0)
         self.assertEqual(self.answer("replace", FIRST, SECOND, "--reason", "repository moved"), 0)
+        self.assertIn("resolve KEY --again", self.out.getvalue())
+        self.assertIn(f"{SECOND} in place of {FIRST}", self.out.getvalue())
         self.default.assert_called_with(self.producer)
         self.assertEqual([e["sequence"] for e in self.writes], [1, 2])
         allow, pair = [e["decisions"] for e in self.writes]
@@ -156,7 +158,8 @@ class Sources(unittest.TestCase):
         with (patch.object(grants.socket, "gethostname", return_value="local-node"),
               patch.object(grants.getpass, "getuser", return_value="local-login"),
               patch.object(grants.git_objects, "git", return_value=subprocess.CompletedProcess([], 0, b"Example Maintainer\n"))):
-            for reason in ("local-node", "by Local-Login", "/home/elsewhere/path", "Example Maintainer", "http://box.lan/"):
+            for reason in ("local-node", "by Local-Login", "/home/elsewhere/path", "Example Maintainer",
+                           "http://box.lan/", "the mirror at 10.0.0.5", "fetch from nexus.corp"):
                 self.assertEqual(self.answer("allow", FIRST, "--reason", reason), 1)
             self.assertFalse(self.file.exists())
             private = ["file:///home/name/", "http://127.0.0.1/", "http://192.168.1.1/", "http://other.lan/",
@@ -164,6 +167,17 @@ class Sources(unittest.TestCase):
             self.assertEqual(self.answer("allow", *private), 0)
         self.assertEqual([g["url"] for g in pipeline.fetch_grants()], private)
         self.assertEqual([r["url"] for r in self.writes[0]["decisions"]], [grants.MASK] * len(private))
+
+    def test_a_citation_can_include_a_query_and_fragment_and_the_mixed_batch_names_both_outcomes(self):
+        reason = "see https://issues.example.org/view?id=7#solution"
+        self.assertEqual(self.answer("allow", FIRST), 0)
+        self.assertEqual(self.answer("allow", FIRST, SECOND, "--reason", reason), 0)
+        self.assertIn(f"{FIRST} is allowed already", self.out.getvalue())
+        self.assertIn(f"allowed {SECOND}", self.out.getvalue())
+        added, = self.writes[-1]["decisions"]
+        self.assertEqual((added["url"], added["reason"]), (SECOND, reason))
+        with self.assertRaises(SystemExit):
+            self.answer("allow", "https://issues.example.org/view?id=7#solution")
 
     def test_prepared_is_not_admitted_and_only_a_person_can_retry_even_on_duplicate_allow(self):
         self.writer.side_effect = None
@@ -211,6 +225,22 @@ class Sources(unittest.TestCase):
         self.assertEqual(self.answer("allow", "--record-only"), 1)
         self.writer.assert_not_called()
         self.assertEqual(json.loads(self.file.read_text()), doc)
+        self.assertEqual(self.answer("allow", SECOND), 1)
+        self.assertEqual([e["sequence"] for e in self.writes], [2])
+        self.assertEqual(grants.read(self.file)["history"]["pending"], doc["history"]["pending"])
+
+    def test_a_refused_record_does_not_stop_the_next_record_and_both_keep_their_order(self):
+        self.writer.side_effect = lambda root, rel: 1 if self.writer.call_count <= 2 else self.admit(root, rel)
+        self.assertEqual(self.answer("allow", FIRST), 1)
+        old, = grants.read(self.file)["history"]["pending"]
+        self.assertEqual(self.answer("allow", SECOND), 1)
+        self.assertIn(grants.relative(old), self.out.getvalue())
+        self.assertEqual(grants.read(self.file)["history"]["pending"], [old])
+        self.assertEqual([e["sequence"] for e in self.writes], [2])
+        self.assertEqual(self.answer("allow", "--record-only"), 0)
+        self.assertEqual([e["sequence"] for e in self.writes], [2, 1])
+        self.assertEqual(self.writes[-1], old)
+        self.assertFalse(grants.outstanding(self.file))
 
     def test_writer_failure_keeps_a_parent_file_and_an_unrelated_edit(self):
         def changed(root, rel):

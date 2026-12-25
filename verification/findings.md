@@ -314,7 +314,9 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 - **Tracked in**: the results page above; `llm-dlc/loops/rounds/in-the-loop-concurrency-proof-library/`; VF-061 for the held transfers; the product backlog (#26 and the next-leg note).
 - **Closes when**: the user resumes the open gates with a new brief, or decides to retire them.
 
-### VF-121: every change to shared state should be queued, recorded and serialised; source grants, person commands and the trace trailer still are not
+### VF-121: order concurrent changes to delegation, run control and job admission
+
+<a id="vf-121-every-change-to-shared-state-should-be-queued-recorded-and-serialised-source-grants-person-commands-and-the-trace-trailer-still-are-not"></a>
 
 - **Importance**: 2
 - **Status**: narrowed on 2026-12-25 to the remaining ordering and recovery gaps in the audit below. The three original cases have fixes. The commit writer settled case 3 and the race in case 2. The decision commands release their lock before committing (`c23ff9b2d7d3`, after `allow rekey` waited on itself for nine minutes). For case 1, [source decisions](../jobs/README.md#public-history-of-source-decisions) now go through the writer (`70b750ee21b1`).

@@ -780,7 +780,9 @@ If the commit fails, the local decision stands. A missing writer or an unreadabl
 pending too. `python3 jobs/pipeline.py sources` lists pending records (`pending` in `--json`) and changes
 nothing. From a checkout with the writer, a person can repeat the command or use `--record-only` as above.
 The recorder checks the exact file on the committed line before clearing each pending entry. A lost reply
-therefore needs no second grant. A damaged machine file must be recovered before another decision can be saved.
+therefore needs no second grant. A refused or damaged entry stays pending and the command reports its ID.
+Later batches can still commit. The sequence records the order of decisions if their commits arrive out of
+order. An unreadable machine file must be recovered before another decision can be saved.
 
 #### Replacement repositories
 

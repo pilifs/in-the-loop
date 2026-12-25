@@ -59,13 +59,6 @@ def read(path):
                 or not all(isinstance(e, dict) and ("url" in e or "dead" in e and "standIn" in e)
                            for e in history["earlier"])):
             raise ValueError("invalid source decision history")
-        last = 0
-        for event in history["pending"]:
-            if (not isinstance(event, dict) or event.get("schema") != PUBLIC
-                    or event.get("id") != identity(event) or type(event.get("sequence")) is not int
-                    or not last < event["sequence"] <= history["sequence"]):
-                raise ValueError("damaged pending source decision")
-            last = event["sequence"]
     return doc
 
 
@@ -129,7 +122,8 @@ def private_text(root):
     names = {name, getpass.getuser(), host, host.split(".")[0], *name.split()}
     words = "|".join(re.escape(n) for n in names if n)
     return re.compile(r"(?<!\w)(?:" + words + r")(?!\w)|" + re.escape(str(Path.home())) +
-                      r"|[/\\](?:home|users|root)[/\\]|~[/\\]|file:|[\w.+-]+@[\w.-]+", re.I)
+                      r"|[/\\](?:home|users|root)[/\\]|~[/\\]|file:|[\w.+-]+@[\w.-]+"
+                      r"|\b[\w.-]+\.(?:localhost|local|internal|lan|home|home\.arpa|localdomain|corp)\b", re.I)
 
 
 def public_url(url, private, local):
@@ -138,8 +132,7 @@ def public_url(url, private, local):
     parts = urlsplit(url)
     host = (parts.hostname or "").lower().rstrip(".")
     if (parts.scheme not in ("https", "http") or parts.username is not None or parts.query or parts.fragment
-            or private.search(unquote(url)) or host in local or "." not in host
-            or host.endswith((".localhost", ".local", ".internal", ".lan", ".home", ".home.arpa", ".localdomain"))):
+            or private.search(unquote(url)) or host in local or "." not in host):
         return MASK
     try:
         if not ipaddress.ip_address(host).is_global:
@@ -148,6 +141,24 @@ def public_url(url, private, local):
         if re.fullmatch(r"[\d.]+", host):
             return MASK
     return url
+
+
+def check_reason(reason, private, local):
+    """A citation can have an issue number in a query or a fragment. Check its destination separately."""
+    text = unquote(reason)
+    if match := private.search(text):
+        raise ValueError(f"please reword --reason for publication. It contains a private name or path ({match[0]!r})")
+    for link in re.findall(r"https?://[^\s]+", text, re.I):
+        parts = urlsplit(link)
+        if public_url(parts._replace(query="", fragment="").geturl(), private, local) == MASK:
+            raise ValueError(f"please remove the private address of {parts.hostname!r} from --reason")
+    for value in re.findall(r"\b(?:\d{1,3}\.){3}\d{1,3}\b", text):
+        try:
+            address = ipaddress.ip_address(value)
+        except ValueError:
+            continue
+        if not address.is_global:
+            raise ValueError(f"please remove the private address {value!r} from --reason")
 
 
 def public(row, private, local, *, earlier=False):
@@ -161,9 +172,8 @@ def public(row, private, local, *, earlier=False):
     if earlier:
         return dict(decision, origin="earlier machine entry", reason=None)
     reason = row.get("reason")
-    if reason and (private.search(unquote(reason)) or any(public_url(url, private, local) == MASK
-                                                        for url in re.findall(r"https?://[^\s]+", reason, re.I))):
-        raise ValueError("please reword --reason for publication without names or private paths")
+    if reason:
+        check_reason(reason, private, local)
     return dict(decision, reason=reason)
 
 
@@ -203,6 +213,8 @@ def prepare(root, path, request, local):
 
 
 def relative(event):
+    if not isinstance(event, dict) or not isinstance(event.get("id"), str) or not re.fullmatch("[0-9a-f]{64}", event["id"]):
+        return "damaged source record"
     return f"{FOLDER}/{event['id']}.json"
 
 
@@ -250,6 +262,8 @@ def commit(root, rel):
 
 def record(root, event):
     """Reconcile a lost acknowledgement against the canonical line, never a private candidate."""
+    if not isinstance(event, dict) or event.get("schema") != PUBLIC or event.get("id") != identity(event):
+        raise ValueError("damaged pending source decision")
     root = watcher_root(root)
     if not (root / ".jj").exists():
         raise Problem("this checkout has no jj workspace for the commit writer")
@@ -273,12 +287,19 @@ def record(root, event):
 
 
 def flush(root, path, pending):
+    """Try each immutable record in order. A refusal belongs to that record alone."""
+    failures = []
     for event in pending:
-        record(root, event)
-        with locked(path):
-            doc = read(path)
-            waiting = doc["history"]["pending"]
-            if event in waiting:
-                waiting.remove(event)
-                save(path, doc)
-        print(f"recorded {relative(event)} on the line")
+        try:
+            record(root, event)
+            with locked(path):
+                doc = read(path)
+                waiting = doc.get("history", {}).get("pending", [])
+                if event in waiting:
+                    waiting.remove(event)
+                    save(path, doc)
+            print(f"recorded {relative(event)} on the line")
+        except (OSError, ValueError, Problem, subprocess.SubprocessError) as error:
+            failures.append(f"{relative(event)} ({error})")
+    if failures:
+        raise Problem("\n".join(failures))

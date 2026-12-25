@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T17:31:35.909Z",
-  "ended": "2026-12-25T02:17:55.524Z",
-  "duration_seconds": 31580,
+  "ended": "2026-12-25T02:22:34.883Z",
+  "duration_seconds": 31859,
   "stats": {
     "turns": 8,
-    "api_calls": 515,
-    "tool_calls": 930,
+    "api_calls": 544,
+    "tool_calls": 987,
     "tool_errors": 13,
     "compactions": 2,
     "peak_context_tokens": 286693,
     "usage": {
-      "input_tokens": 659629,
-      "output_tokens": 176659,
-      "cache_read_input_tokens": 86334880,
+      "input_tokens": 684793,
+      "output_tokens": 185024,
+      "cache_read_input_tokens": 91842771,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 499,
-    "Bash": 395,
-    "apply_patch": 29,
+    "exec": 528,
+    "Bash": 420,
+    "apply_patch": 32,
     "wait": 5,
     "request_user_input_async": 1,
     "send_message_to_user_async": 1
@@ -50,6 +50,7 @@
     "~/code/in-the-loop-set/jobs/source_grants.py",
     "~/code/in-the-loop-set/jobs/test_delayed_setup.py",
     "~/code/in-the-loop-set/jobs/test_source_grants.py",
+    "~/code/in-the-loop-set/verification/findings.md",
     "~/code/in-the-loop-st/docs/architecture.md",
     "~/code/in-the-loop-st/jobs/job_copies_until_itl.py",
     "~/code/in-the-loop-st/jobs/storage.md",
@@ -95,24 +96,24 @@
     {
       "index": 2,
       "started": "2026-12-25T02:01:43.179Z",
-      "ended": "2026-12-25T02:17:55.524Z",
+      "ended": "2026-12-25T02:22:34.883Z",
       "turns": 1,
-      "api_calls": 89,
+      "api_calls": 118,
       "usage": {
-        "input_tokens": 169772,
-        "output_tokens": 31086,
-        "cache_read_input_tokens": 10404923,
+        "input_tokens": 194936,
+        "output_tokens": 39451,
+        "cache_read_input_tokens": 15912814,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 178576
+      "peak_context_tokens": 203433
     }
   ],
   "log": {
-    "sha256": "2571f3b0aa4343142ebf53a547c05b6f169d78ac15418af43128dfc3c2bd5dd7",
-    "bytes": 5660318,
-    "lines": 4149,
+    "sha256": "00a45349ad99b83707e99b5bba6631646bd0b04f0d63c05d2c9807850c3fc78b",
+    "bytes": 5861967,
+    "lines": 4382,
     "gzip_bytes": null,
-    "cutId": "dcb1f152ff91ea580a2fd83c2c5c8f1f8f3eb0b1144b295efdc43a4e2ca4c844",
+    "cutId": "fc834de29f3df9d9e79c4e6359cb934358c17d70c97e6f8583b2b2bf7632e20c",
     "generation": 1,
     "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04"
   },
@@ -165,6 +166,14 @@
       "summary": "Narrow VF-121 to the remaining shared command races",
       "body": "Record the source grant fix and the read-only audit of delegation, launch, wait termination, readiness resolution, admission and archive withdrawal. Identify which operations have private journals or writer receipts and which still lack ordering across callers. No command in the audit was executed or changed. The quick checks passed 28 tests and 168 replays, with the guide links and retired names clean.",
       "log_sha256": "2571f3b0aa4343142ebf53a547c05b6f169d78ac15418af43128dfc3c2bd5dd7"
+    },
+    {
+      "change_id": "tsotxwvvynstkwkkyyyrtywvzkpusqpn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep recording source decisions after an earlier refusal",
+      "body": "Check each pending record against its approved digest as it is submitted. Report all refusals and keep them for retry while later decisions still get their turn. Interrupted submissions remain recoverable. Preserve ordinary query and fragment links in public reasons and flag private addresses. Restore the guidance for already allowed sources, replaced repositories and withheld requests.\n\nUpdate the VF-121 title to describe the remaining audit findings while keeping its old anchor. The quick checks passed 1,409 tests and 168 replays. The test register, links in 191 guides and retired-name checks passed. No slow tests ran.",
+      "log_sha256": "00a45349ad99b83707e99b5bba6631646bd0b04f0d63c05d2c9807850c3fc78b"
     }
   ],
   "logs": {
@@ -210,6 +219,15 @@
       "lines": 4149,
       "gzip_bytes": null,
       "cutId": "dcb1f152ff91ea580a2fd83c2c5c8f1f8f3eb0b1144b295efdc43a4e2ca4c844",
+      "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04",
+      "generation": 1
+    },
+    "00a45349ad99b83707e99b5bba6631646bd0b04f0d63c05d2c9807850c3fc78b": {
+      "url": null,
+      "bytes": 5861967,
+      "lines": 4382,
+      "gzip_bytes": null,
+      "cutId": "fc834de29f3df9d9e79c4e6359cb934358c17d70c97e6f8583b2b2bf7632e20c",
       "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04",
       "generation": 1
     }

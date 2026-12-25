@@ -3606,17 +3606,28 @@ def answer_source(args):
         print(f"source decision did not finish ({error or 'interrupted'}). Check local and pending entries with "
               "`python3 jobs/pipeline.py sources`.", file=sys.stderr)
         return 1
-    if args.record_only and not pending:
-        print("no public records to commit")
-    elif not changed and not args.record_only:
-        print("already approved on this machine")
+    if args.record_only:
+        if not pending:
+            print("no public records to commit")
+    elif replace:
+        if not any("dead" in row for row in changed):
+            print(f"{stand_in} already stands in for {dead}")
+    else:
+        added = {row["url"] for row in changed}
+        for url in dict.fromkeys(urls):
+            if url not in added:
+                print(f"{url} is allowed already")
     for entry in changed:
         action = f"allowed {entry['url']}" if "url" in entry else f"{entry['standIn']} stands in for {entry['dead']}"
         print(f"{action}: recorded in {target}.")
+    if replace:
+        print(f"A resolution asks {stand_in} in place of {dead}. Its receipt records which repository served each file.")
+    if changed:
+        print("The watcher admits a waiting request at its next look. A withheld request needs `resolve KEY --again`.")
     try:
         source_grants.flush(ROOT, target, pending)
-    except (OSError, ValueError, source_grants.Problem, KeyboardInterrupt) as error:
-        print(f"the local decision stands. Its public record needs checking ({error or 'interrupted'}). "
+    except (source_grants.Problem, KeyboardInterrupt) as error:
+        print(f"the local decision stands. Check the following public records.\n{error or 'interrupted'}\n"
               f"Repeat this person command or use `{source_grants.RETRY}`.", file=sys.stderr)
         return 1
     return 0
