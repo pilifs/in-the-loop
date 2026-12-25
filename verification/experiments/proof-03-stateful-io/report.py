@@ -1,8 +1,8 @@
 """Recount the measured answers: python3 report.py [--runs DIR] [--case I1 ...] [--labels baseline settled ...] [--open] [--page FILE]
 
 One line a question and side: what was predicted, what a JVM said of every registered point, and the strict answer of each
-measured checker with its seconds. A conflict between a JVM and a strict answer ends the report with exit 1, since nothing that
-rests on such a checker counts. --open adds what an open claim stopped at. --page writes the tables of a results page, between
+measured checker with its seconds. Incomplete JVM measurements and conflicts across the selected batches exit 1 and leave
+the page unchanged. --open adds what an open claim stopped at. --page writes the tables of a results page, between
 `<!-- results:CASE -->` and `<!-- end -->`: the unmodified checker's answer beside the newest one, for the held-back set its first
 answer beside the newest one, for the third set the classes against the laws (`<!-- results:laws -->`), for the unseen one the classes
 against the laws that succeed them (`<!-- results:unseen -->`), for both the laws of a text of any length (`<!-- results:any-length -->`),
@@ -14,6 +14,8 @@ import collections
 import json
 import re
 import sys
+
+from sweep_results import complete, repeats
 
 HERE = Path(__file__).resolve().parent
 # In the order they were asked: the unmodified checker first, on the first questions and later on all of them.
@@ -30,18 +32,35 @@ def conflicts(jvm, strict, side, opposite):
     the statement by making the rule true.
     """
     def breaks(points):
-        failed = points.get("false", 0) + points.get("threw", 0)
-        return points["points"] - failed if opposite else failed
+        # An exception violates either assertion. Only a normal false result satisfies !result.
+        return points["points"] - points["false"] if opposite else points["false"] + points["threw"]
 
     if strict["verdict"] == "established" and jvm and "points" in jvm and breaks(jvm):
         return "proved, though a JVM breaks it"
     if strict["verdict"] == "refuted":
         replay = strict.get("replayed", {}).get(side)
-        if not replay or not replay.get("points"):
-            return "refuted at an input that no JVM was asked"
-        if not breaks(replay):
-            return "refuted at an input where a JVM finds it true"
+        if not repeats(replay, opposite):
+            return "refuted without a matching single-point JVM replay"
     return None
+
+
+def compare(row, side, answers):
+    """Check every strict answer, including a checker-only batch, against the same registered JVM points."""
+    problems, jvms = [], {}
+    for label, got in answers.items():
+        if "jvm" in got:
+            found = got["jvm"]
+            if complete(found, row["points"]):
+                jvms[json.dumps(found, sort_keys=True)] = found
+            else:
+                problems.append(f"{label} {row['id']} {side}: incomplete JVM measurement")
+    if len(jvms) > 1:
+        problems.append(f"{row['id']} {side}: two batches gave different JVM answers")
+    jvm = next(iter(jvms.values()), None)
+    for label, got in answers.items():
+        if "strict" in got and (problem := conflicts(jvm, got["strict"], side, row["post"][side] != "result")):
+            problems.append(f"{label} {row['id']} {side}: {problem}")
+    return jvm, problems
 
 
 def barrier(text):
@@ -163,10 +182,27 @@ def main():
     parser.add_argument("--page", type=Path)
     a = parser.parse_args()
     frozen = json.loads((HERE / "registration.json").read_text())["cases"]
+    if not a.runs.is_dir():
+        parser.error(f"no measurements in {a.runs}. Use --runs DIR with the collected job outputs")
     found = [p.name for p in a.runs.iterdir() if p.is_dir()]
     labels = a.labels or [n for n in ORDER if n in found] + sorted(set(found) - set(ORDER))
     runs = {(label, case): json.loads(p.read_text()) for label in labels for case in frozen if (p := a.runs / label / case / "result.json").exists()}
+    if not runs:
+        parser.error("no measured cases for the selected batches")
+    wrong, observed = [], {}
+    for case, held in frozen.items():
+        if not a.page and a.case and case not in a.case:
+            continue
+        for row in held["checks"]:
+            for side in ("parent", "fix"):
+                if side in held.get("absent", []):
+                    continue
+                answers = {label: runs[label, case]["answers"].get(row["id"], {}).get(side, {}) for label in labels if (label, case) in runs}
+                observed[row["id"], side], problems = compare(row, side, answers)
+                wrong.extend(problems)
     if a.page:
+        if wrong:
+            sys.exit("\n".join(wrong))
         page = a.page.read_text()
         tables = {case: table(case, held, runs, labels) for case, held in frozen.items() if held.get("role") != "law"}
         for case, text in {**tables, "laws": laws(frozen, runs, labels, "laws", [None]), "unseen": laws(frozen, runs, labels, "unseen-laws", ["unseen"]),
@@ -179,10 +215,10 @@ def main():
                 sys.exit(f"{a.page} has {n} places for the results of {case}")
         a.page.write_text(page)
         return
-    counts, wrong, seconds = collections.defaultdict(collections.Counter), [], collections.Counter()
+    counts, seconds = collections.defaultdict(collections.Counter), collections.Counter()
     for label in labels:
         checkers = {runs[k]["checkerSha256"] for k in runs if k[0] == label}
-        print(f"{label}: checker {', '.join(sorted(c[:12] for c in checkers))}{' · ' + QUARANTINED[label] if label in QUARANTINED else ''}")
+        print(f"{label}: checker {', '.join(sorted(c[:12] if c else 'JVM only' for c in checkers))}{' · ' + QUARANTINED[label] if label in QUARANTINED else ''}")
     for case, held in frozen.items():
         if a.case and case not in a.case:
             continue
@@ -193,26 +229,19 @@ def main():
                 if side in held.get("absent", []):
                     continue
                 cells = []
-                jvms = {}
                 for label in asked:
                     got = runs[label, case]["answers"].get(row["id"], {}).get(side, {})
-                    jvm, strict = got.get("jvm"), got.get("strict")
-                    if jvm:
-                        jvms[json.dumps(jvm, sort_keys=True)] = jvm
+                    strict = got.get("strict")
                     if not strict:
                         cells.append(f"{label} {'not asked' if row['strict'] else 'JVM only'}")
                         continue
                     counts[label][strict["verdict"]] += 1
                     seconds[label] += strict["seconds"]
                     cells.append(f"{label} {strict['verdict']} {strict['seconds']:g} s" + (f" at {strict['witness']}" if "witness" in strict else ""))
-                    if problem := conflicts(jvm, strict, side, row["post"][side] != "result"):
-                        wrong.append(f"{label} {row['id']} {side}: {problem}")
                     if a.open and strict["verdict"] == "open":
                         cells.append("  " + strict.get("blocker", "")[:220])
-                if len(jvms) > 1:
-                    wrong.append(f"{row['id']} {side}: two batches gave different JVM answers")
-                jvm = next(iter(jvms.values()), None)
-                told = f"JVM breaks {jvm.get('false', 0) + jvm.get('threw', 0)} of {jvm['points']}" if jvm and "points" in jvm else "JVM not asked"
+                jvm = observed[row["id"], side]
+                told = f"JVM breaks {jvm['false'] + jvm['threw']} of {jvm['points']}" if jvm else "no complete JVM measurement"
                 mark = ("" if jvm is None or jvm.get("match") else ", not as predicted") + (", the opposite asked" if row["post"][side] != "result" else "")
                 print(f"  {row['id']:20}{'landing' if side == 'fix' else 'parent':8}{row['prediction'][side]:10}{told}{mark} | " + " | ".join(cells))
     print()

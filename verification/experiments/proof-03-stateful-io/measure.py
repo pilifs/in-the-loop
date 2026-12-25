@@ -23,6 +23,7 @@ import time
 
 import registry
 from registry import HERE, ROOT, line, points, sha
+from sweep_results import complete, repeats
 
 sys.path[:0] = [str(ROOT / "lib/python")]
 import jvmcontract_io as wire
@@ -105,7 +106,7 @@ class Side:
 
 def observed(row, side, found):
     """What a finite run says of the registered prediction. Too few points answered is no answer."""
-    if "problem" in found or found["points"] != row["points"]:
+    if not complete(found, row["points"]):
         return dict(found, answer="none")
     broken = found["false"] + found["threw"]
     want = row["prediction"][side]
@@ -160,9 +161,13 @@ def strict(name, case, row, side, sides, out, checker, seconds):
     facts = wire.facts(outcome)
     native = wire.at(outcome, "search", "native") or {}
     result.update({k: native[k] for k in ("paths", "merges", "loops", "relations", "exhausted_unwinding", "solver_calls") if native.get(k)})
+    statement = outcome.get("target"), outcome.get("assume"), outcome.get("assert")
+    if facts["verdict"] in ("verified", "violation") and statement != (target, row["guard"], row["post"][side]):
+        return dict(result, verdict="open", blocker="the checker answered a different target, guard or assertion")
     if facts["verdict"] == "verified":
-        sound = facts["complete"] and facts["proof"] and facts["vacuity"] == "non-vacuous" and not facts["assumedGaps"] and not facts["contractGaps"]
-        if sound and row["guard"] == outcome.get("assume"):
+        sound = (facts["complete"] and facts["proof"] and facts["vacuity"] == "non-vacuous"
+                 and wire.at(outcome, "stated", "gap_mode") == "strict" and not facts["assumedGaps"] and not facts["contractGaps"])
+        if sound:
             return dict(result, verdict="established", assumed=wire.at(outcome, "stated", "assumptions"))
         return dict(result, verdict="open", blocker="verified, but not a complete, non-vacuous proof of the registered statement")
     if facts["verdict"] == "violation":
@@ -170,8 +175,7 @@ def strict(name, case, row, side, sides, out, checker, seconds):
         if point is None:
             return dict(result, verdict="open", blocker="a violation whose inputs could not be read", inputs=wire.at(outcome, "counterexample", "inputs"))
         again = {s: at.sweep(row, [point]) for s, at in sides.items()}
-        bad = again[side].get("false", 0) + again[side].get("threw", 0)
-        repeated = bad == 1 if row["post"][side] == "result" else bad == 0
+        repeated = repeats(again[side], row["post"][side] != "result")
         return dict(result, verdict="refuted" if repeated else "open", witness=line(point), replayed=again,
                     **({} if repeated else dict(blocker="the JVM does not repeat the violation")))
     return dict(result, verdict="open", blocker=(outcome.get("problem") or "no verdict")[:900])

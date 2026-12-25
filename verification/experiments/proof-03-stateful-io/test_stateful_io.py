@@ -1,0 +1,60 @@
+"""Qualification of the stateful I/O measurements, without launching a checker or a JVM."""
+import json
+from pathlib import Path
+import sys
+import tempfile
+from types import SimpleNamespace
+import unittest
+from unittest.mock import patch
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+
+import measure
+import report
+from sweep_results import repeats
+
+
+class Evidence(unittest.TestCase):
+    def test_an_inverted_control_needs_a_true_result_at_one_point(self):
+        for attempt in (None, {"problem": "JVM failed"}, {"points": 0}, {"points": 1},
+                        {"points": 2, "false": 0, "threw": 0}, {"points": 1, "false": 0, "threw": 1}):
+            self.assertFalse(repeats(attempt, opposite=True), attempt)
+        for value in (True, False):
+            replay = dict(points=1, false=int(not value), threw=0)
+            self.assertEqual(repeats(replay, opposite=True), value)
+            self.assertEqual(repeats(replay, opposite=False), not value)
+
+    def test_an_unavailable_class_cannot_refute_a_claim(self):
+        replay = dict(points=1, false=0, threw=1, first=["0 -> throws java.lang.NoClassDefFoundError"])
+        self.assertFalse(repeats(replay, opposite=False))
+        replay["first"] = ["0 -> throws java.io.IOException"]
+        self.assertTrue(repeats(replay, opposite=False))
+
+    def test_only_the_registered_strict_statement_counts(self):
+        row = dict(id="control", cls="Study", method="check", params=[["int", "n"]], guard="n == 1", post={"fix": "!result"})
+        proof = {"target": "Study#check(int)", "assume": "n == 1", "assert": "!result", "output": "", "proof": "complete",
+                 "verdict": "verified", "stated": {"bounds": {"complete": True}, "vacuity": {"status": "non-vacuous"}, "gap_mode": "strict"}}
+        with tempfile.TemporaryDirectory() as folder, patch.object(measure.subprocess, "run") as run:
+            side = SimpleNamespace(classes=folder, cp=folder, work=folder, env={})
+            for change in ({}, {"assert": "result"}, {"assume": "n == 0"}, {"target": "Other#check(int)"},
+                           {"stated": dict(proof["stated"], gap_mode="assume")}):
+                run.return_value = SimpleNamespace(returncode=0, stdout=json.dumps([proof | change]))
+                got = measure.strict("example", {}, row, "fix", {"fix": side}, Path(folder), "checker", 1)
+                self.assertEqual(got["verdict"], "open" if change else "established", change)
+
+    def test_a_proof_is_checked_against_points_measured_in_another_batch(self):
+        row = dict(id="example", points=2, post={"fix": "result"})
+        answers = {"unmodified": {"strict": {"verdict": "established"}},
+                   "later": {"jvm": dict(points=2, false=1, threw=0)}}
+        _, errors = report.compare(row, "fix", answers)
+        self.assertEqual(len(errors), 1)
+        self.assertIn("unmodified", errors[0])
+        answers["later"]["jvm"].update(false=0)
+        self.assertEqual(report.compare(row, "fix", answers)[1], [])
+        answers["later"]["jvm"].update(points=1)
+        self.assertTrue(report.compare(row, "fix", answers)[1])
+
+
+if __name__ == "__main__":
+    unittest.main()

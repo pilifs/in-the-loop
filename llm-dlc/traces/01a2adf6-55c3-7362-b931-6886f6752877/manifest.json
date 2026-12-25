@@ -12,52 +12,56 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-25T16:08:52.431Z",
-  "ended": "2026-12-25T16:22:11.706Z",
-  "duration_seconds": 799,
+  "ended": "2026-12-25T16:24:56.744Z",
+  "duration_seconds": 964,
   "stats": {
     "turns": 1,
-    "api_calls": 85,
-    "tool_calls": 164,
+    "api_calls": 103,
+    "tool_calls": 207,
     "tool_errors": 3,
     "compactions": 0,
-    "peak_context_tokens": 299110,
+    "peak_context_tokens": 320938,
     "usage": {
-      "input_tokens": 290226,
-      "output_tokens": 24444,
-      "cache_read_input_tokens": 16335889,
+      "input_tokens": 312266,
+      "output_tokens": 29799,
+      "cache_read_input_tokens": 21906203,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 85,
-    "Bash": 77,
-    "apply_patch": 2
+    "exec": 103,
+    "Bash": 94,
+    "apply_patch": 10
   },
   "files_touched": [
-    "lib/src/bmc/fills.rs"
+    "lib/src/bmc/fills.rs",
+    "verification/experiments/proof-03-stateful-io/measure.py",
+    "verification/experiments/proof-03-stateful-io/report.py",
+    "verification/experiments/proof-03-stateful-io/sweep_results.py",
+    "verification/experiments/proof-03-stateful-io/test_stateful_io.py"
   ],
   "context_windows": [
     {
       "index": 0,
       "started": "2026-12-25T16:08:52.431Z",
-      "ended": "2026-12-25T16:22:11.706Z",
+      "ended": "2026-12-25T16:24:56.744Z",
       "turns": 1,
-      "api_calls": 85,
+      "api_calls": 103,
       "usage": {
-        "input_tokens": 290226,
-        "output_tokens": 24444,
-        "cache_read_input_tokens": 16335889,
+        "input_tokens": 312266,
+        "output_tokens": 29799,
+        "cache_read_input_tokens": 21906203,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 299110
+      "peak_context_tokens": 320938
     }
   ],
   "log": {
-    "sha256": "64f1a8433f600232614efc8eec42fa9ad0bdc34acb816f2410ea3fcd3a995838",
-    "bytes": 2309649,
-    "lines": 648,
+    "sha256": "2af33a258d5b0c85a79ef7e7300a7a55b1bb598b2f4a7ea25608cd052f0b8c69",
+    "bytes": 2503722,
+    "lines": 806,
     "gzip_bytes": null,
-    "cutId": "9308cc0d09db2e9296b9f51d1cbabfd5e3fc1f051267d2f68395a5538f3a54bb",
+    "cutId": "9b3613e1cdaf6e6db18a3a9bbe7c0ee0bbe8573e28282be430fd2eac13b6d5a6",
     "generation": 1,
     "stream": "01a2adf6-55c3-7362-b931-6886f6752877"
   },
@@ -70,6 +74,14 @@
       "summary": "Share array history when sampling copies within a buffer",
       "body": "A copy from an array into itself refers to the previous contents twice. Recomputing each reference doubled the work per copy while following sample inputs through a loop. Reuse each evaluated history within one sample and discard the cache before evaluating another input. The new regression failed on the original code. All six fills tests, test inventory lint, 1,022 selected checks and 70 saved replays passed.",
       "log_sha256": "64f1a8433f600232614efc8eec42fa9ad0bdc34acb816f2410ea3fcd3a995838"
+    },
+    {
+      "change_id": "oyzuonunwrvynnoypmxrnwuqpptppmsz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Require a completed JVM replay for stateful I/O refutations",
+      "body": "A failed JVM process used to look like a true predicate on an inverted control. Check the single replay and the full point counts, reject reported startup failures, and match the target, guard, assertion and strict proof mode to the registration. Check proofs from checker-only batches against the other measured JVM points before writing either report. Four new unit tests, test inventory lint, guide links, 1,275 selected checks and 70 replays passed. The available measurements still give no conflicts.",
+      "log_sha256": "2af33a258d5b0c85a79ef7e7300a7a55b1bb598b2f4a7ea25608cd052f0b8c69"
     }
   ],
   "logs": {
@@ -79,6 +91,15 @@
       "lines": 648,
       "gzip_bytes": null,
       "cutId": "9308cc0d09db2e9296b9f51d1cbabfd5e3fc1f051267d2f68395a5538f3a54bb",
+      "stream": "01a2adf6-55c3-7362-b931-6886f6752877",
+      "generation": 1
+    },
+    "2af33a258d5b0c85a79ef7e7300a7a55b1bb598b2f4a7ea25608cd052f0b8c69": {
+      "url": null,
+      "bytes": 2503722,
+      "lines": 806,
+      "gzip_bytes": null,
+      "cutId": "9b3613e1cdaf6e6db18a3a9bbe7c0ee0bbe8573e28282be430fd2eac13b6d5a6",
       "stream": "01a2adf6-55c3-7362-b931-6886f6752877",
       "generation": 1
     }
