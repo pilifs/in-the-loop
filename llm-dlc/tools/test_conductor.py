@@ -423,7 +423,7 @@ class Compactions(unittest.TestCase):
 
     def test_only_a_turn_that_can_not_be_told_is_ended_by_a_stop(self):
         mark, pid = Path(self.files["LOOP_WATCH_MARK"]), Path(self.files["LOOP_WATCH_PID"])
-        with mock.patch.object(compaction_watch, "tree", return_value=[4000000]), mock.patch.object(compaction_watch.os, "kill") as kill:
+        with mock.patch.object(compaction_watch, "tree", side_effect=lambda pid: [pid]), mock.patch.object(compaction_watch.os, "kill") as kill:
             pid.write_text("4000000\n")
             self.assertTrue(self.ask(self.watch(LOOP_WATCH_STOP="yes"), "stop")["takesStop"])
             self.assertFalse(mark.exists() or kill.called, "its agent is told, and the loop ends as after any last cycle")
