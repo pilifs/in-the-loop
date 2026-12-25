@@ -1261,18 +1261,34 @@ def _job_listing(rev):
                 git("ls-tree", "-r", "--format=%(objectname) %(path)", rev, "--", JOBS + "/").stdout.splitlines())
 
 
-def committed_jobs(rev, needs_source=None, diagnostics=None, held=None, *, report=None):
+def committed_jobs(rev, needs_source=None, diagnostics=None, held=None, *, report=None, specs=None):
     """Every job file in the commit's tree, as (job, path, source commit). The source commit is the job's own
     revision if it names one, else the last commit that touched the file. With links.afterBriefs it waits for the
     first tree containing that commit and the completed domain landings.
     `needs_source(job id)` may say which jobs it is wanted for (a job that has run needs none); the others come
     with None. HELD: job files, by the id their path gives, that the caller has from another commit already and
     that are left out here, unread (queued_jobs)."""
-    listing = report.listing(rev, _job_listing, held, job_id_of) if report is not None else _job_listing(rev)
+    listing = (report.listing(rev, _job_listing, held, job_id_of) if report is not None
+               else specs.listing(rev, _job_listing, held, job_id_of) if specs is not None
+               else _job_listing(rev))
     paths = sorted(p for p in listing if (job_id := job_id_of(p)) and not (held and job_id in held))
     if not paths:
         return []
-    blobs = show_many(rev, paths, listing)
+    cached = {}
+    if specs is not None:
+        missing = []
+        for path in paths:
+            found = specs.get(listing.get(path))
+            if found is not None:
+                cached[path] = found
+            else:
+                missing.append(path)
+        blobs = show_many(rev, missing, listing) if missing else {}
+    else:
+        blobs = show_many(rev, paths, listing)
+    failed_read = specs is not None and None in blobs.values()
+    if failed_read:
+        specs.clear()
     parsed = []
     need_log = []
     jj_workspace = (ROOT / ".jj").exists()
@@ -1282,17 +1298,23 @@ def committed_jobs(rev, needs_source=None, diagnostics=None, held=None, *, repor
                 print(f"warn  {p}: {problem} at {rev[:12]}", file=sys.stderr)
             else:  # for a view: the file is in the queue and is not a job, and a reader is told which and where
                 diagnostics.append({"path": p, "revision": rev, "id": job_id_of(p), "problem": problem})
-        try:
-            job = json.loads(blobs[path])
-        except (TypeError, ValueError) as e:
-            not_a_job(f"not JSON: {e}")
-            continue
-        if not isinstance(job, dict):     # `[]`, a string: JSON, and no job. One such file is one row, never the whole queue's end
-            not_a_job(f"not a job: a JSON {type(job).__name__} where an object is expected")
-            continue
-        if not isinstance(job.get("id"), str):     # the view and the runner sort by it and keep jobs under it: one number among the texts ended both
-            not_a_job(f"not a job: its id is {json.dumps(job['id'])[:80] if 'id' in job else 'missing'} where a text is expected")
-            continue
+        if path in cached:
+            job = cached[path]
+        else:
+            raw = blobs[path]
+            try:
+                job = json.loads(raw)
+            except (TypeError, ValueError) as e:
+                not_a_job(f"not JSON: {e}")
+                continue
+            if not isinstance(job, dict):     # `[]`, a string: JSON, and no job. One such file is one row, never the whole queue's end
+                not_a_job(f"not a job: a JSON {type(job).__name__} where an object is expected")
+                continue
+            if not isinstance(job.get("id"), str):     # the view and the runner sort by it and keep jobs under it: one number among the texts ended both
+                not_a_job(f"not a job: its id is {json.dumps(job['id'])[:80] if 'id' in job else 'missing'} where a text is expected")
+                continue
+            if specs is not None and not failed_read:
+                specs.put(listing.get(path), job, len(raw))
         wanted = needs_source is None or needs_source(job.get("id") or Path(path).stem)
         parsed.append((job, path, wanted, not_a_job))
         if wanted:
@@ -1331,7 +1353,7 @@ def committed_jobs(rev, needs_source=None, diagnostics=None, held=None, *, repor
     return jobs
 
 
-def queued_jobs(revs, needs_source=None, diagnostics=None, *, for_now=False, origins=None, last=None):
+def queued_jobs(revs, needs_source=None, diagnostics=None, *, for_now=False, origins=None, last=None, specs=None):
     """committed_jobs over several commits, each job once, as the first commit that has it holds it. A job file one
     commit gave is not read at the commits after it: until 2026-12-04 every commit's whole queue was read and each
     waiting job's source looked up again at every one of them, and with the 31 workspaces a wave of the Proof Workflow
@@ -1342,6 +1364,10 @@ def queued_jobs(revs, needs_source=None, diagnostics=None, *, for_now=False, ori
         import job_report
         revs = list(revs)
         read = functools.partial(committed_jobs, report=job_report.Reads(ROOT, JOBS, revs, last))
+    elif specs is not None:
+        revs = list(revs)
+        specs.begin_scan(ROOT, JOBS, revs)
+        read = functools.partial(committed_jobs, specs=specs)
     seen, held, jobs = set(), set(), []
     for rev in revs:
         for job, path, source in read(rev, needs_source, diagnostics, held):

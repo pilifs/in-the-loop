@@ -15,7 +15,7 @@ again, and trouble here doesn't stop the other part.
 """
 from __future__ import annotations
 
-from collections import Counter, deque
+from collections import Counter, OrderedDict, deque
 from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
 import functools
@@ -24,6 +24,7 @@ import importlib
 from itertools import chain, islice
 import json
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
@@ -98,7 +99,165 @@ class _CommittedResults:
         return dict(found)
 
 
-def asked(part: str, look: dict, attempts: list, kept: dict, *, committed: _CommittedResults | None = None) -> dict:
+_OID = re.compile(r"(?:[0-9a-f]{40}|[0-9a-f]{64})")
+_EMPTY_MAP = MappingProxyType({})
+MAX_SPEC_ENTRIES = 8192
+MAX_SPEC_BYTES = 24 * 1024 * 1024
+MAX_TREE_ADDITIONS = 128
+MAX_TREE_OIDS = 512
+
+
+def _clone_spec(value):
+    """Deep copy of parsed JSON data so callers cannot mutate cached job specifications."""
+    kind = type(value)
+    if kind is dict:
+        return {k: _clone_spec(v) for k, v in value.items()}
+    if kind is list:
+        return [_clone_spec(v) for v in value]
+    return value
+
+
+def _tree_oids(root: Path, folder: str, revisions) -> dict[str, str]:
+    """Resolve immutable Git tree OIDs for COMMIT:FOLDER in one batch check. Uncertain replies fall back."""
+    heads = list(dict.fromkeys(rev for rev in revisions if isinstance(rev, str) and _OID.fullmatch(rev)))
+    if not heads:
+        return {}
+    try:
+        done = subprocess.run(["git", "cat-file", "--batch-check=%(objecttype) %(objectname)"],
+                              cwd=root, input="".join(f"{rev}:{folder}\n" for rev in heads),
+                              capture_output=True, text=True)
+    except (OSError, UnicodeError):
+        return {}
+    lines = done.stdout.splitlines()
+    if done.returncode or len(lines) != len(heads):
+        return {}
+    found = {}
+    for rev, line in zip(heads, lines):
+        actual, _, oid = line.partition(" ")
+        if actual == "tree" and len(oid) == len(rev) and _OID.fullmatch(oid):
+            found[rev] = oid
+    return found
+
+
+class _JobSpecs:
+    """Bounded per-batch cache of parsed, unchanged job specifications and base tree additions.
+
+    Keyed strictly by immutable Git object IDs (blob OIDs for parsed job dicts, tree OIDs for
+    the active base listing and its diff-tree additions). Never caches eligibility, validation,
+    claims, held results, notices, priorities, failed reads, or decisions.
+    """
+
+    def __init__(self, max_entries: int = MAX_SPEC_ENTRIES, max_bytes: int = MAX_SPEC_BYTES,
+                 max_additions: int = MAX_TREE_ADDITIONS, max_trees: int = MAX_TREE_OIDS) -> None:
+        self._max_entries = max_entries
+        self._max_bytes = max_bytes
+        self._max_additions = max_additions
+        self._max_trees = max_trees
+        self._root: Path | None = None
+        self._folder: str | None = None
+        self._specs: OrderedDict[str, tuple[dict, int]] = OrderedDict()
+        self._spec_bytes = 0
+        self._trees: OrderedDict[str, str] = OrderedDict()
+        self._base_tree: str | None = None
+        self._base_listing: MappingProxyType | None = None
+        self._base_ids: frozenset[str] | None = None
+        self._additions: OrderedDict[str, MappingProxyType] = OrderedDict()
+        self._scan_first = False
+        self._scan_base_valid = False
+        self._scan_trees: list[str] = []
+
+    def _clear_base(self) -> None:
+        self._base_tree = None
+        self._base_listing = None
+        self._base_ids = None
+        self._additions.clear()
+
+    def clear(self) -> None:
+        self._specs.clear()
+        self._spec_bytes = 0
+        self._trees.clear()
+        self._clear_base()
+        self._scan_first = False
+        self._scan_base_valid = False
+        self._scan_trees = []
+
+    def begin_scan(self, root: Path, folder: str, revs: list[str]) -> None:
+        if self._root != root or self._folder != folder:
+            self.clear()
+            self._root, self._folder = root, folder
+        if self._max_trees > 0:
+            missing = [rev for rev in revs if isinstance(rev, str) and _OID.fullmatch(rev) and rev not in self._trees]
+            if missing:
+                for rev, tree in _tree_oids(root, folder, missing).items():
+                    while self._trees and len(self._trees) >= self._max_trees:
+                        self._trees.popitem(last=False)
+                    self._trees[rev] = tree
+        self._scan_first = True
+        self._scan_base_valid = False
+        self._scan_trees = list(dict.fromkeys(self._trees[rev] for rev in revs[1:] if rev in self._trees))
+
+    def listing(self, rev: str, read, held, job_id_of):
+        first, self._scan_first = self._scan_first, False
+        tree = self._trees.get(rev)
+        if tree is None:
+            return read(rev)
+        self._trees.move_to_end(rev)
+        if first:
+            if tree == self._base_tree and self._base_listing is not None:
+                self._scan_base_valid = True
+                return self._base_listing
+            self._clear_base()
+            found = read(rev)
+            self._base_tree = tree
+            self._base_listing = MappingProxyType(dict(found))
+            self._base_ids = frozenset(jid for path in found if (jid := job_id_of(path)))
+            self._scan_base_valid = True
+            return self._base_listing
+        if (not self._scan_base_valid or self._base_tree is None or self._base_ids is None
+                or held is None or not (self._base_ids <= held)):
+            return read(rev)
+        if tree == self._base_tree:
+            return _EMPTY_MAP
+        if tree in self._additions:
+            self._additions.move_to_end(tree)
+            return self._additions[tree]
+        if self._max_additions <= 0:
+            return read(rev)
+        import job_report
+        chunk = [tree, *(other for other in self._scan_trees
+                         if other != self._base_tree and other != tree and other not in self._additions)][:16]
+        added = job_report._additions(self._root, self._folder, self._base_tree, chunk)
+        for other, entries in added.items():
+            while self._additions and len(self._additions) >= self._max_additions:
+                self._additions.popitem(last=False)
+            self._additions[other] = MappingProxyType(entries)
+        if tree in self._additions:
+            self._additions.move_to_end(tree)
+            return self._additions[tree]
+        return read(rev)
+
+    def get(self, oid: str | None) -> dict | None:
+        if oid is not None and oid in self._specs:
+            self._specs.move_to_end(oid)
+            return _clone_spec(self._specs[oid][0])
+        return None
+
+    def put(self, oid: str | None, job: dict, raw_size: int) -> None:
+        if (self._max_entries <= 0 or not isinstance(oid, str) or not _OID.fullmatch(oid)
+                or raw_size < 0 or raw_size > self._max_bytes):
+            return
+        if oid in self._specs:
+            self._specs.move_to_end(oid)
+            return
+        while self._specs and (len(self._specs) >= self._max_entries or self._spec_bytes + raw_size > self._max_bytes):
+            _, (_, size) = self._specs.popitem(last=False)
+            self._spec_bytes -= size
+        self._specs[oid] = (_clone_spec(job), raw_size)
+        self._spec_bytes += raw_size
+
+
+def asked(part: str, look: dict, attempts: list, kept: dict, *, committed: _CommittedResults | None = None,
+          specs: _JobSpecs | None = None) -> dict:
     """All that the rule of this PART needs, with what the commits say."""
     keeper = part == "keeper"
     try:
@@ -108,19 +267,24 @@ def asked(part: str, look: dict, attempts: list, kept: dict, *, committed: _Comm
     except BaseException:
         if committed is not None:
             committed.clear()
+        if specs is not None:
+            specs.clear()
         raise
 
 
 @contextmanager
-def commits_of(root: Path):
+def commits_of(root: Path, *, specs: _JobSpecs | None = None):
     """All that a rule reads here belongs to a commit, so Git's answers can be kept from one pass to the next."""
     import pipeline
-    before = pipeline.ROOT, pipeline.git
+    before = pipeline.ROOT, pipeline.git, pipeline.queued_jobs
     pipeline.ROOT, pipeline.git = root, functools.cache(pipeline.git)
+    if specs is not None:
+        orig_queued = pipeline.queued_jobs
+        pipeline.queued_jobs = lambda *args, **kwargs: orig_queued(*args, **kwargs, specs=specs)
     try:
         yield
     finally:
-        pipeline.ROOT, pipeline.git = before
+        pipeline.ROOT, pipeline.git, pipeline.queued_jobs = before
 
 
 def gone(root: Path, look: dict) -> str | None:
@@ -139,22 +303,24 @@ def recorded(root: Path, part: str):
             if starts and len(latest) == SLICE:    # the first one makes room, and what it read about a job still counts
                 before |= dark_jobs.lasting(latest[0][1])
             latest.append((id_, look_of(row), dark_jobs.older(row) if starts else dark_jobs.keeper_wanted(row)))
-    committed = _CommittedResults()
+    committed, specs = _CommittedResults(), _JobSpecs()
     try:
-        with commits_of(root):
+        with commits_of(root, specs=specs):
             for id_, look, answer in latest:
                 if not gone(root, look):    # otherwise the replay says how many are left
-                    given = asked(part, look, tries, before, committed=committed)
+                    given = asked(part, look, tries, before, committed=committed, specs=specs)
                     given |= dark_jobs.relevant(look, given["statuses"], given["files"])
                     if starts:
                         given["kept"] = {job: before[job] for job, *_ in given["files"]["jobs"] if job in before}
                     yield id_, given, answer
                 else:
                     committed.clear()
+                    specs.clear()
                 if starts:
                     before |= dark_jobs.lasting(look)
     finally:
         committed.clear()
+        specs.clear()
 
 
 def attempts(root: Path) -> list[dict]:
@@ -319,7 +485,7 @@ def kept(jobs: dict) -> dict:
                   "builds": [[one["build"], one["asked"], one.get("said")] for one in data.get("builds", ())]} for job, data in jobs.items()}
 
 
-def decide(work, facts: dict) -> int:
+def decide(work, facts: dict, *, specs: _JobSpecs | None = None) -> int:
     """Answer each look in one request, together with the place. So a crash loses nothing, and a second pass at the same time is refused."""
     from itl_work import put, record, service, utc
     began, count, (_, generation), (jobs, working, blind) = time.monotonic(), 0, work.value(FEED), standing(work)
@@ -336,11 +502,13 @@ def decide(work, facts: dict) -> int:
             generation, count = generation + 1, count + 1
             if commit := gone(dark_box.REPO, look):
                 committed.clear()
+                if specs is not None:
+                    specs.clear()
                 work.apply(*seen, record(identity("lost", cause), "QueueLost", 1, item, {"commit": commit}, actor=service("dark-run"), inputs=[cause]))
                 blind = blind or not keeper
                 continue
             try:
-                given = asked(one["part"], look, facts["attempts"], kept(jobs), committed=committed)
+                given = asked(one["part"], look, facts["attempts"], kept(jobs), committed=committed, specs=specs)
                 said = dark_jobs.due(**given) if keeper else dark_jobs.answer(**given)
                 over = dark_jobs.came_of(working, facts["attempts"], look) if not keeper else {}
             except Exception as error:
@@ -354,6 +522,8 @@ def decide(work, facts: dict) -> int:
             work.apply(*seen, *changes)
     finally:
         committed.clear()
+        if specs is not None:
+            specs.clear()
     return count
 
 
@@ -409,14 +579,18 @@ def follows(look: dict, cause: str, said: dict, over: dict, jobs: dict, working:
 
 def in_the_box(at: Path) -> dict:
     import pipeline
-    for name in ("project_inputs", "result_inputs", *chain(*RULES.values())):    # the version speaks for the code that is loaded when it's named
+    for name in ("job_report", "project_inputs", "result_inputs", *chain(*RULES.values())):    # the version speaks for the code that is loaded when it's named
         importlib.import_module(name)
     pipeline.workload("release_rehearsal")
     dark_box.client()
     dark_box.prepare(at, KINDS)
     code = dark_box.version(KINDS)
-    with commits_of(dark_box.REPO):
-        return {"code": code, "decided": decide(open_journal(at, "dark-run", code), json.loads((at / "facts.json").read_text()))}
+    specs = _JobSpecs()
+    try:
+        with commits_of(dark_box.REPO, specs=specs):
+            return {"code": code, "decided": decide(open_journal(at, "dark-run", code), json.loads((at / "facts.json").read_text()), specs=specs)}
+    finally:
+        specs.clear()
 
 
 if __name__ == "__main__":
