@@ -411,6 +411,7 @@ class Cuts(unittest.TestCase):
     def test_metric_deliveries_cover_the_union_then_skip_late_requests(self):
         authority = mock.Mock()
         authority.baseline.return_value = {"after": "base"}
+        authority.current_revision.side_effect = lambda revision: revision
         authority.changes.return_value = ["llm-dlc/traces/a/manifest.json", "llm-dlc/traces/b/manifest.json"]
         with Ledger(self.source.parent / "views.sqlite") as ledger:
             scope = writer_projections.metric_scope(authority, ledger, "one", "two")

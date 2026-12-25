@@ -12,28 +12,28 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-25T14:46:22.700Z",
-  "ended": "2026-12-25T15:27:06.175Z",
-  "duration_seconds": 2443,
+  "ended": "2026-12-25T16:23:58.482Z",
+  "duration_seconds": 5856,
   "stats": {
-    "turns": 10,
-    "api_calls": 231,
-    "tool_calls": 448,
-    "tool_errors": 8,
+    "turns": 11,
+    "api_calls": 344,
+    "tool_calls": 664,
+    "tool_errors": 11,
     "compactions": 0,
-    "peak_context_tokens": 312674,
+    "peak_context_tokens": 376944,
     "usage": {
-      "input_tokens": 308143,
-      "output_tokens": 84282,
-      "cache_read_input_tokens": 46659399,
+      "input_tokens": 729176,
+      "output_tokens": 117414,
+      "cache_read_input_tokens": 85039008,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 208,
-    "exec": 205,
-    "apply_patch": 21,
-    "send_message_to_user_async": 6,
-    "request_user_input_async": 4,
+    "exec": 312,
+    "Bash": 311,
+    "apply_patch": 22,
+    "send_message_to_user_async": 10,
+    "request_user_input_async": 5,
     "wait": 2,
     "followup_task": 1,
     "spawn_agent": 1
@@ -65,6 +65,7 @@
     "llm-dlc/specification.md",
     "llm-dlc/tools/checkpoint.py",
     "llm-dlc/tools/held_results.py",
+    "llm-dlc/tools/test_capture_store.py",
     "llm-dlc/tools/test_held_line.py",
     "llm-dlc/tools/viewer_export/ledger_reader.py",
     "llm-dlc/tools/writer_projections.py",
@@ -75,24 +76,24 @@
     {
       "index": 0,
       "started": "2026-12-25T14:46:22.700Z",
-      "ended": "2026-12-25T15:27:06.175Z",
-      "turns": 10,
-      "api_calls": 231,
+      "ended": "2026-12-25T16:23:58.482Z",
+      "turns": 11,
+      "api_calls": 344,
       "usage": {
-        "input_tokens": 308143,
-        "output_tokens": 84282,
-        "cache_read_input_tokens": 46659399,
+        "input_tokens": 729176,
+        "output_tokens": 117414,
+        "cache_read_input_tokens": 85039008,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 312674
+      "peak_context_tokens": 376944
     }
   ],
   "log": {
-    "sha256": "035b57d224c7c4f223cbccb4734349e8ba2ad0006912067e0442741d353d1476",
-    "bytes": 2630260,
-    "lines": 1906,
+    "sha256": "d97d502f81dde2561f6a6656a57961d9e9a03b4800b94a4cceef7ffb914f36cc",
+    "bytes": 3240730,
+    "lines": 2907,
     "gzip_bytes": null,
-    "cutId": "6122030e0babcc935bea5da604c7cf2877b33765ccbb6084535dee206c9c7656",
+    "cutId": "e2eb06e948a0386b69ff51ff37549489e04433717ff9ea11606e95f15d35ca70",
     "generation": 1,
     "stream": "01a2adaa-7a21-72f0-a4e5-6065374fd151"
   },
@@ -129,6 +130,14 @@
       "summary": "Limit each replacement check to its retained result",
       "body": "A separate experiment awaiting review can still join a local collection. Enforce each retained inventory independently and let the push check name other holds. Preserve the private inventory in both local backups. Route an early queue refusal through the normal error handler.\n\nThe focused regression admits a sibling experiment locally and verifies that its own hold stops publication. The changed quick run passed 1,258 tests and 190 replays. Guide links and test registration passed.",
       "log_sha256": "035b57d224c7c4f223cbccb4734349e8ba2ad0006912067e0442741d353d1476"
+    },
+    {
+      "change_id": "otlupnkwnxypqurnkxzpulnzuyuvuqrk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Resolve unchanged revisions in the metric scope test double",
+      "body": "The writer resolves the last published input through current_revision before comparing it with the requested revision. In this test the revision is unchanged. Return it from the stand-in so the existing assertion checks the actual range.\n\nReproduced the sole failure in test_capture_store.py before the fix. All 32 tests in that file then passed, as did 37 changed quick tests and 190 replays.",
+      "log_sha256": "d97d502f81dde2561f6a6656a57961d9e9a03b4800b94a4cceef7ffb914f36cc"
     }
   ],
   "logs": {
@@ -165,6 +174,15 @@
       "lines": 1906,
       "gzip_bytes": null,
       "cutId": "6122030e0babcc935bea5da604c7cf2877b33765ccbb6084535dee206c9c7656",
+      "stream": "01a2adaa-7a21-72f0-a4e5-6065374fd151",
+      "generation": 1
+    },
+    "d97d502f81dde2561f6a6656a57961d9e9a03b4800b94a4cceef7ffb914f36cc": {
+      "url": null,
+      "bytes": 3240730,
+      "lines": 2907,
+      "gzip_bytes": null,
+      "cutId": "e2eb06e948a0386b69ff51ff37549489e04433717ff9ea11606e95f15d35ca70",
       "stream": "01a2adaa-7a21-72f0-a4e5-6065374fd151",
       "generation": 1
     }
