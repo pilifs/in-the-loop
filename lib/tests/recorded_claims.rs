@@ -65,6 +65,22 @@ impl Case {
                 o.assume = assume.clone();
                 o.assert = Some(assert.clone());
                 o.throws = throws.clone();
+                if classes.as_deref() == Some("pair-exhausted") {
+                    // Reproduce equivalence::run's shared-call policy. The
+                    // comparison harness contains the earlier version under before/.
+                    let names: BTreeSet<_> = ["app/Entry", "app/Shared"].map(String::from).into();
+                    let previous = jvmcontract::relocate::Previous {
+                        prefix: "before".into(),
+                        classes: names.clone(),
+                        relocated: names,
+                        shared: true,
+                        classpath: vec![jars["function-old"].clone()],
+                        current_classpath: vec![jars["function-new"].clone()],
+                        calls_as_one_function: true,
+                        fresh_states: true,
+                    };
+                    o.previous = Some((previous, Vec::new()));
+                }
                 let answer = property::run(&o)?;
                 Ok((answer.verdict, answer.problem))
             }
@@ -119,15 +135,31 @@ fn image_only(work: &Path) {
 
 #[test]
 fn saved_claims_and_concrete_calls_match_their_jvm_records() {
+    jvmcontract::tool_tier!();
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("benchmark/recorded");
     let snapshot: Snapshot = serde_json::from_slice(&std::fs::read(root.join("cases.json")).unwrap()).unwrap();
-    assert_eq!((snapshot.cases.len(), snapshot.calls.len()), (189, 47));
+    assert_eq!((snapshot.cases.len(), snapshot.calls.len()), (190, 47));
+    let work = tempfile::tempdir().unwrap();
     let jars: BTreeMap<_, _> = snapshot.classes.into_iter().map(|(name, hash)| {
         let path = root.join(format!("{name}.jar"));
         assert_eq!(digest::sha256_hex(&std::fs::read(&path).unwrap()), hash, "{name}");
-        (name, path)
+        // Some historical checkers only accept directories for the two
+        // versions of a regression. Extract these in process after validating.
+        if matches!(name.as_str(), "broken" | "fixed" | "v1" | "v2" | "v3" | "function-old" | "function-new") {
+            let dir = work.path().join(&name);
+            let archive = jvmcontract::zip::ZipArchive::open(&path).unwrap();
+            for member in archive.names() {
+                assert!(member.ends_with(".class"));
+                assert!(Path::new(member).components().all(|c| matches!(c, std::path::Component::Normal(_))));
+                let out = dir.join(member);
+                std::fs::create_dir_all(out.parent().unwrap()).unwrap();
+                std::fs::write(out, archive.read(member).unwrap().unwrap()).unwrap();
+            }
+            (name, dir)
+        } else {
+            (name, path)
+        }
     }).collect();
-    let work = tempfile::tempdir().unwrap();
     image_only(work.path());
     let mut wrong = Vec::new();
     let mut gaps = Vec::new();
@@ -153,7 +185,13 @@ fn saved_claims_and_concrete_calls_match_their_jvm_records() {
         assert!(ids.insert(&case.id), "duplicate {}", case.id);
         match answer {
             Ok((v, _)) if v == case.expected => (),
-            Ok((Verdict::Unverifiable, _)) if case.previous == Some(Verdict::Unverifiable) => gaps.push(&case.id),
+            // The two JVMs returned -1 and -2 at i32::MAX. The native checker
+            // need not model VM resource limits, but it must not prove agreement.
+            Ok((Verdict::Unverifiable, _))
+                if case.previous == Some(Verdict::Unverifiable) || case.id == "function/exhausted" =>
+            {
+                gaps.push(case.id.clone());
+            }
             Ok((Verdict::Violation, _)) if old && case.id == "conformance/flags/1" => {
                 known.push(format!("{}: JVM verified, checker violation", case.id));
             }
@@ -193,12 +231,14 @@ fn saved_claims_and_concrete_calls_match_their_jvm_records() {
                 && value == "throws java.lang.ClassCastException"
                 && answer.verdict == Verdict::Unverifiable && problem.contains("ClassCastException") {
                 known.push(line);
-            } else if call.gap.as_ref().is_some_and(|name| {
-                (value == call.expected || (value.starts_with("unsupported ") && value.contains(name)))
-                    && (answer.verdict == Verdict::Verified ||
-                        (answer.verdict == Verdict::Unverifiable && problem.contains(name)))
-            }) {
-                gaps.push(&call.check);
+            } else if call.gap.is_some()
+                && (value == call.expected || value.starts_with("unsupported "))
+                && matches!(answer.verdict, Verdict::Verified | Verdict::Unverifiable)
+            {
+                // A new model can reach a different unsupported JDK operation.
+                // The missing operation's name is diagnostic. Never accept a
+                // wrong concrete result or a refutation of the JVM's answer.
+                gaps.push(format!("{}{:?}", call.target, call.args));
             } else {
                 wrong.push(line);
             }

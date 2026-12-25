@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T21:23:42.211Z",
-  "ended": "2026-12-25T04:23:30.450Z",
-  "duration_seconds": 25188,
+  "ended": "2026-12-25T04:43:11.974Z",
+  "duration_seconds": 26370,
   "stats": {
     "turns": 9,
-    "api_calls": 563,
-    "tool_calls": 997,
+    "api_calls": 628,
+    "tool_calls": 1111,
     "tool_errors": 3,
     "compactions": 1,
-    "peak_context_tokens": 421672,
+    "peak_context_tokens": 471134,
     "usage": {
-      "input_tokens": 816689,
-      "output_tokens": 220371,
-      "cache_read_input_tokens": 139304823,
+      "input_tokens": 866891,
+      "output_tokens": 241506,
+      "cache_read_input_tokens": 168252776,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 552,
-    "Bash": 441,
+    "exec": 617,
+    "Bash": 490,
     "send_message_to_user_async": 2,
     "sleep": 1,
     "wait": 1
@@ -54,24 +54,24 @@
     {
       "index": 1,
       "started": "2026-12-25T01:36:42.125Z",
-      "ended": "2026-12-25T04:23:30.450Z",
+      "ended": "2026-12-25T04:43:11.974Z",
       "turns": 3,
-      "api_calls": 390,
+      "api_calls": 455,
       "usage": {
-        "input_tokens": 415408,
-        "output_tokens": 134044,
-        "cache_read_input_tokens": 97214983,
+        "input_tokens": 465610,
+        "output_tokens": 155179,
+        "cache_read_input_tokens": 126162936,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 421672
+      "peak_context_tokens": 471134
     }
   ],
   "log": {
-    "sha256": "021df7bd931dcd88332ef74ed241c2ce226f00e83eb66d9dab103d99edd45bd7",
-    "bytes": 6804273,
-    "lines": 4544,
+    "sha256": "88e763c4445534099e3238d82b9359ee3f2c1a7a54727f587d78f632240dbe8d",
+    "bytes": 7296720,
+    "lines": 5069,
     "gzip_bytes": null,
-    "cutId": "7cbed335d243a0c4ff79aea67dd2c5c069b636dbc537a09b62ce1782bf3eeaa0",
+    "cutId": "ca98bd2263f3e10b6914660fe53e41d8d176f716f81fb77f64fa6c32bc9c1b8b",
     "generation": 1,
     "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2"
   },
@@ -204,6 +204,14 @@
       "summary": "Exercise conflicting defaults and array bounds (verification pending)",
       "body": "Use the JVM to record 14 more concrete outcomes and check the open-index assertion on its entire 35-input domain. Add an interface default after its receiver is compiled. The JVM rejects dispatch, so the checker must not select either implementation.\n\nJob 20261225-042259-check-the-new-replay-against-thirteen-hi-34e0fde6b713 runs the new replay on the current checker, a deliberately wrong default selection in scratch and the 13 retained failure trees. The earlier replay job passed. All 223 selected Python tests and 168 saved replays passed, as did cost lint and guide links.",
       "log_sha256": "021df7bd931dcd88332ef74ed241c2ce226f00e83eb66d9dab103d99edd45bd7"
+    },
+    {
+      "change_id": "qqpswlpurmslkxtloxmxotnvkotpolvq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Replay the known false proof of agreement (verification pending)",
+      "body": "Retain the original two-version comparison class so the checker takes the shared-call path without javac. At the largest int the two JVM runs return -1 and -2. Refusing this comparison is safe. Proving agreement would repeat the recorded error.\n\nAllow a model to reach another unsupported operation in the five known incomplete samples. Reject contradictions. Give older versions directories for regression inputs. The recorded single-case timing of 4.33 s registers this new replay as a tool test.\n\nJob 20261225-044226-require-the-replay-to-detect-the-earlier-b274ecb47998 requires detection on the earlier tree and the deliberately broken dispatch. The 269 selected Python tests, 168 replays, guide links and cost lint passed.",
+      "log_sha256": "88e763c4445534099e3238d82b9359ee3f2c1a7a54727f587d78f632240dbe8d"
     }
   ],
   "logs": {
@@ -348,6 +356,15 @@
       "lines": 4544,
       "gzip_bytes": null,
       "cutId": "7cbed335d243a0c4ff79aea67dd2c5c069b636dbc537a09b62ce1782bf3eeaa0",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "88e763c4445534099e3238d82b9359ee3f2c1a7a54727f587d78f632240dbe8d": {
+      "url": null,
+      "bytes": 7296720,
+      "lines": 5069,
+      "gzip_bytes": null,
+      "cutId": "ca98bd2263f3e10b6914660fe53e41d8d176f716f81fb77f64fa6c32bc9c1b8b",
       "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
       "generation": 1
     }

@@ -7,7 +7,10 @@
     "v3": "872a6ee47ea03f881e7b0ebb14596153c248164ca12e9e4e84d306997e918aa0",
     "conformance": "ea9c968fe9a8b788a88c1c625a318d58ec6d212e18fb37f55848cf56e4624c84",
     "failures": "ab6c9f089d77c09ef1f606028921e8e6362e6b155965fb37dc0a0b19e2824a72",
+    "function-old": "0dd32f032b17d2d03eaa5e214e0d003d4866cc21b81db410b5daedfcf13e1344",
+    "function-new": "a238e8c143175b244321a298e9e5d15d4c0b02acec189b42236bcd2bcbf75438",
     "slips": "6abcba123abd50cf9fd01e637812903245767122f8eda21118673dda6b8d766d",
+    "pair-exhausted": "6d822a88a9bc370b96a234b2af58819e4154158e9f90a2221bd9f39909fdc030",
     "samples": "4e843a52b0c24e31f7b1a368f91ff33d6a577cd4531d68d33a5fa2209ad9f608"
   },
   "cases": [
@@ -2528,6 +2531,23 @@
         2147483647,
         -2147483648,
         2147483647
+      ]
+    },
+    {
+      "id": "function/exhausted",
+      "kind": "property",
+      "target": "RegressionPair#agree",
+      "classes": "pair-exhausted",
+      "assume": "k >= 0",
+      "assert": "result",
+      "throws": [],
+      "expected": "violation",
+      "witness": [
+        2147483647
+      ],
+      "observed": [
+        "int -1",
+        "int -2"
       ]
     },
     {
