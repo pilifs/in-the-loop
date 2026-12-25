@@ -725,12 +725,10 @@ def admit_in_fixture(checkout, run, workspace, message, *, attempts):
 class CycleBoundary(unittest.TestCase):
     """Use the loop's actual end of cycle, without starting a client, run or workspace."""
 
-    def finish(self, mode, expected):
-        folder = Path(self.enterContext(tempfile.TemporaryDirectory()))
-        (folder / "context").write_text("uncompacted")
-        script = r'''
+    LOOP = r'''
 set -uo pipefail
 source llm-dlc/tools/loop-common.sh
+eval "$(grep '^CYCLE_RULE=' llm-dlc/tools/feature-loop.sh)"
 LOOP_CONDUCTOR=$1 STATE=$1/state SUMMARY=$1/summary SESSION_ID=fixture CLIENT=claude
 JUDGE_WAIT=0 UNWATCHED=2 unwatched=0 stop_asked= failure= client_error=
 cycle_selection=selection cycle_invocation=turn
@@ -743,22 +741,19 @@ tell() { echo "$*"; }
 observe_loop() { echo "observe $1"; }
 compact_session() { echo compact; echo compacted >"$LOOP_CONDUCTOR/context"; }
 summarize() { echo summary; }
-for cycle in 1 2; do
-  echo "$cycle inf" >"$STATE"
-  before=a after=$2
-  finish_cycle
-done
-exit 42  # a missed stop must fail, without an unbounded loop
 '''
-        result = subprocess.run(["bash", "-c", script, "fixture", str(folder), mode], cwd=TOOLS.parents[1],
-                                capture_output=True, text=True, timeout=15)
-        self.assertEqual(result.returncode, expected, result.stderr + result.stdout)
-        return folder, result.stdout.splitlines()
+
+    def shell(self, script):
+        folder = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        (folder / "context").write_text("uncompacted")
+        return folder, subprocess.run(["bash", "-c", self.LOOP + script, "fixture", str(folder)], cwd=TOOLS.parents[1],
+                                      capture_output=True, text=True, timeout=15)
 
     @cost("tool")
     def test_idle_timeout_records_the_decision_then_preserves_context_and_refuses_a_late_answer(self):
-        folder, lines = self.finish("a", 1)
-        self.assertEqual(lines, ["decided cycle=1 session=fixture decision=stop basis=timeout committed=no left=inf unwatched=1",
+        folder, result = self.shell("cycle=1 before=a after=a; echo '1 inf' >$STATE; finish_cycle; exit 42")
+        self.assertEqual(result.returncode, 1, result.stderr + result.stdout)
+        self.assertEqual(result.stdout.splitlines(), ["decided cycle=1 session=fixture decision=stop basis=timeout committed=no left=inf unwatched=1",
                                  "observe decision"])
         self.assertEqual((folder / "context").read_text(), "uncompacted")
         self.assertIn("cycle 1 made no commit, and no verdict came", (folder / "summary").read_text())
@@ -770,15 +765,73 @@ exit 42  # a missed stop must fail, without an unbounded loop
             single_run.cmd_answer(run, "continue", "too late", "high", f"1.{event['n']}")
         self.assertIsNone(conductor.read_verdict(folder, event["n"]))
 
+    def ends(self, cases):
+        """What each of CASES does, up to the status the loop ends with. Only the conductor's reply is scripted: starting it for
+        every cycle would take these tests over the limit of the quick checks (lib/tools/quick_tests.py)."""
+        return self.shell(r'''
+JUDGE_WAIT=9
+exec 3>&1
+python3() {
+  [[ "$1" == *conductor.py ]] || { command python3 "$@"; return; }
+  echo "asked ${*:4:5} ${*:13:1}" >&3
+  printf '%b\n' "$reply"; [[ "$reply" != *lost ]]
+}
+note() { [[ -z "$*" ]] || echo "$*"; }
+tell() { echo "$4 $5 $8"; }
+observe_loop() { :; }
+left() { echo "$cycle $1" >"$STATE"; stop_asked=${2-}; }
+try() {  # a name, then what is special about each cycle
+  echo "== $1"; shift
+  (cycle=0; for special; do cycle=$((cycle + 1)); left inf; before=a after=b; eval "$special"; finish_cycle; done; exit 42)
+  echo "status $?"
+}
+''' + cases)[1].stdout.splitlines()
+
+    ASKED = "asked run --answers continue,stop --wait 9 commit="
+
     @cost("tool")
     def test_committed_timeouts_compact_before_a_normal_stop_at_the_limit(self):
-        folder, lines = self.finish("b", 0)
-        after = ["observe decision", "compact", "observe compact"]
-        self.assertEqual(lines, [
-            "decided cycle=1 session=fixture decision=continue basis=timeout committed=yes left=inf unwatched=1", *after,
-            "decided cycle=2 session=fixture decision=stop basis=timeout committed=yes left=inf unwatched=2", *after, "summary"])
-        self.assertEqual([e["commit"] for e in conductor.read_events(folder)], ["made-up", "made-up"])
-        self.assertIn("after 2 cycle(s) in a row", (folder / "summary").read_text())
+        self.assertEqual(self.ends(r'''
+try silent 'reply=none; observe_loop() { echo "observe $1"; }' 'reply=none'
+try counted 'left 0; CLIENT=agy'
+'''), [
+            "== silent",
+            self.ASKED + "made-up", "  - decided to continue: no verdict came from the watcher in 9s, and the cycle committed, so the run goes on as a loop nobody watches does",
+            "decision=continue basis=timeout unwatched=1", "observe decision", "compact", "observe compact",
+            self.ASKED + "made-up", "  - decided to stop: no verdict came from the watcher after 2 cycle(s) in a row, so nothing watches the run",
+            "decision=stop basis=timeout unwatched=2", "observe decision", "compact", "observe compact", "summary",
+            "Ended now after 2 cycle(s): the run was ended there (no verdict came from the watcher after 2 cycle(s) in a row, so nothing watches the run).", "status 0",
+            "== counted",
+            "decision=not-asked basis=count unwatched=0", "summary", "Ended now after 1 cycle(s).", "status 0"])
+
+    @cost("tool")
+    def test_an_answer_and_a_command_each_end_the_run_normally(self):
+        self.assertEqual(self.ends(r'''
+try answered 'after=a reply="continue\tkeep\tgoing"' 'reply="stop\tdone"'
+try commanded 'apply_commands() { left 0 1; }'
+'''), [
+            "== answered",
+            self.ASKED + "none", "  - decided to continue: the watcher: keep\tgoing", "decision=continue basis=watcher unwatched=0", "compact",
+            self.ASKED + "made-up", "  - decided to stop: the watcher: done", "decision=stop basis=watcher unwatched=0", "compact", "summary",
+            "Ended now after 2 cycle(s): the run was ended there (the watcher: done).", "status 0",
+            "== commanded",
+            "decision=stop basis=asked unwatched=0", "compact", "summary", "Ended now after 1 cycle(s).", "status 0"])
+
+    @cost("tool")
+    def test_a_failed_question_compaction_or_rule_never_passes_for_an_answer(self):
+        self.assertEqual(self.ends(r'''
+try unavailable 'reply="continue\tlost"; compact_session() { echo compact; apply_commands() { left 0; }; }'
+try uncompacted 'reply="stop\tdone"; compact_session() { failure=full; }'
+try undecided 'reply="continue\tgo" UNWATCHED=unreadable'
+'''), [
+            "== unavailable",
+            self.ASKED + "made-up", "  - decided to continue: no verdict came from the watcher in 9s, and the cycle committed, so the run goes on as a loop nobody watches does",
+            "decision=continue basis=unavailable unwatched=1", "compact", "summary", "Ended now after 1 cycle(s).", "status 0",
+            "== uncompacted",
+            self.ASKED + "made-up", "  - decided to stop: the watcher: done", "decision=stop basis=watcher unwatched=0", "summary",
+            "Stopped now: the compaction after cycle 1 did not end well: full; session fixture needs attention.", "status 1",
+            "== undecided",
+            self.ASKED + "made-up", "Stopped now: the rule for the end of cycle 1 failed; session fixture needs attention.", "status 1"])
 
 
 class SingleRunTest(unittest.TestCase):

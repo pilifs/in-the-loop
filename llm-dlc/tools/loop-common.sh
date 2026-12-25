@@ -221,8 +221,12 @@ finish_cycle() {
       "cycle=$cycle" "session=$SESSION_ID" "turn=$STATE.turn" "before=$before" "commit=$change" \
       ${client_error:+"clientError=$(one_line "$client_error")"}) || asked=
   fi
-  result=$(python3 -I -S factory/briefs/cycle_decision.py "$committed" "$left" "$stop_asked" \
-    "${asked%%$'\t'*}" "$unwatched" "$UNWATCHED") || exit 1
+  result=$(python3 -I -S -c "$CYCLE_RULE" "$committed" "$left" "$stop_asked" "${asked%%$'\t'*}" "$unwatched" "$UNWATCHED") || {
+    # Never go on without a decision. As for an idle cycle, the session keeps its full context.
+    log "cycle $cycle: the rule for the end of a cycle failed, stopping; session $SESSION_ID needs attention"
+    note; note "Stopped $(stamp): the rule for the end of cycle $cycle failed; session $SESSION_ID needs attention."
+    exit 1
+  }
   read -r decision basis unwatched disposition <<<"$result"
   if [[ "$disposition" != recheck ]]; then
     if [[ "$basis" == watcher ]]; then
