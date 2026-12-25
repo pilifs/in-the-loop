@@ -823,6 +823,30 @@ class AQueueThatCouldNotBeRead(View):
         self.assertEqual(json.loads(repo.pipeline("status", "--json", check=False).stdout)["unknown"][0][:18], "queue: unavailable")
 
 
+class AnIdThatIsNoText(unittest.TestCase):
+    def test_that_file_is_named_and_the_runner_takes_up_the_other_jobs(self):
+        import pipeline
+        rev, folder = "a" * 40, "verification/jobs/20261225-000000-"
+        for wrong, said in (({"id": 7}, "7"), ({"id": None}, "null"), ({"id": ["a"]}, '["a"]'), ({}, "missing")):
+            files = {f"{folder}{name}.json": json.dumps(job).encode() for name, job in
+                     (("a", {"id": "20261225-000000-a"}), ("b", wrong), ("c", {"id": "20261225-000000-c"}))}
+            with (self.subTest(said), tempfile.TemporaryDirectory() as tmp,
+                  mock.patch.object(pipeline, "_job_listing", return_value=dict.fromkeys(files, "0" * 40)),
+                  mock.patch.object(pipeline, "show_many", return_value=files),
+                  mock.patch.object(pipeline, "_batch_last_commits", return_value=dict.fromkeys(files, (rev, "Queue work"))),
+                  mock.patch.object(pipeline, "resolve", side_effect=lambda revision: revision),
+                  mock.patch.object(pipeline, "load_priorities", return_value={}),
+                  mock.patch.object(pipeline.Runner, "done_ids", return_value=set()),
+                  mock.patch("sys.stderr")):
+                problems = []
+                pipeline.queued_jobs([rev], diagnostics=problems)
+                self.assertEqual(problems, [{"path": f"{folder}b.json", "revision": rev, "id": "20261225-000000-b",
+                                             "problem": f"not a job: its id is {said} where a text is expected"}])
+                runner = pipeline.Runner({"runner": {"state_dir": Path(tmp)}}, "none")
+                found = runner.pending([rev], wanted={f"20261225-000000-{name}" for name in "abc"})
+                self.assertEqual([job["id"][-1] for job, _, _ in found], ["a", "c"])
+
+
 class ClosedByALaterJob(unittest.TestCase):
     """A job that never ran is closed once a later one that asked again for its work has passed."""
 

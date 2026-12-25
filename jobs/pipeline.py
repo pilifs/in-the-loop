@@ -1275,6 +1275,9 @@ def committed_jobs(rev, needs_source=None, diagnostics=None, held=None, *, repor
         if not isinstance(job, dict):     # `[]`, a string: JSON, and no job. One such file is one row, never the whole queue's end
             not_a_job(f"not a job: a JSON {type(job).__name__} where an object is expected")
             continue
+        if not isinstance(job.get("id"), str):     # the view and the runner sort by it and keep jobs under it: one number among the texts ended both
+            not_a_job(f"not a job: its id is {json.dumps(job['id'])[:80] if 'id' in job else 'missing'} where a text is expected")
+            continue
         wanted = needs_source is None or needs_source(job.get("id") or Path(path).stem)
         parsed.append((job, path, wanted, not_a_job))
         if wanted:

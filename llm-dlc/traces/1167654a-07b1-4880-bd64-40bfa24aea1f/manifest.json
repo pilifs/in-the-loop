@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T17:09:09.187Z",
-  "ended": "2026-12-25T01:03:45.648Z",
-  "duration_seconds": 28476,
+  "ended": "2026-12-25T01:11:23.526Z",
+  "duration_seconds": 28934,
   "stats": {
-    "turns": 78,
-    "api_calls": 461,
-    "tool_calls": 617,
+    "turns": 81,
+    "api_calls": 470,
+    "tool_calls": 632,
     "tool_errors": 12,
-    "compactions": 4,
+    "compactions": 5,
     "peak_context_tokens": 482353,
     "usage": {
-      "input_tokens": 1070,
-      "output_tokens": 530459,
-      "cache_read_input_tokens": 119118989,
-      "cache_creation_input_tokens": 1668369
+      "input_tokens": 1088,
+      "output_tokens": 543865,
+      "cache_read_input_tokens": 119867351,
+      "cache_creation_input_tokens": 1761475
     }
   },
   "tools": {
-    "Bash": 569,
+    "Bash": 584,
     "Monitor": 16,
     "TaskStop": 13,
     "SendMessage": 7,
@@ -101,7 +101,7 @@
     {
       "index": 4,
       "started": "2026-12-24T23:23:55.628Z",
-      "ended": "2026-12-25T01:03:45.648Z",
+      "ended": "2026-12-25T01:08:32.195Z",
       "turns": 13,
       "api_calls": 96,
       "usage": {
@@ -111,14 +111,28 @@
         "cache_creation_input_tokens": 460802
       },
       "peak_context_tokens": 482353
+    },
+    {
+      "index": 5,
+      "started": "2026-12-25T01:08:32.012Z",
+      "ended": "2026-12-25T01:11:23.526Z",
+      "turns": 3,
+      "api_calls": 9,
+      "usage": {
+        "input_tokens": 18,
+        "output_tokens": 13406,
+        "cache_read_input_tokens": 748362,
+        "cache_creation_input_tokens": 93106
+      },
+      "peak_context_tokens": 114657
     }
   ],
   "log": {
-    "sha256": "9f39abdbdc096960baa7c58ba23bfbd20ced18d9e938af377af198771219a11d",
-    "bytes": 4939683,
-    "lines": 5242,
+    "sha256": "b156b119e08f385a732fbaf811b659fc3fef996ab64e8564961054069c399bd1",
+    "bytes": 5102951,
+    "lines": 5386,
     "gzip_bytes": null,
-    "cutId": "aa891fabce7ff15819a51bb4caa3856639bc48c3739d03827cd664d3061196ca",
+    "cutId": "e3fd7f223eded85ea2493dfbbc311747ff07e7bc6e6d1c2f08b218d0eb905731",
     "generation": 1,
     "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f"
   },
@@ -427,6 +441,14 @@
       "summary": "proof-01-final · 4 passed",
       "body": "Outputs applied for 4 of the 4 job(s). 20261224-235943-proof-01-final-random-arrays-4c59e65b: passed: 1 passed step(s) in 10m05s, peak 644.0 MiB (estimated 20m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261224-235943-proof-01-final-random-edges-e41b9e08: passed: 1 passed step(s) in 15m05s, peak 584.2 MiB (estimated 25m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261224-235943-proof-01-final-random-loops-c2cbcbbc: passed: 1 passed step(s) in 10m01s, peak 827.1 MiB (estimated 35m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261224-235943-proof-01-final-random-wide-537c8ca8: passed: 1 passed step(s) in 14m06s, peak 1.3 GiB (estimated 15m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
       "log_sha256": "9f39abdbdc096960baa7c58ba23bfbd20ced18d9e938af377af198771219a11d"
+    },
+    {
+      "change_id": "xvmtnmpyqywrsvtksuwyqpsqqqlyxsym",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep one job file with a non-text id from ending the queue",
+      "body": "A committed job file whose id is a number, null, a list or missing ended the queue view with a TypeError, and the runner's own read of the queue with it: both sort by the id and keep the jobs under it. The queue is read from every workspace's commit, so one such file anywhere stopped it for all of them.\n\nSuch a file is now left out where the job files are read, like a file that is no JSON. The view shows it as one invalid row with the reason, the runner prints a warning, and the other jobs go on.\n\nVerified on made-up repositories with eight kinds of id, through the real view and Runner.pending, before and after. The new unit test fails on the code before. Quick tests 176 of 176 and 168 replays agree. The slower tests have not run. All 4,396 job files in the repository have a text as id. A wrong type in submitted, priority, supersedes, needs, labels or steps can still end the view and is not part of this change.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "b156b119e08f385a732fbaf811b659fc3fef996ab64e8564961054069c399bd1"
     }
   ],
   "logs": {
@@ -697,6 +719,15 @@
       "lines": 5242,
       "gzip_bytes": null,
       "cutId": "aa891fabce7ff15819a51bb4caa3856639bc48c3739d03827cd664d3061196ca",
+      "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
+      "generation": 1
+    },
+    "b156b119e08f385a732fbaf811b659fc3fef996ab64e8564961054069c399bd1": {
+      "url": null,
+      "bytes": 5102951,
+      "lines": 5386,
+      "gzip_bytes": null,
+      "cutId": "e3fd7f223eded85ea2493dfbbc311747ff07e7bc6e6d1c2f08b218d0eb905731",
       "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
       "generation": 1
     }
