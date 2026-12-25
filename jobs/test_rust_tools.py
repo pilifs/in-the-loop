@@ -8,6 +8,7 @@ import unittest
 from unittest import mock
 
 import pipeline
+import rust_tools
 
 
 class RustTools(unittest.TestCase):
@@ -24,7 +25,7 @@ class RustTools(unittest.TestCase):
         self.program(self.cargo / "bin/rustup")
         for name in ("cargo", "rustc"):
             (self.cargo / "bin" / name).symlink_to("rustup")
-        self.select = self.enterContext(mock.patch.object(pipeline.rust_tools.subprocess, "run",
+        self.select = self.enterContext(mock.patch.object(rust_tools.subprocess, "run",
                                        return_value=SimpleNamespace(returncode=0, stdout=str(self.root / "bin/rustc") + "\n")))
 
     def program(self, path):
@@ -53,7 +54,7 @@ class RustTools(unittest.TestCase):
         self.assertEqual(self.select.call_args.args[0], [str(self.cargo / "bin/rustup"), "which", "rustc"])
         self.assertEqual(self.select.call_args.kwargs["cwd"], self.home)
         box, env = ["box", "--"], {"PATH": "/from-job", "RUSTC_WRAPPER": "host", "CARGO_TARGET_DIR": "shared"}
-        self.entry["rustTools"].install(box, env, {})
+        self.entry["stepTools"].install(box, env, {})
         self.assertEqual(box[:2] + box[-1:], ["box", "--ro-bind", "--"])
         self.assertEqual(box[1:-1:3], ["--ro-bind"] * 3)
         self.assertEqual(box[2:-1:3], [str(self.root), *(str(self.cargo / "registry" / k / public) for k in ("index", "cache"))])
@@ -66,13 +67,13 @@ class RustTools(unittest.TestCase):
         self.assertEqual(result["status"], "error")
         self.assertIn("lacks cargo", result["attention"][0])
         self.assertIn("--needs-readiness", result["attention"][0])
-        self.assertNotIn("rustTools", self.entry)
+        self.assertNotIn("stepTools", self.entry)
 
     def test_unusable_selection_never_mounts_an_arbitrary_parent(self):
         self.select.return_value.stdout = str(self.cargo / "bin/rustc")
         result = self.prepare()
         self.assertEqual(result["status"], "error")
-        self.assertNotIn("rustTools", self.entry)
+        self.assertNotIn("stepTools", self.entry)
 
     def test_the_failed_timing_job_gets_its_declared_tools_before_the_python_step(self):
         # Replay the actual job through preparation and command assembly. Never run its timing workload.
@@ -112,7 +113,7 @@ class RustTools(unittest.TestCase):
         public.mkdir(parents=True)
         (self.cargo / "registry").symlink_to(other, target_is_directory=True)
         self.assertIsNone(self.prepare()["status"])
-        self.assertEqual([source for source, _ in self.entry["rustTools"].mounts], [self.root, public, self.home / "jdk"])
+        self.assertEqual([source for source, _ in self.entry["stepTools"].mounts], [self.root, public, self.home / "jdk"])
 
     def test_other_prerequisites_and_job_owned_cargo_home_are_preserved(self):
         self.job["requires"].append("missing-test-command")
@@ -121,7 +122,7 @@ class RustTools(unittest.TestCase):
         box = ["--"]
         custom = {"CARGO_HOME": "/tmp/own", "CARGO_TARGET_DIR": "out"}
         env = custom.copy()
-        self.entry["rustTools"].install(box, env, custom)
+        self.entry["stepTools"].install(box, env, custom)
         self.assertEqual(box, ["--ro-bind", str(self.root), "/run/itl-rust", "--"])
         self.assertEqual({k: env[k] for k in custom}, custom)
 
@@ -135,7 +136,7 @@ class RustTools(unittest.TestCase):
         self.program(jar)
         self.assertIsNone(self.prepare()["status"])
         box, env = ["--"], {}
-        self.entry["rustTools"].install(box, env, {})
+        self.entry["stepTools"].install(box, env, {})
         self.assertEqual(box[1::3], [str(self.root), str(jdk), str(jar)])
         self.assertEqual(env["TLA2TOOLS_JAR"], "/run/itl-tools/tla2tools.jar")
         self.assertIn(env["JAVA_HOME"] + "/bin", env["PATH"].split(os.pathsep))
@@ -145,9 +146,9 @@ class RustTools(unittest.TestCase):
                            ({**self.job, "purpose": "resolve"}, self.entry), ({"requires": ["jvmcontract"]}, self.entry)):
             adapter = mock.Mock()
             adapter.missing.return_value = ["as before"]
-            self.assertEqual(pipeline.rust_tools.missing(job, entry, adapter, pipeline.sandbox), ["as before"])
+            self.assertEqual(pipeline.step_tools.missing(job, entry, adapter, pipeline.sandbox), ["as before"])
             adapter.missing.assert_called_once_with(job["requires"])
-            self.assertNotIn("rustTools", entry)
+            self.assertNotIn("stepTools", entry)
         self.select.assert_not_called()
 
 

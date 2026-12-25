@@ -120,7 +120,7 @@ import storage_cli
 import storage_review
 import storage_capacity
 import project_inputs
-import rust_tools
+import step_tools
 import admission_history
 import admission_look
 import brief_source
@@ -2689,7 +2689,7 @@ class Runner:
                 dst.parent.mkdir(parents=True, exist_ok=True)
                 dst.symlink_to(src)
         adapter = workload_of(job)
-        missing = rust_tools.missing(job, entry, adapter, sandbox)
+        missing = step_tools.missing(job, entry, adapter, sandbox)
         if missing:
             result["status"] = "error"
             result["attention"].append("missing on this machine: " + ", ".join(missing))
@@ -2886,7 +2886,7 @@ class Runner:
                     box = box[:-1] + [v for _, src, dst in aliases for v in ("--ro-bind", src, dst)] + ["--"]
                 step_env = {**sandbox.clean(env, Path("/tmp")), **{k: str(v) for k, v in job_env(job).items()}}   # what the job itself sets stays
                 sandbox.search_tool(box, step_env)
-                if tools := entry.get("rustTools"):
+                if tools := entry.get("stepTools"):
                     tools.install(box, step_env, job_env(job))
                 if offline is not None:
                     offline["alone"] = {"home": "empty, of this step", "tmp": "empty, of this step"}

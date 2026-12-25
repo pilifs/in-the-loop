@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-20T20:20:02.422Z",
-  "ended": "2026-12-25T14:17:45.563Z",
-  "duration_seconds": 410263,
+  "ended": "2026-12-25T14:43:16.512Z",
+  "duration_seconds": 411794,
   "stats": {
-    "turns": 90,
-    "api_calls": 5847,
-    "tool_calls": 10784,
-    "tool_errors": 123,
+    "turns": 91,
+    "api_calls": 5895,
+    "tool_calls": 10867,
+    "tool_errors": 124,
     "compactions": 20,
     "peak_context_tokens": 550439,
     "usage": {
-      "input_tokens": 11635291,
-      "output_tokens": 2204929,
-      "cache_read_input_tokens": 1641217891,
+      "input_tokens": 11683940,
+      "output_tokens": 2225371,
+      "cache_read_input_tokens": 1660348457,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 5360,
-    "Bash": 5129,
+    "exec": 5407,
+    "Bash": 5165,
     "apply_patch": 69,
     "followup_task": 65,
     "sleep": 46,
@@ -390,24 +390,24 @@
     {
       "index": 20,
       "started": "2026-12-25T00:42:21.244Z",
-      "ended": "2026-12-25T14:17:45.563Z",
-      "turns": 5,
-      "api_calls": 265,
+      "ended": "2026-12-25T14:43:16.512Z",
+      "turns": 6,
+      "api_calls": 313,
       "usage": {
-        "input_tokens": 638465,
-        "output_tokens": 93587,
-        "cache_read_input_tokens": 57585463,
+        "input_tokens": 687114,
+        "output_tokens": 114029,
+        "cache_read_input_tokens": 76716029,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 374028
+      "peak_context_tokens": 422235
     }
   ],
   "log": {
-    "sha256": "9cf02f45bf889ffe2c7cb4e6d6960538fde119fea568a0b4cd3f0e628c801e52",
-    "bytes": 77835642,
-    "lines": 46472,
+    "sha256": "01cfe0153f3d35624024b27dfa83e226fa1a42f6af0fdc9897c5c40bcea4e718",
+    "bytes": 78263599,
+    "lines": 46866,
     "gzip_bytes": null,
-    "cutId": "872af051241d40d19d21d1b8e1e2918832d9fa0ce3aac4a4cad8dc7dfc4ff039",
+    "cutId": "1807ad4408ef656759049c0330467d783305c08af7e2928fba5d7053e36e4b8c",
     "generation": 1,
     "stream": "01a2951c-5404-74d0-a52b-643fba13359f"
   },
@@ -1916,6 +1916,14 @@
       "summary": "Give isolated Rust jobs the toolchain they declare",
       "body": "The runner found a rustup launcher before masking its home. Resolve the installed toolchain during preparation, provide public crates.io downloads read-only and give Cargo private unpacking space. Include declared Java tools and the verification TLC jar. Preserve explicit readiness inputs and report missing Rust tools before launching a step.\n\nReplayed the failed timing job through command assembly. A tiny offline Cargo test passed through the runner with both network policies and both project lockfiles resolved offline. All 1,322 selected quick tests and 190 saved cases passed.",
       "log_sha256": "9cf02f45bf889ffe2c7cb4e6d6960538fde119fea568a0b4cd3f0e628c801e52"
+    },
+    {
+      "change_id": "optostqvptqnuwwrzzzkrqmyrqzsqswp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Provide Java to isolated job steps independently of Rust",
+      "body": "Select one runner installation for the Java commands a job declares. Bind it read-only and provide the Java runtime for verification jobs that require the TLC jar. Preserve the separate views for readiness and service jobs. A job with no Rust requirement never consults rustup or receives the Cargo cache.\n\nThe recorded schedule job and nine other fast cases cover selection, rejection and isolation. Disposable jobs compiled and ran Java, detected jdk.jdi and started TLC help. Both Rust smoke checks still passed. All 1,331 selected quick tests and 190 saved replay cases passed.",
+      "log_sha256": "01cfe0153f3d35624024b27dfa83e226fa1a42f6af0fdc9897c5c40bcea4e718"
     }
   ],
   "logs": {
@@ -3482,6 +3490,15 @@
       "lines": 46472,
       "gzip_bytes": null,
       "cutId": "872af051241d40d19d21d1b8e1e2918832d9fa0ce3aac4a4cad8dc7dfc4ff039",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "01cfe0153f3d35624024b27dfa83e226fa1a42f6af0fdc9897c5c40bcea4e718": {
+      "url": null,
+      "bytes": 78263599,
+      "lines": 46866,
+      "gzip_bytes": null,
+      "cutId": "1807ad4408ef656759049c0330467d783305c08af7e2928fba5d7053e36e4b8c",
       "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
       "generation": 1
     }
