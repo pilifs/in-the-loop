@@ -5,7 +5,7 @@
 //!
 //! No answer needs to be wrong for such a note to be found. A debug build evaluates every one at the inputs that were listed or
 //! drawn for the claim ([`super::trials`]) and stops at the first that is wrong. It does the same with every fact that the solver
-//! was given of an operation it chose the result of ([`Blaster::fact`]).
+//! was given of an operation it chose the result of ([`Blaster::fact`]). So does any build that is asked to ([`super::super::STEPS_ENV`]).
 
 use super::super::sums::Note;
 use super::{real_operation, Blaster};
@@ -63,6 +63,7 @@ mod tests {
     /// Two numbers with some inputs drawn, and `7 * a + b`.
     fn weighed() -> (Blaster, [Bits; 3]) {
         let mut b = Blaster::new();
+        b.checks = true;
         let [x, y] = [b.fresh(32), b.fresh(32)];
         b.draw(&[], &[x.clone(), y.clone()]);
         let seven = b.constant(7, 32);

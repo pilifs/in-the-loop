@@ -991,7 +991,8 @@ circuits. [Unit tests](src/bmc/bits.rs) compare those with Rust on edge cases, a
 A build with debug assertions, as the tests have, checks each step of a proof too. It evaluates what a rule gave at the
 inputs that were listed or drawn and take the path. At all of them it evaluates [what is noted of words for later
 paths](src/bmc/bits/notes.rs) and what the solver is told of an operation. It stops at the first value that the JVM
-would not compute, even where the answer is right.
+would not compute, even where the answer is right. A release build does the same with `JVMCONTRACT_CHECK_STEPS=1`. The
+statistics say how often a step was compared at an input, as `step_checks`.
 To have JBMC prove a statement again, use [`--confirm`](#confirm-a-native-proof-with-jbmc).
 See [conformance tests](tests/conformance.rs) for comparisons with the JVM.
 
@@ -1786,7 +1787,7 @@ python3 lib/tools/random_arithmetic.py --checker lib/target/release/jvmcontract 
 
 [The comparison](tools/random_arithmetic.py) makes small methods of two inputs. The JVM tries every pair of values that a method's guard allows, so it is known which claims about the method are true. The checker is asked for true and false ones. A wrong answer is a defect, and the command prints the method and fails. It fails too where the interpreter does not confirm a counterexample. Any other open answer is no defect. Thirteen profiles are about numbers. They include calendar arithmetic, counts of leap years beside each other, numbers and constants at the ends of the `int` and `long` ranges, pairs of formulas that differ on a few numbers, numbers divided in several branches, common divisors in many forms, divisions left out where the divisor is zero, the JDK's integer methods with overflow checks, byte arrays and boxes, small arrays that are written at computed places, and floating-point conversions and comparisons. Five are about the rest of a method: objects with exceptions, text, collections, an array or a String as an input, and loops that only an invariant closes. A seed gives the same methods every time. The summary counts why claims stay open.
 
-A checker with debug assertions finds more on the same methods, as it also stops at a wrong step behind a right answer. Build one with `cargo build --profile test-fast` and name `lib/target/test-fast/jvmcontract`.
+With `JVMCONTRACT_CHECK_STEPS=1` the comparison finds more on the same methods, as the checker then also stops at a wrong step behind a right answer. So does a build with debug assertions, `cargo build --profile test-fast`, which checks for overflow as well.
 
 With `--pairs` the checker compares two versions of each method. The second has one small edit, such as another number or operator, a result for one input alone, or the same thing computed in another way. The JVM tries both on every input, so it is known whether they ever differ. With `--unwind 2` the loops of every profile go past the bound, where the checker needs an invariant.
 

@@ -37,8 +37,11 @@ The profiles choose what the methods look like:
     inputs      an array or a String as the first input, of every length up to three and with every content from a few values
     loops       loops that go round more often than they are unwound, which the checker closes with an invariant
 
+With JVMCONTRACT_CHECK_STEPS=1 the checker holds each of its steps to real arithmetic and stops at a wrong one, which
+counts as a wrong answer. It finds more than the answers show.
+
 A seed gives the same methods every time. summary.json in --out has the counts, the reasons that claims stay open for,
-the checker's digest and the source of every method that was answered wrongly.
+the checker's digest and settings and the source of every method that was answered wrongly.
 """
 import argparse
 import collections
@@ -62,7 +65,7 @@ LARGE = [255, 256, 365, 366, 400, 719, 1000, 1024, 1440, 1461, 3600, 4096, 7200,
          86400, 100000, 146097, 604800, 1000000]
 HUGE = [2**30, 2**31 - 1, 10**9, 86400000, 715827883, 1431655765, 306783379]
 CALENDAR = [1461, 36524, 36525, 146097, 86400, 604800, 400, 100, 365, 366, 1440, 1000, 153, 5000, 7, 12, 30, 60, 24, 4]
-RULES = ("quotients", "common_divisors", "cycles", "reciprocals_proved", "read_backs_proved", "inputs_tried", "calls_drawn", "loops")
+RULES = ("quotients", "common_divisors", "cycles", "reciprocals_proved", "read_backs_proved", "inputs_tried", "calls_drawn", "loops", "step_checks")
 END = {"int": 2**31, "long": 2**63}
 # Encodings about which floats and doubles change: zero, the least normal one, one, where the last bit counts one, two to
 # the 31 and 63, infinity and a NaN. Each has a negative twin.
@@ -1126,7 +1129,8 @@ def main(argv=None):
         with open(args.checker, "rb") as binary:
             digest = hashlib.file_digest(binary, "sha256").hexdigest()
         release = (Path(home) / "release").read_text().splitlines()
-        summary = {"checker": digest, "java": next((line for line in release if line.startswith("JAVA_RUNTIME_VERSION")), None),
+        settings = {name: value for name, value in os.environ.items() if name.startswith("JVMCONTRACT_") and name != "JVMCONTRACT_LIB_TREE"}
+        summary = {"checker": digest, "settings": settings, "java": next((line for line in release if line.startswith("JAVA_RUNTIME_VERSION")), None),
                    "seconds": args.seconds, "unwind": args.unwind, "jobs": args.jobs, "rows": rows, "wrong": wrong}
         (args.out / "summary.json").write_text(json.dumps(summary, indent=1) + "\n")
     return 1 if wrong else 0

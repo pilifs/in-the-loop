@@ -49,6 +49,8 @@ pub(super) struct Trials {
     /// Where each variable's row is, by number: [`UNKNOWN`], [`OTHER`], or the row's number and two.
     place: Vec<u32>,
     rows: Vec<u64>,
+    /// How often something was compared at an input ([`Trials::says`], [`Trials::refuted`]).
+    compared: u64,
 }
 
 const UNKNOWN: u32 = 0;
@@ -231,6 +233,7 @@ impl Trials {
     /// Whether one of some literals is true at each of the inputs, as far as they depend on nothing else.
     fn says(&mut self, b: &Blaster, some: &[Lit]) -> bool {
         let Some(rows) = some.iter().map(|&l| self.row(b, l)).collect::<Option<Vec<_>>>() else { return true };
+        self.compared += self.count as u64;
         (0..self.count).all(|i| rows.iter().any(|&(at, not)| (self.rows[at + i / 64] ^ not) >> (i % 64) & 1 == 1))
     }
 
@@ -241,6 +244,7 @@ impl Trials {
         if !others.is_empty() || words.iter().flat_map(|word| word.iter()).any(|&l| self.row(b, l).is_none()) {
             return None;
         }
+        self.compared += (0..self.count).filter(|i| left[i / 64] >> (i % 64) & 1 == 1).count() as u64;
         left.into_iter().enumerate().filter(|(_, left)| *left != 0).find_map(|(lane, left)| {
             let values: Vec<[u64; 64]> = words.iter().map(|word| self.values(word, lane)).collect();
             let some = (0..64).filter(|i| left >> i & 1 == 1 && lane * 64 + i < self.count);
@@ -503,6 +507,11 @@ impl Blaster {
         let found = self.facts.iter().find(|fact| trials.iter_mut().any(|trials| !trials.says(self, fact))).cloned();
         self.trials = trials;
         found
+    }
+
+    /// How often a step, a note or a fact was compared with real arithmetic at an input.
+    pub fn step_checks(&self) -> u64 {
+        self.trials.iter().map(|trials| trials.compared).sum()
     }
 
     /// The words' values at an input that was listed or drawn and makes every condition true, where they are not what `holds`

@@ -266,7 +266,10 @@ def run(name, label, only, seconds, registration, part=None, tables=True, runs=H
                     base = {"id": check["id"], "side": side, "role": check["role"], "predicted": EXPECT[predicted], **measured,
                             "exit": status, "raw": raw.name, "rawSha256": sha(raw)}
                     decoded, end = wire.read(raw.read_text(), check["kind"], status if type(status) is int else 2, rows=1)
-                    if status == "timed-out" or not end.ok:
+                    if type(status) is int and status not in (0, 1, 2):
+                        # The checker stops itself at a wrong step of its own (JVMCONTRACT_CHECK_STEPS=1).
+                        row = dict(base, outcome="undecided", blocker=note[:1000] or f"the checker stopped ({status})", crashed=True)
+                    elif status == "timed-out" or not end.ok:
                         row = dict(base, outcome="undecided", blocker=note.splitlines()[-1] if note else f"no outcome ({status})")
                     else:
                         row = judge(check, side, status, decoded.outcomes[0], pair, base)
@@ -281,8 +284,8 @@ def run(name, label, only, seconds, registration, part=None, tables=True, runs=H
         raise
     finally:
         write(out / "summary.json", log)
-    # An impossible verdict is a failure of the measurement. An open obligation is a result.
-    wrong = [c for c in log["checks"] if c["outcome"] != "undecided" and not c["asPredicted"] and c["role"] in ("negative", "must-stay-open", "positive")]
+    # An impossible verdict is a failure of the measurement, and so is a checker that stops itself. An open obligation is a result.
+    wrong = [c for c in log["checks"] if c.get("crashed") or c["outcome"] != "undecided" and not c["asPredicted"] and c["role"] in ("negative", "must-stay-open", "positive")]
     return 1 if wrong else 0
 
 

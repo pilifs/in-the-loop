@@ -163,7 +163,7 @@ impl Outcome {
         macro_rules! add {
             ($($field:ident),*) => { $(self.$field += other.$field;)* };
         }
-        add!(paths, merges, solves, conflicts, inputs_tried, calls_tried, calls_drawn, calls_mended, solving, evaluated, evaluating, clauses, variables, divisions, refined,
+        add!(paths, merges, solves, conflicts, inputs_tried, calls_tried, calls_drawn, calls_mended, step_checks, solving, evaluated, evaluating, clauses, variables, divisions, refined,
             multiplications, refined_multiplications, reciprocals, reciprocals_proved, quotients, common_divisors, odd_parts, read_backs, read_backs_proved,
             word_operations, seconds, loading, decoding, encoding, witness, tied, summaries_reused, calls_as_one_function, calls_related);
     }

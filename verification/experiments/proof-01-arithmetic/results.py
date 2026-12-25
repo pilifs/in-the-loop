@@ -6,7 +6,8 @@
 
 A row is one obligation on one side. "Newest" is the answer of the last job that asked for it, so an answer that a later
 checker lost would show here. A row with no baseline job, or none at all, says so. The jobs that compared the checker with
-a JVM on random methods are counted below the table.
+a JVM on random methods are counted below the table. A run in which the checker held each of its steps to real arithmetic
+costs more, so it is told apart and has a line of its own.
 """
 from pathlib import Path
 import argparse
@@ -29,11 +30,17 @@ def registered():
     return rows
 
 
-def answers(runs):
-    """The jobs' answers by obligation and side, oldest first."""
+def steps_checked(summary):
+    return (summary["checker"].get("settings") or {}).get("JVMCONTRACT_CHECK_STEPS") == "1"
+
+
+def answers(runs, steps=False):
+    """The jobs' answers by obligation and side, oldest first, without checked steps or with them."""
     found = {}
     for path in sorted(Path(runs).glob("*/*/summary.json")):
         summary = json.loads(path.read_text())
+        if summary.get("checks") and steps_checked(summary) != steps:
+            continue
         for check in summary.get("checks", ()):
             row = {**check, "label": summary["label"], "job": summary.get("job") or "", "checker": summary["checker"]["sha256"][:12]}
             found.setdefault((check["id"], check["side"]), []).append(row)
@@ -125,6 +132,19 @@ def both(runs):
             f"{sum(f['seconds'] for f, _ in pairs):.1f} s before and {sum(l['seconds'] for _, l in pairs):.1f} s now. Slower by half or more: {', '.join(slower) or 'none'}.")
 
 
+def held(runs):
+    """What the runs with checked steps came to, against the newest ones without."""
+    plain, rows = answers(runs), [asked[-1] for asked in answers(runs, steps=True).values()]
+    if not rows:
+        return "No run has checked its steps."
+    twins = [plain.get((row["id"], row["side"]), [None])[-1] for row in rows]
+    same = sum(twin is not None and twin["outcome"] == row["outcome"] for row, twin in zip(rows, twins))
+    checks = [(row.get("statistics") or {}).get("step_checks", 0) for row in rows]
+    return (f"With every step held to real arithmetic, {same} of {len(rows)} rows have the same answer, and the checker stopped itself in {sum(bool(row.get('crashed')) for row in rows)}. "
+            f"In {sum(n > 0 for n in checks)} rows there were steps and inputs to compare, {sum(checks):,} times in all. "
+            f"They took {sum(row['seconds'] for row in rows):.0f} s, and {sum(twin['seconds'] for twin in twins if twin):.0f} s without.")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("cases", nargs="*")
@@ -140,7 +160,7 @@ def main():
         for case in re.findall(r"<!-- results:(\w+) -->", text):
             block = f"<!-- results:{case} -->\n\n{markdown(case, runs)}\n\n<!-- end -->"
             text = re.sub(rf"<!-- results:{case} -->.*?<!-- end -->", lambda _: block, text, count=1, flags=re.S)
-        text = re.sub(r"<!-- checkers -->.*?<!-- end -->", lambda _: f"<!-- checkers -->\n\n{checkers(args.runs)}\n\n<!-- end -->", text, count=1, flags=re.S)
+        text = re.sub(r"<!-- checkers -->.*?<!-- end -->", lambda _: f"<!-- checkers -->\n\n{checkers(args.runs)}\n\n{held(args.runs)}\n\n<!-- end -->", text, count=1, flags=re.S)
         for names in re.findall(r"<!-- costs:([^>]*) -->", text):
             block = f"<!-- costs:{names} -->\n\n{costs(runs, names.split(','))}\n\n{both(runs)}\n\n<!-- end -->"
             text = re.sub(rf"<!-- costs:{re.escape(names)} -->.*?<!-- end -->", lambda _: block, text, count=1, flags=re.S)
@@ -160,6 +180,7 @@ def main():
             print(f"{name:<24}{side:<7}{expected:<11}{said(first):<26}{said(last):<26}{last['label'] if last else '':<10}{why}")
     print(f"\n{decided} of {total} rows as registered, {before} on the baseline")
     print(both(runs))
+    print(held(args.runs))
     for line in compared(args.runs):
         print(line)
 

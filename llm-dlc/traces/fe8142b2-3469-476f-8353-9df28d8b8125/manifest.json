@@ -12,27 +12,27 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T02:35:44.105Z",
-  "ended": "2026-12-25T12:54:01.833Z",
-  "duration_seconds": 123498,
+  "ended": "2026-12-25T13:08:02.808Z",
+  "duration_seconds": 124339,
   "stats": {
     "turns": 1,
-    "api_calls": 2529,
-    "tool_calls": 3189,
-    "tool_errors": 26,
+    "api_calls": 2558,
+    "tool_calls": 3227,
+    "tool_errors": 27,
     "compactions": 20,
     "peak_context_tokens": 566826,
     "usage": {
-      "input_tokens": 5070,
-      "output_tokens": 4337735,
-      "cache_read_input_tokens": 827361828,
-      "cache_creation_input_tokens": 11241941
+      "input_tokens": 5128,
+      "output_tokens": 4368140,
+      "cache_read_input_tokens": 835977021,
+      "cache_creation_input_tokens": 11324735
     }
   },
   "tools": {
-    "Bash": 3165,
+    "Bash": 3200,
     "TaskStop": 11,
+    "Read": 7,
     "ToolSearch": 6,
-    "Read": 4,
     "Write": 3
   },
   "files_touched": [
@@ -324,24 +324,24 @@
     {
       "index": 20,
       "started": "2026-12-25T12:28:30.054Z",
-      "ended": "2026-12-25T12:54:01.833Z",
+      "ended": "2026-12-25T13:08:02.808Z",
       "turns": 0,
-      "api_calls": 54,
+      "api_calls": 83,
       "usage": {
-        "input_tokens": 108,
-        "output_tokens": 52800,
-        "cache_read_input_tokens": 9505389,
-        "cache_creation_input_tokens": 246455
+        "input_tokens": 166,
+        "output_tokens": 83205,
+        "cache_read_input_tokens": 18120582,
+        "cache_creation_input_tokens": 329249
       },
-      "peak_context_tokens": 260572
+      "peak_context_tokens": 343366
     }
   ],
   "log": {
-    "sha256": "e2ac3394f2a158ca89d4a5050c11d4183489c80d97477e85873d28909f9be5db",
-    "bytes": 27375254,
-    "lines": 19723,
+    "sha256": "532a50e1d09aefbcec1c971b6fc1f2b4f626148ea1da26883326e81553e64815",
+    "bytes": 27641293,
+    "lines": 19937,
     "gzip_bytes": null,
-    "cutId": "a74aa8e33ac249e094674d8d47dffa5f12041c1586e8eeaee0318d5e45612153",
+    "cutId": "a77a9391b71e3914725984e115ae13d8b620091624c604d4d660dc912f4e9707",
     "generation": 1,
     "stream": "fe8142b2-3469-476f-8353-9df28d8b8125"
   },
@@ -730,6 +730,14 @@
       "summary": "Give a division by zero one value in every part of the checker",
       "body": "The JVM throws where a divisor is zero, so a guarded division has another number there. Where the two paths meet, the checker tries whether one word is right on both, and may take the quotient for both if trying shows them equal. A division by zero had three meanings then. The trials said minus one, a built divider says one for a negative dividend, and the solver was free to choose before that. So a claim that is false could be proved, and a true one got a counterexample that does not repeat.\n\nIt was found by the job 20261225-091704-proof-01-closing-random-ends-ba43772b, whose random method f90 of seed 2003 got such a counterexample. The step exists since ea71bf131bc2, in this unlanded work alone. No registered row of proof-01 used it: among the 184 rows asked again with a build that names each such word, none was a division by a number that is not constant. Of the eight others, six stay open and two have no cycles, which the step needs.\n\nNow it is the value that SMT-LIB defines everywhere, and the solver is told so with the other facts of a division. A debug build also holds every fact that the solver is given of an operation to the inputs that were tried. With the old mistake put back, that check stops within 160 random methods.\n\nVerified: the 184 registered rows give the same answers, the 131 of the first two registrations with the same number of conflicts. A new profile of the random comparison divides by numbers that are zero on a few inputs. It shows nine wrong answers in 1,971 claims with the mistake, one of them a false proof, and none without. 5,700 claims of all profiles are clean on two builds that check each step. Of 19 deliberate faults 17 are noticed, one changes nothing, and the last got a test. 1,120 quick tests and the replays pass. The slow tests were not run.\n\nThe generator could also move a line before the one that declares what it reads, which stopped the job 20261225-115626-proof-01-years-random-pairs-numbers-9c969fe9 with a compile error. It has a test now.\n\nCorrection to a92a6063265f: it says that all 47 jobs of the batch proof-01-closing passed. 44 did. Of the other three, random-ends found this mistake, and random-held and random-held-pairs never started, because a job has no cargo on its path.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "e2ac3394f2a158ca89d4a5050c11d4183489c80d97477e85873d28909f9be5db"
+    },
+    {
+      "change_id": "ppuzuykzlwwwrlyqnpmutnuvqsxorlps",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Let a release build check each step of its own proofs",
+      "body": "A build with debug assertions evaluates what each rule of the checker gives at the inputs that were tried for a claim, and stops at the first value that the JVM would not compute. Jobs of the pipeline get a release build and have no cargo to make another, so two official jobs with such a build never started. Now any build does it with JVMCONTRACT_CHECK_STEPS=1. The statistics say how often something was compared, as step_checks.\n\nThe random comparison and the measuring script of proof-01 pass the setting on and record it. The measuring script now fails when the checker stops itself, and its tables tell runs with checked steps apart.\n\nVerified: with the last mistake put back, a release build with the setting stops in 256 of 790 random claims. The answers of the old checker show six there. On the corrected checker nothing stops, and the time is the same. The 131 registered rows of the first two registrations make the same search with it, conflict for conflict, and the 53 later ones give the same answers. 127 of 127 groups of quick tests pass. The slow tests were not run.\n\nCorrection to 59f5397fc139: it says that 5,700 random claims were clean on the two builds that check their steps. There were 6,030, of which 5,639 were decided.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "532a50e1d09aefbcec1c971b6fc1f2b4f626148ea1da26883326e81553e64815"
     }
   ],
   "logs": {
@@ -1162,6 +1170,15 @@
       "lines": 19723,
       "gzip_bytes": null,
       "cutId": "a74aa8e33ac249e094674d8d47dffa5f12041c1586e8eeaee0318d5e45612153",
+      "stream": "fe8142b2-3469-476f-8353-9df28d8b8125",
+      "generation": 1
+    },
+    "532a50e1d09aefbcec1c971b6fc1f2b4f626148ea1da26883326e81553e64815": {
+      "url": null,
+      "bytes": 27641293,
+      "lines": 19937,
+      "gzip_bytes": null,
+      "cutId": "a77a9391b71e3914725984e115ae13d8b620091624c604d4d660dc912f4e9707",
       "stream": "fe8142b2-3469-476f-8353-9df28d8b8125",
       "generation": 1
     }

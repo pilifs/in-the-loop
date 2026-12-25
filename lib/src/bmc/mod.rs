@@ -418,6 +418,8 @@ pub struct Outcome {
     pub cycles: Vec<i64>,
     /// See [`Stats::parts`].
     pub parts: u64,
+    /// See [`Stats::step_checks`].
+    pub step_checks: u64,
     pub solving: f64,
     pub evaluated: u64,
     pub evaluating: f64,
@@ -543,6 +545,7 @@ impl Outcome {
             calls_mended: self.calls_mended,
             cycles: self.cycles.clone(),
             parts: self.parts,
+            step_checks: self.step_checks,
             solving_seconds: self.solving,
             gates_evaluated: self.evaluated,
             evaluating_seconds: self.evaluating,
@@ -638,6 +641,10 @@ pub struct Stats {
     /// together had no answer in a third of the time. Absent where they were not.
     #[serde(skip_serializing_if = "is_zero")]
     pub parts: u64,
+    /// How often a step of the run was compared with real arithmetic at an input, where steps are checked ([`STEPS_ENV`]). Absent
+    /// where they are not, or where no input was tried.
+    #[serde(skip_serializing_if = "is_zero")]
+    pub step_checks: u64,
     pub solving_seconds: f64,
     pub gates_evaluated: u64,
     pub evaluating_seconds: f64,
@@ -1921,6 +1928,7 @@ fn check_once(cp: &ClassPath, class: &str, method: &str, options: &Options) -> R
         calls_mended: engine.b.mended,
         cycles: engine.cycles.iter().map(|input| input.cycle()).collect(),
         parts: 0,
+        step_checks: engine.b.step_checks(),
         solving: engine.b.solving.as_secs_f64(),
         evaluated: engine.b.evaluated,
         evaluating: engine.b.evaluating.as_secs_f64(),
@@ -7058,7 +7066,7 @@ impl<'a> Engine<'a> {
 
     /// The same for what is noted of words for every path.
     fn hold_notes(&mut self) {
-        if cfg!(debug_assertions) {
+        if self.b.checks {
             let notes = [self.notes_of_divisors(), self.rounds.notes()].into_iter().flatten().collect();
             if let Some(wrong) = self.b.wrong_note().or_else(|| self.b.wrong_one(notes)) {
                 panic!("{wrong}");
@@ -7346,11 +7354,21 @@ impl<'a> Engine<'a> {
     }
 }
 
-/// In a debug build, stops where what a rule gave on the path of these conditions is not so at one of the inputs that were
+/// The environment variable that has a release build check its steps as a debug build does ([`hold`]), where it is `1`. It reaches
+/// the checks that a proof driver or a job runs, as the solver's does ([`sat::ENV`]).
+pub const STEPS_ENV: &str = "JVMCONTRACT_CHECK_STEPS";
+
+/// Whether steps are checked in this process.
+fn checks_steps() -> bool {
+    static ASKED: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    cfg!(debug_assertions) || *ASKED.get_or_init(|| std::env::var_os(STEPS_ENV).is_some_and(|said| said == "1"))
+}
+
+/// Where steps are checked, stops if what a rule gave on the path of these conditions is not so at one of the inputs that were
 /// listed or drawn for the claim and take the path. `holds` says it of the words' values there. A wrong rule is found this
 /// way whatever the claim is, and where the answer happens to be right.
 fn hold(b: &mut Blaster, conditions: &[Lit], what: &str, words: &[&Bits], holds: impl Fn(&[i64]) -> bool) {
-    if cfg!(debug_assertions) {
+    if b.checks {
         if let Some(values) = b.refuted(conditions, words, holds) {
             panic!("{what} is wrong on a path where the words are {values:?}");
         }
@@ -9235,11 +9253,11 @@ mod tests {
     }
 
     /// A debug build stops where what a rule gave is wrong at one of the inputs that take its path. One more than a number is
-    /// more, but for the greatest one.
+    /// more, but for the greatest one. A build that does not check its steps compares nothing.
     #[test]
-    #[cfg(debug_assertions)]
     fn a_debug_build_stops_at_a_wrong_result() {
         let mut b = Blaster::new();
+        b.checks = true;
         let x = b.fresh(32);
         b.draw(&[], std::slice::from_ref(&x));
         let [one, most] = [1, i64::from(i32::MAX)].map(|n| b.constant(n, 32));
@@ -9250,5 +9268,10 @@ mod tests {
         };
         assert_eq!(said(&[less]), None);
         assert_eq!(said(&[]).as_deref(), Some("a sum is wrong on a path where the words are [-2147483648, 2147483647]"));
+        let compared = b.step_checks();
+        assert!(compared > 1500, "{compared}: the inputs drawn, without the greatest number the first time");
+        b.checks = false;
+        hold(&mut b, &[], "a sum", &[&more, &x], |v| v[0] == v[1] + 1);
+        assert_eq!(b.step_checks(), compared);
     }
 }

@@ -2,12 +2,14 @@
 import contextlib
 import io
 import json
+import os
 from pathlib import Path
 import random
 import re
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import random_arithmetic as arithmetic
@@ -111,7 +113,9 @@ class Comparison(unittest.TestCase):
             return json.loads((out / "summary.json").read_text()), said
 
     def test_two_versions_that_differ_are_told_from_two_that_agree(self):
-        summary, _ = self.compared("--pairs", "--methods", "12")
+        with mock.patch.dict(os.environ, {"JVMCONTRACT_CHECK_STEPS": "1"}):
+            summary, _ = self.compared("--pairs", "--methods", "12")
+        self.assertEqual(summary["settings"]["JVMCONTRACT_CHECK_STEPS"], "1")
         [row], wrong = summary["rows"], summary["wrong"]
         self.assertEqual((row["profile"], row["questions"]), ("ends pairs", 12))
         # The JVM names how many inputs tell the versions apart, and the first of them.

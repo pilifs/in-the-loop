@@ -286,7 +286,9 @@ pub struct Blaster {
     divisions: HashMap<(Bits, Bits), usize>,
     /// The divisions of each word by constants that the solver holds ([`remainders`]).
     divided: HashMap<Bits, Vec<usize>>,
-    /// What the solver was told of operations, kept in a debug build ([`Blaster::fact`]).
+    /// Whether every step is held to real arithmetic at the inputs that were tried ([`super::hold`]), and what the solver was told of
+    /// operations, which is kept for that ([`Blaster::fact`]).
+    pub(super) checks: bool,
     facts: Vec<Vec<Lit>>,
     products: HashMap<(Bits, Bits), usize>,
     /// The products of longs by the low halves of their factors.
@@ -459,7 +461,7 @@ impl Blaster {
         let words = solver.terms().is_some();
         assert!(!(words && transcript.is_some()), "a transcript records clauses, and this solver is given terms");
         let call_boundary = transcript.as_ref().map(|_| String::new());
-        let mut b = Blaster { words, word_ops: Vec::new(), word_keys: HashMap::new(), solver, next: 2, defs: vec![Def::Input, Def::Input], inputs: Vec::new(), gates: GateMap::default(), lazy: Vec::new(), divisions: HashMap::new(), divided: HashMap::new(), facts: Vec::new(), products: HashMap::new(), halves: HashMap::new(), sums: Sums::default(), lookups: Lookups::default(), trials: Vec::new(), cycled: Vec::new(), positions: Vec::new(), halved: HashMap::new(), few: Vec::new(), leaves: HashMap::new(), of: Vec::new(), found: HashMap::new(), lines: HashMap::new(), reached: HashMap::new(), said: HashMap::new(), zeros: HashMap::new(), either: HashMap::new(), turned: HashMap::new(), bounded: Default::default(), apart: HashMap::new(), point: None, listed: 0, tries: 0, hits: 0, mended: 0, congruences: 0, clauses: 0, solves: 0, solving: std::time::Duration::ZERO, evaluated: 0, evaluating: std::time::Duration::ZERO, encoding: std::time::Duration::ZERO, timing: false, sampling: 0x9E37_79B9_7F4A_7C15, clock: clock_cost(), transcript, call_boundary, limit: None, work_limit: None, deferred: None, given: Vec::new(), needed: Vec::new(), numbered: Vec::new(), numbers: 0, numbered_inputs: Vec::new() };
+        let mut b = Blaster { words, word_ops: Vec::new(), word_keys: HashMap::new(), solver, next: 2, defs: vec![Def::Input, Def::Input], inputs: Vec::new(), gates: GateMap::default(), lazy: Vec::new(), divisions: HashMap::new(), divided: HashMap::new(), checks: super::checks_steps(), facts: Vec::new(), products: HashMap::new(), halves: HashMap::new(), sums: Sums::default(), lookups: Lookups::default(), trials: Vec::new(), cycled: Vec::new(), positions: Vec::new(), halved: HashMap::new(), few: Vec::new(), leaves: HashMap::new(), of: Vec::new(), found: HashMap::new(), lines: HashMap::new(), reached: HashMap::new(), said: HashMap::new(), zeros: HashMap::new(), either: HashMap::new(), turned: HashMap::new(), bounded: Default::default(), apart: HashMap::new(), point: None, listed: 0, tries: 0, hits: 0, mended: 0, congruences: 0, clauses: 0, solves: 0, solving: std::time::Duration::ZERO, evaluated: 0, evaluating: std::time::Duration::ZERO, encoding: std::time::Duration::ZERO, timing: false, sampling: 0x9E37_79B9_7F4A_7C15, clock: clock_cost(), transcript, call_boundary, limit: None, work_limit: None, deferred: None, given: Vec::new(), needed: Vec::new(), numbered: Vec::new(), numbers: 0, numbered_inputs: Vec::new() };
         b.clause(&[TRUE]);
         b
     }
@@ -600,10 +602,11 @@ impl Blaster {
         self.clause_given(lits)
     }
 
-    /// The same for what the solver is told of an operation: something that is so for every input. A debug build holds it to those
-    /// that were tried ([`Blaster::wrong_note`]). One that is not so there takes a real input away, and a wrong claim is proved.
+    /// The same for what the solver is told of an operation: something that is so for every input. Where steps are checked it is
+    /// held to those that were tried ([`Blaster::wrong_note`]). One that is not so there takes a real input away, and a wrong claim
+    /// is proved.
     pub(super) fn fact(&mut self, lits: &[Lit]) {
-        if cfg!(debug_assertions) {
+        if self.checks {
             self.facts.push(lits.to_vec());
         }
         self.clause(lits);
