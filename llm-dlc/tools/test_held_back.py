@@ -506,6 +506,61 @@ class TakenOut(Checkout):
         self.cut_off_anywhere("all come out", landed="keeper")
 
     @cost("tool")
+    def test_outputs_that_somebody_writes_again_after_a_cut_anywhere_stay(self):
+        self.cut_off_anywhere("one is held", rewritten=True)
+
+    @cost("tool")
+    def test_what_lands_while_the_list_is_read_stays(self):
+        self.finished(SECOND, **{"made/second.txt": "plain output"})
+        self.collect()
+        read, before = pipeline.collected_not_committed, self.files()
+
+        def lands_just_after(*args, **more):
+            noted = read(*args, **more)
+            if not self.git("diff", "--name-only", self.source, self.writer.ref(commit_writer.LINE)):
+                self.somebody_lands(*self.changed())
+            return noted
+        with mock.patch.object(pipeline, "collected_not_committed", side_effect=lands_just_after):
+            held_back.take_out(pipeline, pipeline.load_config(), everything=True)
+        self.assertEqual(self.files(), before)
+
+    @cost("tool")
+    def test_what_lands_after_a_cut_stays_though_the_checkout_does_not_follow_yet(self):
+        self.finished(SECOND, **{"made/second.txt": "plain output"})
+        self.collect()
+        mine = {path: path.read_bytes() for path in (self.root / "made/second.txt", self.root / DAY / SECOND / "result.json")}
+        with mock.patch.object(held_back, "_put", side_effect=KeyboardInterrupt), self.assertRaises(KeyboardInterrupt):
+            self.collect("--take-out")
+        self.somebody_lands(*self.changed())
+        self.collect("--take-out")
+        self.assertEqual({path: path.read_bytes() for path in mine}, mine)
+        self.keep()
+        self.assertEqual((self.changed(), self.view()["jobs"]), ([], []))
+
+    @cost("tool")
+    def test_a_folder_that_was_moved_after_a_cut_is_not_followed(self):
+        self.finished(HELD, **{SHARED: "SECRET change"})
+        self.collect()
+        self.hold()
+        with mock.patch.object(held_back, "_put", side_effect=KeyboardInterrupt), self.assertRaises(KeyboardInterrupt):
+            self.collect()
+        (self.root / "made").rename(self.root / "moved")
+        (self.root / "made").symlink_to(self.root / "moved")
+        self.assertIn("since it was put back", self.collect())
+        self.assertEqual((self.root / "moved/shared.txt").read_text(), "SECRET change")
+
+    @cost("tool")
+    def test_a_local_return_to_the_version_of_the_jobs_commit_comes_back(self):
+        self.write(SHARED, "newer")
+        self.git("commit", "-qam", "a newer version")
+        self.write(SHARED, "as it was")
+        self.finished(HELD, **{SHARED: "SECRET change"})
+        self.collect()
+        self.hold()
+        self.assertIsInstance(self.collect(), dict)
+        self.assertEqual((self.root / SHARED).read_text(), "as it was")
+
+    @cost("tool")
     def test_an_earlier_result_of_the_same_job_in_a_commit_stops_it(self):
         self.finished(HELD)
         self.collect()
@@ -539,9 +594,10 @@ class TakenOut(Checkout):
         self.assertIsInstance(self.collect(), dict)
         self.on_the_line()
 
-    def cut_off_anywhere(self, case, landed=None):
+    def cut_off_anywhere(self, case, landed=None, rewritten=False):
         """Cut a way out off before each of its steps, and let the next one go on: every file has to be as after a whole one. With
-        LANDED somebody else lands the very files between the two, and then all of them have to be there. It says who goes on."""
+        LANDED somebody else lands the very files between the two, and then all of them have to be there. It says who goes on. If
+        the outputs are REWRITTEN between the two, with the same bytes, they are somebody else's, and nothing may change."""
         self.write("made/there.txt", "since the job's commit")
         self.make_again()
         self.git("add", "-A")
@@ -590,7 +646,8 @@ class TakenOut(Checkout):
         def line(commit):
             self.git("update-ref", commit_writer.LINE, commit)
             self.refresh()
-        parent, files = self.git("rev-parse", "HEAD"), {name: (self.root / name).read_text() for name in self.changed()}
+        parent, files = self.git("rev-parse", "HEAD"), {name: (self.root / name).read_text() for name in [
+            *self.changed(), "llm-dlc/loop-summaries/out.txt"]}
         self.git("update-ref", commit_writer.LINE, parent)
         if landed:
             index = {"GIT_INDEX_FILE": str(self.root / ".git/all")}
@@ -614,10 +671,27 @@ class TakenOut(Checkout):
                 line(all_)
                 way_out(everything) if landed == "take-out" else self.keep()
                 self.assertEqual((self.changed(), (self.spool / held_back.UNFINISHED).exists()), ([], False), f"cut off before: {steps[cut - 1]}")
+                if landed == "take-out":
+                    self.keep()
                 self.assertEqual(self.writer.ref(commit_writer.LINE), all_)
-                if landed == "keeper":
-                    self.assertEqual((self.view()["jobs"], self.keep()), ([], ({"outcomes": []}, 0)), "both staged copies are released")
+                self.assertEqual((self.view()["jobs"], self.keep()), ([], ({"outcomes": []}, 0)), "both staged copies are released")
                 self.assertEqual({name: (self.root / name).read_text() for name in files}, files)
+            elif cut and rewritten:
+                way_out(everything, cut)
+                if not (self.spool / held_back.UNFINISHED).exists():
+                    cut += 1
+                    continue    # nothing had begun
+                for name in ("made/new.txt", SHARED):
+                    (self.root / name).unlink(missing_ok=True)
+                    (self.root / name).write_text(files[name])
+                for deleted in (False, True):    # the new one may be gone, but not the one that was there before
+                    if deleted:
+                        (self.root / "made/new.txt").unlink()
+                        (self.root / SHARED).unlink()
+                    before = self.files()
+                    with self.assertRaisesRegex(ValueError, "since it was put back", msg=f"cut off before: {steps[cut - 1]}"):
+                        way_out(everything)
+                    self.assertEqual(self.files(), before)
             elif cut:
                 way_out(everything, cut)
                 way_out(everything)

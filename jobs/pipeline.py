@@ -6001,7 +6001,13 @@ def recorded_run_dir(state, result):
 
 def release_staged(capture, config, job_id, src, dest, collected, staged, sealed=None) -> bool:
     """The last step of a collect: the staged result goes once it is sealed, and is set aside when it could not
-    be. With `capture`, it is sealed here first (a collect that was stopped before this step). Whether it went."""
+    be. With `capture`, it is sealed here first (a collect that was stopped before this step). Whether it went.
+
+    No commit holds an applied output that Git ignores, so the one in the checkout is all its reader has. If it is gone, because results
+    were taken out (held_back.py) before somebody landed them, it is put back while the staged copy still has it."""
+    gone = [name for name in (collected.get("collected") or {}).get("applied") or [] if not os.path.lexists(ROOT / name)]
+    for name in ignored_untracked(gone):
+        replace_file(ROOT / name, (src / "outputs" / name).read_bytes())
     state_dir = config["runner"]["state_dir"]
     if sealed is None:
         run_dir = recorded_run_dir(state_dir, staged)

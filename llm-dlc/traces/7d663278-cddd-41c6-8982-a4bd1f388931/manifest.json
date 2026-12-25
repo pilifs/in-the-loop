@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T21:50:29.434Z",
-  "ended": "2026-12-25T00:01:38.638Z",
-  "duration_seconds": 267069,
+  "ended": "2026-12-25T00:16:16.535Z",
+  "duration_seconds": 267947,
   "stats": {
-    "turns": 73,
-    "api_calls": 1862,
-    "tool_calls": 3052,
+    "turns": 74,
+    "api_calls": 1873,
+    "tool_calls": 3064,
     "tool_errors": 38,
     "compactions": 30,
     "peak_context_tokens": 566517,
     "usage": {
-      "input_tokens": 3856,
-      "output_tokens": 3604154,
-      "cache_read_input_tokens": 556974089,
-      "cache_creation_input_tokens": 14569066
+      "input_tokens": 3880,
+      "output_tokens": 3626855,
+      "cache_read_input_tokens": 562037234,
+      "cache_creation_input_tokens": 14601674
     }
   },
   "tools": {
-    "Bash": 2965,
+    "Bash": 2977,
     "Read": 26,
     "Write": 17,
     "TaskStop": 11,
@@ -484,24 +484,24 @@
     {
       "index": 30,
       "started": "2026-12-24T21:55:41.346Z",
-      "ended": "2026-12-25T00:01:38.638Z",
-      "turns": 4,
-      "api_calls": 76,
+      "ended": "2026-12-25T00:16:16.535Z",
+      "turns": 5,
+      "api_calls": 87,
       "usage": {
-        "input_tokens": 162,
-        "output_tokens": 158833,
-        "cache_read_input_tokens": 23556711,
-        "cache_creation_input_tokens": 424565
+        "input_tokens": 186,
+        "output_tokens": 181534,
+        "cache_read_input_tokens": 28619856,
+        "cache_creation_input_tokens": 457173
       },
-      "peak_context_tokens": 446116
+      "peak_context_tokens": 478724
     }
   ],
   "log": {
-    "sha256": "e84ef8102d3309167c63ab006ed4b56f5d369c2ce1aa9c84cfb43cfbea8185a6",
-    "bytes": 31933844,
-    "lines": 23467,
+    "sha256": "c6e4bfe69da2a0ad4c24c6dee457fb8b1ba46e02e49c76a586c4a46d0042501f",
+    "bytes": 32025178,
+    "lines": 23572,
     "gzip_bytes": null,
-    "cutId": "420215f99af0d0754022a34800a16662758008a9368874d4610f4e2eef677719",
+    "cutId": "122fffbebeb1e438bfc2ed69d5299899e227b5336eb20887750e97bb7edc5b4c",
     "generation": 1,
     "stream": "7d663278-cddd-41c6-8982-a4bd1f388931"
   },
@@ -1364,6 +1364,14 @@
       "summary": "Leave what others did while a removal was cut off",
       "body": "The next run finished a removal from its record and trusted that nothing had changed in the checkout since. The review showed two cases where that was wrong. Somebody else had landed the very same files, and the next run removed the landed receipt. And somebody had written an output again that was back already, and the next run took it out a second time.\n\nThe next run now looks at every job anew. What has landed since stays, with the marks that its release needs. Outputs that are back are not touched again, and if one of them has changed since, the collection stops. Two needless stops are gone as well: a file that a staying result had written too, and an output that Git ignores and that no commit can hold. The queue view reads the record once, so another process can finish it meanwhile.\n\nVerified by landing the files after a cut before each step, once finished by hand and once by the keeper, and by the four situations without a change in between. A new test covers an earlier result of the same job in a commit. All 38 tests of the file pass, and a test notices each of 11 faults built in on purpose. The quick tests pass (164 targets, 163 replays agree). 1,426 slower tests have not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "e84ef8102d3309167c63ab006ed4b56f5d369c2ce1aa9c84cfb43cfbea8185a6"
+    },
+    {
+      "change_id": "qxwnoqutvsyvlqxlqtqzpxxlzmknqonz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Put back only the very files that a removal was about",
+      "body": "The record of a removal said which outputs were back. A run that was cut off just before that note could not tell the original file from one that somebody had written again with the same bytes, and took the new one out. The record now says for each output which file it is, by its inode and times, and which commit has the version before it. It is written once, before anything changes. The next run touches a file only if it is still that one. If it was changed, written again or deleted since, the collection stops and leaves it alone.\n\nA job that lands while the list of pending results is read is no longer taken out. An applied output that Git ignores is in no commit, so it could be missing for good if somebody landed the job after its outputs had been taken out. Releasing a staged copy now puts such an output back first, if nothing is in its place.\n\nVerified by writing the outputs again, and by deleting one, after a cut before each step, and by landing the files after each such cut, now with the ignored output. All 43 tests of the file pass, and a test notices each of 14 faults built in on purpose. The quick tests pass (168 targets, 163 replays agree). 1,477 slower tests have not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "c6e4bfe69da2a0ad4c24c6dee457fb8b1ba46e02e49c76a586c4a46d0042501f"
     }
   ],
   "logs": {
@@ -1958,6 +1966,15 @@
       "lines": 23467,
       "gzip_bytes": null,
       "cutId": "420215f99af0d0754022a34800a16662758008a9368874d4610f4e2eef677719",
+      "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
+      "generation": 1
+    },
+    "c6e4bfe69da2a0ad4c24c6dee457fb8b1ba46e02e49c76a586c4a46d0042501f": {
+      "url": null,
+      "bytes": 32025178,
+      "lines": 23572,
+      "gzip_bytes": null,
+      "cutId": "122fffbebeb1e438bfc2ed69d5299899e227b5336eb20887750e97bb7edc5b4c",
       "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
       "generation": 1
     }

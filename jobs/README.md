@@ -1685,7 +1685,8 @@ is in the checkout, so a hold can come at any time up to the commit:
   previous contents of an output are unknown, as when the receipt has disappeared and the job had matched an existing local edit.
   Preserve the local edits before asking the keeper to try again. What the hooks generate may differ, because they make it again
   from the checkout, as after each collect. If the removal is cut off, `taking-out.json` in the state folder says how far it got, and
-  the keeper’s next look finishes it.
+  the keeper’s next look finishes it. What has landed since then stays. If one of the outputs was changed or written again since then,
+  the collection stops and leaves it alone.
 - **The keeper has its files together.** It asks the writer's question once more before the commit, and starts over without the job.
 - **The writer has refused.** If each attempt of a submission was refused for a held result, nothing of it has landed, and the
   keeper starts over as well. The writer's own refusal stays the last barrier.
