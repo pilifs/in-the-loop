@@ -659,7 +659,11 @@ def drawn(row, length, draw):
             "limit": lambda: draw.choice([0, 1, length, MAX]), "steps": lambda: draw.randint(1, 400), "script": lambda: draw.randrange(MAX),
             "n": lambda: draw.choice([0, 1, draw.randint(0, 2 * length), MAX, *([LONG] if type == J else [])]),
             "asked": lambda: draw.choice([0, 1, draw.randint(0, 2 * length), MAX, *([LONG] if type == J else [])]),
-            "off": lambda: draw.randrange(len(at["into"])), "len": lambda: draw.randint(1, len(at["into"]) - at["off"]), "cell": lambda: draw.randrange(len(at["into"])),
+            "off": lambda: draw.randrange(len(at["into"])), "len": lambda: draw.randint(1, len(at["into"]) - at["off"]),
+            "cell": lambda: draw.randrange(len(at["into"])) if "into" in at else draw.randint(0, length),
+            "room": lambda: draw.choice([1, 2, 7, 32, 64, 8192]), "d": lambda: draw.randint(0, length),
+            "pace": lambda: tuple(draw.choice([0, 1, 2, draw.randint(1, 9000)]) for _ in range(draw.choice([0, 0, 3, 20]))),
+            "k": lambda: draw.randint(0, min(at["p"], at["room"])) if "k <= p" in row["guard"] else draw.choice([1, 2, draw.randint(1, length + 2)]),
         }[name]()
     return tuple(at.values())
 
@@ -719,6 +723,157 @@ for case in ("L1", "L2", "L3", "L4"):
 for name, prefixes in FAR_ROWS.items():
     # A row that was narrowed to a limit the text does not reach is the far row of the one it was narrowed from.
     CASES[name]["checks"] += [far(row, ROOM.get(name, "")) for row in list(CASES[name]["checks"]) if row["id"].startswith(prefixes) and row["id"] != "U2.capped-slices-any"]
+
+
+# Buffers of any size, over a source that goes as little ahead as the caller likes: call number i of a read of some or of a skip moves at most
+# pace[i] units, and a skip may stay where it is. The first part asks the buffered streams of L1 and L2 again, whose buffers held two units. Most
+# of its rows were tried on a build of the checker before they were frozen. The second part asks classes that nothing here had asked about: the
+# JDK's pushback streams, the decoders of protobuf and Avro, Woodstox's reader of ISO 8859-1 and ANTLR's stream of characters. Its drivers, rows
+# and predictions were written from the classes' bytecode and their documentation, and committed before a JVM or a checker was asked any of them.
+# Each of its questions is asked twice, of short texts with a small buffer and of any text with a buffer of up to 8,192 units.
+FEW = [(), (97,), (0, 255), (1, 2, 3), (1, 2, 3, 4)]
+PACES = [(), (0,), (1,), (0, 0, 2), (2, 0, 1)]
+SMALL += ("room <= 3", "room <= 40", "pace.length <= 3")
+WIDE = "The text may have any length, the buffer any size up to 8,192, and the source goes as little ahead as it likes."
+PIECES = [((91, 92), *x) for x in ((0, 1, 0), (0, 2, 1), (1, 1, 0), (1, 1, 1))]
+HOW_FAR = (0, 1, 2, 3, 9, MAX, LONG)
+INTS = (0, 1, 2, 3, 9, MAX)
+
+
+def wide(first, room=""):
+    """The successor of a row for any text and a buffer of any size, asked at the same time."""
+    row = far(first, " && room <= 8192" + room)
+    return dict(row, what=f"{first['what']} {WIDE}", why="The same for a text of any length and a buffer of up to 8,192 units.")
+
+
+def roomy(name, stream, kind, params, also, points_of, prediction, what, *, unit="byte[]", law=None, sizes=(1, 2, 3), pace=True, only=None, room="", **more):
+    """One question of a buffered class, of short texts and of any. `only` keeps one of the two. `points_of` gives the points behind text, buffer and
+    pace for a text of k units and a buffer of r. `room` is what the class needs of a text to have room for it."""
+    id = f"{name}-{kind}"
+    lead = [[unit, "text"], [I, "room"], *([["char[]", "pace"]] if pace else [])]
+    guard = f"text.length <= 4 && room >= {sizes[0]} && room <= {sizes[-1]}" + (" && pace.length <= 3" if pace else "")
+    DOMAINS[id] = lambda: ((text, r, *((a,) if pace else ()), *rest) for text in FEW for r in sizes for a in (PACES if pace else [()]) for rest in points_of(len(text), r))
+    method = name.split(".")[1] + "".join(part.capitalize() for part in kind.split("-"))
+    first = q(id, method, [*lead, *([unit if type == "unit[]" else type, n] for type, n in params)], f"{guard} && {also}", U, prediction, what, cls="Streams", stream=stream,
+              law=law or kind, **(ONE if "history" in kind or "woven" in kind else {}), **more)
+    second = wide(first, room)
+    if only == "far":
+        # A bound on the text was never asked of this source.
+        del DOMAINS[id], second["follows"], second["why"]
+    return {None: [first, second], "far": [second]}[only]
+
+
+# What is asked of each: its parameters, its guard and its points for a text of k units and a buffer of r.
+SLICE = "off >= 0 && off <= into.length && len >= 1 && len <= into.length - off && cell >= 0 && cell < into.length"
+OF_SOME = [["unit[]", "into"], [I, "off"], [I, "len"], [I, "cell"]]
+STEPS = [[I, "steps"], [I, "script"]]
+ROOMY = {
+    "empties": ([[I, "p"]], "p >= 0", lambda k, r: ((p,) for p in range(k + 2))),
+    "skips": ([[I, "p"], [J, "n"]], "p >= 0 && n >= 0", lambda k, r: product(range(k + 2), HOW_FAR)),
+    "slices": ([[I, "p"], *OF_SOME], f"p >= 0 && {SLICE}", lambda k, r: ((p, *x) for p in range(k + 2) for x in PIECES)),
+    "history": ([*STEPS, [J, "asked"]], "steps >= 0 && asked >= 0", lambda k, r: product((1, 5, 40), range(20), (0, 2, LONG))),
+}
+
+
+def streams(name, stream, laws, broken="", **more):
+    """The laws of java.io for one class. A buffer that grows behind a mark has twice the length it had, which overflows from 2^30 on."""
+    return [row for kind in laws.split() for row in roomy(name, stream, kind, *ROOMY[kind], R if kind in broken.split() else E, PROMISED[kind],
+                                                          room=DOUBLED if kind == "history" else "", **more)]
+
+
+def backs(k, r):
+    """How many units are read, and how many of them go back into a buffer of r."""
+    return ((p, b) for p in range(k + 1) for b in range(min(p, r) + 1))
+
+
+BACK, GOES_BACK = [[I, "p"], [I, "k"]], "p >= 0 && p <= text.length && k >= 0 && k <= p && k <= room"
+
+
+def pushbacks(name, stream, **more):
+    """The laws of a stream that takes back the last k of p units, as they hold from there on."""
+    then = " after p units were read and the last k of them put back."
+    def ask(kind, params, also, points_of, what, **law):
+        return roomy(name, stream, kind, [*BACK, *params], f"{GOES_BACK}{also}", points_of, E, what, library="JDK", **law, **more)
+    return [
+        *ask("empties", [[I, "q"]], " && q >= 0", lambda k, r: ((*b, q) for b in backs(k, r) for q in range(k + 2)), PROMISED["empties"][:-1] + "," + then),
+        *ask("skips", [[I, "q"], [J, "n"]], " && q >= 0 && n >= 0", lambda k, r: ((*b, q, n) for b in backs(k, r) for q in range(3) for n in HOW_FAR), PROMISED["skips"][:-1] + "," + then),
+        *ask("slices", [[I, "q"], *OF_SOME], f" && q >= 0 && {SLICE}", lambda k, r: ((*b, q, *x) for b in backs(k, r) for q in range(3) for x in PIECES), PROMISED["slices"][:-1] + "," + then),
+        *ask("returns", [], "", backs, "What was put back in one piece is read again, and then everything up to the end.", law="put back"),
+        *ask("returns-singly", [], "", backs, "What was put back unit by unit is read again, and then everything up to the end.", law="put back singly")]
+
+
+ANSWERS = "After any reads a {} of n gives or passes exactly the next n units, or is refused where fewer are left."
+
+
+def decoders(name, stream, steady_only, **more):
+    """The laws of a decoder that promises to move exactly as far as it is asked to."""
+    skips = ([[I, "p"], [I, "n"]], "p >= 0 && n >= 0", lambda k, r: product(range(k + 2), INTS))
+    return [
+        *roomy(name, stream, "skips", *skips, R, ANSWERS.format("skip"), law="exact skips", **more),
+        *roomy(name, stream, "skips-steady", *skips, E, ANSWERS.format("skip") + " " + steady_only, law="exact skips, a source that moves", **more),
+        *roomy(name, stream, "takes", [[I, "p"], [I, "n"], [I, "cell"]], "p >= 0 && n >= 0 && n <= 1000000 && cell >= 0",
+               lambda k, r: product(range(k + 2), INTS[:-1], range(3)), E, ANSWERS.format("read"), law="exact reads", **more),
+        *roomy(name, stream, "history", [*STEPS, [I, "asked"]], "steps >= 0 && asked >= 0", lambda k, r: product((1, 5, 40), range(20), (0, 1, 2, MAX)), E,
+               "Any number of reads, of exact skips and of exact reads in any order, each of no more than is left, over a source that moves.", law="any exact history", **more)]
+
+
+BUFFERED = "empties skips slices history"
+CASES.update({
+    "B1": built("L1", set="buffers", subject="org.apache.commons.io.input.UnsynchronizedBufferedInputStream", shared=["Paced", "Promise"], checks=[
+        *streams("B1.jdk", "java.io.BufferedInputStream", BUFFERED, only="far", library="JDK"),
+        *streams("B1.lines", "java.io.BufferedReader", BUFFERED, unit="char[]", only="far", library="JDK"),
+        *streams("B1.bytes", "UnsynchronizedBufferedInputStream", BUFFERED, "history", only="far", library="Commons IO"),
+        *streams("B1.chars", "UnsynchronizedBufferedReader", "empties skips slices", "skips", unit="char[]", only="far", library="Commons IO"),
+        *streams("B1.ring", "CircularBufferInputStream", "empties skips", "skips", only="far", library="Commons IO"),
+        *pushbacks("B1.pushed", "java.io.PushbackInputStream"),
+        *pushbacks("B1.letters", "java.io.PushbackReader", unit="char[]"),
+        *controls("B1")]),
+    "B2": built("L2", set="buffers", subject="it.unimi.dsi.fastutil.io.FastBufferedInputStream", shared=["Paced", "Promise"], checks=[
+        *streams("B2.fast", "FastBufferedInputStream", BUFFERED, only="far", library="fastutil"),
+        *controls("B2")]),
+    "B3": built("L4", set="buffers", subject="com.google.protobuf.CodedInputStream$StreamDecoder", shared=["Paced", "Promise", "Whole"], checks=[
+        *decoders("B3.coded", "CodedInputStream", "The source's skip moves before the end, however little.", library="protobuf"),
+        *roomy("B3.coded", "CodedInputStream", "limits", [[I, "p"], [I, "most"], [I, "q"]], "p >= 0 && most >= 0 && most < 2147483647 - text.length && q >= 0",
+               lambda k, r: product(range(k + 2), (0, 1, 2, 9), range(k + 2)), E,
+               "A limit behind p reads is an end for q reads, says how far it is, and goes away again.", law="limits", library="protobuf"),
+        *streams("B3.latin", "ISOLatinReader", "empties skips history", library="Woodstox"),
+        *roomy("B3.latin", "ISOLatinReader", "slices", [ROOMY["slices"][0][0], ["char[]", "into"], *OF_SOME[1:]], *ROOMY["slices"][1:], E, PROMISED["slices"], library="Woodstox"),
+        *controls("B3")]),
+    "B4": built("L3", set="buffers", subject="org.apache.avro.io.BinaryDecoder", shared=["Paced", "Promise", "Whole"], checks=[
+        *decoders("B4.decoded", "BinaryDecoder", "The source's skip moves before the end, however little.", sizes=(32, 40), library="Avro"),
+        *roomy("B4.decoded", "BinaryDecoder", "woven", STEPS, "steps >= 0", lambda k, r: product((1, 5, 40), range(40)), E,
+               "Each byte is decoded or read from the stream that the decoder hands out, as the script says, and is the next one.", law="decoder and stream", sizes=(32, 40), library="Avro"),
+        *[row for kind, (params, also, points_of) in ROOMY.items() for row in roomy(
+            "B4.handed", "BinaryDecoder.inputStream()", kind, [[I, "d"], *params], f"d >= 0 && d <= text.length && {also}",
+            lambda k, r, points_of=points_of: ((d, *x) for d in range(k + 1) for x in points_of(k, r)), R if kind in ("skips", "history") else E,
+            PROMISED[kind][:-1] + ", in the stream that is handed out after d bytes were decoded.", sizes=(32, 40), library="Avro")],
+        *controls("B4")]),
+    "B5": built("I5", set="buffers", subject="org.antlr.v4.runtime.UnbufferedCharStream", shared=[], checks=[
+        *[row for kind, params, also, points_of, prediction, what in (
+            ("looks", [[I, "p"], [I, "k"]], "p >= 0 && p <= text.length && k >= 1 && k <= 1000000000", lambda k, r: product(range(k + 1), (1, 2, 3, 4, 5, 9)), E,
+             "After p units the k-th from there is what the text has there, or the end, and to look at it moves nothing."),
+            ("returns", [[I, "p"], [I, "q"], [I, "k"]], "p >= 0 && q >= 0 && p <= text.length && q <= text.length - p && k >= 1 && k <= 1000000000",
+             lambda k, r: ((p, n, a) for p in range(k + 1) for n in range(k - p + 1) for a in (1, 2, 5)), E,
+             "A mark after p units brings back what q more consumed and what was looked at behind them, up to the end."),
+            ("seeks", [[I, "p"], [I, "to"]], "p >= 0 && p <= text.length && to >= p && to <= 1000000000", lambda k, r: ((p, to) for p in range(k + 1) for to in range(p, 7)), R,
+             "After p units the stream is put at any place from there on, or at the end where the text does not reach so far."),
+            ("seeks-seen", [[I, "p"], [I, "to"]], "p >= 0 && p <= text.length && to >= p && to <= 1000000000", lambda k, r: ((p, to) for p in range(k + 1) for to in range(p, 7)), E,
+             "The same where what is at that place was looked at first."),
+            ("history", [*STEPS, [I, "k"]], "steps >= 0 && k >= 1 && k <= 1000000000", lambda k, r: product((1, 5, 40), range(40), (1, 2, 5)), E,
+             "Any number of units consumed, looks of k ahead, marks and ways back to them in any order, one mark at a time."))
+          for row in roomy("B5.chars", "UnbufferedCharStream", kind, params, also, points_of, prediction, what, law={"seeks-seen": "seeks, seen first"}.get(kind, kind), pace=False, room=DOUBLED,
+                           library="ANTLR")],
+        *controls("B5")]),
+})
+# Asked again without the one thing that is predicted to break the law: a source that goes as far as it is asked to.
+rows = CASES["B4"]["checks"]
+for kind in ("skips", "history"):
+    for tail in ("", "-far"):
+        first = row_of(rows, f"B4.handed-{kind}{tail}")
+        id = f"B4.handed-{kind}-prompt{tail}"
+        DOMAINS[id] = lambda first=first: (x for x in DOMAINS[first["id"]]() if x[2] == ())
+        rows.append(follows(first, id, "The same over a source that goes as far as it is asked to.", guard=f"{first['guard']} && pace.length == 0", prediction=dict(parent=U, fix=E),
+                            what=first["what"].replace(", and the source goes as little ahead as it likes", "") + " The source goes as far as it is asked to.", law=first["law"].replace(kind, f"{kind}, a prompt source")))
 
 
 def sha(path):

@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T02:23:52.287Z",
-  "ended": "2026-12-25T03:42:05.136Z",
-  "duration_seconds": 91093,
+  "ended": "2026-12-25T03:46:53.062Z",
+  "duration_seconds": 91381,
   "stats": {
     "turns": 1,
-    "api_calls": 2460,
-    "tool_calls": 3293,
+    "api_calls": 2474,
+    "tool_calls": 3312,
     "tool_errors": 36,
     "compactions": 21,
     "peak_context_tokens": 566868,
     "usage": {
-      "input_tokens": 4932,
-      "output_tokens": 3763548,
-      "cache_read_input_tokens": 823047040,
-      "cache_creation_input_tokens": 11783711
+      "input_tokens": 4960,
+      "output_tokens": 3782234,
+      "cache_read_input_tokens": 827343420,
+      "cache_creation_input_tokens": 11834690
     }
   },
   "tools": {
-    "Bash": 3267,
+    "Bash": 3286,
     "TaskStop": 11,
     "ToolSearch": 7,
     "Read": 5,
@@ -338,24 +338,24 @@
     {
       "index": 21,
       "started": "2026-12-25T03:28:35.332Z",
-      "ended": "2026-12-25T03:42:05.136Z",
+      "ended": "2026-12-25T03:46:53.062Z",
       "turns": 0,
-      "api_calls": 24,
+      "api_calls": 38,
       "usage": {
-        "input_tokens": 48,
-        "output_tokens": 94544,
-        "cache_read_input_tokens": 4048736,
-        "cache_creation_input_tokens": 262597
+        "input_tokens": 76,
+        "output_tokens": 113230,
+        "cache_read_input_tokens": 8345116,
+        "cache_creation_input_tokens": 313576
       },
-      "peak_context_tokens": 276714
+      "peak_context_tokens": 327693
     }
   ],
   "log": {
-    "sha256": "5b913c449b5f86aba2332e7f9ccec0a8d65784a7e4572d1d57f8861e5e9a93e8",
-    "bytes": 29533510,
-    "lines": 20225,
+    "sha256": "3866f25297d8a715d2ec3233420613603f863e76467d654f4f4dcf49aa5acd83",
+    "bytes": 29699263,
+    "lines": 20335,
     "gzip_bytes": null,
-    "cutId": "b9a74e1ceb0bd61da94e2f0836fb8628972889258ebb51d078451955e4891667",
+    "cutId": "795be3806bdaf04fea7f9685fb8db5d6a5d51887c5503df4dada08380eb3eb3f",
     "generation": 1,
     "stream": "25d88f00-6f35-47d4-b509-99811b8a4ca5"
   },
@@ -632,6 +632,14 @@
       "summary": "Follow buffers of any size and refuse runs that lack a class",
       "body": "A new array whose size the input names was split into nine cases, one for each size up to eight and one for the rest. Behind a buffered stream each case went through every loop again. In the mode for arrays of any length such an array is now one case with any size, and so is a copy to a computed size. A negative size still throws NegativeArraySizeException first.\n\nA buffer that is emptied still holds what it held, whatever the count beside it says. The loop search now tries that a buffer holds at least as much as its count, and that the two are equal unless the count was put back. With both, the JDK's BufferedInputStream and BufferedReader and two buffered streams of Commons IO are followed through any number of reads with a buffer of 1 to 8,192 units. These are tries on the working copy, not recorded answers.\n\nA run on the JVM that ends for want of a class says nothing of the program. The checker took a NoClassDefFoundError for a violation when a library was missing from its class path, and reported it as confirmed by the JVM. It now says which class the run lacks and gives no verdict. None of the 226 recorded run files names such an error.\n\nChecked with the quick tests that the change reaches (1,060 executed, 19 skipped, none failed) and 70 saved replays, which agree. The 82 quick questions about texts of any length keep their recorded verdicts. Three wrong versions of the array rule were tried: two were noticed, and the third needed a new claim about negative sizes. The slow tests were not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "5b913c449b5f86aba2332e7f9ccec0a8d65784a7e4572d1d57f8861e5e9a93e8"
+    },
+    {
+      "change_id": "zktyykvrvrtmkmuqtqsvlsqqxtmoqvyn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Ask buffered streams of any buffer size (verification pending)",
+      "body": "101 new questions, registered with their predictions before a JVM or a checker was asked about any of the new classes. The text may have any length, the buffer holds 1 to 8,192 units, and the source goes as little ahead as the caller likes: the caller says of each call how far it may go at most, and a skip may stay where it is.\n\n31 questions, controls included, ask the buffered streams of the JDK, Commons IO and fastutil that earlier questions gave a buffer of two units. Most of these were tried on the checker before they were frozen. 70 ask classes that no work here had looked at: the JDK's two pushback streams, protobuf's CodedInputStream, Woodstox's ISOLatinReader, Avro's BinaryDecoder with the stream it hands out, and ANTLR's UnbufferedCharStream. Each of these is asked of short texts and of any. From the bytecode four promises are expected to break, one each in protobuf and ANTLR and two in Avro. The results page says why.\n\nThe page also takes in the batches buffers and buffers-laws, which asked all 471 earlier questions of the checker of 5f6cad3a0f8d. 15 more are decided, none is lost, no answer changed and none contradicts a JVM. Two proofs that had run out of time are back. Checking took 5,684 s, against 9,957 s before.\n\nChecked: the registry's own check passes with the 400 earlier questions unchanged, all five drivers compile against their class paths, and the report finds no conflict.\n\nJobs: 20261225-034600-proof-03-paced-laws-b1-dd4ee544, 20261225-034600-proof-03-paced-laws-b2-1d753c1e, 20261225-034600-proof-03-paced-laws-b3-22a52502, 20261225-034600-proof-03-paced-laws-b4-769f8d55, 20261225-034600-proof-03-paced-laws-b5-da46a60f\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "3866f25297d8a715d2ec3233420613603f863e76467d654f4f4dcf49aa5acd83"
     }
   ],
   "logs": {
@@ -938,6 +946,15 @@
       "lines": 20225,
       "gzip_bytes": null,
       "cutId": "b9a74e1ceb0bd61da94e2f0836fb8628972889258ebb51d078451955e4891667",
+      "stream": "25d88f00-6f35-47d4-b509-99811b8a4ca5",
+      "generation": 1
+    },
+    "3866f25297d8a715d2ec3233420613603f863e76467d654f4f4dcf49aa5acd83": {
+      "url": null,
+      "bytes": 29699263,
+      "lines": 20335,
+      "gzip_bytes": null,
+      "cutId": "795be3806bdaf04fea7f9685fb8db5d6a5d51887c5503df4dada08380eb3eb3f",
       "stream": "25d88f00-6f35-47d4-b509-99811b8a4ca5",
       "generation": 1
     }

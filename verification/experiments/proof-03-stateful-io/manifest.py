@@ -14,7 +14,9 @@ NAMES = {"I1": "BoundedReader", "I2": "character filter", "I3": "Jimfs empty rea
          "T6": "CSV byte positions",
          "L1": "Commons IO against the law of java.io", "L2": "fastutil against the law", "L3": "Avro against the law", "L4": "Spring against the law",
          "U1": "Guava, unseen", "U2": "Jackson, Jetty, Woodstox, Groovy, Spring and Netty, unseen", "U3": "Commons Lang and a Commons IO channel, unseen",
-         "U4": "HttpCore and a Commons Compress channel, unseen", "U5": "fastutil slabs, unseen", "U6": "Commons IO sequence reader, unseen"}
+         "U4": "HttpCore and a Commons Compress channel, unseen", "U5": "fastutil slabs, unseen", "U6": "Commons IO sequence reader, unseen",
+         "B1": "buffers of any size in the JDK and Commons IO", "B2": "fastutil's buffer of any size", "B3": "protobuf's decoder and Woodstox's reader",
+         "B4": "Avro's decoder and its stream", "B5": "ANTLR's character stream"}
 
 
 def key(prefix):
@@ -27,7 +29,8 @@ def key(prefix):
 SECONDS = 240
 # The size after a million bytes (T4.2) is proved in the second attempt at it, which gets three quarters of the time.
 PATIENT = {"T4": 600}
-LONGER = {"I1": "9m", "I2": "6m", "I4": "10m", "L1": "20m", "L2": "8m", "L3": "15m", "L4": "8m", "T4": "10m", "U1": "20m", "U2": "30m", "U4": "10m", "U6": "10m"}
+LONGER = {"I1": "9m", "I2": "6m", "I4": "10m", "L1": "20m", "L2": "8m", "L3": "15m", "L4": "8m", "T4": "10m", "U1": "20m", "U2": "30m", "U4": "10m", "U6": "10m",
+          "B1": "25m", "B2": "8m", "B3": "20m", "B4": "20m", "B5": "10m"}
 # The measured peaks are 0.2 to 1.7 GiB. The settled and held-back batches still asked for 10 and waited for the room.
 MEMORY = "10G" if sys.argv[1] in ("settled", "held-back") else "3G"
 
@@ -36,7 +39,7 @@ MEMORY = "10G" if sys.argv[1] in ("settled", "held-back") else "3G"
 UNMODIFIED = "c5e45794be4fcb3867b605af4b39ae986e6639c02bde18fe859d89d9ee3303f8"
 # What a case's own setup leaves out. The earlier setup of T5 names JDK 17, and its questions are asked on 21. This operation is
 # another case's, and nothing but the JDK is read from it.
-BESIDE = {"T5": ["2bf8e5b101a7"], "L2": ["2bf8e5b101a7"], "U5": ["2bf8e5b101a7"]}
+BESIDE = {"T5": ["2bf8e5b101a7"], "L2": ["2bf8e5b101a7"], "U5": ["2bf8e5b101a7"], "B2": ["2bf8e5b101a7"]}
 
 
 def unmodified():

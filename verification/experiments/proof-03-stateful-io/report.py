@@ -5,7 +5,8 @@ measured checker with its seconds. A conflict between a JVM and a strict answer 
 rests on such a checker counts. --open adds what an open claim stopped at. --page writes the tables of a results page, between
 `<!-- results:CASE -->` and `<!-- end -->`: the unmodified checker's answer beside the newest one, for the held-back set its first
 answer beside the newest one, for the third set the classes against the laws (`<!-- results:laws -->`), for the unseen one the classes
-against the laws that succeed them (`<!-- results:unseen -->`), and for both the laws of a text of any length (`<!-- results:any-length -->`).
+against the laws that succeed them (`<!-- results:unseen -->`), for both the laws of a text of any length (`<!-- results:any-length -->`),
+and for buffers the questions of short texts (`<!-- results:buffers -->`) and those of any (`<!-- results:any-buffer -->`).
 """
 from pathlib import Path
 import argparse
@@ -19,7 +20,7 @@ HERE = Path(__file__).resolve().parent
 # The answers of the coupled batch rest on a rule that was wrong: a field that was never written was taken for Java's default even
 # where the engine keeps something else under that name. They count where a later batch repeats them.
 ORDER = ["baseline", "unmodified", "coupled", "settled", "held-back", "renewed", "related", "unmodified-laws", "laws", "related-laws",
-         "unmodified-unseen-laws", "unseen-laws", "any-length", "any-length-laws", "buffers", "buffers-laws"]
+         "unmodified-unseen-laws", "unseen-laws", "any-length", "any-length-laws", "buffers", "buffers-laws", "paced-laws"]
 QUARANTINED = {"coupled": "rests on the wrong default rule"}
 
 
@@ -140,7 +141,7 @@ def laws(frozen, runs, labels, first, sets, far=False):
             library = row.get("library") or {"L1": "Commons IO", "L2": "fastutil", "L3": "Avro", "L4": "Spring"}.get(case, "")
             kinds, law = "channels" if "channel-" in row["id"] else "streams", row["law"].removesuffix(FAR)
             if law in (SEATS if kinds == "channels" else ACROSS) and row["stream"] != "controls":
-                cell = answer if broken.startswith("0 of") else f"{answer}. A JVM breaks {broken}"
+                cell = answer if broken.startswith(("0 of", "not")) else f"{answer}. A JVM breaks {broken}"
                 found.setdefault(kinds, {}).setdefault(("JDK" if row["stream"].startswith("java.") else library, row["stream"]), {})[law] = cell
             else:
                 beside.append(f"| {row['id']} | {row['stream']} | {row['what']} | {broken} | {answer} |")
@@ -169,7 +170,9 @@ def main():
         page = a.page.read_text()
         tables = {case: table(case, held, runs, labels) for case, held in frozen.items() if held.get("role") != "law"}
         for case, text in {**tables, "laws": laws(frozen, runs, labels, "laws", [None]), "unseen": laws(frozen, runs, labels, "unseen-laws", ["unseen"]),
-                           "any-length": laws(frozen, runs, labels, "any-length-laws", [None, "unseen"], far=True)}.items():
+                           "any-length": laws(frozen, runs, labels, "any-length-laws", [None, "unseen"], far=True),
+                           "buffers": laws(frozen, runs, labels, "paced-laws", ["buffers"]),
+                           "any-buffer": laws(frozen, runs, labels, "paced-laws", ["buffers"], far=True)}.items():
             begin = f"<!-- results:{case} -->"
             page, n = re.subn(re.escape(begin) + r".*?<!-- end -->", lambda _: f"{begin}\n\n{text}\n\n<!-- end -->", page, flags=re.S)
             if n != 1:

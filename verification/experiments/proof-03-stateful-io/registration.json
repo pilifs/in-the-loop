@@ -17248,6 +17248,5281 @@
     "shared/Promise.java": "90663ea240f684c4d79af1d69af9ffe271533e58d2eeec9ba371e91d1a744f0e",
     "shared/Sweep.java": "5d5bff7c38c4ed588dd80e8219f2510386d7d8614a600073b14816ce7fc8039b"
    }
+  },
+  "B1": {
+   "role": "law",
+   "set": "buffers",
+   "absent": [
+    "parent"
+   ],
+   "module": ".",
+   "jdk": "21.0.13.0+9-tem",
+   "pr": "https://github.com/apache/commons-io/pull/932",
+   "readiness": "1b102f1c6305",
+   "subject": "org.apache.commons.io.input.UnsynchronizedBufferedInputStream",
+   "shared": [
+    "Paced",
+    "Promise"
+   ],
+   "checks": [
+    {
+     "id": "B1.jdk-empties-far",
+     "cls": "Streams",
+     "method": "jdkEmpties",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "room"
+      ],
+      [
+       "char[]",
+       "pace"
+      ],
+      [
+       "int",
+       "p"
+      ]
+     ],
+     "guard": "room >= 1 && p >= 0 && room <= 8192",
+     "role": "primary",
+     "what": "A read of none gives none and moves nothing, at every cursor and after the end. The text may have any length, the buffer any size up to 8,192, and the source goes as little ahead as it likes.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "java.io.BufferedInputStream",
+     "law": "empties, any length",
+     "library": "JDK",
+     "options": {
+      "array": 2147483647,
+      "unwind": 1,
+      "seconds": 120
+     },
+     "points": 348,
+     "pointsSha256": "40570ddcdbde7d76612f17b1ca89cbc4eefeb2262a576d19a10daa19c5e2e479"
+    },
+    {
+     "id": "B1.jdk-skips-far",
+     "cls": "Streams",
+     "method": "jdkSkips",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "room"
+      ],
+      [
+       "char[]",
+       "pace"
+      ],
+      [
+       "int",
+       "p"
+      ],
+      [
+       "long",
+       "n"
+      ]
+     ],
+     "guard": "room >= 1 && p >= 0 && n >= 0 && room <= 8192",
+     "role": "primary",
+     "what": "After any reads a skip goes as far as it says, and that is no further than asked or than there is. The text may have any length, the buffer any size up to 8,192, and the source goes as little ahead as it likes.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "java.io.BufferedInputStream",
+     "law": "skips, any length",
+     "library": "JDK",
+     "options": {
+      "array": 2147483647,
+      "unwind": 1,
+      "seconds": 120
+     },
+     "points": 2148,
+     "pointsSha256": "76cedb794cc02848b07096df594e7c8b4e4a138eb0c65b95a3f66dc08c32ec42"
+    },
+    {
+     "id": "B1.jdk-slices-far",
+     "cls": "Streams",
+     "method": "jdkSlices",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "room"
+      ],
+      [
+       "char[]",
+       "pace"
+      ],
+      [
+       "int",
+       "p"
+      ],
+      [
+       "byte[]",
+       "into"
+      ],
+      [
+       "int",
+       "off"
+      ],
+      [
+       "int",
+       "len"
+      ],
+      [
+       "int",
+       "cell"
+      ]
+     ],
+     "guard": "room >= 1 && p >= 0 && off >= 0 && off <= into.length && len >= 1 && len <= into.length - off && cell >= 0 && cell < into.length && room <= 8192",
+     "role": "primary",
+     "what": "After any reads a read of some gives the next units, says how many, and leaves every other place of the array alone. The text may have any length, the buffer any size up to 8,192, and the source goes as little ahead as it likes.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "java.io.BufferedInputStream",
+     "law": "slices, any length",
+     "library": "JDK",
+     "options": {
+      "array": 2147483647,
+      "unwind": 1,
+      "seconds": 120
+     },
+     "points": 1248,
+     "pointsSha256": "a74142dd21ef4fb4b7097c7772d4f48a07e82f29176b757045dddf415dd43faa"
+    },
+    {
+     "id": "B1.jdk-history-far",
+     "cls": "Streams",
+     "method": "jdkHistory",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "room"
+      ],
+      [
+       "char[]",
+       "pace"
+      ],
+      [
+       "int",
+       "steps"
+      ],
+      [
+       "int",
+       "script"
+      ],
+      [
+       "long",
+       "asked"
+      ]
+     ],
+     "guard": "room >= 1 && steps >= 0 && asked >= 0 && room <= 8192 && text.length <= 1000000000",
+     "role": "primary",
+     "what": "The same through any number of reads of one or of some, skips, marks and resets in any order. The text may have any length, the buffer any size up to 8,192, and the source goes as little ahead as it likes.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "java.io.BufferedInputStream",
+     "law": "history, any length",
+     "options": {
+      "unwind": 1,
+      "seconds": 300,
+      "array": 2147483647
+     },
+     "library": "JDK",
+     "points": 13548,
+     "pointsSha256": "2bcdbfe5800979bfd569d78fad8f04c78caf6832f9de4080ebd0b4825a0badb3"
+    },
+    {
+     "id": "B1.lines-empties-far",
+     "cls": "Streams",
+     "method": "linesEmpties",
+     "params": [
+      [
+       "char[]",
+       "text"
+      ],
+      [
+       "int",
+       "room"
+      ],
+      [
+       "char[]",
+       "pace"
+      ],
+      [
+       "int",
+       "p"
+      ]
+     ],
+     "guard": "room >= 1 && p >= 0 && room <= 8192",
+     "role": "primary",
+     "what": "A read of none gives none and moves nothing, at every cursor and after the end. The text may have any length, the buffer any size up to 8,192, and the source goes as little ahead as it likes.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "java.io.BufferedReader",
+     "law": "empties, any length",
+     "library": "JDK",
+     "options": {
+      "array": 2147483647,
+      "unwind": 1,
+      "seconds": 120
+     },
+     "points": 348,
+     "pointsSha256": "78b2a14a14612bed45927d31a533342641114642fd2db6c2ce97a2058bce9ae1"
+    },
+    {
+     "id": "B1.lines-skips-far",
+     "cls": "Streams",
+     "method": "linesSkips",
+     "params": [
+      [
+       "char[]",
+       "text"
+      ],
+      [
+       "int",
+       "room"
+      ],
+      [
+       "char[]",
+       "pace"
+      ],
+      [
+       "int",
+       "p"
+      ],
+      [
+       "long",
+       "n"
+      ]
+     ],
+     "guard": "room >= 1 && p >= 0 && n >= 0 && room <= 8192",
+     "role": "primary",
+     "what": "After any reads a skip goes as far as it says, and that is no further than asked or than there is. The text may have any length, the buffer any size up to 8,192, and the source goes as little ahead as it likes.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "java.io.BufferedReader",
+     "law": "skips, any length",
+     "library": "JDK",
+     "options": {
+      "array": 2147483647,
+      "unwind": 1,
+      "seconds": 120
+     },
+     "points": 2148,
+     "pointsSha256": "40218bdbd62ee38684a9cfc23137d49bf89005d19875521a7e6faec0668104dc"
+    },
+    {
+     "id": "B1.lines-slices-far",
+     "cls": "Streams",
+     "method": "linesSlices",
+     "params": [
+      [
+       "char[]",
+       "text"
+      ],
+      [
+       "int",
+       "room"
+      ],
+      [
+       "char[]",
+       "pace"
+      ],
+      [
+       "int",
+       "p"
+      ],
+      [
+       "char[]",
+       "into"
+      ],
+      [
+       "int",
+       "off"
+      ],
+      [
+       "int",
+       "len"
+      ],
+      [
+       "int",
+       "cell"
+      ]
+     ],
+     "guard": "room >= 1 && p >= 0 && off >= 0 && off <= into.length && len >= 1 && len <= into.length - off && cell >= 0 && cell < into.length && room <= 8192",
+     "role": "primary",
+     "what": "After any reads a read of some gives the next units, says how many, and leaves every other place of the array alone. The text may have any length, the buffer any size up to 8,192, and the source goes as little ahead as it likes.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "java.io.BufferedReader",
+     "law": "slices, any length",
+     "library": "JDK",
+     "options": {
+      "array": 2147483647,
+      "unwind": 1,
+      "seconds": 120
+     },
+     "points": 1248,
+     "pointsSha256": "25c5781a016e776457509ca617e0596b6f522adc968dc8fc61e4a1c11325959e"
+    },
+    {
+     "id": "B1.lines-history-far",
+     "cls": "Streams",
+     "method": "linesHistory",
+     "params": [
+      [
+       "char[]",
+       "text"
+      ],
+      [
+       "int",
+       "room"
+      ],
+      [
+       "char[]",
+       "pace"
+      ],
+      [
+       "int",
+       "steps"
+      ],
+      [
+       "int",
+       "script"
+      ],
+      [
+       "long",
+       "asked"
+      ]
+     ],
+     "guard": "room >= 1 && steps >= 0 && asked >= 0 && room <= 8192 && text.length <= 1000000000",
+     "role": "primary",
+     "what": "The same through any number of reads of one or of some, skips, marks and resets in any order. The text may have any length, the buffer any size up to 8,192, and the source goes as little ahead as it likes.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "java.io.BufferedReader",
+     "law": "history, any length",
+     "options": {
+      "unwind": 1,
+      "seconds": 300,
+      "array": 2147483647
+     },
+     "library": "JDK",
+     "points": 13548,
+     "pointsSha256": "e32c0ff0966b1088e7aa89b47320c3a4e1df64ef13ad28d58b4f00469345efff"
+    },
+    {
+     "id": "B1.bytes-empties-far",
+     "cls": "Streams",
+     "method": "bytesEmpties",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "room"
+      ],
+      [
+       "char[]",
+       "pace"
+      ],
+      [
+       "int",
+       "p"
+      ]
+     ],
+     "guard": "room >= 1 && p >= 0 && room <= 8192",
+     "role": "primary",
+     "what": "A read of none gives none and moves nothing, at every cursor and after the end. The text may have any length, the buffer any size up to 8,192, and the source goes as little ahead as it likes.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "UnsynchronizedBufferedInputStream",
+     "law": "empties, any length",
+     "library": "Commons IO",
+     "options": {
+      "array": 2147483647,
+      "unwind": 1,
+      "seconds": 120
+     },
+     "points": 348,
+     "pointsSha256": "8a950604cc5a18ee9c9f6e0a4abd71e2664c8309d87a495bc350c5f4a964494d"
+    },
+    {
+     "id": "B1.bytes-skips-far",
+     "cls": "Streams",
+     "method": "bytesSkips",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "room"
+      ],
+      [
+       "char[]",
+       "pace"
+      ],
+      [
+       "int",
+       "p"
+      ],
+      [
+       "long",
+       "n"
+      ]
+     ],
+     "guard": "room >= 1 && p >= 0 && n >= 0 && room <= 8192",
+     "role": "primary",
+     "what": "After any reads a skip goes as far as it says, and that is no further than asked or than there is. The text may have any length, the buffer any size up to 8,192, and the source goes as little ahead as it likes.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "UnsynchronizedBufferedInputStream",
+     "law": "skips, any length",
+     "library": "Commons IO",
+     "options": {
+      "array": 2147483647,
+      "unwind": 1,
+      "seconds": 120
+     },
+     "points": 2148,
+     "pointsSha256": "ee49f85c5c2237e5c0ea1b8889c1cb23182bfcd444a6bb3a4e49b1539ffed7b3"
+    },
+    {
+     "id": "B1.bytes-slices-far",
+     "cls": "Streams",
+     "method": "bytesSlices",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "room"
+      ],
+      [
+       "char[]",
+       "pace"
+      ],
+      [
+       "int",
+       "p"
+      ],
+      [
+       "byte[]",
+       "into"
+      ],
+      [
+       "int",
+       "off"
+      ],
+      [
+       "int",
+       "len"
+      ],
+      [
+       "int",
+       "cell"
+      ]
+     ],
+     "guard": "room >= 1 && p >= 0 && off >= 0 && off <= into.length && len >= 1 && len <= into.length - off && cell >= 0 && cell < into.length && room <= 8192",
+     "role": "primary",
+     "what": "After any reads a read of some gives the next units, says how many, and leaves every other place of the array alone. The text may have any length, the buffer any size up to 8,192, and the source goes as little ahead as it likes.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "UnsynchronizedBufferedInputStream",
+     "law": "slices, any length",
+     "library": "Commons IO",
+     "options": {
+      "array": 2147483647,
+      "unwind": 1,
+      "seconds": 120
+     },
+     "points": 1248,
+     "pointsSha256": "9f3eef1b049a05e3dcebeb3403638b365a521b5dfe3890344e9bcd0eecbc4f1d"
+    },
+    {
+     "id": "B1.bytes-history-far",
+     "cls": "Streams",
+     "method": "bytesHistory",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "room"
+      ],
+      [
+       "char[]",
+       "pace"
+      ],
+      [
+       "int",
+       "steps"
+      ],
+      [
+       "int",
+       "script"
+      ],
+      [
+       "long",
+       "asked"
+      ]
+     ],
+     "guard": "room >= 1 && steps >= 0 && asked >= 0 && room <= 8192 && text.length <= 1000000000",
+     "role": "primary",
+     "what": "The same through any number of reads of one or of some, skips, marks and resets in any order. The text may have any length, the buffer any size up to 8,192, and the source goes as little ahead as it likes.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "refute"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "UnsynchronizedBufferedInputStream",
+     "law": "history, any length",
+     "options": {
+      "unwind": 1,
+      "seconds": 300,
+      "array": 2147483647
+     },
+     "library": "Commons IO",
+     "points": 13548,
+     "pointsSha256": "5793ac6ac1221c0e4de8fdc531fcd2daf957933d8e8009d0f2f1c9ed5d014461"
+    },
+    {
+     "id": "B1.chars-empties-far",
+     "cls": "Streams",
+     "method": "charsEmpties",
+     "params": [
+      [
+       "char[]",
+       "text"
+      ],
+      [
+       "int",
+       "room"
+      ],
+      [
+       "char[]",
+       "pace"
+      ],
+      [
+       "int",
+       "p"
+      ]
+     ],
+     "guard": "room >= 1 && p >= 0 && room <= 8192",
+     "role": "primary",
+     "what": "A read of none gives none and moves nothing, at every cursor and after the end. The text may have any length, the buffer any size up to 8,192, and the source goes as little ahead as it likes.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "UnsynchronizedBufferedReader",
+     "law": "empties, any length",
+     "library": "Commons IO",
+     "options": {
+      "array": 2147483647,
+      "unwind": 1,
+      "seconds": 120
+     },
+     "points": 348,
+     "pointsSha256": "6c775597834450b4e2668cb15b9c2585926c322accf2e151f64a2430da79d34e"
+    },
+    {
+     "id": "B1.chars-skips-far",
+     "cls": "Streams",
+     "method": "charsSkips",
+     "params": [
+      [
+       "char[]",
+       "text"
+      ],
+      [
+       "int",
+       "room"
+      ],
+      [
+       "char[]",
+       "pace"
+      ],
+      [
+       "int",
+       "p"
+      ],
+      [
+       "long",
+       "n"
+      ]
+     ],
+     "guard": "room >= 1 && p >= 0 && n >= 0 && room <= 8192",
+     "role": "primary",
+     "what": "After any reads a skip goes as far as it says, and that is no further than asked or than there is. The text may have any length, the buffer any size up to 8,192, and the source goes as little ahead as it likes.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "refute"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "UnsynchronizedBufferedReader",
+     "law": "skips, any length",
+     "library": "Commons IO",
+     "options": {
+      "array": 2147483647,
+      "unwind": 1,
+      "seconds": 120
+     },
+     "points": 2148,
+     "pointsSha256": "37d5f86f1b09cbfdc9817bdecdb65143fad7253bad993c66f2fe293a7e70fcbd"
+    },
+    {
+     "id": "B1.chars-slices-far",
+     "cls": "Streams",
+     "method": "charsSlices",
+     "params": [
+      [
+       "char[]",
+       "text"
+      ],
+      [
+       "int",
+       "room"
+      ],
+      [
+       "char[]",
+       "pace"
+      ],
+      [
+       "int",
+       "p"
+      ],
+      [
+       "char[]",
+       "into"
+      ],
+      [
+       "int",
+       "off"
+      ],
+      [
+       "int",
+       "len"
+      ],
+      [
+       "int",
+       "cell"
+      ]
+     ],
+     "guard": "room >= 1 && p >= 0 && off >= 0 && off <= into.length && len >= 1 && len <= into.length - off && cell >= 0 && cell < into.length && room <= 8192",
+     "role": "primary",
+     "what": "After any reads a read of some gives the next units, says how many, and leaves every other place of the array alone. The text may have any length, the buffer any size up to 8,192, and the source goes as little ahead as it likes.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "UnsynchronizedBufferedReader",
+     "law": "slices, any length",
+     "library": "Commons IO",
+     "options": {
+      "array": 2147483647,
+      "unwind": 1,
+      "seconds": 120
+     },
+     "points": 1248,
+     "pointsSha256": "1c69836eab3ff4a169004a010ab9e05525baa1c99bf1bb5a96e46bc8909184c1"
+    },
+    {
+     "id": "B1.ring-empties-far",
+     "cls": "Streams",
+     "method": "ringEmpties",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "room"
+      ],
+      [
+       "char[]",
+       "pace"
+      ],
+      [
+       "int",
+       "p"
+      ]
+     ],
+     "guard": "room >= 1 && p >= 0 && room <= 8192",
+     "role": "primary",
+     "what": "A read of none gives none and moves nothing, at every cursor and after the end. The text may have any length, the buffer any size up to 8,192, and the source goes as little ahead as it likes.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "CircularBufferInputStream",
+     "law": "empties, any length",
+     "library": "Commons IO",
+     "options": {
+      "array": 2147483647,
+      "unwind": 1,
+      "seconds": 120
+     },
+     "points": 348,
+     "pointsSha256": "23cfe4eecd58e30761bf99d96cb362fb8dee0b26ddb61b31d17261ba89742925"
+    },
+    {
+     "id": "B1.ring-skips-far",
+     "cls": "Streams",
+     "method": "ringSkips",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "room"
+      ],
+      [
+       "char[]",
+       "pace"
+      ],
+      [
+       "int",
+       "p"
+      ],
+      [
+       "long",
+       "n"
+      ]
+     ],
+     "guard": "room >= 1 && p >= 0 && n >= 0 && room <= 8192",
+     "role": "primary",
+     "what": "After any reads a skip goes as far as it says, and that is no further than asked or than there is. The text may have any length, the buffer any size up to 8,192, and the source goes as little ahead as it likes.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "refute"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "CircularBufferInputStream",
+     "law": "skips, any length",
+     "library": "Commons IO",
+     "options": {
+      "array": 2147483647,
+      "unwind": 1,
+      "seconds": 120
+     },
+     "points": 2148,
+     "pointsSha256": "6f17ba84c50349f0c3edd7f83373b10f0739ef57999a0f5a0ea11db5fae64fb1"
+    },
+    {
+     "id": "B1.pushed-empties",
+     "cls": "Streams",
+     "method": "pushedEmpties",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "room"
+      ],
+      [
+       "char[]",
+       "pace"
+      ],
+      [
+       "int",
+       "p"
+      ],
+      [
+       "int",
+       "k"
+      ],
+      [
+       "int",
+       "q"
+      ]
+     ],
+     "guard": "text.length <= 4 && room >= 1 && room <= 3 && pace.length <= 3 && p >= 0 && p <= text.length && k >= 0 && k <= p && k <= room && q >= 0",
+     "role": "primary",
+     "what": "A read of none gives none and moves nothing, at every cursor and after the end, after p units were read and the last k of them put back.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "java.io.PushbackInputStream",
+     "law": "empties",
+     "library": "JDK",
+     "points": 2205,
+     "pointsSha256": "152519290e3884405547000762bb00c83f091834d310f7a71c6cd1797a16f75a"
+    },
+    {
+     "id": "B1.pushed-empties-far",
+     "cls": "Streams",
+     "method": "pushedEmpties",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "room"
+      ],
+      [
+       "char[]",
+       "pace"
+      ],
+      [
+       "int",
+       "p"
+      ],
+      [
+       "int",
+       "k"
+      ],
+      [
+       "int",
+       "q"
+      ]
+     ],
+     "guard": "room >= 1 && p >= 0 && p <= text.length && k >= 0 && k <= p && k <= room && q >= 0 && room <= 8192",
+     "role": "primary",
+     "what": "A read of none gives none and moves nothing, at every cursor and after the end, after p units were read and the last k of them put back. The text may have any length, the buffer any size up to 8,192, and the source goes as little ahead as it likes.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "java.io.PushbackInputStream",
+     "law": "empties, any length",
+     "library": "JDK",
+     "follows": "B1.pushed-empties",
+     "why": "The same for a text of any length and a buffer of up to 8,192 units.",
+     "options": {
+      "array": 2147483647,
+      "unwind": 1,
+      "seconds": 120
+     },
+     "points": 2253,
+     "pointsSha256": "98f1ea1806358698543d274cc025d17e86462e0d48b1d6984425d85c753876c2"
+    },
+    {
+     "id": "B1.pushed-skips",
+     "cls": "Streams",
+     "method": "pushedSkips",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "room"
+      ],
+      [
+       "char[]",
+       "pace"
+      ],
+      [
+       "int",
+       "p"
+      ],
+      [
+       "int",
+       "k"
+      ],
+      [
+       "int",
+       "q"
+      ],
+      [
+       "long",
+       "n"
+      ]
+     ],
+     "guard": "text.length <= 4 && room >= 1 && room <= 3 && pace.length <= 3 && p >= 0 && p <= text.length && k >= 0 && k <= p && k <= room && q >= 0 && n >= 0",
+     "role": "primary",
+     "what": "After any reads a skip goes as far as it says, and that is no further than asked or than there is, after p units were read and the last k of them put back.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "java.io.PushbackInputStream",
+     "law": "skips",
+     "library": "JDK",
+     "points": 9450,
+     "pointsSha256": "70cc8c977d25fb52d5b55fbadcd5134ecc3c74f6a40d75e5b05d3dd124e4ae05"
+    },
+    {
+     "id": "B1.pushed-skips-far",
+     "cls": "Streams",
+     "method": "pushedSkips",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "room"
+      ],
+      [
+       "char[]",
+       "pace"
+      ],
+      [
+       "int",
+       "p"
+      ],
+      [
+       "int",
+       "k"
+      ],
+      [
+       "int",
+       "q"
+      ],
+      [
+       "long",
+       "n"
+      ]
+     ],
+     "guard": "room >= 1 && p >= 0 && p <= text.length && k >= 0 && k <= p && k <= room && q >= 0 && n >= 0 && room <= 8192",
+     "role": "primary",
+     "what": "After any reads a skip goes as far as it says, and that is no further than asked or than there is, after p units were read and the last k of them put back. The text may have any length, the buffer any size up to 8,192, and the source goes as little ahead as it likes.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "java.io.PushbackInputStream",
+     "law": "skips, any length",
+     "library": "JDK",
+     "follows": "B1.pushed-skips",
+     "why": "The same for a text of any length and a buffer of up to 8,192 units.",
+     "options": {
+      "array": 2147483647,
+      "unwind": 1,
+      "seconds": 120
+     },
+     "points": 9498,
+     "pointsSha256": "8802261aea435965e4078216b11c9ad14e4e2279f10b3da2c1828959183b3004"
+    },
+    {
+     "id": "B1.pushed-slices",
+     "cls": "Streams",
+     "method": "pushedSlices",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "room"
+      ],
+      [
+       "char[]",
+       "pace"
+      ],
+      [
+       "int",
+       "p"
+      ],
+      [
+       "int",
+       "k"
+      ],
+      [
+       "int",
+       "q"
+      ],
+      [
+       "byte[]",
+       "into"
+      ],
+      [
+       "int",
+       "off"
+      ],
+      [
+       "int",
+       "len"
+      ],
+      [
+       "int",
+       "cell"
+      ]
+     ],
+     "guard": "text.length <= 4 && room >= 1 && room <= 3 && pace.length <= 3 && p >= 0 && p <= text.length && k >= 0 && k <= p && k <= room && q >= 0 && off >= 0 && off <= into.length && len >= 1 && len <= into.length - off && cell >= 0 && cell < into.length",
+     "role": "primary",
+     "what": "After any reads a read of some gives the next units, says how many, and leaves every other place of the array alone, after p units were read and the last k of them put back.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "java.io.PushbackInputStream",
+     "law": "slices",
+     "library": "JDK",
+     "points": 5400,
+     "pointsSha256": "9df811dafc44e75a96f0e6e536aa2dbe63230dd83c8f95bbc2f36dd2e0487125"
+    },
+    {
+     "id": "B1.pushed-slices-far",
+     "cls": "Streams",
+     "method": "pushedSlices",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "room"
+      ],
+      [
+       "char[]",
+       "pace"
+      ],
+      [
+       "int",
+       "p"
+      ],
+      [
+       "int",
+       "k"
+      ],
+      [
+       "int",
+       "q"
+      ],
+      [
+       "byte[]",
+       "into"
+      ],
+      [
+       "int",
+       "off"
+      ],
+      [
+       "int",
+       "len"
+      ],
+      [
+       "int",
+       "cell"
+      ]
+     ],
+     "guard": "room >= 1 && p >= 0 && p <= text.length && k >= 0 && k <= p && k <= room && q >= 0 && off >= 0 && off <= into.length && len >= 1 && len <= into.length - off && cell >= 0 && cell < into.length && room <= 8192",
+     "role": "primary",
+     "what": "After any reads a read of some gives the next units, says how many, and leaves every other place of the array alone, after p units were read and the last k of them put back. The text may have any length, the buffer any size up to 8,192, and the source goes as little ahead as it likes.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "java.io.PushbackInputStream",
+     "law": "slices, any length",
+     "library": "JDK",
+     "follows": "B1.pushed-slices",
+     "why": "The same for a text of any length and a buffer of up to 8,192 units.",
+     "options": {
+      "array": 2147483647,
+      "unwind": 1,
+      "seconds": 120
+     },
+     "points": 5448,
+     "pointsSha256": "5d37d1b2fd1033864f1fa2b2250b3a6749bc4f0910ea40eda3707337399ac263"
+    },
+    {
+     "id": "B1.pushed-returns",
+     "cls": "Streams",
+     "method": "pushedReturns",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "room"
+      ],
+      [
+       "char[]",
+       "pace"
+      ],
+      [
+       "int",
+       "p"
+      ],
+      [
+       "int",
+       "k"
+      ]
+     ],
+     "guard": "text.length <= 4 && room >= 1 && room <= 3 && pace.length <= 3 && p >= 0 && p <= text.length && k >= 0 && k <= p && k <= room",
+     "role": "primary",
+     "what": "What was put back in one piece is read again, and then everything up to the end.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "java.io.PushbackInputStream",
+     "law": "put back",
+     "library": "JDK",
+     "points": 450,
+     "pointsSha256": "8e5bb41b62842b77154c499b15481db8bcbffc0489f5043c107d2a5fa6aa4306"
+    },
+    {
+     "id": "B1.pushed-returns-far",
+     "cls": "Streams",
+     "method": "pushedReturns",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "room"
+      ],
+      [
+       "char[]",
+       "pace"
+      ],
+      [
+       "int",
+       "p"
+      ],
+      [
+       "int",
+       "k"
+      ]
+     ],
+     "guard": "room >= 1 && p >= 0 && p <= text.length && k >= 0 && k <= p && k <= room && room <= 8192",
+     "role": "primary",
+     "what": "What was put back in one piece is read again, and then everything up to the end. The text may have any length, the buffer any size up to 8,192, and the source goes as little ahead as it likes.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "java.io.PushbackInputStream",
+     "law": "put back, any length",
+     "library": "JDK",
+     "follows": "B1.pushed-returns",
+     "why": "The same for a text of any length and a buffer of up to 8,192 units.",
+     "options": {
+      "array": 2147483647,
+      "unwind": 1,
+      "seconds": 120
+     },
+     "points": 498,
+     "pointsSha256": "0060cf4e1677342ee635bd8e4d1113d34989f81b20ca51bb9a8d3348796e14bf"
+    },
+    {
+     "id": "B1.pushed-returns-singly",
+     "cls": "Streams",
+     "method": "pushedReturnsSingly",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "room"
+      ],
+      [
+       "char[]",
+       "pace"
+      ],
+      [
+       "int",
+       "p"
+      ],
+      [
+       "int",
+       "k"
+      ]
+     ],
+     "guard": "text.length <= 4 && room >= 1 && room <= 3 && pace.length <= 3 && p >= 0 && p <= text.length && k >= 0 && k <= p && k <= room",
+     "role": "primary",
+     "what": "What was put back unit by unit is read again, and then everything up to the end.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "java.io.PushbackInputStream",
+     "law": "put back singly",
+     "library": "JDK",
+     "points": 450,
+     "pointsSha256": "8e5bb41b62842b77154c499b15481db8bcbffc0489f5043c107d2a5fa6aa4306"
+    },
+    {
+     "id": "B1.pushed-returns-singly-far",
+     "cls": "Streams",
+     "method": "pushedReturnsSingly",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "room"
+      ],
+      [
+       "char[]",
+       "pace"
+      ],
+      [
+       "int",
+       "p"
+      ],
+      [
+       "int",
+       "k"
+      ]
+     ],
+     "guard": "room >= 1 && p >= 0 && p <= text.length && k >= 0 && k <= p && k <= room && room <= 8192",
+     "role": "primary",
+     "what": "What was put back unit by unit is read again, and then everything up to the end. The text may have any length, the buffer any size up to 8,192, and the source goes as little ahead as it likes.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "java.io.PushbackInputStream",
+     "law": "put back singly, any length",
+     "library": "JDK",
+     "follows": "B1.pushed-returns-singly",
+     "why": "The same for a text of any length and a buffer of up to 8,192 units.",
+     "options": {
+      "array": 2147483647,
+      "unwind": 1,
+      "seconds": 120
+     },
+     "points": 498,
+     "pointsSha256": "d78447309b0267da0a5ea1e117f886c68c495229b86fe1000c61de3b415b7b33"
+    },
+    {
+     "id": "B1.letters-empties",
+     "cls": "Streams",
+     "method": "lettersEmpties",
+     "params": [
+      [
+       "char[]",
+       "text"
+      ],
+      [
+       "int",
+       "room"
+      ],
+      [
+       "char[]",
+       "pace"
+      ],
+      [
+       "int",
+       "p"
+      ],
+      [
+       "int",
+       "k"
+      ],
+      [
+       "int",
+       "q"
+      ]
+     ],
+     "guard": "text.length <= 4 && room >= 1 && room <= 3 && pace.length <= 3 && p >= 0 && p <= text.length && k >= 0 && k <= p && k <= room && q >= 0",
+     "role": "primary",
+     "what": "A read of none gives none and moves nothing, at every cursor and after the end, after p units were read and the last k of them put back.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "java.io.PushbackReader",
+     "law": "empties",
+     "library": "JDK",
+     "points": 2205,
+     "pointsSha256": "152519290e3884405547000762bb00c83f091834d310f7a71c6cd1797a16f75a"
+    },
+    {
+     "id": "B1.letters-empties-far",
+     "cls": "Streams",
+     "method": "lettersEmpties",
+     "params": [
+      [
+       "char[]",
+       "text"
+      ],
+      [
+       "int",
+       "room"
+      ],
+      [
+       "char[]",
+       "pace"
+      ],
+      [
+       "int",
+       "p"
+      ],
+      [
+       "int",
+       "k"
+      ],
+      [
+       "int",
+       "q"
+      ]
+     ],
+     "guard": "room >= 1 && p >= 0 && p <= text.length && k >= 0 && k <= p && k <= room && q >= 0 && room <= 8192",
+     "role": "primary",
+     "what": "A read of none gives none and moves nothing, at every cursor and after the end, after p units were read and the last k of them put back. The text may have any length, the buffer any size up to 8,192, and the source goes as little ahead as it likes.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "java.io.PushbackReader",
+     "law": "empties, any length",
+     "library": "JDK",
+     "follows": "B1.letters-empties",
+     "why": "The same for a text of any length and a buffer of up to 8,192 units.",
+     "options": {
+      "array": 2147483647,
+      "unwind": 1,
+      "seconds": 120
+     },
+     "points": 2253,
+     "pointsSha256": "c2b8b2ed49294cd5939c008576af4a867d94505613d5c22bd1bc920bfbe6062f"
+    },
+    {
+     "id": "B1.letters-skips",
+     "cls": "Streams",
+     "method": "lettersSkips",
+     "params": [
+      [
+       "char[]",
+       "text"
+      ],
+      [
+       "int",
+       "room"
+      ],
+      [
+       "char[]",
+       "pace"
+      ],
+      [
+       "int",
+       "p"
+      ],
+      [
+       "int",
+       "k"
+      ],
+      [
+       "int",
+       "q"
+      ],
+      [
+       "long",
+       "n"
+      ]
+     ],
+     "guard": "text.length <= 4 && room >= 1 && room <= 3 && pace.length <= 3 && p >= 0 && p <= text.length && k >= 0 && k <= p && k <= room && q >= 0 && n >= 0",
+     "role": "primary",
+     "what": "After any reads a skip goes as far as it says, and that is no further than asked or than there is, after p units were read and the last k of them put back.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "java.io.PushbackReader",
+     "law": "skips",
+     "library": "JDK",
+     "points": 9450,
+     "pointsSha256": "70cc8c977d25fb52d5b55fbadcd5134ecc3c74f6a40d75e5b05d3dd124e4ae05"
+    },
+    {
+     "id": "B1.letters-skips-far",
+     "cls": "Streams",
+     "method": "lettersSkips",
+     "params": [
+      [
+       "char[]",
+       "text"
+      ],
+      [
+       "int",
+       "room"
+      ],
+      [
+       "char[]",
+       "pace"
+      ],
+      [
+       "int",
+       "p"
+      ],
+      [
+       "int",
+       "k"
+      ],
+      [
+       "int",
+       "q"
+      ],
+      [
+       "long",
+       "n"
+      ]
+     ],
+     "guard": "room >= 1 && p >= 0 && p <= text.length && k >= 0 && k <= p && k <= room && q >= 0 && n >= 0 && room <= 8192",
+     "role": "primary",
+     "what": "After any reads a skip goes as far as it says, and that is no further than asked or than there is, after p units were read and the last k of them put back. The text may have any length, the buffer any size up to 8,192, and the source goes as little ahead as it likes.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "java.io.PushbackReader",
+     "law": "skips, any length",
+     "library": "JDK",
+     "follows": "B1.letters-skips",
+     "why": "The same for a text of any length and a buffer of up to 8,192 units.",
+     "options": {
+      "array": 2147483647,
+      "unwind": 1,
+      "seconds": 120
+     },
+     "points": 9498,
+     "pointsSha256": "ecd8523514f600556c934938400b3d34f57a8813a86a4473046e7fe216f0e188"
+    },
+    {
+     "id": "B1.letters-slices",
+     "cls": "Streams",
+     "method": "lettersSlices",
+     "params": [
+      [
+       "char[]",
+       "text"
+      ],
+      [
+       "int",
+       "room"
+      ],
+      [
+       "char[]",
+       "pace"
+      ],
+      [
+       "int",
+       "p"
+      ],
+      [
+       "int",
+       "k"
+      ],
+      [
+       "int",
+       "q"
+      ],
+      [
+       "char[]",
+       "into"
+      ],
+      [
+       "int",
+       "off"
+      ],
+      [
+       "int",
+       "len"
+      ],
+      [
+       "int",
+       "cell"
+      ]
+     ],
+     "guard": "text.length <= 4 && room >= 1 && room <= 3 && pace.length <= 3 && p >= 0 && p <= text.length && k >= 0 && k <= p && k <= room && q >= 0 && off >= 0 && off <= into.length && len >= 1 && len <= into.length - off && cell >= 0 && cell < into.length",
+     "role": "primary",
+     "what": "After any reads a read of some gives the next units, says how many, and leaves every other place of the array alone, after p units were read and the last k of them put back.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "java.io.PushbackReader",
+     "law": "slices",
+     "library": "JDK",
+     "points": 5400,
+     "pointsSha256": "9df811dafc44e75a96f0e6e536aa2dbe63230dd83c8f95bbc2f36dd2e0487125"
+    },
+    {
+     "id": "B1.letters-slices-far",
+     "cls": "Streams",
+     "method": "lettersSlices",
+     "params": [
+      [
+       "char[]",
+       "text"
+      ],
+      [
+       "int",
+       "room"
+      ],
+      [
+       "char[]",
+       "pace"
+      ],
+      [
+       "int",
+       "p"
+      ],
+      [
+       "int",
+       "k"
+      ],
+      [
+       "int",
+       "q"
+      ],
+      [
+       "char[]",
+       "into"
+      ],
+      [
+       "int",
+       "off"
+      ],
+      [
+       "int",
+       "len"
+      ],
+      [
+       "int",
+       "cell"
+      ]
+     ],
+     "guard": "room >= 1 && p >= 0 && p <= text.length && k >= 0 && k <= p && k <= room && q >= 0 && off >= 0 && off <= into.length && len >= 1 && len <= into.length - off && cell >= 0 && cell < into.length && room <= 8192",
+     "role": "primary",
+     "what": "After any reads a read of some gives the next units, says how many, and leaves every other place of the array alone, after p units were read and the last k of them put back. The text may have any length, the buffer any size up to 8,192, and the source goes as little ahead as it likes.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "java.io.PushbackReader",
+     "law": "slices, any length",
+     "library": "JDK",
+     "follows": "B1.letters-slices",
+     "why": "The same for a text of any length and a buffer of up to 8,192 units.",
+     "options": {
+      "array": 2147483647,
+      "unwind": 1,
+      "seconds": 120
+     },
+     "points": 5448,
+     "pointsSha256": "b2f9eb86dcf0b89d3e1ec02fbb3e743cff13d0ff04e3d64249ccf8d402b8eabc"
+    },
+    {
+     "id": "B1.letters-returns",
+     "cls": "Streams",
+     "method": "lettersReturns",
+     "params": [
+      [
+       "char[]",
+       "text"
+      ],
+      [
+       "int",
+       "room"
+      ],
+      [
+       "char[]",
+       "pace"
+      ],
+      [
+       "int",
+       "p"
+      ],
+      [
+       "int",
+       "k"
+      ]
+     ],
+     "guard": "text.length <= 4 && room >= 1 && room <= 3 && pace.length <= 3 && p >= 0 && p <= text.length && k >= 0 && k <= p && k <= room",
+     "role": "primary",
+     "what": "What was put back in one piece is read again, and then everything up to the end.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "java.io.PushbackReader",
+     "law": "put back",
+     "library": "JDK",
+     "points": 450,
+     "pointsSha256": "8e5bb41b62842b77154c499b15481db8bcbffc0489f5043c107d2a5fa6aa4306"
+    },
+    {
+     "id": "B1.letters-returns-far",
+     "cls": "Streams",
+     "method": "lettersReturns",
+     "params": [
+      [
+       "char[]",
+       "text"
+      ],
+      [
+       "int",
+       "room"
+      ],
+      [
+       "char[]",
+       "pace"
+      ],
+      [
+       "int",
+       "p"
+      ],
+      [
+       "int",
+       "k"
+      ]
+     ],
+     "guard": "room >= 1 && p >= 0 && p <= text.length && k >= 0 && k <= p && k <= room && room <= 8192",
+     "role": "primary",
+     "what": "What was put back in one piece is read again, and then everything up to the end. The text may have any length, the buffer any size up to 8,192, and the source goes as little ahead as it likes.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "java.io.PushbackReader",
+     "law": "put back, any length",
+     "library": "JDK",
+     "follows": "B1.letters-returns",
+     "why": "The same for a text of any length and a buffer of up to 8,192 units.",
+     "options": {
+      "array": 2147483647,
+      "unwind": 1,
+      "seconds": 120
+     },
+     "points": 498,
+     "pointsSha256": "3561a8e27b34961d75e2984c6b5dc9511b61db14a3b8461927867187e2411659"
+    },
+    {
+     "id": "B1.letters-returns-singly",
+     "cls": "Streams",
+     "method": "lettersReturnsSingly",
+     "params": [
+      [
+       "char[]",
+       "text"
+      ],
+      [
+       "int",
+       "room"
+      ],
+      [
+       "char[]",
+       "pace"
+      ],
+      [
+       "int",
+       "p"
+      ],
+      [
+       "int",
+       "k"
+      ]
+     ],
+     "guard": "text.length <= 4 && room >= 1 && room <= 3 && pace.length <= 3 && p >= 0 && p <= text.length && k >= 0 && k <= p && k <= room",
+     "role": "primary",
+     "what": "What was put back unit by unit is read again, and then everything up to the end.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "java.io.PushbackReader",
+     "law": "put back singly",
+     "library": "JDK",
+     "points": 450,
+     "pointsSha256": "8e5bb41b62842b77154c499b15481db8bcbffc0489f5043c107d2a5fa6aa4306"
+    },
+    {
+     "id": "B1.letters-returns-singly-far",
+     "cls": "Streams",
+     "method": "lettersReturnsSingly",
+     "params": [
+      [
+       "char[]",
+       "text"
+      ],
+      [
+       "int",
+       "room"
+      ],
+      [
+       "char[]",
+       "pace"
+      ],
+      [
+       "int",
+       "p"
+      ],
+      [
+       "int",
+       "k"
+      ]
+     ],
+     "guard": "room >= 1 && p >= 0 && p <= text.length && k >= 0 && k <= p && k <= room && room <= 8192",
+     "role": "primary",
+     "what": "What was put back unit by unit is read again, and then everything up to the end. The text may have any length, the buffer any size up to 8,192, and the source goes as little ahead as it likes.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "java.io.PushbackReader",
+     "law": "put back singly, any length",
+     "library": "JDK",
+     "follows": "B1.letters-returns-singly",
+     "why": "The same for a text of any length and a buffer of up to 8,192 units.",
+     "options": {
+      "array": 2147483647,
+      "unwind": 1,
+      "seconds": 120
+     },
+     "points": 498,
+     "pointsSha256": "207e1e0d981e297cb221d52594336ef9ad328a216942173820caf51b1057acc2"
+    },
+    {
+     "id": "B1.control",
+     "cls": "Streams",
+     "method": "control",
+     "params": [
+      [
+       "int",
+       "asked"
+      ]
+     ],
+     "guard": "asked == 2",
+     "role": "positive",
+     "what": "Two of four bytes after one was read.",
+     "strict": true,
+     "cover": "point",
+     "prediction": {
+      "parent": "establish",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "point": [
+      2
+     ],
+     "expected": {
+      "parent": true,
+      "fix": true
+     },
+     "stream": "controls",
+     "law": "skips",
+     "points": 1,
+     "pointsSha256": "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35"
+    },
+    {
+     "id": "B1.false",
+     "cls": "Streams",
+     "method": "goesAllTheWay",
+     "params": [
+      [
+       "int",
+       "asked"
+      ]
+     ],
+     "guard": "asked == 9",
+     "role": "negative",
+     "what": "A skip that goes as far as it is asked to.",
+     "strict": true,
+     "cover": "point",
+     "prediction": {
+      "parent": "refute",
+      "fix": "refute"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "point": [
+      9
+     ],
+     "expected": {
+      "parent": false,
+      "fix": false
+     },
+     "stream": "controls",
+     "law": "skips",
+     "points": 1,
+     "pointsSha256": "19581e27de7ced00ff1ce50b2047e7a567c76b1cbaebabe5ef03f7c3017bb5b7"
+    }
+   ],
+   "receipt": "1b102f1c630598869d260fb41e27f2f57fc163bddd6b8099a552a3319b1422fc",
+   "revisions": {
+    "parent": "841736875c179084964a688753c3857003e709a1",
+    "fix": "8b35938f980905e35a0f5274d0afaf5f2d5e2bd9"
+   },
+   "sources": {
+    "cases/B1/Streams.java": "aefd352b48eb6fecc403d387f02163d47f4a76253def1910e597868999b6dd6c",
+    "shared/Paced.java": "ae566ee87fe5f9b157488562ac7c4b118d448d3b65acfc0197ce8cb39b9b7abc",
+    "shared/Promise.java": "90663ea240f684c4d79af1d69af9ffe271533e58d2eeec9ba371e91d1a744f0e",
+    "shared/Sweep.java": "5d5bff7c38c4ed588dd80e8219f2510386d7d8614a600073b14816ce7fc8039b"
+   }
+  },
+  "B2": {
+   "role": "law",
+   "set": "buffers",
+   "absent": [
+    "parent"
+   ],
+   "module": ".",
+   "jdk": "21.0.13.0+9-tem",
+   "pr": "https://github.com/vigna/fastutil/pull/384",
+   "readiness": "141827f06059",
+   "reads": {
+    "parent": "R14-parent/",
+    "fix": "R14-fix/"
+   },
+   "subject": "it.unimi.dsi.fastutil.io.FastBufferedInputStream",
+   "shared": [
+    "Paced",
+    "Promise"
+   ],
+   "checks": [
+    {
+     "id": "B2.fast-empties-far",
+     "cls": "Streams",
+     "method": "fastEmpties",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "room"
+      ],
+      [
+       "char[]",
+       "pace"
+      ],
+      [
+       "int",
+       "p"
+      ]
+     ],
+     "guard": "room >= 1 && p >= 0 && room <= 8192",
+     "role": "primary",
+     "what": "A read of none gives none and moves nothing, at every cursor and after the end. The text may have any length, the buffer any size up to 8,192, and the source goes as little ahead as it likes.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "FastBufferedInputStream",
+     "law": "empties, any length",
+     "library": "fastutil",
+     "options": {
+      "array": 2147483647,
+      "unwind": 1,
+      "seconds": 120
+     },
+     "points": 348,
+     "pointsSha256": "6e36381ec9f1b032df5962214dfcc0f36d5d8fa7b23e17bd954e16c8674a08ae"
+    },
+    {
+     "id": "B2.fast-skips-far",
+     "cls": "Streams",
+     "method": "fastSkips",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "room"
+      ],
+      [
+       "char[]",
+       "pace"
+      ],
+      [
+       "int",
+       "p"
+      ],
+      [
+       "long",
+       "n"
+      ]
+     ],
+     "guard": "room >= 1 && p >= 0 && n >= 0 && room <= 8192",
+     "role": "primary",
+     "what": "After any reads a skip goes as far as it says, and that is no further than asked or than there is. The text may have any length, the buffer any size up to 8,192, and the source goes as little ahead as it likes.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "FastBufferedInputStream",
+     "law": "skips, any length",
+     "library": "fastutil",
+     "options": {
+      "array": 2147483647,
+      "unwind": 1,
+      "seconds": 120
+     },
+     "points": 2148,
+     "pointsSha256": "7c6d1305ae39f11dd00377af74475e1e707143d6a6d64fd0ee09294f518cfe66"
+    },
+    {
+     "id": "B2.fast-slices-far",
+     "cls": "Streams",
+     "method": "fastSlices",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "room"
+      ],
+      [
+       "char[]",
+       "pace"
+      ],
+      [
+       "int",
+       "p"
+      ],
+      [
+       "byte[]",
+       "into"
+      ],
+      [
+       "int",
+       "off"
+      ],
+      [
+       "int",
+       "len"
+      ],
+      [
+       "int",
+       "cell"
+      ]
+     ],
+     "guard": "room >= 1 && p >= 0 && off >= 0 && off <= into.length && len >= 1 && len <= into.length - off && cell >= 0 && cell < into.length && room <= 8192",
+     "role": "primary",
+     "what": "After any reads a read of some gives the next units, says how many, and leaves every other place of the array alone. The text may have any length, the buffer any size up to 8,192, and the source goes as little ahead as it likes.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "FastBufferedInputStream",
+     "law": "slices, any length",
+     "library": "fastutil",
+     "options": {
+      "array": 2147483647,
+      "unwind": 1,
+      "seconds": 120
+     },
+     "points": 1248,
+     "pointsSha256": "fd32b6640f9ee89da002c61b972f74f892b98ea3b65b69b6192a92052061e931"
+    },
+    {
+     "id": "B2.fast-history-far",
+     "cls": "Streams",
+     "method": "fastHistory",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "room"
+      ],
+      [
+       "char[]",
+       "pace"
+      ],
+      [
+       "int",
+       "steps"
+      ],
+      [
+       "int",
+       "script"
+      ],
+      [
+       "long",
+       "asked"
+      ]
+     ],
+     "guard": "room >= 1 && steps >= 0 && asked >= 0 && room <= 8192 && text.length <= 1000000000",
+     "role": "primary",
+     "what": "The same through any number of reads of one or of some, skips, marks and resets in any order. The text may have any length, the buffer any size up to 8,192, and the source goes as little ahead as it likes.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "FastBufferedInputStream",
+     "law": "history, any length",
+     "options": {
+      "unwind": 1,
+      "seconds": 300,
+      "array": 2147483647
+     },
+     "library": "fastutil",
+     "points": 13548,
+     "pointsSha256": "905d63482bd5cbad6847755805df87606111388a4b8919160565c57216b6ec82"
+    },
+    {
+     "id": "B2.control",
+     "cls": "Streams",
+     "method": "control",
+     "params": [
+      [
+       "int",
+       "asked"
+      ]
+     ],
+     "guard": "asked == 2",
+     "role": "positive",
+     "what": "Two of four bytes after one was read.",
+     "strict": true,
+     "cover": "point",
+     "prediction": {
+      "parent": "establish",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "point": [
+      2
+     ],
+     "expected": {
+      "parent": true,
+      "fix": true
+     },
+     "stream": "controls",
+     "law": "skips",
+     "points": 1,
+     "pointsSha256": "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35"
+    },
+    {
+     "id": "B2.false",
+     "cls": "Streams",
+     "method": "goesAllTheWay",
+     "params": [
+      [
+       "int",
+       "asked"
+      ]
+     ],
+     "guard": "asked == 9",
+     "role": "negative",
+     "what": "A skip that goes as far as it is asked to.",
+     "strict": true,
+     "cover": "point",
+     "prediction": {
+      "parent": "refute",
+      "fix": "refute"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "point": [
+      9
+     ],
+     "expected": {
+      "parent": false,
+      "fix": false
+     },
+     "stream": "controls",
+     "law": "skips",
+     "points": 1,
+     "pointsSha256": "19581e27de7ced00ff1ce50b2047e7a567c76b1cbaebabe5ef03f7c3017bb5b7"
+    }
+   ],
+   "receipt": "141827f06059125f5e81736e76b0a182f7326a5403fa0f6334d279ab50b93045",
+   "revisions": {
+    "fix": "cbf3c2ec706d16c56e6896b13ef0b5361be981c8",
+    "parent": "a3d44187dca3deb185455274bb877703f2f541fe"
+   },
+   "sources": {
+    "cases/B2/Streams.java": "2296a3dc91efd9f1a9bb5999bb29c82dbfc0bd4cb8d812c001bf130f7dda049b",
+    "shared/Paced.java": "ae566ee87fe5f9b157488562ac7c4b118d448d3b65acfc0197ce8cb39b9b7abc",
+    "shared/Promise.java": "90663ea240f684c4d79af1d69af9ffe271533e58d2eeec9ba371e91d1a744f0e",
+    "shared/Sweep.java": "5d5bff7c38c4ed588dd80e8219f2510386d7d8614a600073b14816ce7fc8039b"
+   }
+  },
+  "B3": {
+   "role": "law",
+   "set": "buffers",
+   "absent": [
+    "parent"
+   ],
+   "module": "spring-web",
+   "jdk": "25.0.5.0+8-tem",
+   "pr": "https://github.com/spring-projects/spring-framework/pull/37531",
+   "readiness": "cba08a608b53",
+   "subject": "com.google.protobuf.CodedInputStream$StreamDecoder",
+   "shared": [
+    "Paced",
+    "Promise",
+    "Whole"
+   ],
+   "checks": [
+    {
+     "id": "B3.coded-skips",
+     "cls": "Streams",
+     "method": "codedSkips",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "room"
+      ],
+      [
+       "char[]",
+       "pace"
+      ],
+      [
+       "int",
+       "p"
+      ],
+      [
+       "int",
+       "n"
+      ]
+     ],
+     "guard": "text.length <= 4 && room >= 1 && room <= 3 && pace.length <= 3 && p >= 0 && n >= 0",
+     "role": "primary",
+     "what": "After any reads a skip of n gives or passes exactly the next n units, or is refused where fewer are left.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "refute"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "CodedInputStream",
+     "law": "exact skips",
+     "library": "protobuf",
+     "points": 1800,
+     "pointsSha256": "a21cf9ba396a342ca24f98aa6aa93181a646ffe1ecf0d521260fc36389073e80"
+    },
+    {
+     "id": "B3.coded-skips-far",
+     "cls": "Streams",
+     "method": "codedSkips",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "room"
+      ],
+      [
+       "char[]",
+       "pace"
+      ],
+      [
+       "int",
+       "p"
+      ],
+      [
+       "int",
+       "n"
+      ]
+     ],
+     "guard": "room >= 1 && p >= 0 && n >= 0 && room <= 8192",
+     "role": "primary",
+     "what": "After any reads a skip of n gives or passes exactly the next n units, or is refused where fewer are left. The text may have any length, the buffer any size up to 8,192, and the source goes as little ahead as it likes.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "refute"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "CodedInputStream",
+     "law": "exact skips, any length",
+     "library": "protobuf",
+     "follows": "B3.coded-skips",
+     "why": "The same for a text of any length and a buffer of up to 8,192 units.",
+     "options": {
+      "array": 2147483647,
+      "unwind": 1,
+      "seconds": 120
+     },
+     "points": 1848,
+     "pointsSha256": "c6e93cc9588aea0a044367180ac1559a4e22f2b404d5b047a45024ae77d852f7"
+    },
+    {
+     "id": "B3.coded-skips-steady",
+     "cls": "Streams",
+     "method": "codedSkipsSteady",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "room"
+      ],
+      [
+       "char[]",
+       "pace"
+      ],
+      [
+       "int",
+       "p"
+      ],
+      [
+       "int",
+       "n"
+      ]
+     ],
+     "guard": "text.length <= 4 && room >= 1 && room <= 3 && pace.length <= 3 && p >= 0 && n >= 0",
+     "role": "primary",
+     "what": "After any reads a skip of n gives or passes exactly the next n units, or is refused where fewer are left. The source's skip moves before the end, however little.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "CodedInputStream",
+     "law": "exact skips, a source that moves",
+     "library": "protobuf",
+     "points": 1800,
+     "pointsSha256": "a21cf9ba396a342ca24f98aa6aa93181a646ffe1ecf0d521260fc36389073e80"
+    },
+    {
+     "id": "B3.coded-skips-steady-far",
+     "cls": "Streams",
+     "method": "codedSkipsSteady",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "room"
+      ],
+      [
+       "char[]",
+       "pace"
+      ],
+      [
+       "int",
+       "p"
+      ],
+      [
+       "int",
+       "n"
+      ]
+     ],
+     "guard": "room >= 1 && p >= 0 && n >= 0 && room <= 8192",
+     "role": "primary",
+     "what": "After any reads a skip of n gives or passes exactly the next n units, or is refused where fewer are left. The source's skip moves before the end, however little. The text may have any length, the buffer any size up to 8,192, and the source goes as little ahead as it likes.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "CodedInputStream",
+     "law": "exact skips, a source that moves, any length",
+     "library": "protobuf",
+     "follows": "B3.coded-skips-steady",
+     "why": "The same for a text of any length and a buffer of up to 8,192 units.",
+     "options": {
+      "array": 2147483647,
+      "unwind": 1,
+      "seconds": 120
+     },
+     "points": 1848,
+     "pointsSha256": "f44137997455c6577ed4cbb573204090a6e70d8e0d9c742552744b72e38703e5"
+    },
+    {
+     "id": "B3.coded-takes",
+     "cls": "Streams",
+     "method": "codedTakes",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "room"
+      ],
+      [
+       "char[]",
+       "pace"
+      ],
+      [
+       "int",
+       "p"
+      ],
+      [
+       "int",
+       "n"
+      ],
+      [
+       "int",
+       "cell"
+      ]
+     ],
+     "guard": "text.length <= 4 && room >= 1 && room <= 3 && pace.length <= 3 && p >= 0 && n >= 0 && n <= 1000000 && cell >= 0",
+     "role": "primary",
+     "what": "After any reads a read of n gives or passes exactly the next n units, or is refused where fewer are left.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "CodedInputStream",
+     "law": "exact reads",
+     "library": "protobuf",
+     "points": 4500,
+     "pointsSha256": "c0547d43ca7f783f93b8ce0d442d0e7e6a0fd80ba4c1ffbc79eeb3774b3dc7dd"
+    },
+    {
+     "id": "B3.coded-takes-far",
+     "cls": "Streams",
+     "method": "codedTakes",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "room"
+      ],
+      [
+       "char[]",
+       "pace"
+      ],
+      [
+       "int",
+       "p"
+      ],
+      [
+       "int",
+       "n"
+      ],
+      [
+       "int",
+       "cell"
+      ]
+     ],
+     "guard": "room >= 1 && p >= 0 && n >= 0 && n <= 1000000 && cell >= 0 && room <= 8192",
+     "role": "primary",
+     "what": "After any reads a read of n gives or passes exactly the next n units, or is refused where fewer are left. The text may have any length, the buffer any size up to 8,192, and the source goes as little ahead as it likes.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "CodedInputStream",
+     "law": "exact reads, any length",
+     "library": "protobuf",
+     "follows": "B3.coded-takes",
+     "why": "The same for a text of any length and a buffer of up to 8,192 units.",
+     "options": {
+      "array": 2147483647,
+      "unwind": 1,
+      "seconds": 120
+     },
+     "points": 4548,
+     "pointsSha256": "7cb9a0aced33734a84cbeff2d3c7937556d2249f7f417ff21986969da8d798b5"
+    },
+    {
+     "id": "B3.coded-history",
+     "cls": "Streams",
+     "method": "codedHistory",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "room"
+      ],
+      [
+       "char[]",
+       "pace"
+      ],
+      [
+       "int",
+       "steps"
+      ],
+      [
+       "int",
+       "script"
+      ],
+      [
+       "int",
+       "asked"
+      ]
+     ],
+     "guard": "text.length <= 4 && room >= 1 && room <= 3 && pace.length <= 3 && steps >= 0 && asked >= 0",
+     "role": "primary",
+     "what": "Any number of reads, of exact skips and of exact reads in any order, each of no more than is left, over a source that moves.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "CodedInputStream",
+     "law": "any exact history",
+     "options": {
+      "unwind": 1,
+      "seconds": 120
+     },
+     "library": "protobuf",
+     "points": 18000,
+     "pointsSha256": "c7a6f27c514e1f5a501e02e100f4b0dbc58ee71c7e7f88597c105273d6eb76f3"
+    },
+    {
+     "id": "B3.coded-history-far",
+     "cls": "Streams",
+     "method": "codedHistory",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "room"
+      ],
+      [
+       "char[]",
+       "pace"
+      ],
+      [
+       "int",
+       "steps"
+      ],
+      [
+       "int",
+       "script"
+      ],
+      [
+       "int",
+       "asked"
+      ]
+     ],
+     "guard": "room >= 1 && steps >= 0 && asked >= 0 && room <= 8192",
+     "role": "primary",
+     "what": "Any number of reads, of exact skips and of exact reads in any order, each of no more than is left, over a source that moves. The text may have any length, the buffer any size up to 8,192, and the source goes as little ahead as it likes.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "CodedInputStream",
+     "law": "any exact history, any length",
+     "options": {
+      "unwind": 1,
+      "seconds": 120,
+      "array": 2147483647
+     },
+     "library": "protobuf",
+     "follows": "B3.coded-history",
+     "why": "The same for a text of any length and a buffer of up to 8,192 units.",
+     "points": 18048,
+     "pointsSha256": "e7e7ec2075f938e2cd8c0c9169fdfa036dee88d8dd2859cfcd5b6aca9ed9c0c7"
+    },
+    {
+     "id": "B3.coded-limits",
+     "cls": "Streams",
+     "method": "codedLimits",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "room"
+      ],
+      [
+       "char[]",
+       "pace"
+      ],
+      [
+       "int",
+       "p"
+      ],
+      [
+       "int",
+       "most"
+      ],
+      [
+       "int",
+       "q"
+      ]
+     ],
+     "guard": "text.length <= 4 && room >= 1 && room <= 3 && pace.length <= 3 && p >= 0 && most >= 0 && most < 2147483647 - text.length && q >= 0",
+     "role": "primary",
+     "what": "A limit behind p reads is an end for q reads, says how far it is, and goes away again.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "CodedInputStream",
+     "law": "limits",
+     "library": "protobuf",
+     "points": 5400,
+     "pointsSha256": "2c474fbe1480ea242d09b0fbabda224306ec572aa172a40f168fffb1c17f2d49"
+    },
+    {
+     "id": "B3.coded-limits-far",
+     "cls": "Streams",
+     "method": "codedLimits",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "room"
+      ],
+      [
+       "char[]",
+       "pace"
+      ],
+      [
+       "int",
+       "p"
+      ],
+      [
+       "int",
+       "most"
+      ],
+      [
+       "int",
+       "q"
+      ]
+     ],
+     "guard": "room >= 1 && p >= 0 && most >= 0 && most < 2147483647 - text.length && q >= 0 && room <= 8192",
+     "role": "primary",
+     "what": "A limit behind p reads is an end for q reads, says how far it is, and goes away again. The text may have any length, the buffer any size up to 8,192, and the source goes as little ahead as it likes.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "CodedInputStream",
+     "law": "limits, any length",
+     "library": "protobuf",
+     "follows": "B3.coded-limits",
+     "why": "The same for a text of any length and a buffer of up to 8,192 units.",
+     "options": {
+      "array": 2147483647,
+      "unwind": 1,
+      "seconds": 120
+     },
+     "points": 5448,
+     "pointsSha256": "c09614958f023a6bf8fdce59e42bc655eeac4f67a3e5dafe947a6fdbae452c9d"
+    },
+    {
+     "id": "B3.latin-empties",
+     "cls": "Streams",
+     "method": "latinEmpties",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "room"
+      ],
+      [
+       "char[]",
+       "pace"
+      ],
+      [
+       "int",
+       "p"
+      ]
+     ],
+     "guard": "text.length <= 4 && room >= 1 && room <= 3 && pace.length <= 3 && p >= 0",
+     "role": "primary",
+     "what": "A read of none gives none and moves nothing, at every cursor and after the end.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "ISOLatinReader",
+     "law": "empties",
+     "library": "Woodstox",
+     "points": 300,
+     "pointsSha256": "4d380243dcbb1e32fa7d71874a0e1e654aa764d6a844a0f3d571be09912e2243"
+    },
+    {
+     "id": "B3.latin-empties-far",
+     "cls": "Streams",
+     "method": "latinEmpties",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "room"
+      ],
+      [
+       "char[]",
+       "pace"
+      ],
+      [
+       "int",
+       "p"
+      ]
+     ],
+     "guard": "room >= 1 && p >= 0 && room <= 8192",
+     "role": "primary",
+     "what": "A read of none gives none and moves nothing, at every cursor and after the end. The text may have any length, the buffer any size up to 8,192, and the source goes as little ahead as it likes.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "ISOLatinReader",
+     "law": "empties, any length",
+     "library": "Woodstox",
+     "follows": "B3.latin-empties",
+     "why": "The same for a text of any length and a buffer of up to 8,192 units.",
+     "options": {
+      "array": 2147483647,
+      "unwind": 1,
+      "seconds": 120
+     },
+     "points": 348,
+     "pointsSha256": "0299d4afa03bf8daa0abf436b3e8981beb70ba1aa80a0f062b24843afc75f594"
+    },
+    {
+     "id": "B3.latin-skips",
+     "cls": "Streams",
+     "method": "latinSkips",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "room"
+      ],
+      [
+       "char[]",
+       "pace"
+      ],
+      [
+       "int",
+       "p"
+      ],
+      [
+       "long",
+       "n"
+      ]
+     ],
+     "guard": "text.length <= 4 && room >= 1 && room <= 3 && pace.length <= 3 && p >= 0 && n >= 0",
+     "role": "primary",
+     "what": "After any reads a skip goes as far as it says, and that is no further than asked or than there is.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "ISOLatinReader",
+     "law": "skips",
+     "library": "Woodstox",
+     "points": 2100,
+     "pointsSha256": "0315bf9bbcd8ff66c99693c12090b359b9eead32ffecae4139b084cddadde5d2"
+    },
+    {
+     "id": "B3.latin-skips-far",
+     "cls": "Streams",
+     "method": "latinSkips",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "room"
+      ],
+      [
+       "char[]",
+       "pace"
+      ],
+      [
+       "int",
+       "p"
+      ],
+      [
+       "long",
+       "n"
+      ]
+     ],
+     "guard": "room >= 1 && p >= 0 && n >= 0 && room <= 8192",
+     "role": "primary",
+     "what": "After any reads a skip goes as far as it says, and that is no further than asked or than there is. The text may have any length, the buffer any size up to 8,192, and the source goes as little ahead as it likes.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "ISOLatinReader",
+     "law": "skips, any length",
+     "library": "Woodstox",
+     "follows": "B3.latin-skips",
+     "why": "The same for a text of any length and a buffer of up to 8,192 units.",
+     "options": {
+      "array": 2147483647,
+      "unwind": 1,
+      "seconds": 120
+     },
+     "points": 2148,
+     "pointsSha256": "ea5fee78e623121e54473a627e6431571b90265009bdd4cc4a2e3fd9b748e63a"
+    },
+    {
+     "id": "B3.latin-history",
+     "cls": "Streams",
+     "method": "latinHistory",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "room"
+      ],
+      [
+       "char[]",
+       "pace"
+      ],
+      [
+       "int",
+       "steps"
+      ],
+      [
+       "int",
+       "script"
+      ],
+      [
+       "long",
+       "asked"
+      ]
+     ],
+     "guard": "text.length <= 4 && room >= 1 && room <= 3 && pace.length <= 3 && steps >= 0 && asked >= 0",
+     "role": "primary",
+     "what": "The same through any number of reads of one or of some, skips, marks and resets in any order.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "ISOLatinReader",
+     "law": "history",
+     "options": {
+      "unwind": 1,
+      "seconds": 120
+     },
+     "library": "Woodstox",
+     "points": 13500,
+     "pointsSha256": "f1505e3ae634ea3192e20e221279a36c84a5f983ab934b0a07d9c511f727b76a"
+    },
+    {
+     "id": "B3.latin-history-far",
+     "cls": "Streams",
+     "method": "latinHistory",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "room"
+      ],
+      [
+       "char[]",
+       "pace"
+      ],
+      [
+       "int",
+       "steps"
+      ],
+      [
+       "int",
+       "script"
+      ],
+      [
+       "long",
+       "asked"
+      ]
+     ],
+     "guard": "room >= 1 && steps >= 0 && asked >= 0 && room <= 8192 && text.length <= 1000000000",
+     "role": "primary",
+     "what": "The same through any number of reads of one or of some, skips, marks and resets in any order. The text may have any length, the buffer any size up to 8,192, and the source goes as little ahead as it likes.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "ISOLatinReader",
+     "law": "history, any length",
+     "options": {
+      "unwind": 1,
+      "seconds": 300,
+      "array": 2147483647
+     },
+     "library": "Woodstox",
+     "follows": "B3.latin-history",
+     "why": "The same for a text of any length and a buffer of up to 8,192 units.",
+     "points": 13548,
+     "pointsSha256": "a69d6fce23993138e06dfe68b252f2e69e6d6488c33718cbb5c184b45fafb41c"
+    },
+    {
+     "id": "B3.latin-slices",
+     "cls": "Streams",
+     "method": "latinSlices",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "room"
+      ],
+      [
+       "char[]",
+       "pace"
+      ],
+      [
+       "int",
+       "p"
+      ],
+      [
+       "char[]",
+       "into"
+      ],
+      [
+       "int",
+       "off"
+      ],
+      [
+       "int",
+       "len"
+      ],
+      [
+       "int",
+       "cell"
+      ]
+     ],
+     "guard": "text.length <= 4 && room >= 1 && room <= 3 && pace.length <= 3 && p >= 0 && off >= 0 && off <= into.length && len >= 1 && len <= into.length - off && cell >= 0 && cell < into.length",
+     "role": "primary",
+     "what": "After any reads a read of some gives the next units, says how many, and leaves every other place of the array alone.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "ISOLatinReader",
+     "law": "slices",
+     "library": "Woodstox",
+     "points": 1200,
+     "pointsSha256": "b6e52fde4ef99b5bfc04139afdcb670be3eea92748577e56b65a67a3bd48c5a3"
+    },
+    {
+     "id": "B3.latin-slices-far",
+     "cls": "Streams",
+     "method": "latinSlices",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "room"
+      ],
+      [
+       "char[]",
+       "pace"
+      ],
+      [
+       "int",
+       "p"
+      ],
+      [
+       "char[]",
+       "into"
+      ],
+      [
+       "int",
+       "off"
+      ],
+      [
+       "int",
+       "len"
+      ],
+      [
+       "int",
+       "cell"
+      ]
+     ],
+     "guard": "room >= 1 && p >= 0 && off >= 0 && off <= into.length && len >= 1 && len <= into.length - off && cell >= 0 && cell < into.length && room <= 8192",
+     "role": "primary",
+     "what": "After any reads a read of some gives the next units, says how many, and leaves every other place of the array alone. The text may have any length, the buffer any size up to 8,192, and the source goes as little ahead as it likes.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "ISOLatinReader",
+     "law": "slices, any length",
+     "library": "Woodstox",
+     "follows": "B3.latin-slices",
+     "why": "The same for a text of any length and a buffer of up to 8,192 units.",
+     "options": {
+      "array": 2147483647,
+      "unwind": 1,
+      "seconds": 120
+     },
+     "points": 1248,
+     "pointsSha256": "007860bb383f6fffedaaf1810770604d39be8022b8d67302eeabbbe70c1f9371"
+    },
+    {
+     "id": "B3.control",
+     "cls": "Streams",
+     "method": "control",
+     "params": [
+      [
+       "int",
+       "asked"
+      ]
+     ],
+     "guard": "asked == 2",
+     "role": "positive",
+     "what": "Two of four bytes after one was read.",
+     "strict": true,
+     "cover": "point",
+     "prediction": {
+      "parent": "establish",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "point": [
+      2
+     ],
+     "expected": {
+      "parent": true,
+      "fix": true
+     },
+     "stream": "controls",
+     "law": "skips",
+     "points": 1,
+     "pointsSha256": "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35"
+    },
+    {
+     "id": "B3.false",
+     "cls": "Streams",
+     "method": "goesAllTheWay",
+     "params": [
+      [
+       "int",
+       "asked"
+      ]
+     ],
+     "guard": "asked == 9",
+     "role": "negative",
+     "what": "A skip that goes as far as it is asked to.",
+     "strict": true,
+     "cover": "point",
+     "prediction": {
+      "parent": "refute",
+      "fix": "refute"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "point": [
+      9
+     ],
+     "expected": {
+      "parent": false,
+      "fix": false
+     },
+     "stream": "controls",
+     "law": "skips",
+     "points": 1,
+     "pointsSha256": "19581e27de7ced00ff1ce50b2047e7a567c76b1cbaebabe5ef03f7c3017bb5b7"
+    }
+   ],
+   "receipt": "cba08a608b53e2cde72da84bba1cfc1d5cde8a5eb19dc5d83f29078edcbd96a2",
+   "revisions": {
+    "parent": "a38ebf4b7cffe5946e07d0fb8ef2d7dc0ec9bbe3",
+    "fix": "18860f5732ac4bccdd26bb4254f23ec57f4bd99c"
+   },
+   "sources": {
+    "cases/B3/Streams.java": "72c4cfd2cc487b5d3711e4aa90b1f77d9b620accb82b6d099af7761e95622bff",
+    "shared/Paced.java": "ae566ee87fe5f9b157488562ac7c4b118d448d3b65acfc0197ce8cb39b9b7abc",
+    "shared/Promise.java": "90663ea240f684c4d79af1d69af9ffe271533e58d2eeec9ba371e91d1a744f0e",
+    "shared/Sweep.java": "5d5bff7c38c4ed588dd80e8219f2510386d7d8614a600073b14816ce7fc8039b",
+    "shared/Whole.java": "9ee58533bd31052ce1a810afdf0d5d314c49f494c7c0d85770581c1051ac2851"
+   }
+  },
+  "B4": {
+   "role": "law",
+   "set": "buffers",
+   "absent": [
+    "parent"
+   ],
+   "module": "lang/java/avro",
+   "jdk": "21.0.13.0+9-tem",
+   "pr": "https://github.com/apache/avro/pull/2282",
+   "readiness": "a3ba1b155c3f",
+   "subject": "org.apache.avro.io.BinaryDecoder",
+   "shared": [
+    "Paced",
+    "Promise",
+    "Whole"
+   ],
+   "checks": [
+    {
+     "id": "B4.decoded-skips",
+     "cls": "Streams",
+     "method": "decodedSkips",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "room"
+      ],
+      [
+       "char[]",
+       "pace"
+      ],
+      [
+       "int",
+       "p"
+      ],
+      [
+       "int",
+       "n"
+      ]
+     ],
+     "guard": "text.length <= 4 && room >= 32 && room <= 40 && pace.length <= 3 && p >= 0 && n >= 0",
+     "role": "primary",
+     "what": "After any reads a skip of n gives or passes exactly the next n units, or is refused where fewer are left.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "refute"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "BinaryDecoder",
+     "law": "exact skips",
+     "library": "Avro",
+     "points": 1200,
+     "pointsSha256": "446fcbac67fcdc832c4a914411a1db09d4255fc517f3b0af2bc4b8d11face52b"
+    },
+    {
+     "id": "B4.decoded-skips-far",
+     "cls": "Streams",
+     "method": "decodedSkips",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "room"
+      ],
+      [
+       "char[]",
+       "pace"
+      ],
+      [
+       "int",
+       "p"
+      ],
+      [
+       "int",
+       "n"
+      ]
+     ],
+     "guard": "room >= 32 && p >= 0 && n >= 0 && room <= 8192",
+     "role": "primary",
+     "what": "After any reads a skip of n gives or passes exactly the next n units, or is refused where fewer are left. The text may have any length, the buffer any size up to 8,192, and the source goes as little ahead as it likes.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "refute"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "BinaryDecoder",
+     "law": "exact skips, any length",
+     "library": "Avro",
+     "follows": "B4.decoded-skips",
+     "why": "The same for a text of any length and a buffer of up to 8,192 units.",
+     "options": {
+      "array": 2147483647,
+      "unwind": 1,
+      "seconds": 120
+     },
+     "points": 1248,
+     "pointsSha256": "9e4cd4631aa174f5ec71ac627f3c69503b924de9d4f0ef71823e058c22e7fe70"
+    },
+    {
+     "id": "B4.decoded-skips-steady",
+     "cls": "Streams",
+     "method": "decodedSkipsSteady",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "room"
+      ],
+      [
+       "char[]",
+       "pace"
+      ],
+      [
+       "int",
+       "p"
+      ],
+      [
+       "int",
+       "n"
+      ]
+     ],
+     "guard": "text.length <= 4 && room >= 32 && room <= 40 && pace.length <= 3 && p >= 0 && n >= 0",
+     "role": "primary",
+     "what": "After any reads a skip of n gives or passes exactly the next n units, or is refused where fewer are left. The source's skip moves before the end, however little.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "BinaryDecoder",
+     "law": "exact skips, a source that moves",
+     "library": "Avro",
+     "points": 1200,
+     "pointsSha256": "446fcbac67fcdc832c4a914411a1db09d4255fc517f3b0af2bc4b8d11face52b"
+    },
+    {
+     "id": "B4.decoded-skips-steady-far",
+     "cls": "Streams",
+     "method": "decodedSkipsSteady",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "room"
+      ],
+      [
+       "char[]",
+       "pace"
+      ],
+      [
+       "int",
+       "p"
+      ],
+      [
+       "int",
+       "n"
+      ]
+     ],
+     "guard": "room >= 32 && p >= 0 && n >= 0 && room <= 8192",
+     "role": "primary",
+     "what": "After any reads a skip of n gives or passes exactly the next n units, or is refused where fewer are left. The source's skip moves before the end, however little. The text may have any length, the buffer any size up to 8,192, and the source goes as little ahead as it likes.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "BinaryDecoder",
+     "law": "exact skips, a source that moves, any length",
+     "library": "Avro",
+     "follows": "B4.decoded-skips-steady",
+     "why": "The same for a text of any length and a buffer of up to 8,192 units.",
+     "options": {
+      "array": 2147483647,
+      "unwind": 1,
+      "seconds": 120
+     },
+     "points": 1248,
+     "pointsSha256": "2ba1ec2710022ff4b333eb4d582e64382ebdb967a29843fabd57a85216f5b616"
+    },
+    {
+     "id": "B4.decoded-takes",
+     "cls": "Streams",
+     "method": "decodedTakes",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "room"
+      ],
+      [
+       "char[]",
+       "pace"
+      ],
+      [
+       "int",
+       "p"
+      ],
+      [
+       "int",
+       "n"
+      ],
+      [
+       "int",
+       "cell"
+      ]
+     ],
+     "guard": "text.length <= 4 && room >= 32 && room <= 40 && pace.length <= 3 && p >= 0 && n >= 0 && n <= 1000000 && cell >= 0",
+     "role": "primary",
+     "what": "After any reads a read of n gives or passes exactly the next n units, or is refused where fewer are left.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "BinaryDecoder",
+     "law": "exact reads",
+     "library": "Avro",
+     "points": 3000,
+     "pointsSha256": "236f451de0332f792392f8cf3f5ad750c2f6eea15bb6033f4e5b1bfb59a93096"
+    },
+    {
+     "id": "B4.decoded-takes-far",
+     "cls": "Streams",
+     "method": "decodedTakes",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "room"
+      ],
+      [
+       "char[]",
+       "pace"
+      ],
+      [
+       "int",
+       "p"
+      ],
+      [
+       "int",
+       "n"
+      ],
+      [
+       "int",
+       "cell"
+      ]
+     ],
+     "guard": "room >= 32 && p >= 0 && n >= 0 && n <= 1000000 && cell >= 0 && room <= 8192",
+     "role": "primary",
+     "what": "After any reads a read of n gives or passes exactly the next n units, or is refused where fewer are left. The text may have any length, the buffer any size up to 8,192, and the source goes as little ahead as it likes.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "BinaryDecoder",
+     "law": "exact reads, any length",
+     "library": "Avro",
+     "follows": "B4.decoded-takes",
+     "why": "The same for a text of any length and a buffer of up to 8,192 units.",
+     "options": {
+      "array": 2147483647,
+      "unwind": 1,
+      "seconds": 120
+     },
+     "points": 3048,
+     "pointsSha256": "e01f9e8275e0a65a730f38cfa6e2faa25cb6892b2a4c23fd63bf8d06e2ae5921"
+    },
+    {
+     "id": "B4.decoded-history",
+     "cls": "Streams",
+     "method": "decodedHistory",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "room"
+      ],
+      [
+       "char[]",
+       "pace"
+      ],
+      [
+       "int",
+       "steps"
+      ],
+      [
+       "int",
+       "script"
+      ],
+      [
+       "int",
+       "asked"
+      ]
+     ],
+     "guard": "text.length <= 4 && room >= 32 && room <= 40 && pace.length <= 3 && steps >= 0 && asked >= 0",
+     "role": "primary",
+     "what": "Any number of reads, of exact skips and of exact reads in any order, each of no more than is left, over a source that moves.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "BinaryDecoder",
+     "law": "any exact history",
+     "options": {
+      "unwind": 1,
+      "seconds": 120
+     },
+     "library": "Avro",
+     "points": 12000,
+     "pointsSha256": "ee41727c57d717517568d37425890e5712f36fda970d4815538bc8d84caadc80"
+    },
+    {
+     "id": "B4.decoded-history-far",
+     "cls": "Streams",
+     "method": "decodedHistory",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "room"
+      ],
+      [
+       "char[]",
+       "pace"
+      ],
+      [
+       "int",
+       "steps"
+      ],
+      [
+       "int",
+       "script"
+      ],
+      [
+       "int",
+       "asked"
+      ]
+     ],
+     "guard": "room >= 32 && steps >= 0 && asked >= 0 && room <= 8192",
+     "role": "primary",
+     "what": "Any number of reads, of exact skips and of exact reads in any order, each of no more than is left, over a source that moves. The text may have any length, the buffer any size up to 8,192, and the source goes as little ahead as it likes.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "BinaryDecoder",
+     "law": "any exact history, any length",
+     "options": {
+      "unwind": 1,
+      "seconds": 120,
+      "array": 2147483647
+     },
+     "library": "Avro",
+     "follows": "B4.decoded-history",
+     "why": "The same for a text of any length and a buffer of up to 8,192 units.",
+     "points": 12048,
+     "pointsSha256": "5eb075dabf0c019d2f45af559d749fb881b7b51f9df562264cf716c1c437db74"
+    },
+    {
+     "id": "B4.decoded-woven",
+     "cls": "Streams",
+     "method": "decodedWoven",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "room"
+      ],
+      [
+       "char[]",
+       "pace"
+      ],
+      [
+       "int",
+       "steps"
+      ],
+      [
+       "int",
+       "script"
+      ]
+     ],
+     "guard": "text.length <= 4 && room >= 32 && room <= 40 && pace.length <= 3 && steps >= 0",
+     "role": "primary",
+     "what": "Each byte is decoded or read from the stream that the decoder hands out, as the script says, and is the next one.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "BinaryDecoder",
+     "law": "decoder and stream",
+     "options": {
+      "unwind": 1,
+      "seconds": 120
+     },
+     "library": "Avro",
+     "points": 6000,
+     "pointsSha256": "e19015f31ea7d927b0a22bcd3bcccc37903d2be3dd2c1b9483b37eca72b64eed"
+    },
+    {
+     "id": "B4.decoded-woven-far",
+     "cls": "Streams",
+     "method": "decodedWoven",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "room"
+      ],
+      [
+       "char[]",
+       "pace"
+      ],
+      [
+       "int",
+       "steps"
+      ],
+      [
+       "int",
+       "script"
+      ]
+     ],
+     "guard": "room >= 32 && steps >= 0 && room <= 8192",
+     "role": "primary",
+     "what": "Each byte is decoded or read from the stream that the decoder hands out, as the script says, and is the next one. The text may have any length, the buffer any size up to 8,192, and the source goes as little ahead as it likes.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "BinaryDecoder",
+     "law": "decoder and stream, any length",
+     "options": {
+      "unwind": 1,
+      "seconds": 120,
+      "array": 2147483647
+     },
+     "library": "Avro",
+     "follows": "B4.decoded-woven",
+     "why": "The same for a text of any length and a buffer of up to 8,192 units.",
+     "points": 6048,
+     "pointsSha256": "253a193ec9ce20908ff5ddb17eb13eb3d3c01b5c14bef681b829bfb4c4642997"
+    },
+    {
+     "id": "B4.handed-empties",
+     "cls": "Streams",
+     "method": "handedEmpties",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "room"
+      ],
+      [
+       "char[]",
+       "pace"
+      ],
+      [
+       "int",
+       "d"
+      ],
+      [
+       "int",
+       "p"
+      ]
+     ],
+     "guard": "text.length <= 4 && room >= 32 && room <= 40 && pace.length <= 3 && d >= 0 && d <= text.length && p >= 0",
+     "role": "primary",
+     "what": "A read of none gives none and moves nothing, at every cursor and after the end, in the stream that is handed out after d bytes were decoded.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "BinaryDecoder.inputStream()",
+     "law": "empties",
+     "library": "Avro",
+     "points": 700,
+     "pointsSha256": "d213ed37a72eeb1369579ce1626c3056435d2a66fa2cc9132c4f61dbecb7a074"
+    },
+    {
+     "id": "B4.handed-empties-far",
+     "cls": "Streams",
+     "method": "handedEmpties",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "room"
+      ],
+      [
+       "char[]",
+       "pace"
+      ],
+      [
+       "int",
+       "d"
+      ],
+      [
+       "int",
+       "p"
+      ]
+     ],
+     "guard": "room >= 32 && d >= 0 && d <= text.length && p >= 0 && room <= 8192",
+     "role": "primary",
+     "what": "A read of none gives none and moves nothing, at every cursor and after the end, in the stream that is handed out after d bytes were decoded. The text may have any length, the buffer any size up to 8,192, and the source goes as little ahead as it likes.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "BinaryDecoder.inputStream()",
+     "law": "empties, any length",
+     "library": "Avro",
+     "follows": "B4.handed-empties",
+     "why": "The same for a text of any length and a buffer of up to 8,192 units.",
+     "options": {
+      "array": 2147483647,
+      "unwind": 1,
+      "seconds": 120
+     },
+     "points": 748,
+     "pointsSha256": "9a96e384949d6c4307c7f29ebcca559df7ac93f3737c4fb74c00c89c42297294"
+    },
+    {
+     "id": "B4.handed-skips",
+     "cls": "Streams",
+     "method": "handedSkips",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "room"
+      ],
+      [
+       "char[]",
+       "pace"
+      ],
+      [
+       "int",
+       "d"
+      ],
+      [
+       "int",
+       "p"
+      ],
+      [
+       "long",
+       "n"
+      ]
+     ],
+     "guard": "text.length <= 4 && room >= 32 && room <= 40 && pace.length <= 3 && d >= 0 && d <= text.length && p >= 0 && n >= 0",
+     "role": "primary",
+     "what": "After any reads a skip goes as far as it says, and that is no further than asked or than there is, in the stream that is handed out after d bytes were decoded.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "refute"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "BinaryDecoder.inputStream()",
+     "law": "skips",
+     "library": "Avro",
+     "points": 4900,
+     "pointsSha256": "a1e4c02a749114194335d1145d7425a4c23e6cd43cfcd4ea5b17734ea55a4d81"
+    },
+    {
+     "id": "B4.handed-skips-far",
+     "cls": "Streams",
+     "method": "handedSkips",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "room"
+      ],
+      [
+       "char[]",
+       "pace"
+      ],
+      [
+       "int",
+       "d"
+      ],
+      [
+       "int",
+       "p"
+      ],
+      [
+       "long",
+       "n"
+      ]
+     ],
+     "guard": "room >= 32 && d >= 0 && d <= text.length && p >= 0 && n >= 0 && room <= 8192",
+     "role": "primary",
+     "what": "After any reads a skip goes as far as it says, and that is no further than asked or than there is, in the stream that is handed out after d bytes were decoded. The text may have any length, the buffer any size up to 8,192, and the source goes as little ahead as it likes.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "refute"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "BinaryDecoder.inputStream()",
+     "law": "skips, any length",
+     "library": "Avro",
+     "follows": "B4.handed-skips",
+     "why": "The same for a text of any length and a buffer of up to 8,192 units.",
+     "options": {
+      "array": 2147483647,
+      "unwind": 1,
+      "seconds": 120
+     },
+     "points": 4948,
+     "pointsSha256": "e28ffa59aa9b68825aa05c61173a0d2c9e1f96c6e27a33f803ebc001d57b4012"
+    },
+    {
+     "id": "B4.handed-slices",
+     "cls": "Streams",
+     "method": "handedSlices",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "room"
+      ],
+      [
+       "char[]",
+       "pace"
+      ],
+      [
+       "int",
+       "d"
+      ],
+      [
+       "int",
+       "p"
+      ],
+      [
+       "byte[]",
+       "into"
+      ],
+      [
+       "int",
+       "off"
+      ],
+      [
+       "int",
+       "len"
+      ],
+      [
+       "int",
+       "cell"
+      ]
+     ],
+     "guard": "text.length <= 4 && room >= 32 && room <= 40 && pace.length <= 3 && d >= 0 && d <= text.length && p >= 0 && off >= 0 && off <= into.length && len >= 1 && len <= into.length - off && cell >= 0 && cell < into.length",
+     "role": "primary",
+     "what": "After any reads a read of some gives the next units, says how many, and leaves every other place of the array alone, in the stream that is handed out after d bytes were decoded.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "BinaryDecoder.inputStream()",
+     "law": "slices",
+     "library": "Avro",
+     "points": 2800,
+     "pointsSha256": "65a39bcabe19bbf17d30fd210419411db5cd48f18cf75241cdda914b2f1bee22"
+    },
+    {
+     "id": "B4.handed-slices-far",
+     "cls": "Streams",
+     "method": "handedSlices",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "room"
+      ],
+      [
+       "char[]",
+       "pace"
+      ],
+      [
+       "int",
+       "d"
+      ],
+      [
+       "int",
+       "p"
+      ],
+      [
+       "byte[]",
+       "into"
+      ],
+      [
+       "int",
+       "off"
+      ],
+      [
+       "int",
+       "len"
+      ],
+      [
+       "int",
+       "cell"
+      ]
+     ],
+     "guard": "room >= 32 && d >= 0 && d <= text.length && p >= 0 && off >= 0 && off <= into.length && len >= 1 && len <= into.length - off && cell >= 0 && cell < into.length && room <= 8192",
+     "role": "primary",
+     "what": "After any reads a read of some gives the next units, says how many, and leaves every other place of the array alone, in the stream that is handed out after d bytes were decoded. The text may have any length, the buffer any size up to 8,192, and the source goes as little ahead as it likes.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "BinaryDecoder.inputStream()",
+     "law": "slices, any length",
+     "library": "Avro",
+     "follows": "B4.handed-slices",
+     "why": "The same for a text of any length and a buffer of up to 8,192 units.",
+     "options": {
+      "array": 2147483647,
+      "unwind": 1,
+      "seconds": 120
+     },
+     "points": 2848,
+     "pointsSha256": "a871b9ccb94af10a9ca56a39a01b0f2b4139d4e2a62e80b942c75cfc5055ad4f"
+    },
+    {
+     "id": "B4.handed-history",
+     "cls": "Streams",
+     "method": "handedHistory",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "room"
+      ],
+      [
+       "char[]",
+       "pace"
+      ],
+      [
+       "int",
+       "d"
+      ],
+      [
+       "int",
+       "steps"
+      ],
+      [
+       "int",
+       "script"
+      ],
+      [
+       "long",
+       "asked"
+      ]
+     ],
+     "guard": "text.length <= 4 && room >= 32 && room <= 40 && pace.length <= 3 && d >= 0 && d <= text.length && steps >= 0 && asked >= 0",
+     "role": "primary",
+     "what": "The same through any number of reads of one or of some, skips, marks and resets in any order, in the stream that is handed out after d bytes were decoded.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "refute"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "BinaryDecoder.inputStream()",
+     "law": "history",
+     "options": {
+      "unwind": 1,
+      "seconds": 120
+     },
+     "library": "Avro",
+     "points": 27000,
+     "pointsSha256": "0a58a16637284b4bdd05b5620c44f1547e66101a5d1463f0bfa289f3589067ea"
+    },
+    {
+     "id": "B4.handed-history-far",
+     "cls": "Streams",
+     "method": "handedHistory",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "room"
+      ],
+      [
+       "char[]",
+       "pace"
+      ],
+      [
+       "int",
+       "d"
+      ],
+      [
+       "int",
+       "steps"
+      ],
+      [
+       "int",
+       "script"
+      ],
+      [
+       "long",
+       "asked"
+      ]
+     ],
+     "guard": "room >= 32 && d >= 0 && d <= text.length && steps >= 0 && asked >= 0 && room <= 8192",
+     "role": "primary",
+     "what": "The same through any number of reads of one or of some, skips, marks and resets in any order, in the stream that is handed out after d bytes were decoded. The text may have any length, the buffer any size up to 8,192, and the source goes as little ahead as it likes.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "refute"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "BinaryDecoder.inputStream()",
+     "law": "history, any length",
+     "options": {
+      "unwind": 1,
+      "seconds": 300,
+      "array": 2147483647
+     },
+     "library": "Avro",
+     "follows": "B4.handed-history",
+     "why": "The same for a text of any length and a buffer of up to 8,192 units.",
+     "points": 27048,
+     "pointsSha256": "2be44020d3b95d7dce7bfd83f8b4ffcf74a0266fca187b97bf57519e891999d6"
+    },
+    {
+     "id": "B4.control",
+     "cls": "Streams",
+     "method": "control",
+     "params": [
+      [
+       "int",
+       "asked"
+      ]
+     ],
+     "guard": "asked == 2",
+     "role": "positive",
+     "what": "Two of four bytes after one was read.",
+     "strict": true,
+     "cover": "point",
+     "prediction": {
+      "parent": "establish",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "point": [
+      2
+     ],
+     "expected": {
+      "parent": true,
+      "fix": true
+     },
+     "stream": "controls",
+     "law": "skips",
+     "points": 1,
+     "pointsSha256": "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35"
+    },
+    {
+     "id": "B4.false",
+     "cls": "Streams",
+     "method": "goesAllTheWay",
+     "params": [
+      [
+       "int",
+       "asked"
+      ]
+     ],
+     "guard": "asked == 9",
+     "role": "negative",
+     "what": "A skip that goes as far as it is asked to.",
+     "strict": true,
+     "cover": "point",
+     "prediction": {
+      "parent": "refute",
+      "fix": "refute"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "point": [
+      9
+     ],
+     "expected": {
+      "parent": false,
+      "fix": false
+     },
+     "stream": "controls",
+     "law": "skips",
+     "points": 1,
+     "pointsSha256": "19581e27de7ced00ff1ce50b2047e7a567c76b1cbaebabe5ef03f7c3017bb5b7"
+    },
+    {
+     "id": "B4.handed-skips-prompt",
+     "cls": "Streams",
+     "method": "handedSkips",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "room"
+      ],
+      [
+       "char[]",
+       "pace"
+      ],
+      [
+       "int",
+       "d"
+      ],
+      [
+       "int",
+       "p"
+      ],
+      [
+       "long",
+       "n"
+      ]
+     ],
+     "guard": "text.length <= 4 && room >= 32 && room <= 40 && pace.length <= 3 && d >= 0 && d <= text.length && p >= 0 && n >= 0 && pace.length == 0",
+     "role": "primary",
+     "what": "After any reads a skip goes as far as it says, and that is no further than asked or than there is, in the stream that is handed out after d bytes were decoded. The source goes as far as it is asked to.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "BinaryDecoder.inputStream()",
+     "law": "skips, a prompt source",
+     "library": "Avro",
+     "follows": "B4.handed-skips",
+     "why": "The same over a source that goes as far as it is asked to.",
+     "points": 980,
+     "pointsSha256": "8824439aac33e75bb7ea44d62cdb058dbc516b79aa63d74952bc86bf58f730f7"
+    },
+    {
+     "id": "B4.handed-skips-prompt-far",
+     "cls": "Streams",
+     "method": "handedSkips",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "room"
+      ],
+      [
+       "char[]",
+       "pace"
+      ],
+      [
+       "int",
+       "d"
+      ],
+      [
+       "int",
+       "p"
+      ],
+      [
+       "long",
+       "n"
+      ]
+     ],
+     "guard": "room >= 32 && d >= 0 && d <= text.length && p >= 0 && n >= 0 && room <= 8192 && pace.length == 0",
+     "role": "primary",
+     "what": "After any reads a skip goes as far as it says, and that is no further than asked or than there is, in the stream that is handed out after d bytes were decoded. The text may have any length, the buffer any size up to 8,192. The source goes as far as it is asked to.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "BinaryDecoder.inputStream()",
+     "law": "skips, a prompt source, any length",
+     "library": "Avro",
+     "follows": "B4.handed-skips-far",
+     "why": "The same over a source that goes as far as it is asked to.",
+     "options": {
+      "array": 2147483647,
+      "unwind": 1,
+      "seconds": 120
+     },
+     "points": 1008,
+     "pointsSha256": "1635a24a6f3ebf0e8efd43fba79f9ecdda4f8ae6c633b7c564081509f2fd6c65"
+    },
+    {
+     "id": "B4.handed-history-prompt",
+     "cls": "Streams",
+     "method": "handedHistory",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "room"
+      ],
+      [
+       "char[]",
+       "pace"
+      ],
+      [
+       "int",
+       "d"
+      ],
+      [
+       "int",
+       "steps"
+      ],
+      [
+       "int",
+       "script"
+      ],
+      [
+       "long",
+       "asked"
+      ]
+     ],
+     "guard": "text.length <= 4 && room >= 32 && room <= 40 && pace.length <= 3 && d >= 0 && d <= text.length && steps >= 0 && asked >= 0 && pace.length == 0",
+     "role": "primary",
+     "what": "The same through any number of reads of one or of some, skips, marks and resets in any order, in the stream that is handed out after d bytes were decoded. The source goes as far as it is asked to.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "BinaryDecoder.inputStream()",
+     "law": "history, a prompt source",
+     "options": {
+      "unwind": 1,
+      "seconds": 120
+     },
+     "library": "Avro",
+     "follows": "B4.handed-history",
+     "why": "The same over a source that goes as far as it is asked to.",
+     "points": 5400,
+     "pointsSha256": "675de8a5accf8734e3bf02fc0114365b9c492f71f8da0d09b389d505c6c431ff"
+    },
+    {
+     "id": "B4.handed-history-prompt-far",
+     "cls": "Streams",
+     "method": "handedHistory",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "room"
+      ],
+      [
+       "char[]",
+       "pace"
+      ],
+      [
+       "int",
+       "d"
+      ],
+      [
+       "int",
+       "steps"
+      ],
+      [
+       "int",
+       "script"
+      ],
+      [
+       "long",
+       "asked"
+      ]
+     ],
+     "guard": "room >= 32 && d >= 0 && d <= text.length && steps >= 0 && asked >= 0 && room <= 8192 && pace.length == 0",
+     "role": "primary",
+     "what": "The same through any number of reads of one or of some, skips, marks and resets in any order, in the stream that is handed out after d bytes were decoded. The text may have any length, the buffer any size up to 8,192. The source goes as far as it is asked to.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "BinaryDecoder.inputStream()",
+     "law": "history, a prompt source, any length",
+     "options": {
+      "unwind": 1,
+      "seconds": 300,
+      "array": 2147483647
+     },
+     "library": "Avro",
+     "follows": "B4.handed-history-far",
+     "why": "The same over a source that goes as far as it is asked to.",
+     "points": 5428,
+     "pointsSha256": "72f564fb01364d5ff2c96a99eab413472428c3c28f8c6a74a144265ee27ad2e9"
+    }
+   ],
+   "receipt": "a3ba1b155c3fb06db751474dfb596f73184994628caad50320ef12b29e45af83",
+   "revisions": {
+    "parent": "4ec81bd0cdc8615e833582f257684cb61c892578",
+    "fix": "3ea027ac26b41edc0f08fd8c042ee918c523bdac"
+   },
+   "sources": {
+    "cases/B4/Streams.java": "ff150afb6629f5b3e78900594e81b958583f02716934d228cadb00cebf606b97",
+    "shared/Paced.java": "ae566ee87fe5f9b157488562ac7c4b118d448d3b65acfc0197ce8cb39b9b7abc",
+    "shared/Promise.java": "90663ea240f684c4d79af1d69af9ffe271533e58d2eeec9ba371e91d1a744f0e",
+    "shared/Sweep.java": "5d5bff7c38c4ed588dd80e8219f2510386d7d8614a600073b14816ce7fc8039b",
+    "shared/Whole.java": "9ee58533bd31052ce1a810afdf0d5d314c49f494c7c0d85770581c1051ac2851"
+   }
+  },
+  "B5": {
+   "role": "law",
+   "set": "buffers",
+   "absent": [
+    "parent"
+   ],
+   "module": "buildpack/spring-boot-buildpack-platform",
+   "jdk": "25.0.5.0+8-tem",
+   "pr": "https://github.com/spring-projects/spring-boot/pull/52593",
+   "readiness": "45c35ca1e42d",
+   "subject": "org.antlr.v4.runtime.UnbufferedCharStream",
+   "shared": [],
+   "checks": [
+    {
+     "id": "B5.chars-looks",
+     "cls": "Streams",
+     "method": "charsLooks",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "room"
+      ],
+      [
+       "int",
+       "p"
+      ],
+      [
+       "int",
+       "k"
+      ]
+     ],
+     "guard": "text.length <= 4 && room >= 1 && room <= 3 && p >= 0 && p <= text.length && k >= 1 && k <= 1000000000",
+     "role": "primary",
+     "what": "After p units the k-th from there is what the text has there, or the end, and to look at it moves nothing.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "UnbufferedCharStream",
+     "law": "looks",
+     "library": "ANTLR",
+     "points": 270,
+     "pointsSha256": "7f3251aa56e9334a7c1bdeb1de5fef697dd6dec795180a53ed0e5c48a29a8c3e"
+    },
+    {
+     "id": "B5.chars-looks-far",
+     "cls": "Streams",
+     "method": "charsLooks",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "room"
+      ],
+      [
+       "int",
+       "p"
+      ],
+      [
+       "int",
+       "k"
+      ]
+     ],
+     "guard": "room >= 1 && p >= 0 && p <= text.length && k >= 1 && k <= 1000000000 && room <= 8192 && text.length <= 1000000000",
+     "role": "primary",
+     "what": "After p units the k-th from there is what the text has there, or the end, and to look at it moves nothing. The text may have any length, the buffer any size up to 8,192, and the source goes as little ahead as it likes.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "UnbufferedCharStream",
+     "law": "looks, any length",
+     "library": "ANTLR",
+     "follows": "B5.chars-looks",
+     "why": "The same for a text of any length and a buffer of up to 8,192 units.",
+     "options": {
+      "array": 2147483647,
+      "unwind": 1,
+      "seconds": 120
+     },
+     "points": 318,
+     "pointsSha256": "6da49990d52a3ec535d8f718d6d6268d9eb2512e0f043e1270a12ec4c2642cf4"
+    },
+    {
+     "id": "B5.chars-returns",
+     "cls": "Streams",
+     "method": "charsReturns",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "room"
+      ],
+      [
+       "int",
+       "p"
+      ],
+      [
+       "int",
+       "q"
+      ],
+      [
+       "int",
+       "k"
+      ]
+     ],
+     "guard": "text.length <= 4 && room >= 1 && room <= 3 && p >= 0 && q >= 0 && p <= text.length && q <= text.length - p && k >= 1 && k <= 1000000000",
+     "role": "primary",
+     "what": "A mark after p units brings back what q more consumed and what was looked at behind them, up to the end.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "UnbufferedCharStream",
+     "law": "returns",
+     "library": "ANTLR",
+     "points": 315,
+     "pointsSha256": "b3ee340544da198a273999da8557f8a8e473ffcfd4cf160532220712b053ea9f"
+    },
+    {
+     "id": "B5.chars-returns-far",
+     "cls": "Streams",
+     "method": "charsReturns",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "room"
+      ],
+      [
+       "int",
+       "p"
+      ],
+      [
+       "int",
+       "q"
+      ],
+      [
+       "int",
+       "k"
+      ]
+     ],
+     "guard": "room >= 1 && p >= 0 && q >= 0 && p <= text.length && q <= text.length - p && k >= 1 && k <= 1000000000 && room <= 8192 && text.length <= 1000000000",
+     "role": "primary",
+     "what": "A mark after p units brings back what q more consumed and what was looked at behind them, up to the end. The text may have any length, the buffer any size up to 8,192, and the source goes as little ahead as it likes.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "UnbufferedCharStream",
+     "law": "returns, any length",
+     "library": "ANTLR",
+     "follows": "B5.chars-returns",
+     "why": "The same for a text of any length and a buffer of up to 8,192 units.",
+     "options": {
+      "array": 2147483647,
+      "unwind": 1,
+      "seconds": 120
+     },
+     "points": 363,
+     "pointsSha256": "6bac1e0576fb2478ee02a62e17b831c0ef3e8ffa3a597c82198e2888b608633e"
+    },
+    {
+     "id": "B5.chars-seeks",
+     "cls": "Streams",
+     "method": "charsSeeks",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "room"
+      ],
+      [
+       "int",
+       "p"
+      ],
+      [
+       "int",
+       "to"
+      ]
+     ],
+     "guard": "text.length <= 4 && room >= 1 && room <= 3 && p >= 0 && p <= text.length && to >= p && to <= 1000000000",
+     "role": "primary",
+     "what": "After p units the stream is put at any place from there on, or at the end where the text does not reach so far.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "refute"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "UnbufferedCharStream",
+     "law": "seeks",
+     "library": "ANTLR",
+     "points": 255,
+     "pointsSha256": "ab003df14c80b7f6c4b5f3437329b25833619d69c9b3c5af1918c2b1b00c5329"
+    },
+    {
+     "id": "B5.chars-seeks-far",
+     "cls": "Streams",
+     "method": "charsSeeks",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "room"
+      ],
+      [
+       "int",
+       "p"
+      ],
+      [
+       "int",
+       "to"
+      ]
+     ],
+     "guard": "room >= 1 && p >= 0 && p <= text.length && to >= p && to <= 1000000000 && room <= 8192 && text.length <= 1000000000",
+     "role": "primary",
+     "what": "After p units the stream is put at any place from there on, or at the end where the text does not reach so far. The text may have any length, the buffer any size up to 8,192, and the source goes as little ahead as it likes.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "refute"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "UnbufferedCharStream",
+     "law": "seeks, any length",
+     "library": "ANTLR",
+     "follows": "B5.chars-seeks",
+     "why": "The same for a text of any length and a buffer of up to 8,192 units.",
+     "options": {
+      "array": 2147483647,
+      "unwind": 1,
+      "seconds": 120
+     },
+     "points": 303,
+     "pointsSha256": "50ae229bd47dfb9b7e923b39d0531acbabcdf72f2e228e2e82691d0eec736066"
+    },
+    {
+     "id": "B5.chars-seeks-seen",
+     "cls": "Streams",
+     "method": "charsSeeksSeen",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "room"
+      ],
+      [
+       "int",
+       "p"
+      ],
+      [
+       "int",
+       "to"
+      ]
+     ],
+     "guard": "text.length <= 4 && room >= 1 && room <= 3 && p >= 0 && p <= text.length && to >= p && to <= 1000000000",
+     "role": "primary",
+     "what": "The same where what is at that place was looked at first.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "UnbufferedCharStream",
+     "law": "seeks, seen first",
+     "library": "ANTLR",
+     "points": 255,
+     "pointsSha256": "ab003df14c80b7f6c4b5f3437329b25833619d69c9b3c5af1918c2b1b00c5329"
+    },
+    {
+     "id": "B5.chars-seeks-seen-far",
+     "cls": "Streams",
+     "method": "charsSeeksSeen",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "room"
+      ],
+      [
+       "int",
+       "p"
+      ],
+      [
+       "int",
+       "to"
+      ]
+     ],
+     "guard": "room >= 1 && p >= 0 && p <= text.length && to >= p && to <= 1000000000 && room <= 8192 && text.length <= 1000000000",
+     "role": "primary",
+     "what": "The same where what is at that place was looked at first. The text may have any length, the buffer any size up to 8,192, and the source goes as little ahead as it likes.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "UnbufferedCharStream",
+     "law": "seeks, seen first, any length",
+     "library": "ANTLR",
+     "follows": "B5.chars-seeks-seen",
+     "why": "The same for a text of any length and a buffer of up to 8,192 units.",
+     "options": {
+      "array": 2147483647,
+      "unwind": 1,
+      "seconds": 120
+     },
+     "points": 303,
+     "pointsSha256": "f626a871a060d7a1a267f452955cff9822e6b98cbdc66b018ec5745ac7e92f44"
+    },
+    {
+     "id": "B5.chars-history",
+     "cls": "Streams",
+     "method": "charsHistory",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "room"
+      ],
+      [
+       "int",
+       "steps"
+      ],
+      [
+       "int",
+       "script"
+      ],
+      [
+       "int",
+       "k"
+      ]
+     ],
+     "guard": "text.length <= 4 && room >= 1 && room <= 3 && steps >= 0 && k >= 1 && k <= 1000000000",
+     "role": "primary",
+     "what": "Any number of units consumed, looks of k ahead, marks and ways back to them in any order, one mark at a time.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "UnbufferedCharStream",
+     "law": "history",
+     "options": {
+      "unwind": 1,
+      "seconds": 120
+     },
+     "library": "ANTLR",
+     "points": 5400,
+     "pointsSha256": "416c53b96fb83ce601782c2ef48e933a44a7e27946b11fdb21910509c00e8740"
+    },
+    {
+     "id": "B5.chars-history-far",
+     "cls": "Streams",
+     "method": "charsHistory",
+     "params": [
+      [
+       "byte[]",
+       "text"
+      ],
+      [
+       "int",
+       "room"
+      ],
+      [
+       "int",
+       "steps"
+      ],
+      [
+       "int",
+       "script"
+      ],
+      [
+       "int",
+       "k"
+      ]
+     ],
+     "guard": "room >= 1 && steps >= 0 && k >= 1 && k <= 1000000000 && room <= 8192 && text.length <= 1000000000",
+     "role": "primary",
+     "what": "Any number of units consumed, looks of k ahead, marks and ways back to them in any order, one mark at a time. The text may have any length, the buffer any size up to 8,192, and the source goes as little ahead as it likes.",
+     "strict": true,
+     "cover": "sampled",
+     "prediction": {
+      "parent": "unavailable",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "stream": "UnbufferedCharStream",
+     "law": "history, any length",
+     "options": {
+      "unwind": 1,
+      "seconds": 300,
+      "array": 2147483647
+     },
+     "library": "ANTLR",
+     "follows": "B5.chars-history",
+     "why": "The same for a text of any length and a buffer of up to 8,192 units.",
+     "points": 5448,
+     "pointsSha256": "eefc2a1ebfb14ab46d7b3e505848ae18580ebe64e4bb1ae0368de637073756f3"
+    },
+    {
+     "id": "B5.control",
+     "cls": "Streams",
+     "method": "control",
+     "params": [
+      [
+       "int",
+       "asked"
+      ]
+     ],
+     "guard": "asked == 2",
+     "role": "positive",
+     "what": "Two of four bytes after one was read.",
+     "strict": true,
+     "cover": "point",
+     "prediction": {
+      "parent": "establish",
+      "fix": "establish"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "point": [
+      2
+     ],
+     "expected": {
+      "parent": true,
+      "fix": true
+     },
+     "stream": "controls",
+     "law": "skips",
+     "points": 1,
+     "pointsSha256": "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35"
+    },
+    {
+     "id": "B5.false",
+     "cls": "Streams",
+     "method": "goesAllTheWay",
+     "params": [
+      [
+       "int",
+       "asked"
+      ]
+     ],
+     "guard": "asked == 9",
+     "role": "negative",
+     "what": "A skip that goes as far as it is asked to.",
+     "strict": true,
+     "cover": "point",
+     "prediction": {
+      "parent": "refute",
+      "fix": "refute"
+     },
+     "post": {
+      "parent": "result",
+      "fix": "result"
+     },
+     "point": [
+      9
+     ],
+     "expected": {
+      "parent": false,
+      "fix": false
+     },
+     "stream": "controls",
+     "law": "skips",
+     "points": 1,
+     "pointsSha256": "19581e27de7ced00ff1ce50b2047e7a567c76b1cbaebabe5ef03f7c3017bb5b7"
+    }
+   ],
+   "receipt": "45c35ca1e42dba7597e56f2ecbe06b842f2e2c7e6834a89ad9aaef070aeeeb27",
+   "revisions": {
+    "parent": "a938beab5f1d370f63d62ce78f3ab029f868bd03",
+    "fix": "979ccd4e9ff5d5a34f2552ff5973a2254dcebc4f"
+   },
+   "sources": {
+    "cases/B5/Streams.java": "d44f5352852394d798afdc20ceec4de87b9bda829e97e90eb60c2261e1cf51b0",
+    "shared/Sweep.java": "5d5bff7c38c4ed588dd80e8219f2510386d7d8614a600073b14816ce7fc8039b"
+   }
   }
  }
 }
