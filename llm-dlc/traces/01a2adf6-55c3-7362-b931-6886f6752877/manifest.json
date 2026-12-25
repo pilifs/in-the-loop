@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-25T16:08:52.431Z",
-  "ended": "2026-12-25T19:45:29.482Z",
-  "duration_seconds": 12997,
+  "ended": "2026-12-25T19:49:41.917Z",
+  "duration_seconds": 13249,
   "stats": {
     "turns": 8,
-    "api_calls": 1114,
-    "tool_calls": 2108,
+    "api_calls": 1141,
+    "tool_calls": 2158,
     "tool_errors": 34,
     "compactions": 4,
     "peak_context_tokens": 427992,
     "usage": {
-      "input_tokens": 1896808,
-      "output_tokens": 321295,
-      "cache_read_input_tokens": 292750113,
+      "input_tokens": 1928868,
+      "output_tokens": 327868,
+      "cache_read_input_tokens": 301016665,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1103,
-    "Bash": 969,
+    "exec": 1130,
+    "Bash": 992,
     "apply_patch": 36
   },
   "files_touched": [
@@ -117,24 +117,24 @@
     {
       "index": 4,
       "started": "2026-12-25T19:11:08.723Z",
-      "ended": "2026-12-25T19:45:29.482Z",
+      "ended": "2026-12-25T19:49:41.917Z",
       "turns": 2,
-      "api_calls": 153,
+      "api_calls": 180,
       "usage": {
-        "input_tokens": 282457,
-        "output_tokens": 38564,
-        "cache_read_input_tokens": 30632671,
+        "input_tokens": 314517,
+        "output_tokens": 45137,
+        "cache_read_input_tokens": 38899223,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 290170
+      "peak_context_tokens": 321977
     }
   ],
   "log": {
-    "sha256": "c2cf19cf04f8341a4f3f968ff7a6787ffdfb14fa29f54e68beb94880f167104f",
-    "bytes": 15302931,
-    "lines": 8963,
+    "sha256": "3d8619139a0f98ccffa3d40b11294d7d740cbbd3739c4f253284686294ed0495",
+    "bytes": 15596742,
+    "lines": 9176,
     "gzip_bytes": null,
-    "cutId": "7eb65f2289be12ebcbb3b5f925660fdf43bc870bcfd1aa7a5d4f35dccb9995ee",
+    "cutId": "8c4113479ceb49e11395d81bb31e08cb89e027b80936cc01aec5f302fc0d2d3f",
     "generation": 1,
     "stream": "01a2adf6-55c3-7362-b931-6886f6752877"
   },
@@ -539,6 +539,14 @@
       "summary": "Check replay and arithmetic evidence (verification pending)",
       "body": "Use prepared 7bd6130eef4c37e65922c82e382881a59669ceb4 for both jobs. 20261225-194503-repeat-the-ten-java-cases-with-the-repla-860c14b9898a repeats the ten cases and checks a positive and negative control for the arithmetic report. 20261225-194501-check-the-interpreter-against-java-and-r-fb2e1f03f5cf checks 94 tests including Java replay, list and array observations, stream proofs and both the generated Java and bit solver comparisons.\n\nBoth previews, 27 affected quick checks and 70 saved replays passed.",
       "log_sha256": "c2cf19cf04f8341a4f3f968ff7a6787ffdfb14fa29f54e68beb94880f167104f"
+    },
+    {
+      "change_id": "oztvnmkovnyyrroolwkwylllkorwpqsv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep arithmetic answers in stream measurement records",
+      "body": "A measurement of a new checker should preserve the count of arithmetic answers beside its SAT calls. The old reader dropped that field even when the native answer recorded it. Earlier outputs keep their original meaning.\n\nThe reader regression failed with the old selection of fields. All five evidence tests, inventory lint, 1,251 quick Python checks and 70 saved replays passed.",
+      "log_sha256": "3d8619139a0f98ccffa3d40b11294d7d740cbbd3739c4f253284686294ed0495"
     }
   ],
   "logs": {
@@ -989,6 +997,15 @@
       "lines": 8963,
       "gzip_bytes": null,
       "cutId": "7eb65f2289be12ebcbb3b5f925660fdf43bc870bcfd1aa7a5d4f35dccb9995ee",
+      "stream": "01a2adf6-55c3-7362-b931-6886f6752877",
+      "generation": 1
+    },
+    "3d8619139a0f98ccffa3d40b11294d7d740cbbd3739c4f253284686294ed0495": {
+      "url": null,
+      "bytes": 15596742,
+      "lines": 9176,
+      "gzip_bytes": null,
+      "cutId": "8c4113479ceb49e11395d81bb31e08cb89e027b80936cc01aec5f302fc0d2d3f",
       "stream": "01a2adf6-55c3-7362-b931-6886f6752877",
       "generation": 1
     }

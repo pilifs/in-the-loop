@@ -34,7 +34,7 @@ class Evidence(unittest.TestCase):
     def test_only_the_registered_strict_statement_counts(self):
         row = dict(id="control", cls="Study", method="check", params=[["int", "n"]], guard="n == 1", post={"fix": "!result"})
         proof = {"target": "Study#check(int)", "assume": "n == 1", "assert": "!result", "output": "", "proof": "complete",
-                 "verdict": "verified", "search": {"gap_mode": "strict"},
+                 "verdict": "verified", "search": {"gap_mode": "strict", "native": {"solver_calls": 3, "arithmetic_answers": 2}},
                  "stated": {"bounds": {"complete": True}, "vacuity": {"status": "non-vacuous"}, "gap_mode": "strict"}}
         with tempfile.TemporaryDirectory() as folder, patch.object(measure.subprocess, "run") as run:
             side = SimpleNamespace(classes=folder, cp=folder, work=folder, env={})
@@ -44,6 +44,8 @@ class Evidence(unittest.TestCase):
                 run.return_value = SimpleNamespace(returncode=0, stdout=json.dumps([proof | change]))
                 got = measure.strict("example", {}, row, "fix", {"fix": side}, Path(folder), "checker", 1)
                 self.assertEqual(got["verdict"], "open" if change else "established", change)
+                if not change:
+                    self.assertEqual((got["solver_calls"], got.get("arithmetic_answers")), (3, 2))
 
     def test_the_heap_diagnostic_cannot_restore_a_proof_with_an_implicit_charset(self):
         row = dict(id="example", what="content", post={"fix": "result"}, strict=True, prediction={"fix": "establish"})

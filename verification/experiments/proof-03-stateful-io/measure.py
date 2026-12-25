@@ -160,7 +160,7 @@ def strict(name, case, row, side, sides, out, checker, seconds):
     outcome, = decoded.outcomes
     facts = wire.facts(outcome)
     native = wire.at(outcome, "search", "native") or {}
-    result.update({k: native[k] for k in ("paths", "merges", "loops", "relations", "exhausted_unwinding", "solver_calls") if native.get(k)})
+    result.update({k: native[k] for k in ("paths", "merges", "loops", "relations", "exhausted_unwinding", "solver_calls", "arithmetic_answers") if native.get(k)})
     statement = outcome.get("target"), outcome.get("assume"), outcome.get("assert")
     if facts["verdict"] in ("verified", "violation") and statement != (target, row["guard"], row["post"][side]):
         return dict(result, verdict="open", blocker="the checker answered a different target, guard or assertion")
