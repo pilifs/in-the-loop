@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T21:50:29.434Z",
-  "ended": "2026-12-25T23:14:24.274Z",
-  "duration_seconds": 350635,
+  "ended": "2026-12-25T23:15:20.239Z",
+  "duration_seconds": 350691,
   "stats": {
     "turns": 139,
-    "api_calls": 2340,
-    "tool_calls": 3713,
+    "api_calls": 2341,
+    "tool_calls": 3714,
     "tool_errors": 54,
     "compactions": 35,
     "peak_context_tokens": 566517,
     "usage": {
-      "input_tokens": 4942,
-      "output_tokens": 4162360,
-      "cache_read_input_tokens": 695657814,
-      "cache_creation_input_tokens": 17368851
+      "input_tokens": 4944,
+      "output_tokens": 4163280,
+      "cache_read_input_tokens": 696060794,
+      "cache_creation_input_tokens": 17372354
     }
   },
   "tools": {
-    "Bash": 3606,
+    "Bash": 3607,
     "Read": 30,
     "Write": 21,
     "TaskStop": 15,
@@ -558,24 +558,24 @@
     {
       "index": 35,
       "started": "2026-12-25T20:54:00.856Z",
-      "ended": "2026-12-25T23:14:24.274Z",
+      "ended": "2026-12-25T23:15:20.239Z",
       "turns": 3,
-      "api_calls": 79,
+      "api_calls": 80,
       "usage": {
-        "input_tokens": 164,
-        "output_tokens": 107243,
-        "cache_read_input_tokens": 19808099,
-        "cache_creation_input_tokens": 381431
+        "input_tokens": 166,
+        "output_tokens": 108163,
+        "cache_read_input_tokens": 20211079,
+        "cache_creation_input_tokens": 384934
       },
-      "peak_context_tokens": 402982
+      "peak_context_tokens": 406485
     }
   ],
   "log": {
-    "sha256": "cb360a6c1371094973920579636e3f0f22b5349179ea391fdf9e97c068bd8284",
-    "bytes": 37675201,
-    "lines": 28729,
+    "sha256": "89cbbe4157cbbe1a0096007ffe09ac37e46d6c8064b192f0a8a2b16b55ff237a",
+    "bytes": 37680937,
+    "lines": 28740,
     "gzip_bytes": null,
-    "cutId": "14aa9ff3ed29b1ac8f9c2b6559d67c465ec8d7c9a4a70c534e4209481d76a6f6",
+    "cutId": "106a82f2041e67bce5b64c1b7ebf8ac29f169b5fd4bf1f5285fe9160984791bf",
     "generation": 1,
     "stream": "7d663278-cddd-41c6-8982-a4bd1f388931"
   },
@@ -1806,6 +1806,14 @@
       "summary": "Give the historical queue test a fixed input",
       "body": "One test replays which brief the queue started between 12 and 22 December 2026 against today's order. It read the whole log for that, 2,300 files and more with every decision, and took 0.3 s or, on a busy computer, up to 3.4 s. The quick runs therefore left it out. Its input is now one file with only the fields it reads. A run takes 7 ms, and a new decision adds nothing.\n\nThe user allowed reading the committed log for this. The old and the new way were compared once: the same 88 decisions, with the same queue and the same states at each one, 84 that agree with history and the same four that don't. The expectations and the two exclusions stay in the test. Writing the file again from its revision gives the same bytes, and the function for that stands beside the test.\n\nThree deliberate faults in the placement and turn rules are noticed. Quick tests 4 of 4 files. The slower tests have not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "cb360a6c1371094973920579636e3f0f22b5349179ea391fdf9e97c068bd8284"
+    },
+    {
+      "change_id": "omwsrvpkrrpokuzyluxlxlyrkxxzyluo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the results of the round on queue decisions",
+      "body": "One page for round zip-7: two keeper decisions tested without a repository, a fixed input for the historical queue test, and decisions with a rare line separator that were saved but not read.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "89cbbe4157cbbe1a0096007ffe09ac37e46d6c8064b192f0a8a2b16b55ff237a"
     }
   ],
   "logs": {
@@ -2733,6 +2741,15 @@
       "lines": 28729,
       "gzip_bytes": null,
       "cutId": "14aa9ff3ed29b1ac8f9c2b6559d67c465ec8d7c9a4a70c534e4209481d76a6f6",
+      "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
+      "generation": 1
+    },
+    "89cbbe4157cbbe1a0096007ffe09ac37e46d6c8064b192f0a8a2b16b55ff237a": {
+      "url": null,
+      "bytes": 37680937,
+      "lines": 28740,
+      "gzip_bytes": null,
+      "cutId": "106a82f2041e67bce5b64c1b7ebf8ac29f169b5fd4bf1f5285fe9160984791bf",
       "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
       "generation": 1
     }
