@@ -91,8 +91,9 @@ A job file without a usable name appears as `unnamed-` with a digest. Its `origi
 The open list follows Factory order and excludes collected and superseded jobs. A named job can also show
 what superseded it and its newest retained attempts. Continue a list with `--after` and the same filter.
 A new observation expires the cursor. `--limit` accepts 1 to 100 and bounds the attempts shown on the first
-page. `attempts_truncated` reports older attempts outside that limit. At most 100 dependencies per job
-are shown, with `needs` giving the total. Use `factory job show JOB` for live details.
+page. `attempts_truncated` reports older attempts outside that limit. `--json` gives at most 100 dependencies
+per job, with `needs` as the total. The text shows three of them, failed ones first, then unknown, waiting and
+satisfied, and says how many it leaves out. Use `factory job show JOB` for live details.
 
 There are two kinds of evidence.
 
