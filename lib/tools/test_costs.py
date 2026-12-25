@@ -2042,6 +2042,15 @@ def main(argv=None):
         join_kill_order()
         changed = changed_paths(ROOT, a.since) if a.changed or a.since else None
         parents = [a.since] if a.since else parents_of(ROOT) if changed else []
+        if changed:
+            import guard_links
+            try:
+                problems = guard_links.validate(ROOT, changed, parents)
+            except (ValueError, OSError, SyntaxError, KeyError, TypeError) as exc:
+                problems = [str(exc)]
+            if problems:
+                print("Guard metadata errors:", *problems, sep="\n  ")
+                return 1
         if a.dry_run:
             return run_tier(a.tier, a.path, ROOT, a.only, a.test, a.test_threads, True, a.serial, not a.no_retry,
                             changed, a.rust_jobs, a.python_jobs, slow=a.slow, parents=parents)

@@ -22,12 +22,23 @@
   "guards": [
     {
       "selector": "replays/setups/made-up-vf-150.json",
+      "caseId": "made-up/vf-150",
+      "digest": "e9264823ec3ff79c09d565c026299ab88bd88d977b87c2ec599ba3739701bef1",
+      "demonstration": {
+        "kind": "historical",
+        "digest": "e9264823ec3ff79c09d565c026299ab88bd88d977b87c2ec599ba3739701bef1",
+        "evidence": "llm-dlc/loops/itl-test-strategy-1-results.md#what-the-saved-case-checks"
+      },
       "strategy": "replay",
       "claim": "The reader accepts unshallowed on the first pin.",
       "control": "Accept held and reject other at entries/0/how."
     },
     {
       "selector": "jobs/test_setup.py::TheRequestAndTheRecord.test_first_mirror_entries_pass_the_lock_reader",
+      "demonstration": {
+        "kind": "reconstruction",
+        "evidence": "llm-dlc/loops/itl-test-strategy-1-results.md#what-caught-the-faults"
+      },
       "strategy": "unit",
       "claim": "All four mirror values survive the reader in eight scripted Git situations.",
       "control": "Each invalid sibling is rejected at entries/0/how."

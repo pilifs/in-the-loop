@@ -1,0 +1,169 @@
+"""Resolve the small set of linked guards from source, inventory and saved inputs. No run history."""
+import ast
+from collections import Counter, defaultdict
+import json
+from pathlib import Path
+import re
+import sys
+from types import SimpleNamespace
+
+HERE = Path(__file__).resolve().parents[2]
+sys.path.extend([str(HERE), str(HERE / "llm-dlc/tools")])
+import cost_inventory
+import escapes
+
+MARK = re.compile(r"^\s*(?:#|//) guards:\s*(.*?)\s*$")
+
+
+def _sources(root, file, target):
+    """The unique source declaration and the marker immediately before it or its decorators."""
+    path = root / file
+    if path.resolve() != root.resolve() / file or not path.is_file():
+        raise ValueError(f"missing source {file}")
+    text = path.read_text()
+    lines = text.splitlines()
+    if path.suffix == ".py":
+        found = {r["name"] for r in cost_inventory.python_tests(root, [path], read=lambda p: p.read_text() if p.is_file() else None)}
+        items = [(f"{c.name}.{m.name}", min(d.lineno for d in [m, *m.decorator_list]) - 1)
+                 for c in ast.parse(text).body if isinstance(c, ast.ClassDef)
+                 for m in c.body if isinstance(m, (ast.FunctionDef, ast.AsyncFunctionDef)) and f"{c.name}.{m.name}" in found]
+    else:
+        prefix = cost_inventory._module_prefix(Path(file)) if "/src/" in file else ()
+        items = [(i["name"], i["line"] - 1) for i in cost_inventory.rust_items(text, prefix) if i.get("test")]
+    keys = defaultdict(list)
+    for name, index in items:
+        while index and lines[index-1].lstrip().startswith("#["):
+            index -= 1
+        marked = MARK.fullmatch(lines[index-1]) if index else None
+        keys[f"{target}::{name}"].append(marked[1].split() if marked else [])
+    return keys, Counter(id_ for line in lines if (m := MARK.fullmatch(line)) for id_ in m[1].split())
+
+
+def _saved(root, selector, guard, cache):
+    import replay
+    path = root / selector
+    component = path.parent.name
+    if (path.parent.parent != root / "replays" or path.suffix != ".json" or path.name == "known.json"
+            or path.resolve() != path or not (path.parent / "component.py").is_file()):
+        raise ValueError("expected a saved replay case")
+    if component not in cache:
+        cache[component] = replay.cases(SimpleNamespace(folder=path.parent))
+    cases = cache[component]
+    key = guard.get("caseId")
+    if not key or cases.get(path, {}).get("id") != key or sum(c["id"] == key for c in cases.values()) != 1:
+        raise ValueError("missing, renamed or ambiguous replay ID")
+    digest = replay.case_digest(cases[path])
+    if digest != guard.get("digest"):
+        raise ValueError(f"review the input and effective answer again (digest {digest})")
+    return dict(kind="replay", target=component, name=key, tier="replay", digest=digest,
+                identity=f"replay:{component}:{key}", file=selector)
+
+
+def _registered(root, selector, inventory, sources):
+    import test_costs
+    target, _, name = selector.partition("::")
+    lang = "python" if target.endswith(".py") else "rust"
+    matches = [r for r in inventory[lang] if r["name"] == name and
+               (r["file"] if lang == "python" else test_costs._rust_target(r["file"], root)) == target]
+    if len(matches) != 1:
+        raise ValueError("missing or ambiguous inventory test")
+    row, = matches
+    file = row["file"]
+    if file not in sources:
+        sources[file] = _sources(root, file, target)
+    keys, _ = sources[file]
+    if len(keys[selector]) != 1:
+        raise ValueError("missing or ambiguous source test")
+    case = test_costs._module_for(root / file)[2] + "." + name if lang == "python" else name
+    return dict(kind=lang, target=target, name=case, tier=row["tier"], identity=selector, file=file)
+
+
+def demonstrated(guard):
+    proof = guard.get("demonstration") or {}
+    return (proof.get("kind") in ("historical", "reconstruction") and bool(proof.get("evidence"))
+            and ("digest" not in guard or proof.get("digest") == guard["digest"]))
+
+
+def inspect(root, rows, changed=(), inventory=None):
+    """Return resolved guards and metadata errors. Never import or run the selected tests."""
+    import test_costs
+    sources, cases, links, errors = {}, {}, [], []
+    wanted = defaultdict(Counter)
+    for row in rows:
+        seen = set()
+        for guard in row.get("guards", []):
+            selector, key = guard["selector"], row["id"]
+            try:
+                if selector in seen:
+                    raise ValueError("duplicate guard")
+                seen.add(selector)
+                if selector.startswith("replays/"):
+                    facts = _saved(root, selector, guard, cases)
+                else:
+                    if inventory is None:
+                        inventory = json.loads((root / test_costs.INVENTORY_PATH).read_bytes())
+                    facts = _registered(root, selector, inventory, sources)
+                    wanted[facts["file"]][key, selector] += 1
+                links.append(dict(escape=key, selector=selector, demonstrated=demonstrated(guard), **facts))
+            except (ValueError, OSError, SyntaxError, KeyError, TypeError, AttributeError) as error:
+                errors.append(f"{key} {selector} · {error if type(error) is ValueError else type(error).__name__}")
+    # A new marker on a test with no record must be visible too. Scan only changed test sources.
+    for file in set(changed) - sources.keys():
+        path = root / file
+        if (not (path.match("test_*.py") or path.suffix == ".rs") or not path.is_file() or path.is_symlink()
+                or not any(MARK.fullmatch(line) for line in path.read_text().splitlines())):
+            continue
+        target = file if path.suffix == ".py" else test_costs._rust_target(file, root)
+        sources[file] = _sources(root, file, target)
+    for file, (keys, marked) in sources.items():
+        actual = Counter((key, selector) for selector, groups in keys.items() for group in groups for key in group)
+        if actual != wanted[file] or marked != Counter(key for key, _ in actual.elements()):
+            errors.append(f"{file} · source guards and escape records disagree")
+    return links, errors
+
+
+def changes(old, row):
+    """Reconcile each affected parent's obligations. Git retains the original discrimination evidence."""
+    errors = []
+    now = {g["selector"]: g for g in row.get("guards", [])}
+    for guard in old.get("guards", []):
+        key = guard["selector"]
+        if key not in now:
+            if (any(g.get("replaces") == key for g in now.values()) or
+                    all(str(row.get(k) or "").strip() for k in ("gap", "owner", "next", "settledBy"))):
+                continue
+            errors.append(f"{key} · name a replacement or reopen the gap")
+        elif guard.get("digest") and guard["digest"] != now[key].get("digest"):
+            new = now[key]
+            if (not new.get("reason", "").strip() or not demonstrated(new) or not new.get("digest")
+                    or new["demonstration"]["evidence"] == (guard.get("demonstration") or {}).get("evidence")):
+                errors.append(f"{key} · changed replay needs a reason and fresh discrimination evidence")
+    return errors
+
+
+def validate(root, changed, parents):
+    """The shared preflight for factory change check and direct --changed runs, including dry runs."""
+    if not changed:
+        return []
+    rows = escapes.records(root)
+    _, errors = inspect(root, rows, changed)
+    files = [f for f in changed if Path(f).parent == Path(escapes.FOLDER) and f.endswith(".json")]
+    if files and parents:
+        import subprocess
+        import git_objects
+        def jj(*args):
+            return subprocess.run(["jj", "--ignore-working-copy", *args], cwd=root, capture_output=True, text=True)
+        revisions = jj("log", "-r", "|".join(f"({p})" for p in parents), "--no-graph", "-T", 'commit_id ++ "\\n"')
+        if revisions.returncode or not revisions.stdout.strip():
+            raise ValueError("cannot resolve guard comparison parents")
+        current = {r["id"]: r for r in rows}
+        with git_objects.offline():
+            previous = git_objects.tree_files(root, jj, [(p, f) for p in revisions.stdout.split() for f in files])
+        for (_, file), data in previous.items():
+            if data is not None:
+                old = json.loads(data)
+                if old["id"] not in current:
+                    errors.append(f"{file} · retain the record and reopen the gap")
+                else:
+                    errors.extend(changes(old, current[old["id"]]))
+    return errors

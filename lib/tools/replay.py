@@ -190,6 +190,22 @@ def right(case):
     return (case.get("now") or case)["answer"]
 
 
+def case_digest(case):
+    reviewed = json.dumps([case["input"], right(case)], sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(reviewed.encode()).hexdigest()
+
+
+def guards():
+    """The tracked links belong to today's cases, also when --code predates the log."""
+    linked = defaultdict(list)
+    for path in sorted((ROOT / "llm-dlc/regressions").glob("*.json")):
+        record = json.loads(path.read_bytes())
+        for ref in record.get("guards", []):
+            if ref["selector"].startswith("replays/"):
+                linked[ROOT / ref["selector"]].append(record["id"])
+    return linked
+
+
 def write(component, case, name=None):
     from cache_files import atomic_write
     path = component.folder / f"{name or hashlib.sha256(case['id'].encode()).hexdigest()[:10]}.json"
@@ -538,7 +554,8 @@ def all_of(name, code):
 def save(component, again=False):
     """Add small records for the branches that no saved case takes, trimmed to what the code uses."""
     saved = cases(component)
-    kept = {path: case for path, case in saved.items() if not again or "now" in case or "why" in case}
+    linked = guards() if again else {}
+    kept = {path: case for path, case in saved.items() if not again or "now" in case or "why" in case or path in linked}
     retained = {case["id"] for case in kept.values()}
     smallest, held = {}, {}  # a branch's smallest record so far, and those records
     with Branches(component) as branches:

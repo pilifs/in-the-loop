@@ -261,6 +261,7 @@ class TheRequestAndTheRecord(unittest.TestCase):
         released = {"id": "released:S16:g:a:1", "kind": "released-input", "case": "S16", "coordinates": "g:a:1"}
         self.assertTrue(any("'evidence' is a required property" in line for line in setup.lock_problems(lock(entries=[released]))))
 
+    # guards: esc-9248288247824aef8feceefd20471776
     def test_first_mirror_entries_pass_the_lock_reader(self):
         # VF-150. Script what Git finds, independently of the words the reader allows.
         try:
@@ -861,6 +862,7 @@ class WhatThePinJobFinds(Fixture):
         bad = self.request(tools=[{"id": "bad-cs", "kind": "file", "url": self.url + "dist/apache-maven-3.9.9-bin.zip", "checksumUrl": "relative/file.sha256"}])
         self.assertTrue(any("`checksumUrl`" in p for p in setup.problems(bad)))
 
+    # guards: esc-9248288247824aef8feceefd20471776
     @cost("tool")
     def test_shallow_mirror_is_unshallowed_or_flagged_and_gradle_rebuild_names_gradle_properties(self):
         # Create a shallow bare mirror with depth=1 (lacking self.parent, which is before self.fix).
