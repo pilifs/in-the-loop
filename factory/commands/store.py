@@ -42,7 +42,11 @@ def _answer(data):
         return open_jobs.answer(data)
     if state in ("agrees", "different"):
         outcome = "agrees" if state == "agrees" else "differs"
-        if "compared_at" in data:
+        if data.get("briefing"):
+            lines = [f"Factory briefing {outcome} at position {data['through']}.",
+                     f"Preview {data['candidate_ms']:g} ms. Jobs {data['candidate_jobs_ms']:g} ms "
+                     f"with the store, {data['reference_jobs_ms']:g} ms live."]
+        elif "compared_at" in data:
             lines = [f"The local observation {outcome} at the same inputs and clock."]
         elif "compared" in data:
             lines = [f"Stored history {outcome} at writer position {data['compared']}."]
@@ -75,7 +79,12 @@ def _answer(data):
     if data.get("follower_start") == "restart-required":
         lines.append("The follower needs a restart with the landed code and declaration.")
     if data.get("unavailable_sources"):
-        lines.append("This version supports the writer and local job observations.")
+        lines.append("This version supports the writer, local observations and briefing.")
+    if report := data.get("briefing"):
+        lines.append(f"Briefing · {report['state']} · activity through {report['through'] or 'unknown'}")
+        if "briefs" in report:
+            lines.append(f"  {report['briefs']} briefs and {report['runs']} runs · "
+                         f"{report['brief_events']} brief and {report['run_events']} run events")
     if data.get("catalog") == "rebuild-required":
         lines.append("Use store rebuild to include canonical jobs and receipts.")
     if observed := data.get("local"):
@@ -132,14 +141,28 @@ def init():
 
 
 @command("store ingest", START)
-def ingest(*, follow=False, local=False):
+def ingest(*, follow=False, local=False, briefing=False):
     """Catch up to the writer ledger. Use --follow to keep ingesting from the integrated checkout.
 
     --local also observes this checkout's queue, attempts, claims and runner. Use store open to read it.
+    --briefing includes --local plus briefs and runs. Use store compare --briefing to check the preview.
     The follower spaces out full local readings and warns after three consecutive discarded readings.
     One foreground process owns ingestion at a time. Restart a follower when its code changes."""
     from ..operational import follow as stream
-    return map(answer, stream.ingest(ROOT, follow=follow, local=local))
+    return map(answer, stream.ingest(ROOT, follow=follow, local=local, briefing=briefing))
+
+
+@command("store now")
+def preview():
+    """Preview the current Factory briefing using verified store inputs and live checks.
+
+    Requires store ingest --briefing. Returns 3 for an unusable observation or a disclosure hold.
+    The ordinary factory now remains live."""
+    from ..operational import briefing
+    result = briefing.read(ROOT)
+    if isinstance(result, Answer):
+        return result
+    return Answer([f"Briefing unavailable · {result['state']}"], result, code=LATER)
 
 
 @command("store open")
@@ -182,11 +205,17 @@ def result(job, *, history=False, after="first", limit=25, follow=False):
 
 
 @command("store compare")
-def compare(*, local=False):
+def compare(*, local=False, briefing=False):
     """Compare saved history with a fresh replay and a Git tree at the same position.
 
     Reads the full retained history into temporary memory. --local compares the last local observation
-    against Factory at the same inputs and clock instead. Neither comparison advances the store."""
+    against Factory at the same inputs and clock instead. --briefing compares the preview's text,
+    warning order and JSON to the live providers. Comparisons never advance the store."""
+    if briefing:
+        if local:
+            return answer({"state": "bad-query"})
+        from ..operational import briefing as report
+        return answer(report.read(ROOT, compare=True))
     if local:
         from ..operational import local as observations
         return answer(observations.compare(ROOT))

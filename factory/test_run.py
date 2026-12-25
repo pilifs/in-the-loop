@@ -21,6 +21,7 @@ NEW = ("result hold", "result answer", "result check", "upstream", "upstream sho
 NEW += ("store", "store status", "store init", "store ingest", "store actions", "store changes")
 NEW += ("store result", "store compare", "store rebuild")
 NEW += ("store open",)
+NEW += ("store now",)
 
 PAIR_COMMANDS = ("pairs", "pairs join", "pairs leave", "pairs check", "pairs inbox", "pairs decide", "pairs withdraw",
                  "pairs status", "pairs sync", "pairs close")

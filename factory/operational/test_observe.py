@@ -1,4 +1,5 @@
 """The lifecycle report is the one decision for observers, callers and the runner."""
+from datetime import datetime, timezone
 import json
 import os
 from pathlib import Path
@@ -140,6 +141,38 @@ class Observer(unittest.TestCase):
             with self.assertRaisesRegex(database.Error, "^local-unavailable$"):
                 self.view()
 
+    def test_briefing_has_live_times_and_all_stock_attempt_fields_without_observer_annotations(self):
+        self.queue((A, spec(ONE), A))
+        attempt = self.reader.attempts.begin(self.state, ONE, A, "local")
+        attempt.finished("passed").save(capture=dict(state="sealed", at=THEN, occurrences={"step": "test-occurrence"}))
+        self.reader.attempts.begin(self.state, ONE, A, "local").save(pid=0)
+        times = {ONE: [{"event": "written", "at": THEN}]}
+        with (patch.object(self.reader.job_times, "by_job", return_value=times),
+              patch.object(self.reader, "now", return_value=datetime.fromtimestamp(AT, timezone.utc)),
+              patch.object(self.reader, "result_heads", return_value={})):
+            cold = observe.briefing(self.root, (A,), at=AT + 0.9)
+            warm = observe.briefing(self.root, (A,), at=AT + 0.9, sides={})
+            ordinary = self.reader.lifecycle_view(self.reader.load_config(), [A], for_now=True)
+            self.assertEqual(ordinary, cold)
+            self.assertEqual(warm, cold)
+            row, = warm["jobs"]
+            self.assertEqual(row["attempts"][0]["occurrences"], {"step": "test-occurrence"})
+            self.assertEqual(row["attempts"][1]["state"], "interrupted")
+            self.assertEqual(row["times"]["waitingSeconds"], 10.0)
+            later = observe.briefing(self.root, (A,), at=AT + 5, sides={})
+            self.assertEqual(later["jobs"][0]["times"]["waitingSeconds"], 15.0)
+            self.assertEqual(self.view()["jobs"][0]["attempts"], [])
+
+    def test_briefing_refuses_unavailable_or_redirected_attempt_metadata(self):
+        self.queue((A, spec(ONE), A))
+        record = self.reader.attempts.begin(self.state, ONE, A, "local").folder / "attempt.json"
+        record.rename(self.root / "elsewhere")
+        for redirect in (False, True):
+            if redirect:
+                record.symlink_to(self.root / "elsewhere")
+            with self.assertRaisesRegex(database.Error, "^local-unavailable$"):
+                observe.briefing(self.root, (A,), at=AT, sides={})
+
     @cost("tool")
     def test_use_the_pinned_result_head_and_leave_the_state_untouched(self):
         def git(*args):
@@ -159,8 +192,9 @@ class Observer(unittest.TestCase):
         put(receipt, dict(status="passed"))
         side = commit()
         receipt.unlink()
+        last = {}
         with patch.object(self.reader, "_load_recorded_cache") as cache:
-            observed = observe.read(self.root, (head,), at=AT, sides={side: "change"})
+            observed = observe.read(self.root, (head,), at=AT, sides={side: "change"}, last=last)
             cache.assert_not_called()
         one, two = observed["jobs"]
         self.assertEqual((one["origin"], one["result"]["commit"], one["reason_code"]), (head, side, "recorded-elsewhere"))
@@ -172,6 +206,24 @@ class Observer(unittest.TestCase):
             for name in ("reason_code", "origin", "lane", "after_briefs"):
                 del row[name]
         self.assertEqual(observed["jobs"], reference["jobs"])
+
+        last[A] = {}  # Obsolete heads can be discarded internally but the supplied map stays untouched.
+        with (patch.object(self.reader, "git", wraps=self.reader.git) as calls,
+              patch.object(self.reader, "_save_recorded_cache", side_effect=AssertionError),
+              patch.object(self.reader, "_load_recorded_cache", return_value={}) as cache,
+              patch.object(self.reader, "result_heads", return_value={side: "change"}) as heads):
+            candidate = observe.briefing(self.root, (head,), at=AT, sides={side: "change"}, last=last)
+            self.assertIn(A, last)
+            self.assertFalse(any(call.args[0] == "log" for call in calls.call_args_list))
+            heads.assert_not_called()
+            cache.assert_not_called()
+            self.reader._RECORDED.clear()  # The fixture shares a module, actual calls load a fresh one.
+            cold = observe.briefing(self.root, (head,), at=AT, last=last)
+            self.assertTrue(any(call.args[0] == "log" for call in calls.call_args_list))
+            heads.assert_called_once_with(strict=True)
+            cache.assert_called_once()
+            self.assertEqual(candidate, cold)
+            self.assertEqual(candidate, reference)
 
 
 if __name__ == "__main__":

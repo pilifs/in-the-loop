@@ -9,22 +9,24 @@ from .revision import Code
 from . import database, disclosure, project, query, source, wake
 
 
-def ingest(root, *, follow=False, local=False):
+def ingest(root, *, follow=False, local=False, briefing=False):
     """The supervising process may restart us only after all SQLite and lock handles have closed."""
     try:
         cfg = database.config(root)
         if "writer" not in cfg.sources:
             raise database.Error("writer-not-requested")
-        local = local or "local" in cfg.sources
-        code = Code(root, local=local) if follow else None
+        briefing = briefing or "briefing" in cfg.sources
+        local = local or briefing or "local" in cfg.sources
+        code = Code(root, local=local, briefing=briefing) if follow else None
         path, repo = source.path(root), source.repository(root)
         if local:
             from . import local_inputs
             from .local import Session, warning
         monitor = local_inputs.Tracker(root) if local else nullcontext()
         with database.writer(cfg, code.revision if code else "local", follow) as db, monitor as tracker:
-            session = Session(root, repo, tracker, follow=follow) if local else None
-            first, retries, woken, problem = True, 0, False, None
+            session = Session(root, repo, tracker, follow=follow, briefing=briefing,
+                              max_age=cfg.max_age_seconds) if local else None
+            first, retries, woken, problem, withheld = True, 0, False, None, None
             while True:
                 paused = session and session.remaining() > 0
                 if follow and session and not paused:
@@ -47,6 +49,9 @@ def ingest(root, *, follow=False, local=False):
                                 refreshed = session.refresh(db, check=check)
                                 if refreshed is not None and problem:
                                     first, problem = True, None
+                                if follow and session.withheld != withheld and (session.withheld or refreshed is not None):
+                                    withheld = session.withheld
+                                    yield {"state": withheld} if withheld else query.read(root)
                             except database.Error as error:
                                 # Local observations can be unavailable while the ledger still advances.
                                 if not follow or str(error) == "restart-required":
@@ -84,6 +89,8 @@ def ingest(root, *, follow=False, local=False):
                     elif session:
                         interval = session.wait_time(interval)
                     woken = wait(interval)
+        if session and session.withheld:
+            raise database.Error(session.withheld)  # asked for with --briefing. The jobs are saved all the same.
         yield query.read(root)
     except database.Error as error:
         yield {"state": str(error)}

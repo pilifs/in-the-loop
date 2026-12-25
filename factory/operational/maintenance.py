@@ -6,7 +6,7 @@ import hashlib
 from itertools import zip_longest
 import sqlite3
 
-from . import admissions, catalog, database, disclosure, project, source
+from . import activity_events, admissions, catalog, database, disclosure, project, source
 
 TABLES = tuple(table for table in database.TABLES if table != "metadata")
 
@@ -17,10 +17,14 @@ def _rows(db, table, repo):
                       (repo + ":", repo + ";"))
 
 
+def _tables(db):
+    return TABLES + (database.EVENT_TABLES if database.has_briefing(db) else ())
+
+
 def _fingerprints(db, repo):
     """Bind both keys and documents, including all historical versions. No replay time in the comparison."""
     fingerprints = {}
-    for table in TABLES:
+    for table in _tables(db):
         if table == "positions":
             continue  # the pin itself is checked separately
         digest = hashlib.sha256()
@@ -41,9 +45,11 @@ def _verify_tree(root, db, at):
         raise database.Error("tree-disagrees")
 
 
-def _replay(root, temp, at):
+def _replay(root, temp, at, activity=None):
     try:
         project.catch_up(temp, root, at["repository"], target=at)
+        if activity:
+            activity_events.catch_up(temp, root, at["repository"], activity)
     except sqlite3.OperationalError as error:
         if error.sqlite_errorcode & 255 == sqlite3.SQLITE_FULL:
             raise database.Error("replay-too-large") from None
@@ -66,11 +72,15 @@ def _compare(root, cfg, repo):
             raise database.Error("unread")
         if catalog.counts(db, repo) is None:
             raise database.Error("rebuild-required")
+        enabled = database.has_briefing(db)
+        activity = activity_events.position(db, repo) if enabled else None
         stored = _fingerprints(db, repo)
         db.execute("COMMIT")
     source.pin(root, at)
     with database.scratch() as temp:
-        head = _replay(root, temp, at)
+        if enabled:
+            database.enable_briefing(temp)
+        head = _replay(root, temp, at, activity)
         rebuilt = _fingerprints(temp, repo)
     with database.reader(cfg) as db:
         if instance != database.instance(db):
@@ -91,7 +101,10 @@ def _publish(db, temp, repo, instance, saved):
         if database.has_local(db):
             for table in database.LOCAL_TABLES:
                 db.execute(f"DELETE FROM {table} WHERE key>=? AND key<?", (repo + ":", repo + ";"))
-        for table in TABLES:
+        if database.has_briefing(db):
+            for table in database.BRIEFING_TABLES:
+                db.execute(f"DELETE FROM {table} WHERE key>=? AND key<?", (repo + ":", repo + ";"))
+        for table in _tables(db):
             db.execute(f"DELETE FROM {table} WHERE key>=? AND key<?", (repo + ":", repo + ";"))
             db.executemany(f"INSERT INTO {table}(key, doc) VALUES (?,?)", _rows(temp, table, repo))
         return new
@@ -110,11 +123,17 @@ def _rebuild(root, cfg, repo):
         if at["repository"] != repo:
             raise source.Gap("repository-changed")
         with database.scratch() as temp:
-            newer = _replay(root, temp, at)
+            activity = None
+            if database.has_briefing(db):
+                database.enable_briefing(temp)
+                activity = activity_events.position(db, repo)
+                if activity:
+                    source.pin(root, activity)
+            newer = _replay(root, temp, at, at if activity else None)
             if newer["seq"] > at["seq"]:
                 # One final bounded catch-up. Evidence arriving after this cut remains for ingest.
                 at = newer
-                newer = _replay(root, temp, at)
+                newer = _replay(root, temp, at, at if activity else None)
             instance = _publish(db, temp, repo, instance, saved)
         checkpoint = database.checkpoint(db)
     return dict(state="rebuilt", instance=instance, through=at["seq"], line=at["line"],

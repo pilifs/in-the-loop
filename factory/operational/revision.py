@@ -18,6 +18,10 @@ LOCAL_FILES = tuple(f"jobs/{name}.py" for name in (
     "pipeline", "readiness", "attempts", "attempt_observer", "batch", "brief_source", "lifecycle",
     "scheduling", "job_report", "setup_permits", "job_events", "storage", "job_times", "job_attention"
 )) + ("engine/python/itl_events.py",)
+BRIEFING_FILES = tuple(f"factory/briefs/{name}.py" for name in (
+    "queue_state", "queue_settings", "brief_queue", "single_run", "run_record",
+    "session_costs", "dead_letter", "queue_order", "early_setup"
+)) + ("factory/briefs/queue.schema.json",)
 
 
 def _git(root, *args):
@@ -36,7 +40,7 @@ def _code(root, tip, files=FILES):
     landed = {}
     for row in _git(root, "ls-tree", "-r", tip, "--", *files).splitlines():
         details, name = row.split("\t", 1)
-        if not Path(name).name.startswith("test_") and name.endswith((".py", ".toml")):
+        if not Path(name).name.startswith("test_") and name.endswith((".py", ".toml", ".json")):
             landed[name] = details.split()[2]
     try:
         local = {(item.relative_to(root)).as_posix(): git_objects.git_blob_id(item.read_bytes(), len(tip))
@@ -50,10 +54,12 @@ def _code(root, tip, files=FILES):
 
 
 class Code:
-    def __init__(self, root, *, local=False):
+    def __init__(self, root, *, local=False, briefing=False):
         self.root = root
         self.revision = _git(root, "rev-parse", LINE).strip()
         self.paths = FILES + LOCAL_FILES if local else FILES
+        if briefing:
+            self.paths += BRIEFING_FILES
         self.files = _code(root, self.revision, self.paths)
         self.checked = time.monotonic()
 

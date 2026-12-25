@@ -476,6 +476,14 @@
       "log_sha256": "cfd80c5c586509579c8b4f29163ccacbc772f524ad527f062bbbb3c5a1ddf1f9"
     },
     {
+      "change_id": "wlvnltvpoounlkkyqqupovsmyyxmyxwq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep the job view going when brief or run records fail",
+      "body": "With --briefing, one record the briefing cannot read stopped the observation of open jobs as well: a run folder that is a link, an odd queue row or a writer event of a new kind. Such a fault now withholds the briefing alone. The follower names it once and goes on with the jobs, and a one-shot ingest saves the jobs and ends with that state. The reader of the preview refuses by itself, since the saved cut names another job observation or position.\n\nA run writes its record every few seconds. Each time, the follower read all the jobs again, and a record written during a reading threw the reading away. It now reads the records alone when only they changed, and after the jobs in a full reading.\n\nMeasured side by side on the real checkout for 58 seconds with two runs at work: 2 full readings instead of 4, none thrown away instead of 1, 12.7 s of processor time instead of 14.2 s, and with a reader beside it the first answer after 12 s instead of 27 s. The preview agreed with the live report. Three new unit tests fail on the code before. Quick tests 172 of 172 and 168 replays agree. The slower tests have not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "cc7bc3142d3f8c221ee2b85143ae0cf9c44552529bbc925af418ef4488eab8ec"
+    },
+    {
       "change_id": "xsvuoyrrrozusxkyotqvosqwsrlnnqpo",
       "commit_id": null,
       "immutable": false,
@@ -817,6 +825,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "fb3615a38fcbab61bd31d77b6cc159ada60319fd2d34bae8b84dcfea5d679959",
+      "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
+      "generation": 1
+    },
+    "cc7bc3142d3f8c221ee2b85143ae0cf9c44552529bbc925af418ef4488eab8ec": {
+      "bytes": 5947304,
+      "lines": 6110,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "cb51ba26e78c0c26168bc6e8c6aa8d0662dc4b2ee204bd13c19d24924491cda2",
       "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
       "generation": 1
     },

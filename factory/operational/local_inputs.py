@@ -152,7 +152,7 @@ def _additional(root, first, trees):
     return found
 
 
-def _owners(root, changes):
+def _owners(root, changes, *, facts=None):
     """Preserve which commit and jj change can be cited, in precedence order.
 
     An edit anywhere in a jj workspace changes a visible head. A head whose receipts
@@ -161,6 +161,8 @@ def _owners(root, changes):
     """
     trees = job_report._objects(root, changes, "tree", ":" + layout.RESULTS)
     if not changes or next(iter(changes)) not in trees:
+        if facts is not None:
+            facts.clear()
         return list(changes.items())
     owners = {}
     for head, change in changes.items():
@@ -168,7 +170,17 @@ def _owners(root, changes):
         # shortcut for all heads would list every result tree of the repository at each observation.
         owners.setdefault(trees.get(head, head), (head, change))
     first, known = next(iter(owners)), set(trees.values())
-    more = _additional(root, first, tuple(sorted(owners.keys() & known - {first})))
+    # A negative answer is valid only for this pair of immutable trees. Resolve the actual
+    # heads and their order on every change, even when every pair has already been checked.
+    comparisons = facts if facts is not None else {}
+    pairs = {(first, tree) for tree in known - {first}}
+    for pair in comparisons.keys() - pairs:
+        del comparisons[pair]
+    missing = tuple(sorted(tree for _, tree in pairs - comparisons.keys()))
+    if missing:
+        extra = _additional(root, first, missing)
+        comparisons.update({(first, tree): tree in extra for tree in missing})
+    more = {tree for (_, tree), additional in comparisons.items() if additional}
     return [owner for tree, owner in owners.items() if tree == first or tree in more or tree not in known]
 
 
@@ -223,6 +235,7 @@ class Tracker:
         self.fd = None
         self._subscribed = False
         self._cached = self._heads = None
+        self.result_owners = {}
 
     def __enter__(self):
         self._subscribed = True
@@ -285,7 +298,7 @@ class Tracker:
         changes = pipe.result_heads(strict=True)
         if not heads or not all(re.fullmatch(OID, oid) for oid in (*heads, *changes)):
             raise database.Error("local-unavailable")
-        current = heads, changes, _owners(pipe.ROOT, changes), pipe.starting_checkout()
+        current = heads, changes, _owners(pipe.ROOT, changes, facts=self.result_owners), pipe.starting_checkout()
         self._heads = (before, current) if before == marker() else None
         return current
 
