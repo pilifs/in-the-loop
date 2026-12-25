@@ -216,7 +216,8 @@ def observe(entries, pending, events, *, on_failure=None, managed=False):
     if last.get("stopReason") != "stop":
         cancelled = last.get("stopReason") == "aborted"
         if on_failure:
-            on_failure("cancelled" if cancelled else "failed")
+            on_failure("cancelled" if cancelled else "failed",
+                       resumable=last.get("stopReason") in ("aborted", "error", "length"))
         if cancelled:
             raise ClientFailure("error_cancelled", "Pi execution aborted")
         if last.get("stopReason") == "error":

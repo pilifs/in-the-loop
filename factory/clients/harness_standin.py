@@ -132,10 +132,32 @@ def run_tools(arguments, **identity):
 def compactable(entries):
     for row in reversed(entries):
         if row["type"] == "compaction":
+            if row.get("status") == "failed":
+                continue
             return False
         if row["type"] == "user" or (row["type"] == "message" and row["message"]["role"] == "user"):
             return True
     return False
+
+
+def pi_context(entries):
+    """Keep the unanswered user message and completed tools, omitting aborted assistant text."""
+    last = next((i for i in reversed(range(len(entries))) if entries[i]["type"] == "compaction"), None)
+    context = []
+    if last is not None:
+        cut = entries[last]
+        context.append(dict(role="system", content=cut["summary"]))
+        first = next(i for i, entry in enumerate(entries) if entry["id"] == cut["firstKeptEntryId"])
+        entries = entries[first:]
+    for entry in entries:
+        if entry["type"] != "message":
+            continue
+        message = entry["message"]
+        if message["role"] == "system" or (message["role"] == "assistant"
+                                           and message.get("stopReason") in ("aborted", "error")):
+            continue
+        context.append(message)
+    return context
 
 
 def pi_summary(entries):
@@ -181,13 +203,7 @@ def pi():
             add("message", message=dict(role="system", content="", sections={}))
         add("message", message=dict(role="user", content=[dict(type="text", text=prompt)]))
         say("agent_start")
-        summary = next((e for e in reversed(entries) if e["type"] == "compaction"), None)
-        messages = []
-        if summary:
-            messages.append(dict(role="system", content=summary["summary"]))
-            retained = next(e for e in entries if e["id"] == summary["firstKeptEntryId"])
-            messages.append(retained["message"])
-        messages.append(dict(role="user", content=prompt))
+        messages = pi_context(entries)
         response = model(messages)
         base = dict(role="assistant", provider="fixture", model="local")
         while "tool_calls" in response:
@@ -278,7 +294,8 @@ def save(session):
 
 def opencode_context(history, compact):
     """Rebuild the small fixture window and name the exchange that a summary keeps beside it."""
-    boundary = next((i for i in reversed(range(len(history))) if history[i]["type"] == "compaction"), None)
+    boundary = next((i for i in reversed(range(len(history))) if history[i]["type"] == "compaction"
+                     and history[i].get("status") != "failed"), None)
     messages = []
     active = history
     if boundary is not None:
@@ -305,16 +322,21 @@ def opencode_context(history, compact):
             messages.append(dict(role="user", content=row["text"]))
         elif row["type"] == "assistant":
             parts = []
+            keep_parts = 0
             for part in row["content"]:
                 if part["type"] == "text":
                     parts.append(part["text"])
                 elif part["type"] == "tool":
                     state = part["state"]
-                    require(state["status"] == "completed" or (state["status"] == "error"
-                            and state["metadata"].get("interrupted")), "unfinished retained fixture tool")
-                    parts.append(state["input"]["command"])
-                    parts.extend(item["text"] for item in state["content"] if item["type"] == "text")
-            messages.append(dict(role="assistant", content="\n".join(parts)))
+                    require(state["status"] in ("completed", "error", "failed"), "unfinished retained fixture tool")
+                    if command := state["input"].get("command"):
+                        parts.append(command)
+                        parts.extend(item["text"] for item in state.get("content", []) if item["type"] == "text")
+                        keep_parts = len(parts)
+            if row.get("error") and row["error"].get("type") != "aborted":
+                parts = parts[:keep_parts]
+            if parts:
+                messages.append(dict(role="assistant", content="\n".join(parts)))
     return messages, keep
 
 

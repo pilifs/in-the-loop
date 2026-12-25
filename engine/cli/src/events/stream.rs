@@ -361,6 +361,18 @@ mod tests {
         assert_eq!(events[4].inputs[1], events[3].id().unwrap());
         assert_eq!(events[4].data["exit"], 7);
         assert_eq!(events[0].data["turns"][1]["outcome"], "failed");
+        for phase in ["cancelled", "failed", "running"] {
+            let stopped = body.lines().filter(|line| !line.contains("completed"))
+                .collect::<Vec<_>>().join("\n").replace("settled", phase);
+            let resumed = parse(Format::PiWorker, &wrap(&stopped));
+            if phase == "running" {
+                assert!(resumed.is_err());
+            } else {
+                let rows = resumed.unwrap();
+                assert_eq!(rows[0].data["turns"][0]["outcome"], phase);
+                assert_eq!(rows[3].inputs[1], rows[2].id().unwrap());
+            }
+        }
         assert!(parse(Format::OpenCodeWorker, &stream).is_err());
         assert!(parse(Format::Pi, &stream).is_err());
         assert!(parse(Format::PiWorker, &stream.replace("failed", "completed")).is_err());

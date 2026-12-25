@@ -40,6 +40,24 @@ def pi_history(messages):
     return text.startswith("<conversation>")
 
 
+def includes_prompt(messages, expected):
+    """A turn stopped before any command returned can still be summarized."""
+    if not isinstance(expected, str):
+        return False
+    last = messages[-1].get("content")
+    if isinstance(last, str) and last.startswith("# Conversation\n["):
+        # The Pi stand-in serializes the retained turn in its summary request.
+        messages = json.loads(last.split("\n", 2)[1])
+    for msg in messages:
+        if msg.get("role") != "user":
+            continue
+        content = msg.get("content")
+        text = content if isinstance(content, str) else "".join(p.get("text", "") for p in content or [])
+        if sha256(text.encode()) == expected:
+            return True
+    return False
+
+
 def git(*args):
     return subprocess.check_output(["git", *args], text=True, cwd=TREE, stderr=subprocess.PIPE).strip()
 
@@ -225,7 +243,8 @@ class WorkerProvider(Provider):
                 require(self.server.calls == ["compact"], "repeated history in compaction request")
                 self.server.stage = "compact"  # its second request brings the latest turn
                 return dict(content=EARLIER), "stop"
-            require(self.server.document in context, "missing tool evidence in compaction request")
+            require(self.server.document in context or includes_prompt(body["messages"], self.server.failed_prompt),
+                    "missing tool evidence in compaction request")
             return dict(content="## Work State\n\n" + self.server.summary), "stop"
         require(stage == "result", "wrong fixture stage")
         return dict(content="Offline fixture verified CLAUDE.md (" + self.server.document[:12] + ")."), "stop"

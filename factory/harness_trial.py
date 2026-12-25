@@ -25,7 +25,7 @@ if __name__ == "__main__":
 from factory.base.problem import Problem
 from factory.clients import offline_policy as policy
 from factory.clients.managed_worker import PINS, box
-from factory.clients.continuity import ClientFailure, digest, locked, persist, require
+from factory.clients.continuity import FAILED, ClientFailure, digest, locked, persist, require
 from factory.clients.trial_transport import COMMAND, LAB, TREE, isolated, opencode_worker, pi_worker, reconcile
 from factory.harness_fixture import ANSWER, FIRST, SECOND, SUMMARY, Provider, WorkerProvider, commit, git
 from cache_files import atomic_write, sha256
@@ -241,10 +241,15 @@ def trial(client, provider, archive):
                 refused=refusals, queueEligible=False)
 
 
-def stop_on_eof():
+def stop_on_eof(confirmed=lambda: False):
     """The host keeps this pipe open until we close stdout. An earlier end is its request to cancel."""
-    # A background job starts with SIGINT ignored, and this process inherits that.
-    signal.signal(signal.SIGINT, signal.default_int_handler)
+    def interrupt(signum, frame):
+        # The caller may stop waiting after we verified the native end.
+        # Finish writing its receipt even if the pipe closes in between.
+        if not confirmed():
+            signal.default_int_handler(signum, frame)
+
+    signal.signal(signal.SIGINT, interrupt)
 
     def cancelled():
         # Interrupt the transport, so that it can ask its client to stop within the grace period.
@@ -282,13 +287,20 @@ def managed(client, provider, archive, request):
     env["ITL_FIXTURE_MODE"] = "inspect"
     worker = pi_worker if client == "pi" else opencode_worker
     with locked(LAB / "bindings", trace, fresh=request["fresh"], **settings) as binding:
-        provider.after_compact = (binding.record.get("last") or {}).get("operation") == "compact"
+        last = binding.record.get("last") or {}
+        provider.after_compact = last.get("operation") == "compact" and last.get("phase") not in FAILED
+        provider.failed_prompt = last.get("promptSha256") if last.get("phase") in FAILED and last["operation"] == "prompt" else None
         tools = []
+
+        def receipt():
+            checkpoint = sha256(binding.path.read_bytes())
+            persist(binding.path.with_suffix(".settled"), dict(reservation=request["reservation"], checkpoint=checkpoint))
+            return checkpoint
 
         def authorize():
             print(json.dumps(dict(kind="prepared", reservation=request["reservation"])), flush=True)
             require(sys.stdin.buffer.readline() == b"deliver\n", "offline dispatch withheld")
-            stop_on_eof()
+            stop_on_eof(lambda: (binding.record.get("last") or {}).get("attempt") == request["attemptId"])
             return request["attemptId"]
 
         def submitted(text):
@@ -308,31 +320,42 @@ def managed(client, provider, archive, request):
             print(json.dumps(dict(kind="tool", id=tool)), flush=True)
             persist(gate, dict(mode=request["sandbox"], skills=request["skills"], outcome=outcome))
 
+        def confirm(result):
+            # The fixture lets only Pi ask twice for one compaction, and waits for the second request.
+            expected = ((["compact"], ["compact"] * 2) if operation == "compact"
+                        else (["first"] + ["result"] * len(groups),))
+            require(provider.calls in expected and provider.stage == "idle" and not provider.unexpected,
+                    "unexpected offline provider activity")
+            if operation == "prompt":
+                require(len(tools) == len(slots) and result.finished and not any(LAB.glob("inspect-*"))
+                        and tools == [digest([binding.record["last"]["attempt"], r.call]) for r in result.results]
+                        and [r.status for r in result.results] == [policy.OUTCOME[c] for _, c in slots],
+                        "unmatched offline tool")
+            return receipt()
+
         transcript = Recorder(binding)
         with worker(command, binding, env, skills=provider.skills) as session:
             provider.denied = session.denied_skills if client == "opencode" else ()
             try:
                 result = session.run(operation, request["prompt"], submitted=submitted, on_tool=started,
                                      authorize=authorize, timeout=request["timeout"], transcript=transcript)
+                # A lost final pipe write must never require a second delivery.
+                checkpoint = confirm(result)
             except (KeyboardInterrupt, TimeoutError, ClientFailure) as exc:
-                # The host keeps this sandbox alive briefly after closing the pipe.
-                # Only a verified terminal snapshot can extend the last tool cut.
+                # Closing the pipe can race a normal answer. Preserve the caller's
+                # interruption and independently verify how the native turn ended.
+                if not session.sent:
+                    binding.withdraw()
                 if binding.record.get("pending") and getattr(exc, "subtype", "error_timeout") == "error_timeout":
                     with suppress(Problem, OSError, ValueError, KeyError, TypeError, IndexError):
                         session.cancel(transcript)
+                last = binding.record.get("last") or {}
+                if last.get("attempt") == request["attemptId"]:
+                    if last.get("phase") in FAILED:
+                        receipt()
+                    elif session.settled:
+                        confirm(session.settled)
                 raise
-        # The fixture lets only Pi ask twice for one compaction, and then waits for the second request.
-        expected = (["compact"], ["compact"] * 2) if operation == "compact" else (["first"] + ["result"] * len(groups),)
-        require(provider.calls in expected and provider.stage == "idle" and not provider.unexpected,
-                "unexpected offline provider activity")
-        if operation == "prompt":
-            require(len(tools) == len(slots) and result.finished and not any(LAB.glob("inspect-*"))
-                    and tools == [digest([binding.record["last"]["attempt"], r.call]) for r in result.results]
-                    and [r.status for r in result.results] == [policy.OUTCOME[c] for _, c in slots],
-                    "unmatched offline tool")
-        checkpoint = sha256(binding.path.read_bytes())
-        # A lost final pipe write must never require a second delivery.
-        persist(binding.path.with_suffix(".settled"), dict(reservation=request["reservation"], checkpoint=checkpoint))
         print(json.dumps(dict(kind="completed", operation=operation, build=build, tools=tools,
                               results=[dict(status=r.status, exit_code=r.exit_code) for r in result.results],
                               reply=result.reply, compacted=result.compacted, checkpoint=checkpoint,

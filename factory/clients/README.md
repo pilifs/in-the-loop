@@ -87,8 +87,8 @@ A comma starts another model step. A plus sign groups calls in one message.
 | `ok+cancel+fail` | Complete one, cancel one and fail one in the same message. |
 
 Only scripted clients support `cancel`. They simulate an interrupted command
-while the rest of the turn continues. Cancelling the whole turn still leaves
-the session pending. The options cannot supply shell text. Each sibling has
+while the rest of the turn continues. Cancelling the whole turn requires
+[confirmation from the client](#an-interrupted-attempt). The options cannot supply shell text. Each sibling has
 an adapter-assigned number and a separate one-use gate. The OpenCode profile
 allows only the exact inspection commands needed for the widest message.
 The launcher checks the mounts before starting the client. The command checks
@@ -207,8 +207,8 @@ A refusal names its reason. While a worker is finishing a turn, the latest
 checkpoint can need reconciliation for a moment. Ask again. On an error or
 cancellation, a verified terminal snapshot adds a `failed` or `cancelled`
 checkpoint. It keeps the observed work, including nonzero shell results,
-partial replies, diagnostics and usage. A failed or cancelled turn leaves
-the binding pending. A nonzero exit or an OpenCode signal can finish a
+partial replies, diagnostics and usage. A confirmed failure ends that turn
+and permits a new prompt in the same session. A nonzero exit or an OpenCode signal can finish a
 command within a successful turn. A lost or background shell cannot confirm
 completion. The separate two-cycle trial still requires its one shell to succeed.
 If the client disappears before a matching snapshot can be verified, the
@@ -323,6 +323,27 @@ The host saves its intent before permitting delivery. Cancellation asks the
 owned client to stop, then ends the isolated process tree after a short grace
 period. Pi uses the requested compaction timeout within the host deadline.
 
+When the client confirms cancellation, a model error or an empty answer,
+the caller still receives an error. The binding becomes `ready` for the next
+prompt. The previous failure stays in the transcript and counts toward
+session usage. Nothing resends the request. OpenCode must supply the matching
+closing `idle` message. Pi must settle and its saved entries must agree with
+the idle client. A refused manual compaction can be retried when the native
+history confirms the refusal. A process exit alone cannot release a session.
+
+If the stop reaches the client after its answer has settled, the caller
+still sees the interruption or timeout. The checkpoint says `settled` and
+the next prompt continues on that thread. An OpenCode delivery that closes
+with no assistant step or with only whitespace ends as `failed`. Until
+the client supplies a matching terminal observation, the latest tool
+checkpoint stays `running`.
+
+The worker saves its own intent before it sends a request, and takes it back
+if a stop comes before the first byte. Its binding then has the bytes of the
+previous turn, and the host returns to that turn. After a crash `reconcile`
+does the same and answers `unstarted`. Send that request again. The very first
+turn has no previous one. It relies on the two links described below.
+
 If `binding` shows `pending`, keep the files and run
 
 ```sh
@@ -331,7 +352,8 @@ python3 "$adapter" reconcile --client "$client" --session "$session"
 
 This checks the saved completion against the exact attempt, prompt digest
 and private checkpoint under lock. It can repair a lost final acknowledgement
-for a turn or a compaction without launching a client. `recovered` is true
+for a turn or a compaction, including a confirmed failure, without launching
+a client. `recovered` is true
 only on the call that repaired the binding. A conflicting receipt or an older
 pending attempt without evidence stays blocked.
 
@@ -357,13 +379,20 @@ conversation. Each run used the read-only fixture with `brief` and
 | OpenCode 2.6.7 | `8525b864819b` | [All three steps passed](../../verification/experiments/harness-continuity/opencode-worker-8525b864819b.json) |
 | OpenCode 2.6.7 | `1bbab8a0442f` | [Two commands, exit 0 then 17](../../verification/experiments/harness-continuity/opencode-worker-1bbab8a0442f.json) |
 | Pi 1.11.0 | `1bbab8a0442f` | [Two commands, success then error](../../verification/experiments/harness-continuity/pi-worker-1bbab8a0442f.json) |
+| OpenCode 2.6.7 | `e45e26a5058f` | [Completed after two failed commands](../../verification/experiments/harness-continuity/opencode-worker-e45e26a5058f.json) |
+| Pi 1.11.0 | `e45e26a5058f` | [Completed after two failed commands](../../verification/experiments/harness-continuity/pi-worker-e45e26a5058f.json) |
 
 The two runs at 19:11 UTC on 25 December 2026 used `--offline-commands ok,fail`.
 Both captured the two results and all three checkpoints without a gap.
 ITL matched the three model steps and 6,006 input and 306 output tokens.
-That adapter still marked the **turn** failed and left the session pending.
-The [scripted checks](../../llm-dlc/tools/test_offline_transcript.py) cover
-continuing after the failed command, compaction and resume with the new adapter.
+On `1bbab8a0442f` the adapter marked the turn failed and left the session pending.
+
+At 22:05 UTC the same day, both releases ran `--offline-commands fail,ok+fail+ok`
+on `e45e26a5058f`. Each continued after the first failure, handled three calls
+in one message, kept all four results in order and left the session ready.
+ITL recorded ten new events on first import and zero on repeat. The
+[scripted checks](../../llm-dlc/tools/test_offline_transcript.py) also cover
+compaction and resume after a failed command.
 
 On `d1328ce63bea`, the [first OpenCode check](../../verification/experiments/harness-continuity/opencode-worker-d1328ce63bea.json)
 stopped at compaction. The compaction finished between message pages. An early page

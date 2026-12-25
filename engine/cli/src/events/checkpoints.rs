@@ -78,7 +78,10 @@ impl Parser {
                     "running" if !self.compact => "unknown",
                     _ => return None,
                 };
-                self.terminal = phase != "settled";
+                // Only an unfinished request must be last. A cancelled or
+                // failed request can leave tools open, local to that turn.
+                self.terminal = phase == "running";
+                self.pending.clear();
                 self.turns.end(line, outcome)?;
                 self.expected -= 1;
                 Some(Update::TurnEnd)
