@@ -263,8 +263,9 @@ def turn_events(history, cut):
     yield dict(type="turn_end", phase=phase)
 
 
-def event_stream(client, trace, cwd, state, number=None):
-    """Export the verified chronology offline. Exclude intermediate snapshots of the same request."""
+def event_stream(client, trace, cwd, state, number=None, last_turn=False):
+    """Export the verified chronology offline, or only its last request. Exclude intermediate
+    snapshots of the same request. ITL records a turn's opaque digest for one invocation only."""
     store, record, cut, validate = verified(client, trace, cwd, state, number)
     selected = record["transcript"][:number]
     body, before, seen = [], [], set()
@@ -276,14 +277,21 @@ def event_stream(client, trace, cwd, state, number=None):
                 continue
             require(attempt not in seen, "repeated worker delivery")
             seen.add(attempt)
+            if last_turn and attempt != cut["attempt"]:
+                if selected[i]["attempt"] == cut["attempt"]:
+                    _, previous = replay(store, record, i)
+                    before = previous.history
+                continue
             _, view = replay(store, record, i)
             start = len(before)
             require(view.history[:start] == before, "worker history changed between cuts")
-            body.extend(turn_events(view.history[start:], boundary))
+            events = [*turn_events(view.history[start:], boundary)]
+            events[0]["turn"] = digest(["worker turn", trace, attempt])
+            body.extend(events)
             before = view.history
         validate()
         payload = "".join(json.dumps(event, allow_nan=False, separators=(",", ":")) + "\n" for event in body)
-        header = dict(type="itl-offline-stream", version=1, client=client, turns=len(seen),
+        header = dict(type="itl-offline-stream", version=1, client=client, turns=1 if last_turn else len(seen),
                       sha256=sha256(payload.encode()), checkpoint=cut["id"])
         return json.dumps(header, separators=(",", ":")) + "\n" + payload
     except (OSError, ValueError, KeyError, TypeError, AttributeError, IndexError, OverflowError):

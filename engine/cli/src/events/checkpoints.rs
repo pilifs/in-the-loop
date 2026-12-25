@@ -12,14 +12,18 @@ pub(super) struct Parser {
     pending: HashSet<u64>,
     terminal: bool,
     compact: bool,
+    pub turns_seen: Vec<String>,
+}
+
+fn is_digest(text: &str) -> bool {
+    text.len() == 64 && text.bytes().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f'))
 }
 
 impl Parser {
     pub fn header(&mut self, client: &str, row: &Value, rest: &[u8]) -> Option<()> {
         let sha = itl_engine::digest_hex(itl_engine::sha256(rest));
-        let cut = row["checkpoint"].as_str()?;
         if row["type"] != "itl-offline-stream" || row["version"] != 1 || row["client"] != client
-            || row["sha256"] != sha || cut.len() != 64 || !cut.bytes().all(|b| b.is_ascii_hexdigit()) {
+            || row["sha256"] != sha || !is_digest(row["checkpoint"].as_str()?) {
             return None;
         }
         self.expected = usize::try_from(row["turns"].as_u64()?).ok()?;
@@ -35,6 +39,9 @@ impl Parser {
                     "compact" => true,
                     _ => return None,
                 };
+                let turn = row["turn"].as_str().filter(|t| is_digest(t))?.to_owned();
+                if self.turns_seen.contains(&turn) { return None; }
+                self.turns_seen.push(turn);
                 self.turns.begin(line)?;
                 let usage: Usage = serde_json::from_value(row["usage"].clone()).ok()?;
                 if usage.steps_without_usage > usage.incomplete_steps || usage.incomplete_steps > usage.steps

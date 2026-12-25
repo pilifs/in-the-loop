@@ -12,30 +12,31 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T18:33:55.359Z",
-  "ended": "2026-12-25T18:32:08.252Z",
-  "duration_seconds": 86293,
+  "ended": "2026-12-25T18:40:55.823Z",
+  "duration_seconds": 86820,
   "stats": {
     "turns": 20,
-    "api_calls": 1204,
-    "tool_calls": 2384,
-    "tool_errors": 44,
+    "api_calls": 1249,
+    "tool_calls": 2478,
+    "tool_errors": 46,
     "compactions": 2,
     "peak_context_tokens": 550633,
     "usage": {
-      "input_tokens": 2435994,
-      "output_tokens": 461632,
-      "cache_read_input_tokens": 341129113,
+      "input_tokens": 2474627,
+      "output_tokens": 472439,
+      "cache_read_input_tokens": 360438562,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1178,
-    "Bash": 1078,
-    "apply_patch": 123,
+    "exec": 1223,
+    "Bash": 1125,
+    "apply_patch": 125,
     "send_message_to_user_async": 3,
     "request_user_input_async": 2
   },
   "files_touched": [
+    "~/code/in-the-loop-opencode-pi/docs/opencode-pi-terminal-recording.md",
     "~/code/in-the-loop-opencode-pi/engine/cli/README.md",
     "~/code/in-the-loop-opencode-pi/engine/cli/src/events.rs",
     "~/code/in-the-loop-opencode-pi/engine/cli/src/events/opencode.rs",
@@ -110,24 +111,24 @@
     {
       "index": 2,
       "started": "2026-12-25T16:16:19.431Z",
-      "ended": "2026-12-25T18:32:08.252Z",
+      "ended": "2026-12-25T18:40:55.823Z",
       "turns": 4,
-      "api_calls": 315,
+      "api_calls": 360,
       "usage": {
-        "input_tokens": 724730,
-        "output_tokens": 108702,
-        "cache_read_input_tokens": 74768796,
+        "input_tokens": 763363,
+        "output_tokens": 119509,
+        "cache_read_input_tokens": 94078245,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 409871
+      "peak_context_tokens": 448064
     }
   ],
   "log": {
-    "sha256": "44466dc7bc6ded3b7eacaf9caf0212302df8a005b5ead51e8f3dc438ca184fe6",
-    "bytes": 16376103,
-    "lines": 9940,
+    "sha256": "9d4aed369a54eaad82231ac481b9db3de178e20b0d3503f551485e74dea7b048",
+    "bytes": 16937364,
+    "lines": 10310,
     "gzip_bytes": null,
-    "cutId": "df6b0ab9bed3bdb22f481cf9afbc27e5b023fdb4094ac5e4d71ff2e70c6a020a",
+    "cutId": "a0f7e9f99720ba398f9e67b26dfca60fc04b7e7c029754a1b40c7a9f530a152f",
     "generation": 1,
     "stream": "01a2a953-128c-7c01-8047-e80688a1c6af"
   },
@@ -452,6 +453,14 @@
       "summary": "Describe the decision on ordinary terminal recording",
       "body": "Describe consent, per-profile settings, worktree isolation and opt-out for a future OpenCode plugin and Pi extension. Keep installation, configuration changes and implementation outside the offline work.\n\nAll 192 guides passed the link check. Run 664b3fea6a87404ba0d456bcfbba1ca1 passed 28 quick tests and 192 replays. No client was started or installed.",
       "log_sha256": "44466dc7bc6ded3b7eacaf9caf0212302df8a005b5ead51e8f3dc438ca184fe6"
+    },
+    {
+      "change_id": "qxvlsqtrpmyutwrtoyvrkzsxkkyqtsxz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge worker turn deduplication with sequential command capture",
+      "body": "Integrate the reviewed checkpoint import and its one-turn export. Refuse overlapping imports in another invocation. Keep the common stream limits and count preparation toward the next prompt. Preserve successful OpenCode exit codes on new recordings without changing old prefixes. Clarify recorder permissions and emergency opt-out in the decision note.\n\nCompared the resolved files with the tested patch. Four Rust parser checks passed. Verified repeated imports, refusal of overlapping exports and offline reads of all three saved runs. Merge run e22aad1e983c489db7d41644f7cd4dad passed 1705 Python tests and 192 replays. Test lint and guide checks passed. No real clients, full Rust targets, slow suite or installation.",
+      "log_sha256": "9d4aed369a54eaad82231ac481b9db3de178e20b0d3503f551485e74dea7b048"
     }
   ],
   "logs": {
@@ -776,6 +785,15 @@
       "lines": 9940,
       "gzip_bytes": null,
       "cutId": "df6b0ab9bed3bdb22f481cf9afbc27e5b023fdb4094ac5e4d71ff2e70c6a020a",
+      "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
+      "generation": 1
+    },
+    "9d4aed369a54eaad82231ac481b9db3de178e20b0d3503f551485e74dea7b048": {
+      "url": null,
+      "bytes": 16937364,
+      "lines": 10310,
+      "gzip_bytes": null,
+      "cutId": "a0f7e9f99720ba398f9e67b26dfca60fc04b7e7c029754a1b40c7a9f530a152f",
       "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
       "generation": 1
     }

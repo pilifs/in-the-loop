@@ -49,6 +49,8 @@ fn event(source: &str, key: String, kind: &str, parent: Id) -> Event {
 }
 
 pub(crate) const MAX_BYTES: usize = 32 * 1024 * 1024;
+/// One event for each worker turn, named by the digest that the worker's own records give it.
+const WORKER_TURN: &str = "worker-turn";
 pub(super) const IMPORTS: [&str; 5] = [codex::IMPORT, agy::IMPORT, claude::IMPORT, opencode::IMPORT, pi::IMPORT];
 
 pub(super) fn check(store: &impl Known, id: Id, source: &str) -> Result<()> {
@@ -138,6 +140,7 @@ impl Format {
 
     pub(super) fn import(self, invocation: Id) -> Result<()> {
         const MAX: u64 = MAX_BYTES as u64;
+        let worker = matches!(self, Self::OpenCodeWorker | Self::PiWorker);
         let (name, source, mut stream) = self.stream();
         // Drain the producer before taking the writer lock. A pipe from itl run
         // may still need to record its start or completion in the same worktree.
@@ -160,13 +163,18 @@ impl Format {
         // never extend it or change its basis.
         let observed = matches!(store.record(id)?.map(|r| r.fact),
             Some(Fact::Extension { topic: APPLICATION, cause, .. }) if cause == invocation);
+        let again = |error: Box<dyn std::error::Error>| match worker && error.is::<super::OccurrenceConflict>() {
+            true => "a turn of this worker is already recorded, here or for another invocation. \
+                     Use a new invocation and transcript --stream --last-turn to add a later turn".into(),
+            false => error,
+        };
         let (added, rows) = if observed {
             events[0].kind = "TurnObserved".into();
             events[0].data.insert("basis".into(), "stdout".into());
             let added = super::stage(&store, invocation, None, &Events::of(events)?, &mut Vec::new())?;
             if !added.is_empty() { return Err("stdout recording differs from import".into()); }
             (added, vec![])
-        } else { records(&root, &store, None, &Events::of(events)?)? };
+        } else { records(&root, &store, None, &Events::of(events)?).map_err(again)? };
         if !rows.is_empty() { store.prepare(rows)?; }
         store.confirm()?;
         let action = if added.is_empty() { "matched" } else { "declared" };
@@ -263,7 +271,15 @@ impl Stream {
                 root.data.insert("usage".into(), serde_json::to_value(&p.usage)?);
             }
             Self::Pi(p) => outcome = Some(p.finish(&mut root.data).ok_or("missing Pi agent_start or invalid usage")?),
-            Self::Worker(_, p) => outcome = Some(p.finish(&mut root.data).ok_or("incomplete worker stream")?),
+            Self::Worker(_, p) => {
+                outcome = Some(p.finish(&mut root.data).ok_or("incomplete worker stream")?);
+                // Two exports can overlap. The journal admits one event
+                // per key, so no turn can count for a second invocation.
+                if rows.len() + p.turns_seen.len() > limit {
+                    return Err(format!("at most {limit} tool observations and turns per stream").into());
+                }
+                rows.extend(p.turns_seen.drain(..).map(|turn| event(WORKER_TURN, turn, "WorkerTurnRecorded", parent)));
+            }
             _ => {}
         }
         root.data.insert("sha256".into(), itl_engine::digest_hex(itl_engine::sha256(bytes)).into());
@@ -287,11 +303,11 @@ mod tests {
     fn worker_stream_is_bounded_by_its_digest_client_and_turns() {
         let usage = serde_json::to_value(super::super::usage::Usage::default()).unwrap();
         let body = [
-            serde_json::json!({"type":"turn_start","operation":"prompt","usage":usage}),
+            serde_json::json!({"type":"turn_start","operation":"prompt","turn":"a".repeat(64),"usage":usage}),
             serde_json::json!({"type":"tool_start","call":1}),
             serde_json::json!({"type":"tool_end","call":1,"status":"completed"}),
             serde_json::json!({"type":"turn_end","phase":"settled"}),
-            serde_json::json!({"type":"turn_start","operation":"prompt","usage":usage}),
+            serde_json::json!({"type":"turn_start","operation":"prompt","turn":"b".repeat(64),"usage":usage}),
             serde_json::json!({"type":"tool_start","call":1}),
             serde_json::json!({"type":"tool_end","call":1,"status":"failed","exit":7}),
             serde_json::json!({"type":"turn_end","phase":"failed"}),
@@ -304,7 +320,13 @@ mod tests {
         };
         let stream = wrap(&body);
         let events = parse(Format::PiWorker, &stream).unwrap();
-        assert_eq!(events.len(), 5);
+        assert_eq!(events.len(), 7);
+        let turns: Vec<_> = events[5..].iter().map(|e| (e.source.as_str(), e.key.clone(), e.inputs.clone())).collect();
+        let root = events[0].id().unwrap();
+        assert_eq!(turns, [(WORKER_TURN, "a".repeat(64), vec![root]), (WORKER_TURN, "b".repeat(64), vec![root])]);
+        for turn in ["a".repeat(64), "private".into()] {
+            assert!(parse(Format::PiWorker, &wrap(&body.replace(&"b".repeat(64), &turn))).is_err());
+        }
         assert_eq!(events[4].inputs[1], events[3].id().unwrap());
         assert_eq!(events[4].data["exit"], 7);
         assert_eq!(events[0].data["turns"][1]["outcome"], "failed");

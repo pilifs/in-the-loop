@@ -19,6 +19,14 @@ plugin, extension, account, permission or model setting.
 
 ## What would be saved
 
+**The recorder would run with the client's permissions.** A user-level
+plugin can load even in projects outside enrollment. It could read prompts,
+files and credentials. The [Pi permissions model](https://github.com/earendil-works/pi/blob/968e93846beaa5c881d32ed95dd8b7be072e323f/packages/coding-agent/docs/extensions.md)
+makes data minimization a responsibility of the recorder. Keep its code
+small enough to audit, with no dependencies or network calls. Check
+enrollment before forwarding metadata and time out quickly to avoid
+holding up the client.
+
 Keep local metadata for session starts, resumes, branches, turn boundaries,
 tool categories, observed results, compactions, usage and failures. Use opaque
 identifiers. Exclude prompts, paths, arguments, tool output, reasoning and error
@@ -41,6 +49,9 @@ events or unsupported. Unknown worktree ownership means no recording.
   Keep the existing local history.
 * **Last repository.** Remove only unchanged files installed by ITL. Report
   edited files for manual review and explain when a reload is needed.
+* **If the recorder malfunctions.** Start Pi with `--no-extensions` to
+  suppress extension discovery. For OpenCode, [disable the plugin by ID](https://github.com/anomalyco/opencode/blob/e78283a2217c8c7501c5b45a4687ab1781f8e8c2/services/site/src/docs/content/plugins.mdx)
+  by prefixing its ID with `-` in `plugins` and restart the affected server.
 
 **Recommendation.** Approve each client independently only after a rehearsal
 shows isolation between two repositories, a clean resume, no duplicate events,

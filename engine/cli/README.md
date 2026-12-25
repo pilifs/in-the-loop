@@ -643,7 +643,8 @@ For [verified offline worker checkpoints](../../factory/clients/README.md#import
 use `--checkpoints` after the invocation ID and supply the output of
 `agent_client.py transcript --stream`. This mode checks the client,
 payload digest, turn count and tool pairs before appending. One recording
-can include several prompts and manual compactions.
+can include several prompts and manual compactions. Each worker turn belongs
+to one invocation. A second one that contains it is refused.
 
 * OpenCode 2.6.7 `run --format json` emits the tool at completion. A
   `tool_use` gives a finish without a recorded start. A nonzero shell exit

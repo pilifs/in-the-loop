@@ -498,6 +498,8 @@ class Conversation(unittest.TestCase):
         self.assertEqual((report["phase"], report["cuts"]), ("failed", 6))
         self.assertEqual(report["totals"]["total_tokens"], 14 * 19)
         self.assertEqual([t["status"] for t in report["tool_results"]], ["completed", "failed"])
+        if client == "opencode":
+            self.assertEqual([t["exit_code"] for t in report["tool_results"]], [0, 17])
         self.assertEqual([len(self.inspect(i)["tool_results"]) for i in range(1, 7)], [0, 1, 2, 0, 1, 2])
         before = self.seal(4)[2]
         middle = self.seal(5)[2]
@@ -715,6 +717,14 @@ class Conversation(unittest.TestCase):
         self.assertEqual([e["phase"] for e in events if e["type"] == "turn_end"], ["settled", "settled", "failed"])
         self.assertEqual([e["status"] for e in events if e["type"] == "tool_end"], ["completed", "failed"])
         self.assertEqual([e["usage"]["input_tokens"] for e in events if e["type"] == "turn_start"], [33, 33, 33])
+        # A turn keeps its digest in every export, so ITL can refuse to count it for a second invocation.
+        turns = [e["turn"] for e in events if e["type"] == "turn_start"]
+        self.assertEqual((len(set(turns)), json.loads(early.splitlines()[1])["turn"]), (3, turns[0]))
+        for cut, turn in ((2, 0), (3, 1), (5, 2)):
+            head, *rest = map(json.loads, transcript.event_stream(*args, cut, last_turn=True).splitlines())
+            start = events.index(next(e for e in events if e.get("turn") == turns[turn]))
+            self.assertEqual((head["turns"], rest), (1, events[start:start + len(rest)]))
+            self.assertEqual(rest[-1]["type"], "turn_end")
         self.file.write_bytes(self.file.read_bytes()[:-1])
         with self.assertRaises(Problem):
             transcript.event_stream(*args)
@@ -725,6 +735,7 @@ class Conversation(unittest.TestCase):
         rec = json.loads(self.path.read_bytes())
         file = transcript.source(self.store, rec)
         old = [json.loads(line) for line in file.read_bytes().splitlines()]
+        self.assertEqual(old[2]["message"]["content"][0].pop("exit_code"), 0)
         for row in old:
             for field in ("usageKind", "usageModel", "usageFor", "usage"):
                 row.pop(field, None)
@@ -761,6 +772,11 @@ class Conversation(unittest.TestCase):
         con.execute("update session_part set data='{}'")
         con.commit()
         self.assertIsNone(total()["total_tokens"])
+        self.assertEqual(file.read_bytes(), raw)
+        # Resuming an older binding preserves every verified byte, even if
+        # today's adapter would have stored the successful exit status.
+        current = rec["transcript"][-1]
+        opencode_transcript.append(file, self.trace, rec["checkpoint"], self.entries, current, active=False)
         self.assertEqual(file.read_bytes(), raw)
 
     def test_pi_totals_cover_retries_tool_usage_branches_compaction_and_warming_once(self):

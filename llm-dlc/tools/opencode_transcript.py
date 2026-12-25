@@ -53,7 +53,7 @@ def project(messages, session):
                     failed = state["status"] != "completed" or (metadata.get("status") != "running"
                                                                 and not opencode_client.shell_succeeded(metadata))
                     completed = tr.result(session, "opencode", part["id"], state.get("content", []), failed)
-                    if type(metadata.get("exit")) is int and failed:
+                    if type(metadata.get("exit")) is int:
                         completed["exit_code"] = metadata["exit"]
             error = tr.error_text(item) or tr.error_text(item.get("retry") or {})
             if content or error or "tokens" in item or item.get("finish") in ("error", "length"):
@@ -117,14 +117,20 @@ def append(path: Path, session, checkpoint, messages, prior, *, active):
     # After an interrupted append the uncheckpointed bytes must be exactly
     # the beginning of this same verified projection. Never truncate a source.
     if prior and not raw.startswith(old):
-        # A session begun before usage recording retains its original bytes.
-        # Only the new accounting fields can differ from that old projection.
+        # A session begun before usage or successful exit codes were
+        # recorded retains the original bytes of its verified prefix.
         saved = old[:prior["bytes"]].splitlines()
         for row, line in zip(rows, saved):
-            if "usageKind" not in json.loads(line):
+            previous = json.loads(line)
+            if "usageKind" not in previous:
                 for key in ("usage", "usageKind", "usageModel", "usageFor"):
                     row.pop(key, None)
                 row.get("message", {}).pop("usage", None)
+            blocks = row.get("message", {}).get("content")
+            if isinstance(blocks, list):
+                for block, old_block in zip(blocks, previous.get("message", {}).get("content", [])):
+                    if block.get("type") == "tool_result" and block.get("exit_code") == 0 and "exit_code" not in old_block:
+                        block.pop("exit_code")
         raw = b"".join(json.dumps(r, sort_keys=True, separators=(",", ":")).encode() + b"\n" for r in rows)
     require(raw.startswith(old), "changed OpenCode transcript prefix")
     if len(raw) > len(old):
