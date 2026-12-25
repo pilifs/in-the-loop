@@ -1,0 +1,151 @@
+{
+ "schema": "stateful-io-run/v1",
+ "label": "paced-laws",
+ "case": "B2",
+ "registrationSha256": "a9470a49f7e3fc27dd0327ac1242e4353fed502a30b6bc38a673f72e550f07f3",
+ "checkerSha256": "ba55ff7b155d5544ab30e7e337a3cb8390d2fed0187a203c1dc195bd69413534",
+ "leastSeconds": 240,
+ "job": "20261225-034600-proof-03-paced-laws-b2-1d753c1e",
+ "source": "9a589ee944a1df83dfe23bf92a70df8c8b6d6d96",
+ "deployments": {
+  "fix": {
+   "archives": [
+    {
+     "file": "fastutil-8.5.19.jar",
+     "sha256": "7cc54ed66ebdf7f122bdccf42de453146ee588a12497fccf4c4a8b5e1e10d2f1"
+    }
+   ],
+   "subjectFrom": "fastutil-8.5.19.jar"
+  }
+ },
+ "answers": {
+  "B2.fast-empties-far": {
+   "fix": {
+    "jvm": {
+     "points": 348,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.096,
+     "output": "B2.fast-empties-far.fix.json",
+     "sha256": "8a371c1960148227dc456e8b1ec6750739cc3f623c341fafaa4656840fa30c01",
+     "paths": 4,
+     "solver_calls": 8,
+     "verdict": "open",
+     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-reference-method:java.lang.Class.getMethod(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;@jdk-21.0.13 (java.lang.Class.getMethod(java.lang.String, java.lang.Class[]) at it.unimi.dsi.fastutil.io.FastBufferedInputStream.<init>:144). With --gaps assume it assumes instead that java.lang.Class.getMethod(java.lang.String, java.lang.Class[]) returns a new object, never null: it throws nothing and changes neither its receiver nor its arguments, and the verdict names the assumption"
+    }
+   }
+  },
+  "B2.fast-skips-far": {
+   "fix": {
+    "jvm": {
+     "points": 2148,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.069,
+     "output": "B2.fast-skips-far.fix.json",
+     "sha256": "e4225560058a73a8cddde41896729cd265ed1f8694b2fd7b12d621839881b587",
+     "paths": 5,
+     "solver_calls": 9,
+     "verdict": "open",
+     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-reference-method:java.lang.Class.getMethod(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;@jdk-21.0.13 (java.lang.Class.getMethod(java.lang.String, java.lang.Class[]) at it.unimi.dsi.fastutil.io.FastBufferedInputStream.<init>:144). With --gaps assume it assumes instead that java.lang.Class.getMethod(java.lang.String, java.lang.Class[]) returns a new object, never null: it throws nothing and changes neither its receiver nor its arguments, and the verdict names the assumption"
+    }
+   }
+  },
+  "B2.fast-slices-far": {
+   "fix": {
+    "jvm": {
+     "points": 1248,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.064,
+     "output": "B2.fast-slices-far.fix.json",
+     "sha256": "d35f92d53f2664b0741ea494406486e54c43625b7a2c0faae55cab4de6d10502",
+     "paths": 10,
+     "solver_calls": 14,
+     "verdict": "open",
+     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-reference-method:java.lang.Class.getMethod(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;@jdk-21.0.13 (java.lang.Class.getMethod(java.lang.String, java.lang.Class[]) at it.unimi.dsi.fastutil.io.FastBufferedInputStream.<init>:144). With --gaps assume it assumes instead that java.lang.Class.getMethod(java.lang.String, java.lang.Class[]) returns a new object, never null: it throws nothing and changes neither its receiver nor its arguments, and the verdict names the assumption"
+    }
+   }
+  },
+  "B2.fast-history-far": {
+   "fix": {
+    "jvm": {
+     "points": 13548,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.262,
+     "output": "B2.fast-history-far.fix.json",
+     "sha256": "0c4a7676561f65e34b0ae107ec7e364788155b122622ee62e46ced464d31f774",
+     "paths": 6,
+     "solver_calls": 10,
+     "verdict": "open",
+     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-reference-method:java.lang.Class.getMethod(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;@jdk-21.0.13 (java.lang.Class.getMethod(java.lang.String, java.lang.Class[]) at it.unimi.dsi.fastutil.io.FastBufferedInputStream.<init>:144). With --gaps assume it assumes instead that java.lang.Class.getMethod(java.lang.String, java.lang.Class[]) returns a new object, never null: it throws nothing and changes neither its receiver nor its arguments, and the verdict names the assumption"
+    }
+   }
+  },
+  "B2.control": {
+   "fix": {
+    "jvm": {
+     "points": 1,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.068,
+     "output": "B2.control.fix.json",
+     "sha256": "c5a8fb6c060872c0d5a801318024c3a053879838b247dec330dd091b4762d6e1",
+     "paths": 2,
+     "solver_calls": 1,
+     "verdict": "open",
+     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-reference-method:java.lang.Class.getMethod(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;@jdk-21.0.13 (java.lang.Class.getMethod(java.lang.String, java.lang.Class[]) at it.unimi.dsi.fastutil.io.FastBufferedInputStream.<init>:144). With --gaps assume it assumes instead that java.lang.Class.getMethod(java.lang.String, java.lang.Class[]) returns a new object, never null: it throws nothing and changes neither its receiver nor its arguments, and the verdict names the assumption"
+    }
+   }
+  },
+  "B2.false": {
+   "fix": {
+    "jvm": {
+     "points": 1,
+     "false": 1,
+     "threw": 0,
+     "first": [
+      "9 -> false"
+     ],
+     "answer": "broken",
+     "match": true
+    },
+    "strict": {
+     "seconds": 0.071,
+     "output": "B2.false.fix.json",
+     "sha256": "31c4838e66afddf6739e853606701af13f3ee904c0dd28bea8c9935fd937e1d1",
+     "paths": 2,
+     "solver_calls": 1,
+     "verdict": "open",
+     "blocker": "the tool's own checker met 1 gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-reference-method:java.lang.Class.getMethod(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;@jdk-21.0.13 (java.lang.Class.getMethod(java.lang.String, java.lang.Class[]) at it.unimi.dsi.fastutil.io.FastBufferedInputStream.<init>:144). With --gaps assume it assumes instead that java.lang.Class.getMethod(java.lang.String, java.lang.Class[]) returns a new object, never null: it throws nothing and changes neither its receiver nor its arguments, and the verdict names the assumption"
+    }
+   }
+  }
+ }
+}
