@@ -1,0 +1,47 @@
+   Compiling jvmcontract v0.1.0 (/srv/in-the-loop/proof-data/work/20261225-183746-check-the-corrected-java-verdicts-and-ge-0bc87f4158bb/20261225-183746-check-the-corrected-java-verdicts-and-ge-0bc87f4158bb.001.41fd25/work/lib)
+    Finished `test-fast` profile [optimized + debuginfo] target(s) in 1.50s
+     Running tests/pairing.rs (target/test-fast/deps/pairing-ed0b23248739dfe6)
+
+running 26 tests
+test a_call_both_versions_share_is_one_function_of_its_inputs ... ok
+test a_call_on_a_receiver_no_one_reads_after_is_one_function_of_its_inputs ... ok
+test a_class_initializer_the_code_runs_is_part_of_the_code_compared ... ok
+test a_call_that_keeps_nothing_a_loop_makes_is_one_function_of_its_inputs ... ok
+test a_followed_jdk_method_given_an_application_object_leaves_the_code_compared_open ... ok
+test a_declared_checked_exception_is_compared_on_its_throwing_and_returning_paths ... ok
+test a_jdk_method_given_an_application_object_leaves_the_code_compared_open ... ok
+test a_second_loop_can_change_a_table_the_two_versions_shared ... ok
+test a_string_a_call_taken_as_one_function_returns_may_be_null ... ok
+test each_kept_countermodel_differs_on_a_jvm ... ok
+test each_keyed_countermodel_differs_on_a_jvm ... ok
+test a_pairs_proof_is_vacuous_when_the_allowed_change_covers_every_assumed_input ... ok
+test each_onces_countermodel_differs_on_a_jvm ... ok
+test each_mixes_countermodel_differs_on_a_jvm ... ok
+test each_version_is_given_its_own_copy_of_an_array ... ok
+
+thread 'equivalence_distinguishes_signed_zeros_but_canonicalizes_nans' (1343) panicked at tests/pairing.rs:888:9:
+assertion `left == right` failed: array: ✗ app.P#array cannot be verified: outside the fragment: a Int array instruction on a double[]
+
+  left: Unverifiable
+ right: Violation
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test equivalence_distinguishes_signed_zeros_but_canonicalizes_nans ... FAILED
+test no_call_is_one_function_of_two_versions_that_may_differ ... ok
+test no_call_keeps_what_a_loop_makes_past_its_outcome ... ok
+test no_shared_callees_takes_no_call_as_one_function ... ok
+test no_call_on_a_receiver_is_one_function_of_two_versions_that_may_differ ... ok
+test no_state_past_a_loop_is_one_of_two_runs_that_may_differ ... ok
+test the_previous_versions_questions_by_name_are_answered_on_its_own_class_path ... ok
+test two_runs_of_one_loop_past_the_bound_go_on_from_one_state ... ok
+test two_versions_summarize_a_loop_at_its_entry_alike_on_every_fork ... ok
+test what_a_property_of_the_pair_does_not_take_is_refused_by_name ... ok
+test two_versions_over_a_string_array_agree_outside_the_allowed_change_and_differ_with_none ... ok
+
+failures:
+
+failures:
+    equivalence_distinguishes_signed_zeros_but_canonicalizes_nans
+
+test result: FAILED. 25 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 40.84s
+
+error: test failed, to rerun pass `--test pairing`
