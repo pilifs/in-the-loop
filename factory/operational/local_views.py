@@ -134,7 +134,7 @@ def project_view(scope, cut, view):
         job = _name(row["id"]) or "unnamed-" + key(row["id"])[:12]
         jobs.add(job)
         claim, result = row.get("claim"), row.get("result") or {}
-        needs = [need for need in row.get("needs") or [] if "job" not in need or _name(need["job"])]
+        needs = row.get("needs") or []
         other = result.get("commit")
         if other:
             _require(other in cut.changes)
@@ -153,8 +153,11 @@ def project_view(scope, cut, view):
                 alive=bool(claim.get("alive")), away=bool(claim.get("where")))
         for j, need in enumerate(needs):
             kind = "job" if "job" in need else "readiness"
-            put("job_needs", f"{suffix}:{j:08}", kind=kind, target=need[kind],
-                outcome=need["state"], by=_name(need.get("by")))
+            target = need.get(kind)
+            valid = _name(target) if kind == "job" else project._match(project.SHA, target)
+            put("job_needs", f"{suffix}:{j:08}", kind=kind,
+                target=target if valid else ("unnamed-" + key(target)[:12] if kind == "job" else key(target)),
+                outcome=need["state"] if valid else "unknown", by=_name(need.get("by")) if valid else None)
     for i, head in enumerate(sorted(used)):
         put("workspace_heads", f"r{i:08}", kind="result", order=i, head=head)
     return rows, jobs, min(deadlines, default=None)

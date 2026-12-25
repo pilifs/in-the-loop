@@ -71,6 +71,8 @@ class Workspace(AdmissionFixture, unittest.TestCase):
                 odd, = rows.keys() - {ONE, TWO}
                 self.assertRegex(odd, "^unnamed-[a-f0-9]{12}$" if name != THREE else THREE)
                 self.assertEqual(rows[odd]["origin"], head)
+                if doc.get("needs") and rows[odd]["needs"]:
+                    self.assertEqual(rows[odd]["dependencies"][0]["outcome"], "unknown")
                 self.assertEqual(self.ask("compare", "--local")["state"], "agrees")
 
     @cost("tool")

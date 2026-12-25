@@ -3,11 +3,12 @@
 from __future__ import annotations
 
 from contextlib import contextmanager
+import json
 import socket
 import sqlite3
 import time
 
-from factory.base.refs import key
+from factory.base.refs import encoded, key
 from . import attempt_history, catalog, database, disclosure, local_inputs, local_views as views, observe, project, source
 
 
@@ -38,8 +39,8 @@ def _bound(header, anchor):
     return (header["instance"], header["line"], header["observation"]) == anchor
 
 
-def _project(root, scope, cut, at):
-    view = observe.read(root, cut.heads, at=at, sides=cut.changes)
+def _project(root, scope, cut, at, *, last=None):
+    view = observe.read(root, cut.heads, at=at, sides=cut.changes, last=last)
     return views.project_view(scope, cut, view)
 
 
@@ -48,17 +49,54 @@ def _jobs(db, scope):
         "SELECT doc FROM jobs_by_state WHERE key>=? AND key<?", (scope + ":", scope + ";"))}
 
 
+WARN_AFTER = 3
+
+
+def discards(db, scope):
+    row = db.execute("SELECT doc FROM metadata WHERE key=?", ("discards:" + scope,)).fetchone()
+    if row:
+        try:
+            doc = json.loads(row[0])
+            if not isinstance(doc, dict):
+                raise ValueError
+        except (ValueError, RecursionError):
+            raise database.Error("bad-document") from None
+        if doc.get("instance") == database.instance(db):
+            count = doc.get("discarded")
+            if type(count) is not int or count < 1:
+                raise database.Error("bad-document")
+            return count
+    return 0
+
+
+def warning(count):
+    return dict(warning="repeated-discards", discarded=count) if count >= WARN_AFTER else {}
+
+
 class Session:
     """Own transient watches only while ingesting. A liveness check never replays the job tree."""
 
-    def __init__(self, root, repo, tracker):
+    def __init__(self, root, repo, tracker, *, follow=False):
         self.root, self.repo, self.tracker = root, repo, tracker
         self.scope = scope_of(root, repo)
         self.jobs, self.paths = set(), []
         self.deadline = None
         self.started = False
+        self.follow, self.last = follow, {}
+        self.resume_at = self.tried_at = 0
+        self.tried_anchor = None
+        self.discarded = 0
+
+    def remaining(self):
+        delay = max(0, self.resume_at - time.monotonic())
+        # Bypass the pause once for a newly due collection window, even after a failed reading.
+        if self.deadline is not None and self.deadline > self.tried_at:
+            delay = min(delay, max(0, self.deadline - time.time()))
+        return delay
 
     def wait_time(self, interval):
+        if delay := self.remaining():
+            return min(interval, delay)
         if self.deadline is None:
             return interval
         return max(0, min(interval, self.deadline - time.time()))
@@ -70,25 +108,42 @@ class Session:
 
     def _refresh(self, db, check):
         anchor = _anchor(db, self.repo)
+        if self.remaining() and anchor == self.tried_anchor:
+            return None  # No probe or change to the pending warning during a pause.
         database.enable_local(db)
         scope = self.scope
         previous = views.get(db, "workspaces", scope)
         if not self.started:
             self.jobs = _jobs(db, scope)
-        at = time.time()
+        at, began = time.time(), time.monotonic()
         cut = self.tracker.probe()
-        if (self.started and previous and _bound(previous, anchor) and previous["stamp"] == cut.stamp
+        if (self.started and not self.discarded and previous and _bound(previous, anchor) and previous["stamp"] == cut.stamp
                 and (self.deadline is None or at < self.deadline)):
             attempts = attempt_history.prepare(db, scope, cut.state, jobs=self.jobs)
             if not attempts.changed:
                 self.paths = [*cut.paths, *attempt_history.paths(cut.state, self.jobs)]
                 return False
 
+        self.tried_anchor, self.tried_at = anchor, at
+        try:
+            return self._read(db, check, anchor, previous, at, cut)
+        finally:
+            if self.follow:
+                end = time.monotonic()
+                self.resume_at = end + min(15.0, max(1.0, 3 * (end - began)))
+
+    def _read(self, db, check, anchor, previous, at, cut):
+        scope = self.scope
         before = views.snapshot(db, scope)
-        after, jobs, deadline = _project(self.root, scope, cut, at)
+        after, jobs, deadline = _project(self.root, scope, cut, at, last=self.last)
         selection = self.jobs | jobs if self.started else None
         attempts = attempt_history.prepare(db, scope, cut.state, jobs=selection)
         if cut.stamp != self.tracker.probe().stamp or deadline is not None and time.time() >= deadline:
+            with db:
+                db.execute("BEGIN IMMEDIATE")
+                self.discarded = discards(db, scope) + 1
+                doc = dict(type="metadata", version=1, instance=anchor[0], discarded=self.discarded)
+                db.execute("INSERT OR REPLACE INTO metadata VALUES (?,?)", ("discards:" + scope, encoded(doc)))
             raise database.Error("inputs-moved")
         check()
         instance, line, last = anchor
@@ -105,6 +160,8 @@ class Session:
             views.replace(db, before, after)
             attempts.apply(db)
             db.execute("INSERT OR REPLACE INTO workspaces VALUES (?,?)", (scope + ":", header))
+            db.execute("DELETE FROM metadata WHERE key=?", ("discards:" + scope,))
+        self.discarded = 0
         self.jobs, self.deadline, self.started = jobs, deadline, True
         self.paths = [*cut.paths, *attempt_history.paths(cut.state, jobs)]
         return True
@@ -122,10 +179,14 @@ def _coverage(row, max_age, *, now):
 
 
 def summary(db, root, repo, cfg):
-    row = header(db, scope_of(root, repo))
+    scope = scope_of(root, repo)
+    row = header(db, scope)
+    count = discards(db, scope)
     if not row:
-        return None
+        return {"state": "local-unread", "discarded": count, **warning(count)} if count else None
     result = _coverage(row, cfg.max_age_seconds, now=time.time())
+    result.update(discarded=count)
+    result.update(warning(count))
     try:
         if not _bound(row, _anchor(db, repo)):
             result["state"] = "inputs-changed"

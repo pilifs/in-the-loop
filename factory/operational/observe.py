@@ -21,8 +21,6 @@ REASONS = frozenset("""
     setup-permit remote-runner storage missing-job dependency-held dependency-blocked source-permission
 """.split())
 
-_LAST = {}  # by checkout, the last commit of each open job's file. Only heads that moved are asked about again.
-
 
 def pipeline(root: Path):
     """Give the trusted pipeline its own read context. Never import code from the data checkout."""
@@ -40,7 +38,7 @@ def pipeline(root: Path):
         raise database.Error("local-unavailable") from None
 
 
-def read(root: Path, heads: tuple[str, ...], *, at: float, sides=None) -> dict:
+def read(root: Path, heads: tuple[str, ...], *, at: float, sides=None, last=None) -> dict:
     """Use the caller's pinned heads and clock. Never persist or print the returned private report."""
     try:
         jobs = pipeline(root)
@@ -48,7 +46,7 @@ def read(root: Path, heads: tuple[str, ...], *, at: float, sides=None) -> dict:
         if not heads or not all(re.fullmatch(OID, rev) for rev in (*heads, *sides)):
             raise database.Error("local-unavailable")
         when = datetime.fromtimestamp(at, timezone.utc)
-        observer = SimpleNamespace(sides=sides, origins={}, at=when, last=_LAST.setdefault(root, {}))
+        observer = SimpleNamespace(sides=sides, origins={}, at=when, last=last if last is not None else {})
         # Workload adapters refer to the calling module by name. Leave every other caller's module alone.
         sys.modules[jobs.__name__] = jobs
         try:

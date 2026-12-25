@@ -50,7 +50,6 @@ def _page(db, scope, job, state, start, limit):
 
 
 def _snapshot(db, scope, repo, policy, job, state, limit, after):
-    db.execute("BEGIN")
     saved = local.header(db, scope)
     if not saved:
         raise database.Error("local-unread")
@@ -110,6 +109,7 @@ def read(root, *, job=None, state=None, after=None, limit=25):
     if (type(limit) is not int or not 1 <= limit <= query.MAX_PAGE or state is not None and state not in views.OPEN
             or job is not None and (state is not None or not project._match(project.JOB, job))):
         return {"state": "bad-query"}
+    note = {}
     try:
         with local.checked():
             cfg = database.config(root)
@@ -117,6 +117,8 @@ def read(root, *, job=None, state=None, after=None, limit=25):
             with database.reader(cfg) as db:
                 repo = source.repository(root)
                 scope = local.scope_of(root, repo)
+                db.execute("BEGIN")
+                note = local.warning(local.discards(db, scope))
                 saved, result = _snapshot(db, scope, repo, policy, job, state, limit, after)
             if policy.restricted:
                 _restrict(policy, result, saved, job)
@@ -126,9 +128,9 @@ def read(root, *, job=None, state=None, after=None, limit=25):
             result["restricted"] = policy.restricted
             if disclosure.read(root).stamp != policy.stamp:
                 return {"state": "policy-changed"}
-            return {**result, **local._coverage(saved, cfg.max_age_seconds, now=time.time())}
+            return {**result, **note, **local._coverage(saved, cfg.max_age_seconds, now=time.time())}
     except database.Error as exc:
-        return {"state": str(exc)}
+        return {"state": str(exc), **note}
     except disclosure.Unavailable:
         return {"state": "policy-unavailable"}
     except (source.Unavailable, source.Gap):

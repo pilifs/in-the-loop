@@ -12,27 +12,27 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T20:50:56.625Z",
-  "ended": "2026-12-25T00:54:31.143Z",
-  "duration_seconds": 101015,
+  "ended": "2026-12-25T01:25:43.940Z",
+  "duration_seconds": 102887,
   "stats": {
-    "turns": 27,
-    "api_calls": 1346,
-    "tool_calls": 2182,
+    "turns": 28,
+    "api_calls": 1374,
+    "tool_calls": 2225,
     "tool_errors": 37,
     "compactions": 4,
     "peak_context_tokens": 550035,
     "usage": {
-      "input_tokens": 2163598,
-      "output_tokens": 409745,
-      "cache_read_input_tokens": 339716843,
+      "input_tokens": 2201581,
+      "output_tokens": 420912,
+      "cache_read_input_tokens": 351357864,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1086,
-    "Bash": 889,
-    "apply_patch": 69,
-    "followup_task": 60,
+    "exec": 1108,
+    "Bash": 904,
+    "apply_patch": 73,
+    "followup_task": 62,
     "send_message": 57,
     "spawn_agent": 9,
     "interrupt_agent": 4,
@@ -60,6 +60,7 @@
     "~/code/in-the-loop-factory-views/factory/operational/local.py",
     "~/code/in-the-loop-factory-views/factory/operational/local_views.py",
     "~/code/in-the-loop-factory-views/factory/operational/maintenance.py",
+    "~/code/in-the-loop-factory-views/factory/operational/observe.py",
     "~/code/in-the-loop-factory-views/factory/operational/open_jobs.py",
     "~/code/in-the-loop-factory-views/factory/operational/project.py",
     "~/code/in-the-loop-factory-views/factory/operational/query.py",
@@ -72,6 +73,7 @@
     "~/code/in-the-loop-factory-views/factory/operational/test_observe.py",
     "~/code/in-the-loop-factory-views/factory/operational/test_open_jobs.py",
     "~/code/in-the-loop-factory-views/factory/operational/test_store.py",
+    "~/code/in-the-loop-factory-views/factory/operational/test_throttle.py",
     "~/code/in-the-loop-factory-views/factory/operational/wake.py",
     "~/code/in-the-loop-factory-views/factory/run.py",
     "~/code/in-the-loop-factory-views/factory/services/job_cache.py",
@@ -175,24 +177,24 @@
     {
       "index": 4,
       "started": "2026-12-24T23:20:14.886Z",
-      "ended": "2026-12-25T00:54:31.143Z",
-      "turns": 3,
-      "api_calls": 342,
+      "ended": "2026-12-25T01:25:43.940Z",
+      "turns": 4,
+      "api_calls": 370,
       "usage": {
-        "input_tokens": 445671,
-        "output_tokens": 110400,
-        "cache_read_input_tokens": 82332609,
+        "input_tokens": 483654,
+        "output_tokens": 121567,
+        "cache_read_input_tokens": 93973630,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 400139
+      "peak_context_tokens": 435309
     }
   ],
   "log": {
-    "sha256": "bdb928785f1e5ec68e4f269dbf201f7c515af58bef312b9d3b3a6aee63fd2c8d",
-    "bytes": 14773434,
-    "lines": 10638,
+    "sha256": "63769f09bcc1706c98a784467c36b0450301dfe5a12bee39f7a2033a38184759",
+    "bytes": 15116887,
+    "lines": 10856,
     "gzip_bytes": null,
-    "cutId": "afbb51503a36095f2dd9f83d43d2b1863ac0080676b04f368e5910e469e42349",
+    "cutId": "50395cb4d83a1b3a62913ab0093840a4732e17443da0170c735bd363bd87a88d",
     "generation": 1,
     "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f"
   },
@@ -389,6 +391,14 @@
       "summary": "Observe open jobs, claims and retained attempts by checkout",
       "body": "Opt into local readings on ingest. Reuse the lifecycle view with pinned heads and a frozen clock, and check inputs around each observation. Retain typed reasons, claims, dependencies and collection windows separately from attempt history. Compare against a fresh view without changing scheduling or the live Factory briefing.\n\nUse one SQLite transaction for changed documents from each observation. Preserve the previous cut on unstable inputs, isolate checkout data and check disclosure again before output. A rebuild clears observations for a new reading.\n\nAt an equal cut all 96 open jobs matched Factory in queue order, state, source, receipt head and reason. The quick run passed 180 targets and 164 replays. The operator owns slow testing.",
       "log_sha256": "bdb928785f1e5ec68e4f269dbf201f7c515af58bef312b9d3b3a6aee63fd2c8d"
+    },
+    {
+      "change_id": "qsxvtvmntrsswtozutkynnrtqtsnywyv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Throttle local job observations and warn on repeated discards",
+      "body": "Space full follower readings by three times their duration, bounded to one to fifteen seconds. Continue ledger ingestion and recheck on a new line, catalog change or collection deadline. Record consecutive discarded observations and warn until the next stable reading.\n\nKeep immutable history lookups inside the follower session so an independent comparison asks Git again. Preserve unknown dependencies on malformed jobs. Quick verification across the review and this change passed 177 targets and 164 replays. Slow tests remain with the operator.",
+      "log_sha256": "63769f09bcc1706c98a784467c36b0450301dfe5a12bee39f7a2033a38184759"
     }
   ],
   "logs": {
@@ -578,6 +588,15 @@
       "lines": 10638,
       "gzip_bytes": null,
       "cutId": "afbb51503a36095f2dd9f83d43d2b1863ac0080676b04f368e5910e469e42349",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
+    "63769f09bcc1706c98a784467c36b0450301dfe5a12bee39f7a2033a38184759": {
+      "url": null,
+      "bytes": 15116887,
+      "lines": 10856,
+      "gzip_bytes": null,
+      "cutId": "50395cb4d83a1b3a62913ab0093840a4732e17443da0170c735bd363bd87a88d",
       "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
       "generation": 1
     }

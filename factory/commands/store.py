@@ -27,6 +27,15 @@ def _record_lines(record):
 
 
 def answer(data):
+    response = _answer(data)
+    info = data.get("local") or data
+    if info.get("warning") == "repeated-discards":
+        response.lines.insert(0, f"Warning · inputs changed during {info['discarded']} consecutive local readings. "
+                                 "The follower could not save a new observation.")
+    return response
+
+
+def _answer(data):
     state = data["state"]
     if "observed_at" in data:
         from . import open_jobs
@@ -70,7 +79,8 @@ def answer(data):
     if data.get("catalog") == "rebuild-required":
         lines.append("Use store rebuild to include canonical jobs and receipts.")
     if observed := data.get("local"):
-        lines.append(f"Local jobs · {observed['state']} · {observed['age_seconds']:g} s old · store open")
+        age = f" · {observed['age_seconds']:g} s old" if "age_seconds" in observed else ""
+        lines.append(f"Local jobs · {observed['state']}{age} · store open")
     if stats := data.get("catalog_counts"):
         lines.append(f"Canonical records · {stats['jobs']} jobs, {stats['results']} receipts, {stats['dependencies']} dependencies")
         lines.append(f"{stats['missing_jobs']} receipts without jobs, {stats['mismatches']} mismatches, "
@@ -126,6 +136,7 @@ def ingest(*, follow=False, local=False):
     """Catch up to the writer ledger. Use --follow to keep ingesting from the integrated checkout.
 
     --local also observes this checkout's queue, attempts, claims and runner. Use store open to read it.
+    The follower spaces out full local readings and warns after three consecutive discarded readings.
     One foreground process owns ingestion at a time. Restart a follower when its code changes."""
     from ..operational import follow as stream
     return map(answer, stream.ingest(ROOT, follow=follow, local=local))

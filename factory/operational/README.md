@@ -116,6 +116,11 @@ to read the retained records and observe the queue again. A transient transition
 
 The follower watches relevant checkout files, runner state, Git and jj changes. It checks live process identity
 and rechecks inputs on a liveness deadline. An unchanged check skips the lifecycle calculation and database writes.
+After a full local reading the follower pauses local work for three times its duration, at least one second
+and at most 15 seconds. This also applies to discarded readings. A new writer line, catalog position or
+due collection window can trigger an earlier reading. Ledger ingestion and explicit one-shot reads stay independent.
+Three consecutive readings discarded because inputs moved produce a warning on the follower, `store status`
+and `store open`, even before the first usable observation. The next successful reading clears the warning.
 Relevant changes recompute the lifecycle across jobs, including dependents and superseding jobs, and commit
 changed documents together. This can take seconds on a busy checkout. When watches are unavailable, file
 metadata checks take more work. Readiness invalidation tracks receipts and storage metadata. After manually

@@ -20,13 +20,14 @@ def ingest(root, *, follow=False, local=False):
         path, repo = source.path(root), source.repository(root)
         if local:
             from . import local_inputs
-            from .local import Session
+            from .local import Session, warning
         monitor = local_inputs.Tracker(root) if local else nullcontext()
         with database.writer(cfg, code.revision if code else "local", follow) as db, monitor as tracker:
-            session = Session(root, repo, tracker) if local else None
+            session = Session(root, repo, tracker, follow=follow) if local else None
             first, retries, woken, problem = True, 0, False, None
             while True:
-                if follow and session:
+                paused = session and session.remaining() > 0
+                if follow and session and not paused:
                     try:
                         paths = session.paths or local_inputs.watch(root)
                     except database.Error:
@@ -43,16 +44,18 @@ def ingest(root, *, follow=False, local=False):
                         project.catch_up(db, root, repo, check=check)
                         if session:
                             try:
-                                session.refresh(db, check=check)
-                                if problem:
+                                refreshed = session.refresh(db, check=check)
+                                if refreshed is not None and problem:
                                     first, problem = True, None
                             except database.Error as error:
                                 # Local observations can be unavailable while the ledger still advances.
                                 if not follow or str(error) == "restart-required":
                                     raise
-                                if problem != str(error):
-                                    problem = str(error)
-                                    yield {"state": problem}
+                                note = warning(session.discarded)
+                                key = (str(error), bool(note))
+                                if problem != key:
+                                    problem = key
+                                    yield {"state": str(error), **note}
                     except (project.Moved, source.Unavailable):
                         if retries >= 3:
                             raise database.Error("source-busy") from None
@@ -67,12 +70,16 @@ def ingest(root, *, follow=False, local=False):
                     if first and not problem:
                         yield query.read(root)
                         first = False
-                    if session and not problem and paths != session.paths:
+                    if session and (paused != bool(session.remaining()) or
+                                    not paused and not problem and paths != session.paths):
                         # Discoveries such as a new spool or attempt need a watch before we can sleep.
+                        # During a pause only the ledger should wake us. Check all local inputs when due.
                         continue
                     # An early WAL write can signal before COMMIT. Check once more after it settles.
                     interval = 0.2 if woken else wake.LIVENESS
-                    if problem:
+                    if session and session.remaining():
+                        interval = session.wait_time(wake.LIVENESS)
+                    elif problem:
                         interval = min(1.0, interval)
                     elif session:
                         interval = session.wait_time(interval)
