@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:55:45.394Z",
-  "ended": "2026-12-25T17:02:57.255Z",
-  "duration_seconds": 205632,
+  "ended": "2026-12-25T17:30:13.645Z",
+  "duration_seconds": 207268,
   "stats": {
-    "turns": 52,
-    "api_calls": 1216,
-    "tool_calls": 1715,
+    "turns": 53,
+    "api_calls": 1232,
+    "tool_calls": 1738,
     "tool_errors": 16,
     "compactions": 13,
     "peak_context_tokens": 566512,
     "usage": {
-      "input_tokens": 2552,
-      "output_tokens": 2172469,
-      "cache_read_input_tokens": 403812076,
-      "cache_creation_input_tokens": 7065937
+      "input_tokens": 2586,
+      "output_tokens": 2198761,
+      "cache_read_input_tokens": 408530302,
+      "cache_creation_input_tokens": 7153684
     }
   },
   "tools": {
-    "Bash": 1643,
+    "Bash": 1666,
     "SendMessage": 17,
     "Agent": 14,
     "Write": 12,
@@ -239,24 +239,24 @@
     {
       "index": 13,
       "started": "2026-12-25T15:07:47.374Z",
-      "ended": "2026-12-25T17:02:57.255Z",
-      "turns": 4,
-      "api_calls": 53,
+      "ended": "2026-12-25T17:30:13.645Z",
+      "turns": 5,
+      "api_calls": 69,
       "usage": {
-        "input_tokens": 112,
-        "output_tokens": 72412,
-        "cache_read_input_tokens": 8171776,
-        "cache_creation_input_tokens": 220892
+        "input_tokens": 146,
+        "output_tokens": 98704,
+        "cache_read_input_tokens": 12890002,
+        "cache_creation_input_tokens": 308639
       },
-      "peak_context_tokens": 242443
+      "peak_context_tokens": 330190
     }
   ],
   "log": {
-    "sha256": "288c1810c16886899d46198b3dc3dad895a50186e3def48f6d524c3384782f2a",
-    "bytes": 16235601,
-    "lines": 13509,
+    "sha256": "fa37b0856749b45185620f0d399a465dbeaf659f77e5891f30b255391c426078",
+    "bytes": 16488353,
+    "lines": 13682,
     "gzip_bytes": null,
-    "cutId": "43fe61a9c45f8716a8a5d6decb42e93563bdebb1213763d1ca1b8aed45836bfd",
+    "cutId": "071dcdabbcbbe2c37314a25abafdaac044dfb00e8459ed4d9581df12eb9d3d38",
     "generation": 1,
     "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420"
   },
@@ -1508,6 +1508,14 @@
       "summary": "Job results · 1 passed",
       "body": "Outputs applied for 0 of the 1 job(s); 1 declared or produced none. 20261225-170400-compare-stateful-i-o-proofs-with-jvm-wit-a1aaf3b1eff6: passed: 6 passed step(s) in 6m04s, peak 3.3 GiB (estimated 6m00s, 6.0 GiB); signals: cargo:tests×1 Collected by the shared verification keeper.",
       "log_sha256": "288c1810c16886899d46198b3dc3dad895a50186e3def48f6d524c3384782f2a"
+    },
+    {
+      "change_id": "vxvproqtxkvukuunvqoooxplwwplswyn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep every test the runner starts away from the live agy client",
+      "body": "The test runner puts a failing guard for a live client first on each test's PATH. There was one for claude and codex, none for agy, although agy is admitted for live work. A program named by AGENT_CLIENT_CODEX or AGENT_CLIENT_AGY on the machine went around the guards, and the Rust tests that measure starts had none. No live start was seen.\n\nagy now has the same guard. An inherited program is emptied, which the clients' code treats as unset, and a test's own stand-in still works. Tiers, measure, watch and python FILE all take this from one function. The guards no longer repeat the arguments, which can hold a prompt, and need no other program on PATH. A test fails when a client is admitted without a guard.\n\nThe new tests fail against the earlier runner. In one quick run the guards recorded who reached them: only their own test. 1,831 quick tests and 192 replays passed. No slower tests ran. Details are in llm-dlc/loops/dlc-04-offline-tests-results.md.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "fa37b0856749b45185620f0d399a465dbeaf659f77e5891f30b255391c426078"
     }
   ],
   "logs": {
@@ -2534,6 +2542,15 @@
       "lines": 13509,
       "gzip_bytes": null,
       "cutId": "43fe61a9c45f8716a8a5d6decb42e93563bdebb1213763d1ca1b8aed45836bfd",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "fa37b0856749b45185620f0d399a465dbeaf659f77e5891f30b255391c426078": {
+      "url": null,
+      "bytes": 16488353,
+      "lines": 13682,
+      "gzip_bytes": null,
+      "cutId": "071dcdabbcbbe2c37314a25abafdaac044dfb00e8459ed4d9581df12eb9d3d38",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     }

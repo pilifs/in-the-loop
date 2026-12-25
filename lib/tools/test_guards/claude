@@ -1,8 +1,14 @@
 #!/bin/sh
-# A guard, first on the PATH of every test the runner starts (lib/tools/test_costs.py, tests_own): a test that
+# A guard, first on the PATH of every test the runner starts (lib/tools/test_costs.py, off_live_clients): a test that
 # reaches this machine's own client fails here, with the reason, where it used to start the real one with the
 # user's login (until 2026-12-04 a test of `single_run.py generate` asked the real Codex to render its prompt,
-# which wrote into ~/.codex and fetched from the network).
-name=$(basename "$0")
-echo "$name: a test reached this machine's real $name client (arguments: $*). For Codex, set AGENT_CLIENT_CODEX=factory/clients/codex_standin.py in the test. For Claude Code, put a stand-in first on PATH. This guard is lib/tools/test_guards/$name" >&2
+# which wrote into ~/.codex and fetched from the network). The arguments can hold a prompt, so they are not repeated.
+# One text for every client, and no other program: PATH can hold the guards alone.
+name=${0##*/}
+case $name in
+  codex) use="set AGENT_CLIENT_CODEX=factory/clients/codex_standin.py in the test" ;;
+  agy) use="set AGENT_CLIENT_AGY=factory/clients/agy_standin.py in the test" ;;
+  *) use="put a stand-in of the test's own first on its PATH" ;;
+esac
+echo "$name: a test reached this machine's real $name client. To go on, $use. This guard is lib/tools/test_guards/$name" >&2
 exit 97

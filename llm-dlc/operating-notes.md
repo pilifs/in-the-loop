@@ -1206,9 +1206,9 @@ real repository's reads it as it is). A shell that runs test files by hand with 
 then commit: `sync.py commit` from it is refused the same way, part of the way through (the change is described
 and not yet closed; the same command from a clean shell finishes it, as happened on 2026-12-04). The runner also gives every test a
 state folder and a Codex folder of the run's own (`XDG_STATE_HOME`, `CODEX_HOME`) and puts
-`lib/tools/test_guards/` first on `PATH`, where `claude` and `codex` fail with the reason: a test that needs a
-client names its stand-in (`AGENT_CLIENT_CODEX=factory/clients/codex_standin.py`, a script of its own for Claude
-Code). To see what a test run leaves where a commit looks, run
+`lib/tools/test_guards/` first on `PATH`, where `claude`, `codex` and `agy` fail with the reason: a test that needs a
+client names its stand-in (`AGENT_CLIENT_CODEX=factory/clients/codex_standin.py`, `AGENT_CLIENT_AGY=factory/clients/agy_standin.py`,
+a script of its own for Claude Code). Such a name inherited from the machine is emptied. To see what a test run leaves where a commit looks, run
 `python3 lib/tools/tests_leave_nothing.py` when nobody commits in the checkout (`--all` for every Python test
 file): it exits 0 only when no trace file, transcript or sync cache of the checkout differs afterwards, and
 names each one that does with the session the next commit would sync again.

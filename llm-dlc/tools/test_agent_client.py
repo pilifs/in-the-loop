@@ -43,6 +43,11 @@ def price_of(path, prices=None):
 
 
 class Resolving(unittest.TestCase):
+    def test_the_test_runner_guards_every_client_that_can_be_started_live(self):
+        # lib/tools/test_costs.py puts these first on each test's PATH. A guard's name also empties AGENT_CLIENT_NAME there.
+        guards = {p.name for p in (TOOLS.parents[1] / "lib/tools/test_guards").iterdir() if os.access(p, os.X_OK)}
+        self.assertEqual(set(agent_client.CLIENTS) - guards, set(), "give the new client a guard, a copy of the others")
+
     """Which model a client runs for the model a brief names."""
 
     def test_the_operators_equivalences_give_codex_its_model_and_claude_keeps_its_own(self):
