@@ -713,8 +713,13 @@ that does not yet hold are named in the bullets below, each as an exception.
   trace manifests alone, under the message given). A path that had a change the commit does not hold also exits 1.
   That happens for one reason: the change is made on top of a merge in progress whose other side changed the same
   part of the file, so it cannot stand on the line alone. It stays uncommitted, and is committed after the merge.
-  The same goes for a conflict that you settled in the merge. If the other side changed another part of the file, the
-  commit has your change without theirs. A named file with an unresolved conflict is refused, and no commit is made.
+  The same goes for a conflict that you settled in the merge, and for both ends of a file that you moved, when the
+  other side added or changed it. Then neither end is in the commit, and both are committed with the merge. Name both
+  ends of a move: with only one, both stay out too. A copy is a new file like any other: it is committed, with the
+  other side's text in it. If you delete its original later, that is a change of its own, which waits for the merge
+  too. `jj status` doesn't show such a deletion, the command does. If the other side changed another part of the file,
+  the commit has your change without theirs. A named file with an unresolved conflict is refused, and no commit is
+  made.
 - **To commit a merge of your own, leave out `--only`.** With it, the commit goes on the merge's first parent and the
   other side stays out. The command says so. Until 24 December 2026 it didn't in a private workspace, and one commit
   that was meant as a merge had a single parent.
