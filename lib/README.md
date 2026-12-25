@@ -1771,7 +1771,7 @@ A change reaches a Python test file in one of these ways:
 The checks for area imports, queue and credential ownership, and workflow replays run in full with every change
 ([quick_tests.py](tools/quick_tests.py)). Of the other tests only
 the quick tests run without `--slow`. A test is quick when it took at most 0.2 seconds in one of its last three runs here,
-its share of its class's set-up included. A test without a time also runs, and so does one whose own text changed.
+its share of its class's set-up included. A test that hasn't run three times yet also runs, and so does one whose own text changed.
 
 A long test file is divided, so that the others don't wait for it: if it takes more than its fair share of the run (the time of
 all files by the number of processes, and at least 10 seconds), groups of its tests run side by side, each in a process of its

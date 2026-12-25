@@ -38,10 +38,11 @@ class QuickTests(unittest.TestCase):
         return {label: env.get("ITL_TESTS_LEFT_OUT", "").split() for label, _, env, _ in kept}, left
 
     def test_slow_tests_wait_and_a_file_that_has_no_others_is_not_started(self):
-        kept, left = self.only({"tools/test_some.py": {"T.test_a": [0.1], "T.test_b": [3.0, 0.9]}, "tools/test_slow.py": {"T.test_c": [2.0]},
-                                "tools/test_busy.py": {"T.test_d": [0.05, 4.0]}, "llm-dlc/tools/test_architecture.py": {"T.test_e": [1.7]},
-                                "factory/test_borders.py": {"T.test_f": [0.3]}})
+        kept, left = self.only({"tools/test_some.py": {"T.test_a": [0.1], "T.test_b": [3.0, 0.9, 0.8]}, "tools/test_slow.py": {"T.test_c": [2.0] * 3},
+                                "tools/test_busy.py": {"T.test_d": [0.05, 4.0, 4.0]}, "llm-dlc/tools/test_architecture.py": {"T.test_e": [1.7] * 3},
+                                "tools/test_twice.py": {"T.test_g": [9.0, 9.0]}, "factory/test_borders.py": {"T.test_f": [0.3] * 3}})
         self.assertEqual(kept, {"cargo test": [], "tools/test_some.py": ["T.test_b"], "tools/test_busy.py": [],  # it was quick once: the computer was busy
+                                "tools/test_twice.py": [],  # the third time decides
                                 "tools/test_new.py": [], "llm-dlc/tools/test_architecture.py": [], "factory/test_borders.py": []})
         self.assertEqual(left, 2)
         cache = self.root / "times.json"
@@ -54,7 +55,7 @@ class QuickTests(unittest.TestCase):
         (self.root / "tools").mkdir()
         (self.root / "tools/test_it.py").write_text(PARENT.replace("test_edited(self):\n        check(1)", "test_edited(self):\n        check(2)")
                                                     .replace("test_same(self):", "test_same(self):  # a comment"))
-        slow = {"tools/test_it.py": {"T.test_same": [5.0], "T.test_edited": [5.0]}}
+        slow = {"tools/test_it.py": {"T.test_same": [5.0] * 3, "T.test_edited": [5.0] * 3}}
         self.assertEqual(self.only(slow, ["tools/test_it.py"])[0]["tools/test_it.py"], ["T.test_same"])
         (self.root / "tools/test_it.py").write_text("class T:\n    def test_same(self:")
         self.assertEqual(self.only(slow, ["tools/test_it.py"])[0]["tools/test_it.py"], [])  # it fails, and says so

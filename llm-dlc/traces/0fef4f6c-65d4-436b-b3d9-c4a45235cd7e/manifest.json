@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2026-12-25T23:02:03.007Z",
-  "duration_seconds": 227117,
+  "ended": "2026-12-25T23:04:05.409Z",
+  "duration_seconds": 227239,
   "stats": {
     "turns": 81,
-    "api_calls": 1414,
-    "tool_calls": 1928,
+    "api_calls": 1417,
+    "tool_calls": 1931,
     "tool_errors": 30,
     "compactions": 13,
     "peak_context_tokens": 567004,
     "usage": {
-      "input_tokens": 2980,
-      "output_tokens": 2202287,
-      "cache_read_input_tokens": 455101949,
-      "cache_creation_input_tokens": 7703302
+      "input_tokens": 2986,
+      "output_tokens": 2205652,
+      "cache_read_input_tokens": 456691503,
+      "cache_creation_input_tokens": 7710324
     }
   },
   "tools": {
-    "Bash": 1886,
+    "Bash": 1889,
     "TaskStop": 14,
     "ToolSearch": 10,
     "Read": 4,
@@ -231,24 +231,24 @@
     {
       "index": 13,
       "started": "2026-12-25T20:48:25.532Z",
-      "ended": "2026-12-25T23:02:03.007Z",
+      "ended": "2026-12-25T23:04:05.409Z",
       "turns": 5,
-      "api_calls": 88,
+      "api_calls": 91,
       "usage": {
-        "input_tokens": 184,
-        "output_tokens": 146947,
-        "cache_read_input_tokens": 27900173,
-        "cache_creation_input_tokens": 505352
+        "input_tokens": 190,
+        "output_tokens": 150312,
+        "cache_read_input_tokens": 29489727,
+        "cache_creation_input_tokens": 512374
       },
-      "peak_context_tokens": 526903
+      "peak_context_tokens": 533925
     }
   ],
   "log": {
-    "sha256": "40deb49e1e6690e6966b29f4b588aa69d47cc45cb51661286fd68eefc010b347",
-    "bytes": 16777516,
-    "lines": 15241,
+    "sha256": "3005ad0e2f22446ecd276b5894f1eee78a2c5379e6775b783c56f3cc2217ed0d",
+    "bytes": 16797105,
+    "lines": 15264,
     "gzip_bytes": null,
-    "cutId": "ec5d6e8f053ad65d1a6dff0b21591e4cb017804555e66bdda319dea5cf48285b",
+    "cutId": "0e3873df5170042ae3b780f0470a3ed27a46a9d83e1e98a9e55bf2daa4be2ec6",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -1357,6 +1357,14 @@
       "summary": "Start a named test file for a test that isn't registered",
       "body": "A finding of la-r's review. If all registered tests of a named file were slow, the file wasn't started, although it held a brand-new test. The tests in the source now count too. A file that can't be parsed is started, so its error shows.\n\nTested with made-up files. The quick tests that this reaches pass, and so does the Rust lint of the test tiers.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "40deb49e1e6690e6966b29f4b588aa69d47cc45cb51661286fd68eefc010b347"
+    },
+    {
+      "change_id": "kplrkvxpyotrryvrzpzrzwqlmvsysmmn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Leave a test out of the quick run only after three times",
+      "body": "The quick run left a test out if its least time on this machine was over 0.2 seconds, also with a single time. Whoever is left out gets no new time, so one run on a busy machine shut a test out for good. It now takes three times.\n\n146 tests had one or two slow times on this machine. The first check with the new rule ran 110 of them, and 15 turned out to be quick. The next few quick runs take longer until the others have their third time.\n\nThe quick tests that this reaches pass, and so do the replays.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "3005ad0e2f22446ecd276b5894f1eee78a2c5379e6775b783c56f3cc2217ed0d"
     }
   ],
   "logs": {
@@ -2473,6 +2481,15 @@
       "lines": 15241,
       "gzip_bytes": null,
       "cutId": "ec5d6e8f053ad65d1a6dff0b21591e4cb017804555e66bdda319dea5cf48285b",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "3005ad0e2f22446ecd276b5894f1eee78a2c5379e6775b783c56f3cc2217ed0d": {
+      "url": null,
+      "bytes": 16797105,
+      "lines": 15264,
+      "gzip_bytes": null,
+      "cutId": "0e3873df5170042ae3b780f0470a3ed27a46a9d83e1e98a9e55bf2daa4be2ec6",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }

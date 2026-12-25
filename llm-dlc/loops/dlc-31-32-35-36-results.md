@@ -48,3 +48,18 @@ commands and asks for `--whole`.
 - A promotion doesn't pass it. It can start the runner of an older commit, which doesn't know the option. The runner recognizes the promotion by the
   `ITL_TEST_CONTEXT` that it has always set.
 - `run --tier unit` doesn't ask. It leaves out the tests that start other programs, but it also has unit tests over 0.2 seconds.
+
+## A test counts as slow only after three times (task 6)
+
+The quick run leaves a test out if its least time on this machine is over 0.2 seconds. Whoever is left out gets no new time. So one first run on a
+busy machine, or one that had to compile something once, was enough to shut a test out for good. It now takes three times.
+
+| Known times of a made-up test, in seconds | Before | After |
+| --- | --- | --- |
+| 0.5 | left out | runs |
+| 0.5, 0.6 | left out | runs |
+| 0.5, 0.6, 0.7 | left out | left out |
+| 0.5, 0.1, 0.7 | runs | runs |
+
+On this machine 146 tests had one or two times, all over the limit. The first check with the new rule ran 110 of them and took 45 seconds
+instead of 10. 15 turned out to be quick, and 29 had their third time and were out again. The others go through the same in the next runs.
