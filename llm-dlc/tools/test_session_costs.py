@@ -5,6 +5,7 @@ Every event and transcript here is made up, and nothing outside a temporary fold
 from __future__ import annotations
 
 import io
+import itertools
 import json
 import os
 import tempfile
@@ -130,6 +131,29 @@ class WhatATurnCost(unittest.TestCase):
         second = costs.account(self.root, result(4.0, n=2), run_dir=run, kind="cycle", cycle=1)
         self.assertEqual((second["turnUsd"], second["sessionUsd"]), (0.0, 4.0))
         self.assertEqual(costs.spent(run)["usd"], 4.0)
+
+    def test_a_line_that_was_cut_off_costs_no_other_turn_its_row(self):
+        """What a crash leaves of a row stays as it is, and the next turn's row is on record at once, in both files."""
+        left = {"a cut-off row": lambda data: data + b'{"schema": "turn-cost/v1", "turnUsd": 1',
+                "a whole row without its line break": lambda data: data.removesuffix(b"\n"), "a clean end": bytes}
+        for n, (what, where) in enumerate(itertools.product(left, ("ledger", "journal", "both"))):
+            session, run = f"{n:08d}-2222-4333-8444-555555555555", self.run_dir(f"run-{n}")
+            files = {"ledger": costs.ledger_path(self.root, session), "journal": costs.journal_path(run)}
+            turn = lambda i, total: costs.account(self.root, result(total, session, i), run_dir=run, fresh=i == 1)["turnUsd"]
+            rows = lambda: [[row["turnUsd"] for row in costs.rows_of(path)] for path in files.values()]
+            for path in files.values():
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.touch()  # an empty file has no row, and no line to end
+            with self.subTest(what, where=where):
+                self.assertEqual(turn(1, 1.0), 1.0)
+                for file, path in files.items():
+                    if where in (file, "both"):
+                        path.write_bytes(left[what](path.read_bytes()))
+                before = [path.read_bytes() for path in files.values()]
+                self.assertEqual((turn(2, 3.0), rows(), costs.spent(run)["usd"]), (2.0, [[1.0, 2.0]] * 2, 3.0))
+                self.assertTrue(all(path.read_bytes().startswith(old) for path, old in zip(files.values(), before)))
+                self.assertEqual((turn(1, 1.0), turn(2, 3.0), rows()), (1.0, 2.0, [[1.0, 2.0]] * 2), "each is on record already")
+                self.assertEqual((turn(3, 6.0), costs.spent(run)["usd"]), (3.0, 6.0), "counted from the turn before it")
 
     def test_unknown_stays_unknown_and_is_counted_as_a_turn(self):
         run = self.run_dir("quiet")

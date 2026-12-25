@@ -245,7 +245,7 @@ class locked:
 
     def __enter__(self):
         self.path.parent.mkdir(parents=True, exist_ok=True)
-        self.handle = open(self.path, "a+")
+        self.handle = open(self.path, "a+b")
         fcntl.flock(self.handle, fcntl.LOCK_EX)
         return self.handle
 
@@ -254,14 +254,24 @@ class locked:
         self.handle.close()
 
 
+def write_row(handle, row: dict) -> None:
+    """Add a row to a locked file of rows. What a crash has cut off there stays as it is, and the row gets a line of its own."""
+    line = json.dumps(row, sort_keys=True).encode() + b"\n"
+    if handle.seek(0, os.SEEK_END):
+        handle.seek(-1, os.SEEK_END)
+        if handle.read(1) != b"\n":
+            line = b"\n" + line
+    handle.write(line)
+    handle.flush()
+
+
 def append(path: Path, row: dict) -> dict:
     """Add a row to a file of rows unless one with its key is there; the row the file then holds."""
     with locked(path) as handle:
         for old in rows_of(path):
             if old.get("key") == row["key"]:
                 return old
-        handle.write(json.dumps(row, sort_keys=True) + "\n")
-        handle.flush()
+        write_row(handle, row)
     return row
 
 
@@ -292,8 +302,7 @@ def account(root: str | Path, event: dict, *, run_dir: str | Path | None = None,
             row = next((r for r in rows if r.get("key") == key), None)
             if row is None:
                 row = {**extra, **reckon(event, rows, root=root, client=client, seen=seen, fresh=fresh)}
-                handle.write(json.dumps(row, sort_keys=True) + "\n")
-                handle.flush()
+                write_row(handle, row)
     if run_dir:
         # The run's own copy says which run and which of its turns, whoever recorded the session's row first.
         append(journal_path(run_dir), {**row, **{k: extra[k] for k in ("run", "kind", "cycle") if k in extra}})

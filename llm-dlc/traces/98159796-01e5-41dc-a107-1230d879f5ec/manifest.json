@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2026-12-25T19:42:35.069Z",
-  "duration_seconds": 342172,
+  "ended": "2026-12-25T19:44:38.361Z",
+  "duration_seconds": 342295,
   "stats": {
     "turns": 118,
-    "api_calls": 3088,
-    "tool_calls": 4917,
+    "api_calls": 3094,
+    "tool_calls": 4924,
     "tool_errors": 68,
     "compactions": 43,
     "peak_context_tokens": 566885,
     "usage": {
-      "input_tokens": 6380,
-      "output_tokens": 7120020,
-      "cache_read_input_tokens": 1045774383,
-      "cache_creation_input_tokens": 21750037
+      "input_tokens": 6392,
+      "output_tokens": 7130135,
+      "cache_read_input_tokens": 1048114917,
+      "cache_creation_input_tokens": 21763989
     }
   },
   "tools": {
-    "Bash": 4763,
+    "Bash": 4770,
     "Write": 37,
     "Read": 31,
     "ToolSearch": 23,
@@ -684,24 +684,24 @@
     {
       "index": 43,
       "started": "2026-12-25T19:21:48.534Z",
-      "ended": "2026-12-25T19:42:35.069Z",
+      "ended": "2026-12-25T19:44:38.361Z",
       "turns": 1,
-      "api_calls": 40,
+      "api_calls": 46,
       "usage": {
-        "input_tokens": 82,
-        "output_tokens": 106146,
-        "cache_read_input_tokens": 9974544,
-        "cache_creation_input_tokens": 363709
+        "input_tokens": 94,
+        "output_tokens": 116261,
+        "cache_read_input_tokens": 12315078,
+        "cache_creation_input_tokens": 377661
       },
-      "peak_context_tokens": 385260
+      "peak_context_tokens": 399212
     }
   ],
   "log": {
-    "sha256": "ebd6bdb41287bc537097e6023e4c3b69c1dfb2aae90784bef3b4cb6e21e04e49",
-    "bytes": 45662650,
-    "lines": 37960,
+    "sha256": "272fab798e8d54d5a001a3e82ae78583a947dcc86e9fb7934434cf57b2ca0754",
+    "bytes": 45705476,
+    "lines": 38012,
     "gzip_bytes": null,
-    "cutId": "fab9a008f344986971a20ab77c3d01b19605a3c6fae2a7c8a9f468a984f13bee",
+    "cutId": "27c5b630492ec8c635d42a494318ba2d413d80e6f18579bfc6b8d0663971b33e",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -2748,6 +2748,14 @@
       "summary": "Never write over a run's state that can't be read",
       "body": "A run's watch.json that was cut off counted as an empty one, and the next small update replaced it: the run's session, its starts and its base were gone. Whoever writes the state now reads it strictly, under the lock that was there before. Only a missing file starts empty. Anything else that isn't a JSON object is refused, every byte stays, and the refusal names the file and says to tell the user. Whoever only looks still reads as before.\n\nAn error does more harm in some places than in others. A start is refused before it reserves anything, and the loop is started inside the same locked step that puts it on record. The end of a loop is told even if the state can't take it: the event is written, the writer gets the end of the leg, and `wait` answers `ended` with the problem instead of the state. A copy of the scratch allocates no store that nobody has on record. `stop` no longer says that a run isn't under way when nobody can tell.\n\nIn a made-up run with real processes, the state was cut off during a turn. Before, `wait` said that there is no such run, `stop` that it is not under way, the file was overwritten and `wait` crashed on the end. Now both name the file, it keeps its bytes and the end is told. With a made-up writer, `stop` settles the dead leg, and once the file is restored the run goes on as its second leg. Tests that take over 0.2 seconds haven't run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "ebd6bdb41287bc537097e6023e4c3b69c1dfb2aae90784bef3b4cb6e21e04e49"
+    },
+    {
+      "change_id": "voqkrqmqyyqtpwoxqnwztqonknuzxlsv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep the cost of a turn that follows a cut-off row",
+      "body": "A crash can cut off a row in the cost record of a session or a run. The next turn's row was then joined to the damaged line and lost with it. Two turns of $1 and $2 added up to $1, and in the session's record the turn after that was charged for both. Both files now share one small append: if the file doesn't end with a line break, it writes one first. What the crash left stays as it is, and a whole last row without its line break stays a valid row.\n\nEight processes recorded 480 turns of one session, and every fifth time a writer left a cut-off row behind. Before, 77 rows were missing in the session's file and 88 in the run's. Now none is. Tests that take over 0.2 seconds haven't run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "272fab798e8d54d5a001a3e82ae78583a947dcc86e9fb7934434cf57b2ca0754"
     }
   ],
   "logs": {
@@ -4233,6 +4241,15 @@
       "lines": 37960,
       "gzip_bytes": null,
       "cutId": "fab9a008f344986971a20ab77c3d01b19605a3c6fae2a7c8a9f468a984f13bee",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "272fab798e8d54d5a001a3e82ae78583a947dcc86e9fb7934434cf57b2ca0754": {
+      "url": null,
+      "bytes": 45705476,
+      "lines": 38012,
+      "gzip_bytes": null,
+      "cutId": "27c5b630492ec8c635d42a494318ba2d413d80e6f18579bfc6b8d0663971b33e",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }
