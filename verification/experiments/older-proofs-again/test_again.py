@@ -231,6 +231,25 @@ class Compare(unittest.TestCase):
                     with self.assertRaises(SystemExit):
                         again.single(other)
 
+    def test_the_queue_is_counted_by_what_each_rows_job_waits_for(self):
+        def batch(name, rows):
+            return lambda created: {"batch": name, "rows": [{"row": r} for r in rows]}
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            def put(path, document):
+                (root / path).parent.mkdir(parents=True, exist_ok=True)
+                (root / path).write_text(json.dumps(document))
+            put("verification/batches/a.json", {"rows": {"1": {"current": "j1"}, "2": {"current": "j2"}, "3": {"current": "j3"}, "4": {"current": "gone"}}})
+            put("verification/jobs/2026/12/26/j1.json", {"source": {"revision": REVISION}, "links": {}})
+            put("verification/jobs/2026/12/23/j2.json", {"links": {"afterBriefs": ["p"]}})
+            put("verification/jobs/2026/12/26/j3.json", {"source": {"revision": "f" * 40}, "links": {}})
+            with (patch.object(again, "ROOT", root), patch.object(again, "manifest", batch("a", "12345")), patch.object(again, "beside", batch("b", "1")),
+                  patch.object(again, "layout", batch("c", []))):
+                self.assertEqual(again.queued(REVISION), [f"a: 5 rows, 4 in the queue; 1 on {REVISION[:12]}; 1 wait for briefs; neither, or not in the queue: 3, 4, 5",
+                                                          "b: not in the queue, 1 rows to come", "c: not in the queue, 0 rows to come"])
+                self.assertIn("0 on no revision; 1 wait for briefs; neither, or not in the queue: 1, 3, 4, 5", again.queued()[0])
+
     def test_a_job_runs_again_only_for_the_answers_that_still_rest_on_it(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

@@ -12,24 +12,24 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-25T19:15:54.097Z",
-  "ended": "2026-12-25T20:05:41.332Z",
-  "duration_seconds": 2987,
+  "ended": "2026-12-25T20:08:06.055Z",
+  "duration_seconds": 3132,
   "stats": {
     "turns": 5,
-    "api_calls": 104,
-    "tool_calls": 110,
+    "api_calls": 108,
+    "tool_calls": 114,
     "tool_errors": 2,
     "compactions": 0,
-    "peak_context_tokens": 352596,
+    "peak_context_tokens": 362315,
     "usage": {
-      "input_tokens": 208,
-      "output_tokens": 102174,
-      "cache_read_input_tokens": 22809397,
-      "cache_creation_input_tokens": 329786
+      "input_tokens": 216,
+      "output_tokens": 109727,
+      "cache_read_input_tokens": 24233529,
+      "cache_creation_input_tokens": 339505
     }
   },
   "tools": {
-    "Bash": 103,
+    "Bash": 107,
     "Read": 7
   },
   "files_touched": [],
@@ -37,24 +37,24 @@
     {
       "index": 0,
       "started": "2026-12-25T19:15:54.097Z",
-      "ended": "2026-12-25T20:05:41.332Z",
+      "ended": "2026-12-25T20:08:06.055Z",
       "turns": 5,
-      "api_calls": 104,
+      "api_calls": 108,
       "usage": {
-        "input_tokens": 208,
-        "output_tokens": 102174,
-        "cache_read_input_tokens": 22809397,
-        "cache_creation_input_tokens": 329786
+        "input_tokens": 216,
+        "output_tokens": 109727,
+        "cache_read_input_tokens": 24233529,
+        "cache_creation_input_tokens": 339505
       },
-      "peak_context_tokens": 352596
+      "peak_context_tokens": 362315
     }
   ],
   "log": {
-    "sha256": "9300f267e8cde1cdcc7f447376916b9626d277f2eb7dd5904c28f23324460853",
-    "bytes": 908629,
-    "lines": 800,
+    "sha256": "1b879a2c50911168f9afd63769c940633168d387df8263951abcaccf673f43ad",
+    "bytes": 932049,
+    "lines": 828,
     "gzip_bytes": null,
-    "cutId": "289d29ff9993427615762b997fa7828b2c8e51b6cd880e38a606f191fff231c5",
+    "cutId": "1a6fb81bdeb2c0489ba32c1618211085ef55f584556ca48e7eb6d115dc448b93",
     "generation": 1,
     "stream": "9765b748-a115-42f4-94b0-a9f97ba13441"
   },
@@ -67,6 +67,14 @@
       "summary": "Keep checker statistics of every task asked again, pin by portion",
       "body": "again.py run NNN TASKS kept whole receipts only for tasks whose verdict changed. A proof that a new rule of the checker reaches gives the same verdict, and afterwards nothing showed which rule decided it. The report results/NNN.json now keeps the checker's statistics of every decided task (the proof's line, search with its native counts, and the checker's digest, commit and lib tree), read from the new attempt's records/verifier.json. They are added after the comparison and are no part of it. A decided task that left no statistics is listed under withoutStatistics and makes the run exit 1, because its repeated verdict can't be looked at a second time. The nine effect and joint examples of the older layout (170 to 172, 190 to 195) still record none: the checker's effects and compare commands print no statistics, so that needs a change in lib/src and is left.\n\nmanifest, beside and layout take REVISION and ROWS. A revision replaces the afterBriefs condition, which a job can't have beside it. With ROWS only the named rows get it: a row of the two queued batches that is not named stays as queued, a row of the never queued older-layout batch is left out. A revision must be the 40 characters of a commit, since another spelling is another work to the queue. single JOB prints a queued job of its own (the two of VF-002) without its ID, date and condition, naming the job it replaces, for pipeline.py submit --from-file. Nothing is submitted: the three committed batches are byte for byte what the commands still print without a revision, and dry runs with a stand-in revision gave 3 new jobs and 45 left as they are for three named rows.\n\nTests: 10 unit tests in test_again.py (4 new), quick run 535e63e0268d42cba223801687c47a4d clean, 4 of 4 targets and 197 replays. No slower test ran. Round prf-1, worker PRF, review by pr-r pending.",
       "log_sha256": "9300f267e8cde1cdcc7f447376916b9626d277f2eb7dd5904c28f23324460853"
+    },
+    {
+      "change_id": "zotpzrxwsmxmvunonztmkrsotqykrxtk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Count what the queue holds of the three recheck batches",
+      "body": "again.py queued [REVISION] prints a line a batch from the batch's map and the job each row has now: rows in the queue, rows whose job runs on REVISION, rows that still wait for briefs, and the rows that do neither or that the map lacks. It only reads. Window 0 uses it to check each step of the change of condition: before the first portion it gives 48 and 11 rows waiting for briefs and the older-layout batch not in the queue, which is what the queue has today.\n\nTests: one more unit test (11 in test_again.py), quick run of the series from f097e1fe6553 441ab34c9e704e4c969a8eff808744ad clean, 4 of 4 targets and 197 replays. No slower test ran. Round prf-1, worker PRF, review by pr-r pending.",
+      "log_sha256": "1b879a2c50911168f9afd63769c940633168d387df8263951abcaccf673f43ad"
     }
   ],
   "logs": {
@@ -76,6 +84,15 @@
       "lines": 800,
       "gzip_bytes": null,
       "cutId": "289d29ff9993427615762b997fa7828b2c8e51b6cd880e38a606f191fff231c5",
+      "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
+      "generation": 1
+    },
+    "1b879a2c50911168f9afd63769c940633168d387df8263951abcaccf673f43ad": {
+      "url": null,
+      "bytes": 932049,
+      "lines": 828,
+      "gzip_bytes": null,
+      "cutId": "1a6fb81bdeb2c0489ba32c1618211085ef55f584556ca48e7eb6d115dc448b93",
       "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
       "generation": 1
     }

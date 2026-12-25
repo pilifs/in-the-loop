@@ -10,6 +10,7 @@ On 2026-11-23 two faults of the checker were fixed that could let it prove a fal
     again.py beside CREATED [REVISION [ROWS]]     the batch for the answers beside the route: the job each rests on, once more
     again.py layout CREATED [REVISION [ROWS]]     the batch for the older layout, a job an example
     again.py single JOB                        a queued job of its own (VF-002) without its condition, for `submit --from-file`
+    again.py queued [REVISION]                 what the queue has of the three batches: rows on REVISION, rows that still wait
 
 REVISION is the commit whose checker and whose copy of this script a job uses. It takes the place of the condition
 "after the landings of the briefs", which a job cannot have beside it. ROWS (105,197,...) names the rows that get it:
@@ -368,6 +369,28 @@ def single(job: str) -> dict:
             "links": {k: v for k, v in was["links"].items() if k != "afterBriefs"}, "supersedes": job}
 
 
+def queued(revision: str | None = None) -> list[str]:
+    """A line a batch, from its map and the job each row has now: how many rows are in the queue, how many of their jobs
+    run on REVISION, how many still wait for briefs, and the rows that do neither or that the map lacks. Reading only."""
+    lines = []
+    for document in (manifest(""), beside(""), layout("")):
+        name, rows = document["batch"], [r["row"] for r in document["rows"]]
+        at = ROOT / "verification/batches" / f"{name}.json"
+        if not at.is_file():
+            lines.append(f"{name}: not in the queue, {len(rows)} rows to come")
+            continue
+        has = json.loads(at.read_text())["rows"]
+        on, waiting, other = [], [], []
+        for row in rows:
+            job = next(ROOT.glob(f"verification/jobs/**/{has[row]['current']}.json"), None) if row in has else None
+            said = json.loads(job.read_text()) if job else {}
+            source = (said.get("source") or {}).get("revision") or said.get("revision")
+            (on if revision and source == revision else waiting if "afterBriefs" in (said.get("links") or {}) else other).append(row)
+        lines.append(f"{name}: {len(rows)} rows, {len(has)} in the queue; {len(on)} on {(revision or 'no revision')[:12]}; {len(waiting)} wait for briefs"
+                     + (f"; neither, or not in the queue: {', '.join(other)}" if other else ""))
+    return lines
+
+
 def main(argv: list[str]) -> int:
     if argv[:1] == ["list"]:
         rows = old()
@@ -384,6 +407,9 @@ def main(argv: list[str]) -> int:
     if argv[:1] in (["manifest"], ["beside"], ["layout"]) and len(argv) in (2, 3, 4):
         batch = {"manifest": manifest, "beside": beside, "layout": layout}[argv[0]]
         print(json.dumps(batch(*argv[1:3], *([argv[3].split(",")] if len(argv) == 4 else [])), indent=1))
+        return 0
+    if argv[:1] == ["queued"] and len(argv) in (1, 2):
+        print("\n".join(queued(*argv[1:])))
         return 0
     if argv[:1] == ["single"] and len(argv) == 2:
         print(json.dumps(single(argv[1]), indent=1))
