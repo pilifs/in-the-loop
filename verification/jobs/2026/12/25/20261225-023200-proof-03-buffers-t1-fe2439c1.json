@@ -1,0 +1,54 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261225-023200-proof-03-buffers-t1-fe2439c1",
+  "title": "T1 · text reader skip: registered questions on both sides, buffers",
+  "description": "Ask a fresh JVM every registered point of each question on the parent and the landing, then ask the strict native checker for the same statement. A refutation counts only when the JVM repeats its input. A stopped claim keeps the first operation it stopped at. The job passes when every question was asked: a contradicted prediction is a result, not a failure.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "jvmcontract:prove",
+      "public:jvm"
+    ]
+  },
+  "case": "proof-03-stateful-io",
+  "batch": {
+    "id": "proof-03-buffers",
+    "row": "T1",
+    "work": "fe2439c1d999863ef871d40d05ac17226912267f809886fd5fa14359c2ee94f0"
+  },
+  "submitted": {
+    "at": "2026-12-25T02:32:00Z"
+  },
+  "needs": [
+    {
+      "readiness": "1b102f1c630598869d260fb41e27f2f57fc163bddd6b8099a552a3319b1422fc"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 4,
+    "memory": "3G",
+    "duration": "4m",
+    "timeout": "45m",
+    "disk": "2G"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Every JVM point, then the strict claims and replays",
+      "phase": "proof",
+      "run": "python3 verification/experiments/proof-03-stateful-io/measure.py buffers --case T1 --workers 4 --seconds 240"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/proof-03-stateful-io/runs/buffers/T1"
+  ]
+}

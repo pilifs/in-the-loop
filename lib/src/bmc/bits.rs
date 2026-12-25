@@ -1931,6 +1931,51 @@ impl Blaster {
         }
     }
 
+    /// `model` with only the inputs fixed that say that `lits` hold, which do in it, and the others drawn by `salt` as they are asked
+    /// for ([`Model::salted`]): one of many models of the same. The solver fixes every input. Of a conjunction that is false one side
+    /// says so, and of a choice the side taken.
+    pub fn freed(&mut self, model: &mut Model, lits: &[Lit], salt: u64) -> Model {
+        let mut out = Model { salt: salt | 1, ..Model::default() };
+        let mut places = HashMap::new();
+        let mut seen: std::collections::HashSet<usize> = Default::default();
+        let var = |lit: Lit| lit.unsigned_abs() as usize;
+        let mut stack: Vec<usize> = lits.iter().map(|&lit| var(lit)).collect();
+        while let Some(v) = stack.pop() {
+            if v < 2 || !seen.insert(v) {
+                continue;
+            }
+            let value = self.holds(model, v as Lit);
+            match self.defs[v] {
+                Def::Input => out.set(v, value),
+                Def::And(a, b) if value => stack.extend([var(a), var(b)]),
+                Def::And(a, b) => {
+                    // The one that was met already, where either says it.
+                    let other = self.holds(model, a) || !self.holds(model, b) && seen.contains(&var(b));
+                    stack.push(var(if other { b } else { a }));
+                }
+                Def::Xor(a, b) => stack.extend([var(a), var(b)]),
+                Def::Ite(first, a, b) => {
+                    let taken = if self.holds(model, first) { a } else { b };
+                    stack.extend([var(first), var(taken)]);
+                }
+                Def::Read(i) => {
+                    let (of, index, bits) = { let read = &self.reads[i as usize]; (read.of, read.index.clone(), read.value.clone()) };
+                    let at = value_in(model, &index).expect("a read that has a value has a place");
+                    let word = bits.iter().enumerate().fold(0u64, |word, (k, &bit)| word | u64::from(self.holds(model, bit)) << k);
+                    places.insert((of, at), word as i64);
+                    stack.extend(index.iter().map(|&bit| var(bit)));
+                }
+                Def::Word(i) => stack.extend(self.word_ops[i as usize].operands.iter().flatten().map(|&bit| var(bit))),
+                Def::Lazy(i) => {
+                    let lazy = &self.lazy[i as usize];
+                    stack.extend(lazy.a.iter().chain(&lazy.b).map(|&bit| var(bit)));
+                }
+            }
+        }
+        out.places = std::rc::Rc::new(places);
+        out
+    }
+
     /// Whether the literal holds in the model, evaluating the gates it depends on that the model has not been
     /// asked about yet (an input the model does not fix is false).
     pub fn holds(&mut self, model: &mut Model, lit: Lit) -> bool {
@@ -2436,6 +2481,36 @@ mod tests {
         assert_eq!(real_product(64, i64::MIN, -1), i64::MIN);
         assert_eq!(real_product(32, 65_536, 65_536), 0);
         assert_eq!(real_product(64, 65_536, 65_536), 1 << 32);
+    }
+
+    /// Conditions on two numbers, on a product of them, on what an array of any values holds at one, and on a third. Whatever the
+    /// bits are drawn as that these do not need, they hold. The third number is not always the same, and one that nothing is asked
+    /// of is another one each time.
+    #[test]
+    fn a_freed_model_keeps_what_was_asked_and_draws_the_rest() {
+        let mut b = Blaster::new();
+        let (x, y, some, free) = (b.fresh(32), b.fresh(32), b.fresh(32), b.fresh(32));
+        let (ten, five) = (b.constant(10, 32), b.constant(5, 8));
+        let (sum, product, held) = (b.add(&x, &y), b.mul_lazy(&x, &y), b.read(7, &x, 8));
+        let wanted = [b.slt(&x, &ten), b.slt(&ten, &sum), b.slt(&ten, &product), b.eq(&held, &five), b.slt(&ten, &some)];
+        assert_eq!(b.solve_with(&wanted), Some(true));
+        while let Some(wrong) = b.wrong_operation(&b.every_operation()) {
+            b.refine_operation(wrong);
+            assert_eq!(b.solve_with(&wanted), Some(true));
+        }
+        let mut model = b.snapshot();
+        assert!(wanted.iter().all(|&lit| b.holds(&mut model, lit)));
+        let word = |b: &mut Blaster, model: &mut Model, bits: &Bits| bits.iter().enumerate().fold(0u32, |word, (k, &bit)| word | u32::from(b.holds(model, bit)) << k);
+        let (mut drawn, mut partly) = (std::collections::HashSet::new(), std::collections::HashSet::new());
+        for salt in 1..=50u64 {
+            let freed = b.freed(&mut model, &wanted, salt.wrapping_mul(0x9E37_79B9_7F4A_7C15));
+            for mut other in [freed.salted(salt.wrapping_mul(0xBF58_476D_1CE4_E5B9)), freed] {
+                assert!(wanted.iter().all(|&lit| b.holds(&mut other, lit)), "drawn by {salt}");
+                drawn.insert(word(&mut b, &mut other, &free));
+                partly.insert(word(&mut b, &mut other, &some));
+            }
+        }
+        assert!(drawn.len() == 100 && partly.len() > 10, "{} and {}", drawn.len(), partly.len());
     }
 
     #[test]

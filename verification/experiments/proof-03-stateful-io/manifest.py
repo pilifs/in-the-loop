@@ -25,7 +25,7 @@ def key(prefix):
 # A claim that stays open uses its whole time, and the slices of I4 take minutes. Every claim gets at least this many seconds,
 # so that a busy machine decides none of them.
 SECONDS = 240
-# The size after a million bytes (T4.2) is proved in the second attempt at it, which gets half of the time.
+# The size after a million bytes (T4.2) is proved in the second attempt at it, which gets three quarters of the time.
 PATIENT = {"T4": 600}
 LONGER = {"I1": "9m", "I2": "6m", "I4": "10m", "L1": "20m", "L2": "8m", "L3": "15m", "L4": "8m", "T4": "10m", "U1": "20m", "U2": "30m", "U4": "10m", "U6": "10m"}
 # The measured peaks are 0.2 to 1.7 GiB. The settled and held-back batches still asked for 10 and waited for the room.

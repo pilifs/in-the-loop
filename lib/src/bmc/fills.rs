@@ -21,6 +21,9 @@ const MOST_CHANGES: u32 = 64;
 /// The most changes that one read looks through. An array copied into itself is looked through twice for each copy.
 const MOST_STEPS: usize = 256;
 
+/// The most changes behind which a piece of a text is looked for at an array's front ([`front`]). An iteration makes a few.
+const MOST_LAYERS: usize = 8;
+
 pub(super) type Fill = Rc<Filling>;
 
 /// What an array holds. One that has the same name holds the same.
@@ -111,6 +114,38 @@ impl Obj {
     }
 }
 
+/// `fill` as it is for the input `model`: every place, count and value written in it the number it is there.
+pub(super) fn settled(b: &mut Blaster, fill: &Fill, model: &mut Model) -> Fill {
+    fn numbers(b: &mut Blaster, model: &mut Model, bits: &Bits) -> Bits {
+        bits.iter().map(|&bit| if b.holds(model, bit) { TRUE } else { FALSE }).collect()
+    }
+    let known = |b: &Blaster, all: &[&Bits]| all.iter().all(|bits| b.constant_value(bits).is_some());
+    match &fill.what {
+        What::Any | What::Zeros => fill.clone(),
+        What::Cells(cells) if cells.iter().all(|cell| known(b, &[cell])) => fill.clone(),
+        What::Cells(cells) => named(What::Cells(cells.iter().map(|cell| numbers(b, model, cell)).collect())),
+        What::Stored { before, index, value } => {
+            let settled = settled(b, before, model);
+            if settled == *before && known(b, &[index, value]) { return fill.clone() }
+            stored(&settled, &numbers(b, model, index), &numbers(b, model, value))
+        }
+        What::Filled { before, from, to, value } => {
+            let settled = settled(b, before, model);
+            if settled == *before && known(b, &[from, to, value]) { return fill.clone() }
+            filled(&settled, &numbers(b, model, from), &numbers(b, model, to), &numbers(b, model, value))
+        }
+        What::Copied { before, into, n, source, from } => {
+            let (kept, source_settled) = (settled(b, before, model), settled(b, source, model));
+            if kept == *before && source_settled == *source && known(b, &[into, n, from]) { return fill.clone() }
+            copied(&kept, &numbers(b, model, into), &numbers(b, model, n), &source_settled, &numbers(b, model, from))
+        }
+        What::Either { first, then, other } => {
+            let taken = if b.holds(model, *first) { then } else { other };
+            settled(b, taken, model)
+        }
+    }
+}
+
 /// The value that `fill` has at `index`, `width` bits wide, and whether all of what is kept was looked through for it. Where it was
 /// not, the value is any one.
 fn value(b: &mut Blaster, fill: &Fill, index: &Bits, width: usize) -> (Bits, bool) {
@@ -172,7 +207,107 @@ fn value_within(b: &mut Blaster, fill: &Fill, index: &Bits, width: usize, steps:
     }
 }
 
+/// The text that a content was taken from: the array of any values at its bottom, where the last thing done to it was a copy.
+pub(super) fn text_of(fill: &Fill) -> Option<Fill> {
+    match &fill.what {
+        What::Any => Some(fill.clone()),
+        What::Zeros | What::Cells(_) => None,
+        What::Stored { before, .. } | What::Filled { before, .. } => text_of(before),
+        What::Copied { before, source, .. } => text_of(source).or_else(|| text_of(before)),
+        What::Either { then, other, .. } => text_of(then).or_else(|| text_of(other)),
+    }
+}
+
+/// What an array holds that is known to have a piece of `text` at its front and may hold anything behind it.
+pub(super) fn piece(b: &mut Blaster, text: &Fill, start: &Bits, count: &Bits) -> Fill {
+    let zero = b.constant(0, 32);
+    copied(&any(), &zero, count, text, start)
+}
+
+/// Which piece of `text` an array has at its front: its first `count` places hold what `text` has from `start` on. Both are worked
+/// out from what was done to the array, case by case, so that this holds of every array there is. Where a case is not followed the
+/// count is less than it might be, down to none. A count is never negative. `text` is an array of any values: these are the same
+/// whenever one place is read, also past its end, so that a piece may go on there. `length` is how long the array is, and the count
+/// no more than that: a loop's invariant takes it for granted.
+pub(super) fn front(b: &mut Blaster, fill: &Fill, text: &Fill, width: usize, length: &Bits) -> (Bits, Bits) {
+    front_within(b, fill, text, width, length, MOST_LAYERS)
+}
+
+fn front_within(b: &mut Blaster, fill: &Fill, text: &Fill, width: usize, length: &Bits, layers: usize) -> (Bits, Bits) {
+    let zero = b.constant(0, 32);
+    if fill == text {
+        return (zero, length.clone());
+    }
+    let Some(layers) = layers.checked_sub(1) else { return (zero.clone(), zero) };
+    match &fill.what {
+        What::Any | What::Zeros | What::Cells(_) => (zero.clone(), zero),
+        What::Stored { before, index, value } => {
+            let (start, count) = front_within(b, before, text, width, length, layers);
+            // The place behind the piece may be given what comes next in the text.
+            let there = b.add(&start, index);
+            let next = value_within(b, text, &there, width, &mut MOST_STEPS.clone());
+            let (behind, same, inside) = (b.eq(index, &count), b.eq(value, &next), b.ult(index, &count));
+            let longer = b.and(behind, same);
+            let more = b.add(&count, &b.constant(1, 32));
+            let count = b.ite_bits(longer, &more, &count);
+            (start, b.ite_bits(inside, index, &count))
+        }
+        What::Filled { before, from, to, .. } => {
+            let (start, count) = front_within(b, before, text, width, length, layers);
+            let (some, inside) = (b.slt(from, to), b.ult(from, &count));
+            let cut = b.and(some, inside);
+            (start, b.ite_bits(cut, from, &count))
+        }
+        // A new piece over nothing, which is what an array holds at the head of a loop ([`piece`]): what was said of it.
+        What::Copied { before, into, n, source, from } if source == text && matches!(before.what, What::Any | What::Zeros) && b.constant_value(into) == Some(0) => (from.clone(), n.clone()),
+        What::Copied { before, into, n, source, from } => {
+            let (start, count) = front_within(b, before, text, width, length, layers);
+            // Of what is copied, `taken` places are the text's from `there` on: all of them where the text itself is copied from. How
+            // long another array is that they are copied from is not said, and no more than `n` of its places are.
+            let (there, taken) = if source == text { (from.clone(), n.clone()) } else {
+                let any = b.constant(i64::from(i32::MAX), 32);
+                let (first, held) = front_within(b, source, text, width, &any, layers);
+                let (left, any) = (b.sub(&held, from), b.slt(from, &held));
+                let fewer = b.slt(&left, n);
+                let least = b.ite_bits(fewer, &left, n);
+                (b.add(&first, from), b.ite_bits(any, &least, &zero))
+            };
+            let whole = b.eq(&taken, n);
+            // At the front they are a new piece, whatever was there. Behind it they go on where the piece leaves off or lies, or cut
+            // it short.
+            let (within, onto, end) = (b.sle(into, &count), b.add(&start, into), b.add(into, &taken));
+            let follows = b.eq(&there, &onto);
+            let joins = b.and(within, follows);
+            let covered = b.slt(&end, &count);
+            let past = b.and(whole, covered);
+            let joined = b.ite_bits(past, &count, &end);
+            let (new, inside) = (b.eq(into, &zero), b.slt(into, &count));
+            let cut = b.ite_bits(inside, into, &count);
+            let other = b.ite_bits(joins, &joined, &cut);
+            let changed = b.ite_bits(new, &taken, &other);
+            let some = b.slt(&zero, n);
+            let begins = b.and(some, new);
+            (b.ite_bits(begins, &there, &start), b.ite_bits(some, &changed, &count))
+        }
+        What::Either { first, then, other } => {
+            let (one, two) = (front_within(b, then, text, width, length, layers), front_within(b, other, text, width, length, layers));
+            (b.ite_bits(*first, &one.0, &two.0), b.ite_bits(*first, &one.1, &two.1))
+        }
+    }
+}
+
 impl Engine<'_> {
+    /// Which piece of `text` stands at the front of an array of `length` places that holds `fill` ([`front`]).
+    pub(super) fn front(&mut self, fill: &Fill, text: &Fill, width: usize, length: &Bits) -> (Bits, Bits) {
+        let asked = (fill.name, text.name, length.clone());
+        if let Some(known) = self.fronts.get(&asked) {
+            return known.clone();
+        }
+        let found = front(&mut self.b, fill, text, width, length);
+        self.fronts.insert(asked, found.clone());
+        found
+    }
+
     /// The value that `fill` has at `index`, `width` bits wide.
     pub(super) fn filled_at(&mut self, path: &mut Path, fill: &Fill, index: &Bits, width: usize) -> Bits {
         let (value, found) = value(&mut self.b, fill, index, width);
@@ -309,6 +444,67 @@ mod tests {
         let (x, y) = (value(&mut b, &text, &next, 8).0, value(&mut b, &text, &next, 8).0);
         let again = b.eq(&x, &y);
         assert!(b.holds(&mut model, again) && b.holds(&mut model, same));
+    }
+
+    /// Two arrays, one of zeros and one that is a copy of a text, are written, filled and copied into from the text and from each
+    /// other. After each step, as many of the first places as said hold the piece of the text that is said, and no more than there
+    /// are. The text goes on with zeros, as its cells do at places that are numbers.
+    #[test]
+    fn the_front_of_an_array_is_the_piece_of_a_text_that_it_is_said_to_be() {
+        const CELLS: usize = 6;
+        let mut b = Blaster::new();
+        let mut state = 11u64;
+        let mut draw = |below: usize| {
+            state = state.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+            (state >> 33) as usize % below
+        };
+        let (mut pieces, mut whole) = (0, 0);
+        for _ in 0..300 {
+            let text: Vec<i64> = (0..CELLS).map(|_| draw(3) as i64).collect();
+            let cells = text.iter().map(|&n| b.constant(n, 8)).collect();
+            let source = named(What::Cells(cells));
+            let mut arrays = [(vec![0; CELLS], zeros()), (text.clone(), source.clone())];
+            for _ in 0..6 {
+                let one = draw(2);
+                let (what, place, count, number) = (draw(6), draw(CELLS), draw(CELLS + 1), draw(3) as i64);
+                let (from, to) = (draw(CELLS - count + 1), draw(CELLS - count + 1) * draw(2));
+                let word = |b: &Blaster, n: usize| b.constant(n as i64, 32);
+                let (mut array, fill) = arrays[one].clone();
+                let fill = match what {
+                    0 => {
+                        array[place] = number;
+                        stored(&fill, &word(&b, place), &b.constant(number, 8))
+                    }
+                    1 => {
+                        array[from..from + count].fill(number);
+                        filled(&fill, &word(&b, from), &word(&b, from + count), &b.constant(number, 8))
+                    }
+                    2 => {
+                        let (other, taken) = arrays[1 - one].clone();
+                        array[to..to + count].copy_from_slice(&other[from..from + count]);
+                        copied(&fill, &word(&b, to), &word(&b, count), &taken, &word(&b, from))
+                    }
+                    3 => {
+                        array.copy_within(from..from + count, to);
+                        copied(&fill, &word(&b, to), &word(&b, count), &fill, &word(&b, from))
+                    }
+                    _ => {
+                        array[to..to + count].copy_from_slice(&text[from..from + count]);
+                        copied(&fill, &word(&b, to), &word(&b, count), &source, &word(&b, from))
+                    }
+                };
+                let length = word(&b, CELLS);
+                let (start, held) = front(&mut b, &fill, &source, 8, &length);
+                let (start, held) = (b.constant_value(&start).unwrap() as usize, b.constant_value(&held).unwrap() as usize);
+                assert!(held <= CELLS, "{array:?} {text:?} {start} {held}");
+                let said: Vec<i64> = (start..start + held).map(|place| text.get(place).copied().unwrap_or(0)).collect();
+                assert!(array[..held] == said, "{array:?} {text:?} {start} {held}");
+                pieces += usize::from(held > 0);
+                whole += usize::from(what >= 4 && to == 0 && count > 0);
+                arrays[one] = (array, fill);
+            }
+        }
+        assert!(pieces > whole && whole > 200, "{pieces} {whole}");
     }
 
     /// Past what is kept a value is any one, and that is said.

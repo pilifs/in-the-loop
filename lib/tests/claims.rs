@@ -14,7 +14,7 @@ use std::process::Command;
 use std::sync::OnceLock;
 
 use jvmcontract::property::{self, Outcome};
-use jvmcontract::{Engine, Verdict};
+use jvmcontract::{bmc, Engine, Verdict};
 
 const NO_JBMC: &str = "/nonexistent/jbmc";
 
@@ -1945,6 +1945,27 @@ fn a_false_claim_about_an_array_of_any_length_is_refuted_by_a_short_one() {
     }
 }
 
+/// Where the first way in which a claim fails takes an array too long to be written down, the others are looked at, and where all of
+/// them do, the reason says so and how long it has to be. An array of 40,000 elements is written down, and made again on a JVM.
+#[test]
+fn a_counterexample_too_long_to_write_down_is_no_reason_to_miss_a_short_one() {
+    jvmcontract::tool_tier!();
+    let Some(classes) = classes() else { return };
+    let asked = |name: &str| run(&options(classes, &format!("claims.Lengths$Wrong#{name}"), ANY_LENGTH, &format!("lengths-wrong-{name}")));
+    let short = asked("summed");
+    assert_eq!(short.verdict, Verdict::Violation, "{}", short.output);
+    assert!(short.counterexample.as_ref().is_some_and(|w| w.input.contains("n=7")), "{}", short.output);
+    let long = asked("overflows");
+    assert_eq!(long.verdict, Verdict::Unverifiable, "{}", long.output);
+    let problem = long.problem.as_deref().unwrap_or_default();
+    assert!(problem.starts_with(bmc::TOO_LONG), "{problem}");
+    // The shortest that overflows, by the greatest `n` there may be: 100 less than 2^31.
+    assert!(problem.contains("One has arrays of 2147483548 elements"), "{problem}");
+    let late = asked("late");
+    assert_eq!(late.verdict, Verdict::Violation, "{}", late.output);
+    assert!(late.replay.as_ref().is_some_and(|r| r.reproduced), "{}", late.output);
+}
+
 /// What a library's streams keep and tell beside what they read is no obstacle to a claim about them: a limit in a box, which is
 /// another object for each number, a listener told boxed numbers, a buffer of characters called as a sequence, and a pattern
 /// that an initializer compiles.
@@ -1970,6 +1991,29 @@ fn a_boxed_limit_a_listener_and_a_buffer_called_as_a_sequence_are_followed() {
     for (name, assume) in [("goesOn", ends), ("misheard", None), ("viewedWhole", Some("from >= 0 && from <= text.length"))] {
         let o = asked(name, assume);
         assert_eq!(o.verdict, Verdict::Violation, "{name}: {}", o.output);
+    }
+}
+
+/// A number boxed in each round of a loop leaves a box that nothing holds, which is no part of the state the next round begins in.
+/// One that is held stays the box it is. Where a claim about a box fails for a caller's text of any length, a short text shows it.
+#[test]
+fn a_box_that_nothing_holds_is_no_part_of_a_loops_state() {
+    jvmcontract::tool_tier!();
+    let Some(classes) = classes() else { return };
+    let asked = |name: &str, assume: &str| {
+        let mut o = options(classes, &format!("claims.Limits#{name}"), ANY_LENGTH, &format!("boxes-{name}"));
+        (o.unwind, o.assume) = (1, Some(assume.to_string()));
+        run(&o)
+    };
+    for (name, assume) in [("boxes", "times >= 0"), ("sameBox", "first >= -128 && first <= 127"), ("anyBox", "true")] {
+        let o = asked(name, assume);
+        assert_eq!(o.verdict, Verdict::Verified, "{name}: {}", o.output);
+        assert!(o.search.as_ref().and_then(|s| s.native.as_ref()).is_some_and(|n| !n.loops.is_empty()), "{name}: {}", o.output);
+    }
+    for (name, assume, shown) in [("sameBox", "first < -128", "first=-"), ("oneMore", "text != null && end >= 0", "end=2147483647")] {
+        let o = asked(name, assume);
+        assert_eq!(o.verdict, Verdict::Violation, "{name}: {}", o.output);
+        assert!(o.counterexample.as_ref().is_some_and(|w| w.input.contains(shown) && w.input.len() < 200), "{name}: {}", o.output);
     }
 }
 

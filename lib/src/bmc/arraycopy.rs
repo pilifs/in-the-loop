@@ -283,6 +283,7 @@ impl Engine<'_> {
         path.objects[dst].content = None;
         // What the source held before the copy, which may be one within an array.
         let source = path.objects[src].filling().filter(|_| self.previous.is_none());
+        self.buffered(path, src, dst, &from, &into);
         if !path.objects[dst].unknown {
             let cells = path.objects[dst].array.as_ref().expect("an array").cells.clone();
             let width = cell_width(&element);

@@ -12,27 +12,27 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T02:23:52.287Z",
-  "ended": "2026-12-24T18:58:17.319Z",
-  "duration_seconds": 59665,
+  "ended": "2026-12-25T02:48:47.696Z",
+  "duration_seconds": 87895,
   "stats": {
     "turns": 1,
-    "api_calls": 1773,
-    "tool_calls": 2381,
-    "tool_errors": 30,
-    "compactions": 15,
-    "peak_context_tokens": 566781,
+    "api_calls": 2363,
+    "tool_calls": 3153,
+    "tool_errors": 36,
+    "compactions": 20,
+    "peak_context_tokens": 566868,
     "usage": {
-      "input_tokens": 3552,
-      "output_tokens": 2805578,
-      "cache_read_input_tokens": 588893382,
-      "cache_creation_input_tokens": 8759109
+      "input_tokens": 4736,
+      "output_tokens": 3554060,
+      "cache_read_input_tokens": 788810007,
+      "cache_creation_input_tokens": 11214825
     }
   },
   "tools": {
-    "Bash": 2363,
-    "TaskStop": 6,
+    "Bash": 3130,
+    "TaskStop": 9,
+    "ToolSearch": 6,
     "Read": 5,
-    "ToolSearch": 4,
     "Write": 2,
     "Skill": 1
   },
@@ -254,24 +254,94 @@
     {
       "index": 15,
       "started": "2026-12-24T17:28:21.265Z",
-      "ended": "2026-12-24T18:58:17.319Z",
+      "ended": "2026-12-24T19:07:01.702Z",
       "turns": 0,
-      "api_calls": 137,
+      "api_calls": 143,
       "usage": {
-        "input_tokens": 276,
-        "output_tokens": 198519,
-        "cache_read_input_tokens": 41386979,
-        "cache_creation_input_tokens": 540938
+        "input_tokens": 288,
+        "output_tokens": 204787,
+        "cache_read_input_tokens": 44743475,
+        "cache_creation_input_tokens": 550375
       },
-      "peak_context_tokens": 555055
+      "peak_context_tokens": 564492
+    },
+    {
+      "index": 16,
+      "started": "2026-12-24T19:08:51.829Z",
+      "ended": "2026-12-24T20:50:23.291Z",
+      "turns": 0,
+      "api_calls": 111,
+      "usage": {
+        "input_tokens": 224,
+        "output_tokens": 191328,
+        "cache_read_input_tokens": 35984855,
+        "cache_creation_input_tokens": 543083
+      },
+      "peak_context_tokens": 557200
+    },
+    {
+      "index": 17,
+      "started": "2026-12-24T20:52:38.818Z",
+      "ended": "2026-12-24T23:13:15.345Z",
+      "turns": 0,
+      "api_calls": 140,
+      "usage": {
+        "input_tokens": 280,
+        "output_tokens": 175411,
+        "cache_read_input_tokens": 49951381,
+        "cache_creation_input_tokens": 552751
+      },
+      "peak_context_tokens": 566868
+    },
+    {
+      "index": 18,
+      "started": "2026-12-24T23:15:56.281Z",
+      "ended": "2026-12-25T00:48:35.823Z",
+      "turns": 0,
+      "api_calls": 115,
+      "usage": {
+        "input_tokens": 230,
+        "output_tokens": 171514,
+        "cache_read_input_tokens": 41580095,
+        "cache_creation_input_tokens": 551459
+      },
+      "peak_context_tokens": 565576
+    },
+    {
+      "index": 19,
+      "started": "2026-12-25T00:49:57.193Z",
+      "ended": "2026-12-25T02:39:44.538Z",
+      "turns": 0,
+      "api_calls": 182,
+      "usage": {
+        "input_tokens": 366,
+        "output_tokens": 175854,
+        "cache_read_input_tokens": 63193340,
+        "cache_creation_input_tokens": 552608
+      },
+      "peak_context_tokens": 566725
+    },
+    {
+      "index": 20,
+      "started": "2026-12-25T02:41:20.383Z",
+      "ended": "2026-12-25T02:48:47.696Z",
+      "turns": 0,
+      "api_calls": 36,
+      "usage": {
+        "input_tokens": 72,
+        "output_tokens": 28107,
+        "cache_read_input_tokens": 5850458,
+        "cache_creation_input_tokens": 246378
+      },
+      "peak_context_tokens": 260495
     }
   ],
   "log": {
-    "sha256": "09f3d55cd653a139d4208876051c7fe7c7692f6bf602d8ca1eb056fe69229722",
-    "bytes": 22214131,
-    "lines": 14637,
+    "sha256": "9e9ded29fdb6d87e92900960e2c15aec2d7a512cce8d7be4b26701cbc8c7366f",
+    "bytes": 28325442,
+    "lines": 19377,
     "gzip_bytes": null,
-    "cutId": "cf130703aa3a84f290c8936100276c9a3372d3f3202b75a361c8dc19ad2643a9",
+    "cutId": "3aae4c3763408a912cced4110202487dadc2d5e58cbd759b35a8de37bbfd85c9",
     "generation": 1,
     "stream": "25d88f00-6f35-47d4-b509-99811b8a4ca5"
   },
@@ -532,6 +602,14 @@
       "summary": "Ask the stream laws of a text of any length (verification pending)",
       "body": "Every bound on the text, on the caller's array and on a stream's limit is taken away, and no loop is unwound. 129 of the 130 new questions ask that of the classes that were asked before. The first law copied the text into numbers, which needs a bound, so its classes are asked the newer law here, with the JDK's own array stream and reader beside them. The rows were tried on a build of the checker before they were frozen, so they show what it can do and are no independent test. None of the 270 earlier questions changed.\n\nThe last new question replaces T5.2. Its script put the cursor back only to places that no text of the allowed length reaches, so it never overwrote anything and my prediction for the parent was wrong. T5.5 does put the cursor back.\n\nverification/findings.md has five more bugs in other projects for the user, each repeated in plain calls on the released jars (PlainCalls.java). The one to look at first: on Commons IO's master, UnsynchronizedBufferedReader.skip returns the position and not how much it skipped, and no release has that yet. An Avro finding was dropped, since AVRO-3748 repaired it in 2024.\n\nThe results page is written anew around the stream law, with the complete answers of the unmodified checker. It says plainly that of the held-back changes the unmodified checker already decides 30 of 48 answers, and that 22 of the 110 answers on unseen classes needed the new work.\n\nBoth batches ask all earlier questions again of the checker of 8634fccbc20a:\n- 20261224-184500-proof-03-any-length-i1-1c0c3bb9\n- 20261224-184500-proof-03-any-length-i2-ad7be500\n- 20261224-184500-proof-03-any-length-i3-a094129d\n- 20261224-184500-proof-03-any-length-i4-48bde5a1\n- 20261224-184500-proof-03-any-length-i5-38386f49\n- 20261224-184500-proof-03-any-length-i6-0f7f53d9\n- 20261224-184500-proof-03-any-length-i7-6d80d2ab\n- 20261224-184500-proof-03-any-length-l1-d506a813\n- 20261224-184500-proof-03-any-length-l2-3ce0b617\n- 20261224-184500-proof-03-any-length-l3-b1012eb0\n- 20261224-184500-proof-03-any-length-l4-463b6ed1\n- 20261224-184500-proof-03-any-length-t1-34ac2d5a\n- 20261224-184500-proof-03-any-length-t2-f33ed466\n- 20261224-184500-proof-03-any-length-t3-88524c7c\n- 20261224-184500-proof-03-any-length-t4-e3e82787\n- 20261224-184500-proof-03-any-length-t5-374fe056\n- 20261224-184500-proof-03-any-length-t6-2a0f8005\n- 20261224-184500-proof-03-any-length-u1-783a98a8\n- 20261224-184500-proof-03-any-length-u2-917310ae\n- 20261224-184500-proof-03-any-length-u3-075c346b\n- 20261224-184500-proof-03-any-length-u4-034e6aa1\n- 20261224-184500-proof-03-any-length-u5-3e550e8f\n- 20261224-184500-proof-03-any-length-u6-c2f9b925\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "09f3d55cd653a139d4208876051c7fe7c7692f6bf602d8ca1eb056fe69229722"
+    },
+    {
+      "change_id": "twkrqumzymtnpomsxkpystqxqozqwkyv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep what a loop's buffer holds of its text (verification pending)",
+      "body": "Streams that read through a buffer of their own stopped every proof about a text of any length. The buffer is filled again and\nagain by a loop, and the checker kept no link between it and the text. Many proofs through any number of operations also took so\nlong that a busy machine decided whether they finished.\n\n- Of an array that a loop fills by copying from a caller's text, the checker now keeps where in the text the content begins and how\n  much of it there is, beside the loop's own numbers.\n- Up to 48 inputs go 16 times round a loop, with plain numbers, before anything is guessed about it. A statement that one of them\n  breaks is not made. Nothing rests on these runs. In tries, the 47 slowest proofs mostly took a half to a sixth of their time.\n- An object that a branch has already decided on is recognized as the one it was. That is what stopped the JDK's\n  BufferedInputStream first.\n- A counterexample that is too long to write down no longer ends the search. A short one is looked for beside it, and only the\n  arrays' lengths are made small.\n- The second of the four attempts at a claim gets three quarters of the time left. In 471 recorded answers no later attempt had\n  decided a claim on which it ran out of time.\n\nA draft proved a false statement. The new random programs caught it before anything was committed: a statement that the search had\nwritten into the state itself was taken for one that other statements already say. It is always asked about now, and two tests fail\nwithout that.\n\nChecked with: test_costs.py run --changed (1,101 tests passed, 70 replays agree), 22 wrong versions of the new rules, of which the\ntests notice 21 (the last only lists assumptions that a proof does not need), and local tries that prove again the two questions\nthat the last batch lost to time. The slow tests were not run.\n\nThe results page has the finished batches any-length and any-length-laws: 394 of 471 answers decided, none against a JVM. Two of my\npredictions were wrong, both about numbers near 2^31.\n\nTwo batches ask all registered questions of this checker:\n- 20261225-023200-proof-03-buffers-i1-82d62be4\n- 20261225-023200-proof-03-buffers-i2-62bb8a9d\n- 20261225-023200-proof-03-buffers-i3-85d76d37\n- 20261225-023200-proof-03-buffers-i4-e950d160\n- 20261225-023200-proof-03-buffers-i5-86d7fdee\n- 20261225-023200-proof-03-buffers-i6-a6df43ab\n- 20261225-023200-proof-03-buffers-i7-b1436589\n- 20261225-023200-proof-03-buffers-law-l1-dc71c623\n- 20261225-023200-proof-03-buffers-law-l2-2563ef53\n- 20261225-023200-proof-03-buffers-law-l3-996e48a2\n- 20261225-023200-proof-03-buffers-law-l4-940c8d02\n- 20261225-023200-proof-03-buffers-law-u1-70c67676\n- 20261225-023200-proof-03-buffers-law-u2-2178dd71\n- 20261225-023200-proof-03-buffers-law-u3-f11adb79\n- 20261225-023200-proof-03-buffers-law-u4-a7ff402a\n- 20261225-023200-proof-03-buffers-law-u5-50dca37e\n- 20261225-023200-proof-03-buffers-law-u6-82e334a2\n- 20261225-023200-proof-03-buffers-t1-fe2439c1\n- 20261225-023200-proof-03-buffers-t2-0b380b92\n- 20261225-023200-proof-03-buffers-t3-11739eb3\n- 20261225-023200-proof-03-buffers-t4-b39cc5a0\n- 20261225-023200-proof-03-buffers-t5-a8c4f898\n- 20261225-023200-proof-03-buffers-t6-03f20629\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "9e9ded29fdb6d87e92900960e2c15aec2d7a512cce8d7be4b26701cbc8c7366f"
     }
   ],
   "logs": {
@@ -820,6 +898,15 @@
       "lines": 14637,
       "gzip_bytes": null,
       "cutId": "cf130703aa3a84f290c8936100276c9a3372d3f3202b75a361c8dc19ad2643a9",
+      "stream": "25d88f00-6f35-47d4-b509-99811b8a4ca5",
+      "generation": 1
+    },
+    "9e9ded29fdb6d87e92900960e2c15aec2d7a512cce8d7be4b26701cbc8c7366f": {
+      "url": null,
+      "bytes": 28325442,
+      "lines": 19377,
+      "gzip_bytes": null,
+      "cutId": "3aae4c3763408a912cced4110202487dadc2d5e58cbd759b35a8de37bbfd85c9",
       "stream": "25d88f00-6f35-47d4-b509-99811b8a4ca5",
       "generation": 1
     }

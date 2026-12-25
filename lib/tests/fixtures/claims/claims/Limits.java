@@ -52,6 +52,39 @@ public class Limits {
         return cursor.at == Math.min(text.length, times);
     }
 
+    /** What is left up to a limit kept in a box, and one more. For the greatest limit there is no such number. */
+    static boolean oneMore(char[] text, int end) {
+        Cursor cursor = new Cursor(CharBuffer.wrap(text), end);
+        return cursor.end() - cursor.at + 1 > 0;
+    }
+
+    /** Boxes a number in each round, which nothing holds after it. */
+    static boolean boxes(int times) {
+        int sum = 0;
+        for (int i = 0; i < times; i++) {
+            Integer one = i;
+            sum += one >= 0 ? 1 : 2;
+        }
+        return times < 0 || sum == times;
+    }
+
+    /** The box of the first round is held through the others, and is the one that a small number always has. */
+    static boolean sameBox(int first, int times) {
+        Integer held = first;
+        for (int i = 0; i < times; i++) {
+            Integer one = i + first;
+            if (one == null) return false;
+        }
+        Integer again = first;
+        return held == again;
+    }
+
+    /** The same of any number, of which nothing says at first whether it is a small one. */
+    static boolean anyBox(int first, int times) {
+        boolean same = sameBox(first, times);
+        return first < -128 || first > 127 || same;
+    }
+
     /** What a listener is told, where it does nothing with it (Commons IO's BoundedInputStream). */
     static boolean told(long most, long count) {
         BiConsumer<Long, Long> nobody = (limit, n) -> { };
@@ -163,13 +196,14 @@ public class Limits {
             for (int i = 0; i < text.length; i++) text[i] = "\r\nx\u1234".charAt(random.nextInt(4));
             int end = random.nextInt(7), times = random.nextInt(9) - 1, at = random.nextInt(7) - 1;
             long most = random.nextInt(600) - 300, count = random.nextLong();
-            if (!(boxed(text, end, times) && unboxed(text, end, random.nextBoolean(), times) && told(most, count) && heard(most, count) && viewed(text, end, at) && aside(text) && ends(text) && refusesNone(at) && complains(most) && readsIt(most) && asksIt(most))) throw new AssertionError("round " + round);
+            if (!(boxed(text, end, times) && unboxed(text, end, random.nextBoolean(), times) && told(most, count) && heard(most, count) && viewed(text, end, at) && aside(text) && ends(text) && refusesNone(at) && complains(most) && readsIt(most) && asksIt(most)
+                && boxes(times) && sameBox(at, times) && anyBox(random.nextInt(600) - 300, times) && oneMore(text, end))) throw new AssertionError("round " + round);
             wrong[0] |= times >= 0 && !goesOn(text, end, times);
             wrong[1] |= !misheard(most, count);
             wrong[2] |= end <= text.length && !viewedWhole(text, end);
         }
         for (boolean w : wrong) if (!w) throw new AssertionError("a false claim held of every sample");
-        if (neverComplains(-7)) throw new AssertionError("a false claim held");
+        if (neverComplains(-7) || oneMore(new char[1], Integer.MAX_VALUE) || sameBox(-1000, 2)) throw new AssertionError("a false claim held");
         try {
             refuses(40);
         } catch (IOException e) {

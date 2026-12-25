@@ -147,6 +147,19 @@ public class Lengths {
         /** No JVM gives an array of any length. */
         static boolean resized(byte[] a, int n) { return n < 0 || Arrays.copyOf(a, n).length == n; }
 
+        /** It overflows for an array that no one writes down, and is wrong for one of three as well. */
+        static boolean summed(byte[] a, int n) {
+            if (n < 0 || n > 100) return true;
+            if (a.length + n < 0) return false;
+            return a.length != 3 || n != 7;
+        }
+
+        /** It overflows, and nothing else is wrong with it. */
+        static boolean overflows(byte[] a, int n) { return n < 0 || n > 100 || a.length + n >= 0; }
+
+        /** The first of so many that is not zero, which only a long array has. */
+        static boolean late(byte[] a, int i) { return i < 40000 || !has(a.length, i) || a[i] == 0; }
+
         static boolean read(byte[] a, int times) {
             int at = 0;
             for (int i = 0; i < times; i++) if (at < a.length) at++;

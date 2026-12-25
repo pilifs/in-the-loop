@@ -65,6 +65,12 @@ see that a claim notices.
 | what is said of a difference is checked of every way round, as what is said of a number is (`Scalar::Less`) | `pieces`, `window`, `moved` |
 | a class is initialized before the loop only where it reads nothing that a program can change (`reads`) | `reads`, `readsFar` |
 | an initialized class is part of the structure | `reads`, `registers`, `scribbles` |
+| what was written into the state an iteration begins in is asked of every iteration (`Engine::couple`, `implied`) | `trailed` |
+| what stands for later states is said with every statement that the others do not say (`Stands`) | `left` |
+| a path that left the loop by a return or an exception is gone on from (`Engine::leaving`) | `returned`, `thrown` |
+| a path that came back in a state of another structure is gone on from (`Due::Return`) | `dropped`, `filled`, `left` and 16 more |
+| an assertion that fails in the last round is a violation (`Due::Violation`) | `pieces` |
+| a path that stops at a gap, or at something the checker does not do, leaves the loop without an invariant (`Stopped`) | `unread`, `unfollowed` |
 
 Two guards are doubled, and a claim notices only when both are gone. An initializer that writes to what was there before
 it is refused while it runs and again afterwards (`only_added`): without either, `scribbles` is proved. A literal is

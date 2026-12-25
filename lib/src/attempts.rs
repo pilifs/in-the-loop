@@ -7,7 +7,9 @@
 //!    run reaches. Where no path was given up, this is the whole answer.
 //! 2. **From their entry.** The loops that ran out of their unwinding are given an invariant of all their iterations,
 //!    where they are entered, and the others are unwound as before. The state there is mostly the simplest the loop has:
-//!    what each number was is a constant, or what the constructor computed, and one search covers every iteration.
+//!    what each number was is a constant, or what the constructor computed, and one search covers every iteration. It has three
+//!    quarters of the time: of 471 questions about streams it gave 99 answers, and where it ran out of time neither of the next
+//!    two gave any.
 //! 3. **Further.** The bound is doubled, up to [`MOST_UNWIND`], for as long as the second attempt took. This is for a claim
 //!    that fails late: a state that an invariant allows is no counterexample, so one that the interpreter or a JVM does not
 //!    repeat says nothing.
@@ -18,7 +20,7 @@
 //! of time the second's is, if it did not: it says which loop stopped the proof and why, and the time limit does not. Each
 //! run is recorded with what it did and its bound ([`Attempt`]), and none goes past the check's deadline.
 
-use crate::bmc::{LoopAt, Past};
+use crate::bmc::{LoopAt, Past, TOO_LONG};
 use crate::deadline::{Attempt, Run};
 use crate::jbmc::JbmcResult;
 use crate::Error;
@@ -57,6 +59,9 @@ pub fn ask(
         let record = Run { attempt: Some(Attempt { loops, unwind, answered }), ..Run::of(&result, "proof", budget) };
         Ok((result, answered, record))
     };
+    // A violation that only arrays too long to be written down show. It is no answer, and says more than that a loop was not covered.
+    let mut long: Option<(JbmcResult, u32)> = None;
+    let too_long = |result: &JbmcResult| result.problem.as_deref().is_some_and(|problem| problem.starts_with(TOO_LONG));
     let (within, answered, record) = asked(Past::GivenUp, unwind, budget)?;
     let loops = exhausted(&within);
     if answered || loops.is_empty() || within.out_of_time() || crate::equivalence::refuses_gaps(&within) {
@@ -64,8 +69,11 @@ pub fn ask(
         return Ok((within, unwind));
     }
     runs.push(record);
+    if too_long(&within) {
+        long = Some((within, unwind));
+    }
     let began = Instant::now();
-    let (mut entry, answered, record) = asked(Past::FromEntry(Arc::new(loops)), unwind, left() / 2)?;
+    let (mut entry, answered, record) = asked(Past::FromEntry(Arc::new(loops)), unwind, left() * 3 / 4)?;
     runs.push(record);
     if answered {
         return Ok((entry, unwind));
@@ -83,12 +91,19 @@ pub fn ask(
         if answered {
             return Ok((more, bound));
         }
-        if more.out_of_time() || exhausted(&more).is_empty() {
+        let last = more.out_of_time() || exhausted(&more).is_empty();
+        if long.is_none() && too_long(&more) {
+            long = Some((more, bound));
+        }
+        if last {
             break;
         }
     }
     let (past, answered, record) = asked(Past::Covered, unwind, left())?;
     runs.push(record);
+    if let Some(found) = long.filter(|_| !answered) {
+        return Ok(found);
+    }
     if !answered && past.out_of_time() && !entry.out_of_time() {
         if let Some(problem) = &mut entry.problem {
             problem.push_str(". ");

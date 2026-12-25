@@ -28,7 +28,7 @@ pub(super) fn by_allocation(path: &Path) -> HashMap<u64, usize> {
 /// operand stack, a static field or an interned literal reaches through fields, cells of references and the
 /// objects one is the same as ([`Obj::same`]). An object outside it is one no instruction reads or writes again,
 /// such as the arrays a method made and returned without.
-pub(super) fn reachable(path: &Path) -> HashSet<u64> {
+pub(in crate::bmc) fn reachable(path: &Path) -> HashSet<u64> {
     let mut seen: HashSet<usize> = HashSet::new();
     let mut queue: Vec<usize> = Vec::new();
     let reach = |v: &Val, seen: &mut HashSet<usize>, queue: &mut Vec<usize>| {
@@ -69,6 +69,11 @@ pub(super) struct Pairing {
     pub(super) met: Vec<(usize, usize, Held)>,
     pub(super) back: HashMap<usize, usize>,
     pub(super) start: HashMap<usize, usize>,
+    /// What the path to the later state has decided, where that state has each object by its allocation, and the allocation of each
+    /// object of the earlier one.
+    decided: HashSet<Lit>,
+    there: HashMap<u64, usize>,
+    made: Vec<u64>,
 }
 
 /// What holds a reference, for a reason.
@@ -82,6 +87,10 @@ pub(super) enum Held {
 }
 
 impl Pairing {
+    fn of(start: &Path, back: &Path) -> Pairing {
+        Pairing { decided: back.cond.iter().copied().collect(), there: by_allocation(back), made: start.objects.iter().map(|o| o.made).collect(), ..Pairing::default() }
+    }
+
     /// Takes the object `x` of the one state and `y` of the other for one: `false` where either is taken for another
     /// already, or only one of them is null.
     pub(super) fn meet(&mut self, x: Option<usize>, y: Option<usize>, held: &Held) -> bool {
@@ -104,6 +113,16 @@ impl Pairing {
             (Val::I(x), Val::I(y)) | (Val::J(x), Val::J(y)) => Some(x == y),
             (Val::R(p), Val::R(q)) => self.meet(*p, *q, held).then_some(true),
             (Val::C(p), Val::C(q)) => (p.0.len() == q.0.len() && p.0.iter().zip(&q.0).all(|((g, p), (h, q))| g == h && self.meet(*p, *q, held))).then_some(true),
+            // One of several, each under a condition, which is known since the path came to a branch on it. It is the reference it was.
+            // What the others are is to be as it was, too: the state at the head has all of them.
+            (Val::C(p), Val::R(q)) => {
+                let one = p.0.iter().position(|(g, _)| self.decided.contains(g))?;
+                p.0.iter().enumerate().all(|(k, (_, p))| match p {
+                    p if k == one => self.meet(*p, *q, held),
+                    Some(o) => self.there.get(&self.made[*o]).copied().is_none_or(|there| self.meet(Some(*o), Some(there), held)),
+                    None => true,
+                }).then_some(true)
+            }
             // A handle is what it reaches; a value an observation left out is the one the state already had.
             (Val::Handle(x), Val::Handle(y)) => (x == y).then_some(true),
             (Val::Unobserved(x), Val::Unobserved(y)) => Rc::ptr_eq(x, y).then_some(true),
@@ -169,7 +188,7 @@ pub(super) struct Changed {
 /// from outside the heap (an interned literal) is the same on both sides.
 pub(super) fn differences(start: &Path, back: &Path, replaced: bool, defaulted: impl Fn(&Obj, &str) -> bool) -> Result<Changed, String> {
     let mut out = Vec::new();
-    let mut pairing = Pairing::default();
+    let mut pairing = Pairing::of(start, back);
     let reference = |what: String| format!("an iteration changes {what}, which holds a reference");
     let told = |held: &Held| match held {
         Held::Elsewhere => "an object".to_string(),
@@ -398,4 +417,27 @@ pub(super) fn only_there(path: &Path) -> Vec<Rc<Choice>> {
             })
     });
     choices
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A field held the one box or the other, by a condition that the path has come to a branch on since. It holds the box that it
+    /// held where it holds the one of the side taken, and only then. What the other box stands for is settled with it.
+    #[test]
+    fn a_reference_that_the_path_has_decided_on_is_the_one_it_was() {
+        const FIRST: Lit = 10;
+        let was = Val::C(Rc::new(Choice(vec![(FIRST, Some(0)), (-FIRST, Some(1))])));
+        let same = |decided: &[Lit], is: usize| {
+            let mut pairing = Pairing { decided: decided.iter().copied().collect(), there: HashMap::from([(71, 0), (72, 1)]), made: vec![71, 72], ..Pairing::default() };
+            let same = pairing.same(&was, &Val::R(Some(is)), &Held::Elsewhere);
+            (same, pairing.back)
+        };
+        let each = HashMap::from([(0, 0), (1, 1)]);
+        assert_eq!(same(&[4, FIRST], 0), (Some(true), each.clone()));
+        assert_eq!(same(&[-FIRST], 1), (Some(true), each));
+        assert_eq!(same(&[4, FIRST], 1).0, None, "the other box");
+        assert_eq!(same(&[4], 0).0, None, "nothing was decided");
+    }
 }

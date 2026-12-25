@@ -384,6 +384,14 @@ const FEW_CELLS: u32 = 8;
 /// The most elements of such an array that a counterexample is written down with.
 const MOST_SHOWN: usize = 1 << 16;
 
+/// What the reason for no verdict begins with where a violation was found and every input of it is too long to be written down
+/// ([`crate::attempts`]).
+pub const TOO_LONG: &str = "a counterexample was found, and none whose arrays have";
+
+/// How much of the solver's work it is worth, in conflicts, to see whether an array too long to be written down could be shorter by
+/// one bit of its length ([`Engine::too_long`]).
+const SHORTER: u64 = 500;
+
 /// The most questions to the solver in making a witness the least input ([`Engine::least`]).
 const LEAST_QUESTIONS: usize = 2048;
 
@@ -1106,8 +1114,8 @@ struct Path {
     statics: BTreeMap<(String, String), Val>,
     /// The loop an iteration of which the path runs to find the loop's invariant ([`loops`]).
     probing: Option<loops::Probe>,
-    /// The loop past its bound whose invariant the path is to be given next, at its head, once the other paths
-    /// that get there have joined it ([`loops::Due`]).
+    /// What the path has next before any instruction: mostly an invariant of the loop whose bound it went past, once the other
+    /// paths that get to its head have joined it ([`loops::Due`]).
     due: Option<Box<loops::Due>>,
     /// Whether the path is past a loop an invariant covers: its state then stands for more than the states a run
     /// reaches, and a computed index into a large array is not followed ([`loops`]).
@@ -1626,6 +1634,11 @@ struct Engine<'a> {
     arrays: Vec<(u32, Type, Bits, Vec<Bits>)>,
     /// The array parameters of any length: slot, element type, length and what the caller's array holds ([`fills`]).
     texts: Vec<(u32, Type, Bits, fills::Fill)>,
+    /// The buffers a loop was seen to fill from a text ([`Engine::buffered`]), by allocation: the text, and the allocation of the array
+    /// it was taken from.
+    pieces: HashMap<u64, (fills::Fill, u64)>,
+    /// What [`fills::front`] said of a content, by its name, the text's and how long the array is.
+    fronts: HashMap<(u64, u64, Bits), (Bits, Bits)>,
     /// What the models the run used take for granted beyond the bytecode (the default locale, under
     /// [`strings::LOCALE_ASSUMPTION`]), for the statement.
     assumed: std::collections::BTreeSet<String>,
@@ -1648,9 +1661,13 @@ struct Engine<'a> {
     ended_past: bool,
     /// While an iteration is run to find a loop's invariant: the arrays read or written at an index that is no
     /// constant, by allocation, each with the index ([`loops`]).
-    indexed: Option<Vec<(u64, Bits)>>,
+    indexed: Option<Vec<loops::Indexed>>,
+    /// The input whose way is taken at each branch while a loop is followed under it ([`loops`]), with no question to the solver.
+    guided: Option<Model>,
+    /// The states in which the paths of an iteration leave its loop, while one is run to find the loop's invariant ([`loops`]).
+    leaving: Option<Vec<Path>>,
     /// The differences computed in that iteration, each by what was taken from what ([`Engine::subtracted`]).
-    differed: Vec<(Bits, Bits)>,
+    differed: Vec<loops::Differed>,
     /// The same loops by class, method and head, for [`Engine::summarize_at_entry`].
     known_loops: HashMap<(String, String, u32), loops::Known>,
     /// Of each loop whose head has had states of several structures, the locals that every iteration run so far leaves greater
@@ -1795,6 +1812,8 @@ fn check_once(cp: &ClassPath, class: &str, method: &str, options: &Options) -> R
         params: Vec::new(),
         arrays: Vec::new(),
         texts: Vec::new(),
+        pieces: HashMap::new(),
+        fronts: HashMap::new(),
         string_arrays: Vec::new(),
         object_arrays: Vec::new(),
         assumed: Default::default(),
@@ -1811,6 +1830,8 @@ fn check_once(cp: &ClassPath, class: &str, method: &str, options: &Options) -> R
         field_handles: Vec::new(),
         ties: Default::default(),
         indexed: None,
+        guided: None,
+        leaving: None,
         differed: Vec::new(),
         choices: Vec::new(),
         // The arrays that a method makes have cells up to a small bound where a caller's may have any length.
@@ -2058,6 +2079,12 @@ fn check_once(cp: &ClassPath, class: &str, method: &str, options: &Options) -> R
         // Whether every such candidate was on a path past a loop's invariant: the exhausted unwinding is then the
         // first stop ([`past_exhausted`]).
         let mut unqualified_only_past = true;
+        // The first violating path that only arrays too long to be written down take, and whether every such path was past an
+        // invariant. Another path may have a shorter one, as it does where the first to fail is an overflow.
+        let mut long: Option<String> = None;
+        let mut long_only_past = true;
+        // Whether a path ended at a gap, which is on record where it did.
+        let mut at_gap = false;
         let violation = |engine: &Engine, best: Option<(usize, Input)>| {
             let (stage, input) = best.expect("a violation");
             let stage = STAGES.get(stage).map(|(lo, hi)| format!("[{lo}:{hi}]"));
@@ -2078,14 +2105,23 @@ fn check_once(cp: &ClassPath, class: &str, method: &str, options: &Options) -> R
                 break 'search Ok(if best.is_some() { violation(&engine, best) } else { outcome(&engine, Verdict::Unverifiable, Input::default(), None, Some(format!("more than {} paths; the budget is spent", engine.max_paths))) });
             }
             match engine.run(path) {
-                Ok(End::Returned) | Ok(End::Infeasible) | Ok(End::Parked) | Ok(End::Gap) | Ok(End::Back(..)) | Ok(End::Left) => {}
+                Ok(End::Returned) | Ok(End::Infeasible) | Ok(End::Parked) | Ok(End::Back(..)) | Ok(End::Left) => {}
+                Ok(End::Gap) => at_gap = true,
                 Ok(End::Violation(mut cond, platform)) => {
+                    // Before anything of the input is held fixed.
+                    let short = match engine.with_short_texts(&mut cond) {
+                        Ok(short) => short,
+                        Err(stop) => break 'search Ok(if best.is_some() { violation(&engine, best) } else { outcome(&engine, Verdict::Unverifiable, Input::default(), None, Some(stop_text(&stop))) }),
+                    };
                     if let Some(why) = platform {
                         match engine.qualify_platform_failure(&mut cond, &mut platform_failures) {
                             Ok(true) => {}
                             Ok(false) => {
                                 unqualified = Some(why);
                                 unqualified_only_past &= engine.ended_past;
+                                if !short {
+                                    continue;
+                                }
                                 match engine.await_jvm(&cond, why) {
                                     Ok(true) if best.is_none() => engine.bound_the_rest(started),
                                     Ok(_) => {}
@@ -2095,6 +2131,16 @@ fn check_once(cp: &ClassPath, class: &str, method: &str, options: &Options) -> R
                             }
                             Err(stop) => break 'search Ok(if best.is_some() { violation(&engine, best) } else { outcome(&engine, Verdict::Unverifiable, Input::default(), None, Some(stop_text(&stop))) }),
                         }
+                    }
+                    if !short {
+                        long_only_past &= engine.ended_past;
+                        if long.is_none() {
+                            match engine.too_long(&cond) {
+                                Ok(why) => long = Some(why),
+                                Err(stop) => break 'search Ok(if best.is_some() { violation(&engine, best) } else { outcome(&engine, Verdict::Unverifiable, Input::default(), None, Some(stop_text(&stop))) }),
+                            }
+                        }
+                        continue;
                     }
                     let (stage, input) = match engine.staged_input(&cond) {
                         Ok(found) => found,
@@ -2129,6 +2175,11 @@ fn check_once(cp: &ClassPath, class: &str, method: &str, options: &Options) -> R
         if best.is_some() {
             break 'search Ok(violation(&engine, best));
         }
+        if let Some(problem) = long {
+            let exhausted: Vec<Exhausted> = engine.exhausted.values().cloned().collect();
+            let problem = if long_only_past { past_exhausted(problem, &exhausted, true) } else { problem };
+            break 'search Ok(outcome(&engine, Verdict::Unverifiable, Input::default(), None, Some(problem)));
+        }
         if !engine.met.is_empty() && (engine.gap_mode.refuses() || engine.met.keys().any(|g| !g.kind.assumable())) {
             let refused: BTreeMap<Gap, std::collections::BTreeSet<Site>> = engine.met.iter().filter(|(g, _)| engine.gap_mode.refuses() || !g.kind.assumable()).map(|(g, s)| (g.clone(), s.clone())).collect();
             let problem = refused_gaps(&gaps::records(&refused, jdk.as_deref(), None), engine.gap_mode);
@@ -2144,6 +2195,9 @@ fn check_once(cp: &ClassPath, class: &str, method: &str, options: &Options) -> R
         }
         if let Some(what) = given_up {
             break 'search Ok(outcome(&engine, Verdict::Unverifiable, Input::default(), None, Some(format!("a loop was not fully unwound with --unwind {} ({what})", options.unwind))));
+        }
+        if at_gap {
+            break 'search Ok(outcome(&engine, Verdict::Unverifiable, Input::default(), None, Some("a path ended at a gap that is not on the run's record".into())));
         }
         Ok(outcome(&engine, Verdict::Verified, Input::default(), None, None))
     };
@@ -2399,13 +2453,14 @@ impl<'a> Engine<'a> {
         loop {
             if let Some(probe) = &path.probing {
                 if probe.left(&path) {
+                    self.leaving.iter_mut().for_each(|leaving| leaving.push(path.clone()));
                     return Ok(End::Left);
                 }
                 if probe.returned(&path) {
                     return Ok(End::Back(0, Some(Box::new(path))));
                 }
             }
-            if !path.resumed && path.due.is_none() && self.paths > self.merge_after {
+            if !path.resumed && path.due.is_none() && self.paths > self.merge_after && self.guided.is_none() {
                 let frame = path.frames.last().expect("a frame");
                 let eager = self.eager();
                 if frame.code.joins[frame.at] || (eager && frame.code.exits[frame.at]) {
@@ -2417,29 +2472,44 @@ impl<'a> Engine<'a> {
                 }
             }
             if let Some(due) = path.due.take() {
-                if !path.resumed {
-                    path.frames.iter_mut().for_each(Frame::forget_dead);
-                    let mut key = join_key(&path, self.eager());
-                    // After the paths that are still in the loop's body, which may come to wait here too.
-                    *key.last_mut().expect("a frame").0.last_mut().expect("its instruction") = (due.last(&path), u32::MAX);
-                    path.due = Some(due);
-                    self.waiting.entry(key).or_default().push(path);
-                    return Ok(End::Parked);
-                }
-                path.resumed = false;
-                if let Some(end) = self.cover(&mut path, &due)? {
+                let end = match *due {
+                    loops::Due::Invariant(wanted) if !path.resumed => {
+                        path.frames.iter_mut().for_each(Frame::forget_dead);
+                        let mut key = join_key(&path, self.eager());
+                        // After the paths that are still in the loop's body, which may come to wait here too.
+                        *key.last_mut().expect("a frame").0.last_mut().expect("its instruction") = (wanted.last(&path), u32::MAX);
+                        path.due = Some(Box::new(loops::Due::Invariant(wanted)));
+                        self.waiting.entry(key).or_default().push(path);
+                        return Ok(End::Parked);
+                    }
+                    loops::Due::Invariant(wanted) => {
+                        path.resumed = false;
+                        self.cover(&mut path, &wanted)?
+                    }
+                    loops::Due::Return(head, from) => self.back_at(&mut path, head, from)?,
+                    loops::Due::Violation(cond, platform) => Some(End::Violation(cond, platform)),
+                };
+                if let Some(end) = end {
                     self.ended_past = path.loose;
                     return Ok(end);
                 }
                 continue;
             }
             path.resumed = false;
-            if self.summarize_at_entry(&mut path)? {
-                continue;
+            match if self.guided.is_none() { self.summarize_at_entry(&mut path)? } else { None } {
+                Some(loops::Covered::GoesOn) => continue,
+                Some(_) => {
+                    self.ended_past = path.loose;
+                    return Ok(End::Back(0, None));
+                }
+                None => {}
             }
             steps += 1;
             if steps % 256 == 0 && Instant::now() > self.deadline {
                 return Err(Stop::Budget("the engine did not finish within the time limit".into()));
+            }
+            if self.guided.is_some() {
+                self.settle_operands(&mut path);
             }
             match self.step(&mut path)? {
                 Some(End::Back(head, _)) if path.probing.as_ref().is_some_and(|probe| probe.is(path.frames.len(), head)) => return Ok(End::Back(head, Some(Box::new(path)))),
@@ -2467,6 +2537,11 @@ impl<'a> Engine<'a> {
         }
         if c == FALSE || path.cond.contains(&-c) {
             return Ok(Sides::Else);
+        }
+        if let Some(mut model) = self.guided.take() {
+            let holds = self.b.holds(&mut model, c);
+            self.guided = Some(model);
+            return Ok(if holds { Sides::Then } else { Sides::Else });
         }
         let (mut then_models, mut else_models): (Vec<Model>, Vec<Model>) = (Vec::new(), Vec::new());
         for mut model in path.models.drain(..) {
@@ -2589,7 +2664,7 @@ impl<'a> Engine<'a> {
     }
 
     fn staged_input_solved(&mut self, cond: &[Lit]) -> Result<(usize, Input), Stop> {
-        let mut assumptions = self.with_short_texts(cond)?;
+        let mut assumptions = cond.to_vec();
         for i in 0..STAGES.len() {
             let l = self.stage_literal(i);
             assumptions.push(l);
@@ -2606,25 +2681,55 @@ impl<'a> Engine<'a> {
         Ok((STAGES.len(), self.input()))
     }
 
-    /// The condition of a violating path, and of the arrays that may have any length ([`fills`]) that they are as short as one
-    /// of a few bounds, where a violation has such ones: the input is written down with every element, and a question about
-    /// short arrays is an easier one. Refuses where none is short enough to be written down.
-    fn with_short_texts(&mut self, cond: &[Lit]) -> Result<Vec<Lit>, Stop> {
-        let mut assumptions = cond.to_vec();
+    /// Adds to the condition of a violating path that the arrays that may have any length ([`fills`]) are as short as one of a few
+    /// bounds, where a violation has such ones: the input is written down with every element, and a question about short arrays
+    /// is an easier one. `false` where none is short enough to be written down. The solver's model is an input either way.
+    fn with_short_texts(&mut self, cond: &mut Vec<Lit>) -> Result<bool, Stop> {
         if self.texts.is_empty() {
-            return Ok(assumptions);
+            return Ok(true);
         }
         for most in [FEW_CELLS as usize, 1 << 10, MOST_SHOWN] {
             let most = self.b.constant(most as i64, 32);
             let lengths: Vec<Bits> = self.texts.iter().map(|(_, _, length, _)| length.clone()).collect();
             let short: Vec<Lit> = lengths.iter().map(|length| self.b.sle(length, &most)).collect();
-            assumptions.push(self.b.all(&short));
-            if self.solve(&assumptions)? {
-                return Ok(assumptions);
+            cond.push(self.b.all(&short));
+            if self.solve(cond)? {
+                return Ok(true);
             }
-            assumptions.pop();
+            cond.pop();
         }
-        Err(Stop::Unsupported(format!("a counterexample was found, and none whose arrays have {MOST_SHOWN} elements or fewer, the most that are written down")))
+        if !self.solve(cond)? {
+            return Err(Stop::Budget("the solver changed its mind about a violating path".into()));
+        }
+        Ok(false)
+    }
+
+    /// Why the violating path of condition `cond` gives no counterexample, where its arrays are too long to be written down, and
+    /// how long they have to be. The lengths are the only part of the input that is looked for, from the highest bit down, each
+    /// with little work: the other paths are still to be run, and a bit with no quick answer stays as it is.
+    fn too_long(&mut self, cond: &[Lit]) -> Result<String, Stop> {
+        let mut assumptions = cond.to_vec();
+        if !self.solve(&assumptions)? {
+            return Err(Stop::Budget("the solver changed its mind about a violating path".into()));
+        }
+        let lengths: Vec<Bits> = self.texts.iter().map(|(_, _, length, _)| length.clone()).collect();
+        let mut found: Vec<i64> = lengths.iter().map(|length| self.b.eval(length)).collect();
+        for (n, length) in lengths.iter().enumerate() {
+            for (k, &bit) in length.iter().enumerate().rev().filter(|(_, bit)| **bit != TRUE && **bit != FALSE) {
+                assumptions.push(-bit);
+                if found[n] >> k & 1 == 0 {
+                    continue;
+                }
+                if self.within(&assumptions, SHORTER)? == Some(true) {
+                    found = lengths.iter().map(|length| self.b.eval(length)).collect();
+                } else {
+                    assumptions.pop();
+                    assumptions.push(bit);
+                }
+            }
+        }
+        let found: Vec<String> = found.iter().map(i64::to_string).collect();
+        Ok(format!("{TOO_LONG} {MOST_SHOWN} elements or fewer, the most that are written down. One has arrays of {} elements, in the order of the parameters", found.join(" and ")))
     }
 
     /// In a run that covered a loop by an invariant ([`loops`]), makes the solver's model of `assumptions` the
@@ -4180,6 +4285,13 @@ impl<'a> Engine<'a> {
             }
             let count = frame.back_edges.entry(target).or_insert(0);
             *count += 1;
+            if self.guided.is_some() {
+                if *count > loops::INNER_TURNS {
+                    return Ok(Some(End::Unwound("a loop goes round too often to follow it".into())));
+                }
+                frame.at = to;
+                return Ok(None);
+            }
             if *count > self.unwind {
                 if frame.in_initializer && !frame.symbolic_heads.contains(&target)
                     && self.indexed.is_none()
@@ -7380,7 +7492,7 @@ impl<'a> Engine<'a> {
         let r = match op {
             ArithOp::Add => self.b.add(&x, &y),
             ArithOp::Sub => {
-                self.subtracted(&x, &y);
+                self.subtracted(path, &x, &y);
                 self.b.sub(&x, &y)
             }
             ArithOp::Mul => self.b.mul_lazy(&x, &y),

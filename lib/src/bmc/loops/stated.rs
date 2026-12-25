@@ -6,12 +6,13 @@
 //! guess decides is whether the invariant found says enough.
 
 use super::*;
+use std::borrow::Cow;
 
 /// The greatest power of two that a number is stated to be at most as many times a counter of the loop's ([`Form::AtMostTimes`]).
 pub(super) const MOST_TIMES: u8 = 6;
 
 /// How many ways a broken relation is stated again with an excuse ([`excuses`]).
-pub(super) const MOST_EXCUSES: usize = 8;
+pub(super) const MOST_EXCUSES: usize = 12;
 
 /// One number a candidate is stated of.
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
@@ -22,6 +23,10 @@ pub(super) enum Scalar {
     Cell(u64, usize),
     /// How long the array of this allocation is, or the text.
     Length(u64),
+    /// Where in a text the piece begins that the array of this allocation has at its front, and how many places hold it
+    /// ([`super::super::fills::front`]).
+    From(u64),
+    Held(u64),
     /// The first less the second, two ints or two longs, where an iteration computes it ([`Engine::computed`]): how far a
     /// position is into the segment it is in, or what is left to read. A relation of it is one of three numbers.
     Less(Box<Scalar>, Box<Scalar>),
@@ -52,6 +57,11 @@ impl Scalar {
     /// Whether it is computed from two numbers of the state, and is none of its own.
     pub(super) fn computed(&self) -> bool {
         matches!(self, Scalar::Less(..))
+    }
+
+    /// Whether it says which piece of a text a buffer holds.
+    pub(super) fn of_a_piece(&self) -> bool {
+        matches!(self, Scalar::From(_) | Scalar::Held(_))
     }
 
     /// The numbers of the state that it is made of: itself, or the two it is computed from.
@@ -90,6 +100,9 @@ pub(super) enum Form {
     /// The other number and this much more: two cursors that move together. Of two ints it is their difference as
     /// an int, which wraps as they do. An int beside a long is taken for the long it widens to.
     Apart(Scalar, i64),
+    /// The first of the two less the second: where a buffer's piece of a text begins, by a place in the text and the place in the
+    /// buffer that has the same unit.
+    Between(Scalar, Scalar),
     /// The two added up (`true`), or the other taken from it, give what they gave in the state the search began from, which
     /// may depend on the input: `off += n; len -= n`. The bits are that number, as wide as the wider of the two.
     Kept(Scalar, bool, Bits),
@@ -109,13 +122,30 @@ pub(super) enum Form {
 impl Form {
     /// Whether it says something of two numbers.
     pub(super) fn names_another(&self) -> bool {
-        matches!(self, Form::Apart(..) | Form::Kept(..) | Form::AtMostOf(_) | Form::AtLeastOf(_) | Form::Below(_) | Form::Above(_) | Form::AtMostTimes(..) | Form::Either(..))
+        matches!(self, Form::Apart(..) | Form::Between(..) | Form::Kept(..) | Form::AtMostOf(_) | Form::AtLeastOf(_) | Form::Below(_) | Form::Above(_) | Form::AtMostTimes(..) | Form::Either(..))
+    }
+
+    /// How much it takes to say it: the more, the likelier other statements say it together ([`super::Engine::implied`]).
+    pub(super) fn weight(&self) -> usize {
+        match self {
+            Form::Either(first, _, second) => 10 + first.weight() + second.weight(),
+            Form::AtMostTimes(..) => 5,
+            Form::Apart(..) | Form::Between(..) | Form::Kept(..) | Form::Unchanged(_) => 1,
+            Form::AtMostOf(_) | Form::AtLeastOf(_) => 3,
+            Form::Below(_) | Form::Above(_) => 2,
+            Form::Low(..) | Form::NonNegative => 4,
+            Form::AtLeast(_) | Form::AtMost(_) | Form::Fits(_) | Form::Index(_) => 0,
+        }
     }
 
     /// The numbers of the state that it names beside its own.
     fn names(&self, out: &mut Vec<Scalar>) {
         match self {
             Form::Apart(other, _) | Form::Kept(other, ..) | Form::AtMostOf(other) | Form::AtLeastOf(other) | Form::Below(other) | Form::Above(other) | Form::AtMostTimes(other, _) => out.extend(other.parts()),
+            Form::Between(one, two) => {
+                out.extend(one.parts());
+                out.extend(two.parts());
+            }
             Form::Either(first, other, second) => {
                 first.names(out);
                 out.extend(other.parts());
@@ -125,10 +155,20 @@ impl Form {
         }
     }
 
+    /// The two numbers that it says a piece of a text begins by, with an excuse or none.
+    pub(super) fn place(&self) -> Option<(&Scalar, &Scalar)> {
+        match self {
+            Form::Between(one, two) => Some((one, two)),
+            Form::Either(first, ..) => first.place(),
+            _ => None,
+        }
+    }
+
     /// The form said of the numbers `to` gives for its own, where it says the like of any number.
     pub(super) fn renamed(&self, to: &BTreeMap<Scalar, Scalar>) -> Option<Form> {
         Some(match self {
             Form::Apart(other, by) => Form::Apart(other.renamed(to)?, *by),
+            Form::Between(one, two) => Form::Between(one.renamed(to)?, two.renamed(to)?),
             Form::AtMostOf(other) => Form::AtMostOf(other.renamed(to)?),
             Form::AtLeastOf(other) => Form::AtLeastOf(other.renamed(to)?),
             Form::Below(other) => Form::Below(other.renamed(to)?),
@@ -196,10 +236,14 @@ pub(super) struct Number {
     pub(super) moves: bool,
     /// Whether it counts the loop's iterations: an int local that the loop's code only ever adds to, by a constant.
     pub(super) counts: bool,
+    /// Whether an iteration was seen to move it on by a constant: a position, or a count. While it is 0 or 1 it looks like a flag.
+    pub(super) steps: bool,
     /// Whether it is a field declared a boolean, which has no order to speak of.
     pub(super) boolean: bool,
     pub(super) width: usize,
     pub(super) values: Vec<i64>,
+    /// What it was when that sample entered the loop. Nothing is known of it where a broken statement added the sample.
+    pub(super) first: Vec<i64>,
     pub(super) constant: Option<i64>,
 }
 
@@ -209,6 +253,29 @@ impl Number {
         let by = self.values[k].wrapping_sub(other.values[k]);
         if self.width == 32 && other.width == 32 { i64::from(by as i32) } else { by }
     }
+}
+
+/// The number `of` among `known`, also where it is a difference of two of them that is none of the loop's own.
+pub(super) fn number<'a>(known: &'a [Number], of: &Scalar) -> Option<Cow<'a, Number>> {
+    let find = |scalar: &Scalar| known.iter().find(|number| number.of == *scalar);
+    if let Some(number) = find(of) {
+        return Some(Cow::Borrowed(number));
+    }
+    let Scalar::Less(one, two) = of else { return None };
+    let (one, two) = (find(one)?, find(two)?);
+    let wide = one.width.max(two.width) > 32;
+    let less = |x: &[i64], y: &[i64]| x.iter().zip(y).map(|(x, y)| { let by = x.wrapping_sub(*y); if wide { by } else { i64::from(by as i32) } }).collect();
+    Some(Cow::Owned(Number {
+        of: of.clone(),
+        moves: one.moves || two.moves,
+        counts: false,
+        steps: false,
+        boolean: false,
+        width: if wide { 64 } else { 32 },
+        values: less(&one.values, &two.values),
+        first: less(&one.first, &two.first),
+        constant: None,
+    }))
 }
 
 /// What a sum that outgrows the counter of the loop's iterations may stay below: the least few times the counter that every
@@ -230,17 +297,22 @@ pub(super) fn outgrown(sum: &Number, counter: &Number, failed: &BTreeSet<(Scalar
 /// flag's one value are weakened this way: they hold or they do not, where a bound that is broken says little of where
 /// it stops being true. `None` of it is taken on trust: what is stated here is a candidate like any other.
 pub(super) fn excuses(known: &[Number], of: &Scalar, form: &Form, has: &[bool]) -> Vec<(Scalar, Form)> {
-    let find = |scalar: &Scalar| known.iter().find(|number| number.of == *scalar);
-    let Some(x) = find(of) else { return Vec::new() };
-    let flag = |number: &Number| number.values.iter().all(|value| matches!(value, 0 | 1));
+    let Some(x) = number(known, of) else { return Vec::new() };
+    let x = &*x;
+    let flag = |number: &Number| !number.steps && number.values.iter().all(|value| matches!(value, 0 | 1));
     // Whether two numbers that have met may excuse it, and what other number it names.
     let (met, other): (bool, Option<&Scalar>) = match form {
         Form::Apart(other, _) => (true, Some(other)),
+        // Of the two, the one along the buffer has met something once all of it is read.
+        Form::Between(_, two) => (true, Some(two)),
         Form::Unchanged(_) => (true, None),
         Form::AtMost(0) | Form::AtLeast(1) if flag(x) => (true, None),
+        // Nothing left of one number is another one met too.
+        Form::AtMost(0) if x.of.computed() => (true, None),
         Form::AtMost(_) | Form::AtLeast(_) => (false, None),
         _ => return Vec::new(),
     };
+    let between = matches!(form, Form::Between(..));
     let (held, broken): (Vec<usize>, Vec<usize>) = (0..has.len()).partition(|&k| has[k]);
     if held.is_empty() || broken.is_empty() {
         return Vec::new();
@@ -249,7 +321,7 @@ pub(super) fn excuses(known: &[Number], of: &Scalar, form: &Form, has: &[bool]) 
     // is met by chance more often than another number is.
     let mut found: Vec<(u8, Scalar, Form)> = Vec::new();
     // The loop's own counter excuses nothing: that it has gone round is so of every state but the first.
-    for (i, u) in known.iter().enumerate().filter(|(_, u)| u.moves && !u.counts && !u.of.computed()) {
+    for (i, u) in known.iter().enumerate().filter(|(_, u)| u.moves && !u.counts && !u.of.computed() && !u.of.of_a_piece()) {
         if u.of != *of && flag(u) && (other.is_some() || !flag(x)) {
             for (set, excuse) in [(1, Form::AtLeast(1)), (0, Form::AtMost(0))] {
                 if broken.iter().all(|&k| u.values[k] == set) && held.iter().any(|&k| u.values[k] != set) {
@@ -257,7 +329,7 @@ pub(super) fn excuses(known: &[Number], of: &Scalar, form: &Form, has: &[bool]) 
                 }
             }
         }
-        for v in known[i + 1..].iter().filter(|v| met && !v.counts) {
+        for v in known[i + 1..].iter().filter(|v| met && !v.counts && !v.of.of_a_piece()) {
             let named = |scalar: &Scalar| scalar == of || Some(scalar) == other;
             // Two others may have met too, where one is a limit: an index and the length of what it goes through.
             let limit = !v.moves || matches!(v.of, Scalar::Length(_));
@@ -265,17 +337,22 @@ pub(super) fn excuses(known: &[Number], of: &Scalar, form: &Form, has: &[bool]) 
                 Some(_) => named(&u.of) != named(&v.of),
                 None => u.of != *of && v.of != *of,
             };
-            let apart = other.is_some() && !about && limit && !named(&u.of) && !named(&v.of);
+            let apart = other.is_some() && !about && (limit || between && u.of.beside(&v.of)) && !named(&u.of) && !named(&v.of);
             if !about && !apart || (other.is_some() || !flag(x)) && (u.boolean || v.boolean) {
                 continue;
             }
             let rank = if v.constant.is_some() { 2 } else if limit { 0 } else { 1 } + if apart { 6 } else { 0 };
             if !broken.iter().all(|&k| u.values[k] == v.values[k]) {
                 // The relation holds from where the two meet: a wrapper's position is its source's once what it has read ahead is used up.
-                for (order, excuse) in [(std::cmp::Ordering::Less, Form::Below(v.of.clone())), (std::cmp::Ordering::Greater, Form::Above(v.of.clone()))] {
-                    if broken.iter().all(|&k| u.values[k].cmp(&v.values[k]) == order) && held.iter().any(|&k| u.values[k].cmp(&v.values[k]) != order) {
-                        found.push((rank + 3, u.of.clone(), excuse));
-                    }
+                let orders = [
+                    (Form::Below(v.of.clone()), i64::lt as fn(&i64, &i64) -> bool),
+                    (Form::Above(v.of.clone()), i64::gt),
+                    (Form::AtMostOf(v.of.clone()), i64::le),
+                    (Form::AtLeastOf(v.of.clone()), i64::ge),
+                ];
+                let is = |order: &fn(&i64, &i64) -> bool, k: usize| order(&u.values[k], &v.values[k]);
+                if let Some((excuse, _)) = orders.into_iter().find(|(_, order)| broken.iter().all(|&k| is(order, k)) && held.iter().any(|&k| !is(order, k))) {
+                    found.push((rank + 3, u.of.clone(), excuse));
                 }
                 continue;
             }
@@ -298,24 +375,51 @@ pub(super) fn excuses(known: &[Number], of: &Scalar, form: &Form, has: &[bool]) 
 /// keeps of a read, or of a table, has them. A mask and the last state of a machine are named. A difference (`computed`) is
 /// of no kind.
 pub(super) fn bounds(values: &[i64], named: &[i64], computed: bool) -> Vec<Form> {
-    let (highest, lowest): (&[i64], &[i64]) = if computed { (&[], &[]) } else { (&[1, 255, 65535], &[0, -1, -128, -32768]) };
+    let (highest, lowest): (&[i64], &[i64]) = if computed { (&[0], &[0]) } else { (&[0, 1, 255, 65535], &[0, -1, -128, -32768]) };
     let most = named.iter().chain(highest).copied().filter(|most| values.iter().all(|value| value <= most)).min().map(Form::AtMost);
     let least = named.iter().chain(lowest).copied().filter(|least| values.iter().all(|value| value >= least)).max().map(Form::AtLeast);
     most.into_iter().chain(least).collect()
 }
 
-/// Which of the samples have the relation `form` of the number `of`, where the samples say.
+/// Which of the samples have `form` of the number `of`, where the samples say.
 pub(super) fn has(known: &[Number], of: &Scalar, form: &Form) -> Option<Vec<bool>> {
-    let find = |scalar: &Scalar| known.iter().find(|number| number.of == *scalar);
+    let find = |scalar: &Scalar| number(known, scalar);
     let x = find(of)?;
+    // Two numbers of a sample as they were when it entered the loop, added up or one taken from the other as the code would.
+    let both = |one: i64, two: i64, wide: bool, sum: bool| {
+        let by = if sum { one.wrapping_add(two) } else { one.wrapping_sub(two) };
+        if wide { by } else { i64::from(by as i32) }
+    };
+    let beside = |other: &Scalar, is: fn(&i64, &i64) -> bool| Some(x.values.iter().zip(&find(other)?.values).map(|(x, y)| is(x, y)).collect());
     Some(match form {
+        Form::AtLeast(least) => x.values.iter().map(|value| value >= least).collect(),
+        Form::AtMost(most) => x.values.iter().map(|value| value <= most).collect(),
+        Form::Low(bits, low) => x.values.iter().map(|value| value & ((1 << bits) - 1) == *low).collect(),
+        Form::NonNegative => x.values.iter().map(|value| *value >= 0).collect(),
+        Form::Fits(cells) => x.values.iter().map(|value| *value <= *cells as i64).collect(),
+        Form::Unchanged(_) => (0..x.values.len()).map(|k| x.first.get(k) == Some(&x.values[k])).collect(),
         Form::Apart(other, by) => {
             let y = find(other)?;
-            (0..x.values.len()).map(|k| x.from(y, k) == *by).collect()
+            (0..x.values.len()).map(|k| x.from(&y, k) == *by).collect()
         }
-        Form::AtMost(most) => x.values.iter().map(|value| value <= most).collect(),
-        Form::AtLeast(least) => x.values.iter().map(|value| value >= least).collect(),
-        _ => return None,
+        Form::Between(one, two) => {
+            let (one, two) = (find(one)?, find(two)?);
+            (0..x.values.len()).map(|k| one.from(&two, k) == x.values[k]).collect()
+        }
+        Form::Kept(other, sum, _) => {
+            let y = find(other)?;
+            let wide = x.width.max(y.width) > 32;
+            let kept = |k: usize| both(x.values[k], y.values[k], wide, *sum) == both(x.first[k], y.first[k], wide, *sum);
+            (0..x.values.len()).map(|k| k < x.first.len() && k < y.first.len() && kept(k)).collect()
+        }
+        Form::AtMostOf(other) => beside(other, i64::le)?,
+        Form::AtLeastOf(other) => beside(other, i64::ge)?,
+        Form::Below(other) => beside(other, i64::lt)?,
+        Form::Above(other) => beside(other, i64::gt)?,
+        Form::AtMostTimes(other, power) => x.values.iter().zip(&find(other)?.values).map(|(x, y)| *x <= y << power).collect(),
+        Form::Either(first, other, second) => has(known, of, first)?.into_iter().zip(has(known, other, second)?).map(|(first, second)| first || second).collect(),
+        // How long the array is, is no number the loop has.
+        Form::Index(_) => return None,
     })
 }
 
@@ -323,9 +427,9 @@ pub(super) fn has(known: &[Number], of: &Scalar, form: &Form) -> Option<Vec<bool
 /// first byte while the flag says so. Stated as that value or the flag's other one.
 pub(super) fn under_flags(known: &[Number]) -> Vec<(Scalar, Form)> {
     let mut stated = Vec::new();
-    let flags = known.iter().filter(|u| u.moves && !u.of.computed() && u.values.contains(&0) && u.values.contains(&1) && u.values.iter().all(|value| matches!(value, 0 | 1)));
+    let flags = known.iter().filter(|u| u.moves && !u.of.computed() && !u.of.of_a_piece() && u.values.contains(&0) && u.values.contains(&1) && u.values.iter().all(|value| matches!(value, 0 | 1)));
     for flag in flags {
-        for x in known.iter().filter(|x| x.moves && !x.of.computed() && x.of != flag.of) {
+        for x in known.iter().filter(|x| x.moves && !x.of.computed() && !x.of.of_a_piece() && x.of != flag.of) {
             for (set, unless) in [(1, Form::AtMost(0)), (0, Form::AtLeast(1))] {
                 let mut there = x.values.iter().zip(&flag.values).filter(|(_, is)| **is == set).map(|(value, _)| *value);
                 let Some(one) = there.next().filter(|one| there.all(|value| value == *one)) else { continue };
@@ -343,7 +447,7 @@ mod tests {
     use super::*;
 
     fn number(slot: usize, values: &[i64]) -> Number {
-        Number { of: Scalar::Local(slot), moves: true, counts: false, boolean: false, width: 32, values: values.to_vec(), constant: None }
+        Number { of: Scalar::Local(slot), moves: true, counts: false, steps: false, boolean: false, width: 32, values: values.to_vec(), first: values.to_vec(), constant: None }
     }
 
     fn apart(slot: usize) -> Form {
@@ -386,8 +490,9 @@ mod tests {
         // Three states that the code sets, a mask, and one of the code's numbers that is no bound of these.
         assert_eq!(bounds(&[2, 3], &[1, 2, 3, 63], false), [Form::AtMost(3), Form::AtLeast(2)]);
         assert_eq!(bounds(&[4, 39], &[1, 2, 3, 63], false), [Form::AtMost(63), Form::AtLeast(3)]);
-        // A difference has only the ones that the code names.
-        assert_eq!(bounds(&[0, 4], &[2, 4], true), [Form::AtMost(4)]);
+        // A difference has only zero and the ones that the code names.
+        assert_eq!(bounds(&[0, 4], &[2, 4], true), [Form::AtMost(4), Form::AtLeast(0)]);
+        assert_eq!(bounds(&[-9, 200], &[2, 4], true), []);
     }
 
     /// What is to hold of a position is said of the mark that a reset puts in its place.

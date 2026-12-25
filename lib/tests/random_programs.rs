@@ -164,3 +164,46 @@ fn no_search_forgets_what_an_array_of_any_length_holds() {
     }
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
 }
+
+/// What a buffer holds of a text of any length, and where a reader stands in both, through a loop that fills the buffer again and
+/// does one thing more in a late round. No claim that such a round breaks is proved (`f`). Without that step most of these readers
+/// are proved right, and some of the ones it does no harm to are here (`o`). A longer search is `RANDOM_REFILLS=100..140
+/// RANDOM_COUNT=40`.
+#[test]
+fn no_invariant_forgets_what_a_late_round_does_to_a_buffer() {
+    jvmcontract::tool_tier!();
+    if !has("javac") || !has("java") || !has("python3") {
+        return;
+    }
+    let setting = |name: &str| std::env::var(name).ok();
+    let seeds: Vec<u64> = setting("RANDOM_REFILLS").map_or(vec![1], |range| {
+        let (from, to) = range.split_once("..").expect("RANDOM_REFILLS is FROM..TO");
+        (from.parse().unwrap()..to.parse().unwrap()).collect()
+    });
+    let mut wrong = Vec::new();
+    for seed in seeds {
+        let folder = generated(seed, setting("RANDOM_COUNT").map_or(6, |n| n.parse().unwrap()), Some("refill"));
+        let mut cp = ClassPath::new().with_default_jdk();
+        cp.add(&folder.join("classes")).unwrap();
+        let (mut refuted, mut proved, mut open) = (0, 0, 0);
+        for (nth, line) in std::fs::read_to_string(folder.join("claims.txt")).unwrap().lines().enumerate() {
+            let name = line.split(' ').next().expect("a claim");
+            // Paths are merged from the start for every other claim.
+            let merge_after = [512, 0][nth % 2];
+            let options = Options { unwind: 1, merge_after, merge_heaps_after: 2 * merge_after, max_array_length: i32::MAX as u32, past: Past::GivenUp, timeout: Duration::from_secs(4), ..Options::default() };
+            let mut out = bmc::check(&cp, "Q", name, &options).unwrap();
+            if out.verdict == Verdict::Unverifiable && !out.exhausted.is_empty() {
+                let loops = out.exhausted.iter().map(|it| (it.class.replace('.', "/"), it.method.clone(), it.pc)).collect();
+                out = bmc::check(&cp, "Q", name, &Options { past: Past::FromEntry(Arc::new(loops)), ..options }).unwrap();
+            }
+            match out.verdict {
+                Verdict::Verified if name.starts_with('f') => wrong.push(format!("{name} of {}, merged after {merge_after}: proved, though a JVM gives a no", folder.display())),
+                Verdict::Verified => proved += 1,
+                Verdict::Violation => refuted += 1,
+                _ => open += 1,
+            }
+        }
+        eprintln!("seed {seed}: {refuted} refuted, {proved} proved, {open} open, {} wrong so far", wrong.len());
+    }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}

@@ -229,6 +229,16 @@ public final class H {
             check(start + rest == k);
         }
 
+        /** The start is put where the position is, which stays. They are one number, and their sum is what it was. */
+        public static void trailed(int n, int k) {
+            if (out(n, k)) return;
+            Box box = new Box();
+            for (int i = 0; i < n; i++) {
+                box.w = box.v;
+            }
+            check(box.w == box.v);
+        }
+
         /** A sum of ones and twos. */
         public static void summed(int n, int k) {
             if (out(n, k)) return;
@@ -729,6 +739,76 @@ public final class H {
                 next = i < k ? bytes[i & 3] & 0xFF : i == 6 ? 256 : -1;
             }
             check(next >= -1 && next < 256);
+        }
+
+        /** A late round leaves the loop by a return. */
+        public static void returned(int n, int k) {
+            if (out(n, k)) return;
+            check(first(n) < 0);
+        }
+
+        private static int first(int n) {
+            for (int i = 0; i < n; i++) {
+                if (i == 6) {
+                    return i;
+                }
+            }
+            return -1;
+        }
+
+        /** A late round leaves it by an exception. */
+        public static void thrown(int n, int k) {
+            if (out(n, k)) return;
+            boolean caught = false;
+            try {
+                for (int i = 0; i < n; i++) {
+                    if (i == 6) {
+                        throw new IllegalStateException();
+                    }
+                }
+            } catch (IllegalStateException e) {
+                caught = true;
+            }
+            check(!caught);
+        }
+
+        /** A late round, of one caller in many, reads a text that the JVM's locale has a part in, which is a gap. */
+        public static void unread(int n, int k) {
+            if (out(n, k)) return;
+            int read = 0;
+            for (int i = 0; i < n; i++) {
+                if (i == 6 && k == 11 && String.format("%d", k).length() > 0) {
+                    read = 1;
+                }
+            }
+            check(read == 0);
+        }
+
+        record Pair(int one, int two) {}
+
+        /** A late round, of one caller in many, does what the checker does not do: it calls a method that the JVM writes for a record. */
+        public static void unfollowed(int n, int k) {
+            if (out(n, k)) return;
+            int read = 0;
+            for (int i = 0; i < n; i++) {
+                if (i == 6 && k == 11 && new Pair(k, i).equals(new Pair(k, i))) {
+                    read = 1;
+                }
+            }
+            check(read == 0);
+        }
+
+        /** The position moves on once, for one caller in many, after the start was put there. */
+        public static void trailed(int n, int k) {
+            if (out(n, k)) return;
+            Box box = new Box();
+            for (int i = 0; i < n; i++) {
+                box.w = box.v;
+                if (i == 6 && k == 11) {
+                    box.v++;
+                }
+            }
+            check(box.w == box.v);
         }
 
         /** The sum gets a hundred, once. */

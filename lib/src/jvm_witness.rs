@@ -838,27 +838,27 @@ fn push(a: &Argument, t: &Type, code: &mut CodeBuilder, writer: &mut ClassWriter
         }
         (Argument::Strings(items), _) => {
             let string = writer.pool.class("java/lang/String");
-            code.iconst(items.len() as i32);
+            push_scalar(Value::Int(items.len() as i32), &Type::Int, code, writer);
             code.op_u16(0xbd, string); // anewarray
             for (k, item) in items.iter().enumerate() {
                 let Some(units) = item else { continue };
                 code.op(0x59); // dup
-                code.iconst(k as i32);
+                push_scalar(Value::Int(k as i32), &Type::Int, code, writer);
                 push(&Argument::String(units.clone()), &Type::Object("java/lang/String".into()), code, writer);
                 code.op(0x53); // aastore
             }
         }
         (Argument::Rows(rows), Type::Array(row_type)) => {
             use crate::jbmc::PrimitiveRow;
-            code.iconst(rows.len() as i32);
+            push_scalar(Value::Int(rows.len() as i32), &Type::Int, code, writer);
             code.op_u16(0xbd, writer.pool.class(&row_type.descriptor()));
             for (index, row) in rows.iter().enumerate() {
                 match row {
                     PrimitiveRow::Null => continue,
-                    PrimitiveRow::Same(first) => push_earlier_cell(code, index, *first),
+                    PrimitiveRow::Same(first) => push_earlier_cell(code, writer, index, *first),
                     PrimitiveRow::Cells(values) => {
                         code.op(0x59);
-                        code.iconst(index as i32);
+                        push_scalar(Value::Int(index as i32), &Type::Int, code, writer);
                         push(&Argument::Array(values.clone()), row_type, code, writer);
                     }
                 }
@@ -869,15 +869,15 @@ fn push(a: &Argument, t: &Type, code: &mut CodeBuilder, writer: &mut ClassWriter
             let class = crate::bmc::reference_inputs::component(t).expect("checked direct component");
             let component = writer.pool.class(class);
             let init = writer.pool.method_ref(class, "<init>", "()V");
-            code.iconst(items.len() as i32);
+            push_scalar(Value::Int(items.len() as i32), &Type::Int, code, writer);
             code.op_u16(0xbd, component);
             for (i, cell) in items.iter().enumerate() {
                 match cell {
                     ObjectCell::Null => continue,
-                    ObjectCell::Same { index } => push_earlier_cell(code, i, *index),
+                    ObjectCell::Same { index } => push_earlier_cell(code, writer, i, *index),
                     ObjectCell::Object { fields } => {
                         code.op(0x59);
-                        code.iconst(i as i32);
+                        push_scalar(Value::Int(i as i32), &Type::Int, code, writer);
                         code.op_u16(0xbb, component);
                         code.op(0x59);
                         code.op_u16(0xb7, init);
@@ -893,7 +893,7 @@ fn push(a: &Argument, t: &Type, code: &mut CodeBuilder, writer: &mut ClassWriter
             }
         }
         (Argument::Array(items), Type::Array(element)) => {
-            code.iconst(items.len() as i32);
+            push_scalar(Value::Int(items.len() as i32), &Type::Int, code, writer);
             let (atype, store) = match element.as_ref() {
                 Type::Boolean => (4, 0x54),
                 Type::Char => (5, 0x55),
@@ -903,9 +903,17 @@ fn push(a: &Argument, t: &Type, code: &mut CodeBuilder, writer: &mut ClassWriter
                 _ => (10, 0x4f),
             };
             code.op_u8(0xbc, atype);
-            for (k, item) in items.iter().enumerate() {
+            // A new array holds zeros: what is written is the others, so that a long one of few numbers fits in a method.
+            let zero = |item: &Value| match item {
+                Value::Int(x) => *x == 0,
+                Value::Long(x) => *x == 0,
+                Value::Float(x) => x.to_bits() == 0,
+                Value::Double(x) => x.to_bits() == 0,
+                _ => false,
+            };
+            for (k, item) in items.iter().enumerate().filter(|(_, item)| !zero(item)) {
                 code.op(0x59);
-                code.iconst(k as i32);
+                push_scalar(Value::Int(k as i32), &Type::Int, code, writer);
                 push_scalar(*item, element, code, writer);
                 code.op(store);
             }
@@ -915,12 +923,12 @@ fn push(a: &Argument, t: &Type, code: &mut CodeBuilder, writer: &mut ClassWriter
 }
 
 /// Leave the outer array, destination index and the existing reference on the stack.
-fn push_earlier_cell(code: &mut CodeBuilder, dest: usize, source: usize) {
+fn push_earlier_cell(code: &mut CodeBuilder, writer: &mut ClassWriter, dest: usize, source: usize) {
     code.op(0x59); // preserve the outer array
     code.op(0x59);
-    code.iconst(source as i32);
+    push_scalar(Value::Int(source as i32), &Type::Int, code, writer);
     code.op(0x32); // aaload
-    code.iconst(dest as i32);
+    push_scalar(Value::Int(dest as i32), &Type::Int, code, writer);
     code.op(0x5f); // swap
 }
 

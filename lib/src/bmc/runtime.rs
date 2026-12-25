@@ -333,6 +333,37 @@ pub(super) fn integer_constant(owner: &str, name: &str, descriptor: &str) -> Opt
     }
 }
 
+const INTEGER: &str = "java/lang/Integer";
+
+/// Where a path keeps account of the boxes that `Integer.valueOf` made of numbers that are no constants
+/// ([`Engine::symbolic_integer`]), and beside them whether it does, and the greatest number that the JVM keeps a box of.
+const ENTRIES: &str = "<Integer.valueOf entries>";
+const BOXES_READY: &str = "<symbolic>";
+const MOST_BOXED: &str = "<qualified-high>";
+
+fn boxing(name: &str) -> (String, String) {
+    ("java/lang/Integer$IntegerCache".into(), name.into())
+}
+
+/// Leaves out of that account the boxes that nothing else holds. It is there so that two boxes of one number are one object, and
+/// no instruction can compare a box that is gone. A loop that boxes a number for a message it never writes would otherwise
+/// leave another state each time round.
+pub(super) fn forget_boxes(path: &mut Path) {
+    let first = (ENTRIES.to_string(), String::new());
+    let entries: Vec<((String, String), Val)> = path.statics.range(first..).take_while(|((owner, _), _)| owner == ENTRIES).map(|(key, value)| (key.clone(), value.clone())).collect();
+    if entries.is_empty() {
+        return;
+    }
+    for (key, _) in &entries {
+        path.statics.remove(key);
+    }
+    let held = loops::reachable(path);
+    let kept = entries.into_iter().map(|(_, value)| value).filter(|value| !matches!(value, Val::R(Some(o)) if !held.contains(&path.objects[*o].made)));
+    for (index, value) in kept.collect::<Vec<_>>().into_iter().enumerate() {
+        path.statics.insert((ENTRIES.into(), format!("{index:08}")), value);
+    }
+}
+
 pub(super) const RUNTIME: &str = "java/lang/Runtime";
 
 /// The least a figure of the JVM's memory is ([`Engine::platform_memory`]), by the method of `Runtime` that gives it.
@@ -655,7 +686,7 @@ impl Engine<'_> {
     /// Outside the mandatory cache the selected JDK's factory decides what it constructs.
     pub(super) fn cached_integral(&mut self, path: &mut Path, class: &'static str, word: &Bits) -> Option<Step> {
         let minimum = if class == "java/lang/Character" { 0 } else { i8::MIN };
-        if class == "java/lang/Integer" && path.statics.contains_key(&("java/lang/Integer$IntegerCache".into(), "<symbolic>".into())) {
+        if class == INTEGER && path.statics.contains_key(&boxing(BOXES_READY)) {
             return self.symbolic_integer(path, word);
         }
         let boxed = if let Some(n) = self.b.constant_value(word) {
@@ -724,22 +755,38 @@ impl Engine<'_> {
         Some(step)
     }
 
+    /// Readies the table of boxes that [`Engine::symbolic_integer`] keeps, with the ones that constants have already.
+    fn ready_boxes(&mut self, path: &mut Path) {
+        for (index, &object) in path.literals.iter().filter_map(|(key, o)|
+            matches!(key, Literal::CachedIntegral(INTEGER, _)).then_some(o)).enumerate() {
+            path.statics.insert((ENTRIES.into(), format!("{index:08}")), Val::R(Some(object)));
+        }
+        path.statics.insert(boxing(BOXES_READY), Val::I(self.b.constant(1, 32)));
+    }
+
+    /// Readies that table in `before`, a state at a loop's head, where an iteration from it was the first to use it. A JVM has its
+    /// cache from the start, and no instruction can tell when the checker began to keep account of it. Whether it did so.
+    pub(super) fn boxes_before(&mut self, before: &mut Path, after: &Path) -> bool {
+        let mut readied = false;
+        if after.statics.contains_key(&boxing(BOXES_READY)) && !before.statics.contains_key(&boxing(BOXES_READY)) {
+            self.ready_boxes(before);
+            readied = true;
+        }
+        if let (Some(most), None) = (after.statics.get(&boxing(MOST_BOXED)), before.statics.get(&boxing(MOST_BOXED))) {
+            before.statics.insert(boxing(MOST_BOXED), most.clone());
+            readied = true;
+        }
+        readied
+    }
+
     /// Materialize the cache entries a path asks for, even when the key is an arbitrary
     /// int. For each concrete assignment the oldest candidate with equal value is the
     /// cached object. Outside the single VM-wide cache interval every call allocates.
     fn symbolic_integer(&mut self, path: &mut Path, word: &Bits) -> Option<Step> {
-        const INTEGER: &str = "java/lang/Integer";
-        const CACHE: &str = "java/lang/Integer$IntegerCache";
-        const ENTRIES: &str = "<Integer.valueOf entries>";
         if word.len() != 32 || self.previous.is_some() || self.pure.is_some() || self.frame.is_some() { return None; }
-        let marker = (CACHE.into(), "<symbolic>".into());
-        if !path.statics.contains_key(&marker) {
+        if !path.statics.contains_key(&boxing(BOXES_READY)) {
             if !self.cp.known_integer_cache() { return None; }
-            for (index, &object) in path.literals.iter().filter_map(|(key, o)|
-                matches!(key, Literal::CachedIntegral(INTEGER, _)).then_some(o)).enumerate() {
-                path.statics.insert((ENTRIES.into(), format!("{index:08}")), Val::R(Some(object)));
-            }
-            path.statics.insert(marker, Val::I(self.b.constant(1, 32)));
+            self.ready_boxes(path);
         }
         let mut entries = Vec::new();
         let candidates = path.statics.range((ENTRIES.to_string(), String::new())..);
@@ -759,7 +806,7 @@ impl Engine<'_> {
             let equal = self.b.eq(word, bits);
             if equal != FALSE { cached = choose(&mut self.b, equal, &Val::R(Some(*object)), &cached)?; }
         }
-        let high = path.statics.entry((CACHE.into(), "<qualified-high>".into())).or_insert_with(|| Val::I(self.b.fresh(32)));
+        let high = path.statics.entry(boxing(MOST_BOXED)).or_insert_with(|| Val::I(self.b.fresh(32)));
         let Val::I(high) = high else { return Some(unsupported("unbound Integer cache cutoff")); };
         let below = self.b.slt(word, &self.b.constant(-128, 32));
         let above_mandatory = self.b.slt(&self.b.constant(127, 32), word);
@@ -776,7 +823,7 @@ impl Engine<'_> {
     /// The selected JDKs allow their Integer cache to extend above 127. Keep one VM-wide cutoff
     /// across calls and values. A claim about a stored number can then hold for either identity.
     fn wide_integer(&mut self, path: &mut Path, word: &Bits, n: i32) -> Option<Step> {
-        let slot = ("java/lang/Integer$IntegerCache".to_string(), "<qualified-high>".to_string());
+        let slot = boxing(MOST_BOXED);
         if !path.statics.contains_key(&slot) {
             if !self.cp.known_integer_cache() { return None; }
             path.statics.insert(slot.clone(), Val::I(self.b.fresh(32)));

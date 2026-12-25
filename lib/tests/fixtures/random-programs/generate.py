@@ -1,6 +1,6 @@
 """Random small programs over the state a checker keeps, each with every value a JVM gives it over a small domain.
 
-    python3 generate.py SEED COUNT FOLDER [FEATURE,FEATURE ... | any]
+    python3 generate.py SEED COUNT FOLDER [FEATURE,FEATURE ... | any | refill]
 
 A program is `static long pN(int a, int b)`: branches, loops and a few operations on objects whose state lies partly outside
 their fields (a thread local, suppressed exceptions, a builder, a stream, an array that may be large). `Table` runs it for every
@@ -24,6 +24,12 @@ three elements out of four values. `Q.fN` is false as before. `Q.vN` says of eig
 elements, what pN returns for it, which is true, and `Q.wN` that it never returns that, which is false. `Q.eN` says of every array that
 pN gives the same for a copy of it. claims.txt has their names and the value. Only the v notice a write that is forgotten or put in the
 wrong place: whatever else an array holds, some array holds what an f forbids, and two copies are wrong alike.
+
+`refill` is a set of its own too: `static long pN(byte[] t, int a, int b)` reads such an array through a small buffer, in a loop of a
+rounds that fills it again, skips, goes back to a mark or keeps what is left of it, and does one thing more in a late round. It
+returns a yes or no: whether each unit was the next one of the text, or something about where the reader stands. The table is that of
+texts of up to nine units. Each claim says that pN never gives a no: of `Q.fN` a JVM gave one, and not before the late round. Of
+`Q.oN` it gave none, which may be so of every text.
 """
 import collections
 import itertools
@@ -344,6 +350,77 @@ class Any(Program):
             name, self.element, self.element, self.element, self.pick("t.length", "t.length", "2", "a", "b + 1"), "\n        ".join(body), " + ".join("(%s)" % one for one in used))
 
 
+class Refill(Program):
+    """A reader of a text through a buffer that a loop fills again, which does one thing more in a late round."""
+
+    FILLS = [
+        "if (s.at >= s.held) { int n = Math.min(s.b.length, t.length - s.taken); if (n > 0) { System.arraycopy(t, s.taken, s.b, 0, n); s.taken += n; s.held = n; s.at = 0; s.mark = 0; } }",
+        "if (s.at >= s.held) { s.at = 0; s.held = 0; s.mark = 0; int n = Math.min(s.b.length, t.length - s.taken); if (n > 0) { System.arraycopy(t, s.taken, s.b, 0, n); s.taken += n; s.held += n; } }",
+        "{ int left = s.held - s.at, n = Math.min(s.b.length - left, t.length - s.taken); System.arraycopy(s.b, s.at, s.b, 0, left); System.arraycopy(t, s.taken, s.b, left, n); s.taken += n; s.held = left + n; s.at = 0; s.mark = 0; }",
+        "if (s.held < s.b.length && s.taken < t.length) { System.arraycopy(t, s.taken, s.b, s.held, 1); s.taken++; s.held++; } if (s.at >= s.held) { s.at = 0; s.held = 0; s.mark = 0; }"]
+    STEPS = [
+        "if (s.at < s.held) { int g = s.b[s.at++]; ok &= seen < t.length && g == t[seen]; seen++; }", "if (s.at < s.held) { int g = s.b[s.at++]; ok &= seen < t.length && g == t[seen]; seen++; }",
+        "if (s.held - s.at > 1) { s.at++; seen++; }", "{ int k = Math.min(s.held - s.at, b); s.at += k; seen += k; }", "s.mark = s.at;", "{ seen -= s.at - s.mark; s.at = s.mark; }",
+        "if (s.at < s.held && s.b[s.at] == 7) { s.at++; seen++; }"]
+    LATE = [
+        "s.taken++;", "s.at++;", "s.at = 0;", "s.held--;", "s.held = s.b.length;", "s.b[0]++;", "s.b[s.b.length - 1] = 9;", "seen++;", "s.taken = 0;", "s.b = new byte[s.b.length];", "s.b = java.util.Arrays.copyOf(s.b, s.b.length + 1);",
+        "System.arraycopy(t, 0, s.b, 0, Math.min(t.length, 1));", "if (t.length > 0) { s.b = t.clone(); s.held = t.length; s.taken = t.length; s.at = Math.min(seen, t.length); }", "if (t.length > 0) s.b = t.clone();", "java.util.Arrays.fill(s.b, (byte) 0);",
+        "if (s.held > 1) System.arraycopy(s.b, 1, s.b, 0, s.held - 1);", "s.taken = Math.min(s.taken + 1, t.length);", "if (s.taken > 0) s.taken--;", "{ byte[] h = new byte[s.b.length + 1]; System.arraycopy(s.b, 0, h, 0, s.held); s.b = h; }", "s.b = s.b.clone();", "s.at = s.held;"]
+    ASKED = ["ok", "ok", "ok", "ok", "s.at <= s.held", "s.taken <= t.length", "seen == s.taken - s.held + s.at", "s.held <= s.b.length", "s.at >= s.held || seen >= t.length || s.b[s.at] == t[seen]", "seen <= t.length", "s.mark <= s.at", "ok && seen <= s.taken"]
+
+    def text(self, name):
+        steps = [self.r.choice(self.STEPS) for _ in range(self.r.randint(1, 2))]
+        steps.insert(self.pick(0, 0, len(steps)), self.r.choice(self.FILLS))
+        late = "if (i == %d%s) { %s }" % (self.r.randint(4, 7), self.pick("", "", " && s.at < s.held", " && b != 2"), self.r.choice(self.LATE))
+        steps.insert(self.r.randint(0, len(steps)), late)
+        return "    static long %s(byte[] t, int a, int b) {\n        Buf s = new Buf(%s); int seen = 0; boolean ok = true;\n        for (int i = 0; i < a; i++) { %s }\n        return %s ? 1 : 0;\n    }\n" % (
+            name, self.pick("1", "2", "2", "3"), "\n            ".join(steps), self.r.choice(self.ASKED))
+
+
+def refill(rng, count, folder):
+    """Many of the programs are not asked about: they give a no in an early round, or the same whatever the late step does."""
+    many = count * LATE
+    source = "public class F {\n    static class Buf { byte[] b; int taken, at, held, mark; Buf(int room) { b = new byte[room]; } }\n%s}\n" % "".join(Refill(rng, "refill").text("p%d" % i) for i in range(many))
+    table = """public class Table {
+    public static void main(String[] args) throws Exception {
+        for (int p = 0; p < %d; p++) {
+            StringBuilder out = new StringBuilder().append(p);
+            java.lang.reflect.Method m = F.class.getDeclaredMethod("p" + p, byte[].class, int.class, int.class);
+            m.setAccessible(true);
+            for (int a = 0; a < 13; a++) for (int length = 0; length < 10; length++) for (int k = 0; k < 3; k++) for (int b = 0; b < 3; b++) {
+                byte[] t = new byte[length];
+                for (int i = 0; i < length; i++) t[i] = (byte) (k == 0 ? i + 1 : k == 1 ? 7 : i * 5 %% 3 - 1);
+                Object v;
+                try { v = m.invoke(null, t, a, b); } catch (java.lang.reflect.InvocationTargetException e) { v = "!" + e.getCause().getClass().getName(); }
+                out.append(' ').append(v);
+            }
+            System.out.println(out);
+        }
+    }
+}
+""" % many
+    for name, text in (("F", source), ("Table", table)):
+        open("%s/%s.java" % (folder, name), "w").write(text)
+    classes = folder + "/classes"
+    subprocess.run(["javac", "-g", "-nowarn", "-d", classes, folder + "/F.java", folder + "/Table.java"], check=True)
+    run = subprocess.run(["java", "-cp", classes, "Table"], check=True, capture_output=True, text=True, timeout=60)
+    claims, checks, steady = [], [], 0
+    for row in run.stdout.splitlines():
+        p, *values = row.split(" ")
+        if len(claims) >= count or any(v.startswith("!") for v in values) or "0" in values[: 5 * 90]:
+            continue
+        if "0" not in values:
+            steady += 1
+            if steady % LATE != 1:
+                continue
+        name = ("f" if "0" in values else "o") + p
+        checks.append("    public static void %s(byte[] t, int a, int b) { if (t == null || a < 0 || a >= 13 || b < 0 || b >= 3) return; if (F.p%s(t, a, b) == 0L) throw new AssertionError(); }\n" % (name, p))
+        claims.append(name + " 0 -")
+    open(folder + "/Q.java", "w").write("public class Q {\n%s}\n" % "".join(checks))
+    subprocess.run(["javac", "-g", "-nowarn", "-cp", classes, "-d", classes, folder + "/Q.java"], check=True)
+    open(folder + "/claims.txt", "w").write("\n".join(claims) + "\n")
+
+
 def any_length(rng, count, folder):
     programs = [Any(rng) for _ in range(count)]
     source = "public class F {\n%s}\n" % "".join(one.text("p%d" % i) for i, one in enumerate(programs))
@@ -406,6 +483,8 @@ def main():
     os.makedirs(folder, exist_ok=True)
     if FEATURES == ["any"]:
         return any_length(rng, count, folder)
+    if FEATURES == ["refill"]:
+        return refill(rng, count, folder)
     # Each feature has its turn, whatever else a program uses.
     owns = [FEATURES[i % len(FEATURES)] for i in range(count) for _ in range(LATE if FEATURES[i % len(FEATURES)] == "late" else 1)]
     programs = [(Late if own == "late" else Program)(rng, own).text("p%d" % i) for i, own in enumerate(owns)]

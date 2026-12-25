@@ -39,7 +39,7 @@ fn classes() -> Option<&'static Path> {
         let out = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("loops-classes");
         let _ = std::fs::remove_dir_all(&out);
         std::fs::create_dir_all(&out).unwrap();
-        let status = Command::new("javac").args(["-g", "-proc:none", "-d"]).arg(&out).arg(fixtures.join("Rounds.java")).arg(fixtures.join("Table.java")).arg(fixtures.join("Cursors.java")).status().expect("javac runs");
+        let status = Command::new("javac").args(["-g", "-proc:none", "-d"]).arg(&out).arg(fixtures.join("Rounds.java")).arg(fixtures.join("Table.java")).arg(fixtures.join("Cursors.java")).arg(fixtures.join("Buffers.java")).status().expect("javac runs");
         assert!(status.success(), "the loops fixture compiles");
         Some(out)
     })
@@ -396,4 +396,27 @@ fn what_is_let_go_with_its_last_unit_has_one_left_while_it_is_held() {
     assert!(native.relations.iter().any(|r| r.ends_with(": Handed.at < Handed.end")), "{:?}", native.relations);
     let o = cursors(classes, "handed", &format!("{room} && late == 1"));
     assert_eq!(o.verdict, Verdict::Violation, "{}", o.output);
+}
+
+/// What a buffer holds is a piece of the text it was filled from. The invariant says which, for a text of any length, a buffer of any
+/// room up to 1,000 and any number of reads.
+#[test]
+fn a_buffer_holds_a_piece_of_its_text_through_any_number_of_reads() {
+    jvmcontract::tool_tier!();
+    let Some(classes) = classes() else { return };
+    let sampled = Command::new("java").arg("-cp").arg(classes).arg("loops.Buffers").output().expect("java runs");
+    assert_eq!(String::from_utf8_lossy(&sampled.stdout).trim(), "ok", "{}", String::from_utf8_lossy(&sampled.stderr));
+    let mut o = property::Options::new(&[classes.to_path_buf()], "loops.Buffers#reads");
+    o.engine = Engine::Native;
+    o.jbmc = NO_JBMC.into();
+    o.unwind = 1;
+    o.max_array_length = i32::MAX as u32;
+    o.assume = Some("text != null && room >= 1 && room <= 1000 && steps >= 0".into());
+    o.assert = Some("result".into());
+    o.work = Some(PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("loops").join("buffers"));
+    let o = run(&o);
+    assert_eq!(o.verdict, Verdict::Verified, "{}", o.output);
+    let native = o.search.as_ref().and_then(|s| s.native.as_ref()).expect("the own checker's search");
+    let kept = "loops.Buffers.reads at pc 16: where the text in Buffered.buffer begins = Buffered.taken - how much text Buffered.buffer holds";
+    assert!(native.relations.iter().any(|r| r == kept), "{:?}", native.relations);
 }

@@ -19,7 +19,7 @@ HERE = Path(__file__).resolve().parent
 # The answers of the coupled batch rest on a rule that was wrong: a field that was never written was taken for Java's default even
 # where the engine keeps something else under that name. They count where a later batch repeats them.
 ORDER = ["baseline", "unmodified", "coupled", "settled", "held-back", "renewed", "related", "unmodified-laws", "laws", "related-laws",
-         "unmodified-unseen-laws", "unseen-laws", "any-length", "any-length-laws"]
+         "unmodified-unseen-laws", "unseen-laws", "any-length", "any-length-laws", "buffers", "buffers-laws"]
 QUARANTINED = {"coupled": "rests on the wrong default rule"}
 
 
@@ -50,6 +50,15 @@ def barrier(text):
         return {"<clinit>": f"initializer of `{owner}`", "<init>": f"constructor of `{owner}`"}.get(method, f"`{owner}.{method}`")
     if found := re.search(r"not fully unwound with --unwind \d+ \((?:[\w$]+\.)*([\w$]+\.<?\w+>?) at pc", text):
         return f"a loop in `{found.group(1)}`"
+    if "exhausted at --unwind" in text:
+        named = [".".join(n.split(".")[-2:]) for n in dict.fromkeys(re.findall(r"([\w.$]+\.<?\w+>?) \(line", text))]
+        return f"a loop in `{named[0]}`" if len(named) == 1 else "the loops in " + ", ".join(f"`{n}`" for n in named)
+    if "none whose arrays have" in text:
+        return "a counterexample too long to write down"
+    if found := re.search(r"reads static field ([\w.$]+)\.([\w$]+) from", text):
+        return f"the static field `{found.group(1).split('.')[-1]}.{found.group(2)}`"
+    if "String.format made" in text:
+        return "a text that `String.format` made"
     if "does not reproduce" in text:
         return "a candidate that no run repeats"
     if "requires an independent JVM observation" in text:
