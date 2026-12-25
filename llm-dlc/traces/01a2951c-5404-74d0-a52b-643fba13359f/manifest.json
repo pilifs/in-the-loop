@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-20T20:20:02.422Z",
-  "ended": "2026-12-25T01:44:53.597Z",
-  "duration_seconds": 365091,
+  "ended": "2026-12-25T01:48:32.401Z",
+  "duration_seconds": 365310,
   "stats": {
     "turns": 87,
-    "api_calls": 5659,
-    "tool_calls": 10452,
-    "tool_errors": 121,
+    "api_calls": 5676,
+    "tool_calls": 10479,
+    "tool_errors": 122,
     "compactions": 20,
     "peak_context_tokens": 550439,
     "usage": {
-      "input_tokens": 11165059,
-      "output_tokens": 2133121,
-      "cache_read_input_tokens": 1592870727,
+      "input_tokens": 11175266,
+      "output_tokens": 2138087,
+      "cache_read_input_tokens": 1595913414,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 5175,
-    "Bash": 4982,
+    "exec": 5192,
+    "Bash": 4992,
     "apply_patch": 69,
     "followup_task": 65,
     "sleep": 46,
@@ -390,24 +390,24 @@
     {
       "index": 20,
       "started": "2026-12-25T00:42:21.244Z",
-      "ended": "2026-12-25T01:44:53.597Z",
+      "ended": "2026-12-25T01:48:32.401Z",
       "turns": 2,
-      "api_calls": 77,
+      "api_calls": 94,
       "usage": {
-        "input_tokens": 168233,
-        "output_tokens": 21779,
-        "cache_read_input_tokens": 9238299,
+        "input_tokens": 178440,
+        "output_tokens": 26745,
+        "cache_read_input_tokens": 12280986,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 173528
+      "peak_context_tokens": 183518
     }
   ],
   "log": {
-    "sha256": "76802baf32905a3c2c9d23f70111523d7d02a26e8f512e7b9e8d2df41021b442",
-    "bytes": 76077323,
-    "lines": 44887,
+    "sha256": "6cd8643536ccb8c43a6094f53766bcf7334b77b45f890b3154874e3f1c29edea",
+    "bytes": 76168302,
+    "lines": 45031,
     "gzip_bytes": null,
-    "cutId": "0a4b82dcde38c708a180a0afcc3745efa8e879200380113e74da74fc3000d019",
+    "cutId": "fb1ebad8daa91407027ece91aecc2c24d038717f0aace270be0e4d00fc076336",
     "generation": 1,
     "stream": "01a2951c-5404-74d0-a52b-643fba13359f"
   },
@@ -1836,6 +1836,14 @@
       "summary": "Replay both sides of historical findings merges",
       "body": "Read the common base, parents and committed page in batches. Compare the exact result and keep small examples of the changed entries, including competing edits and independent moves. Of 43 real merges, 31 match byte for byte, two predate the ordering rule and ten require judgment. The seven saved cases and 59 quick tests passed.",
       "log_sha256": "76802baf32905a3c2c9d23f70111523d7d02a26e8f512e7b9e8d2df41021b442"
+    },
+    {
+      "change_id": "sqtwpnnrryltmnukmtrrlnlrruxkzkpv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep the recorded page in each shortened findings replay",
+      "body": "Project all four pages together so the expected result can be inspected directly. All 43 shortened merges preserve the reason for the full outcome. Include examples of duplicate keys, fenced headings and an entry moved off the end. The cases caught 88 of 96 deliberate changes. Five quick findings tests caught no more. Kept every test. All 56 selected quick tests passed.",
+      "log_sha256": "6cd8643536ccb8c43a6094f53766bcf7334b77b45f890b3154874e3f1c29edea"
     }
   ],
   "logs": {
@@ -3339,6 +3347,15 @@
       "lines": 44887,
       "gzip_bytes": null,
       "cutId": "0a4b82dcde38c708a180a0afcc3745efa8e879200380113e74da74fc3000d019",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "6cd8643536ccb8c43a6094f53766bcf7334b77b45f890b3154874e3f1c29edea": {
+      "url": null,
+      "bytes": 76168302,
+      "lines": 45031,
+      "gzip_bytes": null,
+      "cutId": "fb1ebad8daa91407027ece91aecc2c24d038717f0aace270be0e4d00fc076336",
       "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
       "generation": 1
     }

@@ -1,10 +1,11 @@
-"""Replay each two-parent merge that brought different edits to the findings page.
+"""Replay two-parent merges that brought different edits to the findings page.
+The comparison starts on 25 November 2026, the start of the merge survey. Earlier merges include rewrites
+by a person beyond either parent.
 
 The oracle is the blob in the merge commit, including order and whitespace. Only the saved cases shorten the
 pages. A refusal to merge is different from any page, even the one a person eventually committed.
 """
 from concurrent.futures import ThreadPoolExecutor
-import hashlib
 from pathlib import Path
 
 from factory.landing import merge_resolution
@@ -43,19 +44,24 @@ def history():
     pages = git_objects.blobs(ROOT, [(blobs[rev], None) for group in both for rev in group])
     for *_, merge in both:
         base, left, right, recorded = (next(pages)[2] for _ in range(4))
-        yield merge, {"base": base.decode(), "left": left.decode(), "right": right.decode()}, hashlib.sha256(recorded).hexdigest()
+        yield merge, {"base": base.decode(), "left": left.decode(), "right": right.decode(), "merged": recorded.decode()}, "as recorded"
     next(pages, None)  # check the batch exit status
 
 
 def answer(given):
-    page = merge_resolution.merged_sections(**given)
-    return None if page is None else hashlib.sha256(page.encode()).hexdigest()
+    page = merge_resolution.merged_sections(given["base"], given["left"], given["right"])
+    return "as recorded" if page == given["merged"] else page
 
 
 def public(given):
     """Keep changed entries and the boundaries where the order changed. Stand-ins retain equal and different
     bodies, section keys and final blank lines without copying the prose of a finding."""
-    pages = {side: dict(merge_resolution.sections(text)) for side, text in given.items()}
+    pages = {}
+    for side, text in given.items():
+        sections = merge_resolution.sections(text)
+        if sections is None:
+            raise ValueError("Duplicate headings need an explicit case to preserve both entries")
+        pages[side] = dict(sections)
     entries = {}
     for page in pages.values():
         previous = None
@@ -68,10 +74,12 @@ def public(given):
             keep.add(key)
             keep.update(previous for previous, _ in versions)
 
+    numbers = {key: n for n, key in enumerate(entries)}
+
     def short(key, text):
         if not text:
             return ""
-        title = f"### {key}: " if key.startswith("VF-") else f"## Group {list(entries).index(key)}\n" if key else ""
+        title = f"### {key}: " if key.startswith("VF-") else f"## Group {numbers[key]}\n" if key else ""
         body = [value for _, value in entries[key]].index(text)
         return title + str(body) + text[len(text.rstrip("\n")):]
     return {side: "".join(short(key, text) for key, text in page.items() if key in keep) for side, page in pages.items()}
