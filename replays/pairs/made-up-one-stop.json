@@ -1,0 +1,106 @@
+{
+ "id": "made-up/one-stop",
+ "why": "Two held checkpoint items following one declared stop need one return check. Review remains open.",
+ "input": {
+  "events": [
+   {
+    "seq": 1,
+    "id": "a",
+    "kind": "PairAssigned",
+    "member": "a",
+    "seat": "Smith",
+    "team": "example",
+    "round": "repair",
+    "role": "worker"
+   },
+   {
+    "seq": 2,
+    "id": "b",
+    "kind": "PairAssigned",
+    "member": "b",
+    "seat": "Lee",
+    "team": "example",
+    "round": "repair",
+    "role": "reviewer"
+   },
+   {
+    "seq": 3,
+    "id": "send",
+    "kind": "PairHandoff",
+    "member": "a",
+    "state": "handoff",
+    "actor": "first",
+    "phase": "final",
+    "base": "1111111111111111111111111111111111111111",
+    "revision": "2222222222222222222222222222222222222222",
+    "report": true
+   },
+   {
+    "seq": 4,
+    "id": "break",
+    "kind": "PairBoundary",
+    "member": "a",
+    "point": "stop",
+    "actor": "first"
+   },
+   {
+    "seq": 5,
+    "id": "first",
+    "kind": "PairAdvice",
+    "member": "a",
+    "point": "checkpoint"
+   },
+   {
+    "seq": 6,
+    "id": "second",
+    "kind": "PairAdvice",
+    "member": "a",
+    "point": "checkpoint"
+   }
+  ],
+  "bindings": [
+   {
+    "member": "a",
+    "active": true,
+    "generation": 1,
+    "owner": "first",
+    "held": [
+     "first",
+     "second"
+    ]
+   },
+   {
+    "member": "b",
+    "active": true,
+    "generation": 1,
+    "owner": "second"
+   }
+  ],
+  "results": [
+   {
+    "incoming": "2222222222222222222222222222222222222222",
+    "state": "outside"
+   }
+  ]
+ },
+ "answer": [
+  {
+   "coverage": "unmatched",
+   "integration": "outside",
+   "ready": null,
+   "actions": [
+    [
+     "Smith",
+     "check-return"
+    ],
+    [
+     "Lee",
+     "review"
+    ]
+   ],
+   "batches": [
+    2
+   ]
+  }
+ ]
+}
