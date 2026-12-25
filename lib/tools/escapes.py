@@ -21,7 +21,7 @@ def records(root):
             record = json.loads(path.read_bytes())
         except (OSError, ValueError) as error:
             raise ValueError(f"cannot read {FOLDER}/{path.name}") from error
-        if not valid(record, path.stem) or ("strategy" in record and not isinstance(record["strategy"], str)):
+        if not valid(record, path.stem):
             raise ValueError(f"check the ID and fields in {FOLDER}/{path.name}")
         found.append(record)
     return found
@@ -91,15 +91,35 @@ def summary(rows, files=(), health="not checked"):
 def patterns(rows, health="not checked"):
     """Count once per independent defect. Sightings are additional reports of the same fault."""
     groups = {key: defaultdict(list) for key in GROUPS}
+    families = defaultdict(list)
     counts = Counter(r.get("classification", "unknown") for r in rows)
     sightings = 0
     for r in rows:
         if r.get("classification") == "escape":
             sightings += len(r.get("sightings", []))
+            family = tuple(r.get(k, "unknown").strip() for k in ("invariant", "miss"))
+            if all(label and label.casefold() != "unknown" for label in family):
+                families[family].append(r)
             for key in GROUPS:
                 groups[key][r.get(key, "unknown")].append(r)
     report = {}
     lines = [f"Independent escapes  {counts['escape']} · additional sightings  {sightings} · guard health {health}"]
+    repeats = []
+    for (invariant, miss), members in sorted(families.items()):
+        if len(members) < 2:
+            continue
+        question = "Which shared decision, contract or ownership check could prevent these failures?"
+        proposal = next((r["improvement"] for r in members if r.get("improvement")), None)
+        repeats.append(dict(invariant=invariant, miss=miss, ids=[r["id"] for r in members],
+                            sightings=sum(len(r.get("sightings", [])) for r in members),
+                            question=question, improvement=proposal))
+        lines.append(f"Review together · {len(members)} independent defects · {miss} · {invariant}")
+        for member in members:
+            lines.append(f"  {member['id']}  {member.get('vf', '')}  {member['symptom']}")
+        lines.append(question)
+        if proposal:
+            lines.extend(f"  {label}  {proposal[key]}" for key, label in (
+                ("cause", "Common cause"), ("change", "Proposal"), ("example", "Counterexample"), ("limit", "Still open")))
     for key, buckets in groups.items():
         report[key] = {}
         for name, members in sorted(buckets.items(), key=lambda item: (-len(item[1]), item[0])):
@@ -111,7 +131,7 @@ def patterns(rows, health="not checked"):
     for r in rows:
         lines += [f"{r['id']}  {r.get('classification', 'unknown')}  {r['evidence']}",
                   f"  {r.get('owner', 'Unassigned')}  {r['next']}"]
-    return lines, {"counts": dict(counts), "sightings": sightings, "patterns": report}
+    return lines, {"counts": dict(counts), "sightings": sightings, "patterns": report, "families": repeats}
 
 
 def check_pin(record):

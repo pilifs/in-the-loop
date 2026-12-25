@@ -15,7 +15,8 @@ def escapes(query: "PATH|ID|VF|TEST" = None, *, changed=False, from_: "REV" = No
 
     Give a repository path, record ID, VF or exact selector. --changed uses the current diff
     or the series since --from REV. --search finds a symptom, path, invariant or lesson.
-    --patterns counts independent escapes and additional sightings. --full includes the records.
+    --patterns flags two independent escapes with the same invariant and missed check.
+    Additional sightings count separately. --full includes the records.
     These views do not test the guards. Asking for VF-150 also replays its first pin and controls.
     That check needs jsonschema and returns 1 if it differs or cannot run."""
     if from_ and not changed or patterns and (changed or query or search) or search and (changed or query):

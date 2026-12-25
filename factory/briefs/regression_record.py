@@ -20,11 +20,15 @@ def _path(value):
 
 def valid(record, key):
     """Six fields suffice on first discovery. Never silently count an unclassified record."""
+    if isinstance(record, dict) and "improvement" in record:
+        proposal = record["improvement"]
+        if not isinstance(proposal, dict) or not all(_text(proposal.get(k)) for k in ("cause", "change", "example", "limit")):
+            return False
     return (isinstance(record, dict) and record.get("id") == key and ID.fullmatch(key) is not None
             and all(_text(record.get(k)) for k in ("id", "symptom", "evidence", "next"))
             and record.get("stage") in STAGES and record.get("classification", "unknown") in CLASSES
             and isinstance(record.get("paths"), list) and bool(record["paths"]) and all(map(_path, record["paths"]))
-            and all(_text(record[k]) for k in (*GROUPS, "lesson", "owner", "vf", "date") if k in record)
+            and all(_text(record[k]) for k in (*GROUPS, "lesson", "owner", "vf", "date", "strategy") if k in record)
             and all(isinstance(record.get(k, []), list) for k in ("symbols", "guards", "sightings"))
             and all(map(_path, record.get("symbols", [])))
             and all(isinstance(g, dict) and _path(g.get("selector")) for g in record.get("guards", []))

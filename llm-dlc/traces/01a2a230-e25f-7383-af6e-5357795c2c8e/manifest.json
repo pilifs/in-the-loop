@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T09:18:20.560Z",
-  "ended": "2026-12-25T23:12:16.340Z",
-  "duration_seconds": 222836,
+  "ended": "2026-12-25T23:16:30.896Z",
+  "duration_seconds": 223090,
   "stats": {
     "turns": 31,
-    "api_calls": 5166,
-    "tool_calls": 10747,
+    "api_calls": 5183,
+    "tool_calls": 10777,
     "tool_errors": 132,
-    "compactions": 10,
+    "compactions": 11,
     "peak_context_tokens": 550314,
     "usage": {
-      "input_tokens": 5945978,
-      "output_tokens": 1623284,
-      "cache_read_input_tokens": 1472277291,
+      "input_tokens": 5984648,
+      "output_tokens": 1632881,
+      "cache_read_input_tokens": 1478958093,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 5294,
-    "exec": 4927,
-    "apply_patch": 325,
+    "Bash": 5306,
+    "exec": 4943,
+    "apply_patch": 327,
     "sleep": 184,
     "send_message_to_user_async": 16,
     "request_user_input_async": 1
@@ -259,6 +259,7 @@
     "~/code/in-the-loop-u33-keeper/factory/briefs/brief_queue.py",
     "~/code/in-the-loop-u33-keeper/factory/briefs/final_review.py",
     "~/code/in-the-loop-u33-keeper/factory/briefs/queue_keeping.py",
+    "~/code/in-the-loop-u33-keeper/factory/briefs/regression_record.py",
     "~/code/in-the-loop-u33-keeper/factory/briefs/single_run.py",
     "~/code/in-the-loop-u33-keeper/factory/commands/changes.py",
     "~/code/in-the-loop-u33-keeper/factory/commands/tests.py",
@@ -464,24 +465,38 @@
     {
       "index": 10,
       "started": "2026-12-25T18:39:35.079Z",
-      "ended": "2026-12-25T23:12:16.340Z",
+      "ended": "2026-12-25T23:16:03.547Z",
       "turns": 4,
-      "api_calls": 531,
+      "api_calls": 543,
       "usage": {
-        "input_tokens": 537132,
-        "output_tokens": 178284,
-        "cache_read_input_tokens": 169800392,
+        "input_tokens": 545040,
+        "output_tokens": 187186,
+        "cache_read_input_tokens": 176358425,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 542446
+      "peak_context_tokens": 550273
+    },
+    {
+      "index": 11,
+      "started": "2026-12-25T23:16:03.559Z",
+      "ended": "2026-12-25T23:16:30.896Z",
+      "turns": 0,
+      "api_calls": 5,
+      "usage": {
+        "input_tokens": 30762,
+        "output_tokens": 695,
+        "cache_read_input_tokens": 122769,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 34525
     }
   ],
   "log": {
-    "sha256": "44e2eb3f269a88a21c799c3f4e8a0f17ceb45ecca75281827d016068b6feb5e2",
-    "bytes": 49761110,
-    "lines": 42372,
+    "sha256": "97515fd686aa41e729b2539a4606e21839239be098130a968937c19c1b47fa5c",
+    "bytes": 49993421,
+    "lines": 42497,
     "gzip_bytes": null,
-    "cutId": "a464f88d103bb18eeb976c11801548f62d15f7ee6ab124e2f598065a9b8ed527",
+    "cutId": "60a0e9d2cf2e74ba21dd035a00280791d0fe859742e9a3a54cb07163693382b1",
     "generation": 1,
     "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e"
   },
@@ -1310,6 +1325,14 @@
       "summary": "Replay setup batch settlement and link the missed writer effects",
       "body": "Use the same marked-batch calculation for replay and setup, retaining the environment and lock test. Link the two archive routes and distinguish recovery guessing another process owned a lock from sweeping unrelated attempts. Ninety-six invented views matched the earlier code. A bounded queue-wide reversal failed the saved case. Named client, archive and Git controls passed in temporary repositories. Quick run b385b5765b004cd1915de927abc7fe09 passed 1631 tests and 208 cases including this change. No slow suites or live observations ran.",
       "log_sha256": "44e2eb3f269a88a21c799c3f4e8a0f17ceb45ecca75281827d016068b6feb5e2"
+    },
+    {
+      "change_id": "zrlrymrrxnwlwqnoqtomyssnytqullvm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Group recurring escapes by violated invariant and missed check",
+      "body": "Surface the shared ownership issue in VF-144 once two distinct defects have escaped. Show the proposed change, counterexample and remaining boundary while keeping repeated sightings out of the count. Quick run d1c19cc7df0e4cdeb84a8da7fcf803b6 passed 1,597 tests and 208 saved cases. Slow tests were excluded.",
+      "log_sha256": "97515fd686aa41e729b2539a4606e21839239be098130a968937c19c1b47fa5c"
     }
   ],
   "logs": {
@@ -2165,6 +2188,15 @@
       "lines": 42372,
       "gzip_bytes": null,
       "cutId": "a464f88d103bb18eeb976c11801548f62d15f7ee6ab124e2f598065a9b8ed527",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
+    "97515fd686aa41e729b2539a4606e21839239be098130a968937c19c1b47fa5c": {
+      "url": null,
+      "bytes": 49993421,
+      "lines": 42497,
+      "gzip_bytes": null,
+      "cutId": "60a0e9d2cf2e74ba21dd035a00280791d0fe859742e9a3a54cb07163693382b1",
       "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
       "generation": 1
     }

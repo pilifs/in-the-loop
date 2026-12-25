@@ -58,6 +58,7 @@ class Escapes(unittest.TestCase):
         first = capture(self.root, **facts, originalRun="first-run", head="a" * 40, fix="b" * 40)
         more = {"run": "later", "stage": "integration", "evidence": "later.md#failure"}
         updated = capture(self.root, **first, sightings=[more])
+        self.assertEqual(tests.escapes(patterns=True).data["families"], [])
         repeat = capture(self.root, **facts, head="c" * 40, recurrenceOf=first["id"], stage="automated checks")
         for query in ("VF-102", selector, "jobs/test_read.py", "replays/reads/component.py", "replays/reads/pin.json", "jobs"):
             self.assertCountEqual(tests.escapes(query).data["records"], [updated, repeat])
@@ -65,6 +66,11 @@ class Escapes(unittest.TestCase):
         self.assertEqual(tests.escapes(first["id"]).data["records"], [updated])
         data = tests.escapes(patterns=True).data
         self.assertEqual((data["counts"], data["sightings"]), ({"escape": 2}, 1))
+        family, = data["families"]
+        self.assertCountEqual(family["ids"], [first["id"], repeat["id"]])
+        self.assertEqual(family["sightings"], 1)
+        for changed in ({"miss": "missing integration"}, {"classification": "unknown"}, {"invariant": "Different"}):
+            self.assertFalse(escapes.patterns([updated, {**repeat, **changed}])[1]["families"])
         for key in escapes.GROUPS:
             group = data["patterns"][key][facts[key]]
             self.assertCountEqual(group["ids"], [first["id"], repeat["id"]])

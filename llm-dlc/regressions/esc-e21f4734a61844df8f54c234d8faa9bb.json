@@ -22,6 +22,12 @@
   ],
   "symptom": "Recovery could remove an older lock that a living Git process still held.",
   "cause": "age mistaken for ownership",
+  "improvement": {
+    "cause": "Cleanup could act before proving that this interrupted step owned the lock.",
+    "change": "Keep one ref list derived from the saved step. Require membership before checking lock identity and contents under the writer lock.",
+    "example": "A different attempt holds an empty lock under ended/. Even opening its unreadable neighbor can block recovery.",
+    "limit": "A new lock with identical bytes on the same ref can still look like our own. Keep other writers excluded."
+  },
   "whyMissed": "Interruptions exercised the writer's own locks without a second process preparing a ref.",
   "lesson": "Compare the saved lock identity and intended value before removing a candidate.",
   "guards": [

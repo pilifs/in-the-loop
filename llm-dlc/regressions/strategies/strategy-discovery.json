@@ -10,6 +10,13 @@
   "claims": [
     {
       "strategy": "deterministic test",
+      "claim": "Count independent escapes by invariant and missed check, keeping additional sightings separate.",
+      "tests": ["lib/tools/test_escapes.py::Escapes.test_an_additional_sighting_and_a_repeat_after_a_fix_count_differently"],
+      "reason": "Vary the missed check, attribution and number of reports independently. One observed family cannot show which change should suppress a warning.",
+      "alternative": "lib/tools/test_escapes.py::Escapes.test_a_minimal_capture_is_visible_before_attribution_or_a_guard"
+    },
+    {
+      "strategy": "deterministic test",
       "claim": "Vary declarations, exceptions and missing references against invented sources.",
       "tests": [
         "lib/tools/test_claim_strategy.py::Claims.test_one_test_can_check_two_claims_and_a_shared_exception_does_not_classify_its_neighbors",
