@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from pathlib import Path
 from subprocess import DEVNULL, PIPE, run
 
 from factory.rules.pair_dispatch import decode, require
@@ -23,11 +22,12 @@ class Programs:
         else:
             require(self.trial is None, "trial connections cannot send live messages")
             from .dispatch_installation import enabled
-            enabled(dispatch.verifier)
+            enabled(dispatch.verifier, dispatch.scope)
 
     def _run(self, dispatch, name, actor, argv, *, listing=False):
         self.check(dispatch, name, actor)
-        binary = Path.home() / ".local/bin" / argv[0]
+        from .dispatch_installation import home
+        binary = home() / ".local/bin" / argv[0]
         return run([str(binary), *argv[1:]], stdin=DEVNULL, stderr=DEVNULL,
                    stdout=PIPE if listing else DEVNULL,
                    cwd=dispatch.vault.folder, timeout=5)

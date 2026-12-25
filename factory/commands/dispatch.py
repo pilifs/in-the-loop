@@ -1,4 +1,4 @@
-"""A message never grants authority. All operations here are confined to a rehearsal."""
+"""A message never grants authority. Live operations require a separate installation."""
 from functools import wraps
 import inspect
 
@@ -10,7 +10,7 @@ def participant(call):
     def invoke(*args, **kwargs):
         from engine.python import itl_work as itl
         from ..services.dispatch_delivery import Deliveries, recipient_actor
-        from ..services.dispatch_lab import connect
+        from ..services.dispatch_installation import connect
         try:
             return call(Deliveries(connect()), recipient_actor(), *args, **kwargs)
         except (itl.WorkError, OSError, ValueError, KeyError, TypeError):

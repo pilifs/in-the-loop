@@ -1,6 +1,100 @@
-"""The independent switch is closed until the operator installs the dispatcher."""
+"""Production trust comes from an administrator-owned installation, never a checkout."""
+from __future__ import annotations
+
+import os
+from pathlib import Path
+import pwd
+import stat
+import subprocess
+import sys
+import zipfile
+
+from engine.python import itl_work as itl
+from factory.base.problem import Problem
+from factory.base.refs import key
+from factory.rules.pair_dispatch import decode, identity, require
+from .dispatch_clients import Programs
+from .dispatch_files import Vault, read_file
+
+INSTALL = Path("/usr/local/lib/itl-pairs")
+COMMAND = INSTALL / "dispatch"
+OFF = "live dispatch is off"
+MODULE = "factory/services/dispatch_installation.py"
 
 
-def enabled(verifier):
-    from factory.base.problem import Problem
-    raise Problem("live dispatch is off")
+def protected(path):
+    """Every directory, including the parent of the installation, must be protected."""
+    try:
+        for node in (*reversed(path.parents), path):
+            meta = node.lstat()
+            kind = stat.S_ISREG if node == path else stat.S_ISDIR
+            require(kind(meta.st_mode) and meta.st_uid == 0 and not meta.st_mode & 0o022, OFF)
+        require(meta.st_nlink == 1, OFF)
+    except OSError:
+        raise Problem(OFF) from None
+    return path
+
+
+def public_pin():
+    require(Path(__file__) == COMMAND / MODULE and sys.argv[0] == str(COMMAND)
+            and sys.flags.isolated and sys.flags.no_site, OFF)
+    protected(COMMAND)
+    protected(INSTALL / "itl")
+    parts = read_file(protected(INSTALL / "operator.pub"), 2048).split()
+    require(len(parts) >= 2, OFF)
+    return b" ".join(parts[:2]).decode("ascii")
+
+
+def scope(public):
+    # Removing this file blocks even approved messages. A fresh value when enabling
+    # again keeps the old approvals out of the new installation.
+    epoch = read_file(protected(INSTALL / "enabled"), 65).decode("ascii").removesuffix("\n")
+    return key(["pairs-dispatch", public, identity(epoch)])
+
+
+def enabled(verifier, expected):
+    require(not verifier.rehearsal and public_pin() == verifier.public and scope(verifier.public) == expected, OFF)
+
+
+def home():
+    require(os.getuid() != 0, "run the dispatcher as the operator, never as root")
+    return Path(pwd.getpwuid(os.getuid()).pw_dir)
+
+
+def installed():
+    from .dispatch_signing import Verifier
+    from .pair_dispatch import Dispatch
+    verifier = Verifier(public_pin(), False)
+    selected = scope(verifier.public)
+    user = home()
+    root = user / "code/in-the-loop"
+    state = user / ".local/state"
+    env = dict(HOME=str(user), PATH="/usr/bin:/bin", XDG_STATE_HOME=str(state), ITL_HOOKS="off")
+
+    def trusted(args, text, directory, timeout):
+        enabled(verifier, selected)
+        result = subprocess.run(args, cwd=root, env=env, input=text, capture_output=True, timeout=timeout)
+        return result.returncode, result.stdout, result.stderr.decode()
+
+    work = itl.Work(root, program=str(INSTALL / "itl"), by=itl.service("pairs-dispatch"), run=trusted, timeout=5)
+    service = Dispatch(work, Vault(state / "in-the-loop/dispatch"), selected, verifier)
+    service.programs = Programs(selected, verifier)
+    return service
+
+
+def connect():
+    """Only the fixed executable can use the shared journal. A trial has no live fallback."""
+    if Path(__file__) == COMMAND / MODULE:
+        return installed()
+    from .dispatch_lab import connect as rehearsal
+    service = rehearsal()
+    archive = service.vault.folder.parent / "dispatch"
+    if Path(__file__) == archive / MODULE:
+        with zipfile.ZipFile(archive) as bundle:
+            if "trial.json" in bundle.namelist():
+                trial = decode(bundle.read("trial.json"))
+                require(trial["scope"] == service.scope and trial["public"] == service.verifier.public,
+                        "wrong trial location or signer")
+                service.programs = Programs(service.scope, service.verifier,
+                                            frozenset(tuple(row) for row in trial["sessions"]))
+    return service

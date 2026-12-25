@@ -149,7 +149,7 @@ class Signatures(unittest.TestCase):
         with self.assertRaises(Problem):
             signing.Verifier(verifier.public, False)
         from unittest.mock import patch
-        with patch.object(signing, "OPERATOR_KEY", verifier.public):
+        with patch("factory.services.dispatch_installation.public_pin", return_value=verifier.public):
             with self.assertRaises(Problem):
                 signing.Verifier(verifier.public, False).verify(payload, signature)
 
@@ -585,6 +585,42 @@ class Commands(unittest.TestCase):
                 self.assertEqual(result.returncode, 0, result.stderr)
                 self.assertIn(text, result.stdout)
                 self.assertNotIn("Birch tree", result.stdout)
+
+    def test_checkout_cannot_enable_itself_and_the_switch_has_its_own_generation(self):
+        from factory.services import dispatch_installation as gate
+        from unittest.mock import patch
+        with self.assertRaisesRegex(Problem, "off"):
+            gate.public_pin()
+        with tempfile.TemporaryDirectory() as folder:
+            switch = Path(folder) / "enabled"
+            switch.write_text(key("first") + "\n")
+            with self.assertRaises(Problem):
+                gate.protected(switch)
+            with patch.object(gate, "protected", return_value=switch):
+                first = gate.scope("public")
+                switch.write_text(key("again") + "\n")
+                self.assertNotEqual(first, gate.scope("public"))
+                self.assertNotEqual(gate.scope("other"), gate.scope("public"))
+                switch.unlink()
+                with self.assertRaises(Problem):
+                    gate.scope("public")
+
+    @cost("tool")
+    def test_regular_bundle_is_reproducible_and_cannot_be_enabled_by_environment(self):
+        from factory.dispatch_bundle import build
+        import subprocess
+        import zipfile
+        with tempfile.TemporaryDirectory() as folder:
+            first, other = (Path(folder) / name for name in ("dispatch", "second"))
+            build(first)
+            build(other)
+            self.assertEqual(first.read_bytes(), other.read_bytes())
+            with zipfile.ZipFile(first) as z:
+                self.assertNotIn("trial.json", z.namelist())
+            env = dict(HOME=folder, PATH=folder, ITL_DISPATCH_TRIAL=folder, ITL_DISPATCH_ENABLED="1")
+            p = subprocess.run([first, "inbox"], cwd=folder, env=env, capture_output=True, timeout=4)
+            self.assertEqual(p.returncode, 1)
+            self.assertIn(b"off", p.stderr)
 
     def test_off_and_wrong_session_start_neither_program(self):
         from factory.services.dispatch_clients import Programs

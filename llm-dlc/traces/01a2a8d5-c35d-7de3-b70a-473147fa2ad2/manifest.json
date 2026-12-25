@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T21:23:42.211Z",
-  "ended": "2026-12-25T19:16:26.044Z",
-  "duration_seconds": 78764,
+  "ended": "2026-12-25T19:18:15.959Z",
+  "duration_seconds": 78874,
   "stats": {
     "turns": 17,
-    "api_calls": 1244,
-    "tool_calls": 2176,
+    "api_calls": 1250,
+    "tool_calls": 2186,
     "tool_errors": 18,
     "compactions": 4,
     "peak_context_tokens": 515306,
     "usage": {
-      "input_tokens": 2106053,
-      "output_tokens": 473118,
-      "cache_read_input_tokens": 316966207,
+      "input_tokens": 2114608,
+      "output_tokens": 477468,
+      "cache_read_input_tokens": 317628308,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1220,
-    "Bash": 950,
+    "exec": 1226,
+    "Bash": 954,
     "send_message_to_user_async": 3,
     "wait": 2,
     "sleep": 1
@@ -96,24 +96,24 @@
     {
       "index": 4,
       "started": "2026-12-25T18:57:25.449Z",
-      "ended": "2026-12-25T19:16:26.044Z",
+      "ended": "2026-12-25T19:18:15.959Z",
       "turns": 1,
-      "api_calls": 45,
+      "api_calls": 51,
       "usage": {
-        "input_tokens": 95092,
-        "output_tokens": 14430,
-        "cache_read_input_tokens": 3356188,
+        "input_tokens": 103647,
+        "output_tokens": 18780,
+        "cache_read_input_tokens": 4018289,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 106600
+      "peak_context_tokens": 115092
     }
   ],
   "log": {
-    "sha256": "4697c3ae41d5e910078b37d26d61a9303c431b25823c9e8f9088a65329a20276",
-    "bytes": 13505326,
-    "lines": 9997,
+    "sha256": "69830a8e80c760aa0b6f7d03e81149958af6ca7f8373eaf00489c9ad3fa3a20a",
+    "bytes": 13571898,
+    "lines": 10047,
     "gzip_bytes": null,
-    "cutId": "b74a07867dbb58f66184cc28a54b60d352dfc9636bcbf7277c8e6f8542846f9d",
+    "cutId": "a02f47330bdc81762b87842a81ca8b2272784aa751825a4c78b36c4a69f08419",
     "generation": 1,
     "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2"
   },
@@ -510,6 +510,14 @@
       "summary": "Fence each dispatch client call and isolate failed notices",
       "body": "Accept only an explicitly connected dispatcher and check the trial seat, client and conversation immediately before invoking a program. Run Codex queue by UUID without resuming. Look up each Claude recipient in the open list and check the name again on receipt. Failed or ambiguous lookups leave the notice pending. An uncertain Codex attempt stays unknown while the next seat proceeds. The switch is closed. Verified with stand-ins, the changed quick tests and replays.",
       "log_sha256": "4697c3ae41d5e910078b37d26d61a9303c431b25823c9e8f9088a65329a20276"
+    },
+    {
+      "change_id": "qnpkovtrrqvxormzlwmmlszpnqslrwnp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Require a protected dispatcher installation and separate switch",
+      "body": "Keep the shared journal behind an independently installed executable, ITL binary, public pin and activation marker. Removing the marker stops further requests. A new marker gives later approvals a fresh scope. The operator build accepts no addresses and no activation options. A separate trial builder pins the launcher's list to its own scope and public signer. Checked reproducibility, switch generations and refusal from a checkout with the quick tests and replays.",
+      "log_sha256": "69830a8e80c760aa0b6f7d03e81149958af6ca7f8373eaf00489c9ad3fa3a20a"
     }
   ],
   "logs": {
@@ -924,6 +932,15 @@
       "lines": 9997,
       "gzip_bytes": null,
       "cutId": "b74a07867dbb58f66184cc28a54b60d352dfc9636bcbf7277c8e6f8542846f9d",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "69830a8e80c760aa0b6f7d03e81149958af6ca7f8373eaf00489c9ad3fa3a20a": {
+      "url": null,
+      "bytes": 13571898,
+      "lines": 10047,
+      "gzip_bytes": null,
+      "cutId": "a02f47330bdc81762b87842a81ca8b2272784aa751825a4c78b36c4a69f08419",
       "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
       "generation": 1
     }

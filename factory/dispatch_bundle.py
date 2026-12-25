@@ -1,5 +1,6 @@
 """Bundle the Pairs reader and its small dependency set for an isolated Python interpreter."""
 from pathlib import Path
+import json
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -16,7 +17,7 @@ raise SystemExit(main())
 """
 
 
-def build(path):
+def build(path, *, trial=None):
     """Include no working directory, client settings, journal or key in the executable."""
     path = Path(path)
     with path.open("xb") as output:
@@ -26,9 +27,32 @@ def build(path):
             def put(name, data):
                 archive.writestr(zipfile.ZipInfo(name + ".py"), data)
             put("__main__", ENTRY)
+            if trial is not None:
+                archive.writestr(zipfile.ZipInfo("trial.json"), json.dumps(trial).encode())
             put("factory/__init__", b"from pathlib import Path\nROOT = Path(__file__).parents[1]\n")
             for package in PACKAGES:
                 put(package + "/__init__", b"")
             for module in (*MODULES, "factory/services/dispatch_entry"):
                 put(module, (ROOT / (module + ".py")).read_bytes())
     path.chmod(0o700)
+
+
+def for_trial(lab, launched):
+    """The launcher supplies only the sessions it just created. No CLI option or journal lookup."""
+    sessions = []
+    for name, session in launched.items():
+        actor = lab.actors[name]
+        if actor["id"] != session:
+            raise ValueError("unregistered trial session")
+        sessions.append([name, actor["client"], session])
+    d = lab.dispatch
+    if not (sessions and d.verifier.rehearsal and lab.child is None):
+        raise ValueError("expected a trial with an independent signer")
+    build(lab.packet.parent / "dispatch", trial=dict(scope=d.scope, public=d.verifier.public, sessions=sessions))
+
+
+if __name__ == "__main__":
+    import argparse
+    cli = argparse.ArgumentParser(description="Build a standalone Pairs reader. Does not enable or install it.")
+    cli.add_argument("output", type=Path, help="new file for the executable")
+    build(cli.parse_args().output)

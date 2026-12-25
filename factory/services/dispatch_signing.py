@@ -11,9 +11,6 @@ from factory.base.problem import Problem
 from factory.rules.pair_dispatch import canonical, decode, require
 
 KEYGEN = "/usr/bin/ssh-keygen"
-# No production trust anchor in this release. A draft, an environment variable,
-# a journal record and a file in the user's account cannot install one.
-OPERATOR_KEY = None
 DOMAIN = "itl-pairs-message-v1"
 TRIAL = "itl-pairs-rehearsal-v1"
 MAX_SIGNATURE = 4096
@@ -74,8 +71,9 @@ class Verifier:
     rehearsal: bool
 
     def __post_init__(self):
-        require(self.rehearsal is True or (self.rehearsal is False and OPERATOR_KEY
-                                          and self.public == OPERATOR_KEY), "operator key is not installed")
+        if self.rehearsal is not True:
+            from .dispatch_installation import public_pin
+            require(self.rehearsal is False and self.public == public_pin(), "operator key is not installed")
         require(isinstance(self.public, str) and re.fullmatch(
             r"(ssh-ed25519|sk-ssh-ed25519@openssh\.com) [A-Za-z0-9+/]{40,1024}={0,2}", self.public),
             "expected one pinned public key without options or comment")
