@@ -768,7 +768,7 @@ Entries 30–32 come from the Proof Workflow's published reviews. [VF-113](#vf-1
 
 ## Decided and closed
 
-### VF-NEW-a-stop-did-not-reach-a-long-run: a stop didn't reach two runs for hours, and their newest work was only in scratch
+### VF-157: a stop didn't reach two runs for hours, and their newest work was only in scratch
 
 - **Status**: closed 2026-12-25 by the commits of round spy-3, the last of which adds this line.
 - **Raised**: 2026-12-25 by the advisor, at the user's request. SPY (session `98159796…`) builds the fixes, sp-r reviews them.
