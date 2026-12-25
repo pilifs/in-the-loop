@@ -1,5 +1,6 @@
-"""The sole SQLite writer polls one disposable, deadline-limited source reader."""
+"""The sole SQLite writer asks one isolated reader for a bounded observation at a time."""
 import os
+import select
 import signal
 import sqlite3
 import subprocess
@@ -20,6 +21,7 @@ class Refresh:
     def __init__(self, root, cfg, repo):
         self.root, self.cfg, self.repo = root, cfg, repo
         self.child = self.buffer = None
+        self.pending = False
         self.due = 0
         self.state = None
         self.retry = True
@@ -37,12 +39,16 @@ class Refresh:
             except ProcessLookupError:
                 pass
             self.child.wait()
+        if self.child:
+            self.child.stdin.close()
+            self.child.stdout.close()
         if self.buffer:
             self.buffer.close()
         self.child = self.buffer = None
+        self.pending = False
 
     def wait_time(self, interval):
-        return min(interval, 0.2 if self.child else max(0, self.due - time.monotonic()))
+        return min(interval, 0.2 if self.pending else max(0, self.due - time.monotonic()))
 
     def start(self, db):
         self.start_time = time.monotonic()
@@ -53,25 +59,41 @@ class Refresh:
         self.access = policy.permit(self.root, self.cfg)
         pairs.require(self.repo == self.access.writer)
         self.epoch, self.serial = pairs.next_version(db, self.cfg, self.access)
-        # No pipe can fill while the writer is busy. Only the validated response
-        # travels back, in anonymous memory, and every descriptor closes on exit.
-        self.buffer = os.fdopen(os.memfd_create("pairs-board"), "w+b")
-        self.child = subprocess.Popen(
-            [sys.executable, "-B", "-m", "factory.operational.pairs_capture", str(self.root),
-             self.access.stamp, self.epoch, str(self.serial), str(self.checked)],
-            cwd=ROOT, stdin=subprocess.DEVNULL, stdout=self.buffer, stderr=subprocess.DEVNULL, start_new_session=True)
+        identity = self.access.stamp, self.epoch, self.instance
+        if self.child and (self.identity != identity or self.child.poll() is not None):
+            self.close()
+        if not self.child:
+            self.identity = identity
+            self.buffer = os.fdopen(os.memfd_create("pairs-board"), "w+b")
+            fd = self.buffer.fileno()
+            self.child = subprocess.Popen(
+                [sys.executable, "-B", "-m", "factory.operational.pairs_capture", str(self.root),
+                 self.access.stamp, self.epoch, str(fd)], cwd=ROOT, pass_fds=(fd,), start_new_session=True,
+                stdin=subprocess.PIPE, stdout=subprocess.PIPE, bufsize=0, stderr=subprocess.DEVNULL)
+        # A short line out, one byte back. Even a maximum-sized board can
+        # finish in anonymous memory while the writer is busy elsewhere.
+        self.pending = True
+        request = f"{self.serial} {self.checked} {self.start_time + BUDGET}\n".encode()
+        pairs.require(self.child.stdin.write(request) == len(request))
+
+    def ready(self, once):
+        poll = select.poll()
+        poll.register(self.child.stdout, select.POLLIN)
+        remaining = max(0, self.start_time + BUDGET - time.monotonic())
+        if poll.poll(remaining * 1000 if once else 0):
+            pairs.require(self.child.stdout.read(1) == b"+" and self.child.poll() is None)
+            return True
+        pairs.require(not once and time.monotonic() < self.start_time + BUDGET)
+        return False
 
     def tick(self, db, *, once=False, check=lambda: None):
-        if not self.child and self.due > time.monotonic():
+        if not self.pending and self.due > time.monotonic():
             return
         try:
-            if not self.child:
+            if not self.pending:
                 self.start(db)
-            if once:
-                self.child.wait(timeout=BUDGET)
-            if self.child.poll() is None and time.monotonic() - self.start_time < BUDGET:
+            if not self.ready(once):
                 return
-            pairs.require(self.child.returncode == 0)
             payload = os.pread(self.buffer.fileno(), pairs_wire.MAX_BYTES+1, 0)
             doc = pairs_wire.decode(payload)
             pairs.require((self.epoch, self.serial, self.checked) == (doc["epoch"], doc["version"], doc["checkedAtMs"]))
@@ -82,9 +104,10 @@ class Refresh:
             pairs.require(elapsed < LATE and abs(elapsed*1000 - (now-self.checked)) < 1000
                           and self.checked <= now < doc["expiresAtMs"])
             pairs.publish(db, self.cfg, self.access, self.instance, payload)
+            self.pending = False
             self.state, self.retry = "published", True
         except (database.Error, *FAILED) as error:
-            if self.child and self.retry:  # Sources move. Look again soon, once, then at the usual pace.
+            if self.pending and self.retry:  # Sources move. Look again soon, once, then at the usual pace.
                 self.due, self.retry = min(self.due, time.monotonic() + RETRY), False
             self.close()
             if isinstance(error, database.Error) and str(error) == "restart-required":
@@ -94,4 +117,3 @@ class Refresh:
                 pairs.failed(db, self.cfg)
             except FAILED:
                 pass  # An unusable database cannot give a verified answer.
-        self.close()

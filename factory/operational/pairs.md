@@ -143,7 +143,13 @@ eight recent closures. It refuses overflow above 64 open rounds, 12 seats or 48 
 999999 per count or 262144 bytes in total. Reusing seat names cannot bypass the seat limit.
 Running the desk by hand and repairing a source remain separate operations.
 
-The child checks writer receipts only for rounds that can appear. It still reads the work journal
-from the beginning for each observation. A long history can exhaust the ten-second budget, especially
-under load. Repeated 503 responses with a healthy source merit a check of refresh cost and journal size.
-Do not discard older events to speed up this view.
+The child checks writer receipts only for rounds that can appear. Its first observation reads
+all pair events. While following, it retains their selected facts in memory and requests only events
+after the last sequence. Every observation rereads current owners, queues, pause state, open bases
+and writer evidence, even if no event was appended. It reevaluates the desk at the new observation time.
+No event history is copied into SQLite or sent to the viewer.
+
+The child holds the journal directory open to detect replacement even if a restore used the same ID.
+A failed reading, a new permit or epoch, a restart or an independent one-shot starts again from the
+beginning. A restored installation needs a fresh grant. A long history can still exhaust the first
+reading's ten-second budget. Keep the history intact and investigate repeated 503 responses.

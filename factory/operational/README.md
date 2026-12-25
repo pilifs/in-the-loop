@@ -209,6 +209,8 @@ Use the [operator runbook](pairs.md) for the approval boundary, scope, startup a
 `python3 factory store ingest --pairs` requests one observation of the desk alongside the writer.
 It requires a separate installation permit. An unavailable pair source cannot publish an empty success.
 With `--follow`, one isolated reader checks the work journal and writer receipts about every 15 seconds.
+It reads new pair events after its last sequence while rechecking mutable evidence each time.
+Its selected history stays in memory and is rebuilt on restart.
 The ingester alone replaces the manifest and fragments in a short transaction. The independent publication
 digest prevents an old database from silently serving a retired version. A failed verification invalidates
 the previous publication. The next success goes on in the same epoch. A rebuild, a changed permit or a lost

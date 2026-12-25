@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T20:50:56.625Z",
-  "ended": "2026-12-25T18:40:11.284Z",
-  "duration_seconds": 164955,
+  "ended": "2026-12-25T18:44:00.977Z",
+  "duration_seconds": 165184,
   "stats": {
     "turns": 38,
-    "api_calls": 2185,
-    "tool_calls": 3625,
-    "tool_errors": 57,
+    "api_calls": 2205,
+    "tool_calls": 3669,
+    "tool_errors": 59,
     "compactions": 7,
     "peak_context_tokens": 550035,
     "usage": {
-      "input_tokens": 3443740,
-      "output_tokens": 665279,
-      "cache_read_input_tokens": 536129053,
+      "input_tokens": 3462542,
+      "output_tokens": 674065,
+      "cache_read_input_tokens": 539561514,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1841,
-    "Bash": 1489,
-    "apply_patch": 122,
+    "exec": 1861,
+    "Bash": 1509,
+    "apply_patch": 126,
     "followup_task": 71,
     "send_message": 68,
     "spawn_agent": 18,
@@ -74,6 +74,7 @@
     "~/code/in-the-loop-factory-views/factory/operational/pairs_capture.py",
     "~/code/in-the-loop-factory-views/factory/operational/pairs_policy.py",
     "~/code/in-the-loop-factory-views/factory/operational/pairs_read.py",
+    "~/code/in-the-loop-factory-views/factory/operational/pairs_refresh.py",
     "~/code/in-the-loop-factory-views/factory/operational/pairs_wire.py",
     "~/code/in-the-loop-factory-views/factory/operational/project.py",
     "~/code/in-the-loop-factory-views/factory/operational/query.py",
@@ -245,24 +246,24 @@
     {
       "index": 7,
       "started": "2026-12-25T17:43:43.262Z",
-      "ended": "2026-12-25T18:40:11.284Z",
+      "ended": "2026-12-25T18:44:00.977Z",
       "turns": 5,
-      "api_calls": 95,
+      "api_calls": 115,
       "usage": {
-        "input_tokens": 154610,
-        "output_tokens": 26322,
-        "cache_read_input_tokens": 9193808,
+        "input_tokens": 173412,
+        "output_tokens": 35108,
+        "cache_read_input_tokens": 12626269,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 161506
+      "peak_context_tokens": 180108
     }
   ],
   "log": {
-    "sha256": "757f037f41374231fd8563a43f231c1a483e08add575039ac566d2993e6a0d1a",
-    "bytes": 23031638,
-    "lines": 17270,
+    "sha256": "9ac7700bbf7a0dffef00ddd1136bed3b4c6709b920fb0d32091035bbc2385457",
+    "bytes": 23197618,
+    "lines": 17435,
     "gzip_bytes": null,
-    "cutId": "86d9a325c76aeafa6f484a3b48fb91725734ceac8694c456c40440b31e0aeab7",
+    "cutId": "103ddf91098986356030c158b2673034cc635b76ec67be2548ad4a8ce5dd8482",
     "generation": 1,
     "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f"
   },
@@ -667,6 +668,14 @@
       "summary": "Map the reviewed pairs desk to a separate v2 board contract",
       "body": "Combine AGE 89d2bf33bff5 with the private board so they can land together. Preserve equal-endpoint reports, check open bases, bind the control reference to the opaque writer pin and keep historical receipt gaps local. Keep v1 frozen and require a new grant for the v2-only endpoint. The viewer and activation are separate decisions.\n\nBoth v2 validators accepted the synthetic scenes. The offline checker rejected 40 malformed inputs. Quick series 4e4ac2744eea4495a71f4f1acc0cb092 passed 1,769 tests and 196 replays. Guide, registration and inventory checks passed. No slow tests.",
       "log_sha256": "757f037f41374231fd8563a43f231c1a483e08add575039ac566d2993e6a0d1a"
+    },
+    {
+      "change_id": "suoxnvqvmzpnwskznmzwlwtvowmzyonn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Read only new pair events while following the work journal",
+      "body": "Keep the selected history in the isolated reader for one journal directory, permit and epoch. Ask after the last sequence and reread live bindings, queues, time and writer evidence every time. A failed reading retires the reader. A small request and one-byte response keep the ingester free while a per-request deadline bounds the child.\n\nEight observations of an invented ITL journal matched full reads through owner, event and writer changes, crashes and reauthorization. Quick series 3e943cdccad6419493edea878f0e4030 passed 1,757 tests and 196 replays. Inventory lint passed. No slow tests.",
+      "log_sha256": "9ac7700bbf7a0dffef00ddd1136bed3b4c6709b920fb0d32091035bbc2385457"
     }
   ],
   "logs": {
@@ -1054,6 +1063,15 @@
       "lines": 17270,
       "gzip_bytes": null,
       "cutId": "86d9a325c76aeafa6f484a3b48fb91725734ceac8694c456c40440b31e0aeab7",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
+    "9ac7700bbf7a0dffef00ddd1136bed3b4c6709b920fb0d32091035bbc2385457": {
+      "url": null,
+      "bytes": 23197618,
+      "lines": 17435,
+      "gzip_bytes": null,
+      "cutId": "103ddf91098986356030c158b2673034cc635b76ec67be2548ad4a8ce5dd8482",
       "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
       "generation": 1
     }

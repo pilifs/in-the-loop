@@ -3,7 +3,7 @@ from dataclasses import replace
 from pathlib import Path
 import sys
 import unittest
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from factory import test_pairs_desk as desk
@@ -243,3 +243,59 @@ class Mapping(unittest.TestCase):
         self.assertEqual(cut.head, "b"*64)
         work.ask.side_effect = moving*2
         self.assertRaises(ValueError, pairs_capture.capture, work, desk.authority(), "fixture")
+
+    def test_suffix_matches_full_history_with_new_events_and_same_sequence_changes(self):
+        work, authority = Mock(), desk.authority()
+        actor = evidence.itl_work.agent("codex", "fixture")
+        member = "a"*64
+        events, cursors = [], []
+        owner = evidence.pairing.session(actor)
+        head = "1"*64
+
+        def append(kind, **data):
+            seq = len(events)+1
+            event = dict(kind=kind, version=1, id=member if seq == 1 else f"{seq:064x}", actor=actor, data=data)
+            events.append(dict(seq=seq, event=event, recorded=dict(at=seq)))
+
+        def ask(*questions):
+            names = {"pairs/active/INK": member, "pairs/owner/INK": owner, owner: "INK"}
+            answers = []
+            for q in questions:
+                if "status" in q:
+                    answers.append(dict(events=len(events), paused=False, consumers=[]))
+                elif "value" in q:
+                    answers.append(dict(name=q["value"], value=names.get(q["value"]), generation=1))
+                else:
+                    query = q["list"]
+                    cursors.append(query["after"])
+                    rows = [e for e in events[query["after"]:] if e["event"]["kind"] == query["keys"]["kind"]]
+                    rows = rows[:query["limit"]]
+                    answers.append(dict(events=rows, after=rows[-1]["seq"] if len(rows)==query["limit"] else None))
+            return dict(head=head, seq=len(events), answers=answers)
+
+        def read(previous=None):
+            cursors.clear()
+            cut, line = pairs_capture.capture(work, authority, "fixture", previous)
+            self.assertEqual(min(cursors), previous.seq if previous else 0)
+            return cut, pairs_board.board(cut, line, **INFO)
+
+        work.ask.side_effect = ask
+        append("PairAssigned", seat="INK", team="ink", round="ink-4", role="worker")
+        first, _ = read()
+        append("PairHandoff", member=member, phase="one", state="working")
+        append("PairHandoff", member=member, phase="two", state="handoff", base=desk.BASE, revision=desk.REV)
+        head = "2"*64
+        with patch.object(evidence, "PAGE", 1):
+            latest, board = read(first)
+            self.assertEqual((latest, board), read())
+        authority.mode.return_value = dict(ref=desk.REV)
+        again, moved = read(latest)
+        self.assertEqual(again, latest)
+        self.assertNotEqual(moved["writerPin"], board["writerPin"])
+        owner, head = "pairs/session/"+"b"*64, "3"*64
+        changed, replaced = read(latest)
+        self.assertEqual((changed, replaced), read())
+        self.assertIsNone(replaced["rounds"][0]["incoming"])
+        self.assertNotEqual(replaced["workPin"], board["workPin"])
+        events.pop()
+        self.assertRaises(ValueError, read, changed)

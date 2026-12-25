@@ -15,7 +15,7 @@ from unittest.mock import Mock, patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from factory import ROOT
 from factory.base.refs import encoded
-from factory.operational import database, follow, maintenance, pairs, pairs_policy as policy, pairs_refresh
+from factory.operational import database, follow, maintenance, pairs, pairs_capture, pairs_policy as policy, pairs_refresh
 from factory.operational import pairs_wire as wire
 from factory.operational.test_pairs_wire import example
 from factory.operational.test_source import fixture
@@ -113,9 +113,39 @@ class Storage(unittest.TestCase):
             self.assertEqual(check.call_count, 2)
 
 
+    def test_child_pins_one_journal_directory_and_passes_only_immutable_history(self):
+        from factory.operational.test_pairs_board import PAIR, desk
+        from factory.operational import source
+        from dataclasses import replace
+
+        home = self.base / "journal"
+        home.mkdir()
+        def requests():
+            for version in (1, 2, 3):
+                if version == 3:
+                    home.rename(home.with_name("previous"))
+                    home.mkdir()  # Same ID, restored into a different directory.
+                yield f"{version} 1000 {time.monotonic()+10}\n".encode()
+
+        with (patch.object(database, "config", return_value=self.cfg),
+              patch.object(policy, "journal_home", return_value=home),
+              patch.object(policy, "permit", return_value=ACCESS),
+              patch.object(source, "repository", return_value=ACCESS.writer),
+              patch.object(pairs_capture.evidence, "LocalAuthority"),
+              patch.object(pairs_capture, "capture", return_value=(PAIR, desk.LINE_OUTSIDE)) as read,
+              patch.object(pairs_capture.signal, "setitimer"),
+              patch.object(sys, "stdin", Mock(buffer=requests())),
+              patch.object(os, "write") as acknowledge,
+              os.fdopen(os.memfd_create("fixture"), "w+b") as target):
+            self.assertRaises(ValueError, pairs_capture._serve, self.base, ACCESS.stamp, "1"*32, target.fileno())
+            self.assertEqual([call.args[-1] for call in read.call_args_list], [None, replace(PAIR, bindings=())])
+            self.assertEqual(acknowledge.call_count, 2)
+            self.assertEqual(wire.decode(target.read())["version"], 2)
+
     def test_a_finished_reading_waits_for_a_busy_ingester_and_a_failed_one_is_repeated_soon_once(self):
         def tick(age, code=0):
-            refresh.child, refresh.buffer = Mock(returncode=code, pid=0), os.fdopen(os.memfd_create("board"), "w+b")
+            refresh.child, refresh.buffer = Mock(), os.fdopen(os.memfd_create("board"), "w+b")
+            refresh.pending = True
             checked = pairs.now() - age*1000
             board = dict(example("06-empty"), scope=SCOPE, checkedAtMs=checked, expiresAtMs=checked+60000)
             refresh.buffer.write(wire.encode(board))
@@ -123,7 +153,10 @@ class Storage(unittest.TestCase):
             refresh.start_time, refresh.checked = time.monotonic() - age, checked
             refresh.epoch, refresh.serial, refresh.due = board["epoch"], board["version"], time.monotonic() + 15
             refresh.access, refresh.instance = ACCESS, self.instance
-            refresh.tick(self.db)
+            with patch.object(refresh, "ready", return_value=True, side_effect=OSError if code else None):
+                refresh.tick(self.db)
+            self.assertFalse(refresh.pending)
+            refresh.close()
             return refresh.state, round(refresh.wait_time(60))
 
         refresh = pairs_refresh.Refresh(self.base, self.cfg, ACCESS.writer)

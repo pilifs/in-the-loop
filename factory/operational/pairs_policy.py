@@ -98,12 +98,16 @@ def _baseline(git):
         return _packed(git / "packed-refs", BASE)
 
 
+def journal_home(cfg, work):
+    require(re.fullmatch("[0-9a-f]{32}", work))
+    return cfg.path.parent.parent / "itl/repositories" / work
+
+
 def installation(root, cfg):
     """Require the integrated checkout. A copy of its journal pointer is insufficient."""
     git = root / ".git"
     work = read(git / "itl/repository").decode("ascii").rstrip("\n")
-    require(re.fullmatch("[0-9a-f]{32}", work))
-    home = cfg.path.parent.parent / "itl/repositories" / work
+    home = journal_home(cfg, work)
     identity = key([_directory(root), _directory(git), _directory(cfg.path.parent),
                     _directory(home), key(read(home / "home").hex()), cfg.identity, _baseline(git)])
     return work, identity
