@@ -1396,6 +1396,22 @@ change `ukqksurnvwmu` · [log `98a82a9a5146`](https://terminalvalue.net/raw-trac
 
 Outputs applied for 0 of the 1 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261225-020039-time-the-quick-checker-check-with-declar-a6dbdb44152e: failed: 1 failed step(s) in 11m30s, peak 9.6 GiB (estimated 10m00s, 12.0 GiB); 1 output file(s) changed; not fulfilled: 1 report(s) could not be read: run 01f65ece4a23446794d01a39fce0aad6 has unresolved failures (and 1 more); signals: cargo:tests×69 Collected by the shared verification keeper.
 
+### Give isolated Rust jobs the toolchain they declare
+
+change `ovpovzwtktqq` · [log `9cf02f45bf88`](https://terminalvalue.net/raw-traces/01a2951c-5404-74d0-a52b-643fba13359f/9cf02f45bf889ffe2c7cb4e6d6960538fde119fea568a0b4cd3f0e628c801e52.jsonl.gz)
+
+The runner found a rustup launcher before masking its home. Resolve the installed toolchain during preparation, provide public crates.io downloads read-only and give Cargo private unpacking space. Include declared Java tools and the verification TLC jar. Preserve explicit readiness inputs and report missing Rust tools before launching a step.
+
+Replayed the failed timing job through command assembly. A tiny offline Cargo test passed through the runner with both network policies and both project lockfiles resolved offline. All 1,322 selected quick tests and 190 saved cases passed.
+
+### Provide Java to isolated job steps independently of Rust
+
+change `optostqvptqn` · [log `01cfe0153f3d`](https://terminalvalue.net/raw-traces/01a2951c-5404-74d0-a52b-643fba13359f/01cfe0153f3d35624024b27dfa83e226fa1a42f6af0fdc9897c5c40bcea4e718.jsonl.gz)
+
+Select one runner installation for the Java commands a job declares. Bind it read-only and provide the Java runtime for verification jobs that require the TLC jar. Preserve the separate views for readiness and service jobs. A job with no Rust requirement never consults rustup or receives the Cargo cache.
+
+The recorded schedule job and nine other fast cases cover selection, rejection and isolation. Disposable jobs compiled and ran Java, detected jdk.jdi and started TLC help. Both Rust smoke checks still passed. All 1,331 selected quick tests and 190 saved replay cases passed.
+
 ### Job results · 5 passed
 
 change `prtukznqnzsy` · [log `502053b1358d`](https://terminalvalue.net/raw-traces/01a2951c-5404-74d0-a52b-643fba13359f/502053b1358d8227a6063024de51d5b7401a62de6fb41c724ef7ad336cf67021.jsonl.gz)

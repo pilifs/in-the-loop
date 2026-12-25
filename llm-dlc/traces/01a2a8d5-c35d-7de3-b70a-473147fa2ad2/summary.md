@@ -166,6 +166,28 @@ change `xwupmnosykuv` · [log `67d4c9af03a5`](https://terminalvalue.net/raw-trac
 
 Outputs applied for 8 of the 8 job(s). 20261225-130102-proof-01-checked-a4-years-5ae0d6c3: passed: 2 passed step(s) in 9.7s, peak 118.0 MiB (estimated 7m00s, 4.0 GiB); 4 output file(s) changed Applied 4 output(s). 20261225-130102-proof-01-checked-a5-any-8ab32db6: passed: 2 passed step(s) in 5m14s, peak 152.4 MiB (estimated 9m00s, 4.0 GiB); 10 output file(s) changed Applied 10 output(s). 20261225-130102-proof-01-checked-a5-grid-c91bc24a: passed: 2 passed step(s) in 20.9s, peak 109.9 MiB (estimated 3m00s, 4.0 GiB); 22 output file(s) changed Applied 22 output(s). 20261225-130102-proof-01-checked-a7-divisors-afc7a048: passed: 2 passed step(s) in 11m32s, peak 219.1 MiB (estimated 15m00s, 4.0 GiB); 30 output file(s) changed Applied 30 output(s). 20261225-130102-proof-01-checked-random-cut-92b07f94: passed: 1 passed step(s) in 5m55s, peak 513.7 MiB (estimated 15m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261225-130102-proof-01-checked-random-identities-aa2864a3: passed: 1 passed step(s) in 2m28s, peak 467.0 MiB (estimated 6m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261225-130102-proof-01-checked-random-strings-51b170a0: passed: 1 passed step(s) in 1m23s, peak 278.8 MiB (estimated 6m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261225-130102-proof-01-checked-random-years-dc21f0c2: passed: 1 passed step(s) in 26m19s, peak 740.6 MiB (estimated 45m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.
 
+### Group session metrics by assigned prompt, commit and window
+
+change `lmqkmspxuqsu` · [log `2c34c5ee13c8`](https://terminalvalue.net/raw-traces/01a2a8d5-c35d-7de3-b70a-473147fa2ad2/2c34c5ee13c84db57f74d54e227c4fbedc1e99495745256364a7e133e7c57f82.jsonl.gz)
+
+Build one table at a time in source order, releasing each group as it is tallied. Accumulate error and prompt counts on the destination rows. Keep attribution, interval unions and serialization unchanged.
+
+Compare all four formats with bytes captured on 1112e599380c. At 512 prompts, the prompt pass now visits 1,024 call and tool rows instead of 524,288. Check all three passes with counting iterables. All 27 metrics tests, 1,294 quick tests and 190 replays passed. Slower tests remain for the integrated line.
+
+### Record session metrics comparisons and measured costs
+
+change `swykzowtrsxo` · [log `cb0bd6ce2475`](https://terminalvalue.net/raw-traces/01a2a8d5-c35d-7de3-b70a-473147fa2ad2/cb0bd6ce2475d2143ea91f6154e5ce6753fb0e5684a25ae072f3b49ead7f0eef.jsonl.gz)
+
+Document the saved byte references, the three grouping counts and full session profiles on equal synthetic inputs. The report identifies the measured code revision and the slower tests left to integration. Link checks, 28 quick tests and 190 replays passed.
+
+### Check call order and accumulated time in the metrics fixture
+
+change `xnxzxnqqzpqm` · [log `2d2392b7828c`](https://terminalvalue.net/raw-traces/01a2a8d5-c35d-7de3-b70a-473147fa2ad2/2d2392b7828c1e699a464be155dd0c3b6e9727cb906a48798f1a62517424e616.jsonl.gz)
+
+Use multiple main calls per window, two timed prompts in a commit and an independently timed child. Pin the four outputs from the original metrics module and record source digests so the comparison can be verified after a history rewrite.
+
+The expanded case detected reversed groups, wrong window ends, lost prompt time and child time charged to the parent. All 27 focused tests, 121 quick tests and 190 replays passed. Inventory lint and link checks passed.
+
 ### Record the review settings for proof-01-arithmetic
 
 change `lxloqonqoyuv` · [log `32d37311d1c4`](https://terminalvalue.net/raw-traces/01a2a8d5-c35d-7de3-b70a-473147fa2ad2/32d37311d1c41acf45e73fc8ca39a049c7560694fb89faa561dde770aad3b632.jsonl.gz)

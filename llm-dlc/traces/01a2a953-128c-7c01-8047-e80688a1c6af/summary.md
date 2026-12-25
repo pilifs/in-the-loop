@@ -232,6 +232,30 @@ change `prtukznqnzsy` · [log `598e84654b01`](https://terminalvalue.net/raw-trac
 
 Outputs applied for 5 of the 5 job(s). 20261225-130102-proof-01-checked-a5-leaps-189ebcea: passed: 2 passed step(s) in 58.9s, peak 111.9 MiB (estimated 11m00s, 4.0 GiB); 54 output file(s) changed Applied 54 output(s). 20261225-130102-proof-01-checked-random-arrays-cd7ca8a1: passed: 1 passed step(s) in 3m50s, peak 383.9 MiB (estimated 10m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261225-130102-proof-01-checked-random-collections-d1bf1862: passed: 1 passed step(s) in 2m47s, peak 260.3 MiB (estimated 15m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261225-130102-proof-01-checked-random-wide-76044744: passed: 1 passed step(s) in 3m29s, peak 848.0 MiB (estimated 6m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261225-133831-proof-01-months-a5-months-d7edfb8c: passed: 1 passed step(s) in 24m09s, peak 182.7 MiB (estimated 25m00s, 4.0 GiB); 13 output file(s) changed Applied 13 output(s). Collected by the shared verification keeper.
 
+### Seal verified offline transcript prefixes through CaptureStore
+
+change `upkvtrukssvs` · [log `789b57f16143`](https://terminalvalue.net/raw-traces/01a2a953-128c-7c01-8047-e80688a1c6af/789b57f16143f06c3cd516fd9be83c31451edab899ecae4e5d42d6b07c05bd0a.jsonl.gz)
+
+Bind a worker checkpoint to the session, native byte boundary and reader fingerprint. Use the existing segment index, normalization, redactor and verification path. Keep summaries and diagnostic text on their originating private records and preserve the latest state when an older cut is requested.
+
+Synthetic OpenCode and Pi sessions restored five prefixes after compaction and restart. Claude, Codex and agy matched the previous pipeline byte for byte and by cut ID on initial, incremental and repeated captures. The changed run passed 1,271 quick tests and 190 replays. No slow tests or real programs ran.
+
+### Capture and verify offline worker checkpoints with the private writer
+
+change `pvkxwvwuqlvp` · [log `b44e3b3cf0c7`](https://terminalvalue.net/raw-traces/01a2a953-128c-7c01-8047-e80688a1c6af/b44e3b3cf0c74067e48e600ed573f6c8dffce4232537026c415bc5f521eaf479.jsonl.gz)
+
+Add an explicit offline client and checkpoint to writer capture. Apply the existing writer-line redactor and verify the sealed segments before returning a receipt. Verification by exact receipt works without the source. Keep these captures out of hook discovery, activity registration and publication.
+
+Synthetic tests cover interrupted state writes, incomplete tails, binding and receipt mismatches, gaps, diagnostic privacy and replay after source removal. The changed run passed 1,273 quick tests and 190 replays. Test lint and documentation checks passed. No slower suite or installed client ran.
+
+### Resume OpenCode and Pi conversion from the capture store cursor
+
+change `xxuwornzrkop` · [log `b5b53c111944`](https://terminalvalue.net/raw-traces/01a2a953-128c-7c01-8047-e80688a1c6af/b5b53c1119444abe4733573dc82641ac45e818660d8919e34eb6e2f6f7f10cac.jsonl.gz)
+
+Normalize new native records in the shared suffix reader. Keep opaque IDs and source coordinates for Pi parents, edits and earlier private rows. Preserve summary IDs across branches, redact replacements as separate events and leave the original message unchanged.
+
+Include the reviewer’s diagnostic, error fixture and timestamp changes. Verify running capture, side branches and full replay against incremental output. The combined series passed 1,293 quick tests and 190 replays. Test inventory and documentation checks passed. No slower suite, installed client, publication or attribution changes were included.
+
 ### proof-01-checked random-pairs-numbers · 1 job passed
 
 change `qzqykkrtwvtq` · [log `6fb98ad8cd47`](https://terminalvalue.net/raw-traces/01a2a953-128c-7c01-8047-e80688a1c6af/6fb98ad8cd475fdc1fff062b0c7ac1f973f42386ee7389c0dd32db7b0da16191.jsonl.gz)

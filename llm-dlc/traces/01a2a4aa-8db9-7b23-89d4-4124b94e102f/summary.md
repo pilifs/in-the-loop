@@ -256,6 +256,32 @@ change `yruuwlmvvxkz` · [log `ebca53dee552`](https://terminalvalue.net/raw-trac
 
 Outputs applied for 1 of the 1 job(s). 20261225-020156-resolve-4399f3821fec-read-the-checker-to: passed: 1 passed step(s) in 1.2s, peak 192.9 MiB (estimated 20m00s, 2.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.
 
+### Recheck follower code before publishing activity changes
+
+change `yvloztmoxupx` · [log `aac5df084cd6`](https://terminalvalue.net/raw-traces/01a2a4aa-8db9-7b23-89d4-4124b94e102f/aac5df084cd675c8ade155923309482a630512acc6182e3e8ff54aa53b3e2428.jsonl.gz)
+
+Keep the reviewed briefing updates and protect the shorter activity-only write with the same restart check as a full reading. If a run changes during either capture, retain valid jobs and report the briefing as withheld until a stable reading can be published.
+
+Both failure cases reproduced before the fix. All 181 quick targets, 1445 tests and 168 replays passed from 180badca974d. The inventory agrees. Slow tests deferred to the operator.
+
+### Reuse collected job facts and overlap live Factory checks
+
+change `zlsslyzkrmxo` · [log `7bcf87bca880`](https://terminalvalue.net/raw-traces/01a2a4aa-8db9-7b23-89d4-4124b94e102f/7bcf87bca880783c83d19ab16ef31607046dc3d5d0c456d2937d52b88364d7f8.jsonl.gz)
+
+Merge the activity guard with the integrated queue changes. Evaluate changed secondary heads against the current jobs while retaining the exact primary, ownership, deadline, attempt and disclosure checks. Use a separate digest so older checkouts can still verify the original briefing. Reopen the full specification whenever collection, identity or typed facts cannot be confirmed.
+
+Overlap health, backup and upstream work with jobs and recheck holds before returning. Ordinary factory now remains live. The default reader, scheduling decisions and recording path remain independent of the store.
+
+All 166 quick targets passed with 1341 tests and 188 agreeing replays from bab67c2ed5af. Inventory lint and 191 guide scans passed. A pinned comparison opened 562 of 4727 job blobs and matched a fresh read on the same heads. A busy machine can still outrun the writer ledger. Slow tests deferred to the operator.
+
+### Recheck runner notices before refusing the briefing
+
+change `ytsqqtpppltz` · [log `f1b6d73ab563`](https://terminalvalue.net/raw-traces/01a2a4aa-8db9-7b23-89d4-4124b94e102f/f1b6d73ab563d9341499f41708771fd56ebee7eda65b0720ae39d1d9df28cc9f.jsonl.gz)
+
+Keep exact input stamps for observations and closing checks. At the first briefing probe, allow re-reading an existing scheduling notice or new secondary heads when primary, ownership, processes and other inputs are unchanged. Require the fresh job states and explanations to agree before rendering. A changed explanation or a rewrite during the read still prevents release.
+
+A live comparison at position 17148 agreed. All 159 quick targets, 1315 tests and 188 saved replays passed from bab67c2ed5af. Inventory lint and 191 guide checks passed. Slow tests deferred to the operator.
+
 ### Queue the resolution of 1 readiness request(s) (verification pending)
 
 change `qqqtowqssyoy` · [log `839bea4995e1`](https://terminalvalue.net/raw-traces/01a2a4aa-8db9-7b23-89d4-4124b94e102f/839bea4995e1096840a90d7685b09dfb20ec0c180687c3774e507e284b181d00.jsonl.gz)
@@ -279,6 +305,16 @@ Jobs: 20261225-042349-resolve-d9c136fc9322-make-offline-inputs. Each resolves a 
 change `vpvwzznnlvmn` · [log `839bea4995e1`](https://terminalvalue.net/raw-traces/01a2a4aa-8db9-7b23-89d4-4124b94e102f/839bea4995e1096840a90d7685b09dfb20ec0c180687c3774e507e284b181d00.jsonl.gz)
 
 Outputs applied for 1 of the 2 job(s); 1 declared or produced none. 20261225-041637-check-the-saved-native-claims-and-concre: passed: 1 passed step(s) in 2m19s, peak 3.5 GiB (estimated 6m00s, 7.0 GiB); signals: cargo:tests×2 20261225-042349-resolve-d9c136fc9322-make-offline-inputs: passed: 1 passed step(s) in 1.0s, peak 171.3 MiB (estimated 20m00s, 2.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.
+
+### Merge briefing order facts with batch reuse of full job files
+
+change `yoywyyqymxyq` · [log `3894383b96ba`](https://terminalvalue.net/raw-traces/01a2a4aa-8db9-7b23-89d4-4124b94e102f/3894383b96ba130dcf623a1dd56b9299957806cb61367d99e9049daec4e51f95.jsonl.gz)
+
+Bring c00d5a65e549 onto e149b5ac8222 with the bounded cache from 6dab923e3aeb. Use one listing per tree when a shadow batch supplies it. Keep source resolution and brief binding per commit. Only an indexed, collected job in the briefing can use shortened facts. Populate both stores from newly read bytes, so a full-specification cache hit needs no raw bytes and a shortened record cannot enter that cache.
+
+Exercise both paths alone and together, including lost index membership, identical trees with different sources and a mismatched blob. On the two fixed parents, all 4,419 jobs agreed within each format. Order facts left 529 blobs to open. The repeated combined scan opened none. Returning to full specifications read the other 3,890, then none on a repeat.
+
+The quick selection against both parents passed 216 targets with 2,166 tests executed, five skips in example tooling and 190 matching replays. Inventory lint, guide links and the retired-name check passed. The 2,160 slower tests and the extended replay history were left for the user.
 
 ### Job results · 5 passed
 

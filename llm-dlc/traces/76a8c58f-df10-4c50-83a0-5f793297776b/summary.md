@@ -224,6 +224,18 @@ change `wuqtrkpvnouq` · [log `b1cc156e8d35`](https://terminalvalue.net/raw-trac
 
 3 result(s) were written into the working copy by an earlier collect that no commit followed, and are recorded with this one: 20261225-023200-proof-03-buffers-law-u1-70c67676, 20261225-034600-proof-03-paced-laws-b2-1d753c1e, 20261225-034600-proof-03-paced-laws-b5-da46a60f. Collected by the shared verification keeper.
 
+### Name why an offline capture is refused, test real error shapes
+
+change `vzstuvvnrqsy` · [log `b31290035e36`](https://terminalvalue.net/raw-traces/76a8c58f-df10-4c50-83a0-5f793297776b/b31290035e36215411223f2b80768474bf724fd66de2043ef04b906e76e59688.jsonl.gz)
+
+The private capture command gave the same sentence for a gap, an incomplete last turn, a missing checkpoint and a worker that is just finishing. It now adds the reason, limited to words that stand in our own code, so no source value can reach the terminal. The guide says when to ask again and when to name an earlier checkpoint.
+
+The OpenCode redaction test carried its diagnostic in a field that OpenCode 2.6.7 does not have. A new test uses the pinned release's own error form at the reader, keeps the redacted message and leaves out the provider's response. The scripted Pi now writes entry timestamps like the real one.
+
+Checked on this change: 1,275 quick tests, 190 replays, test lint and guide links. Scripted workers of both clients with captures running beside them gave the clean cuts, and their traces now have the same rows and fields as the saved real runs. No slower tests and no real client ran.
+
+Co-Authored-By: Claude Opus 5.6 &lt;noreply@anthropic.com>
+
 ### proof-01-checked · 9 passed
 
 change `royqlwtxnksw` · [log `2fbc53522499`](https://terminalvalue.net/raw-traces/76a8c58f-df10-4c50-83a0-5f793297776b/2fbc535224999455d2d3b70733a377d69743dc22f060545950e7092cfb7ad15e.jsonl.gz)

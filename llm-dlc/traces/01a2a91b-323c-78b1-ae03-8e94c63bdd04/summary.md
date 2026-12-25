@@ -46,6 +46,28 @@ The first preparation of 2026-12-24 failed in our own setup code: it could not m
 
 Co-Authored-By: Claude Opus 5.6 &lt;noreply@anthropic.com>
 
+### Record machine-local source decisions through the commit writer
+
+change `oqsvsmtotnxx` · [log `c4e04df5a2c9`](https://terminalvalue.net/raw-traces/01a2a91b-323c-78b1-ae03-8e94c63bdd04/c4e04df5a2c9ac6df85dc30dd7e1acec2c280bab9f518659e5a9aa37866d71cc.jsonl.gz)
+
+Keep fetch permissions local. Show a person the proposed public entries and offer older grants separately without their private reasons. Save a pending record with the grants under a short lock. Release the lock before committing just that record in the default checkout. Reconcile retries with the exact bytes on the writer line. A replacement and any grant for its stand-in share one decision batch.
+
+For VF-121, exercise concurrent decisions, failures, private fields, earlier grants and a dirty checkout with stand-in settings and writer. The quick checks passed 1,408 tests and 168 replays. The disposable Git writer test passed on the earlier draft and exceeded the quick threshold on this revision. Slow tests await the integrated line.
+
+### Narrow VF-121 to the remaining shared command races
+
+change `mpnvrnotwkvp` · [log `2571f3b0aa43`](https://terminalvalue.net/raw-traces/01a2a91b-323c-78b1-ae03-8e94c63bdd04/2571f3b0aa4343142ebf53a547c05b6f169d78ac15418af43128dfc3c2bd5dd7.jsonl.gz)
+
+Record the source grant fix and the read-only audit of delegation, launch, wait termination, readiness resolution, admission and archive withdrawal. Identify which operations have private journals or writer receipts and which still lack ordering across callers. No command in the audit was executed or changed. The quick checks passed 28 tests and 168 replays, with the guide links and retired names clean.
+
+### Keep recording source decisions after an earlier refusal
+
+change `tsotxwvvynst` · [log `00a45349ad99`](https://terminalvalue.net/raw-traces/01a2a91b-323c-78b1-ae03-8e94c63bdd04/00a45349ad99b83707e99b5bba6631646bd0b04f0d63c05d2c9807850c3fc78b.jsonl.gz)
+
+Check each pending record against its approved digest as it is submitted. Report all refusals and keep them for retry while later decisions still get their turn. Interrupted submissions remain recoverable. Preserve ordinary query and fragment links in public reasons and flag private addresses. Restore the guidance for already allowed sources, replaced repositories and withheld requests.
+
+Update the VF-121 title to describe the remaining audit findings while keeping its old anchor. The quick checks passed 1,409 tests and 168 replays. The test register, links in 191 guides and retired-name checks passed. No slow tests ran.
+
 ### proof-01-final random-pairs-numbers · 1 job passed
 
 change `qqutzmplpuqr` · [log `a0e66ea8868f`](https://terminalvalue.net/raw-traces/01a2a91b-323c-78b1-ae03-8e94c63bdd04/a0e66ea8868f7232bb00015ba449cec37537e8972eca637631f48e0ae346269d.jsonl.gz)

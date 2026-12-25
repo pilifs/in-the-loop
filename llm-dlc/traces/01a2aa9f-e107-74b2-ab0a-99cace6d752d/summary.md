@@ -100,6 +100,32 @@ Keep the writer line as the first parent and the reviewed phase 1 implementation
 
 The reviewed implementation files are unchanged. Quick merge run b81a59c79584485cb0d1afd5d4cf4cda passed with 168 replay matches. Test inventory lint, guide links and retired names passed.
 
+### Pin commit provenance across worktrees and replay saved reports
+
+change `mnnmvspwnkqm` · [log `bb0a65b1112e`](https://terminalvalue.net/raw-traces/01a2aa9f-e107-74b2-ab0a-99cace6d752d/bb0a65b1112ee8a29ea5f514d042f4c34faba38abd3c008069869dafc732bdf6.jsonl.gz)
+
+Look up full IDs in shared history when the Git object is gone. Distinguish a pending remote hook from a missing call and follow its normal capture without draining another queue. These regressions reproduced both remaining cases of VF-154.
+
+Register private journals by repository. Incrementally index writer records and assertions, including withdrawals. Relay declared landing facts after releasing the writer lock, keeping operation receipts private. Add itl why --json=v2, --as-of and Events.provenance() with checked source positions and explicit gaps.
+
+The affected quick run a9272ea6b6c64291970839cd84eed774 passed 1,711 tests. Focused fixtures covered cold and warm reads, duplicate delivery, lost replies, damage, rewinds, worktree removal, replay and withdrawal. Checked guide links, test registration and retired callers. Slower tests have not run.
+
+### Keep unrelated activity out of the commit turn limit
+
+change `lnssltvotwww` · [log `01a4ffcd41cb`](https://terminalvalue.net/raw-traces/01a2aa9f-e107-74b2-ab0a-99cace6d752d/01a4ffcd41cb11fc80600287f2ee64e636497c98261807793192f519937d76d5.jsonl.gz)
+
+The first phase 2 candidate had a verified call 11,069 journal entries after its predecessor. The direct reader lost the interval. Index session offsets with the assertion checkpoint and seek to the previous call on long spans. Bound the selected session and cold catch-up separately.
+
+A resumed-launch regression with 4,100 intervening events failed on the earlier reader and now keeps both turns. The live case agrees in both worktrees. The quick series 649ca16e09dd41cc93454ace741d0c05 passed 1,711 tests with no skips. Guide links, test registration and retired callers checked clean. Slower tests have not run.
+
+### Keep turn indexes independent and verify mixed relay inputs
+
+change `qnvoysruqumr` · [log `4bf8f3caf8bc`](https://terminalvalue.net/raw-traces/01a2aa9f-e107-74b2-ab0a-99cace6d752d/4bf8f3caf8bc29e5e273d909e381fe1066614644f49df945bc46e3887f268bc5.jsonl.gz)
+
+Compare qualified writer inputs in a common order. Preserve the original storage error if a report fails while Git lacks the object. Use separate positions for assertion and turn indexes so an unrelated missing invocation detail cannot hide a verified tool interval.
+
+Avoid reporting a queued session as absent, rebuilding a healthy over-budget writer index or warning on an empty writer chain. Extended the shared-only, queued, mixed-input, missing-detail and idle-writer cases. Quick series 708e6163ded045edb0db135a7c7197bd passed 1,713 tests with zero skips and 190 replays. Slower tests have not run.
+
 ### proof-01-checked · 6 passed
 
 change `oswkptxowvzt` · [log `567d75bc6167`](https://terminalvalue.net/raw-traces/01a2aa9f-e107-74b2-ab0a-99cace6d752d/567d75bc6167c2450ccd2d5e3a7e007f0ed1810046cb494e378d136cd03d15de.jsonl.gz)
