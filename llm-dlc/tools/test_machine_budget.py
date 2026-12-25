@@ -1,11 +1,13 @@
 """The machine budget agent sessions and verification jobs share (machine_budget.py), on state folders of the test's own."""
 import contextlib
+import gc
 import io
 import json
 from pathlib import Path
 import tempfile
 import unittest
 from unittest import mock
+import weakref
 
 from factory.briefs import brief_queue
 from factory.briefs import machine_budget as budget
@@ -117,6 +119,82 @@ class JobsOfARun(unittest.TestCase):
         self.assertEqual(many, "5 outstanding jobs. 5 not finished: job-0: queued; job-1: queued; job-2: queued; and 2 more")
         self.assertEqual(budget.outstanding_work({"outstanding": ["job"]}), "1 outstanding job. 1 not finished: job: outstanding")
 
+    def test_previews_preserve_group_order_duplicates_and_the_original_slices(self):
+        jobs = {"outstanding": ["z", "b", "a", "b", "m", "z"],
+                "outstandingWhy": {"z": {"why": " one\n\ttwo  "}, "b": {"state": "finished", "why": "ok"},
+                                   "a": {"state": "finished"}}}
+        before = json.dumps(jobs)
+        full = ("b: ok; a: finished; b: ok", "z: one two; m: outstanding; z: one two")
+        for limit, (done, rest) in (
+            (0, ("; and 3 more", "; and 3 more")),
+            (1, ("b: ok; and 2 more", "z: one two; and 2 more")),
+            (3, full), (8, full),
+            (-1, ("b: ok; a: finished; and 4 more", "z: one two; m: outstanding; and 4 more")),
+        ):
+            with self.subTest(limit=limit):
+                self.assertEqual(budget.outstanding_work(jobs, limit),
+                                 f"6 outstanding jobs. 3 only to collect (python3 jobs/pipeline.py collect): {done}. "
+                                 f"3 not finished: {rest}")
+                self.assertEqual(json.dumps(jobs), before)
+
+    def test_empty_backlogs_and_the_reason_length_boundary(self):
+        self.assertEqual(budget.outstanding_work({"outstanding": []}), "0 outstanding job")
+        jobs = {"outstanding": ["a", "b"], "outstandingWhy": {
+            "a": {"state": "finished", "why": "a" * 120}, "b": {"state": "finished", "why": "β" * 121}}}
+        self.assertEqual(budget.outstanding_work(jobs),
+                         "2 outstanding jobs. 2 only to collect (python3 jobs/pipeline.py collect): "
+                         f"a: {'a' * 120}; b: {'β' * 117}...")
+
+    def test_a_mixed_backlog_is_read_once_without_searching_the_finished_ids(self):
+        class JobID(str):
+            comparisons = 0
+            __hash__ = str.__hash__
+
+            def __eq__(self, other):
+                JobID.comparisons += 1
+                return str.__eq__(self, other)
+
+        class Backlog(list):
+            visits = 0
+
+            def __iter__(self):
+                for ident in super().__iter__():
+                    self.visits += 1
+                    yield ident
+
+        for n in (1000, 2000):
+            ids = [JobID(str(i)) for i in range(n)]
+            reasons = {ident: {"state": "queued" if i % 2 else "finished"} for i, ident in enumerate(ids)}
+            backlog = Backlog(ids)
+            JobID.comparisons = 0
+            text = budget.outstanding_work({"outstanding": backlog, "outstandingWhy": reasons})
+            self.assertEqual(backlog.visits, n)
+            self.assertLessEqual(JobID.comparisons, n)
+            half = n // 2
+            self.assertEqual(text,
+                             f"{n} outstanding jobs. {half} only to collect (python3 jobs/pipeline.py collect): "
+                             f"0: finished; 2: finished; 4: finished; and {half - 3} more. "
+                             f"{half} not finished: 1: queued; 3: queued; 5: queued; and {half - 3} more")
+
+    def test_default_preview_releases_hidden_ids_as_it_counts(self):
+        class JobID(str):
+            pass
+
+        class Backlog(list):
+            def __iter__(self):
+                live = weakref.WeakSet()
+                for key in super().__iter__():
+                    ident = JobID(key)  # Only the formatter can keep this copy after the next yield.
+                    live.add(ident)
+                    yield ident
+                gc.collect()
+                self.retained = len(live)
+
+        keys = [str(i) for i in range(200)]
+        reasons = {key: {"state": "queued" if i % 2 else "finished"} for i, key in enumerate(keys)}
+        ids = Backlog(keys)
+        budget.outstanding_work({"outstanding": ids, "outstandingWhy": reasons})
+        self.assertLessEqual(ids.retained, 7)  # Three per group plus the current ID.
 
 
 if __name__ == "__main__":
