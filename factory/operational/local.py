@@ -84,6 +84,7 @@ class Session:
         self.started = False
         self.follow, self.last = follow, {}
         self.briefing, self.activity_stamp = briefing, None
+        self.withheld = None  # why the last pass left the briefing's own records out
         self.max_age = max_age
         self.resume_at = self.tried_at = 0
         self.tried_anchor = None
@@ -108,26 +109,49 @@ class Session:
     def refresh(self, db, *, check=lambda: None):
         """One observation is atomic. If its inputs moved, leave the prior cut wholly visible."""
         with checked():
+            self.withheld = None
             if self.briefing:
-                from . import activity_events
                 database.enable_briefing(db)
-                try:
-                    activity_events.catch_up(db, self.root, self.repo, project.get(db, "positions", self.repo), check=check)
-                except source.Gap:
-                    raise database.Error("activity-gap") from None
+                self._records(lambda: self._events(db, check))
             return self._refresh(db, check)
 
+    def _events(self, db, check):
+        from . import activity_events
+        try:
+            activity_events.catch_up(db, self.root, self.repo, project.get(db, "positions", self.repo), check=check)
+        except source.Gap:
+            raise database.Error("activity-gap") from None
+
+    def _records(self, ask):
+        """Only the briefing needs briefs, runs and their events. A fault in them withholds the briefing and leaves
+        the jobs observed. Its reader refuses by itself, since the saved cut names another job observation or position."""
+        if not self.briefing or self.withheld:
+            return None
+        try:
+            return ask()
+        except database.Error as error:
+            if str(error) == "restart-required":
+                raise
+            self.withheld, self.activity_stamp = str(error), None
+            return None
+
     def _stamp(self):
-        if self.briefing:
-            from . import activity
+        def ask():
+            from . import activity  # only when asked for: nothing watches its code for a follower of the jobs alone
             return activity.stamp(self.root)
+        return self._records(ask)
+
+    def _documents(self):
+        def ask():
+            from . import briefing
+            return briefing.prepare(self.root, self.scope, self.last, self.tracker.result_owners)
+        return self._records(ask)
 
     def _paths(self, cut, jobs):
-        paths = [*cut.paths, *attempt_history.paths(cut.state, jobs)]
-        if self.briefing:
+        def ask():
             from . import activity
-            paths.extend(activity.paths(self.root))
-        return paths
+            return activity.paths(self.root)
+        return [*cut.paths, *attempt_history.paths(cut.state, jobs), *(self._records(ask) or ())]
 
     def _refresh(self, db, check):
         anchor = _anchor(db, self.repo)
@@ -140,38 +164,60 @@ class Session:
             self.jobs = _jobs(db, scope)
         at, began = time.time(), time.monotonic()
         cut = self.tracker.probe()
-        stamp = self._stamp()
-        if (self.started and not self.discarded and self.activity_stamp == stamp
-                and previous and _bound(previous, anchor) and previous["stamp"] == cut.stamp
+        if (self.started and not self.discarded and previous and _bound(previous, anchor) and previous["stamp"] == cut.stamp
                 and (self.deadline is None or at < self.deadline)):
             attempts = attempt_history.prepare(db, scope, cut.state, jobs=self.jobs)
             if not attempts.changed:
+                stamp = self._stamp()
+                if stamp and stamp != self.activity_stamp:
+                    # A run writes its record every few seconds. The jobs were just found unchanged, so read only the records.
+                    with self._pausing(began):
+                        self.tried_anchor, self.tried_at = anchor, at
+                        self._reread(db, previous, at, stamp)
                 self.paths = self._paths(cut, self.jobs)
-                if self.briefing and self.follow:
+                if stamp and stamp == self.activity_stamp and self.follow:
                     from . import briefing
                     briefing.rechecked(db, scope, previous, stamp, at, self.max_age)
                 return False
 
         self.tried_anchor, self.tried_at = anchor, at
+        with self._pausing(began):
+            return self._read(db, check, anchor, previous, at, cut)
+
+    @contextmanager
+    def _pausing(self, began):
         try:
-            return self._read(db, check, anchor, previous, at, cut, stamp)
+            yield
         finally:
             if self.follow:
                 end = time.monotonic()
                 self.resume_at = end + min(15.0, max(1.0, 3 * (end - began)))
 
-    def _read(self, db, check, anchor, previous, at, cut, stamp):
+    def _reread(self, db, previous, at, stamp):
+        """Join new brief and run records to the job observation that still holds. Records that move meanwhile wait for the next look."""
+        from . import briefing
+        docs = self._documents()
+        if docs is None or self._stamp() != stamp:
+            return
+        with db:
+            db.execute("BEGIN IMMEDIATE")
+            if previous != views.get(db, "workspaces", self.scope):
+                raise project.Moved
+            briefing.publish(db, self.scope, docs, encoded(previous), stamp, verified=at)
+        self.activity_stamp = stamp
+
+    def _read(self, db, check, anchor, previous, at, cut):
         scope = self.scope
         before = views.snapshot(db, scope)
         after, jobs, deadline = _project(self.root, scope, cut, at, last=self.last)
-        if self.briefing:
-            from . import briefing
-            docs = briefing.prepare(self.root, scope, self.last, self.tracker.result_owners)
         selection = self.jobs | jobs if self.started else None
         attempts = attempt_history.prepare(db, scope, cut.state, jobs=selection)
+        # After the jobs, which take most of the time: a run that writes its record meanwhile does not cost the reading.
+        stamp = self._stamp()
+        docs = self._documents()
         paths = self._paths(cut, jobs)
-        if (stamp != self._stamp() or cut.stamp != self.tracker.probe().stamp
-                or deadline is not None and time.time() >= deadline):
+        moved = docs is not None and self._stamp() != stamp and not self.withheld
+        if moved or cut.stamp != self.tracker.probe().stamp or deadline is not None and time.time() >= deadline:
             with db:
                 db.execute("BEGIN IMMEDIATE")
                 self.discarded = discards(db, scope) + 1
@@ -191,14 +237,15 @@ class Session:
             if _anchor(db, self.repo) != anchor or previous != views.get(db, "workspaces", scope):
                 raise project.Moved
             views.replace(db, before, after)
-            if self.briefing:
+            if docs is not None and not self.withheld:
+                from . import briefing
                 briefing.publish(db, scope, docs, header, stamp)
             attempts.apply(db)
             db.execute("INSERT OR REPLACE INTO workspaces VALUES (?,?)", (scope + ":", header))
             db.execute("DELETE FROM metadata WHERE key=?", ("discards:" + scope,))
         self.discarded = 0
         self.jobs, self.deadline, self.started = jobs, deadline, True
-        self.paths, self.activity_stamp = paths, stamp
+        self.paths, self.activity_stamp = paths, None if self.withheld else stamp
         return True
 
 

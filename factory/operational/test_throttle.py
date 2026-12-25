@@ -7,8 +7,9 @@ import unittest
 from unittest.mock import Mock, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from factory.base.refs import key
 from factory.commands import store
-from factory.operational import database, follow, local, local_inputs, local_views, project, wake
+from factory.operational import activity, activity_events, briefing, database, follow, local, local_inputs, local_views, project, source, wake
 
 
 class Pause(unittest.TestCase):
@@ -111,6 +112,68 @@ class Pause(unittest.TestCase):
             self.assertEqual([page["state"] for page in follow.ingest(self.root, follow=True, local=True)], ["current", "stopped"])
         self.assertEqual(waits, [15, 0.2, 15])
         self.assertEqual((self.read.call_count, ledger.call_count), (1, 4))
+
+    def with_records(self):
+        """A session with --briefing. Its brief and run records are `self.records`, their events are caught up."""
+        self.records = "1" * 64
+        empty = {table: {} for table in database.BRIEFING_TABLES if table != "briefing_cuts"}
+        self.enterContext(patch.object(activity, "stamp", side_effect=lambda root: self.records))
+        self.enterContext(patch.object(activity, "paths", return_value=[]))
+        self.enterContext(patch.object(briefing, "prepare", side_effect=lambda *_: empty))
+        self.events = self.enterContext(patch.object(activity_events, "catch_up"))
+        self.session = local.Session(self.root, "fixture", self.tracker, follow=True, briefing=True)
+        return lambda: briefing._cut(self.db, self.session.scope)
+
+    def test_a_run_writing_its_record_neither_starts_nor_discards_a_reading_of_the_jobs(self):
+        cut = self.with_records()
+        self.assertTrue(self.session.refresh(self.db))
+        first = cut()
+        self.now += self.session.remaining()
+        self.records = "2" * 64
+        self.assertFalse(self.session.refresh(self.db))
+        self.assertEqual(self.read.call_count, 1)
+        self.assertEqual(cut(), first | dict(stamp=self.records, verified=self.now))
+        self.assertEqual(self.session.remaining(), 1)
+        self.now += 1
+        self.stamp, read = "b" * 64, self.read.side_effect
+
+        def beat(*args, **kwargs):
+            self.records = "3" * 64
+            return read(*args, **kwargs)
+        self.read.side_effect = beat
+        self.assertTrue(self.session.refresh(self.db))
+        self.assertEqual((cut()["stamp"], self.session.discarded), (self.records, 0))
+
+    def test_a_fault_in_the_records_withholds_the_briefing_and_never_the_jobs(self):
+        cut = self.with_records()
+        good = activity.stamp.side_effect
+        bad = database.Error("activity-unavailable")
+        for part, fault, said in ((activity.stamp, bad, "activity-unavailable"), (self.events, source.Gap("invalid-activity-event"), "activity-gap")):
+            with self.subTest(said):
+                part.side_effect, self.stamp = fault, key(said)
+                self.assertTrue(self.session.refresh(self.db))
+                saved, reads = local.header(self.db, self.session.scope), self.read.call_count
+                self.assertEqual((saved["stamp"], self.session.withheld), (self.stamp, said))
+                self.assertNotEqual(cut() and cut()["local"], key(saved))    # so its reader refuses
+                part.side_effect = good if part is activity.stamp else None
+                self.now += self.session.remaining()
+                self.assertFalse(self.session.refresh(self.db))
+                self.assertEqual((cut()["local"], self.session.withheld, self.read.call_count), (key(saved), None, reads))
+                self.now += self.session.remaining()
+        self.events.side_effect = database.Error("restart-required")
+        with self.assertRaisesRegex(database.Error, "restart-required"):
+            self.session.refresh(self.db)
+
+    def test_one_shot_saves_the_jobs_and_says_that_the_briefing_is_missing(self):
+        self.with_records()
+        activity.stamp.side_effect = database.Error("activity-unavailable")
+        with (patch.object(follow.source, "path"), patch.object(follow.source, "repository", return_value="fixture"),
+              patch.object(database, "config", return_value=SimpleNamespace(sources=("writer",), max_age_seconds=60)),
+              patch.object(database, "checkpoint"), patch.object(database, "writer") as writer, patch.object(project, "catch_up"),
+              patch.object(local_inputs, "Tracker"), patch.object(local, "Session", return_value=self.session)):
+            writer.return_value.__enter__.return_value = self.db
+            self.assertEqual(list(follow.ingest(self.root, briefing=True)), [{"state": "activity-unavailable"}])
+        self.assertTrue(local.header(self.db, self.session.scope))
 
     def test_one_shot_and_independent_compare_always_use_new_lookups(self):
         with patch.object(local.observe, "read", return_value={"snapshot": {"views": {"queue": "available"}},

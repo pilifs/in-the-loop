@@ -182,6 +182,10 @@ New landings, relevant events or reconciliation lag require catch-up. A changed 
 can be accepted during rendering only after a stable re-read gives the same JSON. On failure the
 previous complete observation remains available for diagnosis. Never use a partial preview.
 
+A fault in the brief or run records, or in their events, withholds the preview alone. The follower names it once and
+keeps observing jobs, and a one-shot `store ingest --briefing` saves the jobs and ends with that state. When only
+those records change, as with each heartbeat of a run, the follower reads them without reading the jobs again.
+
 ## Read the coverage
 
 - `current` means the saved position passed a fresh check against both the ledger and the writer's Git journal.

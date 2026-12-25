@@ -26,7 +26,7 @@ def ingest(root, *, follow=False, local=False, briefing=False):
         with database.writer(cfg, code.revision if code else "local", follow) as db, monitor as tracker:
             session = Session(root, repo, tracker, follow=follow, briefing=briefing,
                               max_age=cfg.max_age_seconds) if local else None
-            first, retries, woken, problem = True, 0, False, None
+            first, retries, woken, problem, withheld = True, 0, False, None, None
             while True:
                 paused = session and session.remaining() > 0
                 if follow and session and not paused:
@@ -49,6 +49,9 @@ def ingest(root, *, follow=False, local=False, briefing=False):
                                 refreshed = session.refresh(db, check=check)
                                 if refreshed is not None and problem:
                                     first, problem = True, None
+                                if follow and session.withheld != withheld and (session.withheld or refreshed is not None):
+                                    withheld = session.withheld
+                                    yield {"state": withheld} if withheld else query.read(root)
                             except database.Error as error:
                                 # Local observations can be unavailable while the ledger still advances.
                                 if not follow or str(error) == "restart-required":
@@ -86,6 +89,8 @@ def ingest(root, *, follow=False, local=False, briefing=False):
                     elif session:
                         interval = session.wait_time(interval)
                     woken = wait(interval)
+        if session and session.withheld:
+            raise database.Error(session.withheld)  # asked for with --briefing. The jobs are saved all the same.
         yield query.read(root)
     except database.Error as error:
         yield {"state": str(error)}

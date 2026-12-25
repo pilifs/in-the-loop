@@ -69,11 +69,11 @@ def _owners(scope, docs):
         yield (doc["first"], doc["tree"]), doc["additional"]
 
 
-def publish(db, scope, docs, header, stamp):
+def publish(db, scope, docs, header, stamp, *, verified=None):
     """Join the three observations to the same SQLite commit. The ledger position is a separate input."""
     saved = json.loads(header)
     published = dict(type="briefing_cuts", version=1, scope=scope, instance=saved["instance"],
-                     observed=saved["observed"], verified=saved["observed"], local=key(saved), stamp=stamp, digest=key(docs))
+                     observed=saved["observed"], verified=verified or saved["observed"], local=key(saved), stamp=stamp, digest=key(docs))
     after = dict(docs, briefing_cuts={scope + ":": encoded(published)})
     views.replace(db, _rows(db, scope), after, tables=database.BRIEFING_TABLES)
 

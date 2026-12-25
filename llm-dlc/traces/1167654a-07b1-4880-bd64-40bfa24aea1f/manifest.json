@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T17:09:09.187Z",
-  "ended": "2026-12-25T01:45:38.651Z",
-  "duration_seconds": 30989,
+  "ended": "2026-12-25T02:02:20.240Z",
+  "duration_seconds": 31991,
   "stats": {
     "turns": 87,
-    "api_calls": 515,
-    "tool_calls": 685,
+    "api_calls": 542,
+    "tool_calls": 714,
     "tool_errors": 13,
     "compactions": 5,
     "peak_context_tokens": 482353,
     "usage": {
-      "input_tokens": 1192,
-      "output_tokens": 607001,
-      "cache_read_input_tokens": 128493580,
-      "cache_creation_input_tokens": 1935118
+      "input_tokens": 1248,
+      "output_tokens": 647995,
+      "cache_read_input_tokens": 137463639,
+      "cache_creation_input_tokens": 2037666
     }
   },
   "tools": {
-    "Bash": 632,
+    "Bash": 661,
     "Monitor": 18,
     "TaskStop": 13,
     "ToolSearch": 8,
@@ -116,24 +116,24 @@
     {
       "index": 5,
       "started": "2026-12-25T01:08:32.012Z",
-      "ended": "2026-12-25T01:45:38.651Z",
+      "ended": "2026-12-25T02:02:20.240Z",
       "turns": 9,
-      "api_calls": 54,
+      "api_calls": 81,
       "usage": {
-        "input_tokens": 122,
-        "output_tokens": 76542,
-        "cache_read_input_tokens": 9374591,
-        "cache_creation_input_tokens": 266749
+        "input_tokens": 178,
+        "output_tokens": 117536,
+        "cache_read_input_tokens": 18344650,
+        "cache_creation_input_tokens": 369297
       },
-      "peak_context_tokens": 288300
+      "peak_context_tokens": 390848
     }
   ],
   "log": {
-    "sha256": "cfd80c5c586509579c8b4f29163ccacbc772f524ad527f062bbbb3c5a1ddf1f9",
-    "bytes": 5634614,
-    "lines": 5844,
+    "sha256": "cc7bc3142d3f8c221ee2b85143ae0cf9c44552529bbc925af418ef4488eab8ec",
+    "bytes": 5947304,
+    "lines": 6110,
     "gzip_bytes": null,
-    "cutId": "b72ed030ad979eb77c910489ba94b600035d7c70a4f0d0a9e28cd52a19c51bc1",
+    "cutId": "cb51ba26e78c0c26168bc6e8c6aa8d0662dc4b2ee204bd13c19d24924491cda2",
     "generation": 1,
     "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f"
   },
@@ -474,6 +474,14 @@
       "summary": "proof-01-final · 1 passed, 1 failed",
       "body": "Outputs applied for 1 of the 2 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261224-235943-proof-01-final-random-cut-92d3a100: failed: 1 failed step(s) in 24m14s, peak 688.6 MiB (estimated 25m00s, 6.0 GiB); 1 output file(s) changed 20261224-235943-proof-01-final-random-plain-f1b3e551: passed: 1 passed step(s) in 11m24s, peak 912.9 MiB (estimated 10m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
       "log_sha256": "cfd80c5c586509579c8b4f29163ccacbc772f524ad527f062bbbb3c5a1ddf1f9"
+    },
+    {
+      "change_id": "wlvnltvpoounlkkyqqupovsmyyxmyxwq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep the job view going when brief or run records fail",
+      "body": "With --briefing, one record the briefing cannot read stopped the observation of open jobs as well: a run folder that is a link, an odd queue row or a writer event of a new kind. Such a fault now withholds the briefing alone. The follower names it once and goes on with the jobs, and a one-shot ingest saves the jobs and ends with that state. The reader of the preview refuses by itself, since the saved cut names another job observation or position.\n\nA run writes its record every few seconds. Each time, the follower read all the jobs again, and a record written during a reading threw the reading away. It now reads the records alone when only they changed, and after the jobs in a full reading.\n\nMeasured side by side on the real checkout for 58 seconds with two runs at work: 2 full readings instead of 4, none thrown away instead of 1, 12.7 s of processor time instead of 14.2 s, and with a reader beside it the first answer after 12 s instead of 27 s. The preview agreed with the live report. Three new unit tests fail on the code before. Quick tests 172 of 172 and 168 replays agree. The slower tests have not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "cc7bc3142d3f8c221ee2b85143ae0cf9c44552529bbc925af418ef4488eab8ec"
     }
   ],
   "logs": {
@@ -780,6 +788,15 @@
       "lines": 5844,
       "gzip_bytes": null,
       "cutId": "b72ed030ad979eb77c910489ba94b600035d7c70a4f0d0a9e28cd52a19c51bc1",
+      "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
+      "generation": 1
+    },
+    "cc7bc3142d3f8c221ee2b85143ae0cf9c44552529bbc925af418ef4488eab8ec": {
+      "url": null,
+      "bytes": 5947304,
+      "lines": 6110,
+      "gzip_bytes": null,
+      "cutId": "cb51ba26e78c0c26168bc6e8c6aa8d0662dc4b2ee204bd13c19d24924491cda2",
       "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
       "generation": 1
     }
