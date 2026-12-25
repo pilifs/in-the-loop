@@ -106,6 +106,7 @@ from factory.briefs import queue_state
 import argparse
 import contextlib
 import fcntl
+import functools
 import json
 import os
 import re
@@ -1631,10 +1632,13 @@ def cmd_answer(run: Run, verdict: str, reason: str, confidence: str) -> int:
         raise Problem(f"no question of the run {run.name} is open (one that was is past its deadline: the loop went on without an answer)")
     if verdict not in conductor.answers(event):
         raise Problem(f"the open question ({event.get('type')}) takes {' or '.join(conductor.answers(event))}, not {verdict}")
+    first = None
     if verdict == "stop" and event.get("takesStop"):  # during a turn: its agent is told, and the run counts as stopped
-        queue_command(run, run.read(), "stop", stop={"now": False, "reason": reason})
+        first = functools.partial(queue_command, run, run.read(), "stop", stop={"now": False, "reason": reason}, locked=True)
+    status = conductor.cmd_decide(run.dir, event["n"], verdict, reason, confidence, first)
+    if first and status == 0:
         say_stopping(run)
-    return conductor.cmd_decide(run.dir, event["n"], verdict, reason, confidence)
+    return status
 
 
 def cmd_message(run: Run, text: str | None) -> int:
@@ -1661,9 +1665,9 @@ def cmd_message(run: Run, text: str | None) -> int:
 GOES_ON = re.compile(r"inf|\+|[+=]?0*[1-9]\d*")  # what takes a stop back: a count above zero, or none
 
 
-def queue_command(run, data, line, *, stop=None):
-    """Publish only to the controller that the command addressed."""
-    with conductor.command_lock(run.dir):
+def queue_command(run, data, line, *, stop=None, locked=False):
+    """Publish only to the controller that the command addressed. LOCKED: the caller holds the command lock."""
+    with contextlib.nullcontext() if locked else conductor.command_lock(run.dir):
         current = run.read()
         leg = len(data.get("legs") or [])
         # Reconciliation can add metadata while a stop waits for the

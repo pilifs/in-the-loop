@@ -245,7 +245,9 @@ def record_decision(directory: Path, event: dict, verdict: str, reason: str, con
     return line["id"]
 
 
-def cmd_decide(directory: Path, n: int, verdict: str, reason: str, confidence: str = "high") -> int:
+def cmd_decide(directory: Path, n: int, verdict: str, reason: str, confidence: str = "high", first=None) -> int:
+    """Answer event N. FIRST is what goes with the answer. It runs only while the question is open and nobody else has
+    answered it, under the lock that every answer and the end of a question take."""
     event = next((e for e in read_events(directory) if e.get("n") == n), None)
     if event is None or not event.get("needsVerdict"):
         print(f"event {n} asks for no verdict", file=sys.stderr)
@@ -253,10 +255,6 @@ def cmd_decide(directory: Path, n: int, verdict: str, reason: str, confidence: s
     if verdict not in answers(event):
         print(f"event {n} ({event.get('type')}) takes {' or '.join(answers(event))}, not {verdict}", file=sys.stderr)
         return 2
-    if read_verdict(directory, n) is not None:
-        print(f"event {n} already has its verdict: {read_verdict(directory, n)['verdict']}", file=sys.stderr)
-        return 2
-    late = event.get("deadline", 0) <= time.time()
     key = _rows(directory), "runs/go-on", directory.name
     by, digest = {"kind": "unknown"}, None
     with decided.recording(*key):
@@ -264,9 +262,19 @@ def cmd_decide(directory: Path, n: int, verdict: str, reason: str, confidence: s
         path = assessment_path(directory, n)
         if not path.is_symlink() and path.is_file():  # a question that no `wait` has shown has no assessment
             digest = hashlib.sha256(path.read_bytes()).hexdigest()
-    tmp = verdict_path(directory, n).with_suffix(".tmp")
-    tmp.write_text(json.dumps({"verdict": verdict, "reason": " ".join(reason.split()), "time": now(), "by": by, "assessment": digest}) + "\n")
-    os.replace(tmp, verdict_path(directory, n))
+    with command_lock(directory):
+        if (given := read_verdict(directory, n)) is not None:
+            print(f"event {n} already has its verdict: {given['verdict']}", file=sys.stderr)
+            return 2
+        if first and pending(directory) != event:
+            print(f"event {n} is no longer open, so nothing was sent to the run", file=sys.stderr)
+            return 2
+        late = event.get("deadline", 0) <= time.time()
+        if first:
+            first()
+        tmp = verdict_path(directory, n).with_suffix(".tmp")
+        tmp.write_text(json.dumps({"verdict": verdict, "reason": " ".join(reason.split()), "time": now(), "by": by, "assessment": digest}) + "\n")
+        os.replace(tmp, verdict_path(directory, n))
     with decided.recording(*key):
         decided.save(*key, {"event": event, "assessment": digest}, {"verdict": verdict, "late": late}, by=by)
     print(f"event {n}: {verdict}" + (" (after its deadline: the loop was no longer waiting for it)" if late else ""))

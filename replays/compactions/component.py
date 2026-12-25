@@ -14,6 +14,7 @@ OUTSIDE_GIT = True
 LINE = re.compile(r"\[(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d)\] (.*)")
 TURN = re.compile(r"cycle \d+: the instruction is ")
 NEXT = re.compile(r"cycle \d+[: ]|no cycles left|summarizing the run|Stopped|the run is to stop")
+ASKED = re.compile(r"compacted( after a commit| with no commit|)\b.*: asking the conductor \(event")
 SETTLED = re.compile(r"the conductor says |no verdict from the conductor|the turn ended before the conductor")
 OPEN = 900  # seconds a question stays open if nobody answers it
 
@@ -37,8 +38,8 @@ def turns(name, log):
         elif said.startswith("compacted (auto)"):
             found.append({"at": int((at - began).total_seconds()), "committed": True})
             asked.append(False)
-        elif found and "asking the conductor (event" in said:
-            found[-1].update(committed=False, open=OPEN)
+        elif found and (question := ASKED.match(said)):
+            found[-1].update(committed={" after a commit": True, " with no commit": False}.get(question[1]), open=OPEN)
             asked[-1] = True
         elif SETTLED.match(said):
             row = next(row for row, was in zip(reversed(found), reversed(asked)) if was)

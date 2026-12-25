@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2026-12-25T15:07:03.321Z",
-  "duration_seconds": 325640,
+  "ended": "2026-12-25T15:12:06.805Z",
+  "duration_seconds": 325943,
   "stats": {
     "turns": 106,
-    "api_calls": 2734,
-    "tool_calls": 4432,
+    "api_calls": 2748,
+    "tool_calls": 4453,
     "tool_errors": 64,
     "compactions": 39,
     "peak_context_tokens": 566434,
     "usage": {
-      "input_tokens": 5652,
-      "output_tokens": 6362186,
-      "cache_read_input_tokens": 927704395,
-      "cache_creation_input_tokens": 19891999
+      "input_tokens": 5680,
+      "output_tokens": 6395263,
+      "cache_read_input_tokens": 933315442,
+      "cache_creation_input_tokens": 19961482
     }
   },
   "tools": {
-    "Bash": 4282,
+    "Bash": 4303,
     "Write": 37,
     "Read": 31,
     "Agent": 21,
@@ -628,24 +628,24 @@
     {
       "index": 39,
       "started": "2026-12-25T14:44:48.952Z",
-      "ended": "2026-12-25T15:07:03.321Z",
+      "ended": "2026-12-25T15:12:06.805Z",
       "turns": 0,
-      "api_calls": 55,
+      "api_calls": 69,
       "usage": {
-        "input_tokens": 110,
-        "output_tokens": 116901,
-        "cache_read_input_tokens": 14347274,
-        "cache_creation_input_tokens": 345345
+        "input_tokens": 138,
+        "output_tokens": 149978,
+        "cache_read_input_tokens": 19958321,
+        "cache_creation_input_tokens": 414828
       },
-      "peak_context_tokens": 366896
+      "peak_context_tokens": 436379
     }
   ],
   "log": {
-    "sha256": "e7abced487ba65ce691aec1089194b583b4cc5df398144538bb0e2787aba6576",
-    "bytes": 41489934,
-    "lines": 34246,
+    "sha256": "a5d998ad25dba7f35550edf5ebc9edc38e5688c937a8fa6a76507f0c1434ae86",
+    "bytes": 41668061,
+    "lines": 34392,
     "gzip_bytes": null,
-    "cutId": "c57b1d1c35554fb020021f9894883e2967bb01eee6c17fa288f8577943eba880",
+    "cutId": "7d6aa1ce02a6119dc49fcd8c2f63787801472a5e199c4050ffe84b561a928abe",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -2492,6 +2492,14 @@
       "summary": "Ask a run's watcher at every compaction during a turn",
       "body": "The watcher was only asked when a session had compacted with no commit since the last look. One turn can compact many times and go on for days, and an agent that commits now and then was never put to its watcher: 3 of 19 compactions in one run of 33 hours. Now every compaction during a turn asks, and the question says how old the last commit is. The turn goes on meanwhile, silence still lets it, and one question is open at a time.\n\n`stop` as the answer no longer kills the turn. `single_run.py answer` does what `single_run.py stop` does, so the agent commits what is tested and ends its turn, and the run counts as stopped. Only on a client that takes no such text is the turn still ended from outside, as before.\n\nThe decision moved from the shell file into `factory/briefs/compaction_watch.py`, with plain functions for when to ask, what to ask and what an answer does. The new replay `compactions` puts past runs to them: of 143 recorded compactions 44 asked, all 143 would now, and none that asked before is lost.\n\nVerified with the quick tests and replays, 12 deliberate faults, and the end-to-end stop test, which the quick run chose because its text changed.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "e7abced487ba65ce691aec1089194b583b4cc5df398144538bb0e2787aba6576"
+    },
+    {
+      "change_id": "nuvpzywqyqwlslksvtswsqwvmtsznkpu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Give an answer to a run's question whole or not at all",
+      "body": "From sp-r's review of the commit before. `single_run.py answer NAME stop` left the stop for the agent before it was certain that the question was still open. If somebody else had answered `continue` in between, or the turn had just ended, the answer was refused but the run stopped all the same.\n\nThe look at the question, the stop and the verdict now happen under the lock that every command takes. The end of a question takes it too, so an answer either counts or leaves nothing behind.\n\nThe replay of recorded compactions took every question in a new log for one without a commit. It now reads what the new lines say.\n\nVerified with the quick tests and replays and four deliberate faults. A made-up run on Haiku 5.5 committed, compacted, was asked with the note that it had committed, went on after `continue`, and after `stop` ended its turn within 14 seconds and the run within 34 seconds, with status 0 and its summary.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "a5d998ad25dba7f35550edf5ebc9edc38e5688c937a8fa6a76507f0c1434ae86"
     }
   ],
   "logs": {
@@ -3797,6 +3805,15 @@
       "lines": 34246,
       "gzip_bytes": null,
       "cutId": "c57b1d1c35554fb020021f9894883e2967bb01eee6c17fa288f8577943eba880",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "a5d998ad25dba7f35550edf5ebc9edc38e5688c937a8fa6a76507f0c1434ae86": {
+      "url": null,
+      "bytes": 41668061,
+      "lines": 34392,
+      "gzip_bytes": null,
+      "cutId": "7d6aa1ce02a6119dc49fcd8c2f63787801472a5e199c4050ffe84b561a928abe",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }

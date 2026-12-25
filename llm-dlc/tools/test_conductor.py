@@ -2,6 +2,7 @@
 """Tests for conductor.py: the events a moonshot loop asks its conductor about, and the verdicts that answer them.
 Run: python3 llm-dlc/tools/test_conductor.py"""
 import contextlib
+import importlib.util
 import io
 import json
 import subprocess
@@ -360,6 +361,17 @@ class Compactions(unittest.TestCase):
             late.over.set()
             late._settle(event, "compacted", None)
             self.assertTrue(mark.exists() and not kill.called, "over already, but the loop still stops")
+
+    def test_the_replay_reads_what_the_loop_logs_now_and_what_it_logged_before(self):
+        spec = importlib.util.spec_from_file_location("compactions", Path(__file__).parents[2] / "replays/compactions/component.py")
+        spec.loader.exec_module(replay := importlib.util.module_from_spec(spec))
+        lines = ["cycle 1: the instruction is made up"]
+        for said in ("", "compacted with no commit at 9 tokens", "compacted after a commit at 9 tokens", "compacted at 9 tokens"):
+            lines += ["compacted (auto) at 9 tokens"] + ([f"{said}: asking the conductor (event 2), for up to 900 s", "the conductor says stop: x"] if said else [])
+        log = "".join(f"[2026-12-25 12:00:{n:02d}] {line}\n" for n, line in enumerate([*lines, "cycle 1: committed"]))
+        (_, turn, recorded), = replay.turns("made-up", log)
+        self.assertEqual([row["committed"] for row in turn["compactions"]], [True, False, True, None])
+        self.assertEqual(recorded, {"asks": [False, True, True, True]})
 
     def test_silence_lets_the_turn_go_on(self):
         watch = self.watch(FEATURE_LOOP_CONDUCTOR_WAIT="0")

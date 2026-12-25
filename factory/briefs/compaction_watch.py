@@ -106,13 +106,16 @@ class Watch:
         while verdict is None and time.time() < event["deadline"] and not self.over.is_set():
             self.over.wait(LOOK)
             verdict = conductor.read_verdict(self.directory, event["n"])
-        word, reason, over = (verdict or {}).get("verdict"), (verdict or {}).get("reason"), self.over.is_set()
+        with conductor.command_lock(self.directory):  # as every answer: one either came before this last look or is refused
+            verdict, over = conductor.read_verdict(self.directory, event["n"]), self.over.is_set()
+            if verdict is None and over:
+                conductor.append_event(self.directory, type="withdrawn", event=event["n"],
+                                       note="the turn ended by itself before a verdict came: nothing to judge")
+        word, reason = (verdict or {}).get("verdict"), (verdict or {}).get("reason")
         if self.history:
             self.history.decision(asked, word or ("withdrawn" if over else "timeout-continue"))
         outcome = follows(word, over, self.takes_stop)
         if outcome == "withdrawn":
-            conductor.append_event(self.directory, type="withdrawn", event=event["n"],
-                                   note="the turn ended by itself before a verdict came: nothing to judge")
             self.say(f"the turn ended before the conductor answered event {event['n']}")
         elif outcome == "ended":
             self._end(f"{what}, and the conductor said stop: {reason}", over)

@@ -346,6 +346,25 @@ class ControllerEnd(unittest.TestCase):
                 self.assertEqual((run.read().get("stopAsked") or {}).get("reason"), "it goes round in circles" if told else None)
                 self.assertEqual("is told after its next tool call" in said.getvalue(), told)
 
+    def test_an_answer_that_comes_too_late_stops_nothing(self):
+        answer = conductor.cmd_decide
+        for late in ("another answer", "the turn ended"):
+            with self.subTest(late=late), tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stderr(io.StringIO()):
+                run = single_run.Run(Path(tmp), "fixture")
+                run.update(loop=dict(started=conductor.now(), pid=os.getpid()), legs=[{}])
+                n = conductor.append_event(run.dir, type="compaction", needsVerdict=True, takesStop=True, deadline=time.time() + 60)["n"]
+
+                def meanwhile(*args):
+                    if late == "another answer":
+                        conductor.verdict_path(run.dir, n).write_text('{"verdict": "continue"}')
+                    else:
+                        conductor.append_event(run.dir, type="withdrawn", event=n)
+                    return answer(*args)
+                with mock.patch.object(conductor, "cmd_decide", meanwhile):
+                    self.assertEqual(single_run.cmd_answer(run, "stop", "too late", "high"), 2)
+                self.assertFalse((run.dir / conductor.STOP).exists() or (run.dir / conductor.COMMANDS).exists())
+                self.assertIsNone(run.read().get("stopAsked"))
+
     def test_wait_uses_the_latest_end_even_when_it_arrives_after_the_first_poll(self):
         with tempfile.TemporaryDirectory() as tmp, mock.patch.object(single_run, "state", return_value={}):
             run = single_run.Run(Path(tmp), "fixture")
