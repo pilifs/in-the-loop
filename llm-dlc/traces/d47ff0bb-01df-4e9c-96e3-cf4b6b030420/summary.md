@@ -974,6 +974,28 @@ change `vmsvxusyxntu` · [log `f2049c7ea1e2`](https://terminalvalue.net/raw-trac
 
 Outputs applied for 9 of the 9 job(s). 20261224-235943-proof-01-final-random-calendar-f8b28f8e: passed: 1 passed step(s) in 37m48s, peak 1.1 GiB (estimated 40m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261224-235943-proof-01-final-random-collections-a692c375: passed: 1 passed step(s) in 8m11s, peak 566.1 MiB (estimated 35m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261224-235943-proof-01-final-random-cut-pairs-f22da8f3: passed: 1 passed step(s) in 30m12s, peak 547.1 MiB (estimated 25m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261224-235943-proof-01-final-random-ends-3a9a5761: passed: 1 passed step(s) in 6m15s, peak 583.7 MiB (estimated 10m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261224-235943-proof-01-final-random-floats-6e5baaf3: passed: 1 passed step(s) in 4m14s, peak 473.1 MiB (estimated 15m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261224-235943-proof-01-final-random-identities-1309df75: passed: 1 passed step(s) in 9m30s, peak 863.6 MiB (estimated 12m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261224-235943-proof-01-final-random-inputs-559082af: passed: 1 passed step(s) in 32m03s, peak 832.6 MiB (estimated 25m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261224-235943-proof-01-final-random-library-0e2c20cb: passed: 1 passed step(s) in 13m51s, peak 591.7 MiB (estimated 25m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261224-235943-proof-01-final-random-objects-40d7e70d: passed: 1 passed step(s) in 5m38s, peak 502.9 MiB (estimated 10m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.
 
+### Judge S10.5 and bring VF-113 and VF-134 up to date
+
+change `tywuskzxytmk` · [log `048420be3d7a`](https://terminalvalue.net/raw-traces/d47ff0bb-01df-4e9c-96e3-cf4b6b030420/048420be3d7a36b36e845e4188f389d22d02cc2ed0e28729f6d7df7d69c62cef.jsonl.gz)
+
+Seven reviews of the backlog pilot can be published now (VF-134). They were frozen, prepared and rendered again on the line 1244d48c3109, in a scratch folder. S10 of Commons Lang #1758 brings one new result into the list of findings, a remaining defect. The first review of that pull request observed the same two results and they were judged harmless, so the case now holds the same judgment. After the publication nothing is left to judge there.
+
+VF-113 still said that 61 claims wait to be classified. In fact 138 of 139 results are judged since 2026-12-24, among them 56 of the 57 claims whose two revisions differ. The 139 'to-classify' in the summary of review_candidates.py say what was known before the judgments. The last open result, RC-f9513f7408, is the decoder that our own Example 341 gets wrong on purpose. Its decision is prepared outside the repository and waits for the integration writer.
+
+Verified: a scratch copy with the seven reviews published, the judgment recorded and the prepared decision applied lists 140 results and none to judge. Quick tests, replays and guide links pass. No slower tests were run, by the user's decision.
+
+Co-Authored-By: Claude Opus 5.6 &lt;noreply@anthropic.com>
+
+### Say where the 35 reports for the user come from
+
+change `xpxuyomwonsx` · [log `765387b6ae32`](https://terminalvalue.net/raw-traces/d47ff0bb-01df-4e9c-96e3-cf4b6b030420/765387b6ae32bb0a6f3bb9a5b201f0039629f39fef882ec443fc7d3c6cddd7c1.jsonl.gz)
+
+VF-113 read as if all 35 things the user can file came from its 138 judged results. 23 do. The other 12 were noticed beside the claims. VF-134 now says only what the seven publications add. Both points came from the review by in-r.
+
+Verified: counted again from factory upstream --json. Quick tests, replays and guide links pass. No slower tests were run, by the user's decision.
+
+Co-Authored-By: Claude Opus 5.6 &lt;noreply@anthropic.com>
+
 ### Job results · 1 failed
 
 change `zrvotylvypnu` · [log `a3afd17461e4`](https://terminalvalue.net/raw-traces/d47ff0bb-01df-4e9c-96e3-cf4b6b030420/a3afd17461e47cf8ffc5a92f7d95982274011ea90375cd1f3f49ee1ea0ff997f.jsonl.gz)

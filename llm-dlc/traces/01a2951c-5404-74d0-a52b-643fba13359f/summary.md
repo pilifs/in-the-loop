@@ -1336,6 +1336,42 @@ change `zwzumkrluukl` · [log `e3878cec2bba`](https://terminalvalue.net/raw-trac
 
 Outputs applied for 18 of the 19 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261224-235943-proof-01-final-a1-fields-6df1580c: passed: 1 passed step(s) in 5.6s, peak 112.1 MiB (estimated 1m00s, 4.0 GiB); 22 output file(s) changed Applied 22 output(s). 20261224-235943-proof-01-final-a2-bytes-a8eb6859: passed: 1 passed step(s) in 5.6s, peak 114.8 MiB (estimated 1m00s, 4.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261224-235943-proof-01-final-a2-chars-306b9a88: passed: 1 passed step(s) in 5.6s, peak 99.4 MiB (estimated 1m00s, 4.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261224-235943-proof-01-final-a2-formula-82579392: passed: 1 passed step(s) in 4.4s, peak 98.8 MiB (estimated 1m00s, 4.0 GiB); 13 output file(s) changed Applied 13 output(s). 20261224-235943-proof-01-final-a2-pairs-b400bca1: passed: 1 passed step(s) in 5.4s, peak 113.4 MiB (estimated 1m00s, 4.0 GiB); 3 output file(s) changed Applied 3 output(s). 20261224-235943-proof-01-final-a2-product-6fd1821f: passed: 1 passed step(s) in 2m02s, peak 95.6 MiB (estimated 3m00s, 4.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261224-235943-proof-01-final-a3-free-c07053c4: passed: 1 passed step(s) in 2m07s, peak 318.4 MiB (estimated 6m00s, 4.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261224-235943-proof-01-final-a3-grid-92bdf7f5: passed: 1 passed step(s) in 9.0s, peak 123.6 MiB (estimated 1m00s, 4.0 GiB); 13 output file(s) changed Applied 13 output(s). 20261224-235943-proof-01-final-a4-calendar-721e2a08: passed: 1 passed step(s) in 15.2s, peak 149.9 MiB (estimated 3m00s, 4.0 GiB); 19 output file(s) changed Applied 19 output(s). 20261224-235943-proof-01-final-a4-words-f872435c: passed: 1 passed step(s) in 5.0s, peak 136.5 MiB (estimated 1m00s, 4.0 GiB); 11 output file(s) changed Applied 11 output(s). 20261224-235943-proof-01-final-a5-any-39b15273: passed: 1 passed step(s) in 2m42s, peak 150.0 MiB (estimated 4m00s, 4.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261224-235943-proof-01-final-a5-grid-58893b31: passed: 1 passed step(s) in 10.3s, peak 115.6 MiB (estimated 1m00s, 4.0 GiB); 11 output file(s) changed Applied 11 output(s). 20261224-235943-proof-01-final-a5-wide-ba399f91: passed: 1 passed step(s) in 39.7s, peak 112.6 MiB (estimated 1m00s, 4.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261224-235943-proof-01-final-a6-payload-a26da028: passed: 1 passed step(s) in 4.1s, peak 106.9 MiB (estimated 1m00s, 4.0 GiB); 7 output file(s) changed Applied 7 output(s). 20261224-235943-proof-01-final-a6-search-0545a182: passed: 1 passed step(s) in 30.3s, peak 128.5 MiB (estimated 1m00s, 4.0 GiB); 11 output file(s) changed Applied 11 output(s). 20261224-235943-proof-01-final-a7-int-5cb06a7b: passed: 1 passed step(s) in 27.9s, peak 154.9 MiB (estimated 2m00s, 4.0 GiB); 4 output file(s) changed Applied 4 output(s). 20261224-235943-proof-01-final-a7-pairs-04b3abb1: passed: 1 passed step(s) in 2m06s, peak 556.2 MiB (estimated 3m00s, 4.0 GiB); 3 output file(s) changed Applied 3 output(s). 20261224-235943-proof-01-final-a7-points-4f8b5fe0: passed: 1 passed step(s) in 14.5s, peak 120.1 MiB (estimated 1m00s, 4.0 GiB); 13 output file(s) changed Applied 13 output(s). 20261224-235943-proof-01-final-random-strings-632a94a1: failed: 1 failed step(s) in 4m41s, peak 493.0 MiB (estimated 8m00s, 6.0 GiB); 1 output file(s) changed Collected by the shared verification keeper.
 
+### Replay both sides of historical findings merges
+
+change `pyllrvssyxok` · [log `76802baf3290`](https://terminalvalue.net/raw-traces/01a2951c-5404-74d0-a52b-643fba13359f/76802baf32905a3c2c9d23f70111523d7d02a26e8f512e7b9e8d2df41021b442.jsonl.gz)
+
+Read the common base, parents and committed page in batches. Compare the exact result and keep small examples of the changed entries, including competing edits and independent moves. Of 43 real merges, 31 match byte for byte, two predate the ordering rule and ten require judgment. The seven saved cases and 59 quick tests passed.
+
+### Keep the recorded page in each shortened findings replay
+
+change `sqtwpnnrrylt` · [log `6cd8643536cc`](https://terminalvalue.net/raw-traces/01a2951c-5404-74d0-a52b-643fba13359f/6cd8643536ccb8c43a6094f53766bcf7334b77b45f890b3154874e3f1c29edea.jsonl.gz)
+
+Project all four pages together so the expected result can be inspected directly. All 43 shortened merges preserve the reason for the full outcome. Include examples of duplicate keys, fenced headings and an entry moved off the end. The cases caught 88 of 96 deliberate changes. Five quick findings tests caught no more. Kept every test. All 56 selected quick tests passed.
+
+### Replay the routing of files that conflicted in real merges
+
+change `ykynpltqqrlx` · [log `e5ec5f4a3eb1`](https://terminalvalue.net/raw-traces/01a2951c-5404-74d0-a52b-643fba13359f/e5ec5f4a3eb1c87b5cb87d66ca5d97ff6ee69c3fe673c0d1cff2abdd5468332f.jsonl.gz)
+
+Use one Git batch and a temporary object store to reconstruct conflicts. Compare file roles with independently reviewed expectations, keeping resolution outcomes separate. The 557 paths in 271 merges matched the individual Git calls. Seven saved cases noticed all 38 deliberate changes to classification. All 56 selected quick tests passed.
+
+### Share the landing decision and replay selected writer heads
+
+change `otomoyprtsqn` · [log `fefde6220f2a`](https://terminalvalue.net/raw-traces/01a2951c-5404-74d0-a52b-643fba13359f/fefde6220f2a1ab37034af31ad96055931016bc82c8485a626ffa313ee83a2bf.jsonl.gz)
+
+Both writer paths and the older checkout now share the ancestry choice. Keep the order and short circuits of the original repository reads. Compare the selected head and expected line with completed receipts, distinguishing a forwarded merge commit from one built for admission. Cover pending work, failed regeneration and take-back separately. All 145 historical decisions agreed and a stand-in matched the original checkout calls and answers in 20,000 states. All 1,394 selected quick tests passed.
+
+### Check checkout rollback calls with an in-process jj stand-in
+
+change `zypussxpwyzt` · [log `26fbf7a19513`](https://terminalvalue.net/raw-traces/01a2951c-5404-74d0-a52b-643fba13359f/26fbf7a195131148fcc20453f4a6ccec3ef81b7888c1dd5267e32b8f1c2c8c6b.jsonl.gz)
+
+Run the checkout through a forward conflict, failed regeneration and incomplete conflict resolution. Assert the exact restore set and the current parent on rollback. These quick tests detected all six faults injected at the call sites. All 94 selected tests and 188 saved replay cases passed. Keep the real checkout tests for file preservation and concurrency.
+
+### Finish Git reads before replaying merge decisions
+
+change `znqmntoxvtou` · [log `3e1db6311afe`](https://terminalvalue.net/raw-traces/01a2951c-5404-74d0-a52b-643fba13359f/3e1db6311afe76a7fa970725b67d23160e071b7ec333a34775f4bc0679d190b5.jsonl.gz)
+
+The replay guard applies to all threads. Wait for every history worker before answering so a concurrent Git command cannot make a component skip its history. Read conflicts in bounded batches with independent temporary object stores. All 271 conflict lists agreed in 8.7 seconds and all 147 writer selections agreed. The 20 new saved cases passed in 0.13 seconds. Quick tests, lint and guide checks passed.
+
 ### proof-01-final random-pairs-programs · 1 job passed
 
 change `qpqolzyyomsx` · [log `98a82a9a5146`](https://terminalvalue.net/raw-traces/01a2951c-5404-74d0-a52b-643fba13359f/98a82a9a5146d8522198386ebb87f7fa053d981d89ba860d26bfbfb84000355b.jsonl.gz)

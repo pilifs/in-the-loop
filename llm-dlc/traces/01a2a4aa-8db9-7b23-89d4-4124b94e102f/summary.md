@@ -226,6 +226,24 @@ Space full follower readings by three times their duration, bounded to one to fi
 
 Keep immutable history lookups inside the follower session so an independent comparison asks Git again. Preserve unknown dependencies on malformed jobs. Quick verification across the review and this change passed 177 targets and 164 replays. Slow tests remain with the operator.
 
+### Preview Factory briefings against verified operational views
+
+change `vrypstumyonx` · [log `2110bc43c224`](https://terminalvalue.net/raw-traces/01a2a4aa-8db9-7b23-89d4-4124b94e102f/2110bc43c2240893646d87b9d79a5f83ed812a4ceb41dc95dfcaca8c8e5ce509.jsonl.gz)
+
+Project retained brief and run transitions at an independent ledger position. Join current queue and run facts to the same observation as jobs, and reuse immutable file and result-tree lookups. Preserve the ordinary live Factory read.
+
+Compare the preview to an independent reading with a shared clock and live checks. Refuse expired, changing or restricted inputs. Keep free text, session references and rendered reports out of SQLite. Rebuild the retained event stream and clear transient observations.
+
+The quick run passed 182 targets and 164 saved replays. A real comparison at position 16852 matched text, JSON and warning order. Other readings encountered changing inputs and reconciliation lag. No default switch or slow tests.
+
+### Merge the briefing preview with live backup warnings
+
+change `wspwyvwqunsm` · [log `aea79f4c1b66`](https://terminalvalue.net/raw-traces/01a2a4aa-8db9-7b23-89d4-4124b94e102f/aea79f4c1b6639d532bd9590b952f5a7f54a371dc8ee701cb7180be70098111b.jsonl.gz)
+
+Keep both local and archive backup warnings in priority order and preserve the joined JSON value in the shared formatter. Exercise multiple warnings and keep the follower test on the configured freshness limit. The ordinary Factory report stays live pending review.
+
+All 184 quick targets passed with 1513 tests and 168 saved replays agreed against 180badca974d. Inventory lint, guide links and retired caller checks passed. The first two live comparisons on this merge refused changing inputs and a moving writer line. No slow tests were started.
+
 ### Queue the resolution of 1 readiness request(s) (verification pending)
 
 change `qlxwzpuvlupo` · [log `ebca53dee552`](https://terminalvalue.net/raw-traces/01a2a4aa-8db9-7b23-89d4-4124b94e102f/ebca53dee552e4f7c53c670fb7c6562c4946f255478047523c5669dbc47ab4a3.jsonl.gz)
