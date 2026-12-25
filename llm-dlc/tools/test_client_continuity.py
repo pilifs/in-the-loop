@@ -109,6 +109,22 @@ class MessageReplay(unittest.TestCase):
             with self.assertRaises(Problem):
                 self.read(dict(summary, **change), self.idle)
 
+    def test_a_row_that_finishes_between_two_pages_is_read_again(self):
+        # From a run of OpenCode 2.6.7: the compaction ended after the first page had left. It always offers another page.
+        running = dict(id="msg_c", type="compaction", status="running")
+        ended = [dict(running, status="completed"), dict(id="msg_i", type="idle")]
+        rows = [running]
+
+        def read(path, *, page):
+            at = 0 if "order=asc" in path else [r["id"] for r in rows].index(path.rsplit("=", 1)[1]) + 1
+            answer = rows[at:]
+            rows[:] = ended
+            return dict(data=answer, cursor={"next": answer[-1]["id"]} if answer else {})
+
+        self.assertEqual(pages.pages(read, "message"), [running, ended[1]])
+        rows[:] = [running]
+        self.assertEqual(pages.settled(read, "message"), ended)
+
     def test_cursor_is_opaque_and_a_loop_is_an_error(self):
         calls = []
 

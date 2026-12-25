@@ -31,6 +31,23 @@ def pages(read, path):
         query = {"cursor": cursor}
 
 
+def settled(read, path):
+    """Read until no message was added since the read before.
+
+    The server offers another page after every page that has a row. A message
+    can finish between the two requests. The early page then shows it open and
+    the late one already holds the idle marker that follows it. Messages are
+    added in order, each after the one before has finished. Once all of them
+    were there before a read began, none is older than those after it.
+    """
+    rows = pages(read, path)
+    while True:
+        known = [row["id"] for row in rows]
+        rows = pages(read, path)
+        if [row["id"] for row in rows] == known:
+            return rows
+
+
 def prefix(rows):
     return dict(source="messages", count=len(rows), sha256=digest(rows))
 

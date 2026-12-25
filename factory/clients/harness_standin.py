@@ -257,8 +257,9 @@ class Server(BaseHTTPRequestHandler):
                 require(set(query) == {"cursor"}, "expected an opaque cursor alone")
                 offset = int(query["cursor"][0].removeprefix("after/+"))
             rows = session["messages"]
-            cursor = {"next": f"after/+{offset+2}"} if len(rows) > offset+2 else {}
-            response = dict(data=rows[offset:offset+2], cursor=cursor)
+            shown = rows[offset:offset+2]
+            # The stock server offers another page after every page that has a row, the last one included.
+            response = dict(data=shown, cursor={"next": f"after/+{offset+len(shown)}"} if shown else {})
         elif self.path == "/api/session/ses_fixture/inbox":
             response = dict(data=session["inbox"])
         elif self.path == "/api/session/ses_fixture":
