@@ -73,7 +73,14 @@ def protected_sign(payload, key_file, verifier):
                             stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                             env={"LC_ALL": "C"}, timeout=5)
     require(result.returncode != 0, "use a dedicated password-protected key")
-    return ssh_sign(payload, key_file, verifier)
+    signature = ssh_sign(payload, key_file, verifier)
+    try:
+        verifier.verify(payload, signature)
+    except Problem as exc:
+        if str(exc) == "signature does not cover this message":
+            raise Problem("not the installed signing key, nothing released") from None
+        raise
+    return signature
 
 
 @dataclass(frozen=True)

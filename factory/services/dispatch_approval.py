@@ -1,6 +1,7 @@
 """Approve one immutable draft in a foreground terminal. No choices follow the paste."""
 from __future__ import annotations
 
+from datetime import datetime, timezone
 import os
 import sys
 
@@ -13,9 +14,12 @@ from .dispatch_terminal import preview, progress
 from .pair_dispatch import slot
 
 
+def executable(service):
+    return service.vault.folder.parent / "dispatch" if service.verifier.rehearsal else COMMAND
+
+
 def line(service, ref):
-    program = service.vault.folder.parent / "dispatch" if service.verifier.rehearsal else COMMAND
-    return f"{program} approve {identity(ref)}"
+    return f"{executable(service)} approve {identity(ref)}"
 
 
 def foreground():
@@ -51,7 +55,8 @@ def approve(desk, draft):
     require(selected != "cancelled", "approval cancelled")
     if generation == 2:
         require(desk.manifest(selected)["draft"] == ref, "wrong approval")
-        display("\n".join(["Already approved · " + selected, *progress(desk.status(selected))]))
+        display("Already approved · " + selected)
+        display("\n".join(summary(d, selected, desk.status(selected))))
         return
     require(d.programs is not None, "use the interactive rehearsal for a simulated draft")
     expires = deadline(doc["packet"])
@@ -60,6 +65,10 @@ def approve(desk, draft):
     lines = preview(doc, manifest, d.verifier.sender)
     if mentions_direct_channel(manifest):
         lines.append("Check the wording. Privileged decisions require the direct channel.")
+    until = datetime.fromtimestamp(expires, timezone.utc)
+    minutes = int((expires - d.clock()) // 60)
+    left = f"{minutes} min left" if minutes > 0 else "under a minute left"
+    lines[0] = (f"{len(manifest['recipients'])} recipients · expires {until:%Y-%m-%d %H:%M:%S} UTC · {left}")
     review = "\n".join(["Draft " + ref, *lines])
     display(f"{review}\n{lines[0]} · {len(review.splitlines())} lines above\n"
             "Ctrl-C cancels. The key password approves this message.")
@@ -72,11 +81,25 @@ def approve(desk, draft):
     remaining(desk, batch)
 
 
+def summary(service, batch, rows):
+    from .dispatch_delivery import Notice
+    lines = progress(rows)
+    pending = [row for row in rows if row["availability"] == "open" and row["route"] != "relay"]
+    if any(row["state"] == "waiting" for row in pending):
+        lines.extend(["To finish unattempted notices only", f"{executable(service)} continue {identity(batch)}"])
+    for row in pending:
+        if row["route"] == "paste" and row["state"] == "offered":
+            notice = Notice(row["name"], "paste", identity(row["delivery"]))
+            lines.extend([f"Paste once for {notice.name} if you have not already", notice.line])
+    return lines
+
+
 def remaining(desk, batch):
     """Explicit recovery after an interruption. No ambiguous attempt can run again."""
     for notice in offer(desk, batch):
-        display(notice)
-    display("\n".join(progress(desk.status(batch))))
+        if not notice.startswith("Paste for "):
+            display(notice)
+    display("\n".join(summary(desk.d, batch, desk.status(batch))))
 
 
 def operator(args):

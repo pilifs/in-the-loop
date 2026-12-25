@@ -123,7 +123,8 @@ class Dispatch:
         doc = rules.decode(self.vault.read(data["document"]))
         rules.validate_packet(doc["packet"])
         rules.label(doc["author"])
-        require(doc["scope"] == data["scope"] == self.scope and doc["draft"] == ref
+        require(data["scope"] == self.scope, "draft from another activation, ask for a new line")
+        require(doc["scope"] == data["scope"] and doc["draft"] == ref
                 and doc["origin"]["owner"] == data["author"] == pairing.session(entry["actor"]).split("/")[-1],
                 "wrong draft scope or author")
         return doc
@@ -133,7 +134,10 @@ class Dispatch:
         state = self.work.value(slot(ref))
         require(state[0] != "superseded", "draft replaced, use the newer number")
         require(state == ("open", 1), "draft is no longer open")
-        raw = read_file(doc["path"])
+        try:
+            raw = read_file(doc["path"])
+        except Problem:
+            raise Problem("draft file missing or unreadable, ask for a new line") from None
         require(rules.digest(raw) == doc["source"] and rules.packet(raw) == doc["packet"],
                 "packet changed, submit a new draft")
         names = list(dict.fromkeys([doc["author"], *(t["name"] for t in selected)]))

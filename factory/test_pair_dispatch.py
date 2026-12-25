@@ -350,7 +350,7 @@ class Batch(unittest.TestCase):
 
         def sign(service, payload):
             self.assertEqual(payload, rules.canonical(d.review(ref, 3600)))
-            self.assertIn("01:00:00+00:00", shown[0])
+            self.assertIn("01:00:00 UTC", shown[0])
             for text in [*packet["seats"], packet["message"], packet["everybody"], packet["sections"][0]["text"]]:
                 self.assertIn(text, shown[0])
             return lab.sign(payload)
@@ -360,7 +360,8 @@ class Batch(unittest.TestCase):
                 patch.object(approval, "sign", side_effect=sign) as signer:
             approval.approve(desk, ref)
             approval.approve(desk, ref)
-            self.assertIn("Already approved", shown[-1])
+            self.assertIn("Already approved", shown[-2])
+            self.assertIn(" continue ", shown[-1])
             signer.assert_called_once()
             send.assert_called_once()
             new = lab.draft()
@@ -628,6 +629,14 @@ class Review(unittest.TestCase):
                      "  | first\n  |  second\n  | ", "Try green."]:
             self.assertIn(part, answer)
         self.assertNotIn("Outside", answer)
+
+    def test_pending_paste_is_on_its_own_last_line_and_disappears_on_read(self):
+        from factory.services.dispatch_approval import summary
+        row = dict(availability="open", name="Leaf", route="paste", delivery=key("leaf"), at=None)
+        lines = summary(None, key("batch"), [dict(row, state="offered")])
+        self.assertEqual(lines[-1], f"A Pairs message is waiting. Delivery {key('leaf')}.")
+        for state in ["read", "acknowledged", "unknown"]:
+            self.assertNotIn(lines[-1], summary(None, key("batch"), [dict(row, state=state)]))
 
     def test_no_confirmation_or_a_late_answer_never_invokes_the_signer(self):
         from factory.services.dispatch_terminal import review
