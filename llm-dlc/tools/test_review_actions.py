@@ -174,3 +174,22 @@ class Attention(unittest.TestCase):
         self.assertEqual(self.show("R2")["history"], [])
         actions.apply(self.path, actions.preview(self.path, "undo", [action]))
         self.assertTrue(self.show()["newEvidence"])
+
+    def test_nonempty_refusal_today_and_past_dates_never_change_attention(self):
+        with mock.patch("builtins.input", return_value="no"), contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(actions.run(self.path, ["seen", "R1", "R2"]), 1)
+        for day in (idx.now()[:10], "2000-01-01", "2099-02-30"):
+            with self.assertRaises(idx.Missing):
+                actions.preview(self.path, "snooze", ["R1", "R2", "--until", day])
+        for item in ("R1", "R2"):
+            self.assertEqual(self.show(item)["history"], [])
+            self.assertEqual(self.show(item)["attention"], "open")
+
+    def test_an_overtaken_action_cannot_be_undone_even_after_returning_to_the_same_schedule(self):
+        first = actions.apply(self.path, actions.preview(self.path, "seen", ["R1", "R2"]))
+        for verb in ("reopen", "seen"):
+            actions.apply(self.path, actions.preview(self.path, verb, ["R2"]))
+        self.assertEqual(self.show()["attention"], self.show("R2")["attention"])
+        with self.assertRaisesRegex(idx.Missing, "R2"):
+            actions.preview(self.path, "undo", [first])
+        self.assertEqual(len(self.show()["history"]), 1)

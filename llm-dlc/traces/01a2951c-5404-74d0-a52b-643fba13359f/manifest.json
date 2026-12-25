@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-20T20:20:02.422Z",
-  "ended": "2026-12-25T18:38:42.990Z",
-  "duration_seconds": 425921,
+  "ended": "2026-12-25T18:43:10.786Z",
+  "duration_seconds": 426188,
   "stats": {
     "turns": 95,
-    "api_calls": 6225,
-    "tool_calls": 11476,
+    "api_calls": 6254,
+    "tool_calls": 11530,
     "tool_errors": 133,
     "compactions": 21,
     "peak_context_tokens": 550518,
     "usage": {
-      "input_tokens": 12304522,
-      "output_tokens": 2368759,
-      "cache_read_input_tokens": 1748410420,
+      "input_tokens": 12323629,
+      "output_tokens": 2375099,
+      "cache_read_input_tokens": 1757138416,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 5729,
-    "Bash": 5431,
-    "apply_patch": 87,
+    "exec": 5758,
+    "Bash": 5455,
+    "apply_patch": 88,
     "followup_task": 65,
     "sleep": 46,
     "send_message": 42,
@@ -119,6 +119,7 @@
     "~/code/in-the-loop-zip-held-review/llm-dlc/tools/review_index.py",
     "~/code/in-the-loop-zip-held-review/llm-dlc/tools/test_held_back.py",
     "~/code/in-the-loop-zip-held-review/llm-dlc/tools/test_held_results.py",
+    "~/code/in-the-loop-zip-held-review/llm-dlc/tools/test_review_actions.py",
     "~/code/in-the-loop-zip-held-review/llm-dlc/tools/test_review_inventory.py",
     "~/code/in-the-loop-zip-jbmc-review/lib/src/jbmc.rs"
   ],
@@ -420,24 +421,24 @@
     {
       "index": 21,
       "started": "2026-12-25T17:07:11.178Z",
-      "ended": "2026-12-25T18:38:42.990Z",
+      "ended": "2026-12-25T18:43:10.786Z",
       "turns": 2,
-      "api_calls": 240,
+      "api_calls": 269,
       "usage": {
-        "input_tokens": 482227,
-        "output_tokens": 93479,
-        "cache_read_input_tokens": 44943349,
+        "input_tokens": 501334,
+        "output_tokens": 99819,
+        "cache_read_input_tokens": 53671345,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 291086
+      "peak_context_tokens": 309939
     }
   ],
   "log": {
-    "sha256": "44c549331e12e3ec3b00cbcd23354c4f31fb09dc19d5298fe90995fb48fb8cdd",
-    "bytes": 81832939,
-    "lines": 49471,
+    "sha256": "95554426de54977427f17389bd9455cdaf2b0ab50bdd69482c6479f3fb4b3340",
+    "bytes": 82040554,
+    "lines": 49696,
     "gzip_bytes": null,
-    "cutId": "de06d16e0aed38e94164125fca7ad6a7c3fa8490902fdacba75eb479c27c2552",
+    "cutId": "2efa1a109fd44ba44c1f8fbdbb43ff98c39644d2ab494fadda2e08c151c7b916",
     "generation": 1,
     "stream": "01a2951c-5404-74d0-a52b-643fba13359f"
   },
@@ -2010,6 +2011,14 @@
       "summary": "Preview and restore private hold settings across interruptions",
       "body": "Keep the hold document authoritative. Save the previous settings under the registration lock before replacement. Reconcile a cut against the document, make gaps visible and keep later participants and notes. The private preview checks released job records and pending uploads. Only changes in actual review signals interrupt attention.\n\nStand-ins covered both sides of replacement, an outside change, overlap, concurrency, retry and undo after a longer log. The quick run passed 1,759 tests and 192 replays. Lint and guide checks passed. Slow tests and live policy operations were excluded.",
       "log_sha256": "44c549331e12e3ec3b00cbcd23354c4f31fb09dc19d5298fe90995fb48fb8cdd"
+    },
+    {
+      "change_id": "mnqypklltxmusnlwumkwosnsyzxtprow",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Cover review refusals and changing public transfer scope",
+      "body": "Check that a group needs an explicit yes, past reminders are refused and a later action prevents an old undo even when settings match. A waiting hold becoming kept can free unrelated uploads, so verify the effect again before confirmation.\n\nPassed the new focused cases and 55 quick tests in five targets plus 192 replays, with synthetic inputs only.",
+      "log_sha256": "95554426de54977427f17389bd9455cdaf2b0ab50bdd69482c6479f3fb4b3340"
     }
   ],
   "logs": {
@@ -3648,6 +3657,15 @@
       "lines": 49471,
       "gzip_bytes": null,
       "cutId": "de06d16e0aed38e94164125fca7ad6a7c3fa8490902fdacba75eb479c27c2552",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "95554426de54977427f17389bd9455cdaf2b0ab50bdd69482c6479f3fb4b3340": {
+      "url": null,
+      "bytes": 82040554,
+      "lines": 49696,
+      "gzip_bytes": null,
+      "cutId": "2efa1a109fd44ba44c1f8fbdbb43ff98c39644d2ab494fadda2e08c151c7b916",
       "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
       "generation": 1
     }

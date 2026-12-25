@@ -186,6 +186,17 @@ class Settings(Store):
         self.act("restore", "H1", "C1", code=1)
         self.assertEqual(held._find(self.root, "H1"), row)
 
+    def test_keep_from_waiting_must_recheck_the_release_of_other_sessions(self):
+        import hold_impact
+        self.assertTrue(held.before_an_upload(self.root, "other"))
+        # Another outstanding request appeared while the person read the preview.
+        with mock.patch.object(hold_impact, "policy_inputs", side_effect=[(None, ()), (None, (("added", "other"),))]):
+            self.assertIn("effects changed", self.act("keep", "H1", code=1))
+        self.assertTrue(held.before_an_upload(self.root, "other"))
+        self.act("keep", "H1")
+        self.assertFalse(held.before_an_upload(self.root, "other"))
+        self.assertTrue(held.before_an_upload(self.root, "first"))
+
 
 class Holds(Store):
     def test_explanation_shares_the_gates_and_counts_every_record_match(self):
