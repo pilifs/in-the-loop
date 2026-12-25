@@ -47,8 +47,8 @@ fn classes() -> Option<&'static Path> {
     .as_deref()
 }
 
-/// Whether the JDK at hand is one of the two images whose thread locals, and the locks that count in them, were read.
-fn thread_locals_are_known() -> bool {
+/// Whether the JDK at hand is one of the two images used for the platform controls.
+fn known_temurin_image() -> bool {
     let version = Command::new("java").arg("-version").output().unwrap();
     let release = String::from_utf8_lossy(&version.stderr);
     ["Temurin-21.0.13+9", "Temurin-25.0.5+8"].iter().any(|image| release.contains(image))
@@ -161,7 +161,7 @@ fn fresh_thread_local_and_declared_member_metadata_match_the_selected_jvm() {
     proved(classes, "claims.SpringStartup#locks", 16);
     let version = Command::new("java").arg("-version").output().unwrap();
     let pinned = String::from_utf8_lossy(&version.stderr).contains("Temurin-21.0.13+9");
-    let keys = thread_locals_are_known();
+    let keys = known_temurin_image();
     if keys {
         proved(classes, "claims.SpringStartup#writer", 32);
         proved(classes, "claims.SpringStartup#membership", 8);
@@ -2105,16 +2105,23 @@ fn what_a_library_asks_of_the_jvm_is_any_answer_it_may_give() {
     jvmcontract::tool_tier!();
     let Some(classes) = classes() else { return };
     assert!(Command::new("java").arg("-cp").arg(classes).arg("claims.Platform").status().unwrap().success());
-    for name in ["granted", "either", "asserted", "chars", "ignoresCase"] {
+    for name in ["figures", "either", "asserted", "chars", "ignoresCase"] {
         proved(classes, &format!("claims.Platform#{name}"), 8);
     }
     let kept = run(&options(classes, "claims.Platform#kept", 8, "platform-kept"));
     assert_eq!(kept.verdict, Verdict::Verified, "{}", kept.output);
     assert_eq!(kept.search.as_ref().and_then(|s| s.native.as_ref()).map(|n| n.paths), Some(1), "{}", kept.output);
-    let granted = run(&options(classes, "claims.Platform#granted", 8, "platform-granted"));
-    assert!(granted.stated.as_ref().is_some_and(|s| s.assumptions.iter().any(|a| a.text.contains("at least 1 MiB in total"))), "{:?}", granted.stated);
+    if known_temurin_image() {
+        let small = Command::new("java").args(["-Xmx2m", "-XX:+UseSerialGC", "-cp"]).arg(classes)
+            .args(["claims.Platform", "mem"]).output().unwrap();
+        assert!(small.status.success(), "{}", String::from_utf8_lossy(&small.stderr));
+        assert_eq!(String::from_utf8_lossy(&small.stdout).trim(), "0");
+    }
+    let mut mem = options(classes, "claims.Platform#mem", 8, "platform-mem");
+    mem.assert = Some("result == 1".into());
+    assert_eq!(run(&mem).verdict, Verdict::Unverifiable);
     // What only some JVMs or machines break is no violation of the method, and no proof of it either.
-    for name in ["small", "settled", "little", "unnoticed"] {
+    for name in ["granted", "small", "settled", "little", "unnoticed"] {
         let o = run(&options(classes, &format!("claims.Platform#{name}"), 8, &format!("platform-{name}")));
         assert_eq!(o.verdict, Verdict::Unverifiable, "{name}: {}", o.output);
     }
@@ -2136,7 +2143,7 @@ fn atomics_locks_and_the_clock_are_what_one_thread_sees_of_them() {
     }
     // The lock counts its holds in a thread local, which is known of the images whose class was read. The two locks
     // keep their state differently: in an int, and in a long through another synchronizer.
-    let locks = thread_locals_are_known();
+    let locks = known_temurin_image();
     for (name, known) in [("counted", true), ("taken", locks)] {
         let mut o = options(classes, &format!("claims.OneThread#{name}"), 8, &format!("one-thread-{name}"));
         o.unwind = 1;

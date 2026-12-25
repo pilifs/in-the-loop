@@ -9,7 +9,16 @@ import java.nio.CharBuffer;
  * of them. Beside them, a buffer of characters and the comparison of two texts whatever their case.
  */
 public final class Platform {
-    /** A library's guard before it allocates: a request below what HotSpot starts with is granted. */
+    public static boolean figures() {
+        Runtime jvm = Runtime.getRuntime();
+        return jvm == Runtime.getRuntime() && jvm.totalMemory() >= 0 && jvm.maxMemory() >= 0 && jvm.freeMemory() >= 0;
+    }
+
+    public static int mem(int x) {
+        return Runtime.getRuntime().maxMemory() >= 2097152L ? 1 : 0;
+    }
+
+    /** A collector need not make all the configured memory available. */
     public static boolean granted(int bytes) {
         Runtime jvm = Runtime.getRuntime();
         long asked = Math.min(Math.max(bytes, 0), 1 << 20);
@@ -85,9 +94,14 @@ public final class Platform {
     }
 
     public static void main(String[] args) {
+        if (args.length != 0) {
+            System.out.println(mem(0));
+            return;
+        }
+        if (!figures()) throw new AssertionError();
         for (int a = -128; a < 128; a++) for (int b = -128; b < 128; b++) if (!ignoresCase((byte) a, (byte) b)) throw new AssertionError(a + " " + b);
         for (int v : new int[] {0, 1, -1, 256, Short.MAX_VALUE, Short.MIN_VALUE, 1 << 20, Integer.MAX_VALUE, Integer.MIN_VALUE})
-            if (!granted(v) || !kept((byte) v) || !chars((char) v, 'z') || !asserted(v)) throw new AssertionError(v);
+            if (!kept((byte) v) || !chars((char) v, 'z') || !asserted(v)) throw new AssertionError(v);
         if (!either() || ascii('\u212A') || !ascii('K')) throw new AssertionError();
     }
 }

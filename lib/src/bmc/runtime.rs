@@ -366,19 +366,10 @@ pub(super) fn forget_boxes(path: &mut Path) {
 
 pub(super) const RUNTIME: &str = "java/lang/Runtime";
 
-/// The least a figure of the JVM's memory is ([`Engine::platform_memory`]), by the method of `Runtime` that gives it.
-fn memory_floor(name: &str) -> Option<i64> {
-    Some(match name {
-        "totalMemory" => 1 << 20,
-        "maxMemory" => 2 << 20,
-        "freeMemory" => 0,
-        _ => return None,
-    })
-}
-
 /// Whether the call asks for the JVM's memory, which the engine answers itself.
 pub(super) fn asks_for_memory(member: &crate::classfile::MemberRef) -> bool {
-    member.owner == RUNTIME && (member.name == "getRuntime" || member.descriptor == "()J" && memory_floor(&member.name).is_some())
+    member.owner == RUNTIME && (member.name == "getRuntime" && member.descriptor == "()Ljava/lang/Runtime;"
+        || member.descriptor == "()J" && matches!(member.name.as_str(), "totalMemory" | "maxMemory" | "freeMemory"))
 }
 
 impl Engine<'_> {
@@ -448,31 +439,22 @@ impl Engine<'_> {
         Some(self.enter_method(path, INSTANT, class, create, vec![Val::J(seconds), Val::I(nanos)]))
     }
 
-    /// The JVM's memory as `Runtime` reports it, which a library compares with what it is about to allocate. Each figure
-    /// is any number at each call, above a floor: HotSpot refuses to start with an initial heap under 1 MiB or a maximum
-    /// one under 2 MiB, and a result that asked says that it rests on this.
+    /// Heap flags bound reservations. A collector may report less usable memory.
+    /// Allow any nonnegative figure on each call, including on a small heap.
     pub(super) fn platform_memory(&mut self, path: &mut Path, member: &crate::classfile::MemberRef, object: Option<usize>) -> Option<Step> {
-        if member.owner != RUNTIME || !self.contracts.is_empty() { return None; }
+        if !asks_for_memory(member) || !self.contracts.is_empty() { return None; }
         if let (None, "getRuntime", "()Ljava/lang/Runtime;") = (object, member.name.as_str(), member.descriptor.as_str()) {
             let o = self.literal(path, Literal::Runtime, RUNTIME);
             self.push(path, Val::R(Some(o)));
             self.advance(path);
             return Some(Ok(None));
         }
-        let floor = memory_floor(&member.name).filter(|_| member.descriptor == "()J")?;
+        if member.descriptor != "()J" { return None; }
         if object.is_none() || path.literals.get(&Literal::Runtime).copied() != object { return None; }
         if let Err(stop) = self.reads(path, || "reads the JVM's memory".into()) { return Some(Err(stop)); }
         path.unbound_platform_value = Some("the JVM's memory");
-        self.assumed.insert("the JVM's heap is as HotSpot starts it: at least 1 MiB in total and at most no less than 2 MiB".into());
-        // Any number from the floor up, by construction: the floor is a power of two, whose bit is set where none above it
-        // is. The sign bit is not.
         let mut figure = self.b.fresh(64);
         figure[63] = FALSE;
-        if floor > 0 {
-            let lowest = floor.trailing_zeros() as usize;
-            let none_above = self.b.is_zero(&figure[lowest + 1..].to_vec());
-            figure[lowest] = self.b.or(figure[lowest], none_above);
-        }
         self.push(path, Val::J(figure));
         self.advance(path);
         Some(Ok(None))

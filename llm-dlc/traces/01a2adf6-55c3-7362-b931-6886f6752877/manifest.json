@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-25T16:08:52.431Z",
-  "ended": "2026-12-25T18:32:10.805Z",
-  "duration_seconds": 8598,
+  "ended": "2026-12-25T18:33:33.746Z",
+  "duration_seconds": 8681,
   "stats": {
     "turns": 6,
-    "api_calls": 768,
-    "tool_calls": 1456,
+    "api_calls": 773,
+    "tool_calls": 1466,
     "tool_errors": 27,
     "compactions": 3,
     "peak_context_tokens": 427992,
     "usage": {
-      "input_tokens": 1441883,
-      "output_tokens": 222546,
-      "cache_read_input_tokens": 199437364,
+      "input_tokens": 1447261,
+      "output_tokens": 225894,
+      "cache_read_input_tokens": 200606466,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 760,
-    "Bash": 660,
+    "exec": 765,
+    "Bash": 665,
     "apply_patch": 36
   },
   "files_touched": [
@@ -103,24 +103,24 @@
     {
       "index": 3,
       "started": "2026-12-25T17:59:19.005Z",
-      "ended": "2026-12-25T18:32:10.805Z",
+      "ended": "2026-12-25T18:33:33.746Z",
       "turns": 2,
-      "api_calls": 124,
+      "api_calls": 129,
       "usage": {
-        "input_tokens": 223948,
-        "output_tokens": 35562,
-        "cache_read_input_tokens": 19483877,
+        "input_tokens": 229326,
+        "output_tokens": 38910,
+        "cache_read_input_tokens": 20652979,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 232224
+      "peak_context_tokens": 237521
     }
   ],
   "log": {
-    "sha256": "02a501533d5dc96a17c791003e236d67a17c757834d7b6c2922b23e9e46f1c0e",
-    "bytes": 11626310,
-    "lines": 6195,
+    "sha256": "74c70b840a7d6353eb823cc855cd557859a878f4e0636267c30cc7064faec5ae",
+    "bytes": 11677012,
+    "lines": 6234,
     "gzip_bytes": null,
-    "cutId": "e2dc3d9927589d8b904e8117b856839bb5aaab55029ac21ac331a7736ef76a02",
+    "cutId": "109a5ba31bd06e372023a08cfe966672d8fb8cd00415fb2bab7eae0b19c6249a",
     "generation": 1,
     "stream": "01a2adf6-55c3-7362-b931-6886f6752877"
   },
@@ -349,6 +349,14 @@
       "summary": "Test six array and loop cases (verification pending)",
       "body": "Job 20261225-183159-test-the-first-six-java-verdict-cases-816c8793c316 checks the JVM and native regressions on 8a5f4e1f38390128bb0b9ecc567bf85d5383df4b, including the undecided probe with a direct switch back edge. Preview, affected quick Python checks and saved replays passed.",
       "log_sha256": "02a501533d5dc96a17c791003e236d67a17c757834d7b6c2922b23e9e46f1c0e"
+    },
+    {
+      "change_id": "onsxnxtwymxswlxnvqqynxywxtwwkkyw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Allow smaller usable heaps in Runtime memory readings",
+      "body": "A 2 MiB heap with Serial GC reports less than 2 MiB of usable memory. Allow every nonnegative reading, also for totalMemory and freeMemory, and leave claims depending on the machine open. Keep the old positive guard as a negative control.\n\nJDK 21 and 25 both returned zero for the independent test. Checked compilation, the affected quick Python checks, inventory lint, links and saved replays. The queue will repeat the five affected CPIO questions on each side.",
+      "log_sha256": "74c70b840a7d6353eb823cc855cd557859a878f4e0636267c30cc7064faec5ae"
     }
   ],
   "logs": {
@@ -601,6 +609,15 @@
       "lines": 6195,
       "gzip_bytes": null,
       "cutId": "e2dc3d9927589d8b904e8117b856839bb5aaab55029ac21ac331a7736ef76a02",
+      "stream": "01a2adf6-55c3-7362-b931-6886f6752877",
+      "generation": 1
+    },
+    "74c70b840a7d6353eb823cc855cd557859a878f4e0636267c30cc7064faec5ae": {
+      "url": null,
+      "bytes": 11677012,
+      "lines": 6234,
+      "gzip_bytes": null,
+      "cutId": "109a5ba31bd06e372023a08cfe966672d8fb8cd00415fb2bab7eae0b19c6249a",
       "stream": "01a2adf6-55c3-7362-b931-6886f6752877",
       "generation": 1
     }
