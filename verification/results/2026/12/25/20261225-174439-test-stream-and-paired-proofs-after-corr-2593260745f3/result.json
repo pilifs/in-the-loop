@@ -1,0 +1,1216 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261225-174439-test-stream-and-paired-proofs-after-corr-2593260745f3",
+  "title": "Test stream and paired proofs after correcting boolean arrays",
+  "status": "passed",
+  "summary": "passed: 7 passed step(s) in 7m00s, peak 3.3 GiB (estimated 8m00s, 6.0 GiB); signals: cargo:tests×1",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/25/20261225-174439-test-stream-and-paired-proofs-after-corr-2593260745f3.json",
+    "sha256": "530d235fb3e8f9ca0f45beb0c7f93ddac18244a44ea9d28cdf29a9124221d616",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261225-174439-test-stream-and-paired-proofs-after-corr-2593260745f3",
+      "title": "Test stream and paired proofs after correcting boolean arrays",
+      "description": "Test the final array decoder and the handling of arbitrary lengths in native proofs and interpreter replays. Check the mixed array failure and a valid copy in claims.Lengths. Repeat paired and loop tests and generated comparisons against the JVM and bit solver on this revision.",
+      "purpose": "test",
+      "workload": "verification",
+      "labels": {
+        "capability": [
+          "jvmcontract:equivalence",
+          "jvmcontract:prove"
+        ]
+      },
+      "expected": "Seven Rust steps meet their minimum counts. The false mixed array claim has a reproduced violation and the valid flag copy is proved. Neither the paired table nor any generated false property is proved.",
+      "case": "proof-03-stateful-io",
+      "submitted": {
+        "at": "2026-12-25T17:44:39+00:00",
+        "session": "01a2adf6-55c3-7362-b931-6886f6752877",
+        "run": "single-proof-03-stateful-io-review",
+        "turn": {
+          "leg": 2,
+          "cycle": 2
+        }
+      },
+      "source": {
+        "revision": "9871ab90a1b8d5ed388ee4cc79a52e4cc2807634"
+      },
+      "requires": [
+        "java",
+        "javac",
+        "python3",
+        "cargo"
+      ],
+      "resources": {
+        "cpus": 3.0,
+        "memory": "6G",
+        "duration": "8m",
+        "timeout": "28m",
+        "disk": "5G"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Paired loops and their JVM results",
+          "run": "env -u JVMCONTRACT_SKIP_MISSING_TOOLS JVMCONTRACT_TEST_TIER=tool cargo test --locked --offline --profile test-fast -j 3 --test pairing -- --test-threads 2 --nocapture",
+          "cwd": "lib",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "min": 25
+            }
+          }
+        },
+        {
+          "name": "Eight boundary cases and the loop countermodels",
+          "run": "env -u JVMCONTRACT_SKIP_MISSING_TOOLS JVMCONTRACT_TEST_TIER=tool cargo test --locked --offline --profile test-fast -j 3 --test loop_countermodels -- --test-threads 2 --nocapture",
+          "cwd": "lib",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "min": 8
+            }
+          }
+        },
+        {
+          "name": "Positive and negative stream invariants",
+          "run": "env -u JVMCONTRACT_SKIP_MISSING_TOOLS JVMCONTRACT_TEST_TIER=tool cargo test --locked --offline --profile test-fast -j 3 --test loops -- --test-threads 2 --nocapture",
+          "cwd": "lib",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "min": 20
+            }
+          }
+        },
+        {
+          "name": "The epoch, unknown state and arbitrary-length arrays",
+          "run": "env -u JVMCONTRACT_SKIP_MISSING_TOOLS JVMCONTRACT_TEST_TIER=tool cargo test --locked --offline --profile test-fast -j 3 --test claims -- --test-threads 2 --nocapture --exact atomics_locks_and_the_clock_are_what_one_thread_sees_of_them what_no_path_asked_for_yet_is_no_default_where_paths_meet what_an_array_of_any_length_holds_is_known_wherever_it_is_read a_false_claim_about_an_array_of_any_length_is_refuted_by_a_short_one",
+          "cwd": "lib",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "min": 4
+            }
+          }
+        },
+        {
+          "name": "Assumed returns in both join orders",
+          "run": "env -u JVMCONTRACT_SKIP_MISSING_TOOLS JVMCONTRACT_TEST_TIER=tool cargo test --locked --offline --profile test-fast -j 3 --test heap -- --test-threads 2 --nocapture --exact what_a_jdk_call_returned_and_an_object_made_are_not_one_where_paths_meet",
+          "cwd": "lib",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "min": 1
+            }
+          }
+        },
+        {
+          "name": "Generated programs against the JVM including default refills",
+          "run": "env -u JVMCONTRACT_SKIP_MISSING_TOOLS JVMCONTRACT_TEST_TIER=tool cargo test --locked --offline --profile test-fast -j 3 --test random_programs -- --test-threads 2 --nocapture",
+          "cwd": "lib",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "min": 4
+            }
+          }
+        },
+        {
+          "name": "Array allocation, history and arithmetic compared with the bit solver",
+          "run": "env -u JVMCONTRACT_SKIP_MISSING_TOOLS JVMCONTRACT_TEST_TIER=tool RANDOM_NUMBERS=0..240 cargo test --locked --offline --profile test-fast -j 3 --lib -- --test-threads 2 --nocapture bmc::linear::tests:: bmc::fills::tests:: classfile::bytecode::tests::",
+          "cwd": "lib",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "min": 11
+            }
+          }
+        }
+      ],
+      "stopOnFailure": false,
+      "format": 10
+    }
+  },
+  "sourceCommit": "9871ab90a1b8d5ed388ee4cc79a52e4cc2807634",
+  "runnerRoles": {
+    "source": "9871ab90a1b8d5ed388ee4cc79a52e4cc2807634",
+    "requiredLevel": 10,
+    "capabilities": [
+      "resources.disk",
+      "submitted.turn"
+    ],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "ac1d6e0363491c34def7896d0613f8a6f7453d48",
+        "digest": "16dac668ca92b99fa0a7d1fdd763429bbeaade4b895bb9257bb8e88ba510a4cd",
+        "formatLevel": 13
+      }
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "ac1d6e0363491c34def7896d0613f8a6f7453d48",
+        "digest": "16dac668ca92b99fa0a7d1fdd763429bbeaade4b895bb9257bb8e88ba510a4cd",
+        "formatLevel": 13
+      }
+    }
+  },
+  "startedAt": "2026-12-25T17:45:16+00:00",
+  "finishedAt": "2026-12-25T17:52:32+00:00",
+  "wallSeconds": 436.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3837924,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "assignment": {
+      "schema": "itl-worker-slots/v1",
+      "instance": "e66b29c63bed449f9a7a70a6664c6394",
+      "sequence": 6,
+      "active": [
+        4
+      ],
+      "early": false
+    },
+    "capacity": {
+      "schema": "itl-runner-capacity/v1",
+      "active": [
+        {
+          "sequence": 4,
+          "cpus": 3.0,
+          "memoryBytes": 9663676416
+        }
+      ],
+      "floorBytes": 8589934592,
+      "probes": [
+        {
+          "cpus": 3.0,
+          "memoryBytes": 9663676416,
+          "availableBytes": 85551308800
+        }
+      ]
+    },
+    "code": {
+      "digest": "16dac668ca92b99fa0a7d1fdd763429bbeaade4b895bb9257bb8e88ba510a4cd",
+      "commit": "ac1d6e0363491c34def7896d0613f8a6f7453d48",
+      "formatLevel": 13
+    }
+  },
+  "limits": {
+    "cpus": 3.0,
+    "memoryLimitBytes": 9663676416,
+    "timeoutSeconds": 1680.0
+  },
+  "estimate": {
+    "cpus": 3.0,
+    "memoryBytes": 6442450944,
+    "durationSeconds": 480.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 3494400000,
+    "wallSeconds": 421.0,
+    "cpuSeconds": 971.9,
+    "memoryOfEstimate": 0.54,
+    "durationOfEstimate": 0.88
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "java": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+      "javac": "javac 25.0.5",
+      "jbmc": "6.11.0 (cbmc-6.11.0)",
+      "tlc": "2.0 2024-08-08",
+      "tla2toolsJar": "/home/filip/tools/tla2tools.jar",
+      "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+      "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Paired loops and their JVM results",
+      "run": "env -u JVMCONTRACT_SKIP_MISSING_TOOLS JVMCONTRACT_TEST_TIER=tool cargo test --locked --offline --profile test-fast -j 3 --test pairing -- --test-threads 2 --nocapture",
+      "cwd": "lib",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 217.2614867919765,
+        "truncated": false
+      },
+      "timeoutSeconds": 1680.0,
+      "cancelled": false,
+      "wallSeconds": 217.462,
+      "cpuSeconds": 545.569,
+      "cpuThrottledSeconds": 31.146,
+      "peakMemoryBytes": 3494400000,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-paired-loops-and-their-jvm-res.log",
+        "lines": 89,
+        "bytes": 4010,
+        "sha256": "78ec635e371481939b3f9b1a7cd3f6fe802de2c61804323ea5fcfc175620cfdf",
+        "truncated": false
+      },
+      "signalCounts": {
+        "cargo:tests": 1
+      },
+      "signals": [
+        {
+          "tool": "cargo",
+          "kind": "tests",
+          "line": 88,
+          "text": "test result: ok. 25 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 37.96s",
+          "groups": [
+            "ok",
+            "25",
+            "0"
+          ]
+        }
+      ],
+      "tail": [
+        "   Compiling once_cell v1.21.4",
+        "   Compiling fastrand v2.5.0",
+        "   Compiling tempfile v3.27.0",
+        "   Compiling num-rational v0.4.2",
+        "   Compiling flate2 v1.1.10",
+        "   Compiling clap v4.6.7",
+        "   Compiling regex v1.13.1",
+        "   Compiling jvmcontract v0.1.0 (/srv/in-the-loop/proof-data/work/20261225-174439-test-stream-and-paired-proofs-after-corr-2593260745f3/20261225-174439-test-stream-and-paired-proofs-after-corr-2593260745f3.001.84c087/work/lib)",
+        "    Finished `test-fast` profile [optimized + debuginfo] target(s) in 2m 59s",
+        "     Running tests/pairing.rs (target/test-fast/deps/pairing-ed0b23248739dfe6)",
+        "",
+        "running 25 tests",
+        "test a_call_on_a_receiver_no_one_reads_after_is_one_function_of_its_inputs ... ok",
+        "test a_call_both_versions_share_is_one_function_of_its_inputs ... ok",
+        "test a_class_initializer_the_code_runs_is_part_of_the_code_compared ... ok",
+        "test a_call_that_keeps_nothing_a_loop_makes_is_one_function_of_its_inputs ... ok",
+        "test a_followed_jdk_method_given_an_application_object_leaves_the_code_compared_open ... ok",
+        "test a_declared_checked_exception_is_compared_on_its_throwing_and_returning_paths ... ok",
+        "test a_jdk_method_given_an_application_object_leaves_the_code_compared_open ... ok",
+        "test a_second_loop_can_change_a_table_the_two_versions_shared ... ok",
+        "test a_string_a_call_taken_as_one_function_returns_may_be_null ... ok",
+        "test each_kept_countermodel_differs_on_a_jvm ... ok",
+        "test a_pairs_proof_is_vacuous_when_the_allowed_change_covers_every_assumed_input ... ok",
+        "test each_keyed_countermodel_differs_on_a_jvm ... ok",
+        "test each_onces_countermodel_differs_on_a_jvm ... ok",
+        "test each_mixes_countermodel_differs_on_a_jvm ... ok",
+        "test each_version_is_given_its_own_copy_of_an_array ... ok",
+        "test no_call_is_one_function_of_two_versions_that_may_differ ... ok",
+        "test no_call_on_a_receiver_is_one_function_of_two_versions_that_may_differ ... ok",
+        "test no_call_keeps_what_a_loop_makes_past_its_outcome ... ok",
+        "test no_shared_callees_takes_no_call_as_one_function ... ok",
+        "test no_state_past_a_loop_is_one_of_two_runs_that_may_differ ... ok",
+        "test the_previous_versions_questions_by_name_are_answered_on_its_own_class_path ... ok",
+        "test two_runs_of_one_loop_past_the_bound_go_on_from_one_state ... ok",
+        "test two_versions_summarize_a_loop_at_its_entry_alike_on_every_fork ... ok",
+        "test what_a_property_of_the_pair_does_not_take_is_refused_by_name ... ok",
+        "test two_versions_over_a_string_array_agree_outside_the_allowed_change_and_differ_with_none ... ok",
+        "",
+        "test result: ok. 25 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 37.96s",
+        ""
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        }
+      },
+      "evidence": [
+        {
+          "source": "log: cargo test",
+          "runs": 1,
+          "suites": [],
+          "executed": 25,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [],
+          "erroring": [],
+          "unreadable": [],
+          "type": "tests",
+          "promised": {
+            "min": 25
+          },
+          "unmet": []
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "name": "Eight boundary cases and the loop countermodels",
+      "run": "env -u JVMCONTRACT_SKIP_MISSING_TOOLS JVMCONTRACT_TEST_TIER=tool cargo test --locked --offline --profile test-fast -j 3 --test loop_countermodels -- --test-threads 2 --nocapture",
+      "cwd": "lib",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 15.257986938988324,
+        "truncated": false
+      },
+      "timeoutSeconds": 1680.0,
+      "cancelled": false,
+      "wallSeconds": 15.458,
+      "cpuSeconds": 31.512,
+      "cpuThrottledSeconds": 1.935,
+      "peakMemoryBytes": 586805248,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/2-eight-boundary-cases-and-the-l.log",
+        "lines": 31,
+        "bytes": 6589,
+        "sha256": "a6073ae95db2d413a0b4f558707da8a4a011c9bf987c62002f0d15c28ca11ee5",
+        "truncated": false
+      },
+      "signalCounts": {
+        "cargo:tests": 1
+      },
+      "signals": [
+        {
+          "tool": "cargo",
+          "kind": "tests",
+          "line": 30,
+          "text": "test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.12s",
+          "groups": [
+            "ok",
+            "8",
+            "0"
+          ]
+        }
+      ],
+      "tail": [
+        "   Compiling jvmcontract v0.1.0 (/srv/in-the-loop/proof-data/work/20261225-174439-test-stream-and-paired-proofs-after-corr-2593260745f3/20261225-174439-test-stream-and-paired-proofs-after-corr-2593260745f3.001.84c087/work/lib)",
+        "    Finished `test-fast` profile [optimized + debuginfo] target(s) in 1.17s",
+        "     Running tests/loop_countermodels.rs (target/test-fast/deps/loop_countermodels-43d629a2bcc99f3b)",
+        "",
+        "running 8 tests",
+        "test each_loop_is_what_a_jvm_says_it_is ... ok",
+        "test a_loop_that_turns_back_is_not_shown_to_end ... ok",
+        "late: [(Some(Attempt { loops: \"given up at the bound\", unwind: 2, answered: false }), \"no-verdict\", 0.005), (Some(Attempt { loops: \"covered from their entry\", unwind: 2, answered: false }), \"violation\", 0.034), (Some(Attempt { loops: \"given up at the bound\", unwind: 4, answered: false }), \"no-verdic",
+        "callee: [(Some(Attempt { loops: \"given up at the bound\", unwind: 2, answered: false }), \"no-verdict\", 0.003), (Some(Attempt { loops: \"covered from their entry\", unwind: 2, answered: false }), \"violation\", 0.028), (Some(Attempt { loops: \"given up at the bound\", unwind: 4, answered: false }), \"no-verd",
+        "aliased: [(Some(Attempt { loops: \"given up at the bound\", unwind: 2, answered: false }), \"no-verdict\", 0.003), (Some(Attempt { loops: \"covered from their entry\", unwind: 2, answered: false }), \"violation\", 0.03), (Some(Attempt { loops: \"given up at the bound\", unwind: 4, answered: false }), \"no-verd",
+        "twoCells: [(Some(Attempt { loops: \"given up at the bound\", unwind: 2, answered: false }), \"no-verdict\", 0.003), (Some(Attempt { loops: \"covered from their entry\", unwind: 2, answered: false }), \"violation\", 0.038), (Some(Attempt { loops: \"given up at the bound\", unwind: 4, answered: true }), \"violat",
+        "boxed: [(Some(Attempt { loops: \"given up at the bound\", unwind: 2, answered: false }), \"no-verdict\", 0.003), (Some(Attempt { loops: \"covered from their entry\", unwind: 2, answered: false }), \"violation\", 0.049), (Some(Attempt { loops: \"given up at the bound\", unwind: 4, answered: false }), \"no-verdi",
+        "test loop_and_array_rules_cannot_prove_the_false_boundary_cases ... ok",
+        "nested: [(Some(Attempt { loops: \"given up at the bound\", unwind: 2, answered: false }), \"no-verdict\", 0.004), (Some(Attempt { loops: \"covered from their entry\", unwind: 2, answered: false }), \"violation\", 1.141), (Some(Attempt { loops: \"given up at the bound\", unwind: 4, answered: false }), \"no-verd",
+        "large: [(Some(Attempt { loops: \"given up at the bound\", unwind: 2, answered: false }), \"no-verdict\", 0.006), (Some(Attempt { loops: \"covered from their entry\", unwind: 2, answered: false }), \"violation\", 0.132), (Some(Attempt { loops: \"given up at the bound\", unwind: 4, answered: true }), \"violation",
+        "apart: [(Some(Attempt { loops: \"given up at the bound\", unwind: 2, answered: false }), \"no-verdict\", 0.004), (Some(Attempt { loops: \"covered from their entry\", unwind: 2, answered: false }), \"violation\", 0.116), (Some(Attempt { loops: \"given up at the bound\", unwind: 4, answered: false }), \"no-verdi",
+        "wraps: [(Some(Attempt { loops: \"given up at the bound\", unwind: 2, answered: false }), \"no-verdict\", 0.003), (Some(Attempt { loops: \"covered from their entry\", unwind: 2, answered: true }), \"violation\", 0.069)]",
+        "overtakes: [(Some(Attempt { loops: \"given up at the bound\", unwind: 2, answered: false }), \"no-verdict\", 0.003), (Some(Attempt { loops: \"covered from their entry\", unwind: 2, answered: false }), \"violation\", 0.095), (Some(Attempt { loops: \"given up at the bound\", unwind: 4, answered: false }), \"no-v",
+        "excused: [(Some(Attempt { loops: \"given up at the bound\", unwind: 2, answered: false }), \"no-verdict\", 0.003), (Some(Attempt { loops: \"covered from their entry\", unwind: 2, answered: false }), \"violation\", 0.231), (Some(Attempt { loops: \"given up at the bound\", unwind: 4, answered: false }), \"no-ver",
+        "latched: [(Some(Attempt { loops: \"given up at the bound\", unwind: 2, answered: false }), \"no-verdict\", 0.003), (Some(Attempt { loops: \"covered from their entry\", unwind: 2, answered: false }), \"violation\", 0.194), (Some(Attempt { loops: \"given up at the bound\", unwind: 4, answered: false }), \"no-ver",
+        "joined: [(Some(Attempt { loops: \"given up at the bound\", unwind: 2, answered: false }), \"no-verdict\", 0.003), (Some(Attempt { loops: \"covered from their entry\", unwind: 2, answered: false }), \"violation\", 0.027), (Some(Attempt { loops: \"given up at the bound\", unwind: 4, answered: false }), \"no-verd",
+        "written: [(Some(Attempt { loops: \"given up at the bound\", unwind: 2, answered: false }), \"no-verdict\", 0.003), (Some(Attempt { loops: \"covered from their entry\", unwind: 2, answered: false }), \"violation\", 0.123), (Some(Attempt { loops: \"given up at the bound\", unwind: 4, answered: false }), \"no-ver",
+        "initialized: [(Some(Attempt { loops: \"given up at the bound\", unwind: 2, answered: false }), \"no-verdict\", 0.002), (Some(Attempt { loops: \"covered from their entry\", unwind: 2, answered: true }), \"violation\", 0.05)]",
+        "test no_invariant_keeps_what_a_later_iteration_breaks ... ok",
+        "test what_a_late_iteration_breaks_is_not_proved ... ok",
+        "test what_a_late_iteration_breaks_is_not_proved_of_merged_paths ... ok",
+        "test what_every_iteration_keeps_is_proved_of_merged_paths ... ok",
+        "test what_every_iteration_keeps_is_proved ... ok",
+        "",
+        "test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.12s",
+        ""
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        }
+      },
+      "evidence": [
+        {
+          "source": "log: cargo test",
+          "runs": 1,
+          "suites": [],
+          "executed": 8,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [],
+          "erroring": [],
+          "unreadable": [],
+          "type": "tests",
+          "promised": {
+            "min": 8
+          },
+          "unmet": []
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "name": "Positive and negative stream invariants",
+      "run": "env -u JVMCONTRACT_SKIP_MISSING_TOOLS JVMCONTRACT_TEST_TIER=tool cargo test --locked --offline --profile test-fast -j 3 --test loops -- --test-threads 2 --nocapture",
+      "cwd": "lib",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 35.7203197159979,
+        "truncated": false
+      },
+      "timeoutSeconds": 1680.0,
+      "cancelled": false,
+      "wallSeconds": 35.924,
+      "cpuSeconds": 66.493,
+      "cpuThrottledSeconds": 1.122,
+      "peakMemoryBytes": 678281216,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/3-positive-and-negative-stream-i.log",
+        "lines": 28,
+        "bytes": 2003,
+        "sha256": "39e51ca38256e69d2cced4c0a35ae89d3d5b6f19f22f684e8b470d12399ed84f",
+        "truncated": false
+      },
+      "signalCounts": {
+        "cargo:tests": 1
+      },
+      "signals": [
+        {
+          "tool": "cargo",
+          "kind": "tests",
+          "line": 27,
+          "text": "test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 34.28s",
+          "groups": [
+            "ok",
+            "20",
+            "0"
+          ]
+        }
+      ],
+      "tail": [
+        "   Compiling jvmcontract v0.1.0 (/srv/in-the-loop/proof-data/work/20261225-174439-test-stream-and-paired-proofs-after-corr-2593260745f3/20261225-174439-test-stream-and-paired-proofs-after-corr-2593260745f3.001.84c087/work/lib)",
+        "    Finished `test-fast` profile [optimized + debuginfo] target(s) in 1.34s",
+        "     Running tests/loops.rs (target/test-fast/deps/loops-cb078f9c5d25942d)",
+        "",
+        "running 20 tests",
+        "test a_buffer_holds_a_piece_of_its_text_through_any_number_of_reads ... ok",
+        "test a_difference_is_related_to_a_third_number ... ok",
+        "test a_defect_past_a_summarized_loop_is_refuted_on_the_least_input_and_replayed ... ok",
+        "test a_loop_that_is_not_covered_says_why_and_one_not_shown_to_end_is_stated ... ok",
+        "test a_loop_beyond_the_bound_is_covered_by_an_invariant_and_named_in_the_verdict ... ok",
+        "test a_place_that_goes_on_and_a_loop_gone_through_once ... ok",
+        "test a_short_copy_is_known_in_the_loop_after_it ... ok",
+        "test a_relation_that_ends_with_its_source_is_kept_with_what_holds_instead ... ok",
+        "test a_slice_is_one_piece_of_the_text_however_it_is_laid_down ... ok",
+        "test a_witness_past_an_exhausted_unwinding_names_the_loop_and_the_covering_bound ... ok",
+        "test an_exhausted_unwinding_is_the_first_stop_with_its_trip_count_and_a_covering_bound ... ok",
+        "test an_exhausted_unwinding_with_no_constant_trip_count_offers_no_bound_and_says_so ... ok",
+        "test a_slice_is_one_piece_of_the_text_however_long_its_parts_are ... ok",
+        "test total_integer_diagnostics_only_establish_the_exception_class ... ok",
+        "test only_concrete_initializers_have_the_extra_loop_budget ... ok",
+        "test two_numbers_that_move_together_are_related_through_any_number_of_iterations ... ok",
+        "test what_a_loop_asks_of_two_numbers_is_said_of_both ... ok",
+        "test what_is_let_go_with_its_last_unit_has_one_left_while_it_is_held ... ok",
+        "test what_only_the_invariant_admits_is_no_verdict_and_names_the_loop ... ok",
+        "test what_three_numbers_come_to_carries_a_skip_through_a_buffer ... ok",
+        "",
+        "test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 34.28s",
+        ""
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        }
+      },
+      "evidence": [
+        {
+          "source": "log: cargo test",
+          "runs": 1,
+          "suites": [],
+          "executed": 20,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [],
+          "erroring": [],
+          "unreadable": [],
+          "type": "tests",
+          "promised": {
+            "min": 20
+          },
+          "unmet": []
+        }
+      ]
+    },
+    {
+      "index": 4,
+      "name": "The epoch, unknown state and arbitrary-length arrays",
+      "run": "env -u JVMCONTRACT_SKIP_MISSING_TOOLS JVMCONTRACT_TEST_TIER=tool cargo test --locked --offline --profile test-fast -j 3 --test claims -- --test-threads 2 --nocapture --exact atomics_locks_and_the_clock_are_what_one_thread_sees_of_them what_no_path_asked_for_yet_is_no_default_where_paths_meet what_an_array_of_any_length_holds_is_known_wherever_it_is_read a_false_claim_about_an_array_of_any_length_is_refuted_by_a_short_one",
+      "cwd": "lib",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 11.110835580999264,
+        "truncated": false
+      },
+      "timeoutSeconds": 1680.0,
+      "cancelled": false,
+      "wallSeconds": 11.311,
+      "cpuSeconds": 20.766,
+      "cpuThrottledSeconds": 1.244,
+      "peakMemoryBytes": 390287360,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/4-the-epoch-unknown-state-and-ar.log",
+        "lines": 14,
+        "bytes": 1117,
+        "sha256": "0038526ac6367484c5c3ab91f6c81d2f2bc8bee304c42feb63bbbcefd33ff7a5",
+        "truncated": false
+      },
+      "signalCounts": {
+        "cargo:tests": 1
+      },
+      "signals": [
+        {
+          "tool": "cargo",
+          "kind": "tests",
+          "line": 13,
+          "text": "test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 69 filtered out; finished in 7.50s",
+          "groups": [
+            "ok",
+            "4",
+            "0"
+          ]
+        }
+      ],
+      "tail": [
+        "   Compiling jvmcontract v0.1.0 (/srv/in-the-loop/proof-data/work/20261225-174439-test-stream-and-paired-proofs-after-corr-2593260745f3/20261225-174439-test-stream-and-paired-proofs-after-corr-2593260745f3.001.84c087/work/lib)",
+        "    Finished `test-fast` profile [optimized + debuginfo] target(s) in 3.63s",
+        "     Running tests/claims.rs (target/test-fast/deps/claims-16f986da93c0d2d1)",
+        "",
+        "running 4 tests",
+        "Note: /srv/in-the-loop/proof-data/work/20261225-174439-test-stream-and-paired-proofs-after-corr-2593260745f3/20261225-174439-test-stream-and-paired-proofs-after-corr-2593260745f3.001.84c087/work/lib/tests/fixtures/claims/claims/C.java uses or overrides a deprecated API.",
+        "Note: Recompile with -Xlint:deprecation for details.",
+        "test a_false_claim_about_an_array_of_any_length_is_refuted_by_a_short_one ... ok",
+        "test atomics_locks_and_the_clock_are_what_one_thread_sees_of_them ... ok",
+        "test what_no_path_asked_for_yet_is_no_default_where_paths_meet ... ok",
+        "test what_an_array_of_any_length_holds_is_known_wherever_it_is_read ... ok",
+        "",
+        "test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 69 filtered out; finished in 7.50s",
+        ""
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        }
+      },
+      "evidence": [
+        {
+          "source": "log: cargo test",
+          "runs": 1,
+          "suites": [],
+          "executed": 4,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [],
+          "erroring": [],
+          "unreadable": [],
+          "type": "tests",
+          "promised": {
+            "min": 4
+          },
+          "unmet": []
+        }
+      ]
+    },
+    {
+      "index": 5,
+      "name": "Assumed returns in both join orders",
+      "run": "env -u JVMCONTRACT_SKIP_MISSING_TOOLS JVMCONTRACT_TEST_TIER=tool cargo test --locked --offline --profile test-fast -j 3 --test heap -- --test-threads 2 --nocapture --exact what_a_jdk_call_returned_and_an_object_made_are_not_one_where_paths_meet",
+      "cwd": "lib",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 3.4074399640085176,
+        "truncated": false
+      },
+      "timeoutSeconds": 1680.0,
+      "cancelled": false,
+      "wallSeconds": 3.608,
+      "cpuSeconds": 6.153,
+      "cpuThrottledSeconds": 1.674,
+      "peakMemoryBytes": 398647296,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/5-assumed-returns-in-both-join-o.log",
+        "lines": 9,
+        "bytes": 574,
+        "sha256": "12774a25a39e89cb377fd05b46e84682f85790baddf33cbac1a79b258e8119fc",
+        "truncated": false
+      },
+      "signalCounts": {
+        "cargo:tests": 1
+      },
+      "signals": [
+        {
+          "tool": "cargo",
+          "kind": "tests",
+          "line": 8,
+          "text": "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 58 filtered out; finished in 0.80s",
+          "groups": [
+            "ok",
+            "1",
+            "0"
+          ]
+        }
+      ],
+      "tail": [
+        "   Compiling jvmcontract v0.1.0 (/srv/in-the-loop/proof-data/work/20261225-174439-test-stream-and-paired-proofs-after-corr-2593260745f3/20261225-174439-test-stream-and-paired-proofs-after-corr-2593260745f3.001.84c087/work/lib)",
+        "    Finished `test-fast` profile [optimized + debuginfo] target(s) in 2.66s",
+        "     Running tests/heap.rs (target/test-fast/deps/heap-37fa53458d86e51d)",
+        "",
+        "running 1 test",
+        "test what_a_jdk_call_returned_and_an_object_made_are_not_one_where_paths_meet ... ok",
+        "",
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 58 filtered out; finished in 0.80s",
+        ""
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        }
+      },
+      "evidence": [
+        {
+          "source": "log: cargo test",
+          "runs": 1,
+          "suites": [],
+          "executed": 1,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [],
+          "erroring": [],
+          "unreadable": [],
+          "type": "tests",
+          "promised": {
+            "min": 1
+          },
+          "unmet": []
+        }
+      ]
+    },
+    {
+      "index": 6,
+      "name": "Generated programs against the JVM including default refills",
+      "run": "env -u JVMCONTRACT_SKIP_MISSING_TOOLS JVMCONTRACT_TEST_TIER=tool cargo test --locked --offline --profile test-fast -j 3 --test random_programs -- --test-threads 2 --nocapture",
+      "cwd": "lib",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 20.128547378000803,
+        "truncated": false
+      },
+      "timeoutSeconds": 1680.0,
+      "cancelled": false,
+      "wallSeconds": 20.329,
+      "cpuSeconds": 45.975,
+      "cpuThrottledSeconds": 5.257,
+      "peakMemoryBytes": 339292160,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/6-generated-programs-against-the.log",
+        "lines": 17,
+        "bytes": 1023,
+        "sha256": "548a5acaa04f3671324e803fd67e64f24371274e0281bf9ff8201ac4d0ee294c",
+        "truncated": false
+      },
+      "signalCounts": {
+        "cargo:tests": 1
+      },
+      "signals": [
+        {
+          "tool": "cargo",
+          "kind": "tests",
+          "line": 16,
+          "text": "test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 18.94s",
+          "groups": [
+            "ok",
+            "4",
+            "0"
+          ]
+        }
+      ],
+      "tail": [
+        "   Compiling jvmcontract v0.1.0 (/srv/in-the-loop/proof-data/work/20261225-174439-test-stream-and-paired-proofs-after-corr-2593260745f3/20261225-174439-test-stream-and-paired-proofs-after-corr-2593260745f3.001.84c087/work/lib)",
+        "    Finished `test-fast` profile [optimized + debuginfo] target(s) in 1.13s",
+        "     Running tests/random_programs.rs (target/test-fast/deps/random_programs-d61aa2f427b9fedd)",
+        "",
+        "running 4 tests",
+        "seed 111: 20 refuted, 0 proved, 0 wrong so far",
+        "seed 113: 22 refuted, 0 proved, 0 wrong so far",
+        "test no_invariant_forgets_what_a_late_round_does ... ok",
+        "seed 1: 3 refuted, 1 proved, 2 open, 0 wrong so far",
+        "test no_invariant_forgets_what_a_late_round_does_to_a_buffer ... ok",
+        "seed 7: 51 refuted, 54 proved, 0 wrong so far",
+        "test no_search_proves_that_a_program_never_returns_what_a_jvm_returns ... ok",
+        "seed 3: 48 refuted, 46 proved, 2 open, 0 wrong so far",
+        "test no_search_forgets_what_an_array_of_any_length_holds ... ok",
+        "",
+        "test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 18.94s",
+        ""
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        }
+      },
+      "evidence": [
+        {
+          "source": "log: cargo test",
+          "runs": 1,
+          "suites": [],
+          "executed": 4,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [],
+          "erroring": [],
+          "unreadable": [],
+          "type": "tests",
+          "promised": {
+            "min": 4
+          },
+          "unmet": []
+        }
+      ]
+    },
+    {
+      "index": 7,
+      "name": "Array allocation, history and arithmetic compared with the bit solver",
+      "run": "env -u JVMCONTRACT_SKIP_MISSING_TOOLS JVMCONTRACT_TEST_TIER=tool RANDOM_NUMBERS=0..240 cargo test --locked --offline --profile test-fast -j 3 --lib -- --test-threads 2 --nocapture bmc::linear::tests:: bmc::fills::tests:: classfile::bytecode::tests::",
+      "cwd": "lib",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 116.70210517398664,
+        "truncated": false
+      },
+      "timeoutSeconds": 1680.0,
+      "cancelled": false,
+      "wallSeconds": 116.902,
+      "cpuSeconds": 255.393,
+      "cpuThrottledSeconds": 2.723,
+      "peakMemoryBytes": 2995073024,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/7-array-allocation-history-and-a.log",
+        "lines": 20,
+        "bytes": 1450,
+        "sha256": "8dbf0bb53c74a84f2d2ac11b44210433edcf8fac2627a4cc41880bdf1b292796",
+        "truncated": false
+      },
+      "signalCounts": {
+        "cargo:tests": 1
+      },
+      "signals": [
+        {
+          "tool": "cargo",
+          "kind": "tests",
+          "line": 19,
+          "text": "test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 385 filtered out; finished in 0.13s",
+          "groups": [
+            "ok",
+            "11",
+            "0"
+          ]
+        }
+      ],
+      "tail": [
+        "   Compiling jvmcontract v0.1.0 (/srv/in-the-loop/proof-data/work/20261225-174439-test-stream-and-paired-proofs-after-corr-2593260745f3/20261225-174439-test-stream-and-paired-proofs-after-corr-2593260745f3.001.84c087/work/lib)",
+        "    Finished `test-fast` profile [optimized + debuginfo] target(s) in 1m 56s",
+        "     Running unittests src/lib.rs (target/test-fast/deps/jvmcontract-e8d42cc822834579)",
+        "",
+        "running 11 tests",
+        "test bmc::fills::tests::a_content_written_too_often_is_one_of_any_values ... ok",
+        "test bmc::fills::tests::one_place_of_an_array_of_any_values_has_one_value ... ok",
+        "test bmc::fills::tests::sampling_a_copy_within_an_array_keeps_one_history ... ok",
+        "test bmc::fills::tests::searching_for_a_slice_stops_on_repeated_copies_and_joins ... ok",
+        "test bmc::fills::tests::a_content_is_what_an_array_has_that_the_same_was_done_to ... ok",
+        "test bmc::fills::tests::what_joined_paths_share_is_looked_through_once ... ok",
+        "test bmc::linear::tests::a_wide_intermediate_is_left_to_the_bit_solver ... ok",
+        "test bmc::fills::tests::the_front_of_an_array_is_the_piece_of_a_text_that_it_is_said_to_be ... ok",
+        "test classfile::bytecode::tests::boolean_and_byte_array_allocations_are_distinct ... ok",
+        "test classfile::bytecode::tests::decodes_branches_and_switches ... ok",
+        "4671 refuted and 1018 held of 5760",
+        "test bmc::linear::tests::what_the_numbers_say_is_what_the_solver_says ... ok",
+        "",
+        "test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 385 filtered out; finished in 0.13s",
+        ""
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        }
+      },
+      "evidence": [
+        {
+          "source": "log: cargo test",
+          "runs": 1,
+          "suites": [],
+          "executed": 11,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [],
+          "erroring": [],
+          "unreadable": [],
+          "type": "tests",
+          "promised": {
+            "min": 11
+          },
+          "unmet": []
+        }
+      ]
+    }
+  ],
+  "outputs": [],
+  "collected": {
+    "at": "2026-12-25T17:53:56+00:00",
+    "applied": [],
+    "conflicts": [],
+    "kept": [],
+    "before": {},
+    "why": null,
+    "staged": "1f64e9b15b28dcd5f5ea322f89d9ca5c7082302d955fb9d8751284dc834c97e8",
+    "disk": {
+      "resultBytes": 90112,
+      "retainedBytes": 7102509056
+    }
+  },
+  "attempt": {
+    "id": "20261225-174439-test-stream-and-paired-proofs-after-corr-2593260745f3.001.84c087",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261225-174439-test-stream-and-paired-proofs-after-corr-2593260745f3/001-84c087",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 14.3,
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 7,
+      "preparation": 0,
+      "ran": 7,
+      "asExpected": 7,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 37.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 436.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 14.3,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 421.0,
+      "state": "measured",
+      "ran": 7,
+      "planned": 7
+    },
+    "cpuSeconds": 971.9,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "test": 421.0
+    },
+    "queue": {
+      "writtenAt": null,
+      "announcedAt": null,
+      "seenAt": "2026-12-25T17:45:15+00:00",
+      "admittedAt": "2026-12-25T17:45:16+00:00",
+      "startedAt": "2026-12-25T17:45:16+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 1.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "conclusion": {
+    "workload": "verification",
+    "verdict": "none",
+    "scope": "the claims this job's steps put to a checker, at the bounds and the source revision of the job",
+    "counts": {
+      "established": 0,
+      "refuted": 0,
+      "open": 0
+    },
+    "asExpected": {
+      "examples": 0,
+      "unexpected": 0
+    },
+    "evidence": "the verdict lines in each step's `signals`, with their line numbers in its log"
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261225T175232Z-8231957c06ad81d3"
+    }
+  },
+  "storage": {
+    "allocation": "20261225-174439-test-stream-and-paired-proofs-after-corr-2593260745f3.001.84c087",
+    "generation": "a74e2774550fbc66e4127bf6594abbdb",
+    "access": "ordinary",
+    "review": {
+      "members": 4319,
+      "bytes": 3185373665,
+      "allocation": "d265b84d8329e5f6c73772a9ee6907e9",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 5368709120,
+    "freeAtStartBytes": 333263486976,
+    "peakBytes": 7102459904,
+    "endBytes": 7102459904,
+    "retainedBytes": 7102459904,
+    "samples": 24,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 7102439424,
+        "bytes": 7102439424,
+        "inodes": 155085
+      }
+    }
+  }
+}
