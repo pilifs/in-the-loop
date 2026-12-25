@@ -121,6 +121,21 @@ class Decisions(unittest.TestCase):
         self.assertEqual(row(*pair, status(5, "r", "reviewed", actor="successor"),
                              bindings=(W, replace(R, generation=2, owner="successor")))["review"]["matches"], ["r"])
 
+    def test_no_change_handoff_cannot_inherit_another_rounds_landing(self):
+        handoff = status(3, base=REV)
+        self.assertEqual(pairs.candidates([WORKER, REVIEW, handoff]), [])
+        old = replace(WORKER, id="old", member="old", seat="old", round="old")
+        self.assertEqual(pairs.candidates([old, status(2, "old"), WORKER, handoff]), [REV])
+        for state in ("indirect", "accepted", "satisfied", "unknown"):
+            writer = Writer(TIP, DESCRIPTOR, (Inclusion(REV, state),))
+            active = row(handoff, status(4, "r", "working"), writer=writer)
+            self.assertEqual(active["integration"]["state"], "no-change")
+            self.assertEqual([p["cleanup"] for p in active["seats"]], ["open", "open"])
+            self.assertEqual(reasons(active), ["review"])
+            finished = row(handoff, status(4, "r", "reviewed", base=REV), writer=writer)
+            self.assertEqual(finished["review"]["state"], "observed-match")
+            self.assertEqual(reasons(finished), ["observe"])
+
     def test_cleanup_does_not_answer_inclusion_and_each_owner_can_close_independently(self):
         landing = Writer(TIP, DESCRIPTOR, (Inclusion(REV, "accepted", MERGE, BASE, MERGE, DESCRIPTOR),))
         events = [status(3), status(4, "r", "reviewed")]

@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T17:17:04.365Z",
-  "ended": "2026-12-25T17:31:56.235Z",
-  "duration_seconds": 87292,
+  "ended": "2026-12-25T18:10:22.883Z",
+  "duration_seconds": 89599,
   "stats": {
-    "turns": 16,
-    "api_calls": 834,
-    "tool_calls": 1918,
+    "turns": 17,
+    "api_calls": 849,
+    "tool_calls": 1946,
     "tool_errors": 15,
     "compactions": 1,
-    "peak_context_tokens": 424972,
+    "peak_context_tokens": 455888,
     "usage": {
-      "input_tokens": 845322,
-      "output_tokens": 263878,
-      "cache_read_input_tokens": 222058087,
+      "input_tokens": 876009,
+      "output_tokens": 269063,
+      "cache_read_input_tokens": 228693137,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 1096,
-    "exec": 722,
+    "Bash": 1109,
+    "exec": 737,
     "sleep": 62,
     "wait": 28,
     "send_message_to_user_async": 8,
@@ -55,24 +55,24 @@
     {
       "index": 1,
       "started": "2026-12-25T01:53:04.025Z",
-      "ended": "2026-12-25T17:31:56.235Z",
-      "turns": 8,
-      "api_calls": 457,
+      "ended": "2026-12-25T18:10:22.883Z",
+      "turns": 9,
+      "api_calls": 472,
       "usage": {
-        "input_tokens": 416505,
-        "output_tokens": 132601,
-        "cache_read_input_tokens": 114326696,
+        "input_tokens": 447192,
+        "output_tokens": 137786,
+        "cache_read_input_tokens": 120961746,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 424972
+      "peak_context_tokens": 455888
     }
   ],
   "log": {
-    "sha256": "e6556b5777472c31d24ccd09ea3417586f3ccaaf9a15eb19a6fb95cde8ba8508",
-    "bytes": 7704427,
-    "lines": 6828,
+    "sha256": "d34097c0f093559ec0ce95bb9a69d33a936f23a6ffd18de36016641ab32066a6",
+    "bytes": 7956869,
+    "lines": 6954,
     "gzip_bytes": null,
-    "cutId": "eea7abaf5f8a651c760d6423eea3069893c6dde3cfaa6563476d483e23f513db",
+    "cutId": "551d467803940164aafe82d1016831ceb503de8e7419b8a54cf4940cf436d0aa",
     "generation": 1,
     "stream": "01a2a90c-8470-7a90-bf95-8dc5b2a3afe2"
   },
@@ -181,6 +181,14 @@
       "summary": "Job results · 1 passed",
       "body": "Outputs applied for 1 of the 1 job(s). 20261225-173210-read-the-second-loop-comparison-as-text-b471af42f4f4: passed: 1 passed step(s) in 1.4s, peak 93.1 MiB (estimated 1m00s, 2.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
       "log_sha256": "e6556b5777472c31d24ccd09ea3417586f3ccaaf9a15eb19a6fb95cde8ba8508"
+    },
+    {
+      "change_id": "lsnnslzswtrrwlyxmxlqrtnpnnkzkyww",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep a no-change handoff separate from an earlier landing",
+      "body": "An earlier round can have landed the new assignment’s exact base. Treat an empty range as no-change even when another handoff supplies a receipt for the same object. Preserve review of the scope and do not request cleanup. The affected quick run passed 186 targets and 193 saved replays, including a reduced capture of the regression.",
+      "log_sha256": "d34097c0f093559ec0ce95bb9a69d33a936f23a6ffd18de36016641ab32066a6"
     }
   ],
   "logs": {
@@ -289,6 +297,15 @@
       "lines": 6828,
       "gzip_bytes": null,
       "cutId": "eea7abaf5f8a651c760d6423eea3069893c6dde3cfaa6563476d483e23f513db",
+      "stream": "01a2a90c-8470-7a90-bf95-8dc5b2a3afe2",
+      "generation": 1
+    },
+    "d34097c0f093559ec0ce95bb9a69d33a936f23a6ffd18de36016641ab32066a6": {
+      "url": null,
+      "bytes": 7956869,
+      "lines": 6954,
+      "gzip_bytes": null,
+      "cutId": "551d467803940164aafe82d1016831ceb503de8e7419b8a54cf4940cf436d0aa",
       "stream": "01a2a90c-8470-7a90-bf95-8dc5b2a3afe2",
       "generation": 1
     }

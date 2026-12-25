@@ -25,6 +25,8 @@ Read **Needs you** as a suggestion to verify. A declared stop followed by severa
 
 **Working** shows the latest reported work. A review matches only an observed worker handoff with the same phase, full base and revision, from the current assignments. Resuming work retires the old handoff. Listed reviewers may be only part of the required set. **Ready to land** stays unestablished. Verify verdicts, series checks, current preview, holds and user authorization through the existing [handoff procedure](#review-and-handoff).
 
+When a handoff reports its base as its head, the desk shows `no-change`. Review can continue on that scope. Even if an earlier round landed the base, this handoff supplies no new candidate to verify or clean up.
+
 **Coming up** names the next check and owner. A direct acceptance can admit a merge commit. A satisfied request found the revision already included. Indirect inclusion has ancestry evidence without a direct receipt. Each owner's close is separate. A closed roster cannot prove a landing. **Watcher questions** need the owning queue, outside this view.
 
 Use `--full` for reasons, expiry, event IDs and history. In `--json`, compare two saved answers offline.

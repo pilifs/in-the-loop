@@ -11,7 +11,7 @@ import re
 
 from factory.base.refs import OID, key
 
-POLICY = "pairs-desk/1"
+POLICY = "pairs-desk/2"
 INCLUDED = ("accepted", "satisfied", "indirect")
 
 
@@ -92,7 +92,7 @@ def progress(events):
 def candidates(events):
     last = progress(events)
     return sorted({p.revision for e in events if e.kind == "PairAssigned" and e.role == "worker"
-                   and (p := last.get(e.id)) and p.state == "handoff" and p.revision})
+                   and (p := last.get(e.id)) and p.state == "handoff" and p.revision and p.revision != p.base})
 
 
 def timeline(e):
@@ -250,7 +250,11 @@ def describe(journal, writer, events, bindings, results):
     report = worker and worker["progress"]
     incoming = report.get("revision") if report and report["state"] == "handoff" else None
     integration = results.get(incoming, Inclusion(incoming or "", "unknown" if incoming else "unreported"))
-    if writer.problem and incoming:
+    # Report scope belongs to the assignment. Another round can legitimately
+    # have an admission for this same object while this one has no delta.
+    if incoming and incoming == report.get("base"):
+        integration = Inclusion(incoming, "no-change")
+    elif writer.problem and incoming:
         integration = Inclusion(incoming, "unknown")
     included = integration.state in INCLUDED
     closed = all(p["cleanup"] == "closed" for p in people)
@@ -298,8 +302,9 @@ def describe(journal, writer, events, bindings, results):
             if review["state"] == "unknown":
                 suggest(worker, "roster", [report["id"]])
             elif review["state"] == "observed-match":
-                suggest(worker, "verify", [report["id"], *(p["progress"]["id"] for p in people
-                                                           if p["assignment"] in review["matches"])])
+                if integration.state != "no-change":
+                    suggest(worker, "verify", [report["id"], *(p["progress"]["id"] for p in people
+                                                               if p["assignment"] in review["matches"])])
             else:
                 for p in people:
                     if p["active"] and p["role"] == "reviewer" and p["assignment"] not in review["matches"]:
