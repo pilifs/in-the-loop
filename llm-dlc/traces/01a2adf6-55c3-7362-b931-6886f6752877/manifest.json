@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-25T16:08:52.431Z",
-  "ended": "2026-12-25T19:38:18.982Z",
-  "duration_seconds": 12567,
+  "ended": "2026-12-25T19:41:03.759Z",
+  "duration_seconds": 12731,
   "stats": {
     "turns": 8,
-    "api_calls": 1070,
-    "tool_calls": 2031,
-    "tool_errors": 32,
+    "api_calls": 1087,
+    "tool_calls": 2059,
+    "tool_errors": 33,
     "compactions": 4,
     "peak_context_tokens": 427992,
     "usage": {
-      "input_tokens": 1858198,
-      "output_tokens": 309385,
-      "cache_read_input_tokens": 280781192,
+      "input_tokens": 1869085,
+      "output_tokens": 313336,
+      "cache_read_input_tokens": 285172149,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1059,
-    "Bash": 936,
+    "exec": 1076,
+    "Bash": 947,
     "apply_patch": 36
   },
   "files_touched": [
@@ -117,24 +117,24 @@
     {
       "index": 4,
       "started": "2026-12-25T19:11:08.723Z",
-      "ended": "2026-12-25T19:38:18.982Z",
+      "ended": "2026-12-25T19:41:03.759Z",
       "turns": 2,
-      "api_calls": 109,
+      "api_calls": 126,
       "usage": {
-        "input_tokens": 243847,
-        "output_tokens": 26654,
-        "cache_read_input_tokens": 18663750,
+        "input_tokens": 254734,
+        "output_tokens": 30605,
+        "cache_read_input_tokens": 23054707,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 252179
+      "peak_context_tokens": 262800
     }
   ],
   "log": {
-    "sha256": "016be6e01262eea238ea1a45ba4cf0f35ce62e6e36bd0fe7e6813f5d46f91784",
-    "bytes": 14958897,
-    "lines": 8605,
+    "sha256": "f0466a5fce6af053bf17ffccd32e363fb8ec4ae8fba4d2379af4efd4587a22e1",
+    "bytes": 15059463,
+    "lines": 8746,
     "gzip_bytes": null,
-    "cutId": "c535d8e4d8bb2d3834bcdeed3ce7947cfab8a8887a1cea9da303a0e9b173950f",
+    "cutId": "10cf4ecea4921ca73514d547bdbe4732f49a7fc9434686e7dcda904f3f177621",
     "generation": 1,
     "stream": "01a2adf6-55c3-7362-b931-6886f6752877"
   },
@@ -515,6 +515,14 @@
       "summary": "Narrow boxed floating values through the JVM conversion",
       "body": "The interpreter converted boxed doubles and floats to long before narrowing to int, byte or short. This lost saturation at the int limits. Use the existing bytecode conversions, matching the proof-01 fix in e7aad024b7 without taking in the unlanded line.\n\nThe JVM control covers both signs of 2^32, the int limit, a fraction, NaN and infinity on JDK 21 and 25. It failed in the original interpreter. Both replay tests, inventory lint, 27 quick checks and 70 saved replays passed.",
       "log_sha256": "016be6e01262eea238ea1a45ba4cf0f35ce62e6e36bd0fe7e6813f5d46f91784"
+    },
+    {
+      "change_id": "yrkspqrrmusmlqyrorqwqpklsywyrvwp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Call equals on the query when replaying list searches",
+      "body": "Use the query as receiver in contains, indexOf, lastIndexOf, containsAll and removal. Walk backwards for lastIndexOf and retain the immutable list identity rules. Read the live elements after callbacks, preserve replacements on removal and refuse a structural change during a search.\n\nThe old interpreter missed the JVM answers for an asymmetric query, a callback replacing a later element and a structural mutation. The Java controls passed on JDK 21 and 25. All three targeted replay tests, inventory lint, 27 quick checks and 70 saved replays passed.",
+      "log_sha256": "f0466a5fce6af053bf17ffccd32e363fb8ec4ae8fba4d2379af4efd4587a22e1"
     }
   ],
   "logs": {
@@ -938,6 +946,15 @@
       "lines": 8605,
       "gzip_bytes": null,
       "cutId": "c535d8e4d8bb2d3834bcdeed3ce7947cfab8a8887a1cea9da303a0e9b173950f",
+      "stream": "01a2adf6-55c3-7362-b931-6886f6752877",
+      "generation": 1
+    },
+    "f0466a5fce6af053bf17ffccd32e363fb8ec4ae8fba4d2379af4efd4587a22e1": {
+      "url": null,
+      "bytes": 15059463,
+      "lines": 8746,
+      "gzip_bytes": null,
+      "cutId": "10cf4ecea4921ca73514d547bdbe4732f49a7fc9434686e7dcda904f3f177621",
       "stream": "01a2adf6-55c3-7362-b931-6886f6752877",
       "generation": 1
     }

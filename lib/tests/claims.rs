@@ -2276,3 +2276,17 @@ fn replay_preserves_the_values_observed_by_java() {
         assert_eq!(result, Ok(Some(Value::Int(1))), "{method}");
     }
 }
+
+#[test]
+fn list_search_replays_the_queries_in_jvm_order() {
+    jvmcontract::tool_tier!();
+    use jvmcontract::interp::{Fault, Machine, Value};
+    let Some(c) = classes() else { return };
+    assert!(Command::new("java").arg("-cp").arg(c).arg("claims.ListSearch").status().unwrap().success());
+    let cp = jvmcontract::witness::classpath([c]).unwrap();
+    let interpret = |method| Machine::new(&cp).call_static("claims/ListSearch", method, "()Z", vec![]);
+    for method in ["search", "changed"] {
+        assert_eq!(interpret(method), Ok(Some(Value::Int(1))), "{method}");
+    }
+    assert!(matches!(interpret("structural"), Err(Fault::Unsupported(why)) if why.contains("structural change")));
+}

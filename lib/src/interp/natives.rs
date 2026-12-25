@@ -1719,33 +1719,39 @@ fn array_sublist(m: &mut Machine, root: Ref, parent: Option<Ref>, offset: usize,
     Ok(Value::Ref(m.alloc_native(Native::ArrayListSubList { root, parent, offset: offset + from as usize, length: (to - from) as usize, expected_mod_count })))
 }
 
+/// The query receives equals, even for a null element or the same reference.
+/// ListN alone short-circuits identity. A callback may replace a later element.
+fn list_index(m: &mut Machine, r: Ref, query: Value, reverse: bool) -> Exec<i32> {
+    let kind = m.immutable_list_kind(r);
+    if kind.is_some() && query == Value::Null { return Err(m.npe()); }
+    let version = m.array_list_mod_count.get(&r).copied();
+    let Object::Native(Native::List { elements, .. }) = m.heap.get(r) else { return unsupported("list search without storage") };
+    let len = elements.len();
+    for step in 0..len {
+        let i = if reverse { len - 1 - step } else { step };
+        let Object::Native(Native::List { elements, .. }) = m.heap.get(r) else { return unsupported("list search lost storage") };
+        let element = elements[i];
+        let same = if query == Value::Null {
+            element == Value::Null
+        } else if matches!(kind, Some(crate::interp::ImmutableList::ListN)) && query == element {
+            true
+        } else {
+            m.call_virtual(query, "java/lang/Object", "equals", "(Ljava/lang/Object;)Z", vec![element])?
+                .expect("equals returns boolean").as_int() != 0
+        };
+        if m.array_list_mod_count.get(&r).copied() != version
+            || !matches!(m.heap.get(r), Object::Native(Native::List { elements, .. }) if elements.len() == len) {
+            return unsupported("structural change during a list search");
+        }
+        if same { return Ok(i as i32); }
+    }
+    Ok(-1)
+}
+
 fn list_method(m: &mut Machine, r: Ref, mut elements: Vec<Value>, mutable: bool, name: &str, descriptor: &str, args: &[Value]) -> Exec<Option<Value>> {
     let len = elements.len();
     let made = m.immutable_list_kind(r);
     let out_of_bounds = |m: &mut Machine, i: i32| m.throw("java/lang/IndexOutOfBoundsException", Some(&index_message(i.into(), len)));
-    // A list List.of or copyOf made holds no null, and its searches refuse one, as the JDK's do.
-    if made.is_some() && matches!(name, "contains" | "indexOf" | "lastIndexOf") && args.first() == Some(&Value::Null) {
-        return Err(m.npe());
-    }
-    if let Some(kind) = made {
-        if matches!(name, "contains" | "indexOf" | "lastIndexOf") {
-            let query = args[0];
-            let mut found = -1;
-            for step in 0..len {
-                let i = if name == "lastIndexOf" { len - 1 - step } else { step };
-                // ListN uses Objects.equals(query, element). List12 calls query.equals
-                // even on the identical reference, so an observable override still runs.
-                let same = if matches!(kind, crate::interp::ImmutableList::ListN) && query == elements[i] {
-                    true
-                } else {
-                    m.call_virtual(query, "java/lang/Object", "equals", "(Ljava/lang/Object;)Z", vec![elements[i]])?
-                        .expect("equals returns boolean").as_int() != 0
-                };
-                if same { found = i as i32; break; }
-            }
-            return Ok(Some(if name == "contains" { Value::bool(found >= 0) } else { Value::Int(found) }));
-        }
-    }
     let write = |m: &mut Machine| -> Exec<()> {
         if !mutable {
             return Err(immutable(m));
@@ -1779,25 +1785,15 @@ fn list_method(m: &mut Machine, r: Ref, mut elements: Vec<Value>, mutable: bool,
             }
             Some(if name == "getFirst" { elements[0] } else { elements[len - 1] })
         }
-        ("contains", _) => Some(Value::bool(contains(m, &elements, args[0])?)),
+        ("contains", _) => Some(Value::bool(list_index(m, r, args[0], false)? >= 0)),
+        ("indexOf" | "lastIndexOf", _) => Some(Value::Int(list_index(m, r, args[0], name == "lastIndexOf")?)),
         ("containsAll", _) => {
-            let others = members(m, args[0])?;
-            for o in others {
-                if !contains(m, &elements, o)? {
-                    return Ok(Some(Value::Int(0)));
-                }
+            let it = m.call_virtual(args[0], "java/util/Collection", "iterator", "()Ljava/util/Iterator;", vec![])?.expect("iterator");
+            while m.call_virtual(it, "java/util/Iterator", "hasNext", "()Z", vec![])?.expect("boolean").as_int() != 0 {
+                let query = m.call_virtual(it, "java/util/Iterator", "next", "()Ljava/lang/Object;", vec![])?.expect("element");
+                if list_index(m, r, query, false)? < 0 { return Ok(Some(Value::Int(0))); }
             }
             Some(Value::Int(1))
-        }
-        ("indexOf", _) => Some(Value::Int(index_of(m, &elements, args[0])?)),
-        ("lastIndexOf", _) => {
-            let mut result = -1;
-            for (i, e) in elements.iter().enumerate() {
-                if equals(m, *e, args[0])? {
-                    result = i as i32;
-                }
-            }
-            Some(Value::Int(result))
         }
         ("iterator", _) => {
             let iterator = match m.array_list_mod_count.get(&r) {
@@ -1915,11 +1911,13 @@ fn list_method(m: &mut Machine, r: Ref, mut elements: Vec<Value>, mutable: bool,
         }
         ("remove", "(Ljava/lang/Object;)Z") => {
             write(m)?;
-            let i = index_of(m, &elements, args[0])?;
+            let i = list_index(m, r, args[0], false)?;
             if i >= 0 {
+                // Keep replacements made by the search callback.
+                let Object::Native(Native::List { elements, .. }) = m.heap.get_mut(r) else { return unsupported("list removal lost storage") };
                 elements.remove(i as usize);
+                if let Some(count) = m.array_list_mod_count.get_mut(&r) { *count = count.wrapping_add(1); }
             }
-            store(m, elements, i >= 0);
             Some(Value::bool(i >= 0))
         }
         ("clear", _) => {
