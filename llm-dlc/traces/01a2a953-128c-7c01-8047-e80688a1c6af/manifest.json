@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T18:33:55.359Z",
-  "ended": "2026-12-25T14:13:37.882Z",
-  "duration_seconds": 70783,
+  "ended": "2026-12-25T14:54:39.757Z",
+  "duration_seconds": 73244,
   "stats": {
-    "turns": 15,
-    "api_calls": 780,
-    "tool_calls": 1476,
-    "tool_errors": 34,
+    "turns": 16,
+    "api_calls": 888,
+    "tool_calls": 1710,
+    "tool_errors": 35,
     "compactions": 1,
     "peak_context_tokens": 550633,
     "usage": {
-      "input_tokens": 1588026,
-      "output_tokens": 301750,
-      "cache_read_input_tokens": 214309060,
+      "input_tokens": 1711044,
+      "output_tokens": 349344,
+      "cache_read_input_tokens": 265832701,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 762,
-    "Bash": 636,
-    "apply_patch": 76,
+    "exec": 869,
+    "Bash": 747,
+    "apply_patch": 92,
     "request_user_input_async": 1,
     "send_message_to_user_async": 1
   },
@@ -50,13 +50,18 @@
     "~/code/in-the-loop-opencode-pi/factory/clients/opencode_client.py",
     "~/code/in-the-loop-opencode-pi/factory/clients/opencode_messages.py",
     "~/code/in-the-loop-opencode-pi/factory/clients/pi_client.py",
+    "~/code/in-the-loop-opencode-pi/factory/clients/transcript_rows.py",
     "~/code/in-the-loop-opencode-pi/factory/clients/trial_transport.py",
     "~/code/in-the-loop-opencode-pi/factory/harness_fixture.py",
     "~/code/in-the-loop-opencode-pi/factory/harness_trial.py",
+    "~/code/in-the-loop-opencode-pi/factory/older/sync_commands/writer.py",
     "~/code/in-the-loop-opencode-pi/itl/changes/2026/12/offline-skill-visibility-8d3ed008fff55df8.md",
     "~/code/in-the-loop-opencode-pi/llm-dlc/factory-events.md",
+    "~/code/in-the-loop-opencode-pi/llm-dlc/specification.md",
+    "~/code/in-the-loop-opencode-pi/llm-dlc/tools/capture_store.py",
     "~/code/in-the-loop-opencode-pi/llm-dlc/tools/client_events.py",
     "~/code/in-the-loop-opencode-pi/llm-dlc/tools/opencode_transcript.py",
+    "~/code/in-the-loop-opencode-pi/llm-dlc/tools/pi_transcript.py",
     "~/code/in-the-loop-opencode-pi/llm-dlc/tools/test_client_continuity.py",
     "~/code/in-the-loop-opencode-pi/llm-dlc/tools/test_harness_trial.py",
     "~/code/in-the-loop-opencode-pi/llm-dlc/tools/test_managed_worker.py",
@@ -81,24 +86,24 @@
     {
       "index": 1,
       "started": "2026-12-24T22:01:07.025Z",
-      "ended": "2026-12-25T14:13:37.882Z",
-      "turns": 6,
-      "api_calls": 288,
+      "ended": "2026-12-25T14:54:39.757Z",
+      "turns": 7,
+      "api_calls": 396,
       "usage": {
-        "input_tokens": 781905,
-        "output_tokens": 125160,
-        "cache_read_input_tokens": 69423462,
+        "input_tokens": 904923,
+        "output_tokens": 172754,
+        "cache_read_input_tokens": 120947103,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 402777
+      "peak_context_tokens": 527532
     }
   ],
   "log": {
-    "sha256": "598e84654b017f876b8f7ec86677e86655aa963cf4aad32dc08a7ed27a717080",
-    "bytes": 9857162,
-    "lines": 6496,
+    "sha256": "6fb98ad8cd475fdc1fff062b0c7ac1f973f42386ee7389c0dd32db7b0da16191",
+    "bytes": 11334946,
+    "lines": 7400,
     "gzip_bytes": null,
-    "cutId": "baf6ba88f6fca8ab0648f78e003d644e2068537a875c75937e1c9750752a65e0",
+    "cutId": "df64a5f96b233c6e3c789c408fdef19c4fcc26522d65c900306600e22cbf9f30",
     "generation": 1,
     "stream": "01a2a953-128c-7c01-8047-e80688a1c6af"
   },
@@ -327,6 +332,14 @@
       "summary": "Job results · 5 passed",
       "body": "Outputs applied for 5 of the 5 job(s). 20261225-130102-proof-01-checked-a5-leaps-189ebcea: passed: 2 passed step(s) in 58.9s, peak 111.9 MiB (estimated 11m00s, 4.0 GiB); 54 output file(s) changed Applied 54 output(s). 20261225-130102-proof-01-checked-random-arrays-cd7ca8a1: passed: 1 passed step(s) in 3m50s, peak 383.9 MiB (estimated 10m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261225-130102-proof-01-checked-random-collections-d1bf1862: passed: 1 passed step(s) in 2m47s, peak 260.3 MiB (estimated 15m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261225-130102-proof-01-checked-random-wide-76044744: passed: 1 passed step(s) in 3m29s, peak 848.0 MiB (estimated 6m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261225-133831-proof-01-months-a5-months-d7edfb8c: passed: 1 passed step(s) in 24m09s, peak 182.7 MiB (estimated 25m00s, 4.0 GiB); 13 output file(s) changed Applied 13 output(s). Collected by the shared verification keeper.",
       "log_sha256": "598e84654b017f876b8f7ec86677e86655aa963cf4aad32dc08a7ed27a717080"
+    },
+    {
+      "change_id": "qzqykkrtwvtqlwlqousszsxmnutuuppy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "proof-01-checked random-pairs-numbers · 1 job passed",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261225-130102-proof-01-checked-random-pairs-numbers-2f536c00: passed: 1 passed step(s) in 26m52s, peak 704.4 MiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
+      "log_sha256": "6fb98ad8cd475fdc1fff062b0c7ac1f973f42386ee7389c0dd32db7b0da16191"
     }
   ],
   "logs": {
@@ -543,6 +556,15 @@
       "lines": 6496,
       "gzip_bytes": null,
       "cutId": "baf6ba88f6fca8ab0648f78e003d644e2068537a875c75937e1c9750752a65e0",
+      "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
+      "generation": 1
+    },
+    "6fb98ad8cd475fdc1fff062b0c7ac1f973f42386ee7389c0dd32db7b0da16191": {
+      "url": null,
+      "bytes": 11334946,
+      "lines": 7400,
+      "gzip_bytes": null,
+      "cutId": "df64a5f96b233c6e3c789c408fdef19c4fcc26522d65c900306600e22cbf9f30",
       "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
       "generation": 1
     }
