@@ -343,6 +343,24 @@ mod tests {
     }
 
     #[test]
+    fn pi_preparation_belongs_to_the_next_prompt_and_repeated_messages_stay_bounded() {
+        let header = r#"{"type":"session","version":3,"id":"private-id"}"#;
+        let prep = r#"{"type":"compaction_start","reason":"threshold"}
+{"type":"compaction_end","result":{"usage":{"input":9,"output":1}}}
+{"type":"entry_appended","entry":{"type":"usage","usage":{"input":4,"output":1}}}"#;
+        let run = r#"{"type":"agent_start"}
+{"type":"message_end","message":{"role":"assistant","stopReason":"stop","usage":{"input":10,"output":1}}}
+{"type":"agent_end","willRetry":false}
+{"type":"agent_settled","aborted":false}"#;
+        let rows = parse(Format::Pi, &format!("{header}\n{prep}\n{run}\n{prep}\n{prep}\n{run}")).unwrap();
+        let parts = &rows[0].data["turns"];
+        assert_eq!(parts[0]["usage"]["input_tokens"], 23);
+        assert_eq!(parts[1]["usage"]["input_tokens"], 36);
+        let large = format!(r#"{{"type":"agent_end","messages":["{}"]}}"#, "x".repeat(2 * 1024 * 1024));
+        assert!(parse(Format::Pi, &format!("{header}\n{{\"type\":\"agent_start\"}}\n{large}")).is_err());
+    }
+
+    #[test]
     fn pi_uses_final_messages_once_across_retry_and_compaction() {
         let rows = r#"{"type":"session","version":3,"id":"private-session"}
 {"type":"agent_start"}

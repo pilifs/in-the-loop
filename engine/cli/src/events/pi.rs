@@ -10,6 +10,7 @@ pub(super) const IMPORT: &str = "pi-stream";
 #[derive(Default)]
 pub(super) struct Parser {
     session: Option<String>,
+    started: bool,
     user: bool,
     prompt_open: bool,
     attempt: bool,
@@ -61,14 +62,15 @@ impl Parser {
         match kind {
             "agent_start" if !self.attempt => {
                 self.attempt = true;
-                if self.turns.active() {
+                if self.turns.active() && self.started {
                     // A retry or follow-up within one settlement needs a
                     // fresh turn_start before it can accept another user.
                     self.user = true;
                     self.close_step()?;
-                } else {
+                } else if !self.turns.active() {
                     self.turns.begin(line)?;
                 }
+                self.started = true;
                 self.last = None;
                 self.assistant = false;
                 self.tools.clear();
@@ -132,19 +134,20 @@ impl Parser {
                 }
                 if row["willRetry"] == true { self.last = None; }
             }
-            "agent_settled" => {
+            "agent_settled" if self.started => {
                 let status = if row["aborted"].as_bool()? { "cancelled" } else { self.last.unwrap_or("unknown") };
                 self.close_step()?;
                 self.turns.end(line, status)?;
+                self.started = false;
                 self.attempt = false;
                 self.user = false;
                 self.prompt_open = false;
                 return Some(Update::TurnEnd);
             }
             "compaction_end" => {
-                if row["result"].is_object() { self.turns.usage()?.pi(&row["result"]["usage"])?; }
+                if row["result"].is_object() { self.turns.between(line)?.pi(&row["result"]["usage"])?; }
             }
-            "entry_appended" if row["entry"]["type"] == "usage" => self.turns.usage()?.pi(&row["entry"]["usage"])?,
+            "entry_appended" if row["entry"]["type"] == "usage" => self.turns.between(line)?.pi(&row["entry"]["usage"])?,
             "message_start" | "message_end" if matches!(message["role"].as_str(), Some("custom" | "system")) => {}
             "auto_retry_end" if row["success"] == false => self.last = Some("failed"),
             "message_update" | "tool_execution_update" if self.attempt => {}

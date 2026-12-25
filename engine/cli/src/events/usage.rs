@@ -124,6 +124,13 @@ impl Turns {
         Some(&mut self.0.last_mut()?.usage)
     }
 
+    /// Work between two prompts, such as compacting a resumed conversation before its next request.
+    pub fn between(&mut self, line: usize) -> Option<&mut Usage> {
+        // A settled prompt cannot receive charges for preparing its successor.
+        if !self.active() { self.begin(line)?; }
+        self.usage()
+    }
+
     pub fn end(&mut self, line: usize, outcome: &'static str) -> Option<()> {
         if !self.active() { return None; }
         let t = self.0.last_mut()?;

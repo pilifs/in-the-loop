@@ -654,7 +654,10 @@ can include several prompts and manual compactions.
 * Pi 1.11 `--mode json` starts with one v3 session header. Each settlement
   ends a logical prompt. Model turns and automatic retries stay together.
   A final assistant error still counts as failure when the agent settles.
-  A missing settlement leaves the outcome unknown. RPC and saved session
+  A compaction before a prompt counts toward that prompt. A missing
+  settlement leaves the outcome unknown. A long `agent_end` that repeats
+  the messages can exceed the 2 MiB line limit even when every individual
+  message fits. The importer refuses that stream. RPC and saved session
   trees have different boundaries and are refused here.
 
 The existing stream limits apply. Native IDs, arguments, outputs, diagnostic
