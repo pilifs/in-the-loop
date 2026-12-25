@@ -157,8 +157,10 @@ def difference(old, new, at=""):
         gone, came = _beyond(before, after), _beyond(after, before)
         if len(gone) == len(came) == 1:
             return difference(old[gone[0]], new[came[0]], f"{at}[{gone[0]}]")
-        return [f"{at}: - {_short(old[i])}" for i in gone] + [f"{at}: + {_short(new[i])}" for i in came] or [f"{at}: another order"]
-    return [f"{at}: {_short(old)} → {_short(new)}".lstrip(": ")]
+        gone, came = _apart([old[i] for i in gone], [new[i] for i in came])
+        return [f"{at}: - {x}" for x in gone] + [f"{at}: + {x}" for x in came] or [f"{at}: another order"]
+    (before,), (after,) = _apart([old], [new])
+    return [f"{at}: {before} → {after}".lstrip(": ")]
 
 
 def _beyond(some, other):
@@ -170,6 +172,12 @@ def _beyond(some, other):
         else:
             places.append(place)
     return places
+
+
+def _apart(old, new):
+    """The values of both sides as short texts. Where both would show the same one, a string gets its quotes: "1" is not 1."""
+    both = {*map(_short, old)} & {*map(_short, new)}
+    return [[_short(json.dumps(x, ensure_ascii=False)) if _short(x) in both else _short(x) for x in some] for some in (old, new)]
 
 
 def _short(value):

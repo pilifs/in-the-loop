@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2026-12-25T23:18:58.773Z",
-  "duration_seconds": 228132,
+  "ended": "2026-12-25T23:21:16.954Z",
+  "duration_seconds": 228271,
   "stats": {
     "turns": 81,
-    "api_calls": 1436,
-    "tool_calls": 1950,
+    "api_calls": 1441,
+    "tool_calls": 1956,
     "tool_errors": 30,
     "compactions": 14,
     "peak_context_tokens": 567004,
     "usage": {
-      "input_tokens": 3024,
-      "output_tokens": 2240240,
-      "cache_read_input_tokens": 464215025,
-      "cache_creation_input_tokens": 7883467
+      "input_tokens": 3034,
+      "output_tokens": 2249085,
+      "cache_read_input_tokens": 465069794,
+      "cache_creation_input_tokens": 7902206
     }
   },
   "tools": {
-    "Bash": 1908,
+    "Bash": 1914,
     "TaskStop": 14,
     "ToolSearch": 10,
     "Read": 4,
@@ -245,24 +245,24 @@
     {
       "index": 14,
       "started": "2026-12-25T23:14:27.101Z",
-      "ended": "2026-12-25T23:18:58.773Z",
+      "ended": "2026-12-25T23:21:16.954Z",
       "turns": 0,
-      "api_calls": 7,
+      "api_calls": 12,
       "usage": {
-        "input_tokens": 14,
-        "output_tokens": 10477,
-        "cache_read_input_tokens": 925747,
-        "cache_creation_input_tokens": 140964
+        "input_tokens": 24,
+        "output_tokens": 19322,
+        "cache_read_input_tokens": 1780516,
+        "cache_creation_input_tokens": 159703
       },
-      "peak_context_tokens": 162515
+      "peak_context_tokens": 181254
     }
   ],
   "log": {
-    "sha256": "7e94cf9f32a38288247b3c3f3145039a8ef2fd7e339eb10f836821f23ad14505",
-    "bytes": 16979294,
-    "lines": 15459,
+    "sha256": "46eb48bf8cede5f0968998ec81c4cf8bdfe7ff6f1a134caaa9484def9ce32d25",
+    "bytes": 17036203,
+    "lines": 15506,
     "gzip_bytes": null,
-    "cutId": "303b265fac1187125c8065481feb49f3586578ee2d03f8f064d4ab8c4228886d",
+    "cutId": "5ab02ca3313a6b86b0e79d1be509f42777e6f9f9c334773d9dc29830cb1d0de6",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -1427,6 +1427,14 @@
       "summary": "Show every change of an entry in a replay's list",
       "body": "When a replay gives another answer, it shows the places that differ. In lists it looked each entry up in the other list with Python's 'in', where 1 and true are the same and a repeated entry counts once. So some changes were missing from the explanation. Entries are now matched as the check itself compares them, as often as they occur.\n\nTwo lists of 1,000 entries with nothing in common took two million comparisons. Now each entry is written out once. Whether an answer differs, the accepted answers and their digests are unchanged: 456,252 random pairs of values gave the same verdict before and after.\n\nThe quick tests that this reaches pass, and so do the replays.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "7e94cf9f32a38288247b3c3f3145039a8ef2fd7e339eb10f836821f23ad14505"
+    },
+    {
+      "change_id": "korutmvvztuzsxkxsvlrtxyywsuypxos",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Tell a string from a number in a replay's difference",
+      "body": "A finding of la-r's review. A changed answer from null to the string \"null\" was shown as 'null → null'. Where both sides would show the same text, a string now gets its quotes. All other lines stay as they are, and so does the verdict: 541,859 random pairs of values gave the same one before and after.\n\nThe quick tests that this reaches pass, and so do the replays.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "46eb48bf8cede5f0968998ec81c4cf8bdfe7ff6f1a134caaa9484def9ce32d25"
     }
   ],
   "logs": {
@@ -2597,6 +2605,15 @@
       "lines": 15459,
       "gzip_bytes": null,
       "cutId": "303b265fac1187125c8065481feb49f3586578ee2d03f8f064d4ab8c4228886d",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "46eb48bf8cede5f0968998ec81c4cf8bdfe7ff6f1a134caaa9484def9ce32d25": {
+      "url": null,
+      "bytes": 17036203,
+      "lines": 15506,
+      "gzip_bytes": null,
+      "cutId": "5ab02ca3313a6b86b0e79d1be509f42777e6f9f9c334773d9dc29830cb1d0de6",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }

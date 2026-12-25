@@ -336,7 +336,8 @@ class Replays(unittest.TestCase):
                                ([1, 1, 2], [1, 2, 3], ["rows[1]: 1 → 3"]), ([1, 1], [1], ["rows: - 1"]), ([None], [None, None], ["rows: + null"]),
                                ([0, 5], [False, 5], ["rows[0]: 0 → false"]), ([7, 1], [7, 1.0], ["rows[1]: 1 → 1.0"]), ([None], [0], ["rows[0]: null → 0"]),
                                ([4, {"a": 1, "b": [1, 2]}], [{"b": [1, True], "a": 1}, 4], ["rows[1].b[1]: 2 → true"]),
-                               ([[1], [2], [2]], [[2], [1], [2]], ["rows: another order"]), ([{"a": 1, "b": 2}], [{"b": 2, "a": 1}], []), ([], [], [])):
+                               ([[1], [2], [2]], [[2], [1], [2]], ["rows: another order"]), ([{"a": 1, "b": 2}], [{"b": 2, "a": 1}], []), ([], [], []),
+                               ([None], ["null"], ['rows[0]: null → "null"']), ([1, "a"], ["1", "b"], ["rows: - 1", "rows: - a", 'rows: + "1"', "rows: + b"])):
             with self.subTest(old=old, new=new):
                 self.assertEqual(replay.difference({"rows": old}, {"rows": new}), says)
         for size in (20, 40):  # the work grows with the lists, not with their product
