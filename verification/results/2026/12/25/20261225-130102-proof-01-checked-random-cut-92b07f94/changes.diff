@@ -1,0 +1,643 @@
+--- /dev/null
++++ b/verification/experiments/proof-01-arithmetic/runs/checked/random-cut/summary.json
+@@ -0,0 +1,640 @@
++{
++ "checker": "0b24555ba2ba8251b93ea2f2dfcd4037a4d57f2362b7502858dca1b16494f57f",
++ "settings": {
++  "JVMCONTRACT_CHECK_STEPS": "1",
++  "JVMCONTRACT_JBMC_MEMORY_MB": "8704",
++  "JVMCONTRACT_JAVA_OPTS": "-Xmx5529m"
++ },
++ "java": "JAVA_RUNTIME_VERSION=\"21.0.13+9-LTS\"",
++ "seconds": 5,
++ "unwind": 2,
++ "jobs": 4,
++ "rows": [
++  {
++   "profile": "arrays",
++   "seed": 4101,
++   "methods": 100,
++   "leftOut": 0,
++   "questions": 356,
++   "seconds": 11.9,
++   "answers": {
++    "below its greatest: unverifiable": 4,
++    "below its greatest: violation": 52,
++    "between its ends: unverifiable": 4,
++    "between its ends: verified": 96,
++    "never an absent one: unverifiable": 4,
++    "never an absent one: verified": 96,
++    "never its rarest: unverifiable": 4,
++    "never its rarest: violation": 96
++   },
++   "rules": {
++    "calls_drawn": 268,
++    "common_divisors": 12,
++    "decided past a loop": 78,
++    "inputs_tried": 240,
++    "loops": 94,
++    "quotients": 338,
++    "step_checks": 356
++   },
++   "open": {
++    "The tool's own checker's counterexample fN(a=N, b=N) does not reproduce: the method returns N in the interpreter and the property holds on it. The path to it goes past a loop the tool's own checker co": 12,
++    "The tool's own checker's counterexample fN(a=N, b=N) does not reproduce: the method returns -N in the interpreter and the property holds on it. The path to it goes past a loop the tool's own checker c": 4
++   }
++  },
++  {
++   "profile": "arrays",
++   "seed": 4102,
++   "methods": 100,
++   "leftOut": 0,
++   "questions": 364,
++   "seconds": 17.0,
++   "answers": {
++    "below its greatest: unverifiable": 2,
++    "below its greatest: violation": 62,
++    "between its ends: unverifiable": 8,
++    "between its ends: verified": 92,
++    "never an absent one: unverifiable": 2,
++    "never an absent one: verified": 98,
++    "never its rarest: unverifiable": 3,
++    "never its rarest: violation": 97
++   },
++   "rules": {
++    "calls_drawn": 272,
++    "common_divisors": 7,
++    "decided past a loop": 79,
++    "inputs_tried": 248,
++    "loops": 93,
++    "quotients": 339,
++    "step_checks": 364
++   },
++   "open": {
++    "The tool's own checker's counterexample fN(a=N, b=-N) does not reproduce: the method returns N in the interpreter and the property holds on it. The path to it goes past a loop the tool's own checker c": 5,
++    "The tool's own checker's counterexample fN(a=N, b=N) does not reproduce: the method returns N in the interpreter and the property holds on it. The path to it goes past a loop the tool's own checker co": 5,
++    "The tool's own checker's counterexample fN(a=N, b=-N) does not reproduce: the method returns -N in the interpreter and the property holds on it. The path to it goes past a loop the tool's own checker ": 3,
++    "the engine did not finish within the time limit": 1,
++    "The tool's own checker's counterexample fN(a=N, b=N) does not reproduce: the method returns -N in the interpreter and the property holds on it. The path to it goes past a loop the tool's own checker c": 1
++   }
++  },
++  {
++   "profile": "arrays",
++   "seed": 4103,
++   "methods": 100,
++   "leftOut": 0,
++   "questions": 364,
++   "seconds": 8.9,
++   "answers": {
++    "below its greatest: unverifiable": 3,
++    "below its greatest: violation": 61,
++    "between its ends: unverifiable": 3,
++    "between its ends: verified": 97,
++    "never an absent one: unverifiable": 2,
++    "never an absent one: verified": 98,
++    "never its rarest: unverifiable": 4,
++    "never its rarest: violation": 96
++   },
++   "rules": {
++    "calls_drawn": 277,
++    "common_divisors": 13,
++    "cycles": 6,
++    "decided past a loop": 58,
++    "inputs_tried": 247,
++    "loops": 70,
++    "quotients": 354,
++    "step_checks": 364
++   },
++   "open": {
++    "The tool's own checker's counterexample fN(a=N, b=N) does not reproduce: the method returns -N in the interpreter and the property holds on it. The path to it goes past a loop the tool's own checker c": 4,
++    "The tool's own checker's counterexample fN(a=N, b=-N) does not reproduce: the method returns N in the interpreter and the property holds on it. The path to it goes past a loop the tool's own checker c": 4,
++    "The tool's own checker's counterexample fN(a=-N, b=N) does not reproduce: the method returns -N in the interpreter and the property holds on it. The path to it goes past a loop the tool's own checker ": 3,
++    "The tool's own checker's counterexample fN(a=N, b=N) does not reproduce: the method returns N in the interpreter and the property holds on it. The path to it goes past a loop the tool's own checker co": 1
++   }
++  },
++  {
++   "profile": "library",
++   "seed": 4101,
++   "methods": 100,
++   "leftOut": 0,
++   "questions": 376,
++   "seconds": 10.0,
++   "answers": {
++    "below its greatest: unverifiable": 3,
++    "below its greatest: violation": 73,
++    "between its ends: unverifiable": 4,
++    "between its ends: verified": 96,
++    "never an absent one: unverifiable": 2,
++    "never an absent one: verified": 98,
++    "never its rarest: unverifiable": 2,
++    "never its rarest: violation": 98
++   },
++   "rules": {
++    "calls_drawn": 221,
++    "common_divisors": 32,
++    "cycles": 3,
++    "decided past a loop": 13,
++    "inputs_tried": 233,
++    "loops": 24,
++    "quotients": 199,
++    "read_backs_proved": 4,
++    "step_checks": 376
++   },
++   "open": {
++    "The tool's own checker's counterexample fN(a=N, b=N) does not reproduce: the method returns N in the interpreter and the property holds on it. The path to it goes past a loop the tool's own checker co": 5,
++    "The tool's own checker's counterexample fN(a=N, b=-N) does not reproduce: the method returns -N in the interpreter and the property holds on it. The path to it goes past a loop the tool's own checker ": 4,
++    "The tool's own checker's counterexample fN(a=N, b=N) does not reproduce: the method returns -N in the interpreter and the property holds on it. The path to it goes past a loop the tool's own checker c": 2
++   }
++  },
++  {
++   "profile": "library",
++   "seed": 4102,
++   "methods": 100,
++   "leftOut": 0,
++   "questions": 372,
++   "seconds": 9.1,
++   "answers": {
++    "below its greatest: unverifiable": 2,
++    "below its greatest: violation": 70,
++    "between its ends: unverifiable": 3,
++    "between its ends: verified": 97,
++    "never an absent one: unverifiable": 3,
++    "never an absent one: verified": 97,
++    "never its rarest: unverifiable": 2,
++    "never its rarest: violation": 98
++   },
++   "rules": {
++    "calls_drawn": 229,
++    "common_divisors": 27,
++    "cycles": 4,
++    "decided past a loop": 14,
++    "inputs_tried": 244,
++    "loops": 24,
++    "quotients": 198,
++    "step_checks": 372
++   },
++   "open": {
++    "The tool's own checker's counterexample fN(a=N, b=-N) does not reproduce: the method returns N in the interpreter and the property holds on it. The path to it goes past a loop the tool's own checker c": 10
++   }
++  },
++  {
++   "profile": "library",
++   "seed": 4103,
++   "methods": 100,
++   "leftOut": 0,
++   "questions": 362,
++   "seconds": 13.4,
++   "answers": {
++    "below its greatest: unverifiable": 2,
++    "below its greatest: violation": 60,
++    "between its ends: unverifiable": 3,
++    "between its ends: verified": 97,
++    "never an absent one: unverifiable": 4,
++    "never an absent one: verified": 96,
++    "never its rarest: unverifiable": 1,
++    "never its rarest: violation": 99
++   },
++   "rules": {
++    "calls_drawn": 237,
++    "common_divisors": 20,
++    "cycles": 11,
++    "decided past a loop": 19,
++    "inputs_tried": 212,
++    "loops": 28,
++    "quotients": 245,
++    "step_checks": 362
++   },
++   "open": {
++    "The tool's own checker's counterexample fN(a=N, b=-N) does not reproduce: the method returns N in the interpreter and the property holds on it. The path to it goes past a loop the tool's own checker c": 6,
++    "outside the fragment: a heap buffer's word access inside a loop summary": 3,
++    "the solver did not finish within the time limit": 1
++   }
++  },
++  {
++   "profile": "objects",
++   "seed": 4101,
++   "methods": 100,
++   "leftOut": 0,
++   "questions": 360,
++   "seconds": 5.6,
++   "answers": {
++    "below its greatest: violation": 60,
++    "between its ends: unverifiable": 1,
++    "between its ends: verified": 99,
++    "never an absent one: unverifiable": 1,
++    "never an absent one: verified": 99,
++    "never its rarest: unverifiable": 1,
++    "never its rarest: violation": 99
++   },
++   "rules": {
++    "calls_drawn": 110,
++    "common_divisors": 7,
++    "decided past a loop": 4,
++    "inputs_tried": 229,
++    "loops": 4,
++    "quotients": 251,
++    "step_checks": 357
++   },
++   "open": {
++    "a loop was not fully unwound with --unwind N (Arithmetic$Node.total at pc N; no invariant was found that covers its further iterations: an iteration changes local N, which holds a reference (at the he": 3
++   }
++  },
++  {
++   "profile": "objects",
++   "seed": 4102,
++   "methods": 100,
++   "leftOut": 0,
++   "questions": 365,
++   "seconds": 5.9,
++   "answers": {
++    "below its greatest: violation": 65,
++    "between its ends: verified": 100,
++    "never an absent one: verified": 100,
++    "never its rarest: violation": 100
++   },
++   "rules": {
++    "calls_drawn": 93,
++    "common_divisors": 17,
++    "decided past a loop": 1,
++    "inputs_tried": 243,
++    "loops": 1,
++    "quotients": 249,
++    "step_checks": 365
++   },
++   "open": {}
++  },
++  {
++   "profile": "objects",
++   "seed": 4103,
++   "methods": 100,
++   "leftOut": 0,
++   "questions": 364,
++   "seconds": 7.0,
++   "answers": {
++    "below its greatest: unverifiable": 2,
++    "below its greatest: violation": 62,
++    "between its ends: unverifiable": 3,
++    "between its ends: verified": 97,
++    "never an absent one: unverifiable": 3,
++    "never an absent one: verified": 97,
++    "never its rarest: unverifiable": 2,
++    "never its rarest: violation": 98
++   },
++   "rules": {
++    "calls_drawn": 104,
++    "common_divisors": 10,
++    "decided past a loop": 9,
++    "inputs_tried": 229,
++    "loops": 19,
++    "quotients": 255,
++    "step_checks": 364
++   },
++   "open": {
++    "The tool's own checker's counterexample fN(a=N, b=N) does not reproduce: the method returns N in the interpreter and the property holds on it. The path to it goes past a loop the tool's own checker co": 6,
++    "the unwinding of N loop was exhausted at --unwind N, and that is the first stop: Arithmetic$Node.total (line N, pc N), for which no bound is offered: how often it goes round is no constant the checker": 4
++   }
++  },
++  {
++   "profile": "strings",
++   "seed": 4101,
++   "methods": 100,
++   "leftOut": 0,
++   "questions": 359,
++   "seconds": 7.7,
++   "answers": {
++    "below its greatest: unverifiable": 2,
++    "below its greatest: violation": 57,
++    "between its ends: unverifiable": 3,
++    "between its ends: verified": 97,
++    "never an absent one: unverifiable": 3,
++    "never an absent one: verified": 97,
++    "never its rarest: unverifiable": 3,
++    "never its rarest: violation": 97
++   },
++   "rules": {
++    "calls_drawn": 78,
++    "common_divisors": 3,
++    "inputs_tried": 235,
++    "quotients": 121,
++    "step_checks": 359
++   },
++   "open": {
++    "the tool's own checker met N gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-reference-method:java.lang.String.replace(Ljava/lang/CharSequence;Ljava/lang/Ch": 11
++   }
++  },
++  {
++   "profile": "strings",
++   "seed": 4102,
++   "methods": 100,
++   "leftOut": 0,
++   "questions": 357,
++   "seconds": 5.7,
++   "answers": {
++    "below its greatest: unverifiable": 1,
++    "below its greatest: violation": 56,
++    "between its ends: unverifiable": 2,
++    "between its ends: verified": 98,
++    "never an absent one: unverifiable": 2,
++    "never an absent one: verified": 98,
++    "never its rarest: unverifiable": 2,
++    "never its rarest: violation": 98
++   },
++   "rules": {
++    "calls_drawn": 72,
++    "common_divisors": 3,
++    "inputs_tried": 244,
++    "quotients": 121,
++    "step_checks": 357
++   },
++   "open": {
++    "the tool's own checker met N gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-reference-method:java.lang.String.replace(Ljava/lang/CharSequence;Ljava/lang/Ch": 7
++   }
++  },
++  {
++   "profile": "strings",
++   "seed": 4103,
++   "methods": 100,
++   "leftOut": 0,
++   "questions": 357,
++   "seconds": 7.1,
++   "answers": {
++    "below its greatest: violation": 57,
++    "between its ends: unverifiable": 1,
++    "between its ends: verified": 99,
++    "never an absent one: unverifiable": 1,
++    "never an absent one: verified": 99,
++    "never its rarest: unverifiable": 1,
++    "never its rarest: violation": 99
++   },
++   "rules": {
++    "calls_drawn": 102,
++    "common_divisors": 7,
++    "inputs_tried": 201,
++    "quotients": 104,
++    "step_checks": 357
++   },
++   "open": {
++    "the tool's own checker met N gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-reference-method:java.lang.String.replace(Ljava/lang/CharSequence;Ljava/lang/Ch": 3
++   }
++  },
++  {
++   "profile": "collections",
++   "seed": 4101,
++   "methods": 100,
++   "leftOut": 0,
++   "questions": 357,
++   "seconds": 15.1,
++   "answers": {
++    "below its greatest: unverifiable": 15,
++    "below its greatest: violation": 42,
++    "between its ends: unverifiable": 20,
++    "between its ends: verified": 80,
++    "never an absent one: unverifiable": 19,
++    "never an absent one: verified": 81,
++    "never its rarest: unverifiable": 22,
++    "never its rarest: violation": 78
++   },
++   "rules": {
++    "calls_drawn": 142,
++    "cycles": 4,
++    "decided past a loop": 61,
++    "inputs_tried": 207,
++    "loops": 90,
++    "quotients": 176,
++    "step_checks": 354
++   },
++   "open": {
++    "a loop was not fully unwound with --unwind N (java.util.HashMap$HashIterator.nextNode at pc N; no invariant was found that covers its further iterations: an iteration changes the field next of a java.": 38,
++    "a loop was not fully unwound with --unwind N (java.util.HashMap$HashIterator.<init> at pc N; no invariant was found that covers its further iterations: an iteration changes the field next of a java.ut": 16,
++    "The tool's own checker's counterexample fN(a=N, b=N) does not reproduce: the method returns N in the interpreter and the property holds on it. The path to it goes past a loop the tool's own checker co": 8,
++    "a loop was not fully unwound with --unwind N (java.util.HashMap.clear at pc N; no invariant was found that covers its further iterations: an iteration changes a cell of a java.util.HashMap$Node[], whi": 4,
++    "the unwinding of N loop was exhausted at --unwind N, and that is the first stop: java.util.HashMap.clear (line N, pc N), which goes round N times: --unwind N covers it. Past the bound the checker goes": 3,
++    "the engine did not finish within the time limit": 2,
++    "a loop was not fully unwound with --unwind N (java.util.ArrayList.clear at pc N; no invariant was found that covers its further iterations: an iteration changes a cell of a java.lang.Object[], which h": 2,
++    "the unwinding of N loop was exhausted at --unwind N, and that is the first stop: java.util.HashMap.keysToArray (line N, pc N), which goes round N times: --unwind N covers it. Past the bound the checke": 2,
++    "the unwinding of N loops was exhausted at --unwind N, and that is the first stop: Arithmetic.sum (line N, pc N), for which no bound is offered: how often it goes round is no constant the checker reads": 1
++   }
++  },
++  {
++   "profile": "collections",
++   "seed": 4102,
++   "methods": 100,
++   "leftOut": 0,
++   "questions": 354,
++   "seconds": 8.0,
++   "answers": {
++    "below its greatest: unverifiable": 11,
++    "below its greatest: violation": 44,
++    "between its ends: unverifiable": 19,
++    "between its ends: verified": 81,
++    "never an absent one: unverifiable": 18,
++    "never an absent one: verified": 81,
++    "never its rarest: unverifiable": 20,
++    "never its rarest: violation": 80
++   },
++   "rules": {
++    "calls_drawn": 131,
++    "decided past a loop": 43,
++    "inputs_tried": 214,
++    "loops": 65,
++    "quotients": 208,
++    "step_checks": 354
++   },
++   "open": {
++    "a loop was not fully unwound with --unwind N (java.util.HashMap$HashIterator.nextNode at pc N; no invariant was found that covers its further iterations: an iteration changes the field next of a java.": 50,
++    "a loop was not fully unwound with --unwind N (java.util.HashMap$HashIterator.<init> at pc N; no invariant was found that covers its further iterations: an iteration changes the field next of a java.ut": 4,
++    "a loop was not fully unwound with --unwind N (java.util.ArrayList.clear at pc N; no invariant was found that covers its further iterations: an iteration changes a cell of a java.lang.Object[], which h": 3,
++    "the unwinding of N loop was exhausted at --unwind N, and that is the first stop: Arithmetic.total (line N, pc N), for which no bound is offered: how often it goes round is no constant the checker read": 3,
++    "the unwinding of N loops was exhausted at --unwind N, and that is the first stop: Arithmetic.fN (line N, pc N), for which no bound is offered: how often it goes round is no constant the checker reads ": 2,
++    "the unwinding of N loops was exhausted at --unwind N, and that is the first stop: Arithmetic.sum (line N, pc N), which goes round N times: --unwind N covers it; java.util.ArrayList.indexOfRange (line ": 2,
++    "the unwinding of N loop was exhausted at --unwind N, and that is the first stop: java.util.HashMap.keysToArray (line N, pc N), which goes round N times: --unwind N covers it. Past the bound the checke": 2,
++    "the unwinding of N loop was exhausted at --unwind N, and that is the first stop: java.util.HashMap.clear (line N, pc N), which goes round N times: --unwind N covers it. Past the bound the checker goes": 1,
++    "the unwinding of N loops was exhausted at --unwind N, and that is the first stop: Arithmetic.sum (line N, pc N), for which no bound is offered: how often it goes round is no constant the checker reads": 1
++   }
++  },
++  {
++   "profile": "collections",
++   "seed": 4103,
++   "methods": 100,
++   "leftOut": 0,
++   "questions": 360,
++   "seconds": 17.9,
++   "answers": {
++    "below its greatest: unverifiable": 15,
++    "below its greatest: violation": 45,
++    "between its ends: unverifiable": 27,
++    "between its ends: verified": 73,
++    "never an absent one: unverifiable": 26,
++    "never an absent one: verified": 74,
++    "never its rarest: unverifiable": 27,
++    "never its rarest: violation": 73
++   },
++   "rules": {
++    "calls_drawn": 113,
++    "common_divisors": 4,
++    "decided past a loop": 57,
++    "inputs_tried": 241,
++    "loops": 92,
++    "quotients": 198,
++    "step_checks": 360
++   },
++   "open": {
++    "a loop was not fully unwound with --unwind N (java.util.HashMap$HashIterator.nextNode at pc N; no invariant was found that covers its further iterations: an iteration changes the field next of a java.": 59,
++    "a loop was not fully unwound with --unwind N (java.util.HashMap$HashIterator.<init> at pc N; no invariant was found that covers its further iterations: an iteration changes the field next of a java.ut": 12,
++    "the unwinding of N loop was exhausted at --unwind N, and that is the first stop: Arithmetic.total (line N, pc N), for which no bound is offered: how often it goes round is no constant the checker read": 7,
++    "the unwinding of N loop was exhausted at --unwind N, and that is the first stop: Arithmetic.sum (line N, pc N), which goes round N times: --unwind N covers it. Past the bound the checker goes on from ": 7,
++    "the unwinding of N loops was exhausted at --unwind N, and that is the first stop: Arithmetic.fN (line N, pc N), for which no bound is offered: how often it goes round is no constant the checker reads ": 3,
++    "a loop was not fully unwound with --unwind N (java.util.HashMap.clear at pc N; no invariant was found that covers its further iterations: an iteration changes a cell of a java.util.HashMap$Node[], whi": 3,
++    "the unwinding of N loop was exhausted at --unwind N, and that is the first stop: java.util.HashMap.keysToArray (line N, pc N), which goes round N times: --unwind N covers it. Past the bound the checke": 2,
++    "the engine did not finish within the time limit": 2
++   }
++  },
++  {
++   "profile": "inputs",
++   "seed": 4101,
++   "methods": 100,
++   "leftOut": 0,
++   "questions": 397,
++   "seconds": 48.9,
++   "answers": {
++    "below its greatest: unverifiable": 22,
++    "below its greatest: violation": 75,
++    "between its ends: unverifiable": 34,
++    "between its ends: verified": 66,
++    "never an absent one: unverifiable": 24,
++    "never an absent one: verified": 76,
++    "never its rarest: unverifiable": 10,
++    "never its rarest: violation": 90
++   },
++   "rules": {
++    "calls_drawn": 91,
++    "common_divisors": 4,
++    "decided past a loop": 88,
++    "inputs_tried": 397,
++    "loops": 168,
++    "quotients": 17
++   },
++   "open": {
++    "The tool's own checker's counterexample fN(v=[N, N, N, N], b=N) does not reproduce: the method returns N in the interpreter and the property holds on it. The path to it goes past a loop the tool's own": 27,
++    "outside the fragment: java.util.Arrays.copyOfRange([CII)[C": 10,
++    "The tool's own checker's counterexample fN(v=[N, N, N, N], b=N) does not reproduce: the method returns -N in the interpreter and the property holds on it. The path to it goes past a loop the tool's ow": 5,
++    "The tool's own checker's counterexample fN(v=[N, N, N], b=N) does not reproduce: the method returns N in the interpreter and the property holds on it. The path to it goes past a loop the tool's own ch": 5,
++    "The tool's own checker's counterexample fN(v=[N, N, N, N], b=-N) does not reproduce: the method returns N in the interpreter and the property holds on it. The path to it goes past a loop the tool's ow": 4,
++    "The tool's own checker's counterexample fN(v=[false, false, false], b=N) does not reproduce: the method returns N in the interpreter and the property holds on it. The path to it goes past a loop the t": 4,
++    "The tool's own checker's counterexample fN(v=[-N, -N, -N, -N, -N], b=N) does not reproduce: the method returns -N in the interpreter and the property holds on it. The path to it goes past a loop the t": 3,
++    "The tool's own checker's counterexample fN(v=[-N, -N, -N], b=-N) does not reproduce: the method returns N in the interpreter and the property holds on it. The path to it goes past a loop the tool's ow": 3,
++    "The tool's own checker's counterexample fN(v=[-N, -N, -N, -N], b=N) does not reproduce: the method returns N in the interpreter and the property holds on it. The path to it goes past a loop the tool's": 3,
++    "the checker's counterexample fN(v=\"aaaa\", b=N) is none: the assertion is Java that javac compiled, which the harness evaluates, and on a JVM (JDK N.N.N) the harness holds on it. The JVM is the referen": 3,
++    "The tool's own checker's counterexample fN(v=[N, N], b=N) does not reproduce: the method returns N in the interpreter and the property holds on it. The path to it goes past a loop the tool's own check": 3,
++    "The tool's own checker's counterexample fN(v=[true, false, false, false], b=N) does not reproduce: the method returns N in the interpreter and the property holds on it. The path to it goes past a loop": 2,
++    "The tool's own checker's counterexample fN(v=[-N, -N, -N, -N], b=-N) does not reproduce: the method returns -N in the interpreter and the property holds on it. The path to it goes past a loop the tool": 2,
++    "The tool's own checker's counterexample fN(v=[N, N, N, N], b=-N) does not reproduce: the method returns -N in the interpreter and the property holds on it. The path to it goes past a loop the tool's o": 2,
++    "the solver did not finish within the time limit": 2,
++    "The tool's own checker's counterexample fN(v=['\\uN', '\\uN', '\\uN', '\\uN'], b=N) does not reproduce: the method returns N in the interpreter and the property holds on it. The path to it goes past a loo": 2,
++    "The tool's own checker's counterexample fN(v=[N, N], b=N) does not reproduce: the method returns -N in the interpreter and the property holds on it. The path to it goes past a loop the tool's own chec": 2,
++    "The tool's own checker's counterexample fN(v=[false, false, false, false], b=N) does not reproduce: the method returns N in the interpreter and the property holds on it. The path to it goes past a loo": 1,
++    "The tool's own checker's counterexample fN(v=[-N, -N, -N, -N, -N], b=N) does not reproduce: the method returns N in the interpreter and the property holds on it. The path to it goes past a loop the to": 1,
++    "the engine did not finish within the time limit": 1,
++    "The tool's own checker's counterexample fN(v=[N, -N, -N, N], b=N) does not reproduce: the method returns N in the interpreter and the property holds on it. The path to it goes past a loop the tool's o": 1,
++    "the checker's counterexample fN(v=\"A\", b=N) is none: the assertion is Java that javac compiled, which the harness evaluates, and on a JVM (JDK N.N.N) the harness holds on it. The JVM is the reference,": 1,
++    "the checker's counterexample fN(v=\"a\", b=N) is none: the assertion is Java that javac compiled, which the harness evaluates, and on a JVM (JDK N.N.N) the harness holds on it. The JVM is the reference,": 1,
++    "The tool's own checker's counterexample fN(v=[-N, -N, -N], b=-N) does not reproduce: the method returns -N in the interpreter and the property holds on it. The path to it goes past a loop the tool's o": 1,
++    "The tool's own checker's counterexample fN(v=[-N, -N, -N, -N], b=N) does not reproduce: the method returns -N in the interpreter and the property holds on it. The path to it goes past a loop the tool'": 1
++   }
++  },
++  {
++   "profile": "inputs",
++   "seed": 4102,
++   "methods": 100,
++   "leftOut": 0,
++   "questions": 397,
++   "seconds": 43.2,
++   "answers": {
++    "below its greatest: unverifiable": 18,
++    "below its greatest: violation": 79,
++    "between its ends: unverifiable": 28,
++    "between its ends: verified": 72,
++    "never an absent one: unverifiable": 22,
++    "never an absent one: verified": 78,
++    "never its rarest: unverifiable": 13,
++    "never its rarest: violation": 87
++   },
++   "rules": {
++    "calls_drawn": 98,
++    "decided past a loop": 67,
++    "inputs_tried": 397,
++    "loops": 143,
++    "quotients": 48
++   },
++   "open": {
++    "The tool's own checker's counterexample fN(v=[N, N, N, N], b=N) does not reproduce: the method returns N in the interpreter and the property holds on it. The path to it goes past a loop the tool's own": 26,
++    "The tool's own checker's counterexample fN(v=[N, N, N], b=N) does not reproduce: the method returns N in the interpreter and the property holds on it. The path to it goes past a loop the tool's own ch": 6,
++    "The tool's own checker's counterexample fN(v=[-N, -N, -N, -N], b=N) does not reproduce: the method returns -N in the interpreter and the property holds on it. The path to it goes past a loop the tool'": 4,
++    "The tool's own checker's counterexample fN(v=[false, false, false], b=N) does not reproduce: the method returns N in the interpreter and the property holds on it. The path to it goes past a loop the t": 4,
++    "The tool's own checker's counterexample fN(v=[N], b=N) does not reproduce: the method returns -N in the interpreter and the property holds on it. The path to it goes past a loop the tool's own checker": 4,
++    "the checker's counterexample fN(v=\"\\udNff\\udNff\", b=N) is none: the assertion is Java that javac compiled, which the harness evaluates, and on a JVM (JDK N.N.N) the harness holds on it. The JVM is the": 4,
++    "The tool's own checker's counterexample fN(v=[false, false, false, true, false], b=N) does not reproduce: the method returns N in the interpreter and the property holds on it. The path to it goes past": 4,
++    "The tool's own checker's counterexample fN(v=[false, false, false, false], b=N) does not reproduce: the method returns N in the interpreter and the property holds on it. The path to it goes past a loo": 4,
++    "the tool's own checker met N gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.Character.isLetter(C)Z@jdk-N.N.N (java.lang.Character.i": 3,
++    "The tool's own checker's counterexample fN(v=[false, true, true], b=N) does not reproduce: the method returns N in the interpreter and the property holds on it. The path to it goes past a loop the too": 3,
++    "The tool's own checker's counterexample fN(v=[N, N, N, N], b=N) does not reproduce: the method returns -N in the interpreter and the property holds on it. The path to it goes past a loop the tool's ow": 3,
++    "the checker's counterexample fN(v=\"\\uNf\\uNf\\uNf\\uNf\\uNf\", b=N) is none: the assertion is Java that javac compiled, which the harness evaluates, and on a JVM (JDK N.N.N) the harness holds on it. The JV": 3,
++    "the checker's counterexample fN(v=\"\\uNf\\uNf\\uNf\", b=N) is none: the assertion is Java that javac compiled, which the harness evaluates, and on a JVM (JDK N.N.N) the harness holds on it. The JVM is the": 2,
++    "the tool's own checker met N gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.Integer.parseInt(Ljava/lang/String;)I@jdk-N.N.N (java.l": 2,
++    "The tool's own checker's counterexample fN(v=['\ufffb', '\ufffb'], b=N) does not reproduce: the method returns -N in the interpreter and the property holds on it. The path to it goes past a loop the tool's own ": 2,
++    "The tool's own checker's counterexample fN(v=[-N, -N, -N, -N], b=-N) does not reproduce: the method returns -N in the interpreter and the property holds on it. The path to it goes past a loop the tool": 2,
++    "The tool's own checker's counterexample fN(v=[N, -N, -N, -N], b=N) does not reproduce: the method returns -N in the interpreter and the property holds on it. The path to it goes past a loop the tool's": 1,
++    "The tool's own checker's counterexample fN(v=[false, false, true, true, true], b=N) does not reproduce: the method returns N in the interpreter and the property holds on it. The path to it goes past a": 1,
++    "The tool's own checker's counterexample fN(v=[false, false, false, false, false], b=N) does not reproduce: the method returns -N in the interpreter and the property holds on it. The path to it goes pa": 1,
++    "the checker's counterexample fN(v=\"BAB\", b=N) is none: the assertion is Java that javac compiled, which the harness evaluates, and on a JVM (JDK N.N.N) the harness holds on it. The JVM is the referenc": 1,
++    "the checker's counterexample fN(v=\"AAB\", b=N) is none: the assertion is Java that javac compiled, which the harness evaluates, and on a JVM (JDK N.N.N) the harness holds on it. The JVM is the referenc": 1
++   }
++  },
++  {
++   "profile": "inputs",
++   "seed": 4103,
++   "methods": 100,
++   "leftOut": 0,
++   "questions": 397,
++   "seconds": 38.3,
++   "answers": {
++    "below its greatest: unverifiable": 20,
++    "below its greatest: violation": 77,
++    "between its ends: unverifiable": 33,
++    "between its ends: verified": 67,
++    "never an absent one: unverifiable": 29,
++    "never an absent one: verified": 71,
++    "never its rarest: unverifiable": 15,
++    "never its rarest: violation": 85
++   },
++   "rules": {
++    "calls_drawn": 76,
++    "common_divisors": 6,
++    "decided past a loop": 56,
++    "inputs_tried": 397,
++    "loops": 142,
++    "quotients": 60
++   },
++   "open": {
++    "The tool's own checker's counterexample fN(v=[N, N, N, N], b=N) does not reproduce: the method returns N in the interpreter and the property holds on it. The path to it goes past a loop the tool's own": 20,
++    "The tool's own checker's counterexample fN(v=[N, N, N], b=N) does not reproduce: the method returns N in the interpreter and the property holds on it. The path to it goes past a loop the tool's own ch": 18,
++    "The tool's own checker's counterexample fN(v=['\\uN', '\\uN', '\\uN', '\\uN'], b=N) does not reproduce: the method returns N in the interpreter and the property holds on it. The path to it goes past a loo": 10,
++    "The tool's own checker's counterexample fN(v=[false, false, false], b=N) does not reproduce: the method returns N in the interpreter and the property holds on it. The path to it goes past a loop the t": 8,
++    "the tool's own checker met N gap, a construct it does not implement as the JVM does, and refused it (--gaps strict): jdk-static-method:java.lang.Integer.parseInt(Ljava/lang/String;)I@jdk-N.N.N (java.l": 7,
++    "The tool's own checker's counterexample fN(v=[-N, -N, -N, -N], b=N) does not reproduce: the method returns -N in the interpreter and the property holds on it. The path to it goes past a loop the tool'": 5,
++    "The tool's own checker's counterexample fN(v=[N, N], b=N) does not reproduce: the method returns N in the interpreter and the property holds on it. The path to it goes past a loop the tool's own check": 4,
++    "outside the fragment: java.util.Arrays.copyOfRange([CII)[C": 4,
++    "The tool's own checker's counterexample fN(v=['\\uN', '\\uN'], b=-N) does not reproduce: the method returns -N in the interpreter and the property holds on it. The path to it goes past a loop the tool's": 3,
++    "The tool's own checker's counterexample fN(v=[-N, -N, -N], b=-N) does not reproduce: the method returns -N in the interpreter and the property holds on it. The path to it goes past a loop the tool's o": 3,
++    "The tool's own checker's counterexample fN(v=['\ufffd', '\ufffd', '\ufffd', '\ufffd'], b=N) does not reproduce: the method returns -N in the interpreter and the property holds on it. The path to it goes past a loop the t": 2,
++    "The tool's own checker's counterexample fN(v=[-N, -N, -N, -N], b=-N) does not reproduce: the method returns -N in the interpreter and the property holds on it. The path to it goes past a loop the tool": 2,
++    "The tool's own checker's counterexample fN(v=[N, N, N, N], b=N) does not reproduce: the method returns -N in the interpreter and the property holds on it. The path to it goes past a loop the tool's ow": 2,
++    "The tool's own checker's counterexample fN(v=['\ufffe', '\ufffe', '\ufffe', '\ufffe'], b=N) does not reproduce: the method returns N in the interpreter and the property holds on it. The path to it goes past a loop the to": 2,
++    "The tool's own checker's counterexample fN(v=[-N, -N, -N], b=N) does not reproduce: the method returns N in the interpreter and the property holds on it. The path to it goes past a loop the tool's own": 2,
++    "The tool's own checker's counterexample fN(v=[true, true, true, true, true], b=N) does not reproduce: the method returns N in the interpreter and the property holds on it. The path to it goes past a l": 1,
++    "The tool's own checker's counterexample fN(v=[N, -N, -N, -N], b=N) does not reproduce: the method returns N in the interpreter and the property holds on it. The path to it goes past a loop the tool's ": 1,
++    "The tool's own checker's counterexample fN(v=[-N, N, -N, N], b=N) does not reproduce: the method returns N in the interpreter and the property holds on it. The path to it goes past a loop the tool's o": 1,
++    "the checker's counterexample fN(v=\"\\uNf\\uNf\\uNf\\uNf\\uNf\", b=N) is none: the assertion is Java that javac compiled, which the harness evaluates, and on a JVM (JDK N.N.N) the harness holds on it. The JV": 1,
++    "the checker's counterexample fN(v=\"    \\uNf\", b=N) is none: the assertion is Java that javac compiled, which the harness evaluates, and on a JVM (JDK N.N.N) the harness holds on it. The JVM is the ref": 1
++   }
++  }
++ ],
++ "wrong": []
++}
