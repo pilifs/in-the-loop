@@ -58,6 +58,44 @@ class TheRunnersOwnCode(unittest.TestCase):
 
 
 class CollectorAncestry(unittest.TestCase):
+    def test_interrupted_output_install_retries_without_a_false_local_edit(self):
+        import pipeline
+        from types import SimpleNamespace
+        with tempfile.TemporaryDirectory() as tmp:
+            root, state = Path(tmp) / "checkout", Path(tmp) / "state"
+            root.mkdir()
+            script, target = root / "script", root / "target"
+            script.write_bytes(b"old")
+            script.chmod(0o751)
+            target.write_bytes(b"old")
+            (root / "link").symlink_to("target")
+            src = state / "results/trial"
+            (src / "outputs").mkdir(parents=True)
+            outputs = []
+            for name in ("script", "new", "link"):
+                (src / "outputs" / name).write_bytes(b"complete")
+                outputs.append(dict(path=name, change="added" if name == "new" else "modified"))
+            (src / "result.json").write_text(json.dumps(dict(id="trial", status="passed", sourceCommit="a" * 40,
+                                                            outputs=outputs, attention=[], summary="done")))
+            args = SimpleNamespace(ids=["trial"], json=False, keep_staged=True)
+            config = {"runner": dict(state_dir=state, disk_mode="off", keep_workdirs="always")}
+            with (mock.patch.dict(os.environ, ITL_EVENT_CLI=""), mock.patch.object(pipeline, "ROOT", root),
+                  mock.patch.object(pipeline, "originals", return_value=None), contextlib.redirect_stdout(None),
+                  mock.patch.object(pipeline, "show", side_effect=lambda _, name: None if name == "new" else b"old"),
+                  mock.patch.object(pipeline, "collected_not_committed", return_value=[]),
+                  mock.patch.object(pipeline, "write_index"), mock.patch.object(pipeline, "regenerate", return_value=[]),
+                  mock.patch.object(pipeline.held_back, "generated", return_value=[])):
+                with mock.patch.object(Path, "replace", side_effect=InterruptedError), self.assertRaises(InterruptedError):
+                    pipeline.collect_locked(args, config, [])
+                self.assertEqual(script.read_bytes(), b"old")
+                self.assertEqual(pipeline.collect_locked(args, config, []), 0)
+            self.assertEqual((script.read_bytes(), script.stat().st_mode & 0o777), (b"complete", 0o751))
+            self.assertEqual((root / "new").stat().st_mode, target.stat().st_mode)
+            self.assertTrue((root / "link").is_symlink())
+            self.assertEqual(target.read_bytes(), b"old")
+            receipt = json.loads((pipeline.layout.find_result(root, "trial") / "result.json").read_text())["collected"]
+            self.assertEqual((receipt["applied"], receipt["conflicts"]), (["script", "new"], ["link"]))
+
     def test_released_claim_does_not_hide_a_finished_job_or_mask_a_broken_state_directory(self):
         import pipeline
         with tempfile.TemporaryDirectory() as tmp:

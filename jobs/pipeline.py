@@ -6055,9 +6055,9 @@ def collect_locked(args, config, receipts, apart=frozenset()):
                 if current != source:
                     matched_local.add(job_id)
                 applied.append(rel)
-            elif current == source:
-                current_path.parent.mkdir(parents=True, exist_ok=True)
-                current_path.write_bytes(new)
+            elif current == source and not current_path.is_symlink():
+                # A retry must see either the source or the whole output, never a partial local edit.
+                replace_file(current_path, new, mode=current_path.stat().st_mode & 0o777 if current is not None else None)
                 applied.append(rel)
             else:
                 conflicts.append(rel)
