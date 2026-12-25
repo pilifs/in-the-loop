@@ -1,6 +1,7 @@
 """Small private publication inputs. No subprocess or checkout-wide traversal in the reader."""
 from dataclasses import dataclass
 import json
+import mmap
 import os
 from pathlib import Path
 import re
@@ -55,6 +56,18 @@ def replace_file(path, raw):
             tmp.unlink(missing_ok=True)
 
 
+def _packed(path, ref, limit=1 << 28):
+    """One line of packed-refs. The file grows with every ref of the repository, so map it instead of copying it."""
+    fd = os.open(path, os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW)
+    with os.fdopen(fd, "rb") as file:
+        info = os.fstat(fd)
+        require(stat.S_ISREG(info.st_mode) and 0 < info.st_size <= limit)
+        with mmap.mmap(fd, 0, access=mmap.ACCESS_READ) as rows:  # Git replaces this file and never edits it.
+            at = rows.find(b" " + ref.encode() + b"\n")
+            require(at >= 40)
+            return full_sha(rows[rows.rfind(b"\n", 0, at) + 1:at].decode("ascii"))
+
+
 def _directory(path):
     info = path.lstat()
     require(stat.S_ISDIR(info.st_mode) and path.resolve() == path)
@@ -65,9 +78,7 @@ def _baseline(git):
     try:
         return full_sha(read(git / BASE).decode("ascii").strip())
     except FileNotFoundError:
-        packed = read(git / "packed-refs", 4 << 20)
-        value, = [row.split(b" ")[0] for row in packed.splitlines() if row.endswith(b" " + BASE.encode())]
-        return full_sha(value.decode("ascii"))
+        return _packed(git / "packed-refs", BASE)
 
 
 def installation(root, cfg):

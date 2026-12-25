@@ -79,6 +79,29 @@ class Guard(unittest.TestCase):
         self.pointer.write_text("b"*32)
         self.assertEqual(guard.read(self.root), guard.WITHHELD)
 
+    def test_the_baseline_is_found_in_a_large_packed_file(self):
+        self.allow()
+        raw = self.publish()
+        loose = self.root / ".git" / BASE
+        loose.unlink()
+        many = b"".join(b"%040x refs/heads/%064d\n" % (i, i) for i in range(50_000))  # over 5 MB. One real repository has 26.
+        line = b"f"*40 + b" " + BASE.encode()
+        packed = self.root / ".git/packed-refs"
+        packed.write_bytes(b"# pack-refs with: peeled fully-peeled sorted\n" + many + line + b"\n")
+        self.assertEqual(guard.read(self.root), (200, raw))
+        for other in (many, many + line + b"-other\n", many + line.replace(b"f", b"e", 40) + b"\n", b""):
+            packed.write_bytes(other)
+            self.assertEqual(guard.read(self.root), guard.WITHHELD)
+
+    def test_a_publication_in_progress_is_no_outage(self):
+        self.allow()
+        raw = self.publish()
+        actual = pairs.snapshot
+        for failures, answer in ((2, (200, raw)), (3, guard.UNAVAILABLE)):
+            with patch.object(pairs, "snapshot", side_effect=[*[ValueError()]*failures, unittest.mock.DEFAULT], wraps=actual) as reads:
+                self.assertEqual(guard.read(self.root), answer)
+                self.assertEqual(reads.call_count, 3)
+
     def test_withdrawal_wins_even_during_a_failed_sqlite_read(self):
         self.allow()
         self.publish()

@@ -11,6 +11,8 @@ from . import database, pairs, pairs_policy as policy, pairs_wire
 
 PERIOD = 15
 BUDGET = 10
+LATE = 25  # A finished reading may wait for a busy ingester. 35 of its 60 seconds are left then.
+RETRY = 2
 FAILED = (OSError, ValueError, TypeError, KeyError, RecursionError, sqlite3.Error, policy.Denied, subprocess.SubprocessError)
 
 
@@ -20,6 +22,7 @@ class Refresh:
         self.child = self.buffer = None
         self.due = 0
         self.state = None
+        self.retry = True
 
     def __enter__(self):
         return self
@@ -76,11 +79,13 @@ class Refresh:
             pairs.require(policy.permit(self.root, self.cfg) == self.access)
             elapsed = time.monotonic() - self.start_time
             now = pairs.now()
-            pairs.require(elapsed < BUDGET and abs(elapsed*1000 - (now-self.checked)) < 1000
+            pairs.require(elapsed < LATE and abs(elapsed*1000 - (now-self.checked)) < 1000
                           and self.checked <= now < doc["expiresAtMs"])
             pairs.publish(db, self.cfg, self.access, self.instance, payload)
-            self.state = "published"
+            self.state, self.retry = "published", True
         except (database.Error, *FAILED) as error:
+            if self.child and self.retry:  # Sources move. Look again soon, once, then at the usual pace.
+                self.due, self.retry = min(self.due, time.monotonic() + RETRY), False
             self.close()
             if isinstance(error, database.Error) and str(error) == "restart-required":
                 raise

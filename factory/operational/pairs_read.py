@@ -38,12 +38,16 @@ def read(root):
         cfg, permit = _allowed(root)
     except Exception:
         return WITHHELD
-    try:
-        result = _read(cfg, permit)
-    except policy.Denied:
-        return WITHHELD
-    except Exception:
-        result = None
+    for pause in (0.03, 0.1, None):
+        try:
+            result = _read(cfg, permit)
+        except policy.Denied:
+            return WITHHELD
+        except Exception:
+            result = None
+        if result or not pause:
+            break
+        time.sleep(pause)  # A publication in progress withholds both versions for about 30 ms.
     try:
         if _allowed(root) != (cfg, permit):
             return WITHHELD

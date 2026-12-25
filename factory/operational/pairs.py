@@ -5,6 +5,7 @@ from base64 import b64decode, b64encode
 import hashlib
 import json
 import re
+import sqlite3
 import time
 import uuid
 
@@ -14,6 +15,7 @@ from . import database, pairs_policy as policy, pairs_wire as wire
 CHUNK = 9 * 1024
 MAX_PARTS = (wire.MAX_BYTES + CHUNK - 1) // CHUNK
 SCALAR = "current"
+RETIRED = b"retired:"
 
 
 def require(ok):
@@ -64,8 +66,12 @@ def _manifest(db, cfg):
 
 
 def next_version(db, cfg, permit):
+    """A failed refresh hides its version and loses none, so the same epoch goes on afterwards."""
     try:
-        old = _manifest(db, cfg)
+        old = _current(db, "pair_manifest")
+        seal = key(old).encode()
+        require(policy.read(witness(cfg), 72, private=True) in (seal, RETIRED + seal))
+        require(old["instance"] == database.instance(db) and old["contract"] == wire.CONTRACT)
         if (old["binding"] == permit.stamp and old["scope"] == permit.scope and
                 type(old["serial"]) is int and 0 < old["serial"] < wire.MAX_INTEGER
                 and re.fullmatch("[a-f0-9]{32}", old["epoch"])):
@@ -76,8 +82,14 @@ def next_version(db, cfg, permit):
 
 
 def failed(db, cfg):
-    """Failure hides the previous observation. Recovery starts a new epoch."""
-    witness(cfg).unlink(missing_ok=True)
+    """Failure hides the previous observation, first beside the store and then in it."""
+    try:
+        seal = key(_current(db, "pair_manifest")).encode()
+        if policy.read(witness(cfg), 72, private=True) != RETIRED + seal:
+            require(policy.read(witness(cfg), 64, private=True) == seal)
+            policy.replace_file(witness(cfg), RETIRED + seal)
+    except (ValueError, TypeError, KeyError, RecursionError, OSError, sqlite3.Error, policy.Denied):
+        witness(cfg).unlink(missing_ok=True)  # Nothing certain to go on from. The next publication starts an epoch.
     with db:
         db.execute("BEGIN IMMEDIATE")
         _save(db, "pair_attempt", state="unavailable", at=now())

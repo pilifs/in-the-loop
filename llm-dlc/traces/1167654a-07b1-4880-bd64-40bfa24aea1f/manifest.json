@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T17:09:09.187Z",
-  "ended": "2026-12-25T17:01:05.050Z",
-  "duration_seconds": 85916,
+  "ended": "2026-12-25T17:10:32.596Z",
+  "duration_seconds": 86483,
   "stats": {
     "turns": 110,
-    "api_calls": 653,
-    "tool_calls": 839,
+    "api_calls": 672,
+    "tool_calls": 863,
     "tool_errors": 13,
     "compactions": 6,
     "peak_context_tokens": 566835,
     "usage": {
-      "input_tokens": 1520,
-      "output_tokens": 763810,
-      "cache_read_input_tokens": 180510358,
-      "cache_creation_input_tokens": 3098291
+      "input_tokens": 1558,
+      "output_tokens": 801730,
+      "cache_read_input_tokens": 187120801,
+      "cache_creation_input_tokens": 3190099
     }
   },
   "tools": {
-    "Bash": 770,
+    "Bash": 794,
     "Monitor": 23,
     "TaskStop": 17,
     "ToolSearch": 9,
@@ -131,24 +131,24 @@
     {
       "index": 6,
       "started": "2026-12-25T14:16:18.096Z",
-      "ended": "2026-12-25T17:01:05.050Z",
+      "ended": "2026-12-25T17:10:32.596Z",
       "turns": 3,
-      "api_calls": 31,
+      "api_calls": 50,
       "usage": {
-        "input_tokens": 68,
-        "output_tokens": 49916,
-        "cache_read_input_tokens": 6197565,
-        "cache_creation_input_tokens": 386629
+        "input_tokens": 106,
+        "output_tokens": 87836,
+        "cache_read_input_tokens": 12808008,
+        "cache_creation_input_tokens": 478437
       },
-      "peak_context_tokens": 294400
+      "peak_context_tokens": 386208
     }
   ],
   "log": {
-    "sha256": "064192c15336f4014606ecffd23ffbbe13b3bf5401bda62cfe296c370fa3fe8c",
-    "bytes": 7081442,
-    "lines": 7242,
+    "sha256": "12099643b1e01b6c380126348329c111c19d43e17cecf4aae70a04cc49fe473b",
+    "bytes": 7340344,
+    "lines": 7426,
     "gzip_bytes": null,
-    "cutId": "e359d0c1344f808d3737e8157f9c06f6bee1804ec3f21b3a6bbc11b27ef97c91",
+    "cutId": "2ba8b70a47dc8fa0a50f05d609420f0cd58654ad7826f48cc2b72f066f78c03c",
     "generation": 1,
     "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f"
   },
@@ -649,6 +649,14 @@
       "summary": "Tell a silent seat apart from a left out report on the board",
       "body": "A participant who has not reported yet made the whole pairs board partial, and so did one who closed without a report, for as long as that round stayed among the last eight. The desk sees no gap there. The board now says assigned and stays complete. A report that is left out because its owner was replaced is still a gap, also after closing.\n\nWork that a previous owner resumed still ends that owner's stop. Without it the successor was asked to check holding.\n\nChecked with 4,000 made-up histories against the desk, the contract's checker and the viewer's decoder. Both new tests fail on the code before. Quick targets 4 of 4 and 192 replays agree. No slow tests ran.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "064192c15336f4014606ecffd23ffbbe13b3bf5401bda62cfe296c370fa3fe8c"
+    },
+    {
+      "change_id": "uxtxxozkvmxymnnumvyrrtvnzyxlmsyw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Find the packed baseline and keep the pairs board steady",
+      "body": "The access check read packed-refs with a limit of 4 MB. In the integrated checkout that file has 26.5 MB and holds the writer's baseline, so every permit would have been refused and the page would have stayed withheld. The one line is now looked up in the mapped file, up to 256 MB.\n\nThree smaller faults, each seen with the real follower on a made-up journal. A finished reading was thrown away when the ingester was busy for ten seconds, although it was valid for fifty more. It now waits up to 25 seconds. A failed refresh started a new epoch, and the viewer then drops its comparison. The failed version stays hidden, and the next one goes on in the same epoch. The first failure is followed by a second look after two seconds. A read that met a publication answered unavailable for about 30 ms. The guarded read now tries again twice, and a refusal still counts at once.\n\nKilled at every write of a publication and of a failure, a reader saw one whole board or none, and the next publication worked. The new tests cover each fault. Quick targets 188 of 188 and 192 replays agree. No slow tests ran.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "12099643b1e01b6c380126348329c111c19d43e17cecf4aae70a04cc49fe473b"
     }
   ],
   "logs": {
@@ -1099,6 +1107,15 @@
       "lines": 7242,
       "gzip_bytes": null,
       "cutId": "e359d0c1344f808d3737e8157f9c06f6bee1804ec3f21b3a6bbc11b27ef97c91",
+      "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
+      "generation": 1
+    },
+    "12099643b1e01b6c380126348329c111c19d43e17cecf4aae70a04cc49fe473b": {
+      "url": null,
+      "bytes": 7340344,
+      "lines": 7426,
+      "gzip_bytes": null,
+      "cutId": "2ba8b70a47dc8fa0a50f05d609420f0cd58654ad7826f48cc2b72f066f78c03c",
       "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
       "generation": 1
     }

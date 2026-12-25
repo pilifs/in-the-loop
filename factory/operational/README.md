@@ -209,7 +209,8 @@ It requires a separate installation permit. An unavailable pair source cannot pu
 With `--follow`, one isolated reader checks the work journal and writer receipts about every 15 seconds.
 The ingester alone replaces the manifest and fragments in a short transaction. The independent publication
 digest prevents an old database from silently serving a retired version. A failed verification invalidates
-the previous publication. Recovery or rebuild can start a new epoch. Neither reading nor rebuilding runs the desk.
+the previous publication. The next success goes on in the same epoch. A rebuild, a changed permit or a lost
+witness starts a new one. Neither reading nor rebuilding runs the desk.
 
 Access starts disabled. Use `python3 factory store pairs-access deny` to refuse the next request.
 `python3 factory store pairs` shows the two pins and validity only if permitted. Add `--json` for the

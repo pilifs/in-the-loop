@@ -8,8 +8,9 @@ import sqlite3
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from factory import ROOT
@@ -69,9 +70,20 @@ class Storage(unittest.TestCase):
             self.db.execute("DROP TRIGGER abort")
             self.publish(old)
             self.assertEqual(old, self.read())
-        pairs.failed(self.db, self.cfg)
+        before = self.db.serialize()
+        for _ in range(2):
+            pairs.failed(self.db, self.cfg)
+            self.assertRaises(ValueError, self.read)
+            self.assertEqual(pairs.next_version(self.db, self.cfg, ACCESS), (old["epoch"], old["version"]+1))
+        # Neither the store from before the failure nor one with another history can go on in that epoch or show it.
+        self.db.deserialize(before)
+        self.assertRaises(ValueError, self.read)
+        self.publish(dict(old, version=old["version"]+1))
+        self.db.deserialize(before)
         self.assertRaises(ValueError, self.read)
         self.assertNotEqual(pairs.next_version(self.db, self.cfg, ACCESS)[0], old["epoch"])
+        pairs.failed(self.db, self.cfg)
+        self.assertFalse(pairs.witness(self.cfg).exists())
 
     def test_missing_extra_and_corrupt_fragments_and_older_tool_rebuild(self):
         for sql in ("DELETE FROM pair_fragment",
@@ -99,6 +111,26 @@ class Storage(unittest.TestCase):
             refresh.due = 0
             refresh.tick(self.db)
             self.assertEqual(check.call_count, 2)
+
+
+    def test_a_finished_reading_waits_for_a_busy_ingester_and_a_failed_one_is_repeated_soon_once(self):
+        def tick(age, code=0):
+            refresh.child, refresh.buffer = Mock(returncode=code, pid=0), os.fdopen(os.memfd_create("board"), "w+b")
+            checked = pairs.now() - age*1000
+            board = dict(example("06-empty"), scope=SCOPE, checkedAtMs=checked, expiresAtMs=checked+60000)
+            refresh.buffer.write(wire.encode(board))
+            refresh.buffer.flush()
+            refresh.start_time, refresh.checked = time.monotonic() - age, checked
+            refresh.epoch, refresh.serial, refresh.due = board["epoch"], board["version"], time.monotonic() + 15
+            refresh.access, refresh.instance = ACCESS, self.instance
+            refresh.tick(self.db)
+            return refresh.state, round(refresh.wait_time(60))
+
+        refresh = pairs_refresh.Refresh(self.base, self.cfg, ACCESS.writer)
+        with patch.object(policy, "permit", return_value=ACCESS):
+            self.assertEqual([tick(1), tick(20), tick(26), tick(0, 1), tick(1), tick(0, 1)],
+                             [("published", 15), ("published", 15), ("unavailable", 2), ("unavailable", 15),
+                              ("published", 15), ("unavailable", 2)])
 
 
 class Collection(unittest.TestCase):
