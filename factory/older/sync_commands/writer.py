@@ -9,6 +9,7 @@ import sqlite3
 import sys
 from pathlib import Path
 
+from factory.base.problem import shown
 from factory.landing.commit_writer import Authority, LINE, WriterError, full_sha
 from factory.landing.writer_checks import Evidence
 from sync_interfaces import Services
@@ -167,9 +168,12 @@ def offline_capture(services, writer, args):
         prefix = offline_transcript.provider_prefix(args.client, args.session, writer.root,
                                                     agent_client.state_dir(writer.root), args.cut)
         return capture_session(services, writer, args.session, prefix=prefix, register=False)
-    except Exception:
-        # Parser errors, file names and database diagnostics can contain source values.
-        raise WriterError("offline capture could not verify the requested checkpoint or stored cut") from None
+    except Exception as exc:
+        # Parser errors, file names and database diagnostics can contain source values. Say only the words
+        # that stand in the code.
+        reason = shown(exc).get("reason")
+        raise WriterError("offline capture could not verify the requested checkpoint or stored cut"
+                          + (f" ({reason})" if reason else "")) from None
 
 
 def run(services: Services, argv: list[str]) -> int:

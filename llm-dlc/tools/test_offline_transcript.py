@@ -17,7 +17,7 @@ from factory.clients import harness_standin as scripted
 from factory.clients.trial_transport import Pi, OpenCode
 from factory.older.sync_commands import writer
 from cache_files import sha256
-from capture_store import CaptureStore
+from capture_store import CaptureStore, ProviderPrefix
 import capture_store
 import redactor
 import pi_transcript
@@ -119,7 +119,9 @@ class Conversation(unittest.TestCase):
     def redaction_case(self, client):
         self.prepare_capture(client)
         # Each value is new for this test, including the one in private reasoning.
-        labels = ["prompt", "command", "tool-output", "reply", "summary", "diagnostic"]
+        labels = ["prompt", "command", "tool-output", "reply", "summary"]
+        if client == "pi":
+            labels.append("diagnostic")  # OpenCode's checks refuse a step that has an error
         examples = {label: label + " " + "sk" + "-" + uuid.uuid4().hex for label in labels}
         hidden = "not-for-capture-" + uuid.uuid4().hex
         self.examples = examples
@@ -134,7 +136,8 @@ class Conversation(unittest.TestCase):
         self.assertFalse(any(value.encode() in plain for value in examples.values()))
         rows = [json.loads(line) for line in plain.splitlines()]
         self.assertTrue(rows[2]["message"]["content"][0]["content"].startswith("tool-output "))
-        self.assertTrue(rows[3]["error"].startswith("diagnostic "))
+        if client == "pi":
+            self.assertTrue(rows[3]["error"].startswith("diagnostic "))
         self.assertTrue(rows[4]["summary"].startswith("summary "))
         for path in self.archive.rglob("*"):
             if path.is_file():
@@ -147,6 +150,23 @@ class Conversation(unittest.TestCase):
 
     def test_pi_private_capture_redacts_every_text_field(self):
         self.redaction_case("pi")
+
+    def test_a_failed_opencode_step_keeps_its_redacted_message_without_the_response(self):
+        self.prepare_capture("opencode")
+        secret, body = "sk" + "-" + uuid.uuid4().hex, "not-for-capture-" + uuid.uuid4().hex
+        # The pinned release's own form (packages/schema/src/session-message.ts and session-error.ts).
+        error = dict(type="provider.unknown", message="failed with " + secret, status=500, response=dict(body=body))
+        step = dict(type="assistant", id="msg_1", agent="build", content=[], finish="error", error=error,
+                    model=dict(providerID="fixture", id="local"), time=dict(created=5, completed=6))
+        raw, rows = lines(opencode_transcript.project([step], self.trace)), []
+        opencode_transcript.read(raw, self.trace, capture=rows)
+        file = self.cwd / "failed.jsonl"
+        file.write_bytes(raw)
+        prefix = ProviderPrefix(file, self.trace, "failed", "opencode", len(raw), sha256(raw), "0" * 64, 1, "0" * 64,
+                                lambda data, start: rows, lambda: None)
+        _, _, plain = CaptureStore(self.archive).capture(file, self.trace, "failed", self.redact, prefix=prefix)
+        self.assertTrue(json.loads(plain)["error"].startswith("failed with "))
+        self.assertFalse(secret.encode() in plain or body.encode() in raw)
 
     def writer_command(self, *args, code=0):
         out, err = StringIO(), StringIO()
@@ -236,7 +256,7 @@ class Conversation(unittest.TestCase):
         internal = json.loads(self.path.read_bytes())
         continuity.persist(self.path, dict(internal, transcriptGap=True))
         continuity.persist(self.host, dict(self.public, checkpoint=sha256(self.path.read_bytes())))
-        self.writer_command(*args, code=1)
+        self.assertIn("(offline transcript has a gap)", self.writer_command(*args, code=1))
         early = self.writer_command(*args, "--cut", "1")
         self.assertEqual(early["lines"], 2)
         self.file.write_bytes(self.file.read_bytes().replace(b"first", b"other"))
@@ -308,7 +328,6 @@ class Conversation(unittest.TestCase):
                     last.update(time=dict(created=3, completed=4), finish="tool-calls")
                     self.entries.append(dict(type="assistant", id=last["id"]+"b", model=self.info["model"],
                                              finish="stop", time=dict(created=5, completed=6),
-                                             errorMessage=self.examples.get("diagnostic"),
                                              content=[text(self.examples.get("reply", "reply"))]))
                 end = len(self.entries) + 2
                 self.entries.append(dict(type="idle", id=last["id"]+"i", outcome="succeeded", time=dict(created=end)))

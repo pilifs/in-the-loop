@@ -176,6 +176,12 @@ printing the trace. An incomplete write after the selected boundary is
 ignored. A change inside it prevents capture. A retry reuses verified
 segments. Reopening an older checkpoint preserves the most recent one.
 
+A refusal names its reason. While a worker is finishing a turn, the latest
+checkpoint can need reconciliation for a moment. Ask again. If a compaction
+failed, or a turn failed before its shell command started, the latest one is
+incomplete. Name an earlier checkpoint with `--cut`. A turn that failed later
+keeps the part up to its running command.
+
 ### An interrupted attempt
 
 An isolation or startup failure before the client is ready to receive a
