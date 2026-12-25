@@ -1,0 +1,669 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/apache/commons-lang/pull/1733",
+  "kind": "landed",
+  "summary": "S08 · The floating-point varargs extrema should select the same signed zero as the JDK extrema in either argument order.",
+  "revisions": {
+    "parent": "c3e09d34864d434ad671944d693d67ee07206cfc",
+    "fix": "aafee70bfdfc7617ed509b54e3971441a3a5f57d"
+  },
+  "compare": "https://github.com/apache/commons-lang/compare/c3e09d34864d434ad671944d693d67ee07206cfc...aafee70bfdfc7617ed509b54e3971441a3a5f57d",
+  "submittedHead": "15004851afd22d657d74756016060eb8e4083802",
+  "targetTip": "c3e09d34864d434ad671944d693d67ee07206cfc",
+  "previousReport": "verification/projects/apache/commons-lang/1733/c3e09d34864d434ad671944d693d67ee07206cfc-aafee70bfdfc7617ed509b54e3971441a3a5f57d/review.md",
+  "state": "reported",
+  "claims": [
+    {
+      "id": "S08.1",
+      "role": "Intent",
+      "statement": "Parent (max,min) = (−0,−0). Landed = (+0,−0).",
+      "subjectId": "subject-8adc474d8f76",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "control": "S08.3",
+      "domain": "Use the ordered pair [−0,+0] for both calls.",
+      "basis": "The parent’s strict comparisons keep the first equal value. JDK Math.max selects positive zero and Math.min selects negative zero.",
+      "falsifier": "A different result, exception phase or post-state on either side.",
+      "observerChallenge": {
+        "alternative": "Keep the first tied zero regardless of sign.",
+        "observation": "Use the ordered pair [−0,+0] for both calls. Compare the complete registered return or exception.",
+        "independentControl": "S08.3"
+      },
+      "parentQuestions": [
+        "q1"
+      ],
+      "deployment": "pins",
+      "expected": {
+        "parent": {
+          "return": "8000000000000000,8000000000000000"
+        },
+        "fix": {
+          "return": "0,8000000000000000"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "S08.1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "8000000000000000,8000000000000000"
+          },
+          "receipt": "runs/20261215-095517-pr-commons-lang-1733-review-4e7be5d7/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "S08.1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "0,8000000000000000"
+          },
+          "receipt": "runs/20261215-095517-pr-commons-lang-1733-review-4e7be5d7/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "S08.2",
+      "role": "Variation",
+      "statement": "Parent gives (+0,+0). Landed gives (+0,−0).",
+      "subjectId": "subject-8adc474d8f76",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "control": "S08.3",
+      "domain": "Reverse only the array order to [+0,−0].",
+      "basis": "Reversing a tie changes which value the parent retains. The mathematical extrema are invariant under permutation.",
+      "falsifier": "A different result, exception phase or post-state on either side.",
+      "observerChallenge": {
+        "alternative": "Keep the first tied zero regardless of sign.",
+        "observation": "Reverse only the array order to [+0,−0]. Compare the complete registered return or exception.",
+        "independentControl": "S08.3"
+      },
+      "parentQuestions": [
+        "q2"
+      ],
+      "deployment": "pins",
+      "expected": {
+        "parent": {
+          "return": "0,0"
+        },
+        "fix": {
+          "return": "0,8000000000000000"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "S08.2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "0,0"
+          },
+          "receipt": "runs/20261215-095517-pr-commons-lang-1733-review-4e7be5d7/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "S08.2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "0,8000000000000000"
+          },
+          "receipt": "runs/20261215-095517-pr-commons-lang-1733-review-4e7be5d7/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "S08.3",
+      "role": "Control",
+      "statement": "Both yield (+1,−1), in (max,min) order.",
+      "subjectId": "subject-8adc474d8f76",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "control": "S08.3",
+      "domain": "Supply the two finite values [−1,+1].",
+      "basis": "Ordinary strict comparisons distinguish these inputs.",
+      "falsifier": "A different result, exception phase or post-state on either side.",
+      "observerChallenge": {
+        "alternative": "Keep the first tied zero regardless of sign.",
+        "observation": "Supply the two finite values [−1,+1]. Compare the complete registered return or exception.",
+        "independentControl": "S08.3"
+      },
+      "parentQuestions": [
+        "q3"
+      ],
+      "deployment": "pins",
+      "expected": {
+        "parent": {
+          "return": "3ff0000000000000,bff0000000000000"
+        },
+        "fix": {
+          "return": "3ff0000000000000,bff0000000000000"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "S08.3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "3ff0000000000000,bff0000000000000"
+          },
+          "receipt": "runs/20261215-095517-pr-commons-lang-1733-review-4e7be5d7/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "S08.3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "3ff0000000000000,bff0000000000000"
+          },
+          "receipt": "runs/20261215-095517-pr-commons-lang-1733-review-4e7be5d7/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "S08.4",
+      "role": "Challenge",
+      "statement": "Parent yields (negative infinity,negative infinity). Landed yields (positive infinity,negative infinity).",
+      "subjectId": "subject-8adc474d8f76",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "control": "S08.3",
+      "domain": "Use float[] [−0f,+0f]. Chain each result into 1.0f/result and observe its signed infinity.",
+      "basis": "IEEE floating division exposes the selected sign through downstream arithmetic independently of a raw-bits assertion.",
+      "falsifier": "A different result, exception phase or post-state on either side.",
+      "observerChallenge": {
+        "alternative": "Keep the first tied zero regardless of sign.",
+        "observation": "Use float[] [−0f,+0f]. Chain each result into 1.0f/result and observe its signed infinity. Compare the complete registered return or exception.",
+        "independentControl": "S08.3"
+      },
+      "parentQuestions": [
+        "q4"
+      ],
+      "deployment": "pins",
+      "expected": {
+        "parent": {
+          "return": "-Infinity,-Infinity"
+        },
+        "fix": {
+          "return": "Infinity,-Infinity"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "S08.4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "-Infinity,-Infinity"
+          },
+          "receipt": "runs/20261215-095517-pr-commons-lang-1733-review-4e7be5d7/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "S08.4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "Infinity,-Infinity"
+          },
+          "receipt": "runs/20261215-095517-pr-commons-lang-1733-review-4e7be5d7/observations.json",
+          "deployment": "pins"
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261215-095517-pr-commons-lang-1733-review-4e7be5d7",
+      "state": "collected",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "d36cf16be374f5de81337b27ba3deacb65f8a45b",
+      "finishedAt": "2026-12-15T14:40:15+00:00",
+      "receiptSha256": "02c5c4334d314758c712e42442db94bfbdbba55708ea04a74b37e4603ae957e3",
+      "specification": "../../../../../../../jobs/2026/12/15/20261215-095517-pr-commons-lang-1733-review-4e7be5d7.json",
+      "wallSeconds": 69.4,
+      "evidence": "runs/20261215-095517-pr-commons-lang-1733-review-4e7be5d7/execution.json"
+    }
+  ],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setup": {
+    "lock": "verification/setups/java-pr-fast-follow/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-21",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/eb4def096bbd6219875a800a5ba45baf417b369b1066ffbe2026b860031f3874.json",
+        "job": "20261201-043000-java-pr-fast-follow-commons-lang-1733-la-74537cee",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "S08.3"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 8
+    },
+    "timeToFirstUsefulSeconds": 17097.547931,
+    "maintainerQuestions": 0,
+    "openFormalSides": 0
+  },
+  "questions": [],
+  "priorWork": "verification/projects/apache/commons-lang/1733/c3e09d34864d434ad671944d693d67ee07206cfc-aafee70bfdfc7617ed509b54e3971441a3a5f57d/review.md supplies the original histories. Only the registered child domain is in scope.",
+  "planSha256": "fdea9dfd41ad8f48704b30b8a22571ae7b22139b358aa45231b1a6e12ee19466",
+  "assessment": "backlog-s08-v1",
+  "previousAssessment": "../../review.md",
+  "originalDeployment": "original-deployment.json",
+  "routing": {
+    "schema": "project-routing/v1",
+    "url": "https://github.com/apache/commons-lang/pull/1733",
+    "revisions": {
+      "parent": "c3e09d34864d434ad671944d693d67ee07206cfc",
+      "fix": "aafee70bfdfc7617ed509b54e3971441a3a5f57d"
+    },
+    "trees": {
+      "parent": "a2e2775742c2dd9e6d43f94869ec8f2439a68dbc",
+      "fix": "c40dbdf2583f6c8094606071d65f18cb34610e76"
+    },
+    "changedFiles": 2,
+    "complete": true,
+    "rows": [
+      {
+        "id": "subject-8adc474d8f76",
+        "subject": "shipped-runtime",
+        "consumer": "callers of the shipped API",
+        "relation": "intent",
+        "method": "original-jvm",
+        "decision": "build-proof",
+        "minimumInput": "original module, ordered dependencies and observation JVM",
+        "rationale": [
+          "The changed Java source belongs to the module's main implementation."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "src/main/java/org/apache/commons/lang3/math/NumberUtils.java",
+            "blob": "0637a5ac2cd8041a2f8a2c411a8420af65c81106",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "commons-lang3",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "2df427c737f3d3975ab24038d14f3858e27d91aa"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "src/main/java/org/apache/commons/lang3/math/NumberUtils.java",
+            "blob": "84b954bfd169d0ecb216ae9979c6d09389671b51",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "commons-lang3",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "2df427c737f3d3975ab24038d14f3858e27d91aa"
+            }
+          }
+        ],
+        "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+      },
+      {
+        "id": "subject-5a78ae0d60eb",
+        "subject": "published-test-tooling",
+        "consumer": "downstream consumers of the attached test JAR",
+        "relation": "intent",
+        "method": "artifact-check",
+        "decision": "focused",
+        "minimumInput": "the commons-lang3:tests test JAR, its member inventory and a consumer",
+        "rationale": [
+          "The declaring POM binds the test-jar goal to package test classes and resources."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "src/test/java/org/apache/commons/lang3/math/NumberUtilsTest.java",
+            "blob": "dc0ac6450cd7ed83ac397c1ed68e9eb419fdb32e",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "commons-lang3",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "2df427c737f3d3975ab24038d14f3858e27d91aa",
+              "testArchive": "tests"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "src/test/java/org/apache/commons/lang3/math/NumberUtilsTest.java",
+            "blob": "ae8a45c7a82ddb099ad8fbbb2cbf6a18632df244",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "commons-lang3",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "2df427c737f3d3975ab24038d14f3858e27d91aa",
+              "testArchive": "tests"
+            }
+          }
+        ],
+        "question": "What does the change to published-test-tooling mean for downstream consumers of the attached test JAR?"
+      }
+    ],
+    "decision": "build-proof",
+    "auditRequested": false,
+    "decidedBy": "pinned Git tree classifier",
+    "firstBlocker": null,
+    "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+  },
+  "qualifiedQuestions": [
+    {
+      "id": "S08.1",
+      "domain": "Use the ordered pair [−0,+0] for both calls.",
+      "role": "Intent",
+      "population": "new",
+      "statement": "Parent (max,min) = (−0,−0). Landed = (+0,−0).",
+      "basis": "The parent’s strict comparisons keep the first equal value. JDK Math.max selects positive zero and Math.min selects negative zero.",
+      "falsifier": "A different result, exception phase or post-state on either side.",
+      "control": "S08.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "8000000000000000,8000000000000000"
+        },
+        "fix": {
+          "return": "0,8000000000000000"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261215-095517-pr-commons-lang-1733-review-4e7be5d7/observations.json",
+          "observed": {
+            "return": "8000000000000000,8000000000000000"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261215-095517-pr-commons-lang-1733-review-4e7be5d7/observations.json",
+          "observed": {
+            "return": "0,8000000000000000"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "S08.2",
+      "domain": "Reverse only the array order to [+0,−0].",
+      "role": "Variation",
+      "population": "new",
+      "statement": "Parent gives (+0,+0). Landed gives (+0,−0).",
+      "basis": "Reversing a tie changes which value the parent retains. The mathematical extrema are invariant under permutation.",
+      "falsifier": "A different result, exception phase or post-state on either side.",
+      "control": "S08.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "0,0"
+        },
+        "fix": {
+          "return": "0,8000000000000000"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261215-095517-pr-commons-lang-1733-review-4e7be5d7/observations.json",
+          "observed": {
+            "return": "0,0"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261215-095517-pr-commons-lang-1733-review-4e7be5d7/observations.json",
+          "observed": {
+            "return": "0,8000000000000000"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "S08.3",
+      "domain": "Supply the two finite values [−1,+1].",
+      "role": "Control",
+      "population": "new",
+      "statement": "Both yield (+1,−1), in (max,min) order.",
+      "basis": "Ordinary strict comparisons distinguish these inputs.",
+      "falsifier": "A different result, exception phase or post-state on either side.",
+      "control": "S08.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "3ff0000000000000,bff0000000000000"
+        },
+        "fix": {
+          "return": "3ff0000000000000,bff0000000000000"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261215-095517-pr-commons-lang-1733-review-4e7be5d7/observations.json",
+          "observed": {
+            "return": "3ff0000000000000,bff0000000000000"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261215-095517-pr-commons-lang-1733-review-4e7be5d7/observations.json",
+          "observed": {
+            "return": "3ff0000000000000,bff0000000000000"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "S08.4",
+      "domain": "Use float[] [−0f,+0f]. Chain each result into 1.0f/result and observe its signed infinity.",
+      "role": "Challenge",
+      "population": "new",
+      "statement": "Parent yields (negative infinity,negative infinity). Landed yields (positive infinity,negative infinity).",
+      "basis": "IEEE floating division exposes the selected sign through downstream arithmetic independently of a raw-bits assertion.",
+      "falsifier": "A different result, exception phase or post-state on either side.",
+      "control": "S08.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "-Infinity,-Infinity"
+        },
+        "fix": {
+          "return": "Infinity,-Infinity"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261215-095517-pr-commons-lang-1733-review-4e7be5d7/observations.json",
+          "observed": {
+            "return": "-Infinity,-Infinity"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261215-095517-pr-commons-lang-1733-review-4e7be5d7/observations.json",
+          "observed": {
+            "return": "Infinity,-Infinity"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    }
+  ],
+  "primaryOutcome": "covered",
+  "evidenceClasses": {
+    "finite original JVM": 4
+  },
+  "pairedProductProofs": 0,
+  "environmentAdmission": {
+    "eligible": [
+      "S08.1",
+      "S08.2",
+      "S08.3",
+      "S08.4"
+    ],
+    "blocked": {},
+    "prepared": {
+      "compile": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "21.0.13+9-LTS",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "eb4def096bbd6219875a800a5ba45baf417b369b1066ffbe2026b860031f3874",
+        "jobReceiptSha256": "c5173048e67c57ccebcb099d55ad6189f5656af31ff2813bfa73ce8eadb44bf1",
+        "revisions": {
+          "parent": "c3e09d34864d434ad671944d693d67ee07206cfc",
+          "fix": "aafee70bfdfc7617ed509b54e3971441a3a5f57d"
+        }
+      },
+      "observation": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "21.0.13+9-LTS",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "eb4def096bbd6219875a800a5ba45baf417b369b1066ffbe2026b860031f3874",
+        "jobReceiptSha256": "c5173048e67c57ccebcb099d55ad6189f5656af31ff2813bfa73ce8eadb44bf1",
+        "revisions": {
+          "parent": "c3e09d34864d434ad671944d693d67ee07206cfc",
+          "fix": "aafee70bfdfc7617ed509b54e3971441a3a5f57d"
+        }
+      },
+      "checker": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "21.0.13+9-LTS",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "eb4def096bbd6219875a800a5ba45baf417b369b1066ffbe2026b860031f3874",
+        "jobReceiptSha256": "c5173048e67c57ccebcb099d55ad6189f5656af31ff2813bfa73ce8eadb44bf1",
+        "revisions": {
+          "parent": "c3e09d34864d434ad671944d693d67ee07206cfc",
+          "fix": "aafee70bfdfc7617ed509b54e3971441a3a5f57d"
+        }
+      }
+    },
+    "roleStops": {}
+  },
+  "limitation": "The evidence covers the registered inputs and environments.",
+  "findings": []
+}
