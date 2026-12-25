@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2026-12-25T22:04:39.018Z",
-  "duration_seconds": 350696,
+  "ended": "2026-12-25T22:08:22.351Z",
+  "duration_seconds": 350919,
   "stats": {
     "turns": 120,
-    "api_calls": 3194,
-    "tool_calls": 5057,
-    "tool_errors": 69,
+    "api_calls": 3204,
+    "tool_calls": 5070,
+    "tool_errors": 70,
     "compactions": 44,
     "peak_context_tokens": 566885,
     "usage": {
-      "input_tokens": 6598,
-      "output_tokens": 7321264,
-      "cache_read_input_tokens": 1083131152,
-      "cache_creation_input_tokens": 22448221
+      "input_tokens": 6618,
+      "output_tokens": 7344967,
+      "cache_read_input_tokens": 1087063646,
+      "cache_creation_input_tokens": 22494269
     }
   },
   "tools": {
-    "Bash": 4901,
+    "Bash": 4914,
     "Write": 39,
     "Read": 31,
     "ToolSearch": 23,
@@ -700,24 +700,24 @@
     {
       "index": 44,
       "started": "2026-12-25T20:04:42.948Z",
-      "ended": "2026-12-25T22:04:39.018Z",
+      "ended": "2026-12-25T22:08:22.351Z",
       "turns": 2,
-      "api_calls": 52,
+      "api_calls": 62,
       "usage": {
-        "input_tokens": 108,
-        "output_tokens": 96018,
-        "cache_read_input_tokens": 11797992,
-        "cache_creation_input_tokens": 518492
+        "input_tokens": 128,
+        "output_tokens": 119721,
+        "cache_read_input_tokens": 15730486,
+        "cache_creation_input_tokens": 564540
       },
-      "peak_context_tokens": 366821
+      "peak_context_tokens": 412869
     }
   ],
   "log": {
-    "sha256": "ea6801060a616517033bacbf230d1a5d8857b94ed6160659d013942a268faf53",
-    "bytes": 46884967,
-    "lines": 39054,
+    "sha256": "dc7de6169ec0829c7254f98017c3226e2568ff689ad5dc854b7a74c5bd78459e",
+    "bytes": 47012579,
+    "lines": 39152,
     "gzip_bytes": null,
-    "cutId": "f93259683eab96264e20bf7f12f7952d88a3edc2b4cf7b99b190aab943649c59",
+    "cutId": "0095b8e987fdcbf7b765e5a6b3a82e8547aef7123d9337255e3b81170708a8a1",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -2852,6 +2852,14 @@
       "summary": "Measure a session by its own calls and its newest usable count",
       "body": "Before a brief continues a session, the queue measures the session's context and compacts it first if it is near its limit. Two logs hid a large session. In a Claude Code transcript a child's compaction counted as the session's own, so a session of 590,000 tokens passed for a compacted one. In a Codex log a total that is no number made the reader take an older record of 1,200 tokens, although the damaged one still held its input and output, 584,000 together. A total below zero was even taken as the size.\n\nA child's compaction is now passed over like its calls. For Codex the record's own input and output stand in for an unusable total. A record with a count that can't be one is no evidence, so the one before it is taken. The threshold, the settings and the choice of a session are unchanged. A domain start and a review both use this reader.\n\nEach of 10 deliberate faults fails a quick test. Tests that take over 0.2 seconds haven't run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "ea6801060a616517033bacbf230d1a5d8857b94ed6160659d013942a268faf53"
+    },
+    {
+      "change_id": "xtmwuotmzxvlxtrunnupzpuvrzywusul",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Take no example for a brief's stopping point",
+      "body": "A brief can show how to write a stopping point in a code block. The watcher returned that example, with the closing fence, in place of the real section after it. Intake found the heading in the block and gave no warning when there was no other. Headings that were empty or split over two lines passed too. And if the stopping point was the last section of a queued brief, the watcher also read the router of attached files and the definition that the queue adds below it.\n\nOne small reader of headings now serves the preview, the warnings at intake, the watcher and the check whether an open brief's agent declared a stop. It leaves out what a code block shows, and it counts an empty section as missing. The watcher reads only what the author wrote. A results page is still read whole and before the brief. The levels, the order, the limit on the text and what a warning leads to are as before.\n\nEach of 22 deliberate faults fails a quick test. Tests that take over 0.2 seconds haven't run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "dc7de6169ec0829c7254f98017c3226e2568ff689ad5dc854b7a74c5bd78459e"
     }
   ],
   "logs": {
@@ -4436,6 +4444,15 @@
       "lines": 39054,
       "gzip_bytes": null,
       "cutId": "f93259683eab96264e20bf7f12f7952d88a3edc2b4cf7b99b190aab943649c59",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "dc7de6169ec0829c7254f98017c3226e2568ff689ad5dc854b7a74c5bd78459e": {
+      "url": null,
+      "bytes": 47012579,
+      "lines": 39152,
+      "gzip_bytes": null,
+      "cutId": "0095b8e987fdcbf7b765e5a6b3a82e8547aef7123d9337255e3b81170708a8a1",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }

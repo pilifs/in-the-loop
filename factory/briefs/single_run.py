@@ -131,6 +131,7 @@ from factory.clients import agent_client
 from factory.briefs import conductor
 import doctor
 from factory.base import decided, person
+from factory.base.headings import section
 from factory.landing import landing
 from factory.briefs import queue_keeping
 from factory.briefs import scratch_copy, scratch_newer
@@ -1127,7 +1128,6 @@ def closing_message(path: str | None) -> str | None:
     return session_costs.turn_end(path)[1]
 
 
-STOPPING_POINT = re.compile(r"^(#{2,4})[ \t]+Stopping point[ \t]*$", re.I | re.M)
 STOPPING_LIMIT = 2000
 
 
@@ -1140,6 +1140,7 @@ def stopping_point(folder: Path, brief: str | None, *, ending="bounded") -> dict
     not "the work is done", and a list of what is not built is never empty."""
     if not brief:
         return None
+    from factory.briefs import durable_brief
     path = Path(brief).expanduser()
     path = path if path.is_absolute() else folder / path
     pages = (folder / "llm-dlc" / "loops" / f"{path.stem}-results.md", path)
@@ -1148,19 +1149,9 @@ def stopping_point(folder: Path, brief: str | None, *, ending="bounded") -> dict
             text = page.read_text()
         except (OSError, UnicodeError):
             continue
-        if ending == "open":
-            from factory.briefs import durable_brief
-            # A retained writer input can include annotations after the definition.
+        if page == path:  # the queue adds a router of attached files, the definition and what was delivered after the author's text
             text = text.partition(durable_brief.DEF_START)[0].partition(brief_artifacts.START)[0]
-            m = durable_brief.DIRECTION.search(text)
-        else:
-            m = STOPPING_POINT.search(text)
-        if not m:
-            continue
-        rest = text[m.end():]
-        end = re.search(rf"^#{{1,{len(m.group(1))}}}[ \t]", rest, re.M)
-        said = rest[:end.start() if end else len(rest)].strip()
-        if said:
+        if said := section(text, durable_brief.DIRECTION if ending == "open" else durable_brief.STOPPING_POINT):
             try:
                 shown = str(page.resolve().relative_to(folder.resolve()))
             except ValueError:
@@ -1263,7 +1254,7 @@ def open_flags(folder: Path, entry: str) -> list[str]:
     from factory.briefs import durable_brief
     page = folder / "llm-dlc" / "loops" / f"{Path(entry).name}-results.md"
     try:
-        return ["agent-declared-stop"] if durable_brief.STOP_CLAIM.search(page.read_text()) else []
+        return ["agent-declared-stop"] if durable_brief.claims_stop(page.read_text()) else []
     except (OSError, UnicodeError):
         return []
 
