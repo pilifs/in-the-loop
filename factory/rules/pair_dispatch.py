@@ -1,6 +1,7 @@
 """Freeze the instructions and named audience before asking for one signature."""
 from __future__ import annotations
 
+from datetime import datetime, timezone
 import hashlib
 import json
 import re
@@ -105,8 +106,19 @@ def packet(raw):
     return validate_packet(decode(raw))
 
 
+def deadline(doc):
+    value = doc.get("expires")
+    require(isinstance(value, str) and re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z", value),
+            "give the final draft an expiry in UTC as YYYY-MM-DDTHH:MM:SSZ")
+    try:
+        return int(datetime.strptime(value, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc).timestamp())
+    except (ValueError, OverflowError):
+        raise Problem("invalid UTC expiry") from None
+
+
 def validate_packet(doc):
-    require(isinstance(doc, dict) and set(doc) == {"seats", "message", "everybody", "sections"})
+    fields = {"seats", "message", "everybody", "sections"}
+    require(isinstance(doc, dict) and set(doc) in (fields, fields | {"expires"}))
     audience = names(doc["seats"])
     message(doc["message"], MESSAGE)
     message(doc["everybody"])
@@ -120,6 +132,9 @@ def validate_packet(doc):
         message(section["text"])
     missing = set(audience) - covered
     require(not missing, "missing section for " + ", ".join(sorted(missing)))
+    if "expires" in doc:
+        deadline(doc)
+        require(covered == set(audience), "remove excluded seats and empty groups from the final draft")
     return doc
 
 
@@ -141,6 +156,9 @@ def select(draft, expiry, *, exclude=(), edit=None):
     require(type(expiry) is int and expiry > 0, "expected an expiry time")
     doc = draft["packet"]
     omit = set(exclude)
+    if "expires" in doc:
+        require(not omit and edit in (None, doc["message"]) and expiry == deadline(doc),
+                "the approved draft must match the frozen text, recipients and expiry")
     require(omit <= set(doc["seats"]) and len(omit) < len(doc["seats"]), "invalid or empty selection")
     chosen = [dict(s, route=ROUTES[s["client"]], delivery=key([draft["draft"], s["name"]]))
               for s in draft["recipients"] if s["name"] not in omit]

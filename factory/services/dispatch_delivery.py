@@ -236,7 +236,7 @@ class Deliveries:
         deadline = time.monotonic() + seconds
         while True:
             value, generation = self.work.value(slot(draft))
-            if generation == 2 and value not in ("withdrawn", "cancelled"):
+            if generation == 2 and value not in ("withdrawn", "cancelled", "superseded"):
                 entries, _ = roster(self.work, [doc["author"]])
                 still_current(entries[0][0], doc["origin"])
                 self.d.expiry(self.manifest(value)["expires"])

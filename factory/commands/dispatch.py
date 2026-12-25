@@ -29,7 +29,11 @@ def dispatch():
 @command("dispatch draft", CHANGE)
 @participant
 def draft(desk, actor, file):
-    """Freeze the exact message and named sections from a private JSON packet."""
+    """Freeze final seats, text, sections and UTC expires (YYYY-MM-DDTHH:MM:SSZ).
+
+    A new final draft replaces your previous pending approval line.
+    Remove excluded names from seats and sections before submitting.
+    """
     from ..base.pairing import session
     name = desk.work.value(session(actor))[0]
     if not name:

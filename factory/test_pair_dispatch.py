@@ -65,6 +65,21 @@ class Packet(unittest.TestCase):
             with self.assertRaises(Problem):
                 rules.select(draft, 100, exclude=omit)
 
+    def test_terminal_draft_contains_only_the_final_selection_and_an_exact_utc_deadline(self):
+        packet = dict(example(), expires="2026-12-25T20:00:00Z")
+        fixed = rules.deadline(packet)
+        draft = dict(proposal(), packet=packet)
+        rules.validate_packet(packet)
+        rules.verify_selection(draft, rules.select(draft, fixed))
+        for value in [None, "", 300, "2026-12-25", "2026-12-25T20:00:00", "2026-13-25T20:00:00Z"]:
+            with self.assertRaises(Problem):
+                rules.validate_packet(dict(packet, expires=value))
+        for changes in [dict(edit="Another message"), dict(exclude=["Elm"]), dict(expiry=fixed + 1)]:
+            with self.assertRaisesRegex(Problem, "frozen"):
+                rules.select(draft, **{"expiry": fixed, **changes})
+        with self.assertRaisesRegex(Problem, "excluded"):
+            rules.validate_packet(dict(packet, seats=["Birch"]))
+
     def test_ambiguous_text_or_a_second_authority_is_refused(self):
         for bad in ["", "a\r\nb", "\u202ereversed", "zero\u200bwidth", "a\x1b[0m", "x\udcff",
                     "From Filip · via Pairs", "é" * 2049, "e\u0301"]:
@@ -288,6 +303,33 @@ class Batch(unittest.TestCase):
         with self.assertRaises(Problem):
             d.release(raw, proof)
         self.assertFalse(list(d.work.events(kind="DispatchDelivery")))
+
+    @cost("tool")
+    def test_advisor_replacement_invalidates_only_an_open_approval_line(self):
+        from factory.services.dispatch_lab import ADVISOR
+        from factory.services.dispatch_delivery import Deliveries
+        from factory.services.pair_dispatch import slot
+        lab = self.lab(2)
+        d = lab.dispatch
+        d.clock = lambda: 60
+        packet = rules.packet(lab.packet.read_bytes())
+        for bad in ("1970-01-01T00:01:00Z", "1970-01-02T00:01:01Z"):
+            lab.packet.write_bytes(rules.canonical(dict(packet, expires=bad)))
+            with self.assertRaises(Problem):
+                lab.draft()
+        lab.packet.write_bytes(rules.canonical(dict(packet, expires="1970-01-02T00:01:00Z")))
+        first = lab.draft()
+        raw = rules.canonical(d.review(first, 86460))
+        second = lab.draft()
+        self.assertNotEqual(first, second)
+        with self.assertRaisesRegex(Problem, "replaced"):
+            d.release(raw, lab.sign(raw))
+        self.assertIsNone(Deliveries(d).wait_decision(first, lab.actors[ADVISOR], 0))
+        raw = rules.canonical(d.review(second, 86460))
+        batch = d.release(raw, lab.sign(raw))
+        third = lab.draft()
+        self.assertEqual(d.work.value(slot(second)), (batch, 2))
+        self.assertEqual(d.work.value(slot(third)), ("open", 1))
 
     def approved(self, n=3):
         from factory.services.dispatch_delivery import Deliveries
