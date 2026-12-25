@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2026-12-25T23:03:38.485Z",
-  "duration_seconds": 354235,
+  "ended": "2026-12-25T23:04:53.273Z",
+  "duration_seconds": 354310,
   "stats": {
     "turns": 123,
-    "api_calls": 3285,
-    "tool_calls": 5174,
+    "api_calls": 3288,
+    "tool_calls": 5178,
     "tool_errors": 70,
     "compactions": 45,
     "peak_context_tokens": 566885,
     "usage": {
-      "input_tokens": 6786,
-      "output_tokens": 7484165,
-      "cache_read_input_tokens": 1115476424,
-      "cache_creation_input_tokens": 22887362
+      "input_tokens": 6792,
+      "output_tokens": 7488183,
+      "cache_read_input_tokens": 1116283733,
+      "cache_creation_input_tokens": 22891687
     }
   },
   "tools": {
-    "Bash": 5018,
+    "Bash": 5022,
     "Write": 39,
     "Read": 31,
     "ToolSearch": 23,
@@ -714,24 +714,24 @@
     {
       "index": 45,
       "started": "2026-12-25T22:46:24.140Z",
-      "ended": "2026-12-25T23:03:38.485Z",
+      "ended": "2026-12-25T23:04:53.273Z",
       "turns": 1,
-      "api_calls": 40,
+      "api_calls": 43,
       "usage": {
-        "input_tokens": 82,
-        "output_tokens": 69292,
-        "cache_read_input_tokens": 8249740,
-        "cache_creation_input_tokens": 246404
+        "input_tokens": 88,
+        "output_tokens": 73310,
+        "cache_read_input_tokens": 9057049,
+        "cache_creation_input_tokens": 250729
       },
-      "peak_context_tokens": 267955
+      "peak_context_tokens": 272280
     }
   ],
   "log": {
-    "sha256": "15a04439eab0ffef8f21d18398d351b8a29d0068bcd952fa5e093f4c8dccfa0a",
-    "bytes": 47873093,
-    "lines": 39994,
+    "sha256": "546c4845e6894bfc975e7d846671ffc324679af222420927180c4e96a163af0e",
+    "bytes": 47895801,
+    "lines": 40021,
     "gzip_bytes": null,
-    "cutId": "de7939bee63d56a65f64d151bcc3d17225aefb5bc56b1c66f98211bcc3324597",
+    "cutId": "0efc60a28eeefa6cf77d224d33a0b3dd13a709223b4d0e4d66898058401ae8bb",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -3002,6 +3002,14 @@
       "summary": "Write down what the intake reads now",
       "body": "The results page for the drafts 26 and 37 and the check for sign-in messages: each case before and after, the checks, what wasn't tested and what stays as it was.\n\nThe line with the six guard marks, merged just before this, is 56c7d3c49315. The merge's own message has the last two digits wrong.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "15a04439eab0ffef8f21d18398d351b8a29d0068bcd952fa5e093f4c8dccfa0a"
+    },
+    {
+      "change_id": "xqrynruvmrtwlkkovrtwkvpkrkpwunnm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Leave no files behind after the sign-in tests",
+      "body": "The helper that writes a made-up turn for these tests made a new folder on every call, and nothing removed it. The test this round added had made that worse, with twelve more folders per run. The turn now lies in a folder of the test and goes away with it. That also covers the two older tests in the class.\n\nFound by sp-r in review. After both quick tests of the class nothing is left, and both deliberate faults in the sign-in check still fail. Tests that take over 0.2 seconds haven't run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "546c4845e6894bfc975e7d846671ffc324679af222420927180c4e96a163af0e"
     }
   ],
   "logs": {
@@ -4730,6 +4738,15 @@
       "lines": 39994,
       "gzip_bytes": null,
       "cutId": "de7939bee63d56a65f64d151bcc3d17225aefb5bc56b1c66f98211bcc3324597",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "546c4845e6894bfc975e7d846671ffc324679af222420927180c4e96a163af0e": {
+      "url": null,
+      "bytes": 47895801,
+      "lines": 40021,
+      "gzip_bytes": null,
+      "cutId": "0efc60a28eeefa6cf77d224d33a0b3dd13a709223b4d0e4d66898058401ae8bb",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }

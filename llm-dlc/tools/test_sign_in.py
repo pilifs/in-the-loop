@@ -35,13 +35,6 @@ EXPIRED = ("Failed to authenticate: this login reached its time limit and cannot
            "sign in again, or use `claude setup-token` and set CLAUDE_CODE_OAUTH_TOKEN for unattended jobs")
 
 
-def stream(*events: dict) -> Path:
-    folder = Path(tempfile.mkdtemp(dir=os.environ.get("TMPDIR") or None))
-    path = folder / "turn.jsonl"
-    path.write_text("".join(json.dumps(e, ensure_ascii=False) + "\n" for e in events), encoding="utf-8")  # as Claude Code writes it
-    return path
-
-
 def says(text: str, **more) -> dict:
     return {"type": "assistant", "message": {"role": "assistant", "content": [{"type": "text", "text": text}], **more}}
 
@@ -51,8 +44,16 @@ def result(subtype: str, text: str, is_error: bool | None = None) -> dict:
 
 
 class TheWordsOfAClient(unittest.TestCase):
+    def setUp(self):
+        self.turn = Path(self.enterContext(tempfile.TemporaryDirectory())) / "turn.jsonl"
+
+    def stream(self, *events: dict) -> Path:
+        """The turn's file with these events alone, as Claude Code writes them."""
+        self.turn.write_text("".join(json.dumps(e, ensure_ascii=False) + "\n" for e in events), encoding="utf-8")
+        return self.turn
+
     def test_each_clients_form_is_read_and_an_agents_own_words_are_not(self):
-        read = lambda *events: agent_client.turn_sign_in(stream(*events))
+        read = lambda *events: agent_client.turn_sign_in(self.stream(*events))
         # Claude Code, as on 2026-12-04: the agent had closed its turn, and the result is "success" with is_error.
         self.assertIn("Failed to authenticate", read(says("The work is committed."), says(EXPIRED, model="<synthetic>"),
                                                      result("success", EXPIRED, is_error=True)))
@@ -90,14 +91,14 @@ class TheWordsOfAClient(unittest.TestCase):
                                      ([says(expired, model="<synthetic>")], "Failed to authenticate."),
                                      ([says(EXPIRED, model="<synthetic>"), says(went_on)], None),
                                      ([says(EXPIRED, model="<synthetic>"), result("success", went_on)], None)):
-                    self.assertEqual(agent_client.turn_sign_in(stream(*events)), said)
+                    self.assertEqual(agent_client.turn_sign_in(self.stream(*events)), said)
 
     @cost("tool")
     def test_the_command_the_loops_ask_with_answers_by_its_exit_status(self):
         ask = lambda path: subprocess.run([sys.executable, str(TOOLS / "agent_client.py"), "sign-in", str(path)], capture_output=True, text=True)
-        out = ask(stream(result("success", EXPIRED, is_error=True)))
+        out = ask(self.stream(result("success", EXPIRED, is_error=True)))
         self.assertEqual((out.returncode, out.stdout.strip()[:22]), (0, "Failed to authenticate"))
-        out = ask(stream(result("success", "The work is done.")))
+        out = ask(self.stream(result("success", "The work is done.")))
         self.assertEqual((out.returncode, out.stdout), (1, ""))
 
 
