@@ -1,0 +1,96 @@
+# Should the new `itl why` become the default?
+
+25 December 2026 · SHA and sh-r · repository cut `b96bcfff88146786f22e83e735900668b96b68b7`
+
+## What changed on the same commits?
+
+I ran the old text and `--json` alongside `--collaboration` and `--json=v2` with the same
+development build. Each comparison used a read-only repository and journals, no network,
+a disposable write layer for derived indexes and report receipts, and an 896 MiB memory limit.
+The shared journal continued to advance, so counts describe the recorded reads, not one
+simultaneous snapshot. The measurements retained counts and revisions only.
+
+The sample is deliberately weighted toward known evidence. In `git rev-list --topo-order`
+order at the cut, I chose positions 11,487 (the root), 8,616, 5,744, 2,872, 1,436 and 718
+counting from zero, all seven reachable candidates with a recorded call in the writer chain,
+the four previous review examples, then the first four merges and first four non-merges.
+Results on these 25 commits are not estimates for the whole repository.
+
+The first two columns after the revision count recorded sessions named directly or only by
+incoming messages, and those with a turn hint. The landing column compares shared events
+in v1 with all landing rows in v2. V2 can add direct writer records. A receipt alone cannot
+establish a maker. The review column reports coverage of this object, even when the report
+also shows reviews of an incoming change.
+
+| Revision | Named here / incoming only | Turn hints | Landing rows v1 / v2 | Receipts | Predecessors | Review coverage |
+|---|---:|---:|---:|---:|---:|---|
+| `9c2f2310d682` | 0 / 0 | 0 | 0 / 0 | 0 | 0 | not on record |
+| `767fe7970be8` | 2 / 0 | 0 | 0 / 0 | 0 | 1 | not on record |
+| `bb7c8b4b7da5` | 0 / 0 | 0 | 0 / 0 | 0 | 1 | not on record |
+| `af3e375b7a9b` | 0 / 0 | 0 | 0 / 0 | 0 | 1 | not on record |
+| `5e592be07a6f` | 2 / 0 | 0 | 0 / 0 | 0 | 1 | not on record |
+| `3e6a7d8ebe68` | 1 / 15 | 4 | 2 / 2 | 0 | 1 | not on record |
+| `a99cc0454de4` | 1 / 0 | 1 | 2 / 2 | 0 | 1 | reviewed |
+| `e2ae86a2b8e2` | 1 / 0 | 1 | 2 / 2 | 0 | 1 | reviewed |
+| `225746ee2c6d` | 1 / 0 | 1 | 2 / 2 | 0 | 1 | in reviewed range |
+| `a1bb5773fcf5` | 1 / 0 | 1 | 2 / 2 | 0 | 1 | reviewed |
+| `1d7e84009335` | 1 / 0 | 1 | 2 / 2 | 0 | 1 | reviewed |
+| `109a682a4a9b` | 1 / 0 | 1 | 2 / 2 | 0 | 1 | in reviewed range |
+| `fc9f6e5aeeea` | 1 / 0 | 1 | 2 / 2 | 0 | 1 | in reviewed range |
+| `61cdf0962694` | 1 / 0 | 1 | 2 / 4 | 1 | 1 | reviewed |
+| `293c9a049d7a` | 1 / 0 | 1 | 2 / 4 | 1 | 1 | reviewed |
+| `510efb3240a6` | 1 / 1 | 2 | 0 / 2 | 0 | 0 | not on record |
+| `b92a5e4a5846` | 1 / 0 | 1 | 4 / 4 | 1 | 1 | not on record |
+| `b96bcfff8814` | 0 / 1 | 1 | 4 / 4 | 0 | 1 | not on record |
+| `74d2bf0696be` | 0 / 1 | 1 | 18 / 18 | 0 | 1 | not on record |
+| `c75c23144f35` | 0 / 1 | 1 | 22 / 22 | 0 | 1 | not on record |
+| `0714f23c318f` | 0 / 1 | 1 | 12 / 12 | 0 | 1 | not on record |
+| `562a4198181c` | 1 / 0 | 1 | 2 / 4 | 1 | 1 | reviewed |
+| `3578f752e5d3` | 1 / 0 | 1 | 2 / 4 | 1 | 1 | reviewed |
+| `ecb17794c72b` | 1 / 0 | 1 | 2 / 2 | 1 | 0 | in reviewed range |
+| `371dbcc9077c` | 1 / 0 | 1 | 2 / 2 | 1 | 0 | in reviewed range |
+
+- **Finding people.** The default found 40 commit/session matches across 22 commits.
+  Twenty came only from incoming messages. It showed 24 turn hints on 20 commits.
+  None used the text for a verified committing call. These are useful leads, with
+  `itl show` links. The collaboration text omits that route.
+- **Attributing the command.** All 25 optional reports said “Maker not on record”.
+  Seven contained a receipt with an unavailable caller. The other 18 lacked a receipt
+  in the current generation. None supplied a verified interval. Every report noted
+  the writer restart. All 25 reported current source reads, with 64 registered
+  streams and shared positions from 5,847 through 6,052. Freshness does not imply
+  that a historical action was recorded. Neither format returned an assertion in this sample.
+- **Review and history.** Eight commits were reviewed heads and five more fell
+  inside a reviewed range. Four recent merge reports showed an incoming review
+  while keeping the merge itself open. V2 identified 21 predecessor edges,
+  included advice on 14 commits and showed later changes on six. Three reports
+  flagged unavailable jj evolution. V1 has no corresponding review or rewrite sections.
+- **Landings.** V2 JSON preserved every one of the 88 shared event references
+  counted per report in v1 and had 98 landing rows overall. The collaboration
+  text does not display the full v1 landing story. The extra context in JSON
+  will not help a reader who only uses the text command.
+- **Timing.** The first `--json=v2` read of `767fe7970be8` exceeded a 38 s
+  timeout. It succeeded on a separate bounded attempt. This comparison
+  establishes content differences, not a latency guarantee.
+
+## Who depends on the current interface?
+
+A search of executable sources in `llm-dlc/tools/`, `factory/` and `engine/python/` found one Python
+dispatcher, two production consumers of its contribution report and one integration demo.
+**No caller in these roots parses the default text.** A text-only change can leave their arguments
+alone. Replacing `--json` with `--json=v2` would break all three consumers.
+
+| Caller at this revision | Behavior to preserve |
+|---|---|
+| [Events](../../engine/python/itl_events.py) · `contributions`, `provenance`, `job_provenance` | Emits `why` with an explicit format. Contributions accept `--at` and `--offline`. Commit and job provenance replay with `--as-of`. Keep those entry points separate. |
+| [Factory turns](../tools/factory_events.py) · `turns --commit` | Uses the returned commit and local head, then reads turns at that head. Only active invocation assertions count. A session-wide link cannot bound one turn. |
+| [Brief evidence](../tools/brief_evidence.py) · `assertions`, called by [evidence coverage](../tools/evidence_coverage.py) | Verifies the offline commit and head. A withdrawal or session assertion still rules out suggesting a new link. An empty list has a different meaning. |
+| [Event demo](../../factory/older/event_demo.py) via [its launcher](../tools/event_demo.py) | Checks earlier and later offline cuts with `--tools`, including invocation outcomes, the selected context, delivery, binding and individual tool results. It also follows Factory turns. |
+
+In a temporary Git repository, a synthetic command produced one tool pair. At three journal positions
+the invocation link was absent, active and withdrawn. The Python client, Factory turn selection,
+brief assertion reader and fields checked by the demo agreed on those states. Four focused caller tests
+also passed. The v2 report kept the assertion ID and left the maker open. It has a vector of source
+positions instead of the local `head`, and lacks the v1 `scope` and `invocations` fields.
+The collaboration text did not show the explicit link. This case matters even if a sample has few
+manual assertions. The full demo was not run.
