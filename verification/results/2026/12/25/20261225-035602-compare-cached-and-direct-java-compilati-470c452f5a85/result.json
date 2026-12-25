@@ -1,0 +1,938 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261225-035602-compare-cached-and-direct-java-compilati-470c452f5a85",
+  "title": "Compare cached and direct Java compilation in eight quick checker targets",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 13m36s, peak 3.1 GiB (estimated 18m00s, 12.0 GiB); 1 output file(s) changed; signals: cargo:tests×32",
+  "attention": [
+    "step 1 (Compare direct and cached compiler calls) was held back by its 8-CPU quota. The cgroup recorded 8m26s of throttling across CPUs in 13m36s elapsed. Potential time savings are unknown."
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/25/20261225-035602-compare-cached-and-direct-java-compilati-470c452f5a85.json",
+    "sha256": "ba7fb7e0e17a22d728c41bb7af6a2c7e6d24a9916eb6ea719fa77be5454ad104",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261225-035602-compare-cached-and-direct-java-compilati-470c452f5a85",
+      "title": "Compare cached and direct Java compilation in eight quick checker targets",
+      "description": "Compile the eight Rust targets once. Run their changed-quick selection directly, with a cold cache, warm, then directly again. Record child CPU seconds, wall time, and all executed and ignored case names. Fail if the status of any case changes.",
+      "purpose": "test",
+      "workload": "verification",
+      "labels": {
+        "kind": [
+          "library"
+        ],
+        "capability": [
+          "tests:cost"
+        ]
+      },
+      "links": {
+        "paths": [
+          "lib/tools/javac_cache.py"
+        ]
+      },
+      "expected": "All four quick checks pass with identical per-case outcomes. The report records the time of each test program.",
+      "submitted": {
+        "at": "2026-12-25T03:56:02+00:00",
+        "session": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2"
+      },
+      "needs": [
+        {
+          "readiness": "4399f3821fec0da4ea909fdc642214b5755ee295e61d37449823f46781c021e7"
+        }
+      ],
+      "requires": [
+        "cargo",
+        "cc",
+        "java",
+        "javac",
+        "jbmc"
+      ],
+      "resources": {
+        "cpus": 8.0,
+        "memory": "12G",
+        "duration": "18m",
+        "memoryLimit": "16G",
+        "disk": "10G"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Compare direct and cached compiler calls",
+          "run": "set -eu\nexport JAVA_HOME=\"$HOME/.sdkman/candidates/java/25.0.5.0+8-tem\"\nexport PATH=\"$HOME/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin:$JAVA_HOME/bin:$HOME/tools/jj:$PATH\"\nexport TMPDIR=\"$HOME/.cache/in-the-loop/checker-timing\"\nexport CARGO_HOME=\"$TMPDIR/cargo\" XDG_CACHE_HOME=\"$TMPDIR/cache\" CARGO_NET_OFFLINE=true\nregistry=index.crates.io-1949cf8c6b5b557f\nmkdir -p \"$CARGO_HOME/registry/index\" \"$CARGO_HOME/registry/cache/$registry\" \"$XDG_CACHE_HOME/in-the-loop\"\ncp -R \"$HOME/.cargo/registry/index/$registry\" \"$CARGO_HOME/registry/index/\"\ncp -L \"$ITL_CHECKER_CRATES\"/*.crate \"$CARGO_HOME/registry/cache/$registry/\"\ncp \"$HOME/.cache/in-the-loop/python-case-seconds.json\" \"$XDG_CACHE_HOME/in-the-loop/\"\nrustc --version\ncargo --version\njava -version\njavac -version\njj --version\ncargo metadata --manifest-path lib/Cargo.toml --frozen --format-version 1 > /dev/null\nexport CARGO_BUILD_JOBS=8 CARGO_TARGET_DIR=\"$TMPDIR/target\" CARGO_BUILD_BUILD_DIR=\"$TMPDIR/build\"\ncargo test --locked --manifest-path lib/Cargo.toml --profile test-fast --no-run --test claims --test values --test loops --test heap --test effects --test summaries --test conformance --test environment\npython3 - <<'PYTHON'\nimport json, os, resource, sys, time\nfrom pathlib import Path\nsys.path.insert(0,'lib/tools')\nimport test_costs, run_evidence, default_run\n\nfiles = 'claims values loops heap effects summaries conformance environment'.split()\nchanges = ['lib/tests/'+name+'.rs' for name in files]\ndef cpu():\n    r = resource.getrusage(resource.RUSAGE_CHILDREN)\n    return r.ru_utime + r.ru_stime\nresults = []\nwith default_run.lock():\n    for policy in ('direct', 'cold', 'warm', 'direct'):\n        os.environ['ITL_JAVAC_CACHE'] = '0' if policy == 'direct' else '1'\n        print('compiler policy',policy,flush=True)\n        start,used,report = time.monotonic(),cpu(),{}\n        code=test_costs.run_tier('default', only='rust', changed=changes, rust_jobs=4, slow=False, workload='measurement', evidence=report)\n        row=dict(policy=policy,seconds=time.monotonic()-start,cpu=cpu()-used,build=report['buildSeconds'],scope=report['scope'],result=report['result'],id=report['id'],tests={},status={})\n        for a in report['attempts']:\n            f=run_evidence.home()/report['id']/a['log']\n            x=json.loads(f.with_name('attempt.json').read_bytes())\n            if x['build'] or x['number']!=1:\n                continue\n            row['tests'][x['target']]=x['seconds']\n            row['status'][x['target']]=sorted((c['name'], c['status']) for c in x['cases'])\n        assert set(row['tests'])==set(changes) and report['scope']=='changed-quick'\n        row['executed']=sum(st=='passed' for group in row['status'].values() for _,st in group)\n        print('comparison', {k:v for k,v in row.items() if k!='status'})\n        results.append(row)\n        Path('cache-comparison.json').write_text(json.dumps(results,indent=2))\n        if code or row['status'] != results[0]['status']:\n            raise SystemExit('One of the quick checks failed or its case results changed')\n\nPYTHON\n",
+          "cwd": ".",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "min": 500,
+              "reader": "repository-test-runner"
+            }
+          }
+        }
+      ],
+      "outputs": [
+        "cache-comparison.json"
+      ],
+      "format": 5
+    }
+  },
+  "sourceCommit": "7a50a15543cb958596399c20dc8d903364f89461",
+  "runnerRoles": {
+    "source": "7a50a15543cb958596399c20dc8d903364f89461",
+    "requiredLevel": 5,
+    "capabilities": [
+      "repository-test-runner",
+      "resources.disk",
+      "steps.promises.tests.reader"
+    ],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "17afe1cc988d9b6a757c773c854e0d264b167678",
+        "digest": "3d3722d0c057d84f58c56ce84a46a0772d0f18dc5b83ddc54af7025840a26585",
+        "formatLevel": 13
+      },
+      "inputs": [
+        {
+          "key": "4399f3821fec0da4ea909fdc642214b5755ee295e61d37449823f46781c021e7",
+          "bundleDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "resolvedBy": {
+            "job": "20261225-020156-resolve-4399f3821fec-read-the-checker-to",
+            "host": "claude-vm",
+            "sourceLists": "d6b0262d74328284357bcb0aff36fa18d96596ce6537c2e35b9ba69f6c051bfc"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "17afe1cc988d9b6a757c773c854e0d264b167678",
+        "digest": "3d3722d0c057d84f58c56ce84a46a0772d0f18dc5b83ddc54af7025840a26585",
+        "formatLevel": 13
+      }
+    }
+  },
+  "startedAt": "2026-12-25T04:00:10+00:00",
+  "finishedAt": "2026-12-25T04:14:09+00:00",
+  "wallSeconds": 839.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3837924,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "assignment": {
+      "schema": "itl-worker-slots/v1",
+      "instance": "5791414b53cb4880b30574bdfabaf28c",
+      "sequence": 29,
+      "active": [
+        24,
+        26,
+        27
+      ],
+      "early": false
+    },
+    "capacity": {
+      "schema": "itl-runner-capacity/v1",
+      "active": [
+        {
+          "sequence": 24,
+          "cpus": 4.0,
+          "memoryBytes": 8589934592
+        },
+        {
+          "sequence": 26,
+          "cpus": 4.0,
+          "memoryBytes": 8589934592
+        },
+        {
+          "sequence": 27,
+          "cpus": 4.0,
+          "memoryBytes": 8589934592
+        }
+      ],
+      "floorBytes": 8589934592,
+      "probes": [
+        {
+          "cpus": 8.0,
+          "memoryBytes": 17179869184,
+          "availableBytes": 85116981248
+        }
+      ]
+    },
+    "code": {
+      "digest": "3d3722d0c057d84f58c56ce84a46a0772d0f18dc5b83ddc54af7025840a26585",
+      "commit": "17afe1cc988d9b6a757c773c854e0d264b167678",
+      "formatLevel": 13
+    }
+  },
+  "limits": {
+    "cpus": 8.0,
+    "memoryLimitBytes": 17179869184,
+    "timeoutSeconds": 4320.0
+  },
+  "estimate": {
+    "cpus": 8.0,
+    "memoryBytes": 12884901888,
+    "durationSeconds": 1080.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 3358822400,
+    "wallSeconds": 816.1,
+    "cpuSeconds": 2882.3,
+    "memoryOfEstimate": 0.26,
+    "durationOfEstimate": 0.76
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "java": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+      "javac": "javac 25.0.5",
+      "jbmc": "6.11.0 (cbmc-6.11.0)",
+      "tlc": "2.0 2024-08-08",
+      "tla2toolsJar": "/home/filip/tools/tla2tools.jar",
+      "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+      "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Compare direct and cached compiler calls",
+      "run": "set -eu\nexport JAVA_HOME=\"$HOME/.sdkman/candidates/java/25.0.5.0+8-tem\"\nexport PATH=\"$HOME/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin:$JAVA_HOME/bin:$HOME/tools/jj:$PATH\"\nexport TMPDIR=\"$HOME/.cache/in-the-loop/checker-timing\"\nexport CARGO_HOME=\"$TMPDIR/cargo\" XDG_CACHE_HOME=\"$TMPDIR/cache\" CARGO_NET_OFFLINE=true\nregistry=index.crates.io-1949cf8c6b5b557f\nmkdir -p \"$CARGO_HOME/registry/index\" \"$CARGO_HOME/registry/cache/$registry\" \"$XDG_CACHE_HOME/in-the-loop\"\ncp -R \"$HOME/.cargo/registry/index/$registry\" \"$CARGO_HOME/registry/index/\"\ncp -L \"$ITL_CHECKER_CRATES\"/*.crate \"$CARGO_HOME/registry/cache/$registry/\"\ncp \"$HOME/.cache/in-the-loop/python-case-seconds.json\" \"$XDG_CACHE_HOME/in-the-loop/\"\nrustc --version\ncargo --version\njava -version\njavac -version\njj --version\ncargo metadata --manifest-path lib/Cargo.toml --frozen --format-version 1 > /dev/null\nexport CARGO_BUILD_JOBS=8 CARGO_TARGET_DIR=\"$TMPDIR/target\" CARGO_BUILD_BUILD_DIR=\"$TMPDIR/build\"\ncargo test --locked --manifest-path lib/Cargo.toml --profile test-fast --no-run --test claims --test values --test loops --test heap --test effects --test summaries --test conformance --test environment\npython3 - <<'PYTHON'\nimport json, os, resource, sys, time\nfrom pathlib import Path\nsys.path.insert(0,'lib/tools')\nimport test_costs, run_evidence, default_run\n\nfiles = 'claims values loops heap effects summaries conformance environment'.split()\nchanges = ['lib/tests/'+name+'.rs' for name in files]\ndef cpu():\n    r = resource.getrusage(resource.RUSAGE_CHILDREN)\n    return r.ru_utime + r.ru_stime\nresults = []\nwith default_run.lock():\n    for policy in ('direct', 'cold', 'warm', 'direct'):\n        os.environ['ITL_JAVAC_CACHE'] = '0' if policy == 'direct' else '1'\n        print('compiler policy',policy,flush=True)\n        start,used,report = time.monotonic(),cpu(),{}\n        code=test_costs.run_tier('default', only='rust', changed=changes, rust_jobs=4, slow=False, workload='measurement', evidence=report)\n        row=dict(policy=policy,seconds=time.monotonic()-start,cpu=cpu()-used,build=report['buildSeconds'],scope=report['scope'],result=report['result'],id=report['id'],tests={},status={})\n        for a in report['attempts']:\n            f=run_evidence.home()/report['id']/a['log']\n            x=json.loads(f.with_name('attempt.json').read_bytes())\n            if x['build'] or x['number']!=1:\n                continue\n            row['tests'][x['target']]=x['seconds']\n            row['status'][x['target']]=sorted((c['name'], c['status']) for c in x['cases'])\n        assert set(row['tests'])==set(changes) and report['scope']=='changed-quick'\n        row['executed']=sum(st=='passed' for group in row['status'].values() for _,st in group)\n        print('comparison', {k:v for k,v in row.items() if k!='status'})\n        results.append(row)\n        Path('cache-comparison.json').write_text(json.dumps(results,indent=2))\n        if code or row['status'] != results[0]['status']:\n            raise SystemExit('One of the quick checks failed or its case results changed')\n\nPYTHON\n",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 815.9203437200049,
+        "truncated": false
+      },
+      "timeoutSeconds": 4320.0,
+      "cancelled": false,
+      "wallSeconds": 816.121,
+      "cpuSeconds": 2882.286,
+      "cpuThrottledSeconds": 506.589,
+      "peakMemoryBytes": 3358822400,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-compare-direct-and-cached-comp.log",
+        "lines": 167,
+        "bytes": 15646,
+        "sha256": "2ab2c54c2afbef407fd54d6c5369bb254db8555207d5602a8438d8f92ccf3b8e",
+        "truncated": false
+      },
+      "signalCounts": {
+        "cargo:tests": 32
+      },
+      "signals": [
+        {
+          "tool": "cargo",
+          "kind": "tests",
+          "line": 78,
+          "text": "test result: ok. 40 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 41.25s [41s with the others]",
+          "groups": [
+            "ok",
+            "40",
+            "0"
+          ]
+        },
+        {
+          "tool": "cargo",
+          "kind": "tests",
+          "line": 80,
+          "text": "test result: ok. 58 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 48.94s [49s with the others]",
+          "groups": [
+            "ok",
+            "58",
+            "0"
+          ]
+        },
+        {
+          "tool": "cargo",
+          "kind": "tests",
+          "line": 82,
+          "text": "test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 46.35s [46s with the others]",
+          "groups": [
+            "ok",
+            "19",
+            "0"
+          ]
+        },
+        {
+          "tool": "cargo",
+          "kind": "tests",
+          "line": 84,
+          "text": "test result: ok. 49 passed; 0 failed; 9 ignored; 0 measured; 0 filtered out; finished in 109.02s [109s with the others]",
+          "groups": [
+            "ok",
+            "49",
+            "0"
+          ]
+        },
+        {
+          "tool": "cargo",
+          "kind": "tests",
+          "line": 86,
+          "text": "test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.52s [5s with the others]",
+          "groups": [
+            "ok",
+            "9",
+            "0"
+          ]
+        },
+        {
+          "tool": "cargo",
+          "kind": "tests",
+          "line": 88,
+          "text": "test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 18.42s [18s with the others]",
+          "groups": [
+            "ok",
+            "18",
+            "0"
+          ]
+        },
+        {
+          "tool": "cargo",
+          "kind": "tests",
+          "line": 90,
+          "text": "test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 116.31s [116s with the others]",
+          "groups": [
+            "ok",
+            "17",
+            "0"
+          ]
+        },
+        {
+          "tool": "cargo",
+          "kind": "tests",
+          "line": 92,
+          "text": "test result: ok. 11 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 187.66s [188s with the others]",
+          "groups": [
+            "ok",
+            "11",
+            "0"
+          ]
+        },
+        {
+          "tool": "cargo",
+          "kind": "tests",
+          "line": 101,
+          "text": "test result: ok. 40 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 27.70s [28s with the others]",
+          "groups": [
+            "ok",
+            "40",
+            "0"
+          ]
+        },
+        {
+          "tool": "cargo",
+          "kind": "tests",
+          "line": 103,
+          "text": "test result: ok. 58 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 46.85s [47s with the others]",
+          "groups": [
+            "ok",
+            "58",
+            "0"
+          ]
+        },
+        {
+          "tool": "cargo",
+          "kind": "tests",
+          "line": 105,
+          "text": "test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 32.71s [33s with the others]",
+          "groups": [
+            "ok",
+            "19",
+            "0"
+          ]
+        },
+        {
+          "tool": "cargo",
+          "kind": "tests",
+          "line": 107,
+          "text": "test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 57.91s [58s with the others]",
+          "groups": [
+            "ok",
+            "17",
+            "0"
+          ]
+        },
+        {
+          "tool": "cargo",
+          "kind": "tests",
+          "line": 109,
+          "text": "test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.11s [7s with the others]",
+          "groups": [
+            "ok",
+            "18",
+            "0"
+          ]
+        },
+        {
+          "tool": "cargo",
+          "kind": "tests",
+          "line": 111,
+          "text": "test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.40s [2s with the others]",
+          "groups": [
+            "ok",
+            "9",
+            "0"
+          ]
+        },
+        {
+          "tool": "cargo",
+          "kind": "tests",
+          "line": 113,
+          "text": "test result: ok. 49 passed; 0 failed; 9 ignored; 0 measured; 0 filtered out; finished in 99.40s [99s with the others]",
+          "groups": [
+            "ok",
+            "49",
+            "0"
+          ]
+        },
+        {
+          "tool": "cargo",
+          "kind": "tests",
+          "line": 115,
+          "text": "test result: ok. 11 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 129.70s [130s with the others]",
+          "groups": [
+            "ok",
+            "11",
+            "0"
+          ]
+        },
+        {
+          "tool": "cargo",
+          "kind": "tests",
+          "line": 125,
+          "text": "test result: ok. 40 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.59s [9s with the others]",
+          "groups": [
+            "ok",
+            "40",
+            "0"
+          ]
+        },
+        {
+          "tool": "cargo",
+          "kind": "tests",
+          "line": 127,
+          "text": "test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.34s [14s with the others]",
+          "groups": [
+            "ok",
+            "17",
+            "0"
+          ]
+        },
+        {
+          "tool": "cargo",
+          "kind": "tests",
+          "line": 129,
+          "text": "test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.62s [6s with the others]",
+          "groups": [
+            "ok",
+            "19",
+            "0"
+          ]
+        },
+        {
+          "tool": "cargo",
+          "kind": "tests",
+          "line": 131,
+          "text": "test result: ok. 58 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 34.55s [35s with the others]",
+          "groups": [
+            "ok",
+            "58",
+            "0"
+          ]
+        },
+        {
+          "tool": "cargo",
+          "kind": "tests",
+          "line": 133,
+          "text": "test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.87s [6s with the others]",
+          "groups": [
+            "ok",
+            "18",
+            "0"
+          ]
+        },
+        {
+          "tool": "cargo",
+          "kind": "tests",
+          "line": 135,
+          "text": "test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.61s [2s with the others]",
+          "groups": [
+            "ok",
+            "9",
+            "0"
+          ]
+        },
+        {
+          "tool": "cargo",
+          "kind": "tests",
+          "line": 137,
+          "text": "test result: ok. 49 passed; 0 failed; 9 ignored; 0 measured; 0 filtered out; finished in 70.87s [71s with the others]",
+          "groups": [
+            "ok",
+            "49",
+            "0"
+          ]
+        },
+        {
+          "tool": "cargo",
+          "kind": "tests",
+          "line": 139,
+          "text": "test result: ok. 11 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 132.57s [133s with the others]",
+          "groups": [
+            "ok",
+            "11",
+            "0"
+          ]
+        },
+        {
+          "tool": "cargo",
+          "kind": "tests",
+          "line": 149,
+          "text": "test result: ok. 40 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 34.06s [34s with the others]",
+          "groups": [
+            "ok",
+            "40",
+            "0"
+          ]
+        },
+        {
+          "tool": "cargo",
+          "kind": "tests",
+          "line": 151,
+          "text": "test result: ok. 58 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 44.72s [45s with the others]",
+          "groups": [
+            "ok",
+            "58",
+            "0"
+          ]
+        },
+        {
+          "tool": "cargo",
+          "kind": "tests",
+          "line": 153,
+          "text": "test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 26.99s [27s with the others]",
+          "groups": [
+            "ok",
+            "19",
+            "0"
+          ]
+        },
+        {
+          "tool": "cargo",
+          "kind": "tests",
+          "line": 155,
+          "text": "test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 19.31s [19s with the others]",
+          "groups": [
+            "ok",
+            "18",
+            "0"
+          ]
+        },
+        {
+          "tool": "cargo",
+          "kind": "tests",
+          "line": 157,
+          "text": "test result: ok. 49 passed; 0 failed; 9 ignored; 0 measured; 0 filtered out; finished in 92.89s [93s with the others]",
+          "groups": [
+            "ok",
+            "49",
+            "0"
+          ]
+        },
+        {
+          "tool": "cargo",
+          "kind": "tests",
+          "line": 159,
+          "text": "test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.93s [7s with the others]",
+          "groups": [
+            "ok",
+            "9",
+            "0"
+          ]
+        },
+        {
+          "tool": "cargo",
+          "kind": "tests",
+          "line": 161,
+          "text": "test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 102.13s [102s with the others]",
+          "groups": [
+            "ok",
+            "17",
+            "0"
+          ]
+        },
+        {
+          "tool": "cargo",
+          "kind": "tests",
+          "line": 163,
+          "text": "test result: ok. 11 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 147.42s [147s with the others]",
+          "groups": [
+            "ok",
+            "11",
+            "0"
+          ]
+        }
+      ],
+      "tail": [
+        "     Running lib/tests/effects.rs (/home/filip/.cache/in-the-loop/checker-timing/build/test-fast/deps/effects-277a63a111bb0f5a)",
+        "test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.62s [6s with the others]",
+        "     Running lib/tests/claims.rs (/home/filip/.cache/in-the-loop/checker-timing/build/test-fast/deps/claims-16f986da93c0d2d1)",
+        "test result: ok. 58 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 34.55s [35s with the others]",
+        "     Running lib/tests/values.rs (/home/filip/.cache/in-the-loop/checker-timing/build/test-fast/deps/values-843e8ea424e54dda)",
+        "test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.87s [6s with the others]",
+        "     Running lib/tests/loops.rs (/home/filip/.cache/in-the-loop/checker-timing/build/test-fast/deps/loops-cb078f9c5d25942d)",
+        "test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.61s [2s with the others]",
+        "     Running lib/tests/heap.rs (/home/filip/.cache/in-the-loop/checker-timing/build/test-fast/deps/heap-37fa53458d86e51d)",
+        "test result: ok. 49 passed; 0 failed; 9 ignored; 0 measured; 0 filtered out; finished in 70.87s [71s with the others]",
+        "     Running lib/tests/conformance.rs (/home/filip/.cache/in-the-loop/checker-timing/build/test-fast/deps/conformance-b49e9453e0c79d35)",
+        "test result: ok. 11 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 132.57s [133s with the others]",
+        "javac: 172 compilation hits, 70 version hits, 4 compiler calls",
+        "cargo test: 8 test binaries, 4 at a time, in 133s",
+        "ITL test evidence {\"schema\":\"test-evidence/v2\",\"run\":\"6cfda768a2b74431b509e07a460bee2e\",\"outcome\":\"clean-pass\",\"clean\":{\"targets\":8,\"executed\":221,\"skipped\":11},\"suites\":[]}",
+        "default tier: 1 of 1 passed",
+        "comparison {'policy': 'warm', 'seconds': 135.65419123998436, 'cpu': 382.611662, 'build': 0.165681, 'scope': 'changed-quick', 'result': 'clean-pass', 'id': '6cfda768a2b74431b509e07a460bee2e', 'tests': {'lib/tests/summaries.rs': 8.595764020996285, 'lib/tests/environment.rs': 14.350684830002137, 'lib/t",
+        "compiler policy direct",
+        "8 changed file(s) reach 9 Python test file(s), cargo test --test claims --test conformance --test effects --test environment --test heap --test loops --test summaries --test values",
+        "ITL test run 3e22ebcd68fe4ab69ee65b1eda0dd8fe",
+        "     Running lib/tests/summaries.rs (/home/filip/.cache/in-the-loop/checker-timing/build/test-fast/deps/summaries-71cfab7080ff83e9)",
+        "test result: ok. 40 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 34.06s [34s with the others]",
+        "     Running lib/tests/claims.rs (/home/filip/.cache/in-the-loop/checker-timing/build/test-fast/deps/claims-16f986da93c0d2d1)",
+        "test result: ok. 58 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 44.72s [45s with the others]",
+        "     Running lib/tests/effects.rs (/home/filip/.cache/in-the-loop/checker-timing/build/test-fast/deps/effects-277a63a111bb0f5a)",
+        "test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 26.99s [27s with the others]",
+        "     Running lib/tests/values.rs (/home/filip/.cache/in-the-loop/checker-timing/build/test-fast/deps/values-843e8ea424e54dda)",
+        "test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 19.31s [19s with the others]",
+        "     Running lib/tests/heap.rs (/home/filip/.cache/in-the-loop/checker-timing/build/test-fast/deps/heap-37fa53458d86e51d)",
+        "test result: ok. 49 passed; 0 failed; 9 ignored; 0 measured; 0 filtered out; finished in 92.89s [93s with the others]",
+        "     Running lib/tests/loops.rs (/home/filip/.cache/in-the-loop/checker-timing/build/test-fast/deps/loops-cb078f9c5d25942d)",
+        "test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.93s [7s with the others]",
+        "     Running lib/tests/environment.rs (/home/filip/.cache/in-the-loop/checker-timing/build/test-fast/deps/environment-be714385ec48310f)",
+        "test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 102.13s [102s with the others]",
+        "     Running lib/tests/conformance.rs (/home/filip/.cache/in-the-loop/checker-timing/build/test-fast/deps/conformance-b49e9453e0c79d35)",
+        "test result: ok. 11 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 147.42s [147s with the others]",
+        "cargo test: 8 test binaries, 4 at a time, in 147s",
+        "ITL test evidence {\"schema\":\"test-evidence/v2\",\"run\":\"3e22ebcd68fe4ab69ee65b1eda0dd8fe\",\"outcome\":\"clean-pass\",\"clean\":{\"targets\":8,\"executed\":221,\"skipped\":11},\"suites\":[]}",
+        "default tier: 1 of 1 passed",
+        "comparison {'policy': 'direct', 'seconds': 149.3427214229887, 'cpu': 644.0034970000002, 'build': 0.09562, 'scope': 'changed-quick', 'result': 'clean-pass', 'id': '3e22ebcd68fe4ab69ee65b1eda0dd8fe', 'tests': {'lib/tests/summaries.rs': 34.113848717999645, 'lib/tests/claims.rs': 44.732425114983926, 'li"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        }
+      },
+      "evidence": [
+        {
+          "source": "log: this repository's test runner",
+          "executed": 884,
+          "skipped": 44,
+          "failed": 0,
+          "errors": 0,
+          "suites": [],
+          "runs": 4,
+          "files": 32,
+          "failing": [],
+          "erroring": [],
+          "unreadable": [],
+          "attempts": [],
+          "runRecords": [
+            {
+              "id": "8fba8490b6704efeb9a2ad4447c18d4d",
+              "targetCount": 8
+            },
+            {
+              "id": "ce81ef522dc047f4aaac822a76b8377d",
+              "targetCount": 8
+            },
+            {
+              "id": "6cfda768a2b74431b509e07a460bee2e",
+              "targetCount": 8
+            },
+            {
+              "id": "3e22ebcd68fe4ab69ee65b1eda0dd8fe",
+              "targetCount": 8
+            }
+          ],
+          "type": "tests",
+          "promised": {
+            "min": 500,
+            "reader": "repository-test-runner"
+          },
+          "unmet": []
+        }
+      ]
+    }
+  ],
+  "outputs": [
+    {
+      "path": "cache-comparison.json",
+      "change": "added",
+      "bytes": 118774,
+      "sha256": "a00d8455a52d04a578f3f500225d8f52167ace0473a91c76a4149fafe0526c14",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-25T04:16:45+00:00",
+    "applied": [
+      "cache-comparison.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "before": {
+      "cache-comparison.json": null
+    },
+    "why": null,
+    "staged": "735e7f1262e0140f219c9cedd85f4d50dc11e18dea78733987aaf384b75c55c3",
+    "disk": {
+      "resultBytes": 188416,
+      "retainedBytes": 4191174656
+    }
+  },
+  "attempt": {
+    "id": "20261225-035602-compare-cached-and-direct-java-compilati-470c452f5a85.001.9ff43d",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261225-035602-compare-cached-and-direct-java-compilati-470c452f5a85/001-9ff43d",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "4399f3821fec0da4ea909fdc642214b5755ee295e61d37449823f46781c021e7",
+      "view": "/srv/in-the-loop/proof-data/work/20261225-035602-compare-cached-and-direct-java-compilati-470c452f5a85/20261225-035602-compare-cached-and-direct-java-compilati-470c452f5a85.001.9ff43d/readiness/4399f3821fec0da4",
+      "env": "ITL_CHECKER_CRATES",
+      "tools": {
+        "ITL_READINESS_M2": "/srv/in-the-loop/proof-data/work/20261225-035602-compare-cached-and-direct-java-compilati-470c452f5a85/20261225-035602-compare-cached-and-direct-java-compilati-470c452f5a85.001.9ff43d/readiness/4399f3821fec0da4/m2",
+        "ITL_READINESS_FETCHED_M2": "/srv/in-the-loop/proof-data/work/20261225-035602-compare-cached-and-direct-java-compilati-470c452f5a85/20261225-035602-compare-cached-and-direct-java-compilati-470c452f5a85.001.9ff43d/readiness/4399f3821fec0da4/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/srv/in-the-loop/proof-data/work/20261225-035602-compare-cached-and-direct-java-compilati-470c452f5a85/20261225-035602-compare-cached-and-direct-java-compilati-470c452f5a85.001.9ff43d/readiness/4399f3821fec0da4/itl-readiness.init.gradle"
+      },
+      "bundleDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "receiptAt": "2026-12-25T02:03:39+00:00",
+      "level": "readable",
+      "reads": [
+        {
+          "path": "~/.cargo/registry/index/index.crates.io-1949cf8c6b5b557f",
+          "verified": false
+        },
+        {
+          "path": "~/.rustup/toolchains/stable-x86_64-unknown-linux-gnu",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+          "verified": false
+        },
+        {
+          "path": "~/tools/jj/jj",
+          "verified": false
+        },
+        {
+          "path": "~/.cache/in-the-loop/python-case-seconds.json",
+          "verified": false
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261225-020156-resolve-4399f3821fec-read-the-checker-to",
+        "host": "claude-vm",
+        "sourceLists": "d6b0262d74328284357bcb0aff36fa18d96596ce6537c2e35b9ba69f6c051bfc"
+      },
+      "downloadWaitSeconds": 0
+    }
+  ],
+  "preparationSeconds": 20.9,
+  "declared": [
+    {
+      "path": "cache-comparison.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261225-035602-compare-cached-and-direct-java-compilati-470c452f5a85.001.9ff43d"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 248.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 839.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 20.9,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 816.1,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 2882.3,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "test": 816.1
+    },
+    "queue": {
+      "writtenAt": "2026-12-25T03:56:03+00:00",
+      "announcedAt": null,
+      "seenAt": "2026-12-25T03:57:25+00:00",
+      "admittedAt": "2026-12-25T04:00:10+00:00",
+      "startedAt": "2026-12-25T04:00:10+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 165.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 247.0,
+        "state": "measured"
+      },
+      "decisions": [
+        {
+          "state": "deferred",
+          "why": "waiting for shared cpus capacity",
+          "at": "2026-12-25T03:57:26+00:00"
+        }
+      ],
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "conclusion": {
+    "workload": "verification",
+    "verdict": "none",
+    "scope": "the claims this job's steps put to a checker, at the bounds and the source revision of the job",
+    "counts": {
+      "established": 0,
+      "refuted": 0,
+      "open": 0
+    },
+    "asExpected": {
+      "examples": 0,
+      "unexpected": 0
+    },
+    "evidence": "the verdict lines in each step's `signals`, with their line numbers in its log"
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261225T041409Z-6513518aaae82eed",
+      "outputs": "20261225T041409Z-723146f1a30d3349",
+      "diff": "20261225T041409Z-78406549623a40b8"
+    }
+  },
+  "storage": {
+    "allocation": "20261225-035602-compare-cached-and-direct-java-compilati-470c452f5a85.001.9ff43d",
+    "generation": "17fa7ebcea3bed028dbe27121a4e0329",
+    "access": "ordinary",
+    "review": {
+      "members": 47,
+      "bytes": 470700,
+      "allocation": "8fb0d9c6300f2fa5c25743f4e16de478",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 10737418240,
+    "freeAtStartBytes": 372858572800,
+    "peakBytes": 6629646336,
+    "endBytes": 4191133696,
+    "retainedBytes": 4191133696,
+    "samples": 49,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 6629625856,
+        "bytes": 4191113216,
+        "inodes": 153071
+      }
+    }
+  }
+}
