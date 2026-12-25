@@ -208,6 +208,39 @@ class Replays(unittest.TestCase):
                 with self.subTest(unchanged=unchanged), self.assertRaises(SystemExit):
                     replay.tests_that_notice(["test_m.py"], [change], jobs=1)
 
+    def test_a_comparison_runs_each_test_on_the_unchanged_code_once(self):
+        first, second = [SimpleNamespace(file=self.folder / f"{name}.py", module=lambda name=name: name, line=1) for name in ("first", "second")]
+        noticed, started, broken = {}, [], set()
+
+        def run(argv, **_):
+            test, show = argv[-1], argv[argv.index("--chdir") - 1]
+            change = Path(show).stem if "changed.py" in " ".join(argv) else None
+            started.append((test, change))
+            failed = test in broken or change in noticed.get(test, ())
+            Path(argv[-2]).with_name("events.jsonl").write_text(json.dumps({"end": {"name": test + ".T.test_it", "status": "failed" if failed else "passed"}}))
+            return SimpleNamespace(returncode=int(failed), stderr="")
+
+        def compare(tests, kept, missed):
+            started.clear()
+            found = replay.only_these(tests, kept, missed)
+            return {test: [change.file.stem for change in some] for (test, _), some in found.items()}
+        tests, kept = ["test_a0.py", "test_a1.py"], ["test_k0.py", "test_k1.py"]
+        once, changed = [(name[:-3], None) for name in (*tests, *kept)], [(name[:-3], c) for name in tests for c in ("first", "second")]
+        with mock.patch.object(replay.subprocess, "run", side_effect=run):
+            self.assertEqual(compare(tests, kept, []), {name: [] for name in tests})
+            self.assertCountEqual(started, once)  # also the kept ones, although there is nothing left to notice
+            noticed.update(test_a0=["first", "second"], test_a1=["second"], test_k0=["first", "second"])
+            self.assertEqual(compare(tests, kept, [first, second]), {name: [] for name in tests})
+            self.assertCountEqual(started, [*once, *changed, ("test_k0", "first"), ("test_k0", "second")])  # the others have nothing to do
+            noticed["test_k0"] = ["second"]
+            self.assertEqual(compare(tests, kept, [first, second]), {"test_a0.py": ["first"], "test_a1.py": []})
+            self.assertCountEqual(started, [*once, *changed, ("test_k0", "first"), ("test_k0", "second"), ("test_k1", "first")])
+            with self.assertRaisesRegex(SystemExit, "to remove and as one to keep"):
+                compare(tests, ["./test_a0.py"], [first])
+            broken.add("test_k1")
+            with self.assertRaisesRegex(SystemExit, "test_k1.py: its tests must run and pass"):
+                compare(tests, kept, [])
+
     def test_a_replay_may_not_act_and_code_that_never_ends_is_given_up(self):
         for given in ({"count": 1, "each": 1, "start": True}, {"count": 1, "each": 1, "write": str(self.folder / "shop.py")}):
             with self.assertRaisesRegex(replay.Refused, "may not start a process, use the network or change a file"):

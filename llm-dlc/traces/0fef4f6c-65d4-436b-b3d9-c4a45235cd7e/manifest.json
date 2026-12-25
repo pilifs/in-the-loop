@@ -1411,6 +1411,14 @@
       "summary": "Still choose a linked test file among records",
       "body": "A finding of la-r's review. A test file that is a link to a file without the .py ending was chosen when it changed in a folder of records. The short way for records alone dropped it. A changed test file is now always looked up.\n\nTested with a made-up link, registered and not. The quick tests that this reaches pass, and so does the Rust lint of the test tiers.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "d22f91f8be7760b6537fc22afac5f4ca908f3dfef0f8ad84a9b3161f1c89c623"
+    },
+    {
+      "change_id": "qlkwvqtpkunnuslmtlnsmsnuqooovxnu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Run each compared test once on the unchanged code",
+      "body": "replay.py break --only FILE --kept FILE ran every named test file twice on the unchanged code, once to see which tests it has and once more before the changes. It now remembers the first run for the length of one comparison. With four tests to remove and four to keep that makes 8 runs instead of 16.\n\nEvery named test still has to run and pass there, also a kept one with nothing left to notice. Once no change is left, the remaining kept tests aren't tried on changes.\n\nTested with stand-ins that count the runs. The test fails on the old code. The quick tests that this reaches pass, and so do the replays.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "d22f91f8be7760b6537fc22afac5f4ca908f3dfef0f8ad84a9b3161f1c89c623"
     }
   ],
   "logs": {

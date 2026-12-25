@@ -705,11 +705,13 @@ def unnoticed(component, also=()):
 
 
 @little_room()
-def tests_that_notice(files, missed, jobs=12):
+def tests_that_notice(files, missed, jobs=12, unchanged=None):
     """The changes among MISSED that each test of FILES (FILE, or FILE::Class.test) notices. A changed module is shown to
     the tests' own sandbox (bwrap), so the checkout stays as it is. A test that fails on a change has noticed it, and so has
-    one that hangs or no longer gets to run."""
+    one that hangs or no longer gets to run. UNCHANGED holds which tests ran on the unchanged code and how long they may
+    take, for calls that belong together: each file then runs there once."""
     import test_costs
+    files, unchanged = list(dict.fromkeys(files)), {} if unchanged is None else unchanged
 
     def trial(test, change=None, source=None, limit=300):
         """The exit status, how each finished test ended, and the seconds."""
@@ -742,16 +744,17 @@ def tests_that_notice(files, missed, jobs=12):
                 yield file, change, source
 
     with ThreadPoolExecutor(jobs) as pool:
-        before = {}
-        for file, (failed, ended, took) in zip(files, pool.map(trial, files)):
-            before[file] = {name for name, status in ended.items() if status != "skipped"}, 10 + 10 * took
-            if failed or not before[file][0]:
+        new = [file for file in files if file not in unchanged]
+        for file, (failed, ended, took) in zip(new, pool.map(trial, new)):
+            ran = {name for name, status in ended.items() if status != "skipped"}
+            if failed or not ran:
                 raise SystemExit(f"{file}: its tests must run and pass on the unchanged code")
-        found = {(file, name): [] for file, (ran, _) in before.items() for name in ran}
-        after = pool.map(lambda some: (*some[:2], trial(*some, before[some[0]][1])), trials(), buffersize=jobs * 2)
+            unchanged[file] = ran, 10 + 10 * took
+        found = {(file, name): [] for file in files for name in unchanged[file][0]}
+        after = pool.map(lambda some: (*some[:2], trial(*some, unchanged[some[0]][1])), trials(), buffersize=jobs * 2)
         for file, change, (failed, ended, _) in after:
             if failed:
-                ran = before[file][0]
+                ran = unchanged[file][0]
                 for name in ran - {name for name, status in ended.items() if status in ("passed", "skipped")} or ran:
                     found[file, name].append(change)
     return found
@@ -759,15 +762,19 @@ def tests_that_notice(files, missed, jobs=12):
 
 def only_these(tests, kept, missed):
     """The changes among MISSED that each of TESTS notices and none of the tests KEPT."""
+    unchanged = {}  # for this comparison alone
+
     def named(files):  # after a run on the unchanged code. A class and one of its tests can be named, and a path in two ways
-        return {((ROOT / path.partition("::")[0]).resolve(), name) for path, name in tests_that_notice(files, [])}
+        return {((ROOT / path.partition("::")[0]).resolve(), name) for path, name in tests_that_notice(files, [], unchanged=unchanged)}
 
     if both := named(tests) & named(kept):
         raise SystemExit(f"{min(name for _, name in both)} is named both as a test to remove and as one to keep")
-    found = tests_that_notice(tests, missed)
+    found = tests_that_notice(tests, missed, unchanged=unchanged)
     left = {id(change): change for some in found.values() for change in some}
     for file in kept:  # one after another, each only on what is left: name the quick ones first
-        for change in [change for some in tests_that_notice([file], list(left.values())).values() for change in some]:
+        if not left:
+            break
+        for change in [change for some in tests_that_notice([file], list(left.values()), unchanged=unchanged).values() for change in some]:
             left.pop(id(change), None)
     return {test: [change for change in some if id(change) in left] for test, some in found.items()}
 

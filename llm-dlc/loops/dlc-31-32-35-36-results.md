@@ -98,3 +98,17 @@ To find that out, the selection read and parsed every test and what it imports. 
 On this repository such a selection took 0.8 seconds, and over 10 if the sources hadn't been analyzed before. It now takes 0.01. Ten changes gave the same
 answer before and after, among them records beside a module, beside a guide and beside a Rust test, and a Python file in a folder of records. All but
 the records alone are looked up as before.
+
+## One run on the unchanged code for each test of a comparison (35)
+
+`replay.py break --only FILE --kept FILE` shows which changes only the tests to be removed notice. Each test first has to pass on the unchanged
+code. The comparison ran that twice for every file, once to see which tests it has and once more before the changes. It now remembers the first run
+for the length of one comparison.
+
+| 4 tests to remove, 4 to keep, made up | Before | After |
+| --- | --- | --- |
+| Runs on the unchanged code | 16 | 8 |
+
+- Every named test still has to run and pass on the unchanged code, also a kept one that has nothing left to notice.
+- A kept test isn't tried on a change that an earlier one has noticed. If nothing is left, the remaining kept tests aren't tried at all.
+- Nothing is remembered from one comparison to the next.
