@@ -19,8 +19,9 @@ MAX_NOTE = 32768
 
 def earliest(sender, recipient, requested=None):
     same = all(sender.data[k] == recipient.data[k] for k in ("team", "round"))
-    direct = same and {sender.role, recipient.role} == set(seats.EDITORS)
-    minimum = "checkpoint" if direct else "handoff" if sender.role in seats.EDITORS and recipient.role in seats.EDITORS else "stop"
+    editors = {sender.role, recipient.role} <= set(seats.EDITORS)
+    direct = same and editors  # Two reviewers of one round also hand over to each other.
+    minimum = "checkpoint" if direct else "handoff" if editors else "stop"
     choice = requested or ("checkpoint" if direct else "stop")
     if choice not in ("checkpoint", "handoff", "stop") or POINTS[choice] < POINTS[minimum]:
         raise Problem(f"earliest permitted delivery is {minimum}")
@@ -152,6 +153,20 @@ class Pairs:
     def progress(self, member):
         return next((r["event"]["data"] for r in self.work.events(
             kind="PairHandoff", member=member, newest=True, limit=1)), {})
+
+    def stopped(self, member):
+        """When MEMBER declared the stop that it hasn't come back from, in milliseconds."""
+        last = next(self.work.events(kind="PairBoundary", member=member, newest=True, limit=1), None)
+        if last and last["event"]["data"]["point"] == "stop" and not any(
+                row["event"]["data"]["state"] in ("working", "testing")
+                for row in self.work.events(kind="PairHandoff", member=member, after=last["seq"])):
+            return last["recorded"]["at"]
+
+    def begin(self):
+        """The first sync of a round shows the others that its owner is at work."""
+        me, _ = self.current()
+        if not self.progress(me.id):
+            self.status("working", me.data["round"])
 
     def status(self, state, phase, revision=None, base=None, report=None):
         me, guards = self.current()
@@ -367,6 +382,8 @@ class Pairs:
             phase = self.progress(identity)
             row.update(assignment=identity, state=phase.get("state", "assigned"))
             row.update({k: phase[k] for k in ("revision", "phase", "base") if k in phase})
+            if stopped := self.stopped(identity):
+                row["stopped"] = stopped
             if "report" in phase:
                 row["report"] = self.notes.read(phase, "report") if name else "recorded"
             for stage in ("held", "inbox"):

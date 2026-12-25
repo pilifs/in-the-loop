@@ -11,7 +11,7 @@ import sys
 import tempfile
 from types import SimpleNamespace
 import unittest
-from unittest.mock import Mock, patch
+from unittest.mock import Mock, call, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from engine.python import itl_work as itl
@@ -24,12 +24,13 @@ from cost_tier import cost  # noqa: E402
 
 
 class Policy(unittest.TestCase):
-    def test_only_partners_can_request_a_checkpoint(self):
+    def test_only_the_editors_of_a_round_can_request_a_checkpoint(self):
         def role(r, team="team", round_="one"):
             return seats.Member("id", dict(role=r, team=team, round=round_), {})
         author, reviewer = role("worker"), role("reviewer")
         self.assertEqual(pairs.earliest(author, reviewer), "checkpoint")
         self.assertEqual(pairs.earliest(reviewer, author, "stop"), "stop")
+        self.assertEqual(pairs.earliest(reviewer, role("reviewer")), "checkpoint")
         self.assertEqual(pairs.earliest(role("worker", "other"), author, "handoff"), "handoff")
         for other in (role("worker", "other"), role("reviewer", round_="two"), role("watcher"), role("advisor")):
             self.assertEqual(pairs.earliest(other, author), "stop")
@@ -101,6 +102,29 @@ class Policy(unittest.TestCase):
         answer = digest([dict(ids=["a"], senders=["LAB"], topic="long", revision=None, text=text)])
         self.assertTrue(answer.whole)
         self.assertIn("line 39", answer.lines[-1])
+
+    def test_a_stop_shows_until_its_owner_works_again(self):
+        def rows(kind, member, after=0, newest=False, limit=None):
+            found = [dict(seq=n, recorded=dict(at=n * 1000), event=dict(data={"point" if kind == "PairBoundary" else "state": word}))
+                     for n, (of, word) in enumerate(history, 1) if of == kind and n > after]
+            return iter(found[::-1] if newest else found)
+        room = pairs.Pairs.__new__(pairs.Pairs)
+        room.work = SimpleNamespace(events=rows)
+        stop, start = (("PairBoundary", point) for point in ("stop", "start"))
+        working, reviewed = (("PairHandoff", state) for state in ("working", "reviewed"))
+        for history, at in (([], None), ([working, stop], 2000), ([stop, reviewed], 1000), ([stop, start], None), ([stop, working], None),
+                            ([stop, working, reviewed], None), ([stop, working, stop], 3000)):
+            with self.subTest(history):
+                self.assertEqual(room.stopped("me"), at)
+
+    def test_only_the_first_sync_of_a_round_reports_its_owner_as_working(self):
+        room = pairs.Pairs.__new__(pairs.Pairs)
+        me = seats.Member("me", dict(round="one"), {})
+        for last, reports in (({}, 1), (dict(state="handoff"), 0)):
+            with (patch.object(room, "current", return_value=(me, [])), patch.object(room, "progress", return_value=last),
+                  patch.object(room, "status") as status):
+                room.begin()
+            self.assertEqual(status.mock_calls, [call("working", "one")] * reports)
 
     def test_a_repeat_keeps_the_boundary_of_a_deferral(self):
         """`journal` holds a note for a checkpoint that its recipient deferred to "stop". A repeat confirms that or fails."""

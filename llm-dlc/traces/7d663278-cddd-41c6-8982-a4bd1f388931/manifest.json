@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T21:50:29.434Z",
-  "ended": "2026-12-25T22:01:53.750Z",
-  "duration_seconds": 346284,
+  "ended": "2026-12-25T22:04:22.968Z",
+  "duration_seconds": 346434,
   "stats": {
     "turns": 137,
-    "api_calls": 2288,
-    "tool_calls": 3643,
+    "api_calls": 2295,
+    "tool_calls": 3651,
     "tool_errors": 53,
     "compactions": 35,
     "peak_context_tokens": 566517,
     "usage": {
-      "input_tokens": 4832,
-      "output_tokens": 4091778,
-      "cache_read_input_tokens": 680205286,
-      "cache_creation_input_tokens": 17174979
+      "input_tokens": 4846,
+      "output_tokens": 4104457,
+      "cache_read_input_tokens": 681745902,
+      "cache_creation_input_tokens": 17198587
     }
   },
   "tools": {
-    "Bash": 3542,
+    "Bash": 3550,
     "Read": 29,
     "Write": 19,
     "TaskStop": 14,
@@ -556,24 +556,24 @@
     {
       "index": 35,
       "started": "2026-12-25T20:54:00.856Z",
-      "ended": "2026-12-25T22:01:53.750Z",
+      "ended": "2026-12-25T22:04:22.968Z",
       "turns": 1,
-      "api_calls": 27,
+      "api_calls": 34,
       "usage": {
-        "input_tokens": 54,
-        "output_tokens": 36661,
-        "cache_read_input_tokens": 4355571,
-        "cache_creation_input_tokens": 187559
+        "input_tokens": 68,
+        "output_tokens": 49340,
+        "cache_read_input_tokens": 5896187,
+        "cache_creation_input_tokens": 211167
       },
-      "peak_context_tokens": 209110
+      "peak_context_tokens": 232718
     }
   ],
   "log": {
-    "sha256": "ffc0919e2cc16ec156044adf53bc2e64bf3eb3f3081b5e0f0c3ba6b9c5be3aba",
-    "bytes": 37066772,
-    "lines": 28220,
+    "sha256": "a307cc57ae1acc4aad887d03fd94c090122bbf3c38da0384d9fa7e1378412951",
+    "bytes": 37131996,
+    "lines": 28276,
     "gzip_bytes": null,
-    "cutId": "97c0d2df87e6e248de949f33a9208d0e43849384262b5e4fadd06210580300e2",
+    "cutId": "36883f5d317d89172407d257bb5a5e9b0205c832c38c5e38e6351de96b973a7c",
     "generation": 1,
     "stream": "7d663278-cddd-41c6-8982-a4bd1f388931"
   },
@@ -1748,6 +1748,14 @@
       "summary": "Compare a draft's exact paths before moving it",
       "body": "pairs sync --draft moves unfinished work only if the incoming line leaves its files alone. The list of paths was read as plain text, and the first name lost a space or a line break at its edge. A draft of a file whose name starts with a space could therefore pass although the line had changed the same file, and two different names could count as one. jj now prints each path as JSON, so every character arrives.\n\nReproduced with a real jj repository on 7425ba256246: the overlap was let through before and is refused now. The same script covers names that differ only by a space or a line break, a file against a folder of that name, and names with the same beginning. A rename that overlaps only at its old name was refused there too.\n\nThe quick test uses jj's output from a stand-in, because setting up a real repository takes longer than quick tests may. It fails against the earlier code. Quick tests 173 of 173 files. The slower tests have not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "ffc0919e2cc16ec156044adf53bc2e64bf3eb3f3081b5e0f0c3ba6b9c5be3aba"
+    },
+    {
+      "change_id": "qnzmpktlrylwrutqyopvkyqlwovvuvyq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Show stopped partners and those who have begun",
+      "body": "Three gaps from the log of the pairs process. Nobody could see in the list that a partner had declared a stop, so its partner waited for an answer that couldn't come. The list now shows the time of the stop until its owner checks again or reports work, and a wait for that partner ends with it. The boundary was already in the journal, and pairs updates doesn't show it either.\n\nPartners at work were listed as assigned for up to half an hour, because they hadn't reported yet. The first pairs sync of a round now reports working, with the round as its phase. Later syncs report nothing.\n\nTwo reviewers of one round can hand over at a checkpoint. Such a note used to arrive only after the review. Advisors, the log and the watcher still wait for a stop, also in the same round.\n\nThe skill page says that early notes are about the plan and are read before building, that a reviewer leaves its last note before it reports, and what blocked means. The journal's format is unchanged. Tried on a made-up journal. Quick tests 173 of 173 files. The slower tests have not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "a307cc57ae1acc4aad887d03fd94c090122bbf3c38da0384d9fa7e1378412951"
     }
   ],
   "logs": {
@@ -2612,6 +2620,15 @@
       "lines": 28220,
       "gzip_bytes": null,
       "cutId": "97c0d2df87e6e248de949f33a9208d0e43849384262b5e4fadd06210580300e2",
+      "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
+      "generation": 1
+    },
+    "a307cc57ae1acc4aad887d03fd94c090122bbf3c38da0384d9fa7e1378412951": {
+      "url": null,
+      "bytes": 37131996,
+      "lines": 28276,
+      "gzip_bytes": null,
+      "cutId": "36883f5d317d89172407d257bb5a5e9b0205c832c38c5e38e6351de96b973a7c",
       "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
       "generation": 1
     }
