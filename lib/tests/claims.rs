@@ -2165,3 +2165,26 @@ fn atomics_locks_and_the_clock_are_what_one_thread_sees_of_them() {
         }
     }
 }
+
+/// An earlier allocation or a summarized loop can leave stale bytes in the backing vector.
+#[test]
+fn base64_needs_the_current_bytes_even_after_an_unrelated_allocation() {
+    jvmcontract::tool_tier!();
+    let Some(c) = classes() else { return };
+    assert!(Command::new("java").arg("-cp").arg(c).arg("claims.Encoded").status().unwrap().success());
+    for (name, guard, unwind) in [
+        ("b64loop", "n >= 30 && n <= 60", 16),
+        ("b64loop", "n >= 30 && n <= 60", 64),
+        ("b64", "n >= 100 && n <= 1000000 && i >= 0 && i < 6", 16),
+    ] {
+        let mut o = options(c, &format!("claims.Encoded#{name}"), 8, &format!("{name}-{unwind}"));
+        o.assume = Some(guard.into());
+        o.assert = Some("result == 1".into());
+        o.unwind = unwind;
+        let answer = run(&o);
+        assert_ne!(answer.verdict, Verdict::Verified, "{name}: {}", answer.output);
+        if unwind == 64 {
+            assert_eq!(answer.verdict, Verdict::Violation, "{}", answer.output);
+        }
+    }
+}

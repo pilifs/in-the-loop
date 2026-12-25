@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-25T16:08:52.431Z",
-  "ended": "2026-12-25T18:20:16.092Z",
-  "duration_seconds": 7884,
+  "ended": "2026-12-25T18:25:50.486Z",
+  "duration_seconds": 8218,
   "stats": {
     "turns": 6,
-    "api_calls": 699,
-    "tool_calls": 1324,
+    "api_calls": 735,
+    "tool_calls": 1395,
     "tool_errors": 26,
     "compactions": 3,
     "peak_context_tokens": 427992,
     "usage": {
-      "input_tokens": 1379415,
-      "output_tokens": 203407,
-      "cache_read_input_tokens": 185372695,
+      "input_tokens": 1410504,
+      "output_tokens": 210941,
+      "cache_read_input_tokens": 192249316,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 691,
-    "Bash": 597,
+    "exec": 727,
+    "Bash": 632,
     "apply_patch": 36
   },
   "files_touched": [
@@ -103,24 +103,24 @@
     {
       "index": 3,
       "started": "2026-12-25T17:59:19.005Z",
-      "ended": "2026-12-25T18:20:16.092Z",
+      "ended": "2026-12-25T18:25:50.486Z",
       "turns": 2,
-      "api_calls": 55,
+      "api_calls": 91,
       "usage": {
-        "input_tokens": 161480,
-        "output_tokens": 16423,
-        "cache_read_input_tokens": 5419208,
+        "input_tokens": 192569,
+        "output_tokens": 23957,
+        "cache_read_input_tokens": 12295829,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 170318
+      "peak_context_tokens": 201110
     }
   ],
   "log": {
-    "sha256": "4fc28e050b283987362e2693fdf4a5a05e8a42e724c65b2e2789f12ca3b229ac",
-    "bytes": 11073851,
-    "lines": 5651,
+    "sha256": "c9024a452da59d58ed4368c28e00cfeca525eaa0c5cf8617cb09035c919a2cff",
+    "bytes": 11364958,
+    "lines": 5935,
     "gzip_bytes": null,
-    "cutId": "cab978de453cb32afe39a319dd921b7c1fb2f0694149242618a85935b623d2a5",
+    "cutId": "3d6de8ef7cc1584f0fa52a6e3ce72e66ccdef6c369fc401eee88bfd76f218a82",
     "generation": 1,
     "stream": "01a2adf6-55c3-7362-b931-6886f6752877"
   },
@@ -309,6 +309,14 @@
       "summary": "Build the baseline for all ten Java cases (verification pending)",
       "body": "The generic workload looked for an installed checker, so 20261225-181547-repeat-ten-java-verdict-cases-before-cor-603b210b51b5 ran no steps. Job 20261225-181943-build-the-baseline-checker-for-the-ten-v-42c573eb5015 uses the verification workload to build the checker from the same prepared revision 9ad09ed1b58c0d93d4ba4765dec65a0dda6a7be1. The cases and the predicted outcomes are unchanged. Preview, quick checks and saved replays passed.",
       "log_sha256": "4fc28e050b283987362e2693fdf4a5a05e8a42e724c65b2e2789f12ca3b229ac"
+    },
+    {
+      "change_id": "wwvqsmsmrkqymmzwokluvnpylnrumzuu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Refuse stale byte arrays in the Base64 encoder",
+      "body": "Use the same check for current cells as the other bulk readers. Both a summarized loop and a computed write following an unrelated large allocation made the backing vector stale. The baseline job 20261225-181943-build-the-baseline-checker-for-the-ten-v-42c573eb5015 proved both false claims and refuted the fully unwound control.\n\nChecked all supplied inputs on the JVM, compiled the claims test and ran the quick Python selection, test inventory lint and saved replays. The native proofs will run together on the prepared checker.",
+      "log_sha256": "c9024a452da59d58ed4368c28e00cfeca525eaa0c5cf8617cb09035c919a2cff"
     }
   ],
   "logs": {
@@ -516,6 +524,15 @@
       "lines": 5651,
       "gzip_bytes": null,
       "cutId": "cab978de453cb32afe39a319dd921b7c1fb2f0694149242618a85935b623d2a5",
+      "stream": "01a2adf6-55c3-7362-b931-6886f6752877",
+      "generation": 1
+    },
+    "c9024a452da59d58ed4368c28e00cfeca525eaa0c5cf8617cb09035c919a2cff": {
+      "url": null,
+      "bytes": 11364958,
+      "lines": 5935,
+      "gzip_bytes": null,
+      "cutId": "3d6de8ef7cc1584f0fa52a6e3ce72e66ccdef6c369fc401eee88bfd76f218a82",
       "stream": "01a2adf6-55c3-7362-b931-6886f6752877",
       "generation": 1
     }

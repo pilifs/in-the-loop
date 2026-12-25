@@ -177,7 +177,7 @@ impl Engine<'_> {
                         return Some(Err(stop));
                     }
                 }
-                let array = path.objects[*input].array.as_ref()?;
+                let array = path.objects[*input].as_array()?;
                 if array.element != Type::Byte { return None; }
                 let n = usize::try_from(self.b.constant_value(&array.length)?).ok()?;
                 let bytes = array.cells.get(..n)?.iter().map(|b| self.b.constant_value(b).map(|v| v as u8)).collect::<Option<Vec<_>>>()?;
