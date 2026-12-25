@@ -122,10 +122,13 @@ impl Engine<'_> {
                 any = true;
             } else if low < high {
                 choices *= high - low + 1;
+                if choices > CHOICES {
+                    return;
+                }
                 small.push((slot, low as i64, high as i64));
             }
         }
-        if any && (2..=CHOICES).contains(&choices) {
+        if any && !small.is_empty() {
             self.small = small;
             let now = Instant::now();
             self.deadline = now + self.deadline.saturating_duration_since(now) / SHARE;
@@ -202,6 +205,24 @@ mod tests {
 
     fn outside(ranges: &[&[Small]]) -> Part {
         Part { outside: ranges.iter().map(|small| small.to_vec()).collect(), ..Part::default() }
+    }
+
+    /// An overflowing count of choices must never turn a reachable failure into a proof over an empty list.
+    #[test]
+    fn too_many_choices_leave_the_counterexample_reachable() {
+        // With wrapping counts the 128th boolean restarts the list after the first 16. At 175 even the
+        // retained choices fill 64 bits, although no list should have been made in the first place.
+        let cp = harness(&format!("(I{})V", "Z".repeat(175)), |code, writer, fail| {
+            code.max_locals = 176;
+            // Enter a method with all the inputs still free, then fail at zero.
+            code.op_u16(0xbb, writer.pool.class("Check"));
+            code.op_u16(0xb7, writer.pool.method_ref("Check", "<init>", "()V"));
+            code.load(Kind::Int, 0);
+            code.if_zero(Cond::Eq, fail);
+        });
+        let answer = check(&cp, "Check", "check", &Options::default()).unwrap();
+        assert_eq!(answer.verdict, Verdict::Violation, "{:?}", answer.problem);
+        assert_eq!(answer.raw_inputs[&0], "0");
     }
 
     /// Each choice of a value for every small parameter, and what none of them has. That is taken apart in the same way.

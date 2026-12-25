@@ -395,9 +395,11 @@ impl Blaster {
             }
         }
         few.sort_by_key(|(_, values)| values.len());
-        let mut choices = 1;
+        // Once the prefix exceeds the budget it must stay over it. A wrapped count of zero
+        // would let an empty list answer that no input satisfies the conditions.
+        let mut choices = 1i128;
         few.retain(|(_, values)| {
-            choices *= values.len().max(1) as i128;
+            choices = choices.saturating_mul(values.len().max(1) as i128);
             choices <= CHOICES
         });
         let count = few.iter().map(|(_, values)| values.len()).product::<usize>();

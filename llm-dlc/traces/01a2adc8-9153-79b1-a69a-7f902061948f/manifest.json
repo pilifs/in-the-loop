@@ -1,0 +1,90 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "01a2adc8-9153-79b1-a69a-7f902061948f",
+  "status": "open",
+  "title": null,
+  "first_prompt": "You are the pre-landing FIXER / REVIEW AGENT for `briefs/accepted/proof-01-arithmetic.md`. You are reviewing the unlanded commits `fa694bb5b603..d7b0da80f560` produced by `proof-01-arithmetic` in this",
+  "client": {
+    "tool": "codex",
+    "version": "0.180.0"
+  },
+  "models": [
+    "gpt-6.3-astra"
+  ],
+  "started": "2026-12-25T15:18:52.990Z",
+  "ended": "2026-12-25T15:27:42.768Z",
+  "duration_seconds": 530,
+  "stats": {
+    "turns": 1,
+    "api_calls": 64,
+    "tool_calls": 121,
+    "tool_errors": 5,
+    "compactions": 0,
+    "peak_context_tokens": 313800,
+    "usage": {
+      "input_tokens": 304872,
+      "output_tokens": 13802,
+      "cache_read_input_tokens": 12107321,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "exec": 64,
+    "Bash": 54,
+    "apply_patch": 3
+  },
+  "files_touched": [
+    "lib/src/bmc/bits/trials.rs",
+    "lib/src/bmc/one_by_one.rs"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-25T15:18:52.990Z",
+      "ended": "2026-12-25T15:27:42.768Z",
+      "turns": 1,
+      "api_calls": 64,
+      "usage": {
+        "input_tokens": 304872,
+        "output_tokens": 13802,
+        "cache_read_input_tokens": 12107321,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 313800
+    }
+  ],
+  "log": {
+    "sha256": "e23c55ce22755c25ee4812228198941b9febeccfda4a59034b0928369c39e635",
+    "bytes": 2297687,
+    "lines": 481,
+    "gzip_bytes": null,
+    "cutId": "0269da23bc73b438c4b6d48c714949d346520f2cea8e4291f5af3c9cfb930743",
+    "generation": 1,
+    "stream": "01a2adc8-9153-79b1-a69a-7f902061948f"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "nkzkmnowtynutouqrqzzkmkpmplloqyl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Stop counting input combinations past the search limits",
+      "body": "Counting 175 boolean arguments could overflow twice, leaving an empty list of inputs in a wrapping build. Saturate the list budget and return as soon as the partition budget is exceeded. The new harness reproduced both panics in turn and now finds the failure at zero. All 12 listing and partition tests, the changed tests, 70 replays and the tier lint passed.",
+      "log_sha256": "e23c55ce22755c25ee4812228198941b9febeccfda4a59034b0928369c39e635"
+    }
+  ],
+  "logs": {
+    "e23c55ce22755c25ee4812228198941b9febeccfda4a59034b0928369c39e635": {
+      "url": null,
+      "bytes": 2297687,
+      "lines": 481,
+      "gzip_bytes": null,
+      "cutId": "0269da23bc73b438c4b6d48c714949d346520f2cea8e4291f5af3c9cfb930743",
+      "stream": "01a2adc8-9153-79b1-a69a-7f902061948f",
+      "generation": 1
+    }
+  },
+  "redaction_policy": 11,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-stream-2"
+}

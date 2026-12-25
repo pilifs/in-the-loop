@@ -12,27 +12,27 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T02:35:44.105Z",
-  "ended": "2026-12-25T14:31:35.139Z",
-  "duration_seconds": 129351,
+  "ended": "2026-12-25T15:17:53.690Z",
+  "duration_seconds": 132130,
   "stats": {
-    "turns": 3,
-    "api_calls": 2659,
-    "tool_calls": 3362,
+    "turns": 6,
+    "api_calls": 2739,
+    "tool_calls": 3517,
     "tool_errors": 28,
-    "compactions": 21,
+    "compactions": 22,
     "peak_context_tokens": 566826,
     "usage": {
-      "input_tokens": 5330,
-      "output_tokens": 4515104,
-      "cache_read_input_tokens": 873488579,
-      "cache_creation_input_tokens": 11710410
+      "input_tokens": 5492,
+      "output_tokens": 4587882,
+      "cache_read_input_tokens": 889994295,
+      "cache_creation_input_tokens": 11977767
     }
   },
   "tools": {
-    "Bash": 3335,
-    "TaskStop": 11,
+    "Bash": 3488,
+    "TaskStop": 12,
     "Read": 7,
-    "ToolSearch": 6,
+    "ToolSearch": 7,
     "Write": 3
   },
   "files_touched": [
@@ -338,24 +338,38 @@
     {
       "index": 21,
       "started": "2026-12-25T14:24:24.577Z",
-      "ended": "2026-12-25T14:31:35.139Z",
+      "ended": "2026-12-25T14:46:01.846Z",
       "turns": 0,
-      "api_calls": 23,
+      "api_calls": 24,
       "usage": {
-        "input_tokens": 46,
-        "output_tokens": 43599,
-        "cache_read_input_tokens": 2531908,
-        "cache_creation_input_tokens": 164776
+        "input_tokens": 48,
+        "output_tokens": 45400,
+        "cache_read_input_tokens": 2710799,
+        "cache_creation_input_tokens": 165919
       },
-      "peak_context_tokens": 178893
+      "peak_context_tokens": 180036
+    },
+    {
+      "index": 22,
+      "started": "2026-12-25T14:46:56.975Z",
+      "ended": "2026-12-25T15:17:53.690Z",
+      "turns": 3,
+      "api_calls": 79,
+      "usage": {
+        "input_tokens": 160,
+        "output_tokens": 70977,
+        "cache_read_input_tokens": 16326825,
+        "cache_creation_input_tokens": 266214
+      },
+      "peak_context_tokens": 280331
     }
   ],
   "log": {
-    "sha256": "bf7e67f047489d829265cb64c25a2a23dee24aba6ebf495ba00e599026396271",
-    "bytes": 28598659,
-    "lines": 20739,
+    "sha256": "cf63526ef03302a1278d17f881910bb0165f7c00eb298940603fb706d305eed5",
+    "bytes": 29382938,
+    "lines": 21641,
     "gzip_bytes": null,
-    "cutId": "42308d01f1421fbc34ee3f6b1a4c77670181c19860d285632db94a2394e0d932",
+    "cutId": "55f0a1a64a0385132483d8bd07e984de23d154ffdaa16ba36aaf0b139d34b349",
     "generation": 1,
     "stream": "fe8142b2-3469-476f-8353-9df28d8b8125"
   },
@@ -784,6 +798,14 @@
       "summary": "Say what is left out of the checker, and where it lies",
       "body": "The results page of proof-01 has a new section. It lists the prototypes that are not in the checker, with their state and their folder. It also names what is open about the committed work: jobs of the batch checked that are still out, one deliberate fault that was not tried again, and the slow tests, which were not run.\n\nNo finished checker work was left to bring over. Every copy under ~/.cache/in-the-loop/proof-01/ was compared with the commit it started from. What differs are prototypes without tests, older states and switches for measuring.\n\nIt also corrects the page. The page said that today's checker leaves all twelve rows about months open. The job 20261225-133831-proof-01-months-a5-months-d7edfb8c refutes one of them on the fix, for the reason it was registered for. The tables now have what was recorded since. The times at the top came from earlier batches, and are those of the newest jobs now.\n\nVerified: the page's links, the files it names, and the quick tests. Its numbers are read from the recorded jobs, but for those of the prototypes, which it says were read off by hand.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "bf7e67f047489d829265cb64c25a2a23dee24aba6ebf495ba00e599026396271"
+    },
+    {
+      "change_id": "nkzkmnowtynutouqrqzzkmkpmplloqyl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Stop counting input combinations past the search limits",
+      "body": "Counting 175 boolean arguments could overflow twice, leaving an empty list of inputs in a wrapping build. Saturate the list budget and return as soon as the partition budget is exceeded. The new harness reproduced both panics in turn and now finds the failure at zero. All 12 listing and partition tests, the changed tests, 70 replays and the tier lint passed.",
+      "log_sha256": "cf63526ef03302a1278d17f881910bb0165f7c00eb298940603fb706d305eed5"
     }
   ],
   "logs": {
@@ -1261,6 +1283,15 @@
       "lines": 20739,
       "gzip_bytes": null,
       "cutId": "42308d01f1421fbc34ee3f6b1a4c77670181c19860d285632db94a2394e0d932",
+      "stream": "fe8142b2-3469-476f-8353-9df28d8b8125",
+      "generation": 1
+    },
+    "cf63526ef03302a1278d17f881910bb0165f7c00eb298940603fb706d305eed5": {
+      "url": null,
+      "bytes": 29382938,
+      "lines": 21641,
+      "gzip_bytes": null,
+      "cutId": "55f0a1a64a0385132483d8bd07e984de23d154ffdaa16ba36aaf0b139d34b349",
       "stream": "fe8142b2-3469-476f-8353-9df28d8b8125",
       "generation": 1
     }
