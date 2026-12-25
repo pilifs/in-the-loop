@@ -146,12 +146,14 @@ fn damage_in_a_pack_is_noticed_and_named() {
     let good = fs::read(dir.join(&name)).unwrap();
     let all = |dir: &Path| check(dir, stream, &ends.packs, 0);
     all(&dir).unwrap();
+    assert_eq!(upkeep::check_copy(dir.clone()).unwrap().packs, ends.packs.len());
     let wrong = |error: Box<dyn std::error::Error>| assert!(error.to_string().contains(&name), "{error}");
     for at in [3, 60, good.len() / 3, good.len() - 50, good.len() - 1] {
         let mut bytes = good.clone();
         bytes[at] ^= 1;
         fs::write(dir.join(&name), bytes).unwrap();
         wrong(all(&dir).unwrap_err());
+        assert!(upkeep::check_copy(dir.clone()).is_err());
         // What it repeats may not go then.
         wrong(free(&dir).unwrap_err());
     }

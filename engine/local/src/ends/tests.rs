@@ -181,10 +181,12 @@ fn what_was_confirmed_is_never_cut() {
     let dir = place("later", [&events, &flip(&payloads), &slots]);
     let (open, digest) = (reader(&dir), itl_engine::sha256(b"[14]"));
     assert!(open.payload(digest).is_err() && open.payload(itl_engine::sha256(b"[13]")).is_ok());
+    assert!(crate::upkeep::check_copy(dir.clone()).is_err());
     let open = writer(&dir);
     let again = open.stage_attachment(APPLICATION, b"[14]".to_vec()).unwrap()(id(30), id(1));
     open.append_with_head(vec![again]).unwrap();
     assert_eq!(reader(&dir).payload(digest).unwrap(), b"[14]");
+    crate::upkeep::check_copy(dir.clone()).unwrap();
     agree(&dir, &reader(&dir));
 }
 

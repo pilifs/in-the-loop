@@ -199,8 +199,11 @@ of 4 MB, with Zstandard. Payloads repeat each other a lot, and with small blocks
   in those before it that are not much larger. So there are only a few at any size.
 - A payload from the first format moves to `payloads` first, in the order in which the history names it. When `--free`
   removes its separate file, an open reader can find the bytes by the original digest in the new file. Its head stays the same.
-- **A full check** (`itl history check`) reads every group, payload and pack, and compares the rows with new ones. The
-  daily backup of this machine also replays each journal that it has copied.
+- **A full check** (`itl history check`) verifies the captured journal a group at a time. It keeps first-delivery
+  IDs and the facts needed to judge later causes, then checks each distinct accepted payload and every pack.
+  Both the head and the byte count must match. The live check also compares the lookup rows with new ones.
+  The daily backup uses `itl history check DIRECTORY` on each private copy, independently of those rows.
+  [Measurements on synthetic journals](../../llm-dlc/loops/sha-7-results.md) cover both checks.
 
 ### Many programs that write at once
 

@@ -311,6 +311,48 @@ fn damaged_or_missing_rows_never_hide_what_was_recorded() {
 }
 
 #[test]
+fn a_copy_checks_only_payloads_the_full_index_accepts() {
+    both(|temp, format| {
+        let dir = temp.dir();
+        let extension = |n, cause, topic, byte| Record::new(id(n), Source::Extension,
+            Fact::Extension { topic, cause: id(cause), sha256: itl_engine::sha256(&[byte]) });
+        let end = |n| Record::new(id(n), Source::Harness,
+            Fact::Finished { invocation: id(2), outcome: Outcome::Exit(0) });
+        let withdraw = |n| Record::new(id(n), Source::Operator, Fact::Withdrawn { assertion: id(11) });
+        let early = extension(5, 99, payload::DETAIL, 2);
+        force(&dir, vec![
+            session(1),
+            Record::new(id(2), Source::Harness, Fact::Started { session: id(1), at_ms: 0, base: None, instructions: None }),
+            end(3), extension(4, 3, payload::DETAIL, 0), early.clone(),
+            Record::new(id(6), Source::Git, Fact::Observed { commit: oid(1), parents: vec![] }),
+        ]);
+        // Only the first finish and withdrawal count. An opaque extension
+        // isn't a cause, and a late cause cannot rescue a rejected delivery.
+        force(&dir, vec![
+            session(99), early, extension(7, 4, payload::APPLICATION, 2), extension(8, 1, payload::APPLICATION, 0),
+            end(9), extension(10, 9, payload::DETAIL, 2),
+            Record::new(id(11), Source::Operator, Fact::Linked { session: id(1), commit: oid(1) }),
+            withdraw(12), withdraw(13), extension(14, 12, payload::APPLICATION, 1), extension(15, 13, payload::APPLICATION, 2),
+            extension(8, 2, payload::DETAIL, 2),
+        ]);
+        let (store, history) = Store::offline_with_history(dir.clone()).unwrap();
+        let names: HashSet<_> = [payload::DETAIL, payload::APPLICATION].into_iter()
+            .flat_map(|topic| store.attachments(topic).map(|row| row.3)).collect();
+        assert_eq!(names, HashSet::from([itl_engine::sha256(&[0]), itl_engine::sha256(&[1])]));
+        let check = || crate::upkeep::check_copy(dir.clone());
+        if format == 1 { fs::remove_file(payload::own(&dir, itl_engine::sha256(&[2]))).unwrap(); }
+        let found = check().unwrap();
+        assert_eq!((found.records, found.groups, found.payloads), (store.count(), history.unwrap().groups().len(), names.len()));
+        if format == 1 {
+            let missing = payload::own(&dir, itl_engine::sha256(&[1]));
+            fs::remove_file(&missing).unwrap();
+            assert_eq!(check().unwrap_err().to_string(),
+                format!("missing extension payload {}", missing.file_name().unwrap().to_str().unwrap()));
+        }
+    });
+}
+
+#[test]
 fn a_damaged_journal_is_refused_also_where_nothing_new_was_written() {
     let temp = Temp::new();
     let dir = temp.dir();
@@ -328,6 +370,7 @@ fn a_damaged_journal_is_refused_also_where_nothing_new_was_written() {
     for (what, bytes, pin) in cases {
         fs::write(&events, bytes).unwrap();
         fs::write(&tip, pin).unwrap();
+        assert!(crate::upkeep::check_copy(dir.clone()).is_err(), "{what}");
         assert!(read(&dir).is_err(), "{what}");
         assert!(Lookup::add_to(&dir, Duration::ZERO).is_err(), "{what}");
     }
@@ -336,6 +379,7 @@ fn a_damaged_journal_is_refused_also_where_nothing_new_was_written() {
     // Damage further back is found by whatever reads it, and by every full read.
     let first = tail::beginning(Archive::identity("s"), &Archive).unwrap().0.len();
     fs::write(&events, flip(first + 120)).unwrap();
+    assert!(crate::upkeep::check_copy(dir.clone()).is_err());
     let open = reader(&dir);
     assert!(open.session(id(4)).unwrap().is_some());
     assert!(open.session(id(0)).is_err() && open.groups(None).unwrap().any(|group| group.is_err()));
