@@ -303,7 +303,7 @@ def unfinished_loop(root: Path, name: str) -> str | None:
     return None
 
 
-STATES = ("queued", "generate", "setup", "domain", "review", "final")   # of a live queue entry
+PHASES = ("generate", "setup", "domain", "review", "final")   # of a queue entry's runs. A live entry is in one of them, or queued
 OUTCOMES = ("recovered", "superseded", "policy-held", "successor-planned")   # of an archived one
 
 
@@ -347,7 +347,7 @@ def entry_owners(owners: Owners, folder: Path, entry: dict, data: dict) -> None:
     aside = "set-aside" if entry.get("deadLetter") else "active"
     name = str(entry.get("name") or "?")[:60]
     label = f"{aside} queue entry {name} ({str(entry.get('state') or 'unknown')[:20]})"
-    if not isinstance(entry.get("name") or None, str) or entry.get("state") not in STATES:
+    if not isinstance(entry.get("name") or None, str) or entry.get("state") not in ("queued", *PHASES):
         owners.unknown.append(f"{label} has no name or no known state")
 
     def part(key, default):
@@ -380,7 +380,7 @@ def entry_owners(owners: Owners, folder: Path, entry: dict, data: dict) -> None:
             owners.unknown.append(f"{record} is damaged ({why})" if why else f"{record} is missing")
             continue
         started = {} if watch.get("queue") is None else watch["queue"]   # older records don't say what they were started for
-        if ("workspace" not in watch or phase not in STATES or not isinstance(started, dict) or watch.get("name", run) != run
+        if ("workspace" not in watch or phase not in PHASES or not isinstance(started, dict) or watch.get("name", run) != run
                 or (started.get("entry", entry.get("name")), started.get("phase", phase)) != (entry.get("name"), phase)
                 or watch.get("memberGeneration") not in (None, entry.get("generation") or 0)):
             owners.unknown.append(f"{record} is incomplete or belongs to another run")

@@ -333,7 +333,8 @@ class QueueOwners(MadeUpQueue):
     def test_the_known_states_and_outcomes_are_those_of_the_queue(self):
         from factory.briefs import queue_state
         entry = queue_state.schema()["$defs"]["entry"]["properties"]
-        self.assertEqual({*prune_workspaces.STATES, "done", "removed"}, set(entry["state"]["enum"]))
+        self.assertEqual({"queued", *prune_workspaces.PHASES, "done", "removed"}, set(entry["state"]["enum"]))
+        self.assertEqual(set(prune_workspaces.PHASES), set(entry["runs"]["properties"]))
         self.assertEqual(set(prune_workspaces.OUTCOMES), set(entry["deadLetter"]["properties"]["archive"]["properties"]["outcome"]["enum"]))
 
     def test_no_owner_and_no_answer_are_told_apart(self):
@@ -385,8 +386,9 @@ class QueueOwners(MadeUpQueue):
             with self.subTest(watch):
                 self.write({"entries": [live]}, r=watch)
                 self.assertIn(reason, prune_workspaces.queue_owners(self.root).problems("other")[0])
-        self.write({"entries": [{**live, "runs": {"typo": "r"}}]}, r={"name": "r", "workspace": "w"})
-        self.assertIn("another run", prune_workspaces.queue_owners(self.root).problems("other")[0])
+        for phase in ("typo", "queued"):
+            self.write({"entries": [{**live, "runs": {phase: "r"}}]}, r={"name": "r", "workspace": "w"})
+            self.assertIn("another run", prune_workspaces.queue_owners(self.root).problems("other")[0])
         (self.queue.parent / "single-r/watch.json").unlink()
         self.assertIn("(domain) is missing", prune_workspaces.queue_owners(self.root).problems("other")[0])
         self.write({"entries": ["x"] * 500 + [{**live, "name": "n" * 9000}]})
