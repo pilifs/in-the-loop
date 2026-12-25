@@ -1247,10 +1247,11 @@ fn linked_commands_find_their_hooks_despite_another_sessions_backlog() {
         let data = json!({"conversationId":who, "hookEventName":name, "cwd":dir, "toolCall":{"name":"run_command","id":call}});
         machine.call(&mut machine.command(dir, "sh"), "itl hook agy", data, json!({}));
     };
-    let agy = |id: &str| {
+    let agy_at = |from: &Path, id: &str| {
         let metadata = json!({"tool":{"toolCall":{"id":id}}}).to_string();
-        observe(&source, "agy", &[("ANTIGRAVITY_CONVERSATION_ID", "agy-1"), ("ANTIGRAVITY_SOURCE_METADATA", &metadata)])
+        observe(from, "agy", &[("ANTIGRAVITY_CONVERSATION_ID", "agy-1"), ("ANTIGRAVITY_SOURCE_METADATA", &metadata)])
     };
+    let agy = |id: &str| agy_at(&source, id);
     for dir in [&source, &linked] { hook(dir, "agy-1", "SessionStart", ""); }
     // A batch of 800 older slots for someone else must not hide our start.
     hook(&source, "someone-else", "PreToolUse", "theirs");
@@ -1266,6 +1267,15 @@ fn linked_commands_find_their_hooks_despite_another_sessions_backlog() {
     let there = agy("there");
     assert_eq!(there["basis"], "observed-call", "{there}");
     assert_ne!(there["journal"], here["journal"]);
+    // agy's process can start outside the command's repository. Only
+    // the destination can supply evidence in that case.
+    assert_eq!(agy_at(machine.home.path(), "there"), there);
+    let unrelated = machine.repository("unrelated");
+    machine.read(&unrelated, &["agents", "on"]);
+    hook(&unrelated, "agy-1", "SessionStart", "");
+    hook(&unrelated, "agy-1", "PreToolUse", "their-call");
+    assert_eq!(agy_at(&unrelated, "there"), there);
+    assert_eq!(agy_at(&unrelated, "their-call")["basis"], "observed-session");
     // Neither two sessions nor two matching calls admit a unique answer.
     assert_eq!(agy("unknown")["basis"], "unavailable");
     hook(&linked, "agy-1", "PreToolUse", "here");

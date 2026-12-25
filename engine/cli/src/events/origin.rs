@@ -82,17 +82,18 @@ fn capture() -> Result<Value> {
     // run hooks in the client's directory, even when the command changes it.
     let project = if client.name == "claude" { env::var_os("CLAUDE_PROJECT_DIR").map(PathBuf::from) } else { None };
     let folder = match project {
-        Some(path) if path.is_absolute() => path,
-        Some(_) => return Ok(unavailable("session-unconfirmed")),
+        Some(path) => path.is_absolute().then_some(path),
         // Claude's sandbox can hide the process tree.
-        None if client.name == "claude" && pid.is_none() => destination.clone(),
-        None => {
-            let pid = pid.ok_or("unknown process")?;
-            fs::read_link(format!("/proc/{pid}/cwd"))?
-        }
+        None if client.name == "claude" && pid.is_none() => Some(destination.clone()),
+        None => pid.and_then(|pid| fs::read_link(format!("/proc/{pid}/cwd")).ok()),
     };
-    let (source, git) = checkout(&folder)?;
-    if git != common { return Ok(unavailable("session-unconfirmed")); }
+    let source = match folder.and_then(|path| checkout(&path).ok()) {
+        Some((root, git)) if git == common => root,
+        // The agy process can live outside the repository of its hooks.
+        // Only the destination remains eligible in that case.
+        _ if client.name == "agy" => destination.clone(),
+        _ => return Ok(unavailable("session-unconfirmed")),
+    };
     let mut found = recorded(&source, client.name, caller)?;
     // agy hooks carry their own cwd. Check only the two participating
     // worktrees, prefer an exact call and refuse equally strong matches.

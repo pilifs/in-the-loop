@@ -12,52 +12,53 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-25T00:41:15.726Z",
-  "ended": "2026-12-25T01:31:47.702Z",
-  "duration_seconds": 3032,
+  "ended": "2026-12-25T01:37:39.821Z",
+  "duration_seconds": 3384,
   "stats": {
     "turns": 3,
-    "api_calls": 139,
-    "tool_calls": 222,
-    "tool_errors": 3,
+    "api_calls": 155,
+    "tool_calls": 248,
+    "tool_errors": 4,
     "compactions": 0,
-    "peak_context_tokens": 271691,
+    "peak_context_tokens": 284681,
     "usage": {
-      "input_tokens": 275038,
-      "output_tokens": 41072,
-      "cache_read_input_tokens": 23507195,
+      "input_tokens": 288217,
+      "output_tokens": 44365,
+      "cache_read_input_tokens": 27964848,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 115,
-    "Bash": 93,
+    "exec": 130,
+    "Bash": 103,
     "send_message": 7,
     "followup_task": 4,
-    "spawn_agent": 3
+    "spawn_agent": 3,
+    "wait": 1
   },
   "files_touched": [],
   "context_windows": [
     {
       "index": 0,
       "started": "2026-12-25T00:41:15.726Z",
-      "ended": "2026-12-25T01:31:47.702Z",
+      "ended": "2026-12-25T01:37:39.821Z",
       "turns": 3,
-      "api_calls": 139,
+      "api_calls": 155,
       "usage": {
-        "input_tokens": 275038,
-        "output_tokens": 41072,
-        "cache_read_input_tokens": 23507195,
+        "input_tokens": 288217,
+        "output_tokens": 44365,
+        "cache_read_input_tokens": 27964848,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 271691
+      "peak_context_tokens": 284681
     }
   ],
   "log": {
-    "sha256": "37e36dbe9b00dbb5e7b4b1f456984edfc7c95ab68d99127691223c9ba9986363",
-    "bytes": 2161965,
-    "lines": 1105,
+    "sha256": "c5562fbb3ac2ee163ee0040acf9e99edfda4d8ea4ea5470851a3b3518360842d",
+    "bytes": 2276804,
+    "lines": 1237,
     "gzip_bytes": null,
-    "cutId": "dd5861b34a731b86bb0feef5a45daa8abc06464b6748894bbc58175b31f3839a",
+    "cutId": "18f2e1e1723f68d0511bc2f82fc574c699763b95a777e9710ac37199ceb6e617",
     "generation": 1,
     "stream": "01a2aa9f-e107-74b2-ab0a-99cace6d752d"
   },
@@ -78,6 +79,14 @@
       "summary": "Keep turn intervals accurate across retries and missing calls",
       "body": "Resolve a successful retry through the original frozen attempt. Withhold affected intervals when intervening evidence is missing, the chain is cut or offsets move backwards. A subsequent reliable marker can start a new interval.\n\nMatch agy subagents within the recorded root session. Resolve linked Claude and agy checkouts within the common Git store, reject ambiguous matches and count queued calls against their own session.\n\nVerified the review examples against the rebuilt client. Quick series f553c03771bd4447979504b782adb2eb passed without retries, including 168 agreeing replays. Test registration, retired names and guide links passed.",
       "log_sha256": "37e36dbe9b00dbb5e7b4b1f456984edfc7c95ab68d99127691223c9ba9986363"
+    },
+    {
+      "change_id": "vszumzmttywvowuqnyrokpulzxsolkpt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep agy call evidence when the client runs outside the project",
+      "body": "An agy hook names its checkout even when the client process starts elsewhere. Check the destination journal when the process has no checkout in the same Git store. Preserve ambiguity checks when two linked checkouts have evidence.\n\nReproduced the loss with a client outside Git and checked that an unrelated repository cannot supply its calls. Quick series 3614baeb4e3f435eb6999f78eac0cf32 passed cleanly with 168 replay matches. Test inventory lint passed.",
+      "log_sha256": "c5562fbb3ac2ee163ee0040acf9e99edfda4d8ea4ea5470851a3b3518360842d"
     }
   ],
   "logs": {
@@ -96,6 +105,15 @@
       "lines": 1105,
       "gzip_bytes": null,
       "cutId": "dd5861b34a731b86bb0feef5a45daa8abc06464b6748894bbc58175b31f3839a",
+      "stream": "01a2aa9f-e107-74b2-ab0a-99cace6d752d",
+      "generation": 1
+    },
+    "c5562fbb3ac2ee163ee0040acf9e99edfda4d8ea4ea5470851a3b3518360842d": {
+      "url": null,
+      "bytes": 2276804,
+      "lines": 1237,
+      "gzip_bytes": null,
+      "cutId": "18f2e1e1723f68d0511bc2f82fc574c699763b95a777e9710ac37199ceb6e617",
       "stream": "01a2aa9f-e107-74b2-ab0a-99cace6d752d",
       "generation": 1
     }
