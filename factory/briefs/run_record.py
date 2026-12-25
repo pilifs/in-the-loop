@@ -99,8 +99,9 @@ class Run(run_common.Run):
     def folder(self) -> Path:
         return Path(self.read().get("folder") or self.root)
 
-    def running(self) -> bool:
-        loop = self.read().get("loop") or {}
+    def running(self, data: dict | None = None) -> bool:
+        """Whether the run's loop is at work, by its state DATA if the caller has read it."""
+        loop = (self.read() if data is None else data).get("loop") or {}
         return bool(loop.get("pid")) and not loop.get("ended") and run_common.alive(loop["pid"])
 
 

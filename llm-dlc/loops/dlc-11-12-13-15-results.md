@@ -49,12 +49,13 @@ and `results_of` stay for other callers, though the repository has none left but
 python3 lib/tools/test_costs.py run --changed --from 98e7268abd4bdec40f6a25a83d0c5cb4fbf7d51c
 ```
 
-- The old and the new readers agree on all 431 real Codex and Antigravity turns on this machine (60,248 events), written as
-  our wrapper writes them and with every character as it is.
-- Each of 46 deliberate faults in the new code fails a quick test.
+- The old and the new readers agree on 431 real turns of Codex and Antigravity (60,248 events). Their streams were rebuilt
+  with the reader of the replay `turns`, and each got a made-up result at its end. This went beyond the made-up data that
+  the round allowed: it read real records of this machine. The rebuilt streams are deleted, and only digests are left.
+- Each of 49 deliberate faults in the new code fails a quick test.
 - A made-up run with real processes and a stand-in client went through the damage during its turn. With a made-up writer,
   a dead leg was settled with a damaged state, and the run went on as its second leg once the file was restored.
-- An assessment of a turn of 47 MB takes 0.16 seconds instead of 0.38.
+- An assessment of a made-up turn of 47 MB takes 0.06 seconds instead of 0.23.
 
 Not tested: tests that take over 0.2 seconds, a real power failure, and a stream of Claude Code itself, which the loop
 deletes after the run.
@@ -69,4 +70,4 @@ Found next to it and not changed:
 - `turn_closed` in [`feature-loop.sh`](../tools/feature-loop.sh) takes a marked error message of Claude Code for the agent's
   closing message. A turn that failed right after a tool's answer then counts as finished, and the watcher is asked.
 - `turn_sign_in` in [`agent_client.py`](../../factory/clients/agent_client.py) still splits the same file at U+2028.
-- `single_run.py list` leaves out a run whose state can't be read.
+- `single_run.py list` shows a run whose state can't be read as one that isn't running and has no session.

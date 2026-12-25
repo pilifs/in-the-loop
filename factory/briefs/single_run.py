@@ -518,7 +518,7 @@ def _start(run: Run, a: argparse.Namespace, extra: dict | None = None, ticket=No
     if refusal := run_common.nested_run_refusal(f"single_run.py start {run.name}"):
         raise Problem(refusal)
     data = run.read(strict=True)
-    if run.running():
+    if run.running(data):
         print(f"the run {run.name} is already under way (pid {data['loop']['pid']}): `single_run.py wait {run.name}`")
         return 0
     if not getattr(a, "force", False) and (pending := setup_wait_gate(run)):

@@ -257,7 +257,12 @@ class AStateThatCannotBeRead(unittest.TestCase):
         reserve = self.enterContext(mock.patch.object(single_run.queue_keeping, "require_clear_keeper"))
         select = self.enterContext(mock.patch.object(single_run.managed_recording, "select"))
         launch = self.enterContext(mock.patch.object(single_run.run_common, "detached", return_value=4242))
-        with contextlib.redirect_stdout(io.StringIO()):
+        live = self.fixture.update(loop={"pid": os.getpid()})
+        with contextlib.redirect_stdout(io.StringIO()) as said:
+            with mock.patch.object(self.fixture, "read", side_effect=[live, {}]):  # a second look could miss the loop
+                self.assertEqual(single_run._start(self.fixture, args), 0)
+            self.assertIn("already under way", said.getvalue())
+            self.fixture.update(loop=None)
             self.assertEqual(single_run._start(self.fixture, args), 0)
         self.assertEqual((self.fixture.read()["loop"]["pid"], len(self.fixture.read()["legs"]), launch.call_count), (4242, 2, 1))
         update = self.fixture.update

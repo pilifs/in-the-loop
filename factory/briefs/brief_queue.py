@@ -1612,8 +1612,9 @@ def land_phase(root: Path, data: dict, entry: dict, name: str, finished: bool) -
     active = final or review_run or run
     known = {}  # one look at each run decides: a state that can't be read would pass for a run with nothing to land
     for controller in filter(None, (final, review_run, run)):
-        known[controller] = single_run.Run(root, controller).read(strict=True)
-        state = run_state(root, controller)
+        looked = single_run.Run(root, controller)
+        known[controller] = looked.read(strict=True)
+        state = "running" if looked.running(known[controller]) else run_state(root, controller)
         if state == "running":
             return {"underWay": controller, "next": f"single_run.py wait {controller}"}
         if state == "none" and review_run:

@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2026-12-25T20:01:40.251Z",
-  "duration_seconds": 343317,
+  "ended": "2026-12-25T20:07:20.906Z",
+  "duration_seconds": 343657,
   "stats": {
     "turns": 118,
-    "api_calls": 3135,
-    "tool_calls": 4973,
-    "tool_errors": 68,
-    "compactions": 43,
+    "api_calls": 3150,
+    "tool_calls": 4993,
+    "tool_errors": 69,
+    "compactions": 44,
     "peak_context_tokens": 566885,
     "usage": {
-      "input_tokens": 6476,
-      "output_tokens": 7213903,
-      "cache_read_input_tokens": 1067458012,
-      "cache_creation_input_tokens": 21914445
+      "input_tokens": 6506,
+      "output_tokens": 7241236,
+      "cache_read_input_tokens": 1072372723,
+      "cache_creation_input_tokens": 22070570
     }
   },
   "tools": {
-    "Bash": 4818,
+    "Bash": 4838,
     "Write": 38,
     "Read": 31,
     "ToolSearch": 23,
@@ -685,24 +685,38 @@
     {
       "index": 43,
       "started": "2026-12-25T19:21:48.534Z",
-      "ended": "2026-12-25T20:01:40.251Z",
+      "ended": "2026-12-25T20:04:41.868Z",
       "turns": 1,
-      "api_calls": 87,
+      "api_calls": 94,
       "usage": {
-        "input_tokens": 178,
-        "output_tokens": 200029,
-        "cache_read_input_tokens": 31658173,
-        "cache_creation_input_tokens": 528117
+        "input_tokens": 192,
+        "output_tokens": 211372,
+        "cache_read_input_tokens": 35533321,
+        "cache_creation_input_tokens": 543401
       },
-      "peak_context_tokens": 549668
+      "peak_context_tokens": 564952
+    },
+    {
+      "index": 44,
+      "started": "2026-12-25T20:04:42.948Z",
+      "ended": "2026-12-25T20:07:20.906Z",
+      "turns": 0,
+      "api_calls": 8,
+      "usage": {
+        "input_tokens": 16,
+        "output_tokens": 15990,
+        "cache_read_input_tokens": 1039563,
+        "cache_creation_input_tokens": 140841
+      },
+      "peak_context_tokens": 162392
     }
   ],
   "log": {
-    "sha256": "15c299ae9944ebaedac902e99727d59aeaf1840988b7ae4a32013f73a5aa9d01",
-    "bytes": 46141417,
-    "lines": 38403,
+    "sha256": "676f7de2d2ac60229011fc5ca4d7bf7f5435bca687f814cd0ae448ef56d2ea14",
+    "bytes": 46290950,
+    "lines": 38590,
     "gzip_bytes": null,
-    "cutId": "df6feeb54d355098db99ec17cfb57889c3356b334ef074ec621cb0016c96812e",
+    "cutId": "74796e743df5ac74d9da6c2257a482d48eb90e4d74eec927e022c8a8affdb48e",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -2813,6 +2827,14 @@
       "summary": "Decide a landing on one look at the run's state",
       "body": "`brief_queue.py next --finished RUN` refused a state that it couldn't read, but only at its first look. It read the state again before it decided whether there is a workspace to land. A read error at that moment still counted the run as landed, with its work left in the workspace. One look at each run now decides everything in this step.\n\nFound by sp-r in review. The test lets the look fail at every position in turn: the step then lands or refuses, and never counts a landing that didn't happen. The tests of a state that can't be read moved to another place in their file, because the line has put a helper at the old one. Tests that take over 0.2 seconds haven't run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "15c299ae9944ebaedac902e99727d59aeaf1840988b7ae4a32013f73a5aa9d01"
+    },
+    {
+      "change_id": "pprulplnkmywookqtorpkontwtzqlvpr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Ask who is running by the state that was read",
+      "body": "Two steps read a run's state strictly and then asked whether its loop is running, which read the file again and took a failed read for a run that isn't. `next --finished` could then go on to land a run that was still at work, and `start` could start a second loop beside the first. Both now ask by the state that they already hold. No such landing or start is known.\n\nFound by sp-r in review for the landing, and the start had the same gap. The results page is corrected in three places: its comparison over 431 turns read real records, which went beyond the made-up data that the round allowed. The time of an assessment was measured again. And the list of runs does name a damaged one, but as a run that isn't running. Each of 49 deliberate faults fails a quick test. Tests that take over 0.2 seconds haven't run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "676f7de2d2ac60229011fc5ca4d7bf7f5435bca687f814cd0ae448ef56d2ea14"
     }
   ],
   "logs": {
@@ -4370,6 +4392,15 @@
       "lines": 38403,
       "gzip_bytes": null,
       "cutId": "df6feeb54d355098db99ec17cfb57889c3356b334ef074ec621cb0016c96812e",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "676f7de2d2ac60229011fc5ca4d7bf7f5435bca687f814cd0ae448ef56d2ea14": {
+      "url": null,
+      "bytes": 46290950,
+      "lines": 38590,
+      "gzip_bytes": null,
+      "cutId": "74796e743df5ac74d9da6c2257a482d48eb90e4d74eec927e022c8a8affdb48e",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }
