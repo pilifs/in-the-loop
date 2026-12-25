@@ -1,0 +1,94 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "01a2adaa-7a21-72f0-a4e5-6065374fd151",
+  "status": "open",
+  "title": null,
+  "first_prompt": "Can you check the watcher's work in main:0 on isolating H2, a redacted finding?",
+  "client": {
+    "tool": "codex",
+    "version": "0.180.0"
+  },
+  "models": [
+    "gpt-6.3-astra"
+  ],
+  "started": "2026-12-25T14:46:22.700Z",
+  "ended": "2026-12-25T14:54:40.294Z",
+  "duration_seconds": 498,
+  "stats": {
+    "turns": 4,
+    "api_calls": 46,
+    "tool_calls": 84,
+    "tool_errors": 2,
+    "compactions": 0,
+    "peak_context_tokens": 146135,
+    "usage": {
+      "input_tokens": 139099,
+      "output_tokens": 16139,
+      "cache_read_input_tokens": 3747693,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "Bash": 43,
+    "exec": 36,
+    "send_message_to_user_async": 2,
+    "apply_patch": 1,
+    "request_user_input_async": 1,
+    "spawn_agent": 1
+  },
+  "files_touched": [
+    "factory/services/backup.py",
+    "factory/test_backup.py",
+    "llm-dlc/operating-notes.md"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-25T14:46:22.700Z",
+      "ended": "2026-12-25T14:54:40.294Z",
+      "turns": 4,
+      "api_calls": 46,
+      "usage": {
+        "input_tokens": 139099,
+        "output_tokens": 16139,
+        "cache_read_input_tokens": 3747693,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 146135
+    }
+  ],
+  "log": {
+    "sha256": "7f6ae0b8f59bf1cb2b60a978467c739630ffc2f33d7994c8fe6421800603f7a5",
+    "bytes": 1121744,
+    "lines": 368,
+    "gzip_bytes": null,
+    "cutId": "67cbd7a150b20fc492a04517f7c3c2c4a10a1f9b53b9c1fdd989e067f8e1066c",
+    "generation": 1,
+    "stream": "01a2adaa-7a21-72f0-a4e5-6065374fd151"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "nqsmoqtnlwrutmqtvnokqztuxxmnvkwk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep daily journal backups local while a result is held",
+      "body": "A bundle can retain private ancestry through several writer pins. The ledger can name the same files even after those pins are filtered. Keep complete recovery copies on both disks and check the hold before sealing any copy for the archive, including retries. A cleared hold allows transfer again.\n\nThe four archive tests passed, including unreadable state, retention and a later clearance. The changed run passed 82 tests and 190 replays. The test inventory and guide links passed.",
+      "log_sha256": "7f6ae0b8f59bf1cb2b60a978467c739630ffc2f33d7994c8fe6421800603f7a5"
+    }
+  ],
+  "logs": {
+    "7f6ae0b8f59bf1cb2b60a978467c739630ffc2f33d7994c8fe6421800603f7a5": {
+      "url": null,
+      "bytes": 1121744,
+      "lines": 368,
+      "gzip_bytes": null,
+      "cutId": "67cbd7a150b20fc492a04517f7c3c2c4a10a1f9b53b9c1fdd989e067f8e1066c",
+      "stream": "01a2adaa-7a21-72f0-a4e5-6065374fd151",
+      "generation": 1
+    }
+  },
+  "redaction_policy": 12,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-keeper-swap"
+}

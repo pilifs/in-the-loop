@@ -387,9 +387,14 @@ def hand_over(place: Path) -> str:
     Whatever goes wrong here, the copies on the disks are as good as before, and the next run comes back to it."""
     try:
         import artifacts
+        import held_results
         newest = max(good(copies_in(place)), default="")
         if not newest or artifacts.off():
             return ""
+        # A private tip has other pins. Its paths also survive in the journals and
+        # command ledger. Keep both complete recovery copies on the local disks.
+        if any(row["state"] != held_results.CLEARED for row in held_results.holds(ROOT)):
+            return "kept on the local disks while a result waits or stays private"
         with contextlib.closing(artifacts.Archive()) as archive:
             if new := not archive.rows(kind=KIND, logical=f"itl-backups/{newest}"):
                 archive.capture(place / newest, KIND, f"itl-backups/{newest}")
