@@ -170,13 +170,12 @@ def validate(root, changed, parents):
     root = Path(root).resolve()
     rows = escapes.records(root)
     _, errors = inspect(root, rows, changed)
-    if any(f.startswith((escapes.FOLDER + "/", "replays/")) or f.endswith(".rs")
-           or Path(f).match("test_*.py") or f == "lib/tests/costs.json" for f in changed):
-        import claim_strategy
-        try:
+    import claim_strategy
+    try:
+        if claim_strategy.affected(root, changed):
             claim_strategy.catalog(root, rows)
-        except (OSError, ValueError, KeyError, TypeError, SyntaxError) as exc:
-            errors.append(f"test strategy · {exc}")
+    except (OSError, ValueError, KeyError, TypeError, SyntaxError) as exc:
+        errors.append(f"test strategy · {exc}")
     files = [f for f in changed if Path(f).parent == Path(escapes.FOLDER) and f.endswith(".json")]
     if files and parents:
         import subprocess

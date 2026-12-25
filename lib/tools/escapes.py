@@ -21,7 +21,7 @@ def records(root):
             record = json.loads(path.read_bytes())
         except (OSError, ValueError) as error:
             raise ValueError(f"cannot read {FOLDER}/{path.name}") from error
-        if not valid(record, path.stem):
+        if not valid(record, path.stem) or ("strategy" in record and not isinstance(record["strategy"], str)):
             raise ValueError(f"check the ID and fields in {FOLDER}/{path.name}")
         found.append(record)
     return found
@@ -180,8 +180,12 @@ def strategy(root, query=None):
                                            or test["file"].startswith(scope + "/") or target.startswith(scope + "/")):
                 legacy.append(dict(selector=selector, tier=test["tier"]))
     lines = [f"Guard health  {data['guardHealth']} · {len(legacy)} unreviewed tests in scope", *data["issues"]]
-    lines.extend(claim_strategy.describe(groups))
     for row in rows:
+        if row.get("strategy"):
+            lines.append(f"{row['id']}  {row.get('vf', '')}  {row['next']}")
+            if row.get("gap"):
+                lines.append(f"  Gap  {row['gap']}")
+            continue
         lines.append(f"{row['id']}  {row.get('invariant', row['symptom'])}")
         for guard in row.get("guards", []):
             g = next((g for g in data["guards"] if g["escape"] == row["id"] and g["selector"] == guard["selector"]), None)
@@ -189,6 +193,7 @@ def strategy(root, query=None):
                 proof = "demonstrated" if g["demonstrated"] else "not demonstrated"
                 lines += [f"  {g['tier']}  {g['identity']}  ({proof})", f"    {guard.get('claim', row['symptom'])}"]
         lines.append(f"  Open  {row.get('gap', row['next'])}")
+    lines.extend(claim_strategy.describe(groups))
     if query and not rows and legacy:
         lines += [f"  unreviewed  {r['tier']}  {r['selector']}" for r in legacy]
     return lines, dict(data, records=rows, strategies=groups, unreviewed=len(legacy), legacy=legacy if query else [])

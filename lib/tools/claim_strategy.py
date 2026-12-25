@@ -6,6 +6,7 @@ from pathlib import Path
 import re
 
 import guard_links
+from factory.briefs import regression_record
 
 FOLDER = "llm-dlc/regressions/strategies"
 REQUIRED = {
@@ -32,7 +33,8 @@ def _declarations(root):
         data = json.loads(path.read_bytes())
         if (not isinstance(data, dict) or data.get("id") != path.stem or not _text(data.get("behavior"))
                 or not isinstance(data.get("claims"), list) or not data["claims"]
-                or not isinstance(data.get("paths"), list) or not data["paths"] or not all(map(_text, data["paths"]))):
+                or not isinstance(data.get("paths"), list) or not data["paths"]
+                or not all(map(regression_record._path, data["paths"]))):
             raise ValueError(f"check the strategy in {path.name}")
         yield data
 
@@ -63,6 +65,15 @@ def _expand(group):
                   or item["alternative"] == test or test.startswith("replay:")):
                 raise ValueError(f"{test} needs a reason and a distinct named alternative")
             yield item
+
+
+def affected(root, changed):
+    if any(f.startswith(("llm-dlc/regressions/", "replays/")) or f.endswith(".rs")
+           or Path(f).match("test_*.py") or f == "lib/tests/costs.json" for f in changed):
+        return True
+    paths = set(changed)
+    return any(c["rule"].partition("::")[0] in paths for group in _declarations(root)
+               for c in _expand(group) if c["strategy"] == "replay")
 
 
 def catalog(root, records, inventory=None):
@@ -110,7 +121,8 @@ def catalog(root, records, inventory=None):
                         raise ValueError("origin disagrees with the saved case")
                     file, _, symbol = item["rule"].partition("::")
                     path = root / file
-                    if not re.fullmatch(r"[\w/-]+\.py", file) or path.resolve() != path or not path.is_relative_to(root):
+                    if (not re.fullmatch(r"[\w/-]+\.py", file) or path.resolve() != path
+                            or not path.is_relative_to(root) or not path.is_file()):
                         raise ValueError("expected a repository rule")
                     if file not in rules:
                         rules[file] = {n.name for n in ast.parse(path.read_text()).body if isinstance(n, ast.FunctionDef)}
@@ -124,8 +136,10 @@ def catalog(root, records, inventory=None):
                             raise ValueError("a live proof needs a proof test and a default proxy")
                         row = next(r for r in inventory[test["kind"]] if r["file"] == test["file"]
                                    and r["name"] == item["selector"].partition("::")[2])
-                        proxy = (row.get("ignored") or "").partition("proxy:")[2].strip()
-                        if proxy and item["alternative"].partition("::")[2] != proxy:
+                        proxies = {s.strip() for s in (row.get("ignored") or "").partition("proxy:")[2].split(",")}
+                        name = item["alternative"].partition("::")[2]
+                        if (other.get("target") != test["target"] or
+                                not {name, name.rsplit("::", 1)[-1]} & proxies):
                             raise ValueError("alternative differs from the registered proof proxy")
                         item["execution"] = "unverified"
                 checks.append({**item, **test})
@@ -137,7 +151,7 @@ def catalog(root, records, inventory=None):
     for record in records:
         if "strategy" not in record:
             continue
-        group = groups.get(record["strategy"])
+        group = groups.get(record["strategy"]) if _text(record["strategy"]) else None
         if group is None:
             raise ValueError(f"{record['id']} · missing strategy")
         targets = {c["selector"] for c in group["claims"]} | {c["file"] for c in group["claims"] if c["tier"] == "replay"}
@@ -150,7 +164,7 @@ def matches(group, scope):
     if not scope or scope == group["id"]:
         return True
     return any(p == scope or p.startswith(scope + "/") for p in [*group["paths"],
-               *(s for c in group["claims"] for s in (c["selector"], c["file"]))])
+               *(s for c in group["claims"] for s in (c["selector"], c["file"], c.get("target", "")))])
 
 
 def describe(groups):
@@ -159,7 +173,8 @@ def describe(groups):
         lines.append(f"{group['id']}  {group['behavior']}")
         for c in group["claims"]:
             tier = "proof pending" if c.get("pending") else c["tier"]
-            lines.append(f"  {c['strategy']} · {tier}  {c['selector']}")
+            label = f"{c['strategy']} · {tier}  " if tier != "replay" else ""
+            lines.append(f"  {label}{c['selector']}")
             lines.append(f"    {c['claim']}")
             if c["strategy"] == "replay":
                 lines.append(f"    {c['origin']} · {c['rule']} · {c['expected']}")

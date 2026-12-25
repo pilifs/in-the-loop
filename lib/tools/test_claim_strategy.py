@@ -9,6 +9,7 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import claim_strategy as strategies
 import guard_evidence
+import guard_links
 from factory.commands import tests
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -42,6 +43,11 @@ class Claims(unittest.TestCase):
         resolved = data["strategies"][0]["claims"]
         self.assertEqual([c["claim"] for c in resolved], ["Reject invalid inputs", "Reject duplicates", "Open once"])
         self.assertEqual(tests.strategy(one).data["strategies"], tests.strategy("read").data["strategies"])
+        with self.assertRaisesRegex(ValueError, "missing strategy"):
+            strategies.catalog(self.root, [{"strategy": [], "id": "bad"}])
+        self.write(self.folder / "read.json", dict(group, paths=["../other"]))
+        with self.assertRaisesRegex(ValueError, "strategy"):
+            strategies.catalog(self.root, [])
         for change in [dict(reason=""), dict(alternative=""), dict(alternative=one), dict(alternative="missing"),
                        dict(tier="unit"), dict(exceptions={other: {}})]:
             self.write(self.folder / "read.json", {**group, "claims": [{**claim, **change}]})
@@ -58,6 +64,12 @@ class Claims(unittest.TestCase):
         self.write(self.folder / "example.json", group)
         log = dict(id="one", strategy="example", guards=[{"selector": "replays/demo/a.json"}])
         self.assertIn("example", strategies.catalog(self.root, [log], {}))
+        self.write("lib/tests/costs.json", dict(python=[], rust=[]))
+        self.write("reader.py", "def renamed(data): return True")
+        self.assertTrue(guard_links.validate(self.root, ["reader.py"], []))
+        (self.root / "reader.py").unlink()
+        self.assertNotIn(str(self.root), str(guard_links.validate(self.root, ["reader.py"], [])))
+        self.write("reader.py", "def decide(data): return True")
         for change in (dict(rule="reader.py::missing"), dict(origin="observed"), dict(expected=""), dict(tests=["replay:demo:missing"])):
             self.write(self.folder / "example.json", {**group, "claims": [{**claim, **change}]})
             with self.assertRaises(ValueError):
@@ -95,6 +107,15 @@ class Claims(unittest.TestCase):
                        exit=0, executed=1, failed=0, errors=0, skipped=0))
         self.assertEqual([guard_evidence.assess(folder, doc, c, doc["tree"], self.root) for c in (proxy, saved, live)],
                          ["matched", "matched", "left out"])
+        self.assertTrue(strategies.matches(dict(id="lib", paths=[], claims=[
+            dict(file="lib/src/foo.rs", target="lib/src/lib.rs", selector="lib/src/lib.rs::foo::bar")]), "lib/src/lib.rs"))
+        self.write("lib/tests/namesake.rs", sources[proxy["file"]])
+        inventory.append(dict(inventory[1], file="lib/tests/namesake.rs"))
+        self.write("lib/tests/costs.json", dict(python=[], rust=inventory))
+        group["claims"][0]["alternative"] = "lib/tests/namesake.rs::" + proxy["name"]
+        self.write(self.folder / "checker-conformance.json", group)
+        with self.assertRaisesRegex(ValueError, "proxy"):
+            strategies.catalog(self.root, [])
         group["claims"][0]["alternative"] = saved["selector"]
         self.write(self.folder / "checker-conformance.json", group)
         with self.assertRaisesRegex(ValueError, "proxy"):

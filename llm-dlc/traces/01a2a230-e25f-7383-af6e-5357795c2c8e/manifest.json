@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T09:18:20.560Z",
-  "ended": "2026-12-25T23:05:28.199Z",
-  "duration_seconds": 222428,
+  "ended": "2026-12-25T23:11:53.921Z",
+  "duration_seconds": 222813,
   "stats": {
     "turns": 31,
-    "api_calls": 5129,
-    "tool_calls": 10680,
+    "api_calls": 5163,
+    "tool_calls": 10742,
     "tool_errors": 132,
     "compactions": 10,
     "peak_context_tokens": 550314,
     "usage": {
-      "input_tokens": 5917130,
-      "output_tokens": 1609244,
-      "cache_read_input_tokens": 1452688192,
+      "input_tokens": 5944490,
+      "output_tokens": 1622758,
+      "cache_read_input_tokens": 1470653122,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 5270,
-    "exec": 4890,
-    "apply_patch": 319,
+    "Bash": 5292,
+    "exec": 4924,
+    "apply_patch": 325,
     "sleep": 184,
     "send_message_to_user_async": 16,
     "request_user_input_async": 1
@@ -259,6 +259,7 @@
     "~/code/in-the-loop-u33-keeper/factory/briefs/brief_queue.py",
     "~/code/in-the-loop-u33-keeper/factory/briefs/final_review.py",
     "~/code/in-the-loop-u33-keeper/factory/briefs/queue_keeping.py",
+    "~/code/in-the-loop-u33-keeper/factory/briefs/single_run.py",
     "~/code/in-the-loop-u33-keeper/factory/commands/changes.py",
     "~/code/in-the-loop-u33-keeper/factory/commands/tests.py",
     "~/code/in-the-loop-u33-keeper/factory/services/dark_queue.py",
@@ -275,6 +276,7 @@
     "~/code/in-the-loop-u33-keeper/lib/tools/guard_links.py",
     "~/code/in-the-loop-u33-keeper/lib/tools/replay.py",
     "~/code/in-the-loop-u33-keeper/lib/tools/run_evidence.py",
+    "~/code/in-the-loop-u33-keeper/lib/tools/test_claim_strategy.py",
     "~/code/in-the-loop-u33-keeper/lib/tools/test_costs.py",
     "~/code/in-the-loop-u33-keeper/lib/tools/test_escapes.py",
     "~/code/in-the-loop-u33-keeper/lib/tools/test_guard_evidence.py",
@@ -289,9 +291,14 @@
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/esc-2369c343bcf84921a16a46c36e3ac221.json",
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/esc-2900aca33e374ebea38717eab081288b.json",
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/esc-298578a76ffb41e1a799a7988159e74d.json",
+    "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/esc-2c21deb4aef149f49880f2d4f1688c79.json",
+    "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/esc-32a9bcd5969d46519d8e8411ee6a08fb.json",
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/esc-73221f6cd91d47faa80456236431a888.json",
+    "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/esc-7b89a88a0c5c4265983281e64ad632ae.json",
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/esc-9248288247824aef8feceefd20471776.json",
+    "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/esc-e21f4734a61844df8f54c234d8faa9bb.json",
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/esc-e5304c40406e4de3a1921b693261706b.json",
+    "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/strategies/archive-commits.json",
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/strategies/checker-conformance.json",
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/strategies/child-cleanup.json",
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/strategies/commit-span.json",
@@ -299,11 +306,17 @@
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/strategies/dispatch-groups.json",
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/strategies/first-pin.json",
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/strategies/guard-verification.json",
+    "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/strategies/setup-wait.json",
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/strategies/strategy-discovery.json",
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/strategies/turn-silence.json",
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/strategies/upload-wait.json",
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/strategies/withdrawal.json",
+    "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/strategies/writer-locks.json",
     "~/code/in-the-loop-u33-keeper/llm-dlc/tools/test_review_phase.py",
+    "~/code/in-the-loop-u33-keeper/llm-dlc/tools/test_single_run.py",
+    "~/code/in-the-loop-u33-keeper/llm-dlc/tools/test_writer_recovery.py",
+    "~/code/in-the-loop-u33-keeper/llm-dlc/tools/test_writer_unblock.py",
+    "~/code/in-the-loop-u33-keeper/replays/setup-waits/component.py",
     "~/code/in-the-loop-u33-keeper/replays/setups/component.py",
     "~/code/in-the-loop-u33-keeper/verification/findings.md"
   ],
@@ -451,24 +464,24 @@
     {
       "index": 10,
       "started": "2026-12-25T18:39:35.079Z",
-      "ended": "2026-12-25T23:05:28.199Z",
+      "ended": "2026-12-25T23:11:53.921Z",
       "turns": 4,
-      "api_calls": 494,
+      "api_calls": 528,
       "usage": {
-        "input_tokens": 508284,
-        "output_tokens": 164244,
-        "cache_read_input_tokens": 150211293,
+        "input_tokens": 535644,
+        "output_tokens": 177758,
+        "cache_read_input_tokens": 168176223,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 513904
+      "peak_context_tokens": 540996
     }
   ],
   "log": {
-    "sha256": "e4318388f2a6a97ecdda7177278fd7ca289d32f5ee8f0f19514be6fedb013675",
-    "bytes": 49501916,
-    "lines": 42073,
+    "sha256": "35375f1f4177eaea1de05aa4ed97c370d0c496fd1128653d3dd5defb6c7d2ac5",
+    "bytes": 49745542,
+    "lines": 42346,
     "gzip_bytes": null,
-    "cutId": "43edac7b042904641a551544c6a344ae174357ed962b6ce0183707ea853cec62",
+    "cutId": "b2067d9736ada3afee92f2375aa364037183d112599be02c8d63ecc865f8fc43",
     "generation": 1,
     "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e"
   },
@@ -1281,6 +1294,14 @@
       "summary": "Describe the claim behind a test and keep live proof separate",
       "body": "Join reviewed strategy declarations to source discovery, the inventory and saved cases. Keep cost tiers separate, validate shared exceptions and reasons, and leave legacy scope visible. Both timing reports are included. A made-up run matches the native proxy and saved JVM call but leaves live JBMC and auto out. Quick run 2ab43a231613449289ba0b1cd82b8f25 passed 1595 tests across 180 targets and 207 saved cases. No slow or live proof tests ran.",
       "log_sha256": "e4318388f2a6a97ecdda7177278fd7ca289d32f5ee8f0f19514be6fedb013675"
+    },
+    {
+      "change_id": "tvplnrypmvvvqlsrlkyksrztxoxvqxlo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check the declared rule and the actual target of a proof proxy",
+      "body": "A rule rename must trigger validation even if it is the only path changed. Reject a namesake proxy in another target, bad paths and malformed strategy references. Include Rust target lookups. Tests use invented declarations and receipts. Quick run b385b5765b004cd1915de927abc7fe09 passed 1631 tests and 208 saved cases with the backfill draft present. No slow suites ran.",
+      "log_sha256": "35375f1f4177eaea1de05aa4ed97c370d0c496fd1128653d3dd5defb6c7d2ac5"
     }
   ],
   "logs": {
@@ -2118,6 +2139,15 @@
       "lines": 42073,
       "gzip_bytes": null,
       "cutId": "43edac7b042904641a551544c6a344ae174357ed962b6ce0183707ea853cec62",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
+    "35375f1f4177eaea1de05aa4ed97c370d0c496fd1128653d3dd5defb6c7d2ac5": {
+      "url": null,
+      "bytes": 49745542,
+      "lines": 42346,
+      "gzip_bytes": null,
+      "cutId": "b2067d9736ada3afee92f2375aa364037183d112599be02c8d63ecc865f8fc43",
       "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
       "generation": 1
     }
