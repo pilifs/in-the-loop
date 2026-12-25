@@ -15,19 +15,19 @@
   "head": "1a056a778ef8ce0276374deff1e4cae0b5fff15f",
   "originalRun": "mat-2",
   "detectingRun": "mat-3",
-  "expected": "While writer catch-up advances, keep serving fresh pair observations on their own schedule.",
+  "expected": "While writer or briefing catch-up advances, keep serving fresh pair observations on their own schedule.",
   "symptom": "During a 50-second synthetic catch-up the first version was still current at 30 seconds and the guarded reader returned 503 at 41 and 50 seconds, despite a ready source.",
   "evidence": "llm-dlc/loops/pairs-provider-mat-3-results.md#a-busy-writer",
-  "invariant": "An advancing writer backlog does not starve scheduled pair observations.",
-  "cause": "The follower checked for a pair reading only at the start of its outer loop.",
+  "invariant": "An advancing history backlog does not starve scheduled pair observations.",
+  "cause": "The follower checked for a pair reading only at the start of its outer loop. The first fix covered writer transitions but missed the second pass over activity events for the briefing.",
   "miss": "missing integration",
   "whyMissed": "Tests checked a late child result and idle scheduling separately, without a long series of writer transitions.",
-  "lesson": "Advance an explicit clock between writer events while observing the board on the same writer.",
+  "lesson": "Advance an explicit clock between events in each catch-up loop while observing the board on the same writer.",
   "guards": [
     {
       "selector": "factory/operational/test_pairs_store.py::Publication.test_follow_services_pairs_between_writer_transitions",
       "strategy": "unit",
-      "claim": "A busy follower keeps observing pairs across multiple periods without a reader request.",
+      "claim": "A busy follower keeps observing pairs during writer and briefing catch-up without a reader request and checks its code at each event.",
       "control": "A one-shot ingest still takes just one observation."
     }
   ],
@@ -37,7 +37,16 @@
     "fixed": "Four versions during the backlog. Independent reads returned 200 at 41 and 50 seconds.",
     "evidence": "llm-dlc/loops/pairs-provider-mat-3-results.md#a-busy-writer"
   },
+  "sightings": [
+    {
+      "run": "mat-3",
+      "stage": "review",
+      "head": "751d751cd0f76e199de65d1d49f0fb94bfb5d2e6",
+      "evidence": "llm-dlc/loops/pairs-provider-mat-3-results.md#a-busy-writer"
+    }
+  ],
+  "fix": "76d0796e27d7a5d6abe8ddc3fef9cb709ad6d7eb",
   "owner": "Factory pairs provider",
-  "next": "Keep the advancing-backlog check when changing follower wakeups. Verify the longest single transition separately if it can block for 40 seconds.",
+  "next": "Keep both catch-up checks when changing follower wakeups. Verify a single transition or local reading separately if it can block for 40 seconds.",
   "settledBy": "Fresh versions continue through the backlog without changing the one-shot path."
 }
