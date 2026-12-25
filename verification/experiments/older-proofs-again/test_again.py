@@ -42,6 +42,9 @@ class OlderLayout(unittest.TestCase):
                     second(after={"code": "c"}), second(domain="x: int[] of length ≤ 4"), second(joint={"parts": [part]}),
                     second(helpers=[{"callee": "h", "shared": False}])):
             self.assertFalse(again.compare_layout(stored, now)["same"])
+        for key, value in (("vacuous", True), ("obligations", [{**stored["conclusion"]["obligations"][0], "status": "refuted"}])):
+            said = {**stored, "conclusion": {**stored["conclusion"], key: value}}  # the stored conclusion counts, whatever its evidence says
+            self.assertFalse(again.compare_layout(said, second())["same"])
 
         # The oldest records have no claim ID and less to say of the domain, in which the same always held.
         plain = second(joint=None, helpers=None)
@@ -70,6 +73,8 @@ class OlderLayout(unittest.TestCase):
                     page.write_text(json.dumps(answers.pop()))
                     (page.parent / "verifier-output.txt").write_text("said")
                 index.write_text("new")
+                for f in (page.parent / "notes.md", root / "examples/tags.json"):
+                    f.write_text("somebody else's")
                 return subprocess.CompletedProcess([], 0 if answered else 1, stdout="")
 
             with (patch.object(again, "ROOT", root), patch.object(again, "HERE", root), patch.object(again, "fixed", lambda commit: commit == "new"),
@@ -83,7 +88,9 @@ class OlderLayout(unittest.TestCase):
                     self.assertEqual(said["after"] is not None, answered)
                     kept = {f.name for f in (root / "results" / again.LAYOUT / "123-sample").iterdir()}
                     self.assertEqual(kept, {"result.json", "verifier-output.txt"} if answered else set())
-                    self.assertEqual((page.read_text(), index.read_text(), [f.name for f in page.parent.iterdir()]), (before, "old", ["result.json"]))
+                    self.assertEqual((page.read_text(), index.read_text()), (before, "old"))
+                    self.assertEqual({f.name for f in page.parent.iterdir()}, {"result.json", "notes.md"})
+                    self.assertEqual((root / "examples/tags.json").read_text(), "somebody else's")
         self.assertEqual([r["row"] for r in batch["rows"]], ["122", "123"])
         self.assertEqual(batch["template"]["links"]["afterBriefs"], again.LAYOUT_AFTER)
         self.assertNotIn("afterBriefs", pinned["template"]["links"])  # a job can't have both

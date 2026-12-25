@@ -102,6 +102,9 @@ def old() -> dict[str, dict[str, dict]]:
 def answer(record: dict) -> dict:
     """What an example of the older layout asked and what the checker said, in one shape for both stored formats."""
     flat = result_format.view(record)
+    # The second format stores the conclusion itself. The view would build the obligations again from their evidence.
+    said = record.get("conclusion") or {"status": result_format.CONCLUSION.get(flat["verdict"]), "obligations": result_format.obligations(flat),
+                                        "vacuous": (flat.get("coverage") or {}).get("vacuous")}
     proofs = [flat.get("proof"), *(p.get("proof") for p in flat.get("properties") or [])]
     domain = flat.get("domain") or ""
     for words in SAID_SINCE:
@@ -109,8 +112,9 @@ def answer(record: dict) -> dict:
     return {"before": flat["before"], "after": flat["after"], "domain": domain,
             # The oldest records don't name an engine, only the checker in the words of the proof.
             "engine": (flat.get("attempt") or {}).get("engine") or ("native" if any("jvmcontract's own checker" in (p or "") for p in proofs) else None),
-            "status": result_format.CONCLUSION.get(flat["verdict"]), "vacuous": bool((flat.get("coverage") or {}).get("vacuous")),
-            "obligations": [{k: o[k] for k in ("kind", "name", "statement", "status")} for o in result_format.obligations(flat)],
+            "status": said["status"], "vacuous": bool(said["vacuous"]),
+            "obligations": sorted(({k: o[k] for k in ("kind", "name", "statement", "status")} for o in said["obligations"]),
+                                  key=lambda o: json.dumps(o, sort_keys=True)),
             # A joint run checks more than the example's subject, and a helper can be proved on its own.
             "parts": [{k: p[k] for k in ("kind", "subject", "symbol", "verdict")} for p in (flat.get("joint") or {}).get("parts") or []],
             "helpers": [{k: h[k] for k in ("callee", "shared")} for h in flat.get("helpers") or []]}
@@ -121,8 +125,8 @@ def compare_layout(before: dict, after: dict | None) -> dict:
     statement, its scope, the patch and the sources."""
     def line(record):
         attempt = record.get("attempt") or {}
-        return {**answer(record), "claim": (record.get("claim") or {}).get("id"), "attempt": attempt.get("id"),
-                "checker": (attempt.get("tools") or {}).get("jvmcontract")}
+        return {**answer(record), "domain": result_format.view(record).get("domain"), "claim": (record.get("claim") or {}).get("id"),
+                "attempt": attempt.get("id"), "checker": (attempt.get("tools") or {}).get("jvmcontract")}
     row = {"before": line(before), "after": after and line(after)}
     same = bool(after) and answer(before) == answer(after) and row["before"]["claim"] in (None, row["after"]["claim"])
     return {**row, "same": same}
@@ -152,9 +156,17 @@ def report(folder: Path, build: subprocess.CompletedProcess, rows: dict[str, dic
 
 
 def run_layout(number: str) -> int:
+    from build import EVIDENCE
+
     folder = next(ROOT.glob(f"examples/{number}-*"))
-    # build.py writes the example's folder and the index beside it.
-    kept = {f: f.read_bytes() for d in (folder, folder.parent) for f in d.iterdir() if f.is_file()}
+
+    def written() -> dict[Path, bytes]:
+        """What build.py writes: the example's record, evidence and page, and the index of all examples."""
+        files = [folder.parent / name for name in ("README.md", "index.json", "gap-inventory.md")]
+        files += [f for f in folder.iterdir() if f.name in ("README.md", "result.json") or EVIDENCE.match(f.name)]
+        return {f: f.read_bytes() for f in files if f.is_file()}
+
+    kept = written()
     before = json.loads(kept[folder / "result.json"])
     out = HERE / "results" / LAYOUT / folder.name
     shutil.rmtree(out, ignore_errors=True)
@@ -169,11 +181,12 @@ def run_layout(number: str) -> int:
             for name in ("result.json", *(a["path"] for a in after["bundle"]["artifacts"])):
                 shutil.copyfile(folder / name, out / name)
     finally:
-        for f in folder.iterdir():
-            if f.is_file() and f not in kept:
-                f.unlink()
+        now = written()
+        for f in now.keys() - kept.keys():
+            f.unlink()
         for f, content in kept.items():
-            f.write_bytes(content)
+            if now.get(f) != content:
+                f.write_bytes(content)
     return report(folder, build, {LAYOUT: compare_layout(before, after)})
 
 
