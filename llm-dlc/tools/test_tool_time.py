@@ -162,6 +162,28 @@ class Batches(unittest.TestCase):
             self.assertEqual(tt.batches(calls), [(category, 1_000), (tt.WAIT + category, 30_000), (tt.JOBS, 10_000)])
             self.assertEqual([call["kind"] for call in tt.split_calls(calls)], ["tests", "tests", "jobs"])
 
+    def test_a_command_waits_on_what_it_reads_and_not_on_what_it_writes(self):
+        first = [prompt(0), reply(1, "m1", bash("a", "python3 factory test run > /x/test.log 2>/dev/null &")), result(2, "a")]
+        cases = {
+            "python3 factory job show unrelated 2>/dev/null": (tt.JOBS, "jobs"),
+            "python3 factory job wait --batch b > /x/test.log": (tt.JOBS, "jobs"),
+            "python3 factory job wait --batch b; tail -3 /x/test.log": (tt.JOBS, "jobs"),   # what it waited for is the job
+            "ls /y 2>/dev/null": (tt.OTHER, "other"),
+            "jj log > /x/test.log": (tt.OTHER, "other"),
+            "tail -3 /x/test.log 2>/dev/null": (tt.WAIT + tt.OTHER_TESTS, "tests"),
+            "grep passed /x/test.log > /x/passed.log": (tt.WAIT + tt.OTHER_TESTS, "tests"),
+        }
+        for command, (category, kind) in cases.items():
+            with self.subTest(command):
+                calls = tt.read_calls([*first, reply(3, "m2", bash("b", command)), result(13, "b")])
+                self.assertEqual((tt.batches(calls)[1:], tt.split_calls(calls)[1]["kind"]), ([(category, 10_000)], kind))
+        other = {"type": "tool_use", "id": "b", "name": "mcp__x__y", "input": {"command": ["show", "/x/test.log"]}}
+        self.assertEqual(tt.batches(tt.read_calls([*first, reply(3, "m2", other), result(13, "b")]))[1:], [(tt.WAIT + tt.OTHER_TESTS, 10_000)])
+        # A later job wait in the background is not the earlier test, though both silence their errors.
+        calls = tt.read_calls([*first, reply(3, "m2", bash("b", "python3 factory job wait --batch b > /x/job.log 2>/dev/null &")), result(4, "b"),
+                               reply(5, "m3", bash("c", "tail -f /x/job.log")), result(15, "c")])
+        self.assertEqual(tt.batches(calls)[1:], [(tt.JOBS, 1_000), (tt.WAIT + tt.JOBS, 10_000)])
+
     def test_the_report_names_factory_time_and_a_codex_wrapper_adds_none(self):
         ran = {"type": "assistant", "timestamp": at(110), "message": {"id": "r1", "model": "m", "content": [
             {**bash("c1", "python3 factory test run"), "codexResult": {"end": at(150), "content": "ok", "is_error": False}}]}}

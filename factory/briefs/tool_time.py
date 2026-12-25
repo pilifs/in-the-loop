@@ -176,8 +176,8 @@ def classify(name: str, inp: dict) -> str:
 
 
 def _redirects(command: str) -> set[str]:
-    """Files a command writes its output to, which a later call may read to wait on it."""
-    return {m[1] for m in re.finditer(r"(?:>>?|\btee\s+(?:-a\s+)?)\s*([~/][^\s;&|)'\"]+)", command)}
+    """Files a command writes its output to, which a later call may read to wait on it. Nobody waits on /dev/null."""
+    return {m[1] for m in re.finditer(r"(?:>>?|\btee\s+(?:-a\s+)?)\s*(?!/dev/(?!shm/))([~/][^\s;&|)'\"]+)", command)}
 
 
 def _detaches(command: str) -> bool:
@@ -218,10 +218,12 @@ def read_calls(entries: list[dict]) -> list[dict]:
                     continue
                 call["end"], call["text"] = metrics._ms(ts), _text(b.get("content"))
                 inp = call["input"]
-                if call["category"] in (OTHER, JOBS) and background:   # a loop on a result file may wait on one of these
-                    said = json.dumps(inp)
+                command = inp["command"] if isinstance(inp.get("command"), str) else ""   # another tool can mean something else by it
+                # A loop on a result file looks like a job wait, whatever writes that file. A job command is one.
+                if background and (call["category"] == OTHER or call["category"] == JOBS and re.search(r"\b(?:until|while)\b", command)):
+                    said, written = json.dumps(inp), _redirects(command)
                     for names, category in reversed(background):
-                        if any(n in said for n in names):
+                        if any(n in said for n in names - written):   # what it only writes to is no output that it reads
                             call["category"] = WAIT + category
                             break
                 if call["name"] == "Bash" and (inp.get("run_in_background") or _detaches(inp.get("command") or "")):

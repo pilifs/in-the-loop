@@ -23,6 +23,10 @@ A call that reads the output of a background factory test or job wait counts as 
 log follows: such a wait was "other" there, and is now tests or jobs. A loop on the `result.json` that a background test writes was
 taken for a job wait there, and is now tests. The split measured while a turn runs is unchanged.
 
+An older fault is corrected with this. A command counted as waiting on an earlier background command if both had `2>/dev/null`, or if
+it wrote to the same log. Now only what a command reads counts, and `/dev/null` never does. `python3 factory job wait` stays a job wait
+whatever else it reads.
+
 One label is lost. A test file started by its path alone, as in `./test_x.py`, was python tests and is now other, as in the split.
 
 ## Checks and stopping point
@@ -32,8 +36,9 @@ a Codex wrapper. The sum of blocked time is 100 seconds with and without the lab
 of [the split's tests](../tools/test_turn_split.py) are now data that both tests read. The existing tests on Cargo's timings and on logs without
 factory commands pass unchanged. No real session log was read, and no earlier report was made again.
 
-The implementation is the commit that brought this page. `python3 lib/tools/test_costs.py run --changed` passed 1,830 quick tests in 188
-targets and 192 replays for it and the two commits before it, in run `1258873cf33b42a49884b7dd2f3f898d`. Lint and the guide links passed.
-The 1,477 slower tests that the selection left out haven't been judged on this revision.
+The implementation is "Count factory tests and job waits in the tool-time report" and the commits after it that brought this version of
+the page. `python3 lib/tools/test_costs.py run --changed` passed 1,809 quick tests in 185 targets and 192 replays for them and the two commits
+before them, in run `e694bb2a78034530b4ae9295c2b9cd1d`. Lint and the guide links passed. The 1,499 slower tests that the selection left out
+haven't been judged on this revision.
 
 The three misclassifications of the brief are corrected, supported background waits agree, and the total time is the same. Integration is separate.

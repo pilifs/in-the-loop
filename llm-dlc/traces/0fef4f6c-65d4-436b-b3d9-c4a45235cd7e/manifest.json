@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2026-12-25T18:14:38.192Z",
-  "duration_seconds": 209872,
+  "ended": "2026-12-25T18:18:33.485Z",
+  "duration_seconds": 210107,
   "stats": {
-    "turns": 64,
-    "api_calls": 1246,
-    "tool_calls": 1703,
+    "turns": 65,
+    "api_calls": 1253,
+    "tool_calls": 1709,
     "tool_errors": 28,
     "compactions": 11,
     "peak_context_tokens": 567004,
     "usage": {
-      "input_tokens": 2616,
-      "output_tokens": 1948339,
-      "cache_read_input_tokens": 404177606,
-      "cache_creation_input_tokens": 6852593
+      "input_tokens": 2632,
+      "output_tokens": 1955701,
+      "cache_read_input_tokens": 407697680,
+      "cache_creation_input_tokens": 6865595
     }
   },
   "tools": {
-    "Bash": 1666,
+    "Bash": 1672,
     "TaskStop": 13,
     "ToolSearch": 9,
     "Skill": 4,
@@ -203,24 +203,24 @@
     {
       "index": 11,
       "started": "2026-12-25T15:23:13.030Z",
-      "ended": "2026-12-25T18:14:38.192Z",
-      "turns": 12,
-      "api_calls": 108,
+      "ended": "2026-12-25T18:18:33.485Z",
+      "turns": 13,
+      "api_calls": 115,
       "usage": {
-        "input_tokens": 242,
-        "output_tokens": 174362,
-        "cache_read_input_tokens": 31119513,
-        "cache_creation_input_tokens": 476036
+        "input_tokens": 258,
+        "output_tokens": 181724,
+        "cache_read_input_tokens": 34639587,
+        "cache_creation_input_tokens": 489038
       },
-      "peak_context_tokens": 497829
+      "peak_context_tokens": 510831
     }
   ],
   "log": {
-    "sha256": "141d7c50e2d3e793cc0d604db4e4134ce955fae9f460e4b371ee51e9215edf4b",
-    "bytes": 14462517,
-    "lines": 13419,
+    "sha256": "3ec1fca9db2ef5933f63b5525e920206abf38c8781942de9a4239a0f29e2f96f",
+    "bytes": 14507250,
+    "lines": 13481,
     "gzip_bytes": null,
-    "cutId": "84aea69db99d5d9cdd2fd8d7acbb9230f2535f0c797f50332cdfba80568d1383",
+    "cutId": "322b20e93fc7a4d30a717cfa4ac8932ad0b6426df1f4a390c8b40fc02e479f1e",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -1025,6 +1025,14 @@
       "summary": "Count factory tests and job waits in the tool-time report",
       "body": "The report put python3 factory test run, change check and job wait under other, and counted reading a test file as python tests. A turn's split already told these apart. The report now asks the same classifier and has two new labels, factory or project tests and job waits. Its more specific labels and their order stay.\n\nA call that waits on the output of a background factory test or job wait counts as waiting on it, in the report and in a split that is read from a log. A loop on the result file of a background test is a test's time there too. The split measured while a turn runs is unchanged, and so is the total blocked time.\n\nThe results pages have the comparison and the quick test run. Verified on made-up logs with overlapping calls, background commands and a Codex wrapper, and with the quick tests and replays that the series reaches, lint and the guide links. No real session log was read. The slower tests haven't been judged on this commit.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "141d7c50e2d3e793cc0d604db4e4134ce955fae9f460e4b371ee51e9215edf4b"
+    },
+    {
+      "change_id": "krmusnvmxptlmrouzsnxprxvrqkktrsp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Wait only on background output that a command reads",
+      "body": "A command counted as waiting on an earlier background command if both had 2>/dev/null, or if it wrote to the same log. A job wait could so become test time, in the tool-time report and in a split read from a log. Now /dev/null never identifies a command, and a file that a command only writes to is no output that it waits on. A direct job command stays a job wait. A loop on a result file still follows the command that writes that file.\n\nPart of this is an older fault, so some time in other sessions can move from waiting on a background command to other. The total doesn't change. la-r found it in review.\n\nVerified on made-up logs, with the quick tests and replays that the series reaches, lint and the guide links. The slower tests haven't been judged on this commit.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "3ec1fca9db2ef5933f63b5525e920206abf38c8781942de9a4239a0f29e2f96f"
     }
   ],
   "logs": {
@@ -1880,6 +1888,15 @@
       "lines": 13419,
       "gzip_bytes": null,
       "cutId": "84aea69db99d5d9cdd2fd8d7acbb9230f2535f0c797f50332cdfba80568d1383",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "3ec1fca9db2ef5933f63b5525e920206abf38c8781942de9a4239a0f29e2f96f": {
+      "url": null,
+      "bytes": 14507250,
+      "lines": 13481,
+      "gzip_bytes": null,
+      "cutId": "322b20e93fc7a4d30a717cfa4ac8932ad0b6426df1f4a390c8b40fc02e479f1e",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }
