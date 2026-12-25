@@ -1,6 +1,6 @@
 """Resolving the conflicts of a merge that need no judgment, wherever the merge was made.
 
-A landing (landing.py) and a hand merge of two lines (the watcher's, in a side workspace) meet the same conflicts in
+A writer landing and a hand merge of two lines (the watcher's, in a side workspace) meet the same conflicts in
 the files that tools write, and until 2026-12-07 only a landing resolved any of them: a hand merge was resolved by
 hand, and on that day a session's trace manifest resolved by taking one side lost a sealed log (fixed after by
 vzrysuls). Each conflicted file is resolved here by what it is:
@@ -23,10 +23,8 @@ changed it.
 
   python3 llm-dlc/tools/merge_resolution.py resolve [--dry-run] [--workspace PATH] [--json]
 
-`--dry-run` says what each conflicted file is and what would be done, and changes nothing. A landing takes its steps
-from here too: the candidates page, the regeneration, and since 2026-12-07 the frozen queue log,
-the findings page and the test inventory (settle, LANDING_KINDS), which until then took a landing's merge back for a
-person to resolve by hand. The script inventory and the review candidates a landing renders after its commit.
+`--dry-run` says what each conflicted file is and what would be done, and changes nothing.
+The writer also uses these rules to resolve generated files in its isolated candidate checkout.
 """
 from __future__ import annotations
 
@@ -120,36 +118,6 @@ RESOLUTIONS = {
     "candidates": "rendered again (review_candidates.py render)",
     "work": "real work: left in conflict, untouched",
 }
-
-
-# ---------------------------------------------------------------------------------------------- the landing's steps
-
-def keep_line_candidates(root: Path, ours: str, files: list[str], *, jj=run_common.jj) -> None:
-    """A run that classified a candidate committed the page it rendered, and the line has rendered its own since:
-    two renderings of one generated page meet. The line's is kept; the page is rendered from the merged reviews and
-    decisions once the landing is committed (review_candidates.at_landing, in `land`)."""
-    if CANDIDATES_PAGE in files:
-        jj(root, "restore", "--from", ours, "--", f"root-file:{json.dumps(CANDIDATES_PAGE)}")
-
-
-# What a landing settles by rule after the regeneration, rather than taking the merge back (since 2026-12-07).
-LANDING_KINDS = ("journal", "findings", "costs")
-
-
-def settle(root: Path, files: list[str], kinds=LANDING_KINDS) -> dict[str, str]:
-    """Of FILES still in conflict after the regeneration, settle those of KINDS by their rule. Returns each one now
-    settled with how; a file whose rule does not apply stays in conflict, untouched, for the caller."""
-    tried = {}
-    for path in files:
-        how = kind(path)
-        if how in kinds and how in MERGES:
-            if _by_tool(root, path, how)[0]:
-                tried[path] = RESOLUTIONS[how]
-        elif how in kinds and how == "costs":
-            if _rendered_costs(root)[0]:
-                tried[path] = RESOLUTIONS[how]
-    left = set(conflicted(root)) if tried else set()
-    return {path: how for path, how in tried.items() if path not in left}
 
 
 def _merge_command(args, **options):

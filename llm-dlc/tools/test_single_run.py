@@ -550,6 +550,19 @@ class ControllerEnd(unittest.TestCase):
                 self.assertEqual(single_run.next_thing(run, 60)["event"]["status"], 0)
 
 
+def admit_in_fixture(checkout, run, workspace, message, *, attempts):
+    """Give the run and queue tests a real, clean merge in their disposable repository.
+
+    These checkouts have no canonical writer. The tests exercise the handover and restart,
+    while writer tests exercise admission, conflicts and recovery.
+    """
+    checkout.assertEqual(run.root, checkout.root)
+    single_run.landing.commit_pending_decisions(run)
+    checkout.jj("new", "@-", f"{workspace}@-", "-m", message[0])
+    checkout.jj("new")
+    return {"landed": "merged", "commit": single_run.landing.commit_id(run.root, "@-")}
+
+
 @cost("tool")
 class SingleRunTest(unittest.TestCase):
     def setUp(self):
@@ -595,6 +608,8 @@ class SingleRunTest(unittest.TestCase):
         self.jj("git", "init", str(self.root), cwd=self.tmp)
         self.jj("describe", "-m", "The made-up checkout")
         self.jj("new")
+        from functools import partial
+        self.enterContext(mock.patch.object(single_run.landing, "land", partial(admit_in_fixture, self)))
         self.addCleanup(self.end)
 
     def jj(self, *args, cwd=None):

@@ -19,9 +19,7 @@ from pathlib import Path
 from unittest import mock
 
 from factory.landing import finding_numbers as numbers
-from factory.landing import landing
 import run_common
-import test_landing
 
 TOOLS = Path(__file__).resolve().parent
 sys.path.append(str(TOOLS.parents[1] / "lib/tools"))
@@ -278,30 +276,26 @@ class Citations(Fixture):
         self.assertEqual((again["numbered"], again.get("deferred")), ({}, None), "nothing waits, and nothing is taken for another's work")
 
 
-# The landing tests' made-up checkout (a jj repository, a workspace beside it, sync.py's stand-in), without their tests.
-LandingFixture = type("LandingFixture", (unittest.TestCase,), {
-    **{name: getattr(test_landing.Fixture, name) for name in ("setUp", "tearDown", "jj", "write", "workspace", "head")},
-    "FILES": {numbers.PAGE: PAGE.format(new="")}})
+class WriterNumbering(Fixture):
+    def test_the_writer_numbers_the_page_and_citations_on_the_accepted_revision(self):
+        from factory.landing import writer_outputs
+        import writer_projections
 
-
-@unittest.skipUnless("finding_numbers.at_landing" in Path(landing.__file__).read_text(),
-                     "landing.py does not call finding_numbers.at_landing yet: see finding_numbers.py's header")
-@cost("tool")
-class ALanding(LandingFixture):
-    @cost("tool")
-    def test_a_run_that_wrote_a_finding_lands_and_the_line_numbers_it_in_a_commit_of_its_own(self):
-        folder = self.workspace()
-        self.write(numbers.PAGE, PAGE.format(new=entry(RUN, "what the run found")), folder)
-        self.write("llm-dlc/loops/made-up-results.md", f"# Results\n\nSee {RUN}.\n", folder, "the run's work, with a finding")
-        self.write("lib.txt", "two\n", self.root, "the line moved on meanwhile")
-        out = landing.land(self.run, "ws", ("Merge the run", "Its findings come with it."))
-        self.assertIn("merged", out["landed"])
-        self.assertEqual(out["findingNumbers"]["numbered"], {RUN: "VF-116"})
-        self.assertEqual(self.head("description.first_line()"), "Number the findings the landing brought")
-        self.assertIn("### VF-116: what the run found", (self.root / numbers.PAGE).read_text())
-        self.assertEqual((self.root / "llm-dlc/loops/made-up-results.md").read_text(), "# Results\n\nSee VF-116.\n")
-        self.assertEqual(json.loads((self.root / numbers.MAP).read_text())["numbered"], {RUN: "VF-116"})
-        self.assertEqual(self.jj(self.root, "diff", "-r", "@", "--name-only").strip(), "", "nothing of the numbering is left uncommitted")
+        citation = "llm-dlc/loops/made-up-results.md"
+        self.write(numbers.PAGE, PAGE.format(new=entry(RUN, "what the run found")))
+        self.write(citation, f"# Results\n\nSee {RUN}.\n")
+        authority = mock.Mock()
+        listing = b"".join(b"100644 blob " + b"0" * 40 + b"\t" + path.encode() + b"\0"
+                           for path in (numbers.PAGE, citation))
+        authority.call.return_value = listing
+        authority.command.return_value = subprocess.CompletedProcess([], 0, f"tip:{citation}\0".encode())
+        with mock.patch.object(writer_outputs, "materialize") as read:
+            files = writer_projections.finding_outputs(authority, "tip", self.root)
+        read.assert_called_once_with(authority, "tip", [*sorted([numbers.PAGE, citation]), numbers.MAP], self.root)
+        self.assertEqual(set(files), {numbers.PAGE, citation, numbers.MAP})
+        self.assertIn(b"### VF-116: what the run found", files[numbers.PAGE])
+        self.assertEqual(files[citation], b"# Results\n\nSee VF-116.\n")
+        self.assertEqual(json.loads(files[numbers.MAP])["numbered"], {RUN: "VF-116"})
 
 
 class ThisRepository(unittest.TestCase):

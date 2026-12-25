@@ -144,7 +144,7 @@ KNOWN = {(user, name) for line in """
     factory.briefs.writer_upcoming: factory.services.writer_backlog
     factory.clients.agent_client: client_events factory.briefs.tool_time loop_events
     factory.landing.commit_writer: writer_events
-    factory.landing.landing: factory.briefs.queue_state review_candidates
+    factory.landing.landing: factory.briefs.queue_state
     factory.landing.merge_resolution: factory.briefs.queue_state
     factory.landing.prune_workspaces: recording_archive
     factory.landing.writer_commit: factory.briefs.keeper_receipts factory.older.sync factory.older.sync_commands.writer

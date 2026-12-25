@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-20T20:20:02.422Z",
-  "ended": "2026-12-25T18:57:31.112Z",
-  "duration_seconds": 427049,
+  "ended": "2026-12-25T19:35:56.544Z",
+  "duration_seconds": 429354,
   "stats": {
-    "turns": 95,
-    "api_calls": 6295,
-    "tool_calls": 11607,
+    "turns": 96,
+    "api_calls": 6366,
+    "tool_calls": 11744,
     "tool_errors": 134,
     "compactions": 21,
     "peak_context_tokens": 550518,
     "usage": {
-      "input_tokens": 12351942,
-      "output_tokens": 2384169,
-      "cache_read_input_tokens": 1770378868,
+      "input_tokens": 12445463,
+      "output_tokens": 2409189,
+      "cache_read_input_tokens": 1798146414,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 5797,
-    "Bash": 5492,
+    "exec": 5868,
+    "Bash": 5558,
     "apply_patch": 88,
     "followup_task": 65,
     "sleep": 46,
@@ -421,24 +421,24 @@
     {
       "index": 21,
       "started": "2026-12-25T17:07:11.178Z",
-      "ended": "2026-12-25T18:57:31.112Z",
-      "turns": 2,
-      "api_calls": 310,
+      "ended": "2026-12-25T19:35:56.544Z",
+      "turns": 3,
+      "api_calls": 381,
       "usage": {
-        "input_tokens": 529647,
-        "output_tokens": 108889,
-        "cache_read_input_tokens": 66911797,
+        "input_tokens": 623168,
+        "output_tokens": 133909,
+        "cache_read_input_tokens": 94679343,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 338013
+      "peak_context_tokens": 431075
     }
   ],
   "log": {
-    "sha256": "2cd753c13c3656f0e22f6894886068d72b60be2738a7abf88f3ce5db6a49edbd",
-    "bytes": 82350079,
-    "lines": 50003,
+    "sha256": "e75c2cff5e108bd11d7c8b3b97e28e106d2d0fc0e59617f36bb069a9436d27fa",
+    "bytes": 83316456,
+    "lines": 50558,
     "gzip_bytes": null,
-    "cutId": "bf41a79a753ef4202c4b38c7927596ec6a08605d647fece247802cc18d58bbcd",
+    "cutId": "59e87957de7ee5debaad2537053ea5e9987f5e4df365e69c560ed59f88bb6857",
     "generation": 1,
     "stream": "01a2951c-5404-74d0-a52b-643fba13359f"
   },
@@ -2067,6 +2067,14 @@
       "summary": "Job results · 1 passed",
       "body": "Outputs applied for 1 of the 1 job(s). 20261225-185434-confirm-all-ten-cases-on-the-final-strea-36442fac09f9: passed: 1 passed step(s) in 1m46s, peak 75.5 MiB (estimated 4m00s, 3.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
       "log_sha256": "2cd753c13c3656f0e22f6894886068d72b60be2738a7abf88f3ce5db6a49edbd"
+    },
+    {
+      "change_id": "wwpzplmrzsuszxvpmlvwkoonrloptwul",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Require the canonical writer for run landings",
+      "body": "Retire the direct checkout merge and refuse a missing writer before starting an attempt. Preserve writer receipts, workspace preparation, queue timing and the shared ancestry replay. Keep the controller tests independent of an installed writer and exercise numbering on the admitted tree.\n\nThe current caller and test audit identified 33 fallback-only slow tests. Three mixed checks now run directly with stand-ins. A bounded disposable merge kept both parents and the watcher decision. Quick checks passed 1,780 tests in 190 targets, 197 replays and tier lint. Slow tests were left to the operator.",
+      "log_sha256": "e75c2cff5e108bd11d7c8b3b97e28e106d2d0fc0e59617f36bb069a9436d27fa"
     }
   ],
   "logs": {
@@ -3723,6 +3731,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "69f1162c27f625ed9d3725e580a75d9727442c19c83d38d6abfc5bf5bf36e201",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "e75c2cff5e108bd11d7c8b3b97e28e106d2d0fc0e59617f36bb069a9436d27fa": {
+      "url": null,
+      "bytes": 83316456,
+      "lines": 50558,
+      "gzip_bytes": null,
+      "cutId": "59e87957de7ee5debaad2537053ea5e9987f5e4df365e69c560ed59f88bb6857",
       "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
       "generation": 1
     }

@@ -2,28 +2,21 @@
 """Tests for landing_timing.py: where a landing attempt spent its time, kept with the run.
 Run: python3 llm-dlc/tools/test_landing_timing.py
 
-The clock is made up and moves only when the test says: in the unit tests by hand, and in the landings of the
-made-up checkout (test_landing.py's) by a price for each command a landing runs, so that the slow one is known."""
+The clock is made up and advances only when the test asks it to.
+"""
 from __future__ import annotations
 
 import contextlib
-import io
 import json
-import os
-import subprocess
-import sys
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 from unittest import mock
 
 from factory.landing import landing
 from factory.landing import landing_timing as timing
 import run_common
-import test_landing as base  # imported whole: its test classes are not collected a second time here
-
-sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
-from cost_tier import cost  # noqa: E402
 
 
 class Clock:
@@ -32,41 +25,6 @@ class Clock:
 
     def __call__(self) -> float:
         return self.t
-
-
-# What each command a landing runs costs on the made-up clock, in seconds: the render is the 942 s seen on
-# 2026-12-04, and everything else is small and distinct enough to be told apart in the record.
-RENDER, LISTING, DECISIONS, REGENERATE, COMMIT, ADOPT, JJ, GIT = 942.0, 0.25, 2.0, 5.0, 7.0, 3.0, 1.0, 0.5
-
-
-def price(argv) -> float:
-    argv = [str(a) for a in argv]
-    if argv[0] == "jj":
-        return JJ
-    if argv[0] == "git":
-        return GIT
-    if any(a.endswith("script_inventory.py") for a in argv) and "--write" in argv:
-        return RENDER
-    if "-c" in argv:
-        return LISTING
-    if any(a.endswith("sync.py") for a in argv):
-        return {"decisions": DECISIONS, "regenerate": REGENERATE, "commit": COMMIT, "check": ADOPT}[argv[2]]
-    return 0.0
-
-
-@contextlib.contextmanager
-def made_up_time(clock: Clock):
-    """The module's clock is CLOCK, and every command run meanwhile moves it by its price, after it ran."""
-    real = subprocess.run
-
-    def run(argv, *args, **kwargs):
-        done = real(argv, *args, **kwargs)
-        clock.t += price(argv)
-        return done
-
-    with mock.patch.object(timing, "monotonic", clock), mock.patch.object(timing, "wall", lambda: "2026-12-04T10:00:00Z"), \
-            mock.patch.object(subprocess, "run", run):
-        yield
 
 
 def accounted(record: dict) -> tuple[float, float]:
@@ -273,119 +231,29 @@ class AnAttemptsRecord(unittest.TestCase):
             thread.join(5)
         self.assertEqual((a.record["run"], seen["other"].record["run"]), ("made-up", "other"))
 
-
-@cost("tool")
-class ALandingsTime(base.Fixture):
-    """Landings of the made-up checkout, with its inventory tool, on the made-up clock."""
-    FILES = base.TheScriptInventory.FILES
-
-    def setUp(self):
-        super().setUp()
-        os.environ.pop("STANDIN_RENDER", None)
-        subprocess.run([sys.executable, "jobs/script_inventory.py", "--write"], cwd=self.root, check=True, capture_output=True)
-        self.jj(self.root, "commit", "-m", "base: the inventory of the two scripts there are")
-        self.clock = Clock()
-
-    def scripted(self, name: str) -> None:
-        folder = self.work(name)
-        self.write(f"verification/made-up/{name}.sh", "#!/bin/sh\necho probe\n", folder, "the run's own script")
-
-    @cost("tool")
-    def test_a_slow_projection_is_named_and_a_refused_retry_that_waited_keeps_its_partial_timing(self):
-        self.scripted("ws")
-        self.write("lib.txt", "two\n", message="the line moves: the landing is a merge")
-        with made_up_time(self.clock):
-            started = self.clock.t
-            out = landing.land(self.run, "ws", base.MESSAGE)
-            spent = self.clock.t - started
-        self.assertIn("merged", out["landed"])
-        said = out["timing"]
-        self.assertEqual((said["outcome"], said["waitingForWriterSeconds"]), ("landed", 0.0))
-        # The whole attempt is accounted for: what the clock moved by is the time under the writer, and that is the
-        # stages plus what no stage holds.
-        self.assertEqual(said["underWriterSeconds"] + said["outsideWriterSeconds"], spent)
-        record = timing.read(self.run.dir)[0]
-        self.assertEqual((record["run"], record["workspace"], record["attempt"]), ("made-up", "ws", said["attempt"]))
-        self.assertEqual(accounted(record)[0], record["underWriterSeconds"])
-        # Each projection by name: the render (942 s, and one question of jj after it) is the slow one.
-        self.assertEqual(record["byKind"]["projections"]["stages"],
-                         {"trace-files": JJ + REGENERATE + JJ, "script-inventory-listing": LISTING + JJ, "script-inventory": RENDER + JJ,
-                          "review-candidates": 0.0, "finding-numbers": 0.0})
-        self.assertEqual(said["slowest"], {"kind": "projections", "name": "script-inventory", "where": "writer", "seconds": RENDER + JJ})
-        self.assertEqual(record["byKind"]["commits"]["stages"], {"merge": COMMIT, "script-inventory": COMMIT})
-        self.assertEqual(record["byKind"]["checks"]["stages"]["decisions"], DECISIONS)
-        self.assertEqual(record["byKind"]["checks"]["stages"]["trace-inputs"], ADOPT)
-        self.assertEqual(set(record["byKind"]["merge"]["stages"]), {"merge", "return-others-files"})
-        self.assertFalse([s for s in record["stages"] if s["state"] == "skipped"])
-        self.assertGreater(record["overhead"]["underWriterSeconds"], 0)  # the landed commit's name, asked outside every stage
-        self.assertLess(record["overhead"]["underWriterSeconds"], 3 * JJ)
-
-        # A second attempt: another landing holds the writer for 30 s, and this one is refused in its checks.
-        self.scripted("other")
-        real_writer = landing.writer
-
-        @contextlib.contextmanager
-        def held_by_another(root):
-            self.clock.t += 30.0
-            with real_writer(root):
-                yield
-
-        before = self.head()
-        with made_up_time(self.clock), mock.patch.object(landing, "writer", held_by_another), \
-                mock.patch.dict(os.environ, {"STANDIN_DECISIONS": "allowlist.json: a decision in the file that no person took"}):
-            with self.assertRaises(run_common.Problem):
-                landing.land(self.run, "other", base.MESSAGE)
-        self.assertEqual(self.head(), before)
-        first, second = timing.read(self.run.dir)
-        self.assertEqual((second["outcome"], second["workspace"], second["waitingForWriterSeconds"]), ("refused", "other", 30.0))
-        self.assertEqual((second["stopped"]["kind"], second["stopped"]["name"]), ("checks", "decisions"))
-        self.assertIn("it changes what only a person decides", second["stopped"]["problem"])
-        self.assertEqual(second["byKind"]["checks"]["stages"]["decisions"], DECISIONS)  # the time it had spent when it stopped
-        self.assertEqual({k: v["state"] for k, v in second["byKind"].items() if k != "checks"},
-                         {"merge": "not reached", "projections": "not reached", "publication": "not reached", "commits": "not reached"})
-        self.assertEqual(accounted(second)[0], second["underWriterSeconds"])
-        self.assertLess(second["underWriterSeconds"], 10)  # the wait is not in it
-        # Across the two, the reader names the slowest stage, and the report says it in words.
-        whole = timing.across([first, second])
-        self.assertEqual((whole["slowestStage"]["name"], whole["slowestStage"]["seconds"], whole["waitingForWriterSeconds"]),
-                         ("script-inventory", RENDER + JJ, 30.0))
-        said = io.StringIO()
-        with contextlib.redirect_stdout(said):
-            self.assertEqual(timing.main(["made-up"], root=self.root), 0)
-        self.assertIn("slowest stage: projections/script-inventory 943.0s, in made-up", said.getvalue())
-        self.assertIn("refused; waited 30.0s for the writer", said.getvalue())
-        self.assertIn("stopped in checks/decisions", said.getvalue())
-        with contextlib.redirect_stdout(io.StringIO()) as data:
-            timing.main(["--json"], root=self.root)
-        self.assertEqual([a["outcome"] for a in json.loads(data.getvalue())["attempts"]], ["landed", "refused"])
-
-    @cost("tool")
-    def test_a_move_forward_and_a_landing_with_nothing_to_land_say_what_they_skipped(self):
-        self.work("plain")
-        with made_up_time(self.clock):
-            forward = landing.land(self.run, "plain", base.MESSAGE)["timing"]
-            again = landing.land(self.run, "plain", base.MESSAGE)["timing"]
-        self.assertEqual((forward["outcome"], again["outcome"]), ("landed", "nothing-to-land"))
-        first, second = timing.read(self.run.dir)
-        self.assertEqual(set(first["byKind"]["merge"]["stages"]), {"move-forward"})
-        self.assertEqual(first["byKind"]["commits"]["state"], "skipped")  # no merge to commit, no script added or removed
-        self.assertEqual(first["byKind"]["projections"]["stages"], {"script-inventory-listing": LISTING + JJ, "review-candidates": 0.0, "finding-numbers": 0.0})
-        self.assertEqual(second["byKind"]["merge"], {"state": "skipped", "why": "nothing to land: the line already has it"})
-        self.assertIn("what-to-land", second["byKind"]["checks"]["stages"])
-        self.assertEqual(accounted(second)[0], second["underWriterSeconds"])
-
-    @cost("tool")
     def test_the_queues_step_opens_the_record_and_the_landing_inside_it_is_the_same_attempt(self):
-        self.work("ws")
-        with made_up_time(self.clock):
-            with timing.attempt(self.run.dir, run="made-up", phase={"entry": "pr-made-up", "stage": "setup"}) as attempt:
+        from factory.landing import writer_workspace
+
+        run = SimpleNamespace(name="made-up", root=self.dir.parent, dir=self.dir)
+
+        def accept(*args, **kw):
+            # The queue records commits on both sides of the writer's work.
+            inner = timing.active()
+            inner.asks()
+            inner.holds()
+            inner.released()
+            return {"landed": "accepted", "receipt": "test"}
+
+        with mock.patch.object(writer_workspace, "configured", return_value=object()), \
+                mock.patch.object(writer_workspace, "land", side_effect=accept):
+            with timing.attempt(self.dir, run="made-up", phase={"entry": "pr-made-up", "stage": "setup"}) as attempt:
                 with attempt.stage("commits", "watcher-decisions"):
                     self.clock.t += 4.0
-                out = landing.land(self.run, "ws", base.MESSAGE)
+                out = landing.land(run, "ws")
                 with attempt.stage("commits", "phase-event"):
                     self.clock.t += 6.0
         self.assertEqual(out["timing"]["attempt"], attempt.id)
-        self.assertEqual(len(timing.lines(self.run.dir)), 1)  # one record, not one of the queue's and one of the landing's
+        self.assertEqual(len(timing.lines(self.dir)), 1)  # one record, not one of the queue's and one of the landing's
         record = attempt.record
         self.assertEqual((record["outcome"], record["phase"], record["workspace"]),
                          ("landed", {"entry": "pr-made-up", "stage": "setup"}, "ws"))
