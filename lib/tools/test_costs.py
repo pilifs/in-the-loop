@@ -1386,7 +1386,7 @@ def changed_selection(root, doc, changed):
 
     tests = {rel: test for rel in sorted({r["file"] for r in doc["python"]} | new_tests) if (test := (root / rel).resolve()).exists()}
     python = [f for f in changed_abs if f.suffix == ".py"]
-    if not named and not python:  # records alone, which no test imports or is taken to name: there is nothing to look up
+    if not (named or python or new_tests or tests.keys() & set(changed)):  # records alone, which no test imports or is taken to name
         return rust, {rel: everywhere for rel in tests if rel in quick_tests.EVERYWHERE}
     modules = _python_modules(root)
     if keep := FACTS_KEPT if real == ROOT else None:

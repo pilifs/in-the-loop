@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2026-12-25T23:14:05.529Z",
-  "duration_seconds": 227839,
+  "ended": "2026-12-25T23:16:56.276Z",
+  "duration_seconds": 228010,
   "stats": {
     "turns": 81,
-    "api_calls": 1429,
-    "tool_calls": 1943,
+    "api_calls": 1432,
+    "tool_calls": 1946,
     "tool_errors": 30,
-    "compactions": 13,
+    "compactions": 14,
     "peak_context_tokens": 567004,
     "usage": {
-      "input_tokens": 3010,
-      "output_tokens": 2229763,
-      "cache_read_input_tokens": 463289278,
-      "cache_creation_input_tokens": 7742503
+      "input_tokens": 3016,
+      "output_tokens": 2233834,
+      "cache_read_input_tokens": 463599080,
+      "cache_creation_input_tokens": 7869352
     }
   },
   "tools": {
-    "Bash": 1901,
+    "Bash": 1904,
     "TaskStop": 14,
     "ToolSearch": 10,
     "Read": 4,
@@ -231,7 +231,7 @@
     {
       "index": 13,
       "started": "2026-12-25T20:48:25.532Z",
-      "ended": "2026-12-25T23:14:05.529Z",
+      "ended": "2026-12-25T23:14:25.816Z",
       "turns": 5,
       "api_calls": 103,
       "usage": {
@@ -241,14 +241,28 @@
         "cache_creation_input_tokens": 544553
       },
       "peak_context_tokens": 566104
+    },
+    {
+      "index": 14,
+      "started": "2026-12-25T23:14:27.101Z",
+      "ended": "2026-12-25T23:16:56.276Z",
+      "turns": 0,
+      "api_calls": 3,
+      "usage": {
+        "input_tokens": 6,
+        "output_tokens": 4071,
+        "cache_read_input_tokens": 309802,
+        "cache_creation_input_tokens": 126849
+      },
+      "peak_context_tokens": 148400
     }
   ],
   "log": {
-    "sha256": "e81f1cd8bfa0f1a48bbccad890d4c102f91b1a748d84389dd3c6d6b17ef7cc1f",
-    "bytes": 16905159,
-    "lines": 15369,
+    "sha256": "d22f91f8be7760b6537fc22afac5f4ca908f3dfef0f8ad84a9b3161f1c89c623",
+    "bytes": 16937897,
+    "lines": 15429,
     "gzip_bytes": null,
-    "cutId": "c2cb72c64dc0e5c897ab25bcd3c9b72db0348ce2d69dd2bfe6c85423fdd33e50",
+    "cutId": "47065c42ad9931e70a940c47f7f0a2158ffffd570eed56562058da25345b6abb",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -1389,6 +1403,14 @@
       "summary": "Choose tests for records alone without reading a source",
       "body": "A change of traces, decisions, job results or findings alone always chooses the three test files that read the whole repository. The selection still read and parsed every test and its imports to find that out. It now stops before that if nothing else has changed. That takes 0.01 seconds here instead of 0.8, or of 10 with sources that hadn't been analyzed before.\n\nTen made-up changes of this repository gave the same answer before and after. The quick tests that this reaches pass, and so does the Rust lint of the test tiers.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "e81f1cd8bfa0f1a48bbccad890d4c102f91b1a748d84389dd3c6d6b17ef7cc1f"
+    },
+    {
+      "change_id": "qwkqwwywwpynrvovnuyloqyvyqyyxwzv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Still choose a linked test file among records",
+      "body": "A finding of la-r's review. A test file that is a link to a file without the .py ending was chosen when it changed in a folder of records. The short way for records alone dropped it. A changed test file is now always looked up.\n\nTested with a made-up link, registered and not. The quick tests that this reaches pass, and so does the Rust lint of the test tiers.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "d22f91f8be7760b6537fc22afac5f4ca908f3dfef0f8ad84a9b3161f1c89c623"
     }
   ],
   "logs": {
@@ -2541,6 +2563,15 @@
       "lines": 15369,
       "gzip_bytes": null,
       "cutId": "c2cb72c64dc0e5c897ab25bcd3c9b72db0348ce2d69dd2bfe6c85423fdd33e50",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "d22f91f8be7760b6537fc22afac5f4ca908f3dfef0f8ad84a9b3161f1c89c623": {
+      "url": null,
+      "bytes": 16937897,
+      "lines": 15429,
+      "gzip_bytes": null,
+      "cutId": "47065c42ad9931e70a940c47f7f0a2158ffffd570eed56562058da25345b6abb",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }

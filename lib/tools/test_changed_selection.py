@@ -245,6 +245,13 @@ class DirectNames(unittest.TestCase):
             with self.subTest(more):
                 self.assertEqual(chosen(*records, more), chosen(more))
                 self.assertIn(test, chosen(*records, more)[1])
+        link = "verification/results/test_link.py"  # a test file by its name, whatever it leads to
+        (self.root / link).parent.mkdir(parents=True, exist_ok=True)
+        (self.root / "source.fixture").write_text("")
+        (self.root / link).symlink_to(self.root / "source.fixture")
+        for registered in (False, True):
+            self.doc["python"] += [{"file": link, "name": "T.test", "tier": "unit"}] * registered
+            self.assertEqual(chosen(link)[1].get(link), "it changed", registered)
 
 
 class KeptFacts(unittest.TestCase):
