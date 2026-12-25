@@ -289,6 +289,30 @@
       "log_sha256": "4db9483084dd7299b580cee1142cacdb0a8d34591a07492ba5fc8658a97d179a"
     },
     {
+      "change_id": "pxnwmtwppxnmmmwtwmzwntvmtnxkuvtr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Recover unissued first turns immediately after the store move",
+      "body": "Check both original hard links under the session lock in the moved store. Move a proven unissued store back to staging before clearing its reservation, so recovery can itself be interrupted. Ignore stale siblings and leave missing or copied markers blocked.\n\nThe new reconciliation and retry tests reproduced the fault before the change. The changed run passed 1,384 quick tests and 163 replays. Guide links and inventory lint passed. Slow tests and stock clients were left out.",
+      "log_sha256": "f29bf00e7fc00f58814d6fb86e4602fd9fafad131b60b27d40ef24a2a2bac757"
+    },
+    {
+      "change_id": "nmvnnqoxzxmtwompryotqyxztpvzrpop",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep the newest exchange in scripted OpenCode compaction",
+      "body": "Summarize the older exchanges and record the ID of the latest user message when the small fixture has a turn to retain. Rebuild the retained prompt, command, tool output and answer when opening the stored conversation. Check the model context and the independent transcript reader across two compactions.\n\nRecord the earlier release checks with denied skills and the later two-turn results. The regression reproduced the missing keepID before the fix. The changed run passed 60 quick tests and 163 replays. Guide links and inventory lint passed. Slow tests and real clients were not run on this change.",
+      "log_sha256": "fa7d6ece9e4f002869061ac11fc190fb5e12dfe2f98f9d347580114da1d1b76b"
+    },
+    {
+      "change_id": "mrnwnynrlqozopuxvwykxuyostnskppz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the offline Pi and OpenCode compaction fixes",
+      "body": "Keep the interrupted first-launch checks and Pi’s two-request compaction test. Exercise two turns before the first OpenCode compaction and a second compaction for each client. Check the retained context and the different checkpoint and attempt counts.\n\nThe combined changed run passed 1,376 quick tests and 163 replays. The regenerated inventory, lint and guide links passed. The slow scripted lifecycles and the real programs were not run on this merge.",
+      "log_sha256": "95e23b190508f4e6fd6442134e76c71e23b2d09d57918e401a21f1392675d528"
+    },
+    {
       "change_id": "qpqolzyyomsxyotulrmoyovuyqmprqzn",
       "commit_id": null,
       "immutable": false,
@@ -313,6 +337,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "489109c17b27f6b0c4c79fd1399c28db32a98dbd8b1b04584f3276d8babd28ec",
+      "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
+      "generation": 1
+    },
+    "4db9483084dd7299b580cee1142cacdb0a8d34591a07492ba5fc8658a97d179a": {
+      "bytes": 8746382,
+      "lines": 5843,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "5a916253f8bd9a92f010b5e8ed0240f88b248a7b4266c7b2a9a644d22da19ec1",
       "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
       "generation": 1
     },
@@ -370,12 +403,75 @@
       "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
       "generation": 1
     },
+    "8ac94da28f2934afabc5bd8f50794f5a46cdec33114567ef81af7f90562cacf5": {
+      "bytes": 7400824,
+      "lines": 5184,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "1ef0995e60d9cee2c68a380da43903edfe61eb77da28225f36230441287c3d17",
+      "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
+      "generation": 1
+    },
+    "8da6831dcdd47711e03e4c5dca80f3a67bb3d63e070185049df539b0c82f5cbc": {
+      "bytes": 8577487,
+      "lines": 5747,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "5a477eb5ea198edc16506d33a2c77ddbacdd4b9c896e6d673adf27c8f9a2889a",
+      "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
+      "generation": 1
+    },
+    "95e23b190508f4e6fd6442134e76c71e23b2d09d57918e401a21f1392675d528": {
+      "bytes": 9681050,
+      "lines": 6384,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "f35c72f516ca1712e3f3f096d24573406fbb8364d2e756a70e98a82059baa9d9",
+      "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
+      "generation": 1
+    },
+    "a3fa90a1dd6b1babcf7030fbce1cbbb1f22d1227e8f65364d5047cc5da94fe50": {
+      "bytes": 7553790,
+      "lines": 5281,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "7148f3f15275e6f42adeb0b716812fc1c0d2960aae4dc3795cf96d29dd9cdaa6",
+      "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
+      "generation": 1
+    },
     "a55f890f7dc06e90b25ac1fc5fd263064204d3ab6c156989875fd9d17f0099da": {
       "bytes": 3623650,
       "lines": 2990,
       "gzip_bytes": null,
       "url": null,
       "cutId": "b38c56b17ffbe131d4b0ab693a5444f53079620c0744846fee21068bd81142ec",
+      "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
+      "generation": 1
+    },
+    "a5c1496399dfd5e401ec2b82531ccab670d74233d8a393939672cc18f742296e": {
+      "bytes": 6416398,
+      "lines": 4555,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "fd3a67f263efd785ccf535324d45bd691981f8d00a3cbc512f4adb8c2f105801",
+      "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
+      "generation": 1
+    },
+    "beb714dfe677b4c5d8a01d6ed5090e0ce95aab75ac98263b63c42984df1a5785": {
+      "bytes": 9729668,
+      "lines": 6416,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "870222ffc19034bff021c7af6c02830930c8c69c0d263ad973c469c877c8d401",
+      "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
+      "generation": 1
+    },
+    "c6e11a7cf979dd3afe07cf9f1a802bf197015acf8d2f42b2b80921b1483db2d0": {
+      "bytes": 7025724,
+      "lines": 4949,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "c2da776ba04c1ee4661f48fcdb886b8471eb2ab8f4caf1b232c307e173237408",
       "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
       "generation": 1
     },
@@ -397,6 +493,15 @@
       "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
       "generation": 1
     },
+    "f29bf00e7fc00f58814d6fb86e4602fd9fafad131b60b27d40ef24a2a2bac757": {
+      "bytes": 9191362,
+      "lines": 6070,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "40402863413f814727b1aa8d316e3333663c14fa27a87f5682bbee2fa011dc9f",
+      "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
+      "generation": 1
+    },
     "f5d7b9a86963dc7273716e586d783504b025b5cb23ef2d5db0d84f2add2ee8d5": {
       "bytes": 4342251,
       "lines": 3481,
@@ -415,66 +520,12 @@
       "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
       "generation": 1
     },
-    "a5c1496399dfd5e401ec2b82531ccab670d74233d8a393939672cc18f742296e": {
-      "url": null,
-      "bytes": 6416398,
-      "lines": 4555,
+    "fa7d6ece9e4f002869061ac11fc190fb5e12dfe2f98f9d347580114da1d1b76b": {
+      "bytes": 9458987,
+      "lines": 6238,
       "gzip_bytes": null,
-      "cutId": "fd3a67f263efd785ccf535324d45bd691981f8d00a3cbc512f4adb8c2f105801",
-      "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
-      "generation": 1
-    },
-    "c6e11a7cf979dd3afe07cf9f1a802bf197015acf8d2f42b2b80921b1483db2d0": {
       "url": null,
-      "bytes": 7025724,
-      "lines": 4949,
-      "gzip_bytes": null,
-      "cutId": "c2da776ba04c1ee4661f48fcdb886b8471eb2ab8f4caf1b232c307e173237408",
-      "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
-      "generation": 1
-    },
-    "8ac94da28f2934afabc5bd8f50794f5a46cdec33114567ef81af7f90562cacf5": {
-      "url": null,
-      "bytes": 7400824,
-      "lines": 5184,
-      "gzip_bytes": null,
-      "cutId": "1ef0995e60d9cee2c68a380da43903edfe61eb77da28225f36230441287c3d17",
-      "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
-      "generation": 1
-    },
-    "a3fa90a1dd6b1babcf7030fbce1cbbb1f22d1227e8f65364d5047cc5da94fe50": {
-      "url": null,
-      "bytes": 7553790,
-      "lines": 5281,
-      "gzip_bytes": null,
-      "cutId": "7148f3f15275e6f42adeb0b716812fc1c0d2960aae4dc3795cf96d29dd9cdaa6",
-      "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
-      "generation": 1
-    },
-    "8da6831dcdd47711e03e4c5dca80f3a67bb3d63e070185049df539b0c82f5cbc": {
-      "url": null,
-      "bytes": 8577487,
-      "lines": 5747,
-      "gzip_bytes": null,
-      "cutId": "5a477eb5ea198edc16506d33a2c77ddbacdd4b9c896e6d673adf27c8f9a2889a",
-      "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
-      "generation": 1
-    },
-    "4db9483084dd7299b580cee1142cacdb0a8d34591a07492ba5fc8658a97d179a": {
-      "url": null,
-      "bytes": 8746382,
-      "lines": 5843,
-      "gzip_bytes": null,
-      "cutId": "5a916253f8bd9a92f010b5e8ed0240f88b248a7b4266c7b2a9a644d22da19ec1",
-      "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
-      "generation": 1
-    },
-    "beb714dfe677b4c5d8a01d6ed5090e0ce95aab75ac98263b63c42984df1a5785": {
-      "url": null,
-      "bytes": 9729668,
-      "lines": 6416,
-      "gzip_bytes": null,
-      "cutId": "870222ffc19034bff021c7af6c02830930c8c69c0d263ad973c469c877c8d401",
+      "cutId": "ac3333a06ddf347ad7010cfc93efc9a8c06497f1bbdccb7e4c51ff583e2d794a",
       "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
       "generation": 1
     }

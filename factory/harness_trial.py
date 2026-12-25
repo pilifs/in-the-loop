@@ -306,8 +306,10 @@ def managed(client, provider, archive, request):
             provider.denied = session.denied_skills if client == "opencode" else ()
             result = session.run(operation, request["prompt"], submitted=submitted, on_tool=started,
                                  authorize=authorize, timeout=request["timeout"], transcript=transcript)
-        expected = ["compact"] if operation == "compact" else ["first", "result"]
-        require(provider.calls == expected and not provider.unexpected, "unexpected offline provider activity")
+        # The fixture lets only Pi ask twice for one compaction, and then waits for the second request.
+        expected = (["compact"], ["compact"] * 2) if operation == "compact" else (["first", "result"],)
+        require(provider.calls in expected and provider.stage == "idle" and not provider.unexpected,
+                "unexpected offline provider activity")
         if operation == "prompt":
             require(tool and result.finished and result.command == CHECK
                     and tool == digest([binding.record["last"]["attempt"], result.call]), "unmatched offline tool")

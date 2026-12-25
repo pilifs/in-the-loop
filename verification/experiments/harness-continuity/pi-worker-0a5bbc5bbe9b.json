@@ -1,0 +1,90 @@
+{
+  "client": "pi",
+  "revision": "0a5bbc5bbe9b",
+  "skills": [
+    "brief",
+    "run-status"
+  ],
+  "sandbox": "read-only",
+  "binding": {
+    "status": "pending",
+    "attempts": 3,
+    "operation": "compact",
+    "build": {
+      "kind": "stock",
+      "version": "1.11.0",
+      "archiveSha256": "347e2f9f2a33eca08b60587e227ea9262772bf1f344708a9b7fc31f7d2bcb6ba"
+    },
+    "queueEligible": false,
+    "policy": 2,
+    "sandbox": "read-only"
+  },
+  "sameThread": true,
+  "fileMode": "0o600",
+  "sourceSha256": "132f6ed28178982a6be092246f2be14b611fe5333659d26e6368bcfe2227aca9",
+  "steps": [
+    {
+      "command": "run",
+      "exit": 0,
+      "seconds": 2.8,
+      "outcome": "success",
+      "transcriptGap": false
+    },
+    {
+      "command": "run",
+      "exit": 0,
+      "seconds": 2.8,
+      "outcome": "success",
+      "transcriptGap": false
+    },
+    {
+      "command": "compact",
+      "exit": 1,
+      "seconds": 3.5,
+      "outcome": "error_provider",
+      "transcriptGap": false
+    }
+  ],
+  "cuts": [
+    {
+      "cut": 1,
+      "phase": "running",
+      "operation": "prompt",
+      "historyRecords": 2,
+      "contextRecords": 3,
+      "compactions": 0,
+      "gap": false,
+      "prefixOfLatest": true
+    },
+    {
+      "cut": 2,
+      "phase": "settled",
+      "operation": "prompt",
+      "historyRecords": 4,
+      "contextRecords": 5,
+      "compactions": 0,
+      "gap": false,
+      "prefixOfLatest": true
+    },
+    {
+      "cut": 3,
+      "phase": "running",
+      "operation": "prompt",
+      "historyRecords": 6,
+      "contextRecords": 7,
+      "compactions": 0,
+      "gap": false,
+      "prefixOfLatest": true
+    },
+    {
+      "cut": 4,
+      "phase": "settled",
+      "operation": "prompt",
+      "historyRecords": 8,
+      "contextRecords": 9,
+      "compactions": 0,
+      "gap": false,
+      "prefixOfLatest": true
+    }
+  ]
+}

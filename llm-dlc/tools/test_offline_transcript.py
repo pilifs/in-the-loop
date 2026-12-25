@@ -12,6 +12,7 @@ import uuid
 
 from factory.base.problem import Problem
 from factory.clients import agent_client, continuity, managed_worker, offline_transcript as transcript, pi_client
+from factory.clients import harness_standin as scripted
 from factory.clients.trial_transport import Pi, OpenCode
 from cache_files import sha256
 import pi_transcript
@@ -361,6 +362,61 @@ class Conversation(unittest.TestCase):
         entries.append(dict(type="custom_message", id="x", parentId="c2", customType="other", content="from an extension"))
         with self.assertRaisesRegex(Problem, "unsupported Pi"):
             pi_transcript.read(lines([self.header, *entries]), record, "x")
+
+    def test_scripted_opencode_keeps_the_latest_exchange_across_compaction_and_restart(self):
+        # Each execute opens the saved session afresh. Inspect what goes to
+        # the model as well as the independent reader's projection of it.
+        self.enterContext(patch.object(scripted, "STORE", self.cwd / "fixture.json"))
+        scripted.save(dict(info=self.info, messages=[], inbox=[]))
+        requests = []
+
+        def model(messages):
+            requests.append(deepcopy(messages))
+            last = messages[-1]["content"]
+            if last.startswith("Summarize the conversation"):
+                return dict(content="## Work State\nsummary-" + str(len(requests)))
+            if messages[-1]["role"] == "tool":
+                return dict(content="reply-" + last)
+            return dict(tool_calls=[dict(id="call-" + last, function=dict(name="shell",
+                         arguments=json.dumps(dict(command="inspect-" + last))))])
+
+        def shell(args, **identity):
+            return dict(role="tool", content="output-" + args["command"])
+
+        self.enterContext(patch.object(scripted, "model", model))
+        self.enterContext(patch.object(scripted, "shell", shell))
+        scripted.execute(dict(id="msg_one", text="older"), False)
+        single, kept = scripted.opencode_context(scripted.snapshot()["messages"], True)
+        self.assertIsNone(kept)
+        self.assertIn("reply-output-inspect-older", str(single))
+        scripted.execute(dict(id="msg_two", text="latest"), False)
+        scripted.execute(dict(id="msg_c", text=""), True)
+        compacted = scripted.snapshot()["messages"]
+        self.assertEqual(compacted[-2].get("metadata", {}).get("keepID"), "msg_two")
+        # The summary covers the kept exchange too. OpenCode leaves it out only if the request would not fit.
+        self.assertIn("reply-output-inspect-older", str(requests[-1]))
+        self.assertIn("reply-output-inspect-latest", str(requests[-1]))
+        scripted.execute(dict(id="msg_three", text="resume"), False)
+        request = str(requests[-2])
+        saved = scripted.snapshot()["messages"]
+        self.assertEqual(saved[:len(compacted)], compacted)
+        view = opencode_transcript.read(lines(opencode_transcript.project(saved, self.trace)), self.trace)
+        self.assertEqual((len(view.history), len(view.context)), (13, 9))
+        for content in (request, str(view.context)):
+            self.assertIn("summary-5", content)
+            self.assertIn("reply-output-inspect-latest", content)
+            self.assertIn("resume", content)
+            self.assertNotIn("older", content)
+        scripted.execute(dict(id="msg_c2"), True)
+        self.assertIn("reply-output-inspect-latest", str(requests[-1]))
+        self.assertIn("reply-output-inspect-resume", str(requests[-1]))
+        scripted.execute(dict(id="msg_four", text="next"), False)
+        self.assertIn("reply-output-inspect-resume", str(requests[-2]))
+        self.assertNotIn("latest", str(requests[-2]))
+        self.assertNotIn("summary-5", str(requests[-2]))
+        with self.assertRaisesRegex(Problem, "missing retained"):
+            scripted.opencode_context([dict(type="compaction", status="completed", summary="ok",
+                                            metadata=dict(keepID="missing"))], False)
 
     def test_opencode_context_keeps_the_messages_beside_the_summary(self):
         # With two exchanges, OpenCode keeps the newest one word for word and refers to its first message.

@@ -116,6 +116,12 @@ change the answer for an earlier checkpoint.
   the running command and later result separately so the first record stays
   unchanged. It checks every previously captured byte before appending.
   Replay also returns the messages that OpenCode keeps beside a summary.
+  For the small exchanges in the scripted client, a single turn is
+  summarized in full. With two or more turns, `metadata.keepID` identifies
+  the newest user message. As in the pinned release, the summary covers the
+  whole conversation. The client includes the retained prompt, shell command,
+  result and reply beside the summary when it reopens the session. This
+  fixture covers exchanges that fit the retention budget.
 - [Pi](../../llm-dlc/tools/pi_transcript.py) keeps the native file as its
   source. Each checkpoint records the exact byte range that agreed with
   RPC and the selected leaf. Replay follows parents, branch summaries,
@@ -160,24 +166,26 @@ for a turn or a compaction without launching a client. `recovered` is true
 only on the call that repaired the binding. A conflicting receipt or an older
 pending attempt without evidence stays blocked.
 
-On a first launch, the public intent starts as a hard link to a file in
-the provisional store. The client cannot receive permission to send until
-that store has moved. If the process dies before the move, `reconcile` can
-return `unstarted` and clear that intent. The next matching launch can do
-the same check. This requires both the matching lock marker and the exact
-linked intent in the original provisional folder. Losing a store or a
-response on its own never permits a second delivery.
+On a first launch, two hard links connect the provisional folder to the
+session lock and the public intent. They move with the folder. The worker
+removes both links before giving the client permission to send. If the
+process dies on either side of the move with both original links intact,
+`reconcile` can return `unstarted` and clear the intent. The next matching
+launch can make the same check. Once the store has moved, only the links
+in that store count. Missing or copied markers cannot authorize a retry.
 
 ### Checks with the pinned releases
 
 Both clients completed a turn, a manual compaction and a second turn in one
 conversation. Each run used the read-only fixture with `brief` and
-`run-status` selected.
+`run-status` selected. On `8525b864819b` the denied-skill checks were active.
 
 | Client | ITL revision | Evidence |
 |---|---|---|
 | Pi 1.11.0 | `d1328ce63bea` | [All three steps passed](../../verification/experiments/harness-continuity/pi-worker-d1328ce63bea.json) |
 | OpenCode 2.6.7 | `d0cd4059846b` | [All three steps passed](../../verification/experiments/harness-continuity/opencode-worker-d0cd4059846b.json) |
+| Pi 1.11.0 | `8525b864819b` | [All three steps passed](../../verification/experiments/harness-continuity/pi-worker-8525b864819b.json) |
+| OpenCode 2.6.7 | `8525b864819b` | [All three steps passed](../../verification/experiments/harness-continuity/opencode-worker-8525b864819b.json) |
 
 On `d1328ce63bea`, the [first OpenCode check](../../verification/experiments/harness-continuity/opencode-worker-d1328ce63bea.json)
 stopped at compaction. The compaction finished between message pages. An early page
@@ -188,9 +196,23 @@ and stops requesting more pages at the deadline.
 The [regression test](../../llm-dlc/tools/test_client_continuity.py)
 reproduces this timing independently of the release check.
 
-These runs predate the model-side check for denied skills. They did not
-exercise `workspace-write`, cancellation or `reconcile`. Pi did not rerun
-on the later OpenCode fix.
+The later checks on `0a5bbc5bbe9b` ran **two turns before compaction**.
+The linked summaries retain counts and the original report digests.
+
+- [OpenCode 2.6.7](../../verification/experiments/harness-continuity/opencode-worker-0a5bbc5bbe9b.json)
+  completed compaction and a third turn. All seven checkpoints replayed.
+  The context after compaction contained the summary and the second turn.
+- [Pi 1.11.0](../../verification/experiments/harness-continuity/pi-worker-0a5bbc5bbe9b.json)
+  completed two turns and replayed four checkpoints. The local provider
+  refused Pi's second request during compaction. The third turn did not run.
+  The fixture in `efd49ebf3e4b` handles the earlier history and the start
+  of the latest turn separately, and refuses an unfinished pair.
+- [Pi 1.11.0 on `ead6aa8ffb56`](../../verification/experiments/harness-continuity/pi-worker-ead6aa8ffb56.json),
+  which contains that change, completed compaction and a third turn. All
+  seven checkpoints replayed.
+
+The release checks did not exercise `workspace-write`, cancellation or
+`reconcile`.
 
 During development both [OpenCode](../../verification/experiments/harness-continuity/opencode-worker.json)
 and [Pi](../../verification/experiments/harness-continuity/pi-worker.json)

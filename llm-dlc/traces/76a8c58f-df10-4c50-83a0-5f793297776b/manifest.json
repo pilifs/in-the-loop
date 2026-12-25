@@ -256,6 +256,22 @@
       "log_sha256": "9802d2d257fe380d24b369fe68db4cf3eb318cdbcfa08534a28a8ad47c6f3781"
     },
     {
+      "change_id": "krnssnnoonvytkwqqtnksvktwottvyst",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Answer both requests of one Pi compaction in the offline fixture",
+      "body": "Pi 1.11.0 sums up a conversation in two requests when something precedes the latest turn. The first covers the earlier turns, the second the start of the latest one. The local model accepted one compaction request and refused the second, so an offline check with two turns before the compaction stopped there. A second compaction later in a conversation would have stopped too. Earlier checks had a single turn, which needs one request.\n\nThe local model now answers the history request and waits for the one with the latest turn, which must still carry the tool evidence. Only Pi may ask twice, and an unfinished pair fails the attempt. The scripted Pi sends the same two requests, and both lifecycles compact a second time.\n\nThe stock OpenCode 2.6.7 passed that check on the parent revision, with seven transcript checkpoints and the exchange it kept beside the summary. The stock Pi 1.11.0 passed both turns with four checkpoints, stopped at the compaction and has not run with this fix. The scripted Pi lifecycle and the new test failed before it. The quick tests, 163 replays, both scripted lifecycles and trials, the test lint and the guide links passed. The remaining slow tests were not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "65a3614612e675e720645d3347c47722db670e51cbde7717ed29c1bdee91aff5"
+    },
+    {
+      "change_id": "yowssqyzurlskttmkxvxytztqxuxsunr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Summarize the whole conversation in the scripted OpenCode",
+      "body": "The scripted OpenCode left the exchange it keeps beside a summary out of the summary request. OpenCode 2.6.7 sends the whole conversation and leaves that exchange out only if the request would not fit. The scripted client, its test and the guide now follow the pinned source.\n\nThe stock Pi 1.11.0 passed the offline check with two turns before the compaction on ead6aa8ffb56. All seven transcript checkpoints replayed, and the saved summary has both of Pi's parts. The condensed report and the guide record it.\n\nThe corrected test failed before the fix. The quick tests, 163 replays, both scripted lifecycles and trials, the test lint and the guide links passed. The remaining slow tests were not run, and neither stock client has run on this revision. It changes no file that Pi uses.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "122b7b91f403c41554f97b1237ef1c2fd2daea8bf79f703b1b380476f837c2b0"
+    },
+    {
       "change_id": "nusplnlnvnvtzumsnwupkvstoqlrzovr",
       "commit_id": null,
       "immutable": false,
@@ -298,6 +314,15 @@
       "stream": "76a8c58f-df10-4c50-83a0-5f793297776b",
       "generation": 1
     },
+    "122b7b91f403c41554f97b1237ef1c2fd2daea8bf79f703b1b380476f837c2b0": {
+      "bytes": 3797351,
+      "lines": 3409,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "829ced63890119b239e422e4d0634c6fdb9e16c5162a8b1ffc0d818fd3cbffff",
+      "stream": "76a8c58f-df10-4c50-83a0-5f793297776b",
+      "generation": 1
+    },
     "159f6aa223e07186087df46c8aecfade5cd461a82a9696d642acfc9b0cfa8150": {
       "bytes": 2226604,
       "lines": 2107,
@@ -331,6 +356,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "157f47e7ac82940298fe4df4b924c6252bb4d130952b0fdfdcee84ad43bf3dbe",
+      "stream": "76a8c58f-df10-4c50-83a0-5f793297776b",
+      "generation": 1
+    },
+    "65a3614612e675e720645d3347c47722db670e51cbde7717ed29c1bdee91aff5": {
+      "bytes": 3654024,
+      "lines": 3252,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "3ee0b3a561db3909e668f255a34e25893a85da3b64d974f0f84f5926c0aaf6eb",
       "stream": "76a8c58f-df10-4c50-83a0-5f793297776b",
       "generation": 1
     },
@@ -397,12 +431,30 @@
       "stream": "76a8c58f-df10-4c50-83a0-5f793297776b",
       "generation": 1
     },
+    "a06e0d8170ddf5ff2c833e528855acc523df06df3e57103375d63af75ee7db64": {
+      "bytes": 3678070,
+      "lines": 3288,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "ff8e85a5e8590cf7d5609f66d356321062d8abac1d3ba01ff44c9b42e57ed7e2",
+      "stream": "76a8c58f-df10-4c50-83a0-5f793297776b",
+      "generation": 1
+    },
     "a604fe68fe53963cb18fe38b5d5fe9c9f34b296f935b405b1b09b20df736b25a": {
       "bytes": 1242182,
       "lines": 1115,
       "gzip_bytes": null,
       "url": null,
       "cutId": "fcad4517e3ecb344775b4f77b62761e438bcdec57b932b004edbed387496dc2b",
+      "stream": "76a8c58f-df10-4c50-83a0-5f793297776b",
+      "generation": 1
+    },
+    "b1cc156e8d352d2eabe7176e9c44c08ea823cd44271375252ef569a18ddcb41a": {
+      "bytes": 3812422,
+      "lines": 3429,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "3048ff0d767215aa5fc32b2fda0b7a10fdff544dc4a8026b57ec5aa8f6668541",
       "stream": "76a8c58f-df10-4c50-83a0-5f793297776b",
       "generation": 1
     },
@@ -430,24 +482,6 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "bda0432ed81783bef410ec300bed05a2fd16dedd274433c918da02e9aa1d6bd5",
-      "stream": "76a8c58f-df10-4c50-83a0-5f793297776b",
-      "generation": 1
-    },
-    "a06e0d8170ddf5ff2c833e528855acc523df06df3e57103375d63af75ee7db64": {
-      "url": null,
-      "bytes": 3678070,
-      "lines": 3288,
-      "gzip_bytes": null,
-      "cutId": "ff8e85a5e8590cf7d5609f66d356321062d8abac1d3ba01ff44c9b42e57ed7e2",
-      "stream": "76a8c58f-df10-4c50-83a0-5f793297776b",
-      "generation": 1
-    },
-    "b1cc156e8d352d2eabe7176e9c44c08ea823cd44271375252ef569a18ddcb41a": {
-      "url": null,
-      "bytes": 3812422,
-      "lines": 3429,
-      "gzip_bytes": null,
-      "cutId": "3048ff0d767215aa5fc32b2fda0b7a10fdff544dc4a8026b57ec5aa8f6668541",
       "stream": "76a8c58f-df10-4c50-83a0-5f793297776b",
       "generation": 1
     }

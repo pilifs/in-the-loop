@@ -82,6 +82,20 @@ def compactable(entries):
     return False
 
 
+def pi_summary(entries):
+    """Pi keeps the newest reply. It sums up everything before the latest turn first, then the start of that turn."""
+    last = max((i for i, e in enumerate(entries) if e["type"] == "compaction"), default=-1)
+    messages = [e["message"] for e in entries[last+1:] if e["type"] == "message" and e["message"]["role"] != "system"]
+    if last >= 0:
+        messages.insert(0, next(e["message"] for e in entries if e["id"] == entries[last]["firstKeptEntryId"]))
+    turn = max(i for i, m in enumerate(messages) if m["role"] == "user")
+    history = "No prior history."
+    if turn:
+        history = model([dict(role="user", content="<conversation>\n" + json.dumps(messages[:turn]) + "\n</conversation>")])["content"]
+    start = model([dict(role="user", content="# Conversation\n" + json.dumps(messages[turn:-1]) + "\n\n# Instructions\n")])["content"]
+    return history + "\n\n---\n\n**Turn Context (split turn):**\n\n" + start
+
+
 def pi():
     def say(kind, **data):
         print(json.dumps(dict(type=kind, **data)) + "\r", flush=True)
@@ -153,8 +167,7 @@ def pi():
             if not compactable(entries):
                 say("response", id=command["id"], command=kind, success=False, error="Already compacted")
                 continue
-            messages = [e["message"] for e in entries if e["type"] == "message"][:-1]  # the newest stays as it is
-            data = dict(summary=model(messages)["content"])
+            data = dict(summary=pi_summary(entries))
             system = next(e["message"] for e in reversed(entries)
                           if e["type"] == "message" and e["message"]["role"] == "system")
             add("compaction", firstKeptEntryId=entries[-1]["id"], systemMessage=system, **data)
@@ -180,6 +193,47 @@ def save(session):
     atomic_write(STORE, json.dumps(session), private=True)
 
 
+def opencode_context(history, compact):
+    """Rebuild the small fixture window and name the exchange that a summary keeps beside it."""
+    boundary = next((i for i in reversed(range(len(history))) if history[i]["type"] == "compaction"), None)
+    messages = []
+    active = history
+    if boundary is not None:
+        summary = history[boundary]
+        require(summary["status"] == "completed", "unfinished fixture compaction")
+        messages.append(dict(role="system", content=summary["summary"]))
+        active = history[boundary + 1:]
+        keep = summary.get("metadata", {}).get("keepID")
+        if keep is not None:
+            start = next((i for i, row in enumerate(history[:boundary]) if row["id"] == keep), None)
+            require(start is not None and history[start]["type"] == "user", "missing retained fixture exchange")
+            active = history[start:boundary] + active
+
+    # The fixture exchanges fit the stock client's retention budget. It keeps the
+    # newest one only when there is older work, and still sends the whole
+    # conversation to be summarized (deliver in core/src/session/compaction.ts).
+    keep = None
+    if compact:
+        inputs = [i for i, row in enumerate(active) if row["type"] == "user"]
+        if len(inputs) > 1:
+            keep = active[inputs[-1]]["id"]
+    for row in active:
+        if row["type"] == "user":
+            messages.append(dict(role="user", content=row["text"]))
+        elif row["type"] == "assistant":
+            parts = []
+            for part in row["content"]:
+                if part["type"] == "text":
+                    parts.append(part["text"])
+                elif part["type"] == "tool":
+                    state = part["state"]
+                    require(state["status"] == "completed", "unfinished retained fixture tool")
+                    parts.append(state["input"]["command"])
+                    parts.extend(item["text"] for item in state["content"] if item["type"] == "text")
+            messages.append(dict(role="assistant", content="\n".join(parts)))
+    return messages, keep
+
+
 def execute(request, compact):
     session = snapshot()
     mid = request["id"]
@@ -187,18 +241,18 @@ def execute(request, compact):
     started = info["time"].get("idle", 123) + 1
     info["time"]["busy"] = started
     session["inbox"] = []
+    messages, keep = opencode_context(history, compact)
     if compact:
-        context = [dict(role="user", content=history.copy()),
-                   dict(role="user", content="Summarize the conversation using this format.\n## Work State")]
+        messages.append(dict(role="user", content="Summarize the conversation using this format.\n## Work State"))
         row = dict(id=mid, type="compaction", reason="manual", time=dict(created=started), status="running", summary="")
         history.append(row)
         save(session)
-        summary = model(context)["content"]
+        summary = model(messages)["content"]
         require("## Work State" in summary.splitlines(), "invalid fixture summary format")
         row.update(status="completed", summary=summary, model=info["model"])
+        if keep is not None:
+            row["metadata"] = dict(keepID=keep)
     else:
-        summary = next((e for e in reversed(history) if e["type"] == "compaction"), None)
-        messages = [dict(role="system", content=summary["summary"])] if summary else []
         messages.append(dict(role="user", content=request["text"]))
         history.append(dict(id=mid, type="user", text=request["text"], time=dict(created=started)))
         save(session)

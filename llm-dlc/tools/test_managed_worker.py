@@ -21,6 +21,7 @@ from factory.briefs import queue_settings
 from factory.clients import agent_client as adapter, continuity, managed_worker as worker
 from factory.clients.harness_standin import compactable
 from factory.clients.trial_transport import OpenCode, Pi, pi_failure
+from factory.harness_fixture import WorkerProvider
 from cache_files import sha256
 import client_events
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
@@ -264,6 +265,110 @@ class Managed(unittest.TestCase):
             self.assertFalse(worker.undo_preflight(folder, self.sid, guard, record))
             self.assertTrue(path.exists() and stage.exists())
 
+    def interrupt_first_move(self):
+        folder = self.state / "offline"
+        folder.mkdir(parents=True, exist_ok=True)
+        path = self.state / (self.sid + ".json")
+        store = folder / self.sid
+        record = dict(schema=worker.SCHEMA, session=self.sid, folder=str(self.cwd), status="pending",
+                      attempts=1, operation="prompt", attemptId=str(uuid.uuid4()), thread=str(uuid.uuid4()),
+                      instructionsSha256=sha256(self.doc.read_bytes()), build=worker.build_of("opencode", None),
+                      **worker.plan("opencode", worker.MODEL, "low"))
+
+        def stop_after_move(directory):
+            if directory == folder and store.is_dir():
+                raise KeyboardInterrupt
+
+        with (worker.claimed(folder, self.sid), worker.provisional(folder, self.sid) as scratch,
+              patch.object(worker, "sync_directory", side_effect=stop_after_move), self.assertRaises(KeyboardInterrupt)):
+            worker.admit_first(Path(scratch), store, path, record)
+        self.assertTrue((store / ".intent").samefile(path))
+        self.assertTrue((store / ".owner").samefile(folder / (self.sid + ".lock")))
+        return path, store
+
+    def test_moved_first_store_can_be_reconciled_without_starting_a_client(self):
+        path, store = self.interrupt_first_move()
+        with patch.object(worker, "exchange") as launch:
+            with self.assertRaises(Problem):
+                worker.reconcile("pi", self.sid, self.cwd, self.state, adapter.now)
+            self.assertTrue(store.exists() and path.exists())
+            result = worker.reconcile("opencode", self.sid, self.cwd, self.state, adapter.now)
+            self.assertEqual(result["status"], "unstarted")
+            self.assertFalse(store.exists() or path.exists())
+            self.assertEqual(list(store.parent.glob(".launch-*")), [])
+            launch.assert_not_called()
+
+    def test_moved_store_needs_both_original_links(self):
+        for marker in (".intent", ".owner"):
+            for copied in (False, True):
+                self.sid = str(uuid.uuid4())
+                path, store = self.interrupt_first_move()
+                target = store / marker
+                data = target.read_bytes()
+                target.unlink()
+                if copied:
+                    target.write_bytes(data)
+                with self.assertRaises(Problem):
+                    worker.reconcile("opencode", self.sid, self.cwd, self.state, adapter.now)
+                self.assertTrue(store.is_dir() and path.is_file())
+
+    def test_matching_launch_recovers_a_moved_store_before_trying_again(self):
+        path, store = self.interrupt_first_move()
+        command = ["run", "--client", "opencode", "--session", self.sid, "--cwd", str(self.cwd), *self.plan]
+        with (patch.dict(os.environ, self.env, clear=True), redirect_stdout(StringIO()),
+              patch.object(worker.shutil, "which", return_value="bwrap"),
+              patch.object(worker, "exchange", side_effect=OSError) as launch):
+            self.assertEqual(adapter.main([*command, "--sandbox", "workspace-write", "wrong mode"]), 1)
+            launch.assert_not_called()
+            self.assertTrue(store.exists() and path.exists())
+            self.assertEqual(adapter.main([*command, "fresh"]), 1)
+            launch.assert_called_once()
+            self.assertTrue(launch.call_args.args[1]["fresh"])
+            self.assertFalse(store.exists() or path.exists())
+
+    def test_interrupted_undo_preserves_the_evidence_for_another_reconcile(self):
+        path, store = self.interrupt_first_move()
+        with patch.object(worker, "sync_directory", side_effect=KeyboardInterrupt), self.assertRaises(KeyboardInterrupt):
+            worker.reconcile("opencode", self.sid, self.cwd, self.state, adapter.now)
+        self.assertFalse(store.exists())
+        stage, = store.parent.glob(".launch-*")
+        self.assertTrue((stage / ".intent").samefile(path))
+        self.assertEqual(worker.reconcile("opencode", self.sid, self.cwd, self.state, adapter.now)["status"], "unstarted")
+        self.assertFalse(stage.exists() or path.exists())
+
+    def test_a_stale_preflight_cannot_release_a_store_after_marker_removal(self):
+        path, store = self.interrupt_first_move()
+        with worker.provisional(store.parent, self.sid) as other:
+            os.link(path, Path(other) / ".intent")
+            (store / ".intent").unlink()
+            with self.assertRaises(Problem):
+                worker.reconcile("opencode", self.sid, self.cwd, self.state, adapter.now)
+            self.assertTrue(store.exists() and path.exists())
+
+    def test_the_fixture_answers_both_requests_of_one_pi_compaction(self):
+        ask = lambda text: dict(messages=[dict(role="user", content=[dict(type="text", text=text)])])
+        history = ask("<conversation>\n[User]: # Conversation\n</conversation>\n\nThe messages above are")
+        turn = ask("# Conversation\n[Tool result]: digest\n\n# Instructions\nThe messages above are")
+        model = object.__new__(WorkerProvider)
+
+        def compact(client, *requests):
+            model.server = Mock(skills={}, denied=(), client=client, document="digest", summary="done", calls=[])
+            replies = []
+            for request in requests:
+                self.assertNotEqual(model.server.stage, "idle", "refused by do_POST")
+                model.server.stage = "idle"
+                model.server.calls.append("compact")
+                replies.append(model.respond("compact", request)[0]["content"])
+            return replies, model.server.stage
+
+        self.assertEqual([len(compact("pi", *r)[0]) for r in ([turn], [history, turn])], [1, 2])
+        self.assertIn("done", compact("pi", history, turn)[0][1])
+        self.assertEqual([compact("pi", *r)[1] for r in ([turn], [history, turn])], ["idle", "idle"])
+        self.assertEqual(compact("pi", history)[1], "compact")  # the turn itself is still missing
+        for client, requests in (("pi", [history, history]), ("pi", [history, ask("# Conversation\nnothing")]), ("opencode", [history])):
+            with self.assertRaises(Problem):
+                compact(client, *requests)
+
     def test_a_launch_waits_while_a_neighbour_clears_its_abandoned_preflight(self):
         folder = self.state / "offline"
         folder.mkdir(parents=True)
@@ -420,8 +525,14 @@ class Managed(unittest.TestCase):
         self.call("compact", wrong, code=1)
         self.call("run", client, *self.plan, "stale", FEATURE_LOOP_REQUIRE_RESUME="different", code=1)
         self.assertEqual(public, json.loads(self.call("binding")))
+        if client == "opencode":
+            extra = self.call("run", client, *self.plan, "--require-thread", "Retain this exchange.")
+            self.assertEqual(json.loads(extra.splitlines()[-1])["thread_id"], handle)
         compact = list(map(json.loads, self.call("compact", client, *selected).splitlines()))
         self.assertEqual([r["subtype"] for r in compact], ["init", "compact_boundary", "success"])
+        if client == "opencode":
+            cut = json.loads(self.call("transcript", client))
+            self.assertEqual((cut["historyRecords"], cut["contextRecords"]), (9, 5))
         # The stock clients can refuse a second compaction. It must not leave a pending attempt behind.
         bound = json.loads(self.call("binding"))
         self.assertIn("already compacted", self.call("compact", client, *selected, code=1))
@@ -431,10 +542,19 @@ class Managed(unittest.TestCase):
         self.assertEqual(final[-1]["subtype"], "success")
         self.assertNotEqual(first[1]["message"]["content"][0]["id"], final[1]["message"]["content"][0]["id"])
         transcript = json.loads(self.call("transcript", client))
-        self.assertEqual((transcript["cuts"], transcript["compactions"], transcript["phase"]), (5, 1, "settled"))
+        expected_cuts = 7 if client == "opencode" else 5
+        self.assertEqual((transcript["cuts"], transcript["compactions"], transcript["phase"]), (expected_cuts, 1, "settled"))
+        if client == "opencode":
+            self.assertEqual((transcript["historyRecords"], transcript["contextRecords"]), (13, 9))
         self.assertEqual(first_cut["id"], json.loads(self.call("transcript", client, "--cut", "1"))["id"])
+        # Now something precedes the latest turn. The stock Pi then sums up in two requests.
+        self.call("compact", client, *selected)
+        transcript = json.loads(self.call("transcript", client))
+        self.assertEqual((transcript["cuts"], transcript["compactions"], transcript["phase"]), (expected_cuts + 1, 2, "settled"))
+        if client == "opencode":
+            self.assertEqual((transcript["historyRecords"], transcript["contextRecords"]), (14, 5))
         before = json.loads(self.call("binding"))
-        self.assertEqual(before["attempts"], 3)
+        self.assertEqual(before["attempts"], 5 if client == "opencode" else 4)
         raw = self.doc.read_bytes()
         self.doc.write_text("changed")
         self.call("run", client, *self.plan, "changed", code=1)
