@@ -1,9 +1,9 @@
 ---
 format: durable-brief/v1
 briefId: proof-02-collections
-revision: 3
-definitionSha256: 028e560b92e0a028385e6299568048e824167540d39a2574c047f7739a51eca9
-predecessor: d60e1d71e922600f4dd9f7997f28bab9fd2e9537c0ef8843cf5458fe9cb6b0a2
+revision: 4
+definitionSha256: 9b300c192fc76386ebbaa63e569ac0285451cb0fd0cd7e0b6146b3fa6622497f
+predecessor: 028e560b92e0a028385e6299568048e824167540d39a2574c047f7739a51eca9
 recordKind: runnable
 ---
 
@@ -145,9 +145,9 @@ This is an open direction within the admitted run limits. A cycle advances it th
     "lineage": {
       "kind": "amendment"
     },
-    "predecessor": "d60e1d71e922600f4dd9f7997f28bab9fd2e9537c0ef8843cf5458fe9cb6b0a2",
+    "predecessor": "028e560b92e0a028385e6299568048e824167540d39a2574c047f7739a51eca9",
     "queueName": "proof-02-collections",
-    "revision": 3
+    "revision": 4
   },
   "members": {},
   "prompts": {
@@ -218,13 +218,13 @@ This is an open direction within the admitted run limits. A cycle advances it th
           "threshold": "450k"
         },
         "session": {
-          "bindingPoint": "admission",
-          "rule": "fixed",
+          "bindingPoint": "phase-start",
+          "rule": "new",
           "scope": {
             "client": "claude",
             "kind": "product"
           },
-          "value": "fe8142b2-3469-476f-8353-9df28d8b8125"
+          "value": "new"
         }
       },
       "generate": {
@@ -254,7 +254,7 @@ This is an open direction within the admitted run limits. A cycle advances it th
           "bindingPoint": "phase-start",
           "rule": "previous",
           "scope": {
-            "reviewClient": "codex"
+            "reviewClient": "agy"
           },
           "value": "previous"
         }
@@ -301,7 +301,7 @@ This is an open direction within the admitted run limits. A cycle advances it th
       "continue": "review override",
       "cycles": "review override",
       "earlySetup": "review override",
-      "effort": "review override",
+      "effort": "amended",
       "ending": "front matter",
       "first": "review override",
       "handover": "kind product",
@@ -309,15 +309,15 @@ This is an open direction within the admitted run limits. A cycle advances it th
       "holdAfter": "review override",
       "kind": "front matter",
       "memory": "review override",
-      "model": "review override",
+      "model": "amended",
       "prompt": "review override",
       "proofMode": "front matter",
-      "review": "review override",
-      "reviewClient": "review override",
+      "review": "amended",
+      "reviewClient": "amended",
       "reviewCompactAt": "kind product",
       "reviewContinue": "built-in",
       "reviewCycles": "front matter",
-      "reviewEffort": "review override",
+      "reviewEffort": "amended",
       "reviewFirst": "amended",
       "reviewHandover": "kind product",
       "reviewSession": "kind product",
@@ -332,14 +332,14 @@ This is an open direction within the admitted run limits. A cycle advances it th
     "phases": {
       "domain": {
         "client": "claude",
-        "effort": "max",
+        "effort": "xhigh",
         "enabled": true,
         "handover": "compact",
         "handoverCompactAt": "450k",
-        "model": "claude-opus-5-6",
+        "model": "claude-fable-5-2",
         "prompt": "verbatim",
         "proofMode": "single-parent",
-        "session": "fe8142b2-3469-476f-8353-9df28d8b8125"
+        "session": "new"
       },
       "generate": {
         "client": "codex",
@@ -352,17 +352,17 @@ This is an open direction within the admitted run limits. A cycle advances it th
         "session": "previous"
       },
       "review": {
-        "client": "codex",
+        "client": "agy",
         "compactAt": "450k",
         "cycles": "1",
-        "effort": "max",
+        "effort": "xhigh",
         "enabled": true,
         "handover": "compact",
-        "model": "gpt-6.3-astra",
+        "model": "gemini-4-neon",
         "raw": {
-          "client": "codex",
-          "effort": "max",
-          "model": "gpt-6.3-astra"
+          "client": "agy",
+          "effort": "xhigh",
+          "model": "gemini-4-neon"
         },
         "session": "previous"
       },
@@ -389,8 +389,8 @@ This is an open direction within the admitted run limits. A cycle advances it th
 <!-- durable-brief:delivery:start -->
 ## Durable Brief Record
 
-- **Brief ID:** `proof-02-collections` · **Revision:** `3` · **Record kind:** `runnable`
-- **Definition SHA-256:** `028e560b92e0a028385e6299568048e824167540d39a2574c047f7739a51eca9` · **Predecessor:** `d60e1d71e922600f4dd9f7997f28bab9fd2e9537c0ef8843cf5458fe9cb6b0a2`
+- **Brief ID:** `proof-02-collections` · **Revision:** `4` · **Record kind:** `runnable`
+- **Definition SHA-256:** `9b300c192fc76386ebbaa63e569ac0285451cb0fd0cd7e0b6146b3fa6622497f` · **Predecessor:** `028e560b92e0a028385e6299568048e824167540d39a2574c047f7739a51eca9`
 
 ### Runs and Results
 
@@ -414,6 +414,7 @@ Not yet executed.
 | 2026-12-23T22:33:06Z | — → 1 | created | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | definition, body | Settings confirmed by the user on 2026-12-23: two streams side by side, early setup, the user's own texts |
 | 2026-12-24T02:40:14Z | 1 → 2 | settings-change | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | identity.lineage.kind, runtimeRules.phases.domain.session.bindingPoint, runtimeRules.phases.domain.session.rule, runtimeRules.phases.domain.… | Continues the Opus session of proof-01-arithmetic, as the user planned for this stream |
 | 2026-12-24T20:36:12Z | 2 → 3 | settings-change | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | prompts.review.first, prompts.review.firstInline, prompts.review.inlineFirst, settings.origins.reviewFirst | The user decides when the slower tests run (2026-12-24), so the reviewer runs the quick ones. |
+| 2026-12-25T18:29:17Z | 3 → 4 | settings-change | Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f | runtimeRules.phases.domain.session.bindingPoint, runtimeRules.phases.domain.session.rule, runtimeRules.phases.domain.session.value, runtimeR… | The user, 2026-12-25: the waiting proof briefs run their domain on Fable 5.2 xhigh in a new session, not in the Opus session of the brief be… |
 
 <details>
 <summary>Machine-readable runtime bindings, changelog and results (durable-brief-delivery/v1)</summary>
@@ -432,6 +433,10 @@ Not yet executed.
     },
     "ev-4f48a82683793b7b": {
       "at": "2026-12-24T02:40:14Z",
+      "kind": "settings-change"
+    },
+    "ev-67501c89825c7b72": {
+      "at": "2026-12-25T18:29:17Z",
       "kind": "settings-change"
     }
   },
@@ -545,9 +550,133 @@ Not yet executed.
       "priorDefinitionSha256": "d60e1d71e922600f4dd9f7997f28bab9fd2e9537c0ef8843cf5458fe9cb6b0a2",
       "priorRevision": 2,
       "reason": "The user decides when the slower tests run (2026-12-24), so the reviewer runs the quick ones."
+    },
+    {
+      "actor": "Claude Code session 6c5c7798-21e3-46a5-b989-5313736bdc7f",
+      "affected": [
+        "runtimeRules.phases.domain.session.bindingPoint",
+        "runtimeRules.phases.domain.session.rule",
+        "runtimeRules.phases.domain.session.value",
+        "runtimeRules.phases.review.session.scope.reviewClient",
+        "settings.origins.effort",
+        "settings.origins.model",
+        "settings.origins.review",
+        "settings.origins.reviewClient",
+        "settings.origins.reviewEffort",
+        "settings.phases.domain.effort",
+        "settings.phases.domain.model",
+        "settings.phases.domain.session",
+        "settings.phases.review.client",
+        "settings.phases.review.effort",
+        "settings.phases.review.model",
+        "settings.phases.review.raw.client",
+        "settings.phases.review.raw.effort",
+        "settings.phases.review.raw.model"
+      ],
+      "at": "2026-12-25T18:29:17Z",
+      "changes": [
+        {
+          "after": "phase-start",
+          "before": "admission",
+          "field": "runtimeRules.phases.domain.session.bindingPoint"
+        },
+        {
+          "after": "new",
+          "before": "fixed",
+          "field": "runtimeRules.phases.domain.session.rule"
+        },
+        {
+          "after": "new",
+          "before": "fe8142b2-3469-476f-8353-9df28d8b8125",
+          "field": "runtimeRules.phases.domain.session.value"
+        },
+        {
+          "after": "agy",
+          "before": "codex",
+          "field": "runtimeRules.phases.review.session.scope.reviewClient"
+        },
+        {
+          "after": "amended",
+          "before": "review override",
+          "field": "settings.origins.effort"
+        },
+        {
+          "after": "amended",
+          "before": "review override",
+          "field": "settings.origins.model"
+        },
+        {
+          "after": "amended",
+          "before": "review override",
+          "field": "settings.origins.review"
+        },
+        {
+          "after": "amended",
+          "before": "review override",
+          "field": "settings.origins.reviewClient"
+        },
+        {
+          "after": "amended",
+          "before": "review override",
+          "field": "settings.origins.reviewEffort"
+        },
+        {
+          "after": "xhigh",
+          "before": "max",
+          "field": "settings.phases.domain.effort"
+        },
+        {
+          "after": "claude-fable-5-2",
+          "before": "claude-opus-5-6",
+          "field": "settings.phases.domain.model"
+        },
+        {
+          "after": "new",
+          "before": "fe8142b2-3469-476f-8353-9df28d8b8125",
+          "field": "settings.phases.domain.session"
+        },
+        {
+          "after": "agy",
+          "before": "codex",
+          "field": "settings.phases.review.client"
+        },
+        {
+          "after": "xhigh",
+          "before": "max",
+          "field": "settings.phases.review.effort"
+        },
+        {
+          "after": "gemini-4-neon",
+          "before": "gpt-6.3-astra",
+          "field": "settings.phases.review.model"
+        },
+        {
+          "after": "agy",
+          "before": "codex",
+          "field": "settings.phases.review.raw.client"
+        },
+        {
+          "after": "xhigh",
+          "before": "max",
+          "field": "settings.phases.review.raw.effort"
+        },
+        {
+          "after": "gemini-4-neon",
+          "before": "gpt-6.3-astra",
+          "field": "settings.phases.review.raw.model"
+        }
+      ],
+      "eventId": "ev-67501c89825c7b72",
+      "eventRef": null,
+      "kind": "settings-change",
+      "newDefinitionSha256": "9b300c192fc76386ebbaa63e569ac0285451cb0fd0cd7e0b6146b3fa6622497f",
+      "newRevision": 4,
+      "priorDefinitionSha256": "028e560b92e0a028385e6299568048e824167540d39a2574c047f7739a51eca9",
+      "priorRevision": 3,
+      "reason": "The user, 2026-12-25: the waiting proof briefs run their domain on Fable 5.2 xhigh in a new session, not in the Opus session of the brief before, and their review on Gemini 4 Neon xhigh"
     }
   ],
-  "definitionSha256": "028e560b92e0a028385e6299568048e824167540d39a2574c047f7739a51eca9",
+  "definitionSha256": "9b300c192fc76386ebbaa63e569ac0285451cb0fd0cd7e0b6146b3fa6622497f",
   "results": {
     "bootstrapRecovered": false,
     "caveats": [],
