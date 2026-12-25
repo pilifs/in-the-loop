@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T17:17:04.365Z",
-  "ended": "2026-12-25T19:28:18.834Z",
-  "duration_seconds": 94274,
+  "ended": "2026-12-25T19:30:59.974Z",
+  "duration_seconds": 94436,
   "stats": {
     "turns": 19,
-    "api_calls": 985,
-    "tool_calls": 2187,
-    "tool_errors": 16,
+    "api_calls": 998,
+    "tool_calls": 2211,
+    "tool_errors": 17,
     "compactions": 2,
     "peak_context_tokens": 548762,
     "usage": {
-      "input_tokens": 1070948,
-      "output_tokens": 321972,
-      "cache_read_input_tokens": 287565583,
+      "input_tokens": 1088813,
+      "output_tokens": 328645,
+      "cache_read_input_tokens": 289095982,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 1216,
-    "exec": 868,
+    "Bash": 1227,
+    "exec": 881,
     "sleep": 62,
     "wait": 29,
     "send_message_to_user_async": 9,
@@ -69,24 +69,24 @@
     {
       "index": 2,
       "started": "2026-12-25T19:12:28.885Z",
-      "ended": "2026-12-25T19:28:18.834Z",
+      "ended": "2026-12-25T19:30:59.974Z",
       "turns": 1,
-      "api_calls": 24,
+      "api_calls": 37,
       "usage": {
-        "input_tokens": 101106,
-        "output_tokens": 10810,
-        "cache_read_input_tokens": 1618064,
+        "input_tokens": 118971,
+        "output_tokens": 17483,
+        "cache_read_input_tokens": 3148463,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 110307
+      "peak_context_tokens": 128059
     }
   ],
   "log": {
-    "sha256": "88b49fa1e3aa1712806e44ff4a60d915d4b5792a7aa3b921ea5ec885abbfe86b",
-    "bytes": 9551110,
-    "lines": 8058,
+    "sha256": "67ab2a88637a88c550b3673d26b9d8e0650f3df422477460c3dc8a561f287b09",
+    "bytes": 9704935,
+    "lines": 8163,
     "gzip_bytes": null,
-    "cutId": "1aba91b4435bc54c5ff17b12951c2fdaf1299bb09b65ca6ccf5754ef11188f58",
+    "cutId": "c8cf07dce2555496ffec614d8b3dc80825073afe91ecc9c4d10da92aac76b03d",
     "generation": 1,
     "stream": "01a2a90c-8470-7a90-bf95-8dc5b2a3afe2"
   },
@@ -251,6 +251,14 @@
       "summary": "Derive one current work update for each open editor round",
       "body": "A worker can close before the reviewer or hand over a replacement while an older revision reaches the writer. Keep only the current owners and ranges. Resolve a closing worker through its close event and distinguish a review with another base from exact coverage. Preserve blockers alongside inclusion and use full identities for comparisons. The quick selector passed 1,773 tests and 197 replays, including both closure orders and owner replacement. No slow tests ran.",
       "log_sha256": "88b49fa1e3aa1712806e44ff4a60d915d4b5792a7aa3b921ea5ec885abbfe86b"
+    },
+    {
+      "change_id": "nnqyprrkkylrmowoprzsryoypttxpqxv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Read pair updates across stable work and writer positions",
+      "body": "Reread both sources on each poll, checking the work head and sequence around receipt and ancestry checks. Retry movement once and discard an expired observation. A named wait ends on a material change, loss of assignment, uncertainty, blocker, inclusion or timeout. The isolated Work fixture accepted only reads and retained its held and inbox entries. All 45 quick tests and 197 saved replays passed.",
+      "log_sha256": "67ab2a88637a88c550b3673d26b9d8e0650f3df422477460c3dc8a561f287b09"
     }
   ],
   "logs": {
@@ -422,6 +430,15 @@
       "lines": 8058,
       "gzip_bytes": null,
       "cutId": "1aba91b4435bc54c5ff17b12951c2fdaf1299bb09b65ca6ccf5754ef11188f58",
+      "stream": "01a2a90c-8470-7a90-bf95-8dc5b2a3afe2",
+      "generation": 1
+    },
+    "67ab2a88637a88c550b3673d26b9d8e0650f3df422477460c3dc8a561f287b09": {
+      "url": null,
+      "bytes": 9704935,
+      "lines": 8163,
+      "gzip_bytes": null,
+      "cutId": "c8cf07dce2555496ffec614d8b3dc80825073afe91ecc9c4d10da92aac76b03d",
       "stream": "01a2a90c-8470-7a90-bf95-8dc5b2a3afe2",
       "generation": 1
     }

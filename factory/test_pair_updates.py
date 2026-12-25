@@ -1,10 +1,17 @@
 """Terminal work updates from invented observations, including early closure and overlapping rounds."""
 from dataclasses import replace
+import json
 from pathlib import Path
 import sys
 import unittest
+from unittest.mock import Mock, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from engine.python import itl_work
+from factory import test_pairs_desk as desk
+from factory.base import pairing
+from factory.base.refs import key
+from factory.services import pair_evidence as evidence, pair_updates as source
 from factory.rules import pair_updates as updates
 from factory.rules.pairs import Binding, Fact, Inclusion, Journal, Writer
 
@@ -151,6 +158,188 @@ class Notices(unittest.TestCase):
                 rows(cut, LANDED)
         with self.assertRaises(ValueError):
             rows(journal(HAND), replace(LANDED, results=LANDED.results + OUTSIDE.results))
+
+
+class Capture(unittest.TestCase):
+    """An isolated ITL fixture. Exercise Work itself and accept only read requests."""
+
+    def setUp(self):
+        self.repo = Mock()
+        self.repo.read_text.return_value = "repo"
+        self.authority = desk.authority()
+        self.work = itl_work.Work(run=self.ask)
+        self.head = "1" * 64
+        self.events, self.names, self.queues = [], {}, {}
+        self.actor = itl_work.agent("codex", "private-owner")
+        self.owner = pairing.session(self.actor)
+        member = key(["assignment", "Cedar", "wood", "first"])
+        self.names.update({"pairs/active/Cedar": member, "pairs/owner/Cedar": self.owner,
+                           self.owner: "Cedar", "pairs/workspace/editor": "Cedar"})
+        self.append("PairAssigned", member, seat="Cedar", role="worker", team="wood", round="first", workspace="editor")
+        self.append("PairHandoff", "2"*32, member=member, phase="part", state="handoff",
+                    base=BASE, revision=HEAD, report={"id": "private-report"})
+        for topic in ("held", "offered"):
+            data = dict(sender="7"*64, recipient=member, earliest="checkpoint", topic=topic)
+            event = self.append("PairAdvice", key([topic]), **data)
+            self.names[evidence.slot(data)] = event["event"]["id"]
+            if topic == "held":
+                self.queues["pairs/held/" + member] = [event]
+        self.append("PairBoundary", "5"*32, point="stop", member=member)
+        offer = self.append("PairOffer", "6"*32, member=member, advice=key(["offered"]), boundary="5"*32)
+        self.queues["pairs/inbox/" + member] = [offer]
+
+    def append(self, kind, identity, **data):
+        event = dict(kind=kind, version=1, id=identity, actor=self.actor, data=data, inputs=[])
+        row = dict(seq=len(self.events)+1, event=event, recorded=dict(at=10))
+        self.events.append(row)
+        return row
+
+    def ask(self, args, text, directory, timeout):
+        self.assertEqual(args, ["itl", "work", "ask"])
+        answers = []
+        for q in json.loads(text)["questions"]:
+            if "status" in q:
+                consumers = [dict(consumer=c, outstanding=len(items)) for c, items in self.queues.items()]
+                answers.append(dict(events=len(self.events), paused=False, consumers=consumers))
+            elif "value" in q:
+                name = q["value"]
+                answers.append(dict(name=name, generation=int(name in self.names), value=self.names.get(name)))
+            else:
+                query = q["list"]
+                if "consumer" in query:
+                    self.assertTrue(query["open"])
+                    rows = self.queues[query["consumer"]]
+                else:
+                    rows = [r for r in self.events if r["event"]["kind"] == query["keys"]["kind"]]
+                answers.append(dict(events=rows, after=None))
+        return 0, json.dumps(dict(head=self.head, seq=len(self.events), answers=answers)), ""
+
+    def capture(self):
+        return source.capture(self.work, self.authority, self.repo, "repo")
+
+    def test_no_private_text_or_effect_on_the_journal_and_both_queues(self):
+        def snapshot():
+            return json.dumps([self.head, self.names, self.events, self.queues])
+
+        before = snapshot()
+        with patch("factory.services.pairs.Notes.read", side_effect=AssertionError):
+            for _ in range(2):
+                result = self.capture()
+                self.assertEqual(result["updates"][0]["integration"], "accepted")
+                for private in ("private-owner", self.owner, "private-report", "offered", "held"):
+                    self.assertNotIn(private, json.dumps(result))
+        self.assertEqual(before, snapshot())
+
+    def test_reverse_binding_workspace_and_assignment_are_required(self):
+        for name in (self.owner, "pairs/workspace/editor"):
+            with patch.dict(self.names, {name: "Elsewhere"}):
+                self.assertEqual(self.capture()["updates"][0]["kind"], "check")
+        self.authority.receipt.assert_not_called()
+        self.events[0]["event"]["data"]["team"] = "other"
+        with self.assertRaises(ValueError):
+            self.capture()
+
+    def test_owner_replacement_during_read_retries_at_the_same_sequence(self):
+        def change_owner(_):
+            self.head = "2"*64
+            other = pairing.session(itl_work.agent("codex", "new"))
+            self.names.update({"pairs/owner/Cedar": other, other: "Cedar"})
+            return desk.receipt()
+
+        self.authority.receipt.side_effect = change_owner
+        result = self.capture()
+        self.assertEqual(result["cut"]["head"], "2"*64)
+        self.assertEqual(result["updates"][0]["kind"], "check")
+        self.assertIsNone(result["updates"][0]["handoff"])
+        self.authority.receipt.assert_called_once()
+
+    def test_second_movement_repository_change_or_expiry_discards_success(self):
+        def move(_):
+            self.head = "2"*64 if self.head[0] == "1" else "3"*64
+            return desk.receipt()
+
+        self.authority.receipt.side_effect = move
+        self.assertEqual(self.capture()["problems"], ["journal-moved"])
+        self.assertEqual(self.authority.receipt.call_count, 2)
+        self.authority.receipt.side_effect = None
+        self.repo.read_text.return_value = "other"
+        self.assertIsNone(self.capture()["updates"])
+        self.repo.read_text.return_value = "repo"
+        for when in (60010, 9):
+            with patch.object(source, "now_ms", side_effect=[10, when, when]):
+                self.assertEqual(self.capture()["problems"], ["observation-expired"])
+        with patch.object(source.time, "monotonic", side_effect=[10, 70]):
+            self.assertIsNone(self.capture()["updates"])
+
+    def test_writer_only_motion_control_and_loss(self):
+        before, after = {"ref": HEAD}, {"ref": OTHER}
+        self.authority.mode.side_effect = [before, after, after, after]
+        self.assertEqual(self.capture()["updates"][0]["kind"], "included")
+        self.assertEqual(self.authority.receipt.call_count, 2)
+        self.authority.mode.side_effect = [before, after] * 2
+        result = self.capture()
+        self.assertEqual((result["problems"], result["updates"][0]["kind"]), (["writer-moved"], "check"))
+        self.authority.look.side_effect = OSError("private")
+        lost = self.capture()
+        self.assertEqual(lost["problems"], ["writer-unavailable"])
+        self.assertIsNone(lost["updates"][0]["integration"])
+
+    def test_refusal_or_preview_gives_no_receipt_but_a_different_merge_can_include(self):
+        # The accepted receipt lookup cannot see a preview or a refused request.
+        self.authority.receipt.return_value = None
+        self.authority.ancestor.side_effect = lambda a, b: (a, b) == (BASE, HEAD)
+        first = self.capture()
+        self.assertEqual(first["updates"][0]["integration"], "outside")
+        self.authority.ancestor.side_effect = None
+        merged = self.capture()
+        self.assertEqual(merged["cut"]["seq"], first["cut"]["seq"])
+        self.assertEqual(merged["updates"][0]["integration"], "indirect")
+        self.authority.ancestor.side_effect = lambda a, b: (a, b) != (BASE, HEAD)
+        self.assertEqual(self.capture()["updates"][0]["kind"], "check")
+        self.authority.ancestor.side_effect = [OSError("missing base"), True]
+        self.assertEqual(self.capture()["updates"][0]["kind"], "check")
+
+
+class Wait(unittest.TestCase):
+    def watch(self, *stream, name="Cedar", seconds=60):
+        elapsed = 0
+        sleeps = []
+
+        def sleep(delay):
+            nonlocal elapsed
+            sleeps.append(delay)
+            elapsed += delay
+
+        with (patch.object(source, "read", side_effect=stream),
+              patch.object(source.time, "monotonic", side_effect=lambda: elapsed),
+              patch.object(source.time, "sleep", side_effect=sleep)):
+            return source.watch(None, name, seconds), sleeps
+
+    def observation(self, *events, writer=OUTSIDE, **edits):
+        return updates.board(updates.prepare(journal(HAND, REVIEW, *events, **edits)), writer, 5)
+
+    def test_same_work_sequence_sees_inclusion_after_unrelated_and_repeat_reads(self):
+        first = self.observation()
+        other = self.observation(replace(HAND, seq=7, id="repeat"), seq=13, writer=replace(OUTSIDE, line=OTHER))
+        final = self.observation(writer=LANDED, seq=13)
+        result, sleeps = self.watch(first, other, final)
+        self.assertEqual((result["wait"], sleeps), ("included", [15, 15]))
+        self.assertEqual(self.watch(final)[1], [])
+        self.assertEqual(self.watch(first, first, first, seconds=18), (dict(first, wait="timeout"), [15, 3]))
+
+    def test_named_wait_ends_on_ownership_change_new_candidate_blocker_or_gap(self):
+        first = self.observation()
+        second = replace(HAND, seq=7, id="new", revision=OTHER)
+        next_line = replace(OUTSIDE, results=(Inclusion(OTHER, "outside"),))
+        for view, reason in [(self.observation(second, writer=next_line), "changed"),
+                             (self.observation(bindings=(replace(W, generation=2), R)), "changed"),
+                             (self.observation(CLOSE_W, bindings=(LEFT_W, R)), "no-assignment"),
+                             (self.observation(replace(REVIEW, seq=5, state="blocked")), "blocked"),
+                             (source.unavailable("journal-moved"), "check")]:
+            result, sleeps = self.watch(first, view)
+            self.assertEqual((result["wait"], sleeps), (reason, [15]))
+            self.assertNotIn("is on the line", str(result))
+        self.assertEqual(self.watch(first, name="cedar")[0]["updates"], [])
 
 
 if __name__ == "__main__":
