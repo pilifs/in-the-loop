@@ -1,0 +1,35 @@
+{
+  "id": "esc-7b89a88a0c5c4265983281e64ad632ae",
+  "vf": "VF-141",
+  "date": "2026-12-23",
+  "stage": "use",
+  "classification": "escape",
+  "head": "unknown",
+  "originalRun": "unknown",
+  "detectingRun": "unknown",
+  "fix": "3644350971e87868d755abfc01765c6a454ea3d5",
+  "component": "writer archive",
+  "paths": [
+    "factory/landing/writer_commit.py",
+    "llm-dlc/tools/artifacts.py"
+  ],
+  "strategy": "archive-commits",
+  "evidence": "verification/findings.md#vf-141",
+  "invariant": "Every successful commit route archives its own workspace's private run records.",
+  "symptom": "Commits through the writer succeeded without sealing the private run records. The backlog reached 3,053 files.",
+  "cause": "side effect lost during migration",
+  "miss": "weak assertion",
+  "whyMissed": "A successful commit was checked without inspecting its archive.",
+  "lesson": "Check the stored effect through each route, including its workspace and access class.",
+  "guards": [
+    {
+      "selector": "llm-dlc/tools/test_writer_unblock.py::WriterUnblock.test_a_commit_archives_the_run_records_of_its_workspace",
+      "claim": "Both writer and plain commit routes add restricted records to the local archive.",
+      "control": "Write another version between routes and check that both versions remain."
+    }
+  ],
+  "gap": "A local fixture cannot detect later drift in a running installation.",
+  "owner": "Archive maintainer",
+  "next": "Compare expected and sealed run-record counts by workspace after commits.",
+  "settledBy": "An omitted effect is reported independently of commit success."
+}

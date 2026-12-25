@@ -410,6 +410,7 @@ class WriterUnblock(unittest.TestCase):
         self.assertEqual((root / "a.txt").read_text(), "from-watcher\n")
         self.assertEqual((root / "b.txt").read_text(), "from-maintenance\n")
 
+    # guards: esc-7b89a88a0c5c4265983281e64ad632ae
     def test_a_commit_archives_the_run_records_of_its_workspace(self):
         """Nothing did from 13 December 2026, when commits began to go through the writer, until 23 December."""
         host = Outage(self, baseline_files={"a.txt": "v1\n", ".gitignore": "llm-dlc/loop-summaries/\n"})

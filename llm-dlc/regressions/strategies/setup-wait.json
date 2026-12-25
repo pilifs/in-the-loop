@@ -1,0 +1,40 @@
+{
+  "id": "setup-wait",
+  "behavior": "Which batch does a stopped setup still need?",
+  "paths": [
+    "factory/briefs/queue_keeping.py",
+    "factory/briefs/single_run.py",
+    "jobs/setup.py"
+  ],
+  "claims": [
+    {
+      "strategy": "replay",
+      "claim": "Follow the marker for this generation and leg through collection and a repeated look.",
+      "tests": [
+        "replay:setup-waits:made-up/own-batch"
+      ],
+      "rule": "factory/briefs/queue_keeping.py::marked_batch",
+      "origin": "synthetic",
+      "expected": "Count a pending collection once. Once committed, unrelated running jobs no longer hold the setup. A later leg or generation ignores that marker."
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "Each client identifies the locked workspace and waits for the setup's own jobs.",
+      "tests": [
+        "llm-dlc/tools/test_single_run.py::BriefNamed.test_a_setup_agent_on_any_client_marks_the_batch_it_waits_for"
+      ],
+      "reason": "A saved marker assumes the real client environment preserved the run's identity and the lock still belongs to this leg.",
+      "alternative": "replay:setup-waits:made-up/own-batch",
+      "shrink": "Replay the batch calculation. Keep child environment filtering, lock lifetime and the controller's wait and start calls."
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Follow a replacement job only in the current leg.",
+      "tests": [
+        "llm-dlc/tools/test_queue_keeping.py::KeepingTheQueue.test_setup_wait_settles_its_current_batch_and_leg_even_with_unrelated_jobs"
+      ],
+      "reason": "The single replay sequence omits a superseded row being replaced with a blocked job.",
+      "alternative": "replay:setup-waits:made-up/own-batch"
+    }
+  ]
+}

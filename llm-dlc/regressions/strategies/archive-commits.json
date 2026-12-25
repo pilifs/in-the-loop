@@ -1,0 +1,32 @@
+{
+  "id": "archive-commits",
+  "behavior": "What is left after a successful commit?",
+  "paths": [
+    "factory/landing/writer_commit.py",
+    "llm-dlc/tools/artifacts.py"
+  ],
+  "blocker": "The existing receipt has no list of owed seal effects. The temporary archive test checks both routes directly.",
+  "claims": [
+    {
+      "strategy": "extract for replay",
+      "claim": "Both commit routes owe a seal of the committing workspace's run records.",
+      "tests": [
+        "llm-dlc/tools/test_writer_unblock.py::WriterUnblock.test_a_commit_archives_the_run_records_of_its_workspace"
+      ],
+      "reason": "A successful commit says nothing about a subsequent store call.",
+      "alternative": "llm-dlc/tools/test_artifacts.py::Transcripts.test_a_workspaces_run_records_are_sealed_file_by_file_as_they_grow_and_a_tests_folder_is_not",
+      "extraction": "Describe the workspace and required seal as an effect of each successful route.",
+      "missing": "No joint observation of the route, workspace and owed effect before sealing."
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "Read the restricted archive after a writer commit and after a plain commit hook.",
+      "tests": [
+        "llm-dlc/tools/test_writer_unblock.py::WriterUnblock.test_a_commit_archives_the_run_records_of_its_workspace"
+      ],
+      "reason": "Only a local archive read shows both records, their access class and preservation of the first version.",
+      "alternative": "llm-dlc/tools/test_artifacts.py::Transcripts.test_a_workspaces_run_records_are_sealed_file_by_file_as_they_grow_and_a_tests_folder_is_not",
+      "shrink": "After extracting the owed effect, keep one local readback per route and monitor live drift independently."
+    }
+  ]
+}

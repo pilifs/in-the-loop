@@ -177,6 +177,7 @@ class CutOff(unittest.TestCase):
                 if other.poll() is None:
                     other.kill()
 
+    # guards: esc-e21f4734a61844df8f54c234d8faa9bb
     @cost("tool")
     def test_recovery_leaves_the_locks_of_other_processes_alone(self):
         def killed_before_git(writer, *args, **how):
@@ -401,6 +402,7 @@ class CutOff(unittest.TestCase):
                     if writer_fd is not None:
                         os.close(writer_fd)
 
+    # guards: esc-2c21deb4aef149f49880f2d4f1688c79
     @cost("tool")
     def test_a_landing_leaves_the_locks_of_other_attempts_alone(self):
         ended = [landing_record.ENDED + commit_writer.key(name) for name in ("living", "unreadable")]

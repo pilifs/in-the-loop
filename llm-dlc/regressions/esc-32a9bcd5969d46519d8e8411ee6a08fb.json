@@ -1,0 +1,59 @@
+{
+  "id": "esc-32a9bcd5969d46519d8e8411ee6a08fb",
+  "vf": "VF-151",
+  "date": "2026-12-24",
+  "stage": "use",
+  "classification": "escape",
+  "head": "unknown",
+  "originalRun": "unknown",
+  "detectingRun": "proof-01-arithmetic setup",
+  "fix": "a1149c48e5cd60b06058062c0ba74d17d3117135",
+  "component": "setup wait",
+  "paths": [
+    "factory/briefs/single_run.py",
+    "factory/briefs/queue_keeping.py",
+    "factory/clients/agent_client.py",
+    "jobs/setup.py"
+  ],
+  "strategy": "setup-wait",
+  "evidence": "verification/findings.md#vf-151",
+  "invariant": "A setup waits for its current batch and leg on every client.",
+  "symptom": "Antigravity left no wait marker. The watcher could wait on the whole queue or continue the setup too early.",
+  "cause": "client environment filtering",
+  "miss": "missing integration",
+  "whyMissed": "Earlier setups used a client that kept loop variables.",
+  "lesson": "Run each supported environment through the marker boundary before checking batch settlement.",
+  "sightings": [
+    {
+      "run": "proof-02-collections setup",
+      "evidence": "verification/findings.md#vf-151"
+    },
+    {
+      "run": "proof-03-stateful-io setup",
+      "evidence": "verification/findings.md#vf-151"
+    }
+  ],
+  "guards": [
+    {
+      "selector": "replays/setup-waits/made-up-own-batch.json",
+      "caseId": "made-up/own-batch",
+      "digest": "9176a78d56b77178da45452a5a7e8aea5af763cc646cef3dde229c3a4c26189e",
+      "demonstration": {
+        "kind": "reconstruction",
+        "digest": "9176a78d56b77178da45452a5a7e8aea5af763cc646cef3dde229c3a4c26189e",
+        "evidence": "llm-dlc/loops/itl-test-strategy-4-results.md#setup-waits"
+      },
+      "claim": "Only the current batch contributes to the wait.",
+      "control": "The same observation on a later leg or generation uses the queue."
+    },
+    {
+      "selector": "llm-dlc/tools/test_single_run.py::BriefNamed.test_a_setup_agent_on_any_client_marks_the_batch_it_waits_for",
+      "claim": "The workspace lock identifies the setup after client filtering.",
+      "control": "A finished leg and a domain agent cannot take over the marker."
+    }
+  ],
+  "gap": "A synthetic marker cannot establish that the real client left it.",
+  "owner": "Next Codex or Antigravity setup watcher",
+  "next": "Observe one naturally occurring wait with another brief still running.",
+  "settledBy": "The marker survives the setup leg, start refuses while jobs remain and jobs returns on settlement of that batch."
+}

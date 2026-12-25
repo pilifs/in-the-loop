@@ -2062,7 +2062,7 @@ def cmd_jobs(run: Run, timeout: float) -> int:
             came.append({k: v for k, v in thing.items() if k != "note"})
         status = queue_keeping.queue(run.root)
         batch = queue_keeping.setup_batch(run, status)
-        left = batch["left"] if batch else queue_keeping.left(status)
+        left = queue_keeping.left(status, batch=batch)
         flagged = [c for c in came if c.get("attention") or c["kind"] == "attention"]
         if batch and batch["held"]:
             report = {"kind": "jobs-held", "setupBatch": batch, "came": came,

@@ -65,8 +65,10 @@ def queue(root: Path) -> dict | None:
     return view and held_back.mark(root, view)
 
 
-def left(view: dict | None) -> int | None:
-    """How many jobs the queue still has work on here: None when it could not be read, which is not zero."""
+def left(view: dict | None, *, batch: dict | None = None) -> int | None:
+    """Count a setup's own batch when known. An unread queue stays unknown."""
+    if batch:
+        return batch["left"]
     return None if view is None else len(in_state({"jobs": [row for row in view["jobs"] if not row.get("heldBack")]}, *OUTSTANDING))
 
 
@@ -81,8 +83,13 @@ def setup_batch(run: Run, status: dict | None) -> dict | None:
         marker = json.loads(path.read_bytes())
     except (OSError, ValueError):
         return None
-    if (not isinstance(marker, dict) or str(marker.get("generation", 0)) != str(data.get("memberGeneration") or 0)
-            or marker.get("leg") != len(data.get("legs") or []) or not isinstance(marker.get("rows"), dict)
+    return marked_batch(marker, status, len(data.get("legs") or []), data.get("memberGeneration") or 0)
+
+
+def marked_batch(marker, status, leg, generation):
+    """The current leg's batch from one observation of the wait marker and queue."""
+    if (not isinstance(marker, dict) or str(marker.get("generation", 0)) != str(generation)
+            or marker.get("leg") != leg or not isinstance(marker.get("rows"), dict)
             or not marker["rows"] or not marker.get("batch")):
         return None
     document = {"batch": marker["batch"], "title": marker["batch"], "rows": {
@@ -96,7 +103,7 @@ def setup_batch(run: Run, status: dict | None) -> dict | None:
         if row["state"] == "finished" and not jobs[row["job"]].get("heldBack") or row["job"] in pending:
             row["awaitsCollect"] = True
     return {"held": view["allHeld"], "batch": marker["batch"], "leg": marker["leg"],
-            "generation": data.get("memberGeneration") or 0,
+            "generation": generation,
             "left": sum(row["state"] not in job_batch.SETTLED or "awaitsCollect" in row for row in rows),
             "jobs": [{"job": row["job"], "state": row["state"], "status": row["status"], "why": row.get("held") or row["why"],
                       **({"awaitsCollect": True} if "awaitsCollect" in row else {})} for row in rows]}

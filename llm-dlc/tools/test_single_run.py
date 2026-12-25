@@ -2157,6 +2157,7 @@ class BriefNamed(unittest.TestCase):
             self.assertEqual(code2, 0)
             self.assertIn("6 tool calls", out_buf2.getvalue())
 
+    # guards: esc-32a9bcd5969d46519d8e8411ee6a08fb
     def test_a_setup_agent_on_any_client_marks_the_batch_it_waits_for(self):
         """VF-151: the first setups on Antigravity waited for their jobs and left no mark, since the commands of a Codex or
         Antigravity agent don't get the loop's variables. The watcher then waited for the whole queue, or for nothing."""

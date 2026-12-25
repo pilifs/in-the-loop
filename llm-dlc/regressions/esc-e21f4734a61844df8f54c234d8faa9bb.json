@@ -1,0 +1,37 @@
+{
+  "id": "esc-e21f4734a61844df8f54c234d8faa9bb",
+  "vf": "VF-144",
+  "date": "2026-12-23",
+  "stage": "review",
+  "classification": "escape",
+  "head": "unknown",
+  "originalRun": "unknown",
+  "detectingRun": "unknown",
+  "fix": "41f78c9eea45c828d93046c1b8815694d8717aa0",
+  "component": "writer recovery",
+  "paths": [
+    "factory/landing/commit_writer.py"
+  ],
+  "strategy": "writer-locks",
+  "evidence": "verification/findings.md#vf-144",
+  "invariant": "Recovery removes only locks owned by the interrupted writer step.",
+  "miss": "missing scenario",
+  "owner": "Writer recovery maintainer",
+  "related": [
+    "esc-2c21deb4aef149f49880f2d4f1688c79"
+  ],
+  "symptom": "Recovery could remove an older lock that a living Git process still held.",
+  "cause": "age mistaken for ownership",
+  "whyMissed": "Interruptions exercised the writer's own locks without a second process preparing a ref.",
+  "lesson": "Compare the saved lock identity and intended value before removing a candidate.",
+  "guards": [
+    {
+      "selector": "llm-dlc/tools/test_writer_recovery.py::CutOff.test_recovery_leaves_the_locks_of_other_processes_alone",
+      "claim": "A second Git process retains its pre-existing or different-value lock.",
+      "control": "The interrupted step's own empty journal lock can be removed."
+    }
+  ],
+  "gap": "An identical value or empty lock created after the saved step cannot prove ownership.",
+  "next": "Keep the writer lock mandatory for writer refs and test a same-value race.",
+  "settledBy": "Recovery can distinguish the creating step or refuses ambiguous ownership."
+}

@@ -1,0 +1,141 @@
+{
+ "id": "made-up/own-batch",
+ "why": "VF-151. Count only the marked job until its collection is committed. Repeated looks after settlement ignore an unrelated job. A new leg or generation cannot inherit the old marker.",
+ "input": {
+  "marker": {
+   "batch": "setup",
+   "generation": 2,
+   "leg": 1,
+   "rows": {
+    "pin": "own"
+   }
+  },
+  "looks": [
+   {
+    "status": {
+     "jobs": [
+      {
+       "id": "own",
+       "state": "running"
+      },
+      {
+       "id": "other",
+       "state": "running"
+      }
+     ]
+    },
+    "leg": 1,
+    "generation": 2
+   },
+   {
+    "status": {
+     "jobs": [
+      {
+       "id": "own",
+       "state": "collected"
+      },
+      {
+       "id": "other",
+       "state": "running"
+      }
+     ],
+     "collectedNotCommitted": [
+      "own"
+     ]
+    },
+    "leg": 1,
+    "generation": 2
+   },
+   {
+    "status": {
+     "jobs": [
+      {
+       "id": "own",
+       "state": "collected"
+      },
+      {
+       "id": "other",
+       "state": "running"
+      }
+     ]
+    },
+    "leg": 1,
+    "generation": 2
+   },
+   {
+    "status": {
+     "jobs": [
+      {
+       "id": "own",
+       "state": "collected"
+      },
+      {
+       "id": "other",
+       "state": "running"
+      }
+     ]
+    },
+    "leg": 1,
+    "generation": 2
+   },
+   {
+    "status": {
+     "jobs": [
+      {
+       "id": "own",
+       "state": "collected"
+      },
+      {
+       "id": "other",
+       "state": "running"
+      }
+     ]
+    },
+    "leg": 2,
+    "generation": 2
+   },
+   {
+    "status": {
+     "jobs": [
+      {
+       "id": "own",
+       "state": "collected"
+      },
+      {
+       "id": "other",
+       "state": "running"
+      }
+     ]
+    },
+    "leg": 1,
+    "generation": 3
+   }
+  ]
+ },
+ "answer": [
+  [
+   "setup",
+   1
+  ],
+  [
+   "setup",
+   1
+  ],
+  [
+   "setup",
+   0
+  ],
+  [
+   "setup",
+   0
+  ],
+  [
+   null,
+   1
+  ],
+  [
+   null,
+   1
+  ]
+ ]
+}

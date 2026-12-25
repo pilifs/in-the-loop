@@ -1,0 +1,38 @@
+{
+  "id": "esc-2c21deb4aef149f49880f2d4f1688c79",
+  "vf": "VF-144",
+  "date": "2026-12-23",
+  "stage": "review",
+  "classification": "escape",
+  "head": "unknown",
+  "originalRun": "unknown",
+  "detectingRun": "unknown",
+  "fix": "3508e333211aed797246bca8f9eb4d6a5e9203c2",
+  "component": "writer recovery",
+  "paths": [
+    "factory/landing/commit_writer.py",
+    "factory/landing/landing_record.py"
+  ],
+  "strategy": "writer-locks",
+  "evidence": "verification/findings.md#vf-144",
+  "invariant": "Recovery removes only locks owned by the interrupted writer step.",
+  "miss": "missing scenario",
+  "owner": "Writer recovery maintainer",
+  "related": [
+    "esc-e21f4734a61844df8f54c234d8faa9bb"
+  ],
+  "symptom": "A sweep under ended/ touched another attempt's live lock and could let an unreadable file block every landing.",
+  "cause": "unbounded recovery scope",
+  "whyMissed": "The usual interruption fixtures had no unrelated attempts beside the selected one.",
+  "lesson": "Derive the set of refs from the interrupted step before looking at any lock.",
+  "guards": [
+    {
+      "selector": "llm-dlc/tools/test_writer_recovery.py::CutOff.test_a_landing_leaves_the_locks_of_other_attempts_alone",
+      "claim": "Recovery and maintenance ignore another attempt's live and unreadable locks.",
+      "control": "A later landing succeeds and both unrelated files survive."
+    }
+  ],
+  "gap": "A list of paths alone cannot establish ownership of an identical lock on the same path.",
+  "next": "Keep cleanup restricted to refs named in the interrupted step.",
+  "settledBy": "A foreign unreadable path cannot block recovery and a foreign live lock is untouched."
+}
