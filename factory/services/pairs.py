@@ -209,8 +209,8 @@ class Pairs:
             if answer not in ("withdrawn", "superseded", "defer"):
                 raise Problem(f"{recipient} already answered this with {answer}. If something changed, say what")
             identity = key(["defer" if answer == "defer" else "again", identity])
-        if self.work.show(identity):
-            return identity, data["earliest"], True
+        if sent := self.work.show(identity):  # After a deferral it arrives later than this sender asked.
+            return identity, sent["event"]["data"]["earliest"], True
         topic_key = slot(data)
         previous, generation = self.work.value(topic_key)
         request = "send-" + identity
@@ -318,6 +318,13 @@ class Pairs:
         if offered["member"] != me.id:
             raise Problem("only the recipient can decide")
         data = seats.event(self.work, identity, "PairAdvice")["data"]
+        following = later = None
+        if decision == "defer":
+            if not reason or until not in ("handoff", "stop") or POINTS[until] < POINTS[data["earliest"]]:
+                raise Problem("defer needs --reason FILE and --until handoff or stop, respecting the original boundary")
+            following, later = key(["defer", identity]), dict(data, earliest=until)
+        elif until:
+            raise Problem("--until is for deferrals")
         facts = {k: data[k] for k in ("sender", "recipient", "topic")}
         facts.update(advice=identity, decision=decision)
         if revision:
@@ -326,24 +333,20 @@ class Pairs:
             facts.update(self.notes.keep(reason, "reason"))
         done = "decision-" + identity
         if old := self.work.show(done):
-            if old["event"]["data"] == facts:
-                return
-            raise Problem("already decided or replaced")
+            if old["event"]["data"] != facts:
+                raise Problem("already decided or replaced")
+            # The decision doesn't hold the new boundary. Only the item that followed it does.
+            if following and seats.event(self.work, following, "PairAdvice")["data"] != later:
+                raise Problem("already deferred to another boundary, which stays as it was")
+            return
         current, generation = self.work.value(slot(data))
         if current != identity:
             raise Problem("this advice has changed")
         request = key(["consider", facts, until])
         changes = [*guards, self.record("PairDecision", done, facts, [offer]),
                    *self.finish(offer, "inbox", request, done, me.id)]
-        following = None
-        if decision == "defer":
-            if not reason or until not in ("handoff", "stop") or POINTS[until] < POINTS[data["earliest"]]:
-                raise Problem("defer needs --reason FILE and --until handoff or stop, respecting the original boundary")
-            following = key(["defer", identity])
-            changes.append(self.record("PairAdvice", following, dict(data, earliest=until), [done],
-                                       address("held", me.id)))
-        elif until:
-            raise Problem("--until is for deferrals")
+        if following:
+            changes.append(self.record("PairAdvice", following, later, [done], address("held", me.id)))
         self.work.apply(*changes, itl.put(slot(data), following, generation), id=request)
 
     def board(self, name=None):

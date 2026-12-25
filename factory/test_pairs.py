@@ -100,6 +100,35 @@ class Policy(unittest.TestCase):
         self.assertTrue(answer.whole)
         self.assertIn("line 39", answer.lines[-1])
 
+    def test_a_repeat_keeps_the_boundary_of_a_deferral(self):
+        """`journal` holds a note for a checkpoint that its recipient deferred to "stop". A repeat confirms that or fails."""
+        def event(kind, **data):
+            return {"event": {"kind": kind, "data": data}}
+
+        you, me = (seats.Member(id_, dict(role=role, team="t", round="r"), {}) for id_, role in (("you", "reviewer"), ("me", "worker")))
+        note = dict(sender="you", recipient="me", topic="scope", earliest="checkpoint", note="text", digest="d")
+        first = pairs.key(["advice", note])
+        after = pairs.key(["defer", first])
+        journal = {first: event("PairAdvice", **note), "offer-" + first: event("PairOffer", member="me"),
+                   "decision-" + first: event("PairDecision", sender="you", recipient="me", topic="scope", advice=first,
+                                              decision="defer", reason="why", digest="d"),
+                   after: event("PairAdvice", **dict(note, earliest="stop"))}
+        room = pairs.Pairs.__new__(pairs.Pairs)
+        room.work = Mock(show=journal.get, **{"apply.side_effect": AssertionError("a repeat writes nothing")})
+        room.notes = SimpleNamespace(keep=lambda text, field: {field: text, "digest": "d"})
+        with patch.object(room, "current", return_value=(you, [])), patch.object(seats, "member", return_value=me):
+            self.assertEqual(room.leave("ME", "scope", "text"), (after, "stop", True))
+        self.enterContext(patch.object(room, "current", return_value=(me, [])))
+        right = dict(decision="defer", reason="why", until="stop")
+        room.decide(first, **right)
+        for wrong in (dict(until="handoff"), dict(until=None), dict(until="checkpoint"), dict(until="soon"), dict(reason=None),
+                      dict(reason="other"), dict(revision="a" * 40), dict(decision="adopt"), dict(decision="adopt", until=None)):
+            with self.subTest(wrong), self.assertRaises(Problem):
+                room.decide(first, **right | wrong)
+        del journal[after]
+        with self.assertRaises(Problem):
+            room.decide(first, **right)
+
     def test_edits_after_an_interruption_do_not_strand_the_workspace(self):
         room = SimpleNamespace(root=ROOT, work=unittest.mock.Mock(), record=unittest.mock.Mock())
         seat = seats.Member("agent", {"seat": "LAB"}, {})
