@@ -7,19 +7,30 @@ from contextlib import suppress
 import os
 from pathlib import Path
 import signal
+import subprocess
 import time
 
 
 def ends_with(test, process):
     """PROCESS, killed and reaped when TEST ends, however it ends. With start_new_session=True so is whatever it started."""
-    test.addCleanup(end, process)
+    test.addCleanup(end, process, os.getpgid(process.pid) == process.pid)
     return process
 
 
-def end(process):
+def end(process, group):
     with process, suppress(ProcessLookupError):
-        process.kill()
-        os.killpg(process.pid, signal.SIGKILL)
+        if group:  # a number of its own, and not the group of the test
+            os.killpg(process.pid, signal.SIGKILL)
+        else:
+            process.kill()
+
+
+def running(process):
+    """What runs in the session of PROCESS, which was started with start_new_session=True: its number and those of its children."""
+    found = subprocess.run(["pgrep", "-s", str(process.pid)], capture_output=True, text=True, timeout=30)
+    if found.returncode > 1:  # 1 says that there's none
+        raise AssertionError(f"pgrep failed: {found.stderr}")
+    return [int(number) for number in found.stdout.split()]
 
 
 def until(ready, *processes, seconds=30):

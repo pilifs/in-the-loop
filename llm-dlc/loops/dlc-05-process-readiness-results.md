@@ -10,19 +10,20 @@ On 25 December 2026 all three delays from the task were still there at `5371bed2
 
 **The last look of the third test could never fail.** It searched the running commands for the stand-in's state folder, which only
 the environment names. I made the client end with the right words and leave its child alive. The old test passed, the new one
-fails. It searches for the test's own folder and first checks that it finds the turn and its client.
+fails. It asks for everything that runs in the turn's own session, and first checks that this finds the turn and its client.
 
 A process has no command line for about a millisecond while `exec` replaces it, so `pgrep -f` could miss the target of the
 first test. In 457 attempts it never did.
 
-[`child_processes.py`](../../lib/tools/child_processes.py) holds the two parts that the tests share. `ends_with` ends
-a process with its test, also after a failed setup, and with it whatever it started. `until` waits for a sign of readiness.
-It fails at once if the process ends without one, and after 30 seconds at the latest.
+[`child_processes.py`](../../lib/tools/child_processes.py) holds what the tests share. `ends_with` ends a process with
+its test, also after a failed setup, and with it whatever it started in a group of its own. `until` waits for a sign of
+readiness. It fails at once if the process ends without one, and after 30 seconds at the latest. `running` tells what is left
+of a process and its children.
 
 ## Checks
 
 [The helper's tests](../../lib/tools/test_child_processes.py) hold a process behind a gate, let one exit without a sign and let
-one never get ready. Nothing of them stays behind. Twelve deliberate faults in the commands, the stand-ins and the helper all
+one never get ready. Nothing of them stays behind. Sixteen deliberate faults in the commands, the stand-ins and the helper all
 fail a test.
 
 One run of each test on the same machine, for context only:

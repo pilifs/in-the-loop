@@ -28,7 +28,7 @@ from factory.clients import codex_standin  # noqa: E402
 
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
-from child_processes import ends_with, until  # noqa: E402
+from child_processes import ends_with, running, until  # noqa: E402
 
 STANDIN = Path(codex_standin.__file__)
 
@@ -990,12 +990,12 @@ print(json.dumps(dict(added=[])))
                 cwd=self.cwd, env={**self.env, "CODEX_STANDIN_MODES": "hang"}, stdout=out, start_new_session=True))
         until(lambda: said.read_text().endswith("\n"), p)
         self.assertEqual(json.loads(said.read_text().splitlines()[0])["subtype"], "init")  # the thread is started and bound
-        alive = lambda: subprocess.run(["pgrep", "-f", str(self.base)], capture_output=True, text=True).stdout.split()
-        self.assertEqual(len(alive()), 2, "the turn and its client")
+        alive = running(p)
+        self.assertEqual((p.pid in alive, len(alive)), (True, 2), "the turn and its client")
         p.send_signal(signal.SIGTERM)
         self.assertEqual(p.wait(timeout=30), 128 + signal.SIGTERM)
         self.assertEqual(json.loads(said.read_text().splitlines()[-1])["subtype"], "error_cancelled")
-        self.assertEqual(alive(), [], "the turn waits for its client's end")
+        self.assertEqual(running(p), [], "the turn waits for its client's end")
         self.assertIsNotNone(self.binding())
 
     @cost("tool")

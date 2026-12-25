@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2026-12-25T17:24:38.861Z",
-  "duration_seconds": 333895,
+  "ended": "2026-12-25T17:28:25.740Z",
+  "duration_seconds": 334122,
   "stats": {
     "turns": 113,
-    "api_calls": 2950,
-    "tool_calls": 4707,
+    "api_calls": 2955,
+    "tool_calls": 4713,
     "tool_errors": 65,
     "compactions": 41,
     "peak_context_tokens": 566434,
     "usage": {
-      "input_tokens": 6094,
-      "output_tokens": 6842320,
-      "cache_read_input_tokens": 1003707905,
-      "cache_creation_input_tokens": 20957875
+      "input_tokens": 6104,
+      "output_tokens": 6854028,
+      "cache_read_input_tokens": 1005799717,
+      "cache_creation_input_tokens": 20976236
     }
   },
   "tools": {
-    "Bash": 4555,
+    "Bash": 4561,
     "Write": 37,
     "Read": 31,
     "ToolSearch": 22,
@@ -656,24 +656,24 @@
     {
       "index": 41,
       "started": "2026-12-25T16:50:52.456Z",
-      "ended": "2026-12-25T17:24:38.861Z",
+      "ended": "2026-12-25T17:28:25.740Z",
       "turns": 3,
-      "api_calls": 67,
+      "api_calls": 72,
       "usage": {
-        "input_tokens": 134,
-        "output_tokens": 161593,
-        "cache_read_input_tokens": 16743941,
-        "cache_creation_input_tokens": 390717
+        "input_tokens": 144,
+        "output_tokens": 173301,
+        "cache_read_input_tokens": 18835753,
+        "cache_creation_input_tokens": 409078
       },
-      "peak_context_tokens": 412268
+      "peak_context_tokens": 430629
     }
   ],
   "log": {
-    "sha256": "93512032f159c149dd096222fae1ce2a1f55b7e09602e9caa9799421869fe5d7",
-    "bytes": 43869043,
-    "lines": 36403,
+    "sha256": "7ff8ad49a691e5bfd4cf5fd450a0bd431cfad2895e1b6b7cad0f3b135a09d3f7",
+    "bytes": 43920924,
+    "lines": 36452,
     "gzip_bytes": null,
-    "cutId": "efcb96b7fd3e7b96c6a60e4a26213281b649f74afb89a58a79a979d3026265d6",
+    "cutId": "93d72b5270ed47a5eb2a332fff334354d5d6760a0b8664a078bb210dd8809eb9",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -2600,6 +2600,14 @@
       "summary": "Judge an answer at the deadline by when it was checked",
       "body": "The loop's new look after the deadline took a direct answer that had come milliseconds too late. The answer was called late and wasn't recorded, and the loop still followed it. An answer's file now carries the moment of its check as its modification time. The loop's look and the watch over compactions take only what was checked in time, even if it is published after the deadline.\n\nconductor.py decide read the question twice, once to see whether a stop has to reach the agent and once to answer it. A leg that started between the two could still receive the old answer. cmd_decide now selects the question once and makes that check itself, so no caller can record such a stop without passing it on.\n\nThe tests with two callers now fail after five seconds if a lock is never given back or the other caller doesn't come.\n\nBoth cases were found and reproduced by the reviewer. Seventeen deliberate faults each fail a test, and 146 rounds of real processes that answer around a short deadline went as they should. For the series, 1,830 quick tests and 192 replays pass. Of the tests above 0.2 seconds only the end-to-end test of a stop at a compaction ran, by name. This commit belongs with \"Let every accepted answer to a run's question count\".\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "93512032f159c149dd096222fae1ce2a1f55b7e09602e9caa9799421869fe5d7"
+    },
+    {
+      "change_id": "yynvurmsmpoukumtlrzkvorkznxtwnut",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Look for a turn's survivors by its session, not by a name",
+      "body": "The test of a stopped turn searched the command lines for its temporary folder. A folder with special characters in its path made that search find nothing. It now asks for everything in the session that the turn was started in, which also catches a child that doesn't name the folder.\n\nThe helper's cleanup sent a group signal to every process, even to one that had no group of its own. It now signals a group only if the process was started with one. A search that fails no longer counts as nothing left.\n\nBoth were found by the reviewer. The stopped turn passes in a folder with brackets and a plus sign in its name. Sixteen deliberate faults each fail a test. This commit belongs with \"Let three process tests wait for a sign instead of a fixed time\".\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "7ff8ad49a691e5bfd4cf5fd450a0bd431cfad2895e1b6b7cad0f3b135a09d3f7"
     }
   ],
   "logs": {
@@ -3995,6 +4003,15 @@
       "lines": 36403,
       "gzip_bytes": null,
       "cutId": "efcb96b7fd3e7b96c6a60e4a26213281b649f74afb89a58a79a979d3026265d6",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "7ff8ad49a691e5bfd4cf5fd450a0bd431cfad2895e1b6b7cad0f3b135a09d3f7": {
+      "url": null,
+      "bytes": 43920924,
+      "lines": 36452,
+      "gzip_bytes": null,
+      "cutId": "93d72b5270ed47a5eb2a332fff334354d5d6760a0b8664a078bb210dd8809eb9",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }
