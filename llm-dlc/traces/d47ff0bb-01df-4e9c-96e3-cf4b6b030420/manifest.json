@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:55:45.394Z",
-  "ended": "2026-12-25T01:20:38.651Z",
-  "duration_seconds": 149093,
+  "ended": "2026-12-25T01:26:11.852Z",
+  "duration_seconds": 149426,
   "stats": {
-    "turns": 36,
-    "api_calls": 1077,
-    "tool_calls": 1531,
+    "turns": 37,
+    "api_calls": 1084,
+    "tool_calls": 1539,
     "tool_errors": 15,
     "compactions": 11,
     "peak_context_tokens": 566512,
     "usage": {
-      "input_tokens": 2248,
-      "output_tokens": 1994865,
-      "cache_read_input_tokens": 369933414,
-      "cache_creation_input_tokens": 5914927
+      "input_tokens": 2264,
+      "output_tokens": 2003328,
+      "cache_read_input_tokens": 373358106,
+      "cache_creation_input_tokens": 5929756
     }
   },
   "tools": {
-    "Bash": 1460,
+    "Bash": 1468,
     "SendMessage": 17,
     "Agent": 14,
     "Write": 12,
@@ -211,24 +211,24 @@
     {
       "index": 11,
       "started": "2026-12-25T00:51:20.544Z",
-      "ended": "2026-12-25T01:20:38.651Z",
-      "turns": 3,
-      "api_calls": 50,
+      "ended": "2026-12-25T01:26:11.852Z",
+      "turns": 4,
+      "api_calls": 57,
       "usage": {
-        "input_tokens": 102,
-        "output_tokens": 137308,
-        "cache_read_input_tokens": 16087357,
-        "cache_creation_input_tokens": 461744
+        "input_tokens": 118,
+        "output_tokens": 145771,
+        "cache_read_input_tokens": 19512049,
+        "cache_creation_input_tokens": 476573
       },
-      "peak_context_tokens": 483295
+      "peak_context_tokens": 498124
     }
   ],
   "log": {
-    "sha256": "58b8e7dd4081e561d6e55b176e02e8eae58545154e90a51121ff5977380ba728",
-    "bytes": 14532033,
-    "lines": 11996,
+    "sha256": "72315f0aac4932620ae1b866b6daa4e5f743dc8177d9b719c3072a1eb073e3e3",
+    "bytes": 14583149,
+    "lines": 12055,
     "gzip_bytes": null,
-    "cutId": "8ad8797ce3294db56ea38c3a06bbf3c451f6953f2f8c7cd767bb02185332f061",
+    "cutId": "12082051a2408ec18e801f132b28d65a0040d24d23440d22aa3c834bc33a57ec",
     "generation": 1,
     "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420"
   },
@@ -1320,6 +1320,14 @@
       "summary": "Hold the queue in the same save that ends the last brief",
       "body": "Five points of in-r's review. The planned hold took effect one save after the last brief was done. In between, the early setup of the next brief had its permit back, and an interruption would have left it there. The save that ends the brief now holds the queue as well. A plan that older code left due holds all the same.\n\npreparation --revoke-held also clears a setup that is blocked, so a retry does not bring its permit back. status and factory queue list show a hold by hand and the plan beside it, and say what each resume ends. A brief beside the hold that is still in its setup lands that setup, and its domain run waits. The status and the guides had promised more.\n\nThe maintenance service keeps a finished recording's failure before it looks for new code, with the time at which the recording ended.\n\nQuick tests: 166 of 166 files, 168 saved cases agree. Each point has a test. The code of the running briefs still reads and keeps the queue file. The slower tests have not run, but for the end to end test of the hold.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "58b8e7dd4081e561d6e55b176e02e8eae58545154e90a51121ff5977380ba728"
+    },
+    {
+      "change_id": "ykuutoqlqovxmmqkpwostqwnszkqqyok",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Don't advise a restart that the hold refuses",
+      "body": "in-r's last review point on aa6b4d0fba57. When a moved-back brief with an interrupted run had the turn during a hold, next still said to continue that run, and the writer then refused the start. It now says that the run waits, and for what. The place of an error is taken only from files inside this checkout, not from a neighbouring one whose name begins the same.\n\nQuick tests: 175 of 175 files, 168 saved cases agree. The slower tests have not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "72315f0aac4932620ae1b866b6daa4e5f743dc8177d9b719c3072a1eb073e3e3"
     }
   ],
   "logs": {
@@ -2193,6 +2201,15 @@
       "lines": 11996,
       "gzip_bytes": null,
       "cutId": "8ad8797ce3294db56ea38c3a06bbf3c451f6953f2f8c7cd767bb02185332f061",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "72315f0aac4932620ae1b866b6daa4e5f743dc8177d9b719c3072a1eb073e3e3": {
+      "url": null,
+      "bytes": 14583149,
+      "lines": 12055,
+      "gzip_bytes": null,
+      "cutId": "12082051a2408ec18e801f132b28d65a0040d24d23440d22aa3c834bc33a57ec",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     }

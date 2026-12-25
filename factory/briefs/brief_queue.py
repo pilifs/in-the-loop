@@ -2277,8 +2277,10 @@ def next_steps(root: Path, finished: bool | str, carried: dict | None = None, ho
             name, out = entry["name"], {}
             spoken = name if finished else spoken
             if interrupted := taken_up(root, entry):
+                why = planned_hold.stops(data, entry, "domain")
                 outcomes.append({"brief": name, "stopped": interrupted,
-                                 "next": f"continue the interrupted run with `single_run.py start {interrupted}`"})
+                                 "next": f"{why}. The interrupted run {interrupted} is continued after `brief_queue.py resume`" if why else
+                                         f"continue the interrupted run with `single_run.py start {interrupted}`"})
                 finished = False
                 continue
             s = effective(data, entry)

@@ -1,7 +1,8 @@
 """An error that is an answer, and what can be shown of any other one."""
+import os
 from pathlib import Path
 
-OURS = str(Path(__file__).resolve().parents[2])
+OURS = str(Path(__file__).resolve().parents[2]) + os.sep
 
 
 class Problem(Exception):
