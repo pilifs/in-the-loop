@@ -169,7 +169,7 @@ def provisional(folder, trace):
 
 
 def admit_first(stage, store, path, record):
-    """The public intent and provisional copy are the same file until the store moves."""
+    """Keep both proof links through the move. Remove them before authorizing delivery."""
     intent = stage / ".intent"
     persist(intent, record)
     try:
@@ -190,18 +190,27 @@ def admit_first(stage, store, path, record):
 
 
 def undo_preflight(folder, trace, guard, record):
-    """Recover only before the rename. A missing store alone proves nothing about delivery."""
+    """Both original links prove that permission to send was never issued."""
     if (record.get("status") != "pending" or record.get("operation") != "prompt"
-            or record.get("attempts") != 1 or os.path.lexists(folder / trace)):
+            or record.get("attempts") != 1):
         return False
     path = folder.parent / (trace + ".json")
-    for stage in folder.glob(f".launch-{trace}-*"):
+    store = folder / trace
+    # A permanent store takes precedence. A stale sibling cannot release it.
+    candidates = (store,) if os.path.lexists(store) else folder.glob(f".launch-{trace}-*")
+    for stage in candidates:
         intent = stage / ".intent"
         if (stage.is_symlink() or not stage.is_dir() or intent.is_symlink() or not intent.is_file()
                 or not (stage / ".owner").is_file()):
             continue
         if (os.path.samestat((stage / ".owner").lstat(), os.fstat(guard.fileno()))
                 and os.path.samestat(intent.lstat(), path.lstat())):
+            if stage == store:
+                # Restore the provisional layout first. A second interruption
+                # can then use the same proof or the ordinary staging cleanup.
+                stage = folder / f".launch-{trace}-{uuid.uuid4().hex}"
+                os.rename(store, stage)
+                sync_directory(folder)
             path.unlink()
             sync_directory(path.parent)
             shutil.rmtree(stage)

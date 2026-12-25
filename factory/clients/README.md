@@ -160,13 +160,13 @@ for a turn or a compaction without launching a client. `recovered` is true
 only on the call that repaired the binding. A conflicting receipt or an older
 pending attempt without evidence stays blocked.
 
-On a first launch, the public intent starts as a hard link to a file in
-the provisional store. The client cannot receive permission to send until
-that store has moved. If the process dies before the move, `reconcile` can
-return `unstarted` and clear that intent. The next matching launch can do
-the same check. This requires both the matching lock marker and the exact
-linked intent in the original provisional folder. Losing a store or a
-response on its own never permits a second delivery.
+On a first launch, two hard links connect the provisional folder to the
+session lock and the public intent. They move with the folder. The worker
+removes both links before giving the client permission to send. If the
+process dies on either side of the move with both original links intact,
+`reconcile` can return `unstarted` and clear the intent. The next matching
+launch can make the same check. Once the store has moved, only the links
+in that store count. Missing or copied markers cannot authorize a retry.
 
 ### Checks with the pinned releases
 

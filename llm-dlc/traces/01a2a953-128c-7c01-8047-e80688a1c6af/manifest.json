@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T18:33:55.359Z",
-  "ended": "2026-12-25T01:15:52.943Z",
-  "duration_seconds": 24118,
+  "ended": "2026-12-25T01:58:00.391Z",
+  "duration_seconds": 26645,
   "stats": {
-    "turns": 12,
-    "api_calls": 700,
-    "tool_calls": 1322,
-    "tool_errors": 32,
+    "turns": 14,
+    "api_calls": 727,
+    "tool_calls": 1371,
+    "tool_errors": 33,
     "compactions": 1,
     "peak_context_tokens": 550633,
     "usage": {
-      "input_tokens": 1132314,
-      "output_tokens": 279082,
-      "cache_read_input_tokens": 185109686,
+      "input_tokens": 1163656,
+      "output_tokens": 288080,
+      "cache_read_input_tokens": 194403404,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 686,
-    "Bash": 566,
-    "apply_patch": 68,
+    "exec": 711,
+    "Bash": 587,
+    "apply_patch": 71,
     "request_user_input_async": 1,
     "send_message_to_user_async": 1
   },
@@ -81,24 +81,24 @@
     {
       "index": 1,
       "started": "2026-12-24T22:01:07.025Z",
-      "ended": "2026-12-25T01:15:52.943Z",
-      "turns": 3,
-      "api_calls": 208,
+      "ended": "2026-12-25T01:58:00.391Z",
+      "turns": 5,
+      "api_calls": 235,
       "usage": {
-        "input_tokens": 326193,
-        "output_tokens": 102492,
-        "cache_read_input_tokens": 40224088,
+        "input_tokens": 357535,
+        "output_tokens": 111490,
+        "cache_read_input_tokens": 49517806,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 330085
+      "peak_context_tokens": 361110
     }
   ],
   "log": {
-    "sha256": "4db9483084dd7299b580cee1142cacdb0a8d34591a07492ba5fc8658a97d179a",
-    "bytes": 8746382,
-    "lines": 5843,
+    "sha256": "f29bf00e7fc00f58814d6fb86e4602fd9fafad131b60b27d40ef24a2a2bac757",
+    "bytes": 9191362,
+    "lines": 6070,
     "gzip_bytes": null,
-    "cutId": "5a916253f8bd9a92f010b5e8ed0240f88b248a7b4266c7b2a9a644d22da19ec1",
+    "cutId": "40402863413f814727b1aa8d316e3333663c14fa27a87f5682bbee2fa011dc9f",
     "generation": 1,
     "stream": "01a2a953-128c-7c01-8047-e80688a1c6af"
   },
@@ -287,6 +287,14 @@
       "summary": "Recover an unissued first turn before its private store moves",
       "body": "Link the host intent to the provisional store before the atomic rename. An interrupted launch can prove the client never received authorization by matching both the reservation and the session lock in that provisional folder. Release only that exact intent. Keep ambiguous attempts blocked.\n\nExercise the interrupted state, a failed rename and a copied reservation. The combined changed run passed 1,444 quick tests and 163 replays. Guide links and inventory lint passed. The slow lifecycle tests now check numbered transcript replay but were not run. Stock clients were not run.",
       "log_sha256": "4db9483084dd7299b580cee1142cacdb0a8d34591a07492ba5fc8658a97d179a"
+    },
+    {
+      "change_id": "pxnwmtwppxnmmmwtwmzwntvmtnxkuvtr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Recover unissued first turns immediately after the store move",
+      "body": "Check both original hard links under the session lock in the moved store. Move a proven unissued store back to staging before clearing its reservation, so recovery can itself be interrupted. Ignore stale siblings and leave missing or copied markers blocked.\n\nThe new reconciliation and retry tests reproduced the fault before the change. The changed run passed 1,384 quick tests and 163 replays. Guide links and inventory lint passed. Slow tests and stock clients were left out.",
+      "log_sha256": "f29bf00e7fc00f58814d6fb86e4602fd9fafad131b60b27d40ef24a2a2bac757"
     }
   ],
   "logs": {
@@ -458,6 +466,15 @@
       "lines": 5843,
       "gzip_bytes": null,
       "cutId": "5a916253f8bd9a92f010b5e8ed0240f88b248a7b4266c7b2a9a644d22da19ec1",
+      "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
+      "generation": 1
+    },
+    "f29bf00e7fc00f58814d6fb86e4602fd9fafad131b60b27d40ef24a2a2bac757": {
+      "url": null,
+      "bytes": 9191362,
+      "lines": 6070,
+      "gzip_bytes": null,
+      "cutId": "40402863413f814727b1aa8d316e3333663c14fa27a87f5682bbee2fa011dc9f",
       "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
       "generation": 1
     }

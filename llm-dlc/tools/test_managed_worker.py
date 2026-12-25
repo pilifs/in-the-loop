@@ -264,6 +264,86 @@ class Managed(unittest.TestCase):
             self.assertFalse(worker.undo_preflight(folder, self.sid, guard, record))
             self.assertTrue(path.exists() and stage.exists())
 
+    def interrupt_first_move(self):
+        folder = self.state / "offline"
+        folder.mkdir(parents=True, exist_ok=True)
+        path = self.state / (self.sid + ".json")
+        store = folder / self.sid
+        record = dict(schema=worker.SCHEMA, session=self.sid, folder=str(self.cwd), status="pending",
+                      attempts=1, operation="prompt", attemptId=str(uuid.uuid4()), thread=str(uuid.uuid4()),
+                      instructionsSha256=sha256(self.doc.read_bytes()), build=worker.build_of("opencode", None),
+                      **worker.plan("opencode", worker.MODEL, "low"))
+
+        def stop_after_move(directory):
+            if directory == folder and store.is_dir():
+                raise KeyboardInterrupt
+
+        with (worker.claimed(folder, self.sid), worker.provisional(folder, self.sid) as scratch,
+              patch.object(worker, "sync_directory", side_effect=stop_after_move), self.assertRaises(KeyboardInterrupt)):
+            worker.admit_first(Path(scratch), store, path, record)
+        self.assertTrue((store / ".intent").samefile(path))
+        self.assertTrue((store / ".owner").samefile(folder / (self.sid + ".lock")))
+        return path, store
+
+    def test_moved_first_store_can_be_reconciled_without_starting_a_client(self):
+        path, store = self.interrupt_first_move()
+        with patch.object(worker, "exchange") as launch:
+            with self.assertRaises(Problem):
+                worker.reconcile("pi", self.sid, self.cwd, self.state, adapter.now)
+            self.assertTrue(store.exists() and path.exists())
+            result = worker.reconcile("opencode", self.sid, self.cwd, self.state, adapter.now)
+            self.assertEqual(result["status"], "unstarted")
+            self.assertFalse(store.exists() or path.exists())
+            self.assertEqual(list(store.parent.glob(".launch-*")), [])
+            launch.assert_not_called()
+
+    def test_moved_store_needs_both_original_links(self):
+        for marker in (".intent", ".owner"):
+            for copied in (False, True):
+                self.sid = str(uuid.uuid4())
+                path, store = self.interrupt_first_move()
+                target = store / marker
+                data = target.read_bytes()
+                target.unlink()
+                if copied:
+                    target.write_bytes(data)
+                with self.assertRaises(Problem):
+                    worker.reconcile("opencode", self.sid, self.cwd, self.state, adapter.now)
+                self.assertTrue(store.is_dir() and path.is_file())
+
+    def test_matching_launch_recovers_a_moved_store_before_trying_again(self):
+        path, store = self.interrupt_first_move()
+        command = ["run", "--client", "opencode", "--session", self.sid, "--cwd", str(self.cwd), *self.plan]
+        with (patch.dict(os.environ, self.env, clear=True), redirect_stdout(StringIO()),
+              patch.object(worker.shutil, "which", return_value="bwrap"),
+              patch.object(worker, "exchange", side_effect=OSError) as launch):
+            self.assertEqual(adapter.main([*command, "--sandbox", "workspace-write", "wrong mode"]), 1)
+            launch.assert_not_called()
+            self.assertTrue(store.exists() and path.exists())
+            self.assertEqual(adapter.main([*command, "fresh"]), 1)
+            launch.assert_called_once()
+            self.assertTrue(launch.call_args.args[1]["fresh"])
+            self.assertFalse(store.exists() or path.exists())
+
+    def test_interrupted_undo_preserves_the_evidence_for_another_reconcile(self):
+        path, store = self.interrupt_first_move()
+        with patch.object(worker, "sync_directory", side_effect=KeyboardInterrupt), self.assertRaises(KeyboardInterrupt):
+            worker.reconcile("opencode", self.sid, self.cwd, self.state, adapter.now)
+        self.assertFalse(store.exists())
+        stage, = store.parent.glob(".launch-*")
+        self.assertTrue((stage / ".intent").samefile(path))
+        self.assertEqual(worker.reconcile("opencode", self.sid, self.cwd, self.state, adapter.now)["status"], "unstarted")
+        self.assertFalse(stage.exists() or path.exists())
+
+    def test_a_stale_preflight_cannot_release_a_store_after_marker_removal(self):
+        path, store = self.interrupt_first_move()
+        with worker.provisional(store.parent, self.sid) as other:
+            os.link(path, Path(other) / ".intent")
+            (store / ".intent").unlink()
+            with self.assertRaises(Problem):
+                worker.reconcile("opencode", self.sid, self.cwd, self.state, adapter.now)
+            self.assertTrue(store.exists() and path.exists())
+
     def test_a_launch_waits_while_a_neighbour_clears_its_abandoned_preflight(self):
         folder = self.state / "offline"
         folder.mkdir(parents=True)
