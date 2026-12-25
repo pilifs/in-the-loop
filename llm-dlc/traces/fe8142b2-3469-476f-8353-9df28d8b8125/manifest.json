@@ -12,25 +12,25 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T02:35:44.105Z",
-  "ended": "2026-12-25T06:15:24.524Z",
-  "duration_seconds": 99580,
+  "ended": "2026-12-25T08:18:46.456Z",
+  "duration_seconds": 106982,
   "stats": {
     "turns": 1,
-    "api_calls": 2065,
-    "tool_calls": 2613,
-    "tool_errors": 22,
-    "compactions": 16,
+    "api_calls": 2218,
+    "tool_calls": 2809,
+    "tool_errors": 24,
+    "compactions": 18,
     "peak_context_tokens": 566826,
     "usage": {
-      "input_tokens": 4142,
-      "output_tokens": 3676453,
-      "cache_read_input_tokens": 676139323,
-      "cache_creation_input_tokens": 9338322
+      "input_tokens": 4448,
+      "output_tokens": 3941483,
+      "cache_read_input_tokens": 724599279,
+      "cache_creation_input_tokens": 10117847
     }
   },
   "tools": {
-    "Bash": 2592,
-    "TaskStop": 9,
+    "Bash": 2787,
+    "TaskStop": 10,
     "ToolSearch": 6,
     "Read": 3,
     "Write": 3
@@ -268,24 +268,52 @@
     {
       "index": 16,
       "started": "2026-12-25T04:20:33.866Z",
-      "ended": "2026-12-25T06:15:24.524Z",
+      "ended": "2026-12-25T06:18:22.406Z",
+      "turns": 0,
+      "api_calls": 127,
+      "usage": {
+        "input_tokens": 256,
+        "output_tokens": 216334,
+        "cache_read_input_tokens": 44385037,
+        "cache_creation_input_tokens": 549124
+      },
+      "peak_context_tokens": 563241
+    },
+    {
+      "index": 17,
+      "started": "2026-12-25T06:21:00.519Z",
+      "ended": "2026-12-25T08:03:54.635Z",
       "turns": 0,
       "api_calls": 125,
       "usage": {
-        "input_tokens": 252,
-        "output_tokens": 212086,
-        "cache_read_input_tokens": 43267180,
-        "cache_creation_input_tokens": 543627
+        "input_tokens": 250,
+        "output_tokens": 200524,
+        "cache_read_input_tokens": 43458653,
+        "cache_creation_input_tokens": 551673
       },
-      "peak_context_tokens": 557744
+      "peak_context_tokens": 565790
+    },
+    {
+      "index": 18,
+      "started": "2026-12-25T08:06:00.647Z",
+      "ended": "2026-12-25T08:18:46.456Z",
+      "turns": 0,
+      "api_calls": 26,
+      "usage": {
+        "input_tokens": 52,
+        "output_tokens": 60258,
+        "cache_read_input_tokens": 3883446,
+        "cache_creation_input_tokens": 222355
+      },
+      "peak_context_tokens": 236472
     }
   ],
   "log": {
-    "sha256": "3bd237db1a6db29ea9e2c2e20ad6fb82c431c465ba2cf7cbb33f4a75b4247d2b",
-    "bytes": 22595864,
-    "lines": 16115,
+    "sha256": "0503e09cab3839b25da571401defb794c00b0728d9aead763bc09f0e061a3ebb",
+    "bytes": 24361688,
+    "lines": 17364,
     "gzip_bytes": null,
-    "cutId": "d07624a44a72c7e09731c8a5cb255bd22c7cd9d29d0cd5caff5845415795f32a",
+    "cutId": "fc133defc7d87c7773f47f8b819eb2cf5ad94cc345bebb1717802c54b3b238cc",
     "generation": 1,
     "stream": "fe8142b2-3469-476f-8353-9df28d8b8125"
   },
@@ -626,6 +654,14 @@
       "summary": "Register questions about other calendars before asking them",
       "body": "The rule that ties what one number leaves by several others was built for the common divisors of Commons Numbers. Before it is tuned any further, it is tried on another of the named projects. ThreeTen-Extra has calendars that decide leap years by remainders of one year by 4, 100, 400 and others, and that count days by closed formulas. The pull request of case A5 does not touch them.\n\nThe fourteen questions and their predictions are in registration.leaps.json. Ten are claims from the calendars' documentation, for every long, for two billion years or for 730 billion days. Three are wrong on purpose, one of them for one year in some twelve thousand, and one is hard and expected to stay open. No checker has been asked any of them. A JVM agrees with each prediction on the inputs of the table, on both versions. More widely, it found no wrong year from -999,999 to 999,998 and no wrong one of 726 million days.\n\nVerified: the quick tests that this reaches pass, and the script inventory is up to date.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "3bd237db1a6db29ea9e2c2e20ad6fb82c431c465ba2cf7cbb33f4a75b4247d2b"
+    },
+    {
+      "change_id": "qtuptsxutxnlxtnrzxysyytwtrtnmomp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Register questions about Avro's durations before asking them",
+      "body": "Three rules of the own checker were built with three open questions about the calendars of ThreeTen-Extra in view (case A5): a check starts again with an input as cycles of what the program divides it by, the side of a limit that a year is on is tried with a few cycles, and numbers beside each other are divided once. They are to be tried on another pull request before they are tuned any further. These nine questions ask them of Avro #2520 (case A4), in the class TimePeriod that it adds: twelve months, 4,800 months and any number of months added to every date that an Avro int holds.\n\nFour are predicted to be proved, four claims are wrong on purpose, one of them only on leap days, and one is expected to stay open: any number of years from any year, where the year after them is a sum of two inputs. No checker was asked any of them before this commit. A JVM tried the claims on 27 million inputs of the table: the ones that should hold have no exception, and the wrong ones have some. The parent of the pull request has no such class, so only the landing is asked. The measuring script now runs a table only on the sides that it has predictions for, which changes nothing for the older registrations.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "0503e09cab3839b25da571401defb794c00b0728d9aead763bc09f0e061a3ebb"
     }
   ],
   "logs": {
@@ -1004,6 +1040,15 @@
       "lines": 16115,
       "gzip_bytes": null,
       "cutId": "d07624a44a72c7e09731c8a5cb255bd22c7cd9d29d0cd5caff5845415795f32a",
+      "stream": "fe8142b2-3469-476f-8353-9df28d8b8125",
+      "generation": 1
+    },
+    "0503e09cab3839b25da571401defb794c00b0728d9aead763bc09f0e061a3ebb": {
+      "url": null,
+      "bytes": 24361688,
+      "lines": 17364,
+      "gzip_bytes": null,
+      "cutId": "fc133defc7d87c7773f47f8b819eb2cf5ad94cc345bebb1717802c54b3b238cc",
       "stream": "fe8142b2-3469-476f-8353-9df28d8b8125",
       "generation": 1
     }

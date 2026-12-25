@@ -238,7 +238,7 @@ def run(name, label, only, seconds, registration, part=None, tables=True, runs=H
                 own = laid[side]["files"][0]["file"]
                 require(all(o.split(" ")[1].endswith("/" + own) for o in origins), f"a subject is not loaded from {own}: {origins}")
                 table = {}
-                if case["table"] and tables:
+                if tables and any(side in expected for expected in case["table"].values()):
                     for line in jvm(env, "Table", limit=case.get("tableSeconds", 300)):
                         key, calls, wrong, first, *rest = line.split(" ")
                         expected = case["table"][key][side]
