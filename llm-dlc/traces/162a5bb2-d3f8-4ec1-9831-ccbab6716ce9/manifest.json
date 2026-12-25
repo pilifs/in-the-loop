@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T17:28:28.448Z",
-  "ended": "2026-12-25T01:02:54.382Z",
-  "duration_seconds": 27266,
+  "ended": "2026-12-25T01:15:47.017Z",
+  "duration_seconds": 28039,
   "stats": {
-    "turns": 15,
-    "api_calls": 100,
-    "tool_calls": 157,
+    "turns": 16,
+    "api_calls": 116,
+    "tool_calls": 175,
     "tool_errors": 2,
     "compactions": 1,
     "peak_context_tokens": 278953,
     "usage": {
-      "input_tokens": 236,
-      "output_tokens": 107985,
-      "cache_read_input_tokens": 16622405,
-      "cache_creation_input_tokens": 405923
+      "input_tokens": 272,
+      "output_tokens": 123943,
+      "cache_read_input_tokens": 19722907,
+      "cache_creation_input_tokens": 450066
     }
   },
   "tools": {
-    "Bash": 143,
+    "Bash": 161,
     "CronCreate": 4,
     "CronDelete": 3,
     "Monitor": 3,
@@ -58,24 +58,24 @@
     {
       "index": 1,
       "started": "2026-12-25T00:09:38.780Z",
-      "ended": "2026-12-25T01:02:54.382Z",
-      "turns": 5,
-      "api_calls": 41,
+      "ended": "2026-12-25T01:15:47.017Z",
+      "turns": 6,
+      "api_calls": 57,
       "usage": {
-        "input_tokens": 98,
-        "output_tokens": 34823,
-        "cache_read_input_tokens": 4748031,
-        "cache_creation_input_tokens": 148521
+        "input_tokens": 134,
+        "output_tokens": 50781,
+        "cache_read_input_tokens": 7848533,
+        "cache_creation_input_tokens": 192664
       },
-      "peak_context_tokens": 170072
+      "peak_context_tokens": 214215
     }
   ],
   "log": {
-    "sha256": "f6f023549b308aebeb3e42c9667a361c9d7483b5f7f2166aff896f386c069878",
-    "bytes": 1176981,
-    "lines": 1237,
+    "sha256": "624c932ae8fc47265dbdc432c04a52efe63a002a62577bf25888ab3a89c6c2f9",
+    "bytes": 1324731,
+    "lines": 1376,
     "gzip_bytes": null,
-    "cutId": "8ae9ac61b598aed797cf3ec121d09932a5685a56bc86767fe5d3e0f952d0a645",
+    "cutId": "4314b5484b70d124d78dfca0c71c35fe58cedfa27168e8772ef8e5f72a43105f",
     "generation": 1,
     "stream": "162a5bb2-d3f8-4ec1-9831-ccbab6716ce9"
   },
@@ -112,6 +112,14 @@
       "summary": "proof-01-final · 4 passed",
       "body": "Outputs applied for 4 of the 4 job(s). 20261224-235943-proof-01-final-random-arrays-4c59e65b: passed: 1 passed step(s) in 10m05s, peak 644.0 MiB (estimated 20m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261224-235943-proof-01-final-random-edges-e41b9e08: passed: 1 passed step(s) in 15m05s, peak 584.2 MiB (estimated 25m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261224-235943-proof-01-final-random-loops-c2cbcbbc: passed: 1 passed step(s) in 10m01s, peak 827.1 MiB (estimated 35m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261224-235943-proof-01-final-random-wide-537c8ca8: passed: 1 passed step(s) in 14m06s, peak 1.3 GiB (estimated 15m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
       "log_sha256": "f6f023549b308aebeb3e42c9667a361c9d7483b5f7f2166aff896f386c069878"
+    },
+    {
+      "change_id": "zyqrtqxnvxwmorkwzqwpklvrtlnxnsqo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep a pair from waiting on notes nobody collects",
+      "body": "The first live pairs got stuck twice. A reviewer asked to be told when its worker starts. A worker stopped right after its handoff, so its reviewer's four notes stayed unseen until the user wrote to it. A third note lay beside an idle reviewer for five and a half minutes.\n\nA wait on a partner now also ends when a note is held for the caller's own next checkpoint, and the inbox counts such notes. Neither shows what a note says, and only a check releases it. The pairs skill tells a reviewer to start watching when it joins, and a worker to wait for its review before it stops.\n\nVerified: the new test repeats the held note with the real journal, and fails without the change. 171 quick test targets passed and 168 replays agree. 1,527 slower tests have not run, as the user decides when they do.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "624c932ae8fc47265dbdc432c04a52efe63a002a62577bf25888ab3a89c6c2f9"
     }
   ],
   "logs": {
@@ -139,6 +147,15 @@
       "lines": 1237,
       "gzip_bytes": null,
       "cutId": "8ae9ac61b598aed797cf3ec121d09932a5685a56bc86767fe5d3e0f952d0a645",
+      "stream": "162a5bb2-d3f8-4ec1-9831-ccbab6716ce9",
+      "generation": 1
+    },
+    "624c932ae8fc47265dbdc432c04a52efe63a002a62577bf25888ab3a89c6c2f9": {
+      "url": null,
+      "bytes": 1324731,
+      "lines": 1376,
+      "gzip_bytes": null,
+      "cutId": "4314b5484b70d124d78dfca0c71c35fe58cedfa27168e8772ef8e5f72a43105f",
       "stream": "162a5bb2-d3f8-4ec1-9831-ccbab6716ce9",
       "generation": 1
     }

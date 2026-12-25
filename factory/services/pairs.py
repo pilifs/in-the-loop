@@ -277,6 +277,13 @@ class Pairs:
                             id=request_id)
         return self.inbox()
 
+    def waiting(self):
+        """How many notes the caller's own next checkpoint would release. None without an assignment."""
+        name = self.work.value(seats.session(self.actor))[0] if self.actor["kind"] == "agent" else None
+        me = name and self.work.value(seats.active(name))[0]
+        return sum(row["event"]["data"]["earliest"] == "checkpoint"
+                   for row in self.work.events(consumer=address("held", me), open=True)) if me else 0
+
     def inbox(self):
         me, guards = self.current()
         groups = defaultdict(list)

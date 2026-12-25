@@ -30,18 +30,19 @@ def board(room, name=None, *, wait=0):
 
     Give a name for that seat's latest handoff and recent decisions on its advice. A handoff
     records evidence only. --wait SECONDS watches one name for a change up to five
-    minutes. Neither a change nor a timeout declares a boundary."""
+    minutes. It also ends when a note waits for your own next checkpoint. None of this
+    declares a boundary."""
     if wait < 0 or wait > 300 or (wait and not name):
         raise Problem("give one name and wait from 0 to 300 seconds")
     end = time.monotonic() + wait
     rows = room.board(name)
-    while wait and (remaining := end - time.monotonic()) > 0:
+    while wait and not room.waiting() and (remaining := end - time.monotonic()) > 0:
         time.sleep(min(15, remaining))
         updated = room.board(name)
         if rows != updated:
             rows = updated
             break
-    lines = []
+    lines = held(room.waiting()) if wait else []
     for row in rows:
         revision = row.get("revision", "")[:12]
         lines.append(f"{row['seat']}  {row['role']}  {row['team']}/{row['round']}  {row.get('workspace', 'read-only')}  "
@@ -56,7 +57,12 @@ def board(room, name=None, *, wait=0):
                 lines.extend("  | " + line for line in (row["report"] or "report unavailable or changed").splitlines())
             for action in row["decisions"]:
                 lines.append(f"{action['topic']}  {action['decision']}  {action['advice']}")
-    return Answer(lines or ["No active assignment."], rows)
+    return Answer(lines if rows else [*lines, "No active assignment."], rows)
+
+
+def held(notes):
+    """Say that notes wait, never what they say. Only a check releases them."""
+    return [f"notes waiting for you: {notes}. At your next break run pairs check checkpoint"] if notes else []
 
 
 @command("pairs join", CHANGE)
@@ -108,7 +114,9 @@ def check(room, point, *, id_=""):
 @participant
 def inbox(room):
     """Read your released items again without declaring another boundary."""
-    return digest(room.inbox())
+    answer = digest(room.inbox())
+    answer.lines[:0] = held(room.waiting())
+    return answer
 
 
 @command("pairs decide", CHANGE)

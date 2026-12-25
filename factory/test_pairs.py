@@ -9,7 +9,7 @@ import sys
 import tempfile
 from types import SimpleNamespace
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from engine.python import itl_work as itl
@@ -224,6 +224,29 @@ class Journal(unittest.TestCase):
         target.join("target", "log", "desk", "second")
         self.assertEqual(target.check("start"), [])
         self.assertEqual(target.board("target")[0]["round"], "second")
+
+    @cost("tool")
+    def test_a_wait_ends_when_a_note_is_held_for_the_one_who_waits(self):
+        from factory.commands import pairs as commands
+        sub = self.root / "second"
+        sub.mkdir()
+        worker, reviewer, desk = self.room("one"), self.room("two", sub), self.observer("desk")
+        worker.join("SHA", "worker", "sha", "one")
+        reviewer.join("sh-r", "reviewer", "sha", "one")
+
+        def wait(room):
+            clock = Mock(**{"monotonic.side_effect": [0, 1, 301]})
+            with patch.object(pairs, "Pairs", return_value=room), patch.object(commands, "time", clock):
+                return commands.board("SHA", wait=300).lines[0], clock.sleep.called
+
+        desk.leave("sh-r", "later", self.file)
+        self.assertTrue(wait(reviewer)[1], "a note for a later stop is no reason to end a wait")
+        note = worker.leave("sh-r", "scope", self.file)[0]
+        self.assertEqual(wait(reviewer), (commands.held(1)[0], False))
+        self.assertTrue(wait(worker)[1])
+        self.assertEqual(self.room("nobody").waiting(), 0)
+        self.assertEqual(reviewer.check("checkpoint")[0]["ids"], [note])
+        self.assertEqual(reviewer.waiting(), 0)
 
     @cost("tool")
     def test_one_workspace_per_agent_and_an_explicit_session_handoff(self):
