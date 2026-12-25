@@ -140,7 +140,8 @@ def held(runs):
     twins = [plain.get((row["id"], row["side"]), [None])[-1] for row in rows]
     same = sum(twin is not None and twin["outcome"] == row["outcome"] for row, twin in zip(rows, twins))
     checks = [(row.get("statistics") or {}).get("step_checks", 0) for row in rows]
-    return (f"With every step held to real arithmetic, {same} of {len(rows)} rows have the same answer, and the checker stopped itself in {sum(bool(row.get('crashed')) for row in rows)}. "
+    stopped = sum(bool(row.get("crashed")) for row in rows)
+    return (f"With every step held to real arithmetic, {same} of {len(rows)} rows have the same answer, and the checker {f'stopped itself in {stopped}' if stopped else 'never stopped itself'}. "
             f"In {sum(n > 0 for n in checks)} rows there were steps and inputs to compare, {sum(checks):,} times in all. "
             f"They took {sum(row['seconds'] for row in rows):.0f} s, and {sum(twin['seconds'] for twin in twins if twin):.0f} s without.")
 

@@ -1,0 +1,259 @@
+{
+ "checker": "c13f03e04f480717470440fc4f8c5d7dd978a74b7d6b7881ff6a34a34e61f17d",
+ "java": "JAVA_RUNTIME_VERSION=\"21.0.13+9-LTS\"",
+ "seconds": 10,
+ "unwind": null,
+ "jobs": 7,
+ "rows": [
+  {
+   "profile": "zeros",
+   "seed": 1,
+   "methods": 100,
+   "leftOut": 0,
+   "questions": 397,
+   "seconds": 37.7,
+   "answers": {
+    "below its greatest: violation": 97,
+    "between its ends: unverifiable": 3,
+    "between its ends: verified": 97,
+    "never an absent one: unverifiable": 2,
+    "never an absent one: verified": 98,
+    "never its rarest: unverifiable": 2,
+    "never its rarest: verified": 1,
+    "never its rarest: violation": 97
+   },
+   "rules": {
+    "calls_drawn": 310,
+    "cycles": 111,
+    "inputs_tried": 290,
+    "quotients": 397
+   },
+   "open": {
+    "the engine did not finish within the time limit": 4,
+    "The tool's own checker's counterexample fN(a=-N, b=N) does not reproduce: the method returns -N in the interpreter and the property holds on it. A method the target calls is probably missing from JBMC": 2,
+    "the solver did not finish within the time limit": 1
+   }
+  },
+  {
+   "profile": "zeros",
+   "seed": 2,
+   "methods": 100,
+   "leftOut": 0,
+   "questions": 393,
+   "seconds": 35.8,
+   "answers": {
+    "below its greatest: unverifiable": 1,
+    "below its greatest: violation": 92,
+    "between its ends: unverifiable": 3,
+    "between its ends: verified": 97,
+    "never an absent one: unverifiable": 1,
+    "never an absent one: verified": 99,
+    "never its rarest: violation": 100
+   },
+   "rules": {
+    "calls_drawn": 319,
+    "cycles": 140,
+    "inputs_tried": 294,
+    "quotients": 393
+   },
+   "open": {
+    "The tool's own checker's counterexample fN(a=-N, b=N) does not reproduce: the method returns N in the interpreter and the property holds on it. A method the target calls is probably missing from JBMC'": 3,
+    "the engine did not finish within the time limit": 1,
+    "the solver did not finish within the time limit": 1
+   }
+  },
+  {
+   "profile": "zeros",
+   "seed": 3,
+   "methods": 100,
+   "leftOut": 0,
+   "questions": 392,
+   "seconds": 34.5,
+   "answers": {
+    "below its greatest: violation": 92,
+    "between its ends: unverifiable": 4,
+    "between its ends: verified": 96,
+    "never an absent one: unverifiable": 1,
+    "never an absent one: verified": 99,
+    "never its rarest: violation": 100
+   },
+   "rules": {
+    "calls_drawn": 321,
+    "cycles": 129,
+    "inputs_tried": 332,
+    "quotients": 392
+   },
+   "open": {
+    "the solver did not finish within the time limit": 3,
+    "the engine did not finish within the time limit": 2
+   }
+  },
+  {
+   "profile": "zeros",
+   "seed": 4,
+   "methods": 100,
+   "leftOut": 0,
+   "questions": 396,
+   "seconds": 29.7,
+   "answers": {
+    "below its greatest: violation": 96,
+    "between its ends: unverifiable": 4,
+    "between its ends: verified": 96,
+    "never an absent one: verified": 100,
+    "never its rarest: unverifiable": 1,
+    "never its rarest: violation": 99
+   },
+   "rules": {
+    "calls_drawn": 358,
+    "cycles": 126,
+    "inputs_tried": 252,
+    "quotients": 396
+   },
+   "open": {
+    "the engine did not finish within the time limit": 3,
+    "the solver did not finish within the time limit": 2
+   }
+  },
+  {
+   "profile": "zeros",
+   "seed": 5,
+   "methods": 100,
+   "leftOut": 0,
+   "questions": 393,
+   "seconds": 35.1,
+   "answers": {
+    "below its greatest: unverifiable": 2,
+    "below its greatest: violation": 91,
+    "between its ends: unverifiable": 7,
+    "between its ends: verified": 93,
+    "never an absent one: unverifiable": 1,
+    "never an absent one: verified": 99,
+    "never its rarest: unverifiable": 2,
+    "never its rarest: violation": 98
+   },
+   "rules": {
+    "calls_drawn": 330,
+    "cycles": 177,
+    "inputs_tried": 296,
+    "quotients": 393
+   },
+   "open": {
+    "the solver did not finish within the time limit": 6,
+    "the engine did not finish within the time limit": 3,
+    "The tool's own checker's counterexample fN(a=N, b=N) does not reproduce: the method returns N in the interpreter and the property holds on it. A method the target calls is probably missing from JBMC's": 1,
+    "The tool's own checker's counterexample fN(a=-N, b=-N) does not reproduce: the method returns N in the interpreter and the property holds on it. A method the target calls is probably missing from JBMC": 1,
+    "The tool's own checker's counterexample fN(a=-N, b=N) does not reproduce: the method returns N in the interpreter and the property holds on it. A method the target calls is probably missing from JBMC'": 1
+   }
+  }
+ ],
+ "wrong": [
+  {
+   "profile": "zeros",
+   "seed": 1,
+   "method": "    static int f18(int a, int b) {\n        long p = Math.floorMod((long) a, 367L);\n        long y = Math.floorDiv(12L * ((long) a) + 5L, 367L);\n        long z0 = p, r0 = by(-400L, z0, (-1L));\n        if (r0 == 9L && (long) b * 3L == p) return 77;\n        r0 = r0 * (long) b;\n        long z1 = p - 134L, r1 = left(-p, z1, -p);\n        r1 = r1 * (long) b;\n        if (z1 != 0) return 1000;\n        return (int) r0 * 100 + (int) r1 * 3;\n    }\n",
+   "guard": "a >= (-34636) && a <= 65363 && b >= 0 && b <= 3",
+   "claim": "result >= (-1806) && result <= 1000",
+   "true": true,
+   "answer": "unverifiable",
+   "inputs": [],
+   "jvm": "0 272 1 -1806 1000 399184 0 272 0 272 0 272 0",
+   "problem": "The tool's own checker's counterexample f18(a=-24088, b=3) does not reproduce: the method returns -1806 in the interpreter and the property holds on it. A method the target calls is probably missing from JBMC's class path (its models cover little of the JDK beyond java.lang.Math and the integer wrappers) and was treated as returning an arbitrary value"
+  },
+  {
+   "profile": "zeros",
+   "seed": 1,
+   "method": "    static int f18(int a, int b) {\n        long p = Math.floorMod((long) a, 367L);\n        long y = Math.floorDiv(12L * ((long) a) + 5L, 367L);\n        long z0 = p, r0 = by(-400L, z0, (-1L));\n        if (r0 == 9L && (long) b * 3L == p) return 77;\n        r0 = r0 * (long) b;\n        long z1 = p - 134L, r1 = left(-p, z1, -p);\n        r1 = r1 * (long) b;\n        if (z1 != 0) return 1000;\n        return (int) r0 * 100 + (int) r1 * 3;\n    }\n",
+   "guard": "a >= (-34636) && a <= 65363 && b >= 0 && b <= 3",
+   "claim": "result != 1",
+   "true": true,
+   "answer": "unverifiable",
+   "inputs": [],
+   "jvm": "0 272 1 -1806 1000 399184 0 272 0 272 0 272 0",
+   "problem": "The tool's own checker's counterexample f18(a=-33263, b=3) does not reproduce: the method returns -1806 in the interpreter and the property holds on it. A method the target calls is probably missing from JBMC's class path (its models cover little of the JDK beyond java.lang.Math and the integer wrappers) and was treated as returning an arbitrary value"
+  },
+  {
+   "profile": "zeros",
+   "seed": 1,
+   "method": "    static int f67(int a, int b) {\n        long p = Math.floorMod((long) a, 367L);\n        long y = Math.floorDiv(12L * ((long) a) + 5L, 367L);\n        long z0 = p - 261L, r0 = by(-p, z0, 1L);\n        if (r0 < 23L && (long) b * 3L == p) return 1;\n        r0 = (long) b - r0;\n        long z1 = y % 4L, r1 = left(366L - 36525L, z1, 0L);\n        r1 = (long) b - r1;\n        long z2 = p - 261L, r2 = by(-p, z2, (-1L));\n        r2 = r2;\n        return (int) r1 * 100 + (int) r2 * 1;\n    }\n",
+   "guard": "a >= (-10000) && a <= 9999 && b >= 0 && b <= 7",
+   "claim": "result != 699",
+   "true": false,
+   "answer": "verified",
+   "inputs": [],
+   "jvm": "699 54 718 -262 960 40008 19344 11508 9360 40008 18904 11508 9360",
+   "problem": null
+  },
+  {
+   "profile": "zeros",
+   "seed": 2,
+   "method": "    static int f83(int a, long b) {\n        long p = Math.floorMod((long) a, 146097L);\n        long y = Math.floorDiv(400L * ((long) a) + 591L, 146097L);\n        long z0 = p - 145978L, r0 = by(-p, z0, (-1L));\n        if (r0 == 38L && b * 3L == p) return 1;\n        r0 = b - r0;\n        long z1 = p - 145978L, r1 = left(146097L, z1, 1L);\n        if (r1 == 15L && (b & 3L) == 3L) return 77;\n        r1 = b - r1;\n        long z2 = y % 15L, r2 = by(r0 - 366L, z2, 0L);\n        r2 = r2 + b;\n        if (z0 != 0) return 0;\n        return (int) r2 * 31 + (int) r1 * 1000;\n    }\n",
+   "guard": "a >= (-50000) && a <= 49999 && b >= 0L && b <= 3L",
+   "claim": "result >= 0 && result <= 13315",
+   "true": true,
+   "answer": "unverifiable",
+   "inputs": [],
+   "jvm": "10315 1 10316 0 13315 399985 0 0 4 0 11 0 0",
+   "problem": "The tool's own checker's counterexample f83(a=-119, b=3) does not reproduce: the method returns 13315 in the interpreter and the property holds on it. A method the target calls is probably missing from JBMC's class path (its models cover little of the JDK beyond java.lang.Math and the integer wrappers) and was treated as returning an arbitrary value"
+  },
+  {
+   "profile": "zeros",
+   "seed": 2,
+   "method": "    static int f83(int a, long b) {\n        long p = Math.floorMod((long) a, 146097L);\n        long y = Math.floorDiv(400L * ((long) a) + 591L, 146097L);\n        long z0 = p - 145978L, r0 = by(-p, z0, (-1L));\n        if (r0 == 38L && b * 3L == p) return 1;\n        r0 = b - r0;\n        long z1 = p - 145978L, r1 = left(146097L, z1, 1L);\n        if (r1 == 15L && (b & 3L) == 3L) return 77;\n        r1 = b - r1;\n        long z2 = y % 15L, r2 = by(r0 - 366L, z2, 0L);\n        r2 = r2 + b;\n        if (z0 != 0) return 0;\n        return (int) r2 * 31 + (int) r1 * 1000;\n    }\n",
+   "guard": "a >= (-50000) && a <= 49999 && b >= 0L && b <= 3L",
+   "claim": "result != 10316",
+   "true": true,
+   "answer": "unverifiable",
+   "inputs": [],
+   "jvm": "10315 1 10316 0 13315 399985 0 0 4 0 11 0 0",
+   "problem": "The tool's own checker's counterexample f83(a=-119, b=0) does not reproduce: the method returns 10315 in the interpreter and the property holds on it. A method the target calls is probably missing from JBMC's class path (its models cover little of the JDK beyond java.lang.Math and the integer wrappers) and was treated as returning an arbitrary value"
+  },
+  {
+   "profile": "zeros",
+   "seed": 2,
+   "method": "    static int f83(int a, long b) {\n        long p = Math.floorMod((long) a, 146097L);\n        long y = Math.floorDiv(400L * ((long) a) + 591L, 146097L);\n        long z0 = p - 145978L, r0 = by(-p, z0, (-1L));\n        if (r0 == 38L && b * 3L == p) return 1;\n        r0 = b - r0;\n        long z1 = p - 145978L, r1 = left(146097L, z1, 1L);\n        if (r1 == 15L && (b & 3L) == 3L) return 77;\n        r1 = b - r1;\n        long z2 = y % 15L, r2 = by(r0 - 366L, z2, 0L);\n        r2 = r2 + b;\n        if (z0 != 0) return 0;\n        return (int) r2 * 31 + (int) r1 * 1000;\n    }\n",
+   "guard": "a >= (-50000) && a <= 49999 && b >= 0L && b <= 3L",
+   "claim": "result < 13315",
+   "true": false,
+   "answer": "unverifiable",
+   "inputs": [],
+   "jvm": "10315 1 10316 0 13315 399985 0 0 4 0 11 0 0",
+   "problem": "The tool's own checker's counterexample f83(a=-119, b=2) does not reproduce: the method returns 12315 in the interpreter and the property holds on it. A method the target calls is probably missing from JBMC's class path (its models cover little of the JDK beyond java.lang.Math and the integer wrappers) and was treated as returning an arbitrary value"
+  },
+  {
+   "profile": "zeros",
+   "seed": 5,
+   "method": "    static int f35(long a, int b) {\n        long p = Math.floorMod(a, 367L);\n        long y = Math.floorDiv(12L * (a) + 5L, 367L);\n        long z0 = p - 55L, r0 = by(100000L, z0, 1L);\n        if (r0 > 20L && (long) b * 3L == p) return 77;\n        r0 = r0 ^ (long) b;\n        long z1 = p - 55L, r1 = left(100000L - 86400L, z1, 100000L - 86400L);\n        if (r1 == 14L && (long) b > (-4L)) return 77;\n        r1 = r1 + (long) b;\n        return (int) r0 * 1000 + (int) r1 * 1;\n    }\n",
+   "guard": "a >= (-10000L) && a <= 9999L && b >= (-4) && b <= 3",
+   "claim": "result != 953056",
+   "true": false,
+   "answer": "unverifiable",
+   "inputs": [],
+   "jvm": "953056 54 953057 -100004004 100003003 20000 20000 20000 20000 20000 20000 20000 20000",
+   "problem": "The tool's own checker's counterexample f35(a=4092, b=2) does not reproduce: the method returns 16602 in the interpreter and the property holds on it. A method the target calls is probably missing from JBMC's class path (its models cover little of the JDK beyond java.lang.Math and the integer wrappers) and was treated as returning an arbitrary value"
+  },
+  {
+   "profile": "zeros",
+   "seed": 5,
+   "method": "    static int f35(long a, int b) {\n        long p = Math.floorMod(a, 367L);\n        long y = Math.floorDiv(12L * (a) + 5L, 367L);\n        long z0 = p - 55L, r0 = by(100000L, z0, 1L);\n        if (r0 > 20L && (long) b * 3L == p) return 77;\n        r0 = r0 ^ (long) b;\n        long z1 = p - 55L, r1 = left(100000L - 86400L, z1, 100000L - 86400L);\n        if (r1 == 14L && (long) b > (-4L)) return 77;\n        r1 = r1 + (long) b;\n        return (int) r0 * 1000 + (int) r1 * 1;\n    }\n",
+   "guard": "a >= (-10000L) && a <= 9999L && b >= (-4) && b <= 3",
+   "claim": "result >= (-100004004) && result <= 100003003",
+   "true": true,
+   "answer": "unverifiable",
+   "inputs": [],
+   "jvm": "953056 54 953057 -100004004 100003003 20000 20000 20000 20000 20000 20000 20000 20000",
+   "problem": "The tool's own checker's counterexample f35(a=-9854, b=-3) does not reproduce: the method returns 9597 in the interpreter and the property holds on it. A method the target calls is probably missing from JBMC's class path (its models cover little of the JDK beyond java.lang.Math and the integer wrappers) and was treated as returning an arbitrary value"
+  },
+  {
+   "profile": "zeros",
+   "seed": 5,
+   "method": "    static int f35(long a, int b) {\n        long p = Math.floorMod(a, 367L);\n        long y = Math.floorDiv(12L * (a) + 5L, 367L);\n        long z0 = p - 55L, r0 = by(100000L, z0, 1L);\n        if (r0 > 20L && (long) b * 3L == p) return 77;\n        r0 = r0 ^ (long) b;\n        long z1 = p - 55L, r1 = left(100000L - 86400L, z1, 100000L - 86400L);\n        if (r1 == 14L && (long) b > (-4L)) return 77;\n        r1 = r1 + (long) b;\n        return (int) r0 * 1000 + (int) r1 * 1;\n    }\n",
+   "guard": "a >= (-10000L) && a <= 9999L && b >= (-4) && b <= 3",
+   "claim": "result != 953057",
+   "true": true,
+   "answer": "unverifiable",
+   "inputs": [],
+   "jvm": "953056 54 953057 -100004004 100003003 20000 20000 20000 20000 20000 20000 20000 20000",
+   "problem": "The tool's own checker's counterexample f35(a=-1046, b=1) does not reproduce: the method returns 13601 in the interpreter and the property holds on it. A method the target calls is probably missing from JBMC's class path (its models cover little of the JDK beyond java.lang.Math and the integer wrappers) and was treated as returning an arbitrary value"
+  }
+ ]
+}
