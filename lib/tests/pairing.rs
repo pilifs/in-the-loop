@@ -352,6 +352,42 @@ fn no_state_past_a_loop_is_one_of_two_runs_that_may_differ() {
     assert!(proved.is_empty(), "proved to agree, though the versions differ on a JVM: {proved:?}");
 }
 
+/// The shared first loop gives both tables one name. The second loop changes
+/// a cell beyond the unwind bound and has different code on the two sides.
+#[test]
+fn a_second_loop_can_change_a_table_the_two_versions_shared() {
+    jvmcontract::tool_tier!();
+    let source = r#"package app;
+public final class Twice {
+    static void prepare(int[] a, Object ignored) {
+        for (int i = 0; i < 100; i++) a[i] = i;
+    }
+    public static int digest(int x) {
+        int[] a = new int[256];
+        prepare(a, null);
+        for (int i = 0; i < 100; i++) {
+            if (i == 50) a[0] = VALUE;
+        }
+        return a[0];
+    }
+    public static void main(String[] args) { System.out.println(digest(0)); }
+}"#;
+    let [old, new] = ["1", "2"].map(|value| {
+        let classes = compile(&format!("twice-{value}"), &[("app/Twice.java", source.replace("VALUE", value))], &[]);
+        let jvm = Command::new("java").arg("-cp").arg(&classes).arg("app.Twice").output().unwrap();
+        assert!(jvm.status.success(), "{}", String::from_utf8_lossy(&jvm.stderr));
+        assert_eq!(String::from_utf8_lossy(&jvm.stdout).trim(), value);
+        classes
+    });
+    let mut o = equivalence::Options::new(&old, &new, "app.Twice#digest");
+    o.engine = Engine::Native;
+    o.jbmc = NO_JBMC.into();
+    o.assume = Some("x != 12345".into());
+    o.work = Some(tmp("twice"));
+    let answer = equivalence::run(&o).unwrap();
+    assert_ne!(answer.verdict, Verdict::Verified, "{}", answer.output);
+}
+
 /// A call taken as one function of both versions (`bmc/ties.rs`): `run`, a static method with a loop that both
 /// versions share, called with an array, is not run; its outcome is a function of its inputs, the same for both
 /// versions' calls where their inputs are equal. Each variant but `same` is a countermodel, a pair of versions that

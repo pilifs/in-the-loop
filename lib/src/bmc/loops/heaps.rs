@@ -305,10 +305,11 @@ pub(super) fn differences(start: &Path, back: &Path, replaced: bool, defaulted: 
                 if resized {
                     out.push((Place::Length(o.made), (a.length.len(), false)));
                 }
-                // Cells that hold any values already are written to no effect ([`Obj::unknown`]), unless something is known of
-                // what they hold ([`fills`]).
+                // Even unknown cells can have a history. In a pair of versions the same content
+                // name gives equal reads. A later loop that changes it needs its own summary.
                 let refilled = o.fill.is_some() && (resized || o.fill != q.fill);
-                if refilled || !o.unknown && (resized || q.unknown || a.cells != b.cells) {
+                let renamed = o.content.is_some() && o.content != q.content;
+                if refilled || renamed || !o.unknown && (resized || q.unknown || a.cells != b.cells) {
                     out.push((Place::Cells(o.made), (cell_width(&a.element), false)));
                 }
             }
