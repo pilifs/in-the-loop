@@ -5,7 +5,7 @@ from pathlib import Path
 import re
 
 from factory.base.problem import Problem
-from factory.rules.pair_dispatch import digest, require
+from factory.rules.pair_dispatch import PACKET, digest
 from .dispatch_terminal import quoted
 from .dispatch_files import read_file
 
@@ -19,6 +19,31 @@ def locations(packet):
         yield section["text"], section["members"]
 
 
+def snapshot(d, spelling, folder, root):
+    """A filename can be an output requested of the reader, not an input."""
+    page = dict(path=spelling, digest=None, members=[])
+    try:
+        path = folder / Path(spelling).expanduser()
+        if not path.is_relative_to(root) or path == root or path.resolve() != path:
+            page["reason"] = "outside the reports folder or indirect path"
+        elif path.stat().st_size > PACKET:
+            page["reason"] = "too large"
+        else:
+            raw = read_file(path)
+            raw.decode("utf-8")
+            page.update(path=str(path), digest=d.vault.save(raw))
+    except FileNotFoundError:
+        page["reason"] = "not there yet"
+    except (OSError, RuntimeError, UnicodeDecodeError, Problem):
+        page["reason"] = "could not copy safely"
+    return page
+
+
+def reference(page):
+    reason = page.get("reason", "unavailable")
+    return f"Reference only · not copied ({reason}) · {page['path']}"
+
+
 def freeze_pages(d, packet, folder):
     from .dispatch_installation import home
     root = (d.vault.folder.parent if d.verifier.rehearsal else
@@ -26,19 +51,11 @@ def freeze_pages(d, packet, folder):
     pages = {}
     for text, members in locations(packet):
         for match in PAGE.finditer(text):
-            path = folder / Path(match.group()).expanduser()
-            if path not in pages:
-                page = pages[path] = dict(path=str(path), digest=None, members=[])
-                if path.is_relative_to(root) and path.resolve() == path and path != root:
-                    try:
-                        raw = read_file(path)
-                    except Problem:
-                        require(not path.exists() and not match.group().startswith(("/", "~/")),
-                                "named report is missing or unreadable")
-                    else:
-                        raw.decode("utf-8")
-                        page["digest"] = d.vault.save(raw)
-            pages[path]["members"] = sorted(set(pages[path]["members"]).union(members))
+            name = match.group()
+            if name not in pages:
+                pages[name] = snapshot(d, name, folder, root)
+            page = pages[name]
+            page["members"] = sorted(set(page["members"]).union(members))
     return list(pages.values())
 
 
@@ -49,7 +66,7 @@ def copies(d, manifest, name):
         if name not in page["members"]:
             continue
         if not page["digest"]:
-            result.append("Reference only · not copied · " + page["path"])
+            result.append(reference(page))
             continue
         raw = d.vault.read(page["digest"])
         try:

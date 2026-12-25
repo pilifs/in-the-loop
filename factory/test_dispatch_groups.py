@@ -61,6 +61,67 @@ class Selectors(unittest.TestCase):
                 groups.parse(word)
 
 
+class Review(unittest.TestCase):
+    def test_page_references(self):
+        from tempfile import TemporaryDirectory
+        from types import SimpleNamespace
+        from factory.services.dispatch_files import Vault
+        from factory.services.dispatch_pages import freeze_pages
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            d = SimpleNamespace(vault=Vault(root / "private"), verifier=SimpleNamespace(rehearsal=True))
+            (root / "small.md").write_bytes(b"green")
+            (root / "large.md").write_bytes(b"a" * 131073)
+            text = f"Write {root}/future.md after reading small.md, large.md and CLAUDE.md."
+            pages = freeze_pages(d, packet(message=text), root)
+            original = {p["path"]: p for p in pages}
+            self.assertEqual(d.vault.read(original[str(root / "small.md")]["digest"]), b"green")
+            self.assertIn("CLAUDE.md", original)
+            self.assertIn("large", original["large.md"]["reason"])
+            self.assertIn("not there", original[str(root / "future.md")]["reason"])
+            self.assertFalse(original["CLAUDE.md"]["digest"])
+
+    def test_receipt_guidance(self):
+        from unittest.mock import Mock
+        desk = Mock()
+        desk.status.return_value = [dict(name=n, state=state, route=route, availability=status)
+                                    for n, state, route, status in [
+                                        ("A", "accepted", "queue", "open"),
+                                        ("B", "waiting", "relay", "open"),
+                                        ("C", "waiting", "queue", "stale"),
+                                        ("D", "waiting", "queue", "permission closed")]]
+        lines = " ".join(groups.receipts(desk, [("2-1", key("test"))], concise=True))
+        for words in ("accepted", "main:18", "C", "session", "permission ended", "new draft"):
+            self.assertIn(words, lines)
+        self.assertNotIn("acknowledged", lines)
+
+    def test_stable_wait(self):
+        from unittest.mock import Mock
+        desk = Mock()
+        actor = itl.agent("claude", "test")
+        group = dict(origin=dict(owner=pairing.session(actor).split("/")[-1], name="Sketch"), number=1)
+        docs = [dict(draft=key(i), packet=packet()) for i in range(2)]
+        first, second = key("approved"), key("next")
+        decision = [0]
+        def state(name):
+            if name == groups.latest("Sketch"):
+                return (1, 1)
+            if name == groups.slot(key(0)):
+                return (first, 2)
+            return (second, 2) if decision[0] >= 2 else ("open", 1)
+        desk.d.work.value.side_effect = state
+        desk.d.clock.return_value = 100
+        desk.status.side_effect = lambda batch: [dict(route="relay", state="waiting" if batch == second
+                                                       else "read", availability="open")]
+        def tick(_):
+            decision[0] += 1
+            self.assertLessEqual(decision[0], 3)
+        with patch.object(groups, "frozen", return_value=(group, docs)), patch("time.sleep", side_effect=tick), \
+                patch("factory.services.dispatch_approval.executable", return_value="dispatch"):
+            self.assertEqual(groups.wait_group(desk, actor, 1, 60), ["dispatch relay " + second])
+        self.assertEqual(desk.status.call_count, 2)
+
+
 @cost("tool")
 class Groups(unittest.TestCase):
     def setUp(self):

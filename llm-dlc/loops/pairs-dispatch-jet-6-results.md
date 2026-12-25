@@ -43,3 +43,19 @@ Codex exposes `thread/compact/start` through its app server. The
 Queueing text cannot substitute for it. A separate Claude resume did not compact the
 open interactive window. Antigravity's `agy conversations compact` addresses idle saved
 conversations. Leave compaction on the personal list. The dispatcher starts none.
+
+## Review of the first handoff
+
+The reviewer found that mentioning a future output path or a page above 128 KiB
+could block submission. A relative name for an uncopied file acquired a misleading
+directory prefix. The short answer omitted the reason for failed deliveries.
+A wait with five of ten messages approved used about 2.3 CPU seconds over ten
+seconds in the review fixture because it kept rebuilding unchanged answers.
+The guards use invented paths, delivery states and a clock with no actual sleep.
+
+All three guards failed on the first implementation and passed on the correction.
+A missing file now keeps the name as written with a reason. The same holds for an
+oversized page. A readable neighboring page still gets a copy. The receipt explains
+the missing session or expired permission and the need for a new draft. A partial wait
+rechecked the same delivery four times in the original two-decision example. It now
+reads each decision once and revisits old batches after a minute.

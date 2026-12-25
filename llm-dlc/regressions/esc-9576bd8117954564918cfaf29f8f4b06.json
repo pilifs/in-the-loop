@@ -1,0 +1,37 @@
+{
+  "id": "esc-9576bd8117954564918cfaf29f8f4b06",
+  "date": "2026-12-25",
+  "classification": "escape",
+  "stage": "review",
+  "component": "Pairs numbered dispatch",
+  "paths": [
+    "factory/services/dispatch_groups.py",
+    "factory/test_dispatch_groups.py"
+  ],
+  "originalRun": "unknown",
+  "detectingRun": "jet-6 groups review",
+  "head": "d018adb49f56515fa39745f9eca2cfb661d76831",
+  "expected": "An unchanged partial group can wait without rebuilding each previous decision.",
+  "symptom": "After five decisions in a ten-message group the wait rebuilt the same delivery states every two seconds.",
+  "evidence": "llm-dlc/loops/pairs-dispatch-jet-6-results.md#review-of-the-first-handoff",
+  "invariant": "An unchanged partial group can wait without rebuilding each previous decision.",
+  "cause": "The polling loop asked for every receipt on each pass.",
+  "miss": "missing scenario",
+  "whyMissed": "The first exercise checked successful deliveries and did not assert this behavior.",
+  "lesson": "Count the expensive calls across repeated polls with a fixed selection.",
+  "guards": [
+    {
+      "selector": "factory/test_dispatch_groups.py::Review.test_stable_wait",
+      "strategy": "unit",
+      "claim": "An unchanged partial group can wait without rebuilding each previous decision.",
+      "control": "A newly approved slot still wakes the sender."
+    }
+  ],
+  "next": "Retain the guard when changing the numbered dispatcher.",
+  "differential": {
+    "kind": "historical",
+    "failure": "Four status lookups for two decisions.",
+    "fixed": "Two status lookups for two decisions.",
+    "evidence": "llm-dlc/loops/pairs-dispatch-jet-6-results.md#review-of-the-first-handoff"
+  }
+}

@@ -17,14 +17,18 @@ def quoted(text):
     budget = max(1, shutil.get_terminal_size().columns - 6)
     output = []
     for line in text.split("\n"):
-        start = width = 0
+        start = width = space = at_space = 0
         prefix = "  | "
         for i, char in enumerate(line):
             size = 2 if unicodedata.east_asian_width(char) in ("W", "F", "A") else 1
             if i > start and width + size > budget:
-                output.append(prefix + line[start:i])
-                start, width, prefix = i, 0, "  + "
+                end = space if space > start else i
+                output.append(prefix + line[start:end])
+                width = width - at_space if space > start else 0
+                start, prefix = end, "  + "
             width += size
+            if char == " ":
+                space, at_space = i + 1, width
         output.append(prefix + line[start:])
     return "\n".join(output)
 

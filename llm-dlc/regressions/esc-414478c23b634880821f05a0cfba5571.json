@@ -1,0 +1,37 @@
+{
+  "id": "esc-414478c23b634880821f05a0cfba5571",
+  "date": "2026-12-25",
+  "classification": "escape",
+  "stage": "review",
+  "component": "Pairs numbered dispatch",
+  "paths": [
+    "factory/services/dispatch_pages.py",
+    "factory/test_dispatch_groups.py"
+  ],
+  "originalRun": "unknown",
+  "detectingRun": "jet-6 groups review",
+  "head": "d018adb49f56515fa39745f9eca2cfb661d76831",
+  "expected": "Only supported readable pages in the allowed directory are copied. Display the original spelling for any other reference.",
+  "symptom": "An output path that did not exist and a large page each blocked a whole refresh. An uncopied relative name appeared with an invented absolute prefix.",
+  "evidence": "llm-dlc/loops/pairs-dispatch-jet-6-results.md#review-of-the-first-handoff",
+  "invariant": "Only supported readable pages in the allowed directory are copied. Display the original spelling for any other reference.",
+  "cause": "Page discovery treated an output name as a mandatory input.",
+  "miss": "missing scenario",
+  "whyMissed": "The first exercise checked successful deliveries and did not assert this behavior.",
+  "lesson": "Include output paths and over-limit inputs beside a valid page.",
+  "guards": [
+    {
+      "selector": "factory/test_dispatch_groups.py::Review.test_page_references",
+      "strategy": "unit",
+      "claim": "Only supported readable pages in the allowed directory are copied. Display the original spelling for any other reference.",
+      "control": "A small local page keeps its original bytes."
+    }
+  ],
+  "next": "Retain the guard when changing the numbered dispatcher.",
+  "differential": {
+    "kind": "historical",
+    "failure": "A nonexistent output path raised an error.",
+    "fixed": "The output name and oversized reference have reasons and the control is copied.",
+    "evidence": "llm-dlc/loops/pairs-dispatch-jet-6-results.md#review-of-the-first-handoff"
+  }
+}

@@ -12,7 +12,7 @@ from factory.base.refs import key
 from factory.rules import pair_dispatch as rules
 from factory.rules.pair_dispatch import canonical, decode, require
 from .dispatch_files import read_file
-from .dispatch_pages import freeze_pages, locations
+from .dispatch_pages import freeze_pages, locations, reference
 from .dispatch_terminal import quoted
 from .pair_dispatch import event, guards, roster, slot
 
@@ -151,7 +151,7 @@ def describe(doc):
         if page["digest"]:
             lines.append(f"Frozen page · {page['path']} · SHA-256 {page['digest']}")
         else:
-            lines.append("Reference only · not copied · " + page["path"])
+            lines.append(reference(page))
     return lines
 
 
@@ -264,6 +264,17 @@ def receipts(desk, batches, *, concise=False):
     from collections import Counter
     from .dispatch_delivery import Notice
     lines, pastes = [], []
+    reasons = {
+        "stale": "session, assignment or workspace changed. Check the seat before a new draft",
+        "expired": "message expired",
+        "permission closed": "chat permission ended. Ask main:18 for a new draft for unsent seats",
+        "paused": "dispatch is paused",
+        "cancelled": "message was cancelled",
+        "unknown": "client result unknown. Check the receipt before any other action",
+        "waiting": "no notice yet. Check the client before continuing",
+    }
+    labels = {"awaiting Claude": "through main:18", "offered": "need a paste",
+              "accepted": "accepted by client", "read": "read", "acknowledged": "acknowledged"}
     for number, batch in batches:
         if batch in ("withdrawn", "cancelled", "expired"):
             lines.append(f"{number} · {batch}")
@@ -277,15 +288,17 @@ def receipts(desk, batches, *, concise=False):
                 outcome = "awaiting Claude"
             else:
                 outcome = row["state"]
-            counts[outcome] += 1
+            if outcome in labels:
+                counts[labels[outcome]] += 1
+            else:
+                lines.append(f"{number} · {row['name']} · {reasons.get(outcome, outcome)}")
             if outcome == "offered":
                 window = desk.manifest(batch)["group"]["windows"][row["name"]]
                 pastes.extend([f"Paste once in window {window} for {row['name']}",
                                Notice(row["name"], "paste", row["delivery"]).line])
-            if outcome in ("waiting", "unknown", "stale", "expired"):
-                lines.append(f"{number} · {row['name']} · {outcome}")
-        total = "1 window" if len(rows) == 1 else f"{len(rows)} windows"
-        lines.append(f"{number} · {total} · " + ", ".join(f"{n} {k}" for k, n in counts.items()))
+        if counts:
+            total = "1 window" if len(rows) == 1 else f"{len(rows)} windows"
+            lines.append(f"{number} · {total} · " + ", ".join(f"{n} {k}" for k, n in counts.items()))
         if not concise:
             lines.append("Batch " + batch)
     return lines + pastes
@@ -337,6 +350,9 @@ def wait_group(desk, actor, number, seconds):
     group, docs = frozen(d, number)
     require(pairing.session(actor) == "pairs/session/" + group["origin"]["owner"], "wrong advisor")
     end = monotonic() + seconds
+    # Most approvals in a partial group need no further relay. Poll the cheap
+    # slots for new decisions and revisit old batches only once a minute.
+    checked = {}
     while True:
         pending, lines = False, []
         for doc in docs:
@@ -345,6 +361,9 @@ def wait_group(desk, actor, number, seconds):
             if state == "open" and rules.deadline(doc["packet"]) > d.clock():
                 pending = True
             elif generation == 2 and state not in ("cancelled", "withdrawn", "superseded"):
+                if state in checked and monotonic() < checked[state]:
+                    continue
+                checked[state] = monotonic() + 60
                 if any(row["route"] == "relay" and row["state"] == "waiting" and row["availability"] == "open"
                        for row in desk.status(state)):
                     lines.append(f"{executable(d)} relay {state}")
