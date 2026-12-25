@@ -2,10 +2,10 @@
 from __future__ import annotations
 
 import re
-from typing import NamedTuple
+from typing import Iterator, NamedTuple
 
 FENCE = re.compile(r"\s*(?:(`{3,})[^`]*|(~{3,}).*)")  # ```x``` is a word in a line of text
-HEADING = re.compile(r"(#{1,6})(?:[ \t]+(.*))?")
+HEADING = re.compile(r" {0,3}(#{1,6})(?:[ \t]+(.*))?")
 
 
 class Heading(NamedTuple):
@@ -15,8 +15,9 @@ class Heading(NamedTuple):
     below: int
 
 
-def headings(text: str) -> list[Heading]:
-    found, fence, below = [], "", 0
+def prose(text: str) -> Iterator[tuple[str, int, int]]:
+    """The lines outside code blocks, each with where it starts and where the next one does."""
+    fence, below = "", 0
     for whole in text.split("\n"):
         line, start, below = whole.rstrip(), below, below + len(whole) + 1
         if fence:
@@ -24,9 +25,12 @@ def headings(text: str) -> list[Heading]:
                 fence = ""
         elif opened := FENCE.fullmatch(line):
             fence = opened[1] or opened[2]
-        elif heading := HEADING.fullmatch(line):
-            found.append(Heading(len(heading[1]), heading[2] or "", start, below))
-    return found
+        else:
+            yield line, start, below
+
+
+def headings(text: str) -> list[Heading]:
+    return [Heading(len(found[1]), found[2] or "", start, below) for line, start, below in prose(text) if (found := HEADING.fullmatch(line))]
 
 
 def section(text: str, title: str, levels: tuple[int, ...] = (2, 3, 4)) -> str | None:

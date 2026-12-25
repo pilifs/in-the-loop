@@ -7,7 +7,7 @@ from pathlib import Path
 import re
 import sqlite3
 
-from factory.base.headings import headings, section
+from factory.base.headings import headings, prose, section
 from factory.briefs import brief_artifacts
 from factory.briefs import brief_inbox as inbox
 from factory.briefs import durable_brief as db
@@ -436,7 +436,7 @@ def ending_warnings(body, ending):
         warnings = []
         if db.claims_stop(body):
             warnings.append("Remove the Stopping point heading from this open-ended brief")
-        if re.search(r"\b(?:finish|done)\s+when\b", body, re.I):
+        if re.search(r"\b(?:finish|done)\s+when\b", "\n".join(line for line, *_ in prose(body)), re.I):
             warnings.append("Replace 'finish when' or 'done when' with progress signals and invariants")
         if not section(body, db.DIRECTION):
             warnings.append("Describe the direction and progress signals under ## Direction and progress")

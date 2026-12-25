@@ -206,8 +206,8 @@ class Headings(unittest.TestCase):
                 self.assertIsNone(section(no, "Stopping point"))
 
     def test_a_section_holds_its_examples_and_its_deeper_parts(self):
-        said = "Run this:\n\n```sh\n## not a heading\n```\n\n#### Not part of it\n\nA seventh."
-        page = f"# A page\r\n\r\n### Stopping point\n\n{said}\n\n### After\n\nMore.\n"
+        said = "Run this:\n\n```sh\n## not a heading\n```\n\n#### Not part of it\n\nA seventh.\n\n    ## code, set in by four"
+        page = f"# A page\r\n\r\n### Stopping point\n\n{said}\n\n   ### After\n\nMore.\n"
         self.assertEqual([(h.level, h.words) for h in headings(page)], [(1, "A page"), (3, "Stopping point"), (4, "Not part of it"), (3, "After")])
         self.assertEqual((section(page, "Stopping point"), section(page, "Stopping point", (2,)), section(page, "After")), (said, None, "More."))
 

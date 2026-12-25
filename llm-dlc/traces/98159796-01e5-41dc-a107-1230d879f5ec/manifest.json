@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2026-12-25T22:11:21.802Z",
-  "duration_seconds": 351098,
+  "ended": "2026-12-25T22:12:59.231Z",
+  "duration_seconds": 351196,
   "stats": {
     "turns": 120,
-    "api_calls": 3212,
-    "tool_calls": 5080,
+    "api_calls": 3216,
+    "tool_calls": 5087,
     "tool_errors": 70,
     "compactions": 44,
     "peak_context_tokens": 566885,
     "usage": {
-      "input_tokens": 6634,
-      "output_tokens": 7359021,
-      "cache_read_input_tokens": 1090464456,
-      "cache_creation_input_tokens": 22519129
+      "input_tokens": 6642,
+      "output_tokens": 7367978,
+      "cache_read_input_tokens": 1092254828,
+      "cache_creation_input_tokens": 22544162
     }
   },
   "tools": {
-    "Bash": 4924,
+    "Bash": 4931,
     "Write": 39,
     "Read": 31,
     "ToolSearch": 23,
@@ -700,24 +700,24 @@
     {
       "index": 44,
       "started": "2026-12-25T20:04:42.948Z",
-      "ended": "2026-12-25T22:11:21.802Z",
+      "ended": "2026-12-25T22:12:59.231Z",
       "turns": 2,
-      "api_calls": 70,
+      "api_calls": 74,
       "usage": {
-        "input_tokens": 144,
-        "output_tokens": 133775,
-        "cache_read_input_tokens": 19131296,
-        "cache_creation_input_tokens": 589400
+        "input_tokens": 152,
+        "output_tokens": 142732,
+        "cache_read_input_tokens": 20921668,
+        "cache_creation_input_tokens": 614433
       },
-      "peak_context_tokens": 437729
+      "peak_context_tokens": 462762
     }
   ],
   "log": {
-    "sha256": "3d780a33bdbca503dddd9f6989a0fddc699b80655e2fc674974efd505510ec53",
-    "bytes": 47086342,
-    "lines": 39218,
+    "sha256": "d15f2b16f2ee39654b6ae2530dd3975096e159c7bb639986ba709752e716e4fe",
+    "bytes": 47161382,
+    "lines": 39268,
     "gzip_bytes": null,
-    "cutId": "b3583e3519ba3ffefb2cf3518277bd1f4dcff49b63e702b5ccb4e0e57889829a",
+    "cutId": "4006581c2ca4698911ea2ce37c863cac319493eb5892590a9460d6d43c3748f9",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -2884,6 +2884,14 @@
       "summary": "Look for an answer only if its question is still open",
       "body": "Each time a run's watcher asks what is pending, the run's events were gone through and every question's answer was looked up before its deadline was. After 1,000 expired questions, finding the open one took 1,001 looks. Now the deadline comes first, so it takes one. It is checked once more after the look, as before, because the look itself can take past it.\n\nThe order of the questions, withdrawn ones, the end of a run and the check of an answer given in time are unchanged. Each of 5 deliberate faults fails a quick test. Tests that take over 0.2 seconds haven't run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "3d780a33bdbca503dddd9f6989a0fddc699b80655e2fc674974efd505510ec53"
+    },
+    {
+      "change_id": "tyknykurulrutswqummmkvtxyxnntkpq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Read a page's examples and set-in headings the same way everywhere",
+      "body": "Intake warns if an open brief says \"done when\" or \"finish when\". It searched code blocks too, so a brief that shows how to write a bounded one was warned for its example. The search now leaves code blocks out, with the same scanner as the headings. A real sentence still gives the warning.\n\nMarkdown lets a heading be set in by up to three spaces. Such a heading didn't end a section, so its text was read as part of the stopping point. It counts now. A line that is set in by four is code, as before.\n\nBoth found by sp-r in review. Each of 25 deliberate faults fails a quick test. Tests that take over 0.2 seconds haven't run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "d15f2b16f2ee39654b6ae2530dd3975096e159c7bb639986ba709752e716e4fe"
     }
   ],
   "logs": {
@@ -4504,6 +4512,15 @@
       "lines": 39218,
       "gzip_bytes": null,
       "cutId": "b3583e3519ba3ffefb2cf3518277bd1f4dcff49b63e702b5ccb4e0e57889829a",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "d15f2b16f2ee39654b6ae2530dd3975096e159c7bb639986ba709752e716e4fe": {
+      "url": null,
+      "bytes": 47161382,
+      "lines": 39268,
+      "gzip_bytes": null,
+      "cutId": "4006581c2ca4698911ea2ce37c863cac319493eb5892590a9460d6d43c3748f9",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }

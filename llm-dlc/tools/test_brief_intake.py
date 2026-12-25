@@ -578,7 +578,7 @@ class Intake(unittest.TestCase):
         self.assertNotIn("ending", q.ran_with(entry, plan, plan, origins, "domain")["settings"])
 
     def test_intake_takes_no_example_and_no_empty_section_for_the_authors_criteria(self):
-        example = "Write it so:\n\n```md\n## Stopping point\n\nAn example.\n\n## Direction and progress\n\nOn.\n```\n"
+        example = "Write it so:\n\n```md\n## Stopping point\n\nDone when it works.\n\n## Direction and progress\n\nOn.\n```\n"
         bounded, open_ = (lambda body: len(intake.ending_warnings(body, "bounded"))), (lambda body: len(intake.ending_warnings(body, "open")))
         for body, missing in ((example, 1), (example + "## Stopping point\n\nBoth pass.\n", 0), ("## Stopping point\n\n## After\n\nMore.\n", 1),
                               ("##\nStopping point\nBoth pass.\n", 1), ("### Stopping point\nBoth pass.\n", 1)):
