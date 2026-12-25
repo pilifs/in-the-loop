@@ -2188,3 +2188,19 @@ fn base64_needs_the_current_bytes_even_after_an_unrelated_allocation() {
         }
     }
 }
+
+#[test]
+fn boolean_allocations_keep_their_class_through_casts_and_slices() {
+    jvmcontract::tool_tier!();
+    let Some(c) = classes() else { return };
+    assert!(Command::new("java").arg("-cp").arg(c).arg("claims.Flags").status().unwrap().success());
+    for (method, want) in [
+        ("boolIsByte", Verdict::Violation), ("castOk", Verdict::Violation),
+        ("boolIsBool", Verdict::Verified), ("byteIsBool", Verdict::Violation),
+    ] {
+        let answer = run(&options(c, &format!("claims.Flags#{method}"), 8, method));
+        assert_eq!(answer.verdict, want, "{method}: {}", answer.output);
+    }
+    let answer = run(&options(c, "claims.Flags#slice", 100000, "boolean-slice"));
+    assert_eq!(answer.verdict, Verdict::Verified, "{}", answer.output);
+}
