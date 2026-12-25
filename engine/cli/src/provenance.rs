@@ -2,7 +2,7 @@
 //! wall clock, mutable checkout state or shared-journal cursor participates.
 mod index;
 mod integration;
-mod links;
+pub(crate) mod links;
 pub(crate) mod live;
 use integration::Integration;
 use crate::{events::{hooks, window::{self, Boundary}}, Result};

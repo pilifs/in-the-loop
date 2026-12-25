@@ -1494,6 +1494,16 @@ fn only_a_closed_launch_can_contribute_turns_to_a_resume() {
     begin("startup");
     let (one, record) = prepare(1, worker, &call("first"), base.trim());
     let pending = call("not-committed");
+    // The old raw distance limit lost this interval in a busy checkout.
+    // Unrelated application work must not consume the session's turn budget.
+    for batch in [0, 1] {
+        let rows: Vec<_> = (0..2050).map(|i| json!({"source":"other","kind":"Noted","key":format!("{batch}/{i}"),
+            "version":1,"inputs":[],"data":{}})).collect();
+        let mut child = machine.command(&repo, "itl").args(["events","append"])
+            .stdin(Stdio::piped()).stdout(Stdio::null()).spawn().unwrap();
+        serde_json::to_writer(child.stdin.take().unwrap(), &rows).unwrap();
+        assert!(child.wait().unwrap().success());
+    }
     close();
     begin("resume");
     hook("PreToolUse", json!({"turn_id":"child", "tool_use_id":"child", "agent_id":"child"}));
@@ -1502,6 +1512,9 @@ fn only_a_closed_launch_can_contribute_turns_to_a_resume() {
     let joined = why(&two);
     assert_eq!(joined["origins"][0]["after"], record, "{joined}");
     assert_eq!(joined["origins"][0]["turns"], json!([pending["turn"], after["turn"]]));
+    let indexed = machine.json(&repo, &["why", &two, "--json=v2", "--tools"]);
+    assert_eq!(indexed["origins"][0]["turns"], joined["origins"][0]["turns"]);
+    assert_eq!(indexed["origins"][0]["tools"].as_array().unwrap().len(), 2);
 
     // A stopped turn is not evidence that the earlier client exited.
     begin("resume");

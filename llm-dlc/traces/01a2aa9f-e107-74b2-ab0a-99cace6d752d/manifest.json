@@ -170,6 +170,14 @@
       "log_sha256": "bb0a65b1112ee8a29ea5f514d042f4c34faba38abd3c008069869dafc732bdf6"
     },
     {
+      "change_id": "lnssltvotwwwmrrvvktlwyuuntxvkvkx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep unrelated activity out of the commit turn limit",
+      "body": "The first phase 2 candidate had a verified call 11,069 journal entries after its predecessor. The direct reader lost the interval. Index session offsets with the assertion checkpoint and seek to the previous call on long spans. Bound the selected session and cold catch-up separately.\n\nA resumed-launch regression with 4,100 intervening events failed on the earlier reader and now keeps both turns. The live case agrees in both worktrees. The quick series 649ca16e09dd41cc93454ace741d0c05 passed 1,711 tests with no skips. Guide links, test registration and retired callers checked clean. Slower tests have not run.",
+      "log_sha256": "01a4ffcd41cb11fc80600287f2ee64e636497c98261807793192f519937d76d5"
+    },
+    {
       "change_id": "oswkptxowvztozwrrvmvvkzmsstnvwmx",
       "commit_id": null,
       "immutable": false,
@@ -179,6 +187,15 @@
     }
   ],
   "logs": {
+    "01a4ffcd41cb11fc80600287f2ee64e636497c98261807793192f519937d76d5": {
+      "bytes": 6726560,
+      "lines": 4382,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "67b6ba8d9639023547c6d727fa63dff02fd905f750790c5ca133a917f8468b85",
+      "stream": "01a2aa9f-e107-74b2-ab0a-99cace6d752d",
+      "generation": 1
+    },
     "1e23a93d54b4267d10c20e9325c39f70df98bc41e7840fd382a3f5d786203eef": {
       "bytes": 2859124,
       "lines": 1796,

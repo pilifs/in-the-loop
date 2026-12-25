@@ -318,7 +318,7 @@ and head identify the binding. An integration event records its incoming commit,
 Only verified Git parent relationships connect them. The query looks up at most 32 additional commits for this check.
 The [index](../local/README.md#commit-provenance) selects up to 4,096 writer records (16 MiB).
 A direct fallback checks that many recent records. Discovery covers up to 1,024 Git worktrees (1 MiB)
-and a turn interval covers up to 4,096 journal events. It reports a gap when evidence falls outside these bounds. Keep reports private.
+and a turn interval covers up to 4,096 events of the selected session. Unrelated events do not use that allowance. It reports a gap when evidence falls outside these bounds. Keep reports private.
 
 ### Pin and replay a commit report
 

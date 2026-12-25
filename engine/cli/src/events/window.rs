@@ -1,6 +1,6 @@
 //! Recorded work in one journal, cut at the exact starts of the commit calls.
 use super::{entries, hooks, origin, Event};
-use crate::Result;
+use crate::{provenance::links, Result};
 use itl_adapters::git;
 use itl_local::{agents::checkout, Lookup, Store, APPLICATION, MAX_RECORDS};
 use itl_standard::Id;
@@ -94,7 +94,7 @@ pub(crate) fn turns(root: &Path, through: &Boundary, after: Option<&Boundary>) -
         Some(_) => return Err("boundaries from different launches".into()),
         None => through.launch,
     };
-    collect(&store, through, first, None)
+    collect(root, &store, through, first, None)
 }
 
 // SessionStarted and its invocation are filed together. Check the mode in
@@ -135,7 +135,7 @@ pub(crate) fn continuation(root: &Path, through: &Boundary, previous: &Boundary,
     }
     previous.check(&store)?;
     let chain = Resume { active: previous.launch, closed: false };
-    Ok(Some(collect(&store, through, previous.call, Some(chain))?))
+    Ok(Some(collect(root, &store, through, previous.call, Some(chain))?))
 }
 
 /// The session can have several launches, even within the same batch.
@@ -166,40 +166,47 @@ impl Resume {
     }
 }
 
-fn collect(store: &Lookup, through: &Boundary, first: Id, mut resume: Option<Resume>) -> Result<Interval> {
+// A busy worktree can add thousands of unrelated facts between two
+// calls. Keep the same limit on session work even across a long gap.
+fn references(root: &Path, store: &Lookup, through: &Boundary, first: Id) -> Result<Vec<links::Reference>> {
     let (lower, _) = store.position(first)?.ok_or("unknown start of interval")?;
-    if lower >= through.offset || through.offset - lower > MAX_RECORDS as u64 {
-        return Err("unordered or oversized turn interval".into());
+    if lower >= through.offset { return Err("unordered turn interval".into()); }
+    if through.offset - lower > MAX_RECORDS as u64 {
+        return links::session(root, store, &through.journal, through.session, lower, through.offset);
     }
     let before = store.before_group(first)?;
+    let mut rows = Vec::new();
+    for group in store.groups(before.as_ref())?.take(MAX_RECORDS + 1) {
+        let group = group?;
+        rows.extend(group.attachments.into_iter().filter(|row| row.offset > lower && row.offset <= through.offset
+            && row.topic == APPLICATION && row.cause == through.session).map(|row| (row.offset, row.id, row.sha256)));
+        if group.head.next > through.offset { break; }
+    }
+    Ok(rows)
+}
+
+fn collect(root: &Path, store: &Lookup, through: &Boundary, first: Id, mut resume: Option<Resume>) -> Result<Interval> {
     let mut read = entries(store);
     let mut seen = HashSet::new();
     let mut interval = Interval::default();
-    for group in store.groups(before.as_ref())?.take(MAX_RECORDS + 1) {
-        let group = group?;
-        for row in group.attachments {
-            if row.offset <= lower || row.offset > through.offset || row.topic != APPLICATION || row.cause != through.session {
-                continue;
-            }
-            let event = read(row.id, row.sha256)?.event;
-            if event.version != 1 || !hooks::client(&event.source).is_some_and(|client| client.name == through.client) {
-                return Err("unknown session event".into());
-            }
-            if let Some(chain) = &mut resume {
-                chain.advance(&event)?;
-            } else if event.inputs != [through.launch] { continue; }
-            if !matches!(event.kind.as_str(), "PromptSubmitted" | "ToolStarted")
-                || origin::handle(&event, "agent")? != through.agent { continue; }
-            let id = origin::handle(&event, "turn")?.ok_or("unnamed turn in interval")?;
-            if seen.insert(id) { interval.turns.push(id); }
-            if event.kind == "ToolStarted" {
-                interval.calls.push(Call { id: row.id, turn: id, launch: event.inputs[0], offset: row.offset });
-            }
-            if row.id == through.call && row.offset == through.offset && group.head.sha256 == through.head {
-                return Ok(interval);
-            }
+    for (offset, call, digest) in references(root, store, through, first)? {
+        let event = read(call, digest)?.event;
+        if event.version != 1 || !hooks::client(&event.source).is_some_and(|client| client.name == through.client) {
+            return Err("unknown session event".into());
         }
-        if group.head.next > through.offset { break; }
+        if let Some(chain) = &mut resume {
+            chain.advance(&event)?;
+        } else if event.inputs != [through.launch] { continue; }
+        if !matches!(event.kind.as_str(), "PromptSubmitted" | "ToolStarted")
+            || origin::handle(&event, "agent")? != through.agent { continue; }
+        let turn = origin::handle(&event, "turn")?.ok_or("unnamed turn in interval")?;
+        if seen.insert(turn) { interval.turns.push(turn); }
+        if event.kind == "ToolStarted" {
+            interval.calls.push(Call { id: call, turn, launch: event.inputs[0], offset });
+        }
+        // through.check verified the exact group head at this offset on
+        // this open journal before either lookup path began.
+        if call == through.call && offset == through.offset { return Ok(interval); }
     }
     Err("turn interval did not reach the commit call".into())
 }

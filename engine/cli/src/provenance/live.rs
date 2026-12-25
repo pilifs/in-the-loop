@@ -195,8 +195,9 @@ fn live(root: &Path, rev: &str, tools: bool) -> Result<Value> {
         found.calls.entry((session, call)).or_default().insert(stream, json!({"state":"pending"}));
     }
     for stream in &streams {
-        if targets.is_empty() && (known || missing.is_none()) {
-            if let Ok(Some((head, rows))) = links::cached(root, &dir, stream, &commit) {
+        if known || missing.is_none() {
+            let sessions = targets.keys().map(|&(session, _)| session);
+            if let Ok(Some((head, rows))) = links::cached(root, &dir, stream, &commit, sessions) {
                 pins.sources.insert(stream.clone(), Some(head));
                 found.assertions.extend(rows);
                 continue;

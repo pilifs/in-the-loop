@@ -56,10 +56,16 @@ impl<C: Serialize + DeserializeOwned> Index<C> {
 
     /// Values of keys strictly extending the prefix, in key order.
     pub fn prefix<T: DeserializeOwned>(&self, prefix: &str) -> Result<Vec<T>> {
+        self.range(prefix, prefix, None, 100_000)
+    }
+
+    /// Seek past the lower bound and stop at the inclusive upper bound.
+    pub fn range<T: DeserializeOwned>(&self, prefix: &str, after: &str, through: Option<&str>, limit: usize) -> Result<Vec<T>> {
         let mut result = Vec::new();
-        let mut from = prefix.to_owned();
+        let mut from = after.to_owned();
         while let Some((key, value)) = self.rows.nearest(prefix, &from, true)? {
-            if result.len() >= 100_000 { return Err("too many projection matches".into()); }
+            if through.is_some_and(|end| key.as_str() > end) { break; }
+            if result.len() >= limit { return Err("too many projection matches".into()); }
             result.push(serde_json::from_str(value.get())?);
             from = key;
         }

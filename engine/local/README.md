@@ -36,11 +36,12 @@ Git worktrees on first use. A registration contains only the stream handle. It s
 worktree goes away while the original private journal remains. A separate clone gets its own registry.
 An unregistered history of a removed worktree can only be read as an explicit offline copy.
 
-The writer and assertion indexes are disposable. One sealed tip names immutable tables and the exact
+The writer, session and assertion indexes are disposable. Session rows pin positions and attachment references.
+The reader can seek past a long interval of unrelated work without opening its payloads. One sealed tip names immutable tables and the exact
 source position they cover. A concurrent reader can apply a suffix in memory. A damaged checkpoint or
 another chain requires rebuilding from the source. The writer rebuild reads at most 131,072 records
-or 128 MiB and can fall back to a bounded recent suffix. Each local assertion pass advances at most 4,096
-groups per source. A larger backlog shows a gap until another read catches up. A warm read checks the
+or 128 MiB and can fall back to a bounded recent suffix. Each local pass stops at 16,384 groups or the first group that brings the pass to 262,144
+records per source. A larger backlog shows a gap until another read catches up. A warm read checks the
 unchanged head and uses indexed rows. Tool lookups open only the needed event payloads.
 The reader considers up to 4,096 registered sources, 10,000 queued names and 800 matching small files.
 Keep the registry and private report receipts. Each receipt is an empty file named by the digest of the
