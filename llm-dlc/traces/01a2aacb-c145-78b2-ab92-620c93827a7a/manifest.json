@@ -12,51 +12,69 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-25T01:34:14.962Z",
-  "ended": "2026-12-25T14:45:45.470Z",
-  "duration_seconds": 47491,
+  "ended": "2026-12-25T18:34:17.290Z",
+  "duration_seconds": 61202,
   "stats": {
-    "turns": 2,
-    "api_calls": 108,
-    "tool_calls": 189,
+    "turns": 7,
+    "api_calls": 245,
+    "tool_calls": 400,
     "tool_errors": 3,
-    "compactions": 0,
-    "peak_context_tokens": 245659,
+    "compactions": 1,
+    "peak_context_tokens": 297839,
     "usage": {
-      "input_tokens": 408158,
-      "output_tokens": 57650,
-      "cache_read_input_tokens": 15977780,
+      "input_tokens": 683618,
+      "output_tokens": 120403,
+      "cache_read_input_tokens": 37439297,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 92,
-    "exec": 89,
-    "followup_task": 5,
-    "spawn_agent": 3
+    "exec": 190,
+    "Bash": 186,
+    "followup_task": 15,
+    "list_agents": 3,
+    "spawn_agent": 3,
+    "request_user_input_async": 1,
+    "send_message_to_user_async": 1,
+    "wait": 1
   },
   "files_touched": [],
   "context_windows": [
     {
       "index": 0,
       "started": "2026-12-25T01:34:14.962Z",
-      "ended": "2026-12-25T14:45:45.470Z",
-      "turns": 2,
-      "api_calls": 108,
+      "ended": "2026-12-25T16:45:26.750Z",
+      "turns": 3,
+      "api_calls": 140,
       "usage": {
-        "input_tokens": 408158,
-        "output_tokens": 57650,
-        "cache_read_input_tokens": 15977780,
+        "input_tokens": 465298,
+        "output_tokens": 71037,
+        "cache_read_input_tokens": 24703203,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 245659
+      "peak_context_tokens": 297839
+    },
+    {
+      "index": 1,
+      "started": "2026-12-25T16:45:26.760Z",
+      "ended": "2026-12-25T18:34:17.290Z",
+      "turns": 4,
+      "api_calls": 105,
+      "usage": {
+        "input_tokens": 218320,
+        "output_tokens": 49366,
+        "cache_read_input_tokens": 12736094,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 217534
     }
   ],
   "log": {
-    "sha256": "070c085e2c39e7757fe11f2dd2cec837f505416f222280c73012957f201d6200",
-    "bytes": 2118157,
-    "lines": 847,
+    "sha256": "ffb76936bf608022ac0d1b6343db6622a44a8c48510fd1e0257a980132081913",
+    "bytes": 4432642,
+    "lines": 1886,
     "gzip_bytes": null,
-    "cutId": "d2c6baabc7eb32e857153b21fe7c935c6dd73b8645eec746037f39f0124a9500",
+    "cutId": "88ba8810f1cece75beda1c19814ade1497ea0c9016dc98061008e6554a73231e",
     "generation": 1,
     "stream": "01a2aacb-c145-78b2-ab92-620c93827a7a"
   },
@@ -85,6 +103,14 @@
       "summary": "proof-01-checked · 6 passed",
       "body": "Outputs applied for 6 of the 6 job(s). 20261225-130102-proof-01-checked-a7-free-eae0fb73: passed: 2 passed step(s) in 8m14s, peak 103.6 MiB (estimated 11m00s, 4.0 GiB); 6 output file(s) changed Applied 6 output(s). 20261225-130102-proof-01-checked-random-calendar-0fd29f1a: passed: 1 passed step(s) in 12m46s, peak 1.1 GiB (estimated 20m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261225-130102-proof-01-checked-random-cut-pairs-391d6089: passed: 1 passed step(s) in 14m13s, peak 442.9 MiB (estimated 15m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261225-130102-proof-01-checked-random-edges-0726f58e: passed: 1 passed step(s) in 5m23s, peak 745.0 MiB (estimated 10m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261225-130102-proof-01-checked-random-library-f3e7712e: passed: 1 passed step(s) in 3m52s, peak 498.1 MiB (estimated 10m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261225-130102-proof-01-checked-random-zeros-6d4b91e7: passed: 1 passed step(s) in 29m28s, peak 577.3 MiB (estimated 25m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
       "log_sha256": "070c085e2c39e7757fe11f2dd2cec837f505416f222280c73012957f201d6200"
+    },
+    {
+      "change_id": "vwkxprzlmsxzmuywulttrktsvoptopzu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 1 passed",
+      "body": "Outputs applied for 0 of the 1 job(s); 1 declared or produced none. 20261225-183159-test-the-first-six-java-verdict-cases-816c8793c316: passed: 3 passed step(s) in 4m57s, peak 3.1 GiB (estimated 4m00s, 6.0 GiB); signals: cargo:tests×1 Collected by the shared verification keeper.",
+      "log_sha256": "ffb76936bf608022ac0d1b6343db6622a44a8c48510fd1e0257a980132081913"
     }
   ],
   "logs": {
@@ -103,6 +129,15 @@
       "lines": 847,
       "gzip_bytes": null,
       "cutId": "d2c6baabc7eb32e857153b21fe7c935c6dd73b8645eec746037f39f0124a9500",
+      "stream": "01a2aacb-c145-78b2-ab92-620c93827a7a",
+      "generation": 1
+    },
+    "ffb76936bf608022ac0d1b6343db6622a44a8c48510fd1e0257a980132081913": {
+      "url": null,
+      "bytes": 4432642,
+      "lines": 1886,
+      "gzip_bytes": null,
+      "cutId": "88ba8810f1cece75beda1c19814ade1497ea0c9016dc98061008e6554a73231e",
       "stream": "01a2aacb-c145-78b2-ab92-620c93827a7a",
       "generation": 1
     }
