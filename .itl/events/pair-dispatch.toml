@@ -1,0 +1,34 @@
+# Terminal rehearsal. No message, session address or signature belongs in the journal.
+schema = "itl-events/v1"
+
+[DispatchDraft]
+version = 1
+role = "input"
+says = "An advisor fixed one occurrence of a message and its intended audience"
+facts = { document = "digest", scope = "digest", author = "digest" }
+
+[DispatchApproval]
+version = 1
+role = "decision"
+says = "A detached approval binds the exact manifest to this occurrence"
+facts = { draft = "event", manifest = "digest", proof = "digest", channel = ["terminal", "rehearsal"] }
+
+[DispatchDelivery]
+version = 1
+role = "decision"
+says = "One selected recipient can retrieve the message"
+facts = { batch = "event", owner = "digest", manifest = "digest", route = ["queue", "relay", "paste"] }
+keys = { batch = "batch", owner = "owner" }
+
+[DispatchReceipt]
+version = 1
+role = "outcome"
+says = "A notice or a reader reported one step of this delivery"
+facts = { delivery = "event", result = ["attempting", "accepted", "offered", "unknown", "read", "acknowledged", "stale", "expired"] }
+keys = { delivery = "delivery" }
+
+[DispatchClosed]
+version = 1
+role = "decision"
+says = "The author withdrew the proposal or the person cancelled outstanding deliveries"
+facts = { draft = "event", reason = ["withdrawn", "cancelled"] }

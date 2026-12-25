@@ -187,5 +187,108 @@ class Operator(unittest.TestCase):
                 signing.Verifier(key_line, True)
 
 
+@cost("tool")
+class Batch(unittest.TestCase):
+    def lab(self, count=16):
+        import subprocess
+        from factory.services.dispatch_lab import rehearsal
+        lab = self.enterContext(rehearsal(count))
+        repo = lab.packet.parent / "git"
+        common = subprocess.check_output(["git", "rev-parse", "--path-format=absolute", "--git-common-dir"],
+                                         cwd=repo, text=True)
+        self.assertEqual(Path(common.strip()), repo / ".git")
+        return lab
+
+    @cost("tool")
+    def test_changed_source_owner_or_move_stops_the_entire_batch(self):
+        from engine.python import itl_work as itl
+        lab = self.lab()
+        d = lab.dispatch
+        ref = lab.draft()
+        raw = rules.canonical(d.review(ref, int(d.clock()) + 60))
+        proof = lab.sign(raw)
+        original = lab.packet.read_bytes()
+        lab.packet.write_bytes(original + b" ")
+        with self.assertRaisesRegex(Problem, "packet changed"):
+            d.release(raw, proof)
+        lab.packet.write_bytes(original)
+        move = "pairs/moving/Willow-R"
+        d.work.apply(itl.put(move, "started", 0))
+        with self.assertRaises(Problem):
+            d.release(raw, proof)
+        d.work.apply(itl.put(move, None, 1))
+        self.assertEqual(rules.canonical(d.review(ref, rules.decode(raw)["expires"])), raw)
+        ref = lab.draft()
+        raw = rules.canonical(d.review(ref, int(d.clock()) + 60))
+        d.work.apply(itl.put("pairs/owner/Willow-R", "replacement", 1))
+        with self.assertRaises(Problem):
+            d.release(raw, lab.sign(raw))
+        self.assertEqual(list(d.work.events(kind="DispatchApproval")), [])
+        self.assertEqual(list(d.work.events(kind="DispatchDelivery")), [])
+
+    @cost("tool")
+    def test_two_signed_edits_have_one_winner_and_no_private_text_in_facts(self):
+        from concurrent.futures import ThreadPoolExecutor
+        from engine.python import itl_work as itl
+        lab = self.lab()
+        d = lab.dispatch
+        ref = lab.draft()
+        now = int(d.clock())
+        raw = [rules.canonical(d.review(ref, now + 120, exclude=["Elm-R"], edit=text))
+               for text in ("Blue flowers", "Yellow flowers")]
+        choices = [(buf, lab.sign(buf)) for buf in raw]
+
+        def race(choice):
+            try:
+                return d.release(*choice)
+            except (Problem, itl.Refused):
+                return None
+
+        with ThreadPoolExecutor(2) as pool:
+            winners = list(filter(None, pool.map(race, choices)))
+        self.assertEqual(len(winners), 1)
+        deliveries = list(d.work.events(kind="DispatchDelivery"))
+        self.assertEqual(len(deliveries), 15)
+        self.assertEqual({r["event"]["data"]["batch"] for r in deliveries}, set(winners))
+        self.assertEqual(len({r["event"]["data"]["manifest"] for r in deliveries}), 1)
+        journal = str([r["event"]["data"] for r in d.work.events() if r["event"]["kind"].startswith("Dispatch")])
+        for word in ["flowers", "class album", "leaf", str(lab.packet), lab.actors["Oak-W"]["id"]]:
+            self.assertNotIn(word, journal)
+
+    @cost("tool")
+    def test_an_excluded_seat_can_move_and_an_approval_can_be_reconciled(self):
+        from engine.python import itl_work as itl
+        lab = self.lab(3)
+        d, ref = lab.dispatch, lab.draft()
+        d.work.apply(itl.put("pairs/moving/Birch-R", "started", 0))
+        raw = rules.canonical(d.review(ref, int(d.clock()) + 60, exclude=["Birch-R"]))
+        proof = lab.sign(raw)
+        batch = d.release(raw, proof)
+        self.assertEqual(d.release(raw, proof), batch)
+        self.assertEqual(len(list(d.work.events(kind="DispatchDelivery"))), 2)
+
+    @cost("tool")
+    def test_late_signature_and_withdrawn_draft_do_not_release(self):
+        from factory.services.dispatch_lab import ADVISOR
+        lab = self.lab(32)
+        d = lab.dispatch
+        ref = lab.draft()
+        d.clock = lambda: 200
+        with self.assertRaises(Problem):
+            d.review(ref, 90000)
+        raw = rules.canonical(d.review(ref, 300))
+        proof = lab.sign(raw)
+        d.clock = lambda: 300
+        with self.assertRaisesRegex(Problem, "expired"):
+            d.release(raw, proof)
+        d.clock = lambda: 250
+        with self.assertRaises(Problem):
+            d.close(ref, withdraw_by=lab.actors["Birch-W"])
+        d.close(ref, withdraw_by=lab.actors[ADVISOR])
+        with self.assertRaises(Problem):
+            d.release(raw, proof)
+        self.assertFalse(list(d.work.events(kind="DispatchDelivery")))
+
+
 if __name__ == "__main__":
     unittest.main()
