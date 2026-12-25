@@ -1275,8 +1275,9 @@ def committed_jobs(rev, needs_source=None, diagnostics=None, held=None, *, repor
         if not isinstance(job, dict):     # `[]`, a string: JSON, and no job. One such file is one row, never the whole queue's end
             not_a_job(f"not a job: a JSON {type(job).__name__} where an object is expected")
             continue
-        if not isinstance(job.get("id"), str):     # the view and the runner sort by it and keep jobs under it: one number among the texts ended both
-            not_a_job(f"not a job: its id is {json.dumps(job['id'])[:80] if 'id' in job else 'missing'} where a text is expected")
+        # The view and the runner sort, count and look up by what a file says before anything validates it: one value of another type ended both.
+        if wrong := wrong_type(job) or not job.get("id") and "id is missing":
+            not_a_job(f"not a job: its {wrong}")
             continue
         wanted = needs_source is None or needs_source(job.get("id") or Path(path).stem)
         parsed.append((job, path, wanted, not_a_job))
@@ -1336,6 +1337,16 @@ def queued_jobs(revs, needs_source=None, diagnostics=None, *, for_now=False):
     return jobs
 
 
+def invalid_files(diagnostics, seen):
+    """What to say of the files of the queue that are no jobs: each once, from the first commit that has it, however many workspaces do. Nothing
+    where another commit gave a job under that id (SEEN), which is the one that runs."""
+    first = {}
+    for item in diagnostics:
+        if item["id"] not in seen:
+            first.setdefault(item["id"], item)
+    return list(first.values())
+
+
 def load_priorities(rev=None):
     """The queue's priorities: {job id: {"priority": int, "reason": str}}, at the commit (as the jobs are read), or
     in the working copy when rev is None. They are kept apart from the job files, which are committed with the change
@@ -1350,6 +1361,50 @@ def load_priorities(rev=None):
         return {}
     return {k: v for k, v in (document.get("jobs") or {}).items() if isinstance(v, dict) and isinstance(v.get("priority"), int)}
 # Schemas
+
+
+# The Python types of a JSON value, by the schemas' name for it, and what to call it.
+JSON_TYPES = {"string": ((str,), "a text"), "integer": ((int,), "a whole number"), "number": ((int, float), "a number"),
+              "boolean": ((bool,), "true or false"), "array": ((list,), "a list"), "object": ((dict,), "an object")}
+
+
+def _types_of(schema):
+    """The types alone of a schema: for each form a value may take, its type and that of its fields, of others and of its items."""
+    if "oneOf" in schema:
+        return [form for one in schema["oneOf"] for form in _types_of(one)]
+    rest = schema.get("additionalProperties")
+    return [(schema.get("type") or ("string" if "enum" in schema or "const" in schema else None),
+             {name: _types_of(field) for name, field in schema.get("properties", {}).items()},
+             _types_of(rest) if isinstance(rest, dict) else None, _types_of(schema["items"]) if "items" in schema else None)]
+
+
+@functools.cache
+def _job_types():
+    """Those of both job formats in one, so a file of any format has them. A field neither names has no type here."""
+    first, second = (json.loads((CODE / folder / "job.schema.json").read_text())["properties"] for folder in (f"{HERE}/schema", "jobs/schema"))
+    return _types_of({"type": "object", "properties": {**first, **second}})
+
+
+def wrong_type(value, forms=None):
+    """The first place in a job file with a value of another type than the schemas say, in words, or None. The rest is validate's, which only
+    asks about a job that could start. This is asked of every file of the queue at each look, so it is no more than the types."""
+    forms = _job_types() if forms is None else forms
+    for kind, fields, rest, items in forms:
+        if kind is None or type(value) in JSON_TYPES[kind][0] or kind == "integer" and type(value) is float and value.is_integer():
+            break
+    else:
+        return f" is {json.dumps(value)[:80]} where {' or '.join(JSON_TYPES[form[0]][1] for form in forms)} is expected"
+    if type(value) is dict:
+        inner = value.items()
+    elif type(value) is list and items:
+        inner, fields, rest = enumerate(value), {}, items
+    else:
+        return None
+    for name, each in inner:
+        known = fields.get(name, rest)
+        if known and (wrong := wrong_type(each, known)):
+            return f"{name}{wrong}" if wrong.startswith(" ") else f"{name}/{wrong}"
+    return None
 
 
 def validate(document, schema_name):
@@ -1959,6 +2014,7 @@ class Runner:
         self.broken = set()    # ids whose run the pipeline itself failed around: released, and not taken again by this runner
         self.stopping = False
         self.told_elsewhere = set()
+        self.told_broken = {}  # what was said of a file of the queue that is no job, by the id its path gives
         # The free-disk floor (disk_look): since when admission is held for disk and by which job, what was said of
         # each job, and how many admissions were reported or deferred, for `status`.
         self.disk_held, self.disk_told, self.disk_counts = None, {}, {"reported": 0, "deferred": 0}
@@ -2029,8 +2085,13 @@ class Runner:
         self.scan_claims = claimed    # Already read for this scan. A finishing worker can release one before the pass is recorded.
         priorities = load_priorities(revs[0])
         settled = lambda job_id: job_id in done or job_id in claimed or job_id in self.running or job_id in self.broken
-        found = queued_jobs(revs, lambda job_id: not settled(job_id))
+        broken = []
+        found = queued_jobs(revs, lambda job_id: not settled(job_id), broken)
         self.specs = {job.get("id") or Path(path).stem: job for job, path, _ in found}    # every job's file as this scan read it
+        for item in invalid_files(broken, self.specs):
+            if self.told_broken.get(item["id"]) != item["problem"]:     # said once, not at every scan
+                self.told_broken[item["id"]] = item["problem"]
+                print(f"{item['id']}: invalid, not run: {item['path']} at {item['revision'][:12]}: {item['problem']}", flush=True)
         out, self.held = scheduling.selected(found, settled, priorities, rehearsal_hold, wanted, min_priority, self.release_job)
         for job_id in (job_id for job_id in self.held if wanted and job_id in wanted):
             print(f"{job_id}: held: {self.held[job_id]}", flush=True)
@@ -4515,7 +4576,7 @@ def lifecycle_view(config, revs, full=(), *, with_steps=False, for_now=False):
             rows.append({"id": job_id, "title": None, "path": None, "state": "running", "attempts": [], "result": None,
                          "why": f"claimed by a runner at work (pid {claim.get('pid')}), and its job file is not in {rev[:12]}",
                          "claim": {"at": claim.get("at"), "pid": claim.get("pid"), "host": claim.get("host"), "alive": True}})
-    for item in diagnostics:
+    for item in invalid_files(diagnostics, seen):
         rows.append({"id": item["id"], "title": None, "path": item["path"], "revision": item["revision"], "state": "invalid",
                      "why": f"{item['path']} at {item['revision'][:12]}: {item['problem']}", "attempts": [], "result": None})
     in_queue = seen | {item["id"] for item in diagnostics}

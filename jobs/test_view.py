@@ -5,6 +5,8 @@ reason, read by the keepers in place of lines of text. Each in a throwaway repos
   python3 jobs/test_view.py
 """
 
+import contextlib
+import io
 import json
 import shutil
 import os
@@ -823,28 +825,63 @@ class AQueueThatCouldNotBeRead(View):
         self.assertEqual(json.loads(repo.pipeline("status", "--json", check=False).stdout)["unknown"][0][:18], "queue: unavailable")
 
 
-class AnIdThatIsNoText(unittest.TestCase):
-    def test_that_file_is_named_and_the_runner_takes_up_the_other_jobs(self):
+class AFieldOfAnotherType(unittest.TestCase):
+    def queue(self, files, tmp):
+        """A runner on a queue of two commits that both hold these files, {name: job}. Its Git reads are stand-ins."""
         import pipeline
-        rev, folder = "a" * 40, "verification/jobs/20261225-000000-"
-        for wrong, said in (({"id": 7}, "7"), ({"id": None}, "null"), ({"id": ["a"]}, '["a"]'), ({}, "missing")):
-            files = {f"{folder}{name}.json": json.dumps(job).encode() for name, job in
-                     (("a", {"id": "20261225-000000-a"}), ("b", wrong), ("c", {"id": "20261225-000000-c"}))}
-            with (self.subTest(said), tempfile.TemporaryDirectory() as tmp,
-                  mock.patch.object(pipeline, "_job_listing", return_value=dict.fromkeys(files, "0" * 40)),
-                  mock.patch.object(pipeline, "show_many", return_value=files),
-                  mock.patch.object(pipeline, "_batch_last_commits", return_value=dict.fromkeys(files, (rev, "Queue work"))),
-                  mock.patch.object(pipeline, "resolve", side_effect=lambda revision: revision),
-                  mock.patch.object(pipeline, "load_priorities", return_value={}),
-                  mock.patch.object(pipeline.Runner, "done_ids", return_value=set()),
-                  mock.patch("sys.stderr")):
-                problems = []
-                pipeline.queued_jobs([rev], diagnostics=problems)
-                self.assertEqual(problems, [{"path": f"{folder}b.json", "revision": rev, "id": "20261225-000000-b",
-                                             "problem": f"not a job: its id is {said} where a text is expected"}])
-                runner = pipeline.Runner({"runner": {"state_dir": Path(tmp)}}, "none")
-                found = runner.pending([rev], wanted={f"20261225-000000-{name}" for name in "abc"})
-                self.assertEqual([job["id"][-1] for job, _, _ in found], ["a", "c"])
+        paths = {f"verification/jobs/20261225-000000-{name}.json": json.dumps(job).encode() for name, job in files.items()}
+        listing = lambda rev: {path: "0" * 40 for path in paths}
+        for name, stand_in in (("_job_listing", listing), ("show_many", lambda rev, wanted, blobs: {path: paths[path] for path in wanted}),
+                               ("_batch_last_commits", lambda rev, wanted: {path: (rev, "Queue work") for path in wanted}),
+                               ("resolve", lambda revision: revision), ("load_priorities", lambda rev: {})):
+            self.enterContext(mock.patch.object(pipeline, name, stand_in))
+        self.enterContext(mock.patch.object(pipeline.Runner, "done_ids", return_value=set()))
+        return pipeline, pipeline.Runner({"runner": {"state_dir": Path(tmp)}}, "none")
+
+    def test_that_file_is_one_row_and_the_runner_says_it_once_and_takes_up_the_other_jobs(self):
+        ids = {name: f"20261225-000000-{name}" for name in "abc"}
+        for wrong, said in (({"id": 7}, "id is 7 where a text is expected"), ({"id": None}, "id is null where a text is expected"),
+                            ({"id": ["a"]}, 'id is ["a"] where a text is expected'), ({}, "id is missing"), ({"id": ""}, "id is missing"),
+                            ({"id": ids["b"], "priority": "high"}, 'priority is "high" where a whole number is expected'),
+                            ({"id": ids["b"], "submitted": {"at": 5}}, "submitted/at is 5 where a text is expected"),
+                            ({"id": ids["b"], "supersedes": [ids["a"]]}, f'supersedes is ["{ids["a"]}"] where a text is expected')):
+            with self.subTest(said), tempfile.TemporaryDirectory() as tmp:
+                pipeline, runner = self.queue({"a": {"id": ids["a"]}, "b": wrong, "c": {"id": ids["c"]}}, tmp)
+                out, problems, two = io.StringIO(), [], ["1" * 40, "2" * 40]    # both commits hold the file
+                with contextlib.redirect_stdout(out):
+                    for _ in range(2):
+                        found = runner.pending(two, wanted=set(ids.values()))
+                        self.assertEqual([job["id"] for job, _, _ in found], [ids["a"], ids["c"]])
+                row = {"path": f"verification/jobs/{ids['b']}.json", "revision": two[0], "id": ids["b"], "problem": f"not a job: its {said}"}
+                self.assertEqual(out.getvalue(), f"{ids['b']}: invalid, not run: {row['path']} at {two[0][:12]}: {row['problem']}\n")
+                seen = [job["id"] for job, _, _ in pipeline.queued_jobs(two, diagnostics=problems)]
+                self.assertEqual((seen, pipeline.invalid_files(problems, seen)), ([ids["a"], ids["c"]], [row]))
+                self.assertEqual(pipeline.invalid_files(problems, [ids["b"]]), [])    # another commit has it as a job
+
+    def test_every_field_of_both_formats_has_its_type_checked(self):
+        import pipeline
+
+        def fields(schema, place=()):
+            for form in schema.get("oneOf", [schema]):
+                if place:
+                    yield place, form.get("type") == "boolean"
+                for name, field in form.get("properties", {}).items():
+                    yield from fields(field, (*place, name))
+                if isinstance(form.get("additionalProperties"), dict):
+                    yield from fields(form["additionalProperties"], (*place, "any"))
+                if "items" in form:
+                    yield from fields(form["items"], (*place, 0))
+        checked = 0
+        for schema in (HERE / "schema/job.schema.json", HERE.parent / "verification/schema/job.schema.json"):
+            for place, truth in fields(json.loads(schema.read_text())):
+                job = 7 if truth else True
+                for step in reversed(place):
+                    job = [job] if step == 0 else {step: job}
+                self.assertIn(f"{'/'.join(map(str, place))} is {7 if truth else 'true'} where ", pipeline.wrong_type(job) or "", place)
+                checked += 1
+        self.assertGreater(checked, 100)
+        for fine in ({}, {"priority": 1.0}, {"a word of a later format": [None]}, {"steps": [{"expectExit": [0, 1]}, {"expectExit": 3}]}):
+            self.assertIsNone(pipeline.wrong_type(fine), fine)
 
 
 class ClosedByALaterJob(unittest.TestCase):

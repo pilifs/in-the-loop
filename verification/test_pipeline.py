@@ -207,7 +207,7 @@ class RunnerWakeupTest(unittest.TestCase):
             if cancelled == "releasing":
                 claim.write_text(json.dumps({"host": "fixture", "pid": os.getpid()}))
 
-        def queued(revs, needs_source):
+        def queued(revs, needs_source, diagnostics=None):
             return [({"id": job}, job + ".json", "rev" if needs_source(job) else None) for job in ("one", *statuses)]
 
         def after_scan():

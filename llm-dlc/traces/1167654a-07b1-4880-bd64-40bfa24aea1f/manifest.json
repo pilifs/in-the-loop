@@ -12,30 +12,31 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T17:09:09.187Z",
-  "ended": "2026-12-25T01:11:23.526Z",
-  "duration_seconds": 28934,
+  "ended": "2026-12-25T01:47:21.913Z",
+  "duration_seconds": 31093,
   "stats": {
-    "turns": 81,
-    "api_calls": 470,
-    "tool_calls": 632,
-    "tool_errors": 12,
+    "turns": 87,
+    "api_calls": 518,
+    "tool_calls": 688,
+    "tool_errors": 13,
     "compactions": 5,
     "peak_context_tokens": 482353,
     "usage": {
-      "input_tokens": 1088,
-      "output_tokens": 543865,
-      "cache_read_input_tokens": 119867351,
-      "cache_creation_input_tokens": 1761475
+      "input_tokens": 1198,
+      "output_tokens": 610599,
+      "cache_read_input_tokens": 129367526,
+      "cache_creation_input_tokens": 1943077
     }
   },
   "tools": {
-    "Bash": 584,
-    "Monitor": 16,
+    "Bash": 635,
+    "Monitor": 18,
     "TaskStop": 13,
+    "ToolSearch": 8,
     "SendMessage": 7,
-    "ToolSearch": 7,
-    "CronCreate": 2,
+    "CronCreate": 3,
     "CronDelete": 2,
+    "Read": 1,
     "Write": 1
   },
   "files_touched": [
@@ -115,24 +116,24 @@
     {
       "index": 5,
       "started": "2026-12-25T01:08:32.012Z",
-      "ended": "2026-12-25T01:11:23.526Z",
-      "turns": 3,
-      "api_calls": 9,
+      "ended": "2026-12-25T01:47:21.913Z",
+      "turns": 9,
+      "api_calls": 57,
       "usage": {
-        "input_tokens": 18,
-        "output_tokens": 13406,
-        "cache_read_input_tokens": 748362,
-        "cache_creation_input_tokens": 93106
+        "input_tokens": 128,
+        "output_tokens": 80140,
+        "cache_read_input_tokens": 10248537,
+        "cache_creation_input_tokens": 274708
       },
-      "peak_context_tokens": 114657
+      "peak_context_tokens": 296259
     }
   ],
   "log": {
-    "sha256": "b156b119e08f385a732fbaf811b659fc3fef996ab64e8564961054069c399bd1",
-    "bytes": 5102951,
-    "lines": 5386,
+    "sha256": "e9b70b3296c8e023f18e88bca693982b5b254066765ecdaf08f99f51d3dbe5c4",
+    "bytes": 5660764,
+    "lines": 5871,
     "gzip_bytes": null,
-    "cutId": "e3fd7f223eded85ea2493dfbbc311747ff07e7bc6e6d1c2f08b218d0eb905731",
+    "cutId": "a513a9c134990bc2d46226d89778c37893044e544c36d60dd868122a05ba8887",
     "generation": 1,
     "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f"
   },
@@ -449,6 +450,14 @@
       "summary": "Keep one job file with a non-text id from ending the queue",
       "body": "A committed job file whose id is a number, null, a list or missing ended the queue view with a TypeError, and the runner's own read of the queue with it: both sort by the id and keep the jobs under it. The queue is read from every workspace's commit, so one such file anywhere stopped it for all of them.\n\nSuch a file is now left out where the job files are read, like a file that is no JSON. The view shows it as one invalid row with the reason, the runner prints a warning, and the other jobs go on.\n\nVerified on made-up repositories with eight kinds of id, through the real view and Runner.pending, before and after. The new unit test fails on the code before. Quick tests 176 of 176 and 168 replays agree. The slower tests have not run. All 4,396 job files in the repository have a text as id. A wrong type in submitted, priority, supersedes, needs, labels or steps can still end the view and is not part of this change.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "b156b119e08f385a732fbaf811b659fc3fef996ab64e8564961054069c399bd1"
+    },
+    {
+      "change_id": "xsvuoyrrrozusxkyotqvosqwsrlnnqpo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep any job file with a wrong type from ending the queue",
+      "body": "The view and the runner sort, count and look up by what a job file says before anything validates it. A priority of \"high\", a number for submitted, supersedes, needs, labels or steps, or a list where a text belongs ended both with an error, and with them the queue of every workspace, as a number for an id had.\n\nEvery file of the queue now has the types of its fields checked where it is read, against the two job schemas. One that differs is no job: the view shows one invalid row with the field and the value, and the runner says so once and goes on. That holds however many workspaces have the file, where each used to give a row and a warning at every scan. Another commit's good version of the file still runs. A field that no schema names, as a later format may have, is left alone.\n\nVerified on a queue of 1,193 files, each with one field of one format given one wrong type, beside two good jobs: 1,193 invalid rows, each said once, and both jobs passed. Before, the view and the runner failed. Files with strange values of the right types did not stop either. All 4,396 real job files pass, in about 0.06 s. Quick tests 173 of 173 and 168 replays agree. The slower tests have not run. A text with half a Unicode character still ends the view, which is not a matter of types.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "e9b70b3296c8e023f18e88bca693982b5b254066765ecdaf08f99f51d3dbe5c4"
     }
   ],
   "logs": {
@@ -728,6 +737,15 @@
       "lines": 5386,
       "gzip_bytes": null,
       "cutId": "e3fd7f223eded85ea2493dfbbc311747ff07e7bc6e6d1c2f08b218d0eb905731",
+      "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
+      "generation": 1
+    },
+    "e9b70b3296c8e023f18e88bca693982b5b254066765ecdaf08f99f51d3dbe5c4": {
+      "url": null,
+      "bytes": 5660764,
+      "lines": 5871,
+      "gzip_bytes": null,
+      "cutId": "a513a9c134990bc2d46226d89778c37893044e544c36d60dd868122a05ba8887",
       "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
       "generation": 1
     }
