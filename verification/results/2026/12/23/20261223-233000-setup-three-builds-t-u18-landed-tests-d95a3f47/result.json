@@ -1,0 +1,561 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261223-233000-setup-three-builds-t-u18-landed-tests-d95a3f47",
+  "title": "U18: landed-tests on the prepared inputs",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 0.6s, peak 38.8 MiB (estimated 2m00s, 1.0 GiB); 6 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/23/20261223-233000-setup-three-builds-t-u18-landed-tests-d95a3f47.json",
+    "sha256": "636b8c330fc0122f94c38a36e7b5fe7e78773813fb9980c6e8bc0c3d1fd25e5e",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261223-233000-setup-three-builds-t-u18-landed-tests-d95a3f47",
+      "title": "U18: landed-tests on the prepared inputs",
+      "description": "A task of the setup setup-three-builds-trial (request verification/setups/setup-three-builds-trial/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/ef4ed2115b090ead3be8e8a286146dee41db31f3c1d6b31fca9df16da194f410.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+      "purpose": "build",
+      "labels": {
+        "setup": [
+          "setup-three-builds-trial"
+        ]
+      },
+      "expected": "the archives that the resolution built with no network are here, each as its inventory names it",
+      "case": "U18",
+      "batch": {
+        "id": "setup-three-builds-trial",
+        "row": "U18-landed-tests",
+        "work": "d95a3f47ba9a39f4d138a12a6ad8e73245442bf2a9e070ca4b6e2009789e3c78"
+      },
+      "submitted": {
+        "by": "LAB, for step 3 of the plan for the setup of briefs (2026-12-23)",
+        "at": "2026-12-23T23:30:00+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "ef4ed2115b090ead3be8e8a286146dee41db31f3c1d6b31fca9df16da194f410"
+        }
+      ],
+      "requires": [],
+      "resources": {
+        "cpus": 1,
+        "memory": "1G",
+        "duration": "2m"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "verify-kept",
+          "run": "python3 jobs/case_task.py verification/setups/setup-three-builds-trial/cases/U18.json verify verification/setups/setup-three-builds-trial/out/U18/landed-tests",
+          "phase": "build"
+        }
+      ],
+      "outputs": [
+        "verification/setups/setup-three-builds-trial/out/U18/landed-tests/tests-fix.json",
+        "verification/setups/setup-three-builds-trial/out/U18/landed-tests/artifacts-fix.json",
+        "verification/setups/setup-three-builds-trial/out/U18/landed-tests/tests-parent.json",
+        "verification/setups/setup-three-builds-trial/out/U18/landed-tests/artifacts-parent.json",
+        "verification/setups/setup-three-builds-trial/out/U18/landed-tests/tests-transplant.json",
+        "verification/setups/setup-three-builds-trial/out/U18/landed-tests/kept.json"
+      ],
+      "format": 12
+    }
+  },
+  "sourceCommit": "d6a3b69754c9afd56f11ee7a9c9c3e2fa51f3e62",
+  "runnerRoles": {
+    "source": "d6a3b69754c9afd56f11ee7a9c9c3e2fa51f3e62",
+    "requiredLevel": 12,
+    "capabilities": [
+      "door.names",
+      "task.tests.setAside"
+    ],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "a16742107bb342becddcb61dc5d52d38f482ab8b",
+        "digest": "47bb4c0131d3ae34a9a4951c15c0592aa5cc2d9eacbc6eeb05f743c54ff43889",
+        "formatLevel": 13
+      },
+      "inputs": [
+        {
+          "key": "ef4ed2115b090ead3be8e8a286146dee41db31f3c1d6b31fca9df16da194f410",
+          "bundleDigest": "c80caae1e74f708495aae2acd5fb3cd1866f5ac60d168b50510fadab6752bf13",
+          "resolvedBy": {
+            "job": "20261224-232058-resolve-ef4ed2115b09-u18-build-the-jars",
+            "host": "claude-vm",
+            "sourceLists": "d6b0262d74328284357bcb0aff36fa18d96596ce6537c2e35b9ba69f6c051bfc"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "a16742107bb342becddcb61dc5d52d38f482ab8b",
+        "digest": "47bb4c0131d3ae34a9a4951c15c0592aa5cc2d9eacbc6eeb05f743c54ff43889",
+        "formatLevel": 13
+      }
+    }
+  },
+  "startedAt": "2026-12-24T23:52:15+00:00",
+  "finishedAt": "2026-12-24T23:52:36+00:00",
+  "wallSeconds": 21.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3837924,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "assignment": {
+      "schema": "itl-worker-slots/v1",
+      "instance": "f5ed2f5ec1be48b7a0c8ff3099b556ca",
+      "sequence": 2,
+      "active": [],
+      "early": false
+    },
+    "capacity": {
+      "schema": "itl-runner-capacity/v1",
+      "active": [],
+      "floorBytes": 8589934592,
+      "probes": [
+        {
+          "cpus": 1.0,
+          "memoryBytes": 1610612736,
+          "availableBytes": 88808849408
+        }
+      ]
+    },
+    "code": {
+      "digest": "47bb4c0131d3ae34a9a4951c15c0592aa5cc2d9eacbc6eeb05f743c54ff43889",
+      "commit": "a16742107bb342becddcb61dc5d52d38f482ab8b",
+      "formatLevel": 13
+    }
+  },
+  "limits": {
+    "cpus": 1.0,
+    "memoryLimitBytes": 1610612736,
+    "timeoutSeconds": 480.0
+  },
+  "estimate": {
+    "cpus": 1.0,
+    "memoryBytes": 1073741824,
+    "durationSeconds": 120.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 40632320,
+    "wallSeconds": 0.6,
+    "cpuSeconds": 0.4,
+    "memoryOfEstimate": 0.04,
+    "durationOfEstimate": 0.01
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "verify-kept",
+      "run": "python3 jobs/case_task.py verification/setups/setup-three-builds-trial/cases/U18.json verify verification/setups/setup-three-builds-trial/out/U18/landed-tests",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 0.40394868700241204,
+        "truncated": false
+      },
+      "timeoutSeconds": 480.0,
+      "cancelled": false,
+      "wallSeconds": 0.604,
+      "cpuSeconds": 0.37,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 40632320,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-verify-kept.log",
+        "lines": 1,
+        "bytes": 109,
+        "sha256": "1d72e259ba60932991e30b9d7c04499cf31ac8bbbfe1cc4b520ba6c0bda68201",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "read back 1 archive(s) of the fix and 1 of the parent, as the resolution built them; nothing was built again"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "build",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "names": {
+              "https://plugins.gradle.org/m2/": "closed",
+              "https://repo.maven.apache.org/maven2/": "closed",
+              "https://repo.spring.io/milestone/": "closed",
+              "https://repo.spring.io/snapshot/": "closed"
+            },
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/setup-three-builds-trial/out/U18/landed-tests/tests-fix.json",
+      "change": "added",
+      "bytes": 911,
+      "sha256": "3292cdcc20f3a3be47ad1f5f12ee6ba2865ed51edcb20f373aa9fc552a32441f",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/setup-three-builds-trial/out/U18/landed-tests/artifacts-fix.json",
+      "change": "added",
+      "bytes": 142772,
+      "sha256": "595f5b5433f82f76b2b452e51bc25550d15dab56a43581b8eb5cd73e0a9cc39e",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/setup-three-builds-trial/out/U18/landed-tests/tests-parent.json",
+      "change": "added",
+      "bytes": 958,
+      "sha256": "73a6bcd1ff3ed2515bdc9dbe577c6311390b5a506260103dd5f4997a84b6840b",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/setup-three-builds-trial/out/U18/landed-tests/artifacts-parent.json",
+      "change": "added",
+      "bytes": 142775,
+      "sha256": "d8a3964b16710e2b1d2482be2dd7d01a396f312e3580a8a134cd0b1815c07db4",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/setup-three-builds-trial/out/U18/landed-tests/tests-transplant.json",
+      "change": "added",
+      "bytes": 1111,
+      "sha256": "3114ffe1d16f0b67947cfe5663ff661607f30de3dc28dce9f951f98387ab90c8",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/setups/setup-three-builds-trial/out/U18/landed-tests/kept.json",
+      "change": "added",
+      "bytes": 130,
+      "sha256": "8b4323d06c3e8cb0722ee87313abd5d92af575e886a3da648924a18b8427e884",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-25T00:10:20+00:00",
+    "applied": [
+      "verification/setups/setup-three-builds-trial/out/U18/landed-tests/tests-fix.json",
+      "verification/setups/setup-three-builds-trial/out/U18/landed-tests/artifacts-fix.json",
+      "verification/setups/setup-three-builds-trial/out/U18/landed-tests/tests-parent.json",
+      "verification/setups/setup-three-builds-trial/out/U18/landed-tests/artifacts-parent.json",
+      "verification/setups/setup-three-builds-trial/out/U18/landed-tests/tests-transplant.json",
+      "verification/setups/setup-three-builds-trial/out/U18/landed-tests/kept.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "before": {
+      "verification/setups/setup-three-builds-trial/out/U18/landed-tests/tests-fix.json": null,
+      "verification/setups/setup-three-builds-trial/out/U18/landed-tests/artifacts-fix.json": null,
+      "verification/setups/setup-three-builds-trial/out/U18/landed-tests/tests-parent.json": null,
+      "verification/setups/setup-three-builds-trial/out/U18/landed-tests/artifacts-parent.json": null,
+      "verification/setups/setup-three-builds-trial/out/U18/landed-tests/tests-transplant.json": null,
+      "verification/setups/setup-three-builds-trial/out/U18/landed-tests/kept.json": null
+    },
+    "why": null,
+    "staged": "940a30404794fe3dd9171a436cbb53c858cc835361e251f42ca65fed80414ce6",
+    "disk": {
+      "resultBytes": 327680,
+      "retainedBytes": 4181385216
+    }
+  },
+  "attempt": {
+    "id": "20261223-233000-setup-three-builds-t-u18-landed-tests-d95a3f47.001.0226be",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261223-233000-setup-three-builds-t-u18-landed-tests-d95a3f47/001-0226be",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "ef4ed2115b090ead3be8e8a286146dee41db31f3c1d6b31fca9df16da194f410",
+      "view": "/srv/in-the-loop/proof-data/work/20261223-233000-setup-three-builds-t-u18-landed-tests-d95a3f47/20261223-233000-setup-three-builds-t-u18-landed-tests-d95a3f47.001.0226be/readiness/ef4ed2115b090ead",
+      "env": "TRIAL_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/srv/in-the-loop/proof-data/work/20261223-233000-setup-three-builds-t-u18-landed-tests-d95a3f47/20261223-233000-setup-three-builds-t-u18-landed-tests-d95a3f47.001.0226be/readiness/ef4ed2115b090ead/m2",
+        "ITL_READINESS_FETCHED_M2": "/srv/in-the-loop/proof-data/work/20261223-233000-setup-three-builds-t-u18-landed-tests-d95a3f47/20261223-233000-setup-three-builds-t-u18-landed-tests-d95a3f47.001.0226be/readiness/ef4ed2115b090ead/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/srv/in-the-loop/proof-data/work/20261223-233000-setup-three-builds-t-u18-landed-tests-d95a3f47/20261223-233000-setup-three-builds-t-u18-landed-tests-d95a3f47.001.0226be/readiness/ef4ed2115b090ead/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_RETAINED_JARS": "/home/filip/.cache/in-the-loop/readiness/produced/a8ae6d6495bfa259938d9c96c174bc73989cf8b4e951433e0c0a10a27fa7f316",
+        "ITL_RETAINED_JARS_DIGEST": "a8ae6d6495bfa259938d9c96c174bc73989cf8b4e951433e0c0a10a27fa7f316"
+      },
+      "bundleDigest": "c80caae1e74f708495aae2acd5fb3cd1866f5ac60d168b50510fadab6752bf13",
+      "receiptAt": "2026-12-24T23:51:03+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/spring-boot.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+          "verified": true,
+          "sha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3",
+          "files": 399,
+          "bytes": 316636509
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261224-232058-resolve-ef4ed2115b09-u18-build-the-jars",
+        "host": "claude-vm",
+        "sourceLists": "d6b0262d74328284357bcb0aff36fa18d96596ce6537c2e35b9ba69f6c051bfc"
+      },
+      "downloadWaitSeconds": 0.029,
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "gradle"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "preparationSeconds": 18.9,
+  "declared": [
+    {
+      "path": "verification/setups/setup-three-builds-trial/out/U18/landed-tests/tests-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261223-233000-setup-three-builds-t-u18-landed-tests-d95a3f47.001.0226be"
+    },
+    {
+      "path": "verification/setups/setup-three-builds-trial/out/U18/landed-tests/artifacts-fix.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261223-233000-setup-three-builds-t-u18-landed-tests-d95a3f47.001.0226be"
+    },
+    {
+      "path": "verification/setups/setup-three-builds-trial/out/U18/landed-tests/tests-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261223-233000-setup-three-builds-t-u18-landed-tests-d95a3f47.001.0226be"
+    },
+    {
+      "path": "verification/setups/setup-three-builds-trial/out/U18/landed-tests/artifacts-parent.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261223-233000-setup-three-builds-t-u18-landed-tests-d95a3f47.001.0226be"
+    },
+    {
+      "path": "verification/setups/setup-three-builds-trial/out/U18/landed-tests/tests-transplant.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261223-233000-setup-three-builds-t-u18-landed-tests-d95a3f47.001.0226be"
+    },
+    {
+      "path": "verification/setups/setup-three-builds-trial/out/U18/landed-tests/kept.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261223-233000-setup-three-builds-t-u18-landed-tests-d95a3f47.001.0226be"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 87735.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 21.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 18.9,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 0.6,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 0.4,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "build": 0.6
+    },
+    "queue": {
+      "writtenAt": "2026-12-24T22:29:00+00:00",
+      "announcedAt": null,
+      "seenAt": "2026-12-24T22:30:18+00:00",
+      "admittedAt": "2026-12-24T23:52:15+00:00",
+      "startedAt": "2026-12-24T23:52:15+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 4917.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 4995.0,
+        "state": "measured"
+      },
+      "decisions": [
+        {
+          "state": "waiting",
+          "why": "readiness ef4ed2115b09 has no receipt here yet, and no job in the queue resolves it: `python3 jobs/pipeline.py resolve` admits one (the watcher does)",
+          "at": "2026-12-24T22:30:19+00:00"
+        },
+        {
+          "state": "blocked",
+          "why": "resolution job 20261224-223019-resolve-ef4ed2115b09-u18-build-the-jars ended failed and left no receipt for readiness ef4ed2115b09",
+          "at": "2026-12-24T22:52:20+00:00"
+        }
+      ],
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261224T235236Z-683250b550319d5b",
+      "outputs": "20261224T235236Z-79353275666d578a",
+      "diff": "20261224T235236Z-8728130362f75582"
+    }
+  },
+  "storage": {
+    "allocation": "20261223-233000-setup-three-builds-t-u18-landed-tests-d95a3f47.001.0226be",
+    "generation": "0384bc9b4b6b8060be88c8ddc674b607",
+    "access": "ordinary",
+    "review": {
+      "members": 42,
+      "bytes": 344729,
+      "allocation": "53c683246d1dd72caeccc0fb7d9ca9e8",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 432267411456,
+    "peakBytes": 4181364736,
+    "endBytes": 4181364736,
+    "retainedBytes": 4181364736,
+    "samples": 3,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 4181344256,
+        "bytes": 4181344256,
+        "inodes": 157894
+      }
+    }
+  }
+}

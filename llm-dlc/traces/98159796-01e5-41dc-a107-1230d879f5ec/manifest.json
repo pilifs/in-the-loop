@@ -12,34 +12,35 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2026-12-24T21:51:41.611Z",
-  "duration_seconds": 263518,
+  "ended": "2026-12-25T00:10:27.638Z",
+  "duration_seconds": 271844,
   "stats": {
-    "turns": 92,
-    "api_calls": 2412,
-    "tool_calls": 3963,
+    "turns": 96,
+    "api_calls": 2438,
+    "tool_calls": 4001,
     "tool_errors": 62,
-    "compactions": 35,
+    "compactions": 36,
     "peak_context_tokens": 566434,
     "usage": {
-      "input_tokens": 4990,
-      "output_tokens": 5709174,
-      "cache_read_input_tokens": 815718264,
-      "cache_creation_input_tokens": 16992564
+      "input_tokens": 5046,
+      "output_tokens": 5740883,
+      "cache_read_input_tokens": 823884996,
+      "cache_creation_input_tokens": 17121703
     }
   },
   "tools": {
-    "Bash": 3824,
-    "Write": 35,
+    "Bash": 3859,
+    "Write": 36,
     "Read": 28,
     "Agent": 21,
     "ToolSearch": 20,
     "WebSearch": 10,
     "SendMessage": 9,
-    "TaskStop": 8,
+    "TaskStop": 9,
     "ListAgents": 3,
     "Monitor": 3,
-    "mcp__easel__chart": 2
+    "mcp__easel__chart": 2,
+    "Skill": 1
   },
   "files_touched": [
     "~/.cache/in-the-loop/itl-init/clean/follow.sh",
@@ -59,6 +60,7 @@
     "~/.cache/in-the-loop/tmp/claude-1001/s/499746230479/scratchpad/race_child.py",
     "~/.cache/in-the-loop/tmp/claude-1001/s/499746230479/scratchpad/try_all.py",
     "~/.cache/in-the-loop/tmp/claude-1001/s/499746230479/scratchpad/try_decision.py",
+    "~/.claude/projects/-home-user-code-in-the-loop/memory/decision-lock-fix.md",
     "~/.claude/projects/-home-user-code-in-the-loop/memory/itl-agents-hooks-plan.md",
     "~/.claude/projects/-home-user-code-in-the-loop/memory/proof-results-plan.md",
     "~/code/in-the-loop-itl-init/engine/cli/src/events/hooks/caller.rs",
@@ -569,24 +571,38 @@
     {
       "index": 35,
       "started": "2026-12-24T21:16:40.230Z",
-      "ended": "2026-12-24T21:51:41.611Z",
-      "turns": 3,
-      "api_calls": 58,
+      "ended": "2026-12-24T22:15:02.869Z",
+      "turns": 4,
+      "api_calls": 73,
       "usage": {
-        "input_tokens": 120,
-        "output_tokens": 157335,
-        "cache_read_input_tokens": 18130947,
-        "cache_creation_input_tokens": 444029
+        "input_tokens": 152,
+        "output_tokens": 176225,
+        "cache_read_input_tokens": 25398654,
+        "cache_creation_input_tokens": 486355
       },
-      "peak_context_tokens": 465580
+      "peak_context_tokens": 507906
+    },
+    {
+      "index": 36,
+      "started": "2026-12-25T00:01:26.191Z",
+      "ended": "2026-12-25T00:10:27.638Z",
+      "turns": 3,
+      "api_calls": 11,
+      "usage": {
+        "input_tokens": 24,
+        "output_tokens": 12819,
+        "cache_read_input_tokens": 899025,
+        "cache_creation_input_tokens": 86813
+      },
+      "peak_context_tokens": 108364
     }
   ],
   "log": {
-    "sha256": "9140df0b0bd0939ec3ea7b65bf2b2c93892cc2cb630248594a7e562474a118f1",
-    "bytes": 36961322,
-    "lines": 30664,
+    "sha256": "ed630cb5159737aa06a9a0955dde4e7ec3a7fd7d5e24829f5648ed2745134c2d",
+    "bytes": 37219874,
+    "lines": 31006,
     "gzip_bytes": null,
-    "cutId": "39096a81a7efd0d22d52fb2324cbcea801142a2967d63360173779e33fd51215",
+    "cutId": "192a01f229ef0de39fb7c423ee22256c6a588f05bebe58e7f2ef33c1e09b1363",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -2321,6 +2337,14 @@
       "summary": "Commit a decision only after its command has let go of the lock",
       "body": "The commands allow, review and delegate write a decision or a proposal under this repository's lock and then commit it, and the commit takes the same lock itself. On 2026-12-24 such a command waited nine minutes for itself, with every landing behind it. d6a1dd040b40 gave the lock back for the commit but took it again afterwards, so after Ctrl+C the command could wait once more. Now the commit runs once the lock is free for good. No other command that takes this lock commits under it.\n\nWhoever asks for this lock while its own thread holds it stops at once, with an error that names the command. sync.py and the landings share one function for that, factory/base/repository_lock.py. Another thread still waits its turn, as two landings in one process do.\n\nIf the commit fails or is stopped, the command says that the decision is written but its commit did not finish, and prints the command that makes it. A decision that is committed already, such as the same proposal made twice, ends with 0.\n\nA command that cannot start now gives the lock back and leaves the journal of an earlier interrupted command alone. SPY-R found both.\n\nThe new tests use the real lock file and the real commit writer in a small repository, with a time limit, and run the printed command. On the code before d6a1dd040b40 all of them fail. 172 of 172 quick test files pass and 163 saved cases agree. No slow tests have run on this revision, as the user wants it.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "9140df0b0bd0939ec3ea7b65bf2b2c93892cc2cb630248594a7e562474a118f1"
+    },
+    {
+      "change_id": "xruxwwzvsqxkuswqtpwwkvtunuqquups",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 2 passed",
+      "body": "Outputs applied for 2 of the 2 job(s). 20261223-233000-setup-three-builds-t-u18-landed-tests-d95a3f47: passed: 1 passed step(s) in 0.6s, peak 38.8 MiB (estimated 2m00s, 1.0 GiB); 6 output file(s) changed Applied 6 output(s). 20261224-232058-resolve-ef4ed2115b09-u18-build-the-jars: passed: 1 passed step(s) in 29m10s, peak 9.0 GiB (estimated 20m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
+      "log_sha256": "ed630cb5159737aa06a9a0955dde4e7ec3a7fd7d5e24829f5648ed2745134c2d"
     }
   ],
   "logs": {
@@ -3500,6 +3524,15 @@
       "lines": 30664,
       "gzip_bytes": null,
       "cutId": "39096a81a7efd0d22d52fb2324cbcea801142a2967d63360173779e33fd51215",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "ed630cb5159737aa06a9a0955dde4e7ec3a7fd7d5e24829f5648ed2745134c2d": {
+      "url": null,
+      "bytes": 37219874,
+      "lines": 31006,
+      "gzip_bytes": null,
+      "cutId": "192a01f229ef0de39fb7c423ee22256c6a588f05bebe58e7f2ef33c1e09b1363",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }

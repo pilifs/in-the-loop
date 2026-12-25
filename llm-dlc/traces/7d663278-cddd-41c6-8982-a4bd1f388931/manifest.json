@@ -12,31 +12,31 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T21:50:29.434Z",
-  "ended": "2026-12-24T21:31:07.030Z",
-  "duration_seconds": 258038,
+  "ended": "2026-12-25T00:10:15.608Z",
+  "duration_seconds": 267586,
   "stats": {
-    "turns": 69,
-    "api_calls": 1749,
-    "tool_calls": 2889,
+    "turns": 74,
+    "api_calls": 1869,
+    "tool_calls": 3059,
     "tool_errors": 38,
-    "compactions": 29,
+    "compactions": 30,
     "peak_context_tokens": 566517,
     "usage": {
-      "input_tokens": 3616,
-      "output_tokens": 3299104,
-      "cache_read_input_tokens": 517603063,
-      "cache_creation_input_tokens": 13776404
+      "input_tokens": 3872,
+      "output_tokens": 3619939,
+      "cache_read_input_tokens": 560147552,
+      "cache_creation_input_tokens": 14591513
     }
   },
   "tools": {
-    "Bash": 2809,
+    "Bash": 2972,
     "Read": 26,
-    "Write": 15,
-    "TaskStop": 10,
-    "ToolSearch": 9,
+    "Write": 17,
+    "TaskStop": 11,
+    "ToolSearch": 10,
+    "SendMessage": 7,
+    "ListAgents": 6,
     "Agent": 5,
-    "ListAgents": 5,
-    "SendMessage": 5,
     "Skill": 2,
     "AskUserQuestion": 1,
     "Edit": 1,
@@ -51,8 +51,10 @@
     "~/.cache/in-the-loop/reports/replay-first-foundation-plan-2026-12-22.md",
     "~/.cache/in-the-loop/reports/replay-first-north-star-notes-2026-12-23.md",
     "~/.cache/in-the-loop/reports/replay-foundation-landing-2026-12-23.md",
+    "~/.claude/projects/-home-user-code-in-the-loop/memory/held-results-keeper.md",
     "~/.claude/projects/-home-user-code-in-the-loop/memory/multi-brief-orchestration.md",
     "~/.claude/settings.json",
+    "~/code/in-the-loop-held-results/llm-dlc/tools/test_held_back.py",
     "~/code/in-the-loop-replay-foundation/jobs/job_copies_until_itl.py",
     "~/code/in-the-loop-replay-foundation/lib/tools/replay.py",
     "~/code/in-the-loop-replay-foundation/llm-dlc/tools/raw_logs_until_itl.py",
@@ -468,24 +470,38 @@
     {
       "index": 29,
       "started": "2026-12-24T21:11:33.362Z",
-      "ended": "2026-12-24T21:31:07.030Z",
+      "ended": "2026-12-24T21:55:40.293Z",
       "turns": 4,
-      "api_calls": 18,
+      "api_calls": 55,
       "usage": {
-        "input_tokens": 38,
-        "output_tokens": 18944,
-        "cache_read_input_tokens": 2500388,
-        "cache_creation_input_tokens": 173448
+        "input_tokens": 116,
+        "output_tokens": 165161,
+        "cache_read_input_tokens": 18314703,
+        "cache_creation_input_tokens": 541545
       },
-      "peak_context_tokens": 194999
+      "peak_context_tokens": 563096
+    },
+    {
+      "index": 30,
+      "started": "2026-12-24T21:55:41.346Z",
+      "ended": "2026-12-25T00:10:15.608Z",
+      "turns": 5,
+      "api_calls": 83,
+      "usage": {
+        "input_tokens": 178,
+        "output_tokens": 174618,
+        "cache_read_input_tokens": 26730174,
+        "cache_creation_input_tokens": 447012
+      },
+      "peak_context_tokens": 468563
     }
   ],
   "log": {
-    "sha256": "ecaa3b78b0f4737f0996821aa55aa344759f2ca87d2bf37ef965114de72453f3",
-    "bytes": 30220851,
-    "lines": 22194,
+    "sha256": "9167819dac61ad9181b04d77a80393eecad73298e7565551538bb60e964f8923",
+    "bytes": 31988067,
+    "lines": 23531,
     "gzip_bytes": null,
-    "cutId": "a1c6e71a08c4d566293f7d70c5b9fdbd627caba228b404ce634e12dc3d1045b9",
+    "cutId": "ed79c378845d8f3bda5d8b9f270fc4fb94c1a5adaece89d163e91fa5c262f2bb",
     "generation": 1,
     "stream": "7d663278-cddd-41c6-8982-a4bd1f388931"
   },
@@ -1308,6 +1324,14 @@
       "summary": "Job results · 4 collected",
       "body": "Collected by the shared verification keeper. Submitted again, because another commit had moved the line during the first attempt.",
       "log_sha256": "ecaa3b78b0f4737f0996821aa55aa344759f2ca87d2bf37ef965114de72453f3"
+    },
+    {
+      "change_id": "xruxwwzvsqxkuswqtpwwkvtunuqquups",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 2 passed",
+      "body": "Outputs applied for 2 of the 2 job(s). 20261223-233000-setup-three-builds-t-u18-landed-tests-d95a3f47: passed: 1 passed step(s) in 0.6s, peak 38.8 MiB (estimated 2m00s, 1.0 GiB); 6 output file(s) changed Applied 6 output(s). 20261224-232058-resolve-ef4ed2115b09-u18-build-the-jars: passed: 1 passed step(s) in 29m10s, peak 9.0 GiB (estimated 20m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
+      "log_sha256": "9167819dac61ad9181b04d77a80393eecad73298e7565551538bb60e964f8923"
     }
   ],
   "logs": {
@@ -1857,6 +1881,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "577b2757da839954125e6630ec632e5d2742a1a3a73c735bc69a097be54c9eb0",
+      "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
+      "generation": 1
+    },
+    "9167819dac61ad9181b04d77a80393eecad73298e7565551538bb60e964f8923": {
+      "url": null,
+      "bytes": 31988067,
+      "lines": 23531,
+      "gzip_bytes": null,
+      "cutId": "ed79c378845d8f3bda5d8b9f270fc4fb94c1a5adaece89d163e91fa5c262f2bb",
       "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
       "generation": 1
     }
