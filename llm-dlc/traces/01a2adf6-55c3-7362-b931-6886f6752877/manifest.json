@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-25T16:08:52.431Z",
-  "ended": "2026-12-25T17:15:59.933Z",
-  "duration_seconds": 4028,
+  "ended": "2026-12-25T17:22:59.920Z",
+  "duration_seconds": 4447,
   "stats": {
-    "turns": 3,
-    "api_calls": 384,
-    "tool_calls": 712,
+    "turns": 4,
+    "api_calls": 424,
+    "tool_calls": 784,
     "tool_errors": 15,
-    "compactions": 1,
+    "compactions": 2,
     "peak_context_tokens": 396977,
     "usage": {
-      "input_tokens": 794558,
-      "output_tokens": 114314,
-      "cache_read_input_tokens": 97102666,
+      "input_tokens": 1028650,
+      "output_tokens": 126794,
+      "cache_read_input_tokens": 104135898,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 381,
-    "Bash": 310,
+    "exec": 419,
+    "Bash": 344,
     "apply_patch": 21
   },
   "files_touched": [
@@ -70,24 +70,38 @@
     {
       "index": 1,
       "started": "2026-12-25T16:35:48.035Z",
-      "ended": "2026-12-25T17:15:59.933Z",
+      "ended": "2026-12-25T17:18:37.943Z",
       "turns": 2,
-      "api_calls": 231,
+      "api_calls": 236,
       "usage": {
-        "input_tokens": 405887,
-        "output_tokens": 66422,
-        "cache_read_input_tokens": 56985971,
+        "input_tokens": 407543,
+        "output_tokens": 71037,
+        "cache_read_input_tokens": 58923048,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 386925
+      "peak_context_tokens": 388495
+    },
+    {
+      "index": 2,
+      "started": "2026-12-25T17:18:37.948Z",
+      "ended": "2026-12-25T17:22:59.920Z",
+      "turns": 1,
+      "api_calls": 35,
+      "usage": {
+        "input_tokens": 232436,
+        "output_tokens": 7865,
+        "cache_read_input_tokens": 5096155,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 241662
     }
   ],
   "log": {
-    "sha256": "2aff4a44c5e3180a1a94cb6a7323a9cd541a9b76f51107b7d6969168babd784c",
-    "bytes": 6306574,
-    "lines": 3036,
+    "sha256": "f67699bc6c9d455d2349dcf6cf7b4466c9039e7042050acadd85338764010de2",
+    "bytes": 8154599,
+    "lines": 3336,
     "gzip_bytes": null,
-    "cutId": "2d461e755a141ccb04b44ac89541413b5730c721881972b3a98c05588272e2a1",
+    "cutId": "2ce495832aa26cb6dde5e59b4f8404e8fd563b98664ab63da3b2b36808bd6de8",
     "generation": 1,
     "stream": "01a2adf6-55c3-7362-b931-6886f6752877"
   },
@@ -180,6 +194,14 @@
       "summary": "Record the stateful I/O soundness review and outstanding merge",
       "body": "Attach the record checks, per-rule conditions and 54 deferred slow tests to the durable delivery. The authored brief and settings retain their digest. Record the induction correction with its evidence. The admitted job passed all 45 tests at 6c7153f3e345. Proof-01 has not landed. The watcher still needs the merged comparison. Strict brief parsing, test inventory lint, link validation, 27 quick checks and 70 replays passed.",
       "log_sha256": "2aff4a44c5e3180a1a94cb6a7323a9cd541a9b76f51107b7d6969168babd784c"
+    },
+    {
+      "change_id": "zwsqwykmksorntzqrxnsurntwlzmxypm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check a second loop over a shared array (verification pending)",
+      "body": "Job 20261225-172220-measure-two-loops-writing-one-array-on-t-2bfdf844e2a8 asks the checker built from 6c7153f3e345fb8821b4085b77a1405df5167cd5 whether two versions agree after a shared loop fills a table and another loop writes a different first element. The JVM returned 1 and 2 separately. Check whether the paired proof keeps treating the table contents as equal after those writes. The job records both observations and the checker answer. The job preview, 27 quick checks and 70 saved replays passed.",
+      "log_sha256": "f67699bc6c9d455d2349dcf6cf7b4466c9039e7042050acadd85338764010de2"
     }
   ],
   "logs": {
@@ -279,6 +301,15 @@
       "lines": 3036,
       "gzip_bytes": null,
       "cutId": "2d461e755a141ccb04b44ac89541413b5730c721881972b3a98c05588272e2a1",
+      "stream": "01a2adf6-55c3-7362-b931-6886f6752877",
+      "generation": 1
+    },
+    "f67699bc6c9d455d2349dcf6cf7b4466c9039e7042050acadd85338764010de2": {
+      "url": null,
+      "bytes": 8154599,
+      "lines": 3336,
+      "gzip_bytes": null,
+      "cutId": "2ce495832aa26cb6dde5e59b4f8404e8fd563b98664ab63da3b2b36808bd6de8",
       "stream": "01a2adf6-55c3-7362-b931-6886f6752877",
       "generation": 1
     }

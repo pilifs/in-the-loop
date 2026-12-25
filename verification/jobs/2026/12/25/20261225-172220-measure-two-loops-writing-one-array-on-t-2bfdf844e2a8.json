@@ -1,0 +1,55 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261225-172220-measure-two-loops-writing-one-array-on-t-2bfdf844e2a8",
+  "title": "Measure two loops writing one array on the reviewed checker",
+  "description": "Two synthetic versions fill one 256-element array in a common loop. A second loop writes a different constant to its first cell after 50 iterations. Compare the strict answer on the prepared checker with both JVM results before correcting the state comparison.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "jvmcontract:equivalence"
+    ]
+  },
+  "expected": "Both JVMs must run, return 1 and 2 and the checker must return a complete wire document. A verified equality would be a checker error.",
+  "case": "proof-03-stateful-io",
+  "submitted": {
+    "at": "2026-12-25T17:22:20+00:00",
+    "session": "01a2adf6-55c3-7362-b931-6886f6752877",
+    "run": "single-proof-03-stateful-io-review",
+    "turn": {
+      "leg": 2,
+      "cycle": 2
+    }
+  },
+  "source": {
+    "revision": "6c7153f3e345fb8821b4085b77a1405df5167cd5"
+  },
+  "requires": [
+    "jvmcontract",
+    "java",
+    "javac",
+    "python3"
+  ],
+  "resources": {
+    "cpus": 2.0,
+    "memory": "2G",
+    "duration": "1m",
+    "disk": "1G"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Compare JVM and checker decisions about a second loop",
+      "run": "PYTHONPATH=lib/python python3 - <<'PY'\nimport json, subprocess as sp, tempfile\nfrom pathlib import Path\nsrc = \"\"\"package app;\npublic final class Twice {\n    static void prepare(int[] a, Object ignored) {\n        for (int i = 0; i < 100; i++) a[i] = i;\n    }\n    public static int digest(int x) {\n        int[] a = new int[256];\n        prepare(a, null);\n        for (int i = 0; i < 100; i++) {\n            if (i == 50) a[0] = VALUE;\n        }\n        return a[0];\n    }\n    public static void main(String[] args) { System.out.println(digest(0)); }\n}\"\"\"\nwith tempfile.TemporaryDirectory() as tmp:\n    root = Path(tmp)\n    classes = [root / 'old', root / 'new']\n    java = root / 'Twice.java'\n    results = []\n    for value, folder in enumerate(classes, 1):\n        java.write_text(src.replace('VALUE', str(value)))\n        sp.run(['javac', '-proc:none', '-parameters', '-g', '-d', folder, java], check=True)\n        results.append(int(sp.check_output(['java', '-cp', folder, 'app.Twice'])))\n    assert results == [1, 2]\n    print('JVM', results)\n    import jvmcontract_io as wire\n    cmd = ['jvmcontract','equivalence','--engine','native','--before',classes[0],'--after',classes[1],'--target','app.Twice#digest','--assume','x != 12345','--timeout','45','--json']\n    out = sp.run(cmd, stdout=sp.PIPE)\n    doc = wire.decode(out.stdout, 'equivalence')\n    assert wire.completion('equivalence', doc, out.returncode).ok\n    row, = doc.outcomes\n    print('Checker', row['verdict'])\n    dest = Path('verification/experiments/proof-03-stateful-io/review/second-loop-before.json')\n    dest.parent.mkdir(exist_ok=True)\n    dest.write_text(json.dumps(dict(jvm=results, checker=row),indent=2)+'\\n')\nPY",
+      "cwd": ".",
+      "phase": "proof"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/proof-03-stateful-io/review/second-loop-before.json"
+  ],
+  "format": 10
+}
