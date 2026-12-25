@@ -29,11 +29,35 @@ def answers(work, *questions):
     return work.ask(*questions)["answers"]
 
 
+def last_closed(work, missing):
+    """Only a recorded close of the newest assignment can stand in for an open seat."""
+    refs = {}
+    for row in work.events(kind="PairAssigned", newest=True):
+        event = row["event"]
+        name = event["data"]["seat"]
+        if name not in missing or name in refs:
+            continue
+        ref = event["id"]
+        closed = work.show(key(["closed", ref]))
+        record = (closed or {}).get("event", {})
+        require(event["data"]["role"] in pairing.EDITORS and record.get("kind") == "PairHandoff"
+                and record["data"]["state"] == "closed" and record["data"]["member"] == ref
+                and record["inputs"] == [ref] and record["actor"] == event["actor"],
+                f"{name} has no active assignment or confirmed close")
+        refs[name] = ref
+        if len(refs) == len(missing):
+            break
+    return refs
+
+
 def roster(work, names):
     """Discover immutable assignment IDs, then read all mutable bindings together."""
     require(1 <= len(names) <= rules.MAX_SEATS + 1 and len(set(names)) == len(names))
     active = [pairing.active(name) for name in names]
-    ids = [row["value"] for row in answers(work, *({"value": k} for k in active))]
+    initial = answers(work, *({"value": k} for k in active))
+    missing = {n for n, row in zip(names, initial) if not row["value"] and row["generation"]}
+    closed = last_closed(work, missing) if missing else {}
+    ids = [row["value"] or closed.get(n) for n, row in zip(names, initial)]
     for name, ref in zip(names, ids):
         require(ref, f"{name} has no active assignment")
     rows = answers(work, *({"show": ref} for ref in ids))
@@ -46,7 +70,7 @@ def roster(work, names):
         require(data["seat"] == name and data["role"] != "watcher", "watcher and changed seats excluded")
         require(actor.get("client") in rules.ROUTES, "unsupported client")
         owner = pairing.session(actor)
-        expected = {pairing.active(name): ref, "pairs/owner/" + name: owner, owner: name,
+        expected = {pairing.active(name): None if name in closed else ref, "pairs/owner/" + name: owner, owner: name,
                     "pairs/moving/" + name: None}
         if data.get("workspace"):
             expected["pairs/workspace/" + data["workspace"]] = name
@@ -59,11 +83,18 @@ def roster(work, names):
     status, *values = snapshot["answers"]
     state = {row["name"]: row for row in values}
     require(not status["paused"] and state[CONTROL]["value"] is None, "dispatch stopped or work paused")
-    for target, expected, actor in targets:
+    for (target, expected, actor), start in zip(targets, initial, strict=True):
+        active_key = pairing.active(target["name"])
+        require(state[active_key] == start, "round changed during lookup")
         require(all(state[k]["value"] == v for k, v in expected.items()),
                 f"assignment, owner or workspace changed for {target['name']}")
         # A completed sync leaves the owner intact. Guard in-flight moves only until the write.
-        target["binding"] = key([status["generation"], [state[k] for k in expected if not k.startswith("pairs/moving/")]])
+        # Normalize only the one generation consumed by close. Keep the real
+        # generation in the atomic guards, and every other owner binding intact.
+        bound = dict(state)
+        if target["name"] in closed:
+            bound[active_key] = dict(start, value=target["assignment"], generation=start["generation"] - 1)
+        target["binding"] = key([status["generation"], [bound[k] for k in expected if not k.startswith("pairs/moving/")]])
     return targets, snapshot
 
 
@@ -134,12 +165,20 @@ class Dispatch:
         state = self.work.value(slot(ref))
         require(state[0] != "superseded", "draft replaced, use the newer number")
         require(state == ("open", 1), "draft is no longer open")
-        try:
-            raw = read_file(doc["path"])
-        except Problem:
-            raise Problem("draft file missing or unreadable, ask for a new line") from None
+        if "group" in doc:
+            raw = canonical(doc["packet"])
+        else:
+            try:
+                raw = read_file(doc["path"])
+            except Problem:
+                raise Problem("draft file missing or unreadable, ask for a new line") from None
         require(rules.digest(raw) == doc["source"] and rules.packet(raw) == doc["packet"],
                 "packet changed, submit a new draft")
+        # A group signs the frozen audience, never a replacement session.
+        # Recheck each individual target on delivery so one stale seat cannot
+        # hold back the other seats. Keep the original single-draft contract.
+        if "group" in doc:
+            selected = []
         names = list(dict.fromkeys([doc["author"], *(t["name"] for t in selected)]))
         entries, snapshot = roster(self.work, names)
         if self.programs:
@@ -152,12 +191,17 @@ class Dispatch:
             still_current(current[target["name"]], target)
         rebuilt = rules.freeze(raw, scope=self.scope, occurrence=ref, author=doc["author"],
                                seats=doc["recipients"])
-        rebuilt.update(origin=doc["origin"], path=doc["path"])
+        rebuilt.update(origin=doc["origin"])
+        if "group" in doc:
+            rebuilt.update(group=doc["group"])
+        else:
+            rebuilt.update(path=doc["path"])
         require(canonical(doc) == canonical(rebuilt), "inconsistent draft")
         return snapshot
 
     def review(self, ref, expires, *, exclude=(), edit=None):
         doc = self.proposal(ref)
+        require("group" not in doc, "use the numbered approval line for this message")
         self.expiry(expires)
         selected = rules.select(doc, expires, exclude=exclude, edit=edit)
         self.check_source(doc, selected["recipients"])
@@ -168,6 +212,28 @@ class Dispatch:
         require(type(expires) is int and now < expires, "approval expired")
         require(expires <= now + MAX_AGE, "expiry exceeds 24 hours")
 
+    def issuance(self, manifest, proof, *, chat_actor=None):
+        ref = manifest["draft"]
+        actor = itl.service("dispatch-rehearsal") if self.verifier.rehearsal else itl.PERSON
+        channel = "rehearsal" if self.verifier.rehearsal else "terminal"
+        kind = "DispatchApproval"
+        if chat_actor:
+            actor, kind = chat_actor, "DispatchChatApproval"
+        elif not self.verifier.rehearsal:
+            from .dispatch_signing import terminal
+            terminal()
+        pin = self.vault.save(canonical(manifest))
+        facts = dict(draft=ref, manifest=pin, proof=proof, channel=channel)
+        batch = key(["approval", ref, pin])
+        changes = [itl.put(slot(ref), batch, 1), event(actor, kind, batch, facts, ref)]
+        for target in manifest["recipients"]:
+            delivery = target["delivery"]
+            command = dict(batch=batch, owner=target["owner"], manifest=pin, route=target["route"])
+            changes.extend([itl.issue(delivery, "DispatchDelivery", 1, "dispatch/" + delivery,
+                                      command, actor=actor, inputs=[batch], expect=0),
+                            itl.answer(delivery, "pending", states=["recorded"])])
+        return batch, changes
+
     def release(self, payload, signature, *, fresh=False):
         """One decision per occurrence, even for different edits and concurrent confirmations."""
         manifest = self.verifier.verify(payload, signature)
@@ -176,21 +242,9 @@ class Dispatch:
         if self.programs or not self.verifier.rehearsal:
             rules.deadline(doc["packet"])
         rules.verify_selection(doc, manifest)
-        actor = itl.service("dispatch-rehearsal") if self.verifier.rehearsal else itl.PERSON
-        channel = "rehearsal" if self.verifier.rehearsal else "terminal"
-        if not self.verifier.rehearsal:
-            from .dispatch_signing import terminal
-            terminal()
-        pin = self.vault.save(payload)
-        facts = dict(draft=ref, manifest=pin, proof=self.vault.save(signature), channel=channel)
-        batch = key(["approval", ref, pin])
-        changes = [itl.put(slot(ref), batch, 1), event(actor, "DispatchApproval", batch, facts, ref)]
-        for target in manifest["recipients"]:
-            delivery = target["delivery"]
-            command = dict(batch=batch, owner=target["owner"], manifest=pin, route=target["route"])
-            changes.extend([itl.issue(delivery, "DispatchDelivery", 1, "dispatch/" + delivery,
-                                      command, actor=actor, inputs=[batch], expect=0),
-                            itl.answer(delivery, "pending", states=["recorded"])])
+        require("group" not in doc, "use the numbered approval line for this message")
+        pin = rules.digest(payload)
+        batch, changes = self.issuance(manifest, self.vault.save(signature))
         if self.work.value(slot(ref)) == (batch, 2):
             require(not fresh, "already approved, reuse the line for status")
             previous = pairing.event(self.work, batch, "DispatchApproval")

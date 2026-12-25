@@ -26,6 +26,25 @@ def dispatch():
     return Answer(["Rehearsal only. No client is contacted."], next="dispatch demo")
 
 
+@command("dispatch group", CHANGE)
+@participant
+def group(desk, actor, file, *, single=False):
+    """Freeze a refresh of messages and windows or add one separate --single message."""
+    from ..services.dispatch_groups import listing, submit
+    number = submit(desk.d, actor, file, single=single)
+    lines = listing(desk.d, number)
+    return Answer(lines, dict(group=number, lines=lines), whole=True)
+
+
+@command("dispatch show")
+@participant
+def show(desk, actor, group):
+    """Display a frozen group directly without approving or delivering."""
+    from ..services.dispatch_groups import listing
+    lines = listing(desk.d, group)
+    return Answer(lines, lines, whole=True)
+
+
 @command("dispatch draft", CHANGE)
 @participant
 def draft(desk, actor, file):
@@ -75,12 +94,18 @@ def inbox(desk, actor):
 
 @command("dispatch wait")
 @participant
-def wait(desk, actor, *, seconds=120, draft=""):
-    """Wait for unread messages or for a decision on your own --draft.
+def wait(desk, actor, *, seconds=120, draft="", group=""):
+    """Wait for unread messages or decisions on your --draft or --group.
 
     A recipient can wait up to 300 seconds. The Claude actions advisor can
     wait up to eight hours for a draft decision. Neither route sends.
     """
+    if group:
+        if draft:
+            raise Refused("choose one group or one draft")
+        from ..services.dispatch_groups import wait_group
+        lines = wait_group(desk, actor, group, seconds)
+        return Answer(lines or ["No waiting Claude notices."], lines, whole=True)
     if draft:
         batch = desk.wait_decision(draft, actor, seconds)
         if not batch:

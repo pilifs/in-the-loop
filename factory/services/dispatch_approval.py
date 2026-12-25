@@ -46,6 +46,9 @@ def display(text):
 
 def approve(desk, draft):
     foreground()
+    if "-" in draft:
+        from .dispatch_groups import approve as approve_group
+        return approve_group(desk, draft)
     d = desk.d
     ref = identity(draft)
     doc = d.proposal(ref)
@@ -111,10 +114,23 @@ def operator(args):
     try:
         foreground()
         action, *words = args
+        if action == "open":
+            import argparse
+            from .dispatch_permission import open_channel
+            cli = argparse.ArgumentParser(prog="dispatch open", allow_abbrev=False)
+            cli.add_argument("--hours", type=int, default=72)
+            cli.add_argument("--seats", nargs="+")
+            selected = cli.parse_args(words)
+            open_channel(connect(), selected.hours, selected.seats)
+            return 0
         require(len(words) == (1 if action in ("approve", "cancel", "continue") else 0), "wrong number of arguments")
         desk = Deliveries(connect())
         if action == "approve":
             approve(desk, words[0])
+        elif action == "close":
+            from .dispatch_permission import close_channel
+            close_channel(desk.d)
+            display("Chat permission closed.")
         elif action == "continue":
             remaining(desk, identity(words[0]))
         elif action == "cancel":
@@ -123,6 +139,9 @@ def operator(args):
         else:
             require(action in ("stop", "restart"))
             desk.stop(stopped=action == "stop")
+            if action == "stop":
+                from .dispatch_permission import close_channel
+                close_channel(desk.d)
             display("Dispatch stopped." if action == "stop" else "Dispatch restarted. No retry.")
         return 0
     except (EOFError, KeyboardInterrupt):

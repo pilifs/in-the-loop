@@ -166,9 +166,12 @@ def select(draft, expiry, *, exclude=(), edit=None):
     sections = [dict(members=[n for n in group["members"] if n in keep], text=group["text"])
                 for group in doc["sections"] if keep.intersection(group["members"])]
     body = doc["message"] if edit is None else message(edit, MESSAGE)
-    return dict(format=FORMAT, authority=SCOPE, scope=draft["scope"], draft=draft["draft"], proposal=key(draft),
+    selected = dict(format=FORMAT, authority=SCOPE, scope=draft["scope"], draft=draft["draft"], proposal=key(draft),
                 author=draft["author"], edited=body != doc["message"], expires=expiry,
                 message=body, everybody=doc["everybody"], recipients=chosen, sections=sections)
+    if "group" in draft:
+        selected["group"] = draft["group"]
+    return selected
 
 
 def verify_selection(draft, manifest):
@@ -177,6 +180,8 @@ def verify_selection(draft, manifest):
         chosen = names([s["name"] for s in manifest["recipients"]])
         omitted = set(draft["packet"]["seats"]) - set(chosen)
         expected = select(draft, manifest["expires"], exclude=omitted, edit=manifest["message"])
+        if "group" in draft and "chat" in manifest:
+            expected["chat"] = manifest["chat"]  # Verified by the signed group and permission.
         require(canonical(expected) == canonical(manifest), "selection no longer matches the draft")
     except (KeyError, TypeError, ValueError):
         raise Problem("invalid dispatch selection") from None
