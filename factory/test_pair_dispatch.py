@@ -1,0 +1,109 @@
+"""Only invented messages, synthetic conversations and isolated journals."""
+import copy
+import os
+from pathlib import Path
+import sys
+import tempfile
+import unittest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from factory.base.problem import Problem
+from factory.base.refs import key
+from factory.rules import pair_dispatch as rules
+from factory.services.dispatch_files import Vault, read_file
+
+
+def example():
+    return dict(seats=["Birch", "Elm", "Pine"], message="Read the colors.\n",
+                everybody="Choose a color.", sections=[
+                    dict(members=["Elm", "Birch"], text="Try blue."),
+                    dict(members=["Pine"], text="Try green.")])
+
+
+def proposal():
+    seats = [dict(name=name, owner=key(name), team="trees", round="one", role="worker", client=client)
+             for name, client in zip(example()["seats"], rules.ROUTES)]
+    return rules.freeze(rules.canonical(example()), scope=key("lab"), occurrence=key("first"),
+                        author="Painter", seats=seats)
+
+
+class Packet(unittest.TestCase):
+    def test_changed_rounds_with_the_same_count_cannot_replace_a_pair(self):
+        doc = example()
+        doc["sections"][0]["members"] = ["Alder", "Ash"]
+        with self.assertRaisesRegex(Problem, "missing section for Birch, Elm"):
+            rules.packet(rules.canonical(doc))
+        doc["sections"].append(dict(members=["Birch", "Elm"], text="Separate group"))
+        raw = rules.canonical(doc)
+        proposed = proposal()
+        proposed["packet"] = rules.packet(raw)
+        selected = rules.select(proposed, 100)
+        self.assertNotIn("Alder", str(selected))
+        self.assertEqual(rules.instructions(selected, "Elm")[-1], "Separate group")
+
+    def test_edits_and_partial_groups_keep_exact_bytes_and_order(self):
+        draft = proposal()
+        whole = rules.select(draft, 123)
+        self.assertFalse(whole["edited"])
+        self.assertEqual(rules.instructions(whole, "Birch")[0], "Read the colors.\n")
+        selected = rules.select(draft, 123, exclude=["Elm"], edit="  Grün\n")
+        self.assertEqual([s["name"] for s in selected["recipients"]], ["Birch", "Pine"])
+        self.assertEqual(rules.instructions(selected, "Birch"), ("  Grün\n", "Choose a color.", "Try blue."))
+        self.assertEqual(selected["sections"][0]["members"], ["Birch"])
+        self.assertTrue(selected["edited"])
+        rules.verify_selection(draft, selected)
+        with self.assertRaises(Problem):
+            rules.instructions(selected, "Elm")
+        for change in (dict(author="Rose"), dict(edited=1), dict(scope=key("elsewhere")),
+                       dict(sections=whole["sections"]), dict(extra=True)):
+            with self.assertRaises(Problem):
+                rules.verify_selection(draft, dict(selected, **change))
+        for omit in (["Alder"], draft["packet"]["seats"]):
+            with self.assertRaises(Problem):
+                rules.select(draft, 100, exclude=omit)
+
+    def test_ambiguous_text_or_a_second_authority_is_refused(self):
+        for bad in ["", "a\r\nb", "\u202ereversed", "zero\u200bwidth", "a\x1b[0m", "x\udcff",
+                    "From Filip · via Pairs", "é" * 2049, "e\u0301"]:
+            with self.assertRaises(Problem):
+                rules.packet(rules.canonical(dict(example(), message=bad)))
+        for raw in [b'{"message":1,"message":2}', b"\xff", b"[]", b" " * (rules.PACKET + 1),
+                    rules.canonical(dict(example(), kind="permission")),
+                    rules.canonical(dict(example(), seats=["Elm", "elm"])),
+                    rules.canonical(dict(example(), seats=["a"] * 33)),
+                    rules.canonical(dict(example(), sections=example()["sections"] * 2))]:
+            with self.assertRaises(Problem):
+                rules.packet(raw)
+
+    def test_duplicate_owner_and_watcher_never_enter_the_list(self):
+        for changes in [dict(owner=key("Elm")), dict(role="watcher"), dict(client="other")]:
+            seats = copy.deepcopy(proposal()["recipients"])
+            seats[0].update(changes)
+            with self.assertRaises(Problem):
+                rules.freeze(rules.canonical(example()), scope=key("lab"), occurrence=key("first"),
+                             author="Painter", seats=seats)
+
+    def test_private_material_is_bounded_and_immutable(self):
+        with tempfile.TemporaryDirectory() as folder:
+            vault = Vault(Path(folder) / "messages")
+            ref = vault.save(b"blue")
+            self.assertEqual(vault.save(b"blue"), ref)
+            path = vault.folder / ref
+            self.assertEqual(path.stat().st_mode & 0o777, 0o600)
+            link = vault.folder / "link"
+            link.symlink_to(path)
+            fifo = vault.folder / "fifo"
+            os.mkfifo(fifo)
+            for invalid in (fifo, link, path, vault.folder):
+                with self.assertRaises(Problem):
+                    read_file(invalid, 3)
+            path.write_bytes(b"red")
+            with self.assertRaises(Problem):
+                vault.save(b"blue")
+            self.assertEqual(path.read_bytes(), b"red")
+            with self.assertRaises(Problem):
+                vault.read("../file")
+
+
+if __name__ == "__main__":
+    unittest.main()
