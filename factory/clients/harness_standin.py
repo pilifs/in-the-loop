@@ -180,6 +180,47 @@ def save(session):
     atomic_write(STORE, json.dumps(session), private=True)
 
 
+def opencode_context(history, compact):
+    """Rebuild the small fixture window and split off the newest exchange when summarizing."""
+    boundary = next((i for i in reversed(range(len(history))) if history[i]["type"] == "compaction"), None)
+    messages = []
+    active = history
+    if boundary is not None:
+        summary = history[boundary]
+        require(summary["status"] == "completed", "unfinished fixture compaction")
+        messages.append(dict(role="system", content=summary["summary"]))
+        active = history[boundary + 1:]
+        keep = summary.get("metadata", {}).get("keepID")
+        if keep is not None:
+            start = next((i for i, row in enumerate(history[:boundary]) if row["id"] == keep), None)
+            require(start is not None and history[start]["type"] == "user", "missing retained fixture exchange")
+            active = history[start:boundary] + active
+
+    # The fixture exchanges fit the stock client's retention budget. Leave
+    # one exchange out of the summary only when there is older work to summarize.
+    keep = None
+    if compact:
+        inputs = [i for i, row in enumerate(active) if row["type"] == "user"]
+        if len(inputs) > 1:
+            keep = active[inputs[-1]]["id"]
+            active = active[:inputs[-1]]
+    for row in active:
+        if row["type"] == "user":
+            messages.append(dict(role="user", content=row["text"]))
+        elif row["type"] == "assistant":
+            parts = []
+            for part in row["content"]:
+                if part["type"] == "text":
+                    parts.append(part["text"])
+                elif part["type"] == "tool":
+                    state = part["state"]
+                    require(state["status"] == "completed", "unfinished retained fixture tool")
+                    parts.append(state["input"]["command"])
+                    parts.extend(item["text"] for item in state["content"] if item["type"] == "text")
+            messages.append(dict(role="assistant", content="\n".join(parts)))
+    return messages, keep
+
+
 def execute(request, compact):
     session = snapshot()
     mid = request["id"]
@@ -187,18 +228,18 @@ def execute(request, compact):
     started = info["time"].get("idle", 123) + 1
     info["time"]["busy"] = started
     session["inbox"] = []
+    messages, keep = opencode_context(history, compact)
     if compact:
-        context = [dict(role="user", content=history.copy()),
-                   dict(role="user", content="Summarize the conversation using this format.\n## Work State")]
+        messages.append(dict(role="user", content="Summarize the conversation using this format.\n## Work State"))
         row = dict(id=mid, type="compaction", reason="manual", time=dict(created=started), status="running", summary="")
         history.append(row)
         save(session)
-        summary = model(context)["content"]
+        summary = model(messages)["content"]
         require("## Work State" in summary.splitlines(), "invalid fixture summary format")
         row.update(status="completed", summary=summary, model=info["model"])
+        if keep is not None:
+            row["metadata"] = dict(keepID=keep)
     else:
-        summary = next((e for e in reversed(history) if e["type"] == "compaction"), None)
-        messages = [dict(role="system", content=summary["summary"])] if summary else []
         messages.append(dict(role="user", content=request["text"]))
         history.append(dict(id=mid, type="user", text=request["text"], time=dict(created=started)))
         save(session)

@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T18:33:55.359Z",
-  "ended": "2026-12-25T01:58:00.391Z",
-  "duration_seconds": 26645,
+  "ended": "2026-12-25T02:02:12.136Z",
+  "duration_seconds": 26897,
   "stats": {
     "turns": 14,
-    "api_calls": 727,
-    "tool_calls": 1371,
-    "tool_errors": 33,
+    "api_calls": 748,
+    "tool_calls": 1417,
+    "tool_errors": 34,
     "compactions": 1,
     "peak_context_tokens": 550633,
     "usage": {
-      "input_tokens": 1163656,
-      "output_tokens": 288080,
-      "cache_read_input_tokens": 194403404,
+      "input_tokens": 1182134,
+      "output_tokens": 295823,
+      "cache_read_input_tokens": 202201768,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 711,
-    "Bash": 587,
-    "apply_patch": 71,
+    "exec": 732,
+    "Bash": 608,
+    "apply_patch": 75,
     "request_user_input_async": 1,
     "send_message_to_user_async": 1
   },
@@ -81,24 +81,24 @@
     {
       "index": 1,
       "started": "2026-12-24T22:01:07.025Z",
-      "ended": "2026-12-25T01:58:00.391Z",
+      "ended": "2026-12-25T02:02:12.136Z",
       "turns": 5,
-      "api_calls": 235,
+      "api_calls": 256,
       "usage": {
-        "input_tokens": 357535,
-        "output_tokens": 111490,
-        "cache_read_input_tokens": 49517806,
+        "input_tokens": 376013,
+        "output_tokens": 119233,
+        "cache_read_input_tokens": 57316170,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 361110
+      "peak_context_tokens": 380625
     }
   ],
   "log": {
-    "sha256": "f29bf00e7fc00f58814d6fb86e4602fd9fafad131b60b27d40ef24a2a2bac757",
-    "bytes": 9191362,
-    "lines": 6070,
+    "sha256": "fa7d6ece9e4f002869061ac11fc190fb5e12dfe2f98f9d347580114da1d1b76b",
+    "bytes": 9458987,
+    "lines": 6238,
     "gzip_bytes": null,
-    "cutId": "40402863413f814727b1aa8d316e3333663c14fa27a87f5682bbee2fa011dc9f",
+    "cutId": "ac3333a06ddf347ad7010cfc93efc9a8c06497f1bbdccb7e4c51ff583e2d794a",
     "generation": 1,
     "stream": "01a2a953-128c-7c01-8047-e80688a1c6af"
   },
@@ -295,6 +295,14 @@
       "summary": "Recover unissued first turns immediately after the store move",
       "body": "Check both original hard links under the session lock in the moved store. Move a proven unissued store back to staging before clearing its reservation, so recovery can itself be interrupted. Ignore stale siblings and leave missing or copied markers blocked.\n\nThe new reconciliation and retry tests reproduced the fault before the change. The changed run passed 1,384 quick tests and 163 replays. Guide links and inventory lint passed. Slow tests and stock clients were left out.",
       "log_sha256": "f29bf00e7fc00f58814d6fb86e4602fd9fafad131b60b27d40ef24a2a2bac757"
+    },
+    {
+      "change_id": "nmvnnqoxzxmtwompryotqyxztpvzrpop",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep the newest exchange in scripted OpenCode compaction",
+      "body": "Summarize the older exchanges and record the ID of the latest user message when the small fixture has a turn to retain. Rebuild the retained prompt, command, tool output and answer when opening the stored conversation. Check the model context and the independent transcript reader across two compactions.\n\nRecord the earlier release checks with denied skills and the later two-turn results. The regression reproduced the missing keepID before the fix. The changed run passed 60 quick tests and 163 replays. Guide links and inventory lint passed. Slow tests and real clients were not run on this change.",
+      "log_sha256": "fa7d6ece9e4f002869061ac11fc190fb5e12dfe2f98f9d347580114da1d1b76b"
     }
   ],
   "logs": {
@@ -475,6 +483,15 @@
       "lines": 6070,
       "gzip_bytes": null,
       "cutId": "40402863413f814727b1aa8d316e3333663c14fa27a87f5682bbee2fa011dc9f",
+      "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
+      "generation": 1
+    },
+    "fa7d6ece9e4f002869061ac11fc190fb5e12dfe2f98f9d347580114da1d1b76b": {
+      "url": null,
+      "bytes": 9458987,
+      "lines": 6238,
+      "gzip_bytes": null,
+      "cutId": "ac3333a06ddf347ad7010cfc93efc9a8c06497f1bbdccb7e4c51ff583e2d794a",
       "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
       "generation": 1
     }

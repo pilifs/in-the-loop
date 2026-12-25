@@ -500,8 +500,14 @@ class Managed(unittest.TestCase):
         self.call("compact", wrong, code=1)
         self.call("run", client, *self.plan, "stale", FEATURE_LOOP_REQUIRE_RESUME="different", code=1)
         self.assertEqual(public, json.loads(self.call("binding")))
+        if client == "opencode":
+            extra = self.call("run", client, *self.plan, "--require-thread", "Retain this exchange.")
+            self.assertEqual(json.loads(extra.splitlines()[-1])["thread_id"], handle)
         compact = list(map(json.loads, self.call("compact", client, *selected).splitlines()))
         self.assertEqual([r["subtype"] for r in compact], ["init", "compact_boundary", "success"])
+        if client == "opencode":
+            cut = json.loads(self.call("transcript", client))
+            self.assertEqual((cut["historyRecords"], cut["contextRecords"]), (9, 5))
         # The stock clients can refuse a second compaction. It must not leave a pending attempt behind.
         bound = json.loads(self.call("binding"))
         self.assertIn("already compacted", self.call("compact", client, *selected, code=1))
@@ -511,10 +517,13 @@ class Managed(unittest.TestCase):
         self.assertEqual(final[-1]["subtype"], "success")
         self.assertNotEqual(first[1]["message"]["content"][0]["id"], final[1]["message"]["content"][0]["id"])
         transcript = json.loads(self.call("transcript", client))
-        self.assertEqual((transcript["cuts"], transcript["compactions"], transcript["phase"]), (5, 1, "settled"))
+        expected_cuts = 7 if client == "opencode" else 5
+        self.assertEqual((transcript["cuts"], transcript["compactions"], transcript["phase"]), (expected_cuts, 1, "settled"))
+        if client == "opencode":
+            self.assertEqual((transcript["historyRecords"], transcript["contextRecords"]), (13, 9))
         self.assertEqual(first_cut["id"], json.loads(self.call("transcript", client, "--cut", "1"))["id"])
         before = json.loads(self.call("binding"))
-        self.assertEqual(before["attempts"], 3)
+        self.assertEqual(before["attempts"], 4 if client == "opencode" else 3)
         raw = self.doc.read_bytes()
         self.doc.write_text("changed")
         self.call("run", client, *self.plan, "changed", code=1)
