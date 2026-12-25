@@ -142,6 +142,7 @@ mod byte_views;
 mod reference_handles;
 mod field_handles;
 pub mod bytes;
+pub mod linear;
 pub mod locale;
 mod loops;
 pub use loops::{covering_unwind, exhausted_text, Exhausted};
@@ -267,8 +268,9 @@ pub enum Past {
     /// The same, but each of these loops, by class, method and head, is given one of all its iterations where it is
     /// entered, and is not unwound at all.
     FromEntry(std::sync::Arc<std::collections::BTreeSet<LoopAt>>),
-    /// The path is given up and the others go on: what is found is found within the bound, and finding nothing is no answer.
-    GivenUp,
+    /// The path is given up and the others go on: what is found is found within the bound, and finding nothing is no answer. Once
+    /// one was given up the run has no longer than this, from its start.
+    GivenUp(Duration),
 }
 
 /// A loop: its class by internal name, its method and the pc of its head.
@@ -1580,6 +1582,13 @@ const MOST_MODELS: usize = 16;
 /// decided on some runs and not others.
 const PROBE_CONFLICTS: u64 = 10_000;
 
+/// The work a question is given before its numbers are looked at ([`linear`]), in the solver's conflicts. Most questions are answered
+/// sooner, in a millisecond or two, which looking takes as well.
+const BEFORE_NUMBERS: u64 = 200;
+
+/// The work the solver has on a question that its numbers did not answer in a few steps, before they are given many.
+const FIRST_CONFLICTS: u64 = 10_000;
+
 /// The fewest paths the search for a smaller witness runs past the first violation, when fewer ran before it
 /// ([`Engine::witness_budget`]).
 const WITNESS_PATHS: u64 = 64;
@@ -1607,6 +1616,8 @@ struct Engine<'a> {
     merges: u64,
     merge_after: u64,
     merge_heaps_after: u64,
+    /// How many of the paths do not count for that: those of a loop's iterations, outside of it ([`Engine::iterate`]).
+    aside: u64,
     /// Whether a loop beyond the bound is given an invariant ([`Options::invariants`]).
     invariants: bool,
     /// [`Options::past`].
@@ -1639,6 +1650,12 @@ struct Engine<'a> {
     pieces: HashMap<u64, (fills::Fill, u64)>,
     /// What [`fills::front`] said of a content, by its name, the text's and how long the array is.
     fronts: HashMap<(u64, u64, Bits), (Bits, Bits)>,
+    /// The arrays in which the loop whose invariant is looked for lays down a piece of a text, by allocation ([`Engine::lay`]).
+    lays: HashMap<u64, loops::Lays>,
+    /// How many searches kept such a piece.
+    searches: u64,
+    /// What [`fills::laid`] said of a content, by its name and the search's.
+    laid: HashMap<(u64, u64), Option<fills::Laid>>,
     /// What the models the run used take for granted beyond the bytecode (the default locale, under
     /// [`strings::LOCALE_ASSUMPTION`]), for the statement.
     assumed: std::collections::BTreeSet<String>,
@@ -1668,6 +1685,8 @@ struct Engine<'a> {
     leaving: Option<Vec<Path>>,
     /// The differences computed in that iteration, each by what was taken from what ([`Engine::subtracted`]).
     differed: Vec<loops::Differed>,
+    /// The numbers it compares, two at a time.
+    compared: Vec<(Bits, Bits)>,
     /// The same loops by class, method and head, for [`Engine::summarize_at_entry`].
     known_loops: HashMap<(String, String, u32), loops::Known>,
     /// Of each loop whose head has had states of several structures, the locals that every iteration run so far leaves greater
@@ -1785,7 +1804,12 @@ fn check_once(cp: &ClassPath, class: &str, method: &str, options: &Options) -> R
             Some(transcript::Transcript::create(&path, &header).map_err(|e| Error::new(format!("cannot write the transcript {}: {e}", path.display())))?)
         }
     };
+    let certified = transcript.is_some();
     let mut b = Blaster::over(solver, transcript);
+    // A certificate is of what the solver said, so that nothing else may answer there.
+    if options.max_array_length > MOST_CELLS && !certified && !b.takes_terms() {
+        b.keep_numbers(8);
+    }
     // Emit a gate when an assertion or a solver query first observes it.
     b.defer();
     let mut engine = Engine {
@@ -1799,7 +1823,8 @@ fn check_once(cp: &ClassPath, class: &str, method: &str, options: &Options) -> R
         merges: 0,
         merge_after: options.merge_after,
         merge_heaps_after: options.merge_heaps_after,
-        invariants: options.invariants && options.past != Past::GivenUp,
+        aside: 0,
+        invariants: options.invariants && !matches!(options.past, Past::GivenUp(_)),
         past: options.past.clone(),
         unwind: options.unwind,
         deadline: started + options.timeout,
@@ -1814,6 +1839,9 @@ fn check_once(cp: &ClassPath, class: &str, method: &str, options: &Options) -> R
         texts: Vec::new(),
         pieces: HashMap::new(),
         fronts: HashMap::new(),
+        lays: HashMap::new(),
+        searches: 0,
+        laid: HashMap::new(),
         string_arrays: Vec::new(),
         object_arrays: Vec::new(),
         assumed: Default::default(),
@@ -1833,6 +1861,7 @@ fn check_once(cp: &ClassPath, class: &str, method: &str, options: &Options) -> R
         guided: None,
         leaving: None,
         differed: Vec::new(),
+        compared: Vec::new(),
         choices: Vec::new(),
         // The arrays that a method makes have cells up to a small bound where a caller's may have any length.
         max_array_length: if options.max_array_length > MOST_CELLS { FEW_CELLS } else { options.max_array_length },
@@ -2160,10 +2189,14 @@ fn check_once(cp: &ClassPath, class: &str, method: &str, options: &Options) -> R
                         break 'search Ok(violation(&engine, best));
                     }
                 }
-                Ok(End::Unwound(what)) if options.past == Past::GivenUp => {
-                    given_up.get_or_insert(what);
-                }
                 Ok(End::Unwound(what)) => {
+                    if let Past::GivenUp(most) = options.past {
+                        if given_up.is_none() {
+                            engine.deadline = started.checked_add(most).map_or(engine.deadline, |end| engine.deadline.min(end));
+                            given_up = Some(what);
+                        }
+                        continue;
+                    }
                     break 'search Ok(if best.is_some() { violation(&engine, best) } else { outcome(&engine, Verdict::Unverifiable, Input::default(), None, Some(format!("a loop was not fully unwound with --unwind {} ({what})", options.unwind))) })
                 }
                 Err(Stop::Unsupported(what)) => {
@@ -2443,7 +2476,7 @@ impl<'a> Engine<'a> {
     /// loop's exit a join, the paths resumed in the order of the loops they are in. Before that the engine merges
     /// what is of one shape where two ways in meet, and nothing else.
     fn eager(&self) -> bool {
-        self.paths > self.merge_heaps_after
+        self.paths - self.aside > self.merge_heaps_after
     }
 
     /// Runs one path to its end, or, once `Options::merge_after` paths have been explored, to a join point, where
@@ -2460,7 +2493,7 @@ impl<'a> Engine<'a> {
                     return Ok(End::Back(0, Some(Box::new(path))));
                 }
             }
-            if !path.resumed && path.due.is_none() && self.paths > self.merge_after && self.guided.is_none() {
+            if !path.resumed && path.due.is_none() && self.paths - self.aside > self.merge_after && self.guided.is_none() {
                 let frame = path.frames.last().expect("a frame");
                 let eager = self.eager();
                 if frame.code.joins[frame.at] || (eager && frame.code.exits[frame.at]) {
@@ -2910,7 +2943,43 @@ impl<'a> Engine<'a> {
 
     /// Asks the solver for `work` conflicts at most, or for a second where it takes no conflict limit: `None` when it did
     /// not answer.
+    ///
+    /// What is hard to say of the numbers is often easy for the solver, and the other way round: each has a little before either has
+    /// much.
     fn within(&mut self, assumptions: &[Lit], work: u64) -> Result<Option<bool>, Stop> {
+        if !self.b.keeps_numbers() {
+            return self.by_solver(assumptions, work);
+        }
+        for (steps, work) in [(linear::FIRST_STEPS, work.min(FIRST_CONFLICTS)), (linear::MOST_STEPS, work.saturating_sub(FIRST_CONFLICTS))] {
+            if work > 0 {
+                let said = self.by_numbers(assumptions, steps)?;
+                let answer = if said.is_none() { self.by_solver(assumptions, work)? } else { said };
+                if answer.is_some() {
+                    return Ok(answer);
+                }
+            }
+        }
+        Ok(None)
+    }
+
+    /// What the numbers say that the assumptions speak of, where that is kept ([`linear`]). Of a model there is only a copy to be had
+    /// ([`bits::Blaster::snapshot`]).
+    fn by_numbers(&mut self, assumptions: &[Lit], steps: u32) -> Result<Option<bool>, Stop> {
+        if !self.b.keeps_numbers() {
+            return Ok(None);
+        }
+        if Instant::now() > self.deadline {
+            return Err(Stop::Budget("the engine did not finish within the time limit".into()));
+        }
+        Ok(match self.b.by_numbers(assumptions, steps) {
+            bits::ByNumbers::Refuted => Some(false),
+            bits::ByNumbers::Holds => Some(true),
+            bits::ByNumbers::Open(_) => None,
+        })
+    }
+
+    /// The same, of the solver alone.
+    fn by_solver(&mut self, assumptions: &[Lit], work: u64) -> Result<Option<bool>, Stop> {
         if self.b.set_work_limit(Some(work)) {
             let answer = self.solve_until(assumptions, self.deadline, Some(work));
             self.b.set_work_limit(None);
@@ -2924,8 +2993,26 @@ impl<'a> Engine<'a> {
     /// Asks the solver until it answers with a real model or no model, refining the operations a model gets wrong:
     /// `None` when it did not answer by `until`, or within `conflicts` conflicts over all its calls here (a call
     /// goes some way past its limit, as far on every run, before the solver looks at it).
+    ///
+    /// Where the solver has not answered after a little work ([`BEFORE_NUMBERS`]), what the literals say of numbers is looked at
+    /// ([`linear`]), and once more after some ([`FIRST_CONFLICTS`]). It may answer that there is no model, or say what one may be: then
+    /// the solver is asked for that one.
     fn solve_until(&mut self, assumptions: &[Lit], until: Instant, conflicts: Option<u64>) -> Result<Option<bool>, Stop> {
+        let answer = self.asked_until(assumptions, until, conflicts);
+        if conflicts.is_none() && self.b.keeps_numbers() {
+            self.b.set_work_limit(None);
+        }
+        answer
+    }
+
+    fn asked_until(&mut self, assumptions: &[Lit], until: Instant, conflicts: Option<u64>) -> Result<Option<bool>, Stop> {
         let started = self.b.work();
+        // The work after which the numbers are looked at, and how many steps they have then.
+        let mut looks: &[(u64, u32)] = &[(BEFORE_NUMBERS, linear::FIRST_STEPS), (FIRST_CONFLICTS, linear::MOST_STEPS)];
+        if !self.b.keeps_numbers() || conflicts.is_some() {
+            looks = &[];
+        }
+        let mut fits: Vec<Lit> = Vec::new();
         loop {
             let now = Instant::now();
             if now > self.deadline {
@@ -2934,19 +3021,40 @@ impl<'a> Engine<'a> {
             if now > until {
                 return Ok(None);
             }
+            let mut limit = None;
             if let Some(conflicts) = conflicts {
                 let spent = self.b.work() - started;
                 if spent >= conflicts {
                     return Ok(None);
                 }
-                self.b.set_work_limit(Some(conflicts - spent));
+                limit = Some(conflicts - spent);
+            }
+            let little = if fits.is_empty() { looks.first().map(|(work, _)| *work) } else { Some(BEFORE_NUMBERS) };
+            if little.is_some() {
+                limit = little;
+            }
+            if conflicts.is_some() || self.b.keeps_numbers() {
+                self.b.set_work_limit(limit);
             }
             self.b.set_timeout((until - now).as_secs_f32());
-            let answered = self.b.solve_with(assumptions);
+            let answered = if fits.is_empty() { self.b.solve_with(assumptions) } else { self.b.solve_with(&[assumptions, &fits].concat()) };
             match answered {
+                None | Some(false) if !fits.is_empty() => fits.clear(),
                 None => {
                     if let Some(reason) = self.b.stop_reason() {
                         return Err(Stop::Budget(reason));
+                    }
+                    if let Some(((_, steps), rest)) = looks.split_first() {
+                        looks = rest;
+                        match self.b.by_numbers(assumptions, *steps) {
+                            bits::ByNumbers::Refuted => return Ok(Some(false)),
+                            // Some of who asks reads the solver's model.
+                            bits::ByNumbers::Holds => fits = self.b.fitting(),
+                            bits::ByNumbers::Open(lits) => fits = lits,
+                        }
+                    }
+                    if little.is_some() || !fits.is_empty() {
+                        continue;
                     }
                     return Ok(None);
                 }
@@ -4745,11 +4853,11 @@ impl<'a> Engine<'a> {
                     }
                     (Kind::Long, Narrow::To(Kind::Int)) => {
                         let x = self.pop_long(path)?;
-                        Val::I(self.b.trunc(&x, 32))
+                        Val::I(self.b.cast(&x, 32))
                     }
                     (Kind::Int, Narrow::Byte) => {
                         let x = self.pop_int(path)?;
-                        let t = self.b.trunc(&x, 8);
+                        let t = self.b.cast(&x, 8);
                         Val::I(self.b.sext(&t, 32))
                     }
                     (Kind::Int, Narrow::Char) => {
@@ -4781,6 +4889,7 @@ impl<'a> Engine<'a> {
                 let frame = path.frames.last_mut().expect("a frame");
                 if let Some(&Insn::If(cond, target)) = frame.code.insns.get(frame.at + 1) {
                     frame.at += 1;
+                    self.tested(&x, &y);
                     let c = self.compare(cond, &x, &y);
                     return self.conditional(path, c, target);
                 }
@@ -4796,12 +4905,14 @@ impl<'a> Engine<'a> {
             Insn::If(cond, target) => {
                 let x = self.pop_int(path)?;
                 let zero = self.b.constant(0, 32);
+                self.tested(&x, &zero);
                 let c = self.compare(cond, &x, &zero);
                 return self.conditional(path, c, target);
             }
             Insn::IfICmp(cond, target) => {
                 let y = self.pop_int(path)?;
                 let x = self.pop_int(path)?;
+                self.tested(&x, &y);
                 let c = self.compare(cond, &x, &y);
                 return self.conditional(path, c, target);
             }

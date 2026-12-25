@@ -39,7 +39,7 @@ fn classes() -> Option<&'static Path> {
         let out = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("loops-classes");
         let _ = std::fs::remove_dir_all(&out);
         std::fs::create_dir_all(&out).unwrap();
-        let status = Command::new("javac").args(["-g", "-proc:none", "-d"]).arg(&out).arg(fixtures.join("Rounds.java")).arg(fixtures.join("Table.java")).arg(fixtures.join("Cursors.java")).arg(fixtures.join("Buffers.java")).status().expect("javac runs");
+        let status = Command::new("javac").args(["-g", "-proc:none", "-d"]).arg(&out).arg(fixtures.join("Rounds.java")).arg(fixtures.join("Table.java")).arg(fixtures.join("Cursors.java")).arg(fixtures.join("Buffers.java")).arg(fixtures.join("Slices.java")).arg(fixtures.join("Skips.java")).status().expect("javac runs");
         assert!(status.success(), "the loops fixture compiles");
         Some(out)
     })
@@ -421,5 +421,109 @@ fn a_buffer_holds_a_piece_of_its_text_through_any_number_of_reads() {
         let native = o.search.as_ref().and_then(|s| s.native.as_ref()).expect("the own checker's search");
         let kept = format!("loops.Buffers.{method} at pc 16: where the text in {class}.buffer begins = {class}.taken - how much text {class}.buffer holds");
         assert!(native.relations.contains(&kept), "{:?}", native.relations);
+    }
+}
+
+/// A claim of a fixture whose texts, arrays and paces are of any length.
+fn of_any_length(classes: &Path, target: &str, assume: &str, work: &str) -> Outcome {
+    let mut o = property::Options::new(&[classes.to_path_buf()], &format!("loops.{target}"));
+    o.engine = Engine::Native;
+    o.jbmc = NO_JBMC.into();
+    o.unwind = 1;
+    o.max_array_length = i32::MAX as u32;
+    o.assume = Some(assume.into());
+    o.assert = Some("result".into());
+    o.work = Some(PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("loops").join(work));
+    run(&o)
+}
+
+/// What the invariants say that a proof rests on.
+fn relations(o: &Outcome) -> Vec<String> {
+    o.search.as_ref().and_then(|s| s.native.as_ref()).expect("the own checker's search").relations.clone()
+}
+
+/// Asks each claim of `loops.Slices` for the slice as the loop leaves it, which is proved, and with each of its flaws, which is refuted.
+fn slices(classes: &Path, claims: &[(&str, &str, &[i32])]) {
+    for (method, guard, flaws) in claims {
+        for flaw in [&[0], *flaws].concat() {
+            let o = of_any_length(classes, &format!("Slices#{method}"), &format!("{guard} && flaw == {flaw}"), &format!("slices-{}-{flaw}", &method[..6]));
+            assert_eq!(o.verdict, if flaw == 0 { Verdict::Verified } else { Verdict::Violation }, "{method}, flaw {flaw}: {}", o.output);
+        }
+    }
+}
+
+/// Which slice of the array is asked for, which cell of it is looked at, and where in the text a reader stands.
+const PLACE: &str = "p >= 0 && p <= text.length && off >= 0 && off <= into.length && len >= 0 && len <= into.length - off && cell >= 0 && cell < into.length";
+
+/// What a loop lays down in a slice of the caller's array is one piece of the text, however many rounds it takes, and every other
+/// place of the array is as it was. So it is of letters that are made of the text's bytes by a loop inside the loop. A flaw of one
+/// length or place out of all is found: that a piece begins with what was laid down before the loop, and that it goes on without a
+/// gap, are each proved and not read off samples.
+#[test]
+fn a_slice_is_one_piece_of_the_text_however_it_is_laid_down() {
+    jvmcontract::tool_tier!();
+    let Some(classes) = classes() else { return };
+    let sampled = Command::new("java").arg("-cp").arg(classes).arg("loops.Slices").output().expect("java runs");
+    assert!(String::from_utf8_lossy(&sampled.stdout).starts_with("ok"), "{}", String::from_utf8_lossy(&sampled.stderr));
+    let twice = "room >= 1 && room <= 1000 && off >= 0 && off <= into.length && first >= 1 && first <= into.length - off && len >= 1 && len <= into.length - off - first && cell >= 0 && cell < into.length";
+    slices(classes, &[
+        ("reads(byte[], int, byte[], int, int, int, int, int)", twice, &[1, 2]),
+        ("singly(byte[], int, byte[], int, int, int, int)", PLACE, &[6]),
+        ("spells(byte[], int, char[], int, int, char[], int, int)", PLACE, &[7]),
+    ]);
+}
+
+/// The same where each round lays down as many units as the source gives, which no two rounds need to have in common.
+#[test]
+fn a_slice_is_one_piece_of_the_text_however_long_its_parts_are() {
+    jvmcontract::tool_tier!();
+    let Some(classes) = classes() else { return };
+    slices(classes, &[("pieces(byte[], int, byte[], int, int, char[], int, int)", PLACE, &[3, 4, 5])]);
+}
+
+/// A skip through a buffer: what is still to be skipped, the source's position, and how far the buffer's end is from its reader come to
+/// one number, which the invariant names. No two of them say it. A flaw at one length out of all is found.
+#[test]
+fn what_three_numbers_come_to_carries_a_skip_through_a_buffer() {
+    jvmcontract::tool_tier!();
+    let Some(classes) = classes() else { return };
+    let sampled = Command::new("java").arg("-cp").arg(classes).arg("loops.Skips").output().expect("java runs");
+    assert_eq!(String::from_utf8_lossy(&sampled.stdout).trim(), "ok true true false", "{}", String::from_utf8_lossy(&sampled.stderr));
+    let method = "Skips#through(int, char[], int, long, long, boolean)";
+    let guard = "length >= 0 && room >= 1 && room <= 1000 && first >= 0 && n >= 0";
+    let o = of_any_length(classes, method, &format!("{guard} && !flawed"), "skips-through");
+    assert_eq!(o.verdict, Verdict::Verified, "{}", o.output);
+    let come_to = |r: &String| ["Source.at", "skip's local 3", "(Buffer.end - Buffer.next)", " stays what it was"].iter().all(|part| r.contains(part));
+    assert!(relations(&o).iter().any(come_to), "{:?}", relations(&o));
+    let o = of_any_length(classes, method, &format!("{guard} && flawed"), "skips-through-flawed");
+    assert_eq!(o.verdict, Verdict::Violation, "{}", o.output);
+}
+
+/// The loop asks whether the last skip gave nothing and whether something is left, and no state has a skip that gave something with
+/// nothing left. The count that is made of both at the end is right because of that alone.
+#[test]
+fn what_a_loop_asks_of_two_numbers_is_said_of_both() {
+    jvmcontract::tool_tier!();
+    let Some(classes) = classes() else { return };
+    let method = "Skips#passes(int, char[], long, boolean)";
+    let o = of_any_length(classes, method, "length >= 0 && n >= 0 && !flawed", "skips-passes");
+    assert_eq!(o.verdict, Verdict::Verified, "{}", o.output);
+    assert!(relations(&o).iter().any(|r| r.contains(" or ") && r.contains(" >= 1") && r.contains(" <= 0")), "{:?}", relations(&o));
+    let o = of_any_length(classes, method, "length >= 0 && n >= 0 && flawed", "skips-passes-flawed");
+    assert_eq!(o.verdict, Verdict::Violation, "{}", o.output);
+}
+
+/// A place that only goes on is never before where it was when the loop began, a number that the loop has in no local and no field. And a
+/// loop is gone through once only where no input comes back to its head: one length out of all does here.
+#[test]
+fn a_place_that_goes_on_and_a_loop_gone_through_once() {
+    jvmcontract::tool_tier!();
+    let Some(classes) = classes() else { return };
+    let o = of_any_length(classes, "Skips#advances(int, char[], long, char[])", "length >= 0 && first >= 0", "skips-advances");
+    assert_eq!(o.verdict, Verdict::Verified, "{}", o.output);
+    assert!(relations(&o).iter().any(|r| r.ends_with("Source.at is no less than it was")), "{:?}", relations(&o));
+    for (odd, verdict) in [("odd == 0", Verdict::Verified), ("odd == 977", Verdict::Violation)] {
+        let o = of_any_length(classes, "Skips#once(int, int)", &format!("length >= 0 && {odd}"), "skips-once");
+        assert_eq!(o.verdict, verdict, "{odd}: {}", o.output);
     }
 }

@@ -32,6 +32,8 @@ pub(super) struct Followed {
     pub(super) states: Vec<Reached>,
     /// Whether one of them met what no path is followed past: no invariant leaves out the state it was in.
     pub(super) stopped: bool,
+    /// The arrays in which one of them did something else than lay down a piece of a text ([`Form::Whole`]).
+    pub(super) broken: BTreeSet<u64>,
 }
 
 /// A state at the loop's head that an input takes the path to: what was written on the way there, as the numbers it is for that input.
@@ -66,7 +68,7 @@ impl Engine<'_> {
             // Of an array that is given pieces of a text it is known which, and that is seen of one that holds none yet.
             self.as_buffers(base);
             let buffers: HashSet<u64> = self.pieces.keys().copied().collect();
-            let (mut out, mut stopped) = (Vec::new(), false);
+            let (mut out, mut stopped, mut broken) = (Vec::new(), false, BTreeSet::new());
             let mut samples = self.samples(base);
             if samples.is_empty() {
                 return Ok(Followed::default());
@@ -89,11 +91,11 @@ impl Engine<'_> {
                     state.loose = true;
                     state.frames.last_mut().expect("a frame").summarized.insert(probe.head, true);
                     // How many paths there were says when paths are joined. These are none of the run's.
-                    let paths = self.paths;
+                    let count = (self.paths, self.aside);
                     self.guided = Some(model);
                     let ways = self.iterate(state);
                     model = self.guided.take().expect("set above");
-                    self.paths = paths;
+                    (self.paths, self.aside) = count;
                     if self.pieces.keys().any(|made| here.contains_key(made) && !buffers.contains(made)) {
                         continue 'over;
                     }
@@ -106,12 +108,12 @@ impl Engine<'_> {
                         continue 'over;
                     }
                     let Ok(changed) = differences(&first, &back, true, |object, key| self.holds_default(object, key)) else { break };
-                    out.push(self.reached(&mut back, &changed, &mut model, input));
+                    out.push(self.reached(&mut back, &changed, &mut model, input, &mut broken));
                     written.extend(changed.places);
                     state = back;
                 }
             }
-            return Ok(Followed { inputs, states: out, stopped });
+            return Ok(Followed { inputs, states: out, stopped, broken });
         }
     }
 
@@ -122,6 +124,7 @@ impl Engine<'_> {
         let (was, here) = (by_allocation(base), by_allocation(start));
         for place in written.keys() {
             let numbers = match place {
+                Place::Cells(made) if self.lays.contains_key(made) => vec![Scalar::Laid(*made, Part::Count)],
                 Place::Cells(made) if self.pieces.contains_key(made) => vec![Scalar::From(*made), Scalar::Held(*made)],
                 Place::Cells(made) => {
                     let cells = |path: &Path, there: &HashMap<u64, usize>| there.get(made).and_then(|&o| path.objects[o].array.as_ref()).map_or(Vec::new(), |array| array.cells.clone());
@@ -166,11 +169,24 @@ impl Engine<'_> {
 
     /// The state that the iteration came back in, `changed` from the one the search began from, as the numbers it is for `model`. The
     /// next iteration computes with those too.
-    fn reached(&mut self, back: &mut Path, changed: &Changed, model: &mut Model, input: usize) -> Reached {
+    fn reached(&mut self, back: &mut Path, changed: &Changed, model: &mut Model, input: usize, broken: &mut BTreeSet<u64>) -> Reached {
         self.settle_numbers(back, changed, model);
         let (mut numbers, mut cells) = (BTreeMap::new(), BTreeMap::new());
         for (place, _) in &changed.places {
             let of = match place {
+                Place::Cells(made) if self.lays.contains_key(made) => {
+                    // The next time round it goes on from the piece, and not from each write that made it.
+                    match self.piece_laid(back, &changed.there, *made).filter(|piece| self.b.holds(model, piece.whole)) {
+                        Some(piece) => {
+                            let fill = &mut back.objects[changed.there[made]].fill;
+                            *fill = fill.as_ref().map(|fill| self.lays[made].laid_again(fill, &piece));
+                        }
+                        None => {
+                            broken.insert(*made);
+                        }
+                    }
+                    vec![Scalar::Laid(*made, Part::Count), Scalar::Laid(*made, Part::Next)]
+                }
                 Place::Cells(made) if self.pieces.contains_key(made) => vec![Scalar::From(*made), Scalar::Held(*made)],
                 Place::Cells(made) => {
                     let array = changed.there.get(made).and_then(|&o| back.objects[o].array.as_ref());

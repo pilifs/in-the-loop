@@ -12,7 +12,18 @@
 use std::collections::HashMap;
 use std::fmt;
 
+use super::linear;
 use super::sat::{Gate, WordOp};
+
+/// What the numbers of a question say of it ([`Blaster::by_numbers`]).
+pub(super) enum ByNumbers {
+    /// It has no model.
+    Refuted,
+    /// It has one, which is at hand.
+    Holds,
+    /// Neither is known. A model may have these literals too.
+    Open(Vec<Lit>),
+}
 
 /// A propositional literal: a positive or negative variable number, as a SAT solver numbers them.
 pub type Lit = i32;
@@ -24,15 +35,20 @@ pub const FALSE: Lit = -1;
 /// A machine integer of some width, as bits, least significant first.
 pub type Bits = Vec<Lit>;
 
-// Only fixed-size tuples of internal gate identifiers use Fx mixing. Keep
-// the standard randomized hasher for external names and variable-sized keys.
+// Only gates, literals and numbers made of them, which this crate gives out itself, use Fx mixing. Keep
+// the standard randomized hasher for external names.
 #[derive(Default)]
-struct GateHasher(u64);
+pub(super) struct GateHasher(u64);
 impl std::hash::Hasher for GateHasher {
     fn finish(&self) -> u64 { self.0 }
     fn write(&mut self, bytes: &[u8]) {
-        for &byte in bytes { self.write_u64(u64::from(byte)); }
+        for part in bytes.chunks(8) {
+            let mut word = [0; 8];
+            word[..part.len()].copy_from_slice(part);
+            self.write_u64(u64::from_le_bytes(word));
+        }
     }
+    fn write_usize(&mut self, x: usize) { self.write_u64(x as u64); }
     fn write_u8(&mut self, x: u8) { self.write_u64(u64::from(x)); }
     fn write_i32(&mut self, x: i32) { self.write_u64(u64::from(x as u32)); }
     fn write_u64(&mut self, x: u64) {
@@ -352,6 +368,14 @@ pub struct Blaster {
     /// Of the last model, the reads that go together, where not all the solver holds do ([`Blaster::disagreeing`]).
     together: Option<Vec<usize>>,
     solvers: Solvers,
+    /// What the numbers were made of and what the literals say of them, where that is kept ([`Blaster::keep_numbers`]).
+    made: Option<linear::Made>,
+    /// What was worked out of them for the last question.
+    kept: Option<linear::Kept>,
+    /// How many questions that answered ([`Blaster::by_numbers`]), for reporting.
+    pub counted: u64,
+    /// The model of the last question, where its numbers gave one and the solver was not asked.
+    at_hand: Option<Model>,
 }
 
 /// What a solver holds of one variable.
@@ -476,7 +500,7 @@ impl Blaster {
         let words = solver.terms().is_some();
         assert!(!(words && transcript.is_some()), "a transcript records clauses, and this solver is given terms");
         let call_boundary = transcript.as_ref().map(|_| String::new());
-        let mut b = Blaster { words, word_ops: Vec::new(), word_keys: HashMap::new(), solver, next: 2, defs: vec![Def::Input, Def::Input], inputs: Vec::new(), gates: GateMap::default(), lazy: Vec::new(), divisions: HashMap::new(), products: HashMap::new(), congruences: 0, clauses: 0, solves: 0, solving: std::time::Duration::ZERO, evaluated: 0, evaluating: std::time::Duration::ZERO, encoding: std::time::Duration::ZERO, timing: false, sampling: 0x9E37_79B9_7F4A_7C15, clock: clock_cost(), transcript, call_boundary, limit: None, work_limit: None, deferred: None, needed: Vec::new(), held: Vec::new(), numbers: 0, numbered_inputs: Vec::new(), congruent: Vec::new(), reads: Vec::new(), read_at: HashMap::new(), agreed: Vec::new(), together: None, solvers: Solvers { at: 1, variables: 0, work: 0, again: 0, before: None, idle: 0, refuting: 0, least: LEAST_LEFT } };
+        let mut b = Blaster { words, word_ops: Vec::new(), word_keys: HashMap::new(), solver, next: 2, defs: vec![Def::Input, Def::Input], inputs: Vec::new(), gates: GateMap::default(), lazy: Vec::new(), divisions: HashMap::new(), products: HashMap::new(), congruences: 0, clauses: 0, solves: 0, solving: std::time::Duration::ZERO, evaluated: 0, evaluating: std::time::Duration::ZERO, encoding: std::time::Duration::ZERO, timing: false, sampling: 0x9E37_79B9_7F4A_7C15, clock: clock_cost(), transcript, call_boundary, limit: None, work_limit: None, deferred: None, needed: Vec::new(), held: Vec::new(), numbers: 0, numbered_inputs: Vec::new(), congruent: Vec::new(), reads: Vec::new(), read_at: HashMap::new(), agreed: Vec::new(), together: None, solvers: Solvers { at: 1, variables: 0, work: 0, again: 0, before: None, idle: 0, refuting: 0, least: LEAST_LEFT }, made: None, kept: None, counted: 0, at_hand: None };
         b.clause(&[TRUE]);
         b
     }
@@ -1006,7 +1030,11 @@ impl Blaster {
             let c = vec![c];
             return self.encoding(|s| s.word(WordOp::Ite, &[&c, a, b]));
         }
-        self.encoding(|s| a.iter().zip(b).map(|(&x, &y)| s.ite(c, x, y)).collect())
+        let out: Bits = self.encoding(|s| a.iter().zip(b).map(|(&x, &y)| s.ite(c, x, y)).collect());
+        if let Some(made) = &mut self.made {
+            made.number(&out, || linear::Of::Choice(c, a.clone(), b.clone()));
+        }
+        out
     }
 
     /// Whether a bitwise operation goes to a solver that takes terms as one word-level operation: when neither operand
@@ -1058,7 +1086,11 @@ impl Blaster {
         if self.words {
             return if is_zero_const(b) { a.clone() } else if is_zero_const(a) { b.clone() } else { self.encoding(|s| s.word(WordOp::Add, &[a, b])) };
         }
-        self.encoding(|s| s.add_carry(a, b, FALSE).0)
+        let out = self.encoding(|s| s.add_carry(a, b, FALSE).0);
+        if let Some(made) = &mut self.made {
+            made.number(&out, || linear::Of::Sum(a.clone(), b.clone()));
+        }
+        out
     }
 
     pub fn sub(&mut self, a: &Bits, b: &Bits) -> Bits {
@@ -1066,7 +1098,11 @@ impl Blaster {
             return if is_zero_const(b) { a.clone() } else { self.encoding(|s| s.word(WordOp::Sub, &[a, b])) };
         }
         let nb = self.not_bits(b);
-        self.encoding(|s| s.add_carry(a, &nb, TRUE).0)
+        let out = self.encoding(|s| s.add_carry(a, &nb, TRUE).0);
+        if let Some(made) = &mut self.made {
+            made.number(&out, || linear::Of::Difference(a.clone(), b.clone()));
+        }
+        out
     }
 
     pub fn neg(&mut self, a: &Bits) -> Bits {
@@ -1113,7 +1149,78 @@ impl Blaster {
         if self.words {
             return if a == b { FALSE } else { self.encoding(|s| s.word_bit(WordOp::Ult, a, b)) };
         }
-        self.encoding(|s| s.ult_built(a, b))
+        let out = self.encoding(|s| s.ult_built(a, b));
+        self.said(out, linear::Says::Under, a, b)
+    }
+
+    /// The literal `out`, which says this of the two numbers.
+    fn said(&mut self, out: Lit, says: linear::Says, a: &Bits, b: &Bits) -> Lit {
+        if let Some(made) = &mut self.made {
+            made.says(out, says, a, b);
+        }
+        out
+    }
+
+    /// Has what numbers of at least so many bits are made of, and what is said of them, kept from here on, for
+    /// [`Blaster::by_numbers`].
+    pub(super) fn keep_numbers(&mut self, least: usize) {
+        self.made.get_or_insert_with(|| linear::Made::of_width(least));
+    }
+
+    /// Whether that is kept.
+    pub(super) fn keeps_numbers(&self) -> bool {
+        self.made.is_some()
+    }
+
+    /// The inputs that the model at hand fixes, as literals.
+    pub(super) fn fitting(&mut self) -> Vec<Lit> {
+        let Some(model) = self.at_hand.take() else { return Vec::new() };
+        self.inputs.iter().chain(&self.numbered_inputs).filter_map(|&v| model.get(v).map(|is| if is { v as Lit } else { -(v as Lit) })).collect()
+    }
+
+    fn as_said(&self, v: usize) -> linear::Gate {
+        match self.defs[v] {
+            Def::And(a, b) => linear::Gate::And(a, b),
+            Def::Ite(c, a, b) => linear::Gate::Ite(c, a, b),
+            _ => linear::Gate::Other,
+        }
+    }
+
+    /// What the literals say of numbers together ([`linear`]). Numbers that fit are a model where every literal holds of them, which
+    /// is worked out from the circuits.
+    pub(super) fn by_numbers(&mut self, lits: &[Lit], most: u32) -> ByNumbers {
+        let Some(made) = &self.made else { return ByNumbers::Open(Vec::new()) };
+        let mut kept = self.kept.take();
+        let answer = linear::ask(&mut kept, made, &|v| self.as_said(v), lits, most);
+        self.kept = kept;
+        let point = match answer {
+            linear::Answer::Open => return ByNumbers::Open(Vec::new()),
+            linear::Answer::Refuted => {
+                self.counted += 1;
+                return ByNumbers::Refuted;
+            }
+            linear::Answer::Fits(point) => point,
+        };
+        let is = |(bits, value): &(Bits, i64)| bits.iter().enumerate().filter(|(_, &bit)| !is_const(bit)).map(|(i, &bit)| if value >> i.min(63) & 1 == 1 { bit } else { -bit }).collect::<Vec<_>>();
+        let fits: Vec<Lit> = point.lits.iter().copied().filter(|lit| matches!(self.defs[lit.unsigned_abs() as usize], Def::Input)).chain(point.numbers.iter().flat_map(is)).collect();
+        let mut model = Model { places: std::rc::Rc::new(point.places.iter().map(|&(of, at, value)| ((of, at), value)).collect()), ..Model::default() };
+        for &lit in &fits {
+            let v = lit.unsigned_abs() as usize;
+            if matches!(self.defs[v], Def::Input) {
+                model.set(v, lit > 0);
+            }
+        }
+        if lits.iter().all(|&lit| self.holds(&mut model, lit)) {
+            self.counted += 1;
+            self.at_hand = Some(model);
+            return ByNumbers::Holds;
+        }
+        ByNumbers::Open(fits)
+    }
+
+    /// Of the literals in `order`, some that `kept` and the others say, by what they say of numbers ([`linear::implied`]).
+    pub(super) fn implied_by_numbers(&self, kept: &[Lit], order: &[Lit]) -> std::collections::HashSet<Lit> {
+        self.made.as_ref().map_or_else(Default::default, |made| linear::implied(made, &|v| self.as_said(v), kept, order).into_iter().collect())
     }
 
     fn ult_built(&mut self, a: &Bits, b: &Bits) -> Lit {
@@ -1132,7 +1239,8 @@ impl Blaster {
         let mut fb = b[..=last].to_vec();
         fa[last] = -fa[last];
         fb[last] = -fb[last];
-        self.ult(&fa, &fb)
+        let out = self.encoding(|s| s.ult_built(&fa, &fb));
+        self.said(out, linear::Says::Less, a, b)
     }
 
     pub fn sle(&mut self, a: &Bits, b: &Bits) -> Lit {
@@ -1150,7 +1258,8 @@ impl Blaster {
             return self.encoding(|s| s.word_bit(WordOp::Eq, a, b));
         }
         let width = narrow(a, b);
-        self.encoding(|s| s.eq_built(&a[..width], &b[..width]))
+        let out = self.encoding(|s| s.eq_built(&a[..width], &b[..width]));
+        self.said(out, linear::Says::Same, a, b)
     }
 
     fn eq_built(&mut self, a: &[Lit], b: &[Lit]) -> Lit {
@@ -1443,8 +1552,18 @@ impl Blaster {
         let i = self.reads.len();
         let value: Bits = (0..width).map(|_| self.gate(Def::Read(i as u32))).collect();
         self.reads.push(Read { of, index: index.clone(), value: value.clone(), held: self.deferred.is_none() });
+        if let Some(made) = &mut self.made {
+            made.number(&value, || linear::Of::Read(of, index.clone()));
+        }
         self.read_at.insert(key, i);
         value
+    }
+
+    /// The last `most` reads of the array `of`, the latest first: where, and what it has there. Before them the one that has the lowest
+    /// bit of `value`, however long ago it was: a place that is read again is the same read.
+    pub(super) fn latest_reads(&self, of: u64, value: &Bits, most: usize) -> Vec<(Bits, Bits)> {
+        let ours = || self.reads.iter().rev().filter(move |read| read.of == of);
+        ours().find(|read| read.value[0] == value[0]).into_iter().chain(ours().take(most)).map(|read| (read.index.clone(), read.value.clone())).collect()
     }
 
     /// The reads that the last model gives one place and two values, in pairs, of those that `lits` depend on. Where there are
@@ -1842,12 +1961,22 @@ impl Blaster {
         a[..width].to_vec()
     }
 
+    /// The same as a number that the code goes on with: a cast to a narrower type, whose value is `a` where that fits.
+    pub fn cast(&mut self, a: &Bits, width: usize) -> Bits {
+        let out = self.trunc(a, width);
+        if let Some(made) = &mut self.made {
+            made.number(&out, || linear::Of::Low(a.clone()));
+        }
+        out
+    }
+
     // Solving.
 
     /// Whether the clauses together with the assumptions are satisfiable; `None` when the solver gave up (a
     /// timeout).
     pub fn solve_with(&mut self, assumptions: &[Lit]) -> Option<bool> {
         self.solves += 1;
+        self.at_hand = None;
         let assumptions: Vec<Lit> = assumptions.iter().copied().filter(|&l| l != TRUE).collect();
         if assumptions.contains(&FALSE) {
             if let Some(boundary) = &mut self.call_boundary {
@@ -1887,6 +2016,9 @@ impl Blaster {
 
     /// The solver's last model, as the inputs' values.
     pub fn snapshot(&self) -> Model {
+        if let Some(model) = &self.at_hand {
+            return model.clone();
+        }
         let mut model = Model::default();
         // An input the solver does not hold is free, and false when it is asked for ([`Blaster::holds`]).
         for &v in &self.inputs {
@@ -2090,12 +2222,12 @@ impl Blaster {
         model.lit(lit).expect("evaluated")
     }
 
-    /// A literal's value in the last model.
+    /// A literal's value in the last model. What the solver does not hold is free, and false: its opposite is not.
     pub fn value(&self, lit: Lit) -> bool {
         if is_const(lit) {
             return lit == TRUE;
         }
-        self.numbered(lit).and_then(|l| self.solver.value(l)).unwrap_or(false)
+        self.numbered(lit).and_then(|l| self.solver.value(l)).unwrap_or(lit < 0)
     }
 
     /// A value's bits in the last model, sign-extended.
@@ -2792,5 +2924,17 @@ mod tests {
             let tolerance = crate::phases::TOLERANCE_SHARE * took + crate::phases::TOLERANCE_SECONDS;
             assert!(estimate <= took + tolerance, "the multiplication at operation {at}: encoding estimated {estimate:.6} s of {took:.6} s");
         }
+    }
+
+    #[test]
+    fn places_that_differ_in_a_bit_the_solver_does_not_hold_are_two() {
+        let mut b = Blaster::new();
+        b.defer();
+        let at = b.fresh(3);
+        let there = vec![at[0], at[1], -at[2]];
+        let (one, other) = (b.read(1, &at, 8), b.read(1, &there, 8));
+        let apart = -b.eq(&one, &other);
+        assert_eq!(b.solve_with(&[apart]), Some(true));
+        assert!(b.disagreeing(&[apart]).is_empty());
     }
 }

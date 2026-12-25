@@ -4,7 +4,9 @@
 //! ([`crate::bmc::loops`]). No one way of using the two answers every question, so a question is asked in up to four:
 //!
 //! 1. **Within the bound.** A path that needs another iteration is given up. A counterexample found here is of a state a
-//!    run reaches. Where no path was given up, this is the whole answer.
+//!    run reaches. Where no path was given up, this is the whole answer. Where one was, nothing but a counterexample can come
+//!    of it any more, and it has a third of the time: of 151 that it gave in questions about streams all but one came in the
+//!    first sixteen seconds of 240, and that one in the first third. A question whose paths are many leaves the rest to the next one.
 //! 2. **From their entry.** The loops that ran out of their unwinding are given an invariant of all their iterations,
 //!    where they are entered, and the others are unwound as before. The state there is mostly the simplest the loop has:
 //!    what each number was is a constant, or what the constructor computed, and one search covers every iteration. It has three
@@ -50,7 +52,7 @@ pub fn ask(
     let left = || budget.saturating_sub(started.elapsed());
     let mut asked = |past: Past, unwind: u32, budget: Duration| -> Result<(JbmcResult, bool, Run), Error> {
         let loops = match past {
-            Past::GivenUp => "given up at the bound",
+            Past::GivenUp(_) => "given up at the bound",
             Past::FromEntry(_) => "covered from their entry",
             Past::Covered => "covered past the bound",
         };
@@ -62,9 +64,9 @@ pub fn ask(
     // A violation that only arrays too long to be written down show. It is no answer, and says more than that a loop was not covered.
     let mut long: Option<(JbmcResult, u32)> = None;
     let too_long = |result: &JbmcResult| result.problem.as_deref().is_some_and(|problem| problem.starts_with(TOO_LONG));
-    let (within, answered, record) = asked(Past::GivenUp, unwind, budget)?;
+    let (within, answered, record) = asked(Past::GivenUp(budget / 3), unwind, budget)?;
     let loops = exhausted(&within);
-    if answered || loops.is_empty() || within.out_of_time() || crate::equivalence::refuses_gaps(&within) {
+    if answered || loops.is_empty() || left().is_zero() || crate::equivalence::refuses_gaps(&within) {
         runs.push(Run { attempt: None, ..record });
         return Ok((within, unwind));
     }
@@ -86,7 +88,7 @@ pub fn ask(
         if share.is_zero() {
             break;
         }
-        let (more, answered, record) = asked(Past::GivenUp, bound, share)?;
+        let (more, answered, record) = asked(Past::GivenUp(share), bound, share)?;
         runs.push(record);
         if answered {
             return Ok((more, bound));
@@ -201,11 +203,11 @@ mod tests {
     fn a_reason_found_earlier_is_told_where_the_last_attempt_ran_out_of_time() {
         const WHY: &str = "a loop was not fully unwound: an iteration changes a list";
         let cp = never(6);
-        let given_up = check(&cp, "Check", "check", &Options { past: Past::GivenUp, unwind: 2, ..Options::default() }).unwrap().into_jbmc_result("bmc.log".into());
+        let given_up = check(&cp, "Check", "check", &Options { past: Past::GivenUp(Duration::MAX), unwind: 2, ..Options::default() }).unwrap().into_jbmc_result("bmc.log".into());
         let ask = |why: &str| {
             let run = |past: Past, _: u32, _: Duration| {
                 let problem = match past {
-                    Past::GivenUp => return Ok(given_up.clone()),
+                    Past::GivenUp(_) => return Ok(given_up.clone()),
                     Past::FromEntry(_) => why.to_string(),
                     Past::Covered => "the engine did not finish within the time limit".to_string(),
                 };
@@ -220,6 +222,23 @@ mod tests {
         // Where both ran out of time, that is the account.
         let late = "the solver did not finish within the time limit";
         assert_eq!(ask(late), (true, "the engine did not finish within the time limit".to_string()));
+    }
+
+    /// A path that was given up leaves the first attempt nothing to prove, so that it ends at its share of the time and the next one
+    /// begins. The run says that it ran out of time, and still which loop it was.
+    #[test]
+    fn a_first_attempt_that_gave_a_path_up_leaves_time_for_the_next() {
+        let cp = never(64);
+        let mut asked = Vec::new();
+        let run = |past: Past, unwind: u32, timeout: Duration| {
+            asked.push(past.clone());
+            let past = if let Past::GivenUp(_) = past { Past::GivenUp(Duration::ZERO) } else { past };
+            check(&cp, "Check", "check", &Options { past, unwind, timeout, ..Options::default() }).map(|out| out.into_jbmc_result("bmc.log".into()))
+        };
+        let mut runs = Vec::new();
+        let (result, _) = super::ask(run, |result| Ok(result.verdict == Verdict::Verified), 2, Duration::from_secs(60), &mut runs).unwrap();
+        assert_eq!(result.verdict, Verdict::Verified);
+        assert!(matches!(&asked[..], [Past::GivenUp(most), Past::FromEntry(loops)] if *most == Duration::from_secs(20) && loops.len() == 1), "{asked:?}");
     }
 
     #[test]

@@ -4,7 +4,7 @@
 
 For the classes that keep the promise the same law is a proof: through any number of reads, skips, marks and resets for most of those asked, and for fourteen of them also [on a text of any length](#a-text-of-any-length).
 
-The limits: one thread, no negative request, and streams with a buffer of their own only with a buffer of two units and a short text. [Buffers of any size](#buffers-of-any-size) are asked next. No class was changed for this, and nothing was reported to any project.
+The limits: one thread and no negative request. Streams with a buffer of their own were asked with a buffer of two units and a short text. [With a buffer of any size](#buffers-of-any-size) 48 of 101 questions are decided. No class was changed for this, and nothing was reported to any project.
 
 To inspect the evidence, run `python3 verification/experiments/proof-03-stateful-io/report.py`. It lists every question on both sides with a JVM's count and each checker's answer, and it fails if a checker and a JVM disagree. Add `--case L1` for one case or `--open` for what an open claim stopped at.
 
@@ -15,7 +15,7 @@ To inspect the evidence, run `python3 verification/experiments/proof-03-stateful
 | [One law, first set](#one-law-many-classes) | 67 | 41 | 67 | 15 classes of Commons IO, fastutil, Avro and Spring |
 | [One law, unseen set](#one-law-many-classes) | 110 | 54 | 105 | 18 classes that no work on the checker had looked at. 76 were decided at first |
 | [The same laws, any length](#a-text-of-any-length) | 129 | not asked | 110 | No bound on the text or on the caller's array |
-| [Buffers of any size](#buffers-of-any-size) | 101 | not asked | queued | A source that gives as little as it likes per call. Six classes are new |
+| [Buffers of any size](#buffers-of-any-size) | 101 | not asked | 48 | A source that gives as little as it likes per call. Six classes are new |
 
 No answer contradicts a JVM, and no question that an earlier checker decided is open now. Three answers stand out:
 
@@ -163,7 +163,8 @@ I had tried most of these questions on a build of the checker before I registere
 **What stops the 19 open ones:**
 
 - **Two sources one after the other,** for ten. The position is then a sum over both, which is not followed yet. Guava's `ByteSource.concat` and `CharSource.concat` are of this kind, and Avro's `ByteBufferInputStream`.
-- **The caller's array filled unit after unit,** for five. The checker loses what a loop lays down that way.
+- **The caller's array filled unit after unit,** for four. The recorded checker loses what a loop lays down that way. The newest proves three of them in tries.
+- **An array of nearly 2^31 elements,** for Commons Lang's `StrBuilder.asReader()`. The law is false there, as said above, and no JVM was asked.
 - **A message read as text,** which `String.format` made, for four questions about HttpCore.
 
 <!-- results:any-length -->
@@ -216,57 +217,65 @@ The buffered streams above held two units, over a source that gave whatever it w
 - **Known classes:** the buffered ones of the first set. I tried most of these rows on the checker before they were frozen.
 - **New classes:** the JDK's two pushback streams, protobuf's `CodedInputStream`, Woodstox's `ISOLatinReader`, Avro's `BinaryDecoder` with the stream that it hands out, and ANTLR's `UnbufferedCharStream`. Rows and predictions come from their bytecode and were committed before a JVM or a checker was asked. Each question is asked of short texts and of any.
 
-A decoder promises more than a stream. [`Whole`](../../verification/experiments/proof-03-stateful-io/shared/Whole.java) asks that a skip or a read of n moves exactly n, or refuses where fewer are left. From the bytecode I expect four of the new classes' promises to break:
+A decoder promises more than a stream. [`Whole`](../../verification/experiments/proof-03-stateful-io/shared/Whole.java) asks that a skip or a read of n moves exactly n, or refuses where fewer are left. From the bytecode I expected four of the new classes' promises to break. All four do, on a JVM and in the checker:
 
-| Class | Expected to break | Because |
+| Class | What breaks | Because |
 |---|---|---|
 | protobuf `CodedInputStream` | `skipRawBytes(n)` goes too far | When the source's skip gives 0 after some of the way is done, the decoder reads on, and passes all n again |
 | Avro `BinaryDecoder` | `skipFixed(n)` refuses though n bytes are left | It takes the second 0 from the source's skip for the end, also where a skip in between moved |
 | The stream that Avro's decoder hands out | `skip(n)` goes further than n | After a skip that went part of the way it asks the source for the whole way again |
 | ANTLR `UnbufferedCharStream` | `seek` ahead stops one short | It fetches one character fewer than the place needs, unless that was looked at before |
 
+These four are not among the [defects to report](#defects-found-in-other-projects) yet. I have not repeated them in plain calls on the released jars yet, or looked at the projects' trackers and main branches.
+
+**The checker decided 48 of the 101 questions,** 32 proved and 16 refuted, and no answer contradicts a JVM. Two results are not what I had expected:
+
+- **One question was wrong.** B1.lines-history-far is refuted. It marks with a limit of `Integer.MAX_VALUE`, and `BufferedReader` then makes a buffer that large. A JVM breaks it at 11,523 of 13,548 points.
+- **fastutil has no answer.** The constructor of `FastBufferedInputStream` calls `Class.getMethod`, which the checker does not follow. All six of its questions stopped there.
+
+Most of the 53 open ones ended with an invariant that was too weak, or ran out of time. [The checker of this commit](#what-changed-in-the-checker-and-which-changes-it-served) proves 19 of them in tries. The tables show the recorded answers of the one before it.
+
 <!-- results:buffers -->
 
 | Library | Class | Skip | Read of none | Read of some | Any history |
 |---|---|---|---|---|---|
-| JDK | java.io.PushbackInputStream | not asked | not asked | not asked |  |
-| JDK | java.io.PushbackReader | not asked | not asked | not asked |  |
-| Woodstox | ISOLatinReader | not asked | not asked | not asked | not asked |
-| Avro | BinaryDecoder.inputStream() | not asked | not asked | not asked | not asked |
-| ANTLR | UnbufferedCharStream |  |  |  | not asked |
+| JDK | java.io.PushbackInputStream | proved, 82 s | proved, 35 s | proved, 100 s |  |
+| JDK | java.io.PushbackReader | proved, 26 s | proved, 8.4 s | proved, 18 s |  |
+| Woodstox | ISOLatinReader | proved, 109 s | proved, 16 s | proved, 32 s | open: time |
+| Avro | BinaryDecoder.inputStream() | refuted, 1.3 s. A JVM breaks 8 of 4,900 | proved, 22 s | proved, 35 s | open: time. A JVM breaks 40 of 27,000 |
+| ANTLR | UnbufferedCharStream |  |  |  | open: the loops in `Streams.charsHistory`, `UnbufferedCharStream.fill` |
 
 | ID | Class | What else is asked | A JVM breaks | The checker |
 |---|---|---|---|---|
-| B1.pushed-returns | java.io.PushbackInputStream | What was put back in one piece is read again, and then everything up to the end. | not asked | not asked |
-| B1.pushed-returns-singly | java.io.PushbackInputStream | What was put back unit by unit is read again, and then everything up to the end. | not asked | not asked |
-| B1.letters-returns | java.io.PushbackReader | What was put back in one piece is read again, and then everything up to the end. | not asked | not asked |
-| B1.letters-returns-singly | java.io.PushbackReader | What was put back unit by unit is read again, and then everything up to the end. | not asked | not asked |
-| B1.control | controls | Two of four bytes after one was read. | not asked | not asked |
-| B1.false | controls | A skip that goes as far as it is asked to. | not asked | not asked |
-| B2.control | controls | Two of four bytes after one was read. | not asked | not asked |
-| B2.false | controls | A skip that goes as far as it is asked to. | not asked | not asked |
-| B3.coded-skips | CodedInputStream | After any reads a skip of n gives or passes exactly the next n units, or is refused where fewer are left. | not asked | not asked |
-| B3.coded-skips-steady | CodedInputStream | After any reads a skip of n gives or passes exactly the next n units, or is refused where fewer are left. The source's skip moves before the end, however little. | not asked | not asked |
-| B3.coded-takes | CodedInputStream | After any reads a read of n gives or passes exactly the next n units, or is refused where fewer are left. | not asked | not asked |
-| B3.coded-history | CodedInputStream | Any number of reads, of exact skips and of exact reads in any order, each of no more than is left, over a source that moves. | not asked | not asked |
-| B3.coded-limits | CodedInputStream | A limit behind p reads is an end for q reads, says how far it is, and goes away again. | not asked | not asked |
-| B3.control | controls | Two of four bytes after one was read. | not asked | not asked |
-| B3.false | controls | A skip that goes as far as it is asked to. | not asked | not asked |
-| B4.decoded-skips | BinaryDecoder | After any reads a skip of n gives or passes exactly the next n units, or is refused where fewer are left. | not asked | not asked |
-| B4.decoded-skips-steady | BinaryDecoder | After any reads a skip of n gives or passes exactly the next n units, or is refused where fewer are left. The source's skip moves before the end, however little. | not asked | not asked |
-| B4.decoded-takes | BinaryDecoder | After any reads a read of n gives or passes exactly the next n units, or is refused where fewer are left. | not asked | not asked |
-| B4.decoded-history | BinaryDecoder | Any number of reads, of exact skips and of exact reads in any order, each of no more than is left, over a source that moves. | not asked | not asked |
-| B4.decoded-woven | BinaryDecoder | Each byte is decoded or read from the stream that the decoder hands out, as the script says, and is the next one. | not asked | not asked |
-| B4.control | controls | Two of four bytes after one was read. | not asked | not asked |
-| B4.false | controls | A skip that goes as far as it is asked to. | not asked | not asked |
-| B4.handed-skips-prompt | BinaryDecoder.inputStream() | After any reads a skip goes as far as it says, and that is no further than asked or than there is, in the stream that is handed out after d bytes were decoded. The source goes as far as it is asked to. | not asked | not asked |
-| B4.handed-history-prompt | BinaryDecoder.inputStream() | The same through any number of reads of one or of some, skips, marks and resets in any order, in the stream that is handed out after d bytes were decoded. The source goes as far as it is asked to. | not asked | not asked |
-| B5.chars-looks | UnbufferedCharStream | After p units the k-th from there is what the text has there, or the end, and to look at it moves nothing. | not asked | not asked |
-| B5.chars-returns | UnbufferedCharStream | A mark after p units brings back what q more consumed and what was looked at behind them, up to the end. | not asked | not asked |
-| B5.chars-seeks | UnbufferedCharStream | After p units the stream is put at any place from there on, or at the end where the text does not reach so far. | not asked | not asked |
-| B5.chars-seeks-seen | UnbufferedCharStream | The same where what is at that place was looked at first. | not asked | not asked |
-| B5.control | controls | Two of four bytes after one was read. | not asked | not asked |
-| B5.false | controls | A skip that goes as far as it is asked to. | not asked | not asked |
+| B1.pushed-returns | java.io.PushbackInputStream | What was put back in one piece is read again, and then everything up to the end. | 0 of 450 | proved, 0.33 s |
+| B1.pushed-returns-singly | java.io.PushbackInputStream | What was put back unit by unit is read again, and then everything up to the end. | 0 of 450 | proved, 0.34 s |
+| B1.letters-returns | java.io.PushbackReader | What was put back in one piece is read again, and then everything up to the end. | 0 of 450 | proved, 0.089 s |
+| B1.letters-returns-singly | java.io.PushbackReader | What was put back unit by unit is read again, and then everything up to the end. | 0 of 450 | proved, 0.18 s |
+| B1.control | controls | Two of four bytes after one was read. | 0 of 1 | proved, 0.033 s |
+| B1.false | controls | A skip that goes as far as it is asked to. | 1 of 1 | refuted, 0.06 s |
+| B2.control | controls | Two of four bytes after one was read. | 0 of 1 | open: `Class.getMethod` |
+| B2.false | controls | A skip that goes as far as it is asked to. | 1 of 1 | open: `Class.getMethod` |
+| B3.coded-skips-steady | CodedInputStream | After any reads a skip of n gives or passes exactly the next n units, or is refused where fewer are left. The source's skip moves before the end, however little. | 0 of 1,800 | proved, 72 s |
+| B3.coded-takes | CodedInputStream | After any reads a read of n gives or passes exactly the next n units, or is refused where fewer are left. | 0 of 4,500 | open: a candidate that needs a JVM |
+| B3.coded-history | CodedInputStream | Any number of reads, of exact skips and of exact reads in any order, each of no more than is left, over a source that moves. | 0 of 18,000 | open: time |
+| B3.coded-limits | CodedInputStream | A limit behind p reads is an end for q reads, says how far it is, and goes away again. | 0 of 5,400 | proved, 198 s |
+| B3.control | controls | Two of four bytes after one was read. | 0 of 1 | proved, 0.43 s |
+| B3.false | controls | A skip that goes as far as it is asked to. | 1 of 1 | refuted, 4.7 s |
+| B4.decoded-skips | BinaryDecoder | After any reads a skip of n gives or passes exactly the next n units, or is refused where fewer are left. | 18 of 1,200 | refuted, 2.4 s |
+| B4.decoded-skips-steady | BinaryDecoder | After any reads a skip of n gives or passes exactly the next n units, or is refused where fewer are left. The source's skip moves before the end, however little. | 0 of 1,200 | proved, 49 s |
+| B4.decoded-takes | BinaryDecoder | After any reads a read of n gives or passes exactly the next n units, or is refused where fewer are left. | 0 of 3,000 | proved, 75 s |
+| B4.decoded-history | BinaryDecoder | Any number of reads, of exact skips and of exact reads in any order, each of no more than is left, over a source that moves. | 0 of 12,000 | open: a loop in `Whole.history` |
+| B4.decoded-woven | BinaryDecoder | Each byte is decoded or read from the stream that the decoder hands out, as the script says, and is the next one. | 0 of 6,000 | open: a loop in `Streams.decodedWoven` |
+| B4.control | controls | Two of four bytes after one was read. | 0 of 1 | proved, 0.072 s |
+| B4.false | controls | A skip that goes as far as it is asked to. | 1 of 1 | refuted, 0.077 s |
+| B4.handed-skips-prompt | BinaryDecoder.inputStream() | After any reads a skip goes as far as it says, and that is no further than asked or than there is, in the stream that is handed out after d bytes were decoded. The source goes as far as it is asked to. | 0 of 980 | proved, 5 s |
+| B4.handed-history-prompt | BinaryDecoder.inputStream() | The same through any number of reads of one or of some, skips, marks and resets in any order, in the stream that is handed out after d bytes were decoded. The source goes as far as it is asked to. | 0 of 5,400 | open: time |
+| B5.chars-looks | UnbufferedCharStream | After p units the k-th from there is what the text has there, or the end, and to look at it moves nothing. | 0 of 270 | proved, 0.63 s |
+| B5.chars-returns | UnbufferedCharStream | A mark after p units brings back what q more consumed and what was looked at behind them, up to the end. | 0 of 315 | proved, 31 s |
+| B5.chars-seeks | UnbufferedCharStream | After p units the stream is put at any place from there on, or at the end where the text does not reach so far. | 60 of 255 | refuted, 0.1 s |
+| B5.chars-seeks-seen | UnbufferedCharStream | The same where what is at that place was looked at first. | 0 of 255 | proved, 2.3 s |
+| B5.control | controls | Two of four bytes after one was read. | 0 of 1 | proved, 0.061 s |
+| B5.false | controls | A skip that goes as far as it is asked to. | 1 of 1 | refuted, 0.079 s |
 
 <!-- end -->
 
@@ -276,40 +285,39 @@ The same of any text, with a buffer of any size:
 
 | Library | Class | Skip | Read of none | Read of some | Any history |
 |---|---|---|---|---|---|
-| JDK | java.io.BufferedInputStream | not asked | not asked | not asked | not asked |
-| JDK | java.io.BufferedReader | not asked | not asked | not asked | not asked |
-| Commons IO | UnsynchronizedBufferedInputStream | not asked | not asked | not asked | not asked |
-| Commons IO | UnsynchronizedBufferedReader | not asked | not asked | not asked |  |
-| Commons IO | CircularBufferInputStream | not asked | not asked |  |  |
-| JDK | java.io.PushbackInputStream | not asked | not asked | not asked |  |
-| JDK | java.io.PushbackReader | not asked | not asked | not asked |  |
-| fastutil | FastBufferedInputStream | not asked | not asked | not asked | not asked |
-| Woodstox | ISOLatinReader | not asked | not asked | not asked | not asked |
-| Avro | BinaryDecoder.inputStream() | not asked | not asked | not asked | not asked |
-| ANTLR | UnbufferedCharStream |  |  |  | not asked |
+| JDK | java.io.BufferedInputStream | open: a loop in `Promise.reads` | open: a loop in `Promise.reads` | open: time | open: time |
+| JDK | java.io.BufferedReader | open: the loops in `Promise.reads`, `BufferedReader.implSkip` | proved, 17 s | open: time | refuted, 0.062 s (not as predicted). A JVM breaks 11,523 of 13,548 |
+| Commons IO | UnsynchronizedBufferedInputStream | proved, 30 s | proved, 20 s | open: time | open: time. A JVM breaks 1,431 of 13,548 |
+| Commons IO | UnsynchronizedBufferedReader | refuted, 2.4 s. A JVM breaks 1,293 of 2,148 | proved, 22 s | open: time |  |
+| Commons IO | CircularBufferInputStream | refuted, 186 s. A JVM breaks 121 of 2,148 | open: time |  |  |
+| JDK | java.io.PushbackInputStream | open: the loops in `Promise.reads`, `Streams.pushed` | open: the loops in `Promise.reads`, `Streams.pushed` | open: a candidate that needs a JVM |  |
+| JDK | java.io.PushbackReader | open: a loop in `Promise.reads` | open: a loop in `Promise.reads` | open: a loop in `Promise.reads` |  |
+| fastutil | FastBufferedInputStream | open: `Class.getMethod` | open: `Class.getMethod` | open: `Class.getMethod` | open: `Class.getMethod` |
+| Woodstox | ISOLatinReader | open: a candidate that no run repeats | proved, 61 s | open: a loop in `ISOLatinReader.read` | open: the loops in `Promise.history`, `ISOLatinReader.read` |
+| Avro | BinaryDecoder.inputStream() | refuted, 187 s. A JVM breaks 8 of 4,948 | open: the loops in `Promise.reads`, `Whole.reads` | open: time | refuted, 257 s. A JVM breaks 40 of 27,048 |
+| ANTLR | UnbufferedCharStream |  |  |  | open: the loops in `Streams.charsHistory`, `UnbufferedCharStream.fill` |
 
 | ID | Class | What else is asked | A JVM breaks | The checker |
 |---|---|---|---|---|
-| B1.pushed-returns-far | java.io.PushbackInputStream | What was put back in one piece is read again, and then everything up to the end. The text may have any length, the buffer any size up to 8,192, and the source goes as little ahead as it likes. | not asked | not asked |
-| B1.pushed-returns-singly-far | java.io.PushbackInputStream | What was put back unit by unit is read again, and then everything up to the end. The text may have any length, the buffer any size up to 8,192, and the source goes as little ahead as it likes. | not asked | not asked |
-| B1.letters-returns-far | java.io.PushbackReader | What was put back in one piece is read again, and then everything up to the end. The text may have any length, the buffer any size up to 8,192, and the source goes as little ahead as it likes. | not asked | not asked |
-| B1.letters-returns-singly-far | java.io.PushbackReader | What was put back unit by unit is read again, and then everything up to the end. The text may have any length, the buffer any size up to 8,192, and the source goes as little ahead as it likes. | not asked | not asked |
-| B3.coded-skips-far | CodedInputStream | After any reads a skip of n gives or passes exactly the next n units, or is refused where fewer are left. The text may have any length, the buffer any size up to 8,192, and the source goes as little ahead as it likes. | not asked | not asked |
-| B3.coded-skips-steady-far | CodedInputStream | After any reads a skip of n gives or passes exactly the next n units, or is refused where fewer are left. The source's skip moves before the end, however little. The text may have any length, the buffer any size up to 8,192, and the source goes as little ahead as it likes. | not asked | not asked |
-| B3.coded-takes-far | CodedInputStream | After any reads a read of n gives or passes exactly the next n units, or is refused where fewer are left. The text may have any length, the buffer any size up to 8,192, and the source goes as little ahead as it likes. | not asked | not asked |
-| B3.coded-history-far | CodedInputStream | Any number of reads, of exact skips and of exact reads in any order, each of no more than is left, over a source that moves. The text may have any length, the buffer any size up to 8,192, and the source goes as little ahead as it likes. | not asked | not asked |
-| B3.coded-limits-far | CodedInputStream | A limit behind p reads is an end for q reads, says how far it is, and goes away again. The text may have any length, the buffer any size up to 8,192, and the source goes as little ahead as it likes. | not asked | not asked |
-| B4.decoded-skips-far | BinaryDecoder | After any reads a skip of n gives or passes exactly the next n units, or is refused where fewer are left. The text may have any length, the buffer any size up to 8,192, and the source goes as little ahead as it likes. | not asked | not asked |
-| B4.decoded-skips-steady-far | BinaryDecoder | After any reads a skip of n gives or passes exactly the next n units, or is refused where fewer are left. The source's skip moves before the end, however little. The text may have any length, the buffer any size up to 8,192, and the source goes as little ahead as it likes. | not asked | not asked |
-| B4.decoded-takes-far | BinaryDecoder | After any reads a read of n gives or passes exactly the next n units, or is refused where fewer are left. The text may have any length, the buffer any size up to 8,192, and the source goes as little ahead as it likes. | not asked | not asked |
-| B4.decoded-history-far | BinaryDecoder | Any number of reads, of exact skips and of exact reads in any order, each of no more than is left, over a source that moves. The text may have any length, the buffer any size up to 8,192, and the source goes as little ahead as it likes. | not asked | not asked |
-| B4.decoded-woven-far | BinaryDecoder | Each byte is decoded or read from the stream that the decoder hands out, as the script says, and is the next one. The text may have any length, the buffer any size up to 8,192, and the source goes as little ahead as it likes. | not asked | not asked |
-| B4.handed-skips-prompt-far | BinaryDecoder.inputStream() | After any reads a skip goes as far as it says, and that is no further than asked or than there is, in the stream that is handed out after d bytes were decoded. The text may have any length, the buffer any size up to 8,192. The source goes as far as it is asked to. | not asked | not asked |
-| B4.handed-history-prompt-far | BinaryDecoder.inputStream() | The same through any number of reads of one or of some, skips, marks and resets in any order, in the stream that is handed out after d bytes were decoded. The text may have any length, the buffer any size up to 8,192. The source goes as far as it is asked to. | not asked | not asked |
-| B5.chars-looks-far | UnbufferedCharStream | After p units the k-th from there is what the text has there, or the end, and to look at it moves nothing. The text may have any length, the buffer any size up to 8,192, and the source goes as little ahead as it likes. | not asked | not asked |
-| B5.chars-returns-far | UnbufferedCharStream | A mark after p units brings back what q more consumed and what was looked at behind them, up to the end. The text may have any length, the buffer any size up to 8,192, and the source goes as little ahead as it likes. | not asked | not asked |
-| B5.chars-seeks-far | UnbufferedCharStream | After p units the stream is put at any place from there on, or at the end where the text does not reach so far. The text may have any length, the buffer any size up to 8,192, and the source goes as little ahead as it likes. | not asked | not asked |
-| B5.chars-seeks-seen-far | UnbufferedCharStream | The same where what is at that place was looked at first. The text may have any length, the buffer any size up to 8,192, and the source goes as little ahead as it likes. | not asked | not asked |
+| B1.pushed-returns-far | java.io.PushbackInputStream | What was put back in one piece is read again, and then everything up to the end. The text may have any length, the buffer any size up to 8,192, and the source goes as little ahead as it likes. | 0 of 498 | open: the loops in `Promise.from`, `Streams.pushed` |
+| B1.pushed-returns-singly-far | java.io.PushbackInputStream | What was put back unit by unit is read again, and then everything up to the end. The text may have any length, the buffer any size up to 8,192, and the source goes as little ahead as it likes. | 0 of 498 | open: the loops in `Promise.from`, `Streams.pushedReturnsSingly` |
+| B1.letters-returns-far | java.io.PushbackReader | What was put back in one piece is read again, and then everything up to the end. The text may have any length, the buffer any size up to 8,192, and the source goes as little ahead as it likes. | 0 of 498 | open: a loop in `Promise.from` |
+| B1.letters-returns-singly-far | java.io.PushbackReader | What was put back unit by unit is read again, and then everything up to the end. The text may have any length, the buffer any size up to 8,192, and the source goes as little ahead as it likes. | 0 of 498 | open: a loop in `Promise.from` |
+| B3.coded-skips-steady-far | CodedInputStream | After any reads a skip of n gives or passes exactly the next n units, or is refused where fewer are left. The source's skip moves before the end, however little. The text may have any length, the buffer any size up to 8,192, and the source goes as little ahead as it likes. | 0 of 1,848 | open: time |
+| B3.coded-takes-far | CodedInputStream | After any reads a read of n gives or passes exactly the next n units, or is refused where fewer are left. The text may have any length, the buffer any size up to 8,192, and the source goes as little ahead as it likes. | 0 of 4,548 | open: time |
+| B3.coded-history-far | CodedInputStream | Any number of reads, of exact skips and of exact reads in any order, each of no more than is left, over a source that moves. The text may have any length, the buffer any size up to 8,192, and the source goes as little ahead as it likes. | 0 of 18,048 | open: time |
+| B3.coded-limits-far | CodedInputStream | A limit behind p reads is an end for q reads, says how far it is, and goes away again. The text may have any length, the buffer any size up to 8,192, and the source goes as little ahead as it likes. | 0 of 5,448 | open: time |
+| B4.decoded-skips-far | BinaryDecoder | After any reads a skip of n gives or passes exactly the next n units, or is refused where fewer are left. The text may have any length, the buffer any size up to 8,192, and the source goes as little ahead as it likes. | 18 of 1,248 | refuted, 0.94 s |
+| B4.decoded-skips-steady-far | BinaryDecoder | After any reads a skip of n gives or passes exactly the next n units, or is refused where fewer are left. The source's skip moves before the end, however little. The text may have any length, the buffer any size up to 8,192, and the source goes as little ahead as it likes. | 0 of 1,248 | open: time |
+| B4.decoded-takes-far | BinaryDecoder | After any reads a read of n gives or passes exactly the next n units, or is refused where fewer are left. The text may have any length, the buffer any size up to 8,192, and the source goes as little ahead as it likes. | 0 of 3,048 | open: a loop in `BinaryDecoder$InputStreamByteSource.readRaw` |
+| B4.decoded-history-far | BinaryDecoder | Any number of reads, of exact skips and of exact reads in any order, each of no more than is left, over a source that moves. The text may have any length, the buffer any size up to 8,192, and the source goes as little ahead as it likes. | 0 of 12,048 | open: time |
+| B4.decoded-woven-far | BinaryDecoder | Each byte is decoded or read from the stream that the decoder hands out, as the script says, and is the next one. The text may have any length, the buffer any size up to 8,192, and the source goes as little ahead as it likes. | 0 of 6,048 | open: time |
+| B4.handed-skips-prompt-far | BinaryDecoder.inputStream() | After any reads a skip goes as far as it says, and that is no further than asked or than there is, in the stream that is handed out after d bytes were decoded. The text may have any length, the buffer any size up to 8,192. The source goes as far as it is asked to. | 0 of 1,008 | open: a loop in `Promise.reads` |
+| B4.handed-history-prompt-far | BinaryDecoder.inputStream() | The same through any number of reads of one or of some, skips, marks and resets in any order, in the stream that is handed out after d bytes were decoded. The text may have any length, the buffer any size up to 8,192. The source goes as far as it is asked to. | 0 of 5,428 | open: a loop in `Promise.history` |
+| B5.chars-looks-far | UnbufferedCharStream | After p units the k-th from there is what the text has there, or the end, and to look at it moves nothing. The text may have any length, the buffer any size up to 8,192, and the source goes as little ahead as it likes. | 0 of 318 | open: a loop in `UnbufferedCharStream.fill` |
+| B5.chars-returns-far | UnbufferedCharStream | A mark after p units brings back what q more consumed and what was looked at behind them, up to the end. The text may have any length, the buffer any size up to 8,192, and the source goes as little ahead as it likes. | 0 of 363 | open: a loop in `Streams.moves` |
+| B5.chars-seeks-far | UnbufferedCharStream | After p units the stream is put at any place from there on, or at the end where the text does not reach so far. The text may have any length, the buffer any size up to 8,192, and the source goes as little ahead as it likes. | 99 of 303 | refuted, 0.25 s |
+| B5.chars-seeks-seen-far | UnbufferedCharStream | The same where what is at that place was looked at first. The text may have any length, the buffer any size up to 8,192, and the source goes as little ahead as it likes. | 0 of 303 | open: a loop in `UnbufferedCharStream.fill` |
 
 <!-- end -->
 
@@ -331,6 +339,11 @@ None of these steps names a library, and none adds an assumption that a proof do
 | **The JDK's own code from its image:** readers and streams of `java.io`, atomics and locks for one thread, both ends of a deque, sorted collections, the UTF-8 encoder, copies of a range | All cases. I3 for its locks, T6 for the encoder, the laws for most streams | A class with native code or an initializer that depends on the machine. More than one thread is not looked at. |
 | **What a stream keeps beside its text.** A limit in a box, a listener, a buffer called as a `CharSequence`, a message from `String.format` that nobody reads | Made for the unseen classes after their first answers | A message whose text is read. |
 | **A solver that starts afresh, and candidates asked one by one.** `c92818f3ab92` | I1.11 from 50 to 21 s, I2.4 from no answer to a proof, I4.6 | |
+| **Numbers answered as numbers.** With arrays of any length, what a question says of sums, differences and orders is worked out first by exact arithmetic on machine integers. The solver over bits has the rest. This commit | In tries every question about any length. The refutation of B4.handed-skips-far takes 4.5 s, and took 187 | Products of two numbers. A run recorded for a certificate |
+| **A slice laid down piece by piece.** Of an array that a loop fills with a text's next units the checker keeps the piece that was laid down so far, also where the units are made wider on the way. This commit | In tries, reads into a slice for the JDK's `BufferedReader`, `BufferedInputStream` and both pushback streams, for two buffered classes of Commons IO and for Woodstox's reader. In the set before, U1.sequence, U2.letters and U6.window | A piece that grows downwards, as when units are put back one by one. A ring buffer. An `int[]` with a mark at its end |
+| **What three numbers come to,** such as what is left to skip, the source's position and what the buffer has left. And what the code asks of two numbers, stated as the one or the other. This commit | In tries, the skips of the JDK's `BufferedReader` and `BufferedInputStream`, the exact skips of protobuf and Avro, and Avro's exact reads | Questions with a bound on their arrays. There a history of a stream took eight times as long with it |
+
+**The last three rows rest on tries, not on recorded answers.** I asked a development build of this commit one question at a time. It proves 19 of the 53 buffer questions that are open, and 3 of the 19 for a text of any length, each within 100 s. All 457 questions that an earlier checker had decided keep their answers. The 82 quickest of those about any length take 41 s together, and took 120. Of nine others that I timed, eight got shorter, such as B4.handed-history-far with 42 s instead of 257. U2.wrapped-history-far got longer, 73 s instead of 57.
 
 **Rules that were too broad, and what caught them.**
 
@@ -338,9 +351,10 @@ None of these steps names a library, and none adds an assumption that a proof do
 - The interpreter that repeats counterexamples listed hash sets in the order in which their elements came, so it could confirm a difference that no JVM shows. It now runs the JDK's sorted collections and refuses to list what a JVM orders by hash (`bebeb2a9a836`). No recorded answer rests on it.
 - A JVM run that ended because a class was missing on the class path counted as a refutation. I left a library out of a try, and the checker reported a violation of a law that holds. Such a run gives no answer now, and the reason names the class (`40762d171484`). No recorded answer names such an error.
 - The part that makes a counterexample smaller could report an input on which the claim holds, because static state carried over between tries. It starts on a new machine now (`0abbbd90b87e`). No recorded input is affected.
-- A draft of the newest change proved a false statement. The [random programs](../../lib/tests/random_programs.rs) caught it before it was committed. The search leaves out what other statements already say. It took a statement for said that it had itself written into the state, so that no iteration was asked whether it keeps it. Such a statement is always asked about now, and two of the tests fail without that.
+- A draft of this commit stated what three numbers come to in every question. It passed all tests, and still U4.channel-history took 48 s instead of 5, and U3.channel-history had no answer after 60 s. Only the recorded answers showed that. The rule is now for arrays of any length alone.
+- A draft of `5f6cad3a0f8d` proved a false statement. The [random programs](../../lib/tests/random_programs.rs) caught it before it was committed. The search leaves out what other statements already say. It took a statement for said that it had itself written into the state, so that no iteration was asked whether it keeps it. Such a statement is always asked about now, and two of the tests fail without that.
 
-The checker is held to [small random programs](../../lib/tests/random_programs.rs) whose answers a JVM gave. For arrays of any length they are new. I put thirteen wrong versions of the array model in place, one at a time. My first set of claims noticed almost none of them, so I made the claims name exact values. Now that set notices eleven, and the unit tests notice all thirteen. Of the newest change's rules on loops and buffers I tried 25 wrong versions. The tests notice 24. The last one only lists assumptions that a proof does not need.
+The checker is held to [small random programs](../../lib/tests/random_programs.rs) whose answers a JVM gave. For arrays of any length they are new. I put thirteen wrong versions of the array model in place, one at a time. My first set of claims noticed almost none of them, so I made the claims name exact values. Now that set notices eleven, and the unit tests notice all thirteen. Of the rules on loops and buffers in `5f6cad3a0f8d` I tried 25 wrong versions. The tests notice 24. The last one only lists assumptions that a proof does not need.
 
 ## I1 · How far did the underlying reader move?
 
@@ -620,10 +634,11 @@ T6.3 finds the same slip on both sides: a single read that reports the end adds 
 | U1.joined-history, U1.sequence-history, U1.readers-history | Time. Two sources one after the other make the position a sum | Open |
 | U4.content-history, U5.slab-history | Time. A skip with a loop of its own, and an array of arrays | Open |
 | 19 questions for a text of any length | [Listed there](#a-text-of-any-length) | Open |
+| 53 questions about buffers of any size | A weak invariant, or time. `Class.getMethod` for fastutil's six | [Open](#buffers-of-any-size), to be asked again |
 
 ## What was run
 
-I5, I6, L4, U2 and U4 ran on Temurin 25.0.5, the others on 21.0.13. Memory peaked at 1.8 GiB. The checker is named by the first digits of its SHA-256.
+I5, I6, L4, U2, U4, B3 and B5 ran on Temurin 25.0.5, the others on 21.0.13. Memory peaked at 2.1 GiB. The checker is named by the first digits of its SHA-256.
 
 | Batch | Checker | Answers | Decided | Checking |
 |---|---|---|---|---|
@@ -641,19 +656,32 @@ I5, I6, L4, U2 and U4 ran on Temurin 25.0.5, the others on 21.0.13. Memory peake
 | [`unseen-laws`](../../verification/batches/proof-03-unseen-laws.json), first answers | `c569ccf840b9`, from `62aec1ca1177` | 110 | 76 | 948 s |
 | [`any-length`](../../verification/batches/proof-03-any-length.json), [`any-length-laws`](../../verification/batches/proof-03-any-length-laws.json) | `b835e549aefb`, from `aa9f6399e4dd` | 471 | 394 | 9,957 s |
 | [`buffers`](../../verification/batches/proof-03-buffers.json), [`buffers-laws`](../../verification/batches/proof-03-buffers-laws.json) | `cb9faced697e`, from `5f6cad3a0f8d` | 471 | 409 | 5,684 s |
-| [`paced-laws`](../../verification/batches/proof-03-paced-laws.json), first answers | from this commit | 101 | queued | |
+| [`paced-laws`](../../verification/batches/proof-03-paced-laws.json), first answers | `ba55ff7b155d`, from `9a589ee944a1` | 101 | 48 | 9,936 s |
 
 [The registration](../../verification/experiments/proof-03-stateful-io/registration.json) holds all 501 questions with prediction, domain, bounds and 4.7 million JVM points a side. A question is never changed once it was answered. A follow-up has an id of its own and names what it follows.
 
 Two sets of jobs failed before any checker ran, and count for nothing. The first 13 of `unmodified` could not see the old checker's file, and the first job of T5 could not see its JDK. Both were gaps in what I had told the queue.
 
-**Regressions.** None is left. T2.3-history on the landing and U1.limited-history ran out of 240 s in the any-length batch, after earlier checkers had proved both. The newest proves them in 32 and 12 s. Every question that any earlier checker decided has the same answer from it. The 471 answers took 5,684 s of checking, against 9,957 s before.
+**Regressions.** None is left. T2.3-history on the landing and U1.limited-history ran out of 240 s in the any-length batch, after earlier checkers had proved both. The checker of `5f6cad3a0f8d` proves them in 32 and 12 s. Every question that any earlier checker decided has the same answer from it. The 471 answers took 5,684 s of checking, against 9,957 s before.
 
-The tests that the change reaches passed before it was committed. The slow tests were not run.
+The checker of this commit was asked all 457 questions that an earlier one had decided, in tries and one at a time. Every answer is the same.
+
+The tests that the change reaches passed before it was committed, 994 in Rust and 7 Python files. The slow tests were not run.
+
+## Left out of this commit
+
+These parts of the work on the checker are not in the checkout, because they are not finished or no test of the checker notices them. They lie on this machine in `~/.cache/in-the-loop/agent-tmp/proof-03/left-out/`. Both patches apply to this commit, one after the other.
+
+| What | What it did in tries | What is missing | File |
+|---|---|---|---|
+| **`Class.getMethod` for a method that the class lacks.** It throws `NoSuchMethodException`, as a JVM does | The constructor of fastutil's `FastBufferedInputStream` goes on. With the other patch its skip, its reads of none and of some are proved for a buffer of any size | A test | `get-method.patch` |
+| **Four additions to the search for invariants:** fixed numbers of objects far from the loop's frame, a second excuse for a relation, relations read off a single iteration, and an excuse that no sample shows | B4.handed-empties-far and B4.handed-skips-prompt-far of Avro are proved, and stay open without it | With any one of them switched off all claims of the new loop tests are still proved. With all four the skip in those tests takes 13 s to prove, and 9 s without them | `search-parts.patch` |
+| **20 wrong versions** of the arithmetic and of the pieces laid down | Only three were asked, on an earlier draft. Two were noticed | A run that shows which the tests notice. They go on top of `wrong-versions-earlier.py` | `wrong-versions.py` |
+
+One answer that an earlier draft gave did not come back. B4.handed-slices-far stays open even with the second patch, and I don't know why.
+
+Also not done: the 101 questions for the new checker, a question about `BufferedReader` with a small mark limit in place of B1.lines-history-far, and plain calls for the [four breaks](#buffers-of-any-size) of protobuf, Avro and ANTLR.
 
 ## Next
 
-**The buffered streams that programs use, with a buffer of any size.** Files, sockets and decoders are all read through such buffers. In tries, which are no recorded answers yet, the newest checker proves the law for the JDK's `BufferedReader` and `BufferedInputStream` and for two of Commons IO's, for any text, any buffer up to 8,192 and any number of reads. Two things come next.
-
-- **Ask it.** The [101 questions about buffers of any size](#buffers-of-any-size) are registered and queued, 70 of them about classes that no work here had looked at.
-- **A piece that is laid down bit by bit.** A bulk read fills the caller's array unit after unit, or piece after piece. The checker still loses that in a loop. It stops reads into an array for four classes on a text of any length, and for `BufferedInputStream`.
+**Ask the 101 questions about buffers again with the checker of this commit.** The recorded batch has the same questions, so that every difference is the checker's. The tries say to expect at least 19 more proofs. After that, two kinds of piece are still lost in a loop: one that grows downwards, as when units are put back one by one, and one in an `int[]` with a mark at its end, as ANTLR's stream has it.

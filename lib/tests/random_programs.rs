@@ -59,7 +59,7 @@ fn wrong_answers(folder: &Path, kinds: &[char], searches: &[(u32, u64, u64, bool
         }
         let table: Vec<&str> = table.split(',').collect();
         for &(unwind, merge_after, merge_heaps_after, entry) in searches {
-            let options = Options { unwind, merge_after, merge_heaps_after, past: if entry { Past::GivenUp } else { Past::Covered }, timeout: Duration::from_secs(1), ..Options::default() };
+            let options = Options { unwind, merge_after, merge_heaps_after, past: if entry { Past::GivenUp(std::time::Duration::MAX) } else { Past::Covered }, timeout: Duration::from_secs(1), ..Options::default() };
             let mut out = bmc::check(&cp, "Q", name, &options).unwrap();
             if entry && out.verdict == Verdict::Unverifiable && !out.exhausted.is_empty() {
                 let loops = out.exhausted.iter().map(|it| (it.class.replace('.', "/"), it.method.clone(), it.pc)).collect();
@@ -190,7 +190,7 @@ fn no_invariant_forgets_what_a_late_round_does_to_a_buffer() {
             let name = line.split(' ').next().expect("a claim");
             // Paths are merged from the start for every other claim.
             let merge_after = [512, 0][nth % 2];
-            let options = Options { unwind: 1, merge_after, merge_heaps_after: 2 * merge_after, max_array_length: i32::MAX as u32, past: Past::GivenUp, timeout: Duration::from_secs(4), ..Options::default() };
+            let options = Options { unwind: 1, merge_after, merge_heaps_after: 2 * merge_after, max_array_length: i32::MAX as u32, past: Past::GivenUp(std::time::Duration::MAX), timeout: Duration::from_secs(4), ..Options::default() };
             let mut out = bmc::check(&cp, "Q", name, &options).unwrap();
             if out.verdict == Verdict::Unverifiable && !out.exhausted.is_empty() {
                 let loops = out.exhausted.iter().map(|it| (it.class.replace('.', "/"), it.method.clone(), it.pc)).collect();

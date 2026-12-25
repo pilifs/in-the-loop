@@ -120,7 +120,7 @@ fn claims(broken: bool) -> Vec<String> {
 fn covered(cp: &ClassPath, side: &str, name: &str, merged: bool) -> Vec<(&'static str, bmc::Outcome)> {
     let paths = if merged { 0 } else { u64::MAX };
     let ask = |past: Past| bmc::check(cp, &format!("lo/H${side}"), name, &Options { unwind: 2, past, merge_after: paths, merge_heaps_after: paths, timeout: Duration::from_secs(20), ..Options::default() }).unwrap();
-    let within = ask(Past::GivenUp);
+    let within = ask(Past::GivenUp(std::time::Duration::MAX));
     let loops = within.exhausted.iter().map(|it| (it.class.replace('.', "/"), it.method.clone(), it.pc)).collect();
     let mut out = vec![("within the bound", within), ("from the entry", ask(Past::FromEntry(Arc::new(loops))))];
     if !merged {

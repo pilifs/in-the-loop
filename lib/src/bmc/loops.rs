@@ -21,12 +21,17 @@
 //! 3. **What stays true.** Candidates are stated of each number written that is a local, a field, an array's length
 //!    or a cell of an array of at most [`SMALL_ARRAY`] cells: it is at least, or at most, the constant it is now,
 //!    or within a bound that the loop's code names or that a flag, a byte or a char has; its lowest one, two or three bits are what they are now; it
-//!    is not negative; it is what it was; it is an index into an array the frame holds (a local of it, or a field of
+//!    is not negative; it is what it was, or no less, or no more; it is an index into an array the frame holds (a local of it, or a field of
 //!    an object that is one). And of two numbers it is stated that they stay as far apart as they are, or add up to
 //!    the same, that one is at most the other, or at most a few times the loop's counter ([`Engine::related`]): a
 //!    wrapper's count and its source's position, a start and what is left, a counter and its limit. A distance or a
 //!    flag's value that only some inputs have is stated with what the others have instead ([`excuses`]): the count
-//!    is the position, or the source has ended. A difference of two numbers that an iteration computes (`limit -
+//!    is the position, or the source has ended. What the loop's code compares is tried first, since that is what its state mostly
+//!    depends on ([`Engine::pairs`]). Where arrays may have any length, what it asks of a number beside a constant is stated of it
+//!    ([`answers`]), and of two that the one gives this answer or the other that ([`limits`]): once the last skip gave something,
+//!    something is left to skip. There it is also stated of three numbers that what they come to stays ([`threes`]): what was read is
+//!    the source's position less what the buffer has left, which is read off what became of them in the inputs that were followed. A
+//!    difference of two numbers that an iteration computes (`limit -
 //!    position`, before it reads) is a number too, for up to [`MOST_COMPUTED`] of them, so that a third number is
 //!    compared with it: what is left to deliver is at most what the window holds ([`Scalar::Less`]). A few inputs are
 //!    followed round the loop before any of this is stated, and nothing is that one of the states they come back in breaks
@@ -48,13 +53,22 @@
 //!    structure ends if another of the head's states stands for it, which the solver is asked ([`Engine::back_at`]), and has an
 //!    invariant of its own looked for otherwise. One on which an assertion failed is a violation past this loop, and one that
 //!    met a gap leaves the loop without an invariant. In the rounds before the last both are of states that a later round may know
-//!    to leave out. In a pair of versions the path goes on from the head.
+//!    to leave out. Where no way leads back to the head, the state the loop was entered in goes through it once, and nothing it writes
+//!    is any value. In a pair of versions the path goes on from the head.
 //!
 //! **A buffer filled from a text.** An array that an object holds, and that an iteration copies into from a caller's text of any
 //! length, is a buffer ([`Engine::buffered`]). What the loop leaves in it is not any values but a piece of the text at its front
 //! ([`fills::front`]). Where the piece begins and how long it is are numbers of the state, set to any value and stated of like the
 //! loop's own ([`Scalar::From`], [`Scalar::Held`]). That it begins where the reader is in the text, less where it is in the buffer,
 //! is stated of the numbers that the code goes by at the two arrays ([`Engine::places`]).
+//!
+//! **A piece that the loop lays down.** An array in which a loop puts one unit of such a text after the other, or one piece after the
+//! other, holds a piece of the text from one place on, and everywhere else what it held ([`Engine::lay`]). Where the piece begins does
+//! not change in the loop. It begins with what was laid down last where the loop goes on with that ([`Engine::goes_on`]), as a read of a
+//! slice does that takes what is there first, and by a number that the state keeps, where one is the place ([`Engine::kept_as`]). How
+//! long it is is a number of the state ([`Scalar::Laid`]), and that every write goes on with it a statement like any other
+//! ([`Form::Whole`]). The units may be made wider on the way, as bytes are that become letters. A loop inside the loop goes on with the
+//! piece as its own, and this one reads it back from what lies under it ([`fills::laid`]).
 //!
 //! The state the path goes on from stands for every state the loop may be in there, and for more: a
 //! proof from it is a proof, and a violation found from it may be of a state no run reaches, which is why a
@@ -153,8 +167,14 @@ const BEGINNINGS: usize = 12;
 /// How long the texts of a short sample are, from and up to ([`Engine::short_samples`]).
 const SHORT: [(i64, i64); 2] = [(1, 1), (3, 5)];
 
+/// How many numbers that every sample has as the place in a text where a loop's piece begins are asked about ([`Engine::kept_as`]).
+const MOST_KEPT: usize = 2;
+
 /// The most ways in which it is stated where a buffer's piece of a text begins ([`Engine::places`]).
 const MOST_PLACES: usize = 8;
+
+/// How often a piece that a loop lays down in an array is broken and has another round, where something new was stated in that one.
+const MOST_WHOLE: u8 = 12;
 
 /// The most numbers of a loop's code that are taken for bounds of what it computes ([`bounds`]).
 const MOST_NAMED: usize = 8;
@@ -296,6 +316,39 @@ pub(super) struct Stands {
     start: Path,
     written: BTreeMap<Place, (usize, bool)>,
     candidates: Vec<Candidate>,
+    lays: HashMap<u64, Lays>,
+}
+
+/// An array in which a loop lays down a piece of a text, place after place, as the search for the loop's invariant has it
+/// ([`Engine::lay`]).
+#[derive(Debug, Clone)]
+pub(super) struct Lays {
+    pub(super) text: fills::Text,
+    /// What the array holds at the loop's head before the first iteration.
+    was: fills::Fill,
+    /// What it held before the piece, some of which may be laid down before the loop.
+    over: fills::Fill,
+    /// Where the piece begins in the array, and in the text.
+    onto: Bits,
+    from: Bits,
+    /// How much of it is there before the loop, which only ever makes it longer.
+    least: Bits,
+}
+
+impl Lays {
+    /// What the array holds with so many places laid down.
+    fn holding(&self, count: &Bits) -> fills::Fill {
+        fills::laying(&self.over, &self.text, &fills::Laid { onto: self.onto.clone(), count: count.clone(), from: self.from.clone(), whole: TRUE })
+    }
+
+    /// The content `fill` as one piece, where it is known to be `piece` over what the array held before.
+    fn laid_again(&self, fill: &fills::Fill, piece: &fills::Laid) -> fills::Fill {
+        if fills::lies_over(fill, &self.over) { fills::laying(&self.over, &self.text, piece) } else { fill.clone() }
+    }
+
+    pub(super) fn ground(&self) -> fills::Ground<'_> {
+        fills::Ground { over: &self.over, onto: &self.onto, from: &self.from }
+    }
 }
 
 /// What finding a loop's invariant found, kept for the next time the loop is entered in this run (a key schedule's
@@ -310,6 +363,8 @@ pub(super) struct Known {
     failed: BTreeSet<(Scalar, Form)>,
     /// The differences that an invariant says something of ([`Scalar::Less`]).
     computed: BTreeSet<Scalar>,
+    /// What the loop compares each number with.
+    tested: BTreeSet<(Scalar, Against)>,
     /// How many searches found one, each from the state of one path.
     times: u32,
 }
@@ -381,6 +436,8 @@ struct Ways {
     indexed: Vec<Indexed>,
     /// The differences computed.
     differed: Vec<Differed>,
+    /// The numbers compared, two at a time.
+    compared: Vec<(Bits, Bits)>,
 }
 
 /// Why a loop has no invariant whose iteration does more than go round or leave it.
@@ -457,6 +514,18 @@ struct Asked {
     hard: HashSet<Lit>,
 }
 
+/// A caller's text, how wide its values are and whether with a sign where they were made wider, and a place in it.
+type Origin = (fills::Fill, fills::Wider, Bits);
+
+/// Where an iteration begins to lay down a piece of a text ([`Engine::begun`]).
+struct Begun {
+    when: Lit,
+    onto: Bits,
+    from: Bits,
+    plain: fills::Fill,
+    wider: fills::Wider,
+}
+
 /// The code of the loop at whose head the frame is.
 fn body(frame: &Frame) -> &[Insn] {
     let (code, head) = (&frame.code, frame.pc());
@@ -521,7 +590,7 @@ impl<'a> Terms<'a> {
             Scalar::Cell(made, i) => Scalar::Cell(*self.numbers.get(made)? as u64, *i),
             Scalar::Length(made) => Scalar::Length(*self.numbers.get(made)? as u64),
             // Not stated in a pair of versions.
-            Scalar::Less(..) | Scalar::From(_) | Scalar::Held(_) => return None,
+            Scalar::Less(..) | Scalar::Sum(..) | Scalar::From(_) | Scalar::Held(_) | Scalar::Laid(..) => return None,
         })
     }
 
@@ -533,7 +602,7 @@ impl<'a> Terms<'a> {
             Form::AtLeastOf(other) => Form::AtLeastOf(self.scalar_out(other)?),
             Form::AtMostTimes(other, power) => Form::AtMostTimes(self.scalar_out(other)?, *power),
             // Neither is stated in a pair of versions.
-            Form::Between(..) | Form::Kept(..) | Form::Either(..) | Form::Below(_) | Form::Above(_) | Form::Unchanged(_) | Form::Fits(_) => return None,
+            Form::Between(..) | Form::Kept(..) | Form::Either(..) | Form::Below(_) | Form::Above(_) | Form::Unchanged(_) | Form::Since(..) | Form::Fits(_) | Form::Whole => return None,
             Form::AtLeast(_) | Form::AtMost(_) | Form::Low(..) | Form::NonNegative => form.clone(),
         })
     }
@@ -577,7 +646,7 @@ impl<'a> Terms<'a> {
             Scalar::Static(class, name) => Scalar::Static(self.static_class(path, class, name)?, name.clone()),
             Scalar::Cell(n, i) => Scalar::Cell(self.object(here, *n)?.0, *i),
             Scalar::Length(n) => Scalar::Length(self.object(here, *n)?.0),
-            Scalar::Less(..) | Scalar::From(_) | Scalar::Held(_) => return None,
+            Scalar::Less(..) | Scalar::Sum(..) | Scalar::From(_) | Scalar::Held(_) | Scalar::Laid(..) => return None,
         })
     }
 
@@ -588,7 +657,7 @@ impl<'a> Terms<'a> {
             Form::AtMostOf(other) => Form::AtMostOf(self.scalar_in(path, here, other)?),
             Form::AtLeastOf(other) => Form::AtLeastOf(self.scalar_in(path, here, other)?),
             Form::AtMostTimes(other, power) => Form::AtMostTimes(self.scalar_in(path, here, other)?, *power),
-            Form::Between(..) | Form::Kept(..) | Form::Either(..) | Form::Below(_) | Form::Above(_) | Form::Unchanged(_) | Form::Fits(_) => return None,
+            Form::Between(..) | Form::Kept(..) | Form::Either(..) | Form::Below(_) | Form::Above(_) | Form::Unchanged(_) | Form::Since(..) | Form::Fits(_) | Form::Whole => return None,
             Form::AtLeast(_) | Form::AtMost(_) | Form::Low(..) | Form::NonNegative => form.clone(),
         })
     }
@@ -656,6 +725,17 @@ impl Engine<'_> {
         let site = self.site(path);
         if !self.differed.iter().any(|noted| noted.site == site && noted.one == *one && noted.two == *two) {
             self.differed.push(Differed { one: one.clone(), two: two.clone(), site });
+        }
+    }
+
+    /// Notes that the two are compared, one of which may be a constant, while an iteration is run to find an invariant: what a loop
+    /// tests is what a statement of its state mostly depends on ([`excuses`], [`limits`]).
+    pub(super) fn tested(&mut self, one: &Bits, two: &Bits) {
+        if self.indexed.is_none() || self.previous.is_some() || self.compared.len() >= MOST_NOTED {
+            return;
+        }
+        if (self.b.constant_value(one).is_none() || self.b.constant_value(two).is_none()) && !self.compared.iter().any(|(x, y)| x == one && y == two) {
+            self.compared.push((one.clone(), two.clone()));
         }
     }
 
@@ -746,6 +826,14 @@ impl Engine<'_> {
                         object.fill = (most.is_none() && self.previous.is_none()).then(fills::any);
                     }
                 }
+                // A piece that the loop lays down has any length that there is room for from where it begins, in the array and in the text.
+                Place::Cells(made) if tie.is_none() && there.contains_key(made) && self.lays.contains_key(made) => {
+                    let o = there[made];
+                    let Some(was) = self.scalar(path, &there, &Scalar::Laid(*made, Part::Count)) else { continue };
+                    let count = self.b.fresh(32);
+                    new.push((was, count.clone(), true, true));
+                    self.lay_down(path, o, *made, &count);
+                }
                 // What a buffer holds of a text is a piece at its front, from any place on and of any length that it has room for.
                 Place::Cells(made) if tie.is_none() && there.contains_key(made) && self.pieces.contains_key(made) => {
                     let o = there[made];
@@ -755,14 +843,10 @@ impl Engine<'_> {
                     new.push((was, begins.clone(), true, true));
                     new.push((held, count.clone(), true, true));
                     let object = &mut path.objects[o];
-                    let array = object.array.as_mut().expect("an array");
-                    array.cells.clear();
-                    let some = self.b.negative(&count);
-                    let room = self.b.sle(&count, &array.length);
+                    object.array.as_mut().expect("an array").cells.clear();
                     object.unknown = true;
                     object.content = None;
-                    object.fill = Some(fills::piece(&mut self.b, &text, &begins, &count));
-                    path.cond.extend([-some, room]);
+                    self.hold(path, o, &text, &begins, &count);
                 }
                 Place::Cells(made) => {
                     if let Some(&o) = there.get(made) {
@@ -790,6 +874,35 @@ impl Engine<'_> {
         new
     }
 
+    /// Has the buffer at `o` hold a piece of `text` at its front: from the place `begins` on, and `count` places long, which is no more
+    /// than there is room for, whatever number says it.
+    fn hold(&mut self, path: &mut Path, o: usize, text: &fills::Fill, begins: &Bits, count: &Bits) {
+        let room = self.b.sle(count, &path.objects[o].array.as_ref().expect("an array").length);
+        path.objects[o].fill = Some(fills::piece(&mut self.b, text, begins, count));
+        path.cond.extend([-self.b.negative(count), room]);
+    }
+
+    /// Has the array at `o`, which is called `made`, hold `count` places of the piece that the loop lays down in it. Where there are any
+    /// they lie inside the array and inside the text, which is part of what [`Form::Whole`] says.
+    fn lay_down(&mut self, path: &mut Path, o: usize, made: u64, count: &Bits) {
+        let lays = self.lays[&made].clone();
+        path.cond.extend(self.inside(&lays, &path.objects[o].array.as_ref().expect("an array").length, count));
+        path.objects[o].fill = Some(lays.holding(count));
+    }
+
+    /// Whether `count` is a number of places that the piece can have: none, or ones inside the array of `length` places and the text, and
+    /// no fewer than there were before the loop.
+    fn inside(&mut self, lays: &Lays, length: &Bits, count: &Bits) -> [Lit; 3] {
+        let mut inside = Vec::with_capacity(4);
+        for (begins, length) in [(&lays.onto, length), (&lays.from, &lays.text.length)] {
+            let left = self.b.sub(length, count);
+            inside.extend([-self.b.negative(begins), self.b.sle(begins, &left)]);
+        }
+        let zero = self.b.constant(0, 32);
+        let (less, none, inside) = (self.b.negative(count), self.b.eq(count, &zero), self.b.all(&inside));
+        [-less, self.b.or(none, inside), self.b.sle(&lays.least, count)]
+    }
+
     /// Gives two numbers of `start` that a candidate holds a constant distance apart one set of bits: one is set to
     /// the other and the distance, which says what a condition on two free numbers would. An iteration that moves both
     /// by the same amount then leaves two circuits that are one, and no question to the solver compares them. `any` is
@@ -814,7 +927,7 @@ impl Engine<'_> {
                     start.statics.insert((class.clone(), name.clone()), value);
                 }
                 Scalar::Length(made) => start.objects[there[made]].array.as_mut().expect("an array").length = was.clone(),
-                Scalar::Cell(..) | Scalar::Less(..) | Scalar::From(_) | Scalar::Held(_) => continue,
+                Scalar::Cell(..) | Scalar::Less(..) | Scalar::Sum(..) | Scalar::From(_) | Scalar::Held(_) | Scalar::Laid(..) => continue,
             }
             settled.insert(candidate.of.clone());
             made_so.insert(k);
@@ -887,11 +1000,17 @@ impl Engine<'_> {
                     let (Some(begins), Some(count)) = (self.scalar(start, &there, &Scalar::From(*made)), self.scalar(start, &there, &Scalar::Held(*made))) else { continue };
                     let (begins, count) = if matches!(set, Scalar::From(_)) { (bits, count) } else { (begins, bits) };
                     let text = self.pieces[made].0.clone();
-                    start.objects[there[made]].fill = Some(fills::piece(&mut self.b, &text, &begins, &count));
+                    self.hold(start, there[made], &text, &begins, &count);
                 }
-                Scalar::Cell(..) | Scalar::Length(_) | Scalar::Less(..) => continue,
+                Scalar::Laid(made, Part::Count) => {
+                    let Val::I(bits) = value else { continue };
+                    self.lay_down(start, there[made], *made, &bits);
+                }
+                Scalar::Cell(..) | Scalar::Length(_) | Scalar::Less(..) | Scalar::Sum(..) | Scalar::Laid(_, Part::Next) => continue,
             }
-            settled.extend([candidate.of.clone(), other.clone()]);
+            settled.insert(candidate.of.clone());
+            settled.insert(other.clone());
+            settled.extend(other.parts());
             made_so.insert(k);
         }
         made_so
@@ -994,15 +1113,31 @@ impl Engine<'_> {
                 let (begins, count) = self.front(&object.filling()?, &text, cell_width(&array.element), &array.length);
                 Some(if matches!(scalar, Scalar::From(_)) { begins } else { count })
             }
-            Scalar::Less(one, two) => {
+            Scalar::Laid(made, part) => {
+                let piece = self.piece_laid(path, there, *made)?;
+                Some(if *part == Part::Count { piece.count } else { self.b.add(&piece.from, &piece.count) })
+            }
+            Scalar::Less(one, two) | Scalar::Sum(one, two) => {
                 let (one, two) = (self.scalar(path, there, one)?, self.scalar(path, there, two)?);
-                Some(self.taken(&one, &two, false))
+                Some(self.taken(&one, &two, matches!(scalar, Scalar::Sum(..))))
             }
         }
     }
 
+    /// The piece of a text that the loop has laid down in the array `made`, as `path` has it.
+    fn piece_laid(&mut self, path: &Path, there: &HashMap<u64, usize>, made: u64) -> Option<fills::Laid> {
+        let object = &path.objects[*there.get(&made)?];
+        let (fill, width) = (object.fill.clone()?, cell_width(&object.array.as_ref()?.element));
+        self.laid(made, &fill, width)
+    }
+
     /// Whether `candidate` holds in the state `path`, as a literal; `None` where the state has no such number.
     fn holds(&mut self, path: &Path, there: &HashMap<u64, usize>, candidate: &Candidate) -> Option<Lit> {
+        if let (Form::Whole, Scalar::Laid(made, _)) = (&candidate.form, &candidate.of) {
+            let (piece, least) = (self.piece_laid(path, there, *made)?, self.lays.get(made)?.least.clone());
+            let longer = self.b.sle(&least, &piece.count);
+            return Some(self.b.and(piece.whole, longer));
+        }
         let value = self.scalar(path, there, &candidate.of)?;
         let width = value.len();
         Some(match &candidate.form {
@@ -1019,10 +1154,13 @@ impl Engine<'_> {
                 self.b.eq(&value[..*bits].to_vec(), &c)
             }
             Form::Unchanged(was) => self.b.eq(&value, was),
+            Form::Since(true, was) => self.b.sle(was, &value),
+            Form::Since(false, was) => self.b.sle(&value, was),
             Form::Fits(cells) => {
                 let cells = self.b.constant(*cells as i64, width);
                 self.b.sle(&value, &cells)
             }
+            Form::Whole => return None,
             Form::NonNegative => -self.b.negative(&value),
             Form::Index(made) => {
                 let length = path.objects[*there.get(made)?].array.as_ref()?.length.clone();
@@ -1098,7 +1236,8 @@ impl Engine<'_> {
     }
 
     /// The numbers the loop does not write that a relation may name: the frame's locals, and the fields of the
-    /// objects its locals hold and of the ones those hold. What a counter runs up to is one of them.
+    /// objects its locals hold and of the ones that those hold, or that hold something the loop writes. What a counter runs up to is one
+    /// of them: of a reader over a source that counts its calls, how long the source's list of them is.
     fn fixed(&self, base: &Path, written: &BTreeMap<Place, (usize, bool)>) -> Vec<Scalar> {
         let frame = base.frames.last().expect("a frame");
         let live = &frame.code.live[frame.at];
@@ -1115,15 +1254,17 @@ impl Engine<'_> {
         }
         let direct = objects.len();
         let mut next = 0;
+        let writes = |made: u64| written.range(Place::Field(made, String::new())..).next().is_some_and(|(place, _)| matches!(place, Place::Field(of, _) if *of == made));
         while let Some(&o) = objects.get(next) {
             let object = &base.objects[o];
+            let deeper = next < direct || writes(object.made);
             if !written.contains_key(&Place::Length(object.made)) && object.array.as_ref().is_some_and(|array| met.insert(&array.length)) {
                 out.push(Scalar::Length(object.made));
             }
             for (key, value) in &object.fields {
                 match value {
                     Val::I(bits) | Val::J(bits) if !written.contains_key(&Place::Field(object.made, key.clone())) && met.insert(bits) => out.push(Scalar::Field(object.made, key.clone())),
-                    Val::R(Some(o)) if (next < direct || base.objects[*o].is_array()) && !objects.contains(o) => objects.push(*o),
+                    Val::R(Some(o)) if (deeper || base.objects[*o].is_array()) && !objects.contains(o) => objects.push(*o),
                     _ => {}
                 }
             }
@@ -1224,14 +1365,15 @@ impl Engine<'_> {
 
     /// The numbers a relation may name, and what each is in the samples of `base`: the differences `computed` first, the
     /// ones the loop writes, and then the ones it does not ([`Engine::fixed`]). None for a loop that writes many.
-    /// The states `reached` are samples too, behind those of `base`.
-    fn numbers(&mut self, base: &Path, written: &BTreeMap<Place, (usize, bool)>, computed: &BTreeSet<Scalar>, reached: &mut Followed) -> Vec<Number> {
+    /// The states `reached` are samples too, behind those of `base`. Two that are `tested` against one another know it.
+    fn numbers(&mut self, base: &Path, written: &BTreeMap<Place, (usize, bool)>, computed: &BTreeSet<Scalar>, tested: &BTreeSet<(Scalar, Against)>, reached: &mut Followed) -> Vec<Number> {
         let held = written.keys().filter_map(|place| match place {
+            Place::Cells(made) if self.lays.contains_key(made) => Some([Scalar::Laid(*made, Part::Count), Scalar::Laid(*made, Part::Next)]),
             Place::Cells(made) if self.pieces.contains_key(made) => Some([Scalar::From(*made), Scalar::Held(*made)]),
             _ => None,
         });
         let moved: Vec<Scalar> = written.keys().filter_map(Scalar::of_place).chain(held.flatten()).collect();
-        if moved.is_empty() || moved.len() > MOST_RELATED + 2 * self.pieces.len().min(2) {
+        if moved.is_empty() || moved.len() > MOST_RELATED + 2 * self.pieces.len().min(2) + 2 * self.lays.len().min(2) {
             return Vec::new();
         }
         let (there, count) = (by_allocation(base), computed.len() + moved.len());
@@ -1246,9 +1388,25 @@ impl Engine<'_> {
             values.extend(there_after);
             let counts = matches!(of, Scalar::Local(slot) if counters.contains(&slot));
             let boolean = self.boolean(base, &there, &of);
-            out.push(Number { of, moves: k < count, counts, steps: false, boolean, width: bits.len(), values, first, constant: self.b.constant_value(&bits) });
+            let against = against(tested, &of);
+            out.push(Number { of, moves: k < count, counts, steps: false, boolean, width: bits.len(), values, first, constant: self.b.constant_value(&bits), against });
         }
         out
+    }
+
+    /// What three of the numbers `known` come to in the state `base`, where every change that was seen keeps it ([`threes`]). Only where
+    /// arrays may have any length: a history of a stream over a short text needs none of it, and took eight times as long with it.
+    fn of_three(&mut self, base: &Path, there: &HashMap<u64, usize>, known: &[Number]) -> Vec<(Scalar, Form)> {
+        if self.previous.is_some() || !self.any_length {
+            return Vec::new();
+        }
+        let mut stated = Vec::new();
+        for (of, other, sum) in threes(known) {
+            if let (Some(a), Some(b)) = (self.scalar(base, there, &of), self.scalar(base, there, &other)) {
+                stated.push((of, Form::Kept(other, sum, self.taken(&a, &b, sum))));
+            }
+        }
+        stated
     }
 
     /// The relations between two of the numbers `known` that every sample of the state `base` has: a constant distance
@@ -1274,6 +1432,28 @@ impl Engine<'_> {
                         // A buffer that is emptied still holds what it held, whatever the count beside it says.
                         stated.push((x.of.clone(), Form::AtMostOf(y.of.clone())));
                         stated.extend(excuses(known, &x.of, &same, &has));
+                    }
+                    continue;
+                }
+                // Of a piece that the loop lays down, which counter says how long it is, and which place in the text is the one
+                // behind it: always, or unless what. And that the text has that place, or ends there.
+                if x.of.of_a_laid_piece() || y.of.of_a_laid_piece() {
+                    if !y.moves && matches!(x.of, Scalar::Laid(_, Part::Next)) && x.values.iter().zip(&y.values).all(|(x, y)| x <= y) {
+                        stated.push((x.of.clone(), Form::AtMostOf(y.of.clone())));
+                    }
+                    if own && y.moves && x.of.of_a_laid_piece() != y.of.of_a_laid_piece() {
+                        let distances: Vec<i64> = (0..x.values.len()).map(|k| x.from(y, k)).collect();
+                        let apart = Form::Apart(y.of.clone(), distances[0]);
+                        if distances.iter().all(|by| *by == distances[0]) && !failed.contains(&(x.of.clone(), apart.shape())) {
+                            stated.push((x.of.clone(), apart));
+                            continue;
+                        }
+                        if let (Some(a), Some(b)) = (self.scalar(base, there, &x.of), self.scalar(base, there, &y.of)) {
+                            stated.extend([true, false].map(|sum| (x.of.clone(), Form::Kept(y.of.clone(), sum, self.taken(&a, &b, sum)))));
+                        }
+                        if distances.contains(&0) {
+                            stated.extend(excuses(known, &x.of, &Form::Apart(y.of.clone(), 0), &distances.iter().map(|by| *by == 0).collect::<Vec<_>>()));
+                        }
                     }
                     continue;
                 }
@@ -1332,6 +1512,15 @@ impl Engine<'_> {
         if self.previous.is_none() {
             stated.extend(under_flags(known));
         }
+        if self.previous.is_none() && self.any_length {
+            stated.extend(answers(known));
+        }
+        // What three come to: in every sample, so that nothing else has to be known for it.
+        stated.extend(self.of_three(base, there, known));
+        // Two that move together in some samples only: up to where what?
+        for (of, form) in stated.clone().into_iter().filter(|(_, form)| matches!(form, Form::Kept(..)) && self.previous.is_none()) {
+            stated.extend(has(known, &of, &form).filter(|has| has.contains(&false)).map_or(Vec::new(), |has| excuses(known, &of, &form, &has)));
+        }
         let mut out = Vec::new();
         for (of, form) in stated {
             if failed.contains(&(of.clone(), form.shape())) || has(known, &of, &form).is_some_and(|has| has.contains(&false)) {
@@ -1369,12 +1558,20 @@ impl Engine<'_> {
             Scalar::Length(made) => format!("the length of {}", array(made)),
             Scalar::From(made) => format!("where the text in {} begins", array(made)),
             Scalar::Held(made) => format!("how much text {} holds", array(made)),
-            Scalar::Less(..) => "a difference".into(),
+            Scalar::Laid(made, Part::Count) => format!("how much text is laid down in {}", array(made)),
+            Scalar::Laid(made, Part::Next) => format!("where the text goes on that is laid down in {}", array(made)),
+            Scalar::Less(..) | Scalar::Sum(..) => "a difference".into(),
         };
-        let name = |scalar: &Scalar| match scalar {
-            Scalar::Less(one, two) => format!("{} - {}", own(one), own(two)),
-            number => own(number),
-        };
+        // A number that is made of others is said by those.
+        fn named(own: &dyn Fn(&Scalar) -> String, scalar: &Scalar) -> String {
+            let part = |of: &Scalar| if of.computed() { format!("({})", named(own, of)) } else { own(of) };
+            match scalar {
+                Scalar::Less(one, two) => format!("{} - {}", part(one), part(two)),
+                Scalar::Sum(one, two) => format!("{} + {}", part(one), part(two)),
+                number => own(number),
+            }
+        }
+        let name = |scalar: &Scalar| named(&own, scalar);
         fn said(name: &dyn Fn(&Scalar) -> String, of: &Scalar, form: &Form) -> Option<String> {
             let number = name(of);
             Some(match form {
@@ -1382,8 +1579,10 @@ impl Engine<'_> {
                 Form::Apart(other, by) if *by < 0 => format!("{number} = {} - {}", name(other), by.unsigned_abs()),
                 Form::Apart(other, by) => format!("{number} = {} + {by}", name(other)),
                 Form::Between(one, two) => format!("{number} = {} - {}", name(one), name(two)),
-                Form::Kept(other, true, _) => format!("{number} + {} stays what it was", name(other)),
-                Form::Kept(other, false, _) => format!("{number} - {} stays what it was", name(other)),
+                Form::Kept(other, sum, _) => {
+                    let part = |of: &Scalar| if of.computed() { format!("({})", name(of)) } else { name(of) };
+                    format!("{} {} {} stays what it was", part(of), if *sum { '+' } else { '-' }, part(other))
+                }
                 Form::AtMostOf(other) => format!("{number} <= {}", name(other)),
                 Form::AtLeastOf(other) => format!("{number} >= {}", name(other)),
                 Form::Below(other) => format!("{number} < {}", name(other)),
@@ -1393,7 +1592,8 @@ impl Engine<'_> {
                 Form::AtLeast(c) => format!("{number} >= {c}"),
                 Form::Either(first, other, second) => format!("{} or {}", said(name, of, first)?, said(name, other, second)?),
                 Form::Unchanged(_) => format!("{number} is what it was"),
-                Form::Low(..) | Form::NonNegative | Form::Index(_) | Form::Fits(_) => return None,
+                Form::Since(up, _) => format!("{number} is no {} than it was", if *up { "less" } else { "more" }),
+                Form::Low(..) | Form::NonNegative | Form::Index(_) | Form::Fits(_) | Form::Whole => return None,
             })
         }
         if matches!(candidate.form, Form::AtMost(_) | Form::AtLeast(_)) { return None; }
@@ -1496,7 +1696,7 @@ impl Engine<'_> {
             let longer = there.get(made).map(|&o| &back.objects[o]).filter(|object| !object.unknown).and_then(|object| object.array.as_ref()).map_or(0, |array| array.cells.len());
             return if longer > *cells && longer <= FOLLOWED { vec![Candidate { of: candidate.of.clone(), form: Form::Fits(longer), shown: false }] } else { Vec::new() };
         }
-        if self.previous.is_some() || !matches!(candidate.form, Form::Apart(..) | Form::Between(..) | Form::AtMostOf(_) | Form::AtLeastOf(_) | Form::AtMostTimes(..) | Form::AtMost(_) | Form::AtLeast(_) | Form::Unchanged(_)) {
+        if self.previous.is_some() || !matches!(candidate.form, Form::Apart(..) | Form::Between(..) | Form::Kept(..) | Form::AtMostOf(_) | Form::AtLeastOf(_) | Form::AtMostTimes(..) | Form::AtMost(_) | Form::AtLeast(_) | Form::Unchanged(_)) {
             return Vec::new();
         }
         let mut here: Vec<Number> = Vec::with_capacity(known.len());
@@ -1534,6 +1734,14 @@ impl Engine<'_> {
                     }
                 }
             }
+            Form::Unchanged(was) => {
+                let (number, is) = (known.iter().find(|number| number.of == candidate.of), self.scalar(back, there, &candidate.of));
+                if let (Some(number), Some(is)) = (number, is) {
+                    let moved: Vec<(i64, i64)> = models.iter_mut().map(|model| (self.sampled(model, &is), self.sampled(model, was))).collect();
+                    let every = |order: fn(&i64, &i64) -> bool| number.values.iter().zip(&number.first).all(|(is, was)| order(is, was)) && moved.iter().all(|(is, was)| order(is, was));
+                    stated.extend([(true, every(i64::ge)), (false, every(i64::le))].into_iter().filter(|(_, so)| *so).map(|(up, _)| Candidate { of: candidate.of.clone(), form: Form::Since(up, was.clone()), shown: false }));
+                }
+            }
             Form::AtMostOf(other) | Form::AtMostTimes(other, _) => sums.extend(find(&candidate.of).zip(find(other))),
             Form::AtLeastOf(other) => sums.extend(find(other).zip(find(&candidate.of))),
             _ => {}
@@ -1565,7 +1773,7 @@ impl Engine<'_> {
                 Place::Static(class, name) => scalars.push(Scalar::Static(class.clone(), name.clone())),
                 Place::Length(made) => scalars.push(Scalar::Length(*made)),
                 // What is said of a piece of a text is which numbers it goes by ([`Engine::related`]).
-                Place::Cells(made) if self.pieces.contains_key(made) => {}
+                Place::Cells(made) if self.lays.contains_key(made) || self.pieces.contains_key(made) => {}
                 Place::Cells(made) => {
                     let cells = there.get(made).and_then(|&o| base.objects[o].array.as_ref()).map_or(0, |a| a.cells.len());
                     if cells <= if written.contains_key(&Place::Length(*made)) { FOLLOWED } else { SMALL_ARRAY } {
@@ -1598,7 +1806,8 @@ impl Engine<'_> {
                 held(&field, &mut arrays, false);
             }
         }
-        let mut out = Vec::new();
+        let whole = |made: &u64| Candidate { of: Scalar::Laid(*made, Part::Count), form: Form::Whole, shown: true };
+        let mut out: Vec<Candidate> = written.keys().filter_map(|place| match place { Place::Cells(made) if self.lays.contains_key(made) => Some(whole(made)), _ => None }).collect();
         let mut models = self.samples(base);
         let named = named(frame);
         for of in scalars {
@@ -1636,6 +1845,10 @@ impl Engine<'_> {
                         }
                         if !of.computed() {
                             forms.push(plain);
+                            // What does not stay so mostly only grows, or only gets less.
+                            if known.iter().any(|number| number.of == of && number.values.iter().zip(&number.first).any(|(is, was)| is != was)) {
+                                forms.extend([true, false].map(|up| Form::Since(up, value.clone())));
+                            }
                         }
                         // Any cell is of its kind.
                         if !matches!(of, Scalar::Cell(..)) {
@@ -1701,7 +1914,13 @@ impl Engine<'_> {
     /// where a loop inside it is left unwound.
     fn iterate(&mut self, start: Path) -> Result<Option<Ways>, Stop> {
         let outer = (std::mem::take(&mut self.pending), std::mem::take(&mut self.waiting), std::mem::take(&mut self.deferred));
-        let (indexed, differed) = (self.indexed.replace(Vec::new()), std::mem::take(&mut self.differed));
+        let (indexed, differed, compared) = (self.indexed.replace(Vec::new()), std::mem::take(&mut self.differed), std::mem::take(&mut self.compared));
+        // What the numbers of a path say of one another is plain, and of paths made one it is not ([`linear`]). So the paths of one
+        // iteration are counted by themselves, and are none of the ones around it.
+        let (paths, aside) = (self.paths, self.aside);
+        if self.b.keeps_numbers() {
+            self.aside = paths;
+        }
         self.pending.push(start);
         let (mut backs, mut broken, mut stopped) = (Vec::new(), Vec::new(), None);
         let result = loop {
@@ -1725,9 +1944,51 @@ impl Engine<'_> {
             }
         };
         (self.pending, self.waiting, self.deferred) = outer;
+        if self.b.keeps_numbers() {
+            self.aside = aside + self.paths - paths;
+        }
         let indexed = std::mem::replace(&mut self.indexed, indexed).unwrap_or_default();
         let differed = std::mem::replace(&mut self.differed, differed);
-        Ok(result?.then_some(Ways { backs, broken, stopped, indexed, differed }))
+        let compared = std::mem::replace(&mut self.compared, compared);
+        Ok(result?.then_some(Ways { backs, broken, stopped, indexed, differed, compared }))
+    }
+
+    /// Notes in `tested` which of the numbers `known` the iteration from `start` `compared` with which, or with a constant: as they are
+    /// there, or in one of the states `backs` it comes back in. What is left of a buffer is one place in it less another, so that a
+    /// difference compares its two numbers as well.
+    fn pairs(&mut self, tested: &mut BTreeSet<(Scalar, Against)>, known: &[Number], start: &Path, backs: &[Path], compared: &[(Bits, Bits)], differed: &[Differed]) {
+        let mut has: HashMap<Bits, Vec<&Number>> = HashMap::new();
+        for state in std::iter::once(start).chain(backs) {
+            let there = by_allocation(state);
+            for number in known.iter().filter(|number| !number.of.computed() && !number.of.of_a_piece() && !number.of.of_a_laid_piece()) {
+                let Some(bits) = self.scalar(state, &there, &number.of).filter(|bits| self.b.constant_value(bits).is_none()) else { continue };
+                let wide = (bits.len() == 32).then(|| self.b.sext(&bits, 64));
+                for bits in std::iter::once(bits).chain(wide) {
+                    let named = has.entry(bits).or_default();
+                    if !named.iter().any(|other| other.of == number.of) {
+                        named.push(number);
+                    }
+                }
+            }
+        }
+        for (one, two) in compared.iter().map(|(one, two)| (one, two)).chain(differed.iter().map(|by| (&by.one, &by.two))) {
+            let room = |tested: &BTreeSet<(Scalar, Against)>| tested.len() < 2 * MOST_NOTED;
+            for (number, constant) in [(one, two), (two, one)] {
+                if let (Some(numbers), Some(value)) = (has.get(number), self.b.constant_value(constant)) {
+                    for x in numbers.iter().filter(|x| x.moves) {
+                        if room(tested) {
+                            tested.insert((x.of.clone(), Against::Constant(value)));
+                        }
+                    }
+                }
+            }
+            let (Some(ones), Some(twos)) = (has.get(one), has.get(two)) else { continue };
+            for (x, y) in ones.iter().flat_map(|x| twos.iter().map(move |y| (x, y))).filter(|(x, y)| x.of != y.of && (x.moves || y.moves)) {
+                if room(tested) {
+                    tested.extend([(x.of.clone(), Against::Number(y.of.clone())), (y.of.clone(), Against::Number(x.of.clone()))]);
+                }
+            }
+        }
     }
 
     /// Notes in `named` which of the numbers `known`, as they are in `start`, the iteration from there went by: as an index into an
@@ -1736,7 +1997,7 @@ impl Engine<'_> {
     fn name(&mut self, named: &mut Named, known: &[Number], start: &Path, indexed: &[Indexed], differed: &[Differed]) {
         let there = by_allocation(start);
         let mut has: HashMap<Bits, Vec<&Number>> = HashMap::new();
-        for number in known.iter().filter(|number| !number.of.computed() && !number.of.of_a_piece()) {
+        for number in known.iter().filter(|number| !number.of.computed() && !number.of.of_a_piece() && !number.of.of_a_laid_piece()) {
             let Some(bits) = self.scalar(start, &there, &number.of) else { continue };
             if bits.len() == 32 {
                 has.entry(self.b.sext(&bits, 64)).or_default().push(number);
@@ -1790,24 +2051,231 @@ impl Engine<'_> {
         self.index_used(path, src, from);
         self.index_used(path, dst, into);
         let made = path.objects[dst].made;
-        let Some(text) = path.objects[src].filling().and_then(|fill| fills::text_of(&fill)).filter(|text| self.texts.iter().any(|(.., fill)| fill == text)) else { return };
+        let Some((plain, wider)) = path.objects[src].filling().and_then(|fill| fills::text_of(&fill)).filter(|(text, _)| self.texts.iter().any(|(.., fill)| fill == text)) else { return };
         let held = |o: &Obj| o.fields.values().any(|v| matches!(v, Val::R(Some(p)) if *p == dst));
         if !self.pieces.contains_key(&made) && !path.objects[dst].given && path.objects.iter().any(held) {
-            self.pieces.insert(made, (text, path.objects[src].made));
+            self.pieces.insert(made, (fills::widened(&plain, wider), path.objects[src].made));
         }
     }
 
-    /// What may say where a buffer's piece of a text begins: a number that the loop goes along the text by, less one that it goes along
-    /// the buffer by, or less how much the buffer holds.
-    fn places(&self, named: &Named, start: &Path) -> Vec<Candidate> {
+    /// The inputs followed round the loop ([`Engine::follow`]), once it is known in which arrays the loop lays down a piece of a text.
+    fn follow_laid(&mut self, base: &mut Path, around: &Probe, at: usize, written: &mut BTreeMap<Place, (usize, bool)>, tried: &mut BTreeSet<u64>) -> Result<Followed, Stop> {
+        let mut reached = self.follow(base, around, at, written)?;
+        loop {
+            let broken = std::mem::take(&mut reached.broken);
+            broken.iter().for_each(|made| self.give_up(base, *made));
+            if !self.lay(base, around, written, tried)? && broken.is_empty() {
+                return Ok(reached);
+            }
+            reached = self.follow(base, around, at, written)?;
+        }
+    }
+
+    /// Has the search keep the piece of a caller's text that the loop lays down, place after place, in an array it writes: a read into
+    /// the caller's array, or into one made for it. Where the piece begins in the array and in the text is seen in one iteration from
+    /// `base`, the state the loop is entered in, and does not change from then on. Before that iteration the piece has no place yet,
+    /// so that the array holds what it held. How long the piece is, is a number of the state like the loop's own
+    /// ([`Scalar::Laid`]), and that the array holds it a statement like any other ([`Form::Whole`]).
+    ///
+    /// An array that an object holds and that is filled again and again is a buffer ([`Engine::buffered`]), and none of these. `tried`
+    /// are the arrays that were looked at. Whether one was found.
+    fn lay(&mut self, base: &mut Path, around: &Probe, written: &BTreeMap<Place, (usize, bool)>, tried: &mut BTreeSet<u64>) -> Result<bool, Stop> {
+        if !self.any_length || self.previous.is_some() || self.guided.is_some() {
+            return Ok(false);
+        }
+        let here = by_allocation(base);
+        let arrays: Vec<(u64, usize)> = written.keys().filter_map(|place| match place {
+            Place::Cells(made) if !self.lays.contains_key(made) && !self.pieces.contains_key(made) && !tried.contains(made) && !written.contains_key(&Place::Length(*made)) => {
+                here.get(made).filter(|&&o| base.objects[o].is_large() && base.objects[o].fill.is_some()).map(|&o| (*made, o))
+            }
+            _ => None,
+        }).collect();
+        if arrays.is_empty() {
+            return Ok(false);
+        }
+        tried.extend(arrays.iter().map(|(made, _)| *made));
+        let mut probe = base.clone();
+        probe.probing = Some(around.clone());
+        probe.loose = true;
+        probe.frames.last_mut().expect("a frame").summarized.insert(around.head, true);
+        // What a run is recorded to have met is what its own paths do, and these are none of them.
+        let (leaving, noted) = (self.leaving.take(), self.noted());
+        let ways = self.iterate(probe);
+        self.leaving = leaving;
+        self.put_back(noted);
+        let Some(Ways { backs, .. }) = ways? else { return Ok(false) };
+        let had = self.lays.len();
+        for (made, o) in arrays {
+            let (over, width) = (base.objects[o].fill.clone().expect("asked for above"), cell_width(&base.objects[o].array.as_ref().expect("an array").element));
+            let mut begun: Vec<Begun> = Vec::new();
+            let mut known = true;
+            for back in &backs {
+                let fill = back.objects.iter().find(|object| object.made == made).and_then(|object| object.fill.clone());
+                let when = if back.cond.starts_with(&base.cond) { self.b.all(&back.cond[base.cond.len()..]) } else { TRUE };
+                known = known && match fill {
+                    Some(fill) => self.begun(back, &fill, &over, width, when, &mut begun)?,
+                    None => false,
+                };
+            }
+            let Some(last) = begun.pop().filter(|last| known && begun.iter().all(|one| one.plain == last.plain && one.wider == last.wider)) else { continue };
+            let (mut onto, mut from) = (last.onto, last.from);
+            for one in begun.iter().rev() {
+                onto = self.b.ite_bits(one.when, &one.onto, &onto);
+                from = self.b.ite_bits(one.when, &one.from, &from);
+            }
+            self.searches += 1;
+            let wide = fills::widened(&last.plain, last.wider);
+            let length = self.texts.iter().find(|(.., fill)| *fill == last.plain).map(|(_, _, length, _)| length.clone()).expect("a caller's text");
+            let lays = Lays { text: fills::Text { mark: self.searches, plain: last.plain, wide, length }, was: over.clone(), over, onto, from, least: self.b.constant(0, 32) };
+            let mut lays = self.goes_on(base, o, &backs, &lays, width)?.unwrap_or(lays);
+            let ways: Vec<&Path> = if self.b.constant_value(&lays.least) == Some(0) { backs.iter().collect() } else { vec![base] };
+            if let Some(from) = self.kept_as(base, &ways, &lays.from)? {
+                lays.from = from;
+            }
+            base.objects[o].fill = Some(lays.holding(&lays.least));
+            self.lays.insert(made, lays);
+        }
+        Ok(self.lays.len() > had)
+    }
+
+    /// The piece `lays` with what was laid down last in the array `o` before the loop, where the loop goes on with it:
+    /// `read(into, off, len)` reads some first, and the rest in a loop. That it does is seen of the inputs that come `backs`, and that
+    /// the array holds the piece so far is shown of every one that takes the path to `base`. An input that leaves the loop nothing to do
+    /// has all of its piece from there, and the loop's first iteration does not say where that ends in the text.
+    fn goes_on(&mut self, base: &Path, o: usize, backs: &[Path], lays: &Lays, width: usize) -> Result<Option<Lays>, Stop> {
+        let Some((over, before)) = fills::laid_last(&mut self.b, &lays.was, &lays.text.wide, width) else { return Ok(None) };
+        let (onto, from) = (self.b.add(&before.onto, &before.count), self.b.add(&before.from, &before.count));
+        let next = [self.b.eq(&onto, &lays.onto), self.b.eq(&from, &lays.from)];
+        if !backs.iter().flat_map(|back| back.models.clone()).all(|mut model| next.iter().all(|&lit| self.b.holds(&mut model, lit))) {
+            return Ok(None);
+        }
+        let longer = Lays { text: lays.text.clone(), was: lays.was.clone(), over, onto: before.onto, from: before.from, least: before.count };
+        let inside = self.inside(&longer, &base.objects[o].array.as_ref().expect("an array").length, &longer.least);
+        let whole = self.b.all(&[before.whole, inside[0], inside[1]]);
+        let mut wanted = base.cond.clone();
+        wanted.push(-whole);
+        Ok((whole == TRUE || self.within(&wanted, PROBE_CONFLICTS)? == Some(false)).then_some(longer))
+    }
+
+    /// A number that the state `base` keeps and that is `value` for every input on the paths `ways`, where `value` is none itself: whoever
+    /// asks for a text mostly counts where in it they are. One number says more than one for each way round the loop, and says it of
+    /// an input too that the loop has nothing to do for.
+    fn kept_as(&mut self, base: &Path, ways: &[&Path], value: &Bits) -> Result<Option<Bits>, Stop> {
+        let locals = base.frames.iter().flat_map(|frame| frame.locals.iter().flatten());
+        let numbers = base.objects.iter().flat_map(|object| object.fields.values()).chain(base.statics.values()).chain(locals);
+        let mut met = HashSet::new();
+        let mut kept: Vec<&Bits> = numbers.filter_map(|number| if let Val::I(bits) = number { Some(bits) } else { None }).filter(|bits| met.insert(*bits)).collect();
+        if met.contains(value) {
+            return Ok(None);
+        }
+        for mut model in ways.iter().flat_map(|way| way.models.clone()) {
+            let is = self.sampled(&mut model, value);
+            kept.retain(|bits| self.sampled(&mut model, bits) == is);
+        }
+        for bits in kept.into_iter().take(MOST_KEPT) {
+            let same = self.b.eq(bits, value);
+            let mut always = true;
+            for way in ways {
+                let mut other = way.cond.clone();
+                other.push(-same);
+                always = always && self.within(&other, PROBE_CONFLICTS)? == Some(false);
+            }
+            if always {
+                return Ok(Some(bits.clone()));
+            }
+        }
+        Ok(None)
+    }
+
+    /// Gives up the piece that the loop was taken to lay down in the array `made`: it holds what it held before.
+    fn give_up(&mut self, base: &mut Path, made: u64) {
+        let Some(lays) = self.lays.remove(&made) else { return };
+        if let Some(object) = base.objects.iter_mut().find(|object| object.made == made) {
+            object.fill = Some(lays.was);
+        }
+    }
+
+    /// Where the iteration that came back in `back` began to write into an array of `over`, which holds `fill` now, and what place of a
+    /// caller's text it has that from. `when` says which paths these are, where several were joined. Whether each write that it
+    /// may have begun with is of a text.
+    fn begun(&mut self, back: &Path, fill: &fills::Fill, over: &fills::Fill, width: usize, when: Lit, out: &mut Vec<Begun>) -> Result<bool, Stop> {
+        let (onto, (plain, wider, from)) = match fills::first(fill, over) {
+            fills::First::Nothing => return Ok(true),
+            fills::First::Else => return Ok(false),
+            fills::First::Either { first, then, other } => {
+                let (one, two) = (self.b.and(when, first), self.b.and(when, -first));
+                return Ok(self.begun(back, then, over, width, one, out)? && self.begun(back, other, over, width, two, out)?);
+            }
+            fills::First::Copied { into, source, from } => {
+                let Some((plain, wider)) = fills::text_of(source).filter(|(text, _)| self.texts.iter().any(|(.., fill)| fill == text)) else { return Ok(false) };
+                let (text, any) = (fills::widened(&plain, wider), self.b.constant(i64::from(i32::MAX), 32));
+                let from = if *source == text { from.clone() } else {
+                    let (begins, _) = self.front(source, &text, width, &any);
+                    self.b.add(&begins, from)
+                };
+                (into.clone(), (plain, wider, from))
+            }
+            fills::First::Stored { index, value } => match self.origin(back, value)? {
+                Some(origin) => (index.clone(), origin),
+                None => return Ok(false),
+            },
+        };
+        out.push(Begun { when, onto, from, plain, wider });
+        Ok(true)
+    }
+
+    /// The caller's text and the place in it that `value` was read from on `path`, and how it was made wider, if it was: from how many
+    /// bits, and whether with the sign. Of the latest reads it is one that has the value for each input that is known to take the path,
+    /// and for any other one, which the solver says.
+    fn origin(&mut self, path: &Path, value: &Bits) -> Result<Option<Origin>, Stop> {
+        let texts: Vec<fills::Fill> = self.texts.iter().map(|(.., fill)| fill.clone()).collect();
+        let mut models = path.models.clone();
+        if models.is_empty() {
+            return Ok(None);
+        }
+        let is: Vec<i64> = models.iter_mut().map(|model| self.sampled(model, value)).collect();
+        for text in texts {
+            for (index, unit) in self.b.latest_reads(text.name(), value, MOST_NOTED) {
+                let ways: &[Option<bool>] = if unit.len() == value.len() { &[None] } else if unit.len() < value.len() { &[Some(false), Some(true)] } else { &[] };
+                for signed in ways {
+                    let wide = match signed {
+                        None => unit.clone(),
+                        Some(false) => self.b.zext(&unit, value.len()),
+                        Some(true) => self.b.sext(&unit, value.len()),
+                    };
+                    if models.iter_mut().zip(&is).any(|(model, is)| self.sampled(model, &wide) != *is) {
+                        continue;
+                    }
+                    let same = self.b.eq(&wide, value);
+                    let mut other = path.cond.clone();
+                    other.push(-same);
+                    if same == TRUE || self.within(&other, PROBE_CONFLICTS)? == Some(false) {
+                        return Ok(Some((text, signed.map(|signed| (unit.len(), signed)), index)));
+                    }
+                }
+            }
+        }
+        Ok(None)
+    }
+
+    /// What may say where a buffer's piece of a text begins: a number that the loop goes along the text by, or where the text goes on
+    /// that the loop lays down, less one that it goes along the buffer by, or less how much the buffer holds. A loop that fills the
+    /// buffer each time round reads it from its first place on, and by no number of the state. The numbers beside the buffer in the
+    /// object that holds it are then the ones to go by behind the loop.
+    fn places(&self, named: &Named, numbers: &[Number], start: &Path) -> Vec<Candidate> {
         let there = by_allocation(start);
         let mut pieces: Vec<(u64, u64)> = self.pieces.iter().filter(|(made, _)| there.contains_key(made)).map(|(made, (_, text))| (*made, *text)).collect();
         pieces.sort_unstable();
         let mut out: Vec<Candidate> = Vec::new();
         for (made, text) in pieces {
             let along = |array: u64| named.indices.iter().filter(move |((of, _), _)| *of == array).filter_map(|(_, numbers)| numbers.first().cloned());
-            for one in along(text) {
-                for two in along(made).chain([Scalar::Held(made)]).filter(|two| *two != one) {
+            let mut behind: Vec<u64> = self.lays.iter().filter(|(_, lays)| lays.text.plain == self.pieces[&made].0 || lays.text.wide == self.pieces[&made].0).map(|(laid, _)| *laid).collect();
+            behind.sort_unstable();
+            let holds = |object: u64| there.get(&object).is_some_and(|&o| start.objects[o].fields.values().any(|v| matches!(v, Val::R(Some(p)) if start.objects[*p].made == made)));
+            let beside: Vec<Scalar> = numbers.iter().filter(|number| number.moves && number.width == 32 && matches!(number.of, Scalar::Field(object, _) if holds(object))).map(|number| number.of.clone()).collect();
+            let along_it: Vec<Scalar> = along(made).chain(beside.into_iter().filter(|_| along(made).next().is_none())).chain([Scalar::Held(made)]).collect();
+            for one in along(text).chain(behind.into_iter().map(|laid| Scalar::Laid(laid, Part::Next))) {
+                for two in along_it.iter().filter(|two| **two != one).cloned() {
                     let place = Candidate { of: Scalar::From(made), form: Form::Between(one.clone(), two), shown: false };
                     if out.len() < MOST_PLACES && !out.iter().any(|c| c.says(&place)) {
                         out.push(place);
@@ -2157,7 +2625,7 @@ impl Engine<'_> {
 
     /// The counter, its step, the limit and the condition on which it leaves, of a loop tested at its head that has one way
     /// round and calls nothing: `for (int i = ...; i < n; i++) to[i] = from[i];`, where `n` is a local or the length of an
-    /// array that a local holds, and the loop writes neither.
+    /// array that a local holds, and the loop writes neither. Other cursors may go along with the counter.
     fn plain_loop(&self, path: &Path, head: u32, from: u32) -> Option<(Bits, i32, Bits, Cond)> {
         let frame = path.frames.last()?;
         let code = &frame.code;
@@ -2178,12 +2646,16 @@ impl Engine<'_> {
         let one_way = rest.iter().all(|insn| match insn {
             Insn::InvokeStatic(_) | Insn::InvokeSpecial(_) | Insn::InvokeVirtual(_) | Insn::InvokeInterface(_) | Insn::InvokeDynamic(_) => false,
             Insn::Store(_, slot) => *slot != counter && *slot != held,
+            Insn::IInc(slot, _) => *slot != held,
             insn => insn.targets().is_empty(),
         });
-        let mut steps = rest.iter().filter_map(|insn| if let Insn::IInc(slot, by) = insn { Some((*slot, i32::from(*by))) } else { None });
-        let (Some((slot, by)), None) = (steps.next(), steps.next()) else { return None };
+        let mut steps = rest.iter().filter_map(|insn| match insn {
+            Insn::IInc(slot, by) if *slot == counter => Some(i32::from(*by)),
+            _ => None,
+        });
+        let (Some(by), None) = (steps.next(), steps.next()) else { return None };
         let Val::I(value) = local(counter)? else { return None };
-        (one_way && slot == counter && by != 0 && !(head..=from).contains(&out)).then(|| (value.clone(), by, limit, cond))
+        (one_way && by != 0 && !(head..=from).contains(&out)).then(|| (value.clone(), by, limit, cond))
     }
 
     /// Whether the path is at the head of a loop that needed an invariant before in this run, entered afresh, on
@@ -2306,6 +2778,13 @@ impl Engine<'_> {
 
     /// Whether every state that `back` stands for is one that the state of `stands` does.
     fn stand(&mut self, stands: &Stands, back: &Path) -> Result<bool, Stop> {
+        let outer = std::mem::replace(&mut self.lays, stands.lays.clone());
+        let found = self.stood(stands, back);
+        self.lays = outer;
+        found
+    }
+
+    fn stood(&mut self, stands: &Stands, back: &Path) -> Result<bool, Stop> {
         let Ok(changed) = differences(&stands.start, back, true, |object, key| self.holds_default(object, key)) else { return Ok(false) };
         if changed.places.iter().any(|(place, kind)| stands.written.get(place) != Some(kind)) {
             return Ok(false);
@@ -2321,6 +2800,14 @@ impl Engine<'_> {
     /// the path at the head in the state that stands for them all: `Some` with why, where none was found, the
     /// path as it was.
     fn covered(&mut self, path: &mut Path, head: u32, from: u32) -> Result<Covered, Stop> {
+        // What a loop around this one lays down in an array is none of this one's.
+        let outer = std::mem::take(&mut self.lays);
+        let found = self.search(path, head, from);
+        self.lays = outer;
+        found
+    }
+
+    fn search(&mut self, path: &mut Path, head: u32, from: u32) -> Result<Covered, Stop> {
         let depth = path.frames.len();
         let frame = path.frames.last().expect("a frame");
         let what = format!("{}.{} at pc {head}", frame.class.name.replace('/', "."), frame.method);
@@ -2349,8 +2836,8 @@ impl Engine<'_> {
                     self.assumed.insert(unended(&what));
                 }
                 self.loops.insert(what);
-                let Known { failed, computed, times, .. } = self.known_loops.get(&known).cloned().unwrap_or_default();
-                self.known_loops.insert(known, Known { written, failed, computed, times });
+                let Known { failed, computed, tested, times, .. } = self.known_loops.get(&known).cloned().unwrap_or_default();
+                self.known_loops.insert(known, Known { written, failed, computed, tested, times });
                 *path = tied.0;
                 self.passed(path, head);
                 return Ok(Covered::GoesOn);
@@ -2360,7 +2847,7 @@ impl Engine<'_> {
         // candidate of a shape an iteration did not keep then. A place of an object nothing reachable holds (an
         // array an earlier call of the loop's method made and dropped) is one no iteration writes: it is left out,
         // and a loop entered once for each of many calls does not carry every earlier call's arrays.
-        let Known { mut written, failed, mut computed, times } = self.known_loops.get(&known).cloned().unwrap_or_default();
+        let Known { mut written, failed, mut computed, mut tested, times } = self.known_loops.get(&known).cloned().unwrap_or_default();
         self.write_zeros(&mut base, &written);
         let here = by_allocation(&base);
         let held = reachable(&base);
@@ -2379,9 +2866,11 @@ impl Engine<'_> {
         }
         self.short_samples(&mut base)?;
         let around = Probe { depth, head, last, call: false };
-        let mut reached = self.follow(&mut base, &around, at, &mut written)?;
+        // The arrays that were looked at for a piece of a text the loop lays down in them.
+        let mut tried: BTreeSet<u64> = BTreeSet::new();
+        let mut reached = self.follow_laid(&mut base, &around, at, &mut written, &mut tried)?;
         self.write_zeros(&mut base, &written);
-        let mut numbers = self.numbers(&base, &written, &computed, &mut reached);
+        let mut numbers = self.numbers(&base, &written, &computed, &tested, &mut reached);
         let mut candidates = if written.is_empty() { Vec::new() } else { self.candidates(&base, &written, &numbers, &failed) };
         // The candidates of a loop summarized before are mostly kept: whether they hold now is asked first, and
         // not after an iteration from a state that takes them for granted. An input that one does not hold of is a sample of the
@@ -2396,15 +2885,17 @@ impl Engine<'_> {
                 break;
             }
             base.models.extend(broke);
-            reached = self.follow(&mut base, &around, at, &mut written)?;
+            reached = self.follow_laid(&mut base, &around, at, &mut written, &mut tried)?;
             self.write_zeros(&mut base, &written);
-            numbers = self.numbers(&base, &written, &computed, &mut reached);
+            numbers = self.numbers(&base, &written, &computed, &tested, &mut reached);
             candidates = self.candidates(&base, &written, &numbers, &failed);
         }
         // Everything stated so far in this search.
         let mut told: BTreeSet<(Scalar, Form)> = BTreeSet::new();
         // How often each relation that an iteration broke was given another round.
         let mut again: BTreeMap<(Scalar, Form), u8> = BTreeMap::new();
+        // Whether what three numbers come to was stated.
+        let mut read_off = false;
         // Which numbers the loop's code goes by, and the differences that statements are made of on that account.
         let mut named = Named::default();
         let mut taken: BTreeSet<Scalar> = BTreeSet::new();
@@ -2477,7 +2968,7 @@ impl Engine<'_> {
             let outside = self.leaving.replace(Vec::new());
             let ways = self.iterate(probe);
             let left = std::mem::replace(&mut self.leaving, outside).unwrap_or_default();
-            let Some(Ways { mut backs, broken, stopped, indexed, differed }) = ways? else {
+            let Some(Ways { mut backs, broken, stopped, indexed, differed, compared }) = ways? else {
                 return unwound(NO_ITERATION.into());
             };
             // A path that ends at a gap may be one from a state that is no longer among them once more is known, unless it is of an
@@ -2525,6 +3016,11 @@ impl Engine<'_> {
             }
             // A buffer that was seen to be given a piece of a text is one of which that is kept.
             grew |= self.pieces.len() > had && written.keys().any(|place| matches!(place, Place::Cells(made) if self.pieces.contains_key(made)));
+            // What it compares is what a statement may be excused by.
+            let known_pairs = tested.len();
+            self.pairs(&mut tested, &numbers, &start, &backs, &compared, &differed);
+            let compares_more = tested.len() > known_pairs;
+            numbers.iter_mut().for_each(|number| number.against = against(&tested, &number.of));
             // A difference that the iteration computes is a number of the loop's from here on, by the numbers it is seen to be of.
             if grew {
                 named = Named::default();
@@ -2549,11 +3045,11 @@ impl Engine<'_> {
             }
             if grew {
                 self.put_back(noted);
-                if self.pieces.len() > had {
-                    reached = self.follow(&mut base, &around, at, &mut written)?;
+                if self.pieces.len() > had || self.lay(&mut base, &around, &written, &mut tried)? {
+                    reached = self.follow_laid(&mut base, &around, at, &mut written, &mut tried)?;
                 }
                 self.write_zeros(&mut base, &written);
-                numbers = self.numbers(&base, &written, &computed, &mut reached);
+                numbers = self.numbers(&base, &written, &computed, &tested, &mut reached);
                 // What an iteration taught stands, beside what is stated of the places it wrote for the first time.
                 let learned = std::mem::replace(&mut candidates, self.candidates(&base, &written, &numbers, &failed));
                 // An order that was as good as said by another statement may be the one to keep now.
@@ -2576,12 +3072,7 @@ impl Engine<'_> {
                     if !self.ends_throughout(&known, &start, &backs)? {
                         self.assumed.insert(unended(&what));
                     }
-                    let bound = self.unwind;
-                    let top = base.frames.last_mut().expect("a frame");
-                    let count = top.back_edges.entry(head).or_insert(bound);
-                    *count = bound.max(*count);
-                    *top.structures.entry(head).or_insert(0) += 1;
-                    *path = base;
+                    *path = self.one_more(base, head);
                     return Ok(Covered::GoesOn);
                 }
             }
@@ -2594,7 +3085,7 @@ impl Engine<'_> {
                 }
                 _ => true,
             });
-            let places = self.places(&named, &start);
+            let places = self.places(&named, &numbers, &start);
             candidates.retain(|candidate| candidate.form.place().is_none_or(|(one, two)| places.iter().any(|c| c.of == candidate.of && c.form.place() == Some((one, two)))));
             // A number that an iteration moves on by a constant is no flag, and has no bound but one that the code names.
             for (back, at) in &kept {
@@ -2668,13 +3159,21 @@ impl Engine<'_> {
                 weakened.extend(dropped.into_iter().filter(|candidate| {
                     let rounds = again.entry((candidate.of.clone(), candidate.form.clone())).or_insert(0);
                     *rounds += 1;
-                    *rounds <= MOST_AGAIN && (candidate.relates() || matches!(candidate.form, Form::Unchanged(_) | Form::Fits(_)))
+                    *rounds <= MOST_AGAIN && (candidate.relates() || matches!(candidate.form, Form::Unchanged(_) | Form::Since(..) | Form::Fits(_)))
                 }));
             }
             for candidate in weakened {
                 if !candidates.iter().any(|c| c.says(&candidate)) {
                     failed.remove(&(candidate.of.clone(), candidate.form.shape()));
                     candidates.push(candidate);
+                }
+            }
+            // What two numbers do up to where the code says that one of them ends is stated once it is seen what the code compares.
+            if compares_more && round < LEARNING_ROUNDS {
+                for candidate in self.related(&base, &here, &numbers, &failed) {
+                    if !told.contains(&(candidate.of.clone(), candidate.form.clone())) && !candidates.iter().any(|c| c.says(&candidate)) {
+                        candidates.push(candidate);
+                    }
                 }
             }
             // Where a buffer's piece begins is stated once it is seen what the code goes by.
@@ -2689,28 +3188,82 @@ impl Engine<'_> {
                     None => {}
                 }
             }
+            // A write goes on with a piece only where it is known what comes next in the text and where the piece ends. As long as
+            // something new is stated of that, the piece has another round. An array it is given up of holds what it held before.
+            let mut lost: Vec<u64> = self.lays.keys().copied().filter(|made| !candidates.iter().any(|c| c.of == Scalar::Laid(*made, Part::Count) && c.form == Form::Whole)).collect();
+            if !lost.is_empty() {
+                let new = candidates.iter().any(|c| !granted.iter().any(|granted| granted.says(c)));
+                lost.sort_unstable();
+                lost.retain(|made| {
+                    let whole = Candidate { of: Scalar::Laid(*made, Part::Count), form: Form::Whole, shown: true };
+                    let rounds = again.entry((whole.of.clone(), whole.form.clone())).or_insert(0);
+                    *rounds += 1;
+                    let kept = new && *rounds <= MOST_WHOLE;
+                    if kept {
+                        failed.remove(&(whole.of.clone(), whole.form.shape()));
+                        candidates.push(whole);
+                    }
+                    !kept
+                });
+                if !lost.is_empty() {
+                    self.put_back(noted);
+                    lost.iter().for_each(|made| self.give_up(&mut base, *made));
+                    reached = self.follow_laid(&mut base, &around, at, &mut written, &mut tried)?;
+                    self.write_zeros(&mut base, &written);
+                    numbers = self.numbers(&base, &written, &computed, &tested, &mut reached);
+                    candidates = self.candidates(&base, &written, &numbers, &failed);
+                    told.clear();
+                    continue;
+                }
+            }
             let settled = |candidates: &[Candidate]| candidates.len() == granted.len() && candidates.iter().zip(&granted).all(|(c, g)| c.says(g));
+            // What three numbers come to, and what the samples say of two that the code asks about, is stated once nothing else is broken.
+            // Much of it is wrong, and by then the search has the states that show it.
+            if self.any_length && self.previous.is_none() && !read_off && round < LEARNING_ROUNDS && settled(&candidates) {
+                read_off = true;
+                for (of, form) in self.of_three(&base, &here, &numbers).into_iter().chain(limits(&numbers)) {
+                    let candidate = Candidate { of, form, shown: false };
+                    if !failed.contains(&(candidate.of.clone(), candidate.form.shape())) && !candidates.iter().any(|c| c.says(&candidate)) {
+                        candidates.push(candidate);
+                    }
+                }
+            }
             if !settled(&candidates) {
                 self.put_back(noted);
                 continue;
             }
             // What an iteration keeps holds from here on if it holds now: of every input that takes the path.
             let mut broke = Vec::new();
-            let (told, asked): (Vec<Candidate>, Vec<Candidate>) = candidates.into_iter().partition(|c| borne_out.contains(&(c.of.clone(), c.form.clone())));
+            let (borne, asked): (Vec<Candidate>, Vec<Candidate>) = candidates.into_iter().partition(|c| borne_out.contains(&(c.of.clone(), c.form.clone())));
             let count = asked.len();
             candidates = self.shown(&base, &numbers, &failed, asked, &mut broke)?;
             let kept_all = candidates.len() == count;
-            candidates.extend(told.into_iter().map(|c| Candidate { shown: kept_all || c.shown, ..c }));
+            candidates.extend(borne.into_iter().map(|c| Candidate { shown: kept_all || c.shown, ..c }));
             if !kept_all {
                 self.put_back(noted);
                 if self.previous.is_none() && !broke.is_empty() && base.models.len() < 4 * MOST_MODELS {
                     base.models.extend(broke);
-                    reached = self.follow(&mut base, &around, at, &mut written)?;
+                    let laid = self.lays.len();
+                    reached = self.follow_laid(&mut base, &around, at, &mut written, &mut tried)?;
                     self.write_zeros(&mut base, &written);
-                    numbers = self.numbers(&base, &written, &computed, &mut reached);
+                    numbers = self.numbers(&base, &written, &computed, &tested, &mut reached);
+                    if self.lays.len() != laid {
+                        candidates = self.candidates(&base, &written, &numbers, &failed);
+                        told.clear();
+                        continue;
+                    }
                     candidates.retain(|candidate| has(&numbers, &candidate.of, &candidate.form).is_none_or(|has| !has.contains(&false)));
                 }
                 continue;
+            }
+            // Where no way leads back to the head the loop does not go round again, and nobody sees there what it writes: the state is the
+            // one it is in, and the path goes on through what is left of the loop. That it does come back is not ruled out where a
+            // question on its way gets no answer, and is looked at again only so often.
+            let looked_at = path.frames.last().and_then(|frame| frame.structures.get(&head)).map_or(0, |had| *had);
+            if backs.is_empty() && self.previous.is_none() && !written.is_empty() && looked_at < MOST_STRUCTURES {
+                self.put_back(noted);
+                *path = self.one_more(base, head);
+                return Ok(Covered::GoesOn);
             }
             if let Some(stopped) = stopped {
                 return stopped.gives_up();
@@ -2739,10 +3292,10 @@ impl Engine<'_> {
             }
             // What is said of two numbers, or of what they were, stands or falls with what else is known of the state, and the
             // next state may have it. What a loop computes breaks a bound to a constant from any of them.
-            failed.retain(|(of, form)| self.previous.is_some() && !matches!(form, Form::Either(..)) || !of.computed() && !form.names_another() && !matches!(form, Form::Unchanged(_) | Form::Fits(_)));
+            failed.retain(|(of, form)| self.previous.is_some() && !matches!(form, Form::Either(..)) || !of.computed() && !form.names_another() && !matches!(form, Form::Unchanged(_) | Form::Since(..) | Form::Fits(_) | Form::Whole));
             // One of a constant is named by any number that has it, and is another in the next state.
             computed.retain(|number| candidates.iter().any(|candidate| candidate.of == *number) && !number.parts().iter().any(|part| self.scalar(&base, &here, part).is_none_or(|bits| self.b.constant_value(&bits).is_some())));
-            self.known_loops.insert(known, Known { written: written.clone(), failed, computed, times: times + 1 });
+            self.known_loops.insert(known, Known { written: written.clone(), failed, computed, tested, times: times + 1 });
             if let (Some((state, numbers)), Some(previous)) = (&tie, self.previous.clone()) {
                 let terms = Terms::new(&previous, numbers);
                 let written: Option<Vec<_>> = written.iter().map(|(place, kind)| Some((terms.place_out(place)?, *kind))).collect();
@@ -2761,7 +3314,7 @@ impl Engine<'_> {
                 let mut going: Vec<Path> = returned.chain(ended).chain(left).collect();
                 let stands = other.is_some().then(|| {
                     let candidates = candidates.into_iter().filter(|candidate| self.holds(&start, &there, candidate).is_none_or(|lit| !implied.contains(&lit))).collect();
-                    Rc::new(Stands { start: start.clone(), written, candidates })
+                    Rc::new(Stands { start: start.clone(), written, candidates, lays: self.lays.clone() })
                 });
                 for state in &mut going {
                     state.probing = base.probing.clone();
@@ -2793,6 +3346,16 @@ impl Engine<'_> {
         unwound(format!("none was found in {MOST_ROUNDS} rounds"))
     }
 
+    /// The state `base` at a loop's head, for a path that goes through one more iteration of the loop. Should it come back, the loop is
+    /// looked at again.
+    fn one_more(&self, mut base: Path, head: u32) -> Path {
+        let (bound, top) = (self.unwind, base.frames.last_mut().expect("a frame"));
+        let count = top.back_edges.entry(head).or_insert(bound);
+        *count = bound.max(*count);
+        *top.structures.entry(head).or_insert(0) += 1;
+        base
+    }
+
     /// The statements among `candidates` that the others say together, whatever the numbers are, as literals of the state `start`
     /// that they were shown of. Each branch from there on is a question about all that its condition holds, and these are none it
     /// needs. What a statement says beside its truth (an index, how many cells an array has) keeps it.
@@ -2817,6 +3380,11 @@ impl Engine<'_> {
         // The ones that say the most by themselves are left to the end.
         let mut order: Vec<(usize, Lit)> = stated.into_iter().filter(|(_, lit)| !asked.contains(lit)).collect();
         order.sort_by_key(|(weight, _)| std::cmp::Reverse(*weight));
+        // Statements of numbers are what arithmetic is good at, and there are hundreds of them.
+        if self.b.keeps_numbers() {
+            let kept: Vec<Lit> = open.iter().copied().filter(|lit| asked.contains(lit)).collect();
+            return Ok(self.b.implied_by_numbers(&kept, &order.iter().rev().map(|(_, lit)| *lit).collect::<Vec<_>>()));
+        }
         let mut said: HashSet<Lit> = HashSet::new();
         for (_, lit) in order {
             if said.contains(&lit) {
@@ -2970,9 +3538,28 @@ impl Engine<'_> {
             return Ok(Failing::Nothing);
         }
         let mut assumptions = cond.to_vec();
+        // A statement of numbers is asked for by itself: that one of many fails is the hardest thing to ask of them ([`linear`]).
+        if self.b.keeps_numbers() {
+            let mut left = Vec::new();
+            for lit in open {
+                assumptions.push(-lit);
+                match self.by_numbers(&assumptions, linear::FIRST_STEPS)? {
+                    Some(true) => return Ok(Failing::By(self.b.snapshot())),
+                    Some(false) => {
+                        asked.held.insert(lit);
+                    }
+                    None => left.push(lit),
+                }
+                assumptions.pop();
+            }
+            open = left;
+            if open.is_empty() {
+                return Ok(Failing::Nothing);
+            }
+        }
         if self.witness_budget.is_some() || !asked.apart {
             assumptions.push(-self.b.all(&open));
-            let answer = if self.witness_budget.is_some() { Some(self.solve(&assumptions)?) } else { self.within(&assumptions, TOGETHER)? };
+            let answer = if self.witness_budget.is_some() { Some(self.solve(&assumptions)?) } else { self.by_solver(&assumptions, TOGETHER)? };
             match answer {
                 Some(true) => return Ok(Failing::By(self.b.snapshot())),
                 Some(false) => return Ok(Failing::Nothing),
@@ -2985,7 +3572,7 @@ impl Engine<'_> {
         let (parts, alone): (Vec<Lit>, Vec<Lit>) = open.iter().copied().partition(|lit| !asked.hard.contains(lit));
         for part in parts.chunks(PART) {
             assumptions.push(-self.b.all(part));
-            match self.within(&assumptions, TOGETHER)? {
+            match self.by_solver(&assumptions, TOGETHER)? {
                 Some(true) => return Ok(Failing::By(self.b.snapshot())),
                 Some(false) => asked.held.extend(part),
                 None => hard.extend(part),
@@ -3000,7 +3587,8 @@ impl Engine<'_> {
             for lit in open {
                 let work = if quick { PROBE_CONFLICTS } else { self.b.work().max(ALONE) };
                 assumptions.push(-lit);
-                match self.within(&assumptions, work)? {
+                let said = if quick { None } else { self.by_numbers(&assumptions, linear::MOST_STEPS)? };
+                match if said.is_none() { self.by_solver(&assumptions, work)? } else { said } {
                     Some(true) => return Ok(Failing::By(self.b.snapshot())),
                     Some(false) => {
                         asked.held.insert(lit);
