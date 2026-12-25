@@ -12,25 +12,25 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2026-12-25T02:26:25.112Z",
-  "duration_seconds": 152979,
+  "ended": "2026-12-25T02:27:52.066Z",
+  "duration_seconds": 153066,
   "stats": {
     "turns": 46,
-    "api_calls": 1070,
-    "tool_calls": 1449,
+    "api_calls": 1076,
+    "tool_calls": 1459,
     "tool_errors": 26,
     "compactions": 9,
     "peak_context_tokens": 567004,
     "usage": {
-      "input_tokens": 2226,
-      "output_tokens": 1686598,
-      "cache_read_input_tokens": 354704606,
-      "cache_creation_input_tokens": 5640491
+      "input_tokens": 2238,
+      "output_tokens": 1692471,
+      "cache_read_input_tokens": 356949969,
+      "cache_creation_input_tokens": 5656057
     }
   },
   "tools": {
-    "Bash": 1418,
-    "TaskStop": 10,
+    "Bash": 1427,
+    "TaskStop": 11,
     "ToolSearch": 7,
     "Write": 4,
     "ListAgents": 3,
@@ -175,24 +175,24 @@
     {
       "index": 9,
       "started": "2026-12-25T01:56:22.408Z",
-      "ended": "2026-12-25T02:26:25.112Z",
+      "ended": "2026-12-25T02:27:52.066Z",
       "turns": 4,
-      "api_calls": 48,
+      "api_calls": 54,
       "usage": {
-        "input_tokens": 100,
-        "output_tokens": 67332,
-        "cache_read_input_tokens": 12194968,
-        "cache_creation_input_tokens": 346503
+        "input_tokens": 112,
+        "output_tokens": 73205,
+        "cache_read_input_tokens": 14440331,
+        "cache_creation_input_tokens": 362069
       },
-      "peak_context_tokens": 368054
+      "peak_context_tokens": 383620
     }
   ],
   "log": {
-    "sha256": "780ace4c4ae95a1c46cdc0bdae589dc92ce0ee647cf1f9622a3083e401789a28",
-    "bytes": 12258891,
-    "lines": 11418,
+    "sha256": "ff0cd27b0906d7f83d17cec319b7ab25944c3b32d3e21a51e5f127017a76376b",
+    "bytes": 12317957,
+    "lines": 11484,
     "gzip_bytes": null,
-    "cutId": "5597157ac4af65384f8d5341cdbe53198d5facc109ccbc28a84d72a68a3db838",
+    "cutId": "aa23cbda4df11c303374ab9d877bfef131bcb46d654c1d6308c175074e8ac50c",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -781,6 +781,14 @@
       "summary": "Leave VF-133 to the user and keep a test off the real wait mark",
       "body": "VF-133 is open again. Its closing condition says that the pins of J09 and J10 pass. Three of the four do. J10's fix matches none of the four releases that its request names, which is a true answer and not a fault of the tool. Whether that is enough is the user's to say, so the entry holds the four results and the question.\n\nA quick test of setup.py wait wrote the real mark if it ran in the workspace of a setup at work, and the watcher could then have continued that setup too early. The test no longer marks anything. la-r found both and reproduced the second. The reproduction now keeps the mark.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "780ace4c4ae95a1c46cdc0bdae589dc92ce0ee647cf1f9622a3083e401789a28"
+    },
+    {
+      "change_id": "xvouqymtsoxowywkxmwpqsxwsqtpuvot",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the user's decision on test runs with a network",
+      "body": "On 2026-12-23 the user was asked whether a test run with the network on may count as evidence, and answered that it never does. The guides follow that decision. VF-140, and the messages of 117c5ba8c82d and 04c1c43b0104, wrongly said that the user hadn't decided. The entry now names the decision and its date. The user has asked to look at the question once more. Until then the decision stands.\n\nVF-140 stays open for one thing: a real setup with a case withheld as needs-network.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "ff0cd27b0906d7f83d17cec319b7ab25944c3b32d3e21a51e5f127017a76376b"
     }
   ],
   "logs": {
@@ -1393,6 +1401,15 @@
       "lines": 11418,
       "gzip_bytes": null,
       "cutId": "5597157ac4af65384f8d5341cdbe53198d5facc109ccbc28a84d72a68a3db838",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "ff0cd27b0906d7f83d17cec319b7ab25944c3b32d3e21a51e5f127017a76376b": {
+      "url": null,
+      "bytes": 12317957,
+      "lines": 11484,
+      "gzip_bytes": null,
+      "cutId": "aa23cbda4df11c303374ab9d877bfef131bcb46d654c1d6308c175074e8ac50c",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }
