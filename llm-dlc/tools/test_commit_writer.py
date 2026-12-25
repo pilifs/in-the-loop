@@ -202,6 +202,50 @@ class Deliveries(unittest.TestCase):
             self.assertIsNotNone(ledger.claim("transfer", now=3))
 
     @cost("tool")
+    def test_changed_copy_uses_a_fresh_folder_and_the_new_cursor(self):
+        with tempfile.TemporaryDirectory() as tmp, Ledger(Path(tmp) / "events.sqlite") as ledger:
+            ledger.advance(None, "one", {"kind": "CommitLanded", "id": "first"}, [])
+            folders = []
+
+            def concurrent(args, **kwargs):
+                dest = Path(args[-1])
+                self.assertFalse(any(dest.iterdir()))
+                self.assertFalse(any(path.exists() for path in folders))
+                folders.append(dest)
+                subprocess.check_call(args)
+                if len(folders) == 1:
+                    ledger.advance("one", "two", {"kind": "CommitLanded", "id": "second"}, [])
+                    ledger.db.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+                return SimpleNamespace(returncode=0)
+
+            with mock.patch.object(subprocess, "run", concurrent), mock.patch("time.sleep") as pause:
+                with snapshot(SimpleNamespace(directory=Path(tmp))) as reader:
+                    self.assertEqual(reader.cursor(), "two")
+            pause.assert_called_once()
+            self.assertEqual(len(set(folders)), 2)
+            self.assertFalse(any(path.exists() for path in folders))
+
+    def test_snapshot_bounds_retries_and_keeps_a_stable_copy_error(self):
+        with tempfile.TemporaryDirectory() as tmp, mock.patch("time.sleep") as pause:
+            source = SimpleNamespace(directory=Path(tmp))
+            file = source.directory / "events.sqlite"
+            file.touch()
+
+            def change(*args, **kwargs):
+                with file.open("ab") as out:
+                    out.write(b"x")
+                return SimpleNamespace(returncode=0)
+
+            with mock.patch.object(subprocess, "run", side_effect=change) as copying:
+                with self.assertRaisesRegex(commit_writer.WriterError, "ledger changed"), snapshot(source):
+                    self.fail("unstable ledger")
+                self.assertEqual((copying.call_count, pause.call_count), (3, 2))
+            with mock.patch.object(subprocess, "run", return_value=SimpleNamespace(returncode=1, stderr="failed")) as copying:
+                with self.assertRaisesRegex(commit_writer.WriterError, "could not copy"), snapshot(source):
+                    self.fail("copy failed")
+                copying.assert_called_once()
+
+    @cost("tool")
     def test_a_copy_of_the_ledger_leaves_it_in_use_here(self):
         """The live ledger was damaged on 21 and 22 December 2026: a copy dropped this process's locks, and the next
         process to close the ledger deleted the log that this one was still writing to."""

@@ -19,3 +19,7 @@ The [simulator](../../engine/tools/power_cut.py) ignores repeated stops, termina
 ## Explaining a late backup
 
 With a made-up local copy dated 27 December and an archive copy dated 25 December, the old warning always referred the reader to service diagnostics. Even when the privacy rule was in force it gave no explanation. [The warning](../../factory/services/backup.py) now keeps the age of the last verified copy visible and explains an intentional local restriction. Other reasons and local disk problems keep the original advice. [The test](../../factory/test_backup.py) covers a missing date and an unreadable policy too. No backup, transfer or disclosure policy changed.
+
+## A write during a ledger read
+
+With two invented events in a temporary SQLite ledger, appending the second during the first copy caused an immediate refusal. The source was stable by the time the caller received the error. [The reader](../../factory/landing/writer_ledger.py) now retries a changed copy twice, with 20 ms between attempts. Each attempt starts in an empty folder so an older write-ahead log cannot be reused. A stable copy error still fails immediately and three changing copies still give the original refusal.

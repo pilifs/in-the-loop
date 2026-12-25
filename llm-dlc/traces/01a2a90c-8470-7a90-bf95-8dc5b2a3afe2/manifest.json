@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T17:17:04.365Z",
-  "ended": "2026-12-25T22:02:38.411Z",
-  "duration_seconds": 103534,
+  "ended": "2026-12-25T22:04:47.511Z",
+  "duration_seconds": 103663,
   "stats": {
     "turns": 20,
-    "api_calls": 1111,
-    "tool_calls": 2417,
+    "api_calls": 1125,
+    "tool_calls": 2444,
     "tool_errors": 20,
     "compactions": 2,
     "peak_context_tokens": 548762,
     "usage": {
-      "input_tokens": 1221270,
-      "output_tokens": 363581,
-      "cache_read_input_tokens": 310315337,
+      "input_tokens": 1239483,
+      "output_tokens": 367740,
+      "cache_read_input_tokens": 314049262,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 1321,
-    "exec": 993,
+    "Bash": 1334,
+    "exec": 1007,
     "sleep": 62,
     "wait": 29,
     "send_message_to_user_async": 9,
@@ -69,24 +69,24 @@
     {
       "index": 2,
       "started": "2026-12-25T19:12:28.885Z",
-      "ended": "2026-12-25T22:02:38.411Z",
+      "ended": "2026-12-25T22:04:47.511Z",
       "turns": 2,
-      "api_calls": 150,
+      "api_calls": 164,
       "usage": {
-        "input_tokens": 251428,
-        "output_tokens": 52419,
-        "cache_read_input_tokens": 24367818,
+        "input_tokens": 269641,
+        "output_tokens": 56578,
+        "cache_read_input_tokens": 28101743,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 259583
+      "peak_context_tokens": 277643
     }
   ],
   "log": {
-    "sha256": "492f92a4dc34e2057ec96dbb6dc6d6c3b67cf8a29bf6e7fb4b67cb4be1f4b553",
-    "bytes": 10868523,
-    "lines": 9061,
+    "sha256": "4a185d148b06abb4def0627f8c6fb1364bba92dd26fe8c4704a1fcc960b4cc2b",
+    "bytes": 11032155,
+    "lines": 9178,
     "gzip_bytes": null,
-    "cutId": "907cdfbbfbe3f14bb1d808c28839256778fc623acb85bc28f9b65a7ca9bb1a10",
+    "cutId": "e62136618f4f0fa56918cc16bc9108993b8236fcd42a8ed02714c68bea50c26e",
     "generation": 1,
     "stream": "01a2a90c-8470-7a90-bf95-8dc5b2a3afe2"
   },
@@ -299,6 +299,14 @@
       "summary": "Explain when a late archive backup is intentionally local",
       "body": "Keep the verified archive date visible and use the existing privacy check only for overdue copies. Leave the operator diagnostics unchanged when the policy is unclear or the local backup is late. The synthetic date and policy checks passed with all 96 selected quick tests and 199 replays.",
       "log_sha256": "492f92a4dc34e2057ec96dbb6dc6d6c3b67cf8a29bf6e7fb4b67cb4be1f4b553"
+    },
+    {
+      "change_id": "zxunsqsylvsqqotvtzmsqposupmynwqz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Retry a changing command ledger in fresh scratch folders",
+      "body": "Allow three attempts with a short pause only on movement. Copy out of process each time to preserve SQLite locks and discard the entire private folder before retrying. A concurrent change that previously forced a refusal now yields the newer cursor. Continuous movement and stable copy failures still refuse. All 1,564 quick tests and 199 replays passed.",
+      "log_sha256": "4a185d148b06abb4def0627f8c6fb1364bba92dd26fe8c4704a1fcc960b4cc2b"
     }
   ],
   "logs": {
@@ -524,6 +532,15 @@
       "lines": 9061,
       "gzip_bytes": null,
       "cutId": "907cdfbbfbe3f14bb1d808c28839256778fc623acb85bc28f9b65a7ca9bb1a10",
+      "stream": "01a2a90c-8470-7a90-bf95-8dc5b2a3afe2",
+      "generation": 1
+    },
+    "4a185d148b06abb4def0627f8c6fb1364bba92dd26fe8c4704a1fcc960b4cc2b": {
+      "url": null,
+      "bytes": 11032155,
+      "lines": 9178,
+      "gzip_bytes": null,
+      "cutId": "e62136618f4f0fa56918cc16bc9108993b8236fcd42a8ed02714c68bea50c26e",
       "stream": "01a2a90c-8470-7a90-bf95-8dc5b2a3afe2",
       "generation": 1
     }
