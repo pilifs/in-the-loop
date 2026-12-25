@@ -2,6 +2,7 @@
 //! the complete renderer input, including pending or unavailable sources.
 //! Recheck the boundaries and current withdrawals without a live fallback.
 use super::{cache, git, links, live, sha256_hex, Assertion, Lookup, Oid, Path, Pins, Result, Value, RULES, SCHEMA};
+use crate::provenance::collaboration::display;
 use itl_local::work::Shared;
 use std::io::Write;
 
@@ -46,7 +47,7 @@ fn check(root: &Path, report: &Value, pins: Pins, commit: &Oid) -> Result<()> {
     Ok(())
 }
 
-fn replay(root: &Path, revision: &str, path: &str, tools: bool) -> Result<i32> {
+fn replay(root: &Path, revision: &str, path: &str, tools: bool, text: bool) -> Result<i32> {
     let commit = Oid::try_from(revision.to_owned())?;
     let bytes = crate::capture::read_bounded(Path::new(path), MAX)?;
     let mut report: Value = serde_json::from_slice(&bytes)?;
@@ -57,7 +58,7 @@ fn replay(root: &Path, revision: &str, path: &str, tools: bool) -> Result<i32> {
     let canonical = serde_json::to_vec(&report)?;
     if seal != sha256_hex(&canonical) { return Err("saved report differs from its digest".into()); }
     let pins: Pins = serde_json::from_value(report["snapshot"].clone())?;
-    if pins.rules != RULES || pins.repository != cache::repository(root)? { return Err("different repository or rules".into()); }
+    if !(pins.rules == RULES || pins.rules == 1 && !text) || pins.repository != cache::repository(root)? { return Err("different repository or rules".into()); }
     // Resolve no source from an unattested snapshot. In particular, only
     // registered stream IDs can select paths under this repository.
     if !cache::attest(root, &canonical, false)? {
@@ -69,25 +70,30 @@ fn replay(root: &Path, revision: &str, path: &str, tools: bool) -> Result<i32> {
         return Ok(3);
     }
     report["digest"] = seal;
-    writeln!(crate::inference::stdout(), "{report}")?;
+    if text { display::print(&report, &mut crate::inference::stdout())?; }
+    else { writeln!(crate::inference::stdout(), "{report}")?; }
     Ok(0)
 }
 
 pub(crate) fn run(args: &[&str]) -> Result<i32> {
     let (mut rev, mut tools, mut json, mut saved) = (None, false, false, None);
+    let mut text = false;
     let mut args = args.iter().copied();
     while let Some(arg) = args.next() {
         match arg {
             "--json=v2" if !json => json = true,
+            "--collaboration" if !text => text = true,
             "--tools" if !tools => tools = true,
             "--as-of" if saved.is_none() => saved = Some(args.next().ok_or("missing saved report")?),
             word if !word.starts_with('-') && rev.is_none() => rev = Some(word),
             _ => return Err("expected why [REV] --json=v2 [--tools] or why FULL_OID --as-of REPORT".into()),
         }
     }
+    if text && (tools || json) { return Err("choose --collaboration or --json=v2 [--tools]".into()); }
     let root = git::root(&std::env::current_dir()?)?;
-    if let Some(path) = saved { return replay(&root, rev.ok_or("replay requires a full commit ID")?, path, tools); }
+    if let Some(path) = saved { return replay(&root, rev.ok_or("replay requires a full commit ID")?, path, tools, text); }
     let mut report = live(&root, rev.unwrap_or("HEAD"), tools)?;
+    if text { display::print(&report, &mut crate::inference::stdout())?; return Ok(0); }
     let canonical = serde_json::to_vec(&report)?;
     report["digest"] = sha256_hex(&canonical).into();
     let text = serde_json::to_vec(&report)?;

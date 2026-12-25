@@ -81,6 +81,10 @@ Use discretion. Choose `adopt`, `adapt`, `already-handled`, `stale`, `duplicate`
 
 Use `pairs status working PHASE --rev FULL_SHA` at a checkpoint. Record testing, waiting, blocked or incomplete work using the corresponding state. The reviewer uses `pairs status reviewed PHASE --base BASE --rev FULL_SHA --report FILE`. The worker uses the same form with `handoff`. Keep reports short with links to evidence. Include dispositions, limits and the final series check. Review the uncovered delta after a later change.
 
+For a historical range, [`itl why REV --collaboration`](../engine/cli/README.md#see-who-reviewed-a-change)
+shows which exact revisions had a reviewer report and what changed afterwards. It reads the shared journal
+without releasing advice. A completed report stays tied to its original Git objects across a line move.
+
 Use the [advisor's readiness checks](../.claude/skills/pairs/desk.md#overview-on-demand). See `python3 factory change preview REV` and `python3 factory change show REV` for the current integration evidence. An ITL handoff alone cannot prove readiness. Only the existing authorized watcher handles the landing.
 
 ## What survives a retry

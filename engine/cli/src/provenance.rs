@@ -1,5 +1,6 @@
 //! A bounded live view of the writer's private chain. No message search, projector,
 //! wall clock, mutable checkout state or shared-journal cursor participates.
+mod collaboration;
 mod index;
 mod integration;
 pub(crate) mod links;

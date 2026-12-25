@@ -158,9 +158,14 @@ fn indexed(root: &Path, head: &str, wanted: &HashSet<&str>, windows: bool) -> Re
 
 pub(super) fn read(root: &Path, wanted: &HashSet<&str>, windows: bool) -> Result<(Vec<Message>, bool)> {
     let Some(head) = git::landing_head(root)? else { return Ok((vec![], false)); };
-    if let Ok(records) = indexed(root, &head, wanted, windows) { return Ok(records); }
+    at(root, &head, wanted, windows)
+}
+
+/// Reuse the report's original pin when a new source names a contributing commit.
+pub(super) fn at(root: &Path, head: &str, wanted: &HashSet<&str>, windows: bool) -> Result<(Vec<Message>, bool)> {
+    if let Ok(records) = indexed(root, head, wanted, windows) { return Ok(records); }
     // A busy or unavailable cache still permits a bounded, direct view.
     // Never advance the pin or fall back to a stale checkpoint here.
-    let (records, older) = git::landing_suffix(root, &head, None)?;
+    let (records, older) = git::landing_suffix(root, head, None)?;
     Ok((records, older.is_some()))
 }

@@ -1797,3 +1797,143 @@ facts = { submission = "name", attempt = "name", request = "git", candidate = "g
         }
     }
 }
+
+#[path = "agents/collaboration.rs"]
+mod collaboration;
+
+#[test]
+fn a_later_review_closes_only_the_added_range_and_the_earlier_answer_stays_pinned() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    use collaboration::*;
+    let m = machine();
+    let p = Pair::new(&m);
+    let mut prepare = writer(&m, &p.repo);
+    let caller = json!({"version":1,"client":"codex","basis":"unavailable","gap":"unavailable"});
+    let (first, _) = prepare(1, WORKER, &caller, &p.base);
+    p.status(WORKER, "handoff", "one", &p.base, &first);
+    let check = p.status(REVIEWER, "reviewed", "one", &p.base, &first);
+    let (fix, _) = prepare(2, REVIEWER, &caller, &first);
+    let (last, _) = prepare(3, WORKER, &caller, &fix);
+    p.status(WORKER, "handoff", "two", &first, &last);
+    p.decision("change", &fix, &fix, "adopt", true);
+    p.decision("other", &fix, &last, "decline", true);
+    p.decision("later", &fix, &last, "adapt", true);
+    let held = p.decision("private-held", &last, &last, "adopt", false);
+    let raw = m.read(&p.repo, &["why",&last,"--json=v2"]);
+    let before: Value = serde_json::from_str(&raw).unwrap();
+    assert!(!raw.contains(&held) && !raw.contains("private-"));
+    assert_eq!(before["coverage"]["review"], "not on record");
+    assert_eq!(before["reviews"][0]["event"], check);
+    assert_eq!(before["changes"][0]["uncovered"], json!([fix,last]));
+    assert_eq!(before["advice"][0]["decision"], "adopt");
+    assert_eq!(before["advice"][1]["decision"], "decline");
+    assert_eq!(before["corrections"][0]["earlier"], fix);
+    assert_eq!(before["corrections"][0]["commit"], last);
+    assert_eq!(before["corrections"][0]["seat"], "Maker");
+    assert_eq!(before["contributions"][1]["kind"], "accepted-fix");
+    assert_eq!(before["contributions"][1]["seat"], "Checker");
+    let text = p.text(&last);
+    assert!(text.contains("Uncovered") && text.contains("accepted fix") && text.contains("decline"), "{text}");
+    let path = m.path("prior.json");
+    fs::write(&path, &raw).unwrap();
+    let later = p.status(REVIEWER, "reviewed", "two", &first, &last);
+    let now = p.why(&last);
+    assert_eq!(now["reviews"][1]["event"], later);
+    assert_eq!(now["reviews"][1]["base"], first);
+    assert_eq!(now["changes"][0]["uncovered"], json!([]));
+    assert_eq!(now["changes"][0]["later_reviews"], json!([later]));
+    assert_eq!(p.why(&fix)["coverage"]["review"], "in reviewed range");
+    let early = p.why(&first);
+    assert_eq!(early["followups"][0]["commit"], fix);
+    assert_eq!(early["followups"][1]["commit"], last);
+    assert_eq!(m.read(&p.repo, &["why",&last,"--as-of",path.to_str().unwrap()]),raw);
+    assert_eq!(m.read(&p.repo, &["why",&last,"--collaboration","--as-of",path.to_str().unwrap()]),text);
+    assert!(m.json(&p.repo, &["why",&last,"--json"]).get("reviews").is_none());
+}
+
+#[test]
+fn a_rewrite_needs_its_own_range_and_the_reviewers_own_report() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    use collaboration::*;
+    let m = machine();
+    let p = Pair::new(&m);
+    let old = p.commit(&[&p.base], "first version");
+    let new = p.commit(&[&p.base], "same patch");
+    p.status(WORKER,"handoff","one",&p.base,&old);
+    p.status(REVIEWER,"reviewed","one",&p.base,&old);
+    p.status(WORKER,"handoff","one",&p.base,&new);
+    let answer = p.why(&new);
+    assert_eq!(answer["coverage"]["review"], "not on record");
+    assert_eq!(answer["reviews"], json!([]));
+    assert_eq!(answer["review_history"][0]["head"], old);
+    assert!(!p.text(&new).contains("this head"));
+    assert_eq!(p.why(&p.base)["coverage"]["review"],"not on record");
+    p.status(REVIEWER,"blocked","one",&p.base,&new);
+    p.status(WORKER,"reviewed","bad-role",&p.base,&new);
+    p.status(REVIEWER,"reviewed","wrong-base",&old,&new);
+    p.emit(WORKER, "PairHandoff", &"a".repeat(32), &[&p.reviewer], json!({"state":"reviewed","phase":"other",
+        "member":p.reviewer,"base":p.base,"revision":new,"report":{"in":"pairs","id":"e".repeat(64)},"digest":"e".repeat(64)}));
+    p.emit(REVIEWER, "PairHandoff", &"b".repeat(32), &[&p.reviewer], json!({"state":"reviewed","phase":"one",
+        "member":p.reviewer,"base":p.base,"revision":new,"report":{"in":"pairs","id":"c".repeat(64)},"digest":"d".repeat(64)}));
+    let incomplete = p.why(&new);
+    assert_eq!(incomplete["reviews"], json!([]));
+    assert_eq!(incomplete["coverage"]["review"], "unverified");
+    assert_eq!(incomplete["review_activity"][0]["state"], "blocked");
+    p.status(REVIEWER,"reviewed","one",&p.base,&new);
+    assert_eq!(p.why(&new)["reviews"].as_array().unwrap().len(),1);
+}
+
+#[test]
+fn a_reviewed_incoming_change_does_not_certify_a_recorded_merge_resolution() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    use collaboration::*;
+    let m = machine();
+    let p = Pair::new(&m);
+    let incoming = p.commit(&[&p.base], "worker");
+    let line = p.commit(&[&p.base], "integration line");
+    let resolution = p.commit(&[&line,&incoming], "resolution");
+    let other = p.commit(&[&line], "line moved again");
+    let merged = p.commit(&[&other,&resolution], "generated");
+    p.status(WORKER,"handoff","work",&p.base,&incoming);
+    p.status(REVIEWER,"reviewed","work",&p.base,&incoming);
+    let start = p.commit(&[], &json!({"schema":"itl-landing-record/v1","version":1,"kind":"LandingRecordStarted",
+        "actor":{"kind":"unknown"},"inputs":[],"data":{"landing":p.base,"line":p.base}}).to_string());
+    let requested = p.commit(&[&start], &json!({"schema":"itl-landing-record/v1","version":1,"kind":"LandingRequested",
+        "actor":{"kind":"unknown"},"inputs":[],"data":{"submission":"merge","attempt":"one","candidate":merged,
+        "before":other,"request":p.base},"integration":{"version":1,"incoming":incoming,"resolutions":[resolution],
+        "generated":true,"candidate":merged}}).to_string());
+    m.git(&p.repo, &["update-ref","refs/itl/writer/v1/record",&requested]);
+    let result = p.why(&merged);
+    assert_eq!(result["coverage"]["review"],"not on record");
+    assert_eq!(result["reviews"][0]["head"],incoming);
+    assert_eq!(result["changes"],json!([]));
+    assert_eq!(result["merges"].as_array().unwrap().len(),2);
+    assert!(result["merges"].as_array().unwrap().iter().all(|m| m["review"] == "not on record"));
+    assert!(p.text(&merged).contains("recorded merge resolution"));
+    p.status(REVIEWER,"reviewed","resolve",&line,&resolution);
+    let result = p.why(&merged);
+    assert_eq!(result["coverage"]["review"],"not on record");
+    let covered = result["merges"].as_array().unwrap().iter().find(|r| r["commit"] == resolution).unwrap();
+    assert_eq!(covered["review"],"reviewed");
+    assert_eq!(p.why(&line)["reviews"],json!([]));
+}
+
+#[test]
+fn a_sibling_is_not_a_followup_and_a_late_narrow_review_keeps_the_wider_one() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    use collaboration::*;
+    let m = machine();
+    let p = Pair::new(&m);
+    let left = p.commit(&[&p.base],"left");
+    let right = p.commit(&[&p.base],"right");
+    let merge = p.commit(&[&left,&right],"combined");
+    p.status(WORKER,"handoff","both",&p.base,&merge);
+    p.status(REVIEWER,"reviewed","both",&p.base,&merge);
+    p.status(REVIEWER,"reviewed","left",&p.base,&left);
+    let result = p.why(&left);
+    assert_eq!(result["followups"].as_array().unwrap().len(), 1);
+    assert_eq!(result["followups"][0]["commit"],merge);
+    assert_eq!(result["changes"][0]["uncovered"],json!([]));
+    assert_eq!(p.why(&merge)["changes"][0]["uncovered"],json!([]));
+    assert_eq!(p.why(&right)["coverage"]["review"],"in reviewed range");
+}

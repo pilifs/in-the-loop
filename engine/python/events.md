@@ -121,7 +121,10 @@ the reaction lookup as well. Both methods accept `at=revision`.
 with recorded tool starts. Save it as JSON outside the checkout. Use
 `Events().provenance(report["commit"], as_of=path)` to check and replay it from the same repository.
 The report has separate source positions, including shared work and writer records.
-A later withdrawal can prevent replay. The client never runs a handler for either read.
+Read `report["coverage"]["review"]` alongside `report["reviews"]`. The
+[collaboration fields](../cli/README.md#see-who-reviewed-a-change) include later reviews, uncovered
+work, delivered decisions and the evidence behind each preparation. A later withdrawal can prevent replay.
+The client never runs a handler for either read.
 
 ## Follow mixed event inputs
 

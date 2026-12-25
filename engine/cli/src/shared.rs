@@ -107,7 +107,7 @@ pub(crate) struct Snapshot {
     pub more: usize,
 }
 
-pub(crate) fn snapshot(commit: &Oid) -> Result<Option<Snapshot>> {
+pub(crate) fn snapshot<T>(commit: &Oid, extra: impl FnOnce(&Present, &work::View, &str) -> T) -> Result<Option<(Snapshot, T)>> {
     let shared = match Shared::find(false) {
         Shared::Here(shared) => shared,
         Shared::Absent => return Ok(None),
@@ -115,7 +115,8 @@ pub(crate) fn snapshot(commit: &Oid) -> Result<Option<Snapshot>> {
     };
     let (answer, _) = shared.read(|draft, view| {
         let Told { events, more, .. } = story(draft, &commit.to_string())?;
-        Ok(Snapshot { id: shared.id().to_owned(), head: view.head().to_owned(), count: view.count(), end: view.end(), events, more })
+        let snapshot = Snapshot { id: shared.id().to_owned(), head: view.head().to_owned(), count: view.count(), end: view.end(), events, more };
+        Ok((snapshot, extra(draft, view, shared.id())))
     }).map_err(|error| Trouble::from(error.fault))?;
     Ok(Some(answer))
 }

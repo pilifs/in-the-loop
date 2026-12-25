@@ -1,6 +1,6 @@
 //! Join independently pinned sources. A queue observation is provisional.
 //! Only the verified journal can turn that observation into a recorded call.
-use super::{links::{self, Assertion}, read, Link, Report};
+use super::{collaboration, links::{self, Assertion}, read, Link, Report};
 use crate::{events::origin, shared::{self, Snapshot}, Result};
 use itl_adapters::git;
 use itl_engine::journal::{sha256_hex, Head};
@@ -15,7 +15,7 @@ mod replay;
 pub(crate) use replay::run;
 
 const SCHEMA: &str = "itl-provenance/v2";
-const RULES: u32 = 1;
+const RULES: u32 = 2;
 
 #[derive(Serialize, Deserialize)]
 struct SharedPin { id: String, head: Head, end: u64 }
@@ -186,10 +186,20 @@ fn live(root: &Path, rev: &str, tools: bool) -> Result<Value> {
         found.behind("writer", "descriptor", "unavailable");
         None
     });
-    let shared = shared::snapshot(&commit).unwrap_or_else(|_| {
-        found.behind("shared", "", "unavailable");
-        None
-    });
+    let mut collaboration = collaboration::Evidence::unavailable();
+    let shared = match shared::snapshot(&commit, |draft, view, journal|
+            collaboration::read(root, &commit, writer.as_ref(), draft, view, journal)) {
+        Ok(Some((shared, extra))) => {
+            match extra {
+                Ok(facts) => collaboration = facts,
+                Err(_) => found.behind("review", "", "pair-evidence-unavailable"),
+            }
+            Some(shared)
+        }
+        Ok(None) => None,
+        Err(_) => { found.behind("shared", "", "unavailable"); None }
+    };
+    for &reason in &collaboration.gaps { found.gap("review", "", reason); }
     let dir = cache::directory(root, true)?;
     let streams = discover(root).unwrap_or_else(|_| {
         found.behind("registry", "", "discovery-incomplete");
@@ -202,9 +212,10 @@ fn live(root: &Path, rev: &str, tools: bool) -> Result<Value> {
         sources: BTreeMap::new(),
     };
     let shared = shared.unwrap_or_default();
-    let mut known = !shared.events.is_empty() || shared.more > 0;
-    let targets: BTreeMap<_, _> = shared.events.iter().filter_map(caller).map(|(client, session, call)|
+    let mut known = collaboration.known || !shared.events.is_empty() || shared.more > 0;
+    let mut targets: BTreeMap<_, _> = shared.events.iter().filter_map(caller).map(|(client, session, call)|
         ((session, call), client.to_owned())).collect();
+    targets.append(&mut collaboration.calls);
     // Look in the queues first. A concurrent flush can appear here and in
     // the durable prefix below. Its qualified start replaces this hint.
     let pending = shared::pending_in(root, &shared.events, &streams);
@@ -261,14 +272,16 @@ fn live(root: &Path, rev: &str, tools: bool) -> Result<Value> {
     let git = writer.as_ref().map(|r| json!({"tree":r.tree, "parents":r.parents}));
     let origins = writer.map_or_else(Vec::new, |r| r.origins);
     let gaps = found.gaps.into_iter().map(|(scope, id, reason)| json!({"scope":scope,"id":id,"reason":reason})).collect::<Vec<_>>();
-    Ok(json!({
+    let mut report = json!({
         "schema":SCHEMA, "commit":commit, "git":git, "snapshot":pins,
         "origins":origins, "assertions":found.assertions, "calls":calls, "landings":landings,
-        "other_mentions":shared.more, "contributions":[], "reviews":[], "tools":tools,
-        "coverage":{"freshness":if found.incomplete {"incomplete"} else {"current"},
+        "other_mentions":shared.more, "tools":tools,
+        "coverage":{"review":collaboration.status, "freshness":if found.incomplete {"incomplete"} else {"current"},
                     "capture":if gaps.is_empty() {"complete"} else {"partial"}},
         "gaps":gaps
-    }))
+    });
+    report.as_object_mut().unwrap().append(serde_json::to_value(collaboration)?.as_object_mut().unwrap());
+    Ok(report)
 }
 
 fn covered(root: &Path, pins: &Pins, journal: &str, head: &str) -> bool {
