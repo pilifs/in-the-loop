@@ -207,7 +207,7 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 ### VF-140: setup agents work around tests that need the network, where stopping early and asking would be simpler
 
 - **Importance**: 3
-- **Status**: open. For the owner of the setup instructions ([`/run-setup`](../.claude/skills/run-setup/SKILL.md), the watcher's [`setup.md`](../.claude/skills/orchestrate-run/setup.md)). The user asked for it to be recorded (2026-12-22). No instruction has been changed yet.
+- **Status**: open. For the owner of the setup instructions ([`/run-setup`](../.claude/skills/run-setup/SKILL.md), the watcher's [`setup.md`](../.claude/skills/orchestrate-run/setup.md)). The user asked for it to be recorded (2026-12-22). What it asked for is built (`1163e09b491d`, 2026-12-23). Left are the user's decision below and one real case.
 - **Raised**: 2026-12-22 on `claude-vm` by the watcher (session `6c5c7798…`), from the early setup of `boot-v01-v10-organic` (run `prep-boot-v01-v10-organic-7e07bfde013f`, Claude Opus 5.6).
 - **The user's point**: when network access would probably solve the problem, an agent should not spend much on getting round it. A person or the watcher can supply the access later, before the brief runs, or requeue the case.
 - **Found**:
@@ -217,35 +217,15 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
   - **U16 and U18 cost more.** Their tests download libraries while they run. The setup went through a withheld task, a replacement task and a pin correction, and ended with jars alone ([VF-135](#vf-135-tests-that-download-their-own-dependencies-at-run-time-cannot-be-made-ready-so-their-cases-fall-back-to-jars-alone)).
   - **The instructions do not single this out.** `/run-setup` allows two retries on any stuck case, whatever the cause. It has no outcome for "this needs the network while the test runs", and names nobody to ask for it.
   - **The cause is hard to see.** V03's receipt and collected log say only "There were failing tests". They name neither the test nor the DNS error, so each agent has to dig for it.
-- **Needs**: a short rule in both pages, and a clearer receipt.
-  1. If a test fails for want of the network, at both revisions, the agent makes at most one cheap fallback, such as naming the tests that run offline or asking for the jars alone. It then records "needs network", with the test and the host, and goes on with the other cases.
-  2. The watcher puts such cases to the user before the brief starts. The choices are a run with the network on, the fallback as it stands, or a requeue.
-  3. A failed resolution names the failing tests and their root exception in its receipt.
+- **Built**:
+  1. The setup step itself sets a test aside if it lacks a network at both revisions and the landing didn't change it. The agent no longer names tests by hand. If the landing changed the test, the case is withheld as `needs-network`, and [`/run-setup`](../.claude/skills/run-setup/SKILL.md) has the agent record it as waiting for the user.
+  2. The watcher puts such a case to the user, with the test and what it lacks ([`setup.md`](../.claude/skills/orchestrate-run/setup.md)).
+  3. A withheld receipt names the failed tests and the last exception of each.
+- **Seen in a real setup**: V03 ran again on 2026-12-24 (receipt `268fd9819b3a`). `protocolCanBeConfigured()` was set aside, the other 58 test runs passed, and it took one resolution and no way round. The receipt says that the test "needs a network". It doesn't name the host.
+- **Not seen yet**: a case withheld as `needs-network`. No receipt had that outcome on 2026-12-25.
 - **To decide (the user)**: whether a test run with the network on may count as evidence. VF-135 records the principle that tests run only on what setup prepared, and none of its options allows the network during a test. Such a run could be kept as a labelled check beside the offline evidence. Whether the network would have made V03's test pass has not been tried.
-- **Closes when**: the rule is in both pages, and a later setup that meets such a test stops after one fallback, reports "needs network" and leaves the choice to the user.
-
-### VF-135: tests that download their own dependencies at run time cannot be made ready, so their cases fall back to jars alone
-
-- **Importance**: 3
-- **Status**: open. For a product brief: setup should provide every dependency a test needs before the test runs. The user's principle (2026-12-21): tests have no side effects, and their dependencies are set up in advance.
-- **Raised**: 2026-12-21 by the watcher (session `6c5c7798…`), from the early setup of `boot-u16-u20-logging` (run `prep-boot-u16-u20-logging-3ac20591b10b`, Claude Opus 5.5).
-  - Resolutions `20261215-175019-resolve-d5a1e525ea6e-u16-build-the-jars` and `20261215-175019-resolve-46a2faa50008-u18-build-the-jars` were withheld at the consumer stage.
-  - The later resolutions `20261221-081243-resolve-16d87705f484-u16-build-the-jars` and `…-87fcedc0570d-u18-build-the-jars` were for `jars-offline` at level `builds`. They stopped before the build because the request hashed the files as written. Commit `6dc79e9d` corrected both pins to hash sorted JSON. Neither task retried the landed tests.
-- **Found**:
-  - **What the tests do.** The landed `Log4J2LoggingSystemTests` of U16 (spring-boot #50779) and U18 (#52434) carry `@ConfigureClasspathToPreferLog4j2`, a `@ClassPathOverrides` of `log4j-core` and `log4j-slf4j-impl` 2.24.3. U16's `LogbackLoggingSystemTests` has two `jbossLogging*` tests with `@ClassPathOverrides` too.
-  - **Why setup cannot serve them.** Spring Boot's `ModifiedClassPathClassLoader` resolves those artifacts inside the test JVM, from `~/.m2/repository` and then Maven Central directly. It never asks the build's repository door, so the fetch run cannot see the request and the bundle never holds the artifacts.
-    - Offline, all 112 such test results failed with `UnknownHostException`, already in the fetch run.
-    - `skipTests` drops only whole classes, so a retry fails the same way.
-  - **What the cases got instead.** Setup gave U16 and U18 a second task, `jars-offline`, at level `builds` (receipts `13cf9ce955c3`, `5163561cbb35`): the jars of both pins and the runtime closure of `core/spring-boot`, with no landed test run.
-  - **The watcher's acknowledgment.** Under the user's delegation, the watcher acknowledged both withheld landed-tests jobs for handoff only (`brief_queue.py preparation --acknowledge-withheld`, 2026-12-21). The domain agent must not count any U16 or U18 landed test as seen to run. The blocked jobs stay visible.
-  - **Same class as S19.** S19 of the setup-as-a-tool batch also needed the network while its test ran (`llm-dlc/loops/in-the-loop-setup-as-a-tool-brief-results.md`, *The whole batch*). [VF-076](#vf-076-a-domain-run-meets-offline-gaps-the-setup-never-resolved-and-only-a-job-that-fails-finds-each-one) covers the neighbouring problem: dependencies a domain run reaches that setup never resolved.
-- **Needs**: a way for setup to provide test-time dependencies, so the test runs with no network and no side effects. Options to explore:
-  1. **Static discovery.** Read `@ClassPathOverrides` (and similar annotations, such as Testcontainers image names) from the landed test sources at the pin. Add the coordinates to the readiness request, so the fetch run resolves them through the door. The offline run then serves them from a `~/.m2/repository` seeded from the bundle, which `ModifiedClassPathClassLoader` reads first.
-  2. **Route the test JVM's traffic through the door during the fetch run.** Use a proxy or a host override for `repo.maven.apache.org`, or the resolver's own settings, so the door sees and records what the test asks for and the bundle holds it.
-  3. **A container per test step** (Testcontainers or a network namespace). Its only egress is a recording cache or the door. A test's network use is then prepared in advance, recorded and replayable rather than refused, and anything that is not a dependency (S19's server) is reported as a side effect.
-  - All three keep the rule that a test run reads only what setup prepared. None allows the network while the test runs.
-- **Tracked in**: the setup record `llm-dlc/loops/boot-u16-u20-logging-setup.md` (J3, J4, J6, J8, on the setup's private line until Boot's turn lands it).
-- **Closes when**: U16's and U18's landed tests reach `tests-run` offline from prepared inputs, or a product change makes such tests ready by one of the options above and a rerun of their tasks shows it.
+  - Since 2026-12-23 both [`jobs/README.md`](../jobs/README.md#tests-that-need-a-network) and `setup.md` say that such a run is never evidence. That was taken from VF-135's principle. The user hasn't decided it, and another decision would change both.
+- **Closes when**: the user has decided, and a later setup whose landing changed such a test stops, reports `needs-network` and leaves the choice to the user.
 
 ### VF-134: seven of proof-backlog-stages-2-3's eight pilot project reviews fail staging and land unstaged
 
@@ -844,6 +824,38 @@ Streams that remember a failure and rethrow the same instance make the first cas
   through `run()`; then resubmit 147 and 148 unchanged. VF-002 stays open.
 
 ## Decided and closed
+
+### VF-135: tests that download their own dependencies at run time cannot be made ready, so their cases fall back to jars alone
+
+- **Importance**: 3
+- **Status**: closed 2026-12-25. U16 and U18 ran all their landed tests with no network, from what setup had prepared:
+
+  | Case | Tests run | Receipt | Resolution | Job |
+  |---|---|---|---|---|
+  | U16 | 281, none failed or set aside | `d23e379a2975` | `20261224-223019-resolve-d23e379a2975-u16-build-the-jars` | `20261223-233000-setup-three-builds-t-u16-landed-tests-7ac68282` |
+  | U18 | 112, none failed or set aside | `ef4ed2115b09` | `20261224-232058-resolve-ef4ed2115b09-u18-build-the-jars` | `20261223-233000-setup-three-builds-t-u18-landed-tests-d95a3f47` |
+
+  - It is option 2 below, built as `1163e09b491d`: the repository door also answers a test's own JVM, under the repositories' names ([tests that need a network](../jobs/README.md#tests-that-need-a-network)). The [setup record](setups/setup-three-builds-trial/setup-record.md) holds both cases.
+  - A test that needs something other than a repository, such as a DNS server, is [VF-140](#vf-140-setup-agents-work-around-tests-that-need-the-network-where-stopping-early-and-asking-would-be-simpler)'s.
+- **The user's principle** (2026-12-21): tests have no side effects, and their dependencies are set up in advance.
+- **Raised**: 2026-12-21 by the watcher (session `6c5c7798…`), from the early setup of `boot-u16-u20-logging` (run `prep-boot-u16-u20-logging-3ac20591b10b`, Claude Opus 5.5).
+  - Resolutions `20261215-175019-resolve-d5a1e525ea6e-u16-build-the-jars` and `20261215-175019-resolve-46a2faa50008-u18-build-the-jars` were withheld at the consumer stage.
+  - The later resolutions `20261221-081243-resolve-16d87705f484-u16-build-the-jars` and `…-87fcedc0570d-u18-build-the-jars` were for `jars-offline` at level `builds`. They stopped before the build because the request hashed the files as written. Commit `6dc79e9d` corrected both pins to hash sorted JSON. Neither task retried the landed tests.
+- **Found**:
+  - **What the tests do.** The landed `Log4J2LoggingSystemTests` of U16 (spring-boot #50779) and U18 (#52434) carry `@ConfigureClasspathToPreferLog4j2`, a `@ClassPathOverrides` of `log4j-core` and `log4j-slf4j-impl` 2.24.3. U16's `LogbackLoggingSystemTests` has two `jbossLogging*` tests with `@ClassPathOverrides` too.
+  - **Why setup cannot serve them.** Spring Boot's `ModifiedClassPathClassLoader` resolves those artifacts inside the test JVM, from `~/.m2/repository` and then Maven Central directly. It never asks the build's repository door, so the fetch run cannot see the request and the bundle never holds the artifacts.
+    - Offline, all 112 such test results failed with `UnknownHostException`, already in the fetch run.
+    - `skipTests` drops only whole classes, so a retry fails the same way.
+  - **What the cases got instead.** Setup gave U16 and U18 a second task, `jars-offline`, at level `builds` (receipts `13cf9ce955c3`, `5163561cbb35`): the jars of both pins and the runtime closure of `core/spring-boot`, with no landed test run.
+  - **The watcher's acknowledgment.** Under the user's delegation, the watcher acknowledged both withheld landed-tests jobs for handoff only (`brief_queue.py preparation --acknowledge-withheld`, 2026-12-21). The domain agent must not count any U16 or U18 landed test as seen to run. The blocked jobs stay visible.
+  - **Same class as S19.** S19 of the setup-as-a-tool batch also needed the network while its test ran (`llm-dlc/loops/in-the-loop-setup-as-a-tool-brief-results.md`, *The whole batch*). [VF-076](#vf-076-a-domain-run-meets-offline-gaps-the-setup-never-resolved-and-only-a-job-that-fails-finds-each-one) covers the neighbouring problem: dependencies a domain run reaches that setup never resolved.
+- **Needs**: a way for setup to provide test-time dependencies, so the test runs with no network and no side effects. Options to explore:
+  1. **Static discovery.** Read `@ClassPathOverrides` (and similar annotations, such as Testcontainers image names) from the landed test sources at the pin. Add the coordinates to the readiness request, so the fetch run resolves them through the door. The offline run then serves them from a `~/.m2/repository` seeded from the bundle, which `ModifiedClassPathClassLoader` reads first.
+  2. **Route the test JVM's traffic through the door during the fetch run.** Use a proxy or a host override for `repo.maven.apache.org`, or the resolver's own settings, so the door sees and records what the test asks for and the bundle holds it.
+  3. **A container per test step** (Testcontainers or a network namespace). Its only egress is a recording cache or the door. A test's network use is then prepared in advance, recorded and replayable rather than refused, and anything that is not a dependency (S19's server) is reported as a side effect.
+  - All three keep the rule that a test run reads only what setup prepared. None allows the network while the test runs.
+- **Tracked in**: the setup record `llm-dlc/loops/boot-u16-u20-logging-setup.md` (J3, J4, J6, J8, on the setup's private line until Boot's turn lands it).
+- **Closes when**: U16's and U18's landed tests reach `tests-run` offline from prepared inputs, or a product change makes such tests ready by one of the options above and a rerun of their tasks shows it.
 
 ### VF-102: a second pin job forgets the unlisted sources the first one fetched from
 

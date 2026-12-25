@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2026-12-25T02:04:41.284Z",
-  "duration_seconds": 151675,
+  "ended": "2026-12-25T02:08:20.283Z",
+  "duration_seconds": 151894,
   "stats": {
     "turns": 45,
-    "api_calls": 1042,
-    "tool_calls": 1405,
+    "api_calls": 1048,
+    "tool_calls": 1419,
     "tool_errors": 26,
     "compactions": 9,
     "peak_context_tokens": 567004,
     "usage": {
-      "input_tokens": 2168,
-      "output_tokens": 1653888,
-      "cache_read_input_tokens": 345667140,
-      "cache_creation_input_tokens": 5511190
+      "input_tokens": 2180,
+      "output_tokens": 1664122,
+      "cache_read_input_tokens": 347288936,
+      "cache_creation_input_tokens": 5578424
     }
   },
   "tools": {
-    "Bash": 1377,
+    "Bash": 1391,
     "TaskStop": 9,
     "ToolSearch": 6,
     "ListAgents": 3,
@@ -174,24 +174,24 @@
     {
       "index": 9,
       "started": "2026-12-25T01:56:22.408Z",
-      "ended": "2026-12-25T02:04:41.284Z",
+      "ended": "2026-12-25T02:08:20.283Z",
       "turns": 3,
-      "api_calls": 20,
+      "api_calls": 26,
       "usage": {
-        "input_tokens": 42,
-        "output_tokens": 34622,
-        "cache_read_input_tokens": 3157502,
-        "cache_creation_input_tokens": 217202
+        "input_tokens": 54,
+        "output_tokens": 44856,
+        "cache_read_input_tokens": 4779298,
+        "cache_creation_input_tokens": 284436
       },
-      "peak_context_tokens": 238753
+      "peak_context_tokens": 305987
     }
   ],
   "log": {
-    "sha256": "f39af86b6185c5e3635f0bc411fe72d5d2161833e0243fd126d84f86dc954a9f",
-    "bytes": 11864182,
-    "lines": 11089,
+    "sha256": "9bf6a3910a10ce8be4477ba067f3fd2b45ac6e46bbabf73a3ab7f42019b7d9ea",
+    "bytes": 12051605,
+    "lines": 11188,
     "gzip_bytes": null,
-    "cutId": "8f509211e3e42ab67c372487239169065fc8a63f4e049311842de6e10db1c71d",
+    "cutId": "0f91379c63ef9cc5d6d3b684cfb03b535e385ceac2b541d8f33fe5335e4f4220",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -740,6 +740,14 @@
       "summary": "Let only a running loop vouch for a setup's wait",
       "body": "The file that names the setup run in its workspace now counts only while the run's loop holds its lock. A loop that was killed used to leave the file behind. Another wait in the same workspace, for a batch that had settled, then took the mark over, and the watcher's start went through with the setup's own jobs still out. Nothing has to be cleaned up any more: the lock goes with the process.\n\nThe loop's variable with the run's generation is back. A private workspace that is continued on its older line still runs a setup.py that reads it, and without it the mark of a requeued brief's setup was ignored.\n\nLAB's reviewer la-r found both and reproduced them. The reproduction of the first now keeps the mark. Quick tests over the series: 171 of 171 targets passed, 168 replays agree, run 22d0341a9821. The 1,639 slower tests it reaches haven't run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "f39af86b6185c5e3635f0bc411fe72d5d2161833e0243fd126d84f86dc954a9f"
+    },
+    {
+      "change_id": "voyrpuzkxxolqmnyysporwwrnukllxlz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Close VF-135 and narrow VF-140 to its last two points",
+      "body": "VF-135 closes. In the trial of 2026-12-24 the landed tests of U16 and U18 ran with no network, from what setup had prepared: 281 and 112, none failed or set aside. The entry names both receipts, resolutions and jobs.\n\nVF-140 stays open for two things. A setup whose landing changed a test that needs a network hasn't happened yet, so nobody has seen it stop and report. And the user has to decide whether a test run with the network on may count as evidence. Two guides already say that it never does. That was taken from the principle in VF-135 and is not the user's decision, so the entry now says so.\n\nChecked against the receipts themselves. Links are clean.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "9bf6a3910a10ce8be4477ba067f3fd2b45ac6e46bbabf73a3ab7f42019b7d9ea"
     }
   ],
   "logs": {
@@ -1307,6 +1315,15 @@
       "lines": 11089,
       "gzip_bytes": null,
       "cutId": "8f509211e3e42ab67c372487239169065fc8a63f4e049311842de6e10db1c71d",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "9bf6a3910a10ce8be4477ba067f3fd2b45ac6e46bbabf73a3ab7f42019b7d9ea": {
+      "url": null,
+      "bytes": 12051605,
+      "lines": 11188,
+      "gzip_bytes": null,
+      "cutId": "0f91379c63ef9cc5d6d3b684cfb03b535e385ceac2b541d8f33fe5335e4f4220",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }
