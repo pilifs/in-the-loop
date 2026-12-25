@@ -18,6 +18,7 @@ APPROVED = {
 }
 ROOT = Path("/skills")
 CHECK = "python3 -I /src/factory/harness_fixture.py --inspect"
+OUTCOME = {"ok": "completed", "fail": "failed", "cancel": "cancelled"}
 MODES = {"auto": "read-only", "read-only": "read-only", "workspace-write": "workspace-write"}
 # The managed adapter never needs the job submitter, writer or user-facing factory commands.
 SOURCES = (
@@ -145,9 +146,26 @@ def verify_context(skills, body, *, denied=(), require_selected=True):
             require(name in trusted and skill["description"] in trusted, "missing skill in model context")
 
 
-def opencode_permissions(names):
+def inspections(commands, *, stock=False):
+    """Commas advance the model. Plus signs share a single assistant message."""
+    require(isinstance(commands, list) and all(isinstance(group, str) for group in commands),
+            "invalid offline command groups")
+    groups = [group.split("+") for group in commands]
+    allowed = ("ok", "fail") if stock else OUTCOME
+    require(all(outcome in allowed for group in groups for outcome in group),
+            "expected ok or fail (also cancel in scripted clients) separated by + or , for --offline-commands")
+    return groups
+
+
+def inspection(slot):
+    """Only the adapter-assigned number varies in this fixed command."""
+    require(type(slot) is int and slot >= 1, "invalid inspection slot")
+    return CHECK if slot == 1 else f"{CHECK} {slot}"
+
+
+def opencode_permissions(names, width=1):
     return [dict(action="*", resource="*", effect="deny"),
-            dict(action="shell", resource=CHECK, effect="allow"),
+            *(dict(action="shell", resource=inspection(i+1), effect="allow") for i in range(width)),
             *(dict(action="skill", resource=name, effect="allow") for name in selection(names))]
 
 

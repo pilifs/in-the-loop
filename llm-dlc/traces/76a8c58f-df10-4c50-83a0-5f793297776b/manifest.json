@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T18:46:08.169Z",
-  "ended": "2026-12-25T19:54:09.933Z",
-  "duration_seconds": 90482,
+  "ended": "2026-12-25T20:06:44.519Z",
+  "duration_seconds": 91236,
   "stats": {
-    "turns": 57,
-    "api_calls": 558,
-    "tool_calls": 811,
+    "turns": 58,
+    "api_calls": 572,
+    "tool_calls": 837,
     "tool_errors": 10,
     "compactions": 6,
     "peak_context_tokens": 566869,
     "usage": {
-      "input_tokens": 1232,
-      "output_tokens": 722675,
-      "cache_read_input_tokens": 152998701,
-      "cache_creation_input_tokens": 3815901
+      "input_tokens": 1262,
+      "output_tokens": 743703,
+      "cache_read_input_tokens": 157446079,
+      "cache_creation_input_tokens": 3890174
     }
   },
   "tools": {
-    "Bash": 795,
+    "Bash": 821,
     "CronCreate": 3,
     "CronDelete": 3,
     "Read": 3,
@@ -129,24 +129,24 @@
     {
       "index": 6,
       "started": "2026-12-25T19:41:33.454Z",
-      "ended": "2026-12-25T19:54:09.933Z",
-      "turns": 3,
-      "api_calls": 34,
+      "ended": "2026-12-25T20:06:44.519Z",
+      "turns": 4,
+      "api_calls": 48,
       "usage": {
-        "input_tokens": 70,
-        "output_tokens": 47420,
-        "cache_read_input_tokens": 6225858,
-        "cache_creation_input_tokens": 259222
+        "input_tokens": 100,
+        "output_tokens": 68448,
+        "cache_read_input_tokens": 10673236,
+        "cache_creation_input_tokens": 333495
       },
-      "peak_context_tokens": 280773
+      "peak_context_tokens": 355046
     }
   ],
   "log": {
-    "sha256": "6c53a833ec162a82ab69ad0f3c4314bfc0d8cf0163c16472411e456c553837b5",
-    "bytes": 7594364,
-    "lines": 6414,
+    "sha256": "f532a259fc3f18ed787d332f6d719ac135d1a4a99d26dc2395f103d008cc7966",
+    "bytes": 7831747,
+    "lines": 6603,
     "gzip_bytes": null,
-    "cutId": "80ef8314a07405bfe6d87f03409bfc6a5639677c0615872a1b8f99626f02be36",
+    "cutId": "9c85ccfe9e4da47d5e494bb51faa777157b860a71cf24d62ed442a8f1b82590e",
     "generation": 1,
     "stream": "76a8c58f-df10-4c50-83a0-5f793297776b"
   },
@@ -559,6 +559,14 @@
       "summary": "Job results · 2 passed",
       "body": "Outputs applied for 1 of the 2 job(s); 1 declared or produced none. 20261225-194501-check-the-interpreter-against-java-and-r-fb2e1f03f5cf: passed: 11 passed step(s) in 9m32s, peak 3.1 GiB (estimated 10m00s, 6.0 GiB); signals: cargo:tests×1 20261225-194503-repeat-the-ten-java-cases-with-the-repla-860c14b9898a: passed: 1 passed step(s) in 1m51s, peak 76.8 MiB (estimated 4m00s, 3.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
       "log_sha256": "6c53a833ec162a82ab69ad0f3c4314bfc0d8cf0163c16472411e456c553837b5"
+    },
+    {
+      "change_id": "qvwnrrqstnmlzrmwzzrwqykunwomzzkp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Read OpenCode calls that are still streaming together",
+      "body": "Over the chat protocol OpenCode 2.6.7 opens every tool call of a message first and completes them together at the end. The reader accepted only one call without its arguments, so a snapshot in between ended the turn as a failed shell. Accept any number of streaming calls after the ones already started. The scripted client now opens its calls the same way. With it, the previous reader failed in two of four runs with three commands per message.\n\nPi keeps the output so far before its notice when a command is stopped, and OpenCode marks a call that had not begun only by its error type. Both counted as failed and are now recorded as cancelled.\n\nChecked with random timelines built from the pinned sources (820 conversations after the change, none different), scripted workers with grouped commands, compaction, cancellation and kill, imports into ITL, and identical transcript bytes for 240 conversations of the earlier form. Quick tests: 170 of 171 files passed. The remaining one, the action list in factory/test_commands.py, fails the same way on the base. No real client and no slower test ran.",
+      "log_sha256": "f532a259fc3f18ed787d332f6d719ac135d1a4a99d26dc2395f103d008cc7966"
     }
   ],
   "logs": {
@@ -694,6 +702,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "2c7406520eac93c3cff531d1b9270c624bcd462e8110843c807ea4f36cfe933f",
+      "stream": "76a8c58f-df10-4c50-83a0-5f793297776b",
+      "generation": 1
+    },
+    "6c53a833ec162a82ab69ad0f3c4314bfc0d8cf0163c16472411e456c553837b5": {
+      "bytes": 7594364,
+      "lines": 6414,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "80ef8314a07405bfe6d87f03409bfc6a5639677c0615872a1b8f99626f02be36",
       "stream": "76a8c58f-df10-4c50-83a0-5f793297776b",
       "generation": 1
     },
@@ -895,6 +912,15 @@
       "stream": "76a8c58f-df10-4c50-83a0-5f793297776b",
       "generation": 1
     },
+    "f532a259fc3f18ed787d332f6d719ac135d1a4a99d26dc2395f103d008cc7966": {
+      "bytes": 7831747,
+      "lines": 6603,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "9c85ccfe9e4da47d5e494bb51faa777157b860a71cf24d62ed442a8f1b82590e",
+      "stream": "76a8c58f-df10-4c50-83a0-5f793297776b",
+      "generation": 1
+    },
     "f6d672b8245d288adc33e669bfe99bf918878288aee491d1c62b4490c2a1eeca": {
       "bytes": 5361861,
       "lines": 4718,
@@ -910,15 +936,6 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "bda0432ed81783bef410ec300bed05a2fd16dedd274433c918da02e9aa1d6bd5",
-      "stream": "76a8c58f-df10-4c50-83a0-5f793297776b",
-      "generation": 1
-    },
-    "6c53a833ec162a82ab69ad0f3c4314bfc0d8cf0163c16472411e456c553837b5": {
-      "url": null,
-      "bytes": 7594364,
-      "lines": 6414,
-      "gzip_bytes": null,
-      "cutId": "80ef8314a07405bfe6d87f03409bfc6a5639677c0615872a1b8f99626f02be36",
       "stream": "76a8c58f-df10-4c50-83a0-5f793297776b",
       "generation": 1
     }

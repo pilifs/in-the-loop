@@ -1,5 +1,6 @@
 """Two scripted processes for the offline trial. Accept only the fixture's one shell command."""
 import base64
+from concurrent.futures import ThreadPoolExecutor, as_completed
 import json
 import os
 import secrets
@@ -18,7 +19,6 @@ if __name__ == "__main__":
 
 from factory.clients import offline_policy as policy
 from factory.clients.continuity import require
-from factory.clients.managed_worker import CHECK
 from cache_files import atomic_write
 from factory.clients.trial_transport import COMMAND, LAB, MODEL, TREE, isolated
 
@@ -96,8 +96,9 @@ def pi_counts(*replies):
                 reasoning=0, cacheRead=0, cacheWrite=0, cost=dict(total=0, totalFromProvider=False))
 
 
-def shell(args, **identity):
-    command = CHECK if os.environ.get("ITL_FIXTURE_MODE") == "inspect" else COMMAND
+def shell(args, *, slot, **identity):
+    managed = os.environ.get("ITL_FIXTURE_MODE") == "inspect"
+    command = policy.inspection(slot) if managed else COMMAND
     require(args["command"] == command, "invalid fixture command")
     env = dict(os.environ, **identity)
     limit = time.monotonic() + 18
@@ -110,8 +111,22 @@ def shell(args, **identity):
                 if STOP.is_set() or time.monotonic() > limit:
                     child.kill()
                     raise Interrupted from None
-    require(child.returncode == 0 or (command == CHECK and child.returncode == 17), "fixture command failed")
+    require(child.returncode == 0 or (managed and child.returncode in (17, 130)), "fixture command failed")
     return dict(role="tool", content=result, exit=child.returncode)
+
+
+def run_tools(arguments, **identity):
+    """Send ends in completion order. Both native stores retain call order."""
+    require(arguments and (len(arguments) == 1 or os.environ.get("ITL_FIXTURE_MODE") == "inspect"),
+            "unexpected fixture fan-out")
+    with ThreadPoolExecutor(max_workers=min(8, len(arguments))) as workers:
+        positions = {workers.submit(shell, args, slot=i+1, **identity): i for i, args in enumerate(arguments)}
+        for future in as_completed(positions):
+            try:
+                output = future.result()
+            except Interrupted:
+                output = dict(role="tool", content="Command aborted", exit=130, interrupted=True)
+            yield positions[future], output
 
 
 def compactable(entries):
@@ -176,20 +191,27 @@ def pi():
         response = model(messages)
         base = dict(role="assistant", provider="fixture", model="local")
         while "tool_calls" in response:
-            tool, = response["tool_calls"]
-            args = json.loads(tool["function"]["arguments"])
-            call = dict(type="toolCall", id=tool["id"], name="bash", arguments=args)
-            assistant = dict(**base, content=[call], stopReason="toolUse", usage=pi_counts(response))
+            calls = [dict(type="toolCall", id=t["id"], name="bash", arguments=json.loads(t["function"]["arguments"]))
+                     for t in response["tool_calls"]]
+            assistant = dict(**base, content=calls, stopReason="toolUse", usage=pi_counts(response))
             add("message", message=assistant)
             say("message_end", message=assistant)
-            say("tool_execution_start", toolName="bash", toolCallId=call["id"], args=args)
-            try:
-                output = shell(args, PI_SESSION_ID=header["id"], PI_SESSION_FILE=str(file))
-            except Interrupted:
-                # The next model request then ends at once, with the usage that every reply starts from.
-                add("message", message=dict(role="toolResult", toolCallId=call["id"], isError=True,
-                                            content=[dict(type="text", text="Command aborted")]))
-                say("tool_execution_end", toolCallId=call["id"], isError=True)
+            for call in calls:
+                say("tool_execution_start", toolName="bash", toolCallId=call["id"], args=call["arguments"])
+            outputs = {}
+            stopped = False
+            for i, output in run_tools([c["arguments"] for c in calls], PI_SESSION_ID=header["id"], PI_SESSION_FILE=str(file)):
+                stopped |= output.pop("interrupted", False)
+                failed = output.pop("exit", 0) != 0
+                if output["content"].strip() == "Command aborted" and failed:
+                    output["content"] = [dict(type="text", text="Command aborted")]
+                outputs[i] = dict(output, tool_call_id=calls[i]["id"]), failed
+                say("tool_execution_end", toolCallId=calls[i]["id"], isError=failed)
+            for i, call in enumerate(calls):
+                output, failed = outputs[i]
+                add("message", message=dict(role="toolResult", toolCallId=call["id"], isError=failed, content=output["content"]))
+                messages.append(output)
+            if stopped:
                 unused = dict(input=0, output=0, cacheRead=0, cacheWrite=0, totalTokens=0, cost=dict(total=0))
                 assistant = dict(**base, content=[], stopReason="aborted", errorMessage="Request was aborted", usage=unused)
                 add("message", message=assistant)
@@ -197,10 +219,6 @@ def pi():
                 say("agent_end")
                 say("agent_settled", aborted=True)
                 return
-            failed = output.pop("exit", 0) != 0
-            add("message", message=dict(output, role="toolResult", toolCallId=call["id"], isError=failed))
-            say("tool_execution_end", toolCallId=call["id"], isError=failed)
-            messages = [*messages, output]
             response = model(messages)
         assistant = dict(**base, content=[dict(type="text", text=response["content"])], stopReason="stop",
                          usage=pi_counts(response))
@@ -292,7 +310,8 @@ def opencode_context(history, compact):
                     parts.append(part["text"])
                 elif part["type"] == "tool":
                     state = part["state"]
-                    require(state["status"] == "completed", "unfinished retained fixture tool")
+                    require(state["status"] == "completed" or (state["status"] == "error"
+                            and state["metadata"].get("interrupted")), "unfinished retained fixture tool")
                     parts.append(state["input"]["command"])
                     parts.extend(item["text"] for item in state["content"] if item["type"] == "text")
             messages.append(dict(role="assistant", content="\n".join(parts)))
@@ -333,29 +352,36 @@ def execute(request, compact):
         answer = model(messages)
         index = 0
         while "tool_calls" in answer:
-            call, = answer["tool_calls"]
-            args = json.loads(call["function"]["arguments"])
-            state = dict(status="running", input=args, metadata={})
-            part = dict(type="tool", name=call["function"]["name"], id=call["id"], state=state)
-            step = dict(id=mid+"a"+str(index), type="assistant", agent="build", model=info["model"], content=[part],
+            # As over the chat protocol, all calls of the message are open before the first one starts.
+            parts = [dict(type="tool", name=c["function"]["name"], id=c["id"], state=dict(status="streaming", input=""))
+                     for c in answer["tool_calls"]]
+            step = dict(id=mid+"a"+str(index), type="assistant", agent="build", model=info["model"], content=parts,
                         time=dict(created=started))
             history.append(step)
             save(session)
-            try:
-                output = shell(args, OPENCODE_SESSION_ID=info["id"])
-            except Interrupted:
-                # The model had finished this step, so its usage is known.
-                state.update(status="error", metadata=dict(interrupted=True, truncated=False),
-                             error=dict(type="tool.execution", message="Command interrupted by the user (shell ID: sh_fixture)."))
+            for part, c in zip(parts, answer["tool_calls"]):
+                part["state"] = dict(status="running", input=json.loads(c["function"]["arguments"]), metadata={})
+                save(session)
+            stopped, outputs = False, {}
+            for i, output in run_tools([p["state"]["input"] for p in parts], OPENCODE_SESSION_ID=info["id"]):
+                state = parts[i]["state"]
+                stopped |= output.pop("interrupted", False)
+                code = output.pop("exit", 0)
+                state["content"] = [dict(type="text", text=output["content"])]
+                if code == 130:
+                    state.update(status="error", metadata=dict(interrupted=True, truncated=False),
+                                 error=dict(type="tool.execution", message="Command interrupted by the user (shell ID: sh_fixture)."))
+                else:
+                    state.update(status="completed", metadata=dict(status="completed", exit=code))
+                outputs[i] = dict(output, tool_call_id=parts[i]["id"])
+                save(session)
+            if stopped:
                 step.update(finish="error", error=dict(type="aborted", message="Step interrupted"),
                             time=dict(created=started, completed=started+1), **opencode_counts(answer))
                 return settle("interrupted")
-            state.update(status="completed", content=[dict(type="text", text=output["content"])],
-                         metadata=dict(status="completed", exit=output.pop("exit", 0)))
-            save(session)  # the tool can settle before the model step does
             step.update(finish="tool-calls", time=dict(created=started, completed=started+1), **opencode_counts(answer))
             index += 1
-            messages = [*messages, output]
+            messages = [*messages, *(outputs[i] for i in range(len(parts)))]
             answer = model(messages)
         history.append(dict(id=mid+"b", type="assistant", agent="build", model=info["model"],
                             content=[dict(type="text", text=answer["content"])], finish="stop",

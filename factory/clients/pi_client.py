@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 
 from factory.base.problem import Problem
-from factory.clients.continuity import ClientFailure, Observation, failed_request, require
+from factory.clients.continuity import ClientFailure, Observation, ToolResult, failed_request, require
 from cache_files import sha256
 
 
@@ -110,7 +110,21 @@ def pi_failure(row):
     failed_request(detail.get("message") or row.get("errorMessage") or error)
 
 
-def observe(entries, pending, events, *, on_failure=None):
+def tool_status(message):
+    if not message["isError"]:
+        return "completed"
+    # Pi ends the text with one notice (appendStatus in bash.ts), after any output so far.
+    # A sibling that never began has only its own notice.
+    content = message.get("content")
+    if (isinstance(content, list) and len(content) == 1 and content[0].get("type") == "text"
+            and isinstance(content[0].get("text"), str)):
+        text = content[0]["text"]
+        if text in ("Command aborted", "Operation aborted") or text.endswith("\n\nCommand aborted"):
+            return "cancelled"
+    return "failed"
+
+
+def observe(entries, pending, events, *, on_failure=None, managed=False):
     """Reconcile a lost response only with *new* entries and the matching live boundary."""
     # Pi saves its system prompt, and any later change to it, ahead of the prompt that first uses it.
     messages = [e["message"] for e in entries if e["type"] == "message" and e["message"]["role"] != "system"]
@@ -135,37 +149,57 @@ def observe(entries, pending, events, *, on_failure=None):
     require(all(m.get("provider") == "fixture" and m.get("model") == "local"
                 for m in assistants), "unexpected Pi assistant")
     starts = [e for e in events if e["type"] == "tool_execution_start"]
-    seen, results = set(), {}
+    settled = [e for e in events if e["type"] == "agent_settled"]
+    abort = managed and len(settled) == 1 and settled[0].get("aborted") is True
+    calls, results, waiting = {}, {}, set()
     call = command = None
     for msg in messages[1:]:
         if msg["role"] == "toolResult":
-            require(call and call not in results and msg["toolCallId"] == call
+            key = msg["toolCallId"]
+            require(key in waiting and key not in results
                     and type(msg.get("isError")) is bool, "unmatched Pi result")
-            results[call] = msg["isError"]
+            results[key] = tool_status(msg)
+            waiting.remove(key)
             continue
-        require(not call or call in results, "missing Pi result before the next step")
+        require(not waiting, "missing Pi result before the next step")
         tools = [c for c in msg["content"] if c["type"] == "toolCall"]
-        if not tools:
+        require(managed or len(tools) <= 1, "unexpected Pi tool count")
+        for tool in tools:
+            call, command = tool["id"], tool["arguments"].get("command")
+            require(isinstance(call, str) and call and call not in calls and tool["name"] == "bash",
+                    "unmatched Pi tool")
+            calls[call] = tool["arguments"]
+            waiting.add(call)
+    # Pi saves the complete assistant message first. The RPC reader can
+    # observe a prefix of its starts, then ends in any order.
+    require(len(starts) <= len(calls), "unexpected Pi tool count")
+    running = []
+    for index, (key, args) in enumerate(calls.items()):
+        if index >= len(starts):
+            require(managed and ((not settled and key in waiting) or (abort and results.get(key) == "cancelled")),
+                    "missing Pi tool start")
             continue
-        require(len(tools) == 1 and len(seen) < len(starts), "unexpected Pi tool count")
-        tool, = tools
-        start = starts[len(seen)]
-        call, command = tool["id"], tool["arguments"].get("command")
-        require(isinstance(call, str) and call and call not in seen and start["toolCallId"] == call
-                and start["toolName"] == tool["name"] == "bash" and start["args"] == tool["arguments"],
+        start = starts[index]
+        require(start["toolCallId"] == key and start["toolName"] == "bash" and start["args"] == args,
                 "unmatched Pi tool")
-        seen.add(call)
-    require(len(seen) == len(starts), "unexpected Pi tool count")
-    ended = set()
+        if key in waiting:
+            running.append((key, args.get("command")))
+    begun, ended = set(), set()
     for event in events:
+        if event["type"] == "tool_execution_start":
+            begun.add(event["toolCallId"])
         if event["type"] == "tool_execution_end":
             key = event["toolCallId"]
-            require(key not in ended and key in results and event["isError"] is results[key], "conflicting Pi tool end")
+            # An early end may precede the batch of persisted toolResult messages.
+            require(key in begun and key not in ended and type(event["isError"]) is bool
+                    and ((key in results and event["isError"] is (results[key] != "completed"))
+                         or (managed and not settled and key in waiting)),
+                    "conflicting Pi tool end")
             ended.add(key)
-    settled = [e for e in events if e["type"] == "agent_settled"]
+    failed = any(value != "completed" for value in results.values())
     if not settled:
-        require(assistants and (call not in results or not any(results.values())), "failed Pi tool")
-        return Observation(call, call in results, command=command)
+        require(assistants and (managed or not failed), "failed Pi tool")
+        return Observation(call, call in results, command=command, running=tuple(running))
     require(len(settled) == 1 and type(settled[0].get("aborted")) is bool, "ambiguous Pi settlement")
     if settled[0]["aborted"]:
         if on_failure:
@@ -174,7 +208,7 @@ def observe(entries, pending, events, *, on_failure=None):
     require(assistants, "unexpected Pi assistant")
     last = assistants[-1]
     ends = [e["message"] for e in events if e["type"] == "message_end" and e["message"]["role"] == "assistant"]
-    if any(results.values()):
+    if not managed and failed:
         if on_failure:
             on_failure("failed")
         raise ClientFailure("error_provider", "failed Pi tool")
@@ -189,4 +223,11 @@ def observe(entries, pending, events, *, on_failure=None):
             pi_failure(last)
         raise ClientFailure("error_no_result", "Pi has no matching final reply")
     text = "".join(part["text"] for part in last["content"] if part["type"] == "text")
-    return Observation(call, call in results, text, command=command)
+    if not text.strip():
+        if on_failure:
+            on_failure("failed")
+        raise ClientFailure("error_no_result", "empty Pi reply")
+    # Pi reports a boolean. The command's output is not a structured exit code.
+    require(not waiting, "missing final Pi result")
+    outcomes = tuple(ToolResult(key, results[key]) for key in calls)
+    return Observation(call, call in results, text, command=command, results=outcomes if managed else ())

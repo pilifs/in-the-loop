@@ -64,6 +64,59 @@ class MessageReplay(unittest.TestCase):
         with self.assertRaisesRegex(Problem, "activity"):
             pages.verify(self.native, self.info, [self.user, self.reply, self.idle], [], checkpoint)
 
+    def test_calls_of_one_message_can_all_still_be_streaming(self):
+        """The chat protocol completes them together at the end of the message."""
+        started = dict(self.state)
+        waiting = dict(status="streaming", input="")
+        calls = [dict(self.tool, id=name, state=dict(waiting)) for name in ("call", "b", "c")]
+        self.step["content"] = calls
+        args = self.user, self.step
+        self.assertEqual(self.read(*args, managed=True), (None, continuity.Observation()))
+        cut = None
+        for i, tool in enumerate(calls, 1):
+            tool["state"] = dict(started)
+            cut, active = self.read(*args, cut=cut, managed=True)
+            self.assertEqual([call for call, _ in active.running], ["call", "b", "c"][:i])
+        calls[0]["state"] = dict(waiting)
+        with self.assertRaises(Problem):
+            self.read(*args, managed=True)
+
+    def test_a_stop_is_told_from_a_failure_in_both_clients(self):
+        result = lambda **state: pages.shell_result(dict(self.tool, state=state)).status
+        self.assertEqual(result(status="error", input={}, error=dict(type="aborted", message="Tool execution interrupted")),
+                         "cancelled")  # it had not begun
+        self.assertEqual(result(status="error", input={}, error=dict(type="tool.execution", message="not allowed")), "failed")
+        for ending, expected in (("Command aborted", "cancelled"), ("Operation aborted", "cancelled"),
+                                 ("half a line\n\nCommand aborted", "cancelled"),
+                                 ("Command aborted\n\nCommand exited with code 1", "failed")):
+            message = dict(isError=True, content=[dict(type="text", text=ending)])
+            self.assertEqual(pi.tool_status(message), expected)
+            self.assertEqual(pi.tool_status(dict(message, isError=False)), "completed")
+
+    def test_each_sibling_binds_its_input_and_a_refusal_can_have_no_command(self):
+        second = dict(self.tool, id="other", state=dict(status="running", input=dict(command="false")))
+        self.step["content"].append(second)
+        args = self.user, self.step
+        with self.assertRaises(Problem):
+            self.read(*args)  # the original two-cycle trial
+        cut, active = self.read(*args, managed=True)
+        self.assertEqual(active.running, (("call", "true"), ("other", "false")))
+        for obj, change in ((second, dict(id="call")), (second["state"], dict(input=dict(command="true")))):
+            with patch.dict(obj, change), self.assertRaises(Problem):
+                self.read(*args, cut=cut, managed=True)
+        second["state"].update(status="error", error=dict(message="not allowed"))
+        self.state.update(status="completed", metadata=dict(status="completed", exit=0))
+        self.step.update(finish="tool-calls", time=dict(created=3, completed=4))
+        self.finish()
+        _, result = self.read(*args, self.reply, self.idle, cut=cut, managed=True)
+        self.assertEqual(result.results, (continuity.ToolResult("call", "completed", 0),
+                                         continuity.ToolResult("other", "failed")))
+        second["state"]["input"] = {}
+        with self.assertRaises(Problem):
+            self.read(*args, self.reply, self.idle, cut=cut, managed=True)
+        _, refused = self.read(*args, self.reply, self.idle, managed=True)
+        self.assertEqual((refused.results, refused.reply), (result.results, "Done"))
+
     def test_a_new_day_and_a_staged_revert_before_the_prompt(self):
         day = dict(id="msg_day", type="system", text="Today's date is now: Fri Dec 25 2026",
                    metadata=dict(notice="instructions"))
@@ -334,6 +387,11 @@ class Continuity(unittest.TestCase):
                   dict(type="message_end", message=entries[-1]["message"]), dict(type="agent_settled", aborted=False)]
         pending = dict(operation="prompt", promptSha256=sha256(b"review"))
         self.assertEqual(pi.observe(entries, pending, events), continuity.Observation("c", True, "OK", command="true"))
+        with patch.dict(entries[4]["message"], isError=True):
+            with self.assertRaisesRegex(Problem, "failed Pi tool"):
+                pi.observe(entries, pending, events)
+            self.assertEqual(pi.observe(entries, pending, events, managed=True).results,
+                             (continuity.ToolResult("c", "failed"),))
         # A shell started over RPC and an extension's message are not the prompt's.
         for extra in (said("bashExecution", command="true"), dict(type="custom_message", content="more")):
             with self.assertRaisesRegex(Problem, "unexpected Pi input"):

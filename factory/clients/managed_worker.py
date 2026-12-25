@@ -398,7 +398,8 @@ def run(args, cwd, state, prompt, *, emit, observer, resume, attempt_path, now):
         selected = plan(client, MODEL if compact else args.model, "low" if compact else args.effort,
                         skills=args.skill, sandbox=args.sandbox)
         commands = [] if compact else (args.offline_commands if args.offline_commands is not None else "ok").split(",")
-        require(all(c in ("ok", "fail") for c in commands), "expected comma-separated ok or fail for --offline-commands")
+        groups = policy.inspections(commands, stock=bool(args.archive))
+        slots = [(policy.inspection(i), outcome) for group in groups for i, outcome in enumerate(group, 1)]
         if not compact:
             require(prompt.strip(), "a turn needs a text")
             require(not prompt.lstrip().startswith("/skill:"), "the fixture cannot invoke a skill command")
@@ -485,19 +486,24 @@ def run(args, cwd, state, prompt, *, emit, observer, resume, attempt_path, now):
                             observe("binding", thread)
                             send(dict(common, type="system", subtype="init", cwd=str(cwd)))
                         elif kind == "tool":
-                            require(supplied and len(tools) < len(commands) and isinstance(row["id"], str)
+                            require(supplied and len(tools) < len(slots) and isinstance(row["id"], str)
                                     and len(row["id"]) == 64 and all(t["id"] != row["id"] for t in tools),
                                     "unexpected offline tool")
                             tool = dict(type="command_execution", id=row["id"])
                             tools.append(tool)
                             observe("item", "item.started", tool)
-                            block = dict(type="tool_use", name="Bash", id=row["id"], input=dict(command=CHECK))
+                            block = dict(type="tool_use", name="Bash", id=row["id"], input=dict(command=slots[len(tools)-1][0]))
                             send(dict(common, type="assistant", message=dict(role="assistant", content=[block])))
                         elif kind == "completed":
                             require(supplied and row["operation"] == operation and row["build"] == build,
                                     "unmatched offline completion")
-                            require(row["tools"] == [t["id"] for t in tools] and len(tools) == len(commands)
-                                    and "fail" not in commands and row["compacted"] is compact
+                            require(row["tools"] == [t["id"] for t in tools] and len(tools) == len(slots)
+                                    and len(row["results"]) == len(slots)
+                                    and all(set(r) == {"status", "exit_code"}
+                                            and r["status"] == policy.OUTCOME[c]
+                                            and (r["exit_code"] is None or type(r["exit_code"]) is int)
+                                            for r, (_, c) in zip(row["results"], slots))
+                                    and row["compacted"] is compact
                                     and (compact or row["reply"].strip()),
                                     "incomplete offline result")
                             done = row
@@ -530,16 +536,19 @@ def run(args, cwd, state, prompt, *, emit, observer, resume, attempt_path, now):
     if admitted:
         from factory.clients.offline_transcript import result_fields
         amounts = result_fields(client, trace, cwd, state, record["attemptId"])
+    recorded = amounts.get("tool_results", [])
+    if not code:
+        # A gap in optional capture cannot turn a verified failure into a successful command.
+        amounts["tool_results"] = done["results"]
     if supplied:
         results = amounts.get("tool_results", [])
-        for i, tool in enumerate(tools):
-            if i < len(results):
-                observe("item", "item.completed", dict(tool, **results[i]))
-            elif not code:
-                observe("item", "item.completed", dict(tool, status="completed"))
-        # The fallback above is useful for progress, but only actual results
-        # from a complete checkpoint can bind a tool to this delivery.
-        if tools and len(results) == len(tools) == len(commands):
+        for position, result in enumerate(results, 1):
+            index = result.get("call", position) - 1
+            if 0 <= index < len(tools):
+                observe("item", "item.completed", dict(tools[index], status=result["status"], exit_code=result["exit_code"]))
+        # Only results read back from a complete checkpoint can bind a tool to this delivery.
+        # Several calls of one message share a checkpoint, so they stay without a link.
+        if tools and len(recorded) == len(tools) == len(commands):
             observe("worker_checkpoint", state, record["attemptId"])
         observe("finished", code, subtype)
     else:

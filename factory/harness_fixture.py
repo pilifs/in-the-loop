@@ -13,7 +13,6 @@ if __name__ == "__main__":
 from factory.base.problem import Problem
 from factory.clients import offline_policy as policy
 from factory.clients.continuity import require
-from factory.clients.managed_worker import CHECK
 from factory.clients.trial_transport import COMMAND, LAB, TREE, isolated
 from cache_files import sha256
 
@@ -23,6 +22,7 @@ SUMMARY = "The shell committed one disposable job."
 COMPACTED = "A line count job was committed in the first turn."
 ANSWER = "The job counts the lines of the fixture."
 EARLIER = "Earlier turns checked the project instructions."
+FAILURE = "Inspection failed as requested"
 
 
 def compaction_reply(messages):
@@ -153,7 +153,8 @@ class Provider(BaseHTTPRequestHandler):
             self.send_header("Content-Type", "text/event-stream")
             self.end_headers()
             if "tool_calls" in message:
-                message["tool_calls"][0]["index"] = 0
+                for i, tool in enumerate(message["tool_calls"]):
+                    tool["index"] = i
             for delta, reason in [(dict(role="assistant", **message), None), ({}, finish)]:
                 chunk = dict(base, object="chat.completion.chunk", choices=[dict(index=0, delta=delta, finish_reason=reason)])
                 if reason:
@@ -190,17 +191,35 @@ class WorkerProvider(Provider):
                 require(json.dumps(text)[1:-1] in context, "missing project instructions")
             if self.server.after_compact:
                 require(self.server.summary in context, "missing summary after compaction")
-        if stage == "result":
-            require(self.server.document in context, "wrong fixture tool result")
-        commands = self.server.request_data.get("commands") if stage in ("first", "result") else None
-        if stage == "first" or (stage == "result" and commands and len(self.server.calls) <= len(commands)):
-            self.server.stage = "result"
-            name = "shell" if self.server.client == "opencode" else "bash"
-            require(any(t["function"]["name"] == name for t in body["tools"]), "missing fixture tool")
-            suffix = "" if stage == "first" else "_" + str(len(self.server.calls))
-            call = dict(id="call_" + self.server.attempt + suffix, type="function",
-                        function=dict(name=name, arguments=json.dumps(dict(command=CHECK))))
-            return dict(tool_calls=[call]), "tool_calls"
+        if stage in ("first", "result"):
+            groups = policy.inspections(self.server.request_data["commands"])
+            def call_id(step, slot):
+                return f"call_{self.server.attempt}_{step}_{slot}"
+            step = 0 if stage == "first" else len(self.server.calls) - 1
+            if step:
+                expected = groups[step-1]
+                # Ignore earlier turns, even if they ran identical commands.
+                replies = body["messages"][-len(expected):]
+                require(len(replies) == len(expected), "missing fixture tool result")
+                if len(expected) > 1:
+                    by_id = {reply.get("tool_call_id"): reply for reply in replies}
+                    keys = [call_id(step-1, slot) for slot in range(1, len(expected)+1)]
+                    require(set(by_id) == set(keys), "unmatched fixture tool results")
+                    replies = [by_id[key] for key in keys]
+                for reply, outcome in zip(replies, expected):
+                    output = json.dumps(reply.get("content"))
+                    matches = ("Command aborted" in output if outcome == "cancel" else
+                               self.server.document in output and (FAILURE in output) == (outcome == "fail"))
+                    require(reply["role"] == "tool" and matches, "wrong fixture tool result")
+            if step < len(groups):
+                self.server.stage = "result"
+                name = "shell" if self.server.client == "opencode" else "bash"
+                require(any(t["function"]["name"] == name for t in body["tools"]), "missing fixture tool")
+                calls = []
+                for slot in range(1, len(groups[step]) + 1):
+                    args = json.dumps(dict(command=policy.inspection(slot)))
+                    calls.append(dict(id=call_id(step, slot), type="function", function=dict(name=name, arguments=args)))
+                return dict(tool_calls=calls), "tool_calls"
         if stage == "compact":
             if self.server.client == "pi" and pi_history(body["messages"]):
                 require(self.server.calls == ["compact"], "repeated history in compaction request")
@@ -208,20 +227,25 @@ class WorkerProvider(Provider):
                 return dict(content=EARLIER), "stop"
             require(self.server.document in context, "missing tool evidence in compaction request")
             return dict(content="## Work State\n\n" + self.server.summary), "stop"
-        require(stage == "result" and self.server.document in context, "wrong fixture tool result")
+        require(stage == "result", "wrong fixture stage")
         return dict(content="Offline fixture verified CLAUDE.md (" + self.server.document[:12] + ")."), "stop"
 
 
-def inspect_document():
+def inspect_document(slot):
     isolated()
+    policy.inspection(slot)
+    gate = LAB / f"inspect-{slot}"
     for _ in range(400):
-        if (LAB / "inspect").is_file():
-            access = json.loads((LAB / "inspect").read_bytes())
-            (LAB / "inspect").unlink()  # the next command must wait for its own checkpoint
+        if gate.is_file():
+            access = json.loads(gate.read_bytes())
+            gate.unlink()  # the next command must wait for its own checkpoint
             policy.check_mounts(TREE, access["mode"], policy.inventory(access["skills"]))
+            if access["outcome"] == "cancel":
+                print("Command aborted")
+                raise SystemExit(130)  # scripted client simulates an individual cancellation
             print(sha256((TREE / "CLAUDE.md").read_bytes()))
             if access["outcome"] == "fail":
-                print("Inspection failed as requested")
+                print(FAILURE)
                 raise SystemExit(17)
             return
         time.sleep(.025)
@@ -229,7 +253,9 @@ def inspect_document():
 
 
 if __name__ == "__main__":
-    if sys.argv[1:] == ["--inspect"]:
-        inspect_document()
+    if sys.argv[1:2] == ["--inspect"]:
+        require(len(sys.argv) in (2, 3), "unexpected inspection arguments")
+        inspect_document(int(sys.argv[2]) if len(sys.argv) == 3 else 1)
     else:
+        require(len(sys.argv) == 1, "unexpected trial arguments")
         submit_and_commit()

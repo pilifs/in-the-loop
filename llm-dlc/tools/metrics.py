@@ -313,7 +313,10 @@ def read_transcript(entries: list[dict], agent: str | None, clean: Clean) -> dic
             call["end"] = max(call["end"], ts)
             call["stop_reason"] = msg.get("stop_reason") or call["stop_reason"]
             call["thinking_ms"] += e.get("thinkingDurationMs") or 0
-            _add_usage(call, msg.get("usage") or {})
+            # Later fragments of an offline OpenCode step add tools to the
+            # same message. Only the settlement can fill its unknown counters.
+            if "usage_kind" not in call:
+                _add_usage(call, msg.get("usage") or {})
             for b in _blocks(msg):
                 if b.get("type") == "tool_use" and b.get("id") not in tools:
                     tool = tools[b.get("id")] = _new_tool(b, e, line, call, agent, clean)

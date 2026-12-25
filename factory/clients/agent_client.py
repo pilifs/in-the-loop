@@ -1434,7 +1434,8 @@ def main(argv: list[str] | None = None) -> int:
                         "workspace-write and danger-full-access. Offline workspace-write grants only a temporary work/ directory.")
     r.add_argument("--require-thread", action="store_true", help="refuse to start a new thread or conversation on this turn")
     r.add_argument("--no-subagents", action="store_true", help="disable Codex agent spawning (always off for offline clients)")
-    r.add_argument("--offline-commands", help="ordered outcomes for the fixed offline inspection, e.g. ok,fail (default ok)")
+    r.add_argument("--offline-commands", help="fixed inspections, e.g. ok+fail,ok (+ shares a model message, "
+                   "comma starts the next, default ok, cancel is scripted only)")
     r.add_argument("--compact-at", help="the tokens at which the thread compacts itself (600k), over the machine's own setting")
     r.add_argument("prompt", help="the turn's text; - reads it from stdin")
     c = sub.add_parser("compact")

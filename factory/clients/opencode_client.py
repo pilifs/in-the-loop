@@ -28,6 +28,13 @@ def shell_succeeded(metadata):
             and type(metadata.get("exit")) is int and metadata["exit"] == 0)
 
 
+def interrupted(state):
+    """A stopped shell says so in its metadata. A call that had not begun gets only the error type."""
+    return ((state.get("metadata") or {}).get("interrupted") is True
+            or (state["status"] in ("failed", "error") and isinstance(state.get("error"), dict)
+                and state["error"].get("type") == "aborted"))
+
+
 def check_shell(metadata):
     require(shell_succeeded(metadata), "failed or unfinished OpenCode shell")
 

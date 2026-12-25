@@ -18,7 +18,7 @@ from pathlib import Path
 
 from factory.base.problem import Problem
 from factory.clients import offline_policy, opencode_client as oc, opencode_messages, pi_client as pi
-from factory.clients.continuity import ClientFailure, digest, locked, persist, require
+from factory.clients.continuity import ClientFailure, Observation, digest, locked, persist, require
 from factory.clients.pi_client import pi_failure
 
 # Both the direct launcher and the isolated pipeline step give this process
@@ -92,6 +92,18 @@ def process(argv, cwd, env):
                     child.wait(1)
                 except subprocess.TimeoutExpired:
                     os.killpg(child.pid, signal.SIGKILL)
+
+
+def release_calls(observed, announced, checkpoint, on_tool, record):
+    """One stable snapshot can cover several starts. Release each gate exactly once."""
+    new = [(key, command) for key, command in observed.running if key not in announced]
+    if not new:
+        return
+    require(checkpoint and on_tool, "unexpected offline tool")
+    record(new[-1][0])
+    for key, command in new:
+        on_tool(checkpoint, Observation(call=key, command=command))
+        announced.add(key)
 
 
 class Pi:
@@ -170,7 +182,7 @@ class Pi:
             checkpoint, added = pi.history(native, record["cwd"], record["checkpoint"], live=live)
             require(not added and checkpoint == record["checkpoint"], "Pi changed before dispatch")
 
-    def snapshot(self, pending, live, cut=None, transcript=None):
+    def snapshot(self, pending, live, cut=None, transcript=None, *, managed=False):
         record = self.binding.record
         if cut:
             pi.history(record["native"], record["cwd"], cut, live=live)
@@ -179,7 +191,7 @@ class Pi:
         def failed(phase):
             if transcript:
                 transcript(checkpoint, live, active=False, failure=phase)
-        return checkpoint, pi.observe(added, pending, self.events, on_failure=failed)
+        return checkpoint, pi.observe(added, pending, self.events, on_failure=failed, managed=managed)
 
     def final_entries(self, timeout=20):
         record = self.binding.record
@@ -192,7 +204,7 @@ class Pi:
     def cancel(self, transcript):
         self.stop()
         _, live = self.final_entries(timeout=.5)
-        self.snapshot(self.binding.record["pending"], live, self.cut, transcript)
+        self.snapshot(self.binding.record["pending"], live, self.cut, transcript, managed=True)
 
     def run(self, operation, text, capture=None, *, submitted=None, on_tool=None, authorize=None, timeout=20,
             transcript=None):
@@ -211,6 +223,7 @@ class Pi:
                 submitted(payload["message"])
             deadline = time.monotonic() + 30
             acknowledged = False
+            announced = set()
             while True:
                 row = self.read(deadline)
                 kind = row["type"]
@@ -229,11 +242,15 @@ class Pi:
                 if kind == "tool_execution_start":
                     require(on_tool or (capture and not self.cut), "unexpected shell call")
                     live = self.request("get_entries")
-                    self.cut, observation = self.snapshot(pending, live, self.cut)
-                    require(observation.call == row["toolCallId"] and not observation.finished, "missed Pi shell")
-                    if transcript:
-                        transcript(self.cut, live, active=True, call=observation.call)
-                    (capture or on_tool)(self.cut, observation)
+                    previous = self.cut
+                    self.cut, observation = self.snapshot(pending, live, previous, managed=on_tool is not None)
+                    # get_entries itself can read more tool_execution_start events.
+                    # All calls in this assistant message share the same Pi file prefix.
+                    def record(call):
+                        if transcript and previous != self.cut:
+                            transcript(self.cut, live, active=True, call=call)
+                    release_calls(observation, announced, self.cut, capture or on_tool, record)
+                    require(row["toolCallId"] in announced, "missed Pi shell")
                 if kind == "agent_settled":
                     require(capture or acknowledged, "missing Pi acknowledgement")
                     break
@@ -242,7 +259,7 @@ class Pi:
             self.snapshot(pending, live, self.cut)  # reject a failed turn before saving recovery evidence
             keep_terminal(self.binding, self.cut, state=state, live=live, events=self.events)
             return  # simulate a crash after settlement but before advancing the binding
-        checkpoint, observed = self.snapshot(pending, live, self.cut, transcript)
+        checkpoint, observed = self.snapshot(pending, live, self.cut, transcript, managed=on_tool is not None)
         if transcript:
             transcript(checkpoint, live, active=False)
         self.binding.finish(checkpoint, observed)
@@ -355,13 +372,13 @@ class OpenCode:
         with suppress(OSError, HTTPException, Problem):
             self.http(path + "/interrupt?resume=false", method="POST", discard=True, timeout=1)
 
-    def observe(self, snapshot, transcript):
+    def observe(self, snapshot, transcript, *, managed=False):
         record = self.binding.record
         def failed(checkpoint, phase):
             transcript(checkpoint, snapshot["messages"], active=False, failure=phase,
                        session_tokens=snapshot["info"].get("tokens"))
         return opencode_messages.observe(record["native"], record["checkpoint"], record["pending"],
-                                         cut=self.cut, on_failure=failed if transcript else None, **snapshot)
+                                         cut=self.cut, on_failure=failed if transcript else None, managed=managed, **snapshot)
 
     def cancel(self, transcript):
         self.stop()
@@ -369,7 +386,7 @@ class OpenCode:
         while time.monotonic() < deadline:
             snap = self.snapshot(self.binding.record["native"], deadline=deadline)
             if snap["messages"] and snap["messages"][-1]["type"] == "idle":
-                self.observe(snap, transcript)
+                self.observe(snap, transcript, managed=True)
                 return
             time.sleep(.04)
 
@@ -435,16 +452,21 @@ class OpenCode:
                     "wrong OpenCode acknowledgement")
         deadline = time.monotonic() + (timeout if operation == "compact" else 30)
         self.cut = None
+        announced = set()
         while time.monotonic() < deadline:
             snapshot = self.snapshot(native, deadline=deadline)
-            checkpoint, observed = self.observe(snapshot, transcript)
-            if observed.call and (not self.cut or observed.call != self.cut["call"]):
-                require((on_tool or (capture and not self.cut)) and not observed.finished,
-                        "unexpected or missed OpenCode shell")
+            checkpoint, observed = self.observe(snapshot, transcript, managed=on_tool is not None)
+            def record(call):
                 self.cut = checkpoint
                 if transcript:
-                    transcript(checkpoint, snapshot["messages"], active=True, call=observed.call)
-                (capture or on_tool)(checkpoint, observed)
+                    transcript(checkpoint, snapshot["messages"], active=True, call=call)
+            release_calls(observed, announced, checkpoint, on_tool or (capture if not self.cut else None), record)
+            if on_tool:
+                # A tool can be refused without ever entering the running state.
+                require(all(r.call in announced or (r.status != "completed" and r.exit_code is None)
+                            for r in observed.results), "missed OpenCode shell")
+            else:
+                require(not observed.call or observed.call in announced, "unexpected or missed OpenCode shell")
             if observed.reply or observed.compacted:
                 if capture:
                     keep_terminal(self.binding, self.cut, **snapshot)

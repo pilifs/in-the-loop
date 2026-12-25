@@ -704,8 +704,9 @@ and the recorded turns appear together. Combine `--tools` with `--events` to let
 cooperating program record its own work during the turn. A later import of
 the identical stream adds nothing. A conflicting edition is refused.
 
-The relay accepts up to 32 MiB, 2 MiB per line and 4,092 tool observations
-per invocation. A malformed or oversized stream still passes through to
+The relay accepts up to 32 MiB and 4,092 tool observations per invocation.
+Each line including its line ending can take up to 2 MiB, or 8 MiB for
+Pi's JSON-mode `agent_end` only. A malformed or oversized stream still passes through to
 stdout. Use a consumer that drains it and keep background processes from
 inheriting the pipe. An open writer after the child exits, an interrupted
 relay or an invalid stream can leave **tool capture unavailable**. Check
@@ -752,10 +753,10 @@ last prompt of a verified worker attempt and keep its host observations.
   ends a logical prompt. Model turns and automatic retries stay together.
   A final assistant error still counts as failure when the agent settles.
   A compaction before a prompt counts toward that prompt. A missing
-  settlement leaves the outcome unknown. A long `agent_end` that repeats
-  the messages can exceed the 2 MiB line limit even when every individual
-  message fits. The importer refuses that stream. RPC and saved session
-  trees have different boundaries and are refused here.
+  settlement leaves the outcome unknown. The `agent_end` line repeats
+  the messages, so both import and relay allow it up to 8 MiB. The
+  2 MiB limit still applies to other lines and worker checkpoints.
+  RPC and saved session trees have different boundaries and are refused here.
 
 The existing stream limits apply. Native IDs, arguments, outputs, diagnostic
 text and reasoning stay out of the event log. Lookup is by ITL session or
