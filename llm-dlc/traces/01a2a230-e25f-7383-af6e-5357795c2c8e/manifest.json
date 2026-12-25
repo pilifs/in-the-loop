@@ -12,28 +12,28 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T09:18:20.560Z",
-  "ended": "2026-12-25T16:44:33.430Z",
-  "duration_seconds": 199573,
+  "ended": "2026-12-25T17:51:44.660Z",
+  "duration_seconds": 203604,
   "stats": {
-    "turns": 24,
-    "api_calls": 4537,
-    "tool_calls": 9636,
+    "turns": 26,
+    "api_calls": 4574,
+    "tool_calls": 9701,
     "tool_errors": 122,
     "compactions": 9,
     "peak_context_tokens": 550314,
     "usage": {
-      "input_tokens": 5341002,
-      "output_tokens": 1415652,
-      "cache_read_input_tokens": 1278827735,
+      "input_tokens": 5371193,
+      "output_tokens": 1426897,
+      "cache_read_input_tokens": 1287026967,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 4854,
-    "exec": 4310,
-    "apply_patch": 276,
+    "Bash": 4882,
+    "exec": 4343,
+    "apply_patch": 278,
     "sleep": 184,
-    "send_message_to_user_async": 11,
+    "send_message_to_user_async": 13,
     "request_user_input_async": 1
   },
   "files_touched": [
@@ -389,24 +389,24 @@
     {
       "index": 9,
       "started": "2026-12-25T14:20:12.050Z",
-      "ended": "2026-12-25T16:44:33.430Z",
-      "turns": 3,
-      "api_calls": 162,
+      "ended": "2026-12-25T17:51:44.660Z",
+      "turns": 5,
+      "api_calls": 199,
       "usage": {
-        "input_tokens": 200616,
-        "output_tokens": 48991,
-        "cache_read_input_tokens": 19567128,
+        "input_tokens": 230807,
+        "output_tokens": 60236,
+        "cache_read_input_tokens": 27766360,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 204353
+      "peak_context_tokens": 234243
     }
   ],
   "log": {
-    "sha256": "e558f1ca5362f2cc8dad55f61d971995283c79841cf339a32fdbe02317655952",
-    "bytes": 44432843,
-    "lines": 37292,
+    "sha256": "e39cedb02a519d642557fb27afb08e4f38ef6b78623ff4946c9e43172732a6ca",
+    "bytes": 44717106,
+    "lines": 37622,
     "gzip_bytes": null,
-    "cutId": "ed21b6332420edfc093786ade76af9a389cb025cd0ecf1fcea1f68c532b68295",
+    "cutId": "70f6f4150601f4ae5da899678e0156905004ee2c44a5d37297c6993b21de0fcc",
     "generation": 1,
     "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e"
   },
@@ -987,6 +987,14 @@
       "summary": "Load the source decision helpers only when they are used",
       "body": "The job queue imports source_grants.py at start-up, and that file imported git_objects, immutable and run_common from llm-dlc/tools with it. A checkout without that folder, such as the small repository of the pipeline tests, could not start the queue at all. test_view.py and test_setup.py failed that way once the source decisions had landed. The three modules are now loaded when a person's decision first needs them. All 202 selected quick test files, among them these two and test_source_grants.py, and 192 replays passed on the integrated line. The slower tests have not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "e558f1ca5362f2cc8dad55f61d971995283c79841cf339a32fdbe02317655952"
+    },
+    {
+      "change_id": "pqnoyzwtotrswoyyvkxskltwnxyylxmw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 1 passed",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261225-174441-recheck-both-false-array-claims-against-2a67e05c0472: passed: 2 passed step(s) in 3.2s, peak 86.8 MiB (estimated 2m00s, 2.0 GiB); 2 output file(s) changed Applied 2 output(s). Collected by the shared verification keeper.",
+      "log_sha256": "e39cedb02a519d642557fb27afb08e4f38ef6b78623ff4946c9e43172732a6ca"
     }
   ],
   "logs": {
@@ -1626,6 +1634,15 @@
       "lines": 37292,
       "gzip_bytes": null,
       "cutId": "ed21b6332420edfc093786ade76af9a389cb025cd0ecf1fcea1f68c532b68295",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
+    "e39cedb02a519d642557fb27afb08e4f38ef6b78623ff4946c9e43172732a6ca": {
+      "url": null,
+      "bytes": 44717106,
+      "lines": 37622,
+      "gzip_bytes": null,
+      "cutId": "70f6f4150601f4ae5da899678e0156905004ee2c44a5d37297c6993b21de0fcc",
       "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
       "generation": 1
     }

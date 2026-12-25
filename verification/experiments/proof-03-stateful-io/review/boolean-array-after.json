@@ -1,0 +1,205 @@
+{
+  "jvm": [
+    "0 rejected",
+    "1 rejected",
+    "100000 rejected"
+  ],
+  "checker": {
+    "wire_version": 1,
+    "verdict": "violation",
+    "target": "app.Types#mixed",
+    "domain": "n: int",
+    "assume": null,
+    "assert": "result",
+    "throws": [],
+    "throws_checked": [],
+    "counterexample": {
+      "input": "mixed(n=0)",
+      "outcome": "false",
+      "values": [
+        "0"
+      ],
+      "found": "mixed(n=20)",
+      "shrink_runs": 1,
+      "inputs": [
+        {
+          "name": "n",
+          "type": "int",
+          "value": 0
+        }
+      ],
+      "found_inputs": [
+        {
+          "name": "n",
+          "type": "int",
+          "value": 20
+        }
+      ],
+      "call": {
+        "class": "app.Types",
+        "class_file": "app/Types.class",
+        "classes": "after",
+        "method": "mixed",
+        "descriptor": "(I)Z",
+        "static": true,
+        "arguments": [
+          {
+            "name": "n",
+            "type": "int",
+            "value": 0,
+            "from": "n"
+          }
+        ]
+      }
+    },
+    "proof": "found by jvmcontract's own checker (CaDiCaL) in 0.0 s searching inputs in [0:20] as mixed(n=20), shrunk to the input above in 1 interpreter runs, replayed in the interpreter; domain n: int",
+    "problem": null,
+    "statement": "/tmp/jvmcontract-property-43-1798221084633306774-0/harness/PropertyHarness.java",
+    "findings": [
+      {
+        "rule_id": "property-violated",
+        "message": "Property of app.Types#mixed violated: `result`:\n  mixed(n=0)\n    outcome: false",
+        "uri": null,
+        "line": 4
+      }
+    ],
+    "output": "\u2717 Property of app.Types#mixed violated: `result`:\n  mixed(n=0)\n    outcome: false\n  (found by jvmcontract's own checker (CaDiCaL) in 0.0 s searching inputs in [0:20] as mixed(n=20), shrunk to the input above in 1 interpreter runs, replayed in the interpreter; domain n: int)\n\nThe input above is a concrete witness: run the method on it. If the property is meant to hold on fewer inputs, narrow it with --assume; the assumption is what a reviewer approves. If the method throws there by design, declare it with --throws.\n",
+    "work": "/tmp/jvmcontract-property-43-1798221084633306774-0",
+    "search": {
+      "engine": "native",
+      "checker": "jvmcontract's own checker (CaDiCaL)",
+      "seconds": 0.008107609,
+      "properties": 1,
+      "unwind": 16,
+      "max_array_length": 2147483647,
+      "stage": "[0:20]",
+      "native": {
+        "paths": 2,
+        "merges": 0,
+        "solver_calls": 4,
+        "solving_seconds": 8.2695e-05,
+        "gates_evaluated": 75,
+        "evaluating_seconds": 7.484e-06,
+        "divisions": 0,
+        "divisions_built": 0,
+        "multiplications": 0,
+        "multiplications_built": 0,
+        "variables": 196,
+        "clauses": 490,
+        "seconds": 0.007761169,
+        "loading_seconds": 0.000356939,
+        "decoding_seconds": 0.000163337,
+        "encoding_seconds": 0.000249801,
+        "witness_seconds": 1.091e-05,
+        "assumed": [
+          "the JVM has the memory for every array of up to 2147483645 elements that is asked for"
+        ],
+        "large_arrays": [
+          "app.Types.mixed"
+        ]
+      },
+      "gap_mode": "strict",
+      "deadline_seconds": 45.0,
+      "runs": [
+        {
+          "checker": "native",
+          "purpose": "proof",
+          "stage": null,
+          "budget_seconds": 45.0,
+          "seconds": 0.008,
+          "ended": "violation",
+          "ending": "counterexample",
+          "phases": {
+            "loading": 0.0,
+            "lowering": 0.0,
+            "symbolic": 0.007,
+            "encoding": 0.0,
+            "solving": 0.0,
+            "trace": 0.0,
+            "other": 0.0
+          },
+          "formula": {
+            "variables": 196,
+            "clauses": 490
+          }
+        }
+      ],
+      "phases": {
+        "seconds": 0.048,
+        "setup": 0.0,
+        "harness": 0.0,
+        "gaps": 0.0,
+        "contracts": 0.0,
+        "runs": 0.008,
+        "replay": 0.012,
+        "jvm": 0.0,
+        "other": 0.028
+      }
+    },
+    "replay": {
+      "by": "interpreter",
+      "reproduced": true
+    },
+    "stated": {
+      "kind": "property",
+      "domain": {
+        "parameters": [
+          {
+            "name": "n",
+            "type": "int",
+            "kind": "primitive",
+            "null": false
+          }
+        ],
+        "shared_arrays": false,
+        "text": "n: int"
+      },
+      "assumptions": [
+        {
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+          "basis": "engine"
+        },
+        {
+          "kind": "library",
+          "text": "the JVM has the memory for every array of up to 2147483645 elements that is asked for",
+          "basis": "engine"
+        }
+      ],
+      "observations": {
+        "result": "the result and the parameters, against result",
+        "exceptions": "none may be thrown"
+      },
+      "bounds": {
+        "unwind": 16,
+        "max_array_length": null,
+        "complete": false
+      },
+      "models": {
+        "used": true,
+        "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
+        "classes": 40,
+        "jdk": "25.0.5"
+      },
+      "checker": {
+        "engine": "native",
+        "name": "jvmcontract's own checker (CaDiCaL)",
+        "solver": "CaDiCaL 1.9.5 (bundled)",
+        "fallback": null,
+        "sat": {
+          "solver": "CaDiCaL",
+          "version": "1.9.5",
+          "source": "bundled by the Rust crate cadical 0.1.16",
+          "configuration": [
+            "CaDiCaL's default options",
+            "incremental: the clauses a query depends on are added to the ones before it, each query solved under assumptions; a new solver once most of what one holds is of finished paths",
+            "the run's deadline through CaDiCaL's terminate callback",
+            "native per-call conflict limits, with deterministic termination polls for scheduling"
+          ]
+        }
+      },
+      "gap_mode": "strict",
+      "confirmation": null
+    }
+  }
+}
