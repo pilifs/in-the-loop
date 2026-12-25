@@ -139,6 +139,17 @@ class Queue(unittest.TestCase):
         self.assertEqual(said, ["a  done", "  agent: claude a-model high, session new", "  domain run: a (stopped)  $1.50",
                                 "  last changes: skipped 2 Jan 2020: nothing changed", "  text: ~/b.md"])
 
+    def test_one_brief_says_what_keeps_it_from_its_next_step(self):
+        parked, pending = {"parked": {"at": LONG, "by": "x"}}, {"pendingAdmission": True, "waitingFor": "pending intake: resume a"}
+        stopped, back = {"runs": {"domain": "a (stopped)"}}, {"runs": {"domain": "a (running)"}}
+        for more, says in (({}, "a  domain, next domain-start"), ({**parked, **stopped}, "a  domain, parked, next domain-start"),
+                           ({**parked, **back}, "a  domain, next domain-start"), (pending, "a  domain, pending intake"),
+                           ({**parked, **pending}, "a  domain, parked, pending intake")):
+            with self.subTest(says):
+                said = queue.one(brief("a", "domain", **more))
+                self.assertEqual(said[0], says)
+                self.assertEqual("  waits for: pending intake: resume a" in said, "pending intake" in says)
+
 
 class Findings(unittest.TestCase):
     def test_open_ones_are_listed_by_importance_and_one_that_does_not_say_comes_first(self):

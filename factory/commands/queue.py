@@ -86,8 +86,9 @@ def noted(note) -> str:
 
 
 def one(row: dict) -> list[str]:
-    costs = row.get("costs") or {}
-    return [f"{row['name']}  {row['state']}" + (f", next {row['nextStep']}" if row["nextStep"] else ""),
+    costs, why = row.get("costs") or {}, kept_by(row)
+    facts = [row["state"], *why, *([f"next {row['nextStep']}"] if row["nextStep"] and "pending intake" not in why else [])]
+    return [f"{row['name']}  {', '.join(facts)}",
             f"  agent: {row['agent']}", *([f"  review: {row['review']}"] if row.get("review") else []),
             *(f"  {phase} run: {run}" + (f"  ${costs[phase]['usd']:.2f}" if phase in costs else "") for phase, run in row["runs"].items()),
             *(f"  {word}: {noted(row[key])}" for word, key in (("problem", "problem"), ("waits for", "waitingFor"), ("reviewed", "reviewNote"),

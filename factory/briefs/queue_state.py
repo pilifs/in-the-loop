@@ -14,6 +14,7 @@ import json
 import os
 import re
 from pathlib import Path
+import stat
 import sys
 import time
 
@@ -1113,6 +1114,12 @@ def journal_name(micros: int, raw: bytes) -> str:
             f"{hashlib.sha256(raw).hexdigest()[:12]}.json")
 
 
+def _micros(name: re.Match) -> int:
+    """The time in a line's name, in microseconds."""
+    at = datetime.strptime(name[2], "%Y%m%dT%H%M%S").replace(tzinfo=timezone.utc)
+    return int(at.timestamp()) * 1_000_000 + int(name[3])
+
+
 def _newest(root: Path) -> int:
     """The time of the folder's last line, in microseconds; 0 when it has none. Only the last day that has a line is
     listed, not the whole log."""
@@ -1121,9 +1128,7 @@ def _newest(root: Path) -> int:
     for day in days:
         names = [m for p in day.iterdir() if p.is_file() and (m := JOURNAL_NAME.fullmatch(f"{day.name}/{p.name}"))]
         if names:
-            m = max(names, key=lambda m: m[0])
-            at = datetime.strptime(m[2], "%Y%m%dT%H%M%S").replace(tzinfo=timezone.utc)
-            return int(at.timestamp()) * 1_000_000 + int(m[3])
+            return _micros(max(names, key=lambda m: m[0]))
     return 0
 
 
@@ -1134,6 +1139,42 @@ def planned(root: Path, raws: list[bytes]) -> list[str]:
         last = max(time.time_ns() // 1000, last + 1)
         names.append(journal_name(last, raw))
     return names
+
+
+def _agreed(root: Path, plan: dict) -> list[tuple[str, bytes]]:
+    """The files that a plan names, each with its line. Names that `planned` can't have given, and anything else in the place of
+    such a file, stop here, before the first line is written. Call with journal_lock held."""
+    rows, names = plan.get("rows"), plan.get("files")
+
+    def stop(why):
+        return Problem(f"the queue is saved, but its last decisions can't be added to its log: {why}. Nothing was written. "
+                       f"Keep {intent(root)}, the only record of them. A person has to look at it before the queue can change again")
+    if not isinstance(rows, list) or not rows or not all(isinstance(row, dict) for row in rows):
+        raise stop("the recovery plan has none, or something else in their place")
+    if not isinstance(names, list) or len(names) != len(rows):
+        raise stop(f"the recovery plan has {len(rows)}, and names {len(names) if isinstance(names, list) else 'no'} file(s) for them")
+    last, named = 0, list(zip(names, map(row_bytes, rows)))
+    for n, (name, raw) in enumerate(named, 1):
+        try:
+            at = _micros(JOURNAL_NAME.fullmatch(name.removeprefix(JOURNAL_DIR + "/")))
+        except (AttributeError, TypeError, ValueError):  # no text, not such a name, or no such time
+            at = 0
+        if at <= last or name != journal_name(at, raw):
+            raise stop(f"the file name in the recovery plan for decision {n} is not its own")
+        last = at
+        file = root / name
+        try:
+            folders = [root / folder for folder in Path(name).parents][-2::-1]  # from the outermost, without the checkout itself
+            if not all(stat.S_ISDIR(folder.lstat().st_mode) for folder in folders) or not stat.S_ISREG(file.lstat().st_mode):
+                raise stop(f"something that is no ordinary file is in the place of {name}")
+            there = file.read_bytes()
+        except FileNotFoundError:
+            continue
+        except OSError as e:
+            raise stop(f"{name} can't be read ({e.strerror})") from None
+        if there != raw:
+            raise stop(f"{name} already holds something else")
+    return named
 
 
 def _put(root: Path, name: str, raw: bytes) -> None:
@@ -1179,15 +1220,14 @@ def recover_audit(root):
     path = root / QUEUE
     current = digest(json.loads(path.read_bytes()) if path.exists() else {})
     if current == plan["after"]:
-        raws = [row_bytes(row) for row in plan["rows"]]
         with journal_lock(root):
-            if "files" in plan:
-                named = list(zip(plan["files"], raws))
+            if "files" in plan or "offset" not in plan:
+                named = _agreed(root, plan)
             else:
-                # An intent written before the log was a folder: its rows the log does not have yet go into the
-                # folder, after everything in it.
+                # An intent written before the log was a folder, with a place in the one file (`offset`): its rows
+                # the log does not have yet go into the folder, after everything in it.
                 have = {row.get("id") for row in journal_rows(root)}
-                missing = [raw for row, raw in zip(plan["rows"], raws) if row["id"] not in have]
+                missing = [row_bytes(row) for row in plan["rows"] if row["id"] not in have]
                 named = list(zip(planned(root, missing), missing))
             for name, raw in named:
                 _put(root, name, raw)

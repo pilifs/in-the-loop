@@ -87,6 +87,12 @@ KINDS = {
     "python3 lib/tools/default_run.py after-merge": "tests",
     "python3 llm-dlc/tools/single_run.py wait pr-x": "other",
     "python3 jobs/pipeline.py submit --manifest m.json": "other",
+    # A test file can be started by its path. As a word of another command it is only named.
+    "./test_x.py": "tests",
+    "cd llm-dlc/tools && PYTHONWARNINGS=error timeout 60 ./test_x.py -v": "tests",
+    "make\n~/checkout/llm-dlc/tools/test_x.py": "tests",
+    "cat ./test_x.py": "other",
+    "git add \\\n  ./test_x.py": "other",
     # Both a test run and a look at the queue: a test run.
     "python3 test_job_times.py && python3 jobs/pipeline.py status": "tests",
 }
@@ -98,6 +104,15 @@ class WhatACallIs(unittest.TestCase):
             self.assertEqual(costs.call_kind("Bash", command), kind, command)
         self.assertEqual(costs.call_kind("sleep", None), "sleep")           # Codex's own sleep, which has no command
         self.assertEqual(costs.call_kind("Edit", None), "other")
+
+    def test_a_command_that_comes_as_a_list_is_what_its_text_would_be(self):
+        for command, kind in KINDS.items():
+            for shell in (["bash", "-lc"], ["/bin/sh", "-e", "-c"]):
+                self.assertEqual(costs.call_kind("Bash", [*shell, command]), kind, command)
+        for command, kind in ((["python3", "-B", "test_x.py"], "tests"), (["./test_x.py"], "tests"), (["cat", "./test_x.py"], "other"),
+                              (["python3", "factory", "job", "list"], "jobs"), (["sleep", "30"], "sleep"), ([], "other"), (["ls", 7], "other"), (7, "other")):
+            for tool in ("Bash", "mcp__made_up__run"):  # another tool can mean something else by it
+                self.assertEqual(costs.call_kind(tool, command), kind, (tool, command))
         self.assertEqual(costs.call_kind("Monitor", "until python3 jobs/pipeline.py status | grep -q passed; do sleep 30; done"), "jobs")
 
 

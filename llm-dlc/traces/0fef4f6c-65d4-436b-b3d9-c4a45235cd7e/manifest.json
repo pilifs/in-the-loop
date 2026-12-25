@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2026-12-25T19:53:35.047Z",
-  "duration_seconds": 215809,
+  "ended": "2026-12-25T22:14:47.702Z",
+  "duration_seconds": 224281,
   "stats": {
-    "turns": 76,
-    "api_calls": 1326,
-    "tool_calls": 1806,
-    "tool_errors": 28,
-    "compactions": 12,
+    "turns": 79,
+    "api_calls": 1374,
+    "tool_calls": 1875,
+    "tool_errors": 29,
+    "compactions": 13,
     "peak_context_tokens": 567004,
     "usage": {
-      "input_tokens": 2796,
-      "output_tokens": 2055340,
-      "cache_read_input_tokens": 427201776,
-      "cache_creation_input_tokens": 7197950
+      "input_tokens": 2896,
+      "output_tokens": 2142416,
+      "cache_read_input_tokens": 437538847,
+      "cache_creation_input_tokens": 7489313
     }
   },
   "tools": {
-    "Bash": 1767,
+    "Bash": 1836,
     "TaskStop": 14,
     "ToolSearch": 10,
     "Skill": 4,
@@ -227,14 +227,28 @@
         "cache_creation_input_tokens": 319266
       },
       "peak_context_tokens": 341358
+    },
+    {
+      "index": 13,
+      "started": "2026-12-25T20:48:25.532Z",
+      "ended": "2026-12-25T22:14:47.702Z",
+      "turns": 3,
+      "api_calls": 48,
+      "usage": {
+        "input_tokens": 100,
+        "output_tokens": 87076,
+        "cache_read_input_tokens": 10337071,
+        "cache_creation_input_tokens": 291363
+      },
+      "peak_context_tokens": 312914
     }
   ],
   "log": {
-    "sha256": "2e11a740019bb34a9ac3c8301d267132fe58482e105087cae893d84580fecc3e",
-    "bytes": 15409800,
-    "lines": 14252,
+    "sha256": "f9ce2460b163e84dfed18f3659c8bc258a3e492e6339d16dc9e0f7ce7724247d",
+    "bytes": 16145603,
+    "lines": 14823,
     "gzip_bytes": null,
-    "cutId": "ded355a5a76c432714cb4a7d7a1394ca8e8e63c49a188a887cc50fbe26a8e87c",
+    "cutId": "289cedcc875cd999b971371add9b7558a7d1e2d7b5461e0978aefb48ff79a5b9",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -1207,6 +1221,86 @@
       "summary": "Job results · 2 passed",
       "body": "Outputs applied for 1 of the 2 job(s); 1 declared or produced none. 20261225-194501-check-the-interpreter-against-java-and-r-fb2e1f03f5cf: passed: 11 passed step(s) in 9m32s, peak 3.1 GiB (estimated 10m00s, 6.0 GiB); signals: cargo:tests×1 20261225-194503-repeat-the-ten-java-cases-with-the-repla-860c14b9898a: passed: 1 passed step(s) in 1m51s, peak 76.8 MiB (estimated 4m00s, 3.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
       "log_sha256": "2e11a740019bb34a9ac3c8301d267132fe58482e105087cae893d84580fecc3e"
+    },
+    {
+      "change_id": "xolqtttvwryztsumoolpnnvuvuxxsvtw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Take a run's total from the turns shown with it",
+      "body": "session_costs.py run read the journal once for the turns and once more for the total. If a turn ended in between, one turn was shown and the total said two. Both now come from one reading. The new total_of adds up the rows it is given, and spent keeps its answer for its other callers.\n\nThe old and the new command gave the same 3,000 outputs on random made-up journals. The quick tests that this reaches pass, except Parity.test_every_action_on_the_list_names_a_function_that_exists, which fails the same way on the line without this change.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "cc64ca553608bef171d9c51ed829572b31e91f30d324a37dac4ec9de6bc5561f"
+    },
+    {
+      "change_id": "vmoywxznluoulkuxupnzutrvswrnqokn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Restore the scratch copy that was asked for",
+      "body": "single_run.py scratch NAME --restore FOLDER --copy COPY took the newest copy whose name begins with COPY and didn't mention the others. A beginning that several copies share is now refused before any folder is made, and so is an empty name. The answer says how to list the copies.\n\nThe run's store is looked up once, so a run that gets another store meanwhile isn't listed in one and restored from the other. The strict file mode of a restore ends with it, whether it succeeds or fails. The copies and the format of the answer are the same.\n\nTested with made-up scratch and throwaway stores. The quick tests that this reaches pass, except the Parity test that already fails on the line.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "96e5bf4731b0aac0030c504ab6d5ea1961400cc43ecbf026de24c4eb75d59da5"
+    },
+    {
+      "change_id": "qksvqvpwvosqzztspyuxkoukmmvoxvuz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Find a Codex session once its first line is there",
+      "body": "rollouts_in remembered by path which folder a session started in, for as long as the process ran. A log whose first line was only half written, or that couldn't be opened for a moment, was never found again, and one that was replaced stayed with the checkout it had named before. A folder is now remembered together with the state of the file it was read from, and a failure never.\n\nA first line that is a list or a number, or that names a number as the folder, ended the search with an error for every session. Such a log is now skipped.\n\nTested with made-up logs in temporary folders. An unchanged log is still opened only once. The quick tests that this reaches pass, except the Parity test that already fails on the line.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "2dc3337bad5e16690b2c57b4f61c2abb4d33b8c7505428f4ffac582715569305"
+    },
+    {
+      "change_id": "puxqnrommruqmppvxlzwtswmqywnzmvw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Leave out a log that is replaced while it is read",
+      "body": "Two findings of la-r's review. A Codex log that was replaced or removed while its first line was read could still be listed once under the checkout that the old one named. It is now left out of that look, and the next one finds what is there. A log that only grew still counts.\n\nEach restore of a scratch copy has an index name of its own. With the process number in the name, a refused restore could remove the index of another one.\n\nBoth have a test with made-up files. The quick tests that this reaches pass, except the Parity test that already fails on the line.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "1586c82922b870dae09e9d7ff7e243e58c7257b8f0e05984b93d399927bec580"
+    },
+    {
+      "change_id": "ytknltvmtywtsozwsnxnlxkvvnvmmyxs",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Say in brief show that a brief is parked",
+      "body": "python3 factory brief show NAME named the next step of a brief that is parked or waits for its intake, as if it could start. Its first line now says parked or pending intake, by the rule that queue list uses. A pending brief has no next step in it, because no phase starts before the intake is finished. The data is the same.\n\nTested with made-up briefs. The quick tests that this reaches pass, except the Parity test that already fails on the line.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "518e60633e95d68d36b89d61ba2296c74d54cee65a5ade7f9c4e73969c8732c0"
+    },
+    {
+      "change_id": "qkkmluzmtxwtwkwwpzkvkqqoqrulopzy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Count a command that comes as a list like its text",
+      "body": "A turn's time split asks for each tool call whether it was a test, a wait on jobs or something else. A command given as a list of words ended that with a TypeError. The loop's display passed over the call, so its time counted as the rest, and tool_time.py split stopped. The list is now turned into text first, for the split and for the report on tool time.\n\nA test file that is itself the command, such as ./test_x.py, now counts as a test. As a word of another command (cat ./test_x.py) it still doesn't. Splits on record stay as they are.\n\nTested with made-up calls and logs. The quick tests that this reaches pass, and so do the replays.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "bea3e588b7843fbd247e085a550c46322e68dd0cf22adcd5e5802e6c49e0f9e6"
+    },
+    {
+      "change_id": "qrnoqolzlkpqzvktyrrvvoopllsskwqv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep a damaged recovery plan and its queue decisions",
+      "body": "A change to the queue first writes a plan with its log rows and their file names, then the queue, then the rows. After an interruption recover_audit paired rows and names without counting them. With one name missing it wrote one decision, lost the other and deleted the plan. It could also write under a wrong name or over another row.\n\nThe whole plan is now checked before the first row is written: one name for each row, in order, each the name that the row would get, and no file there that holds something else. If anything is wrong, nothing is written, the plan stays, and every change to the queue stops with a message that names the plan. Plans from before the names were kept are carried out as before.\n\n1,500 sound made-up plans, cut off at random places, all went through and gave the same files as the old code. The quick tests that this reaches pass, and so do the replays.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "7af482be3beed596d6108818a6d3fb297d99811c90fd326d8ed77efc334566c2"
+    },
+    {
+      "change_id": "ztxvmqmyxsmqqnulxtksmlqtsmqokrlu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check what a recovery plan holds and where it goes",
+      "body": "Two findings of la-r's review. A link in the place of a planned file was replaced, and one in the place of its day stopped the recovery after the first row. Anything but an ordinary file in an ordinary folder now stops it before the first row.\n\nA plan without rows, or with something else among them, was deleted or written where no reader sees it. It now stays, and the message says so.\n\nThe 1,500 sound made-up plans still go through. The quick tests that this reaches pass, and so do the replays.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "e9af76225c5cb53794cf4e29889c3a1eaec6eebd63de1232722f9ae8cdfe03e0"
+    },
+    {
+      "change_id": "mpxuqkqztpopukuzszouwvryxlrywytv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Tell an older recovery plan by its own field",
+      "body": "A finding of la-r's review. A plan that had lost its whole list of file names was taken for one from before the names were kept, so its decisions got new names and it was deleted. Every version that wrote no names wrote an offset, so only a plan with that field is carried out the old way.\n\nThe 1,500 sound made-up plans still go through. The quick tests that this reaches pass, and so do the replays.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "67b85354f8c5b820a4066e454337e7aa55f5b017cbf51e24eaf668d5d6893040"
+    },
+    {
+      "change_id": "rvusuzspmwsklzlouvkoxnusxnmtmnmu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Stop a queue recovery at a link anywhere above the log",
+      "body": "A finding of la-r's review. If the log's folder itself was a link, the recovery wrote the decisions there and deleted its plan. The step that publishes a changed review setting then refused them, because it takes no file below a link. The recovery now has the same rule for every folder on the way and stops before the first row.\n\nThe 1,500 sound made-up plans still go through. The quick tests that this reaches pass, and so do the replays.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "f9ce2460b163e84dfed18f3659c8bc258a3e492e6339d16dc9e0f7ce7724247d"
     }
   ],
   "logs": {
@@ -2170,6 +2264,96 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "aa23cbda4df11c303374ab9d877bfef131bcb46d654c1d6308c175074e8ac50c",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "cc64ca553608bef171d9c51ed829572b31e91f30d324a37dac4ec9de6bc5561f": {
+      "url": null,
+      "bytes": 15671377,
+      "lines": 14438,
+      "gzip_bytes": null,
+      "cutId": "bfc5edbcc293080047a261600635e0413b7e8d33d33c0cb3473e9d8d688a6fdd",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "96e5bf4731b0aac0030c504ab6d5ea1961400cc43ecbf026de24c4eb75d59da5": {
+      "url": null,
+      "bytes": 15721982,
+      "lines": 14481,
+      "gzip_bytes": null,
+      "cutId": "8a8062a0244a40f327567398c0b3801a4d0734fa32989f1dcfb7e1b9b942eb25",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "2dc3337bad5e16690b2c57b4f61c2abb4d33b8c7505428f4ffac582715569305": {
+      "url": null,
+      "bytes": 15787939,
+      "lines": 14511,
+      "gzip_bytes": null,
+      "cutId": "02f82420352641ed025d47f3410bb6e30352a4bcfd167cf5edeb14f72d461a02",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "1586c82922b870dae09e9d7ff7e243e58c7257b8f0e05984b93d399927bec580": {
+      "url": null,
+      "bytes": 15819408,
+      "lines": 14536,
+      "gzip_bytes": null,
+      "cutId": "87015b07b5348ec8b0be0a2d8af19a66dff522d8fe361904b55b3a2921ace0f7",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "518e60633e95d68d36b89d61ba2296c74d54cee65a5ade7f9c4e73969c8732c0": {
+      "url": null,
+      "bytes": 15852649,
+      "lines": 14559,
+      "gzip_bytes": null,
+      "cutId": "414718a55fa074a4c369ed7bf59c703a17dd12d41fe394576c44851fa99a5ac1",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "bea3e588b7843fbd247e085a550c46322e68dd0cf22adcd5e5802e6c49e0f9e6": {
+      "url": null,
+      "bytes": 15940841,
+      "lines": 14623,
+      "gzip_bytes": null,
+      "cutId": "7dc77abd9dc4a3eba98ea34a7b4325f37581ede9fe61096cef53c77d2fd795bf",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "7af482be3beed596d6108818a6d3fb297d99811c90fd326d8ed77efc334566c2": {
+      "url": null,
+      "bytes": 16004126,
+      "lines": 14676,
+      "gzip_bytes": null,
+      "cutId": "d35cd0e68941cabe48786949610589b003140e8b2aa90c802a545ca948796f38",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "e9af76225c5cb53794cf4e29889c3a1eaec6eebd63de1232722f9ae8cdfe03e0": {
+      "url": null,
+      "bytes": 16031040,
+      "lines": 14697,
+      "gzip_bytes": null,
+      "cutId": "af78c907f989b39b8a36a17b5d967272445e2dba7db0c3279349e453e4376a8e",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "67b85354f8c5b820a4066e454337e7aa55f5b017cbf51e24eaf668d5d6893040": {
+      "url": null,
+      "bytes": 16093908,
+      "lines": 14756,
+      "gzip_bytes": null,
+      "cutId": "4627fcf22a011933d868208722dd6f93a99c04bfc511a3ed8ba3bf78ea8a39cf",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "f9ce2460b163e84dfed18f3659c8bc258a3e492e6339d16dc9e0f7ce7724247d": {
+      "url": null,
+      "bytes": 16145603,
+      "lines": 14823,
+      "gzip_bytes": null,
+      "cutId": "289cedcc875cd999b971371add9b7558a7d1e2d7b5461e0978aefb48ff79a5b9",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }
