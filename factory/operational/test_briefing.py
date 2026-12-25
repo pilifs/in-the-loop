@@ -102,6 +102,31 @@ class Briefing(AdmissionFixture, unittest.TestCase):
             self.assertEqual(self.ask("now", code=3)["state"], "inputs-changed")
 
     @cost("tool")
+    def test_a_rewritten_runner_notice_is_read_live_and_must_still_explain_every_job(self):
+        pipe = observe.pipeline(self.root)
+        state = self.root / "verification/.state"
+        notice = state / "scheduling.json"
+        pid = os.getpid()
+        write(state / "runner.json", dict(pid=pid, code=dict(digest="previous", formatLevel=99)))
+        data = dict(pid=pid, jobs={ONE: dict(state="deferred", why="first")})
+        write(notice, data)
+        with patch.object(pipe, "runner_pid", return_value=pid):
+            self.ask("ingest", "--briefing")
+            write(notice, dict(data, disk={"mode": "other"}))
+            self.assertEqual(self.ask("now")["jobs"][0]["why"], "first")
+            self.assertEqual(self.ask("compare", "--briefing")["state"], "agrees")
+            # Even an equivalent rewrite during the read must fail the closing check.
+            def rewrite(at, **kw):
+                write(notice, data)
+                return checks(at)
+            self.live.side_effect = rewrite
+            self.assertEqual(self.ask("now", code=3)["state"], "inputs-changed")
+            self.live.side_effect = checks
+            data["jobs"][ONE]["why"] = "different"
+            write(notice, data)
+            self.assertEqual(self.ask("now", code=3)["state"], "jobs-changed")
+
+    @cost("tool")
     def test_watcher_rewrite_preserves_the_projection_and_uses_live_text(self):
         self.ask("ingest", "--briefing")
         path = self.queue.parent / "single-private-run/watch.json"

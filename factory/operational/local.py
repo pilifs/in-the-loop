@@ -181,7 +181,7 @@ class Session:
                     # A run writes its record every few seconds. The jobs were just found unchanged, so read only the records.
                     with self._pausing(began):
                         self.tried_anchor, self.tried_at = anchor, at
-                        self._reread(db, previous, at, stamp, check)
+                        self._reread(db, previous, at, stamp, check, cut.fixed_inputs)
                 elif stamp and self.follow:
                     from . import briefing
                     check()
@@ -202,7 +202,7 @@ class Session:
                 end = time.monotonic()
                 self.resume_at = end + min(15.0, max(1.0, 3 * (end - began)))
 
-    def _reread(self, db, previous, at, stamp, check):
+    def _reread(self, db, previous, at, stamp, check, fixed_inputs):
         """Join new brief and run records to the job observation that still holds. Records that move meanwhile wait for the next look."""
         from . import briefing
         docs = self._documents(stamp)
@@ -213,7 +213,7 @@ class Session:
             db.execute("BEGIN IMMEDIATE")
             if previous != views.get(db, "workspaces", self.scope):
                 raise project.Moved
-            briefing.publish(db, self.scope, docs, encoded(previous), stamp, verified=at)
+            briefing.publish(db, self.scope, docs, encoded(previous), stamp, verified=at, fixed_inputs=fixed_inputs)
         self.activity_stamp = stamp
 
     def _read(self, db, check, anchor, previous, at, cut):
@@ -252,7 +252,7 @@ class Session:
             views.replace(db, before, after)
             if docs is not None and not self.withheld:
                 from . import briefing
-                briefing.publish(db, scope, docs, header, stamp)
+                briefing.publish(db, scope, docs, header, stamp, fixed_inputs=cut.fixed_inputs)
             attempts.apply(db)
             db.execute("INSERT OR REPLACE INTO workspaces VALUES (?,?)", (scope + ":", header))
             db.execute("DELETE FROM metadata WHERE key=?", ("discards:" + scope,))

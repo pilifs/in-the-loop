@@ -188,10 +188,12 @@ after half the age budget, without changing the original observation time. A bou
 32 subsequent sequence positions can confirm unrelated ledger traffic without advancing a cursor.
 New landings, relevant events or reconciliation lag require catch-up.
 
-A commit in a secondary workspace can precede the follower's next reading. If only those queue
-heads changed, the preview evaluates the new heads in order, checks job identity, order, state,
-source, receipt owner and explanations against the observation, then checks the new inputs again.
-The primary head, ordered receipt owners, runner inputs, attempts and deadlines remain binding.
+A commit in a secondary workspace or a rewritten runner scheduling notice can precede the
+follower's next reading. If only those inputs changed, the preview evaluates the new heads and
+notices, checks job identity, order, state, source, receipt owner and explanations against the
+observation, then checks the exact inputs again. A newly created or removed notice, a changed
+primary head, receipt ownership, process identity, claim, permit or attempt still requires a
+refresh. Collection deadlines still apply. The ingester continues to check every notice rewrite.
 This check never advances the store. A prior watcher rewrite is usable only when all projected
 facts agree with a stable live reading. During rendering another rewrite requires identical live JSON.
 On failure the previous complete observation remains available for diagnosis. Never use a partial preview.

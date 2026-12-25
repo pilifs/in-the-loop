@@ -76,12 +76,12 @@ def _owners(scope, docs):
         yield (doc["first"], doc["tree"]), doc["additional"]
 
 
-def publish(db, scope, docs, header, stamp, *, verified=None):
+def publish(db, scope, docs, header, stamp, *, verified=None, fixed_inputs=None):
     """Join the three observations to the same SQLite commit. The ledger position is a separate input."""
     saved = json.loads(header)
     published = dict(type="briefing_cuts", version=1, scope=scope, instance=saved["instance"],
                      observed=saved["observed"], verified=verified or saved["observed"], local=key(saved),
-                     stamp=stamp, digest=_digest(docs), order_digest=key(docs["job_order"]))
+                     stamp=stamp, digest=_digest(docs), order_digest=key(docs["job_order"]), fixed_inputs=fixed_inputs)
     after = dict(docs, briefing_cuts={scope + ":": encoded(published)})
     views.replace(db, _rows(db, scope), after, tables=database.BRIEFING_TABLES)
 
@@ -181,16 +181,17 @@ def _same_inputs(root, position, head):
     return _covers(through, head)
 
 
-def _ready(root, cfg, repo, tracker, saved, cut, position, attempts, *, previous_heads=(), original=None):
+def _ready(root, cfg, repo, tracker, saved, cut, position, attempts, *, original=None):
     status = local._coverage(dict(saved, observed=cut["verified"]), cfg.max_age_seconds, now=time.time())
     if status["state"] != "observed":
         raise database.Error(status["state"])
     head = source.pin(root, position)
     if head["repository"] != repo or not _same_inputs(root, position, head):
         raise database.Error("writer-behind")
-    inputs = tracker.probe(previous_heads=previous_heads)
+    inputs = tracker.probe()
     scope, jobs, digest = attempts
-    if saved["stamp"] not in (inputs.stamp, inputs.previous_stamp) or attempt_history.live_stamp(scope, inputs.state, jobs) != digest:
+    recheck = original is None and inputs.fixed_inputs and inputs.fixed_inputs == cut.get("fixed_inputs")
+    if (inputs.stamp != saved["stamp"] and not recheck) or attempt_history.live_stamp(scope, inputs.state, jobs) != digest:
         raise database.Error("inputs-changed")
     stamp = activity.stamp(root)
     if original is not None and stamp != cut["stamp"]:
@@ -232,9 +233,9 @@ def _answer(root, cfg, repo, tracker, compare):
     start = time.monotonic()
     cut, saved, position, rows, records, attempts, heads = _snapshot(cfg, root, repo, scope)
     tracker.result_owners.update(_owners(scope, rows.pop("result_owners")))
-    inputs, stamp = _ready(root, cfg, repo, tracker, saved, cut, position, attempts, previous_heads=heads)
-    # The pipeline reevaluates the actual new heads in order and drops retired lookup hints.
-    # After this first probe neither a second change of heads nor a change of owner is allowed.
+    inputs, stamp = _ready(root, cfg, repo, tracker, saved, cut, position, attempts)
+    # Evaluate current heads and runner notices once. Bind every subsequent check
+    # to this exact reading, even when all projected job states remain unchanged.
     current = dict(saved, stamp=inputs.stamp)
     last = _last(scope, rows.pop("job_origins"), set(heads))
     order = Order(scope, rows.pop("job_order", {}))

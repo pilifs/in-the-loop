@@ -26,7 +26,7 @@ class Pause(unittest.TestCase):
         self.enterContext(patch.object(local, "time", self.clock))
         self.tracker = Mock()
         self.tracker.probe.side_effect = lambda: SimpleNamespace(
-            stamp=self.stamp, state=self.root, heads=[], sides=[], paths=[])
+            stamp=self.stamp, fixed_inputs=self.stamp, state=self.root, heads=[], sides=[], paths=[])
         self.real_project = local._project
         self.read = self.enterContext(patch.object(local, "_project", side_effect=self.observe))
         self.session = local.Session(self.root, "fixture", self.tracker, follow=True)
