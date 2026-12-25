@@ -136,6 +136,13 @@ impl Made {
             return;
         }
         let of = of();
+        // A zipped circuit can be narrower than an operand. Its full value
+        // cannot be used as an operand at the width of the result.
+        if let Of::Sum(a, b) | Of::Difference(a, b) | Of::Choice(_, a, b) = &of {
+            if a.len() != out.len() || b.len() != out.len() {
+                return;
+            }
+        }
         // One that folded to its operand is no new number.
         let folded = match &of {
             Of::Sum(a, b) | Of::Difference(a, b) | Of::Choice(_, a, b) => out == a || out == b,
@@ -379,12 +386,16 @@ const NAMES: Lit = 1 << 30;
 /// What such a thing is of. It is the same whenever it is met again.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 enum What {
-    /// How a number was made.
+    /// An expression recorded once for this word in Made::numbers.
     Number(usize),
+    /// A zero extension inferred before an expression for the same bits was recorded.
+    ZeroExtension(usize),
     /// Two reads of an array.
     Reads(usize, usize),
-    /// What a literal says.
-    Literal(Lit),
+    /// A gate's branches and the alternatives of a comparison can describe
+    /// the same literal. A later comparison may also describe its opposite.
+    Gate(Lit),
+    Comparison(Lit, bool),
     /// An unknown, and the whole number below what it was.
     Part(usize, i128),
 }
@@ -618,7 +629,7 @@ impl Question<'_> {
             plain.push(Form::default().less(&was)?);
             let mut more = same(&is, &was.plus(&Form::constant(1i128 << top), 1)?)?;
             more.push(was.plus(&Form::constant(1), 1)?);
-            let what = What::Number(unknown);
+            let what = What::ZeroExtension(unknown);
             let sides = vec![self.side(what, 0, plain), self.side(what, 1, more)];
             self.waits(sides, false, 0);
         }
@@ -754,7 +765,7 @@ impl Question<'_> {
                     Gate::And(a, b) if lit > 0 => todo.extend([(a, why), (b, why)]),
                     Gate::And(a, b) => self.waits([-a, -b].map(|by| Side { by, lits: Vec::new(), forms: Vec::new(), asks: None }).into(), false, why),
                     Gate::Ite(first, a, b) => {
-                        let what = What::Literal(lit);
+                        let what = What::Gate(lit);
                         let sides = [[first, as_said(a)], [-first, as_said(b)]].into_iter().enumerate();
                         let sides = sides.map(|(n, lits)| Side { lits: lits.into(), ..self.side(what, n, Vec::new()) }).collect();
                         self.waits(sides, false, why);
@@ -832,7 +843,7 @@ impl Question<'_> {
         if let [forms] = &sides[..] {
             return forms.iter().try_for_each(|form| self.at_most_zero(form, why));
         }
-        let sides = sides.into_iter().enumerate().map(|(n, forms)| self.side(What::Literal(lit), n, forms)).collect();
+        let sides = sides.into_iter().enumerate().map(|(n, forms)| self.side(What::Comparison(lit, holds), n, forms)).collect();
         self.waits(sides, false, why);
         Ok(())
     }
@@ -1543,6 +1554,29 @@ mod tests {
     use super::*;
 
     #[test]
+    fn learning_about_a_zero_extension_does_not_label_a_later_sum() {
+        let mut made = Made::of_width(1);
+        let (byte, wider) = (vec![2, 3], vec![2, 3, FALSE]);
+        made.number(&byte, || Of::Read(1, vec![FALSE; 32]));
+        let gate = |_: usize| Gate::Other;
+        let mut first = Question { made: &made, gate: &gate, known: Known::default() };
+        let mark = first.mark();
+        first.form(&wider).unwrap();
+        let names = |q: &Question<'_>| q.wait.last().unwrap().0.sides.iter().map(|s| s.by).collect::<HashSet<_>>();
+        let extension = names(&first);
+        first.back_to(mark);
+        let known = first.known;
+
+        // The same bits can result from adding disjoint bits with no carries.
+        // The old alternatives describe the sign of the short word, the new
+        // alternatives describe overflow. They cannot share learned clauses.
+        made.number(&wider, || Of::Sum(vec![2, FALSE, FALSE], vec![FALSE, 3, FALSE]));
+        let mut second = Question { made: &made, gate: &gate, known };
+        second.form(&wider).unwrap();
+        assert!(extension.is_disjoint(&names(&second)));
+    }
+
+    #[test]
     fn a_wide_intermediate_is_left_to_the_bit_solver() {
         let mut made = Made::of_width(1);
         let wide = (2..130).collect::<Bits>();
@@ -1550,6 +1584,12 @@ mod tests {
         made.says(200, Says::Under, &wide, &wide);
         assert!(made.numbers.is_empty() && made.says.is_empty());
         let word = wide[..64].to_vec();
+        let short = word[..32].to_vec();
+        let other = wide[64..96].to_vec();
+        made.number(&short, || Of::Sum(word.clone(), other.clone()));
+        made.number(&short, || Of::Difference(other.clone(), word.clone()));
+        made.number(&short, || Of::Choice(150, other, word.clone()));
+        assert!(made.numbers.is_empty());
         made.number(&word, || Of::Low(wide.clone()));
         made.says(201, Says::Same, &word, &vec![FALSE; 64]);
         assert!(matches!(ask(&mut None, &made, &|_| Gate::Other, &[201], FIRST_STEPS), Answer::Open));

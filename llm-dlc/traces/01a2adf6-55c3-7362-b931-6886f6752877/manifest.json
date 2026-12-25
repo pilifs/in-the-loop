@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-25T16:08:52.431Z",
-  "ended": "2026-12-25T18:38:06.406Z",
-  "duration_seconds": 8954,
+  "ended": "2026-12-25T18:43:22.522Z",
+  "duration_seconds": 9270,
   "stats": {
     "turns": 6,
-    "api_calls": 801,
-    "tool_calls": 1521,
+    "api_calls": 833,
+    "tool_calls": 1586,
     "tool_errors": 27,
     "compactions": 3,
     "peak_context_tokens": 427992,
     "usage": {
-      "input_tokens": 1471638,
-      "output_tokens": 232734,
-      "cache_read_input_tokens": 207617619,
+      "input_tokens": 1513135,
+      "output_tokens": 241641,
+      "cache_read_input_tokens": 216791927,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 793,
-    "Bash": 692,
+    "exec": 825,
+    "Bash": 725,
     "apply_patch": 36
   },
   "files_touched": [
@@ -103,24 +103,24 @@
     {
       "index": 3,
       "started": "2026-12-25T17:59:19.005Z",
-      "ended": "2026-12-25T18:38:06.406Z",
+      "ended": "2026-12-25T18:43:22.522Z",
       "turns": 2,
-      "api_calls": 157,
+      "api_calls": 189,
       "usage": {
-        "input_tokens": 253703,
-        "output_tokens": 45750,
-        "cache_read_input_tokens": 27664132,
+        "input_tokens": 295200,
+        "output_tokens": 54657,
+        "cache_read_input_tokens": 36838440,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 261657
+      "peak_context_tokens": 302820
     }
   ],
   "log": {
-    "sha256": "f4391585012fb5a8a7402ce47dfc52fb729941bc6eb275eeecd082ecaac70e35",
-    "bytes": 11911016,
-    "lines": 6464,
+    "sha256": "f65cfa17ba669c4d46413fbc869f76bbdd6b88ec68404f9ca936a07ff02350d9",
+    "bytes": 12231818,
+    "lines": 6728,
     "gzip_bytes": null,
-    "cutId": "f8a29f21557ba2dd4744ee32627f2ecd2ff2e7eb7379839c62262f9454f6ec73",
+    "cutId": "0a1217c22223ca557fb7be75e73adc1569a956235fc9d912df3049e5ef215445",
     "generation": 1,
     "stream": "01a2adf6-55c3-7362-b931-6886f6752877"
   },
@@ -389,6 +389,14 @@
       "summary": "Repeat the ten cases and CPIO evidence (verification pending)",
       "body": "Use prepared revision 4af140cf348a0329848ac29264c654456114eecf for all three jobs. 20261225-183743-check-all-ten-java-verdict-cases-after-c-f8b7beacb108 repeats the ten cases and controls with the same Java sources. 20261225-183744-recheck-cpio-stream-claims-without-heap-06db814ed0a4 repeats both sides of the five CPIO questions that named the heap floor. 20261225-183746-check-the-corrected-java-verdicts-and-ge-0bc87f4158bb checks the new regressions and earlier loop, array and paired suites, with generated JVM comparisons and arithmetic against the bit solver.\n\nAll three submission previews, the selected quick checks and saved replays passed.",
       "log_sha256": "f4391585012fb5a8a7402ce47dfc52fb729941bc6eb275eeecd082ecaac70e35"
+    },
+    {
+      "change_id": "wllzvzsornuovoxwzxpvnmmqxxmwpwkl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep arithmetic choices tied to the fact that introduced them",
+      "body": "The same bits can first be read as a zero extension and later be recorded as a sum. Backtracking keeps the names used in learned clauses. Give the sign and overflow alternatives distinct names. Likewise separate a conditional gate from the comparisons of its literal in either polarity. Decline arithmetic shortcuts for mismatched operand widths.\n\nA direct test of the two decompositions failed before the fix. It and the width controls passed afterwards, along with the affected quick Python selection, saved replays and test inventory lint. No Java verdict is known to depend on the collision. Random comparisons follow in the queue.",
+      "log_sha256": "f65cfa17ba669c4d46413fbc869f76bbdd6b88ec68404f9ca936a07ff02350d9"
     }
   ],
   "logs": {
@@ -686,6 +694,15 @@
       "lines": 6464,
       "gzip_bytes": null,
       "cutId": "f8a29f21557ba2dd4744ee32627f2ecd2ff2e7eb7379839c62262f9454f6ec73",
+      "stream": "01a2adf6-55c3-7362-b931-6886f6752877",
+      "generation": 1
+    },
+    "f65cfa17ba669c4d46413fbc869f76bbdd6b88ec68404f9ca936a07ff02350d9": {
+      "url": null,
+      "bytes": 12231818,
+      "lines": 6728,
+      "gzip_bytes": null,
+      "cutId": "0a1217c22223ca557fb7be75e73adc1569a956235fc9d912df3049e5ef215445",
       "stream": "01a2adf6-55c3-7362-b931-6886f6752877",
       "generation": 1
     }
