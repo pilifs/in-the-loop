@@ -793,10 +793,19 @@ def review(base):
         raise SystemExit(f"review needs one base revision, got {base}")
     revision, = revisions
     files = [p for p in changed if re.fullmatch(r"replays/[^/]+/.*\.json", p) or re.search(r"(^|/)test_[^/]+\.py$", p)]
-    prior_files = git_objects.tree_files(ROOT, jj, [(revision, name) for name in files])
+    records = [p for p in changed if re.fullmatch(r"llm-dlc/regressions/esc-[a-f0-9]{32}\.json", p)]
+    prior_files = git_objects.tree_files(ROOT, jj, [(revision, name) for name in files + records])
+    linked = guards()
+    for path in records:
+        if old := prior_files[revision, path]:
+            record = json.loads(old)
+            for ref in record.get("guards", []):
+                linked[ROOT / ref["selector"]].append(record["id"])
     for file in files:
         here, before = ROOT / file, prior_files[revision, file]
         if file.endswith(".json"):
+            if here in linked:
+                lines.append(f"linked guard, {file}  {' '.join(sorted(set(linked[here])))}")
             if not here.is_file():
                 lines.append(f"replay removed, {file}")
                 continue

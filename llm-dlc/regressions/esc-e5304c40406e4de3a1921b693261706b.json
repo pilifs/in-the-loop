@@ -1,0 +1,32 @@
+{
+  "id": "esc-e5304c40406e4de3a1921b693261706b",
+  "date": "2026-12-25",
+  "classification": "escape",
+  "stage": "review",
+  "component": "test guards",
+  "paths": [
+    "lib/tools/guard_evidence.py"
+  ],
+  "originalRun": "tests-3",
+  "detectingRun": "tests-3 review",
+  "head": "bd31aa2dbf2984980b99031d61553d69d788c8c8",
+  "symptom": "A tool passed under the unit profile while a pending proof was left out under the tool profile.",
+  "evidence": "llm-dlc/loops/itl-test-strategy-3-results.md#review-at-handoff",
+  "invariant": "A passing attempt has to use a profile that actually includes its tier.",
+  "cause": "missing profile check",
+  "miss": "missing scenario",
+  "lesson": "Check the recorded profile and the pending exception against the runner.",
+  "guards": [
+    {
+      "selector": "lib/tools/test_guard_evidence.py::Guards.test_tool_and_pending_guards_need_the_profile_that_runs_them",
+      "strategy": "unit",
+      "claim": "A passing attempt has to use a profile that actually includes its tier.",
+      "control": "The tool profile accepts a tool and a pending proof but leaves an ordinary proof out.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/itl-test-strategy-3-results.md#review-at-handoff"
+      }
+    }
+  ],
+  "next": "Keep the positive and negative examples together when changing the checker."
+}

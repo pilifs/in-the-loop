@@ -56,7 +56,8 @@ class Guards(unittest.TestCase):
         if ref not in self.doc["attempts"]:
             self.doc["attempts"].append(ref)
         row = dict(ref, run=self.run, build=False, complete=True, exit=0, planned=[self.exact],
-                   cases=[dict(name=self.exact, status="passed")], executed=1, failed=0, errors=0, skipped=0)
+                   cases=[dict(name=self.exact, status="passed")], executed=1, failed=0, errors=0, skipped=0,
+                   profile={"TEST_COST": "unit"})
         self.write(self.folder / slot / "attempt.json", {**row, **updates})
 
     def query(self, **args):
@@ -122,6 +123,42 @@ class Guards(unittest.TestCase):
         self.doc["tree"] = "d" * 40
         with patch.object(evidence.default_run, "_out", return_value="llm-dlc/regressions/" + self.key + ".json"):
             self.assertEqual(self.query().data["guards"][1]["execution"], "stale tree")
+
+    # guards: esc-298578a76ffb41e1a799a7988159e74d
+    def test_a_persistent_failure_is_not_a_successful_retry(self):
+        failed = dict(exit=1, failed=1, cases=[dict(name=self.exact, status="failed")])
+        self.attempt(**failed)
+        self.attempt(2, **failed)
+        self.assertEqual(self.query().data["guards"][0]["execution"], "mismatch")
+        self.attempt(2)
+        self.assertEqual(self.query().data["guards"][0]["execution"], "retry-only")
+
+    # guards: esc-e5304c40406e4de3a1921b693261706b
+    def test_tool_and_pending_guards_need_the_profile_that_runs_them(self):
+        for tier, pending, profile, expected in (
+            ("tool", False, "unit", "left out"), ("tool", False, "tool", "matched"),
+            ("proof", True, "unit", "left out"), ("proof", True, "tool", "matched"),
+            ("proof", False, "tool", "left out"), ("proof", False, "proof", "matched"),
+        ):
+            with self.subTest(tier=tier, pending=pending, profile=profile):
+                test = dict(file=self.path, name=self.name, tier=tier, retier="pending" if pending else None)
+                self.write("lib/tests/costs.json", dict(python=[test], rust=[]))
+                self.attempt(profile={"TEST_COST": profile})
+                self.assertEqual(self.query().data["guards"][0]["execution"], expected)
+
+    def test_unrelated_rows_cannot_hide_or_invalidate_the_selected_inventory(self):
+        self.write("llm-dlc/regressions/esc-" + "9"*32 + ".json", dict(
+            id="esc-" + "9"*32, stage="use", paths=["other.py"], symptom="bad", evidence="other", next="fix",
+            guards=[dict(selector="test_missing.py::Missing.test")]))
+        self.assertEqual(self.query(escape=self.key).code, 0)
+        self.assertEqual(self.query().code, 1)
+        self.assertFalse(tests.strategy(self.selector).data["issues"])
+        inventory = self.root / "lib/tests/costs.json"
+        doc = json.loads(inventory.read_bytes())
+        doc["python"].append(dict(file=self.path, name="Other.test", tier="unit"))
+        self.write(inventory, doc)
+        for path in (self.path, "./" + self.path):
+            self.assertEqual(tests.strategy(path).data["unreviewed"], 1)
 
 
 if __name__ == "__main__":

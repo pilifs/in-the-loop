@@ -50,6 +50,25 @@ The line had fixed it in `26a3d5be5d`. The worker synced the unpublished draft t
 - Quick run `2f3c4e9093144a249003a5eed092417e` passed 1,592 tests and 199 saved cases across 22 components.
   No slow suite, full default, timing tier, proof job or live agent trial ran. No comparison used live history.
 
+## Review at handoff
+
+The reviewer began on `ce100ba165ea` before the worker's handoff of `bd31aa2dbf29` at 22:17:49 UTC.
+The directory lookup and overly broad inventory comparison were already identified before handoff.
+Four other faults were first confirmed at 22:18:39 and still present in the submitted revision. To
+resolve the overlap we counted those four from their first confirmed failures. Their record IDs
+are linked below. The same four tests failed against the submitted code in a temporary read-only
+view and passed against the correction. The two processes took 0.65 and 0.53 seconds including startup.
+
+| Record | What the original checker did | Control |
+|---|---|---|
+| [Retry](../regressions/esc-298578a76ffb41e1a799a7988159e74d.json) | Called two failures a successful retry | A failed first attempt followed by a clean success is retry-only |
+| [Profile](../regressions/esc-e5304c40406e4de3a1921b693261706b.json) | Accepted a tool test in unit mode and missed a pending proof in tool mode | The tool profile still leaves an ordinary proof out |
+| [Metadata](../regressions/esc-2900aca33e374ebea38717eab081288b.json) | Raised AttributeError on a null reason | A complete record still validates |
+| [Rust source](../regressions/esc-2369c343bcf84921a16a46c36e3ac221.json) | Mistook quoted attribute text for the start of the test | Renaming just the method or changing the ID still fails |
+
+The isolated repository also checked an older revision after adding an unrelated inventory row.
+That lookup passed. Changing the selected test's tier or its assertion invalidated the evidence.
+
 ## Remaining work in order
 
 1. Leave VF-150 open for a natural first lock from a shallow mirror. The local Git test is linked.

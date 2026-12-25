@@ -18,9 +18,14 @@ def _read(folder, relative):
     return json.loads(path.read_bytes())
 
 
-def revision(root, rev, files):
+def revision(root, rev, links):
     """Read the named revision or the last jj snapshot without snapshotting the working copy."""
     import git_objects
+
+    files = {*(g["file"] for g in links), *(f"{escapes.FOLDER}/{g['escape']}.json" for g in links),
+             *(f"replays/{g['target']}/component.py" for g in links if g["kind"] == "replay")}
+    tests = [g for g in links if g["kind"] != "replay"]
+    inventory = "lib/tests/costs.json"
 
     def jj(*args):
         return subprocess.run(["jj", "--ignore-working-copy", "--quiet", *args], cwd=root, capture_output=True, text=True)
@@ -34,9 +39,19 @@ def revision(root, rev, files):
         if not re.fullmatch("[0-9a-f]{40,64}", commit):
             raise ValueError("revision unavailable")
         tree = git_objects.git(root, "rev-parse", "--verify", commit + "^{tree}").stdout.decode().strip()
-        saved = git_objects.tree_files(root, jj, [(commit, f) for f in files])
+        wanted = [(commit, f) for f in files]
+        if tests:
+            wanted.append((commit, inventory))
+        saved = git_objects.tree_files(root, jj, wanted)
         if any(saved[commit, f] != (root / f).read_bytes() for f in files):
             raise ValueError("the selected guard definition differs from that revision")
+        if tests:
+            old = json.loads(saved[commit, inventory] or b"{}")
+            for g in tests:
+                name = g["selector"].partition("::")[2]
+                entries = [r for r in old.get(g["kind"], []) if (r["file"], r["name"]) == (g["file"], name)]
+                if len(entries) != 1 or (entries[0]["tier"], entries[0].get("retier") == "pending") != (g["tier"], g["pending"]):
+                    raise ValueError("the selected test tier differs from that revision")
     return commit, tree
 
 
@@ -63,7 +78,7 @@ def _attempt(folder, doc, link):
     if not isinstance(targets, list):
         return "unavailable"
     selected = target in targets
-    first, retry = [], False
+    first, retries = [], []
     for ref in doc["attempts"]:
         if ref["target"] != target:
             continue
@@ -79,16 +94,23 @@ def _attempt(folder, doc, link):
             return "incomplete"
         cases = [c["status"] for c in row["cases"] if c["name"] == name]
         if row["number"] == 1:
-            first.append((row, cases))
-        elif cases:
-            retry = True
-    if retry:
-        return "retry-only"
+            first.append(_outcome(row, cases, link))
+        elif row["number"] > 1 and cases:
+            retries.append(_outcome(row, cases, link))
+        elif row["number"] < 1:
+            return "incomplete"
+    if len(first) > 1 or len(retries) > 1:
+        return "ambiguous"
+    if retries:
+        if retries[0] != "matched":
+            return retries[0]
+        return "retry-only" if first != ["matched"] else "ambiguous"
     if not first:
         return "unavailable" if selected else "left out"
-    if len(first) != 1:
-        return "ambiguous"
-    row, cases = first[0]
+    return first[0]
+
+
+def _outcome(row, cases, link):
     if row.get("failureKind") == "timeout" or row["exit"] == 124:
         return "timed out"
     if row["complete"] is not True or row.get("unexecuted") or row.get("fixtureErrors"):
@@ -104,10 +126,11 @@ def _attempt(folder, doc, link):
             or not isinstance(plan, list) or Counter(plan) != Counter(c["name"] for c in row["cases"])
             or any(row.get(k) != n for k, n in run_evidence.counts(row["cases"]).items())):
         return "incomplete"
-    if link["tier"] in ("proof", "timing"):
-        profile = "TEST_COST" if link["kind"] == "python" else "JVMCONTRACT_TEST_TIER"
-        if row["profile"].get(profile) != link["tier"]:
-            return "left out"
+    profile = "TEST_COST" if link["kind"] == "python" else "JVMCONTRACT_TEST_TIER"
+    tier = "tool" if link["pending"] else link["tier"]
+    allowed = ("unit", "tool") if tier == "unit" else (tier,)
+    if (row.get("profile") or {}).get(profile) not in allowed:
+        return "left out"
     return "matched"
 
 
@@ -132,12 +155,10 @@ def verify(root, run, *, escape=None, guard=(), rev=None):
         raise ValueError("give the 32 hex digits of a test run ID")
     if escape is not None and not escape.startswith(("VF-", "esc-")):
         raise ValueError("give an escape ID or VF")
-    rows = escapes.records(root)
-    links, errors = guard_links.inspect(root, rows)
+    rows = escapes.lookup(root, escape)
+    links, errors = guard_links.inspect(root, rows, scope={r["id"] for r in rows})
     if errors:
         raise ValueError("guard metadata · " + errors[0])
-    selected = {r["id"] for r in escapes.lookup(root, escape)} if escape else {r["id"] for r in rows}
-    links = [g for g in links if g["escape"] in selected]
     if guard:
         for query in guard:
             if not any(query in (g["selector"], g["identity"]) for g in links):
@@ -145,15 +166,12 @@ def verify(root, run, *, escape=None, guard=(), rev=None):
         links = [g for g in links if set(guard).intersection((g["selector"], g["identity"]))]
     if not links:
         raise ValueError("no active guards for this request")
-    files = {"lib/tests/costs.json", *(g["file"] for g in links),
-             *(f"{escapes.FOLDER}/{g['escape']}.json" for g in links),
-             *(f"replays/{g['target']}/component.py" for g in links if g["kind"] == "replay")}
     folder = run_evidence.home().resolve() / run
     try:
         doc = _read(folder, "run.json")
     except (OSError, ValueError):
         doc = {}
-    commit, tree = revision(root, rev, files)
+    commit, tree = revision(root, rev, links)
     for link in links:
         link.update(linked=True, execution=assess(folder, doc, link, tree, root))
     return dict(run=run, revision=commit, tree=tree, guards=links,

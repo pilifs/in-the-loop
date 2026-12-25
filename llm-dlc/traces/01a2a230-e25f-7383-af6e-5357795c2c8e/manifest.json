@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T09:18:20.560Z",
-  "ended": "2026-12-25T22:17:04.664Z",
-  "duration_seconds": 219524,
+  "ended": "2026-12-25T22:25:21.853Z",
+  "duration_seconds": 220021,
   "stats": {
     "turns": 30,
-    "api_calls": 4998,
-    "tool_calls": 10445,
+    "api_calls": 5034,
+    "tool_calls": 10509,
     "tool_errors": 130,
     "compactions": 10,
     "peak_context_tokens": 550314,
     "usage": {
-      "input_tokens": 5804269,
-      "output_tokens": 1566463,
-      "cache_read_input_tokens": 1393446818,
+      "input_tokens": 5827878,
+      "output_tokens": 1578106,
+      "cache_read_input_tokens": 1408327832,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 5176,
-    "exec": 4762,
-    "apply_patch": 308,
+    "Bash": 5199,
+    "exec": 4798,
+    "apply_patch": 313,
     "sleep": 184,
     "send_message_to_user_async": 14,
     "request_user_input_async": 1
@@ -285,8 +285,12 @@
     "~/code/in-the-loop-u33-keeper/llm-dlc/loops/itl-test-strategy-3-results.md",
     "~/code/in-the-loop-u33-keeper/llm-dlc/loops/review-agent-template.md",
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/README.md",
+    "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/esc-2369c343bcf84921a16a46c36e3ac221.json",
+    "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/esc-2900aca33e374ebea38717eab081288b.json",
+    "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/esc-298578a76ffb41e1a799a7988159e74d.json",
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/esc-73221f6cd91d47faa80456236431a888.json",
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/esc-9248288247824aef8feceefd20471776.json",
+    "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/esc-e5304c40406e4de3a1921b693261706b.json",
     "~/code/in-the-loop-u33-keeper/llm-dlc/tools/test_review_phase.py",
     "~/code/in-the-loop-u33-keeper/replays/setups/component.py",
     "~/code/in-the-loop-u33-keeper/verification/findings.md"
@@ -435,24 +439,24 @@
     {
       "index": 10,
       "started": "2026-12-25T18:39:35.079Z",
-      "ended": "2026-12-25T22:17:04.664Z",
+      "ended": "2026-12-25T22:25:21.853Z",
       "turns": 3,
-      "api_calls": 363,
+      "api_calls": 399,
       "usage": {
-        "input_tokens": 395423,
-        "output_tokens": 121463,
-        "cache_read_input_tokens": 90969919,
+        "input_tokens": 419032,
+        "output_tokens": 133106,
+        "cache_read_input_tokens": 105850933,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 402077
+      "peak_context_tokens": 425372
     }
   ],
   "log": {
-    "sha256": "d54d46794c8c4de9b5c856304882b2393d20270d04e06bce2c48231f66a6c72f",
-    "bytes": 48453656,
-    "lines": 41032,
+    "sha256": "89f9c779321b8ef3fab58f1976b1cc1f35ea16f055f040ff2b02a504d2ac82ea",
+    "bytes": 48674163,
+    "lines": 41320,
     "gzip_bytes": null,
-    "cutId": "280f32424b6383db434e99343274bbc629cc6f967c957de02be6f2834c594fb1",
+    "cutId": "dd78bfea409c148c637d3000c6e58a2e53ba7548e99915ee731ed120ffc2d20e",
     "generation": 1,
     "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e"
   },
@@ -1249,6 +1253,14 @@
       "summary": "Record the round 3 guard checks and remaining obligations",
       "body": "Document exact replay, source and receipt checks and the bounded end-to-end example. Series run 9c767f2e7e1948c9995d4489b19bfce3 from 64f5d22cf84a passed 1673 quick tests and all 199 saved cases. Replay review showed a matching VF-150 case. Guide links, test inventory and retired names passed. No private history or slow suites ran. The local Git demonstration and natural first-pin observation remain open.",
       "log_sha256": "d54d46794c8c4de9b5c856304882b2393d20270d04e06bce2c48231f66a6c72f"
+    },
+    {
+      "change_id": "rownruxqtovpyuxrruopxpuvvpzpsspl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check the actual execution profile and the outcome of a retry",
+      "body": "Record four faults confirmed just after the first handoff. A second failure stays a mismatch. Tool and pending tests need the profile that actually includes them. Limit historical inventory checks to the requested guard and fix scope, metadata diagnostics and Rust marker handling. All four guards discriminated against bd31aa2dbf29 in a bounded temporary view. Quick run 72a33fdecc8a403bbda0d09990900fb8 passed 1675 tests across 181 targets and 199 saved cases. No slow suites or live history.",
+      "log_sha256": "89f9c779321b8ef3fab58f1976b1cc1f35ea16f055f040ff2b02a504d2ac82ea"
     }
   ],
   "logs": {
@@ -2068,6 +2080,15 @@
       "lines": 41032,
       "gzip_bytes": null,
       "cutId": "280f32424b6383db434e99343274bbc629cc6f967c957de02be6f2834c594fb1",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
+    "89f9c779321b8ef3fab58f1976b1cc1f35ea16f055f040ff2b02a504d2ac82ea": {
+      "url": null,
+      "bytes": 48674163,
+      "lines": 41320,
+      "gzip_bytes": null,
+      "cutId": "dd78bfea409c148c637d3000c6e58a2e53ba7548e99915ee731ed120ffc2d20e",
       "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
       "generation": 1
     }

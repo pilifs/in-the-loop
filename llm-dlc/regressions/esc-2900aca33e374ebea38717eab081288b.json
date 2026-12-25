@@ -1,0 +1,32 @@
+{
+  "id": "esc-2900aca33e374ebea38717eab081288b",
+  "date": "2026-12-25",
+  "classification": "escape",
+  "stage": "review",
+  "component": "test guards",
+  "paths": [
+    "lib/tools/guard_links.py"
+  ],
+  "originalRun": "tests-3",
+  "detectingRun": "tests-3 review",
+  "head": "bd31aa2dbf2984980b99031d61553d69d788c8c8",
+  "symptom": "A null reason raised AttributeError during the metadata check.",
+  "evidence": "llm-dlc/loops/itl-test-strategy-3-results.md#review-at-handoff",
+  "invariant": "Malformed proof and reason fields yield diagnostics.",
+  "cause": "unchecked input type",
+  "miss": "missing scenario",
+  "lesson": "Exercise wrong types before using string and object methods.",
+  "guards": [
+    {
+      "selector": "lib/tools/test_guard_links.py::Links.test_bad_discrimination_metadata_is_a_diagnostic",
+      "strategy": "unit",
+      "claim": "Malformed proof and reason fields yield diagnostics.",
+      "control": "A valid reviewed case has no metadata error.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/itl-test-strategy-3-results.md#review-at-handoff"
+      }
+    }
+  ],
+  "next": "Keep the positive and negative examples together when changing the checker."
+}

@@ -48,7 +48,8 @@ class Links(unittest.TestCase):
         gap = dict(gap="lost", owner="reviewer", next="rebuild", settledBy="fail then pass")
         self.assertFalse(links.changes(self.row, gap))
         self.assertTrue(links.changes({**self.row, **gap}, gap))
-        replacement = {"selector": "test_reader.py::Test.test_pin", "replaces": self.guard["selector"]}
+        replacement = {"selector": "test_reader.py::Test.test_pin", "replaces": self.guard["selector"],
+                       "reason": "check in process", "demonstration": dict(kind="historical", evidence="check.md")}
         self.assertFalse(links.changes(self.row, {"guards": [replacement]}))
         self.assertTrue(links.changes({"guards": [self.guard, replacement]}, {"guards": [replacement]}))
         renamed = dict(replacement, selector="replays/example/new.json", digest="b" * 64)
@@ -60,12 +61,23 @@ class Links(unittest.TestCase):
         self.guard["demonstration"] = dict(new["demonstration"])
         self.assertTrue(links.changes(self.row, {"guards": [new]}))
 
+    # guards: esc-2900aca33e374ebea38717eab081288b
+    def test_bad_discrimination_metadata_is_a_diagnostic(self):
+        new = dict(self.guard, digest="e" * 64, reason=None, demonstration="bad")
+        self.assertTrue(links.changes(self.row, {"guards": [new]}))
+        self.row["guards"] = [dict(self.guard, demonstration="bad")]
+        self.assertIn("invalid guard demonstration", self.errors()[0])
+        self.assertFalse(links.demonstrated({"demonstration": "bad"}))
+        self.row["guards"] = [self.guard]
+        self.assertFalse(self.errors())
+
+    # guards: esc-2369c343bcf84921a16a46c36e3ac221
     def test_test_names_must_agree_in_source_inventory_and_both_directions(self):
         for lang, file, name, text in (
             ("python", "test_read.py", "Test.test_pin",
              f"class Test(unittest.TestCase):\n    # guards: {self.key}\n    def test_pin(self): pass\n"),
             ("rust", "lib/tests/reader.rs", "pin::test_pin",
-             f'mod pin {{\n// guards: {self.key}\n/// Check the pin\n#[test]\n#[ignore =\n "manual"]\nfn test_pin() {{}}\n}}\n'),
+             f'mod pin {{\n// guards: {self.key}\n/// Check the pin\n#[test]\n#[ignore =\n "mentions #[test]"]\nfn test_pin() {{}}\n}}\n'),
         ):
             path = self.root / file
             path.parent.mkdir(exist_ok=True, parents=True)

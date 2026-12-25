@@ -29,8 +29,13 @@ def _sources(root, file, target):
                  for m in c.body if isinstance(m, (ast.FunctionDef, ast.AsyncFunctionDef)) and f"{c.name}.{m.name}" in found]
     else:
         prefix = cost_inventory._module_prefix(Path(file)) if "/src/" in file else ()
-        items = [(i["name"], text.count("\n", 0, text.rfind(i["attrs"][0], 0, i["start"])))
-                 for i in cost_inventory.rust_items(text, prefix) if i.get("test")]
+        items = []
+        for item in cost_inventory.rust_items(text, prefix):
+            if item.get("test"):
+                start = item["start"]
+                for attr in reversed(item["attrs"]):
+                    start = text.rfind(attr, 0, start)
+                items.append((item["name"], text.count("\n", 0, start)))
     keys = defaultdict(list)
     for name, index in items:
         while index and lines[index-1].lstrip().startswith("///"):
@@ -76,16 +81,18 @@ def _registered(root, selector, inventory, sources):
     if len(keys[selector]) != 1:
         raise ValueError("missing or ambiguous source test")
     case = test_costs._module_for(root / file)[2] + "." + name if lang == "python" else name
-    return dict(kind=lang, target=target, name=case, tier=row["tier"], identity=selector, file=file)
+    return dict(kind=lang, target=target, name=case, tier=row["tier"], pending=row.get("retier") == "pending",
+                identity=selector, file=file)
 
 
 def demonstrated(guard):
     proof = guard.get("demonstration") or {}
-    return (proof.get("kind") in ("historical", "reconstruction") and bool(proof.get("evidence"))
+    return (isinstance(proof, dict) and proof.get("kind") in ("historical", "reconstruction")
+            and isinstance(proof.get("evidence"), str) and bool(proof["evidence"].strip())
             and ("digest" not in guard or proof.get("digest") == guard["digest"]))
 
 
-def inspect(root, rows, changed=(), inventory=None):
+def inspect(root, rows, changed=(), inventory=None, scope=None):
     """Return resolved guards and metadata errors. Never import or run the selected tests."""
     import test_costs
     root = Path(root).resolve()
@@ -93,11 +100,15 @@ def inspect(root, rows, changed=(), inventory=None):
     wanted = defaultdict(Counter)
     for row in rows:
         seen = set()
+        if scope is not None and row["id"] not in scope:
+            continue
         for guard in row.get("guards", []):
             selector, key = guard["selector"], row["id"]
             try:
                 if selector in seen:
                     raise ValueError("duplicate guard")
+                if "demonstration" in guard and not demonstrated(guard):
+                    raise ValueError("invalid guard demonstration")
                 seen.add(selector)
                 if selector.startswith("replays/"):
                     facts = _saved(root, selector, guard, cases)
@@ -119,6 +130,9 @@ def inspect(root, rows, changed=(), inventory=None):
         sources[file] = _sources(root, file, target)
     for file, (keys, marked) in sources.items():
         actual = Counter((key, selector) for selector, groups in keys.items() for group in groups for key in group)
+        if scope is not None:
+            actual = Counter({pair: n for pair, n in actual.items() if pair[0] in scope})
+            marked = Counter({k: n for k, n in marked.items() if k in scope})
         if actual != wanted[file] or marked != Counter(key for key, _ in actual.elements()):
             errors.append(f"{file} · source guards and escape records disagree")
     return links, errors
@@ -139,9 +153,11 @@ def changes(old, row):
                     all(isinstance(row.get(k), str) and row[k].strip() for k in ("gap", "owner", "next", "settledBy"))):
                 continue
             errors.append(f"{key} · name a replacement or reopen the gap")
-        elif guard.get("digest") and new["selector"].startswith("replays/") and guard["digest"] != new.get("digest"):
-            if (not new.get("reason", "").strip() or not demonstrated(new) or not new.get("digest")
-                    or new["demonstration"]["evidence"] == (guard.get("demonstration") or {}).get("evidence")):
+        elif guard.get("digest") and guard["digest"] != new.get("digest"):
+            previous = guard.get("demonstration")
+            evidence = previous.get("evidence") if isinstance(previous, dict) else None
+            if (not isinstance(new.get("reason"), str) or not new["reason"].strip() or not demonstrated(new)
+                    or new["demonstration"]["evidence"] == evidence):
                 errors.append(f"{key} · changed replay needs a reason and fresh discrimination evidence")
     return errors
 

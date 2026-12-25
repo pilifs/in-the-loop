@@ -1,0 +1,32 @@
+{
+  "id": "esc-2369c343bcf84921a16a46c36e3ac221",
+  "date": "2026-12-25",
+  "classification": "escape",
+  "stage": "review",
+  "component": "test guards",
+  "paths": [
+    "lib/tools/guard_links.py"
+  ],
+  "originalRun": "tests-3",
+  "detectingRun": "tests-3 review",
+  "head": "bd31aa2dbf2984980b99031d61553d69d788c8c8",
+  "symptom": "A later Rust attribute quoting #[test] hid the source guard marker.",
+  "evidence": "llm-dlc/loops/itl-test-strategy-3-results.md#review-at-handoff",
+  "invariant": "An attribute's text inside a string must not move the guard marker.",
+  "cause": "ambiguous source position",
+  "miss": "missing scenario",
+  "lesson": "Walk attributes backwards from the declaration using the offsets of each match.",
+  "guards": [
+    {
+      "selector": "lib/tools/test_guard_links.py::Links.test_test_names_must_agree_in_source_inventory_and_both_directions",
+      "strategy": "unit",
+      "claim": "An attribute's text inside a string must not move the guard marker.",
+      "control": "A renamed test or a different marker still fails.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/itl-test-strategy-3-results.md#review-at-handoff"
+      }
+    }
+  ],
+  "next": "Keep the positive and negative examples together when changing the checker."
+}

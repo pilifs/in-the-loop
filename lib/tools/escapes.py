@@ -149,9 +149,8 @@ def health(root, rows):
     import guard_links
     if not any(selectors(r) for r in rows):
         return {"guardHealth": "no linked guards", "guards": [], "issues": []}
-    all_links, issues = guard_links.inspect(root, records(root))
-    ids = {r["id"] for r in rows}
-    links = [dict(g, linked=True, execution="not checked") for g in all_links if g["escape"] in ids]
+    selected, issues = guard_links.inspect(root, rows, scope={r["id"] for r in rows})
+    links = [dict(g, linked=True, execution="not checked") for g in selected]
     state = "broken" if issues else f"{len(links)} linked, {sum(g['demonstrated'] for g in links)} demonstrated, execution not checked"
     return {"guardHealth": state, "guards": links, "issues": issues}
 
@@ -164,11 +163,13 @@ def strategy(root, query=None):
     inventory = json.loads((root / test_costs.INVENTORY_PATH).read_bytes())
     linked = {s for row in records(root) for s in selectors(row)}
     legacy = []
+    scope = query.removeprefix("./").rstrip("/") if query else None
     for lang in ("python", "rust"):
         for test in inventory[lang]:
             target = test["file"] if lang == "python" else test_costs._rust_target(test["file"], root)
             selector = f"{target}::{test['name']}"
-            if selector not in linked and (not query or query in (selector, test["file"], target)):
+            if selector not in linked and (not scope or scope in (selector, test["file"], target)
+                                           or test["file"].startswith(scope + "/") or target.startswith(scope + "/")):
                 legacy.append(dict(selector=selector, tier=test["tier"]))
     lines = [f"Guard health  {data['guardHealth']} · {len(legacy)} unreviewed tests in scope", *data["issues"]]
     for row in rows:
