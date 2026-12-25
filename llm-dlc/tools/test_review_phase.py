@@ -38,6 +38,103 @@ REPO = TOOLS.parents[1]
 
 
 class ReviewNotesAndSettingsTest(unittest.TestCase):
+    def _review_summary(self, before, after, *, substantive=True, status="ok", record=None):
+        """Run the queue's real skip decision on stand-in revisions and stop before launching a client."""
+        from factory.briefs import final_review
+        base, head = "a" * 40, "b" * 40
+        entry = {"name": "trial", "copy": "brief.md", "runs": {"domain": "author", "review": "fixer"},
+                 "reviewNote": {"status": status, "run": "fixer"}}
+        review = {"domainRun": "author", "head": base}
+        stored = {"author": {"workspace": "ws"}, "fixer": {"workspace": "ws", "review": review}}
+        blobs = {(base, "brief.md"): before.encode(), (head, "brief.md"): after.encode()}
+        if record:
+            blobs[head, f"llm-dlc/regressions/{record['id']}.json"] = json.dumps(record).encode()
+        files = "brief.md\n" + ("words.json\n" if substantive else "")
+        result = lambda text: SimpleNamespace(returncode=0, stdout=text)
+        run = lambda root, name: SimpleNamespace(name=name, read=lambda: stored.get(name, {}))
+        with (mock.patch.object(single_run, "Run", run), mock.patch.object(writer_workspace, "configured", return_value=None),
+              mock.patch.object(brief_queue, "run_state", return_value="stopped"),
+              mock.patch.object(brief_queue, "_review_parents", return_value=[head]),
+              mock.patch("run_common.workspaces", return_value={"ws": REPO}),
+              mock.patch("run_common.jj", side_effect=[result(files), result(before), result(after)]),
+              mock.patch.object(final_review.landing, "is_ancestor", return_value=True),
+              mock.patch.object(final_review.git_objects, "tree_files", return_value=blobs),
+              mock.patch.object(brief_queue, "_launch_final") as start, mock.patch.object(brief_queue, "_bind_final"),
+              mock.patch.object(brief_queue, "_final_note") as skip):
+            brief_queue._start_final_step(REPO, {}, entry, True)
+        self.assertEqual((start.call_count, skip.call_count), (int(substantive), int(not substantive)))
+        if not substantive:
+            self.assertEqual(skip.call_args.args[2], "skipped")
+        return entry["reviewNote"]["escapes"]
+
+    def test_a_first_failure_links_the_fixer_to_the_next_change_in_both_brief_formats(self):
+        import escapes
+        import replay
+        from factory.briefs import durable_brief, final_review
+        from test_durable_brief import _sample_doc
+        from uuid import uuid4
+
+        # The producer can emit "ready" but the initial reader's list omits it.
+        folder = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        words = folder / "words.json"
+        def accepts(values):
+            allowed = json.loads(words.read_text())
+            return {value: value in allowed for value in values}
+
+        words.write_text('["waiting"]')
+        selector = "replays/fixture/first.json"
+        saved = folder / selector
+        saved.parent.mkdir(parents=True)
+        saved.write_text(json.dumps({"id": "first", "input": ["ready", "other"], "answer": {"ready": True, "other": False}}))
+        reader = SimpleNamespace(folder=saved.parent, answer=accepts)
+        case = replay.cases(reader)[saved]
+        self.assertEqual(replay.ask(reader, case["input"]), {"ready": False, "other": False})
+        key = "esc-" + uuid4().hex
+        row = {"id": key, "paths": ["words.json"], "stage": "review", "classification": "escape",
+               "head": "a" * 40, "symptom": "ready refused", "evidence": selector, "next": "Check a real delivery",
+               "guards": [{"selector": selector, "claim": "ready accepted", "control": "other refused"}]}
+        path = folder / escapes.FOLDER / (key + ".json")
+        path.parent.mkdir(parents=True)
+        path.write_text(json.dumps(row))
+        words.write_text('["waiting", "ready"]')
+        self.assertEqual(replay.ask(reader, case["input"]), replay.right(case))
+        notes = f"## Review & Fixer Notes\n\n- Escapes {key} · {selector} passed · field check open"
+        ordinary = "# Read words\n"
+        doc = _sample_doc()
+        delivered, _ = durable_brief.add_review_notes(doc, "fixer", notes, "2026-12-25T13:00:00Z")
+        self.assertEqual(doc["definitionSha256"], delivered["definitionSha256"])
+        for before, after in ((ordinary, run_record.with_review_notes(ordinary, notes)), (doc["raw"], delivered["raw"])):
+            self.assertEqual(self._review_summary(before, after, record=row), key)
+            self.assertEqual(self._review_summary(before, after), "unclassified review change")
+            self.assertEqual(self._review_summary(before, after, status="warning"), "unknown")
+            self.assertEqual(self._review_summary(before, after, record=row, substantive=False), key)
+            self.assertEqual(self._review_summary(after, after, record=row), "unclassified review change")
+        self.assertEqual(escapes.lookup(folder, files=["words.json"]), [row])
+        self.assertEqual(escapes.lookup(folder, selector), [row])
+        selection = {"reviewRun": "fixer", "base": row["head"], "head": "b" * 40}
+        self.assertIn(key, final_review.prompt("brief.md", selection, "", key))
+        template = (REPO / run_record.REVIEW_TEMPLATE).read_text()
+        for text in single_run.review_texts(template, selection):
+            self.assertIn("- Escapes none", text)
+            self.assertIn(row["head"], text)
+        for status in ("skipped", "waived", "warning"):
+            self.assertEqual(final_review.escape_summary(None, "", "", "", "", status, substantive=False), "unknown")
+
+    def test_a_disposition_is_explicit_and_cannot_come_from_a_fence_or_an_old_reviewer(self):
+        from factory.briefs import durable_brief
+        from test_durable_brief import _sample_doc
+
+        before = "# Document\n"
+        section = "## Review & Fixer Notes\n\n"
+        for note, expected in [("Renamed a variable.", "unclassified review change"),
+                               ("~~~\n- Escapes none\n~~~", "unclassified review change"),
+                               ("- Escapes none · only a rename", "none")]:
+            self.assertEqual(self._review_summary(before, run_record.with_review_notes(before, section + note)), expected)
+        self.assertEqual(self._review_summary(before, before + section + "Notes.", substantive=False), "notes only")
+        doc = _sample_doc()
+        other, _ = durable_brief.add_review_notes(doc, "old", section + "- Escapes none", "2026-12-25T13:00:00Z")
+        self.assertEqual(self._review_summary(doc["raw"], other["raw"]), "unclassified review change")
+
     def test_only_generated_traces_and_the_review_section_are_exempt_from_the_return_to_domain(self):
         from factory.briefs import final_review
         from factory.briefs.final_review import reason_to_skip

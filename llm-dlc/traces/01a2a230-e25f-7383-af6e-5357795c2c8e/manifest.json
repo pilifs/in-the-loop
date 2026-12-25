@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T09:18:20.560Z",
-  "ended": "2026-12-25T19:35:10.789Z",
-  "duration_seconds": 209810,
+  "ended": "2026-12-25T19:38:02.678Z",
+  "duration_seconds": 209982,
   "stats": {
     "turns": 29,
-    "api_calls": 4775,
-    "tool_calls": 10053,
+    "api_calls": 4793,
+    "tool_calls": 10085,
     "tool_errors": 125,
     "compactions": 10,
     "peak_context_tokens": 550314,
     "usage": {
-      "input_tokens": 5630257,
-      "output_tokens": 1497076,
-      "cache_read_input_tokens": 1322515219,
+      "input_tokens": 5644906,
+      "output_tokens": 1502834,
+      "cache_read_input_tokens": 1326789295,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 5023,
-    "exec": 4540,
-    "apply_patch": 291,
+    "Bash": 5035,
+    "exec": 4558,
+    "apply_patch": 293,
     "sleep": 184,
     "send_message_to_user_async": 14,
     "request_user_input_async": 1
@@ -276,6 +276,7 @@
     "~/code/in-the-loop-u33-keeper/llm-dlc/loops/review-agent-template.md",
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/README.md",
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/esc-9248288247824aef8feceefd20471776.json",
+    "~/code/in-the-loop-u33-keeper/llm-dlc/tools/test_review_phase.py",
     "~/code/in-the-loop-u33-keeper/replays/setups/component.py",
     "~/code/in-the-loop-u33-keeper/verification/findings.md"
   ],
@@ -423,24 +424,24 @@
     {
       "index": 10,
       "started": "2026-12-25T18:39:35.079Z",
-      "ended": "2026-12-25T19:35:10.789Z",
+      "ended": "2026-12-25T19:38:02.678Z",
       "turns": 2,
-      "api_calls": 140,
+      "api_calls": 158,
       "usage": {
-        "input_tokens": 221411,
-        "output_tokens": 52076,
-        "cache_read_input_tokens": 20038320,
+        "input_tokens": 236060,
+        "output_tokens": 57834,
+        "cache_read_input_tokens": 24312396,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 230045
+      "peak_context_tokens": 244528
     }
   ],
   "log": {
-    "sha256": "472478e9b6dce388ca3d8f6bcb8ea99ac12946c4dce2a733865f9364c24fba2f",
-    "bytes": 46872171,
-    "lines": 39246,
+    "sha256": "78768142d63dcf270f547ad558c0bdf65f3ea3cc4d2f8cdd8284c0e3cf967e9b",
+    "bytes": 47006758,
+    "lines": 39386,
     "gzip_bytes": null,
-    "cutId": "b78cae835dbcf78887cef67e0f7b314eb02b45ad6a70af1e28343f63104b701a",
+    "cutId": "a842290708e21df07822dfa8b698f198e55563647797ae1c4eee33f01a37220c",
     "generation": 1,
     "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e"
   },
@@ -1157,6 +1158,14 @@
       "summary": "Match directory lessons without widening exact test lookups",
       "body": "Review found that a directory could hide child edits and malformed paths could look like empty history. Match ancestors on path boundaries, search component and symbol names, refuse empty queries and report a misplaced log. The five targeted tests passed. Run 55a730b711bf4df69b2165722015f00b passed 1785 quick tests and 197 saved cases with the handoff draft also present. No slow tests ran.",
       "log_sha256": "472478e9b6dce388ca3d8f6bcb8ea99ac12946c4dce2a733865f9364c24fba2f"
+    },
+    {
+      "change_id": "ltopkonuuoksmtzwotxxpulzuyrsyswn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Carry an escape disposition through brief and pair handoffs",
+      "body": "Use one line in the existing notes and reports. Compare the exact ordinary brief section or the current reviewer annotation on a durable brief. Surface an unclassified substantive change without changing the skip decision, the one final pass or admission. Failed and skipped reviews remain unknown. Quick run 1f579cd1b60249158728153cd87cdc4e passed 1787 tests and 197 saved cases. A bounded stand-in pair recorded the first historical VF-150 failure, checked the fix and found the guard by path on the next change. No slow tests or live trials ran.",
+      "log_sha256": "78768142d63dcf270f547ad558c0bdf65f3ea3cc4d2f8cdd8284c0e3cf967e9b"
     }
   ],
   "logs": {
@@ -1886,6 +1895,15 @@
       "lines": 39246,
       "gzip_bytes": null,
       "cutId": "b78cae835dbcf78887cef67e0f7b314eb02b45ad6a70af1e28343f63104b701a",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
+    "78768142d63dcf270f547ad558c0bdf65f3ea3cc4d2f8cdd8284c0e3cf967e9b": {
+      "url": null,
+      "bytes": 47006758,
+      "lines": 39386,
+      "gzip_bytes": null,
+      "cutId": "a842290708e21df07822dfa8b698f198e55563647797ae1c4eee33f01a37220c",
       "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
       "generation": 1
     }

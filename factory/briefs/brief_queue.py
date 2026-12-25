@@ -1465,7 +1465,7 @@ def _launch_final(root, data, entry, run, domain, selection):
     if "briefId" in ran:
         ran["requestedEnvelope"] = {"memory": settings["memory"], "cycles": "1"}
     warning = (entry.get("reviewNote") or {}).get("reason", "")
-    text = final_review.prompt(entry["copy"], selection, warning)
+    text = final_review.prompt(entry["copy"], selection, warning, (entry.get("reviewNote") or {}).get("escapes", "unknown"))
     compact = ["--compact-at", str(domain["compactAt"])] if domain.get("compactAt") else []
     out = run_tool(root, "start", run, "--workspace", domain["workspace"], "--brief", entry["copy"],
                    "--session", session, "--client", settings["client"], "--model", settings["model"],
@@ -1539,7 +1539,12 @@ def _start_final_step(root, data, entry, finished):
         if (entry.get("reviewNote") or {}).get("run") != reviewer:
             _inspect_reviewer(root, entry, folder)
         head, = _review_parents(folder)
-        if reason := final_review.reason_to_skip(folder, entry["copy"], base, head, reviewer):
+        reason = final_review.reason_to_skip(folder, entry["copy"], base, head, reviewer)
+        note = entry.get("reviewNote") or {}
+        escapes = final_review.escape_summary(folder, entry["copy"], base, head, reviewer, note.get("status"),
+                                              substantive=not reason)
+        queue_state.update_entry(entry, reviewNote={**note, "escapes": escapes})
+        if reason:
             if authority and not writer_runs.cancel_pending_final(authority, run, entry):
                 raise Problem("a final launch must be reconciled before skipping")
             return _final_note(root, entry, "skipped", reviewer, reason, head)
@@ -2405,6 +2410,7 @@ def next_steps(root: Path, finished: bool | str, carried: dict | None = None, ho
             told.append(f"{name}: final review warning — {final_note['reason']}")
         if review_note:
             status_ = review_note.get("status")
+            told.append(f"{name} · Escapes {review_note.get('escapes', 'unknown')}")
             if status_ == "warning":
                 told.append(f"{name}: pre-landing review warning — {review_note.get('reason')}")
             elif status_ == "waived":

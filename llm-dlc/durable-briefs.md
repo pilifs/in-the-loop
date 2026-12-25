@@ -12,6 +12,7 @@ python3 llm-dlc/tools/brief_records.py review-notes "$BRIEF" --run "$REVIEW_RUN"
 ## Review & Fixer Notes
 
 - Checked the affected paths and found no fixes to apply.
+- Escapes none
 NOTES
 ```
 
@@ -20,6 +21,10 @@ entry without changing the approved definition. Repeating the same notes under t
 no effect. The queue skips a final cycle only if replaying the reviewer's notes accounts for
 the whole brief change and any other changed files contain only generated traces. A change elsewhere
 in the brief or a substantive fix goes back to the original domain session for one cycle.
+
+For a defect, replace `none` with [record IDs](regressions/README.md), exact guards run and open gaps.
+Use a single top-level `- Escapes` line. A substantive change without a fresh disposition surfaces as
+`unclassified review change` for the author to check. A skipped or failed review stays unknown.
 
 ## Format and digest boundary
 

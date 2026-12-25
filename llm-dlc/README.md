@@ -396,6 +396,10 @@ to see how a Java domain agent connects a prediction to the code that ran.
 
 ### From a finding to the next brief
 
+For an implementation defect found after handoff, the discovering agent, watcher or agent receiving a user
+report [records the first failure](regressions/README.md) before fixing it. Keep earlier runs intact and link
+later sightings. The finding still owns the decision to close.
+
 1. **Capture.** The agent or the watcher records the first operation that failed: the actor and phase, the
    checkout and revision, the case or batch, what the agent was told, what was expected and what was observed.
    Tell one anomalous attempt from a bottleneck that repeats, and use a finding that exists when one fits.
