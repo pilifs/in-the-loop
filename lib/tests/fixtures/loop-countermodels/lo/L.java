@@ -225,7 +225,54 @@ public final class L {
         return box.w;
     }
 
+    public static int outer(int n) {
+        int x = 0, i = 0;
+        outer:
+        for (;;) {
+            if (i >= n) return x;
+            i++;
+            int j = 0;
+            for (;;) { if (i != 5000 || j != 0) continue outer; j = 1; x = 1; }
+        }
+    }
+
+    // The scan restarts after a repair. Its tail follows the last jump to retry.
+    public static int retry(int[] a, int n) {
+        int repairs = 0;
+        retry:
+        while (true) {
+            for (int k = 0; k < a.length; k++) {
+                if (a[k] < 0) { a[k] = 0; repairs++; continue retry; }
+                if (k == 6 && repairs == 7) return -1;      // only after 7 repairs and a clean prefix of 6
+            }
+            return repairs;
+        }
+    }
+
+    public static int thrown(int n) {
+        int[] cell = new int[1];
+        int i = 0, at = 0;
+        outer:
+        for (;;) {
+            if (i >= n) return cell[at];
+            i++;
+            int j = 0;
+            for (;;) {
+                if (i != 5000 || j != 0) continue outer;
+                j = 1;
+                at = 1;
+            }
+        }
+    }
+
+    static void checkOuter() {
+        if (outer(4999) != 0 || outer(5000) != 1) throw new AssertionError();
+        if (retry(new int[] {-1, -1, -1, -1, -1, -1, -1, 5}, 0) != -1) throw new AssertionError();
+        try { thrown(5000); throw new AssertionError(); } catch (ArrayIndexOutOfBoundsException expected) {}
+    }
+
     public static void main(String[] args) {
+        checkOuter();
         System.out.println("late=" + late(6) + " callee=" + callee(7) + " aliased=" + aliased(5) + " twoCells=" + twoCells(4) + " boxed=" + boxed(6) + " nested=" + nested(5, 5) + " large=" + large(4)
             + " apart=" + apart(6) + " wraps=" + wraps(4) + " overtakes=" + overtakes(6) + " excused=" + excused(7, 3) + " latched=" + latched(7, 9) + " initialized=" + initialized(7) + " joined=" + joined(5, 0) + " written=" + written(6, 0));
     }

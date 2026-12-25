@@ -217,3 +217,19 @@ fn a_loop_that_turns_back_is_not_shown_to_end() {
         assert!(out.assumed.iter().any(|said| said.contains("lo.H$Endless.turns") && said.contains("ends")), "{how}: {:?}", out.assumed);
     }
 }
+
+/// javac can put the continuation of an inner scan past the last jump to the outer head.
+#[test]
+fn a_continue_to_an_outer_loop_cannot_hide_a_write_or_a_throw() {
+    jvmcontract::tool_tier!();
+    let Some(folder) = classes() else { return };
+    assert!(Command::new("java").arg("-cp").arg(folder).arg("lo.L").status().unwrap().success());
+    for (name, guard, claim) in [
+        ("outer", "n >= 0 && n < 1000000", "result == 0"),
+        ("thrown", "n >= 0 && n < 1000000", "result == 0"),
+        ("retry", "a.length == 8", "result >= 0"),
+    ] {
+        let answer = check(name, guard, claim, 2);
+        assert_ne!(answer.verdict, Verdict::Verified, "{name}: {}", answer.output);
+    }
+}

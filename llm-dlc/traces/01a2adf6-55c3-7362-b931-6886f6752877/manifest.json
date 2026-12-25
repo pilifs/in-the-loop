@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-25T16:08:52.431Z",
-  "ended": "2026-12-25T18:25:50.486Z",
-  "duration_seconds": 8218,
+  "ended": "2026-12-25T18:27:40.310Z",
+  "duration_seconds": 8328,
   "stats": {
     "turns": 6,
-    "api_calls": 735,
-    "tool_calls": 1395,
+    "api_calls": 741,
+    "tool_calls": 1407,
     "tool_errors": 26,
     "compactions": 3,
     "peak_context_tokens": 427992,
     "usage": {
-      "input_tokens": 1410504,
-      "output_tokens": 210941,
-      "cache_read_input_tokens": 192249316,
+      "input_tokens": 1418477,
+      "output_tokens": 215248,
+      "cache_read_input_tokens": 193472532,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 727,
-    "Bash": 632,
+    "exec": 733,
+    "Bash": 638,
     "apply_patch": 36
   },
   "files_touched": [
@@ -103,24 +103,24 @@
     {
       "index": 3,
       "started": "2026-12-25T17:59:19.005Z",
-      "ended": "2026-12-25T18:25:50.486Z",
+      "ended": "2026-12-25T18:27:40.310Z",
       "turns": 2,
-      "api_calls": 91,
+      "api_calls": 97,
       "usage": {
-        "input_tokens": 192569,
-        "output_tokens": 23957,
-        "cache_read_input_tokens": 12295829,
+        "input_tokens": 200542,
+        "output_tokens": 28264,
+        "cache_read_input_tokens": 13519045,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 201110
+      "peak_context_tokens": 209020
     }
   ],
   "log": {
-    "sha256": "c9024a452da59d58ed4368c28e00cfeca525eaa0c5cf8617cb09035c919a2cff",
-    "bytes": 11364958,
-    "lines": 5935,
+    "sha256": "cdb21a42ccd95375bb2ac1e92c0fef4d5f1630866089b70e198c482ce42df2ac",
+    "bytes": 11420255,
+    "lines": 5984,
     "gzip_bytes": null,
-    "cutId": "3d6de8ef7cc1584f0fa52a6e3ce72e66ccdef6c369fc401eee88bfd76f218a82",
+    "cutId": "156539f43b9b150fee8694efa5ac0223adac04f002d9522ef6acd668a8933233",
     "generation": 1,
     "stream": "01a2adf6-55c3-7362-b931-6886f6752877"
   },
@@ -317,6 +317,14 @@
       "summary": "Refuse stale byte arrays in the Base64 encoder",
       "body": "Use the same check for current cells as the other bulk readers. Both a summarized loop and a computed write following an unrelated large allocation made the backing vector stale. The baseline job 20261225-181943-build-the-baseline-checker-for-the-ten-v-42c573eb5015 proved both false claims and refuted the fully unwound control.\n\nChecked all supplied inputs on the JVM, compiled the claims test and ran the quick Python selection, test inventory lint and saved replays. The native proofs will run together on the prepared checker.",
       "log_sha256": "c9024a452da59d58ed4368c28e00cfeca525eaa0c5cf8617cb09035c919a2cff"
+    },
+    {
+      "change_id": "tqsouquuzrkwxqlyqqmvmnqurqosrtlx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Refuse loop summaries across a crossing backward branch",
+      "body": "An exit must not lead to another iteration that the induction step never ran. Reject intervals with a backward entry through the tail, a branch to a lower head from inside or an exception transfer that could re-enter. Check this before summary reuse too.\n\nThe JVM witnesses exercise a late write, a throw and a retry after a repair. The baseline incorrectly verified the first at both bounds. Checked the witnesses, compiled the countermodels and ran the quick Python checks, inventory lint and saved replays. Checker regression tests follow through the queue.",
+      "log_sha256": "cdb21a42ccd95375bb2ac1e92c0fef4d5f1630866089b70e198c482ce42df2ac"
     }
   ],
   "logs": {
@@ -533,6 +541,15 @@
       "lines": 5935,
       "gzip_bytes": null,
       "cutId": "3d6de8ef7cc1584f0fa52a6e3ce72e66ccdef6c369fc401eee88bfd76f218a82",
+      "stream": "01a2adf6-55c3-7362-b931-6886f6752877",
+      "generation": 1
+    },
+    "cdb21a42ccd95375bb2ac1e92c0fef4d5f1630866089b70e198c482ce42df2ac": {
+      "url": null,
+      "bytes": 11420255,
+      "lines": 5984,
+      "gzip_bytes": null,
+      "cutId": "156539f43b9b150fee8694efa5ac0223adac04f002d9522ef6acd668a8933233",
       "stream": "01a2adf6-55c3-7362-b931-6886f6752877",
       "generation": 1
     }

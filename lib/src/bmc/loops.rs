@@ -270,7 +270,8 @@ enum Operand {
 }
 
 /// The loop an iteration of which is being run to find its invariant: the depth of its frame, its head and the
-/// last instruction that goes back to it (pcs). A path that leaves these has left the loop.
+/// last instruction that goes back to it (pcs). Search first checks that this interval
+/// contains every way back and that an inner probe cannot consume an outer back edge.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(super) struct Probe {
     depth: usize,
@@ -2815,6 +2816,26 @@ impl Engine<'_> {
         let unwound = |why: String| -> Result<Covered, Stop> { Ok(Covered::Not(why)) };
         let Some(&at) = frame.code.index.get(&head) else { return unsupported(format!("jump to no instruction at pc {head}")) };
         let last = frame.code.loops.iter().find(|(h, _)| *h == head).map_or(from, |(_, last)| *last);
+        // Probe::left stops at the first instruction outside [head, last]. A later
+        // jump into this interval would bring back writes we never checked. A jump
+        // from inside to a lower head could also end an enclosing probe as if the
+        // inner loop had covered that edge (javac's labelled continue).
+        let code = &frame.code;
+        let end = code.index[&last];
+        if code.loops.iter().any(|&(to, from)| head < to && to <= last && last < from)
+            || code.insns[at..=end].iter().any(|insn| insn.targets().iter().any(|&to| to < head))
+        {
+            return unwound("a backward branch crosses the loop boundary".into());
+        }
+        // Exception transfers do not go through jump, so even a handler *before*
+        // the head can return to this loop with its old summary still installed.
+        if code.handlers.iter().any(|h| {
+            let (handler, until) = (u32::from(h.handler_pc), u32::from(h.end_pc));
+            handler < head && head < until
+                || handler <= last && code.pcs.get(end + 1).is_some_and(|&after| after < until)
+        }) {
+            return unwound("an exception handler can re-enter the loop".into());
+        }
         if !frame.stack.is_empty() {
             return unwound("a value is on the operand stack at its head".into());
         }
