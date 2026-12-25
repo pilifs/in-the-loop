@@ -226,6 +226,27 @@ class Runs(unittest.TestCase):
             "  overdue stop, asked 2 Jan 2020: the agent is not told, its turn is under way",
             "  scratch: the last copy failed, an earlier copy has work newer than the last commit (3 file(s) in 1 folder(s))"])
 
+    def test_the_list_names_what_cannot_wait_of_a_run_at_work(self):
+        single_run = runs.load("factory.briefs.single_run")
+        folder = Path(self.enterContext(tempfile.TemporaryDirectory()))
+
+        def made(name, *events, **more):
+            run = single_run.Run(folder, name)
+            run.update(**{"session": "s", "workspace": "w", "legs": [{}], "loop": {"pid": os.getpid(), "started": LONG}, **more})
+            for event in events:
+                single_run.conductor.append_event(run.dir, **event)
+        cycle, asks = {"type": "cycle-start", "cycle": 1}, {"type": "compaction", "cycle": 1, "needsVerdict": True, "deadline": 9e9}
+        made("busy", cycle, asks, {"type": "scratch-copy", "failed": "SECRET"}, stopAsked={"at": LONG, "leg": 1})
+        made("calm", cycle, {"type": "scratch-copy", "notCompared": "SECRET"}, stopAsked={"at": single_run.conductor.now(), "leg": 1})
+        made("ending", cycle, {"type": "ended", "status": 0})
+        made("over", cycle, asks, loop={"started": LONG, "ended": LONG})
+        rows = single_run.known_runs(folder)
+        self.assertEqual(runs.at_work(rows), [
+            "busy  since 2 Jan 2020, in w", "  asks (question 1.2): compaction", "  overdue stop, asked 2 Jan 2020: the agent is not told, its turn is under way",
+            "  scratch: the last copy failed", "calm  since 2 Jan 2020, in w", "ending  since 2 Jan 2020, in w"])
+        self.assertEqual([sorted(row.keys() - rows[1].keys()) for row in rows], [["question", "scratch", "stop"], [], [], []])
+        self.assertNotIn("SECRET", json.dumps(rows))
+
     def test_the_runs_at_work_are_named_and_who_needs_a_person_comes_first(self):
         rows = [{"name": "a", "running": False, "needs": "sign in"}, {"name": "b", "running": True, "started": LONG, "workspace": "w"}]
         self.assertEqual(runs.at_work(rows), ["needs a person: a: sign in", "b  since 2 Jan 2020, in w"])

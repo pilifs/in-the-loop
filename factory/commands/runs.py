@@ -20,7 +20,7 @@ def known() -> list[dict]:
 def at_work(rows: list[dict]) -> list[str]:
     working = [r for r in rows if r["running"]]
     return [*(f"needs a person: {r['name']}: {cut(r['needs'])}" for r in rows if r.get("needs")),
-            *(f"{r['name']}  since {when(r['started'])}, in {r['workspace']}" for r in working)] or ["none at work"]
+            *(line for r in working for line in (f"{r['name']}  since {when(r['started'])}, in {r['workspace']}", *urgent(r)))] or ["none at work"]
 
 
 TIME = re.compile(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d+)?(Z|[+-]\d\d:\d\d)")
@@ -50,6 +50,12 @@ def scratch_said(kept: dict) -> list[str]:
     return [f"  scratch: {', '.join(says)}"] if says else []
 
 
+def urgent(r: dict) -> list[str]:
+    """What its watcher acts on. The list of runs has it too, for a run at work."""
+    return [*([f"  asks (question {r['question']['number']}): {r['question']['type']}"] if r.get("question") else []),
+            *([stop_said(r["stop"])] if r.get("stop") else []), *(scratch_said(r["scratch"]) if r.get("scratch") else [])]
+
+
 def said(r: dict) -> list[str]:
     cycle, turns = r["cycle"] or {}, r["turnCosts"] or {}
     head = f"running for {r['elapsed']}" if r["running"] else (
@@ -57,10 +63,7 @@ def said(r: dict) -> list[str]:
     lines = [f"{r['name']}  {head}", f"  {r['client']} {r['model']} {r['effort'] or ''} in {r['workspace']}{' (gone)' if r.get('workspaceGone') else ''}, session {r['session']}"]
     if r.get("needs"):
         lines.append(f"  needs a person: {cut(r['needs'].get('say'))}")
-    if r["question"]:
-        lines.append(f"  asks (question {r['question']['number']}): {r['question']['type']}")
-    lines += [stop_said(r["stop"])] if r.get("stop") else []
-    lines += scratch_said(r["scratch"]) if r.get("scratch") else []
+    lines += urgent(r)
     lines.append(f"  cycle {cycle.get('cycle', '-')} {cycle.get('state') or ''}" + (f", last output {cycle['lastOutput']}" if cycle.get("lastOutput") else "")
                  + (f", ${r['spent']:.2f}" if r["spent"] is not None else "") + (f" in {turns['turns']} turns" if turns.get("turns") else ""))
     if not r.get("workspaceGone"):  # its commits and its record went with it
@@ -74,7 +77,8 @@ def show(name=None):
     """Where a run stands: cycle, cost, commits and an open question.
 
     It also says if a stop is under way or overdue, and if a copy of the scratch failed or holds newer work.
-    Without a name, the runs at work and the last five that ended."""
+    Without a name, the runs at work and the last five that ended. A run at work then
+    names an open question, an overdue stop and a failed copy."""
     if name is None:
         rows = known()
         ended = sorted((r for r in rows if not r["running"] and r["ended"]), key=lambda r: r["ended"], reverse=True)

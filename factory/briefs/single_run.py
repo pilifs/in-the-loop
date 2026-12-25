@@ -1388,8 +1388,7 @@ def state(run: Run, *, jobs: bool = True) -> dict:
             **({"needs": needs} if (needs := needs_now(data)) else {}),
             "elapsed": run_common.span(run_common.now() - first) if first else None, "legs": len(data.get("legs") or []),
             "cycle": under_way,
-            "question": {"number": question_number(data, asked), **{k: asked.get(k) for k in ("n", "type", "cycle")}}
-            if asked and asked.get("needsVerdict") else None,
+            "question": open_question(data, asked),
             **({"stop": stop} if (stop := stopping(run, data)) else {}),
             **({"scratch": {**{k: v for k, v in kept.items() if k not in ("n", "type", "newerFolders")}, "newer": scratch_copy.newer(run.dir, folder)}}
                if (kept := latest(events, "scratch-copy")) else {}),
@@ -1502,6 +1501,13 @@ def open_event(run: Run) -> tuple[dict, dict | None]:
 def question_number(data: dict, event: dict) -> str:
     """The number of a run's question: its start of the run, and its event there. Each start counts its events from 1 again."""
     return f"{len(data.get('legs') or [])}.{event['n']}"
+
+
+def open_question(data: dict, event: dict | None) -> dict | None:
+    """The question that EVENT asks, as the run's state and the list of runs name it."""
+    if event and event.get("needsVerdict"):
+        return {"number": question_number(data, event), **{k: event.get(k) for k in ("n", "type", "cycle")}}
+    return None
 
 
 def answer_command(run: Run, data: dict, event: dict, verdict: str = "") -> str:
@@ -2318,8 +2324,16 @@ def cmd_notes(run: Run, targets: list[str]) -> int:
     return 0
 
 
+def urgent(run: Run) -> dict:
+    """What can't wait of a run at work: its open question, a stop that is overdue, a copy of its scratch that failed."""
+    data, asked = open_event(run)
+    stop, copied = stopping(run, data) or {}, latest(conductor.read_events(run.dir), "scratch-copy") or {}
+    said = {"question": open_question(data, asked), "stop": stop if stop.get("late") else None, "scratch": {"failed": True} if copied.get("failed") else None}
+    return {k: v for k, v in said.items() if v}
+
+
 def known_runs(root: Path) -> list[dict]:
-    """The runs this checkout knows, those that wait for a person first."""
+    """The runs this checkout knows, those that wait for a person first. A run at work says too what can't wait."""
     rows = []
     for path in sorted((root / "llm-dlc" / "loop-summaries").glob("single-*/watch.json")):
         try:
@@ -2328,10 +2342,10 @@ def known_runs(root: Path) -> list[dict]:
             continue
         data = run.read()
         loop = data.get("loop") or {}
-        needs = needs_now(data)
+        needs, running = needs_now(data), run.running(data)
         rows.append({**({"needs": needs["say"]} if needs else {}),
-                     "name": run.name, "running": run.running(), "started": loop.get("started"), "ended": loop.get("ended"),
-                     "workspace": data.get("workspace"), "session": data.get("session")})
+                     "name": run.name, "running": running, "started": loop.get("started"), "ended": loop.get("ended"),
+                     "workspace": data.get("workspace"), "session": data.get("session"), **(urgent(run) if running else {})})
     return sorted(rows, key=lambda row: "needs" not in row)
 
 
