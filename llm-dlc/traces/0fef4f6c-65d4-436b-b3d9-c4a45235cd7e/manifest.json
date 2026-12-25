@@ -12,30 +12,30 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2026-12-25T01:08:10.698Z",
-  "duration_seconds": 148284,
+  "ended": "2026-12-25T02:01:10.491Z",
+  "duration_seconds": 151464,
   "stats": {
-    "turns": 42,
-    "api_calls": 1020,
-    "tool_calls": 1365,
+    "turns": 45,
+    "api_calls": 1039,
+    "tool_calls": 1399,
     "tool_errors": 26,
-    "compactions": 8,
+    "compactions": 9,
     "peak_context_tokens": 567004,
     "usage": {
-      "input_tokens": 2122,
-      "output_tokens": 1617192,
-      "cache_read_input_tokens": 341581928,
-      "cache_creation_input_tokens": 5289036
+      "input_tokens": 2162,
+      "output_tokens": 1644295,
+      "cache_read_input_tokens": 344996514,
+      "cache_creation_input_tokens": 5485454
     }
   },
   "tools": {
-    "Bash": 1338,
+    "Bash": 1371,
     "TaskStop": 9,
     "ToolSearch": 6,
     "ListAgents": 3,
+    "Skill": 3,
     "Write": 3,
     "SendMessage": 2,
-    "Skill": 2,
     "AskUserQuestion": 1,
     "Read": 1
   },
@@ -160,24 +160,38 @@
     {
       "index": 8,
       "started": "2026-12-24T01:00:36.578Z",
-      "ended": "2026-12-25T01:08:10.698Z",
+      "ended": "2026-12-25T01:56:22.546Z",
       "turns": 15,
-      "api_calls": 119,
+      "api_calls": 121,
       "usage": {
-        "input_tokens": 274,
-        "output_tokens": 127603,
-        "cache_read_input_tokens": 30346576,
-        "cache_creation_input_tokens": 1201531
+        "input_tokens": 278,
+        "output_tokens": 129677,
+        "cache_read_input_tokens": 31274286,
+        "cache_creation_input_tokens": 1206483
       },
-      "peak_context_tokens": 462206
+      "peak_context_tokens": 467158
+    },
+    {
+      "index": 9,
+      "started": "2026-12-25T01:56:22.408Z",
+      "ended": "2026-12-25T02:01:10.491Z",
+      "turns": 3,
+      "api_calls": 17,
+      "usage": {
+        "input_tokens": 36,
+        "output_tokens": 25029,
+        "cache_read_input_tokens": 2486876,
+        "cache_creation_input_tokens": 191466
+      },
+      "peak_context_tokens": 213017
     }
   ],
   "log": {
-    "sha256": "e430643e8df6e740156ee017a3d4318d2fbbeba79df1b2b2405678c45be6d370",
-    "bytes": 11382267,
-    "lines": 10764,
+    "sha256": "6b87a695f8932df8d44018f32af198b9aeb92d36fe13ed38e1a6b184eb5ae133",
+    "bytes": 11795235,
+    "lines": 11038,
     "gzip_bytes": null,
-    "cutId": "bb7cffe854a87ad494012955d0f1a4518ad061059f2d3e41909ded5a3ce31e2e",
+    "cutId": "aa15d53338bbc9cc395df51f146511b09480b75579126151b68773a6f026924a",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -710,6 +724,14 @@
       "summary": "Remove the shorter first run of a setup",
       "body": "The option \"fetch\": \"resolve\" had a Gradle case's first fetch run ask only for the files that the build names as inputs. On five cases it took 53 to 94 % of the time of the three offline builds, where a third was the limit, and it missed files that the tests of U16 and U18 load while they run (verification/setups/setup-three-builds-trial/trial-results.md). The user decided on 2026-12-25 to remove it.\n\nGone are the option, the steps resolve-fix and resolve-parent with their Gradle script, the reading of resolve-exit, and the special case for a fetch run that ran none of the task's steps. fetchSteps stays, because the template's own fetch run leaves out the transplant. So does running only the steps that still lack something behind the reopened door. A request that still names the option gets the ordinary builds.\n\nVerified: the trial's request still checks, and its setup record comes out the same byte for byte. All 445 operations that the shared checkout can plan have the same key with both versions, those of proof-01 and proof-03 among them. 169 of 169 affected quick test targets pass. The tests over 0.2 s have not run as a whole on this revision.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "e430643e8df6e740156ee017a3d4318d2fbbeba79df1b2b2405678c45be6d370"
+    },
+    {
+      "change_id": "rkusxqlxwsslrqumyzstrnrquoxrlxtu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Mark a setup's wait for its run on every client",
+      "body": "A setup agent that waits for its jobs marks the batch, so that its watcher continues it once those jobs have settled. The mark was written from the loop's own variables. The commands of a Codex or Antigravity agent don't get those, so the first three setups on Antigravity left no mark (VF-151). The watcher then waited for the whole queue, or would have continued the agent too early.\n\nWhile a setup run's loop is at work, single_run.py now keeps a small file in the agent's workspace that names the run, its leg and its generation, and setup.py wait reads it there. All clients take the same way. The file goes when the loop ends, and the next loop in that workspace replaces one that a killed loop left. The client wrapper is unchanged and still removes the variables.\n\nA test runs a stand-in setup on Claude Code, Codex and Antigravity and checks that the watcher's start refuses while the jobs are out and that its wait returns once that batch has settled. Without the fix it fails on Codex and Antigravity. Quick tests: 171 of 171 targets passed, 168 replays agree. The 1,639 slower tests that the change reaches haven't run. VF-151 stays open until a real setup on Codex or Antigravity has shown it.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "6b87a695f8932df8d44018f32af198b9aeb92d36fe13ed38e1a6b184eb5ae133"
     }
   ],
   "logs": {
@@ -1259,6 +1281,15 @@
       "lines": 10764,
       "gzip_bytes": null,
       "cutId": "bb7cffe854a87ad494012955d0f1a4518ad061059f2d3e41909ded5a3ce31e2e",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "6b87a695f8932df8d44018f32af198b9aeb92d36fe13ed38e1a6b184eb5ae133": {
+      "url": null,
+      "bytes": 11795235,
+      "lines": 11038,
+      "gzip_bytes": null,
+      "cutId": "aa15d53338bbc9cc395df51f146511b09480b75579126151b68773a6f026924a",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }

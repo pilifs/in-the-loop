@@ -877,6 +877,26 @@ def _loop(run: Run, observation=None, *, launch_env=None, refused=False) -> int:
         return _locked_loop(run, observation, launch_env=launch_env, refused=refused)
 
 
+@contextlib.contextmanager
+def setup_named(run: Run, data: dict, folder: Path):
+    """While a setup run's loop is at work, a file in the agent's folder names the run and its leg. `jobs/setup.py wait`
+    marks the batch it waits for under that name (`setup_wait_gate`). The loop's own variables can't tell it: the commands
+    of a Codex or Antigravity agent don't get them (`agent_client.child_env`)."""
+    path = folder / "verification/.state/setup-run.json"
+    try:
+        path.unlink(missing_ok=True)  # a loop that was killed leaves its own, and the folder may be another run's now
+        if data.get("setup") or (data.get("queue") or {}).get("phase") == "setup":
+            write(path, json.dumps({"run": run.loop, "leg": len(data.get("legs") or []),
+                                    "generation": str(data.get("memberGeneration") or 0)}) + "\n")
+    except OSError as e:
+        print(f"single_run.py: {path} can't be written ({e.strerror}), so this leg's setup waits stay unmarked", file=sys.stderr)
+    try:
+        yield
+    finally:
+        with contextlib.suppress(OSError):
+            path.unlink(missing_ok=True)
+
+
 def _locked_loop(run: Run, observation=None, *, launch_env=None, refused=False) -> int:
     launch_env = os.environ if launch_env is None else launch_env
     data = run.read()
@@ -926,7 +946,6 @@ def _locked_loop(run: Run, observation=None, *, launch_env=None, refused=False) 
     if single_parent(phase_owner):
         env["FEATURE_LOOP_SINGLE_PARENT"] = "1"
     env["FEATURE_LOOP_LEG"] = str(len(data.get("legs") or []))
-    env["FEATURE_LOOP_MEMBER_GENERATION"] = str(data.get("memberGeneration") or 0)
     if env.get("ITL_VIEWER_LIVE_SOCKET") or env.get("ITL_VIEWER_LIVE_SPOOL"):
         env.update(
             ITL_VIEWER_LIVE_CAUSE=data.get("launchIntent") or f"local:{run.name}:{len(data.get('legs') or [])}",
@@ -958,8 +977,8 @@ def _locked_loop(run: Run, observation=None, *, launch_env=None, refused=False) 
         print("single_run.py: required ITL start unconfirmed. No client dispatched.", file=sys.stderr)
         status = 2
     else:
-        p = subprocess.Popen(command, cwd=folder, env=env, stdin=subprocess.DEVNULL)
-        status = p.wait()
+        with setup_named(run, data, folder):
+            status = subprocess.Popen(command, cwd=folder, env=env, stdin=subprocess.DEVNULL).wait()
     records = sorted((folder / "llm-dlc" / "loop-summaries").glob(f"*-{run.loop}.md"))
     record = str(records[-1]) if records else None
     how = {0: "the run was ended by its watcher, by a stop, or its cycles ran out",

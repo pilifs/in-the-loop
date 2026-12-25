@@ -98,14 +98,15 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 ### VF-151: a setup agent on Codex or Antigravity leaves no mark of the jobs it waits for
 
 - **Importance**: 3
-- **Status**: open. The watcher works around it, so nothing is blocked. For whoever next changes [`jobs/setup.py`](../jobs/setup.py) or [`agent_client.py`](../factory/clients/agent_client.py). Not while a setup is running.
+- **Status**: open, fixed on 2026-12-25. It waits for a real setup on Codex or Antigravity to show it.
 - **Raised**: 2026-12-24 on `claude-vm` by the queue's watcher (session `6c5c7798…`), from the setups of `proof-01-arithmetic`, `proof-02-collections` and `proof-03-stateful-io`, the first ones on Antigravity.
 - **Found**: `setup.py wait` writes down which batch the agent waits for, in `verification/.state/setup-waits/`. It does so only if `FEATURE_LOOP_RECORD_AS` and `FEATURE_LOOP_LEG` are set. The wrapper that starts Codex and Antigravity removes all `FEATURE_LOOP_` variables on purpose (`child_env`), so that a worker doesn't take its own commands for the run's. All three agents ran `setup.py wait`, and none of their workspaces has the file. Every earlier setup ran on Claude Code, which keeps the variables.
 - **Effect**, once such a setup has stopped to wait for its jobs:
   - `single_run.py jobs RUN` waits for the whole queue and not for this batch. With jobs on hold, that can take for ever.
   - `single_run.py start RUN` doesn't notice that jobs are still out, and would continue the agent too early.
   - The list of upcoming work doesn't show what the setup waits for.
-- **Needs**: another way to tell `setup.py wait` its run, for example from the run's record for the workspace it is called in. Passing the variables on would undo the wrapper's protection.
+- **The fix**: while a setup run's loop is at work, [`single_run.py`](../factory/briefs/single_run.py) keeps a file in the agent's workspace that names the run and its leg (`verification/.state/setup-run.json`). [`setup.py wait`](../jobs/setup.py) reads it there, on Claude Code too. The wrapper still removes the variables. A test runs a stand-in setup on each of the three clients. Without the fix it fails on Codex and Antigravity.
+- **Needs**: the watcher to look at the next such setup once it has stopped with jobs out. Its workspace should hold `verification/.state/setup-waits/single-RUN.json`, and `single_run.py start RUN` should refuse until that batch has settled.
 - **Closes when**: a setup on Antigravity or Codex stops with jobs out, and `single_run.py jobs RUN` returns when its own batch has settled.
 
 ### VF-150: a pin job that completes a shallow mirror writes a word the input lock refuses
