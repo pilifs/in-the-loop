@@ -9,23 +9,50 @@ from .revision import Code
 from . import database, disclosure, project, query, source, wake
 
 
-def ingest(root, *, follow=False):
+def ingest(root, *, follow=False, local=False):
     """The supervising process may restart us only after all SQLite and lock handles have closed."""
     try:
         cfg = database.config(root)
         if "writer" not in cfg.sources:
             raise database.Error("writer-not-requested")
-        code = Code(root) if follow else None
+        local = local or "local" in cfg.sources
+        code = Code(root, local=local) if follow else None
         path, repo = source.path(root), source.repository(root)
-        with database.writer(cfg, code.revision if code else "local", follow) as db:
-            first, retries, woken = True, 0, False
+        if local:
+            from . import local_inputs
+            from .local import Session
+        monitor = local_inputs.Tracker(root) if local else nullcontext()
+        with database.writer(cfg, code.revision if code else "local", follow) as db, monitor as tracker:
+            session = Session(root, repo, tracker) if local else None
+            first, retries, woken, problem = True, 0, False, None
             while True:
-                with wake.watch(path) if follow else nullcontext() as wait:
+                if follow and session:
+                    try:
+                        paths = session.paths or local_inputs.watch(root)
+                    except database.Error:
+                        paths = ()
+                    watched = wake.watch(path, paths, extra_fd=lambda: tracker.fd)
+                else:
+                    watched = wake.watch(path) if follow else nullcontext()
+                with watched as wait:
                     if code:
                         code.verify(force=True)
                     before = db.total_changes
                     try:
-                        project.catch_up(db, root, repo, check=code.verify if code else lambda: None)
+                        check = code.verify if code else lambda: None
+                        project.catch_up(db, root, repo, check=check)
+                        if session:
+                            try:
+                                session.refresh(db, check=check)
+                                if problem:
+                                    first, problem = True, None
+                            except database.Error as error:
+                                # Local observations can be unavailable while the ledger still advances.
+                                if not follow or str(error) == "restart-required":
+                                    raise
+                                if problem != str(error):
+                                    problem = str(error)
+                                    yield {"state": problem}
                     except (project.Moved, source.Unavailable):
                         if retries >= 3:
                             raise database.Error("source-busy") from None
@@ -37,11 +64,19 @@ def ingest(root, *, follow=False):
                         database.checkpoint(db)
                     if not follow:
                         break
-                    if first:
+                    if first and not problem:
                         yield query.read(root)
                         first = False
+                    if session and not problem and paths != session.paths:
+                        # Discoveries such as a new spool or attempt need a watch before we can sleep.
+                        continue
                     # An early WAL write can signal before COMMIT. Check once more after it settles.
-                    woken = wait(0.2 if woken else wake.LIVENESS)
+                    interval = 0.2 if woken else wake.LIVENESS
+                    if problem:
+                        interval = min(1.0, interval)
+                    elif session:
+                        interval = session.wait_time(interval)
+                    woken = wait(interval)
         yield query.read(root)
     except database.Error as error:
         yield {"state": str(error)}

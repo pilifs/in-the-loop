@@ -66,6 +66,67 @@ of the same Git line cannot create another receipt.
 While holds apply, the command checks the job's current association, the saved cut and every returned version.
 A held or uncertain association withholds the answer. Catalog totals are unavailable during holds.
 
+## Open jobs in this checkout
+
+Opt into local observations in a checkout with an initialized store. Only the ingester reads the live queue
+to populate these tables. The existing `factory now`, job runner, keeper, admission and dark comparisons
+continue to use their own inputs and decisions.
+
+```sh
+python3 factory store ingest --local
+python3 factory store open
+python3 factory store open --state waiting --json
+python3 factory store open JOB --json
+python3 factory store compare --local
+```
+
+For continuous observation run `python3 factory store ingest --local --follow` in the integrated checkout.
+Another option is to include `"local"` alongside `"writer"` in the declaration used by the ingester.
+The default remains writer-only. One process owns writes to this database at a time.
+
+Each machine and checkout sees its own dated observation. Other workspaces can supply queue heads and
+receipts. Read `origin` for the head that supplied a job, `source` for the commit it would run at and
+`result_head` for a receipt seen elsewhere. A side receipt cannot add a canonical result.
+The open list follows Factory order and excludes collected and superseded jobs. A named job can also show
+what superseded it and its newest retained attempts. Continue a list with `--after` and the same filter.
+A new observation expires the cursor. `--limit` accepts 1 to 100 and bounds the attempts shown on the first
+page. `attempts_truncated` reports older attempts outside that limit. At most 100 dependencies per job
+are shown, with `needs` giving the total. Use `factory job show JOB` for live details.
+
+There are two kinds of evidence.
+
+- **Retained attempts** come from the runner's individual records. Their start, specification, finish,
+  recorded interruption and most recent capture can be rebuilt while the files exist. A running record
+  alone cannot establish current liveness. An unknown record supplies no invented transition.
+  The first scan includes closed jobs. Following updates check jobs entering, leaving or still in the
+  local view. For older jobs `attempts_at` gives the last full scan. Start another one-shot ingestion to
+  reconcile later archive or removal changes to those records.
+- **Observations** include claims, runner health, permit lanes, dependency outcomes, side heads, drain
+  and collection windows. They are a replaceable reading of [Factory's lifecycle](../../jobs/pipeline.py).
+  The observer uses the existing state decisions. It keeps a reason code and a digest for comparison,
+  excluding original messages, paths and commands. A timeout is a step budget. Only the runner can decide
+  a stall. A finished job's collection window uses [the existing rule](../../jobs/batch.py).
+
+`observed` identifies when the reading began. The read command never starts a refresh or verifies current
+runner state. An expired collection window gives `deadline-reached`. A reading older than the requesting
+checkout's age limit gives `stale`. Both return 3. Changes to the bound writer line or catalog require a
+new observation. A canonical rebuild clears local observations for the repository. Run `store ingest --local`
+to read the retained records and observe the queue again. A transient transition during downtime may be lost.
+
+The follower watches relevant checkout files, runner state, Git and jj changes. It checks live process identity
+and rechecks inputs on a liveness deadline. An unchanged check skips the lifecycle calculation and database writes.
+Relevant changes recompute the lifecycle across jobs, including dependents and superseding jobs, and commit
+changed documents together. This can take seconds on a busy checkout. When watches are unavailable, file
+metadata checks take more work. Readiness invalidation tracks receipts and storage metadata. After manually
+changing bundle contents, use explicit ingestion. A check requiring archive access refuses the observation.
+
+`store compare --local` reruns the lifecycle at the saved clock, checking state, order, source, reasons,
+claim and dependency details, runner state and retained attempt records. It reads the inputs around the
+comparison. `inputs-changed` or `inputs-moved` means there was no equal cut to compare. Refresh and retry.
+An interrupted or unstable observation leaves the previous cut intact. The guarded Python API is
+`factory.operational.open_jobs.read(root, job=job)`. Live holds hide totals, uncertain local associations,
+staged outcomes and dependency identities. Held attempts require a matching, permitted specification.
+
 ## Read the coverage
 
 - `current` means the saved position passed a fresh check against both the ledger and the writer's Git journal.
@@ -106,7 +167,7 @@ The [declaration](../../.itl/operational-store.toml) names a single SQLite file 
 `$XDG_STATE_HOME/in-the-loop/operational.sqlite`, normally `~/.local/state/in-the-loop/operational.sqlite`.
 Use the same state home as the held results. Use a local Linux filesystem and an owned 0700 final directory,
 with 0600 files. Redirects, checkout paths, shared writable ancestors and linked files are refused. Different
-checkouts can request different ages and sources. This version consumes only `writer`. Unsupported sources are
+checkouts can request different ages and sources. This version supports `writer` and optional `local`. Unsupported sources are
 listed separately. An incompatible writer cannot change the store. Initialization never overwrites a database.
 An interrupted one can be repeated. At worst it leaves a small `.new-` folder beside the store.
 

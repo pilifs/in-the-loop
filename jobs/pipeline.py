@@ -865,7 +865,7 @@ def default_rev():
     return git("rev-parse", "HEAD").stdout.strip()
 
 
-def queue_revs():
+def queue_revs(*, strict=False):
     """The commits whose jobs make up the queue: the latest commit here (default_rev), then jj's @- in every other
     workspace of the repository, so a job committed on a branch that another workspace works on (one stream of a
     feature loop run in parallel, say) runs too, at its own commit. Outside jj, just HEAD."""
@@ -873,6 +873,8 @@ def queue_revs():
     if (ROOT / ".jj").exists() and shutil.which("jj"):
         proc = run_quiet(["jj", "log", "--no-graph", "--ignore-working-copy", "-r", "parents(working_copies()) ~ root()",
                           "-T", 'commit_id ++ "\\n"'], cwd=ROOT)
+        if strict and proc.returncode:
+            raise RuntimeError("queue heads unavailable")
         if proc.returncode == 0:
             revs += [rev for rev in proc.stdout.split() if rev != JJ_ROOT_COMMIT and rev not in revs]
     return revs
@@ -950,18 +952,15 @@ def _result_trees(heads):
             _RESULT_TREE[head] = tree
 
 
-def recorded_on_heads():
-    """The jobs whose result some head of the repository records, by job id, with that head's commit: jj's visible
-    heads, or git's branches outside jj. A result is collected into this working copy and committed there, but the
-    working copy can be moved off that commit before it is anyone's parent (on 2026-11-17 a `jj new` in a workspace
-    two sessions shared left the commit recording a passed job as a side head, and the runner, seeing no result
-    here, ran the job a second time). Such a job is done, and its result is one merge away."""
+def result_heads(*, strict=False):
+    """Exact order and jj names used to identify the first head retaining a receipt."""
     if (ROOT / ".jj").exists() and shutil.which("jj"):
         proc = run_quiet(["jj", "log", "--no-graph", "--ignore-working-copy", "-r", "visible_heads() ~ root()", "-T",
                           'commit_id ++ " " ++ change_id.short() ++ "\n"'], cwd=ROOT)
     else:
         proc = run_quiet(["git", "for-each-ref", "--format=%(objectname)", "refs/heads"], cwd=ROOT)
-    found = {}
+    if strict and proc.returncode:
+        raise RuntimeError("result heads unavailable")
     lines = sorted(proc.stdout.splitlines()) if proc.returncode == 0 else []
     if line_tip := canonical_result_tip():
         lines.insert(0, line_tip)
@@ -970,13 +969,27 @@ def recorded_on_heads():
         head, _, change = line.strip().partition(" ")
         if head and head != JJ_ROOT_COMMIT:
             heads[head] = change
+    return heads
+
+
+def recorded_on_heads(*, pinned=None):
+    """The jobs whose result some head of the repository records, by job id, with that head's commit: jj's visible
+    heads, or git's branches outside jj. A result is collected into this working copy and committed there, but the
+    working copy can be moved off that commit before it is anyone's parent (on 2026-11-17 a `jj new` in a workspace
+    two sessions shared left the commit recording a passed job as a side head, and the runner, seeing no result
+    here, ran the job a second time). Such a job is done, and its result is one merge away."""
+    # An observer supplies immutable heads. A read failure leaves its coverage unknown.
+    heads = result_heads() if pinned is None else pinned
+    found = {}
     for index in (_RECORDED, _RESULT_TREE, _CHANGE_OF):
         for old in index.keys() - heads.keys():
             del index[old]
     _CHANGE_OF.update((head, change) for head, change in heads.items() if change)
     _result_trees(heads)
 
-    cache_path = _recorded_cache_path()
+    # Pinned observers have already narrowed the tree set. Decoding the full shared cache
+    # can cost more memory than the observer's entire allowance.
+    cache_path = _recorded_cache_path() if pinned is None else None
     disk = None
     active = {}
     for head in heads:
@@ -986,12 +999,14 @@ def recorded_on_heads():
             continue  # the first head already owns every job in this tree
         if head not in _RECORDED:
             if tree and disk is None:
-                disk = _load_recorded_cache(cache_path)
+                disk = _load_recorded_cache(cache_path) if pinned is None else {}
             if tree and tree in disk:
                 _RECORDED[head] = set(disk[tree])
             else:
                 listed = git("ls-tree", "-r", "--name-only", head, "--", f"{RESULTS}/", check=False)
                 if listed.returncode:
+                    if pinned is not None:
+                        raise RuntimeError("result listing unavailable")
                     continue  # a transient read failure is not an immutable empty tree
                 _RECORDED[head] = layout.recorded(listed.stdout.splitlines())
         if tree:
@@ -999,7 +1014,7 @@ def recorded_on_heads():
         for job_id in _RECORDED[head]:
             found.setdefault(job_id, head)
 
-    if disk is not None:
+    if disk is not None and pinned is None:
         # New saves put visible trees first, canonical first among them.
         # Keep the remaining trees in that saved order across evictions.
         # A hit alone never rewrites the file just to change the order.
@@ -1243,7 +1258,7 @@ def committed_jobs(rev, needs_source=None, diagnostics=None, held=None, *, repor
     return jobs
 
 
-def queued_jobs(revs, needs_source=None, diagnostics=None, *, for_now=False):
+def queued_jobs(revs, needs_source=None, diagnostics=None, *, for_now=False, origins=None):
     """committed_jobs over several commits, each job once, as the first commit that has it holds it. A job file one
     commit gave is not read at the commits after it: until 2026-12-04 every commit's whole queue was read and each
     waiting job's source looked up again at every one of them, and with the 31 workspaces a wave of the Proof Workflow
@@ -1261,11 +1276,13 @@ def queued_jobs(revs, needs_source=None, diagnostics=None, *, for_now=False):
             if job_id not in seen:
                 seen.add(job_id)
                 held.add(job_id_of(path))
+                if origins is not None:
+                    origins[job_id] = rev
                 jobs.append((job, path, source))
     return jobs
 
 
-def load_priorities(rev=None):
+def load_priorities(rev=None, *, strict=False):
     """The queue's priorities: {job id: {"priority": int, "reason": str}}, at the commit (as the jobs are read), or
     in the working copy when rev is None. They are kept apart from the job files, which are committed with the change
     they verify and not edited after, so a job can be moved up or down the queue later, with the reason recorded."""
@@ -1275,6 +1292,8 @@ def load_priorities(rev=None):
     try:
         document = json.loads(data)
     except ValueError as e:
+        if strict:
+            raise
         print(f"warn  {PRIORITIES}: not JSON{f' at {rev[:12]}' if rev else ''}: {e}", file=sys.stderr)
         return {}
     return {k: v for k, v in (document.get("jobs") or {}).items() if isinstance(v, dict) and isinstance(v.get("priority"), int)}
@@ -3398,11 +3417,13 @@ def runner_elsewhere():
     return {k: there[k] for k in ("pid", "root", "running")} if there and there["pid"] else None
 
 
-def readiness_answer(config, known, heard=None):
+def readiness_answer(config, known, heard=None, *, readonly=False):
     """What a readiness prerequisite's key says to a job that needs it, for the scheduler and the view: the
     receipt in this runner's store, unless a resolution job for the key is on its way. HEARD gets each question to the
     store and its answer: a receipt is written over when its build is made again, so nobody can look that up later."""
     store = readiness.Store(config["runner"]["readiness_dir"], storage.Router.from_runner(config["runner"]))
+    if readonly:
+        store.readonly_checks = True
     heard = [] if heard is None else heard
 
     def answer(key):
@@ -4201,12 +4222,13 @@ def collected_detail(job_id, folder, *, with_steps=False):
     return {"result": result, **({"steps": steps} if with_steps else {})}
 
 
-def lifecycle_view(config, revs, full=(), *, with_steps=False, for_now=False):
+def lifecycle_view(config, revs, full=(), *, with_steps=False, for_now=False, observer=None):
     """The one view of every job: its admission, its scheduling state with the reason, its claim, its attempts,
     its result and what was collected of it (`itl-job-lifecycle/v1`). `status`, `wait` and the keepers render or
     read this; nothing else decides what state a job is in. `full`: job ids whose collected receipt is opened
     (every other collected job is given from the index). Only include steps for explicitly named jobs when asked.
-    The private for_now projection only returns the fields used by factory now, including all open job details."""
+    The private for_now projection only returns the fields used by factory now, including all open job details.
+    An optional observer records the branch taken here, pinned to its supplied heads and clock."""
     state = config["runner"]["state_dir"]
     rev = revs[0]
     diagnostics, available = [], {"queue": "available", "live": "available", "collected": "available", "otherHeads": "available"}
@@ -4219,7 +4241,8 @@ def lifecycle_view(config, revs, full=(), *, with_steps=False, for_now=False):
                     staged[path.name] = json.loads((path / "result.json").read_text())
                 except (OSError, ValueError):
                     continue  # not written yet
-        if (state / "attempts").exists():
+        # The operational observer reads retained attempts separately with a bounded no-follow reader.
+        if observer is None and (state / "attempts").exists():
             has_attempts = {path.name for path in (state / "attempts").iterdir()}
     except OSError as e:
         available["live"] = f"unavailable: {e}"
@@ -4227,16 +4250,19 @@ def lifecycle_view(config, revs, full=(), *, with_steps=False, for_now=False):
     collected = layout.results(ROOT)
     index = collected_index()
     try:
-        heads = recorded_on_heads()
+        heads = recorded_on_heads() if observer is None else recorded_on_heads(pinned=observer.sides)
     except Exception as e:
         heads, available["otherHeads"] = {}, f"unavailable: {e}"
     elsewhere = {i: head for i, head in heads.items() if i not in collected and i not in finished}
     waiting = lambda job_id: job_id not in collected and job_id not in finished and job_id not in claims and job_id not in elsewhere
     try:
-        queue = queued_jobs(revs, waiting, diagnostics, for_now=for_now)
+        options = {"origins": observer.origins} if observer is not None else {}
+        queue = queued_jobs(revs, waiting, diagnostics, for_now=for_now, **options)
     except (RuntimeError, OSError) as e:
         # The queue could not be read. That is not an empty queue: whoever asks is told it is unknown.
         queue, available["queue"] = [], f"unavailable: {e}"
+    if observer is not None and any(value != "available" for value in available.values()):
+        raise RuntimeError("incomplete queue observation")
     pid = runner_pid(state)
     there = workspace_elsewhere()
     runner_away = {k: there[k] for k in ("pid", "root", "running")} if there and there["pid"] and not pid else None
@@ -4276,7 +4302,8 @@ def lifecycle_view(config, revs, full=(), *, with_steps=False, for_now=False):
             previous = admission_history.last(owner / "verification/.state", lambda: code_digest(owner))
     drain = drain_mark(state)
     permits = permits_now(state)
-    priorities = load_priorities(rev) if available["queue"] == "available" else {}
+    priorities = (load_priorities(rev, strict=True) if observer is not None else
+                  load_priorities(rev) if available["queue"] == "available" else {})
     specs = {job.get("id") or Path(path).stem: job for job, path, _ in queue}
     statuses = Statuses(state)
     if for_now and available["otherHeads"] == "available":
@@ -4286,7 +4313,7 @@ def lifecycle_view(config, revs, full=(), *, with_steps=False, for_now=False):
     ordered_queue, _, urgent = setup_permits.order(permits, sorted(queue, key=scheduling.queue_order(priorities)), storage_service_step)
     capture = None if for_now else originals()
     try:    # when each job was written, announced, first seen by a runner and admitted, as recorded (jobs/job_times.py)
-        timed, asked_at = job_times.by_job(times_file(state)), iso(now())
+        timed, asked_at = job_times.by_job(times_file(state)), iso(observer.at if observer is not None else now())
     except Exception:  # noqa: BLE001
         timed, asked_at = {}, None
     rows, seen = [], set()
@@ -4322,6 +4349,7 @@ def lifecycle_view(config, revs, full=(), *, with_steps=False, for_now=False):
                                 **({k: a.record[k] for k in ("runnerRoles", "pipelineError") if k in a.record}
                                    if job_id in full else {})}
                                for a in attempts.of(state, job_id)]
+        reason_code = None
         if job_id in elsewhere:
             change = _CHANGE_OF.get(elsewhere[job_id])    # jj rewrites a working-copy commit when it is described: the change stays
             row.update(state="recorded-elsewhere", why=f"retained result in {elsewhere[job_id][:12]}{f' (jj change {change})' if change else ''}. "
@@ -4352,17 +4380,20 @@ def lifecycle_view(config, revs, full=(), *, with_steps=False, for_now=False):
             else:
                 # The runner that claimed it is gone (killed, a reboot) and none is at work: it is not running, and
                 # saying so for ever would keep every keeper waiting. The next runner clears the claim and runs it.
+                reason_code = "claim-lost"
                 row.update(state="queued", why=f"claimed by a runner that is gone (pid {claim.get('pid')}, {claim.get('at')}), with nothing "
                                                "recorded of how it ended: the next runner clears the claim and runs it again")
         elif job_id in away:
             # Claimed by the one runner of this repository, which is at work in another workspace. Its attempt and its
             # staged result are in that workspace's state; here the job is known to be running, and by whom.
+            reason_code = "remote-claim"
             row.update(state="running", why=f"claimed by the runner of {runner_away['root']} (pid {runner_away['pid']}): its attempt is in that "
                                             f"workspace's state, and its result comes with the collect made there",
                        claim={"where": "another-workspace", "root": runner_away["root"], "pid": runner_away["pid"], "at": None, "host": None, "alive": True})
         elif job_id in staged_away:
             # It ran there and waits for that workspace's collect: not queued, though nothing of it is on this side yet.
             where = staged_away[job_id].get("root") or there["root"]
+            reason_code = "remote-finished"
             row.update(state="finished", why=f"its result is staged in the workspace {where}, whose runner ran it, and comes "
                                              f"with the collect made there",
                        result={"where": "staged-elsewhere", "root": where, **staged_away[job_id]})
@@ -4370,6 +4401,7 @@ def lifecycle_view(config, revs, full=(), *, with_steps=False, for_now=False):
             row.update(state="superseded", closedBy=later, why=f"{later} asked again for its work and passed")
         elif brief_source.requested(job) and not source:
             row.update(state="invalid" if brief_source.problem(job) else "waiting", why=brief_source.waiting(job))
+            reason_code = "invalid-brief" if row["state"] == "invalid" else "brief-wait"
         else:
             problems = validate({k: v for k, v in job.items()}, "job.schema.json") or project_problems(job, source)
             try:
@@ -4377,7 +4409,10 @@ def lifecycle_view(config, revs, full=(), *, with_steps=False, for_now=False):
             except ValueError as e:
                 p, problems = None, [str(e)]
             builds = []
-            needs = scheduling.prerequisites(job, known, readiness_answer(config, known, builds)) if job.get("needs") and not problems else []
+            needs = []
+            if job.get("needs") and not problems:
+                check = readiness_answer(config, known, builds, readonly=True) if observer is not None else readiness_answer(config, known, builds)
+                needs = scheduling.prerequisites(job, known, check)
             verdict, why = scheduling.decide(job, problems, p["cannotRun"] if p else [], needs)
             if builds:
                 row["builds"] = builds
@@ -4397,11 +4432,13 @@ def lifecycle_view(config, revs, full=(), *, with_steps=False, for_now=False):
                 if reads["handsOver"] and needed <= reads["landedLevel"]:
                     # The line has landed where the runner is, and the runner takes it up by itself: nothing is asked
                     # of anyone, so this is a wait like any other for room.
+                    reason_code = "format-handover"
                     verdict = "deferred"
                     why = f"{names}: its checkout's code now reads level {reads['landedLevel']}, and it hands over to that code once nothing is running"
                 else:
                     # Its format is of a newer line than the code that runs this repository's jobs: nothing in the queue
                     # is at fault and no wait will see it start. Said with what it needs, whose code it is, and what ends it.
+                    reason_code = "job-format"
                     verdict = "held"
                     ends = ("the runner at work hands over to the landed code once this line has landed there" if reads["handsOver"] else
                             "a runner is started from a line that reads it" if not (pid or runner_away) else
@@ -4411,28 +4448,36 @@ def lifecycle_view(config, revs, full=(), *, with_steps=False, for_now=False):
                            + ("; to run it now, ask for it again without the word (`resubmit ID --drop FIELD`)" if fields else ""))
                     row["heldFor"] = {"kind": "job-format", "needs": needed, "fields": fields, "runnerReads": reads["level"]}
             elif verdict == "queued" and (hold := rehearsal_hold(job)):
+                reason_code = "operator-rehearsal"
                 verdict, why = "held", hold
                 row["heldFor"] = {"kind": "operator-rehearsal"}
             elif job_id in decided and (verdict == "queued" or (
                     verdict == "waiting" and decided[job_id].get("state") in ("held", "invalid"))):
+                reason_code = "runner-notice"
                 verdict, why = decided[job_id].get("state", verdict), decided[job_id].get("why")
             elif job_id in decided_away and (verdict == "queued" or (
                     verdict == "waiting" and decided_away[job_id].get("state") in ("held", "invalid"))):
+                reason_code = "remote-notice"
                 said = decided_away[job_id]
                 verdict, why = said.get("state", verdict), f"{said.get('why')} (said by the runner of {runner_away['root']}, pid {runner_away['pid']})"
             elif (verdict in ("queued", "waiting") and job.get("projectWork") and job_id in previous
                   and admission_history.matches(previous[job_id], job, source)):
+                reason_code = "last-refusal"
                 prior = previous[job_id]
                 verdict, why = "held", f"last runner refused these registered inputs: {prior['why']}"
                 row["lastAdmission"] = prior
             elif verdict == "queued" and drain:
                 # No runner here says so (one at work defers it, above), and it will not start all the same: the reason is the drain's.
+                reason_code = "drain"
                 why = drain_why(drain)
             elif verdict == "queued" and job_id not in urgent and (unpermitted := setup_permits.held(permits, job)):
+                reason_code = "setup-permit"
                 why = unpermitted   # likewise: no runner would start it without its permit
             elif verdict == "queued" and runner_away:
+                reason_code = "remote-runner"
                 why = f"the runner of {runner_away['root']} (pid {runner_away['pid']}) is at work and has not claimed it: it starts it when it next reads the queue and has room"
             if storage_wait and verdict in ("queued", "deferred", "waiting"):
+                reason_code = "storage"
                 verdict, why = "waiting", storage_wait
             row.update(state=verdict, why=why, needs=needs,
                        plan={k: p[k] for k in ("cpus", "memoryEstimate", "memoryLimit", "durationEstimate", "timeout")} if p else None)
@@ -4440,6 +4485,10 @@ def lifecycle_view(config, revs, full=(), *, with_steps=False, for_now=False):
                 row["plan"]["cannotRun"] = p["cannotRun"]
             if job_id in staged:   # stopped before it ended: it runs again, and the attempt is in its history
                 row["cancelled"] = result_view(staged[job_id], "staged")
+        if observer is not None:
+            row.update(origin=observer.origins[job_id], reason_code=reason_code or row["state"],
+                       after_briefs=brief_source.requested(job),
+                       lane="urgent" if job_id in urgent else setup_permits.lane(permits, job))
         rows.append(row)
     for job_id in sorted(finished - seen):
         rows.append({"id": job_id, "title": staged[job_id].get("title"), "path": None, "state": "finished",
@@ -4494,6 +4543,8 @@ def lifecycle_view(config, revs, full=(), *, with_steps=False, for_now=False):
         for need in row.get("needs") or []:
             entry = requests.get(need.get("readiness")) or {}
             if row["state"] == "waiting" and entry.get("unanswered") and entry.get("sourcesNotAllowed"):
+                if observer is not None:
+                    row["reason_code"] = "source-permission"
                 row["why"] = (f"readiness {entry['key'][:12]} asks for a source this machine has not been allowed to fetch from: "
                               f"{', '.join(a['url'] for a in entry['sourcesNotAllowed'])}. Allowing one is the user's decision: "
                               "`python3 jobs/pipeline.py sources` lists what is asked for, and no resolution is admitted until then")
@@ -4509,10 +4560,14 @@ def lifecycle_view(config, revs, full=(), *, with_steps=False, for_now=False):
                 # The job it waits for, or the last job that resolves the readiness it waits for.
                 other = by_id.get(need.get("by") or next(iter(reversed(need.get("resolvers") or [])), None))
                 if need["state"] == "waiting" and other and other["state"] in ("unschedulable", "blocked", "invalid", "uncommitted"):
+                    if observer is not None:
+                        row["reason_code"] = "dependency-blocked"
                     row.update(state="blocked", why=f"{other['id']} cannot run here ({other['state']}: {other['why']})")
                     changed = True
                     break
                 if need["state"] == "waiting" and other and other["state"] == "held":
+                    if observer is not None:
+                        row["reason_code"] = "dependency-held"
                     row.update(state="held", why=f"it waits for {other['id']}, which is held: {other['why']}", heldFor={"kind": "prerequisite", "job": other["id"]})
                     changed = True
                     break
@@ -4523,6 +4578,9 @@ def lifecycle_view(config, revs, full=(), *, with_steps=False, for_now=False):
         if row.get("why") is None:
             row["why"] = unsaid_reason(row)
         row["reason"] = row.get("why")
+        if observer is not None and "reason_code" not in row:
+            code = "missing-job" if row["state"] in ("running", "finished") else row["state"]
+            row.update(reason_code=code, origin=row.get("revision"), lane=None, after_briefs=False)
     counts = {}
     for row in rows:
         counts[row["state"]] = counts.get(row["state"], 0) + 1
@@ -4536,14 +4594,20 @@ def lifecycle_view(config, revs, full=(), *, with_steps=False, for_now=False):
               "stale": bool(mine) and bool(mine.get("code", {}).get("digest")) and mine["code"]["digest"] != code_digest()}
     sources = {"allowed": list(config["runner"]["fetch_allow"]), "asked": sorted(asked.values(), key=lambda a: a["url"])}
     if for_now:
-        return {"snapshot": {"views": available}, "runner": runner, "drain": drain, "sources": sources,
-                "jobs": [row for row in rows if row["state"] != "collected"]}
+        report = {"snapshot": {"views": available}, "runner": runner, "drain": drain, "sources": sources,
+                  "jobs": [row for row in rows if row["state"] != "collected"]}
+        if observer is None:
+            return report
     requested = None
-    if finished and (store := repo_store()):
+    if (finished or observer is not None and staged_away) and (store := repo_store()):
         try:
             requested = (store / COLLECT_THROUGH).stat().st_mtime
         except OSError:
             pass
+    if for_now:
+        report.update(permits=permits, collectionRequestedAt=requested, collectedNotCommitted=collected_not_committed(state),
+                      stagedForRelease=sorted(i for i in staged if (state / "results" / i / AWAITING_ADMISSION).is_file()))
+        return report
     idle = None
     if all(v == "available" for k, v in available.items() if k in ("queue", "live")):
         # Nothing running, nothing that could start, nothing to collect. Unknown when the queue or the state could not be read.
@@ -4740,6 +4804,12 @@ def transfer_cases():
         return unasked(f"{type(e).__name__}: {str(e)[:200]}")
 
 
+def remote_collection_window(view, row, *, now=None):
+    """At most the ordinary batching window. The remote watcher can flush earlier."""
+    return batch.collection_window_end({"jobs": [dict(row, result=dict(row["result"], where="staged"))],
+                                        "collectionRequestedAt": view.get("collectionRequestedAt")}, now=now)
+
+
 def collection_states(view, ids):
     """Report runner completion separately from admission. A local file or a scratch head is insufficient."""
     found = {r["id"]: r for r in view["jobs"]}
@@ -4774,9 +4844,7 @@ def collection_states(view, ids):
             end = deadline
             if result.get("where") == batch.STAGED_ELSEWHERE:
                 reason = "runner finished in another workspace, awaiting its collector"
-                # At most the ordinary batching window. The remote watcher can flush earlier.
-                end = batch.collection_window_end({"jobs": [dict(row, result=dict(result, where="staged"))],
-                                                    "collectionRequestedAt": view.get("collectionRequestedAt")})
+                end = remote_collection_window(view, row)
             if end is not None:
                 reason += ", batching window ends by " + iso(end)
             else:

@@ -28,10 +28,17 @@ def _record_lines(record):
 
 def answer(data):
     state = data["state"]
+    if "observed_at" in data:
+        from . import open_jobs
+        return open_jobs.answer(data)
     if state in ("agrees", "different"):
         outcome = "agrees" if state == "agrees" else "differs"
-        lines = [f"Stored history {outcome} at writer position {data['compared']}." if "compared" in data
-                 else f"Comparison · {state} · live holds apply"]
+        if "compared_at" in data:
+            lines = [f"The local observation {outcome} at the same inputs and clock."]
+        elif "compared" in data:
+            lines = [f"Stored history {outcome} at writer position {data['compared']}."]
+        else:
+            lines = [f"Comparison · {state} · live holds apply"]
         if data.get("differences"):
             lines.append("Differences in " + ", ".join(data["differences"]))
         return Answer(lines, data, code=DONE if state == "agrees" else NO)
@@ -40,7 +47,8 @@ def answer(data):
                       data, next="store status")
     if "producer" not in data:
         then = {"missing": "store init", "initialized": "store ingest", "cursor-expired": "store status",
-                "rebuild-required": "store rebuild", "unread": "store ingest"}.get(state, "")
+                "local-unread": "store ingest --local", "inputs-changed": "store ingest --local",
+                "inputs-moved": "store ingest --local", "rebuild-required": "store rebuild", "unread": "store ingest"}.get(state, "")
         code = DONE if state == "initialized" else WRONG if state == "bad-query" else LATER
         return Answer([f"Operational store · {state}"], data, next=then, code=code)
     position = data["position"]
@@ -58,9 +66,11 @@ def answer(data):
     if data.get("follower_start") == "restart-required":
         lines.append("The follower needs a restart with the landed code and declaration.")
     if data.get("unavailable_sources"):
-        lines.append("This version follows only the writer.")
+        lines.append("This version supports the writer and local job observations.")
     if data.get("catalog") == "rebuild-required":
         lines.append("Use store rebuild to include canonical jobs and receipts.")
+    if observed := data.get("local"):
+        lines.append(f"Local jobs · {observed['state']} · {observed['age_seconds']:g} s old · store open")
     if stats := data.get("catalog_counts"):
         lines.append(f"Canonical records · {stats['jobs']} jobs, {stats['results']} receipts, {stats['dependencies']} dependencies")
         lines.append(f"{stats['missing_jobs']} receipts without jobs, {stats['mismatches']} mismatches, "
@@ -112,12 +122,24 @@ def init():
 
 
 @command("store ingest", START)
-def ingest(*, follow=False):
+def ingest(*, follow=False, local=False):
     """Catch up to the writer ledger. Use --follow to keep ingesting from the integrated checkout.
 
+    --local also observes this checkout's queue, attempts, claims and runner. Use store open to read it.
     One foreground process owns ingestion at a time. Restart a follower when its code changes."""
     from ..operational import follow as stream
-    return map(answer, stream.ingest(ROOT, follow=follow))
+    return map(answer, stream.ingest(ROOT, follow=follow, local=local))
+
+
+@command("store open")
+def open_jobs(job=None, *, state=None, after=None, limit=25):
+    """Show this checkout's last observed open jobs and reasons, or one job and its attempts.
+
+    Populate with store ingest --local. Use --state STATE for an open state or give JOB to include
+    a superseded job and retained attempts. Continue with --after CURSOR, 1 to 100 rows per page.
+    This is a dated observation. Use store compare --local to check the same inputs and clock."""
+    from ..operational import open_jobs as observed
+    return answer(observed.read(ROOT, job=job, state=state, after=after, limit=limit))
 
 
 @command("store actions")
@@ -149,10 +171,14 @@ def result(job, *, history=False, after="first", limit=25, follow=False):
 
 
 @command("store compare")
-def compare():
+def compare(*, local=False):
     """Compare saved history with a fresh replay and a Git tree at the same position.
 
-    Reads the full retained history into temporary memory. This never advances the store."""
+    Reads the full retained history into temporary memory. --local compares the last local observation
+    against Factory at the same inputs and clock instead. Neither comparison advances the store."""
+    if local:
+        from ..operational import local as observations
+        return answer(observations.compare(ROOT))
     from ..operational import maintenance
     return answer(maintenance.run(ROOT))
 

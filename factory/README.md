@@ -38,6 +38,8 @@ Run `python3 factory store status` to check coverage. After an explicit `store i
 `python3 factory store actions --open` lists outstanding observations. `store changes --follow` streams their history.
 `python3 factory store result JOB --history` shows the canonical job and receipt at each admission that changed them.
 Use `store compare` to check the saved cut and `store rebuild` for a verified replacement or an action-only store upgrade.
+For [local job observations](operational/README.md#open-jobs-in-this-checkout), add `--local` to `store ingest`,
+then ask `python3 factory store open` or `python3 factory store open JOB`. Check the observation time before using it.
 The store has no role in admission or scheduling. Use `job show` for live work in progress.
 
 ## Interactive pairs

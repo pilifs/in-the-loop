@@ -87,6 +87,10 @@ def _publish(db, temp, repo, instance, saved):
         if database.instance(db) != instance or project.get(db, "positions", repo) != saved:
             raise project.Moved
         new = database.renew(db)
+        # No current checkout can say what a past runner was doing. Drop its observations.
+        if database.has_local(db):
+            for table in database.LOCAL_TABLES:
+                db.execute(f"DELETE FROM {table} WHERE key>=? AND key<?", (repo + ":", repo + ";"))
         for table in TABLES:
             db.execute(f"DELETE FROM {table} WHERE key>=? AND key<?", (repo + ":", repo + ";"))
             db.executemany(f"INSERT INTO {table}(key, doc) VALUES (?,?)", _rows(temp, table, repo))

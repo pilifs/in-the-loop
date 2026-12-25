@@ -1,0 +1,178 @@
+"""The lifecycle report is the one decision for observers, callers and the runner."""
+import json
+import os
+from pathlib import Path
+import socket
+import subprocess
+import sys
+import tempfile
+import unittest
+from unittest.mock import Mock, patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from factory.operational import database, observe
+import job_report
+sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
+from cost_tier import cost  # noqa: E402
+
+
+A, B = "a" * 40, "b" * 40
+ONE, TWO, THREE = (f"20261224-120000-{name}" for name in ("one", "two", "three"))
+AT = 1735689600  # 2025-01-01T00:00:00Z
+THEN = "2024-12-31T23:59:50+00:00"
+
+
+def spec(job, **fields):
+    return dict(id=job, schema="itl-job/v2", title="Example", description="A fixture for the observer",
+                resources={"memory": "128M"}, purpose="test", steps=[{"run": "true"}], **fields)
+
+
+def put(path, value):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(value))
+
+
+class Observer(unittest.TestCase):
+    def setUp(self):
+        self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.state = self.root / "verification/.state"
+        self.enterContext(patch.dict(os.environ, VERIFY_MACHINE_CONFIG=str(self.root / "absent"),
+                                      VERIFY_REPO_STORE=str(self.root / "absent"), VERIFY_CONFIG="",
+                                      VERIFY_READINESS_DIR=str(self.root / "readiness")))
+        self.reader = observe.pipeline(self.root)
+        self.enterContext(patch.object(observe, "pipeline", return_value=self.reader))
+        self.enterContext(patch.object(self.reader, "fetch_grants", return_value=[]))
+        self.enterContext(patch.object(self.reader, "fetch_replacements", return_value=[]))
+
+    def queue(self, *jobs):
+        self.committed = list(jobs)
+
+        def read(head, waiting, diagnostics, held, **kwargs):
+            return [(job, self.reader.layout.job_rel(job["id"]), source)
+                    for rev, job, source in self.committed if rev == head and job["id"] not in held]
+
+        self.enterContext(patch.object(job_report, "Reads"))
+        self.enterContext(patch.object(self.reader, "committed_jobs", side_effect=read))
+        self.enterContext(patch.object(self.reader, "load_priorities", return_value={}))
+        self.enterContext(patch.object(self.reader, "validate", side_effect=lambda job, _: self.reader.job_problems(job)))
+        self.enterContext(patch.object(self.reader, "code_digest", return_value="current"))
+
+    def view(self, at=AT):
+        return observe.read(self.root, (A, B), sides={}, at=at)
+
+    def test_brief_release_unblocks_a_dependency_on_the_original_queue_head(self):
+        first = spec(ONE, links={"afterBriefs": ["setup"]})
+        self.queue((A, first, None), (B, first, A), (B, spec(TWO, needs=[{"job": ONE}]), A))
+        before, dependent = self.view()["jobs"]
+        self.assertEqual((before["origin"], before["reason_code"], before["after_briefs"]), (A, "brief-wait", True))
+        self.assertEqual((dependent["origin"], dependent["source"], dependent["state"]), (B, A, "waiting"))
+        self.committed[0] = A, first, B
+        released = self.view()["jobs"][0]
+        self.assertEqual((released["state"], released["after_briefs"], released["source"]), ("queued", True, B))
+
+    def test_only_a_pass_clears_a_failure_and_supersedes_the_original(self):
+        self.queue((A, spec(ONE), A), (B, spec(TWO, supersedes=ONE), None), (B, spec(THREE, needs=[{"job": ONE}]), B))
+        receipt = self.state / "results" / TWO / "result.json"
+        put(receipt, dict(status="failed"))
+        self.assertEqual(self.view()["jobs"][0]["state"], "queued")
+        put(receipt, dict(status="passed"))
+        closed, dependent, passed = self.view()["jobs"]
+        self.assertEqual((closed["state"], closed["closedBy"]), ("superseded", TWO))
+        self.assertEqual((dependent["state"], dependent["needs"][0]["by"]), ("queued", TWO))
+        put(receipt, dict(status="cancelled"))
+        self.assertEqual(self.view()["jobs"][2]["cancelled"]["status"], "cancelled")
+
+    def test_claim_runner_notice_and_drain_are_distinct_from_a_revoked_permit(self):
+        tagged = {"early-setup": ["a" * 32], "proof-producer": ["run"]}
+        self.queue((A, spec(ONE, labels=tagged), A))
+        row = self.view()["jobs"][0]
+        self.assertEqual((row["lane"], row["reason_code"]), ("held", "setup-permit"))
+        put(self.state / "drain.json", {"reason": "private"})
+        self.assertEqual(self.view()["jobs"][0]["reason_code"], "drain")
+        put(self.state / "runner.json", {"pid": 7, "code": {"digest": "previous", "formatLevel": 99}})
+        put(self.state / "scheduling.json", {"pid": 7, "jobs": {ONE: {"state": "deferred", "why": "private"}}})
+        with patch.object(self.reader, "runner_pid", return_value=7):
+            view = self.view()
+            self.assertTrue(view["runner"]["stale"])
+            self.assertEqual(view["jobs"][0]["reason_code"], "runner-notice")
+        claim = self.state / "claims" / ONE
+        put(claim, {"pid": 2**32, "host": socket.gethostname()})
+        self.assertEqual(self.view()["jobs"][0]["reason_code"], "claim-lost")
+        put(claim, {"pid": os.getpid(), "host": socket.gethostname()})
+        (self.state / "attempts" / ONE).mkdir(parents=True)
+        with patch.object(self.reader.attempts, "of", side_effect=AssertionError):
+            self.assertEqual(self.view()["jobs"][0]["state"], "running")
+
+    def test_local_and_remote_collection_windows_share_a_frozen_clock(self):
+        self.queue((A, spec(ONE), None), (A, spec(TWO), A))
+        put(self.state / "results" / ONE / "result.json", dict(status="passed", finishedAt=THEN))
+        away = dict(pid=None, root="another", finished={TWO: dict(status="passed", finishedAt=THEN)})
+        with patch.object(self.reader, "workspace_elsewhere", return_value=away):
+            window = self.reader.batch.COLLECTION_WINDOW
+            self.assertEqual([row["window_ends_by"] for row in self.view()["jobs"]], [AT + window - 10] * 2)
+            self.assertEqual([row["window_ends_by"] for row in self.view(AT + window)["jobs"]], [None, None])
+            (self.state / "results" / ONE / self.reader.AWAITING_ADMISSION).touch()
+            self.assertEqual([row["window_ends_by"] for row in self.view()["jobs"]], [None, AT + window - 10])
+
+    def test_readiness_cache_miss_does_not_publish_a_stamp(self):
+        cfg = self.reader.load_config()
+        store = self.reader.readiness.Store(cfg["runner"]["readiness_dir"])
+        key = A + B[:24]
+        put(store.receipt_path(key), dict(schema=self.reader.readiness.RECEIPT, key=key, state="ready", bundle={}))
+        known = self.reader.scheduling.Known({}, {})
+        with patch.object(type(store), "verify", return_value=[]):
+            self.assertEqual(self.reader.readiness_answer(cfg, known, readonly=True)(key)["state"], "satisfied")
+        self.assertFalse((store.root / "verified").exists())
+        self.assertFalse(store.readonly_checks)
+        with (patch.object(self.reader.storage.Router, "from_runner", return_value=Mock(wait_reason=lambda: None)),
+              patch.object(type(store), "receipt", return_value=None),
+              patch.object(type(store), "published_receipt", return_value={"storageRef": {"archiveReceipt": "fixture"}}),
+              patch.object(self.reader.storage, "checked_archive") as archive):
+            with self.assertRaisesRegex(RuntimeError, "live archive check required"):
+                self.reader.readiness_answer(cfg, known, readonly=True)(key)
+            archive.assert_not_called()
+            self.assertEqual(self.reader.readiness_answer(cfg, known)(key)["state"], "satisfied")
+            archive.assert_called_once()
+
+    def test_source_failure_is_not_an_empty_queue(self):
+        with patch.object(self.reader, "recorded_on_heads", side_effect=RuntimeError("private")):
+            self.queue()
+            with self.assertRaisesRegex(database.Error, "^local-unavailable$"):
+                self.view()
+
+    @cost("tool")
+    def test_use_the_pinned_result_head_and_leave_the_state_untouched(self):
+        def git(*args):
+            return subprocess.check_output(["git", "-c", "user.name=Test", "-c", "user.email=test@example.invalid", *args],
+                                           cwd=self.root, text=True).strip()
+
+        def commit():
+            git("add", "verification")
+            return git("commit-tree", git("write-tree"), "-m", "fixture")
+
+        git("init", "-q")
+        self.state.mkdir(parents=True)
+        put(self.root / self.reader.layout.job_rel(ONE), spec(ONE))
+        put(self.root / self.reader.layout.job_rel(TWO), spec(TWO))
+        head = commit()
+        receipt = self.root / self.reader.layout.result_rel(ONE) / "result.json"
+        put(receipt, dict(status="passed"))
+        side = commit()
+        receipt.unlink()
+        with patch.object(self.reader, "_load_recorded_cache") as cache:
+            observed = observe.read(self.root, (head,), at=AT, sides={side: "change"})
+            cache.assert_not_called()
+        one, two = observed["jobs"]
+        self.assertEqual((one["origin"], one["result"]["commit"], one["reason_code"]), (head, side, "recorded-elsewhere"))
+        self.assertEqual(two["reason_code"], "queued")
+        self.assertEqual(list(self.state.iterdir()), [])
+        with patch.object(self.reader, "recorded_on_heads", return_value={ONE: side}):
+            reference = self.reader.lifecycle_view(self.reader.load_config(), [head], for_now=True)
+        for row in observed["jobs"]:
+            for name in ("reason_code", "origin", "lane", "after_briefs"):
+                del row[name]
+        self.assertEqual(observed["jobs"], reference["jobs"])
+
+
+if __name__ == "__main__":
+    unittest.main()
