@@ -1,0 +1,61 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261225-115626-proof-01-years-random-held-02e5c85d",
+  "title": "Random methods · On a checker that holds its own steps to real arithmetic",
+  "description": "Compares the checker of this job's commit with a JVM on 3,400 random methods of two inputs, of every profile. This build of the checker has its own checks on. It holds each step and each note to real arithmetic at the inputs drawn for a claim, and the first one that is wrong stops it, also where the answer is right. The seeds are ones that no earlier build was tried on. A wrong answer of the checker fails the step, and so does a counterexample that its interpreter does not confirm, unless a loop was closed by an invariant. Any other open answer is counted and is no defect. The prepared inputs of A7 are named for the JDK they bring, which the checker reads and the JVM runs. Without them a job has no JDK.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "jvmcontract:prove",
+      "jvmcontract:equivalence",
+      "public:jvm"
+    ]
+  },
+  "expected": "exits 0. summary.json has the counts for each profile and seed, why claims stay open, and an empty list of wrong answers",
+  "case": "random-held",
+  "batch": {
+    "id": "proof-01-years",
+    "row": "random-held",
+    "work": "02e5c85d13ed17678150a0e4b1ed923523d700f364907b9f25fe4e86886dde13"
+  },
+  "submitted": {
+    "at": "2026-12-25T11:56:26+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "56050f6e007c3dbb7c4adee7e2867df71ad6174c880d88e705679c436c513a34"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "cargo"
+  ],
+  "resources": {
+    "cpus": 4,
+    "memory": "10G",
+    "duration": "60m",
+    "timeout": "4h",
+    "disk": "8G"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "build",
+      "phase": "build",
+      "run": "cargo build --offline --locked --profile test-fast --bin jvmcontract --manifest-path lib/Cargo.toml --target-dir lib/target"
+    },
+    {
+      "name": "compare",
+      "phase": "proof",
+      "run": "python3 lib/tools/random_arithmetic.py --profile plain --profile wide --profile calendar --profile years --profile ends --profile edges --profile identities --profile paths --profile divisors --profile library --profile arrays --profile floats --profile objects --profile strings --profile collections --profile inputs --profile loops --seeds 3101-3102 --methods 100 --seconds 5 --jobs 4 --java-home ~/.sdkman/candidates/java/21.0.13.0+9-tem --out verification/experiments/proof-01-arithmetic/runs/years/random-held --checker lib/target/test-fast/jvmcontract"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/proof-01-arithmetic/runs/years/random-held"
+  ]
+}

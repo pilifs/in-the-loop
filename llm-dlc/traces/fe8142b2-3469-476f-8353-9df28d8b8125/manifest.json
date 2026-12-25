@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T02:35:44.105Z",
-  "ended": "2026-12-25T11:56:17.110Z",
-  "duration_seconds": 120033,
+  "ended": "2026-12-25T11:57:40.710Z",
+  "duration_seconds": 120117,
   "stats": {
     "turns": 1,
-    "api_calls": 2419,
-    "tool_calls": 3048,
+    "api_calls": 2423,
+    "tool_calls": 3052,
     "tool_errors": 25,
     "compactions": 19,
     "peak_context_tokens": 566826,
     "usage": {
-      "input_tokens": 4850,
-      "output_tokens": 4213508,
-      "cache_read_input_tokens": 791301172,
-      "cache_creation_input_tokens": 10832190
+      "input_tokens": 4858,
+      "output_tokens": 4215401,
+      "cache_read_input_tokens": 792913355,
+      "cache_creation_input_tokens": 10837702
     }
   },
   "tools": {
-    "Bash": 3024,
+    "Bash": 3028,
     "TaskStop": 11,
     "ToolSearch": 6,
     "Read": 4,
@@ -310,24 +310,24 @@
     {
       "index": 19,
       "started": "2026-12-25T09:55:49.839Z",
-      "ended": "2026-12-25T11:56:17.110Z",
+      "ended": "2026-12-25T11:57:40.710Z",
       "turns": 0,
-      "api_calls": 88,
+      "api_calls": 92,
       "usage": {
-        "input_tokens": 176,
-        "output_tokens": 118150,
-        "cache_read_input_tokens": 22001204,
-        "cache_creation_input_tokens": 386535
+        "input_tokens": 184,
+        "output_tokens": 120043,
+        "cache_read_input_tokens": 23613387,
+        "cache_creation_input_tokens": 392047
       },
-      "peak_context_tokens": 400652
+      "peak_context_tokens": 406164
     }
   ],
   "log": {
-    "sha256": "a92c3c2a4b49d1e6f9614a2765622f0eb39cd8a65e91c543f1f4f5d0f48a3b63",
-    "bytes": 26291524,
-    "lines": 18879,
+    "sha256": "d97b809bc6d2f698129ccfd091225190ee61616123e48a91bdce36ea87c411af",
+    "bytes": 26309870,
+    "lines": 18900,
     "gzip_bytes": null,
-    "cutId": "c39d60b78ae21c4d998e3159ebfa2b854d989c7c958023b8a094b039fabe663e",
+    "cutId": "b8dc8409bd5d887919666613a4b1c4f7b3b284111d6d3855c1fd96a55a6f7953",
     "generation": 1,
     "stream": "fe8142b2-3469-476f-8353-9df28d8b8125"
   },
@@ -700,6 +700,14 @@
       "summary": "Divide by a negative number as by its size, and keep a few paths apart",
       "body": "The JDK counts leap years by one formula from year zero on and by another before it, y / -4 - y / -100 + y / -400. The checker took each of these three for a division of its own, although x / -d is x / d with the other sign. It now makes no division for a negative divisor. Numbers that are a constant apart were divided once only while no input was written as cycles. That exception is gone, which also saves work: the 131 registered rows take 1,255,735 conflicts in place of 1,308,465, with the same answers.\n\nA check that starts again with cycles merged all paths from the start. Where the paths of the two formulas met, a choice between two sums took the place of either. Such a try now keeps its first eight paths apart. After a restart that a division asks for, paths are merged from the start as before: with eight apart, ten registered rows about dates would have no answer after a minute.\n\nTogether this proves, for every two ints, that the JDK's count of the leap years between two years is right, in half a second. Before, that was open after 20 seconds. It also proves A4.no-advantage-years of the proof-01 experiment, any number of years from any new year's day, which was registered to stay open. All other registered questions keep their answers. The rule for the side of a limit is still needed by one of them, A5.15.\n\nChecked by the unit tests on every byte, among them divisors of either sign and an input in cycles, and by 6,762 claims about random methods on builds that hold every step to real arithmetic, none of them wrong. The tests notice 13 of 14 new deliberate faults and all of 86 older ones on these files. The 14th leaves an answer as it is.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "a92c3c2a4b49d1e6f9614a2765622f0eb39cd8a65e91c543f1f4f5d0f48a3b63"
+    },
+    {
+      "change_id": "psyyxsxnlosvxpvlqtlxxtovsllzuxst",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue dates, durations and 15,400 random programs (verification pending)",
+      "body": "The rows and random programs that the last change to the checker reaches are asked again on it: a negative divisor is its size, neighbours are divided once also beside an input in cycles, and eight paths stay apart in a try. The other registered rows make the same search as before, conflict for conflict, so they keep the results of the batch proof-01-closing. In that batch all 47 jobs passed. All 192 registered rows came out as registered, and 45,700 random methods in the 46 collected jobs gave no wrong answer.\n\nA4.no-advantage-years was registered to stay open and is expected to be proved now. The random programs have new seeds. Two of the jobs run them on a build that holds every step of the checker to real arithmetic.\n\nresults.py can now also write the table of batches, with the checker of each and the commit it was built from. Ranges.java prints which days the calendars of ThreeTen-Extra declare and which they take.\n\nJobs: 20261225-115626-proof-01-years-a4-calendar-b3cfdd38, 20261225-115626-proof-01-years-a4-periods-e37d435d, 20261225-115626-proof-01-years-a4-years-3eb0a24c, 20261225-115626-proof-01-years-a5-any-e7ebf404, 20261225-115626-proof-01-years-a5-grid-9403d846, 20261225-115626-proof-01-years-a5-leaps-d447574a, 20261225-115626-proof-01-years-a5-nested-8662f65a, 20261225-115626-proof-01-years-a5-wide-1c9cbea6, 20261225-115626-proof-01-years-a7-divisors-bb98dd54, 20261225-115626-proof-01-years-random-calendar-4e7bff8c, 20261225-115626-proof-01-years-random-divisors-cc845937, 20261225-115626-proof-01-years-random-edges-5155421b, 20261225-115626-proof-01-years-random-held-02e5c85d, 20261225-115626-proof-01-years-random-held-pairs-849ed634, 20261225-115626-proof-01-years-random-pairs-numbers-9c969fe9, 20261225-115626-proof-01-years-random-paths-fe976891, 20261225-115626-proof-01-years-random-plain-c2432d41, 20261225-115626-proof-01-years-random-wide-7e7bdd1d, 20261225-115626-proof-01-years-random-years-ca16df85\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "d97b809bc6d2f698129ccfd091225190ee61616123e48a91bdce36ea87c411af"
     }
   ],
   "logs": {
@@ -1114,6 +1122,15 @@
       "lines": 18879,
       "gzip_bytes": null,
       "cutId": "c39d60b78ae21c4d998e3159ebfa2b854d989c7c958023b8a094b039fabe663e",
+      "stream": "fe8142b2-3469-476f-8353-9df28d8b8125",
+      "generation": 1
+    },
+    "d97b809bc6d2f698129ccfd091225190ee61616123e48a91bdce36ea87c411af": {
+      "url": null,
+      "bytes": 26309870,
+      "lines": 18900,
+      "gzip_bytes": null,
+      "cutId": "b8dc8409bd5d887919666613a4b1c4f7b3b284111d6d3855c1fd96a55a6f7953",
       "stream": "fe8142b2-3469-476f-8353-9df28d8b8125",
       "generation": 1
     }

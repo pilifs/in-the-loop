@@ -1,0 +1,56 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261225-115626-proof-01-years-a4-years-3eb0a24c",
+  "title": "A4 years · Any number of years from any new year's day, where no rule helps",
+  "description": "The registered obligations about dates, durations and common divisors again, on the same deployments, studies, bounds and time limits as the batch proof-01-closing. The checker is the one of this commit. A division by a negative constant is the one by its size there, numbers beside each other are divided once also where an input is written as cycles, and a check that starts again keeps its first eight paths apart. The other rows make the same search as before, conflict for conflict, and are not asked again. A4.no-advantage-years was registered to stay open and is expected to be proved. An obligation left open is a result here. The step fails when a control gets an impossible verdict.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "jvmcontract:prove",
+      "jvmcontract:equivalence",
+      "public:jvm"
+    ]
+  },
+  "expected": "exits 0. summary.json gives one outcome for each obligation and side, and a first blocker for each that stays open",
+  "case": "A4",
+  "batch": {
+    "id": "proof-01-years",
+    "row": "A4-years",
+    "work": "3eb0a24c8898a0fb46c164769fecf052c23409af0967277fbe3e1bdab6898823"
+  },
+  "submitted": {
+    "at": "2026-12-25T11:56:26+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "3baeeda700f6d5e13176402cdc8515848530fa02e0268b90225970157b1b629e"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "3m",
+    "timeout": "60m",
+    "disk": "3G"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "measure",
+      "phase": "proof",
+      "run": "python3 verification/experiments/proof-01-arithmetic/measure.py A4 years --part years --only A4.no-advantage-years --no-table --registration verification/experiments/proof-01-arithmetic/registration.periods.json"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/proof-01-arithmetic/runs/years/A4-years"
+  ]
+}

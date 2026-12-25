@@ -84,6 +84,21 @@ def markdown(case, runs):
     return "\n".join(out)
 
 
+def checkers(runs):
+    """The checker of each batch, by its digest and the commit it was built from, with the rows that it was asked, in time order."""
+    found = {}
+    for path in sorted(Path(runs).glob("*/*/summary.json")):
+        summary = json.loads(path.read_text())
+        if summary.get("checks") and summary.get("job"):
+            key = summary["label"], summary["checker"]["sha256"][:12], (summary.get("source") or "")[:12]
+            found.setdefault(key, []).append((summary["job"], summary["checks"]))
+    out = ["| Batch | Checker | Built from | Jobs | Rows asked | As registered |", "|---|---|---|---|---|---|"]
+    for (label, checker, source), jobs in sorted(found.items(), key=lambda item: min(job for job, _ in item[1])):
+        rows = [row for _, checks in jobs for row in checks]
+        out.append(f"| {label} | `{checker}` | `{source}` | {len(jobs)} | {len(rows)} | {sum(row['asPredicted'] for row in rows)} |")
+    return "\n".join(out)
+
+
 def costs(runs, names):
     """What named rows cost on both checkers, the solver's own numbers included."""
     out = ["| Row | Checker | Answer | Elapsed | CPU | Peak memory | Solver calls | Clauses | Circuits built |", "|---|---|---|---|---|---|---|---|---|"]
@@ -125,6 +140,7 @@ def main():
         for case in re.findall(r"<!-- results:(\w+) -->", text):
             block = f"<!-- results:{case} -->\n\n{markdown(case, runs)}\n\n<!-- end -->"
             text = re.sub(rf"<!-- results:{case} -->.*?<!-- end -->", lambda _: block, text, count=1, flags=re.S)
+        text = re.sub(r"<!-- checkers -->.*?<!-- end -->", lambda _: f"<!-- checkers -->\n\n{checkers(args.runs)}\n\n<!-- end -->", text, count=1, flags=re.S)
         for names in re.findall(r"<!-- costs:([^>]*) -->", text):
             block = f"<!-- costs:{names} -->\n\n{costs(runs, names.split(','))}\n\n{both(runs)}\n\n<!-- end -->"
             text = re.sub(rf"<!-- costs:{re.escape(names)} -->.*?<!-- end -->", lambda _: block, text, count=1, flags=re.S)

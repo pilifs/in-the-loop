@@ -1,0 +1,610 @@
+{
+ "schema": "itl-job-batch/v1",
+ "batch": "proof-01-years",
+ "created": "2026-12-25T11:56:26+00:00",
+ "title": "proof-01-arithmetic · Dates, durations and divisors on a checker with three more rules about division, and random programs beside a JVM",
+ "template": {
+  "purpose": "verify",
+  "workload": "verification",
+  "description": "The registered obligations about dates, durations and common divisors again, on the same deployments, studies, bounds and time limits as the batch proof-01-closing. The checker is the one of this commit. A division by a negative constant is the one by its size there, numbers beside each other are divided once also where an input is written as cycles, and a check that starts again keeps its first eight paths apart. The other rows make the same search as before, conflict for conflict, and are not asked again. A4.no-advantage-years was registered to stay open and is expected to be proved. An obligation left open is a result here. The step fails when a control gets an impossible verdict.",
+  "expected": "exits 0. summary.json gives one outcome for each obligation and side, and a first blocker for each that stays open",
+  "labels": {
+   "capability": [
+    "jvmcontract:prove",
+    "jvmcontract:equivalence",
+    "public:jvm"
+   ]
+  },
+  "requires": [
+   "java",
+   "javac",
+   "jvmcontract"
+  ],
+  "environment": {
+   "network": "none"
+  }
+ },
+ "rows": [
+  {
+   "row": "A5-grid",
+   "override": {
+    "title": "A5 grid · Whole units in either direction",
+    "case": "A5",
+    "needs": [
+     {
+      "readiness": "d9f27e6fa2ad5f5ded9deaf2b71c95d4e0ace897513e609898c00fb5985271f6"
+     }
+    ],
+    "steps": [
+     {
+      "name": "measure",
+      "phase": "proof",
+      "run": "python3 verification/experiments/proof-01-arithmetic/measure.py A5 years --part grid --only A5.1,A5.2,A5.3,A5.4,A5.n-floor"
+     }
+    ],
+    "outputs": [
+     "verification/experiments/proof-01-arithmetic/runs/years/A5-grid"
+    ],
+    "resources": {
+     "cpus": 2,
+     "memory": "4G",
+     "duration": "1m",
+     "timeout": "60m",
+     "disk": "3G"
+    }
+   }
+  },
+  {
+   "row": "A5-wide",
+   "override": {
+    "title": "A5 wide · Whole units in either direction",
+    "case": "A5",
+    "needs": [
+     {
+      "readiness": "d9f27e6fa2ad5f5ded9deaf2b71c95d4e0ace897513e609898c00fb5985271f6"
+     }
+    ],
+    "steps": [
+     {
+      "name": "measure",
+      "phase": "proof",
+      "run": "python3 verification/experiments/proof-01-arithmetic/measure.py A5 years --part wide --only A5.5,A5.6 --no-table"
+     }
+    ],
+    "outputs": [
+     "verification/experiments/proof-01-arithmetic/runs/years/A5-wide"
+    ],
+    "resources": {
+     "cpus": 2,
+     "memory": "4G",
+     "duration": "1m",
+     "timeout": "60m",
+     "disk": "3G"
+    }
+   }
+  },
+  {
+   "row": "A4-calendar",
+   "override": {
+    "title": "A4 calendar · Dates and timestamps for every value of their integers",
+    "case": "A4",
+    "needs": [
+     {
+      "readiness": "3baeeda700f6d5e13176402cdc8515848530fa02e0268b90225970157b1b629e"
+     }
+    ],
+    "steps": [
+     {
+      "name": "measure",
+      "phase": "proof",
+      "run": "python3 verification/experiments/proof-01-arithmetic/measure.py A4 years --part calendar --registration verification/experiments/proof-01-arithmetic/registration.calendar.json"
+     }
+    ],
+    "outputs": [
+     "verification/experiments/proof-01-arithmetic/runs/years/A4-calendar"
+    ],
+    "resources": {
+     "cpus": 2,
+     "memory": "4G",
+     "duration": "3m",
+     "timeout": "60m",
+     "disk": "3G"
+    }
+   }
+  },
+  {
+   "row": "A5-any",
+   "override": {
+    "title": "A5 any · Weeks and rounding between any two dates",
+    "case": "A5",
+    "needs": [
+     {
+      "readiness": "d9f27e6fa2ad5f5ded9deaf2b71c95d4e0ace897513e609898c00fb5985271f6"
+     }
+    ],
+    "steps": [
+     {
+      "name": "measure",
+      "phase": "proof",
+      "run": "python3 verification/experiments/proof-01-arithmetic/measure.py A5 years --part any --no-table --registration verification/experiments/proof-01-arithmetic/registration.calendar.json"
+     }
+    ],
+    "outputs": [
+     "verification/experiments/proof-01-arithmetic/runs/years/A5-any"
+    ],
+    "resources": {
+     "cpus": 2,
+     "memory": "4G",
+     "duration": "4m",
+     "timeout": "60m",
+     "disk": "3G"
+    }
+   }
+  },
+  {
+   "row": "A7-divisors",
+   "override": {
+    "title": "A7 divisors · Common divisors and multiples beside a small number",
+    "case": "A7",
+    "needs": [
+     {
+      "readiness": "56050f6e007c3dbb7c4adee7e2867df71ad6174c880d88e705679c436c513a34"
+     }
+    ],
+    "steps": [
+     {
+      "name": "measure",
+      "phase": "proof",
+      "run": "python3 verification/experiments/proof-01-arithmetic/measure.py A7 years --part divisors --only A7.8,A7.9,A7.10,A7.11,A7.12,A7.13,A7.n-wraps --registration verification/experiments/proof-01-arithmetic/registration.divisors.json"
+     }
+    ],
+    "outputs": [
+     "verification/experiments/proof-01-arithmetic/runs/years/A7-divisors"
+    ],
+    "resources": {
+     "cpus": 2,
+     "memory": "4G",
+     "duration": "7m",
+     "timeout": "60m",
+     "disk": "3G"
+    }
+   }
+  },
+  {
+   "row": "A5-leaps",
+   "override": {
+    "title": "A5 leaps · Leap years, lengths of years and day counts of other calendars",
+    "case": "A5",
+    "needs": [
+     {
+      "readiness": "d9f27e6fa2ad5f5ded9deaf2b71c95d4e0ace897513e609898c00fb5985271f6"
+     }
+    ],
+    "steps": [
+     {
+      "name": "measure",
+      "phase": "proof",
+      "run": "python3 verification/experiments/proof-01-arithmetic/measure.py A5 years --part leaps --only A5.8,A5.9,A5.10,A5.11,A5.12,A5.13,A5.14,A5.15,A5.16,A5.17,A5.n-two-hundred,A5.n-rare,A5.n-next --registration verification/experiments/proof-01-arithmetic/registration.leaps.json"
+     }
+    ],
+    "outputs": [
+     "verification/experiments/proof-01-arithmetic/runs/years/A5-leaps"
+    ],
+    "resources": {
+     "cpus": 2,
+     "memory": "4G",
+     "duration": "5m",
+     "timeout": "60m",
+     "disk": "3G"
+    }
+   }
+  },
+  {
+   "row": "A5-nested",
+   "override": {
+    "title": "A5 nested · A remainder by a cycle of any two lengths, where no rule helps",
+    "case": "A5",
+    "needs": [
+     {
+      "readiness": "d9f27e6fa2ad5f5ded9deaf2b71c95d4e0ace897513e609898c00fb5985271f6"
+     }
+    ],
+    "steps": [
+     {
+      "name": "measure",
+      "phase": "proof",
+      "run": "python3 verification/experiments/proof-01-arithmetic/measure.py A5 years --part nested --only A5.no-advantage-cycles --no-table --registration verification/experiments/proof-01-arithmetic/registration.leaps.json"
+     }
+    ],
+    "outputs": [
+     "verification/experiments/proof-01-arithmetic/runs/years/A5-nested"
+    ],
+    "resources": {
+     "cpus": 2,
+     "memory": "4G",
+     "duration": "5m",
+     "timeout": "60m",
+     "disk": "3G"
+    }
+   }
+  },
+  {
+   "row": "A4-periods",
+   "override": {
+    "title": "A4 periods · Durations of whole months added to dates",
+    "case": "A4",
+    "needs": [
+     {
+      "readiness": "3baeeda700f6d5e13176402cdc8515848530fa02e0268b90225970157b1b629e"
+     }
+    ],
+    "steps": [
+     {
+      "name": "measure",
+      "phase": "proof",
+      "run": "python3 verification/experiments/proof-01-arithmetic/measure.py A4 years --part periods --only A4.11,A4.12,A4.13,A4.14,A4.n-this-year,A4.n-leap-day,A4.n-four-years,A4.n-back --registration verification/experiments/proof-01-arithmetic/registration.periods.json"
+     }
+    ],
+    "outputs": [
+     "verification/experiments/proof-01-arithmetic/runs/years/A4-periods"
+    ],
+    "resources": {
+     "cpus": 2,
+     "memory": "4G",
+     "duration": "4m",
+     "timeout": "60m",
+     "disk": "3G"
+    }
+   }
+  },
+  {
+   "row": "A4-years",
+   "override": {
+    "title": "A4 years · Any number of years from any new year's day, where no rule helps",
+    "case": "A4",
+    "needs": [
+     {
+      "readiness": "3baeeda700f6d5e13176402cdc8515848530fa02e0268b90225970157b1b629e"
+     }
+    ],
+    "steps": [
+     {
+      "name": "measure",
+      "phase": "proof",
+      "run": "python3 verification/experiments/proof-01-arithmetic/measure.py A4 years --part years --only A4.no-advantage-years --no-table --registration verification/experiments/proof-01-arithmetic/registration.periods.json"
+     }
+    ],
+    "outputs": [
+     "verification/experiments/proof-01-arithmetic/runs/years/A4-years"
+    ],
+    "resources": {
+     "cpus": 2,
+     "memory": "4G",
+     "duration": "3m",
+     "timeout": "60m",
+     "disk": "3G"
+    }
+   }
+  },
+  {
+   "row": "random-plain",
+   "override": {
+    "title": "Random methods · Sums, divisions and choices",
+    "description": "Compares the checker of this job's commit with a JVM on 1,000 random methods of two inputs. The JVM tries every pair of values that a method's guard allows, so it is known which of the claims about it are true. The seeds are ones that no earlier build was tried on. A wrong answer of the checker fails the step, and so does a counterexample that its interpreter does not confirm, unless a loop was closed by an invariant. Any other open answer is counted and is no defect. The prepared inputs of A7 are named for the JDK they bring, which the checker reads and the JVM runs. Without them a job has no JDK.",
+    "expected": "exits 0. summary.json has the counts for each profile and seed, why claims stay open, and an empty list of wrong answers",
+    "steps": [
+     {
+      "name": "compare",
+      "phase": "proof",
+      "run": "python3 lib/tools/random_arithmetic.py --profile plain --seeds 3001-3010 --methods 100 --seconds 5 --jobs 4 --java-home ~/.sdkman/candidates/java/21.0.13.0+9-tem --out verification/experiments/proof-01-arithmetic/runs/years/random-plain"
+     }
+    ],
+    "outputs": [
+     "verification/experiments/proof-01-arithmetic/runs/years/random-plain"
+    ],
+    "resources": {
+     "cpus": 4,
+     "memory": "6G",
+     "duration": "5m",
+     "timeout": "4h",
+     "disk": "3G"
+    },
+    "needs": [
+     {
+      "readiness": "56050f6e007c3dbb7c4adee7e2867df71ad6174c880d88e705679c436c513a34"
+     }
+    ]
+   }
+  },
+  {
+   "row": "random-wide",
+   "override": {
+    "title": "Random methods · Millions of values and the divisors of calendars",
+    "description": "Compares the checker of this job's commit with a JVM on 1,000 random methods of two inputs. The JVM tries every pair of values that a method's guard allows, so it is known which of the claims about it are true. The seeds are ones that no earlier build was tried on. A wrong answer of the checker fails the step, and so does a counterexample that its interpreter does not confirm, unless a loop was closed by an invariant. Any other open answer is counted and is no defect. The prepared inputs of A7 are named for the JDK they bring, which the checker reads and the JVM runs. Without them a job has no JDK.",
+    "expected": "exits 0. summary.json has the counts for each profile and seed, why claims stay open, and an empty list of wrong answers",
+    "steps": [
+     {
+      "name": "compare",
+      "phase": "proof",
+      "run": "python3 lib/tools/random_arithmetic.py --profile wide --seeds 3001-3010 --methods 100 --seconds 5 --jobs 4 --java-home ~/.sdkman/candidates/java/21.0.13.0+9-tem --out verification/experiments/proof-01-arithmetic/runs/years/random-wide"
+     }
+    ],
+    "outputs": [
+     "verification/experiments/proof-01-arithmetic/runs/years/random-wide"
+    ],
+    "resources": {
+     "cpus": 4,
+     "memory": "6G",
+     "duration": "5m",
+     "timeout": "4h",
+     "disk": "3G"
+    },
+    "needs": [
+     {
+      "readiness": "56050f6e007c3dbb7c4adee7e2867df71ad6174c880d88e705679c436c513a34"
+     }
+    ]
+   }
+  },
+  {
+   "row": "random-calendar",
+   "override": {
+    "title": "Random methods · A day taken apart into years, months and days",
+    "description": "Compares the checker of this job's commit with a JVM on 1,000 random methods of two inputs. The JVM tries every pair of values that a method's guard allows, so it is known which of the claims about it are true. The seeds are ones that no earlier build was tried on. A wrong answer of the checker fails the step, and so does a counterexample that its interpreter does not confirm, unless a loop was closed by an invariant. Any other open answer is counted and is no defect. The prepared inputs of A7 are named for the JDK they bring, which the checker reads and the JVM runs. Without them a job has no JDK.",
+    "expected": "exits 0. summary.json has the counts for each profile and seed, why claims stay open, and an empty list of wrong answers",
+    "steps": [
+     {
+      "name": "compare",
+      "phase": "proof",
+      "run": "python3 lib/tools/random_arithmetic.py --profile calendar --seeds 3001-3010 --methods 100 --seconds 5 --jobs 4 --java-home ~/.sdkman/candidates/java/21.0.13.0+9-tem --out verification/experiments/proof-01-arithmetic/runs/years/random-calendar"
+     }
+    ],
+    "outputs": [
+     "verification/experiments/proof-01-arithmetic/runs/years/random-calendar"
+    ],
+    "resources": {
+     "cpus": 4,
+     "memory": "6G",
+     "duration": "15m",
+     "timeout": "4h",
+     "disk": "3G"
+    },
+    "needs": [
+     {
+      "readiness": "56050f6e007c3dbb7c4adee7e2867df71ad6174c880d88e705679c436c513a34"
+     }
+    ]
+   }
+  },
+  {
+   "row": "random-years",
+   "override": {
+    "title": "Random methods · Leap years counted for a year and the next",
+    "description": "Compares the checker of this job's commit with a JVM on 1,000 random methods of two inputs. The JVM tries every pair of values that a method's guard allows, so it is known which of the claims about it are true. The seeds are ones that no earlier build was tried on. A wrong answer of the checker fails the step, and so does a counterexample that its interpreter does not confirm, unless a loop was closed by an invariant. Any other open answer is counted and is no defect. The prepared inputs of A7 are named for the JDK they bring, which the checker reads and the JVM runs. Without them a job has no JDK.",
+    "expected": "exits 0. summary.json has the counts for each profile and seed, why claims stay open, and an empty list of wrong answers",
+    "steps": [
+     {
+      "name": "compare",
+      "phase": "proof",
+      "run": "python3 lib/tools/random_arithmetic.py --profile years --seeds 3001-3010 --methods 100 --seconds 5 --jobs 4 --java-home ~/.sdkman/candidates/java/21.0.13.0+9-tem --out verification/experiments/proof-01-arithmetic/runs/years/random-years"
+     }
+    ],
+    "outputs": [
+     "verification/experiments/proof-01-arithmetic/runs/years/random-years"
+    ],
+    "resources": {
+     "cpus": 4,
+     "memory": "6G",
+     "duration": "40m",
+     "timeout": "4h",
+     "disk": "3G"
+    },
+    "needs": [
+     {
+      "readiness": "56050f6e007c3dbb7c4adee7e2867df71ad6174c880d88e705679c436c513a34"
+     }
+    ]
+   }
+  },
+  {
+   "row": "random-edges",
+   "override": {
+    "title": "Random methods · Constants near an end of the range beside small numbers",
+    "description": "Compares the checker of this job's commit with a JVM on 1,000 random methods of two inputs. The JVM tries every pair of values that a method's guard allows, so it is known which of the claims about it are true. The seeds are ones that no earlier build was tried on. A wrong answer of the checker fails the step, and so does a counterexample that its interpreter does not confirm, unless a loop was closed by an invariant. Any other open answer is counted and is no defect. The prepared inputs of A7 are named for the JDK they bring, which the checker reads and the JVM runs. Without them a job has no JDK.",
+    "expected": "exits 0. summary.json has the counts for each profile and seed, why claims stay open, and an empty list of wrong answers",
+    "steps": [
+     {
+      "name": "compare",
+      "phase": "proof",
+      "run": "python3 lib/tools/random_arithmetic.py --profile edges --seeds 3001-3010 --methods 100 --seconds 5 --jobs 4 --java-home ~/.sdkman/candidates/java/21.0.13.0+9-tem --out verification/experiments/proof-01-arithmetic/runs/years/random-edges"
+     }
+    ],
+    "outputs": [
+     "verification/experiments/proof-01-arithmetic/runs/years/random-edges"
+    ],
+    "resources": {
+     "cpus": 4,
+     "memory": "6G",
+     "duration": "8m",
+     "timeout": "4h",
+     "disk": "3G"
+    },
+    "needs": [
+     {
+      "readiness": "56050f6e007c3dbb7c4adee7e2867df71ad6174c880d88e705679c436c513a34"
+     }
+    ]
+   }
+  },
+  {
+   "row": "random-paths",
+   "override": {
+    "title": "Random methods · The same numbers divided in several branches",
+    "description": "Compares the checker of this job's commit with a JVM on 1,000 random methods of two inputs. The JVM tries every pair of values that a method's guard allows, so it is known which of the claims about it are true. The seeds are ones that no earlier build was tried on. A wrong answer of the checker fails the step, and so does a counterexample that its interpreter does not confirm, unless a loop was closed by an invariant. Any other open answer is counted and is no defect. The prepared inputs of A7 are named for the JDK they bring, which the checker reads and the JVM runs. Without them a job has no JDK.",
+    "expected": "exits 0. summary.json has the counts for each profile and seed, why claims stay open, and an empty list of wrong answers",
+    "steps": [
+     {
+      "name": "compare",
+      "phase": "proof",
+      "run": "python3 lib/tools/random_arithmetic.py --profile paths --seeds 3001-3010 --methods 100 --seconds 5 --jobs 4 --java-home ~/.sdkman/candidates/java/21.0.13.0+9-tem --out verification/experiments/proof-01-arithmetic/runs/years/random-paths"
+     }
+    ],
+    "outputs": [
+     "verification/experiments/proof-01-arithmetic/runs/years/random-paths"
+    ],
+    "resources": {
+     "cpus": 4,
+     "memory": "6G",
+     "duration": "8m",
+     "timeout": "4h",
+     "disk": "3G"
+    },
+    "needs": [
+     {
+      "readiness": "56050f6e007c3dbb7c4adee7e2867df71ad6174c880d88e705679c436c513a34"
+     }
+    ]
+   }
+  },
+  {
+   "row": "random-divisors",
+   "override": {
+    "title": "Random methods · Loops that find a common divisor, and what follows from it",
+    "description": "Compares the checker of this job's commit with a JVM on 1,000 random methods of two inputs. The JVM tries every pair of values that a method's guard allows, so it is known which of the claims about it are true. The seeds are ones that no earlier build was tried on. A wrong answer of the checker fails the step, and so does a counterexample that its interpreter does not confirm, unless a loop was closed by an invariant. Any other open answer is counted and is no defect. The prepared inputs of A7 are named for the JDK they bring, which the checker reads and the JVM runs. Without them a job has no JDK.",
+    "expected": "exits 0. summary.json has the counts for each profile and seed, why claims stay open, and an empty list of wrong answers",
+    "steps": [
+     {
+      "name": "compare",
+      "phase": "proof",
+      "run": "python3 lib/tools/random_arithmetic.py --profile divisors --seeds 3001-3010 --methods 100 --seconds 5 --jobs 4 --java-home ~/.sdkman/candidates/java/21.0.13.0+9-tem --out verification/experiments/proof-01-arithmetic/runs/years/random-divisors"
+     }
+    ],
+    "outputs": [
+     "verification/experiments/proof-01-arithmetic/runs/years/random-divisors"
+    ],
+    "resources": {
+     "cpus": 4,
+     "memory": "6G",
+     "duration": "35m",
+     "timeout": "4h",
+     "disk": "3G"
+    },
+    "needs": [
+     {
+      "readiness": "56050f6e007c3dbb7c4adee7e2867df71ad6174c880d88e705679c436c513a34"
+     }
+    ]
+   }
+  },
+  {
+   "row": "random-pairs-numbers",
+   "override": {
+    "title": "Two versions of random methods · Numbers",
+    "description": "The checker compares 3,300 random methods with a second version that has one small edit. The JVM tries both on every pair of values that the guard allows, so it is known whether they ever differ. The seeds are ones that no earlier build was tried on. A wrong answer of the checker fails the step, and so does a counterexample that its interpreter does not confirm, unless a loop was closed by an invariant. Any other open answer is counted and is no defect. The prepared inputs of A7 are named for the JDK they bring, which the checker reads and the JVM runs. Without them a job has no JDK.",
+    "expected": "exits 0. summary.json has the counts for each profile and seed, why claims stay open, and an empty list of wrong answers",
+    "steps": [
+     {
+      "name": "compare",
+      "phase": "proof",
+      "run": "python3 lib/tools/random_arithmetic.py --pairs --profile plain --profile wide --profile calendar --profile years --profile ends --profile edges --profile identities --profile paths --profile divisors --profile library --profile floats --seeds 3001-3003 --methods 100 --seconds 5 --jobs 4 --java-home ~/.sdkman/candidates/java/21.0.13.0+9-tem --out verification/experiments/proof-01-arithmetic/runs/years/random-pairs-numbers"
+     }
+    ],
+    "outputs": [
+     "verification/experiments/proof-01-arithmetic/runs/years/random-pairs-numbers"
+    ],
+    "resources": {
+     "cpus": 4,
+     "memory": "6G",
+     "duration": "45m",
+     "timeout": "4h",
+     "disk": "3G"
+    },
+    "needs": [
+     {
+      "readiness": "56050f6e007c3dbb7c4adee7e2867df71ad6174c880d88e705679c436c513a34"
+     }
+    ]
+   }
+  },
+  {
+   "row": "random-held",
+   "override": {
+    "title": "Random methods · On a checker that holds its own steps to real arithmetic",
+    "description": "Compares the checker of this job's commit with a JVM on 3,400 random methods of two inputs, of every profile. This build of the checker has its own checks on. It holds each step and each note to real arithmetic at the inputs drawn for a claim, and the first one that is wrong stops it, also where the answer is right. The seeds are ones that no earlier build was tried on. A wrong answer of the checker fails the step, and so does a counterexample that its interpreter does not confirm, unless a loop was closed by an invariant. Any other open answer is counted and is no defect. The prepared inputs of A7 are named for the JDK they bring, which the checker reads and the JVM runs. Without them a job has no JDK.",
+    "expected": "exits 0. summary.json has the counts for each profile and seed, why claims stay open, and an empty list of wrong answers",
+    "steps": [
+     {
+      "name": "build",
+      "phase": "build",
+      "run": "cargo build --offline --locked --profile test-fast --bin jvmcontract --manifest-path lib/Cargo.toml --target-dir lib/target"
+     },
+     {
+      "name": "compare",
+      "phase": "proof",
+      "run": "python3 lib/tools/random_arithmetic.py --profile plain --profile wide --profile calendar --profile years --profile ends --profile edges --profile identities --profile paths --profile divisors --profile library --profile arrays --profile floats --profile objects --profile strings --profile collections --profile inputs --profile loops --seeds 3101-3102 --methods 100 --seconds 5 --jobs 4 --java-home ~/.sdkman/candidates/java/21.0.13.0+9-tem --out verification/experiments/proof-01-arithmetic/runs/years/random-held --checker lib/target/test-fast/jvmcontract"
+     }
+    ],
+    "outputs": [
+     "verification/experiments/proof-01-arithmetic/runs/years/random-held"
+    ],
+    "resources": {
+     "cpus": 4,
+     "memory": "10G",
+     "duration": "60m",
+     "timeout": "4h",
+     "disk": "8G"
+    },
+    "needs": [
+     {
+      "readiness": "56050f6e007c3dbb7c4adee7e2867df71ad6174c880d88e705679c436c513a34"
+     }
+    ],
+    "requires": [
+     "java",
+     "javac",
+     "cargo"
+    ]
+   }
+  },
+  {
+   "row": "random-held-pairs",
+   "override": {
+    "title": "Two versions of random methods · On a checker that holds its own steps to real arithmetic",
+    "description": "The checker compares 1,700 random methods with a second version that has one small edit. The JVM tries both on every pair of values that the guard allows, so it is known whether they ever differ. This build of the checker has its own checks on. It holds each step and each note to real arithmetic at the inputs drawn for a claim, and the first one that is wrong stops it, also where the answer is right. The seeds are ones that no earlier build was tried on. A wrong answer of the checker fails the step, and so does a counterexample that its interpreter does not confirm, unless a loop was closed by an invariant. Any other open answer is counted and is no defect. The prepared inputs of A7 are named for the JDK they bring, which the checker reads and the JVM runs. Without them a job has no JDK.",
+    "expected": "exits 0. summary.json has the counts for each profile and seed, why claims stay open, and an empty list of wrong answers",
+    "steps": [
+     {
+      "name": "build",
+      "phase": "build",
+      "run": "cargo build --offline --locked --profile test-fast --bin jvmcontract --manifest-path lib/Cargo.toml --target-dir lib/target"
+     },
+     {
+      "name": "compare",
+      "phase": "proof",
+      "run": "python3 lib/tools/random_arithmetic.py --pairs --profile plain --profile wide --profile calendar --profile years --profile ends --profile edges --profile identities --profile paths --profile divisors --profile library --profile arrays --profile floats --profile objects --profile strings --profile collections --profile inputs --profile loops --seeds 3101 --methods 100 --seconds 5 --jobs 4 --java-home ~/.sdkman/candidates/java/21.0.13.0+9-tem --out verification/experiments/proof-01-arithmetic/runs/years/random-held-pairs --checker lib/target/test-fast/jvmcontract"
+     }
+    ],
+    "outputs": [
+     "verification/experiments/proof-01-arithmetic/runs/years/random-held-pairs"
+    ],
+    "resources": {
+     "cpus": 4,
+     "memory": "10G",
+     "duration": "60m",
+     "timeout": "4h",
+     "disk": "8G"
+    },
+    "needs": [
+     {
+      "readiness": "56050f6e007c3dbb7c4adee7e2867df71ad6174c880d88e705679c436c513a34"
+     }
+    ],
+    "requires": [
+     "java",
+     "javac",
+     "cargo"
+    ]
+   }
+  }
+ ]
+}
