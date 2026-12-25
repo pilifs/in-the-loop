@@ -24,9 +24,9 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 ### VF-158: 30 older example answers are in no recheck after the checker fixes of 23 November
 
 - **Importance**: 1
-- **Status**: open. No verdict is known to be wrong. The recheck that [VF-055](#vf-055-the-native-checker-chose-the-declaration-order-interface-default-accepting-a-result-the-jvm-refutes) asks for doesn't cover these 30.
+- **Status**: open until the 30 answers have been checked again. The script and the batch are there since `fcdb6d608a00` (round ink-7). **The batch isn't submitted**: by the user's decision it runs together with the 61 waiting jobs of VF-055. No verdict is known to be wrong. The recheck that [VF-055](#vf-055-the-native-checker-chose-the-declaration-order-interface-default-accepting-a-result-the-jvm-refutes) asks for doesn't cover these 30.
 - **Raised**: 2026-12-25 by the independent review of the Java checker, while it prepared the recheck of VF-055 (read at `cd9a38671a`, no job run). The advisor (session `e61d882b…`) logged it at the user's request and counted the 30 again from the repository, with the same result.
-- **Found**: [`again.py`](experiments/older-proofs-again/again.py) looks for older answers in two places, `examples/NNN/receipts/` and the jobs beside the route in `target.json`. Examples of the older layout keep a single `result.json` in their own folder, and the script never opens it. Thirty of these hold a verdict of our own checker from 4 to 8 November, before both fixes (`20db45cd35`, `45faa5d32e`): 16 proofs and 14 refutations.
+- **Found**: until `fcdb6d608a00`, [`again.py`](experiments/older-proofs-again/again.py) looked for older answers in two places, `examples/NNN/receipts/` and the jobs beside the route in `target.json`. Examples of the older layout keep a single `result.json` in their own folder, and the script never opened it. Thirty of these hold a verdict of our own checker from 4 to 8 November, before both fixes (`20db45cd35`, `45faa5d32e`): 16 proofs and 14 refutations.
 
   | Layout | Proved | Refuted |
   | --- | --- | --- |
@@ -39,10 +39,8 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 - **Why it matters**: a checker without the fixes could prove a false claim, and 16 of the 30 are proofs.
 - **Not part of it**: 41 answers of the older layout that JBMC decided, the unresolved answer of 196, and 147 and 148, whose jobs are under VF-002. 19 contract checks name no engine (014, 019, 025, 026, 028, 038 to 041, 110 to 119). Nobody has checked whether the two fixes concern them.
 - **Not affected by a newer fault**: the same review found that the checker calls two versions equal when one returns `0.0` and the other `-0.0`. 150 and 152 were suspected of resting on that. They don't: their comparison covers only a `boolean` and `int` fields.
-- **Needs**:
-  1. A third selection in `again.py`: a decided answer of our own checker in an example's own `result.json`, without a source commit that has both fixes.
-  2. A batch of 30 jobs, one an example, that builds the example again and compares the new verdict with the stored one. The job has to read the stored `result.json` before `build.py` writes the new one. The jobs for 147 and 148 show the shape. Each job folder takes about 4 to 7 GB on drive 2.
-  3. The same checker revision and priority as the two batches of VF-055, so that everything runs once.
+- **Built** in `fcdb6d608a00`: `again.py run NNN` asks such an example again and compares the source, the domain, the verdict and every part of the answer with the stored record. `again.py layout` writes [the batch](experiments/older-proofs-again/older-layout.json), one job an example.
+- **Needs**: once `proof-01-arithmetic` and `proof-03-stateful-io` are done, name the checker, write the batch again with `again.py layout CREATED REVISION`, and submit it with the same checker and priority as the two batches of VF-055. Each job folder takes about 4 to 7 GB on drive 2.
 - **Tracked in**: this finding. The table of all 91 older records is on this machine, in `~/.cache/in-the-loop/checker-review/areas/verdict/older-layout.json`.
 - **Closes when**: a checker with both fixes has decided all 30 again, each verdict is compared with the stored one, and every changed verdict is a finding of its own.
 
@@ -198,33 +196,6 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 - **Decided (the user, 2026-12-23, confirmed 2026-12-25)**: a test run with the network on never counts as evidence. The other answers offered were a labelled extra beside the offline evidence, and a run that counts with the user's approval. [`jobs/README.md`](../jobs/README.md#tests-that-need-a-network) and `setup.md` say so.
 - **Closes when**: a later setup has a case withheld as `needs-network`, stops after that one fallback, reports the test and what it lacks, and leaves the choice to the user.
 
-### VF-134: seven of proof-backlog-stages-2-3's eight pilot project reviews fail staging and land unstaged
-
-- **Importance**: 3
-- **Status**: open only for the publication, which takes the integration checkout. The cause was found and fixed on 2026-12-23, and the fix is on the line since 2026-12-24 (`0900dc46c241`). Tried again on 2026-12-25 on the line `1244d48c3109`: all seven freeze, prepare and render as `reported`, and each of their claims came out as predicted on both revisions. S10 brings one new result into the list, the remaining defect `S10.5`. It is judged in its case, as the same thing as `RC-2d1cca9756`, so the seven publications add nothing that still has to be judged.
-- **Raised**: 2026-12-15 by the watcher, at the end of proof-backlog-stages-2-3's domain phase (Codex gpt-6.3-astra at max, product session `dace6fcc`), prepared tip `b1667b57ad1a` ("Seal wave B and the final proof backlog scorecard").
-- **Found**:
-  - **Why the watcher staged them.** The run's client (Codex's automatic approval review) refused `brief_queue.py project-publish --stage`, reading staging as the watcher's. The writer accepts staging only from the producer's private workspace (`writer_staging.current` refuses the watcher checkout). So, with the user's authorization and after the run had ended, the watcher ran `project-publish URL --revision FIX --assessment KEY --stage` from the run's workspace, `foundation-domain-streams`.
-  - **One staged.** S11, Agrona #385 (`backlog-s11-v1`), staged (state `reported`). So did the two Jackson Core reviews (R01, R02), during the run.
-  - **Seven refused.** S01 Commons Lang #1749, S02 Commons Collections #704, S03 Commons IO #932, S08 Commons Lang #1733, S09 Commons Lang #1718, S10 Commons Lang #1758 and S12 Spring Boot #52557 each failed with "finite JVM evidence does not match the caller in its job source". The check is `project_review.current_public_caller`: each digest an attempt's `observations.json` records for its inputs (and its `comparison.json`) must match the file in the assessment's public asset, or that file at the job receipt's `sourceCommit`. For each of the seven, at least one matches neither.
-  - **What sets them apart.** The seven used each project's own generated public job (the results page, *Frozen pilot*). S11 used its predecessor's resolution adapter and retained inventory. Two explanations, not told apart: a caller or comparison changed after its job ran, so the evidence does not bind the current caller; or the check cannot read the generated job's source commit.
-  - **The user's decision (2026-12-15).** Land without them and take this up in a follow-up brief, as before. The grades, the results page, the roster and S11's review land. The seven stay unstaged, and staging cannot run once the prepared commit is on the line.
-  - **The cause** (2026-12-23). Neither explanation was right. The registered `comparison.json` of the seven spells a character as `\u2019`. The worker loaded the file, wrote it again with the character itself, and recorded the digest of that copy. The registered file in that form gives the recorded digest in 7 of 7 cases. The worker now copies the registered bytes, and the checks accept the earlier form of the same document. No job has to run again.
-- **Needs**: the watcher, from the integration checkout after the landing, for each line below: `python3 llm-dlc/tools/brief_queue.py project-publish URL --revision FIX --assessment KEY`.
-
-  ```text
-  https://github.com/apache/commons-lang/pull/1749 98dc24990bf93234cf63ed5c5dd43a4f07847baa backlog-s01-v1
-  https://github.com/apache/commons-collections/pull/704 6171ecbb1dc89f3e2d3bae659b6364995fbc6027 backlog-s02-v1
-  https://github.com/apache/commons-io/pull/932 8b35938f980905e35a0f5274d0afaf5f2d5e2bd9 backlog-s03-v1
-  https://github.com/apache/commons-lang/pull/1733 aafee70bfdfc7617ed509b54e3971441a3a5f57d backlog-s08-v1
-  https://github.com/apache/commons-lang/pull/1718 3e50a7f9cf103357d781483d41ec9c9386e69e9d backlog-s09-v1
-  https://github.com/apache/commons-lang/pull/1758 4c83821cf01bfd13314ffb6a026b9c2e96fd2b63 backlog-s10-v1
-  https://github.com/spring-projects/spring-boot/pull/52557 9ef5b48b9a077778763fc95224136c3aec843144 backlog-s12-v1
-  ```
-
-- **Tracked in**: [`llm-dlc/loops/proof-backlog-stages-2-3-results.md`](../llm-dlc/loops/proof-backlog-stages-2-3-results.md) (*Final scorecard*, its Delivery row) and the roster's `backlog-s01` to `backlog-s12` rows.
-- **Closes when**: the seven reviews are published with matching receipts, or recorded as superseded by later jobs.
-
 ### VF-127: the concurrency proof library closed after round 8 at the user's word; its open gates wait for the efficiency fixes, and this is what resuming needs
 
 - **Importance**: 3
@@ -282,36 +253,6 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 | [`artifacts.py withdraw`](../llm-dlc/tools/artifacts.py) | The private archive records each withdrawal and event. Its uploader publishes the marks later. | A person confirms the selection. A SQLite write transaction rechecks state, records the change and invalidates unused leases. Repeated withdrawal is harmless. No repository write is needed. |
 
 - **Remaining work**. Order machine-wide delegation changes across workspaces. Check competing starts where the writer is absent. Record and serialise interrupted wait termination, concurrent direct resolutions and admission changes. Keep private state private. Cover each with a competing caller and an interrupted retry before closing this remainder.
-
-### VF-113: remaining-defect claims in published reviews are not triaged
-
-- **Importance**: 3
-- **Status**: open for one last record. On 2026-12-25 (line `1244d48c3109`) 138 of the 139 results are judged, among them 56 of the 57 `Remaining defect` claims whose two revisions differ. The last one, `RC-f9513f7408`, is no defect of another project: it is the decoder that our own Example 341 gets wrong on purpose. Its judgment is prepared, and recording it takes the integration writer.
-- **How it stands** (2026-12-25). What follows below is the history of the sorting. The [generated list](review-candidates.md) has the state of today.
-  - Of the 138, 47 show something a caller can see go wrong, 4 are a question to the maintainers and 87 hold nothing to report. `python3 factory upstream` lists 35 things that the user can file: 23 from these results (20 reports and 3 questions), and 12 that were noticed beside the claims and are not in this list.
-  - **The count to go by** is `toJudge`, or the lines that `review_candidates.py list --open` prints. The `states` in the summary under them say what was known before the judgments. Their 139 `to-classify` was read as 139 open claims when this round was planned.
-  - Not results, so nothing is judged for them: 25 questions that the plans asked, each in a pull request that has a judged claim, and 4 predictions that no JVM has observed (Kafka #24425 `q5` and `q6`, Parquet #3950 `q5`, JUnit #6046 `q5`).
-  - A new result is judged in its case with `python3 factory result judge`. That command took the place of `classify`. It refuses a comparison that is no pull request, such as the one of Example 341, which still takes `preview` and `record`.
-- **Raised**: 2026-12-04 by the advisor, at the user's request, after the user asked about the Jackson Core findings. The register VF-065 had gained no entry since 2026-11-26, though the Proof Workflow had published reviews with defects in them.
-- **Found**: the newest published review of 49 cases, from 2026-11-26 on, holds 71 claims with the role `Remaining defect`, each a registered prediction of a defect, mostly observed on the original JVM at both pins. In 29 the parent's and the merge's predictions differ (a candidate regression, or an intended change). In 36 they're the same on both revisions (a defect the PR left in place). Six have another shape. The reviews' headlines say "covered" or "open", and none of the claims reached VF-065 until entries 30–32 (Jackson Core #1818, #1693 and #1695). Count them again from each case's newest `review.json` (`claims[].role`). The 29 that differ are in Commons Collections #696 and #731, Commons Imaging #551, Commons IO #874, Commons Lang #1758, Log4j #4420, Lucene #16139 and #16271, AssertJ #4280 and #4423, Jackson Core #1693, #1695 and #1818, Jackson Databind #6453, #6454 and #6462, Guava #8882, Logback #1051, #1052, #1072 and #1077, Resilience4j #2507 and Vavr #3353.
-- **Also open, outside those claims**:
-  - two maintainer questions: Maven #12744 (the PR description keeps a nonmatching packaging profile; the merged transformation drops it) and Commons Imaging #551 (whether the list budget includes the 24-byte allowance decides whether admission at capacity three is a regression);
-  - Micronaut #14581's merged revision threw `RuntimeException` in all three caller claims, unexplained and more likely the harness.
-- **The work**: classify each claim as one of:
-  - a regression introduced by the merge;
-  - a defect the PR left in place;
-  - a harness or fixture artefact;
-  - intended or documented behaviour;
-  - a question for the maintainers.
-
-  Each classification carries its evidence link. Start with the 29 that differ. Each confirmed upstream defect becomes a VF-065 entry with a minimal public-API reproduction, ready for the user to file. Nothing goes outside the repository: the user files, or decides not to.
-- **The list to work from** (2026-12-04, the run `in-the-loop-review-defect-register`): [`review-candidates.md`](review-candidates.md), generated from every published review and rendered again by each landing; `python3 llm-dlc/tools/review_candidates.py list --open` prints what nobody has classified. It reproduces the count above from the records (71 claims in 49 pull requests: 29 differing, 36 the same on both revisions, 6 that no JVM observed), and adds what the count did not have: three maintainer questions (Maven #12744, Commons Imaging #551 and Resilience4j #2507, whether repeated `build()` on a configured builder is supported), and six claims whose fix side did not bear out its prediction (Micronaut #14581's three, JUnit #6281's `q1` and `q2`, Commons CLI #443's `all-padding`). 80 candidates in all. Record each result with `review_candidates.py classify ID --as KIND --why TEXT --evidence LINK`, and here.
-- **Decided so far** (13 of the 74 that were observed or asked; the 6 unobserved predictions have nothing to classify until a JVM observes them):
-  - **In the register, by entries 30–32 of VF-065** (the advisor, 2026-12-04; nine candidates): Jackson Core #1818 `q6` and `q7` regressions and `q5` left in place (entry 30); #1693 `q8` a regression and `q7` left in place, #1695 `q6` and `q5` regressions, `q5` pending whether a throwing release is a supported configuration (entry 31); #1693 `q9` and `q10` are in entry 32 with no classification recorded, since the entry leaves their intent to be checked before reporting.
-  - **A harness or fixture artefact**: Micronaut #14581's `metadata`, `schema` and `control`, which threw `RuntimeException` on both revisions in the first assessment. The later assessment `processor-path-1` registers that failure as its missing-dependency control (the processor path without org.jspecify's annotations) and observes it on both revisions, while with the path complete the same histories return their values. The first run kept no cause chain, so this rests on the later assessment reproducing it. [Review](projects/micronaut-projects/micronaut-core/14581/e63b92c178b05bc16a590bf53d94937ab1c5e91b-d9ef39aeed1a3c93a04a664b705a77eaedc52057/assessments/processor-path-1/review.md)
-  - **A defect the pull request left in place**: Logback #1077 `q5`. Its two observations differ (`…|false|miss`, then `…|false|1,7`), which put it among the regression candidates, but by the claim's own statement the defect it registers is the generic regex missing the real file name, the `false` that is the same on both revisions; what differs is the fixed-date regex matching on the merge, the pull request's fix at work. A differing observation is not yet a regression: one observed string can carry the defect and the fix. [Review](projects/qos-ch/logback/1077/c74b5f592959c2df6740b3a3cf1c951f561d02b3-a82d3fa6e3a928a81bf01e0639c45feb362a203a/review.md#remaining-defect--q5)
-- **Still to classify: 61.** 25 are regression candidates on a merged revision and come first on the page: the 23 `Remaining defect` claims that differ and are neither in the register nor classified, and JUnit #6281's two, where the merge recorded `[A-in, A-out]` and the plan predicted `[A-in, A-out, after]`. Then 32 `Remaining defect` claims the same on both revisions, Commons CLI #443's `all-padding` (an open pull request; the JVM refuted the property at five inputs on the parent and three on the submitted revision), and the three questions. Beyond the thirteen above, none was classified by the run that built the list: telling a regression from the change a pull request intended takes the project's own documentation, its tracker and a reproduction on a release, which is this entry's work.
-- **Closes when**: `RC-f9513f7408` is recorded, so that `list --open` names nothing. The other half is done: publication lists such claims and regressions in a review's first lines and as register candidates by itself (VF-117).
 
 ### VF-070: what stops or slows an unattended setup phase: a register from the organic PR queue of 2026-11-25 and 26
 
@@ -790,6 +731,62 @@ Entries 30–32 come from the Proof Workflow's published reviews. [VF-113](#vf-1
 
 ## Decided and closed
 
+### VF-134: seven of proof-backlog-stages-2-3's eight pilot project reviews fail staging and land unstaged
+
+- **Status**: closed 2026-12-25. All seven reviews are published. Each passed the check that had refused it. **Nothing is left to publish.** The cause was found and fixed on 2026-12-23 (`0900dc46c241`).
+- **Raised**: 2026-12-15 by the watcher, at the end of proof-backlog-stages-2-3's domain phase (Codex gpt-6.3-astra at max, product session `dace6fcc`), prepared tip `b1667b57ad1a` ("Seal wave B and the final proof backlog scorecard").
+- **Found**:
+  - **Why the watcher staged them.** The run's client (Codex's automatic approval review) refused `brief_queue.py project-publish --stage`, reading staging as the watcher's. The writer accepts staging only from the producer's private workspace (`writer_staging.current` refuses the watcher checkout). So, with the user's authorization and after the run had ended, the watcher ran `project-publish URL --revision FIX --assessment KEY --stage` from the run's workspace, `foundation-domain-streams`.
+  - **One staged.** S11, Agrona #385 (`backlog-s11-v1`), staged (state `reported`). So did the two Jackson Core reviews (R01, R02), during the run.
+  - **Seven refused.** S01 Commons Lang #1749, S02 Commons Collections #704, S03 Commons IO #932, S08 Commons Lang #1733, S09 Commons Lang #1718, S10 Commons Lang #1758 and S12 Spring Boot #52557 each failed with "finite JVM evidence does not match the caller in its job source". The check is `project_review.current_public_caller`: each digest an attempt's `observations.json` records for its inputs (and its `comparison.json`) must match the file in the assessment's public asset, or that file at the job receipt's `sourceCommit`. For each of the seven, at least one matches neither.
+  - **What sets them apart.** The seven used each project's own generated public job (the results page, *Frozen pilot*). S11 used its predecessor's resolution adapter and retained inventory. Two explanations, not told apart: a caller or comparison changed after its job ran, so the evidence does not bind the current caller; or the check cannot read the generated job's source commit.
+  - **The user's decision (2026-12-15).** Land without them and take this up in a follow-up brief, as before. The grades, the results page, the roster and S11's review land. The seven stay unstaged, and staging cannot run once the prepared commit is on the line.
+  - **The cause** (2026-12-23). Neither explanation was right. The registered `comparison.json` of the seven spells a character as `\u2019`. The worker loaded the file, wrote it again with the character itself, and recorded the digest of that copy. The registered file in that form gives the recorded digest in 7 of 7 cases. The worker now copies the registered bytes, and the checks accept the earlier form of the same document. No job has to run again.
+- **Published** on 2026-12-25 between 04:00 and 04:03 UTC, by the watcher from the integration checkout:
+
+  | | Review | Commit |
+  | --- | --- | --- |
+  | S01 | [Commons Lang #1749](projects/apache/commons-lang/1749/1a7ffb62400e6d7a666943de7f0c81d218ea7d0c-98dc24990bf93234cf63ed5c5dd43a4f07847baa/assessments/backlog-s01-v1/review.md) | `bab67c2ed5` |
+  | S02 | [Commons Collections #704](projects/apache/commons-collections/704/b219ccbe7b95250abd3ba3143edf340b7fad1943-6171ecbb1dc89f3e2d3bae659b6364995fbc6027/assessments/backlog-s02-v1/review.md) | `5bf89a2319` |
+  | S03 | [Commons IO #932](projects/apache/commons-io/932/841736875c179084964a688753c3857003e709a1-8b35938f980905e35a0f5274d0afaf5f2d5e2bd9/assessments/backlog-s03-v1/review.md) | `5498c15adc` |
+  | S08 | [Commons Lang #1733](projects/apache/commons-lang/1733/c3e09d34864d434ad671944d693d67ee07206cfc-aafee70bfdfc7617ed509b54e3971441a3a5f57d/assessments/backlog-s08-v1/review.md) | `7de3a0918a` |
+  | S09 | [Commons Lang #1718](projects/apache/commons-lang/1718/034fea0a8d8b87cd3bacdf52334186d3ec74aa97-3e50a7f9cf103357d781483d41ec9c9386e69e9d/assessments/backlog-s09-v1/review.md) | `2c01280434` |
+  | S10 | [Commons Lang #1758](projects/apache/commons-lang/1758/e0394dccff43d878051c7cbcbf3255b47858a439-4c83821cf01bfd13314ffb6a026b9c2e96fd2b63/assessments/backlog-s10-v1/review.md) | `856a3c4353` |
+  | S12 | [Spring Boot #52557](projects/spring-projects/spring-boot/52557/7c1bef5e4d7d74642eca5defe24beec37f57810f-9ef5b48b9a077778763fc95224136c3aec843144/assessments/backlog-s12-v1/review.md) | `807b72af29` |
+
+  S10 brought one new result into the [list](review-candidates.md), the remaining defect `S10.5`. It is judged in its case, as the same thing as `RC-2d1cca9756`.
+- **Tracked in**: [`llm-dlc/loops/proof-backlog-stages-2-3-results.md`](../llm-dlc/loops/proof-backlog-stages-2-3-results.md) (*Final scorecard*, its Delivery row) and the roster's `backlog-s01` to `backlog-s12` rows.
+- **Closed when**: the seven reviews are published with matching receipts, or recorded as superseded by later jobs. The first holds.
+
+### VF-113: remaining-defect claims in published reviews are not triaged
+
+- **Status**: closed 2026-12-25. All 140 results are judged, and `review_candidates.py list --open` names none (`toJudge` is 0). The last one, `RC-f9513f7408`, was recorded in `9b09bb794e`. It is no defect of another project: it is the decoder that our own Example 341 gets wrong on purpose.
+- **How it stands** (2026-12-25). What follows below is the history of the sorting. The [generated list](review-candidates.md) has the state of today.
+  - Of the 140, 47 show something a caller can see go wrong, 4 are a question to the maintainers and 89 hold nothing to report. `python3 factory upstream` lists 35 things that the user can file: 23 from these results (20 reports and 3 questions), and 12 that were noticed beside the claims and are not in this list.
+  - **The count to go by** is `toJudge`, or the lines that `review_candidates.py list --open` prints. The `states` in the summary under them say what was known before the judgments. Their 139 `to-classify` was read as 139 open claims when this round was planned.
+  - Not results, so nothing is judged for them: 25 questions that the plans asked, each in a pull request that has a judged claim, and 4 predictions that no JVM has observed (Kafka #24425 `q5` and `q6`, Parquet #3950 `q5`, JUnit #6046 `q5`).
+  - A new result is judged in its case with `python3 factory result judge`. That command took the place of `classify`. It refuses a comparison that is no pull request, such as the one of Example 341, which still takes `preview` and `record`.
+- **Raised**: 2026-12-04 by the advisor, at the user's request, after the user asked about the Jackson Core findings. The register VF-065 had gained no entry since 2026-11-26, though the Proof Workflow had published reviews with defects in them.
+- **Found**: the newest published review of 49 cases, from 2026-11-26 on, holds 71 claims with the role `Remaining defect`, each a registered prediction of a defect, mostly observed on the original JVM at both pins. In 29 the parent's and the merge's predictions differ (a candidate regression, or an intended change). In 36 they're the same on both revisions (a defect the PR left in place). Six have another shape. The reviews' headlines say "covered" or "open", and none of the claims reached VF-065 until entries 30–32 (Jackson Core #1818, #1693 and #1695). Count them again from each case's newest `review.json` (`claims[].role`). The 29 that differ are in Commons Collections #696 and #731, Commons Imaging #551, Commons IO #874, Commons Lang #1758, Log4j #4420, Lucene #16139 and #16271, AssertJ #4280 and #4423, Jackson Core #1693, #1695 and #1818, Jackson Databind #6453, #6454 and #6462, Guava #8882, Logback #1051, #1052, #1072 and #1077, Resilience4j #2507 and Vavr #3353.
+- **Also open on 2026-12-04, outside those claims**:
+  - two maintainer questions: Maven #12744 (the PR description keeps a nonmatching packaging profile; the merged transformation drops it) and Commons Imaging #551 (whether the list budget includes the 24-byte allowance decides whether admission at capacity three is a regression);
+  - Micronaut #14581's merged revision threw `RuntimeException` in all three caller claims, unexplained and more likely the harness.
+- **The work**: classify each claim as one of:
+  - a regression introduced by the merge;
+  - a defect the PR left in place;
+  - a harness or fixture artefact;
+  - intended or documented behaviour;
+  - a question for the maintainers.
+
+  Each classification carries its evidence link. Start with the 29 that differ. Each confirmed upstream defect becomes a VF-065 entry with a minimal public-API reproduction, ready for the user to file. Nothing goes outside the repository: the user files, or decides not to.
+- **The list to work from** (2026-12-04, the run `in-the-loop-review-defect-register`): [`review-candidates.md`](review-candidates.md), generated from every published review and rendered again by each landing; `python3 llm-dlc/tools/review_candidates.py list --open` prints what nobody has classified. It reproduces the count above from the records (71 claims in 49 pull requests: 29 differing, 36 the same on both revisions, 6 that no JVM observed), and adds what the count did not have: three maintainer questions (Maven #12744, Commons Imaging #551 and Resilience4j #2507, whether repeated `build()` on a configured builder is supported), and six claims whose fix side did not bear out its prediction (Micronaut #14581's three, JUnit #6281's `q1` and `q2`, Commons CLI #443's `all-padding`). 80 candidates in all. Record each result with `review_candidates.py classify ID --as KIND --why TEXT --evidence LINK`, and here.
+- **Decided so far** (13 of the 74 that were observed or asked; the 6 unobserved predictions have nothing to classify until a JVM observes them):
+  - **In the register, by entries 30–32 of VF-065** (the advisor, 2026-12-04; nine candidates): Jackson Core #1818 `q6` and `q7` regressions and `q5` left in place (entry 30); #1693 `q8` a regression and `q7` left in place, #1695 `q6` and `q5` regressions, `q5` pending whether a throwing release is a supported configuration (entry 31); #1693 `q9` and `q10` are in entry 32 with no classification recorded, since the entry leaves their intent to be checked before reporting.
+  - **A harness or fixture artefact**: Micronaut #14581's `metadata`, `schema` and `control`, which threw `RuntimeException` on both revisions in the first assessment. The later assessment `processor-path-1` registers that failure as its missing-dependency control (the processor path without org.jspecify's annotations) and observes it on both revisions, while with the path complete the same histories return their values. The first run kept no cause chain, so this rests on the later assessment reproducing it. [Review](projects/micronaut-projects/micronaut-core/14581/e63b92c178b05bc16a590bf53d94937ab1c5e91b-d9ef39aeed1a3c93a04a664b705a77eaedc52057/assessments/processor-path-1/review.md)
+  - **A defect the pull request left in place**: Logback #1077 `q5`. Its two observations differ (`…|false|miss`, then `…|false|1,7`), which put it among the regression candidates, but by the claim's own statement the defect it registers is the generic regex missing the real file name, the `false` that is the same on both revisions; what differs is the fixed-date regex matching on the merge, the pull request's fix at work. A differing observation is not yet a regression: one observed string can carry the defect and the fix. [Review](projects/qos-ch/logback/1077/c74b5f592959c2df6740b3a3cf1c951f561d02b3-a82d3fa6e3a928a81bf01e0639c45feb362a203a/review.md#remaining-defect--q5)
+- **Still to classify on 2026-12-04: 61.** 25 were regression candidates on a merged revision and came first on the page: the 23 `Remaining defect` claims that differ and are neither in the register nor classified, and JUnit #6281's two, where the merge recorded `[A-in, A-out]` and the plan predicted `[A-in, A-out, after]`. Then 32 `Remaining defect` claims the same on both revisions, Commons CLI #443's `all-padding` (an open pull request; the JVM refuted the property at five inputs on the parent and three on the submitted revision), and the three questions. Beyond the thirteen above, none was classified by the run that built the list: telling a regression from the change a pull request intended takes the project's own documentation, its tracker and a reproduction on a release, which is this entry's work.
+- **Closed when**: `RC-f9513f7408` is recorded, so that `list --open` names nothing. The other half was done before: publication lists such claims and regressions in a review's first lines and as register candidates by itself (VF-117).
+
 ### VF-156: after a partial commit in a merge, a file you moved away can come back
 
 - **Status**: closed 2026-12-25 by round ink-6. Two tests make both steps, and the old file stays deleted.
@@ -821,7 +818,7 @@ Entries 30–32 come from the Proof Workflow's published reviews. [VF-113](#vf-1
 
 ### VF-154: `itl why` and the backup miss some of what the shared history knows
 
-- **Status**: closed 2026-12-25. The four regression cases pass. The first two were reproduced on `e149b5ac8222` before fixing the reader.
+- **Status**: closed 2026-12-25. The four regression cases pass. The first two were reproduced on `471939673256` before fixing the reader.
 - **Raised**: 2026-12-24 by SPY (session `98159796…`), at the user's request. Each limit was tried with the installed `itl` (`61bfa4b848a5`), in a throwaway home, and with a build of the faster write path (`d8067176704f` with its reviewer's changes), which behaves the same in the first three. Its next revision, `6434719c4712`, changes nothing in the code behind them.
 - **Found**:
   1. **`itl why COMMIT` stops if Git no longer has the commit.** It says "Git commit history unavailable locally" and ends with exit code 2, although `itl work list --key commit=COMMIT` still finds the landing. Only a commit that this checkout's own history has seen gets an answer. The shared history isn't asked ([report.rs](../engine/cli/src/report.rs), `Selection::commit`).
