@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T09:18:20.560Z",
-  "ended": "2026-12-25T18:48:41.067Z",
-  "duration_seconds": 207021,
+  "ended": "2026-12-25T18:50:55.044Z",
+  "duration_seconds": 207154,
   "stats": {
     "turns": 28,
-    "api_calls": 4690,
-    "tool_calls": 9904,
+    "api_calls": 4705,
+    "tool_calls": 9929,
     "tool_errors": 124,
     "compactions": 10,
     "peak_context_tokens": 550314,
     "usage": {
-      "input_tokens": 5526239,
-      "output_tokens": 1463939,
-      "cache_read_input_tokens": 1307547989,
+      "input_tokens": 5534857,
+      "output_tokens": 1468653,
+      "cache_read_input_tokens": 1309502410,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 4966,
-    "exec": 4456,
-    "apply_patch": 283,
+    "Bash": 4975,
+    "exec": 4471,
+    "apply_patch": 284,
     "sleep": 184,
     "send_message_to_user_async": 14,
     "request_user_input_async": 1
@@ -265,6 +265,7 @@
     "~/code/in-the-loop-u33-keeper/jobs/test_setup.py",
     "~/code/in-the-loop-u33-keeper/lib/tools/escapes.py",
     "~/code/in-the-loop-u33-keeper/lib/tools/replay.py",
+    "~/code/in-the-loop-u33-keeper/llm-dlc/loops/itl-test-strategy-1-results.md",
     "~/code/in-the-loop-u33-keeper/replays/setups/component.py",
     "~/code/in-the-loop-u33-keeper/verification/findings.md"
   ],
@@ -412,24 +413,24 @@
     {
       "index": 10,
       "started": "2026-12-25T18:39:35.079Z",
-      "ended": "2026-12-25T18:48:41.067Z",
+      "ended": "2026-12-25T18:50:55.044Z",
       "turns": 1,
-      "api_calls": 55,
+      "api_calls": 70,
       "usage": {
-        "input_tokens": 117393,
-        "output_tokens": 18939,
-        "cache_read_input_tokens": 5071090,
+        "input_tokens": 126011,
+        "output_tokens": 23653,
+        "cache_read_input_tokens": 7025511,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 126293
+      "peak_context_tokens": 135243
     }
   ],
   "log": {
-    "sha256": "11d32cb10da8c2e21d0a9ab99e1feb7b330eeffab94b3ba2c68f04d9d24b3c7e",
-    "bytes": 45986384,
-    "lines": 38550,
+    "sha256": "5dca29e0b6b1c6d61799a4e2fc9eda1ee595c52d13967e89b79cde1b57356973",
+    "bytes": 46066154,
+    "lines": 38681,
     "gzip_bytes": null,
-    "cutId": "533e5bbbbf4c419b66b7bd60f16e9b033f2c88d0457e2a71365bc92c023deb5b",
+    "cutId": "90a45414010f8cb9568c8d94b8f1f3b3d5bd4cd11ec5cd545bcb30d232e7d4b9",
     "generation": 1,
     "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e"
   },
@@ -1074,6 +1075,14 @@
       "summary": "Check every first mirror entry against the input lock reader",
       "body": "Script the eight combinations of mirror presence, shallow history and a missing commit through _obtain. Pass each entry to lock_problems before a retry and check an invalid sibling at entries/0/how. Keep the local Git test and point to both from the VF-150 record. With only the producer changed to report a new word for fetched, the reader rejected exactly the missing-commit case. Quick run c5b93e3a319541b8aac041d77ca67e4c passed 83 tests and all 193 saved cases. No slow tests ran.",
       "log_sha256": "11d32cb10da8c2e21d0a9ab99e1feb7b330eeffab94b3ba2c68f04d9d24b3c7e"
+    },
+    {
+      "change_id": "qunxsssvyrwlnkmknmlowsktxnntuymx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record how the VF-150 guards detect the original and new faults",
+      "body": "Record the historical reader and schema identities, the bounded schema rollback and the scripted producer fault. The real shallow mirror check and natural setup observation remain separate. The series from d9a104f2d4e4 passed 1716 quick tests across 185 targets and 193 saved cases in run 24f91b1b66c145ee884ef6776ca7d6af. Replay review showed only the intended made-up case. The register, retired names and guide links passed. No slow tests ran.",
+      "log_sha256": "5dca29e0b6b1c6d61799a4e2fc9eda1ee595c52d13967e89b79cde1b57356973"
     }
   ],
   "logs": {
@@ -1767,6 +1776,15 @@
       "lines": 38550,
       "gzip_bytes": null,
       "cutId": "533e5bbbbf4c419b66b7bd60f16e9b033f2c88d0457e2a71365bc92c023deb5b",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
+    "5dca29e0b6b1c6d61799a4e2fc9eda1ee595c52d13967e89b79cde1b57356973": {
+      "url": null,
+      "bytes": 46066154,
+      "lines": 38681,
+      "gzip_bytes": null,
+      "cutId": "90a45414010f8cb9568c8d94b8f1f3b3d5bd4cd11ec5cd545bcb30d232e7d4b9",
       "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
       "generation": 1
     }
