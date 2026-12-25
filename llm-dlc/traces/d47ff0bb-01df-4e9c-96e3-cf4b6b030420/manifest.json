@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:55:45.394Z",
-  "ended": "2026-12-25T14:12:58.293Z",
-  "duration_seconds": 195433,
+  "ended": "2026-12-25T16:16:50.080Z",
+  "duration_seconds": 202865,
   "stats": {
-    "turns": 48,
-    "api_calls": 1163,
-    "tool_calls": 1649,
+    "turns": 49,
+    "api_calls": 1174,
+    "tool_calls": 1664,
     "tool_errors": 16,
-    "compactions": 12,
+    "compactions": 13,
     "peak_context_tokens": 566512,
     "usage": {
-      "input_tokens": 2440,
-      "output_tokens": 2100057,
-      "cache_read_input_tokens": 395640300,
-      "cache_creation_input_tokens": 6845045
+      "input_tokens": 2462,
+      "output_tokens": 2111162,
+      "cache_read_input_tokens": 396495895,
+      "cache_creation_input_tokens": 6919013
     }
   },
   "tools": {
-    "Bash": 1577,
+    "Bash": 1592,
     "SendMessage": 17,
     "Agent": 14,
     "Write": 12,
@@ -235,14 +235,28 @@
         "cache_creation_input_tokens": 890556
       },
       "peak_context_tokens": 389912
+    },
+    {
+      "index": 13,
+      "started": "2026-12-25T15:07:47.374Z",
+      "ended": "2026-12-25T16:16:50.080Z",
+      "turns": 1,
+      "api_calls": 11,
+      "usage": {
+        "input_tokens": 22,
+        "output_tokens": 11105,
+        "cache_read_input_tokens": 855595,
+        "cache_creation_input_tokens": 73968
+      },
+      "peak_context_tokens": 95519
     }
   ],
   "log": {
-    "sha256": "d7cf132d5ef7ec3d60adc709b07d930abaddbf058e5286e890bb76f5e271b801",
-    "bytes": 15670567,
-    "lines": 12964,
+    "sha256": "53ea5c9d1a91be53aaf92bc01c7a1a0cc20365336dec25ffa6165dcd85c36a21",
+    "bytes": 15776078,
+    "lines": 13110,
     "gzip_bytes": null,
-    "cutId": "a3c4c8aafef78672ca88de718de368acac998c86bfdebc5bb0e34b2bbf1d0058",
+    "cutId": "1d5e302e3cba0a1aa8c2cf294d7e9b58bff8ffea7b2065ccf0d7e97ff6b39ab5",
     "generation": 1,
     "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420"
   },
@@ -1424,12 +1438,44 @@
       "log_sha256": "02b1c784c66799b27afb6437002c5200c25059eb3145ecd059b3fd35d492c28a"
     },
     {
+      "change_id": "ryvvktnonntvvxzslnxnyuuzmwwvtmsp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Shorten VF-065: a settled entry only says how it ended",
+      "body": "The register of upstream bugs mixed cases that are long settled with those that wait for the user, and most settled ones still said 'open' or 'confirm first'. A plan of 2026-12-25 took finished work from it for that reason. Each settled entry now keeps its title, says how it ended with the link to the repair or the judgment, and keeps its evidence links. That concerns 26 of the 38 entries, 10 of the 18 rows for the user and the lz4-java proposal.\n\nNothing open was removed. The 12 open entries and 8 open rows keep every word. Each now also names the ID under which factory upstream has its report, and whether the newest release still shows it. They are 19 different things. The unsorted JBMC reports stay as they were.\n\nTwo evidence links of entries 31 and 32 were dead because of one '../' too many. They work again. The Commons IO repair of entries 25 and 29 now has its commit.\n\nVerified by a separate comparison with the text before: all 108 link targets are still there, no candidate ID, entry or row is missing, and every candidate still belongs to the same entry. Quick tests, replays and guide links pass. No slower tests were run, by the user's decision.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "5185342c611ec2f373e5e17ae0640bcbc909e1040574f069395816574183a0c9"
+    },
+    {
+      "change_id": "smoqnqowsyzwpymvtvkmvsksoproppol",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Put today's state first in the open rows of VF-065",
+      "body": "Four of the eight open rows still asked for a check that has been made since, right beside its result. Each open row now starts with its state, and says whether it is a report or a question. What was noted at first follows, word for word. The introduction no longer says that a confirmed bug gets an entry.\n\nEntry 31 said 'unchecked exception' for both pull requests. In #1695 it is an IOException, so the word is gone. Both points came from the review by in-r.\n\nVerified by the same separate comparison with the text before the round. Quick tests, replays and guide links pass. No slower tests were run, by the user's decision.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "ae0783de3d38891531597eeda3f5f93d48346a72e0e76f6cc08e06ffb0290076"
+    },
+    {
+      "change_id": "uysussuynxrxovurnouxqkqqslvkultm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Link all results of the Lucene case in VF-065 again",
+      "body": "Entry 1 named the whole results folder of case J14. The shortened entry linked only its summary, which doesn't mention the plans beside it. The folder is linked again. Found by in-r.\n\nVerified: every path that the section named before is still there as a whole. Quick tests, replays and guide links pass. No slower tests were run, by the user's decision.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "b9c725c9edf353b127f47ab9e89280bd269991b3ecc009520145ee00f22c524e"
+    },
+    {
       "change_id": "prtukznqnzsyromxtnzzksukvpntqvun",
       "commit_id": null,
       "immutable": false,
       "summary": "Job results · 5 passed",
       "body": "Outputs applied for 5 of the 5 job(s). 20261225-130102-proof-01-checked-a5-leaps-189ebcea: passed: 2 passed step(s) in 58.9s, peak 111.9 MiB (estimated 11m00s, 4.0 GiB); 54 output file(s) changed Applied 54 output(s). 20261225-130102-proof-01-checked-random-arrays-cd7ca8a1: passed: 1 passed step(s) in 3m50s, peak 383.9 MiB (estimated 10m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261225-130102-proof-01-checked-random-collections-d1bf1862: passed: 1 passed step(s) in 2m47s, peak 260.3 MiB (estimated 15m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261225-130102-proof-01-checked-random-wide-76044744: passed: 1 passed step(s) in 3m29s, peak 848.0 MiB (estimated 6m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261225-133831-proof-01-months-a5-months-d7edfb8c: passed: 1 passed step(s) in 24m09s, peak 182.7 MiB (estimated 25m00s, 4.0 GiB); 13 output file(s) changed Applied 13 output(s). Collected by the shared verification keeper.",
       "log_sha256": "d7cf132d5ef7ec3d60adc709b07d930abaddbf058e5286e890bb76f5e271b801"
+    },
+    {
+      "change_id": "tqwrvsusqwvqlpvkxrvzrsvzwvvvtxnl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name the old text of VF-065 by a commit on the line",
+      "body": "The introduction of VF-065 says in which commit the full text of its settled entries can still be read. It named e149b5ac8222, which is not on the line since the line was rebuilt on 2026-12-25. It now names 471939673256, the same commit on the current line. verification/findings.md is byte for byte the same in both.\n\nChecked with the quick tests, the replays, the link check and the comparison of VF-065 with its old text. No slower tests ran.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "53ea5c9d1a91be53aaf92bc01c7a1a0cc20365336dec25ffa6165dcd85c36a21"
     }
   ],
   "logs": {
@@ -1691,6 +1737,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "7fde00ff40747b455bd033f5ea2819916586c017a5c2de73b2772e0d4a102169",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "5185342c611ec2f373e5e17ae0640bcbc909e1040574f069395816574183a0c9": {
+      "bytes": 15611833,
+      "lines": 12889,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "4dba794726955f23b8fc8c0ab306596d1356b203fed4a7f5af1f5184f89f0e87",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     },
@@ -2009,6 +2064,15 @@
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     },
+    "ae0783de3d38891531597eeda3f5f93d48346a72e0e76f6cc08e06ffb0290076": {
+      "bytes": 15639584,
+      "lines": 12915,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "3b6b1535d133ece635db0715fa1019bac728e93be9dc569e44ce2334ca676a6d",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
     "ae9a7855d594e940733e2791c3ca371c5368330318090b6d431c9b7ddcf8ca53": {
       "bytes": 1025675,
       "lines": 509,
@@ -2051,6 +2115,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "74ccd1b7641ff35a5540e23212a3cbe505675fc2b331b130417ecf645782fe13",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "b9c725c9edf353b127f47ab9e89280bd269991b3ecc009520145ee00f22c524e": {
+      "bytes": 15652335,
+      "lines": 12936,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "07b6dd0efa5355745e1227b70b92644df82afbebfafb303272a0abcb6b2b86c3",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     },
@@ -2195,6 +2268,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "6513d29c8d5ee5032109db215ff707c635407dd948d858ec7d3d1ea34663e441",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "d7cf132d5ef7ec3d60adc709b07d930abaddbf058e5286e890bb76f5e271b801": {
+      "bytes": 15670567,
+      "lines": 12964,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "a3c4c8aafef78672ca88de718de368acac998c86bfdebc5bb0e34b2bbf1d0058",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     },
@@ -2378,12 +2460,12 @@
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     },
-    "d7cf132d5ef7ec3d60adc709b07d930abaddbf058e5286e890bb76f5e271b801": {
+    "53ea5c9d1a91be53aaf92bc01c7a1a0cc20365336dec25ffa6165dcd85c36a21": {
       "url": null,
-      "bytes": 15670567,
-      "lines": 12964,
+      "bytes": 15776078,
+      "lines": 13110,
       "gzip_bytes": null,
-      "cutId": "a3c4c8aafef78672ca88de718de368acac998c86bfdebc5bb0e34b2bbf1d0058",
+      "cutId": "1d5e302e3cba0a1aa8c2cf294d7e9b58bff8ffea7b2065ccf0d7e97ff6b39ab5",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     }
