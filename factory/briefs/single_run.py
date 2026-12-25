@@ -1273,7 +1273,8 @@ def assessment(run: Run, event: dict, data: dict | None = None) -> dict:
         cost = cycle_cost(run, folder, event, results, data.get("client"), fresh)
         if cost is not None:
             costs[key] = round(cost, 4)
-            run.update(cycleCosts=costs)
+            with run.edit() as watch:  # this entry alone: the next start may have saved its own since DATA was read
+                watch["cycleCosts"] = {**(watch.get("cycleCosts") or {}), key: costs[key]}
     committed = run_common.commits(folder, event.get("before"))
     left = uncommitted(folder)
     client_error = (event.get("clientError") or "").strip() or None

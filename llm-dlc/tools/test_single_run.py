@@ -187,8 +187,8 @@ class LoopEnvironment(unittest.TestCase):
             self.assertEqual((run.dir / "turns.jsonl").exists() or (root / "state").exists(), not fails)
             self.assertIn("the report is the agent's own" if report else "the agent left no closing message of its own", cycle["hint"])
         asked = run.update(cycleCosts={})
-        run.update(legs=[{}, {}])  # started again since the question was read
-        self.assertEqual((single_run.assessment(run, {"cycle": 1, "turn": str(turn)}, asked)["cost"], run.read()["cycleCosts"]), (1.5, {"1.1": 1.5}))
+        run.update(legs=[{}, {}], cycleCosts={"2.1": 3.0})  # started again since the question was read, and that start's cycle is booked
+        self.assertEqual((single_run.assessment(run, {"cycle": 1, "turn": str(turn)}, asked)["cost"], run.read()["cycleCosts"]), (1.5, {"1.1": 1.5, "2.1": 3.0}))
 
     def test_open_messages_keep_ownership_and_ask_for_the_next_direction(self):
         queue = dict(phase="domain", kind="product", settings={"proofMode": "single-parent"})
