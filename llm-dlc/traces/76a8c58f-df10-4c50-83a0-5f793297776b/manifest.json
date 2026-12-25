@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T18:46:08.169Z",
-  "ended": "2026-12-25T01:09:08.511Z",
-  "duration_seconds": 22980,
+  "ended": "2026-12-25T01:46:55.848Z",
+  "duration_seconds": 25248,
   "stats": {
-    "turns": 19,
-    "api_calls": 227,
-    "tool_calls": 371,
+    "turns": 23,
+    "api_calls": 255,
+    "tool_calls": 403,
     "tool_errors": 3,
     "compactions": 2,
     "peak_context_tokens": 495607,
     "usage": {
-      "input_tokens": 500,
-      "output_tokens": 302000,
-      "cache_read_input_tokens": 65099690,
-      "cache_creation_input_tokens": 1422640
+      "input_tokens": 564,
+      "output_tokens": 342785,
+      "cache_read_input_tokens": 72614301,
+      "cache_creation_input_tokens": 1548028
     }
   },
   "tools": {
-    "Bash": 359,
+    "Bash": 391,
     "CronCreate": 3,
     "CronDelete": 3,
     "TaskStop": 2,
@@ -72,24 +72,24 @@
     {
       "index": 2,
       "started": "2026-12-25T01:00:46.260Z",
-      "ended": "2026-12-25T01:09:08.511Z",
-      "turns": 3,
-      "api_calls": 22,
+      "ended": "2026-12-25T01:46:55.848Z",
+      "turns": 7,
+      "api_calls": 50,
       "usage": {
-        "input_tokens": 44,
-        "output_tokens": 37480,
-        "cache_read_input_tokens": 3365553,
-        "cache_creation_input_tokens": 189717
+        "input_tokens": 108,
+        "output_tokens": 78265,
+        "cache_read_input_tokens": 10880164,
+        "cache_creation_input_tokens": 315105
       },
-      "peak_context_tokens": 211268
+      "peak_context_tokens": 336656
     }
   ],
   "log": {
-    "sha256": "8c2e5d127055cb1ee6b104bb5e98bb5b4e9b9ebeb7445ee8f8a44ada79104e40",
-    "bytes": 3173914,
-    "lines": 2883,
+    "sha256": "ffe124f967f3b53a386c09ce1bd8e78014bf4b1efbd21a6e2d83cca2f2b3d02f",
+    "bytes": 3548098,
+    "lines": 3161,
     "gzip_bytes": null,
-    "cutId": "876b21d7071443e254f763fcdb627500cdf3226a03ac1a7377dbb0e35bb84969",
+    "cutId": "bda0432ed81783bef410ec300bed05a2fd16dedd274433c918da02e9aa1d6bd5",
     "generation": 1,
     "stream": "76a8c58f-df10-4c50-83a0-5f793297776b"
   },
@@ -246,6 +246,14 @@
       "summary": "Notice late denied skills and wait for a neighbour's clean-up",
       "body": "OpenCode lists a skill that appears after the first turn without the outer catalog tag. The local provider has no system updates, so OpenCode 2.6.7 sends that notice as escaped user text. The model-side check read neither form, and a denied skill announced this way passed. It now reads the notices and every single skill entry. A notice counts only against a skill, because a user can write one too.\n\nA launch that clears abandoned preflight folders holds the lock of each killed session for a moment. When eight killed sessions started again together, 82 of 640 starts were refused as already in use, although nobody used them. A launch now waits for the clean-up and is still refused at once by a session at work. The same measurement then showed no refusal.\n\nBoth new tests failed before the fix. The quick tests and 163 replays passed, and so did both scripted lifecycles and trials, the test lint and the guide links. Six scripted sessions of each client, killed during startup and started again together, all completed and left no folder behind. Slow tests and the stock clients were not run on this change.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "8c2e5d127055cb1ee6b104bb5e98bb5b4e9b9ebeb7445ee8f8a44ada79104e40"
+    },
+    {
+      "change_id": "nusplnlnvnvtzumsnwupkvstoqlrzovr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 1 failed",
+      "body": "Outputs applied for 0 of the 1 job(s); 1 declared or produced none. 20261225-014954-measure-where-one-quick-checker-commit-c-11f913c80e13: failed: 1 failed step(s) in 0.8s, peak 30.8 MiB (estimated 10m00s, 12.0 GiB); not fulfilled: 0 test(s) executed, and the step promised at least 600 (the log has no per-file summary from the required repository test runner) (and 1 more) Collected by the shared verification keeper.",
+      "log_sha256": "ffe124f967f3b53a386c09ce1bd8e78014bf4b1efbd21a6e2d83cca2f2b3d02f"
     }
   ],
   "logs": {
@@ -372,6 +380,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "c1b924d56f1cc3c090acccc4eee8bc919aa4edbd2369f2b293cd75353270807f",
+      "stream": "76a8c58f-df10-4c50-83a0-5f793297776b",
+      "generation": 1
+    },
+    "ffe124f967f3b53a386c09ce1bd8e78014bf4b1efbd21a6e2d83cca2f2b3d02f": {
+      "url": null,
+      "bytes": 3548098,
+      "lines": 3161,
+      "gzip_bytes": null,
+      "cutId": "bda0432ed81783bef410ec300bed05a2fd16dedd274433c918da02e9aa1d6bd5",
       "stream": "76a8c58f-df10-4c50-83a0-5f793297776b",
       "generation": 1
     }

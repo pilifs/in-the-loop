@@ -1,0 +1,470 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261225-014954-measure-where-one-quick-checker-commit-c-11f913c80e13",
+  "title": "Measure where one quick checker commit check spends its time",
+  "status": "failed",
+  "summary": "failed: 1 failed step(s) in 0.8s, peak 30.8 MiB (estimated 10m00s, 12.0 GiB); not fulfilled: 0 test(s) executed, and the step promised at least 600 (the log has no per-file summary from the required repository test runner) (and 1 more)",
+  "attention": [
+    "declared output timing.json was not produced",
+    "step 1 (Time the quick selection) exited 1, expected 0",
+    "step 1 (Time the quick selection) did not keep its promise: 0 test(s) executed, and the step promised at least 600 (the log has no per-file summary from the required repository test runner)",
+    "required output timing.json is not there (missing): the job is not fulfilled without it"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/25/20261225-014954-measure-where-one-quick-checker-commit-c-11f913c80e13.json",
+    "sha256": "448a41923a19ca1a836d6c9cc6e7fc2ea3b7483e592c737695508cf587b9690a",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261225-014954-measure-where-one-quick-checker-commit-c-11f913c80e13",
+      "title": "Measure where one quick checker commit check spends its time",
+      "description": "Run the quick selection for a change to lib/src/lib.rs in the frozen export. Build dependencies first in an isolated target. Record the package build and link, javac, JVMs, native solver calls, external JBMC processes and other child CPU time. Include replays and exclude the slow selection.",
+      "purpose": "test",
+      "workload": "verification",
+      "labels": {
+        "kind": [
+          "library"
+        ],
+        "capability": [
+          "tests:cost"
+        ]
+      },
+      "links": {
+        "paths": [
+          "lib/tools/checker_timing.py"
+        ]
+      },
+      "expected": "The quick selection passes, at least 600 tests execute, and the report records the build, compiler, linker, Java, javac and native solver.",
+      "submitted": {
+        "at": "2026-12-25T01:49:54+00:00",
+        "session": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2"
+      },
+      "requires": [
+        "cargo",
+        "cc",
+        "ar",
+        "javac",
+        "java",
+        "jbmc"
+      ],
+      "resources": {
+        "cpus": 8.0,
+        "memory": "12G",
+        "duration": "10m",
+        "memoryLimit": "16G",
+        "disk": "12G",
+        "notes": "Four Rust targets concurrently. In 58 quick checks of the checker the median peak was 8.5 GiB and the 90th percentile about 12 GiB. Allow extra time to compile dependencies once."
+      },
+      "steps": [
+        {
+          "name": "Time the quick selection",
+          "run": "CARGO_BUILD_JOBS=8 python3 lib/tools/checker_timing.py timing.json",
+          "cwd": ".",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "min": 600,
+              "reader": "repository-test-runner"
+            }
+          }
+        }
+      ],
+      "outputs": [
+        "timing.json"
+      ],
+      "format": 5
+    }
+  },
+  "sourceCommit": "5cece33c49bd11b927b3e898e7d14fdf6719c17c",
+  "runnerRoles": {
+    "source": "5cece33c49bd11b927b3e898e7d14fdf6719c17c",
+    "requiredLevel": 5,
+    "capabilities": [
+      "repository-test-runner",
+      "resources.disk",
+      "steps.promises.tests.reader"
+    ],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "a16742107bb342becddcb61dc5d52d38f482ab8b",
+        "digest": "47bb4c0131d3ae34a9a4951c15c0592aa5cc2d9eacbc6eeb05f743c54ff43889",
+        "formatLevel": 13
+      }
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "a16742107bb342becddcb61dc5d52d38f482ab8b",
+        "digest": "47bb4c0131d3ae34a9a4951c15c0592aa5cc2d9eacbc6eeb05f743c54ff43889",
+        "formatLevel": 13
+      }
+    }
+  },
+  "startedAt": "2026-12-25T01:50:53+00:00",
+  "finishedAt": "2026-12-25T01:51:15+00:00",
+  "wallSeconds": 22.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3837924,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "assignment": {
+      "schema": "itl-worker-slots/v1",
+      "instance": "f5ed2f5ec1be48b7a0c8ff3099b556ca",
+      "sequence": 39,
+      "active": [
+        31,
+        37
+      ],
+      "early": false
+    },
+    "capacity": {
+      "schema": "itl-runner-capacity/v1",
+      "active": [
+        {
+          "sequence": 31,
+          "cpus": 4.0,
+          "memoryBytes": 9663676416
+        },
+        {
+          "sequence": 37,
+          "cpus": 4.0,
+          "memoryBytes": 9663676416
+        }
+      ],
+      "floorBytes": 8589934592,
+      "probes": [
+        {
+          "cpus": 8.0,
+          "memoryBytes": 17179869184,
+          "availableBytes": 85083635712
+        }
+      ]
+    },
+    "code": {
+      "digest": "47bb4c0131d3ae34a9a4951c15c0592aa5cc2d9eacbc6eeb05f743c54ff43889",
+      "commit": "a16742107bb342becddcb61dc5d52d38f482ab8b",
+      "formatLevel": 13
+    }
+  },
+  "limits": {
+    "cpus": 8.0,
+    "memoryLimitBytes": 17179869184,
+    "timeoutSeconds": 2400.0
+  },
+  "estimate": {
+    "cpus": 8.0,
+    "memoryBytes": 12884901888,
+    "durationSeconds": 600.0,
+    "notes": "Four Rust targets concurrently. In 58 quick checks of the checker the median peak was 8.5 GiB and the 90th percentile about 12 GiB. Allow extra time to compile dependencies once."
+  },
+  "usage": {
+    "peakMemoryBytes": 32292864,
+    "wallSeconds": 0.8,
+    "cpuSeconds": 0.3,
+    "memoryOfEstimate": 0.0,
+    "durationOfEstimate": 0.0
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "java": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+      "javac": "javac 25.0.5",
+      "jbmc": "6.11.0 (cbmc-6.11.0)",
+      "tlc": "2.0 2024-08-08",
+      "tla2toolsJar": "/home/filip/tools/tla2tools.jar",
+      "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+      "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Time the quick selection",
+      "run": "CARGO_BUILD_JOBS=8 python3 lib/tools/checker_timing.py timing.json",
+      "cwd": ".",
+      "status": "failed",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 0.6034047120047035,
+        "truncated": false
+      },
+      "timeoutSeconds": 2400.0,
+      "cancelled": false,
+      "wallSeconds": 0.804,
+      "cpuSeconds": 0.266,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 32292864,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-time-the-quick-selection.log",
+        "lines": 23,
+        "bytes": 1617,
+        "sha256": "240b8619c4661cdc41baa3610489bdac98e0b1ff2e41b6ec673c806700a43c8e",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "Traceback (most recent call last):",
+        "  File \"/srv/in-the-loop/proof-data/work/20261225-014954-measure-where-one-quick-checker-commit-c-11f913c80e13/20261225-014954-measure-where-one-quick-checker-commit-c-11f913c80e13.001.2565cd/work/lib/tools/checker_timing.py\", line 145, in <module>",
+        "    prepare(folder, timings)",
+        "    ~~~~~~~^^^^^^^^^^^^^^^^^",
+        "  File \"/srv/in-the-loop/proof-data/work/20261225-014954-measure-where-one-quick-checker-commit-c-11f913c80e13/20261225-014954-measure-where-one-quick-checker-commit-c-11f913c80e13.001.2565cd/work/lib/tools/checker_timing.py\", line 85, in prepare",
+        "    subprocess.run([\"cargo\", \"build\", \"--locked\", \"--lib\", *profile], check=True)",
+        "    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "  File \"/usr/lib/python3.14/subprocess.py\", line 555, in run",
+        "    with Popen(*popenargs, **kwargs) as process:",
+        "         ~~~~~^^^^^^^^^^^^^^^^^^^^^^",
+        "  File \"/usr/lib/python3.14/subprocess.py\", line 1039, in __init__",
+        "    self._execute_child(args, executable, preexec_fn, close_fds,",
+        "    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "                        pass_fds, cwd, env,",
+        "                        ^^^^^^^^^^^^^^^^^^^",
+        "    ...<5 lines>...",
+        "                        gid, gids, uid, umask,",
+        "                        ^^^^^^^^^^^^^^^^^^^^^^",
+        "                        start_new_session, process_group)",
+        "                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "  File \"/usr/lib/python3.14/subprocess.py\", line 1990, in _execute_child",
+        "    raise child_exception_type(errno_num, err_msg, err_filename)",
+        "FileNotFoundError: [Errno 2] No such file or directory: 'cargo'"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "host",
+        "enforced": false,
+        "why": "the host's network, as the runner's machine gives it"
+      },
+      "evidence": [
+        {
+          "source": "none",
+          "why": "the log has no per-file summary from the required repository test runner",
+          "suites": [],
+          "executed": 0,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [],
+          "erroring": [],
+          "unreadable": [],
+          "type": "tests",
+          "promised": {
+            "min": 600,
+            "reader": "repository-test-runner"
+          },
+          "unmet": [
+            "0 test(s) executed, and the step promised at least 600 (the log has no per-file summary from the required repository test runner)"
+          ]
+        }
+      ],
+      "unmet": [
+        "0 test(s) executed, and the step promised at least 600 (the log has no per-file summary from the required repository test runner)"
+      ]
+    }
+  ],
+  "outputs": [],
+  "collected": {
+    "at": "2026-12-25T01:52:35+00:00",
+    "applied": [],
+    "conflicts": [],
+    "kept": [],
+    "before": {},
+    "why": "not applied: the job failed",
+    "staged": "8d231a8ac985a700b5b79485e56fe15424d9c1f3e3a06bdca5d0e1c60204cdfb",
+    "disk": {
+      "resultBytes": 28672,
+      "retainedBytes": 4188876800
+    }
+  },
+  "attempt": {
+    "id": "20261225-014954-measure-where-one-quick-checker-commit-c-11f913c80e13.001.2565cd",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261225-014954-measure-where-one-quick-checker-commit-c-11f913c80e13/001-2565cd",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 20.8,
+  "declared": [
+    {
+      "path": "timing.json",
+      "required": true,
+      "state": "missing",
+      "files": {},
+      "producer": "20261225-014954-measure-where-one-quick-checker-commit-c-11f913c80e13.001.2565cd"
+    }
+  ],
+  "execution": {
+    "status": "failed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 0,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": {
+      "step": 1,
+      "name": "Time the quick selection",
+      "reason": "exit",
+      "exitCode": 1
+    }
+  },
+  "fulfillment": {
+    "state": "unfulfilled",
+    "unmet": [
+      {
+        "kind": "promise",
+        "step": 1,
+        "why": "0 test(s) executed, and the step promised at least 600 (the log has no per-file summary from the required repository test runner)"
+      },
+      {
+        "kind": "output",
+        "path": "timing.json",
+        "state": "missing",
+        "why": "required output timing.json is not there (missing)"
+      }
+    ]
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 59.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 22.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 20.8,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 0.8,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 0.3,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "test": 0.8
+    },
+    "queue": {
+      "writtenAt": "2026-12-25T01:49:56+00:00",
+      "announcedAt": null,
+      "seenAt": "2026-12-25T01:50:52+00:00",
+      "admittedAt": "2026-12-25T01:50:53+00:00",
+      "startedAt": "2026-12-25T01:50:53+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 1.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 57.0,
+        "state": "measured"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "conclusion": {
+    "workload": "verification",
+    "verdict": "none",
+    "scope": "the claims this job's steps put to a checker, at the bounds and the source revision of the job",
+    "counts": {
+      "established": 0,
+      "refuted": 0,
+      "open": 0
+    },
+    "asExpected": {
+      "examples": 0,
+      "unexpected": 0
+    },
+    "evidence": "the verdict lines in each step's `signals`, with their line numbers in its log"
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261225T015115Z-524362bc0326acc4",
+      "outputs": "20261225T015115Z-5802223c04792436",
+      "workdir": "20261225T015131Z-029088433e221d43"
+    }
+  },
+  "storage": {
+    "allocation": "20261225-014954-measure-where-one-quick-checker-commit-c-11f913c80e13.001.2565cd",
+    "generation": "1afbe74a252736b0f8ddcfe6f141cd92",
+    "access": "ordinary",
+    "review": {
+      "members": 45,
+      "bytes": 332562,
+      "allocation": "837305042789e22a72001656913571b0",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 12884901888,
+    "freeAtStartBytes": 406977101824,
+    "peakBytes": 4188860416,
+    "endBytes": 4188860416,
+    "retainedBytes": 4188860416,
+    "samples": 4,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 4188839936,
+        "bytes": 4188839936,
+        "inodes": 152760
+      }
+    }
+  }
+}

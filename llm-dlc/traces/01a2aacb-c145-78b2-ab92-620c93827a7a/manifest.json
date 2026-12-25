@@ -1,0 +1,88 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "01a2aacb-c145-78b2-ab92-620c93827a7a",
+  "status": "open",
+  "title": null,
+  "first_prompt": "We have been running a new `pairs` feature to great effect, which has made our workflow much more efficient. Pairs can be found in tmux windows 6-17, and 23-32. The agent in main:18 has been very effe",
+  "client": {
+    "tool": "codex",
+    "version": "0.180.0"
+  },
+  "models": [
+    "gpt-6.3-astra"
+  ],
+  "started": "2026-12-25T01:34:14.962Z",
+  "ended": "2026-12-25T01:50:13.039Z",
+  "duration_seconds": 958,
+  "stats": {
+    "turns": 1,
+    "api_calls": 61,
+    "tool_calls": 108,
+    "tool_errors": 2,
+    "compactions": 0,
+    "peak_context_tokens": 169016,
+    "usage": {
+      "input_tokens": 165057,
+      "output_tokens": 31591,
+      "cache_read_input_tokens": 6231635,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "Bash": 52,
+    "exec": 52,
+    "spawn_agent": 3,
+    "followup_task": 1
+  },
+  "files_touched": [],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-25T01:34:14.962Z",
+      "ended": "2026-12-25T01:50:13.039Z",
+      "turns": 1,
+      "api_calls": 61,
+      "usage": {
+        "input_tokens": 165057,
+        "output_tokens": 31591,
+        "cache_read_input_tokens": 6231635,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 169016
+    }
+  ],
+  "log": {
+    "sha256": "acd20c30d91b3b1728fb26ea7bf89b5d61ee883d6169283363b750e5cf01a310",
+    "bytes": 1403984,
+    "lines": 479,
+    "gzip_bytes": null,
+    "cutId": "0c18f2520e49cfa8c85698822d71d723970c9a7fbb37153cec7076b4c5733f61",
+    "generation": 1,
+    "stream": "01a2aacb-c145-78b2-ab92-620c93827a7a"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "nusplnlnvnvtzumsnwupkvstoqlrzovr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 1 failed",
+      "body": "Outputs applied for 0 of the 1 job(s); 1 declared or produced none. 20261225-014954-measure-where-one-quick-checker-commit-c-11f913c80e13: failed: 1 failed step(s) in 0.8s, peak 30.8 MiB (estimated 10m00s, 12.0 GiB); not fulfilled: 0 test(s) executed, and the step promised at least 600 (the log has no per-file summary from the required repository test runner) (and 1 more) Collected by the shared verification keeper.",
+      "log_sha256": "acd20c30d91b3b1728fb26ea7bf89b5d61ee883d6169283363b750e5cf01a310"
+    }
+  ],
+  "logs": {
+    "acd20c30d91b3b1728fb26ea7bf89b5d61ee883d6169283363b750e5cf01a310": {
+      "url": null,
+      "bytes": 1403984,
+      "lines": 479,
+      "gzip_bytes": null,
+      "cutId": "0c18f2520e49cfa8c85698822d71d723970c9a7fbb37153cec7076b4c5733f61",
+      "stream": "01a2aacb-c145-78b2-ab92-620c93827a7a",
+      "generation": 1
+    }
+  },
+  "redaction_policy": 12,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop"
+}

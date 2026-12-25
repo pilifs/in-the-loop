@@ -12,50 +12,71 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-24T20:30:39Z",
-  "ended": "2026-12-24T22:20:14Z",
-  "duration_seconds": 6575,
+  "ended": "2026-12-25T01:51:24Z",
+  "duration_seconds": 19245,
   "stats": {
-    "turns": 6,
-    "api_calls": 58,
-    "tool_calls": 115,
-    "tool_errors": 8,
-    "compactions": 0,
-    "peak_context_tokens": 271166,
+    "turns": 11,
+    "api_calls": 84,
+    "tool_calls": 187,
+    "tool_errors": 14,
+    "compactions": 1,
+    "peak_context_tokens": 291942,
     "usage": {
-      "input_tokens": 425146,
-      "output_tokens": 56246,
-      "cache_read_input_tokens": 9216307,
+      "input_tokens": 688888,
+      "output_tokens": 115057,
+      "cache_read_input_tokens": 13560230,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 54,
-    "Read": 54,
-    "manage_task": 7
+    "Bash": 92,
+    "Read": 82,
+    "manage_task": 8,
+    "Write": 5
   },
-  "files_touched": [],
+  "files_touched": [
+    "~/.cache/in-the-loop/reports/findings-streams-2026-12-25/overview.md",
+    "~/.cache/in-the-loop/reports/findings-streams-2026-12-25/stream-1-setup-reliability.md",
+    "~/.cache/in-the-loop/reports/findings-streams-2026-12-25/stream-2-source-grants-serialization.md",
+    "~/.cache/in-the-loop/reports/findings-streams-2026-12-25/stream-3-journal-backup-and-watch.md",
+    "~/.cache/in-the-loop/reports/findings-streams-2026-12-25/stream-4-reviews-and-upstream-triage.md"
+  ],
   "context_windows": [
     {
       "index": 0,
       "started": "2026-12-24T20:30:39Z",
-      "ended": "2026-12-24T22:20:14Z",
-      "turns": 6,
-      "api_calls": 58,
+      "ended": "2026-12-25T00:10:31Z",
+      "turns": 9,
+      "api_calls": 64,
       "usage": {
-        "input_tokens": 425146,
-        "output_tokens": 56246,
-        "cache_read_input_tokens": 9216307,
+        "input_tokens": 447189,
+        "output_tokens": 63240,
+        "cache_read_input_tokens": 10903987,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 271166
+      "peak_context_tokens": 291942
+    },
+    {
+      "index": 1,
+      "started": "2026-12-25T00:10:31Z",
+      "ended": "2026-12-25T01:51:24Z",
+      "turns": 2,
+      "api_calls": 20,
+      "usage": {
+        "input_tokens": 241699,
+        "output_tokens": 51817,
+        "cache_read_input_tokens": 2656243,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 241568
     }
   ],
   "log": {
-    "sha256": "5dd7c377ddc2e7eb9ccb0579736b4da6ec6cafd462feb41a4f2f2311e6fb0bc5",
-    "bytes": 752488,
-    "lines": 188,
+    "sha256": "0e948a322dc3c8a757ad38374663fa44ecb4e9e1bc70703373056015a0783d58",
+    "bytes": 1436470,
+    "lines": 294,
     "gzip_bytes": null,
-    "cutId": "4ff53abc7c95ea818d9b2818ec87554df5a51b928f12f328b806fd4951097a7d",
+    "cutId": "c818d37ed28f9cc96d8be2a92a9a5a89c76acde4abd4855cf81cafef00da8b41",
     "generation": 1,
     "stream": "9cb58e2d-c06e-46b0-a57b-ebfb23417a2d"
   },
@@ -108,6 +129,14 @@
       "summary": "Queue the resolution of 2 readiness request(s) (verification pending)",
       "body": "Jobs: 20261224-223019-resolve-d23e379a2975-u16-build-the-jars, 20261224-223019-resolve-ef4ed2115b09-u18-build-the-jars. Each resolves a waiting request. d23e379a2975 for 20261223-233000-setup-three-builds-t-u16-landed-tests-7ac68282; ef4ed2115b09 for 20261223-233000-setup-three-builds-t-u18-landed-tests-d95a3f47. Admitted by the watcher of the proof-01-arithmetic run.",
       "log_sha256": "5dd7c377ddc2e7eb9ccb0579736b4da6ec6cafd462feb41a4f2f2311e6fb0bc5"
+    },
+    {
+      "change_id": "nusplnlnvnvtzumsnwupkvstoqlrzovr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 1 failed",
+      "body": "Outputs applied for 0 of the 1 job(s); 1 declared or produced none. 20261225-014954-measure-where-one-quick-checker-commit-c-11f913c80e13: failed: 1 failed step(s) in 0.8s, peak 30.8 MiB (estimated 10m00s, 12.0 GiB); not fulfilled: 0 test(s) executed, and the step promised at least 600 (the log has no per-file summary from the required repository test runner) (and 1 more) Collected by the shared verification keeper.",
+      "log_sha256": "0e948a322dc3c8a757ad38374663fa44ecb4e9e1bc70703373056015a0783d58"
     }
   ],
   "logs": {
@@ -162,6 +191,15 @@
       "lines": 188,
       "gzip_bytes": null,
       "cutId": "4ff53abc7c95ea818d9b2818ec87554df5a51b928f12f328b806fd4951097a7d",
+      "stream": "9cb58e2d-c06e-46b0-a57b-ebfb23417a2d",
+      "generation": 1
+    },
+    "0e948a322dc3c8a757ad38374663fa44ecb4e9e1bc70703373056015a0783d58": {
+      "url": null,
+      "bytes": 1436470,
+      "lines": 294,
+      "gzip_bytes": null,
+      "cutId": "c818d37ed28f9cc96d8be2a92a9a5a89c76acde4abd4855cf81cafef00da8b41",
       "stream": "9cb58e2d-c06e-46b0-a57b-ebfb23417a2d",
       "generation": 1
     }
