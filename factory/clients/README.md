@@ -155,9 +155,16 @@ python3 "$adapter" reconcile --client "$client" --session "$session"
 This checks the saved completion against the exact attempt, prompt digest
 and private checkpoint under lock. It can repair a lost final acknowledgement
 for a turn or a compaction without launching a client. `recovered` is true
-only on the call that repaired the binding. An earlier interruption, a
-conflicting receipt or an older pending attempt without a receipt stays
-blocked. Neither the command nor a retry can repeat an uncertain delivery.
+only on the call that repaired the binding. A conflicting receipt or an older
+pending attempt without evidence stays blocked.
+
+On a first launch, the public intent starts as a hard link to a file in
+the provisional store. The client cannot receive permission to send until
+that store has moved. If the process dies before the move, `reconcile` can
+return `unstarted` and clear that intent. The next matching launch can do
+the same check. This requires both the matching lock marker and the exact
+linked intent in the original provisional folder. Losing a store or a
+response on its own never permits a second delivery.
 
 ### Checks with the pinned releases
 
