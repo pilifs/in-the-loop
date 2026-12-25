@@ -48228,6 +48228,18 @@ change `vpvwzznnlvmn` · [log `e844b08f0f5d`](https://terminalvalue.net/raw-trac
 
 Outputs applied for 1 of the 2 job(s); 1 declared or produced none. 20261225-041637-check-the-saved-native-claims-and-concre: passed: 1 passed step(s) in 2m19s, peak 3.5 GiB (estimated 6m00s, 7.0 GiB); signals: cargo:tests×2 20261225-042349-resolve-d9c136fc9322-make-offline-inputs: passed: 1 passed step(s) in 1.0s, peak 171.3 MiB (estimated 20m00s, 2.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.
 
+### Job results · 2 passed
+
+change `tqvuzsxswyou` · [log `e844b08f0f5d`](https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/e844b08f0f5d1b464b9c260f576f977e79508edd9829aa53e8bfa34c3712e12d.jsonl.gz)
+
+Outputs applied for 2 of the 2 job(s). 20261225-041846-time-all-quick-rust-checker-targets-afte-94684d0e226a: passed: 1 passed step(s) in 35m46s, peak 19.0 GiB (estimated 1h00m, 14.0 GiB); 1 output file(s) changed; signals: cargo:tests×417 Applied 1 output(s). 20261225-042259-check-the-new-replay-against-thirteen-hi-34e0fde6b713: passed: 1 passed step(s) in 21m04s, peak 4.7 GiB (estimated 40m00s, 8.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.
+
+### Job results · 1 passed, 1 failed
+
+change `uywvnlznrmop` · [log `e844b08f0f5d`](https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/e844b08f0f5d1b464b9c260f576f977e79508edd9829aa53e8bfa34c3712e12d.jsonl.gz)
+
+Outputs applied for 0 of the 2 job(s); 1 declared or produced none; 1 kept under outputs/, not applied (the job didn't pass). 20261225-044226-require-the-replay-to-detect-the-earlier-b274ecb47998: failed: 1 failed step(s) in 17m57s, peak 5.0 GiB (estimated 40m00s, 8.0 GiB); 1 output file(s) changed; not fulfilled: 1 test(s) failed and 0 ended in an error 20261225-045731-check-the-expanded-replay-and-tier-inven-f5b00e861fed: passed: 1 passed step(s) in 1m44s, peak 3.5 GiB (estimated 6m00s, 7.0 GiB); signals: cargo:tests×2 Collected by the shared verification keeper.
+
 ## Conversation
 
 Each prompt with the final reply to it, shortened where long. The [log](https://terminalvalue.net/raw-traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/e844b08f0f5d1b464b9c260f576f977e79508edd9829aa53e8bfa34c3712e12d.jsonl.gz) has every step in between: reasoning, tool calls and their results.
