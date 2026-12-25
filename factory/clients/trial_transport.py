@@ -27,6 +27,9 @@ LAB = Path.home().parent
 TREE = LAB / "a"
 COMMAND = shlex.join(["python3", "-I", str(Path(__file__).resolve().parents[1] / "harness_fixture.py")])
 MODEL = {"providerID": "fixture", "id": "local"}
+# After a stop the client has this long to confirm the end. Without it the session stays blocked, so rather wait.
+# The host waits longer (managed_worker.GRACE) before it kills the sandbox.
+SETTLE = 5
 
 
 def isolated():
@@ -161,7 +164,7 @@ class Pi:
         if self.stopping:
             return
         self.stopping = True
-        deadline = time.monotonic() + 1
+        deadline = time.monotonic() + SETTLE
         self.send("clear_queue")
         self.send("abort_retry")
         key = self.send("abort")
@@ -237,7 +240,7 @@ class Pi:
 
     def cancel(self, transcript):
         self.stop()
-        _, live = self.final_entries(timeout=.5)
+        _, live = self.final_entries(timeout=1)
         record = self.binding.record
         if record["pending"]["operation"] == "compact" and self.abort_confirmed and not self.compact_succeeded:
             checkpoint, added = pi.history(record["native"], record["cwd"], record["checkpoint"], live=live)
@@ -282,7 +285,7 @@ class Pi:
             key = self.send("prompt", **payload)
             if submitted:
                 submitted(payload["message"])
-            deadline = time.monotonic() + 30
+            deadline = time.monotonic() + (timeout if on_tool else 30)
             acknowledged = False
             announced = set()
             while True:
@@ -442,7 +445,7 @@ class OpenCode:
 
     def cancel(self, transcript):
         self.stop()
-        deadline = time.monotonic() + .8
+        deadline = time.monotonic() + SETTLE
         while time.monotonic() < deadline:
             snap = self.snapshot(self.binding.record["native"], deadline=deadline)
             if snap["messages"] and snap["messages"][-1]["type"] == "idle":
@@ -515,7 +518,7 @@ class OpenCode:
         if not capture:
             require(response["id"] == pending["message"] and response["sessionID"] == native["id"],
                     "wrong OpenCode acknowledgement")
-        deadline = time.monotonic() + (timeout if operation == "compact" else 30)
+        deadline = time.monotonic() + (timeout if operation == "compact" or on_tool else 30)
         self.cut = None
         announced = set()
         while time.monotonic() < deadline:

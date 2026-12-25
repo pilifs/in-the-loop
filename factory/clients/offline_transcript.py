@@ -197,6 +197,19 @@ def verified(client, trace, cwd, state, number, *, expected=None):
         raise Problem("offline transcript could not be verified") from None
 
 
+def context_size(rows, cut):
+    """The last answer alone determines handover size. Never fall back to an older step."""
+    if cut["phase"] != "settled" or cut["operation"] == "compact":
+        return None
+    last = next((row for row in reversed(rows) if row.get("usageKind") == "assistant"), None)
+    if not last:
+        return None
+    usage = (last.get("message") if last["type"] == "assistant" else last)["usage"]
+    # Reasoning is already included in output. All four categories must be known.
+    return offline_usage.total(offline_usage.count(usage.get(field)) for field in (
+        "input_tokens", "cache_read_input_tokens", "cache_creation_input_tokens", "output_tokens")) or None
+
+
 def accounting(store, record, cut, history):
     """The previous completed request delimits this one. Running cuts are overlapping views."""
     pricing = offline_usage.prices()
@@ -217,7 +230,8 @@ def accounting(store, record, cut, history):
         if e["call"] != len(results) + 1:
             result["call"] = e["call"]
         results.append(result)
-    return dict(turn=turn, totals=totals, tool_results=results)
+    return dict(turn=turn, totals=totals, tool_results=results, contextTokens=context_size(history[start:], cut),
+                compactedSince=cut["phase"] == "settled" and cut["operation"] == "compact")
 
 
 def result_fields(client, trace, cwd, state, attempt):

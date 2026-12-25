@@ -100,7 +100,7 @@ def configure(client, port, *, resume=False, managed=False, skills=(), width=1):
     env = dict(os.environ, FIXTURE_PORT=str(port))
     if client == "pi":
         provider = dict(baseUrl=endpoint, api="openai-completions", apiKey="local-" + "fixture",
-                        models=[dict(id="local", name="local", contextWindow=32768, maxTokens=1024)])
+                        models=[dict(id="local", name="local", contextWindow=policy.CONTEXT_WINDOW, maxTokens=1024)])
         (PROFILE / "models.json").write_text(json.dumps(dict(providers=dict(fixture=provider))))
         (PROFILE / "settings.json").write_text(json.dumps(dict(cacheWarming="off", retry=dict(enabled=False),
             compaction=dict(enabled=False, keepRecentTokens=1, reserveTokens=1024))))
@@ -281,6 +281,11 @@ def managed(client, provider, archive, request):
     provider.attempt = uuid.uuid4().hex
     groups = policy.inspections(request["commands"], stock=bool(archive))
     require(bool(groups) == (operation == "prompt"), "invalid inspection sequence")
+    retry = request.get("fixtureRetry")
+    if retry is not None:
+        require(not archive and operation == "prompt" and
+                (retry == "error" or client == "opencode" and retry in ("empty", "length")),
+                "unsupported scripted continuation")
     slots = [(i, outcome) for group in groups for i, outcome in enumerate(group, 1)]
     env = configure(client, provider.server_port, resume=not request["fresh"], managed=True, skills=provider.skills,
                     width=max(map(len, groups), default=1))
@@ -323,7 +328,7 @@ def managed(client, provider, archive, request):
         def confirm(result):
             # The fixture lets only Pi ask twice for one compaction, and waits for the second request.
             expected = ((["compact"], ["compact"] * 2) if operation == "compact"
-                        else (["first"] + ["result"] * len(groups),))
+                        else (["first"] * (2 if retry else 1) + ["result"] * len(groups),))
             require(provider.calls in expected and provider.stage == "idle" and not provider.unexpected,
                     "unexpected offline provider activity")
             if operation == "prompt":

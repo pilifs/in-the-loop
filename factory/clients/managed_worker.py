@@ -56,6 +56,7 @@ def box(scratch, archive=None, *, managed=False):
 
 MODEL = "fixture/local"
 SCHEMA = "itl-offline-worker/v1"
+GRACE = 10  # seconds for the worker to confirm a stop, save its receipt and end its client
 VIA = {"opencode": "http", "pi": "rpc"}
 CHECK = policy.CHECK
 
@@ -368,7 +369,7 @@ def exchange_stream(child, request, timeout):
             with suppress(OSError):
                 child.stdin.close()
             try:
-                child.wait(3)
+                child.wait(GRACE)
             except subprocess.TimeoutExpired:
                 child.kill()
 
@@ -560,6 +561,12 @@ def run(args, cwd, state, prompt, *, emit, observer, resume, attempt_path, now):
                 output = "compacted"
             else:
                 output = done["reply"]
+                # The loop's existing turn reader needs each tool closed before
+                # the final answer. Keep command output in private capture.
+                blocks = [dict(type="tool_result", tool_use_id=t["id"], content="",
+                               is_error=r["status"] != "completed")
+                          for t, r in zip(tools, done["results"], strict=True)]
+                send(dict(common, type="user", message=dict(role="user", content=blocks)))
                 send(dict(common, type="assistant", message=dict(role="assistant", content=[dict(type="text", text=output)])))
             subtype = "success"
     except (TimeoutError, subprocess.TimeoutExpired):
@@ -587,7 +594,8 @@ def run(args, cwd, state, prompt, *, emit, observer, resume, attempt_path, now):
                 observe("item", "item.completed", dict(tools[index], status=result["status"], exit_code=result["exit_code"]))
         # Only results read back from a complete checkpoint can bind a tool to this delivery.
         # Several calls of one message share a checkpoint, so they stay without a link.
-        if tools and len(recorded) == len(tools) == len(commands):
+        if (tools and len(recorded) == len(tools) == len(commands)
+                and all(r["status"] in ("completed", "failed") for r in recorded)):
             observe("worker_checkpoint", state, record["attemptId"])
         observe("finished", code, subtype)
     else:

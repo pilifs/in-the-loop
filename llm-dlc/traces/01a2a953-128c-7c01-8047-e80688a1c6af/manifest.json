@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T18:33:55.359Z",
-  "ended": "2026-12-25T22:42:47.992Z",
-  "duration_seconds": 101333,
+  "ended": "2026-12-25T23:43:31.339Z",
+  "duration_seconds": 104976,
   "stats": {
-    "turns": 23,
-    "api_calls": 1521,
-    "tool_calls": 3104,
-    "tool_errors": 57,
-    "compactions": 3,
+    "turns": 24,
+    "api_calls": 1675,
+    "tool_calls": 3455,
+    "tool_errors": 62,
+    "compactions": 4,
     "peak_context_tokens": 550633,
     "usage": {
-      "input_tokens": 2875241,
-      "output_tokens": 578522,
-      "cache_read_input_tokens": 427580964,
+      "input_tokens": 3138085,
+      "output_tokens": 643466,
+      "cache_read_input_tokens": 481616710,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1491,
-    "Bash": 1450,
-    "apply_patch": 158,
+    "exec": 1643,
+    "Bash": 1634,
+    "apply_patch": 173,
     "send_message_to_user_async": 3,
     "request_user_input_async": 2
   },
@@ -64,12 +64,16 @@
     "~/code/in-the-loop-opencode-pi/factory/clients/transcript_rows.py",
     "~/code/in-the-loop-opencode-pi/factory/clients/trial_transport.py",
     "~/code/in-the-loop-opencode-pi/factory/harness_fixture.py",
+    "~/code/in-the-loop-opencode-pi/factory/harness_roles.py",
     "~/code/in-the-loop-opencode-pi/factory/harness_trial.py",
     "~/code/in-the-loop-opencode-pi/factory/older/sync_commands/writer.py",
     "~/code/in-the-loop-opencode-pi/itl/changes/2026/12/offline-skill-visibility-8d3ed008fff55df8.md",
     "~/code/in-the-loop-opencode-pi/llm-dlc/factory-events.md",
     "~/code/in-the-loop-opencode-pi/llm-dlc/loops/oco-4-results.md",
     "~/code/in-the-loop-opencode-pi/llm-dlc/loops/oco-5-results.md",
+    "~/code/in-the-loop-opencode-pi/llm-dlc/loops/oco-6-results.md",
+    "~/code/in-the-loop-opencode-pi/llm-dlc/regressions/esc-9d66ef9c7d87491fa16471ba3343b4ce.json",
+    "~/code/in-the-loop-opencode-pi/llm-dlc/regressions/esc-ea78203e17474a798b19df49d3ccd18b.json",
     "~/code/in-the-loop-opencode-pi/llm-dlc/specification.md",
     "~/code/in-the-loop-opencode-pi/llm-dlc/tools/capture_store.py",
     "~/code/in-the-loop-opencode-pi/llm-dlc/tools/client_events.py",
@@ -77,6 +81,7 @@
     "~/code/in-the-loop-opencode-pi/llm-dlc/tools/opencode_transcript.py",
     "~/code/in-the-loop-opencode-pi/llm-dlc/tools/pi_transcript.py",
     "~/code/in-the-loop-opencode-pi/llm-dlc/tools/test_client_continuity.py",
+    "~/code/in-the-loop-opencode-pi/llm-dlc/tools/test_harness_roles.py",
     "~/code/in-the-loop-opencode-pi/llm-dlc/tools/test_harness_trial.py",
     "~/code/in-the-loop-opencode-pi/llm-dlc/tools/test_managed_worker.py",
     "~/code/in-the-loop-opencode-pi/llm-dlc/tools/test_offline_policy.py",
@@ -128,24 +133,38 @@
     {
       "index": 3,
       "started": "2026-12-25T19:42:02.325Z",
-      "ended": "2026-12-25T22:42:47.992Z",
-      "turns": 3,
-      "api_calls": 259,
+      "ended": "2026-12-25T23:36:24.878Z",
+      "turns": 4,
+      "api_calls": 365,
       "usage": {
-        "input_tokens": 392381,
-        "output_tokens": 98925,
-        "cache_read_input_tokens": 61270017,
+        "input_tokens": 543751,
+        "output_tokens": 151649,
+        "cache_read_input_tokens": 111690971,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 399947
+      "peak_context_tokens": 550617
+    },
+    {
+      "index": 4,
+      "started": "2026-12-25T23:36:24.888Z",
+      "ended": "2026-12-25T23:43:31.339Z",
+      "turns": 0,
+      "api_calls": 48,
+      "usage": {
+        "input_tokens": 111474,
+        "output_tokens": 12220,
+        "cache_read_input_tokens": 3614792,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 114415
     }
   ],
   "log": {
-    "sha256": "5ae88fb6f10398100e42c6e8badb3de186e83fae328fb8e1f7ec6e78c7191a2f",
-    "bytes": 22003171,
-    "lines": 12662,
+    "sha256": "b7bf4b71a29f3517674cdb78ad79a90b07b2baaed73d1582b114ba03346e2586",
+    "bytes": 25021700,
+    "lines": 13936,
     "gzip_bytes": null,
-    "cutId": "65fdc94ccdd426e2b6a0d0f7ee25569b68db1f8c3fe770c286907e63b55ec8f3",
+    "cutId": "1bd15b5705dd3e9e0bc78403858a4f6f9103d2d8dfced7b8d777b005b5cfa8b9",
     "generation": 1,
     "stream": "01a2a953-128c-7c01-8047-e80688a1c6af"
   },
@@ -566,6 +585,30 @@
       "summary": "Record the offline recovery regressions found during review",
       "body": "Preserve the first observations of an unsent request that left an existing session pending and a refused Pi compaction that acquired a second outcome. Link the two records from the round results with the tested limits of recovery.\n\nBoth primary regression tests failed at the expected assertions on 5ab311b00c27 and passed on b430e7439c8a in a bounded comparison using synthetic data. Verified the other three guards, 28 changed quick tests, 199 replays and report links.",
       "log_sha256": "5ae88fb6f10398100e42c6e8badb3de186e83fae328fb8e1f7ec6e78c7191a2f"
+    },
+    {
+      "change_id": "rqoukkxvsopvrknzmlnrqmlouzuxlpyr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Test when the managed worker withdraws an unsent request",
+      "body": "Exercise the OpenCode and Pi exception paths through the managed trial. A stop after saving an intent but before sending must restore the previous bytes. An interrupted send must preserve the pending attempt. Link the earlier regression guards to their sources and document the new check.\n\nIn a bounded fixture, removing withdrawal and making it unconditional each broke the new test at the expected assertion. The managed path passed. The guard check confirmed execution, and all 71 changed quick tests, 207 replays, tier lint and guide checks passed.",
+      "log_sha256": "ac97b20d2d0fec7b5d30533ff34559218b29ea383bf883e7fd5a9fff1bda4c77"
+    },
+    {
+      "change_id": "trkzyutnuxwykxrlzuttswzzyoonowyk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Exercise all four queue roles with scripted OpenCode and Pi",
+      "body": "Run two in-memory entries through the existing queue steps and the isolated workers. Require a verified stop and explicit same-thread continuation in each role, compact measured context, then return to the original domain conversation for one final pass. The live settings still reject both clients.\n\nClose progress tool calls before reporting the answer and measure the last model call from verified history. All eight role cases passed in the scripted exercise. The quick run passed 1,635 tests and 207 replays. The round report records the real trial limits and the remaining checks.",
+      "log_sha256": "0ebb1d81e29bc7a6ef1867b3c558e7a192e488c1115664ca6382a8e36ef0f77b"
+    },
+    {
+      "change_id": "vlvtoslunvvoroynlvntvovvnnykszyk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep scripted OpenCode continuations visible to the reader",
+      "body": "Hold a retry or follow-up until the reader has fetched it and asked for the inbox. An immediate second model call could otherwise hide a wrong decision about the pending step. Clarify the gap in live handover support and place the new withdrawal test after the existing receipt guard so its link agrees with the integrated copy.\n\nBoth scripted rotations passed with all eight stops and continuations. The changed quick run passed 83 tests and 207 replays. The withdrawal guard matched, the tier inventory and guide links checked out, and a three-way comparison kept both test links.",
+      "log_sha256": "b7bf4b71a29f3517674cdb78ad79a90b07b2baaed73d1582b114ba03346e2586"
     }
   ],
   "logs": {
@@ -980,6 +1023,33 @@
       "lines": 12662,
       "gzip_bytes": null,
       "cutId": "65fdc94ccdd426e2b6a0d0f7ee25569b68db1f8c3fe770c286907e63b55ec8f3",
+      "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
+      "generation": 1
+    },
+    "ac97b20d2d0fec7b5d30533ff34559218b29ea383bf883e7fd5a9fff1bda4c77": {
+      "url": null,
+      "bytes": 22977679,
+      "lines": 13015,
+      "gzip_bytes": null,
+      "cutId": "9a6a1a720f25492e6bb206794302629759dd6f91b5c35c3cf72b349e62ebffab",
+      "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
+      "generation": 1
+    },
+    "0ebb1d81e29bc7a6ef1867b3c558e7a192e488c1115664ca6382a8e36ef0f77b": {
+      "url": null,
+      "bytes": 24675867,
+      "lines": 13780,
+      "gzip_bytes": null,
+      "cutId": "34d038af649d35b7d0278312c86462d7abd6e23e3e289ed43c917d4b9135f2e0",
+      "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
+      "generation": 1
+    },
+    "b7bf4b71a29f3517674cdb78ad79a90b07b2baaed73d1582b114ba03346e2586": {
+      "url": null,
+      "bytes": 25021700,
+      "lines": 13936,
+      "gzip_bytes": null,
+      "cutId": "1bd15b5705dd3e9e0bc78403858a4f6f9103d2d8dfced7b8d777b005b5cfa8b9",
       "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
       "generation": 1
     }

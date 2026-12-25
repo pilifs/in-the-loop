@@ -1,0 +1,338 @@
+{
+  "client": "opencode",
+  "revision": "821bcc8c6522",
+  "real": true,
+  "date": "2026-12-25T23:33Z",
+  "build": {
+    "kind": "stock",
+    "version": "2.6.7",
+    "archiveSha256": "528ca8f31e1260ac12e3a1898227637fec5254fd0286f0b56dbe740b8ba87217"
+  },
+  "originalReportSha256": "ed28f61d51ab003f027fbed96793d3ee21ae02d3d4d314f875b5411a943367c5",
+  "fixture": "A throwaway copy of the revision. Only the scripted model (empty replies, HTTP 529 then 400) and the inspection command (a hold in the stop step) differed from it. The adapter was unchanged.",
+  "steps": [
+    {
+      "step": "stop",
+      "seconds": 3.9,
+      "exit": 1,
+      "outcome": "error_cancelled",
+      "result": "offline attempt interrupted",
+      "toolResults": [
+        "completed",
+        "cancelled",
+        "cancelled"
+      ],
+      "usage": {
+        "input_tokens": 2001,
+        "output_tokens": 101,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 0,
+        "reasoning_output_tokens": 0
+      },
+      "binding": "ready",
+      "checkpoint": {
+        "phase": "cancelled",
+        "cuts": 2,
+        "gap": false,
+        "steps": 1,
+        "input": 2001
+      },
+      "stopTook": 0.5
+    },
+    {
+      "step": "after the stop",
+      "seconds": 3.0,
+      "exit": 0,
+      "outcome": "success",
+      "result": "Offline fixture verified CLAUDE.md (2a850bbb8ee1).",
+      "toolResults": [
+        "completed"
+      ],
+      "usage": {
+        "input_tokens": 4003,
+        "output_tokens": 203,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 0,
+        "reasoning_output_tokens": 0
+      },
+      "binding": "ready",
+      "checkpoint": {
+        "phase": "settled",
+        "cuts": 4,
+        "gap": false,
+        "steps": 2,
+        "input": 4003
+      }
+    },
+    {
+      "step": "empty reply",
+      "seconds": 2.9,
+      "exit": 1,
+      "outcome": "error_no_result",
+      "result": "OpenCode got no complete reply (fixture calls 2, unexpected 0)",
+      "toolResults": [
+        "completed"
+      ],
+      "usage": {
+        "input_tokens": 8007,
+        "output_tokens": 407,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 0,
+        "reasoning_output_tokens": 0
+      },
+      "binding": "ready",
+      "checkpoint": {
+        "phase": "failed",
+        "cuts": 6,
+        "gap": false,
+        "steps": 4,
+        "input": 8007
+      }
+    },
+    {
+      "step": "after the empty reply",
+      "seconds": 2.8,
+      "exit": 0,
+      "outcome": "success",
+      "result": "Offline fixture verified CLAUDE.md (2a850bbb8ee1).",
+      "toolResults": [
+        "completed"
+      ],
+      "usage": {
+        "input_tokens": 4003,
+        "output_tokens": 203,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 0,
+        "reasoning_output_tokens": 0
+      },
+      "binding": "ready",
+      "checkpoint": {
+        "phase": "settled",
+        "cuts": 8,
+        "gap": false,
+        "steps": 2,
+        "input": 4003
+      }
+    },
+    {
+      "step": "model error",
+      "seconds": 5.1,
+      "exit": 1,
+      "outcome": "error_provider",
+      "result": "provider request failed (provider.invalid-request, HTTP 400) (fixture calls 2, unexpected 0)",
+      "toolResults": [
+        "completed"
+      ],
+      "usage": {
+        "input_tokens": 2001,
+        "output_tokens": 101,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 0,
+        "reasoning_output_tokens": 0
+      },
+      "binding": "ready",
+      "checkpoint": {
+        "phase": "failed",
+        "cuts": 10,
+        "gap": false,
+        "steps": 2,
+        "input": 2001
+      }
+    },
+    {
+      "step": "after the model error",
+      "seconds": 3.0,
+      "exit": 0,
+      "outcome": "success",
+      "result": "Offline fixture verified CLAUDE.md (2a850bbb8ee1).",
+      "toolResults": [
+        "completed"
+      ],
+      "usage": {
+        "input_tokens": 4003,
+        "output_tokens": 203,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 0,
+        "reasoning_output_tokens": 0
+      },
+      "binding": "ready",
+      "checkpoint": {
+        "phase": "settled",
+        "cuts": 12,
+        "gap": false,
+        "steps": 2,
+        "input": 4003
+      }
+    }
+  ],
+  "itl": {
+    "imports": [
+      "23 new events",
+      "0 new events"
+    ],
+    "error": "",
+    "turns": [
+      [
+        "cancelled",
+        [
+          "completed",
+          "cancelled",
+          "cancelled"
+        ],
+        2001
+      ],
+      [
+        "completed",
+        [
+          "completed"
+        ],
+        4003
+      ],
+      [
+        "failed",
+        [
+          "completed"
+        ],
+        8007
+      ],
+      [
+        "completed",
+        [
+          "completed"
+        ],
+        4003
+      ],
+      [
+        "failed",
+        [
+          "completed"
+        ],
+        2001
+      ],
+      [
+        "completed",
+        [
+          "completed"
+        ],
+        4003
+      ]
+    ]
+  },
+  "traceRows": 33,
+  "leftovers": [],
+  "processesLeft": 0,
+  "clientRecord": [
+    {
+      "type": "user",
+      "end": null
+    },
+    {
+      "type": "assistant",
+      "end": "error",
+      "error": "aborted"
+    },
+    {
+      "type": "idle",
+      "end": "interrupted"
+    },
+    {
+      "type": "user",
+      "end": null
+    },
+    {
+      "type": "assistant",
+      "end": "tool-calls"
+    },
+    {
+      "type": "assistant",
+      "end": "stop"
+    },
+    {
+      "type": "idle",
+      "end": "succeeded"
+    },
+    {
+      "type": "user",
+      "end": null
+    },
+    {
+      "type": "assistant",
+      "end": "tool-calls"
+    },
+    {
+      "type": "assistant",
+      "end": "stop"
+    },
+    {
+      "type": "synthetic",
+      "end": null
+    },
+    {
+      "type": "assistant",
+      "end": "stop"
+    },
+    {
+      "type": "synthetic",
+      "end": null
+    },
+    {
+      "type": "assistant",
+      "end": "stop"
+    },
+    {
+      "type": "idle",
+      "end": "failed",
+      "error": "empty-response"
+    },
+    {
+      "type": "user",
+      "end": null
+    },
+    {
+      "type": "assistant",
+      "end": "tool-calls"
+    },
+    {
+      "type": "assistant",
+      "end": "stop"
+    },
+    {
+      "type": "idle",
+      "end": "succeeded"
+    },
+    {
+      "type": "user",
+      "end": null
+    },
+    {
+      "type": "assistant",
+      "end": "tool-calls"
+    },
+    {
+      "type": "assistant",
+      "end": "error",
+      "error": "provider.invalid-request"
+    },
+    {
+      "type": "idle",
+      "end": "failed",
+      "error": "provider.invalid-request"
+    },
+    {
+      "type": "user",
+      "end": null
+    },
+    {
+      "type": "assistant",
+      "end": "tool-calls"
+    },
+    {
+      "type": "assistant",
+      "end": "stop"
+    },
+    {
+      "type": "idle",
+      "end": "succeeded"
+    }
+  ]
+}

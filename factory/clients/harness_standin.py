@@ -18,6 +18,7 @@ if __name__ == "__main__":
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from factory.clients import offline_policy as policy
+from factory.clients.opencode_messages import CONTINUED
 from factory.clients.continuity import require
 from cache_files import atomic_write
 from factory.clients.trial_transport import COMMAND, LAB, MODEL, TREE, isolated
@@ -206,6 +207,14 @@ def pi():
         messages = pi_context(entries)
         response = model(messages)
         base = dict(role="assistant", provider="fixture", model="local")
+        if response.get("fixtureRetry") == "error":
+            failed = dict(base, content=[], stopReason="error", errorMessage="Fixture provider unavailable",
+                          usage=pi_counts(response))
+            add("message", message=failed)
+            say("message_end", message=failed)
+            say("agent_end", willRetry=True)
+            say("agent_start")
+            response = model(messages)
         while "tool_calls" in response:
             calls = [dict(type="toolCall", id=t["id"], name="bash", arguments=json.loads(t["function"]["arguments"]))
                      for t in response["tool_calls"]]
@@ -373,6 +382,27 @@ def execute(request, compact):
         save(session)
         answer = model(messages)
         index = 0
+        if retry := answer.get("fixtureRetry"):
+            step = dict(id=mid+"a0", type="assistant", agent="build", model=info["model"],
+                        content=[], time=dict(created=started))
+            history.append(step)
+            if retry == "error":
+                # Before any output the same step waits and starts again with the same ID.
+                failure = dict(type="provider.unknown", message="Fixture provider unavailable", status=529)
+                step["retry"] = dict(attempt=2, at=started+1, error=failure)
+            else:
+                step.update(id=mid+"retry", content=[dict(type="text", text=answer["content"])],
+                            time=dict(created=started, completed=started+1),
+                            finish="stop" if retry == "empty" else retry, **opencode_counts(answer))
+                notice = CONTINUED[retry]
+                history.append(dict(id=mid+"notice", type="synthetic", text=notice))
+                messages.extend([dict(role="assistant", content=answer["content"]), dict(role="user", content=notice)])
+            Server.continuation_read.clear()
+            save(session)
+            require(Server.continuation_read.wait(5), "reader missed the scripted continuation")
+            answer = model(messages)
+            if retry == "error":
+                history.pop()
         while "tool_calls" in answer:
             # As over the chat protocol, all calls of the message are open before the first one starts.
             parts = [dict(type="tool", name=c["function"]["name"], id=c["id"], state=dict(status="streaming", input=""))
@@ -414,6 +444,7 @@ def execute(request, compact):
 class Server(BaseHTTPRequestHandler):
     starting = True
     cold = True
+    continuation_read = threading.Event()
 
     def parse_request(self):
         if not super().parse_request():
@@ -465,9 +496,14 @@ class Server(BaseHTTPRequestHandler):
                 offset = int(query["cursor"][0].removeprefix("after/+"))
             rows = session["messages"]
             shown = rows[offset:offset+2]
+            if shown and shown[-1] is rows[-1]:
+                self.server.continuation = bool(shown[-1].get("retry") or shown[-1]["type"] == "synthetic")
             # The stock server offers another page after every page that has a row, the last one included.
             response = dict(data=shown, cursor={"next": f"after/+{offset+len(shown)}"} if shown else {})
         elif self.path == "/api/session/ses_fixture/inbox":
+            # The reader asks for the inbox only after the message pages have settled.
+            if getattr(self.server, "continuation", False):
+                Server.continuation_read.set()
             response = dict(data=session["inbox"])
         elif self.path == "/api/session/ses_fixture":
             response = dict(data=session["info"])

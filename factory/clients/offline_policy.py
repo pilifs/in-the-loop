@@ -18,6 +18,7 @@ APPROVED = {
 }
 ROOT = Path("/skills")
 CHECK = "python3 -I /src/factory/harness_fixture.py --inspect"
+CONTEXT_WINDOW = 32768  # declared by the offline fixture only
 OUTCOME = {"ok": "completed", "fail": "failed", "cancel": "cancelled"}
 MODES = {"auto": "read-only", "read-only": "read-only", "workspace-write": "workspace-write"}
 # The managed adapter never needs the job submitter, writer or user-facing factory commands.
