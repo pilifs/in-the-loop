@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-25T16:08:52.431Z",
-  "ended": "2026-12-25T19:26:48.017Z",
-  "duration_seconds": 11876,
+  "ended": "2026-12-25T19:34:35.912Z",
+  "duration_seconds": 12343,
   "stats": {
     "turns": 8,
-    "api_calls": 989,
-    "tool_calls": 1888,
-    "tool_errors": 31,
+    "api_calls": 1042,
+    "tool_calls": 1984,
+    "tool_errors": 32,
     "compactions": 4,
     "peak_context_tokens": 427992,
     "usage": {
-      "input_tokens": 1701488,
-      "output_tokens": 291032,
-      "cache_read_input_tokens": 263868371,
+      "input_tokens": 1838262,
+      "output_tokens": 304840,
+      "cache_read_input_tokens": 273967005,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 978,
-    "Bash": 874,
+    "exec": 1031,
+    "Bash": 917,
     "apply_patch": 36
   },
   "files_touched": [
@@ -117,24 +117,24 @@
     {
       "index": 4,
       "started": "2026-12-25T19:11:08.723Z",
-      "ended": "2026-12-25T19:26:48.017Z",
+      "ended": "2026-12-25T19:34:35.912Z",
       "turns": 2,
-      "api_calls": 28,
+      "api_calls": 81,
       "usage": {
-        "input_tokens": 87137,
-        "output_tokens": 8301,
-        "cache_read_input_tokens": 1750929,
+        "input_tokens": 223911,
+        "output_tokens": 22109,
+        "cache_read_input_tokens": 11849563,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 96305
+      "peak_context_tokens": 232674
     }
   ],
   "log": {
-    "sha256": "227c50f2ac761745169c3d7826f80ff92b87e0db48b4acd52385ab3e005e9b3e",
-    "bytes": 13597166,
-    "lines": 7989,
+    "sha256": "f4443355a6ce5da798c3e42fa38effbeec896cf3b8a3051c11cda2f22eededd7",
+    "bytes": 14777688,
+    "lines": 8378,
     "gzip_bytes": null,
-    "cutId": "7cfd23d5907bdac54fc6dbbcf8d937cadf3c0c36eda6f6a94f9b883b6e148f5c",
+    "cutId": "39fc3df724877aeef3e5778564c6c1a834e68383a459cddfa7c92fd417a7dfce",
     "generation": 1,
     "stream": "01a2adf6-55c3-7362-b931-6886f6752877"
   },
@@ -483,6 +483,14 @@
       "summary": "Check ten Java cases at the review head (verification pending)",
       "body": "Job 20261225-192626-check-ten-java-cases-and-the-exact-loop-2815a5304bdb repeats the ten independent cases at e2de711ce3e46b3878d1b10dd0b0a4c528b98149. The library tree matches 3faa65e6fef1. Require both strict gap settings and the actual Base64, branch and invariant witnesses in addition to checking verdicts. The preview, 27 quick checks and 70 saved replays passed.",
       "log_sha256": "227c50f2ac761745169c3d7826f80ff92b87e0db48b4acd52385ab3e005e9b3e"
+    },
+    {
+      "change_id": "qvnooqqlpuytnrxllsrwykmxyuukqmzv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Refuse array overloads that the interpreter cannot replay",
+      "body": "Only the two-array equality routine and the copies without a result class have these native implementations. A range tried to read an integer as a reference, the comparator was ignored, and reference copies kept the wrong class. Leave those four operations to a JVM.\n\nAll four observations held on JDK 21 and 25. Reproduced the panic and three wrong answers in the old interpreter. The new Java fixture and tool test checked all four refusals. Inventory lint, 27 quick Python checks and 70 saved replays passed.",
+      "log_sha256": "f4443355a6ce5da798c3e42fa38effbeec896cf3b8a3051c11cda2f22eededd7"
     }
   ],
   "logs": {
@@ -870,6 +878,15 @@
       "lines": 7989,
       "gzip_bytes": null,
       "cutId": "7cfd23d5907bdac54fc6dbbcf8d937cadf3c0c36eda6f6a94f9b883b6e148f5c",
+      "stream": "01a2adf6-55c3-7362-b931-6886f6752877",
+      "generation": 1
+    },
+    "f4443355a6ce5da798c3e42fa38effbeec896cf3b8a3051c11cda2f22eededd7": {
+      "url": null,
+      "bytes": 14777688,
+      "lines": 8378,
+      "gzip_bytes": null,
+      "cutId": "39fc3df724877aeef3e5778564c6c1a834e68383a459cddfa7c92fd417a7dfce",
       "stream": "01a2adf6-55c3-7362-b931-6886f6752877",
       "generation": 1
     }

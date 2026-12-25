@@ -3138,7 +3138,9 @@ fn arrays(m: &mut Machine, name: &str, descriptor: &str, a: &[Value]) -> Exec<Va
             out.push_str("]");
             m.new_string(out)
         }
-        "equals" => {
+        // Ranges, comparators and explicit result classes change the operation.
+        // Leave those overloads unsupported, even for a null or empty array.
+        "equals" if a.len() == 2 => {
             let (Some(x), Some(y)) = (a[0].as_ref(), a[1].as_ref()) else { return Ok(Value::bool(a[0] == a[1])) };
             let (dx, dy) = match (m.heap.get(x), m.heap.get(y)) {
                 (Object::Array { data: dx, .. }, Object::Array { data: dy, .. }) => (dx.clone(), dy.clone()),
@@ -3166,7 +3168,7 @@ fn arrays(m: &mut Machine, name: &str, descriptor: &str, a: &[Value]) -> Exec<Va
             }
             Value::Int(h)
         }
-        "copyOf" => {
+        "copyOf" if a.len() == 2 => {
             let Some(r) = a[0].as_ref() else { return Err(m.npe()) };
             let n = a[1].as_int();
             m.check_array_length(n)?;
@@ -3177,7 +3179,7 @@ fn arrays(m: &mut Machine, name: &str, descriptor: &str, a: &[Value]) -> Exec<Va
             data.resize(n as usize, Value::default_for(&element));
             m.new_array_of(element, data)
         }
-        "copyOfRange" => {
+        "copyOfRange" if a.len() == 3 => {
             let Some(r) = a[0].as_ref() else { return Err(m.npe()) };
             let (from, to) = (a[1].as_int(), a[2].as_int());
             let (element, data) = match m.heap.get(r) {

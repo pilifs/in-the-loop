@@ -2250,3 +2250,16 @@ fn oversized_witnesses_are_reported_without_reading_an_unset_model() {
         assert!(reason.starts_with(bmc::TOO_LONG) && reason.contains("One has arrays of 70001 elements"), "{reason}");
     }
 }
+
+#[test]
+fn replay_refuses_overloads_that_change_the_array_operation() {
+    jvmcontract::tool_tier!();
+    use jvmcontract::interp::{Fault, Machine};
+    let Some(c) = classes() else { return };
+    assert!(Command::new("java").arg("-cp").arg(c).arg("claims.ReplayChecks").status().unwrap().success());
+    let cp = jvmcontract::witness::classpath([c]).unwrap();
+    for method in ["range", "comparator", "copiedClass", "slicedClass"] {
+        let result = Machine::new(&cp).call_static("claims/ReplayChecks", method, "()Z", vec![]);
+        assert!(matches!(&result, Err(Fault::Unsupported(reason)) if reason.contains("Arrays.")), "{method}: {result:?}");
+    }
+}
