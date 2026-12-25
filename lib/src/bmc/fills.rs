@@ -22,8 +22,8 @@ const MOST_CHANGES: u32 = 64;
 /// joined paths share is looked through once.
 const MOST_STEPS: usize = 256;
 
-/// The most contents that are looked at for a piece of a text, each once ([`front`], [`laid`]). An iteration makes a few changes, and the
-/// state that a loop is entered in may join a dozen paths.
+/// How far to search for a piece of text, counting both branches of a join.
+/// Giving up loses a candidate, never a write.
 const MOST_LAYERS: usize = 64;
 
 pub(super) type Fill = Rc<Filling>;
@@ -266,13 +266,20 @@ fn value_under(b: &mut Blaster, fill: &Fill, index: &Bits, width: usize, looks: 
 /// The text that a content was taken from: the array of any values at its bottom, where the last thing done to it was a copy. And from how
 /// many bits its values were made wider on the way, and whether with the sign, if they were.
 pub(super) fn text_of(fill: &Fill) -> Option<(Fill, Wider)> {
+    text_within(fill, &mut Layers::default())
+}
+
+fn text_within(fill: &Fill, layers: &mut Layers) -> Option<(Fill, Wider)> {
+    if !layers.more() {
+        return None;
+    }
     match &fill.what {
         What::Any => Some((fill.clone(), None)),
         What::Zeros | What::Cells(_) => None,
-        What::Stored { before, .. } | What::Filled { before, .. } => text_of(before),
-        What::Copied { before, source, .. } => text_of(source).or_else(|| text_of(before)),
-        What::Either { then, other, .. } => text_of(then).or_else(|| text_of(other)),
-        What::Widened { of, width, signed } => text_of(of).filter(|(_, wider)| wider.is_none()).map(|(text, _)| (text, Some((*width, *signed)))),
+        What::Stored { before, .. } | What::Filled { before, .. } => text_within(before, layers),
+        What::Copied { before, source, .. } => text_within(source, layers).or_else(|| text_within(before, layers)),
+        What::Either { then, other, .. } => text_within(then, layers).or_else(|| text_within(other, layers)),
+        What::Widened { of, width, signed } => text_within(of, layers).filter(|(_, wider)| wider.is_none()).map(|(text, _)| (text, Some((*width, *signed)))),
     }
 }
 
@@ -298,7 +305,7 @@ impl Laid {
 /// What a search for a piece of a text looked at: how many contents, and which piece of the text each has at its front in an array of a
 /// length.
 #[derive(Default)]
-struct Layers {
+pub(super) struct Layers {
     looked: usize,
     fronts: HashMap<(u64, Bits), (Bits, Bits)>,
 }
@@ -435,9 +442,12 @@ pub(super) enum First<'a> {
 }
 
 /// What was done first to an array that held `before` and holds `fill` now.
-pub(super) fn first<'a>(fill: &'a Fill, before: &Fill) -> First<'a> {
+pub(super) fn first<'a>(fill: &'a Fill, before: &Fill, layers: &mut Layers) -> First<'a> {
     if fill == before {
         return First::Nothing;
+    }
+    if !layers.more() {
+        return First::Else;
     }
     let (under, this) = match &fill.what {
         What::Stored { before, index, value } => (before, First::Stored { index, value }),
@@ -446,7 +456,7 @@ pub(super) fn first<'a>(fill: &'a Fill, before: &Fill) -> First<'a> {
         What::Either { first, then, other } => return First::Either { first: *first, then, other },
         What::Any | What::Zeros | What::Cells(_) | What::Widened { .. } => return First::Else,
     };
-    match first(under, before) {
+    match first(under, before, layers) {
         First::Nothing => this,
         earlier => earlier,
     }
@@ -789,6 +799,41 @@ mod tests {
             fill = either(first, &written, &fill);
         }
         assert!(value(&mut b, &fill, &at, 8).1);
+    }
+
+    #[test]
+    fn searching_for_a_slice_stops_on_repeated_copies_and_joins() {
+        let mut b = Blaster::new();
+        let (zero, one) = (b.constant(0, 32), b.constant(1, 32));
+        let mut fill = zeros();
+        for _ in 0..12 {
+            fill = copied(&fill, &one, &one, &fill, &zero);
+        }
+        // Neither branch leads to a caller's text. Exploring both recursively
+        // without a shared limit takes more than 8,000 visits here.
+        let mut layers = Layers::default();
+        assert!(text_within(&fill, &mut layers).is_none());
+        assert!(layers.looked <= 2 * MOST_LAYERS);
+        assert_eq!(at(&mut b, &fill, 1), Some(0));
+
+        let original = any();
+        let mut joined = original.clone();
+        for _ in 0..12 {
+            let written = stored(&joined, &zero, &b.constant(1, 8));
+            joined = either(b.fresh(1)[0], &written, &joined);
+        }
+        let mut layers = Layers::default();
+        let mut pending = vec![&joined];
+        loop {
+            let next = pending.pop().expect("the search should give up on this candidate");
+            match first(next, &original, &mut layers) {
+                First::Either { then, other, .. } => pending.extend([other, then]),
+                First::Else => break,
+                _ => {}
+            }
+        }
+        assert_eq!(layers.looked, MOST_LAYERS + 1);
+        assert!(value(&mut b, &joined, &zero, 8).1);
     }
 
     #[test]

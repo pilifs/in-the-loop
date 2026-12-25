@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-25T16:08:52.431Z",
-  "ended": "2026-12-25T17:27:37.757Z",
-  "duration_seconds": 4725,
+  "ended": "2026-12-25T17:31:27.989Z",
+  "duration_seconds": 4956,
   "stats": {
     "turns": 4,
-    "api_calls": 458,
-    "tool_calls": 847,
+    "api_calls": 482,
+    "tool_calls": 896,
     "tool_errors": 17,
     "compactions": 2,
     "peak_context_tokens": 396977,
     "usage": {
-      "input_tokens": 1057988,
-      "output_tokens": 132811,
-      "cache_read_input_tokens": 112825702,
+      "input_tokens": 1077061,
+      "output_tokens": 138953,
+      "cache_read_input_tokens": 119540720,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 453,
-    "Bash": 370,
-    "apply_patch": 24
+    "exec": 477,
+    "Bash": 392,
+    "apply_patch": 27
   },
   "files_touched": [
     "lib/README.md",
@@ -86,24 +86,24 @@
     {
       "index": 2,
       "started": "2026-12-25T17:18:37.948Z",
-      "ended": "2026-12-25T17:27:37.757Z",
+      "ended": "2026-12-25T17:31:27.989Z",
       "turns": 1,
-      "api_calls": 69,
+      "api_calls": 93,
       "usage": {
-        "input_tokens": 261774,
-        "output_tokens": 13882,
-        "cache_read_input_tokens": 13785959,
+        "input_tokens": 280847,
+        "output_tokens": 20024,
+        "cache_read_input_tokens": 20500977,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 270528
+      "peak_context_tokens": 289298
     }
   ],
   "log": {
-    "sha256": "60dd5ada49f4065e43c294174f28faf32f584180ed10c5e432b46b6241e0a7d6",
-    "bytes": 8415899,
-    "lines": 3623,
+    "sha256": "80378f0a136f8701c1f6810281007efaec73a176386f30db1bf8153d7e2ceaa8",
+    "bytes": 8579023,
+    "lines": 3832,
     "gzip_bytes": null,
-    "cutId": "e3b78cc87b113faf01c13cbaa2849a0b42128b93bac0770c23735345514ba828",
+    "cutId": "ee891455766076df2d137caa90cfb841555231767427c86eb1ae84e429706ab2",
     "generation": 1,
     "stream": "01a2adf6-55c3-7362-b931-6886f6752877"
   },
@@ -212,6 +212,14 @@
       "summary": "Retire shared array contents after a later loop writes them",
       "body": "In a paired proof, unknown cells can still have a common name. Treating a later write as a no-op could equate two versions even if the second loop stores different constants. Mark the cells as changed when their content name changes or disappears. Include object origin, cell representation and pending thread-local keys in the summary key. Decline reuse for assumed classes and reflective members.\n\nThe new fixture returns 1 and 2 on the JVM. Its Rust test binary compiled. Five targeted unit tests, 86 affected quick Python checks, inventory lint, 70 saved replays and guide links passed. The proof comparison runs through the queue on prepared revisions, with 20261225-172220-measure-two-loops-writing-one-array-on-t-2bfdf844e2a8 measuring the earlier tree.",
       "log_sha256": "60dd5ada49f4065e43c294174f28faf32f584180ed10c5e432b46b6241e0a7d6"
+    },
+    {
+      "change_id": "lpvzunwxxxnnsqvtzqvqllskvomukvzp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bound both branches of an array history during loop discovery",
+      "body": "A self-copy or two paths that share previous writes can double the search for a text or a first write at each layer. Share the existing 64-entry search budget between the branches. On exhaustion discard the candidate while preserving the actual write history.\n\nThe new test covers both forms of sharing and checks reads after the search. It and two related Rust unit tests passed, as did 80 affected quick Python checks, 70 saved replays, inventory lint and links.",
+      "log_sha256": "80378f0a136f8701c1f6810281007efaec73a176386f30db1bf8153d7e2ceaa8"
     }
   ],
   "logs": {
@@ -329,6 +337,15 @@
       "lines": 3623,
       "gzip_bytes": null,
       "cutId": "e3b78cc87b113faf01c13cbaa2849a0b42128b93bac0770c23735345514ba828",
+      "stream": "01a2adf6-55c3-7362-b931-6886f6752877",
+      "generation": 1
+    },
+    "80378f0a136f8701c1f6810281007efaec73a176386f30db1bf8153d7e2ceaa8": {
+      "url": null,
+      "bytes": 8579023,
+      "lines": 3832,
+      "gzip_bytes": null,
+      "cutId": "ee891455766076df2d137caa90cfb841555231767427c86eb1ae84e429706ab2",
       "stream": "01a2adf6-55c3-7362-b931-6886f6752877",
       "generation": 1
     }

@@ -2113,7 +2113,7 @@ impl Engine<'_> {
                 let fill = back.objects.iter().find(|object| object.made == made).and_then(|object| object.fill.clone());
                 let when = if back.cond.starts_with(&base.cond) { self.b.all(&back.cond[base.cond.len()..]) } else { TRUE };
                 known = known && match fill {
-                    Some(fill) => self.begun(back, &fill, &over, width, when, &mut begun)?,
+                    Some(fill) => self.begun(back, &fill, &over, width, when, &mut begun, &mut fills::Layers::default())?,
                     None => false,
                 };
             }
@@ -2198,13 +2198,13 @@ impl Engine<'_> {
     /// Where the iteration that came back in `back` began to write into an array of `over`, which holds `fill` now, and what place of a
     /// caller's text it has that from. `when` says which paths these are, where several were joined. Whether each write that it
     /// may have begun with is of a text.
-    fn begun(&mut self, back: &Path, fill: &fills::Fill, over: &fills::Fill, width: usize, when: Lit, out: &mut Vec<Begun>) -> Result<bool, Stop> {
-        let (onto, (plain, wider, from)) = match fills::first(fill, over) {
+    fn begun(&mut self, back: &Path, fill: &fills::Fill, over: &fills::Fill, width: usize, when: Lit, out: &mut Vec<Begun>, layers: &mut fills::Layers) -> Result<bool, Stop> {
+        let (onto, (plain, wider, from)) = match fills::first(fill, over, layers) {
             fills::First::Nothing => return Ok(true),
             fills::First::Else => return Ok(false),
             fills::First::Either { first, then, other } => {
                 let (one, two) = (self.b.and(when, first), self.b.and(when, -first));
-                return Ok(self.begun(back, then, over, width, one, out)? && self.begun(back, other, over, width, two, out)?);
+                return Ok(self.begun(back, then, over, width, one, out, layers)? && self.begun(back, other, over, width, two, out, layers)?);
             }
             fills::First::Copied { into, source, from } => {
                 let Some((plain, wider)) = fills::text_of(source).filter(|(text, _)| self.texts.iter().any(|(.., fill)| fill == text)) else { return Ok(false) };
