@@ -304,6 +304,7 @@ def unfinished_loop(root: Path, name: str) -> str | None:
 
 
 STATES = ("queued", "generate", "setup", "domain", "review", "final")   # of a live queue entry
+OUTCOMES = ("recovered", "superseded", "policy-held", "successor-planned")   # of an archived one
 
 
 @dataclass
@@ -315,7 +316,7 @@ class Owners:
     def add(self, name, label: str, *, required: bool = False) -> None:
         if isinstance(name, str) and name.strip():
             self.known.setdefault(name, label)
-        elif required or name not in (None, ""):
+        elif required or name is not None:
             self.unknown.append(f"{label} doesn't say which workspace it uses")
 
     def problems(self, name: str) -> list[str]:
@@ -365,15 +366,20 @@ def entry_owners(owners: Owners, folder: Path, entry: dict, data: dict) -> None:
             owners.add(given["workspace"], label)
             break
     if "preparation" in entry:
-        owners.add(part("preparation", None).get("workspace"), f"active early setup {name}", required=True)
-    for run in runs.values():
+        early = part("preparation", None)
+        owners.add(early.get("workspace"), f"active early setup {name}", required=True)
+        if "generation" in early and early.get("workspace") != f"early-setup-{early['generation']}":
+            owners.unknown.append(f"active early setup {name} names another one's workspace")
+    for phase, run in runs.items():
         watch, why = json_object(folder / f"single-{run}" / "watch.json")
         record = f"the run record of {label}"
         if watch is None:   # a run is entered here only once it has a record
             owners.unknown.append(f"{record} is damaged ({why})" if why else f"{record} is missing")
             continue
-        started = watch.get("queue") if isinstance(watch.get("queue"), dict) else {}
-        if "workspace" not in watch or watch.get("name", run) != run or started.get("entry", entry.get("name")) != entry.get("name"):
+        started = {} if watch.get("queue") is None else watch["queue"]   # older records don't say what they were started for
+        if ("workspace" not in watch or not isinstance(started, dict) or watch.get("name", run) != run
+                or (started.get("entry", entry.get("name")), started.get("phase", phase)) != (entry.get("name"), phase)
+                or watch.get("memberGeneration") not in (None, entry.get("generation") or 0)):
             owners.unknown.append(f"{record} is incomplete or belongs to another run")
         owners.add(watch.get("workspace"), label)   # a run in the default workspace has None there
 
@@ -407,7 +413,8 @@ def queue_owners(root: Path) -> Owners:
                 continue
             aside = entry.get("deadLetter")
             archive = aside.get("archive") if isinstance(aside, dict) else None
-            if place == "deadLetter" and archive and isinstance(archive, dict):
+            if (place == "deadLetter" and isinstance(archive, dict) and archive.get("outcome") in OUTCOMES
+                    and isinstance(archive.get("reason"), str) and archive["reason"].strip()):
                 continue
             if bool(aside) != (place == "deadLetter") or archive or not isinstance(aside, (dict, type(None))):
                 owners.unknown.append(f"one of the brief queue's {place} is set aside or archived in a way that can't be read")

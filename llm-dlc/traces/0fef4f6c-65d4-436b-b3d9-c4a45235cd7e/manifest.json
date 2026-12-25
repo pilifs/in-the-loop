@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2026-12-25T17:00:25.034Z",
-  "duration_seconds": 205419,
+  "ended": "2026-12-25T17:03:45.826Z",
+  "duration_seconds": 205620,
   "stats": {
-    "turns": 58,
-    "api_calls": 1202,
-    "tool_calls": 1648,
-    "tool_errors": 27,
+    "turns": 59,
+    "api_calls": 1209,
+    "tool_calls": 1655,
+    "tool_errors": 28,
     "compactions": 11,
     "peak_context_tokens": 567004,
     "usage": {
-      "input_tokens": 2514,
-      "output_tokens": 1877618,
-      "cache_read_input_tokens": 386342789,
-      "cache_creation_input_tokens": 6699720
+      "input_tokens": 2530,
+      "output_tokens": 1886626,
+      "cache_read_input_tokens": 388805288,
+      "cache_creation_input_tokens": 6717251
     }
   },
   "tools": {
-    "Bash": 1613,
+    "Bash": 1620,
     "TaskStop": 12,
     "ToolSearch": 8,
     "Skill": 4,
@@ -203,24 +203,24 @@
     {
       "index": 11,
       "started": "2026-12-25T15:23:13.030Z",
-      "ended": "2026-12-25T17:00:25.034Z",
-      "turns": 6,
-      "api_calls": 64,
+      "ended": "2026-12-25T17:03:45.826Z",
+      "turns": 7,
+      "api_calls": 71,
       "usage": {
-        "input_tokens": 140,
-        "output_tokens": 103641,
-        "cache_read_input_tokens": 13284696,
-        "cache_creation_input_tokens": 323163
+        "input_tokens": 156,
+        "output_tokens": 112649,
+        "cache_read_input_tokens": 15747195,
+        "cache_creation_input_tokens": 340694
       },
-      "peak_context_tokens": 344714
+      "peak_context_tokens": 362245
     }
   ],
   "log": {
-    "sha256": "f0e70deaa8178873f0c25259715e962c78ddc6c00986501998c1365ba094ca94",
-    "bytes": 13975107,
-    "lines": 12975,
+    "sha256": "74cb98edc7540dff7eea3b3f0f2f25f79ab468b240bdc1331f31997823a900d7",
+    "bytes": 14034402,
+    "lines": 13035,
     "gzip_bytes": null,
-    "cutId": "0cb6692395ec4d46040bfd24623438213ffbb70bf909dd6ae3ae1a40399bf783",
+    "cutId": "13b99bd2740043a6211131e1231beb7c37427af71b47926d074e5e5dc90fc59b",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -961,6 +961,14 @@
       "summary": "Record the checks of the workspace owner fix",
       "body": "The results page now names the two commits, the quick test run and the number of slower tests that weren't run. It also says that one comparison, of the owners in this machine's queue, read real records.\n\nOnly the page changed. The guide links were checked.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "f0e70deaa8178873f0c25259715e962c78ddc6c00986501998c1365ba094ca94"
+    },
+    {
+      "change_id": "pkyvwyrqzzusswrmlvznvpwmmtutrumr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Trust a run or archive record only if it fits its queue entry",
+      "body": "A run record with the right name could still belong to another phase or an earlier generation of the entry, and then hide the workspace that the entry really uses. An archive record without a known outcome and a reason retired an owner that the queue still counts. An early setup could name the workspace of another one. In all these cases the owner is now unknown, and every workspace is kept. The fields are those that the queue's own code compares. la-r found these cases in review.\n\nA test keeps the known states and outcomes equal to the queue's schema. Verified with quick tests on made-up records, the quick tests and replays that the series reaches, lint and the guide links. The slower tests haven't been judged on this commit.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "74cb98edc7540dff7eea3b3f0f2f25f79ab468b240bdc1331f31997823a900d7"
     }
   ],
   "logs": {
@@ -1744,6 +1752,15 @@
       "lines": 12975,
       "gzip_bytes": null,
       "cutId": "0cb6692395ec4d46040bfd24623438213ffbb70bf909dd6ae3ae1a40399bf783",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "74cb98edc7540dff7eea3b3f0f2f25f79ab468b240bdc1331f31997823a900d7": {
+      "url": null,
+      "bytes": 14034402,
+      "lines": 13035,
+      "gzip_bytes": null,
+      "cutId": "13b99bd2740043a6211131e1231beb7c37427af71b47926d074e5e5dc90fc59b",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }

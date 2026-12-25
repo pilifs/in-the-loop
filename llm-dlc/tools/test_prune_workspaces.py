@@ -330,6 +330,12 @@ class QueueOwners(MadeUpQueue):
                     self.write({"version": 1, "defaults": defaults, "entries": [entry]})
                     self.assertEqual(list(prune_workspaces.queue_owners(self.root).known), [queue_order.workspace({"defaults": defaults}, entry)])
 
+    def test_the_known_states_and_outcomes_are_those_of_the_queue(self):
+        from factory.briefs import queue_state
+        entry = queue_state.schema()["$defs"]["entry"]["properties"]
+        self.assertEqual({*prune_workspaces.STATES, "done", "removed"}, set(entry["state"]["enum"]))
+        self.assertEqual(set(prune_workspaces.OUTCOMES), set(entry["deadLetter"]["properties"]["archive"]["properties"]["outcome"]["enum"]))
+
     def test_no_owner_and_no_answer_are_told_apart(self):
         live = {"name": "live", "state": "domain", "settings": {"workspace": "lane"}, "runs": {"domain": "r"}}
         aside = {**live, "deadLetter": {"blocker": {}}}
@@ -339,7 +345,7 @@ class QueueOwners(MadeUpQueue):
             with self.subTest(data):
                 self.write(data)
                 self.assertEqual(prune_workspaces.queue_owners(self.root), prune_workspaces.Owners())
-        record = {"name": "r", "queue": {"entry": "live", "phase": "domain"}}
+        record = {"name": "r", "queue": {"entry": "live", "phase": "domain"}, "memberGeneration": 0}
         self.write({"entries": [live]}, r={**record, "workspace": None})   # a run in the default workspace
         self.assertEqual(prune_workspaces.queue_owners(self.root).problems("other"), [])
         damaged = [("", "queue can't be read (no valid JSON)"), ('{"entries": [{"name": "li', "no valid JSON"), ("[]", "no JSON object"),
@@ -357,7 +363,9 @@ class QueueOwners(MadeUpQueue):
                    ({"entries": [live, {**live, "preparation": None}]}, "the preparation of active"),
                    ({"entries": [live, {**live, "deadLetter": {"archive": {"reason": "r"}}}]}, "is set aside or archived in a way"),
                    ({"entries": [live], "deadLetter": [live]}, "is set aside or archived in a way"),
-                   ({"entries": [live], "deadLetter": [{**aside, "deadLetter": {"archive": "broken"}}]}, "is set aside or archived in a way")]
+                   *(({"entries": [live], "deadLetter": [{**aside, "deadLetter": {"archive": broken}}]}, "is set aside or archived in a way")
+                     for broken in ("broken", {"reason": "r"}, {"reason": "r", "outcome": "bad"}, {"reason": " ", "outcome": "recovered"})),
+                   ({"entries": [live, {**live, "preparation": {"workspace": "early-setup-a", "generation": "b"}}]}, "another one's workspace")]
         for data, reason in damaged:
             with self.subTest(str(data)[:90]):
                 self.write(data)
@@ -367,7 +375,10 @@ class QueueOwners(MadeUpQueue):
                     self.assertEqual(owners.problems("lane"), ["owned by active queue entry live (domain)"])   # what is known stays known
         for watch, reason in (('{"works', "is damaged (no valid JSON)"), ("[]", "no JSON object"), ({}, "is incomplete"), (record, "is incomplete"),
                               ({**record, "workspace": ["w"]}, "doesn't say which"), ({**record, "workspace": "w", "name": "s"}, "another run"),
-                              ({**record, "workspace": "w", "queue": {"entry": "another"}}, "another run")):
+                              ({**record, "workspace": ""}, "doesn't say which"), ({**record, "workspace": "w", "queue": ["live"]}, "another run"),
+                              ({**record, "workspace": "w", "queue": {"entry": "another"}}, "another run"),
+                              ({**record, "workspace": "w", "queue": {"entry": "live", "phase": "setup"}}, "another run"),
+                              ({**record, "workspace": "w", "memberGeneration": 1}, "another run")):
             with self.subTest(watch):
                 self.write({"entries": [live]}, r=watch)
                 self.assertIn(reason, prune_workspaces.queue_owners(self.root).problems("other")[0])
