@@ -165,7 +165,7 @@ def rehearse(stage: Stage, overrun: bool, say) -> None:
     (home / ".local/lib").mkdir(parents=True)
     before = tree(home)
     agents = {"INK": ("claude", "c-ink"), "JET": ("claude", "c-jet"), "AXE": ("codex", "t-axe"), "in-r": ("codex", "t-inr"), "solo": ("codex", "t-solo"), "ax-r": ("agy", "g-axr")}
-    known = {name: start.digest(*who) for name, who in agents.items()}
+    known = {name: {"digest": start.digest(*who), "role": "worker"} for name, who in agents.items()}
     ink = Client(stage, "claude", ["c-ink"], window="INK")
     jet = Client(stage, "claude", ["c-jet"], window="JET")
     shared = Client(stage, "codex", ["t-axe", "t-inr"], "app-server", window="service")
@@ -190,6 +190,13 @@ def rehearse(stage: Stage, overrun: bool, say) -> None:
     bounded(solo.look("t-solo"))
     bounded(agy.look("g-axr"))
     say("Codex on its own and Antigravity get it too")
+    if shutil.which("bwrap"):
+        ran = agy.run("g-axr", "bwrap", "--bind", "/", "/", "--dev", "/dev", "--proc", "/proc", "--unshare-pid", "python3", "-c", PRINT)
+        free({**json.loads(ran["out"]), "err": ran["err"]}, agy, warned=True)
+        seen = python_limit.look(switch, time.time_ns(), known.get)
+        assert "it runs in a sandbox" in ran["err"] and "ax-r  NOT CONFIRMED" in "\n".join(python_limit.report(seen, time.time_ns())), (ran, seen)
+        bounded(agy.look("g-axr"))
+        say("in a sandbox a script runs without a limit. It says so, and the report counts it")
 
     script = home / "a script.py"
     script.write_text(LOOK + "import subprocess\nassert sys.argv[1:] == ['two words', '$HOME', '*', ''] and sys.stdin.read() == 'given' and os.getcwd() == " + repr(str(home)) +
@@ -233,8 +240,8 @@ def rehearse(stage: Stage, overrun: bool, say) -> None:
     say("a borrowed mark, or a conversation that the service doesn't hold, is never moved, and says so")
     ink.ask(show=["c-new"])
     free(ink.look("c-new"), ink)
-    seen = python_limit.look(switch, time.time(), {**known, "INK": start.digest("claude", "c-new")}.get)
-    assert "INK  NOT PROTECTED: it has another conversation now" in "\n".join(python_limit.report(seen, time.time())), seen
+    seen = python_limit.look(switch, time.time_ns(), {**known, "INK": {"digest": start.digest("claude", "c-new"), "role": "worker"}}.get)
+    assert "INK  NOT PROTECTED: it has another conversation now" in "\n".join(python_limit.report(seen, time.time_ns())), seen
     ink.ask(show=["c-ink"])
     say("after a cleared conversation the scripts run without a limit, and the report says NOT PROTECTED")
     stage.tmux("rename-window", "-t", "INK", "old")
@@ -259,7 +266,7 @@ def rehearse(stage: Stage, overrun: bool, say) -> None:
         ran = ink.run("c-ink", "python3", "-c", once, stdin="given\n", env={"DBUS_SESSION_BUS_ADDRESS": f"unix:path={home}/deaf"})
         spent = time.monotonic() - began
     assert (ran["code"], ran["out"], mark.read_text()) == (37, "given\n", "xx") and "runs without one" in ran["err"] and spent < 6, (ran, spent)
-    row = next(r for r in python_limit.look(switch, time.time(), known.get)["agents"] if r["name"] == "INK")
+    row = next(r for r in python_limit.look(switch, time.time_ns(), known.get)["agents"] if r["name"] == "INK")
     assert row["last"] == "without" and row["notConfirmed"][start.WHY[start.NO_SCOPE]] == row["notConfirmed"][start.WHY[start.TOO_SLOW]] == 1, row
     bounded(ink.look("c-ink"))
     say(f"without systemd, and with one that never answers ({spent:.1f} s), the script runs once with its input and exit code 37. The warning is in its output and in the tmux window")
@@ -283,10 +290,10 @@ def rehearse(stage: Stage, overrun: bool, say) -> None:
         wait(lambda: unit in (python_limit.stopped(time.time() - 60) or ()))
         say(f"48 MiB under a limit of 32 MiB: only that script is stopped ({unit}). Its agent, all windows, a second script and the next command go on, and the report counts it")
 
-    seen = python_limit.look(switch, time.time(), known.get)
+    seen = python_limit.look(switch, time.time_ns(), known.get)
     assert (seen["installed"], seen["loads"]) == ("yes", True) and [r["name"] for r in seen["agents"]] == ["AXE", "INK", "ax-r", "solo"], seen
-    assert {r["name"]: python_limit.state(r, seen) for r in seen["agents"]} == dict.fromkeys(("AXE", "INK", "ax-r", "solo"), "protected") and all(r["client"] for r in seen["agents"])
-    print("\n".join("      | " + line for line in python_limit.report(seen, time.time())))
+    assert {r["name"]: python_limit.state(r, seen) for r in seen["agents"]} == dict.fromkeys(("AXE", "INK", "ax-r", "solo"), "works: its last script got the limit")
+    print("\n".join("      | " + line for line in python_limit.report(seen, time.time_ns())))
     say("the report")
 
     pairs = 15
@@ -309,7 +316,7 @@ def rehearse(stage: Stage, overrun: bool, say) -> None:
     (home / "aside").rename(switch.line)
     say(f"each Python that a protected script starts: {plain:.1f} ms without, {within:.1f} ms with (mean of 40)")
 
-    assert switch.off("INK")
+    assert switch.off("INK") == (True, [])
     free(ink.look("c-ink"), ink)
     bounded(shared.look("t-axe"))
     bounded(agy.look("g-axr"))

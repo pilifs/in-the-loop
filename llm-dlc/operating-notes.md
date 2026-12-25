@@ -1537,7 +1537,7 @@ session, watcher or agent. Verification jobs go first, and the agents then decid
   scripts really got it. A script that needs more is stopped with all it started, and its exit code is 137. If you read
   `memory limit not confirmed`, the script runs without one, once and unchanged. Start anything that may not end with the
   `systemd-run` line for probes, which always counts. The limit misses `python3 -I`, `-s` and `-S`, virtual environments,
-  other Python versions and programs that aren't Python. Jobs, probes and managed runs keep their own limits.
+  other Python versions, sandboxes and programs that aren't Python. Jobs, probes and managed runs keep their own limits.
 - **Regrouping.** A job the runner stopped for the machine's memory is `cancelled` and runs again when there is
   room. A second time, it is `out-of-memory` with `memoryStop`, as is a job the kernel killed under its own limit
   (`limitOoms` 0; `attention` says so). Neither is a verdict, nor a reason to give the job more memory: run fewer

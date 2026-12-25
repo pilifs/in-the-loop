@@ -9,6 +9,7 @@ from pathlib import Path
 import subprocess
 import sys
 import tempfile
+import time
 from types import SimpleNamespace
 import unittest
 from unittest import mock
@@ -67,18 +68,49 @@ class Files(unittest.TestCase):
         self.assertEqual({n: d for n, (d, _) in switch.agents().items()}, {"INK": INK, "AXE": AXE})
         self.assertEqual(switch.installed(), "yes")
         switch.on("INK", JET)  # its conversation has changed
-        self.assertTrue(switch.off("AXE"))
+        self.assertEqual(switch.off("AXE"), (True, []))
         self.assertEqual((switch.agents()["INK"][0], switch.installed()), (JET, "yes"))
-        self.assertFalse(switch.off("AXE"))
+        self.assertEqual(switch.off("AXE"), (False, []))
         self.assertEqual(switch.installed(), "yes")
-        switch.module.write_text("# an older version\n")
+        switch.copy("# an older version\n")
         self.assertEqual(switch.installed(), "older")
-        self.assertTrue(switch.off("INK"))
+        self.assertEqual(switch.off("INK"), (True, []))
         self.assertEqual((self.files(switch), switch.installed()), (before, "no"))
+
+    def test_a_file_that_is_not_ours_or_was_changed_is_never_replaced_or_removed(self):
+        for foreign in ("line", "module"):
+            switch = self.home()
+            switch.site.mkdir(parents=True)
+            getattr(switch, foreign).write_text("# theirs\n")
+            before = self.files(switch)
+            self.assertEqual(switch.off("unused"), (False, []))
+            self.assertFalse(switch.folder.exists(), "off without an earlier on leaves no trace")
+            with self.assertRaisesRegex(Problem, "not from this command"):
+                switch.on("INK", INK)
+            self.assertEqual((switch.off("INK"), self.files(switch)), ((False, []), before))
+        switch = self.home()
+        switch.on("INK", INK)
+        switch.line.write_text(limit.LINE + "# and theirs\n")
+        self.assertEqual(switch.installed(), "no")
+        self.assertEqual(switch.off("INK"), (True, [str(switch.line)]))
+        self.assertEqual((switch.line.exists(), switch.module.exists(), switch.agents()), (True, False, {}))
+        for way in ("a link to the folder", "a link to the file"):
+            switch, elsewhere = self.home(), self.home().home
+            if way == "a link to the folder":
+                switch.site.parent.mkdir(parents=True)
+                switch.site.symlink_to(elsewhere)
+            else:
+                switch.site.mkdir(parents=True)
+                (elsewhere / "x").write_text(limit.LINE)
+                switch.line.symlink_to(elsewhere / "x")
+            kept = {p.name: p.read_text() for p in elsewhere.iterdir()}
+            with self.assertRaises(Problem, msg=way):
+                switch.on("INK", INK)
+            self.assertEqual({p.name: p.read_text() for p in elsewhere.iterdir()}, kept, way)
 
     def test_after_a_crash_at_any_step_nothing_breaks_and_off_leaves_no_file(self):
         for crashing, first in (("on", lambda s: None), ("off", lambda s: s.on("INK", INK))):
-            for steps in range(60):
+            for steps in range(80):
                 switch = self.home()
                 before = self.files(switch)
                 first(switch)
@@ -115,7 +147,7 @@ class Files(unittest.TestCase):
 class Whose(unittest.TestCase):
     """Whether a script is a listed agent's own, on made-up processes."""
 
-    def ask(self, *above, mark=None, near=(), call=("python3", "x.py"), listed=(INK, AXE)):
+    def ask(self, *above, mark=None, near=(), call=("/x/x.py",), listed=(INK, AXE)):
         """ABOVE: the processes over the script (100), nearest first: name, the marks it was started with, what it has open, its scope."""
         def row(name, marks, held=(), scope=WINDOW):
             return name, marks, held, scope
@@ -123,7 +155,8 @@ class Whose(unittest.TestCase):
         parents = {pid: pid + 1 if pid + 1 in rows and pid < 200 else 1 for pid in rows}
         with (mock.patch.object(start, "stat", lambda pid: (parents[int(pid)], "0")), mock.patch.object(start, "name_of", lambda pid: rows[int(pid)][0]),
               mock.patch.object(start, "group", lambda pid: rows[int(pid)][3] if int(pid) in rows else "/init.scope"),
-              mock.patch.object(start, "words", lambda pid, what: list(call) if int(pid) == 100 else rows[int(pid)][1].get("call", ["client"])),
+              mock.patch.object(start, "program", lambda pid: list(call)),
+              mock.patch.object(start, "words", lambda pid, what: rows[int(pid)][1].get("call", ["client"])),
               mock.patch.object(start, "environment_of", lambda pid: rows[int(pid)][1]), mock.patch.object(start, "listed", lambda: dict.fromkeys(listed, "")),
               mock.patch.object(start, "conversations", lambda client, pid: rows[int(pid)][2]),
               mock.patch.object(start, "read", lambda *path: "\n".join(map(str, rows)))):
@@ -131,11 +164,13 @@ class Whose(unittest.TestCase):
 
     def test_the_nearest_client_decides_by_what_it_has_open(self):
         ink, axe = {"CLAUDE_CODE_SESSION_ID": "c-ink", "CLAUDE_PID": "102"}, {"CODEX_SESSION_ID": "t-axe", "CODEX_THREAD_ID": "t-axe-helper"}
-        shell, claude, codex = ("bash", ink), ("claude", {}, {"c-ink"}), ("codex", {"call": ["codex", "app-server"]}, {"t-axe", "t-inr"})
+        shell, claude, codex = ("bash", ink), ("claude", {}, {"c-ink"}), ("codex", {"call": ["codex", "app-server"]}, {"t-axe", "t-axe-helper", "t-inr"})
         own, not_its, unproven = start.LIMITED, start.NOT_ITS_OWN, start.UNPROVEN
         for expected, why, above, more in (
                 (own, "a command of Claude", (shell, claude), {"mark": ink}),
-                (own, "a command on the shared Codex service, also of a helper of that conversation", (("bash", axe), codex), {"mark": axe}),
+                (own, "a command of a helper conversation on the shared Codex service, which holds both", (("bash", axe), codex), {"mark": axe}),
+                (unproven, "a helper's command that says it is the conversation itself", (("bash", axe), codex), {"mark": {**axe, "CODEX_THREAD_ID": "t-axe"}}),
+                (unproven, "the service doesn't hold the helper", (("bash", axe), ("codex", {}, {"t-axe"})), {"mark": axe}),
                 (own, "the client started it without a shell", (claude,), {"mark": ink}),
                 (unproven, "the conversation was cleared since", (shell, ("claude", {}, {"c-new"})), {"mark": ink}),
                 (unproven, "the service doesn't hold it", (("bash", axe), ("codex", {}, {"t-inr"})), {"mark": axe}),
@@ -143,14 +178,46 @@ class Whose(unittest.TestCase):
                 (not_its, "another agent that this one started", (("bash", {"CODEX_THREAD_ID": "t-new"}), ("codex", {}, {"t-new"}), shell, claude),
                  {"mark": {**ink, "CODEX_THREAD_ID": "t-new"}}),
                 (not_its, "a tool server that Claude keeps", (("npm", {"CLAUDE_CODE_SESSION_ID": "c-ink"}), claude), {"mark": {"CLAUDE_CODE_SESSION_ID": "c-ink"}}),
-                (not_its, "the job runner", (shell, claude), {"mark": ink, "call": ("python3", "/x/jobs/pipeline.py", "run", "--watch")}),
-                (own, "another command of the job tool", (shell, claude), {"mark": ink, "call": ("python3", "jobs/pipeline.py", "status")}),
+                (not_its, "the job runner", (shell, claude), {"mark": ink, "call": ("/x/jobs/pipeline.py", "run", "--watch")}),
+                (not_its, "the commit writer", (shell, claude), {"mark": ink, "call": ("/x/llm-dlc/tools/sync.py", "writer", "serve", "maintenance")}),
+                (not_its, "what looks after managed runs", (shell, claude), {"mark": ink, "call": ("/x/llm-dlc/tools/single_run.py", "wait")}),
+                (not_its, "started by a service", (shell, claude), {"mark": {**ink, start.SERVICE: "keeper"}}),
+                (own, "another command of the job tool", (shell, claude), {"mark": ink, "call": ("/x/jobs/pipeline.py", "status", "run")}),
+                (own, "a script that only names the runner", (shell, claude), {"mark": ink, "call": ("/x/x.py", "/x/jobs/pipeline.py", "run")}),
                 (own, "its shell has ended", (), {"mark": ink, "near": (claude,)}),
                 (unproven, "its shell has ended, on the shared service", (), {"mark": axe, "near": (codex,)}),
                 (unproven, "its shell has ended, and two clients share the window", (), {"mark": ink, "near": (claude, ("codex", {}, {"t"}))}),
                 (unproven, "nobody above it and nobody near", (), {"mark": ink})):
             with self.subTest(why):
                 self.assertEqual(self.ask(*above, **more), expected)
+
+    def test_a_client_itself_is_never_moved(self):
+        for client in start.MARKS:
+            with mock.patch.object(start, "name_of", lambda pid: client):
+                self.assertEqual(start.verdict(100, {}), start.NOT_ITS_OWN)
+
+    def test_a_helper_moves_nothing_if_its_script_has_ended(self):
+        parent, began = os.getppid(), start.stat(os.getppid())[1]
+        with (mock.patch("signal.alarm"), mock.patch("signal.signal"), mock.patch("signal.pthread_sigmask"), mock.patch.object(start, "scope") as scope,
+              mock.patch.object(start, "verdict", return_value=start.LIMITED) as verdict, mock.patch.object(start, "group", lambda pid: "/x")):
+            for pid, ticks in ((os.getpid(), began), (parent, "1"), (2 ** 22 + 1, "1")):  # its parent now is another process, or a new one of that number
+                self.assertEqual(start.attach(pid, ticks), start.UNPROVEN)
+            self.assertEqual((verdict.call_count, scope.call_count), (0, 0))
+            scope.side_effect = OSError("no systemd")
+            self.assertEqual((start.attach(parent, began), scope.call_count), (start.NO_SCOPE, 1))
+
+    def test_the_program_is_found_behind_pythons_own_options_and_from_any_folder(self):
+        with tempfile.TemporaryDirectory() as folder:
+            file = Path(folder).resolve() / "jobs/pipeline.py"
+            file.parent.mkdir()
+            file.touch()
+            (file.parent / "link.py").symlink_to(file)
+            near = os.path.relpath(file)
+            for call, found in (([str(file), "run"], [str(file), "run"]), (["-B", "-W", "ignore", "-Xdev", "-u", near, "run"], [str(file), "run"]),
+                                (["-Werror", str(file.parent / "link.py"), "run"], [str(file), "run"]), (["-c", "x", str(file), "run"], []),
+                                (["-Bc", "x"], []), (["-m", "factory", "now"], []), (["-", "run"], []), ([], [])):
+                with mock.patch.object(start, "words", lambda pid, what: ["python3", *call]):
+                    self.assertEqual(start.program(os.getpid()), found, call)
 
     def test_the_digest_is_the_one_in_the_journal(self):
         for client in start.MARKS:
@@ -168,9 +235,11 @@ class Whose(unittest.TestCase):
 class Start(unittest.TestCase):
     """The step before the script. Whatever happens in it, it returns, and the script runs."""
 
-    def go(self, helper, *, limited=False, group=WINDOW, environment=None):
-        with (tempfile.TemporaryDirectory() as folder, mock.patch.object(start, "FOLDER", folder), mock.patch.object(start, "group", lambda pid="self": group),
-              mock.patch.object(start, "limited", lambda: limited), mock.patch.object(start, "spawn", mock.Mock(side_effect=helper)) as spawn,
+    def go(self, helper, *, limited=False, group=WINDOW, environment=None, first="systemd"):
+        real = start.read
+        with (mock.patch.object(start, "read", lambda *path: first if path == ("/proc/1/comm",) else real(*path)),
+              tempfile.TemporaryDirectory() as folder, mock.patch.object(start, "FOLDER", folder), mock.patch.object(start, "group", lambda pid="self": group),
+              mock.patch.object(start, "limited", mock.Mock(side_effect=limited if isinstance(limited, Exception) else None, return_value=limited)), mock.patch.object(start, "spawn", mock.Mock(side_effect=helper)) as spawn,
               mock.patch.object(start, "warn") as warn, mock.patch.dict(os.environ, environment or {"CLAUDE_CODE_SESSION_ID": "c-ink"}, clear=True)):
             Path(folder, "agents").write_text(f"{INK} INK 5\n")
             start.start()
@@ -182,6 +251,11 @@ class Start(unittest.TestCase):
                              ([start.LIMITED], start.WRONG_SCOPE)):
             with self.subTest(code):
                 self.assertEqual(self.go(helper), (1, [(start.WHY.get(code, "the helper failed"), "INK")], INK, [INK, str(code)]))
+        self.assertEqual(self.go([], first="bwrap"), (0, [(start.WHY[start.SANDBOX], "INK")], INK, [INK, str(start.SANDBOX)]))
+        lost = self.go([start.LIMITED], limited=OSError("its limits can't be read"))
+        self.assertEqual(lost, (1, [(start.WHY[start.WRONG_SCOPE], "INK")], INK, [INK, str(start.WRONG_SCOPE)]))
+        with mock.patch.object(start, "OUT_OF_MEMORY", "none"):  # the limit counts, and that it isn't in the kill order is kept
+            self.assertEqual(self.go([None], limited=True), (1, [], None, [INK, str(start.NO_ORDER)]))
         self.assertEqual(self.go([start.NOT_ITS_OWN]), (1, [], INK, [INK, str(start.NOT_ITS_OWN)]))
         self.assertEqual(self.go([], environment={"CLAUDE_CODE_SESSION_ID": "c-ink", start.DECIDED: INK})[:2], (0, []))
 
@@ -191,39 +265,48 @@ class Start(unittest.TestCase):
 
 
 class Report(unittest.TestCase):
-    def test_protected_needs_a_script_that_got_its_limit_since_the_switch(self):
+    def test_works_needs_a_script_of_the_running_client_that_got_its_limit_since_the_switch(self):
+        second, unit = limit.SECOND, start.UNIT + "0" * 24 + ".scope"
         with tempfile.TemporaryDirectory() as home:
-            switch = limit.Switch(Path(home).resolve())
-            with mock.patch.object(limit.time, "time", lambda: 1000):
+            switch = limit.Switch(Path(home))
+            with mock.patch.object(limit.time, "time_ns", lambda: 1000 * second):
                 switch.on("INK", INK)
-            unit = start.UNIT + "0" * 24 + ".scope"
 
-            def say(*codes, now=INK, loads=True, at=1100):
+            def say(*codes, now=INK, loads=True, at=1100 * second, client=1050, role="worker", without=0):
                 (switch.folder / "starts").write_text("".join(f"{at} {INK} {code} {unit} 60\n" for code in codes))
-                with (mock.patch.object(limit, "clients", lambda home: {}), mock.patch.object(limit, "scopes", lambda: {unit: 3 << 30}),
+                with (mock.patch.object(limit, "clients", lambda home: {INK: ("claude", 7)} if client else {}), mock.patch.object(limit, "began", lambda pid: client * second),
+                      mock.patch.object(limit, "scopes", lambda: {unit: 3 << 30}), mock.patch.object(limit, "without", lambda *who: without),
                       mock.patch.object(limit, "stopped", lambda since: {unit}), mock.patch.object(limit, "loads", lambda home: loads)):
-                    return limit.report(limit.look(switch, 1200, {"INK": now}.get), 1200)
-            self.assertEqual(say(0, 0)[1:4], ["INK  protected  (not running now)", "    since 3 min: 2 with the limit, the last 1 min ago; stopped at the limit: 1",
+                    return limit.report(limit.look(switch, 1200 * second, lambda name: {"digest": now, "role": role}), 1200 * second)
+            self.assertEqual(say(0, 0)[1:4], ["INK  works: its last script got the limit", "    since 3 min: 2 with the limit, the last 1 min ago; stopped at the limit: 1",
                                               "    now: 1 with the limit, the largest 3.0 GiB; 0 Python programs without"])
-            for lines, word in ((say(0, at=900), "not proven yet"), (say(0, 5), "NOT CONFIRMED"), (say(0, None), "NOT CONFIRMED"), (say(0, now=JET), "NOT PROTECTED"),
-                                (say(0, loads=False), "NOT PROTECTED"), (say(0, 3), "INK  protected")):
+            for lines, word in ((say(0, at=900 * second), "not proven yet"), (say(0, at=1000 * second), "not proven yet"), (say(0, client=1150), "not proven yet"),
+                                (say(0, client=0), "isn't running now"), (say(0, 5), "NOT CONFIRMED"), (say(0, None), "NOT CONFIRMED"), (say(0, now=JET), "NOT PROTECTED"),
+                                (say(0, now=None), "NOT PROTECTED"), (say(0, loads=False), "NOT PROTECTED"), (say(0, role="watcher"), "NOT RIGHT"),
+                                (say(0, without=2), "works, but 2 of its Python programs run without"), (say(0, 3), "works: "), (say(7, role=None), "works: ")):
                 self.assertIn(word, lines[1])
+            self.assertIn("1 with the limit but not their place in the kill order", say(7)[2])
             switch.off("INK")
             self.assertEqual(limit.report({"agents": [], "installed": "no"}, 0), ["The memory limit is off for every agent."])
 
+    def test_when_a_process_started(self):
+        self.assertLess(abs(time.time_ns() - limit.began(os.getpid())), 3600 * limit.SECOND)
+
 
 class Command(unittest.TestCase):
-    def test_only_a_person_switches_and_only_a_known_agent_that_is_no_watcher(self):
-        values = {"pairs/owner/INK": "pairs/session/" + INK, "pairs/active/INK": "a", "pairs/owner/wat": "pairs/session/" + JET, "pairs/active/wat": "b"}
-        work = SimpleNamespace(value=lambda name: (values.get(name), 1),
-                               show=lambda row: {"event": {"kind": "PairAssigned", "data": {"role": {"a": "worker", "b": "watcher"}[row]}}})
+    def test_only_a_person_switches_and_only_an_agent_with_an_open_round_that_is_no_watcher(self):
+        session = {name: "pairs/session/" + digest for name, digest in (("INK", INK), ("wat", JET), ("closed", AXE), ("moved", "f" * 64))}
+        values = {**{"pairs/owner/" + name: key for name, key in session.items()}, **{key: name for name, key in session.items()},
+                  "pairs/active/INK": "worker", "pairs/active/wat": "watcher", "pairs/active/moved": "worker", session["moved"]: "somebody else"}
+        work = SimpleNamespace(value=lambda name: (values.get(name), 1), show=lambda row: {"event": {"kind": "PairAssigned", "data": {"role": row}}})
+        self.assertEqual(limit.identity(work, "closed"), {"digest": AXE, "role": None})
         with tempfile.TemporaryDirectory() as home:
-            switch = limit.Switch(Path(home).resolve())
+            switch = limit.Switch(Path(home))
             with mock.patch.object(limit.person, "at_terminal", lambda: False), self.assertRaisesRegex(Problem, "only a person"):
                 limit.main(["on", "INK"], switch, work)
             with (mock.patch.object(limit.person, "at_terminal", lambda: True), mock.patch.object(limit.person, "actor", lambda: {"kind": "person", "known": "terminal"}),
                   mock.patch.object(limit.subprocess, "run"), mock.patch.object(limit, "clients", lambda home: {}), mock.patch.object(limit, "loads") as loads):
-                for name, why in (("wat", "job queue"), ("nobody", "knows no agent")):
+                for name, why in (("wat", "job queue"), ("nobody", "no open round"), ("closed", "no open round"), ("moved", "no open round")):
                     with self.assertRaisesRegex(Problem, why):
                         limit.main(["on", name], switch, work)
                 loads.return_value = False

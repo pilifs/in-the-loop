@@ -20,10 +20,12 @@ LEDGER_SIZE = 1 << 20
 
 # How each client names its conversation to the commands it runs, as in factory/base/person.py.
 MARKS = {"claude": ("CLAUDE_CODE_SESSION_ID",), "codex": ("CODEX_SESSION_ID", "CODEX_THREAD_ID"), "agy": ("ANTIGRAVITY_CONVERSATION_ID",)}
-LIMITED, NOT_ITS_OWN, UNPROVEN, NO_SCOPE, WRONG_SCOPE, TOO_SLOW = 0, 3, 4, 5, 6, -14  # the last is the alarm of `attach`
+LIMITED, NOT_ITS_OWN, UNPROVEN, NO_SCOPE, WRONG_SCOPE, NO_ORDER, SANDBOX, TOO_SLOW = 0, 3, 4, 5, 6, 7, 8, -14  # the last is the alarm of `attach`
 WHY = {UNPROVEN: "the agent's conversation could not be confirmed", NO_SCOPE: "systemd made no scope for it", WRONG_SCOPE: "the scope has other limits",
-       TOO_SLOW: "systemd did not answer in time"}
-RUNNER = ("jobs/pipeline.py", "run")  # The job runner is no experiment. Its jobs have limits of their own.
+       SANDBOX: "it runs in a sandbox", TOO_SLOW: "systemd did not answer in time"}
+# What runs jobs, landings and managed runs is no experiment, and what it starts has limits of its own. By file and first words.
+MANAGED = (("jobs/pipeline.py", "run"), ("verification/pipeline.py", "run"), ("llm-dlc/tools/sync.py", "writer", "serve"), ("llm-dlc/tools/single_run.py",))
+SERVICE = "ITL_WRITER_SERVICE"  # factory/base/person.py sets it for a service and all it starts
 
 
 def digest(client, conversation):
@@ -58,7 +60,7 @@ def limited():
     """Whether this process is in a scope of ours, with exactly the limits it should have."""
     own = group()
     wanted = {"memory.max": str(LIMIT), "memory.swap.max": "0", "memory.high": "max", "memory.oom.group": "1"}
-    return os.path.basename(own).startswith(UNIT) and all(read("/sys/fs/cgroup" + own, name).strip() == value for name, value in wanted.items())
+    return own.split("/")[-2] == "app.slice" and os.path.basename(own).startswith(UNIT) and all(read("/sys/fs/cgroup" + own, name).strip() == value for name, value in wanted.items())
 
 
 # In the script's own interpreter, before the script.
@@ -80,22 +82,26 @@ def start():
 
     began, code, unit = time.monotonic(), None, "-"
     try:
-        code = spawn(["/usr/bin/python3", "-ISB", "-c", f"import sys; sys.path.insert(0, {SITE!r}); import {__name__} as m; sys.exit(m.attach())"])
+        me = f"{os.getpid()}, {stat('self')[1]!r}"
+        helper = f"import sys; sys.path.insert(0, {SITE!r}); import {__name__} as m; sys.exit(m.attach({me}))"
+        # A sandbox of its own, as Antigravity can use, hides the client above and has no way to systemd.
+        code = SANDBOX if read("/proc/1/comm").strip() != "systemd" else spawn(["/usr/bin/python3", "-ISB", "-c", helper])
+        if code == LIMITED:
+            code = WRONG_SCOPE  # until this process has seen it for itself
         if limited():
-            code, unit = LIMITED, os.path.basename(group())
+            code, unit = NO_ORDER, os.path.basename(group())
             if int(read("/proc/self/oom_score_adj")) < OUT_OF_MEMORY:
                 with open("/proc/self/oom_score_adj", "w") as file:
                     file.write(str(OUT_OF_MEMORY))
-        elif code == LIMITED:
-            code = WRONG_SCOPE
+            code = LIMITED
     except Exception:
         pass
-    if code != LIMITED:
+    if code not in (LIMITED, NO_ORDER):
         os.environ[DECIDED] = mine
         if code != NOT_ITS_OWN:
             warn(WHY.get(code, "the helper failed"), agents[mine])
     try:
-        note(f"{int(time.time())} {mine} {code} {unit} {round((time.monotonic() - began) * 1000)}\n")
+        note(f"{time.time_ns()} {mine} {code} {unit} {round((time.monotonic() - began) * 1000)}\n")
     except Exception:
         pass  # Counting comes after protecting, and before nothing.
 
@@ -178,10 +184,32 @@ def conversations(client, pid, home=HOME):
     return found
 
 
+def program(pid):
+    """The file that this Python runs, by its real path, and what follows it. Empty for a module, `-c` and standard input."""
+    call = words(pid, "cmdline")[1:]
+    while call and call[0].startswith("-"):
+        option = call.pop(0)
+        if option in ("-W", "-X", "--check-hash-based-pycs"):
+            del call[:1]
+        elif option == "-" or option[1] not in "-WX" and {"c", "m"} & set(option):
+            return []
+    return call and [os.path.realpath(os.path.join(f"/proc/{pid}/cwd", call[0])), *call[1:]]
+
+
+def managed(pid, environment):
+    call = program(pid)
+    return bool(environment.get(SERVICE)) or any(call and call[0].endswith("/" + file) and call[1:1 + len(first)] == list(first) for file, *first in MANAGED)
+
+
+def confirmed(client, pid, environment):
+    """Whether this process of the client has every conversation open that the marks name. A helper of Codex has two."""
+    named = {environment[name] for name in MARKS[client] if environment.get(name)}
+    return bool(named) and named <= conversations(client, pid)
+
+
 def verdict(pid, environment):
     """Whether a listed agent started this process in its own scope. The nearest client above the process decides."""
-    call = words(pid, "cmdline")
-    if any(a.endswith(RUNNER[0]) and b == RUNNER[1] for a, b in zip(call, call[1:])):
+    if name_of(pid) in MARKS or managed(pid, environment):
         return NOT_ITS_OWN
     agents, own = listed(), group(pid)
     top, up = pid, stat(pid)[0]
@@ -195,13 +223,14 @@ def verdict(pid, environment):
             given = environment_of(top)
             if client == "claude" and "CLAUDE_PID" not in given:
                 return NOT_ITS_OWN  # a tool server that Claude keeps, no command of the agent
-            return LIMITED if said(client, given) == word and word in conversations(client, up) else UNPROVEN
+            same = all(given.get(name) == environment.get(name) for name in MARKS[client])
+            return LIMITED if same and confirmed(client, up, environment) else UNPROVEN
         top, up = up, stat(up)[0]
     # What started the script has already ended, as with `script &`. The scope still says whose it is, unless clients share it.
     marks = {client: word for client in MARKS if (word := said(client, environment))}
     near = [(name_of(p), p) for p in read("/sys/fs/cgroup" + own, "cgroup.procs").split()]
     holders = [(client, p) for client, p in near if client in MARKS]
-    alone = [p for client, p in holders if client in marks and digest(client, marks[client]) in agents and marks[client] in conversations(client, p)]
+    alone = [p for client, p in holders if client in marks and digest(client, marks[client]) in agents and confirmed(client, p, environment)]
     return LIMITED if len(marks) == len(holders) == len(alone) == 1 and "app-server" not in words(alone[0], "cmdline") else UNPROVEN
 
 
@@ -221,18 +250,21 @@ def scope(pinned, unit):
                                dbus_interface="org.freedesktop.systemd1.Manager", timeout=2)
 
 
-def attach():
+def attach(pid, began):
+    """In the helper: move the interpreter that waits for it. PID and BEGAN say which one that is. If it has ended, the helper has
+    another parent now, which could be the agent itself, and nothing may be moved."""
     import signal
     import time
 
     signal.signal(signal.SIGALRM, signal.SIG_DFL)
     signal.pthread_sigmask(signal.SIG_SETMASK, [])
     signal.alarm(3)  # The script waits for this process, so it has to end.
-    pid = os.getppid()
-    pinned = os.pidfd_open(pid)
-    if os.getppid() != pid:
-        return UNPROVEN
     try:
+        if os.getppid() != pid:
+            return UNPROVEN
+        pinned = os.pidfd_open(pid)
+        if os.getppid() != pid or stat(pid)[1] != began:
+            return UNPROVEN
         found = verdict(pid, os.environ)
     except Exception:
         return UNPROVEN

@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:55:45.394Z",
-  "ended": "2026-12-25T19:41:29.967Z",
-  "duration_seconds": 215145,
+  "ended": "2026-12-25T19:50:31.873Z",
+  "duration_seconds": 215686,
   "stats": {
     "turns": 66,
-    "api_calls": 1367,
-    "tool_calls": 1915,
-    "tool_errors": 22,
+    "api_calls": 1378,
+    "tool_calls": 1930,
+    "tool_errors": 23,
     "compactions": 14,
     "peak_context_tokens": 566512,
     "usage": {
-      "input_tokens": 2878,
-      "output_tokens": 2460927,
-      "cache_read_input_tokens": 457788007,
-      "cache_creation_input_tokens": 7817936
+      "input_tokens": 2900,
+      "output_tokens": 2503123,
+      "cache_read_input_tokens": 463414840,
+      "cache_creation_input_tokens": 7870732
     }
   },
   "tools": {
-    "Bash": 1840,
+    "Bash": 1855,
     "SendMessage": 17,
     "Agent": 14,
     "Write": 13,
@@ -254,24 +254,24 @@
     {
       "index": 14,
       "started": "2026-12-25T18:40:31.079Z",
-      "ended": "2026-12-25T19:41:29.967Z",
+      "ended": "2026-12-25T19:50:31.873Z",
       "turns": 5,
-      "api_calls": 71,
+      "api_calls": 82,
       "usage": {
-        "input_tokens": 146,
-        "output_tokens": 161679,
-        "cache_read_input_tokens": 21103894,
-        "cache_creation_input_tokens": 462988
+        "input_tokens": 168,
+        "output_tokens": 203875,
+        "cache_read_input_tokens": 26730727,
+        "cache_creation_input_tokens": 515784
       },
-      "peak_context_tokens": 484539
+      "peak_context_tokens": 537335
     }
   ],
   "log": {
-    "sha256": "1134d0ca9b29c95520aff32708384fb12326ec9428f03b918e5137b25d0a58b5",
-    "bytes": 18275259,
-    "lines": 15085,
+    "sha256": "5bf566868a26a0fc69acf049ec12b63f59b20b2a3eb9d277237fbcc72744f39a",
+    "bytes": 18420545,
+    "lines": 15200,
     "gzip_bytes": null,
-    "cutId": "4ea015c6994fa16e3bc11849370023fca80e23dbada5770343748a7a32b9deaf",
+    "cutId": "3b7c150973fe6d838665214b5866c4e2950cc2556c83db3374f81243b184d1ec",
     "generation": 1,
     "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420"
   },
@@ -1723,6 +1723,14 @@
       "summary": "Build a memory limit for the scripts that agents start themselves",
       "body": "On 24 December a script of one agent took 84 GB and its whole window went with it (VF-152). Now each Python script that a listed agent starts can move into a systemd scope of its own before it begins: 16 GiB for the script and all it starts, no swap. The agent, its window, the shared Codex service and jobs are never moved, and the agent changes none of its commands. If the limit can't be set, the script runs once, unchanged, with a warning.\n\nIt is off. The user switches it on for one agent with python3 -m factory.services.python_limit on NAME, takes it back with off NAME, and python3 factory memory-limit says which scripts really got it. This replaces the two versions made for AXE. The journal of factory pairs says which conversation an agent has, and each start is checked against what the client itself has open, so a moved window or a restarted client needs nothing.\n\nrehearse_python_limit.py tries it with stand-ins for Claude, Codex on the shared service and on its own, and Antigravity, in a home folder and tmux server of its own. 48 MiB under a limit of 32 MiB stopped that script alone. The check also accepted real commands of enrolled agents, which were only read. A protected start takes about 60 ms longer. The quick tests pass. Slower tests have not run. No real client has had the limit yet.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "1134d0ca9b29c95520aff32708384fb12326ec9428f03b918e5137b25d0a58b5"
+    },
+    {
+      "change_id": "lmnxpwxtmnpokptqpunkqlwnoxyzqyqo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Pin the script to be limited and keep somebody else's files",
+      "body": "in-r reproduced nine faults in the memory limit of 2d13e76a2d0f, before it was used anywhere.\n\nThe helper took its own parent for the waiting script. If that script had just ended, the parent could have been the agent itself. It now gets the exact process and its start time, and it never moves a client. The job runner, the services of the commit writer and single_run.py are recognised by the file they run and left alone. Every mark of a Codex command has to be unchanged, and the service has to hold each conversation they name.\n\non and off only touch files that they made, by digest, and refuse links. A limit counts only after the script has read it for itself. The report says works only for a script of the client that runs now and only since the switch, and it counts scripts in a sandbox, where no limit is possible. Switching on needs an open round in factory pairs.\n\n15 unit tests and 20 rehearsed cases pass, and so do the quick tests of the series. Slower tests have not run. It is still off everywhere.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "5bf566868a26a0fc69acf049ec12b63f59b20b2a3eb9d277237fbcc72744f39a"
     }
   ],
   "logs": {
@@ -2902,6 +2910,15 @@
       "lines": 15085,
       "gzip_bytes": null,
       "cutId": "4ea015c6994fa16e3bc11849370023fca80e23dbada5770343748a7a32b9deaf",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "5bf566868a26a0fc69acf049ec12b63f59b20b2a3eb9d277237fbcc72744f39a": {
+      "url": null,
+      "bytes": 18420545,
+      "lines": 15200,
+      "gzip_bytes": null,
+      "cutId": "3b7c150973fe6d838665214b5866c4e2950cc2556c83db3374f81243b184d1ec",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     }

@@ -12,6 +12,7 @@ from __future__ import annotations
 from collections import Counter
 import contextlib
 import fcntl
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -30,28 +31,29 @@ NAMES = sorted(name for names in start.MARKS.values() for name in names)
 # Only a program with an agent's mark loads the copy. If the copy is gone, as for a moment while `off` runs, nothing happens.
 LINE = f"import os; os.environ.keys() & {{*{NAMES}}} and exec('try:\\n import {MODULE} as m\\n m.start()\\nexcept ImportError: pass')\n"
 DAY = 86400
+SECOND = 10 ** 9  # times are kept in nanoseconds: switching off and on again takes less than a second
 OUTSIDE = "outside it: python3 -I, -s or -S, virtual environments, other Python versions, and programs that aren't Python"
 
 
-def session(work, name):
-    """The digest of the conversation that has this name in the journal now, or None."""
-    held = work.value("pairs/owner/" + pairing.word(name, "agent name"))[0]
-    return held.removeprefix("pairs/session/") if held else None
+def identity(work, name: str) -> dict:
+    """What the journal says of this agent now: the digest of its conversation if both directions agree, and the role of an open round."""
+    owner, active = (work.value(key)[0] for key in ("pairs/owner/" + pairing.word(name, "agent name"), pairing.active(name)))
+    digest = owner.removeprefix("pairs/session/") if owner and work.value(owner)[0] == name else None
+    return {"digest": digest, "role": pairing.event(work, active, "PairAssigned")["data"]["role"] if active else None}
 
 
-def put(path: Path, text: str) -> None:
-    """The whole file or none of it, also when this is stopped halfway."""
-    part = path.with_name(f".{path.name}.new")
-    part.write_text(text)
-    part.chmod(0o600)
-    part.replace(path)
+def digest_of(text: str) -> str:
+    return hashlib.sha256(text.encode()).hexdigest()
 
 
 class Switch:
-    """The files of the limit under one home folder. Each step leaves a state that `on` and `off` can go on from."""
+    """The files of the limit under one home folder. Each step leaves a state that `on` and `off` can go on from.
+
+    What goes into Python's folder is written down first, in `made`: the folders that weren't there and the digest of each file.
+    Only a file with such a digest is ever replaced or removed. Whatever somebody else has put or changed there stays."""
 
     def __init__(self, home: Path | None = None):
-        self.home = Path(home or Path.home())
+        self.home = Path(home or Path.home()).resolve()
         self.site = self.home / ".local/lib/python{}.{}/site-packages".format(*sys.version_info)
         self.folder = self.home / ".local/state/in-the-loop/python-limit"
         self.line, self.module = self.site / f"{MODULE}.pth", self.site / f"{MODULE}.py"
@@ -64,20 +66,33 @@ class Switch:
         return {}
 
     def write(self, agents: dict[str, tuple[str, int]]) -> None:
-        put(self.list, "".join(f"{digest} {name} {since}\n" for name, (digest, since) in sorted(agents.items())))
+        self.put(self.list, "".join(f"{digest} {name} {since}\n" for name, (digest, since) in sorted(agents.items())))
 
-    def ours(self) -> list[str]:
-        """The folders that `on` had to make, deepest first."""
-        return sorted(self.made.read_text().splitlines(), key=len, reverse=True) if self.made.is_file() else []
+    def receipt(self) -> dict:
+        return json.loads(self.made.read_text()) if self.made.is_file() else {"folders": [], "digests": []}
+
+    def put(self, path: Path, text: str) -> None:
+        """The whole file or none of it, also when this is stopped halfway. The half stays in our own folder."""
+        part = self.folder / "part"
+        part.write_text(text)
+        part.chmod(0o600)
+        part.replace(path)
+
+    def owned(self, path: Path) -> bool:
+        """Whether this file is ours, unchanged."""
+        return path.is_file() and not path.is_symlink() and digest_of(path.read_text(errors="replace")) in self.receipt()["digests"]
 
     def installed(self) -> str:
         """`no`, `yes`, or `older` when the copy is of another version than this checkout's."""
-        if not self.line.is_file() or not self.module.is_file():
+        if not self.owned(self.line) or not self.owned(self.module):
             return "no"
         return "yes" if (self.line.read_text(), self.module.read_text()) == (LINE, SOURCE.read_text()) else "older"
 
     @contextlib.contextmanager
     def alone(self):
+        for folder in (self.site, self.folder):
+            if folder.exists() and (folder.resolve() != folder or not folder.is_dir() or folder.stat().st_uid != os.getuid()):
+                raise Problem(f"{folder} is a link or belongs to somebody else. Nothing is changed")
         self.folder.mkdir(mode=0o700, parents=True, exist_ok=True)
         folder = os.open(self.folder, os.O_RDONLY)
         try:
@@ -87,8 +102,11 @@ class Switch:
             os.close(folder)
 
     def copy(self, text: str) -> None:
-        put(self.module, text)
-        self.forget()  # Python would keep using the bytecode of a version with the same size and time
+        """Install this text as the module. Python would keep using the bytecode of a version with the same size and time."""
+        made = self.receipt()
+        self.put(self.made, json.dumps({**made, "digests": sorted({*made["digests"], digest_of(LINE), digest_of(text)})}) + "\n")
+        self.put(self.module, text)
+        self.forget()
 
     def forget(self) -> None:
         for path in self.site.glob(f"__pycache__/{MODULE}.*.pyc"):
@@ -96,42 +114,55 @@ class Switch:
 
     def on(self, name: str, digest: str) -> None:
         with self.alone():
-            missing = [str(folder) for folder in (self.site, self.site.parent, self.site.parent.parent) if not folder.exists()]
-            if missing:  # Said before they are there, so that `off` finds them after a crash too.
-                put(self.made, "\n".join(dict.fromkeys([*missing, *self.ours()])) + "\n")
-                self.site.mkdir(mode=0o755, parents=True)
+            for path in (self.module, self.line):
+                if os.path.lexists(path) and not self.owned(path):
+                    raise Problem(f"{path} is there already and is not from this command. Nothing is changed")
+            made = self.receipt()
+            folders = [str(f) for f in (self.site / "__pycache__", self.site, self.site.parent, self.site.parent.parent) if not f.exists()]
+            self.put(self.made, json.dumps({**made, "folders": sorted({*made["folders"], *folders}, key=len, reverse=True)}) + "\n")
+            self.site.mkdir(mode=0o755, parents=True, exist_ok=True)
             self.copy(SOURCE.read_text())
-            self.write({**{n: row for n, row in self.agents().items() if row[0] != digest}, name: (digest, int(time.time()))})
-            put(self.line, LINE)  # last: from here on it counts
+            self.write({**{n: row for n, row in self.agents().items() if row[0] != digest}, name: (digest, time.time_ns())})
+            self.put(self.line, LINE)  # last: from here on it counts
 
-    def off(self, name: str) -> bool:
-        """Take this agent off the list, and with the last one every file. False if it wasn't on the list."""
+    def off(self, name: str) -> tuple[bool, list[str]]:
+        """Take this agent off the list, and with the last one every file of ours. Whether it was on the list, and what had to stay."""
+        if not self.folder.exists():
+            return False, []
         with self.alone():
             agents = self.agents()
             known = agents.pop(name, None) is not None
             if agents:
-                self.write(agents)
-                return known
-            self.line.unlink(missing_ok=True)  # first: a line without its module would complain at every start
-            self.module.unlink(missing_ok=True)
-            self.forget()
-            for path in (*self.site.glob(f".{MODULE}.*.new"),
-                         self.list, self.folder / "warned", *self.folder.glob(".*.new")):
+                if known:
+                    self.write(agents)
+                return known, []
+            if not self.made.is_file():  # nothing was installed yet
+                (self.folder / "part").unlink(missing_ok=True)
+                return known, []
+            stay = []
+            for path in (self.line, self.module):  # the line first, so that no Python looks for a copy that is gone
+                if self.owned(path):
+                    path.unlink()
+                elif os.path.lexists(path):
+                    stay.append(str(path))
+            if str(self.module) not in stay:
+                self.forget()
+            for path in (self.list, self.folder / "warned", self.folder / "part"):
                 path.unlink(missing_ok=True)
-            for folder in (self.site / "__pycache__", *self.ours()):
+            for folder in self.receipt()["folders"]:
                 with contextlib.suppress(OSError):  # somebody else has put something there
                     os.rmdir(folder)
-            self.made.unlink(missing_ok=True)
-            return known
+            self.made.unlink()
+            return known, stay
 
-    def starts(self, since: float) -> list[dict]:
+    def starts(self, since: int) -> list[dict]:
         """What each start of a listed agent came to, oldest first."""
         found = []
         for name in ("starts.old", "starts"):
             with contextlib.suppress(FileNotFoundError):
                 for line in (self.folder / name).read_text().splitlines():
                     at, digest, code, unit, spent = line.split()
-                    if int(at) >= since:
+                    if int(at) > since:
                         found.append({"at": int(at), "digest": digest, "code": None if code == "None" else int(code), "unit": unit, "ms": int(spent)})
         return found
 
@@ -186,21 +217,31 @@ def loads(home: Path) -> bool:
     return asked.stdout.strip() == "True"
 
 
-def look(switch: Switch, now: float, known) -> dict:
-    """Everything the report says. KNOWN gives the digest that the journal has for a name now."""
-    ran, live, running, killed = switch.starts(now - DAY), clients(switch.home), scopes(), stopped(now - DAY)
+def began(pid: int) -> int:
+    """When this process started, in nanoseconds since 1970."""
+    booted = next(int(line.split()[1]) for line in start.read("/proc/stat").splitlines() if line.startswith("btime"))
+    return (booted * os.sysconf("SC_CLK_TCK") + int(start.stat(pid)[1])) * SECOND // os.sysconf("SC_CLK_TCK")
+
+
+def look(switch: Switch, now: int, known) -> dict:
+    """Everything the report says. KNOWN gives what the journal says of a name now (`identity`)."""
+    day = now - DAY * SECOND
+    ran, live, running, killed = switch.starts(day), clients(switch.home), scopes(), stopped(day // SECOND)
     agents = []
     for name, (digest, since) in sorted(switch.agents().items()):
-        mine = [row for row in ran if row["digest"] == digest and row["at"] >= since]
-        units = {row["unit"] for row in mine}
+        mine = [row for row in ran if row["digest"] == digest and row["at"] > since]
+        units, got = {row["unit"] for row in mine}, [row for row in mine if row["code"] in (start.LIMITED, start.NO_ORDER)]
+        client, pid = live.get(digest, (None, None))
+        # An earlier success says nothing of a client that has started since.
+        fresh = [row for row in mine if row["code"] != start.NOT_ITS_OWN and client and row["at"] > began(pid)]
+        says = known(name)
         agents.append({
-            "name": name, "since": since, "sameConversation": known(name) == digest, "client": live[digest][0] if digest in live else None,
-            "limited": sum(row["code"] == start.LIMITED for row in mine), "lastLimited": max((r["at"] for r in mine if r["code"] == start.LIMITED), default=None),
-            "notConfirmed": dict(Counter(start.WHY.get(r["code"], "the helper failed") for r in mine if r["code"] not in (start.LIMITED, start.NOT_ITS_OWN))),
-            "last": next(("limited" if r["code"] == start.LIMITED else "without" for r in reversed(mine) if r["code"] != start.NOT_ITS_OWN), None),
-            "milliseconds": sorted(r["ms"] for r in mine if r["code"] == start.LIMITED),
+            "name": name, "since": since, "sameConversation": says["digest"] == digest, "role": says["role"], "client": client,
+            "limited": len(got), "lastLimited": max((row["at"] for row in got), default=None), "last": fresh and ("limited" if fresh[-1] in got else "without") or None,
+            "notConfirmed": dict(Counter(start.WHY.get(row["code"], "the helper failed") for row in mine if row not in got and row["code"] != start.NOT_ITS_OWN)),
+            "withoutOrder": sum(row["code"] == start.NO_ORDER for row in mine), "milliseconds": sorted(row["ms"] for row in got),
             "stopped": None if killed is None else len(killed & units), "now": sorted(running[u] for u in units & running.keys()),
-            "withoutNow": without(digest, *live[digest]) if digest in live else 0})
+            "withoutNow": without(digest, client, pid) if client else 0})
     installed = switch.installed()
     return {"installed": installed, "loads": installed != "no" and loads(switch.home), "agents": agents}
 
@@ -210,28 +251,37 @@ def ago(seconds: float) -> str:
 
 
 def state(row: dict, seen: dict) -> str:
-    """One word for the user, then why. `protected` needs a script that really got its limit, and nothing that speaks against it."""
+    """What is known for sure, never more. `works` needs a script of the client that runs now that really got its limit."""
     if seen["installed"] == "no" or not seen["loads"]:
         return "NOT PROTECTED: new Python programs don't load the limit"
+    if row["role"] == "watcher":
+        return "NOT RIGHT: it is the watcher now, whose window runs the job queue. Switch it off"
     if not row["sameConversation"]:
         return "NOT PROTECTED: it has another conversation now. Switch it on again"
+    if not row["client"]:
+        return "on, but it isn't running now"
     if row["last"] is None:
-        return "on, not proven yet: it has started no Python script since"
-    if row["last"] != "limited":
-        return "NOT CONFIRMED: its last script ran without a limit"
-    return "protected"
+        return "not proven yet: no Python script since it was switched on or its client started"
+    if row["last"] == "without":
+        return "NOT CONFIRMED: its last script ran without the limit"
+    if row["withoutNow"]:
+        return f"works, but {row['withoutNow']} of its Python programs run without the limit now"
+    return "works: its last script got the limit"
 
 
-def report(seen: dict, now: float) -> list[str]:
+def report(seen: dict, now: int) -> list[str]:
     if not seen["agents"]:
         return ["The memory limit is off for every agent." + ("" if seen["installed"] == "no" else " Its files are still there: switch any name off to remove them.")]
     lines = [f"Memory limit for agents' own Python scripts: {start.LIMIT >> 30} GiB for each with all it starts, no swap"]
     if seen["installed"] == "older":
         lines.append("The installed copy is not this checkout's version. Switching an agent on again renews it.")
     for row in seen["agents"]:
-        lines.append(f"{row['name']}  {state(row, seen)}" + ("" if row["client"] else "  (not running now)"))
-        said = [f"{'24 hours' if now - row['since'] > DAY else 'since ' + ago(now - row['since'])}: {row['limited']} with the limit" + (f", the last {ago(now - row['lastLimited'])} ago" if row["lastLimited"] else "")]
+        lines.append(f"{row['name']}  {state(row, seen)}")
+        day = now - row["since"] > DAY * SECOND
+        said = [f"{'24 hours' if day else 'since ' + ago((now - row['since']) / SECOND)}: {row['limited']} with the limit"
+                + (f", the last {ago((now - row['lastLimited']) / SECOND)} ago" if row["lastLimited"] else "")]
         said += [f"{n} without: {why}" for why, n in row["notConfirmed"].items()]
+        said += [f"{row['withoutOrder']} with the limit but not their place in the kill order"] if row["withoutOrder"] else []
         said.append("stopped at the limit: " + ("unknown" if row["stopped"] is None else str(row["stopped"])))
         lines.append("    " + "; ".join(said))
         most = f", the largest {row['now'][-1] / (1 << 30):.1f} GiB" if row["now"] else ""
@@ -246,29 +296,29 @@ def main(words: list[str], switch: Switch | None = None, work=None) -> list[str]
         raise Problem("only a person switches this, in their own terminal")
     switch, (what, name) = switch or Switch(), words
     if what == "off":
-        known = switch.off(pairing.word(name, "agent name"))
+        known, stay = switch.off(pairing.word(name, "agent name"))
         left = ", ".join(sorted(switch.agents()))
         return [f"{name}: the memory limit is off for new scripts." if known else f"{name} was not on the list.",
-                f"Still on for {left}." if left else "It is off for every agent, and its files are removed.",
+                f"Still on for {left}." if left else "It is off for every agent, and its files are removed." if not stay else
+                "It is off for every agent. Somebody has changed or made these files, so they stay: " + ", ".join(stay),
                 "Scripts that already run keep the limit they started with."]
     from engine.python import itl_work
     try:
         work = work or itl_work.Work(Path(__file__).resolve().parents[2])
-        digest, row = session(work, name), work.value(pairing.active(name))[0]
-        role = row and pairing.event(work, row, "PairAssigned")["data"]["role"]
+        says = identity(work, name)
     except itl_work.WorkError as problem:
         raise Problem(f"the journal of factory pairs can't be read, so nothing is changed: {problem}") from None
-    if not digest:
-        raise Problem(f"factory pairs knows no agent called {name}")
-    if role == "watcher":
+    if not says["role"] or not says["digest"]:
+        raise Problem(f"{name} has no open round in factory pairs, which is how its conversation is known")
+    if says["role"] == "watcher":
         raise Problem("the watcher's window runs the job queue, which must have no limit of this kind")
     subprocess.run(["/usr/bin/python3", "-ISc", "import sys; sys.path.append('/usr/lib/python3/dist-packages'); import dbus"],
                    check=True, capture_output=True)
-    switch.on(name, digest)
+    switch.on(name, says["digest"])
     if not loads(switch.home):
         switch.off(name)
         raise Problem("a new Python doesn't load the limit, so it was taken back. Nothing is changed")
-    return [f"{name}: the memory limit is on for each Python script it starts from now on." + ("" if digest in clients(switch.home) else " It isn't running now."),
+    return [f"{name}: the memory limit is on for each Python script it starts from now on." + ("" if says["digest"] in clients(switch.home) else " It isn't running now."),
             "What already runs is unchanged. After its next script, python3 factory memory-limit shows whether it worked.",
             f"To take it back: python3 -m factory.services.python_limit off {name}"]
 

@@ -15,10 +15,10 @@ def memory_limit():
     what was stopped at the limit, and what runs now."""
     from engine.python import itl_work
     from ..services import python_limit
-    switch, now = python_limit.Switch(), time.time()
+    switch, now = python_limit.Switch(), time.time_ns()
     try:
         work = itl_work.Work(ROOT)
-        seen = python_limit.look(switch, now, lambda name: python_limit.session(work, name))
+        seen = python_limit.look(switch, now, lambda name: python_limit.identity(work, name))
     except itl_work.WorkError:
         raise Refused("the journal of factory pairs can't be read, so nobody can say whose conversation is which", LATER) from None
     return Answer(python_limit.report(seen, now), seen)
