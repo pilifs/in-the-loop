@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2026-12-25T02:25:01.871Z",
-  "duration_seconds": 279918,
+  "ended": "2026-12-25T02:25:47.257Z",
+  "duration_seconds": 279964,
   "stats": {
     "turns": 102,
-    "api_calls": 2572,
-    "tool_calls": 4220,
+    "api_calls": 2574,
+    "tool_calls": 4223,
     "tool_errors": 62,
     "compactions": 37,
     "peak_context_tokens": 566434,
     "usage": {
-      "input_tokens": 5322,
-      "output_tokens": 6061553,
-      "cache_read_input_tokens": 870108376,
-      "cache_creation_input_tokens": 17979175
+      "input_tokens": 5326,
+      "output_tokens": 6063608,
+      "cache_read_input_tokens": 871052986,
+      "cache_creation_input_tokens": 17982106
     }
   },
   "tools": {
-    "Bash": 4073,
+    "Bash": 4076,
     "Write": 36,
     "Read": 29,
     "Agent": 21,
@@ -599,24 +599,24 @@
     {
       "index": 37,
       "started": "2026-12-25T01:44:04.070Z",
-      "ended": "2026-12-25T02:25:01.871Z",
+      "ended": "2026-12-25T02:25:47.257Z",
       "turns": 3,
-      "api_calls": 70,
+      "api_calls": 72,
       "usage": {
-        "input_tokens": 142,
-        "output_tokens": 140853,
-        "cache_read_input_tokens": 21473419,
-        "cache_creation_input_tokens": 449834
+        "input_tokens": 146,
+        "output_tokens": 142908,
+        "cache_read_input_tokens": 22418029,
+        "cache_creation_input_tokens": 452765
       },
-      "peak_context_tokens": 471385
+      "peak_context_tokens": 474316
     }
   ],
   "log": {
-    "sha256": "a09977fb978f4d1b356e01bc6f6cc33752383c9af928e2e34f77b99ecb4a77d3",
-    "bytes": 39341675,
-    "lines": 32625,
+    "sha256": "7857fcfac859bf1d2e2fe6ccc3b4bd9d35f259ee71de3ee6307e002a2d42e708",
+    "bytes": 39354528,
+    "lines": 32642,
     "gzip_bytes": null,
-    "cutId": "39d2e061fb6af97328872d637fb9c27931040b3131efe10026445a521642804a",
+    "cutId": "8f694f7ba2b1e04db48ebecd2f6651e1b6e6abf2859289adc74243c4a1f7fc98",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -2423,6 +2423,14 @@
       "summary": "Check that the unrelated write is really recorded",
       "body": "From sp-r's review. The new test of a write beside a damaged old group also passed if the write had been left out without an error. Now the head has to count it, and the test's name says what it shows: a write that has its rows does not replay the history. VF-143 names the landed commits and the test with many programs at once.\n\nVF-153 says that only agent_pairs.py tells a real filter stop from talk about one. The script that calls it still has an older search for the same words.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "a09977fb978f4d1b356e01bc6f6cc33752383c9af928e2e34f77b99ecb4a77d3"
+    },
+    {
+      "change_id": "lnpnrrrqyzklkumrylmrrrkttvwkylkk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Register the test of a write beside a damaged group",
+      "body": "The register of test costs did not have the new Rust test yet, so its lint failed (seen by sp-r).\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "7857fcfac859bf1d2e2fe6ccc3b4bd9d35f259ee71de3ee6307e002a2d42e708"
     }
   ],
   "logs": {
@@ -3683,6 +3691,15 @@
       "lines": 32625,
       "gzip_bytes": null,
       "cutId": "39d2e061fb6af97328872d637fb9c27931040b3131efe10026445a521642804a",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "7857fcfac859bf1d2e2fe6ccc3b4bd9d35f259ee71de3ee6307e002a2d42e708": {
+      "url": null,
+      "bytes": 39354528,
+      "lines": 32642,
+      "gzip_bytes": null,
+      "cutId": "8f694f7ba2b1e04db48ebecd2f6651e1b6e6abf2859289adc74243c4a1f7fc98",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }
