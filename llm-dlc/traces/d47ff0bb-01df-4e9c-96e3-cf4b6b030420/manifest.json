@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:55:45.394Z",
-  "ended": "2026-12-25T22:04:16.682Z",
-  "duration_seconds": 223711,
+  "ended": "2026-12-25T22:07:56.588Z",
+  "duration_seconds": 223931,
   "stats": {
     "turns": 70,
-    "api_calls": 1419,
-    "tool_calls": 1977,
+    "api_calls": 1423,
+    "tool_calls": 1982,
     "tool_errors": 23,
     "compactions": 15,
     "peak_context_tokens": 566512,
     "usage": {
-      "input_tokens": 2990,
-      "output_tokens": 2590945,
-      "cache_read_input_tokens": 473757842,
-      "cache_creation_input_tokens": 8275746
+      "input_tokens": 2998,
+      "output_tokens": 2611610,
+      "cache_read_input_tokens": 474898777,
+      "cache_creation_input_tokens": 8298182
     }
   },
   "tools": {
-    "Bash": 1902,
+    "Bash": 1907,
     "SendMessage": 17,
     "Agent": 14,
     "Write": 13,
@@ -268,24 +268,24 @@
     {
       "index": 15,
       "started": "2026-12-25T19:56:30.502Z",
-      "ended": "2026-12-25T22:04:16.682Z",
+      "ended": "2026-12-25T22:07:56.588Z",
       "turns": 2,
-      "api_calls": 33,
+      "api_calls": 37,
       "usage": {
-        "input_tokens": 70,
-        "output_tokens": 69901,
-        "cache_read_input_tokens": 5940090,
-        "cache_creation_input_tokens": 377308
+        "input_tokens": 78,
+        "output_tokens": 90566,
+        "cache_read_input_tokens": 7081025,
+        "cache_creation_input_tokens": 399744
       },
-      "peak_context_tokens": 276171
+      "peak_context_tokens": 298607
     }
   ],
   "log": {
-    "sha256": "d26bb8c3b81f83298788277003633d11ccd41e92f1af9f3a7bafe0f92ffa68b6",
-    "bytes": 18927406,
-    "lines": 15626,
+    "sha256": "e486abf8c9264ff1d56ea28e0cd94cc8576be193252c82b0be9b7baa8ffac71d",
+    "bytes": 18991934,
+    "lines": 15662,
     "gzip_bytes": null,
-    "cutId": "f4c7c01156b7a8e7b0623cbe29c6f7407ae8eb89e59d9b9941fc9d36542f1939",
+    "cutId": "23d7b8611591957615eb24815b8e2ec80b0b68ca0bc36c44af76cc9d830fb12f",
     "generation": 1,
     "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420"
   },
@@ -1785,6 +1785,14 @@
       "summary": "Measure what an agent's own scripts use and which miss the limit",
       "body": "The memory limit of VF-152 keeps a record of the scripts that ask for it. It can't say how much memory they used, nor which scripts never asked. The new command answers both for the agent that runs it.\n\nIt combines the limit's record, a look into the agent's own window every 20 ms, systemd's note of each scope's peak, and the script's own memory every 0.2 s. The peak alone would mislead, because it counts files that a script reads.\n\nIt reads no other agent's programs and refuses on a service that several conversations share. 11 unit tests and a rehearsal with 15 made-up scripts of known size pass. No real script has been measured: the limit is off. Slower tests have not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "d26bb8c3b81f83298788277003633d11ccd41e92f1af9f3a7bafe0f92ffa68b6"
+    },
+    {
+      "change_id": "lorwlqomnutkmxplwyprouznnwtrzryy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Never show a guess in the memory measurement, and stop at a new agent",
+      "body": "in-r tried the measurement with stand-ins. A start with -E was counted twice. A script without a record from systemd was shown with 64 MiB, though nobody had measured it. And when the agent got another conversation, the next look still read that one's programs.\n\nA script that was seen in its own scope now counts as one that asked, whatever its command line looks like. The report names recorded peaks, scripts below what systemd records, and unknown ones separately, and gives its share only for the programs that were seen. Each look first checks that the window still belongs to the same conversation. Codex's shared service is refused always.\n\nVF-158 now says that its 30 jobs must not be released without the 61 of VF-055.\n\n13 unit tests, the rehearsal with 17 made-up scripts and the quick tests of the series pass. Slower tests have not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "e486abf8c9264ff1d56ea28e0cd94cc8576be193252c82b0be9b7baa8ffac71d"
     }
   ],
   "logs": {
@@ -3018,6 +3026,15 @@
       "lines": 15626,
       "gzip_bytes": null,
       "cutId": "f4c7c01156b7a8e7b0623cbe29c6f7407ae8eb89e59d9b9941fc9d36542f1939",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "e486abf8c9264ff1d56ea28e0cd94cc8576be193252c82b0be9b7baa8ffac71d": {
+      "url": null,
+      "bytes": 18991934,
+      "lines": 15662,
+      "gzip_bytes": null,
+      "cutId": "23d7b8611591957615eb24815b8e2ec80b0b68ca0bc36c44af76cc9d830fb12f",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     }

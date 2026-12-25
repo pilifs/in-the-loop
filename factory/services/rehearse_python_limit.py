@@ -364,16 +364,18 @@ def measure(stage: Stage, say) -> None:
         os.posix_fadvise(file.fileno(), 0, 0, os.POSIX_FADV_DONTNEED)  # so that who reads it is charged for it
     hold = "import time; time.sleep(.5)"
     big = f"x = bytearray(90 * {mib}); {hold}"
-    limited = {"small": hold, "90 MiB": big, "two children of 50 MiB": f"import subprocess, sys; [p.wait() for p in [subprocess.Popen([sys.executable, '-c', 'x = bytearray(50 * {mib}); {hold}']) for _ in range(2)]]",
+    nested = f"import subprocess, sys; subprocess.run([sys.executable, '-S', '-c', {hold!r}])"
+    limited = {"small": hold, "starts one with -S": nested, "90 MiB": big, "two children of 50 MiB": f"import subprocess, sys; [p.wait() for p in [subprocess.Popen([sys.executable, '-c', 'x = bytearray(50 * {mib}); {hold}']) for _ in range(2)]]",
                "reads 150 MiB": f"f = open({str(home / 'file')!r}, 'rb')\nwhile f.read({mib}): pass\n{hold}"}
     skipping = {"-I": ("python3", "-I"), "-S after an option": ("python3", "-W", "ignore", "-S"), "venv": (str(home / "venv/bin/python3"),),
                 "no user site": ("env", "PYTHONNOUSERSITE=1", "python3"), "no mark": ("env", "-u", "CLAUDE_CODE_SESSION_ID", "python3")}
-    watch, over = python_limit_measure.Watch(switch, start.digest("claude", "c-ink"), "claude", ink.pid), threading.Event()
+    watch, over = python_limit_measure.Watch(switch, "claude", "c-ink", ink.pid), threading.Event()
     looking = threading.Thread(target=watch.run, args=(50, over.is_set))
     looking.start()
     with ThreadPoolExecutor(8) as pool:
         ran = [pool.submit(ink.run, "c-ink", "python3", "-c", code) for code in limited.values()]
         ran += [pool.submit(ink.run, "c-ink", *call, "-c", hold) for call in skipping.values()]
+        ran.append(pool.submit(ink.run, "c-ink", "env", "PYTHONNOUSERSITE=1", "python3", "-E", "-c", hold))  # -E ignores the variable, so it asks
         ran.append(pool.submit(ink.ask, shell='"$@"; exit $?', argv=["python3", "-c", hold], stdin="", env={"CLAUDE_CODE_SESSION_ID": "c-ink"}))  # a tool server
         ran.append(pool.submit(ink.run, "c-jet", "python3", "-c", hold))  # another conversation, in this window and in its own
         ran.append(pool.submit(jet.run, "c-jet", "python3", "-c", hold))
@@ -391,24 +393,33 @@ def measure(stage: Stage, say) -> None:
     looking.join()
     got = watch.result()
     print("\n".join("      | " + line for line in python_limit_measure.report(got)))
-    assert (got["with"], got["ended"], got["stopped"], got["silent"], got["unseen"], got["alone"], got["running"]) == (5, 5, 1, 1, 0, 1, 0), got
+    assert (got["with"], got["ended"], got["stopped"], got["silent"], got["unseen"], got["alone"], got["running"], got["unknown"]) == (7, 7, 1, 1, 0, 1, 0, 0), got
     assert got["without"] == {start.WHY[start.NO_SCOPE]: 1}, got
     assert got["skipped"] == {"python3 -I, -s or -S": 2, "a virtual environment": 1, "another home folder, or Python's user folder switched off": 1, "without the agent's mark": 1}, got
     say("each start is counted once and in the right place, and no other agent's")
-    peaks, own = sorted(peak // mib for peak in got["peaks"] if peak), sorted((mine or 0) // mib for mine in got["own"])
-    assert len(peaks) == 3 and 90 <= peaks[0] < 125 and 90 <= peaks[1] < 125 and 150 <= peaks[2] < 175 and sum(90 <= one < 125 for one in own) == 2 and own[2] < 30, (peaks, own)
+    peaks, own = sorted(peak // mib for peak in got["peaks"]), sorted(mine // mib for mine in got["own"])
+    assert len(peaks) == 3 and 90 <= peaks[0] < 125 and 90 <= peaks[1] < 125 and 150 <= peaks[2] < 175 and len(own) >= 6 and own[-3] < 40 <= 90 <= own[-2] <= own[-1] < 125, (peaks, own)
     say(f"memory: peaks of {peaks} MiB for scripts with 90 and 2 x 50 MiB and one that reads 150 MiB. That one's own memory is small: {own} MiB")
 
     module = ("python3", "-m", "factory.services.python_limit_measure", "1")
     here = {"PYTHONPATH": str(Path(__file__).resolve().parents[2])}
     ran = ink.run("c-ink", "timeout", "2", *module, env=here)
-    assert "0 Python programs that this agent started itself" in ran["out"], ran
-    ran = shared.run("t-axe", *module, env=here)
-    assert ran["code"] == 1 and "has other conversations too" in ran["err"], ran
+    assert "0 Python programs of this agent seen to start" in ran["out"], ran
+    for held in (["t-axe", "t-inr"], ["t-axe"]):
+        shared.ask(show=held)
+        ran = shared.run("t-axe", *module, env=here)
+        assert ran["code"] == 1 and "can have other conversations too" in ran["err"], ran
+    watch = python_limit_measure.Watch(switch, "claude", "c-ink", ink.pid)
+    ink.ask(show=["c-other"])
+    with ThreadPoolExecutor(1) as pool, mock.patch.object(start, "words", side_effect=AssertionError("it read a program of another conversation")):
+        ran = pool.submit(ink.run, "c-other", "python3", "-S", "-c", hold)
+        watch.run(5)
+        assert watch.broke and ran.result()["code"] == 0 and not any(one["counts"] for one in watch.starts), watch.broke
+    ink.ask(show=["c-ink"])
     switch.off("INK")
     ran = ink.run("c-ink", *module, env=here)
     assert ran["code"] == 1 and "isn't switched on for this conversation" in ran["err"], ran
-    say("as a command it measures the agent that started it, says what it has when it is stopped, and refuses on a shared service or without the limit")
+    say("as a command it measures the agent that started it, says what it has when it is stopped, and refuses on a shared service or without the limit. When the conversation changes it reads nothing more")
 
 
 def main(words):

@@ -1,5 +1,6 @@
 """python_limit_measure.py with made-up processes and records. rehearse_python_limit.py --measure has real ones."""
 import contextlib
+import json
 import os
 from pathlib import Path
 import subprocess
@@ -22,11 +23,12 @@ class Judging(unittest.TestCase):
     def look(self, programs, counts=True, watch=None):
         """PROGRAMS: {pid: (what it runs, its parent, its command line, its environment)}. Process 7 is Claude."""
         programs = {7: ("claude", 1, ["claude"], {}), 8: ("bash", 7, ["bash"], MARK), **programs}
-        watch = watch or SimpleNamespace(switch=SimpleNamespace(home=Path("/h")), digest=INK, client="claude", window="/w", here={}, starts=[])
-        watch.judge = lambda pid, counts: measure.Watch.judge(watch, pid, counts)
+        watch = watch or SimpleNamespace(switch=SimpleNamespace(home=Path("/h")), digest=INK, client="claude", word="c-ink", pid=7, window="/w", here={}, starts=[])
+        watch.alone, watch.judge = lambda: None, lambda pid, counts: measure.Watch.judge(watch, pid, counts)
         read = mock.Mock(return_value=" ".join(map(str, programs)))
         with (mock.patch.multiple(start, read=read, stat=lambda pid: (programs[pid][1], "5"), name_of=lambda pid: programs[pid][0], words=lambda pid, what: programs[pid][2],
-                                  environment_of=lambda pid: programs[pid][3], managed=lambda pid, environment: "runner" in programs[pid][2]),
+                                  environment_of=lambda pid: programs[pid][3], managed=lambda pid, environment: "runner" in programs[pid][2],
+                                  group=lambda pid: f"/x/{start.UNIT}{pid}.scope", conversations=lambda client, pid, home: {"c-ink"} if pid == 7 else set(programs[pid][3])),
               mock.patch.object(measure.os, "readlink", lambda path: "/usr/bin/" + programs[int(path.split("/")[2])][0])):
             measure.Watch.look(watch, counts)
         return watch
@@ -39,7 +41,8 @@ class Judging(unittest.TestCase):
         for expected, call, more in ((None, ("python3", "x.py", "-I"), {}), (None, ("python3", "-c", "x", "-S"), {}), (None, ("python3", "-Werror", "-m", "s"), {}), (None, ("python3", "-"), {}),
                                      (flags, ("python3", "-I", "x.py"), {}), (flags, ("python3", "-W", "ignore", "-Bs", "x.py"), {}), (flags, ("python3", "-ISc", "x"), {}),
                                      ("another Python version", ("python3.9", "x.py"), {"name": "python3.9"}), (home, ("python3", "x.py"), {"environment": {"HOME": "/other"}}),
-                                     (home, ("python3", "x.py"), {"environment": {"PYTHONNOUSERSITE": "1"}}), ("without the agent's mark", ("python3", "x.py"), {"environment": {"CLAUDE_CODE_SESSION_ID": ""}}),
+                                     (home, ("python3", "x.py"), {"environment": {"PYTHONNOUSERSITE": "1"}}), (None, ("python3", "-E", "x.py"), {"environment": {"PYTHONNOUSERSITE": "1"}}),
+                                     (home, ("python3", "-E", "x.py"), {"environment": {"HOME": "/other"}}), ("without the agent's mark", ("python3", "x.py"), {"environment": {"CLAUDE_CODE_SESSION_ID": ""}}),
                                      (measure.ON_PURPOSE, ("python3", "x.py", "runner"), {}), (None, ("python3", "x.py"), {"environment": {"CLAUDE_PID": ""}})):
             with self.subTest(call=call, more=more):
                 self.assertEqual(self.why(*call, **more), [expected])
@@ -68,6 +71,25 @@ class Judging(unittest.TestCase):
         self.assertEqual([one["why"] for one in watch.starts], ["python3 -I, -s or -S", "python3 -I, -s or -S", None])
         self.assertEqual(len(self.look({9: python}, watch=watch).starts), 3, "each is counted once")
 
+    def test_a_program_that_left_the_window_is_known_by_its_scope(self):
+        watch = self.look({}, watch=self.look({9: (measure.PYTHON, 8, ["python3", "-I", "x.py"], MARK)}))
+        self.assertEqual([one["unit"] for one in watch.starts], [start.UNIT + "9.scope"])
+
+    def test_it_stops_before_it_reads_on_when_the_window_is_not_its_own_any_more(self):
+        with self.assertRaisesRegex(measure.Changed, "another agent"):
+            self.look({9: ("codex", 8, ["codex"], {"a conversation": ""}), 10: (measure.PYTHON, 9, ["python3"], {})})
+        self.assertEqual(self.look({9: ("claude", 7, ["claude", "--ripgrep"], {})}).starts, [], "a helper of the client has no conversation")
+        watch = SimpleNamespace(client="claude", word="c-ink", pid=os.getpid(), window="/w", switch=SimpleNamespace(home=Path("/h")), starts=[], gaps=[], broke=None, sample=lambda: None)
+        watch.alone, watch.look = lambda: measure.Watch.alone(watch), lambda: measure.Watch.look(watch)
+        for pid, held in ((os.getpid(), {"c-new"}), (os.getpid(), {"c-ink", "c-new"}), (2 ** 22 + 1, {"c-ink"})):
+            watch.pid, watch.broke = pid, None
+            with mock.patch.object(start, "conversations", lambda *who: held), mock.patch.object(start, "read") as read, mock.patch.object(start, "words") as words:
+                measure.Watch.run(watch, 5)
+            self.assertEqual((watch.broke, read.call_count, words.call_count), ("the agent has another conversation now, or has ended", 0, 0))
+        with mock.patch.object(start, "conversations", side_effect=ValueError("half written")), mock.patch.object(start, "read") as read:
+            measure.Watch.run(watch, .05)
+        self.assertEqual(read.call_count, 0, "and nothing is read while the client can't be asked")
+
     def test_what_ran_before_does_not_count(self):
         self.assertEqual([one["counts"] for one in self.look({9: (measure.PYTHON, 8, ["python3", "x.py"], MARK)}, counts=False).starts], [False])
 
@@ -85,39 +107,46 @@ class Counting(unittest.TestCase):
         now, unit = 1000 * SECOND, lambda i: start.UNIT + f"{i:024}.scope"
         rows = [{"digest": INK, "at": now - 50 * SECOND + i, "ms": 60, "code": code, "unit": unit(i) if code in (0, 7) else "-", "began": now - 51 * SECOND + i}
                 for i, code in enumerate((start.LIMITED, start.NO_ORDER, start.LIMITED, start.TOO_SLOW, None))]
-        rows.append({**rows[0], "began": now - 200 * SECOND})  # asked before
+        rows.append({**rows[0], "began": now - 200 * SECOND, "unit": unit(9)})  # asked before
         before = {"at": now - 99 * SECOND, "counts": False}
         seen = [{"at": now - 51 * SECOND, "counts": True, "why": None}] * 5 + [{"at": now - 20 * SECOND, "counts": True, "why": why} for why in (None, "a", "a", measure.ON_PURPOSE)]
+        seen[0] = {**seen[0], "why": "it looks as if it never asked", "unit": unit(0)}
         with tempfile.TemporaryDirectory() as folder:
             Path(folder, unit(2)).mkdir()
-            watch = SimpleNamespace(starts=[*seen, {**before, "why": None}, {**before, "why": "a"}], asked=lambda: rows, since=now - 100 * SECOND, gaps=[.03, .02], own={unit(0): 5})
-            with (mock.patch.object(measure.time, "time_ns", lambda: now), mock.patch.object(limit, "SCOPES", Path(folder)),
-                  mock.patch.object(measure, "ended", lambda units, since: ({unit(1): 90 * MIB}, {unit(1), "another"}))):
+            watch = SimpleNamespace(starts=[*seen, {**before, "why": None}, {**before, "why": "a"}], asked=lambda: rows, since=now - 100 * SECOND, gaps=[.03, .02], own={unit(0): 5}, broke=None)
+            with (mock.patch.object(measure.time, "sleep"), mock.patch.object(measure.time, "time_ns", lambda: now), mock.patch.object(limit, "SCOPES", Path(folder)),
+                  mock.patch.object(measure, "ended", lambda units, since: ({unit(0), unit(1)}, {unit(1): 90 * MIB}, {unit(1), "another"}))):
                 got = measure.Watch.result(watch)
-        self.assertEqual({k: v for k, v in got.items() if k not in ("minutes", "gap")}, {
+                watch.own[unit(0)] = 65 * MIB
+                self.assertEqual(measure.Watch.result(watch)["unknown"], 1, "systemd should have noted its peak")
+        self.assertEqual({k: v for k, v in got.items() if k not in ("minutes", "gap", "broke")}, {
             "with": 3, "alone": 1, "without": {start.WHY[start.TOO_SLOW]: 1, "the helper failed": 1}, "skipped": {"a": 2}, "silent": 1, "unseen": 0,
-            "running": 1, "ended": 2, "peaks": [None, 90 * MIB], "own": [5, None], "stopped": 1})
-        self.assertEqual(measure.report(got)[:3], ["2 minutes, 8 Python programs that this agent started itself", "  3 got the limit", "  5 did not (62 %)"])
+            "running": 1, "ended": 2, "peaks": [90 * MIB], "unknown": 0, "own": [5], "stopped": 1})
+        self.assertEqual(measure.report(got)[:3], ["2 minutes, 8 Python programs of this agent seen to start", "  3 got the limit", "  5 did not (62 % of those seen)"])
 
-    def test_the_report_tells_small_unknown_and_too_short_apart(self):
-        got = {"minutes": 60., "gap": [.02, .02, .4], "with": 3, "alone": 0, "without": {}, "skipped": {}, "silent": 0, "unseen": 0, "running": 0, "ended": 3,
-               "peaks": [None, 3 << 30, 200 * MIB], "own": [None, 70 * MIB, None], "stopped": 0}
+    def test_the_report_never_gives_a_number_that_nobody_measured(self):
+        got = {"minutes": 60., "broke": None, "gap": [.02, .02, .4], "with": 6, "alone": 0, "without": {}, "skipped": {}, "silent": 0, "unseen": 0, "running": 0, "ended": 6,
+               "peaks": [3 << 30, 200 * MIB], "unknown": 1, "own": [70 * MIB, 3 * MIB], "stopped": 0}
         self.assertEqual(measure.report(got)[3:], [
-            "  looked every 20 ms, once only after 400 ms. A program that was shorter can be missing", "Memory of the 3 with the limit that have ended",
-            "  with the files they read: 1 up to 64 MiB, 1 up to 256 MiB, 1 up to 4 GiB. The largest 3.0 GiB",
-            "  without them:             1 up to 64 MiB, 2 up to 256 MiB. The largest 200 MiB",
-            "  1 were too short to look at. They count with their files in both lines", "  stopped at the limit: 0"])
-        self.assertEqual(measure.report({**got, "peaks": None, "stopped": None})[-1], "  unknown: systemd's journal can't be read")
-        self.assertIn("0 Python programs", measure.report({**got, "with": 0, "ended": 0, "peaks": [], "own": [], "gap": []})[0])
+            "  looked every 20 ms, once only after 400 ms. Shorter programs that never asked can be missing, so more can lack the limit",
+            "Memory of the 6 with the limit that have ended", "  exact peaks by systemd, with the files they read: 1 up to 256 MiB, 1 up to 4 GiB. The largest 3.0 GiB",
+            "    3 without a peak: systemd notes none up to 64 MiB", "    1 unknown: systemd's journal has nothing of them",
+            "  their own memory without files, the most that was seen: 1 up to 64 MiB, 1 up to 256 MiB. The largest 70 MiB", "    4 ended before a look",
+            "  stopped at the limit, by systemd: 0. Nobody knows for 1"])
+        lines = "\n".join(measure.report({**got, "peaks": [], "own": [], "unknown": 6, "broke": "it changed"}))
+        self.assertIn("Ended early: it changed", lines)
+        self.assertIn("with the files they read: none\n    6 unknown", lines)
+        self.assertNotIn("The largest", lines)
+        self.assertIn("0 Python programs", measure.report({**got, "with": 0, "ended": 0, "gap": []})[0])
 
     def test_systemds_journal_is_asked_for_the_own_scopes_only(self):
-        lines = '{"USER_UNIT":"a","MEMORY_PEAK":"7","UNIT_RESULT":""}\n{"USER_UNIT":"b","UNIT_RESULT":"oom-kill"}\n{"USER_UNIT":"c","UNIT_RESULT":"signal"}\n'
-        for code, said, error, expected in ((0, lines, "", ({"a": 7}, {"b"})), (1, "", "", ({}, set())), (1, "", "No journal files were opened", (None, None))):
-            with mock.patch.object(measure.subprocess, "run", return_value=subprocess.CompletedProcess([], code, said, error)) as run:
-                self.assertEqual(measure.ended(["a", "b", "c"], 5 * SECOND), expected)
-            self.assertEqual([word for word in run.call_args.args[0] if word.startswith("USER_UNIT")], ["USER_UNIT=a", "USER_UNIT=b", "USER_UNIT=c"])
+        lines = "".join(json.dumps(line) + "\n" for line in ({"USER_UNIT": "a", "MEMORY_PEAK": "7"}, {"USER_UNIT": "b", "UNIT_RESULT": "oom-kill"}, {"USER_UNIT": "c", "UNIT_RESULT": "signal"}, {"USER_UNIT": "d"}))
+        for said, expected in ((lines, ({"a", "b", "c", "d"}, {"a": 7}, {"b"})), ("", (set(), {}, set()))):
+            with mock.patch.object(measure.subprocess, "run", return_value=subprocess.CompletedProcess([], 0, said, "")) as run:
+                self.assertEqual(measure.ended(["a", "b", "c", "d"], 5 * SECOND), expected)
+            self.assertEqual([word for word in run.call_args.args[0] if word.startswith("USER_UNIT")], ["USER_UNIT=a", "USER_UNIT=b", "USER_UNIT=c", "USER_UNIT=d"])
         with mock.patch.object(measure.subprocess, "run") as run:
-            self.assertEqual((measure.ended([], 5), run.call_count), (({}, set()), 0), "without a scope of its own it would see everybody's")
+            self.assertEqual((measure.ended([], 5), run.call_count), ((set(), {}, set()), 0), "without a scope of its own it would see everybody's")
 
 
 class Command(unittest.TestCase):
@@ -125,18 +154,20 @@ class Command(unittest.TestCase):
         parents = {50: ("bash", 40), 40: ("claude", 1), 60: ("bash", 1)}
 
         @contextlib.contextmanager
-        def above(first, held):
+        def above(first, held, call=("claude",)):
             with (mock.patch.object(measure.os, "getppid", lambda: first), mock.patch.multiple(start, name_of=lambda pid: parents[pid][0], stat=lambda pid: (parents[pid][1], "5"),
-                                                                                              conversations=lambda client, pid, home: held)):
+                                                                                              conversations=lambda client, pid, home: held, words=lambda pid, what: list(call))):
                 yield
         with above(50, {"c-ink"}):
-            self.assertEqual(measure.own_client(Path("/h"), MARK), (INK, "claude", 40))
+            self.assertEqual(measure.own_client(Path("/h"), MARK), ("claude", "c-ink", 40))
+        with above(50, {"c-ink"}, ("codex", "app-server")), self.assertRaisesRegex(Problem, "other conversations"):
+            measure.own_client(Path("/h"), MARK)  # also while it has only this one
         for first, held, environment, why in ((60, {"c-ink"}, MARK, "no agent"), (50, {"c-ink"}, {}, "no agent"), (50, {"c-ink", "c-jet"}, MARK, "other conversations"), (50, {"c-jet"}, MARK, "other conversations")):
             with above(first, held), self.assertRaisesRegex(Problem, why):
                 measure.own_client(Path("/h"), environment)
 
     def test_it_refuses_while_the_limit_is_off_for_this_agent(self):
-        with tempfile.TemporaryDirectory() as home, mock.patch.object(limit.Path, "home", lambda: Path(home)), mock.patch.object(measure, "own_client", lambda *who: (INK, "claude", os.getpid())):
+        with tempfile.TemporaryDirectory() as home, mock.patch.object(limit.Path, "home", lambda: Path(home)), mock.patch.object(measure, "own_client", lambda *who: ("claude", "c-ink", os.getpid())):
             limit.Switch().on("JET", JET)
             with self.assertRaisesRegex(Problem, "Only a person switches it on"):
                 measure.main([])
