@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T18:46:08.169Z",
-  "ended": "2026-12-25T00:13:03.974Z",
-  "duration_seconds": 19616,
+  "ended": "2026-12-25T01:09:08.511Z",
+  "duration_seconds": 22980,
   "stats": {
-    "turns": 14,
-    "api_calls": 199,
-    "tool_calls": 333,
-    "tool_errors": 2,
-    "compactions": 1,
+    "turns": 19,
+    "api_calls": 227,
+    "tool_calls": 371,
+    "tool_errors": 3,
+    "compactions": 2,
     "peak_context_tokens": 495607,
     "usage": {
-      "input_tokens": 440,
-      "output_tokens": 260386,
-      "cache_read_input_tokens": 58865205,
-      "cache_creation_input_tokens": 1225144
+      "input_tokens": 500,
+      "output_tokens": 302000,
+      "cache_read_input_tokens": 65099690,
+      "cache_creation_input_tokens": 1422640
     }
   },
   "tools": {
-    "Bash": 321,
+    "Bash": 359,
     "CronCreate": 3,
     "CronDelete": 3,
     "TaskStop": 2,
@@ -58,24 +58,38 @@
     {
       "index": 1,
       "started": "2026-12-24T21:17:58.775Z",
-      "ended": "2026-12-25T00:13:03.974Z",
-      "turns": 10,
-      "api_calls": 80,
+      "ended": "2026-12-25T01:00:46.317Z",
+      "turns": 12,
+      "api_calls": 86,
       "usage": {
-        "input_tokens": 172,
-        "output_tokens": 128336,
-        "cache_read_input_tokens": 22472985,
-        "cache_creation_input_tokens": 751088
+        "input_tokens": 188,
+        "output_tokens": 132470,
+        "cache_read_input_tokens": 25341917,
+        "cache_creation_input_tokens": 758867
       },
-      "peak_context_tokens": 474718
+      "peak_context_tokens": 482497
+    },
+    {
+      "index": 2,
+      "started": "2026-12-25T01:00:46.260Z",
+      "ended": "2026-12-25T01:09:08.511Z",
+      "turns": 3,
+      "api_calls": 22,
+      "usage": {
+        "input_tokens": 44,
+        "output_tokens": 37480,
+        "cache_read_input_tokens": 3365553,
+        "cache_creation_input_tokens": 189717
+      },
+      "peak_context_tokens": 211268
     }
   ],
   "log": {
-    "sha256": "76c85dc7fe4057f5c417cd6c17569c60b8f3275ca47b6b024ef7a3847dddc1fb",
-    "bytes": 2722981,
-    "lines": 2558,
+    "sha256": "8c2e5d127055cb1ee6b104bb5e98bb5b4e9b9ebeb7445ee8f8a44ada79104e40",
+    "bytes": 3173914,
+    "lines": 2883,
     "gzip_bytes": null,
-    "cutId": "a79fa8bd634e97d9e3672970ac6acfc4bdedb8284ebf4635e521865fbb46d22d",
+    "cutId": "876b21d7071443e254f763fcdb627500cdf3226a03ac1a7377dbb0e35bb84969",
     "generation": 1,
     "stream": "76a8c58f-df10-4c50-83a0-5f793297776b"
   },
@@ -216,6 +230,14 @@
       "summary": "Read OpenCode's messages again when a page has gone stale",
       "body": "OpenCode 2.6.7 offers a next page after every page that has a row, so reading the list always takes at least two requests. A message can finish between them. The first page then shows it open while the second already holds the idle marker after it, and the adapter refused a turn that had ended well. Read the list until no message was added since the read before.\n\nAn offline check of the stock release on d1328ce63bea found this. Its first turn passed. The compaction ended within 34 ms and was reported as incomplete, although the saved session shows it completed. Stock Pi 1.11.0 passed the same check with a turn, a compaction and a second turn. Each program ran once.\n\nThe scripted server now pages in the same way. With it the old reader failed in 2 of 16 conversations with the same message, and the new one passed all 48. The quick selection, all 163 saved cases, both scripted lifecycles and trials and inventory lint passed. The remaining slower tests and the stock clients were not run on this revision. Live use stays off.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "76c85dc7fe4057f5c417cd6c17569c60b8f3275ca47b6b024ef7a3847dddc1fb"
+    },
+    {
+      "change_id": "ylwkqwzmsvplkvsmuosrkllnqzxxrmrt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Notice late denied skills and wait for a neighbour's clean-up",
+      "body": "OpenCode lists a skill that appears after the first turn without the outer catalog tag. The local provider has no system updates, so OpenCode 2.6.7 sends that notice as escaped user text. The model-side check read neither form, and a denied skill announced this way passed. It now reads the notices and every single skill entry. A notice counts only against a skill, because a user can write one too.\n\nA launch that clears abandoned preflight folders holds the lock of each killed session for a moment. When eight killed sessions started again together, 82 of 640 starts were refused as already in use, although nobody used them. A launch now waits for the clean-up and is still refused at once by a session at work. The same measurement then showed no refusal.\n\nBoth new tests failed before the fix. The quick tests and 163 replays passed, and so did both scripted lifecycles and trials, the test lint and the guide links. Six scripted sessions of each client, killed during startup and started again together, all completed and left no folder behind. Slow tests and the stock clients were not run on this change.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "8c2e5d127055cb1ee6b104bb5e98bb5b4e9b9ebeb7445ee8f8a44ada79104e40"
     }
   ],
   "logs": {
@@ -324,6 +346,15 @@
       "lines": 2558,
       "gzip_bytes": null,
       "cutId": "a79fa8bd634e97d9e3672970ac6acfc4bdedb8284ebf4635e521865fbb46d22d",
+      "stream": "76a8c58f-df10-4c50-83a0-5f793297776b",
+      "generation": 1
+    },
+    "8c2e5d127055cb1ee6b104bb5e98bb5b4e9b9ebeb7445ee8f8a44ada79104e40": {
+      "url": null,
+      "bytes": 3173914,
+      "lines": 2883,
+      "gzip_bytes": null,
+      "cutId": "876b21d7071443e254f763fcdb627500cdf3226a03ac1a7377dbb0e35bb84969",
       "stream": "76a8c58f-df10-4c50-83a0-5f793297776b",
       "generation": 1
     }

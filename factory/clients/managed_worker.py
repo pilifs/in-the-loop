@@ -13,7 +13,7 @@ import sys
 import tempfile
 import time
 import uuid
-from contextlib import closing, contextmanager, nullcontext, suppress
+from contextlib import ExitStack, closing, contextmanager, nullcontext, suppress
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -151,6 +151,16 @@ def exclusive(lock):
 
 
 @contextmanager
+def claimed(folder, trace):
+    """Hold the session. A neighbour that is clearing abandoned launches can have its lock for a moment. Wait for that only."""
+    with ExitStack() as held:
+        with (folder / ".reclaim.lock").open("a") as gate:
+            fcntl.flock(gate, fcntl.LOCK_SH)
+            held.enter_context(exclusive(folder / (trace + ".lock")))
+        yield
+
+
+@contextmanager
 def provisional(folder, trace):
     """Keep proof of ownership outside the directories mounted in the sandbox."""
     with tempfile.TemporaryDirectory(dir=folder, prefix=f".launch-{trace}-") as scratch:
@@ -160,21 +170,26 @@ def provisional(folder, trace):
 
 def reclaim_launches(folder):
     """After a killed preflight, discard only owned, unlocked and unbound staging directories."""
-    for stage in folder.glob(".launch-*-*"):
-        trace = stage.name.removeprefix(".launch-")[:36]
-        lock = folder / (trace + ".lock")
+    with (folder / ".reclaim.lock").open("a") as gate:
         try:
-            if (str(uuid.UUID(trace)) != trace or not stage.name.startswith(f".launch-{trace}-")
-                    or stage.is_symlink() or not stage.is_dir() or lock.is_symlink() or not lock.is_file()):
-                continue
-            with exclusive(lock) as guard:
-                if (os.path.lexists(folder.parent / (trace + ".json")) or os.path.lexists(folder / trace)
-                        or not os.path.samestat((stage / ".owner").lstat(), os.fstat(guard.fileno()))):
+            fcntl.flock(gate, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            return  # another launch is starting or already clearing them
+        for stage in folder.glob(".launch-*-*"):
+            trace = stage.name.removeprefix(".launch-")[:36]
+            lock = folder / (trace + ".lock")
+            try:
+                if (str(uuid.UUID(trace)) != trace or not stage.name.startswith(f".launch-{trace}-")
+                        or stage.is_symlink() or not stage.is_dir() or lock.is_symlink() or not lock.is_file()):
                     continue
-                shutil.rmtree(stage)
-        except (OSError, Problem, ValueError):
-            # An active owner, an older format or an uncertain identity is not ours to remove.
-            continue
+                with exclusive(lock) as guard:
+                    if (os.path.lexists(folder.parent / (trace + ".json")) or os.path.lexists(folder / trace)
+                            or not os.path.samestat((stage / ".owner").lstat(), os.fstat(guard.fileno()))):
+                        continue
+                    shutil.rmtree(stage)
+            except (OSError, Problem, ValueError):
+                # An active owner, an older format or an uncertain identity is not ours to remove.
+                continue
 
 
 def completion(store, record):
@@ -200,7 +215,7 @@ def reconcile(client, trace, cwd, state, now):
     store = folder / trace
     path = state.resolve() / (trace + ".json")
     try:
-        with exclusive(folder / (trace + ".lock")):
+        with claimed(folder, trace):
             require(path.resolve() == path and store.resolve() == store, "moved offline binding")
             record = json.loads(path.read_bytes())
             require(record["schema"] == SCHEMA and record["client"] == client and record["session"] == trace
@@ -345,7 +360,7 @@ def run(args, cwd, state, prompt, *, emit, observer, resume, attempt_path, now):
         reclaim_launches(folder)
         store = folder / trace
         path = state / (trace + ".json")
-        with exclusive(folder / (trace + ".lock")):
+        with claimed(folder, trace):
             before = resume(trace, cwd)
             selection = dict(schema=SCHEMA, session=trace, folder=str(cwd), build=build, instructionsSha256=doc, **selected)
             if before:

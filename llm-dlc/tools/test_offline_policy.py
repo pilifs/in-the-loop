@@ -1,5 +1,6 @@
 """Offline resource selection, native registration and effective host permissions."""
 from contextlib import closing, redirect_stderr, redirect_stdout
+from html import escape
 from io import StringIO
 import json
 import os
@@ -149,6 +150,33 @@ class Resources(unittest.TestCase):
                              dict(name="skill", parameters=dict(properties=dict(name=dict(enum=["report"]))))]:
                     with self.assertRaisesRegex(Problem, "denied skill"):
                         model.respond(stage, dict(clean, tools=[shell, dict(function=tool)]))
+
+    def test_a_denied_skill_announced_after_the_first_turn_is_noticed(self):
+        # OpenCode 2.6.7 lists a later skill without the catalog's outer tag. A provider
+        # without system updates, such as the fixture, gets that notice as escaped user text.
+        known, _, late = scripted.BUILT_INS
+        with patch.object(policy, "ROOT", self.cwd / ".claude/skills"):
+            allowed = policy.inventory(["brief"])
+
+        def notice(name, description):
+            return (f"New skills are available in addition to those previously listed:\n  <skill>\n    <id>{name}</id>\n"
+                    f"    <name>{name}</name>\n    <description>{description}</description>\n  </skill>")
+
+        def forms(text):
+            wrapped = "hello\n<system-update>\n" + escape(text, quote=False) + "\n</system-update>"
+            return [dict(role="system", content=text), dict(role="user", content=wrapped),
+                    dict(role="user", content=[dict(type="text", text="hello"), dict(type="text", text=wrapped)])]
+
+        check = lambda message, **options: policy.verify_context(allowed, dict(messages=[message]), denied=[known], **options)
+        for item in (known, late):
+            for message in forms(notice(item["id"], item["description"])):
+                with self.assertRaisesRegex(Problem, "denied skill"):
+                    check(message, require_selected=False)
+        for message in forms(notice("brief", allowed["brief"]["description"])):
+            check(message, require_selected=False)
+            if message["role"] == "user":  # a notice inside user text is no proof that a selected skill is there
+                with self.assertRaisesRegex(Problem, "missing skill"):
+                    check(message)
 
     def test_removing_the_deny_rule_exposes_a_bundled_skill_to_the_check(self):
         rules = policy.opencode_permissions([])
