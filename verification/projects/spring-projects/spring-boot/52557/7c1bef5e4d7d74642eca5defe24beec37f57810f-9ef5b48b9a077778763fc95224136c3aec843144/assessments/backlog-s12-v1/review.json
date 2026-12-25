@@ -1,0 +1,758 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/spring-projects/spring-boot/pull/52557",
+  "kind": "landed",
+  "summary": "S12 · Spring Boot #52557 · Microsecond output keeps the full signed range",
+  "revisions": {
+    "parent": "7c1bef5e4d7d74642eca5defe24beec37f57810f",
+    "fix": "9ef5b48b9a077778763fc95224136c3aec843144"
+  },
+  "compare": "https://github.com/spring-projects/spring-boot/compare/7c1bef5e4d7d74642eca5defe24beec37f57810f...9ef5b48b9a077778763fc95224136c3aec843144",
+  "submittedHead": "e6202912c650632ae33123708f0948d1e15fa4f7",
+  "targetTip": null,
+  "previousReport": "verification/projects/spring-projects/spring-boot/52557/7c1bef5e4d7d74642eca5defe24beec37f57810f-9ef5b48b9a077778763fc95224136c3aec843144/review.md",
+  "state": "reported",
+  "claims": [
+    {
+      "id": "S12.1",
+      "role": "Intent",
+      "statement": "`ArithmeticException` → `9223372036854775807us`.",
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "control": "S12.3",
+      "domain": "Take `m = Long.MAX_VALUE`.",
+      "basis": "The requested count fits exactly even though multiplying it by 1,000 exceeds `long`.",
+      "falsifier": "A different result, exception phase or post-state on either side.",
+      "observerChallenge": {
+        "alternative": "Round negative microseconds down.",
+        "observation": "Take `m = Long.MAX_VALUE`. Compare the complete registered return or exception.",
+        "independentControl": "S12.3"
+      },
+      "parentQuestions": [
+        "B05.1"
+      ],
+      "deployment": "pins",
+      "expected": {
+        "parent": {
+          "return": "print threw java.lang.ArithmeticException cause=null"
+        },
+        "fix": {
+          "return": "9223372036854775807us"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "S12.1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "print threw java.lang.ArithmeticException cause=null"
+          },
+          "receipt": "runs/20261215-095519-pr-spring-boot-52557-review-406da010/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "S12.1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "9223372036854775807us"
+          },
+          "receipt": "runs/20261215-095519-pr-spring-boot-52557-review-406da010/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "S12.2",
+      "role": "Variation",
+      "statement": "`ArithmeticException` → `-9223372036854775808us`.",
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "control": "S12.3",
+      "domain": "Change only `m` to `Long.MIN_VALUE`.",
+      "basis": "The negative endpoint is a valid signed count in its own right.",
+      "falsifier": "A different result, exception phase or post-state on either side.",
+      "observerChallenge": {
+        "alternative": "Round negative microseconds down.",
+        "observation": "Change only `m` to `Long.MIN_VALUE`. Compare the complete registered return or exception.",
+        "independentControl": "S12.3"
+      },
+      "parentQuestions": [
+        "B05.2"
+      ],
+      "deployment": "pins",
+      "expected": {
+        "parent": {
+          "return": "print threw java.lang.ArithmeticException cause=null"
+        },
+        "fix": {
+          "return": "-9223372036854775808us"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "S12.2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "print threw java.lang.ArithmeticException cause=null"
+          },
+          "receipt": "runs/20261215-095519-pr-spring-boot-52557-review-406da010/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "S12.2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "-9223372036854775808us"
+          },
+          "receipt": "runs/20261215-095519-pr-spring-boot-52557-review-406da010/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "S12.3",
+      "role": "Control",
+      "statement": "Both return `-1us`.",
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "control": "S12.3",
+      "domain": "Print `Duration.ofNanos(-1999)` in the same unit.",
+      "basis": "Discarding a fractional microsecond truncates toward zero.",
+      "falsifier": "A different result, exception phase or post-state on either side.",
+      "observerChallenge": {
+        "alternative": "Round negative microseconds down.",
+        "observation": "Print `Duration.ofNanos(-1999)` in the same unit. Compare the complete registered return or exception.",
+        "independentControl": "S12.3"
+      },
+      "parentQuestions": [
+        "B05.3"
+      ],
+      "deployment": "pins",
+      "expected": {
+        "parent": {
+          "return": "-1us"
+        },
+        "fix": {
+          "return": "-1us"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "S12.3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "-1us"
+          },
+          "receipt": "runs/20261215-095519-pr-spring-boot-52557-review-406da010/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "S12.3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "-1us"
+          },
+          "receipt": "runs/20261215-095519-pr-spring-boot-52557-review-406da010/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "S12.4",
+      "role": "Challenge",
+      "statement": "Parent throws in both prints. Merge round-trips the first to exactly `m` microseconds and throws `ArithmeticException` on the second.",
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "control": "S12.3",
+      "domain": "Add 999 ns to the positive endpoint, print and parse. Separately add 1,000 ns to that original endpoint and print.",
+      "basis": "The final representable bucket spans 1,000 consecutive nanosecond counts. The next whole microsecond is out of range.",
+      "falsifier": "A different result, exception phase or post-state on either side.",
+      "observerChallenge": {
+        "alternative": "Round negative microseconds down.",
+        "observation": "Add 999 ns to the positive endpoint, print and parse. Separately add 1,000 ns to that original endpoint and print. Compare the complete registered return or exception.",
+        "independentControl": "S12.3"
+      },
+      "parentQuestions": [
+        "B05.4"
+      ],
+      "deployment": "pins",
+      "expected": {
+        "parent": {
+          "return": "+999ns print threw java.lang.ArithmeticException cause=null / +1000ns print threw java.lang.ArithmeticException cause=null"
+        },
+        "fix": {
+          "return": "+999ns 9223372036854775807us parsedAsEndpoint=true / +1000ns print threw java.lang.ArithmeticException cause=null"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "S12.4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "+999ns print threw java.lang.ArithmeticException cause=null / +1000ns print threw java.lang.ArithmeticException cause=null"
+          },
+          "receipt": "runs/20261215-095519-pr-spring-boot-52557-review-406da010/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "S12.4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "+999ns 9223372036854775807us parsedAsEndpoint=true / +1000ns print threw java.lang.ArithmeticException cause=null"
+          },
+          "receipt": "runs/20261215-095519-pr-spring-boot-52557-review-406da010/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "S12.5",
+      "role": "Challenge",
+      "statement": "-999ns print threw java.lang.ArithmeticException cause=null / -1000ns print threw java.lang.ArithmeticException cause=null to -999ns -9223372036854775808us parsedAsEndpoint=true / -1000ns print threw java.lang.ArithmeticException cause=null",
+      "subjectId": "subject-af0190bfc1b8",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "control": "S12.3",
+      "domain": "Mirror the last two outward displacements at the minimum.",
+      "basis": "Mirror the last two outward displacements at the minimum. The expected readback is computed from the card's independent model.",
+      "falsifier": "A different result, exception phase or post-state on either side.",
+      "observerChallenge": {
+        "alternative": "Round negative microseconds down.",
+        "observation": "Mirror the last two outward displacements at the minimum. Compare the complete registered return or exception.",
+        "independentControl": "S12.3"
+      },
+      "parentQuestions": [
+        "B05.1",
+        "B05.3"
+      ],
+      "deployment": "pins",
+      "expected": {
+        "parent": {
+          "return": "-999ns print threw java.lang.ArithmeticException cause=null / -1000ns print threw java.lang.ArithmeticException cause=null"
+        },
+        "fix": {
+          "return": "-999ns -9223372036854775808us parsedAsEndpoint=true / -1000ns print threw java.lang.ArithmeticException cause=null"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "S12.5",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "-999ns print threw java.lang.ArithmeticException cause=null / -1000ns print threw java.lang.ArithmeticException cause=null"
+          },
+          "receipt": "runs/20261215-095519-pr-spring-boot-52557-review-406da010/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "S12.5",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "-999ns -9223372036854775808us parsedAsEndpoint=true / -1000ns print threw java.lang.ArithmeticException cause=null"
+          },
+          "receipt": "runs/20261215-095519-pr-spring-boot-52557-review-406da010/observations.json",
+          "deployment": "pins"
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261215-095519-pr-spring-boot-52557-review-406da010",
+      "state": "collected",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "d36cf16be374f5de81337b27ba3deacb65f8a45b",
+      "finishedAt": "2026-12-15T14:43:39+00:00",
+      "receiptSha256": "4c8528c21a85122fd39803bce5196a16985a5edcce9718ae5f42e754700dbf76",
+      "specification": "../../../../../../../jobs/2026/12/15/20261215-095519-pr-spring-boot-52557-review-406da010.json",
+      "wallSeconds": 268.3,
+      "evidence": "runs/20261215-095519-pr-spring-boot-52557-review-406da010/execution.json"
+    }
+  ],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setup": {
+    "lock": "verification/setups/proof-backlog-stages-2-3/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-25.0.5-8-LTS",
+      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+      "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/c13361ade4c079c3515623536771b4d6812cd9b3515a6476883536df972ab494.json",
+        "job": "20261214-185432-spring-03-boot-b05-landed-tests-810e328b",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "S12.3"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 10
+    },
+    "timeToFirstUsefulSeconds": 17299.308879,
+    "maintainerQuestions": 0,
+    "openFormalSides": 0
+  },
+  "questions": [],
+  "priorWork": "verification/projects/spring-projects/spring-boot/52557/7c1bef5e4d7d74642eca5defe24beec37f57810f-9ef5b48b9a077778763fc95224136c3aec843144/review.md supplies the original histories. Only the registered child domain is in scope.",
+  "planSha256": "ec461c572e527dbbb887cc28cf8d91fdc72db718af201cd865f2b9e8c18f65b5",
+  "assessment": "backlog-s12-v1",
+  "previousAssessment": "../../review.md",
+  "originalDeployment": "original-deployment.json",
+  "routing": {
+    "schema": "project-routing/v1",
+    "url": "https://github.com/spring-projects/spring-boot/pull/52557",
+    "revisions": {
+      "parent": "7c1bef5e4d7d74642eca5defe24beec37f57810f",
+      "fix": "9ef5b48b9a077778763fc95224136c3aec843144"
+    },
+    "trees": {
+      "parent": "63cf470d37d7674b60e41821a2b6194c7d7217df",
+      "fix": "4aca6249e5e5361fd2fd5d3e824b4ede5b10f278"
+    },
+    "changedFiles": 3,
+    "complete": true,
+    "rows": [
+      {
+        "id": "subject-af0190bfc1b8",
+        "subject": "shipped-runtime",
+        "consumer": "callers of the shipped API",
+        "relation": "intent",
+        "method": "original-jvm",
+        "decision": "build-proof",
+        "minimumInput": "original module, ordered dependencies and observation JVM",
+        "rationale": [
+          "The changed Java source belongs to the module's main implementation."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "core/spring-boot/src/main/java/org/springframework/boot/convert/DurationStyle.java",
+            "blob": "15c501c71c51238ce83c2404edb88066f111d236",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "core/spring-boot/src/main/java/org/springframework/boot/convert/DurationStyle.java",
+            "blob": "567f5ac94dbf8b662796e4c3ccc58c3bd01d301b",
+            "mode": "100644",
+            "change": "M"
+          }
+        ],
+        "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+      },
+      {
+        "id": "subject-c40c0dab7f39",
+        "subject": "repository-test",
+        "consumer": "upstream test authors",
+        "relation": "intent",
+        "method": "pinned-source",
+        "decision": "scope",
+        "minimumInput": "test invocation or oracle in the pinned blobs",
+        "rationale": [
+          "The changed file is an upstream test source or fixture."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "core/spring-boot/src/test/java/org/springframework/boot/convert/DurationStyleTests.java",
+            "blob": "4150e2d8646340deca401fac5df35c67e61ce228",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "core/spring-boot/src/test/java/org/springframework/boot/convert/DurationStyleTests.java",
+            "blob": "885e54f3e4b0e86b2af0f80a3a68934636c13804",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "parent",
+            "path": "core/spring-boot/src/test/java/org/springframework/boot/convert/DurationToNumberConverterTests.java",
+            "blob": "675fcf42702d767b23d271a4aaece6bb196d3fb5",
+            "mode": "100644",
+            "change": "M"
+          },
+          {
+            "side": "fix",
+            "path": "core/spring-boot/src/test/java/org/springframework/boot/convert/DurationToNumberConverterTests.java",
+            "blob": "90c13c714510466b6dc1345a137597b70c76634b",
+            "mode": "100644",
+            "change": "M"
+          }
+        ],
+        "question": "Which source contract or test invocation changed?"
+      }
+    ],
+    "decision": "build-proof",
+    "auditRequested": false,
+    "decidedBy": "pinned Git tree classifier",
+    "firstBlocker": null,
+    "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+  },
+  "qualifiedQuestions": [
+    {
+      "id": "S12.1",
+      "domain": "Take `m = Long.MAX_VALUE`.",
+      "role": "Intent",
+      "population": "new",
+      "statement": "`ArithmeticException` → `9223372036854775807us`.",
+      "basis": "The requested count fits exactly even though multiplying it by 1,000 exceeds `long`.",
+      "falsifier": "A different result, exception phase or post-state on either side.",
+      "control": "S12.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "print threw java.lang.ArithmeticException cause=null"
+        },
+        "fix": {
+          "return": "9223372036854775807us"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261215-095519-pr-spring-boot-52557-review-406da010/observations.json",
+          "observed": {
+            "return": "print threw java.lang.ArithmeticException cause=null"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261215-095519-pr-spring-boot-52557-review-406da010/observations.json",
+          "observed": {
+            "return": "9223372036854775807us"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "S12.2",
+      "domain": "Change only `m` to `Long.MIN_VALUE`.",
+      "role": "Variation",
+      "population": "new",
+      "statement": "`ArithmeticException` → `-9223372036854775808us`.",
+      "basis": "The negative endpoint is a valid signed count in its own right.",
+      "falsifier": "A different result, exception phase or post-state on either side.",
+      "control": "S12.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "print threw java.lang.ArithmeticException cause=null"
+        },
+        "fix": {
+          "return": "-9223372036854775808us"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261215-095519-pr-spring-boot-52557-review-406da010/observations.json",
+          "observed": {
+            "return": "print threw java.lang.ArithmeticException cause=null"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261215-095519-pr-spring-boot-52557-review-406da010/observations.json",
+          "observed": {
+            "return": "-9223372036854775808us"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "S12.3",
+      "domain": "Print `Duration.ofNanos(-1999)` in the same unit.",
+      "role": "Control",
+      "population": "new",
+      "statement": "Both return `-1us`.",
+      "basis": "Discarding a fractional microsecond truncates toward zero.",
+      "falsifier": "A different result, exception phase or post-state on either side.",
+      "control": "S12.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "-1us"
+        },
+        "fix": {
+          "return": "-1us"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261215-095519-pr-spring-boot-52557-review-406da010/observations.json",
+          "observed": {
+            "return": "-1us"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261215-095519-pr-spring-boot-52557-review-406da010/observations.json",
+          "observed": {
+            "return": "-1us"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "S12.4",
+      "domain": "Add 999 ns to the positive endpoint, print and parse. Separately add 1,000 ns to that original endpoint and print.",
+      "role": "Challenge",
+      "population": "new",
+      "statement": "Parent throws in both prints. Merge round-trips the first to exactly `m` microseconds and throws `ArithmeticException` on the second.",
+      "basis": "The final representable bucket spans 1,000 consecutive nanosecond counts. The next whole microsecond is out of range.",
+      "falsifier": "A different result, exception phase or post-state on either side.",
+      "control": "S12.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "+999ns print threw java.lang.ArithmeticException cause=null / +1000ns print threw java.lang.ArithmeticException cause=null"
+        },
+        "fix": {
+          "return": "+999ns 9223372036854775807us parsedAsEndpoint=true / +1000ns print threw java.lang.ArithmeticException cause=null"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261215-095519-pr-spring-boot-52557-review-406da010/observations.json",
+          "observed": {
+            "return": "+999ns print threw java.lang.ArithmeticException cause=null / +1000ns print threw java.lang.ArithmeticException cause=null"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261215-095519-pr-spring-boot-52557-review-406da010/observations.json",
+          "observed": {
+            "return": "+999ns 9223372036854775807us parsedAsEndpoint=true / +1000ns print threw java.lang.ArithmeticException cause=null"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "S12.5",
+      "domain": "Mirror the last two outward displacements at the minimum.",
+      "role": "Challenge",
+      "population": "new",
+      "statement": "-999ns print threw java.lang.ArithmeticException cause=null / -1000ns print threw java.lang.ArithmeticException cause=null to -999ns -9223372036854775808us parsedAsEndpoint=true / -1000ns print threw java.lang.ArithmeticException cause=null",
+      "basis": "Mirror the last two outward displacements at the minimum. The expected readback is computed from the card's independent model.",
+      "falsifier": "A different result, exception phase or post-state on either side.",
+      "control": "S12.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "-999ns print threw java.lang.ArithmeticException cause=null / -1000ns print threw java.lang.ArithmeticException cause=null"
+        },
+        "fix": {
+          "return": "-999ns -9223372036854775808us parsedAsEndpoint=true / -1000ns print threw java.lang.ArithmeticException cause=null"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261215-095519-pr-spring-boot-52557-review-406da010/observations.json",
+          "observed": {
+            "return": "-999ns print threw java.lang.ArithmeticException cause=null / -1000ns print threw java.lang.ArithmeticException cause=null"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261215-095519-pr-spring-boot-52557-review-406da010/observations.json",
+          "observed": {
+            "return": "-999ns -9223372036854775808us parsedAsEndpoint=true / -1000ns print threw java.lang.ArithmeticException cause=null"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    }
+  ],
+  "primaryOutcome": "covered",
+  "evidenceClasses": {
+    "finite original JVM": 5
+  },
+  "pairedProductProofs": 0,
+  "environmentAdmission": {
+    "eligible": [
+      "S12.1",
+      "S12.2",
+      "S12.3",
+      "S12.4",
+      "S12.5"
+    ],
+    "blocked": {},
+    "prepared": {
+      "compile": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "25.0.5+8-LTS",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "resolved": {
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "receiptKey": "c13361ade4c079c3515623536771b4d6812cd9b3515a6476883536df972ab494",
+        "jobReceiptSha256": "0da835e32a588c68e5465655a37525f43204350174c0b749fee1864e439342f6",
+        "revisions": {
+          "parent": "7c1bef5e4d7d74642eca5defe24beec37f57810f",
+          "fix": "9ef5b48b9a077778763fc95224136c3aec843144"
+        }
+      },
+      "observation": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "25.0.5+8-LTS",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "resolved": {
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "receiptKey": "c13361ade4c079c3515623536771b4d6812cd9b3515a6476883536df972ab494",
+        "jobReceiptSha256": "0da835e32a588c68e5465655a37525f43204350174c0b749fee1864e439342f6",
+        "revisions": {
+          "parent": "7c1bef5e4d7d74642eca5defe24beec37f57810f",
+          "fix": "9ef5b48b9a077778763fc95224136c3aec843144"
+        }
+      },
+      "checker": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "25.0.5+8-LTS",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "resolved": {
+          "version": "25.0.5+8-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "034f84cfbde6cb9abfacd396a30aba38d5f2e9b5ca6b18e94984cef1b495c4e3"
+        },
+        "receiptKey": "c13361ade4c079c3515623536771b4d6812cd9b3515a6476883536df972ab494",
+        "jobReceiptSha256": "0da835e32a588c68e5465655a37525f43204350174c0b749fee1864e439342f6",
+        "revisions": {
+          "parent": "7c1bef5e4d7d74642eca5defe24beec37f57810f",
+          "fix": "9ef5b48b9a077778763fc95224136c3aec843144"
+        }
+      }
+    },
+    "roleStops": {}
+  },
+  "limitation": "The evidence covers the registered inputs and environments.",
+  "findings": []
+}
