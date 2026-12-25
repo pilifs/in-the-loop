@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T07:59:06.723Z",
-  "ended": "2026-12-24T22:51:03.698Z",
-  "duration_seconds": 139917,
+  "ended": "2026-12-25T01:56:35.014Z",
+  "duration_seconds": 151048,
   "stats": {
-    "turns": 9,
-    "api_calls": 1869,
-    "tool_calls": 3606,
-    "tool_errors": 44,
-    "compactions": 3,
+    "turns": 11,
+    "api_calls": 2034,
+    "tool_calls": 4000,
+    "tool_errors": 48,
+    "compactions": 4,
     "peak_context_tokens": 550659,
     "usage": {
-      "input_tokens": 2610872,
-      "output_tokens": 504674,
-      "cache_read_input_tokens": 554739818,
+      "input_tokens": 2904472,
+      "output_tokens": 556116,
+      "cache_read_input_tokens": 584052792,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1789,
-    "Bash": 1636,
+    "exec": 1951,
+    "Bash": 1868,
     "apply_patch": 112,
     "wait": 35,
     "sleep": 32,
@@ -182,24 +182,38 @@
     {
       "index": 3,
       "started": "2026-12-24T22:07:46.943Z",
-      "ended": "2026-12-24T22:51:03.698Z",
+      "ended": "2026-12-25T00:51:47.127Z",
       "turns": 1,
-      "api_calls": 125,
+      "api_calls": 126,
       "usage": {
-        "input_tokens": 205959,
-        "output_tokens": 37506,
-        "cache_read_input_tokens": 17807980,
+        "input_tokens": 206044,
+        "output_tokens": 40830,
+        "cache_read_input_tokens": 18022636,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 214269
+      "peak_context_tokens": 214741
+    },
+    {
+      "index": 4,
+      "started": "2026-12-25T00:51:47.142Z",
+      "ended": "2026-12-25T01:56:35.014Z",
+      "turns": 2,
+      "api_calls": 164,
+      "usage": {
+        "input_tokens": 293515,
+        "output_tokens": 48118,
+        "cache_read_input_tokens": 29098318,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 293026
     }
   ],
   "log": {
-    "sha256": "faf207d7328f0ea43116587b299c7d0b3cddc34a366c7b7af931ae254591a0d2",
-    "bytes": 16458525,
-    "lines": 14750,
+    "sha256": "794863c09fb2dc8b5a6a8536ac3705dfb8f1f767ac7c5c6331711d030b04c9ab",
+    "bytes": 19097416,
+    "lines": 16029,
     "gzip_bytes": null,
-    "cutId": "12fb3fada1f348354b281aaa42ba2422f2aebd74bc20a8d3830729ade8f881b3",
+    "cutId": "2c7f561d676214a7bea58227e6500a7bd19ab5cf563384902a1b2fad5913ec3d",
     "generation": 1,
     "stream": "01a2a1e9-2219-72b3-bac5-c8af066fdaa4"
   },
@@ -420,6 +434,14 @@
       "summary": "Job results · 1 failed",
       "body": "Outputs applied for 0 of the 1 job(s); 1 declared or produced none. 20261224-223019-resolve-ef4ed2115b09-u18-build-the-jars: failed: 1 failed step(s) in 18m41s, peak 6.8 GiB (estimated 20m00s, 6.0 GiB) Collected by the shared verification keeper.",
       "log_sha256": "faf207d7328f0ea43116587b299c7d0b3cddc34a366c7b7af931ae254591a0d2"
+    },
+    {
+      "change_id": "zrvotylvypnukrukmqsruurmnqmkqvyo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 1 failed",
+      "body": "Outputs applied for 0 of the 1 job(s); 1 declared or produced none. 20261225-015426-measure-where-one-quick-checker-commit-c: failed: 1 failed step(s) in 0.4s, peak 29.8 MiB (estimated 10m00s, 12.0 GiB); not fulfilled: 0 test(s) executed, and the step promised at least 600 (the log has no per-file summary from the required repository test runner) (and 1 more) Collected by the shared verification keeper.",
+      "log_sha256": "794863c09fb2dc8b5a6a8536ac3705dfb8f1f767ac7c5c6331711d030b04c9ab"
     }
   ],
   "logs": {
@@ -654,6 +676,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "12fb3fada1f348354b281aaa42ba2422f2aebd74bc20a8d3830729ade8f881b3",
+      "stream": "01a2a1e9-2219-72b3-bac5-c8af066fdaa4",
+      "generation": 1
+    },
+    "794863c09fb2dc8b5a6a8536ac3705dfb8f1f767ac7c5c6331711d030b04c9ab": {
+      "url": null,
+      "bytes": 19097416,
+      "lines": 16029,
+      "gzip_bytes": null,
+      "cutId": "2c7f561d676214a7bea58227e6500a7bd19ab5cf563384902a1b2fad5913ec3d",
       "stream": "01a2a1e9-2219-72b3-bac5-c8af066fdaa4",
       "generation": 1
     }

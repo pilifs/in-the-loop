@@ -3,6 +3,39 @@
   "shard": "2026/12/25",
   "results": [
     {
+      "id": "20261225-015426-measure-where-one-quick-checker-commit-c",
+      "title": "Measure where one quick checker commit check spends its time",
+      "status": "failed",
+      "summary": "failed: 1 failed step(s) in 0.4s, peak 29.8 MiB (estimated 10m00s, 12.0 GiB); not fulfilled: 0 test(s) executed, and the step promised at least 600 (the log has no per-file summary from the required repository test runner) (and 1 more)",
+      "attention": [
+        "declared output timing.json was not produced",
+        "step 1 (Time the quick selection) exited 1, expected 0",
+        "step 1 (Time the quick selection) did not keep its promise: 0 test(s) executed, and the step promised at least 600 (the log has no per-file summary from the required repository test runner)",
+        "required output timing.json is not there (missing): the job is not fulfilled without it"
+      ],
+      "capabilities": [
+        "tests:cost"
+      ],
+      "purpose": "test",
+      "links": {
+        "paths": [
+          "lib/tools/checker_timing.py"
+        ]
+      },
+      "sourceCommit": "a79316e3bd176a2b0905018dae3235a4d705ca9a",
+      "finishedAt": "2026-12-25T01:55:54+00:00",
+      "wallSeconds": 0.4,
+      "peakMemoryBytes": 31236096,
+      "estimate": {
+        "cpus": 8.0,
+        "memoryBytes": 12884901888,
+        "durationSeconds": 600.0,
+        "notes": "Four Rust targets concurrently. In 58 quick checks of the checker the median peak was 8.5 GiB and the 90th percentile about 12 GiB. Allow extra time to compile dependencies once."
+      },
+      "host": "vm-1",
+      "result": "2026/12/25/20261225-015426-measure-where-one-quick-checker-commit-c/result.json"
+    },
+    {
       "id": "20261225-014954-measure-where-one-quick-checker-commit-c-11f913c80e13",
       "title": "Measure where one quick checker commit check spends its time",
       "status": "failed",
