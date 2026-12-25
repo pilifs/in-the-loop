@@ -73,13 +73,20 @@ def sample(stop):
 
 
 def prepare(folder, timings):
+    # The runner can satisfy the Cargo and JDK requirements outside PATH.
+    # Include jj for the Python architecture checks in a non-login shell.
+    paths = [os.environ.get("PATH", os.defpath), str(Path.home() / ".cargo/bin"), str(Path.home() / ".local/bin")]
+    if os.environ.get("JAVA_HOME"):
+        paths.append(str(Path(os.environ["JAVA_HOME"]) / "bin"))
+    os.environ["PATH"] = os.pathsep.join(paths)
     # An archive keeps the wrapper out of programs that never reference CaDiCaL.
     obj, archive = folder / "solver.o", folder / "solver.a"
     subprocess.run(["cc", "-O2", "-fPIC", "-c", Path(__file__).with_name("solver_time.c"),
                     "-DTIMINGS=" + json.dumps(str(timings)), "-o", obj], check=True)
     subprocess.run(["ar", "rcs", archive, obj], check=True)
     flags = ["-Clink-arg=-Wl,--wrap=ccadical_solve", f"-Clink-arg={archive}"]
-    os.environ.update(CARGO_TARGET_DIR=str(folder / "target"), CARGO_NET_OFFLINE="true",
+    os.environ.update(CARGO_TARGET_DIR=str(folder / "target"), CARGO_BUILD_BUILD_DIR=str(folder / "build"),
+                      CARGO_NET_OFFLINE="true",
                       CARGO_ENCODED_RUSTFLAGS="\x1f".join(flags))
     profile = ["--manifest-path", "lib/Cargo.toml", "--profile", "test-fast", "--target-dir", str(folder / "target")]
     subprocess.run(["cargo", "build", "--locked", "--lib", *profile], check=True)

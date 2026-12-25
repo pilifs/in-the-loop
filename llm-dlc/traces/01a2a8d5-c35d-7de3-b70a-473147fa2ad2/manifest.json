@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T21:23:42.211Z",
-  "ended": "2026-12-25T01:50:33.117Z",
-  "duration_seconds": 16011,
+  "ended": "2026-12-25T01:55:10.786Z",
+  "duration_seconds": 16289,
   "stats": {
     "turns": 8,
-    "api_calls": 238,
-    "tool_calls": 430,
+    "api_calls": 268,
+    "tool_calls": 481,
     "tool_errors": 3,
     "compactions": 1,
     "peak_context_tokens": 409697,
     "usage": {
-      "input_tokens": 532368,
-      "output_tokens": 112264,
-      "cache_read_input_tokens": 47937301,
+      "input_tokens": 554928,
+      "output_tokens": 120435,
+      "cache_read_input_tokens": 52474776,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 228,
-    "Bash": 198,
+    "exec": 258,
+    "Bash": 219,
     "send_message_to_user_async": 2,
     "sleep": 1,
     "wait": 1
@@ -54,24 +54,24 @@
     {
       "index": 1,
       "started": "2026-12-25T01:36:42.125Z",
-      "ended": "2026-12-25T01:50:33.117Z",
+      "ended": "2026-12-25T01:55:10.786Z",
       "turns": 2,
-      "api_calls": 65,
+      "api_calls": 95,
       "usage": {
-        "input_tokens": 131087,
-        "output_tokens": 25937,
-        "cache_read_input_tokens": 5847461,
+        "input_tokens": 153647,
+        "output_tokens": 34108,
+        "cache_read_input_tokens": 10384936,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 139965
+      "peak_context_tokens": 162113
     }
   ],
   "log": {
-    "sha256": "271f8f2b7991391f74bd47d10a4a3fe833bd59d1f7c7e9ecb182ff404ac082a7",
-    "bytes": 4109442,
-    "lines": 1952,
+    "sha256": "dd0165126123498aac29386a40fcd7e509410bd75d3ce2b3fd7060e963a403f7",
+    "bytes": 4302265,
+    "lines": 2193,
     "gzip_bytes": null,
-    "cutId": "c3f3a29c21649af2d1d079b8c75276bda8614f5204fc59216016edf44ec6293b",
+    "cutId": "cc69d3550e7d124fe9bebb3483cefe69bf7a02dfa6617f301657ec54e80b6874",
     "generation": 1,
     "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2"
   },
@@ -156,6 +156,14 @@
       "summary": "Time one quick checker commit check (verification pending)",
       "body": "Give the quick selector the source path of the checker in a frozen export. Rebuild the package with warm dependencies. Measure build and discovery time, sample child CPU and time native CaDiCaL calls in a private build so overlapping work stays visible.\n\nJob 20261225-014954-measure-where-one-quick-checker-commit-c-11f913c80e13 measures the full quick selection for that path. The timing instrumentation passed a small linking and process overlap check. All 77 selected tests and 168 saved replays passed, as did cost lint and guide links. The user reserves slow tests for the integrated line.",
       "log_sha256": "271f8f2b7991391f74bd47d10a4a3fe833bd59d1f7c7e9ecb182ff404ac082a7"
+    },
+    {
+      "change_id": "yovxmmkpvqluxlzlvywtvsvmznyyyqul",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Find Cargo in the timing job (verification pending)",
+      "body": "The runner found Cargo through its Rustup fallback, but the step could not start it. Append the runner's fallback tool directories to PATH and keep Cargo's intermediate files under the job's temporary folder too.\n\nJob 20261225-015426-measure-where-one-quick-checker-commit-c replaces the failed attempt. A small linked fixture ran with PATH initially limited to /usr/bin and /bin. All 28 selected tests passed, 168 replays agreed and lint passed.",
+      "log_sha256": "dd0165126123498aac29386a40fcd7e509410bd75d3ce2b3fd7060e963a403f7"
     }
   ],
   "logs": {
@@ -246,6 +254,15 @@
       "lines": 1952,
       "gzip_bytes": null,
       "cutId": "c3f3a29c21649af2d1d079b8c75276bda8614f5204fc59216016edf44ec6293b",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "dd0165126123498aac29386a40fcd7e509410bd75d3ce2b3fd7060e963a403f7": {
+      "url": null,
+      "bytes": 4302265,
+      "lines": 2193,
+      "gzip_bytes": null,
+      "cutId": "cc69d3550e7d124fe9bebb3483cefe69bf7a02dfa6617f301657ec54e80b6874",
       "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
       "generation": 1
     }
