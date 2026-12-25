@@ -12,38 +12,46 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-25T00:41:35Z",
-  "ended": "2026-12-25T02:05:03Z",
-  "duration_seconds": 5008,
+  "ended": "2026-12-25T02:16:09Z",
+  "duration_seconds": 5674,
   "stats": {
     "turns": 4,
-    "api_calls": 138,
-    "tool_calls": 183,
-    "tool_errors": 5,
+    "api_calls": 167,
+    "tool_calls": 258,
+    "tool_errors": 6,
     "compactions": 1,
     "peak_context_tokens": 495367,
     "usage": {
-      "input_tokens": 1061211,
-      "output_tokens": 148475,
-      "cache_read_input_tokens": 42880314,
+      "input_tokens": 1338655,
+      "output_tokens": 215307,
+      "cache_read_input_tokens": 48708910,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 98,
-    "Read": 65,
-    "Write": 12,
-    "Edit": 8
+    "Bash": 125,
+    "Read": 103,
+    "Write": 19,
+    "Edit": 8,
+    "manage_task": 3
   },
   "files_touched": [
     "~/.cache/in-the-loop/sh-r/adopt-provenance.txt",
     "~/.cache/in-the-loop/sh-r/adopt-sha-2-phase-one.txt",
+    "~/.cache/in-the-loop/sh-r/disprove_sha2.py",
+    "~/.cache/in-the-loop/sh-r/note-across-ambiguity.txt",
     "~/.cache/in-the-loop/sh-r/note-agy-external-cwd.txt",
     "~/.cache/in-the-loop/sh-r/note-agy-subagent.txt",
     "~/.cache/in-the-loop/sh-r/note-capture-edges.txt",
+    "~/.cache/in-the-loop/sh-r/note-fork-after-incomplete.txt",
     "~/.cache/in-the-loop/sh-r/note-intervening-boundary.txt",
+    "~/.cache/in-the-loop/sh-r/note-invalid-integration-interrupt.txt",
+    "~/.cache/in-the-loop/sh-r/note-managed-leg-phase.txt",
+    "~/.cache/in-the-loop/sh-r/note-named-through-and-merge.txt",
     "~/.cache/in-the-loop/sh-r/note-retry-successful.txt",
     "~/.cache/in-the-loop/sh-r/repro.py",
-    "~/.cache/in-the-loop/sh-r/sha-1-report.md"
+    "~/.cache/in-the-loop/sh-r/sha-1-report.md",
+    "~/.cache/in-the-loop/sh-r/sha-2-report.md"
   ],
   "context_windows": [
     {
@@ -63,24 +71,24 @@
     {
       "index": 1,
       "started": "2026-12-25T02:03:26Z",
-      "ended": "2026-12-25T02:05:03Z",
+      "ended": "2026-12-25T02:16:09Z",
       "turns": 0,
-      "api_calls": 2,
+      "api_calls": 31,
       "usage": {
-        "input_tokens": 26019,
-        "output_tokens": 1188,
-        "cache_read_input_tokens": 18612,
+        "input_tokens": 303463,
+        "output_tokens": 68020,
+        "cache_read_input_tokens": 5847208,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 26020
+      "peak_context_tokens": 293174
     }
   ],
   "log": {
-    "sha256": "0c1fa67949fff152b6fa244e366a101dff1d14b61d5a4e427223f44bc8434f8a",
-    "bytes": 1307311,
-    "lines": 362,
+    "sha256": "e9c0653558d75c23feb2e983bcfad25a2230a51458ece0e2ce48d19e4f47d961",
+    "bytes": 2045010,
+    "lines": 476,
     "gzip_bytes": null,
-    "cutId": "2e08000be90739a38bcb0f2047fe116b088af2516636234dcc9b8c605d86fef9",
+    "cutId": "2050e1cea9839f7f66f5a08a3cfc370d3415bb1b8ebb972b0bd0b0f2390c6e60",
     "generation": 1,
     "stream": "b849930f-3079-4855-858d-d433ad6435d3"
   },
@@ -133,6 +141,14 @@
       "summary": "Job results · 1 passed",
       "body": "Outputs applied for 1 of the 1 job(s). 20261225-020156-resolve-4399f3821fec-read-the-checker-to: passed: 1 passed step(s) in 1.2s, peak 192.9 MiB (estimated 20m00s, 2.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
       "log_sha256": "0c1fa67949fff152b6fa244e366a101dff1d14b61d5a4e427223f44bc8434f8a"
+    },
+    {
+      "change_id": "nuvvkrxwmzwluzoszykrxrtvwvlovpkm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "spring-04-batch-pin · 3 passed",
+      "body": "Outputs applied for 3 of the 3 job(s). 20261225-020923-match-released-inputs-for-j09-of-the-set: passed: 1 passed step(s) in 5.3s, peak 59.0 MiB (estimated 30m00s, 2.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261225-020924-match-released-inputs-for-j09-parent-rel: passed: 1 passed step(s) in 2.9s, peak 55.4 MiB (estimated 30m00s, 2.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261225-020925-match-released-inputs-for-j10-parent-rel: passed: 1 passed step(s) in 1.9s, peak 83.5 MiB (estimated 30m00s, 2.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
+      "log_sha256": "e9c0653558d75c23feb2e983bcfad25a2230a51458ece0e2ce48d19e4f47d961"
     }
   ],
   "logs": {
@@ -187,6 +203,15 @@
       "lines": 362,
       "gzip_bytes": null,
       "cutId": "2e08000be90739a38bcb0f2047fe116b088af2516636234dcc9b8c605d86fef9",
+      "stream": "b849930f-3079-4855-858d-d433ad6435d3",
+      "generation": 1
+    },
+    "e9c0653558d75c23feb2e983bcfad25a2230a51458ece0e2ce48d19e4f47d961": {
+      "url": null,
+      "bytes": 2045010,
+      "lines": 476,
+      "gzip_bytes": null,
+      "cutId": "2050e1cea9839f7f66f5a08a3cfc370d3415bb1b8ebb972b0bd0b0f2390c6e60",
       "stream": "b849930f-3079-4855-858d-d433ad6435d3",
       "generation": 1
     }

@@ -12,35 +12,36 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2026-12-25T01:08:10.698Z",
-  "duration_seconds": 148284,
+  "ended": "2026-12-25T02:16:06.884Z",
+  "duration_seconds": 152361,
   "stats": {
-    "turns": 42,
-    "api_calls": 1020,
-    "tool_calls": 1365,
+    "turns": 46,
+    "api_calls": 1057,
+    "tool_calls": 1430,
     "tool_errors": 26,
-    "compactions": 8,
+    "compactions": 9,
     "peak_context_tokens": 567004,
     "usage": {
-      "input_tokens": 2122,
-      "output_tokens": 1617192,
-      "cache_read_input_tokens": 341581928,
-      "cache_creation_input_tokens": 5289036
+      "input_tokens": 2200,
+      "output_tokens": 1673559,
+      "cache_read_input_tokens": 350173809,
+      "cache_creation_input_tokens": 5604595
     }
   },
   "tools": {
-    "Bash": 1338,
+    "Bash": 1401,
     "TaskStop": 9,
     "ToolSearch": 6,
+    "Write": 4,
     "ListAgents": 3,
-    "Write": 3,
+    "Skill": 3,
     "SendMessage": 2,
-    "Skill": 2,
     "AskUserQuestion": 1,
     "Read": 1
   },
   "files_touched": [
     "lib/tools/code_units.py",
+    "~/.cache/in-the-loop/reports/findings-streams-2026-12-25/LAB-lab-1-handoff.md",
     "~/.cache/in-the-loop/reports/plan-brief-setup-2026-12-23.md",
     "~/.claude/projects/-home-user-code-in-the-loop/memory/brief-setup-work.md"
   ],
@@ -160,24 +161,38 @@
     {
       "index": 8,
       "started": "2026-12-24T01:00:36.578Z",
-      "ended": "2026-12-25T01:08:10.698Z",
+      "ended": "2026-12-25T01:56:22.546Z",
       "turns": 15,
-      "api_calls": 119,
+      "api_calls": 121,
       "usage": {
-        "input_tokens": 274,
-        "output_tokens": 127603,
-        "cache_read_input_tokens": 30346576,
-        "cache_creation_input_tokens": 1201531
+        "input_tokens": 278,
+        "output_tokens": 129677,
+        "cache_read_input_tokens": 31274286,
+        "cache_creation_input_tokens": 1206483
       },
-      "peak_context_tokens": 462206
+      "peak_context_tokens": 467158
+    },
+    {
+      "index": 9,
+      "started": "2026-12-25T01:56:22.408Z",
+      "ended": "2026-12-25T02:16:06.884Z",
+      "turns": 4,
+      "api_calls": 35,
+      "usage": {
+        "input_tokens": 74,
+        "output_tokens": 54293,
+        "cache_read_input_tokens": 7664171,
+        "cache_creation_input_tokens": 310607
+      },
+      "peak_context_tokens": 332160
     }
   ],
   "log": {
-    "sha256": "e430643e8df6e740156ee017a3d4318d2fbbeba79df1b2b2405678c45be6d370",
-    "bytes": 11382267,
-    "lines": 10764,
+    "sha256": "f368b7d23ea9d0ed76d57cef9a5de9819cc110fb04bddc80f5f28bfade0fe750",
+    "bytes": 12138609,
+    "lines": 11284,
     "gzip_bytes": null,
-    "cutId": "bb7cffe854a87ad494012955d0f1a4518ad061059f2d3e41909ded5a3ce31e2e",
+    "cutId": "1ba87a37e914b34a463750af0822d11ad6fd4b0a844372442dd9aa2b4cdb2732",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -710,6 +725,14 @@
       "summary": "Remove the shorter first run of a setup",
       "body": "The option \"fetch\": \"resolve\" had a Gradle case's first fetch run ask only for the files that the build names as inputs. On five cases it took 53 to 94 % of the time of the three offline builds, where a third was the limit, and it missed files that the tests of U16 and U18 load while they run (verification/setups/setup-three-builds-trial/trial-results.md). The user decided on 2026-12-25 to remove it.\n\nGone are the option, the steps resolve-fix and resolve-parent with their Gradle script, the reading of resolve-exit, and the special case for a fetch run that ran none of the task's steps. fetchSteps stays, because the template's own fetch run leaves out the transplant. So does running only the steps that still lack something behind the reopened door. A request that still names the option gets the ordinary builds.\n\nVerified: the trial's request still checks, and its setup record comes out the same byte for byte. All 445 operations that the shared checkout can plan have the same key with both versions, those of proof-01 and proof-03 among them. 169 of 169 affected quick test targets pass. The tests over 0.2 s have not run as a whole on this revision.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "e430643e8df6e740156ee017a3d4318d2fbbeba79df1b2b2405678c45be6d370"
+    },
+    {
+      "change_id": "nuvvkrxwmzwluzoszykrxrtvwvlovpkm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "spring-04-batch-pin · 3 passed",
+      "body": "Outputs applied for 3 of the 3 job(s). 20261225-020923-match-released-inputs-for-j09-of-the-set: passed: 1 passed step(s) in 5.3s, peak 59.0 MiB (estimated 30m00s, 2.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261225-020924-match-released-inputs-for-j09-parent-rel: passed: 1 passed step(s) in 2.9s, peak 55.4 MiB (estimated 30m00s, 2.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261225-020925-match-released-inputs-for-j10-parent-rel: passed: 1 passed step(s) in 1.9s, peak 83.5 MiB (estimated 30m00s, 2.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
+      "log_sha256": "f368b7d23ea9d0ed76d57cef9a5de9819cc110fb04bddc80f5f28bfade0fe750"
     }
   ],
   "logs": {
@@ -1259,6 +1282,15 @@
       "lines": 10764,
       "gzip_bytes": null,
       "cutId": "bb7cffe854a87ad494012955d0f1a4518ad061059f2d3e41909ded5a3ce31e2e",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "f368b7d23ea9d0ed76d57cef9a5de9819cc110fb04bddc80f5f28bfade0fe750": {
+      "url": null,
+      "bytes": 12138609,
+      "lines": 11284,
+      "gzip_bytes": null,
+      "cutId": "1ba87a37e914b34a463750af0822d11ad6fd4b0a844372442dd9aa2b4cdb2732",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }

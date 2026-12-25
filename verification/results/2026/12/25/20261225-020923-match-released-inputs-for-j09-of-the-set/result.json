@@ -1,0 +1,379 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261225-020923-match-released-inputs-for-j09-of-the-set",
+  "title": "Match released inputs for J09 of the setup spring-04-batch",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 5.3s, peak 59.0 MiB (estimated 30m00s, 2.0 GiB); 1 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/25/20261225-020923-match-released-inputs-for-j09-of-the-set.json",
+    "sha256": "d5b56f107a63d7b4b087b5425838d66ff73df8996b9ded173565e2cb2a1bfb5e",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261225-020923-match-released-inputs-for-j09-of-the-set",
+      "title": "Match released inputs for J09 of the setup spring-04-batch",
+      "description": "A released-input job of the setup request verification/setups/spring-04-batch/request.json (jobs/setup.py), for a case whose pin's build cannot be configured: it compares the git blob id of each changed main source file at the case's revision with the same file in each candidate release's sources artifact, and records a release that holds them all as a released input, with that evidence. A released-input setup is not a build of the revision.",
+      "purpose": "resolve",
+      "labels": {
+        "setup": [
+          "spring-04-batch"
+        ]
+      },
+      "expected": "a candidate release whose sources artifacts hold every changed file of the revision, by git blob id, with a JAR of it to pin",
+      "case": "J09",
+      "batch": {
+        "id": "spring-04-batch-pin",
+        "row": "released-J09",
+        "work": "cf469892fc6c9c977cdba51471d1de2639c235e15fe07f733e94845a42067a1d"
+      },
+      "submitted": {
+        "at": "2026-12-25T02:09:23+00:00",
+        "session": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
+      },
+      "needs": [
+        {
+          "job": "20261214-210208-spring-04-batch-pin-pin-58372473"
+        }
+      ],
+      "requires": [
+        "git"
+      ],
+      "resources": {
+        "cpus": 1,
+        "memory": "2G",
+        "duration": "30m"
+      },
+      "environment": {
+        "network": "fetch"
+      },
+      "steps": [
+        {
+          "name": "match",
+          "phase": "prepare",
+          "run": "python3 jobs/setup.py released verification/setups/spring-04-batch/request.json --case J09 --run --out verification/setups/spring-04-batch/released-J09.json --inputs 537aec857c535db13ac949502fef8d4b5f3133e8f8c4914984efb255f374444d"
+        }
+      ],
+      "outputs": [
+        "verification/setups/spring-04-batch/released-J09.json"
+      ],
+      "supersedes": "20261214-210208-spring-04-batch-pin-released-j09-cf469892"
+    }
+  },
+  "sourceCommit": "cbb754ed1a57bd39dcbf0bd9b39afc5e00020bc1",
+  "runnerRoles": {
+    "source": "cbb754ed1a57bd39dcbf0bd9b39afc5e00020bc1",
+    "requiredLevel": 1,
+    "capabilities": [],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "a16742107bb342becddcb61dc5d52d38f482ab8b",
+        "digest": "47bb4c0131d3ae34a9a4951c15c0592aa5cc2d9eacbc6eeb05f743c54ff43889",
+        "formatLevel": 13
+      }
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "a16742107bb342becddcb61dc5d52d38f482ab8b",
+        "digest": "47bb4c0131d3ae34a9a4951c15c0592aa5cc2d9eacbc6eeb05f743c54ff43889",
+        "formatLevel": 13
+      }
+    }
+  },
+  "startedAt": "2026-12-25T02:11:50+00:00",
+  "finishedAt": "2026-12-25T02:12:25+00:00",
+  "wallSeconds": 35.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3837924,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "assignment": {
+      "schema": "itl-worker-slots/v1",
+      "instance": "f5ed2f5ec1be48b7a0c8ff3099b556ca",
+      "sequence": 43,
+      "active": [
+        37,
+        42
+      ],
+      "early": false
+    },
+    "capacity": {
+      "schema": "itl-runner-capacity/v1",
+      "active": [
+        {
+          "sequence": 37,
+          "cpus": 4.0,
+          "memoryBytes": 9663676416
+        },
+        {
+          "sequence": 42,
+          "cpus": 8.0,
+          "memoryBytes": 17179869184
+        }
+      ],
+      "floorBytes": 8589934592,
+      "probes": [
+        {
+          "cpus": 1.0,
+          "memoryBytes": 3221225472,
+          "availableBytes": 85003390976
+        }
+      ]
+    },
+    "code": {
+      "digest": "47bb4c0131d3ae34a9a4951c15c0592aa5cc2d9eacbc6eeb05f743c54ff43889",
+      "commit": "a16742107bb342becddcb61dc5d52d38f482ab8b",
+      "formatLevel": 13
+    }
+  },
+  "limits": {
+    "cpus": 1.0,
+    "memoryLimitBytes": 3221225472,
+    "timeoutSeconds": 7200.0
+  },
+  "estimate": {
+    "cpus": 1.0,
+    "memoryBytes": 2147483648,
+    "durationSeconds": 1800.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 61837312,
+    "wallSeconds": 5.3,
+    "cpuSeconds": 0.7,
+    "memoryOfEstimate": 0.03,
+    "durationOfEstimate": 0.0
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "match",
+      "run": "python3 jobs/setup.py released verification/setups/spring-04-batch/request.json --case J09 --run --out verification/setups/spring-04-batch/released-J09.json --inputs 537aec857c535db13ac949502fef8d4b5f3133e8f8c4914984efb255f374444d",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 5.054315222005243,
+        "truncated": false
+      },
+      "timeoutSeconds": 7200.0,
+      "cancelled": false,
+      "wallSeconds": 5.256,
+      "cpuSeconds": 0.698,
+      "cpuThrottledSeconds": 0.0,
+      "peakMemoryBytes": 61837312,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-match.log",
+        "lines": 1,
+        "bytes": 335,
+        "sha256": "54f3ea4499cbaf4d5631e69a8eb147be55d196fa7fc4cbc5324100d7d55684f0",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "matched: org.springframework.batch:spring-batch-infrastructure:4.3.0-M1 matched (1 of 1); org.springframework.batch:spring-batch-infrastructure:4.3.0-M2 matched (1 of 1); org.springframework.batch:spring-batch-infrastructure:4.2.2.RELEASE matched (1 of 1); org.springframework.batch:spring-batch-infr"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "prepare",
+      "network": {
+        "mode": "fetch",
+        "enforced": false
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/setups/spring-04-batch/released-J09.json",
+      "change": "added",
+      "bytes": 14496,
+      "sha256": "041326c084cfac1db20186106a9a5b0206232e2652269d80f9d8f13954329cf0",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-25T02:15:57+00:00",
+    "applied": [
+      "verification/setups/spring-04-batch/released-J09.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "before": {
+      "verification/setups/spring-04-batch/released-J09.json": null
+    },
+    "why": null,
+    "staged": "4e584ae8b2a5fb37d79370146f7cceceac66564fd1384e9aa9f6d5c460d5a303",
+    "disk": {
+      "resultBytes": 40960,
+      "retainedBytes": 4189999104
+    }
+  },
+  "attempt": {
+    "id": "20261225-020923-match-released-inputs-for-j09-of-the-set.001.f2167e",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261225-020923-match-released-inputs-for-j09-of-the-set/001-f2167e",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "preparationSeconds": 29.2,
+  "declared": [
+    {
+      "path": "verification/setups/spring-04-batch/released-J09.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261225-020923-match-released-inputs-for-j09-of-the-set.001.f2167e"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 147.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 35.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 29.2,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 5.3,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 0.7,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "prepare": 5.3
+    },
+    "queue": {
+      "writtenAt": "2026-12-25T02:09:24+00:00",
+      "announcedAt": null,
+      "seenAt": "2026-12-25T02:11:49+00:00",
+      "admittedAt": "2026-12-25T02:11:50+00:00",
+      "startedAt": "2026-12-25T02:11:50+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 1.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 146.0,
+        "state": "measured"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261225T021225Z-790847d04a2c5bc7",
+      "outputs": "20261225T021227Z-266061609765e0b5",
+      "diff": "20261225T021228Z-9633716d0ee4ceab"
+    }
+  },
+  "storage": {
+    "allocation": "20261225-020923-match-released-inputs-for-j09-of-the-set.001.f2167e",
+    "generation": "05582b336795b16e9ea3f405ee45e8d9",
+    "access": "ordinary",
+    "review": {
+      "members": 35,
+      "bytes": 16251,
+      "allocation": "a195bbb6dbb9fdffa16b36bafe111c4d",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 2147483648,
+    "freeAtStartBytes": 388043210752,
+    "peakBytes": 4189986816,
+    "endBytes": 4189986816,
+    "retainedBytes": 4189986816,
+    "samples": 5,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 4189966336,
+        "bytes": 4189966336,
+        "inodes": 152846
+      }
+    }
+  }
+}
