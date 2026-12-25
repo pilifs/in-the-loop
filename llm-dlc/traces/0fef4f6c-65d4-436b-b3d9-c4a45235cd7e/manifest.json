@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2026-12-25T23:10:51.492Z",
-  "duration_seconds": 227645,
+  "ended": "2026-12-25T23:11:08.460Z",
+  "duration_seconds": 227662,
   "stats": {
     "turns": 81,
-    "api_calls": 1425,
-    "tool_calls": 1939,
+    "api_calls": 1426,
+    "tool_calls": 1940,
     "tool_errors": 30,
     "compactions": 13,
     "peak_context_tokens": 567004,
     "usage": {
-      "input_tokens": 3002,
-      "output_tokens": 2220505,
-      "cache_read_input_tokens": 461049592,
-      "cache_creation_input_tokens": 7732451
+      "input_tokens": 3004,
+      "output_tokens": 2221286,
+      "cache_read_input_tokens": 461605642,
+      "cache_creation_input_tokens": 7734677
     }
   },
   "tools": {
-    "Bash": 1897,
+    "Bash": 1898,
     "TaskStop": 14,
     "ToolSearch": 10,
     "Read": 4,
@@ -231,24 +231,24 @@
     {
       "index": 13,
       "started": "2026-12-25T20:48:25.532Z",
-      "ended": "2026-12-25T23:10:51.492Z",
+      "ended": "2026-12-25T23:11:08.460Z",
       "turns": 5,
-      "api_calls": 99,
+      "api_calls": 100,
       "usage": {
-        "input_tokens": 206,
-        "output_tokens": 165165,
-        "cache_read_input_tokens": 33847816,
-        "cache_creation_input_tokens": 534501
+        "input_tokens": 208,
+        "output_tokens": 165946,
+        "cache_read_input_tokens": 34403866,
+        "cache_creation_input_tokens": 536727
       },
-      "peak_context_tokens": 556052
+      "peak_context_tokens": 558278
     }
   ],
   "log": {
-    "sha256": "75b2a1b8edbaffbded6489236be8908c188b59a4eab01be314d6667ae36438ee",
-    "bytes": 16864065,
-    "lines": 15335,
+    "sha256": "cb47c6c3f508b27a96df2dde7ca8ce97ad5a99832d751aab66051e2aeea29dda",
+    "bytes": 16872543,
+    "lines": 15342,
     "gzip_bytes": null,
-    "cutId": "b7b821eb7a3d04ac32d84e2710037223fdd9e09be77b2f9f66a05548e83794e5",
+    "cutId": "28017421620ad2e61ef5591f97b8571cf1bb87d619df518d67581e489c7181a7",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -1373,6 +1373,14 @@
       "summary": "Choose the tests of a module that an import names in full",
       "body": "The quick run follows each test file's imports to what changed. It kept only the last part of a name, so 'from pkg1.same import x' beside a same.py of its own was read as an import of that neighbor, and a change to pkg1/same.py chose no test. The selection now takes the module in the package that the import names, also for relative imports. If the repository has none there, everything is as before. It also follows the __init__.py of every package above a module, as Python does.\n\nCompared with the files that Python really loads when it imports the 395 test files: the old selection didn't follow 294 of them, the new one 4, and none that the old one followed. The number of choices falls by 7 percent.\n\nThe quick tests that this reaches pass, and so does the Rust lint of the test tiers.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "75b2a1b8edbaffbded6489236be8908c188b59a4eab01be314d6667ae36438ee"
+    },
+    {
+      "change_id": "klunnznkkvotpqvttqwqqwkntpqzlmrt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Remove a backup file that patch left behind",
+      "body": "lib/tools/test_quick_tests.py.orig came in with 64c59e1581a5. It is a copy of the test file before that change. la-r's review found it, and there is no other.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "cb47c6c3f508b27a96df2dde7ca8ce97ad5a99832d751aab66051e2aeea29dda"
     }
   ],
   "logs": {
@@ -2507,6 +2515,15 @@
       "lines": 15335,
       "gzip_bytes": null,
       "cutId": "b7b821eb7a3d04ac32d84e2710037223fdd9e09be77b2f9f66a05548e83794e5",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "cb47c6c3f508b27a96df2dde7ca8ce97ad5a99832d751aab66051e2aeea29dda": {
+      "url": null,
+      "bytes": 16872543,
+      "lines": 15342,
+      "gzip_bytes": null,
+      "cutId": "28017421620ad2e61ef5591f97b8571cf1bb87d619df518d67581e489c7181a7",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }
