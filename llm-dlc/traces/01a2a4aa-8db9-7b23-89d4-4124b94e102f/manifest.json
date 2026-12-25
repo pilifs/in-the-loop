@@ -486,6 +486,30 @@
       "log_sha256": "ebca53dee552e4f7c53c670fb7c6562c4946f255478047523c5669dbc47ab4a3"
     },
     {
+      "change_id": "yvloztmoxupxxyxwynosmwusypyvwlom",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Recheck follower code before publishing activity changes",
+      "body": "Keep the reviewed briefing updates and protect the shorter activity-only write with the same restart check as a full reading. If a run changes during either capture, retain valid jobs and report the briefing as withheld until a stable reading can be published.\n\nBoth failure cases reproduced before the fix. All 181 quick targets, 1445 tests and 168 replays passed from 180badca974d. The inventory agrees. Slow tests deferred to the operator.",
+      "log_sha256": "aac5df084cd675c8ade155923309482a630512acc6182e3e8ff54aa53b3e2428"
+    },
+    {
+      "change_id": "zlsslyzkrmxolqrvuttztmswovtyyltu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Reuse collected job facts and overlap live Factory checks",
+      "body": "Merge the activity guard with the integrated queue changes. Evaluate changed secondary heads against the current jobs while retaining the exact primary, ownership, deadline, attempt and disclosure checks. Use a separate digest so older checkouts can still verify the original briefing. Reopen the full specification whenever collection, identity or typed facts cannot be confirmed.\n\nOverlap health, backup and upstream work with jobs and recheck holds before returning. Ordinary factory now remains live. The default reader, scheduling decisions and recording path remain independent of the store.\n\nAll 166 quick targets passed with 1341 tests and 188 agreeing replays from bab67c2ed5af. Inventory lint and 191 guide scans passed. A pinned comparison opened 562 of 4727 job blobs and matched a fresh read on the same heads. A busy machine can still outrun the writer ledger. Slow tests deferred to the operator.",
+      "log_sha256": "7bcf87bca880783c83d19ab16ef31607046dc3d5d0c456d2937d52b88364d7f8"
+    },
+    {
+      "change_id": "ytsqqtpppltzppowzuztyrmxmvysolns",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Recheck runner notices before refusing the briefing",
+      "body": "Keep exact input stamps for observations and closing checks. At the first briefing probe, allow re-reading an existing scheduling notice or new secondary heads when primary, ownership, processes and other inputs are unchanged. Require the fresh job states and explanations to agree before rendering. A changed explanation or a rewrite during the read still prevents release.\n\nA live comparison at position 17148 agreed. All 159 quick targets, 1315 tests and 188 saved replays passed from bab67c2ed5af. Inventory lint and 191 guide checks passed. Slow tests deferred to the operator.",
+      "log_sha256": "f1b6d73ab563d9341499f41708771fd56ebee7eda65b0720ae39d1d9df28cc9f"
+    },
+    {
       "change_id": "qqqtowqssyoyoxsvqrznqwsskmzvsskw",
       "commit_id": null,
       "immutable": false,
@@ -516,6 +540,14 @@
       "summary": "Job results · 2 passed",
       "body": "Outputs applied for 1 of the 2 job(s); 1 declared or produced none. 20261225-041637-check-the-saved-native-claims-and-concre: passed: 1 passed step(s) in 2m19s, peak 3.5 GiB (estimated 6m00s, 7.0 GiB); signals: cargo:tests×2 20261225-042349-resolve-d9c136fc9322-make-offline-inputs: passed: 1 passed step(s) in 1.0s, peak 171.3 MiB (estimated 20m00s, 2.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
       "log_sha256": "839bea4995e1096840a90d7685b09dfb20ec0c180687c3774e507e284b181d00"
+    },
+    {
+      "change_id": "yoywyyqymxyqknyvzvvrluktynlmqspw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge briefing order facts with batch reuse of full job files",
+      "body": "Bring c00d5a65e549 onto e149b5ac8222 with the bounded cache from 6dab923e3aeb. Use one listing per tree when a shadow batch supplies it. Keep source resolution and brief binding per commit. Only an indexed, collected job in the briefing can use shortened facts. Populate both stores from newly read bytes, so a full-specification cache hit needs no raw bytes and a shortened record cannot enter that cache.\n\nExercise both paths alone and together, including lost index membership, identical trees with different sources and a mismatched blob. On the two fixed parents, all 4,419 jobs agreed within each format. Order facts left 529 blobs to open. The repeated combined scan opened none. Returning to full specifications read the other 3,890, then none on a repeat.\n\nThe quick selection against both parents passed 216 targets with 2,166 tests executed, five skips in example tooling and 190 matching replays. Inventory lint, guide links and the retired-name check passed. The 2,160 slower tests and the extended replay history were left for the user.",
+      "log_sha256": "3894383b96ba130dcf623a1dd56b9299957806cb61367d99e9049daec4e51f95"
     },
     {
       "change_id": "prtukznqnzsyromxtnzzksukvpntqvun",
@@ -581,6 +613,15 @@
       "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
       "generation": 1
     },
+    "3894383b96ba130dcf623a1dd56b9299957806cb61367d99e9049daec4e51f95": {
+      "bytes": 19253202,
+      "lines": 14747,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "f207df006579afa5c5d06b59f342fffae87e458bfaa543bc88bb71228fbe3a36",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
     "4030e1242d924f1bbeb1a359beac6f9625183b682fdc43d314fcceaec4a50a2d": {
       "bytes": 10146791,
       "lines": 7366,
@@ -626,6 +667,15 @@
       "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
       "generation": 1
     },
+    "7bcf87bca880783c83d19ab16ef31607046dc3d5d0c456d2937d52b88364d7f8": {
+      "bytes": 18079509,
+      "lines": 13638,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "a2c3df5fbf3756bc457991b84c024c6b237a9be02e69c83f64c4594c70a402c2",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
     "824f6cc660dcf9a3699ec60a9ed9b748f23827fa97419a4d108e9ecf531a11a0": {
       "bytes": 10725571,
       "lines": 7677,
@@ -653,6 +703,15 @@
       "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
       "generation": 1
     },
+    "839bea4995e1096840a90d7685b09dfb20ec0c180687c3774e507e284b181d00": {
+      "bytes": 18509722,
+      "lines": 14208,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "9075eb9acd69f139e3aea841a0f29731b579a9703e27934e57345dfbc245c7c6",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
     "83bc71aab401dcd5fbe9fac6c9838b9904ea7b6c84d4900e8efa004dfbe38a60": {
       "bytes": 10669355,
       "lines": 7583,
@@ -671,12 +730,30 @@
       "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
       "generation": 1
     },
+    "91ee3238c1e6fd198cee94c52f6f35adea88d8ae61d3bec64dcfbdff31c16f25": {
+      "bytes": 19284112,
+      "lines": 14794,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "fe7d5961c1a36d9979461bfbeee7123a36a17dc2ce36bca18141fe0e08aaaa55",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
     "a068b40883f7d341b5bc535db947d6c79af226fc3aba5d4f581f40ab22153287": {
       "bytes": 12514891,
       "lines": 8761,
       "gzip_bytes": null,
       "url": null,
       "cutId": "b331df1d745e4d95cca970b3fb4120961b33440607c8a886d747839c3b617146",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
+    "aac5df084cd675c8ade155923309482a630512acc6182e3e8ff54aa53b3e2428": {
+      "bytes": 17224176,
+      "lines": 12710,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "8f4b5808197bd51a72e9e3288a88f18fbd96806e6e1088fbd05de1550068e049",
       "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
       "generation": 1
     },
@@ -770,21 +847,12 @@
       "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
       "generation": 1
     },
-    "839bea4995e1096840a90d7685b09dfb20ec0c180687c3774e507e284b181d00": {
-      "url": null,
-      "bytes": 18509722,
-      "lines": 14208,
+    "f1b6d73ab563d9341499f41708771fd56ebee7eda65b0720ae39d1d9df28cc9f": {
+      "bytes": 18444740,
+      "lines": 14117,
       "gzip_bytes": null,
-      "cutId": "9075eb9acd69f139e3aea841a0f29731b579a9703e27934e57345dfbc245c7c6",
-      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
-      "generation": 1
-    },
-    "91ee3238c1e6fd198cee94c52f6f35adea88d8ae61d3bec64dcfbdff31c16f25": {
       "url": null,
-      "bytes": 19284112,
-      "lines": 14794,
-      "gzip_bytes": null,
-      "cutId": "fe7d5961c1a36d9979461bfbeee7123a36a17dc2ce36bca18141fe0e08aaaa55",
+      "cutId": "bd15046c9395e4cc5c5c28eae55d1f2be82a6b068f166fc62f769287c70e2f62",
       "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
       "generation": 1
     }

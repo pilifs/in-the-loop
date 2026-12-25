@@ -26,7 +26,7 @@ class Pause(unittest.TestCase):
         self.enterContext(patch.object(local, "time", self.clock))
         self.tracker = Mock()
         self.tracker.probe.side_effect = lambda: SimpleNamespace(
-            stamp=self.stamp, state=self.root, heads=[], sides=[], paths=[])
+            stamp=self.stamp, fixed_inputs=self.stamp, state=self.root, heads=[], sides=[], paths=[])
         self.real_project = local._project
         self.read = self.enterContext(patch.object(local, "_project", side_effect=self.observe))
         self.session = local.Session(self.root, "fixture", self.tracker, follow=True)
@@ -143,6 +143,13 @@ class Pause(unittest.TestCase):
         self.read.side_effect = beat
         self.assertTrue(self.session.refresh(self.db))
         self.assertEqual((cut()["stamp"], self.session.discarded), (self.records, 0))
+        before = cut()
+        self.now += self.session.remaining()
+        self.records = "4" * 64
+        with self.assertRaisesRegex(database.Error, "restart-required"):
+            self.session.refresh(self.db, check=Mock(side_effect=database.Error("restart-required")))
+        self.assertEqual(cut(), before)
+        self.assertEqual(self.session.activity_stamp, before["stamp"])
 
     def test_a_fault_in_the_records_withholds_the_briefing_and_never_the_jobs(self):
         cut = self.with_records()
@@ -163,6 +170,22 @@ class Pause(unittest.TestCase):
         self.events.side_effect = database.Error("restart-required")
         with self.assertRaisesRegex(database.Error, "restart-required"):
             self.session.refresh(self.db)
+
+    def test_moving_activity_alone_never_discards_jobs_or_reports_recovery(self):
+        cut = self.with_records()
+        first, second = self.records, "2" * 64
+        activity.stamp.side_effect = [first, second, first, second, second, second]
+        self.assertTrue(self.session.refresh(self.db))
+        self.assertIsNone(cut())
+        self.assertEqual((self.session.withheld, self.session.discarded), ("activity-changed", 0))
+        self.now += self.session.remaining()
+        self.assertFalse(self.session.refresh(self.db))
+        self.assertIsNone(cut())
+        self.assertEqual(self.session.withheld, "activity-changed")
+        self.now += self.session.remaining()
+        self.assertFalse(self.session.refresh(self.db))
+        self.assertIsNone(self.session.withheld)
+        self.assertEqual((cut()["stamp"], self.read.call_count), (second, 1))
 
     def test_one_shot_saves_the_jobs_and_says_that_the_briefing_is_missing(self):
         self.with_records()

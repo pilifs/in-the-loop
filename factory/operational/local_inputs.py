@@ -26,6 +26,8 @@ class Cut:
     state: Path
     stamp: str
     paths: list[Path]
+    # All inputs except what the briefing can re-evaluate before rendering.
+    fixed_inputs: str | None = None
 
 
 def _info(path):
@@ -64,7 +66,7 @@ def _locations(pipe, state, store):
     paths.extend(p for p in (pipe.machine_config(), pipe.fetch_grants_file()) if p)
     if custom := os.environ.get("VERIFY_CONFIG"):
         paths.append(Path(custom).absolute())
-    roots, processes = {pipe.ROOT: state}, []
+    roots, processes, notices = {pipe.ROOT: state}, [], []
     if store:
         lock = store / "verification-runner.lock"
         paths.extend([lock, store / pipe.COLLECT_THROUGH, store / pipe.STAGED_ELSEWHERE])
@@ -77,8 +79,10 @@ def _locations(pipe, state, store):
             roots.setdefault(root.resolve(), None)
     for root, here in roots.items():
         at = here or root / "verification/.state"
-        paths.extend(at / name for name in ("runner.lock", "runner.json", "scheduling.json",
-                                           "last-admission.json", "last-collect.json", "claims", "results"))
+        paths.extend((at / "runner.lock", at / "runner.json"))
+        notices.append(len(paths))  # Only this role. A configured input can have the same filename.
+        paths.append(at / "scheduling.json")
+        paths.extend(at / name for name in ("last-admission.json", "last-collect.json", "claims", "results"))
         paths.extend([root / pipe.JOB_FORMAT, root / "jobs/schema/job.schema.json"])
         if (at / "last-admission.json").is_file() and here is None:
             paths.extend(pipe.code_files(root))
@@ -97,7 +101,7 @@ def _locations(pipe, state, store):
             for folder in sorted(results.iterdir()):
                 if folder.is_dir():
                     paths.extend([folder / "result.json", folder / pipe.AWAITING_ADMISSION])
-    return paths, processes
+    return paths, processes, notices
 
 
 def _refs(pipe):
@@ -113,7 +117,7 @@ def _refs(pipe):
 def _inputs(pipe):
     runner = pipe.load_config()["runner"]
     store, state = pipe.repo_store(), runner["state_dir"]
-    paths, processes = _locations(pipe, state, store)
+    paths, processes, notices = _locations(pipe, state, store)
     receipts = runner["readiness_dir"] / "receipts"
     inventories = [(pipe.ROOT / layout.JOBS, "jobs"), (pipe.ROOT / layout.RESULTS, "results"),
                    (pipe.ROOT / pipe.readiness.FOLDER, "requests"),
@@ -123,7 +127,7 @@ def _inputs(pipe):
         # Metadata only. Opening the proof journal, even read-only, can create sidecars.
         paths.extend([volume.binding, volume.root / ".volume", volume.dbfile, Path(str(volume.dbfile) + "-wal")])
         inventories.append((volume.root / "inputs/ordinary/readiness/receipts", "receipts"))
-    return state, paths, processes, _refs(pipe), inventories
+    return state, paths, processes, _refs(pipe), inventories, notices
 
 
 @lru_cache(maxsize=4)
@@ -135,7 +139,7 @@ def _pipeline(root):
 def watch(root: Path) -> list[Path]:
     """The transient inputs. A Tracker covers the large, mostly static checkout inventory."""
     try:
-        state, paths, _, refs, _ = _inputs(_pipeline(root.resolve(strict=True)))
+        state, paths, _, refs, _, _ = _inputs(_pipeline(root.resolve(strict=True)))
         return list(dict.fromkeys(_nearest(path) for path in [*paths, *refs, state / "nudge"]))
     except (Exception, SystemExit):
         raise database.Error("local-unavailable") from None
@@ -305,14 +309,26 @@ class Tracker:
     def probe(self) -> Cut:
         try:
             pipe = _pipeline(self.root.resolve(strict=True))
-            state, paths, processes, refs, folders = _inputs(pipe)
+            state, paths, processes, refs, folders, notices = _inputs(pipe)
             heads, changes, owners, start = self._revisions(pipe, refs)
             paths.extend((start / pipe.JOB_FORMAT, start / "jobs/schema/job.schema.json"))
-            stamp = key([str(pipe.ROOT), str(state), heads, owners, socket.gethostname(), processes,
-                         [(str(p), _info(p)) for p in paths], [(str(p), _info(p)) for p in pipe.code_files()],
-                         self._worktree(folders)])
-            return Cut(heads, tuple(changes), dict(owners), state, stamp,
-                       list(dict.fromkeys(_nearest(path) for path in [*paths, *refs, state / "nudge"])))
+            entries = [(str(p), _info(p)) for p in paths]
+            machine = socket.gethostname()
+            code = [(str(p), _info(p)) for p in pipe.code_files()]
+            worktree = self._worktree(folders)
+
+            def stamp(revisions):
+                return key([str(pipe.ROOT), str(state), revisions, owners, machine, processes, entries, code, worktree])
+
+            exact = stamp(heads)
+            # Preserve presence, path and mode. The briefing re-reads runner decisions
+            # and all secondary queue heads, then requires the exact stamp before release.
+            for i in notices:
+                path, info = entries[i]
+                if info and stat.S_ISREG(info[0]):
+                    entries[i] = (path, info[0])
+            return Cut(heads, tuple(changes), dict(owners), state, exact,
+                       list(dict.fromkeys(_nearest(path) for path in [*paths, *refs, state / "nudge"])), stamp(heads[:1]))
         except (Exception, SystemExit):
             self._close()
             raise database.Error("local-unavailable") from None

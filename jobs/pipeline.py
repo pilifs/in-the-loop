@@ -1256,23 +1256,33 @@ def _job_listing(rev):
                 git("ls-tree", "-r", "--format=%(objectname) %(path)", rev, "--", JOBS + "/").stdout.splitlines())
 
 
-def committed_jobs(rev, needs_source=None, diagnostics=None, held=None, *, report=None, specs=None):
+def committed_jobs(rev, needs_source=None, diagnostics=None, held=None, *, report=None, specs=None, order=None):
     """Every job file in the commit's tree, as (job, path, source commit). The source commit is the job's own
     revision if it names one, else the last commit that touched the file. With links.afterBriefs it waits for the
     first tree containing that commit and the completed domain landings.
     `needs_source(job id)` may say which jobs it is wanted for (a job that has run needs none); the others come
     with None. HELD: job files, by the id their path gives, that the caller has from another commit already and
-    that are left out here, unread (queued_jobs). SPECS lets a shadow batch reuse the parsed JSON alone. Type checks, source
+    that are left out here, unread (queued_jobs). ORDER supplies only the facts needed for indexed, collected jobs
+    in the briefing. SPECS lets a shadow batch reuse full parsed JSON for the remaining paths. Type checks, source
     resolution and brief binding still run for this commit."""
-    reader = report if report is not None else specs
+    reader = specs if specs is not None else report
     listing = reader.listing(rev, _job_listing, held, job_id_of) if reader is not None else _job_listing(rev)
     paths = sorted(p for p in listing if (job_id := job_id_of(p)) and not (held and job_id in held))
     if not paths:
         return []
+    known = {}
+    if order is not None:
+        facts, indexed = order
+        for path in paths:
+            job_id = job_id_of(path)
+            if indexed(job_id) and (prior := facts.lookup(job_id, listing[path])) is not None:
+                known[path] = prior
+    remaining = [path for path in paths if path not in known] if known else paths
     if specs is None:
-        cached, blobs = {}, show_many(rev, paths, listing)
+        blobs = show_many(rev, remaining, listing) if remaining else {}
     else:
-        cached, blobs = specs.read(rev, paths, listing, show_many)
+        cached, blobs = specs.read(rev, remaining, listing, show_many)
+        known.update(cached)
     parsed = []
     need_log = []
     jj_workspace = (ROOT / ".jj").exists()
@@ -1282,23 +1292,28 @@ def committed_jobs(rev, needs_source=None, diagnostics=None, held=None, *, repor
                 print(f"warn  {p}: {problem} at {rev[:12]}", file=sys.stderr)
             else:  # for a view: the file is in the queue and is not a job, and a reader is told which and where
                 diagnostics.append({"path": p, "revision": rev, "id": job_id_of(p), "problem": problem})
-        job = cached.get(path)
+        job = known.get(path)
         if job is None:
             try:
                 job = json.loads(blobs[path])
             except (TypeError, ValueError) as e:
                 not_a_job(f"not JSON: {e}")
                 continue
-            if not isinstance(job, dict):     # JSON, but no job. One such file is one row, never the whole queue's end.
-                not_a_job(f"not a job: a JSON {type(job).__name__} where an object is expected")
-                continue
+        if not isinstance(job, dict):     # JSON, but no job. One such file is one row, never the whole queue's end.
+            not_a_job(f"not a job: a JSON {type(job).__name__} where an object is expected")
+            continue
         # The view and the runner sort, count and look up by what a file says before anything validates it: one value of another type ended both.
         if wrong := wrong_type(job) or not job.get("id") and "id is missing":
             not_a_job(f"not a job: its {wrong}")
             continue
-        if specs is not None and path in blobs:
-            specs.put(listing[path], job, len(blobs[path]))
         wanted = needs_source is None or needs_source(job.get("id") or Path(path).stem)
+        # Only a fresh read has the bytes to verify an order fact. Never put
+        # a shortened job into the batch's cache of complete specifications.
+        if path in blobs:
+            if specs is not None:
+                specs.put(listing[path], job, len(blobs[path]))
+            if order is not None and not wanted and indexed(job_id_of(path)) and not setup_permits.tagged(job):
+                facts.remember(job_id_of(path), listing[path], job, blobs[path])
         parsed.append((job, path, wanted, not_a_job))
         if wanted:
             need_log.append(path)
@@ -1336,24 +1351,27 @@ def committed_jobs(rev, needs_source=None, diagnostics=None, held=None, *, repor
     return jobs
 
 
-def queued_jobs(revs, needs_source=None, diagnostics=None, *, for_now=False, origins=None, last=None, specs=None):
+def queued_jobs(revs, needs_source=None, diagnostics=None, *, for_now=False, origins=None, last=None, specs=None, order=None):
     """committed_jobs over several commits, each job once, as the first commit that has it holds it. A job file one
     commit gave is not read at the commits after it: until 2026-12-04 every commit's whole queue was read and each
     waiting job's source looked up again at every one of them, and with the 31 workspaces a wave of the Proof Workflow
     had left (each one's `@-` is a commit of the queue, queue_revs) one `view` of 2,995 jobs took 87 seconds, 84 of
     them in 4,687 git processes. The watcher's look at the queue reads the view before it can start a runner."""
-    read = committed_jobs
+    options = {}
+    if for_now or specs is not None:
+        revs = list(revs)
+    if specs is not None:
+        specs.begin_scan(ROOT, JOBS, revs)
+        options["specs"] = specs
     if for_now:
         import job_report
-        revs = list(revs)
-        read = functools.partial(committed_jobs, report=job_report.Reads(ROOT, JOBS, revs, last))
-    elif specs is not None:
-        revs = list(revs)
-        specs.begin_scan(ROOT, JOBS, revs)
-        read = functools.partial(committed_jobs, specs=specs)
+        # A batch already shares tree listings. The report still tracks source commits.
+        options["report"] = job_report.Reads(ROOT, JOBS, revs, last, list_trees=specs is None)
+        if order is not None:
+            options["order"] = order
     seen, held, jobs = set(), set(), []
     for rev in revs:
-        for job, path, source in read(rev, needs_source, diagnostics, held):
+        for job, path, source in committed_jobs(rev, needs_source, diagnostics, held, **options):
             job_id = job.get("id") or Path(path).stem
             if job_id not in seen:
                 seen.add(job_id)
@@ -4422,6 +4440,8 @@ def lifecycle_view(config, revs, full=(), *, with_steps=False, for_now=False, ob
     waiting = lambda job_id: job_id not in collected and job_id not in finished and job_id not in claims and job_id not in elsewhere
     try:
         options = {"origins": observer.origins, "last": observer.last} if observer is not None else {}
+        if for_now and observer is not None and getattr(observer, "order", None) is not None:
+            options["order"] = observer.order, lambda job: job in collected and job not in full and index.get(job) is not None
         queue = queued_jobs(revs, waiting, diagnostics, for_now=for_now, **options)
     except (RuntimeError, OSError) as e:
         # The queue could not be read. That is not an empty queue: whoever asks is told it is unknown.
