@@ -130,6 +130,8 @@ python3 llm-dlc/tools/brief_queue.py intake update sample --before later --set c
 python3 llm-dlc/tools/brief_queue.py intake update sample --before later --set cycles=4 --reason "Allow one more cycle" --confirm "$UPDATED_PREVIEW"
 ```
 
+`intake list` shows `conflicts` when waiting drafts can't all be admitted as they are: the same text, the same file name in both folders, or file names that give the same queue name. Each group says what to do. Settle them in the order given, because a new name doesn't help a draft whose text another one shares. The list changes nothing. Admission refuses the second draft of a group as before.
+
 Use `--content` locally when the prose is needed. It includes any companion note in the preview. `--reason` is public. A watcher handling an explicit auto drop supplies a reason on preview and repeats that command with `--automatic "$PREVIEW"`. It waits for the drop to settle. A warning leaves it for interactive review. A queue edit has a recorded reason. `--body FILE` replaces instructions while retaining settings and the attachment inventory. Reviewed changes to unstarted legacy briefs explicitly convert the queue's working copy to a durable record and leave the original file in place.
 
 An accepted brief has a permanent [definition and delivery history](../llm-dlc/durable-briefs.md). Its execution choices are pinned. Session policies such as `previous` bind at launch. Host limits remain authoritative. Once a foreground phase has started, inspect the actual plan and use its phase controls. Never replace a launched generation.

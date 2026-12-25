@@ -11,11 +11,15 @@ import time
 
 from factory.briefs import durable_brief
 from factory.briefs import queue_state
-from factory.briefs.queue_settings import Problem
+from factory.briefs.queue_settings import Problem, name_for
 
 INBOX = Path("briefs/inbox")
 QUIET_SECONDS = 5
 REMIND_SECONDS = 900
+# What drafts can share that lets only one of them in, the strictest first, and what the person can do.
+SHARED = (("text", "Only one draft with this text can be admitted, under any name. Compare their notes and attachments, then choose"),
+          ("file name", "Preview one as manual/NAME.md or auto/NAME.md. Before the others follow, rename them with their notes and attachments"),
+          ("queue name", "The first one admitted takes this queue name. Preview the others with another --name"))
 
 
 def private(root):
@@ -94,12 +98,17 @@ def inputs(source):
 
 
 def inventory(root, data):
-    """Scan only submissions. A broken neighbor must not interrupt dispatch."""
-    items = []
+    """What a listing or a notice says of each submission."""
+    return [row for row, _ in submissions(root, data)]
+
+
+def submissions(root, data):
+    """Scan only submissions. A broken neighbor must not interrupt dispatch. Beside each row stands the digest of its
+    text, None where that can't be read. It stays out of the row, which is shown and tells one notice from another."""
     known = {e["intake"]["sourceSha256"]: e for e in queue_state.everywhere(data)
              if e.get("intake", {}).get("sourceSha256")}
     for mode, path in paths(root):
-        row = {"file": str(path.relative_to(root)), "mode": mode}
+        row, sha = {"file": str(path.relative_to(root)), "mode": mode}, None
         try:
             raw, note = inputs(path)
             sha = hashlib.sha256(raw).hexdigest()
@@ -138,8 +147,28 @@ def inventory(root, data):
                 row["status"] = "settling"
         except (OSError, ValueError, Problem) as exc:
             row.update(status="needs attention", problem=str(exc))
-        items.append(row)
-    return items
+        yield row, sha
+
+
+def conflicts(found):
+    """The drafts among FOUND (submissions) that can't all be admitted as they are, in groups, the strictest first.
+    A draft that belongs to a queue entry already is left out: its row says so."""
+    groups = {}
+    for row, sha in found:
+        if sha is None or "name" in row:
+            continue
+        path = Path(row["file"])
+        keys = (sha, path.name, name_for(path, set()))
+        for level, key in enumerate(keys):
+            groups.setdefault((level, key), []).append((row["file"], keys))
+    out = []
+    for (level, key), drafts in sorted(groups.items(), key=lambda group: group[0][0]):
+        # Drafts that all share something stricter are in that group already, and this remedy would not help them.
+        if len(drafts) > 1 and all(len({keys[stricter] for _, keys in drafts}) > 1 for stricter in range(level)):
+            shared, remedy = SHARED[level]
+            out.append({"shared": shared, **({"name": key} if shared == "queue name" else {}),
+                        "files": [file for file, _ in drafts], "next": remedy})
+    return out
 
 
 def earlier_notices(path):

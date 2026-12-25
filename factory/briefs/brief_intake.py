@@ -68,8 +68,10 @@ def listing(root, data, all_entries):
                     "added": e.get("added"), "setAside": bool(e.get("deadLetter")),
                     "pendingAdmission": bool(e.get("intake", {}).get("pending")),
                     "earlySetup": plan["earlySetup"], "preparation": early_setup.status(e)})
-    return {"inbox": inbox.inventory(root, data), "queue": out, "preparationQueue": early_setup.summary(data),
-            **queue_order.named(data), "hold": data.get("hold")}
+    found = list(inbox.submissions(root, data))
+    conflicts = inbox.conflicts(found)
+    return {"inbox": [row for row, _ in found], **({"conflicts": conflicts} if conflicts else {}), "queue": out,
+            "preparationQueue": early_setup.summary(data), **queue_order.named(data), "hold": data.get("hold")}
 
 
 def summary(api, data, entry):

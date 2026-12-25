@@ -407,6 +407,66 @@ class Intake(unittest.TestCase):
         with self.assertRaisesRegex(q.Problem, "invalid existing queue"):
             q.watch_look(self.root)
 
+    def drafts(self, **files):
+        """Put drafts into the inbox: manual_alpha="text" for manual/alpha.md. Two underscores stand for a dash."""
+        for name, text in files.items():
+            mode, stem = name.split("_", 1)
+            path = self.file.parent.parent / mode / (stem.replace("__", "-") + ".md")
+            path.parent.mkdir(exist_ok=True)
+            path.write_text(text)
+
+    def collisions(self):
+        found = intake.listing(self.root, q.read(self.root), False).get("conflicts", [])
+        return [(c["shared"], [f.removeprefix("briefs/inbox/") for f in c["files"]]) for c in found]
+
+    def test_a_listing_names_each_group_of_colliding_drafts_once(self):
+        self.drafts(**{f"auto_step{n}": f"# Step {n}\n" for n in range(9)})
+        before = intake.listing(self.root, q.read(self.root), False)
+        self.assertEqual((len(before["inbox"]), "conflicts" in before), (10, False))
+        long = "x" * 40
+        self.drafts(auto_alpha="# One\n", auto_alpha__brief="# Two\n", manual_alpha="# Three\n",
+                    **{f"manual_{long}__first": "# Four\n", f"manual_{long}__second": "# Five\n"},
+                    manual_early="# Same\n", auto_late="# Same\n", auto_late__brief="# Same\n",
+                    manual_twin="# Same twin\n", auto_twin="# Same twin\n", auto_other="# Same twin\n",
+                    auto_early__brief="")
+        self.file.with_name("early.intake.md").write_text("private advice")
+        (self.file.parent.parent / "auto/late.intake.md").write_text("another secret")
+        (self.file.parent.parent / "auto/alpha.artifacts").write_text("no folder")
+        # The two late drafts share a queue name and the twins a file name. Another name would not let them in.
+        wanted = [("text", ["manual/early.md", "auto/late-brief.md", "auto/late.md"]),
+                  ("text", ["manual/twin.md", "auto/other.md", "auto/twin.md"]),
+                  ("file name", ["manual/alpha.md", "auto/alpha.md"]),
+                  ("queue name", ["manual/alpha.md", "auto/alpha-brief.md", "auto/alpha.md"]),
+                  ("queue name", [f"manual/{long}-first.md", f"manual/{long}-second.md"])]
+        files = {p: p.read_bytes() for p in self.root.rglob("*") if p.is_file()}
+        self.assertEqual(self.collisions(), wanted)
+        with patch.object(inbox, "QUIET_SECONDS", 0):      # the same while the files settle and afterwards
+            self.assertEqual(self.collisions(), wanted)
+        said = json.dumps(intake.listing(self.root, q.read(self.root), False))
+        for private in ("private advice", "another secret", "Same", db.sha256_bytes(b"# Same\n")):
+            self.assertNotIn(private, said)
+        self.assertEqual(files, {p: p.read_bytes() for p in self.root.rglob("*") if p.is_file()})
+
+    def test_a_named_collision_is_refused_and_an_admitted_draft_leaves_the_groups(self):
+        self.drafts(manual_alpha="# One\n", manual_alpha__brief="# Two\n", auto_alpha="# Three\n", auto_copy="# One\n")
+        unrelated = self.preview(self.args())["preview"]
+        self.assertEqual(self.collisions(), [("text", ["manual/alpha.md", "auto/copy.md"]), ("file name", ["manual/alpha.md", "auto/alpha.md"]),
+                                             ("queue name", ["manual/alpha-brief.md", "manual/alpha.md", "auto/alpha.md"])])
+        self.assertEqual(self.preview(self.args())["preview"], unrelated)
+        self.commit.side_effect = RuntimeError("interrupted")
+        with self.assertRaises(RuntimeError):
+            self.approve(self.args(name="manual/alpha.md"))
+        left = [("queue name", ["manual/alpha-brief.md", "auto/alpha.md"])]
+        self.assertEqual(self.collisions(), left)          # its receipt is still pending
+        self.commit.side_effect = None
+        delivery.finish(q, self.root, "alpha")
+        self.assertEqual(self.collisions(), left)
+        for draft, options, refusal in (("alpha-brief", (), "alpha already exists"), ("copy", ("--name", "other"), "already belongs"),
+                                        ("auto/alpha.md", ("--name", "other"), "Rename it")):
+            with self.subTest(draft), self.assertRaisesRegex(q.Problem, refusal):
+                self.preview(self.args(*options, name=draft))
+        self.assertEqual(self.preview(self.args("--name", "other", name="alpha-brief"))["name"], "other")
+
     def test_admission_crash_does_not_start_or_duplicate(self):
         args = self.args()
         self.commit.side_effect = RuntimeError("power cut")
