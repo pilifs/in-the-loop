@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T18:33:55.359Z",
-  "ended": "2026-12-25T19:45:03.191Z",
-  "duration_seconds": 90668,
+  "ended": "2026-12-25T19:51:05.254Z",
+  "duration_seconds": 91030,
   "stats": {
     "turns": 21,
-    "api_calls": 1281,
-    "tool_calls": 2551,
-    "tool_errors": 46,
+    "api_calls": 1313,
+    "tool_calls": 2620,
+    "tool_errors": 47,
     "compactions": 3,
     "peak_context_tokens": 550633,
     "usage": {
-      "input_tokens": 2551886,
-      "output_tokens": 484919,
-      "cache_read_input_tokens": 367231914,
+      "input_tokens": 2618637,
+      "output_tokens": 496690,
+      "cache_read_input_tokens": 371070701,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1253,
-    "Bash": 1166,
-    "apply_patch": 127,
+    "exec": 1285,
+    "Bash": 1199,
+    "apply_patch": 131,
     "send_message_to_user_async": 3,
     "request_user_input_async": 2
   },
@@ -125,24 +125,24 @@
     {
       "index": 3,
       "started": "2026-12-25T19:42:02.325Z",
-      "ended": "2026-12-25T19:45:03.191Z",
+      "ended": "2026-12-25T19:51:05.254Z",
       "turns": 1,
-      "api_calls": 19,
+      "api_calls": 51,
       "usage": {
-        "input_tokens": 69026,
-        "output_tokens": 5322,
-        "cache_read_input_tokens": 920967,
+        "input_tokens": 135777,
+        "output_tokens": 17093,
+        "cache_read_input_tokens": 4759754,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 78237
+      "peak_context_tokens": 144702
     }
   ],
   "log": {
-    "sha256": "e86e4a3b61c8281170aec42c7c93d29a2d9b0bc98afabc0a830a2779ea8a871e",
-    "bytes": 17757819,
-    "lines": 10577,
+    "sha256": "5350eaa9e9b8c64b9dc951c7990828fa95045ce1a7973e97405e64e939a9d5e8",
+    "bytes": 18451285,
+    "lines": 10833,
     "gzip_bytes": null,
-    "cutId": "76fc755fbe0c7050b2f5d88e44e64643f5070b397804300387ad156bf2f4b0d4",
+    "cutId": "5637c75d344346d5dab9e728f7e53a3fad1708af7861a5c1db759cab2038cd49",
     "generation": 1,
     "stream": "01a2a953-128c-7c01-8047-e80688a1c6af"
   },
@@ -507,6 +507,14 @@
       "summary": "Allow Pi agent_end rows up to 8 MiB in saved and relayed streams",
       "body": "Pi repeats the messages of a model attempt at agent_end. Check the top-level event type before admitting that larger line. Keep the 2 MiB bound for all other rows, including worker exports, and the existing 32 MiB stream bound.\n\nChecked just below, at and above 8 MiB, nested and duplicate types and all formats with the four stream tests. The changed quick Python tests and 197 replays passed, as did guide checks. No real clients or slow tests ran.",
       "log_sha256": "e86e4a3b61c8281170aec42c7c93d29a2d9b0bc98afabc0a830a2779ea8a871e"
+    },
+    {
+      "change_id": "zszlrymrtsnlyomwxnorxpymmtzzuknr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Let managed offline turns continue after command failures",
+      "body": "Verify that the local model receives each failure and require the final reply, client settlement and exact tool outcomes before allowing resume. Keep nonzero exits on record, even if optional transcript capture has a gap. Preserve the original single-shell trial and keep interrupted sessions pending.\n\nThe 19:11 UTC release reports document the previous outcome on 1bbab8a0442f. Replayed their three checkpoints per client, and used scripted clients to exercise failure before and after success, restart and compaction. Changed quick tests, 197 replays, guide checks and tier lint passed. No new release runs.",
+      "log_sha256": "5350eaa9e9b8c64b9dc951c7990828fa95045ce1a7973e97405e64e939a9d5e8"
     }
   ],
   "logs": {
@@ -858,6 +866,15 @@
       "lines": 10577,
       "gzip_bytes": null,
       "cutId": "76fc755fbe0c7050b2f5d88e44e64643f5070b397804300387ad156bf2f4b0d4",
+      "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
+      "generation": 1
+    },
+    "5350eaa9e9b8c64b9dc951c7990828fa95045ce1a7973e97405e64e939a9d5e8": {
+      "url": null,
+      "bytes": 18451285,
+      "lines": 10833,
+      "gzip_bytes": null,
+      "cutId": "5637c75d344346d5dab9e728f7e53a3fad1708af7861a5c1db759cab2038cd49",
       "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
       "generation": 1
     }

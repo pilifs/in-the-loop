@@ -10,7 +10,7 @@ import time
 from urllib.parse import urlencode
 
 from factory.clients import opencode_client as oc
-from factory.clients.continuity import ClientFailure, Observation, digest, failed_request, require
+from factory.clients.continuity import ClientFailure, Observation, ToolResult, digest, failed_request, require
 from cache_files import sha256
 
 
@@ -103,7 +103,7 @@ def notice(row):
     return row["type"] == "system" and (row.get("metadata") or {}).get("notice") == "instructions"
 
 
-def observe(native, previous, pending, *, info, messages, inbox, cut=None, on_failure=None):
+def observe(native, previous, pending, *, info, messages, inbox, cut=None, on_failure=None, managed=False):
     """Return a checkpoint and the evidence available now for one trial operation.
 
     A pending inbox item, streaming input, completed shell or completed step
@@ -168,6 +168,7 @@ def observe(native, previous, pending, *, info, messages, inbox, cut=None, on_fa
     finished = False
     checked_cut = cut is None
     calls = set()
+    results = []
     for index, step in enumerate(steps):
         if notice(step):
             continue
@@ -208,8 +209,15 @@ def observe(native, previous, pending, *, info, messages, inbox, cut=None, on_fa
                         "unfinished or changed OpenCode shell")
                 return marker, Observation(call=call, command=command)
             metadata = state.get("metadata") or {}
-            if status != "completed" or (metadata.get("status") in ("completed", "running")
-                                         and not oc.shell_succeeded(metadata)):
+            # Only managed inspections may continue after a confirmed command failure.
+            # A background or lost process cannot prove a final result.
+            code = metadata.get("exit")
+            if (managed and status == "completed" and metadata.get("status") == "completed"
+                    and (type(code) is int or (code is None and isinstance(metadata.get("signal"), str)
+                                               and metadata["signal"]))):
+                results.append(ToolResult(call, "completed" if code == 0 else "failed", code))
+            elif status != "completed" or (metadata.get("status") in ("completed", "running")
+                                            and not oc.shell_succeeded(metadata)):
                 failed = True
             else:
                 oc.check_shell(metadata)
@@ -232,4 +240,4 @@ def observe(native, previous, pending, *, info, messages, inbox, cut=None, on_fa
     if not idle:
         return None, Observation(call, finished, command=command)
     require(reply, "missing final OpenCode reply")
-    return seal(messages, info), Observation(call, finished, reply, command=command)
+    return seal(messages, info), Observation(call, finished, reply, command=command, results=tuple(results))

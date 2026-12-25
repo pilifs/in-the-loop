@@ -81,6 +81,13 @@ def persist(path, document):
 
 
 @dataclass(frozen=True)
+class ToolResult:
+    call: str
+    status: str
+    exit_code: int | None = None
+
+
+@dataclass(frozen=True)
 class Observation:
     """Only facts about one attempt. Never move a checkpoint on a partial observation."""
     call: str | None = None
@@ -88,6 +95,7 @@ class Observation:
     reply: str | None = None
     compacted: bool = False
     command: str | None = None
+    results: tuple[ToolResult, ...] = ()
 
 
 class Binding:

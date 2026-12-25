@@ -334,6 +334,11 @@ class Continuity(unittest.TestCase):
                   dict(type="message_end", message=entries[-1]["message"]), dict(type="agent_settled", aborted=False)]
         pending = dict(operation="prompt", promptSha256=sha256(b"review"))
         self.assertEqual(pi.observe(entries, pending, events), continuity.Observation("c", True, "OK", command="true"))
+        with patch.dict(entries[4]["message"], isError=True):
+            with self.assertRaisesRegex(Problem, "failed Pi tool"):
+                pi.observe(entries, pending, events)
+            self.assertEqual(pi.observe(entries, pending, events, managed=True).results,
+                             (continuity.ToolResult("c", "failed"),))
         # A shell started over RPC and an extension's message are not the prompt's.
         for extra in (said("bashExecution", command="true"), dict(type="custom_message", content="more")):
             with self.assertRaisesRegex(Problem, "unexpected Pi input"):

@@ -345,6 +345,21 @@ class Managed(unittest.TestCase):
                 worker.reconcile("opencode", self.sid, self.cwd, self.state, adapter.now)
             self.assertTrue(store.exists() and path.exists())
 
+    def test_the_model_requires_the_current_failure_before_continuing(self):
+        model = object.__new__(WorkerProvider)
+        model.server = Mock(skills={}, denied=(), client="pi", document="digest", calls=["first", "result"],
+                            request_data=dict(commands=["fail", "ok"]), attempt="local")
+        failed = dict(role="tool", content="digest\nInspection failed as requested")
+        good = dict(role="tool", content="digest")
+        def respond(*messages):
+            return model.respond("result", dict(messages=messages, tools=[dict(function=dict(name="bash"))]))[1]
+        for latest in (good, dict(failed, role="user"), dict(failed, content="Inspection failed as requested")):
+            with self.assertRaisesRegex(Problem, "wrong fixture tool result"):
+                respond(failed, latest)
+        self.assertEqual(respond(failed), "tool_calls")
+        model.server.calls.append("result")
+        self.assertEqual(respond(failed, good), "stop")
+
     def test_the_fixture_answers_both_requests_of_one_pi_compaction(self):
         ask = lambda text: dict(messages=[dict(role="user", content=[dict(type="text", text=text)])])
         history = ask("<conversation>\n[User]: # Conversation\n</conversation>\n\nThe messages above are")

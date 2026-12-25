@@ -23,6 +23,7 @@ SUMMARY = "The shell committed one disposable job."
 COMPACTED = "A line count job was committed in the first turn."
 ANSWER = "The job counts the lines of the fixture."
 EARLIER = "Earlier turns checked the project instructions."
+FAILURE = "Inspection failed as requested"
 
 
 def compaction_reply(messages):
@@ -190,9 +191,14 @@ class WorkerProvider(Provider):
                 require(json.dumps(text)[1:-1] in context, "missing project instructions")
             if self.server.after_compact:
                 require(self.server.summary in context, "missing summary after compaction")
-        if stage == "result":
-            require(self.server.document in context, "wrong fixture tool result")
         commands = self.server.request_data.get("commands") if stage in ("first", "result") else None
+        if stage == "result":
+            # A previous successful inspection cannot stand in for the latest result.
+            latest = body["messages"][-1]
+            output = json.dumps(latest.get("content"))
+            require(latest["role"] == "tool" and self.server.document in output
+                    and (FAILURE in output) == (commands[len(self.server.calls)-2] == "fail"),
+                    "wrong fixture tool result")
         if stage == "first" or (stage == "result" and commands and len(self.server.calls) <= len(commands)):
             self.server.stage = "result"
             name = "shell" if self.server.client == "opencode" else "bash"
@@ -221,7 +227,7 @@ def inspect_document():
             policy.check_mounts(TREE, access["mode"], policy.inventory(access["skills"]))
             print(sha256((TREE / "CLAUDE.md").read_bytes()))
             if access["outcome"] == "fail":
-                print("Inspection failed as requested")
+                print(FAILURE)
                 raise SystemExit(17)
             return
         time.sleep(.025)

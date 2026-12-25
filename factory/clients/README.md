@@ -78,14 +78,17 @@ Keep the original binding intact. Use a new UUID for a separate experiment.
 
 The local model requests the same fixed inspection command once by default.
 For several sequential commands add `--offline-commands ok,ok` to `run`.
-Use `--offline-commands ok,fail` in a disposable session to make the second
+Use `--offline-commands ok,fail` to make the second
 command exit with status 17. Only `ok` and `fail` are accepted. They select
 the outcomes of the inspections and cannot supply shell text. Each command
 waits for its own running checkpoint before consuming a one-use gate.
 The launcher checks the mounts before starting the client. The command checks
 access again from the client shell and prints the `CLAUDE.md` digest plus a
 fixed diagnostic on a requested failure. Each result appears in order in
-`tool_results`. A failed inspection leaves the session pending.
+`tool_results`. The fixture checks that the failure reached the next model
+request. A final reply and a confirmed settlement let the same session
+continue. For example, `fail,ok` records the failure before the next command
+in that turn. OpenCode supplies the exit code. Pi reports only an error flag.
 [Permission tests](../../llm-dlc/tools/test_offline_policy.py) exercise the
 same mounts with a pseudo-terminal and no client process.
 
@@ -190,10 +193,10 @@ A refusal names its reason. While a worker is finishing a turn, the latest
 checkpoint can need reconciliation for a moment. Ask again. On an error or
 cancellation, a verified terminal snapshot adds a `failed` or `cancelled`
 checkpoint. It keeps the observed work, including nonzero shell results,
-partial replies, diagnostics and usage. An OpenCode command counts as failed
-too when a signal ended it, its process was lost or it moved to the
-background. This leaves the binding pending.
-It cannot stand in for a successful result or authorize a second attempt.
+partial replies, diagnostics and usage. A failed or cancelled turn leaves
+the binding pending. A nonzero exit or an OpenCode signal can finish a
+command within a successful turn. A lost or background shell cannot confirm
+completion. The separate two-cycle trial still requires its one shell to succeed.
 If the client disappears before a matching snapshot can be verified, the
 last running checkpoint is still partial. For a failed request with no new
 records, name an earlier checkpoint with `--cut`.
@@ -307,7 +310,7 @@ in that store count. Missing or copied markers cannot authorize a retry.
 
 ### Checks with the pinned releases
 
-Both clients completed a turn, a manual compaction and a second turn in one
+In the first four checks both clients completed a turn, a manual compaction and a second turn in one
 conversation. Each run used the read-only fixture with `brief` and
 `run-status` selected. On `8525b864819b` the denied-skill checks were active.
 
@@ -317,6 +320,15 @@ conversation. Each run used the read-only fixture with `brief` and
 | OpenCode 2.6.7 | `d0cd4059846b` | [All three steps passed](../../verification/experiments/harness-continuity/opencode-worker-d0cd4059846b.json) |
 | Pi 1.11.0 | `8525b864819b` | [All three steps passed](../../verification/experiments/harness-continuity/pi-worker-8525b864819b.json) |
 | OpenCode 2.6.7 | `8525b864819b` | [All three steps passed](../../verification/experiments/harness-continuity/opencode-worker-8525b864819b.json) |
+| OpenCode 2.6.7 | `1bbab8a0442f` | [Two commands, exit 0 then 17](../../verification/experiments/harness-continuity/opencode-worker-1bbab8a0442f.json) |
+| Pi 1.11.0 | `1bbab8a0442f` | [Two commands, success then error](../../verification/experiments/harness-continuity/pi-worker-1bbab8a0442f.json) |
+
+The two runs at 19:11 UTC on 25 December 2026 used `--offline-commands ok,fail`.
+Both captured the two results and all three checkpoints without a gap.
+ITL matched the three model steps and 6,006 input and 306 output tokens.
+That adapter still marked the **turn** failed and left the session pending.
+The [scripted checks](../../llm-dlc/tools/test_offline_transcript.py) cover
+continuing after the failed command, compaction and resume with the new adapter.
 
 On `d1328ce63bea`, the [first OpenCode check](../../verification/experiments/harness-continuity/opencode-worker-d1328ce63bea.json)
 stopped at compaction. The compaction finished between message pages. An early page

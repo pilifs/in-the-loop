@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 
 from factory.base.problem import Problem
-from factory.clients.continuity import ClientFailure, Observation, failed_request, require
+from factory.clients.continuity import ClientFailure, Observation, ToolResult, failed_request, require
 from cache_files import sha256
 
 
@@ -110,7 +110,7 @@ def pi_failure(row):
     failed_request(detail.get("message") or row.get("errorMessage") or error)
 
 
-def observe(entries, pending, events, *, on_failure=None):
+def observe(entries, pending, events, *, on_failure=None, managed=False):
     """Reconcile a lost response only with *new* entries and the matching live boundary."""
     # Pi saves its system prompt, and any later change to it, ahead of the prompt that first uses it.
     messages = [e["message"] for e in entries if e["type"] == "message" and e["message"]["role"] != "system"]
@@ -164,7 +164,7 @@ def observe(entries, pending, events, *, on_failure=None):
             ended.add(key)
     settled = [e for e in events if e["type"] == "agent_settled"]
     if not settled:
-        require(assistants and (call not in results or not any(results.values())), "failed Pi tool")
+        require(assistants and (managed or not any(results.values())), "failed Pi tool")
         return Observation(call, call in results, command=command)
     require(len(settled) == 1 and type(settled[0].get("aborted")) is bool, "ambiguous Pi settlement")
     if settled[0]["aborted"]:
@@ -174,7 +174,7 @@ def observe(entries, pending, events, *, on_failure=None):
     require(assistants, "unexpected Pi assistant")
     last = assistants[-1]
     ends = [e["message"] for e in events if e["type"] == "message_end" and e["message"]["role"] == "assistant"]
-    if any(results.values()):
+    if not managed and any(results.values()):
         if on_failure:
             on_failure("failed")
         raise ClientFailure("error_provider", "failed Pi tool")
@@ -189,4 +189,10 @@ def observe(entries, pending, events, *, on_failure=None):
             pi_failure(last)
         raise ClientFailure("error_no_result", "Pi has no matching final reply")
     text = "".join(part["text"] for part in last["content"] if part["type"] == "text")
-    return Observation(call, call in results, text, command=command)
+    if not text.strip():
+        if on_failure:
+            on_failure("failed")
+        raise ClientFailure("error_no_result", "empty Pi reply")
+    # Pi reports a boolean. The command's output is not a structured exit code.
+    outcomes = tuple(ToolResult(key, "failed" if failed else "completed") for key, failed in results.items())
+    return Observation(call, call in results, text, command=command, results=outcomes if managed else ())

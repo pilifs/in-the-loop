@@ -170,7 +170,7 @@ class Pi:
             checkpoint, added = pi.history(native, record["cwd"], record["checkpoint"], live=live)
             require(not added and checkpoint == record["checkpoint"], "Pi changed before dispatch")
 
-    def snapshot(self, pending, live, cut=None, transcript=None):
+    def snapshot(self, pending, live, cut=None, transcript=None, *, managed=False):
         record = self.binding.record
         if cut:
             pi.history(record["native"], record["cwd"], cut, live=live)
@@ -179,7 +179,7 @@ class Pi:
         def failed(phase):
             if transcript:
                 transcript(checkpoint, live, active=False, failure=phase)
-        return checkpoint, pi.observe(added, pending, self.events, on_failure=failed)
+        return checkpoint, pi.observe(added, pending, self.events, on_failure=failed, managed=managed)
 
     def final_entries(self, timeout=20):
         record = self.binding.record
@@ -192,7 +192,7 @@ class Pi:
     def cancel(self, transcript):
         self.stop()
         _, live = self.final_entries(timeout=.5)
-        self.snapshot(self.binding.record["pending"], live, self.cut, transcript)
+        self.snapshot(self.binding.record["pending"], live, self.cut, transcript, managed=True)
 
     def run(self, operation, text, capture=None, *, submitted=None, on_tool=None, authorize=None, timeout=20,
             transcript=None):
@@ -229,7 +229,7 @@ class Pi:
                 if kind == "tool_execution_start":
                     require(on_tool or (capture and not self.cut), "unexpected shell call")
                     live = self.request("get_entries")
-                    self.cut, observation = self.snapshot(pending, live, self.cut)
+                    self.cut, observation = self.snapshot(pending, live, self.cut, managed=on_tool is not None)
                     require(observation.call == row["toolCallId"] and not observation.finished, "missed Pi shell")
                     if transcript:
                         transcript(self.cut, live, active=True, call=observation.call)
@@ -242,7 +242,7 @@ class Pi:
             self.snapshot(pending, live, self.cut)  # reject a failed turn before saving recovery evidence
             keep_terminal(self.binding, self.cut, state=state, live=live, events=self.events)
             return  # simulate a crash after settlement but before advancing the binding
-        checkpoint, observed = self.snapshot(pending, live, self.cut, transcript)
+        checkpoint, observed = self.snapshot(pending, live, self.cut, transcript, managed=on_tool is not None)
         if transcript:
             transcript(checkpoint, live, active=False)
         self.binding.finish(checkpoint, observed)
@@ -355,13 +355,13 @@ class OpenCode:
         with suppress(OSError, HTTPException, Problem):
             self.http(path + "/interrupt?resume=false", method="POST", discard=True, timeout=1)
 
-    def observe(self, snapshot, transcript):
+    def observe(self, snapshot, transcript, *, managed=False):
         record = self.binding.record
         def failed(checkpoint, phase):
             transcript(checkpoint, snapshot["messages"], active=False, failure=phase,
                        session_tokens=snapshot["info"].get("tokens"))
         return opencode_messages.observe(record["native"], record["checkpoint"], record["pending"],
-                                         cut=self.cut, on_failure=failed if transcript else None, **snapshot)
+                                         cut=self.cut, on_failure=failed if transcript else None, managed=managed, **snapshot)
 
     def cancel(self, transcript):
         self.stop()
@@ -369,7 +369,7 @@ class OpenCode:
         while time.monotonic() < deadline:
             snap = self.snapshot(self.binding.record["native"], deadline=deadline)
             if snap["messages"] and snap["messages"][-1]["type"] == "idle":
-                self.observe(snap, transcript)
+                self.observe(snap, transcript, managed=True)
                 return
             time.sleep(.04)
 
@@ -437,7 +437,7 @@ class OpenCode:
         self.cut = None
         while time.monotonic() < deadline:
             snapshot = self.snapshot(native, deadline=deadline)
-            checkpoint, observed = self.observe(snapshot, transcript)
+            checkpoint, observed = self.observe(snapshot, transcript, managed=on_tool is not None)
             if observed.call and (not self.cut or observed.call != self.cut["call"]):
                 require((on_tool or (capture and not self.cut)) and not observed.finished,
                         "unexpected or missed OpenCode shell")

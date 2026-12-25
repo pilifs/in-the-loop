@@ -496,7 +496,12 @@ def run(args, cwd, state, prompt, *, emit, observer, resume, attempt_path, now):
                             require(supplied and row["operation"] == operation and row["build"] == build,
                                     "unmatched offline completion")
                             require(row["tools"] == [t["id"] for t in tools] and len(tools) == len(commands)
-                                    and "fail" not in commands and row["compacted"] is compact
+                                    and len(row["results"]) == len(commands)
+                                    and all(set(r) == {"status", "exit_code"}
+                                            and r["status"] == ("failed" if c == "fail" else "completed")
+                                            and (r["exit_code"] is None or type(r["exit_code"]) is int)
+                                            for r, c in zip(row["results"], commands))
+                                    and row["compacted"] is compact
                                     and (compact or row["reply"].strip()),
                                     "incomplete offline result")
                             done = row
@@ -529,13 +534,14 @@ def run(args, cwd, state, prompt, *, emit, observer, resume, attempt_path, now):
     if admitted:
         from factory.clients.offline_transcript import result_fields
         amounts = result_fields(client, trace, cwd, state, record["attemptId"])
+    if not code:
+        # A gap in optional capture cannot turn a verified failure into a successful command.
+        amounts["tool_results"] = done["results"]
     if supplied:
         results = amounts.get("tool_results", [])
         for i, tool in enumerate(tools):
             if i < len(results):
                 observe("item", "item.completed", dict(tool, **results[i]))
-            elif not code:
-                observe("item", "item.completed", dict(tool, status="completed"))
         observe("finished", code, subtype)
     else:
         observe("failed")

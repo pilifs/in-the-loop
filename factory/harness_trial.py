@@ -324,12 +324,15 @@ def managed(client, provider, archive, request):
         require(provider.calls in expected and provider.stage == "idle" and not provider.unexpected,
                 "unexpected offline provider activity")
         if operation == "prompt":
-            require(len(tools) == len(commands) and "fail" not in commands and result.finished and result.command == CHECK
-                    and tools[-1] == digest([binding.record["last"]["attempt"], result.call]), "unmatched offline tool")
+            require(len(tools) == len(commands) and result.finished and result.command == CHECK
+                    and tools == [digest([binding.record["last"]["attempt"], r.call]) for r in result.results]
+                    and [r.status for r in result.results] == ["failed" if c == "fail" else "completed" for c in commands],
+                    "unmatched offline tool")
         checkpoint = sha256(binding.path.read_bytes())
         # A lost final pipe write must never require a second delivery.
         persist(binding.path.with_suffix(".settled"), dict(reservation=request["reservation"], checkpoint=checkpoint))
         print(json.dumps(dict(kind="completed", operation=operation, build=build, tools=tools,
+                              results=[dict(status=r.status, exit_code=r.exit_code) for r in result.results],
                               reply=result.reply, compacted=result.compacted, checkpoint=checkpoint,
                               transcriptGap=transcript.gap)), flush=True)
 

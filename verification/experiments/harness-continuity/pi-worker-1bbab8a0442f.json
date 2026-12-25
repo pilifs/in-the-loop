@@ -1,0 +1,141 @@
+{
+  "client": "pi",
+  "revision": "1bbab8a0442f",
+  "real": true,
+  "seconds": 1.5,
+  "binding": {
+    "status": "pending",
+    "build": {
+      "kind": "stock",
+      "version": "1.11.0",
+      "archiveSha256": "347e2f9f2a33eca08b60587e227ea9262772bf1f344708a9b7fc31f7d2bcb6ba"
+    },
+    "queueEligible": false,
+    "sandbox": "read-only"
+  },
+  "exit": 1,
+  "outcome": "error_provider",
+  "toolsAnnounced": 2,
+  "toolResults": [
+    {
+      "status": "completed",
+      "exit_code": null
+    },
+    {
+      "status": "failed",
+      "exit_code": null
+    }
+  ],
+  "usage": {
+    "input_tokens": 6006,
+    "output_tokens": 306,
+    "cache_read_input_tokens": 0,
+    "cache_creation_input_tokens": 0,
+    "reasoning_output_tokens": 0
+  },
+  "cuts": [
+    {
+      "cut": 1,
+      "phase": "running",
+      "historyRecords": 2,
+      "gap": false,
+      "tool_results": [],
+      "steps": 1,
+      "known": {
+        "input_tokens": 2001,
+        "output_tokens": 101,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 0,
+        "reasoning_output_tokens": 0
+      }
+    },
+    {
+      "cut": 2,
+      "phase": "running",
+      "historyRecords": 4,
+      "gap": false,
+      "tool_results": [
+        {
+          "status": "completed",
+          "exit_code": null
+        }
+      ],
+      "steps": 2,
+      "known": {
+        "input_tokens": 4003,
+        "output_tokens": 203,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 0,
+        "reasoning_output_tokens": 0
+      }
+    },
+    {
+      "cut": 3,
+      "phase": "failed",
+      "historyRecords": 6,
+      "gap": false,
+      "tool_results": [
+        {
+          "status": "completed",
+          "exit_code": null
+        },
+        {
+          "status": "failed",
+          "exit_code": null
+        }
+      ],
+      "steps": 3,
+      "known": {
+        "input_tokens": 6006,
+        "output_tokens": 306,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 0,
+        "reasoning_output_tokens": 0
+      }
+    }
+  ],
+  "failureTextKept": true,
+  "nativeTypes": [
+    "system",
+    "user",
+    "assistant:toolUse",
+    "toolResult",
+    "assistant:toolUse",
+    "toolResult:error",
+    "assistant:stop"
+  ],
+  "processesLeft": 0,
+  "sourceSha256": "6675a309fc155392940c7f4661c8ad2d10e4c9f43b732be7054ef5d10b57885a",
+  "commands": [
+    "ok",
+    "fail"
+  ],
+  "skills": [
+    "brief",
+    "run-status"
+  ],
+  "itl": {
+    "turns": 1,
+    "outcome": "failed",
+    "tools": [
+      [
+        "command_execution",
+        "completed",
+        null
+      ],
+      [
+        "command_execution",
+        "failed",
+        null
+      ]
+    ],
+    "known": {
+      "input_tokens": 6006,
+      "output_tokens": 306,
+      "cache_read_input_tokens": 0,
+      "cache_creation_input_tokens": 0,
+      "reasoning_output_tokens": 0
+    },
+    "steps": 3
+  }
+}

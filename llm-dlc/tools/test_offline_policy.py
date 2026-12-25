@@ -134,13 +134,16 @@ class Resources(unittest.TestCase):
             client.http.return_value = registry
             denied = transport.wait_for_skills(client, skills, time.monotonic() + 1)
             model.server = Mock(skills=skills, denied=denied, document="fixture_digest", summary="done", after_compact=False,
-                                request_data=dict(prompt="a report", fresh=False), client="opencode", attempt="turn")
+                                request_data=dict(prompt="a report", fresh=False, commands=["ok"]),
+                                calls=["first", "result"], client="opencode", attempt="turn")
             intro = "OpenCode can report progress. " + " ".join(name + " " + item["description"]
                                                                for name, item in skills.items())
             user = dict(role="user", content="a report fixture_digest " + hidden["description"])
             shell = dict(function=dict(name="shell"))
-            clean = dict(messages=[dict(role="system", content=intro), user], tools=[shell])
             for stage in ("first", "result", "compact"):
+                clean = dict(messages=[dict(role="system", content=intro), user], tools=[shell])
+                if stage == "result":
+                    clean["messages"].append(dict(role="tool", content="fixture_digest"))
                 model.respond(stage, clean)
                 for leak in (hidden["description"].replace("&", "&amp;"), hidden["path"], hidden["content"],
                              "<available_skills><skill><name>report</name></skill></available_skills>"):
