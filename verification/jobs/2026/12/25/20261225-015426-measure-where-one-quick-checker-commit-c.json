@@ -1,0 +1,62 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261225-015426-measure-where-one-quick-checker-commit-c",
+  "title": "Measure where one quick checker commit check spends its time",
+  "description": "Run the quick selection for a change to lib/src/lib.rs in the frozen export. Build dependencies first in an isolated target. Record the package build and link, javac, JVMs, native solver calls, external JBMC processes and other child CPU time. Include replays and exclude the slow selection.",
+  "purpose": "test",
+  "workload": "verification",
+  "labels": {
+    "kind": [
+      "library"
+    ],
+    "capability": [
+      "tests:cost"
+    ]
+  },
+  "links": {
+    "paths": [
+      "lib/tools/checker_timing.py"
+    ]
+  },
+  "expected": "The quick selection passes, at least 600 tests execute, and the report records the build, compiler, linker, Java, javac and native solver.",
+  "submitted": {
+    "at": "2026-12-25T01:54:26+00:00",
+    "session": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2"
+  },
+  "requires": [
+    "cargo",
+    "cc",
+    "ar",
+    "javac",
+    "java",
+    "jbmc"
+  ],
+  "resources": {
+    "cpus": 8.0,
+    "memory": "12G",
+    "duration": "10m",
+    "memoryLimit": "16G",
+    "disk": "12G",
+    "notes": "Four Rust targets concurrently. In 58 quick checks of the checker the median peak was 8.5 GiB and the 90th percentile about 12 GiB. Allow extra time to compile dependencies once."
+  },
+  "steps": [
+    {
+      "name": "Time the quick selection",
+      "run": "CARGO_BUILD_JOBS=8 python3 lib/tools/checker_timing.py timing.json",
+      "cwd": ".",
+      "phase": "test",
+      "promises": {
+        "tests": {
+          "min": 600,
+          "reader": "repository-test-runner"
+        }
+      }
+    }
+  ],
+  "outputs": [
+    "timing.json"
+  ],
+  "supersedes": "20261225-014954-measure-where-one-quick-checker-commit-c-11f913c80e13",
+  "format": 5
+}

@@ -12,51 +12,66 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T21:23:42.211Z",
-  "ended": "2026-12-24T23:15:44.440Z",
-  "duration_seconds": 6722,
+  "ended": "2026-12-25T04:57:53.846Z",
+  "duration_seconds": 27252,
   "stats": {
-    "turns": 6,
-    "api_calls": 172,
-    "tool_calls": 313,
-    "tool_errors": 2,
-    "compactions": 0,
-    "peak_context_tokens": 409451,
+    "turns": 9,
+    "api_calls": 654,
+    "tool_calls": 1157,
+    "tool_errors": 3,
+    "compactions": 1,
+    "peak_context_tokens": 485817,
     "usage": {
-      "input_tokens": 401184,
-      "output_tokens": 83241,
-      "cache_read_input_tokens": 41680240,
+      "input_tokens": 881903,
+      "output_tokens": 248238,
+      "cache_read_input_tokens": 180672283,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 164,
-    "Bash": 146,
+    "exec": 643,
+    "Bash": 510,
     "send_message_to_user_async": 2,
-    "sleep": 1
+    "sleep": 1,
+    "wait": 1
   },
   "files_touched": [],
   "context_windows": [
     {
       "index": 0,
       "started": "2026-12-24T21:23:42.211Z",
-      "ended": "2026-12-24T23:15:44.440Z",
+      "ended": "2026-12-25T01:36:42.091Z",
       "turns": 6,
-      "api_calls": 172,
+      "api_calls": 173,
       "usage": {
-        "input_tokens": 401184,
-        "output_tokens": 83241,
-        "cache_read_input_tokens": 41680240,
+        "input_tokens": 401281,
+        "output_tokens": 86327,
+        "cache_read_input_tokens": 42089840,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 409451
+      "peak_context_tokens": 409697
+    },
+    {
+      "index": 1,
+      "started": "2026-12-25T01:36:42.125Z",
+      "ended": "2026-12-25T04:57:53.846Z",
+      "turns": 3,
+      "api_calls": 481,
+      "usage": {
+        "input_tokens": 480622,
+        "output_tokens": 161911,
+        "cache_read_input_tokens": 138582443,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 485817
     }
   ],
   "log": {
-    "sha256": "58cc82b9e8dcb8850d58dda757ce0d6ab63421f33e39252c264f568c209232cb",
-    "bytes": 3064275,
-    "lines": 1426,
+    "sha256": "ff6a8816c9e45d4d15a609940c8b19522410b37f3245fb0854eb48055173ad71",
+    "bytes": 7443433,
+    "lines": 5279,
     "gzip_bytes": null,
-    "cutId": "792f34a3296a5ebb52598d44d1e9e1c65377ab60f6230a8219135578cfb23da6",
+    "cutId": "91d9805d35aadd59167a3bbffd29de76a902d7248f32bfc0fb9e93d80967347b",
     "generation": 1,
     "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2"
   },
@@ -133,6 +148,78 @@
       "summary": "Prepare the JARs of case U18 again (verification pending)",
       "body": "The first preparation of 2026-12-24 failed in our own setup code: it could not move a file that nothing vouches for to another drive. 9e97c2a61441 fixes that, and no longer asks for the path list that stopped it. The user asked for this second try.\n\n20261224-232058-resolve-ef4ed2115b09-u18-build-the-jars\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "58cc82b9e8dcb8850d58dda757ce0d6ab63421f33e39252c264f568c209232cb"
+    },
+    {
+      "change_id": "twkpvrnyszkkrxqotqyuzswswyoslkvr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Time one quick checker commit check (verification pending)",
+      "body": "Give the quick selector the source path of the checker in a frozen export. Rebuild the package with warm dependencies. Measure build and discovery time, sample child CPU and time native CaDiCaL calls in a private build so overlapping work stays visible.\n\nJob 20261225-014954-measure-where-one-quick-checker-commit-c-11f913c80e13 measures the full quick selection for that path. The timing instrumentation passed a small linking and process overlap check. All 77 selected tests and 168 saved replays passed, as did cost lint and guide links. The user reserves slow tests for the integrated line.",
+      "log_sha256": "271f8f2b7991391f74bd47d10a4a3fe833bd59d1f7c7e9ecb182ff404ac082a7"
+    },
+    {
+      "change_id": "yovxmmkpvqluxlzlvywtvsvmznyyyqul",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Find Cargo in the timing job (verification pending)",
+      "body": "The runner found Cargo through its Rustup fallback, but the step could not start it. Append the runner's fallback tool directories to PATH and keep Cargo's intermediate files under the job's temporary folder too.\n\nJob 20261225-015426-measure-where-one-quick-checker-commit-c replaces the failed attempt. A small linked fixture ran with PATH initially limited to /usr/bin and /bin. All 28 selected tests passed, 168 replays agreed and lint passed.",
+      "log_sha256": "dd0165126123498aac29386a40fcd7e509410bd75d3ce2b3fd7060e963a403f7"
+    },
+    {
+      "change_id": "uswuqpqnxpnrvkyzqnymnmzosrkzkmpy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Declare inputs for the offline timing job (verification pending)",
+      "body": "The worker checks tool availability on the host but runs a step in an empty home. Both previous attempts stopped before Cargo could start. Declare just the tools, locked crate cache, index and Python scheduling history the step needs. Require that history before running tests to keep the quick selection.\n\nJob 20261225-020039-time-the-quick-checker-check-with-declar-a6dbdb44152e checks the offline inputs through the queue. The empty-cache control stopped before building. All 77 selected tests and 168 saved replays passed, as did cost lint and guide links.",
+      "log_sha256": "21ef101d81ce617415a8fb016ffe3062ed6f3c560ab35213a92ee0ed90fd112c"
+    },
+    {
+      "change_id": "rymytskowxzmmmxzopyvrkkooqoolnqt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Reuse javac outputs in quick checker tests (verification pending)",
+      "body": "Cache silent successful fixture compilations and compiler version queries only on the integration test PATH. Bind entries to the compiler, ordered options, sources and class path. Fall back to javac for uncertain inputs and the independent-compilation control.\n\nJob 20261225-035602-compare-cached-and-direct-java-compilati-470c452f5a85 compares the same eight quick targets directly and with cold and warm caches. A local class file matched direct compilation byte for byte. All 1,349 selected tests and 168 saved replays passed, as did cost lint and guide links. The integrated line retains the 1,714 slower tests.",
+      "log_sha256": "a0108deef31f3e0cf1d6c97bcc45a51a52b2ffe447a5b7df7bf2993541eb230f"
+    },
+    {
+      "change_id": "xyumvmlwqnmrvurwlxusltnznkwttwql",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Replay checker claims against JVM records (verification pending)",
+      "body": "Keep the class files and their answers together. The Rust target compares 188 benchmark claims with the recorded JVM expectations and checks 33 concrete calls with the interpreter and checker, including values, claims, loops, boolean arrays and example 382. The live tests remain selected. Only the exact pre-fix decoder can report the known boolean-array discrepancy.\n\nJob 20261225-040738-check-the-saved-native-claims-and-concre-22ccf2a5fd01 runs the two selected Rust targets from the frozen export. The Python part passed 1,332 quick tests and all 168 saved replays. Inventory lint and guide links passed. Source data was recorded on a JVM without invoking the checker.",
+      "log_sha256": "01d46b112f0b16f1185074f4d8ab248f4e775deddf9f89caf8fd82251c378142"
+    },
+    {
+      "change_id": "qoxyynvoqwsylxwlqkkorzznltoyqzto",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Handle recorded checker gaps and class paths (verification pending)",
+      "body": "Fix the argument passed to the interpreter, run each sample in its own mutable machine and cover the table initialization loop. Preserve the recorded JVM answers when reporting gaps and the old boolean-array bug. Run the independent benchmark claims on up to four threads.\n\nLimit the implicit class path scan to relevant packages unless a class or source could introduce more. Check source and class timestamp ties across entries. Keep real JDK discovery for cold factory lookup. The first eight-program comparison passed with identical outcomes on all 221 tests.\n\nJob 20261225-041637-check-the-saved-native-claims-and-concre checks the fixed Rust target. Job 20261225-041846-time-all-quick-rust-checker-targets-afte-94684d0e226a compares the Rust quick check on three edits. All 1,319 selected Python tests and 168 replays passed. Cost lint and guide links passed.",
+      "log_sha256": "cce566a07bedbbe4ded1d7683c0e8b8a61dab75c3db7c036fd3c51a74c2d1329"
+    },
+    {
+      "change_id": "ltnunmlvoltollqlxmykznrlxmzryzun",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Exercise conflicting defaults and array bounds (verification pending)",
+      "body": "Use the JVM to record 14 more concrete outcomes and check the open-index assertion on its entire 35-input domain. Add an interface default after its receiver is compiled. The JVM rejects dispatch, so the checker must not select either implementation.\n\nJob 20261225-042259-check-the-new-replay-against-thirteen-hi-34e0fde6b713 runs the new replay on the current checker, a deliberately wrong default selection in scratch and the 13 retained failure trees. The earlier replay job passed. All 223 selected Python tests and 168 saved replays passed, as did cost lint and guide links.",
+      "log_sha256": "021df7bd931dcd88332ef74ed241c2ce226f00e83eb66d9dab103d99edd45bd7"
+    },
+    {
+      "change_id": "qqpswlpurmslkxtloxmxotnvkotpolvq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Replay the known false proof of agreement (verification pending)",
+      "body": "Retain the original two-version comparison class so the checker takes the shared-call path without javac. At the largest int the two JVM runs return -1 and -2. Refusing this comparison is safe. Proving agreement would repeat the recorded error.\n\nAllow a model to reach another unsupported operation in the five known incomplete samples. Reject contradictions. Give older versions directories for regression inputs. The recorded single-case timing of 4.33 s registers this new replay as a tool test.\n\nJob 20261225-044226-require-the-replay-to-detect-the-earlier-b274ecb47998 requires detection on the earlier tree and the deliberately broken dispatch. The 269 selected Python tests, 168 replays, guide links and cost lint passed.",
+      "log_sha256": "88e763c4445534099e3238d82b9359ee3f2c1a7a54727f587d78f632240dbe8d"
+    },
+    {
+      "change_id": "sruqxqrpsvqtxxxukunxqorynzyrzyml",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check replay tiers on the whole export (verification pending)",
+      "body": "The history probe needs only the checker sources but the tier inventory check also walks engine. Repeat the changed Rust selection on the full export in job 20261225-045731-check-the-expanded-replay-and-tier-inven-f5b00e861fed.\n\nGroup the replay and quick compilation notes beside the other test tools. A three-way check of the guide merges cleanly with both pending checker lines. All 75 quick tests and 168 saved replays passed. Cost lint and guide links passed.",
+      "log_sha256": "ff6a8816c9e45d4d15a609940c8b19522410b37f3245fb0854eb48055173ad71"
     }
   ],
   "logs": {
@@ -214,6 +301,87 @@
       "lines": 1426,
       "gzip_bytes": null,
       "cutId": "792f34a3296a5ebb52598d44d1e9e1c65377ab60f6230a8219135578cfb23da6",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "271f8f2b7991391f74bd47d10a4a3fe833bd59d1f7c7e9ecb182ff404ac082a7": {
+      "url": null,
+      "bytes": 4109442,
+      "lines": 1952,
+      "gzip_bytes": null,
+      "cutId": "c3f3a29c21649af2d1d079b8c75276bda8614f5204fc59216016edf44ec6293b",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "dd0165126123498aac29386a40fcd7e509410bd75d3ce2b3fd7060e963a403f7": {
+      "url": null,
+      "bytes": 4302265,
+      "lines": 2193,
+      "gzip_bytes": null,
+      "cutId": "cc69d3550e7d124fe9bebb3483cefe69bf7a02dfa6617f301657ec54e80b6874",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "21ef101d81ce617415a8fb016ffe3062ed6f3c560ab35213a92ee0ed90fd112c": {
+      "url": null,
+      "bytes": 4725693,
+      "lines": 2476,
+      "gzip_bytes": null,
+      "cutId": "78ef3429d72ee6159b1e6c9ec254b146680402461f27bdf6af9d0da614b59a73",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "a0108deef31f3e0cf1d6c97bcc45a51a52b2ffe447a5b7df7bf2993541eb230f": {
+      "url": null,
+      "bytes": 5546328,
+      "lines": 3346,
+      "gzip_bytes": null,
+      "cutId": "b557288cc2b02751a9f0671df6d6991f8a3eb867eb5eea2ce9929307c43e925e",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "01d46b112f0b16f1185074f4d8ab248f4e775deddf9f89caf8fd82251c378142": {
+      "url": null,
+      "bytes": 6229908,
+      "lines": 3828,
+      "gzip_bytes": null,
+      "cutId": "8241038bfe155682ed857df2328bad36b792c80238fcad256bd363343dcb3a55",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "cce566a07bedbbe4ded1d7683c0e8b8a61dab75c3db7c036fd3c51a74c2d1329": {
+      "url": null,
+      "bytes": 6659183,
+      "lines": 4365,
+      "gzip_bytes": null,
+      "cutId": "5623d2b343b8300f3decc43fe94c670b44e26dc27d9aab5dd89806d3dd87b0dd",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "021df7bd931dcd88332ef74ed241c2ce226f00e83eb66d9dab103d99edd45bd7": {
+      "url": null,
+      "bytes": 6804273,
+      "lines": 4544,
+      "gzip_bytes": null,
+      "cutId": "7cbed335d243a0c4ff79aea67dd2c5c069b636dbc537a09b62ce1782bf3eeaa0",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "88e763c4445534099e3238d82b9359ee3f2c1a7a54727f587d78f632240dbe8d": {
+      "url": null,
+      "bytes": 7296720,
+      "lines": 5069,
+      "gzip_bytes": null,
+      "cutId": "ca98bd2263f3e10b6914660fe53e41d8d176f716f81fb77f64fa6c32bc9c1b8b",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "ff6a8816c9e45d4d15a609940c8b19522410b37f3245fb0854eb48055173ad71": {
+      "url": null,
+      "bytes": 7443433,
+      "lines": 5279,
+      "gzip_bytes": null,
+      "cutId": "91d9805d35aadd59167a3bbffd29de76a902d7248f32bfc0fb9e93d80967347b",
       "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
       "generation": 1
     }

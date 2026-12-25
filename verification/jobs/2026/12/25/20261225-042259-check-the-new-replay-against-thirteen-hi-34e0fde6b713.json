@@ -1,0 +1,64 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261225-042259-check-the-new-replay-against-thirteen-hi-34e0fde6b713",
+  "title": "Check the new replay against thirteen historical checker snapshots",
+  "description": "Exercise only the new quick replay on each retained checker source tree. Preserve the recorded answer and inputs, logging any disagreement separately from build failures. Include a control mutation at the checker output boundary in a scratch copy.",
+  "purpose": "test",
+  "workload": "verification",
+  "labels": {
+    "kind": [
+      "library"
+    ],
+    "capability": [
+      "tests:cost"
+    ]
+  },
+  "links": {
+    "paths": [
+      "lib/tests/recorded_claims.rs"
+    ]
+  },
+  "expected": "The thirteen snapshots produce reports with per-case results or explicit build diagnostics. The test counts are coverage checks, not historical passes. The present checker must pass and the deliberately wrong default selection must fail.",
+  "submitted": {
+    "at": "2026-12-25T04:22:59+00:00",
+    "session": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2"
+  },
+  "needs": [
+    {
+      "readiness": "d9c136fc932275bcc63f597a33652a854711f9004d1b16f1fd70b5d123d22ac2"
+    }
+  ],
+  "requires": [
+    "cargo",
+    "java",
+    "javac",
+    "jbmc"
+  ],
+  "resources": {
+    "cpus": 8.0,
+    "memory": "8G",
+    "duration": "40m",
+    "memoryLimit": "12G",
+    "disk": "10G"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Check the new replay against thirteen historical checker snapshots",
+      "run": "set -eu\nexport JAVA_HOME=\"$HOME/.sdkman/candidates/java/25.0.5.0+8-tem\"\nexport PATH=\"$HOME/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin:$JAVA_HOME/bin:$HOME/tools/jj:$PATH\"\nexport TMPDIR=\"$HOME/.cache/in-the-loop/checker-timing\"\nexport CARGO_HOME=\"$TMPDIR/cargo\" XDG_CACHE_HOME=\"$TMPDIR/cache\" CARGO_NET_OFFLINE=true\nregistry=index.crates.io-1949cf8c6b5b557f\nmkdir -p \"$CARGO_HOME/registry/index\" \"$CARGO_HOME/registry/cache/$registry\" \"$XDG_CACHE_HOME/in-the-loop\"\ncp -R \"$HOME/.cargo/registry/index/$registry\" \"$CARGO_HOME/registry/index/\"\ncp -L \"$ITL_CHECKER_CRATES\"/*.crate \"$CARGO_HOME/registry/cache/$registry/\"\ncp \"$HOME/.cache/in-the-loop/python-case-seconds.json\" \"$XDG_CACHE_HOME/in-the-loop/\"\nrustc --version\ncargo --version\njava -version\njavac -version\njj --version\ncargo metadata --manifest-path lib/Cargo.toml --frozen --format-version 1 > /dev/null\nexport CARGO_BUILD_JOBS=8\npython3 -c '\"\"\"Evaluate the new quick replay on the same current input, a negative control and thirteen earlier trees.\"\"\"\nimport contextlib, hashlib, io, json, os, shutil, sys, unittest, zipfile\nfrom pathlib import Path\nsys.path.insert(0,'\"'\"'lib/tools'\"'\"')\nimport test_costs as tests, run_evidence, default_run\n\nroot = Path.cwd()\nscratch = Path(os.environ['\"'\"'TMPDIR'\"'\"'])\nwork = scratch/'\"'\"'probe'\"'\"'\nwork.mkdir()\nshutil.copytree(root/'\"'\"'lib'\"'\"',work/'\"'\"'lib'\"'\"',symlinks=True,ignore=shutil.ignore_patterns('\"'\"'target'\"'\"','\"'\"'__pycache__'\"'\"'))\ninputs=zipfile.ZipFile(Path.home()/'\"'\"'.cache/in-the-loop/checker-comparisons-20261225/trees.zip'\"'\"')\ntrees=json.loads(inputs.read('\"'\"'trees.json'\"'\"'))\nassert len(trees)==13\nos.environ.update(CARGO_BUILD_BUILD_DIR=str(scratch/'\"'\"'build'\"'\"'), CARGO_TARGET_DIR=str(scratch/'\"'\"'target'\"'\"'))\nresults={}\ntarget='\"'\"'lib/tests/recorded_claims.rs'\"'\"'\n\ndef restore(tree):\n    for sub in ('\"'\"'lib/src'\"'\"','\"'\"'lib/models'\"'\"'):\n        # Replace only copies in the job'\"'\"'s throwaway probe folder.\n        shutil.rmtree(work/sub)\n    for path, digest in tree['\"'\"'files'\"'\"'].items():\n        assert path.startswith('\"'\"'lib/'\"'\"') and '\"'\"'..'\"'\"' not in Path(path).parts\n        data=inputs.read(digest)\n        assert hashlib.sha256(data).hexdigest()==digest\n        (work/path).parent.mkdir(parents=True, exist_ok=True)\n        (work/path).write_bytes(data)\n\ndef measure(name):\n    report={}\n    text=io.StringIO()\n    with contextlib.redirect_stdout(text),default_run.lock(work):\n        code=tests.run_tier('\"'\"'default'\"'\"',root=work,path=work/'\"'\"'lib/tests/costs.json'\"'\"',only='\"'\"'rust'\"'\"',changed=[target],\n                            slow=False, retry=False, workload='\"'\"'measurement'\"'\"',evidence=report)\n    output=text.getvalue()\n    attempts=[a for a in report['\"'\"'attempts'\"'\"'] if a['\"'\"'target'\"'\"']==target]\n    result=dict(outcome=report['\"'\"'result'\"'\"'],id=report['\"'\"'id'\"'\"'],source=trees.get(name,{}).get('\"'\"'tree'\"'\"'),\n                built=report.get('\"'\"'rustTargets'\"'\"')==[target],wall=report['\"'\"'elapsedSeconds'\"'\"'],seconds=None)\n    if attempts:\n        log=run_evidence.home()/report['\"'\"'id'\"'\"']/attempts[-1]['\"'\"'log'\"'\"']\n        output=log.read_text(errors='\"'\"'replace'\"'\"')\n        record=json.loads(log.with_name('\"'\"'attempt.json'\"'\"').read_bytes())\n        result.update(seconds=record['\"'\"'seconds'\"'\"'],executed=record['\"'\"'executed'\"'\"'],status=record['\"'\"'cases'\"'\"'])\n    result['\"'\"'summary'\"'\"']=[ln for ln in output.splitlines() if ln.startswith('\"'\"'checker replays:'\"'\"')]\n    result['\"'\"'disagreements'\"'\"']=output.partition('\"'\"'unexpected checker answers:\\n'\"'\"')[2].split('\"'\"'\\n\\n'\"'\"')[0].splitlines()\n    if not result['\"'\"'summary'\"'\"']:\n        result['\"'\"'diagnostic'\"'\"']=output[-2400:]\n    results[name]=result\n    (root/'\"'\"'history.json'\"'\"').write_text(json.dumps(results,indent=2))\n    print('\"'\"'replay'\"'\"',name,result['\"'\"'outcome'\"'\"'],result['\"'\"'seconds'\"'\"'],*result['\"'\"'summary'\"'\"'][:1],flush=True)\n    for problem in result['\"'\"'disagreements'\"'\"']:\n        print('\"'\"'difference'\"'\"',name,problem[:240],flush=True)\n    if '\"'\"'diagnostic'\"'\"' in result:print(result['\"'\"'diagnostic'\"'\"'][:900],flush=True)\n    assert result['\"'\"'built'\"'\"'] and result.get('\"'\"'executed'\"'\"')==1 and result['\"'\"'summary'\"'\"'],name+'\"'\"' did not run the replay to completion'\"'\"'\n    assert not code or result['\"'\"'disagreements'\"'\"'],name+'\"'\"' failed outside the comparison'\"'\"'\n    return result\n\nclass Coverage(unittest.TestCase):\n    def test_00_base(self):\n        self.assertEqual(measure('\"'\"'base'\"'\"')['\"'\"'outcome'\"'\"'],'\"'\"'clean-pass'\"'\"')\n\n    def test_01_reject_the_first_default_when_two_conflict(self):\n        # Force the wrong checker choice in the scratch copy only.\n        src=work/'\"'\"'lib/src/classpath.rs'\"'\"'\n        before=src.read_text()\n        guard='\"'\"'if defaults.next().is_some() { return None; }'\"'\"'\n        self.assertEqual(before.count(guard),1)\n        src.write_text(before.replace(guard,'\"'\"''\"'\"'))\n        got=measure('\"'\"'mutant'\"'\"')\n        self.assertIn('\"'\"'Slips#conflict: selected a method despite conflicting defaults'\"'\"',got['\"'\"'disagreements'\"'\"'])\n\ndef case(name):\n    def observed(self):\n        restore(trees[name])\n        # A miss is a measurement, not a passing verdict for the historical checker.\n        measure(name)\n    return observed\n\nfor i,name in enumerate(trees):\n    setattr(Coverage,'\"'\"'test_%02d_'\"'\"'%(i+2)+name,case(name))\nunittest.main(verbosity=2)\n'",
+      "cwd": ".",
+      "phase": "test",
+      "promises": {
+        "tests": {
+          "min": 15
+        }
+      }
+    }
+  ],
+  "outputs": [
+    "history.json"
+  ]
+}

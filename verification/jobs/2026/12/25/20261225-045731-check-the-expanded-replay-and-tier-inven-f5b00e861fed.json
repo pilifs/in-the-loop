@@ -1,0 +1,62 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261225-045731-check-the-expanded-replay-and-tier-inven-f5b00e861fed",
+  "title": "Check the expanded replay and tier inventory on the complete export",
+  "description": "Repeat the quick base check with both lib and engine present. The separate historical measurement copied only lib, which omitted engine sources needed by the tier check. Rebuild the checker offline. The replay can read the JDK image but has no Java executables in its environment. It checks all benchmark verdicts and concrete calls with the current native engine.",
+  "purpose": "test",
+  "workload": "verification",
+  "labels": {
+    "kind": [
+      "library"
+    ],
+    "capability": [
+      "tests:replay"
+    ]
+  },
+  "links": {
+    "paths": [
+      "lib/tests/recorded_claims.rs"
+    ]
+  },
+  "expected": "The replay and the tier checks execute, the replay reports the claim and call counts and any historical disagreements, and no new disagreement is accepted.",
+  "submitted": {
+    "at": "2026-12-25T04:57:31+00:00",
+    "session": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2"
+  },
+  "needs": [
+    {
+      "readiness": "4399f3821fec0da4ea909fdc642214b5755ee295e61d37449823f46781c021e7"
+    }
+  ],
+  "requires": [
+    "cargo",
+    "java",
+    "javac"
+  ],
+  "resources": {
+    "cpus": 8.0,
+    "memory": "7G",
+    "duration": "6m",
+    "memoryLimit": "10G",
+    "disk": "7G"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Run the quick Rust targets",
+      "run": "set -eu\nexport JAVA_HOME=\"$HOME/.sdkman/candidates/java/25.0.5.0+8-tem\"\nexport PATH=\"$HOME/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin:$JAVA_HOME/bin:$HOME/tools/jj:$PATH\"\nexport TMPDIR=\"$HOME/.cache/in-the-loop/checker-timing\"\nexport CARGO_HOME=\"$TMPDIR/cargo\" XDG_CACHE_HOME=\"$TMPDIR/cache\" CARGO_NET_OFFLINE=true\nregistry=index.crates.io-1949cf8c6b5b557f\nmkdir -p \"$CARGO_HOME/registry/index\" \"$CARGO_HOME/registry/cache/$registry\" \"$XDG_CACHE_HOME/in-the-loop\"\ncp -R \"$HOME/.cargo/registry/index/$registry\" \"$CARGO_HOME/registry/index/\"\ncp -L \"$ITL_CHECKER_CRATES\"/*.crate \"$CARGO_HOME/registry/cache/$registry/\"\ncp \"$HOME/.cache/in-the-loop/python-case-seconds.json\" \"$XDG_CACHE_HOME/in-the-loop/\"\nrustc --version\ncargo --version\njava -version\njavac -version\njj --version\ncargo metadata --manifest-path lib/Cargo.toml --frozen --format-version 1 > /dev/null\nexport CARGO_BUILD_JOBS=8 CARGO_TARGET_DIR=\"$TMPDIR/target\" CARGO_BUILD_BUILD_DIR=\"$TMPDIR/build\"\npython3 -c '\nimport sys\nsys.path.insert(0, \"lib/tools\")\nimport test_costs as t\nchanged = [\"lib/tests/recorded_claims.rs\", \"lib/benchmark/recorded/cases.json\", \"lib/tools/test_costs.py\"]\nexit(t.run_tier(\"default\", only=\"rust\", changed=changed, slow=False, rust_jobs=2, workload=\"measurement\"))\n'",
+      "cwd": ".",
+      "phase": "test",
+      "promises": {
+        "tests": {
+          "min": 3,
+          "reader": "repository-test-runner"
+        }
+      }
+    }
+  ],
+  "format": 5
+}

@@ -1321,7 +1321,9 @@ def changed_selection(root, doc, changed):
     changed = [c for c in changed if c != INVENTORY_PATH]
     if not changed:  # An empty diff or the inventory alone cannot select any tests.
         return None, {}
-    rust_changed = [c for c in changed if RUST_INPUTS.search(c)]
+    # The saved classes and their claims are private inputs of one Rust test.
+    rust_changed = ["lib/tests/recorded_claims.rs" if c.startswith("lib/benchmark/recorded/") else c
+                    for c in changed if RUST_INPUTS.search(c)]
     rust = None
     if rust_changed:
         # The two Python tools are Rust's input for one binary alone: tests/tiers.rs reads them for its lint.

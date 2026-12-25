@@ -1,0 +1,66 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261225-041846-time-all-quick-rust-checker-targets-afte-94684d0e226a",
+  "title": "Time all quick Rust checker targets after three source edits",
+  "description": "Build before each edit and keep the incremental state. Apply the original changes to string buffers, reflection and test tiers in isolated copies. Alternate the previous check and the check with cached Java compilation and saved claims. Use the entire Rust changed-quick selection, including offline Box Office and the second JDK. Compare every previously executed and ignored case by name and status.",
+  "purpose": "test",
+  "workload": "verification",
+  "labels": {
+    "kind": [
+      "library"
+    ],
+    "capability": [
+      "tests:cost"
+    ]
+  },
+  "links": {
+    "paths": [
+      "lib/tests/recorded_claims.rs"
+    ]
+  },
+  "expected": "Six quick selections pass with identical previous cases and one additional replay on each new check. The report records all wall and CPU measurements.",
+  "submitted": {
+    "at": "2026-12-25T04:18:46+00:00",
+    "session": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2"
+  },
+  "needs": [
+    {
+      "readiness": "7b22fe1950660f2e9ba3024785679ec083bba3b1a99946a93ede490c4ead4d93"
+    }
+  ],
+  "requires": [
+    "cargo",
+    "java",
+    "javac",
+    "jbmc"
+  ],
+  "resources": {
+    "cpus": 8.0,
+    "memory": "14G",
+    "duration": "60m",
+    "memoryLimit": "19G",
+    "disk": "18G"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Time all quick Rust checker targets after three source edits",
+      "run": "set -eu\nexport JAVA_HOME=\"$HOME/.sdkman/candidates/java/25.0.5.0+8-tem\"\nexport PATH=\"$HOME/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin:$JAVA_HOME/bin:$HOME/tools/jj:$PATH\"\nexport TMPDIR=\"$HOME/.cache/in-the-loop/checker-timing\"\nexport CARGO_HOME=\"$TMPDIR/cargo\" XDG_CACHE_HOME=\"$TMPDIR/cache\" CARGO_NET_OFFLINE=true\nregistry=index.crates.io-1949cf8c6b5b557f\nmkdir -p \"$CARGO_HOME/registry/index\" \"$CARGO_HOME/registry/cache/$registry\" \"$XDG_CACHE_HOME/in-the-loop\"\ncp -R \"$HOME/.cargo/registry/index/$registry\" \"$CARGO_HOME/registry/index/\"\ncp -L \"$ITL_CHECKER_CRATES\"/*.crate \"$CARGO_HOME/registry/cache/$registry/\"\ncp \"$HOME/.cache/in-the-loop/python-case-seconds.json\" \"$XDG_CACHE_HOME/in-the-loop/\"\nrustc --version\ncargo --version\njava -version\njavac -version\njj --version\ncargo metadata --manifest-path lib/Cargo.toml --frozen --format-version 1 > /dev/null\nexport GRADLE_USER_HOME=\"$TMPDIR/gradle\"\nmkdir -p \"$GRADLE_USER_HOME/wrapper/dists\" \"$GRADLE_USER_HOME/caches/modules-2\"\ncp -R \"$HOME/.gradle/wrapper/dists/gradle-9.8.2-bin\" \"$GRADLE_USER_HOME/wrapper/dists/\"\nfor input in files-2.1 metadata-2.107; do\n    cp -R \"$HOME/.gradle/caches/modules-2/$input\" \"$GRADLE_USER_HOME/caches/modules-2/\"\ndone\n\"$HOME/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java\" -version\ntest -x \"$GRADLE_USER_HOME\"/wrapper/dists/gradle-9.8.2-bin/*/gradle-9.8.2/bin/gradle\nexport CARGO_BUILD_JOBS=8\npython3 -c '\"\"\"Alternate full Rust quick checks in isolated build directories after the same three source edits.\"\"\"\nfrom pathlib import Path\nimport hashlib, json, os, resource, shutil, subprocess, sys, time, zipfile\nsys.path.insert(0,'\"'\"'lib/tools'\"'\"')\nimport default_run, run_evidence, test_costs as tests\n\nroot = Path.cwd()\ntmp = Path(os.environ['\"'\"'TMPDIR'\"'\"'])\ninputs = zipfile.ZipFile(Path.home()/'\"'\"'.cache/in-the-loop/checker-comparisons-20261225/changes.zip'\"'\"')\nchanges = json.loads(inputs.read('\"'\"'changes.json'\"'\"'))\nreplay = '\"'\"'lib/tests/recorded_claims.rs'\"'\"'\nresults = []\n\ndef cpu():\n    r = resource.getrusage(resource.RUSAGE_CHILDREN)\n    return r.ru_utime + r.ru_stime\n\ndef prepare(policy):\n    work = tmp / policy\n    work.mkdir()\n    for f in root.iterdir():\n        if f.name != '\"'\"'lib'\"'\"':\n            (work / f.name).symlink_to(f)\n    skip = ['\"'\"'__pycache__'\"'\"', '\"'\"'target'\"'\"'] + (['\"'\"'recorded_claims.rs'\"'\"', '\"'\"'costs.json'\"'\"'] if policy == '\"'\"'before'\"'\"' else [])\n    shutil.copytree(root/'\"'\"'lib'\"'\"', work/'\"'\"'lib'\"'\"', symlinks=True, ignore=shutil.ignore_patterns(*skip))\n    if policy == '\"'\"'before'\"'\"':\n        (work/'\"'\"'lib/tests/costs.json'\"'\"').write_bytes(inputs.read('\"'\"'old-inventory.json'\"'\"'))\n    return work\n\ndef measured(policy, work, rev, changed):\n    os.environ.update(CARGO_BUILD_BUILD_DIR=str(tmp/(policy+'\"'\"'-build'\"'\"')), CARGO_TARGET_DIR=str(tmp/(policy+'\"'\"'-target'\"'\"')),\n                      ITL_JAVAC_CACHE='\"'\"'0'\"'\"' if policy=='\"'\"'before'\"'\"' else '\"'\"'1'\"'\"')\n    # Restore the parent versions of just this edit, rebuild and keep compiler state.\n    # The edit preimages are confined to the two disposable copies.\n    for path in changed:\n        (work/path).write_bytes(inputs.read(path))\n    subprocess.run(['\"'\"'cargo'\"'\"','\"'\"'test'\"'\"','\"'\"'--no-run'\"'\"','\"'\"'--locked'\"'\"','\"'\"'--profile'\"'\"','\"'\"'test-fast'\"'\"','\"'\"'--manifest-path'\"'\"','\"'\"'lib/Cargo.toml'\"'\"',\n                    '\"'\"'--lib'\"'\"','\"'\"'--test'\"'\"','\"'\"'tiers'\"'\"'],cwd=work,check=True)\n    for path in changed:\n        (work/path).write_bytes((root/path).read_bytes())\n    print('\"'\"'begin comparison'\"'\"',rev,policy,flush=True)\n    with default_run.lock(work):\n        start, used, report = time.monotonic(), cpu(), {}\n        code=tests.run_tier('\"'\"'default'\"'\"', root=work, path=work/'\"'\"'lib/tests/costs.json'\"'\"', changed=changed,\n                            only='\"'\"'rust'\"'\"', slow=False, rust_jobs=4, workload='\"'\"'measurement'\"'\"', evidence=report)\n        row=dict(id=report['\"'\"'id'\"'\"'],policy=policy,change=rev,changed=changed,scope=report['\"'\"'scope'\"'\"'],wall=time.monotonic()-start,\n                 cpu=cpu()-used,build=report['\"'\"'buildSeconds'\"'\"'],retries=report['\"'\"'retrySeconds'\"'\"'],result=report['\"'\"'result'\"'\"'],\n                 failed=report['\"'\"'failed'\"'\"'],seconds={},cases={})\n    for a in report['\"'\"'attempts'\"'\"']:\n        attempt=json.loads((run_evidence.home()/report['\"'\"'id'\"'\"']/a['\"'\"'log'\"'\"']).with_name('\"'\"'attempt.json'\"'\"').read_bytes())\n        if attempt['\"'\"'build'\"'\"'] or a['\"'\"'number'\"'\"']!=1:\n            continue\n        row['\"'\"'seconds'\"'\"'][a['\"'\"'target'\"'\"']]=attempt['\"'\"'seconds'\"'\"']\n        row['\"'\"'cases'\"'\"'][a['\"'\"'target'\"'\"']]=sorted((c['\"'\"'name'\"'\"'],c['\"'\"'status'\"'\"']) for c in attempt['\"'\"'cases'\"'\"'])\n    row['\"'\"'executed'\"'\"']=sum(s!='\"'\"'skipped'\"'\"' for calls in row['\"'\"'cases'\"'\"'].values() for _,s in calls)\n    print('\"'\"'measured'\"'\"', {k:v for k,v in row.items() if k not in ('\"'\"'cases'\"'\"','\"'\"'seconds'\"'\"')}, flush=True)\n    results.append(row)\n    (root/'\"'\"'comparison.json'\"'\"').write_text(json.dumps(results))\n    return row\n\ntrees = {name:prepare(name) for name in ['\"'\"'before'\"'\"','\"'\"'after'\"'\"']}\nvalid=True\nfor i,(rev,changed) in enumerate(changes.items()):\n    pair={p:measured(p,trees[p],rev,changed) for p in (['\"'\"'before'\"'\"','\"'\"'after'\"'\"'] if i%2==0 else ['\"'\"'after'\"'\"','\"'\"'before'\"'\"'])}\n    before,after=pair['\"'\"'before'\"'\"']['\"'\"'cases'\"'\"'],pair['\"'\"'after'\"'\"']['\"'\"'cases'\"'\"']\n    matching=before=={k:v for k,v in after.items() if k!=replay} and len(after)==len(before)+1 and replay in after\n    print('\"'\"'same previous case outcomes'\"'\"', matching, flush=True)\n    valid &= matching and all(v['\"'\"'scope'\"'\"']=='\"'\"'changed-quick'\"'\"' and not v['\"'\"'failed'\"'\"'] and v['\"'\"'executed'\"'\"']>=900 for v in pair.values())\nif not valid: raise SystemExit('\"'\"'A comparison failed, lost cases or changed a case result'\"'\"')\n'",
+      "cwd": ".",
+      "phase": "test",
+      "promises": {
+        "tests": {
+          "min": 5400,
+          "reader": "repository-test-runner"
+        }
+      }
+    }
+  ],
+  "outputs": [
+    "comparison.json"
+  ],
+  "format": 5
+}
