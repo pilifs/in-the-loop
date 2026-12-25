@@ -1,0 +1,86 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "9765b748-a115-42f4-94b0-a9f97ba13441",
+  "status": "open",
+  "title": "Older proofs recheck prf-1 round",
+  "first_prompt": "<command-name>/model</command-name>\n            <command-message>model</command-message>\n            <command-args></command-args>",
+  "client": {
+    "tool": "claude-code",
+    "version": "2.1.358"
+  },
+  "models": [
+    "claude-fable-5-2"
+  ],
+  "started": "2026-12-25T19:15:54.097Z",
+  "ended": "2026-12-25T20:05:41.332Z",
+  "duration_seconds": 2987,
+  "stats": {
+    "turns": 5,
+    "api_calls": 104,
+    "tool_calls": 110,
+    "tool_errors": 2,
+    "compactions": 0,
+    "peak_context_tokens": 352596,
+    "usage": {
+      "input_tokens": 208,
+      "output_tokens": 102174,
+      "cache_read_input_tokens": 22809397,
+      "cache_creation_input_tokens": 329786
+    }
+  },
+  "tools": {
+    "Bash": 103,
+    "Read": 7
+  },
+  "files_touched": [],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-25T19:15:54.097Z",
+      "ended": "2026-12-25T20:05:41.332Z",
+      "turns": 5,
+      "api_calls": 104,
+      "usage": {
+        "input_tokens": 208,
+        "output_tokens": 102174,
+        "cache_read_input_tokens": 22809397,
+        "cache_creation_input_tokens": 329786
+      },
+      "peak_context_tokens": 352596
+    }
+  ],
+  "log": {
+    "sha256": "9300f267e8cde1cdcc7f447376916b9626d277f2eb7dd5904c28f23324460853",
+    "bytes": 908629,
+    "lines": 800,
+    "gzip_bytes": null,
+    "cutId": "289d29ff9993427615762b997fa7828b2c8e51b6cd880e38a606f191fff231c5",
+    "generation": 1,
+    "stream": "9765b748-a115-42f4-94b0-a9f97ba13441"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "srysqtmqutvprxqltxwyolrpoosrkpuo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep checker statistics of every task asked again, pin by portion",
+      "body": "again.py run NNN TASKS kept whole receipts only for tasks whose verdict changed. A proof that a new rule of the checker reaches gives the same verdict, and afterwards nothing showed which rule decided it. The report results/NNN.json now keeps the checker's statistics of every decided task (the proof's line, search with its native counts, and the checker's digest, commit and lib tree), read from the new attempt's records/verifier.json. They are added after the comparison and are no part of it. A decided task that left no statistics is listed under withoutStatistics and makes the run exit 1, because its repeated verdict can't be looked at a second time. The nine effect and joint examples of the older layout (170 to 172, 190 to 195) still record none: the checker's effects and compare commands print no statistics, so that needs a change in lib/src and is left.\n\nmanifest, beside and layout take REVISION and ROWS. A revision replaces the afterBriefs condition, which a job can't have beside it. With ROWS only the named rows get it: a row of the two queued batches that is not named stays as queued, a row of the never queued older-layout batch is left out. A revision must be the 40 characters of a commit, since another spelling is another work to the queue. single JOB prints a queued job of its own (the two of VF-002) without its ID, date and condition, naming the job it replaces, for pipeline.py submit --from-file. Nothing is submitted: the three committed batches are byte for byte what the commands still print without a revision, and dry runs with a stand-in revision gave 3 new jobs and 45 left as they are for three named rows.\n\nTests: 10 unit tests in test_again.py (4 new), quick run 535e63e0268d42cba223801687c47a4d clean, 4 of 4 targets and 197 replays. No slower test ran. Round prf-1, worker PRF, review by pr-r pending.",
+      "log_sha256": "9300f267e8cde1cdcc7f447376916b9626d277f2eb7dd5904c28f23324460853"
+    }
+  ],
+  "logs": {
+    "9300f267e8cde1cdcc7f447376916b9626d277f2eb7dd5904c28f23324460853": {
+      "url": null,
+      "bytes": 908629,
+      "lines": 800,
+      "gzip_bytes": null,
+      "cutId": "289d29ff9993427615762b997fa7828b2c8e51b6cd880e38a606f191fff231c5",
+      "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
+      "generation": 1
+    }
+  },
+  "redaction_policy": 12,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-prf"
+}

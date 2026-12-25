@@ -17,6 +17,9 @@ def receipt(status="established", at="2026-11-20", obligation="established", vac
                            "obligations": [{"kind": "property", "name": "p", "statement": "x", "status": obligation}]}}
 
 
+REVISION = "0123456789abcdef0123456789abcdef01234567"
+
+
 def oldest(verdict="verified", proof="jvmcontract's own checker (CaDiCaL): 1 properties proved"):
     """A record of the first days: flat, with neither a claim nor an attempt."""
     return {"verdict": verdict, "before": {"code": "a"}, "after": {"code": "b"}, "domain": "x: int[] of length ≤ 8 × y: int[] of length ≤ 8", "proof": proof}
@@ -83,7 +86,7 @@ class OlderLayout(unittest.TestCase):
             with (patch.object(again, "ROOT", root), patch.object(again, "HERE", root), patch.object(again, "fixed", lambda commit: commit == "new"),
                   patch.object(again.subprocess, "run", build), contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO())):
                 self.assertEqual(list(again.old_layout()), ["122-first-days", "123-sample"])
-                batch, pinned = again.layout("now"), again.layout("now", "abcd")
+                batch, pinned, portion = again.layout("now"), again.layout("now", REVISION), again.layout("now", REVISION, ["123"])
                 for answers, expected in (([second()], 0), ([second("refuted")], 1), ([], 1)):
                     answered = bool(answers)
                     self.assertEqual(again.main(["run", "123"]), expected)
@@ -97,7 +100,11 @@ class OlderLayout(unittest.TestCase):
         self.assertEqual([r["row"] for r in batch["rows"]], ["122", "123"])
         self.assertEqual(batch["template"]["links"]["afterBriefs"], again.LAYOUT_AFTER)
         self.assertNotIn("afterBriefs", pinned["template"]["links"])  # a job can't have both
-        self.assertEqual(pinned["template"]["source"], {"revision": "abcd"})
+        self.assertEqual(pinned["template"]["source"], {"revision": REVISION})
+        self.assertEqual([r["row"] for r in pinned["rows"]], ["122", "123"])
+        # This batch was never queued: a row of a later portion is not written at all.
+        self.assertEqual([(r["row"], r["override"]["source"]) for r in portion["rows"]], [("123", {"revision": REVISION})])
+        self.assertEqual(portion["rows"][0]["override"]["links"], {"findings": ["VF-055"], "examples": ["123"]})  # no condition, and the row's own name
 
 
 class Compare(unittest.TestCase):
@@ -138,6 +145,91 @@ class Compare(unittest.TestCase):
             report = json.loads((root / "results/123.json").read_text())
             self.assertTrue(report["tasks"]["example"]["same"])
             self.assertEqual(report["buildExit"], 1)
+
+    def test_every_decided_task_leaves_the_checkers_statistics_and_one_without_them_fails(self):
+        search = {"engine": "native", "native": {"paths": 1, "cycles": [146097]}}
+
+        def emit(date, status="established", said=None):
+            folder = root / "examples/123-sample/receipts/example" / date
+            (folder / "records").mkdir(parents=True)
+            (folder / "result.json").write_text(json.dumps(receipt(status, at=date)))
+            if said is not None:
+                (folder / "records/verifier.json").write_text(json.dumps(said))
+
+        def record(search):
+            return {"record": {"identities": {"jvmcontract": "digest", "commit": "c", "libTree": "t", "jdkHome": "/somewhere"},
+                               "observations": [{"target": "A#b", "verdict": "verified", "proof": "1 properties proved", "search": search, "work": "w"}]}}
+
+        runs = (("same verdict, with statistics", "established", record(search), 0, [], []),
+                ("same verdict, no record of the checker", "established", None, 1, [], ["example"]),
+                ("same verdict, a record without the search", "established", record(None), 1, [], ["example"]),
+                ("another verdict", "refuted", record(search), 1, ["example"], []))
+        for name, status, said, exits, changed, blind in runs:
+            with self.subTest(name), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                emit("2026-11-01", said=record({"engine": "native", "native": {"paths": 9}}))
+                with (patch.object(again, "ROOT", root), patch.object(again, "HERE", root),
+                      patch.object(again.subprocess, "run", lambda *a, **k: emit("2026-12-26", status, said) or subprocess.CompletedProcess([], 0, stdout="")),
+                      contextlib.redirect_stdout(io.StringIO()) as printed, contextlib.redirect_stderr(io.StringIO())):
+                    self.assertEqual(again.run("123", ["example"], None), exits)
+                report = json.loads((root / "results/123.json").read_text())
+                row = report["tasks"]["example"]
+                self.assertEqual((report["changed"], report["withoutStatistics"]), (changed, blind))
+                self.assertEqual(row["same"], not changed)  # the statistics are no part of the comparison
+                self.assertEqual("without statistics" in printed.getvalue(), bool(blind))
+                if said and said["record"]["observations"][0]["search"]:
+                    # The new attempt's, never the stored one's, and only what names the proof and its checker.
+                    self.assertEqual(row["statistics"], [{"target": "A#b", "verdict": "verified", "proof": "1 properties proved", "search": search,
+                                                          "checker": {"jvmcontract": "digest", "commit": "c", "libTree": "t"}}])
+                else:
+                    self.assertIsNone(row["statistics"])
+                self.assertEqual((root / "results/changed").exists(), bool(changed))  # whole receipts only for a changed task
+
+    def test_a_task_without_a_new_verdict_is_missing_and_not_also_without_statistics(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            folder = root / "examples/123-sample/receipts/example/2026-11-01"
+            folder.mkdir(parents=True)
+            (folder / "result.json").write_text(json.dumps(receipt()))
+            with (patch.object(again, "ROOT", root), patch.object(again, "HERE", root),
+                  patch.object(again.subprocess, "run", lambda *a, **k: subprocess.CompletedProcess([], 0, stdout="")),
+                  contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO())):
+                self.assertEqual(again.run("123", ["example"], None), 1)
+            report = json.loads((root / "results/123.json").read_text())
+        self.assertEqual((report["changed"], report["withoutStatistics"], report["tasks"]["example"]["statistics"]), (["example"], [], None))
+
+    def test_a_revision_takes_the_place_of_the_condition_for_the_rows_of_a_portion_only(self):
+        document = {"batch": "b", "template": {"links": {"findings": ["VF-055"], "afterBriefs": ["p"]}},
+                    "rows": [{"row": "105", "vars": {}, "override": {"resources": {"memory": "3G"}}}, {"row": "197", "vars": {}}]}
+        self.assertIs(again.pinned(document, None, None), document)
+        whole = again.pinned(document, REVISION, None)
+        self.assertEqual((whole["template"]["links"], whole["template"]["source"], whole["rows"]),
+                         ({"findings": ["VF-055"]}, {"revision": REVISION}, document["rows"]))
+        part = again.pinned(document, REVISION, ["197"])
+        self.assertEqual(part["template"], document["template"])  # a row of a later portion waits as it was queued
+        self.assertEqual(part["rows"], [document["rows"][0], {"row": "197", "vars": {}, "override": {"links": {"findings": ["VF-055"]}, "source": {"revision": REVISION}}}])
+        kept = again.pinned(document, REVISION, ["105"])["rows"][0]["override"]
+        self.assertEqual((kept["resources"], kept["source"]), ({"memory": "3G"}, {"revision": REVISION}))
+        self.assertEqual([r["row"] for r in again.pinned(document, REVISION, ["197"], queued=False)["rows"]], ["197"])
+        for wrong in (("develop", None), ("abcd", None), (REVISION, ["198"])):  # a name can move, and a short ID is another work to the queue
+            with self.assertRaises(SystemExit):
+                again.pinned(document, *wrong)
+
+    def test_a_job_of_its_own_is_asked_again_without_its_condition_in_place_of_the_queued_one(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "verification/jobs/2026/12/23").mkdir(parents=True)
+            queued = {"$schema": "s", "schema": "verification-job/v1", "id": "j147", "title": "t", "submitted": {"at": "then"}, "priority": -1,
+                      "links": {"examples": ["147"], "afterBriefs": ["p"]}, "steps": [{"name": "n", "run": "r"}], "format": 13}
+            (root / "verification/jobs/2026/12/23/j147.json").write_text(json.dumps(queued))
+            (root / "verification/jobs/2026/12/23/row.json").write_text(json.dumps({**queued, "id": "row", "batch": {"id": "b", "row": "1"}}))
+            (root / "verification/jobs/2026/12/23/free.json").write_text(json.dumps({**queued, "id": "free", "links": {}}))
+            with patch.object(again, "ROOT", root):
+                self.assertEqual(again.single("j147"), {"schema": "verification-job/v1", "title": "t", "priority": -1, "links": {"examples": ["147"]},
+                                                        "steps": [{"name": "n", "run": "r"}], "supersedes": "j147"})
+                for other in ("row", "free"):
+                    with self.assertRaises(SystemExit):
+                        again.single(other)
 
     def test_a_job_runs_again_only_for_the_answers_that_still_rest_on_it(self):
         with tempfile.TemporaryDirectory() as directory:
