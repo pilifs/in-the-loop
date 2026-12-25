@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T17:17:04.365Z",
-  "ended": "2026-12-25T22:12:18.869Z",
-  "duration_seconds": 104115,
+  "ended": "2026-12-25T22:53:16.852Z",
+  "duration_seconds": 106572,
   "stats": {
-    "turns": 20,
-    "api_calls": 1171,
-    "tool_calls": 2535,
+    "turns": 21,
+    "api_calls": 1210,
+    "tool_calls": 2606,
     "tool_errors": 20,
     "compactions": 2,
     "peak_context_tokens": 548762,
     "usage": {
-      "input_tokens": 1290774,
-      "output_tokens": 383888,
-      "cache_read_input_tokens": 328107421,
+      "input_tokens": 1354664,
+      "output_tokens": 399425,
+      "cache_read_input_tokens": 341946376,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 1379,
-    "exec": 1053,
+    "Bash": 1412,
+    "exec": 1091,
     "sleep": 62,
     "wait": 29,
     "send_message_to_user_async": 9,
@@ -69,24 +69,24 @@
     {
       "index": 2,
       "started": "2026-12-25T19:12:28.885Z",
-      "ended": "2026-12-25T22:12:18.869Z",
-      "turns": 2,
-      "api_calls": 210,
+      "ended": "2026-12-25T22:53:16.852Z",
+      "turns": 3,
+      "api_calls": 249,
       "usage": {
-        "input_tokens": 320932,
-        "output_tokens": 72726,
-        "cache_read_input_tokens": 42159902,
+        "input_tokens": 384822,
+        "output_tokens": 88263,
+        "cache_read_input_tokens": 55998857,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 328271
+      "peak_context_tokens": 391745
     }
   ],
   "log": {
-    "sha256": "92e49fa5e9558f17013a14a898f45d53a8c97d40842206905d548414aefa4d06",
-    "bytes": 11497892,
-    "lines": 9587,
+    "sha256": "f6cd4c545dfe3da4e7ae4f4038c41de9c62a089808cb823afc2a47961f1564e4",
+    "bytes": 12031750,
+    "lines": 9926,
     "gzip_bytes": null,
-    "cutId": "bd16f696917bb306efba29971eb37f86d3756da5bd9e3777f65e831897ece89d",
+    "cutId": "365b6018199347b07f6de8129b2126774de41e093dba09f94ca6c823b1e9b455",
     "generation": 1,
     "stream": "01a2a90c-8470-7a90-bf95-8dc5b2a3afe2"
   },
@@ -339,6 +339,14 @@
       "summary": "Preserve the handover attempt while the writer is paused",
       "body": "A paused writer has not run the preflight. Report the pause and leave the version eligible after resumption. The simulated service now admits a version first observed during a pause and still rejects repeated attempts after a check. The final Python selector passed 1,568 tests across 177 targets with ten skips, plus 199 saved replays. Rust and slower cases remain for integration.",
       "log_sha256": "92e49fa5e9558f17013a14a898f45d53a8c97d40842206905d548414aefa4d06"
+    },
+    {
+      "change_id": "ksnpvwnyxxovskmokotzqztspkskpmvn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep verified revision locations visible across handoff gaps",
+      "body": "Show where the writer placed a revision even if review lacks a usable base or complete report. A successor can see the previous handoff separately until it is superseded. Preserve the refusal for contradictory evidence and distinguish an unreadable range from a known mismatch. Synthetic terminal checks, 1,597 quick tests and 200 saved replays passed.",
+      "log_sha256": "f6cd4c545dfe3da4e7ae4f4038c41de9c62a089808cb823afc2a47961f1564e4"
     }
   ],
   "logs": {
@@ -609,6 +617,15 @@
       "lines": 9587,
       "gzip_bytes": null,
       "cutId": "bd16f696917bb306efba29971eb37f86d3756da5bd9e3777f65e831897ece89d",
+      "stream": "01a2a90c-8470-7a90-bf95-8dc5b2a3afe2",
+      "generation": 1
+    },
+    "f6cd4c545dfe3da4e7ae4f4038c41de9c62a089808cb823afc2a47961f1564e4": {
+      "url": null,
+      "bytes": 12031750,
+      "lines": 9926,
+      "gzip_bytes": null,
+      "cutId": "365b6018199347b07f6de8129b2126774de41e093dba09f94ca6c823b1e9b455",
       "stream": "01a2a90c-8470-7a90-bf95-8dc5b2a3afe2",
       "generation": 1
     }

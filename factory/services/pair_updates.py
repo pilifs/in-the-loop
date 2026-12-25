@@ -21,18 +21,17 @@ def unavailable(problem):
     return dict(schema="factory.pairs.updates/v1", observedAt=now_ms(), cut=None, problems=[problem], updates=None)
 
 
-def invalid_ranges(authority, cut):
-    """Even without excluded history, a missing or unrelated base cannot establish a valid range."""
-    invalid = set()
+def range_problems(authority, cut):
+    """Distinguish unreadable ancestry from a known contradiction for this exact range."""
+    problems = {}
     for handoff in pairs.handoffs(cut.events):
         if handoff.base and handoff.base != handoff.revision:
             try:
-                if authority.ancestor(handoff.base, handoff.revision):
-                    continue
+                if not authority.ancestor(handoff.base, handoff.revision):
+                    problems[handoff.base, handoff.revision] = "unrelated"
             except evidence.UNREADABLE:
-                pass
-            invalid.add((handoff.base, handoff.revision))
-    return invalid
+                problems[handoff.base, handoff.revision] = "unreadable"
+    return problems
 
 
 def capture(work, authority, path, repository):
@@ -47,14 +46,14 @@ def capture(work, authority, path, repository):
             evidence.require(all(b.active_generation > 0 for b in bindings))
             cut = updates.prepare(replace(journal, bindings=bindings))
             line = evidence.writer(authority, *updates.writer_inputs(cut))
-            invalid = () if line.problem else invalid_ranges(authority, cut)
+            issues = {} if line.problem else range_problems(authority, cut)
             _, _, (status,) = evidence.ask(work, [{"status": {}}], cut)
             evidence.require(status["events"] == cut.seq and status["paused"] is cut.paused)
             if path.read_text().strip() != repository:
                 return unavailable("repository-changed")
             if not attempt and line.problem == "writer-moved":
                 continue
-            result = updates.board(cut, line, observed, invalid)
+            result = updates.board(cut, line, observed, issues)
             if not (0 <= now_ms() - observed < MAX_AGE_MS and 0 <= time.monotonic() - started < MAX_AGE_MS / 1000):
                 return unavailable("observation-expired")
             return result

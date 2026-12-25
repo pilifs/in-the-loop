@@ -83,7 +83,31 @@ def other_bases(seats, handoff, events):
     return sorted(bases)
 
 
-def notice(row, cut, writer, owners, last, silent, invalid):
+def location(revision, state):
+    if state == "outside":
+        return f"{revision[:12]} is outside the line."
+    detail = {"accepted": "", "satisfied": " It was already included.",
+              "indirect": " Inclusion is indirect."}[state]
+    return f"{revision[:12]} is on the line.{detail}"
+
+
+def earlier_handoff(seats, last, writer, issues):
+    """Only the latest worker can leave a handoff for a successor. Resuming retires it."""
+    workers = [p for p in seats if p["role"] == "worker"]  # Assignment order.
+    if len(workers) < 2 or not workers[-1]["active"] or workers[-2]["cleanup"] != "closed":
+        return None
+    seat = workers[-2]
+    hand = last.get(seat["assignment"])
+    if not hand or hand.state != "handoff" or not hand.revision or hand.revision == hand.base:
+        return None
+    if hand.base in writer.replaced_bases or issues.get((hand.base, hand.revision)) == "unrelated":
+        return None
+    state = next((r.state for r in writer.results if r.incoming == hand.revision), None)
+    if state in (*pairs.INCLUDED, "outside"):
+        return dict(seat=seat["seat"], revision=hand.revision, integration=state)
+
+
+def notice(row, cut, writer, owners, last, silent, issues):
     seats = [p for p in row["seats"] if p["role"] in ("worker", "reviewer")]
     active = [p for p in seats if p["active"]]
     uncertain = [p["seat"] for p in seats if p["active"] is None]
@@ -97,6 +121,7 @@ def notice(row, cut, writer, owners, last, silent, invalid):
     scope = dict(phase=report.phase, base=report.base, revision=report.revision) if handoff else None
     review = row["review"]["state"]
     different = []
+    earlier = None
 
     def show(kind, text, integration=None):
         # Never import a later assignment's generations through a closed seat.
@@ -105,10 +130,14 @@ def notice(row, cut, writer, owners, last, silent, invalid):
         message = " ".join(filter(None, (blocker, text)))
         if different:
             message += " Review reported from a different base."
-        version = key([row["subject"], identities, scope, kind, message, integration, different])
+        material = [row["subject"], identities, scope, kind, message, integration, different]
+        if earlier:
+            message += f' Earlier handoff ({earlier["seat"]}) · ' + location(earlier["revision"], earlier["integration"])
+            material.append(earlier)
         return dict(team=row["team"], round=row["round"], open=[p["seat"] for p in active],
-                    uncertain=uncertain, kind=kind, message=message, material=version,
-                    handoff=scope, review=review, otherReviewBases=different, integration=integration)
+                    uncertain=uncertain, kind=kind, message=message, material=key(material),
+                    handoff=scope, review=review, otherReviewBases=different, integration=integration,
+                    **({"earlierHandoff": earlier} if earlier else {}))
 
     if cut.paused:
         return show("check", "Work journal paused.")
@@ -124,6 +153,10 @@ def notice(row, cut, writer, owners, last, silent, invalid):
         return show("check", "Worker closed without a current handoff.")
     moving = any(p["moving"] for p in active)
     if not handoff:
+        # A new worker has no handoff yet. Never revive one after that worker
+        # has already superseded it, even if work on the new revision resumed.
+        if not any(e["assignment"] == worker["assignment"] and e.get("state") == "handoff" for e in row["history"]):
+            earlier = earlier_handoff(seats, last, writer, issues)
         if moving or blockers:
             return show("blocked" if blockers else "active", "Workspace move in progress." if moving else "")
         progress = [report.state, report.phase, report.revision[:12]] if report else ["assigned"]
@@ -132,11 +165,11 @@ def notice(row, cut, writer, owners, last, silent, invalid):
     result = row["integration"]
     base, rev = report.base, report.revision
     progress = worker["progress"] or {}
-    if not (report.report and report.phase and rev and base and result["incoming"] == rev
-            and progress.get("state") == "handoff" and all(progress.get(k) == v for k, v in scope.items())
-            and review != "no-current-handoff"):
+    if not (rev and result["incoming"] == rev and progress.get("state") == "handoff"
+            and all(progress.get(k, "") == v for k, v in scope.items())):
         return show("check", "Check the current handoff.")
-    full_sha(base)
+    if base:
+        full_sha(base)
     label = full_sha(rev)[:12]
     if base == rev:
         return show("check", f"{label} has no change from its base.", "no-change")
@@ -144,33 +177,36 @@ def notice(row, cut, writer, owners, last, silent, invalid):
         return show("check", f"Inclusion of {label} could not be verified.")
     if base in writer.replaced_bases or row["baseReplaced"]:
         return show("check", f"{label} is based on replaced history.")
-    # The desk leaves a closed worker's base unset. writer_inputs and
-    # invalid_ranges independently cover that retained handoff.
-    if (worker["active"] and row["baseReplaced"] is None) or base in writer.unknown_bases or (base, rev) in invalid:
-        return show("check", f"The base of {label} could not be verified.")
     state = result["state"]
     if state == "conflict":
         return show("check", f"Writer evidence conflicts for {label}.", state)
     if state not in (*pairs.INCLUDED, "outside"):
         return show("check", f"Inclusion of {label} could not be verified.")
-    if any(a["reason"] in ("check-binding", "check-writer", "check-holding") for a in row["actions"]):
+    checks = {a["reason"] for a in row["actions"]}
+    if checks & {"check-binding", "check-holding"} or ("check-writer" in checks and "writer-base-unknown" not in row["problems"]):
         return show("check", f"Recheck ownership or inclusion of {label}.")
+    problem = issues.get((base, rev))
+    if problem == "unrelated":
+        return show("check", f"The handoff base does not match {label}.")
+    # The writer can place the head independently of review scope. For a
+    # closed worker the terminal checks the retained base itself.
+    if not base or problem or base in writer.unknown_bases or (worker["active"] and row["baseReplaced"] is None):
+        return show("check", location(rev, state) + " The handoff base could not be verified.", state)
+    if not report.report or not report.phase or review == "no-current-handoff":
+        return show("check", location(rev, state) + " No current handoff for review.", state)
     if moving:
         return show("blocked" if blockers else "active", "Workspace move in progress.")
     different = other_bases(active, report, cut.events)
     if state in pairs.INCLUDED:
-        detail = {"accepted": "", "satisfied": " It was already included.",
-                  "indirect": " Inclusion is indirect."}[state]
-        if review in ("unmatched", "partial"):
-            detail += " Review still open."
-        return show("blocked" if blockers else "included", f"{label} is on the line.{detail}", state)
+        detail = " Review still open." if review in ("unmatched", "partial") else ""
+        return show("blocked" if blockers else "included", location(rev, state) + detail, state)
     if review == "observed-match":
         return show("blocked" if blockers else "reviewed", f"Matching review reported for {label}. Still outside the line.", state)
     return show("blocked" if blockers else "handoff",
                 f'{worker["seat"]} handed over {label}. Still outside the line.', state)
 
 
-def board(cut, writer, now_ms, invalid=()):
+def board(cut, writer, now_ms, issues=None):
     """Project a prepared journal. A problem never falls back to an earlier success."""
     if writer.problem:
         writer = pairs.Writer("", "", problem=writer.problem)
@@ -186,7 +222,7 @@ def board(cut, writer, now_ms, invalid=()):
     # needs its own first report, even if the original owner never reported.
     silent = {e.id for e in cut.events if e.kind == "PairAssigned" and e.id not in last
               and e.id in owners and owners[e.id][0] != e.actor}
-    rows = [notice(row, cut, writer, owners, last, silent, invalid) for row in view["rounds"] if not row["closed"]]
+    rows = [notice(row, cut, writer, owners, last, silent, issues or {}) for row in view["rounds"] if not row["closed"]]
     rows.sort(key=lambda r: (ORDER.index(r["kind"]), r["team"], r["round"]))
     problems = [p for p in (writer.problem, "journal-paused" if cut.paused else "") if p]
     return dict(schema="factory.pairs.updates/v1", observedAt=now_ms, cut=view["cut"], problems=problems, updates=rows)
