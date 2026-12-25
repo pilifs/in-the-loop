@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-25T16:08:52.431Z",
-  "ended": "2026-12-25T18:54:08.657Z",
-  "duration_seconds": 9916,
+  "ended": "2026-12-25T18:54:53.493Z",
+  "duration_seconds": 9961,
   "stats": {
     "turns": 6,
-    "api_calls": 903,
-    "tool_calls": 1727,
+    "api_calls": 907,
+    "tool_calls": 1735,
     "tool_errors": 28,
     "compactions": 3,
     "peak_context_tokens": 427992,
     "usage": {
-      "input_tokens": 1572580,
-      "output_tokens": 259499,
-      "cache_read_input_tokens": 240003130,
+      "input_tokens": 1574481,
+      "output_tokens": 260600,
+      "cache_read_input_tokens": 241451688,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 895,
-    "Bash": 796,
+    "exec": 899,
+    "Bash": 800,
     "apply_patch": 36
   },
   "files_touched": [
@@ -103,24 +103,24 @@
     {
       "index": 3,
       "started": "2026-12-25T17:59:19.005Z",
-      "ended": "2026-12-25T18:54:08.657Z",
+      "ended": "2026-12-25T18:54:53.493Z",
       "turns": 2,
-      "api_calls": 259,
+      "api_calls": 263,
       "usage": {
-        "input_tokens": 354645,
-        "output_tokens": 72515,
-        "cache_read_input_tokens": 60049643,
+        "input_tokens": 356546,
+        "output_tokens": 73616,
+        "cache_read_input_tokens": 61498201,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 361487
+      "peak_context_tokens": 363325
     }
   ],
   "log": {
-    "sha256": "efe9c9a19609b39a574097110f531147f6a9d62963b9709b48d3c066e3503f87",
-    "bytes": 12777846,
-    "lines": 7302,
+    "sha256": "6466c6939e3b1994a71d184c97084e69fc10169d289381f0f4e4c0b870b9acfe",
+    "bytes": 12804227,
+    "lines": 7336,
     "gzip_bytes": null,
-    "cutId": "e4bc7f4c00d80cd001a750651cc87df1942cab7feacffc88fd07fdf2f5c397a7",
+    "cutId": "decc0272fdccb3de347bbe3f48cf486028f08efdf6f923599d32a69a088ca509",
     "generation": 1,
     "stream": "01a2adf6-55c3-7362-b931-6886f6752877"
   },
@@ -437,6 +437,14 @@
       "summary": "Use floating array instructions in equivalence checks",
       "body": "The expanded case 9 control in 20261225-183746-check-the-corrected-java-verdicts-and-ge-0bc87f4158bb could not compare double array results. The generator used iaload for both floating types. Emit faload and daload for observations and the matching stores for copied inputs. Exercise both array widths as well as both scalar widths and distinct NaN encodings.\n\nThe harness test counts the decoded loads and stores in both generated methods. The JVM confirmed the two signs in both arrays. Checked compilation, inventory lint, 49 quick Python checks and 70 saved replays. The complete comparison is repeated through the queue.",
       "log_sha256": "efe9c9a19609b39a574097110f531147f6a9d62963b9709b48d3c066e3503f87"
+    },
+    {
+      "change_id": "qzsxzkmpvrxqlsxpplytkmtyzmowswrz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Retest both floating array widths (verification pending)",
+      "body": "Repeat the ten original Java cases on 3faa65e6fef1dab78ca3533c665d73f8f26986a8 in 20261225-185434-confirm-all-ten-cases-on-the-final-strea-36442fac09f9. In 20261225-185432-test-stream-and-floating-array-regressio-bfa26e7335b7 rerun both the failed pairing control and all the earlier suites, including the arithmetic comparisons and the emitted bytecode check.\n\nBoth previews, affected quick Python tests and saved replays passed.",
+      "log_sha256": "6466c6939e3b1994a71d184c97084e69fc10169d289381f0f4e4c0b870b9acfe"
     }
   ],
   "logs": {
@@ -788,6 +796,15 @@
       "lines": 7302,
       "gzip_bytes": null,
       "cutId": "e4bc7f4c00d80cd001a750651cc87df1942cab7feacffc88fd07fdf2f5c397a7",
+      "stream": "01a2adf6-55c3-7362-b931-6886f6752877",
+      "generation": 1
+    },
+    "6466c6939e3b1994a71d184c97084e69fc10169d289381f0f4e4c0b870b9acfe": {
+      "url": null,
+      "bytes": 12804227,
+      "lines": 7336,
+      "gzip_bytes": null,
+      "cutId": "decc0272fdccb3de347bbe3f48cf486028f08efdf6f923599d32a69a088ca509",
       "stream": "01a2adf6-55c3-7362-b931-6886f6752877",
       "generation": 1
     }
