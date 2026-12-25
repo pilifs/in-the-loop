@@ -57,17 +57,28 @@ def session_id(path: Path) -> str:
 
 
 def rollout_cwd(path: Path) -> str | None:
-    """The working directory a rollout's session started in, from its first line (session_meta)."""
+    """The working directory a rollout's session started in, from its first line (session_meta). None if that line
+    isn't whole yet or is anything else."""
     try:
         with path.open("rb") as f:
             first = json.loads(f.readline())
     except (OSError, ValueError):
         return None
-    payload = first.get("payload") if first.get("type") == "session_meta" else None
-    return payload.get("cwd") if isinstance(payload, dict) else None
+    payload = first.get("payload") if isinstance(first, dict) and first.get("type") == "session_meta" else None
+    cwd = payload.get("cwd") if isinstance(payload, dict) else None
+    return cwd if isinstance(cwd, str) else None
 
 
-_CWD: dict[str, str | None] = {}  # a rollout's folder, by path: its first line does not change
+_CWD: dict[str, tuple[tuple, str]] = {}  # by path: the state of a rollout's file, and the folder read from it then
+
+
+def _state(path: Path) -> tuple | None:
+    """What changes when a file is written or replaced."""
+    try:
+        now = path.stat()
+    except OSError:
+        return None
+    return now.st_dev, now.st_ino, now.st_size, now.st_mtime_ns, now.st_ctime_ns
 
 
 def rollouts_in(repo: Path) -> list[Path]:
@@ -76,10 +87,12 @@ def rollouts_in(repo: Path) -> list[Path]:
     root = str(repo)
     found = []
     for p in sorted(SESSIONS.glob("*/*/*/rollout-*.jsonl")):
-        key = str(p)
-        if key not in _CWD:
-            _CWD[key] = rollout_cwd(p)
-        cwd = _CWD[key]
+        state = _state(p)
+        known, cwd = _CWD.get(str(p), (None, None))
+        if state is None or state != known:
+            cwd = rollout_cwd(p)
+            if cwd and state and state == _state(p):  # the file stayed the same while it was read
+                _CWD[str(p)] = state, cwd
         if cwd and (cwd == root or cwd.startswith(root + "/")):
             found.append(p)
     return found

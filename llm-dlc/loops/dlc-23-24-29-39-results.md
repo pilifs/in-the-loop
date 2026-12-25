@@ -33,3 +33,19 @@ command's strict file mode (`077`) also stayed on for whatever its process did a
 - A refusal creates no folder. What is restored is still private to the user.
 - The run's store is looked up once. Before, a run that got another store in between was listed in one and restored from the other.
 - A copy that is made during the restore doesn't change which one is restored.
+
+## A Codex session is found once its first line is there (29)
+
+`sync.py` and the inventory find a checkout's Codex sessions by the folder that the first line of each log names. A process remembered the answer by
+path for as long as it ran, also "none". [`rollouts_in`](../tools/codex_rollout.py) now remembers a folder together with the state of the file it was
+read from, and never remembers a failure.
+
+| Made-up logs, looked at twice by one process | Second look before | After |
+| --- | --- | --- |
+| Half a first line, then the whole one | not found | found |
+| Unreadable for a moment | not found | found |
+| Replaced by a log of another checkout, as long as before | still under the first checkout | under the second |
+| Replaced while it was read | the same | right at the next look |
+| First line is a list, a number, or names a number as the folder | `AttributeError`, no session found at all | skipped, all others found |
+
+An unchanged log is still opened only once. A log that has grown is opened again, for its first line only.

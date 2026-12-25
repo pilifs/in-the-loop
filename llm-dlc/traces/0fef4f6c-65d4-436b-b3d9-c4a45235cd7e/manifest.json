@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2026-12-25T21:58:10.811Z",
-  "duration_seconds": 223285,
+  "ended": "2026-12-25T21:59:44.693Z",
+  "duration_seconds": 223378,
   "stats": {
     "turns": 77,
-    "api_calls": 1340,
-    "tool_calls": 1834,
+    "api_calls": 1342,
+    "tool_calls": 1838,
     "tool_errors": 28,
     "compactions": 13,
     "peak_context_tokens": 567004,
     "usage": {
-      "input_tokens": 2824,
-      "output_tokens": 2079630,
-      "cache_read_input_tokens": 428799540,
-      "cache_creation_input_tokens": 7344089
+      "input_tokens": 2828,
+      "output_tokens": 2085294,
+      "cache_read_input_tokens": 429141373,
+      "cache_creation_input_tokens": 7370828
     }
   },
   "tools": {
-    "Bash": 1795,
+    "Bash": 1799,
     "TaskStop": 14,
     "ToolSearch": 10,
     "Skill": 4,
@@ -231,24 +231,24 @@
     {
       "index": 13,
       "started": "2026-12-25T20:48:25.532Z",
-      "ended": "2026-12-25T21:58:10.811Z",
+      "ended": "2026-12-25T21:59:44.693Z",
       "turns": 1,
-      "api_calls": 14,
+      "api_calls": 16,
       "usage": {
-        "input_tokens": 28,
-        "output_tokens": 24290,
-        "cache_read_input_tokens": 1597764,
-        "cache_creation_input_tokens": 146139
+        "input_tokens": 32,
+        "output_tokens": 29954,
+        "cache_read_input_tokens": 1939597,
+        "cache_creation_input_tokens": 172878
       },
-      "peak_context_tokens": 167690
+      "peak_context_tokens": 194429
     }
   ],
   "log": {
-    "sha256": "96e5bf4731b0aac0030c504ab6d5ea1961400cc43ecbf026de24c4eb75d59da5",
-    "bytes": 15721982,
-    "lines": 14481,
+    "sha256": "2dc3337bad5e16690b2c57b4f61c2abb4d33b8c7505428f4ffac582715569305",
+    "bytes": 15787939,
+    "lines": 14511,
     "gzip_bytes": null,
-    "cutId": "8a8062a0244a40f327567398c0b3801a4d0734fa32989f1dcfb7e1b9b942eb25",
+    "cutId": "02f82420352641ed025d47f3410bb6e30352a4bcfd167cf5edeb14f72d461a02",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -1237,6 +1237,14 @@
       "summary": "Restore the scratch copy that was asked for",
       "body": "single_run.py scratch NAME --restore FOLDER --copy COPY took the newest copy whose name begins with COPY and didn't mention the others. A beginning that several copies share is now refused before any folder is made, and so is an empty name. The answer says how to list the copies.\n\nThe run's store is looked up once, so a run that gets another store meanwhile isn't listed in one and restored from the other. The strict file mode of a restore ends with it, whether it succeeds or fails. The copies and the format of the answer are the same.\n\nTested with made-up scratch and throwaway stores. The quick tests that this reaches pass, except the Parity test that already fails on the line.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "96e5bf4731b0aac0030c504ab6d5ea1961400cc43ecbf026de24c4eb75d59da5"
+    },
+    {
+      "change_id": "qksvqvpwvosqzztspyuxkoukmmvoxvuz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Find a Codex session once its first line is there",
+      "body": "rollouts_in remembered by path which folder a session started in, for as long as the process ran. A log whose first line was only half written, or that couldn't be opened for a moment, was never found again, and one that was replaced stayed with the checkout it had named before. A folder is now remembered together with the state of the file it was read from, and a failure never.\n\nA first line that is a list or a number, or that names a number as the folder, ended the search with an error for every session. Such a log is now skipped.\n\nTested with made-up logs in temporary folders. An unchanged log is still opened only once. The quick tests that this reaches pass, except the Parity test that already fails on the line.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "2dc3337bad5e16690b2c57b4f61c2abb4d33b8c7505428f4ffac582715569305"
     }
   ],
   "logs": {
@@ -2218,6 +2226,15 @@
       "lines": 14481,
       "gzip_bytes": null,
       "cutId": "8a8062a0244a40f327567398c0b3801a4d0734fa32989f1dcfb7e1b9b942eb25",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "2dc3337bad5e16690b2c57b4f61c2abb4d33b8c7505428f4ffac582715569305": {
+      "url": null,
+      "bytes": 15787939,
+      "lines": 14511,
+      "gzip_bytes": null,
+      "cutId": "02f82420352641ed025d47f3410bb6e30352a4bcfd167cf5edeb14f72d461a02",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }

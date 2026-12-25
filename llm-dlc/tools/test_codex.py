@@ -8,6 +8,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import codex_rollout  # noqa: E402
@@ -170,6 +171,71 @@ class Finding(unittest.TestCase):
                 codex_rollout.SESSIONS, sync.REPO, sync._ASKED = old[:3]
                 os.environ.pop("ASK_CODEX_STATE") if old[3] is None else os.environ.update(ASK_CODEX_STATE=old[3])
         self.assertEqual(found, [SID])
+
+
+class FindingAgain(unittest.TestCase):
+    """A process that looks for sessions more than once finds what a new one would."""
+
+    def setUp(self):
+        sessions = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.enterContext(mock.patch.object(codex_rollout, "SESSIONS", sessions))
+        self.day = sessions / "2026/11/15"
+        self.day.mkdir(parents=True)
+
+    def write(self, name, cwd):
+        """A rollout whose first line names CWD, or is CWD itself if that is bytes."""
+        (self.day / f"rollout-{name}.jsonl").write_bytes(cwd if isinstance(cwd, bytes) else json.dumps(rollout(cwd)[0]).encode() + b"\n")
+
+    def found(self, repo="/repo"):
+        """The names, the same as without anything remembered."""
+        warm = codex_rollout.rollouts_in(Path(repo))
+        with mock.patch.dict(codex_rollout._CWD, clear=True):
+            self.assertEqual(warm, codex_rollout.rollouts_in(Path(repo)))
+        return [p.stem.removeprefix("rollout-") for p in warm]
+
+    def test_a_first_line_that_was_not_whole_or_not_readable_is_read_again(self):
+        self.write("empty", b"")
+        self.write("half", json.dumps(rollout("/repo")[0]).encode()[:60])
+        self.write("locked", "/repo")
+        with mock.patch.object(Path, "open", side_effect=PermissionError):
+            self.assertEqual(codex_rollout.rollouts_in(Path("/repo")), [])
+        self.assertEqual(self.found(), ["locked"])
+        self.write("empty", "/repo")
+        self.write("half", "/repo/sub")
+        self.assertEqual(self.found(), ["empty", "half", "locked"])
+
+    def test_a_replaced_file_belongs_to_the_checkout_that_it_names_now(self):
+        self.write("a", "/repo")
+        self.assertEqual((self.found(), self.found("/rep2")), (["a"], []))
+        self.write("a", "/rep2")  # as long as before
+        self.assertEqual((self.found(), self.found("/rep2")), ([], ["a"]))
+        path = self.day / "rollout-a.jsonl"
+        path.unlink()
+        self.assertEqual(self.found("/rep2"), [])
+        self.write("a", "/repo")
+        self.assertEqual((self.found(), self.found("/rep2")), (["a"], []))
+        read = codex_rollout.rollout_cwd
+
+        def replaced_meanwhile(path):
+            cwd = read(path)
+            self.write("a", "/rep2")
+            return cwd
+        path.touch()
+        with mock.patch.object(codex_rollout, "rollout_cwd", replaced_meanwhile):
+            codex_rollout.rollouts_in(Path("/repo"))
+        self.assertEqual((self.found(), self.found("/rep2")), ([], ["a"]))
+
+    def test_a_first_line_of_another_kind_hides_no_neighbor_and_an_unchanged_one_is_read_once(self):
+        self.write("0", "/repo")
+        self.write("9", "/repo")
+        for n, line in enumerate((b"[1]", b"7", b"null", b'{"type": "session_meta"}', b'{"type": "session_meta", "payload": [2]}',
+                                  b'{"type": "session_meta", "payload": {"cwd": 7}}', b"{", b"\xff")):
+            self.write(f"5{n}", line)
+        self.assertEqual(self.found(), ["0", "9"])
+        with mock.patch.object(codex_rollout, "rollout_cwd", wraps=codex_rollout.rollout_cwd) as read:
+            codex_rollout.rollouts_in(Path("/repo"))
+            codex_rollout.rollouts_in(Path("/elsewhere"))
+        self.assertEqual({call.args[0].stem[8] for call in read.call_args_list}, {"5"})
 
 
 class Redaction(unittest.TestCase):
