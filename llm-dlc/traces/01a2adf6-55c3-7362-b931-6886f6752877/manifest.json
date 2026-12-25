@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-25T16:08:52.431Z",
-  "ended": "2026-12-25T18:37:26.875Z",
-  "duration_seconds": 8914,
+  "ended": "2026-12-25T18:38:06.406Z",
+  "duration_seconds": 8954,
   "stats": {
     "turns": 6,
-    "api_calls": 795,
-    "tool_calls": 1510,
+    "api_calls": 801,
+    "tool_calls": 1521,
     "tool_errors": 27,
     "compactions": 3,
     "peak_context_tokens": 427992,
     "usage": {
-      "input_tokens": 1467121,
-      "output_tokens": 231743,
-      "cache_read_input_tokens": 206060851,
+      "input_tokens": 1471638,
+      "output_tokens": 232734,
+      "cache_read_input_tokens": 207617619,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 787,
-    "Bash": 687,
+    "exec": 793,
+    "Bash": 692,
     "apply_patch": 36
   },
   "files_touched": [
@@ -103,24 +103,24 @@
     {
       "index": 3,
       "started": "2026-12-25T17:59:19.005Z",
-      "ended": "2026-12-25T18:37:26.875Z",
+      "ended": "2026-12-25T18:38:06.406Z",
       "turns": 2,
-      "api_calls": 151,
+      "api_calls": 157,
       "usage": {
-        "input_tokens": 249186,
-        "output_tokens": 44759,
-        "cache_read_input_tokens": 26107364,
+        "input_tokens": 253703,
+        "output_tokens": 45750,
+        "cache_read_input_tokens": 27664132,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 257174
+      "peak_context_tokens": 261657
     }
   ],
   "log": {
-    "sha256": "dda5626c7acb60b87a0f37f66f8a92b7896e69baf6f4e03b0d939198405d2c8e",
-    "bytes": 11854225,
-    "lines": 6418,
+    "sha256": "f4391585012fb5a8a7402ce47dfc52fb729941bc6eb275eeecd082ecaac70e35",
+    "bytes": 11911016,
+    "lines": 6464,
     "gzip_bytes": null,
-    "cutId": "4658341e35cb58b9c87c8e43c4b81ed824c232f06ebca36644850b64a7e4d894",
+    "cutId": "f8a29f21557ba2dd4744ee32627f2ecd2ff2e7eb7379839c62262f9454f6ec73",
     "generation": 1,
     "stream": "01a2adf6-55c3-7362-b931-6886f6752877"
   },
@@ -381,6 +381,14 @@
       "summary": "Read large counterexample lengths from a satisfied solver",
       "body": "Use the bounded SAT query when shortening a witness that exceeds the reporting limit. The arithmetic engine can provide a separate snapshot without a current SAT model. The old code aborted at a bound of 100000 and reported a stale length at the maximum bound.\n\nThe Java control crosses the threshold at length 70001. Checked the JVM, test compilation, quick Python checks, inventory lint and saved replays. The queued CLI regression requires exit 1 with the same open verdict and length at both bounds.",
       "log_sha256": "dda5626c7acb60b87a0f37f66f8a92b7896e69baf6f4e03b0d939198405d2c8e"
+    },
+    {
+      "change_id": "qqmnsvkntrpvuozzwnxxqxnmnzkkmmpu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Repeat the ten cases and CPIO evidence (verification pending)",
+      "body": "Use prepared revision 4af140cf348a0329848ac29264c654456114eecf for all three jobs. 20261225-183743-check-all-ten-java-verdict-cases-after-c-f8b7beacb108 repeats the ten cases and controls with the same Java sources. 20261225-183744-recheck-cpio-stream-claims-without-heap-06db814ed0a4 repeats both sides of the five CPIO questions that named the heap floor. 20261225-183746-check-the-corrected-java-verdicts-and-ge-0bc87f4158bb checks the new regressions and earlier loop, array and paired suites, with generated JVM comparisons and arithmetic against the bit solver.\n\nAll three submission previews, the selected quick checks and saved replays passed.",
+      "log_sha256": "f4391585012fb5a8a7402ce47dfc52fb729941bc6eb275eeecd082ecaac70e35"
     }
   ],
   "logs": {
@@ -669,6 +677,15 @@
       "lines": 6418,
       "gzip_bytes": null,
       "cutId": "4658341e35cb58b9c87c8e43c4b81ed824c232f06ebca36644850b64a7e4d894",
+      "stream": "01a2adf6-55c3-7362-b931-6886f6752877",
+      "generation": 1
+    },
+    "f4391585012fb5a8a7402ce47dfc52fb729941bc6eb275eeecd082ecaac70e35": {
+      "url": null,
+      "bytes": 11911016,
+      "lines": 6464,
+      "gzip_bytes": null,
+      "cutId": "f8a29f21557ba2dd4744ee32627f2ecd2ff2e7eb7379839c62262f9454f6ec73",
       "stream": "01a2adf6-55c3-7362-b931-6886f6752877",
       "generation": 1
     }

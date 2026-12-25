@@ -1,0 +1,63 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261225-183744-recheck-cpio-stream-claims-without-heap-06db814ed0a4",
+  "title": "Recheck CPIO stream claims without heap size floors",
+  "description": "Ask both deployed generations of the CRC stream about the five registered questions whose earlier proof or replay named a lower limit for Runtime.maxMemory. Keep both classpaths and the rebuilt input. Compare every JVM point and strict answer on the corrected checker.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "jvmcontract:prove",
+      "public:jvm"
+    ]
+  },
+  "expected": "The five earlier proofs stand or stay open and every refutation has a matching JVM witness. Keep any change for comparison by side.",
+  "case": "proof-03-stateful-io",
+  "submitted": {
+    "at": "2026-12-25T18:37:44+00:00",
+    "session": "01a2adf6-55c3-7362-b931-6886f6752877",
+    "run": "single-proof-03-stateful-io-review",
+    "turn": {
+      "leg": 3,
+      "cycle": 1
+    }
+  },
+  "source": {
+    "revision": "4af140cf348a0329848ac29264c654456114eecf"
+  },
+  "needs": [
+    {
+      "readiness": "255da4bf33d480e9e991c6adb1136aa0941865971b1b4174f76c9fcb96d69606"
+    },
+    {
+      "readiness": "47a515cc9182e7d4a17896e970a343bbc50b3896fdcabf65ad74c2cbfac5f949"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 4,
+    "memory": "3G",
+    "duration": "10m",
+    "timeout": "45m",
+    "disk": "2G"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Every JVM point, then the strict claims and replays",
+      "phase": "proof",
+      "run": "python3 verification/experiments/proof-03-stateful-io/measure.py review-heap --case I4 --workers 4 --seconds 240 --only I4.6-slice I4.7-corrupt I4.8-caller-bytes I4.9-control I4.10-false"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/proof-03-stateful-io/runs/review-heap/I4"
+  ],
+  "format": 10
+}
