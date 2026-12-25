@@ -158,19 +158,30 @@ def tally(rows: Iterable[dict]) -> dict:
     """Add up API calls, or anything already added up by this function."""
     out = {"api_calls": 0, "tool_calls": 0, **{k: 0 for k in TOKEN_KEYS}, "usd": 0.0, "uncached_usd": 0.0,
            "unpriced_calls": 0}
-    unknown_price = False
+    missing = {}
     for r in rows:
         out["api_calls"] += r.get("api_calls", 1)
         out["tool_calls"] += r["tool_calls"]
         for k in TOKEN_KEYS:
-            out[k] = None if out[k] is None or r[k] is None else out[k] + r[k]
-        unknown_price |= ("usage_kind" in r or r.get("unknown_price", False)) and r["usd"] is None
+            if r[k] is not None:
+                out[k] += r[k]
         out["usd"] += r["usd"] or 0
         out["uncached_usd"] += r["uncached_usd"] or 0
         out["unpriced_calls"] += r.get("unpriced_calls", 0 if r["usd"] is not None else 1)
+        if "usage_kind" in r:
+            for k in (*TOKEN_KEYS, "usd", "uncached_usd"):
+                if r[k] is None:
+                    missing[k] = missing.get(k, 0) + 1
+        for k, n in r.get("missing_counts", {}).items():
+            missing[k] = missing.get(k, 0) + n
     out["usd"], out["uncached_usd"] = round(out["usd"], 6), round(out["uncached_usd"], 6)
-    if unknown_price:
-        out.update(usd=None, uncached_usd=None, unknown_price=True)
+    if missing:
+        # Like unpriced_calls, annotate subtotals instead of erasing other sessions.
+        # Never show a zero for a field with no observations at all.
+        out["missing_counts"] = missing
+        for k, n in missing.items():
+            if n == out["api_calls"]:
+                out[k] = None
     return out
 
 

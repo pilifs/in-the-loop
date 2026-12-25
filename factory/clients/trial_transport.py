@@ -18,7 +18,8 @@ from pathlib import Path
 
 from factory.base.problem import Problem
 from factory.clients import offline_policy, opencode_client as oc, opencode_messages, pi_client as pi
-from factory.clients.continuity import ClientFailure, digest, failed_request, locked, persist, require
+from factory.clients.continuity import ClientFailure, digest, locked, persist, require
+from factory.clients.pi_client import pi_failure
 
 # Both the direct launcher and the isolated pipeline step give this process
 # a fresh home beside the two disposable worktrees.
@@ -93,23 +94,14 @@ def process(argv, cwd, env):
                     os.killpg(child.pid, signal.SIGKILL)
 
 
-def pi_failure(row):
-    """Use a structured response when available. Pi can also supply just errorMessage."""
-    error = row.get("error")
-    detail = error if isinstance(error, dict) else {}
-    for source in (detail, row):
-        for key in ("status", "statusCode"):
-            if type(source.get(key)) is int:
-                failed_request(dict(status=source[key]))
-    failed_request(detail.get("message") or row.get("errorMessage") or error)
-
-
 class Pi:
     def __init__(self, child, binding):
         self.child = child
         self.binding = binding
         self.buffer = b""
         self.events = []
+        self.cut = None
+        self.stopping = False
 
     def read(self, deadline):
         # A text wrapper's read-ahead breaks select, and splitlines splits on Unicode separators.
@@ -131,6 +123,9 @@ class Pi:
 
     def stop(self):
         """Drain only until this process acknowledges cancellation or the deadline expires."""
+        if self.stopping:
+            return
+        self.stopping = True
         deadline = time.monotonic() + 1
         self.send("clear_queue")
         self.send("abort_retry")
@@ -139,6 +134,8 @@ class Pi:
             row = self.read(deadline)
             if row.get("type") == "response" and row.get("id") == key:
                 break
+            if row.get("type") != "response":
+                self.events.append(row)
 
     def send(self, command, **fields):
         key = str(uuid.uuid4())
@@ -173,20 +170,36 @@ class Pi:
             checkpoint, added = pi.history(native, record["cwd"], record["checkpoint"], live=live)
             require(not added and checkpoint == record["checkpoint"], "Pi changed before dispatch")
 
-    def snapshot(self, pending, live, cut=None):
+    def snapshot(self, pending, live, cut=None, transcript=None):
         record = self.binding.record
         if cut:
             pi.history(record["native"], record["cwd"], cut, live=live)
         checkpoint, added = pi.history(record["native"], record["cwd"], record["checkpoint"],
                                        live=live)
-        return checkpoint, pi.observe(added, pending, self.events)
+        def failed(phase):
+            if transcript:
+                transcript(checkpoint, live, active=False, failure=phase)
+        return checkpoint, pi.observe(added, pending, self.events, on_failure=failed)
+
+    def final_entries(self, timeout=20):
+        record = self.binding.record
+        state = self.request("get_state", timeout=timeout)
+        pi.check_state(state, record)
+        require(pi.identity(state, Path(record["profile"]) / "sessions") == record["native"],
+                "Pi switched during the attempt")
+        return state, self.request("get_entries", timeout=timeout)
+
+    def cancel(self, transcript):
+        self.stop()
+        _, live = self.final_entries(timeout=.5)
+        self.snapshot(self.binding.record["pending"], live, self.cut, transcript)
 
     def run(self, operation, text, capture=None, *, submitted=None, on_tool=None, authorize=None, timeout=20,
             transcript=None):
         self.events.clear()
         self.verify()
         pending = self.binding.begin(operation, text, attempt=authorize() if authorize else None)
-        cut = None
+        self.cut = None
         if operation == "compact":
             self.request("compact", timeout=timeout)
             if submitted:
@@ -214,31 +227,21 @@ class Pi:
                     continue
                 self.events.append(row)
                 if kind == "tool_execution_start":
-                    require((capture or on_tool) and not cut, "unexpected shell call")
+                    require((capture or on_tool) and not self.cut, "unexpected shell call")
                     live = self.request("get_entries")
-                    cut, observation = self.snapshot(pending, live)
+                    self.cut, observation = self.snapshot(pending, live)
                     if transcript:
-                        transcript(cut, live, active=True)
-                    (capture or on_tool)(cut, observation)
+                        transcript(self.cut, live, active=True)
+                    (capture or on_tool)(self.cut, observation)
                 if kind == "agent_settled":
                     require(capture or acknowledged, "missing Pi acknowledgement")
-                    if row.get("aborted"):
-                        raise ClientFailure("error_cancelled", "Pi execution aborted")
-                    last = next((e["message"] for e in reversed(self.events) if e["type"] == "message_end"
-                                 and e["message"]["role"] == "assistant"), None)
-                    if last and last.get("stopReason") == "error":
-                        pi_failure(last)
                     break
-        state = self.request("get_state")
-        pi.check_state(state, self.binding.record)
-        record = self.binding.record
-        require(pi.identity(state, Path(record["profile"]) / "sessions") == record["native"],
-                "Pi switched during the attempt")
-        live = self.request("get_entries")
+        state, live = self.final_entries()
         if capture:
-            keep_terminal(self.binding, cut, state=state, live=live, events=self.events)
+            self.snapshot(pending, live, self.cut)  # reject a failed turn before saving recovery evidence
+            keep_terminal(self.binding, self.cut, state=state, live=live, events=self.events)
             return  # simulate a crash after settlement but before advancing the binding
-        checkpoint, observed = self.snapshot(pending, live, cut)
+        checkpoint, observed = self.snapshot(pending, live, self.cut, transcript)
         if transcript:
             transcript(checkpoint, live, active=False)
         self.binding.finish(checkpoint, observed)
@@ -282,6 +285,8 @@ class OpenCode:
         self.port = port
         self.auth = "Basic " + base64.b64encode(("opencode:"+password).encode()).decode()
         self.binding = binding
+        self.cut = None
+        self.stopping = False
 
     @classmethod
     def from_startup(cls, stream, port, binding, deadline):
@@ -339,12 +344,33 @@ class OpenCode:
         return status == 200
 
     def stop(self):
+        if self.stopping:
+            return
+        self.stopping = True
         record = self.binding.record
         path = "session/" + record["native"]["id"]
         with suppress(OSError, HTTPException, Problem):
             self.http(path + "/inbox/" + record["pending"]["message"], method="DELETE", timeout=1)
         with suppress(OSError, HTTPException, Problem):
             self.http(path + "/interrupt?resume=false", method="POST", discard=True, timeout=1)
+
+    def observe(self, snapshot, transcript):
+        record = self.binding.record
+        def failed(checkpoint, phase):
+            transcript(checkpoint, snapshot["messages"], active=False, failure=phase,
+                       session_tokens=snapshot["info"].get("tokens"))
+        return opencode_messages.observe(record["native"], record["checkpoint"], record["pending"],
+                                         cut=self.cut, on_failure=failed if transcript else None, **snapshot)
+
+    def cancel(self, transcript):
+        self.stop()
+        deadline = time.monotonic() + .8
+        while time.monotonic() < deadline:
+            snap = self.snapshot(self.binding.record["native"], deadline=deadline)
+            if snap["messages"] and snap["messages"][-1]["type"] == "idle":
+                self.observe(snap, transcript)
+                return
+            time.sleep(.04)
 
     def snapshot(self, native, *, deadline=None):
         path = "session/" + native["id"]
@@ -407,19 +433,19 @@ class OpenCode:
             require(response["id"] == pending["message"] and response["sessionID"] == native["id"],
                     "wrong OpenCode acknowledgement")
         deadline = time.monotonic() + (timeout if operation == "compact" else 30)
-        cut = None
+        self.cut = None
         while time.monotonic() < deadline:
             snapshot = self.snapshot(native, deadline=deadline)
-            checkpoint, observed = opencode_messages.observe(native, record["checkpoint"], pending, cut=cut, **snapshot)
-            if observed.call and not cut:
+            checkpoint, observed = self.observe(snapshot, transcript)
+            if observed.call and not self.cut:
                 require((capture or on_tool) and not observed.finished, "unexpected or missed OpenCode shell")
+                self.cut = checkpoint
                 if transcript:
                     transcript(checkpoint, snapshot["messages"], active=True)
                 (capture or on_tool)(checkpoint, observed)
-                cut = checkpoint
             if observed.reply or observed.compacted:
                 if capture:
-                    keep_terminal(self.binding, cut, **snapshot)
+                    keep_terminal(self.binding, self.cut, **snapshot)
                     return  # same crash point as the Pi trial
                 if transcript:
                     transcript(checkpoint, snapshot["messages"], active=False, session_tokens=snapshot["info"].get("tokens"))

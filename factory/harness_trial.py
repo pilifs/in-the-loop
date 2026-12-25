@@ -14,6 +14,7 @@ import tarfile
 import tempfile
 import threading
 import uuid
+from contextlib import suppress
 from http.server import ThreadingHTTPServer
 from pathlib import Path
 
@@ -24,7 +25,7 @@ if __name__ == "__main__":
 from factory.base.problem import Problem
 from factory.clients import offline_policy as policy
 from factory.clients.managed_worker import CHECK, PINS, box
-from factory.clients.continuity import digest, locked, persist, require
+from factory.clients.continuity import ClientFailure, digest, locked, persist, require
 from factory.clients.trial_transport import COMMAND, LAB, TREE, isolated, opencode_worker, pi_worker, reconcile
 from factory.harness_fixture import ANSWER, FIRST, SECOND, SUMMARY, Provider, WorkerProvider, commit, git
 from cache_files import atomic_write, sha256
@@ -304,8 +305,16 @@ def managed(client, provider, archive, request):
         transcript = Recorder(binding)
         with worker(command, binding, env, skills=provider.skills) as session:
             provider.denied = session.denied_skills if client == "opencode" else ()
-            result = session.run(operation, request["prompt"], submitted=submitted, on_tool=started,
-                                 authorize=authorize, timeout=request["timeout"], transcript=transcript)
+            try:
+                result = session.run(operation, request["prompt"], submitted=submitted, on_tool=started,
+                                     authorize=authorize, timeout=request["timeout"], transcript=transcript)
+            except (KeyboardInterrupt, TimeoutError, ClientFailure) as exc:
+                # The host keeps this sandbox alive briefly after closing the pipe.
+                # Only a verified terminal snapshot can extend the last tool cut.
+                if binding.record.get("pending") and getattr(exc, "subtype", "error_timeout") == "error_timeout":
+                    with suppress(Problem, OSError, ValueError, KeyError, TypeError, IndexError):
+                        session.cancel(transcript)
+                raise
         # The fixture lets only Pi ask twice for one compaction, and then waits for the second request.
         expected = (["compact"], ["compact"] * 2) if operation == "compact" else (["first", "result"],)
         require(provider.calls in expected and provider.stage == "idle" and not provider.unexpected,

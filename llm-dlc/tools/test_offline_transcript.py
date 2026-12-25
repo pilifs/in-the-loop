@@ -321,6 +321,7 @@ class Conversation(unittest.TestCase):
 
     examples = {}
     hidden = "omit-reasoning"
+    fault = None
 
     def operation(self, operation, prompt=""):
         # Each invocation starts with just the persisted binding, not the previous transport object.
@@ -374,21 +375,29 @@ class Conversation(unittest.TestCase):
         def snapshot(native, **options):
             if binding.record.get("pending"):
                 last = self.entries[-1]
-                if last["type"] == "assistant":
+                if self.fault == "early":
+                    last.update(content=[text("partial")], finish="error", **self.counts(1))
+                elif last["type"] == "assistant":
                     tool = last["content"][-1]
                     if not getattr(session, "shown", False):
                         session.shown = True
                         return dict(messages=deepcopy(self.entries), inbox=[], info=self.info)
                     tool["state"].update(status="completed", content=[text(self.examples.get("tool-output", "output"))],
-                                         metadata=dict(status="completed", exit=0))
+                                         metadata=dict(status="completed", exit=17 if self.fault == "shell" else 0))
                     last.update(time=dict(created=3, completed=4), finish="tool-calls", **self.counts(1))
                     self.entries.append(dict(type="assistant", id=last["id"]+"b", model=self.info["model"],
                                              finish="stop", time=dict(created=5, completed=6),
                                              content=[text(self.examples.get("reply", "reply"))], **self.counts(2)))
                 end = len(self.entries) + 2
-                self.entries.append(dict(type="idle", id=last["id"]+"i", outcome="succeeded", time=dict(created=end)))
+                outcome = "succeeded"
+                if self.fault in ("early", "late", "abort", "foreign"):
+                    outcome = "interrupted" if self.fault == "abort" else "failed"
+                    self.entries[-1].update(finish="error", error=dict(message=self.examples["diagnostic"], status=429))
+                    if self.fault == "foreign":
+                        self.entries[-1]["model"] = dict(providerID="fixture", id="other")
+                self.entries.append(dict(type="idle", id=last["id"]+"i", outcome=outcome, time=dict(created=end)))
                 self.info["time"]["idle"] = end
-                self.info["outcome"] = "succeeded"
+                self.info["outcome"] = outcome
             return dict(messages=deepcopy(self.entries), inbox=[], info=self.info)
 
         session.http, session.snapshot = http, snapshot
@@ -423,24 +432,103 @@ class Conversation(unittest.TestCase):
             call = dict(type="toolCall", name="bash", id="private"+str(len(self.entries)),
                         arguments=dict(command=self.examples.get("command", "inspect")))
             base = dict(role="assistant", provider="fixture", model="local")
-            add("message", message=dict(base, stopReason="toolUse", content=[call, dict(type="thinking", thinking=self.hidden)],
-                                        **self.counts(1)))
+            if self.fault != "early":
+                add("message", message=dict(base, stopReason="toolUse", content=[call, dict(type="thinking", thinking=self.hidden)],
+                                            **self.counts(1)))
             final = dict(base, stopReason="stop", content=[text(self.examples.get("reply", "reply"))],
                          errorMessage=self.examples.get("diagnostic"), **self.counts(2))
             pending.extend([dict(type="response", id="r", command="prompt", success=True, data=dict(disposition="started")),
                             dict(type="tool_execution_start", toolName="bash", args=call["arguments"], toolCallId=call["id"]),
-                            dict(type="message_end", message=final), dict(type="agent_settled", aborted=False)])
+                            dict(type="message_end", message=final), dict(type="agent_settled", aborted=self.fault == "abort")])
+            if self.fault == "early":
+                pending.pop(1)
+                final.update(content=[text("partial")], **self.counts(1))
+            if self.fault in ("early", "late", "abort", "foreign"):
+                final.update(stopReason="aborted" if self.fault == "abort" else "error")
+                if self.fault == "foreign":
+                    final["model"] = "other"
             return "r"
 
         def read(deadline):
             event = pending.pop(0)
             if event["type"] == "message_end":
-                add("message", message=dict(role="toolResult", toolCallId=self.entries[-1]["message"]["content"][0]["id"],
-                                            content=[text(self.examples.get("tool-output", "output"))], isError=False))
+                if self.fault != "early":
+                    add("message", message=dict(role="toolResult", toolCallId=self.entries[-1]["message"]["content"][0]["id"],
+                                                content=[text(self.examples.get("tool-output", "output"))], isError=self.fault == "shell"))
                 add("message", message=event["message"])
             return event
         session.request, session.send, session.read = request, send, read
         return session
+
+    def failed_attempt(self, client, fault):
+        self.prepare_capture(client)
+        self.operation("prompt", "first")
+        before = json.loads(self.path.read_bytes())["checkpoint"]
+        secret = "sk" + "-" + uuid.uuid4().hex
+        self.examples = {"diagnostic": "attempt failed " + secret, "tool-output": "command wrote " + secret,
+                         "reply": "partial answer " + secret}
+        self.fault = fault
+        with self.assertRaises(Problem):
+            self.operation("prompt", "second")
+        last = json.loads(self.path.read_bytes())
+        self.assertEqual(last["state"], "pending")
+        self.assertEqual(last["checkpoint"], before)
+        self.assertFalse(managed_worker.ready(self.public, self.state, self.cwd, self.trace))
+        report = self.inspect()
+        if fault == "foreign":
+            self.assertEqual((report["cuts"], report["phase"]), (3, "running"))
+            return
+        self.assertEqual(report["phase"], "cancelled" if fault == "abort" else "failed")
+        self.assertEqual(report["turn"]["total_tokens"], 19 if fault == "early" else 57)
+        self.assertEqual(report["totals"]["total_tokens"], report["turn"]["total_tokens"] + 57)
+        self.assertEqual(report["turn"]["usage"], transcript.result_fields(
+            client, self.trace, self.cwd, self.state, self.public["attemptId"])["usage"])
+        old = self.seal(report["cuts"]-1)[2]
+        cut, _, data = self.seal()
+        self.assertEqual((cut, data), self.seal(full=True)[::2])
+        self.assertTrue(data.startswith(old))
+        self.assertFalse(secret.encode() in data)
+        self.assertIn(b"partial", data[len(old):])
+        rows = [json.loads(line) for line in data[len(old):].splitlines()]
+        if fault != "shell":
+            self.assertIn(b"attempt failed", data)
+        if fault != "early":
+            self.assertIn(b"command wrote", data)
+            block = rows[0]["message"]["content"][0]
+            self.assertEqual(block["is_error"], fault == "shell")
+            if client == "opencode" and fault == "shell":
+                self.assertEqual(block["exit_code"], 17)
+        self.assertEqual(self.inspect(), report)
+
+    def test_failed_before_tool_opencode(self):
+        self.failed_attempt("opencode", "early")
+
+    def test_failed_before_tool_pi(self):
+        self.failed_attempt("pi", "early")
+
+    def test_failed_after_tool_opencode(self):
+        self.failed_attempt("opencode", "late")
+
+    def test_failed_after_tool_pi(self):
+        self.failed_attempt("pi", "late")
+
+    def test_cancelled_opencode(self):
+        self.failed_attempt("opencode", "abort")
+
+    def test_cancelled_pi(self):
+        self.failed_attempt("pi", "abort")
+
+    def test_command_failed_opencode(self):
+        self.failed_attempt("opencode", "shell")
+
+    def test_command_failed_pi(self):
+        self.failed_attempt("pi", "shell")
+
+    def test_wrong_model_after_error_opencode(self):
+        self.failed_attempt("opencode", "foreign")
+
+    def test_wrong_model_after_error_pi(self):
+        self.failed_attempt("pi", "foreign")
 
     def exercise(self, client):
         self.initialize(client)
@@ -627,6 +715,34 @@ class Conversation(unittest.TestCase):
         blank = dict(input=0, output=0, cacheRead=0, cacheWrite=0, totalTokens=0, cost=dict(total=0))
         self.assertIsNone(summarize(blank)["total_tokens"])
         self.assertIsNone(summarize(blank)["cost_usd"])
+
+    def test_unknown_steps_keep_known_amounts_across_session_and_rollup(self):
+        self.initialize("pi")
+        stamp = "2026-12-24T00:00:00Z"
+        def assistant(n):
+            return pi_transcript.convert(dict(id=str(n), type="message", timestamp=stamp,
+                message=dict(role="assistant", model="local", provider="fixture", content=[text("test")],
+                             **self.counts(n))), self.trace, None)
+
+        rows = [assistant(1), assistant(2), assistant(0)]
+        pricing = offline_usage.prices()
+        totals = offline_usage.summarize(rows, pricing)
+        self.assertIsNone(totals["total_tokens"])
+        self.assertEqual((totals["steps_without_usage"], totals["incomplete_steps"]), (1, 1))
+        self.assertEqual((totals["known_usage"]["input_tokens"], totals["known_usage"]["output_tokens"]), (33, 9))
+        old = [dict(type="assistant", timestamp=stamp, message=dict(id="legacy", model="claude-opus-5-6",
+                    role="assistant", content="ok", usage=dict(input_tokens=50, output_tokens=10)))]
+        def session(name, records):
+            manifest = dict(session_id=name)
+            return manifest, metrics.session(manifest, records, [], pricing, str)
+        before = session("legacy", old)
+        after = session("pi", rows)
+        all_work = metrics.rollup([before, after], pricing)["totals"]
+        self.assertEqual(all_work["input_tokens"], 83)
+        self.assertEqual(all_work["missing_counts"]["input_tokens"], 1)
+        self.assertEqual(all_work["usd"], before[1]["totals"]["usd"])
+        self.assertEqual(all_work["unpriced_calls"], 3)
+        self.assertIsNone(after[1]["totals"]["usd"])
 
     def test_pi_reopens_running_and_settled_cuts(self):
         self.exercise("pi")

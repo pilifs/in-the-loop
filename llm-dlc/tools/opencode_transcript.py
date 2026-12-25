@@ -25,6 +25,11 @@ def project(messages, session):
             continue
         time = item.get("time", {})
         kind = item["type"]
+        if kind == "idle" and (item.get("outcome") in ("interrupted", "failed") or item.get("error")):
+            emit("cancelled" if item.get("outcome") == "interrupted" else "failure", timestamp=time.get("created"))
+            if error := tr.error_text(item):
+                rows[-1]["error"] = error
+            continue
         if kind in ("idle", "system"):
             continue
         if kind == "user":
@@ -40,25 +45,46 @@ def project(messages, session):
                     continue
                 require(part["type"] == "tool" and part["name"] == "shell", "unexpected OpenCode transcript part")
                 state = part["state"]
-                require(state["status"] in ("running", "completed"), "unknown OpenCode tool state")
+                require(state["status"] in ("running", "completed", "failed", "error"), "unknown OpenCode tool state")
                 content.append(tr.tool(session, "opencode", part["id"], state["input"]["command"]))
-                if state["status"] == "completed":
-                    completed = tr.result(session, "opencode", part["id"], state["content"])
-            error = tr.error_text(item)
-            if content or error or "tokens" in item:
+                if state["status"] != "running":
+                    metadata = state.get("metadata") or {}
+                    failed = state["status"] != "completed" or metadata.get("exit", 0) != 0
+                    completed = tr.result(session, "opencode", part["id"], state.get("content", []), failed)
+                    if type(metadata.get("exit")) is int and failed:
+                        completed["exit_code"] = metadata["exit"]
+            error = tr.error_text(item) or tr.error_text(item.get("retry") or {})
+            if content or error or "tokens" in item or item.get("finish") in ("error", "length"):
                 emit("assistant", content=content, timestamp=time.get("created"))
                 # The step can still be running when this line is committed.
                 # Its result will carry the final usage under this same call ID.
-                offline_usage.attach(rows[-1], "opencode", dict(model=item.get("model")) if
-                                     any(b["type"] == "tool_use" for b in content) else item, "assistant")
-                if error:
+                tool = any(b["type"] == "tool_use" for b in content)
+                source = dict(model=item.get("model")) if tool else item
+                offline_usage.attach(rows[-1], "opencode", source, "assistant")
+                if item.get("finish") in ("error", "length") and not tool:
+                    rows[-1]["message"]["stop_reason"] = item["finish"]
+                if error and not tool:
                     rows[-1]["error"] = error
+                if tool and not completed and (error or item.get("finish") == "error"):
+                    # An interrupted tool may never receive a result. Its diagnostic
+                    # and counters belong after the already sealed tool call.
+                    emit("failure", timestamp=time.get("completed"))
+                    if error:
+                        rows[-1]["error"] = error
+                    offline_usage.attach(rows[-1], "opencode", item, "assistant", target=rows[-2]["uuid"])
             if completed:
                 emit("result", content=[completed], timestamp=time.get("completed"))
                 offline_usage.attach(rows[-1], "opencode", item, "assistant", target=rows[-2]["uuid"])
-                if error := tr.error_text(state):
-                    rows[-1]["error"] = error
+                details = [s for s in (tr.error_text(state), error) if s]
+                if details:
+                    rows[-1]["error"] = "\n".join(details)
         elif kind == "compaction":
+            if item["status"] == "failed":
+                emit("failure", timestamp=time.get("created"))
+                if error := tr.error_text(item):
+                    rows[-1]["error"] = error
+                offline_usage.attach(rows[-1], "opencode", item, "compaction")
+                continue
             require(item["status"] == "completed" and not item.get("native"), "unsupported OpenCode compaction")
             keep = (item.get("metadata") or {}).get("keepID")
             require(keep is None or starts.get(keep, len(rows)) < len(rows), "invalid OpenCode retained range")

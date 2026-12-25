@@ -59,8 +59,8 @@ def row(session, client, source, kind, *, content=None, timestamp=None, summary=
         stamp = datetime.fromisoformat(timestamp)
         if stamp.tzinfo:
             entry["timestamp"] = stamp.isoformat()
-    if kind == "usage":
-        entry.update(type="system", subtype="usage")
+    if kind in ("usage", "failure", "cancelled"):
+        entry.update(type="system", subtype=kind)
     elif kind in ("compaction", "branch_summary"):
         require(isinstance(summary, str) and summary.strip(), "missing transcript summary")
         entry.update(type="system", subtype="compact_boundary" if kind == "compaction" else "branch_summary",

@@ -87,12 +87,18 @@ def summarize(rows, pricing, *, running=False, native=None):
     calls = {}
     for row in rows:
         if "usageKind" in row:
-            calls[row.get("usageFor", row["uuid"])] = metrics.offline_call(row)
+            key = row.get("usageFor", row["uuid"])
+            if "usageFor" in row or key not in calls:
+                calls[key] = metrics.offline_call(row)
     steps = list(calls.values())
-    usage = {name: total(call[field] for call in steps) for name, field in (
+    fields = (
         ("input_tokens", "input_tokens"), ("output_tokens", "output_tokens"),
         ("cache_read_input_tokens", "cache_read_tokens"), ("cache_creation_input_tokens", "cache_write_tokens"),
-        ("reasoning_output_tokens", "thinking_tokens"))}
+        ("reasoning_output_tokens", "thinking_tokens"))
+    usage = {name: total(s[k] for s in steps) for name, k in fields}
+    available = {name: total(s[k] for s in steps if s[k] is not None) for name, k in fields}
+    missing = sum(all(s[k] is None for _, k in fields) for s in steps)
+    incomplete = sum(s["context_tokens"] is None or s["output_tokens"] is None for s in steps)
     known = total(usage[k] for k in usage if k != "reasoning_output_tokens")
     issues = []
     if running:
@@ -111,7 +117,10 @@ def summarize(rows, pricing, *, running=False, native=None):
     source = next(iter(sources)) if len(sources) == 1 else "mixed" if sources else None
     provider = reported if source == "provider" else None
     cost = provider if provider is not None else estimate
-    return dict(steps=len(steps), usage=usage, total_tokens=known,
+    return dict(steps=len(steps), usage=usage, known_usage=available, steps_without_usage=missing,
+                incomplete_steps=incomplete, total_tokens=known,
+                known_estimated_cost_usd=total(usd for usd in estimates if usd is not None),
+                known_reported_cost_usd=total(s["reported_cost_usd"] for s in steps if s["reported_cost_usd"] is not None),
                 reported_total_tokens=total(s["reported_total_tokens"] for s in steps), reported_cost_usd=reported,
                 reported_cost_source=source, estimated_cost_usd=estimate, unpriced_calls=estimates.count(None),
                 cost_usd=None if issues else cost, issues=issues)

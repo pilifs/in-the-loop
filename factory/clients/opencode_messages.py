@@ -79,12 +79,14 @@ def verify(native, info, messages, inbox, previous=None):
     return checkpoint
 
 
-def terminal(info, idle, previous):
+def terminal(info, idle, previous, *, allow_failure=False):
     """The idle message closes one execution. A prior outcome remains visible during the next one."""
     times = info["time"]
     end = times.get("idle")
     start = times.get("busy")
-    require(idle.get("outcome") == info.get("outcome") == "succeeded" and not idle.get("error")
+    allowed = ("succeeded", "failed", "interrupted") if allow_failure else ("succeeded",)
+    require(idle.get("outcome") == info.get("outcome") and idle.get("outcome") in allowed
+            and (allow_failure or not idle.get("error"))
             and end is not None and start is not None and start <= end and idle["time"]["created"] == end
             and (previous is None or previous < start), "unmatched OpenCode execution outcome")
 
@@ -101,7 +103,7 @@ def notice(row):
     return row["type"] == "system" and (row.get("metadata") or {}).get("notice") == "instructions"
 
 
-def observe(native, previous, pending, *, info, messages, inbox, cut=None):
+def observe(native, previous, pending, *, info, messages, inbox, cut=None, on_failure=None):
     """Return a checkpoint and the evidence available now for one trial operation.
 
     A pending inbox item, streaming input, completed shell or completed step
@@ -129,17 +131,31 @@ def observe(native, previous, pending, *, info, messages, inbox, cut=None):
     delivered, *steps = added
     require(delivered["id"] == mid, "wrong OpenCode delivery")
     idle = steps.pop() if steps and steps[-1]["type"] == "idle" else None
+    cancelled = idle and idle.get("outcome") == "interrupted"
+    error = idle and idle.get("error")
+    failed = idle and (idle.get("outcome") != "succeeded" or error)
     if idle:
-        if idle.get("outcome") == "interrupted":
+        terminal(info, idle, previous["idle"], allow_failure=True)
+
+    def reject():
+        # The caller may keep this evidence, but it can never advance the binding.
+        if idle and on_failure:
+            on_failure(seal(messages, info), "cancelled" if cancelled else "failed")
+        if cancelled:
             raise ClientFailure("error_cancelled", "OpenCode execution interrupted")
-        if idle.get("error"):
-            failed_request(idle["error"])
-        terminal(info, idle, previous["idle"])
+        if error:
+            failed_request(error)
+        raise ClientFailure("error_no_result", "failed OpenCode execution")
+
     if compact:
-        if delivered["type"] == "compaction" and delivered.get("status") == "failed":
-            failed_request(delivered.get("error"))
         require(delivered["type"] == "compaction" and delivered["reason"] == "manual" and not steps
-                and delivered["status"] in ("running", "completed") and not cut, "unexpected OpenCode compaction")
+                and delivered["status"] in ("running", "completed", "failed") and not cut
+                and ("model" not in delivered or oc.fixture_model(delivered["model"])), "unexpected OpenCode compaction")
+        if failed or delivered["status"] == "failed":
+            if not idle and on_failure:
+                return None, Observation()
+            error = error or delivered.get("error")
+            reject()
         if not idle:
             return None, Observation()
         require(delivered["status"] == "completed" and delivered["summary"].strip()
@@ -155,8 +171,9 @@ def observe(native, previous, pending, *, info, messages, inbox, cut=None):
             continue
         require(step["type"] == "assistant" and not reply, "unowned OpenCode step")
         require(oc.fixture_model(step["model"]), "OpenCode changed step model")
-        if step.get("error") or step.get("retry"):
-            failed_request(step.get("error") or step["retry"].get("error"))
+        if step.get("error") or step.get("retry") or step.get("finish") in ("error", "length"):
+            error = error or step.get("error") or (step.get("retry") or {}).get("error")
+            failed = True
         require(not native["agent"] or step["agent"] == native["agent"], "OpenCode changed agent")
         content = step["content"]
         tools = [part for part in content if part["type"] == "tool"]
@@ -170,7 +187,7 @@ def observe(native, previous, pending, *, info, messages, inbox, cut=None):
             if status == "streaming":
                 require(not idle and not cut and step is steps[-1], "incomplete OpenCode tool")
                 return None, Observation()
-            require(tool.get("id") and status in ("running", "completed"), "failed OpenCode shell")
+            require(tool.get("id") and status in ("running", "completed", "failed", "error"), "failed OpenCode shell")
             call, command = tool["id"], state["input"].get("command")
             marker = tool_cut(messages[:count+1+index], step, tool)
             busy = info["time"].get("busy")
@@ -180,10 +197,19 @@ def observe(native, previous, pending, *, info, messages, inbox, cut=None):
             if cut:
                 require(marker == cut, "changed OpenCode tool cut")
             if status == "running":
+                if failed:
+                    continue
                 require(not idle and step is steps[-1] and not step.get("finish"), "unfinished OpenCode shell")
                 return marker, Observation(call=call, command=command)
-            oc.check_shell(state.get("metadata"))
+            metadata = state.get("metadata") or {}
+            if status in ("failed", "error") or (metadata.get("status") == "completed"
+                    and type(metadata.get("exit")) is int and metadata["exit"] != 0):
+                failed = True
+            else:
+                oc.check_shell(metadata)
             finished = True
+        if failed:
+            continue
         finish = step.get("finish")
         if not finish and not idle and step is steps[-1]:
             break
@@ -193,6 +219,10 @@ def observe(native, previous, pending, *, info, messages, inbox, cut=None):
             reply = "".join(part["text"] for part in content if part["type"] == "text")
             require(reply.strip(), "empty OpenCode reply")
     require(not cut or marker == cut, "lost OpenCode tool cut")
+    if failed:
+        if not idle and on_failure:
+            return None, Observation()
+        reject()
     if not idle:
         return None, Observation(call, finished, command=command)
     require(reply, "missing final OpenCode reply")

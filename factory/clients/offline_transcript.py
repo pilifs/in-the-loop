@@ -15,6 +15,7 @@ import opencode_transcript
 import pi_transcript
 
 VERSION = "itl-offline-transcript/v1"
+FAILED = ("failed", "cancelled")
 
 
 def identifier(record, prior, data):
@@ -31,14 +32,15 @@ def cuts(record):
     return history
 
 
-def capture(binding, checkpoint, evidence, *, active, session_tokens=None):
+def capture(binding, checkpoint, evidence, *, active, session_tokens=None, failure=None):
     """Called under the native binding lock, only after verifying the transport snapshot."""
     record = binding.record
     pending = record["pending"]
     require(record["state"] == "pending" and pending, "no active offline delivery")
     history = cuts(record)
     prior = history[-1] if history else None
-    phase = "running" if active else "settled"
+    require(failure is None or (failure in FAILED and not active), "invalid offline failure boundary")
+    phase = failure or ("running" if active else "settled")
     same = prior and (prior["attempt"], prior["phase"]) == (pending["attempt"], phase)
     require(not active or pending["operation"] == "prompt", "compaction cannot have a running tool")
     if same:
@@ -63,7 +65,10 @@ def capture(binding, checkpoint, evidence, *, active, session_tokens=None):
         require(data == {k: v for k, v in prior.items() if k != "id"}, "conflicting offline transcript observation")
         return prior
     if prior:
-        require(position["bytes"] > prior["bytes"], "offline transcript did not advance")
+        # Cancellation can settle a running Pi call without appending a tool result.
+        unchanged = (failure and prior["phase"] == "running" and record["client"] == "pi"
+                     and prior["nativeCheckpoint"] == data["nativeCheckpoint"])
+        require(position["bytes"] > prior["bytes"] or unchanged, "offline transcript did not advance")
     item = dict(data, id=identifier(record, prior["id"] if prior else None, data))
     binding.save(transcript=[*history, item])
     return item
@@ -75,11 +80,11 @@ class Recorder:
         self.binding = binding
         self.gap = binding.record.get("transcriptGap", False)
 
-    def __call__(self, checkpoint, evidence, *, active, session_tokens=None):
+    def __call__(self, checkpoint, evidence, *, active, session_tokens=None, failure=None):
         if self.gap:
             return
         try:
-            capture(self.binding, checkpoint, evidence, active=active, session_tokens=session_tokens)
+            capture(self.binding, checkpoint, evidence, active=active, session_tokens=session_tokens, failure=failure)
         except (Problem, OSError, ValueError, KeyError, TypeError, AttributeError, IndexError, OverflowError):
             self.gap = True
             self.binding.save(transcriptGap=True)
@@ -150,7 +155,8 @@ def verified(client, trace, cwd, state, number):
                 and delivery["operation"] == bound["operation"], "unmatched offline transcript attempt")
         cut = selected_cut(record, number)
         if number is None:
-            require(cut["attempt"] == delivery["attempt"] and cut["phase"] == ("settled" if ready else "running"),
+            phases = ("settled",) if ready else ("running", *FAILED)
+            require(cut["attempt"] == delivery["attempt"] and cut["phase"] in phases,
                     "latest offline transcript is incomplete")
             if ready:
                 require(cut["nativeCheckpoint"] == digest(record["checkpoint"]), "changed transcript history")
@@ -190,6 +196,8 @@ def result_fields(client, trace, cwd, state, attempt):
         turn = measure["turn"]
         usd = turn["cost_usd"]
         return dict(usage=turn["usage"], turn_cost_usd=usd, total_cost_usd=usd,
+                    known_usage=turn["known_usage"], steps_without_usage=turn["steps_without_usage"],
+                    incomplete_steps=turn["incomplete_steps"],
                     reported_cost_usd=turn["reported_cost_usd"], reported_cost_source=turn["reported_cost_source"],
                     estimated_cost_usd=turn["estimated_cost_usd"], unpriced_calls=turn["unpriced_calls"],
                     usage_issues=turn["issues"])

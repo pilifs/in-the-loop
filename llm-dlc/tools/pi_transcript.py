@@ -58,12 +58,14 @@ def convert(entry, session, parent):
             elif part["type"] == "toolCall":
                 require(part["name"] == "bash", "unexpected Pi transcript tool")
                 blocks.append(tr.tool(session, "pi", part["id"], part["arguments"]["command"]))
-        if not blocks and not tr.error_text(message) and "usage" not in message:
+        if not blocks and not tr.error_text(message) and "usage" not in message and not message.get("stopReason"):
             return None
     else:
         require(role == "user", "unexpected Pi transcript role")
         blocks = tr.text(content)
     row = tr.row(session, "pi", entry["id"], role, content=blocks, **fields)
+    if role == "assistant" and message.get("stopReason") in ("error", "aborted", "length"):
+        row["message"]["stop_reason"] = message["stopReason"]
     if role == "assistant" or (role == "result" and "usage" in message):
         offline_usage.attach(row, "pi", message, "assistant" if role == "assistant" else "tool")
     if error := tr.error_text(message):

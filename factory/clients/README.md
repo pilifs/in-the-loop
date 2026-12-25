@@ -178,10 +178,14 @@ ignored. A change inside it prevents capture. A retry reuses verified
 segments. Reopening an older checkpoint preserves the most recent one.
 
 A refusal names its reason. While a worker is finishing a turn, the latest
-checkpoint can need reconciliation for a moment. Ask again. If a compaction
-failed, or a turn failed before its shell command started, the latest one is
-incomplete. Name an earlier checkpoint with `--cut`. A turn that failed later
-keeps the part up to its running command.
+checkpoint can need reconciliation for a moment. Ask again. On an error or
+cancellation, a verified terminal snapshot adds a `failed` or `cancelled`
+checkpoint. It keeps the observed work, including nonzero shell results,
+partial replies, diagnostics and usage. This leaves the binding pending.
+It cannot stand in for a successful result or authorize a second attempt.
+If the client disappears before a matching snapshot can be verified, the
+last running checkpoint is still partial. For a failed request with no new
+records, name an earlier checkpoint with `--cut`.
 
 ### Usage and cost
 
@@ -197,6 +201,9 @@ in output. An absent counter stays unknown. A completely empty set of zero
 counters can be the client's initial placeholder. Individual zero counters
 in an otherwise populated record are taken as recorded. A client can fill
 in a zero without saying whether its provider sent one.
+When a total is unknown, `known_usage` still shows the subtotal for each
+available counter. `incomplete_steps` counts records missing input, cache
+or output counts. `steps_without_usage` counts those with no counters at all.
 
 * OpenCode records a tool step before its counters settle. The result adds
   usage to that same call. A compaction has its own counters. When the server
