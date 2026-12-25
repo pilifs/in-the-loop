@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T09:18:20.560Z",
-  "ended": "2026-12-25T18:55:24.886Z",
-  "duration_seconds": 207424,
+  "ended": "2026-12-25T19:30:51.097Z",
+  "duration_seconds": 209551,
   "stats": {
-    "turns": 28,
-    "api_calls": 4721,
-    "tool_calls": 9954,
+    "turns": 29,
+    "api_calls": 4752,
+    "tool_calls": 10011,
     "tool_errors": 124,
     "compactions": 10,
     "peak_context_tokens": 550314,
     "usage": {
-      "input_tokens": 5543608,
-      "output_tokens": 1471204,
-      "cache_read_input_tokens": 1311720806,
+      "input_tokens": 5608984,
+      "output_tokens": 1487261,
+      "cache_read_input_tokens": 1317447771,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 4985,
-    "exec": 4486,
-    "apply_patch": 284,
+    "Bash": 5007,
+    "exec": 4517,
+    "apply_patch": 288,
     "sleep": 184,
     "send_message_to_user_async": 14,
     "request_user_input_async": 1
@@ -266,6 +266,8 @@
     "~/code/in-the-loop-u33-keeper/lib/tools/escapes.py",
     "~/code/in-the-loop-u33-keeper/lib/tools/replay.py",
     "~/code/in-the-loop-u33-keeper/llm-dlc/loops/itl-test-strategy-1-results.md",
+    "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/README.md",
+    "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/esc-9248288247824aef8feceefd20471776.json",
     "~/code/in-the-loop-u33-keeper/replays/setups/component.py",
     "~/code/in-the-loop-u33-keeper/verification/findings.md"
   ],
@@ -413,24 +415,24 @@
     {
       "index": 10,
       "started": "2026-12-25T18:39:35.079Z",
-      "ended": "2026-12-25T18:55:24.886Z",
-      "turns": 1,
-      "api_calls": 86,
+      "ended": "2026-12-25T19:30:51.097Z",
+      "turns": 2,
+      "api_calls": 117,
       "usage": {
-        "input_tokens": 134762,
-        "output_tokens": 26204,
-        "cache_read_input_tokens": 9243907,
+        "input_tokens": 200138,
+        "output_tokens": 42261,
+        "cache_read_input_tokens": 14970872,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 143782
+      "peak_context_tokens": 208949
     }
   ],
   "log": {
-    "sha256": "99994ee846e8a5033d3e37714f5016d7aeaa64158145ba108bccf229b592cc85",
-    "bytes": 46147630,
-    "lines": 38810,
+    "sha256": "eea279dc9c66b15b681ff2c1fdfb4261d7491b7753be0e642112575feb0fd7d0",
+    "bytes": 46696861,
+    "lines": 39063,
     "gzip_bytes": null,
-    "cutId": "a9619918d22716da1499623c117e408d00ba930dbce65a8e9814b4f411992e30",
+    "cutId": "c845bcd854fc8d33eb319b4439a711231f626bbce88c05d089caae6bbf44a65b",
     "generation": 1,
     "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e"
   },
@@ -1131,6 +1133,14 @@
       "summary": "Job results · 1 passed",
       "body": "Outputs applied for 0 of the 1 job(s); 1 declared or produced none. 20261225-185432-test-stream-and-floating-array-regressio-bfa26e7335b7: passed: 10 passed step(s) in 6m14s, peak 3.1 GiB (estimated 9m00s, 6.0 GiB); signals: cargo:tests×1 Collected by the shared verification keeper.",
       "log_sha256": "99994ee846e8a5033d3e37714f5016d7aeaa64158145ba108bccf229b592cc85"
+    },
+    {
+      "change_id": "mxqmyupmylzwlkksnmxrwnqtrtkrkprp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Find escaped defects by path and distinguish repeat sightings",
+      "body": "Keep a small tracked record for each independent fault. Move VF-150 into that log and preserve its named check. Read the same records by changed path, finding, exact selector or search, and group independent defects separately from additional sightings. Guard health stays unchecked in the new views. Quick run 9f94b361b5b04b2f9c3d062e870e6dac passed 1767 tests and 197 cases, including independent captures merged before VF numbering and replay maintenance. No slow tests ran.",
+      "log_sha256": "eea279dc9c66b15b681ff2c1fdfb4261d7491b7753be0e642112575feb0fd7d0"
     }
   ],
   "logs": {
@@ -1842,6 +1852,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "d0e54c5af530f0fdc0e05aeaa0dd75a2bfe797d085a180489954e60b82c52058",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
+    "eea279dc9c66b15b681ff2c1fdfb4261d7491b7753be0e642112575feb0fd7d0": {
+      "url": null,
+      "bytes": 46696861,
+      "lines": 39063,
+      "gzip_bytes": null,
+      "cutId": "c845bcd854fc8d33eb319b4439a711231f626bbce88c05d089caae6bbf44a65b",
       "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
       "generation": 1
     }

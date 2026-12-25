@@ -3,22 +3,32 @@ import json
 import time
 from pathlib import Path
 
-from ..areas import Said, load, tool
+from ..areas import ROOT, Said, load, tool
 from ..run import CHANGE, NO, START, WRONG, Answer, Refused, command
 
 RUNNER = "lib/tools/test_costs.py"
 
 
 @command("test escapes")
-def escapes(finding: "VF"):
-    """Show the defect, its exact tests and what still needs a real setup.
+def escapes(query: "PATH|ID|VF|TEST" = None, *, changed=False, from_: "REV" = None, patterns=False, search: "TEXT" = None):
+    """Find prior defects, guard selectors and gaps for a change.
 
-    Give VF-150 to replay the first pin and both controls. Historical results are recorded.
-    The current replay needs jsonschema. A missing check or a difference returns 1 here."""
-    if finding != "VF-150":
-        raise Refused(f"no escape record for {finding}. Give VF-150", WRONG)
-    lines, data = load("escapes").show_pin()
-    return Answer(lines, data, code=0 if data["status"] == "matched" else NO)
+    Give a repository path, record ID, VF or exact selector. --changed uses the current diff
+    or the series since --from REV. --search finds a symptom, path, invariant or lesson.
+    --patterns counts independent escapes and additional sightings. --full includes the records.
+    These views do not test the guards. Asking for VF-150 also replays its first pin and controls.
+    That check needs jsonschema and returns 1 if it differs or cannot run."""
+    if from_ and not changed or patterns and (changed or query or search) or search and (changed or query):
+        raise Refused("choose a lookup, --search, --changed [--from REV] or --patterns", WRONG)
+    try:
+        files = load("test_costs").changed_paths(ROOT, from_) if changed else None
+        lines, data = load("escapes").view(ROOT, query, files=files, grouped=patterns, search=search)
+    except (OSError, ValueError, SystemExit) as error:
+        raise Refused(str(error)) from None
+    if query and not changed and not data["records"] and query.startswith(("VF-", "esc-")):
+        raise Refused(f"no escape record for {query}", WRONG)
+    details = [json.dumps(r, indent=2, ensure_ascii=False) for r in data["records"]]
+    return Answer(lines, data, details=tuple(details), code=0 if data.get("status", "matched") == "matched" else NO)
 
 
 def account(text: str) -> dict:
