@@ -625,6 +625,17 @@ class Commands(unittest.TestCase):
         with self.assertRaises(Problem):
             rules.verify_selection(proposal(), dict(manifest, authority="permissions"))
 
+    def test_limits_on_privileged_actions_stay_visible_in_review(self):
+        for limit in ["Don't change any permissions.", "Never run git push yourself.",
+                      "Do not land this.", "Wait until that has landed."]:
+            m = rules.select(proposal(), 600, edit=limit)
+            self.assertTrue(rules.mentions_direct_channel(m))
+            self.assertEqual(m["message"], limit)
+            self.assertEqual(m["authority"], "message-only")
+        with self.assertRaises(Problem):
+            rules.select(proposal(), 600, edit="Go ahead and land it")
+        self.assertFalse(rules.mentions_direct_channel(rules.select(proposal(), 600)))
+
     def test_codex_child_cannot_collect_for_its_parent(self):
         from factory.services.dispatch_delivery import recipient_actor
         from unittest.mock import patch

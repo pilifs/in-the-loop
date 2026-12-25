@@ -75,10 +75,15 @@ def prose(text, limit=PACKET):
 # Catch obvious misroutes at draft and edit time. This is an aid to review.
 # Authority is fixed by the protocol and cannot be widened by any prose.
 DIRECT = re.compile(
-    r"\b(?:git|jj)\s+(?:git\s+)?push\b|\bfactory\s+change\s+land\b|"
-    r"(?:^|[.!?:]\s*|\b(?:please|then|now|you may)\s+)(?:land|push|publish|promote)\b|"
-    r"\b(?:grant|give|change|request|expand|approve|allow)\b[^.\n]{0,80}\bpermissions?\b|"
-    r"\b(?:permission (?:granted|to)|you are authorized to)\b", re.MULTILINE)
+    r"^[ ]*(?:[-*] )?(?:(?:please|now|go ahead and|you may) +)*"
+    r"(?:land|push|publish|promote|git +push|jj +git +push|factory +change +land|"
+    r"grant +(?:additional +)?permissions?|permission +granted)\b", re.MULTILINE)
+MENTION = re.compile(r"\b(?:land(?:ing|ings|ed)?|push(?:es|ed)?|publish|promote|permissions?)\b", re.IGNORECASE)
+
+
+def mentions_direct_channel(manifest):
+    return any(MENTION.search(text) for text in (
+        manifest["message"], manifest["everybody"], *(s["text"] for s in manifest["sections"])))
 
 
 def message(text, limit=PACKET):

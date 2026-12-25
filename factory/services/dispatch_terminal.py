@@ -8,7 +8,7 @@ import shutil
 import unicodedata
 
 from factory.base.problem import Problem
-from factory.rules.pair_dispatch import MESSAGE, canonical, identity, require
+from factory.rules.pair_dispatch import MESSAGE, canonical, identity, mentions_direct_channel, require
 from . import dispatch_signing
 from .dispatch_files import read_file
 
@@ -100,6 +100,8 @@ def review(dispatch, draft, sign, *, ask=input, show=print):
     manifest = dispatch.review(draft, expires, exclude=omit, edit=edit)
     payload = canonical(manifest)
     lines = preview(doc, manifest, dispatch.verifier.sender)
+    if mentions_direct_channel(manifest):
+        lines.append("Check the wording. Landing, push and permission decisions require the direct channel.")
     show("\n".join([*lines, lines[0]]))
     phrase = f"approve {len(manifest['recipients'])}"
     if ask(f"Type {phrase} to confirm, anything else cancels > ") != phrase:
