@@ -12,26 +12,26 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T17:28:28.448Z",
-  "ended": "2026-12-25T16:03:09.975Z",
-  "duration_seconds": 81282,
+  "ended": "2026-12-25T16:50:40.967Z",
+  "duration_seconds": 84133,
   "stats": {
-    "turns": 28,
-    "api_calls": 307,
-    "tool_calls": 399,
-    "tool_errors": 5,
+    "turns": 31,
+    "api_calls": 335,
+    "tool_calls": 434,
+    "tool_errors": 6,
     "compactions": 2,
     "peak_context_tokens": 479097,
     "usage": {
-      "input_tokens": 752,
-      "output_tokens": 280668,
-      "cache_read_input_tokens": 74300756,
-      "cache_creation_input_tokens": 1546669
+      "input_tokens": 820,
+      "output_tokens": 303989,
+      "cache_read_input_tokens": 84168827,
+      "cache_creation_input_tokens": 1625351
     }
   },
   "tools": {
-    "Bash": 368,
-    "CronCreate": 10,
-    "CronDelete": 10,
+    "Bash": 400,
+    "CronCreate": 12,
+    "CronDelete": 11,
     "ToolSearch": 4,
     "Monitor": 3,
     "PushNotification": 2,
@@ -73,24 +73,24 @@
     {
       "index": 2,
       "started": "2026-12-25T10:21:15.804Z",
-      "ended": "2026-12-25T16:03:09.975Z",
-      "turns": 3,
-      "api_calls": 82,
+      "ended": "2026-12-25T16:50:40.967Z",
+      "turns": 6,
+      "api_calls": 110,
       "usage": {
-        "input_tokens": 198,
-        "output_tokens": 74931,
-        "cache_read_input_tokens": 15710668,
-        "cache_creation_input_tokens": 377316
+        "input_tokens": 266,
+        "output_tokens": 98252,
+        "cache_read_input_tokens": 25578739,
+        "cache_creation_input_tokens": 455998
       },
-      "peak_context_tokens": 311494
+      "peak_context_tokens": 390176
     }
   ],
   "log": {
-    "sha256": "bcef16cbc3681de386c6ca5df18638c3a8dc241a99ab241214ccdf17748526ed",
-    "bytes": 3148629,
-    "lines": 3317,
+    "sha256": "ac9dd302d300a71510380b41320c5c0e4bb0ab961aee1a3a305e073bd51a8a30",
+    "bytes": 3432290,
+    "lines": 3603,
     "gzip_bytes": null,
-    "cutId": "2c6e3ff3c692bc9ea2f88128c4c374a9fcb184f6bf3c0e54984f881917839122",
+    "cutId": "1627a7792d9699b2df007591cdee36d3aeb0ac7f16c9000f7bff99a305226726",
     "generation": 1,
     "stream": "162a5bb2-d3f8-4ec1-9831-ccbab6716ce9"
   },
@@ -391,6 +391,14 @@
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started and the briefs it finished.",
       "log_sha256": "bcef16cbc3681de386c6ca5df18638c3a8dc241a99ab241214ccdf17748526ed"
+    },
+    {
+      "change_id": "wpltqqyvvznrnqtkrslsuurqnoznpury",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Load the source decision helpers only when they are used",
+      "body": "The job queue imports source_grants.py at start-up, and that file imported git_objects, immutable and run_common from llm-dlc/tools with it. A checkout without that folder, such as the small repository of the pipeline tests, could not start the queue at all. test_view.py and test_setup.py failed that way once the source decisions had landed. The three modules are now loaded when a person's decision first needs them. All 202 selected quick test files, among them these two and test_source_grants.py, and 192 replays passed on the integrated line. The slower tests have not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "ac9dd302d300a71510380b41320c5c0e4bb0ab961aee1a3a305e073bd51a8a30"
     }
   ],
   "logs": {
@@ -634,6 +642,15 @@
       "lines": 3317,
       "gzip_bytes": null,
       "cutId": "2c6e3ff3c692bc9ea2f88128c4c374a9fcb184f6bf3c0e54984f881917839122",
+      "stream": "162a5bb2-d3f8-4ec1-9831-ccbab6716ce9",
+      "generation": 1
+    },
+    "ac9dd302d300a71510380b41320c5c0e4bb0ab961aee1a3a305e073bd51a8a30": {
+      "url": null,
+      "bytes": 3432290,
+      "lines": 3603,
+      "gzip_bytes": null,
+      "cutId": "1627a7792d9699b2df007591cdee36d3aeb0ac7f16c9000f7bff99a305226726",
       "stream": "162a5bb2-d3f8-4ec1-9831-ccbab6716ce9",
       "generation": 1
     }

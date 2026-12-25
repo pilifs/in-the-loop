@@ -13,36 +13,36 @@
     "claude-opus-5-6"
   ],
   "started": "2026-11-17T12:37:43.318Z",
-  "ended": "2026-12-25T16:04:48.468Z",
-  "duration_seconds": 3295625,
+  "ended": "2026-12-25T16:46:28.042Z",
+  "duration_seconds": 3298125,
   "stats": {
-    "turns": 1184,
-    "api_calls": 14657,
-    "tool_calls": 13305,
+    "turns": 1189,
+    "api_calls": 14684,
+    "tool_calls": 13338,
     "tool_errors": 126,
-    "compactions": 64,
+    "compactions": 65,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 134967,
-      "output_tokens": 10664999,
-      "cache_read_input_tokens": 4617801545,
-      "cache_creation_input_tokens": 32528572
+      "input_tokens": 135033,
+      "output_tokens": 10683043,
+      "cache_read_input_tokens": 4626633504,
+      "cache_creation_input_tokens": 32640617
     }
   },
   "tools": {
-    "Bash": 12270,
+    "Bash": 12297,
     "SendMessage": 290,
     "Edit": 139,
     "Write": 129,
     "Read": 125,
-    "ToolSearch": 88,
-    "CronCreate": 40,
-    "CronDelete": 37,
+    "ToolSearch": 90,
+    "CronCreate": 41,
+    "CronDelete": 38,
     "AskUserQuestion": 35,
     "TaskStop": 27,
     "ListAgents": 23,
     "mcp__claude_ai_Claude_Docs__update": 23,
-    "CronList": 19,
+    "CronList": 21,
     "Agent": 18,
     "Monitor": 13,
     "Skill": 7,
@@ -1115,24 +1115,38 @@
     {
       "index": 64,
       "started": "2026-12-25T08:44:37.944Z",
-      "ended": "2026-12-25T16:04:48.468Z",
-      "turns": 5,
-      "api_calls": 217,
+      "ended": "2026-12-25T16:43:02.699Z",
+      "turns": 8,
+      "api_calls": 237,
       "usage": {
-        "input_tokens": 546,
-        "output_tokens": 101851,
-        "cache_read_input_tokens": 55366018,
-        "cache_creation_input_tokens": 376566
+        "input_tokens": 598,
+        "output_tokens": 114987,
+        "cache_read_input_tokens": 63670603,
+        "cache_creation_input_tokens": 412171
       },
-      "peak_context_tokens": 399182
+      "peak_context_tokens": 434793
+    },
+    {
+      "index": 65,
+      "started": "2026-12-25T16:44:36.573Z",
+      "ended": "2026-12-25T16:46:28.042Z",
+      "turns": 2,
+      "api_calls": 7,
+      "usage": {
+        "input_tokens": 14,
+        "output_tokens": 4908,
+        "cache_read_input_tokens": 527374,
+        "cache_creation_input_tokens": 76440
+      },
+      "peak_context_tokens": 97991
     }
   ],
   "log": {
-    "sha256": "d661b089983df29582edf7a57260f5c3776a5756ff976acf850c955a98e36fbf",
-    "bytes": 80338707,
-    "lines": 81021,
+    "sha256": "26aec654466ffc9dc6f6900332d7adb202bbb4c423ba863dafd407d2b0142c22",
+    "bytes": 80576970,
+    "lines": 81328,
     "gzip_bytes": null,
-    "cutId": "0d95f4d6a9f11a57ea3790a24db9da3383e5038c47ed74fb5b1b72d2bf67f238",
+    "cutId": "5107cb262451e1ff71851255ba1229f5f0cfefb88933b0b41659cb115aa93a3d",
     "generation": 1,
     "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962"
   },
@@ -48418,6 +48432,14 @@
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started and the briefs it finished.",
       "log_sha256": "d661b089983df29582edf7a57260f5c3776a5756ff976acf850c955a98e36fbf"
+    },
+    {
+      "change_id": "wpltqqyvvznrnqtkrslsuurqnoznpury",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Load the source decision helpers only when they are used",
+      "body": "The job queue imports source_grants.py at start-up, and that file imported git_objects, immutable and run_common from llm-dlc/tools with it. A checkout without that folder, such as the small repository of the pipeline tests, could not start the queue at all. test_view.py and test_setup.py failed that way once the source decisions had landed. The three modules are now loaded when a person's decision first needs them. All 202 selected quick test files, among them these two and test_source_grants.py, and 192 replays passed on the integrated line. The slower tests have not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "26aec654466ffc9dc6f6900332d7adb202bbb4c423ba863dafd407d2b0142c22"
     }
   ],
   "logs": {
@@ -61573,6 +61595,15 @@
       "lines": 81021,
       "gzip_bytes": null,
       "cutId": "0d95f4d6a9f11a57ea3790a24db9da3383e5038c47ed74fb5b1b72d2bf67f238",
+      "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962",
+      "generation": 1
+    },
+    "26aec654466ffc9dc6f6900332d7adb202bbb4c423ba863dafd407d2b0142c22": {
+      "url": null,
+      "bytes": 80576970,
+      "lines": 81328,
+      "gzip_bytes": null,
+      "cutId": "5107cb262451e1ff71851255ba1229f5f0cfefb88933b0b41659cb115aa93a3d",
       "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962",
       "generation": 1
     }

@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T16:35:05.231Z",
-  "ended": "2026-12-25T15:17:02.024Z",
-  "duration_seconds": 81717,
+  "ended": "2026-12-25T16:52:42.962Z",
+  "duration_seconds": 87458,
   "stats": {
-    "turns": 81,
-    "api_calls": 377,
-    "tool_calls": 809,
+    "turns": 88,
+    "api_calls": 418,
+    "tool_calls": 898,
     "tool_errors": 10,
-    "compactions": 5,
-    "peak_context_tokens": 556465,
+    "compactions": 6,
+    "peak_context_tokens": 565214,
     "usage": {
-      "input_tokens": 902,
-      "output_tokens": 621095,
-      "cache_read_input_tokens": 114340405,
-      "cache_creation_input_tokens": 3348872
+      "input_tokens": 998,
+      "output_tokens": 727208,
+      "cache_read_input_tokens": 127170998,
+      "cache_creation_input_tokens": 3805446
     }
   },
   "tools": {
-    "Bash": 801,
+    "Bash": 890,
     "TaskStop": 4,
     "ToolSearch": 3,
     "Write": 1
@@ -111,24 +111,38 @@
     {
       "index": 5,
       "started": "2026-12-25T12:19:38.963Z",
-      "ended": "2026-12-25T15:17:02.024Z",
-      "turns": 12,
-      "api_calls": 60,
+      "ended": "2026-12-25T16:18:18.325Z",
+      "turns": 14,
+      "api_calls": 68,
       "usage": {
-        "input_tokens": 146,
-        "output_tokens": 114234,
-        "cache_read_input_tokens": 16604399,
-        "cache_creation_input_tokens": 457702
+        "input_tokens": 166,
+        "output_tokens": 140405,
+        "cache_read_input_tokens": 20705782,
+        "cache_creation_input_tokens": 546193
       },
-      "peak_context_tokens": 476723
+      "peak_context_tokens": 565214
+    },
+    {
+      "index": 6,
+      "started": "2026-12-25T16:18:20.184Z",
+      "ended": "2026-12-25T16:52:42.962Z",
+      "turns": 5,
+      "api_calls": 33,
+      "usage": {
+        "input_tokens": 76,
+        "output_tokens": 79942,
+        "cache_read_input_tokens": 8729210,
+        "cache_creation_input_tokens": 368083
+      },
+      "peak_context_tokens": 391481
     }
   ],
   "log": {
-    "sha256": "b7f28198c9a1afd320c312b902aa1efdb30d9ac6f88e64939901170510b6deac",
-    "bytes": 7795602,
-    "lines": 6069,
+    "sha256": "2df068e061a1c8f2a216b8655d7bb2ed74d042be66cb9c200d26c64284cfb094",
+    "bytes": 8763692,
+    "lines": 6741,
     "gzip_bytes": null,
-    "cutId": "32fbd9a164dcb8df00e7b0820dcff7c458ea02e1e9b83df4c4d7f37856584f4b",
+    "cutId": "a61751c02d6981c9598e416c5fe42c9a2dfcda2b815d3fda35519e81ae167abe",
     "generation": 1,
     "stream": "958866b1-0186-43e6-b061-34473f3de2be"
   },
@@ -461,6 +475,14 @@
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started and the briefs it finished.",
       "log_sha256": "b7f28198c9a1afd320c312b902aa1efdb30d9ac6f88e64939901170510b6deac"
+    },
+    {
+      "change_id": "wpltqqyvvznrnqtkrslsuurqnoznpury",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Load the source decision helpers only when they are used",
+      "body": "The job queue imports source_grants.py at start-up, and that file imported git_objects, immutable and run_common from llm-dlc/tools with it. A checkout without that folder, such as the small repository of the pipeline tests, could not start the queue at all. test_view.py and test_setup.py failed that way once the source decisions had landed. The three modules are now loaded when a person's decision first needs them. All 202 selected quick test files, among them these two and test_source_grants.py, and 192 replays passed on the integrated line. The slower tests have not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "2df068e061a1c8f2a216b8655d7bb2ed74d042be66cb9c200d26c64284cfb094"
     }
   ],
   "logs": {
@@ -722,6 +744,15 @@
       "lines": 6069,
       "gzip_bytes": null,
       "cutId": "32fbd9a164dcb8df00e7b0820dcff7c458ea02e1e9b83df4c4d7f37856584f4b",
+      "stream": "958866b1-0186-43e6-b061-34473f3de2be",
+      "generation": 1
+    },
+    "2df068e061a1c8f2a216b8655d7bb2ed74d042be66cb9c200d26c64284cfb094": {
+      "url": null,
+      "bytes": 8763692,
+      "lines": 6741,
+      "gzip_bytes": null,
+      "cutId": "a61751c02d6981c9598e416c5fe42c9a2dfcda2b815d3fda35519e81ae167abe",
       "stream": "958866b1-0186-43e6-b061-34473f3de2be",
       "generation": 1
     }

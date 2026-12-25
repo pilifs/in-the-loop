@@ -13,27 +13,27 @@
     "claude-opus-5-6"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-25T16:08:25.411Z",
-  "duration_seconds": 3451259,
+  "ended": "2026-12-25T16:52:54.858Z",
+  "duration_seconds": 3453928,
   "stats": {
-    "turns": 4979,
-    "api_calls": 23709,
-    "tool_calls": 22121,
-    "tool_errors": 238,
+    "turns": 4990,
+    "api_calls": 23757,
+    "tool_calls": 22186,
+    "tool_errors": 239,
     "compactions": 73,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 57956,
-      "output_tokens": 11331391,
-      "cache_read_input_tokens": 7376519897,
-      "cache_creation_input_tokens": 45498277
+      "input_tokens": 58070,
+      "output_tokens": 11387605,
+      "cache_read_input_tokens": 7398880633,
+      "cache_creation_input_tokens": 45657730
     }
   },
   "tools": {
-    "Bash": 21260,
+    "Bash": 21323,
     "SendMessage": 343,
     "Edit": 120,
-    "TaskStop": 83,
+    "TaskStop": 85,
     "ToolSearch": 82,
     "Read": 73,
     "AskUserQuestion": 58,
@@ -1162,24 +1162,24 @@
     {
       "index": 73,
       "started": "2026-12-25T12:40:06.406Z",
-      "ended": "2026-12-25T16:08:25.411Z",
-      "turns": 17,
-      "api_calls": 116,
+      "ended": "2026-12-25T16:52:54.858Z",
+      "turns": 28,
+      "api_calls": 164,
       "usage": {
-        "input_tokens": 270,
-        "output_tokens": 127499,
-        "cache_read_input_tokens": 29172146,
-        "cache_creation_input_tokens": 364609
+        "input_tokens": 384,
+        "output_tokens": 183713,
+        "cache_read_input_tokens": 51532882,
+        "cache_creation_input_tokens": 524062
       },
-      "peak_context_tokens": 378410
+      "peak_context_tokens": 543282
     }
   ],
   "log": {
-    "sha256": "156450ad3d72ed3ff68405c808a6157be13a397d69c08639c2bfb2b033caa64a",
-    "bytes": 104625293,
-    "lines": 132432,
+    "sha256": "3283dc75a397fc017ca9f08fda5ee77feb03c6195361011efb9f779014ecad49",
+    "bytes": 105154122,
+    "lines": 132985,
     "gzip_bytes": null,
-    "cutId": "7964b6d876f165f9289f27611c452e85a89efd8183d15e1ddf05f93b8a9f9a38",
+    "cutId": "7ea00c14f5791aaf77d4452f50eaf15df8b10eac416c07e24f435dd5078e31e2",
     "generation": 1,
     "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f"
   },
@@ -59899,6 +59899,14 @@
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started and the briefs it finished.",
       "log_sha256": "156450ad3d72ed3ff68405c808a6157be13a397d69c08639c2bfb2b033caa64a"
+    },
+    {
+      "change_id": "wpltqqyvvznrnqtkrslsuurqnoznpury",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Load the source decision helpers only when they are used",
+      "body": "The job queue imports source_grants.py at start-up, and that file imported git_objects, immutable and run_common from llm-dlc/tools with it. A checkout without that folder, such as the small repository of the pipeline tests, could not start the queue at all. test_view.py and test_setup.py failed that way once the source decisions had landed. The three modules are now loaded when a person's decision first needs them. All 202 selected quick test files, among them these two and test_source_grants.py, and 192 replays passed on the integrated line. The slower tests have not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "3283dc75a397fc017ca9f08fda5ee77feb03c6195361011efb9f779014ecad49"
     }
   ],
   "logs": {
@@ -85066,6 +85074,15 @@
       "lines": 132432,
       "gzip_bytes": null,
       "cutId": "7964b6d876f165f9289f27611c452e85a89efd8183d15e1ddf05f93b8a9f9a38",
+      "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+      "generation": 1
+    },
+    "3283dc75a397fc017ca9f08fda5ee77feb03c6195361011efb9f779014ecad49": {
+      "url": null,
+      "bytes": 105154122,
+      "lines": 132985,
+      "gzip_bytes": null,
+      "cutId": "7ea00c14f5791aaf77d4452f50eaf15df8b10eac416c07e24f435dd5078e31e2",
       "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
       "generation": 1
     }

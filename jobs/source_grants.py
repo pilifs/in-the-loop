@@ -9,6 +9,7 @@ from __future__ import annotations
 import copy
 import datetime as dt
 import getpass
+import importlib
 import ipaddress
 import json
 import os
@@ -23,10 +24,22 @@ from urllib.parse import unquote, urlsplit
 from factory.base.places import watcher_root
 from factory.base.problem import Problem
 from factory.base.refs import LINE
-sys.path.append(str(Path(__file__).resolve().parents[1] / "llm-dlc/tools"))
-import git_objects
-import immutable
-import run_common
+
+
+class _Tool:
+    """A module of llm-dlc/tools, loaded when a person's decision first needs it: the runner also works in a checkout without them."""
+
+    def __init__(self, name):
+        self.name = name
+
+    def __getattr__(self, attribute):
+        folder = str(Path(__file__).resolve().parents[1] / "llm-dlc/tools")
+        if folder not in sys.path:
+            sys.path.append(folder)
+        return getattr(importlib.import_module(self.name), attribute)
+
+
+git_objects, immutable, run_common = map(_Tool, ("git_objects", "immutable", "run_common"))
 
 
 LOCAL = "itl-fetch-sources/v1"

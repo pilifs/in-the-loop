@@ -12,26 +12,26 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-09T22:57:09Z",
-  "ended": "2026-12-25T16:01:29Z",
-  "duration_seconds": 1357460,
+  "ended": "2026-12-25T16:50:28Z",
+  "duration_seconds": 1360399,
   "stats": {
     "turns": 72,
-    "api_calls": 3915,
-    "tool_calls": 10165,
+    "api_calls": 3931,
+    "tool_calls": 10247,
     "tool_errors": 198,
     "compactions": 53,
     "peak_context_tokens": 513739,
     "usage": {
-      "input_tokens": 44504204,
-      "output_tokens": 8365735,
-      "cache_read_input_tokens": 1066777928,
+      "input_tokens": 44679131,
+      "output_tokens": 8447582,
+      "cache_read_input_tokens": 1069526740,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 7227,
-    "Read": 1815,
-    "Edit": 895,
+    "Bash": 7303,
+    "Read": 1816,
+    "Edit": 900,
     "manage_task": 83,
     "update_steps": 74,
     "Write": 40,
@@ -985,24 +985,24 @@
     {
       "index": 53,
       "started": "2026-12-25T15:59:33Z",
-      "ended": "2026-12-25T16:01:29Z",
+      "ended": "2026-12-25T16:50:28Z",
       "turns": 0,
-      "api_calls": 4,
+      "api_calls": 20,
       "usage": {
-        "input_tokens": 103998,
-        "output_tokens": 11055,
-        "cache_read_input_tokens": 200582,
+        "input_tokens": 278925,
+        "output_tokens": 92902,
+        "cache_read_input_tokens": 2949394,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 103995
+      "peak_context_tokens": 266623
     }
   ],
   "log": {
-    "sha256": "b837263845ec73de63d8792e3740b67a665246f0145ee91e55360a587114a7f4",
-    "bytes": 74945056,
-    "lines": 15008,
+    "sha256": "59ee2e77aa752ab374160df2da4e6d004afb14a70c4a0656c6898a156512ebd0",
+    "bytes": 75429831,
+    "lines": 15111,
     "gzip_bytes": null,
-    "cutId": "a8cf11662daad46671ad1110115f43f9dde756f5c54dbe822afefbf317f0906e",
+    "cutId": "d90129bfa3288405a3d51054ee4c2f782c18f6f54b3b692caa783808caa4fa72",
     "generation": 1,
     "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176"
   },
@@ -5574,6 +5574,14 @@
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started and the briefs it finished.",
       "log_sha256": "b837263845ec73de63d8792e3740b67a665246f0145ee91e55360a587114a7f4"
+    },
+    {
+      "change_id": "wpltqqyvvznrnqtkrslsuurqnoznpury",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Load the source decision helpers only when they are used",
+      "body": "The job queue imports source_grants.py at start-up, and that file imported git_objects, immutable and run_common from llm-dlc/tools with it. A checkout without that folder, such as the small repository of the pipeline tests, could not start the queue at all. test_view.py and test_setup.py failed that way once the source decisions had landed. The three modules are now loaded when a person's decision first needs them. All 202 selected quick test files, among them these two and test_source_grants.py, and 192 replays passed on the integrated line. The slower tests have not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "59ee2e77aa752ab374160df2da4e6d004afb14a70c4a0656c6898a156512ebd0"
     }
   ],
   "logs": {
@@ -8181,6 +8189,15 @@
       "lines": 15008,
       "gzip_bytes": null,
       "cutId": "a8cf11662daad46671ad1110115f43f9dde756f5c54dbe822afefbf317f0906e",
+      "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176",
+      "generation": 1
+    },
+    "59ee2e77aa752ab374160df2da4e6d004afb14a70c4a0656c6898a156512ebd0": {
+      "url": null,
+      "bytes": 75429831,
+      "lines": 15111,
+      "gzip_bytes": null,
+      "cutId": "d90129bfa3288405a3d51054ee4c2f782c18f6f54b3b692caa783808caa4fa72",
       "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176",
       "generation": 1
     }

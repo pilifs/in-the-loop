@@ -12,28 +12,28 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T09:18:20.560Z",
-  "ended": "2026-12-25T14:45:03.362Z",
-  "duration_seconds": 192403,
+  "ended": "2026-12-25T16:44:33.430Z",
+  "duration_seconds": 199573,
   "stats": {
-    "turns": 22,
-    "api_calls": 4420,
-    "tool_calls": 9419,
-    "tool_errors": 119,
+    "turns": 24,
+    "api_calls": 4537,
+    "tool_calls": 9636,
+    "tool_errors": 122,
     "compactions": 9,
     "peak_context_tokens": 550314,
     "usage": {
-      "input_tokens": 5206471,
-      "output_tokens": 1376091,
-      "cache_read_input_tokens": 1261535874,
+      "input_tokens": 5341002,
+      "output_tokens": 1415652,
+      "cache_read_input_tokens": 1278827735,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 4757,
-    "exec": 4197,
-    "apply_patch": 271,
+    "Bash": 4854,
+    "exec": 4310,
+    "apply_patch": 276,
     "sleep": 184,
-    "send_message_to_user_async": 9,
+    "send_message_to_user_async": 11,
     "request_user_input_async": 1
   },
   "files_touched": [
@@ -252,7 +252,12 @@
     "~/code/in-the-loop-main8-steps-review/llm-dlc/specification.md",
     "~/code/in-the-loop-main8-steps-review/llm-dlc/tools/commit_writer.py",
     "~/code/in-the-loop-main8-steps-review/llm-dlc/tools/landing_record.py",
-    "~/code/in-the-loop-main8-steps-review/llm-dlc/tools/test_writer_recovery.py"
+    "~/code/in-the-loop-main8-steps-review/llm-dlc/tools/test_writer_recovery.py",
+    "~/code/in-the-loop-u33-keeper/factory/README.md",
+    "~/code/in-the-loop-u33-keeper/factory/briefs/queue_keeping.py",
+    "~/code/in-the-loop-u33-keeper/factory/services/dark_queue.py",
+    "~/code/in-the-loop-u33-keeper/factory/test_dark_jobs.py",
+    "~/code/in-the-loop-u33-keeper/factory/test_dark_queue.py"
   ],
   "context_windows": [
     {
@@ -384,24 +389,24 @@
     {
       "index": 9,
       "started": "2026-12-25T14:20:12.050Z",
-      "ended": "2026-12-25T14:45:03.362Z",
-      "turns": 1,
-      "api_calls": 45,
+      "ended": "2026-12-25T16:44:33.430Z",
+      "turns": 3,
+      "api_calls": 162,
       "usage": {
-        "input_tokens": 66085,
-        "output_tokens": 9430,
-        "cache_read_input_tokens": 2275267,
+        "input_tokens": 200616,
+        "output_tokens": 48991,
+        "cache_read_input_tokens": 19567128,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 70948
+      "peak_context_tokens": 204353
     }
   ],
   "log": {
-    "sha256": "dedd8652ea64ca203d3db3bdc6cbc7581715d09d17b273802f28bd4406ad10d8",
-    "bytes": 43094493,
-    "lines": 36282,
+    "sha256": "e558f1ca5362f2cc8dad55f61d971995283c79841cf339a32fdbe02317655952",
+    "bytes": 44432843,
+    "lines": 37292,
     "gzip_bytes": null,
-    "cutId": "452bd2403382619f08b9f788eda3d3eb820053494c4b15c0dcb3d6dd8d8e492e",
+    "cutId": "ed21b6332420edfc093786ade76af9a389cb025cd0ecf1fcea1f68c532b68295",
     "generation": 1,
     "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e"
   },
@@ -974,6 +979,14 @@
       "summary": "proof-01-checked · 6 passed",
       "body": "Outputs applied for 6 of the 6 job(s). 20261225-130102-proof-01-checked-a7-free-eae0fb73: passed: 2 passed step(s) in 8m14s, peak 103.6 MiB (estimated 11m00s, 4.0 GiB); 6 output file(s) changed Applied 6 output(s). 20261225-130102-proof-01-checked-random-calendar-0fd29f1a: passed: 1 passed step(s) in 12m46s, peak 1.1 GiB (estimated 20m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261225-130102-proof-01-checked-random-cut-pairs-391d6089: passed: 1 passed step(s) in 14m13s, peak 442.9 MiB (estimated 15m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261225-130102-proof-01-checked-random-edges-0726f58e: passed: 1 passed step(s) in 5m23s, peak 745.0 MiB (estimated 10m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261225-130102-proof-01-checked-random-library-f3e7712e: passed: 1 passed step(s) in 3m52s, peak 498.1 MiB (estimated 10m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261225-130102-proof-01-checked-random-zeros-6d4b91e7: passed: 1 passed step(s) in 29m28s, peak 577.3 MiB (estimated 25m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
       "log_sha256": "dedd8652ea64ca203d3db3bdc6cbc7581715d09d17b273802f28bd4406ad10d8"
+    },
+    {
+      "change_id": "wpltqqyvvznrnqtkrslsuurqnoznpury",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Load the source decision helpers only when they are used",
+      "body": "The job queue imports source_grants.py at start-up, and that file imported git_objects, immutable and run_common from llm-dlc/tools with it. A checkout without that folder, such as the small repository of the pipeline tests, could not start the queue at all. test_view.py and test_setup.py failed that way once the source decisions had landed. The three modules are now loaded when a person's decision first needs them. All 202 selected quick test files, among them these two and test_source_grants.py, and 192 replays passed on the integrated line. The slower tests have not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "e558f1ca5362f2cc8dad55f61d971995283c79841cf339a32fdbe02317655952"
     }
   ],
   "logs": {
@@ -1604,6 +1617,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "d0e54c5af530f0fdc0e05aeaa0dd75a2bfe797d085a180489954e60b82c52058",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
+    "e558f1ca5362f2cc8dad55f61d971995283c79841cf339a32fdbe02317655952": {
+      "url": null,
+      "bytes": 44432843,
+      "lines": 37292,
+      "gzip_bytes": null,
+      "cutId": "ed21b6332420edfc093786ade76af9a389cb025cd0ecf1fcea1f68c532b68295",
       "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
       "generation": 1
     }
