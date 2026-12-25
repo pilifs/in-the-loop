@@ -12,26 +12,26 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2026-12-25T18:48:21.744Z",
-  "duration_seconds": 211895,
+  "ended": "2026-12-25T19:29:48.161Z",
+  "duration_seconds": 214382,
   "stats": {
-    "turns": 71,
-    "api_calls": 1287,
-    "tool_calls": 1757,
+    "turns": 72,
+    "api_calls": 1302,
+    "tool_calls": 1780,
     "tool_errors": 28,
     "compactions": 12,
     "peak_context_tokens": 567004,
     "usage": {
-      "input_tokens": 2706,
-      "output_tokens": 1999025,
-      "cache_read_input_tokens": 415855311,
-      "cache_creation_input_tokens": 7069307
+      "input_tokens": 2740,
+      "output_tokens": 2019402,
+      "cache_read_input_tokens": 419651748,
+      "cache_creation_input_tokens": 7137209
     }
   },
   "tools": {
-    "Bash": 1720,
-    "TaskStop": 13,
-    "ToolSearch": 9,
+    "Bash": 1741,
+    "TaskStop": 14,
+    "ToolSearch": 10,
     "Skill": 4,
     "Write": 4,
     "ListAgents": 3,
@@ -217,24 +217,24 @@
     {
       "index": 12,
       "started": "2026-12-25T18:39:51.795Z",
-      "ended": "2026-12-25T18:48:21.744Z",
-      "turns": 4,
-      "api_calls": 26,
+      "ended": "2026-12-25T19:29:48.161Z",
+      "turns": 5,
+      "api_calls": 41,
       "usage": {
-        "input_tokens": 54,
-        "output_tokens": 38740,
-        "cache_read_input_tokens": 4019825,
-        "cache_creation_input_tokens": 190623
+        "input_tokens": 88,
+        "output_tokens": 59117,
+        "cache_read_input_tokens": 7816262,
+        "cache_creation_input_tokens": 258525
       },
-      "peak_context_tokens": 212174
+      "peak_context_tokens": 280078
     }
   ],
   "log": {
-    "sha256": "8c00c7751d3221c425b8f65927598628fdc2c0d3d987eca22c070fcb9bd72d50",
-    "bytes": 14994599,
-    "lines": 13866,
+    "sha256": "ba40dd6efd6e909593b6c0749cbaf95f77879cb6db7805ce2688a9bf9355853b",
+    "bytes": 15212365,
+    "lines": 14022,
     "gzip_bytes": null,
-    "cutId": "eddd82260997cb2a0bf133b918abf00f33717bb2c56e40f8b00ec8cf6424ada4",
+    "cutId": "fac45debcf74b59af8e9e1580ab016fcfa1df09fe60773dec8e060970fb0793f",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -1159,6 +1159,14 @@
       "summary": "Job results · 1 failed",
       "body": "Outputs applied for 0 of the 1 job(s); 1 declared or produced none. 20261225-184424-retest-stream-and-arithmetic-choices-aft-d64c88e231f9: failed: 8 passed, 1 failed step(s) in 7m44s, peak 3.0 GiB (estimated 8m00s, 6.0 GiB); not fulfilled: 1 test(s) failed and 0 ended in an error; signals: cargo:tests×1 Collected by the shared verification keeper.",
       "log_sha256": "8c00c7751d3221c425b8f65927598628fdc2c0d3d987eca22c070fcb9bd72d50"
+    },
+    {
+      "change_id": "nzvpyksqszzmksnxrnmvnvzrsrznsxqo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Show overdue stops and failed scratch copies in run show",
+      "body": "`python3 factory run show NAME` had the facts about a stop and about the copies of a run's scratch, but its text was the same with and without them. It now says that a stop was asked, whether the agent was told, whether its turn is over, and clearly when the stop is overdue. For the scratch it tells a failed copy, one that couldn't be compared with the last commit, and newer work apart. It says so when that work is from an earlier copy than the last one.\n\nOnly short labels and counts are shown. Reasons, folder names and paths stay in the data, which is unchanged like the exit code. A run without a stop, whose copy holds no newer work, reads as before.\n\nVerified with made-up rows and with a made-up run read through the real state, which has a private word in every reason. The new tests fail on the old code. 1,769 quick tests and 197 replays pass in run 00eccaa639c04570a54b5a41517870d8. The slower tests that the selection left out haven't been judged.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "ba40dd6efd6e909593b6c0749cbaf95f77879cb6db7805ce2688a9bf9355853b"
     }
   ],
   "logs": {
@@ -2077,6 +2085,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "aa23cbda4df11c303374ab9d877bfef131bcb46d654c1d6308c175074e8ac50c",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "ba40dd6efd6e909593b6c0749cbaf95f77879cb6db7805ce2688a9bf9355853b": {
+      "url": null,
+      "bytes": 15212365,
+      "lines": 14022,
+      "gzip_bytes": null,
+      "cutId": "fac45debcf74b59af8e9e1580ab016fcfa1df09fe60773dec8e060970fb0793f",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }

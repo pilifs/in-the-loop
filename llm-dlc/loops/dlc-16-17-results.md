@@ -59,4 +59,4 @@ review corrections after them. The quick tests that both reach pass (`python3 li
 replays, lint and guide links. The slower tests that this selection leaves out haven't run.
 
 Task 18, overdue stops and failed scratch copies in `run show`, isn't part of this revision. It waits for a change to the same file
-(`57794b576243`), which wasn't on the line yet.
+(`57794b576243`), which wasn't on the line yet. It followed in [the next round](dlc-14-18-20-results.md).

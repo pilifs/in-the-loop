@@ -1,5 +1,6 @@
 """What the first questions say, on data in the form the areas give."""
 import json
+import os
 import re
 import subprocess
 import sys
@@ -166,6 +167,61 @@ class Runs(unittest.TestCase):
         self.assertIn("ended 2 Jan 2020, not landed", runs.said(self.run_())[0])
         self.assertIn("landed as 0123456789ab", runs.said(self.run_(landed="0123456789abcdef"))[0])
         self.assertEqual(runs.said(self.run_(workspaceGone=True))[1:], ["  claude m  in w (gone), session s", "  cycle 2 ended"])
+
+    def more(self, **facts):
+        """The lines that these facts add to a run's text. Everything else stays."""
+        plain, text = runs.said(self.run_()), runs.said(self.run_(**facts))
+        self.assertEqual([line for line in text if line in plain], plain)
+        return [line.strip() for line in text if line not in plain]
+
+    def test_a_stop_says_if_its_agent_knows_and_if_it_is_overdue(self):
+        for agent, turn, late, said in (
+                ("is told after its next tool call", "under way", False, "stop, asked 2 Jan 2020: the agent is told after its next tool call, its turn is under way"),
+                (f"was told at {LONG}", "under way", True, "overdue stop, asked 2 Jan 2020: the agent was told 2 Jan 2020, its turn is under way"),
+                ("can't be told during its turn: SECRET takes no such text", "under way", True,
+                 "overdue stop, asked 2 Jan 2020: the agent can't be told during its turn, its turn is under way"),
+                (f"was told at {LONG}", "over", False, "stop, asked 2 Jan 2020: the agent was told 2 Jan 2020, its turn is over"),
+                ("was not told", "over", False, "stop, asked 2 Jan 2020: the agent was not told, its turn is over"),
+                ("has ended its turn", "over", False, "stop, asked 2 Jan 2020: the agent has ended its turn")):
+            self.assertEqual(self.more(stop={"asked": LONG, "agent": agent, "turn": turn, **({"late": True} if late else {})}), [said])
+
+    def test_a_scratch_copy_that_failed_was_not_compared_or_holds_newer_work_is_said(self):
+        row, compared = {"folder": "SECRET", "lines": 9, "files": 3, "changed": LONG}, {"when": "x", "files": 5, "since": "c" * 40}
+        newer = "copy has work newer than the last commit"
+        for kept, said in (
+                ({**compared, "newer": []}, []),
+                ({"failed": "SECRET", "newer": []}, ["scratch: the last copy failed"]),
+                ({"notCompared": "SECRET", "newer": []}, ["scratch: the last copy was not compared with the last commit"]),
+                # The last commit wasn't found, so the copy has no comparison and says no reason.
+                ({"when": "x", "files": 5, "newer": []}, ["scratch: the last copy was not compared with the last commit"]),
+                ({**compared, "newer": [row, row]}, [f"scratch: the last {newer} (6 file(s) in 2 folder(s))"]),
+                ({**compared, "newer": [row] * 20}, [f"scratch: the last {newer} (at least 60 file(s) in 20 folder(s))"]),
+                ({"failed": "SECRET", "newer": [row]}, [f"scratch: the last copy failed, an earlier {newer} (3 file(s) in 1 folder(s))"]),
+                ({"failed": "SECRET", "notCompared": "SECRET", "newer": [row]},
+                 [f"scratch: the last copy failed and was not compared with the last commit, an earlier {newer} (3 file(s) in 1 folder(s))"])):
+            self.assertEqual(self.more(scratch=kept), said)
+
+    def test_the_records_of_a_run_give_both_warnings_and_no_private_word(self):
+        single_run = runs.load("factory.briefs.single_run")
+        copied = {"type": "scratch-copy", "when": "SECRET", "copy": "a" * 40, "files": 9, "changed": 9, "leftOut": 0}
+        work = {"folder": "SECRET", "lines": 9, "files": 3, "changed": LONG}
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(single_run.scratch_newer, "last_commit", return_value=None):
+            run = single_run.Run(Path(tmp), "a")
+            record = {"name": "a", "session": "s", "folder": f"{tmp}/gone", "workspace": "w", "loop": {"pid": os.getpid(), "started": LONG}, "legs": [{"started": LONG}]}
+            run.dir.mkdir(parents=True)
+            (run.dir / "watch.json").write_text(json.dumps(record))
+            single_run.conductor.append_event(run.dir, type="cycle-start", cycle=1, takesStop=True)
+            plain = runs.said(single_run.state(run, jobs=False))
+            (run.dir / "watch.json").write_text(json.dumps({**record, "stopAsked": {"at": LONG, "leg": 1, "now": False, "reason": "SECRET"}}))
+            single_run.conductor.append_event(run.dir, **copied, since="c" * 40, newer=[work], newerFolders=1)
+            single_run.conductor.append_event(run.dir, type="scratch-copy", when="SECRET", failed="SECRET")
+            data = single_run.state(run, jobs=False)
+            text = runs.said(data)
+        self.assertIn("SECRET", json.dumps(data), "the data keeps its reasons")
+        self.assertNotIn("SECRET", " ".join(text))
+        self.assertEqual([line for line in text if line not in plain], [
+            "  overdue stop, asked 2 Jan 2020: the agent is not told, its turn is under way",
+            "  scratch: the last copy failed, an earlier copy has work newer than the last commit (3 file(s) in 1 folder(s))"])
 
     def test_the_runs_at_work_are_named_and_who_needs_a_person_comes_first(self):
         rows = [{"name": "a", "running": False, "needs": "sign in"}, {"name": "b", "running": True, "started": LONG, "workspace": "w"}]
