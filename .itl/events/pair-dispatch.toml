@@ -32,3 +32,15 @@ version = 1
 role = "decision"
 says = "The author withdrew the proposal or the person cancelled outstanding deliveries"
 facts = { draft = "event", reason = ["withdrawn", "cancelled"] }
+
+[DispatchGroup]
+version = 1
+role = "input"
+says = "A refresh or a separate message reserved one immutable group number"
+facts = { document = "digest", scope = "digest" }
+
+[DispatchChatApproval]
+version = 1
+role = "decision"
+says = "One numbered selection under the operator's session-limited message permission"
+facts = { draft = "event", manifest = "digest", proof = "digest", channel = ["terminal", "rehearsal"] }

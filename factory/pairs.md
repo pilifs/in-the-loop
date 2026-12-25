@@ -270,3 +270,77 @@ commands `dispatch stop` and `dispatch restart` pause and resume through the jou
 The independent off switch is removal of the protected `enabled` file. A fresh activation
 value prevents an old signature being used on a later activation. An in-flight client call
 can still finish. Stopping cannot recall text already collected.
+
+### Approve a numbered group
+
+An actions advisor in Claude submits a refresh with the installed `dispatch group FILE`.
+Use a private JSON file with a `windows` mapping from seat names to numeric window labels,
+a `messages` array of final packets, and optionally a `yours` array of personal steps.
+Here is the shape of a refresh. Replace the deadline before using it.
+
+```json
+{
+  "windows": {"Birch-W": 6, "Birch-R": 7},
+  "messages": [{
+    "seats": ["Birch-W", "Birch-R"],
+    "message": "Prepare a page for the album.",
+    "everybody": "Choose one leaf.",
+    "sections": [{"members": ["Birch-W", "Birch-R"], "text": "Describe its color."}],
+    "expires": "2026-12-26T18:00:00Z"
+  }],
+  "yours": ["Compact window 8."]
+}
+```
+
+A refresh replaces the advisor's older pending group messages. To add one message between
+refreshes, use `dispatch group FILE --single`. It has a separate number. The earlier list
+does not change. Put watcher requests, privileged operations and user-only commands under
+**Yours**. They get no approval number. The dispatcher also separates known direct commands.
+The advisor must check intent even when no keyword is recognized.
+
+Show the printed list unchanged. Window numbers are labels supplied by the advisor.
+The journal identifies the actual session. A closed editor round is eligible while the same
+session owns that last assignment. A different round or replacement invalidates pending delivery.
+The advisor can use `dispatch wait --group 12 --seconds 28800` for the Claude relay.
+
+In your terminal, use `/usr/local/lib/itl-pairs/dispatch show 12` for the frozen list.
+Use `/usr/local/lib/itl-pairs/dispatch approve 12-2`, `approve 12-1,3` or
+`approve 12-all` with the group number shown. One signature covers precisely the displayed
+selection. The last form includes only unapproved messages in that group. A repeat shows
+status. A competing edit or decision cannot silently change the selection under review.
+
+Name local Markdown or text pages inside the reports folder with ordinary paths without
+spaces. Resolve relative names from the input file's folder. The draft stores their bytes
+privately. Approval covers the paths, digests and each page's recipients. Readers get the
+frozen copy for their sections and a warning if the source changed or disappeared.
+Long pages come with the path and size of the verified copy. The list marks references
+outside the reports folder as uncopied.
+
+### Limit chat approval to the attended actions window
+
+The administrator switch and public pin are still required. First try the terminal line
+for a single seat. Before enabling chat, check whether the shared account is an acceptable
+trust boundary. An agent with the operator's privileges can imitate a hook. A passwordless
+administrator can also replace the installed files. Keep the individual terminal review for
+work that needs a password on each approval.
+
+Only the person at a terminal can run `/usr/local/lib/itl-pairs/dispatch open`. This shows
+the current `dispatch-18` Claude session, allowed seats, ordinary-message scope and expiry.
+Use `open --hours 2 --seats Birch-W Birch-R` for a narrower permission. The default is all
+eligible seats for 72 hours. No permission can last longer. The operator signs a dedicated
+temporary public key and these limits. The temporary signing file stays in the private
+dispatcher folder. Its separate signature namespace cannot approve as the operator.
+The reader checks the signed delegation, signed selection and current ownership.
+A terminal `dispatch close`, a global stop, another activation or a sender replacement
+blocks new chat approvals and pending chat offers. A notice already handed to a client
+remains readable through its message deadline while the global switch is on. Compaction in the same session leaves them intact.
+
+In the attended Claude actions session, use `/dispatch-show 12` to display the frozen
+group directly. Type `/dispatch-approve 12-2` or `/dispatch-approve 12-all` on its own
+line. The slash is required. Only a user-only Claude command expanding in an attended
+interactive client can request approval. Plain submitted prompts can also be timer
+messages. Their hook never issues a delivery. Both hooks invoke the installed
+`dispatch prompt` and record no prompt text. Configure a blocking failure and a time
+limit. If a turn was busy, wait for the queued command to expand. After any interruption,
+inspect the frozen list and status before continuing. A missing reply cannot establish
+whether the signed transaction completed. Use the terminal for a closed permission.

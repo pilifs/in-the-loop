@@ -75,6 +75,7 @@ class Ticket:
     caller: dict
     snapshot: dict
     state: str
+    checks: tuple = ()
 
     @property
     def delivery(self):
@@ -87,13 +88,21 @@ class Deliveries:
         self.work = dispatch.work
 
     def manifest(self, batch):
-        approval = pairing.event(self.work, identity(batch), "DispatchApproval")
+        row = self.work.show(identity(batch))
+        require(row and row["event"]["kind"] in ("DispatchApproval", "DispatchChatApproval"),
+                "unknown DispatchApproval record")
+        approval = row["event"]
         data = approval["data"]
         expected = "rehearsal" if self.d.verifier.rehearsal else "terminal"
         require(data["channel"] == expected and batch == key(["approval", data["draft"], data["manifest"]]),
                 "approval mismatch")
         payload, proof = (self.d.vault.read(data[k]) for k in ("manifest", "proof"))
-        manifest = self.d.verifier.verify(payload, proof)
+        if proof.startswith(b"{"):
+            from .dispatch_groups import verify
+            manifest = verify(self.d, payload, proof)
+        else:
+            manifest = self.d.verifier.verify(payload, proof)
+        require(("chat" in manifest) == (approval["kind"] == "DispatchChatApproval"), "wrong approval route")
         require(manifest["draft"] == data["draft"], "wrong draft")
         require(manifest["scope"] == self.d.scope, "message from another activation, ask for a new draft")
         verify_selection(self.d.proposal(data["draft"]), manifest)
@@ -121,7 +130,11 @@ class Deliveries:
         require(actor is None or actor == caller, "only the intended session may collect this message")
         require(self.work.value(slot(m["draft"])) == (batch, 2), "delivery cancelled or superseded")
         self.d.expiry(m["expires"])
-        return Ticket(batch, m, seat, caller, snapshot, command["state"])
+        checks = []
+        if "chat" in m and command["state"] in ("pending", "attempting"):
+            from .dispatch_permission import active
+            _, checks = active(self.d, m["chat"])
+        return Ticket(batch, m, seat, caller, snapshot, command["state"], tuple(checks))
 
     def stop(self, *, stopped=True):
         if not self.d.verifier.rehearsal:
@@ -135,7 +148,7 @@ class Deliveries:
         ident = ticket.delivery
         receipt = key(["receipt", ident, result])
         state = "completed" if result == "acknowledged" else result
-        changes = [*guards(ticket.snapshot), itl.check(name=slot(ticket.document["draft"]), generation=2),
+        changes = [*guards(ticket.snapshot), *ticket.checks, itl.check(name=slot(ticket.document["draft"]), generation=2),
                    itl.check(item="dispatch/" + ident, generation=1),
                    itl.check(command=ident, state=[ticket.state])]
         if result == "attempting":
@@ -148,6 +161,8 @@ class Deliveries:
         changes.extend([event(actor, "DispatchReceipt", receipt, dict(delivery=ident, result=result), ident),
                         itl.answer(ident, state, receipt, states=[ticket.state])])
         self.d.expiry(ticket.document["expires"])
+        if "chat" in ticket.document and ticket.checks:
+            require(self.d.clock() < ticket.document["chat"]["until"], "chat permission expired")
         # Pause affects claims but not plain writes. At the effect boundary pin the
         # same work head at which the pause state was checked.
         head = ticket.snapshot["head"] if result == "attempting" else None
@@ -218,14 +233,21 @@ class Deliveries:
             if t.state == "read":
                 self.transition(t, "acknowledged", actor)
             return "Acknowledged " + delivery
+        from .dispatch_pages import copies
+        pages = copies(self.d, t.document, t.seat["name"])
         if t.state not in ("read", "completed"):
             self.transition(t, "read", actor)
         doc = t.document
         note = " · edited by operator" if doc["edited"] else ""
+        approval = ""
+        if "chat" in doc:
+            from .dispatch_permission import utc
+            chat = doc["chat"]
+            approval = f"Approved in main:18's chat at {utc(chat['at'])} · permission until {utc(chat['until'])}\n"
         return "\n\n".join((f"From {self.d.verifier.sender} · via Pairs\n"
                             f"Drafted by {doc['author']}{note} · for {t.seat['name']} · Delivery {delivery}\n"
-                            "Message only. No landing, push, publication or permission grant.",
-                            *instructions(doc, t.seat["name"])))
+                            f"{approval}Message only. No landing, push, publication or permission grant.",
+                            *instructions(doc, t.seat["name"]), *pages))
 
     def inbox(self, actor, seconds=0):
         require(type(seconds) is int and 0 <= seconds <= 300, "wait from 0 to 300 seconds")
@@ -277,6 +299,13 @@ class Deliveries:
             availability = "paused"
         else:
             availability = "open"
+        permission_closed = False
+        if availability == "open" and "chat" in m:
+            from .dispatch_permission import active as active_permission
+            try:
+                active_permission(self.d, m["chat"])
+            except Problem:
+                permission_closed = True
         receipt_ids = [(row or {}).get("command", {}).get("answer") for row in rows]
         receipts = self.work.ask(*({"show": ref} for ref in receipt_ids if ref))["answers"] if any(receipt_ids) else []
         notes = {note["event"]["id"]: note for note in receipts if note}
@@ -293,7 +322,7 @@ class Deliveries:
                         or note["event"]["kind"] != "DispatchReceipt"
                         or note["event"]["data"] != dict(delivery=delivery, result=expected)))):
                 last = "unknown"
-            valid = availability
+            valid = "permission closed" if permission_closed and state in ("pending", "attempting") else availability
             if valid == "open":
                 try:
                     if state in ("read", "completed"):

@@ -1,0 +1,374 @@
+"""Immutable numbered groups and one atomic decision for a frozen subset."""
+from __future__ import annotations
+
+from pathlib import Path
+import re
+import uuid
+
+from engine.python import itl_work as itl
+from factory.base import pairing
+from factory.base.problem import Problem
+from factory.base.refs import key
+from factory.rules import pair_dispatch as rules
+from factory.rules.pair_dispatch import canonical, decode, require
+from .dispatch_files import read_file
+from .dispatch_pages import freeze_pages, locations, reference
+from .dispatch_terminal import quoted
+from .pair_dispatch import event, guards, roster, slot
+
+COUNTER = "dispatch/group-counter"
+MAX_MESSAGES = 32
+NUMBER = r"[1-9][0-9]{0,11}"
+SELECTOR = re.compile(rf"({NUMBER})-(all|{NUMBER}(?:,{NUMBER})*)")
+RESERVED = re.compile(
+    r"(?:^|[.!?;]\s+|\n)\s*(?:[-*]\s*)?(?:(?:please|run|now|then|you may|go ahead and)\s+)*[`]*"
+    r"(?:(?:python3\s+)?(?:factory\s+)?(?:change\s+land|dispatch\s+(?:approve|open|close|stop|restart))"
+    r"|(?:git|jj git)\s+push|push|land|promote|publish|grant\s+permissions?|permission granted"
+    r"|sudo|/compact|/orchestrate-run|/review-findings|dispatch-approve)\b", re.I)
+
+
+def group_id(number):
+    return key(["dispatch-group", number])
+
+
+def latest(author):
+    return "dispatch/refresh/" + rules.label(author)
+
+
+def parse(word):
+    match = SELECTOR.fullmatch(word)
+    require(match, "use GROUP-all, GROUP-N or GROUP-N,M")
+    number, value = match.groups()
+    selected = [] if value == "all" else [int(n) for n in value.split(",")]
+    require(len(selected) <= MAX_MESSAGES and len(set(selected)) == len(selected), "duplicate or excess numbers")
+    return int(number), selected
+
+
+def reserved(work, packet):
+    """Keep known person-only operations and watcher traffic out of every selection."""
+    names = rules.names(packet["seats"])
+    for name in names:
+        ref = work.value(pairing.active(name))[0]
+        if ref and pairing.event(work, ref, "PairAssigned")["data"]["role"] == "watcher":
+            return True
+    import unicodedata
+    for text, _ in locations(packet):
+        normal = unicodedata.normalize("NFKC", rules.prose(text)).strip().casefold()
+        if RESERVED.search(normal) or rules.DIRECT.search(normal):
+            return True
+    return False
+
+
+def submit(d, actor, file, *, single=False):
+    path = Path(file).absolute()
+    data = decode(read_file(path))
+    require(isinstance(data, dict) and {"messages", "windows"} <= data.keys() <= {"messages", "windows", "yours"},
+            "expected messages, windows and optionally yours")
+    packets, windows = data["messages"], data["windows"]
+    require(isinstance(windows, dict) and isinstance(packets, list) and 1 <= len(packets) <= MAX_MESSAGES)
+    require(not single or len(packets) == 1, "submit one message with --single")
+    require(isinstance(data.get("yours", []), list))
+    manual = [rules.prose(text) for text in data.get("yours", [])]
+    author = d.work.value(pairing.session(actor))[0]
+    require(author, "the sender must hold the actions seat")
+    roles, snapshot = roster(d.work, [author])
+    origin, _, who = roles[0]
+    require(origin["role"] == "actions" and actor == who and actor["client"] == "claude",
+            "only the assigned Claude actions advisor may submit a group")
+    if d.programs:
+        d.programs.check(d, author, actor)
+    previous, generation = d.work.value(COUNTER)
+    number = generation + 1
+    require((previous or 0) == generation, "group counter out of sequence")
+    changes = [*guards(snapshot), itl.put(COUNTER, number, generation)]
+    if not single:
+        changes.append(itl.put(latest(author), number, d.work.value(latest(author))[1]))
+    refs = []
+    for packet in packets:
+        if reserved(d.work, packet):
+            manual.append(", ".join(packet["seats"]) + " · " + "\n".join(text for text, _ in locations(packet)))
+            continue
+        raw = canonical(packet)
+        names = rules.packet(raw)["seats"]
+        d.expiry(rules.deadline(packet))
+        entries, state = roster(d.work, names)
+        changes.extend(guards(state))
+        for seat, _, caller in entries:
+            if d.programs:
+                d.programs.check(d, seat["name"], caller)
+        labels = {n: windows.get(n) for n in names}
+        require(all(type(w) is int and 0 <= w <= 99999 for w in labels.values()), "supply a window number for each seat")
+        ref = key(["draft", d.scope, uuid.uuid4().hex])
+        doc = rules.freeze(raw, scope=d.scope, occurrence=ref, author=author, seats=[t[0] for t in entries])
+        doc.update(origin=origin, group=dict(number=number, index=len(refs)+1, windows=labels,
+                                            pages=freeze_pages(d, packet, path.parent)))
+        facts = dict(scope=d.scope, author=origin["owner"], document=d.vault.save(canonical(doc)))
+        changes.extend([event(actor, "DispatchDraft", ref, facts), itl.put(slot(ref), "open", 0)])
+        refs.append(ref)
+    group = dict(number=number, refs=refs, origin=origin, scope=d.scope, single=single, yours=manual)
+    facts = dict(scope=d.scope, document=d.vault.save(canonical(group)))
+    changes.append(event(actor, "DispatchGroup", group_id(number), facts))
+    d.work.apply(*changes)
+    return number
+
+
+def frozen(d, number):
+    require(re.fullmatch(NUMBER, str(number)), "expected a group number")
+    entry = pairing.event(d.work, group_id(int(number)), "DispatchGroup")
+    data = entry["data"]
+    group = decode(d.vault.read(data["document"]))
+    require(data["scope"] == group["scope"] == d.scope and group["number"] == int(number)
+            and pairing.session(entry["actor"]) == "pairs/session/" + group["origin"]["owner"],
+            "wrong group or activation")
+    docs = []
+    for i, ref in enumerate(group["refs"], 1):
+        doc = d.proposal(ref)
+        require(doc["origin"] == group["origin"] and doc["group"]["number"] == int(number)
+                and doc["group"]["index"] == i, "wrong group member")
+        docs.append(doc)
+    return group, docs
+
+
+def group_guard(d, group):
+    name = latest(group["origin"]["name"])
+    replacement, generation = d.work.value(name)
+    require((replacement or 0) <= group["number"], f"group replaced by {replacement}, show the new group")
+    return itl.check(name=name, generation=generation)
+
+
+def label(doc):
+    return f"{doc['group']['number']}-{doc['group']['index']}"
+
+
+def describe(doc):
+    info, packet = doc["group"], doc["packet"]
+    people = [f"{s['name']} (window {info['windows'][s['name']]}, {s['client']})" for s in doc["recipients"]]
+    lines = [f"{label(doc)} · " + ", ".join(people), "Expires " + packet["expires"],
+             quoted(packet["message"]), quoted(packet["everybody"])]
+    for section in packet["sections"]:
+        lines.extend([", ".join(section["members"]), quoted(section["text"])])
+    for page in info["pages"]:
+        if page["digest"]:
+            lines.append(f"Frozen page · {page['path']} · SHA-256 {page['digest']}")
+        else:
+            lines.append(reference(page))
+    return lines
+
+
+def listing(d, number):
+    from .dispatch_approval import executable
+    group, docs = frozen(d, number)
+    lines = [f"Group {number} · window numbers supplied by {group['origin']['name']}"]
+    lines.append(f"Check directly · /dispatch-show {number} · {executable(d)} show {number}")
+    pending = []
+    for doc in docs:
+        lines.extend(describe(doc))
+        state = d.work.value(slot(doc["draft"]))[0]
+        if state == "open":
+            pending.append(label(doc))
+        else:
+            lines.append("Already approved" if state not in ("withdrawn", "cancelled") else state)
+    if group["yours"]:
+        lines.extend(["Yours · outside the numbered messages", *(quoted(t) for t in group["yours"])])
+    if pending:
+        try:
+            group_guard(d, group)
+        except Problem as exc:
+            lines.append(str(exc))
+        else:
+            for word in [f"{number}-all", *pending]:
+                lines.extend([f"/dispatch-approve {word}", f"{executable(d)} approve {word}"])
+    return lines
+
+
+def prepare(d, selector):
+    number, indices = parse(selector)
+    group, docs = frozen(d, number)
+    require(all(i <= len(docs) for i in indices), "no such message in this group")
+    selected, prior = [], []
+    for i, doc in enumerate(docs, 1):
+        if indices and i not in indices:
+            continue
+        state, version = d.work.value(slot(doc["draft"]))
+        if state == "open" and version == 1:
+            if not indices and rules.deadline(doc["packet"]) <= d.clock():
+                prior.append((label(doc), "expired"))
+            else:
+                selected.append(doc)
+        else:
+            prior.append((label(doc), state))
+    if not selected:
+        return [], prior, None
+    group_guard(d, group)
+    messages = []
+    for doc in selected:
+        expires = rules.deadline(doc["packet"])
+        d.expiry(expires)
+        d.check_source(doc, doc["recipients"])
+        messages.append(rules.select(doc, expires))
+    envelope = dict(format=rules.FORMAT, scope=d.scope, authority=rules.SCOPE,
+                    selection=selector, group=key(group), messages=messages)
+    return selected, prior, canonical(envelope)
+
+
+def release(d, selector, payload, signature):
+    """Validate again after signing. Publish every command and its selector guard in one apply."""
+    from . import dispatch_permission as permission
+    envelope = permission.verify(d, payload, signature)
+    docs, _, rebuilt = prepare(d, selector)
+    actor, checks = None, []
+    if "chat" in envelope and rebuilt:
+        chat = envelope["chat"]
+        rebuilt = permission.bind(rebuilt, chat)
+        actor, checks = permission.active(d, chat)
+        checks.append(itl.put("dispatch/prompt/" + rules.identity(chat["prompt"]), key(envelope), 0))
+    require(payload == rebuilt, "approval changed, check the group again")
+    number, _ = parse(selector)
+    group, _ = frozen(d, number)
+    changes = [group_guard(d, group), *checks]
+    proof = d.vault.save(canonical(dict(envelope=d.vault.save(payload), signature=d.vault.save(signature))))
+    batches = []
+    for doc, manifest in zip(docs, envelope["messages"], strict=True):
+        snapshot = d.check_source(doc, manifest["recipients"])
+        batch, issuance = d.issuance(manifest, proof, chat_actor=actor)
+        changes.extend([*guards(snapshot), *issuance])
+        batches.append((label(doc), batch))
+    for manifest in envelope["messages"]:
+        d.expiry(manifest["expires"])
+    if actor:
+        require(d.clock() < envelope["chat"]["until"], permission.CLOSED)
+    result = d.work.apply(*changes, id=key(["dispatch-selection", key(envelope)]))
+    require(not result["repeated"], "already approved, check status")
+    return batches
+
+
+def verify(d, payload, proof):
+    """The per-message manifest must occur verbatim in the one signed selection."""
+    meta = decode(proof)
+    from . import dispatch_permission as permission
+    envelope = permission.verify(d, d.vault.read(meta["envelope"]), d.vault.read(meta["signature"]))
+    number, indices = parse(envelope["selection"])
+    group, docs = frozen(d, number)
+    manifest = decode(payload)
+    info = manifest["group"]
+    require(envelope["group"] == key(group) and envelope["scope"] == d.scope
+            and envelope["authority"] == rules.SCOPE and info["number"] == number
+            and 1 <= info["index"] <= len(docs) and (not indices or info["index"] in indices)
+            and docs[info["index"]-1]["draft"] == manifest["draft"]
+            and any(canonical(item) == payload for item in envelope["messages"]), "message outside approval")
+    return manifest
+
+
+def receipts(desk, batches, *, concise=False):
+    """A client acceptance and a relay handoff are different from a confirmed read."""
+    from collections import Counter
+    from .dispatch_delivery import Notice
+    lines, pastes = [], []
+    reasons = {
+        "stale": "session, assignment or workspace changed. Check the seat before a new draft",
+        "expired": "message expired",
+        "permission closed": "chat permission ended. Ask main:18 for a new draft for unsent seats",
+        "paused": "dispatch is paused",
+        "cancelled": "message was cancelled",
+        "unknown": "client result unknown. Check the receipt before any other action",
+        "waiting": "no notice yet. Check the client before continuing",
+    }
+    labels = {"awaiting Claude": "through main:18", "offered": "need a paste",
+              "accepted": "accepted by client", "read": "read", "acknowledged": "acknowledged"}
+    for number, batch in batches:
+        if batch in ("withdrawn", "cancelled", "expired"):
+            lines.append(f"{number} · {batch}")
+            continue
+        rows = desk.status(batch)
+        counts = Counter()
+        for row in rows:
+            if row["availability"] != "open":
+                outcome = row["availability"]
+            elif row["state"] == "waiting" and row["route"] == "relay":
+                outcome = "awaiting Claude"
+            else:
+                outcome = row["state"]
+            if outcome in labels:
+                counts[labels[outcome]] += 1
+            else:
+                lines.append(f"{number} · {row['name']} · {reasons.get(outcome, outcome)}")
+            if outcome == "offered":
+                window = desk.manifest(batch)["group"]["windows"][row["name"]]
+                pastes.extend([f"Paste once in window {window} for {row['name']}",
+                               Notice(row["name"], "paste", row["delivery"]).line])
+        if counts:
+            total = "1 window" if len(rows) == 1 else f"{len(rows)} windows"
+            lines.append(f"{number} · {total} · " + ", ".join(f"{n} {k}" for k, n in counts.items()))
+        if not concise:
+            lines.append("Batch " + batch)
+    return lines + pastes
+
+
+def recover(desk, prior, *, chat_only=False):
+    """Only attempt previously untouched offers, never an unknown client result."""
+    from .dispatch_routes import offer
+    for _, batch in prior:
+        if batch not in ("withdrawn", "cancelled", "expired"):
+            if chat_only and "chat" not in desk.manifest(batch):
+                continue
+            offer(desk, batch)
+
+
+def approve(desk, selector):
+    from . import dispatch_approval as terminal
+    from .dispatch_routes import offer
+    terminal.foreground()
+    d = desk.d
+    docs, prior, payload = prepare(d, selector)
+    if not docs:
+        recover(desk, prior)
+        terminal.display("\n".join(["Nothing new to approve.", *receipts(desk, prior)]))
+        return
+    require(d.programs is not None, "connected trial or protected installation required")
+    lines = ["Approve " + selector + " · " + d.verifier.sender]
+    for doc in docs:
+        lines.extend(describe(doc))
+    total = "1 message" if len(docs) == 1 else f"{len(docs)} messages"
+    lines.extend([f"{total} · messages only · no landing, push, publication or permissions",
+                  "Ctrl-C cancels. The key password approves the selection above."])
+    terminal.display("\n".join(lines))
+    require(prepare(d, selector)[2] == payload, "selection changed before signing")
+    signature = terminal.sign(d, payload)
+    terminal.foreground()
+    batches = release(d, selector, payload, signature)
+    warnings = []
+    for _, batch in batches:
+        warnings.extend(t for t in offer(desk, batch) if not t.startswith("Paste for "))
+    terminal.display("\n".join([*warnings, *receipts(desk, prior + batches)]))
+
+
+def wait_group(desk, actor, number, seconds):
+    from time import monotonic, sleep
+    from .dispatch_approval import executable
+    require(type(seconds) is int and 0 <= seconds <= 28800, "wait at most eight hours")
+    d = desk.d
+    group, docs = frozen(d, number)
+    require(pairing.session(actor) == "pairs/session/" + group["origin"]["owner"], "wrong advisor")
+    end = monotonic() + seconds
+    # Most approvals in a partial group need no further relay. Poll the cheap
+    # slots for new decisions and revisit old batches only once a minute.
+    checked = {}
+    while True:
+        pending, lines = False, []
+        for doc in docs:
+            ref = doc["draft"]
+            state, generation = d.work.value(slot(ref))
+            if state == "open" and rules.deadline(doc["packet"]) > d.clock():
+                pending = True
+            elif generation == 2 and state not in ("cancelled", "withdrawn", "superseded"):
+                if state in checked and monotonic() < checked[state]:
+                    continue
+                checked[state] = monotonic() + 60
+                if any(row["route"] == "relay" and row["state"] == "waiting" and row["availability"] == "open"
+                       for row in desk.status(state)):
+                    lines.append(f"{executable(d)} relay {state}")
+        if pending and not lines:
+            group_guard(d, group)
+        if lines or not pending or end <= monotonic():
+            return lines + (["Run the wait again for remaining decisions."] if pending else [])
+        sleep(min(2, max(0, end - monotonic())))

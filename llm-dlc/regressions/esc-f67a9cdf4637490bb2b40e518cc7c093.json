@@ -1,0 +1,37 @@
+{
+  "id": "esc-f67a9cdf4637490bb2b40e518cc7c093",
+  "date": "2026-12-25",
+  "classification": "escape",
+  "stage": "review",
+  "component": "Pairs numbered dispatch",
+  "paths": [
+    "factory/services/dispatch_prompt.py",
+    "factory/test_dispatch_groups.py"
+  ],
+  "originalRun": "unknown",
+  "detectingRun": "jet-6 Claude busy display",
+  "head": "d018adb49f56515fa39745f9eca2cfb661d76831",
+  "expected": "The attended display command waits for a busy turn and shows the frozen group without approving.",
+  "symptom": "The client retained a bare show prompt while busy and combined it with later input.",
+  "evidence": "llm-dlc/loops/pairs-dispatch-jet-6-results.md#display-while-busy",
+  "invariant": "Display is available during a turn and never issues a delivery.",
+  "cause": "Only approval had a queued slash command.",
+  "miss": "missing scenario",
+  "whyMissed": "The first exercise displayed while idle and approved while busy.",
+  "lesson": "Try both commands while busy.",
+  "guards": [
+    {
+      "selector": "factory/test_dispatch_groups.py::Review.test_queued_show",
+      "strategy": "unit",
+      "claim": "Expansion displays the exact list.",
+      "control": "It never calls approval."
+    }
+  ],
+  "next": "Retain the separate display branch when updating the command hook.",
+  "differential": {
+    "kind": "historical",
+    "failure": "The handler did not answer a display expansion.",
+    "fixed": "The handler displayed the list and never called approval.",
+    "evidence": "llm-dlc/loops/pairs-dispatch-jet-6-results.md#display-while-busy"
+  }
+}

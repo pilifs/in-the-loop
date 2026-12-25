@@ -1,0 +1,37 @@
+{
+  "id": "esc-17c5afdf58cf4825b0a9863e20ed1166",
+  "date": "2026-12-25",
+  "classification": "escape",
+  "stage": "review",
+  "component": "Pairs numbered dispatch",
+  "paths": [
+    "factory/services/dispatch_groups.py",
+    "factory/test_dispatch_groups.py"
+  ],
+  "originalRun": "unknown",
+  "detectingRun": "jet-6 groups review",
+  "head": "d018adb49f56515fa39745f9eca2cfb661d76831",
+  "expected": "An approval reports what is confirmed, what still needs a relay or paste, and what to do with a failed seat.",
+  "symptom": "A failed seat or a closed permission produced a state word without a reason or recovery step.",
+  "evidence": "llm-dlc/loops/pairs-dispatch-jet-6-results.md#review-of-the-first-handoff",
+  "invariant": "An approval reports what is confirmed, what still needs a relay or paste, and what to do with a failed seat.",
+  "cause": "The chat summary reused internal state codes.",
+  "miss": "missing scenario",
+  "whyMissed": "The first exercise checked successful deliveries and did not assert this behavior.",
+  "lesson": "Check the actual text for each action the person still has to take.",
+  "guards": [
+    {
+      "selector": "factory/test_dispatch_groups.py::Review.test_receipt_guidance",
+      "strategy": "unit",
+      "claim": "An approval reports what is confirmed, what still needs a relay or paste, and what to do with a failed seat.",
+      "control": "An acceptance remains distinct from a read."
+    }
+  ],
+  "next": "Retain the guard when changing the numbered dispatcher.",
+  "differential": {
+    "kind": "historical",
+    "failure": "The response omitted main:18 and the reason for the failure.",
+    "fixed": "The answer identifies the relay and explains stale and closed states.",
+    "evidence": "llm-dlc/loops/pairs-dispatch-jet-6-results.md#review-of-the-first-handoff"
+  }
+}
