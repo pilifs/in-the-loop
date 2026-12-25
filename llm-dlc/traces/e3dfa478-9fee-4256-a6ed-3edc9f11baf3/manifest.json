@@ -12,28 +12,28 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-24T18:43:07Z",
-  "ended": "2026-12-24T23:12:11Z",
-  "duration_seconds": 16144,
+  "ended": "2026-12-25T01:01:42Z",
+  "duration_seconds": 22715,
   "stats": {
-    "turns": 14,
-    "api_calls": 265,
-    "tool_calls": 564,
+    "turns": 15,
+    "api_calls": 286,
+    "tool_calls": 594,
     "tool_errors": 22,
     "compactions": 3,
     "peak_context_tokens": 509475,
     "usage": {
-      "input_tokens": 1997218,
-      "output_tokens": 385314,
-      "cache_read_input_tokens": 54964763,
+      "input_tokens": 2308982,
+      "output_tokens": 410731,
+      "cache_read_input_tokens": 60384035,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 231,
-    "Read": 230,
-    "Edit": 57,
+    "Read": 243,
+    "Bash": 241,
+    "Edit": 60,
+    "update_steps": 23,
     "manage_task": 19,
-    "update_steps": 19,
     "Write": 7,
     "schedule": 1
   },
@@ -51,6 +51,7 @@
     "~/code/in-the-loop-timing-tier/factory/services/dark_jobs.py",
     "~/code/in-the-loop-timing-tier/factory/services/dark_queue.py",
     "~/code/in-the-loop-timing-tier/factory/test_dark_jobs.py",
+    "~/code/in-the-loop-timing-tier/factory/test_dark_queue.py",
     "~/code/in-the-loop-timing-tier/jobs/pipeline.py",
     "~/code/in-the-loop-timing-tier/jobs/test_door.py",
     "~/code/in-the-loop-timing-tier/jobs/test_readiness.py",
@@ -132,24 +133,24 @@
     {
       "index": 3,
       "started": "2026-12-24T22:28:42Z",
-      "ended": "2026-12-24T23:12:11Z",
-      "turns": 1,
-      "api_calls": 71,
+      "ended": "2026-12-25T01:01:42Z",
+      "turns": 2,
+      "api_calls": 92,
       "usage": {
-        "input_tokens": 287952,
-        "output_tokens": 65259,
-        "cache_read_input_tokens": 8373702,
+        "input_tokens": 599716,
+        "output_tokens": 90676,
+        "cache_read_input_tokens": 13792974,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 232235
+      "peak_context_tokens": 298053
     }
   ],
   "log": {
-    "sha256": "2346120e7af79e6aaa90095754a36bf25bc0d3950dc949848ea21c942c35000f",
-    "bytes": 3999160,
-    "lines": 888,
+    "sha256": "e8b422c2fea33f248ba2a574a0367567539a859bf54381e2eb425fad0c9eaa52",
+    "bytes": 4169126,
+    "lines": 944,
     "gzip_bytes": null,
-    "cutId": "6b57ba50ccb779b72f6c14cb83aa281d9c822b0e2ba389e02dcd1192f0ae17ba",
+    "cutId": "89f1d122cd74d261af5876ecb84aef950e10a3a0dbe5f4e001ea3807c9eb0732",
     "generation": 1,
     "stream": "e3dfa478-9fee-4256-a6ed-3edc9f11baf3"
   },
@@ -274,6 +275,14 @@
       "summary": "Prepare the JARs of case U18 again (verification pending)",
       "body": "The first preparation of 2026-12-24 failed in our own setup code: it could not move a file that nothing vouches for to another drive. 9e97c2a61441 fixes that, and no longer asks for the path list that stopped it. The user asked for this second try.\n\n20261224-232058-resolve-ef4ed2115b09-u18-build-the-jars\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "2346120e7af79e6aaa90095754a36bf25bc0d3950dc949848ea21c942c35000f"
+    },
+    {
+      "change_id": "lynwwnnwttrqrusqmsuullnzxwmsyvny",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Reuse committed result indexes across identical revisions within one batch",
+      "body": "Stage 1 of bounded queue-input reuse (rule-versions.md): reuse only committed results (dark_jobs.results), bounded to one entry, keyed by the exact ordered revisions, and scoped to a single comparison or replay batch.\n\nWhat changed:\n- factory/services/dark_queue.py: add _CommittedResults (one-entry MappingProxyType-backed cache returning fresh dicts, keyed by tuple(revs), cleared before reading a miss, on missing commits, on any read error, and on batch exit). Pass a per-batch instance from decide() and recorded() into asked(). dark_jobs.read(), nearby()/ended() status merging, missing-commit checks (gone()), and all decisions remain uncached and computed afresh.\n- factory/test_dark_queue.py: add CommittedResultsReuse covering exact head ordering, 1-entry eviction, mutation isolation, empty-result caching, invalidation/recovery on failed results() and read() calls, fresh nearby/ended merging, gone() invalidation, batch isolation, and uncached dark_jobs.read()/due()/answer().\n- factory/README.md, lib/tests/costs.json: document the batch-scoped committed-results cache and update test cost inventory.\n\nLive counts:\n- Landing does NOT restart starts or keeper live counts under the current watched-file rule: dark_jobs.py and all modules in RULES['starts'] and RULES['keeper'] are untouched and FORM stays 4.\n\nMeasurement (pinned real 20-row interleaved batch: 17 keeper/act, 3 jobs/start; 16 hits / 4 misses = 80.0% hit rate; 3 interleaved before/after runs in fresh subprocesses; full details in ~/.cache/in-the-loop/reports/axe-passive-review-2026-12-24/stage1-results-reuse-benchmark.json):\n- Total batch wall time (median): 339.574s -> 161.048s (-52.6%, 2.11x faster)\n- dark_jobs.results() time (median): 222.270s (20 calls) -> 47.401s (4 calls) (-78.7%, 4.69x faster)\n- dark_jobs.read() time (median): 108.281s (20 calls) -> 104.419s (20 calls, uncached)\n- Peak memory (median): tracemalloc 143.12 MiB -> 143.21 MiB (+0.09 MiB); peak RSS 289.57 MiB -> 287.58 MiB\n- Decision and status parity: byte-for-byte identical across all 6 runs (SHA-256 b9b699d82912a289f3680c3c42a79c515e265305917185d5c522b192206c85e4)\n\nVerification (quick tests only; slow suites and mutation campaigns not run):\n- factory.test_dark_queue (CommittedResultsReuse, JobsAtWork, SavedRows), factory/test_dark_jobs.py, factory/test_borders.py: 25/25 OK\n- test_costs.py run --changed: 4/5 targets clean (40/40 tests; only verification/test_workflow_replay.py failed 1 case on sandbox bwrap namespace restriction)\n- replay.py run: 168/168 saved cases across 15 components agree\n- dark_box.nothing_late(), test_costs.py estimate + lint, doc_links.py --changed: all clean",
+      "log_sha256": "e8b422c2fea33f248ba2a574a0367567539a859bf54381e2eb425fad0c9eaa52"
     }
   ],
   "logs": {
@@ -364,6 +373,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "525477b6503a555f5e36f5f98873720e025be2c592cb495f89fa8ab4bef700d3",
+      "stream": "e3dfa478-9fee-4256-a6ed-3edc9f11baf3",
+      "generation": 1
+    },
+    "e8b422c2fea33f248ba2a574a0367567539a859bf54381e2eb425fad0c9eaa52": {
+      "url": null,
+      "bytes": 4169126,
+      "lines": 944,
+      "gzip_bytes": null,
+      "cutId": "89f1d122cd74d261af5876ecb84aef950e10a3a0dbe5f4e001ea3807c9eb0732",
       "stream": "e3dfa478-9fee-4256-a6ed-3edc9f11baf3",
       "generation": 1
     }

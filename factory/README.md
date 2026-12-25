@@ -222,7 +222,8 @@ somebody has to collect, for which jobs a runner is needed, and which builds nob
   (`runner-notices`) and never silently agrees.
 - **A look whose commits are gone** can't be decided any more. It's counted as explained, and the next one goes on.
 - **Looks are decided together,** at the latest ten minutes after the first of them, because reading the queue takes seconds. Until then
-  they're shown as waiting.
+  they're shown as waiting. Within one batch, committed result indexes are reused for consecutive looks with the exact same ordered
+  revisions (one entry, invalidated on any failed read); queue files, live machine state and decisions are always computed afresh.
 - **The keeper saves only looks that found something to do.** Each saved look includes all proposals for that view. If the keeper missed a
   task and proposed nothing, the comparison can detect the omission only if the task is still due at a later saved look.
 - **To see what a look rested on,** find its ID with `dark show jobs --json`. It's the SHA-256 of the row's line in `itl-decisions-YYYY-MM.jsonl`.
