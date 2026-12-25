@@ -11,7 +11,7 @@ import sys
 import tempfile
 from types import SimpleNamespace
 import unittest
-from unittest.mock import Mock, call, patch
+from unittest.mock import Mock, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from engine.python import itl_work as itl
@@ -119,12 +119,16 @@ class Policy(unittest.TestCase):
 
     def test_only_the_first_sync_of_a_round_reports_its_owner_as_working(self):
         room = pairs.Pairs.__new__(pairs.Pairs)
-        me = seats.Member("me", dict(round="one"), {})
-        for last, reports in (({}, 1), (dict(state="handoff"), 0)):
-            with (patch.object(room, "current", return_value=(me, [])), patch.object(room, "progress", return_value=last),
-                  patch.object(room, "status") as status):
+        room.actor = itl.agent("codex", "me")
+        self.enterContext(patch.object(room, "current", return_value=(seats.Member("me", dict(round="one"), {}), [])))
+        for last, answer, writes in (({}, None, 1), (dict(state="handoff"), None, 0), ({}, itl.Refused("newerEvent", "a report"), 1),
+                                     ({}, itl.Refused("generationMoved", "a new owner"), 1)):
+            room.work = Mock(**{"apply.side_effect": answer})
+            lost = answer and answer.reason != "newerEvent"
+            with (self.subTest(last=last, answer=answer), patch.object(room, "progress", return_value=last),
+                  self.assertRaises(itl.Refused) if lost else contextlib.nullcontext()):
                 room.begin()
-            self.assertEqual(status.mock_calls, [call("working", "one")] * reports)
+            self.assertEqual(room.work.apply.call_count, writes)
 
     def test_a_repeat_keeps_the_boundary_of_a_deferral(self):
         """`journal` holds a note for a checkpoint that its recipient deferred to "stop". A repeat confirms that or fails."""

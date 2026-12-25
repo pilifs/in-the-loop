@@ -164,9 +164,15 @@ class Pairs:
 
     def begin(self):
         """The first sync of a round shows the others that its owner is at work."""
-        me, _ = self.current()
+        me, guards = self.current()
         if not self.progress(me.id):
-            self.status("working", me.data["round"])
+            data = dict(member=me.id, state="working", phase=me.data["round"])
+            try:
+                self.work.apply(*guards, itl.check(keys={"kind": "PairHandoff", "member": me.id}, after=0),
+                                self.record("PairHandoff", key(["begun", me.id]), data, [me.id]))
+            except itl.Refused as error:
+                if error.reason != "newerEvent":  # Its own report came in between and says more.
+                    raise
 
     def status(self, state, phase, revision=None, base=None, report=None):
         me, guards = self.current()

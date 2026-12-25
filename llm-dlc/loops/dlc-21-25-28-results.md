@@ -49,6 +49,7 @@ and need a second reader that checks each answer by hand. The check for a change
 | The first `pairs sync` of a round | still `assigned` | `working`, with the round as its phase |
 | A note from one reviewer to the next in the same round | arrives at the stop | arrives at a checkpoint |
 
+- The automatic `working` never replaces a report of the owner's own, not even one that comes in during the sync.
 - `pairs updates` doesn't show a stop either, so nothing is built twice. A `pairs NAME --wait` now also ends when that partner stops.
 - Advisors, the log and the watcher still wait for a stop, also in the same team and round. The suggestion was to let everyone in, but an
   earlier test protects that boundary on purpose.
