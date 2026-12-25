@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2026-12-25T15:27:54.953Z",
-  "duration_seconds": 326892,
+  "ended": "2026-12-25T16:17:53.460Z",
+  "duration_seconds": 329890,
   "stats": {
-    "turns": 106,
-    "api_calls": 2780,
-    "tool_calls": 4490,
+    "turns": 107,
+    "api_calls": 2844,
+    "tool_calls": 4568,
     "tool_errors": 64,
-    "compactions": 39,
+    "compactions": 40,
     "peak_context_tokens": 566434,
     "usage": {
-      "input_tokens": 5746,
-      "output_tokens": 6478711,
-      "cache_read_input_tokens": 949530118,
-      "cache_creation_input_tokens": 20091457
+      "input_tokens": 5876,
+      "output_tokens": 6624721,
+      "cache_read_input_tokens": 969218347,
+      "cache_creation_input_tokens": 20478833
     }
   },
   "tools": {
-    "Bash": 4338,
+    "Bash": 4416,
     "Write": 37,
     "Read": 31,
     "ToolSearch": 22,
@@ -628,7 +628,7 @@
     {
       "index": 39,
       "started": "2026-12-25T14:44:48.952Z",
-      "ended": "2026-12-25T15:27:54.953Z",
+      "ended": "2026-12-25T15:28:05.457Z",
       "turns": 0,
       "api_calls": 101,
       "usage": {
@@ -638,14 +638,28 @@
         "cache_creation_input_tokens": 544803
       },
       "peak_context_tokens": 566354
+    },
+    {
+      "index": 40,
+      "started": "2026-12-25T15:28:06.631Z",
+      "ended": "2026-12-25T16:17:53.460Z",
+      "turns": 1,
+      "api_calls": 64,
+      "usage": {
+        "input_tokens": 130,
+        "output_tokens": 146010,
+        "cache_read_input_tokens": 19688229,
+        "cache_creation_input_tokens": 387376
+      },
+      "peak_context_tokens": 408927
     }
   ],
   "log": {
-    "sha256": "7b53fcbab9df11ddae6d3091700d9884303dce4c119dca6eb168484c7064e5e5",
-    "bytes": 41989967,
-    "lines": 34682,
+    "sha256": "80019d5098b1958a9a72582d0f9a59427400315d9f5f6a4326717cea9a1cb2e0",
+    "bytes": 42701515,
+    "lines": 35314,
     "gzip_bytes": null,
-    "cutId": "050b618e1302b18330dafdaa427048787f1dfc7c761389f96477e8d91798606f",
+    "cutId": "4449b5a40de9c6078042beb9d23952df58a913b915b54d49c8a1529e122c527f",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -2508,6 +2522,14 @@
       "summary": "Copy a run's scratch, so that work outlives the folder",
       "body": "What an agent has only in its scratch was lost with the folder. In one run about 3,800 changed lines of a checker lay only in two scratch copies, eight hours after the last commit.\n\nThe loop now copies the run's scratch at each compaction and at the end of each turn, and `single_run.py stop NAME --now` does so before it interrupts. A copy runs beside the run, two never overlap, and the run waits a minute for one at most. A failed or slow copy is said in the log and in `status`. `single_run.py scratch NAME` lists the copies and restores one into an empty folder.\n\nEach run has a Git store of its own in a private folder that the proof storage hands out. The storage is the register: it names the owner and holds the folder until somebody has reviewed it. A copy can contain details of a possible security problem, so the store has no remote, and logs, events and answers give counts and never a file's name. Build folders, compiled code, programs, repositories and files over 20 MB are left out and listed in the copy.\n\n`CLAUDE.md` now says to keep scratch in the `TMPDIR` that the agent was given. The run's own guidance could not say it, because runs with the user's verbatim instructions don't get any, and both agents had chosen a folder of their own.\n\nVerified with the quick tests and replays, 23 deliberate faults, and the real loop with a stand-in client: after `stop --now` a file that was only in the scratch came back although the folder had been deleted. On the scratch of two real runs (35,378 and 70,973 files) a first copy took 14 and 24 seconds, the next under a second, and the restored folders were identical.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "7b53fcbab9df11ddae6d3091700d9884303dce4c119dca6eb168484c7064e5e5"
+    },
+    {
+      "change_id": "zstzlxmqnuurpnnysrqxlklproopyoss",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep a run's scratch copy honest when it fails",
+      "body": "Four cases found by sp-r in the review. A file that could no longer be read when it was copied a second time came back in its older version, as if it were current. It is now left out and listed. A copy that went on in the background held the caller's output open, so whoever read that output waited until the copy was over. It writes into a log of its own now.\n\nA copy whose process was killed left no trace, and an event log that can't be written stopped `single_run.py stop NAME --now` before it had interrupted the run. Both are now said, and neither the interrupt nor the question at a compaction depends on the copy any more.\n\nAn answer counts only for the question that was read. The next leg numbers its questions from 1 again, so an answer that was held up across a restart could have stopped the new leg.\n\nThe client's own compile cache is left out of the copies.\n\nVerified with the quick tests and replays, 28 deliberate faults and sp-r's own reproductions. One quick test fails on the line without this change as well (test_capture_store.py, test_metric_deliveries_cover_the_union_then_skip_late_requests).\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "80019d5098b1958a9a72582d0f9a59427400315d9f5f6a4326717cea9a1cb2e0"
     }
   ],
   "logs": {
@@ -3831,6 +3853,15 @@
       "lines": 34682,
       "gzip_bytes": null,
       "cutId": "050b618e1302b18330dafdaa427048787f1dfc7c761389f96477e8d91798606f",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "80019d5098b1958a9a72582d0f9a59427400315d9f5f6a4326717cea9a1cb2e0": {
+      "url": null,
+      "bytes": 42701515,
+      "lines": 35314,
+      "gzip_bytes": null,
+      "cutId": "4449b5a40de9c6078042beb9d23952df58a913b915b54d49c8a1529e122c527f",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }

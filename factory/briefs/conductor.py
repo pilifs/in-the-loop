@@ -245,10 +245,11 @@ def record_decision(directory: Path, event: dict, verdict: str, reason: str, con
     return line["id"]
 
 
-def cmd_decide(directory: Path, n: int, verdict: str, reason: str, confidence: str = "high", first=None) -> int:
-    """Answer event N. FIRST is what goes with the answer. It runs only while the question is open and nobody else has
-    answered it, under the lock that every answer and the end of a question take."""
-    event = next((e for e in read_events(directory) if e.get("n") == n), None)
+def cmd_decide(directory: Path, n: int, verdict: str, reason: str, confidence: str = "high", asked=None, first=None) -> int:
+    """Answer event N. ASKED is the question that was read: the answer then counts only while that very one is open, as the
+    next leg numbers its events from 1 again. FIRST is what goes with the answer, under the lock that every answer and the
+    end of a question take."""
+    event = asked or next((e for e in read_events(directory) if e.get("n") == n), None)
     if event is None or not event.get("needsVerdict"):
         print(f"event {n} asks for no verdict", file=sys.stderr)
         return 2
@@ -266,7 +267,7 @@ def cmd_decide(directory: Path, n: int, verdict: str, reason: str, confidence: s
         if (given := read_verdict(directory, n)) is not None:
             print(f"event {n} already has its verdict: {given['verdict']}", file=sys.stderr)
             return 2
-        if first and pending(directory) != event:
+        if asked and pending(directory) != asked:
             print(f"event {n} is no longer open, so nothing was sent to the run", file=sys.stderr)
             return 2
         late = event.get("deadline", 0) <= time.time()

@@ -97,7 +97,8 @@ class Watch:
     def _look(self, asking: bool, *compaction) -> None:
         """Beside the turn, whose display goes on meanwhile."""
         try:
-            scratch_copy.now(self.directory, "a compaction")
+            if line := scratch_copy.now(self.directory, "a compaction"):
+                self.say(line)
             if asking and not self.over.is_set():
                 self._ask(*compaction)
         except Exception as err:

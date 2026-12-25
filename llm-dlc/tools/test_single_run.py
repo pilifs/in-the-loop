@@ -357,7 +357,7 @@ class ControllerEnd(unittest.TestCase):
 
     def test_an_answer_that_comes_too_late_stops_nothing(self):
         answer = conductor.cmd_decide
-        for late in ("another answer", "the turn ended"):
+        for late in ("another answer", "the turn ended", "the next leg asks"):
             with self.subTest(late=late), tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stderr(io.StringIO()):
                 run = single_run.Run(Path(tmp), "fixture")
                 run.update(loop=dict(started=conductor.now(), pid=os.getpid()), legs=[{}])
@@ -366,8 +366,11 @@ class ControllerEnd(unittest.TestCase):
                 def meanwhile(*args):
                     if late == "another answer":
                         conductor.verdict_path(run.dir, n).write_text('{"verdict": "continue"}')
-                    else:
+                    elif late == "the turn ended":
                         conductor.append_event(run.dir, type="withdrawn", event=n)
+                    else:  # with a number that the leg before has used
+                        (run.dir / conductor.EVENTS).unlink()
+                        conductor.append_event(run.dir, type="compaction", needsVerdict=True, takesStop=True, deadline=time.time() + 90)
                     return answer(*args)
                 with mock.patch.object(conductor, "cmd_decide", meanwhile):
                     self.assertEqual(single_run.cmd_answer(run, "stop", "too late", "high"), 2)

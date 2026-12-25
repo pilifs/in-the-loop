@@ -27,6 +27,7 @@ class Scratch(unittest.TestCase):
         self.base = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
         self.enterContext(mock.patch.dict(os.environ, XDG_CACHE_HOME=str(self.base / "cache")))
         self.enterContext(mock.patch.object(storage, "check_folder"))  # a fixture can lie in /tmp
+        self.enterContext(mock.patch.object(scratch_copy, "SPARE", 0))
         self.run_ = run_record.Run(self.base / "checkout", "made-up")
         self.run_.dir.mkdir(parents=True)
         self.scratch = scratch_copy.folder_of(self.run_)
@@ -110,34 +111,49 @@ class Scratch(unittest.TestCase):
     def test_a_file_that_fails_while_it_is_read_costs_only_itself(self):
         self.store()
         self.write(good="1", shrinks="1")
+        scratch_copy.copy(self.run_, "one")
+        self.write(shrinks="2")
         (self.scratch / "shrinks").chmod(0)  # Git stops at either in the same way
         with mock.patch.object(scratch_copy, "look", lambda folder: (["good", "shrinks"], [])):
-            done = scratch_copy.copy(self.run_, "one")
+            done = scratch_copy.copy(self.run_, "two")
         self.assertEqual((done["files"], done["leftOut"]), (1, 1))
-        self.assertIn("changed while it was read", (Path(self.back()["leftOut"])).read_text())
+        back = self.back()
+        self.assertEqual(list(tree(Path(back["to"]))), ["good"], "and doesn't come back as it was in the copy before")
+        self.assertIn("changed while it was read", Path(back["leftOut"]).read_text())
 
     def test_a_copy_that_fails_or_takes_long_is_said_without_a_name_and_holds_nothing_up(self):
         (self.run_.root / "jobs").mkdir()
         (self.run_.root / "jobs/storage.py").touch()
-        secret = OSError(13, "Permission denied", "a-telling-name")
-        with contextlib.redirect_stdout(io.StringIO()) as said:
-            with mock.patch.object(subprocess, "Popen") as start:
-                start.return_value.wait.side_effect = subprocess.TimeoutExpired("x", 60)
-                scratch_copy.now(self.run_.dir, "a compaction")
-                start.return_value.wait.assert_called_once_with(60)
-                start.side_effect = secret
-                scratch_copy.now(self.run_.dir, "a compaction")
-            with mock.patch.object(scratch_copy, "copy", side_effect=secret), mock.patch.object(scratch_copy.signal, "alarm") as alarm, \
-                    mock.patch.object(scratch_copy.signal, "signal"), mock.patch.object(os, "nice"):
-                self.assertEqual(scratch_copy.work(self.run_.dir, "the end of cycle 1"), 1)
-            alarm.assert_called_once_with(900)
-        why = [e["failed"] for e in conductor.read_events(self.run_.dir)]
-        self.assertEqual(why, ["it takes over 60 s and goes on in the background", "PermissionError: Permission denied"] + ["PermissionError: Permission denied"])
-        self.assertNotIn("a-telling-name", said.getvalue())
+        secret, says = OSError(13, "Permission denied", "a-telling-name"), []
+        with mock.patch.object(subprocess, "Popen") as start:
+            start.return_value.wait.side_effect = subprocess.TimeoutExpired("x", 60)
+            says.append(scratch_copy.now(self.run_.dir, "a compaction"))
+            start.return_value.wait.assert_called_once_with(60)
+            self.assertTrue(start.call_args.kwargs["stdout"] and start.call_args.kwargs["stderr"], "it holds no output of the caller's open")
+            start.side_effect = secret
+            says.append(scratch_copy.now(self.run_.dir, "a compaction"))
+            start.side_effect, start.return_value.wait.return_value = None, -9
+            start.return_value.wait.side_effect = lambda limit: conductor.append_event(self.run_.dir, type="scratch-copy", when="another") and -9
+            says.append(scratch_copy.now(self.run_.dir, "a compaction"))
+            self.assertEqual(says[-1], scratch_copy.told(scratch_copy.last(self.run_.dir)), "`status` has it too")
+            start.return_value.wait.side_effect = None
+            with mock.patch.object(conductor, "append_event", side_effect=secret):
+                self.assertEqual(scratch_copy.now(self.run_.dir, "before stop --now"), says[-1].replace("a compaction", "before stop --now"))
+            start.return_value.wait.return_value = 0
+            self.assertIsNone(scratch_copy.now(self.run_.dir, "a compaction"), "there was nothing to copy")
+        with mock.patch.object(scratch_copy, "copy", side_effect=secret), mock.patch.object(scratch_copy.signal, "alarm") as alarm, \
+                mock.patch.object(scratch_copy.signal, "signal"), mock.patch.object(os, "nice"):
+            self.assertEqual(scratch_copy.work(self.run_.dir, "the end of cycle 1"), 1)
+        alarm.assert_called_once_with(900)
+        says.append(scratch_copy.told(scratch_copy.last(self.run_.dir)))
+        denied = "PermissionError: Permission denied"
+        self.assertEqual(says, ["the scratch is not copied (a compaction): it takes over 60 s and goes on in the background",
+                                f"the scratch is not copied (a compaction): {denied}", "the scratch is not copied (a compaction): its process ended "
+                                "with status -9", f"the scratch is not copied (the end of cycle 1): {denied}"])
 
     def test_a_made_up_checkout_never_reaches_the_storage(self):
         with mock.patch.object(subprocess, "Popen", side_effect=AssertionError):
-            scratch_copy.now(self.run_.dir, "a compaction")
+            self.assertIsNone(scratch_copy.now(self.run_.dir, "a compaction"))
 
     def test_the_storage_registers_one_folder_for_a_run_and_a_released_one_is_replaced(self):
         os.environ.update(ITL_STORAGE_VOLUME=str(self.base / "volume"), ITL_STORAGE_JOURNAL=str(self.base / "journal"))
@@ -154,15 +170,14 @@ class Scratch(unittest.TestCase):
         self.assertIsNone(scratch_copy.copy(self.run_, "nothing there yet"))
         self.assertEqual(volume.plan(), [])
         self.write(one="1")
-        with mock.patch.object(scratch_copy, "SPARE", 0):
-            scratch_copy.copy(self.run_, "one"), scratch_copy.copy(self.run_, "two")
-            row, = volume.plan()
-            self.assertEqual((row["owner"], row["references"]), ("single-made-up", ["producer review"]), "held until somebody has looked")
-            self.assertEqual(scratch_copy.store_of(self.run_).path.stat().st_mode & 0o777, 0o700)
-            volume.record_review(row["id"], "made up")
-            volume.release(row["id"], row["generation"])
-            self.assertEqual(scratch_copy.copies(self.run_), [])
-            scratch_copy.copy(self.run_, "three")
+        scratch_copy.copy(self.run_, "one"), scratch_copy.copy(self.run_, "two")
+        row, = volume.plan()
+        self.assertEqual((row["owner"], row["references"]), ("single-made-up", ["producer review"]), "held until somebody has looked")
+        self.assertEqual(scratch_copy.store_of(self.run_).path.stat().st_mode & 0o777, 0o700)
+        volume.record_review(row["id"], "made up")
+        volume.release(row["id"], row["generation"])
+        self.assertEqual(scratch_copy.copies(self.run_), [])
+        scratch_copy.copy(self.run_, "three")
         self.assertEqual([row["when"] for row in scratch_copy.copies(self.run_)], ["three"])
         self.assertEqual(sorted(row["state"] for row in volume.plan()), ["live", "quarantined"], "a folder of its own, registered again")
         with mock.patch.object(scratch_copy, "SPARE", 10**18), self.assertRaisesRegex(scratch_copy.Problem, "30 GB"):

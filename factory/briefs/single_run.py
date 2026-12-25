@@ -1470,7 +1470,7 @@ def summary(s: dict) -> str:
     if stop := s.get("stop"):
         lines.append(f"- a stop was asked at {stop['asked']}. The agent {stop['agent']}")
     if (scratch := s.get("scratch") or {}).get("failed"):
-        lines.append(f"- its scratch was not copied at {scratch['time']} ({scratch['when']}): {scratch['failed']}")
+        lines.append(f"- {scratch_copy.told(scratch)}")
     commits = s["commits"]
     lines.append(f"- commits this run: {len(commits)}" + (f", the last: {commits[-1]}" if commits else ""))
     if (turns := s.get("turnCosts")) and turns["turns"] == turns["unknownTurns"]:
@@ -1645,7 +1645,7 @@ def cmd_answer(run: Run, verdict: str, reason: str, confidence: str) -> int:
     first = None
     if verdict == "stop" and event.get("takesStop"):  # during a turn: its agent is told, and the run counts as stopped
         first = functools.partial(queue_command, run, run.read(), "stop", stop={"now": False, "reason": reason}, locked=True)
-    status = conductor.cmd_decide(run.dir, event["n"], verdict, reason, confidence, first)
+    status = conductor.cmd_decide(run.dir, event["n"], verdict, reason, confidence, event, first)
     if first and status == 0:
         say_stopping(run)
     return status
@@ -1755,7 +1755,8 @@ def cmd_stop(run: Run, now: bool, reason: str | None = None) -> int:
             print(f"the run {run.name} is not under way")
         return 0
     if now:
-        scratch_copy.now(run.dir, "before stop --now")  # a minute at most
+        if line := scratch_copy.now(run.dir, "before stop --now"):  # a minute at most
+            print(line)
     # The dispatcher needs the fact that this leg was asked to stop even
     # when the loop has applied the command and ended with status zero.
     queue_command(run, data, None if now else "stop", stop={"now": bool(now), **({"reason": reason} if reason else {})})

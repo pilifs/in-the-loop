@@ -36,7 +36,7 @@ if (jobs := str(Path(__file__).resolve().parents[2] / "jobs")) not in sys.path:
 LIMIT, GIVE_UP = 60, 900  # seconds that a run waits for a copy, and that a copy may take
 LARGE, SPARE = 20 * 10**6, 30 * 10**9  # bytes of the largest file that is copied, and of what stays free on the volume
 COMPILED = {".a", ".class", ".dll", ".dylib", ".jar", ".o", ".pyc", ".rlib", ".rmeta", ".so"}
-APART = {".git": "repository", ".jj": "repository", "__pycache__": "compiled"}
+APART = {".git": "repository", ".jj": "repository", "__pycache__": "compiled", "node-compile-cache": "compiled"}  # the last is the client's own
 BUILD = {"CACHEDIR.TAG", ".fingerprint"}
 
 
@@ -113,8 +113,8 @@ class Store:
         self.path = path
         if not (path / "info/attributes").exists():
             subprocess.run(["git", "init", "--quiet", "--bare", "--template=", "--initial-branch=copies", path], env=self.env(), check=True)
-            for key, value in (("core.looseCompression", "1"), ("gc.autoDetach", "false"), ("pack.threads", "2"), ("pack.window", "0")):
-                self.git("config", key, value)
+            with (path / "config").open("a") as config:
+                config.write("[core]\n\tlooseCompression = 1\n[gc]\n\tautoDetach = false\n[pack]\n\tthreads = 2\n\twindow = 0\n")
             (path / "info").mkdir(exist_ok=True)
             (path / "info/attributes").write_text("* -text !eol -ident !filter !working-tree-encoding\n")
 
@@ -137,10 +137,11 @@ class Store:
     def add(self, folder: Path, keep: list[str], left: list[tuple[str, int, str]], when: str) -> dict:
         """One more copy of FOLDER, which holds the files KEEP and lists what is LEFT out."""
         (self.path / "index.lock").unlink(missing_ok=True)  # of a copy that was killed: only one runs at a time
-        now = {os.fsencode(path) for path in keep}
-        if gone := set(filter(None, self.git("ls-files", "-z").split(b"\0"))) - now:
-            self.git("update-index", "--force-remove", "-z", "--stdin", feed=lines(gone), work=folder)
+        now, held = {os.fsencode(path) for path in keep}, set(filter(None, self.git("ls-files", "-z").split(b"\0")))
         for _ in range(20):
+            if gone := held - now:
+                self.git("update-index", "--force-remove", "-z", "--stdin", feed=lines(gone), work=folder)
+                held -= gone
             try:
                 self.git("update-index", "--add", "--remove", "--replace", "-z", "--stdin", feed=lines(now), work=folder)
                 break
@@ -257,29 +258,55 @@ def copies(run) -> list[dict]:
     return [dict(zip(("copy", "at", "when"), row.split("\t"), strict=True)) for row in rows]
 
 
-# -- the loop's side
+# -- for the loop, the watcher and the queue
 
-def say(text: str) -> None:
-    print(time.strftime("[%F %T]"), text, flush=True)
+def last(directory: Path) -> dict:
+    """The run's last event of a copy, made or failed."""
+    return next((e for e in reversed(conductor.read_events(directory)) if e.get("type") == "scratch-copy"), {})
 
 
-def now(directory: Path, when: str) -> None:
-    """Copy the scratch of the run with this DIRECTORY, and wait a minute for it at most. It goes on by itself after that."""
+def told(event: dict) -> str:
+    """An event of a copy in a line for a log."""
+    if event.get("failed"):
+        return f"the scratch is not copied ({event['when']}): {event['failed']}"
+    return f"scratch copied ({event['when']}): {event['files']} files, {event['changed']} changed since the copy before, {event['leftOut']} left out"
+
+
+def now(directory: Path, when: str) -> str | None:
+    """Copy the scratch of the run with this DIRECTORY, and wait a minute for it at most. It goes on by itself after that.
+    The answer is a line for the caller's log, None if there was nothing to copy. This never raises: the caller goes on to
+    interrupt the run or to ask about it, whatever became of the copy."""
     directory = Path(directory).resolve()
     if len(directory.parents) < 3 or not has_storage(directory.parents[2]):
-        return
+        return None
     try:
-        subprocess.Popen([sys.executable, "-B", "-m", "factory.briefs.scratch_copy", "--work", str(directory), when],
-                         cwd=Path(__file__).resolve().parents[2], stdin=subprocess.DEVNULL, start_new_session=True).wait(LIMIT)
+        before = last(directory).get("n")
+        with (directory / "scratch-copy.log").open("a") as log:  # a copy that goes on would hold the caller's own output open
+            status = subprocess.Popen([sys.executable, "-B", "-m", "factory.briefs.scratch_copy", "--work", str(directory), when],
+                                      cwd=Path(__file__).resolve().parents[2], stdin=subprocess.DEVNULL, stdout=log, stderr=log,
+                                      start_new_session=True).wait(LIMIT)
+        event = last(directory)
+        if event.get("n") != before and event["when"] == when:  # and not that of another copy
+            return told(event)
+        if status == 0:
+            return None
+        why = f"its process ended with status {status}"  # killed, say, before it could tell
     except subprocess.TimeoutExpired:
-        failed(directory, when, f"it takes over {LIMIT} s and goes on in the background")
-    except OSError as e:
-        failed(directory, when, f"{type(e).__name__}: {e.strerror}")
+        why = f"it takes over {LIMIT} s and goes on in the background"
+    except Exception as e:
+        why = reason(e)
+    with contextlib.suppress(Exception):
+        failed(directory, when, why)
+    return told({"when": when, "failed": why})
 
 
 def failed(directory: Path, when: str, why: str) -> None:
     conductor.append_event(directory, type="scratch-copy", when=when, failed=why)
-    say(f"the copy of the scratch ({when}) is not done: {why}")
+
+
+def reason(error: BaseException) -> str:
+    """An ERROR in words that name no file. Only the text of a Problem is passed on."""
+    return str(error) if isinstance(error, Problem) else f"{type(error).__name__}: {getattr(error, 'strerror', None) or 'unexpected'}"
 
 
 def work(directory: Path, when: str) -> int:
@@ -294,12 +321,10 @@ def work(directory: Path, when: str) -> int:
         from factory.briefs import run_record
         done = copy(run_record.Run(directory.parents[2], directory.name.removeprefix("single-")), when)
     except (Exception, SystemExit) as e:
-        # An error can name a file. Only a Problem's text is passed on.
-        failed(directory, when, str(e) if isinstance(e, Problem) else f"{type(e).__name__}: {getattr(e, 'strerror', None) or 'unexpected'}")
+        failed(directory, when, reason(e))
         return 1
     if done:
         conductor.append_event(directory, type="scratch-copy", when=when, seconds=round(time.monotonic() - began, 1), **done)
-        say(f"scratch copied ({when}): {done['files']} files, {done['changed']} changed since the copy before, {done['leftOut']} left out")
     return 0
 
 
@@ -311,7 +336,8 @@ def main(argv: list[str] | None = None) -> int:
     args = p.parse_args(argv)
     if args.work:
         return work(args.directory, args.when)
-    now(args.directory, args.when)
+    if line := now(args.directory, args.when):
+        print(time.strftime("[%F %T]"), line, flush=True)
     return 0
 
 
