@@ -315,9 +315,12 @@ class Service:
                 if reason:
                     if (reason == "new-code" and self.auto and not once and sample is None
                             and not writer_upcoming.busy() and (not self.worker or self.worker.done())):
-                        if admitted not in self.attempted:
-                            self.attempted[admitted] = handover(auth, admitted, argv, os.environ, attempted=self.attempted)
-                        self.report["intervention"] = self.attempted[admitted]
+                        outcome = self.attempted.get(admitted)
+                        if outcome is None:
+                            outcome = handover(auth, admitted, argv, os.environ, attempted=self.attempted)
+                            if outcome != "writer-paused":  # No preflight until the writer resumes.
+                                self.attempted[admitted] = outcome
+                        self.report["intervention"] = outcome
                     reason = self.report.get("intervention", reason)
                     self.heartbeat(operation="paused", restart=reason)
                     if last_warning != reason:

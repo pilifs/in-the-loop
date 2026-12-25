@@ -34,7 +34,7 @@ At `60532d27d239`, a synthetic reader that returned an invented log and simultan
 
 ## Maintenance handover
 
-With a simulated preflight and process replacement, the sequence B, C, B attempted only B. The original process-wide limit rejected C before its checks ran. The opt-in mode now remembers attempts by admitted implementation digest across replacements. A failed preflight pauses that version. A new version still has to pass all checks. A repeated version cannot trigger a restart loop. A new manual service start begins a new history.
+With a simulated preflight and process replacement, the sequence B, C, B attempted only B. The original process-wide limit rejected C before its checks ran. The opt-in mode now remembers attempts by admitted implementation digest across replacements. During review, a paused writer consumed an attempt before preflight. That check now waits for the writer to resume. A failed preflight still pauses that version. A new version still has to pass all checks. A repeated version cannot trigger a restart loop. A new manual service start begins a new history.
 
 The [maintenance checks](../tools/test_writer_maintenance.py) use invented versions, a fake authority and a replacement function that starts nothing. The running service and its startup script are unchanged. To opt in at an authorized start, the operator adds `--handover` to `sync.py writer serve maintenance`.
 

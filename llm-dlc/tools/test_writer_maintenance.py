@@ -434,7 +434,13 @@ class Handovers(unittest.TestCase):
                     worker.run(None, ["serve", "maintenance", "--handover"], once=False, log=lambda line: None)
                 return worker.report
 
-        drive("start", ["broken", "broken", "second"])
+        # The first look at the second version sees a paused writer. It
+        # must still get one preflight when that same writer resumes.
+        active = authority.mode.return_value
+        authority.mode.side_effect = [active, dict(active, mode="paused"), active, active]
+        drive("start", ["broken", "broken", "second", "second"])
+        self.assertEqual(replacements, ["second"])
+        authority.mode.side_effect = None
         drive("second", ["broken", "third"])
         self.assertEqual(drive("third", ["second", "broken"])["restart"], "restart-limit")
         self.assertEqual(drive("unexpected", ["fourth"])["restart"], "handover-inputs-changed")
