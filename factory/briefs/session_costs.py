@@ -317,23 +317,42 @@ def missing(root: str | Path, session: str | None, client: str | None = None, *,
     return account(root, event, run_dir=run_dir, client=client, kind=kind, cycle=cycle, seen={"session": session, "client": client})
 
 
-def results_of(path: str | Path | None) -> list[dict]:
-    """Every result event of a turn's stream, in order (a turn's file can hold more than one)."""
+def turn_end(path: str | Path | None) -> tuple[list[dict], str | None]:
+    """What a finished turn's stream says of its end, read once: every result event in order (there can be more than one), and
+    the agent's last message of its own. Neither if the file can't be read to its end."""
+    results, closing = [], None
     try:
-        lines = Path(path or "").read_text().splitlines()
+        # As the loop reads it (feature-loop.sh, turn_failure): only a line break ends an event, since a text may hold U+2028,
+        # and a file that was cut off in the middle of a character costs its last event alone.
+        with open(path or "", encoding="utf-8", errors="replace", newline="\n") as stream:
+            for line in stream:
+                if '"result"' not in line and '"assistant"' not in line:
+                    continue
+                try:
+                    event = json.loads(line)
+                except ValueError:
+                    continue
+                kind = event.get("type") if isinstance(event, dict) else None
+                if kind == "result":
+                    results.append(event)
+                elif kind == "assistant":
+                    closing = own_words(event) or closing
     except OSError:
-        return []
-    found = []
-    for line in lines:
-        if '"result"' not in line:
-            continue
-        try:
-            event = json.loads(line)
-        except ValueError:
-            continue
-        if isinstance(event, dict) and event.get("type") == "result":
-            found.append(event)
-    return found
+        return [], None
+    return results, closing
+
+
+def own_words(event: dict) -> str | None:
+    """What the agent says in a message of its stream. What the client adds there about an error of its own is not the agent's."""
+    message = event.get("message")
+    content = message.get("content") if isinstance(message, dict) else None
+    texts = [b.get("text") for b in content if isinstance(b, dict) and b.get("type") == "text"] if isinstance(content, list) else []
+    return "\n".join(t for t in texts if isinstance(t, str) and t.strip() and not t.startswith("(the client reports:")).strip() or None
+
+
+def results_of(path: str | Path | None) -> list[dict]:
+    """Every result event of a turn's stream, in order."""
+    return turn_end(path)[0]
 
 
 def cents(usd: float) -> int:

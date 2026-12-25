@@ -88,6 +88,8 @@ class ARunsState(unittest.TestCase):
         log = self.root / "turn.jsonl"
         log.write_text('{"type":"tool_use"}\n{"type": "tool_use"} {"type":"text"}\n')
         self.assertEqual(run_common.turn(str(log))["toolCalls"], 2)
+        log.write_bytes(b'{"type":"tool_use"}\n{"type":"text", "text": "caf\xc3')  # so far, in the middle of a character
+        self.assertEqual(run_common.turn(str(log))["toolCalls"], 1)
 
     def test_the_queue_is_counted_by_job_and_an_answer_that_is_not_the_view_is_an_unknown_queue_not_an_empty_one(self):
         (self.root / "jobs").mkdir()

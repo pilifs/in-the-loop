@@ -148,6 +148,38 @@ class LoopEnvironment(unittest.TestCase):
         self.assertNotIn("flags", bounded)
         self.assertIn("when the stopping point is reached", bounded["hint"])
 
+    def test_an_assessment_reads_its_turn_once_and_books_it_only_if_it_was_read_to_the_end(self):
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.enterContext(mock.patch.object(single_run.run_common, "commits", return_value=[]))
+        for name, value in (("uncommitted", []), ("waiting_behind", []), ("queue_counts", {})):
+            self.enterContext(mock.patch.object(single_run, name, return_value=value))
+        run, turn, looks = single_run.Run(root, "fixture"), root / "a.turn", []
+        said = "One\u2028two."
+        turn.write_text("".join(json.dumps(e, ensure_ascii=False) + "\n" for e in (
+            {"type": "assistant", "message": {"content": [{"type": "text", "text": said}]}},
+            {"type": "result", "session_id": PARENT, "client": "codex", "total_cost_usd": 1.5, "result": "at capacity"})))
+        read = io.open
+
+        def looked(file, *args, **more):
+            stream = read(file, *args, **more)
+            looks.extend([file] if str(file) == str(turn) else [])
+            if not looks or not fails:
+                return stream
+            with stream:
+                return contextlib.nullcontext(itertools.chain([next(stream)], broken()))
+
+        def broken():
+            raise OSError("Input/output error")
+            yield
+        self.enterContext(mock.patch.dict(os.environ, AGENT_CLIENT_STATE=str(root / "state")))
+        self.enterContext(mock.patch("io.open", looked)), self.enterContext(mock.patch("builtins.open", looked))
+        run.update(folder=str(root), session="made-up", legs=[{}])
+        for fails, cost, report in ((True, None, ""), (False, 1.5, said), (False, 1.5, said)):  # the last time with a saved cost
+            looks.clear()
+            cycle = single_run.assessment(run, {"cycle": 1, "turn": str(turn), "clientError": "at capacity"})
+            self.assertEqual((cycle["cost"], cycle["report"], len(looks)), (cost, report, 1))
+            self.assertEqual((run.dir / "turns.jsonl").exists() or (root / "state").exists(), not fails)
+
     def test_open_messages_keep_ownership_and_ask_for_the_next_direction(self):
         queue = dict(phase="domain", kind="product", settings={"proofMode": "single-parent"})
         args = single_run.build_parser().parse_args(["start", "north", "--prompt", "Work."])

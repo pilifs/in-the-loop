@@ -1111,40 +1111,13 @@ def people_needed(root: Path) -> list[dict]:
 
 def last_result(path: str | None) -> dict | None:
     """The result event a turn's stream ends with."""
-    try:
-        lines = Path(path or "").read_text().splitlines()
-    except OSError:
-        return None
-    for line in reversed(lines):
-        try:
-            e = json.loads(line)
-        except ValueError:
-            continue
-        if isinstance(e, dict) and e.get("type") == "result":
-            return e
-    return None
+    return next(reversed(session_costs.results_of(path)), None)
 
 
 def closing_message(path: str | None) -> str | None:
     """The agent's last message of its own in a turn's stream: what a cycle reports when the result event holds the
     client's error and not the agent's words (a client error after a finished turn)."""
-    try:
-        lines = Path(path or "").read_text().splitlines()
-    except OSError:
-        return None
-    for line in reversed(lines):
-        try:
-            e = json.loads(line)
-        except ValueError:
-            continue
-        if not isinstance(e, dict) or e.get("type") != "assistant":
-            continue
-        content = (e.get("message") or {}).get("content")
-        texts = [b.get("text") or "" for b in content if isinstance(b, dict) and b.get("type") == "text"] if isinstance(content, list) else []
-        texts = [t for t in texts if t.strip() and not t.startswith("(the client reports:")]
-        if texts:
-            return "\n".join(texts).strip()
-    return None
+    return session_costs.turn_end(path)[1]
 
 
 STOPPING_POINT = re.compile(r"^(#{2,4})[ \t]+Stopping point[ \t]*$", re.I | re.M)
@@ -1255,7 +1228,7 @@ def current_cycle(run: Run) -> dict | None:
     return started[-1] if started else None
 
 
-def cycle_cost(run: Run, folder: Path, event: dict, client: str | None, fresh: bool) -> float | None:
+def cycle_cost(run: Run, folder: Path, event: dict, results: list[dict], client: str | None, fresh: bool) -> float | None:
     """What a cycle's turn cost by itself, whichever client carried it (session_costs.py): never the session's
     running total, which a continued Claude Code session's result gives, and never a later Codex turn's cost less an
     earlier one's. The loop's display has recorded the turn as its result arrived; the same events read here from
@@ -1263,7 +1236,7 @@ def cycle_cost(run: Run, folder: Path, event: dict, client: str | None, fresh: b
     unknown: a first turn of a resumed session with no earlier total on record, or a client that reported no cost."""
     rows = [session_costs.account(folder, e, run_dir=run.dir, fresh=fresh and i == 0, client=client, kind="cycle",
                                   cycle=event.get("cycle"))
-            for i, e in enumerate(session_costs.results_of(event.get("turn")))]
+            for i, e in enumerate(results)]
     if not rows or any(r.get("turnUsd") is None for r in rows):
         return None
     return sum(r["turnUsd"] for r in rows)
@@ -1292,13 +1265,14 @@ def assessment(run: Run, event: dict) -> dict:
     """What the watcher needs beside a `run` question: what the cycle did, by its own report and by the repository."""
     data = run.read()
     folder = Path(data["folder"])
-    result = last_result(event.get("turn")) or {}
+    results, closing = session_costs.turn_end(event.get("turn"))  # one look, over before anything is booked
+    result = results[-1] if results else {}
     report = (result.get("result") or "").strip()
     key = f"{len(data.get('legs') or [])}.{event.get('cycle')}"
     costs = dict(data.get("cycleCosts") or {})
     if key not in costs:
         fresh = key == "1.1" and session_costs.starts_session(data)
-        cost = cycle_cost(run, folder, event, data.get("client"), fresh)
+        cost = cycle_cost(run, folder, event, results, data.get("client"), fresh)
         if cost is not None:
             costs[key] = round(cost, 4)
             run.update(cycleCosts=costs)
@@ -1306,7 +1280,7 @@ def assessment(run: Run, event: dict) -> dict:
     left = uncommitted(folder)
     client_error = (event.get("clientError") or "").strip() or None
     if client_error:  # the result event holds the client's error: the agent's own closing message is the report
-        report = (closing_message(event.get("turn")) or report).strip()
+        report = closing or report
     queue = data.get("queue") or {}
     behind = waiting_behind(run.root, run.name)
     opened = open_domain(queue)

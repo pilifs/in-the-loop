@@ -338,7 +338,8 @@ def turn(path: str | None) -> dict:
     """How far the session's turn has come: tool calls so far, and when it last wrote anything."""
     try:
         file = Path(path)
-        calls = sum(line.count('"type":"tool_use"') + line.count('"type": "tool_use"') for line in file.open())
+        with file.open("rb") as stream:  # it can end in the middle of a character
+            calls = sum(line.count(b'"type":"tool_use"') + line.count(b'"type": "tool_use"') for line in stream)
         return {"toolCalls": calls, "lastOutput": file.stat().st_mtime}
     except (TypeError, OSError):
         return {"toolCalls": None, "lastOutput": None}

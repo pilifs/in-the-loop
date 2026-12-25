@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2026-12-25T19:45:37.082Z",
-  "duration_seconds": 342354,
+  "ended": "2026-12-25T19:50:04.080Z",
+  "duration_seconds": 342621,
   "stats": {
     "turns": 118,
-    "api_calls": 3097,
-    "tool_calls": 4929,
+    "api_calls": 3105,
+    "tool_calls": 4940,
     "tool_errors": 68,
     "compactions": 43,
     "peak_context_tokens": 566885,
     "usage": {
-      "input_tokens": 6398,
-      "output_tokens": 7135374,
-      "cache_read_input_tokens": 1049320757,
-      "cache_creation_input_tokens": 21774448
+      "input_tokens": 6416,
+      "output_tokens": 7156251,
+      "cache_read_input_tokens": 1052730531,
+      "cache_creation_input_tokens": 21809523
     }
   },
   "tools": {
-    "Bash": 4775,
+    "Bash": 4786,
     "Write": 37,
     "Read": 31,
     "ToolSearch": 23,
@@ -684,24 +684,24 @@
     {
       "index": 43,
       "started": "2026-12-25T19:21:48.534Z",
-      "ended": "2026-12-25T19:45:37.082Z",
+      "ended": "2026-12-25T19:50:04.080Z",
       "turns": 1,
-      "api_calls": 49,
+      "api_calls": 57,
       "usage": {
-        "input_tokens": 100,
-        "output_tokens": 121500,
-        "cache_read_input_tokens": 13520918,
-        "cache_creation_input_tokens": 388120
+        "input_tokens": 118,
+        "output_tokens": 142377,
+        "cache_read_input_tokens": 16930692,
+        "cache_creation_input_tokens": 423195
       },
-      "peak_context_tokens": 409671
+      "peak_context_tokens": 444746
     }
   ],
   "log": {
-    "sha256": "191125b50a6b1f974216994b97f2c154d73766fbeb2e894935cccba88f4797c1",
-    "bytes": 45749892,
-    "lines": 38047,
+    "sha256": "3531438580da5f0544c29107d2babee2867c372ea11994c00aafe5d7a2b708c5",
+    "bytes": 45841169,
+    "lines": 38133,
     "gzip_bytes": null,
-    "cutId": "83262baeb9be9a30460dbfc36c7888df1cf64903862a18879dd17d7449887d74",
+    "cutId": "7ea7a30332758691e9a7e60570a0fde2f3d9fb7a0094b7600a14a52478e84afe",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -2764,6 +2764,14 @@
       "summary": "Call no leg clean whose state can't be read",
       "body": "When a run's loop ends, the writer keeps a receipt that says how: stopped, clean or failed. A state that can't be read counted as one without a stop, so a stopped run with status 0 got the receipt \"clean\", and with armed polling the queue could go on from there. Such a leg now ends as \"failed\". The event, the released place on the machine and the bytes of the damaged file stay as in the commit before.\n\nFound by sp-r in review. The test covers a clean, a stopped and an unreadable leg, each with status 0. Tests that take over 0.2 seconds haven't run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "191125b50a6b1f974216994b97f2c154d73766fbeb2e894935cccba88f4797c1"
+    },
+    {
+      "change_id": "trlxsoymyloquztznlurltsrwklxlwxp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Read a finished turn once and by the rules of the loop",
+      "body": "After each cycle the watcher gets the agent's report and what the turn cost. Three functions read them from the turn's file, and they also split a line at U+2028, U+2029 and U+0085, which a client may write inside a text. The result was then not found: the watcher judged an empty report with no cost, although the loop had read the same turn correctly. A file that ends in the middle of a character raised an error in all three.\n\nOne function now reads the file once for an assessment, as the loop does: only a line break ends an event, and a cut-off line costs itself alone. It is done before anything is booked, and if reading fails halfway nothing is booked. The three functions stay for whoever wants one of the answers. The count of a turn's tool calls had the same trouble with a cut-off character, and there it kept `wait` from telling the end of a run.\n\nThe old and the new readers say the same of all 431 real Codex and Antigravity turns on this machine (60,248 events). An assessment opens the file once instead of up to three times, and takes 0.16 instead of 0.38 seconds for a turn of 47 MB. Tests that take over 0.2 seconds haven't run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "3531438580da5f0544c29107d2babee2867c372ea11994c00aafe5d7a2b708c5"
     }
   ],
   "logs": {
@@ -4267,6 +4275,15 @@
       "lines": 38047,
       "gzip_bytes": null,
       "cutId": "83262baeb9be9a30460dbfc36c7888df1cf64903862a18879dd17d7449887d74",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "3531438580da5f0544c29107d2babee2867c372ea11994c00aafe5d7a2b708c5": {
+      "url": null,
+      "bytes": 45841169,
+      "lines": 38133,
+      "gzip_bytes": null,
+      "cutId": "7ea7a30332758691e9a7e60570a0fde2f3d9fb7a0094b7600a14a52478e84afe",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }
