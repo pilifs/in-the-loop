@@ -12,29 +12,29 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T20:50:56.625Z",
-  "ended": "2026-12-25T19:00:28.583Z",
-  "duration_seconds": 166172,
+  "ended": "2026-12-25T19:30:16.595Z",
+  "duration_seconds": 167960,
   "stats": {
-    "turns": 38,
-    "api_calls": 2251,
-    "tool_calls": 3760,
+    "turns": 39,
+    "api_calls": 2284,
+    "tool_calls": 3820,
     "tool_errors": 61,
     "compactions": 7,
     "peak_context_tokens": 550035,
     "usage": {
-      "input_tokens": 3493986,
-      "output_tokens": 686163,
-      "cache_read_input_tokens": 548574188,
+      "input_tokens": 3562915,
+      "output_tokens": 698765,
+      "cache_read_input_tokens": 556720632,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1906,
-    "Bash": 1554,
-    "apply_patch": 127,
+    "exec": 1934,
+    "Bash": 1581,
+    "apply_patch": 130,
     "followup_task": 71,
     "send_message": 68,
-    "spawn_agent": 18,
+    "spawn_agent": 20,
     "send_message_to_user_async": 5,
     "interrupt_agent": 4,
     "list_agents": 4,
@@ -107,8 +107,11 @@
     "~/code/in-the-loop-factory-views/jobs/job_report.py",
     "~/code/in-the-loop-factory-views/jobs/job_times.py",
     "~/code/in-the-loop-factory-views/jobs/pipeline.py",
+    "~/code/in-the-loop-factory-views/llm-dlc/tools/artifacts.py",
     "~/code/in-the-loop-factory-views/llm-dlc/tools/held_results.py",
+    "~/code/in-the-loop-factory-views/llm-dlc/tools/test_artifacts.py",
     "~/code/in-the-loop-factory-views/llm-dlc/tools/test_brief_queue.py",
+    "~/code/in-the-loop-factory-views/replays/drain/component.py",
     "~/code/in-the-loop-inventory-next/factory/README.md",
     "~/code/in-the-loop-inventory-next/factory/commands/jobs.py",
     "~/code/in-the-loop-inventory-next/factory/commands/now.py",
@@ -246,24 +249,24 @@
     {
       "index": 7,
       "started": "2026-12-25T17:43:43.262Z",
-      "ended": "2026-12-25T19:00:28.583Z",
-      "turns": 5,
-      "api_calls": 161,
+      "ended": "2026-12-25T19:30:16.595Z",
+      "turns": 6,
+      "api_calls": 194,
       "usage": {
-        "input_tokens": 204856,
-        "output_tokens": 47206,
-        "cache_read_input_tokens": 21638943,
+        "input_tokens": 273785,
+        "output_tokens": 59808,
+        "cache_read_input_tokens": 29785387,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 210960
+      "peak_context_tokens": 275669
     }
   ],
   "log": {
-    "sha256": "b43275070b4cb6c1b03bc03dd7f5ba9fdb6d4fd38589a5bb996c9dcf5a3b23ab",
-    "bytes": 23492549,
-    "lines": 17822,
+    "sha256": "6c9d2db61601bc306532631807b80a12f4876919b801fb49a18b6b38d31f9b0d",
+    "bytes": 24039393,
+    "lines": 18085,
     "gzip_bytes": null,
-    "cutId": "22752dbcd6294b771ca456b3a54c7f840a873a5ff3f54dcb987580f9483eee9b",
+    "cutId": "2cbe46bf6f642d09c339f62d50ab813ebbb62f52193a4a87bb223ecb1637da8f",
     "generation": 1,
     "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f"
   },
@@ -748,6 +751,14 @@
       "summary": "Job results · 1 passed",
       "body": "Outputs applied for 1 of the 1 job(s). 20261225-185434-confirm-all-ten-cases-on-the-final-strea-36442fac09f9: passed: 1 passed step(s) in 1m46s, peak 75.5 MiB (estimated 4m00s, 3.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
       "log_sha256": "b43275070b4cb6c1b03bc03dd7f5ba9fdb6d4fd38589a5bb996c9dcf5a3b23ab"
+    },
+    {
+      "change_id": "oswuykytsttxtrtnrzntqsoxwopttvtr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Replay uploader waits and check lock release at a barrier",
+      "body": "Separate the handover decision and delay from SQLite and waiting. Check retry and lease eligibility in the real queue and use one waiting callback to let another drainer finish the due work. Keep the original timing probe. Quick run 089914565fef401aaa1ea90b86e9e043 passed 191 targets and 198 saved replays. Under the experiment limit all 15 rule changes were detected, as were a held upload slot and a missing lease check. No slow tests.",
+      "log_sha256": "6c9d2db61601bc306532631807b80a12f4876919b801fb49a18b6b38d31f9b0d"
     }
   ],
   "logs": {
@@ -1180,6 +1191,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "bd15046c9395e4cc5c5c28eae55d1f2be82a6b068f166fc62f769287c70e2f62",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
+    "6c9d2db61601bc306532631807b80a12f4876919b801fb49a18b6b38d31f9b0d": {
+      "url": null,
+      "bytes": 24039393,
+      "lines": 18085,
+      "gzip_bytes": null,
+      "cutId": "2cbe46bf6f642d09c339f62d50ab813ebbb62f52193a4a87bb223ecb1637da8f",
       "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
       "generation": 1
     }

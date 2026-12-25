@@ -571,6 +571,62 @@ class Uploads(Case):
         self.assertLess(took, 3.0)  # 6 intents, 12 objects and 6 receipts at 0.3 s, two writes at a time, are over 3.5 s
         self.assertEqual(self.archive.settle([b["id"] for b in backlog])["pending"], [])  # and with time, it finishes them
 
+    def test_drain_uses_the_first_object_free_of_both_retry_and_lease(self):
+        self.archive.capture(self.tree(), "job-logs", "demo", job="demo", attempt=1)
+        db = self.archive.db
+        db.execute("UPDATE objects SET next_try=105, lease_until=130, state='transferring'")
+        db.execute("UPDATE objects SET next_try=115, lease_until=102, state='retryable_error' WHERE role='manifest'")
+        self.assertEqual(self.archive._next_due(), 115)
+        db.execute("UPDATE objects SET state='remote_verified' WHERE role='manifest'")
+        self.assertEqual(self.archive._next_due(), 130)
+        db.execute("UPDATE objects SET state='integrity_failure'")
+        self.assertIsNone(self.archive._next_due())
+
+    def test_only_one_stayer_and_a_second_drainer_can_finish_while_it_waits(self):
+        import fcntl
+        from concurrent.futures import ThreadPoolExecutor
+        from threading import Event
+
+        # A part, a pack and the inventory, all small.
+        with mock.patch.object(artifacts, "SMALL_MAX", 32):
+            record = self.archive.capture(self.tree(files={"a": b"a"*64, "b": b"b"}), "job-logs", "j", job="j", attempt=1)
+        waiting, resume = Event(), Event()
+
+        def pause(delay):
+            self.assertFalse(waiting.is_set(), "the first uploader waited again after settlement")
+            waiting.set()
+            self.assertTrue(resume.wait(15), "the test did not release its barrier")
+
+        def first():
+            with contextlib.closing(Archive()) as archive:
+                return archive.drain(workers=1, stay=True, wait=pause)
+
+        store = self.stores["ordinary"]
+        store.faults["put"] = True
+        with mock.patch.object(artifacts, "store_for", return_value=store), \
+                mock.patch.object(artifacts, "hosts_code", return_value=None) as host, ThreadPoolExecutor(1) as pool:
+            sleeper = pool.submit(first)
+            try:
+                self.assertTrue(waiting.wait(15), "the first uploader did not reach its wait")
+                with open(self.archive.root / "stayer.lock", "a") as stayer, open(self.archive.root / "uploader.lock", "a") as slot:
+                    self.assertRaises(BlockingIOError, fcntl.flock, stayer, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                    fcntl.flock(slot, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                self.assertEqual(self.state(record["id"]), "retryable_error")
+                store.faults.clear()
+                self.assertEqual(self.archive.retry_now(), 3)
+                done = self.archive.drain(workers=1, stay=True, wait=lambda _: self.fail("second uploader waited"))
+                self.assertEqual((done["objects"], done["intents"], done["receipts"], done["errors"]),
+                                 ({"remote_verified": 3}, 1, 1, []))
+                self.assertEqual(host.call_count, 1)  # only the first stayed to check for a handover
+                self.assertEqual(self.state(record["id"]), "remote_verified")
+                receipt = self.fresh_reader().receipt(record["id"])
+                self.assertEqual(receipt["custody"]["objects"], 3)
+            finally:
+                resume.set()
+            ended = sleeper.result(timeout=15)
+        self.assertEqual((ended["objects"], ended["receipts"], ended["passes"]), ({"retryable_error": 3}, 0, 2))
+        self.assertEqual(self.archive.db.execute("SELECT SUM(attempts) FROM objects").fetchone()[0], 6)
+
     @cost("timing", "0.05 s lock-poll loop and <2.0 s wall-clock bound around staying uploader drain (flaky under load); "
           "no longer checks staying uploader lock release during sleep and concurrent second drainer handoff by default")
     def test_a_staying_uploader_gives_its_place_back_while_it_sleeps_and_one_process_stays(self):
