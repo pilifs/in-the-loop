@@ -4,8 +4,10 @@ import contextlib
 import io
 import json
 import os
+import sqlite3
 import subprocess
 import sys
+import tarfile
 import tempfile
 import time
 import unittest
@@ -20,6 +22,8 @@ import storage
 import storage_review
 sys.path.append(str(Path(__file__).resolve().parents[1] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
+from factory.base import decided  # noqa: E402
+from factory.services import backup  # noqa: E402
 
 
 class JobCopies(unittest.TestCase):
@@ -82,7 +86,18 @@ class JobCopies(unittest.TestCase):
             originals = {"L": {"state": "remote_verified", "job": job, "attempt": 1},
                          "O": {"state": "missing_input", "job": job, "attempt": 1}}
             archive = mock.Mock(**{"occurrence_states.return_value": originals})
-            with mock.patch.object(tool, "ROOT", repo), mock.patch.object(tool.pipeline, "open_archive", lambda: archive), \
+            decided.folder(repo).mkdir(parents=True), (repo / ".git/itl-writer-v1").mkdir(), (base / "home/itl-backups").mkdir(parents=True)
+            sqlite3.connect(repo / ".git/itl-writer-v1/events.sqlite").close()
+
+            def back_up(name):   # the part of a daily backup that holds the writer's refs
+                (parts := base / name).mkdir()
+                backup.writer(repo, parts)
+                with tarfile.open(base / "home/itl-backups" / name, "w:zst") as tar:
+                    tar.add(parts, "writer")
+
+            with mock.patch.object(tool, "ROOT", repo), mock.patch.dict(os.environ, XDG_STATE_HOME=str(base / "home")), \
+                    mock.patch.object(tool.artifacts, "last_verified", return_value=None) as verified, \
+                    mock.patch.object(tool.pipeline, "open_archive", lambda: archive), \
                     mock.patch.object(attempts.os, "fsync", lambda fd: None):
                 def left():
                     return {p.relative_to(work).as_posix() for p in work.rglob("*") if p.is_symlink() or p.is_file()}
@@ -91,9 +106,23 @@ class JobCopies(unittest.TestCase):
                     ready, why = tool.folders(router, state)
                     return "ready" if ready else next(iter(why))
                 before, was = left(), attempts.fingerprint(work)
-                git("update-ref", "refs/remotes/origin/develop", git("commit-tree", "-m", "other", commit + "^{tree}"))
-                self.assertEqual(stays(), "commit not reachable from local origin/develop")
+                other, earlier = (git("commit-tree", "-m", name, commit + "^{tree}") for name in ("other", "earlier"))
+                git("update-ref", "refs/remotes/origin/develop", other)
+                self.assertEqual(stays(), "commit not reachable from local origin/develop or the writer line")
+                git("update-ref", tool.LINE, earlier)
+                back_up("earlier")
+                git("update-ref", tool.LINE, git("commit-tree", "-m", "landed", "-p", earlier, "-p", commit, commit + "^{tree}"))
+                back_up("later")
+                for newest in (None, "itl-backups/earlier", "itl-backups/gone"):   # the archive gives back an older one, or none
+                    verified.return_value = newest
+                    self.assertEqual(stays(), "commit on the local writer line, but not in a verified backup yet")
+                verified.return_value = "itl-backups/later"
+                with contextlib.redirect_stdout(io.StringIO()) as said:
+                    tool.check(*tool.folders(router, state))
+                self.assertRegex(said.getvalue(), f"1 of them rely on the local writer line.*\n +{commit[:12]} {one}\n")
                 git("update-ref", "refs/remotes/origin/develop", "HEAD")
+                self.assertFalse(tool.folders(router, state)[0][0]["line"])
+                git("update-ref", "refs/remotes/origin/develop", other)
                 originals["L"]["state"] = "sealed"
                 self.assertEqual(stays(), "originals not verified in the archive")
                 originals["L"]["state"] = "remote_verified"
@@ -144,6 +173,8 @@ class JobCopies(unittest.TestCase):
                 self.assertEqual((left(), (outside / "x").read_text()), (before - gone, "linked/x"))
                 self.assertFalse((work / "deep/er").exists())
                 self.assertTrue((work / "then-empty").is_dir())
+                self.assertEqual(stays(), "trimmed, relies on the local writer line")
+                git("update-ref", "refs/remotes/origin/develop", "HEAD")
                 self.assertEqual(tool.folders(router, state), ([], collections.Counter(trimmed=1)))
 
                 with mock.patch.object(storage, "configured", return_value=router), tool.exclusive(router.root / "work"):

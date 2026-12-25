@@ -861,6 +861,14 @@
       "log_sha256": "fea65ab49f8b55e1e7d01224cfc8fc5d86643b956c66b79830f172ace0d734b6"
     },
     {
+      "change_id": "vuqspnwzkpwwwsrvvozwmwvlvxzlxluz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Trim job folders whose commit only the writer's line has",
+      "body": "Drive 2 is filling up while pushes are on hold. The trim tool took only folders whose commit is on origin/develop, so folders of landed but unpushed commits stayed whole.\n\nRestore reads the local Git objects either way, and the writer's line only moves forward: all 2,375 recorded moves are still on it. What an unpushed commit lacks is a copy off this machine. The line alone therefore isn't enough. The daily backup has a bundle of every commit that develop lacks, so a folder can now go once the private archive has given back a backup whose line holds the commit.\n\nThe estimate names the folders that rely on the line, says how many wait for a backup, and counts trimmed folders that rely on it until the next push.\n\nChecked with the tool's own test, whose bundle the backup's code makes, 7 of 7 quick targets, 190 replays, lint and links. The estimate ran read only on the real records: 17 folders, about 68 GB, wait for the next verified backup, and 439 belong to commits that haven't landed. No folder was trimmed.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "47d20117373b50f5be1a0bc6d7f6eb418ea75770e1bf39c3912b5c8c162d4378"
+    },
+    {
       "change_id": "royqlwtxnkswmkyzmxznyllxwsnzypqr",
       "commit_id": null,
       "immutable": false,
@@ -1059,6 +1067,15 @@
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     },
+    "47d20117373b50f5be1a0bc6d7f6eb418ea75770e1bf39c3912b5c8c162d4378": {
+      "bytes": 12958819,
+      "lines": 12066,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "cc20737d036b66cdd98788bebee1466036a652b91fd638b4439a5c97af37750f",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
     "481ea17ff4600e84856fc6f761a87661aba7472169b8b292a1a9181c372e4cfe": {
       "bytes": 12398452,
       "lines": 11577,
@@ -1245,6 +1262,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "378db116e84756db2b7bc364e735948fd236db2aa96ea818e193b97a3f4c6f45",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "8b3d8b243fe5f8b6ed228df21bad434b0f327c977a38ea551e38bce05b5a0c9f": {
+      "bytes": 13142672,
+      "lines": 12257,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "829c0dac432140926fefe7c9063a791391f48cf7f52ffaa62311e51a3e3e9fbe",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     },
@@ -1536,30 +1562,21 @@
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     },
+    "fea65ab49f8b55e1e7d01224cfc8fc5d86643b956c66b79830f172ace0d734b6": {
+      "bytes": 12535114,
+      "lines": 11767,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "e1b6bbb11ee0a9288df0354019b33c7dce72b759a90573e3f7f720cf311b0521",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
     "ff0cd27b0906d7f83d17cec319b7ab25944c3b32d3e21a51e5f127017a76376b": {
       "bytes": 12317957,
       "lines": 11484,
       "gzip_bytes": null,
       "url": null,
       "cutId": "aa23cbda4df11c303374ab9d877bfef131bcb46d654c1d6308c175074e8ac50c",
-      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
-      "generation": 1
-    },
-    "fea65ab49f8b55e1e7d01224cfc8fc5d86643b956c66b79830f172ace0d734b6": {
-      "url": null,
-      "bytes": 12535114,
-      "lines": 11767,
-      "gzip_bytes": null,
-      "cutId": "e1b6bbb11ee0a9288df0354019b33c7dce72b759a90573e3f7f720cf311b0521",
-      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
-      "generation": 1
-    },
-    "8b3d8b243fe5f8b6ed228df21bad434b0f327c977a38ea551e38bce05b5a0c9f": {
-      "url": null,
-      "bytes": 13142672,
-      "lines": 12257,
-      "gzip_bytes": null,
-      "cutId": "829c0dac432140926fefe7c9063a791391f48cf7f52ffaa62311e51a3e3e9fbe",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }

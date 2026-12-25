@@ -989,6 +989,9 @@ backup's limits, and repeats what fails. Whatever goes wrong there, the backup s
 `python3 factory now` warns if the archive has not given back a copy of the last two days unchanged. The archive deletes
 nothing, and the sealed copy stays on this machine as well.
 
+Until the next push, the archive's copy is the only one off this machine of the commits that `develop` lacks. The
+[trim of finished job folders](../jobs/storage.md#repository-copies-in-finished-job-folders) relies on it for them.
+
 systemd counts the file cache in the memory peak of a run. So that number can reach the service's limit of 1 GB, and the
 kernel then drops cache instead of stopping anything. On 2026-12-25 the programs themselves needed 0.3 GB, and the backup
 also succeeded with a limit of 300 MB. What grows is `itl history check`. For the largest journal, with 43 MB of events, it

@@ -14,8 +14,9 @@ reads files with a newer change time in the file or a parent directory. A durabl
 Restore checks the Git bytes and stops on conflicts. Leave the selected job folders idle. Trim checks leases in batches
 without taking the storage writer lock.
 
-A running or uncollected job stays whole. The source commit must be reachable from the local origin/develop ref.
-The archive must have verified the recorded originals. Outputs that were never created are exempt.
+A running or uncollected job stays whole. The source commit must have a copy off this machine too: on GitHub, as the local
+origin/develop ref says, or on the writer's line as the newest verified backup holds it. The estimate names the folders that
+rely on the line. The archive must have verified the recorded originals. Outputs that were never created are exempt.
 """
 from __future__ import annotations
 
@@ -33,6 +34,7 @@ import select
 import stat
 import subprocess
 import sys
+import tarfile
 import tempfile
 import threading
 import time
@@ -42,10 +44,13 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "jobs"), str(ROOT / "verification")]
+sys.path.append(str(ROOT / "llm-dlc/tools"))
+import artifacts
 import attempts
 import capture
 import pipeline
 import storage
+from factory.base.refs import LINE
 
 NOTE = "repository-copy.json"
 WORKERS = 8   # mostly waiting for the disk, at the lowest priority
@@ -79,6 +84,26 @@ def note_of(folder) -> dict:
         return {}
 
 
+def commits(*revs) -> set[str]:
+    return set(git("rev-list", *revs).decode().split())
+
+
+def line_in_backup() -> str | None:
+    """The tip of the writer's line in the newest daily backup that the private archive has given back unchanged. The backup has a
+    bundle of all commits that develop lacked (factory/services/backup.py). A later commit may be nowhere but in this repository."""
+    name = Path(artifacts.last_verified("itl-backup") or "none").name
+    place = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local/state") / "itl-backups" / name
+    if not place.is_file():
+        return None
+    with tarfile.open(place) as tar:
+        bundle = next((tar.extractfile(part) for part in tar if part.name == "writer/refs.bundle"), ())
+        for row in itertools.takewhile(lambda row: row != b"\n", bundle):   # its header ends at the first empty line
+            tip, _, ref = row.decode().strip().partition(" ")
+            if ref == LINE:
+                return tip
+    return None
+
+
 def folders(router, state_dir) -> tuple[list[dict], collections.Counter]:
     """The job folders that can be trimmed, oldest first, and how many stay whole for which reason."""
     with router.reader() as db:
@@ -87,15 +112,18 @@ def folders(router, state_dir) -> tuple[list[dict], collections.Counter]:
         collected = {r[0] for r in db.execute("SELECT subject FROM events WHERE action='collection complete'")}
         lists = {r["key"][len("review/"):]: r for r in db.execute(
             "SELECT s.key, a.* FROM settings s JOIN allocations a ON a.id=s.value WHERE s.key LIKE 'review/%' AND a.state='live'")}
+    pushed = commits("refs/remotes/origin/develop")
+    line = commits(LINE) - pushed if git("for-each-ref", LINE) else set()
     found, stay = [], collections.Counter()
     for row in rows:
         folder = router.root / row["rel"]
         if row["rel"] != f"work/{row['owner']}/{row['id']}" or folder.resolve() != folder:
             stay["allocation path changed"] += 1
             continue
-        if state := note_of(folder).get("state"):
+        note = note_of(folder)
+        if state := note.get("state"):
             if state != "trimming":
-                stay[state] += 1
+                stay["trimmed, relies on the local writer line" if state == "trimmed" and note["source"] in line else state] += 1
                 continue
         here = Path(state_dir) / attempts.FOLDER / row["owner"] / row["id"][len(row["owner"]) + 1:].replace(".", "-")
         try:
@@ -128,7 +156,9 @@ def folders(router, state_dir) -> tuple[list[dict], collections.Counter]:
                       "originals": original.get("occurrences") or {}})
     if not found:
         return found, stay
-    pushed = set(git("rev-list", "refs/remotes/origin/develop").decode().split())
+    saved = set()
+    if any(job["source"] in line for job in found) and (tip := line_in_backup()) in line:
+        saved = line & commits(tip)
     archive = pipeline.open_archive()
     if archive is None:
         return [], stay + collections.Counter({"the archive's journal can't be read": len(found)})
@@ -138,10 +168,12 @@ def folders(router, state_dir) -> tuple[list[dict], collections.Counter]:
     for job in found:
         if pipeline.verified(states, job["originals"], job["job"], job["number"], never_captured=lambda: None):
             stay["originals not verified in the archive"] += 1
-        elif job["source"] not in pushed:
-            stay["commit not reachable from local origin/develop"] += 1
+        elif job["source"] in line - saved:
+            stay["commit on the local writer line, but not in a verified backup yet"] += 1
+        elif job["source"] not in pushed | saved:
+            stay["commit not reachable from local origin/develop or the writer line"] += 1
         else:
-            ready.append(job)
+            ready.append({**job, "line": job["source"] in saved})
     return ready, stay
 
 
@@ -416,6 +448,10 @@ def check(ready: list[dict], stay: collections.Counter) -> None:
         sizes = pool.map(lambda commit: sum(blocks(length) for *_, length in tree.__wrapped__(commit).values()), sample)
         size = sum(count * length for count, length in zip(sample.values(), sizes)) / sample.total() * len(ready) if sample else 0
     print(f"{len(ready)} job folders can be trimmed" + (f", about {size / 1e9:.0f} GB: python3 jobs/job_copies_until_itl.py trim" if ready else ""))
+    if line := [job for job in ready if job["line"]]:
+        print(f"{len(line)} of them rely on the local writer line. GitHub lacks their commit, a verified backup has it:")
+        for job in line:
+            print(f"       {job['source'][:12]} {job['id']}")
     for reason, n in stay.most_common():
         print(f"{n:6} {reason}")
 
