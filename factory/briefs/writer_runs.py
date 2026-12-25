@@ -10,6 +10,7 @@ import io
 import json
 from pathlib import Path
 import re
+import sys
 
 import artifacts
 from factory.landing.commit_writer import LINE, WriterError, full_sha, identifier, key
@@ -959,7 +960,10 @@ def ended(authority, run, identity, code):
         writer_polls.from_end(authority, receipt, ledger=ledger)
         # reserve takes this same ledger transaction before acquiring capacity.
         release_host_budget(run.root, run.name)
-    run.update(endedLegReceipt=receipt["id"])
+    try:
+        run.update(endedLegReceipt=receipt["id"])
+    except run_common.Problem as exc:  # the leg has ended all the same, and `stop` adds the receipt later
+        print(f"writer_runs.py: {exc}", file=sys.stderr)
     return receipt
 
 

@@ -190,6 +190,13 @@ class Scratch(unittest.TestCase):
         with self.assertRaisesRegex(scratch_copy.Problem, "the proof storage: "):
             scratch_copy.copies(self.run_)
 
+    def test_a_run_whose_state_cannot_be_read_gets_no_second_store(self):
+        self.run_.path.write_text('{"scratch":')
+        volume = self.enterContext(mock.patch.object(storage, "configured")).return_value
+        with self.assertRaisesRegex(scratch_copy.Problem, "the run's state can't be read"):
+            scratch_copy.store_of(self.run_, make=True)
+        volume.allocate.assert_not_called()
+
     def test_a_scratch_folder_is_a_copy_by_whole_repository_paths_or_by_names_with_their_contents(self):
         tracked = {**{f"lib/src/{n}.rs": n for n in "abcdef"}, "lib/build.toml": "t", "README.md": "r"}
         scratch = {**{f"dev/{path}": content for path, content in tracked.items()}, **{f"saved/one/{n}.rs": n for n in "abcdef"},

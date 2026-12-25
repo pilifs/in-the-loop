@@ -102,6 +102,7 @@ The run's directory is llm-dlc/loop-summaries/single-NAME/ (gitignored): watch.j
 state), first.md and continue.md (the two texts), messages.jsonl (each continue message and when it was set),
 loop.log (the loop's output), and the loop's questions (events.jsonl, conductor.py). The loop's record is
 llm-dlc/loop-summaries/TIME-single-NAME.md in the folder the agent works in, as for every loop.
+A watch.json that can't be read is left as it is, and the commands say so. `wait` still tells how the loop ended.
 
 Standard library only.
 """
@@ -482,9 +483,9 @@ def _final_session(run, queued, folder, workspace, new, data, a, client, session
 
 def cmd_start(run: Run, a: argparse.Namespace, extra: dict | None = None) -> int:
     from factory.landing.writer_workspace import configured
-    if getattr(a, "queue_record", None) and not run.read().get("session"):
+    previous = run.read(strict=True)  # refused before anything is reserved
+    if getattr(a, "queue_record", None) and not previous.get("session"):
         queue_keeping.require_clear_keeper(run.root)
-    previous = run.read()
     selected = managed_recording.select(run.root, start_queue_record(a, previous),
                                         folder=previous.get("folder") if previous.get("session") else None)
     selected.require()
@@ -516,7 +517,7 @@ def cmd_start(run: Run, a: argparse.Namespace, extra: dict | None = None) -> int
 def _start(run: Run, a: argparse.Namespace, extra: dict | None = None, ticket=None) -> int:
     if refusal := run_common.nested_run_refusal(f"single_run.py start {run.name}"):
         raise Problem(refusal)
-    data = run.read()
+    data = run.read(strict=True)
     if run.running():
         print(f"the run {run.name} is already under way (pid {data['loop']['pid']}): `single_run.py wait {run.name}`")
         return 0
@@ -675,13 +676,14 @@ def _start(run: Run, a: argparse.Namespace, extra: dict | None = None, ticket=No
                 stream.write(json.dumps({"leg": len(legs), "began": workspace_began, "created": made,
                                          "workspaceSeconds": workspace_seconds, "launch": time.time()}) + "\n")
         intent = ["--launch-intent", ticket[1]["id"]] if ticket else []
-        # Once spawn starts, a lost acknowledgement is ambiguous. Keep the slot
-        # until the controller or stop reconciliation proves the leg ended.
-        spawn_attempted = True
-        pid = run_common.detached([sys.executable, str(REPO / "llm-dlc/tools/single_run.py"), "--root", str(run.root), "loop", run.name, *intent],
-                             run.root, run.dir / "loop.log")
-        run.update(loop={"pid": pid, "started": legs[-1]["started"], "log": str(run.dir / "loop.log"),
-                         **({"launchIntent":ticket[1]["id"], "processIdentity":writer_runs.process_identity(pid)} if ticket else {})})
+        with run.edit() as watch:  # read before the loop starts: refused after that, nobody would have the loop on record
+            # Once spawn starts, a lost acknowledgement is ambiguous. Keep the slot
+            # until the controller or stop reconciliation proves the leg ended.
+            spawn_attempted = True
+            pid = run_common.detached([sys.executable, str(REPO / "llm-dlc/tools/single_run.py"), "--root", str(run.root), "loop", run.name, *intent],
+                                      run.root, run.dir / "loop.log")
+            watch["loop"] = {"pid": pid, "started": legs[-1]["started"], "log": str(run.dir / "loop.log"),
+                             **({"launchIntent":ticket[1]["id"], "processIdentity":writer_runs.process_identity(pid)} if ticket else {})}
         if ticket:
             writer_runs.started(ticket[0],run,ticket[1]["id"],pid)
     except BaseException:
@@ -1008,8 +1010,7 @@ def _locked_loop(run: Run, observation=None, *, launch_env=None, refused=False) 
     if needs:
         how = needs["say"]
         needs["told"] = tell_person(needs["say"])
-    loop = {**(run.read().get("loop") or {}), "ended": conductor.now(), "status": status, "record": record,
-            **({"needs": needs} if needs else {})}
+    end = {"ended": conductor.now(), "status": status, "record": record, **({"needs": needs} if needs else {})}
     if phase_owner.get("phase") == "final":
         # One snapshot pins the committed head and any unfinished work for a delayed handover.
         with contextlib.suppress(OSError):
@@ -1020,14 +1021,17 @@ def _locked_loop(run: Run, observation=None, *, launch_env=None, refused=False) 
                 if unstale.recover(folder)[0] == 0:
                     cut = run_common.jj(folder, "log", "--no-graph", "-r", "@", "-T", template)
             if not cut.returncode and len(cut.stdout.split()) == 2:
-                dirty, loop["finalHead"] = cut.stdout.split()
+                dirty, end["finalHead"] = cut.stdout.split()
                 if dirty != "-":
-                    loop["finalDirty"] = dirty
-    legs = list(run.read().get("legs") or [])
-    if legs:
-        legs[-1] = {**legs[-1], "ended": loop["ended"], "status": status, "record": record, **({"needs": needs["kind"]} if needs else {})}
+                    end["finalDirty"] = dirty
     with conductor.command_lock(run.dir):
-        run.update(loop=loop, legs=legs)
+        try:
+            with run.edit() as watch:
+                watch["loop"] = {**(watch.get("loop") or {}), **end}
+                if watch.get("legs"):
+                    watch["legs"][-1].update(ended=end["ended"], status=status, record=record, **({"needs": needs["kind"]} if needs else {}))
+        except (Problem, OSError) as e:  # the watcher hears of the end all the same
+            how += "; " + run_common.portable(str(e), run.root)
         conductor.append_event(run.dir, type="ended", status=status, record=record, session=data["session"], note=how,
                                **({"needs": needs} if needs else {}))
     return status
@@ -1384,7 +1388,7 @@ def watched_plan(folder, data):
 def state(run: Run, *, jobs: bool = True) -> dict:
     """Where the run stands. JOBS off leaves out the queue's counts, which take seconds."""
     data, asked = open_event(run)
-    if not data:
+    if not (data or (data := run.read(strict=True))):
         raise Problem(f"no run {run.name} here ({run.dir}): `single_run.py list` names the ones there are")
     folder = Path(data["folder"])
     loop = data.get("loop") or {}
@@ -1535,7 +1539,8 @@ def answer_command(run: Run, data: dict, event: dict, verdict: str = "") -> str:
 
 def next_thing(run: Run, interval: float) -> dict | None:
     data, event = open_event(run)
-    if not data:
+    over = event is not None and event.get("type") == "ended"  # told even if the run's state can't be read
+    if not (data or over or (data := run.read(strict=True))):
         raise Problem(f"no run {run.name} here ({run.dir})")
     told = list(data.get("told") or [])
 
@@ -1561,16 +1566,20 @@ def next_thing(run: Run, interval: float) -> dict | None:
                 return None
             (run.dir / "ended.seen").write_text(conductor.now() + "\n")
         needs = event.get("needs") if isinstance(event.get("needs"), dict) else None
+        try:
+            where = {"state": state(run)}
+        except Problem as e:
+            where = {"problem": str(e)}
         return {"kind": "ended",
                 # First, and in words for the user: a watcher that reads this tells them at once, and judges
                 # nothing else of the run until they have signed in.
                 **({"needs": needs["say"], "tellTheUser": "now, before anything else: the run cannot go on, and "
                     "your own session stops at its next turn if it shares this login"} if needs else {}),
-                "event": event, "state": state(run), **final_recovery()}
+                "event": event, **where, **final_recovery()}
 
+    if over:
+        return ended_reply(event)
     if event is not None:
-        if event.get("type") == "ended":
-            return ended_reply(event)
         out = {"kind": "question", "event": {**event, "secondsLeft": int(event["deadline"] - time.time())},
                "answer": answer_command(run, data, event) + " [--confidence medium]"}
         if event.get("type") == "run":
@@ -1792,6 +1801,7 @@ def cmd_stop(run: Run, now: bool, reason: str | None = None) -> int:
         elif reconciled == "completed":
             print(f"the run {run.name} is not under way (reconciled its ended writer leg)")
         else:
+            run.read(strict=True)  # one that can't be read doesn't say so
             print(f"the run {run.name} is not under way")
         return 0
     if now:
@@ -2459,6 +2469,8 @@ def main(argv: list[str] | None = None, root: Path = REPO) -> int:
             print(json.dumps(known_runs(root), indent=1))
             return 0
         run = Run(root, args.name)
+        if args.command not in ("wait", "stop", "collect"):  # these do what they can if the run's state can't be read
+            run.read(strict=True)
         if args.command == "start":
             if args.cycles is not None and args.cycles < 0:
                 raise Problem("--cycles takes a count of 1 or more, or 0 for no limit")

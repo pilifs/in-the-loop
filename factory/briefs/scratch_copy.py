@@ -197,7 +197,7 @@ def has_storage(root: Path) -> bool:
 def store_of(run, make: bool = False) -> Store | None:
     """The run's store, as the register has it. MAKE: allocate one if there is none, or none any more."""
     import storage
-    volume, kept = storage.configured(), run.read().get("scratch")
+    volume, kept = storage.configured(), run.read(strict=True).get("scratch")  # else each copy would allocate another store
     try:
         if volume and kept:
             with volume.reader() as db:

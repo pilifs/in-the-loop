@@ -550,6 +550,86 @@ class ControllerEnd(unittest.TestCase):
                 self.assertEqual(single_run.next_thing(run, 60)["event"]["status"], 0)
 
 
+class AStateThatCannotBeRead(unittest.TestCase):
+    """The run's watch.json was cut off. Nothing writes over it, and nobody takes it for a run that isn't there."""
+    CUT = '{"session": "made-up", "legs":'
+
+    def setUp(self):
+        root = self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.enterContext(mock.patch.dict(os.environ, {"XDG_CACHE_HOME": str(root), single_run.run_common.NESTED_RUN_OK: "allow"}))
+        self.fixture = single_run.Run(root, "fixture")
+        self.fixture.update(folder=str(root), session="made-up", model="model", effort="medium", memory="none", verdictWait=1, legs=[{}])
+
+    def cut(self):
+        self.fixture.path.write_text(self.CUT)
+
+    def refused(self):
+        return self.assertRaisesRegex(single_run.Problem, "can't be read: llm-dlc/loop-summaries/single-fixture/watch.json .* tell the user")
+
+    def tearDown(self):
+        self.assertEqual(self.fixture.path.read_text(), self.CUT)
+
+    def test_a_start_is_refused_before_it_reserves_or_starts_anything(self):
+        args = single_run.build_parser().parse_args(["start", "fixture", "--memory", "none", "--no-verification", "--queue-record", "{}"])
+        for name, value in (("start_client", ("claude", {"model": "model"})), ("change_id", "base"), ("ready_start_workspace", None)):
+            self.enterContext(mock.patch.object(single_run, name, return_value=value))
+        reserve = self.enterContext(mock.patch.object(single_run.queue_keeping, "require_clear_keeper"))
+        select = self.enterContext(mock.patch.object(single_run.managed_recording, "select"))
+        launch = self.enterContext(mock.patch.object(single_run.run_common, "detached", return_value=4242))
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(single_run._start(self.fixture, args), 0)
+        self.assertEqual((self.fixture.read()["loop"]["pid"], len(self.fixture.read()["legs"]), launch.call_count), (4242, 2, 1))
+        update = self.fixture.update
+        with mock.patch.object(self.fixture, "update", lambda **fields: (update(**fields), self.cut())), \
+                mock.patch.object(self.fixture, "running", return_value=False), self.refused():
+            single_run._start(self.fixture, args)  # cut off after the leg was recorded, right before its loop starts
+        select.reset_mock()
+        for start in (single_run.cmd_start, single_run._start):
+            with self.subTest(start.__name__), self.refused():
+                start(self.fixture, args)
+        self.assertEqual((launch.call_count, select.call_count, reserve.call_count), (1, 0, 0))
+
+    def test_the_watcher_hears_of_the_end_all_the_same(self):
+        with mock.patch("signal.signal"), mock.patch.object(single_run.subprocess, "Popen") as launch:
+            launch.return_value.wait.side_effect = lambda: (self.cut(), 1)[1]
+            self.assertEqual(single_run._locked_loop(self.fixture), 1)
+        said = single_run.next_thing(self.fixture, 60)
+        self.assertEqual((said["kind"], said["event"]["status"], "state" in said), ("ended", 1, False))
+        for text in (said["problem"], said["event"]["note"]):
+            self.assertIn("single-fixture/watch.json", text)
+        with self.refused():  # and then why there is nothing more to say, not that there is no such run
+            single_run.next_thing(self.fixture, 60)
+
+    def test_a_summary_that_was_not_saved_is_not_shown(self):
+        self.cut()
+        with mock.patch.object(single_run, "next_thing", return_value={"kind": "summary"}), mock.patch.object(single_run, "state", return_value={}), \
+                contextlib.redirect_stdout(io.StringIO()) as said, self.refused():
+            single_run.cmd_wait(self.fixture, 1, 0)
+        self.assertEqual(said.getvalue(), "")
+
+    def test_no_command_takes_it_for_a_run_that_is_not_there_or_not_under_way(self):
+        self.cut()
+        self.enterContext(mock.patch.object(single_run, "build_parser", return_value=single_run.build_parser()))
+        for words in ("status", "wait", "stop", "cycles +1", "land", "scratch", "answer continue --question 1.1 --reason x"):
+            command, *rest = words.split()
+            with self.subTest(command), contextlib.redirect_stderr(io.StringIO()) as said:
+                self.assertEqual(single_run.main([command, "fixture", *rest], root=self.root), 1)
+                self.assertIn("the run's state can't be read: ", said.getvalue())
+
+    def test_the_writer_gets_the_end_of_the_leg_all_the_same(self):
+        from factory.briefs import writer_runs
+        self.cut()
+        ledger = mock.MagicMock(**{"selected.return_value": {"command": "it"}, "fact.return_value": {"id": "receipt"}, "command.return_value": {
+            "aggregate": "run/fixture", "state": "started", "payload": {"run": "fixture", "leg": "1", "memberGeneration": 0}}})
+        authority = mock.MagicMock(**{"ledger.return_value.__enter__.return_value": ledger})
+        with mock.patch.object(writer_runs, "writer_polls"), mock.patch.object(writer_runs, "release_host_budget") as released, \
+                contextlib.redirect_stderr(io.StringIO()) as said:
+            self.assertEqual(writer_runs.ended(authority, self.fixture, "it", 0), {"id": "receipt"})
+        ledger.answer.assert_called_once_with("it", "completed", {"id": "receipt"})
+        released.assert_called_once()
+        self.assertIn("single-fixture/watch.json", said.getvalue())
+
+
 @cost("tool")
 class SingleRunTest(unittest.TestCase):
     def setUp(self):

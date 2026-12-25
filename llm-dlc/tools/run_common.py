@@ -14,6 +14,7 @@ What a turn cost is not here: session_costs.py records it, under one meaning for
 """
 from __future__ import annotations
 
+import contextlib
 import fcntl
 import json
 import os
@@ -99,23 +100,40 @@ class Run:
         self.dir = directory
         self.path = self.dir / "watch.json"
 
-    def read(self) -> dict:
+    def read(self, *, strict=False) -> dict:
+        """The state. For whoever only looks, one that can't be read counts as none. STRICT is for whoever writes it or acts on
+        it: only a missing file is empty then, and anything else that isn't a JSON object is refused."""
+        why = "it holds no whole JSON object"
         try:
-            data = json.loads(self.path.read_text())
-        except (OSError, ValueError):
+            if isinstance(data := json.loads(self.path.read_text()), dict):
+                return data
+        except FileNotFoundError:
             return {}
-        return data if isinstance(data, dict) else {}
+        except (OSError, ValueError) as e:
+            why = getattr(e, "strerror", None) or why
+        if strict:
+            raise Problem(f"the run's state can't be read: {portable(str(self.path), self.root)} ({why}). The file was left as it "
+                          "is: tell the user before anybody changes it")
+        return {}
 
-    def update(self, **fields) -> dict:
+    @contextlib.contextmanager
+    def edit(self):
+        """The state, to change in place. It is written when the block ends, and not at all when the block fails.
+
+        A watcher and a controller can change different fields at once. The lock covers the read as well as the
+        replacement, so both changes stay."""
         self.dir.mkdir(parents=True, exist_ok=True)
-        # A watcher and a controller can update different fields at once.
-        # Guard the read as well as the replacement to retain both updates.
         with self.path.with_suffix(".lock").open("a") as lock:
             fcntl.flock(lock, fcntl.LOCK_EX)
-            data = {**self.read(), **fields}
+            data = self.read(strict=True)
+            yield data
             tmp = self.path.with_suffix(".tmp")
             tmp.write_text(json.dumps(data, indent=1) + "\n")
             os.replace(tmp, self.path)
+
+    def update(self, **fields) -> dict:
+        with self.edit() as data:
+            data.update(fields)
         return data
 
 
