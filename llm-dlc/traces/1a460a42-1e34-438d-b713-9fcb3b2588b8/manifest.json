@@ -12,29 +12,29 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:55:06.840Z",
-  "ended": "2026-12-25T17:54:04.250Z",
-  "duration_seconds": 208737,
+  "ended": "2026-12-25T18:31:10.022Z",
+  "duration_seconds": 210963,
   "stats": {
-    "turns": 72,
-    "api_calls": 1692,
-    "tool_calls": 2528,
-    "tool_errors": 42,
-    "compactions": 20,
+    "turns": 77,
+    "api_calls": 1789,
+    "tool_calls": 2682,
+    "tool_errors": 46,
+    "compactions": 21,
     "peak_context_tokens": 567191,
     "usage": {
-      "input_tokens": 3536,
-      "output_tokens": 3442943,
-      "cache_read_input_tokens": 572153038,
-      "cache_creation_input_tokens": 10094121
+      "input_tokens": 3740,
+      "output_tokens": 3603433,
+      "cache_read_input_tokens": 603402123,
+      "cache_creation_input_tokens": 10503026
     }
   },
   "tools": {
-    "Bash": 2436,
+    "Bash": 2589,
     "SendMessage": 34,
     "ToolSearch": 13,
     "Read": 12,
+    "Write": 10,
     "TaskStop": 9,
-    "Write": 9,
     "ListAgents": 7,
     "Agent": 4,
     "Skill": 3,
@@ -49,7 +49,8 @@
     "~/.cache/in-the-loop/itl-write-perf-2026-12-23/scripts/disk.c",
     "~/.cache/in-the-loop/itl-write-perf-2026-12-23/scripts/grow.py",
     "~/.cache/in-the-loop/reports/itl-switch-2026-12-24/heads.py",
-    "~/.cache/in-the-loop/tmp/claude-1001/s/663163222712/scratchpad/jet-1/cache_cases.py"
+    "~/.cache/in-the-loop/tmp/claude-1001/s/663163222712/scratchpad/jet-1/cache_cases.py",
+    "~/.cache/in-the-loop/tmp/claude-1001/s/663163222712/scratchpad/jet-4/report.py"
   ],
   "context_windows": [
     {
@@ -335,24 +336,38 @@
     {
       "index": 20,
       "started": "2026-12-25T17:04:18.912Z",
-      "ended": "2026-12-25T17:54:04.250Z",
-      "turns": 7,
-      "api_calls": 99,
+      "ended": "2026-12-25T18:02:44.613Z",
+      "turns": 11,
+      "api_calls": 128,
       "usage": {
-        "input_tokens": 212,
-        "output_tokens": 177467,
-        "cache_read_input_tokens": 30040621,
-        "cache_creation_input_tokens": 470732
+        "input_tokens": 278,
+        "output_tokens": 218157,
+        "cache_read_input_tokens": 45340819,
+        "cache_creation_input_tokens": 541448
       },
-      "peak_context_tokens": 493632
+      "peak_context_tokens": 564346
+    },
+    {
+      "index": 21,
+      "started": "2026-12-25T18:02:45.560Z",
+      "ended": "2026-12-25T18:31:10.022Z",
+      "turns": 1,
+      "api_calls": 68,
+      "usage": {
+        "input_tokens": 138,
+        "output_tokens": 119800,
+        "cache_read_input_tokens": 15948887,
+        "cache_creation_input_tokens": 338189
+      },
+      "peak_context_tokens": 359740
     }
   ],
   "log": {
-    "sha256": "e964390b47189359e9d24bd0f2bf46db483c966a42a1da593da871175293de02",
-    "bytes": 23061228,
-    "lines": 19312,
+    "sha256": "4bcae25ba384fade351a28f47aea438d28e660b2b1a7a1368e4f82d0479f5b87",
+    "bytes": 24047986,
+    "lines": 20514,
     "gzip_bytes": null,
-    "cutId": "b2fa04c0c724e6355e0d8e3e9864a42ca377df96c4c4a81a35bdfa3eba587b0f",
+    "cutId": "0a61b4705d71964435f31d8a72c331f393e07fae07dc5c41106d952921e75808",
     "generation": 1,
     "stream": "1a460a42-1e34-438d-b713-9fcb3b2588b8"
   },
@@ -882,6 +897,14 @@
       "summary": "Job results · 1 passed",
       "body": "Outputs applied for 0 of the 1 job(s); 1 declared or produced none. 20261225-174439-test-stream-and-paired-proofs-after-corr-2593260745f3: passed: 7 passed step(s) in 7m00s, peak 3.3 GiB (estimated 8m00s, 6.0 GiB); signals: cargo:tests×1 Collected by the shared verification keeper.",
       "log_sha256": "e964390b47189359e9d24bd0f2bf46db483c966a42a1da593da871175293de02"
+    },
+    {
+      "change_id": "xxwrorwyyuxrvlkurzrlznrryxzqomrq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Return proof-04-unicode-parsing to the brief queue",
+      "body": "`brief_queue.py release proof-04-unicode-parsing` puts it back where it was.",
+      "log_sha256": "4bcae25ba384fade351a28f47aea438d28e660b2b1a7a1368e4f82d0479f5b87"
     }
   ],
   "logs": {
@@ -1287,6 +1310,15 @@
       "lines": 19312,
       "gzip_bytes": null,
       "cutId": "b2fa04c0c724e6355e0d8e3e9864a42ca377df96c4c4a81a35bdfa3eba587b0f",
+      "stream": "1a460a42-1e34-438d-b713-9fcb3b2588b8",
+      "generation": 1
+    },
+    "4bcae25ba384fade351a28f47aea438d28e660b2b1a7a1368e4f82d0479f5b87": {
+      "url": null,
+      "bytes": 24047986,
+      "lines": 20514,
+      "gzip_bytes": null,
+      "cutId": "0a61b4705d71964435f31d8a72c331f393e07fae07dc5c41106d952921e75808",
       "stream": "1a460a42-1e34-438d-b713-9fcb3b2588b8",
       "generation": 1
     }
