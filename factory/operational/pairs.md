@@ -145,13 +145,13 @@ Running the desk by hand and repairing a source remain separate operations.
 
 The child checks writer receipts only for rounds that can appear. Its first observation reads
 all pair events. While following, it retains their selected facts in memory and requests only events
-after the last sequence. Every observation rereads current owners, queues, pause state, open bases
+after the last pair event, using the kind indexes to skip unrelated work. Every observation rereads current owners, queues, pause state, open bases
 and writer evidence, even if no event was appended. It reevaluates the desk at the new observation time.
 No event history is copied into SQLite or sent to the viewer.
 
 The child holds the journal directory open to detect replacement even if a restore used the same ID.
-It also checks that the last remembered event is still at its place, so a copy put back into the same
-directory is read from the beginning.
+It checks that the last remembered pair event still matches and that no pair event has appeared
+in a sequence range previously occupied by other kinds. A mismatch discards the remembered facts.
 A failed reading, a new permit or epoch, a restart or an independent one-shot starts again from the
 beginning. A restored installation needs a fresh grant. A long history can still exhaust the first
 reading's ten-second budget. Keep the history intact and investigate repeated 503 responses.

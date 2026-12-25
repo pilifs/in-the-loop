@@ -12,20 +12,30 @@ from . import pairs_board
 def capture(work, authority, repository, previous=None):
     """Bracket the writer observation with the same work head, even without a new event.
 
-    The journal only grows, so the last remembered event at its place vouches for all before it. A copy
-    put back into the same directory can be longer than the one it replaced and lack that event.
+    ITL appends in place. Detect a copy restored over this directory even
+    when it has already grown past the old sequence. Other kinds can follow
+    the last pair event. Never skip past the event we can actually check.
     """
     last = previous.events[-1:] if previous else ()
+    prefix = previous
+    if previous:
+        after = last[0].seq if last else 0
+        if after < previous.seq:
+            prefix = replace(previous, head="", seq=after)
     for attempt in range(2):
         try:
-            cut, consumers = evidence.history(work, repository, previous)
-            if previous and previous.head == cut.head:
-                evidence.require(previous.seq == cut.seq)
+            cut, consumers = evidence.history(work, repository, prefix)
+            if previous:
+                evidence.require(cut.seq >= previous.seq and (cut.head != previous.head or cut.seq == previous.seq))
+                # A pair fact in a range previously occupied by other kinds
+                # invalidates the whole prefix. The retry starts cold.
+                if len(cut.events) > len(previous.events):
+                    evidence.require(cut.events[len(previous.events)].seq > previous.seq)
             cut = replace(cut, bindings=tuple(evidence.bindings(work, cut, consumers)))
             line = evidence.writer(authority, *pairs_board.writer_inputs(cut))
             _, _, (status, *known) = evidence.ask(work, [{"status": {}}, *({"show": e.id} for e in last)], cut)
             evidence.require(status["events"] == cut.seq and status["paused"] is cut.paused)
-            evidence.require(all(row and row["seq"] == e.seq for row, e in zip(known, last)))
+            evidence.require(all(row and evidence.select(row, e.kind) == e for row, e in zip(known, last)))
             if not attempt and line.problem == "writer-moved":
                 continue
             return cut, line

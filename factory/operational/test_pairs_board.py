@@ -278,7 +278,7 @@ class Mapping(unittest.TestCase):
         def read(previous=None):
             cursors.clear()
             cut, line = pairs_capture.capture(work, authority, "fixture", previous)
-            self.assertEqual(min(cursors), previous.seq if previous else 0)
+            self.assertEqual(min(cursors), previous.events[-1].seq if previous and previous.events else 0)
             return cut, pairs_board.board(cut, line, **INFO)
 
         work.ask.side_effect = ask
@@ -307,3 +307,18 @@ class Mapping(unittest.TestCase):
         head = "4"*64
         self.assertRaises(ValueError, read, changed)
         self.assertNotIn(lost["event"]["id"], [e.id for e in read()[0].events])
+        # The last pair fact survives, but a trailing unrelated event
+        # becomes a report when an older copy grows along a different path.
+        append("Other")
+        head = "5"*64
+        mixed, _ = read()
+        append("Other")
+        head = "6"*64
+        self.assertEqual(read(mixed), read())
+        events[-2]["event"].update(kind="PairHandoff", data=dict(member=member, phase="new", state="blocked"))
+        head = "7"*64
+        self.assertRaises(ValueError, read, mixed)
+        self.assertEqual(read()[0].events[-1].state, "blocked")
+        events[-3]["event"]["data"]["phase"] = "different"
+        events[-2]["event"]["kind"] = "Other"
+        self.assertRaises(ValueError, read, mixed)
