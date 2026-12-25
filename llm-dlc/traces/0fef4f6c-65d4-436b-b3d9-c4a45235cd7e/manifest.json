@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2026-12-25T14:28:27.845Z",
-  "duration_seconds": 196302,
+  "ended": "2026-12-25T16:21:13.579Z",
+  "duration_seconds": 203067,
   "stats": {
-    "turns": 52,
-    "api_calls": 1138,
-    "tool_calls": 1556,
+    "turns": 53,
+    "api_calls": 1152,
+    "tool_calls": 1582,
     "tool_errors": 27,
-    "compactions": 10,
+    "compactions": 11,
     "peak_context_tokens": 567004,
     "usage": {
-      "input_tokens": 2374,
-      "output_tokens": 1773977,
-      "cache_read_input_tokens": 373058093,
-      "cache_creation_input_tokens": 6376557
+      "input_tokens": 2402,
+      "output_tokens": 1796189,
+      "cache_read_input_tokens": 374563390,
+      "cache_creation_input_tokens": 6515650
     }
   },
   "tools": {
-    "Bash": 1522,
+    "Bash": 1548,
     "TaskStop": 12,
     "ToolSearch": 8,
     "Write": 4,
@@ -199,14 +199,28 @@
         "cache_creation_input_tokens": 258228
       },
       "peak_context_tokens": 279779
+    },
+    {
+      "index": 11,
+      "started": "2026-12-25T15:23:13.030Z",
+      "ended": "2026-12-25T16:21:13.579Z",
+      "turns": 1,
+      "api_calls": 14,
+      "usage": {
+        "input_tokens": 28,
+        "output_tokens": 22212,
+        "cache_read_input_tokens": 1505297,
+        "cache_creation_input_tokens": 139093
+      },
+      "peak_context_tokens": 160644
     }
   ],
   "log": {
-    "sha256": "8b3d8b243fe5f8b6ed228df21bad434b0f327c977a38ea551e38bce05b5a0c9f",
-    "bytes": 13142672,
-    "lines": 12257,
+    "sha256": "44ad822b1273e8d7005898f1e2097e491c030e7fdf6913b0cdb2a94e5a80f689",
+    "bytes": 13408128,
+    "lines": 12481,
     "gzip_bytes": null,
-    "cutId": "829c0dac432140926fefe7c9063a791391f48cf7f52ffaa62311e51a3e3e9fbe",
+    "cutId": "95d43fed66adcb31655a72bac17ce55b542952a598c428cecaa0ee0adc8c1788",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -899,6 +913,14 @@
       "summary": "proof-01-checked · 9 passed",
       "body": "Outputs applied for 9 of the 9 job(s). 20261225-130102-proof-01-checked-a5-nested-873b9f3f: passed: 2 passed step(s) in 8m19s, peak 115.5 MiB (estimated 11m00s, 4.0 GiB); 6 output file(s) changed Applied 6 output(s). 20261225-130102-proof-01-checked-a6-search-50f6d883: passed: 2 passed step(s) in 1m01s, peak 133.8 MiB (estimated 3m00s, 4.0 GiB); 22 output file(s) changed Applied 22 output(s). 20261225-130102-proof-01-checked-a7-int-f5d4f96e: passed: 2 passed step(s) in 35.1s, peak 176.6 MiB (estimated 5m00s, 4.0 GiB); 8 output file(s) changed Applied 8 output(s). 20261225-130102-proof-01-checked-a7-pairs-8aa160d3: passed: 2 passed step(s) in 4m18s, peak 597.4 MiB (estimated 7m00s, 4.0 GiB); 6 output file(s) changed Applied 6 output(s). 20261225-130102-proof-01-checked-a7-points-026049b8: passed: 2 passed step(s) in 19.7s, peak 126.9 MiB (estimated 3m00s, 4.0 GiB); 26 output file(s) changed Applied 26 output(s). 20261225-130102-proof-01-checked-random-divisors-b5544cf0: passed: 1 passed step(s) in 24m21s, peak 664.0 MiB (estimated 40m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261225-130102-proof-01-checked-random-ends-81a31c47: passed: 1 passed step(s) in 4m24s, peak 667.7 MiB (estimated 10m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261225-130102-proof-01-checked-random-floats-3238f4f1: passed: 1 passed step(s) in 1m17s, peak 241.8 MiB (estimated 8m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261225-130102-proof-01-checked-random-inputs-6fef6c4c: passed: 1 passed step(s) in 8m29s, peak 1.5 GiB (estimated 12m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
       "log_sha256": "8b3d8b243fe5f8b6ed228df21bad434b0f327c977a38ea551e38bce05b5a0c9f"
+    },
+    {
+      "change_id": "lplpsxnorlowssxlnttpyxuolurqysuk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Correct what a trimmed folder relies on after the line was replaced",
+      "body": "The guide for trimming job folders said that the writer's line only moves forward. Since today a part of the line that isn't on GitHub yet can be replaced to take out a private result. The writer keeps the old commits under refs of its own, so a trimmed folder still comes back from the exact commit in its note. The guide now says so, and how to bring those commits back from a backup.\n\nThe estimate listed trimmed folders whose commit is on the line and not on develop. A replaced commit would have dropped off that list, although only this machine has it. It now lists every trimmed folder whose commit develop lacks.\n\nBackups stay on the local disks while a result is held and for as long as the writer retains replaced history. So the archive gets no newer backup, and folders whose commit only the line has wait for the next push. The rule for trimming them is unchanged. Both guides say this now.\n\nVerified with a new quick test that fails on the old code, the quick tests and replays that the series reaches, lint and the guide links. A small made-up bundle gave back a replaced commit with the documented command. On the real records all 790 trimmed folders have their commit on develop. The tool's own slower test hasn't run on this commit.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "44ad822b1273e8d7005898f1e2097e491c030e7fdf6913b0cdb2a94e5a80f689"
     }
   ],
   "logs": {
@@ -1628,6 +1650,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "aa23cbda4df11c303374ab9d877bfef131bcb46d654c1d6308c175074e8ac50c",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "44ad822b1273e8d7005898f1e2097e491c030e7fdf6913b0cdb2a94e5a80f689": {
+      "url": null,
+      "bytes": 13408128,
+      "lines": 12481,
+      "gzip_bytes": null,
+      "cutId": "95d43fed66adcb31655a72bac17ce55b542952a598c428cecaa0ee0adc8c1788",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }

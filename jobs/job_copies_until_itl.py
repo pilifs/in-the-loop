@@ -116,14 +116,15 @@ def line_in_backup(archive) -> str | None:
 
 
 def relying(router) -> list[tuple[str, str]]:
-    """The trimmed folders that only the local line can restore until the next push: the commit and the attempt."""
-    line, found = unpushed(), []
+    """The trimmed folders whose commit GitHub's develop lacks: the commit and the attempt. The writer can replace a part of its line
+    and then keeps the old commits under refs of its own, so the line itself may not have them any more."""
+    pushed, found = commits(PUSHED), []
     with router.reader() as db:
         rows = db.execute("SELECT id, rel FROM allocations WHERE kind='work' AND state='live' ORDER BY id").fetchall()
     for row in rows:
         with contextlib.suppress(OSError, ValueError):   # an unreadable note is a matter for `folders`
             note = note_of(router.root / row["rel"])
-            if note.get("state") == "trimmed" and note.get("source") in line:
+            if note.get("state") == "trimmed" and note.get("source") not in pushed:
                 found.append((note["source"], row["id"]))
     return found
 
@@ -474,7 +475,7 @@ def check(ready: list[dict], stay: collections.Counter, trimmed: list[tuple[str,
         print(f"{n:6} {reason}")
     for what, some in (("can be trimmed", [(job["source"], job["id"]) for job in ready if job["ref"] == LINE]), ("are trimmed", trimmed)):
         if some:
-            print(f"{len(some)} that {what} rely on the local writer line until the next push, and on the daily backup if it is lost:")
+            print(f"{len(some)} that {what} rely on the local writer line until GitHub has their commit, and on the daily backup if it is lost:")
             for commit, attempt in some:
                 print(f"       {commit[:12]} {attempt}")
 

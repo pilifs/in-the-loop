@@ -989,8 +989,9 @@ backup's limits, and repeats what fails. Whatever goes wrong there, the backup s
 `python3 factory now` warns if the archive has not given back a copy of the last two days unchanged. The archive deletes
 nothing, and the sealed copy stays on this machine as well.
 
-Until the next push, the archive's copy is the only one off this machine of the commits that `develop` lacks. The
-[trim of finished job folders](../jobs/storage.md#repository-copies-in-finished-job-folders) relies on it for them.
+Commits that `develop` lacks have a copy off this machine only in a backup that the archive holds. While the backups stay on
+the two disks, newer commits have none until the next push. The
+[trim of finished job folders](../jobs/storage.md#repository-copies-in-finished-job-folders) then waits for that push.
 
 systemd counts the file cache in the memory peak of a run. So that number can reach the service's limit of 1 GB, and the
 kernel then drops cache instead of stopping anything. On 2026-12-25 the programs themselves needed 0.3 GB, and the backup

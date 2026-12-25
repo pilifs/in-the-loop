@@ -24,6 +24,8 @@ sys.path += [str(Path(__file__).resolve().parents[1] / tools) for tools in ("lib
 from cost_tier import cost  # noqa: E402
 from factory.base import decided  # noqa: E402
 from factory.services import backup  # noqa: E402
+sys.path.append(str(Path(__file__).resolve().parents[1] / "lib/tools"))
+from cost_tier import cost  # noqa: E402
 
 
 class JobCopies(unittest.TestCase):
@@ -215,6 +217,26 @@ class JobCopies(unittest.TestCase):
                 self.assertEqual(tool.named(repo), {one: {"deep/named"}})
                 with self.assertRaises(ValueError):
                     tool.named(outside)
+
+    def test_a_trimmed_folder_stays_listed_after_the_line_was_replaced(self):
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(tool, "ROOT", Path(tmp)):
+            tool.git("init", "-q")
+            empty = tool.git("mktree", input=b"").decode().strip()
+            who = {**os.environ, **{f"GIT_{role}_{what}": "t@example.invalid" for role in ("AUTHOR", "COMMITTER") for what in ("NAME", "EMAIL")}}
+            pushed, replaced, landed = (tool.git("commit-tree", "-m", name, empty, env=who).decode().strip()
+                                        for name in ("pushed", "replaced", "landed"))
+            for ref, commit in ((tool.PUSHED, pushed), (tool.LINE, landed), (f"refs/itl/writer/v1/retained/{replaced}", replaced)):
+                tool.git("update-ref", ref, commit)
+            db = sqlite3.connect(":memory:")
+            db.row_factory = sqlite3.Row
+            db.execute("CREATE TABLE allocations(id, rel, kind, state)")
+            for name, commit, state in (("a", pushed, "trimmed"), ("b", replaced, "trimmed"), ("c", landed, "trimmed"), ("d", landed, "restored")):
+                db.execute("INSERT INTO allocations VALUES (?, ?, 'work', 'live')", (name, name))
+                (Path(tmp) / name).mkdir()
+                (Path(tmp) / name / tool.NOTE).write_text(json.dumps({"state": state, "source": commit}))
+            router = mock.Mock(root=Path(tmp), reader=lambda: contextlib.nullcontext(db))
+            self.assertEqual(tool.relying(router), [(replaced, "b"), (landed, "c")])
+            db.close()
 
     def test_incomplete_blob_never_becomes_an_existing_file_on_retry(self):
         with tempfile.TemporaryDirectory() as tmp, tool.directory(tmp, "") as fd:
