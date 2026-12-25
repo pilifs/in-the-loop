@@ -18,11 +18,11 @@ def main():
     else:
         print("Live dispatch is off.", file=sys.stderr)
         return 1
-    if len(sys.argv) > 1 and sys.argv[1] in ("approve", "stop", "restart", "cancel"):
+    if len(sys.argv) > 1 and sys.argv[1] in ("approve", "stop", "restart", "cancel", "continue"):
         from .dispatch_approval import operator
         return operator(sys.argv[1:])
     if not sys.argv[1:] or sys.argv[1] not in ("draft", "withdraw", "status", "inbox", "wait",
                                                "read", "ack", "relay", "relayed"):
-        print("Use draft, withdraw, approve, wait, relay, relayed, inbox, read, ack, status, cancel, stop or restart.", file=sys.stderr)
+        print("Use draft, withdraw, approve, wait, relay, relayed, inbox, read, ack, status, cancel, continue, stop or restart.", file=sys.stderr)
         return 1
     return run.run(["dispatch", *sys.argv[1:]])

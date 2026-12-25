@@ -32,6 +32,8 @@ def offer(desk, batch, submit=None):
     require((submit is None and desk.d.programs is not None) or
             (submit is not None and desk.d.verifier.rehearsal and desk.d.programs is None),
             "missing or conflicting transport")
+    if desk.d.programs:
+        desk.d.programs.available(desk.d)
     lines = []
     for row in desk.status(batch):
         if row["route"] == "relay" or row["availability"] != "open" or row["state"] != "waiting":
@@ -40,6 +42,9 @@ def offer(desk, batch, submit=None):
         try:
             check(desk, desk.ticket(delivery))
             if row["route"] == "queue":
+                if desk.d.programs and not desk.d.programs.ready():
+                    lines.append(f"{row['name']} · Codex unavailable, still waiting")
+                    continue
                 def send(notice):
                     ticket = desk.ticket(notice.delivery)
                     require(ticket.state == "attempting", "notice is no longer pending")
@@ -53,7 +58,12 @@ def offer(desk, batch, submit=None):
                     check(desk, desk.ticket(delivery))
                     lines.append(f"Paste for {notice.name} · {notice.line}")
                     desk.finish(delivery, "offered")
-        except (Problem, itl.WorkError):
+        except Problem as exc:
+            if str(exc) == "session outside the throwaway list":
+                lines.append(f"{row['name']} · {exc}")
+                continue
+            lines.append(f"{row['name']} · check status before continuing")
+        except itl.WorkError:
             lines.append(f"{row['name']} · check status before continuing")
     return lines
 

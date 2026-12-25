@@ -11,6 +11,7 @@ from factory.base import pairing
 from factory.base.problem import Problem
 from factory.base.refs import key
 from factory.rules.pair_dispatch import identity, instructions, require, verify_selection
+from .dispatch_clients import NotStarted
 from .pair_dispatch import CONTROL, event, guards, roster, slot, still_current
 
 SERVICE = itl.service("dispatch-notices")
@@ -137,7 +138,12 @@ class Deliveries:
                    itl.check(item="dispatch/" + ident, generation=1),
                    itl.check(command=ident, state=[ticket.state])]
         if result == "attempting":
-            changes.append(itl.put("dispatch/attempt/" + ident, key(destination) if destination else True, 0))
+            name = "dispatch/attempt/" + ident
+            prior, generation = self.work.value(name)
+            require(prior is None, "already attempted")
+            if generation:
+                receipt = key(["receipt", ident, result, generation])
+            changes.append(itl.put(name, key(destination) if destination else True, generation))
         changes.extend([event(actor, "DispatchReceipt", receipt, dict(delivery=ident, result=result), ident),
                         itl.answer(ident, state, receipt, states=[ticket.state])])
         self.d.expiry(ticket.document["expires"])
@@ -189,6 +195,15 @@ class Deliveries:
             return
         try:
             accepted = send(notice) is True
+        except NotStarted:
+            # Only a failed exec can give the reservation back. An exit code,
+            # timeout, lost reply or failure recording this transition cannot.
+            name = "dispatch/attempt/" + delivery
+            value, generation = self.work.value(name)
+            require(value is True, "expected a reserved queue attempt")
+            self.work.apply(itl.put(name, None, generation),
+                            itl.answer(delivery, "pending", states=["attempting"]))
+            return
         except Exception:  # A faulty adapter consumes this attempt, never the next recipient.
             accepted = False
         self.finish(delivery, "accepted" if accepted else "unknown")

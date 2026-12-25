@@ -69,6 +69,11 @@ def approve(desk, draft):
     foreground()
     batch = d.release(payload, signature, fresh=True)
     display("Approved batch " + batch)
+    remaining(desk, batch)
+
+
+def remaining(desk, batch):
+    """Explicit recovery after an interruption. No ambiguous attempt can run again."""
     for notice in offer(desk, batch):
         display(notice)
     display("\n".join(progress(desk.status(batch))))
@@ -81,10 +86,12 @@ def operator(args):
     try:
         foreground()
         action, *words = args
-        require(len(words) == (1 if action in ("approve", "cancel") else 0), "wrong number of arguments")
+        require(len(words) == (1 if action in ("approve", "cancel", "continue") else 0), "wrong number of arguments")
         desk = Deliveries(connect())
         if action == "approve":
             approve(desk, words[0])
+        elif action == "continue":
+            remaining(desk, identity(words[0]))
         elif action == "cancel":
             desk.d.close(desk.manifest(identity(words[0]))["draft"])
             display("Outstanding deliveries cancelled.")

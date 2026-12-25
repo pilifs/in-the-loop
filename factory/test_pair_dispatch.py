@@ -434,7 +434,7 @@ class Batch(unittest.TestCase):
                 raise RuntimeError("client failed unexpectedly")
             return SimpleNamespace(returncode=0)
 
-        with patch("factory.services.dispatch_clients.run", side_effect=client):
+        with patch("factory.services.dispatch_clients.run", side_effect=client), patch.object(Programs, "ready", return_value=True):
             self.assertEqual(len(offer(desk, batch)), 1)
             offer(desk, batch)
         self.assertEqual([a[3] for a in seen], [lab.actors[n]["id"] for n in ("Birch-W", "Cedar-W")])
@@ -451,6 +451,29 @@ class Batch(unittest.TestCase):
             self.assertEqual([x["to"] for x in results], [None, None, "Autumn"])
             self.assertEqual(relayed(desk, relay, results[2]["delivery"], "accepted"), "unknown")
         self.assertEqual([a["state"] for a in desk.status(batch)][1::2], ["waiting", "waiting", "unknown"])
+
+    @cost("tool")
+    def test_missing_executable_does_not_consume_the_only_offer(self):
+        from factory.services.dispatch_clients import Programs
+        from factory.services.dispatch_routes import offer
+        from unittest.mock import patch
+        lab, desk, batch, _ = self.approved(1)
+        d = lab.dispatch
+        d.programs = Programs(d.scope, d.verifier, frozenset(
+            (name, a["client"], a["id"]) for name, a in lab.actors.items()))
+        with patch.object(Programs, "ready", return_value=False):
+            self.assertIn("still waiting", offer(desk, batch)[0])
+        with patch.object(Programs, "ready", return_value=True):
+            with patch("factory.services.dispatch_clients.Popen", side_effect=[PermissionError(), FileNotFoundError()]):
+                for _ in range(2):
+                    offer(desk, batch)
+                    self.assertEqual(desk.status(batch)[0]["state"], "waiting")
+            with patch("factory.services.dispatch_clients.run") as call:
+                call.return_value.returncode = 0
+                offer(desk, batch)
+                offer(desk, batch)
+                call.assert_called_once()
+            self.assertEqual(desk.status(batch)[0]["state"], "accepted")
 
     @cost("tool")
     def test_crash_and_duplicate_couriers_cannot_repeat_an_attempt(self):
@@ -747,7 +770,7 @@ class Commands(unittest.TestCase):
         actor = dict(client="codex", id=str(uuid.uuid4()))
         other = dict(client="claude", id=str(uuid.uuid4()))
         notice = Notice("A", "queue", key("notice"))
-        with patch("factory.services.dispatch_clients.run") as launch:
+        with patch("factory.services.dispatch_clients.Popen") as launch:
             for trial in (True, False):
                 d = SimpleNamespace(scope=scope, verifier=SimpleNamespace(rehearsal=trial))
                 for allowed in [None, frozenset(), frozenset({("B", "codex", actor["id"])})]:
