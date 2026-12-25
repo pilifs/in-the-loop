@@ -16,6 +16,8 @@ def folder() -> Path:
 
 
 def keep(call: dict) -> None:
+    if call["command"].split()[0] == "store":
+        return  # A cold status must leave the state directory absent.
     now = datetime.now(timezone.utc)
     line = json.dumps({"at": now.isoformat(timespec="seconds"), "client": person.client(), **call}) + "\n"
     try:

@@ -325,7 +325,8 @@ class ItsOwnCode(unittest.TestCase):
     def test_the_queue_watches_every_folder_that_its_code_moved_into(self):
         # A forgotten folder says nothing: after a landing the queue would go on with the old code.
         moved = {folder.parent.relative_to(brief_queue.CODE_ROOT).as_posix() for folder in (brief_queue.CODE_ROOT / "factory").glob("*/__init__.py")}
-        self.assertEqual(moved - {"factory/commands"} - {folder for folder, _ in brief_queue.OWN_CODE}, set())
+        # The operational store has its own follower. The queue never imports it or starts it.
+        self.assertEqual(moved - {"factory/commands", "factory/operational"} - {folder for folder, _ in brief_queue.OWN_CODE}, set())
 
 
 @cost("tool")

@@ -12,37 +12,38 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T20:50:56.625Z",
-  "ended": "2026-12-24T23:36:33.431Z",
-  "duration_seconds": 96337,
+  "ended": "2026-12-25T00:15:21.204Z",
+  "duration_seconds": 98665,
   "stats": {
-    "turns": 25,
-    "api_calls": 1110,
-    "tool_calls": 1823,
+    "turns": 26,
+    "api_calls": 1190,
+    "tool_calls": 1943,
     "tool_errors": 32,
     "compactions": 4,
     "peak_context_tokens": 550035,
     "usage": {
-      "input_tokens": 1885669,
-      "output_tokens": 334275,
-      "cache_read_input_tokens": 269142339,
+      "input_tokens": 1993215,
+      "output_tokens": 362818,
+      "cache_read_input_tokens": 286600815,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 912,
-    "Bash": 763,
-    "followup_task": 52,
-    "apply_patch": 47,
-    "send_message": 29,
+    "exec": 969,
+    "Bash": 803,
+    "apply_patch": 57,
+    "followup_task": 55,
+    "send_message": 38,
     "spawn_agent": 9,
     "interrupt_agent": 4,
-    "list_agents": 3,
+    "list_agents": 4,
     "request_user_input_async": 2,
     "send_message_to_user_async": 2
   },
   "files_touched": [
     "~/code/in-the-loop-factory-views/.itl/README.md",
     "~/code/in-the-loop-factory-views/.itl/factory-views.toml",
+    "~/code/in-the-loop-factory-views/.itl/operational-store.toml",
     "~/code/in-the-loop-factory-views/factory/README.md",
     "~/code/in-the-loop-factory-views/factory/actions.md",
     "~/code/in-the-loop-factory-views/factory/borders.py",
@@ -51,11 +52,16 @@
     "~/code/in-the-loop-factory-views/factory/commands/now.py",
     "~/code/in-the-loop-factory-views/factory/commands/store.py",
     "~/code/in-the-loop-factory-views/factory/operational/README.md",
+    "~/code/in-the-loop-factory-views/factory/operational/catalog.py",
     "~/code/in-the-loop-factory-views/factory/operational/database.py",
     "~/code/in-the-loop-factory-views/factory/operational/follow.py",
+    "~/code/in-the-loop-factory-views/factory/operational/maintenance.py",
     "~/code/in-the-loop-factory-views/factory/operational/project.py",
     "~/code/in-the-loop-factory-views/factory/operational/query.py",
+    "~/code/in-the-loop-factory-views/factory/operational/test_admissions.py",
+    "~/code/in-the-loop-factory-views/factory/operational/test_database.py",
     "~/code/in-the-loop-factory-views/factory/operational/test_disclosure.py",
+    "~/code/in-the-loop-factory-views/factory/operational/test_maintenance.py",
     "~/code/in-the-loop-factory-views/factory/operational/test_store.py",
     "~/code/in-the-loop-factory-views/factory/run.py",
     "~/code/in-the-loop-factory-views/factory/services/job_cache.py",
@@ -158,24 +164,24 @@
     {
       "index": 4,
       "started": "2026-12-24T23:20:14.886Z",
-      "ended": "2026-12-24T23:36:33.431Z",
-      "turns": 1,
-      "api_calls": 106,
+      "ended": "2026-12-25T00:15:21.204Z",
+      "turns": 2,
+      "api_calls": 186,
       "usage": {
-        "input_tokens": 167742,
-        "output_tokens": 34930,
-        "cache_read_input_tokens": 11758105,
+        "input_tokens": 275288,
+        "output_tokens": 63473,
+        "cache_read_input_tokens": 29216581,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 167261
+      "peak_context_tokens": 258077
     }
   ],
   "log": {
-    "sha256": "0ac87f758594a0e8054a2c040db09e3451878a05046df93b4c615223d0c9267e",
-    "bytes": 12557027,
-    "lines": 8815,
+    "sha256": "d935782dafc565542827b7ad60c4f31640a8cc0d5eb2e5928fb06ad7f34ec353",
+    "bytes": 13375652,
+    "lines": 9442,
     "gzip_bytes": null,
-    "cutId": "3e567cc5749cd10afa618d699e1d799d5b7b658d090b6de7756f2897adacd71d",
+    "cutId": "9874a596741e695e81b53c4aba3b186fc80a8288695d1206d7d83394a6ade916",
     "generation": 1,
     "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f"
   },
@@ -364,9 +370,34 @@
       "summary": "Job results · 1 passed",
       "body": "Outputs applied for 1 of the 1 job(s). 20261224-230645-verify-the-redb-5-0-1-build-input-offlin-9ef5731644a0: passed: 1 passed step(s) in 0.2s, peak 3.7 MiB (estimated 10.0s, 256.0 MiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
       "log_sha256": "0ac87f758594a0e8054a2c040db09e3451878a05046df93b4c615223d0c9267e"
+    },
+    {
+      "change_id": "pwltvxyuzvtpmoutqrlwuzoqmxokkkrv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Stream recorded job actions into a private SQLite document store",
+      "body": "Add explicit initialization, catch-up and a foreground follower. Read a verified window of the writer ledger and commit each occurrence, change and position together. The job queue and landing writer remain independent.\n\nOffer direct status, action pages and resumable subscriptions with live holds. Verify historical lines, handle reconciliation lag and keep known gaps visible. The optional service checks its own landed files.\n\nAll 178 quick targets passed and 164 replays agreed. At ledger position 16691 all 47 observations, 43 clears and four open IDs matched independent replay. Isolated trials covered 24 process kills, a split commit and eight readers. Slow testing is left to the operator.",
+      "log_sha256": "a068b40883f7d341b5bc535db947d6c79af226fc3aba5d4f581f40ab22153287"
+    },
+    {
+      "change_id": "nrnksukxrlsylvmrlykpoyosnmlrqwuo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Project canonical jobs and receipts at each writer admission",
+      "body": "Verify the writer descriptors and compare exact predecessor trees. Commit each admission with its job versions, dependency links, receipt identities and writer position. Expose job history through guarded lookup and follow commands.\n\nCompare saved views at their original cut and validate incremental results against a fresh Git listing. Rebuild under one ownership lock with a bounded replay and atomic replacement. Keep action reads compatible and require explicit replay before upgrading an older store.\n\nAt writer position 16724 all 4396 job blobs and 4422 receipt blobs matched the pipeline inventory. Isolated trials recovered a removal, resubmission and receipt during downtime. The quick run across both milestones passed 181 targets and 164 replays. Slow testing remains with the operator.",
+      "log_sha256": "d935782dafc565542827b7ad60c4f31640a8cc0d5eb2e5928fb06ad7f34ec353"
     }
   ],
   "logs": {
+    "0ac87f758594a0e8054a2c040db09e3451878a05046df93b4c615223d0c9267e": {
+      "bytes": 12557027,
+      "lines": 8815,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "3e567cc5749cd10afa618d699e1d799d5b7b658d090b6de7756f2897adacd71d",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
     "0b53fcb61a2b32b1a583d91f9ad0873a18e65a5fe49829a8b2e463ae3e57c09a": {
       "bytes": 7419620,
       "lines": 5367,
@@ -403,6 +434,15 @@
       "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
       "generation": 1
     },
+    "4030e1242d924f1bbeb1a359beac6f9625183b682fdc43d314fcceaec4a50a2d": {
+      "bytes": 10146791,
+      "lines": 7366,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "e4171095bdec49ce09c92ac8f476f54b60aca7a6abc552fe98c4307f493f8384",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
     "406fc095fab8c54f3fa20ecb806d7bf9b522969efe879132147f5fca8355f23d": {
       "bytes": 6134604,
       "lines": 4082,
@@ -430,6 +470,15 @@
       "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
       "generation": 1
     },
+    "824f6cc660dcf9a3699ec60a9ed9b748f23827fa97419a4d108e9ecf531a11a0": {
+      "bytes": 10725571,
+      "lines": 7677,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "475669383fd3914dea2468283bbcc3e70fdc9a1d12a8c67a0f689ba547fa2119",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
     "830eae751b39018d972fe937394187a2677cda38fbdc6fd4287b8245813ce4a2": {
       "bytes": 6378452,
       "lines": 4363,
@@ -439,12 +488,39 @@
       "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
       "generation": 1
     },
+    "8311cb26f46d28b1f30a4fad4e032e39533ff7d662211a8269145949294d9815": {
+      "bytes": 11405176,
+      "lines": 8044,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "1d8be80ddc06984d62243880636b924d3f8d6350974406787dd793d98ac9172c",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
+    "83bc71aab401dcd5fbe9fac6c9838b9904ea7b6c84d4900e8efa004dfbe38a60": {
+      "bytes": 10669355,
+      "lines": 7583,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "d115c0726c10e0916c748a5bacc813b2c6b53f7bb5837d34cb855fbc74a18c37",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
     "8a0e909c0446b76c2504042ddef2aed07ca3d38854c5341e44dd70f73fd35604": {
       "bytes": 5565909,
       "lines": 3369,
       "gzip_bytes": null,
       "url": null,
       "cutId": "78ea2de2232ed124b233d460d6932e0a6e609595ae41d7f2794d4c3760705c25",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
+    "a068b40883f7d341b5bc535db947d6c79af226fc3aba5d4f581f40ab22153287": {
+      "bytes": 12514891,
+      "lines": 8761,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "b331df1d745e4d95cca970b3fb4120961b33440607c8a886d747839c3b617146",
       "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
       "generation": 1
     },
@@ -466,6 +542,15 @@
       "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
       "generation": 1
     },
+    "d935782dafc565542827b7ad60c4f31640a8cc0d5eb2e5928fb06ad7f34ec353": {
+      "bytes": 13375652,
+      "lines": 9442,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "9874a596741e695e81b53c4aba3b186fc80a8288695d1206d7d83394a6ade916",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
     "e4ab67b537abb8e24b9fb242f20db44493cf6098fdb2ae795717ae3c164d3204": {
       "bytes": 6685342,
       "lines": 4630,
@@ -476,74 +561,29 @@
       "generation": 1
     },
     "e69e73b0e8de2d43c75b015e9f61a406d9a03d25ccaf047dbcb0d60d33af1fa7": {
-      "url": null,
       "bytes": 8508861,
       "lines": 6125,
       "gzip_bytes": null,
+      "url": null,
       "cutId": "4c46e6069d6abe05927e409e6c5950be4d221ee8e47ca6a7b31aeb2186739093",
       "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
       "generation": 1
     },
-    "efcb117bf4a16ba67a9b63e30d5e91ac5c07785b8b8a28600d9cef58ec1e8395": {
-      "url": null,
-      "bytes": 8692085,
-      "lines": 6339,
-      "gzip_bytes": null,
-      "cutId": "f12027a2b691f6ef426ed0be7e397b5de4b409e2d2138ab0774fa851616c0dae",
-      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
-      "generation": 1
-    },
     "ee56041ea70856b213cc7c436eafb418caefdb4b258454e9c853c632a59f76b0": {
-      "url": null,
       "bytes": 9778511,
       "lines": 7093,
       "gzip_bytes": null,
+      "url": null,
       "cutId": "ed335078568eac3933cd337970a7e6cd21c2a89572cad5ce3af0780cf2805ba8",
       "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
       "generation": 1
     },
-    "4030e1242d924f1bbeb1a359beac6f9625183b682fdc43d314fcceaec4a50a2d": {
-      "url": null,
-      "bytes": 10146791,
-      "lines": 7366,
+    "efcb117bf4a16ba67a9b63e30d5e91ac5c07785b8b8a28600d9cef58ec1e8395": {
+      "bytes": 8692085,
+      "lines": 6339,
       "gzip_bytes": null,
-      "cutId": "e4171095bdec49ce09c92ac8f476f54b60aca7a6abc552fe98c4307f493f8384",
-      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
-      "generation": 1
-    },
-    "83bc71aab401dcd5fbe9fac6c9838b9904ea7b6c84d4900e8efa004dfbe38a60": {
       "url": null,
-      "bytes": 10669355,
-      "lines": 7583,
-      "gzip_bytes": null,
-      "cutId": "d115c0726c10e0916c748a5bacc813b2c6b53f7bb5837d34cb855fbc74a18c37",
-      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
-      "generation": 1
-    },
-    "824f6cc660dcf9a3699ec60a9ed9b748f23827fa97419a4d108e9ecf531a11a0": {
-      "url": null,
-      "bytes": 10725571,
-      "lines": 7677,
-      "gzip_bytes": null,
-      "cutId": "475669383fd3914dea2468283bbcc3e70fdc9a1d12a8c67a0f689ba547fa2119",
-      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
-      "generation": 1
-    },
-    "8311cb26f46d28b1f30a4fad4e032e39533ff7d662211a8269145949294d9815": {
-      "url": null,
-      "bytes": 11405176,
-      "lines": 8044,
-      "gzip_bytes": null,
-      "cutId": "1d8be80ddc06984d62243880636b924d3f8d6350974406787dd793d98ac9172c",
-      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
-      "generation": 1
-    },
-    "0ac87f758594a0e8054a2c040db09e3451878a05046df93b4c615223d0c9267e": {
-      "url": null,
-      "bytes": 12557027,
-      "lines": 8815,
-      "gzip_bytes": null,
-      "cutId": "3e567cc5749cd10afa618d699e1d799d5b7b658d090b6de7756f2897adacd71d",
+      "cutId": "f12027a2b691f6ef426ed0be7e397b5de4b409e2d2138ab0774fa851616c0dae",
       "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
       "generation": 1
     }

@@ -5,9 +5,11 @@ from __future__ import annotations
 import contextlib
 import hashlib
 import json
+import os
 from pathlib import Path
 import sqlite3
 import time
+from urllib.parse import quote
 import uuid
 
 from factory.base.refs import encoded
@@ -33,7 +35,7 @@ class Ledger:
         self.readonly = bool(readonly)
         if self.readonly:
             self.db = sqlite3.connect(
-                f"file:{self.path}?mode=ro",
+                f"file://{quote(os.fsencode(self.path.absolute()))}?mode=ro",  # Path.as_uri loads all of urllib.request
                 uri=True,
                 timeout=10,
                 isolation_level=None,

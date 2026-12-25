@@ -1,0 +1,19 @@
+[Unit]
+Description=Follow recorded ITL actions into the private operational store
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+WorkingDirectory=%h/code/in-the-loop
+ExecStart=/usr/bin/python3 factory store ingest --follow
+Environment=PYTHONDONTWRITEBYTECODE=1
+Environment=PATH=%h/.local/bin:/usr/bin:/bin
+UMask=0077
+MemoryMax=256M
+MemorySwapMax=0
+NoNewPrivileges=yes
+Restart=on-failure
+RestartSec=10s
+
+[Install]
+WantedBy=default.target

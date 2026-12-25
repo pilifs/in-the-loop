@@ -31,6 +31,15 @@ The runner, keeper and dark comparisons continue to read their own inputs.
 `python3 factory change show REVISION` reads the same Git history as the writer. For a commit on the writer line,
 an unreadable or missing follow-up ledger returns 3. Only a successful lookup can report no follow-up work.
 
+## Recorded job actions
+
+Use the [operational store](operational/README.md) to see recorded problems and the observations each clear resolved.
+Run `python3 factory store status` to check coverage. After an explicit `store init` and `store ingest`,
+`python3 factory store actions --open` lists outstanding observations. `store changes --follow` streams their history.
+`python3 factory store result JOB --history` shows the canonical job and receipt at each admission that changed them.
+Use `store compare` to check the saved cut and `store rebuild` for a verified replacement or an action-only store upgrade.
+The store has no role in admission or scheduling. Use `job show` for live work in progress.
+
 ## Interactive pairs
 
 Run `python3 factory pairs` to see interactive assignments and `python3 factory pairs --help` to list the group’s commands. The [pairs skill and commands](pairs.md) coordinate reviews, deliver advice at a recipient’s stopping point and keep one jj workspace per agent across domains.
@@ -48,9 +57,10 @@ Run `python3 factory pairs` to see interactive assignments and `python3 factory 
 | 2 | The command doesn't know these words |
 | 3 | Not now: something else has to happen first |
 | 4 | Only a person may do this |
+| 130 | Ctrl-C ended a command that keeps answering |
 
 - **What only a person may do is listed, with the line to type, and never run from here.** The tools behind those lines check for a person themselves.
-- **The call log** in `~/.local/state/in-the-loop/factory/` records the command name, client, duration, exit code and answer length. It omits arguments and answers. Help and unknown commands skip this log.
+- **The call log** in `~/.local/state/in-the-loop/factory/` records the command name, client, duration, exit code and answer length. It omits arguments and answers. Help, unknown commands and the store group skip this log so a cold check creates nothing.
 
 The older commands keep working. `python3 factory COMMAND --help` says which ones a command answers for.
 When a command runs an older tool, its full output goes to a separate local file under `~/.cache/in-the-loop/factory/`.

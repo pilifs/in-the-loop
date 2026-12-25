@@ -1,0 +1,9 @@
+# One private database under XDG_STATE_HOME (normally ~/.local/state).
+name = "operational"
+format = 1
+location = "in-the-loop/operational.sqlite"
+
+# These preferences can differ across checkouts sharing the database.
+# The writer supplies recorded actions and the canonical admissions for jobs and receipts.
+sources = ["writer"]
+max_age_seconds = 60
