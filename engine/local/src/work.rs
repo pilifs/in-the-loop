@@ -81,6 +81,20 @@ impl View {
     /// How many entries were recorded.
     pub fn count(&self) -> u64 { self.head.next }
 
+    /// A byte offset in the logical journal, unchanged by packing.
+    pub fn end(&self) -> u64 { self.end }
+
+    /// Verify a previously saved boundary, including when a pack now covers it.
+    pub fn contains(&self, head: &Head, end: u64) -> Result<bool> {
+        if head.next == self.count() { return Ok(head.sha256 == self.head() && end == self.end); }
+        if head.next > self.count() || end >= self.end { return Ok(false); }
+        if head.next == 0 {
+            let (header, first) = tail::beginning(Entries::identity(&self.stream), &Entries)?;
+            return Ok(*head == first && end == header.len() as u64);
+        }
+        Ok(self.ends(head, end)?)
+    }
+
     fn nearest(&self, prefix: &str, from: &str, forward: bool) -> Result<Option<(String, Row)>> {
         self.rows(|layers| layers.nearest(prefix, from, forward))?.map(|(key, cell)| Ok((key, super::past::parse(&cell)?))).transpose()
     }

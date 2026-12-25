@@ -213,48 +213,96 @@ pub struct Message {
     pub text: String,
 }
 
-/// A bounded suffix of the private landing record, newest first. The flag
-/// says that older records were omitted. Only a missing ref gives no rows.
-pub fn landing_records(cwd: &Path) -> io::Result<(Vec<Message>, bool)> {
-    const CHAIN: &str = "refs/itl/writer/v1/record";
-    const LIMIT: usize = 4096;
-    const BYTES: u64 = 16 << 20;
-    let invalid = || Error::new(ErrorKind::InvalidData, "invalid Git landing record");
+fn writer_head(cwd: &Path, name: &str) -> io::Result<Option<String>> {
+    let invalid = || Error::new(ErrorKind::InvalidData, "invalid Git writer ref");
     // Pin the exact ref before walking. A branch with the same spelling
     // must not supply evidence in a repository without a writer.
-    let tip = git(cwd).args(["show-ref", "--verify", "--hash", CHAIN]).output()?;
+    let tip = git(cwd).args(["show-ref", "--verify", "--hash", name]).output()?;
     if !tip.status.success() {
         // --quiet distinguishes absence (1) from a broken object (128).
-        let status = git(cwd).args(["show-ref", "--verify", "--quiet", CHAIN]).status()?;
-        return if status.code() == Some(1) { Ok((Vec::new(), false)) } else { Err(invalid()) };
+        let status = git(cwd).args(["show-ref", "--verify", "--quiet", name]).status()?;
+        return if status.code() == Some(1) { Ok(None) } else { Err(invalid()) };
     }
     let tip = std::str::from_utf8(&tip.stdout).map_err(|_| invalid())?.trim_end();
     if !full_id(tip) { return Err(invalid()); }
-    let mut cmd = git(cwd);
-    cmd.env("GIT_SHALLOW_FILE", "").args(["rev-list", "--first-parent", &format!("--max-count={LIMIT}"),
-        "--no-commit-header", "--format=%H%x00%P%x00%ct%x00%B%x00", tip, "--"]);
-    let raw = read_git(&mut cmd, |child| {
+    Ok(Some(tip.to_owned()))
+}
+
+/// Pin the private landing record separately from the descriptor journal.
+pub fn landing_head(cwd: &Path) -> io::Result<Option<String>> { writer_head(cwd, "refs/itl/writer/v1/record") }
+
+/// Pin the descriptor journal of the canonical line.
+pub fn descriptor_head(cwd: &Path) -> io::Result<Option<String>> { writer_head(cwd, "refs/itl/writer/v1/journal") }
+
+const RECORD_LIMIT: usize = 4096;
+
+fn invalid_record() -> Error { Error::new(ErrorKind::InvalidData, "invalid Git landing record") }
+
+fn record_messages(cmd: &mut Command) -> io::Result<Vec<(Message, String)>> {
+    const BYTES: u64 = 16 << 20;
+    let raw = read_git(cmd, |child| {
         let mut raw = Vec::new();
         child.stdout.take().unwrap().take(BYTES + 1).read_to_end(&mut raw)?;
         if raw.len() as u64 > BYTES { return Err(Error::new(ErrorKind::InvalidData, "landing record exceeds 16 MiB")); }
         Ok(raw)
     })?;
-    let text = std::str::from_utf8(&raw).map_err(|_| invalid())?;
+    let text = std::str::from_utf8(&raw).map_err(|_| invalid_record())?;
     let mut records = Vec::new();
-    let mut expected = tip;
-    for entry in text.strip_suffix("\0\n").ok_or_else(invalid)?.split("\0\n") {
+    for entry in text.strip_suffix("\0\n").ok_or_else(invalid_record)?.split("\0\n") {
         let mut fields = entry.split('\0');
         let (Some(id), Some(parent), Some(seconds), Some(body), None) =
-            (fields.next(), fields.next(), fields.next(), fields.next(), fields.next()) else { return Err(invalid()); };
-        if id != expected || id.is_empty() || records.len() >= LIMIT
-            || !parent.is_empty() && (parent.len() != tip.len() || !full_id(parent)) {
-            return Err(invalid());
+            (fields.next(), fields.next(), fields.next(), fields.next(), fields.next()) else { return Err(invalid_record()); };
+        if !full_id(id) || records.len() >= RECORD_LIMIT
+            || !parent.is_empty() && (parent.len() != id.len() || !full_id(parent)) {
+            return Err(invalid_record());
         }
-        records.push(Message { id: id.to_owned(), seconds: seconds.parse().map_err(|_| invalid())?, text: body.to_owned() });
+        let seconds = seconds.parse().map_err(|_| invalid_record())?;
+        records.push((Message { id: id.to_owned(), seconds, text: body.to_owned() }, parent.to_owned()));
+    }
+    Ok(records)
+}
+
+fn record_command(cwd: &Path) -> Command {
+    let mut cmd = git(cwd);
+    cmd.env("GIT_SHALLOW_FILE", "").args(["rev-list", "--no-commit-header", "--format=%H%x00%P%x00%ct%x00%B%x00"]);
+    cmd
+}
+
+/// Read a bounded page of a pinned chain, newest first, and return the
+/// first omitted parent. A rewind or fork cannot extend a saved checkpoint.
+pub fn landing_suffix(cwd: &Path, tip: &str, after: Option<&str>) -> io::Result<(Vec<Message>, Option<String>)> {
+    if !full_id(tip) || after.is_some_and(|id| id.len() != tip.len() || !full_id(id)) { return Err(invalid_record()); }
+    if Some(tip) == after { return Ok((vec![], Some(tip.to_owned()))); }
+    let mut cmd = record_command(cwd);
+    cmd.args(["--first-parent", &format!("--max-count={RECORD_LIMIT}"), tip]).args(after.map(|id| format!("^{id}"))).arg("--");
+    let mut records = Vec::new();
+    let mut expected = tip.to_owned();
+    for (record, parent) in record_messages(&mut cmd)? {
+        if record.id != expected { return Err(invalid_record()); }
+        records.push(record);
         expected = parent;
     }
-    if !expected.is_empty() && records.len() != LIMIT { return Err(invalid()); }
-    Ok((records, !expected.is_empty()))
+    let parent = (!expected.is_empty()).then_some(expected);
+    if parent.as_deref() != after && (records.len() != RECORD_LIMIT || parent.is_none()) { return Err(invalid_record()); }
+    Ok((records, parent))
+}
+
+/// Read just the immutable records selected by a local index, in the
+/// requested order. Detect missing objects even on a warm lookup.
+pub fn landing_messages(cwd: &Path, ids: &[String]) -> io::Result<Vec<Message>> {
+    if ids.is_empty() { return Ok(vec![]); }
+    if ids.len() > RECORD_LIMIT || !ids.iter().all(|id| full_id(id)) { return Err(invalid_record()); }
+    let rows = record_messages(record_command(cwd).arg("--no-walk=unsorted").args(ids).arg("--"))?;
+    if !rows.iter().map(|(m, _)| &m.id).eq(ids) { return Err(invalid_record()); }
+    Ok(rows.into_iter().map(|(message, _)| message).collect())
+}
+
+/// A bounded suffix of the private landing record, newest first. The flag
+/// says that older records were omitted. Only a missing ref gives no rows.
+pub fn landing_records(cwd: &Path) -> io::Result<(Vec<Message>, bool)> {
+    let Some(tip) = landing_head(cwd)? else { return Ok((Vec::new(), false)); };
+    let (records, parent) = landing_suffix(cwd, &tip, None)?;
+    Ok((records, parent.is_some()))
 }
 
 /// The messages of these commits, in their order.

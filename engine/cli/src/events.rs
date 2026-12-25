@@ -4,7 +4,7 @@ mod agy;
 mod claude;
 mod codex;
 pub(crate) mod hooks;
-mod origin;
+pub(crate) mod origin;
 mod reactions;
 pub(crate) mod stream;
 mod turns;
@@ -178,7 +178,7 @@ fn identity(source: &str, key: &str) -> Id {
     Id(u128::from_be_bytes(hash[..16].try_into().unwrap()))
 }
 
-const APP_SCOPE: Id = Id(u128::from_be_bytes(*b"itl-app-scope-v1"));
+pub(crate) const APP_SCOPE: Id = Id(u128::from_be_bytes(*b"itl-app-scope-v1"));
 
 // V1 requires a standard cause. General append and declared imports share
 // this anchor. The foreground relay can bind directly to its own start.

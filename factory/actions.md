@@ -318,6 +318,7 @@ An action changes something: a file, a store, a process or something outside thi
 | Action | Carried out by | Kept today | In itl |
 |---|---|---|---|
 | Ask to land a commit, or prepare a private one | `factory/landing/commit_writer.py` `request` | landing record | in part |
+| Relay prepared commits and landing outcomes after the writer releases its lock | `factory/landing/landing_relay.py` `deliver` | landing record and shared journal cursor | copied |
 | Bind a commit operation to its recorded caller or managed attempt | `factory/landing/commit_origin.py` `observe` | landing record | in part |
 | Record the incoming tip and selected resolutions | `factory/landing/writer_workspace.py` `_integration` | landing record | in part |
 | Land a commit | `factory/landing/commit_writer.py` `_admit` | landing record | copied |

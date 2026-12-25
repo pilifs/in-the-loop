@@ -463,6 +463,19 @@ class Events:
         args = ("--tools", "--json") if tools else ("--json",)
         return self._call(_revision(revision), *args, command="why", at=at, offline=offline)
 
+    def provenance(self, revision="HEAD", *, tools=False, as_of=None):
+        """Pin private and shared evidence together, or replay a saved v2 report.
+
+        Use a full commit ID and the report's file path for as_of. A later
+        withdrawal can prevent reproduction of a formerly active assertion.
+        """
+        args = [_revision(revision), "--json=v2"]
+        if tools:
+            args.append("--tools")
+        if as_of is not None:
+            args.extend(("--as-of", str(Path(as_of).resolve())))
+        return self._call(*args, command="why")
+
     def tools(self, selector=None, *, offline=None, at=None):
         """Read recorded tool calls for a session number, session ID or invocation ID.
 

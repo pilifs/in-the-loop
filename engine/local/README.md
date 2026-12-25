@@ -27,6 +27,28 @@ From the observed project, with `ENGINE` set to the absolute path of this worksp
 cargo run --locked --manifest-path "$ENGINE/Cargo.toml" -p itl-local --example failures -- "$(itl path)"
 ```
 
+## Commit provenance
+
+One directory under `itl/provenance-v2` belongs to the common Git directory, keyed by its canonical path,
+device, inode and creation time where available. The first local write registers the worktree stream there.
+The [v2 reader](../cli/README.md#pin-and-replay-a-commit-report) also discovers older recordings in verified
+Git worktrees on first use. A registration contains only the stream handle. It stays useful after the
+worktree goes away while the original private journal remains. A separate clone gets its own registry.
+An unregistered history of a removed worktree can only be read as an explicit offline copy.
+
+The writer, session and assertion indexes are disposable. Session rows pin positions and attachment references.
+The reader can seek past a long interval of unrelated work without opening its payloads. The interval and
+assertion indexes advance independently. A missing label can hide a withdrawal, so assertions from that
+journal are withheld until the missing detail returns. Its recorded tool calls remain available. One sealed tip names immutable tables and the exact
+source position they cover. A concurrent reader can apply a suffix in memory. A damaged checkpoint or
+another chain requires rebuilding from the source. The writer rebuild reads at most 131,072 records
+or 128 MiB and can fall back to a bounded recent suffix. Each local pass stops at 16,384 groups or the first group that brings the pass to 262,144
+records per source. A larger backlog shows a gap until another read catches up. A warm read checks the
+unchanged head and uses indexed rows. Tool lookups open only the needed event payloads.
+The reader considers up to 4,096 registered sources, 10,000 queued names and 800 matching small files.
+Keep the registry and private report receipts. Each receipt is an empty file named by the digest of the
+canonical report before its digest field was added. Deleting it prevents replay of that report.
+
 ## Storage contract
 
 Local files live under `$XDG_STATE_HOME/itl` or `$HOME/.local/state/itl`.

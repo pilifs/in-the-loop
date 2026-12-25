@@ -46,23 +46,6 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 - **Needs**: nothing to build. The stored places don't say which of the two stood first, once other briefs have moved. If two briefs remember the same one before them, release the one that stood further back first: C and then B gives A B C D. `brief_queue.py move` corrects a wrong order afterwards.
 - **Closes when**: no brief is left that was set aside before the fix landed, apart from archived ones.
 
-### VF-154: `itl why` and the backup miss some of what the shared history knows
-
-- **Importance**: 3
-- **Status**: open for points 1 and 2. Points 3 and 4 were fixed on 2026-12-25.
-- **Raised**: 2026-12-24 by SPY (session `98159796…`), at the user's request. Each limit was tried with the installed `itl` (`61bfa4b848a5`), in a throwaway home, and with a build of the faster write path (`d8067176704f` with its reviewer's changes), which behaves the same in the first three. Its next revision, `6434719c4712`, changes nothing in the code behind them.
-- **Found**:
-  1. **`itl why COMMIT` stops if Git no longer has the commit.** It says "Git commit history unavailable locally" and ends with exit code 2, although `itl work list --key commit=COMMIT` still finds the landing. Only a commit that this checkout's own history has seen gets an answer. The shared history isn't asked ([report.rs](../engine/cli/src/report.rs), `Selection::commit`).
-  2. **A tool call that still waits in another checkout looks like an unknown one.** A hook puts its event into the queue of its checkout, and the queue is saved after the turn. `itl why` saves the queue of its own checkout first and doesn't look into the others. Until then it says "none of the N journals here has it so far" ([shared.rs](../engine/cli/src/shared.rs), `Leads::find`).
-  3. **For a session that worked in two checkouts, `itl why` could name the wrong turn.** It took the first history that has the session, its own before the others, and counted the turn from that one alone. In the trial a turn had been broken off in the first checkout, and the commit was made in the second one. Asked in the first, the answer was the broken turn with its 4 tool calls. Asked in the second, it was the right one ([named.rs](../engine/cli/src/named.rs), `sessions`).
-  4. **The backup barely compared a shared history with its last good copy.** It only compared the number of entries, so another history with as many or more passed, and then counted as the last good copy. **Fixed on 2026-12-25** ([backup.py](../factory/services/backup.py), `closing`): the entry that ended the last good copy has to be at the same place, also if `itl work pack` has compressed that part since. This needed no change in `itl`. It was tried with journals that the installed `itl-d871f7926927` wrote, packed and restored. A copy from before `itl work upgrade` is not compared. No good copy on either disk has that older format any more, and the one journal that was switched goes on from the files which the switch had set aside (compared by hand on 2026-12-25).
-- **Effect**: an answer that is missing or, in the third case, wrong. No record is lost, and `itl work` itself reads everything.
-- **Needs**:
-  - Ask the shared history before giving up on a commit that Git doesn't know.
-  - Say that a call is still waiting, for example by looking into the queues of the other checkouts without saving them.
-- **Point 3 checked on 2026-12-25** in [the two-checkout regression](../engine/cli/tests/agents.rs), `same_session_in_two_checkouts_leads_to_the_committing_turn_from_either`. The original reader selected the first checkout's interrupted history. Both checkouts now identify the second turn and its single call. A verified writer receipt fixes the cutoff even when a later command runs. Without a receipt, the reader compares timing evidence and leaves competing candidates unresolved.
-- **Closes when**: a test for each of the four fails on the code before its fix and passes. The one for the backup is there ([test_backup.py](../factory/test_backup.py)).
-
 ### VF-153: OpenAI's filter stopped a reviewer of our own storage code, and nobody noticed for eight hours
 
 - **Importance**: 3
@@ -784,6 +767,21 @@ Entries 30–32 come from the Proof Workflow's published reviews. [VF-113](#vf-1
   through `run()`; then resubmit 147 and 148 unchanged. VF-002 stays open.
 
 ## Decided and closed
+
+### VF-154: `itl why` and the backup miss some of what the shared history knows
+
+- **Status**: closed 2026-12-25. The four regression cases pass. The first two were reproduced on `e149b5ac8222` before fixing the reader.
+- **Raised**: 2026-12-24 by SPY (session `98159796…`), at the user's request. Each limit was tried with the installed `itl` (`61bfa4b848a5`), in a throwaway home, and with a build of the faster write path (`d8067176704f` with its reviewer's changes), which behaves the same in the first three. Its next revision, `6434719c4712`, changes nothing in the code behind them.
+- **Found**:
+  1. **`itl why COMMIT` stops if Git no longer has the commit.** It says "Git commit history unavailable locally" and ends with exit code 2, although `itl work list --key commit=COMMIT` still finds the landing. Only a commit that this checkout's own history has seen gets an answer. The shared history isn't asked ([report.rs](../engine/cli/src/report.rs), `Selection::commit`).
+  2. **A tool call that still waits in another checkout looks like an unknown one.** A hook puts its event into the queue of its checkout, and the queue is saved after the turn. `itl why` saves the queue of its own checkout first and doesn't look into the others. Until then it says "none of the N journals here has it so far" ([shared.rs](../engine/cli/src/shared.rs), `Leads::find`).
+  3. **For a session that worked in two checkouts, `itl why` could name the wrong turn.** It took the first history that has the session, its own before the others, and counted the turn from that one alone. In the trial a turn had been broken off in the first checkout, and the commit was made in the second one. Asked in the first, the answer was the broken turn with its 4 tool calls. Asked in the second, it was the right one ([named.rs](../engine/cli/src/named.rs), `sessions`).
+  4. **The backup barely compared a shared history with its last good copy.** It only compared the number of entries, so another history with as many or more passed, and then counted as the last good copy. **Fixed on 2026-12-25** ([backup.py](../factory/services/backup.py), `closing`): the entry that ended the last good copy has to be at the same place, also if `itl work pack` has compressed that part since. This needed no change in `itl`. It was tried with journals that the installed `itl-d871f7926927` wrote, packed and restored. A copy from before `itl work upgrade` is not compared. No good copy on either disk has that older format any more, and the one journal that was switched goes on from the files which the switch had set aside (compared by hand on 2026-12-25).
+- **Effect**: an answer that is missing or, in the third case, wrong. No record is lost, and `itl work` itself reads everything.
+- **Point 1** is covered by [why_can_find_a_full_commit_only_the_shared_journal_knows](../engine/cli/tests/work.rs). A full ID absent from Git and local history now shows the shared landing and its request. Unknown IDs still fail and missing Git facts stay explicit.
+- **Point 2** is covered by [a_call_waiting_in_another_checkout_stays_pending_until_its_own_hook_writes_it](../engine/cli/tests/agents.rs). The remote queue stays byte-identical. A matching start in a different repository is ignored. After normal capture the same query gives one inspectable call. Replay of the saved pending answer stays pending.
+- **Point 3 checked on 2026-12-25** in [the two-checkout regression](../engine/cli/tests/agents.rs), `same_session_in_two_checkouts_leads_to_the_committing_turn_from_either`. The original reader selected the first checkout's interrupted history. Both checkouts now identify the second turn and its single call. A verified writer receipt fixes the cutoff even when a later command runs. Without a receipt, the reader compares timing evidence and leaves competing candidates unresolved.
+- **Point 4** is covered by [test_a_shared_journal_that_was_replaced_is_a_problem_however_many_entries_it_has](../factory/test_backup.py). Point 3 landed in `a99cc0454de4`.
 
 ### VF-143: `itl agents` can report a recording that has stopped, and lost events leave no mark
 

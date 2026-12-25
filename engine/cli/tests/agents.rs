@@ -906,6 +906,115 @@ keys = {{ commit = "label" }}
 }
 
 #[test]
+fn a_call_waiting_in_another_checkout_stays_pending_until_its_own_hook_writes_it() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    let machine = machine();
+    let (reader, producer) = (machine.repository("project"), machine.path("producer"));
+    let foreign = machine.repository("elsewhere");
+    machine.git(&reader, &["worktree", "add", "-q", "--detach", producer.to_str().unwrap()]);
+    for repo in [&reader, &foreign] { machine.read(repo, &["agents", "on"]); }
+    machine.script("codex", &client(""));
+    machine.read(&reader, &["work", "init"]);
+    fs::create_dir_all(reader.join(".itl/events")).unwrap();
+    fs::write(reader.join(".itl/events/test.toml"), KINDS).unwrap();
+    machine.read(&reader, &["work", "kinds", "update", "--by", "person"]);
+    let commit = machine.git(&reader, &["rev-parse", "HEAD"]).trim().to_owned();
+    let actor = json!({"kind":"agent","client":"codex","id":"worker","known":"session"});
+    let request = json!({"id":"ask-once","by":actor,"changes":[{"record":{
+        "id":"ask","kind":"Asked","version":1,"item":"change","inputs":[],"actor":actor,"data":{"made":commit}
+    }}]});
+    let hook = |at: &Path, name: &str| machine.call(&mut machine.command(at, "sh"), "itl hook codex",
+        json!({"session_id":"worker","turn_id":"turn","hook_event_name":name,"tool_name":"Bash","tool_use_id":"cmd"}), json!({}));
+    // An earlier event names the agent but was recorded by a service.
+    let prior = json!({"id":"before","by":{"kind":"service","id":"worker","known":"process"},
+        "changes":[{"record":{"id":"earlier","kind":"Asked","version":1,"item":"another",
+        "inputs":[],"actor":actor,"data":{"made":commit}}}]});
+    let mut child = machine.command(&reader, "itl").args(["work", "apply"])
+        .stdin(Stdio::piped()).stdout(Stdio::piped()).spawn().unwrap();
+    child.stdin.take().unwrap().write_all(prior.to_string().as_bytes()).unwrap();
+    good(child.wait_with_output().unwrap());
+    hook(&foreign, "PreToolUse");
+    good(machine.command(&producer, "codex").env("CODEX_SESSION_ID", "worker").env("CODEX_TOOL_CALL_ID", "cmd")
+        .args(["run", "sh", "-c", &format!("echo '{request}' | itl work apply")]).output().unwrap());
+    let why = || machine.read(&reader, &["why", &commit]);
+    assert!(!why().contains("tool call pending"));
+    hook(&foreign, "Stop");
+    assert!(!why().contains("itl events inspect"));
+    hook(&producer, "PreToolUse");
+    let queue = PathBuf::from(machine.read(&producer, &["path"]).trim()).join("queue");
+    let before = machine.files(&queue);
+    assert_eq!(before.len(), 1);
+    let waiting = why();
+    assert!(waiting.contains("tool call pending") && !waiting.contains("none of the") && !waiting.contains("itl events inspect"), "{waiting}");
+    let live = || machine.read(&reader, &["why", &commit, "--json=v2"]);
+    let saved = machine.path("pending.json");
+    let first = live();
+    fs::write(&saved, &first).unwrap();
+    let report: Value = serde_json::from_str(&first).unwrap();
+    assert_eq!(report["calls"][0]["state"], "pending", "{report}");
+    assert_eq!(report["coverage"]["freshness"], "incomplete");
+    assert_eq!(live(), first);
+    assert_eq!(machine.files(&queue), before);
+    hook(&producer, "Stop");
+    let ready = why();
+    assert!(!ready.contains("tool call pending") && ready.matches("itl events inspect").count() == 1, "{ready}");
+    let recorded: Value = serde_json::from_str(&live()).unwrap();
+    assert_eq!(recorded["calls"].as_array().unwrap().len(), 1);
+    assert_eq!(recorded["calls"][0]["state"], "recorded", "{recorded}");
+    assert_eq!(recorded["calls"][0]["journal"], report["calls"][0]["journal"]);
+    // Advance the shared journal too. The saved observation stays provisional.
+    let later = json!({"id":"unrelated", "by":actor,"changes":[{"put":{"name":"later","value":true,"expect":0}}]});
+    let mut child = machine.command(&reader, "itl").args(["work", "apply"])
+        .stdin(Stdio::piped()).stdout(Stdio::piped()).spawn().unwrap();
+    child.stdin.take().unwrap().write_all(later.to_string().as_bytes()).unwrap();
+    good(child.wait_with_output().unwrap());
+    assert_eq!(machine.read(&reader, &["why", &commit, "--as-of", saved.to_str().unwrap()]), first);
+    machine.git(&reader, &["worktree", "remove", producer.to_str().unwrap()]);
+    let retained: Value = serde_json::from_str(&live()).unwrap();
+    assert_eq!(retained["calls"], recorded["calls"]);
+}
+
+#[test]
+fn pinned_provenance_checks_repository_and_withdrawals_across_worktrees() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    let machine = machine();
+    let (a, b) = (machine.repository("checkout"), machine.path("linked"));
+    machine.git(&a, &["worktree", "add", "-q", "--detach", b.to_str().unwrap()]);
+    let commit = machine.git(&a, &["rev-parse", "HEAD"]).trim().to_owned();
+    let live = |repo: &Path| machine.read(repo, &["why", &commit, "--json=v2"]);
+    let saved = machine.path("answer.json");
+    let replay = |repo: &Path| machine.itl(repo, &["why", &commit, "--as-of", saved.to_str().unwrap()]);
+    machine.read(&b, &["run", "--", "true"]);
+    let sessions = machine.json(&b, &["sessions", "--json"]);
+    let session = &sessions["sessions"][0];
+    machine.read(&b, &["link", session["id"].as_str().unwrap(), &commit]);
+    let first = live(&a);
+    assert_eq!(first, live(&b));
+    let one: Value = serde_json::from_str(&first).unwrap();
+    assert_eq!(one["assertions"].as_array().unwrap().len(), 1, "{one}");
+    fs::write(&saved, &first).unwrap();
+    machine.read(&b, &["link", "--invocation", session["invocations"][0]["id"].as_str().unwrap(), &commit]);
+    let second = live(&a);
+    let mut two: Value = serde_json::from_str(&second).unwrap();
+    assert_eq!(two["assertions"].as_array().unwrap().len(), 2, "{two}");
+    assert_eq!(good(replay(&b)), first);
+    assert_eq!(replay(&machine.repository("foreign")).status.code(), Some(2));
+    two["snapshot"]["sources"] = json!({"../../untrusted":null});
+    fs::write(&saved, two.to_string()).unwrap();
+    assert_eq!(replay(&a).status.code(), Some(2));
+    fs::write(&saved, &second).unwrap();
+    for i in [1, 0] {
+        machine.read(&b, &["withdraw", two["assertions"][i]["id"].as_str().unwrap()]);
+        let now: Value = serde_json::from_str(&live(&a)).unwrap();
+        assert!(now["assertions"][i]["withdrawn_by"].is_string(), "{now}");
+        let refused = replay(&a);
+        assert_eq!(refused.status.code(), Some(3));
+        assert!(refused.stdout.is_empty() && String::from_utf8_lossy(&refused.stderr).contains("withheld"));
+        fs::write(&saved, &first).unwrap();
+    }
+}
+
+#[test]
 fn a_commit_and_a_session_show_what_the_shared_journal_has_of_them() {
     if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
     let machine = machine();
@@ -1302,6 +1411,10 @@ fn same_session_in_two_checkouts_leads_to_the_committing_turn_from_either() {
     assert_eq!(report, origins(&b));
     assert_eq!(report["origins"][0]["turns"], json!([caller["turn"]]));
     assert_eq!(report["origins"][0]["receipt"]["caller"], caller);
+    let v2 = machine.json(&a, &["why", &made, "--json=v2", "--tools"]);
+    assert_eq!(v2["origins"][0]["tools"][0]["id"], caller["call"], "{v2}");
+    assert_eq!(v2["origins"][0]["turns"], report["origins"][0]["turns"]);
+    assert_eq!(v2, machine.json(&b, &["why", &made, "--json=v2", "--tools"]));
 
     // A timestamp strictly after the interrupt leaves only B's call
     // open. No sleep or dependency on a second boundary in this fixture.
@@ -1364,6 +1477,8 @@ fn only_a_closed_launch_can_contribute_turns_to_a_resume() {
     if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
     let machine = machine();
     let repo = machine.repository("resumed");
+    machine.read(&repo, &["run", "--label", "unrelated", "--", "true"]);
+    let detail = machine.state().into_keys().find(|p| p.file_name().unwrap().to_string_lossy().starts_with("data-")).unwrap();
     machine.read(&repo, &["agents", "on"]);
     machine.script("codex", &client(""));
     let worker = "worker";
@@ -1389,14 +1504,34 @@ fn only_a_closed_launch_can_contribute_turns_to_a_resume() {
     begin("startup");
     let (one, record) = prepare(1, worker, &call("first"), base.trim());
     let pending = call("not-committed");
+    // The old raw distance limit lost this interval in a busy checkout.
+    // Unrelated application work must not consume the session's turn budget.
+    for batch in [0, 1] {
+        let rows: Vec<_> = (0..2050).map(|i| json!({"source":"other","kind":"Noted","key":format!("{batch}/{i}"),
+            "version":1,"inputs":[],"data":{}})).collect();
+        let mut child = machine.command(&repo, "itl").args(["events","append"])
+            .stdin(Stdio::piped()).stdout(Stdio::null()).spawn().unwrap();
+        serde_json::to_writer(child.stdin.take().unwrap(), &rows).unwrap();
+        assert!(child.wait().unwrap().success());
+    }
     close();
     begin("resume");
     hook("PreToolUse", json!({"turn_id":"child", "tool_use_id":"child", "agent_id":"child"}));
     let after = call("continued");
     let (two, _) = prepare(2, worker, &after, &one);
+    // An unrelated invocation label cannot invalidate a cold hook index.
+    let saved = machine.path("held-label");
+    fs::rename(&detail, &saved).unwrap();
     let joined = why(&two);
     assert_eq!(joined["origins"][0]["after"], record, "{joined}");
     assert_eq!(joined["origins"][0]["turns"], json!([pending["turn"], after["turn"]]));
+    let indexed = machine.json(&repo, &["why", &two, "--json=v2", "--tools"]);
+    assert_eq!(indexed["origins"][0]["turns"], joined["origins"][0]["turns"]);
+    assert_eq!(indexed["origins"][0]["tools"].as_array().unwrap().len(), 2);
+    assert!(indexed["gaps"].as_array().unwrap().iter().any(|gap| gap["scope"] == "assertions"));
+    fs::rename(saved, detail).unwrap();
+    let restored = machine.json(&repo, &["why", &two, "--json=v2"]);
+    assert_eq!(restored["gaps"], json!([]));
 
     // A stopped turn is not evidence that the earlier client exited.
     begin("resume");
@@ -1555,6 +1690,110 @@ fn same_session_agy_counts_from_the_recorded_turn_start_through_the_call() {
             assert!(named["recorded_since"].is_string(), "{named}");
             if turn { assert_eq!(named["turn"]["tool_calls"], 1, "{named}"); }
             else { assert!(named["turn"].is_null(), "{named}"); }
+        }
+    }
+}
+
+#[test]
+fn the_writer_index_follows_its_pinned_chain_and_rebuilds_after_damage_or_rewind() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    let machine = machine();
+    let (repo, linked) = (machine.repository("project"), machine.path("linked"));
+    machine.git(&repo, &["worktree", "add", "-q", "--detach", linked.to_str().unwrap()]);
+    let base = machine.git(&repo, &["rev-parse", "HEAD"]);
+    let mut prepare = writer(&machine, &repo);
+    let caller = json!({"version":1,"basis":"unavailable","gap":"unavailable"});
+    let (first, start) = prepare(1, "one", &caller, base.trim());
+    let why = |dir: &Path, oid: &str| machine.read(dir, &["why", oid, "--json=v2"]);
+    let initial = why(&repo, &first);
+    let report: Value = serde_json::from_str(&initial).unwrap();
+    assert_eq!(report["snapshot"]["record"], start);
+    assert_eq!(report["origins"][0]["record"], start);
+    let dir = machine.path(".local/state/itl/provenance-v2").join(report["snapshot"]["repository"].as_str().unwrap()).join("writer-v1");
+    let tip = dir.join("tip");
+    let before = fs::read(&tip).unwrap();
+
+    // Check what Git actually had to read. A silent full replay would
+    // otherwise give the same answers when this cache is broken.
+    let reads = machine.path("reads");
+    machine.script("git", r#"#!/bin/sh
+case " $* " in *" rev-list "*) printf '%s\n' "$*" >> "${0%/*}/../reads";; esac
+exec /usr/bin/git "$@"
+"#);
+    assert_eq!(why(&linked, &first), initial);
+    assert!(!fs::read_to_string(&reads).unwrap().contains("--first-parent"));
+    let (_, other) = prepare(2, "another", &caller, base.trim());
+    let (last, end) = prepare(3, "one", &caller, &first);
+    let current = why(&linked, &last);
+    let report: Value = serde_json::from_str(&current).unwrap();
+    assert_eq!(report["snapshot"]["record"], end);
+    assert_eq!(report["origins"][0]["record"], end);
+    assert!(fs::read_to_string(&reads).unwrap().contains(&format!("^{start}")));
+    assert_ne!(fs::read(&tip).unwrap(), before);
+    fs::write(&reads, "").unwrap();
+    assert_eq!(why(&repo, &last), current);
+    let warm = fs::read_to_string(&reads).unwrap();
+    assert!(!warm.contains("--first-parent") && !warm.contains(&other), "{warm}");
+
+    // Corrupt an indexed block, then remove the checkpoint. Either way
+    // rebuilding the same prefix must reproduce the exact serialized report.
+    for path in machine.files(&dir).into_keys().filter(|p| p.extension().is_some_and(|e| e == "table")) {
+        fs::write(path, "cut short").unwrap();
+    }
+    assert_eq!(why(&repo, &last), current);
+    fs::remove_file(&tip).unwrap();
+    assert_eq!(why(&repo, &last), current);
+    assert!(tip.is_file());
+    machine.git(&repo, &["update-ref", "refs/itl/writer/v1/record", &start, &end]);
+    assert_eq!(why(&linked, &first), initial);
+    let rewound: Value = serde_json::from_str(&why(&repo, &last)).unwrap();
+    assert_eq!(rewound["snapshot"]["record"], start);
+    assert_eq!(rewound["origins"], json!([]));
+}
+
+#[test]
+fn the_shared_copy_only_joins_a_matching_writer_occurrence() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    let machine = machine();
+    let repo = machine.repository("project");
+    let base = machine.git(&repo, &["rev-parse", "HEAD"]);
+    let mut prepare = writer(&machine, &repo);
+    machine.read(&repo, &["work", "init"]);
+    fs::create_dir_all(repo.join(".itl/events")).unwrap();
+    fs::write(repo.join(".itl/events/test.toml"), r#"
+schema = "itl-events/v1"
+[CommitPrepared]
+version = 1
+role = "input"
+keys = { commit = "candidate" }
+facts = { submission = "name", attempt = "name", request = "git", candidate = "git", before = "git" }
+"#).unwrap();
+    machine.read(&repo, &["work", "kinds", "update", "--by", "person"]);
+    for n in [1, 2] {
+        let caller = json!({"client":"codex","version":1,"basis":"unavailable","gap":"unavailable"});
+        let (candidate, oid) = prepare(n, "one", &caller, base.trim());
+        let read = || machine.json(&repo, &["why", &candidate, "--json=v2"]);
+        let before = read();
+        let event = json!({"id":format!("landing-record/{oid}"),"kind":"CommitPrepared","version":1,
+            "item":format!("landing/commit/{n}"),"inputs":[],
+            "actor":{"kind":"agent","known":"session","client":"codex","id":"one"},
+            "data":{"candidate":candidate,"before":base.trim(),"request":base.trim(),
+                    "attempt":"test-1","submission":format!("commit/{n}")}});
+        let request = json!({"id":oid,"by":{"kind":"service","id":"landing-relay","known":"process"},
+                             "changes":[{"record":event}]});
+        for _ in 0..2 {
+            let mut child = machine.command(&repo, "itl").args(["work", "apply"])
+                .stdin(Stdio::piped()).stdout(Stdio::piped()).spawn().unwrap();
+            child.stdin.take().unwrap().write_all(request.to_string().as_bytes()).unwrap();
+            good(child.wait_with_output().unwrap());
+        }
+        let after = read();
+        assert_eq!(before["origins"], after["origins"]);
+        assert_eq!(after["landings"].as_array().unwrap().len(), n, "{after}");
+        if n == 1 {
+            assert_eq!(after["landings"][0]["shared"]["id"], event["id"]);
+        } else {
+            assert!(after["gaps"].as_array().unwrap().iter().any(|gap| gap["reason"] == "conflicting-relay"));
         }
     }
 }

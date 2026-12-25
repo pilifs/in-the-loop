@@ -1,7 +1,7 @@
 //! What the journal that all checkouts of a repository share adds to a view of this one: how a commit came to land,
 //! and what a session asked for or decided there. It comes last and never costs the rest of the view.
 use crate::{events::hooks::{self, session, Client, CLIENTS}, report::offline, sessions::timestamp, Result};
-use itl_local::{agents::checkout, mentions, work::{self, Trouble}, Store};
+use itl_local::{agents::checkout, mentions_in, work::{self, Trouble}, Store};
 use itl_standard::{Id, Oid};
 use itl_work::{Actor, Basis, Draft, Failed, Fault, Filter, Input, Kind, Reason, Role, Shown, Who};
 use serde::Serialize;
@@ -91,9 +91,33 @@ fn deeds(draft: &Present, client: &Client, wanted: Id) -> Asked<Told> {
 }
 
 /// The session of an agent. If its client is not known, it can be one of several.
-fn sessions(actor: &Actor) -> Vec<Id> {
+pub(crate) fn sessions(actor: &Actor) -> Vec<Id> {
     let Actor { kind: Who::Agent, client, id: Some(id), .. } = actor else { return vec![] };
     CLIENTS.iter().filter(|one| client.as_ref().is_none_or(|name| name == one.name)).map(|one| session(one.name, id)).collect()
+}
+
+/// Events and the exact shared position observed in the same indexed read.
+#[derive(Default)]
+pub(crate) struct Snapshot {
+    pub id: String,
+    pub head: String,
+    pub count: u64,
+    pub end: u64,
+    pub events: Vec<Shown>,
+    pub more: usize,
+}
+
+pub(crate) fn snapshot(commit: &Oid) -> Result<Option<Snapshot>> {
+    let shared = match Shared::find(false) {
+        Shared::Here(shared) => shared,
+        Shared::Absent => return Ok(None),
+        _ => return Err("shared history unavailable".into()),
+    };
+    let (answer, _) = shared.read(|draft, view| {
+        let Told { events, more, .. } = story(draft, &commit.to_string())?;
+        Ok(Snapshot { id: shared.id().to_owned(), head: view.head().to_owned(), count: view.count(), end: view.end(), events, more })
+    }).map_err(|error| Trouble::from(error.fault))?;
+    Ok(Some(answer))
 }
 
 impl Shared {
@@ -137,9 +161,9 @@ impl Shared {
     }
 
     /// How a commit came to land: who asked, in which session, and what came of it.
-    pub fn why(&self, store: &Store, commit: &Oid, out: &mut Vec<u8>) -> Result<()> {
-        let Some(Told { events, kinds, more }) = self.told(out, |draft| story(draft, &commit.to_string()))? else { return Ok(()) };
-        if events.is_empty() && more == 0 { return Ok(()); }
+    pub fn why(&self, store: &Store, commit: &Oid, out: &mut Vec<u8>) -> Result<bool> {
+        let Some(Told { events, kinds, more }) = self.told(out, |draft| story(draft, &commit.to_string()))? else { return Ok(false) };
+        if events.is_empty() && more == 0 { return Ok(false); }
         writeln!(out, "In the shared journal")?;
         let mut leads = Leads::find(store, &events);
         for shown in &events {
@@ -151,7 +175,7 @@ impl Shared {
             1 => writeln!(out, "  1 more event names this commit  → itl work list --key commit={commit}")?,
             _ => writeln!(out, "  {more} more events name this commit  → itl work list --key commit={commit}")?,
         }
-        Ok(())
+        Ok(true)
     }
 
     /// What a conversation asked for or decided, the ten latest events or all.
@@ -206,9 +230,34 @@ fn write_event(out: &mut Vec<u8>, indent: &str, shown: &Shown, kinds: &[Kind], f
     Ok(())
 }
 
-/// How to open the sessions and calls behind some events. Nothing says which checkout recorded one, so this looks into the
-/// journals of all, unless it is here.
-struct Leads { commands: HashMap<Target, Vec<String>>, searched: String }
+/// The call belongs to the recorder. A service can record an agent's work.
+pub(crate) fn native_call(shown: &Shown) -> Option<(&str, Id, Id)> {
+    let Actor { kind: Who::Agent, client: Some(name), id: Some(id), known: Some(Basis::Session) } = &shown.recorded.by
+        else { return None };
+    Some((name, session(name, id), shown.recorded.call.as_ref()?.id.parse().ok()?))
+}
+
+fn wanted(events: &[Shown]) -> HashMap<Id, (&str, HashSet<Id>)> {
+    let mut wanted = HashMap::new();
+    for (name, session, call) in events.iter().filter_map(native_call) {
+        wanted.entry(session).or_insert_with(|| (name, HashSet::new())).1.insert(call);
+    }
+    wanted
+}
+
+pub(crate) fn pending_in(root: &std::path::Path, events: &[Shown], streams: &[String]) -> hooks::Pending {
+    let targets = wanted(events);
+    if targets.is_empty() { return hooks::Pending::default(); }
+    hooks::Queues::registered(root, streams).pending(&targets)
+}
+
+/// Other checkouts of this repository can have a durable record or just a
+/// pending start. The latter has no command that can open it yet.
+struct Leads {
+    commands: HashMap<Target, Vec<String>>,
+    searched: String,
+    waiting: HashSet<(Id, Id)>,
+}
 
 /// An invocation ID can be chosen by the caller. The ID alone cannot establish a session or a call.
 #[derive(Clone, Copy, Eq, Hash, PartialEq)]
@@ -246,15 +295,21 @@ impl Leads {
         Self::look(store, &targets, "", &mut found);
         targets.retain(|target| !found[target].iter().any(|(ran, _)| *ran));
         let mut searched = String::new();
+        let mut pending = hooks::Pending::default();
         if !targets.is_empty() {
             let ids: Vec<_> = targets.iter().map(|target| target.id()).collect();
-            searched = match env::current_dir().map_err(Into::into).and_then(|here| mentions(&here, &ids)) {
+            searched = match env::current_dir().map_err(Into::into).and_then(|here| {
+                let queues = hooks::Queues::discover(&here);
+                pending = queues.pending(&wanted(events));
+                mentions_in(queues.journals(), &ids)
+            }) {
                 Ok((count, journals)) => {
                     for dir in journals.into_iter().filter(|dir| dir != store.path()) {
                         let Ok(other) = Store::offline(dir) else { continue };
                         Self::look(&other, &targets, &offline(&other), &mut found);
                     }
-                    format!("none of the {count} journals here has it so far")
+                    if pending.partial { "could not check all hook queues".to_owned() }
+                    else { format!("none of the {count} journals here has it so far") }
                 }
                 Err(why) => format!("cannot search the journals here ({why})"),
             };
@@ -263,24 +318,29 @@ impl Leads {
             let ran = leads.iter().any(|(ran, _)| *ran);
             (id, leads.into_iter().filter(|(here, _)| *here || !ran).map(|(_, command)| command).collect())
         }).collect();
-        Self { commands, searched }
+        let waiting = pending.calls.into_iter().map(|(session, call, _)| (session, call)).collect();
+        Self { commands, searched, waiting }
     }
 
     /// Who did it, and from which command. What opens a session or a command comes with its first mention.
-    fn write(&mut self, out: &mut Vec<u8>, Shown { event, recorded, .. }: &Shown) -> io::Result<()> {
+    fn write(&mut self, out: &mut Vec<u8>, shown: &Shown) -> io::Result<()> {
+        let Shown { event, recorded, .. } = shown;
+        let waiting = native_call(shown).is_some_and(|(_, session, call)| self.waiting.remove(&(session, call)));
         let mut open = |target| self.commands.remove(&target).map(|all| all.iter().map(|command| format!("  → {command}")).collect::<String>());
         let command = recorded.call.iter().filter_map(|call| open(Target::Call(call.id.parse().ok()?))).find(|text| !text.is_empty());
         let mut by = |how: &str, actor: &Actor| {
             let ids = sessions(actor);
             let session = if let [id] = ids[..] { format!(" in session {id}") } else { String::new() };
+            let queued = self.waiting.iter().any(|(session, _)| ids.contains(session));
             let texts: Vec<_> = ids.into_iter().map(Target::Session).filter_map(&mut open).collect();
-            let nowhere = command.is_none() && !texts.is_empty() && texts.iter().all(String::is_empty);
+            let nowhere = !waiting && !queued && command.is_none() && !texts.is_empty() && texts.iter().all(String::is_empty);
             let text = if nowhere { format!("  ·  {}", self.searched) } else { texts.concat() };
             writeln!(out, "    {how} {}{session}{text}", name(actor))
         };
         by("by", &event.actor)?;
         if recorded.by != event.actor { by("recorded by", &recorded.by)?; }
         if let Some(command) = command { writeln!(out, "    from this command{command}")?; }
+        else if waiting { writeln!(out, "    tool call pending in a hook queue")?; }
         Ok(())
     }
 }

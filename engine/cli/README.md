@@ -316,8 +316,44 @@ and ordered turn handles. Qualify each call by the receipt's journal, group head
 A `managed-attempt` identifies its wrapper launch and the selection, delivery and thread binding events. The offset
 and head identify the binding. An integration event records its incoming commit, ordered resolutions and candidate.
 Only verified Git parent relationships connect them. The query looks up at most 32 additional commits for this check.
-The query considers the latest 4,096 writer records (16 MiB), up to 1,024 registered Git worktrees (1 MiB) and intervals
-of up to 4,096 journal events. It reports a gap when evidence falls outside these bounds. Keep reports private.
+The [index](../local/README.md#commit-provenance) selects up to 4,096 writer records (16 MiB).
+A direct fallback checks that many recent records. Discovery covers up to 1,024 Git worktrees (1 MiB)
+and a turn interval covers up to 4,096 events of the selected session. Unrelated events do not use that allowance. It reports a gap when evidence falls outside these bounds. Keep reports private.
+
+### Pin and replay a commit report
+
+To follow a commit across linked worktrees, ask for `itl-provenance/v2`. Keep the JSON in a private file.
+For example, with `report` set to a file outside the checkout and `commit` set to a full ID, run
+
+```sh
+itl why "$commit" --json=v2 --tools > "$report"
+itl why "$commit" --as-of "$report"
+```
+
+A live report defaults to HEAD. It includes Git tree and parents when available, verified writer `origins` and
+`landings`, and the repository's session and invocation `assertions` with any withdrawals. `--tools` adds
+ordered tool starts through each observed commit call, including its turn and launch. Later results do not
+extend that interval. Shared events identify the source journal, ID and sequence. A matching copy of a
+writer event adds evidence to the original row. A conflicting copy stays separate and gets a gap.
+The empty `reviews` and `contributions` arrays are reserved for later evidence. They cannot rule out a review.
+
+`calls` follows commands that the shared journal recorded from a native session. A queued start is `pending`
+and has no inspectable event yet. Once normal capture files it, the next live query shows it once as `recorded`.
+The query leaves every queue alone. Two competing recordings are `ambiguous`. A missing match is `unresolved`.
+`coverage.freshness` distinguishes a current read from incomplete catch-up. `coverage.capture` and `gaps` describe
+limits of the available evidence. An unavailable Git object leaves `git` null when recorded facts identify the full ID.
+
+The `snapshot` pins repository identity, rules, registered sources, writer record and descriptor, the shared head
+and each available private journal head separately. These positions have independent orders. An append beyond a
+pin belongs to a later report. The [local index](../local/README.md#commit-provenance) catches up without a daemon.
+A checked report stays reproducible after later appends and packing, including a pending observation.
+Replay checks the full ID, digest, local receipt and original boundaries. It takes no source paths or commands
+from JSON. Missing evidence stays missing. If a later withdrawal invalidates an active assertion, replay withholds
+the answer. Exit 3 means a required boundary or permission is unavailable. Exit 2 covers invalid arguments,
+a different repository and damaged report input. A valid report with gaps succeeds. Reports are limited to 16 MiB.
+
+Use [Events.provenance()](../python/events.md#pin-a-commit-report) in Python. The existing `--json`,
+`--at` and `--offline` commands keep their single-journal behavior.
 
 ### Let a commit name its session
 
@@ -419,9 +455,13 @@ which are of a kind with the role `input`, and on to all that is based on these.
 Other events that name the commit are only counted. A reference to an event in another journal stays separate
 even when a local event has the same ID.
 
-A session and a command come with what opens them, at their first mention. Nothing says which checkout recorded a session,
-so `itl` searches the journals of all checkouts in your state folder. One of another checkout opens with `--offline`,
-even if that checkout is gone. A journal with the agent's own hooks takes precedence over one that only recorded
+If Git lacks the object, give the full commit ID. A live query can show a landing from the shared journal
+even when this checkout never recorded the commit. It warns that local Git evidence is missing and never fetches.
+
+A session and a command come with what opens them, at their first mention. For these links `itl` searches
+this repository's registered journals and verified linked worktrees. Another checkout's history opens with `--offline`,
+even after its removal if registered. A matching tool start still in another checkout's hook queue appears as pending.
+The lookup never drains that queue. A repeated query after normal capture links to the recorded call. A journal with the agent's own hooks takes precedence over one that only recorded
 its commands. Older records can name a session without its client. `itl show` labels these as possible matches
 because two clients can use the same ID.
 If no journal has the session, the agent was not recorded, or it is still in its first turn.

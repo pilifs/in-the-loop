@@ -15,6 +15,7 @@ import urllib.error
 import artifacts
 import served_logs
 from capture_store import CaptureStore
+from factory.landing import landing_relay
 from factory.landing.commit_writer import LINE, WriterError
 
 CONSUMERS = (
@@ -103,6 +104,7 @@ def maintenance(services, authority):
         authority.record.tend()
     except Exception as exc:  # the deliveries don't depend on it
         print(f"writer: the landing record was not brought up to date: {exc}", file=sys.stderr)
+    landing_relay.deliver(authority, maintenance=True)
     due = _due_consumers(authority, MAINTENANCE_CONSUMERS)
     if not due:
         return []

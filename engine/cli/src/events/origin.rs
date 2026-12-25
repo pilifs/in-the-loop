@@ -9,7 +9,7 @@ use itl_standard::{Id, Invocation};
 use serde_json::{json, Value};
 use std::{env, fs, io::{self, Write}, path::{Path, PathBuf}};
 
-pub(super) struct Start {
+pub(crate) struct Start {
     pub launch: Id,
     pub offset: u64,
     pub head: String,
@@ -29,7 +29,7 @@ pub(super) fn handle(event: &Event, key: &str) -> Result<Option<Id>> {
     Ok(event.data.get(key).map(|value| value.as_str().ok_or("invalid handle")?.parse::<Id>()).transpose()?)
 }
 
-pub(super) fn start(store: &Lookup, client: &str, session: Id, call: Id) -> Result<Option<Start>> {
+pub(crate) fn start(store: &Lookup, client: &str, session: Id, call: Id) -> Result<Option<Start>> {
     let Some(owner) = store.session(session)?.and_then(|agent| hooks::conversation(session, agent)) else {
         return Ok(None);
     };

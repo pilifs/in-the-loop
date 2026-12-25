@@ -162,6 +162,30 @@
       "log_sha256": "56d46085a3df4012b59018074435bc13703f81369a267b08e29a40fcc25d3a32"
     },
     {
+      "change_id": "mnnmvspwnkqmwkwvqpowovzyssvkqwun",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Pin commit provenance across worktrees and replay saved reports",
+      "body": "Look up full IDs in shared history when the Git object is gone. Distinguish a pending remote hook from a missing call and follow its normal capture without draining another queue. These regressions reproduced both remaining cases of VF-154.\n\nRegister private journals by repository. Incrementally index writer records and assertions, including withdrawals. Relay declared landing facts after releasing the writer lock, keeping operation receipts private. Add itl why --json=v2, --as-of and Events.provenance() with checked source positions and explicit gaps.\n\nThe affected quick run a9272ea6b6c64291970839cd84eed774 passed 1,711 tests. Focused fixtures covered cold and warm reads, duplicate delivery, lost replies, damage, rewinds, worktree removal, replay and withdrawal. Checked guide links, test registration and retired callers. Slower tests have not run.",
+      "log_sha256": "bb0a65b1112ee8a29ea5f514d042f4c34faba38abd3c008069869dafc732bdf6"
+    },
+    {
+      "change_id": "lnssltvotwwwmrrvvktlwyuuntxvkvkx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep unrelated activity out of the commit turn limit",
+      "body": "The first phase 2 candidate had a verified call 11,069 journal entries after its predecessor. The direct reader lost the interval. Index session offsets with the assertion checkpoint and seek to the previous call on long spans. Bound the selected session and cold catch-up separately.\n\nA resumed-launch regression with 4,100 intervening events failed on the earlier reader and now keeps both turns. The live case agrees in both worktrees. The quick series 649ca16e09dd41cc93454ace741d0c05 passed 1,711 tests with no skips. Guide links, test registration and retired callers checked clean. Slower tests have not run.",
+      "log_sha256": "01a4ffcd41cb11fc80600287f2ee64e636497c98261807793192f519937d76d5"
+    },
+    {
+      "change_id": "qnvoysruqumrklwwolmlkzoxkmsrmxun",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep turn indexes independent and verify mixed relay inputs",
+      "body": "Compare qualified writer inputs in a common order. Preserve the original storage error if a report fails while Git lacks the object. Use separate positions for assertion and turn indexes so an unrelated missing invocation detail cannot hide a verified tool interval.\n\nAvoid reporting a queued session as absent, rebuilding a healthy over-budget writer index or warning on an empty writer chain. Extended the shared-only, queued, mixed-input, missing-detail and idle-writer cases. Quick series 708e6163ded045edb0db135a7c7197bd passed 1,713 tests with zero skips and 190 replays. Slower tests have not run.",
+      "log_sha256": "4bf8f3caf8bc29e5e273d909e381fe1066614644f49df945bc46e3887f268bc5"
+    },
+    {
       "change_id": "oswkptxowvztozwrrvmvvkzmsstnvwmx",
       "commit_id": null,
       "immutable": false,
@@ -171,6 +195,15 @@
     }
   ],
   "logs": {
+    "01a4ffcd41cb11fc80600287f2ee64e636497c98261807793192f519937d76d5": {
+      "bytes": 6726560,
+      "lines": 4382,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "67b6ba8d9639023547c6d727fa63dff02fd905f750790c5ca133a917f8468b85",
+      "stream": "01a2aa9f-e107-74b2-ab0a-99cace6d752d",
+      "generation": 1
+    },
     "1e23a93d54b4267d10c20e9325c39f70df98bc41e7840fd382a3f5d786203eef": {
       "bytes": 2859124,
       "lines": 1796,
@@ -216,6 +249,33 @@
       "stream": "01a2aa9f-e107-74b2-ab0a-99cace6d752d",
       "generation": 1
     },
+    "4bf8f3caf8bc29e5e273d909e381fe1066614644f49df945bc46e3887f268bc5": {
+      "bytes": 7032509,
+      "lines": 4639,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "fc2a9ec8172b7cbd0ef4bec40ceb982313abc3dec1f60f755c3d95c9db977dad",
+      "stream": "01a2aa9f-e107-74b2-ab0a-99cace6d752d",
+      "generation": 1
+    },
+    "567d75bc6167c2450ccd2d5e3a7e007f0ed1810046cb494e378d136cd03d15de": {
+      "bytes": 7093231,
+      "lines": 4711,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "f64bb1e97614afc7b41889f1ca1cac6df92e141b61e8cdfd47b530010d1dbfca",
+      "stream": "01a2aa9f-e107-74b2-ab0a-99cace6d752d",
+      "generation": 1
+    },
+    "56d46085a3df4012b59018074435bc13703f81369a267b08e29a40fcc25d3a32": {
+      "bytes": 4009055,
+      "lines": 2823,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "4cb326c11da335cf53c3490e8123d0acfd6a3b5f9e6621f8ef813cfb0a90358d",
+      "stream": "01a2aa9f-e107-74b2-ab0a-99cace6d752d",
+      "generation": 1
+    },
     "7b095e2b780ce8d6b7ad2cf7cfeb1c496fa5b74603c1bffb90e57abc2661d579": {
       "bytes": 2618649,
       "lines": 1568,
@@ -234,6 +294,15 @@
       "stream": "01a2aa9f-e107-74b2-ab0a-99cace6d752d",
       "generation": 1
     },
+    "bb0a65b1112ee8a29ea5f514d042f4c34faba38abd3c008069869dafc732bdf6": {
+      "bytes": 6525739,
+      "lines": 4172,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "bdbb791ac711cf993ec464dc6abcfb196d7668ede2670dc0a5b4215083d991b5",
+      "stream": "01a2aa9f-e107-74b2-ab0a-99cace6d752d",
+      "generation": 1
+    },
     "bbd28d7ea8ad21fa65e9deab2d70f8c9a216cf116706fadf8ed5e49d15d93e9e": {
       "bytes": 1755366,
       "lines": 845,
@@ -249,24 +318,6 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "18f2e1e1723f68d0511bc2f82fc574c699763b95a777e9710ac37199ceb6e617",
-      "stream": "01a2aa9f-e107-74b2-ab0a-99cace6d752d",
-      "generation": 1
-    },
-    "56d46085a3df4012b59018074435bc13703f81369a267b08e29a40fcc25d3a32": {
-      "url": null,
-      "bytes": 4009055,
-      "lines": 2823,
-      "gzip_bytes": null,
-      "cutId": "4cb326c11da335cf53c3490e8123d0acfd6a3b5f9e6621f8ef813cfb0a90358d",
-      "stream": "01a2aa9f-e107-74b2-ab0a-99cace6d752d",
-      "generation": 1
-    },
-    "567d75bc6167c2450ccd2d5e3a7e007f0ed1810046cb494e378d136cd03d15de": {
-      "url": null,
-      "bytes": 7093231,
-      "lines": 4711,
-      "gzip_bytes": null,
-      "cutId": "f64bb1e97614afc7b41889f1ca1cac6df92e141b61e8cdfd47b530010d1dbfca",
       "stream": "01a2aa9f-e107-74b2-ab0a-99cace6d752d",
       "generation": 1
     }

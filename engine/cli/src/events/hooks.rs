@@ -9,6 +9,8 @@ pub(crate) mod lab;
 mod caller;
 mod claude;
 mod codex;
+mod pending;
+pub(crate) use pending::{Pending, Queues};
 pub(crate) use caller::{asker, caller, Asker, Caller};
 pub(super) use caller::caller_process;
 

@@ -1,6 +1,9 @@
 //! A bounded live view of the writer's private chain. No message search, projector,
 //! wall clock, mutable checkout state or shared-journal cursor participates.
+mod index;
 mod integration;
+pub(crate) mod links;
+pub(crate) mod live;
 use integration::Integration;
 use crate::{events::{hooks, window::{self, Boundary}}, Result};
 use itl_adapters::{git, Commit};
@@ -154,6 +157,9 @@ fn conflicts(who: &Value, caller: &Caller) -> bool {
 #[derive(Serialize)]
 struct Event {
     record: String,
+    // Validate the relay against the source, without printing private metadata.
+    #[serde(skip)]
+    relay: Value,
     kind: Kind,
     actor: String,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -170,6 +176,8 @@ struct Origin {
     receipt: Receipt,
     after: Option<String>,
     turns: Vec<Id>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    tools: Option<Vec<window::Call>>,
     #[serde(skip)]
     window: Window,
 }
@@ -291,7 +299,7 @@ impl Report {
                 started = true;
                 break;
             }
-            history.push((row.id, r));
+            history.push((row.id, r, row.text));
         }
         if !started { self.gaps.insert(if omitted { "older-records-omitted" } else { "record-start-unknown" }); }
         history.reverse();
@@ -299,7 +307,7 @@ impl Report {
         let mut requests = HashMap::new();
         let mut frozen = HashMap::new();
         let mut operations: Vec<Operation> = Vec::new();
-        for (seq, (id, row)) in history.into_iter().enumerate() {
+        for (seq, (id, row, raw)) in history.into_iter().enumerate() {
             use Kind::*;
             let data = row.data;
             let who = actor(&row.actor);
@@ -366,7 +374,9 @@ impl Report {
                 }
             }
             if relevant {
-                self.events.push(Event { record: id, actor: who, kind: row.kind, integration, inputs: row.inputs,
+                let mut relay = serde_json::from_str::<Value>(&raw).unwrap_or_default();
+                if let Some(data) = relay["data"].as_object_mut() { data.remove("process"); }
+                self.events.push(Event { record: id, relay, actor: who, kind: row.kind, integration, inputs: row.inputs,
                                          request: data.request, landing: data.landing, line: data.line });
             }
         }
@@ -377,13 +387,13 @@ impl Report {
             let Some(receipt) = op.receipt.take().filter(|r| r.candidate == self.commit && !op.conflict) else { continue };
             let (window, after, gap) = op.window(&receipt, &operations, intact);
             self.gaps.extend(gap);
-            self.origins.push(Origin { record: op.record, receipt, after, window, turns: vec![] });
+            self.origins.push(Origin { record: op.record, receipt, after, window, turns: vec![], tools: None });
         }
         self.origins.reverse();
         if self.origins.is_empty() { self.gaps.insert("no-origin-receipt"); }
     }
 
-    fn expand(&mut self, root: &Path) {
+    fn expand(&mut self, root: &Path, tools: bool) {
         for origin in &mut self.origins {
             let Link::ObservedCall(through) = &origin.receipt.caller.link else { continue };
             let after = match &origin.window {
@@ -391,7 +401,11 @@ impl Report {
                 Window::Launch => None,
                 Window::After(b, _) if b.same_launch(through) => Some(b),
                 Window::After(b, incomplete) => match window::continuation(root, through, b, *incomplete) {
-                    Ok(Some(turns)) => { origin.turns = turns; continue; }
+                    Ok(Some(interval)) => {
+                        origin.turns = interval.turns;
+                        origin.tools = tools.then_some(interval.calls);
+                        continue;
+                    }
                     Ok(None) => {
                         origin.after = None;
                         self.gaps.insert("previous-boundary-unknown");
@@ -405,7 +419,10 @@ impl Report {
                 },
             };
             match window::turns(root, through, after) {
-                Ok(turns) => origin.turns = turns,
+                Ok(interval) => {
+                    origin.turns = interval.turns;
+                    origin.tools = tools.then_some(interval.calls);
+                }
                 Err(_) => { self.gaps.insert("turn-window-unavailable"); }
             }
         }
@@ -456,7 +473,7 @@ fn ordered(earlier: &Boundary, later: &Boundary) -> bool {
 fn read(root: &Path, commit: Commit) -> Result<Report> {
     let tree = git::tree(root, &commit.id)?;
     let mut report = Report::new(commit, tree)?;
-    match git::landing_records(root) {
+    match index::read(root, &HashSet::from([report.commit.to_string().as_str()]), true) {
         Ok((records, older)) => {
             // Only follow explicit integration references to the selected
             // object. Bound repeated stale attempts and long resolution chains.
@@ -479,7 +496,7 @@ fn read(root: &Path, commit: Commit) -> Result<Report> {
 pub(crate) fn calls(root: &Path, wanted: &HashSet<&str>) -> Result<HashMap<String, Vec<Boundary>>> {
     let mut calls = HashMap::<String, Vec<Boundary>>::new();
     if wanted.is_empty() { return Ok(calls); }
-    let (rows, _) = git::landing_records(root)?;
+    let (rows, _) = index::read(root, wanted, false)?;
     let mut objects = HashMap::new();
     for row in rows {
         let r: Record = serde_json::from_str(&row.text)?;
@@ -509,7 +526,7 @@ pub(crate) fn calls(root: &Path, wanted: &HashSet<&str>) -> Result<HashMap<Strin
 
 pub fn show(root: &Path, commit: Commit, json: bool, out: &mut impl Write) -> Result<()> {
     let mut report = read(root, commit)?;
-    report.expand(root);
+    report.expand(root, false);
     if json {
         serde_json::to_writer(&mut *out, &report)?;
         writeln!(out)?;
@@ -523,6 +540,21 @@ mod tests {
     use serde_json::json;
 
     fn oid(n: usize) -> String { format!("{n:040x}") }
+
+    #[test]
+    fn a_mixed_relay_keeps_the_same_qualified_inputs_in_shared_order() {
+        use itl_work::Inputs;
+        let source = [Oid::try_from(oid(1)).unwrap(), Oid::try_from(oid(2)).unwrap()];
+        let check = |journal: &str, external: usize| {
+            let shared: Inputs = serde_json::from_value(json!([
+                {"in":journal,"id":oid(external)}, format!("landing-record/{}", oid(2))
+            ])).unwrap();
+            live::same_inputs(&source, &shared.0)
+        };
+        assert!(check("landing-record", 1));
+        assert!(!check("another", 1));
+        assert!(!check("landing-record", 2));
+    }
 
     fn message(id: usize, kind: &str, inputs: &[usize], data: Value, origin: Value) -> git::Message {
         let inputs: Vec<_> = inputs.iter().copied().map(oid).collect();
