@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T17:09:09.187Z",
-  "ended": "2026-12-25T00:16:52.008Z",
-  "duration_seconds": 25663,
+  "ended": "2026-12-25T00:22:55.548Z",
+  "duration_seconds": 26026,
   "stats": {
     "turns": 73,
-    "api_calls": 411,
-    "tool_calls": 561,
+    "api_calls": 421,
+    "tool_calls": 573,
     "tool_errors": 10,
     "compactions": 4,
     "peak_context_tokens": 481469,
     "usage": {
-      "input_tokens": 958,
-      "output_tokens": 457811,
-      "cache_read_input_tokens": 99394241,
-      "cache_creation_input_tokens": 1495364
+      "input_tokens": 978,
+      "output_tokens": 477014,
+      "cache_read_input_tokens": 102686128,
+      "cache_creation_input_tokens": 1530347
     }
   },
   "tools": {
-    "Bash": 517,
+    "Bash": 529,
     "Monitor": 15,
     "TaskStop": 13,
     "SendMessage": 7,
@@ -100,24 +100,24 @@
     {
       "index": 4,
       "started": "2026-12-24T23:23:55.628Z",
-      "ended": "2026-12-25T00:16:52.008Z",
+      "ended": "2026-12-25T00:22:55.548Z",
       "turns": 8,
-      "api_calls": 46,
+      "api_calls": 56,
       "usage": {
-        "input_tokens": 104,
-        "output_tokens": 84021,
-        "cache_read_input_tokens": 9459149,
-        "cache_creation_input_tokens": 287797
+        "input_tokens": 124,
+        "output_tokens": 103224,
+        "cache_read_input_tokens": 12751036,
+        "cache_creation_input_tokens": 322780
       },
-      "peak_context_tokens": 309348
+      "peak_context_tokens": 344331
     }
   ],
   "log": {
-    "sha256": "03d51ea059424e509bcbbceb90b6c6f604590ecda1b0821f3036eddd28bd162b",
-    "bytes": 4395656,
-    "lines": 4743,
+    "sha256": "cce007a5823d2b3776fdbc12cd87a622d2816429552e3dcd50e9632718c4d43c",
+    "bytes": 4493859,
+    "lines": 4842,
     "gzip_bytes": null,
-    "cutId": "21c80610be66ea13c46b216ae65b5634e1c71f9c59c47ed06efefe4720204b83",
+    "cutId": "3101384be8db6b67f49d41fb99d7bee5c10c247d527592426f68b4c4db8f5322",
     "generation": 1,
     "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f"
   },
@@ -386,6 +386,14 @@
       "summary": "Merge the store's jobs and receipts with the init and Ctrl-C fixes",
       "body": "Both sides changed how store init begins. Keep the 8 KiB pages and build the file beside its place, so that an interrupted init can still be repeated. The test inventory was estimated again from both sides.\n\nThe store's own 36 tests pass on the result. No slow tests ran.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "03d51ea059424e509bcbbceb90b6c6f604590ecda1b0821f3036eddd28bd162b"
+    },
+    {
+      "change_id": "ssvonzmuppyvywukzqmylsstlsqvzrqq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep the store going past one large job, big trees and status queries",
+      "body": "A job with more than about 70 prerequisites raised a gap, and after it the store took in no later landing or action. Such a job now keeps its exact identity and counts as invalid. The largest real job has 27.\n\nThe bounds of one admission no longer apply to the full tree listing behind store compare and store rebuild. Both would have failed at 16,384 jobs, and there are 4,396 today. A replay over its 128 MiB answers replay-too-large, no longer unavailable.\n\nAsking for the status takes a shared lock for a moment, which could make an ingester or a rebuild answer busy with nobody else writing. With three constant askers it was 24 of 1,692 attempts. A writer now retries for 0.2 s, and none of 2,048 failed.\n\nPath.as_uri loads urllib.request on Python 3.14. Build the SQLite address without it, for the store and for every read-only use of the writer ledger. Store status took 179 ms, 201 ms before, side by side on a loaded machine.\n\nEach of the four new tests fails on the code before its fix. Quick tests 181 of 181 and 164 replays passed across the series. No slow tests ran.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "cce007a5823d2b3776fdbc12cd87a622d2816429552e3dcd50e9632718c4d43c"
     }
   ],
   "logs": {
@@ -611,6 +619,15 @@
       "lines": 4743,
       "gzip_bytes": null,
       "cutId": "21c80610be66ea13c46b216ae65b5634e1c71f9c59c47ed06efefe4720204b83",
+      "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
+      "generation": 1
+    },
+    "cce007a5823d2b3776fdbc12cd87a622d2816429552e3dcd50e9632718c4d43c": {
+      "url": null,
+      "bytes": 4493859,
+      "lines": 4842,
+      "gzip_bytes": null,
+      "cutId": "3101384be8db6b67f49d41fb99d7bee5c10c247d527592426f68b4c4db8f5322",
       "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
       "generation": 1
     }

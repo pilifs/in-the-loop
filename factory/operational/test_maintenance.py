@@ -163,6 +163,22 @@ class Maintenance(AdmissionFixture, unittest.TestCase):
         self.assertEqual(self.call("compare")["state"], "agrees")
 
     @cost("tool")
+    def test_a_replay_over_its_page_limit_says_so(self):
+        names = [f"{JOB}-{n}" for n in range(30)]  # more than the first page of a table holds
+        self.land({layout.job_rel(name): raw(job(name)) for name in names})
+        self.call("ingest")
+        real = project.catch_up
+
+        def small(db, *args, **options):
+            db.execute("PRAGMA max_page_count=1")  # SQLite then allows no page beyond the ones there are
+            return real(db, *args, **options)
+
+        with patch.object(project, "catch_up", small):
+            for words in ("compare", "rebuild"):
+                self.assertEqual(self.call(words, code=3)["state"], "replay-too-large")
+        self.assertEqual(self.call("status")["instance"], self.initial["instance"])
+
+    @cost("tool")
     def test_failed_verification_or_missing_anchor_leaves_the_old_instance_in_place(self):
         self.land({FLAT: raw(self.spec)})
         with patch.object(catalog, "expected", return_value=[]):

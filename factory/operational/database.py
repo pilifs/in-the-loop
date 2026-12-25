@@ -10,11 +10,13 @@ import re
 import sqlite3
 import stat
 import tempfile
+import time
 import tomllib
 import uuid
 from contextlib import closing, contextmanager
 from dataclasses import dataclass
 from pathlib import Path
+from urllib.parse import quote
 
 from factory.base.refs import encoded, key
 
@@ -158,7 +160,8 @@ def _errors():
 
 @contextmanager
 def _open(path, write=False):
-    uri = path.as_uri() + ("?mode=rw" if write else "?mode=ro")
+    # Path.as_uri would load the whole of urllib.request, 15 ms of every command.
+    uri = f"file://{quote(os.fsencode(path))}?mode=" + ("rw" if write else "ro")
     with closing(sqlite3.connect(uri, uri=True, isolation_level=None, timeout=1 if write else 0.1)) as db:
         db.execute("PRAGMA trusted_schema=OFF")
         if write:
@@ -354,10 +357,14 @@ def writer(cfg: Config, revision: str, follow: bool, *, rebuild=False):
             _verify(db, cfg, write=True, rebuild=rebuild)
         fd = os.open(str(cfg.path) + ".lock", os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW, 0o600)
         with os.fdopen(fd, "r+b") as handle:
-            try:
-                fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
-            except BlockingIOError:
-                raise Error("busy") from None
+            for left in reversed(range(20)):  # `owner` holds a shared lock for a moment while it looks. A real writer stays.
+                try:
+                    fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                    break
+                except BlockingIOError:
+                    if not left:
+                        raise Error("busy") from None
+                    time.sleep(0.01)
             pid = os.getpid()
             record = dict(pid=pid, fd=fd, started=_started(pid), revision=revision if _revision(revision) else "local",
                           state="following" if follow else "ingesting")

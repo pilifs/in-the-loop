@@ -79,8 +79,7 @@ def _parse(kind, job, blob, raw):
         if kind == "jobs":
             needs = []
             _require(isinstance(row.get("needs", []), list))
-            if len(row.get("needs", [])) > 512:
-                raise source.Gap("catalog-record-too-large")
+            _require(len(row.get("needs", [])) <= 512)
             for need in row.get("needs", []):
                 (name, target), = need.items()
                 _require(name in ("job", "readiness") and _need(name, target))
@@ -97,10 +96,9 @@ def _parse(kind, job, blob, raw):
         _check(kind, copy)
     except (ValueError, TypeError, KeyError, AttributeError, RecursionError):
         return identity
-    # Two layouts can coexist. Leave room in the 16 KiB document for both projections.
-    if len(encoded(copy)) > 6144:
-        raise source.Gap("catalog-record-too-large")
-    return copy
+    # Two layouts can coexist. Leave room in the 16 KiB document for both projections. One job with too many
+    # prerequisites keeps its exact identity and counts as invalid. A gap would stop every later landing and action.
+    return copy if len(encoded(copy)) <= 6144 else identity
 
 
 def _projection(kind, flat, shard):
@@ -233,7 +231,8 @@ def prepare(db, at, entries, *, fresh=False):
         updates[form] = before, copy
         size += 256 + len(encoded(copy))
         links += len((copy or {}).get("needs", ()))
-        if size > 24 << 20 or len(edits) > 16384 or links > 32768:
+        # A fresh listing holds every job there is, so only an admission has a bound.
+        if not fresh and (size > 24 << 20 or len(edits) > 16384 or links > 32768):
             raise source.Gap("catalog-admission-too-large")
     changes = []
     for job, edits_by_kind in edits.items():

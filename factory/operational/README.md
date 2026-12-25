@@ -60,7 +60,7 @@ of the same Git line cannot create another receipt.
 | `missing-job` | A recorded receipt has no specification at this cut. Its embedded job does not create a canonical job. |
 | `mismatch` | A job exists, but it cannot be matched to the receipt's specification digest. |
 | `conflict` | Flat and sharded copies differ. Neither is presented as a verified answer. Identical copies count once. |
-| `invalid` | An identity, schema or projected field failed validation. No status is inferred. |
+| `invalid` | An identity, schema or projected field failed validation, or the job has more prerequisites than a document holds (about 70). No status is inferred. |
 | `removed` | This history entry records a deletion of the last copy. |
 
 While holds apply, the command checks the job's current association, the saved cut and every returned version.
@@ -128,7 +128,7 @@ A failed verification or interrupted transaction leaves the earlier instance int
 cannot advance an upgraded position. Check status and resume ingestion for any later events.
 
 The durable database uses 8 KiB pages on new installations. Upgrades preserve the existing page size.
-Temporary replay is limited to 128 MiB of SQLite pages. A single input blob can be at most 4 MiB,
+Temporary replay is limited to 128 MiB of SQLite pages. Beyond that `compare` and `rebuild` answer `replay-too-large`. A single input blob can be at most 4 MiB,
 including historical receipts that exceed today's warning threshold. Oversized input stops projection.
 Do not bypass a gap by discarding the saved position.
 

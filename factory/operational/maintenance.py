@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 from itertools import zip_longest
+import sqlite3
 
 from . import admissions, catalog, database, disclosure, project, source
 
@@ -41,7 +42,12 @@ def _verify_tree(root, db, at):
 
 
 def _replay(root, temp, at):
-    project.catch_up(temp, root, at["repository"], target=at)
+    try:
+        project.catch_up(temp, root, at["repository"], target=at)
+    except sqlite3.OperationalError as error:
+        if error.sqlite_errorcode & 255 == sqlite3.SQLITE_FULL:
+            raise database.Error("replay-too-large") from None
+        raise
     _verify_tree(root, temp, at)
     # Refuse a truncation or fork during the replay. A later, compatible tip is fine.
     return source.pin(root, at)

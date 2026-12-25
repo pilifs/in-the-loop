@@ -133,6 +133,16 @@ class Database(unittest.TestCase):
                 self.assertIn("SEARCH actions USING INDEX actions_" + field, str(plan))
                 self.assertNotIn("TEMP B-TREE", str(plan))
 
+    def test_a_look_at_the_owner_never_makes_a_writer_busy(self):
+        store.init(self.cfg)
+        with store.writer(self.cfg, "local", False):
+            pass
+        look = open(str(self.path) + ".lock", "rb")
+        self.addCleanup(look.close)
+        store.fcntl.flock(look, store.fcntl.LOCK_SH)
+        with patch.object(store.time, "sleep", side_effect=lambda _: look.close()) as waited, store.writer(self.cfg, "local", False):
+            waited.assert_called_once()
+
     def test_a_stopped_init_can_be_repeated_and_never_replaces_a_finished_one(self):
         real = store.uuid.uuid4
 

@@ -142,6 +142,25 @@ class Catalog(unittest.TestCase):
         self.assertEqual(self.read("jobs")["state"], "invalid")
         self.assertEqual(self.read("results")["state"], "mismatch")
 
+    def test_one_job_with_too_many_prerequisites_is_invalid_and_the_next_admission_goes_on(self):
+        for count in (75, 513):
+            many = dict(job(), needs=[{"readiness": f"{n:064x}"} for n in range(count)])
+            self.apply(change(FLAT, None, many))
+            row = self.read("jobs")
+            self.assertEqual((row["state"], row["blob"]), ("invalid", change(FLAT, None, many)[2]))
+            self.assertEqual(catalog.counts(self.db, REPO)["invalid"], 1)
+            self.apply(change(FLAT, many, job()))
+            self.assertEqual(self.read("jobs")["state"], "valid")
+            self.apply(change(FLAT, job(), None))
+
+    def test_the_bounds_of_one_admission_do_not_apply_to_the_whole_tree(self):
+        links = [{"readiness": f"{n:064x}"} for n in range(60)]
+        names = [f"20261224-120000-{n}" for n in range(600)]
+        rows = [change(layout.job_rel(name), None, dict(job(name), needs=links)) for name in names]
+        with self.assertRaisesRegex(source.Gap, "catalog-admission-too-large"):
+            catalog.prepare(self.db, self.at, rows)
+        self.assertEqual(catalog.prepare(self.db, self.at, rows, fresh=True).totals["jobs"], 600)
+
     def test_bad_predecessor_blob_path_and_unexpected_fields_fail_closed(self):
         spec = job()
         self.apply(change(FLAT, None, spec))
