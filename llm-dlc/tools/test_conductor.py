@@ -134,6 +134,20 @@ class ConductorTest(unittest.TestCase):
         self.assertEqual(status, 0)
         self.assertIn("after its deadline", out)
 
+    def test_only_a_question_that_is_open_costs_a_look_for_its_answer(self):
+        self.dir.mkdir()
+        (self.dir / conductor.EVENTS).write_text("".join(json.dumps({"n": n, "needsVerdict": True, "deadline": n}) + "\n" for n in range(1, 1004)))
+        for answered, seconds, found, looks in ((0, 0, 1001, [1001]), (1001, 0, 1002, [1001, 1002]), (0, 1, None, [1001, 1002, 1003])):
+            clock, looked = [1000], []
+
+            def look(directory, n):
+                looked.append(n)
+                clock[0] += seconds
+                return {"verdict": "stop"} if n == answered else None
+            with self.subTest(answered=answered, seconds=seconds), mock.patch.object(conductor, "read_verdict", look), \
+                    mock.patch.object(conductor.time, "time", lambda: clock[0]):
+                self.assertEqual(((conductor.pending(self.dir) or {}).get("n"), looked), (found, looks))
+
     def test_the_loop_s_end_is_reported_once(self):
         conductor.append_event(self.dir, type="ended", status=1, record="llm-dlc/loop-summaries/made-up.md")
         event = conductor.pending(self.dir)

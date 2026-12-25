@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2026-12-25T22:10:15.758Z",
-  "duration_seconds": 351032,
+  "ended": "2026-12-25T22:11:21.802Z",
+  "duration_seconds": 351098,
   "stats": {
     "turns": 120,
-    "api_calls": 3208,
-    "tool_calls": 5075,
+    "api_calls": 3212,
+    "tool_calls": 5080,
     "tool_errors": 70,
     "compactions": 44,
     "peak_context_tokens": 566885,
     "usage": {
-      "input_tokens": 6626,
-      "output_tokens": 7354279,
-      "cache_read_input_tokens": 1088738865,
-      "cache_creation_input_tokens": 22508053
+      "input_tokens": 6634,
+      "output_tokens": 7359021,
+      "cache_read_input_tokens": 1090464456,
+      "cache_creation_input_tokens": 22519129
     }
   },
   "tools": {
-    "Bash": 4919,
+    "Bash": 4924,
     "Write": 39,
     "Read": 31,
     "ToolSearch": 23,
@@ -700,24 +700,24 @@
     {
       "index": 44,
       "started": "2026-12-25T20:04:42.948Z",
-      "ended": "2026-12-25T22:10:15.758Z",
+      "ended": "2026-12-25T22:11:21.802Z",
       "turns": 2,
-      "api_calls": 66,
+      "api_calls": 70,
       "usage": {
-        "input_tokens": 136,
-        "output_tokens": 129033,
-        "cache_read_input_tokens": 17405705,
-        "cache_creation_input_tokens": 578324
+        "input_tokens": 144,
+        "output_tokens": 133775,
+        "cache_read_input_tokens": 19131296,
+        "cache_creation_input_tokens": 589400
       },
-      "peak_context_tokens": 426653
+      "peak_context_tokens": 437729
     }
   ],
   "log": {
-    "sha256": "00f7da4d82a0bb27f55c71ec5caef8f78a20b5693d559e842fd5b727cd6473f1",
-    "bytes": 47050638,
-    "lines": 39187,
+    "sha256": "3d780a33bdbca503dddd9f6989a0fddc699b80655e2fc674974efd505510ec53",
+    "bytes": 47086342,
+    "lines": 39218,
     "gzip_bytes": null,
-    "cutId": "466c0923fb6f63041e78a8cedf7cfff761141e498cc8d8459ddf925aaff63e5f",
+    "cutId": "b3583e3519ba3ffefb2cf3518277bd1f4dcff49b63e702b5ccb4e0e57889829a",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -2876,6 +2876,14 @@
       "summary": "Let no child's event change how a turn is read",
       "body": "A Codex stream passes on no answers to calls, so there a message after a call counts as the turn's end. The reader took the client's name from any event, also from a child's. A child's event that named Codex could so close a parent whose own call was still out. Only the turn's own events are asked now. Result events count for the costs whoever's they are, as before.\n\nFound by sp-r in review. No client is known to write such an event. Each of 20 deliberate faults in the reader fails a quick test. Tests that take over 0.2 seconds haven't run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "00f7da4d82a0bb27f55c71ec5caef8f78a20b5693d559e842fd5b727cd6473f1"
+    },
+    {
+      "change_id": "nywttzoqlsqlwyvotlrklkxnoyxmosxu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Look for an answer only if its question is still open",
+      "body": "Each time a run's watcher asks what is pending, the run's events were gone through and every question's answer was looked up before its deadline was. After 1,000 expired questions, finding the open one took 1,001 looks. Now the deadline comes first, so it takes one. It is checked once more after the look, as before, because the look itself can take past it.\n\nThe order of the questions, withdrawn ones, the end of a run and the check of an answer given in time are unchanged. Each of 5 deliberate faults fails a quick test. Tests that take over 0.2 seconds haven't run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "3d780a33bdbca503dddd9f6989a0fddc699b80655e2fc674974efd505510ec53"
     }
   ],
   "logs": {
@@ -4487,6 +4495,15 @@
       "lines": 39187,
       "gzip_bytes": null,
       "cutId": "466c0923fb6f63041e78a8cedf7cfff761141e498cc8d8459ddf925aaff63e5f",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "3d780a33bdbca503dddd9f6989a0fddc699b80655e2fc674974efd505510ec53": {
+      "url": null,
+      "bytes": 47086342,
+      "lines": 39218,
+      "gzip_bytes": null,
+      "cutId": "b3583e3519ba3ffefb2cf3518277bd1f4dcff49b63e702b5ccb4e0e57889829a",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }
