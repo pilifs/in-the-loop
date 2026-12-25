@@ -19,12 +19,19 @@ the user releases the recheck in portions, and a job with a revision waits for n
 that batch was never queued. Name every row released so far each time, so that the committed batch says what the
 queue has. Leaving a row out later takes nothing back: its job with the revision stays the row's.
 
-`run` exits 1 if the build failed, a task gave no verdict, the source claim, revisions, engine, verdict or
-obligations changed, or a decided task left no statistics of the checker. The report records the build exit code
-separately. Full receipts are kept for tasks with changed or missing results. All of them together would take 107 MB.
+`run` exits 1 if the build failed, a task gave no verdict, the source claim, revisions, engine, solver setting,
+verdict or obligations changed, or a decided task left no statistics of the checker. The report records the build
+exit code separately. Full receipts are kept for tasks with changed or missing results. All of them together would take 107 MB.
 Of every other decided task the report keeps the checker's statistics (`statistics`: the proof's line and `search`,
 whose `native` part counts the rules a proof used). A proof that only a new rule reaches gives the same verdict, and
 nothing else shows it afterwards.
+
+A task is asked with the solver its stored answer came from. 128 of the tasks were decided with Bitwuzla
+(JVMCONTRACT_SOLVER=bitwuzla-finite or bitwuzla-words, rows 310 and 313 to 331), and one of them, 310's
+clock-fix-observed, took 8 seconds that way and did not end in 600 with the checker's own choice (brief 18, 13
+December). The setting is read from the stored attempt's record of the checker, so `run` builds once for each setting
+among its tasks, and a new answer made with another setting is not the same answer. Bitwuzla itself is found as the
+checker finds it: JVMCONTRACT_BITWUZLA, or ~/tools/bitwuzla/current as in November's jobs.
 
 An example of the older layout keeps one result.json in its own folder. `run NNN` keeps the whole new record in
 results/older-layout, also when nothing changed. That record leaves out the counts that are lists, so the report keeps
@@ -59,6 +66,7 @@ LAYOUT_AFTER = ["proof-01-arithmetic", "proof-03-stateful-io"]
 # What the text of a domain says since November and always held: the harness reads every array's length first and makes
 # each array on its own.
 SAID_SINCE = (", not null", "; no two the same array")
+SOLVER, BITWUZLA = "JVMCONTRACT_SOLVER", "JVMCONTRACT_BITWUZLA"  # lib/src/bmc/sat.rs and bitwuzla.rs
 
 
 def receipts(task: Path) -> dict[str, dict]:
@@ -128,6 +136,30 @@ def statistics(attempt: Path) -> list[dict] | None:
                         for r in records for o in r["observations"]])
     except (OSError, ValueError, KeyError, TypeError, AttributeError):
         return None
+
+
+def solvers(attempt: Path) -> list[str | None]:
+    """The solver settings an attempt of a task ran with: JVMCONTRACT_SOLVER in the environment that its record of the
+    checker names for each check. None is the checker's own choice. An attempt without that record names nothing."""
+    try:
+        said = json.loads((attempt / "records/verifier.json").read_text())
+        records = [said["record"]] if "record" in said else said["records"]
+        return list(dict.fromkeys(((r.get("identities") or {}).get("environment") or {}).get(SOLVER) or None for r in records))
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        return []
+
+
+def environment(solver: str | None) -> dict[str, str]:
+    """What build.py runs in for tasks of one solver setting. build.py passes both variables on to the checker. A
+    setting this process happens to have is none of a task whose stored answer came from the checker's own choice."""
+    env = {k: v for k, v in os.environ.items() if k != SOLVER}
+    if solver:
+        env[SOLVER] = solver
+        if solver.startswith("bitwuzla"):
+            env.setdefault(BITWUZLA, str(Path.home() / "tools/bitwuzla/current"))
+            if not Path(env[BITWUZLA]).exists():
+                print(f"{SOLVER}={solver}: no Bitwuzla at {env[BITWUZLA]}. Its tasks will give no verdict. Set {BITWUZLA}.", file=sys.stderr)
+    return env
 
 
 def logged(number: str, since: float) -> list[dict] | None:
@@ -270,20 +302,35 @@ def run_layout(number: str) -> int:
 def run(number: str, tasks: list[str], seconds: str | None) -> int:
     folder = next(ROOT.glob(f"examples/{number}-*"))
     before = {t: receipts(folder / "receipts" / t) for t in tasks}
+    asked = {}
+    for task, found in before.items():
+        stored = newest(found)
+        named = solvers(folder / "receipts" / task / next(k for k, v in found.items() if v is stored)) if stored else []
+        if len(named) > 1:
+            raise SystemExit(f"{folder.name}, task {task}: the stored answer names more than one solver setting ({named}), so it can't be asked as it was")
+        asked[task] = named[0] if named else None
     out = HERE / "results"
     out.mkdir(exist_ok=True)
-    build = subprocess.run([sys.executable, "examples/tools/build.py", number, "--tasks", ",".join(tasks),
-                            *(["--checker-seconds", seconds] if seconds else [])], cwd=ROOT, stdout=subprocess.PIPE, text=True)
-    said = build.stdout
-    print(said, flush=True)
+    builds = []
+    for solver in dict.fromkeys(asked.values()):  # a build for each setting, in the order of the tasks
+        builds.append(subprocess.run([sys.executable, "examples/tools/build.py", number, "--tasks", ",".join(t for t in tasks if asked[t] == solver),
+                                      *(["--checker-seconds", seconds] if seconds else [])], cwd=ROOT, env=environment(solver), stdout=subprocess.PIPE, text=True))
+        print(builds[-1].stdout, flush=True)
+    said = "".join(b.stdout for b in builds)
+    build = subprocess.CompletedProcess([], next((b.returncode for b in builds if b.returncode), 0), stdout=said)
     rows = {}
     for task in tasks:
         here = folder / "receipts" / task
         new = {k: v for k, v in receipts(here).items() if k not in before[task]}
         now = newest(new)
+        attempt = now and here / next(k for k, v in new.items() if v is now)
         rows[task] = compare(newest(before[task]), now)
+        named = (solvers(attempt) or [None]) if now else []
+        rows[task]["solver"] = {"before": asked[task], "after": named[0] if len(named) == 1 else named or None}
+        if now and named != [asked[task]]:
+            rows[task]["same"] = False  # the same verdict from another solver is another answer than the stored one
         # After the comparison, which they are no part of: the counts differ from run to run.
-        rows[task]["statistics"] = now and statistics(here / next(k for k, v in new.items() if v is now))
+        rows[task]["statistics"] = now and statistics(attempt)
         if not rows[task]["same"]:
             rows[task]["said"] = [line for line in said.splitlines() if f"task {task}" in line and "running" not in line]
             for attempt in new:
@@ -446,8 +493,14 @@ def queued(revision: str | None = None) -> list[str]:
 def main(argv: list[str]) -> int:
     if argv[:1] == ["list"]:
         rows = old()
+        own = collections.defaultdict(list)
         for example, tasks in rows.items():
             print(f"{example}: {', '.join(tasks)}")
+            for task, receipt in tasks.items():
+                for solver in solvers(ROOT / "examples" / example / "receipts" / task / receipt["attempt"]["id"]):
+                    own[solver].append(example[:3]) if solver else None
+        for solver, examples in own.items():
+            print(f"asked with {SOLVER}={solver}, as stored: {len(examples)} tasks of {', '.join(dict.fromkeys(examples))}")
         print(f"{sum(map(len, rows.values()))} tasks of {len(rows)} examples")
         older = [example[:3] for example in old_layout()]
         print(f"{len(older)} examples of the older layout: {', '.join(older)}")

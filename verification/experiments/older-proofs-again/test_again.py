@@ -242,6 +242,57 @@ class Compare(unittest.TestCase):
                     self.assertIsNone(row["statistics"])
                 self.assertEqual((root / "results/changed").exists(), bool(changed))  # whole receipts only for a changed task
 
+    def test_a_task_is_asked_with_the_solver_its_stored_answer_came_from(self):
+        def emit(task, date, solver, status="established"):
+            folder = root / "examples/123-sample/receipts" / task / date
+            (folder / "records").mkdir(parents=True)
+            (folder / "result.json").write_text(json.dumps(receipt(status, at=date)))
+            environment = {"LANG": "C.UTF-8", **({again.SOLVER: solver} if solver else {})}
+            (folder / "records/verifier.json").write_text(json.dumps({"record": {"identities": {"environment": environment},
+                                                                                  "observations": [{"search": {"native": {"paths": 1}}}]}}))
+
+        def run(answer=lambda task, solver: solver, exits=(0, 0)):
+            """One run of three tasks. `answer` is the setting the new attempt of a task records, given the one it was asked with."""
+            calls.clear()
+            def build(argv, env, **kwargs):
+                tasks = argv[argv.index("--tasks") + 1].split(",")
+                calls.append((tasks, env.get(again.SOLVER), env.get(again.BITWUZLA)))
+                dates.append(f"2026-12-{10 + len(dates)}")
+                for task in tasks:
+                    emit(task, dates[-1], answer(task, env.get(again.SOLVER)))
+                return subprocess.CompletedProcess([], exits[len(calls) - 1], stdout=f"build {len(calls)}\n")
+            with (patch.object(again, "ROOT", root), patch.object(again, "HERE", root), patch.object(again.subprocess, "run", build),
+                  patch.dict(again.os.environ, {again.SOLVER: "cadical-finite", again.BITWUZLA: "/made/up"}),
+                  contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()) as warned):
+                code = again.run("123", ["a", "b", "c"], "60")
+            return code, json.loads((root / "results/123.json").read_text()), warned.getvalue()
+
+        calls, dates = [], []
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            emit("a", "2026-11-01", "bitwuzla-finite")
+            emit("b", "2026-11-01", None)
+            emit("c", "2026-11-01", "bitwuzla-finite")
+            emit("c", "2026-10-01", "bitwuzla-words")  # an earlier attempt's setting is not the stored answer's
+            code, report, warned = run()
+            # A build for each setting. The setting this process has is not passed on to the task that was decided without one.
+            self.assertEqual(calls, [(["a", "c"], "bitwuzla-finite", "/made/up"), (["b"], None, "/made/up")])
+            self.assertEqual((code, report["changed"], report["buildExit"]), (0, [], 0))
+            self.assertEqual([report["tasks"][t]["solver"] for t in "abc"],
+                             [{"before": "bitwuzla-finite", "after": "bitwuzla-finite"}, {"before": None, "after": None}, {"before": "bitwuzla-finite", "after": "bitwuzla-finite"}])
+            self.assertIn("no Bitwuzla at /made/up", warned)
+            # The same verdict from another solver is not the stored answer again, in either direction. Its receipt is kept whole.
+            code, report, _ = run(lambda task, solver: None if task == "a" else "bitwuzla-finite")
+            self.assertEqual((code, report["changed"]), (1, ["a", "b"]))
+            self.assertEqual((report["tasks"]["a"]["solver"], report["tasks"]["a"]["before"]["status"], report["tasks"]["a"]["after"]["status"]),
+                             ({"before": "bitwuzla-finite", "after": None}, "established", "established"))
+            self.assertTrue((root / "results/changed/123-sample/a").is_dir())
+            # The second build's failure fails the run, whatever the first one did.
+            for folder in (root / "examples/123-sample/receipts").glob("*/2026-12-*"):
+                again.shutil.rmtree(folder)
+            code, report, _ = run(exits=(0, 3))
+            self.assertEqual((code, report["changed"], report["buildExit"]), (1, [], 3))
+
     def test_a_task_without_a_new_verdict_is_missing_and_not_also_without_statistics(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
