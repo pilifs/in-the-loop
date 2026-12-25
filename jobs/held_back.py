@@ -82,6 +82,14 @@ def _spool(root: Path, view: dict) -> Path:
     return Path((view.get("snapshot") or {}).get("stateDir") or root / "verification/.state")
 
 
+def _cut_off(spool: Path) -> dict | None:
+    """How far a way out had come that nobody has finished yet. Another process can finish it at any time."""
+    try:
+        return json.loads((spool / UNFINISHED).read_bytes())
+    except FileNotFoundError:
+        return None
+
+
 def resting(root: Path, view: dict) -> set[str]:
     """The finished jobs of a queue VIEW that nobody collects now. Such a job is no work, and nobody waits for it. One that lies in the
     checkout has to come out first, so it isn't among them, not even if somebody deleted its folder by hand."""
@@ -97,9 +105,8 @@ def resting(root: Path, view: dict) -> set[str]:
 def mark(root: Path, view: dict) -> dict:
     """The queue VIEW as its keeper needs it, with `heldBack` on each `resting` job. Never print the mark."""
     held, release, owed = resting(root, view), view.get("stagedForRelease") or [], view.get("collectedNotCommitted") or []
-    unfinished = _spool(root, view) / UNFINISHED
-    if unfinished.exists():    # only a collect finishes a way out that was cut off, so one has to come
-        begun = {row["id"] for row in view["jobs"]}.intersection(json.loads(unfinished.read_bytes())["jobs"]).difference(owed)
+    if record := _cut_off(_spool(root, view)):    # only a collect finishes it, so one has to come
+        begun = {row["id"] for row in view["jobs"]}.intersection(record["jobs"]).difference(owed)
         view = {**view, "collectedNotCommitted": [*owed, *sorted(begun)]}
     if not held:
         return view
@@ -189,21 +196,24 @@ def take_out(p, config: dict, *, everything: bool = False) -> set[str]:
     noted = p.collected_not_committed(spool)    # in the order in which they were collected
     staged = {path.parent.name for path in results.glob("*/result.json")}
     held = jobs(root, spool, staged.union(noted))
-    if not held and not (everything and noted) and not unfinished.exists():
+    record = _cut_off(spool)
+    if not held and not (everything and noted) and not record:
         return held
-    record = json.loads(unfinished.read_bytes()) if unfinished.exists() else {"jobs": [], "outputs": [], "restored": []}
+    resumed, record = bool(record), record or {"jobs": [], "outputs": [], "restored": []}
     restored = set(record["restored"])
     folders = {job: layout.new_result(root, job) for job in held.union(noted, restored)}
     landed = p.admitted_receipts({job: folder / "result.json" for job, folder in folders.items() if (folder / "result.json").is_file()})
     # Somebody may have deleted its folder by hand. Then the pipeline's mark still tells that its outputs and its row in the index are here.
     here = {job for job in held.difference(landed) if folders[job].exists() or (results / job / p.COLLECTED_MARK).is_file()}
-    parent = p.default_rev() if here or noted or unfinished.exists() else None
-    earlier = {job for job in here if p.show(parent, (folders[job] / "result.json").relative_to(root).as_posix()) is not None}
-    here -= {job for job in earlier if not folders[job].exists()}
-    # What a way out that was cut off has begun to remove. A part of the folder can be gone, or only a mark is left.
-    begun = {job for job in restored if folders[job].exists() or any((results / job / name).exists() for name in MARKS[:2 if job in held else 1])}
+    # What a way out that was cut off has begun to remove. A part of the folder can be gone, or only a mark is left. Anybody can have
+    # worked here since, so what has landed by now stays, with the marks that its release needs.
+    begun = {job for job in restored.difference(landed)
+             if folders[job].exists() or any((results / job / name).exists() for name in MARKS[:2 if job in held else 1])}
+    parent = p.default_rev() if here or noted or resumed else None
+    earlier = {job for job in here.union(begun, noted) if p.show(parent, (folders[job] / "result.json").relative_to(root).as_posix()) is not None}
+    here, begun = ({job for job in some if job not in earlier or folders[job].exists()} for some in (here, begun))
     leaving = here.union(begun, noted if everything else ())
-    if not leaving and not unfinished.exists():
+    if not leaving and not resumed:
         return held
 
     def stop(why):
@@ -215,7 +225,7 @@ def take_out(p, config: dict, *, everything: bool = False) -> set[str]:
     out = [job for job in [*noted, *sorted((here | begun).difference(noted))] if _complete(p, results / job, folders[job], job, known)]
     if (leaving | staged.intersection(noted)).difference(out):
         stop("its staged copy isn't complete")
-    if here.intersection(earlier):
+    if earlier.intersection(out):
         stop("a commit has an earlier result of the same job")
     wrote, stays = {}, set()
     for job in noted:
@@ -224,7 +234,7 @@ def take_out(p, config: dict, *, everything: bool = False) -> set[str]:
     for job in out:
         result = json.loads((results / job / "result.json").read_bytes())
         new, done = _outputs(result), content(folders[job] / "result.json")
-        if not done and job in restored:
+        if job in restored:
             continue
         if not done and new and result["status"] == "passed":
             finished = (results / job / p.COLLECTED_MARK).is_file()
@@ -236,6 +246,10 @@ def take_out(p, config: dict, *, everything: bool = False) -> set[str]:
         applied = collected["applied"] if done else [name for name in new if result["status"] == "passed" and sha256(content(root / name)) == new[name]]
         for name in applied:
             wrote.setdefault(name, {"source": result["sourceCommit"], "before": collected.get("before", {}).get(name, ""), "new": set()})["new"].add(new[name])
+    # Outputs that are back already belong to whoever works here now. Nothing touches them a second time. One that a result which stays
+    # has written too was never put back.
+    if restored and any(content(root / name) != p.show(parent, name) for name in set(record["outputs"]).difference(stays)):
+        stop("one of its outputs has changed since it was put back")
     back = {}
     for name in wrote.keys() - stays:
         path = root / name

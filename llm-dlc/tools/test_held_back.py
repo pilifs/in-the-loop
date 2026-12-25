@@ -145,6 +145,12 @@ class Checkout(unittest.TestCase):
         self.git("reset", "-q", tip)
         self.git("checkout", "-q", tip, "--", *landed)
 
+    def make_again(self):
+        """The hooks, without a process for each."""
+        with contextlib.chdir(self.root):
+            exec(TABLE, {})
+            exec(COSTS, {})
+
     def changed(self):
         return [*self.git("diff", "--name-only", "HEAD").splitlines(), *self.git("ls-files", "--others", "--exclude-standard").splitlines()]
 
@@ -491,15 +497,61 @@ class TakenOut(Checkout):
     def test_one_without_its_folder_comes_out_and_a_cut_anywhere_changes_nothing_in_the_end(self):
         self.cut_off_anywhere("its folder was deleted")
 
-    def cut_off_anywhere(self, case):
-        """Cut a way out off before each of its steps, and let the next one go on: every file has to be as after a whole one."""
+    @cost("tool")
+    def test_all_come_out_and_what_has_landed_since_a_cut_anywhere_stays(self):
+        self.cut_off_anywhere("all come out", landed="take-out")
+
+    @cost("tool")
+    def test_the_keeper_releases_what_has_landed_since_a_cut_anywhere(self):
+        self.cut_off_anywhere("all come out", landed="keeper")
+
+    @cost("tool")
+    def test_an_earlier_result_of_the_same_job_in_a_commit_stops_it(self):
+        self.finished(HELD)
+        self.collect()
+        self.git("add", "-A")
+        self.git("commit", "-qm", "its first result")
+        self.git("update-ref", commit_writer.LINE, "HEAD")
+        pipeline.shutil.rmtree(self.spool / "results" / HELD)
+        self.finished(HELD, at="2026-12-24T01:00:00+00:00")
+        self.collect()
+        self.hold()
+        before = self.files()
+        self.assertIn("earlier result of the same job", self.collect())
+        self.assertEqual(self.files(), before)
+
+    @cost("tool")
+    def test_an_output_that_is_back_is_not_taken_a_second_time(self):
+        self.finished(HELD, **{"made/new.txt": "SECRET output", SHARED: "SECRET change"})
+        self.collect()
+        self.hold()
+        with mock.patch.object(held_back.shutil, "rmtree", side_effect=KeyboardInterrupt), self.assertRaises(KeyboardInterrupt):
+            self.collect()
+        for name, text in (("made/new.txt", "SECRET output"), ("made/new.txt", "theirs"), (SHARED, "SECRET change"), (SHARED, "theirs")):
+            with self.subTest(name=name, text=text):
+                path = self.root / name
+                old = path.read_bytes() if path.exists() else None
+                path.write_text(text)
+                before = self.files()
+                self.assertIn("since it was put back", self.collect())
+                self.assertEqual(self.files(), before)
+                path.unlink() if old is None else path.write_bytes(old)
+        self.assertIsInstance(self.collect(), dict)
+        self.on_the_line()
+
+    def cut_off_anywhere(self, case, landed=None):
+        """Cut a way out off before each of its steps, and let the next one go on: every file has to be as after a whole one. With
+        LANDED somebody else lands the very files between the two, and then all of them have to be there. It says who goes on."""
         self.write("made/there.txt", "since the job's commit")
-        self.git("add", "made")
+        self.make_again()
+        self.git("add", "-A")
         self.git("commit", "-qm", "the same output from somebody else")
+        self.write("notes/local.txt", "somebody's edit, so this output is not applied")
         deleted = case == "its folder was deleted"
-        self.finished(HELD, **{"made/new.txt": "SECRET output", SHARED: "SECRET change", f"{OBSERVED}/held.json": "SECRET cost",
-                               **({} if deleted else {"made/there.txt": "since the job's commit"})})
-        self.finished(SECOND, **{"made/second.txt": "plain output"})
+        self.finished(HELD, **{"made/new.txt": "SECRET output", SHARED: "SECRET change", "notes/local.txt": "SECRET", f"{OBSERVED}/held.json": "SECRET cost",
+                               **({} if deleted else {"made/there.txt": "since the job's commit", "made/both.txt": "the same"})})
+        # Git ignores the last one, so no commit of the results has it.
+        self.finished(SECOND, **{"made/second.txt": "plain output", "made/both.txt": "the same", "llm-dlc/loop-summaries/out.txt": "for its reader"})
         self.collect()
         if deleted:
             pipeline.shutil.rmtree(self.root / DAY / HELD)
@@ -518,9 +570,7 @@ class TakenOut(Checkout):
 
             def again(*_):
                 step("make again")
-                with contextlib.chdir(self.root):    # the hooks, without a process for each
-                    exec(TABLE, {})
-                    exec(COSTS, {})
+                self.make_again()
                 return []
 
             def folder(path):
@@ -537,6 +587,16 @@ class TakenOut(Checkout):
                   contextlib.suppress(KeyboardInterrupt)):
                 held_back.take_out(pipeline, config, everything=everything)
             return steps
+        def line(commit):
+            self.git("update-ref", commit_writer.LINE, commit)
+            self.refresh()
+        parent, files = self.git("rev-parse", "HEAD"), {name: (self.root / name).read_text() for name in self.changed()}
+        self.git("update-ref", commit_writer.LINE, parent)
+        if landed:
+            index = {"GIT_INDEX_FILE": str(self.root / ".git/all")}
+            self.git("read-tree", parent, **index)
+            self.git("add", "-A", **index)
+            all_ = self.git("commit-tree", self.git("write-tree", **index), "-p", parent, "-m", "the very same files")
         everything, whole, steps, cut = case == "all come out", None, [], 0
         if not everything:
             self.hold()
@@ -547,7 +607,18 @@ class TakenOut(Checkout):
                 if path.name != ".git":    # nothing here changes it
                     pipeline.shutil.rmtree(path) if path.is_dir() else path.unlink()
             pipeline.shutil.copytree(start, self.root, dirs_exist_ok=True)
-            if cut:
+            if cut and landed:
+                self.git("update-ref", commit_writer.LINE, parent)
+                self.git("reset", "-q", parent)
+                way_out(everything, cut)
+                line(all_)
+                way_out(everything) if landed == "take-out" else self.keep()
+                self.assertEqual((self.changed(), (self.spool / held_back.UNFINISHED).exists()), ([], False), f"cut off before: {steps[cut - 1]}")
+                self.assertEqual(self.writer.ref(commit_writer.LINE), all_)
+                if landed == "keeper":
+                    self.assertEqual((self.view()["jobs"], self.keep()), ([], ({"outcomes": []}, 0)), "both staged copies are released")
+                self.assertEqual({name: (self.root / name).read_text() for name in files}, files)
+            elif cut:
                 way_out(everything, cut)
                 way_out(everything)
                 self.assertEqual(self.files(), whole, f"cut off before: {steps[cut - 1]}")
