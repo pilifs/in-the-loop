@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-25T00:41:15.726Z",
-  "ended": "2026-12-25T23:11:31.934Z",
-  "duration_seconds": 81016,
+  "ended": "2026-12-25T23:13:44.048Z",
+  "duration_seconds": 81148,
   "stats": {
     "turns": 13,
-    "api_calls": 1270,
-    "tool_calls": 2086,
-    "tool_errors": 32,
+    "api_calls": 1288,
+    "tool_calls": 2119,
+    "tool_errors": 33,
     "compactions": 3,
     "peak_context_tokens": 549718,
     "usage": {
-      "input_tokens": 1740526,
-      "output_tokens": 389887,
-      "cache_read_input_tokens": 400925057,
+      "input_tokens": 1752530,
+      "output_tokens": 393364,
+      "cache_read_input_tokens": 401842817,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 961,
-    "Bash": 907,
+    "exec": 979,
+    "Bash": 922,
     "wait": 99,
     "send_message": 63,
     "followup_task": 42,
@@ -86,24 +86,24 @@
     {
       "index": 3,
       "started": "2026-12-25T23:09:36.532Z",
-      "ended": "2026-12-25T23:11:31.934Z",
+      "ended": "2026-12-25T23:13:44.048Z",
       "turns": 0,
-      "api_calls": 19,
+      "api_calls": 37,
       "usage": {
-        "input_tokens": 40319,
-        "output_tokens": 2727,
-        "cache_read_input_tokens": 635771,
+        "input_tokens": 52323,
+        "output_tokens": 6204,
+        "cache_read_input_tokens": 1553531,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 45280
+      "peak_context_tokens": 57151
     }
   ],
   "log": {
-    "sha256": "bb0df5cf089adcf1f460d57bece0e8f3d8f6312489995cf39dc7a966e8b5397d",
-    "bytes": 14098835,
-    "lines": 9939,
+    "sha256": "785e5fde65cb36bcddff8fbac99df303906ddf780a0519e5361821d23ed7f283",
+    "bytes": 14212601,
+    "lines": 10072,
     "gzip_bytes": null,
-    "cutId": "c6645e7e06edc185700af6880dba5f602bf2f2533a6e31a47267dc16f4e7b318",
+    "cutId": "ba8b6ba95eb293453cfe0ad2ded3d9bddd6e0c6b8a6993e5ce86c43ddfa02292",
     "generation": 1,
     "stream": "01a2aa9f-e107-74b2-ab0a-99cace6d752d"
   },
@@ -340,6 +340,14 @@
       "summary": "Stop streamed event appends at the first line over 8 MiB",
       "body": "A complete oversized line could reach the batch parser, get an inline error and let subsequent writes through. The same bytes without the newline stopped the reader. Check each event line before dispatch, flush any earlier replies and stop with exit 3. Keep the existing request-ID replies for streamed work.\n\nA regular file reproduced the unwanted later write. File, split and EOF probes now agree. The exact limit, ordinary JSON errors and multiple smaller lines still work. Updated CLI help, client guidance and the help test. All 503 quick cases and 200 replays passed.",
       "log_sha256": "bb0df5cf089adcf1f460d57bece0e8f3d8f6312489995cf39dc7a966e8b5397d"
+    },
+    {
+      "change_id": "uyvuvzmmyrtuoknuzrynkqruuyqmtylv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Recommend keeping the current itl why default and trace capture",
+      "body": "The collaboration report adds review and rewrite evidence but cannot verify who committed any of the 25 sampled revisions. Identify the discovery links, historical cuts and caller contracts to retain before changing the default. Keep reducing trace capture a separate decision.\n\nThe report includes both operational changes and the limits of the evidence. The series passed 571 quick cases and 200 saved replays. Guide links, the test register and sample totals checked out.",
+      "log_sha256": "785e5fde65cb36bcddff8fbac99df303906ddf780a0519e5361821d23ed7f283"
     }
   ],
   "logs": {
@@ -574,6 +582,15 @@
       "lines": 9939,
       "gzip_bytes": null,
       "cutId": "c6645e7e06edc185700af6880dba5f602bf2f2533a6e31a47267dc16f4e7b318",
+      "stream": "01a2aa9f-e107-74b2-ab0a-99cace6d752d",
+      "generation": 1
+    },
+    "785e5fde65cb36bcddff8fbac99df303906ddf780a0519e5361821d23ed7f283": {
+      "url": null,
+      "bytes": 14212601,
+      "lines": 10072,
+      "gzip_bytes": null,
+      "cutId": "ba8b6ba95eb293453cfe0ad2ded3d9bddd6e0c6b8a6993e5ce86c43ddfa02292",
       "stream": "01a2aa9f-e107-74b2-ab0a-99cace6d752d",
       "generation": 1
     }

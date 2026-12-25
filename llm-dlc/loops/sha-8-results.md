@@ -2,19 +2,60 @@
 
 25 December 2026 · SHA and sh-r · repository cut `b96bcfff88146786f22e83e735900668b96b68b7`
 
-## What changed on the same commits?
+## Recommendation
+
+**Keep the current default and keep trace capture.** Use `itl why COMMIT --collaboration`
+to investigate reviews and rewrites today. The current text led to recorded sessions on
+22 of 25 sampled commits. The collaboration view added review coverage on 13, but it
+could verify the committing call on none. A reader switching today would lose session
+links even when a review is available. Neither view justified naming a maker in this sample.
+
+I would make three checks before asking to switch the default text.
+
+1. **For readers**, keep the landing story, explicit links and `itl show` routes. Label
+   requests, time-based hints and incoming sessions separately from a verified committing call.
+   Keep a merge's own review status distinct from reviews of the changes it brings in.
+2. **For agents and tools**, keep `--json`, `--at` and `--offline` compatible. Test all three
+   [VF-154 reader cases](../../verification/findings.md#vf-154-itl-why-and-the-backup-miss-some-of-what-the-shared-history-knows)
+   through the proposed default.
+   They cover a missing local object, a remote pending call and an interrupted turn across checkouts.
+3. **For historical queries**, check the seven recorded calls within their original writer
+   generation. Keep the gap at a restart explicit. Never span that gap to infer a turn.
+   Repeat this comparison with new confirmed calls and measure the cost of a cold query.
+
+Reducing the number of trace references needs a separate decision. First demonstrate
+that an alternative still finds relevant sessions, preserves withdrawals and supports
+the existing publication checks. The archive counts below show why a change to the
+text alone cannot establish that.
+
+## What changes in this round?
+
+**No run-loop pause is needed.** The `why` command, trace capture and stored formats stay as they are.
+
+- The [daily backup](../../factory/services/backup.py) (`8092c82f3d25`) warns once when the largest journal
+  exceeds 300,000,000 confirmed event bytes. Packed events count at their original size.
+  Payloads and reserved space do not count. On a synthetic packed journal the previous
+  backup gave no warning at 300,023,812 bytes. The warning leaves retention and success unchanged.
+- With CLI revision `0805a6209d40`, [streaming event writers](../../engine/python/events.md) get exit 3 at
+  the first line over 8 MiB, excluding the newline. Previously a complete oversized line
+  could get an error reply and the next batch could still be written. Delivering the extra
+  byte before the newline stopped the process. Tests with both boundaries and at end of input
+  now preserve earlier replies and prevent later writes. Exactly 8 MiB remains valid.
+  A malformed batch within the limit still gets an error reply and the stream continues.
+
+## How do the two views compare?
 
 I ran the old text and `--json` alongside `--collaboration` and `--json=v2` with the same
 development build. Each comparison used a read-only repository and journals, no network,
 a disposable write layer for derived indexes and report receipts, and an 896 MiB memory limit.
-The shared journal continued to advance, so counts describe the recorded reads, not one
-simultaneous snapshot. The measurements retained counts and revisions only.
+The shared journal continued to advance between reads. Each count describes its own read.
+The measurements retained counts and revisions only.
 
 The sample is deliberately weighted toward known evidence. In `git rev-list --topo-order`
 order at the cut, I chose positions 11,487 (the root), 8,616, 5,744, 2,872, 1,436 and 718
 counting from zero, all seven reachable candidates with a recorded call in the writer chain,
 the four previous review examples, then the first four merges and first four non-merges.
-Results on these 25 commits are not estimates for the whole repository.
+This selection overrepresents commits with known reviews and receipts.
 
 The first two columns after the revision count recorded sessions named directly or only by
 incoming messages, and those with a turn hint. The landing column compares shared events
@@ -52,7 +93,7 @@ also shows reviews of an incoming change.
 
 - **Finding people.** The default found 40 commit/session matches across 22 commits.
   Twenty came only from incoming messages. It showed 24 turn hints on 20 commits.
-  None used the text for a verified committing call. These are useful leads, with
+  All of these were time-based hints. These are useful leads, with
   `itl show` links. The collaboration text omits that route.
 - **Attributing the command.** All 25 optional reports said “Maker not on record”.
   Seven contained a receipt with an unavailable caller. The other 18 lacked a receipt
@@ -70,8 +111,8 @@ also shows reviews of an incoming change.
   text does not display the full v1 landing story. The extra context in JSON
   will not help a reader who only uses the text command.
 - **Timing.** The first `--json=v2` read of `767fe7970be8` exceeded a 38 s
-  timeout. It succeeded on a separate bounded attempt. This comparison
-  establishes content differences, not a latency guarantee.
+  timeout. It succeeded on a separate bounded attempt. A switch would need
+  a separate check of response times.
 
 ## Who depends on the current interface?
 
@@ -134,8 +175,8 @@ sessions the writer did not identify as the producer. A name alone cannot assign
 To estimate the size of that change I counted candidates whose preparation and request
 records all identify one agent and whose trailers include that same identifier. Both
 generations together have 935 such candidates. On 249 of them, retaining only that
-requester would drop 1,207 additional references. Of the 713 distinct session and
-digest pairs those reference, 666 would no longer appear on any reachable trailer.
+requester would drop 1,207 additional references. These name 713 distinct session and
+digest pairs. Of those, 666 would no longer appear on any reachable trailer.
 Three session identifiers would disappear entirely from trailer search. This is a
 counterfactual about discovery. An extra name does not prove simultaneous work or
 a contribution, and removing a reference need not remove the archived bytes.
