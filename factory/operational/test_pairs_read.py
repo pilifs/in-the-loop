@@ -12,7 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from factory import ROOT, commands, run
 from factory.base.refs import BASE, encoded
 from factory.operational import database, pairs, pairs_policy as policy, pairs_read as guard, pairs_wire
-from factory.operational.test_pairs_store import SCOPE
+from factory.operational.test_pairs_store import SCOPE, no_disk
 from factory.operational.test_pairs_wire import example
 from factory.test_pairs_provider import SocketFixture
 import held_results
@@ -21,8 +21,10 @@ sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
 
 
-class Guard(SocketFixture, unittest.TestCase):
+class Access(SocketFixture, unittest.TestCase):
     def setUp(self):
+        no_disk(self)
+        self.enterContext(patch.object(guard.time, "sleep"))
         base = Path(self.enterContext(tempfile.TemporaryDirectory()))
         self.state = base / "state"
         self.root = base / "checkout"
@@ -93,6 +95,9 @@ class Guard(SocketFixture, unittest.TestCase):
         new = self.publish()
         self.assertNotEqual(json.loads(new)["epoch"], json.loads(old)["epoch"])
         self.assertEqual(guard.read(self.root), (200, new))
+        with patch.object(pairs_wire, "CONTRACT", (ROOT / "factory/contracts/pairs_board_v1.sha256").read_text().split()[0]):
+            self.allow()  # Permission for v1 doesn't cover v2.
+        self.assertRaises(policy.Denied, self.publish)
 
     @cost("tool")
     def test_v2_publications_reach_the_socket_and_command_with_the_same_evidence(self):
@@ -208,6 +213,7 @@ class Guard(SocketFixture, unittest.TestCase):
         self.assertEqual(guard.read(self.root), (200, raw))
         path = self.hold(held_results.WAITS)
         self.assertEqual(guard.read(self.root), guard.WITHHELD)
+        self.assertRaises(policy.Denied, self.publish)  # Nor does the next observation show anything.
         path.write_bytes(b'{}')
         self.assertEqual(guard.read(self.root), guard.WITHHELD)
         path.unlink()

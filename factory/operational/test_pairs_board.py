@@ -187,6 +187,7 @@ class Mapping(unittest.TestCase):
             row, = doc["rounds"]
             self.assertEqual(row["integration"], state)
             self.assertEqual(bool(row["admitted"]), state in ("accepted", "satisfied"))
+            self.assertNotEqual(row["admitted"], row["incoming"])  # The merge that took it in, not the candidate.
             self.assertTrue(doc["writerPin"])
             self.assertEqual(row["gaps"], ["writer-"+state] if state in ("unknown", "conflict") else [])
             self.assertEqual(doc["workPin"], show()["workPin"])

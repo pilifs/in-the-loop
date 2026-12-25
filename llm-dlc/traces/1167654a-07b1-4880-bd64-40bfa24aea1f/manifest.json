@@ -12,38 +12,39 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T17:09:09.187Z",
-  "ended": "2026-12-25T22:16:58.838Z",
-  "duration_seconds": 104870,
+  "ended": "2026-12-25T23:16:09.486Z",
+  "duration_seconds": 108420,
   "stats": {
-    "turns": 139,
-    "api_calls": 869,
-    "tool_calls": 1155,
-    "tool_errors": 15,
+    "turns": 146,
+    "api_calls": 933,
+    "tool_calls": 1231,
+    "tool_errors": 17,
     "compactions": 8,
     "peak_context_tokens": 566835,
     "usage": {
-      "input_tokens": 2004,
-      "output_tokens": 1048233,
-      "cache_read_input_tokens": 240174733,
-      "cache_creation_input_tokens": 4031785
+      "input_tokens": 2144,
+      "output_tokens": 1121486,
+      "cache_read_input_tokens": 262365869,
+      "cache_creation_input_tokens": 4233540
     }
   },
   "tools": {
-    "Bash": 1082,
+    "Bash": 1157,
     "Monitor": 23,
     "TaskStop": 18,
     "ToolSearch": 10,
     "SendMessage": 7,
     "CronCreate": 5,
     "CronDelete": 5,
-    "Write": 3,
+    "Write": 4,
     "Read": 1,
     "Skill": 1
   },
   "files_touched": [
     "~/.cache/in-the-loop/mv-r/timing-b-review-notes.md",
     "~/.cache/in-the-loop/reports/mat-view-review-2026-12-24.md",
-    "~/.cache/in-the-loop/reports/timing-b-cycles-note-ma-r.md"
+    "~/.cache/in-the-loop/reports/timing-b-cycles-note-ma-r.md",
+    "~/.cache/in-the-loop/reports/timing-b-ma-r.md"
   ],
   "context_windows": [
     {
@@ -161,24 +162,24 @@
     {
       "index": 8,
       "started": "2026-12-25T20:39:59.290Z",
-      "ended": "2026-12-25T22:16:58.838Z",
-      "turns": 5,
-      "api_calls": 46,
+      "ended": "2026-12-25T23:16:09.486Z",
+      "turns": 12,
+      "api_calls": 110,
       "usage": {
-        "input_tokens": 100,
-        "output_tokens": 63135,
-        "cache_read_input_tokens": 6523549,
-        "cache_creation_input_tokens": 276730
+        "input_tokens": 240,
+        "output_tokens": 136388,
+        "cache_read_input_tokens": 28714685,
+        "cache_creation_input_tokens": 478485
       },
-      "peak_context_tokens": 248209
+      "peak_context_tokens": 450117
     }
   ],
   "log": {
-    "sha256": "c3a5124f61c658000ea0205f71aaceca9cec7f1c2a0c6901b84b8adcd2c5e95c",
-    "bytes": 9649147,
-    "lines": 9770,
+    "sha256": "5cae745d0127980bdc59a45e2dec69b16748b216ada2d6bacbfdc94762ed2bb9",
+    "bytes": 10312405,
+    "lines": 10407,
     "gzip_bytes": null,
-    "cutId": "74592b9341502fa22fab2b9af9574ad91e6ba172b5738303fc69a43881f8551f",
+    "cutId": "7046c270c3db04ae66ee2a4fab64d2cf81eb173abecc238ca85d4d0c0f1cc226",
     "generation": 1,
     "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f"
   },
@@ -895,6 +896,14 @@
       "summary": "Keep a run's cycle rule for its whole life and say when it fails",
       "body": "The loop read factory/briefs/cycle_decision.py from the checkout after every cycle. The agent works in that checkout. When it stood at a revision without the file, or had the rule half edited, the run ended with status 1 although its watcher had said continue, and the record gave no reason. The loop now reads the rule once at its start, as it runs from a private copy of its own script. If the rule fails all the same, the loop stops before the compaction and says so in its log and record.\n\nThe quick checks of the shell code played silence only, and one of them took longer than the 0.2 s that the quick run allows. The idle cycle keeps the real conductor and the late answer. Silence at the limit, answers, a stop command, the last counted cycle, a failed question, a failed compaction and a failed rule now use a scripted reply and the real rule.\n\nChecked with 25 faults planted in finish_cycle and two in the reading of the rule, all noticed, and 1,050 made-up situations in which the old and the new end of a cycle did the same. Quick run e29fd1abb6014433892f96b6000933e6 passed 184 tests and 206 saved cases. No slow test and no timing tier ran.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "c3a5124f61c658000ea0205f71aaceca9cec7f1c2a0c6901b84b8adcd2c5e95c"
+    },
+    {
+      "change_id": "lxvprumsrkwwztkmmrnzprsuytokmrvv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Publish pairs during the briefing's catch-up and guard access quickly",
+      "body": "The follower now looks for a due pairs observation between the briefing's events too. That second catch-up walks the same history as the writer's, one event at a time, and kept the plain code check. With fifty made-up seconds of it the reader answered 503 from second 41, as before the last commit for the writer.\n\nThe quick run left out all eight tests of the reader and seven of eight of the publication, because they waited for the disk and took over 0.2 s. A normal commit could have broken the access check unseen. They no longer wait for the disk. The two classes have new names, since the runner keeps times by class and test and would have gone on leaving them out.\n\nThree checks were missing. An open hold refuses the next observation too, not only the stored one. A failed reading takes the last good board away. The follower still checks its code at every event of a catch-up. The test of a restored database uses the backup function, because eleven of about 170 fault trials ended in a segmentation fault at the test that used deserialize(). It could not be reproduced outside those trials, and no production code uses that function.\n\n38 faults planted one at a time. The quick checks notice 36, before it was 12 of 37. The other two change nothing. Quick run 5d08500d2f9b4e24a4c8aca5b0277db9 passed 1,586 tests and 207 saved cases. No slow tests ran.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "5cae745d0127980bdc59a45e2dec69b16748b216ada2d6bacbfdc94762ed2bb9"
     }
   ],
   "logs": {
@@ -1507,6 +1516,15 @@
       "lines": 9770,
       "gzip_bytes": null,
       "cutId": "74592b9341502fa22fab2b9af9574ad91e6ba172b5738303fc69a43881f8551f",
+      "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
+      "generation": 1
+    },
+    "5cae745d0127980bdc59a45e2dec69b16748b216ada2d6bacbfdc94762ed2bb9": {
+      "url": null,
+      "bytes": 10312405,
+      "lines": 10407,
+      "gzip_bytes": null,
+      "cutId": "7046c270c3db04ae66ee2a4fab64d2cf81eb173abecc238ca85d4d0c0f1cc226",
       "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
       "generation": 1
     }
