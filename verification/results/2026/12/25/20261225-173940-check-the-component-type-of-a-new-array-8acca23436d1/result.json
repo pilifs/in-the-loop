@@ -1,0 +1,421 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261225-173940-check-the-component-type-of-a-new-array-8acca23436d1",
+  "title": "Check the component type of a new array before a copy",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 0.6s, peak 68.8 MiB (estimated 1m00s, 2.0 GiB); 1 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/25/20261225-173940-check-the-component-type-of-a-new-array-8acca23436d1.json",
+    "sha256": "654242de597fb68332c4dbf1ef611ccd7d6d0e76bbb2d9130be937bf207631f8",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261225-173940-check-the-component-type-of-a-new-array-8acca23436d1",
+      "title": "Check the component type of a new array before a copy",
+      "description": "A synthetic caller asks whether System.arraycopy from a boolean array into a byte array succeeds for lengths 0 to 100000. Check the strict native answer at the unrestricted array bound against JVMs at lengths 0, 1 and 100000, before correcting the allocation types.",
+      "purpose": "verify",
+      "workload": "verification",
+      "labels": {
+        "capability": [
+          "jvmcontract:prove"
+        ]
+      },
+      "expected": "All three JVM calls must reject the copy. Record the checker verdict for the false claim. A proof would contradict the JVM.",
+      "case": "proof-03-stateful-io",
+      "submitted": {
+        "at": "2026-12-25T17:39:40+00:00",
+        "session": "01a2adf6-55c3-7362-b931-6886f6752877",
+        "run": "single-proof-03-stateful-io-review",
+        "turn": {
+          "leg": 2,
+          "cycle": 2
+        }
+      },
+      "source": {
+        "revision": "30374af398da22703f7a5843547807eaa912aeb3"
+      },
+      "requires": [
+        "jvmcontract",
+        "java",
+        "javac",
+        "python3"
+      ],
+      "resources": {
+        "cpus": 2.0,
+        "memory": "2G",
+        "duration": "1m",
+        "disk": "1G"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Check whether boolean and byte arrays can be copied",
+          "run": "PYTHONPATH=lib/python python3 -c 'import json, subprocess as sp, tempfile\nfrom pathlib import Path\nimport jvmcontract_io as wire\nsrc = \"\"\"package app;\npublic final class Types {\n    public static boolean mixed(int n) {\n        if (n < 0 || n > 100000) return true;\n        try {\n            System.arraycopy(new boolean[n], 0, new byte[n], 0, n);\n            return true;\n        } catch (ArrayStoreException e) {\n            return false;\n        }\n    }\n    public static void main(String[] args) {\n        for (int n : new int[] {0, 1, 100000}) {\n            if (mixed(n)) throw new AssertionError();\n            System.out.println(n + \" rejected\");\n        }\n    }\n}\"\"\"\nwith tempfile.TemporaryDirectory() as tmp:\n    root = Path(tmp)\n    file = root / '\"'\"'Types.java'\"'\"'\n    file.write_text(src)\n    sp.run(['\"'\"'javac'\"'\"','\"'\"'-proc:none'\"'\"','\"'\"'-parameters'\"'\"','\"'\"'-g'\"'\"','\"'\"'-d'\"'\"',root,file],check=True)\n    jvm = sp.check_output(['\"'\"'java'\"'\"','\"'\"'-cp'\"'\"',root,'\"'\"'app.Types'\"'\"'], text=True).splitlines()\n    assert jvm == ['\"'\"'0 rejected'\"'\"','\"'\"'1 rejected'\"'\"','\"'\"'100000 rejected'\"'\"']\n    cmd = ['\"'\"'jvmcontract'\"'\"','\"'\"'prove'\"'\"','\"'\"'app.Types#mixed'\"'\"','\"'\"'--classes'\"'\"',root,'\"'\"'--engine'\"'\"','\"'\"'native'\"'\"','\"'\"'--gaps'\"'\"','\"'\"'strict'\"'\"','\"'\"'--max-array-length'\"'\"','\"'\"'2147483647'\"'\"','\"'\"'--assert'\"'\"','\"'\"'result'\"'\"','\"'\"'--timeout'\"'\"','\"'\"'45'\"'\"','\"'\"'--json'\"'\"']\n    out = sp.run(cmd,stdout=sp.PIPE,text=True)\n    doc,end = wire.read(out.stdout,'\"'\"'prove'\"'\"',out.returncode,rows=1)\n    assert end.ok,end.reason\n    row, = doc.outcomes\n    print(jvm, row['\"'\"'verdict'\"'\"'])\n    dest = Path('\"'\"'verification/experiments/proof-03-stateful-io/review/boolean-array-before.json'\"'\"')\n    dest.parent.mkdir(exist_ok=True)\n    dest.write_text(json.dumps(dict(jvm=jvm, checker=row),indent=2)+'\"'\"'\\n'\"'\"')'",
+          "cwd": ".",
+          "phase": "proof"
+        }
+      ],
+      "outputs": [
+        "verification/experiments/proof-03-stateful-io/review/boolean-array-before.json"
+      ],
+      "format": 10
+    }
+  },
+  "sourceCommit": "30374af398da22703f7a5843547807eaa912aeb3",
+  "runnerRoles": {
+    "source": "30374af398da22703f7a5843547807eaa912aeb3",
+    "requiredLevel": 10,
+    "capabilities": [
+      "resources.disk",
+      "submitted.turn"
+    ],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "ac1d6e0363491c34def7896d0613f8a6f7453d48",
+        "digest": "16dac668ca92b99fa0a7d1fdd763429bbeaade4b895bb9257bb8e88ba510a4cd",
+        "formatLevel": 13
+      }
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "ac1d6e0363491c34def7896d0613f8a6f7453d48",
+        "digest": "16dac668ca92b99fa0a7d1fdd763429bbeaade4b895bb9257bb8e88ba510a4cd",
+        "formatLevel": 13
+      }
+    }
+  },
+  "startedAt": "2026-12-25T17:40:40+00:00",
+  "finishedAt": "2026-12-25T17:40:54+00:00",
+  "wallSeconds": 14.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3837924,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "assignment": {
+      "schema": "itl-worker-slots/v1",
+      "instance": "e66b29c63bed449f9a7a70a6664c6394",
+      "sequence": 5,
+      "active": [
+        4
+      ],
+      "early": false
+    },
+    "capacity": {
+      "schema": "itl-runner-capacity/v1",
+      "active": [
+        {
+          "sequence": 4,
+          "cpus": 3.0,
+          "memoryBytes": 9663676416
+        }
+      ],
+      "floorBytes": 8589934592,
+      "probes": [
+        {
+          "cpus": 2.0,
+          "memoryBytes": 3221225472,
+          "availableBytes": 86488985600
+        }
+      ]
+    },
+    "code": {
+      "digest": "16dac668ca92b99fa0a7d1fdd763429bbeaade4b895bb9257bb8e88ba510a4cd",
+      "commit": "ac1d6e0363491c34def7896d0613f8a6f7453d48",
+      "formatLevel": 13
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 3221225472,
+    "timeoutSeconds": 300
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 2147483648,
+    "durationSeconds": 60.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 72122368,
+    "wallSeconds": 0.6,
+    "cpuSeconds": 0.9,
+    "memoryOfEstimate": 0.03,
+    "durationOfEstimate": 0.01
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "java": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+      "javac": "javac 25.0.5",
+      "jbmc": "6.11.0 (cbmc-6.11.0)",
+      "tlc": "2.0 2024-08-08",
+      "tla2toolsJar": "/home/filip/tools/tla2tools.jar",
+      "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+      "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Check whether boolean and byte arrays can be copied",
+      "run": "PYTHONPATH=lib/python python3 -c 'import json, subprocess as sp, tempfile\nfrom pathlib import Path\nimport jvmcontract_io as wire\nsrc = \"\"\"package app;\npublic final class Types {\n    public static boolean mixed(int n) {\n        if (n < 0 || n > 100000) return true;\n        try {\n            System.arraycopy(new boolean[n], 0, new byte[n], 0, n);\n            return true;\n        } catch (ArrayStoreException e) {\n            return false;\n        }\n    }\n    public static void main(String[] args) {\n        for (int n : new int[] {0, 1, 100000}) {\n            if (mixed(n)) throw new AssertionError();\n            System.out.println(n + \" rejected\");\n        }\n    }\n}\"\"\"\nwith tempfile.TemporaryDirectory() as tmp:\n    root = Path(tmp)\n    file = root / '\"'\"'Types.java'\"'\"'\n    file.write_text(src)\n    sp.run(['\"'\"'javac'\"'\"','\"'\"'-proc:none'\"'\"','\"'\"'-parameters'\"'\"','\"'\"'-g'\"'\"','\"'\"'-d'\"'\"',root,file],check=True)\n    jvm = sp.check_output(['\"'\"'java'\"'\"','\"'\"'-cp'\"'\"',root,'\"'\"'app.Types'\"'\"'], text=True).splitlines()\n    assert jvm == ['\"'\"'0 rejected'\"'\"','\"'\"'1 rejected'\"'\"','\"'\"'100000 rejected'\"'\"']\n    cmd = ['\"'\"'jvmcontract'\"'\"','\"'\"'prove'\"'\"','\"'\"'app.Types#mixed'\"'\"','\"'\"'--classes'\"'\"',root,'\"'\"'--engine'\"'\"','\"'\"'native'\"'\"','\"'\"'--gaps'\"'\"','\"'\"'strict'\"'\"','\"'\"'--max-array-length'\"'\"','\"'\"'2147483647'\"'\"','\"'\"'--assert'\"'\"','\"'\"'result'\"'\"','\"'\"'--timeout'\"'\"','\"'\"'45'\"'\"','\"'\"'--json'\"'\"']\n    out = sp.run(cmd,stdout=sp.PIPE,text=True)\n    doc,end = wire.read(out.stdout,'\"'\"'prove'\"'\"',out.returncode,rows=1)\n    assert end.ok,end.reason\n    row, = doc.outcomes\n    print(jvm, row['\"'\"'verdict'\"'\"'])\n    dest = Path('\"'\"'verification/experiments/proof-03-stateful-io/review/boolean-array-before.json'\"'\"')\n    dest.parent.mkdir(exist_ok=True)\n    dest.write_text(json.dumps(dict(jvm=jvm, checker=row),indent=2)+'\"'\"'\\n'\"'\"')'",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 0.4019123410107568,
+        "truncated": false
+      },
+      "timeoutSeconds": 300,
+      "cancelled": false,
+      "wallSeconds": 0.602,
+      "cpuSeconds": 0.941,
+      "cpuThrottledSeconds": 0.039,
+      "peakMemoryBytes": 72122368,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-check-whether-boolean-and-byte.log",
+        "lines": 1,
+        "bytes": 57,
+        "sha256": "ca28f189189fc83ecbddbe69e7ea4dc6522973f68a0caffd9e0a51973918a354",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "['0 rejected', '1 rejected', '100000 rejected'] verified"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "proof",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/experiments/proof-03-stateful-io/review/boolean-array-before.json",
+      "change": "added",
+      "bytes": 4933,
+      "sha256": "792eec6be9d2929a238e99c13e66857cf7d7e7a499062aaaf28e7c85869ff8d9",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-25T17:43:18+00:00",
+    "applied": [
+      "verification/experiments/proof-03-stateful-io/review/boolean-array-before.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "before": {
+      "verification/experiments/proof-03-stateful-io/review/boolean-array-before.json": null
+    },
+    "why": null,
+    "staged": "6d3cc2ab2f00a24f550ab74ecea99e42a110bf1f94e20ab908eadfed411468f6",
+    "disk": {
+      "resultBytes": 36864,
+      "retainedBytes": 4106170368
+    }
+  },
+  "attempt": {
+    "id": "20261225-173940-check-the-component-type-of-a-new-array-8acca23436d1.001.1409fd",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261225-173940-check-the-component-type-of-a-new-array-8acca23436d1/001-1409fd",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "jvmcontract": {
+    "libTree": "bac88b2a86dc0001cf5cf2bba9ed13b38bcc9b31",
+    "path": "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/bac88b2a86dc0001cf5cf2bba9ed13b38bcc9b31/jvmcontract",
+    "built": false
+  },
+  "preparationSeconds": 12.6,
+  "declared": [
+    {
+      "path": "verification/experiments/proof-03-stateful-io/review/boolean-array-before.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261225-173940-check-the-component-type-of-a-new-array-8acca23436d1.001.1409fd"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 60.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 14.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 12.6,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 0.6,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 0.9,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "proof": 0.6
+    },
+    "queue": {
+      "writtenAt": null,
+      "announcedAt": null,
+      "seenAt": "2026-12-25T17:40:40+00:00",
+      "admittedAt": "2026-12-25T17:40:40+00:00",
+      "startedAt": "2026-12-25T17:40:40+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "conclusion": {
+    "workload": "verification",
+    "verdict": "none",
+    "scope": "the claims this job's steps put to a checker, at the bounds and the source revision of the job",
+    "counts": {
+      "established": 0,
+      "refuted": 0,
+      "open": 0
+    },
+    "asExpected": {
+      "examples": 0,
+      "unexpected": 0
+    },
+    "evidence": "the verdict lines in each step's `signals`, with their line numbers in its log"
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261225T174054Z-155739eac57b78c8",
+      "outputs": "20261225T174054Z-1950832544b15c18",
+      "diff": "20261225T174054Z-227451a3c67dda0b"
+    }
+  },
+  "storage": {
+    "allocation": "20261225-173940-check-the-component-type-of-a-new-array-8acca23436d1.001.1409fd",
+    "generation": "c219704fd9202202daaefa7dc0b55904",
+    "access": "ordinary",
+    "review": {
+      "members": 35,
+      "bytes": 52402,
+      "allocation": "3f01e3816834a60455d0a1480a78b53f",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 1073741824,
+    "freeAtStartBytes": 333406900224,
+    "peakBytes": 4106153984,
+    "endBytes": 4106153984,
+    "retainedBytes": 4106153984,
+    "samples": 3,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 4106133504,
+        "bytes": 4106133504,
+        "inodes": 149201
+      }
+    }
+  }
+}
