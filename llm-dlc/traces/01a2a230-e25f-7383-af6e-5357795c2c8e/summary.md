@@ -532,6 +532,16 @@ change `vmsvxusyxntu` · [log `f322fbe3fde3`](https://terminalvalue.net/raw-trac
 
 Outputs applied for 9 of the 9 job(s). 20261224-235943-proof-01-final-random-calendar-f8b28f8e: passed: 1 passed step(s) in 37m48s, peak 1.1 GiB (estimated 40m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261224-235943-proof-01-final-random-collections-a692c375: passed: 1 passed step(s) in 8m11s, peak 566.1 MiB (estimated 35m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261224-235943-proof-01-final-random-cut-pairs-f22da8f3: passed: 1 passed step(s) in 30m12s, peak 547.1 MiB (estimated 25m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261224-235943-proof-01-final-random-ends-3a9a5761: passed: 1 passed step(s) in 6m15s, peak 583.7 MiB (estimated 10m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261224-235943-proof-01-final-random-floats-6e5baaf3: passed: 1 passed step(s) in 4m14s, peak 473.1 MiB (estimated 15m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261224-235943-proof-01-final-random-identities-1309df75: passed: 1 passed step(s) in 9m30s, peak 863.6 MiB (estimated 12m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261224-235943-proof-01-final-random-inputs-559082af: passed: 1 passed step(s) in 32m03s, peak 832.6 MiB (estimated 25m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261224-235943-proof-01-final-random-library-0e2c20cb: passed: 1 passed step(s) in 13m51s, peak 591.7 MiB (estimated 25m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261224-235943-proof-01-final-random-objects-40d7e70d: passed: 1 passed step(s) in 5m38s, peak 502.9 MiB (estimated 10m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.
 
+### Merge bounded job file reuse with queue type checks
+
+change `mqquzupvkvyl` · [log `0cb39c409298`](https://terminalvalue.net/raw-traces/01a2a230-e25f-7383-af6e-5357795c2c8e/0cb39c409298b9f5d3da13d9b26a1dc910b70aed5ae44004eb6845e2b0538233.jsonl.gz)
+
+Combine ax-r's e0f8d639fbba with the writer line after 080640199172. Keep the type guard on every path, including cache hits. Reuse parsed JSON only in the passive comparison and replay batches. Resolve each job's source in the current revision, even when two revisions share the same tree.
+
+Verify every new job blob before caching it. A missing or mismatched Git reply stops the comparison so a later revision cannot silently supply its job. An actual malformed file still yields a diagnostic and permits fallback. Nested replays restore the outer cache. The job report test checks that only the full view has keeper notices.
+
+The combined quick Python selection passed 1,607 tests and all 188 saved replays, with five unrelated skips. Also passed 38 targeted tests, 120 cached versus ordinary reads, inventory lint and guide checks. No slow suites, unrelated Rust workspace build or long benchmark ran.
+
 ### Job results · 2 passed, 1 failed
 
 change `swyyrqtnqoor` · [log `019a0d5ec4a6`](https://terminalvalue.net/raw-traces/01a2a230-e25f-7383-af6e-5357795c2c8e/019a0d5ec4a624d7290f54c0f8042e43c9ae07010befb92cabcf5396cae4357e.jsonl.gz)

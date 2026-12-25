@@ -176,6 +176,30 @@ Four tests in the clients' own formats failed before the fix. Saved sessions of 
 
 Co-Authored-By: Claude Opus 5.6 &lt;noreply@anthropic.com>
 
+### Answer both requests of one Pi compaction in the offline fixture
+
+change `krnssnnoonvy` · [log `65a3614612e6`](https://terminalvalue.net/raw-traces/76a8c58f-df10-4c50-83a0-5f793297776b/65a3614612e675e720645d3347c47722db670e51cbde7717ed29c1bdee91aff5.jsonl.gz)
+
+Pi 1.11.0 sums up a conversation in two requests when something precedes the latest turn. The first covers the earlier turns, the second the start of the latest one. The local model accepted one compaction request and refused the second, so an offline check with two turns before the compaction stopped there. A second compaction later in a conversation would have stopped too. Earlier checks had a single turn, which needs one request.
+
+The local model now answers the history request and waits for the one with the latest turn, which must still carry the tool evidence. Only Pi may ask twice, and an unfinished pair fails the attempt. The scripted Pi sends the same two requests, and both lifecycles compact a second time.
+
+The stock OpenCode 2.6.7 passed that check on the parent revision, with seven transcript checkpoints and the exchange it kept beside the summary. The stock Pi 1.11.0 passed both turns with four checkpoints, stopped at the compaction and has not run with this fix. The scripted Pi lifecycle and the new test failed before it. The quick tests, 163 replays, both scripted lifecycles and trials, the test lint and the guide links passed. The remaining slow tests were not run.
+
+Co-Authored-By: Claude Opus 5.6 &lt;noreply@anthropic.com>
+
+### Summarize the whole conversation in the scripted OpenCode
+
+change `yowssqyzurls` · [log `122b7b91f403`](https://terminalvalue.net/raw-traces/76a8c58f-df10-4c50-83a0-5f793297776b/122b7b91f403c41554f97b1237ef1c2fd2daea8bf79f703b1b380476f837c2b0.jsonl.gz)
+
+The scripted OpenCode left the exchange it keeps beside a summary out of the summary request. OpenCode 2.6.7 sends the whole conversation and leaves that exchange out only if the request would not fit. The scripted client, its test and the guide now follow the pinned source.
+
+The stock Pi 1.11.0 passed the offline check with two turns before the compaction on ead6aa8ffb56. All seven transcript checkpoints replayed, and the saved summary has both of Pi's parts. The condensed report and the guide record it.
+
+The corrected test failed before the fix. The quick tests, 163 replays, both scripted lifecycles and trials, the test lint and the guide links passed. The remaining slow tests were not run, and neither stock client has run on this revision. It changes no file that Pi uses.
+
+Co-Authored-By: Claude Opus 5.6 &lt;noreply@anthropic.com>
+
 ### Job results · 1 failed
 
 change `nusplnlnvnvt` · [log `ffe124f967f3`](https://terminalvalue.net/raw-traces/76a8c58f-df10-4c50-83a0-5f793297776b/ffe124f967f3b53a386c09ce1bd8e78014bf4b1efbd21a6e2d83cca2f2b3d02f.jsonl.gz)

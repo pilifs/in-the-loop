@@ -196,6 +196,30 @@ Link the host intent to the provisional store before the atomic rename. An inter
 
 Exercise the interrupted state, a failed rename and a copied reservation. The combined changed run passed 1,444 quick tests and 163 replays. Guide links and inventory lint passed. The slow lifecycle tests now check numbered transcript replay but were not run. Stock clients were not run.
 
+### Recover unissued first turns immediately after the store move
+
+change `pxnwmtwppxnm` · [log `f29bf00e7fc0`](https://terminalvalue.net/raw-traces/01a2a953-128c-7c01-8047-e80688a1c6af/f29bf00e7fc00f58814d6fb86e4602fd9fafad131b60b27d40ef24a2a2bac757.jsonl.gz)
+
+Check both original hard links under the session lock in the moved store. Move a proven unissued store back to staging before clearing its reservation, so recovery can itself be interrupted. Ignore stale siblings and leave missing or copied markers blocked.
+
+The new reconciliation and retry tests reproduced the fault before the change. The changed run passed 1,384 quick tests and 163 replays. Guide links and inventory lint passed. Slow tests and stock clients were left out.
+
+### Keep the newest exchange in scripted OpenCode compaction
+
+change `nmvnnqoxzxmt` · [log `fa7d6ece9e4f`](https://terminalvalue.net/raw-traces/01a2a953-128c-7c01-8047-e80688a1c6af/fa7d6ece9e4f002869061ac11fc190fb5e12dfe2f98f9d347580114da1d1b76b.jsonl.gz)
+
+Summarize the older exchanges and record the ID of the latest user message when the small fixture has a turn to retain. Rebuild the retained prompt, command, tool output and answer when opening the stored conversation. Check the model context and the independent transcript reader across two compactions.
+
+Record the earlier release checks with denied skills and the later two-turn results. The regression reproduced the missing keepID before the fix. The changed run passed 60 quick tests and 163 replays. Guide links and inventory lint passed. Slow tests and real clients were not run on this change.
+
+### Merge the offline Pi and OpenCode compaction fixes
+
+change `mrnwnynrlqoz` · [log `95e23b190508`](https://terminalvalue.net/raw-traces/01a2a953-128c-7c01-8047-e80688a1c6af/95e23b190508f4e6fd6442134e76c71e23b2d09d57918e401a21f1392675d528.jsonl.gz)
+
+Keep the interrupted first-launch checks and Pi’s two-request compaction test. Exercise two turns before the first OpenCode compaction and a second compaction for each client. Check the retained context and the different checkpoint and attempt counts.
+
+The combined changed run passed 1,376 quick tests and 163 replays. The regenerated inventory, lint and guide links passed. The slow scripted lifecycles and the real programs were not run on this merge.
+
 ### proof-01-final random-pairs-programs · 1 job passed
 
 change `qpqolzyyomsx` · [log `beb714dfe677`](https://terminalvalue.net/raw-traces/01a2a953-128c-7c01-8047-e80688a1c6af/beb714dfe677b4c5d8a01d6ed5090e0ce95aab75ac98263b63c42984df1a5785.jsonl.gz)

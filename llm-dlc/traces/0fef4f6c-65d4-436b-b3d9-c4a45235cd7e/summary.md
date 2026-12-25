@@ -768,6 +768,117 @@ change `ukqksurnvwmu` · [log `d639bb9d1e5e`](https://terminalvalue.net/raw-trac
 
 Outputs applied for 0 of the 1 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261225-020039-time-the-quick-checker-check-with-declar-a6dbdb44152e: failed: 1 failed step(s) in 11m30s, peak 9.6 GiB (estimated 10m00s, 12.0 GiB); 1 output file(s) changed; not fulfilled: 1 report(s) could not be read: run 01f65ece4a23446794d01a39fce0aad6 has unresolved failures (and 1 more); signals: cargo:tests×69 Collected by the shared verification keeper.
 
+### Mark a setup's wait for its run on every client
+
+change `rkusxqlxwssl` · [log `6b87a695f893`](https://terminalvalue.net/raw-traces/0fef4f6c-65d4-436b-b3d9-c4a45235cd7e/6b87a695f8932df8d44018f32af198b9aeb92d36fe13ed38e1a6b184eb5ae133.jsonl.gz)
+
+A setup agent that waits for its jobs marks the batch, so that its watcher continues it once those jobs have settled. The mark was written from the loop's own variables. The commands of a Codex or Antigravity agent don't get those, so the first three setups on Antigravity left no mark (VF-151). The watcher then waited for the whole queue, or would have continued the agent too early.
+
+While a setup run's loop is at work, single_run.py now keeps a small file in the agent's workspace that names the run, its leg and its generation, and setup.py wait reads it there. All clients take the same way. The file goes when the loop ends, and the next loop in that workspace replaces one that a killed loop left. The client wrapper is unchanged and still removes the variables.
+
+A test runs a stand-in setup on Claude Code, Codex and Antigravity and checks that the watcher's start refuses while the jobs are out and that its wait returns once that batch has settled. Without the fix it fails on Codex and Antigravity. Quick tests: 171 of 171 targets passed, 168 replays agree. The 1,639 slower tests that the change reaches haven't run. VF-151 stays open until a real setup on Codex or Antigravity has shown it.
+
+Co-Authored-By: Claude Opus 5.6 &lt;noreply@anthropic.com>
+
+### Let only a running loop vouch for a setup's wait
+
+change `twnrowvzkmwm` · [log `f39af86b6185`](https://terminalvalue.net/raw-traces/0fef4f6c-65d4-436b-b3d9-c4a45235cd7e/f39af86b6185c5e3635f0bc411fe72d5d2161833e0243fd126d84f86dc954a9f.jsonl.gz)
+
+The file that names the setup run in its workspace now counts only while the run's loop holds its lock. A loop that was killed used to leave the file behind. Another wait in the same workspace, for a batch that had settled, then took the mark over, and the watcher's start went through with the setup's own jobs still out. Nothing has to be cleaned up any more: the lock goes with the process.
+
+The loop's variable with the run's generation is back. A private workspace that is continued on its older line still runs a setup.py that reads it, and without it the mark of a requeued brief's setup was ignored.
+
+LAB's reviewer la-r found both and reproduced them. The reproduction of the first now keeps the mark. Quick tests over the series: 171 of 171 targets passed, 168 replays agree, run 22d0341a9821. The 1,639 slower tests it reaches haven't run.
+
+Co-Authored-By: Claude Opus 5.6 &lt;noreply@anthropic.com>
+
+### Close VF-135 and narrow VF-140 to its last two points
+
+change `voyrpuzkxxol` · [log `9bf6a3910a10`](https://terminalvalue.net/raw-traces/0fef4f6c-65d4-436b-b3d9-c4a45235cd7e/9bf6a3910a10ce8be4477ba067f3fd2b45ac6e46bbabf73a3ab7f42019b7d9ea.jsonl.gz)
+
+VF-135 closes. In the trial of 2026-12-24 the landed tests of U16 and U18 ran with no network, from what setup had prepared: 281 and 112, none failed or set aside. The entry names both receipts, resolutions and jobs.
+
+VF-140 stays open for two things. A setup whose landing changed a test that needs a network hasn't happened yet, so nobody has seen it stop and report. And the user has to decide whether a test run with the network on may count as evidence. Two guides already say that it never does. That was taken from the principle in VF-135 and is not the user's decision, so the entry now says so.
+
+Checked against the receipts themselves. Links are clean.
+
+Co-Authored-By: Claude Opus 5.6 &lt;noreply@anthropic.com>
+
+### Queue the release matches of J09 and J10 again (verification pending)
+
+change `plsqmyyxuqtl` · [log `21efad1fab05`](https://terminalvalue.net/raw-traces/0fef4f6c-65d4-436b-b3d9-c4a45235cd7e/21efad1fab05622a27518b81d7ce0efb1080c17528cbb2e66f9b7ab465e01868.jsonl.gz)
+
+The four match jobs of the setup spring-04-batch failed on 2026-12-14 before they compared anything: their step looked for the git mirror in the job's empty home (VF-133). The runner has taken such a step for its own service since 2026-12-15, so the jobs go back into the queue with the same work and the same candidates. Each supersedes its failed job.
+
+20261225-020923-match-released-inputs-for-j09-of-the-set
+20261225-020924-match-released-inputs-for-j09-parent-rel
+20261225-020924-match-released-inputs-for-j10-of-the-set
+20261225-020925-match-released-inputs-for-j10-parent-rel
+
+VF-133 stays open until their results are in. A doubled import in test_single_run.py goes, as la-r pointed out.
+
+Co-Authored-By: Claude Opus 5.6 &lt;noreply@anthropic.com>
+
+### Say in both setup guides that needs-network is never retried
+
+change `lvmulwvskquq` · [log `e08881685665`](https://terminalvalue.net/raw-traces/0fef4f6c-65d4-436b-b3d9-c4a45235cd7e/e0888168566504faaa9368cb24491bfb4a23dce38f7effeb9a2d7d6098654307.jsonl.gz)
+
+The guide for setup agents still allowed two retries on any stuck case. A case withheld as needs-network now gets none: setting a test aside by itself is the only fallback, and what is left goes to the user with the test and what it lacks. The watcher's guide says to ask before the brief starts, and whether the case can go on without the test or should wait. Whether a run with the network on may count is the user's to decide (VF-140), so the sentences about it stay as they are.
+
+VF-140 now also says exactly what a withheld receipt lists: up to three tests, with what each lacked. la-r found both.
+
+Co-Authored-By: Claude Opus 5.6 &lt;noreply@anthropic.com>
+
+### Close VF-133 with the release matches of J09 and J10
+
+change `rvuqrklrpzum` · [log `746a92d95a09`](https://terminalvalue.net/raw-traces/0fef4f6c-65d4-436b-b3d9-c4a45235cd7e/746a92d95a093ee3b5612d6a20919410a47f09f9a50a899d43c35c33e23a855d.jsonl.gz)
+
+The four match jobs ran with the same request, and each compared all its candidates. J09 has released inputs for both sides, and J10 for its parent. J10's fix has none: the one file it changed differs in all four releases that the request names. That is a reason in the releases themselves, so the finding closes. Other releases were not compared.
+
+The lock and the record of spring-04-batch are written again by jobs/setup.py from these results. The old judgment that nothing had been compared is replaced by J21. The newer code also prints the record's details more briefly. They are all in setup-record.json. The domain run of that brief ended long before and used none of this.
+
+Co-Authored-By: Claude Opus 5.6 &lt;noreply@anthropic.com>
+
+### Leave VF-133 to the user and keep a test off the real wait mark
+
+change `nzlypvzporru` · [log `780ace4c4ae9`](https://terminalvalue.net/raw-traces/0fef4f6c-65d4-436b-b3d9-c4a45235cd7e/780ace4c4ae95a1c46cdc0bdae589dc92ce0ee647cf1f9622a3083e401789a28.jsonl.gz)
+
+VF-133 is open again. Its closing condition says that the pins of J09 and J10 pass. Three of the four do. J10's fix matches none of the four releases that its request names, which is a true answer and not a fault of the tool. Whether that is enough is the user's to say, so the entry holds the four results and the question.
+
+A quick test of setup.py wait wrote the real mark if it ran in the workspace of a setup at work, and the watcher could then have continued that setup too early. The test no longer marks anything. la-r found both and reproduced the second. The reproduction now keeps the mark.
+
+Co-Authored-By: Claude Opus 5.6 &lt;noreply@anthropic.com>
+
+### Record the user's decision on test runs with a network
+
+change `xvouqymtsoxo` · [log `ff0cd27b0906`](https://terminalvalue.net/raw-traces/0fef4f6c-65d4-436b-b3d9-c4a45235cd7e/ff0cd27b0906d7f83d17cec319b7ab25944c3b32d3e21a51e5f127017a76376b.jsonl.gz)
+
+On 2026-12-23 the user was asked whether a test run with the network on may count as evidence, and answered that it never does. The guides follow that decision. VF-140, and the messages of 117c5ba8c82d and 04c1c43b0104, wrongly said that the user hadn't decided. The entry now names the decision and its date. The user has asked to look at the question once more. Until then the decision stands.
+
+VF-140 stays open for one thing: a real setup with a case withheld as needs-network.
+
+Co-Authored-By: Claude Opus 5.6 &lt;noreply@anthropic.com>
+
+### Close VF-133 and say why no release holds J10's fix
+
+change `pyykryvvomst` · [log `481ea17ff460`](https://terminalvalue.net/raw-traces/0fef4f6c-65d4-436b-b3d9-c4a45235cd7e/481ea17ff4600e84856fc6f761a87661aba7472169b8b292a1a9181c372e4cfe.jsonl.gz)
+
+The user closed VF-133 on 2026-12-25: the fault in the tool is gone, and J10's result is a true answer. The entry says that one part of its closing condition, that all pins pass, wasn't met.
+
+It also explains the result, from the versions of the file in the local mirror. The 4.2 line went from the version before the fix (4.2.0) straight to one with a further change to the same feature (4.2.1). 4.2.2, 4.3.0-M1 and 4.3.0 share one later version. None of these jars can stand for the fix.
+
+VF-140 records that the user confirmed their decision of 2026-12-23: a test run with the network on never counts as evidence.
+
+Co-Authored-By: Claude Opus 5.6 &lt;noreply@anthropic.com>
+
+### Merge the writer line into the setup findings
+
+change `rpplsvqtlzrr` · [log `de8cab6805a3`](https://terminalvalue.net/raw-traces/0fef4f6c-65d4-436b-b3d9-c4a45235cd7e/de8cab6805a3fa2e63aab52c3762002e22580b44755e5d7faa86c4ec85450871.jsonl.gz)
+
+Both sides added a closed entry at the same place in findings.md. The merge keeps both. A comparison of all 156 entries shows that each one reads as the side that changed it wrote it.
+
+Co-Authored-By: Claude Opus 5.6 &lt;noreply@anthropic.com>
+
 ### Job results · 3 passed
 
 change `wuqtrkpvnouq` · [log `7b6e4ff70e51`](https://terminalvalue.net/raw-traces/0fef4f6c-65d4-436b-b3d9-c4a45235cd7e/7b6e4ff70e51ffbcd9fd77e5e3e1dff649ab73d7b0ac4788e87125e494be5059.jsonl.gz)

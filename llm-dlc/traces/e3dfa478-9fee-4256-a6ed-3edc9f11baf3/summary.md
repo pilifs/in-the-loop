@@ -209,6 +209,40 @@ change `qlxwzpuvlupo` · [log `3d862b88a19a`](https://terminalvalue.net/raw-trac
 
 Jobs: 20261225-020156-resolve-4399f3821fec-read-the-checker-to. Each resolves a waiting request. 4399f3821fec for 20261225-020039-time-the-quick-checker-check-with-declar-a6dbdb44152e. Admitted by the watcher of the proof-01-arithmetic run.
 
+### Reuse parsed unchanged job specifications within one dark-queue batch
+
+change `rnmpnqrsnrzz` · [log `91d2876dbfbf`](https://terminalvalue.net/raw-traces/e3dfa478-9fee-4256-a6ed-3edc9f11baf3/91d2876dbfbf0c14cbd46637de31e51da3cf944d38d8dabe844a4bbe0b812bab.jsonl.gz)
+
+Stage 2 of bounded queue-input reuse: profile dark_jobs.read() and reuse parsed, unchanged job specifications (plus single-base tree additions) within one comparison or replay batch, while keeping eligibility, validation, claims, held results, notices, priorities and decisions fresh on every look.
+
+Root cause of slow queue reads (profiled on real 10-look batch without tracemalloc: 28.05s total in dark_jobs.read()):
+- show_many + json.loads re-read and re-parsed 51,671 job blobs when only 4,780 unique Git blob OIDs existed (~91% duplicate reads).
+- _job_listing (3.86s across 842 head visits) + job_id_of (1.57s across 3.43M path checks) re-parsed cached ls-tree output across ~85 heads even though 41 non-base trees only added 288 paths total over head 0.
+
+What changed:
+- jobs/pipeline.py: add opt-in specs=None hook to committed_jobs() and queued_jobs() (default None leaves the real runner, keeper, status, wait and for_now paths untouched). When enabled, cached blob OIDs skip show_many/json.loads; malformed JSON, non-dict JSON, and non-string job IDs are never cached; any None blob from show_many clears specs and caches nothing from that call.
+- factory/services/dark_queue.py: add _JobSpecs bounded per-batch cache (LRU capped at 8,192 specs / 24 MiB raw JSON, 512 rev->tree OIDs, 1 active base listing + 128 diff-tree additions via job_report._additions with ids &lt;= held fallback). Specs are deep-cloned via _clone_spec on put/get so callers cannot mutate cached dicts/lists. Preload job_report in in_the_box() before dark_box.version() so nothing_late() stays clean. Clear specs on gone(), read errors, and batch exit.
+- factory/test_dark_queue.py: add ParsedJobSpecsReuse covering entry/byte LRU bounds, oversized skip, mutation isolation, malformed/non-string-id/failed blob invalidation and recovery, notice-PID validation flip, level change, scanClaims/held-result freshness, reordered heads, corrupt head-0 fallback, and dark_box.nothing_late().
+- factory/README.md, lib/tests/costs.json: document Stage 2 parsed-spec reuse and update test inventory.
+
+Live counts:
+- Landing does NOT restart starts or keeper live counts under the current watched-file rule: dark_jobs.py and all modules in RULES['starts'] and RULES['keeper'] are untouched and FORM stays 4.
+
+Measurement (pinned real 20-row interleaved batch [925:945]: 19 keeper/act, 1 jobs/start, 7 distinct revs; 3 interleaved before/after wall runs without tracemalloc + 1 separate tracemalloc pass; full data in ~/.cache/in-the-loop/reports/axe-passive-review-2026-12-24/stage2-spec-reuse-benchmark.json):
+- dark_jobs.read() wall time (median): 41.324s -> 14.022s (-66.1%, 2.95x faster)
+- Total batch wall time (median, with Stage 1 active in both): 72.685s -> 47.060s (-35.3%, 1.54x faster)
+- show_many blobs read: 100,542 -> 11,428 (-88.6%; 4,691 unique job specs read once)
+- validate() calls: 3,441 before == 3,441 after (computed afresh every look)
+- Peak RSS (median): 210.12 MiB -> 147.56 MiB (-62.56 MiB / -29.8%)
+- Peak tracemalloc: 138.47 MiB -> 79.92 MiB (-58.55 MiB / -42.3%); cached specs 4,691 (11.15 MiB raw), end_traced 35.99 vs 36.00 MiB after clear()
+- Parity across all 8 runs (id, statuses, files, answer): byte-for-byte identical (SHA-256 79ee348f43d9b56610fb398ceee7eb76506131412ac7b891763215a94a47e671)
+
+Verification (quick tests only; slow suites and mutation campaigns not run):
+- factory.test_dark_queue (ParsedJobSpecsReuse, CommittedResultsReuse, JobsAtWork, SavedRows), factory/test_dark_jobs.py, factory/test_borders.py: 29/29 OK
+- test_architecture, jobs/test_scheduling.py, jobs/test_batch.py: all passed
+- replay.py run: 168/168 saved cases across 15 components agree
+- test_costs.py tag + estimate + lint, doc_links.py --changed, dark_box.nothing_late(): all clean
+
 ### Job results · 1 passed
 
 change `yruuwlmvvxkz` · [log `1653e514f377`](https://terminalvalue.net/raw-traces/e3dfa478-9fee-4256-a6ed-3edc9f11baf3/1653e514f377886cb570c319f4f4f1091b17b287c16ab15e28d03ba587246abe.jsonl.gz)

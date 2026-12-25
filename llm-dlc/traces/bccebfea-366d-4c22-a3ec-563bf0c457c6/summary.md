@@ -30,6 +30,14 @@ change `qpqolzyyomsx` · [log `4a5de2741e3c`](https://terminalvalue.net/raw-trac
 
 Outputs applied for 1 of the 1 job(s). 20261224-235943-proof-01-final-random-pairs-program-31a88a45: passed: 1 passed step(s) in 1h02m, peak 726.2 MiB (estimated 50m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.
 
+### Keep desk stop checks accurate and quiet on working rounds
+
+change `ltmoyqutvuzt` · [log `ae78d7187be1`](https://terminalvalue.net/raw-traces/bccebfea-366d-4c22-a3ec-563bf0c457c6/ae78d7187be1cdb5a1320c6b6fc202b09a1eeafadd0518f6a83fb34831d50267.jsonl.gz)
+
+Clear an active stop when a participant reports working or testing so a later checkpoint note while actively working does not trigger a false check-offers action, and keep check-return when a stop is followed only by a terminal report with no new boundary. Match describe() worker selection to coverage() so a closed worker does not mask an active worker in the same round. Omit passive observe rows from Coming up, report omitted checks past three within the 15-line cap, show deferredFrom in --full history, and fix singular/plural wording.
+
+Verified in in-the-loop-ad-r with factory/test_pairs_desk.py, factory/test_pairs.py, factory/test_borders.py, factory/test_run.py, factory/test_older_tools.py, test_costs.py lint, doc_links.py, retired.py check, and test_costs.py run --changed (166 of 167 quick targets passed, 170 saved replays agreed; verification/test_workflow_replay.py failed on sandbox bwrap namespace creation, and 1,710 slower tests were left for --slow).
+
 ### Job results · 2 passed, 1 failed
 
 change `swyyrqtnqoor` · [log `589b9249112f`](https://terminalvalue.net/raw-traces/bccebfea-366d-4c22-a3ec-563bf0c457c6/589b9249112fd83e3e13f75395c56513b328cea33fef0a37d9926edee34d8bea.jsonl.gz)
