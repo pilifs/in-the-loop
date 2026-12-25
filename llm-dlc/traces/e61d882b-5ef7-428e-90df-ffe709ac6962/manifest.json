@@ -13,24 +13,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-11-17T12:37:43.318Z",
-  "ended": "2026-12-25T18:22:17.508Z",
-  "duration_seconds": 3303874,
+  "ended": "2026-12-25T18:30:16.828Z",
+  "duration_seconds": 3304354,
   "stats": {
-    "turns": 1194,
-    "api_calls": 14762,
-    "tool_calls": 13426,
+    "turns": 1195,
+    "api_calls": 14769,
+    "tool_calls": 13435,
     "tool_errors": 128,
     "compactions": 65,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 135221,
-      "output_tokens": 10756097,
-      "cache_read_input_tokens": 4645506521,
-      "cache_creation_input_tokens": 32921265
+      "input_tokens": 135237,
+      "output_tokens": 10763584,
+      "cache_read_input_tokens": 4648232296,
+      "cache_creation_input_tokens": 32945964
     }
   },
   "tools": {
-    "Bash": 12385,
+    "Bash": 12394,
     "SendMessage": 290,
     "Edit": 139,
     "Write": 129,
@@ -1129,24 +1129,24 @@
     {
       "index": 65,
       "started": "2026-12-25T16:44:36.573Z",
-      "ended": "2026-12-25T18:22:17.508Z",
-      "turns": 7,
-      "api_calls": 85,
+      "ended": "2026-12-25T18:30:16.828Z",
+      "turns": 8,
+      "api_calls": 92,
       "usage": {
-        "input_tokens": 202,
-        "output_tokens": 77962,
-        "cache_read_input_tokens": 19400391,
-        "cache_creation_input_tokens": 357088
+        "input_tokens": 218,
+        "output_tokens": 85449,
+        "cache_read_input_tokens": 22126166,
+        "cache_creation_input_tokens": 381787
       },
-      "peak_context_tokens": 378705
+      "peak_context_tokens": 403404
     }
   ],
   "log": {
-    "sha256": "0e8fb0eba868eabcc90cadd0b1c73b4af909b21e29978f54cb7b6f21016b702a",
-    "bytes": 81471084,
-    "lines": 82060,
+    "sha256": "7fcb2f8e78f102c97568b7cc4fbbce522e5b4e4b004e97cfad6eec8d4129e9a6",
+    "bytes": 81552335,
+    "lines": 82124,
     "gzip_bytes": null,
-    "cutId": "2fb839dede528208b8ff1a788ba02cf45c63a95ee1931d3b0f216d70a94fd242",
+    "cutId": "401798e1201313feeec8d02cb1c6839973c6991d15fcfc47b61efa245790ab53",
     "generation": 1,
     "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962"
   },
@@ -48520,6 +48520,14 @@
       "summary": "Return proof-02-collections to the brief queue",
       "body": "`brief_queue.py release proof-02-collections` puts it back where it was.",
       "log_sha256": "0e8fb0eba868eabcc90cadd0b1c73b4af909b21e29978f54cb7b6f21016b702a"
+    },
+    {
+      "change_id": "llnlqrxkvsmrotpmwxqzzzwwsomnxrst",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record 30 older example answers that no recheck covers",
+      "body": "The recheck after the checker fixes of 23 November (VF-055) selects older answers from receipts and from the jobs beside the route. Thirty examples of the older layout keep their verdict in result.json only, so no batch asks them again: 16 proofs and 14 refutations, decided from 4 to 8 November. No verdict is known to be wrong.\n\nVF-NEW-older-layout-answers-recheck lists the examples and what a third selection and batch need. VF-055 links to it. The independent review of the checker found the gap. The 30 answers were counted again from the repository with the same result. Examples 150 and 152 are not touched by the newer fault with 0.0 and -0.0, because they compare only a boolean and int fields.\n\nVerified with doc_links.py, finding_numbers.py check and the changed quick tests (3 of 3, 192 replays agree). No slow tests and no proof jobs ran.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "7fcb2f8e78f102c97568b7cc4fbbce522e5b4e4b004e97cfad6eec8d4129e9a6"
     }
   ],
   "logs": {
@@ -61747,6 +61755,15 @@
       "lines": 82060,
       "gzip_bytes": null,
       "cutId": "2fb839dede528208b8ff1a788ba02cf45c63a95ee1931d3b0f216d70a94fd242",
+      "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962",
+      "generation": 1
+    },
+    "7fcb2f8e78f102c97568b7cc4fbbce522e5b4e4b004e97cfad6eec8d4129e9a6": {
+      "url": null,
+      "bytes": 81552335,
+      "lines": 82124,
+      "gzip_bytes": null,
+      "cutId": "401798e1201313feeec8d02cb1c6839973c6991d15fcfc47b61efa245790ab53",
       "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962",
       "generation": 1
     }
