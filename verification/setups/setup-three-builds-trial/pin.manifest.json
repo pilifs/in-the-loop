@@ -1,0 +1,49 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "setup-three-builds-trial-pin",
+  "title": "Pin the inputs of the setup setup-three-builds-trial",
+  "created": "2026-12-23T23:30:00+00:00",
+  "submitted": {
+    "by": "LAB, for step 3 of the plan for the setup of briefs (2026-12-23)"
+  },
+  "template": {
+    "purpose": "resolve",
+    "labels": {
+      "setup": [
+        "setup-three-builds-trial"
+      ]
+    },
+    "requires": [
+      "git"
+    ],
+    "resources": {
+      "cpus": 1,
+      "memory": "2G",
+      "duration": "30m"
+    }
+  },
+  "rows": [
+    {
+      "row": "pin",
+      "override": {
+        "title": "Pin the inputs of the setup setup-three-builds-trial",
+        "description": "The pin job of the setup request verification/setups/setup-three-builds-trial/request.json (jobs/setup.py). It checks that every revision the request names is in this machine's mirror of its repository by its commit id, verifies signatures with the keys the batch's setup retained (one that fails blocks the pin, a missing one and one whose key is not held are recorded), and pins each tool distribution and JDK by its digest. It writes what it found; the input lock is composed from that. It reads what this machine holds and has no network.",
+        "environment": {
+          "network": "none"
+        },
+        "steps": [
+          {
+            "name": "pin",
+            "phase": "prepare",
+            "run": "python3 jobs/setup.py pin verification/setups/setup-three-builds-trial/request.json --run --out verification/setups/setup-three-builds-trial/pins.json --inputs c051aaef6de2774ba06f5f05c3ea2f710e97c065320725c7fba838393c700058"
+          }
+        ],
+        "outputs": [
+          "verification/setups/setup-three-builds-trial/pins.json",
+          "verification/setups/setup-three-builds-trial/pin-snapshots/c051aaef6de2774ba06f5f05c3ea2f710e97c065320725c7fba838393c700058"
+        ],
+        "expected": "every input is pinned: nothing blocks (pins.json says `pinned`, and lists each entry)"
+      }
+    }
+  ]
+}

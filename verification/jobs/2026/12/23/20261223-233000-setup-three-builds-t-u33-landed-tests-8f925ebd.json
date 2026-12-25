@@ -1,0 +1,54 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261223-233000-setup-three-builds-t-u33-landed-tests-8f925ebd",
+  "title": "U33: landed-tests on the prepared inputs",
+  "description": "A task of the setup setup-three-builds-trial (request verification/setups/setup-three-builds-trial/request.json), run on what was set up for it: it needs the readiness operation verification/readiness/29d026f31691e39b3350b57bef0126e448a3081c54c76a212d7cc68f97ecf228.json at the level tests-run, waits until a resolution job has made that ready (a fetch run behind the repository door where the operation has one, then the proof with no network), and then runs the task's own steps with no network on the base and the bundle the receipt names.",
+  "purpose": "build",
+  "labels": {
+    "setup": [
+      "setup-three-builds-trial"
+    ]
+  },
+  "expected": "the archives that the resolution built with no network are here, each as its inventory names it",
+  "case": "U33",
+  "batch": {
+    "id": "setup-three-builds-trial",
+    "row": "U33-landed-tests",
+    "work": "8f925ebde053617b5556572e66cd99ff241d1be1739f48e9afcdec33c56532c6"
+  },
+  "submitted": {
+    "by": "LAB, for step 3 of the plan for the setup of briefs (2026-12-23)",
+    "at": "2026-12-23T23:30:00+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "29d026f31691e39b3350b57bef0126e448a3081c54c76a212d7cc68f97ecf228"
+    }
+  ],
+  "requires": [],
+  "resources": {
+    "cpus": 1,
+    "memory": "1G",
+    "duration": "2m"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "verify-kept",
+      "run": "python3 jobs/case_task.py verification/setups/setup-three-builds-trial/cases/U33.json verify verification/setups/setup-three-builds-trial/out/U33/landed-tests",
+      "phase": "build"
+    }
+  ],
+  "outputs": [
+    "verification/setups/setup-three-builds-trial/out/U33/landed-tests/tests-fix.json",
+    "verification/setups/setup-three-builds-trial/out/U33/landed-tests/artifacts-fix.json",
+    "verification/setups/setup-three-builds-trial/out/U33/landed-tests/tests-parent.json",
+    "verification/setups/setup-three-builds-trial/out/U33/landed-tests/artifacts-parent.json",
+    "verification/setups/setup-three-builds-trial/out/U33/landed-tests/tests-transplant.json",
+    "verification/setups/setup-three-builds-trial/out/U33/landed-tests/kept.json"
+  ],
+  "format": 12
+}
