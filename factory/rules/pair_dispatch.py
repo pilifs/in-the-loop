@@ -14,6 +14,7 @@ MESSAGE = 4096
 MAX_SEATS = 32
 ROUTES = {"codex": "queue", "claude": "relay", "agy": "paste"}
 FORMAT = "pairs.dispatch.message/1"
+SCOPE = "message-only"
 
 
 def require(condition, reason="invalid dispatch document"):
@@ -71,6 +72,22 @@ def prose(text, limit=PACKET):
     return text
 
 
+# Catch obvious misroutes at draft and edit time. This is an aid to review.
+# Authority is fixed by the protocol and cannot be widened by any prose.
+DIRECT = re.compile(
+    r"\b(?:git|jj)\s+(?:git\s+)?push\b|\bfactory\s+change\s+land\b|"
+    r"(?:^|[.!?:]\s*|\b(?:please|then|now|you may)\s+)(?:land|push|publish|promote)\b|"
+    r"\b(?:grant|give|change|request|expand|approve|allow)\b[^.\n]{0,80}\bpermissions?\b|"
+    r"\b(?:permission (?:granted|to)|you are authorized to)\b", re.MULTILINE)
+
+
+def message(text, limit=PACKET):
+    text = prose(text, limit)
+    require(not DIRECT.search(unicodedata.normalize("NFKC", text).casefold().strip()),
+            "use the direct channel for landing, publishing or permission decisions")
+    return text
+
+
 def names(values):
     require(isinstance(values, list) and 1 <= len(values) <= MAX_SEATS, "select 1 to 32 recipients")
     require(len({label(v).casefold() for v in values}) == len(values), "duplicate recipient")
@@ -86,8 +103,8 @@ def packet(raw):
 def validate_packet(doc):
     require(isinstance(doc, dict) and set(doc) == {"seats", "message", "everybody", "sections"})
     audience = names(doc["seats"])
-    prose(doc["message"], MESSAGE)
-    prose(doc["everybody"])
+    message(doc["message"], MESSAGE)
+    message(doc["everybody"])
     require(isinstance(doc["sections"], list))
     covered = set()
     for section in doc["sections"]:
@@ -95,7 +112,7 @@ def validate_packet(doc):
         group = names(section["members"])
         require(not covered.intersection(group), "a recipient belongs to two sections")
         covered.update(group)
-        prose(section["text"])
+        message(section["text"])
     missing = set(audience) - covered
     require(not missing, "missing section for " + ", ".join(sorted(missing)))
     return doc
@@ -125,10 +142,10 @@ def select(draft, expiry, *, exclude=(), edit=None):
     keep = {s["name"] for s in chosen}
     sections = [dict(members=[n for n in group["members"] if n in keep], text=group["text"])
                 for group in doc["sections"] if keep.intersection(group["members"])]
-    message = doc["message"] if edit is None else prose(edit, MESSAGE)
-    return dict(format=FORMAT, scope=draft["scope"], draft=draft["draft"], proposal=key(draft),
-                author=draft["author"], edited=message != doc["message"], expires=expiry,
-                message=message, everybody=doc["everybody"], recipients=chosen, sections=sections)
+    body = doc["message"] if edit is None else message(edit, MESSAGE)
+    return dict(format=FORMAT, authority=SCOPE, scope=draft["scope"], draft=draft["draft"], proposal=key(draft),
+                author=draft["author"], edited=body != doc["message"], expires=expiry,
+                message=body, everybody=doc["everybody"], recipients=chosen, sections=sections)
 
 
 def verify_selection(draft, manifest):

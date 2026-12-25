@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from functools import wraps
+import os
 import subprocess
 import time
 
@@ -15,6 +16,15 @@ from .pair_dispatch import CONTROL, event, guards, roster, slot, still_current
 
 SERVICE = itl.service("dispatch-notices")
 STATES = {"pending", "attempting", "offered", "accepted", "unknown", "read", "completed"}
+
+
+def recipient_actor():
+    from factory.base import person
+    actor = person.actor()
+    if actor.get("client") == "codex":
+        # Pairs normally groups a child with its parent. A message is narrower.
+        require(os.environ.get("CODEX_THREAD_ID") == actor["id"], "use the registered root conversation")
+    return actor
 
 
 def reconcile(operation):

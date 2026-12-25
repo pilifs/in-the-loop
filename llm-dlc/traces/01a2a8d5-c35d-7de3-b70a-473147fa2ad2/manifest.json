@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T21:23:42.211Z",
-  "ended": "2026-12-25T18:19:49.890Z",
-  "duration_seconds": 75368,
+  "ended": "2026-12-25T18:21:49.987Z",
+  "duration_seconds": 75488,
   "stats": {
     "turns": 16,
-    "api_calls": 1132,
-    "tool_calls": 1978,
+    "api_calls": 1144,
+    "tool_calls": 1999,
     "tool_errors": 15,
     "compactions": 3,
     "peak_context_tokens": 515306,
     "usage": {
-      "input_tokens": 1963043,
-      "output_tokens": 437671,
-      "cache_read_input_tokens": 287249085,
+      "input_tokens": 1971915,
+      "output_tokens": 441125,
+      "cache_read_input_tokens": 291757601,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1110,
-    "Bash": 862,
+    "exec": 1122,
+    "Bash": 871,
     "send_message_to_user_async": 3,
     "wait": 2,
     "sleep": 1
@@ -82,24 +82,24 @@
     {
       "index": 3,
       "started": "2026-12-25T17:03:59.187Z",
-      "ended": "2026-12-25T18:19:49.890Z",
+      "ended": "2026-12-25T18:21:49.987Z",
       "turns": 2,
-      "api_calls": 306,
+      "api_calls": 318,
       "usage": {
-        "input_tokens": 363275,
-        "output_tokens": 122510,
-        "cache_read_input_tokens": 69436564,
+        "input_tokens": 372147,
+        "output_tokens": 125964,
+        "cache_read_input_tokens": 73945080,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 371797
+      "peak_context_tokens": 380554
     }
   ],
   "log": {
-    "sha256": "72fb0822cf3f10478eb56c20bf1e9e9a93a80d794cf12cd21cca9186cd5c35f4",
-    "bytes": 12279684,
-    "lines": 9125,
+    "sha256": "66bdbef8e88cccf8f4bfa3fd63b82c89f16d71f7fed6e5f86b65901a99220406",
+    "bytes": 12359106,
+    "lines": 9223,
     "gzip_bytes": null,
-    "cutId": "df3d0f8faa8dfcba536a1229d6bf1c1e3e33df32b9a07c66623e30f7d5f90d06",
+    "cutId": "e993114423ccfee747ba5636150a23fa593e1314b5486ef82fd509972a1ecc0a",
     "generation": 1,
     "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2"
   },
@@ -432,6 +432,14 @@
       "summary": "Register dispatch alongside the other Pairs commands",
       "body": "The writer line gained redaction and store commands in the shared registration lists. Keep the dispatch group with the Pairs command imports and test it with its own set of new names so the additions merge independently.\n\nThe changed quick run passed 1,797 tests and 192 replays.",
       "log_sha256": "72fb0822cf3f10478eb56c20bf1e9e9a93a80d794cf12cd21cca9186cd5c35f4"
+    },
+    {
+      "change_id": "uqzkqlzsnwzwsrwxqvplkvomtyvousmw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bind Pairs approval to messages and the recipient root session",
+      "body": "Sign the limited scope as part of the manifest. Flag common requests that belong in the direct channel, and never infer permissions from message text. A Codex child with a different thread cannot inherit its parent’s delivery.\n\nThe quick check passed 1,756 tests and 192 replays. The new cases cover attempts to widen scope during editing and a mismatched child identity.",
+      "log_sha256": "66bdbef8e88cccf8f4bfa3fd63b82c89f16d71f7fed6e5f86b65901a99220406"
     }
   ],
   "logs": {
@@ -792,6 +800,15 @@
       "lines": 9125,
       "gzip_bytes": null,
       "cutId": "df3d0f8faa8dfcba536a1229d6bf1c1e3e33df32b9a07c66623e30f7d5f90d06",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "66bdbef8e88cccf8f4bfa3fd63b82c89f16d71f7fed6e5f86b65901a99220406": {
+      "url": null,
+      "bytes": 12359106,
+      "lines": 9223,
+      "gzip_bytes": null,
+      "cutId": "e993114423ccfee747ba5636150a23fa593e1314b5486ef82fd509972a1ecc0a",
       "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
       "generation": 1
     }

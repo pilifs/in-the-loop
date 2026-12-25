@@ -613,5 +613,27 @@ class Commands(unittest.TestCase):
         self.assertEqual(doc["seats"], [m for section in doc["sections"] for m in section["members"]])
 
 
+    def test_narrow_authority_on_both_draft_and_edit(self):
+        for instruction in ("Please land this change", "Now push the tag", "Permission granted.",
+                            "Grant additional permissions", "git push", "factory change land"):
+            with self.assertRaises(Problem):
+                rules.packet(rules.canonical(dict(example(), everybody=instruction)))
+            with self.assertRaises(Problem):
+                rules.select(proposal(), 123, edit=instruction)
+        manifest = rules.select(proposal(), 123, edit="Review the work after it has landed.")
+        self.assertEqual(manifest["authority"], "message-only")
+        with self.assertRaises(Problem):
+            rules.verify_selection(proposal(), dict(manifest, authority="permissions"))
+
+    def test_codex_child_cannot_collect_for_its_parent(self):
+        from factory.services.dispatch_delivery import recipient_actor
+        from unittest.mock import patch
+        with patch.dict(os.environ, {"CODEX_SESSION_ID": "root", "CODEX_THREAD_ID": "child"}, clear=True):
+            with self.assertRaises(Problem):
+                recipient_actor()
+            os.environ["CODEX_THREAD_ID"] = "root"
+            self.assertEqual(recipient_actor()["id"], "root")
+
+
 if __name__ == "__main__":
     unittest.main()

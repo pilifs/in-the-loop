@@ -9,11 +9,10 @@ def participant(call):
     @wraps(call)
     def invoke(*args, **kwargs):
         from engine.python import itl_work as itl
-        from ..base import person
-        from ..services.dispatch_delivery import Deliveries
+        from ..services.dispatch_delivery import Deliveries, recipient_actor
         from ..services.dispatch_lab import connect
         try:
-            return call(Deliveries(connect()), person.actor(), *args, **kwargs)
+            return call(Deliveries(connect()), recipient_actor(), *args, **kwargs)
         except (itl.WorkError, OSError, ValueError, KeyError, TypeError):
             raise Refused("dispatch evidence unavailable, check status before continuing", LATER) from None
     sig = inspect.signature(call)

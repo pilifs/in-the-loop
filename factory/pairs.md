@@ -134,3 +134,19 @@ signer that produces the same signature format. Verification uses a fixed princi
 and the exact public key. The production key is deliberately absent. The user must choose an independently
 protected public pin and trusted installation before enabling real dispatch. A caller-supplied key,
 session label, environment or journal entry cannot install one.
+
+### What a receipt means
+
+Only the intended root conversation may read a message. The first read requires the selected assignment,
+the current owner, both session bindings and no workspace move. After closing a round, a session with
+a read receipt may return while it still owns that seat and the message is valid. Replaced sessions,
+changed instructions before approval, expired approvals and cancelled deliveries stop the operation.
+
+A batch can only carry ordinary messages. The reviewer sees this restriction and the signature covers it.
+The draft check flags common direct requests for privileged actions. Text matching cannot establish intent.
+No consumer may treat any message or acknowledgment as permission to land, push, publish or change access.
+The dispatcher exposes no such operation. A notice grants nothing, even when the client renders it as user input.
+
+An attempt with an uncertain outcome stays unknown. Check the recipient's read and acknowledgment
+before doing anything else. Stopping the dispatcher leaves the rest of ITL work running. Restarting
+does not retry a notice. Cancelling a batch stops future reads and leaves observed receipts visible.
