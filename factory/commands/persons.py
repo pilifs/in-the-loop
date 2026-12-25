@@ -54,3 +54,26 @@ def dark_hand_over(work):
 @command("release promote", PERSON, person=f"{SYNC} release --rev REVISION --queue")
 def release_promote(revision):
     """Move main forward to a revision of develop."""
+
+
+DISPATCH = "python3 -m factory.services.dispatch_terminal"
+
+
+@command("dispatch rehearse", PERSON, person=f"{DISPATCH} rehearse")
+def rehearse_dispatch():
+    """Review, edit and confirm an example with a temporary signer in your terminal."""
+
+
+@command("dispatch cancel", PERSON, person=f"{DISPATCH} cancel BATCH")
+def cancel_dispatch(batch):
+    """Revoke outstanding deliveries of an approved rehearsal batch."""
+
+
+@command("dispatch stop", PERSON, person=f"{DISPATCH} stop")
+def stop_dispatch():
+    """Pause only the message dispatcher in the current rehearsal."""
+
+
+@command("dispatch restart", PERSON, person=f"{DISPATCH} restart")
+def restart_dispatch():
+    """Reopen the dispatcher without retrying notices."""

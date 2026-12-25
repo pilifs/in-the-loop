@@ -1,0 +1,190 @@
+"""Terminal dispatch on an injected ITL journal. No transport runs during review."""
+from __future__ import annotations
+
+from pathlib import Path
+import time
+import uuid
+
+from engine.python import itl_work as itl
+from factory.base import pairing
+from factory.base.problem import Problem
+from factory.base.refs import key
+from factory.rules import pair_dispatch as rules
+from factory.rules.pair_dispatch import canonical, identity, require
+from factory.services.dispatch_files import read_file
+
+CONTROL = "dispatch/stopped"
+MAX_AGE = 24 * 3600
+
+
+def slot(draft):
+    return "dispatch/draft/" + identity(draft)
+
+
+def event(actor, kind, ref, facts, *inputs):
+    return itl.record(ref, kind, 1, "dispatch/" + ref, facts, actor=actor, inputs=inputs)
+
+
+def answers(work, *questions):
+    return work.ask(*questions)["answers"]
+
+
+def roster(work, names):
+    """Discover immutable assignment IDs, then read all mutable bindings together."""
+    require(1 <= len(names) <= rules.MAX_SEATS + 1 and len(set(names)) == len(names))
+    active = [pairing.active(name) for name in names]
+    ids = [row["value"] for row in answers(work, *({"value": k} for k in active))]
+    for name, ref in zip(names, ids):
+        require(ref, f"{name} has no active assignment")
+    rows = answers(work, *({"show": ref} for ref in ids))
+    keys = [CONTROL]
+    targets = []
+    for name, ref, row in zip(names, ids, rows, strict=True):
+        require(row and row["event"]["kind"] == "PairAssigned", "unknown assignment")
+        record = row["event"]
+        data, actor = record["data"], record["actor"]
+        require(data["seat"] == name and data["role"] != "watcher", "watcher and changed seats excluded")
+        require(actor.get("client") in rules.ROUTES, "unsupported client")
+        owner = pairing.session(actor)
+        expected = {pairing.active(name): ref, "pairs/owner/" + name: owner, owner: name,
+                    "pairs/moving/" + name: None}
+        if data.get("workspace"):
+            expected["pairs/workspace/" + data["workspace"]] = name
+            expected["pairs/home/" + name] = data["folder"]
+        keys.extend(expected)
+        target = dict(name=name, client=actor["client"], owner=owner.split("/")[-1],
+                      assignment=ref, team=data["team"], role=data["role"], round=data["round"])
+        targets.append((target, expected, actor))
+    snapshot = work.ask({"status": {}}, *({"value": k} for k in dict.fromkeys(keys)))
+    status, *values = snapshot["answers"]
+    state = {row["name"]: row for row in values}
+    require(not status["paused"] and state[CONTROL]["value"] is None, "dispatch stopped or work paused")
+    for target, expected, actor in targets:
+        require(all(state[k]["value"] == v for k, v in expected.items()),
+                f"assignment, owner or workspace changed for {target['name']}")
+        # A completed sync leaves the owner intact. Guard in-flight moves only until the write.
+        target["binding"] = key([status["generation"], [state[k] for k in expected if not k.startswith("pairs/moving/")]])
+    return targets, snapshot
+
+
+def guards(snapshot):
+    return [itl.check(name=v["name"], generation=v["generation"]) for v in snapshot["answers"][1:]]
+
+
+def still_current(actual, expected):
+    require(actual == {k: v for k, v in expected.items() if k not in ("route", "delivery")},
+            f"recipient changed for {actual['name']}, exclude that seat or refresh the draft")
+
+
+class Dispatch:
+    """The caller supplies a trusted scope and public verifier, never the document."""
+
+    def __init__(self, work, vault, scope, verifier, *, clock=time.time):
+        self.work, self.vault, self.scope = work, vault, identity(scope)
+        self.verifier, self.clock = verifier, clock
+
+    def draft(self, path, author, actor):
+        path = Path(path).absolute()
+        raw = read_file(path)
+        names = rules.packet(raw)["seats"]
+        roles, snapshot = roster(self.work, list(dict.fromkeys([author, *names])))
+        by, _, who = roles[0]
+        require(who == actor and by["role"] == "actions", "only the assigned actions advisor drafts")
+        current = {seat["name"]: seat for seat, _, _ in roles}
+        ref = key(["draft", self.scope, uuid.uuid4().hex])
+        proposal = rules.freeze(raw, scope=self.scope, occurrence=ref, author=author,
+                                seats=[current[name] for name in names])
+        proposal.update(origin=by, path=str(path))
+        facts = dict(document=self.vault.save(canonical(proposal)), scope=self.scope, author=by["owner"])
+        self.work.apply(*guards(snapshot), event(actor, "DispatchDraft", ref, facts),
+                        itl.put(slot(ref), "open", 0))
+        return ref
+
+    def proposal(self, ref):
+        entry = pairing.event(self.work, identity(ref), "DispatchDraft")
+        data = entry["data"]
+        doc = rules.decode(self.vault.read(data["document"]))
+        rules.validate_packet(doc["packet"])
+        rules.label(doc["author"])
+        require(doc["scope"] == data["scope"] == self.scope and doc["draft"] == ref
+                and doc["origin"]["owner"] == data["author"] == pairing.session(entry["actor"]).split("/")[-1],
+                "wrong draft scope or author")
+        return doc
+
+    def check_source(self, doc, selected):
+        ref = doc["draft"]
+        require(self.work.value(slot(ref)) == ("open", 1), "draft is no longer open")
+        raw = read_file(doc["path"])
+        require(rules.digest(raw) == doc["source"] and rules.packet(raw) == doc["packet"],
+                "packet changed, submit a new draft")
+        names = list(dict.fromkeys([doc["author"], *(t["name"] for t in selected)]))
+        entries, snapshot = roster(self.work, names)
+        current = {t["name"]: t for t, _, _ in entries}
+        still_current(current[doc["author"]], doc["origin"])
+        require(current[doc["author"]]["role"] == "actions", "author changed")
+        for target in selected:
+            still_current(current[target["name"]], target)
+        rebuilt = rules.freeze(raw, scope=self.scope, occurrence=ref, author=doc["author"],
+                               seats=doc["recipients"])
+        rebuilt.update(origin=doc["origin"], path=doc["path"])
+        require(canonical(doc) == canonical(rebuilt), "inconsistent draft")
+        return snapshot
+
+    def review(self, ref, expires, *, exclude=(), edit=None):
+        doc = self.proposal(ref)
+        self.expiry(expires)
+        selected = rules.select(doc, expires, exclude=exclude, edit=edit)
+        self.check_source(doc, selected["recipients"])
+        return selected
+
+    def expiry(self, expires):
+        now = self.clock()
+        require(type(expires) is int and now < expires, "approval expired")
+        require(expires <= now + MAX_AGE, "expiry exceeds 24 hours")
+
+    def release(self, payload, signature):
+        """One decision per occurrence, even for different edits and concurrent confirmations."""
+        manifest = self.verifier.verify(payload, signature)
+        ref = identity(manifest["draft"])
+        doc = self.proposal(ref)
+        rules.verify_selection(doc, manifest)
+        actor = itl.service("dispatch-rehearsal") if self.verifier.rehearsal else itl.PERSON
+        channel = "rehearsal" if self.verifier.rehearsal else "terminal"
+        if not self.verifier.rehearsal:
+            from .dispatch_signing import terminal
+            terminal()
+        pin = self.vault.save(payload)
+        facts = dict(draft=ref, manifest=pin, proof=self.vault.save(signature), channel=channel)
+        batch = key(["approval", ref, pin])
+        changes = [itl.put(slot(ref), batch, 1), event(actor, "DispatchApproval", batch, facts, ref)]
+        for target in manifest["recipients"]:
+            delivery = target["delivery"]
+            command = dict(batch=batch, owner=target["owner"], manifest=pin, route=target["route"])
+            changes.extend([itl.issue(delivery, "DispatchDelivery", 1, "dispatch/" + delivery,
+                                      command, actor=actor, inputs=[batch], expect=0),
+                            itl.answer(delivery, "pending", states=["recorded"])])
+        if self.work.value(slot(ref)) == (batch, 2):
+            previous = pairing.event(self.work, batch, "DispatchApproval")
+            require(previous["data"]["manifest"] == pin, "approval mismatch")
+            return batch
+        snapshot = self.check_source(doc, manifest["recipients"])
+        self.expiry(manifest["expires"])
+        self.work.apply(*guards(snapshot), *changes, id=key(["release", ref, pin]))
+        return batch
+
+    def close(self, ref, *, withdraw_by=None):
+        doc = self.proposal(ref)
+        selected, generation = self.work.value(slot(ref))
+        if withdraw_by is not None:
+            require(selected == "open" and pairing.session(withdraw_by).endswith("/" + doc["origin"]["owner"]),
+                    "only the author can withdraw an open draft")
+            actor, reason = withdraw_by, "withdrawn"
+        else:
+            if not self.verifier.rehearsal:
+                from .dispatch_signing import terminal
+                terminal()
+            actor = itl.service("dispatch-rehearsal") if self.verifier.rehearsal else itl.PERSON
+            reason = "cancelled"
+        require(generation in (1, 2) and selected not in ("withdrawn", "cancelled"), "already closed")
+        self.work.apply(itl.put(slot(ref), reason, generation),
+                        event(actor, "DispatchClosed", key([ref, reason]), dict(draft=ref, reason=reason), ref))

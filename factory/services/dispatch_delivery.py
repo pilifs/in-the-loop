@@ -1,0 +1,293 @@
+"""Only a new, durable attempt may offer a notice. Retrieval verifies the signed bytes again."""
+from __future__ import annotations
+
+from dataclasses import dataclass
+from functools import wraps
+import os
+import subprocess
+import time
+
+from engine.python import itl_work as itl
+from factory.base import pairing
+from factory.base.problem import Problem
+from factory.base.refs import key
+from factory.rules.pair_dispatch import identity, instructions, require, verify_selection
+from .pair_dispatch import CONTROL, event, guards, roster, slot, still_current
+
+SERVICE = itl.service("dispatch-notices")
+STATES = {"pending", "attempting", "offered", "accepted", "unknown", "read", "completed"}
+
+
+def recipient_actor():
+    from factory.base import person
+    actor = person.actor()
+    if actor.get("client") == "codex":
+        # Pairs normally groups a child with its parent. A message is narrower.
+        require(os.environ.get("CODEX_THREAD_ID") == actor["id"], "use the registered root conversation")
+    return actor
+
+
+def reconcile(operation):
+    """Retry only refused journal transitions. Never repeat a transport call."""
+    @wraps(operation)
+    def run(*args, **kwargs):
+        for n in range(5):
+            try:
+                return operation(*args, **kwargs)
+            except itl.Refused as exc:
+                if n == 4 or exc.reason not in ("stateMoved", "generationMoved", "headMoved"):
+                    raise
+    return run
+
+
+def previous_reader(work, delivery, seat):
+    # A common first instruction is to close the round. Only a session that
+    # actually read this delivery may continue with it across the boundary.
+    read = pairing.event(work, key(["receipt", delivery, "read"]), "DispatchReceipt")
+    caller = read["actor"]
+    owner = "pairs/session/" + seat["owner"]
+    require(read["data"] == dict(delivery=delivery, result="read") and read["inputs"] == [delivery]
+            and pairing.session(caller) == owner, "invalid reader receipt")
+    snapshot = work.ask({"status": {}}, {"value": CONTROL},
+                        {"value": "pairs/owner/" + seat["name"]}, {"value": owner})
+    status, control, forward, reverse = snapshot["answers"]
+    require(not status["paused"] and not control["value"] and forward["value"] == owner
+            and reverse["value"] == seat["name"], "reader is no longer the owner")
+    return caller, snapshot
+
+
+@dataclass(frozen=True)
+class Notice:
+    name: str
+    route: str
+    delivery: str
+
+    @property
+    def line(self):
+        return f"A Pairs message is waiting. Delivery {self.delivery}."
+
+
+@dataclass
+class Ticket:
+    batch: str
+    document: dict
+    seat: dict
+    caller: dict
+    snapshot: dict
+    state: str
+
+    @property
+    def delivery(self):
+        return self.seat["delivery"]
+
+
+class Deliveries:
+    def __init__(self, dispatch):
+        self.d = dispatch
+        self.work = dispatch.work
+
+    def manifest(self, batch):
+        approval = pairing.event(self.work, identity(batch), "DispatchApproval")
+        data = approval["data"]
+        expected = "rehearsal" if self.d.verifier.rehearsal else "terminal"
+        require(data["channel"] == expected and batch == key(["approval", data["draft"], data["manifest"]]),
+                "approval mismatch")
+        payload, proof = (self.d.vault.read(data[k]) for k in ("manifest", "proof"))
+        manifest = self.d.verifier.verify(payload, proof)
+        require(manifest["draft"] == data["draft"] and manifest["scope"] == self.d.scope, "wrong scope")
+        verify_selection(self.d.proposal(data["draft"]), manifest)
+        return manifest
+
+    def ticket(self, delivery, actor=None):
+        """Check the actual caller and selected command, never the destination given in a notice."""
+        row = self.work.show(identity(delivery))
+        require(row and row["event"]["kind"] == "DispatchDelivery", "unknown delivery")
+        data = row["event"]["data"]
+        batch = data["batch"]
+        m = self.manifest(batch)
+        seat = next((s for s in m["recipients"] if s["delivery"] == delivery), None)
+        require(seat and data == dict(batch=batch, owner=seat["owner"], manifest=key(m), route=seat["route"])
+                and row["event"]["item"] == "dispatch/" + delivery, "not an approved delivery")
+        command = row.get("command", {})
+        require(command.get("state") in STATES and command["selected"] and command["generation"] == 1,
+                "delivery is no longer selected")
+        if command["state"] in ("read", "completed"):
+            caller, snapshot = previous_reader(self.work, delivery, seat)
+        else:
+            entries, snapshot = roster(self.work, [seat["name"]])
+            current, _, caller = entries[0]
+            still_current(current, seat)
+        require(actor is None or actor == caller, "only the intended session may collect this message")
+        require(self.work.value(slot(m["draft"])) == (batch, 2), "delivery cancelled or superseded")
+        self.d.expiry(m["expires"])
+        return Ticket(batch, m, seat, caller, snapshot, command["state"])
+
+    def stop(self, *, stopped=True):
+        if not self.d.verifier.rehearsal:
+            from .dispatch_signing import terminal
+            terminal()
+        state, generation = self.work.value(CONTROL)
+        if bool(state) != stopped:
+            self.work.apply(itl.put(CONTROL, True if stopped else None, generation))
+
+    def transition(self, ticket, result, actor):
+        ident = ticket.delivery
+        receipt = key(["receipt", ident, result])
+        state = "completed" if result == "acknowledged" else result
+        changes = [*guards(ticket.snapshot), itl.check(name=slot(ticket.document["draft"]), generation=2),
+                   itl.check(item="dispatch/" + ident, generation=1),
+                   itl.check(command=ident, state=[ticket.state])]
+        if result == "attempting":
+            changes.append(itl.put("dispatch/attempt/" + ident, True, 0))
+        changes.extend([event(actor, "DispatchReceipt", receipt, dict(delivery=ident, result=result), ident),
+                        itl.answer(ident, state, receipt, states=[ticket.state])])
+        self.d.expiry(ticket.document["expires"])
+        # Pause affects claims but not plain writes. At the effect boundary pin the
+        # same work head at which the pause state was checked.
+        head = ticket.snapshot["head"] if result == "attempting" else None
+        return self.work.apply(*changes, expect=head)
+
+    @reconcile
+    def begin(self, delivery, route, *, relay=None):
+        """Return the notice only to the process that made this exact transition."""
+        ticket = self.ticket(delivery)
+        require(ticket.seat["route"] == route, "wrong notice route")
+        if route == "relay":
+            self.check_relay(ticket, relay)
+        if ticket.state != "pending":
+            return None
+        result = self.transition(ticket, "attempting", SERVICE)
+        if result["repeated"]:
+            return None  # A reply was lost. Do not interpret a replay as permission.
+        current = self.ticket(delivery)
+        if current.state != "attempting" or current.batch != ticket.batch:
+            return None
+        return Notice(ticket.seat["name"], route, delivery)
+
+    def check_relay(self, ticket, actor):
+        m = ticket.document
+        entries, _ = roster(self.work, [m["author"]])
+        author, _, who = entries[0]
+        still_current(author, self.d.proposal(m["draft"])["origin"])
+        require(who == actor and author["role"] == "actions" and who["client"] == "claude",
+                "only the drafting Claude actions session can relay")
+
+    @reconcile
+    def finish(self, delivery, outcome, *, relay=None):
+        ticket = self.ticket(delivery)
+        require(outcome in ("accepted", "offered", "unknown"), "no such transport outcome")
+        if ticket.seat["route"] == "relay":
+            self.check_relay(ticket, relay)
+        if ticket.state in ("read", "completed"):
+            return  # The recipient was faster than the sending process.
+        require(ticket.state == "attempting", "this delivery has no open attempt")
+        self.transition(ticket, outcome, relay or SERVICE)
+
+    def queue(self, delivery, send):
+        """A synchronous client result is at most acceptance. Even a raised exception consumes the attempt."""
+        notice = self.begin(delivery, "queue")
+        if notice is None:
+            return
+        try:
+            accepted = send(notice) is True
+        except (OSError, subprocess.SubprocessError):
+            accepted = False
+        self.finish(delivery, "accepted" if accepted else "unknown")
+
+    @reconcile
+    def read(self, delivery, actor, *, acknowledge=False):
+        require(actor is not None, "a reader needs a session")
+        t = self.ticket(delivery, actor)
+        if acknowledge:
+            require(t.state in ("read", "completed"), "read this delivery first")
+            if t.state == "read":
+                self.transition(t, "acknowledged", actor)
+            return "Acknowledged " + delivery
+        if t.state not in ("read", "completed"):
+            self.transition(t, "read", actor)
+        doc = t.document
+        note = " · edited by operator" if doc["edited"] else ""
+        return "\n\n".join((f"From {self.d.verifier.sender} · via Pairs\n"
+                            f"Drafted by {doc['author']}{note} · for {t.seat['name']} · Delivery {delivery}\n"
+                            "Message only. No landing, push, publication or permission grant.",
+                            *instructions(doc, t.seat["name"])))
+
+    def inbox(self, actor, seconds=0):
+        require(type(seconds) is int and 0 <= seconds <= 300, "wait from 0 to 300 seconds")
+        owner = pairing.session(actor).split("/")[-1]
+        visible = STATES - ({"read", "completed"} if seconds else {"completed"})
+        end = time.monotonic() + seconds
+        while True:
+            found = []
+            for row in self.work.events(kind="DispatchDelivery", owner=owner, newest=True,
+                                        command_state=sorted(visible)):
+                try:
+                    found.append(self.ticket(row["event"]["id"], actor).delivery)
+                except Problem:
+                    continue
+            left = end - time.monotonic()
+            if found or left <= 0:
+                return found
+            time.sleep(min(1, left))
+
+    def wait_decision(self, draft, actor, seconds):
+        require(type(seconds) is int and 0 <= seconds <= 8 * 3600, "wait at most eight hours")
+        doc = self.d.proposal(draft)
+        require(pairing.session(actor) == "pairs/session/" + doc["origin"]["owner"], "wrong advisor")
+        deadline = time.monotonic() + seconds
+        while True:
+            value, generation = self.work.value(slot(draft))
+            if generation == 2 and value not in ("withdrawn", "cancelled"):
+                entries, _ = roster(self.work, [doc["author"]])
+                still_current(entries[0][0], doc["origin"])
+                self.d.expiry(self.manifest(value)["expires"])
+                return value
+            left = deadline - time.monotonic()
+            if value != "open" or left <= 0:
+                return None
+            time.sleep(min(2, left))
+
+    def status(self, batch):
+        """Projection only. Preserve the last observation even after cancellation or expiry."""
+        m = self.manifest(batch)
+        ids = [s["delivery"] for s in m["recipients"]]
+        active, control, status, *rows = self.work.ask(
+            {"value": slot(m["draft"])}, {"value": CONTROL}, {"status": {}},
+            *({"show": ref} for ref in ids))["answers"]
+        if active["value"] != batch or active["generation"] != 2:
+            availability = "cancelled"
+        elif self.d.clock() >= m["expires"]:
+            availability = "expired"
+        elif control["value"] or status["paused"]:
+            availability = "paused"
+        else:
+            availability = "open"
+        receipt_ids = [(row or {}).get("command", {}).get("answer") for row in rows]
+        receipts = self.work.ask(*({"show": ref} for ref in receipt_ids if ref))["answers"] if any(receipt_ids) else []
+        notes = {note["event"]["id"]: note for note in receipts if note}
+        result = []
+        for seat, row, ref in zip(m["recipients"], rows, receipt_ids, strict=True):
+            state = (row or {}).get("command", {}).get("state")
+            last = {"completed": "acknowledged", "attempting": "unknown", "pending": "waiting"}.get(state, state)
+            note = notes.get(ref)
+            delivery = seat["delivery"]
+            expected = "acknowledged" if state == "completed" else state
+            if (state not in STATES or not row["command"]["selected"]
+                    or row["event"]["data"].get("batch") != batch
+                    or (state != "pending" and (not note or ref != key(["receipt", delivery, expected])
+                        or note["event"]["kind"] != "DispatchReceipt"
+                        or note["event"]["data"] != dict(delivery=delivery, result=expected)))):
+                last = "unknown"
+            valid = availability
+            if valid == "open":
+                try:
+                    if state in ("read", "completed"):
+                        previous_reader(self.work, delivery, seat)
+                    else:
+                        entries, _ = roster(self.work, [seat["name"]])
+                        still_current(entries[0][0], seat)
+                except Problem:
+                    valid = "stale"
+            result.append(dict(name=seat["name"], delivery=delivery, route=seat["route"], state=last,
+                               at=(note or row or {}).get("recorded", {}).get("at"), availability=valid))
+        return result

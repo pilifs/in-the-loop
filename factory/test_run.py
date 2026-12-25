@@ -27,6 +27,8 @@ NEW += ("store pairs", "store pairs-access", "store serve-pairs")
 
 PAIR_COMMANDS = ("pairs", "pairs desk", "pairs join", "pairs leave", "pairs check", "pairs inbox", "pairs decide", "pairs withdraw",
                  "pairs status", "pairs sync", "pairs close")
+DISPATCH_COMMANDS = ("dispatch", "dispatch draft", "dispatch withdraw", "dispatch status", "dispatch inbox", "dispatch wait",
+                     "dispatch read", "dispatch ack", "dispatch relay", "dispatch relayed", "dispatch example", "dispatch demo")
 
 
 class MadeUp(unittest.TestCase):
@@ -151,7 +153,7 @@ class TheTable(unittest.TestCase):
                     self.assertTrue(entry.person)
                     self.assertEqual(run.run([*name.split(), "x"], err=lambda _: None), run.PERSONS)
                 else:
-                    self.assertEqual(bool(entry.replaces), name not in NEW + PAIR_COMMANDS)    # nothing older did these
+                    self.assertEqual(bool(entry.replaces), name not in NEW + PAIR_COMMANDS + DISPATCH_COMMANDS)    # nothing older did these
         self.assertLess(len(run.overview()), 60)
         pairs = "\n".join(run.explain(run.TABLE["pairs"]))
         full = "\n".join(run.overview(full=True))

@@ -1,0 +1,171 @@
+"""Freeze the instructions and named audience before asking for one signature."""
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+import unicodedata
+
+from factory.base.problem import Problem
+from factory.base.refs import encoded, key
+
+PACKET = 128 * 1024
+MESSAGE = 4096
+MAX_SEATS = 32
+ROUTES = {"codex": "queue", "claude": "relay", "agy": "paste"}
+FORMAT = "pairs.dispatch.message/1"
+SCOPE = "message-only"
+
+
+def require(condition, reason="invalid dispatch document"):
+    if not condition:
+        raise Problem(reason)
+
+
+def digest(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def canonical(document):
+    return encoded(document).encode("ascii")
+
+
+def identity(value):
+    require(isinstance(value, str) and re.fullmatch("[0-9a-f]{64}", value), "expected a dispatch ID")
+    return value
+
+
+def label(name):
+    require(isinstance(name, str) and re.fullmatch("[A-Za-z0-9][A-Za-z0-9_.-]{0,79}", name),
+            "invalid participant label")
+    return name
+
+
+def unique(entries):
+    result = {}
+    for name, value in entries:
+        require(name not in result, "duplicate field")
+        result[name] = value
+    return result
+
+
+def decode(raw):
+    try:
+        return json.loads(raw.decode("utf-8"), object_pairs_hook=unique)
+    except (ValueError, RecursionError):
+        raise Problem("expected one UTF-8 JSON document") from None
+
+
+# Some invisible modifiers are printable, including both variation selector ranges.
+HIDDEN = re.compile(r"[\u034f\u115f\u1160\u17b4\u17b5\u180b-\u180f\u2800\u3164"
+                    r"\ufe00-\ufe0f\uffa0\U0001d159\U000e0100-\U000e01ef]")
+
+
+def prose(text, limit=PACKET):
+    require(isinstance(text, str) and text.strip(), "empty instructions")
+    for ch in text:
+        if ch != "\n" and (not ch.isprintable() or HIDDEN.match(ch)):
+            raise Problem(f"control or hidden character U+{ord(ch):04X}")
+    require(unicodedata.normalize("NFC", text) == text and len(text.encode()) <= limit,
+            "use normalized UTF-8 within the byte limit")
+    require("from filip" not in text.casefold(), "the reader supplies the sender")
+    return text
+
+
+# Catch obvious misroutes at draft and edit time. This is an aid to review.
+# Authority is fixed by the protocol and cannot be widened by any prose.
+DIRECT = re.compile(
+    r"^[ ]*(?:[-*] )?(?:(?:please|now|go ahead and|you may) +)*"
+    r"(?:land|push|publish|promote|git +push|jj +git +push|factory +change +land|"
+    r"grant +(?:additional +)?permissions?|permission +granted)\b", re.MULTILINE)
+MENTION = re.compile(r"\b(?:land(?:ing|ings|ed)?|push(?:es|ed)?|publish|promote|permissions?)\b", re.IGNORECASE)
+
+
+def mentions_direct_channel(manifest):
+    return any(MENTION.search(text) for text in (
+        manifest["message"], manifest["everybody"], *(s["text"] for s in manifest["sections"])))
+
+
+def message(text, limit=PACKET):
+    text = prose(text, limit)
+    require(not DIRECT.search(unicodedata.normalize("NFKC", text).casefold().strip()),
+            "use the direct channel for landing, publishing or permission decisions")
+    return text
+
+
+def names(values):
+    require(isinstance(values, list) and 1 <= len(values) <= MAX_SEATS, "select 1 to 32 recipients")
+    require(len({label(v).casefold() for v in values}) == len(values), "duplicate recipient")
+    return values
+
+
+def packet(raw):
+    """Audience and sections are independent. Never replace a missing seat with an extra one."""
+    require(len(raw) <= PACKET, "packet exceeds 128 KiB")
+    return validate_packet(decode(raw))
+
+
+def validate_packet(doc):
+    require(isinstance(doc, dict) and set(doc) == {"seats", "message", "everybody", "sections"})
+    audience = names(doc["seats"])
+    message(doc["message"], MESSAGE)
+    message(doc["everybody"])
+    require(isinstance(doc["sections"], list))
+    covered = set()
+    for section in doc["sections"]:
+        require(isinstance(section, dict) and set(section) == {"members", "text"})
+        group = names(section["members"])
+        require(not covered.intersection(group), "a recipient belongs to two sections")
+        covered.update(group)
+        message(section["text"])
+    missing = set(audience) - covered
+    require(not missing, "missing section for " + ", ".join(sorted(missing)))
+    return doc
+
+
+def freeze(raw, *, scope, occurrence, author, seats):
+    doc = packet(raw)
+    require([s["name"] for s in seats] == doc["seats"], "recipient order or membership changed")
+    require(len({identity(s["owner"]) for s in seats}) == len(seats), "duplicate destination")
+    for s in seats:
+        require(s["client"] in ROUTES and s["role"] in ("worker", "reviewer", "actions", "advisor", "log"),
+                "unsupported client or role, watcher excluded")
+        for field in ("team", "round"):
+            label(s[field])
+    return dict(format=FORMAT, scope=identity(scope), draft=identity(occurrence), author=label(author),
+                source=digest(raw), packet=doc, recipients=seats)
+
+
+def select(draft, expiry, *, exclude=(), edit=None):
+    """The exact object that the person reviews, the signer signs and the reader verifies."""
+    require(type(expiry) is int and expiry > 0, "expected an expiry time")
+    doc = draft["packet"]
+    omit = set(exclude)
+    require(omit <= set(doc["seats"]) and len(omit) < len(doc["seats"]), "invalid or empty selection")
+    chosen = [dict(s, route=ROUTES[s["client"]], delivery=key([draft["draft"], s["name"]]))
+              for s in draft["recipients"] if s["name"] not in omit]
+    keep = {s["name"] for s in chosen}
+    sections = [dict(members=[n for n in group["members"] if n in keep], text=group["text"])
+                for group in doc["sections"] if keep.intersection(group["members"])]
+    body = doc["message"] if edit is None else message(edit, MESSAGE)
+    return dict(format=FORMAT, authority=SCOPE, scope=draft["scope"], draft=draft["draft"], proposal=key(draft),
+                author=draft["author"], edited=body != doc["message"], expires=expiry,
+                message=body, everybody=doc["everybody"], recipients=chosen, sections=sections)
+
+
+def verify_selection(draft, manifest):
+    """Rebuild every derived field, including the per-seat delivery IDs and the routes."""
+    try:
+        chosen = names([s["name"] for s in manifest["recipients"]])
+        omitted = set(draft["packet"]["seats"]) - set(chosen)
+        expected = select(draft, manifest["expires"], exclude=omitted, edit=manifest["message"])
+        require(canonical(expected) == canonical(manifest), "selection no longer matches the draft")
+    except (KeyError, TypeError, ValueError):
+        raise Problem("invalid dispatch selection") from None
+
+
+def instructions(manifest, name):
+    for section in manifest["sections"]:
+        if name in section["members"]:
+            return (manifest["message"], manifest["everybody"], section["text"])
+    raise Problem("this recipient is outside the selection")

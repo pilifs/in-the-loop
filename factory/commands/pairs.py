@@ -2,6 +2,7 @@
 from functools import wraps
 import time
 
+from . import dispatch  # noqa: F401  The other commands for interactive Pairs participants.
 from .. import ROOT
 from ..base.problem import Problem
 from ..run import CHANGE, LATER, Answer, Refused, command

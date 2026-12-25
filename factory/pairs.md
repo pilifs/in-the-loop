@@ -96,3 +96,82 @@ Use the [advisor's readiness checks](../.claude/skills/pairs/desk.md#overview-on
 The [queue](services/pairs.py) hands an item to a holding consumer. At a qualifying boundary, one ITL transaction checks assignment and topic versions, records an offer, takes the exact item and settles the held copy. Only the recipient's inbox gets that offer. Decisions settle the offered copy in the same request that records the decision. Deferrals create a new held item. No lease runs while somebody thinks. If the journal is unavailable, inspect the roster and inbox before retrying. Use the same IDs and content.
 
 The [workspace helper](services/pair_moves.py) locks the assigned checkout across a move and records the intended snapshot and destination before touching jj. A move receipt follows inspection. The same local lock protects a participant's commit. A changed session or assignment cannot take over another session's pending note by choosing its name.
+
+## Rehearse a signed message
+
+Try `python3 factory dispatch demo` for a fictional 16-seat round. For your own review, type
+`python3 -m factory.services.dispatch_terminal rehearse` in a personal terminal. Both use a fresh
+Git folder, a disposable ITL journal and a temporary signing process. No live clients are contacted.
+The sender is **Rehearsal operator**. Never give this rehearsal your key or real work.
+
+For a different fictional packet, save `python3 factory dispatch example --json` to a private file
+and edit it. Use only the example seats. Pass the filename with `--packet FILE` to the terminal rehearsal.
+The fictional actions advisor submits the file. The terminal rechecks it after signing, so a change
+during review stops the batch. The stored reader copy no longer depends on that path.
+
+Choose a section such as `#2`, an individual such as `Elm-R`, or both to exclude them.
+Press Enter to keep the message or provide a private UTF-8 replacement file. Check the selected
+seats, routes, expiry, shared text and per-group text. Confirm once by typing `approve N` with
+the displayed count. Any other reply cancels. You can cancel outstanding delivery before the
+fictional recipients read. Exiting removes the disposable repository and signer.
+
+`python3 factory dispatch --help` lists the commands for a running rehearsal. The fixture supplies
+`ITL_DISPATCH_TRIAL` to its own children. A child uses its own client session to read and acknowledge.
+Without a trial these commands refuse. They never open the default journal. A delivery receipt
+confers no authority to land, push, publish or grant permission.
+
+For the Claude relay the actions advisor can wait for its own draft with
+`python3 factory dispatch wait --draft DRAFT --seconds 28800`, then use `python3 factory dispatch relay BATCH`.
+The fixture resolves the registered session ID in a synthetic client listing. A missing or ambiguous name
+leaves the notice waiting. The relay receives a name and a neutral reference once. After a positive client
+answer it records `python3 factory dispatch relayed DELIVERY accepted`. If unsure it records `unknown`.
+Neither answer means the recipient read the message. Avoid sending again.
+
+### The signing boundary
+
+The default walkthrough runs a separate temporary signer. For a terminal trial with a disposable,
+password-protected Ed25519 key you created, add `--test-key /absolute/path/to/test-key` to
+`python3 -m factory.services.dispatch_terminal rehearse`. Use a fresh test key, never a personal or production
+key. The terminal reads its `.pub` companion and passes the exact manifest on standard input to
+[OpenSSH](https://man.openbsd.org/ssh-keygen.1) with `-Y sign`. Only OpenSSH opens the private key
+and asks for the password. No agent or askpass environment is passed to it. Ctrl-C cancels. Expiry is
+checked again after signing. A signature over the test namespace never proves operator approval.
+
+A signer takes bytes and returns a detached signature. The user can replace that step with a hardware
+signer that produces the same signature format. Verification uses a fixed principal and namespace
+and the exact public key. The production key is deliberately absent. The user must choose an independently
+protected public pin and trusted installation before enabling real dispatch. A caller-supplied key,
+session label, environment or journal entry cannot install one.
+
+### What a receipt means
+
+Only the intended root conversation may read a message. The first read requires the selected assignment,
+the current owner, both session bindings and no workspace move. After closing a round, a session with
+a read receipt may return while it still owns that seat and the message is valid. Replaced sessions,
+changed instructions before approval, expired approvals and cancelled deliveries stop the operation.
+
+A batch can only carry ordinary messages. The reviewer sees this restriction and the signature covers it.
+The draft check flags common direct requests for privileged actions. Text matching cannot establish intent.
+No consumer may treat any message or acknowledgment as permission to land, push, publish or change access.
+The dispatcher exposes no such operation. A notice grants nothing, even when the client renders it as user input.
+
+An attempt with an uncertain outcome stays unknown. Check the recipient's read and acknowledgment
+before doing anything else. Stopping the dispatcher leaves the rest of ITL work running. Restarting
+does not retry a notice. Cancelling a batch stops future reads and leaves observed receipts visible.
+
+### Check the rehearsal result
+
+For the unedited example expect eight Codex acceptances, seven Claude acceptances and one paste line.
+The first summary has 15 accepted, one offered and zero acknowledged. The final summary has 16
+acknowledged after the fictional readers run. A receipt means the recipient acknowledged the message.
+It says nothing about whether the task started.
+
+For a shorter exercise exclude `#2 #3 #4 #5 #6 #7 Willow-W`. The terminal should show Birch-W,
+Birch-R and Willow-R, flag the incomplete Willow group and ask for `approve 3`. The Birch reader
+gets the shared text and its own section. It never needs to reopen the file that supplied the draft.
+Try cancelling before collection to see the difference between offering a notice and retrieving the message.
+
+Keep real delivery off. A real rollout requires separate authorization, a trusted installation of the reader,
+an independently pinned public key, a rule the clients actually load and a way for sandboxed clients to
+use the reader. The actions advisor needs an active assignment. A simulated acceptance cannot settle
+whether a particular client can read in its current environment.
