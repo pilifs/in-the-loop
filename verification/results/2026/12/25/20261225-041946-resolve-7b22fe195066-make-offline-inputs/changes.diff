@@ -1,0 +1,216 @@
+--- /dev/null
++++ b/verification/readiness/receipts/7b22fe1950660f2e9ba3024785679ec083bba3b1a99946a93ede490c4ead4d93.json
+@@ -0,0 +1,213 @@
++{
++  "schema": "itl-readiness-receipt/v1",
++  "key": "7b22fe1950660f2e9ba3024785679ec083bba3b1a99946a93ede490c4ead4d93",
++  "operation": {
++    "schema": "itl-readiness-operation/v1",
++    "title": "Make offline inputs readable for three comparison",
++    "describes": {
++      "project": "in-the-loop",
++      "module": "lib",
++      "task": "checker-comparison-three",
++      "cargoLock": "15fdde75ae828f724291917322ea6951626c2fbab865d0353b5d3155659eb038",
++      "platform": "x86_64-unknown-linux-gnu"
++    },
++    "level": "readable",
++    "base": {
++      "path": "~/.cargo/registry/cache/index.crates.io-1949cf8c6b5b557f"
++    },
++    "view": {
++      "env": "ITL_CHECKER_CRATES"
++    },
++    "reads": [
++      "~/.cargo/registry/index/index.crates.io-1949cf8c6b5b557f",
++      "~/.rustup/toolchains/stable-x86_64-unknown-linux-gnu",
++      "~/.sdkman/candidates/java/25.0.5.0+8-tem",
++      "~/tools/jj/jj",
++      "~/.cache/in-the-loop/python-case-seconds.json",
++      {
++        "path": "~/.cache/in-the-loop/checker-comparisons-20261225/changes.zip",
++        "sha256": "6829dffe67b7a039ba4fd211bad2d69d5ae199fff4e363d0acec5ae3f84beb96"
++      },
++      "~/.sdkman/candidates/java/21.0.13.0+9-tem",
++      "~/.gradle/wrapper/dists/gradle-9.8.2-bin",
++      "~/.gradle/caches/modules-2/files-2.1",
++      "~/.gradle/caches/modules-2/metadata-2.107"
++    ],
++    "task": {
++      "steps": [
++        {
++          "name": "Read locked Cargo inputs and check the tools in the empty home",
++          "run": "set -eu\nexport JAVA_HOME=\"$HOME/.sdkman/candidates/java/25.0.5.0+8-tem\"\nexport PATH=\"$HOME/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin:$JAVA_HOME/bin:$HOME/tools/jj:$PATH\"\nexport TMPDIR=\"$HOME/.cache/in-the-loop/checker-timing\"\nexport CARGO_HOME=\"$TMPDIR/cargo\" XDG_CACHE_HOME=\"$TMPDIR/cache\" CARGO_NET_OFFLINE=true\nregistry=index.crates.io-1949cf8c6b5b557f\nmkdir -p \"$CARGO_HOME/registry/index\" \"$CARGO_HOME/registry/cache/$registry\" \"$XDG_CACHE_HOME/in-the-loop\"\ncp -R \"$HOME/.cargo/registry/index/$registry\" \"$CARGO_HOME/registry/index/\"\ncp -L \"$ITL_CHECKER_CRATES\"/*.crate \"$CARGO_HOME/registry/cache/$registry/\"\ncp \"$HOME/.cache/in-the-loop/python-case-seconds.json\" \"$XDG_CACHE_HOME/in-the-loop/\"\nrustc --version\ncargo --version\njava -version\njavac -version\njj --version\ncargo metadata --manifest-path lib/Cargo.toml --frozen --format-version 1 > /dev/null\nexport GRADLE_USER_HOME=\"$TMPDIR/gradle\"\nmkdir -p \"$GRADLE_USER_HOME/wrapper/dists\" \"$GRADLE_USER_HOME/caches/modules-2\"\ncp -R \"$HOME/.gradle/wrapper/dists/gradle-9.8.2-bin\" \"$GRADLE_USER_HOME/wrapper/dists/\"\nfor input in files-2.1 metadata-2.107; do\n    cp -R \"$HOME/.gradle/caches/modules-2/$input\" \"$GRADLE_USER_HOME/caches/modules-2/\"\ndone\n\"$HOME/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java\" -version\ntest -x \"$GRADLE_USER_HOME\"/wrapper/dists/gradle-9.8.2-bin/*/gradle-9.8.2/bin/gradle\ntest -r \"$HOME/.cache/in-the-loop/checker-comparisons-20261225/changes.zip\"\n"
++        }
++      ]
++    }
++  },
++  "level": "readable",
++  "state": "ready",
++  "stage": null,
++  "outcome": "ready",
++  "why": null,
++  "bundle": {
++    "path": "/home/filip/.cache/in-the-loop/readiness/bundles/7b22fe1950660f2e9ba3024785679ec083bba3b1a99946a93ede490c4ead4d93",
++    "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
++    "files": []
++  },
++  "offline": {
++    "network": {
++      "mode": "none",
++      "enforced": true,
++      "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
++      "probe": {
++        "interfaces": [
++          "lo"
++        ],
++        "connect": "OSError: Network is unreachable",
++        "lookup": "gaierror: Temporary failure in name resolution",
++        "processes": 2,
++        "sockets": []
++      },
++      "alone": {
++        "home": "empty, of this run",
++        "tmp": "empty, of this run",
++        "reads": [
++          "/home/filip/.cargo/registry/cache/index.crates.io-1949cf8c6b5b557f",
++          "/home/filip/.cache/in-the-loop/readiness/staging/7b22fe1950660f2e-ba39ca49",
++          "/home/filip/.cargo/registry/index/index.crates.io-1949cf8c6b5b557f",
++          "/home/filip/.rustup/toolchains/stable-x86_64-unknown-linux-gnu",
++          "/home/filip/.sdkman/candidates/java/25.0.5.0+8-tem",
++          "/home/filip/tools/jj/jj",
++          "/home/filip/.cache/in-the-loop/python-case-seconds.json",
++          "/home/filip/.cache/in-the-loop/checker-comparisons-20261225/changes.zip",
++          "/home/filip/.sdkman/candidates/java/21.0.13.0+9-tem",
++          "/home/filip/.gradle/wrapper/dists/gradle-9.8.2-bin",
++          "/home/filip/.gradle/caches/modules-2/files-2.1",
++          "/home/filip/.gradle/caches/modules-2/metadata-2.107"
++        ],
++        "workTree": "the task's own, as each round leaves it for the next"
++      }
++    },
++    "steps": [
++      {
++        "name": "Read locked Cargo inputs and check the tools in the empty home",
++        "run": "set -eu\nexport JAVA_HOME=\"$HOME/.sdkman/candidates/java/25.0.5.0+8-tem\"\nexport PATH=\"$HOME/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin:$JAVA_HOME/bin:$HOME/tools/jj:$PATH\"\nexport TMPDIR=\"$HOME/.cache/in-the-loop/checker-timing\"\nexport CARGO_HOME=\"$TMPDIR/cargo\" XDG_CACHE_HOME=\"$TMPDIR/cache\" CARGO_NET_OFFLINE=true\nregistry=index.crates.io-1949cf8c6b5b557f\nmkdir -p \"$CARGO_HOME/registry/index\" \"$CARGO_HOME/registry/cache/$registry\" \"$XDG_CACHE_HOME/in-the-loop\"\ncp -R \"$HOME/.cargo/registry/index/$registry\" \"$CARGO_HOME/registry/index/\"\ncp -L \"$ITL_CHECKER_CRATES\"/*.crate \"$CARGO_HOME/registry/cache/$registry/\"\ncp \"$HOME/.cache/in-the-loop/python-case-seconds.json\" \"$XDG_CACHE_HOME/in-the-loop/\"\nrustc --version\ncargo --version\njava -version\njavac -version\njj --version\ncargo metadata --manifest-path lib/Cargo.toml --frozen --format-version 1 > /dev/null\nexport GRADLE_USER_HOME=\"$TMPDIR/gradle\"\nmkdir -p \"$GRADLE_USER_HOME/wrapper/dists\" \"$GRADLE_USER_HOME/caches/modules-2\"\ncp -R \"$HOME/.gradle/wrapper/dists/gradle-9.8.2-bin\" \"$GRADLE_USER_HOME/wrapper/dists/\"\nfor input in files-2.1 metadata-2.107; do\n    cp -R \"$HOME/.gradle/caches/modules-2/$input\" \"$GRADLE_USER_HOME/caches/modules-2/\"\ndone\n\"$HOME/.sdkman/candidates/java/21.0.13.0+9-tem/bin/java\" -version\ntest -x \"$GRADLE_USER_HOME\"/wrapper/dists/gradle-9.8.2-bin/*/gradle-9.8.2/bin/gradle\ntest -r \"$HOME/.cache/in-the-loop/checker-comparisons-20261225/changes.zip\"\n",
++        "exitCode": 0,
++        "seconds": 1.5,
++        "logStart": 67,
++        "logEnd": 588
++      }
++    ],
++    "round": 1,
++    "log": "/srv/in-the-loop/proof-data/work/20261225-041946-resolve-7b22fe195066-make-offline-inputs/20261225-041946-resolve-7b22fe195066-make-offline-inputs.001.200a9d/resolution/7b22fe1950660f2e-1d69e467/consumer-1.log",
++    "outputs": []
++  },
++  "rounds": [
++    {
++      "n": 1,
++      "fetched": [],
++      "missing": [],
++      "result": "passed",
++      "offlineSeconds": 1.7,
++      "askedNew": 0
++    }
++  ],
++  "fetch": {
++    "files": 0,
++    "bytes": 0,
++    "seconds": 0,
++    "reused": 0,
++    "reusedBytes": 0,
++    "outside": {
++      "files": 0,
++      "bytes": 0
++    },
++    "doorAsked": {
++      "questions": 0,
++      "outside": 0
++    },
++    "unlistedMode": "warn",
++    "unlisted": [],
++    "redirects": [],
++    "downloadWaitSeconds": 0
++  },
++  "base": {
++    "path": "/home/filip/.cargo/registry/cache/index.crates.io-1949cf8c6b5b557f",
++    "without": [],
++    "reconstructed": false
++  },
++  "reads": [
++    {
++      "path": "~/.cargo/registry/index/index.crates.io-1949cf8c6b5b557f",
++      "verified": false
++    },
++    {
++      "path": "~/.rustup/toolchains/stable-x86_64-unknown-linux-gnu",
++      "verified": false
++    },
++    {
++      "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
++      "verified": false
++    },
++    {
++      "path": "~/tools/jj/jj",
++      "verified": false
++    },
++    {
++      "path": "~/.cache/in-the-loop/python-case-seconds.json",
++      "verified": false
++    },
++    {
++      "path": "~/.cache/in-the-loop/checker-comparisons-20261225/changes.zip",
++      "verified": true,
++      "sha256": "6829dffe67b7a039ba4fd211bad2d69d5ae199fff4e363d0acec5ae3f84beb96",
++      "files": 1,
++      "bytes": 229381
++    },
++    {
++      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
++      "verified": false
++    },
++    {
++      "path": "~/.gradle/wrapper/dists/gradle-9.8.2-bin",
++      "verified": false
++    },
++    {
++      "path": "~/.gradle/caches/modules-2/files-2.1",
++      "verified": false
++    },
++    {
++      "path": "~/.gradle/caches/modules-2/metadata-2.107",
++      "verified": false
++    }
++  ],
++  "startedAt": "2026-12-25T04:20:49+00:00",
++  "at": "2026-12-25T04:20:51+00:00",
++  "resolvedBy": {
++    "job": "20261225-041946-resolve-7b22fe195066-make-offline-inputs",
++    "host": "claude-vm",
++    "sourceLists": "d6b0262d74328284357bcb0aff36fa18d96596ce6537c2e35b9ba69f6c051bfc"
++  },
++  "attempts": [],
++  "starts": {
++    "fetchRun": 0,
++    "offline": 1
++  },
++  "resolution": {
++    "rounds": 1,
++    "fetchRuns": 0,
++    "ceiling": 50,
++    "ceilingFrom": "the resolver's backstop",
++    "askedNew": [
++      0
++    ],
++    "stopped": "ran-through",
++    "why": "round 1 ran through with no network and asked for nothing new"
++  },
++  "disk": {
++    "peakBytes": 372736,
++    "endBytes": 372736,
++    "samples": 2,
++    "seconds": 15.0,
++    "of": "the resolution's work folder and what it staged",
++    "bundleBytes": 8192
++  }
++}
