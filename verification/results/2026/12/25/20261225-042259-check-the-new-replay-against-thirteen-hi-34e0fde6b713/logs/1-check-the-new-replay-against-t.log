@@ -1,0 +1,80 @@
+rustc 1.99.1 (58cf8f9c3 2026-10-13)
+cargo 1.99.1 (5f94df478 2026-08-27)
+openjdk version "25.0.5" 2026-10-20 LTS
+OpenJDK Runtime Environment Temurin-25.0.5+8 (build 25.0.5+8-LTS)
+OpenJDK 64-Bit Server VM Temurin-25.0.5+8 (build 25.0.5+8-LTS, mixed mode, sharing)
+javac 25.0.5
+jj 0.47.1-d16ee1fc88a72c54142241b079a34bbf3b033bc0
+test_00_base (__main__.Coverage.test_00_base) ... replay base clean-pass 4.549710467021214 checker replays: 189 claims, 47 calls, one default conflict, 13 unresolved, 3 known differences before 4eb86b6eeee1
+ok
+test_01_reject_the_first_default_when_two_conflict (__main__.Coverage.test_01_reject_the_first_default_when_two_conflict) ... replay mutant failed/incomplete 4.310111775004771 checker replays: 189 claims, 47 calls, one default conflict, 13 unresolved, 3 known differences before 4eb86b6eeee1
+difference mutant Slips#conflict: selected a method despite conflicting defaults
+difference mutant note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+ok
+test_02_a01667e999164bf4890a45f85cae5edb (__main__.Coverage.test_02_a01667e999164bf4890a45f85cae5edb) ... replay a01667e999164bf4890a45f85cae5edb failed/incomplete 0.9587542859953828 checker replays: 189 claims, 47 calls, one default conflict, 13 unresolved, 3 known differences before 4eb86b6eeee1
+difference a01667e999164bf4890a45f85cae5edb real/midpoint/fix-confined: Not a directory (os error 20)
+difference a01667e999164bf4890a45f85cae5edb real/midpoint/search-within-bound: Not a directory (os error 20)
+difference a01667e999164bf4890a45f85cae5edb real/bucket/fix-confined: Not a directory (os error 20)
+difference a01667e999164bf4890a45f85cae5edb real/oddity/fix-confined: Not a directory (os error 20)
+difference a01667e999164bf4890a45f85cae5edb real/checksum/fix-confined: Not a directory (os error 20)
+difference a01667e999164bf4890a45f85cae5edb held/saturating: Not a directory (os error 20)
+difference a01667e999164bf4890a45f85cae5edb held/average/bits: Not a directory (os error 20)
+difference a01667e999164bf4890a45f85cae5edb held/average/unsigned-shift: Not a directory (os error 20)
+difference a01667e999164bf4890a45f85cae5edb held/floor-mod/wide-modulus: Not a directory (os error 20)
+difference a01667e999164bf4890a45f85cae5edb held/floor-mod/jdk: Not a directory (os error 20)
+difference a01667e999164bf4890a45f85cae5edb held/ceil-div: Not a directory (os error 20)
+difference a01667e999164bf4890a45f85cae5edb held/lower-bound: Not a directory (os error 20)
+difference a01667e999164bf4890a45f85cae5edb held/utf8-length: Not a directory (os error 20)
+difference a01667e999164bf4890a45f85cae5edb held/reverse: Not a directory (os error 20)
+difference a01667e999164bf4890a45f85cae5edb held/prefix-sums: Not a directory (os error 20)
+difference a01667e999164bf4890a45f85cae5edb held/overlap/meets: Not a directory (os error 20)
+difference a01667e999164bf4890a45f85cae5edb held/overlap/length: Not a directory (os error 20)
+difference a01667e999164bf4890a45f85cae5edb note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+ok
+test_03_0c96cccfa5f4419195639748d9656104 (__main__.Coverage.test_03_0c96cccfa5f4419195639748d9656104) ... replay 0c96cccfa5f4419195639748d9656104 clean-pass 4.169731483998476 checker replays: 189 claims, 47 calls, one default conflict, 13 unresolved, 3 known differences before 4eb86b6eeee1
+ok
+test_04_d0b0f27b5c1542ba81a1ad40b23ed53e (__main__.Coverage.test_04_d0b0f27b5c1542ba81a1ad40b23ed53e) ... replay d0b0f27b5c1542ba81a1ad40b23ed53e clean-pass 4.703715354989981 checker replays: 189 claims, 47 calls, one default conflict, 13 unresolved, 3 known differences before 4eb86b6eeee1
+ok
+test_05_4ea0fdb628b9440ba208318059e1da6b (__main__.Coverage.test_05_4ea0fdb628b9440ba208318059e1da6b) ... replay 4ea0fdb628b9440ba208318059e1da6b clean-pass 4.248102899000514 checker replays: 189 claims, 47 calls, one default conflict, 13 unresolved, 3 known differences before 4eb86b6eeee1
+ok
+test_06_bdbc2a4e15394ae4b093f0f714c6773d (__main__.Coverage.test_06_bdbc2a4e15394ae4b093f0f714c6773d) ... replay bdbc2a4e15394ae4b093f0f714c6773d clean-pass 7.4692512869951315 checker replays: 189 claims, 47 calls, one default conflict, 13 unresolved, 3 known differences before 4eb86b6eeee1
+ok
+test_07_63d61c6e8feb473b97fca68556ef73d6 (__main__.Coverage.test_07_63d61c6e8feb473b97fca68556ef73d6) ... replay 63d61c6e8feb473b97fca68556ef73d6 failed/incomplete 5.741010483005084 checker replays: 189 claims, 47 calls, one default conflict, 11 unresolved, 3 known differences before 4eb86b6eeee1
+difference 63d61c6e8feb473b97fca68556ef73d6 claims.OneThread#ints[5, 3]: JVM bool true, interpreter unsupported jdk.internal.misc.Unsafe.getUnsafe()Ljdk/internal/misc/Unsafe;, checker Verified None
+difference 63d61c6e8feb473b97fca68556ef73d6 claims.OneThread#ints[2147483647, -1]: JVM bool true, interpreter unsupported jdk.internal.misc.Unsafe.getUnsafe()Ljdk/internal/misc/Unsafe;, checker Verified None
+difference 63d61c6e8feb473b97fca68556ef73d6 note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+ok
+test_08_92aaba0beeb9423096e7a3c4e8170acf (__main__.Coverage.test_08_92aaba0beeb9423096e7a3c4e8170acf) ... replay 92aaba0beeb9423096e7a3c4e8170acf failed/incomplete 8.72481849999167 checker replays: 189 claims, 47 calls, one default conflict, 11 unresolved, 3 known differences before 4eb86b6eeee1
+difference 92aaba0beeb9423096e7a3c4e8170acf claims.OneThread#ints[5, 3]: JVM bool true, interpreter unsupported jdk.internal.misc.Unsafe.getUnsafe()Ljdk/internal/misc/Unsafe;, checker Verified None
+difference 92aaba0beeb9423096e7a3c4e8170acf claims.OneThread#ints[2147483647, -1]: JVM bool true, interpreter unsupported jdk.internal.misc.Unsafe.getUnsafe()Ljdk/internal/misc/Unsafe;, checker Verified None
+difference 92aaba0beeb9423096e7a3c4e8170acf note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+ok
+test_09_d361767496ed4332a8afd6ad5d8ec3aa (__main__.Coverage.test_09_d361767496ed4332a8afd6ad5d8ec3aa) ... replay d361767496ed4332a8afd6ad5d8ec3aa failed/incomplete 6.173047174990643 checker replays: 189 claims, 47 calls, one default conflict, 11 unresolved, 3 known differences before 4eb86b6eeee1
+difference d361767496ed4332a8afd6ad5d8ec3aa claims.OneThread#ints[5, 3]: JVM bool true, interpreter unsupported jdk.internal.misc.Unsafe.getUnsafe()Ljdk/internal/misc/Unsafe;, checker Verified None
+difference d361767496ed4332a8afd6ad5d8ec3aa claims.OneThread#ints[2147483647, -1]: JVM bool true, interpreter unsupported jdk.internal.misc.Unsafe.getUnsafe()Ljdk/internal/misc/Unsafe;, checker Verified None
+difference d361767496ed4332a8afd6ad5d8ec3aa note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+ok
+test_10_fb5a52cfdc124c07af2664268e110acc (__main__.Coverage.test_10_fb5a52cfdc124c07af2664268e110acc) ... replay fb5a52cfdc124c07af2664268e110acc failed/incomplete 8.474701632017968 checker replays: 189 claims, 47 calls, one default conflict, 11 unresolved, 3 known differences before 4eb86b6eeee1
+difference fb5a52cfdc124c07af2664268e110acc claims.OneThread#ints[5, 3]: JVM bool true, interpreter unsupported jdk.internal.misc.Unsafe.getUnsafe()Ljdk/internal/misc/Unsafe;, checker Verified None
+difference fb5a52cfdc124c07af2664268e110acc claims.OneThread#ints[2147483647, -1]: JVM bool true, interpreter unsupported jdk.internal.misc.Unsafe.getUnsafe()Ljdk/internal/misc/Unsafe;, checker Verified None
+difference fb5a52cfdc124c07af2664268e110acc note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+ok
+test_11_65ce04d6bada4c79853eadf6b624cf27 (__main__.Coverage.test_11_65ce04d6bada4c79853eadf6b624cf27) ... replay 65ce04d6bada4c79853eadf6b624cf27 failed/incomplete 6.945689331012545 checker replays: 189 claims, 47 calls, one default conflict, 11 unresolved, 3 known differences before 4eb86b6eeee1
+difference 65ce04d6bada4c79853eadf6b624cf27 claims.OneThread#ints[5, 3]: JVM bool true, interpreter unsupported jdk.internal.misc.Unsafe.getUnsafe()Ljdk/internal/misc/Unsafe;, checker Verified None
+difference 65ce04d6bada4c79853eadf6b624cf27 claims.OneThread#ints[2147483647, -1]: JVM bool true, interpreter unsupported jdk.internal.misc.Unsafe.getUnsafe()Ljdk/internal/misc/Unsafe;, checker Verified None
+difference 65ce04d6bada4c79853eadf6b624cf27 note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+ok
+test_12_baf4cf87c725441da07732998950b59c (__main__.Coverage.test_12_baf4cf87c725441da07732998950b59c) ... replay baf4cf87c725441da07732998950b59c failed/incomplete 7.060564077022718 checker replays: 189 claims, 47 calls, one default conflict, 11 unresolved, 3 known differences before 4eb86b6eeee1
+difference baf4cf87c725441da07732998950b59c claims.OneThread#ints[5, 3]: JVM bool true, interpreter unsupported jdk.internal.misc.Unsafe.getUnsafe()Ljdk/internal/misc/Unsafe;, checker Verified None
+difference baf4cf87c725441da07732998950b59c claims.OneThread#ints[2147483647, -1]: JVM bool true, interpreter unsupported jdk.internal.misc.Unsafe.getUnsafe()Ljdk/internal/misc/Unsafe;, checker Verified None
+difference baf4cf87c725441da07732998950b59c note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+ok
+test_13_2d1ef47d444042faa2572b820cb4d529 (__main__.Coverage.test_13_2d1ef47d444042faa2572b820cb4d529) ... replay 2d1ef47d444042faa2572b820cb4d529 clean-pass 5.030269215989392 checker replays: 189 claims, 47 calls, one default conflict, 13 unresolved, 3 known differences before 4eb86b6eeee1
+ok
+test_14_d834592823484645b53f8b521d90d808 (__main__.Coverage.test_14_d834592823484645b53f8b521d90d808) ... replay d834592823484645b53f8b521d90d808 clean-pass 3.736266268999316 checker replays: 189 claims, 47 calls, one default conflict, 13 unresolved, 0 known differences before 4eb86b6eeee1
+ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 1262.510s
+
+OK
