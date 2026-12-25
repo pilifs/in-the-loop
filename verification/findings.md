@@ -49,20 +49,19 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 ### VF-154: `itl why` and the backup miss some of what the shared history knows
 
 - **Importance**: 3
-- **Status**: open. Nothing is damaged and nothing is blocked. For whoever next works on `itl why` or on the backup.
+- **Status**: open, points 1 to 3. Nothing is damaged and nothing is blocked. For whoever next works on `itl why`. Point 4, the backup, is fixed (2026-12-25).
 - **Raised**: 2026-12-24 by SPY (session `98159796…`), at the user's request. Each limit was tried with the installed `itl` (`61bfa4b848a5`), in a throwaway home, and with a build of the faster write path (`d8067176704f` with its reviewer's changes), which behaves the same in the first three. Its next revision, `6434719c4712`, changes nothing in the code behind them.
 - **Found**:
   1. **`itl why COMMIT` stops if Git no longer has the commit.** It says "Git commit history unavailable locally" and ends with exit code 2, although `itl work list --key commit=COMMIT` still finds the landing. Only a commit that this checkout's own history has seen gets an answer. The shared history isn't asked ([report.rs](../engine/cli/src/report.rs), `Selection::commit`).
   2. **A tool call that still waits in another checkout looks like an unknown one.** A hook puts its event into the queue of its checkout, and the queue is saved after the turn. `itl why` saves the queue of its own checkout first and doesn't look into the others. Until then it says "none of the N journals here has it so far" ([shared.rs](../engine/cli/src/shared.rs), `Leads::find`).
   3. **For a session that worked in two checkouts, `itl why` can name the wrong turn.** It takes the first history that has the session, its own before the others, and counts the turn from that one alone. In the trial a turn had been broken off in the first checkout, and the commit was made in the second one. Asked in the first, the answer was the broken turn with its 4 tool calls. Asked in the second, it was the right one ([named.rs](../engine/cli/src/named.rs), `sessions`).
-  4. **The backup barely compares a shared history with its last good copy.** Today it only checks that it is still there. `6434719c4712` also compares the number of entries, so a history with fewer is noticed. Another history with as many or more is not. For the history of a checkout, both versions check that it goes on from the last copy ([backup.py](../factory/services/backup.py), `shrunk`). `itl work audit` finds a damaged history in either case, only not one that was replaced as a whole.
+  4. **The backup barely compared a shared history with its last good copy.** It only compared the number of entries, so another history with as many or more passed, and then counted as the last good copy. **Fixed on 2026-12-25** ([backup.py](../factory/services/backup.py), `closing`): the entry that ended the last good copy has to be at the same place, also if `itl work pack` has compressed that part since. This needed no change in `itl`. It was tried with journals that the installed `itl-d871f7926927` wrote, packed and restored.
 - **Effect**: an answer that is missing or, in the third case, wrong. No record is lost, and `itl work` itself reads everything.
 - **Needs**:
   - Ask the shared history before giving up on a commit that Git doesn't know.
   - Say that a call is still waiting, for example by looking into the queues of the other checkouts without saving them.
   - Take a session's events from all histories that have it, in the order of their time.
-  - Compare the digest at the end of the last good copy, as for the history of a checkout. This belongs on top of the faster write path, which changes the same function.
-- **Closes when**: a test for each of the four fails on today's code and passes.
+- **Closes when**: a test for each of the four fails on the code before its fix and passes. The one for the backup is there ([test_backup.py](../factory/test_backup.py)).
 
 ### VF-153: OpenAI's filter stopped a reviewer of our own storage code, and nobody noticed for eight hours
 

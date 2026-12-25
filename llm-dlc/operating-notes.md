@@ -972,8 +972,8 @@ removed, which is what the test fails on.
 
 Every night `itl-backup.timer` makes one private file of everything in `~/.local/state/itl`, the old writer's ledger and its
 Git refs ([`backup.py`](../factory/services/backup.py)). It lies on both disks, in `~/.local/state/itl-backups` and in
-`/srv/in-the-loop/itl-backups`. Before a copy counts, `itl` reads each journal and checks that each checkout's history still
-goes on from where it was in the last good copy. When the primary disk has no good copy left, the latest good copy
+`/srv/in-the-loop/itl-backups`. Before a copy counts, `itl` reads each journal, and each still has to go on from the entry
+that ended it in the last good copy. When the primary disk has no good copy left, the latest good copy
 on the other disk supplies that comparison. A failed check leaves a `.problem` archive and all older copies in place.
 `python3 factory now` reports a problem with the latest copy or a delay of two days. Each disk keeps the last good copy of
 the latest 14 days with backups and the first good copy of every month.
@@ -1029,7 +1029,7 @@ Then `systemctl --user start itl-backup` makes a good copy at once.
     itl replay > /dev/null && echo whole
   ```
 
-- **If a journal is gone on purpose,** a person takes `.problem` out of the newest copy's name. The next copy is compared with that one.
+- **If a journal is gone or was replaced on purpose,** a person takes `.problem` out of the newest copy's name. The next copy is compared with that one.
 - **The old writer's store** is in the copy's `writer` folder. The refs need `develop` from GitHub first. The user decides how it comes back.
 - **Switch the timer on** from the default checkout. `systemctl --user start itl-backup` makes a copy at once.
 

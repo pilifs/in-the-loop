@@ -151,6 +151,27 @@ def growing(ends: dict) -> dict[str, int]:
     return sizes
 
 
+def closing(folder: Path, now: dict, end: int) -> bytes:
+    """The digest behind the entry of a shared journal that ends at this byte. It covers the digest before that entry, so it
+    stands for everything up to there. No byte changes its place, but itl can have packed the older part since: in blocks
+    compressed one by one, and a table at the end of the pack says where each of them is. See engine/local/src/pack.rs."""
+    from compression import zstd
+    [name], packs, size, text = growing(now), now.get("packs", ()), BLOCK["events"], b""
+    for block in range((end - 64) // size, (end - 1) // size + 1):    # the digest can lie across two
+        if pack := next((pack for pack in packs if block < pack["events"]), None):
+            with (folder / f"pack-{pack['sha256']}").open("rb") as file:
+                file.seek(40 * (block - pack["events"]) - 8, os.SEEK_END)    # its place and digest, and then the next place
+                line = file.read(48)
+                place, after = (int.from_bytes(line[at:at + 8], "little") for at in (0, 40))
+                file.seek(place)
+                text += zstd.decompress(file.read(after - place))
+        else:
+            with (folder / name).open("rb") as file:
+                file.seek((block - (packs[-1]["events"] if packs else 0)) * size)
+                text += file.read(size)
+    return text[(end - 64) % size:][:64]
+
+
 def events(folder: Path) -> int:
     """How many events a journal says it has."""
     return (confirmed(folder) or json.loads((folder / "tip").read_bytes()))["head"]["next"]
@@ -286,7 +307,8 @@ def shrunk(last: Path, copy: Path) -> list[str]:
             if path.match("itl/repositories/*/home") and not (copy / path).exists():
                 lost.append(f"{path.parent.name[:8]}: {gone}")
             if path.match("itl/repositories/*/ends") and (now := confirmed((copy / path).parent)):
-                if now["head"]["next"] < ends(b"", tar.extractfile(part).read())["head"]["next"]:
+                was = ends(b"", tar.extractfile(part).read())
+                if closing((copy / path).parent, now, was["events"]) != was["head"]["sha256"].encode():
                     lost.append(f"{path.parent.name[:8]}: no longer goes on from the last good copy, {last.name}")
     for journal, files in sorted(then.items()):
         head = (ends(files["tip"], files.get("ends", b"")) or json.loads(files["tip"]))["head"]

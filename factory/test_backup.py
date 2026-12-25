@@ -1,4 +1,5 @@
 """The daily copy, of made-up journals: one is whole if its tip counts the bytes of its events."""
+from compression import zstd
 import contextlib
 from datetime import datetime, timedelta, timezone
 import fcntl
@@ -43,9 +44,17 @@ def record(journal: Path, events: str) -> None:
     (journal / "new").replace(journal / "tip")
 
 
+def slot(ends: dict, packs=()) -> bytes:
+    """One of the two in the file that says how far a journal counts. A pack is the number of blocks of events up to its end."""
+    if packs:
+        ends = {**ends, "packs": [{"sha256": str(n) * 64, "bytes": 1, "events": n, "payloads": 0} for n in packs]}
+    tip = json.dumps(ends)
+    return f'{{"sha256":"{hashlib.sha256(tip.encode()).hexdigest()}","tip":{tip}}}'.encode().ljust(4096, b"\0")
+
+
 def record_in_one_file(journal: Path, events: str, payloads: str, *, confirmed: bool = True, packs=()) -> None:
-    """The same in the second format: both files grow in place, and then one of the two slots says how far they count. A pack
-    is the number of blocks of events in it, and all of them have the same letter."""
+    """The same in the second format: both files grow in place, and then one of the two slots says how far they count. All
+    packed events have the same letter."""
     journal.mkdir(parents=True, exist_ok=True)
     (journal / "tip").write_text(json.dumps({"head": {"next": 0}, "pending": [], "this history needs a newer itl": 2}))
     begin = max(packs, default=0) * 65536
@@ -53,18 +62,38 @@ def record_in_one_file(journal: Path, events: str, payloads: str, *, confirmed: 
     (journal / "payloads").write_text(payloads)
     turn = backup.confirmed(journal).get("turn", 0) + 1
     whole = "x" * begin + events
-    tip = json.dumps({"turn": turn, "head": head(whole), "events": len(whole), "payloads": len(payloads),
-                      **({"packs": [{"sha256": str(n) * 64, "bytes": 1, "events": n, "payloads": 0} for n in packs]} if packs else {})})
     if not (journal / "ends").exists():
         (journal / "ends").write_bytes(bytes(8192))
     if confirmed:
         with (journal / "ends").open("r+b") as file:
             file.seek(4096 * (turn % 2))
-            file.write(f'{{"sha256":"{hashlib.sha256(tip.encode()).hexdigest()}","tip":{tip}}}'.encode().ljust(4096, b"\0"))
+            file.write(slot({"turn": turn, "head": head(whole), "events": len(whole), "payloads": len(payloads)}, packs))
 
 
 def frame(body: bytes) -> bytes:
     return len(body).to_bytes(4, "little") + body + hashlib.sha256(body).hexdigest().encode()
+
+
+def share(journal: Path, entries: str, packs=()) -> list[tuple[int, bytes]]:
+    """A shared journal with an entry for each letter, which begins with the digest of the one before, and with packs as `itl
+    work pack` writes them. Returns where each entry ends, and its digest."""
+    text, found, size = b"", [], backup.BLOCK["events"]
+    for entry in ("header", *entries):
+        text += frame(text[-64:] + entry.encode())
+        found.append((len(text), text[-64:]))
+    journal.mkdir(parents=True, exist_ok=True)
+    (journal / "home").write_text(json.dumps({"path": str(journal)}))
+    for first, last in zip((0, *packs), packs):
+        data, table = b"what it is", b""
+        for block in range(first, last):
+            packed = zstd.compress(text[block * size:][:size])
+            table += len(data).to_bytes(8, "little") + hashlib.sha256(packed).digest()
+            data += packed
+        (journal / f"pack-{str(last) * 64}").write_bytes(data + table + len(data).to_bytes(8, "little"))
+    begin = max(packs, default=0) * size
+    (journal / (f"events-{begin}" if begin else "events")).write_bytes(text[begin:])
+    (journal / "ends").write_bytes(slot({"turn": 1, "head": {"next": len(entries), "sha256": text[-64:].decode()}, "events": len(text)}, packs).ljust(8192, b"\0"))
+    return found
 
 
 def asked(words, where, copy) -> str:
@@ -222,12 +251,9 @@ class Copies(unittest.TestCase):
 
     def test_a_shared_journal_is_copied_up_to_what_was_confirmed_and_one_of_an_older_itl_whole(self):
         journal, older, held = self.itl / "repositories/one", self.itl / "repositories/two", backup.held
-        record_in_one_file(journal, "first.", "")
-        (journal / "tip").unlink()
-        text = json.dumps({"turn": 4, "head": head("first."), "events": 6})
-        slot = f'{{"sha256":"{hashlib.sha256(text.encode()).hexdigest()}","tip":{text}}}'.encode().ljust(8192, b"\0")
-        (journal / "ends").write_bytes(slot)
-        for path in (journal / "home", journal / "rows-3/tip", journal / "waiting/req.wait", older / "home", older / "journal/CURRENT", older / "rows-2/tip"):
+        share(journal, "a")
+        first = (journal / "events").read_bytes()
+        for path in (journal / "rows-3/tip", journal / "waiting/req.wait", older / "home", older / "journal/CURRENT", older / "rows-2/tip"):
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(json.dumps({"path": str(self.tmp)}))
 
@@ -236,28 +262,44 @@ class Copies(unittest.TestCase):
             with held(folder, *how):
                 yield
             if folder == journal:
-                (journal / "events").write_text("first.second.")
+                (journal / "events").write_bytes(first + b"second")
         with mock.patch.object(backup, "held", goes_on):
             self.assertEqual(self.save(0), [])
         with tarfile.open(self.places[0] / named(0)) as tar:
             names = {name.removeprefix("itl/repositories/") for name in tar.getnames() if name.startswith("itl/repositories/")}
-            self.assertEqual(tar.extractfile("itl/repositories/one/events").read(), b"first.")
-        self.assertEqual(names, {"one", "one/ends", "one/events", "one/home", "one/payloads", "two", "two/home", "two/journal",
+            self.assertEqual(tar.extractfile("itl/repositories/one/events").read(), first)
+        self.assertEqual(names, {"one", "one/ends", "one/events", "one/home", "two", "two/home", "two/journal",
                                  "two/journal/CURRENT", "two/rows-2", "two/rows-2/tip"})
         # Space set aside for the next write is harmless. A group that fits
         # there can be a confirmed one whose slot was lost in a power cut.
         more = journal / "events"
-        more.write_bytes(b"first." + bytes(128))
+        more.write_bytes(first + bytes(128))
         self.assertEqual(self.save(1), [])
-        content = b"first." + frame(b"entry")
+        content = first + frame(b"entry")
         more.write_bytes(content)
         self.assertIn("journal needs recovery", self.save(2)[0])
         with tarfile.open(self.places[0] / named(2, ".problem")) as tar:
             self.assertEqual(tar.extractfile("itl/repositories/one/events").read(), content)
-        more.write_bytes(b"first.")
-        (journal / "ends").write_bytes(slot.replace(b'"next": 6', b'"next": 5').replace(hashlib.sha256(text.encode()).hexdigest().encode(),
-                                       hashlib.sha256(text.replace('"next": 6', '"next": 5').encode()).hexdigest().encode()))
-        self.assertEqual([line.partition(",")[0] for line in self.save(3)], ["one: no longer goes on from the last good copy"])
+
+    def test_a_shared_journal_that_was_replaced_is_a_problem_however_many_entries_it_has(self):
+        journal, last = self.itl / "repositories/one", self.tmp / "last"
+        with mock.patch.dict(backup.BLOCK, events=100):
+            share(journal, "abc")
+            with tarfile.open(last, "w") as tar:
+                self.assertEqual(backup.pack(tar, self.itl), [])
+            for entries, packs, whole in (("abc", (), True), ("abcd", (), True), ("abcd", (3, 5), True),    # it grew, and was compressed
+                                          ("ab", (), False), ("abx", (), False), ("abxyz", (5,), False)):    # an older one was put back
+                share(journal, entries, packs)
+                self.assertEqual(backup.shrunk(last, self.tmp), [] if whole else ["one: no longer goes on from the last good copy, last"], entries)
+            journal.rename(self.tmp / "away")
+            self.assertEqual(backup.shrunk(last, self.tmp), ["one: gone since the last good copy, last"])
+
+    def test_the_digest_behind_an_entry_is_found_in_the_file_in_any_pack_and_across_two_blocks(self):
+        journal = self.itl / "repositories/one"
+        with mock.patch.dict(backup.BLOCK, events=100):
+            for packs in (), (1,), (3, 5), (2, 3, 9):
+                found = share(journal, "abcdefgh", packs)
+                self.assertEqual([(end, backup.closing(journal, backup.confirmed(journal), end)) for end, _ in found], found)
 
     def test_after_a_restore_the_damaged_folder_is_saved_but_no_longer_live(self):
         self.assertEqual(self.save(0), [])
