@@ -62,6 +62,8 @@ def retries(name, argv, where, env, journal, first):
 
 def target(unit, journal, retry, print_lock):
     name, argv, where, local = unit
+    if name == "lib/tests/recorded_claims.rs":
+        argv = [*argv, "--show-output"]
     planned = None
     doctests = name.endswith("--doc")
     if not doctests:
@@ -84,6 +86,8 @@ def target(unit, journal, retry, print_lock):
             for line in output.splitlines():
                 if line.startswith("test result:"):
                     print(f"{line} [{first['seconds']:.0f}s with the others]")
+                elif name == "lib/tests/recorded_claims.rs" and line.startswith("checker replays:"):
+                    print(line)
         else:
             print(output, flush=True)
             flag = "--doc" if doctests else "--test " + Path(name).stem

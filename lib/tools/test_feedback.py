@@ -161,6 +161,11 @@ class Feedback(unittest.TestCase):
             self.root, doc, ["removed.py", "lib/tests/old.rs", "lib/tests/new.rs"]
         )
         self.assertEqual(rust, ["new"])
+        (tests / "recorded_claims.rs").touch()
+        inputs = ["lib/benchmark/recorded/cases.json", "lib/benchmark/recorded/v1.jar"]
+        self.assertEqual(test_costs.changed_selection(self.root, doc, inputs)[0], ["recorded_claims"])
+        self.assertEqual(test_costs.changed_selection(self.root, doc, inputs + ["lib/src/lib.rs"])[0], [])
+        (tests / "recorded_claims.rs").unlink()
         self.assertIn("test_live.py", python)
         (self.root / "lib/src").mkdir()
         (self.root / "lib/src/lib.rs").touch()

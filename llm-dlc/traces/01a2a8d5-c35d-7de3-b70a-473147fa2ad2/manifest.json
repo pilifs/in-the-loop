@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T21:23:42.211Z",
-  "ended": "2026-12-25T03:56:56.273Z",
-  "duration_seconds": 23594,
+  "ended": "2026-12-25T04:08:40.131Z",
+  "duration_seconds": 24298,
   "stats": {
     "turns": 9,
-    "api_calls": 415,
-    "tool_calls": 727,
+    "api_calls": 476,
+    "tool_calls": 841,
     "tool_errors": 3,
     "compactions": 1,
     "peak_context_tokens": 409697,
     "usage": {
-      "input_tokens": 679907,
-      "output_tokens": 163671,
-      "cache_read_input_tokens": 85343406,
+      "input_tokens": 751599,
+      "output_tokens": 189804,
+      "cache_read_input_tokens": 105303603,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 404,
-    "Bash": 319,
+    "exec": 465,
+    "Bash": 372,
     "send_message_to_user_async": 2,
     "sleep": 1,
     "wait": 1
@@ -54,24 +54,24 @@
     {
       "index": 1,
       "started": "2026-12-25T01:36:42.125Z",
-      "ended": "2026-12-25T03:56:56.273Z",
+      "ended": "2026-12-25T04:08:40.131Z",
       "turns": 3,
-      "api_calls": 242,
+      "api_calls": 303,
       "usage": {
-        "input_tokens": 278626,
-        "output_tokens": 77344,
-        "cache_read_input_tokens": 43253566,
+        "input_tokens": 350318,
+        "output_tokens": 103477,
+        "cache_read_input_tokens": 63213763,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 286152
+      "peak_context_tokens": 357315
     }
   ],
   "log": {
-    "sha256": "a0108deef31f3e0cf1d6c97bcc45a51a52b2ffe447a5b7df7bf2993541eb230f",
-    "bytes": 5546328,
-    "lines": 3346,
+    "sha256": "01d46b112f0b16f1185074f4d8ab248f4e775deddf9f89caf8fd82251c378142",
+    "bytes": 6229908,
+    "lines": 3828,
     "gzip_bytes": null,
-    "cutId": "b557288cc2b02751a9f0671df6d6991f8a3eb867eb5eea2ce9929307c43e925e",
+    "cutId": "8241038bfe155682ed857df2328bad36b792c80238fcad256bd363343dcb3a55",
     "generation": 1,
     "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2"
   },
@@ -180,6 +180,14 @@
       "summary": "Reuse javac outputs in quick checker tests (verification pending)",
       "body": "Cache silent successful fixture compilations and compiler version queries only on the integration test PATH. Bind entries to the compiler, ordered options, sources and class path. Fall back to javac for uncertain inputs and the independent-compilation control.\n\nJob 20261225-035602-compare-cached-and-direct-java-compilati-470c452f5a85 compares the same eight quick targets directly and with cold and warm caches. A local class file matched direct compilation byte for byte. All 1,349 selected tests and 168 saved replays passed, as did cost lint and guide links. The integrated line retains the 1,714 slower tests.",
       "log_sha256": "a0108deef31f3e0cf1d6c97bcc45a51a52b2ffe447a5b7df7bf2993541eb230f"
+    },
+    {
+      "change_id": "xyumvmlwqnmrvurwlxusltnznkwttwql",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Replay checker claims against JVM records (verification pending)",
+      "body": "Keep the class files and their answers together. The Rust target compares 188 benchmark claims with the recorded JVM expectations and checks 33 concrete calls with the interpreter and checker, including values, claims, loops, boolean arrays and example 382. The live tests remain selected. Only the exact pre-fix decoder can report the known boolean-array discrepancy.\n\nJob 20261225-040738-check-the-saved-native-claims-and-concre-22ccf2a5fd01 runs the two selected Rust targets from the frozen export. The Python part passed 1,332 quick tests and all 168 saved replays. Inventory lint and guide links passed. Source data was recorded on a JVM without invoking the checker.",
+      "log_sha256": "01d46b112f0b16f1185074f4d8ab248f4e775deddf9f89caf8fd82251c378142"
     }
   ],
   "logs": {
@@ -297,6 +305,15 @@
       "lines": 3346,
       "gzip_bytes": null,
       "cutId": "b557288cc2b02751a9f0671df6d6991f8a3eb867eb5eea2ce9929307c43e925e",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "01d46b112f0b16f1185074f4d8ab248f4e775deddf9f89caf8fd82251c378142": {
+      "url": null,
+      "bytes": 6229908,
+      "lines": 3828,
+      "gzip_bytes": null,
+      "cutId": "8241038bfe155682ed857df2328bad36b792c80238fcad256bd363343dcb3a55",
       "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
       "generation": 1
     }

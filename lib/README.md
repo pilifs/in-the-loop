@@ -1810,6 +1810,27 @@ python3 lib/tools/test_costs.py lint
 
 The [Rust API example](#library-use) needs no Java tools. The Java integration tests compile fixtures in [`tests/fixtures`](tests/fixtures) with `javac`; the regression tests also need `jbmc`, and the model-checking test needs TLC. A missing tool fails most tests that need it. The JBMC tests in [`tests/heap.rs`](tests/heap.rs) are the exception. Without JBMC they return at once and pass, so check that it was there before relying on them. To skip the other tests too, set `JVMCONTRACT_SKIP_MISSING_TOOLS=1`, and expect a passing run to prove less. The **conformance corpus** ([`tests/conformance.rs`](tests/conformance.rs), over [`Conformance.java`](tests/conformance/conformance/Conformance.java)) holds the tool to a real JVM rather than to itself, since the interpreter and the engines share models. Each case is a small method with claims about it: the gaps and their reproducers, identity and class initialization, exceptions, aliasing, `null` arrays, record constructors, dispatch, and arithmetic edge cases (`MIN_VALUE / -1`, negative remainders, shift counts out of range, narrowing). A [runner](tests/conformance/Runner.java) executes each case's calls on the JVM, each in a class loader of its own, and each claim's generated harness on them and on every witness an engine found. The test fails on: a call where the interpreter and the JVM disagree; a `Verified` under `--gaps strict` for a claim the JVM refutes, or one under `--gaps assume` that names no gap; a violation the JVM does not reproduce; and a native verdict other than the one recorded. JBMC, `--engine auto`, and `--engine auto --confirm` under strict and assume run the same corpus in an ignored test, `cargo test --release --test conformance -- --ignored`, which is a pipeline job; there a JBMC confirmation of a claim the JVM refutes fails the test, and so does a disagreement over one it does not. What `--confirm` does with each of JBMC's answers is tested inline, with a script standing in for JBMC. The conformance corpus is also the first group of the **benchmark corpus** ([`benchmark/`](benchmark/README.md), step 5a of the brief), with real regressions (a documented bug's broken and fixed versions) and held-out performance cases; `benchmark/run.py` runs each on both engines under each gap mode and keeps correctness, coverage, time and memory apart, with every expected answer and every witness checked on the JVM. Inside this repository they also derive the Box Office contracts and check that they are identical to the ones the Java tool committed, and that the generated TLA+ operator is identical to the one the Python generator wrote.
 
+### Replay the checker on recorded claims
+
+An edit under `lib/src` reaches [the Rust replay](tests/recorded_claims.rs) in the same Cargo build as the other
+checker tests. Changing just [its inputs](benchmark/recorded/cases.json) selects the replay binary.
+It checks the native engine against saved JVM-backed property and regression verdicts. It also compares
+concrete calls with the interpreter and checks assertions compiled from those calls' JVM results.
+One process reads the saved class files and the JDK image. It needs no Java compiler, JVM or JBMC process.
+The existing live tests still run, including the modes and diagnostics these records do not exercise.
+
+[The recorder](tools/record_checker_cases.py) freezes matching inputs together. It takes benchmark answers
+from `expected`. The old `nativeStrict` field identifies eight cases the checker could already leave unresolved.
+An opposite answer still fails. The replay reports the old boolean-array discrepancy separately for the
+affected decoder. A change to that decoder requires agreement with the JVM. The concrete cases include
+the values, claims and loops fixtures, two class paths through example 382's refined interface and a class
+test on a newly allocated boolean array.
+
+To reproduce the snapshot from the same historical trees, use JDK 25 and an output folder of your own.
+Run `python3 lib/tools/record_checker_cases.py --repo GIT_CHECKOUT --out DESTINATION` from the root.
+This is a recording step. Review the JVM results and class digests before updating the saved cases.
+The quick check never regenerates its expectations.
+
 ### Reuse Java compilation in the quick check
 
 Only the quick check of the Rust integration tests puts [a cache](tools/javac_cache.py) in front
