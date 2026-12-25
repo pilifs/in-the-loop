@@ -145,7 +145,8 @@ again, until it returns `ended`. With several runs at once, keep one such task f
   the request set `--verdict-wait`). `cycle` holds the agent's report, the commits the cycle made, what it left
   uncommitted, the queue, and the continue message the next cycle would take. Judge it against the outcome
   the run was given (the starting prompt and the brief), not against what the agent says of itself, and answer
-  with the command the question prints:
+  with the command the question prints. Its number belongs to this question alone, so a late answer is refused and
+  never reaches the next one:
   - `continue` while the report shows work toward the outcome that the agent can still do alone, and the
     continue message, as it reads, is the right thing to tell it next.
   - **Open domains** (`cycle.ending` is `open`). Judge the report against `cycle.direction` from the

@@ -2632,6 +2632,46 @@
       "log_sha256": "a29eb94a73c7f2209cc98dd1f96a8788a83aeee26ca74de1124136f52d2b3c8c"
     },
     {
+      "change_id": "sqtlqwmvvoktxttkroqvuyspkzpsmvlv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Make an answer name the run's question it is for",
+      "body": "`single_run.py answer` took whatever question of a run was open. If a question's time ran out while its watcher was thinking and the loop asked the next one, the next one got the answer. The runs' records show no such case, but a made-up run does.\n\n`wait` now prints the question's number in the command it suggests, such as 2.3: event 3 of the run's second start, because each start counts its events from 1 again. `answer --question 2.3` answers only that question. Once it has closed, the answer is refused and the message names the question that is open. Without a number `answer` refuses too and prints the whole command, so a watcher who still knows the old form loses one step and isn't locked out.\n\n`run show`, the summary and the hint of `stop` show the same number. `factory run answer` passes it on. The orchestrate-run page and the guide say what the number is for, and the results page of dlc-02 closes the case it had left open.\n\nChecked with the quick tests (187), 12 deliberate faults that all fail a test, and once the end-to-end test of a run that is stopped, started again and answered in its second start. The other slower tests that answer a run get the number through the helper they share and haven't run.\n\nThis changes the watcher's side of the run loop, so it should land in a pause between runs.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "c8e86d5e27d51dfbc49b6d75f1e6787f336d62929bb09287f21915d947b9c4a3"
+    },
+    {
+      "change_id": "vqqxzskylstnnstrtzzksuvnsvtmysol",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Show a run's question only with the number that belongs to it",
+      "body": "From sp-r's review of the commit before. A question's number is made of the run's count of starts and the question's own number in that start. They were read one after the other. If the run was started again exactly in between, `answer` without a number described the old question and printed a command for the new one, and whoever followed it answered a question they hadn't judged. `wait` could print a number that fit neither, which was then refused.\n\n`wait`, `answer`, `status` and the hint of `stop` now take both from one look. A start sets the old questions aside, then counts itself, then asks. So the two belong together if the count is the same before and after, and otherwise the look is repeated. This takes no lock.\n\nA refusal now also says the type, cycle and time of the open question and points to `wait`, so a watcher sees whether it is the one they judged.\n\nChecked with the quick tests and 18 deliberate faults that all fail a test. In a race of real processes with about 2,300 starts in 12 seconds, reading the two apart gave 320 pairs that didn't belong together. The new look gave none in 44,471.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "e93540d2de0308f0087d5767eaad7c750b9c09cf302c2fad84cada29d0c18831"
+    },
+    {
+      "change_id": "unsttywzkmuvuvmknsykvzltlvyuxuul",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Drop an assessment whose question has closed meanwhile",
+      "body": "From sp-r's review of this series. `wait` needs a few seconds to assess the cycle that a question is about. If the question closed in that time, `wait` still showed it and saved the assessment under its number. After a new start of the run that number can belong to a new question. The old assessment then replaced the new one, and the recorded answer named it as what the watcher had seen.\n\n`wait` now looks again under the command lock before it saves. If the question is no longer the open one, it drops the assessment and starts over. The assessment itself stays outside the lock, saving it takes a tenth of a millisecond.\n\nChecked with the quick tests and 20 deliberate faults for the whole series, which all fail a test. sp-r's script, which starts the run again during an assessment, now finds the new question's own assessment.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "6a049bea8866d143a0cc07c65377d7e406cfe7b1eef433387c92265250b943f6"
+    },
+    {
+      "change_id": "oxuwoklvtyknowpvqotozkkqmpznrqou",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Make two new tests ten times faster",
+      "body": "The tests that an answer names its question, and that a question and its number come from the same start, took up to 0.2 seconds on a busy machine. Above that limit the quick runs leave a test out. One built the command-line parser ten times, the other made eight temporary folders. They now share one of each and take about 0.01 seconds.\n\nAll 20 deliberate faults of this series still fail a test.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "dc19fe38b9de4521aa7ba24beb9976f313bda57b68cbb98a96739d30470d333e"
+    },
+    {
+      "change_id": "lkklzqnxkqomnopvpykvutyktwluonkx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Test that `wait` still shows a cycle's open question",
+      "body": "The quick tests showed that a late assessment is dropped, but none would have noticed if `wait` had stopped showing a cycle's question or saving its assessment. Only slower tests would, and they don't run with a change. The test now covers both ways.\n\nThe results page of dlc-02 gets the numbers of a race with real processes. On the code before this series 282 of 554 late answers reached another question, on the new code all 269 reached the one they named.\n\nAll 22 deliberate faults of this series fail a test.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "f51bf0603654284b9a9356be3e9211ca9fe3eddb95bf6a1f1f3e9bbdd8649cd9"
+    },
+    {
       "change_id": "pltwuszpkyxuvrkxqmvluzmsqkpqnwmm",
       "commit_id": null,
       "immutable": false,
@@ -3175,6 +3215,15 @@
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     },
+    "66e2846cb00569b61a8bedad2fa9a99ef3ece6e400e8b4aeecf9d6fdd99c513b": {
+      "bytes": 44837413,
+      "lines": 37408,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "66bd6674a1a123f4f292805b6abd7c18d316d12fdcbb9e18c9306db4b929e195",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
     "672fb1407abfb368fd11d3627ef0cacfe015ebf7478bac93136ba0f0b53a59a9": {
       "bytes": 2246018,
       "lines": 1204,
@@ -3211,6 +3260,15 @@
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     },
+    "6a049bea8866d143a0cc07c65377d7e406cfe7b1eef433387c92265250b943f6": {
+      "bytes": 44690290,
+      "lines": 37240,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "9f744abb26a2a6a1d6c677fe7806c7edb14f12fd9af638ccf265d88d4fb29471",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
     "6a9ea82f02170d05ad1d11bdf6b1ffbe5059acde5cb4c07f5761443460980c2d": {
       "bytes": 34400757,
       "lines": 25755,
@@ -3244,6 +3302,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "dd39bfff137558c0078f20af6045fc6248461456373b1bd0279ec3272c8a817a",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "749dc6a002fca2626965e605179537a47c4591745f8fc3dc9facb121204cf2fc": {
+      "bytes": 44816784,
+      "lines": 37386,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "b4b23974f5edd461f947724bf7a3214b7a6064c5038b132b2780acf8c86e646a",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     },
@@ -3769,6 +3836,15 @@
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     },
+    "c8e86d5e27d51dfbc49b6d75f1e6787f336d62929bb09287f21915d947b9c4a3": {
+      "bytes": 44480543,
+      "lines": 37033,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "fd57716d7f911cb2c4805a3033cac9d2f20d9a4487ceeba4bda5d9f2d612fde2",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
     "c9ad9a7df3c49efd78d9faba5a255ab703703a455fb8870d6971a6b6cea1cf91": {
       "bytes": 4304730,
       "lines": 2715,
@@ -3904,6 +3980,15 @@
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     },
+    "dc19fe38b9de4521aa7ba24beb9976f313bda57b68cbb98a96739d30470d333e": {
+      "bytes": 44725753,
+      "lines": 37280,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "d74ee3a235f47107354ee2efc2e6973e0617c1fc86c8c81072d7b91ce9bbf81d",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
     "dccbb3231a73820f87c11716b4b766dfa9b7ed3f5d7c078476e381f875a72e49": {
       "bytes": 20530000,
       "lines": 15432,
@@ -3964,6 +4049,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "c57b1d1c35554fb020021f9894883e2967bb01eee6c17fa288f8577943eba880",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "e93540d2de0308f0087d5767eaad7c750b9c09cf302c2fad84cada29d0c18831": {
+      "bytes": 44614939,
+      "lines": 37164,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "aefa422da7bc0a06d70997554f7b77595bfdfbc9bbb1923f25d56b94470bef7d",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     },
@@ -4039,6 +4133,15 @@
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     },
+    "f51bf0603654284b9a9356be3e9211ca9fe3eddb95bf6a1f1f3e9bbdd8649cd9": {
+      "bytes": 44787056,
+      "lines": 37347,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "34761d6122b05b3db79e7b7c04173b764a3c5d559f4a13ebb19d0064e37e27e7",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
     "f533f1b8bf0b1031014987e1407d2396cf568aba36db1a03f341e758b0dd690d": {
       "bytes": 35705958,
       "lines": 26914,
@@ -4099,24 +4202,6 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "5396a4c26423eb7a8b3b2eabb0740cc795619a6454d3fbe55cfffc035734c2a6",
-      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
-      "generation": 1
-    },
-    "749dc6a002fca2626965e605179537a47c4591745f8fc3dc9facb121204cf2fc": {
-      "url": null,
-      "bytes": 44816784,
-      "lines": 37386,
-      "gzip_bytes": null,
-      "cutId": "b4b23974f5edd461f947724bf7a3214b7a6064c5038b132b2780acf8c86e646a",
-      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
-      "generation": 1
-    },
-    "66e2846cb00569b61a8bedad2fa9a99ef3ece6e400e8b4aeecf9d6fdd99c513b": {
-      "url": null,
-      "bytes": 44837413,
-      "lines": 37408,
-      "gzip_bytes": null,
-      "cutId": "66bd6674a1a123f4f292805b6abd7c18d316d12fdcbb9e18c9306db4b929e195",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }

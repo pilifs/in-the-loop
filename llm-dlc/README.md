@@ -317,8 +317,8 @@ acknowledgment can repeat a report. A flush alone says nothing about who read it
   watcher's verdict, a compact. The session starts fresh or continues one (`--session`), and with
   `--compact-first` a continued session is compacted before the run's first text. Within a turn the session compacts itself at
   600k tokens, which can happen many times. Each time the watcher is asked whether the turn goes on, and silence lets it.
-- **After each cycle the watcher decides** (`single_run.py wait NAME`, then `answer NAME continue|stop --reason
-  ...`): it is given the agent's report, the cycle's commits, what was left uncommitted and the queue, and
+- **After each cycle the watcher decides** (`single_run.py wait NAME`, then the `answer` command it prints, which
+  names the question): it is given the agent's report, the cycle's commits, what was left uncommitted and the queue, and
   judges them against the outcome. A cycle with no commit does not stop the loop by rule: it is the watcher's to read (the outcome reached, a question, or stuck). The loop waits 45 minutes for
   the verdict (`--verdict-wait`). Without one a cycle that committed is followed by another, a cycle that did
   not ends the run before its compact, and three cycles in a row without one end it: nothing else measures such

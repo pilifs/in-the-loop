@@ -20,6 +20,7 @@ ASKED = {
     "queue hold b --reason why": (QUEUE, "hold b --reason why"),
     "queue resume": (QUEUE, "resume"),
     "run wait a": (RUNS, "wait a --timeout 3300"),
+    "run answer a stop --question 1.4 --reason done": (RUNS, "answer a stop --question 1.4 --reason done --confidence high"),
     "run answer a stop --reason done": (RUNS, "answer a stop --reason done --confidence high"),
     "job submit m.json --dry-run": (JOBS, "submit --manifest m.json --dry-run"),
     "job wait i j --timeout 9": (JOBS, "wait --collected i j --timeout 9"),
