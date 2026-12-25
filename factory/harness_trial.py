@@ -301,6 +301,7 @@ def managed(client, provider, archive, request):
             persist(gate, dict(mode=request["sandbox"], skills=request["skills"]))
 
         with worker(command, binding, env, skills=provider.skills) as session:
+            provider.denied = session.denied_skills if client == "opencode" else ()
             result = session.run(operation, request["prompt"], submitted=submitted, on_tool=started,
                                  authorize=authorize, timeout=request["timeout"])
         expected = ["compact"] if operation == "compact" else ["first", "result"]

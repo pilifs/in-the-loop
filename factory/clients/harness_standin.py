@@ -21,6 +21,18 @@ from cache_files import atomic_write
 from factory.clients.trial_transport import COMMAND, LAB, MODEL, TREE, isolated
 
 
+BUILT_INS = [dict(id=n, name=n.title(), path=f"skill://{n}/SKILL.md", content=f"Bundled {n} instructions.",
+                  description=f"Use the bundled {n} skill.") for n in ("opencode", "report", "browser")]
+
+
+def advertised(loaded, rules):
+    """Apply the fixture's last matching permission independently of the server registry."""
+    candidates = {**loaded, **{row["id"]: row for row in BUILT_INS}}
+    return {name: item for name, item in candidates.items()
+            if next((rule["effect"] for rule in reversed(rules)
+                     if rule["action"] in ("*", "skill") and rule["resource"] in ("*", name)), "ask") != "deny"}
+
+
 def loaded_skills():
     if sys.argv[1] == "serve":
         config = json.loads((Path(os.environ["OPENCODE_CONFIG_DIR"]) / "opencode.json").read_bytes())
@@ -36,7 +48,11 @@ def model(messages):
     name = "shell" if sys.argv[1] == "serve" else "bash"
     if os.environ.get("ITL_FIXTURE_MODE") == "inspect":
         intro = (TREE / "CLAUDE.md").read_text()
-        for skill, data in loaded_skills().items():
+        visible = loaded_skills()
+        if sys.argv[1] == "serve":
+            config = json.loads((Path(os.environ["OPENCODE_CONFIG_DIR"]) / "opencode.json").read_bytes())
+            visible = advertised(visible, config["permissions"])
+        for skill, data in visible.items():
             intro += "\n" + skill + ": " + data["description"]
         messages = [dict(role="system", content=intro), *messages]
     body = dict(model="local", messages=messages, tools=[dict(function=dict(name=name))], stream=True)
@@ -234,8 +250,7 @@ class Server(BaseHTTPRequestHandler):
         if self.path == "/api/skill":
             # The stock server activates its plugins in the background, and it brings skills of its own.
             loaded = {} if Server.cold else loaded_skills()
-            own = [] if Server.cold else [dict(id=n, name=n.title(), path=f"skill://{n}/SKILL.md", content="Own.",
-                                               description="Built in.") for n in ("opencode", "report")]
+            own = [] if Server.cold else BUILT_INS
             Server.cold = False
             data = own + [dict(id=name, name=name, path=item["path"], content=item["body"], description=item["description"])
                     for name, item in loaded.items()]

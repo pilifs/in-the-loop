@@ -423,8 +423,9 @@ def wait_for_skills(client, skills, deadline):
     while True:
         rows = client.http("skill")
         own = sum(map(offline_policy.built_in, rows))
-        if (own and len(rows) - own >= len(skills)) or time.monotonic() >= deadline:
+        if own and len(rows) - own >= len(skills):
             return offline_policy.verify_registered("opencode", skills, rows)
+        require(time.monotonic() < deadline, "incomplete OpenCode skill registry")
         time.sleep(.04)
 
 
@@ -451,7 +452,7 @@ def opencode_worker(command, binding, env, *, skills=None):
             time.sleep(.04)
         try:
             if skills is not None:
-                wait_for_skills(client, skills, deadline)
+                client.denied_skills = wait_for_skills(client, skills, deadline)
             yield client
         except BaseException:
             if binding.record.get("pending"):

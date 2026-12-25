@@ -53,10 +53,13 @@ link requires review. The launcher mounts each selected file separately.
 Pi receives explicit paths with discovery disabled. OpenCode receives a
 directory containing only these files. Before sending, the adapter checks
 the exact skill list and paths through Pi's `get_commands` or OpenCode's
-`/api/skill`. OpenCode also lists skills of its own, which come with the
-release. The permission rules deny them to the model. On each prompt the
-fixture also checks that the selected descriptions reach the model outside
-user text. These checks cover skill availability.
+`/api/skill`. OpenCode also lists its bundled skills. The adapter waits for
+the registry to load and keeps those entries separate. The fixture checks
+the system and developer messages and tool definitions on every model
+request, including the tool result and compaction. A bundled description,
+path or body, or an unselected name in the skill catalog or tool choices,
+stops the check. A user's own words cannot establish skill availability.
+On each prompt the fixture also requires the selected descriptions.
 The fixture never carries out a skill's instructions.
 
 | Requested sandbox | Effective workspace access |
@@ -107,13 +110,33 @@ only on the call that repaired the binding. An earlier interruption, a
 conflicting receipt or an older pending attempt without a receipt stays
 blocked. Neither the command nor a retry can repeat an uncertain delivery.
 
-### Earlier worker checks
+### Checks with the pinned releases
+
+Both clients completed a turn, a manual compaction and a second turn in one
+conversation. Each run used the read-only fixture with `brief` and
+`run-status` selected.
+
+| Client | ITL revision | Evidence |
+|---|---|---|
+| Pi 1.11.0 | `d1328ce63bea` | [All three steps passed](../../verification/experiments/harness-continuity/pi-worker-d1328ce63bea.json) |
+| OpenCode 2.6.7 | `d0cd4059846b` | [All three steps passed](../../verification/experiments/harness-continuity/opencode-worker-d0cd4059846b.json) |
+
+On `d1328ce63bea`, the [first OpenCode check](../../verification/experiments/harness-continuity/opencode-worker-d1328ce63bea.json)
+stopped at compaction. The compaction finished between message pages. An early page
+showed it running while a later one already showed the idle marker.
+The [message reader](opencode_messages.py) in `d0cd4059846b` rereads the
+pages until the ordered IDs agree. The [regression test](../../llm-dlc/tools/test_client_continuity.py)
+reproduces this timing independently of the release check.
+
+These runs predate the model-side check for denied skills. They did not
+exercise `workspace-write`, cancellation or `reconcile`. Pi did not rerun
+on the later OpenCode fix.
 
 During development both [OpenCode](../../verification/experiments/harness-continuity/opencode-worker.json)
 and [Pi](../../verification/experiments/harness-continuity/pi-worker.json)
 completed these three operations with the pinned releases on the full checkout's
-instructions. Those checks predate the current recovery, skill and permission
-policy. The releases still need to be tested on this policy.
+instructions. Those earlier checks predate the current recovery, skill and
+permission policy.
 The scripted [adapter tests](../../llm-dlc/tools/test_managed_worker.py)
 also check interrupted delivery, conflicting requests and changed instructions.
 

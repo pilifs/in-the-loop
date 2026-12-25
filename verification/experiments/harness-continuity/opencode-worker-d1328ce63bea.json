@@ -1,0 +1,53 @@
+{
+  "client": "opencode",
+  "revision": "d1328ce63bea",
+  "skills": [
+    "brief",
+    "run-status"
+  ],
+  "sandbox": "read-only",
+  "steps": [
+    {
+      "command": "run",
+      "exit": 0,
+      "seconds": 3.5,
+      "rows": [
+        "init",
+        "assistant",
+        "assistant",
+        "success"
+      ],
+      "outcome": "success",
+      "result": "Offline fixture verified CLAUDE.md (15edb891d654).",
+      "thread": "c8b3868e-578c-42d4-b1a6-e76e65b03263",
+      "stderr": ""
+    },
+    {
+      "command": "compact",
+      "exit": 1,
+      "seconds": 2.8,
+      "rows": [
+        "init",
+        "error_no_result"
+      ],
+      "outcome": "error_no_result",
+      "result": "incomplete OpenCode compaction (fixture calls 1, unexpected 0)",
+      "thread": "c8b3868e-578c-42d4-b1a6-e76e65b03263",
+      "stderr": ""
+    }
+  ],
+  "binding": {
+    "status": "pending",
+    "attempts": 2,
+    "operation": "compact",
+    "build": {
+      "kind": "stock",
+      "version": "2.6.7",
+      "archiveSha256": "528ca8f31e1260ac12e3a1898227637fec5254fd0286f0b56dbe740b8ba87217"
+    },
+    "queueEligible": false,
+    "policy": 2,
+    "sandbox": "read-only"
+  },
+  "sameThread": true
+}
