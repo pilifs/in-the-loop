@@ -413,8 +413,9 @@ def run(services: Services, argv: list[str]) -> int:
                 if args.consumer == "maintenance":
                     from factory.services import writer_service
                     service = writer_service.Service(writer, args.interval, auto=args.handover)
+                    # A single pass answers with one JSON document on stdout. What it logs must not stand before that.
                     result = service.run(services, sys.argv, once=args.once,
-                                         log=lambda message: _log_serve(sys.stdout, args.consumer, message))
+                                         log=lambda message: _log_serve(sys.stderr if args.once else sys.stdout, args.consumer, message))
                 while args.consumer != "maintenance":
                     if args.consumer == "poll" and writer.mode()["mode"] == "active":
                         writer_polls.due(writer, args.interval)

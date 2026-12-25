@@ -2,6 +2,8 @@
 
 from concurrent.futures import ThreadPoolExecutor
 import contextlib
+import io
+import json
 import shutil
 import os
 import sqlite3
@@ -112,10 +114,22 @@ class WhyNotRecorded(unittest.TestCase):
         with mock.patch.object(service, "code", side_effect=OSError):
             told, worker = [], service.Service(None, 15, clock=lambda: 7)
         failed = {"gap": "WriterError", "reason": "the ledger changed", "where": "a.b"}
-        for answer in (failed, failed, {"scan": "one"}, {"scan": "two", "queue": {"gap": "KeyError"}}, {"scan": "three"}):
+        slow = {"gap": "TimeoutError"}
+        for answer in (failed, failed, {"scan": "one"}, slow, {"scan": "two", "queue": slow}, {"scan": "three"}):
             worker.recorded(answer, told.append)
-        self.assertEqual(told, ["history not recorded: WriterError, the ledger changed, a.b", "history not recorded: KeyError"])
-        self.assertEqual((worker.report["itl"], worker.report["itlLastGap"]), ({"scan": "three"}, {"gap": "KeyError", "at": 7}))
+        self.assertEqual(told, ["history not recorded: WriterError, the ledger changed, a.b", "history not recorded: TimeoutError",
+                                "queue history not recorded: TimeoutError"])
+        self.assertEqual((worker.report["itl"], worker.report["itlLastGap"]),
+                         ({"scan": "three"}, {"part": "queue history", "gap": "TimeoutError", "at": 7}))
+
+    def test_a_single_pass_that_failed_to_record_still_answers_with_json_alone(self):
+        from factory.older.sync_commands import writer
+        service_ = mock.Mock(run=lambda services, argv, *, once, log: log("history not recorded: TimeoutError") or {"state": "complete"})
+        with (mock.patch.object(writer, "Authority"), mock.patch.object(service, "Service", return_value=service_),
+              contextlib.redirect_stdout(io.StringIO()) as out, contextlib.redirect_stderr(io.StringIO()) as err):
+            self.assertEqual(writer.run(mock.Mock(REPO=Path("/checkout")), ["serve", "maintenance", "--once"]), 0)
+        self.assertEqual(json.loads(out.getvalue()), {"state": "complete"})
+        self.assertIn("history not recorded: TimeoutError", err.getvalue())
 
 
 @cost("tool")

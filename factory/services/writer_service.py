@@ -253,15 +253,16 @@ class Service:
             return shown(exc)
 
     def recorded(self, answer, log):
-        """The next recording, half a minute later, replaces this answer. The last failure stays beside it with its time,
-        and one line of the log keeps it for good. A failure that goes on is told once."""
-        failed, before = (next((part for part in (said, said.get("queue") or {}) if "gap" in part), None)
-                          for said in (answer, self.report.get("itl") or {}))
+        """The next recording, half a minute later, replaces this answer. The last failure stays beside it with its time
+        and with the part that failed, and one line of the log keeps it for good. A failure that goes on is told once."""
+        failed, before = (next(({"part": name, **part} for name, part in (("history", said), ("queue history", said.get("queue") or {}))
+                                if "gap" in part), None) for said in (answer, self.report.get("itl") or {}))
         self.report["itl"] = answer
         if failed:
             self.report["itlLastGap"] = {**failed, "at": self.clock()}
             if failed != before:
-                log("history not recorded: " + ", ".join(failed.values()))
+                part, *why = failed.values()
+                log(f"{part} not recorded: {', '.join(why)}")
 
     def run(self, services, argv, *, once, log):
         from factory.briefs import queue_state

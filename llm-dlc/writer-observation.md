@@ -36,8 +36,9 @@ follower per destination. Leave the variable unset for ordinary operation.
 A failed sample leaves `gap` (the type of the error), `where` (the functions it came
 through) and `reason`. The reason is as much of the message as the code itself spells
 out, so it never holds a path, a value or another program's words. The next sample
-replaces it half a minute later. `itlLastGap` keeps the last failure with its time,
-and the service's log has a line for it.
+replaces it half a minute later. `itlLastGap` keeps the last failure with its time and
+the `part` that failed, `history` or `queue history`. The service's log has a line for
+it, on stderr with `--once`.
 
 | `gap` | `reason` | What it means |
 |---|---|---|
