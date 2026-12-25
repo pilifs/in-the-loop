@@ -40,6 +40,10 @@ def draft(desk, actor, file):
         raise Refused("drafting requires an active actions assignment")
     ref = desk.d.draft(file, name, actor)
     n = len(desk.d.proposal(ref)["recipients"])
+    if desk.d.programs:
+        from ..services.dispatch_approval import line
+        command = line(desk.d, ref)
+        return Answer([f"Draft {ref} · {n} recipients", command], dict(draft=ref, count=n, approval=command))
     return Answer([f"Draft {ref} · {n} proposed"], dict(draft=ref, count=n))
 
 

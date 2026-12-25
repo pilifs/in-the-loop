@@ -164,7 +164,7 @@ class Dispatch:
         require(type(expires) is int and now < expires, "approval expired")
         require(expires <= now + MAX_AGE, "expiry exceeds 24 hours")
 
-    def release(self, payload, signature):
+    def release(self, payload, signature, *, fresh=False):
         """One decision per occurrence, even for different edits and concurrent confirmations."""
         manifest = self.verifier.verify(payload, signature)
         ref = identity(manifest["draft"])
@@ -188,12 +188,14 @@ class Dispatch:
                                       command, actor=actor, inputs=[batch], expect=0),
                             itl.answer(delivery, "pending", states=["recorded"])])
         if self.work.value(slot(ref)) == (batch, 2):
+            require(not fresh, "already approved, reuse the line for status")
             previous = pairing.event(self.work, batch, "DispatchApproval")
             require(previous["data"]["manifest"] == pin, "approval mismatch")
             return batch
         snapshot = self.check_source(doc, manifest["recipients"])
         self.expiry(manifest["expires"])
-        self.work.apply(*guards(snapshot), *changes, id=key(["release", ref, pin]))
+        result = self.work.apply(*guards(snapshot), *changes, id=key(["release", ref, pin]))
+        require(not fresh or not result["repeated"], "already approved, reuse the line for status")
         return batch
 
     def close(self, ref, *, withdraw_by=None):

@@ -65,6 +65,17 @@ def ssh_sign(payload, key_file, verifier):
     return signed.stdout
 
 
+def protected_sign(payload, key_file, verifier):
+    """Require a password prompt. Only OpenSSH accesses the private key."""
+    terminal()
+    # A passwordless key would make pasting the line itself an approval.
+    result = subprocess.run([KEYGEN, "-y", "-P", "", "-f", str(key_file)],
+                            stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                            env={"LC_ALL": "C"}, timeout=5)
+    require(result.returncode != 0, "use a dedicated password-protected key")
+    return ssh_sign(payload, key_file, verifier)
+
+
 @dataclass(frozen=True)
 class Verifier:
     public: str

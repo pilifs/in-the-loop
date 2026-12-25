@@ -331,6 +331,79 @@ class Batch(unittest.TestCase):
         self.assertEqual(d.work.value(slot(second)), (batch, 2))
         self.assertEqual(d.work.value(slot(third)), ("open", 1))
 
+    @cost("tool")
+    def test_one_paste_signs_the_displayed_selection_and_a_repeat_only_shows_status(self):
+        from factory.services import dispatch_approval as approval
+        from factory.services.dispatch_clients import Programs
+        from factory.services.dispatch_delivery import Deliveries
+        from unittest.mock import patch
+        lab = self.lab(2)
+        d = lab.dispatch
+        d.programs = Programs(d.scope, d.verifier, frozenset(
+            (name, a["client"], a["id"]) for name, a in lab.actors.items()))
+        d.clock = lambda: 60
+        packet = dict(rules.packet(lab.packet.read_bytes()), expires="1970-01-01T01:00:00Z")
+        lab.packet.write_bytes(rules.canonical(packet))
+        ref = lab.draft()
+        desk = Deliveries(d)
+        shown = []
+
+        def sign(service, payload):
+            self.assertEqual(payload, rules.canonical(d.review(ref, 3600)))
+            self.assertIn("01:00:00+00:00", shown[0])
+            for text in [*packet["seats"], packet["message"], packet["everybody"], packet["sections"][0]["text"]]:
+                self.assertIn(text, shown[0])
+            return lab.sign(payload)
+
+        with patch.object(approval, "foreground"), patch.object(approval, "offer", return_value=[]) as send, \
+                patch.object(approval, "display", side_effect=shown.append), \
+                patch.object(approval, "sign", side_effect=sign) as signer:
+            approval.approve(desk, ref)
+            approval.approve(desk, ref)
+            self.assertIn("Already approved", shown[-1])
+            signer.assert_called_once()
+            send.assert_called_once()
+            new = lab.draft()
+            with patch.object(approval, "display", side_effect=lambda text: lab.packet.write_bytes(b"{}")):
+                with self.assertRaisesRegex(Problem, "changed"):
+                    approval.approve(desk, new)
+            signer.assert_called_once()
+            send.assert_called_once()
+
+    @cost("tool")
+    def test_stale_or_interrupted_approval_never_calls_clients(self):
+        from factory.services import dispatch_approval as approval
+        from factory.services.dispatch_clients import Programs
+        from factory.services.dispatch_delivery import Deliveries
+        from engine.python import itl_work as itl
+        from unittest.mock import patch
+        lab = self.lab(1)
+        d = lab.dispatch
+        d.programs = Programs(d.scope, d.verifier, frozenset(
+            (name, a["client"], a["id"]) for name, a in lab.actors.items()))
+        d.clock = lambda: 60
+        packet = dict(rules.packet(lab.packet.read_bytes()), expires="1970-01-01T01:00:00Z")
+        lab.packet.write_bytes(rules.canonical(packet))
+        desk = Deliveries(d)
+        old, ref = lab.draft(), lab.draft()
+        with patch.object(approval, "foreground"), patch.object(approval, "offer") as send, \
+                patch.object(approval, "display"), patch.object(approval, "sign", side_effect=KeyboardInterrupt) as sign:
+            with self.assertRaisesRegex(Problem, "replaced"):
+                approval.approve(desk, old)
+            d.clock = lambda: 3600
+            with self.assertRaisesRegex(Problem, "expired"):
+                approval.approve(desk, ref)
+            d.clock = lambda: 60
+            sign.assert_not_called()
+            with self.assertRaises(KeyboardInterrupt):
+                approval.approve(desk, ref)
+            d.work.apply(itl.put("pairs/owner/Birch-W", "replacement", 1))
+            with self.assertRaisesRegex(Problem, "changed"):
+                approval.approve(desk, ref)
+            sign.assert_called_once()
+            send.assert_not_called()
+            self.assertFalse(list(d.work.events(kind="DispatchDelivery")))
+
     def approved(self, n=3):
         from factory.services.dispatch_delivery import Deliveries
         lab = self.lab(n)

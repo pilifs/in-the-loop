@@ -9,6 +9,7 @@ MODULES = (
     "factory/base/problem", "factory/base/refs", "factory/rules/pair_dispatch", "factory/commands/dispatch",
     "factory/services/dispatch_delivery", "factory/services/dispatch_files", "factory/services/dispatch_lab",
     "factory/services/dispatch_routes", "factory/services/dispatch_signing", "factory/services/dispatch_terminal",
+    "factory/services/dispatch_approval",
     "factory/services/pair_dispatch", "factory/services/dispatch_clients", "factory/services/dispatch_installation",
 )
 PACKAGES = ("engine", "engine/python", "factory/base", "factory/commands", "factory/rules", "factory/services")
