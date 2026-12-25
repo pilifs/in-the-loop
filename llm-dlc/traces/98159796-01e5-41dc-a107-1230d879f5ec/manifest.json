@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2026-12-25T22:59:55.959Z",
-  "duration_seconds": 354013,
+  "ended": "2026-12-25T23:02:10.998Z",
+  "duration_seconds": 354148,
   "stats": {
     "turns": 123,
-    "api_calls": 3278,
-    "tool_calls": 5166,
+    "api_calls": 3280,
+    "tool_calls": 5169,
     "tool_errors": 70,
     "compactions": 45,
     "peak_context_tokens": 566885,
     "usage": {
-      "input_tokens": 6772,
-      "output_tokens": 7475518,
-      "cache_read_input_tokens": 1113660815,
-      "cache_creation_input_tokens": 22871998
+      "input_tokens": 6776,
+      "output_tokens": 7478494,
+      "cache_read_input_tokens": 1114168125,
+      "cache_creation_input_tokens": 22876137
     }
   },
   "tools": {
-    "Bash": 5010,
+    "Bash": 5013,
     "Write": 39,
     "Read": 31,
     "ToolSearch": 23,
@@ -714,24 +714,24 @@
     {
       "index": 45,
       "started": "2026-12-25T22:46:24.140Z",
-      "ended": "2026-12-25T22:59:55.959Z",
+      "ended": "2026-12-25T23:02:10.998Z",
       "turns": 1,
-      "api_calls": 33,
+      "api_calls": 35,
       "usage": {
-        "input_tokens": 68,
-        "output_tokens": 60645,
-        "cache_read_input_tokens": 6434131,
-        "cache_creation_input_tokens": 231040
+        "input_tokens": 72,
+        "output_tokens": 63621,
+        "cache_read_input_tokens": 6941441,
+        "cache_creation_input_tokens": 235179
       },
-      "peak_context_tokens": 252591
+      "peak_context_tokens": 256730
     }
   ],
   "log": {
-    "sha256": "f7721166f832eebd97f8ee88410f8670f119eccc128a0954e8981599ef490223",
-    "bytes": 47820123,
-    "lines": 39932,
+    "sha256": "6d55e48670c5c1ab92bb3f1b109b52aa7114453b03ba087062e4bef345a7ea45",
+    "bytes": 47835588,
+    "lines": 39948,
     "gzip_bytes": null,
-    "cutId": "f475836209dccfe97216645afa586a0bfe1d4b04b6056fd9cae633f4100b8c8b",
+    "cutId": "184289f91fed882e0b129fe930fb913b96c1281d07b2965752d72a6bf41bb71e",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -2970,6 +2970,14 @@
       "summary": "Open only its own files to confirm an automatic draft",
       "body": "Before a watcher's confirmation of an automatic draft goes through, the queue checks that the draft has stopped changing. For that it read the text, the note and the attachments of every draft in both folders and then picked the one row. Beside 100 other drafts with a note each, one confirmation opened 203 files, and 200 of them were not its own. Confirming many drafts one after the other multiplied that.\n\nThe scan can now be limited to one draft. The confirmation opens that draft's files alone, whatever lies beside them. The rules are the same code: a fresh edit of the text, the note or an attachment still makes the draft wait. The list of drafts, the search for conflicts and the notices read all of them, as before.\n\nEach of 7 deliberate faults fails a quick test. The three known messages about guard marks (183a7ec712e0) were passed over again. Tests that take over 0.2 seconds haven't run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "f7721166f832eebd97f8ee88410f8670f119eccc128a0954e8981599ef490223"
+    },
+    {
+      "change_id": "zxmrqkuknymlxtxkosmltuyvtoplurqk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Find a lost login whatever separators its message holds",
+      "body": "After each turn the loop asks whether the client ended it because its login had run out. The reader split the client's stream at every character that counts as a line separator somewhere, such as U+2028. Claude Code writes those as they are, so an event that held one fell apart and was skipped.\n\nThat failed both ways. A message about an expired login was missed, and the loop asked the watcher, whose login is the same, instead of saying that a person must sign in. And if the agent went on after such a message with a text that held a separator, its text was missed and the login counted as expired. Only a line break ends an event now, as in the other readers of a client's stream.\n\nShown on the real loop with a stand-in client, before and after. Both deliberate faults fail a quick test. The three known messages about guard marks (183a7ec712e0) were passed over again. Tests that take over 0.2 seconds haven't run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "6d55e48670c5c1ab92bb3f1b109b52aa7114453b03ba087062e4bef345a7ea45"
     }
   ],
   "logs": {
@@ -4671,6 +4679,15 @@
       "lines": 39932,
       "gzip_bytes": null,
       "cutId": "f475836209dccfe97216645afa586a0bfe1d4b04b6056fd9cae633f4100b8c8b",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "6d55e48670c5c1ab92bb3f1b109b52aa7114453b03ba087062e4bef345a7ea45": {
+      "url": null,
+      "bytes": 47835588,
+      "lines": 39948,
+      "gzip_bytes": null,
+      "cutId": "184289f91fed882e0b129fe930fb913b96c1281d07b2965752d72a6bf41bb71e",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }

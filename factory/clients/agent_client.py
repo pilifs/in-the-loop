@@ -430,7 +430,7 @@ def turn_sign_in(path: Path | str) -> str | None:
     client that the model spoke after, since the client got over whatever it reported and the turn went on."""
     last, own = None, []
     try:
-        lines = Path(path).read_text(encoding="utf-8", errors="replace").splitlines()
+        lines = Path(path).read_text(encoding="utf-8", errors="replace").split("\n")  # a text may hold U+2028, which ends no event
     except OSError:
         return None
     for line in lines:

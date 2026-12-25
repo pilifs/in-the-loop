@@ -38,7 +38,7 @@ EXPIRED = ("Failed to authenticate: this login reached its time limit and cannot
 def stream(*events: dict) -> Path:
     folder = Path(tempfile.mkdtemp(dir=os.environ.get("TMPDIR") or None))
     path = folder / "turn.jsonl"
-    path.write_text("".join(json.dumps(e) + "\n" for e in events))
+    path.write_text("".join(json.dumps(e, ensure_ascii=False) + "\n" for e in events), encoding="utf-8")  # as Claude Code writes it
     return path
 
 
@@ -81,6 +81,16 @@ class TheWordsOfAClient(unittest.TestCase):
         for words in ("authentication_error: invalid x-api-key", "Your access token could not be refreshed", "token_expired",
                       "the refresh token was already used", "HTTP status 401"):
             self.assertEqual(bool(agent_client.sign_in_words(words)), words != "Your access token could not be refreshed", words)
+
+    def test_a_rare_line_separator_ends_no_event(self):
+        for mark in "\u2028\u2029\x85":
+            with self.subTest(ascii(mark)):
+                expired, went_on = f"Failed to authenticate.{mark}Please run /login", f"Carrying on.{mark}The work is done."
+                for events, said in (([result("success", expired, is_error=True)], "Failed to authenticate."),
+                                     ([says(expired, model="<synthetic>")], "Failed to authenticate."),
+                                     ([says(EXPIRED, model="<synthetic>"), says(went_on)], None),
+                                     ([says(EXPIRED, model="<synthetic>"), result("success", went_on)], None)):
+                    self.assertEqual(agent_client.turn_sign_in(stream(*events)), said)
 
     @cost("tool")
     def test_the_command_the_loops_ask_with_answers_by_its_exit_status(self):
