@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2026-12-25T23:04:53.273Z",
-  "duration_seconds": 354310,
+  "ended": "2026-12-25T23:06:20.759Z",
+  "duration_seconds": 354397,
   "stats": {
     "turns": 123,
-    "api_calls": 3288,
-    "tool_calls": 5178,
+    "api_calls": 3291,
+    "tool_calls": 5184,
     "tool_errors": 70,
     "compactions": 45,
     "peak_context_tokens": 566885,
     "usage": {
-      "input_tokens": 6792,
-      "output_tokens": 7488183,
-      "cache_read_input_tokens": 1116283733,
-      "cache_creation_input_tokens": 22891687
+      "input_tokens": 6798,
+      "output_tokens": 7494946,
+      "cache_read_input_tokens": 1117109608,
+      "cache_creation_input_tokens": 22901246
     }
   },
   "tools": {
-    "Bash": 5022,
+    "Bash": 5028,
     "Write": 39,
     "Read": 31,
     "ToolSearch": 23,
@@ -714,24 +714,24 @@
     {
       "index": 45,
       "started": "2026-12-25T22:46:24.140Z",
-      "ended": "2026-12-25T23:04:53.273Z",
+      "ended": "2026-12-25T23:06:20.759Z",
       "turns": 1,
-      "api_calls": 43,
+      "api_calls": 46,
       "usage": {
-        "input_tokens": 88,
-        "output_tokens": 73310,
-        "cache_read_input_tokens": 9057049,
-        "cache_creation_input_tokens": 250729
+        "input_tokens": 94,
+        "output_tokens": 80073,
+        "cache_read_input_tokens": 9882924,
+        "cache_creation_input_tokens": 260288
       },
-      "peak_context_tokens": 272280
+      "peak_context_tokens": 281839
     }
   ],
   "log": {
-    "sha256": "546c4845e6894bfc975e7d846671ffc324679af222420927180c4e96a163af0e",
-    "bytes": 47895801,
-    "lines": 40021,
+    "sha256": "d6c5e45cc46805062e2c176865ba5eb2f33574473fe57d80bae29c78bd33280d",
+    "bytes": 47924872,
+    "lines": 40061,
     "gzip_bytes": null,
-    "cutId": "0efc60a28eeefa6cf77d224d33a0b3dd13a709223b4d0e4d66898058401ae8bb",
+    "cutId": "a01e2f1e1391f7411c2ad094bdbf2426738ef0b6efd0d8a42c805bea1a19d5d1",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -3010,6 +3010,14 @@
       "summary": "Leave no files behind after the sign-in tests",
       "body": "The helper that writes a made-up turn for these tests made a new folder on every call, and nothing removed it. The test this round added had made that worse, with twelve more folders per run. The turn now lies in a folder of the test and goes away with it. That also covers the two older tests in the class.\n\nFound by sp-r in review. After both quick tests of the class nothing is left, and both deliberate faults in the sign-in check still fail. Tests that take over 0.2 seconds haven't run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "546c4845e6894bfc975e7d846671ffc324679af222420927180c4e96a163af0e"
+    },
+    {
+      "change_id": "uyxzrlqowxslyotmlmtnxzyzvmzmoxqy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep the intake page's figures true on a busy machine",
+      "body": "The times on the results page vary with the load, and so does the number of tests that take over 0.2 seconds. The page now gives both roughly. Nothing else changes.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "d6c5e45cc46805062e2c176865ba5eb2f33574473fe57d80bae29c78bd33280d"
     }
   ],
   "logs": {
@@ -4747,6 +4755,15 @@
       "lines": 40021,
       "gzip_bytes": null,
       "cutId": "0efc60a28eeefa6cf77d224d33a0b3dd13a709223b4d0e4d66898058401ae8bb",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "d6c5e45cc46805062e2c176865ba5eb2f33574473fe57d80bae29c78bd33280d": {
+      "url": null,
+      "bytes": 47924872,
+      "lines": 40061,
+      "gzip_bytes": null,
+      "cutId": "a01e2f1e1391f7411c2ad094bdbf2426738ef0b6efd0d8a42c805bea1a19d5d1",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }

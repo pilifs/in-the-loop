@@ -4,7 +4,7 @@ Three small tasks. All three problems still existed on 25 December 2026 at `df96
 
 | Task | Case | Before | Now |
 | --- | --- | --- | --- |
-| 37 | The setups of the intake tests, without the tests themselves | 31 setups made 93 searches of the template folder, 248 reads and 31 parsers, in 229 ms | 33 setups make one listing, 8 reads and one parser, in 48 ms |
+| 37 | The setups of the intake tests, without the tests themselves | 31 setups made 93 searches of the template folder, 248 reads and 31 parsers, in about 230 ms | 33 setups make one listing, 8 reads and one parser, in about 50 ms |
 | 26 | One automatic draft is confirmed beside 100 others with a note and an attachment | 203 files opened, 200 of them not its own | its own text, three times |
 | 26 | The same beside 400 others | 803 files opened | its own text, three times |
 | Sign-in | After a commit the client says that its login has run out, and the message holds a U+2028 | the loop asks the watcher, whose login is the same | it stops and says that a person must sign in |
@@ -32,7 +32,7 @@ python3 lib/tools/test_costs.py run --changed --from 56c7d3c4931593c47703b64ddb4
   were checked with exactly those messages passed over. The line has the marks since `56c7d3c49315` and is merged here, so the
   command above runs unchanged.
 
-Not tested: tests that take over 0.2 seconds. 28 of them use the changed test setup.
+Not tested: tests that take over 0.2 seconds. Most of the intake's own tests are among them, and they use the changed setup.
 
 ## Stopping point
 
