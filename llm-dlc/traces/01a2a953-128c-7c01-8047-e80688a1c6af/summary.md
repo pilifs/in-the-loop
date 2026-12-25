@@ -284,6 +284,54 @@ change `nwnuxxqrpplw` · [log `057038e24748`](https://terminalvalue.net/raw-trac
 
 Outputs applied for 0 of the 1 job(s); 1 declared or produced none. 20261225-172220-measure-two-loops-writing-one-array-on-t-2bfdf844e2a8: failed: 1 failed step(s) in 2.2s, peak 71.3 MiB (estimated 1m00s, 2.0 GiB); not fulfilled: required output verification/experiments/proof-03-stateful-io/review/second-loop-before.json is not there (missing) Collected by the shared verification keeper.
 
+### Import OpenCode and Pi JSON streams through the ITL event store
+
+change `mzorrlrzlmzr` · [log `6fd2f8802d1c`](https://terminalvalue.net/raw-traces/01a2a953-128c-7c01-8047-e80688a1c6af/6fd2f8802d1cb652df764715da18e41a4aeac3cfee2d283e5a688ec33c9194f7.jsonl.gz)
+
+Use the same immutable invocation slot for declared recordings and observed stdout. Keep native IDs, text, tool inputs and outputs out of the journal. Match Pi results within a model turn, count authoritative usage only and display distinct prompt settlements. Preserve finish-only OpenCode tools and unknown outcomes.
+
+The two Rust parser tests and a targeted CLI test covered retries, invalid input, parallel calls, repeated imports, offline snapshots and private fields. Changed Python run 1e8003d42daa4f2b9b60685908441e01 passed 50 tests and 192 replays. Lint and guide links passed. No full Rust targets, slow suites, real programs or installs.
+
+### Import verified offline checkpoints as ITL turns
+
+change `xvkluyqrswnk` · [log `aa58d0547697`](https://terminalvalue.net/raw-traces/01a2a953-128c-7c01-8047-e80688a1c6af/aa58d054769762bb90775158efa5b2a0698b2ec7b671933428ad7a82f2564736.jsonl.gz)
+
+Add an explicit metadata stream for saved worker records. Verify each attempt boundary, omit overlapping snapshots and import all turns and tool pairs through the same bounded invocation slot as native streams. Keep ordinary JSON mode distinct from RPC and worker histories.
+
+The saved runs reproduced 14000 and 700 tokens for OpenCode, 16000 and 800 for Pi and 8000 and 400 for the last verified interrupted Pi prefix. Fresh CLI processes matched prior imports and offline snapshots. Three Rust parser tests and 1757 changed Python tests with 192 replays passed in run bf170905ec234345a97ba4dc0695a210 and separate targeted Cargo checks. No full Rust targets, real clients, installation or slow suite.
+
+### Count Pi compaction before a resumed prompt
+
+change `ylmuzzuroslm` · [log `84bc08c77b84`](https://terminalvalue.net/raw-traces/01a2a953-128c-7c01-8047-e80688a1c6af/84bc08c77b84257305a4bf7c3c4ea3df890914b742676bf1ccd0b7038c61fbd1.jsonl.gz)
+
+Use the review finding about usage outside an active Pi turn. Associate preparation with the next request so settled totals stay fixed. Keep and document the existing per-line bound on repeated messages.
+
+Four Rust parser tests, 28 changed Python tests, 192 replays, lint and guide checks passed. Python run d210cf37c3d04f1c9cb59c92bb11264f. No whole Rust suites or real client runs.
+
+### Keep sequential commands and failed results in one offline turn
+
+change `zltmzknxytsv` · [log `6d3499c36d30`](https://terminalvalue.net/raw-traces/01a2a953-128c-7c01-8047-e80688a1c6af/6d3499c36d308364ffc2b582940bdb62a31f9882b1d75bbea82968b0e017995e.jsonl.gz)
+
+Authorize the same fixed inspection separately for each verified OpenCode or Pi call. Keep a running prefix per call, preserve each result, and reject an unmatched or reused call. Allow an explicit ok,fail inspection sequence in the offline fixture. The original one-job continuity check remains strict.
+
+Both scripted clients completed two commands, resumed and recorded a failed second command through six checkpoints. Quick run 7e4f866ceab2436d87074ec0cc74aca6 passed 1729 tests and 192 replays. The new tests checked independent restore, redaction and cumulative usage. Lint and guide checks passed. No real clients, slow suites or installs.
+
+### Describe the decision on ordinary terminal recording
+
+change `pqlzvnmmyyvr` · [log `44466dc7bc6d`](https://terminalvalue.net/raw-traces/01a2a953-128c-7c01-8047-e80688a1c6af/44466dc7bc6ded3b7eacaf9caf0212302df8a005b5ead51e8f3dc438ca184fe6.jsonl.gz)
+
+Describe consent, per-profile settings, worktree isolation and opt-out for a future OpenCode plugin and Pi extension. Keep installation, configuration changes and implementation outside the offline work.
+
+All 192 guides passed the link check. Run 664b3fea6a87404ba0d456bcfbba1ca1 passed 28 quick tests and 192 replays. No client was started or installed.
+
+### Merge worker turn deduplication with sequential command capture
+
+change `qxvlsqtrpmyu` · [log `9d4aed369a54`](https://terminalvalue.net/raw-traces/01a2a953-128c-7c01-8047-e80688a1c6af/9d4aed369a54eaad82231ac481b9db3de178e20b0d3503f551485e74dea7b048.jsonl.gz)
+
+Integrate the reviewed checkpoint import and its one-turn export. Refuse overlapping imports in another invocation. Keep the common stream limits and count preparation toward the next prompt. Preserve successful OpenCode exit codes on new recordings without changing old prefixes. Clarify recorder permissions and emergency opt-out in the decision note.
+
+Compared the resolved files with the tested patch. Four Rust parser checks passed. Verified repeated imports, refusal of overlapping exports and offline reads of all three saved runs. Merge run e22aad1e983c489db7d41644f7cd4dad passed 1705 Python tests and 192 replays. Test lint and guide checks passed. No real clients, full Rust targets, slow suite or installation.
+
 ### Job results · 1 passed
 
 change `lsytmzyxnqzm` · [log `e3928318e28f`](https://terminalvalue.net/raw-traces/01a2a953-128c-7c01-8047-e80688a1c6af/e3928318e28f383c919ef2e37b207b7dd60998b7cca0b804e25d9d99a4d30ebb.jsonl.gz)

@@ -1834,6 +1834,70 @@ change `luomkumokoxn` · [log `a29eb94a73c7`](https://terminalvalue.net/raw-trac
 
 Outputs applied for 1 of the 1 job(s). 20261225-173210-read-the-second-loop-comparison-as-text-b471af42f4f4: passed: 1 passed step(s) in 1.4s, peak 93.1 MiB (estimated 1m00s, 2.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.
 
+### Make an answer name the run's question it is for
+
+change `sqtlqwmvvokt` · [log `c8e86d5e27d5`](https://terminalvalue.net/raw-traces/98159796-01e5-41dc-a107-1230d879f5ec/c8e86d5e27d51dfbc49b6d75f1e6787f336d62929bb09287f21915d947b9c4a3.jsonl.gz)
+
+`single_run.py answer` took whatever question of a run was open. If a question's time ran out while its watcher was thinking and the loop asked the next one, the next one got the answer. The runs' records show no such case, but a made-up run does.
+
+`wait` now prints the question's number in the command it suggests, such as 2.3: event 3 of the run's second start, because each start counts its events from 1 again. `answer --question 2.3` answers only that question. Once it has closed, the answer is refused and the message names the question that is open. Without a number `answer` refuses too and prints the whole command, so a watcher who still knows the old form loses one step and isn't locked out.
+
+`run show`, the summary and the hint of `stop` show the same number. `factory run answer` passes it on. The orchestrate-run page and the guide say what the number is for, and the results page of dlc-02 closes the case it had left open.
+
+Checked with the quick tests (187), 12 deliberate faults that all fail a test, and once the end-to-end test of a run that is stopped, started again and answered in its second start. The other slower tests that answer a run get the number through the helper they share and haven't run.
+
+This changes the watcher's side of the run loop, so it should land in a pause between runs.
+
+Co-Authored-By: Claude Opus 5.6 &lt;noreply@anthropic.com>
+
+### Show a run's question only with the number that belongs to it
+
+change `vqqxzskylstn` · [log `e93540d2de03`](https://terminalvalue.net/raw-traces/98159796-01e5-41dc-a107-1230d879f5ec/e93540d2de0308f0087d5767eaad7c750b9c09cf302c2fad84cada29d0c18831.jsonl.gz)
+
+From sp-r's review of the commit before. A question's number is made of the run's count of starts and the question's own number in that start. They were read one after the other. If the run was started again exactly in between, `answer` without a number described the old question and printed a command for the new one, and whoever followed it answered a question they hadn't judged. `wait` could print a number that fit neither, which was then refused.
+
+`wait`, `answer`, `status` and the hint of `stop` now take both from one look. A start sets the old questions aside, then counts itself, then asks. So the two belong together if the count is the same before and after, and otherwise the look is repeated. This takes no lock.
+
+A refusal now also says the type, cycle and time of the open question and points to `wait`, so a watcher sees whether it is the one they judged.
+
+Checked with the quick tests and 18 deliberate faults that all fail a test. In a race of real processes with about 2,300 starts in 12 seconds, reading the two apart gave 320 pairs that didn't belong together. The new look gave none in 44,471.
+
+Co-Authored-By: Claude Opus 5.6 &lt;noreply@anthropic.com>
+
+### Drop an assessment whose question has closed meanwhile
+
+change `unsttywzkmuv` · [log `6a049bea8866`](https://terminalvalue.net/raw-traces/98159796-01e5-41dc-a107-1230d879f5ec/6a049bea8866d143a0cc07c65377d7e406cfe7b1eef433387c92265250b943f6.jsonl.gz)
+
+From sp-r's review of this series. `wait` needs a few seconds to assess the cycle that a question is about. If the question closed in that time, `wait` still showed it and saved the assessment under its number. After a new start of the run that number can belong to a new question. The old assessment then replaced the new one, and the recorded answer named it as what the watcher had seen.
+
+`wait` now looks again under the command lock before it saves. If the question is no longer the open one, it drops the assessment and starts over. The assessment itself stays outside the lock, saving it takes a tenth of a millisecond.
+
+Checked with the quick tests and 20 deliberate faults for the whole series, which all fail a test. sp-r's script, which starts the run again during an assessment, now finds the new question's own assessment.
+
+Co-Authored-By: Claude Opus 5.6 &lt;noreply@anthropic.com>
+
+### Make two new tests ten times faster
+
+change `oxuwoklvtykn` · [log `dc19fe38b9de`](https://terminalvalue.net/raw-traces/98159796-01e5-41dc-a107-1230d879f5ec/dc19fe38b9de4521aa7ba24beb9976f313bda57b68cbb98a96739d30470d333e.jsonl.gz)
+
+The tests that an answer names its question, and that a question and its number come from the same start, took up to 0.2 seconds on a busy machine. Above that limit the quick runs leave a test out. One built the command-line parser ten times, the other made eight temporary folders. They now share one of each and take about 0.01 seconds.
+
+All 20 deliberate faults of this series still fail a test.
+
+Co-Authored-By: Claude Opus 5.6 &lt;noreply@anthropic.com>
+
+### Test that `wait` still shows a cycle's open question
+
+change `lkklzqnxkqom` · [log `f51bf0603654`](https://terminalvalue.net/raw-traces/98159796-01e5-41dc-a107-1230d879f5ec/f51bf0603654284b9a9356be3e9211ca9fe3eddb95bf6a1f1f3e9bbdd8649cd9.jsonl.gz)
+
+The quick tests showed that a late assessment is dropped, but none would have noticed if `wait` had stopped showing a cycle's question or saving its assessment. Only slower tests would, and they don't run with a change. The test now covers both ways.
+
+The results page of dlc-02 gets the numbers of a race with real processes. On the code before this series 282 of 554 late answers reached another question, on the new code all 269 reached the one they named.
+
+All 22 deliberate faults of this series fail a test.
+
+Co-Authored-By: Claude Opus 5.6 &lt;noreply@anthropic.com>
+
 ### Job results · 1 passed
 
 change `pltwuszpkyxu` · [log `749dc6a002fc`](https://terminalvalue.net/raw-traces/98159796-01e5-41dc-a107-1230d879f5ec/749dc6a002fca2626965e605179537a47c4591745f8fc3dc9facb121204cf2fc.jsonl.gz)

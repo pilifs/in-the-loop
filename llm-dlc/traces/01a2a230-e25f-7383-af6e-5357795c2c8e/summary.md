@@ -616,6 +616,24 @@ change `pltwuszpkyxu` · [log `ed61fb4f8c53`](https://terminalvalue.net/raw-trac
 
 Outputs applied for 1 of the 1 job(s). 20261225-181943-build-the-baseline-checker-for-the-ten-v-42c573eb5015: passed: 1 passed step(s) in 1m50s, peak 79.8 MiB (estimated 4m00s, 3.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.
 
+### Replay the first pin and show what caught VF-150
+
+change `wzlxmwusvxlq` · [log `375feb92b71c`](https://terminalvalue.net/raw-traces/01a2a230-e25f-7383-af6e-5357795c2c8e/375feb92b71c673ffec28b9231f3d37b9b073c903f3062938e4285c9be7b7b30.jsonl.gz)
+
+The pin job knew unshallowed but the lock reader refused it. A retry changed the evidence to held. Replay the first entry and two controls through lock_problems, refusing a reader cached from another checkout. The named check distinguishes the exact failure from missing validation and other errors. VF-150 stays open for the next natural setup. Quick run 9a8e73222d85427a9ad4700b0b16af86 passed 1723 tests and 193 cases. The saved case reproduced the failure on aca4df77ca7b and with only its schema restored, then matched da185afa0a32 and the current reader. No slow tests ran.
+
+### Check every first mirror entry against the input lock reader
+
+change `ykuxqvwtvqrn` · [log `11d32cb10da8`](https://terminalvalue.net/raw-traces/01a2a230-e25f-7383-af6e-5357795c2c8e/11d32cb10da8c2e21d0a9ab99e1feb7b330eeffab94b3ba2c68f04d9d24b3c7e.jsonl.gz)
+
+Script the eight combinations of mirror presence, shallow history and a missing commit through _obtain. Pass each entry to lock_problems before a retry and check an invalid sibling at entries/0/how. Keep the local Git test and point to both from the VF-150 record. With only the producer changed to report a new word for fetched, the reader rejected exactly the missing-commit case. Quick run c5b93e3a319541b8aac041d77ca67e4c passed 83 tests and all 193 saved cases. No slow tests ran.
+
+### Record how the VF-150 guards detect the original and new faults
+
+change `qunxsssvyrwl` · [log `5dca29e0b6b1`](https://terminalvalue.net/raw-traces/01a2a230-e25f-7383-af6e-5357795c2c8e/5dca29e0b6b1c6d61799a4e2fc9eda1ee595c52d13967e89b79cde1b57356973.jsonl.gz)
+
+Record the historical reader and schema identities, the bounded schema rollback and the scripted producer fault. The real shallow mirror check and natural setup observation remain separate. The series from d9a104f2d4e4 passed 1716 quick tests across 185 targets and 193 saved cases in run 24f91b1b66c145ee884ef6776ca7d6af. Replay review showed only the intended made-up case. The register, retired names and guide links passed. No slow tests ran.
+
 ### Job results · 1 passed
 
 change `tttqmykpmqwu` · [log `99994ee846e8`](https://terminalvalue.net/raw-traces/01a2a230-e25f-7383-af6e-5357795c2c8e/99994ee846e8a5033d3e37714f5016d7aeaa64158145ba108bccf229b592cc85.jsonl.gz)

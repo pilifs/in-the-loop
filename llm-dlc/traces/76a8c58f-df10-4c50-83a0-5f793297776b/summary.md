@@ -296,6 +296,18 @@ change `krrknvtkunyt` · [log `2119d1ef2626`](https://terminalvalue.net/raw-trac
 
 Outputs applied for 0 of the 1 job(s); 1 declared or produced none. 20261225-174439-test-stream-and-paired-proofs-after-corr-2593260745f3: passed: 7 passed step(s) in 7m00s, peak 3.3 GiB (estimated 8m00s, 6.0 GiB); signals: cargo:tests×1 Collected by the shared verification keeper.
 
+### Count each OpenCode and Pi worker turn once in ITL
+
+change `zzwrzumkzurk` · [log `07a7c1557d2a`](https://terminalvalue.net/raw-traces/76a8c58f-df10-4c50-83a0-5f793297776b/07a7c1557d2a824641ebc6c71957d97ba2afcd304fbffcb4a2209b6c05b4e598.jsonl.gz)
+
+Every checkpoint export starts at the beginning of the conversation, and a newer prefix needed its own invocation. Its earlier turns, tokens and tools then counted twice. Each turn now carries an opaque digest that one ITL history accepts for a single invocation. A second one is refused with advice. The new --last-turn export adds a conversation that goes on turn by turn.
+
+Two kinds of real Pi streams were refused as a whole. A resumed conversation can be compacted before its first request, and the row that ends a run repeats all its messages and can pass 2 MiB. Both are read now. Other rows and clients keep their bound.
+
+Verified with 71 random worker conversations at every checkpoint and turn by turn, 906 refused repeats, the three saved real runs, 100 random command-line streams and unchanged results for Codex, Claude and agy. Quick run 5c868bec8b9d4622a45e8607fe242c11 passed, one unrelated engine test on its second try. No slower tests, no real programs.
+
+Co-Authored-By: Claude Opus 5.6 &lt;noreply@anthropic.com>
+
 ### Job results · 1 error
 
 change `txtnnkknktlr` · [log `849d9a4d09cb`](https://terminalvalue.net/raw-traces/76a8c58f-df10-4c50-83a0-5f793297776b/849d9a4d09cb6085f362e941c5dbd7d048b1aedb14249571376b1c90887bfc4f.jsonl.gz)

@@ -370,6 +370,38 @@ change `pqnoyzwtotrs` · [log `f11d138b4634`](https://terminalvalue.net/raw-trac
 
 Outputs applied for 1 of the 1 job(s). 20261225-174441-recheck-both-false-array-claims-against-2a67e05c0472: passed: 2 passed step(s) in 3.2s, peak 86.8 MiB (estimated 2m00s, 2.0 GiB); 2 output file(s) changed Applied 2 output(s). Collected by the shared verification keeper.
 
+### Show approved participant and round names on the pairs board
+
+change `xznpvyrpxkqx` · [log `b2e729f791f6`](https://terminalvalue.net/raw-traces/01a2a4aa-8db9-7b23-89d4-4124b94e102f/b2e729f791f6d9856504989b8e37780d585b2d417f89525eb85b5162b2633c72.jsonl.gz)
+
+Use the fixed names for ten teams in either role, limit named rounds to their own team and a short decimal number, and keep neutral labels for everything else. Bind the names policy to access so older grants cannot disclose new labels. Document the operator's loopback and independent-kept-case choices. Activation remains separate.
+
+Synthetic label and permit rollover checks passed. Quick run f4bd22df8b89408bbdb4d8800c4c006d passed 1,747 tests and 192 replays. Inventory lint and guide checks passed. No slow run.
+
+### Map the reviewed pairs desk to a separate v2 board contract
+
+change `ntwpytzutomu` · [log `757f037f4137`](https://terminalvalue.net/raw-traces/01a2a4aa-8db9-7b23-89d4-4124b94e102f/757f037f41374231fd8563a43f231c1a483e08add575039ac566d2993e6a0d1a.jsonl.gz)
+
+Combine AGE 89d2bf33bff5 with the private board so they can land together. Preserve equal-endpoint reports, check open bases, bind the control reference to the opaque writer pin and keep historical receipt gaps local. Keep v1 frozen and require a new grant for the v2-only endpoint. The viewer and activation are separate decisions.
+
+Both v2 validators accepted the synthetic scenes. The offline checker rejected 40 malformed inputs. Quick series 4e4ac2744eea4495a71f4f1acc0cb092 passed 1,769 tests and 196 replays. Guide, registration and inventory checks passed. No slow tests.
+
+### Read only new pair events while following the work journal
+
+change `suoxnvqvmzpn` · [log `9ac7700bbf7a`](https://terminalvalue.net/raw-traces/01a2a4aa-8db9-7b23-89d4-4124b94e102f/9ac7700bbf7a0dffef00ddd1136bed3b4c6709b920fb0d32091035bbc2385457.jsonl.gz)
+
+Keep the selected history in the isolated reader for one journal directory, permit and epoch. Ask after the last sequence and reread live bindings, queues, time and writer evidence every time. A failed reading retires the reader. A small request and one-byte response keep the ingester free while a per-request deadline bounds the child.
+
+Eight observations of an invented ITL journal matched full reads through owner, event and writer changes, crashes and reauthorization. Quick series 3e943cdccad6419493edea878f0e4030 passed 1,757 tests and 196 replays. Inventory lint passed. No slow tests.
+
+### Anchor incremental reads at the last verified pair event
+
+change `vkzqvvnylxlq` · [log `542a74d1e4e9`](https://terminalvalue.net/raw-traces/01a2a4aa-8db9-7b23-89d4-4124b94e102f/542a74d1e4e9af4752cafec7ae22471c260962d2bd3690258cc481a7facfa297.jsonl.gz)
+
+A copy restored over a journal can retain the last pair event yet replace a later unrelated event with a new handoff. Seeking after the previous total skipped that report. Seek in the kind indexes after the remembered pair fact, compare its selected fields, and force a cold retry for new facts in a previously observed range.
+
+An invented blocked handoff formerly appeared as assigned. The reader now rejects that cursor and rebuilds the correct status. Eight isolated ITL observations matched full reads. The quick series c82c80ba13fa4988969c054137d9d7f0 passed 1,747 tests and 196 replays. Inventory and links passed. No slow run.
+
 ### Record the reviewed brief proof-04-unicode-parsing
 
 change `qrvzuqwruwzt` · [log `30e4998c221a`](https://terminalvalue.net/raw-traces/01a2a4aa-8db9-7b23-89d4-4124b94e102f/30e4998c221a88d919d133e231acb62e5fb5bc1ea51f2e56313e26f67d416def.jsonl.gz)

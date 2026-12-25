@@ -1448,6 +1448,30 @@ Count open warnings from other scopes separately from current attention. Explain
 
 Focused coverage includes a new hold after refresh, withholding, scope change, count limits and an unknown schema version. Changed quick checks passed 1,784 tests across 187 targets plus 192 replays. No slow tests or real evidence.
 
+### Make private review reminders and batch decisions reversible
+
+change `ppmurtsswlwm` · [log `f25107ef60be`](https://terminalvalue.net/raw-traces/01a2951c-5404-74d0-a52b-643fba13359f/f25107ef60beec11ddc451c38cbb70475bd154ba131e12c833ffe7637dc86e41.jsonl.gz)
+
+Preview exact versions outside the lock. Confirm a whole group atomically, retain receipts for retries and append inverse actions for undo and redo. New risks can interrupt reminders while hold and error blockers remain visible. Serialize first-time initialization of the private inventory.
+
+Verified on stand-ins with concurrent confirmations, rollback between members, a stale batch, a restored backup, a second workspace and the quick run of 1,761 tests and 192 replays. No live policy changes or slow tests.
+
+### Preview and restore private hold settings across interruptions
+
+change `ryyznrmuwylq` · [log `44c549331e12`](https://terminalvalue.net/raw-traces/01a2951c-5404-74d0-a52b-643fba13359f/44c549331e12e3ec3b00cbcd23354c4f31fb09dc19d5298fe90995fb48fb8cdd.jsonl.gz)
+
+Keep the hold document authoritative. Save the previous settings under the registration lock before replacement. Reconcile a cut against the document, make gaps visible and keep later participants and notes. The private preview checks released job records and pending uploads. Only changes in actual review signals interrupt attention.
+
+Stand-ins covered both sides of replacement, an outside change, overlap, concurrency, retry and undo after a longer log. The quick run passed 1,759 tests and 192 replays. Lint and guide checks passed. Slow tests and live policy operations were excluded.
+
+### Cover review refusals and changing public transfer scope
+
+change `mnqypklltxmu` · [log `95554426de54`](https://terminalvalue.net/raw-traces/01a2951c-5404-74d0-a52b-643fba13359f/95554426de54977427f17389bd9455cdaf2b0ab50bdd69482c6479f3fb4b3340.jsonl.gz)
+
+Check that a group needs an explicit yes, past reminders are refused and a later action prevents an old undo even when settings match. A waiting hold becoming kept can free unrelated uploads, so verify the effect again before confirmation.
+
+Passed the new focused cases and 55 quick tests in five targets plus 192 replays, with synthetic inputs only.
+
 ### Job results · 1 failed
 
 change `oqxnotxtkpmn` · [log `2cd753c13c36`](https://terminalvalue.net/raw-traces/01a2951c-5404-74d0-a52b-643fba13359f/2cd753c13c3656f0e22f6894886068d72b60be2738a7abf88f3ce5db6a49edbd.jsonl.gz)

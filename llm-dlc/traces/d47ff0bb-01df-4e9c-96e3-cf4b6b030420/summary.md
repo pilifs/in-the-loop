@@ -1248,6 +1248,50 @@ change `vwkxprzlmsxz` · [log `fc95053cce4d`](https://terminalvalue.net/raw-trac
 
 Outputs applied for 0 of the 1 job(s); 1 declared or produced none. 20261225-183159-test-the-first-six-java-verdict-cases-816c8793c316: passed: 3 passed step(s) in 4m57s, peak 3.1 GiB (estimated 4m00s, 6.0 GiB); signals: cargo:tests×1 Collected by the shared verification keeper.
 
+### Record two decisions of the user on moves and file names
+
+change `ovxsvynyvmtz` · [log `c0b86aa60ae8`](https://terminalvalue.net/raw-traces/d47ff0bb-01df-4e9c-96e3-cf4b6b030420/c0b86aa60ae88e8740fb3b0c4ad376f04f8a780cb770792b410d306a5f576cba.jsonl.gz)
+
+On 25 December 2026 the user confirmed two points of VF-156 that INK had built and asked about. In a merge, sync.py commit --only commits a move right away if both ends are named and nothing from the other side is in it. File names with letters such as é are accepted in ordinary commits too.
+
+The operating notes and the finding now say so. The finding still called the first point INK's own reading, and gave a reason that was too broad: only a commit with such a move would have waited. Text only. The quick tests and the link check pass.
+
+Co-Authored-By: Claude Opus 5.6 &lt;noreply@anthropic.com>
+
+### Compare the 30 older-layout answers with a new run
+
+change `qxlrxkllplzx` · [log `ac923009a76d`](https://terminalvalue.net/raw-traces/d47ff0bb-01df-4e9c-96e3-cf4b6b030420/ac923009a76dfc512e5272ea29dcdc86b276ce06cd37884b8484b00c720653c8.jsonl.gz)
+
+The recheck of older proofs (VF-055) missed 30 answers of the tool's own checker, because again.py read only receipts/ and besideRoute. Examples of the older layout keep one result.json in their own folder.
+
+again.py run NNN now runs such an example through build.py and compares it with the stored record: the source excerpts, the input domain, the engine, the verdict, vacuity, the obligations, the parts of a joint run and the helpers proved on their own. 20 records also have a claim ID, which must be the same. The ten oldest have none. Two phrases that the domain's text has had since then are left out of the comparison, because the harness always worked that way. A build that publishes no new record counts as no answer. The new record is kept for every example, and the example's own files are put back.
+
+again.py layout writes the batch, one job an example, in older-layout.json. Nothing is submitted. By the user's decision the jobs run with the 61 others once proof-01-arithmetic and proof-03-stateful-io are done. With a revision, the batch names the checker instead of waiting for the two landings.
+
+The selection gives exactly the 30 examples of the report. The batch passes the submission's dry run. Examples 137, 142 and 190, each run once by hand on a checker built from fa694bb5b603, gave the stored answer. The quick tests pass. Slower tests have not run.
+
+Co-Authored-By: Claude Opus 5.6 &lt;noreply@anthropic.com>
+
+### Compare the stored conclusion itself and restore only built files
+
+change `mkmykkltypus` · [log `549d38cf7be2`](https://terminalvalue.net/raw-traces/d47ff0bb-01df-4e9c-96e3-cf4b6b030420/549d38cf7be26c7c96b04465c5ba76cdf61872dbbe0af66470dc3d43fad7fbe5.jsonl.gz)
+
+in-r found two faults in the new command of again.py. It built a stored record's obligations and vacuity again from the evidence, so a conclusion that said something else passed as the same. It now reads the stored conclusion. It also put back every file of the example and of examples/, so an edit that somebody made during a run was lost. Now it only puts back what build.py writes, and only if that changed.
+
+The report also shows each domain in its original words. The finding says that the three examples run by hand don't count as rechecked. The unit tests cover both faults. The batch is unchanged. Quick tests only, no further checker runs.
+
+Co-Authored-By: Claude Opus 5.6 &lt;noreply@anthropic.com>
+
+### Compare a joint run's obligation counts with the stored ones
+
+change `ruowlqyvyrry` · [log `22af457a045d`](https://terminalvalue.net/raw-traces/d47ff0bb-01df-4e9c-96e3-cf4b6b030420/22af457a045d7eb86288e74c97ebebcc290c3d0db791d62f371c9d09360f506c.jsonl.gz)
+
+The six joint examples (190 to 195) store how many obligations were preserved or stayed unresolved, and how many decisions narrow the run, apart from the verdicts of their parts. in-r showed that a change in these counts passed as the same answer. They are now compared too. Only the counts are stored, so the comparison can't say which obligation changed.
+
+A unit test covers it. The batch is unchanged. Quick tests only, no checker run.
+
+Co-Authored-By: Claude Opus 5.6 &lt;noreply@anthropic.com>
+
 ### Job results · 1 passed
 
 change `tttqmykpmqwu` · [log `b519d7220bc1`](https://terminalvalue.net/raw-traces/d47ff0bb-01df-4e9c-96e3-cf4b6b030420/b519d7220bc1ffa3abb68dbcd0a0aa47dcd540164973adc4b32f119af44dc927.jsonl.gz)
