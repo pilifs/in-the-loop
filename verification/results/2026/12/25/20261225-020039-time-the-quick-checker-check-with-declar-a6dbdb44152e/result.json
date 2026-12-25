@@ -1,0 +1,1515 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261225-020039-time-the-quick-checker-check-with-declar-a6dbdb44152e",
+  "title": "Time the quick checker check with declared offline inputs",
+  "status": "failed",
+  "summary": "failed: 1 failed step(s) in 11m30s, peak 9.6 GiB (estimated 10m00s, 12.0 GiB); 1 output file(s) changed; not fulfilled: 1 report(s) could not be read: run 01f65ece4a23446794d01a39fce0aad6 has unresolved failures (and 1 more); signals: cargo:tests×69",
+  "attention": [
+    "step 1 (Time the quick selection) exited 1, expected 0",
+    "step 1 (Time the quick selection) did not keep its promise: 1 report(s) could not be read: run 01f65ece4a23446794d01a39fce0aad6 has unresolved failures",
+    "step 1 (Time the quick selection) did not keep its promise: 4 test(s) failed and 0 ended in an error"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/25/20261225-020039-time-the-quick-checker-check-with-declar-a6dbdb44152e.json",
+    "sha256": "498c01e1374017714d0e83a8edd0d682fa5c68a1e14534fe4657e715c3b90854",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261225-020039-time-the-quick-checker-check-with-declar-a6dbdb44152e",
+      "title": "Time the quick checker check with declared offline inputs",
+      "description": "Use the installed Rust and Java toolchains and locked crates through a read-only view. Copy the recorded Python times for the quick selection. Run the quick selection for a change to lib/src/lib.rs in the frozen export. Build dependencies first in an isolated target. Record the package build and link, javac, JVMs, native solver calls, external JBMC processes and other child CPU time. Include replays and exclude the slow selection.",
+      "purpose": "test",
+      "workload": "verification",
+      "labels": {
+        "kind": [
+          "library"
+        ],
+        "capability": [
+          "tests:cost"
+        ]
+      },
+      "links": {
+        "paths": [
+          "lib/tools/checker_timing.py"
+        ]
+      },
+      "expected": "The quick selection passes, at least 600 tests execute, and the report records the build, compiler, linker, Java, javac and native solver.",
+      "submitted": {
+        "at": "2026-12-25T02:00:39+00:00",
+        "session": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2"
+      },
+      "needs": [
+        {
+          "readiness": "4399f3821fec0da4ea909fdc642214b5755ee295e61d37449823f46781c021e7"
+        }
+      ],
+      "requires": [
+        "cargo",
+        "cc",
+        "ar",
+        "javac",
+        "java",
+        "jbmc"
+      ],
+      "resources": {
+        "cpus": 8.0,
+        "memory": "12G",
+        "duration": "10m",
+        "memoryLimit": "16G",
+        "disk": "12G",
+        "notes": "Four Rust targets concurrently. In 58 quick checks of the checker the median peak was 8.5 GiB and the 90th percentile about 12 GiB. Allow extra time to compile dependencies once."
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Time the quick selection",
+          "run": "set -eu\nexport JAVA_HOME=\"$HOME/.sdkman/candidates/java/25.0.5.0+8-tem\"\nexport PATH=\"$HOME/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin:$JAVA_HOME/bin:$HOME/tools/jj:$PATH\"\nexport TMPDIR=\"$HOME/.cache/in-the-loop/checker-timing\"\nexport CARGO_HOME=\"$TMPDIR/cargo\" XDG_CACHE_HOME=\"$TMPDIR/cache\" CARGO_NET_OFFLINE=true\nregistry=index.crates.io-1949cf8c6b5b557f\nmkdir -p \"$CARGO_HOME/registry/index\" \"$CARGO_HOME/registry/cache/$registry\" \"$XDG_CACHE_HOME/in-the-loop\"\ncp -R \"$HOME/.cargo/registry/index/$registry\" \"$CARGO_HOME/registry/index/\"\ncp -L \"$ITL_CHECKER_CRATES\"/*.crate \"$CARGO_HOME/registry/cache/$registry/\"\ncp \"$HOME/.cache/in-the-loop/python-case-seconds.json\" \"$XDG_CACHE_HOME/in-the-loop/\"\nrustc --version\ncargo --version\njava -version\njavac -version\njj --version\ncargo metadata --manifest-path lib/Cargo.toml --frozen --format-version 1 > /dev/null\nCARGO_BUILD_JOBS=8 python3 lib/tools/checker_timing.py timing.json",
+          "cwd": ".",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "min": 600,
+              "reader": "repository-test-runner"
+            }
+          }
+        }
+      ],
+      "outputs": [
+        "timing.json"
+      ],
+      "format": 5
+    }
+  },
+  "sourceCommit": "909514e6cbf6ceca0234ef43f581c97fa7ffba34",
+  "runnerRoles": {
+    "source": "909514e6cbf6ceca0234ef43f581c97fa7ffba34",
+    "requiredLevel": 5,
+    "capabilities": [
+      "repository-test-runner",
+      "resources.disk",
+      "steps.promises.tests.reader"
+    ],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "a16742107bb342becddcb61dc5d52d38f482ab8b",
+        "digest": "47bb4c0131d3ae34a9a4951c15c0592aa5cc2d9eacbc6eeb05f743c54ff43889",
+        "formatLevel": 13
+      },
+      "inputs": [
+        {
+          "key": "4399f3821fec0da4ea909fdc642214b5755ee295e61d37449823f46781c021e7",
+          "bundleDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "resolvedBy": {
+            "job": "20261225-020156-resolve-4399f3821fec-read-the-checker-to",
+            "host": "claude-vm",
+            "sourceLists": "d6b0262d74328284357bcb0aff36fa18d96596ce6537c2e35b9ba69f6c051bfc"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "a16742107bb342becddcb61dc5d52d38f482ab8b",
+        "digest": "47bb4c0131d3ae34a9a4951c15c0592aa5cc2d9eacbc6eeb05f743c54ff43889",
+        "formatLevel": 13
+      }
+    }
+  },
+  "startedAt": "2026-12-25T02:04:16+00:00",
+  "finishedAt": "2026-12-25T02:16:07+00:00",
+  "wallSeconds": 711.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3837924,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "assignment": {
+      "schema": "itl-worker-slots/v1",
+      "instance": "f5ed2f5ec1be48b7a0c8ff3099b556ca",
+      "sequence": 42,
+      "active": [
+        31,
+        37
+      ],
+      "early": false
+    },
+    "capacity": {
+      "schema": "itl-runner-capacity/v1",
+      "active": [
+        {
+          "sequence": 31,
+          "cpus": 4.0,
+          "memoryBytes": 9663676416
+        },
+        {
+          "sequence": 37,
+          "cpus": 4.0,
+          "memoryBytes": 9663676416
+        }
+      ],
+      "floorBytes": 8589934592,
+      "probes": [
+        {
+          "cpus": 8.0,
+          "memoryBytes": 17179869184,
+          "availableBytes": 88259522560
+        }
+      ]
+    },
+    "code": {
+      "digest": "47bb4c0131d3ae34a9a4951c15c0592aa5cc2d9eacbc6eeb05f743c54ff43889",
+      "commit": "a16742107bb342becddcb61dc5d52d38f482ab8b",
+      "formatLevel": 13
+    }
+  },
+  "limits": {
+    "cpus": 8.0,
+    "memoryLimitBytes": 17179869184,
+    "timeoutSeconds": 2400.0
+  },
+  "estimate": {
+    "cpus": 8.0,
+    "memoryBytes": 12884901888,
+    "durationSeconds": 600.0,
+    "notes": "Four Rust targets concurrently. In 58 quick checks of the checker the median peak was 8.5 GiB and the 90th percentile about 12 GiB. Allow extra time to compile dependencies once."
+  },
+  "usage": {
+    "peakMemoryBytes": 10357231616,
+    "wallSeconds": 690.0,
+    "cpuSeconds": 3471.1,
+    "memoryOfEstimate": 0.8,
+    "durationOfEstimate": 1.15
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "java": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+      "javac": "javac 25.0.5",
+      "jbmc": "6.11.0 (cbmc-6.11.0)",
+      "tlc": "2.0 2024-08-08",
+      "tla2toolsJar": "/home/filip/tools/tla2tools.jar",
+      "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+      "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Time the quick selection",
+      "run": "set -eu\nexport JAVA_HOME=\"$HOME/.sdkman/candidates/java/25.0.5.0+8-tem\"\nexport PATH=\"$HOME/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin:$JAVA_HOME/bin:$HOME/tools/jj:$PATH\"\nexport TMPDIR=\"$HOME/.cache/in-the-loop/checker-timing\"\nexport CARGO_HOME=\"$TMPDIR/cargo\" XDG_CACHE_HOME=\"$TMPDIR/cache\" CARGO_NET_OFFLINE=true\nregistry=index.crates.io-1949cf8c6b5b557f\nmkdir -p \"$CARGO_HOME/registry/index\" \"$CARGO_HOME/registry/cache/$registry\" \"$XDG_CACHE_HOME/in-the-loop\"\ncp -R \"$HOME/.cargo/registry/index/$registry\" \"$CARGO_HOME/registry/index/\"\ncp -L \"$ITL_CHECKER_CRATES\"/*.crate \"$CARGO_HOME/registry/cache/$registry/\"\ncp \"$HOME/.cache/in-the-loop/python-case-seconds.json\" \"$XDG_CACHE_HOME/in-the-loop/\"\nrustc --version\ncargo --version\njava -version\njavac -version\njj --version\ncargo metadata --manifest-path lib/Cargo.toml --frozen --format-version 1 > /dev/null\nCARGO_BUILD_JOBS=8 python3 lib/tools/checker_timing.py timing.json",
+      "cwd": ".",
+      "status": "failed",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 689.8025556770008,
+        "truncated": false
+      },
+      "timeoutSeconds": 2400.0,
+      "cancelled": false,
+      "wallSeconds": 690.003,
+      "cpuSeconds": 3471.13,
+      "cpuThrottledSeconds": 318.845,
+      "peakMemoryBytes": 10357231616,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-time-the-quick-selection.log",
+        "lines": 295,
+        "bytes": 30339,
+        "sha256": "c194a0860ae75638d9d89e0817daa97c7191ceef78f6c79387575c710ad1e040",
+        "truncated": false
+      },
+      "signalCounts": {
+        "cargo:tests": 69
+      },
+      "signals": [
+        {
+          "tool": "cargo",
+          "kind": "tests",
+          "line": 92,
+          "text": "test result: ok. 58 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 58.07s [58s with the others]",
+          "groups": [
+            "ok",
+            "58",
+            "0"
+          ]
+        },
+        {
+          "tool": "cargo",
+          "kind": "tests",
+          "line": 94,
+          "text": "test result: ok. 12 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 16.34s [16s with the others]",
+          "groups": [
+            "ok",
+            "12",
+            "0"
+          ]
+        },
+        {
+          "tool": "cargo",
+          "kind": "tests",
+          "line": 96,
+          "text": "test result: ok. 40 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 27.20s [27s with the others]",
+          "groups": [
+            "ok",
+            "40",
+            "0"
+          ]
+        },
+        {
+          "tool": "cargo",
+          "kind": "tests",
+          "line": 98,
+          "text": "test result: ok. 49 passed; 0 failed; 9 ignored; 0 measured; 0 filtered out; finished in 119.90s [120s with the others]",
+          "groups": [
+            "ok",
+            "49",
+            "0"
+          ]
+        },
+        {
+          "tool": "cargo",
+          "kind": "tests",
+          "line": 100,
+          "text": "test result: ok. 65 passed; 0 failed; 3 ignored; 0 measured; 0 filtered out; finished in 124.00s [124s with the others]",
+          "groups": [
+            "ok",
+            "65",
+            "0"
+          ]
+        },
+        {
+          "tool": "cargo",
+          "kind": "tests",
+          "line": 102,
+          "text": "test result: ok. 34 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 27.56s [28s with the others]",
+          "groups": [
+            "ok",
+            "34",
+            "0"
+          ]
+        },
+        {
+          "tool": "cargo",
+          "kind": "tests",
+          "line": 104,
+          "text": "test result: ok. 5 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 11.10s [11s with the others]",
+          "groups": [
+            "ok",
+            "5",
+            "0"
+          ]
+        },
+        {
+          "tool": "cargo",
+          "kind": "tests",
+          "line": 139,
+          "text": "test result: FAILED. 9 passed; 2 failed; 1 ignored; 0 measured; 0 filtered out; finished in 17.79s",
+          "groups": [
+            "FAILED",
+            "9",
+            "2"
+          ]
+        },
+        {
+          "tool": "cargo",
+          "kind": "tests",
+          "line": 145,
+          "text": "test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 26.96s [27s with the others]",
+          "groups": [
+            "ok",
+            "23",
+            "0"
+          ]
+        },
+        {
+          "tool": "cargo",
+          "kind": "tests",
+          "line": 147,
+          "text": "test result: ok. 24 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 33.60s [34s with the others]",
+          "groups": [
+            "ok",
+            "24",
+            "0"
+          ]
+        },
+        {
+          "tool": "cargo",
+          "kind": "tests",
+          "line": 149,
+          "text": "test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 29.39s [29s with the others]",
+          "groups": [
+            "ok",
+            "14",
+            "0"
+          ]
+        },
+        {
+          "tool": "cargo",
+          "kind": "tests",
+          "line": 151,
+          "text": "test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 15.57s [16s with the others]",
+          "groups": [
+            "ok",
+            "14",
+            "0"
+          ]
+        },
+        {
+          "tool": "cargo",
+          "kind": "tests",
+          "line": 153,
+          "text": "test result: ok. 11 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 206.83s [207s with the others]",
+          "groups": [
+            "ok",
+            "11",
+            "0"
+          ]
+        },
+        {
+          "tool": "cargo",
+          "kind": "tests",
+          "line": 155,
+          "text": "test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 38.60s [39s with the others]",
+          "groups": [
+            "ok",
+            "19",
+            "0"
+          ]
+        },
+        {
+          "tool": "cargo",
+          "kind": "tests",
+          "line": 157,
+          "text": "test result: ok. 1 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 18.60s [19s with the others]",
+          "groups": [
+            "ok",
+            "1",
+            "0"
+          ]
+        },
+        {
+          "tool": "cargo",
+          "kind": "tests",
+          "line": 159,
+          "text": "test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.68s [8s with the others]",
+          "groups": [
+            "ok",
+            "10",
+            "0"
+          ]
+        },
+        {
+          "tool": "cargo",
+          "kind": "tests",
+          "line": 161,
+          "text": "test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 13.66s [14s with the others]",
+          "groups": [
+            "ok",
+            "12",
+            "0"
+          ]
+        },
+        {
+          "tool": "cargo",
+          "kind": "tests",
+          "line": 163,
+          "text": "test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.25s [7s with the others]",
+          "groups": [
+            "ok",
+            "6",
+            "0"
+          ]
+        },
+        {
+          "tool": "cargo",
+          "kind": "tests",
+          "line": 165,
+          "text": "test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 33.18s [33s with the others]",
+          "groups": [
+            "ok",
+            "8",
+            "0"
+          ]
+        },
+        {
+          "tool": "cargo",
+          "kind": "tests",
+          "line": 167,
+          "text": "test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 12.60s [13s with the others]",
+          "groups": [
+            "ok",
+            "18",
+            "0"
+          ]
+        },
+        {
+          "tool": "cargo",
+          "kind": "tests",
+          "line": 169,
+          "text": "test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.24s [8s with the others]",
+          "groups": [
+            "ok",
+            "6",
+            "0"
+          ]
+        },
+        {
+          "tool": "cargo",
+          "kind": "tests",
+          "line": 171,
+          "text": "test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 119.32s [119s with the others]",
+          "groups": [
+            "ok",
+            "17",
+            "0"
+          ]
+        },
+        {
+          "tool": "cargo",
+          "kind": "tests",
+          "line": 173,
+          "text": "test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.44s [14s with the others]",
+          "groups": [
+            "ok",
+            "5",
+            "0"
+          ]
+        },
+        {
+          "tool": "cargo",
+          "kind": "tests",
+          "line": 175,
+          "text": "test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.26s [4s with the others]",
+          "groups": [
+            "ok",
+            "8",
+            "0"
+          ]
+        },
+        {
+          "tool": "cargo",
+          "kind": "tests",
+          "line": 177,
+          "text": "test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.79s [4s with the others]",
+          "groups": [
+            "ok",
+            "5",
+            "0"
+          ]
+        },
+        {
+          "tool": "cargo",
+          "kind": "tests",
+          "line": 179,
+          "text": "test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.50s [4s with the others]",
+          "groups": [
+            "ok",
+            "4",
+            "0"
+          ]
+        },
+        {
+          "tool": "cargo",
+          "kind": "tests",
+          "line": 181,
+          "text": "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 19.66s [20s with the others]",
+          "groups": [
+            "ok",
+            "1",
+            "0"
+          ]
+        },
+        {
+          "tool": "cargo",
+          "kind": "tests",
+          "line": 183,
+          "text": "test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 15.62s [16s with the others]",
+          "groups": [
+            "ok",
+            "3",
+            "0"
+          ]
+        },
+        {
+          "tool": "cargo",
+          "kind": "tests",
+          "line": 185,
+          "text": "test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.92s [15s with the others]",
+          "groups": [
+            "ok",
+            "4",
+            "0"
+          ]
+        },
+        {
+          "tool": "cargo",
+          "kind": "tests",
+          "line": 187,
+          "text": "test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.34s [6s with the others]",
+          "groups": [
+            "ok",
+            "3",
+            "0"
+          ]
+        },
+        {
+          "tool": "cargo",
+          "kind": "tests",
+          "line": 189,
+          "text": "test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.61s [4s with the others]",
+          "groups": [
+            "ok",
+            "9",
+            "0"
+          ]
+        },
+        {
+          "tool": "cargo",
+          "kind": "tests",
+          "line": 191,
+          "text": "test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.72s [8s with the others]",
+          "groups": [
+            "ok",
+            "2",
+            "0"
+          ]
+        },
+        {
+          "tool": "cargo",
+          "kind": "tests",
+          "line": 193,
+          "text": "test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.24s [7s with the others]",
+          "groups": [
+            "ok",
+            "2",
+            "0"
+          ]
+        },
+        {
+          "tool": "cargo",
+          "kind": "tests",
+          "line": 195,
+          "text": "test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.55s [7s with the others]",
+          "groups": [
+            "ok",
+            "2",
+            "0"
+          ]
+        },
+        {
+          "tool": "cargo",
+          "kind": "tests",
+          "line": 197,
+          "text": "test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.70s [6s with the others]",
+          "groups": [
+            "ok",
+            "2",
+            "0"
+          ]
+        },
+        {
+          "tool": "cargo",
+          "kind": "tests",
+          "line": 199,
+          "text": "test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.12s [7s with the others]",
+          "groups": [
+            "ok",
+            "2",
+            "0"
+          ]
+        },
+        {
+          "tool": "cargo",
+          "kind": "tests",
+          "line": 201,
+          "text": "test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.89s [9s with the others]",
+          "groups": [
+            "ok",
+            "2",
+            "0"
+          ]
+        },
+        {
+          "tool": "cargo",
+          "kind": "tests",
+          "line": 203,
+          "text": "test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.34s [2s with the others]",
+          "groups": [
+            "ok",
+            "3",
+            "0"
+          ]
+        },
+        {
+          "tool": "cargo",
+          "kind": "tests",
+          "line": 205,
+          "text": "test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 11.47s [11s with the others]",
+          "groups": [
+            "ok",
+            "2",
+            "0"
+          ]
+        },
+        {
+          "tool": "cargo",
+          "kind": "tests",
+          "line": 207,
+          "text": "test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.05s [5s with the others]",
+          "groups": [
+            "ok",
+            "2",
+            "0"
+          ]
+        },
+        {
+          "tool": "cargo",
+          "kind": "tests",
+          "line": 209,
+          "text": "test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.16s [6s with the others]",
+          "groups": [
+            "ok",
+            "2",
+            "0"
+          ]
+        },
+        {
+          "tool": "cargo",
+          "kind": "tests",
+          "line": 211,
+          "text": "test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.55s [2s with the others]",
+          "groups": [
+            "ok",
+            "4",
+            "0"
+          ]
+        },
+        {
+          "tool": "cargo",
+          "kind": "tests",
+          "line": 213,
+          "text": "test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.98s [5s with the others]",
+          "groups": [
+            "ok",
+            "3",
+            "0"
+          ]
+        },
+        {
+          "tool": "cargo",
+          "kind": "tests",
+          "line": 215,
+          "text": "test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.36s [2s with the others]",
+          "groups": [
+            "ok",
+            "3",
+            "0"
+          ]
+        },
+        {
+          "tool": "cargo",
+          "kind": "tests",
+          "line": 217,
+          "text": "test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.00s [2s with the others]",
+          "groups": [
+            "ok",
+            "3",
+            "0"
+          ]
+        },
+        {
+          "tool": "cargo",
+          "kind": "tests",
+          "line": 219,
+          "text": "test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.90s [2s with the others]",
+          "groups": [
+            "ok",
+            "2",
+            "0"
+          ]
+        },
+        {
+          "tool": "cargo",
+          "kind": "tests",
+          "line": 221,
+          "text": "test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.60s [5s with the others]",
+          "groups": [
+            "ok",
+            "3",
+            "0"
+          ]
+        },
+        {
+          "tool": "cargo",
+          "kind": "tests",
+          "line": 223,
+          "text": "test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.67s [2s with the others]",
+          "groups": [
+            "ok",
+            "2",
+            "0"
+          ]
+        },
+        {
+          "tool": "cargo",
+          "kind": "tests",
+          "line": 225,
+          "text": "test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.43s [1s with the others]",
+          "groups": [
+            "ok",
+            "2",
+            "0"
+          ]
+        },
+        {
+          "tool": "cargo",
+          "kind": "tests",
+          "line": 227,
+          "text": "test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.44s [1s with the others]",
+          "groups": [
+            "ok",
+            "2",
+            "0"
+          ]
+        },
+        {
+          "tool": "cargo",
+          "kind": "tests",
+          "line": 229,
+          "text": "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.85s [2s with the others]",
+          "groups": [
+            "ok",
+            "1",
+            "0"
+          ]
+        },
+        {
+          "tool": "cargo",
+          "kind": "tests",
+          "line": 231,
+          "text": "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.03s [2s with the others]",
+          "groups": [
+            "ok",
+            "1",
+            "0"
+          ]
+        },
+        {
+          "tool": "cargo",
+          "kind": "tests",
+          "line": 233,
+          "text": "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.15s [2s with the others]",
+          "groups": [
+            "ok",
+            "1",
+            "0"
+          ]
+        },
+        {
+          "tool": "cargo",
+          "kind": "tests",
+          "line": 235,
+          "text": "test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.64s [1s with the others]",
+          "groups": [
+            "ok",
+            "2",
+            "0"
+          ]
+        },
+        {
+          "tool": "cargo",
+          "kind": "tests",
+          "line": 237,
+          "text": "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.23s [3s with the others]",
+          "groups": [
+            "ok",
+            "1",
+            "0"
+          ]
+        },
+        {
+          "tool": "cargo",
+          "kind": "tests",
+          "line": 239,
+          "text": "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.95s [2s with the others]",
+          "groups": [
+            "ok",
+            "1",
+            "0"
+          ]
+        },
+        {
+          "tool": "cargo",
+          "kind": "tests",
+          "line": 241,
+          "text": "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s [0s with the others]",
+          "groups": [
+            "ok",
+            "0",
+            "0"
+          ]
+        },
+        {
+          "tool": "cargo",
+          "kind": "tests",
+          "line": 243,
+          "text": "test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 17.74s [18s with the others]",
+          "groups": [
+            "ok",
+            "2",
+            "0"
+          ]
+        },
+        {
+          "tool": "cargo",
+          "kind": "tests",
+          "line": 245,
+          "text": "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s [0s with the others]",
+          "groups": [
+            "ok",
+            "1",
+            "0"
+          ]
+        },
+        {
+          "tool": "cargo",
+          "kind": "tests",
+          "line": 247,
+          "text": "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s [0s with the others]",
+          "groups": [
+            "ok",
+            "1",
+            "0"
+          ]
+        },
+        {
+          "tool": "cargo",
+          "kind": "tests",
+          "line": 249,
+          "text": "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s [0s with the others]",
+          "groups": [
+            "ok",
+            "1",
+            "0"
+          ]
+        },
+        {
+          "tool": "cargo",
+          "kind": "tests",
+          "line": 273,
+          "text": "test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.94s",
+          "groups": [
+            "FAILED",
+            "0",
+            "1"
+          ]
+        },
+        {
+          "tool": "cargo",
+          "kind": "tests",
+          "line": 279,
+          "text": "test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.34s [2s with the others]",
+          "groups": [
+            "ok",
+            "2",
+            "0"
+          ]
+        },
+        {
+          "tool": "cargo",
+          "kind": "tests",
+          "line": 281,
+          "text": "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.43s [4s with the others]",
+          "groups": [
+            "ok",
+            "1",
+            "0"
+          ]
+        },
+        {
+          "tool": "cargo",
+          "kind": "tests",
+          "line": 283,
+          "text": "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.30s [3s with the others]",
+          "groups": [
+            "ok",
+            "1",
+            "0"
+          ]
+        },
+        {
+          "tool": "cargo",
+          "kind": "tests",
+          "line": 285,
+          "text": "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.38s [2s with the others]",
+          "groups": [
+            "ok",
+            "1",
+            "0"
+          ]
+        },
+        {
+          "tool": "cargo",
+          "kind": "tests",
+          "line": 287,
+          "text": "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s [4s with the others]",
+          "groups": [
+            "ok",
+            "0",
+            "0"
+          ]
+        },
+        {
+          "tool": "cargo",
+          "kind": "tests",
+          "line": 289,
+          "text": "test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 19.76s [20s with the others]",
+          "groups": [
+            "ok",
+            "5",
+            "0"
+          ]
+        },
+        {
+          "tool": "cargo",
+          "kind": "tests",
+          "line": 291,
+          "text": "test result: ok. 366 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 19.73s [20s with the others]",
+          "groups": [
+            "ok",
+            "366",
+            "0"
+          ]
+        }
+      ],
+      "tail": [
+        "",
+        "---- rust_cli_and_python_readers_agree_on_boolean_replay_and_interface_specialization stdout ----",
+        "",
+        "thread 'rust_cli_and_python_readers_agree_on_boolean_replay_and_interface_specialization' (57680) panicked at tests/predicate_replay.rs:26:5:",
+        "expected live CLI execution, got:",
+        "s",
+        "----------------------------------------------------------------------",
+        "Ran 1 test in 0.230s",
+        "",
+        "OK (skipped=1)",
+        "",
+        "note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace",
+        "",
+        "",
+        "failures:",
+        "    rust_cli_and_python_readers_agree_on_boolean_replay_and_interface_specialization",
+        "",
+        "test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.94s",
+        "",
+        "",
+        "error: test failed, to rerun pass `--test predicate_replay`",
+        "FAIL lib/tests/predicate_replay.rs: unresolved assertions ['rust_cli_and_python_readers_agree_on_boolean_replay_and_interface_specialization']; 0 planned cases did not finish; first output: /srv/in-the-loop/proof-data/work/20261225-020039-time-the-quick-checker-check-with-declar-a6dbdb44152e/2026122",
+        "     Running lib/tests/archive_tools.rs (/home/filip/.cache/in-the-loop/checker-timing/tmpkjd8kqte/build/test-fast/deps/archive_tools-a991d21cab610107)",
+        "test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.34s [2s with the others]",
+        "     Running lib/tests/legacy_text.rs (/home/filip/.cache/in-the-loop/checker-timing/tmpkjd8kqte/build/test-fast/deps/legacy_text-4cff8f781d1b1d0f)",
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.43s [4s with the others]",
+        "     Running lib/tests/inspect_diff.rs (/home/filip/.cache/in-the-loop/checker-timing/tmpkjd8kqte/build/test-fast/deps/inspect_diff-5b9663f20bdfe1f2)",
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.30s [3s with the others]",
+        "     Running lib/tests/induction.rs (/home/filip/.cache/in-the-loop/checker-timing/tmpkjd8kqte/build/test-fast/deps/induction-eb04d0b98322892d)",
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.38s [2s with the others]",
+        "     Running the doctests",
+        "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s [4s with the others]",
+        "     Running lib/tests/foundations.rs (/home/filip/.cache/in-the-loop/checker-timing/tmpkjd8kqte/build/test-fast/deps/foundations-f949d91490b944b8)",
+        "test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 19.76s [20s with the others]",
+        "     Running lib/src/lib.rs (/home/filip/.cache/in-the-loop/checker-timing/tmpkjd8kqte/build/test-fast/deps/jvmcontract-d60a0f1bb5404bf1)",
+        "test result: ok. 366 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 19.73s [20s with the others]",
+        "cargo test: 69 test binaries, 4 at a time, in 313s",
+        "ITL test evidence {\"schema\":\"test-evidence/v2\",\"run\":\"01f65ece4a23446794d01a39fce0aad6\",\"outcome\":\"failed/incomplete\",\"clean\":{\"targets\":74,\"executed\":981,\"skipped\":18},\"suites\":[{\"target\":\"lib/tests/observations.rs\",\"state\":\"failed/incomplete\",\"executed\":11,\"skipped\":1,\"failed\":2,\"errors\":0,\"firstF",
+        "default tier: 7 of 9 passed; failed: cargo test, verification/test_workflow_replay.py",
+        "Child CPU seconds {'compiler': 746.2100000000006, 'linker': 36.62, 'javac': 1375.5299999999993, 'jbmc': 95.52000000000001, 'java': 111.39000000000014, 'cadical': 182.413112224, 'other': 319.29434677599966}"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        }
+      },
+      "evidence": [
+        {
+          "source": "log: this repository's test runner",
+          "executed": 996,
+          "skipped": 19,
+          "failed": 4,
+          "errors": 0,
+          "suites": [
+            "lib/tests/observations.rs",
+            "lib/tests/predicate_replay.rs",
+            "verification/test_workflow_replay.py"
+          ],
+          "runs": 1,
+          "files": 77,
+          "failing": [],
+          "erroring": [],
+          "unreadable": [
+            "run 01f65ece4a23446794d01a39fce0aad6 has unresolved failures"
+          ],
+          "attempts": [
+            {
+              "run": "01f65ece4a23446794d01a39fce0aad6",
+              "target": "lib/tests/observations.rs",
+              "first": {
+                "names": [
+                  "box_office_specs_say_what_its_source_does",
+                  "every_box_office_entry_point_has_a_spec_that_matches_its_golden_text"
+                ],
+                "log": "759bc85f33b64121bbdec6702181d896/output.log",
+                "exit": 101,
+                "executed": 11,
+                "failed": 2,
+                "errors": 0,
+                "skipped": 1
+              },
+              "outcome": "failed/incomplete",
+              "attempts": [
+                {
+                  "number": 1,
+                  "case": null,
+                  "executed": 11,
+                  "skipped": 1,
+                  "failed": 2,
+                  "errors": 0,
+                  "exit": 101,
+                  "termination": {
+                    "exit": 101
+                  },
+                  "log": "759bc85f33b64121bbdec6702181d896/output.log",
+                  "seconds": 17.845869300988852
+                },
+                {
+                  "number": 2,
+                  "case": "box_office_specs_say_what_its_source_does",
+                  "executed": 1,
+                  "skipped": 0,
+                  "failed": 1,
+                  "errors": 0,
+                  "exit": 101,
+                  "termination": {
+                    "exit": 101
+                  },
+                  "log": "f563f72917564c1b9ed90862870bb568/output.log",
+                  "seconds": 0.9506854149949504
+                },
+                {
+                  "number": 2,
+                  "case": "every_box_office_entry_point_has_a_spec_that_matches_its_golden_text",
+                  "executed": 1,
+                  "skipped": 0,
+                  "failed": 1,
+                  "errors": 0,
+                  "exit": 101,
+                  "termination": {
+                    "exit": 101
+                  },
+                  "log": "00fdb9252eee4384a74757ba7ce58968/output.log",
+                  "seconds": 1.0537160269886954
+                }
+              ]
+            },
+            {
+              "run": "01f65ece4a23446794d01a39fce0aad6",
+              "target": "lib/tests/predicate_replay.rs",
+              "first": {
+                "names": [
+                  "rust_cli_and_python_readers_agree_on_boolean_replay_and_interface_specialization"
+                ],
+                "log": "3f5ab294db414dc8a274befad39246a0/output.log",
+                "exit": 101,
+                "executed": 1,
+                "failed": 1,
+                "errors": 0,
+                "skipped": 0
+              },
+              "outcome": "failed/incomplete",
+              "attempts": [
+                {
+                  "number": 1,
+                  "case": null,
+                  "executed": 1,
+                  "skipped": 0,
+                  "failed": 1,
+                  "errors": 0,
+                  "exit": 101,
+                  "termination": {
+                    "exit": 101
+                  },
+                  "log": "3f5ab294db414dc8a274befad39246a0/output.log",
+                  "seconds": 0.9485732250032015
+                },
+                {
+                  "number": 2,
+                  "case": "rust_cli_and_python_readers_agree_on_boolean_replay_and_interface_specialization",
+                  "executed": 1,
+                  "skipped": 0,
+                  "failed": 1,
+                  "errors": 0,
+                  "exit": 101,
+                  "termination": {
+                    "exit": 101
+                  },
+                  "log": "2a668749625c4fcfae336c0ac3a89829/output.log",
+                  "seconds": 0.5247690830001375
+                }
+              ]
+            },
+            {
+              "run": "01f65ece4a23446794d01a39fce0aad6",
+              "target": "verification/test_workflow_replay.py",
+              "first": {
+                "names": [
+                  "test_workflow_replay.WorkflowReplay.test_workflow_records_match_the_reviewed_baseline"
+                ],
+                "log": "b7792cc8de1c4167bb50c6e397186c0c/output.log",
+                "exit": 1,
+                "executed": 3,
+                "failed": 1,
+                "errors": 0,
+                "skipped": 0
+              },
+              "outcome": "failed/incomplete",
+              "attempts": [
+                {
+                  "number": 1,
+                  "case": null,
+                  "executed": 3,
+                  "skipped": 0,
+                  "failed": 1,
+                  "errors": 0,
+                  "exit": 1,
+                  "termination": {
+                    "exit": 1
+                  },
+                  "log": "b7792cc8de1c4167bb50c6e397186c0c/output.log",
+                  "seconds": 0.38031225799932145
+                },
+                {
+                  "number": 2,
+                  "case": "test_workflow_replay.WorkflowReplay.test_workflow_records_match_the_reviewed_baseline",
+                  "executed": 1,
+                  "skipped": 0,
+                  "failed": 1,
+                  "errors": 0,
+                  "exit": 1,
+                  "termination": {
+                    "exit": 1
+                  },
+                  "log": "46779d83b0bb4262a550cec472b69228/output.log",
+                  "seconds": 0.59651155800384
+                }
+              ]
+            }
+          ],
+          "runRecords": [
+            {
+              "id": "01f65ece4a23446794d01a39fce0aad6",
+              "targetCount": 77
+            }
+          ],
+          "type": "tests",
+          "promised": {
+            "min": 600,
+            "reader": "repository-test-runner"
+          },
+          "unmet": [
+            "1 report(s) could not be read: run 01f65ece4a23446794d01a39fce0aad6 has unresolved failures",
+            "4 test(s) failed and 0 ended in an error"
+          ]
+        }
+      ],
+      "unmet": [
+        "1 report(s) could not be read: run 01f65ece4a23446794d01a39fce0aad6 has unresolved failures",
+        "4 test(s) failed and 0 ended in an error"
+      ]
+    }
+  ],
+  "outputs": [
+    {
+      "path": "timing.json",
+      "change": "added",
+      "bytes": 4224,
+      "sha256": "a6dbb313e1f18ee0c809b79a68e320ff8503abae0c959b5e4811cc89c2af0535",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-25T02:17:32+00:00",
+    "applied": [],
+    "conflicts": [],
+    "kept": [
+      "timing.json"
+    ],
+    "before": {
+      "timing.json": null
+    },
+    "why": "not applied: the job failed",
+    "staged": "9baf5bf32c0d6727237a9eb574cf6c154219bc052481c0fd002a10d587096095",
+    "disk": {
+      "resultBytes": 114688,
+      "retainedBytes": 4203081728
+    }
+  },
+  "attempt": {
+    "id": "20261225-020039-time-the-quick-checker-check-with-declar-a6dbdb44152e.001.006fbf",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261225-020039-time-the-quick-checker-check-with-declar-a6dbdb44152e/001-006fbf",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "4399f3821fec0da4ea909fdc642214b5755ee295e61d37449823f46781c021e7",
+      "view": "/srv/in-the-loop/proof-data/work/20261225-020039-time-the-quick-checker-check-with-declar-a6dbdb44152e/20261225-020039-time-the-quick-checker-check-with-declar-a6dbdb44152e.001.006fbf/readiness/4399f3821fec0da4",
+      "env": "ITL_CHECKER_CRATES",
+      "tools": {
+        "ITL_READINESS_M2": "/srv/in-the-loop/proof-data/work/20261225-020039-time-the-quick-checker-check-with-declar-a6dbdb44152e/20261225-020039-time-the-quick-checker-check-with-declar-a6dbdb44152e.001.006fbf/readiness/4399f3821fec0da4/m2",
+        "ITL_READINESS_FETCHED_M2": "/srv/in-the-loop/proof-data/work/20261225-020039-time-the-quick-checker-check-with-declar-a6dbdb44152e/20261225-020039-time-the-quick-checker-check-with-declar-a6dbdb44152e.001.006fbf/readiness/4399f3821fec0da4/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/srv/in-the-loop/proof-data/work/20261225-020039-time-the-quick-checker-check-with-declar-a6dbdb44152e/20261225-020039-time-the-quick-checker-check-with-declar-a6dbdb44152e.001.006fbf/readiness/4399f3821fec0da4/itl-readiness.init.gradle"
+      },
+      "bundleDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "receiptAt": "2026-12-25T02:03:39+00:00",
+      "level": "readable",
+      "reads": [
+        {
+          "path": "~/.cargo/registry/index/index.crates.io-1949cf8c6b5b557f",
+          "verified": false
+        },
+        {
+          "path": "~/.rustup/toolchains/stable-x86_64-unknown-linux-gnu",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+          "verified": false
+        },
+        {
+          "path": "~/tools/jj/jj",
+          "verified": false
+        },
+        {
+          "path": "~/.cache/in-the-loop/python-case-seconds.json",
+          "verified": false
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261225-020156-resolve-4399f3821fec-read-the-checker-to",
+        "host": "claude-vm",
+        "sourceLists": "d6b0262d74328284357bcb0aff36fa18d96596ce6537c2e35b9ba69f6c051bfc"
+      },
+      "downloadWaitSeconds": 0
+    }
+  ],
+  "preparationSeconds": 20.0,
+  "declared": [
+    {
+      "path": "timing.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261225-020039-time-the-quick-checker-check-with-declar-a6dbdb44152e.001.006fbf"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "failed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 0,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": {
+      "step": 1,
+      "name": "Time the quick selection",
+      "reason": "exit",
+      "exitCode": 1
+    }
+  },
+  "fulfillment": {
+    "state": "unfulfilled",
+    "unmet": [
+      {
+        "kind": "promise",
+        "step": 1,
+        "why": "1 report(s) could not be read: run 01f65ece4a23446794d01a39fce0aad6 has unresolved failures"
+      },
+      {
+        "kind": "promise",
+        "step": 1,
+        "why": "4 test(s) failed and 0 ended in an error"
+      }
+    ]
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 217.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 711.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 20.0,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 690.0,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 3471.1,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "test": 690.0
+    },
+    "queue": {
+      "writtenAt": "2026-12-25T02:00:40+00:00",
+      "announcedAt": null,
+      "seenAt": "2026-12-25T02:01:34+00:00",
+      "admittedAt": "2026-12-25T02:04:16+00:00",
+      "startedAt": "2026-12-25T02:04:16+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 162.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 216.0,
+        "state": "measured"
+      },
+      "decisions": [
+        {
+          "state": "waiting",
+          "why": "readiness 4399f3821fec has no receipt here yet, and no job in the queue resolves it: `python3 jobs/pipeline.py resolve` admits one (the watcher does)",
+          "at": "2026-12-25T02:01:35+00:00"
+        }
+      ],
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "conclusion": {
+    "workload": "verification",
+    "verdict": "none",
+    "scope": "the claims this job's steps put to a checker, at the bounds and the source revision of the job",
+    "counts": {
+      "established": 0,
+      "refuted": 0,
+      "open": 0
+    },
+    "asExpected": {
+      "examples": 0,
+      "unexpected": 0
+    },
+    "evidence": "the verdict lines in each step's `signals`, with their line numbers in its log"
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261225T021607Z-759508964b62b659",
+      "outputs": "20261225T021607Z-818182fd13d37f36",
+      "diff": "20261225T021607Z-875030f395513eaf",
+      "workdir": "20261225T021645Z-406589ea914a13ec"
+    }
+  },
+  "storage": {
+    "allocation": "20261225-020039-time-the-quick-checker-check-with-declar-a6dbdb44152e.001.006fbf",
+    "generation": "52787eeeedcd8866db646dca9883ded0",
+    "access": "ordinary",
+    "review": {
+      "members": 352,
+      "bytes": 10928384,
+      "allocation": "e8d46908cc2c7b5f72eba79709350a09",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 12884901888,
+    "freeAtStartBytes": 397648744448,
+    "peakBytes": 12885843968,
+    "endBytes": 4203028480,
+    "retainedBytes": 4203028480,
+    "samples": 39,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 12885823488,
+        "bytes": 4203008000,
+        "inodes": 153659
+      }
+    }
+  }
+}

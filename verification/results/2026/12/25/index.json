@@ -3,6 +3,38 @@
   "shard": "2026/12/25",
   "results": [
     {
+      "id": "20261225-020039-time-the-quick-checker-check-with-declar-a6dbdb44152e",
+      "title": "Time the quick checker check with declared offline inputs",
+      "status": "failed",
+      "summary": "failed: 1 failed step(s) in 11m30s, peak 9.6 GiB (estimated 10m00s, 12.0 GiB); 1 output file(s) changed; not fulfilled: 1 report(s) could not be read: run 01f65ece4a23446794d01a39fce0aad6 has unresolved failures (and 1 more); signals: cargo:tests×69",
+      "attention": [
+        "step 1 (Time the quick selection) exited 1, expected 0",
+        "step 1 (Time the quick selection) did not keep its promise: 1 report(s) could not be read: run 01f65ece4a23446794d01a39fce0aad6 has unresolved failures",
+        "step 1 (Time the quick selection) did not keep its promise: 4 test(s) failed and 0 ended in an error"
+      ],
+      "capabilities": [
+        "tests:cost"
+      ],
+      "purpose": "test",
+      "links": {
+        "paths": [
+          "lib/tools/checker_timing.py"
+        ]
+      },
+      "sourceCommit": "909514e6cbf6ceca0234ef43f581c97fa7ffba34",
+      "finishedAt": "2026-12-25T02:16:07+00:00",
+      "wallSeconds": 690.0,
+      "peakMemoryBytes": 10357231616,
+      "estimate": {
+        "cpus": 8.0,
+        "memoryBytes": 12884901888,
+        "durationSeconds": 600.0,
+        "notes": "Four Rust targets concurrently. In 58 quick checks of the checker the median peak was 8.5 GiB and the 90th percentile about 12 GiB. Allow extra time to compile dependencies once."
+      },
+      "host": "vm-1",
+      "result": "2026/12/25/20261225-020039-time-the-quick-checker-check-with-declar-a6dbdb44152e/result.json"
+    },
+    {
       "id": "20261225-020923-match-released-inputs-for-j09-of-the-set",
       "title": "Match released inputs for J09 of the setup spring-04-batch",
       "status": "passed",

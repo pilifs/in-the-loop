@@ -1,0 +1,295 @@
+rustc 1.99.1 (58cf8f9c3 2026-10-13)
+cargo 1.99.1 (5f94df478 2026-08-27)
+openjdk version "25.0.5" 2026-10-20 LTS
+OpenJDK Runtime Environment Temurin-25.0.5+8 (build 25.0.5+8-LTS)
+OpenJDK 64-Bit Server VM Temurin-25.0.5+8 (build 25.0.5+8-LTS, mixed mode, sharing)
+javac 25.0.5
+jj 0.47.1-d16ee1fc88a72c54142241b079a34bbf3b033bc0
+   Compiling libc v0.2.191
+   Compiling shlex v2.0.1
+   Compiling find-msvc-tools v0.1.15
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling object v0.39.1
+   Compiling autocfg v1.5.1
+   Compiling memchr v2.8.3
+   Compiling cfg-if v1.0.5
+   Compiling utf8parse v0.2.2
+   Compiling serde_core v1.0.229
+   Compiling anstyle-parse v1.0.0
+   Compiling num-traits v0.2.19
+   Compiling anstyle v1.0.14
+   Compiling rustix v1.1.6
+   Compiling crc32fast v1.5.3
+   Compiling getrandom v0.4.3
+   Compiling is_terminal_polyfill v1.70.2
+   Compiling zmij v1.0.23
+   Compiling syn v3.0.9
+   Compiling colorchoice v1.0.5
+   Compiling anstyle-query v1.1.5
+   Compiling num-integer v0.1.47
+   Compiling anstream v1.0.0
+   Compiling aho-corasick v1.1.5
+   Compiling serde v1.0.229
+   Compiling heck v0.5.0
+   Compiling linux-raw-sys v0.12.1
+   Compiling bitflags v2.13.2
+   Compiling jobserver v0.1.35
+   Compiling serde_json v1.0.154
+   Compiling strsim v0.11.1
+   Compiling simd-adler32 v0.3.10
+   Compiling cc v1.10.0
+   Compiling clap_lex v1.1.1
+   Compiling adler2 v2.0.1
+   Compiling regex-syntax v0.8.11
+   Compiling miniz_oxide v0.9.1
+   Compiling clap_builder v4.6.7
+   Compiling ar_archive_writer v0.5.3
+   Compiling cadical v0.1.16
+   Compiling stacker v0.1.25
+   Compiling clap_derive v4.6.7
+   Compiling serde_derive v1.0.229
+   Compiling psm v0.1.32
+   Compiling regex-automata v0.4.18
+   Compiling num-bigint v0.4.8
+   Compiling once_cell v1.21.4
+   Compiling fastrand v2.5.0
+   Compiling itoa v1.0.18
+   Compiling tempfile v3.27.0
+   Compiling flate2 v1.1.10
+   Compiling regex v1.13.1
+   Compiling num-rational v0.4.2
+   Compiling clap v4.6.7
+   Compiling jvmcontract v0.1.0 (/srv/in-the-loop/proof-data/work/20261225-020039-time-the-quick-checker-check-with-declar-a6dbdb44152e/20261225-020039-time-the-quick-checker-check-with-declar-a6dbdb44152e.001.006fbf/work/lib)
+    Finished `test-fast` profile [optimized + debuginfo] target(s) in 2m 49s
+     Removed 527 files, 1.1GiB total
+1 changed file(s) reach 9 Python test file(s), cargo test
+  25 tests that take over 0.2 s are left for --slow
+ITL test run 01f65ece4a23446794d01a39fce0aad6
+FAIL verification/test_workflow_replay.py: retry did not clear ['test_workflow_replay.WorkflowReplay.test_workflow_records_match_the_reviewed_baseline']; first: /srv/in-the-loop/proof-data/work/20261225-020039-time-the-quick-checker-check-with-declar-a6dbdb44152e/20261225-020039-time-the-quick-checker-check-with-declar-a6dbdb44152e.001.006fbf/work/.test-evidence-f9f8b829cbac4ddf82e6bdefadf489d3/01f65ece4a23446794d01a39fce0aad6/b7792cc8de1c4167bb50c6e397186c0c/output.log; retry: /srv/in-the-loop/proof-data/work/20261225-020039-time-the-quick-checker-check-with-declar-a6dbdb44152e/20261225-020039-time-the-quick-checker-check-with-declar-a6dbdb44152e.001.006fbf/work/.test-evidence-f9f8b829cbac4ddf82e6bdefadf489d3/01f65ece4a23446794d01a39fce0aad6/46779d83b0bb4262a550cec472b69228/output.log
+F
+======================================================================
+FAIL: test_workflow_records_match_the_reviewed_baseline (test_workflow_replay.WorkflowReplay.test_workflow_records_match_the_reviewed_baseline)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/srv/in-the-loop/proof-data/work/20261225-020039-time-the-quick-checker-check-with-declar-a6dbdb44152e/20261225-020039-time-the-quick-checker-check-with-declar-a6dbdb44152e.001.006fbf/work/verification/test_workflow_replay.py", line 85, in test_workflow_records_match_the_reviewed_baseline
+    self.assertEqual(ran.returncode, 0, ran.stdout + ran.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 0 : bwrap: No permissions to create a new namespace, likely because the kernel does not allow non-privileged user namespaces. See <https://deb.li/bubblewrap> or <file:///usr/share/doc/bubblewrap/README.Debian.gz>.
+
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.378s
+
+FAILED (failures=1)
+
+replays: 168 saved cases of 15 components agree (1.42 s)
+  keeper/5b1ed4197d: slow, 0.34 s
+  verdicts/3deac23000: slow, 0.07 s
+     Running lib/tests/claims.rs (/home/filip/.cache/in-the-loop/checker-timing/tmpkjd8kqte/build/test-fast/deps/claims-99d54c4869d652ae)
+test result: ok. 58 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 58.07s [58s with the others]
+     Running lib/tests/application_core.rs (/home/filip/.cache/in-the-loop/checker-timing/tmpkjd8kqte/build/test-fast/deps/application_core-b0dc7f04b2cbb6a5)
+test result: ok. 12 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 16.34s [16s with the others]
+     Running lib/tests/summaries.rs (/home/filip/.cache/in-the-loop/checker-timing/tmpkjd8kqte/build/test-fast/deps/summaries-364feb5299b3abb7)
+test result: ok. 40 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 27.20s [27s with the others]
+     Running lib/tests/heap.rs (/home/filip/.cache/in-the-loop/checker-timing/tmpkjd8kqte/build/test-fast/deps/heap-dce5de89d80fd4cb)
+test result: ok. 49 passed; 0 failed; 9 ignored; 0 measured; 0 filtered out; finished in 119.90s [120s with the others]
+     Running lib/tests/integration.rs (/home/filip/.cache/in-the-loop/checker-timing/tmpkjd8kqte/build/test-fast/deps/integration-af5bce6ba2d3279d)
+test result: ok. 65 passed; 0 failed; 3 ignored; 0 measured; 0 filtered out; finished in 124.00s [124s with the others]
+     Running lib/tests/alignment.rs (/home/filip/.cache/in-the-loop/checker-timing/tmpkjd8kqte/build/test-fast/deps/alignment-f010393a2ff631fb)
+test result: ok. 34 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 27.56s [28s with the others]
+     Running lib/tests/application_core_joint.rs (/home/filip/.cache/in-the-loop/checker-timing/tmpkjd8kqte/build/test-fast/deps/application_core_joint-dd7c31115db29690)
+test result: ok. 5 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 11.10s [11s with the others]
+     Running lib/tests/observations.rs (/home/filip/.cache/in-the-loop/checker-timing/tmpkjd8kqte/build/test-fast/deps/observations-27051fd6f8d1f730)
+
+running 12 tests
+test box_office_examples_compare_as_their_boundary_diffs_say ... ignored, cost:proof: Box Office's ten example patches, each applied to a copy, compiled with javac and walked against its Spring class path, ~26 s; a smaller fixture can't show that the examples' own boundary diffs still hold; proxy: two_builds_of_the_joint_example_compare_into_accounted_obligations, every_box_office_entry_point_has_a_spec_that_matches_its_golden_text
+test box_office_specs_say_what_its_source_does ... FAILED
+test every_box_office_entry_point_has_a_spec_that_matches_its_golden_text ... FAILED
+test entry_points_a_key_does_not_tell_apart_are_unresolved ... ok
+test a_renamed_handler_or_path_variable_is_the_same_entry_point ... ok
+test the_command_prints_the_specs_as_text_and_json ... ok
+test a_route_observes_its_response_status_and_event ... ok
+test a_changed_shape_is_changed_not_preserved ... ok
+test what_the_analysis_cannot_see_stays_in_the_spec ... ok
+test the_command_compares_against_an_earlier_builds_specs ... ok
+test the_specs_are_the_same_for_the_refactor_and_say_where_the_defects_differ ... ok
+test two_builds_of_the_joint_example_compare_into_accounted_obligations ... ok
+
+failures:
+
+---- box_office_specs_say_what_its_source_does stdout ----
+
+thread 'box_office_specs_say_what_its_source_does' (30039) panicked at tests/observations.rs:432:5:
+Box Office's Gradle build, offline (examples/apps/boxoffice/gradlew --offline) not available: set JVMCONTRACT_SKIP_MISSING_TOOLS=1 to skip the tests that need it
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- every_box_office_entry_point_has_a_spec_that_matches_its_golden_text stdout ----
+
+thread 'every_box_office_entry_point_has_a_spec_that_matches_its_golden_text' (30044) panicked at tests/observations.rs:432:5:
+Box Office's Gradle build, offline (examples/apps/boxoffice/gradlew --offline) not available: set JVMCONTRACT_SKIP_MISSING_TOOLS=1 to skip the tests that need it
+
+
+failures:
+    box_office_specs_say_what_its_source_does
+    every_box_office_entry_point_has_a_spec_that_matches_its_golden_text
+
+test result: FAILED. 9 passed; 2 failed; 1 ignored; 0 measured; 0 filtered out; finished in 17.79s
+
+
+error: test failed, to rerun pass `--test observations`
+FAIL lib/tests/observations.rs: unresolved assertions ['box_office_specs_say_what_its_source_does', 'every_box_office_entry_point_has_a_spec_that_matches_its_golden_text']; 0 planned cases did not finish; first output: /srv/in-the-loop/proof-data/work/20261225-020039-time-the-quick-checker-check-with-declar-a6dbdb44152e/20261225-020039-time-the-quick-checker-check-with-declar-a6dbdb44152e.001.006fbf/work/.test-evidence-f9f8b829cbac4ddf82e6bdefadf489d3/01f65ece4a23446794d01a39fce0aad6/759bc85f33b64121bbdec6702181d896/output.log
+     Running lib/tests/application_core_objects.rs (/home/filip/.cache/in-the-loop/checker-timing/tmpkjd8kqte/build/test-fast/deps/application_core_objects-277ff2bbbd69cb8f)
+test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 26.96s [27s with the others]
+     Running lib/tests/pairing.rs (/home/filip/.cache/in-the-loop/checker-timing/tmpkjd8kqte/build/test-fast/deps/pairing-b733141c5ad517a4)
+test result: ok. 24 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 33.60s [34s with the others]
+     Running lib/tests/reuse_summaries.rs (/home/filip/.cache/in-the-loop/checker-timing/tmpkjd8kqte/build/test-fast/deps/reuse_summaries-d03f2775e5934d62)
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 29.39s [29s with the others]
+     Running lib/tests/observed_countermodels.rs (/home/filip/.cache/in-the-loop/checker-timing/tmpkjd8kqte/build/test-fast/deps/observed_countermodels-55ad4866c989c953)
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 15.57s [16s with the others]
+     Running lib/tests/conformance.rs (/home/filip/.cache/in-the-loop/checker-timing/tmpkjd8kqte/build/test-fast/deps/conformance-651eb0c48e284b31)
+test result: ok. 11 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 206.83s [207s with the others]
+     Running lib/tests/effects.rs (/home/filip/.cache/in-the-loop/checker-timing/tmpkjd8kqte/build/test-fast/deps/effects-391a5e44ba873505)
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 38.60s [39s with the others]
+     Running lib/tests/preparation.rs (/home/filip/.cache/in-the-loop/checker-timing/tmpkjd8kqte/build/test-fast/deps/preparation-36eb538d73952f42)
+test result: ok. 1 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 18.60s [19s with the others]
+     Running lib/tests/value_parameters.rs (/home/filip/.cache/in-the-loop/checker-timing/tmpkjd8kqte/build/test-fast/deps/value_parameters-fc3d819c53f2a0ee)
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.68s [8s with the others]
+     Running lib/tests/reuse.rs (/home/filip/.cache/in-the-loop/checker-timing/tmpkjd8kqte/build/test-fast/deps/reuse-7794b7490c1521b7)
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 13.66s [14s with the others]
+     Running lib/tests/dependencies.rs (/home/filip/.cache/in-the-loop/checker-timing/tmpkjd8kqte/build/test-fast/deps/dependencies-021209a767ec1137)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.25s [7s with the others]
+     Running lib/tests/environment_responses.rs (/home/filip/.cache/in-the-loop/checker-timing/tmpkjd8kqte/build/test-fast/deps/environment_responses-823e85f1c625807e)
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 33.18s [33s with the others]
+     Running lib/tests/values.rs (/home/filip/.cache/in-the-loop/checker-timing/tmpkjd8kqte/build/test-fast/deps/values-0d36c4c02e5d2159)
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 12.60s [13s with the others]
+     Running lib/tests/lemma_countermodels.rs (/home/filip/.cache/in-the-loop/checker-timing/tmpkjd8kqte/build/test-fast/deps/lemma_countermodels-c3e4b72bd7efc8fc)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.24s [8s with the others]
+     Running lib/tests/environment.rs (/home/filip/.cache/in-the-loop/checker-timing/tmpkjd8kqte/build/test-fast/deps/environment-13e87c3f7b347ea6)
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 119.32s [119s with the others]
+     Running lib/tests/paired_array_roots.rs (/home/filip/.cache/in-the-loop/checker-timing/tmpkjd8kqte/build/test-fast/deps/paired_array_roots-b2073df74c693ef9)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.44s [14s with the others]
+     Running lib/tests/class_bindings.rs (/home/filip/.cache/in-the-loop/checker-timing/tmpkjd8kqte/build/test-fast/deps/class_bindings-98056079b8da5166)
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.26s [4s with the others]
+     Running lib/tests/setting_countermodels.rs (/home/filip/.cache/in-the-loop/checker-timing/tmpkjd8kqte/build/test-fast/deps/setting_countermodels-d7d09edee5deb04c)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.79s [4s with the others]
+     Running lib/tests/stand_in.rs (/home/filip/.cache/in-the-loop/checker-timing/tmpkjd8kqte/build/test-fast/deps/stand_in-a1ae05312ead48cc)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.50s [4s with the others]
+     Running lib/tests/compare.rs (/home/filip/.cache/in-the-loop/checker-timing/tmpkjd8kqte/build/test-fast/deps/compare-cd52c0f91387e773)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 19.66s [20s with the others]
+     Running lib/tests/pairing_countermodels.rs (/home/filip/.cache/in-the-loop/checker-timing/tmpkjd8kqte/build/test-fast/deps/pairing_countermodels-43950c49b277ee42)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 15.62s [16s with the others]
+     Running lib/tests/environment_quotes.rs (/home/filip/.cache/in-the-loop/checker-timing/tmpkjd8kqte/build/test-fast/deps/environment_quotes-a627fafb18aecbc2)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.92s [15s with the others]
+     Running lib/tests/compare_domains.rs (/home/filip/.cache/in-the-loop/checker-timing/tmpkjd8kqte/build/test-fast/deps/compare_domains-dde3e0b8519928e3)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.34s [6s with the others]
+     Running lib/tests/loops.rs (/home/filip/.cache/in-the-loop/checker-timing/tmpkjd8kqte/build/test-fast/deps/loops-ba3cd325f995170e)
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.61s [4s with the others]
+     Running lib/tests/record_countermodels.rs (/home/filip/.cache/in-the-loop/checker-timing/tmpkjd8kqte/build/test-fast/deps/record_countermodels-afee83839eead7ed)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.72s [8s with the others]
+     Running lib/tests/interface_regression.rs (/home/filip/.cache/in-the-loop/checker-timing/tmpkjd8kqte/build/test-fast/deps/interface_regression-87f826f1558b2d47)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.24s [7s with the others]
+     Running lib/tests/tie_countermodels.rs (/home/filip/.cache/in-the-loop/checker-timing/tmpkjd8kqte/build/test-fast/deps/tie_countermodels-52dcea50236a023f)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.55s [7s with the others]
+     Running lib/tests/supertype_countermodels.rs (/home/filip/.cache/in-the-loop/checker-timing/tmpkjd8kqte/build/test-fast/deps/supertype_countermodels-0915e9bda1a5bd7e)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.70s [6s with the others]
+     Running lib/tests/fresh_pair_countermodels.rs (/home/filip/.cache/in-the-loop/checker-timing/tmpkjd8kqte/build/test-fast/deps/fresh_pair_countermodels-d12f180c9cb4f032)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.12s [7s with the others]
+     Running lib/tests/allocation_countermodels.rs (/home/filip/.cache/in-the-loop/checker-timing/tmpkjd8kqte/build/test-fast/deps/allocation_countermodels-29a263e24ecf742f)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.89s [9s with the others]
+     Running lib/tests/rule_countermodels.rs (/home/filip/.cache/in-the-loop/checker-timing/tmpkjd8kqte/build/test-fast/deps/rule_countermodels-a97ecaee6a835d73)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.34s [2s with the others]
+     Running lib/tests/thrown_pair_countermodels.rs (/home/filip/.cache/in-the-loop/checker-timing/tmpkjd8kqte/build/test-fast/deps/thrown_pair_countermodels-193dd362571ede4e)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 11.47s [11s with the others]
+     Running lib/tests/reach_countermodels.rs (/home/filip/.cache/in-the-loop/checker-timing/tmpkjd8kqte/build/test-fast/deps/reach_countermodels-2b997e111c6502c4)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.05s [5s with the others]
+     Running lib/tests/string_literals.rs (/home/filip/.cache/in-the-loop/checker-timing/tmpkjd8kqte/build/test-fast/deps/string_literals-4d201c8c13d50f54)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.16s [6s with the others]
+     Running lib/tests/interface_parameters.rs (/home/filip/.cache/in-the-loop/checker-timing/tmpkjd8kqte/build/test-fast/deps/interface_parameters-9a1002e04c0fc4cb)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.55s [2s with the others]
+     Running lib/tests/object_strings.rs (/home/filip/.cache/in-the-loop/checker-timing/tmpkjd8kqte/build/test-fast/deps/object_strings-beacd6f0003632b6)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.98s [5s with the others]
+     Running lib/tests/throwable_countermodels.rs (/home/filip/.cache/in-the-loop/checker-timing/tmpkjd8kqte/build/test-fast/deps/throwable_countermodels-73e1f1e64516b967)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.36s [2s with the others]
+     Running lib/tests/frame_countermodels.rs (/home/filip/.cache/in-the-loop/checker-timing/tmpkjd8kqte/build/test-fast/deps/frame_countermodels-b731e2674dee0493)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.00s [2s with the others]
+     Running lib/tests/log_countermodels.rs (/home/filip/.cache/in-the-loop/checker-timing/tmpkjd8kqte/build/test-fast/deps/log_countermodels-5ea180042de3d0a8)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.90s [2s with the others]
+     Running lib/tests/effect_countermodels.rs (/home/filip/.cache/in-the-loop/checker-timing/tmpkjd8kqte/build/test-fast/deps/effect_countermodels-acac1c8acba59d05)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.60s [5s with the others]
+     Running lib/tests/loop_countermodels.rs (/home/filip/.cache/in-the-loop/checker-timing/tmpkjd8kqte/build/test-fast/deps/loop_countermodels-84c7b6ee3b7b5ab4)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.67s [2s with the others]
+     Running lib/tests/model_countermodels.rs (/home/filip/.cache/in-the-loop/checker-timing/tmpkjd8kqte/build/test-fast/deps/model_countermodels-2e1a459c63dd3a4b)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.43s [1s with the others]
+     Running lib/tests/contract_countermodels.rs (/home/filip/.cache/in-the-loop/checker-timing/tmpkjd8kqte/build/test-fast/deps/contract_countermodels-2775dcd6614c009d)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.44s [1s with the others]
+     Running lib/tests/stand_in_countermodels.rs (/home/filip/.cache/in-the-loop/checker-timing/tmpkjd8kqte/build/test-fast/deps/stand_in_countermodels-cc17e2c687e561c8)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.85s [2s with the others]
+     Running lib/tests/stub_countermodels.rs (/home/filip/.cache/in-the-loop/checker-timing/tmpkjd8kqte/build/test-fast/deps/stub_countermodels-96e273f1f897e898)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.03s [2s with the others]
+     Running lib/tests/binding_countermodels.rs (/home/filip/.cache/in-the-loop/checker-timing/tmpkjd8kqte/build/test-fast/deps/binding_countermodels-a386140abcac8ae7)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.15s [2s with the others]
+     Running lib/tests/tiers.rs (/home/filip/.cache/in-the-loop/checker-timing/tmpkjd8kqte/build/test-fast/deps/tiers-b8c6f9de63f01f4f)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.64s [1s with the others]
+     Running lib/tests/appendable_and_linebreaks.rs (/home/filip/.cache/in-the-loop/checker-timing/tmpkjd8kqte/build/test-fast/deps/appendable_and_linebreaks-dfb748c4e44afd93)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.23s [3s with the others]
+     Running lib/tests/scoped.rs (/home/filip/.cache/in-the-loop/checker-timing/tmpkjd8kqte/build/test-fast/deps/scoped-a146a39c182b6ad1)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.95s [2s with the others]
+     Running lib/src/main.rs (/home/filip/.cache/in-the-loop/checker-timing/tmpkjd8kqte/build/test-fast/deps/jvmcontract-da14d6c9015104de)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s [0s with the others]
+     Running lib/tests/function_countermodels.rs (/home/filip/.cache/in-the-loop/checker-timing/tmpkjd8kqte/build/test-fast/deps/function_countermodels-8fcf7fb39aac4c1a)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 17.74s [18s with the others]
+     Running lib/tests/lrat_wire.rs (/home/filip/.cache/in-the-loop/checker-timing/tmpkjd8kqte/build/test-fast/deps/lrat_wire-1ab652fcb7b63f42)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s [0s with the others]
+     Running lib/tests/library_use.rs (/home/filip/.cache/in-the-loop/checker-timing/tmpkjd8kqte/build/test-fast/deps/library_use-40b5f74dbb79757a)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s [0s with the others]
+     Running lib/tests/cold_factory_lookup.rs (/home/filip/.cache/in-the-loop/checker-timing/tmpkjd8kqte/build/test-fast/deps/cold_factory_lookup-cdbb8cdb9635e13a)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s [0s with the others]
+     Running lib/tests/predicate_replay.rs (/home/filip/.cache/in-the-loop/checker-timing/tmpkjd8kqte/build/test-fast/deps/predicate_replay-35bdaae9c3152cba)
+
+running 1 test
+test rust_cli_and_python_readers_agree_on_boolean_replay_and_interface_specialization ... FAILED
+
+failures:
+
+---- rust_cli_and_python_readers_agree_on_boolean_replay_and_interface_specialization stdout ----
+
+thread 'rust_cli_and_python_readers_agree_on_boolean_replay_and_interface_specialization' (57680) panicked at tests/predicate_replay.rs:26:5:
+expected live CLI execution, got:
+s
+----------------------------------------------------------------------
+Ran 1 test in 0.230s
+
+OK (skipped=1)
+
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    rust_cli_and_python_readers_agree_on_boolean_replay_and_interface_specialization
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.94s
+
+
+error: test failed, to rerun pass `--test predicate_replay`
+FAIL lib/tests/predicate_replay.rs: unresolved assertions ['rust_cli_and_python_readers_agree_on_boolean_replay_and_interface_specialization']; 0 planned cases did not finish; first output: /srv/in-the-loop/proof-data/work/20261225-020039-time-the-quick-checker-check-with-declar-a6dbdb44152e/20261225-020039-time-the-quick-checker-check-with-declar-a6dbdb44152e.001.006fbf/work/.test-evidence-f9f8b829cbac4ddf82e6bdefadf489d3/01f65ece4a23446794d01a39fce0aad6/3f5ab294db414dc8a274befad39246a0/output.log
+     Running lib/tests/archive_tools.rs (/home/filip/.cache/in-the-loop/checker-timing/tmpkjd8kqte/build/test-fast/deps/archive_tools-a991d21cab610107)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.34s [2s with the others]
+     Running lib/tests/legacy_text.rs (/home/filip/.cache/in-the-loop/checker-timing/tmpkjd8kqte/build/test-fast/deps/legacy_text-4cff8f781d1b1d0f)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.43s [4s with the others]
+     Running lib/tests/inspect_diff.rs (/home/filip/.cache/in-the-loop/checker-timing/tmpkjd8kqte/build/test-fast/deps/inspect_diff-5b9663f20bdfe1f2)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.30s [3s with the others]
+     Running lib/tests/induction.rs (/home/filip/.cache/in-the-loop/checker-timing/tmpkjd8kqte/build/test-fast/deps/induction-eb04d0b98322892d)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.38s [2s with the others]
+     Running the doctests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s [4s with the others]
+     Running lib/tests/foundations.rs (/home/filip/.cache/in-the-loop/checker-timing/tmpkjd8kqte/build/test-fast/deps/foundations-f949d91490b944b8)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 19.76s [20s with the others]
+     Running lib/src/lib.rs (/home/filip/.cache/in-the-loop/checker-timing/tmpkjd8kqte/build/test-fast/deps/jvmcontract-d60a0f1bb5404bf1)
+test result: ok. 366 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 19.73s [20s with the others]
+cargo test: 69 test binaries, 4 at a time, in 313s
+ITL test evidence {"schema":"test-evidence/v2","run":"01f65ece4a23446794d01a39fce0aad6","outcome":"failed/incomplete","clean":{"targets":74,"executed":981,"skipped":18},"suites":[{"target":"lib/tests/observations.rs","state":"failed/incomplete","executed":11,"skipped":1,"failed":2,"errors":0,"firstFailure":{"names":["box_office_specs_say_what_its_source_does","every_box_office_entry_point_has_a_spec_that_matches_its_golden_text"],"log":"759bc85f33b64121bbdec6702181d896/output.log","exit":101,"executed":11,"failed":2,"errors":0,"skipped":1},"attempts":[{"number":1,"case":null,"executed":11,"skipped":1,"failed":2,"errors":0,"exit":101,"termination":{"exit":101},"log":"759bc85f33b64121bbdec6702181d896/output.log","seconds":17.845869300988852},{"number":2,"case":"box_office_specs_say_what_its_source_does","executed":1,"skipped":0,"failed":1,"errors":0,"exit":101,"termination":{"exit":101},"log":"f563f72917564c1b9ed90862870bb568/output.log","seconds":0.9506854149949504},{"number":2,"case":"every_box_office_entry_point_has_a_spec_that_matches_its_golden_text","executed":1,"skipped":0,"failed":1,"errors":0,"exit":101,"termination":{"exit":101},"log":"00fdb9252eee4384a74757ba7ce58968/output.log","seconds":1.0537160269886954}]},{"target":"lib/tests/predicate_replay.rs","state":"failed/incomplete","executed":1,"skipped":0,"failed":1,"errors":0,"firstFailure":{"names":["rust_cli_and_python_readers_agree_on_boolean_replay_and_interface_specialization"],"log":"3f5ab294db414dc8a274befad39246a0/output.log","exit":101,"executed":1,"failed":1,"errors":0,"skipped":0},"attempts":[{"number":1,"case":null,"executed":1,"skipped":0,"failed":1,"errors":0,"exit":101,"termination":{"exit":101},"log":"3f5ab294db414dc8a274befad39246a0/output.log","seconds":0.9485732250032015},{"number":2,"case":"rust_cli_and_python_readers_agree_on_boolean_replay_and_interface_specialization","executed":1,"skipped":0,"failed":1,"errors":0,"exit":101,"termination":{"exit":101},"log":"2a668749625c4fcfae336c0ac3a89829/output.log","seconds":0.5247690830001375}]},{"target":"verification/test_workflow_replay.py","state":"failed/incomplete","executed":3,"skipped":0,"failed":1,"errors":0,"firstFailure":{"names":["test_workflow_replay.WorkflowReplay.test_workflow_records_match_the_reviewed_baseline"],"log":"b7792cc8de1c4167bb50c6e397186c0c/output.log","exit":1,"executed":3,"failed":1,"errors":0,"skipped":0},"attempts":[{"number":1,"case":null,"executed":3,"skipped":0,"failed":1,"errors":0,"exit":1,"termination":{"exit":1},"log":"b7792cc8de1c4167bb50c6e397186c0c/output.log","seconds":0.38031225799932145},{"number":2,"case":"test_workflow_replay.WorkflowReplay.test_workflow_records_match_the_reviewed_baseline","executed":1,"skipped":0,"failed":1,"errors":0,"exit":1,"termination":{"exit":1},"log":"46779d83b0bb4262a550cec472b69228/output.log","seconds":0.59651155800384}]}]}
+default tier: 7 of 9 passed; failed: cargo test, verification/test_workflow_replay.py
+Child CPU seconds {'compiler': 746.2100000000006, 'linker': 36.62, 'javac': 1375.5299999999993, 'jbmc': 95.52000000000001, 'java': 111.39000000000014, 'cadical': 182.413112224, 'other': 319.29434677599966}
