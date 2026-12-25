@@ -3790,24 +3790,34 @@ impl<'a> Engine<'a> {
     /// the length is known: the cells hold any values from the first, zeros or not, and what is written there is lost
     /// ([`Obj::unknown`]). A proof then holds whatever they are, and a failure is asked of a run. That there is memory for
     /// it is assumed, but for the lengths a JVM refuses however much it has ([`crate::interp::LONGEST_ARRAY`]).
+    ///
+    /// Where the caller's arrays may have any length, what is written there is kept ([`fills`]). The array then has no cells
+    /// whatever its size is, and one path stands for a stream's buffer of any size.
     fn new_large_array(&mut self, path: &mut Path, element: Type, count: Bits) -> Step {
+        let class = Type::Array(Box::new(element)).descriptor();
+        self.push(path, Val::I(count.clone()));
+        if self.any_length {
+            return self.of_any_size(path, &count, &class, Self::make_large_array);
+        }
         let most = self.b.constant(i64::from(self.max_array_length), 32);
         let large = self.b.slt(&most, &count);
-        let class = Type::Array(Box::new(element)).descriptor();
-        self.push(path, Val::I(count));
         self.branch_exception_or(path, large, &class, Self::make_large_array, |_, path| path.resumed = true)
+    }
+
+    /// Makes an array of `count` elements, or throws where that is negative. The operands are on the stack.
+    fn of_any_size(&mut self, path: &mut Path, count: &Bits, class: &str, make: fn(&mut Self, &mut Path, &str) -> Step) -> Step {
+        let negative = self.b.negative(count);
+        if negative != FALSE && !path.cond.contains(&-negative) {
+            return self.branch_throw_or(path, negative, "java/lang/NegativeArraySizeException", |_, path| path.resumed = true);
+        }
+        make(self, path, class)
     }
 
     /// `Arrays.copyOf` of an array of numbers, to a length no bound holds of: the path parts likewise, and past the bound
     /// the copy has its length alone.
     fn new_large_copy(&mut self, path: &mut Path, original: usize, length: &Bits, held: usize) -> Step {
-        let most = self.b.constant((held as i64 + 1).max(i64::from(self.max_array_length)), 32);
-        let large = self.b.slt(&most, length);
         let class = path.objects[original].class.clone();
-        // The call runs again on the side within the bound, its arguments back on the stack.
-        self.push(path, Val::R(Some(original)));
-        self.push(path, Val::I(length.clone()));
-        self.branch_exception_or(path, large, &class, |engine, path, class| {
+        let make: fn(&mut Self, &mut Path, &str) -> Step = |engine, path, class| {
             let length = engine.pop_int(path)?;
             let Val::R(Some(original)) = engine.pop(path)? else { unreachable!("pushed above") };
             let fill = path.objects[original].filling().map(|source| {
@@ -3818,7 +3828,16 @@ impl<'a> Engine<'a> {
             });
             engine.push(path, Val::I(length));
             engine.make_large_array_of(path, class, fill)
-        }, |_, path| path.resumed = true)
+        };
+        // The call runs again on the side within the bound, its arguments back on the stack.
+        self.push(path, Val::R(Some(original)));
+        self.push(path, Val::I(length.clone()));
+        if self.any_length {
+            return self.of_any_size(path, length, &class, make);
+        }
+        let most = self.b.constant((held as i64 + 1).max(i64::from(self.max_array_length)), 32);
+        let large = self.b.slt(&most, length);
+        self.branch_exception_or(path, large, &class, make, |_, path| path.resumed = true)
     }
 
     /// `Arrays.copyOf` of an array of which the engine has no cells: the copy has them where its length is within the bound.

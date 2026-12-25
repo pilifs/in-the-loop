@@ -77,6 +77,17 @@ public class Lengths {
         return a[j] == (j >= from && j < to ? v : was);
     }
 
+    /** A new array has the length it is asked for and holds zeros. There is none of a negative length, and no copy either. */
+    static boolean made(byte[] a, int n, boolean copy, int j) {
+        if (n > 1000) return true;
+        try {
+            byte[] b = copy ? Arrays.copyOf(a, n) : new byte[n];
+            return n >= 0 && b.length == n && (copy || !has(n, j) || b[j] == 0);
+        } catch (NegativeArraySizeException e) {
+            return n < 0;
+        }
+    }
+
     /** From a text into a buffer the checker holds each cell of, and back. */
     static boolean taken(byte[] a, int from) {
         if (from < 0 || from > a.length - 3) return true;
@@ -180,7 +191,7 @@ public class Lengths {
             for (int i = 0; i < length; i++) c[i] = (char) random.nextInt();
             int i = random.nextInt(length + 3) - 1, j = random.nextInt(length + 3) - 1, k = random.nextInt(length + 3) - 1, n = random.nextInt(length + 3) - 1;
             byte x = (byte) random.nextInt(), y = (byte) random.nextInt();
-            boolean holds = oneValue(a.clone(), i, j) && written(a.clone(), i, j, x) && shifted(a.clone(), i, j, n, k) && resized(a, n, j) && cut(a, i, k, j)
+            boolean holds = oneValue(a.clone(), i, j) && written(a.clone(), i, j, x) && shifted(a.clone(), i, j, n, k) && resized(a, n, j) && cut(a, i, k, j) && made(a, n, x > 0, j)
                 && piece(c, i, k, j) && copied(a, j) && cloned(a, j, x) && filled(a.clone(), i, k, x, j) && taken(a, i) && given(a.clone(), i, x, y) && outside(a, i) && unsigned(c, i)
                 && wide(new long[length], i, random.nextLong()) && read(a, n);
             if (!holds) throw new AssertionError("round " + round);

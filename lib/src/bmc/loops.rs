@@ -1266,7 +1266,14 @@ impl Engine<'_> {
                 if x.of.of_a_piece() || y.of.of_a_piece() {
                     if own && y.moves && matches!(y.of, Scalar::Held(_)) && !x.of.of_a_piece() {
                         let same = Form::Apart(y.of.clone(), 0);
-                        stated.push((x.of.clone(), if failed.contains(&(x.of.clone(), same.shape())) { Form::AtMostOf(y.of.clone()) } else { same }));
+                        let has: Vec<bool> = (0..x.values.len()).map(|k| x.from(y, k) == 0).collect();
+                        if !has.contains(&false) && !failed.contains(&(x.of.clone(), same.shape())) {
+                            stated.push((x.of.clone(), same));
+                            continue;
+                        }
+                        // A buffer that is emptied still holds what it held, whatever the count beside it says.
+                        stated.push((x.of.clone(), Form::AtMostOf(y.of.clone())));
+                        stated.extend(excuses(known, &x.of, &same, &has));
                     }
                     continue;
                 }

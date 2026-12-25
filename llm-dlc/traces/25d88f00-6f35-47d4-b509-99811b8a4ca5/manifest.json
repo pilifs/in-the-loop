@@ -12,26 +12,26 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T02:23:52.287Z",
-  "ended": "2026-12-25T02:48:47.696Z",
-  "duration_seconds": 87895,
+  "ended": "2026-12-25T03:42:05.136Z",
+  "duration_seconds": 91093,
   "stats": {
     "turns": 1,
-    "api_calls": 2363,
-    "tool_calls": 3153,
+    "api_calls": 2460,
+    "tool_calls": 3293,
     "tool_errors": 36,
-    "compactions": 20,
+    "compactions": 21,
     "peak_context_tokens": 566868,
     "usage": {
-      "input_tokens": 4736,
-      "output_tokens": 3554060,
-      "cache_read_input_tokens": 788810007,
-      "cache_creation_input_tokens": 11214825
+      "input_tokens": 4932,
+      "output_tokens": 3763548,
+      "cache_read_input_tokens": 823047040,
+      "cache_creation_input_tokens": 11783711
     }
   },
   "tools": {
-    "Bash": 3130,
-    "TaskStop": 9,
-    "ToolSearch": 6,
+    "Bash": 3267,
+    "TaskStop": 11,
+    "ToolSearch": 7,
     "Read": 5,
     "Write": 2,
     "Skill": 1
@@ -324,24 +324,38 @@
     {
       "index": 20,
       "started": "2026-12-25T02:41:20.383Z",
-      "ended": "2026-12-25T02:48:47.696Z",
+      "ended": "2026-12-25T03:27:40.852Z",
       "turns": 0,
-      "api_calls": 36,
+      "api_calls": 109,
       "usage": {
-        "input_tokens": 72,
-        "output_tokens": 28107,
-        "cache_read_input_tokens": 5850458,
-        "cache_creation_input_tokens": 246378
+        "input_tokens": 220,
+        "output_tokens": 143051,
+        "cache_read_input_tokens": 36038755,
+        "cache_creation_input_tokens": 552667
       },
-      "peak_context_tokens": 260495
+      "peak_context_tokens": 566784
+    },
+    {
+      "index": 21,
+      "started": "2026-12-25T03:28:35.332Z",
+      "ended": "2026-12-25T03:42:05.136Z",
+      "turns": 0,
+      "api_calls": 24,
+      "usage": {
+        "input_tokens": 48,
+        "output_tokens": 94544,
+        "cache_read_input_tokens": 4048736,
+        "cache_creation_input_tokens": 262597
+      },
+      "peak_context_tokens": 276714
     }
   ],
   "log": {
-    "sha256": "9e9ded29fdb6d87e92900960e2c15aec2d7a512cce8d7be4b26701cbc8c7366f",
-    "bytes": 28325442,
-    "lines": 19377,
+    "sha256": "5b913c449b5f86aba2332e7f9ccec0a8d65784a7e4572d1d57f8861e5e9a93e8",
+    "bytes": 29533510,
+    "lines": 20225,
     "gzip_bytes": null,
-    "cutId": "3aae4c3763408a912cced4110202487dadc2d5e58cbd759b35a8de37bbfd85c9",
+    "cutId": "b9a74e1ceb0bd61da94e2f0836fb8628972889258ebb51d078451955e4891667",
     "generation": 1,
     "stream": "25d88f00-6f35-47d4-b509-99811b8a4ca5"
   },
@@ -610,6 +624,14 @@
       "summary": "Keep what a loop's buffer holds of its text (verification pending)",
       "body": "Streams that read through a buffer of their own stopped every proof about a text of any length. The buffer is filled again and\nagain by a loop, and the checker kept no link between it and the text. Many proofs through any number of operations also took so\nlong that a busy machine decided whether they finished.\n\n- Of an array that a loop fills by copying from a caller's text, the checker now keeps where in the text the content begins and how\n  much of it there is, beside the loop's own numbers.\n- Up to 48 inputs go 16 times round a loop, with plain numbers, before anything is guessed about it. A statement that one of them\n  breaks is not made. Nothing rests on these runs. In tries, the 47 slowest proofs mostly took a half to a sixth of their time.\n- An object that a branch has already decided on is recognized as the one it was. That is what stopped the JDK's\n  BufferedInputStream first.\n- A counterexample that is too long to write down no longer ends the search. A short one is looked for beside it, and only the\n  arrays' lengths are made small.\n- The second of the four attempts at a claim gets three quarters of the time left. In 471 recorded answers no later attempt had\n  decided a claim on which it ran out of time.\n\nA draft proved a false statement. The new random programs caught it before anything was committed: a statement that the search had\nwritten into the state itself was taken for one that other statements already say. It is always asked about now, and two tests fail\nwithout that.\n\nChecked with: test_costs.py run --changed (1,101 tests passed, 70 replays agree), 22 wrong versions of the new rules, of which the\ntests notice 21 (the last only lists assumptions that a proof does not need), and local tries that prove again the two questions\nthat the last batch lost to time. The slow tests were not run.\n\nThe results page has the finished batches any-length and any-length-laws: 394 of 471 answers decided, none against a JVM. Two of my\npredictions were wrong, both about numbers near 2^31.\n\nTwo batches ask all registered questions of this checker:\n- 20261225-023200-proof-03-buffers-i1-82d62be4\n- 20261225-023200-proof-03-buffers-i2-62bb8a9d\n- 20261225-023200-proof-03-buffers-i3-85d76d37\n- 20261225-023200-proof-03-buffers-i4-e950d160\n- 20261225-023200-proof-03-buffers-i5-86d7fdee\n- 20261225-023200-proof-03-buffers-i6-a6df43ab\n- 20261225-023200-proof-03-buffers-i7-b1436589\n- 20261225-023200-proof-03-buffers-law-l1-dc71c623\n- 20261225-023200-proof-03-buffers-law-l2-2563ef53\n- 20261225-023200-proof-03-buffers-law-l3-996e48a2\n- 20261225-023200-proof-03-buffers-law-l4-940c8d02\n- 20261225-023200-proof-03-buffers-law-u1-70c67676\n- 20261225-023200-proof-03-buffers-law-u2-2178dd71\n- 20261225-023200-proof-03-buffers-law-u3-f11adb79\n- 20261225-023200-proof-03-buffers-law-u4-a7ff402a\n- 20261225-023200-proof-03-buffers-law-u5-50dca37e\n- 20261225-023200-proof-03-buffers-law-u6-82e334a2\n- 20261225-023200-proof-03-buffers-t1-fe2439c1\n- 20261225-023200-proof-03-buffers-t2-0b380b92\n- 20261225-023200-proof-03-buffers-t3-11739eb3\n- 20261225-023200-proof-03-buffers-t4-b39cc5a0\n- 20261225-023200-proof-03-buffers-t5-a8c4f898\n- 20261225-023200-proof-03-buffers-t6-03f20629\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "9e9ded29fdb6d87e92900960e2c15aec2d7a512cce8d7be4b26701cbc8c7366f"
+    },
+    {
+      "change_id": "qnvmmyslppxxvvxvqlplktzmvvvzszmn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Follow buffers of any size and refuse runs that lack a class",
+      "body": "A new array whose size the input names was split into nine cases, one for each size up to eight and one for the rest. Behind a buffered stream each case went through every loop again. In the mode for arrays of any length such an array is now one case with any size, and so is a copy to a computed size. A negative size still throws NegativeArraySizeException first.\n\nA buffer that is emptied still holds what it held, whatever the count beside it says. The loop search now tries that a buffer holds at least as much as its count, and that the two are equal unless the count was put back. With both, the JDK's BufferedInputStream and BufferedReader and two buffered streams of Commons IO are followed through any number of reads with a buffer of 1 to 8,192 units. These are tries on the working copy, not recorded answers.\n\nA run on the JVM that ends for want of a class says nothing of the program. The checker took a NoClassDefFoundError for a violation when a library was missing from its class path, and reported it as confirmed by the JVM. It now says which class the run lacks and gives no verdict. None of the 226 recorded run files names such an error.\n\nChecked with the quick tests that the change reaches (1,060 executed, 19 skipped, none failed) and 70 saved replays, which agree. The 82 quick questions about texts of any length keep their recorded verdicts. Three wrong versions of the array rule were tried: two were noticed, and the third needed a new claim about negative sizes. The slow tests were not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "5b913c449b5f86aba2332e7f9ccec0a8d65784a7e4572d1d57f8861e5e9a93e8"
     }
   ],
   "logs": {
@@ -907,6 +929,15 @@
       "lines": 19377,
       "gzip_bytes": null,
       "cutId": "3aae4c3763408a912cced4110202487dadc2d5e58cbd759b35a8de37bbfd85c9",
+      "stream": "25d88f00-6f35-47d4-b509-99811b8a4ca5",
+      "generation": 1
+    },
+    "5b913c449b5f86aba2332e7f9ccec0a8d65784a7e4572d1d57f8861e5e9a93e8": {
+      "url": null,
+      "bytes": 29533510,
+      "lines": 20225,
+      "gzip_bytes": null,
+      "cutId": "b9a74e1ceb0bd61da94e2f0836fb8628972889258ebb51d078451955e4891667",
       "stream": "25d88f00-6f35-47d4-b509-99811b8a4ca5",
       "generation": 1
     }

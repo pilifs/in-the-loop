@@ -1917,7 +1917,7 @@ fn what_an_array_of_any_length_holds_is_known_wherever_it_is_read() {
     let Some(classes) = classes() else { return };
     let sampled = Command::new("java").arg("-cp").arg(classes).arg("claims.Lengths").output().expect("java runs");
     assert_eq!(String::from_utf8_lossy(&sampled.stdout).trim(), "ok", "{}", String::from_utf8_lossy(&sampled.stderr));
-    for name in ["oneValue", "written", "shifted", "resized", "cut", "piece", "copied", "cloned", "filled", "taken", "given", "outside", "unsigned", "wide", "read"] {
+    for name in ["oneValue", "written", "shifted", "resized", "made", "cut", "piece", "copied", "cloned", "filled", "taken", "given", "outside", "unsigned", "wide", "read"] {
         proved(classes, &format!("claims.Lengths#{name}"), ANY_LENGTH);
     }
     // The interpreter, which repeats a witness, throws where no JVM makes the copy, and makes none it is not willing to hold.
