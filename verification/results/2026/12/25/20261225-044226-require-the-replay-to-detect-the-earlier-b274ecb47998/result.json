@@ -1,0 +1,570 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261225-044226-require-the-replay-to-detect-the-earlier-b274ecb47998",
+  "title": "Require the replay to detect the earlier false equivalence proof",
+  "status": "failed",
+  "summary": "failed: 1 failed step(s) in 17m57s, peak 5.0 GiB (estimated 40m00s, 8.0 GiB); 1 output file(s) changed; not fulfilled: 1 test(s) failed and 0 ended in an error",
+  "attention": [
+    "step 1 (Require the replay to detect the earlier false equivalence proof) exited 1, expected 0",
+    "step 1 (Require the replay to detect the earlier false equivalence proof) did not keep its promise: 1 test(s) failed and 0 ended in an error"
+  ],
+  "job": {
+    "path": "verification/jobs/2026/12/25/20261225-044226-require-the-replay-to-detect-the-earlier-b274ecb47998.json",
+    "sha256": "d0277aa9999c0cdd4d20ffc0aee8f1d4e988421d906ef6b8106d0bd3f20f9abe",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261225-044226-require-the-replay-to-detect-the-earlier-b274ecb47998",
+      "title": "Require the replay to detect the earlier false equivalence proof",
+      "description": "Exercise only the new quick replay on each retained checker source tree. Use the saved JVM comparison class to detect the false proof of app.Entry#exhausted in fb5a52cf. Record any other disagreement separately from build failures. Include the tier check on the present tree. Include a control mutation at the checker output boundary in a scratch copy.",
+      "purpose": "test",
+      "workload": "verification",
+      "labels": {
+        "kind": [
+          "library"
+        ],
+        "capability": [
+          "tests:cost"
+        ]
+      },
+      "links": {
+        "paths": [
+          "lib/tests/recorded_claims.rs"
+        ]
+      },
+      "expected": "The thirteen snapshots produce reports with per-case results or explicit build diagnostics. The test counts are coverage checks, not historical passes. The present checker must pass, the deliberately wrong default selection must fail and the old checker must report the known wrong proof.",
+      "submitted": {
+        "at": "2026-12-25T04:42:26+00:00",
+        "session": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2"
+      },
+      "needs": [
+        {
+          "readiness": "d9c136fc932275bcc63f597a33652a854711f9004d1b16f1fd70b5d123d22ac2"
+        }
+      ],
+      "requires": [
+        "cargo",
+        "java",
+        "javac",
+        "jbmc"
+      ],
+      "resources": {
+        "cpus": 8.0,
+        "memory": "8G",
+        "duration": "40m",
+        "memoryLimit": "12G",
+        "disk": "10G"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Require the replay to detect the earlier false equivalence proof",
+          "run": "set -eu\nexport JAVA_HOME=\"$HOME/.sdkman/candidates/java/25.0.5.0+8-tem\"\nexport PATH=\"$HOME/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin:$JAVA_HOME/bin:$HOME/tools/jj:$PATH\"\nexport TMPDIR=\"$HOME/.cache/in-the-loop/checker-timing\"\nexport CARGO_HOME=\"$TMPDIR/cargo\" XDG_CACHE_HOME=\"$TMPDIR/cache\" CARGO_NET_OFFLINE=true\nregistry=index.crates.io-1949cf8c6b5b557f\nmkdir -p \"$CARGO_HOME/registry/index\" \"$CARGO_HOME/registry/cache/$registry\" \"$XDG_CACHE_HOME/in-the-loop\"\ncp -R \"$HOME/.cargo/registry/index/$registry\" \"$CARGO_HOME/registry/index/\"\ncp -L \"$ITL_CHECKER_CRATES\"/*.crate \"$CARGO_HOME/registry/cache/$registry/\"\ncp \"$HOME/.cache/in-the-loop/python-case-seconds.json\" \"$XDG_CACHE_HOME/in-the-loop/\"\nrustc --version\ncargo --version\njava -version\njavac -version\njj --version\ncargo metadata --manifest-path lib/Cargo.toml --frozen --format-version 1 > /dev/null\nexport CARGO_BUILD_JOBS=8\npython3 -c '\"\"\"Evaluate the new quick replay on the same current input, a negative control and thirteen earlier trees.\"\"\"\nimport contextlib, hashlib, io, json, os, shutil, sys, unittest, zipfile\nfrom pathlib import Path\nsys.path.insert(0,'\"'\"'lib/tools'\"'\"')\nimport test_costs as tests, run_evidence, default_run\n\nroot = Path.cwd()\nscratch = Path(os.environ['\"'\"'TMPDIR'\"'\"'])\nwork = scratch/'\"'\"'probe'\"'\"'\nwork.mkdir()\nshutil.copytree(root/'\"'\"'lib'\"'\"',work/'\"'\"'lib'\"'\"',symlinks=True,ignore=shutil.ignore_patterns('\"'\"'target'\"'\"','\"'\"'__pycache__'\"'\"'))\ninputs=zipfile.ZipFile(Path.home()/'\"'\"'.cache/in-the-loop/checker-comparisons-20261225/trees.zip'\"'\"')\ntrees=json.loads(inputs.read('\"'\"'trees.json'\"'\"'))\nassert len(trees)==13\nos.environ.update(CARGO_BUILD_BUILD_DIR=str(scratch/'\"'\"'build'\"'\"'), CARGO_TARGET_DIR=str(scratch/'\"'\"'target'\"'\"'))\nresults={}\ntarget='\"'\"'lib/tests/recorded_claims.rs'\"'\"'\n\ndef restore(tree):\n    for sub in ('\"'\"'lib/src'\"'\"','\"'\"'lib/models'\"'\"'):\n        # Replace only copies in the job'\"'\"'s throwaway probe folder.\n        shutil.rmtree(work/sub)\n    for path, digest in tree['\"'\"'files'\"'\"'].items():\n        assert path.startswith('\"'\"'lib/'\"'\"') and '\"'\"'..'\"'\"' not in Path(path).parts\n        data=inputs.read(digest)\n        assert hashlib.sha256(data).hexdigest()==digest\n        (work/path).parent.mkdir(parents=True, exist_ok=True)\n        (work/path).write_bytes(data)\n\ndef measure(name):\n    report={}\n    text=io.StringIO()\n    with contextlib.redirect_stdout(text),default_run.lock(work):\n        code=tests.run_tier('\"'\"'default'\"'\"',root=work,path=work/'\"'\"'lib/tests/costs.json'\"'\"',only='\"'\"'rust'\"'\"',changed=[target,'\"'\"'lib/tools/test_costs.py'\"'\"'] if name=='\"'\"'base'\"'\"' else [target],\n                            slow=False, retry=False, workload='\"'\"'measurement'\"'\"',evidence=report)\n    output=text.getvalue()\n    attempts=[a for a in report['\"'\"'attempts'\"'\"'] if a['\"'\"'target'\"'\"']==target]\n    result=dict(outcome=report['\"'\"'result'\"'\"'],id=report['\"'\"'id'\"'\"'],source=trees.get(name,{}).get('\"'\"'tree'\"'\"'),\n                built=target in report.get('\"'\"'rustTargets'\"'\"',[]),wall=report['\"'\"'elapsedSeconds'\"'\"'],seconds=None)\n    if attempts:\n        log=run_evidence.home()/report['\"'\"'id'\"'\"']/attempts[-1]['\"'\"'log'\"'\"']\n        output=log.read_text(errors='\"'\"'replace'\"'\"')\n        record=json.loads(log.with_name('\"'\"'attempt.json'\"'\"').read_bytes())\n        result.update(seconds=record['\"'\"'seconds'\"'\"'],executed=record['\"'\"'executed'\"'\"'],status=record['\"'\"'cases'\"'\"'])\n    result['\"'\"'summary'\"'\"']=[ln for ln in output.splitlines() if ln.startswith('\"'\"'checker replays:'\"'\"')]\n    result['\"'\"'disagreements'\"'\"']=output.partition('\"'\"'unexpected checker answers:\\n'\"'\"')[2].split('\"'\"'\\n\\n'\"'\"')[0].splitlines()\n    if not result['\"'\"'summary'\"'\"']:\n        result['\"'\"'diagnostic'\"'\"']=output[-2400:]\n    results[name]=result\n    (root/'\"'\"'history.json'\"'\"').write_text(json.dumps(results,indent=2))\n    print('\"'\"'replay'\"'\"',name,result['\"'\"'outcome'\"'\"'],result['\"'\"'seconds'\"'\"'],*result['\"'\"'summary'\"'\"'][:1],flush=True)\n    for problem in result['\"'\"'disagreements'\"'\"']:\n        print('\"'\"'difference'\"'\"',name,problem[:240],flush=True)\n    if '\"'\"'diagnostic'\"'\"' in result:print(result['\"'\"'diagnostic'\"'\"'][:900],flush=True)\n    assert result['\"'\"'built'\"'\"'] and result.get('\"'\"'executed'\"'\"')==1 and result['\"'\"'summary'\"'\"'],name+'\"'\"' did not run the replay to completion'\"'\"'\n    assert not code or result['\"'\"'disagreements'\"'\"'],name+'\"'\"' failed outside the comparison'\"'\"'\n    return result\n\nclass Coverage(unittest.TestCase):\n    def test_00_base(self):\n        self.assertEqual(measure('\"'\"'base'\"'\"')['\"'\"'outcome'\"'\"'],'\"'\"'clean-pass'\"'\"')\n\n    def test_01_reject_the_first_default_when_two_conflict(self):\n        # Force the wrong checker choice in the scratch copy only.\n        src=work/'\"'\"'lib/src/classpath.rs'\"'\"'\n        before=src.read_text()\n        guard='\"'\"'if defaults.next().is_some() { return None; }'\"'\"'\n        self.assertEqual(before.count(guard),1)\n        src.write_text(before.replace(guard,'\"'\"''\"'\"'))\n        got=measure('\"'\"'mutant'\"'\"')\n        self.assertIn('\"'\"'Slips#conflict: selected a method despite conflicting defaults'\"'\"',got['\"'\"'disagreements'\"'\"'])\n\ndef case(name):\n    def observed(self):\n        restore(trees[name])\n        # A miss is a measurement, not a passing verdict for the historical checker.\n        result=measure(name)\n        if name.startswith(\"fb5a52cf\"):\n            self.assertTrue(any(\"function/exhausted: JVM Violation, got Verified\" in line\n                                for line in result['\"'\"'disagreements'\"'\"']), result['\"'\"'disagreements'\"'\"'])\n    return observed\n\nfor i,name in enumerate(trees):\n    setattr(Coverage,'\"'\"'test_%02d_'\"'\"'%(i+2)+name,case(name))\nunittest.main(verbosity=2)\n'",
+          "cwd": ".",
+          "phase": "test",
+          "promises": {
+            "tests": {
+              "min": 15
+            }
+          }
+        }
+      ],
+      "outputs": [
+        "history.json"
+      ]
+    }
+  },
+  "sourceCommit": "25baee1c72ed47e47501ba49ec46f85d4eb583d0",
+  "runnerRoles": {
+    "source": "25baee1c72ed47e47501ba49ec46f85d4eb583d0",
+    "requiredLevel": 2,
+    "capabilities": [
+      "resources.disk"
+    ],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "ea54c1c8a3f950556e37093f3b77eed3dce371b8",
+        "digest": "9eb8c8df09be9b1f98e367e23a3847938a7b81bd5bb49e2322daf707a44c0631",
+        "formatLevel": 13
+      },
+      "inputs": [
+        {
+          "key": "d9c136fc932275bcc63f597a33652a854711f9004d1b16f1fd70b5d123d22ac2",
+          "bundleDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "resolvedBy": {
+            "job": "20261225-042349-resolve-d9c136fc9322-make-offline-inputs",
+            "host": "claude-vm",
+            "sourceLists": "d6b0262d74328284357bcb0aff36fa18d96596ce6537c2e35b9ba69f6c051bfc"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "ea54c1c8a3f950556e37093f3b77eed3dce371b8",
+        "digest": "9eb8c8df09be9b1f98e367e23a3847938a7b81bd5bb49e2322daf707a44c0631",
+        "formatLevel": 13
+      }
+    }
+  },
+  "startedAt": "2026-12-25T04:47:42+00:00",
+  "finishedAt": "2026-12-25T05:06:00+00:00",
+  "wallSeconds": 1098.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3837924,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "assignment": {
+      "schema": "itl-worker-slots/v1",
+      "instance": "3de891da26f74913970b80c7b8a2825b",
+      "sequence": 6,
+      "active": [
+        3
+      ],
+      "early": false
+    },
+    "capacity": {
+      "schema": "itl-runner-capacity/v1",
+      "active": [
+        {
+          "sequence": 3,
+          "cpus": 8.0,
+          "memoryBytes": 20401094656
+        }
+      ],
+      "floorBytes": 8589934592,
+      "probes": [
+        {
+          "cpus": 8.0,
+          "memoryBytes": 12884901888,
+          "availableBytes": 86035161088
+        }
+      ]
+    },
+    "code": {
+      "digest": "9eb8c8df09be9b1f98e367e23a3847938a7b81bd5bb49e2322daf707a44c0631",
+      "commit": "ea54c1c8a3f950556e37093f3b77eed3dce371b8",
+      "formatLevel": 13
+    }
+  },
+  "limits": {
+    "cpus": 8.0,
+    "memoryLimitBytes": 12884901888,
+    "timeoutSeconds": 9600.0
+  },
+  "estimate": {
+    "cpus": 8.0,
+    "memoryBytes": 8589934592,
+    "durationSeconds": 2400.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 5421432832,
+    "wallSeconds": 1077.8,
+    "cpuSeconds": 3926.4,
+    "memoryOfEstimate": 0.63,
+    "durationOfEstimate": 0.45
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "java": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+      "javac": "javac 25.0.5",
+      "jbmc": "6.11.0 (cbmc-6.11.0)",
+      "tlc": "2.0 2024-08-08",
+      "tla2toolsJar": "/home/filip/tools/tla2tools.jar",
+      "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+      "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Require the replay to detect the earlier false equivalence proof",
+      "run": "set -eu\nexport JAVA_HOME=\"$HOME/.sdkman/candidates/java/25.0.5.0+8-tem\"\nexport PATH=\"$HOME/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin:$JAVA_HOME/bin:$HOME/tools/jj:$PATH\"\nexport TMPDIR=\"$HOME/.cache/in-the-loop/checker-timing\"\nexport CARGO_HOME=\"$TMPDIR/cargo\" XDG_CACHE_HOME=\"$TMPDIR/cache\" CARGO_NET_OFFLINE=true\nregistry=index.crates.io-1949cf8c6b5b557f\nmkdir -p \"$CARGO_HOME/registry/index\" \"$CARGO_HOME/registry/cache/$registry\" \"$XDG_CACHE_HOME/in-the-loop\"\ncp -R \"$HOME/.cargo/registry/index/$registry\" \"$CARGO_HOME/registry/index/\"\ncp -L \"$ITL_CHECKER_CRATES\"/*.crate \"$CARGO_HOME/registry/cache/$registry/\"\ncp \"$HOME/.cache/in-the-loop/python-case-seconds.json\" \"$XDG_CACHE_HOME/in-the-loop/\"\nrustc --version\ncargo --version\njava -version\njavac -version\njj --version\ncargo metadata --manifest-path lib/Cargo.toml --frozen --format-version 1 > /dev/null\nexport CARGO_BUILD_JOBS=8\npython3 -c '\"\"\"Evaluate the new quick replay on the same current input, a negative control and thirteen earlier trees.\"\"\"\nimport contextlib, hashlib, io, json, os, shutil, sys, unittest, zipfile\nfrom pathlib import Path\nsys.path.insert(0,'\"'\"'lib/tools'\"'\"')\nimport test_costs as tests, run_evidence, default_run\n\nroot = Path.cwd()\nscratch = Path(os.environ['\"'\"'TMPDIR'\"'\"'])\nwork = scratch/'\"'\"'probe'\"'\"'\nwork.mkdir()\nshutil.copytree(root/'\"'\"'lib'\"'\"',work/'\"'\"'lib'\"'\"',symlinks=True,ignore=shutil.ignore_patterns('\"'\"'target'\"'\"','\"'\"'__pycache__'\"'\"'))\ninputs=zipfile.ZipFile(Path.home()/'\"'\"'.cache/in-the-loop/checker-comparisons-20261225/trees.zip'\"'\"')\ntrees=json.loads(inputs.read('\"'\"'trees.json'\"'\"'))\nassert len(trees)==13\nos.environ.update(CARGO_BUILD_BUILD_DIR=str(scratch/'\"'\"'build'\"'\"'), CARGO_TARGET_DIR=str(scratch/'\"'\"'target'\"'\"'))\nresults={}\ntarget='\"'\"'lib/tests/recorded_claims.rs'\"'\"'\n\ndef restore(tree):\n    for sub in ('\"'\"'lib/src'\"'\"','\"'\"'lib/models'\"'\"'):\n        # Replace only copies in the job'\"'\"'s throwaway probe folder.\n        shutil.rmtree(work/sub)\n    for path, digest in tree['\"'\"'files'\"'\"'].items():\n        assert path.startswith('\"'\"'lib/'\"'\"') and '\"'\"'..'\"'\"' not in Path(path).parts\n        data=inputs.read(digest)\n        assert hashlib.sha256(data).hexdigest()==digest\n        (work/path).parent.mkdir(parents=True, exist_ok=True)\n        (work/path).write_bytes(data)\n\ndef measure(name):\n    report={}\n    text=io.StringIO()\n    with contextlib.redirect_stdout(text),default_run.lock(work):\n        code=tests.run_tier('\"'\"'default'\"'\"',root=work,path=work/'\"'\"'lib/tests/costs.json'\"'\"',only='\"'\"'rust'\"'\"',changed=[target,'\"'\"'lib/tools/test_costs.py'\"'\"'] if name=='\"'\"'base'\"'\"' else [target],\n                            slow=False, retry=False, workload='\"'\"'measurement'\"'\"',evidence=report)\n    output=text.getvalue()\n    attempts=[a for a in report['\"'\"'attempts'\"'\"'] if a['\"'\"'target'\"'\"']==target]\n    result=dict(outcome=report['\"'\"'result'\"'\"'],id=report['\"'\"'id'\"'\"'],source=trees.get(name,{}).get('\"'\"'tree'\"'\"'),\n                built=target in report.get('\"'\"'rustTargets'\"'\"',[]),wall=report['\"'\"'elapsedSeconds'\"'\"'],seconds=None)\n    if attempts:\n        log=run_evidence.home()/report['\"'\"'id'\"'\"']/attempts[-1]['\"'\"'log'\"'\"']\n        output=log.read_text(errors='\"'\"'replace'\"'\"')\n        record=json.loads(log.with_name('\"'\"'attempt.json'\"'\"').read_bytes())\n        result.update(seconds=record['\"'\"'seconds'\"'\"'],executed=record['\"'\"'executed'\"'\"'],status=record['\"'\"'cases'\"'\"'])\n    result['\"'\"'summary'\"'\"']=[ln for ln in output.splitlines() if ln.startswith('\"'\"'checker replays:'\"'\"')]\n    result['\"'\"'disagreements'\"'\"']=output.partition('\"'\"'unexpected checker answers:\\n'\"'\"')[2].split('\"'\"'\\n\\n'\"'\"')[0].splitlines()\n    if not result['\"'\"'summary'\"'\"']:\n        result['\"'\"'diagnostic'\"'\"']=output[-2400:]\n    results[name]=result\n    (root/'\"'\"'history.json'\"'\"').write_text(json.dumps(results,indent=2))\n    print('\"'\"'replay'\"'\"',name,result['\"'\"'outcome'\"'\"'],result['\"'\"'seconds'\"'\"'],*result['\"'\"'summary'\"'\"'][:1],flush=True)\n    for problem in result['\"'\"'disagreements'\"'\"']:\n        print('\"'\"'difference'\"'\"',name,problem[:240],flush=True)\n    if '\"'\"'diagnostic'\"'\"' in result:print(result['\"'\"'diagnostic'\"'\"'][:900],flush=True)\n    assert result['\"'\"'built'\"'\"'] and result.get('\"'\"'executed'\"'\"')==1 and result['\"'\"'summary'\"'\"'],name+'\"'\"' did not run the replay to completion'\"'\"'\n    assert not code or result['\"'\"'disagreements'\"'\"'],name+'\"'\"' failed outside the comparison'\"'\"'\n    return result\n\nclass Coverage(unittest.TestCase):\n    def test_00_base(self):\n        self.assertEqual(measure('\"'\"'base'\"'\"')['\"'\"'outcome'\"'\"'],'\"'\"'clean-pass'\"'\"')\n\n    def test_01_reject_the_first_default_when_two_conflict(self):\n        # Force the wrong checker choice in the scratch copy only.\n        src=work/'\"'\"'lib/src/classpath.rs'\"'\"'\n        before=src.read_text()\n        guard='\"'\"'if defaults.next().is_some() { return None; }'\"'\"'\n        self.assertEqual(before.count(guard),1)\n        src.write_text(before.replace(guard,'\"'\"''\"'\"'))\n        got=measure('\"'\"'mutant'\"'\"')\n        self.assertIn('\"'\"'Slips#conflict: selected a method despite conflicting defaults'\"'\"',got['\"'\"'disagreements'\"'\"'])\n\ndef case(name):\n    def observed(self):\n        restore(trees[name])\n        # A miss is a measurement, not a passing verdict for the historical checker.\n        result=measure(name)\n        if name.startswith(\"fb5a52cf\"):\n            self.assertTrue(any(\"function/exhausted: JVM Violation, got Verified\" in line\n                                for line in result['\"'\"'disagreements'\"'\"']), result['\"'\"'disagreements'\"'\"'])\n    return observed\n\nfor i,name in enumerate(trees):\n    setattr(Coverage,'\"'\"'test_%02d_'\"'\"'%(i+2)+name,case(name))\nunittest.main(verbosity=2)\n'",
+      "cwd": ".",
+      "status": "failed",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 1077.5831695960078,
+        "truncated": false
+      },
+      "timeoutSeconds": 9600.0,
+      "cancelled": false,
+      "wallSeconds": 1077.783,
+      "cpuSeconds": 3926.366,
+      "cpuThrottledSeconds": 15.767,
+      "peakMemoryBytes": 5421432832,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-require-the-replay-to-detect-t.log",
+        "lines": 58,
+        "bytes": 5780,
+        "sha256": "8aeaaf58abe819627bcef876119ad20906560cd56ecdf622c6ae6d296ae0dbb1",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "ok",
+        "test_05_4ea0fdb628b9440ba208318059e1da6b (__main__.Coverage.test_05_4ea0fdb628b9440ba208318059e1da6b) ... replay 4ea0fdb628b9440ba208318059e1da6b clean-pass 3.9908758619858418 checker replays: 190 claims, 47 calls, one default conflict, 14 unresolved, 3 known differences before 4eb86b6eeee1",
+        "ok",
+        "test_06_bdbc2a4e15394ae4b093f0f714c6773d (__main__.Coverage.test_06_bdbc2a4e15394ae4b093f0f714c6773d) ... replay bdbc2a4e15394ae4b093f0f714c6773d clean-pass 4.124829057982424 checker replays: 190 claims, 47 calls, one default conflict, 14 unresolved, 3 known differences before 4eb86b6eeee1",
+        "ok",
+        "test_07_63d61c6e8feb473b97fca68556ef73d6 (__main__.Coverage.test_07_63d61c6e8feb473b97fca68556ef73d6) ... replay 63d61c6e8feb473b97fca68556ef73d6 clean-pass 4.442668128001969 checker replays: 190 claims, 47 calls, one default conflict, 14 unresolved, 3 known differences before 4eb86b6eeee1",
+        "ok",
+        "test_08_92aaba0beeb9423096e7a3c4e8170acf (__main__.Coverage.test_08_92aaba0beeb9423096e7a3c4e8170acf) ... replay 92aaba0beeb9423096e7a3c4e8170acf clean-pass 3.364803487987956 checker replays: 190 claims, 47 calls, one default conflict, 14 unresolved, 3 known differences before 4eb86b6eeee1",
+        "ok",
+        "test_09_d361767496ed4332a8afd6ad5d8ec3aa (__main__.Coverage.test_09_d361767496ed4332a8afd6ad5d8ec3aa) ... replay d361767496ed4332a8afd6ad5d8ec3aa clean-pass 3.63695052699768 checker replays: 190 claims, 47 calls, one default conflict, 14 unresolved, 3 known differences before 4eb86b6eeee1",
+        "ok",
+        "test_10_fb5a52cfdc124c07af2664268e110acc (__main__.Coverage.test_10_fb5a52cfdc124c07af2664268e110acc) ... replay fb5a52cfdc124c07af2664268e110acc failed/incomplete 5.943773319013417 checker replays: 190 claims, 47 calls, one default conflict, 13 unresolved, 3 known differences before 4eb86b6eeee1",
+        "difference fb5a52cfdc124c07af2664268e110acc function/exhausted: JVM Violation, got Verified None",
+        "difference fb5a52cfdc124c07af2664268e110acc note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace",
+        "ok",
+        "test_11_65ce04d6bada4c79853eadf6b624cf27 (__main__.Coverage.test_11_65ce04d6bada4c79853eadf6b624cf27) ... replay 65ce04d6bada4c79853eadf6b624cf27 clean-pass 5.402811150997877 checker replays: 190 claims, 47 calls, one default conflict, 13 unresolved, 3 known differences before 4eb86b6eeee1",
+        "ok",
+        "test_12_baf4cf87c725441da07732998950b59c (__main__.Coverage.test_12_baf4cf87c725441da07732998950b59c) ... replay baf4cf87c725441da07732998950b59c clean-pass 5.415872065990698 checker replays: 190 claims, 47 calls, one default conflict, 13 unresolved, 3 known differences before 4eb86b6eeee1",
+        "ok",
+        "test_13_2d1ef47d444042faa2572b820cb4d529 (__main__.Coverage.test_13_2d1ef47d444042faa2572b820cb4d529) ... replay 2d1ef47d444042faa2572b820cb4d529 clean-pass 2.6250289239978883 checker replays: 190 claims, 47 calls, one default conflict, 14 unresolved, 3 known differences before 4eb86b6eeee1",
+        "ok",
+        "test_14_d834592823484645b53f8b521d90d808 (__main__.Coverage.test_14_d834592823484645b53f8b521d90d808) ... replay d834592823484645b53f8b521d90d808 clean-pass 2.699807648983551 checker replays: 190 claims, 47 calls, one default conflict, 14 unresolved, 0 known differences before 4eb86b6eeee1",
+        "ok",
+        "",
+        "======================================================================",
+        "FAIL: test_00_base (__main__.Coverage.test_00_base)",
+        "----------------------------------------------------------------------",
+        "Traceback (most recent call last):",
+        "  File \"<string>\", line 61, in test_00_base",
+        "    self.assertEqual(measure('base')['outcome'],'clean-pass')",
+        "                     ~~~~~~~^^^^^^^^",
+        "  File \"<string>\", line 56, in measure",
+        "    assert not code or result['disagreements'],name+' failed outside the comparison'",
+        "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "AssertionError: base failed outside the comparison",
+        "",
+        "----------------------------------------------------------------------",
+        "Ran 15 tests in 1076.155s",
+        "",
+        "FAILED (failures=1)"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "test",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        }
+      },
+      "evidence": [
+        {
+          "source": "log: unittest",
+          "runs": 1,
+          "suites": [],
+          "executed": 15,
+          "failed": 1,
+          "errors": 0,
+          "skipped": 0,
+          "failing": [],
+          "erroring": [],
+          "unreadable": [],
+          "type": "tests",
+          "promised": {
+            "min": 15
+          },
+          "unmet": [
+            "1 test(s) failed and 0 ended in an error"
+          ]
+        }
+      ],
+      "unmet": [
+        "1 test(s) failed and 0 ended in an error"
+      ]
+    }
+  ],
+  "outputs": [
+    {
+      "path": "history.json",
+      "change": "added",
+      "bytes": 25457,
+      "sha256": "e8913b1caea38379acda40a0e94fab68e233311aeb60236932f674e1428849ab",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-25T05:07:16+00:00",
+    "applied": [],
+    "conflicts": [],
+    "kept": [
+      "history.json"
+    ],
+    "before": {
+      "history.json": "63458a90943e770f5839b58fc70bff556a726aa6a681cb3aea91f01ccebcca5a"
+    },
+    "why": "not applied: the job failed",
+    "staged": "d85cc6354209a3e13dc88d7d3898621c21a62724c176d47f7815cc48de6fca15",
+    "disk": {
+      "resultBytes": 114688,
+      "retainedBytes": 4191637504
+    }
+  },
+  "attempt": {
+    "id": "20261225-044226-require-the-replay-to-detect-the-earlier-b274ecb47998.001.cca7b0",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261225-044226-require-the-replay-to-detect-the-earlier-b274ecb47998/001-cca7b0",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "d9c136fc932275bcc63f597a33652a854711f9004d1b16f1fd70b5d123d22ac2",
+      "view": "/srv/in-the-loop/proof-data/work/20261225-044226-require-the-replay-to-detect-the-earlier-b274ecb47998/20261225-044226-require-the-replay-to-detect-the-earlier-b274ecb47998.001.cca7b0/readiness/d9c136fc932275bc",
+      "env": "ITL_CHECKER_CRATES",
+      "tools": {
+        "ITL_READINESS_M2": "/srv/in-the-loop/proof-data/work/20261225-044226-require-the-replay-to-detect-the-earlier-b274ecb47998/20261225-044226-require-the-replay-to-detect-the-earlier-b274ecb47998.001.cca7b0/readiness/d9c136fc932275bc/m2",
+        "ITL_READINESS_FETCHED_M2": "/srv/in-the-loop/proof-data/work/20261225-044226-require-the-replay-to-detect-the-earlier-b274ecb47998/20261225-044226-require-the-replay-to-detect-the-earlier-b274ecb47998.001.cca7b0/readiness/d9c136fc932275bc/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/srv/in-the-loop/proof-data/work/20261225-044226-require-the-replay-to-detect-the-earlier-b274ecb47998/20261225-044226-require-the-replay-to-detect-the-earlier-b274ecb47998.001.cca7b0/readiness/d9c136fc932275bc/itl-readiness.init.gradle"
+      },
+      "bundleDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "receiptAt": "2026-12-25T04:24:37+00:00",
+      "level": "readable",
+      "reads": [
+        {
+          "path": "~/.cargo/registry/index/index.crates.io-1949cf8c6b5b557f",
+          "verified": false
+        },
+        {
+          "path": "~/.rustup/toolchains/stable-x86_64-unknown-linux-gnu",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/25.0.5.0+8-tem",
+          "verified": false
+        },
+        {
+          "path": "~/tools/jj/jj",
+          "verified": false
+        },
+        {
+          "path": "~/.cache/in-the-loop/python-case-seconds.json",
+          "verified": false
+        },
+        {
+          "path": "~/.cache/in-the-loop/checker-comparisons-20261225/trees.zip",
+          "verified": true,
+          "sha256": "c3c75b85d713131ba7eb04da696bc11cf3ebc077e3ea5ba069c13b94e0055959",
+          "files": 1,
+          "bytes": 5379994
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261225-042349-resolve-d9c136fc9322-make-offline-inputs",
+        "host": "claude-vm",
+        "sourceLists": "d6b0262d74328284357bcb0aff36fa18d96596ce6537c2e35b9ba69f6c051bfc"
+      },
+      "downloadWaitSeconds": 0
+    }
+  ],
+  "preparationSeconds": 19.4,
+  "declared": [
+    {
+      "path": "history.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261225-044226-require-the-replay-to-detect-the-earlier-b274ecb47998.001.cca7b0"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "failed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 0,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": {
+      "step": 1,
+      "name": "Require the replay to detect the earlier false equivalence proof",
+      "reason": "exit",
+      "exitCode": 1
+    }
+  },
+  "fulfillment": {
+    "state": "unfulfilled",
+    "unmet": [
+      {
+        "kind": "promise",
+        "step": 1,
+        "why": "1 test(s) failed and 0 ended in an error"
+      }
+    ]
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 316.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 1098.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 19.4,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 1077.8,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 3926.4,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "test": 1077.8
+    },
+    "queue": {
+      "writtenAt": "2026-12-25T04:42:28+00:00",
+      "announcedAt": null,
+      "seenAt": "2026-12-25T04:43:35+00:00",
+      "admittedAt": "2026-12-25T04:47:42+00:00",
+      "startedAt": "2026-12-25T04:47:42+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 247.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 314.0,
+        "state": "measured"
+      },
+      "decisions": [
+        {
+          "state": "deferred",
+          "why": "waiting for shared cpus capacity",
+          "at": "2026-12-25T04:43:35+00:00"
+        }
+      ],
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "conclusion": {
+    "workload": "verification",
+    "verdict": "none",
+    "scope": "the claims this job's steps put to a checker, at the bounds and the source revision of the job",
+    "counts": {
+      "established": 0,
+      "refuted": 0,
+      "open": 0
+    },
+    "asExpected": {
+      "examples": 0,
+      "unexpected": 0
+    },
+    "evidence": "the verdict lines in each step's `signals`, with their line numbers in its log"
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261225T050600Z-8300157b562dd44c",
+      "outputs": "20261225T050600Z-87171947aacc9142",
+      "diff": "20261225T050600Z-9068958e0176813c",
+      "workdir": "20261225T050636Z-958518ea903a5102"
+    }
+  },
+  "storage": {
+    "allocation": "20261225-044226-require-the-replay-to-detect-the-earlier-b274ecb47998.001.cca7b0",
+    "generation": "1a2955ea1484c95d8dc95290ef4a4c95",
+    "access": "ordinary",
+    "review": {
+      "members": 47,
+      "bytes": 378962,
+      "allocation": "855a5e3260142f269cb2c3fa7ffa368d",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 10737418240,
+    "freeAtStartBytes": 367343652864,
+    "peakBytes": 6539096064,
+    "endBytes": 4191604736,
+    "retainedBytes": 4191604736,
+    "samples": 70,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 24576,
+        "bytes": 24576,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 6539071488,
+        "bytes": 4191580160,
+        "inodes": 153060
+      }
+    }
+  }
+}
