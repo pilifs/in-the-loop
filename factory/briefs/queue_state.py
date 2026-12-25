@@ -1316,6 +1316,14 @@ def flag_of(data: QueueRecord, session: str | None) -> dict | None:
     return dict(flag) if (flag := (data.get("flaggedSessions") or {}).get(session)) else None
 
 
+def flag_refusal(data: QueueRecord, session: str | None, run: str) -> str | None:
+    """Why RUN does not start with SESSION, or None. Asked wherever a run starts or goes on."""
+    if flag := flag_of(data, session):
+        return (f"{run} does not start: a provider's filter stopped its session while it worked on {flag['entry']}. The session is never "
+                "continued, retried or given to another model or client (the user's policy, VF-061)")
+    return None
+
+
 def set_aside(data: QueueRecord, entry: EntryRecord, index: int):
     del data["entries"][index]
     data.setdefault("deadLetter", []).append(entry)

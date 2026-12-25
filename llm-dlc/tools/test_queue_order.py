@@ -399,6 +399,116 @@ class Commands(QueueFile):
         self.assertEqual((row["name"], row["archive"]["outcome"], row["blocker"]["policy"]), ("first", "policy-held", "provider-filter-stop"))
         self.assertIn("not released", self.run_queue("release", "first", status=1))
 
+    def test_only_a_person_ends_a_review_that_a_filter_stopped_and_only_if_every_condition_holds(self):
+        base, head, session, name = "a" * 40, "b" * 40, "0a0a0a0a-1111-4222-8333-444455556666", "first-review"
+        run = queue.single_run.Run(self.root, name)
+        run.dir.mkdir(parents=True)
+        run.update(session=session, workspace="ws", cycles=3, review={"head": base, "domainRun": "first"})
+        events = [{"type": kind, "cycle": n} for kind, n in (("cycle-start", 1), ("run", 1), ("decided", 1), ("cycle-start", 2), ("ended", 2))]
+        said = lambda rows: (run.dir / "events.jsonl").write_text("".join(json.dumps(row) + "\n" for row in rows))
+        said(events)
+        self.write([brief("first", "review", done=["domain-start", "review-start"], runs={"domain": "first", "review": name}), brief("second")])
+        states, parents, writer = {"first": "stopped", name: "stopped"}, [head], mock.Mock(return_value=None)
+        for p in (mock.patch.object(queue, "run_state", lambda root, run: states.get(run, "none")),
+                  mock.patch.object(queue.run_common, "workspaces", lambda root: {"ws": self.root}),
+                  mock.patch.object(queue.run_common, "working_parents", lambda folder: list(parents)),
+                  mock.patch.object(queue.landing, "is_ancestor", lambda folder, a, b: (a, b) == (base, head)),
+                  mock.patch("factory.landing.writer_workspace.configured", writer)):
+            self.enterContext(p)
+        self.run_queue("hold", "first", "--policy", "provider-filter-stop", "--reason", "stopped in round 2 of 3")
+        self.run_queue("hold", "second", "--reason", "a look")
+        end, stored = ("release", "first", "--end-review", "--reason", "my exception"), (self.root / queue.QUEUE).read_bytes()
+
+        def refused(why, *command):
+            self.assertIn(why, self.run_queue(*(command or end), status=1))
+            self.assertEqual((self.root / queue.QUEUE).read_bytes(), kept)
+
+        def changed(change):
+            data = json.loads(stored)
+            change(data, next(e for e in data["deadLetter"] if e["name"] == "first"))
+            (self.root / queue.QUEUE).write_text(json.dumps(data))
+            return (self.root / queue.QUEUE).read_bytes()
+
+        kept = stored
+        refused("a person's call")
+        refused("neither retried nor rerouted", "release", "first")
+        would = self.run_queue(*end, "--dry-run")["wouldEndReview"]
+        self.assertEqual(((would["run"], would["finished"], would["planned"], would["head"]), (self.root / queue.QUEUE).read_bytes()), ((name, 1, 3, head), stored))
+
+        self.person = True
+        refused("neither retried nor rerouted", "release", "first")
+        for command in (("release", "first", "--end-review"), ("release", "first", "--reason", "x"), ("release", "first", "--dry-run")):
+            refused("belong to it alone", *command)
+        refused("no provider's filter stopped it", "release", "second", *end[2:])
+        for why, change in (("not in its review", lambda data, e: e["deadLetter"]["blocker"].update(stage="domain")), ("not in its review", lambda data, e: e.update(state="domain")),
+                            ("not flagged", lambda data, e: data.pop("flaggedSessions")), ("it is archived", lambda data, e: e["deadLetter"].update(archive={"outcome": "policy-held", "reason": "x", "at": "then", "by": "a test"}))):
+            kept = changed(change)
+            refused(why)
+        kept = changed(lambda data, e: None)
+        for why, change, back in (("final pass has begun", lambda: states.update({"first-final": "stopped"}), lambda: states.pop("first-final")),
+                                  ("is running, not stopped", lambda: states.update({name: "running"}), lambda: states.update({name: "stopped"})),
+                                  ("finished no round", lambda: said(events[3:]), lambda: said(events)),
+                                  ("no round of it is committed", lambda: parents.__setitem__(0, base), lambda: parents.__setitem__(0, head)),
+                                  ("no round of it is committed", lambda: parents.append(base), lambda: parents.pop()),
+                                  ("no round of it is committed", lambda: run.update(workspace="gone"), lambda: run.update(workspace="ws"))):
+            change()
+            refused(why)
+            refused(why, *end, "--dry-run")
+            back()
+        writer.return_value = object()
+        with mock.patch("factory.briefs.writer_runs.check_finished_review", side_effect=ValueError("made up")):
+            refused("its record does not fit the queue (made up)")
+        writer.return_value = None
+
+        out = self.run_queue(*end)
+        self.assertIn(f"next --finished {name}", out["next"])
+        entry = self.data()["entries"][0]
+        self.assertEqual((entry["name"], entry["state"], "deadLetter" in entry, queue.effective(self.data(), entry)["review"]), ("first", "review", False, queue.effective(json.loads(stored), entry)["review"]))
+        stop, ended = entry["history"][-2:]
+        self.assertEqual((stop["action"], stop["blocker"]["policy"], stop["blocker"]["why"]), ("unblocked", "provider-filter-stop", "stopped in round 2 of 3"))
+        self.assertEqual({k: ended[k] for k in ("action", "run", "finished", "planned", "reason", "stop")},
+                         {"action": "review-ended", "run": name, "finished": 1, "planned": 3, "reason": "my exception", "stop": "stopped in round 2 of 3"})
+        self.assertIn("person", ended["by"])
+        self.assertRegex(dead_letter.told_of(ended), f"stopped {name} in round 2 of 3. A person.* ended the review there, so rounds 2 to 3 never finished")
+        self.assertIn(session, self.data()["flaggedSessions"], "the stopped session stays flagged")
+        self.assertEqual(self.logged()[-1]["reviewEnded"]["reason"], "my exception")
+        self.assertIn("not set aside", self.run_queue(*end, status=1), "said once")
+
+        # To take it back, set it aside again. The first decision stays on record.
+        self.person = False
+        self.run_queue("hold", "first", "--policy", "provider-filter-stop", "--reason", "taken back")
+        self.assertIn("neither retried nor rerouted", self.run_queue("release", "first", status=1))
+        self.person = True
+        self.run_queue(*end)
+        self.assertEqual([row["action"] for row in self.data()["entries"][0]["history"]].count("review-ended"), 2)
+
+    def test_a_flagged_session_starts_nothing_whoever_asks(self):
+        from factory.briefs import writer_runs
+        data = {"entries": [], "flaggedSessions": {"bad": {"entry": "stopped", "at": "then", "why": "filter stop"}}}
+        run = queue.single_run.Run(self.root, "stopped-review")
+        for record, args in (({"session": "bad"}, {}), ({}, {"session": "bad"}), ({"session": "clean"}, {"session": "bad"})):
+            with self.assertRaisesRegex(ValueError, "never continued, retried or given to another"):
+                writer_runs._register(None, None, run, SimpleNamespace(**args), record, data, {"phase": "review"}, extra=None, generation=None, dependency=None)
+        run.dir.mkdir(parents=True)
+        run.update(session="bad", launchIntent="old")
+        ledger = SimpleNamespace(selected=lambda what: {"command": "ticket" if what == "run/stopped-review" else None, "generation": 0})
+        ticket = {"id": "ticket", "aggregate": "run/stopped-review", "payload": {"phase": "review", "entry": "stopped"}}
+        with mock.patch.object(queue.queue_state, "read", return_value=data):
+            self.assertIn("never continued", writer_runs.blocked(SimpleNamespace(mode=lambda: {"mode": "active"}), ledger, run, ticket), "nor a ticket from before the stop")
+            with mock.patch.object(queue.single_run, "_start", side_effect=AssertionError("it started")), mock.patch("factory.landing.writer_workspace.configured", return_value=None):
+                self.assertIn("never continued", self.start("stopped-review"))
+        self.assertIsNone(queue.queue_state.flag_refusal(data, "clean", "x"))
+        self.assertIsNone(queue.queue_state.flag_refusal(data, None, "x"))
+        run.update(loop={"status": 1})
+        advice = queue.ended_run(self.root, "stopped-review", "the usual", data)["next"]
+        self.assertNotIn("single_run.py start", advice)
+        self.assertIn("next --finished stopped-review", advice)
+
+    def start(self, name):
+        with contextlib.redirect_stderr(io.StringIO()) as said:
+            self.assertEqual(queue.single_run.main(["start", name], root=self.root), 1)
+        return said.getvalue()
+
     def test_a_flagged_session_is_never_continued_by_previous_or_by_name(self):
         data = {"entries": [], "flaggedSessions": {"bad": {"entry": "stopped", "at": "then", "why": "filter stop"}},
                 "sessionHistory": {"domain": {"codex": {"last": "bad", "kind": "product", "byKind": {"product": "bad"}}}, "review": {"agy": {"last": "bad"}}}}

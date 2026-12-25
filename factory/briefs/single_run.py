@@ -512,6 +512,8 @@ def cmd_start(run: Run, a: argparse.Namespace, extra: dict | None = None) -> int
                 print(f"temporary review launch failure: {exc}", file=sys.stderr)
                 return os.EX_TEMPFAIL
             raise Problem(str(exc)) from exc
+    if why := queue_state.flag_refusal(queue_state.read(run.root), a.session or previous.get("session"), run.name):
+        raise Problem(why)
     return _start(run,a,extra)
 
 
@@ -1190,6 +1192,18 @@ def latest(events: list[dict], kind: str, *since: str) -> dict | None:
     """The last event of this kind, unless one of the kinds in SINCE came after it."""
     last = next((e for e in reversed(events) if e.get("type") in (kind, *since)), None)
     return last if last and last["type"] == kind else None
+
+
+def finished_cycles(events: list[dict]) -> int:
+    """How many cycles ended well: the loop asks or decides after each, and says nothing after one that was stopped."""
+    done, under_way = 0, False
+    for event in events:
+        if event.get("type") == "cycle-start":
+            under_way = True
+        elif event.get("type") in ("run", "decided", "ended"):
+            done += under_way and event["type"] != "ended"
+            under_way = False
+    return done
 
 
 def open_cycle(events: list[dict]) -> dict | None:

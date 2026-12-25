@@ -35,6 +35,10 @@ Commands (python3 llm-dlc/tools/brief_queue.py COMMAND ...):
                                 the same, because a provider's filter stopped its run. It is neither retried nor
                                 rerouted, and its session is never continued
   release NAME                  put it back where it was
+  release NAME --end-review --reason TEXT [--dry-run]
+                                only a person: end a review that a provider's filter stopped, after the rounds that it
+                                finished. The brief goes on to its author's final pass and its landing. The stopped
+                                session is never continued. --dry-run shows what would happen
   archive --entry NAME OUTCOME REASON [--entry ...] [--dry-run]
                                 take a policy stop off the list, and keep its record
   list --archived [--json]      inspect archived entries with their original blockers and decisions
@@ -1162,6 +1166,8 @@ def _inspect_reviewer(root, entry, folder):
         code = loop.get("status") if loop.get("status") not in (None, 0) else loop.get("exit")
         warnings.append(f"{review_run} ended with non-zero status ({code})")
 
+    if ended := dead_letter.ended_review(entry, review_run):
+        warnings.append(dead_letter.told_of(ended))
     if saved := final_review.preserve_partial(rev_obj, folder, "review"):
         warnings.append(saved)
 
@@ -1238,9 +1244,11 @@ def launch_review(root, authority, run, *args):
         return run_tool(root, "review", run, *args)
 
 
-def ended_run(root: Path, run: str, advice: str) -> dict:
+def ended_run(root: Path, run: str, advice: str, data: dict | None = None) -> dict:
     """What `next` answers for a run that has ended, until the watcher says that it has finished. One that was stopped
     ended with status 0 too, so the answer says so."""
+    if data and (why := queue_state.flag_refusal(data, single_run.Run(root, run).read().get("session"), run)):
+        return {"stopped": run, "next": f"{why}. `brief_queue.py next --finished {run}` goes on with what it has committed"}
     if not run_end(root, run)["stopAsked"]:
         return {"stopped": run, "next": advice}
     return {"stopped": run, "stopAsked": True,
@@ -1509,7 +1517,7 @@ def _start_final_step(root, data, entry, finished):
         if run_state(root, name) == "running":
             return {"underWay": name, "next": f"single_run.py wait {name}"}
     if not finished:
-        return ended_run(root, reviewer, f"brief_queue.py next --finished {reviewer}")
+        return ended_run(root, reviewer, f"brief_queue.py next --finished {reviewer}", data)
     domain = single_run.Run(root, domain_run).read()
     if domain.get("landed"):
         return None
@@ -2666,11 +2674,51 @@ def cmd_hold_entry(root: Path, name: str, reason: str, policy: str | None = None
             **({"queueHeld": kept} if kept else {})}
 
 
-def cmd_release(root: Path, name: str) -> dict:
+def stopped_review(root: Path, data: dict, e: dict) -> dict:
+    """The review of E that a provider's filter stopped, as a person would end it. A Problem names the condition that is missing."""
+    from factory.briefs import writer_runs
+    from factory.landing.writer_workspace import configured
+
+    blocker, run = e[dead_letter.LIST]["blocker"], (e.get("runs") or {}).get("review")
+
+    def no(why):
+        return Problem(f"the review of {e['name']} can't be ended: {why}")
+
+    if blocker.get("policy") != "provider-filter-stop":
+        raise no("no provider's filter stopped it")
+    if blocker.get("stage") != "review" or e["state"] != "review" or not run:
+        raise no(f"the filter stopped it at {blocker.get('stage') or e['state']}, not in its review")
+    if e["runs"].get("final") or e.get("finalNote") or run_state(root, _review_run_name(e, "final")) != "none":
+        raise no("its final pass has begun already")
+    if (state := run_state(root, run)) != "stopped":
+        raise no(f"its review run {run} is {state}, not stopped")
+    record = single_run.Run(root, run).read()
+    if not queue_state.flag_of(data, record.get("session")):
+        raise no("its review session is not flagged, so it could be started again")
+    base, folder = (record.get("review") or {}).get("head"), run_common.workspaces(root).get(record.get("workspace"))
+    head = run_common.working_parents(folder) if folder and folder.is_dir() else []
+    finished = single_run.finished_cycles(conductor.read_events(single_run.Run(root, run).dir))
+    if not finished:
+        raise no("it has finished no round")
+    if not base or len(head) != 1 or head == [base] or not landing.is_ancestor(folder, base, head[0]):
+        raise no("no round of it is committed in its workspace")
+    if authority := configured(root):
+        try:
+            writer_runs.check_finished_review(authority, root, e)
+        except (ValueError, OSError, sqlite3.Error) as exc:
+            raise no(f"its record does not fit the queue ({exc})") from exc
+    return {"run": run, "finished": finished, "planned": record.get("cycles"), "base": base, "head": head[0], "stop": blocker["why"]}
+
+
+def cmd_release(root: Path, name: str, end_review: str | None = None, dry_run: bool = False) -> dict:
     """`release NAME`: put a brief that was set aside back where it was. When it had begun and another brief is at
-    work, it waits for its turn again."""
+    work, it waits for its turn again.
+    With END_REVIEW, a person's reason, it also ends a review that a provider's filter stopped. That is the user's exception
+    from their policy (VF-061) for one brief: nothing repeats the review or gives it to anybody else."""
+    if end_review is not None and not dry_run:
+        person_only(f"ending the review of {name}")
     at_line = line(root)
-    with locked(root) as data:
+    with (contextlib.nullcontext(read(root)) if dry_run else locked(root)) as data:
         found = dead_letter.find(data, name)
         if found is None or found[0] != dead_letter.LIST:
             raise Problem(f"{name} is not set aside (`brief_queue.py list` shows what is)")
@@ -2678,10 +2726,13 @@ def cmd_release(root: Path, name: str) -> dict:
         mark = e[dead_letter.LIST]
         if mark.get("archive"):
             raise Problem(f"{name} is not released: it is archived ({mark['archive']['reason']})")
-        if mark["blocker"]["kind"] == "policy":
+        ended = None
+        if end_review is not None:
+            ended = {**stopped_review(root, data, e), "by": who(), "reason": recordable(root, end_review)}
+        elif mark["blocker"]["kind"] == "policy":
             raise Problem(f"{name} is not released: it is {dead_letter.POLICIES.get(mark['blocker'].get('policy'), 'held by policy')}, "
                           f"and {dead_letter.POLICY_NOTE}")
-        if str((mark.get("hold") or {}).get("by") or "").startswith("a person"):
+        if not dry_run and str((mark.get("hold") or {}).get("by") or "").startswith("a person"):
             person_only(f"ending the hold a person set on {name}")  # a session ends its own holds, never a person's
         now_ = queue_order.ahead(data, e)
         waits = None
@@ -2689,15 +2740,22 @@ def cmd_release(root: Path, name: str) -> dict:
             if not (waits := parkable(root, e)):
                 raise Problem(f"{name} is not released now: {now_['name']} is at work, and work of {name} is not landed. "
                               f"Release it when {now_['name']} is done")
+        if dry_run:
+            return {"name": name, "wouldEndReview": ended, "next": "nothing is changed. A person runs the same without --dry-run"}
         was = dead_letter.back(data, e, at=now(), commit=at_line, why="released by " + who())
+        if ended:
+            dead_letter.history(e, "review-ended", now(), **ended)
         if waits:
             queue_state.update_entry(e, parked=waits)
         report = {"name": name, "returned": "the queue", "blocker": was["blocker"], **({"holdEnded": was["hold"]} if was.get("hold") else {}),
+                  **({"reviewEnded": ended} if ended else {}),
                   "next": f"it waits behind {now_['name']}" if waits else
+                          f"`brief_queue.py next --finished {ended['run']}` starts the author's final pass" if ended else
                           "`brief_queue.py next` takes it up where it stopped; nothing of it that landed is run again"}
         log(root, "release", name, **{k: v for k, v in report.items() if k not in ("name", "next")})
     commit(root, [LOG], f"Return {name} to the brief queue",
-           f"`brief_queue.py release {name}` puts it back where it was" + (f", to wait behind {now_['name']}." if waits else "."))
+           f"`brief_queue.py release {name}` puts it back where it was" + (f", to wait behind {now_['name']}." if waits else ".")
+           + (f" In it, {dead_letter.told_of(ended)}. The reason given: {ended['reason']}" if ended else ""))
     return report
 
 
@@ -3084,7 +3142,9 @@ def cli_defaults(root: Path, args: argparse.Namespace):
 
 
 def cli_release(root: Path, args: argparse.Namespace):
-    print(json.dumps(cmd_release(root, args.name), indent=1))
+    if args.end_review and not args.reason.strip() or not args.end_review and (args.reason or args.dry_run):
+        raise Problem("`release NAME --end-review --reason TEXT` ends a stopped review. --reason and --dry-run belong to it alone")
+    print(json.dumps(cmd_release(root, args.name, args.reason.strip() if args.end_review else None, args.dry_run), indent=1))
 
 
 def cli_plan_hold(root: Path, args: argparse.Namespace):
@@ -3415,6 +3475,10 @@ def queue_parser() -> argparse.ArgumentParser:
                                        "(provider-filter-stop: a provider's filter stopped its run; it is neither retried nor rerouted)")
     release = sub.add_parser("release", help="put a brief that was set aside back where it was")
     release.add_argument("name")
+    release.add_argument("--end-review", action="store_true",
+                         help="only a person: end its review, which a provider's filter stopped, after the rounds that it finished")
+    release.add_argument("--reason", default="", help="why the review ends there, for the record")
+    release.add_argument("--dry-run", action="store_true", help="with --end-review: show what would happen and change nothing")
     sub.add_parser("resume", help="end a hold, or withdraw a planned one")
     for command in ("status", "report", "project-setup", "project-job", "project-publish"):
         sub.choices[command].add_argument("--assessment", help="select a recorded reassessment of the pinned pair")

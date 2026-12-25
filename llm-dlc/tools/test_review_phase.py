@@ -537,6 +537,57 @@ class SingleRunReviewCommandTest(unittest.TestCase):
             self.assertTrue(auth.ancestor(tip, auth.ref(writer_runs.LINE)))
 
     @cost("tool")
+    def test_with_a_writer_a_stopped_review_can_be_ended_and_its_session_gets_no_new_leg(self):
+        """The queue's record of the stopped leg is what the author's final pass asks for. Real ledger, no agent."""
+        auth = Authority(self.root)
+        base, = single_run.run_common.working_parents(self.root)
+        auth.initialize(base, "stopped-review-test")
+        entry = {"name": "product", "state": "domain", "runs": {"domain": "product"}, "done": ["domain-start"],
+                 "settings": {"review": "gemini-4-neon"}, "copy": "llm-dlc/loops/product-brief.md"}
+        entry["approvedBrief"] = writer_runs.freeze_entry(auth, self.root, entry)
+        data = {"entries": [entry], "defaults": {}}
+        self.enterContext(mock.patch.object(queue_state, "read", return_value=data))
+        self.enterContext(mock.patch.object(writer_runs.writer_polls, "from_end"))
+        domain, review = single_run.Run(self.root, "product"), single_run.Run(self.root, "product-review")
+        command = writer_runs.register(auth, None, domain, SimpleNamespace(queue_record=json.dumps({"entry": "product", "phase": "domain"}), workspace="ws"))
+        writer_runs.reserve(auth, domain, command)
+        domain.update(session="author", workspace="ws", startRevision=base, launchIntent=command["id"], memberGeneration=0)
+        writer_runs.started(auth, domain, command["id"], 123)
+        writer_runs.ended(auth, domain, command["id"], 0)
+        again = ["review", review.name, "--brief", entry["copy"], "--domain-run", domain.name, "--workspace", "ws", "--queue-leg",
+                 "--queue-record", json.dumps({"entry": entry["name"], "phase": "review"})]
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            self.assertEqual(single_run.main(again, root=self.root), 0)
+        with auth.ledger() as ledger:
+            ticket = ledger.command(json.loads(out.getvalue())["legCommand"])
+        chosen = ticket["payload"]["review"]
+        self.assertTrue(writer_runs.reserve(auth, review, ticket, self.ws))
+        review.update(session="stopped", workspace="ws", cycles=3, launchIntent=ticket["id"], memberGeneration=0, legs=[{}],
+                      review={"head": chosen["head"], "base": chosen["base"], "domainRun": domain.name}, queue={"entry": "product", "phase": "review"})
+        writer_runs.started(auth, review, ticket["id"], 456)
+        for kind, cycle in (("cycle-start", 1), ("decided", 1), ("cycle-start", 2)):
+            brief_queue.conductor.append_event(review.dir, type=kind, cycle=cycle)
+        (self.ws / "round-one.txt").write_text("a fix\n")
+        subprocess.run(["jj", "--quiet", "commit", "-m", "Round one"], cwd=self.ws, check=True, capture_output=True)
+        head, = single_run.run_common.working_parents(self.ws)
+        entry.update(state="review", runs={"domain": domain.name, "review": review.name}, done=["domain-start", "review-start"],
+                     deadLetter={"blocker": {"kind": "policy", "policy": "provider-filter-stop", "stage": "review", "why": "made up"}})
+        queue_state.flag_session(data, "stopped", entry="product", why="made up", at="then")
+        with self.assertRaisesRegex(brief_queue.Problem, "does not fit the queue"):
+            brief_queue.stopped_review(self.root, data, entry)  # its leg has not ended yet
+        writer_runs.ended(auth, review, ticket["id"], 1)
+        ended = brief_queue.stopped_review(self.root, data, entry)
+        self.assertEqual((ended["finished"], ended["planned"], ended["base"], ended["head"]), (1, 3, chosen["head"], head))
+        self.assertEqual(writer_runs.check_finished_review(auth, self.root, entry), chosen["head"], "which is all that the final pass asks")
+
+        for command in (["review", review.name, "--queue-leg"], ["start", review.name, "--queue-leg"], ["start", "another", "--session", "stopped", "--prompt", "x", "--queue-leg"]):
+            with contextlib.redirect_stderr(io.StringIO()) as said:
+                self.assertEqual(single_run.main(command, root=self.root), 1, command)
+            self.assertIn("never continued, retried or given to another model", said.getvalue(), command)
+        with auth.ledger() as ledger:
+            self.assertEqual(ledger.selected("run/" + review.name)["command"], ticket["id"], "no new leg is on record")
+
+    @cost("tool")
     def test_writer_runs_reserve_accepts_descendant_parent_only_for_review_phase(self):
         # Verify the descendant parent rule in writer_runs.reserve without resetting unlanded commits.
         expected = "a" * 40
@@ -739,6 +790,10 @@ class SingleRunReviewCommandTest(unittest.TestCase):
 
 
 @cost("tool")
+def landing_has(root, commit):
+    return subprocess.run(["jj", "log", "--no-graph", "-r", f"{commit} & ::@", "-T", "commit_id"], cwd=root, capture_output=True, text=True).stdout == commit
+
+
 class BriefQueueReviewFlowTest(unittest.TestCase):
     """End-to-end pre-landing review flows in a real jj repository with the stand-in client."""
 
@@ -1012,6 +1067,54 @@ class BriefQueueReviewFlowTest(unittest.TestCase):
         self.assertEqual(out["done"], ["dirty-fixer"])
         self.assertEqual((self.root / "clean.txt").read_text(), "from domain\n")
         self.assertTrue(any("pre-landing review warning" in line and "uncommitted" in line for line in out.get("forTheUser") or []))
+
+    @cost("tool")
+    def test_a_review_that_a_filter_stopped_in_round_two_is_ended_by_a_person_and_lands(self):
+        b = self.analysis / "stopped-review.md"
+        b.write_text("# Stopped Review\n\nIts review is stopped and ended.\n")
+        self.data("add", b, "kind=product", "cycles=1", "reviewCycles=3")
+        self.data("next")
+        self.wait("stopped-review", kind="ended")
+        ws, name = self._ws(), "stopped-review-review"
+        # Round 1 commits. The provider stops round 2, which leaves an edit.
+        with mock.patch.dict(os.environ, STANDIN_MODES="commit,commit,wait", STANDIN_GO=str(self.tmp / "never")):
+            self.assertEqual(self.data("next", "--finished")["started"], name)
+            self.assertEqual(self.wait(name)["kind"], "question")
+            self.tool("answer", name, "continue", "--reason", "another round")
+            test_single_run.SingleRunTest.under_way(self, name, cycle=2)
+            self.tool("stop", name, "--now")
+        self.wait(name, kind="ended")
+        run = single_run.Run(self.root, name)
+        run.update(loop={**run.read()["loop"], "status": 1})
+        round_one = single_run.run_common.working_parents(ws)
+        (ws / "work.txt").write_text("half of round two\n")
+        session, turns = run.read()["session"], len(self.calls())
+        self.data("hold", "stopped-review", "--policy", "provider-filter-stop", "--reason", "a filter stopped round 2 of 3")
+        end = ("release", "stopped-review", "--end-review", "--reason", "an exception for this brief")
+        self.assertIn("a person's call", self.queue(*end, ok=False)[2])
+        with mock.patch.object(single_run, "person_at_terminal", lambda: True):
+            ended = self.data(*end)["reviewEnded"]
+        self.assertEqual((ended["finished"], ended["planned"], [ended["head"]]), (1, 3, round_one))
+
+        # Neither by hand nor through the queue does the stopped session go on.
+        self.assertIn("never continued", self.tool("start", name, ok=False)[2])
+        self.assertIn("never continued", self.data("next")["next"])
+        self.assertEqual(len(self.calls()), turns)
+
+        out = self.data("next", "--finished", name)
+        self.assertEqual(out["started"], "stopped-review-final")
+        self.wait("stopped-review-final", kind="ended")
+        final = single_run.Run(self.root, "stopped-review-final").read()
+        self.assertEqual(final["session"], single_run.Run(self.root, "stopped-review").read()["session"], "the author, not the stopped reviewer")
+        self.assertIn("half of round two", (run.dir / "uncommitted-from-review.diff").read_text())
+        self.assertTrue(any("rounds 2 to 3 never finished" in prompt for prompt in self.prompts()), "its author reads that rounds are missing")
+        out = self.data("next", "--finished", "stopped-review-final")
+        self.assertEqual(out["done"], ["stopped-review"])
+        self.assertTrue(any("ended the review there" in line for line in out["forTheUser"]), out["forTheUser"])
+        self.assertTrue(landing_has(self.root, round_one[0]))
+        entry = brief_queue.read(self.root)["entries"][0]
+        self.assertEqual([row["action"] for row in entry["history"] if row["action"] in ("dead-lettered", "unblocked", "review-ended")], ["dead-lettered", "unblocked", "review-ended"])
+        self.assertIn(session, brief_queue.read(self.root)["flaggedSessions"])
 
     @cost("tool")
     def test_hold_respects_running_domain_and_pauses_at_review_start_then_resumes(self):

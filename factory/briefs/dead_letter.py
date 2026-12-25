@@ -11,8 +11,10 @@ With the queue's alone, two briefs that stood side by side would name the same b
 the wrong order.
 
 A blocker is of the kind `person`, or of the kind `policy` when a provider's filter stopped the brief's run. A policy
-stop is never released: the brief is neither retried nor sent to another model. It can be archived, which takes it off
-the list a watcher sees and keeps its record. Until December 2026 the queue also set entries aside by itself and asked
+stop is not released: the brief is neither retried nor sent to another model. It can be archived, which takes it off
+the list a watcher sees and keeps its record. The one way back is a person's (`release NAME --end-review`): it ends a
+stopped review after the rounds that it finished, and the brief goes on without the rest. The entry's history keeps the
+stop and who ended the review. Until December 2026 the queue also set entries aside by itself and asked
 them again after each landing (llm-dlc/retired.md). Archived entries with other kinds of blocker are from that time.
 
 Standard library only.
@@ -105,6 +107,19 @@ def back(data: dict, entry: dict, *, at: str, commit: str | None, why: str) -> d
     entries.insert(at_index, entry)
     history(entry, "unblocked", at, commit=commit, why=why, blocker=mark["blocker"], blockedAt=mark.get("commit"))
     return mark
+
+
+def ended_review(entry: dict, run: str) -> dict | None:
+    """How a person ended the review RUN of this brief after a provider's filter had stopped it, or None."""
+    return next((row for row in reversed(queue_state.history_of(entry)) if row.get("action") == "review-ended" and row.get("run") == run), None)
+
+
+def told_of(ended: dict) -> str:
+    """The same in a sentence, for the author's final pass, the landing's report and the queue's log."""
+    n, planned = ended["finished"], ended.get("planned")
+    left = f"round {n + 1}" if planned == n + 1 else f"rounds {n + 1} to {planned}" if planned else "the rounds after that"
+    return (f"a provider's filter stopped {ended['run']} in round {n + 1}" + (f" of {planned}" if planned else "")
+            + f". {ended['by'][:1].upper()}{ended['by'][1:]} ended the review there, so {left} never finished")
 
 
 def archive(data, decisions, *, at, by):

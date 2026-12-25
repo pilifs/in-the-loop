@@ -127,7 +127,11 @@ watcher's place reads `brief_queue.py status` and carries on.
   - `release NAME` puts it back where it was. If it had begun and another brief is at work in its workspace, it waits
     behind that one.
     A hold a person set is a person's to end;
-  - a stop by a provider's filter is never released. To take it off the list a watcher sees, record its outcome and
+  - a stop by a provider's filter is not released, by you or by an agent. If it stopped a review after a finished round,
+    the user can end that review from their own terminal: `brief_queue.py release NAME --end-review --reason TEXT`
+    (`--dry-run` shows what would happen, and you may run that). Then `next --finished NAME-review` starts the author's
+    final pass. The report names the rounds that never finished. The stopped session can't be started again;
+  - to take such a stop off the list a watcher sees instead, record its outcome and
     evidence with `brief_queue.py archive --entry NAME OUTCOME "reason"`. Outcomes are `recovered`, `superseded`,
     `policy-held` and `successor-planned`. Repeat `--entry` for several. Preview with `--dry-run`. Read the original
     blockers and decisions with `brief_queue.py list --archived --json`.
@@ -185,7 +189,8 @@ watcher's place reads `brief_queue.py status` and carries on.
 - **When a provider's filter stops a run** (Codex's cybersecurity filter, say), hold the entry with
   `hold NAME --policy provider-filter-stop --reason TEXT`, record the case, the step and the stop's words in
   VF-061 (`verification/findings.md#vf-061`), and let the queue go on. Never retry the same material or give
-  it to another model or client. That would be a way round the filter (the user, 2026-11-27).
+  it to another model or client. That would be a way round the filter (the user, 2026-11-27). Ending a stopped review
+  (`--end-review` above) is the user's alone. Don't suggest it as the ordinary next step.
 - **When a session is lost, or the user asks for a fresh one after a filter stop,** start the brief's domain run
   again by hand:
   - use a new name and a new session, with the queue's prompt files (`~/.cache/in-the-loop/prompts/NAME-*.txt`);
