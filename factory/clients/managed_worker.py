@@ -391,11 +391,14 @@ def run(args, cwd, state, prompt, *, emit, observer, resume, attempt_path, now):
 
     supplied = False
     admitted = False
+    tools = []
     output = "unconfirmed offline attempt"
     subtype = "error_no_result"
     try:
         selected = plan(client, MODEL if compact else args.model, "low" if compact else args.effort,
                         skills=args.skill, sandbox=args.sandbox)
+        commands = [] if compact else (args.offline_commands if args.offline_commands is not None else "ok").split(",")
+        require(all(c in ("ok", "fail") for c in commands), "expected comma-separated ok or fail for --offline-commands")
         if not compact:
             require(prompt.strip(), "a turn needs a text")
             require(not prompt.lstrip().startswith("/skill:"), "the fixture cannot invoke a skill command")
@@ -433,6 +436,7 @@ def run(args, cwd, state, prompt, *, emit, observer, resume, attempt_path, now):
             attempt = attempt_path(trace, cwd, number)
             common.update(model=MODEL, attempt=str(attempt), thread_id=thread)
             given = dict(client=client, model=MODEL, effort=selected["effort"], started=now(),
+                         commands=commands,
                          prompt=dict(sha256=stamp, chars=len(prompt)), resumed=thread if before else None,
                          operation=operation, selection=selected, build=build, instructionsSha256=doc)
             persist(attempt.with_suffix(".given.json"), given)
@@ -440,13 +444,13 @@ def run(args, cwd, state, prompt, *, emit, observer, resume, attempt_path, now):
                 observe = observer(dict(os.environ), SimpleNamespace(client=client, session=trace, cwd=cwd),
                                    number, given, None, prompt=prompt)
                 observe("policy", client, [], args.sandbox, False, None)
-            record = dict(selection, thread=thread, attempts=number, attempt=str(attempt), status="pending",
+            record = dict(selection, thread=thread, attempts=number, attempt=str(attempt), status="pending", commands=commands,
                           operation=operation, updated=now(), attemptId=str(uuid.uuid4()), promptSha256=stamp)
             request = dict(session=trace, thread=thread, fresh=before is None, prompt=prompt, operation=operation,
                            build=build, instructionsSha256=doc, reservation=digest(record),
                            attemptId=record["attemptId"], timeout=timeout, skills=selected["skills"],
-                           sandbox=selected["sandbox"], policy=selected["policy"])
-            done = tool = None
+                           sandbox=selected["sandbox"], policy=selected["policy"], commands=commands)
+            done = None
             # A fresh private store stays provisional through isolation, client startup and native preflight.
             # On a failed launch there is no prompt intent and no new binding to get stuck behind.
             stage = nullcontext(store) if before else provisional(folder, trace)
@@ -480,18 +484,20 @@ def run(args, cwd, state, prompt, *, emit, observer, resume, attempt_path, now):
                             observe("binding", thread)
                             send(dict(common, type="system", subtype="init", cwd=str(cwd)))
                         elif kind == "tool":
-                            require(supplied and not compact and not tool and isinstance(row["id"], str)
-                                    and len(row["id"]) == 64, "unexpected offline tool")
+                            require(supplied and len(tools) < len(commands) and isinstance(row["id"], str)
+                                    and len(row["id"]) == 64 and all(t["id"] != row["id"] for t in tools),
+                                    "unexpected offline tool")
                             tool = dict(type="command_execution", id=row["id"])
+                            tools.append(tool)
                             observe("item", "item.started", tool)
                             block = dict(type="tool_use", name="Bash", id=row["id"], input=dict(command=CHECK))
                             send(dict(common, type="assistant", message=dict(role="assistant", content=[block])))
                         elif kind == "completed":
                             require(supplied and row["operation"] == operation and row["build"] == build,
                                     "unmatched offline completion")
-                            require((compact and row["compacted"] is True and row["tool"] is None) or
-                                    (not compact and not row["compacted"] and tool and row["tool"] == tool["id"]
-                                     and row["reply"].strip()),
+                            require(row["tools"] == [t["id"] for t in tools] and len(tools) == len(commands)
+                                    and "fail" not in commands and row["compacted"] is compact
+                                    and (compact or row["reply"].strip()),
                                     "incomplete offline result")
                             done = row
                         else:
@@ -507,7 +513,6 @@ def run(args, cwd, state, prompt, *, emit, observer, resume, attempt_path, now):
                 send(dict(common, type="system", subtype="compact_boundary", compact_metadata={"trigger": "manual"}))
                 output = "compacted"
             else:
-                observe("item", "item.completed", dict(tool, status="completed"))
                 output = done["reply"]
                 send(dict(common, type="assistant", message=dict(role="assistant", content=[dict(type="text", text=output)])))
             subtype = "success"
@@ -520,14 +525,20 @@ def run(args, cwd, state, prompt, *, emit, observer, resume, attempt_path, now):
     except (OSError, ValueError, AttributeError, KeyError, TypeError):
         output = "offline attempt could not be verified"
     code = int(subtype != "success")
-    if supplied:
-        observe("finished", code, subtype)
-    else:
-        observe("failed")
     amounts = dict(usage=None, total_cost_usd=None, turn_cost_usd=None)
     if admitted:
         from factory.clients.offline_transcript import result_fields
         amounts = result_fields(client, trace, cwd, state, record["attemptId"])
+    if supplied:
+        results = amounts.get("tool_results", [])
+        for i, tool in enumerate(tools):
+            if i < len(results):
+                observe("item", "item.completed", dict(tool, **results[i]))
+            elif not code:
+                observe("item", "item.completed", dict(tool, status="completed"))
+        observe("finished", code, subtype)
+    else:
+        observe("failed")
     send(dict(common, type="result", subtype=subtype, is_error=bool(code), result=output,
               duration_ms=int((time.monotonic()-started)*1000), **amounts))
     return code

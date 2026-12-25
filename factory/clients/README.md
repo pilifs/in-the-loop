@@ -74,9 +74,16 @@ Repeat the selected skills and mode on every turn and compaction. A changed
 selection or an older binding without the current policy cannot resume.
 Keep the original binding intact. Use a new UUID for a separate experiment.
 
-The local model always requests one fixed inspection command. The launcher
-checks the mounts before starting the client. The command checks access
-again from the client shell and returns only the `CLAUDE.md` digest.
+The local model requests the same fixed inspection command once by default.
+For several sequential commands add `--offline-commands ok,ok` to `run`.
+Use `--offline-commands ok,fail` in a disposable session to make the second
+command exit with status 17. Only `ok` and `fail` are accepted. They select
+the outcomes of the inspections and cannot supply shell text. Each command
+waits for its own running checkpoint before consuming a one-use gate.
+The launcher checks the mounts before starting the client. The command checks
+access again from the client shell and prints the `CLAUDE.md` digest plus a
+fixed diagnostic on a requested failure. Each result appears in order in
+`tool_results`. A failed inspection leaves the session pending.
 [Permission tests](../../llm-dlc/tools/test_offline_policy.py) exercise the
 same mounts with a pseudo-terminal and no client process.
 
@@ -93,7 +100,7 @@ build, instructions and native history under lock.
 
 ### Check a private transcript
 
-The offline adapter saves a checkpoint while the fixed command is running,
+The offline adapter saves a checkpoint while each fixed command is running,
 before letting it finish. It saves another after the answer settles. A
 manual compaction adds one checkpoint. In the three-command example above,
 the first and fourth checkpoints are partial, the third is the compaction,
@@ -368,8 +375,8 @@ completion advances the checkpoint. Replaying evidence never sends a prompt.
   of the prompt. A retry can follow `agent_end`, so wait for settlement.
 
 Run `python3 llm-dlc/tools/test_client_continuity.py` to replay synthetic
-records without either executable. The checks deliberately cover one prompt
-at a time with at most one shell call. They assume a private store and an
+records without either executable. The checks cover one prompt at a time,
+with sequential shell calls in managed offline workers. They assume a private store and an
 exclusive worker. Interactive sessions, children and concurrent writers need
 separate attribution before dispatch can open.
 

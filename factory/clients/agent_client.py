@@ -1434,6 +1434,7 @@ def main(argv: list[str] | None = None) -> int:
                         "workspace-write and danger-full-access. Offline workspace-write grants only a temporary work/ directory.")
     r.add_argument("--require-thread", action="store_true", help="refuse to start a new thread or conversation on this turn")
     r.add_argument("--no-subagents", action="store_true", help="disable Codex agent spawning (always off for offline clients)")
+    r.add_argument("--offline-commands", help="ordered outcomes for the fixed offline inspection, e.g. ok,fail (default ok)")
     r.add_argument("--compact-at", help="the tokens at which the thread compacts itself (600k), over the machine's own setting")
     r.add_argument("prompt", help="the turn's text; - reads it from stdin")
     c = sub.add_parser("compact")
@@ -1522,6 +1523,8 @@ def main(argv: list[str] | None = None) -> int:
                                       resume=resume_binding, attempt_path=attempt_path, now=now)
         if getattr(a, "archive", None):
             raise Problem("--archive is only for offline clients")
+        if getattr(a, "offline_commands", None) is not None:
+            raise Problem("--offline-commands is only for offline clients")
         if a.command == "thread":  # the Codex thread or agy conversation a loop's session is bound to, for the loop's record
             bound = binding(a.session, cwd) or {}
             if bound.get("client") in OFFLINE_CLIENTS:

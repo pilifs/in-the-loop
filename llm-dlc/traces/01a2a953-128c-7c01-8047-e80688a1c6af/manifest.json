@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T18:33:55.359Z",
-  "ended": "2026-12-25T18:25:18.116Z",
-  "duration_seconds": 85883,
+  "ended": "2026-12-25T18:30:50.127Z",
+  "duration_seconds": 86215,
   "stats": {
     "turns": 20,
-    "api_calls": 1169,
-    "tool_calls": 2305,
+    "api_calls": 1195,
+    "tool_calls": 2362,
     "tool_errors": 44,
     "compactions": 2,
     "peak_context_tokens": 550633,
     "usage": {
-      "input_tokens": 2403869,
-      "output_tokens": 448602,
-      "cache_read_input_tokens": 327286971,
+      "input_tokens": 2431437,
+      "output_tokens": 459717,
+      "cache_read_input_tokens": 337466168,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1143,
-    "Bash": 1040,
-    "apply_patch": 117,
+    "exec": 1169,
+    "Bash": 1066,
+    "apply_patch": 122,
     "send_message_to_user_async": 3,
     "request_user_input_async": 2
   },
@@ -110,24 +110,24 @@
     {
       "index": 2,
       "started": "2026-12-25T16:16:19.431Z",
-      "ended": "2026-12-25T18:25:18.116Z",
+      "ended": "2026-12-25T18:30:50.127Z",
       "turns": 4,
-      "api_calls": 280,
+      "api_calls": 306,
       "usage": {
-        "input_tokens": 692605,
-        "output_tokens": 95672,
-        "cache_read_input_tokens": 60926654,
+        "input_tokens": 720173,
+        "output_tokens": 106787,
+        "cache_read_input_tokens": 71105851,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 378068
+      "peak_context_tokens": 405402
     }
   ],
   "log": {
-    "sha256": "84bc08c77b84257305a4bf7c3c4ea3df890914b742676bf1ccd0b7038c61fbd1",
-    "bytes": 15877786,
-    "lines": 9648,
+    "sha256": "6d3499c36d308364ffc2b582940bdb62a31f9882b1d75bbea82968b0e017995e",
+    "bytes": 16244333,
+    "lines": 9859,
     "gzip_bytes": null,
-    "cutId": "47acb881fd6f3c69c6f3c08a378c3c134a7c0c64b8960fe7b0382b5d5f30e93e",
+    "cutId": "640c372e2c72f260162f1d206b8b55ca36f450fe117ecd9482bfbc7279e24278",
     "generation": 1,
     "stream": "01a2a953-128c-7c01-8047-e80688a1c6af"
   },
@@ -436,6 +436,14 @@
       "summary": "Count Pi compaction before a resumed prompt",
       "body": "Use the review finding about usage outside an active Pi turn. Associate preparation with the next request so settled totals stay fixed. Keep and document the existing per-line bound on repeated messages.\n\nFour Rust parser tests, 28 changed Python tests, 192 replays, lint and guide checks passed. Python run d210cf37c3d04f1c9cb59c92bb11264f. No whole Rust suites or real client runs.",
       "log_sha256": "84bc08c77b84257305a4bf7c3c4ea3df890914b742676bf1ccd0b7038c61fbd1"
+    },
+    {
+      "change_id": "zltmzknxytsvwqlpwpwywoutmzrlpuzr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep sequential commands and failed results in one offline turn",
+      "body": "Authorize the same fixed inspection separately for each verified OpenCode or Pi call. Keep a running prefix per call, preserve each result, and reject an unmatched or reused call. Allow an explicit ok,fail inspection sequence in the offline fixture. The original one-job continuity check remains strict.\n\nBoth scripted clients completed two commands, resumed and recorded a failed second command through six checkpoints. Quick run 7e4f866ceab2436d87074ec0cc74aca6 passed 1729 tests and 192 replays. The new tests checked independent restore, redaction and cumulative usage. Lint and guide checks passed. No real clients, slow suites or installs.",
+      "log_sha256": "6d3499c36d308364ffc2b582940bdb62a31f9882b1d75bbea82968b0e017995e"
     }
   ],
   "logs": {
@@ -742,6 +750,15 @@
       "lines": 9648,
       "gzip_bytes": null,
       "cutId": "47acb881fd6f3c69c6f3c08a378c3c134a7c0c64b8960fe7b0382b5d5f30e93e",
+      "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
+      "generation": 1
+    },
+    "6d3499c36d308364ffc2b582940bdb62a31f9882b1d75bbea82968b0e017995e": {
+      "url": null,
+      "bytes": 16244333,
+      "lines": 9859,
+      "gzip_bytes": null,
+      "cutId": "640c372e2c72f260162f1d206b8b55ca36f450fe117ecd9482bfbc7279e24278",
       "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
       "generation": 1
     }

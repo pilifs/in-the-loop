@@ -32,7 +32,7 @@ def cuts(record):
     return history
 
 
-def capture(binding, checkpoint, evidence, *, active, session_tokens=None, failure=None):
+def capture(binding, checkpoint, evidence, *, active, call=None, session_tokens=None, failure=None):
     """Called under the native binding lock, only after verifying the transport snapshot."""
     record = binding.record
     pending = record["pending"]
@@ -42,11 +42,16 @@ def capture(binding, checkpoint, evidence, *, active, session_tokens=None, failu
     require(failure is None or (failure in FAILED and not active), "invalid offline failure boundary")
     phase = failure or ("running" if active else "settled")
     same = prior and (prior["attempt"], prior["phase"]) == (pending["attempt"], phase)
+    next_call = same and active and call and prior.get("activeCall") != digest(call)
+    if next_call:
+        require(all(c.get("activeCall") != digest(call) for c in history if c["attempt"] == pending["attempt"]),
+                "repeated offline tool")
+        same = False
     require(not active or pending["operation"] == "prompt", "compaction cannot have a running tool")
     if same:
         require(prior["nativeCheckpoint"] == digest(checkpoint), "conflicting transcript checkpoint")
     elif prior:
-        require((prior["phase"] == "running" and not active and prior["attempt"] == pending["attempt"])
+        require((prior["phase"] == "running" and (not active or next_call) and prior["attempt"] == pending["attempt"])
                 or (prior["phase"] == "settled" and prior["attempt"] != pending["attempt"]
                     and prior["nativeCheckpoint"] == digest(record["checkpoint"])), "unexpected transcript transition")
     if record["client"] == "opencode":
@@ -57,6 +62,8 @@ def capture(binding, checkpoint, evidence, *, active, session_tokens=None, failu
         position = pi_transcript.checkpoint(record, checkpoint, evidence)
     data = dict(position, attempt=pending["attempt"], operation=pending["operation"],
                 phase=phase, nativeCheckpoint=digest(checkpoint))
+    if active and call:
+        data["activeCall"] = digest(call)
     if isinstance(session_tokens, dict) and record["client"] == "opencode" and not active:
         usage = offline_usage.counters(dict(tokens=session_tokens), "opencode")
         data["sessionUsage"] = {k: v for k, v in usage.items() if k.endswith("_tokens") and k != "reported_total_tokens"}
@@ -80,11 +87,11 @@ class Recorder:
         self.binding = binding
         self.gap = binding.record.get("transcriptGap", False)
 
-    def __call__(self, checkpoint, evidence, *, active, session_tokens=None, failure=None):
+    def __call__(self, checkpoint, evidence, *, active, call=None, session_tokens=None, failure=None):
         if self.gap:
             return
         try:
-            capture(self.binding, checkpoint, evidence, active=active, session_tokens=session_tokens, failure=failure)
+            capture(self.binding, checkpoint, evidence, active=active, call=call, session_tokens=session_tokens, failure=failure)
         except (Problem, OSError, ValueError, KeyError, TypeError, AttributeError, IndexError, OverflowError):
             self.gap = True
             self.binding.save(transcriptGap=True)
@@ -180,7 +187,9 @@ def accounting(store, record, cut, history):
     running = cut["phase"] == "running"
     turn = offline_usage.summarize(history[start:], pricing, running=running)
     totals = offline_usage.summarize(history, pricing, running=running, native=cut.get("sessionUsage"))
-    return dict(turn=turn, totals=totals)
+    results = [dict(status=e["status"], exit_code=e["exit"]) for e in turn_events(history[start:], cut)
+               if e["type"] == "tool_end"]
+    return dict(turn=turn, totals=totals, tool_results=results)
 
 
 def result_fields(client, trace, cwd, state, attempt):
@@ -196,6 +205,7 @@ def result_fields(client, trace, cwd, state, attempt):
         turn = measure["turn"]
         usd = turn["cost_usd"]
         return dict(usage=turn["usage"], turn_cost_usd=usd, total_cost_usd=usd,
+                    tool_results=measure["tool_results"],
                     known_usage=turn["known_usage"], steps_without_usage=turn["steps_without_usage"],
                     incomplete_steps=turn["incomplete_steps"],
                     reported_cost_usd=turn["reported_cost_usd"], reported_cost_source=turn["reported_cost_source"],

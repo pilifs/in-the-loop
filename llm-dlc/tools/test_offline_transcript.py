@@ -322,6 +322,7 @@ class Conversation(unittest.TestCase):
     examples = {}
     hidden = "omit-reasoning"
     fault = None
+    twice = False
     endings = dict(shell=dict(status="completed", exit=17), signal=dict(status="completed", signal="SIGKILL"),
                    lost=dict(status="completed", killed=True), background=dict(status="running", shellID="sh_fixture"))
 
@@ -384,6 +385,16 @@ class Conversation(unittest.TestCase):
                     if not getattr(session, "shown", False):
                         session.shown = True
                         return dict(messages=deepcopy(self.entries), inbox=[], info=self.info)
+                    if self.twice and not getattr(session, "second", False):
+                        session.second = True
+                        next_step = deepcopy(last)
+                        next_step["id"] += "_next"
+                        next_step["content"][-1]["id"] += "_next"
+                        tool["state"].update(status="completed", content=[text("first result")],
+                                             metadata=dict(status="completed", exit=0))
+                        last.update(time=dict(created=3, completed=4), finish="tool-calls", **self.counts(4))
+                        self.entries.append(next_step)
+                        return dict(messages=deepcopy(self.entries), inbox=[], info=self.info)
                     tool["state"].update(status="completed", content=[text(self.examples.get("tool-output", "output"))],
                                          metadata=self.endings.get(self.fault, dict(status="completed", exit=0)))
                     last.update(time=dict(created=3, completed=4), finish="tool-calls", **self.counts(1))
@@ -445,6 +456,8 @@ class Conversation(unittest.TestCase):
             if self.fault == "early":
                 pending.pop(1)
                 final.update(content=[text("partial")], **self.counts(1))
+            if self.twice:
+                pending.insert(2, dict(pending[1], toolCallId=call["id"] + "_next"))
             if self.fault in ("early", "late", "abort", "foreign"):
                 final.update(stopReason="aborted" if self.fault == "abort" else "error")
                 if self.fault == "foreign":
@@ -453,6 +466,14 @@ class Conversation(unittest.TestCase):
 
         def read(deadline):
             event = pending.pop(0)
+            if event["type"] == "tool_execution_start" and event["toolCallId"].endswith("_next"):
+                previous = self.entries[-1]["message"]
+                add("message", message=dict(role="toolResult", toolCallId=previous["content"][0]["id"],
+                                            content=[text("first result")], isError=False))
+                step = deepcopy(previous)
+                step["content"][0]["id"] = event["toolCallId"]
+                step.update(**self.counts(4))
+                add("message", message=step)
             if event["type"] == "message_end":
                 if self.fault != "early":
                     add("message", message=dict(role="toolResult", toolCallId=self.entries[-1]["message"]["content"][0]["id"],
@@ -461,6 +482,44 @@ class Conversation(unittest.TestCase):
             return event
         session.request, session.send, session.read = request, send, read
         return session
+
+    def two_commands(self, client):
+        self.prepare_capture(client)
+        self.twice = True
+        self.operation("prompt", "two checks")
+        self.assertEqual(self.inspect()["cuts"], 3)
+        self.assertEqual(self.inspect()["turn"]["total_tokens"], 7 * 19)
+        self.fault = "shell"
+        secret = "sk" + "-" + uuid.uuid4().hex
+        self.examples = {"tool-output": "second result " + secret, "reply": "after the failure"}
+        with self.assertRaises(continuity.ClientFailure):
+            self.operation("prompt", "second one fails")
+        report = self.inspect()
+        self.assertEqual((report["phase"], report["cuts"]), ("failed", 6))
+        self.assertEqual(report["totals"]["total_tokens"], 14 * 19)
+        self.assertEqual([t["status"] for t in report["tool_results"]], ["completed", "failed"])
+        self.assertEqual([len(self.inspect(i)["tool_results"]) for i in range(1, 7)], [0, 1, 2, 0, 1, 2])
+        before = self.seal(4)[2]
+        middle = self.seal(5)[2]
+        complete = self.seal(6)[2]
+        self.assertTrue(middle.startswith(before) and complete.startswith(middle))
+        self.assertEqual(complete, self.seal(full=True)[2])
+        self.assertIn(b"first result", middle[len(before):])
+        self.assertIn(b"second result", complete[len(middle):])
+        self.assertIn(b"after the failure", complete[len(middle):])
+        self.assertFalse(secret.encode() in complete)
+        rows = list(map(json.loads, complete[len(middle):].splitlines()))
+        self.assertTrue(rows[0]["message"]["content"][0]["is_error"])
+        saved = transcript.event_stream(client, self.trace, self.cwd, self.state)
+        self.assertFalse(secret in saved)
+        self.assertEqual([e["status"] for e in map(json.loads, saved.splitlines()) if e["type"] == "tool_end"],
+                         ["completed", "completed", "completed", "failed"])
+
+    def test_two_commands_and_a_failed_second_result_in_pi(self):
+        self.two_commands("pi")
+
+    def test_two_commands_and_a_failed_second_result_in_opencode(self):
+        self.two_commands("opencode")
 
     def failed_attempt(self, client, fault):
         self.prepare_capture(client)

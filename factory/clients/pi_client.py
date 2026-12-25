@@ -134,22 +134,38 @@ def observe(entries, pending, events, *, on_failure=None):
     assistants = [m for m in messages if m["role"] == "assistant"]
     require(all(m.get("provider") == "fixture" and m.get("model") == "local"
                 for m in assistants), "unexpected Pi assistant")
-    calls = [c for m in assistants for c in m["content"] if c["type"] == "toolCall"]
     starts = [e for e in events if e["type"] == "tool_execution_start"]
-    results = [m for m in messages if m["role"] == "toolResult"]
-    require(len(calls) == len(starts) <= 1 and len(results) <= len(calls), "unexpected Pi tool count")
+    seen, results = set(), {}
     call = command = None
-    if calls:
-        call = calls[0]["id"]
-        command = calls[0]["arguments"].get("command")
-        require(call and starts[0]["toolCallId"] == call and starts[0]["toolName"] == calls[0]["name"] == "bash"
-                and starts[0]["args"] == calls[0]["arguments"], "unmatched Pi tool")
-        if results:
-            require(results[0]["toolCallId"] == call and type(results[0].get("isError")) is bool, "unmatched Pi result")
+    for msg in messages[1:]:
+        if msg["role"] == "toolResult":
+            require(call and call not in results and msg["toolCallId"] == call
+                    and type(msg.get("isError")) is bool, "unmatched Pi result")
+            results[call] = msg["isError"]
+            continue
+        require(not call or call in results, "missing Pi result before the next step")
+        tools = [c for c in msg["content"] if c["type"] == "toolCall"]
+        if not tools:
+            continue
+        require(len(tools) == 1 and len(seen) < len(starts), "unexpected Pi tool count")
+        tool, = tools
+        start = starts[len(seen)]
+        call, command = tool["id"], tool["arguments"].get("command")
+        require(isinstance(call, str) and call and call not in seen and start["toolCallId"] == call
+                and start["toolName"] == tool["name"] == "bash" and start["args"] == tool["arguments"],
+                "unmatched Pi tool")
+        seen.add(call)
+    require(len(seen) == len(starts), "unexpected Pi tool count")
+    ended = set()
+    for event in events:
+        if event["type"] == "tool_execution_end":
+            key = event["toolCallId"]
+            require(key not in ended and key in results and event["isError"] is results[key], "conflicting Pi tool end")
+            ended.add(key)
     settled = [e for e in events if e["type"] == "agent_settled"]
     if not settled:
-        require(assistants and not any(r["isError"] for r in results), "failed Pi tool")
-        return Observation(call, bool(results), command=command)
+        require(assistants and (call not in results or not any(results.values())), "failed Pi tool")
+        return Observation(call, call in results, command=command)
     require(len(settled) == 1 and type(settled[0].get("aborted")) is bool, "ambiguous Pi settlement")
     if settled[0]["aborted"]:
         if on_failure:
@@ -158,7 +174,7 @@ def observe(entries, pending, events, *, on_failure=None):
     require(assistants, "unexpected Pi assistant")
     last = assistants[-1]
     ends = [e["message"] for e in events if e["type"] == "message_end" and e["message"]["role"] == "assistant"]
-    if any(r["isError"] for r in results):
+    if any(results.values()):
         if on_failure:
             on_failure("failed")
         raise ClientFailure("error_provider", "failed Pi tool")
@@ -173,4 +189,4 @@ def observe(entries, pending, events, *, on_failure=None):
             pi_failure(last)
         raise ClientFailure("error_no_result", "Pi has no matching final reply")
     text = "".join(part["text"] for part in last["content"] if part["type"] == "text")
-    return Observation(call, bool(results), text, command=command)
+    return Observation(call, call in results, text, command=command)
