@@ -794,6 +794,52 @@ def grant_source(path, url, reason, at):
     return grant
 
 
+def repository_copy_mode():
+    """Only the operator can enable unattended trimming. Ignore tracked config and job settings."""
+    path = machine_config()
+    try:
+        mode = tomllib.loads(path.read_text()).get("runner", {}).get("repository_copies") if path else None
+    except (OSError, ValueError, AttributeError):
+        return "off"
+    return mode if mode in ("published", "protected", "report") else "off"
+
+
+class RepositoryCleanup:
+    """Only a watching runner schedules maintenance. It never waits for a file walk."""
+    def __init__(self):
+        self.process = None
+        self.next_check = self.due = 0
+        self.mode = "off"
+
+    def stop(self):
+        if self.process and self.process.poll() is None:
+            self.process.terminate()
+
+    def poll(self, runner, changing):
+        if changing:
+            self.stop()
+            return
+        stamp = time.monotonic()
+        if stamp < self.next_check:
+            return
+        self.next_check = stamp + 10
+        mode = repository_copy_mode()
+        if self.mode != mode:
+            self.stop()
+            self.mode = mode
+            self.due = 0
+        if self.process and self.process.poll() is not None:
+            if self.process.returncode > 0:
+                print(f"repository cleanup exited {self.process.returncode}, will retry", file=sys.stderr)
+            self.process = None
+        if mode == "off" or self.process or stamp < self.due or not runner.code.get("digest"):
+            return
+        self.due = stamp + 60
+        self.process = subprocess.Popen([sys.executable, str(CODE / "jobs/repository_cleanup.py"),
+                                         "watch", str(os.getpid()), runner.code["digest"], str(runner.state), mode],
+                                        cwd=ROOT, stdin=subprocess.DEVNULL)
+
+
 def load_config(args=None):
     config = DEFAULTS
     files = [ROOT / HERE / "pipeline.toml", machine_config(), ROOT / HERE / "pipeline.local.toml"]
@@ -4059,6 +4105,8 @@ def cmd_run(args):
     wanted = set(args.ids) if args.ids else None
     told = set()
     drained = None      # the drain mark this runner last said something about
+    cleanup = RepositoryCleanup() if (args.watch and not selected and ROOT == CODE and r.get("data_root")
+                                      and r["keep_workdirs"] != "always") else None
     # The queue is read at the start, at once after a nudge, and every poll_seconds for a change nobody announced:
     # a job committed while another runs starts beside it, within the budget, and does not wait for this run to end.
     last_scan, queue, blocked, nudged, last_look = None, [], None, nudge_time(runner.state), False
@@ -4092,6 +4140,11 @@ def cmd_run(args):
         # Steady: the same files for a whole poll interval (a landing writes its files one by one, and two looks at
         # the queue can be a moment apart). Idle: no job, and no worker still releasing one.
         steady = bool(landed) and time.monotonic() - since >= max(1, r["poll_seconds"])
+        if cleanup:
+            try:
+                cleanup.poll(runner, on_disk != runner.code["digest"] if r.get("handover", "landed") == "landed" else False)
+            except OSError as exc:
+                print(f"repository cleanup unavailable: {exc}", file=sys.stderr)
         if steady and not runner.running and not runner.stopping and not any(t.is_alive() for t in runner.threads):
             why_not = handed_over(runner, landed)        # does not return when it hands over
             print(f"not handing over to the code on disk ({landed[:12]}): {why_not}; this runner goes on as it is", flush=True)
@@ -4309,6 +4362,8 @@ def cmd_run(args):
             last_scan, last_look = None, True  # one more look: a job may have come in since the last one
             continue
         runner.wait_for_worker()
+    if cleanup:
+        cleanup.stop()
     # Another completion can wake us while the last worker is releasing
     # its claim, after it has left running. Finish that release too.
     for thread in runner.threads:
@@ -7092,7 +7147,8 @@ def main(argv=None):
     budget(p)
     p.add_argument("--release-rehearsal", metavar="JOB", help="operator terminal only: run one installed release rehearsal on stand-ins")
     p.add_argument("--rev", help="the commit whose jobs to run (default: jj's @- here and in every other workspace, else HEAD)")
-    p.add_argument("--watch", action="store_true", help="keep going when the queue is empty, for jobs committed later")
+    p.add_argument("--watch", action="store_true", help="keep going for later jobs and poll the machine's repository_copies "
+                   "setting for finished export cleanup (off by default, report, published or protected)")
     p.add_argument("--min-priority", type=int, help="only jobs at this priority or above (verification/priorities.json, else the job's own)")
     p.add_argument("ids", nargs="*", help="only these jobs")
     p.set_defaults(func=cmd_run)

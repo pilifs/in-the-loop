@@ -907,7 +907,8 @@
     "verification/experiments/pr-first-attempt-evidence/writer_replay.py",
     "verification/merged-pr-links/s01-s50/maven-war/readiness_gate.py",
     "verification/replay/replay_workflows.py",
-    "verification/storage/current-drive/exercise.py"
+    "verification/storage/current-drive/exercise.py",
+    "verification/storage/export_trial.py"
    ],
    "pages": [
     "factory/actions.md",
@@ -7415,6 +7416,7 @@
     "jobs/test_job_report.py",
     "jobs/test_job_times.py",
     "jobs/test_readiness.py",
+    "jobs/test_repository_cleanup.py",
     "jobs/test_rust_tools.py",
     "jobs/test_script_inventory.py",
     "jobs/test_setup.py",
@@ -7505,6 +7507,7 @@
     "verification/experiments/run-operations-recovery/reviews.py",
     "verification/merged-pr-links/s01-s50/maven-war/readiness_gate.py",
     "verification/storage/current-drive/exercise.py",
+    "verification/storage/export_trial.py",
     "verification/storage/hardening/exercise.py",
     "verification/storage/hardening/prepare.py",
     "verification/storage/two-drives/faults.py",
@@ -7519,7 +7522,7 @@
     "factory/README.md",
     "itl/changes/2026/12/agent-command-review-857c897a4fb8b973.md"
    ],
-   "pagesCount": 55,
+   "pagesCount": 56,
    "records": [
     "llm-dlc/loops/05-first-attempt-evidence-hardening-setup.md",
     "llm-dlc/loops/05-first-attempt-evidence-hardening.md",
@@ -11224,6 +11227,59 @@
    "recordsCount": 1
   },
   {
+   "script": "verification/storage/cleanup_impact.py",
+   "class": "supported campaign replay",
+   "why": "a test names it, and the default test run runs that test",
+   "owner": "storage",
+   "jobs": 0,
+   "lastJob": null,
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "test",
+    "by": "verification/storage/test_cleanup_impact.py"
+   },
+   "tests": [
+    "verification/storage/test_cleanup_impact.py"
+   ],
+   "code": [
+    "verification/storage/cleanup_trial.py"
+   ],
+   "pages": [
+    "itl/changes/2026/12/proof-cleanup-impact-32f56b3c924b8701.md",
+    "jobs/storage.md",
+    "verification/storage/cleanup-impact.manifest.json"
+   ],
+   "pagesCount": 3,
+   "records": [],
+   "recordsCount": 0
+  },
+  {
+   "script": "verification/storage/cleanup_trial.py",
+   "class": "supported campaign replay",
+   "why": "other code or a live page names it, beside the jobs that ran it",
+   "owner": "storage",
+   "jobs": 4,
+   "lastJob": "20261224-184528-measure-a-full-size-export-trim-that-sta",
+   "lastJobStatus": "passed",
+   "lastWorkedAt": "30ef5eb706010a87a95d58b1627a901196d552c1",
+   "replayCheck": {
+    "kind": "job",
+    "by": "20261224-184528-measure-a-full-size-export-trim-that-sta",
+    "at": "30ef5eb706010a87a95d58b1627a901196d552c1"
+   },
+   "tests": [],
+   "code": [],
+   "pages": [
+    "itl/changes/2026/12/proof-cleanup-impact-32f56b3c924b8701.md",
+    "jobs/storage.md",
+    "verification/storage/cleanup-impact.manifest.json"
+   ],
+   "pagesCount": 3,
+   "records": [],
+   "recordsCount": 0
+  },
+  {
    "script": "verification/storage/current-drive/archive_controls.py",
    "class": "historical-only tool",
    "why": "nothing but historical tools call it: it stays with them",
@@ -11289,6 +11345,61 @@
     "verification/storage/current-drive/seal.manifest.json"
    ],
    "pagesCount": 2,
+   "records": [],
+   "recordsCount": 0
+  },
+  {
+   "script": "verification/storage/export_cache.py",
+   "class": "supported campaign replay",
+   "why": "a test names it, and the default test run runs that test",
+   "owner": "storage",
+   "jobs": 0,
+   "lastJob": null,
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "test",
+    "by": "verification/storage/test_shared_export_trial.py"
+   },
+   "tests": [
+    "verification/storage/test_shared_export_trial.py"
+   ],
+   "code": [
+    "verification/storage/shared_export_trial.py"
+   ],
+   "pages": [
+    "itl/changes/2026/12/shared-export-trial-af95a0d4ccbe9d62.md",
+    "jobs/storage.md"
+   ],
+   "pagesCount": 2,
+   "records": [],
+   "recordsCount": 0
+  },
+  {
+   "script": "verification/storage/export_trial.py",
+   "class": "supported campaign replay",
+   "why": "a test names it, and the default test run runs that test",
+   "owner": "storage",
+   "jobs": 0,
+   "lastJob": null,
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "test",
+    "by": "verification/storage/test_export_trial.py"
+   },
+   "tests": [
+    "verification/storage/test_export_trial.py"
+   ],
+   "code": [
+    "verification/storage/shared_export_trial.py"
+   ],
+   "pages": [
+    "itl/changes/2026/12/proof-export-timing-3e202ce3ef8e4157.md",
+    "itl/changes/2026/12/shared-export-trial-af95a0d4ccbe9d62.md",
+    "jobs/storage.md"
+   ],
+   "pagesCount": 3,
    "records": [],
    "recordsCount": 0
   },
@@ -11387,6 +11498,101 @@
     "llm-dlc/loops/in-the-loop-storage-hardening-brief-results.md"
    ],
    "recordsCount": 1
+  },
+  {
+   "script": "verification/storage/shared_export_trial.py",
+   "class": "supported campaign replay",
+   "why": "a test names it, and the default test run runs that test",
+   "owner": "storage",
+   "jobs": 0,
+   "lastJob": null,
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "test",
+    "by": "verification/storage/test_shared_export_trial.py"
+   },
+   "tests": [
+    "verification/storage/test_shared_export_trial.py"
+   ],
+   "code": [],
+   "pages": [
+    "itl/changes/2026/12/shared-export-trial-af95a0d4ccbe9d62.md",
+    "jobs/storage.md"
+   ],
+   "pagesCount": 2,
+   "records": [],
+   "recordsCount": 0
+  },
+  {
+   "script": "verification/storage/test_cleanup_impact.py",
+   "class": "test",
+   "why": "run by the default test run",
+   "owner": "storage",
+   "jobs": 0,
+   "lastJob": null,
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "test",
+    "by": "verification/storage/test_cleanup_impact.py"
+   },
+   "tests": [],
+   "code": [],
+   "pages": [
+    "itl/changes/2026/12/proof-cleanup-impact-32f56b3c924b8701.md",
+    "lib/tests/costs.json"
+   ],
+   "pagesCount": 2,
+   "records": [],
+   "recordsCount": 0
+  },
+  {
+   "script": "verification/storage/test_export_trial.py",
+   "class": "test",
+   "why": "run by the default test run",
+   "owner": "storage",
+   "jobs": 0,
+   "lastJob": null,
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "test",
+    "by": "verification/storage/test_export_trial.py"
+   },
+   "tests": [],
+   "code": [],
+   "pages": [
+    "itl/changes/2026/12/proof-export-timing-3e202ce3ef8e4157.md",
+    "lib/tests/costs.json"
+   ],
+   "pagesCount": 2,
+   "records": [],
+   "recordsCount": 0
+  },
+  {
+   "script": "verification/storage/test_shared_export_trial.py",
+   "class": "test",
+   "why": "run by the default test run",
+   "owner": "storage",
+   "jobs": 0,
+   "lastJob": null,
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "test",
+    "by": "verification/storage/test_shared_export_trial.py"
+   },
+   "tests": [],
+   "code": [],
+   "pages": [
+    "itl/changes/2026/12/shared-export-trial-af95a0d4ccbe9d62.md",
+    "jobs/storage.md",
+    "lib/tests/costs.json"
+   ],
+   "pagesCount": 3,
+   "records": [],
+   "recordsCount": 0
   },
   {
    "script": "verification/storage/two-drives/faults.py",
@@ -11810,12 +12016,12 @@
  ],
  "totals": {
   "unit": "scripts",
-  "of": 432,
+  "of": 440,
   "byClass": {
    "shared runner code": 2,
    "compatibility entry point": 1,
-   "test": 12,
-   "supported campaign replay": 284,
+   "test": 15,
+   "supported campaign replay": 289,
    "historical-only tool": 102,
    "orphan candidate": 31
   }

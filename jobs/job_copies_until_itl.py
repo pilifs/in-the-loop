@@ -8,11 +8,12 @@ whatever a record of this repository names stay where they are.
   python3 jobs/job_copies_until_itl.py               check eligibility and estimate the space recoverable
   python3 jobs/job_copies_until_itl.py trim [N]      trim them all, or the N oldest. It can be stopped and started again
   python3 jobs/job_copies_until_itl.py restore JOB   recover the files trimmed from this job
+  python3 jobs/repository_cleanup.py report [ATTEMPT]   inspect automatic cleanup and its additional admission checks
 
 The runner already compared each file with the commit. Trim consults that inventory, samples the candidates and
 reads files with a newer change time in the file or a parent directory. A durable note beside work records the plan.
-Restore checks the Git bytes and stops on conflicts. Leave the selected job folders idle. Trim checks leases in batches
-without taking the storage writer lock.
+Restore checks the Git bytes and stops on conflicts. Keep other programs out of the selected folders.
+The journal excludes new leases, release and volume changes during a trim or restore.
 
 A running or uncollected job stays whole. The source commit must have a copy off this machine too: on GitHub, as the local
 origin/develop ref says, or on the writer's line as the newest verified backup holds it. The estimate names the folders that
@@ -22,7 +23,6 @@ from __future__ import annotations
 
 import collections
 import contextlib
-import fcntl
 import functools
 import hashlib
 import itertools
@@ -34,7 +34,6 @@ import select
 import stat
 import subprocess
 import sys
-import tarfile
 import tempfile
 import threading
 import time
@@ -48,12 +47,15 @@ import attempts
 import capture
 import pipeline
 import storage
+import storage_copy
+import repository_source
 from factory.base.refs import LINE
 
-NOTE = "repository-copy.json"
+NOTE = storage_copy.NOTE
 PUSHED = "refs/remotes/origin/develop"
 WORKERS = 8   # mostly waiting for the disk, at the lowest priority
 SPOT_CHECK = 50
+READERS = 4   # for a whole folder: one took 107 to 125 s, four took 40 s (a busy drive, 24 December 2026)
 
 
 def git(*args, **options) -> bytes:
@@ -77,10 +79,7 @@ def blocks(length: int) -> int:
 
 
 def note_of(folder) -> dict:
-    try:
-        return json.loads((Path(folder) / NOTE).read_text())
-    except FileNotFoundError:
-        return {}
+    return storage_copy.read_note(folder)[0]
 
 
 def commits(*revs) -> set[str]:
@@ -90,29 +89,6 @@ def commits(*revs) -> set[str]:
 def unpushed() -> set[str]:
     """The commits on the writer's line that GitHub's develop lacks."""
     return commits(LINE, "^" + PUSHED) if git("for-each-ref", LINE) else set()
-
-
-def line_in_backup(archive) -> str | None:
-    """The tip of the writer's line in the newest daily backup that the private archive has given back unchanged. The backup has a
-    bundle of all commits that develop lacked (factory/services/backup.py). A later commit may be nowhere but in this repository."""
-    backups = archive.rows(kind="itl-backup", access="restricted", status="complete", state="remote_verified")
-    if not backups:
-        return None
-    place = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local/state") / backups[-1]["logical"]
-    try:
-        with place.open("rb") as file:
-            if hashlib.file_digest(file, "sha256").hexdigest() != backups[-1]["raw"]["sha256"]:   # not what the archive has
-                return None
-            file.seek(0)
-            with tarfile.open(fileobj=file) as tar:
-                bundle = next((tar.extractfile(part) for part in tar if part.name == "writer/refs.bundle"), ())
-                for row in itertools.takewhile(lambda row: row != b"\n", bundle):   # its header ends at the first empty line
-                    tip, _, ref = row.decode().strip().partition(" ")
-                    if ref == LINE:
-                        return tip
-    except OSError:
-        pass
-    return None
 
 
 def relying(router) -> list[tuple[str, str]]:
@@ -129,10 +105,11 @@ def relying(router) -> list[tuple[str, str]]:
     return found
 
 
-def folders(router, state_dir) -> tuple[list[dict], collections.Counter]:
+def folders(router, state_dir, *, target=None, automatic=False, backup_cache=None) -> tuple[list[dict], collections.Counter]:
     """The job folders that can be trimmed, oldest first, and how many stay whole for which reason."""
     with router.reader() as db:
-        rows = db.execute("SELECT * FROM allocations WHERE kind='work' AND state='live' ORDER BY id").fetchall()
+        rows = db.execute("SELECT * FROM allocations WHERE kind='work' AND state='live' AND access='ordinary' "
+                          "AND (? IS NULL OR id=?) ORDER BY id", (target, target)).fetchall()
         busy = {r[0] for r in db.execute("SELECT allocation FROM leases")}
         collected = {r[0] for r in db.execute("SELECT subject FROM events WHERE action='collection complete'")}
         lists = {r["key"][len("review/"):]: r for r in db.execute(
@@ -143,22 +120,33 @@ def folders(router, state_dir) -> tuple[list[dict], collections.Counter]:
         if row["rel"] != f"work/{row['owner']}/{row['id']}" or folder.resolve() != folder:
             stay["allocation path changed"] += 1
             continue
-        if state := note_of(folder).get("state"):
-            if state != "trimming":
-                stay[state] += 1
-                continue
+        try:
+            state = note_of(folder).get("state")
+        except (OSError, ValueError, AttributeError):
+            stay["unreadable trim note"] += 1
+            continue
+        if state and state != "trimming":
+            stay[state] += 1
+            continue
         here = Path(state_dir) / attempts.FOLDER / row["owner"] / row["id"][len(row["owner"]) + 1:].replace(".", "-")
         try:
             record = json.loads((here / attempts.RECORD).read_text())
         except FileNotFoundError:
             stay["no record of the job"] += 1
             continue
+        except (OSError, ValueError):
+            stay["unreadable attempt"] += 1
+            continue
         if row["id"] in busy or record.get("state") != "finished" or row["id"] not in collected or row["id"] not in lists:
             stay["not finished and collected"] += 1
             continue
         original = record.get("capture") or {}
         review = lists[row["id"]]
+        if review["id"] in busy:
+            stay["review in use"] += 1
+            continue
         if (record.get("job") != row["owner"] or record.get("id") != row["id"]
+                or not re.fullmatch("[0-9a-f]{40}", record.get("source") or "")
                 or (record.get("storage") or {}).get("generation") != row["generation"]
                 or review["kind"] != "scratch" or review["owner"] != row["owner"] or row["access"] != review["access"]
                 or original.get("state") not in ("sealed", "recovered")
@@ -175,23 +163,32 @@ def folders(router, state_dir) -> tuple[list[dict], collections.Counter]:
                       "router": router, "generation": row["generation"], "work": work_id, "number": record["number"],
                       "result": str(here / "result.json"),
                       "review": review["id"], "list": str(router.root / review["rel"] / "review.json"),
+                      "finished": record["finishedAt"], "status": record["status"],
                       "originals": original.get("occurrences") or {}})
     if not found:
         return found, stay
-    pushed, line = commits(PUSHED), unpushed()
+    pushed = commits(PUSHED)
+    line = unpushed() if backup_cache is not None or not automatic else set()
     archive = pipeline.open_archive()
     if archive is None:
         return [], stay + collections.Counter({"the archive's journal can't be read": len(found)})
     with contextlib.closing(archive):
         states = archive.occurrence_states([oid for job in found for oid in job["originals"].values()])
-        tip = line_in_backup(archive) if any(job["source"] in line for job in found) else None
-    saved = commits(tip) if tip in line else set()
+        backup = repository_source.verified_backup(archive, backup_cache) if any(job["source"] in line for job in found) else None
+    saved = commits(backup["line"]) & line if backup and backup["line"] in line else set()
     ready = []
     for job in found:
         if pipeline.verified(states, job["originals"], job["job"], job["number"], never_captured=lambda: None):
             stay["originals not verified in the archive"] += 1
-        elif job["source"] in pushed or job["source"] in saved:
-            ready.append({**job, "ref": PUSHED if job["source"] in pushed else LINE})
+        elif automatic and any(states[oid]["attempt"] != job["number"] or states[oid]["kind"] != "job-" + part
+                               for part, oid in job["originals"].items()):
+            stay["original belongs to another attempt or kind"] += 1
+        elif job["source"] in pushed:
+            ready.append({**job, "published": True, "ref": PUSHED})
+        elif automatic and backup_cache is None:
+            stay["source is not on local origin/develop"] += 1
+        elif job["source"] in saved and (not automatic or backup["occurrence"]):
+            ready.append({**job, "published": False, "ref": LINE, "dailyBackup": backup})
         elif job["source"] in line:
             stay["commit on the local writer line, but not in a verified backup yet"] += 1
         else:
@@ -217,7 +214,7 @@ def check_lease(db, attempt):
         raise ValueError("work allocation now in use")
 
 
-def checked_work(router, attempt, generation, work_id, review=None):
+def checked_work(router, attempt, generation, work_id, review=None, *, restore_note=None):
     """The queue may have taken a lease or the allocation may have moved since the initial inventory."""
     with router.reader() as db:
         row = db.execute("SELECT * FROM allocations WHERE id=? AND kind='work' AND state='live'", (attempt,)).fetchone()
@@ -226,6 +223,8 @@ def checked_work(router, attempt, generation, work_id, review=None):
         folder = router.live(row)
         router.check_inode(row, folder)
         work = folder / "work"
+        if restore_note is not None:
+            work_id = storage_copy.verify_export(db, router, row, folder, *restore_note)
         if storage.identity(work) != work_id or work_id[0] != row["dev"] or any(p.is_relative_to(work) for p in storage.mounts()):
             raise ValueError("work folder replaced or contains a mount")
         if review:
@@ -257,7 +256,7 @@ def directory(work, subdir, *, create=False):
         os.close(fd)
 
 
-def plan(job: dict, keep: set = frozenset()) -> tuple[dict, list, list]:
+def plan(job: dict, keep: set = frozenset(), *, verify_all=False) -> tuple[dict, list, list]:
     """What can go from a job's repository copy: the files, the folders that are then empty unless the job put something there, and
     which of the commit's files are not there any more."""
     work = checked_work(job["router"], job["id"], job["generation"], job["work"], job["review"])
@@ -273,6 +272,12 @@ def plan(job: dict, keep: set = frozenset()) -> tuple[dict, list, list]:
     unpacked = int(git("show", "-s", "--format=%ct", job["source"])) * 10**9   # the time `git archive` gives every file
     root, files = os.lstat(work), tree(job["source"])
     real, held = {"": True}, set(keep)
+    if verify_all:
+        spec = (result.get("job") or {}).get("spec") or {}
+        held.update((item["path"] if isinstance(item, dict) else item).rstrip("/") for item in spec.get("outputs", []))
+        for item in spec.get("resultInputs", []):
+            for layout in ("flat", "shards"):
+                held.add(pipeline.layout.result_rel(item["job"], layout))
     # Moving a whole directory updates its ctime but leaves its children's timestamps alone.
     moved = {""} if root.st_ctime >= ended else set()
 
@@ -292,8 +297,8 @@ def plan(job: dict, keep: set = frozenset()) -> tuple[dict, list, list]:
                 held.add(folder)
         return real[folder]
 
-    go, absent = {}, []
-    for path, (executable, digest, length) in files.items():
+    go, absent, read = {}, [], []
+    for path, (executable, _, length) in files.items():
         above = path.rpartition("/")[0]
         try:
             look = os.lstat(f"{work}/{path}") if is_real(above) else None
@@ -302,32 +307,33 @@ def plan(job: dict, keep: set = frozenset()) -> tuple[dict, list, list]:
         if look is None:
             absent.append(path)
         elif (path not in changed and path not in held and above not in held and stat.S_ISREG(look.st_mode) and look.st_nlink == 1
-              and look.st_size == length and bool(look.st_mode & 0o100) == executable and look.st_mtime_ns == unpacked
-              and ((above not in moved and look.st_ctime < ended) or capture._git_blob(work / path) == digest)):
+              and look.st_size == length and bool(look.st_mode & 0o100) == executable and look.st_mtime_ns == unpacked):
             go[path] = look.st_ino, look.st_ctime_ns
-    for path in random.sample(list(go), min(SPOT_CHECK, len(go))):
+            if verify_all or above in moved or look.st_ctime >= ended:
+                read.append(path)
+
+    def differ(paths):
+        return [path for path in paths if capture._git_blob(work / path) != files[path][1]]
+    with ThreadPoolExecutor(READERS if verify_all else 1) as pool:
+        for path in itertools.chain.from_iterable(pool.map(differ, itertools.batched(read, 256))):
+            del go[path]
+    for path in (() if verify_all else random.sample(list(go), min(SPOT_CHECK, len(go)))):
         if capture._git_blob(Path(work, path)) != files[path][1]:
             raise ValueError(f"not what the runner's list says, nothing was removed: {path}")
     return go, sorted((f for f in real if f and real[f] and f not in held), key=lambda f: -f.count("/")), absent
 
 
-@contextlib.contextmanager
-def exclusive(folder):
-    """A worker may briefly outlive the coordinator's lock. Protect its own allocation until it exits."""
-    fd = os.open(folder, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
-    try:
-        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        yield
-    finally:
-        os.close(fd)
+exclusive = storage.directory_lock
 
 
-def trim(job: dict, keep: set = frozenset()) -> dict:
-    with exclusive(job["folder"]):
-        return trim_locked(job, keep)
+def trim(job: dict, keep: set = frozenset(), *, authorize=None) -> dict:
+    with job["router"].edit_export(job["id"], job["generation"], job["review"]) as folder:
+        if folder != Path(job["folder"]):
+            raise ValueError("work allocation changed")
+        return trim_locked(job, keep, authorize)
 
 
-def trim_locked(job, keep):
+def trim_locked(job, keep, authorize):
     """Remove from one job's folder what its commit holds. Its note is on disk before the first file goes."""
     began, note = time.monotonic(), Path(job["folder"]) / NOTE
     identity = {"schema": "repository-copy/v2", "attempt": job["id"], "source": job["source"],
@@ -336,7 +342,7 @@ def trim_locked(job, keep):
     if before and (before["state"] != "trimming" or any(before[k] != v for k, v in identity.items())):
         raise ValueError("existing trim record does not belong to this operation")
     saved = set(before["kept"]) if before else set()
-    go, folders, absent = plan(job, keep | saved)
+    go, folders, absent = plan(job, keep | saved, verify_all=authorize is not None)
     files = tree(job["source"])
     # Record the small complement of the removal list. This also excludes edits, named files and links on restore.
     gone = set(go)
@@ -352,9 +358,14 @@ def trim_locked(job, keep):
     text = {**identity, "state": "trimming",
             "why": "Git holds the removed files byte for byte. What the job made or changed is still here.",
             "restore": f"python3 jobs/job_copies_until_itl.py restore {job['job']}", "kept": sorted(files.keys() - gone)}
+    if authorize:
+        authorize(job)
     git("merge-base", "--is-ancestor", job["source"], job["ref"])
+    if job.get("dailyBackup"):
+        text["dailyBackup"] = job["dailyBackup"]
     work = checked_work(job["router"], job["id"], job["generation"], job["work"], job["review"])
     attempts.write_durably(note, text)
+    storage.sync_dir(note.parent)
     with job["router"].reader() as db:
         for batch in itertools.batched(go, 256):
             check_lease(db, job["id"])
@@ -373,7 +384,8 @@ def trim_locked(job, keep):
                     os.rmdir(os.path.basename(folder), dir_fd=fd)
     size = sum(blocks(files[path][2]) for path in gone)
     attempts.write_durably(note, {**text, "state": "trimmed", "at": attempts.now(), "files": len(gone), "bytes": size})
-    return {"files": len(gone), "bytes": size, "seconds": time.monotonic() - began}
+    removed = go if authorize else gone
+    return {"files": len(removed), "bytes": sum(blocks(files[path][2]) for path in removed), "seconds": time.monotonic() - began}
 
 
 def restore_blob(stream, fd, path, entry, unpacked):
@@ -442,15 +454,14 @@ def restore(router, name: str) -> int:
     found, failed = False, False
     for row in rows:
         try:
-            folder = router.live(row)
-            with exclusive(folder):
-                note = note_of(folder)
+            if row["access"] != storage.ORDINARY or not note_of(router.live(row)):
+                continue
+            with router.edit_export(row["id"], row["generation"]) as folder:
+                note, digest = storage_copy.read_note(folder)
                 if note.get("state") not in ("trimming", "trimmed"):
                     continue
                 found = True
-                if note["schema"] != "repository-copy/v2" or note["attempt"] != row["id"]:
-                    raise ValueError("unknown trim record or different attempt")
-                work = checked_work(router, row["id"], note["generation"], note["work"])
+                work = checked_work(router, row["id"], row["generation"], None, restore_note=(note, digest))
                 put_back(work, note)
                 # Without this the durable note can say "restored" while the new files are only in memory, and a crash empties them.
                 subprocess.run(["sync", "-f", work], check=True)
@@ -541,16 +552,16 @@ def main(args: list[str]) -> int:
     if not args:
         check(*folders(router, pipeline.load_config()["runner"]["state_dir"]), relying(router))
         return 0
+    if restoring:   # it holds this job's folder, and need not wait for a trim of others
+        return restore(router, args[1])
     try:
         with exclusive(router.root / "work"):
-            if restoring:
-                return restore(router, args[1])
             os.nice(10)
             subprocess.run(["ionice", "-c3", "-p", str(os.getpid())], check=False)
             ready, _ = folders(router, pipeline.load_config()["runner"]["state_dir"])
             return trim_all(ready[:int(args[1])] if len(args) == 2 else ready)
     except BlockingIOError:
-        print("another trim or restore is at work", file=sys.stderr)
+        print("another trim is at work", file=sys.stderr)
         return 1
 
 

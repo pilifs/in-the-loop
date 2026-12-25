@@ -49,6 +49,12 @@ same invocation, the host's checked attempt and checkpoint, an exact linked
 tool pair and the action's independent receipt. Missing evidence leaves the
 link open even when two export summaries agree.
 
+A [trimmed proof export](../jobs/storage.md#moving-trimmed-folders) records where its files belonged.
+A copy changes directory identities. Only a verified volume switch can bind that original record to
+the new directory. Trusting a path alone could restore files into a different attempt.
+The note names the exact source even across a replacement of unpublished history. The cleanup worker
+can check an existing backup. Making a separate bundle could send a private ancestor along with the source.
+
 ## A result answers the question that was checked
 
 State the claim, domain, observations and independent controls before judging an answer.

@@ -12,7 +12,9 @@ def register(sub, pipeline):
     parser = sub.add_parser("storage", help="resolve, inspect and review proof storage")
     commands = parser.add_subparsers(dest="action", required=True)
     commands.add_parser("init", help="bind the configured empty volume and journal")
-    p = commands.add_parser("bind-copy", help="verify a drained copy against its old binding")
+    p = commands.add_parser("bind-copy", help="verify a drained copy and rebind allocations and trimmed job folders",
+                            description="Compare both volumes, then bind the verified copy including its trimmed exports. "
+                                        "Finish interrupted trims first. Retry an interrupted switch with the same paths.")
     p.add_argument("--from", dest="previous", required=True)
     p.add_argument("--copy", action="store_true", help="copy missing members under the drain lock before verifying all areas")
     p = commands.add_parser("scratch", help="allocate reviewable scratch")
