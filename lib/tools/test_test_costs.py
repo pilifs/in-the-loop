@@ -314,6 +314,12 @@ class RunningATier(unittest.TestCase):
                      mock.patch.object(where, start, side_effect=started), self.assertRaises(Started):
                     call()
                 self.assertEqual((seen["AGENT_CLIENT_AGY"], seen["PATH"], seen.get("ITL_EVENT_CLI") or ""), ("", guarded, ""), name)
+        # The wrapper itself starts the guard for a client's name, and any other program as it was given.
+        for given, program in (("agy", tc.GUARDS / "agy"), (sys.executable, sys.executable), ("no-such-program", "no-such-program")):
+            with mock.patch.dict(os.environ, PATH="/usr/bin"), mock.patch.object(tc.os, "posix_spawnp", side_effect=Started) as start, \
+                 self.assertRaises(Started):
+                tc.watch([given, "-p"])
+            self.assertEqual(start.call_args.args[:2], (str(program), [given, "-p"]))
 
     @cost("tool")
     def test_a_run_gives_its_tests_a_folder_of_its_own_that_goes_with_it(self):

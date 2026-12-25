@@ -21,6 +21,7 @@ The clients behind the guards were made-up programs that leave a mark.
 
 - `off_live_clients` in `lib/tools/test_costs.py` is the one place for it. `tests_own` uses it for each tier and for the tools
   that borrow the runner's environment. `measure`, `watch` and `python FILE` start from an environment that has it too.
+  `watch` also looks up the program it is given there, so `watch -- agy` meets the guard.
 - The runner lays its values over the whole environment and can't take a name out of it. So an inherited program is set to
   an empty text, which the clients' code treats as unset.
 - The variables follow from the names of the guards. `test_the_test_runner_guards_every_client_that_can_be_started_live` fails when
@@ -31,7 +32,7 @@ The clients behind the guards were made-up programs that leave a mark.
 
 The new tests fail against the earlier runner and its two guards. During one quick run the guards also wrote down who
 reached them. Only their own test did, so no other of the 1,795 quick tests depends on a live client by name. The quick tests and the
-replays passed. The slower tests have not run on this change, among them the two that take a whole turn through the
+replays passed. The slower tests have not run on this change, except those of `watch` itself. Among the others are the two that take a whole turn through the
 stand-ins for `agy` and Codex (`test_run_resume_and_env_isolation`, `test_a_later_turn_resumes_that_exact_thread_and_each_attempt_keeps_its_own_files`). One of the slower tests
 could still turn out to need a stand-in. It would now fail with exit 97 instead of starting `agy`.
 

@@ -176,7 +176,9 @@ def watch(argv, out_dir=None):
     """Run one test's command, wait for it with wait4, and write what it cost to $TEST_COSTS_DIR/PID.json."""
     out_dir = out_dir or os.environ.get("TEST_COSTS_DIR")
     start = time.monotonic()
-    pid = os.posix_spawnp(argv[0], argv, _measured_env())
+    env = _measured_env()
+    # posix_spawnp looks a name up on this process's PATH, which has no guards when nobody's run started the wrapper.
+    pid = os.posix_spawnp(shutil.which(argv[0], path=env["PATH"]) or argv[0], argv, env)
     for sig in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):
         signal.signal(sig, lambda s, _f: os.kill(pid, s))
     tree = Tree(pid, include_root=True)

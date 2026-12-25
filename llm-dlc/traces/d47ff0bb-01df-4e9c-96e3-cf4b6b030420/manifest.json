@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:55:45.394Z",
-  "ended": "2026-12-25T17:30:13.645Z",
-  "duration_seconds": 207268,
+  "ended": "2026-12-25T17:33:04.031Z",
+  "duration_seconds": 207439,
   "stats": {
     "turns": 53,
-    "api_calls": 1232,
-    "tool_calls": 1738,
+    "api_calls": 1240,
+    "tool_calls": 1749,
     "tool_errors": 16,
     "compactions": 13,
     "peak_context_tokens": 566512,
     "usage": {
-      "input_tokens": 2586,
-      "output_tokens": 2198761,
-      "cache_read_input_tokens": 408530302,
-      "cache_creation_input_tokens": 7153684
+      "input_tokens": 2602,
+      "output_tokens": 2215306,
+      "cache_read_input_tokens": 411350492,
+      "cache_creation_input_tokens": 7192645
     }
   },
   "tools": {
-    "Bash": 1666,
+    "Bash": 1677,
     "SendMessage": 17,
     "Agent": 14,
     "Write": 12,
@@ -239,24 +239,24 @@
     {
       "index": 13,
       "started": "2026-12-25T15:07:47.374Z",
-      "ended": "2026-12-25T17:30:13.645Z",
+      "ended": "2026-12-25T17:33:04.031Z",
       "turns": 5,
-      "api_calls": 69,
+      "api_calls": 77,
       "usage": {
-        "input_tokens": 146,
-        "output_tokens": 98704,
-        "cache_read_input_tokens": 12890002,
-        "cache_creation_input_tokens": 308639
+        "input_tokens": 162,
+        "output_tokens": 115249,
+        "cache_read_input_tokens": 15710192,
+        "cache_creation_input_tokens": 347600
       },
-      "peak_context_tokens": 330190
+      "peak_context_tokens": 369151
     }
   ],
   "log": {
-    "sha256": "fa37b0856749b45185620f0d399a465dbeaf659f77e5891f30b255391c426078",
-    "bytes": 16488353,
-    "lines": 13682,
+    "sha256": "155cf494ae6310ad162c485cda1a464c06ddbd8e6e21255018011e47875d0f5d",
+    "bytes": 16607970,
+    "lines": 13762,
     "gzip_bytes": null,
-    "cutId": "071dcdabbcbbe2c37314a25abafdaac044dfb00e8459ed4d9581df12eb9d3d38",
+    "cutId": "84051ce87e6b777eedbadf23e3b3f6587e4931168965832ca09a36170f66c481",
     "generation": 1,
     "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420"
   },
@@ -1516,6 +1516,14 @@
       "summary": "Keep every test the runner starts away from the live agy client",
       "body": "The test runner puts a failing guard for a live client first on each test's PATH. There was one for claude and codex, none for agy, although agy is admitted for live work. A program named by AGENT_CLIENT_CODEX or AGENT_CLIENT_AGY on the machine went around the guards, and the Rust tests that measure starts had none. No live start was seen.\n\nagy now has the same guard. An inherited program is emptied, which the clients' code treats as unset, and a test's own stand-in still works. Tiers, measure, watch and python FILE all take this from one function. The guards no longer repeat the arguments, which can hold a prompt, and need no other program on PATH. A test fails when a client is admitted without a guard.\n\nThe new tests fail against the earlier runner. In one quick run the guards recorded who reached them: only their own test. 1,831 quick tests and 192 replays passed. No slower tests ran. Details are in llm-dlc/loops/dlc-04-offline-tests-results.md.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "fa37b0856749b45185620f0d399a465dbeaf659f77e5891f30b255391c426078"
+    },
+    {
+      "change_id": "ostnxowuomtzzyolzppmuqxztkstkwqn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Let the test wrapper look a program up behind the guards",
+      "body": "test_costs.py watch starts one test's command and gives it an environment with the guards for live clients. The command's own name was still looked up on the wrapper's PATH, because posix_spawnp uses the parent's. With made-up clients, watch -- agy started the program behind the guard. The name is now looked up on the guarded PATH. A path given in full starts as before.\n\nThe check that every live client has a guard now also asks for a file, since a folder counts as executable. Both came from the review of the previous commit. Quick tests and replays passed. The five tests of the wrapper and the guards ran by name, no other slower test did.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "155cf494ae6310ad162c485cda1a464c06ddbd8e6e21255018011e47875d0f5d"
     }
   ],
   "logs": {
@@ -2551,6 +2559,15 @@
       "lines": 13682,
       "gzip_bytes": null,
       "cutId": "071dcdabbcbbe2c37314a25abafdaac044dfb00e8459ed4d9581df12eb9d3d38",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "155cf494ae6310ad162c485cda1a464c06ddbd8e6e21255018011e47875d0f5d": {
+      "url": null,
+      "bytes": 16607970,
+      "lines": 13762,
+      "gzip_bytes": null,
+      "cutId": "84051ce87e6b777eedbadf23e3b3f6587e4931168965832ca09a36170f66c481",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     }
