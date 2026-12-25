@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T02:35:44.105Z",
-  "ended": "2026-12-25T04:53:00.660Z",
-  "duration_seconds": 94637,
+  "ended": "2026-12-25T06:05:01.512Z",
+  "duration_seconds": 98957,
   "stats": {
     "turns": 1,
-    "api_calls": 1985,
-    "tool_calls": 2523,
+    "api_calls": 2053,
+    "tool_calls": 2597,
     "tool_errors": 22,
     "compactions": 16,
     "peak_context_tokens": 566826,
     "usage": {
-      "input_tokens": 3980,
-      "output_tokens": 3561115,
-      "cache_read_input_tokens": 641829252,
-      "cache_creation_input_tokens": 9100402
+      "input_tokens": 4116,
+      "output_tokens": 3644860,
+      "cache_read_input_tokens": 669785689,
+      "cache_creation_input_tokens": 9287989
     }
   },
   "tools": {
-    "Bash": 2504,
+    "Bash": 2578,
     "TaskStop": 8,
     "ToolSearch": 5,
     "Read": 3,
@@ -268,24 +268,24 @@
     {
       "index": 16,
       "started": "2026-12-25T04:20:33.866Z",
-      "ended": "2026-12-25T04:53:00.660Z",
+      "ended": "2026-12-25T06:05:01.512Z",
       "turns": 0,
-      "api_calls": 45,
+      "api_calls": 113,
       "usage": {
-        "input_tokens": 90,
-        "output_tokens": 96748,
-        "cache_read_input_tokens": 8957109,
-        "cache_creation_input_tokens": 305707
+        "input_tokens": 226,
+        "output_tokens": 180493,
+        "cache_read_input_tokens": 36913546,
+        "cache_creation_input_tokens": 493294
       },
-      "peak_context_tokens": 319824
+      "peak_context_tokens": 507411
     }
   ],
   "log": {
-    "sha256": "ffdae80df1cd9c1e88719348527f0e34096061fca828094b209f5632fb6f93a0",
-    "bytes": 21928641,
-    "lines": 15585,
+    "sha256": "84794e59454b77b4d4e49e63c6d8f910f05efa41c1826790d4d02c1febd34e09",
+    "bytes": 22477561,
+    "lines": 16024,
     "gzip_bytes": null,
-    "cutId": "4ba552a3e75fc05f715d46fa95f61e520ffb19a53d43522c100d9924c4a49171",
+    "cutId": "4a7b9e6b28933556e220685749acc43f66487c858da7ae1cd229c131100b69f0",
     "generation": 1,
     "stream": "fe8142b2-3469-476f-8353-9df28d8b8125"
   },
@@ -610,6 +610,14 @@
       "summary": "Follow String.format where nothing can make it throw",
       "body": "An exception's message is often made by String.format, and the call was a gap: a claim about the method stayed open where the exception could be thrown, though it did not read the message. That is what kept the registered question A7.10 open, about the greatest common divisor of any int and the least int.\n\nThe call now gives a new String where the pattern is constant and each of its conversions is a plain one with an argument that it takes: a whole number for %d and %x, a floating-point one for %f, a character for %c, a String, a box or null for %s, anything for %b. The text depends on the JVM's locale, so it is not computed, and what reads it is refused by name. Any other call stays the JDK's, and so does every call where the class path brings a provider for a number's symbols. A rule that did this for integers in one form of constructor (integer_diagnostic) is part of it now and is removed. Its test gained a claim: that such a message is not null is proved.\n\nVerified: a JVM formats each of the 1,028 patterns that the rule takes of a grid of 178,712, with every argument it may have, under five locales. That showed one mistake before the rule was used anywhere: %.0f of null gives an empty text, which may be the literal. Claims on a fixture beside a JVM, among them one that fails for a single number and four that have to stay open. Random programs with such exceptions: 240 methods with the checks of a debug build on, 715 claims decided, none wrong. The quick tests and replays pass. A7.10 is proved in 0.1 s, on this machine only so far.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "ffdae80df1cd9c1e88719348527f0e34096061fca828094b209f5632fb6f93a0"
+    },
+    {
+      "change_id": "uoposnrrvyxyzppruxpwrwxslkxmoytw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Tie what one number leaves by several others",
+      "body": "Three of the registered questions about common divisors beside a small number stayed open. An independent definition of the greatest common divisor counts down from the small number and divides by each. To the solver, n % 12 and n % 9 were two numbers with nothing in common, each with a circuit of its own over 64 bits.\n\nDivided by the greatest common divisor of the two divisors, both remainders leave the same. The checker now says so for each two divisions of one word by constants. By the Chinese remainder theorem that is all they say of each other, so a proof about remainders needs no circuit of a division. The theorem also gives the number where there is one. The solver often chooses remainders that do not go with the number it chose. The nearest number that does go with them is tried first, and a circuit is built only where that one fails another condition. What is left also ends as the dividend does, for as many places as the divisor ends in zeros.\n\nA divisor of a few values was divided by one after the other where its bounds left at most 16. Now the values that it has at the drawn inputs and in the path's models are tried as well, and the solver has to show that it has no others on the path. That serves n / gcd(n, 12), whose divisor is a shifted number.\n\nAll seven decidable questions of registration.divisors.json now have the registered answer, on both versions and on this machine only so far: A7.9 in 23 s and A7.11 in 28 s, both open after 60 s before, and A7.12 in 15 s. The loop that counts down from 15 is followed for every long in 0.1 s, where it was open after 10 s. Of 2,944 random claims about divisions 2,755 are decided in place of 2,747, in four fifths of the time. The registered rows cost what they did. Two other parts were tried and left out, since they changed nothing: dividing a widened int as an int, and trying the solver's own number again. A common multiple of all divisors as one shared division was tried first. It decides less, because the large circuit is hard to search.\n\nVerified: the tests compare what the solver says of 384 sets of remainders with counting, and the numbers it finds. Every new part has a deliberate fault that a test catches, 39 with those of String.format. One of these had survived, because the witness check hid it, and the fixture's claims are sharper now. The 131 registered rows are as predicted on the optimised build and on the one that checks its own steps, and so are A3.6 and A3.7. The last commit named these runs as done, but they had run before its last change. On the build with its checks on: 3,280 random methods of every profile, alone, in pairs, with loops cut off and on JDK 25, 10,696 claims, none wrong. The quick tests and replays pass. Slow tests were not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "84794e59454b77b4d4e49e63c6d8f910f05efa41c1826790d4d02c1febd34e09"
     }
   ],
   "logs": {
@@ -970,6 +978,15 @@
       "lines": 15585,
       "gzip_bytes": null,
       "cutId": "4ba552a3e75fc05f715d46fa95f61e520ffb19a53d43522c100d9924c4a49171",
+      "stream": "fe8142b2-3469-476f-8353-9df28d8b8125",
+      "generation": 1
+    },
+    "84794e59454b77b4d4e49e63c6d8f910f05efa41c1826790d4d02c1febd34e09": {
+      "url": null,
+      "bytes": 22477561,
+      "lines": 16024,
+      "gzip_bytes": null,
+      "cutId": "4a7b9e6b28933556e220685749acc43f66487c858da7ae1cd229c131100b69f0",
       "stream": "fe8142b2-3469-476f-8353-9df28d8b8125",
       "generation": 1
     }

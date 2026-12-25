@@ -778,6 +778,34 @@ fn a_fraction_is_brought_to_lowest_terms_whatever_its_numerator_is() {
     }
 }
 
+/// What a number leaves by several others is decided by what each two of these have in common, before a circuit of a division is
+/// built. Where the remainders agree there is such a number, and it is found. A divisor of a few values is each of them.
+#[test]
+fn remainders_by_several_numbers_are_decided_by_their_common_divisors() {
+    jvmcontract::tool_tier!();
+    let Some(classes) = fixture("Remainders") else { return };
+    run(Command::new("java").arg("-cp").arg(&classes).arg("Remainders"));
+    let claims: [(&str, Option<fn(i64) -> bool>); 6] = [
+        ("impossible", None),
+        ("possible", Some(|n| n % 17017 == 13093)),
+        ("byFifteen", None),
+        ("byTwelve", Some(|n| n % 4 == 0 && n % 3 != 0)),
+        ("divides", None),
+        ("quotient", Some(|n| [1, 2, 3, 4, 6, 12].contains(&(n / 1_000_001)))),
+    ];
+    for (method, wrong) in claims {
+        let answer = asked(&classes, "Remainders", method, "true");
+        match wrong {
+            None => assert_eq!(answer.verdict, Verdict::Verified, "{method}: {}", answer.output),
+            Some(wrong) => assert!(wrong(refuted_at(&answer)), "{method}: {}", refuted_at(&answer)),
+        }
+        let search = answer.search.unwrap().native.unwrap();
+        // Proved without the circuit of a division, and refuted by a number that the solver had not chosen.
+        assert!(wrong.is_some() || search.divisions_built == 0, "{method}: {} built", search.divisions_built);
+        assert!(method != "possible" || search.calls_mended > 0);
+    }
+}
+
 /// A claim with its guard, and where it is wrong. Then whether a loop was done at once that finds a common divisor, and one that
 /// takes the twos out of a number.
 type AtOnce<'a> = (&'a str, &'a str, Option<fn(i64) -> bool>, [bool; 2]);
@@ -813,7 +841,7 @@ fn a_common_divisor_is_found_by_halves_at_once() {
         ("rareStep", "n > 200 && n < 240", Some(|n| n == 217), [false, true]),
         ("endless", "n > 200 && n < 240", None, [false, true]),
         ("endlessAtZero", "true", None, [false, false]),
-        ("rareDivisor", "true", Some(|n| [77, 91, 143].iter().any(|d| n % d == 0)), [false, true]),
+        ("rareDivisor", "true", Some(|n| [77, 91, 143].iter().any(|d| n % d == 0)), [true, true]),
     ];
     std::thread::scope(|scope| {
         for (method, guard, wrong, at_once) in claims {

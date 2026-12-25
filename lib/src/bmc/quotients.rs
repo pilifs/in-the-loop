@@ -91,13 +91,15 @@ impl Engine<'_> {
         let values = match self.one_of.get(y) {
             Some(values) => values.clone(),
             None => {
-                let bounds = self.b.bounds(&path.cond);
-                let (low, high) = self.b.limits_under(&bounds, y);
-                if self.b.takes_terms() || high - low >= DIVISORS {
+                if self.b.takes_terms() {
                     return Ok(None);
                 }
-                let each = (low as i64..=high as i64).filter(|&d| d != 0);
-                each.map(|d| (self.b.eq(y, &self.b.constant(d, y.len())), d)).collect()
+                let bounds = self.b.bounds(&path.cond);
+                let (low, high) = self.b.limits_under(&bounds, y);
+                // Its range may hold more than it can be, as that of a common divisor times a power of two.
+                let each = if high - low < DIVISORS { Some((low as i64..=high as i64).collect()) } else { self.few_values(path, y, |_| true)? };
+                let Some(each) = each else { return Ok(None) };
+                each.into_iter().filter(|&d| d != 0).map(|d| (self.b.eq(y, &self.b.constant(d, y.len())), d)).collect()
             }
         };
         // The path may have decided some of them by now.

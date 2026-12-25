@@ -17,6 +17,7 @@ mod choices;
 mod cycles;
 mod notes;
 mod products;
+mod remainders;
 mod signs;
 mod trials;
 
@@ -286,6 +287,10 @@ pub struct Blaster {
     /// same operation on the same values is the same bits (a product's operands in either order).
     lazy: Vec<Lazy>,
     divisions: HashMap<(Bits, Bits), usize>,
+    /// The divisions of each word by constants that the solver holds ([`remainders`]), and in a debug build the words that it was
+    /// told to be the same.
+    divided: HashMap<Bits, Vec<usize>>,
+    said_same: Vec<(Bits, Bits)>,
     products: HashMap<(Bits, Bits), usize>,
     /// The products of longs by the low halves of their factors.
     halves: HashMap<(Bits, Bits), usize>,
@@ -323,8 +328,10 @@ pub struct Blaster {
     /// How many inputs were listed, and how many calls they answered without the solver.
     pub listed: u64,
     pub tries: u64,
-    /// The calls that a drawn input answered ([`trials`]).
+    /// The calls that a drawn input answered ([`trials`]), and those that a number did which goes with its remainders
+    /// ([`remainders`]).
     pub hits: u64,
+    pub mended: u64,
     /// How many functional-consistency lemmas have been added ([`Blaster::inconsistent_pair`]).
     pub congruences: u64,
     /// How many clauses have been added, for reporting.
@@ -455,7 +462,7 @@ impl Blaster {
         let words = solver.terms().is_some();
         assert!(!(words && transcript.is_some()), "a transcript records clauses, and this solver is given terms");
         let call_boundary = transcript.as_ref().map(|_| String::new());
-        let mut b = Blaster { words, word_ops: Vec::new(), word_keys: HashMap::new(), solver, next: 2, defs: vec![Def::Input, Def::Input], inputs: Vec::new(), gates: GateMap::default(), lazy: Vec::new(), divisions: HashMap::new(), products: HashMap::new(), halves: HashMap::new(), sums: Sums::default(), lookups: Lookups::default(), trials: Vec::new(), cycled: Vec::new(), positions: Vec::new(), halved: HashMap::new(), few: Vec::new(), leaves: HashMap::new(), of: Vec::new(), found: HashMap::new(), lines: HashMap::new(), reached: HashMap::new(), said: HashMap::new(), zeros: HashMap::new(), either: HashMap::new(), turned: HashMap::new(), bounded: Default::default(), apart: HashMap::new(), point: None, listed: 0, tries: 0, hits: 0, congruences: 0, clauses: 0, solves: 0, solving: std::time::Duration::ZERO, evaluated: 0, evaluating: std::time::Duration::ZERO, encoding: std::time::Duration::ZERO, timing: false, sampling: 0x9E37_79B9_7F4A_7C15, clock: clock_cost(), transcript, call_boundary, limit: None, work_limit: None, deferred: None, given: Vec::new(), needed: Vec::new(), numbered: Vec::new(), numbers: 0, numbered_inputs: Vec::new() };
+        let mut b = Blaster { words, word_ops: Vec::new(), word_keys: HashMap::new(), solver, next: 2, defs: vec![Def::Input, Def::Input], inputs: Vec::new(), gates: GateMap::default(), lazy: Vec::new(), divisions: HashMap::new(), divided: HashMap::new(), said_same: Vec::new(), products: HashMap::new(), halves: HashMap::new(), sums: Sums::default(), lookups: Lookups::default(), trials: Vec::new(), cycled: Vec::new(), positions: Vec::new(), halved: HashMap::new(), few: Vec::new(), leaves: HashMap::new(), of: Vec::new(), found: HashMap::new(), lines: HashMap::new(), reached: HashMap::new(), said: HashMap::new(), zeros: HashMap::new(), either: HashMap::new(), turned: HashMap::new(), bounded: Default::default(), apart: HashMap::new(), point: None, listed: 0, tries: 0, hits: 0, mended: 0, congruences: 0, clauses: 0, solves: 0, solving: std::time::Duration::ZERO, evaluated: 0, evaluating: std::time::Duration::ZERO, encoding: std::time::Duration::ZERO, timing: false, sampling: 0x9E37_79B9_7F4A_7C15, clock: clock_cost(), transcript, call_boundary, limit: None, work_limit: None, deferred: None, given: Vec::new(), needed: Vec::new(), numbered: Vec::new(), numbers: 0, numbered_inputs: Vec::new() };
         b.clause(&[TRUE]);
         b
     }
@@ -678,6 +685,7 @@ impl Blaster {
                             Op::DivRem => {
                                 self.remainder_facts(&a, &b, &q, &r);
                                 self.give_undone_facts(i as usize);
+                                self.give_common(i as usize);
                             }
                             Op::Mul => {
                                 self.multiplication_facts(&a, &b, &q);
@@ -1424,6 +1432,7 @@ impl Blaster {
         if facts {
             self.division_facts(a, b, &q, &r);
             self.give_undone_facts(i);
+            self.give_common(i);
         }
         (q, r)
     }
@@ -1534,6 +1543,7 @@ impl Blaster {
     /// and `a` by itself is one with no remainder. Anything else the solver gets wrong of the division builds its
     /// circuit, as ever ([`Blaster::refine_operation`]).
     fn remainder_facts(&mut self, a: &Bits, b: &Bits, q: &Bits, r: &Bits) {
+        self.same_ends(a, b, r);
         let nz = -self.is_zero(b);
         let (sa, sr) = (self.negative(a), self.negative(r));
         let abs_a = self.magnitude(a);
@@ -1559,7 +1569,16 @@ impl Blaster {
         }
     }
 
+    /// What is left ends as the dividend does, for as many places as the divisor ends in zeros.
+    fn same_ends(&mut self, a: &Bits, b: &Bits, r: &Bits) {
+        let zeros = b.iter().take_while(|&&l| l == FALSE).count();
+        if zeros > 0 {
+            self.same(&a[..zeros].to_vec(), &r[..zeros].to_vec());
+        }
+    }
+
     fn division_facts(&mut self, a: &Bits, b: &Bits, q: &Bits, r: &Bits) {
+        self.same_ends(a, b, r);
         let width = a.len();
         let nz = -self.is_zero(b);
         let (sa, sb, sq, sr) = (self.negative(a), self.negative(b), self.negative(q), self.negative(r));
@@ -2092,6 +2111,13 @@ impl Blaster {
         self.evaluated += self.evaluate(model, lit);
         self.evaluating += started.elapsed();
         model.lit(lit).expect("evaluated")
+    }
+
+    /// A word's signed value in the model.
+    pub(super) fn model_value(&mut self, model: &mut Model, word: &Bits) -> i64 {
+        let raw = word.iter().enumerate().fold(0u64, |raw, (i, &l)| raw | u64::from(self.holds(model, l)) << i);
+        let unused = 64 - word.len();
+        (raw << unused) as i64 >> unused
     }
 
     /// Evaluates a literal and what it depends on in a model: how many gates that were.

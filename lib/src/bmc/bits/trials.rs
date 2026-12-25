@@ -501,14 +501,16 @@ impl Blaster {
     }
 
     /// The values that a word has at the inputs that were listed or drawn and make every condition true, as far as these depend
-    /// on the inputs. `None` where it has more than so many, or where nothing is known of it.
+    /// on the inputs. There may be none. `None` where it has more than so many values, or where nothing is known of it.
     pub(in super::super) fn some_values(&mut self, conditions: &[Lit], word: &Bits, most: usize) -> Option<Vec<i64>> {
         let (mut found, mut trials) = (std::collections::BTreeSet::new(), std::mem::take(&mut self.trials));
+        let mut known = false;
         for trials in &mut trials {
             let (left, _) = trials.left(self, conditions);
             if word.iter().any(|&l| trials.row(self, l).is_none()) {
                 continue;
             }
+            known = true;
             for (lane, left) in left.into_iter().enumerate().filter(|(_, left)| *left != 0) {
                 let values = trials.values(word, lane);
                 found.extend((0..64).filter(|i| left >> i & 1 == 1 && lane * 64 + i < trials.count).map(|i| values[i] as i64));
@@ -518,7 +520,7 @@ impl Blaster {
             }
         }
         self.trials = trials;
-        (1..=most).contains(&found.len()).then(|| found.into_iter().collect())
+        (known && found.len() <= most).then(|| found.into_iter().collect())
     }
 
     /// The value of a literal in a model that is a listed input, from its row.

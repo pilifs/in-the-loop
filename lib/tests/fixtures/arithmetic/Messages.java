@@ -47,20 +47,21 @@ public class Messages {
         }
     }
 
-    /** One argument too few. */
+    /** Never so: there is one argument too few. */
     static boolean missing(int n) {
         try {
-            return String.format("%d or %d", n) == null;
+            return String.format("%d or %d", n) != null;
         } catch (java.util.IllegalFormatException e) {
-            return true;
+            return false;
         }
     }
 
+    /** Not so for a number above zero, whose text is no number. */
     static boolean ofText(int n) {
         try {
-            return String.format("%d", n > 0 ? "text" : (Object) n) != null && n <= 0;
+            return String.format("%d", n > 0 ? "text" : (Object) n) != null;
         } catch (java.util.IllegalFormatException e) {
-            return n > 0;
+            return false;
         }
     }
 
@@ -75,7 +76,7 @@ public class Messages {
                     if (!right) throw new AssertionError(n + ", " + m + " and " + (int) c);
                 }
             }
-            if (!(anew(n) && read(n) && missing(n) && ofText(n))) throw new AssertionError(n);
+            if (!anew(n) || !read(n) || missing(n) || ofText(n) != (n <= 0)) throw new AssertionError(n);
         }
     }
 }

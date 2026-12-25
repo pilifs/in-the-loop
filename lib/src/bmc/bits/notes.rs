@@ -36,6 +36,9 @@ impl Blaster {
                 v[0] == 0 || low <= apart && apart <= high
             }));
         }
+        for (x, y) in &self.said_same {
+            notes.push(Note::new("one word that another is said to be", vec![x.clone(), y.clone()], |v| v[0] == v[1]));
+        }
         for of in self.lazy.iter().filter(|of| of.shared) {
             let (op, width) = (of.op, of.a.len());
             notes.push(Note::new("another division's quotient", vec![of.q.clone(), of.a.clone(), of.b.clone()], move |v| v[2] == 0 || real_operation(op, width, v[1], v[2]).0 == v[0]));
@@ -72,6 +75,10 @@ mod tests {
     fn what_the_circuits_say_is_so_for_every_input() {
         let (mut b, [x, y, sum]) = weighed();
         let [seven, minus] = [7, -60].map(|n| b.constant(n, 32));
+        for by in [21, -60, 90] {
+            let by = b.constant(by, 32);
+            b.sdivrem_lazy(&sum, &by);
+        }
         let size = b.abs(&sum);
         for (word, by) in [(&sum, &seven), (&size, &minus), (&x, &y)] {
             let (quotient, left) = b.sdivrem_lazy(word, by);
@@ -92,7 +99,7 @@ mod tests {
     /// number is the number where that is not negative.
     #[test]
     fn what_only_a_path_says_is_found_out() {
-        let wrong: [(&str, fn(&mut Blaster, &[Bits; 3])); 6] = [
+        let wrong: [(&str, fn(&mut Blaster, &[Bits; 3])); 7] = [
             ("a quotient", |b, [x, y, sum]| {
                 let own = b.add(x, y);
                 b.sums.record_division(sum, 7, &own, y);
@@ -102,6 +109,7 @@ mod tests {
                 b.sums.record_choice(&more, x, y);
             }),
             ("zero where another word is", |b, [x, y, _]| b.zero_where(x, y)),
+            ("one word that another is said to be", |b, [x, y, _]| b.same(x, y)),
             ("a word or its negation", |b, [x, y, _]| {
                 b.turned.insert(x.clone(), (y[0], x.clone()));
             }),

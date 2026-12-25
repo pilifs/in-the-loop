@@ -104,31 +104,38 @@ impl Engine<'_> {
     }
 
     /// The values that a word can have on this path and that a claim of all of them leaves, where these are a few. Its range may
-    /// leave no more, or it has no others than at the inputs that were drawn: what is left of 100 with its twos taken out in
-    /// some way is 25.
+    /// leave no more. Or it has no others than at the drawn inputs of the path and in its models, or than at any drawn input: what
+    /// is left of 100 with its twos taken out in some way is 25.
     pub(super) fn few_values(&mut self, path: &mut Path, word: &Bits, fits: impl Fn(i64) -> bool) -> Result<Option<Vec<i64>>, Stop> {
         let bounds = self.b.bounds(&path.cond);
         let (low, high) = self.b.limits_under(&bounds, word);
-        let mut values = Vec::new();
         if high - low < VALUES {
+            let mut values = Vec::new();
             for value in (low as i64..=high as i64).filter(|&value| fits(value)) {
                 let here = self.b.eq(word, &self.b.constant(value, word.len()));
                 if low == high || here != FALSE && !self.implied(path, -here)? {
                     values.push(value);
                 }
             }
-        } else if let Some(some) = self.b.some_values(&path.cond, word, VALUES as usize) {
-            values = some.into_iter().filter(|&value| fits(value)).collect();
+            return Ok(Some(values).filter(|values| !values.is_empty()));
+        }
+        let Some(mut here) = self.b.some_values(&path.cond, word, VALUES as usize) else { return Ok(None) };
+        here.extend(path.models.iter_mut().map(|model| self.b.model_value(model, word)));
+        here.sort_unstable();
+        here.dedup();
+        let anywhere = self.b.some_values(&[], word, VALUES as usize).filter(|anywhere| *anywhere != here);
+        for mut values in [Some(here), anywhere].into_iter().flatten() {
+            values.retain(|&value| fits(value));
             let mut any = FALSE;
             for &value in &values {
                 let here = self.b.eq(word, &self.b.constant(value, word.len()));
                 any = self.b.or(any, here);
             }
-            if !self.implied(path, any)? {
-                return Ok(None);
+            if self.implied(path, any)? {
+                return Ok(Some(values));
             }
         }
-        Ok(Some(values).filter(|values| !values.is_empty()))
+        Ok(None)
     }
 
     /// The largest number that divides `other` and `few`, which has one of these values on the path.

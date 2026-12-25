@@ -410,6 +410,8 @@ pub struct Outcome {
     pub calls_tried: u64,
     /// See [`Stats::calls_drawn`].
     pub calls_drawn: u64,
+    /// See [`Stats::calls_mended`].
+    pub calls_mended: u64,
     /// See [`Stats::cycles`].
     pub cycles: Vec<i64>,
     /// See [`Stats::parts`].
@@ -536,6 +538,7 @@ impl Outcome {
             inputs_tried: self.inputs_tried,
             calls_tried: self.calls_tried,
             calls_drawn: self.calls_drawn,
+            calls_mended: self.calls_mended,
             cycles: self.cycles.clone(),
             parts: self.parts,
             solving_seconds: self.solving,
@@ -622,6 +625,10 @@ pub struct Stats {
     /// Absent where none did.
     #[serde(skip_serializing_if = "is_zero")]
     pub calls_drawn: u64,
+    /// How often the solver's answer was yes with remainders that do not go with the number it chose, and another number does
+    /// for all that was asked. Absent where none did.
+    #[serde(skip_serializing_if = "is_zero")]
+    pub calls_mended: u64,
     /// How many values a cycle has, for each input written as cycles and a position in one. Absent where none is.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub cycles: Vec<i64>,
@@ -1915,6 +1922,7 @@ fn check_once(cp: &ClassPath, class: &str, method: &str, options: &Options) -> R
         inputs_tried: engine.b.listed,
         calls_tried: engine.b.tries,
         calls_drawn: engine.b.hits,
+        calls_mended: engine.b.mended,
         cycles: engine.cycles.iter().map(|input| input.cycle()).collect(),
         parts: 0,
         solving: engine.b.solving.as_secs_f64(),
@@ -2926,8 +2934,9 @@ impl<'a> Engine<'a> {
                 Some(true) => {
                     let among = self.b.operations_under(assumptions);
                     match (self.b.inconsistent_pair(&among), self.b.wrong_operation(&among)) {
-                        (Some((i, j, swapped)), _) => self.b.add_congruence(i, j, swapped),
                         (None, None) => return Ok(Some(true)),
+                        _ if self.b.mended(assumptions, &among) => return Ok(Some(true)),
+                        (Some((i, j, swapped)), _) => self.b.add_congruence(i, j, swapped),
                         (None, Some(i)) => self.b.refine_operation(i),
                     }
                 }
