@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T17:31:35.909Z",
-  "ended": "2026-12-25T22:02:31.408Z",
-  "duration_seconds": 102655,
+  "ended": "2026-12-25T22:21:48.941Z",
+  "duration_seconds": 103813,
   "stats": {
-    "turns": 11,
-    "api_calls": 891,
-    "tool_calls": 1654,
+    "turns": 12,
+    "api_calls": 934,
+    "tool_calls": 1734,
     "tool_errors": 18,
     "compactions": 3,
     "peak_context_tokens": 400492,
     "usage": {
-      "input_tokens": 1688560,
-      "output_tokens": 297330,
-      "cache_read_input_tokens": 167785421,
+      "input_tokens": 1729628,
+      "output_tokens": 307858,
+      "cache_read_input_tokens": 178164196,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 871,
-    "Bash": 711,
-    "apply_patch": 65,
+    "exec": 913,
+    "Bash": 747,
+    "apply_patch": 67,
     "wait": 5,
     "request_user_input_async": 1,
     "send_message_to_user_async": 1
@@ -55,10 +55,12 @@
     "~/code/in-the-loop-set/jobs/source_grants.py",
     "~/code/in-the-loop-set/jobs/storage.md",
     "~/code/in-the-loop-set/jobs/storage.py",
+    "~/code/in-the-loop-set/jobs/storage_capacity.py",
     "~/code/in-the-loop-set/jobs/storage_copy.py",
     "~/code/in-the-loop-set/jobs/test_delayed_setup.py",
     "~/code/in-the-loop-set/jobs/test_repository_cleanup.py",
     "~/code/in-the-loop-set/jobs/test_source_grants.py",
+    "~/code/in-the-loop-set/jobs/test_storage.py",
     "~/code/in-the-loop-set/llm-dlc/loops/proof-export-cleanup-set-2-results.md",
     "~/code/in-the-loop-set/verification/findings.md",
     "~/code/in-the-loop-set/verification/storage/cleanup_impact.py",
@@ -123,24 +125,24 @@
     {
       "index": 3,
       "started": "2026-12-25T17:44:14.215Z",
-      "ended": "2026-12-25T22:02:31.408Z",
-      "turns": 2,
-      "api_calls": 199,
+      "ended": "2026-12-25T22:21:48.941Z",
+      "turns": 3,
+      "api_calls": 242,
       "usage": {
-        "input_tokens": 219888,
-        "output_tokens": 54609,
-        "cache_read_input_tokens": 28775409,
+        "input_tokens": 260956,
+        "output_tokens": 65137,
+        "cache_read_input_tokens": 39154184,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 227445
+      "peak_context_tokens": 268135
     }
   ],
   "log": {
-    "sha256": "dbbc101d4d3163479274446738e4bf886276eb9a1755046a1361f094c6f9d1a5",
-    "bytes": 9423805,
-    "lines": 7148,
+    "sha256": "63deeebce08f3526638613dc2d315517ca80ee8d43609a69b85c02d1d6a9c358",
+    "bytes": 9794533,
+    "lines": 7490,
     "gzip_bytes": null,
-    "cutId": "9cf42d00bef429146968d1a0bd3214b1942b289be1504769cefe2cf1749e8db1",
+    "cutId": "a93d090eb3f826ffb4f34fa9b7e3a407ddc230139d264339585c775b6fb584f8",
     "generation": 1,
     "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04"
   },
@@ -369,6 +371,14 @@
       "summary": "Merge local bundle recovery on top of reviewed export cleanup",
       "body": "Bring f34f00a08cdd onto b120ba4476b9 as the second candidate in the run-loop pause. Keep the exact recovery and transfer limits alongside the evidence rules from the writer line. The only merge conflict was a generated session manifest. Record the round in one results page.\n\nAll 14 original non-generated path changes match the reviewed bundle revision. The two merges together passed 1,671 quick tests and 200 replays against 60532d27d239. The registers, guides and results page passed. Slow checks remain for the integrated line. Cleanup stays off.",
       "log_sha256": "dbbc101d4d3163479274446738e4bf886276eb9a1755046a1361f094c6f9d1a5"
+    },
+    {
+      "change_id": "qkqnsxqlpwpmxynvnsvumxqxxokmlptu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Release the storage journal lock before measuring job folders",
+      "body": "Keep the allocation and hold snapshot together under the lock, then run owner checks and both filesystem walks outside it. Skip mismatched accounting generations or states. Record the plan once and keep the release and purge checks serialized.\n\nOn a disposable volume an independent allocation could not take the writer lock from any of the three checks before the change. All three allocations now complete during the checks. The quick selection passed 1,580 tests, 200 replays and both registers. No live storage was exercised.",
+      "log_sha256": "63deeebce08f3526638613dc2d315517ca80ee8d43609a69b85c02d1d6a9c358"
     }
   ],
   "logs": {
@@ -576,6 +586,15 @@
       "lines": 7148,
       "gzip_bytes": null,
       "cutId": "9cf42d00bef429146968d1a0bd3214b1942b289be1504769cefe2cf1749e8db1",
+      "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04",
+      "generation": 1
+    },
+    "63deeebce08f3526638613dc2d315517ca80ee8d43609a69b85c02d1d6a9c358": {
+      "url": null,
+      "bytes": 9794533,
+      "lines": 7490,
+      "gzip_bytes": null,
+      "cutId": "a93d090eb3f826ffb4f34fa9b7e3a407ddc230139d264339585c775b6fb584f8",
       "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04",
       "generation": 1
     }
