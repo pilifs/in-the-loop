@@ -65,6 +65,13 @@ class Policy(unittest.TestCase):
             self.assertEqual(moves.reconcile(room, seat, [], "move", 1)["result"], "moved")
             room.work.apply.assert_called_once()
 
+    def test_a_refused_move_names_the_way_on(self):
+        for state in ("testing", "waiting", "blocked"):
+            with self.assertRaisesRegex(Problem, f"{state}.*pairs status working step-1 "):
+                moves.settled(dict(state=state, phase="step-1"))
+        for progress in ({}, dict(state="working", phase="step-1"), dict(state="reviewed", phase="step-1")):
+            moves.settled(progress)
+
     def test_only_a_clean_reviewer_can_leave_a_replaced_partner_commit(self):
         work = unittest.mock.Mock()
         seat = seats.Member("reviewer", {"role": "reviewer"}, {})

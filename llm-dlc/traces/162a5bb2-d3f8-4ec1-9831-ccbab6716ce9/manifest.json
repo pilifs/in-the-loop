@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T17:28:28.448Z",
-  "ended": "2026-12-25T02:16:07.589Z",
-  "duration_seconds": 31659,
+  "ended": "2026-12-25T02:25:54.995Z",
+  "duration_seconds": 32247,
   "stats": {
-    "turns": 20,
-    "api_calls": 153,
-    "tool_calls": 213,
+    "turns": 21,
+    "api_calls": 163,
+    "tool_calls": 223,
     "tool_errors": 3,
     "compactions": 1,
-    "peak_context_tokens": 333957,
+    "peak_context_tokens": 357715,
     "usage": {
-      "input_tokens": 364,
-      "output_tokens": 159999,
-      "cache_read_input_tokens": 29518538,
-      "cache_creation_input_tokens": 569808
+      "input_tokens": 388,
+      "output_tokens": 168448,
+      "cache_read_input_tokens": 32997339,
+      "cache_creation_input_tokens": 593566
     }
   },
   "tools": {
-    "Bash": 193,
+    "Bash": 203,
     "CronCreate": 7,
     "CronDelete": 6,
     "Monitor": 3,
@@ -58,24 +58,24 @@
     {
       "index": 1,
       "started": "2026-12-25T00:09:38.780Z",
-      "ended": "2026-12-25T02:16:07.589Z",
-      "turns": 10,
-      "api_calls": 94,
+      "ended": "2026-12-25T02:25:54.995Z",
+      "turns": 11,
+      "api_calls": 104,
       "usage": {
-        "input_tokens": 226,
-        "output_tokens": 86837,
-        "cache_read_input_tokens": 17644164,
-        "cache_creation_input_tokens": 312406
+        "input_tokens": 250,
+        "output_tokens": 95286,
+        "cache_read_input_tokens": 21122965,
+        "cache_creation_input_tokens": 336164
       },
-      "peak_context_tokens": 333957
+      "peak_context_tokens": 357715
     }
   ],
   "log": {
-    "sha256": "47bb30bf12e41431a680ea5be69afaf000c4cdbe190b031015592f246688ec14",
-    "bytes": 1727614,
-    "lines": 1728,
+    "sha256": "54d1b2b5bbb3232428b25a293353844d1b0892c4be102ad54b4228d7cc8504dc",
+    "bytes": 1811531,
+    "lines": 1817,
     "gzip_bytes": null,
-    "cutId": "a88899d31e6a63b699e96a87f58e828bd9b45ab6bf76dd5f27dd6650b164250d",
+    "cutId": "7de473f5d6dd2cb4eaa61c8ce5eb05ec92b8f6027c7f1f7089ae93e21b7e9b02",
     "generation": 1,
     "stream": "162a5bb2-d3f8-4ec1-9831-ccbab6716ce9"
   },
@@ -192,6 +192,14 @@
       "summary": "Job results · 1 failed",
       "body": "Outputs applied for 0 of the 1 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261225-020039-time-the-quick-checker-check-with-declar-a6dbdb44152e: failed: 1 failed step(s) in 11m30s, peak 9.6 GiB (estimated 10m00s, 12.0 GiB); 1 output file(s) changed; not fulfilled: 1 report(s) could not be read: run 01f65ece4a23446794d01a39fce0aad6 has unresolved failures (and 1 more); signals: cargo:tests×69 Collected by the shared verification keeper.",
       "log_sha256": "47bb30bf12e41431a680ea5be69afaf000c4cdbe190b031015592f246688ec14"
+    },
+    {
+      "change_id": "vzprrzutlsvzuorxrnppkswplmxvpwwq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Say how to go on when a pair move is refused",
+      "body": "A reviewer that had asked for changes reported itself as blocked. When the worker's next revision came, pairs sync refused to move it and only said to finish outstanding work. The reviewer stopped and asked the user, and the worker waited.\n\nThe refusal now names the reported state and the command that ends it. The pairs skill tells a reviewer to report working again before it follows the next revision. The rule stays as it was, so a workspace still doesn't move under checks that are running.\n\nVerified: a new unit test covers the three refusing states and the states that may move. 168 quick test targets passed and 168 replays agree. 1,702 slower tests have not run, as the user decides when they do.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "54d1b2b5bbb3232428b25a293353844d1b0892c4be102ad54b4228d7cc8504dc"
     }
   ],
   "logs": {
@@ -282,6 +290,15 @@
       "lines": 1728,
       "gzip_bytes": null,
       "cutId": "a88899d31e6a63b699e96a87f58e828bd9b45ab6bf76dd5f27dd6650b164250d",
+      "stream": "162a5bb2-d3f8-4ec1-9831-ccbab6716ce9",
+      "generation": 1
+    },
+    "54d1b2b5bbb3232428b25a293353844d1b0892c4be102ad54b4228d7cc8504dc": {
+      "url": null,
+      "bytes": 1811531,
+      "lines": 1817,
+      "gzip_bytes": null,
+      "cutId": "7de473f5d6dd2cb4eaa61c8ce5eb05ec92b8f6027c7f1f7089ae93e21b7e9b02",
       "stream": "162a5bb2-d3f8-4ec1-9831-ccbab6716ce9",
       "generation": 1
     }

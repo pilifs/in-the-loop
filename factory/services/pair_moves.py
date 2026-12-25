@@ -130,6 +130,13 @@ def borrowed_parent(work, me, before):
                     for source in move["inputs"]))
 
 
+def settled(progress):
+    """The owner's own report decides. While it names unfinished work, the files stay where they are."""
+    if progress.get("state") in ("testing", "waiting", "blocked"):
+        raise Problem(f"you last reported {progress['state']}. When that is over and nothing uses these files, "
+                      f"run pairs status working {progress['phase']} and repeat the sync")
+
+
 def sync(room, *, draft=False, partner=None, revision=None):
     root = room.root
     workspace = seats.location(root)
@@ -168,8 +175,7 @@ def sync(room, *, draft=False, partner=None, revision=None):
         if not landing.is_ancestor(root, before.parent, tip):
             if not (partner and landing.is_ancestor(root, before.parent, target)) and not borrowed_parent(room.work, me, before):
                 raise Problem("the parent contains unlanded work, preserve it for the watcher")
-        if room.progress(me.id).get("state") in ("testing", "waiting", "blocked"):
-            raise Problem("finish or reconcile outstanding work before moving")
+        settled(room.progress(me.id))
         if before.dirty:
             draft_allowed(root, before, tip)
         move = uuid.uuid4().hex
