@@ -126,7 +126,8 @@ def abandoned(router, *, remove=False):
 def scratch(base):
     """Unwind a runner stop during a trial, deferring it across setup and teardown."""
     def stop(*_):
-        raise SystemExit(0)
+        # Both trim and restore must distinguish an interrupted operation from success.
+        raise SystemExit(128 + signal.SIGTERM)
 
     with contextlib.ExitStack() as active:
         previous = signal.pthread_sigmask(signal.SIG_BLOCK, {signal.SIGTERM})

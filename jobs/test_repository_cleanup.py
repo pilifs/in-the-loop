@@ -435,10 +435,11 @@ class Protection(unittest.TestCase):
     def test_term_during_written_trial_removes_its_files_and_restores_the_handler(self):
         before = signal.getsignal(signal.SIGTERM)
         with tempfile.TemporaryDirectory() as tmp:
-            with self.assertRaises(SystemExit), bundles.scratch(Path(tmp)) as stage:
+            with self.assertRaises(SystemExit) as stopped, bundles.scratch(Path(tmp)) as stage:
                 (stage / "export").write_text("disposable")
                 self.assertNotEqual(signal.getsignal(signal.SIGTERM), before)
                 signal.raise_signal(signal.SIGTERM)
+            self.assertEqual(stopped.exception.code, 128 + signal.SIGTERM)
             self.assertFalse(stage.exists())
         self.assertEqual(signal.getsignal(signal.SIGTERM), before)
         with self.assertRaisesRegex(storage.Held, "missing or unreadable source blob"):
