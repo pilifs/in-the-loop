@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:55:45.394Z",
-  "ended": "2026-12-25T19:57:55.185Z",
-  "duration_seconds": 216130,
+  "ended": "2026-12-25T22:09:46.852Z",
+  "duration_seconds": 224041,
   "stats": {
-    "turns": 68,
-    "api_calls": 1390,
-    "tool_calls": 1941,
-    "tool_errors": 23,
+    "turns": 71,
+    "api_calls": 1427,
+    "tool_calls": 1985,
+    "tool_errors": 24,
     "compactions": 15,
     "peak_context_tokens": 566512,
     "usage": {
-      "input_tokens": 2928,
-      "output_tokens": 2526638,
-      "cache_read_input_tokens": 468221863,
-      "cache_creation_input_tokens": 8010457
+      "input_tokens": 3008,
+      "output_tokens": 2616392,
+      "cache_read_input_tokens": 476108941,
+      "cache_creation_input_tokens": 8307040
     }
   },
   "tools": {
-    "Bash": 1866,
+    "Bash": 1910,
     "SendMessage": 17,
     "Agent": 14,
     "Write": 13,
@@ -268,24 +268,24 @@
     {
       "index": 15,
       "started": "2026-12-25T19:56:30.502Z",
-      "ended": "2026-12-25T19:57:55.185Z",
-      "turns": 0,
-      "api_calls": 4,
+      "ended": "2026-12-25T22:09:46.852Z",
+      "turns": 3,
+      "api_calls": 41,
       "usage": {
-        "input_tokens": 8,
-        "output_tokens": 5594,
-        "cache_read_input_tokens": 404111,
-        "cache_creation_input_tokens": 112019
+        "input_tokens": 88,
+        "output_tokens": 95348,
+        "cache_read_input_tokens": 8291189,
+        "cache_creation_input_tokens": 408602
       },
-      "peak_context_tokens": 133570
+      "peak_context_tokens": 307465
     }
   ],
   "log": {
-    "sha256": "a72978d222ca8f4335d643343ed1be05dbdba2d831393a0c83a843950b83077c",
-    "bytes": 18533468,
-    "lines": 15342,
+    "sha256": "a44ee4f317afc2b9c769c1efcdd33429560108ce8ab74a0e5469578d894b47ec",
+    "bytes": 19023417,
+    "lines": 15703,
     "gzip_bytes": null,
-    "cutId": "1a51009fb54afabc6b998c3bc0d29f914468b102019d1dc07f5ea6c274a37779",
+    "cutId": "2e458ecb431e49b7237a9de8164e372d835fc2954a450f6d0a065f93d3a15cb9",
     "generation": 1,
     "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420"
   },
@@ -1769,6 +1769,38 @@
       "summary": "Job results · 2 passed",
       "body": "Outputs applied for 1 of the 2 job(s); 1 declared or produced none. 20261225-194501-check-the-interpreter-against-java-and-r-fb2e1f03f5cf: passed: 11 passed step(s) in 9m32s, peak 3.1 GiB (estimated 10m00s, 6.0 GiB); signals: cargo:tests×1 20261225-194503-repeat-the-ten-java-cases-with-the-repla-860c14b9898a: passed: 1 passed step(s) in 1m51s, peak 76.8 MiB (estimated 4m00s, 3.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
       "log_sha256": "a72978d222ca8f4335d643343ed1be05dbdba2d831393a0c83a843950b83077c"
+    },
+    {
+      "change_id": "xnuxnlmqxwksqotwlmkyyukptxnyyxwm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Close VF-134 and VF-113, and correct VF-158 and three hashes",
+      "body": "Both findings were done but still read as open. VF-134 listed the seven publishing commands, so somebody could have published a second time. The seven reviews are on the line since 04:03 UTC on 25 December, and the entry now links each one. For VF-113 no result is left to judge: 140 of 140.\n\nVF-158 described again.py before round ink-7. The script now reads the older layout and the batch is written, but the 30 answers have not been checked again, so the finding stays open.\n\nThree hashes pointed to commits that the line replaced. The code in the old and the new commit is the same for what the texts say about them.\n\nChecked with the links, the finding numbers and the quick tests. No code changed.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "b3af5d248b5111848a20a0d478f48a9bc547391dbf2dc4d47df759d2b9ac5714"
+    },
+    {
+      "change_id": "pmoynpuwzorsrnyplkypsmtqqsmkvtwz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Measure what an agent's own scripts use and which miss the limit",
+      "body": "The memory limit of VF-152 keeps a record of the scripts that ask for it. It can't say how much memory they used, nor which scripts never asked. The new command answers both for the agent that runs it.\n\nIt combines the limit's record, a look into the agent's own window every 20 ms, systemd's note of each scope's peak, and the script's own memory every 0.2 s. The peak alone would mislead, because it counts files that a script reads.\n\nIt reads no other agent's programs and refuses on a service that several conversations share. 11 unit tests and a rehearsal with 15 made-up scripts of known size pass. No real script has been measured: the limit is off. Slower tests have not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "d26bb8c3b81f83298788277003633d11ccd41e92f1af9f3a7bafe0f92ffa68b6"
+    },
+    {
+      "change_id": "lorwlqomnutkmxplwyprouznnwtrzryy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Never show a guess in the memory measurement, and stop at a new agent",
+      "body": "in-r tried the measurement with stand-ins. A start with -E was counted twice. A script without a record from systemd was shown with 64 MiB, though nobody had measured it. And when the agent got another conversation, the next look still read that one's programs.\n\nA script that was seen in its own scope now counts as one that asked, whatever its command line looks like. The report names recorded peaks, scripts below what systemd records, and unknown ones separately, and gives its share only for the programs that were seen. Each look first checks that the window still belongs to the same conversation. Codex's shared service is refused always.\n\nVF-158 now says that its 30 jobs must not be released without the 61 of VF-055.\n\n13 unit tests, the rehearsal with 17 made-up scripts and the quick tests of the series pass. Slower tests have not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "e486abf8c9264ff1d56ea28e0cd94cc8576be193252c82b0be9b7baa8ffac71d"
+    },
+    {
+      "change_id": "qlzqotmoonousummqmktnoptyztyvoov",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Stop the memory measurement when the limit is switched off",
+      "body": "in-r found two more gaps with stand-ins. The measurement went on after the user had taken the limit back, and would have counted every later script as one that missed it. And for an agent that doesn't run in a tmux window of its own it would have read whatever shares its place.\n\nIt now stops as soon as the limit is switched off or on again for this agent, and goes on when only another agent changes. Without a tmux window of its own it refuses before it reads a program.\n\n14 unit tests, the rehearsal and the quick tests of the series pass. Slower tests have not run. No real script has been measured.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "a44ee4f317afc2b9c769c1efcdd33429560108ce8ab74a0e5469578d894b47ec"
     }
   ],
   "logs": {
@@ -2984,6 +3016,42 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "35eb89633fddc78ab430f630cc1e519f5b22cdc4f68f5816d35e528718dec63c",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "b3af5d248b5111848a20a0d478f48a9bc547391dbf2dc4d47df759d2b9ac5714": {
+      "url": null,
+      "bytes": 18796286,
+      "lines": 15536,
+      "gzip_bytes": null,
+      "cutId": "878db4ce5d9f19f987865c836351fbf714439a623ac998d18556f002a945d928",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "d26bb8c3b81f83298788277003633d11ccd41e92f1af9f3a7bafe0f92ffa68b6": {
+      "url": null,
+      "bytes": 18927406,
+      "lines": 15626,
+      "gzip_bytes": null,
+      "cutId": "f4c7c01156b7a8e7b0623cbe29c6f7407ae8eb89e59d9b9941fc9d36542f1939",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "e486abf8c9264ff1d56ea28e0cd94cc8576be193252c82b0be9b7baa8ffac71d": {
+      "url": null,
+      "bytes": 18991934,
+      "lines": 15662,
+      "gzip_bytes": null,
+      "cutId": "23d7b8611591957615eb24815b8e2ec80b0b68ca0bc36c44af76cc9d830fb12f",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "a44ee4f317afc2b9c769c1efcdd33429560108ce8ab74a0e5469578d894b47ec": {
+      "url": null,
+      "bytes": 19023417,
+      "lines": 15703,
+      "gzip_bytes": null,
+      "cutId": "2e458ecb431e49b7237a9de8164e372d835fc2954a450f6d0a065f93d3a15cb9",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     }

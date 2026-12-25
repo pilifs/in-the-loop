@@ -199,11 +199,13 @@ def without(digest: str, client: str, pid: int) -> int:
     return count
 
 
+SCOPES = Path("/sys/fs/cgroup/user.slice/user-{0}.slice/user@{0}.service/app.slice".format(os.getuid()))
+
+
 def scopes() -> dict[str, int]:
     """{unit of a limited script that runs now: bytes it uses}"""
-    slice_ = Path("/sys/fs/cgroup/user.slice/user-{0}.slice/user@{0}.service/app.slice".format(os.getuid()))
     found = {}
-    for folder in slice_.glob(start.UNIT + "*.scope"):
+    for folder in SCOPES.glob(start.UNIT + "*.scope"):
         with contextlib.suppress(OSError):
             found[folder.name] = int((folder / "memory.current").read_text())
     return found
