@@ -403,6 +403,7 @@ Not yet executed.
 | setup | 1 | original | running | agy / gemini-4-neon (high) | `9e0220e8-95f` | unknown | `tvrtkolpvywm` |
 | setup | 4 | original | established | ? / ? (?) | `—` | $9.68 | `88fc2a75483f` |
 | domain | 1 | original | running | claude / claude-opus-5-6 (max) | `fe8142b2-346` | unknown | `lmlypyvlzsos` |
+| review | 1 | original | running | codex / gpt-6.3-astra (max) | `af857991-eca` | unknown | `kntlqmqusvzu` |
 
 ### Runtime Bindings
 
@@ -412,7 +413,7 @@ Not yet executed.
 | setup | running | new | phase-start | `9e0220e8-95f8-4109-8477-ff286463bfb3` | — |
 | setup | completed | — | — | `—` | — |
 | domain | running | new | phase-start | `fe8142b2-3469-476f-8353-9df28d8b8125` | — |
-| review | deferred | previous | phase-start | `previous` | — |
+| review | running | previous | phase-start | `af857991-eca7-4872-8fb9-82efb0c77971` | — |
 
 ### Durable Changelog
 
@@ -463,6 +464,15 @@ Not yet executed.
       ],
       "kind": "run-recorded"
     },
+    "launch-bind-306cc040c7f8a6": {
+      "at": "2026-12-25T15:18:50Z",
+      "causalOrder": [
+        "2026-12-25T15:18:50Z",
+        "0-launch",
+        "306cc040c7f8a6"
+      ],
+      "kind": "runtime-binding"
+    },
     "launch-bind-adc522c1b37010": {
       "at": "2026-12-23T22:38:07Z",
       "causalOrder": [
@@ -480,6 +490,15 @@ Not yet executed.
         "e6ad4c4031f4cc"
       ],
       "kind": "runtime-binding"
+    },
+    "launch-run-306cc040c7f8a6": {
+      "at": "2026-12-25T15:18:50Z",
+      "causalOrder": [
+        "2026-12-25T15:18:50Z",
+        "0-launch",
+        "306cc040c7f8a6"
+      ],
+      "kind": "run-recorded"
     },
     "launch-run-adc522c1b37010": {
       "at": "2026-12-23T22:38:07Z",
@@ -630,6 +649,29 @@ Not yet executed.
       "startedAt": "2026-12-24T02:35:42Z",
       "status": "running",
       "workspace": "stream-2"
+    },
+    {
+      "at": "2026-12-25T15:18:50Z",
+      "attempt": 1,
+      "attemptKind": "original",
+      "baseRevision": "kntlqmqusvzulmmywszskulutzlmtqyq",
+      "briefRevision": 1,
+      "causalOrder": [
+        "2026-12-25T15:18:50Z",
+        "0-launch",
+        "306cc040c7f8a6"
+      ],
+      "client": "codex",
+      "definitionSha256": "cf557e6ac626aa4287e6b75a5fc592a8a71932f6b1805d9a553c01f05800e32b",
+      "effort": "max",
+      "eventId": "launch-run-306cc040c7f8a6",
+      "model": "gpt-6.3-astra",
+      "phase": "review",
+      "runId": "proof-01-arithmetic-review",
+      "session": "af857991-eca7-4872-8fb9-82efb0c77971",
+      "startedAt": "2026-12-25T15:18:50Z",
+      "status": "running",
+      "workspace": "stream-2"
     }
   ],
   "runtimeBindings": [
@@ -734,14 +776,43 @@ Not yet executed.
       "workspace": "stream-2"
     },
     {
+      "at": "2026-12-25T15:18:50Z",
+      "attempt": 1,
+      "baseRevision": "kntlqmqusvzulmmywszskulutzlmtqyq",
       "bindingPoint": "phase-start",
+      "causalOrder": [
+        "2026-12-25T15:18:50Z",
+        "0-launch",
+        "306cc040c7f8a6"
+      ],
       "client": "codex",
+      "definitionSha256": "cf557e6ac626aa4287e6b75a5fc592a8a71932f6b1805d9a553c01f05800e32b",
       "effort": "max",
+      "eventId": "launch-bind-306cc040c7f8a6",
+      "hostAdmission": {
+        "admitted": {
+          "cycles": 3,
+          "memory": "12G"
+        },
+        "decision": "admitted",
+        "requested": {
+          "cycles": "3",
+          "memory": "12G"
+        }
+      },
       "model": "gpt-6.3-astra",
       "phase": "review",
       "requestedSession": "previous",
+      "resolvedSession": {
+        "availableOnHost": false,
+        "client": "codex",
+        "session": "af857991-eca7-4872-8fb9-82efb0c77971"
+      },
+      "revision": 1,
+      "run": "proof-01-arithmetic-review",
       "selectionRule": "previous",
-      "state": "deferred"
+      "state": "running",
+      "workspace": "stream-2"
     }
   ],
   "schema": "durable-brief-delivery/v1"

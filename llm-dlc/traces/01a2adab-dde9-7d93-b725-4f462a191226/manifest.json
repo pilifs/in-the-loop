@@ -1,0 +1,86 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "01a2adab-dde9-7d93-b725-4f462a191226",
+  "status": "open",
+  "title": null,
+  "first_prompt": "Extract all the info you can from the current proof-01 and proof-03 briefs (commits, scratch folders, decisions, etc.)\n\nI suspect there may be bugs introduced in the checker from them, and I would lik",
+  "client": {
+    "tool": "codex",
+    "version": "0.180.0"
+  },
+  "models": [
+    "gpt-6.3-astra"
+  ],
+  "started": "2026-12-25T14:48:21.912Z",
+  "ended": "2026-12-25T15:18:29.260Z",
+  "duration_seconds": 1807,
+  "stats": {
+    "turns": 2,
+    "api_calls": 96,
+    "tool_calls": 177,
+    "tool_errors": 0,
+    "compactions": 0,
+    "peak_context_tokens": 183232,
+    "usage": {
+      "input_tokens": 174571,
+      "output_tokens": 47704,
+      "cache_read_input_tokens": 12023959,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "exec": 94,
+    "Bash": 83
+  },
+  "files_touched": [],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-25T14:48:21.912Z",
+      "ended": "2026-12-25T15:18:29.260Z",
+      "turns": 2,
+      "api_calls": 96,
+      "usage": {
+        "input_tokens": 174571,
+        "output_tokens": 47704,
+        "cache_read_input_tokens": 12023959,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 183232
+    }
+  ],
+  "log": {
+    "sha256": "e10a8a28b0977e1ff1583eb9830961944446e8b1254cfdd42d5f4a643323d159",
+    "bytes": 1454920,
+    "lines": 774,
+    "gzip_bytes": null,
+    "cutId": "0841c9c659dae4e9afd76dfcfbbcf7fe66a33032d2dffc57978a8b50e53aa992",
+    "generation": 1,
+    "stream": "01a2adab-dde9-7d93-b725-4f462a191226"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "yutqkmzlklmtttnyukkltlqntnsxmnro",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the brief queue's handover",
+      "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started and the briefs it finished.",
+      "log_sha256": "e10a8a28b0977e1ff1583eb9830961944446e8b1254cfdd42d5f4a643323d159"
+    }
+  ],
+  "logs": {
+    "e10a8a28b0977e1ff1583eb9830961944446e8b1254cfdd42d5f4a643323d159": {
+      "url": null,
+      "bytes": 1454920,
+      "lines": 774,
+      "gzip_bytes": null,
+      "cutId": "0841c9c659dae4e9afd76dfcfbbcf7fe66a33032d2dffc57978a8b50e53aa992",
+      "stream": "01a2adab-dde9-7d93-b725-4f462a191226",
+      "generation": 1
+    }
+  },
+  "redaction_policy": 12,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop"
+}
