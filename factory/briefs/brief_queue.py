@@ -2502,7 +2502,9 @@ def cmd_sessions(root: Path, *, session: str | None = None, brief: str | None = 
     root = root if (root / QUEUE).is_file() else watcher_root(root)
     data = read(root)
     lines = queue_state.journal_rows(root)
-    every = [p.parent.name.removeprefix("single-") for p in sorted((root / "llm-dlc" / "loop-summaries").glob("single-*/watch.json"))]
+    # A run that no entry names is nobody's, so the report on one brief needs none of them.
+    every = [] if brief is not None else [
+        p.parent.name.removeprefix("single-") for p in sorted((root / "llm-dlc" / "loop-summaries").glob("single-*/watch.json"))]
 
     def record(run: str) -> dict:
         try:
@@ -2510,13 +2512,12 @@ def cmd_sessions(root: Path, *, session: str | None = None, brief: str | None = 
         except single_run.Problem:
             return {}
 
-    rows = session_record.since(session_record.worked(root, data, lines, record, every), since)
+    rows = session_record.since(session_record.worked(root, data, lines, record, every, brief), since)
     if brief is not None:
-        mine = session_record.of_brief(rows, brief)
-        if not mine and dead_letter.find(data, brief, removed=True) is None and not any(l.get("name") == brief for l in lines):
+        if not rows and dead_letter.find(data, brief, removed=True) is None and not any(l.get("name") == brief for l in lines):
             raise Problem(f"no brief {brief} on the queue or in its log (`brief_queue.py report` lists the briefs)")
         return {"brief": brief, **({"since": since} if since else {}),
-                "sessions": list(dict.fromkeys(r["session"] for r in mine if r["session"])), "worked": mine}
+                "sessions": list(dict.fromkeys(r["session"] for r in rows if r["session"])), "worked": rows}
     sessions = queue_state.legacy_sessions(data)
     last = {f"the last session of {client}": s for client, s in (sessions.get("lastSessions") or {}).items()}
     last.update({f"the last session of {kind} and {client}": s for kind, by in (sessions.get("lastSessionsByKind") or {}).items()

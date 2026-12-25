@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2026-12-25T19:31:23.824Z",
-  "duration_seconds": 214478,
+  "ended": "2026-12-25T19:33:15.399Z",
+  "duration_seconds": 214589,
   "stats": {
     "turns": 72,
-    "api_calls": 1305,
-    "tool_calls": 1784,
+    "api_calls": 1309,
+    "tool_calls": 1788,
     "tool_errors": 28,
     "compactions": 12,
     "peak_context_tokens": 567004,
     "usage": {
-      "input_tokens": 2746,
-      "output_tokens": 2029339,
-      "cache_read_input_tokens": 420503955,
-      "cache_creation_input_tokens": 7148505
+      "input_tokens": 2754,
+      "output_tokens": 2037904,
+      "cache_read_input_tokens": 421693990,
+      "cache_creation_input_tokens": 7164783
     }
   },
   "tools": {
-    "Bash": 1745,
+    "Bash": 1749,
     "TaskStop": 14,
     "ToolSearch": 10,
     "Skill": 4,
@@ -217,24 +217,24 @@
     {
       "index": 12,
       "started": "2026-12-25T18:39:51.795Z",
-      "ended": "2026-12-25T19:31:23.824Z",
+      "ended": "2026-12-25T19:33:15.399Z",
       "turns": 5,
-      "api_calls": 44,
+      "api_calls": 48,
       "usage": {
-        "input_tokens": 94,
-        "output_tokens": 69054,
-        "cache_read_input_tokens": 8668469,
-        "cache_creation_input_tokens": 269821
+        "input_tokens": 102,
+        "output_tokens": 77619,
+        "cache_read_input_tokens": 9858504,
+        "cache_creation_input_tokens": 286099
       },
-      "peak_context_tokens": 291372
+      "peak_context_tokens": 307650
     }
   ],
   "log": {
-    "sha256": "5ef6e3d1899c2d36879fc8e8ec37a1fdbfb75000ef3a4382e8b45d93a12388a2",
-    "bytes": 15246114,
-    "lines": 14048,
+    "sha256": "8703b18bc55a5cf178867d7aa5115e5912fac7ffdf8e611cea50f3231d7d1b51",
+    "bytes": 15291852,
+    "lines": 14089,
     "gzip_bytes": null,
-    "cutId": "71f5e9ec95471c929f292ed65f3825fb29727978b8f5464bb269ac1aabaaa152",
+    "cutId": "fb6f57b220c47cc5f18ac2225b7dfcbf1d00cc71ec538c6e91a2e8a0215179cc",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -1183,6 +1183,14 @@
       "summary": "Compare transfer times as the UTC times they are",
       "body": "The report on transfers counts how many requests held a slot at the same moment. It read their UTC times as local time. In a zone with summer time, two writes an hour apart counted as simultaneous in spring, and a real overlap was missed in autumn. It now compares the times as they are written. Two requests of which one ends in the very microsecond in which the other begins no longer count as simultaneous, which rounding could cause in every zone.\n\nVerified with made-up rows in UTC and by New York's rule, written out so that no time zone data is needed. The old and the new code agree on 3,000 random sets in UTC. The new test fails on the old code. The quick tests and replays pass in run 3535a3a6615d40498eacb2afbb191831. The slower tests that the selection left out haven't run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "5ef6e3d1899c2d36879fc8e8ec37a1fdbfb75000ef3a4382e8b45d93a12388a2"
+    },
+    {
+      "change_id": "ntovzwwykxwqwtkozrwlzskzvxxslxrm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Open only a brief's own runs for its report",
+      "body": "`brief_queue.py report NAME` opened the records of all runs and then kept those of one brief. The queue already says which runs belong to a brief, so the others are now left out before any record is opened. The reports with --session and --sessions are as before.\n\nVerified by comparing the full output of the old and the new code on a made-up queue with 409 runs: a run that two entries name, a restarted one, missing records, runs known only from the log, removed and set-aside briefs, an unknown name and --since. A report opens at most 3 records there instead of 409. The quick tests and replays pass for all commits of the round in run 496f35026f984f80a6954c77e9503eeb. The slower tests that the selection left out haven't been judged.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "8703b18bc55a5cf178867d7aa5115e5912fac7ffdf8e611cea50f3231d7d1b51"
     }
   ],
   "logs": {
@@ -2119,6 +2127,15 @@
       "lines": 14048,
       "gzip_bytes": null,
       "cutId": "71f5e9ec95471c929f292ed65f3825fb29727978b8f5464bb269ac1aabaaa152",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "8703b18bc55a5cf178867d7aa5115e5912fac7ffdf8e611cea50f3231d7d1b51": {
+      "url": null,
+      "bytes": 15291852,
+      "lines": 14089,
+      "gzip_bytes": null,
+      "cutId": "fb6f57b220c47cc5f18ac2225b7dfcbf1d00cc71ec538c6e91a2e8a0215179cc",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }

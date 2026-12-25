@@ -36,3 +36,37 @@ them as local time. It now compares them as they are written.
 This machine runs in UTC, so only the last row can change its own numbers. There a sum of decimal fractions ended a hair late. The old and the new code
 agree on 3,000 random sets of 12 requests in UTC. The zone is written out as a rule in [the test](../tools/test_transfers.py), so it needs no
 time zone data. Old rows without `held_ms` and an empty list give the same as before.
+
+## The report on one brief opens its own runs (14)
+
+`brief_queue.py report NAME` opened the records of all runs and then kept one brief's. The queue already says which runs belong to a brief,
+so [`session_record.worked`](../../factory/briefs/session_record.py) now filters before it opens any. The reports with `--session` and
+`--sessions` are as before.
+
+The old and the new code were compared on a made-up queue with 409 runs, 400 of them started by hand. The full output is the same for:
+
+- a run that two entries name, and one that an entry and the log give to different briefs
+- a restarted run, a removed brief and one that was set aside
+- a run without a record, and one known only from the log or from the sessions record
+- a brief that is only in the log, an unknown name, and each of these with two values of `--since`
+
+| | Before | After |
+| --- | --- | --- |
+| Run records opened | 409 | 0 to 3 |
+| Time without the start of Python | 13 to 26 ms | up to 1 ms |
+
+A damaged record of another brief's run can't disturb the report any more. How much a real report gains wasn't measured.
+
+## Checks and stopping point
+
+All data is made up and lies in temporary folders. No real run, queue or account was used. The new tests are in
+[the command tests](../../factory/test_commands.py), [the transfer tests](../tools/test_transfers.py) and
+[the session record tests](../tools/test_session_record.py). Those of the behaviour that changed fail on the old code.
+
+The implementation is "Show overdue stops and failed scratch copies in run show", "Repeat nothing but times in the stop line of run show",
+"Compare transfer times as the UTC times they are" and "Open only a brief's own runs for its report", with any review corrections after
+them. The quick tests that they reach pass (`python3 lib/tools/test_costs.py run --changed`), and so do the replays, lint and guide links.
+The slower tests that this selection leaves out haven't been judged.
+
+One of those is known to fail on the base already: `Parity.test_every_action_on_the_list_names_a_function_that_exists` in the command tests.
+`f4ab2b6279` listed a function in [`actions.md`](../../factory/actions.md) that is declared `pub(super) fn`, which the test doesn't recognize.
