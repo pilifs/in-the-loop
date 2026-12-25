@@ -66,6 +66,10 @@ asks before showing paths, exceptions, job records and participants. Check for m
 watchers. Press Enter separately for the reason. A held ancestor still blocks a later revision that removed the file.
 Wait for the person’s decision or consider the earlier candidate with a full checkpoint check.
 
+A review item such as `R12` is separate from a hold. Its [local inventory](loops/itl-redaction-implementation-brief-results.md)
+may omit older logs, published copies and missing evidence. Only a person in a private terminal can inspect by
+session with `python3 llm-dlc/tools/sync.py review inspect --session`. Add `--digest SHA` for one exact snapshot.
+
 What a job returned is on the line as soon as the job has finished, often before anyone has judged it. So a push asks the
 same question, and waits until somebody has answered for each claim that a job found false on the project's current code,
 or not as predicted. Do it as soon as you see the result.

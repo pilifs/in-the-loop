@@ -11,6 +11,10 @@ Start with `python3 factory redaction list`. If the comparison is absent or stal
 for counts. Leave the separate private terminal command to the person. A hold can stop the checkpoint
 before claim checks and scanning, so report those as unchecked.
 
+After blockers, look at `python3 factory redaction list --due` and `python3 factory redaction show R12`.
+Mention stale or incomplete coverage. Offer `python3 llm-dlc/tools/sync.py review refresh` to the user.
+Leave the first refresh and private inspection to them. A masked marker alone needs no approval.
+
 There are two things to go through, and they are not alike:
 
 - **Errors** (`ERROR`): something the redactor removes is still in a file, or a file is broken. These must be settled before a push.

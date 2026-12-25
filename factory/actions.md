@@ -50,6 +50,7 @@ An action changes something: a file, a store, a process or something outside thi
 | Hold a possible security problem | `llm-dlc/tools/held_results.py` `add` | private file | missing |
 | Clear or keep a held case | `llm-dlc/tools/held_results.py` `decide` | private file | missing |
 | Save the local hold comparison for the writer line | `llm-dlc/tools/hold_impact.py` `_read` | private counts | missing |
+| Refresh the local review inventory | `llm-dlc/tools/review_index.py` `replace` | private SQLite file | missing |
 | Ask for a review | `llm-dlc/tools/writer_reviews.py` `register` | ledger | copied |
 | Let review evidence wait, or block it | `llm-dlc/tools/writer_reviews.py` `intake` | ledger | in part |
 

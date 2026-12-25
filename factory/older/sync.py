@@ -124,6 +124,12 @@ Commands:
                                 values of review kinds that stand redacted in logs not uploaded yet
                                 (`redacted`: the id is the one in the marker)
   sync.py review show ID        where one finding occurs, masked
+  sync.py review refresh [--full]
+                                index current eligible targets locally. --full bypasses caches, same eligibility
+  sync.py review inspect R12 [R31 ...] [--contexts N]
+                                verify selected references and show masked examples in a private terminal
+  sync.py review inspect --session [--digest SHA]
+                                prompt privately for a session and list its indexed items and current holds
   sync.py review --checkpoint REV
                                 the values a checkpoint of REV is refused for that the remote does not
                                 already hold, masked, with path and blob, and the refusals no acceptance clears
@@ -2418,37 +2424,95 @@ def texts_to_check(redact: Redactor, everything: bool = False, transcripts: Loca
 
 
 def scan_targets(redact: Redactor, everything: bool, transcripts: LocalCache | None,
-                 checks: CheckCache | None = None):
+                 checks: CheckCache | None = None, *, inventory=None):
     """(session, session or None, SHA-256, content, length) for each text texts_to_check gives, as
     `check` scans it: the second session, for ScanCache.hits, is None for a file that is not a log;
     content is bytes, or for a stored log a function giving them, called only if needed.
     With `checks`, a stored log's .gz bytes verified before are not decompressed to name it."""
     def due(path: Path) -> bool:
-        return everything or not older_than_stamp(path)
+        if everything or not older_than_stamp(path):
+            return True
+        if inventory is not None:
+            inventory.skip("older")
+        return False
+
+    def source(label, row):
+        return row if inventory is None else (*row, label)
+
+    def damaged():
+        if inventory is None:
+            raise
+        inventory.skip("damaged")
 
     for p in session_transcripts():
-        sid = sid_of(p)
-        for key, path in transcripts_of(p):
-            if due(path):
+        try:
+            sid = sid_of(p)
+            inputs = transcripts_of(p)
+        except (OSError, ValueError, EOFError):
+            damaged()
+            continue
+        for key, path in inputs:
+            try:
+                if not due(path):
+                    continue
                 data = redacted_now(path, sid, key, redact, transcripts)[1] if transcripts is not None \
                     else redact(path.read_text(errors="replace"))
-                yield sid, sid, sha256(data), data, len(data)
-    for sid, m in all_manifests().items():
+                yield source("transcript" if key == sid else "subagent-" + sha256(key.encode()),
+                             (sid, sid, sha256(data), data, len(data)))
+            except (OSError, ValueError, EOFError):
+                damaged()
+    try:
+        manifests = all_manifests()
+    except (OSError, ValueError, EOFError):
+        if inventory is None:
+            raise
+        manifests = {}
+        for p in TRACES.glob("*/manifest.json"):
+            try:
+                manifests[p.parent.name] = load_manifest(p.parent.name)
+            except (OSError, ValueError, EOFError):
+                damaged()
+    for sid, m in manifests.items():
         for sha, info in m.get("logs", {}).items():
-            path = log_path(sid, sha)
-            if info.get("url") or (info.get("withdrawn") and info.get("withheldOccurrence")) or not path.exists() or not due(path):
-                continue
-            if published_as(m.get("logs"), sha)[1]:
-                continue  # sealed again and published under that name: this one never goes out
-            if checks is None:
-                data = load_log(sid, sha)
-                yield sid, sid, sha256(data), data, len(data)
-            elif (stored := checks.snapshot(path)) is not None:
-                actual, size, data, gz = stored
-                yield sid, sid, actual, data if data is not None else (lambda gz=gz: gz() if callable(gz) else decompress(gz)), size
-        for path in (summary_path(sid), manifest_path(sid), metrics_path(sid), notes_path(sid), *run_copies(sid)):
-            if path.exists():
-                yield sid, None, sha256(content := path.read_bytes()), content, len(content)
+            try:
+                path = log_path(sid, sha)
+                if info.get("url") or (info.get("withdrawn") and info.get("withheldOccurrence")) or not path.exists():
+                    if inventory is not None:
+                        inventory.omitted(sid, sha, info)
+                    continue
+                if not due(path):
+                    continue
+                if published_as(m.get("logs"), sha)[1]:
+                    if inventory is not None:
+                        inventory.skip("resealed")
+                    continue  # sealed again and published under that name: this one never goes out
+                if checks is None:
+                    data = load_log(sid, sha)
+                    yield source("log", (sid, sid, sha256(data), data, len(data)))
+                elif (stored := checks.snapshot(path)) is not None:
+                    actual, size, data, gz = stored
+                    if inventory is not None and sha != actual:
+                        raise ValueError("stored snapshot digest mismatch")
+                    yield source("log", (sid, sid, actual, data if data is not None else
+                                         (lambda gz=gz: gz() if callable(gz) else decompress(gz)), size))
+                elif inventory is not None:
+                    inventory.skip("missing")
+            except (OSError, ValueError, EOFError):
+                damaged()
+        for i, path in enumerate((summary_path(sid), manifest_path(sid), metrics_path(sid), notes_path(sid), *run_copies(sid))):
+            try:
+                if path.exists():
+                    label = ("summary", "manifest", "metrics", "notes")[i] if i < 4 else "run-" + sha256(path.name.encode())
+                    yield source(label, (sid, None, sha256(content := path.read_bytes()), content, len(content)))
+            except (OSError, ValueError, EOFError):
+                damaged()
+
+
+def review_names(redact):
+    """Resolve private names here. Return neither values nor masks to the inventory."""
+    for fid, row in load_findings_cache().items():
+        if redact.id_of(row["kind"], row["value"]) == fid:
+            yield row["kind"], fid
 
 
 def open_findings(redact: Redactor, everything: bool = False, values: bool = False,
@@ -2932,6 +2996,9 @@ def cmd_review(args: list[str]) -> int:
     at a terminal; an agent is sent back to ask. With `--checkpoint REV` the findings are those a checkpoint of REV
     is refused for (checkpoint.reviewable): only values new to the remote's develop and main, worked out again for
     an acceptance, never one of a kind that is never waived, and never a refusal of another sort."""
+    if args[:1] in (["refresh"], ["inspect"]):
+        from factory.older.sync_commands import inventory
+        return inventory.run(services(), args)
     from factory.older.sync_commands.review import run as command
     return command(services(), args)
 
@@ -4821,6 +4888,8 @@ def locked(cmd: str, args: list[str]) -> int:
     """Run a command under the lock that LOCKING gives it, and commit the decisions it wrote once that lock is free. With the
     writer on, a commit takes its locks itself, the writer's own first and this one after. A command that still held this
     one would wait for itself. If the commit were let through instead, it and a landing could wait for each other."""
+    if cmd == "review" and args[:1] == ["inspect"]:
+        return run(cmd, args)  # An interactive reader must not wait for input under the repository lock.
     if cmd == "commit":
         from factory.landing.writer_workspace import configured
         if configured(REPO):
@@ -4904,6 +4973,7 @@ def services() -> sync_interfaces.Services:
             workspace_roots=workspace_roots,
         ),
         state=sync_interfaces.LocalState(
+            finding_key_id=finding_key_id,
             remember_marked=remember_marked, tools_digest=tools_digest,
             Ambiguous=Ambiguous, Busy=Busy, CHECK_CACHE=CHECK_CACHE, CONFIRMATION=CONFIRMATION, CheckCache=CheckCache,
             EXTRA_REDACTIONS=EXTRA_REDACTIONS, HOOK_LOCK_WAIT=HOOK_LOCK_WAIT,
@@ -4919,6 +4989,7 @@ def services() -> sync_interfaces.Services:
             write_if_changed=write_if_changed,
         ),
         decisions=sync_interfaces.Decisions(
+            reviewed_name=reviewed_name, review_names=review_names,
             ALLOWABLE_KINDS=ALLOWABLE_KINDS, ALLOWLIST=ALLOWLIST, NEVER_REVIEWED=NEVER_REVIEWED, REVIEWED=REVIEWED,
             decision_digest=_decision_digest, resolve=_resolve, split_reason=_split_reason,
             value_problem=_value_problem, allowlist_problems=allowlist_problems, approve_delegated=approve_delegated,
@@ -4932,6 +5003,7 @@ def services() -> sync_interfaces.Services:
             unrecorded_decisions=unrecorded_decisions,
         ),
         traces=sync_interfaces.Traces(
+            publication_maps=publication_maps, notes_path=notes_path, run_copies=run_copies, scan_targets=scan_targets,
             delete_log=delete_log, regenerate_projections=regenerate_projections,
             CHANGES=CHANGES, DECISIONS=DECISIONS, LOGS_PUBLISHED=LOGS_PUBLISHED, LOOP_SUMMARIES=LOOP_SUMMARIES,
             PRICING=PRICING, RECORD_MESSAGE=RECORD_MESSAGE, SESSION_NOTES=SESSION_NOTES,

@@ -40,6 +40,12 @@ Use `--rev REV` for one Git revision without replacing those counts. In a protec
 or its exact authorized revision is available. Impact returns 1 for a hold in range and 3 for an unavailable
 comparison. [Check the range before a push](../llm-dlc/finding-confirmation.md#before-the-next-push).
 
+For a local inventory run `python3 llm-dlc/tools/sync.py review refresh` in the workspace of interest.
+The user runs the first refresh. `python3 factory redaction list --all --state masked` includes reviewed
+markers. Filter the inventory with `--kind`, `--state`, `--due` and `--limit`. Holds stay visible.
+`python3 factory redaction show R12` also accepts a unique marker ID. It reports the last observation,
+policy at refresh and known delivery separately. [Scope and recovery](../llm-dlc/loops/itl-redaction-implementation-brief-results.md).
+
 For evidence about who ran a commit command, use [`itl why REV --origins`](../engine/cli/README.md#find-the-command-that-made-a-commit).
 The writer asks the installed `itl events origin` once, before preparing the selected files. This can flush one batch of
 queued hook events through the caller's own tool start. If the command is unavailable, too old or takes more than two
