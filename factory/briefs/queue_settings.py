@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 import re
 
+from factory.base.places import SHARED_WORKSPACE
 from factory.clients import agent_client
 from factory.base.problem import Problem
 from factory.briefs import run_record
@@ -35,7 +36,7 @@ DEFAULTS = {
     # (feature-loop.sh, FEATURE_LOOP_AUTOCOMPACT), so 450k leaves a first cycle 150k before that happens in the
     # middle of its work: less than a cycle's work usually takes, which is why it is compacted at the handover.
     "handoverCompactAt": "450k",
-    "workspace": "foundation-domain-streams",
+    "workspace": SHARED_WORKSPACE,
     # yes: when this brief is done (landed, checkpointed, cleared), the queue holds itself (`hold`) before the next
     # one starts, for a person to look at what it did (the user, 2026-11-27, after an architecture refactor).
     "holdAfter": "no",

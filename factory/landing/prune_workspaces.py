@@ -15,7 +15,9 @@ says why.
 1. Nothing uses it: no process has its working directory, or a file open, inside it, and
    no unfinished loop owns it. A brief run as streams names its workspaces after itself
    (cleanup-native for llm-dlc/loops/cleanup.md), and its merge loop forgets them at the
-   end, so they are kept while that brief's status is neither done nor blocked.
+   end, so they are kept while that brief's status is neither done nor blocked. An entry of
+   the brief queue owns its workspaces until it is done, removed or archived. If the queue
+   or a run's record is damaged, any workspace may have an owner, and all of them are kept.
 2. Its commits are merged (listed workspaces): every commit of `::WS@` that isn't in
    `::INTO` is empty and has no description. INTO is the default workspace's `@-` unless
    --into names another revset; several commits (a merge's parents) mean the union of
@@ -45,7 +47,8 @@ says why.
 without a terminal, or in Claude Code's environment. It takes the workspaces by name, checks
 them all again, lists the safe ones and asks to type "delete". Then, re-checking rule 1 just
 before each, it runs `jj workspace forget` for a listed workspace, removes the directory
-and prunes git's record of a worktree that is gone. Session transcripts that Claude Code
+and prunes git's record of a worktree that is gone. No lock is held, so an owner that turns
+up between that last check and the removal isn't seen. Session transcripts that Claude Code
 filed under the directory (~/.claude/projects/...) are left alone and named in the report:
 sync.py publishes from there. Exit status: 0 when every workspace considered is safe (or
 was deleted), 1 when any is blocked or refused, 2 on a usage error.
@@ -68,6 +71,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from factory.base.person import at_terminal as person_at_terminal
+from factory.base.places import SHARED_WORKSPACE
 
 # Directory names whose contents a build makes again. One counts only where it is
 # gitignored too, so a tracked directory of the same name is checked file by file.
@@ -299,40 +303,134 @@ def unfinished_loop(root: Path, name: str) -> str | None:
     return None
 
 
-def active_queue_owners(root: Path) -> dict[str, str]:
-    """Workspaces currently owned by a live brief-queue entry, its early setup included.
-    An entry set aside in the dead-letter list still owns its workspace until it is archived: a release resumes it there."""
-    owners: dict[str, str] = {}
-    queue_file = root / "llm-dlc/loop-summaries/queue.json"
+PHASES = ("generate", "setup", "domain", "review", "final")   # of a queue entry's runs. A live entry is in one of them, or queued
+OUTCOMES = ("recovered", "superseded", "policy-held", "successor-planned")   # of an archived one
+
+
+@dataclass
+class Owners:
+    """The workspaces that the brief queue owns. While `unknown` gives a reason why its records can't tell, it may own any other too."""
+    known: dict[str, str] = field(default_factory=dict)
+    unknown: list[str] = field(default_factory=list)
+
+    def add(self, name, label: str, *, required: bool = False) -> None:
+        if isinstance(name, str) and name.strip():
+            self.known.setdefault(name, label)
+        elif required or name is not None:
+            self.unknown.append(f"{label} doesn't say which workspace it uses")
+
+    def problems(self, name: str) -> list[str]:
+        if name in self.known:
+            return [f"owned by {self.known[name]}"]
+        if not self.unknown:
+            return []
+        more = f"; and {len(self.unknown) - 3} more" if len(self.unknown) > 3 else ""
+        return ["its owner can't be established: " + "; ".join(self.unknown[:3]) + more]
+
+
+def json_object(path: Path) -> tuple[dict | None, str | None]:
+    """A record, and why it can't be read. Both are None where there is no such file."""
     try:
-        data = json.loads(queue_file.read_text())
-    except (OSError, ValueError):
-        return owners
-    if not isinstance(data, dict):
-        return owners
-    for entry in [*(data.get("entries") or []), *(data.get("deadLetter") or [])]:
-        if not isinstance(entry, dict) or entry.get("state") in ("done", "removed"):
+        data = json.loads(path.read_bytes())
+    except FileNotFoundError:   # a folder that was moved to a drive which isn't there now is no missing file
+        broken = any(part.is_symlink() and not part.exists() for part in (path, *path.parents))
+        return None, "a link that leads nowhere" if broken else None
+    except OSError as e:
+        return None, e.strerror or type(e).__name__
+    except (ValueError, RecursionError):
+        return None, "no valid JSON"
+    return (data, None) if isinstance(data, dict) else (None, "no JSON object")
+
+
+def entry_owners(owners: Owners, folder: Path, entry: dict, data: dict) -> None:
+    """Add the workspaces of one live entry: the one its settings lead to, that of its early setup, and those of its runs."""
+    aside = "set-aside" if entry.get("deadLetter") else "active"
+    name = str(entry.get("name") or "?")[:60]
+    label = f"{aside} queue entry {name} ({str(entry.get('state') or 'unknown')[:20]})"
+    if not isinstance(entry.get("name") or None, str) or entry.get("state") not in ("queued", *PHASES):
+        owners.unknown.append(f"{label} has no name or no known state")
+
+    def part(key, default):
+        if isinstance(value := entry.get(key, default), dict):
+            return value
+        owners.unknown.append(f"the {key} of {label} can't be read")
+        return {}
+
+    settings, runs = part("settings", {}), part("runs", None if data.get("version") else {})
+    # As `resolved` in factory/briefs/queue_settings.py: the entry's own, then what its admission pinned or else the queue's, then the built-in.
+    by, admitted = entry.get("settingsBy"), entry.get("durableBrief")
+    pinned = admitted.get("pinnedSettings") if isinstance(admitted, dict) else None
+    for key, value, kind in (("settingsBy", by, str), ("durableBrief", admitted, dict), ("pinnedSettings", pinned, dict)):
+        if value is not None and not isinstance(value, kind):
+            owners.unknown.append(f"the {key} of {label} can't be read")
+    usual = pinned if by == "durable" and isinstance(pinned, dict) else data.get("defaults")
+    for given in (settings, usual if isinstance(usual, dict) else {}, {"workspace": SHARED_WORKSPACE}):
+        if given.get("workspace") not in (None, ""):
+            owners.add(given["workspace"], label)
+            break
+    if "preparation" in entry:
+        early = part("preparation", None)
+        owners.add(early.get("workspace"), f"active early setup {name}", required=True)
+        if "generation" in early and early.get("workspace") != f"early-setup-{early['generation']}":
+            owners.unknown.append(f"active early setup {name} names another one's workspace")
+    for phase, run in runs.items():
+        watch, why = json_object(folder / f"single-{run}" / "watch.json")
+        record = f"the run record of {label}"
+        if watch is None:   # a run is entered here only once it has a record
+            owners.unknown.append(f"{record} is damaged ({why})" if why else f"{record} is missing")
             continue
-        aside = entry.get("deadLetter") if isinstance(entry.get("deadLetter"), dict) else None
-        if aside and aside.get("archive"):
+        started = {} if watch.get("queue") is None else watch["queue"]   # older records don't say what they were started for
+        if ("workspace" not in watch or phase not in PHASES or not isinstance(started, dict) or watch.get("name", run) != run
+                or (started.get("entry", entry.get("name")), started.get("phase", phase)) != (entry.get("name"), phase)
+                or watch.get("memberGeneration") not in (None, entry.get("generation") or 0)):
+            owners.unknown.append(f"{record} is incomplete or belongs to another run")
+        owners.add(watch.get("workspace"), label)   # a run in the default workspace has None there
+
+
+def queue_owners(root: Path) -> Owners:
+    """Workspaces currently owned by a live brief-queue entry, its early setup included.
+    An entry set aside in the dead-letter list still owns its workspace until it is archived: a release resumes it there.
+    No queue means no owner. A queue, an entry or a run's record that is there but can't be read may hide one. The shapes
+    are those of the queue's own reader (factory/briefs/queue_state.py), which refuses the whole queue instead."""
+    owners = Owners()
+    folder = root / "llm-dlc/loop-summaries"
+    data, why = json_object(folder / "queue.json")
+    if why:
+        owners.unknown.append(f"the brief queue can't be read ({why})")
+    if data is None:
+        return owners
+    version = data.get("version", 0)
+    if type(version) is not int or version not in (0, 1):
+        owners.unknown.append("the brief queue has an unknown version")
+    if not isinstance(data.get("defaults", None if version else {}), dict):   # the first version could leave these out
+        owners.unknown.append("the brief queue's defaults can't be read")
+    for place, entries in (("entries", data.get("entries", None if version else [])), ("deadLetter", data.get("deadLetter", []))):
+        if not isinstance(entries, list):
+            owners.unknown.append(f"the brief queue's {place} can't be read")
             continue
-        label = (f"{'set-aside' if aside else 'active'} queue entry {entry.get('name') or '?'} "
-                 f"({entry.get('state') or 'unknown'})")
-        if ws_name := (entry.get("settings") or {}).get("workspace"):
-            owners.setdefault(str(ws_name), label)
-        if isinstance(entry.get("preparation"), dict) and entry["preparation"].get("workspace"):
-            owners.setdefault(str(entry["preparation"]["workspace"]), f"active early setup {entry.get('name') or '?'}")
-        for run_name in (entry.get("runs") or {}).values():
-            if not isinstance(run_name, str):
+        for entry in entries:
+            if not isinstance(entry, dict):
+                owners.unknown.append(f"one of the brief queue's {place} can't be read")
                 continue
-            watch = root / "llm-dlc/loop-summaries" / f"single-{run_name}" / "watch.json"
-            try:
-                ws_name = json.loads(watch.read_text()).get("workspace")
-            except (OSError, ValueError, AttributeError):
-                ws_name = None
-            if ws_name:
-                owners.setdefault(str(ws_name), label)
+            if entry.get("state") in ("done", "removed"):
+                continue
+            aside = entry.get("deadLetter")
+            archive = aside.get("archive") if isinstance(aside, dict) else None
+            if (place == "deadLetter" and isinstance(archive, dict) and archive.get("outcome") in OUTCOMES
+                    and isinstance(archive.get("reason"), str) and archive["reason"].strip()):
+                continue
+            if bool(aside) != (place == "deadLetter") or archive or not isinstance(aside, (dict, type(None))):
+                owners.unknown.append(f"one of the brief queue's {place} is set aside or archived in a way that can't be read")
+            entry_owners(owners, folder, entry, data)
     return owners
+
+
+def claims(root: Path, ws: Workspace, owners: Owners | None = None) -> list[str]:
+    """Who needs this workspace, or may need it. Without `owners` the queue is read now, after everything else."""
+    here = users(ws.path)
+    found = [f"its loop is unfinished: {loop}"] if (loop := unfinished_loop(root, ws.name)) else []
+    found += (queue_owners(root) if owners is None else owners).problems(ws.name)
+    return found + (["in use by " + "; ".join(here)] if here else [])
 
 
 def workspace_age_days(path: Path, now: float | None = None) -> float:
@@ -368,7 +466,7 @@ def sessions_dir(path: Path) -> Path | None:
     return d if d.is_dir() else None
 
 
-def check(repo: Repo, ws: Workspace, archive: Path | None, queue_owners: dict[str, str] | None = None) -> None:
+def check(repo: Repo, ws: Workspace, archive: Path | None, owners: Owners) -> None:
     ws.sessions = sessions_dir(ws.path)
     if not ws.path.is_dir():
         ws.problems.append(f"{ws.path} is not a directory")
@@ -377,13 +475,7 @@ def check(repo: Repo, ws: Workspace, archive: Path | None, queue_owners: dict[st
     ws.age_days = workspace_age_days(ws.path)
     if (ws.path / ".git").is_dir():
         ws.problems.append("it holds a .git directory, a git repository of its own: look at it by hand")
-    if loop := unfinished_loop(repo.root, ws.name):
-        ws.problems.append(f"its loop is unfinished: {loop}")
-    owners = active_queue_owners(repo.root) if queue_owners is None else queue_owners
-    if owner := owners.get(ws.name):
-        ws.problems.append(f"owned by {owner}")
-    if here := users(ws.path):
-        ws.problems.append("in use by " + "; ".join(here))
+    ws.problems += claims(repo.root, ws, owners)
     if ws.listed:
         unmerged = jj(repo.root, "log", "-r", f'(::{ws.name}@ ~ ::({repo.into})) ~ (empty() & description(exact:""))', "--no-graph",
                       "-T", 'change_id.short(8) ++ " " ++ if(empty, "(empty) ", "") ++ description.first_line() ++ "\\n"').strip()
@@ -555,11 +647,11 @@ def main(argv: list[str]) -> int:
             print("--archive must be outside the workspaces it may delete", file=sys.stderr)
             return 2
 
-    owners = active_queue_owners(root)
+    owners = queue_owners(root)
     if not args.json:
         print(f"merged means reachable from {args.into} ({', '.join(c[:12] for c in repo.intos)})")
     for ws in spaces:
-        check(repo, ws, args.archive, queue_owners=owners)
+        check(repo, ws, args.archive, owners)
         if not args.json:
             report(ws)
     safe = [ws for ws in spaces if not ws.problems]
@@ -594,19 +686,23 @@ def main(argv: list[str]) -> int:
         return 1
     failed = len(blocked)
     for ws in safe:
-        if again := users(ws.path):
-            print(f"{ws.name}: not deleted, in use now by {'; '.join(again)}")
-            failed += 1
-            continue
-        try:
-            import recording_archive
-            recording_archive.preserve(root, ws.path)
-        except Exception as exc:
-            print(f"{ws.name}: not deleted, ITL snapshot could not be verified ({type(exc).__name__})")
-            failed += 1
-            continue
-        if ws.listed:
+        now, forgotten = claims(root, ws), False
+        if not now:
+            try:
+                import recording_archive
+                recording_archive.preserve(root, ws.path)
+            except Exception as exc:
+                print(f"{ws.name}: not deleted, ITL snapshot could not be verified ({type(exc).__name__})")
+                failed += 1
+                continue
+            now = claims(root, ws)   # the snapshot can take a while
+        if not now and ws.listed:
             jj(root, "workspace", "forget", ws.name)
+            now, forgotten = claims(root, ws), True
+        if now:
+            print(f"{ws.name}: {f'forgotten by jj, but {ws.path} was ' if forgotten else ''}not deleted, {'; '.join(now)}")
+            failed += 1
+            continue
         shutil.rmtree(ws.path)
         # A workspace jj made as a git worktree leaves git's record of it; prune drops records of missing worktrees only.
         run(["git", "--git-dir", str(repo.git_dir), "worktree", "prune"])

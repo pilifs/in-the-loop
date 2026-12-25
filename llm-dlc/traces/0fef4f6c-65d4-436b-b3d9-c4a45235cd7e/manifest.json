@@ -939,6 +939,54 @@
       "log_sha256": "087a21d3f73ab52b1144cf95b73093d910b8940bc2643b78cd4a2183bf9faa8c"
     },
     {
+      "change_id": "rkrrmrlwnmolonqmlokpzowqxvmqxlnz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep a workspace whose owner can't be established",
+      "body": "prune_workspaces.py offered a workspace for deletion whenever the brief queue named no owner for it. A queue that is damaged, unreadable or behind a broken link named none either, and neither did a live entry whose run record is damaged or missing. These cases now have an answer of their own: the owner can't be established. Such a record doesn't say which workspace it was about, so every workspace is kept, out of the byte counts, the safe count and both printed commands. Owners that can still be read are named. Shapes that used to crash the audit give the same answer.\n\nAfter the person's confirmation only running processes were checked again. Now the unfinished loop and the queue are read again too, before a workspace's recording is saved and right before the workspace is forgotten and removed. No lock is held, and the help says what that leaves open.\n\nVerified with quick tests on made-up workspaces, where everything that forgets or deletes is replaced and counted. They fail on the old code. On today's queue both versions find the same owners. The slower tests with real jj repositories haven't been judged on this commit.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "7d158c1740213b83ace149d85ef35fe0b0a3b6ccdbb5571cb076cfca265c3eba"
+    },
+    {
+      "change_id": "qnvummpourowlsmukpqvnxkkvqkzvuoq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Know every workspace the brief queue will use, and check it once more",
+      "body": "A brief that waits and names no workspace runs in the one that its admission pinned, the queue's defaults or the built-in setting gives. The audit took that one for unowned. It now follows the same order as the queue's settings, and a test compares the two. The built-in name moved to factory/base, because the landing area may not import the queue's code.\n\nEntries without a name or a known state, broken archive records, and run records that lack a workspace field or belong to another run no longer pass for sound ones. Ownership is read again after jj has forgotten a workspace, before its folder is removed. If it has an owner by then, the folder stays and the message says so. la-r found these cases in review.\n\nVerified with quick tests on made-up workspaces, the quick tests and replays that the series reaches, lint and the guide links. On today's queue the owners are the same as before. The slower tests haven't been judged on this commit.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "10ff82330e79726dc32c868a60ca68e3913af319e1c9f09bc2d74455c4a9c358"
+    },
+    {
+      "change_id": "vunmwwrtwoxosovstruokrtlltwzmtls",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the checks of the workspace owner fix",
+      "body": "The results page now names the two commits, the quick test run and the number of slower tests that weren't run. It also says that one comparison, of the owners in this machine's queue, read real records.\n\nOnly the page changed. The guide links were checked.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "f0e70deaa8178873f0c25259715e962c78ddc6c00986501998c1365ba094ca94"
+    },
+    {
+      "change_id": "pkyvwyrqzzusswrmlvznvpwmmtutrumr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Trust a run or archive record only if it fits its queue entry",
+      "body": "A run record with the right name could still belong to another phase or an earlier generation of the entry, and then hide the workspace that the entry really uses. An archive record without a known outcome and a reason retired an owner that the queue still counts. An early setup could name the workspace of another one. In all these cases the owner is now unknown, and every workspace is kept. The fields are those that the queue's own code compares. la-r found these cases in review.\n\nA test keeps the known states and outcomes equal to the queue's schema. Verified with quick tests on made-up records, the quick tests and replays that the series reaches, lint and the guide links. The slower tests haven't been judged on this commit.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "74cb98edc7540dff7eea3b3f0f2f25f79ab468b240bdc1331f31997823a900d7"
+    },
+    {
+      "change_id": "psurymkrrrwpvultxrxwtmlqqqwzlsuu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Treat unreadable pinned settings as an unknown owner",
+      "body": "An admitted brief can get its workspace from pinned settings. If those, the brief's record or the note of where its settings come from have the wrong type, the audit fell back to the queue's defaults and could offer the workspace that the brief really uses. The owner is now unknown. The same goes for a run entered under a name that is no phase. la-r found these cases in review.\n\nVerified with quick tests on made-up records, the quick tests and replays that the series reaches, lint and the guide links. The slower tests haven't been judged on this commit.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "1e1eb235f7ecfed57acc5eb38712691642f6b549e6fdaa3401f52bdb72e79541"
+    },
+    {
+      "change_id": "nrryxmpptqtxnnutputtllnvopumsnwv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Accept a run only under a phase that runs",
+      "body": "A queue entry can be in the state queued, but no run is entered under that name. The audit accepted one, so a damaged entry could still hide its workspace. The run phases now have a list of their own, and the test compares it with the queue's schema. la-r found this in review.\n\nVerified with quick tests on made-up records, the quick tests and replays that the series reaches, lint and the guide links. The slower tests haven't been judged on this commit.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "904b98085e165b7db575284f6a76b254c961436a13db02924b38782754d85497"
+    },
+    {
       "change_id": "lutlxxzsztwmxlzskvylkmyososqmnmp",
       "commit_id": null,
       "immutable": false,
@@ -980,6 +1028,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "8ac4f75a0c26171620af0b377c176cd30ce0285fc04a48214bd733126cf11104",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "087a21d3f73ab52b1144cf95b73093d910b8940bc2643b78cd4a2183bf9faa8c": {
+      "bytes": 13511268,
+      "lines": 12597,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "13c9eb550c95d701a2d7a29036c66ccea49ee0b1a635bb7c7c576ef36ac6a7fb",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     },
@@ -1037,6 +1094,15 @@
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     },
+    "10ff82330e79726dc32c868a60ca68e3913af319e1c9f09bc2d74455c4a9c358": {
+      "bytes": 13955598,
+      "lines": 12947,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "ff67672a10dee29f0b4169800faec03263b8660dec8e7dad48e3d689a4e5be34",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
     "13063e994fdd239b45ed31a6a390cef78b7d0ac7d4c220b912844833beb6fcf7": {
       "bytes": 7907615,
       "lines": 6737,
@@ -1055,6 +1121,15 @@
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     },
+    "1a3f7e67966b3f733cdba3a2277547a660cbde5245d92b3117255229d18dad1b": {
+      "bytes": 13454796,
+      "lines": 12533,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "5960024718c97113b47de927a9b69a3b1c02bdc4e3426dbee2e7af0da67ddc8f",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
     "1ab6adde2b88060de818359780570ab54afb12d5193e555f7850c38e59a0c1a4": {
       "bytes": 10754723,
       "lines": 9139,
@@ -1070,6 +1145,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "3df6cfa1adaa203522b59c0c11e8c0c7ac1b7c32d48e1c131a9cc63a5be3deb5",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "1e1eb235f7ecfed57acc5eb38712691642f6b549e6fdaa3401f52bdb72e79541": {
+      "bytes": 14061244,
+      "lines": 13070,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "c407637e06fefd654c0f58462f605b12d65b7362d4de4a4ab4687dce5d164c42",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     },
@@ -1160,6 +1244,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "1db5758184b2f4c1c068a54e521fda2e3528bbea855182a180acaa7cfeb262a6",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "44ad822b1273e8d7005898f1e2097e491c030e7fdf6913b0cdb2a94e5a80f689": {
+      "bytes": 13408128,
+      "lines": 12481,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "95d43fed66adcb31655a72bac17ce55b542952a598c428cecaa0ee0adc8c1788",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     },
@@ -1298,6 +1391,15 @@
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     },
+    "74cb98edc7540dff7eea3b3f0f2f25f79ab468b240bdc1331f31997823a900d7": {
+      "bytes": 14034402,
+      "lines": 13035,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "13b99bd2740043a6211131e1231beb7c37427af71b47926d074e5e5dc90fc59b",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
     "773d31b825b06b33e3f19b141f2d9725d94c157c370b45fde968a0d0a785aa6a": {
       "bytes": 4104401,
       "lines": 3398,
@@ -1331,6 +1433,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "d4097d78221ade5664a472cb62a14473a1fb6a2ba62e19a4d22eeb866d846efb",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "7d158c1740213b83ace149d85ef35fe0b0a3b6ccdbb5571cb076cfca265c3eba": {
+      "bytes": 13844460,
+      "lines": 12858,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "8b25c6a2147d48778718d645d3b5e32877f5ee90c31719b20a66e18267a7076b",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     },
@@ -1385,6 +1496,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "99701a94f33c0bc61ca28234da66e06624e09d61b760dbcffbd7126f27caa62c",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "904b98085e165b7db575284f6a76b254c961436a13db02924b38782754d85497": {
+      "bytes": 14086780,
+      "lines": 13104,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "acf942455eeeb2309973511c6856d134d25bbae1189b81f082b4163d50e8ac34",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     },
@@ -1514,6 +1634,15 @@
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     },
+    "bb95e4ce2efd58a99c79c5e3d3ce02bdeb96bdbedaf37daf6847367450aa4699": {
+      "bytes": 14110647,
+      "lines": 13138,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "c3162ba2f872ea4ac32262cbffe368c1e73a3260dfb45d3120a07e821cbb8ebd",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
     "c3573210cdebbde6ab884ecbd877ccb341dd1cf4cefca481b67cbc746cb9a33c": {
       "bytes": 6253678,
       "lines": 5566,
@@ -1577,6 +1706,15 @@
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     },
+    "dee0dc5e3b7b6952b9e22b9386003695527c0b1ba9019e3333b86be97f553a3b": {
+      "bytes": 14207095,
+      "lines": 13235,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "c3d948ac2f81db573a3b5facd3dec75e44169ceae8096817d0f59685b44e4c61",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
     "e0888168566504faaa9368cb24491bfb4a23dce38f7effeb9a2d7d6098654307": {
       "bytes": 12119257,
       "lines": 11249,
@@ -1619,6 +1757,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "76c365d65c90359cd060ce0a25e7ff520689ea6b9c8207f90a8e232c15a217db",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "f0e70deaa8178873f0c25259715e962c78ddc6c00986501998c1365ba094ca94": {
+      "bytes": 13975107,
+      "lines": 12975,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "0cb6692395ec4d46040bfd24623438213ffbb70bf909dd6ae3ae1a40399bf783",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     },
@@ -1682,51 +1829,6 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "aa23cbda4df11c303374ab9d877bfef131bcb46d654c1d6308c175074e8ac50c",
-      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
-      "generation": 1
-    },
-    "44ad822b1273e8d7005898f1e2097e491c030e7fdf6913b0cdb2a94e5a80f689": {
-      "url": null,
-      "bytes": 13408128,
-      "lines": 12481,
-      "gzip_bytes": null,
-      "cutId": "95d43fed66adcb31655a72bac17ce55b542952a598c428cecaa0ee0adc8c1788",
-      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
-      "generation": 1
-    },
-    "1a3f7e67966b3f733cdba3a2277547a660cbde5245d92b3117255229d18dad1b": {
-      "url": null,
-      "bytes": 13454796,
-      "lines": 12533,
-      "gzip_bytes": null,
-      "cutId": "5960024718c97113b47de927a9b69a3b1c02bdc4e3426dbee2e7af0da67ddc8f",
-      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
-      "generation": 1
-    },
-    "087a21d3f73ab52b1144cf95b73093d910b8940bc2643b78cd4a2183bf9faa8c": {
-      "url": null,
-      "bytes": 13511268,
-      "lines": 12597,
-      "gzip_bytes": null,
-      "cutId": "13c9eb550c95d701a2d7a29036c66ccea49ee0b1a635bb7c7c576ef36ac6a7fb",
-      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
-      "generation": 1
-    },
-    "bb95e4ce2efd58a99c79c5e3d3ce02bdeb96bdbedaf37daf6847367450aa4699": {
-      "url": null,
-      "bytes": 14110647,
-      "lines": 13138,
-      "gzip_bytes": null,
-      "cutId": "c3162ba2f872ea4ac32262cbffe368c1e73a3260dfb45d3120a07e821cbb8ebd",
-      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
-      "generation": 1
-    },
-    "dee0dc5e3b7b6952b9e22b9386003695527c0b1ba9019e3333b86be97f553a3b": {
-      "url": null,
-      "bytes": 14207095,
-      "lines": 13235,
-      "gzip_bytes": null,
-      "cutId": "c3d948ac2f81db573a3b5facd3dec75e44169ceae8096817d0f59685b44e4c61",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }

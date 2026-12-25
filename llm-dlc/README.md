@@ -148,7 +148,8 @@ llm-dlc/
   tools/loop-common.sh              what that loop sources: log lines, and the live display of a turn with its
                                     compaction watch
   tools/prune_workspaces.py         lists jj workspaces no longer used and whether deleting each loses nothing (commits merged, every
-                                    file, gitignored ones included, in history or the default workspace), and prints the --delete
+                                    file, gitignored ones included, in history or the default workspace, no owner; damaged queue
+                                    records mean the owner is unknown, which keeps it), and prints the --delete
                                     command for a person to run in their own terminal; test_prune_workspaces.py tests it
   infra/
     cdn/                            the Cloudflare Worker that serves the logs
