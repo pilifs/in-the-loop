@@ -1061,6 +1061,30 @@
       "log_sha256": "ed61fb4f8c53959726debe2d781d83f660a1e31eab910d56f805d6af639c0a1c"
     },
     {
+      "change_id": "wzlxmwusvxlqzwnprwrqmnoqknpnwtqn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Replay the first pin and show what caught VF-150",
+      "body": "The pin job knew unshallowed but the lock reader refused it. A retry changed the evidence to held. Replay the first entry and two controls through lock_problems, refusing a reader cached from another checkout. The named check distinguishes the exact failure from missing validation and other errors. VF-150 stays open for the next natural setup. Quick run 9a8e73222d85427a9ad4700b0b16af86 passed 1723 tests and 193 cases. The saved case reproduced the failure on aca4df77ca7b and with only its schema restored, then matched da185afa0a32 and the current reader. No slow tests ran.",
+      "log_sha256": "375feb92b71c673ffec28b9231f3d37b9b073c903f3062938e4285c9be7b7b30"
+    },
+    {
+      "change_id": "ykuxqvwtvqrnoqpzoskxqnnxtxntqtut",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check every first mirror entry against the input lock reader",
+      "body": "Script the eight combinations of mirror presence, shallow history and a missing commit through _obtain. Pass each entry to lock_problems before a retry and check an invalid sibling at entries/0/how. Keep the local Git test and point to both from the VF-150 record. With only the producer changed to report a new word for fetched, the reader rejected exactly the missing-commit case. Quick run c5b93e3a319541b8aac041d77ca67e4c passed 83 tests and all 193 saved cases. No slow tests ran.",
+      "log_sha256": "11d32cb10da8c2e21d0a9ab99e1feb7b330eeffab94b3ba2c68f04d9d24b3c7e"
+    },
+    {
+      "change_id": "qunxsssvyrwlnkmknmlowsktxnntuymx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record how the VF-150 guards detect the original and new faults",
+      "body": "Record the historical reader and schema identities, the bounded schema rollback and the scripted producer fault. The real shallow mirror check and natural setup observation remain separate. The series from d9a104f2d4e4 passed 1716 quick tests across 185 targets and 193 saved cases in run 24f91b1b66c145ee884ef6776ca7d6af. Replay review showed only the intended made-up case. The register, retired names and guide links passed. No slow tests ran.",
+      "log_sha256": "5dca29e0b6b1c6d61799a4e2fc9eda1ee595c52d13967e89b79cde1b57356973"
+    },
+    {
       "change_id": "tttqmykpmqwuroznmpsypzwnmqysmrqu",
       "commit_id": null,
       "immutable": false,
@@ -1173,6 +1197,15 @@
       "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
       "generation": 1
     },
+    "11d32cb10da8c2e21d0a9ab99e1feb7b330eeffab94b3ba2c68f04d9d24b3c7e": {
+      "bytes": 45986384,
+      "lines": 38550,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "533e5bbbbf4c419b66b7bd60f16e9b033f2c88d0457e2a71365bc92c023deb5b",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
     "13fc3ea8724cb6a630a8edf9f9aa8e1a36949586931dacadc1ff0dfdcc32333a": {
       "bytes": 19096538,
       "lines": 13339,
@@ -1269,6 +1302,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "72e0a2c81f58bb0cda878f7a498db1cfa51ba6be86c208ce9c3a6f573cae566f",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
+    "375feb92b71c673ffec28b9231f3d37b9b073c903f3062938e4285c9be7b7b30": {
+      "bytes": 45853863,
+      "lines": 38393,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "0b4e0a305f8ae80894fab8cecf7975f26e019c354173ead3a701778c11e8a5d7",
       "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
       "generation": 1
     },
@@ -1404,6 +1446,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "3674fb2b2d01edcac47879bd809a389909d4d117164ffa6f6f80c6203846feed",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
+    "5dca29e0b6b1c6d61799a4e2fc9eda1ee595c52d13967e89b79cde1b57356973": {
+      "bytes": 46066154,
+      "lines": 38681,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "90a45414010f8cb9568c8d94b8f1f3b3d5bd4cd11ec5cd545bcb30d232e7d4b9",
       "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
       "generation": 1
     },
@@ -1575,6 +1626,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "fba7efd25abe9ca2816ee1345d9001f5f77446f411a9170efd338bdbecbe09f0",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
+    "99994ee846e8a5033d3e37714f5016d7aeaa64158145ba108bccf229b592cc85": {
+      "bytes": 46147630,
+      "lines": 38810,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "a9619918d22716da1499623c117e408d00ba930dbce65a8e9814b4f411992e30",
       "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
       "generation": 1
     },
@@ -1782,15 +1842,6 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "d0e54c5af530f0fdc0e05aeaa0dd75a2bfe797d085a180489954e60b82c52058",
-      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
-      "generation": 1
-    },
-    "99994ee846e8a5033d3e37714f5016d7aeaa64158145ba108bccf229b592cc85": {
-      "url": null,
-      "bytes": 46147630,
-      "lines": 38810,
-      "gzip_bytes": null,
-      "cutId": "a9619918d22716da1499623c117e408d00ba930dbce65a8e9814b4f411992e30",
       "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
       "generation": 1
     }

@@ -975,6 +975,10 @@ line). The job's step (`setup.py pin REQUEST --run`, and `released --run`) is a 
 runner names no job, it does nothing, so a session cannot do the pin's work inline by it. What the machine may
 fetch from is read from the runner's settings, never from a variable of the step's environment.
 
+When adding a pin value, pass the first emitted entry to `lock_problems` and check that an invalid sibling
+is rejected too. Retrying can turn `unshallowed` into `held` and hide a broken reader.
+`python3 factory test escapes VF-150` shows the [saved example](../replays/setups/made-up-vf-150.json) and exact tests.
+
 **Pinning again.** The step names the digest of what the request asks to have pinned (its sources, keys and
 tools, and each case's revisions and released candidates). A request that changes in one of them is other work:
 `setup.py pin` then writes another job, which supersedes the first, and until that job has run, `lock`, `tasks`

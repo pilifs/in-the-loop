@@ -3,10 +3,22 @@ import json
 import time
 from pathlib import Path
 
-from ..areas import Said, tool
+from ..areas import Said, load, tool
 from ..run import CHANGE, NO, START, WRONG, Answer, Refused, command
 
 RUNNER = "lib/tools/test_costs.py"
+
+
+@command("test escapes")
+def escapes(finding: "VF"):
+    """Show the defect, its exact tests and what still needs a real setup.
+
+    Give VF-150 to replay the first pin and both controls. Historical results are recorded.
+    The current replay needs jsonschema. A missing check or a difference returns 1 here."""
+    if finding != "VF-150":
+        raise Refused(f"no escape record for {finding}. Give VF-150", WRONG)
+    lines, data = load("escapes").show_pin()
+    return Answer(lines, data, code=0 if data["status"] == "matched" else NO)
 
 
 def account(text: str) -> dict:

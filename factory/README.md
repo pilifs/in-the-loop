@@ -131,6 +131,11 @@ and tier decisions afresh. To rebuild the register from scratch, run `python3 li
 Check the diff after tagging. `python3 factory change check` runs the independent register lint for changed tests
 and for Rust sources that can contain tests.
 
+`python3 factory test escapes VF-150` shows the defect found after the worker's final handoff, its exact tests,
+the original and fixed outcomes and the remaining field check. It asks the current lock reader about the
+[saved pin](../replays/setups/made-up-vf-150.json) and both controls. Only a match returns zero here.
+Missing `jsonschema` leaves this check unverified. Ordinary [replay](../lib/README.md#replays) differences still warn.
+
 `python3 factory job wait ID ...` waits for admitted receipts for the exact jobs named.
 `python3 factory job wait --batch NAME` waits for the batch to settle. Exit 0 can include blocked, invalid or
 superseded rows and local results still awaiting collection. Check each job's status before using its outputs.

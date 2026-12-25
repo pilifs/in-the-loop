@@ -261,6 +261,53 @@ class TheRequestAndTheRecord(unittest.TestCase):
         released = {"id": "released:S16:g:a:1", "kind": "released-input", "case": "S16", "coordinates": "g:a:1"}
         self.assertTrue(any("'evidence' is a required property" in line for line in setup.lock_problems(lock(entries=[released]))))
 
+    def test_first_mirror_entries_pass_the_lock_reader(self):
+        # VF-150. Script what Git finds, independently of the words the reader allows.
+        try:
+            import jsonschema  # noqa: F401
+        except ImportError:
+            self.skipTest("VF-150 unverified without jsonschema")
+
+        for initial, expected in [
+            ("", "held"), ("missing", "fetched"),
+            ("shallow", "unshallowed"), ("shallow missing", "unshallowed"),
+            ("absent", "cloned"), ("absent missing", "cloned"),
+            ("absent shallow", "cloned"), ("absent shallow missing", "cloned"),
+        ]:
+            with self.subTest(initial), tempfile.TemporaryDirectory() as folder:
+                mirror = Path(folder) / "made-up.git"
+                source = {"name": "made-up", "mirror": str(mirror), "url": (Path(folder) / "source").as_uri()}
+                needs = set(initial.split())
+
+                def create(path):
+                    path.mkdir()
+                    (path / "HEAD").touch()
+
+                def git(args, **_):
+                    if "cat-file" in args:
+                        return subprocess.CompletedProcess(args, int("missing" in needs))
+                    if "rev-parse" in args:
+                        return subprocess.CompletedProcess(args, 0, b"true" if "shallow" in needs else b"false")
+                    if "clone" in args:
+                        needs.remove("absent")
+                        create(Path(args[-1]))
+                    elif "fetch" in args:
+                        needs.remove("shallow" if "--unshallow" in args else "missing")
+                    else:
+                        self.fail(args)
+                    return subprocess.CompletedProcess(args, 0)
+
+                if "absent" not in needs:
+                    create(mirror)
+                problems = []
+                with unittest.mock.patch.object(setup.subprocess, "run", git):
+                    entry = setup._obtain(source, [FIX], problems, [], [])
+                self.assertEqual((problems, needs), ([], set()))
+                self.assertEqual(setup.lock_problems(lock(entries=[entry])), [], entry)
+                self.assertEqual(entry["how"], expected)
+                invalid = setup.lock_problems(lock(entries=[{**entry, "how": "other"}]))
+                self.assertEqual([error.partition(": ")[0] for error in invalid], ["entries/0/how"])
+
     def test_staged_and_collected_outputs_follow_the_job_across_workspaces(self):
         with tempfile.TemporaryDirectory() as tmp:
             runner = {"runner": {"elsewhere": {"root": tmp}}}

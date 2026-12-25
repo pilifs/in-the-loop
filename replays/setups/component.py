@@ -1,7 +1,17 @@
-"""Whether a setup accounts for every task that its comparison's plan names. What was handed over had landed as complete."""
+"""Whether a setup's first pin can be read and its handoff accounts for every task in the plan."""
 from pathlib import Path
 
 import setup
+
+# Python can reuse an earlier checkout's module if two runs share a process.
+code: Path  # selected by replay.components, including --code
+if Path(setup.__file__).resolve() != code / "jobs/setup.py" or setup.HERE != code / "jobs":
+    raise ImportError("setup reader or schema folder belongs to another checkout")
+
+try:
+    import jsonschema  # Load before the timed answer. The handoff cases work without it.
+except ImportError:
+    jsonschema = None
 
 WATCH = [setup]
 ROOT = Path(__file__).parents[2]
@@ -42,6 +52,16 @@ def history():
 
 
 def answer(given):
+    if "entries" in given:
+        if jsonschema is None:
+            raise RuntimeError("VF-150 unverified without jsonschema")
+        # Try the first pin as written, the retry, then an invalid sibling. Keep only error locations.
+        entry, = given["entries"]
+        result = {}
+        for how in (entry["how"], "held", "other"):
+            lock = {**given, "entries": [{**entry, "how": how}]}
+            result[how] = [problem.partition(": ")[0] for problem in setup.lock_problems(lock)]
+        return result
     rows = setup.plan_coverage(given["plan"], given["ready"], given["asked"], given["serves"], given["receipts"].get,
                                held=set(given["held"]), copies=set(given["copies"]))
     return [[row["planTask"], row["state"]] for row in setup.incomplete(rows)]
