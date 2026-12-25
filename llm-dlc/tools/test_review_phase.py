@@ -38,7 +38,7 @@ REPO = TOOLS.parents[1]
 
 
 class ReviewNotesAndSettingsTest(unittest.TestCase):
-    def _review_summary(self, before, after, *, substantive=True, status="ok", record=None):
+    def _review_summary(self, before, after, *, substantive=True, status="ok", records=()):
         """Run the queue's real skip decision on stand-in revisions and stop before launching a client."""
         from factory.briefs import final_review
         base, head = "a" * 40, "b" * 40
@@ -47,8 +47,8 @@ class ReviewNotesAndSettingsTest(unittest.TestCase):
         review = {"domainRun": "author", "head": base}
         stored = {"author": {"workspace": "ws"}, "fixer": {"workspace": "ws", "review": review}}
         blobs = {(base, "brief.md"): before.encode(), (head, "brief.md"): after.encode()}
-        if record:
-            blobs[head, f"llm-dlc/regressions/{record['id']}.json"] = json.dumps(record).encode()
+        for row in records:
+            blobs[head, f"llm-dlc/regressions/{row['id']}.json"] = json.dumps(row).encode()
         files = "brief.md\n" + ("words.json\n" if substantive else "")
         result = lambda text: SimpleNamespace(returncode=0, stdout=text)
         run = lambda root, name: SimpleNamespace(name=name, read=lambda: stored.get(name, {}))
@@ -104,11 +104,11 @@ class ReviewNotesAndSettingsTest(unittest.TestCase):
         delivered, _ = durable_brief.add_review_notes(doc, "fixer", notes, "2026-12-25T13:00:00Z")
         self.assertEqual(doc["definitionSha256"], delivered["definitionSha256"])
         for before, after in ((ordinary, run_record.with_review_notes(ordinary, notes)), (doc["raw"], delivered["raw"])):
-            self.assertEqual(self._review_summary(before, after, record=row), key)
+            self.assertEqual(self._review_summary(before, after, records=[row]), key)
             self.assertEqual(self._review_summary(before, after), "unclassified review change")
             self.assertEqual(self._review_summary(before, after, status="warning"), "unknown")
-            self.assertEqual(self._review_summary(before, after, record=row, substantive=False), key)
-            self.assertEqual(self._review_summary(after, after, record=row), "unclassified review change")
+            self.assertEqual(self._review_summary(before, after, records=[row], substantive=False), key)
+            self.assertEqual(self._review_summary(after, after, records=[row]), "unclassified review change")
         self.assertEqual(escapes.lookup(folder, files=["words.json"]), [row])
         self.assertEqual(escapes.lookup(folder, selector), [row])
         selection = {"reviewRun": "fixer", "base": row["head"], "head": "b" * 40}
@@ -134,6 +134,22 @@ class ReviewNotesAndSettingsTest(unittest.TestCase):
         doc = _sample_doc()
         other, _ = durable_brief.add_review_notes(doc, "old", section + "- Escapes none", "2026-12-25T13:00:00Z")
         self.assertEqual(self._review_summary(doc["raw"], other["raw"]), "unclassified review change")
+
+    def test_markdown_and_punctuation_are_allowed_but_all_ids_need_complete_records(self):
+        one, two = "esc-" + "1" * 32, "esc-" + "2" * 32
+        row = {"id": one, "stage": "review", "paths": ["reader.py"], "symptom": "bad read",
+               "evidence": "fixture.md", "next": "check the boundary"}
+        both = [row, dict(row, id=two)]
+
+        def judge(line, records=both):
+            return self._review_summary("# Work", "# Work\n\n## Review & Fixer Notes\n\n- Escapes " + line, records=records)
+
+        self.assertEqual(judge(f"`{one}`, {two} · checked"), f"{one} {two}")
+        self.assertEqual(judge(one + "; guarded"), one)
+        self.assertEqual(judge("none."), "none")
+        for line in (f"none (fixed {one})", f"unknown {one}", f"{one} esc-short", one + "-extra"):
+            self.assertEqual(judge(line), "unclassified review change")
+        self.assertEqual(judge(one, [{"id": one}]), "unclassified review change")
 
     def test_only_generated_traces_and_the_review_section_are_exempt_from_the_return_to_domain(self):
         from factory.briefs import final_review

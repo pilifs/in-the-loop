@@ -10,7 +10,7 @@ from pathlib import Path
 import re
 import subprocess
 
-from factory.briefs import durable_brief
+from factory.briefs import durable_brief, regression_record
 from factory.landing import landing
 from factory.briefs.queue_state import Landed
 import run_common
@@ -110,15 +110,15 @@ def escape_summary(folder, brief, base, head, reviewer, status, *, substantive):
         old, new = (_escape_line((docs[rev, path] or b"").decode(), reviewer) for rev in (base, head))
         if not new or new == old:
             return missing
-        first = new.split()[0]
+        first = new.split()[0].strip("`,;:.")
+        ids = list(dict.fromkeys(re.findall(r"\besc-[\w-]*", new)))
         if first in ("none", "unknown"):
-            return first
-        ids = list(dict.fromkeys(re.findall(r"\besc-[0-9a-f]{32}\b", new)))
-        if not ids or first != ids[0]:
+            return missing if ids else first
+        if not ids or first != ids[0] or not all(map(regression_record.ID.fullmatch, ids)):
             return missing
-        wanted = [(head, f"llm-dlc/regressions/{key}.json") for key in ids]
+        wanted = [(head, f"{regression_record.FOLDER}/{key}.json") for key in ids]
         records = read(wanted)
-        if any(json.loads(records[item] or b"{}").get("id") != key for item, key in zip(wanted, ids)):
+        if any(not regression_record.valid(json.loads(records[item] or b"{}"), key) for item, key in zip(wanted, ids)):
             return missing
         return " ".join(ids)
     except Exception:

@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T09:18:20.560Z",
-  "ended": "2026-12-25T19:39:59.527Z",
-  "duration_seconds": 210099,
+  "ended": "2026-12-25T19:42:46.839Z",
+  "duration_seconds": 210266,
   "stats": {
     "turns": 29,
-    "api_calls": 4807,
-    "tool_calls": 10110,
+    "api_calls": 4827,
+    "tool_calls": 10146,
     "tool_errors": 125,
     "compactions": 10,
     "peak_context_tokens": 550314,
     "usage": {
-      "input_tokens": 5652998,
-      "output_tokens": 1506519,
-      "cache_read_input_tokens": 1330266200,
+      "input_tokens": 5667640,
+      "output_tokens": 1512005,
+      "cache_read_input_tokens": 1335457510,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 5045,
-    "exec": 4572,
-    "apply_patch": 294,
+    "Bash": 5060,
+    "exec": 4592,
+    "apply_patch": 295,
     "sleep": 184,
     "send_message_to_user_async": 14,
     "request_user_input_async": 1
@@ -425,24 +425,24 @@
     {
       "index": 10,
       "started": "2026-12-25T18:39:35.079Z",
-      "ended": "2026-12-25T19:39:59.527Z",
+      "ended": "2026-12-25T19:42:46.839Z",
       "turns": 2,
-      "api_calls": 172,
+      "api_calls": 192,
       "usage": {
-        "input_tokens": 244152,
-        "output_tokens": 61519,
-        "cache_read_input_tokens": 27789301,
+        "input_tokens": 258794,
+        "output_tokens": 67005,
+        "cache_read_input_tokens": 32980611,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 252441
+      "peak_context_tokens": 266886
     }
   ],
   "log": {
-    "sha256": "f057f9ba352f42f5a3c802950fbc26e3c538c3be39fb0a119391d6f73c1f3c49",
-    "bytes": 47080731,
-    "lines": 39503,
+    "sha256": "952a790e5bb8e8b24747e141a4d29323ade9b30200f7721fe4dad069873073a6",
+    "bytes": 47210310,
+    "lines": 39663,
     "gzip_bytes": null,
-    "cutId": "bd1518e0bb9c8b75089a0e527d920c418cbc26ffbb8f14e7ae4c9ea4dec083a4",
+    "cutId": "4b02d24fe622187656d2589824721ad890acd1b0e67e98d25ef9b7b5c65bfc72",
     "generation": 1,
     "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e"
   },
@@ -1175,6 +1175,14 @@
       "summary": "Show related escape records beside the existing quick check",
       "body": "Reuse the paths already selected and the quick run receipt to show changed records, exact guard selectors and remaining work. Keep the check result independent of the advice. A passing run alone cannot tell whether a named guard was exercised. Tests cover both a failing and a passing check with an unreadable record. Quick run 8633527bde264b8dabf85c347606851c passed 1747 tests and 197 saved cases. No slow tests ran.",
       "log_sha256": "f057f9ba352f42f5a3c802950fbc26e3c538c3be39fb0a119391d6f73c1f3c49"
+    },
+    {
+      "change_id": "kokryurrxlkoszuusvvqnwnzvnktkyrz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check every cited escape against the same record requirements",
+      "body": "Accept Markdown and punctuation around record IDs in a review. Flag conflicting dispositions, malformed IDs and incomplete records for reconciliation. Share the small record reader with the test tools while keeping the queue independent of them. Run 4bbcc01230454261bfd929a45b3c1464 passed 1738 quick tests and 197 saved cases. All nine targeted review and lookup tests passed. No slow suites ran.",
+      "log_sha256": "952a790e5bb8e8b24747e141a4d29323ade9b30200f7721fe4dad069873073a6"
     }
   ],
   "logs": {
@@ -1922,6 +1930,15 @@
       "lines": 39503,
       "gzip_bytes": null,
       "cutId": "bd1518e0bb9c8b75089a0e527d920c418cbc26ffbb8f14e7ae4c9ea4dec083a4",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
+    "952a790e5bb8e8b24747e141a4d29323ade9b30200f7721fe4dad069873073a6": {
+      "url": null,
+      "bytes": 47210310,
+      "lines": 39663,
+      "gzip_bytes": null,
+      "cutId": "4b02d24fe622187656d2589824721ad890acd1b0e67e98d25ef9b7b5c65bfc72",
       "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
       "generation": 1
     }

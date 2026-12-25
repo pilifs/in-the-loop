@@ -2,36 +2,10 @@
 from collections import Counter, defaultdict
 import json
 from pathlib import Path
-import re
 
-FOLDER = "llm-dlc/regressions"
+from factory.briefs.regression_record import FOLDER, GROUPS, ID, valid
+
 PIN = "esc-9248288247824aef8feceefd20471776"
-GROUPS = ("invariant", "cause", "component", "miss")
-STAGES = ("review", "final pass", "integration", "automated checks", "use", "unknown")
-CLASSES = ("escape", "pre-existing", "unknown", "suspected flake", "new requirement")
-
-
-def _text(value):
-    return isinstance(value, str) and bool(value.strip())
-
-
-def _path(value):
-    return (_text(value) and value == value.strip() and not value.startswith("~")
-            and all(part not in ("", ".", "..") for part in value.partition("::")[0].split("/"))
-            and not any(c in value for c in "\r\n\\"))
-
-
-def _valid(record):
-    """Six fields suffice on first discovery. Never silently count an unclassified record."""
-    return (isinstance(record, dict)
-            and all(_text(record.get(k)) for k in ("id", "symptom", "evidence", "next"))
-            and record.get("stage") in STAGES and record.get("classification", "unknown") in CLASSES
-            and isinstance(record.get("paths"), list) and record["paths"] and all(map(_path, record["paths"]))
-            and all(_text(record[k]) for k in (*GROUPS, "lesson", "owner", "vf", "date") if k in record)
-            and all(isinstance(record.get(k, []), list) for k in ("symbols", "guards", "sightings"))
-            and all(map(_path, record.get("symbols", [])))
-            and all(isinstance(g, dict) and _path(g.get("selector")) for g in record.get("guards", []))
-            and all(isinstance(s, dict) and _text(s.get("evidence")) for s in record.get("sightings", [])))
 
 
 def records(root):
@@ -41,13 +15,13 @@ def records(root):
     if folder.resolve() != root.resolve() / FOLDER or (folder.exists() and not folder.is_dir()):
         raise ValueError("expected a tracked directory at " + FOLDER)
     for path in sorted(folder.glob("*.json")):
-        if path.is_symlink() or not re.fullmatch(r"esc-[0-9a-f]{32}", path.stem):
+        if path.is_symlink() or not ID.fullmatch(path.stem):
             raise ValueError("expected esc- followed by 32 lowercase hex digits in " + FOLDER)
         try:
             record = json.loads(path.read_bytes())
         except (OSError, ValueError) as error:
             raise ValueError(f"cannot read {FOLDER}/{path.name}") from error
-        if not _valid(record) or record["id"] != path.stem:
+        if not valid(record, path.stem):
             raise ValueError(f"check the ID and fields in {FOLDER}/{path.name}")
         found.append(record)
     return found
@@ -78,7 +52,7 @@ def lookup(root, query=None, *, files=None, search=None):
         rows.sort(key=lambda r: f"{FOLDER}/{r['id']}.json" not in changed)
     if query is not None:
         query = query.removeprefix("./").rstrip("/")
-        if not _text(query):
+        if not query.strip():
             raise ValueError("give a path, ID, VF or exact selector")
         numbers = {}
         if query.startswith("VF-"):
@@ -89,7 +63,7 @@ def lookup(root, query=None, *, files=None, search=None):
                                               for p in paths(r)))
                 or numbers.get(query, query) == numbers.get(r.get("vf"), r.get("vf"))]
     if search is not None:
-        if not _text(search):
+        if not search.strip():
             raise ValueError("give search text")
         rows = [r for r in rows if any(search.casefold() in text.casefold()
                 for text in (*r["paths"], *r.get("symbols", []), r.get("component", ""),
