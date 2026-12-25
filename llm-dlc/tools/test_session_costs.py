@@ -228,7 +228,7 @@ class TheEndOfATurn(unittest.TestCase):
         for closing, *events in (
                 (None, b, child),
                 ("Done.", b, child, back("b"), done, child, {**back("c"), "parent_tool_use_id": "b"}),
-                (None, a, b, back("a"), done, child),
+                (None, a, b, back("a"), done, {**child, "client": "codex"}),
                 ("Done.", a, b, back("a"), child, back("b"), done),
                 (None, both), (None, both, back("a")), ("Done.", both, back("a"), done),
                 (None, {**both, "message": {"content": both["message"]["content"][::-1]}}),

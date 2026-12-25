@@ -336,19 +336,23 @@ def turn_end(path: str | Path | None) -> tuple[list[dict], str | None]:
                     continue
                 if not isinstance(event, dict):
                     continue
-                if event.get("client") == "codex":
-                    answered = False  # agent_client.translate passes on no answer to a call: the agent's next message stands for it
                 if event.get("type") == "result":
                     results.append(event)
-                elif (blocks := own_blocks(event)) is not None:
+                if event.get("parent_tool_use_id"):
+                    continue  # a child's messages belong to the call that started it
+                if event.get("client") == "codex":
+                    answered = False  # agent_client.translate passes on no answer to a call: the agent's next message stands for it
+                if (blocks := own_blocks(event)) is not None:
                     said = []
                     for block in blocks:
                         if block.get("type") == "tool_use":
                             out.add(str(block.get("id")))
                         elif block.get("type") == "tool_result":
                             out.discard(str(block.get("tool_use_id")))
-                        text = block.get("text") if (event["type"], block.get("type")) == ("assistant", "text") else None
-                        said = [*said, text] if isinstance(text, str) else []
+                        if (event["type"], block.get("type")) == ("assistant", "text") and isinstance(block.get("text"), str):
+                            said.append(block["text"])
+                        else:
+                            said.clear()
                     closing = "\n".join(text for text in said if text.strip()).strip() or None
     except OSError:
         return [], None
@@ -356,11 +360,11 @@ def turn_end(path: str | Path | None) -> tuple[list[dict], str | None]:
 
 
 def own_blocks(event: dict) -> list[dict] | None:
-    """The blocks of a message between the turn's agent and its tools. None for any other event, for a message of a child that a call
-    started, and for one that the client wrote there about an error of its own. Claude Code marks that one, as
-    agent_client.turn_sign_in reads it too, and our wrapper of the other clients marks the text."""
+    """The blocks of a message between an agent and its tools. None for any other event, and for a message that the client wrote there
+    about an error of its own. Claude Code marks that one, as agent_client.turn_sign_in reads it too, and our wrapper of the other
+    clients marks the text."""
     message = event.get("message")
-    if event.get("type") not in ("assistant", "user") or event.get("parent_tool_use_id"):
+    if event.get("type") not in ("assistant", "user"):
         return None
     if event.get("isApiErrorMessage") or event.get("error") or isinstance(message, dict) and message.get("model") == "<synthetic>":
         return None
