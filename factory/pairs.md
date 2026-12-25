@@ -194,8 +194,12 @@ selects the installation.
 ### Submit a final draft
 
 The active Claude actions advisor can work from the integration checkout without an editor
-workspace. Agree the recipients, exclusions, wording and UTC deadline in chat. Prepare a
-private UTF-8 JSON file using the [example packet](commands/dispatch.py) fields. Remove
+workspace. Agree the recipients, exclusions, wording and UTC deadline in chat. Choose a deadline that covers the work and any compaction. If the user
+has given no time, propose a full 24 hours from preparation and show the exact UTC deadline.
+Even a session that read in time cannot read or acknowledge after expiry. If it needs the
+instructions again, it must stop and ask the user directly. Never extend a signed deadline.
+
+Prepare a private UTF-8 JSON file using the [example packet](commands/dispatch.py) fields. Remove
 excluded names from both `seats` and `sections`, delete empty sections and add `expires`
 in `YYYY-MM-DDTHH:MM:SSZ` form, at most 24 hours away. Submit the absolute path and keep that
 file unchanged through approval. A new final draft replaces the advisor's earlier pending one.
