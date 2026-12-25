@@ -22,13 +22,32 @@ OFF = "live dispatch is off"
 MODULE = "factory/services/dispatch_installation.py"
 
 
+def reader_owner():
+    """Some clients map only the caller. Host root then appears as the kernel overflow UID."""
+    from factory.base import person
+    if sys.argv[1:2] not in (["read"], ["ack"], ["wait"], ["inbox"], ["status"]) or not person.in_agent_session():
+        return 0
+    uid = os.getuid()
+    mapping = Path("/proc/self/uid_map").read_text().split()
+    if uid and len(mapping) == 3 and mapping[0] == str(uid) and mapping[2] == "1":
+        owner = int(Path("/proc/sys/kernel/overflowuid").read_text())
+        require(owner > 0 and owner != uid, OFF)
+        return owner
+    return 0
+
+
 def protected(path):
     """Every directory, including the parent of the installation, must be protected."""
     try:
+        owner = reader_owner()
         for node in (*reversed(path.parents), path):
+            if owner and node == Path("/"):
+                continue  # Synthetic sandbox root. Check /usr and every entry below it.
             meta = node.lstat()
             kind = stat.S_ISREG if node == path else stat.S_ISDIR
-            require(kind(meta.st_mode) and meta.st_uid == 0 and not meta.st_mode & 0o022, OFF)
+            require(kind(meta.st_mode) and meta.st_uid == owner and not meta.st_mode & 0o022, OFF)
+            if owner:
+                require(not os.access(node, os.W_OK), OFF)
         require(meta.st_nlink == 1, OFF)
     except OSError:
         raise Problem(OFF) from None
@@ -77,7 +96,8 @@ def installed():
         return result.returncode, result.stdout, result.stderr.decode()
 
     work = itl.Work(root, program=str(INSTALL / "itl"), by=itl.service("pairs-dispatch"), run=trusted, timeout=5)
-    service = Dispatch(work, Vault(state / "in-the-loop/dispatch"), selected, verifier)
+    require((root / ".git/itl").is_dir(), "the Pairs repository is not visible")
+    service = Dispatch(work, Vault(root / ".git/itl/dispatch"), selected, verifier)
     service.programs = Programs(selected, verifier)
     return service
 

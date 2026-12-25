@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T21:23:42.211Z",
-  "ended": "2026-12-25T19:22:49.323Z",
-  "duration_seconds": 79147,
+  "ended": "2026-12-25T19:23:53.381Z",
+  "duration_seconds": 79211,
   "stats": {
     "turns": 17,
-    "api_calls": 1272,
-    "tool_calls": 2224,
-    "tool_errors": 19,
+    "api_calls": 1279,
+    "tool_calls": 2236,
+    "tool_errors": 20,
     "compactions": 4,
     "peak_context_tokens": 515306,
     "usage": {
-      "input_tokens": 2137821,
-      "output_tokens": 488092,
-      "cache_read_input_tokens": 320386642,
+      "input_tokens": 2142060,
+      "output_tokens": 490525,
+      "cache_read_input_tokens": 321363543,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1248,
-    "Bash": 970,
+    "exec": 1255,
+    "Bash": 975,
     "send_message_to_user_async": 3,
     "wait": 2,
     "sleep": 1
@@ -96,24 +96,24 @@
     {
       "index": 4,
       "started": "2026-12-25T18:57:25.449Z",
-      "ended": "2026-12-25T19:22:49.323Z",
+      "ended": "2026-12-25T19:23:53.381Z",
       "turns": 1,
-      "api_calls": 73,
+      "api_calls": 80,
       "usage": {
-        "input_tokens": 126860,
-        "output_tokens": 29404,
-        "cache_read_input_tokens": 6776623,
+        "input_tokens": 131099,
+        "output_tokens": 31837,
+        "cache_read_input_tokens": 7753524,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 138023
+      "peak_context_tokens": 142183
     }
   ],
   "log": {
-    "sha256": "c27a39d69e063f074a0e588f73b02f08444d1af5a57a60fa80b66875027138f4",
-    "bytes": 13779489,
-    "lines": 10229,
+    "sha256": "697484a43695b946cb4a23efe07baa8d5cd25ca6a330e64740669fc4c70d0b3a",
+    "bytes": 13819670,
+    "lines": 10278,
     "gzip_bytes": null,
-    "cutId": "89bc06b982ae7dd9ee7d559d2350966bfa83cd92bc6a275ae8195edbcbbe36c7",
+    "cutId": "66935d930338b0b60311d8bdf1b36c7d471a93ebc6a3a36d16925866f7c5d9df",
     "generation": 1,
     "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2"
   },
@@ -542,6 +542,14 @@
       "summary": "Recover only notices for which no client could have started",
       "body": "Preflight the connection and the Codex executable. An OS refusal to execute can release a queue reservation. Crashes, timeouts and lost replies still consume it. Give the operator a separate continue command for untouched notices without permitting a second approval. Verified with missing programs, two failed starts, a successful start, quick tests and replays.",
       "log_sha256": "c27a39d69e063f074a0e588f73b02f08444d1af5a57a60fa80b66875027138f4"
+    },
+    {
+      "change_id": "wxqtnoqkmoylztonqowwskuunloqmqzy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Recognize protected reader files in a single-user sandbox",
+      "body": "Antigravity maps only the calling UID. For read-side agent commands in that namespace verify the overflow owner on the read-only installation from /usr down. Keep approval and client operations on the strict host check. Store private bytes beside the Pairs data where the journal is usable. Checked the sandbox mapping with a read-only mount, plus quick tests and replays.",
+      "log_sha256": "697484a43695b946cb4a23efe07baa8d5cd25ca6a330e64740669fc4c70d0b3a"
     }
   ],
   "logs": {
@@ -992,6 +1000,15 @@
       "lines": 10229,
       "gzip_bytes": null,
       "cutId": "89bc06b982ae7dd9ee7d559d2350966bfa83cd92bc6a275ae8195edbcbbe36c7",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "697484a43695b946cb4a23efe07baa8d5cd25ca6a330e64740669fc4c70d0b3a": {
+      "url": null,
+      "bytes": 13819670,
+      "lines": 10278,
+      "gzip_bytes": null,
+      "cutId": "66935d930338b0b60311d8bdf1b36c7d471a93ebc6a3a36d16925866f7c5d9df",
       "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
       "generation": 1
     }

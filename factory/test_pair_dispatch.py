@@ -724,6 +724,18 @@ class Commands(unittest.TestCase):
                 self.assertIn(text, result.stdout)
                 self.assertNotIn("Birch tree", result.stdout)
 
+    def test_agent_reader_understands_a_single_uid_sandbox_without_relaxing_approval(self):
+        from factory.services import dispatch_installation as gate
+        from unittest.mock import patch
+        with patch.object(gate.os, "getuid", return_value=1001), \
+                patch.object(Path, "read_text", side_effect=["1001 1001 1", "65534", "0 0 4294967295"]), \
+                patch.dict(os.environ, ANTIGRAVITY_CONVERSATION_ID="temporary"):
+            with patch.object(sys, "argv", ["dispatch", "approve"]):
+                self.assertEqual(gate.reader_owner(), 0)
+            with patch.object(sys, "argv", ["dispatch", "read"]):
+                self.assertEqual(gate.reader_owner(), 65534)
+                self.assertEqual(gate.reader_owner(), 0)
+
     def test_checkout_cannot_enable_itself_and_the_switch_has_its_own_generation(self):
         from factory.services import dispatch_installation as gate
         from unittest.mock import patch

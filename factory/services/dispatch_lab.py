@@ -139,7 +139,7 @@ def trial_work(top):
 def connect():
     """The only CLI backend. No fallback to the installation or its work journal."""
     value = os.environ.get("ITL_DISPATCH_TRIAL")
-    require(value, "live dispatch is off, use the terminal rehearsal")
+    require(value, "live dispatch is off in a checkout, use the rehearsal or /usr/local/lib/itl-pairs/dispatch")
     top = Path(value)
     require(top.is_absolute() and top.name.startswith("pair-message-") and top.resolve() == top
             and top.stat().st_uid == os.getuid() and not top.stat().st_mode & 0o077,
