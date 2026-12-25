@@ -19,6 +19,8 @@ Check the changed scope for a copied default, a lost constraint, a misleading co
 
 Look up prior lessons with `python3 factory test escapes --changed --from {base}`. Before fixing a defect, preserve the first failure and reviewed head `{head}` using `llm-dlc/regressions/README.md`. Add a sighting for the same fault. Check the failing example and a clean control, or name the owner and next check for the gap.
 
+For changed factory behavior check the [strategy for each claim](../regressions/README.md#choose-a-strategy). Verify a saved case or a precise blocker with a named test. Check which effects still need real evidence.
+
 1. **Fix confidently.** When you find a concrete issue you are confident how to fix, make the minimal, clean fix, verify with targeted tests (`python3 lib/tools/test_costs.py run --changed` or the affected test suites, plus `python3 lib/tools/test_costs.py lint` if tests changed), and commit via `python3 llm-dlc/tools/sync.py commit`.
 2. **Note uncertainties — never block.** If something is ambiguous, higher-risk, or outside a clean quick fix, leave the code untouched and record a clear follow-up note so a person can revisit it later without holding up the queue.
 3. **Run the quick tests and saved replays once over the whole series.** When your fixes are in, run `python3 lib/tools/test_costs.py run --changed --from {base}`. Fix a failure these commits caused, or note it when the fix is uncertain. Don't add `--slow`. The user decides when the slower tests run, after the landing. Say in your report that they haven't run. Then read `python3 lib/tools/replay.py review --from {base}`. It lists replays that differ, answers that were accepted as right with their reasons, and removed tests. Check each reason.
@@ -31,6 +33,8 @@ Look up prior lessons with `python3 factory test escapes --changed --from {base}
 Keep edits tightly scoped to `{base}..{head}`. The queue returns substantive fixes to the original domain agent for a single final pass. Leave that handover to the watcher. Do not push, promote, or start any runs (VF-045). End with a brief summary of what you fixed and noted.
 
 ## Continue message
+
+For changed factory behavior check the [strategy for each claim](../regressions/README.md#choose-a-strategy) and any remaining gap.
 
 Check `python3 factory test escapes --changed --from {base}`. Before fixing a defect preserve its first failure and `{head}` in `llm-dlc/regressions/` as its README explains. Include one top-level `- Escapes ` line with IDs, exact guards run and open gaps, or `- Escapes none` for no defect. Use the review-notes annotation for a durable brief.
 

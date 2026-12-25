@@ -7,6 +7,41 @@ for a series. `--patterns` groups independent escapes and counts additional sigh
 Use `--full` or `--json` for evidence and open work. Link health and past demonstrations are shown separately.
 The [VF-150 example](esc-9248288247824aef8feceefd20471776.json) also has a named check, `python3 factory test escapes VF-150`.
 
+## Choose a strategy
+
+For new or substantially changed factory behavior, check `python3 factory test strategy PATH --full`.
+Name each claim separately. Save a [replay](../../lib/README.md#replays) or explain the precise
+blocker and name the test covering the gap. A tier tells you when the test runs. An unreviewed
+test still needs a decision about what it establishes.
+
+1. Read observations once, before the decision. Give the production rule plain inputs including
+   time and order. Return the decision and intended effects as data. Only the live caller acts.
+2. Save the smallest safe input. If the original record omits a fact, use an explicitly synthetic
+   case and name the missing fact. Justify the expected answer independently. Check intermediate
+   decisions, effect order and final state, including a duplicate or restart where relevant.
+3. Keep a separate check of each effect that replay assumes. For example, [setup waits](strategies/setup-wait.json)
+   replay settlement while a client test checks the environment and lock lifetime. A passing proxy
+   or saved JVM call leaves a [fresh solver verdict](strategies/checker-conformance.json) unverified.
+
+Keep a small `strategies/ID.json` per behavior with `id`, `behavior`, `paths` and `claims`.
+Link an escape with `"strategy": "ID"`. Each claim gives a `strategy`, a `claim` and exact `tests`
+using the [selectors below](#link-a-guard). A shared claim can override fields in `exceptions`
+keyed by selector. Include a `blocker` on the behavior if it lacks a replay. Every other check
+needs a `reason` and a distinct `alternative` selector.
+
+| Strategy | What to include |
+|---|---|
+| replay | Production `rule` as `path.py::function`, `origin` (observed or synthetic), justification in `expected` |
+| extract for replay | Smallest `extraction` and the `missing` observation |
+| deterministic test | Independent oracle and what a finite case misses |
+| real boundary | Observable effect, why simulation assumes it and how to `shrink` the check |
+| live proof | `bounds`, registered default proxy as the alternative and what remains `unverified` |
+| measurement | `workload`, `method` and why counting operations cannot answer the question |
+
+Check `python3 factory test escapes --patterns` for two independent defects with the same
+invariant and missed scenario or check. Ask which shared rule could remove the cause. Record
+the proposal, a counterexample and the remaining risk. A second sighting only adds evidence.
+
 ## Link a guard
 
 Keep a guard's claim, control and reason in its record. Check the exact selector with

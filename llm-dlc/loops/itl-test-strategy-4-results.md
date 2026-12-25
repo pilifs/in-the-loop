@@ -1,0 +1,92 @@
+# Round 4 · What the tests establish
+
+Start with the [operating guide](../regressions/README.md#choose-a-strategy).
+On base `56c7d3c49315`, a link could identify a guard but could not separate one test's
+replayable decisions from its interactions with a client, filesystem or solver. The report
+already distinguished sightings from defects. It grouped invariants and reasons separately,
+so it could not flag the combination.
+
+| Revision | Change |
+|---|---|
+| `c5fcdb427918` | Join declarations with the source, inventory and saved cases |
+| `25daa42b25c7` | Check production rule changes, paths and the proxy's exact target |
+| `6752f7cac9bc` | Replay setup waits and backfill four historical defects |
+| `3ae48b279dff` | Flag independent defects with a shared invariant and missed check |
+| `a178f85aad31` | Preserve unknown counts on a missing observation |
+
+`python3 factory test strategy --json` resolves 14 behaviors, 38 distinct inventory tests
+and 12 saved cases on this series. It leaves 6,555 inventory tests unreviewed. These numbers
+describe the declarations, without claiming that the tests ran. Source discovery now reads
+test definitions without estimating their cost a second time. In one local comparison the
+proof lookup went from 1.68 s to 0.54 s. These are individual observations.
+
+All five timing tests retain the decisions from [timing A](itl-test-strategy-timing-a-results.md)
+and [timing B](itl-test-strategy-timing-b-results.md). See [commit spans](../regressions/strategies/commit-span.json),
+[cycle stops](../regressions/strategies/cycle-stop.json) for two cases,
+[turn silence](../regressions/strategies/turn-silence.json) and [uploader waits](../regressions/strategies/upload-wait.json).
+No scheduling tier changed.
+
+## Setup waits
+
+[VF-151](../../verification/findings.md#vf-151-a-setup-agent-on-codex-or-antigravity-leaves-no-mark-of-the-jobs-it-waits-for)
+has one [record](../regressions/esc-32a9bcd5969d46519d8e8411ee6a08fb.json)
+with two additional sightings. The queue as observed with the mutable marker is missing.
+[The synthetic case](../../replays/setup-waits/made-up-own-batch.json) supplies both inputs to
+the production rules. Only the marked job counts, including while its collection awaits admission.
+After admission the count is zero twice despite a running neighbor. A new leg or generation
+ignores that marker. An independent reconstruction that counted the whole queue gave two
+instead of one initially and one instead of zero after admission. Restoring the rule passed.
+Cold component loading took 38.6 ms and one six-look replay took 0.230 ms in a single process.
+
+The old and extracted rules returned the same batch and count across 96 invented views covering
+marker validity, job state, drain and pending collection. The live caller still reads the marker
+only once and retains the unread-queue check. A direct replay of an unread queue initially raised
+`TypeError`. [The second case](../../replays/setup-waits/made-up-unread.json) requires an unknown
+count until a successful read shows zero. **No run-loop pause is needed.** The optional batch
+argument preserves old callers. The command, stored marker and watcher protocol are unchanged.
+
+## Repeated mistakes
+
+`python3 factory test escapes --patterns` found 15 independent escapes and five additional
+sightings on this series. Eighteen guards resolve and seven have recorded demonstrations.
+The only family meeting the two-defect threshold was
+[VF-144](../../verification/findings.md#vf-144-a-hard-kill-in-the-middle-of-a-landing-could-block-every-later-one).
+Both fixtures had missed a competing owner. [One defect](../regressions/esc-e21f4734a61844df8f54c234d8faa9bb.json)
+inferred ownership of a live process's lock. [The other](../regressions/esc-2c21deb4aef149f49880f2d4f1688c79.json)
+swept another attempt's paths. Deriving a single list of candidate refs from the interrupted
+step could keep recovery from even opening a neighbor's unreadable lock. A new lock with
+identical bytes on the same ref still needs writer exclusion. This review leaves recovery unchanged.
+
+- [VF-150](../regressions/esc-9248288247824aef8feceefd20471776.json) retains its three additional
+  sightings and the [round 1 improvement](itl-test-strategy-1-results.md).
+  With only `setups/made-up-vf-150` visible, `aca4df77ca7b` disagreed on the unshallowed entry
+  and `da185afa0a32` matched. Both comparison runs reported complete with history off.
+- [VF-141](../regressions/esc-7b89a88a0c5c4265983281e64ad632ae.json) missed the archive effect.
+  The test reads the actual temporary directory archive after a writer commit and a plain commit
+  hook. A successful exit alone cannot establish that either stored the records. The older
+  findings support the fix revisions. The introducing heads and original handoffs remain unknown.
+
+## Proof and proxy
+
+[The conformance fixture](../../lib/tools/test_claim_strategy.py) uses invented Rust declarations
+and first attempts. The native default proxy and recorded JVM-backed checks both matched.
+The JBMC and auto test was left out, so the [live claim](../regressions/strategies/checker-conformance.json)
+remained unverified. Replacing the proxy with a same-name test in another target or with the
+saved-call test failed validation. Replays can cover requests, scheduling and verdict handling.
+An actual verdict requires qualified solver and JVM execution for the stated corpus and bounds.
+
+## Checks and remaining work
+
+Quick run `3747cb6e4cb446ae809b273926eaaf4a` passed 1,632 tests and all 209 saved cases.
+Named stand-ins for client filtering, the two commit routes and archive growth passed in
+7.57 s. The queue replacement check was skipped by the unit profile and then passed with
+both Git lock tests in 11.87 s total under the tool profile. The checks used temporary data.
+Deliberate reversals ran under a 60 s, 1 GiB limit with swap disabled. No slow suite, whole
+default run, timing tier, live proof or live agent trial ran.
+
+1. At the next natural setup, confirm the client preserves the marker and resumes after its own
+   batch despite unrelated work. Keep the separate first shallow-mirror pin observation open.
+2. Compare owed seals with durable receipts over time to detect archive drift. Local readback
+   only covers the exercised commits.
+3. Review the owned-ref proposal against both competing writers before narrowing cleanup.
+   Retain the real Git transactions. Classify other tests as their behavior changes.

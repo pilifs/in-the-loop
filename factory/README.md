@@ -135,10 +135,12 @@ and for Rust sources that can contain tests.
 
 `python3 factory test escapes PATH` finds [recorded defects](../llm-dlc/regressions/README.md), lessons,
 guard selectors and gaps. Use an ID, VF or exact test selector instead of PATH, or `--search TEXT` for symptoms
-and invariants. `--changed [--from REV]` reads the diff. `--patterns` counts defects and sightings separately.
+and invariants. `--changed [--from REV]` reads the diff. `--patterns` flags two independent escapes with
+the same invariant and missed check. Additional sightings count separately.
 These views distinguish links that resolve from guards demonstrated against the original fault.
-`python3 factory test strategy PATH` shows what replay covers, the real checks still needed, their tiers and
-unreviewed scope. `python3 factory test guards --run RUN_ID --escape VF-150` checks actual execution from one
+`python3 factory test strategy PATH` joins [reviewed claims](../llm-dlc/regressions/README.md#choose-a-strategy)
+with saved cases, test sources and tiers. Use a path, behavior ID, VF or exact selector. Add `--full` to
+see the remaining checks and unreviewed scope. `python3 factory test guards --run RUN_ID --escape VF-150` checks actual execution from one
 private receipt. Use `--guard replay:setups:made-up/vf-150` to ask only about its saved case.
 Missing or partial evidence returns 1 for the requested scope. This query starts no tests or jobs.
 `python3 factory change check` uses the same changed paths to show related lessons, open gaps and the quick

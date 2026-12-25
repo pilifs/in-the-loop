@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T09:18:20.560Z",
-  "ended": "2026-12-25T23:19:56.941Z",
-  "duration_seconds": 223296,
+  "ended": "2026-12-25T23:22:00.958Z",
+  "duration_seconds": 223420,
   "stats": {
     "turns": 31,
-    "api_calls": 5208,
-    "tool_calls": 10825,
+    "api_calls": 5223,
+    "tool_calls": 10854,
     "tool_errors": 132,
     "compactions": 11,
     "peak_context_tokens": 550314,
     "usage": {
-      "input_tokens": 6023597,
-      "output_tokens": 1639319,
-      "cache_read_input_tokens": 1480403067,
+      "input_tokens": 6033077,
+      "output_tokens": 1642294,
+      "cache_read_input_tokens": 1481577487,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 5327,
-    "exec": 4967,
-    "apply_patch": 329,
+    "Bash": 5339,
+    "exec": 4982,
+    "apply_patch": 331,
     "sleep": 184,
     "send_message_to_user_async": 17,
     "request_user_input_async": 1
@@ -287,6 +287,7 @@
     "~/code/in-the-loop-u33-keeper/llm-dlc/loops/itl-test-strategy-1-results.md",
     "~/code/in-the-loop-u33-keeper/llm-dlc/loops/itl-test-strategy-2-results.md",
     "~/code/in-the-loop-u33-keeper/llm-dlc/loops/itl-test-strategy-3-results.md",
+    "~/code/in-the-loop-u33-keeper/llm-dlc/loops/itl-test-strategy-4-results.md",
     "~/code/in-the-loop-u33-keeper/llm-dlc/loops/review-agent-template.md",
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/README.md",
     "~/code/in-the-loop-u33-keeper/llm-dlc/regressions/esc-2369c343bcf84921a16a46c36e3ac221.json",
@@ -479,24 +480,24 @@
     {
       "index": 11,
       "started": "2026-12-25T23:16:03.559Z",
-      "ended": "2026-12-25T23:19:56.941Z",
+      "ended": "2026-12-25T23:22:00.958Z",
       "turns": 0,
-      "api_calls": 30,
+      "api_calls": 45,
       "usage": {
-        "input_tokens": 69711,
-        "output_tokens": 7133,
-        "cache_read_input_tokens": 1567743,
+        "input_tokens": 79191,
+        "output_tokens": 10108,
+        "cache_read_input_tokens": 2742163,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 73291
+      "peak_context_tokens": 82647
     }
   ],
   "log": {
-    "sha256": "ee45e768cde906238723c5fe05fd1477f4535c8fe8ef1810d50d406bc02ca718",
-    "bytes": 50348537,
-    "lines": 42679,
+    "sha256": "38d12166b4870681128c1d63a74505bef2be056ffbd80815b2f434f976af78dc",
+    "bytes": 50442100,
+    "lines": 42798,
     "gzip_bytes": null,
-    "cutId": "37444dd48d8a54060af00cc80698edd1ed82e4a06a343ed5c2341c59c5760b8f",
+    "cutId": "2c67b83d5be590760fa6fcb0ffc41af287fe37499ee8064d868995f3fe948c35",
     "generation": 1,
     "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e"
   },
@@ -1341,6 +1342,14 @@
       "summary": "Preserve an unknown setup count when replay cannot read the queue",
       "body": "Match the existing caller when a valid marker survives an unread queue. A two-look case distinguishes an unknown count from settlement on the next read. Both setup cases matched. Quick run 3747cb6e4cb446ae809b273926eaaf4a passed 1,632 tests and 209 replays with the guide draft. Slow tests were excluded.",
       "log_sha256": "ee45e768cde906238723c5fe05fd1477f4535c8fe8ef1810d50d406bc02ca718"
+    },
+    {
+      "change_id": "yslwpvxowqrxqyzqtyyluwxqsxqqnuwv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Guide test authors and reviewers through replay and its limits",
+      "body": "Link the operating guide from test and review instructions. Document the historical controls, proxy limits, separate lock mistakes and remaining evidence in the round 4 results. Series run 1f4e314d86b34f1daa155b232ec928b5 passed 1,667 quick tests and 209 saved cases. Guide checks, inventory and retired names passed. Slow tests and live proofs were excluded.",
+      "log_sha256": "38d12166b4870681128c1d63a74505bef2be056ffbd80815b2f434f976af78dc"
     }
   ],
   "logs": {
@@ -2214,6 +2223,15 @@
       "lines": 42679,
       "gzip_bytes": null,
       "cutId": "37444dd48d8a54060af00cc80698edd1ed82e4a06a343ed5c2341c59c5760b8f",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
+    "38d12166b4870681128c1d63a74505bef2be056ffbd80815b2f434f976af78dc": {
+      "url": null,
+      "bytes": 50442100,
+      "lines": 42798,
+      "gzip_bytes": null,
+      "cutId": "2c67b83d5be590760fa6fcb0ffc41af287fe37499ee8064d868995f3fe948c35",
       "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
       "generation": 1
     }

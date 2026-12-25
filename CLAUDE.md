@@ -137,6 +137,8 @@ For registered scratch, input references and reversible release use [proof stora
   [record the first failure and head](llm-dlc/regressions/README.md) before fixing a defect, including one
   reported by a user or watcher. At handoff check `python3 factory test escapes --changed --from BASE`.
   Add one `- Escapes` line with IDs, guards run and gaps or `- Escapes none` to the existing review notes.
+- For new or substantially changed factory behavior, [choose a strategy](llm-dlc/regressions/README.md#choose-a-strategy).
+  Save a replay or give the blocker and exact check that covers the remaining claim.
 
 - Before committing, run `python3 lib/tools/test_costs.py run --changed`. It takes seconds: the quick tests that your change
   reaches, and [replays](lib/README.md#replays) of what real runs recorded. Add `--from REV` for a series.

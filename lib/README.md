@@ -1494,6 +1494,9 @@ A [whole default run](../llm-dlc/operating-notes.md#the-default-test-run-belongs
 
 ### Replays
 
+[Choose a strategy for each claim](../llm-dlc/regressions/README.md#choose-a-strategy) before replacing a
+test. Identify which effects still need a real check.
+
 Most of what the tools decide has been decided before, in real runs, and the records are still there. A replay asks
 today's code the same question and compares the answers. [`replay.py`](tools/replay.py) does that for each component in
 [`replays/`](../replays). It starts nothing and changes nothing.
