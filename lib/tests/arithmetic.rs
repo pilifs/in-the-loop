@@ -732,6 +732,8 @@ fn a_calendar_is_right_on_every_day_it_can_count() {
         ("between", "a >= -1000000000000000000L && a <= 1000000000000000000L && b >= -1000000000000000000L && b <= 1000000000000000000L", vec![1461, 1461], None),
         ("boxed", days, vec![1461], Some(&|day| day.rem_euclid(1461) == 99)),
         ("boxedAgain", days, vec![1461], None),
+        ("undivided", "day >= 1000000 && day <= 100000000000L", vec![146_097], None),
+        ("undividedIsOne", "day >= 1000000 && day <= 100000000000L", vec![146_097], Some(&|day| day % 146_097 == 70_001)),
         ("dateAndBack", dates, vec![146_097], None),
         ("dayAfter", dates, vec![146_097], Some(&|day| day == 365_241_780_471)),
     ] {

@@ -79,7 +79,7 @@ struct Word {
 }
 
 /// What `op` gives on operands of `width` bits with these values (sign-extended, a condition nonzero when set), as
-/// the JVM computes it, and a division by zero as SMT-LIB does ([`WordOp`]); the low bits of the result are the
+/// the JVM computes it, and a division by zero as SMT-LIB does ([`real_division`]); the low bits of the result are the
 /// operation's.
 pub(super) fn word_value(op: WordOp, width: usize, v: &[i64]) -> i64 {
     let mask = if width >= 64 { u64::MAX } else { (1u64 << width) - 1 };
@@ -93,10 +93,6 @@ pub(super) fn word_value(op: WordOp, width: usize, v: &[i64]) -> i64 {
         WordOp::Add => a.wrapping_add(b),
         WordOp::Sub => a.wrapping_sub(b),
         WordOp::Mul => a.wrapping_mul(b),
-        WordOp::Div | WordOp::Rem if s(b) == 0 => match op {
-            WordOp::Div => if s(a) < 0 { 1 } else { -1 },
-            _ => a,
-        },
         WordOp::Div => real_division(width, s(a), s(b)).0,
         WordOp::Rem => real_division(width, s(a), s(b)).1,
         WordOp::Shl | WordOp::Ushr if u(b) >= width as u64 => 0,
@@ -166,11 +162,12 @@ fn real_product(width: usize, a: i64, b: i64) -> i64 {
 }
 
 /// `idiv`/`irem` and `ldiv`/`lrem` of two values of the width: the quotient truncates toward zero, the remainder
-/// takes the dividend's sign, `MIN_VALUE / -1` wraps. A division by zero, which the JVM throws on, gives the
-/// hardware's all-ones quotient and the dividend as remainder.
+/// takes the dividend's sign, `MIN_VALUE / -1` wraps. The JVM throws on a division by zero. Here it gives what SMT-LIB
+/// says and a built divider has: the whole dividend as the remainder, and one as the quotient of a negative dividend, minus one
+/// as that of any other.
 fn real_division(width: usize, a: i64, b: i64) -> (i64, i64) {
     if b == 0 {
-        return (-1, a);
+        return (if a < 0 { 1 } else { -1 }, a);
     }
     if width == 32 {
         let (a, b) = (a as i32, b as i32);
@@ -287,10 +284,10 @@ pub struct Blaster {
     /// same operation on the same values is the same bits (a product's operands in either order).
     lazy: Vec<Lazy>,
     divisions: HashMap<(Bits, Bits), usize>,
-    /// The divisions of each word by constants that the solver holds ([`remainders`]), and in a debug build the words that it was
-    /// told to be the same.
+    /// The divisions of each word by constants that the solver holds ([`remainders`]).
     divided: HashMap<Bits, Vec<usize>>,
-    said_same: Vec<(Bits, Bits)>,
+    /// What the solver was told of operations, kept in a debug build ([`Blaster::fact`]).
+    facts: Vec<Vec<Lit>>,
     products: HashMap<(Bits, Bits), usize>,
     /// The products of longs by the low halves of their factors.
     halves: HashMap<(Bits, Bits), usize>,
@@ -462,7 +459,7 @@ impl Blaster {
         let words = solver.terms().is_some();
         assert!(!(words && transcript.is_some()), "a transcript records clauses, and this solver is given terms");
         let call_boundary = transcript.as_ref().map(|_| String::new());
-        let mut b = Blaster { words, word_ops: Vec::new(), word_keys: HashMap::new(), solver, next: 2, defs: vec![Def::Input, Def::Input], inputs: Vec::new(), gates: GateMap::default(), lazy: Vec::new(), divisions: HashMap::new(), divided: HashMap::new(), said_same: Vec::new(), products: HashMap::new(), halves: HashMap::new(), sums: Sums::default(), lookups: Lookups::default(), trials: Vec::new(), cycled: Vec::new(), positions: Vec::new(), halved: HashMap::new(), few: Vec::new(), leaves: HashMap::new(), of: Vec::new(), found: HashMap::new(), lines: HashMap::new(), reached: HashMap::new(), said: HashMap::new(), zeros: HashMap::new(), either: HashMap::new(), turned: HashMap::new(), bounded: Default::default(), apart: HashMap::new(), point: None, listed: 0, tries: 0, hits: 0, mended: 0, congruences: 0, clauses: 0, solves: 0, solving: std::time::Duration::ZERO, evaluated: 0, evaluating: std::time::Duration::ZERO, encoding: std::time::Duration::ZERO, timing: false, sampling: 0x9E37_79B9_7F4A_7C15, clock: clock_cost(), transcript, call_boundary, limit: None, work_limit: None, deferred: None, given: Vec::new(), needed: Vec::new(), numbered: Vec::new(), numbers: 0, numbered_inputs: Vec::new() };
+        let mut b = Blaster { words, word_ops: Vec::new(), word_keys: HashMap::new(), solver, next: 2, defs: vec![Def::Input, Def::Input], inputs: Vec::new(), gates: GateMap::default(), lazy: Vec::new(), divisions: HashMap::new(), divided: HashMap::new(), facts: Vec::new(), products: HashMap::new(), halves: HashMap::new(), sums: Sums::default(), lookups: Lookups::default(), trials: Vec::new(), cycled: Vec::new(), positions: Vec::new(), halved: HashMap::new(), few: Vec::new(), leaves: HashMap::new(), of: Vec::new(), found: HashMap::new(), lines: HashMap::new(), reached: HashMap::new(), said: HashMap::new(), zeros: HashMap::new(), either: HashMap::new(), turned: HashMap::new(), bounded: Default::default(), apart: HashMap::new(), point: None, listed: 0, tries: 0, hits: 0, mended: 0, congruences: 0, clauses: 0, solves: 0, solving: std::time::Duration::ZERO, evaluated: 0, evaluating: std::time::Duration::ZERO, encoding: std::time::Duration::ZERO, timing: false, sampling: 0x9E37_79B9_7F4A_7C15, clock: clock_cost(), transcript, call_boundary, limit: None, work_limit: None, deferred: None, given: Vec::new(), needed: Vec::new(), numbered: Vec::new(), numbers: 0, numbered_inputs: Vec::new() };
         b.clause(&[TRUE]);
         b
     }
@@ -601,6 +598,15 @@ impl Blaster {
             return self.clause_given(&numbered);
         }
         self.clause_given(lits)
+    }
+
+    /// The same for what the solver is told of an operation: something that is so for every input. A debug build holds it to those
+    /// that were tried ([`Blaster::wrong_note`]). One that is not so there takes a real input away, and a wrong claim is proved.
+    pub(super) fn fact(&mut self, lits: &[Lit]) {
+        if cfg!(debug_assertions) {
+            self.facts.push(lits.to_vec());
+        }
+        self.clause(lits);
     }
 
     fn clause_given(&mut self, lits: &[Lit]) {
@@ -1525,7 +1531,7 @@ impl Blaster {
             facts.push(-self.xor(chosen, real));
         }
         for f in facts {
-            self.clause(&[f]);
+            self.fact(&[f]);
         }
     }
 
@@ -1544,6 +1550,7 @@ impl Blaster {
     /// circuit, as ever ([`Blaster::refine_operation`]).
     fn remainder_facts(&mut self, a: &Bits, b: &Bits, q: &Bits, r: &Bits) {
         self.same_ends(a, b, r);
+        self.by_zero(a, b, q, r);
         let nz = -self.is_zero(b);
         let (sa, sr) = (self.negative(a), self.negative(r));
         let abs_a = self.magnitude(a);
@@ -1565,7 +1572,27 @@ impl Blaster {
         let by_itself = self.or(-same, once);
         for f in [within, signed, smaller, by_itself] {
             let guarded = self.or(-nz, f);
-            self.clause(&[guarded]);
+            self.fact(&[guarded]);
+        }
+    }
+
+    /// What a division by zero gives ([`real_division`]). The JVM throws before anything reads it, but where paths meet, a value may
+    /// come from one that did not divide there, and stand for another that it is the same as at every input that was tried. So
+    /// it has to be the same number to the solver as it is to the trials.
+    fn by_zero(&mut self, a: &Bits, b: &Bits, q: &Bits, r: &Bits) {
+        let (zero, negative) = (self.is_zero(b), self.negative(a));
+        if zero == FALSE {
+            return;
+        }
+        for (i, ((&a, &q), &r)) in a.iter().zip(q).zip(r).enumerate() {
+            self.fact(&[-zero, -r, a]);
+            self.fact(&[-zero, r, -a]);
+            if i == 0 {
+                self.fact(&[-zero, q]);
+            } else {
+                self.fact(&[-zero, q, negative]);
+                self.fact(&[-zero, -q, -negative]);
+            }
         }
     }
 
@@ -1579,6 +1606,7 @@ impl Blaster {
 
     fn division_facts(&mut self, a: &Bits, b: &Bits, q: &Bits, r: &Bits) {
         self.same_ends(a, b, r);
+        self.by_zero(a, b, q, r);
         let width = a.len();
         let nz = -self.is_zero(b);
         let (sa, sb, sq, sr) = (self.negative(a), self.negative(b), self.negative(q), self.negative(r));
@@ -1623,7 +1651,7 @@ impl Blaster {
         facts.push(self.or(-masking, r_masked));
         for f in facts {
             let guarded = self.or(-nz, f);
-            self.clause(&[guarded]);
+            self.fact(&[guarded]);
         }
     }
 
@@ -1748,10 +1776,9 @@ impl Blaster {
     }
 
     /// The first operation left to the solver, among `among`, whose result in the solver's last model is not the
-    /// real operation on the operands' values there (a division by zero is never wrong: the JVM throws before
-    /// the values matter). `None` when the model is a real one of what depends on those operations alone, as a
-    /// model of the circuits alone always is: the first wrong operation decides, since the operands of a later
-    /// one may come from it.
+    /// real operation on the operands' values there. `None` when the model is a real one of what depends on those
+    /// operations alone, as a model of the circuits alone always is: the first wrong operation decides, since the
+    /// operands of a later one may come from it.
     pub fn wrong_operation(&self, among: &[usize]) -> Option<usize> {
         among.iter().copied().find(|&i| {
             let l = &self.lazy[i];
@@ -1759,9 +1786,6 @@ impl Blaster {
                 return false;
             }
             let (a, b) = (self.eval(&l.a), self.eval(&l.b));
-            if l.op == Op::DivRem && b == 0 {
-                return false;
-            }
             let r = if l.r.is_empty() { 0 } else { self.eval(&l.r) };
             real_operation(l.op, l.a.len(), a, b) != (self.eval(&l.q), r)
         })
@@ -1803,8 +1827,7 @@ impl Blaster {
 
     /// The lemma for a pair [`Blaster::inconsistent_pair`] found: equal operands give equal results, for every
     /// value, not only the model's (`swapped`: a product's operands compared crosswise). It holds of the real
-    /// operations, so it rules out no real execution; for a division by zero, whose bits nothing observes since
-    /// the JVM throws first, it only picks equal values for both.
+    /// operations, so it rules out no real execution.
     pub fn add_congruence(&mut self, i: usize, j: usize, swapped: bool) {
         self.encoding(|s| {
             let (x, y) = (&s.lazy[i], &s.lazy[j]);
@@ -1815,7 +1838,7 @@ impl Blaster {
             let eq = s.eq_built(&xq, &yq);
             let er = s.eq_built(&xr, &yr);
             let same_results = s.and(eq, er);
-            s.clause(&[-same_operands, same_results]);
+            s.fact(&[-same_operands, same_results]);
         });
         self.congruences += 1;
     }
@@ -1840,8 +1863,8 @@ impl Blaster {
         };
         let ties: Vec<(Lit, Lit)> = self.lazy[i].q.iter().zip(&q).chain(self.lazy[i].r.iter().zip(&r)).map(|(&c, &r)| (c, r)).collect();
         for (chosen, real) in ties {
-            self.clause(&[-chosen, real]);
-            self.clause(&[chosen, -real]);
+            self.fact(&[-chosen, real]);
+            self.fact(&[chosen, -real]);
         }
         self.lazy[i].refined = true;
     }
@@ -2509,10 +2532,33 @@ mod tests {
         assert_eq!((b.eval(&q), b.eval(&r)), (3, 2));
         assert_eq!(b.solve_with(&[x_23, y_7, -r_2]), Some(false), "23 % 7 is 2 once the circuit is there");
         assert_eq!(b.divisions(), (1, 1));
-        // A division by zero is never wrong: the JVM throws before its value matters.
-        let y_zero = b.is_zero(&y);
-        assert_eq!(b.solve_with(&[y_zero]), Some(true));
-        assert_eq!(b.wrong_operation(&b.every_operation()), None);
+    }
+
+    /// A division by zero gives the same numbers to all: the evaluator that trials and models use, that of terms, the solver by the
+    /// facts it has at once or when it first needs them, and the built circuit.
+    #[test]
+    fn a_division_by_zero_gives_one_pair_of_numbers() {
+        for (width, least) in [(32, i64::from(i32::MIN)), (64, i64::MIN)] {
+            for dividend in [least, -5, 0, 7] {
+                for how in ["facts", "facts when needed", "built"] {
+                    let mut b = Blaster::new();
+                    let (x, y) = (b.fresh(width), b.fresh(width));
+                    if how == "facts when needed" {
+                        b.defer();
+                    }
+                    let (q, r) = b.sdivrem_lazy(&x, &y);
+                    if how == "built" {
+                        b.refine_operation(0);
+                    }
+                    let real = real_division(width, dividend, 0);
+                    assert_eq!([WordOp::Div, WordOp::Rem].map(|op| word_value(op, width, &[dividend, 0])), [real.0, real.1]);
+                    let [is, by_zero, quotient, left] = [(&x, dividend), (&y, 0), (&q, real.0), (&r, real.1)].map(|(word, n)| b.eq(word, &b.constant(n, width)));
+                    let both = b.and(quotient, left);
+                    assert_eq!(b.solve_with(&[is, by_zero]), Some(true));
+                    assert_eq!(b.solve_with(&[is, by_zero, -both]), Some(false), "{dividend} by zero in {width} bits, {how}");
+                }
+            }
+        }
     }
 
     /// Divided by two constants in either order or by their product at once, a number has one quotient. What the second
@@ -2714,7 +2760,6 @@ mod tests {
         assert_eq!(b.multiplications(), (1, 0));
         assert_eq!(real_division(32, i64::from(i32::MIN), -1), (i64::from(i32::MIN), 0));
         assert_eq!(real_division(64, i64::MIN, -1), (i64::MIN, 0));
-        assert_eq!(real_division(64, 5, 0), (-1, 5));
     }
 
     #[test]

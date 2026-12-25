@@ -69,11 +69,8 @@ impl Blaster {
     /// Says that two words are the same.
     pub(super) fn same(&mut self, one: &Bits, other: &Bits) {
         for (&x, &y) in one.iter().zip(other) {
-            self.clause(&[-x, y]);
-            self.clause(&[x, -y]);
-        }
-        if cfg!(debug_assertions) {
-            self.said_same.push((one.clone(), other.clone()));
+            self.fact(&[-x, y]);
+            self.fact(&[x, -y]);
         }
     }
 

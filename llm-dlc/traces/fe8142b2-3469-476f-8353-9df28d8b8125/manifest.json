@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T02:35:44.105Z",
-  "ended": "2026-12-25T11:57:40.710Z",
-  "duration_seconds": 120117,
+  "ended": "2026-12-25T12:54:01.833Z",
+  "duration_seconds": 123498,
   "stats": {
     "turns": 1,
-    "api_calls": 2423,
-    "tool_calls": 3052,
-    "tool_errors": 25,
-    "compactions": 19,
+    "api_calls": 2529,
+    "tool_calls": 3189,
+    "tool_errors": 26,
+    "compactions": 20,
     "peak_context_tokens": 566826,
     "usage": {
-      "input_tokens": 4858,
-      "output_tokens": 4215401,
-      "cache_read_input_tokens": 792913355,
-      "cache_creation_input_tokens": 10837702
+      "input_tokens": 5070,
+      "output_tokens": 4337735,
+      "cache_read_input_tokens": 827361828,
+      "cache_creation_input_tokens": 11241941
     }
   },
   "tools": {
-    "Bash": 3028,
+    "Bash": 3165,
     "TaskStop": 11,
     "ToolSearch": 6,
     "Read": 4,
@@ -310,24 +310,38 @@
     {
       "index": 19,
       "started": "2026-12-25T09:55:49.839Z",
-      "ended": "2026-12-25T11:57:40.710Z",
+      "ended": "2026-12-25T12:25:51.733Z",
       "turns": 0,
-      "api_calls": 92,
+      "api_calls": 144,
       "usage": {
-        "input_tokens": 184,
-        "output_tokens": 120043,
-        "cache_read_input_tokens": 23613387,
-        "cache_creation_input_tokens": 392047
+        "input_tokens": 288,
+        "output_tokens": 189577,
+        "cache_read_input_tokens": 48556471,
+        "cache_creation_input_tokens": 549831
       },
-      "peak_context_tokens": 406164
+      "peak_context_tokens": 563948
+    },
+    {
+      "index": 20,
+      "started": "2026-12-25T12:28:30.054Z",
+      "ended": "2026-12-25T12:54:01.833Z",
+      "turns": 0,
+      "api_calls": 54,
+      "usage": {
+        "input_tokens": 108,
+        "output_tokens": 52800,
+        "cache_read_input_tokens": 9505389,
+        "cache_creation_input_tokens": 246455
+      },
+      "peak_context_tokens": 260572
     }
   ],
   "log": {
-    "sha256": "d97b809bc6d2f698129ccfd091225190ee61616123e48a91bdce36ea87c411af",
-    "bytes": 26309870,
-    "lines": 18900,
+    "sha256": "e2ac3394f2a158ca89d4a5050c11d4183489c80d97477e85873d28909f9be5db",
+    "bytes": 27375254,
+    "lines": 19723,
     "gzip_bytes": null,
-    "cutId": "b8dc8409bd5d887919666613a4b1c4f7b3b284111d6d3855c1fd96a55a6f7953",
+    "cutId": "a74aa8e33ac249e094674d8d47dffa5f12041c1586e8eeaee0318d5e45612153",
     "generation": 1,
     "stream": "fe8142b2-3469-476f-8353-9df28d8b8125"
   },
@@ -708,6 +722,14 @@
       "summary": "Queue dates, durations and 15,400 random programs (verification pending)",
       "body": "The rows and random programs that the last change to the checker reaches are asked again on it: a negative divisor is its size, neighbours are divided once also beside an input in cycles, and eight paths stay apart in a try. The other registered rows make the same search as before, conflict for conflict, so they keep the results of the batch proof-01-closing. In that batch all 47 jobs passed. All 192 registered rows came out as registered, and 45,700 random methods in the 46 collected jobs gave no wrong answer.\n\nA4.no-advantage-years was registered to stay open and is expected to be proved now. The random programs have new seeds. Two of the jobs run them on a build that holds every step of the checker to real arithmetic.\n\nresults.py can now also write the table of batches, with the checker of each and the commit it was built from. Ranges.java prints which days the calendars of ThreeTen-Extra declare and which they take.\n\nJobs: 20261225-115626-proof-01-years-a4-calendar-b3cfdd38, 20261225-115626-proof-01-years-a4-periods-e37d435d, 20261225-115626-proof-01-years-a4-years-3eb0a24c, 20261225-115626-proof-01-years-a5-any-e7ebf404, 20261225-115626-proof-01-years-a5-grid-9403d846, 20261225-115626-proof-01-years-a5-leaps-d447574a, 20261225-115626-proof-01-years-a5-nested-8662f65a, 20261225-115626-proof-01-years-a5-wide-1c9cbea6, 20261225-115626-proof-01-years-a7-divisors-bb98dd54, 20261225-115626-proof-01-years-random-calendar-4e7bff8c, 20261225-115626-proof-01-years-random-divisors-cc845937, 20261225-115626-proof-01-years-random-edges-5155421b, 20261225-115626-proof-01-years-random-held-02e5c85d, 20261225-115626-proof-01-years-random-held-pairs-849ed634, 20261225-115626-proof-01-years-random-pairs-numbers-9c969fe9, 20261225-115626-proof-01-years-random-paths-fe976891, 20261225-115626-proof-01-years-random-plain-c2432d41, 20261225-115626-proof-01-years-random-wide-7e7bdd1d, 20261225-115626-proof-01-years-random-years-ca16df85\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "d97b809bc6d2f698129ccfd091225190ee61616123e48a91bdce36ea87c411af"
+    },
+    {
+      "change_id": "qrzzwkxmzxkyouprlrklvwxrqkpoqpll",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Give a division by zero one value in every part of the checker",
+      "body": "The JVM throws where a divisor is zero, so a guarded division has another number there. Where the two paths meet, the checker tries whether one word is right on both, and may take the quotient for both if trying shows them equal. A division by zero had three meanings then. The trials said minus one, a built divider says one for a negative dividend, and the solver was free to choose before that. So a claim that is false could be proved, and a true one got a counterexample that does not repeat.\n\nIt was found by the job 20261225-091704-proof-01-closing-random-ends-ba43772b, whose random method f90 of seed 2003 got such a counterexample. The step exists since ea71bf131bc2, in this unlanded work alone. No registered row of proof-01 used it: among the 184 rows asked again with a build that names each such word, none was a division by a number that is not constant. Of the eight others, six stay open and two have no cycles, which the step needs.\n\nNow it is the value that SMT-LIB defines everywhere, and the solver is told so with the other facts of a division. A debug build also holds every fact that the solver is given of an operation to the inputs that were tried. With the old mistake put back, that check stops within 160 random methods.\n\nVerified: the 184 registered rows give the same answers, the 131 of the first two registrations with the same number of conflicts. A new profile of the random comparison divides by numbers that are zero on a few inputs. It shows nine wrong answers in 1,971 claims with the mistake, one of them a false proof, and none without. 5,700 claims of all profiles are clean on two builds that check each step. Of 19 deliberate faults 17 are noticed, one changes nothing, and the last got a test. 1,120 quick tests and the replays pass. The slow tests were not run.\n\nThe generator could also move a line before the one that declares what it reads, which stopped the job 20261225-115626-proof-01-years-random-pairs-numbers-9c969fe9 with a compile error. It has a test now.\n\nCorrection to a92a6063265f: it says that all 47 jobs of the batch proof-01-closing passed. 44 did. Of the other three, random-ends found this mistake, and random-held and random-held-pairs never started, because a job has no cargo on its path.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "e2ac3394f2a158ca89d4a5050c11d4183489c80d97477e85873d28909f9be5db"
     }
   ],
   "logs": {
@@ -1131,6 +1153,15 @@
       "lines": 18900,
       "gzip_bytes": null,
       "cutId": "b8dc8409bd5d887919666613a4b1c4f7b3b284111d6d3855c1fd96a55a6f7953",
+      "stream": "fe8142b2-3469-476f-8353-9df28d8b8125",
+      "generation": 1
+    },
+    "e2ac3394f2a158ca89d4a5050c11d4183489c80d97477e85873d28909f9be5db": {
+      "url": null,
+      "bytes": 27375254,
+      "lines": 19723,
+      "gzip_bytes": null,
+      "cutId": "a74aa8e33ac249e094674d8d47dffa5f12041c1586e8eeaee0318d5e45612153",
       "stream": "fe8142b2-3469-476f-8353-9df28d8b8125",
       "generation": 1
     }

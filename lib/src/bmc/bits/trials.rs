@@ -228,6 +228,12 @@ impl Trials {
         (left, others)
     }
 
+    /// Whether one of some literals is true at each of the inputs, as far as they depend on nothing else.
+    fn says(&mut self, b: &Blaster, some: &[Lit]) -> bool {
+        let Some(rows) = some.iter().map(|&l| self.row(b, l)).collect::<Option<Vec<_>>>() else { return true };
+        (0..self.count).all(|i| rows.iter().any(|&(at, not)| (self.rows[at + i / 64] ^ not) >> (i % 64) & 1 == 1))
+    }
+
     /// The words' values at the first input that makes every condition true and of which they are not what `holds` says. `None`
     /// where there is none, and where a condition or a word depends on anything but the inputs.
     fn refuted(&mut self, b: &Blaster, conditions: &[Lit], words: &[&Bits], holds: &dyn Fn(&[i64]) -> bool) -> Option<Vec<i64>> {
@@ -489,6 +495,14 @@ impl Blaster {
         let values = self.solve_with(&group.conditions)?.then(|| group.bits.iter().map(|&v| (v, self.value(v as Lit))).collect::<Vec<_>>());
         self.apart.insert(group.conditions, values.clone());
         Some(values)
+    }
+
+    /// The first fact given to the solver ([`Blaster::fact`]) that is wrong at an input that was listed or drawn.
+    pub(super) fn wrong_fact(&mut self) -> Option<Vec<Lit>> {
+        let mut trials = std::mem::take(&mut self.trials);
+        let found = self.facts.iter().find(|fact| trials.iter_mut().any(|trials| !trials.says(self, fact))).cloned();
+        self.trials = trials;
+        found
     }
 
     /// The words' values at an input that was listed or drawn and makes every condition true, where they are not what `holds`

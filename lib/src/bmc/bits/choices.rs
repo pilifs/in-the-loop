@@ -245,6 +245,22 @@ mod tests {
         assert!(word != x && word != less, "neither where any is left");
     }
 
+    /// On a path that does not divide, a remainder of the other path is one by zero, and the day itself at every day that is tried. So
+    /// it is the choice for both, and the solver has to take it for the day there as well.
+    #[test]
+    fn a_choice_that_was_divided_by_zero_is_the_same_to_the_solver() {
+        let mut b = Blaster::new();
+        let (_, conditions, _, day) = day(&mut b);
+        let [zero, seven, hundred] = [0, 7, 100].map(|n| b.constant(n, 64));
+        let early = b.slt(&day, &hundred);
+        let by = b.ite_bits(early, &zero, &seven);
+        let (_, left) = b.sdivrem_lazy(&day, &by);
+        let [undivided, divided] = [early, -early].map(|side| [&conditions[..], &[side]].concat());
+        assert_eq!(b.choice(early, (&day, &undivided), (&left, &divided)).unwrap().0, left);
+        let same = b.eq(&left, &day);
+        assert_eq!(b.solve_with(&[&undivided[..], &[-same]].concat()), Some(false));
+    }
+
     /// An input as 1,461 days times its cycles and a day of one, what is true of both, the cycles and the day.
     fn day(b: &mut Blaster) -> (Bits, Vec<Lit>, Bits, Bits) {
         let (x, conditions) = days(b, 1461, 0);

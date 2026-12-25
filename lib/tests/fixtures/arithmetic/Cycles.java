@@ -72,6 +72,24 @@ public class Cycles {
             && (!small || again == more && (again == five) == (n == 5) && (again == either) == (day < 0 || n == m));
     }
 
+    /** Two numbers that depend on the day of the calendar's cycle, divided, and minus one on the one day that has nothing to divide by. */
+    static long parted(long day) {
+        long left = Math.floorMod(day, 146_097L), by = left - 70_001;
+        return by != 0 ? -(7 * left + 900) / by : -1;
+    }
+
+    /** That day has minus one. The number beside it keeps the claim from being tried, and the year has the divider built. */
+    public static boolean undivided(long day, long n) {
+        long year = Math.floorDiv(400 * day + 591, 146_097L), parted = parted(day);
+        return parted == -27 && n * 3 == year || Math.floorMod(day, 146_097L) != 70_001 || (parted ^ n) == (-1 ^ n);
+    }
+
+    /** A divider gives one for a negative number by zero, and the day does not have that. */
+    public static boolean undividedIsOne(long day, long n) {
+        long year = Math.floorDiv(400 * day + 591, 146_097L), parted = parted(day);
+        return parted == -27 && n * 3 == year || Math.floorMod(day, 146_097L) != 70_001 || (parted ^ n) == (1 ^ n);
+    }
+
     /** The JDK's date of a day and back, and the day after. */
     public static boolean dateAndBack(long day) { return LocalDate.ofEpochDay(day).toEpochDay() == day; }
 
@@ -90,6 +108,9 @@ public class Cycles {
                 check(yearFitsAnInt(day) == (day <= 784368402431L && day >= -784368402432L), "yearFitsAnInt", day);
                 check(boxed(day, 1000) == (Math.floorMod(day, 1461) != 99), "boxed", day);
                 check(boxedAgain(day, 5, 5) && boxedAgain(day, -128, 5) && boxedAgain(day, 1000, 7), "boxedAgain", day);
+                for (long of : new long[] {day, day / 1_461_000 * 146_097 + 70_001}) {
+                    check(undivided(of, near) && undividedIsOne(of, near) == (Math.floorMod(of, 146_097) != 70_001), "undivided", of);
+                }
             }
             for (int hours = -48; hours <= 48; hours++) check(hoursOn(near / 100, hours), "hoursOn", hours);
         }

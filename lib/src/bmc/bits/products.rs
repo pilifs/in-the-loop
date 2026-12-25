@@ -147,7 +147,7 @@ impl Blaster {
         let Some(fits) = l.fits else { return };
         let (a, b, p) = (l.a.clone(), l.b.clone(), l.q.clone());
         for fact in self.size_facts(&a, &b, &p, fits) {
-            self.clause(&fact);
+            self.fact(&fact);
         }
     }
 
@@ -175,8 +175,8 @@ impl Blaster {
         let Some(j) = self.lazy[i].half.filter(|&j| self.lazy[j].facts) else { return };
         let pairs: Vec<(Lit, Lit)> = self.lazy[i].q.iter().copied().zip(self.lazy[j].q.iter().copied()).collect();
         for (one, other) in pairs {
-            self.clause(&[-one, other]);
-            self.clause(&[one, -other]);
+            self.fact(&[-one, other]);
+            self.fact(&[one, -other]);
         }
     }
 
@@ -199,9 +199,9 @@ impl Blaster {
         let (b, q, r) = (self.lazy[i].b.clone(), self.lazy[i].q.clone(), self.lazy[i].r.clone());
         let zero = self.is_zero(&b);
         let (same, exact) = (self.eq(&q, &factor), self.is_zero(&r));
-        self.clause(&[zero, -undone, same]);
-        self.clause(&[zero, undone, -same]);
-        self.clause(&[zero, -undone, exact]);
+        self.fact(&[zero, -undone, same]);
+        self.fact(&[zero, undone, -same]);
+        self.fact(&[zero, -undone, exact]);
     }
 
     /// `a * a` in half the rows of a product. Two different bits meet twice, so they count once and one place higher,

@@ -4,6 +4,7 @@ import io
 import json
 from pathlib import Path
 import random
+import re
 import sys
 import tempfile
 import unittest
@@ -51,6 +52,15 @@ class Methods(unittest.TestCase):
                 self.assertNotEqual(one, before)
                 # Only a new line at the start, two lines in the other order or one line of its own is another.
                 self.assertLessEqual(len(set(one.splitlines()) - set(before.splitlines())), 2, one)
+
+    def test_no_line_is_moved_before_one_that_declares_what_it_reads(self):
+        # These two profiles have lines that declare several numbers.
+        for method in arithmetic.methods("years", 1, 30) + arithmetic.methods("zeros", 1, 30):
+            for n in range(20):
+                lines = method.edited(random.Random(n)).lines
+                for i, line in enumerate(lines):
+                    for name in re.findall(r"\b(\w+) = ", line) if re.match(r"(int|long) ", line) else []:
+                        self.assertNotRegex("\n".join(lines[:i]), rf"\b{name}\b")
 
     def test_a_constant_too_large_for_its_type_wraps(self):
         self.assertEqual([arithmetic.literal(n, "int") for n in (7, -7, 2**31)], ["7", "(-7)", "(-2147483648)"])
