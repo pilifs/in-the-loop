@@ -3,6 +3,7 @@
 mod collaboration;
 mod index;
 mod integration;
+mod native;
 pub(crate) mod links;
 pub(crate) mod live;
 use integration::Integration;

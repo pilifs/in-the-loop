@@ -3,6 +3,8 @@
 mod agy;
 mod claude;
 mod codex;
+pub(crate) mod git;
+pub(crate) mod observations;
 pub(crate) mod hooks;
 pub(crate) mod origin;
 mod reactions;
@@ -12,7 +14,7 @@ pub(crate) mod window;
 pub use turns::{tools, ToolDetails, Turns};
 
 use crate::{lines::{at_once, lines, LONGEST}, Result};
-use itl_adapters::git;
+use itl_adapters::git as objects;
 use itl_engine::{journal::{Head, History}, sha256};
 use itl_local::{Asked, Known, Lookup, Store, Together, APPLICATION, PAYLOAD_LIMIT};
 use itl_standard::{workflow::{Pick, Workflow}, Archive, Fact, Id, Oid, Record, Source};
@@ -188,7 +190,7 @@ fn anchor(store: &impl Known, root: &Path, rows: &mut Vec<Record>) -> Result<Id>
         Some(Fact::Observed { .. }) => (),
         Some(_) => return Err("application anchor ID in use".into()),
         None => {
-            let value = git::resolve(root, "HEAD")?;
+            let value = objects::resolve(root, "HEAD")?;
             let commit = Oid::try_from(value.id)?;
             let parents = value.parents.into_iter().map(Oid::try_from).collect::<std::result::Result<_, _>>()?;
             rows.push(Record::new(id, Source::Git, Fact::Observed { commit, parents }));
@@ -1076,7 +1078,7 @@ pub fn run(mut args: &[&str]) -> Result<()> {
                 => Some((id.parse()?, *head)),
             _ => return Err("expected events append [--stream] [--launch INVOCATION HEAD]".into()),
         };
-        let root = git::root(&env::current_dir()?)?;
+        let root = objects::root(&env::current_dir()?)?;
         return if stream { append_stream(&root, launch) } else { append(&root, launch) };
     }
     let reactions = args.first() == Some(&"reactions");

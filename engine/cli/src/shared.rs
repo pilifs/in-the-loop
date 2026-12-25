@@ -107,8 +107,8 @@ pub(crate) struct Snapshot {
     pub more: usize,
 }
 
-pub(crate) fn snapshot<T>(commit: &Oid, extra: impl FnOnce(&Present, &work::View, &str) -> T) -> Result<Option<(Snapshot, T)>> {
-    let shared = match Shared::find(false) {
+pub(crate) fn snapshot<T>(root: &std::path::Path, commit: &Oid, extra: impl FnOnce(&Present, &work::View, &str) -> T) -> Result<Option<(Snapshot, T)>> {
+    let shared = match Shared::at(root, false) {
         Shared::Here(shared) => shared,
         Shared::Absent => return Ok(None),
         _ => return Err("shared history unavailable".into()),
@@ -125,14 +125,18 @@ impl Shared {
     /// The journal of the repository around this folder.
     pub fn find(historical: bool) -> Self {
         let Ok(here) = env::current_dir() else { return Self::Absent };
+        Self::at(&here, historical)
+    }
+
+    fn at(here: &std::path::Path, historical: bool) -> Self {
         // `itl work init` leaves this file. Without it nobody has set up a journal.
-        let Ok((_, git)) = checkout(&here) else { return Self::Absent };
+        let Ok((_, git)) = checkout(here) else { return Self::Absent };
         if let Err(error) = git.join("itl/repository").symlink_metadata() {
             if error.kind() == io::ErrorKind::NotFound { return Self::Absent; }
             if !historical { return Self::Unusable(error.to_string()); }
         }
         if historical { return Self::LeftOut; }
-        work::Shared::find(&here).map_or_else(|why| Self::Unusable(why.to_string()), Self::Here)
+        work::Shared::find(here).map_or_else(|why| Self::Unusable(why.to_string()), Self::Here)
     }
 
     /// None if this view has nothing to do with it.

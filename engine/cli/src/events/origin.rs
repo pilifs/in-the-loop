@@ -69,7 +69,7 @@ fn recorded(root: &Path, client: &str, caller: hooks::Caller) -> Result<Option<E
     Ok(Some(Evidence { journal, head, start }))
 }
 
-fn capture() -> Result<Value> {
+pub(super) fn capture() -> Result<Value> {
     if env::var_os("ITL_WRITER_SERVICE").is_some() || env::var_os("ITL_EVENT_NATIVE").is_some() {
         return Ok(unavailable("unavailable"));
     }

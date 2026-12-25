@@ -5,8 +5,20 @@ use crate::{agents::checkout, folder, fresh, payload, private, state, Result};
 use itl_engine::journal::sha256_hex;
 use std::{fs::{self, DirBuilder}, os::unix::{ffi::OsStrExt, fs::{DirBuilderExt, MetadataExt}}, path::{Path, PathBuf}};
 
+// A verified internal jj store needs only a report identity and receipts.
+// Do not change the definition of a checkout for recording or discovery.
+fn store(root: &Path) -> Result<(PathBuf, PathBuf)> {
+    if root.ends_with(".jj/repo/store/git") && root.canonicalize()? == root {
+        let owner = root.ancestors().nth(4).ok_or("missing workspace")?;
+        if !owner.join(".git").try_exists()? && root.join("objects").symlink_metadata()?.is_dir() {
+            return Ok((owner.to_owned(), root.to_owned()));
+        }
+    }
+    checkout(root)
+}
+
 pub fn repository(root: &Path) -> Result<String> {
-    let (_, git) = checkout(root)?;
+    let (_, git) = store(root)?;
     let meta = git.metadata()?;
     let born = meta.created().ok().and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok()).unwrap_or_default();
     Ok(sha256_hex(&[git.as_os_str().as_bytes(), &meta.dev().to_le_bytes(), &meta.ino().to_le_bytes(),
@@ -14,7 +26,7 @@ pub fn repository(root: &Path) -> Result<String> {
 }
 
 pub fn directory(root: &Path, create: bool) -> Result<PathBuf> {
-    let (worktree, git) = checkout(root)?;
+    let (worktree, git) = store(root)?;
     let (home, base) = state(&worktree)?;
     if base.starts_with(git) { return Err("expected private state outside Git".into()); }
     let version = base.join("provenance-v2");

@@ -1,5 +1,8 @@
-//! Resolve one explicit jj revision in an existing colocated Git worktree.
+//! Resolve saved jj revisions and check ownership of secondary workspaces.
 #![forbid(unsafe_code)]
+
+mod workspace;
+pub use workspace::{predecessors, workspace, Workspace};
 
 use crate::{git, Commit};
 use std::env;
@@ -23,8 +26,14 @@ pub fn resolve(cwd: &Path, revision: &str) -> io::Result<Commit> {
             "expected @, @- or a jj ID of at least four characters",
         ));
     }
+    if revision == "@-" {
+        if let Some(ws) = workspace(cwd)? { return ws.saved(); }
+    }
     let root = git::root(cwd)?;
     let repo = root.join(".jj/repo");
+    if revision == "@-" && root.join(".git").is_file() && repo.is_file() {
+        return workspace::verified(&root, true)?.saved();
+    }
     let store = repo.join("store");
     let target = fs::read_to_string(store.join("git_target"))?;
     if store.join(target.trim_end()).canonicalize()? != root.join(".git").canonicalize()? {

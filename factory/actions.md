@@ -323,6 +323,9 @@ An action changes something: a file, a store, a process or something outside thi
 
 | Action | Carried out by | Kept today | In itl |
 |---|---|---|---|
+| Switch ordinary Git recording on or off | `engine/cli/src/agents/git.rs` `run` | Git hooks and private manifest | missing |
+| Observe an ordinary Git commit | `engine/cli/src/events/observations.rs` `commit` | Git object | in part |
+| Record an amend or rebase mapping | `engine/cli/src/events/observations.rs` `rewrite` | Git rewrite notification | in part |
 | Ask to land a commit, or prepare a private one | `factory/landing/commit_writer.py` `request` | landing record | in part |
 | Relay prepared commits and landing outcomes after the writer releases its lock | `factory/landing/landing_relay.py` `deliver` | landing record and shared journal cursor | copied |
 | Bind a commit operation to its recorded caller or managed attempt | `factory/landing/commit_origin.py` `observe` | landing record | in part |

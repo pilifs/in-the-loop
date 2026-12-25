@@ -22,7 +22,8 @@ With Git and Python 3.11+, [check three recorded answers](../../.itl/README.md#a
 without saving anything. For a [browser review](#try-a-review-in-your-browser), `itl demo first-review`
 creates a private folder with an HTML page and its sample data.
 The demo and recording commands work without project initialization. No hook, service, telemetry, network request, Git or agent configuration change is needed.
-Only [`itl agents on`](#record-the-agents-in-a-project) adds a hook, to your own settings of Claude Code, Codex and agy.
+[`itl agents on`](#record-the-agents-in-a-project) adds hooks to your own settings of Claude Code, Codex and agy.
+[`itl agents git on`](#trace-an-ordinary-git-commit) separately enables Git notifications in one repository.
 The child you explicitly launch keeps its ordinary permissions, environment, repository access and network behavior.
 
 ## Set up a project
@@ -320,6 +321,59 @@ The [index](../local/README.md#commit-provenance) selects up to 4,096 writer rec
 A direct fallback checks that many recent records. Discovery covers up to 1,024 Git worktrees (1 MiB)
 and a turn interval covers up to 4,096 events of the selected session. Unrelated events do not use that allowance. It reports a gap when evidence falls outside these bounds. Keep reports private.
 
+### Trace an ordinary Git commit
+
+Run `itl why HEAD --collaboration` in any ordinary Git checkout. The report starts with the exact
+commit, tree and parents. It says “not on record” where the local evidence gives no maker,
+predecessor or review. This also works in a fresh clone. Author names, messages and similar
+patches cannot identify a session. The query leaves recording settings alone.
+
+To record future Git operations on Linux, ask the user before enabling the hooks.
+
+```sh
+itl agents git
+itl agents git on
+git commit -m "Describe the change"
+itl why --collaboration
+itl agents git off
+```
+
+This opt-in covers the common Git directory and linked worktrees for this user. The installed
+`itl` must be on PATH outside the checkout. The default hooks directory and Git directory must
+belong to the user. World-writable directories and Git config files are refused. Group writes
+require a private enclosing folder or a verified private primary group with no access ACL.
+Only local membership files are checked. A custom hooks path,
+configured hook for these events or occupied hook name prevents setup. `itl agents` reports status.
+`itl agents off` disables both kinds of recording. Either off command preserves history and
+leaves edited or replaced Git hooks in place. `ITL_HOOKS=off` excludes a command.
+
+A committed `reference-transaction` and a `post-commit` from the same Git process and worktree
+identify the new object even if HEAD moves. A branch update alone provides no maker.
+With [agent recording](#record-the-agents-in-a-project) enabled, the reader can also verify
+a session or the exact committing call and turn. The Git observer uses Linux process metadata.
+Hidden processes, unsupported commands, disabled hooks, a full journal or a failed callback
+can leave gaps. Failure to record leaves Git free to finish.
+
+In [v2 JSON](#pin-and-replay-a-commit-report), `git.observations` distinguishes separate operations
+on one object. Git `origins` give the source journal and record. Their `extent` is `session` or
+`committing-call`. Only the latter can include the observed turn and tool start. The observer
+records no command, path, message, provider session name or author address.
+
+Each `predecessors` entry gives an earlier commit and the evidence for that direct step.
+Git's `post-rewrite` supplies amend and rebase pairs, including multiple inputs to a squash.
+A registered jj repository can supply a `jj-evolog` operation. A verified writer replacement
+supplies a `writer-line` record. Ask about the earlier ID separately for its maker, turns
+and review. The recorded edge remains visible if Git prunes an
+intermediate object. Its unavailable tree and unconfirmed maker stay out of the answer.
+A review covers only its recorded range. No rewrite extends that range.
+
+In a registered jj workspace without its own `.git`, these optional views and `--origins`
+resolve the default or `jj:@-` to the single saved parent. You can also give a full commit ID.
+A merge or root working copy requires the full ID. The [workspace check](../adapters/README.md#local-history)
+verifies the owner, workspace registration and Git store. Fresh repositories need no config ID. A shared store uses the owner's recorded evidence. A jj internal bare store
+has no worktree streams to discover. Unsaved edits remain untouched. A linked Git worktree
+keeps its own HEAD.
+
 ### Pin and replay a commit report
 
 To follow a commit across linked worktrees, ask for `itl-provenance/v2`. Keep the JSON in a private file.
@@ -330,7 +384,7 @@ itl why "$commit" --json=v2 --tools > "$report"
 itl why "$commit" --as-of "$report"
 ```
 
-A live report defaults to HEAD. It includes Git tree and parents when available, verified writer `origins` and
+A live report defaults to HEAD. It includes Git tree and parents when available, Git and writer `origins`, writer
 `landings`, and the repository's session and invocation `assertions` with any withdrawals. `--tools` adds
 ordered tool starts through each observed commit call, including its turn and launch. Later results do not
 extend that interval. Shared events identify the source journal, ID and sequence. A matching copy of a
@@ -344,7 +398,7 @@ The query leaves every queue alone. Two competing recordings are `ambiguous`. A 
 `coverage.freshness` distinguishes a current read from incomplete catch-up. `coverage.capture` and `gaps` describe
 limits of the available evidence. An unavailable Git object leaves `git` null when recorded facts identify the full ID.
 
-The `snapshot` pins repository identity, rules, registered sources, writer record and descriptor, the shared head
+The `snapshot` pins repository identity, rules, registered sources, writer record, descriptor and available control, the shared head
 and each available private journal head separately. These positions have independent orders. An append beyond a
 pin belongs to a later report. The [local index](../local/README.md#commit-provenance) catches up without a daemon.
 A checked report stays reproducible after later appends and packing, including a pending observation.

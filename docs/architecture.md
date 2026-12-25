@@ -33,6 +33,12 @@ A shared request can arrive before the tool start that explains it. Substituting
 source during replay could turn a pending observation into a confirmed call, or revive a withdrawn assertion.
 Check the recorded boundaries and current withdrawals before reproducing an answer.
 
+A [Git commit observation](../engine/cli/README.md#trace-an-ordinary-git-commit) needs the exact
+object from the same operation. HEAD may already have moved when a hook reads it. Rewrites
+can preserve the complete tree while changing the parents or the range reviewed. Follow a
+recorded predecessor to inspect earlier work. Keep authorship and reviews on the objects
+their own evidence identifies.
+
 ## A result answers the question that was checked
 
 State the claim, domain, observations and independent controls before judging an answer.
