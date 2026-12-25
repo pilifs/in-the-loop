@@ -1,11 +1,14 @@
 """A small in-process queue and writer, with a single handover and failure cuts."""
 from contextlib import nullcontext
 import json
+import math
+import os
 from pathlib import Path
 from types import SimpleNamespace
 from factory.landing import writer_ledger
 from factory.briefs import writer_runs
 import tempfile
+import time
 import unittest
 from unittest.mock import patch
 
@@ -310,6 +313,159 @@ class Intake(unittest.TestCase):
             delivery.apply(q, self.root, args, intake.prepare)
             self.assertEqual(len(inbox.inventory(self.root, q.read(self.root))), 1)
         self.assertEqual(len(q.read(self.root)["entries"]), 1)
+
+    def notices(self, *times):
+        """Which drafts a look names at each of TIMES, with the reminder clock standing still in between."""
+        out = []
+        for at in times:
+            with patch.object(inbox.time, "time", return_value=at):
+                said = inbox.notice(self.root) or {}
+            out.append([Path(r["file"]).name for r in said.get("submissions", [])])
+        return out
+
+    def test_a_damaged_list_of_notices_costs_one_repeat_and_hides_no_draft(self):
+        self.enterContext(patch.object(inbox, "QUIET_SECONDS", 0))
+        self.enterContext(patch.object(db.os, "fsync"))     # some fifty small writes, and no power cut
+        auto = self.file.parent.parent / "auto"
+        auto.mkdir()
+        manual, drop, broken, busy = self.file, auto / "drop.md", auto / "empty.md", auto / "busy.md"
+        drop.write_text("# Drop\n")
+        broken.touch()
+        busy.write_text("# Still being written\n")
+        os.utime(busy, (time.time() + 3600,) * 2)
+        seen = inbox.private(self.root) / "seen.json"
+        start = 1_800_000_000.0
+        self.assertEqual(self.notices(start), [["sample.md", "drop.md", "empty.md"]])
+        good = json.loads(seen.read_bytes())
+        mine, theirs = (str(path.relative_to(self.root)) for path in (drop, manual))
+
+        def row(value):
+            return json.dumps({**good, mine: value}).encode()
+
+        key = good[mine]["key"]
+        whole = {"torn": json.dumps(good).encode()[:60], "empty": b"", "no text": b"\xff\xfe\x00{", "list": b"[]", "scalar": b"7",
+                 "null": b"null", "nested": b"[" * 200_000}
+        one = {"null row": row(None), "no time": row({"key": key}), "text time": row({"key": key, "at": "x"}),
+               "no number": row({"key": key, "at": math.nan}), "endless": row({"key": key, "at": 10**400}), "no key": row({"at": start})}
+        later = start + 100
+        for name, content in (whole | one).items():
+            with self.subTest(name):
+                seen.write_bytes(content)
+                names = ["drop.md"] if name in one else ["sample.md", "drop.md", "empty.md"]
+                self.assertEqual(self.notices(later, later, later + 899, later + 900), [names, [], [], ["drop.md"]])
+                rows = json.loads(seen.read_bytes())
+                self.assertEqual(rows[mine]["at"], later + 900)
+                if name in one:      # the rows beside the broken one keep their own time
+                    self.assertEqual({k: v for k, v in rows.items() if k != mine}, {k: v for k, v in good.items() if k != mine})
+        # A clock that was far ahead does not silence the reminder, and only a changed draft wakes again.
+        seen.write_bytes(row({"key": key, "at": start * 2}))
+        self.assertEqual(self.notices(later, later), [["drop.md"], []])
+        manual.write_text("# Example, revised\n")
+        self.assertEqual(self.notices(later, later), [["sample.md"], []])
+        # No reminder reads the time of a manual draft, and a row without a real one is still replaced.
+        rows = json.loads(seen.read_bytes())
+        for value in ({"at": False}, {"at": None}, {}):
+            seen.write_text(json.dumps({**rows, theirs: {"key": rows[theirs]["key"], **value}}))
+            self.assertEqual(self.notices(later, later), [["sample.md"], []])
+            self.assertEqual(json.loads(seen.read_bytes()), rows)
+        # Nothing to say, and still repaired.
+        for path in (manual, drop, broken, busy):
+            path.unlink()
+        seen.write_bytes(b"[]")
+        self.assertEqual((self.notices(later), json.loads(seen.read_bytes())), ([[]], {}))
+
+    def test_a_file_error_stays_visible_beside_the_drafts_and_resets_nothing(self):
+        self.enterContext(patch.object(inbox, "QUIET_SECONDS", 0))
+        self.file.with_suffix(".intake.md").write_text("private advice")
+        inbox.notice(self.root)
+        seen = inbox.private(self.root) / "seen.json"
+        before, read = seen.read_bytes(), Path.read_bytes
+
+        def denied(path):
+            if path == seen:
+                raise PermissionError(13, "Permission denied")
+            return read(path)
+
+        failures = {"read": patch.object(Path, "read_bytes", denied),
+                    "write": patch.object(db, "write_atomic", side_effect=PermissionError(13, "Permission denied"))}
+        for name, failure in failures.items():
+            with self.subTest(name):
+                if name == "write":
+                    self.file.write_text("# Example, revised\n")
+                with failure:
+                    said = [q.watch_look(self.root)["flags"]["intake"] for _ in range(2)]
+                self.assertEqual(said[0], said[1])
+                self.assertIn("Permission denied", said[0]["problem"])
+                self.assertEqual([Path(r["file"]).name for r in said[0]["submissions"]], ["sample.md"])
+                self.assertNotIn("private advice", json.dumps(said))
+                self.assertEqual(seen.read_bytes(), before)
+        self.assertEqual(q.read(self.root)["entries"], [])
+        self.commit.assert_not_called()
+        # The queue itself is no list of notices: a damaged one still stops the look.
+        (self.root / q.QUEUE).write_text("[]")
+        self.assertIn("invalid existing queue", inbox.notice(self.root)["problem"])
+        with self.assertRaisesRegex(q.Problem, "invalid existing queue"):
+            q.watch_look(self.root)
+
+    def drafts(self, **files):
+        """Put drafts into the inbox: manual_alpha="text" for manual/alpha.md. Two underscores stand for a dash."""
+        for name, text in files.items():
+            mode, stem = name.split("_", 1)
+            path = self.file.parent.parent / mode / (stem.replace("__", "-") + ".md")
+            path.parent.mkdir(exist_ok=True)
+            path.write_text(text)
+
+    def collisions(self):
+        found = intake.listing(self.root, q.read(self.root), False).get("conflicts", [])
+        return [(c["shared"], [f.removeprefix("briefs/inbox/") for f in c["files"]]) for c in found]
+
+    def test_a_listing_names_each_group_of_colliding_drafts_once(self):
+        self.drafts(**{f"auto_step{n}": f"# Step {n}\n" for n in range(9)})
+        before = intake.listing(self.root, q.read(self.root), False)
+        self.assertEqual((len(before["inbox"]), "conflicts" in before), (10, False))
+        long = "x" * 40
+        self.drafts(auto_alpha="# One\n", auto_alpha__brief="# Two\n", manual_alpha="# Three\n",
+                    **{f"manual_{long}__first": "# Four\n", f"manual_{long}__second": "# Five\n"},
+                    manual_early="# Same\n", auto_late="# Same\n", auto_late__brief="# Same\n",
+                    manual_twin="# Same twin\n", auto_twin="# Same twin\n", auto_other="# Same twin\n",
+                    auto_early__brief="")
+        self.file.with_name("early.intake.md").write_text("private advice")
+        (self.file.parent.parent / "auto/late.intake.md").write_text("another secret")
+        (self.file.parent.parent / "auto/alpha.artifacts").write_text("no folder")
+        # The two late drafts share a queue name and the twins a file name. Another name would not let them in.
+        wanted = [("text", ["manual/early.md", "auto/late-brief.md", "auto/late.md"]),
+                  ("text", ["manual/twin.md", "auto/other.md", "auto/twin.md"]),
+                  ("file name", ["manual/alpha.md", "auto/alpha.md"]),
+                  ("queue name", ["manual/alpha.md", "auto/alpha-brief.md", "auto/alpha.md"]),
+                  ("queue name", [f"manual/{long}-first.md", f"manual/{long}-second.md"])]
+        files = {p: p.read_bytes() for p in self.root.rglob("*") if p.is_file()}
+        self.assertEqual(self.collisions(), wanted)
+        with patch.object(inbox, "QUIET_SECONDS", 0):      # the same while the files settle and afterwards
+            self.assertEqual(self.collisions(), wanted)
+        said = json.dumps(intake.listing(self.root, q.read(self.root), False))
+        for private in ("private advice", "another secret", "Same", db.sha256_bytes(b"# Same\n")):
+            self.assertNotIn(private, said)
+        self.assertEqual(files, {p: p.read_bytes() for p in self.root.rglob("*") if p.is_file()})
+
+    def test_a_named_collision_is_refused_and_an_admitted_draft_leaves_the_groups(self):
+        self.drafts(manual_alpha="# One\n", manual_alpha__brief="# Two\n", auto_alpha="# Three\n", auto_copy="# One\n")
+        unrelated = self.preview(self.args())["preview"]
+        self.assertEqual(self.collisions(), [("text", ["manual/alpha.md", "auto/copy.md"]), ("file name", ["manual/alpha.md", "auto/alpha.md"]),
+                                             ("queue name", ["manual/alpha-brief.md", "manual/alpha.md", "auto/alpha.md"])])
+        self.assertEqual(self.preview(self.args())["preview"], unrelated)
+        self.commit.side_effect = RuntimeError("interrupted")
+        with self.assertRaises(RuntimeError):
+            self.approve(self.args(name="manual/alpha.md"))
+        left = [("queue name", ["manual/alpha-brief.md", "auto/alpha.md"])]
+        self.assertEqual(self.collisions(), left)          # its receipt is still pending
+        self.commit.side_effect = None
+        delivery.finish(q, self.root, "alpha")
+        self.assertEqual(self.collisions(), left)
+        for draft, options, refusal in (("alpha-brief", (), "alpha already exists"), ("copy", ("--name", "other"), "already belongs"),
+                                        ("auto/alpha.md", ("--name", "other"), "Rename it")):
+            with self.subTest(draft), self.assertRaisesRegex(q.Problem, refusal):
+                self.preview(self.args(*options, name=draft))
+        self.assertEqual(self.preview(self.args("--name", "other", name="alpha-brief"))["name"], "other")
 
     def test_admission_crash_does_not_start_or_duplicate(self):
         args = self.args()

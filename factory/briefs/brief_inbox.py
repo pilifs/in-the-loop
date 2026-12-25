@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import os
 from pathlib import Path
 import stat
@@ -10,10 +11,15 @@ import time
 
 from factory.briefs import durable_brief
 from factory.briefs import queue_state
-from factory.briefs.queue_settings import Problem
+from factory.briefs.queue_settings import Problem, name_for
 
 INBOX = Path("briefs/inbox")
 QUIET_SECONDS = 5
+REMIND_SECONDS = 900
+# What drafts can share that lets only one of them in, the strictest first, and what the person can do.
+SHARED = (("text", "Only one draft with this text can be admitted, under any name. Compare their notes and attachments, then choose"),
+          ("file name", "Preview one as manual/NAME.md or auto/NAME.md. Before the others follow, rename them with their notes and attachments"),
+          ("queue name", "The first one admitted takes this queue name. Preview the others with another --name"))
 
 
 def private(root):
@@ -92,12 +98,17 @@ def inputs(source):
 
 
 def inventory(root, data):
-    """Scan only submissions. A broken neighbor must not interrupt dispatch."""
-    items = []
+    """What a listing or a notice says of each submission."""
+    return [row for row, _ in submissions(root, data)]
+
+
+def submissions(root, data):
+    """Scan only submissions. A broken neighbor must not interrupt dispatch. Beside each row stands the digest of its
+    text, None where that can't be read. It stays out of the row, which is shown and tells one notice from another."""
     known = {e["intake"]["sourceSha256"]: e for e in queue_state.everywhere(data)
              if e.get("intake", {}).get("sourceSha256")}
     for mode, path in paths(root):
-        row = {"file": str(path.relative_to(root)), "mode": mode}
+        row, sha = {"file": str(path.relative_to(root)), "mode": mode}, None
         try:
             raw, note = inputs(path)
             sha = hashlib.sha256(raw).hexdigest()
@@ -136,8 +147,46 @@ def inventory(root, data):
                 row["status"] = "settling"
         except (OSError, ValueError, Problem) as exc:
             row.update(status="needs attention", problem=str(exc))
-        items.append(row)
-    return items
+        yield row, sha
+
+
+def conflicts(found):
+    """The drafts among FOUND (submissions) that can't all be admitted as they are, in groups, the strictest first.
+    A draft that belongs to a queue entry already is left out: its row says so."""
+    groups = {}
+    for row, sha in found:
+        if sha is None or "name" in row:
+            continue
+        path = Path(row["file"])
+        keys = (sha, path.name, name_for(path, set()))
+        for level, key in enumerate(keys):
+            groups.setdefault((level, key), []).append((row["file"], keys))
+    out = []
+    for (level, key), drafts in sorted(groups.items(), key=lambda group: group[0][0]):
+        # Drafts that all share something stricter are in that group already, and this remedy would not help them.
+        if len(drafts) > 1 and all(len({keys[stricter] for _, keys in drafts}) > 1 for stricter in range(level)):
+            shared, remedy = SHARED[level]
+            out.append({"shared": shared, **({"name": key} if shared == "queue name" else {}),
+                        "files": [file for file, _ in drafts], "next": remedy})
+    return out
+
+
+def earlier_notices(path):
+    """The saved list of earlier notices, and the rows of it that can be relied on. The list only prevents repeats,
+    so whatever is damaged counts as never said. A list that can't be read is an error of its own."""
+    def sound(row):
+        try:
+            return isinstance(row["key"], str) and not isinstance(row["at"], bool) and math.isfinite(row["at"])
+        except (KeyError, TypeError, OverflowError):
+            return False
+
+    try:
+        saved = json.loads(path.read_bytes())
+    except FileNotFoundError:
+        return {}, {}
+    except (ValueError, RecursionError):
+        return None, {}
+    return saved, {file: row for file, row in saved.items() if sound(row)} if isinstance(saved, dict) else {}
 
 
 def notice(root, data=None):
@@ -145,23 +194,31 @@ def notice(root, data=None):
     try:
         if not (root / INBOX).is_dir():
             return None
-        seen = private(root) / "seen.json"
         rows = [r for r in inventory(root, data if data is not None else queue_state.read(root))
                 if r["status"] != "settling"]
-        current = {r["file"]: queue_state.digest(r) for r in rows}
-        previous = json.loads(seen.read_bytes()) if seen.exists() else {}
-        now = time.time()
-        # Retry an unhandled automatic request after a lost wake. Manual drafts notify once.
-        changed = [r for r in rows if previous.get(r["file"], {}).get("key") != current[r["file"]]
-                   or (r["status"] == "needs watcher assessment"
-                       and previous[r["file"]]["at"] + 900 <= now)]
-        if changed or current.keys() != previous.keys():
-            new = {r["file"]: {"key": current[r["file"]], "at": now} if r in changed
-                   else previous[r["file"]] for r in rows}
-            durable_brief.write_atomic(seen, json.dumps(new))
-        if changed:
-            return {"kind": "intake", "submissions": changed,
-                    "note": "Review auto submissions with /intake-brief. Manual drafts await the user."}
     except (OSError, Problem, KeyError, ValueError, TypeError) as exc:
         return {"kind": "intake", "problem": str(exc)}
-    return None
+    seen, now, failed = private(root) / "seen.json", time.time(), None
+    current = {r["file"]: queue_state.digest(r) for r in rows}
+    try:
+        saved, previous = earlier_notices(seen)
+    except OSError as exc:
+        saved, previous, failed = None, {}, exc
+    # Retry an unhandled automatic request after a lost wake. Manual drafts notify once.
+    # A time far ahead, from a clock that was wrong, must not silence the retry.
+    changed = [r for r in rows if previous.get(r["file"], {}).get("key") != current[r["file"]]
+               or (r["status"] == "needs watcher assessment" and abs(now - previous[r["file"]]["at"]) >= REMIND_SECONDS)]
+    named = {r["file"] for r in changed}
+    new = {file: {"key": key, "at": now} if file in named else previous[file] for file, key in current.items()}
+    if not failed and new != saved:
+        try:
+            durable_brief.write_atomic(seen, json.dumps(new))
+        except OSError as exc:
+            failed = exc
+    said = {"kind": "intake", **({"problem": str(failed)} if failed else {})}
+    if changed:
+        said.update(submissions=changed, note="Review auto submissions with /intake-brief. Manual drafts await the user."
+                    + (" The list of earlier notices can't be read or saved, so these repeat until that is fixed." if failed else
+                       " The list of earlier notices was damaged and is rebuilt, so some of these can be repeats." if saved != previous
+                       else ""))
+    return said if changed or failed else None
