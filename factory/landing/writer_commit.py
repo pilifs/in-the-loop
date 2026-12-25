@@ -8,7 +8,7 @@ import json
 from pathlib import Path
 import uuid
 
-from factory.landing import change_log
+from factory.landing import change_log, commit_origin
 from factory.landing.commit_writer import Authority, LINE, WriterError, key
 from factory.base.places import scratch
 from factory.landing.writer_workspace import abandon_candidate, jj, private_phase, refresh
@@ -419,6 +419,7 @@ def commit(services, authority, only, message, explicit=None):
             if selected(prior["paths"], [path]):
                 print("in the commit: " + path)
         return 0
+    operation = commit_origin.Operation.start(root)
     check_sizes(authority, only)
     max_attempts = 3 if (integration and not explicit) else 1
     result = replaced = None
@@ -467,12 +468,13 @@ def commit(services, authority, only, message, explicit=None):
         if only is not None and not own:
             raise WriterError("no path named after --only has a change that a commit could take")
         candidate, change, traced = prepare(services, authority, source, parents[:1] if only else parents, own, message, only=only)
+        origin = operation.selected(attempt_no, snapshot, source, own, traced)
         services.operations.note_commit_made(change, services.state.running_session())
         submission = explicit["submission"] if explicit else "commit/" + key([snapshot, own, message])
         # jj diff on a merge shows resolutions alone. Validate the entire incoming change from parent one.
         paths = None if len(parents) > 1 and not only else sorted(set(own + traced))
         if integration or explicit:
-            result = submit(services, authority, submission, expected, candidate, paths=paths, replaces=replaced)
+            result = submit(services, authority, submission, expected, candidate, paths=paths, replaces=replaced, origin=origin)
             if result["state"] not in ("accepted", "satisfied"):
                 if result["state"] == "stale":
                     replaced = result["attempt"]  # the next try has another submission: it is named after its snapshot
@@ -496,6 +498,7 @@ def commit(services, authority, only, message, explicit=None):
                 policy=check.policy(candidate),
                 phase=phase,
                 prepared=True,
+                origin=origin,
             )
             # A phase's private commit can be retained before its watcher admits the complete phase.
             result = {"state": "prepared", "submission": submission, "attempt": attempt["attempt"],

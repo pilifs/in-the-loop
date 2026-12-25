@@ -12,7 +12,7 @@ import tomllib
 import unittest
 from unittest import mock
 
-from factory.landing import commit_writer
+from factory.landing import commit_origin, commit_writer
 from factory.landing.commit_writer import Authority, JOURNAL, LINE, WriterError
 from factory.base import person
 from factory.landing import landing_record
@@ -45,6 +45,20 @@ class Actor(unittest.TestCase):
             with mock.patch("factory.landing.writer_effects.consume", side_effect=KeyboardInterrupt), self.assertRaises(KeyboardInterrupt):
                 writer.run(services, ["serve", "notify", "--once"])
             self.assertEqual(person.actor()["id"], "maintenance")
+
+    def test_only_structured_observations_can_reach_a_receipt(self):
+        capture = dict(version=1, basis="observed-call", client="codex", session="1" * 32, journal="2" * 64,
+                       head="3" * 64, launch="4" * 32, call="5" * 32, offset=0, turn="6" * 32)
+        self.assertEqual(commit_origin.checked(capture), capture)
+        for change in [dict(offset=True), dict(head="short"), dict(turn="/file"), dict(call=None), dict(extra="private"),
+                       dict(gap="private"), dict(client="private"), dict(basis="observed-session")]:
+            self.assertEqual(commit_origin.checked(capture | change), commit_origin.gap("invalid-observation"))
+        with mock.patch.object(commit_origin, "observe", side_effect=TimeoutError("private")):
+            operation = commit_origin.Operation.start(Path(__file__).resolve().parents[2])
+            self.assertEqual(operation.caller, commit_origin.gap("unavailable"))
+        with mock.patch.object(commit_origin.subprocess, "run") as cli:
+            self.assertEqual(commit_origin.observe(None, {"kind": "service"}), commit_origin.gap("service"))
+            cli.assert_not_called()
 
     def test_who_asks(self):
         def who(*parents, **env):
@@ -134,6 +148,62 @@ class Landings(unittest.TestCase):
         with (mock.patch.object(Step, "lines", lambda step: self.authority.write(step.objects) or []), mock.patch.object(Record, "ask", lambda *_: False),
               mock.patch.object(Record, "close", lambda *_, **__: None), mock.patch.object(Record, "answers", lambda *_: [])):
             yield Authority(self.root)
+
+    @cost("tool")
+    def test_origin_belongs_to_the_frozen_operation_even_after_a_retry(self):
+        from factory.services import dark_box
+        sys.path.append(str(Path(commit_origin.__file__).parents[2] / "engine/python"))
+        self.addCleanup(sys.path.pop)
+        candidate = self.commit("made twice")
+        def receipt():
+            op = commit_origin.Operation("a" * 32, "b" * 64, commit_origin.gap("unavailable"))
+            return op.selected(0, candidate, candidate, ["one"], ["two"])
+        private = self.ask("private", candidate, origin=receipt(), prepared=True)
+        self.assertNotIn("origin", private)
+        other = dict(receipt(), operation="c" * 32)
+        self.assertEqual(self.ask("private", candidate, origin=other, prepared=True), private)
+        self.assertEqual(self.land("direct", candidate, origin=other)["state"], "accepted")
+        _, made, asked, landed = self.records()
+        self.assertEqual([row["origin"]["operation"] for row in (made, asked)], ["a" * 32, "c" * 32])
+        self.assertNotIn("origin", landed)
+        for row in (made, asked):
+            origin = row["origin"]
+            self.assertEqual((origin["candidate"], origin["parents"]), (candidate, [private["before"]]))
+            self.assertEqual(origin["tree"], private["tree"])
+            self.assertNotIn("origin", row["data"])
+            self.assertNotIn("origin", self.authority.read(row["data"]["request"])[0])
+            self.assertNotIn("origin", json.dumps(dark_box.from_record(row["id"], row, set())))
+        self.assertEqual(landed["inputs"], [asked["id"]])
+
+    @cost("tool")
+    def test_direct_origin_survives_refusal_and_lost_landing_reply(self):
+        candidate = self.commit("direct")
+        op = commit_origin.Operation("a" * 32, "b" * 64, commit_origin.gap("unavailable"))
+        origin = op.selected(0, candidate, candidate, [], [])
+        request = self.ask("direct", candidate, origin=origin)
+        attempt = request["attempt"]
+        refused = self.authority.admit(attempt, mock.Mock(side_effect=ValueError("blocked")))
+        self.assertEqual(refused["state"], "blocked")
+        self.assertEqual(self.ask("direct", candidate, origin=dict(origin, operation="c" * 32)), request)
+
+        # Git has committed the landing before the writer remembers its answer.
+        with mock.patch.object(self.authority.record, "landed", side_effect=InterruptedError), self.assertRaises(InterruptedError):
+            self.authority.admit(attempt, lambda *_: {})
+        receipt = Authority(self.root).admit(attempt, self.fail)
+        self.assertEqual((receipt["state"], receipt["after"]), ("accepted", candidate))
+
+        _, first, refusal, retry, landed = self.records()
+        rows = [first, refusal, retry, landed]
+        self.assertEqual([row["kind"] for row in rows], ["LandingRequested", "LandingRefused", "LandingRequested", "CommitLanded"])
+        self.assertEqual([row["inputs"] for row in rows], [[], [first["id"]], [refusal["id"]], [retry["id"]]])
+        self.assertEqual({row["data"]["attempt"] for row in rows}, {attempt})
+        self.assertEqual(first["origin"]["operation"], op.operation)
+        for row in (refusal, retry, landed):
+            self.assertNotIn("origin", row)
+        pin = first["data"]["request"]
+        self.assertEqual(retry["data"]["request"], pin)
+        self.assertEqual(self.authority.read(pin)[0], request)
+        self.assertEqual(landed["data"]["landing"], receipt["descriptor"])
 
     @cost("tool")
     def test_batched_reads_reject_invalid_control_and_journal_descriptors(self):

@@ -10,6 +10,7 @@ mod caller;
 mod claude;
 mod codex;
 pub(crate) use caller::{asker, caller, Asker, Caller};
+pub(super) use caller::caller_process;
 
 use super::{identity, stage, unpack, visit, Event, Events};
 use crate::{observed, Result};
@@ -117,7 +118,11 @@ fn handle(parts: &[&str]) -> Id {
 pub(crate) fn session(client: &str, conversation: &str) -> Id { handle(&["session", client, conversation]) }
 
 /// A private handle for something that the client named within this conversation.
-fn within(session: Id, what: &str, id: &str) -> String { handle(&[what, &session.to_string(), id]).to_string() }
+fn scoped(session: Id, what: &str, id: &str) -> Id { handle(&[what, &session.to_string(), id]) }
+
+fn within(session: Id, what: &str, id: &str) -> String { scoped(session, what, id).to_string() }
+
+pub(crate) fn agent_handle(session: Id, id: &str) -> Id { scoped(session, "agent", id) }
 
 /// The fields of one call. Each is read on its own, so that a field of an unexpected type costs only itself.
 struct Call<'a> {
@@ -322,14 +327,45 @@ pub(crate) fn write(root: &Path) -> Result<()> {
     while ready(queue.files()?).next().is_some() {
         let store = Lookup::writer(root)?;
         // Look again. Another process may have written them while this one waited for its turn.
-        let (files, queued): (Vec<_>, Vec<_>) = ready(queue.files()?).take(4 * FULL).unzip();
-        let rows = records(&store, queued)?;
-        if !rows.is_empty() { store.append_with_head(rows)?; }
-        for file in files {
-            match fs::remove_file(file) {
-                Err(e) if e.kind() != io::ErrorKind::NotFound => return Err(e.into()),
-                _ => {}
-            }
+        flush(store, ready(queue.files()?).take(4 * FULL))?;
+    }
+    Ok(())
+}
+
+/// Seal just this session through the tool start, or the session start if
+/// the client names no call. A missing or blocked start leaves the queue alone.
+pub(super) fn through_start(root: &Path, client: &str, session: Id, call: Option<Id>) -> Result<()> {
+    let queue = Queue::of(root)?;
+    if queue.count_up_to(1)? == 0 { return Ok(()); }
+    let store = Lookup::writer(root)?;
+    match call {
+        Some(id) if store.knows(id)? => return Ok(()),
+        None if store.launch(session)?.is_some() => return Ok(()),
+        _ => (),
+    }
+    // An unrelated backlog must neither exhaust this caller's allowance nor
+    // make us decode other sessions. Include unfinished slots in the prefix.
+    let owner = format!("{client}-{session}");
+    let files = queue.files()?.into_iter().filter(|file| Place::of(file).is_some_and(|place| place.owner == owner))
+        .take(4 * FULL).collect();
+    let mut batch = Vec::new();
+    for (file, queued) in ready(files) {
+        if queued.session != session { break; }
+        let last = match call { Some(id) => queued.event.id()? == id, None => queued.event.kind == "SessionStarted" };
+        batch.push((file, queued));
+        if last { return flush(store, batch.into_iter()); }
+    }
+    Ok(())
+}
+
+fn flush(store: Lookup, batch: impl Iterator<Item = (PathBuf, Queued)>) -> Result<()> {
+    let (files, queued): (Vec<_>, Vec<_>) = batch.unzip();
+    let rows = records(&store, queued)?;
+    if !rows.is_empty() { store.append_with_head(rows)?; }
+    for file in files {
+        match fs::remove_file(file) {
+            Err(e) if e.kind() != io::ErrorKind::NotFound => return Err(e.into()),
+            _ => {}
         }
     }
     Ok(())

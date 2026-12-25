@@ -1,0 +1,583 @@
+//! A bounded live view of the writer's private chain. No message search, projector,
+//! wall clock, mutable checkout state or shared-journal cursor participates.
+use crate::{events::{hooks, window::{self, Boundary}}, Result};
+use itl_adapters::{git, Commit};
+use itl_standard::{Id, Oid};
+use serde::{Deserialize, Serialize};
+use serde_json::Value;
+use std::{collections::{BTreeSet, HashMap}, io::Write, path::Path};
+
+#[derive(Deserialize, Serialize)]
+struct Receipt {
+    version: u32,
+    repository: String,
+    operation: Id,
+    occurrence: u32,
+    workspace: Option<String>,
+    candidate: Oid,
+    parents: Vec<Oid>,
+    tree: Oid,
+    snapshot: Oid,
+    source: Oid,
+    selected: String,
+    generated: String,
+    caller: Caller,
+}
+
+#[derive(Deserialize, Serialize)]
+struct Caller {
+    version: u32,
+    #[serde(flatten)]
+    link: Link,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    gap: Option<String>,
+}
+
+#[derive(Deserialize, Serialize)]
+#[serde(tag = "basis", rename_all = "kebab-case")]
+enum Link {
+    ObservedCall(Boundary),
+    ObservedSession { journal: String, head: String, client: String, session: Id },
+    Unavailable,
+}
+
+fn digest(s: &str) -> bool {
+    s.len() == 64 && s.bytes().all(|b| b.is_ascii_hexdigit() && !b.is_ascii_uppercase())
+}
+
+impl Caller {
+    fn session(&self) -> Option<(&str, Id)> {
+        match &self.link {
+            Link::ObservedCall(b) => Some((&b.client, b.session)),
+            Link::ObservedSession { client, session, .. } => Some((client, *session)),
+            Link::Unavailable => None,
+        }
+    }
+
+    fn valid(&self) -> bool {
+        if self.version != 1 || !matches!(self.gap.as_deref(), None | Some("unavailable" | "service" | "excluded" |
+            "managed" | "invalid-observation" | "session-unconfirmed" | "call-unavailable" | "call-unconfirmed" |
+            "turn-unavailable" | "launch-incomplete")) { return false; }
+        let (journal, head) = match &self.link {
+            Link::ObservedCall(b) => (&b.journal, &b.head),
+            Link::ObservedSession { journal, head, .. } => (journal, head),
+            Link::Unavailable => return self.gap.is_some(),
+        };
+        digest(journal) && digest(head) && matches!(self.session(), Some(("codex" | "agy" | "claude", _)))
+    }
+}
+
+impl Receipt {
+    fn valid(&self, candidate: &Oid) -> bool {
+        let width = candidate.to_string().len();
+        self.version == 1 && &self.candidate == candidate && self.caller.valid()
+            && self.workspace.as_deref().is_none_or(digest)
+            && [&self.repository, &self.selected, &self.generated].iter().all(|s| digest(s))
+            && self.parents.iter().chain([&self.tree, &self.snapshot, &self.source]).all(|oid| oid.to_string().len() == width)
+    }
+}
+
+#[derive(Clone, Copy, Deserialize, Serialize, PartialEq)]
+enum Kind {
+    LandingRecordStarted, CommitPrepared, LandingRequested, CommitLanded, SubmissionSatisfied,
+    LandingRefused, LandingRestarted, LandingGivenUp,
+}
+
+#[derive(Deserialize)]
+struct Record {
+    schema: String,
+    version: u32,
+    kind: Kind,
+    inputs: Vec<Oid>,
+    actor: Value,
+    data: Facts,
+    origin: Option<Value>,
+}
+
+#[derive(Deserialize)]
+struct Facts {
+    candidate: Option<Oid>,
+    request: Option<Oid>,
+    attempt: Option<String>,
+    submission: Option<String>,
+    line: Option<Oid>,
+    landing: Option<Oid>,
+    lost: Option<Oid>,
+}
+
+// The writer's own account of the process. Never print its raw client ID,
+// service name or other metadata, and never upgrade it to a hook observation.
+fn actor(value: &Value) -> String {
+    match (value["kind"].as_str(), value["known"].as_str()) {
+        (Some("agent"), Some("session")) => match (value["client"].as_str(), value["id"].as_str()) {
+            (Some(name @ ("codex" | "claude" | "agy")), Some(id)) if !id.is_empty() =>
+                format!("{name} {}", hooks::session(name, id)),
+            _ => "agent".into(),
+        },
+        (Some("person"), Some("terminal")) => "person".into(),
+        (Some("service"), _) => "service".into(),
+        _ => "unknown".into(),
+    }
+}
+
+// agy files its hooks under the root conversation. The writer identifies
+// the child running the command. Compare the child in that root's namespace.
+fn agrees(who: &Value, b: &Boundary) -> bool {
+    if let ("agy", Some(child)) = (b.client.as_str(), b.agent) {
+        return who["kind"] == "agent" && who["known"] == "session" && who["client"] == "agy"
+            && who["id"].as_str().is_some_and(|id| !id.is_empty() && hooks::agent_handle(b.session, id) == child);
+    }
+    actor(who) == format!("{} {}", b.client, b.session)
+}
+
+fn conflicts(who: &Value, caller: &Caller) -> bool {
+    if who["kind"] == "unknown" { return false; }
+    match &caller.link {
+        Link::ObservedCall(b) => !agrees(who, b),
+        Link::ObservedSession { client, session, .. } => actor(who) != format!("{client} {session}"),
+        Link::Unavailable => false,
+    }
+}
+
+#[derive(Serialize)]
+struct Event {
+    record: String,
+    kind: Kind,
+    actor: String,
+    inputs: Vec<Oid>,
+    request: Option<Oid>,
+    landing: Option<Oid>,
+    line: Option<Oid>,
+}
+
+#[derive(Serialize)]
+struct Origin {
+    record: String,
+    receipt: Receipt,
+    after: Option<String>,
+    turns: Vec<Id>,
+    #[serde(skip)]
+    window: Window,
+}
+
+// No earlier marker in an intact history differs from a known interruption.
+// Only the former permits showing the partial history from launch.
+enum Window { Launch, After(Boundary), Withheld }
+
+struct Operation {
+    record: String,
+    seq: usize,
+    end: Option<usize>,
+    actor: Value,
+    receipt: Option<Receipt>,
+    conflict: bool,
+}
+
+impl Operation {
+    // Missing evidence can narrow which intervals it interrupts, but it
+    // cannot authorize a positive link. Consider both sides of a conflict.
+    fn interrupts(&self, target: &Receipt, through: &Boundary) -> bool {
+        if let Some(r) = &self.receipt {
+            if r.repository != target.repository || r.workspace.is_some() && r.workspace != target.workspace {
+                return false;
+            }
+            if let Some((client, session)) = r.caller.session() {
+                let same = client == through.client && session == through.session;
+                if !self.conflict || same { return same; }
+            }
+        }
+        matches!(actor(&self.actor).as_str(), "unknown" | "agent") || agrees(&self.actor, through)
+    }
+
+    fn window(&self, target: &Receipt, earlier: &[Operation], intact: bool) -> (Window, Option<String>, Option<&'static str>) {
+        let Link::ObservedCall(through) = &target.caller.link else { return (Window::Withheld, None, None) };
+        let blocked = |gap| (Window::Withheld, None, Some(gap));
+        if target.workspace.is_none() { return blocked("workspace-unknown"); }
+
+        // Retain the greatest observed offset even across an interruption.
+        // A later well-ordered success provides a fresh lower bound.
+        let mut high: Option<(&Operation, &Boundary)> = None;
+        let mut gap = None;
+        for op in earlier {
+            let Some(end) = op.end else { continue };
+            let marker = op.receipt.as_ref().filter(|_| !op.conflict).and_then(|r| match &r.caller.link {
+                Link::ObservedCall(b) if r.workspace.is_some() => Some((r, b)),
+                _ => None,
+            });
+            let Some((r, b)) = marker else {
+                if op.interrupts(target, through) { gap = Some("previous-boundary-interrupted"); }
+                continue;
+            };
+            if r.repository != target.repository || r.workspace != target.workspace || !b.same_launch(through) { continue; }
+            if end >= self.seq { return blocked("ambiguous-order"); }
+            if high.is_some_and(|(_, old)| !ordered(old, b)) {
+                gap = Some("ambiguous-order");
+                continue;
+            }
+            high = Some((op, b));
+            gap = None;
+        }
+        if let Some(reason) = gap { return blocked(reason); }
+        match high {
+            Some((op, b)) if ordered(b, through) => (Window::After(b.clone()), Some(op.record.clone()), None),
+            Some(_) => blocked("ambiguous-order"),
+            None if intact => (Window::Launch, None, Some("previous-boundary-unknown")),
+            None => blocked("previous-boundary-unknown"),
+        }
+    }
+}
+
+#[derive(Serialize)]
+struct Report {
+    schema: &'static str,
+    commit: Oid,
+    tree: Oid,
+    parents: Vec<Oid>,
+    record_head: Option<String>,
+    origins: Vec<Origin>,
+    events: Vec<Event>,
+    gaps: BTreeSet<&'static str>,
+}
+
+impl Report {
+    fn new(commit: Commit, tree: String) -> Result<Self> {
+        Ok(Self {
+            schema: "itl-commit-origins/v1", commit: commit.id.try_into()?, tree: tree.try_into()?,
+            parents: commit.parents.into_iter().map(Oid::try_from).collect::<std::result::Result<_, _>>()?,
+            record_head: None, origins: vec![], events: vec![], gaps: BTreeSet::new(),
+        })
+    }
+
+    // Only the current contiguous generation can order operations. Within it,
+    // a disposition answers its actual inputs, never every matching candidate.
+    fn reduce(&mut self, rows: Vec<git::Message>, omitted: bool) {
+        self.record_head = rows.first().map(|row| row.id.clone());
+        if rows.is_empty() { self.gaps.insert("no-writer-record"); return; }
+        let mut history = Vec::new();
+        let mut started = false;
+        let count = rows.len();
+        for row in rows {
+            let Ok(r) = serde_json::from_str::<Record>(&row.text) else {
+                self.gaps.insert("unreadable-record"); break;
+            };
+            if r.schema != "itl-landing-record/v1" || r.version != 1 {
+                self.gaps.insert("unsupported-record"); break;
+            }
+            if r.kind == Kind::LandingRecordStarted {
+                if r.data.lost.is_some() || !r.inputs.is_empty() || history.len() + 1 < count || omitted {
+                    self.gaps.insert("record-restarted");
+                }
+                started = true;
+                break;
+            }
+            history.push((row.id, r));
+        }
+        if !started { self.gaps.insert(if omitted { "older-records-omitted" } else { "record-start-unknown" }); }
+        history.reverse();
+        let intact = self.gaps.is_empty();
+        let mut requests = HashMap::new();
+        let mut frozen = HashMap::new();
+        let mut operations: Vec<Operation> = Vec::new();
+        for (seq, (id, row)) in history.into_iter().enumerate() {
+            use Kind::*;
+            let data = row.data;
+            let who = actor(&row.actor);
+            let mut relevant = data.candidate.as_ref() == Some(&self.commit);
+            if matches!(row.kind, CommitPrepared | LandingRequested) {
+                if let (Some(candidate), Some(attempt), Some(submission)) = (&data.candidate, &data.attempt, &data.submission) {
+                    // A process retry can get a fresh request event after a
+                    // refusal or crash. It still uses the same immutable pin.
+                    let next = operations.len();
+                    let production = match &data.request {
+                        Some(pin) => *frozen.entry((pin.clone(), candidate.clone(), attempt.clone(), submission.clone()))
+                            .or_insert(next),
+                        None => next,
+                    };
+                    requests.insert(id.clone(), (candidate.clone(), attempt.clone(), submission.clone(), production));
+                    if production == next {
+                        let receipt = row.origin.and_then(|raw| {
+                            let parsed = serde_json::from_value::<Receipt>(raw).ok().filter(|r| r.valid(candidate)
+                                && data.request.is_some() && (!relevant || r.tree == self.tree && r.parents == self.parents));
+                            if relevant && parsed.is_none() { self.gaps.insert("invalid-receipt"); }
+                            parsed
+                        });
+                        let conflict = receipt.as_ref().is_some_and(|r| conflicts(&row.actor, &r.caller));
+                        if relevant && conflict { self.gaps.insert("actor-conflict"); }
+                        operations.push(Operation { record: id.clone(), seq, end: (row.kind == CommitPrepared).then_some(seq),
+                                                    actor: row.actor, receipt, conflict });
+                    }
+                }
+            } else {
+                if row.kind == CommitLanded && data.line.as_ref() == Some(&self.commit) { relevant = true; }
+                for input in &row.inputs {
+                    let Some((candidate, attempt, submission, production)) = requests.get(&input.to_string()) else { continue };
+                    if data.attempt.as_ref() != Some(attempt) || data.submission.as_ref() != Some(submission) { continue; }
+                    if row.kind == CommitLanded && data.line.as_ref() == Some(candidate) {
+                        operations[*production].end.get_or_insert(seq);
+                    }
+                    relevant |= candidate == &self.commit;
+                }
+            }
+            if relevant {
+                self.events.push(Event { record: id, actor: who, kind: row.kind, inputs: row.inputs,
+                                         request: data.request, landing: data.landing, line: data.line });
+            }
+        }
+
+        // Walk targets back to front so the earlier operations are still
+        // available when a single OID has more than one origin.
+        while let Some(mut op) = operations.pop() {
+            let Some(receipt) = op.receipt.take().filter(|r| r.candidate == self.commit && !op.conflict) else { continue };
+            let (window, after, gap) = op.window(&receipt, &operations, intact);
+            self.gaps.extend(gap);
+            self.origins.push(Origin { record: op.record, receipt, after, window, turns: vec![] });
+        }
+        self.origins.reverse();
+        if self.origins.is_empty() { self.gaps.insert("no-origin-receipt"); }
+    }
+
+    fn expand(&mut self, root: &Path) {
+        for origin in &mut self.origins {
+            let Link::ObservedCall(through) = &origin.receipt.caller.link else { continue };
+            let after = match &origin.window {
+                Window::Withheld => continue,
+                Window::Launch => None,
+                Window::After(b) => Some(b),
+            };
+            match window::turns(root, through, after) {
+                Ok(turns) => origin.turns = turns,
+                Err(_) => { self.gaps.insert("turn-window-unavailable"); }
+            }
+        }
+    }
+
+    fn print(&self, out: &mut impl Write) -> Result<()> {
+        writeln!(out, "{}  ·  writer evidence for this commit", self.commit)?;
+        for event in &self.events {
+            use Kind::*;
+            let action = match event.kind {
+                CommitPrepared => "Prepared", LandingRequested => "Requested", CommitLanded => "Landed",
+                SubmissionSatisfied => "Satisfied", LandingRefused => "Refused", LandingRestarted => "Restarted",
+                LandingGivenUp => "Given up", LandingRecordStarted => continue,
+            };
+            let line = event.line.as_ref().map(|id| format!("  ·  line {id}")).unwrap_or_default();
+            writeln!(out, "{action:<10} {}  ·  record {}{line}", event.actor, &event.record[..12])?;
+            for origin in self.origins.iter().filter(|o| o.record == event.record) {
+                let caller = &origin.receipt.caller;
+                if let Some((client, session)) = caller.session() { writeln!(out, "  Caller   {client} {session}")?; }
+                if let Link::ObservedCall(b) = &caller.link {
+                    writeln!(out, "  Call     {}  ·  event {} in {}", b.call, b.offset, &b.journal[..12])?;
+                    if let Some(turn) = b.turn { writeln!(out, "  Turn     {turn}")?; }
+                    if !origin.turns.is_empty() {
+                        let start = origin.after.as_ref().map(|id| format!("after record {}", &id[..12]))
+                            .unwrap_or_else(|| "from recorded launch".into());
+                        writeln!(out, "  Turns    {} {start}, through this call", origin.turns.len())?;
+                        for turn in origin.turns.iter().take(8) { writeln!(out, "           {turn}")?; }
+                        if origin.turns.len() > 8 { writeln!(out, "           …  use --json for the complete interval")?; }
+                    }
+                }
+                if let Some(reason) = &caller.gap { writeln!(out, "  Gap      {reason}")?; }
+            }
+        }
+        for gap in &self.gaps { writeln!(out, "Gap        {gap}")?; }
+        if let Some(head) = &self.record_head { writeln!(out, "Through    writer record {head}")?; }
+        Ok(())
+    }
+}
+
+fn ordered(earlier: &Boundary, later: &Boundary) -> bool {
+    earlier.offset < later.offset || earlier == later
+}
+
+pub fn show(root: &Path, commit: Commit, json: bool, out: &mut impl Write) -> Result<()> {
+    let tree = git::tree(root, &commit.id)?;
+    let mut report = Report::new(commit, tree)?;
+    match git::landing_records(root) {
+        Ok((records, older)) => report.reduce(records, older),
+        Err(_) => { report.gaps.insert("writer-record-unavailable"); }
+    }
+    report.expand(root);
+    if json {
+        serde_json::to_writer(&mut *out, &report)?;
+        writeln!(out)?;
+        Ok(())
+    } else { report.print(out) }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    fn oid(n: usize) -> String { format!("{n:040x}") }
+
+    fn message(id: usize, kind: &str, inputs: &[usize], data: Value, origin: Value) -> git::Message {
+        let inputs: Vec<_> = inputs.iter().copied().map(oid).collect();
+        let text = json!({"schema":"itl-landing-record/v1", "version":1, "kind":kind, "inputs":inputs,
+                          "actor":{"kind":"unknown"}, "data":data, "journal":oid(0), "origin":origin});
+        git::Message { id: oid(id), seconds: 1, text: text.to_string() }
+    }
+
+    fn start() -> git::Message {
+        message(1, "LandingRecordStarted", &[], json!({"line":oid(0),"landing":oid(0)}), Value::Null)
+    }
+
+    fn request(id: usize, kind: &str, candidate: usize, offset: u64) -> git::Message {
+        let data = json!({"candidate":oid(candidate), "attempt":id.to_string(), "submission":"same", "request":oid(id+100)});
+        let origin = json!({"version":1, "operation":Id(id as u128), "occurrence":0, "repository":"1".repeat(64),
+            "workspace":"2".repeat(64), "tree":oid(9), "parents":[oid(0)], "snapshot":oid(0), "source":oid(0),
+            "selected":"3".repeat(64), "generated":"4".repeat(64), "candidate":oid(candidate),
+            "caller":{"version":1, "basis":"observed-call", "journal":"5".repeat(64), "head":"6".repeat(64),
+                      "client":"codex", "session":Id(1), "launch":Id(2), "call":Id(offset as u128), "turn":Id(4), "offset":offset}});
+        message(id, kind, &[], data, origin)
+    }
+
+    fn answer(id: usize, kind: &str, input: usize, line: usize) -> git::Message {
+        message(id, kind, &[input], json!({"attempt":input.to_string(), "submission":"same", "line":oid(line),
+                                           "landing":oid(id+100)}), Value::Null)
+    }
+
+    fn reduce(candidate: usize, mut rows: Vec<git::Message>) -> Report {
+        let mut report = Report::new(Commit { id: oid(candidate), parents: vec![oid(0)] }, oid(9)).unwrap();
+        rows.reverse();
+        report.reduce(rows, false);
+        report
+    }
+
+    #[test]
+    fn only_an_observed_success_closes_the_previous_interval() {
+        let report = reduce(14, vec![
+            start(), request(2, "LandingRequested", 11, 1), answer(3, "CommitLanded", 2, 11),
+            request(4, "LandingRequested", 12, 2), answer(5, "LandingRestarted", 4, 11),
+            request(6, "LandingRequested", 13, 3), answer(7, "SubmissionSatisfied", 6, 11),
+            request(8, "CommitPrepared", 14, 4), request(9, "CommitPrepared", 14, 4),
+            answer(10, "SubmissionSatisfied", 8, 15),
+        ]);
+        assert_eq!(report.origins.len(), 2);
+        assert_eq!(report.origins[0].after, Some(oid(2)));
+        assert_eq!(report.origins[1].after, Some(oid(8)));
+        assert_eq!(report.events.iter().map(|e| &e.record).collect::<Vec<_>>(), [&oid(8), &oid(9), &oid(10)]);
+        assert!(report.gaps.is_empty());
+    }
+
+    #[test]
+    fn a_merge_cannot_inherit_the_receipt_of_the_incoming_tip() {
+        let report = reduce(15, vec![start(), request(2, "CommitPrepared", 14, 1),
+            message(3, "LandingRequested", &[], json!({"candidate":oid(15), "attempt":"3", "submission":"same"}), Value::Null),
+            answer(4, "CommitLanded", 3, 15), answer(5, "SubmissionSatisfied", 2, 15)]);
+        assert!(report.origins.is_empty() && report.gaps.contains("no-origin-receipt"));
+        assert_eq!(report.events.iter().map(|e| &e.record).collect::<Vec<_>>(), [&oid(3), &oid(4)]);
+    }
+
+    #[test]
+    fn an_invalid_receipt_or_a_discontinuity_leaves_a_gap() {
+        let mut bad = request(2, "CommitPrepared", 12, 1);
+        bad.text = bad.text.replace(&oid(9), &oid(8));
+        let report = reduce(12, vec![start(), bad]);
+        assert!(report.origins.is_empty() && report.gaps.contains("invalid-receipt"));
+        let report = reduce(12, vec![request(1, "CommitPrepared", 11, 2), request(2, "CommitPrepared", 12, 1)]);
+        assert!(report.gaps.contains("ambiguous-order") && report.gaps.contains("record-start-unknown"));
+        assert_eq!(report.origins[0].after, None);
+    }
+
+    fn changed(mut row: git::Message, edit: impl FnOnce(&mut Value)) -> git::Message {
+        let mut data = serde_json::from_str(&row.text).unwrap();
+        edit(&mut data);
+        row.text = data.to_string();
+        row
+    }
+
+    #[test]
+    fn a_landing_after_refusal_closes_only_the_original_pinned_attempt() {
+        let retried = |pin| {
+            let retry = changed(request(5, "LandingRequested", 12, 2), |v| {
+                v["data"]["attempt"] = json!("3");
+                v["data"]["request"] = json!(oid(pin));
+                v["inputs"] = json!([oid(4)]);
+                v["origin"] = Value::Null;
+                v["actor"] = json!({"kind":"service"});
+            });
+            reduce(13, vec![
+                start(), request(2, "CommitPrepared", 11, 1), request(3, "LandingRequested", 12, 2),
+                answer(4, "LandingRefused", 3, 11), retry,
+                changed(answer(6, "CommitLanded", 5, 12), |v| v["data"]["attempt"] = json!("3")),
+                request(7, "CommitPrepared", 13, 3),
+            ])
+        };
+        assert_eq!(retried(103).origins[0].after, Some(oid(3)));
+        assert_eq!(retried(105).origins[0].after, Some(oid(2)));
+    }
+
+    #[test]
+    fn a_success_without_a_marker_blocks_only_the_affected_window() {
+        let session = json!({"version":1, "basis":"observed-session", "client":"codex", "journal":"5".repeat(64),
+                             "head":"6".repeat(64), "session":Id(1), "gap":"call-unconfirmed"});
+        let missing = json!({"version":1, "basis":"unavailable", "gap":"unavailable"});
+        let sequence = |middle| vec![start(), request(2, "CommitPrepared", 11, 1), middle,
+            request(4, "CommitPrepared", 13, 3), request(5, "CommitPrepared", 14, 4)];
+        let middle = || request(3, "CommitPrepared", 12, 2);
+        for row in [
+            changed(middle(), |v| v["origin"]["caller"] = session.clone()),
+            changed(middle(), |v| v["origin"]["caller"] = missing),
+            changed(middle(), |v| v["origin"] = Value::Null),
+            changed(middle(), |v| v["origin"]["version"] = json!(2)),
+            changed(middle(), |v| v["actor"] = json!({"kind":"agent","known":"session","client":"codex","id":"other"})),
+        ] {
+            let report = reduce(13, sequence(row));
+            assert!(report.gaps.contains("previous-boundary-interrupted"));
+            assert!(matches!(report.origins[0].window, Window::Withheld));
+            assert!(report.origins[0].after.is_none());
+        }
+        let next = reduce(14, sequence(changed(middle(), |v| v["origin"] = Value::Null)));
+        assert_eq!(next.origins[0].after, Some(oid(4)));
+        assert!(next.gaps.is_empty());
+        for row in [
+            changed(middle(), |v| {
+                v["origin"]["workspace"] = json!("7".repeat(64));
+                v["origin"]["caller"] = session.clone();
+            }),
+            changed(middle(), |v| {
+                v["actor"] = json!({"kind":"service"});
+                v["origin"] = Value::Null;
+            }),
+            changed(middle(), |v| {
+                v["actor"] = json!({"kind":"agent","known":"session","client":"codex","id":"other"});
+                v["origin"] = Value::Null;
+            }),
+        ] {
+            let report = reduce(13, sequence(row));
+            assert_eq!(report.origins[0].after, Some(oid(2)));
+            assert!(report.gaps.is_empty());
+        }
+    }
+
+    #[test]
+    fn a_late_marker_never_rewinds_a_producer_or_suppresses_an_independent_origin() {
+        let report = reduce(13, vec![
+            start(), request(2, "CommitPrepared", 11, 10), request(3, "CommitPrepared", 12, 5),
+            request(4, "CommitPrepared", 13, 15), request(5, "CommitPrepared", 13, 16),
+        ]);
+        assert!(report.gaps.contains("ambiguous-order"));
+        assert_eq!(report.origins[0].after, None);
+        assert!(matches!(report.origins[0].window, Window::Withheld));
+        assert_eq!(report.origins[1].after, Some(oid(4)));
+        assert!(matches!(report.origins[1].window, Window::After(_)));
+        let partial = reduce(11, vec![request(2, "CommitPrepared", 11, 10)]);
+        assert!(matches!(partial.origins[0].window, Window::Withheld));
+    }
+
+    #[test]
+    fn an_agy_child_must_match_the_agent_in_the_recorded_root_session() {
+        let child = |name: &str| changed(request(2, "CommitPrepared", 11, 1), |v| {
+            v["actor"] = json!({"kind":"agent","known":"session","client":"agy","id":name});
+            let caller = &mut v["origin"]["caller"];
+            caller["client"] = json!("agy");
+            caller["agent"] = json!(hooks::agent_handle(Id(1), "child"));
+        });
+        let matched = reduce(11, vec![start(), child("child")]);
+        assert_eq!(matched.origins.len(), 1);
+        assert!(!matched.gaps.contains("actor-conflict"));
+        let other = reduce(11, vec![start(), child("sibling")]);
+        assert!(other.origins.is_empty() && other.gaps.contains("actor-conflict"));
+    }
+}

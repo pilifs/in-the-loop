@@ -10,6 +10,7 @@ import tempfile
 import unittest
 from unittest import mock
 
+from factory.landing import commit_origin
 from factory.landing.commit_writer import Authority, PREFIX, LINE, WriterError, key
 from factory.older import sync
 from factory.services import writer_gc
@@ -64,7 +65,8 @@ class Retention(unittest.TestCase):
         jj(self.root, "abandon", old, snapshot=True)
         self.tip = self.commit("winner")
         self.admitted = self.prepare(self.tip)
-        writer.request("other", self.base, self.tip, attempt="accepted")
+        op = commit_origin.Operation("a" * 32, "b" * 64, commit_origin.gap("unavailable"))
+        writer.request("other", self.base, self.tip, attempt="accepted", origin=op.selected(0, self.tip, self.tip, ["content"], []))
         writer.admit("accepted", lambda *_: {})
         self.assertEqual(writer.admit("lost-race", None)["state"], "stale")
         writer.request("build", self.tip, self.tip, attempt="successor", predecessor="lost-race")
@@ -138,6 +140,7 @@ class Retention(unittest.TestCase):
         # The chain is whole. Whoever had asked is at work elsewhere, if at all.
         before = writer.record.read()
         self.assertEqual(recovered.record.read(), before)
+        self.assertEqual([r["origin"]["candidate"] for r in before["records"] if "origin" in r], [self.tip])
         self.assertEqual([r["data"]["attempt"] for r in before["open"]], ["recorded"])
         self.assertEqual(recovered.record.tend(), 0)
         recovered.set_mode("active")
