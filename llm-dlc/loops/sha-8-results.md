@@ -94,3 +94,59 @@ also passed. The v2 report kept the assertion ID and left the maker open. It has
 positions instead of the local `head`, and lacks the v1 `scope` and `invocations` fields.
 The collaboration text did not show the explicit link. This case matters even if a sample has few
 manual assertions. The full demo was not run.
+
+## How far back can we answer?
+
+The reachable history at `b96bcfff8814` contains 11,488 distinct commits, including 953 merges.
+The counts below use the exact candidate ID. A later merge, a rebase or the same patch does
+not transfer a receipt. Dates are UTC commit dates. The writer record was pinned separately
+at `95b7d9e55ed55af58d9514750da54d485488e750`.
+
+| Evidence | Earliest matching commit | Coverage at these cuts |
+|---|---|---|
+| Local Git history | 24 Oct · `9c2f2310d682` | 11,488 commits can supply object facts. |
+| Direct `LLM-Trace` trailers | 24 Oct · `9c2f2310d682` | 10,509 commits have 26,263 trailer references. 6,933 commits name more than one session and digest pair. |
+| Trace log bindings with a cut ID, excluding entries marked withdrawn or withheld | 13 Dec · `7dad57b89ab1` | 5,705 references across 3,274 commits. A transcript cut and a commit command receipt are different records. |
+| Writer preparation or landing request | 23 Dec · `4b3471dbc27a` | 1,155 candidates across two recording generations. |
+| Origin receipt on that request | 25 Dec · `fc9f6e5aeeea` | 282 candidates. Only seven have a recorded call. All seven precede the restart. |
+| Current writer generation | 25 Dec · `29427f864670` | 296 candidates. Of 237 receipts, 226 say unavailable and 11 say excluded. The remaining 59 candidates have no receipt. |
+
+The [writer reader](../../engine/cli/src/provenance/index.rs) clears its index at a new
+`LandingRecordStarted`. The current record starts at `a815b5beb708` on line position
+`98becd739429`. The previous generation starts at `1769b1158694` and has 859 matching
+candidates, 45 with receipts. The earlier records still exist. A new generation cannot
+supply a continuous turn window across the break. In the current generation 286 candidates
+have an agent actor on at least one request. That weaker fact can identify a requester
+even when the exact committing call is unavailable.
+
+### What would be lost by ending older capture?
+
+All 26,263 trailer references resolve to log metadata in the 1,369 manifests at the selected cut.
+They identify 13,371 distinct session and digest pairs. There are 29 references on 25 commits with
+a withdrawal or withholding marker. **A metadata match establishes neither permission nor byte
+availability.** This was a read-only comparison of Git metadata and journal evidence. No private
+backup, transcript, log body or external store was opened for an availability test.
+
+Of the 10,509 commits with trailers, **10,227 have no matching writer origin receipt even if
+both generations are counted**. Existing trailers would remain if capture stopped today.
+For future work, dropping the concurrent names would remove useful discovery leads, including
+sessions the writer did not identify as the producer. A name alone cannot assign authorship.
+To estimate the size of that change I counted candidates whose preparation and request
+records all identify one agent and whose trailers include that same identifier. Both
+generations together have 935 such candidates. On 249 of them, retaining only that
+requester would drop 1,207 additional references. Of the 713 distinct session and
+digest pairs those reference, 666 would no longer appear on any reachable trailer.
+Three session identifiers would disappear entirely from trailer search. This is a
+counterfactual about discovery. An extra name does not prove simultaneous work or
+a contribution, and removing a reference need not remove the archived bytes.
+
+Stopping transcript capture itself would also remove evidence used to inspect the work,
+verify redaction and establish custody. The [writer](../../factory/landing/writer_commit.py)
+still binds these logs, and [publication checks](../../factory/landing/writer_checks.py)
+depend on those bindings.
+
+The [daily backup](../operating-notes.md#the-daily-backup-of-itls-journals) protects local
+history and writer refs separately. A clone with manifests does not have the private journal,
+pending observations, pair history or local report receipts. [Pinned v2 replay](../../engine/cli/README.md#pin-and-replay-a-commit-report)
+also checks repository identity, retained boundaries and current withdrawals. Neither the
+first trailer date nor the most recent backup proves that all prior answers can be replayed.
