@@ -31,6 +31,14 @@ def private(value):
             or value.get("isMeta") or value.get("isCompactSummary"))
 
 
+def error_text(value):
+    """Keep the diagnostic text for private capture, never an entire provider error object."""
+    error = value.get("errorMessage") or value.get("error")
+    if isinstance(error, dict):
+        error = None if private(error) else error.get("message")
+    return error if isinstance(error, str) else None
+
+
 def tool(session, client, call, command):
     require(isinstance(call, str) and call and isinstance(command, str), "missing tool input")
     return dict(type="tool_use", id=key(session, client, "tool", call), name="Bash", input=dict(command=command))
@@ -66,4 +74,4 @@ def row(session, client, source, kind, *, content=None, timestamp=None, summary=
 
 def history(rows):
     """Keep compaction boundaries but not the private replacement text in the trace view."""
-    return [{k: v for k, v in r.items() if k not in ("summary", "kept")} for r in rows]
+    return [{k: v for k, v in r.items() if k not in ("summary", "kept", "error")} for r in rows]

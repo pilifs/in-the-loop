@@ -44,10 +44,15 @@ def project(messages, session):
                 content.append(tr.tool(session, "opencode", part["id"], state["input"]["command"]))
                 if state["status"] == "completed":
                     completed = tr.result(session, "opencode", part["id"], state["content"])
-            if content:
+            error = tr.error_text(item)
+            if content or error:
                 emit("assistant", content=content, timestamp=time.get("created"))
+                if error:
+                    rows[-1]["error"] = error
             if completed:
                 emit("result", content=[completed], timestamp=time.get("completed"))
+                if error := tr.error_text(state):
+                    rows[-1]["error"] = error
         elif kind == "compaction":
             require(item["status"] == "completed" and not item.get("native"), "unsupported OpenCode compaction")
             keep = (item.get("metadata") or {}).get("keepID")
@@ -88,11 +93,13 @@ def append(path: Path, session, checkpoint, messages, prior, *, active):
     return dict(bytes=len(raw), sha256=sha256(raw))
 
 
-def read(raw, session):
+def read(raw, session, *, capture=None):
     require(raw.endswith(b"\n"), "incomplete OpenCode transcript")
     rows = [json.loads(line) for line in raw[:-1].split(b"\n")]
     require(all(row["sessionId"] == session for row in rows)
             and len({r["uuid"] for r in rows}) == len(rows), "wrong OpenCode transcript")
+    if capture is not None:
+        capture.extend(rows)
     last = max((i for i, row in enumerate(rows) if row.get("subtype") == "compact_boundary"), default=None)
     if last is None:
         return tr.View(tr.history(rows), rows)

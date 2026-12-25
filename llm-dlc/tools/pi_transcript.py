@@ -54,22 +54,29 @@ def convert(entry, session, parent):
             elif part["type"] == "toolCall":
                 require(part["name"] == "bash", "unexpected Pi transcript tool")
                 blocks.append(tr.tool(session, "pi", part["id"], part["arguments"]["command"]))
-        if not blocks:
+        if not blocks and not tr.error_text(message):
             return None
     else:
         require(role == "user", "unexpected Pi transcript role")
         blocks = tr.text(content)
-    return tr.row(session, "pi", entry["id"], role, content=blocks, **fields)
+    row = tr.row(session, "pi", entry["id"], role, content=blocks, **fields)
+    if error := tr.error_text(message):
+        row["error"] = error
+    return row
 
 
-def read(raw, record, leaf):
+def read(raw, record, leaf, *, capture=None):
     entries, parents = pi_client.parse(raw, record["native"], record["cwd"])
     branch = pi_client.lineage(parents, leaf)
     trace = record["trace"]
     history, previous = [], {None: None}
+    if capture is not None:
+        capture.append(None)  # native session header
     for entry in entries:
         parent = previous[entry["parentId"]]
         row = convert(entry, trace, parent)
+        if capture is not None:
+            capture.append(row)  # one slot per native record, even for private or omitted entries
         if row:
             history.append(row)
         previous[entry["id"]] = row["uuid"] if row else parent
