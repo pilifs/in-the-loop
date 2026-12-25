@@ -58,9 +58,9 @@ def _additions(root, folder, base, trees):
 
 
 class Reads:
-    def __init__(self, root, folder, revisions, last=None):
+    def __init__(self, root, folder, revisions, last=None, *, list_trees=True):
         self.root, self.folder = root, folder
-        self.trees = _objects(root, revisions, "tree", ":" + folder)
+        self.trees = _objects(root, revisions, "tree", ":" + folder) if list_trees else {}
         self.remaining = Counter(self.trees[rev] for rev in revisions if rev in self.trees)
         self.listings = {}
         self.commits = {}

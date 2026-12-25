@@ -1,4 +1,6 @@
 """The first question of any session."""
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
 from datetime import datetime, timezone
 import sqlite3
 
@@ -13,28 +15,68 @@ def now():
 
     Use `python3 llm-dlc/tools/sync.py writer upcoming` for the integration service's private forecast.
     """
-    from . import changes, jobs, queue, runs
+    from . import jobs, queue, runs
     at = datetime.now(timezone.utc)
-    briefs, work, landed, activity = queue.view(), jobs.view(for_now=True), changes.line(), runs.known()
-    return assemble(briefs, work, activity, live(at, landed))
+    briefs = queue.view()
+    with live_checks(at) as checked:
+        work = jobs.view(for_now=True)
+        activity = runs.known()
+        checks = checked()
+    return assemble(briefs, work, activity, checks)
+
+
+@contextmanager
+def live_checks(at, *, root=None):
+    """Keep the job reader on the caller. Join the independent checks even when a job read fails."""
+    with ThreadPoolExecutor(max_workers=1) as worker:
+        if root is not None:
+            # The store guards disclosure before and after the whole read.
+            yield worker.submit(live, at, root=root).result
+            return
+
+        # Ordinary now still asks for waiting holds after the jobs. If an upstream
+        # case became hidden or visible during the overlap, read that section anew.
+        from . import results, upstream
+        holds = load("held_results").holds
+
+        def policy():
+            # Include releases and identities. The same case can be held again during a read.
+            return [(row["id"], row["case"], row["state"]) for row in holds(ROOT)]
+
+        before = policy()
+        pending = worker.submit(_sections, at)
+
+        def collect():
+            checks = pending.result()
+            held = results.waiting()
+            if policy() != before:
+                checks["told"] = upstream.view()
+            return dict(checks, held=held)
+
+        yield collect
 
 
 def live(at, landed=None, *, root=None):
     """These checks are always live, including when comparing providers at one clock."""
     if root is not None and root.resolve() != ROOT:
         raise ValueError("briefing scope differs from the live checkout")
-    from . import changes, dark, results, upstream
+    from . import results
+    return dict(_sections(at, landed), held=results.waiting())
+
+
+def _sections(at, landed=None):
+    from . import changes, dark, upstream
     from ..base import decided
     backup = load("factory.services.backup")
     if landed is None:
         landed = changes.line()
-    gaps, held, told = decided.lately(decided.folder(ROOT), at), results.waiting(), upstream.view()
+    gaps, told = decided.lately(decided.folder(ROOT), at), upstream.view()
     try:
         unsaved = backup.overdue(backup.known(), backup.archived(), at)
     except (OSError, sqlite3.Error) as error:
         unsaved = [f"cannot check the daily backup of itl's journals ({getattr(error, 'strerror', None) or error})"]
     beside, beside_jobs = (load("factory.services." + area).known() for area in ("dark_run", "dark_queue"))
-    return dict(at=at, landed=landed, gaps=gaps, held=held, told=told, unsaved=unsaved, beside=beside,
+    return dict(at=at, landed=landed, gaps=gaps, told=told, unsaved=unsaved, beside=beside,
                 beside_jobs=beside_jobs, dark_lines=dark.line(beside, at, beside_jobs))
 
 

@@ -102,7 +102,7 @@ def _publish(db, temp, repo, instance, saved):
             for table in database.LOCAL_TABLES:
                 db.execute(f"DELETE FROM {table} WHERE key>=? AND key<?", (repo + ":", repo + ";"))
         if database.has_briefing(db):
-            for table in database.BRIEFING_TABLES:
+            for table in database.briefing_tables(db):
                 db.execute(f"DELETE FROM {table} WHERE key>=? AND key<?", (repo + ":", repo + ";"))
         for table in _tables(db):
             db.execute(f"DELETE FROM {table} WHERE key>=? AND key<?", (repo + ":", repo + ";"))

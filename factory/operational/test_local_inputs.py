@@ -73,8 +73,17 @@ class Inputs(unittest.TestCase):
                 sides.return_value = order
                 self.assertNotEqual(before.stamp, inputs.probe(self.root).stamp)
             sides.return_value = supply
+            queue.return_value = [self.line, unchanged]
+            moved = inputs.probe(self.root)
+            self.assertNotEqual(before.stamp, moved.stamp)
+            self.assertEqual(before.fixed_inputs, moved.fixed_inputs)
+            sides.return_value = {self.line: "", second: "changed", third: "d"}
+            self.assertNotEqual(before.fixed_inputs, inputs.probe(self.root).fixed_inputs)
+            sides.return_value = supply
             queue.return_value = [second, self.line]
-            self.assertNotEqual(before.stamp, inputs.probe(self.root).stamp)
+            primary = inputs.probe(self.root)
+            self.assertNotEqual(before.stamp, primary.stamp)
+            self.assertNotEqual(before.fixed_inputs, primary.fixed_inputs)
 
     @cost("tool")
     def test_a_head_without_a_results_folder_does_not_bring_in_all_the_others(self):
@@ -156,6 +165,13 @@ class Inputs(unittest.TestCase):
                 path.write_text(json.dumps(dict(pid=os.getpid())))
                 after = tracker.probe()
                 self.assertNotEqual(before.stamp, after.stamp)
+                self.assertNotEqual(before.fixed_inputs, after.fixed_inputs)
+                if path.name == "scheduling.json":
+                    path.write_text(json.dumps(dict(pid=os.getpid(), jobs={})))
+                    replaced = tracker.probe()
+                    self.assertNotEqual(after.stamp, replaced.stamp)
+                    self.assertEqual(after.fixed_inputs, replaced.fixed_inputs)
+                    after = replaced
                 before = after
         self.assertFalse((self.store / "recorded-trees-cache.json").exists())
 

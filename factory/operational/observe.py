@@ -57,10 +57,14 @@ def _attempts(state):
         yield set(os.listdir(base)) if base is not None else set(), read
 
 
-def _view(root, heads, at, sides, last, *, briefing):
+def _view(root, heads, at, sides, last, *, briefing, order=None):
     try:
         jobs = pipeline(root)
         reference = briefing and sides is None
+        if order is not None and not reference:
+            from . import job_order
+            if not job_order.available(jobs):
+                order = None
         if briefing:
             # Reads fills missing answers and drops heads. Never mutate the caller's saved hints.
             last = {} if reference else {head: dict(paths) for head, paths in (last or {}).items()}
@@ -69,7 +73,7 @@ def _view(root, heads, at, sides, last, *, briefing):
             raise database.Error("local-unavailable")
         when = datetime.fromtimestamp(at, timezone.utc)
         observer = SimpleNamespace(sides=sides, origins={}, at=when.replace(microsecond=0) if briefing else when,
-                                   last=last, briefing=briefing, reference=reference)
+                                   last=last, briefing=briefing, reference=reference, order=None if reference else order)
         # Workload adapters refer to the calling module by name. Leave every other caller's module alone.
         with ExitStack() as stack, jobs.storage.one_look():
             sys.modules[jobs.__name__] = jobs
@@ -95,11 +99,11 @@ def _view(root, heads, at, sides, last, *, briefing):
         raise database.Error("local-unavailable") from None
 
 
-def read(root: Path, heads: tuple[str, ...], *, at: float, sides=None, last=None) -> dict:
+def read(root: Path, heads: tuple[str, ...], *, at: float, sides=None, last=None, order=None) -> dict:
     """Use the caller's pinned heads and clock. Never persist or print the returned private report."""
-    return _view(root, heads, at, sides, last if last is not None else {}, briefing=False)
+    return _view(root, heads, at, sides, last if last is not None else {}, briefing=False, order=order)
 
 
-def briefing(root: Path, heads: tuple[str, ...], *, at: float, sides=None, last=None) -> dict:
+def briefing(root: Path, heads: tuple[str, ...], *, at: float, sides=None, last=None, order=None) -> dict:
     """Private for_now report. Omitting sides requests an independent reading of all result heads."""
-    return _view(root, heads, at, sides, last, briefing=True)
+    return _view(root, heads, at, sides, last, briefing=True, order=order)
