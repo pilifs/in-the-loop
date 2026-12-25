@@ -12,26 +12,26 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-09T22:57:09Z",
-  "ended": "2026-12-25T16:50:28Z",
-  "duration_seconds": 1360399,
+  "ended": "2026-12-25T17:10:36Z",
+  "duration_seconds": 1361607,
   "stats": {
     "turns": 72,
-    "api_calls": 3931,
-    "tool_calls": 10247,
+    "api_calls": 3937,
+    "tool_calls": 10279,
     "tool_errors": 198,
     "compactions": 53,
     "peak_context_tokens": 513739,
     "usage": {
-      "input_tokens": 44679131,
-      "output_tokens": 8447582,
-      "cache_read_input_tokens": 1069526740,
+      "input_tokens": 44747124,
+      "output_tokens": 8482438,
+      "cache_read_input_tokens": 1071262361,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 7303,
+    "Bash": 7333,
     "Read": 1816,
-    "Edit": 900,
+    "Edit": 902,
     "manage_task": 83,
     "update_steps": 74,
     "Write": 40,
@@ -985,24 +985,24 @@
     {
       "index": 53,
       "started": "2026-12-25T15:59:33Z",
-      "ended": "2026-12-25T16:50:28Z",
+      "ended": "2026-12-25T17:10:36Z",
       "turns": 0,
-      "api_calls": 20,
+      "api_calls": 26,
       "usage": {
-        "input_tokens": 278925,
-        "output_tokens": 92902,
-        "cache_read_input_tokens": 2949394,
+        "input_tokens": 346918,
+        "output_tokens": 127758,
+        "cache_read_input_tokens": 4685015,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 266623
+      "peak_context_tokens": 330516
     }
   ],
   "log": {
-    "sha256": "59ee2e77aa752ab374160df2da4e6d004afb14a70c4a0656c6898a156512ebd0",
-    "bytes": 75429831,
-    "lines": 15111,
+    "sha256": "f0aa7fa69eb40e9fef89ab0ba4d861bf7ee108dd6ad905b0bdbffae45593e440",
+    "bytes": 75622485,
+    "lines": 15151,
     "gzip_bytes": null,
-    "cutId": "d90129bfa3288405a3d51054ee4c2f782c18f6f54b3b692caa783808caa4fa72",
+    "cutId": "db3f987d8b3a83c610c288e4d8019501ea8e70f0a0c366e49cb079b23833a96c",
     "generation": 1,
     "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176"
   },
@@ -5582,6 +5582,14 @@
       "summary": "Load the source decision helpers only when they are used",
       "body": "The job queue imports source_grants.py at start-up, and that file imported git_objects, immutable and run_common from llm-dlc/tools with it. A checkout without that folder, such as the small repository of the pipeline tests, could not start the queue at all. test_view.py and test_setup.py failed that way once the source decisions had landed. The three modules are now loaded when a person's decision first needs them. All 202 selected quick test files, among them these two and test_source_grants.py, and 192 replays passed on the integrated line. The slower tests have not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "59ee2e77aa752ab374160df2da4e6d004afb14a70c4a0656c6898a156512ebd0"
+    },
+    {
+      "change_id": "lutlxxzsztwmxlzskvylkmyososqmnmp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 1 passed",
+      "body": "Outputs applied for 0 of the 1 job(s); 1 declared or produced none. 20261225-170400-compare-stateful-i-o-proofs-with-jvm-wit-a1aaf3b1eff6: passed: 6 passed step(s) in 6m04s, peak 3.3 GiB (estimated 6m00s, 6.0 GiB); signals: cargo:tests×1 Collected by the shared verification keeper.",
+      "log_sha256": "f0aa7fa69eb40e9fef89ab0ba4d861bf7ee108dd6ad905b0bdbffae45593e440"
     }
   ],
   "logs": {
@@ -8198,6 +8206,15 @@
       "lines": 15111,
       "gzip_bytes": null,
       "cutId": "d90129bfa3288405a3d51054ee4c2f782c18f6f54b3b692caa783808caa4fa72",
+      "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176",
+      "generation": 1
+    },
+    "f0aa7fa69eb40e9fef89ab0ba4d861bf7ee108dd6ad905b0bdbffae45593e440": {
+      "url": null,
+      "bytes": 75622485,
+      "lines": 15151,
+      "gzip_bytes": null,
+      "cutId": "db3f987d8b3a83c610c288e4d8019501ea8e70f0a0c366e49cb079b23833a96c",
       "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176",
       "generation": 1
     }

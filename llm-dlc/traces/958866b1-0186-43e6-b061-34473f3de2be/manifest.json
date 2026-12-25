@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T16:35:05.231Z",
-  "ended": "2026-12-25T16:52:42.962Z",
-  "duration_seconds": 87458,
+  "ended": "2026-12-25T17:12:31.234Z",
+  "duration_seconds": 88646,
   "stats": {
-    "turns": 88,
-    "api_calls": 418,
-    "tool_calls": 898,
+    "turns": 92,
+    "api_calls": 434,
+    "tool_calls": 921,
     "tool_errors": 10,
     "compactions": 6,
     "peak_context_tokens": 565214,
     "usage": {
-      "input_tokens": 998,
-      "output_tokens": 727208,
-      "cache_read_input_tokens": 127170998,
-      "cache_creation_input_tokens": 3805446
+      "input_tokens": 1038,
+      "output_tokens": 759587,
+      "cache_read_input_tokens": 134141679,
+      "cache_creation_input_tokens": 3902001
     }
   },
   "tools": {
-    "Bash": 890,
+    "Bash": 913,
     "TaskStop": 4,
     "ToolSearch": 3,
     "Write": 1
@@ -125,24 +125,24 @@
     {
       "index": 6,
       "started": "2026-12-25T16:18:20.184Z",
-      "ended": "2026-12-25T16:52:42.962Z",
-      "turns": 5,
-      "api_calls": 33,
+      "ended": "2026-12-25T17:12:31.234Z",
+      "turns": 9,
+      "api_calls": 49,
       "usage": {
-        "input_tokens": 76,
-        "output_tokens": 79942,
-        "cache_read_input_tokens": 8729210,
-        "cache_creation_input_tokens": 368083
+        "input_tokens": 116,
+        "output_tokens": 112321,
+        "cache_read_input_tokens": 15699891,
+        "cache_creation_input_tokens": 464638
       },
-      "peak_context_tokens": 391481
+      "peak_context_tokens": 488036
     }
   ],
   "log": {
-    "sha256": "2df068e061a1c8f2a216b8655d7bb2ed74d042be66cb9c200d26c64284cfb094",
-    "bytes": 8763692,
-    "lines": 6741,
+    "sha256": "fd851837ab0f09a2c9e0058c8d5f01804993703443edb31d69695523ff23f9dd",
+    "bytes": 9041496,
+    "lines": 6930,
     "gzip_bytes": null,
-    "cutId": "a61751c02d6981c9598e416c5fe42c9a2dfcda2b815d3fda35519e81ae167abe",
+    "cutId": "13fe8962790544b2e68723a744dd2a759bda3f9f44632394a97353e1d3d7e63a",
     "generation": 1,
     "stream": "958866b1-0186-43e6-b061-34473f3de2be"
   },
@@ -483,6 +483,14 @@
       "summary": "Load the source decision helpers only when they are used",
       "body": "The job queue imports source_grants.py at start-up, and that file imported git_objects, immutable and run_common from llm-dlc/tools with it. A checkout without that folder, such as the small repository of the pipeline tests, could not start the queue at all. test_view.py and test_setup.py failed that way once the source decisions had landed. The three modules are now loaded when a person's decision first needs them. All 202 selected quick test files, among them these two and test_source_grants.py, and 192 replays passed on the integrated line. The slower tests have not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "2df068e061a1c8f2a216b8655d7bb2ed74d042be66cb9c200d26c64284cfb094"
+    },
+    {
+      "change_id": "lutlxxzsztwmxlzskvylkmyososqmnmp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 1 passed",
+      "body": "Outputs applied for 0 of the 1 job(s); 1 declared or produced none. 20261225-170400-compare-stateful-i-o-proofs-with-jvm-wit-a1aaf3b1eff6: passed: 6 passed step(s) in 6m04s, peak 3.3 GiB (estimated 6m00s, 6.0 GiB); signals: cargo:tests×1 Collected by the shared verification keeper.",
+      "log_sha256": "fd851837ab0f09a2c9e0058c8d5f01804993703443edb31d69695523ff23f9dd"
     }
   ],
   "logs": {
@@ -753,6 +761,15 @@
       "lines": 6741,
       "gzip_bytes": null,
       "cutId": "a61751c02d6981c9598e416c5fe42c9a2dfcda2b815d3fda35519e81ae167abe",
+      "stream": "958866b1-0186-43e6-b061-34473f3de2be",
+      "generation": 1
+    },
+    "fd851837ab0f09a2c9e0058c8d5f01804993703443edb31d69695523ff23f9dd": {
+      "url": null,
+      "bytes": 9041496,
+      "lines": 6930,
+      "gzip_bytes": null,
+      "cutId": "13fe8962790544b2e68723a744dd2a759bda3f9f44632394a97353e1d3d7e63a",
       "stream": "958866b1-0186-43e6-b061-34473f3de2be",
       "generation": 1
     }

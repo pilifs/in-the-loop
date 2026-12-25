@@ -1,0 +1,87 @@
+   Compiling libc v0.2.191
+   Compiling find-msvc-tools v0.1.15
+   Compiling shlex v2.0.1
+   Compiling proc-macro2 v1.0.107
+   Compiling object v0.39.1
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling memchr v2.8.3
+   Compiling autocfg v1.5.1
+   Compiling num-traits v0.2.19
+   Compiling jobserver v0.1.35
+   Compiling cc v1.10.0
+   Compiling cfg-if v1.0.5
+   Compiling syn v3.0.9
+   Compiling utf8parse v0.2.2
+   Compiling ar_archive_writer v0.5.3
+   Compiling serde_core v1.0.229
+   Compiling anstyle-parse v1.0.0
+   Compiling psm v0.1.32
+   Compiling getrandom v0.4.3
+   Compiling anstyle v1.0.14
+   Compiling zmij v1.0.23
+   Compiling is_terminal_polyfill v1.70.2
+   Compiling crc32fast v1.5.3
+   Compiling colorchoice v1.0.5
+   Compiling anstyle-query v1.1.5
+   Compiling rustix v1.1.6
+   Compiling anstream v1.0.0
+   Compiling num-integer v0.1.47
+   Compiling aho-corasick v1.1.5
+   Compiling stacker v0.1.25
+   Compiling cadical v0.1.16
+   Compiling serde v1.0.229
+   Compiling heck v0.5.0
+   Compiling simd-adler32 v0.3.10
+   Compiling strsim v0.11.1
+   Compiling linux-raw-sys v0.12.1
+   Compiling clap_lex v1.1.1
+   Compiling bitflags v2.13.2
+   Compiling adler2 v2.0.1
+   Compiling serde_json v1.0.154
+   Compiling regex-syntax v0.8.11
+   Compiling miniz_oxide v0.9.1
+   Compiling regex-automata v0.4.18
+   Compiling clap_builder v4.6.7
+   Compiling clap_derive v4.6.7
+   Compiling num-bigint v0.4.8
+   Compiling serde_derive v1.0.229
+   Compiling fastrand v2.5.0
+   Compiling once_cell v1.21.4
+   Compiling itoa v1.0.18
+   Compiling tempfile v3.27.0
+   Compiling flate2 v1.1.10
+   Compiling num-rational v0.4.2
+   Compiling clap v4.6.7
+   Compiling regex v1.13.1
+   Compiling jvmcontract v0.1.0 (/srv/in-the-loop/proof-data/work/20261225-170400-compare-stateful-i-o-proofs-with-jvm-wit-a1aaf3b1eff6/20261225-170400-compare-stateful-i-o-proofs-with-jvm-wit-a1aaf3b1eff6.001.4a29dd/work/lib)
+    Finished `test-fast` profile [optimized + debuginfo] target(s) in 2m 58s
+     Running tests/loop_countermodels.rs (target/test-fast/deps/loop_countermodels-43d629a2bcc99f3b)
+
+running 8 tests
+test each_loop_is_what_a_jvm_says_it_is ... ok
+test a_loop_that_turns_back_is_not_shown_to_end ... ok
+late: [(Some(Attempt { loops: "given up at the bound", unwind: 2, answered: false }), "no-verdict", 0.007), (Some(Attempt { loops: "covered from their entry", unwind: 2, answered: false }), "violation", 0.036), (Some(Attempt { loops: "given up at the bound", unwind: 4, answered: false }), "no-verdict", 0.003), (Some(Attempt { loops: "given up at the bound", unwind: 8, answered: true }), "violation", 0.003)]
+callee: [(Some(Attempt { loops: "given up at the bound", unwind: 2, answered: false }), "no-verdict", 0.004), (Some(Attempt { loops: "covered from their entry", unwind: 2, answered: false }), "violation", 0.025), (Some(Attempt { loops: "given up at the bound", unwind: 4, answered: false }), "no-verdict", 0.006), (Some(Attempt { loops: "given up at the bound", unwind: 8, answered: true }), "violation", 0.006)]
+aliased: [(Some(Attempt { loops: "given up at the bound", unwind: 2, answered: false }), "no-verdict", 0.004), (Some(Attempt { loops: "covered from their entry", unwind: 2, answered: false }), "violation", 0.025), (Some(Attempt { loops: "given up at the bound", unwind: 4, answered: false }), "no-verdict", 0.003), (Some(Attempt { loops: "given up at the bound", unwind: 8, answered: true }), "violation", 0.003)]
+twoCells: [(Some(Attempt { loops: "given up at the bound", unwind: 2, answered: false }), "no-verdict", 0.003), (Some(Attempt { loops: "covered from their entry", unwind: 2, answered: false }), "violation", 0.031), (Some(Attempt { loops: "given up at the bound", unwind: 4, answered: true }), "violation", 0.004)]
+boxed: [(Some(Attempt { loops: "given up at the bound", unwind: 2, answered: false }), "no-verdict", 0.003), (Some(Attempt { loops: "covered from their entry", unwind: 2, answered: false }), "violation", 0.04), (Some(Attempt { loops: "given up at the bound", unwind: 4, answered: false }), "no-verdict", 0.002), (Some(Attempt { loops: "given up at the bound", unwind: 8, answered: true }), "violation", 0.003)]
+test loop_and_array_rules_cannot_prove_the_false_boundary_cases ... ok
+nested: [(Some(Attempt { loops: "given up at the bound", unwind: 2, answered: false }), "no-verdict", 0.002), (Some(Attempt { loops: "covered from their entry", unwind: 2, answered: false }), "violation", 1.04), (Some(Attempt { loops: "given up at the bound", unwind: 4, answered: false }), "no-verdict", 0.006), (Some(Attempt { loops: "given up at the bound", unwind: 8, answered: true }), "violation", 0.007)]
+large: [(Some(Attempt { loops: "given up at the bound", unwind: 2, answered: false }), "no-verdict", 0.006), (Some(Attempt { loops: "covered from their entry", unwind: 2, answered: false }), "violation", 0.106), (Some(Attempt { loops: "given up at the bound", unwind: 4, answered: true }), "violation", 0.005)]
+apart: [(Some(Attempt { loops: "given up at the bound", unwind: 2, answered: false }), "no-verdict", 0.003), (Some(Attempt { loops: "covered from their entry", unwind: 2, answered: false }), "violation", 0.116), (Some(Attempt { loops: "given up at the bound", unwind: 4, answered: false }), "no-verdict", 0.004), (Some(Attempt { loops: "given up at the bound", unwind: 8, answered: true }), "violation", 0.004)]
+wraps: [(Some(Attempt { loops: "given up at the bound", unwind: 2, answered: false }), "no-verdict", 0.003), (Some(Attempt { loops: "covered from their entry", unwind: 2, answered: true }), "violation", 0.062)]
+overtakes: [(Some(Attempt { loops: "given up at the bound", unwind: 2, answered: false }), "no-verdict", 0.003), (Some(Attempt { loops: "covered from their entry", unwind: 2, answered: false }), "violation", 0.101), (Some(Attempt { loops: "given up at the bound", unwind: 4, answered: false }), "no-verdict", 0.005), (Some(Attempt { loops: "given up at the bound", unwind: 8, answered: true }), "violation", 0.005)]
+excused: [(Some(Attempt { loops: "given up at the bound", unwind: 2, answered: false }), "no-verdict", 0.004), (Some(Attempt { loops: "covered from their entry", unwind: 2, answered: false }), "violation", 0.194), (Some(Attempt { loops: "given up at the bound", unwind: 4, answered: false }), "no-verdict", 0.006), (Some(Attempt { loops: "given up at the bound", unwind: 8, answered: true }), "violation", 0.007)]
+latched: [(Some(Attempt { loops: "given up at the bound", unwind: 2, answered: false }), "no-verdict", 0.006), (Some(Attempt { loops: "covered from their entry", unwind: 2, answered: false }), "violation", 0.216), (Some(Attempt { loops: "given up at the bound", unwind: 4, answered: false }), "no-verdict", 0.005), (Some(Attempt { loops: "given up at the bound", unwind: 8, answered: true }), "violation", 0.005)]
+joined: [(Some(Attempt { loops: "given up at the bound", unwind: 2, answered: false }), "no-verdict", 0.005), (Some(Attempt { loops: "covered from their entry", unwind: 2, answered: false }), "violation", 0.035), (Some(Attempt { loops: "given up at the bound", unwind: 4, answered: false }), "no-verdict", 0.005), (Some(Attempt { loops: "given up at the bound", unwind: 8, answered: true }), "violation", 0.006)]
+written: [(Some(Attempt { loops: "given up at the bound", unwind: 2, answered: false }), "no-verdict", 0.005), (Some(Attempt { loops: "covered from their entry", unwind: 2, answered: false }), "violation", 0.124), (Some(Attempt { loops: "given up at the bound", unwind: 4, answered: false }), "no-verdict", 0.006), (Some(Attempt { loops: "given up at the bound", unwind: 8, answered: true }), "violation", 0.006)]
+initialized: [(Some(Attempt { loops: "given up at the bound", unwind: 2, answered: false }), "no-verdict", 0.007), (Some(Attempt { loops: "covered from their entry", unwind: 2, answered: true }), "violation", 0.057)]
+test no_invariant_keeps_what_a_later_iteration_breaks ... ok
+test what_a_late_iteration_breaks_is_not_proved ... ok
+test what_a_late_iteration_breaks_is_not_proved_of_merged_paths ... ok
+test what_every_iteration_keeps_is_proved_of_merged_paths ... ok
+test what_every_iteration_keeps_is_proved ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 12.33s
+

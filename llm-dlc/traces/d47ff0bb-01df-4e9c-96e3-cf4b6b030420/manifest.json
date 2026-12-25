@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:55:45.394Z",
-  "ended": "2026-12-25T16:58:48.455Z",
-  "duration_seconds": 205383,
+  "ended": "2026-12-25T17:02:57.255Z",
+  "duration_seconds": 205632,
   "stats": {
-    "turns": 51,
-    "api_calls": 1209,
-    "tool_calls": 1709,
+    "turns": 52,
+    "api_calls": 1216,
+    "tool_calls": 1715,
     "tool_errors": 16,
     "compactions": 13,
     "peak_context_tokens": 566512,
     "usage": {
-      "input_tokens": 2536,
-      "output_tokens": 2166758,
-      "cache_read_input_tokens": 402158188,
-      "cache_creation_input_tokens": 7052795
+      "input_tokens": 2552,
+      "output_tokens": 2172469,
+      "cache_read_input_tokens": 403812076,
+      "cache_creation_input_tokens": 7065937
     }
   },
   "tools": {
-    "Bash": 1637,
+    "Bash": 1643,
     "SendMessage": 17,
     "Agent": 14,
     "Write": 12,
@@ -239,24 +239,24 @@
     {
       "index": 13,
       "started": "2026-12-25T15:07:47.374Z",
-      "ended": "2026-12-25T16:58:48.455Z",
-      "turns": 3,
-      "api_calls": 46,
+      "ended": "2026-12-25T17:02:57.255Z",
+      "turns": 4,
+      "api_calls": 53,
       "usage": {
-        "input_tokens": 96,
-        "output_tokens": 66701,
-        "cache_read_input_tokens": 6517888,
-        "cache_creation_input_tokens": 207750
+        "input_tokens": 112,
+        "output_tokens": 72412,
+        "cache_read_input_tokens": 8171776,
+        "cache_creation_input_tokens": 220892
       },
-      "peak_context_tokens": 229301
+      "peak_context_tokens": 242443
     }
   ],
   "log": {
-    "sha256": "5867a56782e91c33f5275079cfb40b799a012c427dba84e446491cd5c2316552",
-    "bytes": 16191271,
-    "lines": 13449,
+    "sha256": "288c1810c16886899d46198b3dc3dad895a50186e3def48f6d524c3384782f2a",
+    "bytes": 16235601,
+    "lines": 13509,
     "gzip_bytes": null,
-    "cutId": "9189ff63de0ca20effb0ca9fd4da20fbcca1e224f5e6442ad2d1679a6a03eb9a",
+    "cutId": "43fe61a9c45f8716a8a5d6decb42e93563bdebb1213763d1ca1b8aed45836bfd",
     "generation": 1,
     "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420"
   },
@@ -1500,6 +1500,14 @@
       "summary": "Name drafts that block each other in the intake list",
       "body": "Several drafts in briefs/inbox can look ready although only one of them can be admitted. That showed only when the second was refused. intake list now has conflicts when waiting drafts share the same text, the same file name in the manual and auto folders, or the same queue name after normalization. Each group stands once, the strictest first, with what to do about it. A group whose drafts all share something stricter is left out, because its remedy would not help.\n\nThe groups come from one pass over what the inventory has read already. The digest of a text stays inside, so listing rows, notices, the saved list of notices, previews and admission are unchanged. A comparison with the earlier code confirms that for a made-up inbox.\n\nThe review found that the first draft told people to remove duplicates that can have different notes, and that it gave a useless hint for overlapping groups. Both are repaired and tested. Quick tests and replays passed. No slower tests ran. Details are in llm-dlc/loops/dlc-10-intake-conflicts-results.md.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "5867a56782e91c33f5275079cfb40b799a012c427dba84e446491cd5c2316552"
+    },
+    {
+      "change_id": "lutlxxzsztwmxlzskvylkmyososqmnmp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 1 passed",
+      "body": "Outputs applied for 0 of the 1 job(s); 1 declared or produced none. 20261225-170400-compare-stateful-i-o-proofs-with-jvm-wit-a1aaf3b1eff6: passed: 6 passed step(s) in 6m04s, peak 3.3 GiB (estimated 6m00s, 6.0 GiB); signals: cargo:tests×1 Collected by the shared verification keeper.",
+      "log_sha256": "288c1810c16886899d46198b3dc3dad895a50186e3def48f6d524c3384782f2a"
     }
   ],
   "logs": {
@@ -2517,6 +2525,15 @@
       "lines": 13449,
       "gzip_bytes": null,
       "cutId": "9189ff63de0ca20effb0ca9fd4da20fbcca1e224f5e6442ad2d1679a6a03eb9a",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "288c1810c16886899d46198b3dc3dad895a50186e3def48f6d524c3384782f2a": {
+      "url": null,
+      "bytes": 16235601,
+      "lines": 13509,
+      "gzip_bytes": null,
+      "cutId": "43fe61a9c45f8716a8a5d6decb42e93563bdebb1213763d1ca1b8aed45836bfd",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     }

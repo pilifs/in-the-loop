@@ -13,24 +13,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-25T16:52:54.858Z",
-  "duration_seconds": 3453928,
+  "ended": "2026-12-25T17:12:36.244Z",
+  "duration_seconds": 3455110,
   "stats": {
-    "turns": 4990,
-    "api_calls": 23757,
-    "tool_calls": 22186,
+    "turns": 4998,
+    "api_calls": 23782,
+    "tool_calls": 22221,
     "tool_errors": 239,
-    "compactions": 73,
+    "compactions": 74,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 58070,
-      "output_tokens": 11387605,
-      "cache_read_input_tokens": 7398880633,
-      "cache_creation_input_tokens": 45657730
+      "input_tokens": 58128,
+      "output_tokens": 11408029,
+      "cache_read_input_tokens": 7405642392,
+      "cache_creation_input_tokens": 45821305
     }
   },
   "tools": {
-    "Bash": 21323,
+    "Bash": 21358,
     "SendMessage": 343,
     "Edit": 120,
     "TaskStop": 85,
@@ -1162,24 +1162,38 @@
     {
       "index": 73,
       "started": "2026-12-25T12:40:06.406Z",
-      "ended": "2026-12-25T16:52:54.858Z",
-      "turns": 28,
-      "api_calls": 164,
+      "ended": "2026-12-25T17:03:19.808Z",
+      "turns": 30,
+      "api_calls": 172,
       "usage": {
-        "input_tokens": 384,
-        "output_tokens": 183713,
-        "cache_read_input_tokens": 51532882,
-        "cache_creation_input_tokens": 524062
+        "input_tokens": 404,
+        "output_tokens": 189478,
+        "cache_read_input_tokens": 55913447,
+        "cache_creation_input_tokens": 532844
       },
-      "peak_context_tokens": 543282
+      "peak_context_tokens": 552564
+    },
+    {
+      "index": 74,
+      "started": "2026-12-25T17:03:19.469Z",
+      "ended": "2026-12-25T17:12:36.244Z",
+      "turns": 6,
+      "api_calls": 17,
+      "usage": {
+        "input_tokens": 38,
+        "output_tokens": 14659,
+        "cache_read_input_tokens": 2381194,
+        "cache_creation_input_tokens": 154793
+      },
+      "peak_context_tokens": 168845
     }
   ],
   "log": {
-    "sha256": "3283dc75a397fc017ca9f08fda5ee77feb03c6195361011efb9f779014ecad49",
-    "bytes": 105154122,
-    "lines": 132985,
+    "sha256": "c0ecd7d7e2d219b8724fe4f8739d36728ed9077933cd049b5067bf74ce8b3079",
+    "bytes": 105401713,
+    "lines": 133319,
     "gzip_bytes": null,
-    "cutId": "7ea00c14f5791aaf77d4452f50eaf15df8b10eac416c07e24f435dd5078e31e2",
+    "cutId": "8abd8daf395dad3c17cab6451303a93df2e0e993cfb2e4359f88a9a66b8477cf",
     "generation": 1,
     "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f"
   },
@@ -59907,6 +59921,14 @@
       "summary": "Load the source decision helpers only when they are used",
       "body": "The job queue imports source_grants.py at start-up, and that file imported git_objects, immutable and run_common from llm-dlc/tools with it. A checkout without that folder, such as the small repository of the pipeline tests, could not start the queue at all. test_view.py and test_setup.py failed that way once the source decisions had landed. The three modules are now loaded when a person's decision first needs them. All 202 selected quick test files, among them these two and test_source_grants.py, and 192 replays passed on the integrated line. The slower tests have not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "3283dc75a397fc017ca9f08fda5ee77feb03c6195361011efb9f779014ecad49"
+    },
+    {
+      "change_id": "lutlxxzsztwmxlzskvylkmyososqmnmp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 1 passed",
+      "body": "Outputs applied for 0 of the 1 job(s); 1 declared or produced none. 20261225-170400-compare-stateful-i-o-proofs-with-jvm-wit-a1aaf3b1eff6: passed: 6 passed step(s) in 6m04s, peak 3.3 GiB (estimated 6m00s, 6.0 GiB); signals: cargo:tests×1 Collected by the shared verification keeper.",
+      "log_sha256": "c0ecd7d7e2d219b8724fe4f8739d36728ed9077933cd049b5067bf74ce8b3079"
     }
   ],
   "logs": {
@@ -85083,6 +85105,15 @@
       "lines": 132985,
       "gzip_bytes": null,
       "cutId": "7ea00c14f5791aaf77d4452f50eaf15df8b10eac416c07e24f435dd5078e31e2",
+      "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+      "generation": 1
+    },
+    "c0ecd7d7e2d219b8724fe4f8739d36728ed9077933cd049b5067bf74ce8b3079": {
+      "url": null,
+      "bytes": 105401713,
+      "lines": 133319,
+      "gzip_bytes": null,
+      "cutId": "8abd8daf395dad3c17cab6451303a93df2e0e993cfb2e4359f88a9a66b8477cf",
       "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
       "generation": 1
     }
