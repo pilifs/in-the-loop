@@ -65,7 +65,7 @@ def approve(desk, draft):
     expires = deadline(doc["packet"])
     manifest = d.review(ref, expires)
     payload = canonical(manifest)
-    lines = preview(doc, manifest, d.verifier.sender)
+    lines = preview(doc, manifest, d.verifier.sender, dispatch=d)
     if mentions_direct_channel(manifest):
         lines.append("Check the wording. Privileged decisions require the direct channel.")
     until = datetime.fromtimestamp(expires, timezone.utc)
@@ -90,10 +90,10 @@ def summary(service, batch, rows):
     from .dispatch_delivery import Notice
     lines = progress(rows)
     pending = [row for row in rows if row["availability"] == "open" and row["route"] != "relay"]
-    if any(row["state"] == "waiting" for row in pending):
+    if any(row["state"] == "waiting" and not (row["route"] == "paste" and row.get("landed")) for row in pending):
         lines.extend(["To finish unattempted notices only", f"{executable(service)} continue {identity(batch)}"])
     for row in pending:
-        if row["route"] == "paste" and row["state"] == "offered":
+        if row["route"] == "paste" and row["state"] == "offered" and not row.get("landed"):
             notice = Notice(row["name"], "paste", identity(row["delivery"]))
             lines.extend([f"Paste once for {notice.name} if you have not already", notice.line])
     return lines
@@ -142,7 +142,7 @@ def operator(args):
             if action == "stop":
                 from .dispatch_permission import close_channel
                 close_channel(desk.d)
-            display("Dispatch stopped." if action == "stop" else "Dispatch restarted. No retry.")
+            display("Dispatch stopped." if action == "stop" else "Dispatch restarted. Ask the actions advisor to restart the landing wait. No retry.")
         return 0
     except (EOFError, KeyboardInterrupt):
         print("Interrupted. Reuse the same line to check the draft.", file=sys.stderr)

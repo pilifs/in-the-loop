@@ -47,7 +47,7 @@ def audience(doc):
     return rows
 
 
-def preview(doc, manifest, sender):
+def preview(doc, manifest, sender, *, dispatch=None):
     expires = datetime.fromtimestamp(manifest["expires"], timezone.utc).isoformat()
     keep = {s["name"] for s in manifest["recipients"]}
     removed = [s for s in doc["packet"]["seats"] if s not in keep]
@@ -65,7 +65,12 @@ def preview(doc, manifest, sender):
         members = group["members"]
         full = next(s["members"] for s in doc["packet"]["sections"] if members[0] in s["members"])
         suffix = " · partial group" if full != members else ""
-        lines.extend([" / ".join(members) + suffix, quoted(group["text"])])
+        lines.append(" / ".join(members) + suffix)
+        if "after" in group:
+            from .dispatch_line import review as conditions
+            require(dispatch is not None, "landing information unavailable")
+            lines.extend(conditions(dispatch, group))
+        lines.append(quoted(group["text"]))
     return lines
 
 
@@ -103,7 +108,7 @@ def review(dispatch, draft, sign, *, ask=input, show=print):
     expires = int(dispatch.clock()) + 60 * int(minutes)
     manifest = dispatch.review(draft, expires, exclude=omit, edit=edit)
     payload = canonical(manifest)
-    lines = preview(doc, manifest, dispatch.verifier.sender)
+    lines = preview(doc, manifest, dispatch.verifier.sender, dispatch=dispatch)
     if mentions_direct_channel(manifest):
         lines.append("Check the wording. Landing, push and permission decisions require the direct channel.")
     show("\n".join([*lines, lines[0]]))

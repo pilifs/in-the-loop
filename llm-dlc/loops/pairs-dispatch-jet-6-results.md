@@ -70,3 +70,29 @@ The display command now uses an independent slash expansion. The focused guard
 failed on the original handler and passed on the correction. In a network-isolated
 Claude window, the direct list appeared after the active turn ended. No approval ran
 from the display. The following approval, typed during another turn, ran once.
+
+## Landing conditions
+
+Part 1 rejected sections containing `after`. In the [second part](../../factory/pairs.md#wait-for-a-landing-before-offering-a-notice)
+each section can name its own set of commits. The condition is part of the signed bytes.
+A fresh check against the writer line controls attempts and collection. The shared
+journal retains the decision during an interruption. The sender resumes with one
+background wait for every pending approval.
+
+One terminal signature covered three pairs in a private Git repository with a disposable
+journal. Installed Codex and Claude clients used scripted providers on isolated loopback.
+The other seats were stand-ins, including the pasted notice. The signing terminal exited
+before any landing.
+
+| Change to the trial line | New offers | Still missing for the last pair |
+|---|---|---|
+| Approval on the starting commit | First pair only | Both revisions |
+| Another commit with the first title | None | Both revisions |
+| First revision | Second pair only, including a seat closed since approval | Second revision |
+| Merge containing both, with no wait running | None | None, shown as landed and unsent |
+| Wait restarted | Third pair only | None |
+| Another wait | None | All six acknowledged |
+
+The reader also collected and acknowledged messages approved by the archived jet-5
+and jet-6 part 1 programs. The trial used their original private layouts and separate
+password-protected disposable keys. No event declaration or installation changed.
