@@ -77,6 +77,15 @@ class Inputs(unittest.TestCase):
             self.assertNotEqual(before.stamp, inputs.probe(self.root).stamp)
 
     @cost("tool")
+    def test_a_head_without_a_results_folder_does_not_bring_in_all_the_others(self):
+        bare = self.git("commit-tree", self.git("hash-object", "-w", "-t", "tree", os.devnull), "-m", "no results")
+        same = self.commit("unrelated edit")
+        self.assertEqual(inputs._owners(self.root, {self.line: "", same: "a", bare: "b"}), [(self.line, ""), (bare, "b")])
+        # Nothing can be compared with a first head that has no results.
+        self.assertEqual(inputs._owners(self.root, {bare: "b", self.line: "", same: "a"}),
+                         [(bare, "b"), (self.line, ""), (same, "a")])
+
+    @cost("tool")
     def test_in_place_edits_new_shards_indexes_and_no_scan_while_unchanged(self):
         paths = inputs.watch(self.root)
         self.assertTrue(all(p.parent.is_dir() for p in paths))

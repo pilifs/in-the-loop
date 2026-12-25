@@ -87,6 +87,7 @@ The default remains writer-only. One process owns writes to this database at a t
 Each machine and checkout sees its own dated observation. Other workspaces can supply queue heads and
 receipts. Read `origin` for the head that supplied a job, `source` for the commit it would run at and
 `result_head` for a receipt seen elsewhere. A side receipt cannot add a canonical result.
+A job file without a usable name appears as `unnamed-` with a digest. Its `origin` says where it is.
 The open list follows Factory order and excludes collected and superseded jobs. A named job can also show
 what superseded it and its newest retained attempts. Continue a list with `--after` and the same filter.
 A new observation expires the cursor. `--limit` accepts 1 to 100 and bounds the attempts shown on the first

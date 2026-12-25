@@ -52,6 +52,28 @@ class Workspace(AdmissionFixture, unittest.TestCase):
         return json.loads(out[0])
 
     @cost("tool")
+    def test_a_malformed_job_file_on_one_head_is_one_row_of_the_observation(self):
+        def git(*args, **options):
+            return subprocess.check_output(["git", "-c", "user.name=Fixture", "-c", "user.email=test@example.invalid", *args],
+                                           cwd=self.root, **options).decode().strip()
+
+        for name, doc in (("my draft", spec("my draft")), (THREE, spec(THREE, supersedes="my job")), (THREE, spec(THREE, supersedes=5)),
+                          (THREE, spec(THREE, needs=[{"job": "my job"}]))):
+            with self.subTest(name=name, doc=doc):
+                git("read-tree", self.head)
+                blob = git("hash-object", "-w", "--stdin", input=json.dumps(doc).encode())
+                git("update-index", "--add", "--cacheinfo", f"100644,{blob},{layout.job_rel(name)}")
+                head = git("commit-tree", git("write-tree"), "-p", self.head, "-m", "never landed")
+                git("update-ref", "HEAD", head)
+                self.assertEqual(self.ask("ingest", "--local")["local"]["state"], "observed")
+                rows = {row["job"]: row for row in self.ask("open")["items"]}
+                self.assertEqual(len(rows), 3)
+                odd, = rows.keys() - {ONE, TWO}
+                self.assertRegex(odd, "^unnamed-[a-f0-9]{12}$" if name != THREE else THREE)
+                self.assertEqual(rows[odd]["origin"], head)
+                self.assertEqual(self.ask("compare", "--local")["state"], "agrees")
+
+    @cost("tool")
     def test_dated_observations_receipt_dependencies_and_cursor_invalidation(self):
         self.ask("ingest")
         self.assertEqual(self.ask("open", code=3)["state"], "local-unread")

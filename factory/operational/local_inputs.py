@@ -160,14 +160,16 @@ def _owners(root, changes):
     several heads have identical receipts, the first supplying one must stay exact.
     """
     trees = job_report._objects(root, changes, "tree", ":" + layout.RESULTS)
-    if not changes or len(changes) != len(trees):
+    if not changes or next(iter(changes)) not in trees:
         return list(changes.items())
     owners = {}
     for head, change in changes.items():
-        owners.setdefault(trees[head], (head, change))
-    first = next(iter(owners))
-    more = _additional(root, first, tuple(sorted(owners.keys() - {first})))
-    return [owner for tree, owner in owners.items() if tree == first or tree in more]
+        # A head without a results folder looks like an unreadable one. It alone keeps its identity. Giving up the
+        # shortcut for all heads would list every result tree of the repository at each observation.
+        owners.setdefault(trees.get(head, head), (head, change))
+    first, known = next(iter(owners)), set(trees.values())
+    more = _additional(root, first, tuple(sorted(owners.keys() & known - {first})))
+    return [owner for tree, owner in owners.items() if tree == first or tree in more or tree not in known]
 
 
 def _inventory(folders, arm):

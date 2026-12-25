@@ -1226,22 +1226,24 @@ def committed_jobs(rev, needs_source=None, diagnostics=None, held=None, *, repor
         parsed.append((job, path, wanted, not_a_job))
         if wanted:
             need_log.append(path)
+    last = report.last_commits(rev) if report is not None else {}
+    need_log = [path for path in need_log if path not in last]
     # Most extra heads add just a few jobs. In the interactive report, use
     # the normal per-path lookup below instead of walking all queue history.
     batched = {} if report is not None and len(need_log) <= 8 else _batch_last_commits(rev, need_log)
     if report is not None and batched:
         report.check_commits(commit for commit, _ in batched.values())
+    last.update(batched)
     jobs = []
     for job, path, wanted, not_a_job in parsed:
         if not wanted:
             jobs.append((job, path, None))
             continue
-        if path in batched:
-            commit, subject = batched[path]
-        else:
+        if path not in last:
             change = git("log", "-1", "--format=%H%n%B", rev, "--", path).stdout
             commit, _, message = change.partition("\n")
-            subject = message.partition("\n")[0]
+            last[path] = commit, message.partition("\n")[0]
+        commit, subject = last[path]
         # Until 2026-12-04 `sync.py commit --only` briefly placed the files outside --only in an ancestor of @, under
         # this message. They were still uncommitted work, even when some other workspace polled the queue during that
         # split. It no longer does (sync.py, beside); a checkout whose tools are older still may.
@@ -1258,7 +1260,7 @@ def committed_jobs(rev, needs_source=None, diagnostics=None, held=None, *, repor
     return jobs
 
 
-def queued_jobs(revs, needs_source=None, diagnostics=None, *, for_now=False, origins=None):
+def queued_jobs(revs, needs_source=None, diagnostics=None, *, for_now=False, origins=None, last=None):
     """committed_jobs over several commits, each job once, as the first commit that has it holds it. A job file one
     commit gave is not read at the commits after it: until 2026-12-04 every commit's whole queue was read and each
     waiting job's source looked up again at every one of them, and with the 31 workspaces a wave of the Proof Workflow
@@ -1268,7 +1270,7 @@ def queued_jobs(revs, needs_source=None, diagnostics=None, *, for_now=False, ori
     if for_now:
         import job_report
         revs = list(revs)
-        read = functools.partial(committed_jobs, report=job_report.Reads(ROOT, JOBS, revs))
+        read = functools.partial(committed_jobs, report=job_report.Reads(ROOT, JOBS, revs, last))
     seen, held, jobs = set(), set(), []
     for rev in revs:
         for job, path, source in read(rev, needs_source, diagnostics, held):
@@ -4256,7 +4258,7 @@ def lifecycle_view(config, revs, full=(), *, with_steps=False, for_now=False, ob
     elsewhere = {i: head for i, head in heads.items() if i not in collected and i not in finished}
     waiting = lambda job_id: job_id not in collected and job_id not in finished and job_id not in claims and job_id not in elsewhere
     try:
-        options = {"origins": observer.origins} if observer is not None else {}
+        options = {"origins": observer.origins, "last": observer.last} if observer is not None else {}
         queue = queued_jobs(revs, waiting, diagnostics, for_now=for_now, **options)
     except (RuntimeError, OSError) as e:
         # The queue could not be read. That is not an empty queue: whoever asks is told it is unknown.

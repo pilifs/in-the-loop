@@ -108,6 +108,11 @@ def _runner(view):
                 foreground=len((permits or {}).get("foreground", ())))
 
 
+def _name(value):
+    """A malformed job file can hold anything here. It is one row of the queue, never the end of the observation."""
+    return value if project._match(project.JOB, value) else None
+
+
 def project_view(scope, cut, view):
     """Keep queue order (including repeated invalid IDs) and join each detail to its exact row."""
     if not view["snapshot"]["views"] or any(value != "available" for value in view["snapshot"]["views"].values()):
@@ -126,9 +131,10 @@ def project_view(scope, cut, view):
         if row["state"] == "collected":
             continue
         suffix = f"{i:019}"
-        job = row["id"]
+        job = _name(row["id"]) or "unnamed-" + key(row["id"])[:12]
         jobs.add(job)
-        claim, result, needs = row.get("claim"), row.get("result") or {}, row.get("needs") or []
+        claim, result = row.get("claim"), row.get("result") or {}
+        needs = [need for need in row.get("needs") or [] if "job" not in need or _name(need["job"])]
         other = result.get("commit")
         if other:
             _require(other in cut.changes)
@@ -140,7 +146,7 @@ def project_view(scope, cut, view):
             explanation=key(row.get("why")), origin=row.get("origin"), source=row.get("source"),
             result_head=other, status=result.get("status"), lane=row.get("lane"),
             after_briefs=bool(row.get("after_briefs")), cancelled=bool(row.get("cancelled")),
-            claimed=bool(claim), closed_by=row.get("closedBy"), supersedes=row.get("supersedes"),
+            claimed=bool(claim), closed_by=_name(row.get("closedBy")), supersedes=_name(row.get("supersedes")),
             needs=len(needs), timeout=(row.get("plan") or {}).get("timeout"), deadline=deadline)
         if claim:
             put("claims", suffix, pid=claim.get("pid"), at=claim.get("at"),
@@ -148,7 +154,7 @@ def project_view(scope, cut, view):
         for j, need in enumerate(needs):
             kind = "job" if "job" in need else "readiness"
             put("job_needs", f"{suffix}:{j:08}", kind=kind, target=need[kind],
-                outcome=need["state"], by=need.get("by"))
+                outcome=need["state"], by=_name(need.get("by")))
     for i, head in enumerate(sorted(used)):
         put("workspace_heads", f"r{i:08}", kind="result", order=i, head=head)
     return rows, jobs, min(deadlines, default=None)

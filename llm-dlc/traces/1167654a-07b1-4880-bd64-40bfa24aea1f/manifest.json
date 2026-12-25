@@ -12,29 +12,30 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T17:09:09.187Z",
-  "ended": "2026-12-25T00:22:55.548Z",
-  "duration_seconds": 26026,
+  "ended": "2026-12-25T01:02:25.734Z",
+  "duration_seconds": 28397,
   "stats": {
-    "turns": 73,
-    "api_calls": 421,
-    "tool_calls": 573,
-    "tool_errors": 10,
+    "turns": 78,
+    "api_calls": 459,
+    "tool_calls": 615,
+    "tool_errors": 12,
     "compactions": 4,
     "peak_context_tokens": 481469,
     "usage": {
-      "input_tokens": 978,
-      "output_tokens": 477014,
-      "cache_read_input_tokens": 102686128,
-      "cache_creation_input_tokens": 1530347
+      "input_tokens": 1066,
+      "output_tokens": 527107,
+      "cache_read_input_tokens": 118162361,
+      "cache_creation_input_tokens": 1663075
     }
   },
   "tools": {
-    "Bash": 529,
-    "Monitor": 15,
+    "Bash": 568,
+    "Monitor": 16,
     "TaskStop": 13,
     "SendMessage": 7,
     "ToolSearch": 7,
-    "CronCreate": 1,
+    "CronCreate": 2,
+    "CronDelete": 1,
     "Write": 1
   },
   "files_touched": [
@@ -100,24 +101,24 @@
     {
       "index": 4,
       "started": "2026-12-24T23:23:55.628Z",
-      "ended": "2026-12-25T00:22:55.548Z",
-      "turns": 8,
-      "api_calls": 56,
+      "ended": "2026-12-25T01:02:25.734Z",
+      "turns": 13,
+      "api_calls": 94,
       "usage": {
-        "input_tokens": 124,
-        "output_tokens": 103224,
-        "cache_read_input_tokens": 12751036,
-        "cache_creation_input_tokens": 322780
+        "input_tokens": 212,
+        "output_tokens": 153317,
+        "cache_read_input_tokens": 28227269,
+        "cache_creation_input_tokens": 455508
       },
-      "peak_context_tokens": 344331
+      "peak_context_tokens": 477059
     }
   ],
   "log": {
-    "sha256": "cce007a5823d2b3776fdbc12cd87a622d2816429552e3dcd50e9632718c4d43c",
-    "bytes": 4493859,
-    "lines": 4842,
+    "sha256": "2009df68bc056f13ab9af2ae21ebdb185e14e35481fcc5ba18b7bcadfa3c27dc",
+    "bytes": 4922074,
+    "lines": 5215,
     "gzip_bytes": null,
-    "cutId": "3101384be8db6b67f49d41fb99d7bee5c10c247d527592426f68b4c4db8f5322",
+    "cutId": "653bccbf7356f2fbcd655673f2899b33d2bede03a5693e8c0c4182315b70e493",
     "generation": 1,
     "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f"
   },
@@ -394,6 +395,14 @@
       "summary": "Keep the store going past one large job, big trees and status queries",
       "body": "A job with more than about 70 prerequisites raised a gap, and after it the store took in no later landing or action. Such a job now keeps its exact identity and counts as invalid. The largest real job has 27.\n\nThe bounds of one admission no longer apply to the full tree listing behind store compare and store rebuild. Both would have failed at 16,384 jobs, and there are 4,396 today. A replay over its 128 MiB answers replay-too-large, no longer unavailable.\n\nAsking for the status takes a shared lock for a moment, which could make an ingester or a rebuild answer busy with nobody else writing. With three constant askers it was 24 of 1,692 attempts. A writer now retries for 0.2 s, and none of 2,048 failed.\n\nPath.as_uri loads urllib.request on Python 3.14. Build the SQLite address without it, for the store and for every read-only use of the writer ledger. Store status took 179 ms, 201 ms before, side by side on a loaded machine.\n\nEach of the four new tests fails on the code before its fix. Quick tests 181 of 181 and 164 replays passed across the series. No slow tests ran.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "cce007a5823d2b3776fdbc12cd87a622d2816429552e3dcd50e9632718c4d43c"
+    },
+    {
+      "change_id": "rvwvlpqpzslyzttpstntpmmtvlkkqpvs",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Halve the cost of observing open jobs and survive a malformed job file",
+      "body": "One visible head without a results folder made the observer list the results of all 373 heads. In a side by side run it happened by itself: 21.3 s and 227 MB for that reading, 2.2 s and 174 MB with this change. Such a head now keeps only its own identity.\n\nThe last commit of a job file, as of a given commit, never changes. The observer keeps those answers between its readings and asks Git only about the heads that moved. A repeated reading takes 2.3 to 2.7 s, 4.1 to 4.8 s before, and starts 22 programs, 95 before. Over 50 s on the real queue the follower used 14.7 s of CPU, 33.9 s before. Every other caller of the lifecycle view asks Git each time, as before.\n\nA job file with an unusable name, or an unusable name in its supersedes, stopped the whole observation. It is now one row, as in the pipeline's own view. A job without a usable name shows as unnamed- with a digest.\n\nThe answers for 250 open rows are the same as before at the same commits and clock. Each new test fails on the code before. Quick tests 180 of 180 and 164 replays passed. No slow tests ran.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "2009df68bc056f13ab9af2ae21ebdb185e14e35481fcc5ba18b7bcadfa3c27dc"
     }
   ],
   "logs": {
@@ -628,6 +637,15 @@
       "lines": 4842,
       "gzip_bytes": null,
       "cutId": "3101384be8db6b67f49d41fb99d7bee5c10c247d527592426f68b4c4db8f5322",
+      "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
+      "generation": 1
+    },
+    "2009df68bc056f13ab9af2ae21ebdb185e14e35481fcc5ba18b7bcadfa3c27dc": {
+      "url": null,
+      "bytes": 4922074,
+      "lines": 5215,
+      "gzip_bytes": null,
+      "cutId": "653bccbf7356f2fbcd655673f2899b33d2bede03a5693e8c0c4182315b70e493",
       "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
       "generation": 1
     }
