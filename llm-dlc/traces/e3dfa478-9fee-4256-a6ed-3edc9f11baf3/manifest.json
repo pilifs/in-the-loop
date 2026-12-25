@@ -12,29 +12,29 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-24T18:43:07Z",
-  "ended": "2026-12-25T14:38:58Z",
-  "duration_seconds": 71751,
+  "ended": "2026-12-25T17:25:13Z",
+  "duration_seconds": 81726,
   "stats": {
-    "turns": 17,
-    "api_calls": 338,
-    "tool_calls": 652,
-    "tool_errors": 22,
-    "compactions": 3,
-    "peak_context_tokens": 509475,
+    "turns": 20,
+    "api_calls": 387,
+    "tool_calls": 742,
+    "tool_errors": 28,
+    "compactions": 4,
+    "peak_context_tokens": 510923,
     "usage": {
-      "input_tokens": 2961140,
-      "output_tokens": 515197,
-      "cache_read_input_tokens": 79982558,
+      "input_tokens": 4193533,
+      "output_tokens": 596038,
+      "cache_read_input_tokens": 89865267,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 274,
-    "Read": 251,
-    "Edit": 68,
-    "update_steps": 32,
-    "manage_task": 19,
-    "Write": 7,
+    "Bash": 308,
+    "Read": 286,
+    "Edit": 69,
+    "update_steps": 38,
+    "manage_task": 29,
+    "Write": 11,
     "schedule": 1
   },
   "files_touched": [
@@ -44,6 +44,8 @@
     "lib/tools/cost_inventory.py",
     "lib/tools/cost_tier.py",
     "~/.cache/in-the-loop/reports/axe-closeout-review-2026-12-24.md",
+    "~/.cache/in-the-loop/reports/axe-passive-review-2026-12-24/u33-known-review-2026-12-25.md",
+    "~/.gemini/antigravity-cli/brain/e3dfa478-9fee-4256-a6ed-3edc9f11baf3/scratch/audit_87.py",
     "~/.gemini/antigravity-cli/brain/e3dfa478-9fee-4256-a6ed-3edc9f11baf3/slow-timing-tests-report.md",
     "~/code/in-the-loop-timing-tier/engine/cli/tests/adoption.rs",
     "~/code/in-the-loop-timing-tier/factory/README.md",
@@ -133,24 +135,38 @@
     {
       "index": 3,
       "started": "2026-12-24T22:28:42Z",
-      "ended": "2026-12-25T14:38:58Z",
-      "turns": 4,
-      "api_calls": 144,
+      "ended": "2026-12-25T16:57:01Z",
+      "turns": 6,
+      "api_calls": 155,
       "usage": {
-        "input_tokens": 1251874,
-        "output_tokens": 195142,
-        "cache_read_input_tokens": 33391497,
+        "input_tokens": 2258275,
+        "output_tokens": 210865,
+        "cache_read_input_tokens": 37837313,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 477717
+      "peak_context_tokens": 510923
+    },
+    {
+      "index": 4,
+      "started": "2026-12-25T16:57:01Z",
+      "ended": "2026-12-25T17:25:13Z",
+      "turns": 1,
+      "api_calls": 38,
+      "usage": {
+        "input_tokens": 225992,
+        "output_tokens": 65118,
+        "cache_read_input_tokens": 5436893,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 201363
     }
   ],
   "log": {
-    "sha256": "00fd149057c9619c28685b7ea75eed434377f0ad8eb4288f75a3c351db01bd81",
-    "bytes": 4591596,
-    "lines": 1071,
+    "sha256": "b23bbcc5a59c660346d189c3a98a5d804a31850580b70fa554c13e41d084a2c0",
+    "bytes": 5220579,
+    "lines": 1222,
     "gzip_bytes": null,
-    "cutId": "fc5c6c1cf34c16799d65d22d43b4d1a827266fa9ef097af96f11ecb3218538a5",
+    "cutId": "b3bec00e40cecd5a45cafa5bb4645ee59483b27de871a6580bbd5b8f71f98247",
     "generation": 1,
     "stream": "e3dfa478-9fee-4256-a6ed-3edc9f11baf3"
   },
@@ -387,6 +403,14 @@
       "summary": "proof-01-checked · 6 passed",
       "body": "Outputs applied for 6 of the 6 job(s). 20261225-130102-proof-01-checked-a7-free-eae0fb73: passed: 2 passed step(s) in 8m14s, peak 103.6 MiB (estimated 11m00s, 4.0 GiB); 6 output file(s) changed Applied 6 output(s). 20261225-130102-proof-01-checked-random-calendar-0fd29f1a: passed: 1 passed step(s) in 12m46s, peak 1.1 GiB (estimated 20m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261225-130102-proof-01-checked-random-cut-pairs-391d6089: passed: 1 passed step(s) in 14m13s, peak 442.9 MiB (estimated 15m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261225-130102-proof-01-checked-random-edges-0726f58e: passed: 1 passed step(s) in 5m23s, peak 745.0 MiB (estimated 10m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261225-130102-proof-01-checked-random-library-f3e7712e: passed: 1 passed step(s) in 3m52s, peak 498.1 MiB (estimated 10m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261225-130102-proof-01-checked-random-zeros-6d4b91e7: passed: 1 passed step(s) in 29m28s, peak 577.3 MiB (estimated 25m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
       "log_sha256": "00fd149057c9619c28685b7ea75eed434377f0ad8eb4288f75a3c351db01bd81"
+    },
+    {
+      "change_id": "nwnuxxqrpplwynwklwoxxuzxuwpozqnl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 1 failed",
+      "body": "Outputs applied for 0 of the 1 job(s); 1 declared or produced none. 20261225-172220-measure-two-loops-writing-one-array-on-t-2bfdf844e2a8: failed: 1 failed step(s) in 2.2s, peak 71.3 MiB (estimated 1m00s, 2.0 GiB); not fulfilled: required output verification/experiments/proof-03-stateful-io/review/second-loop-before.json is not there (missing) Collected by the shared verification keeper.",
+      "log_sha256": "b23bbcc5a59c660346d189c3a98a5d804a31850580b70fa554c13e41d084a2c0"
     }
   ],
   "logs": {
@@ -576,6 +600,15 @@
       "lines": 1071,
       "gzip_bytes": null,
       "cutId": "fc5c6c1cf34c16799d65d22d43b4d1a827266fa9ef097af96f11ecb3218538a5",
+      "stream": "e3dfa478-9fee-4256-a6ed-3edc9f11baf3",
+      "generation": 1
+    },
+    "b23bbcc5a59c660346d189c3a98a5d804a31850580b70fa554c13e41d084a2c0": {
+      "url": null,
+      "bytes": 5220579,
+      "lines": 1222,
+      "gzip_bytes": null,
+      "cutId": "b3bec00e40cecd5a45cafa5bb4645ee59483b27de871a6580bbd5b8f71f98247",
       "stream": "e3dfa478-9fee-4256-a6ed-3edc9f11baf3",
       "generation": 1
     }

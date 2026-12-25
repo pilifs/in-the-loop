@@ -12,26 +12,26 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T17:28:28.448Z",
-  "ended": "2026-12-25T16:50:40.967Z",
-  "duration_seconds": 84133,
+  "ended": "2026-12-25T17:24:46.007Z",
+  "duration_seconds": 86178,
   "stats": {
     "turns": 31,
-    "api_calls": 335,
-    "tool_calls": 434,
+    "api_calls": 347,
+    "tool_calls": 447,
     "tool_errors": 6,
     "compactions": 2,
     "peak_context_tokens": 479097,
     "usage": {
-      "input_tokens": 820,
-      "output_tokens": 303989,
-      "cache_read_input_tokens": 84168827,
-      "cache_creation_input_tokens": 1625351
+      "input_tokens": 850,
+      "output_tokens": 315983,
+      "cache_read_input_tokens": 89169718,
+      "cache_creation_input_tokens": 1672041
     }
   },
   "tools": {
-    "Bash": 400,
-    "CronCreate": 12,
-    "CronDelete": 11,
+    "Bash": 411,
+    "CronCreate": 13,
+    "CronDelete": 12,
     "ToolSearch": 4,
     "Monitor": 3,
     "PushNotification": 2,
@@ -73,24 +73,24 @@
     {
       "index": 2,
       "started": "2026-12-25T10:21:15.804Z",
-      "ended": "2026-12-25T16:50:40.967Z",
+      "ended": "2026-12-25T17:24:46.007Z",
       "turns": 6,
-      "api_calls": 110,
+      "api_calls": 122,
       "usage": {
-        "input_tokens": 266,
-        "output_tokens": 98252,
-        "cache_read_input_tokens": 25578739,
-        "cache_creation_input_tokens": 455998
+        "input_tokens": 296,
+        "output_tokens": 110246,
+        "cache_read_input_tokens": 30579630,
+        "cache_creation_input_tokens": 502688
       },
-      "peak_context_tokens": 390176
+      "peak_context_tokens": 436866
     }
   ],
   "log": {
-    "sha256": "ac9dd302d300a71510380b41320c5c0e4bb0ab961aee1a3a305e073bd51a8a30",
-    "bytes": 3432290,
-    "lines": 3603,
+    "sha256": "dd609065ca247a1e363c3666100c558ffe467ff6bf0cea8f6ecefb6ac1f89572",
+    "bytes": 3576645,
+    "lines": 3717,
     "gzip_bytes": null,
-    "cutId": "1627a7792d9699b2df007591cdee36d3aeb0ac7f16c9000f7bff99a305226726",
+    "cutId": "72c640b71faafbc9b0ac1a939b11a833af4360045fe6fbadb0e7bbdb778ae812",
     "generation": 1,
     "stream": "162a5bb2-d3f8-4ec1-9831-ccbab6716ce9"
   },
@@ -399,6 +399,14 @@
       "summary": "Load the source decision helpers only when they are used",
       "body": "The job queue imports source_grants.py at start-up, and that file imported git_objects, immutable and run_common from llm-dlc/tools with it. A checkout without that folder, such as the small repository of the pipeline tests, could not start the queue at all. test_view.py and test_setup.py failed that way once the source decisions had landed. The three modules are now loaded when a person's decision first needs them. All 202 selected quick test files, among them these two and test_source_grants.py, and 192 replays passed on the integrated line. The slower tests have not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "ac9dd302d300a71510380b41320c5c0e4bb0ab961aee1a3a305e073bd51a8a30"
+    },
+    {
+      "change_id": "nwnuxxqrpplwynwklwoxxuzxuwpozqnl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 1 failed",
+      "body": "Outputs applied for 0 of the 1 job(s); 1 declared or produced none. 20261225-172220-measure-two-loops-writing-one-array-on-t-2bfdf844e2a8: failed: 1 failed step(s) in 2.2s, peak 71.3 MiB (estimated 1m00s, 2.0 GiB); not fulfilled: required output verification/experiments/proof-03-stateful-io/review/second-loop-before.json is not there (missing) Collected by the shared verification keeper.",
+      "log_sha256": "dd609065ca247a1e363c3666100c558ffe467ff6bf0cea8f6ecefb6ac1f89572"
     }
   ],
   "logs": {
@@ -651,6 +659,15 @@
       "lines": 3603,
       "gzip_bytes": null,
       "cutId": "1627a7792d9699b2df007591cdee36d3aeb0ac7f16c9000f7bff99a305226726",
+      "stream": "162a5bb2-d3f8-4ec1-9831-ccbab6716ce9",
+      "generation": 1
+    },
+    "dd609065ca247a1e363c3666100c558ffe467ff6bf0cea8f6ecefb6ac1f89572": {
+      "url": null,
+      "bytes": 3576645,
+      "lines": 3717,
+      "gzip_bytes": null,
+      "cutId": "72c640b71faafbc9b0ac1a939b11a833af4360045fe6fbadb0e7bbdb778ae812",
       "stream": "162a5bb2-d3f8-4ec1-9831-ccbab6716ce9",
       "generation": 1
     }
