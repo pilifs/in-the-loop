@@ -79,13 +79,21 @@ class Judging(unittest.TestCase):
         with self.assertRaisesRegex(measure.Changed, "another agent"):
             self.look({9: ("codex", 8, ["codex"], {"a conversation": ""}), 10: (measure.PYTHON, 9, ["python3"], {})})
         self.assertEqual(self.look({9: ("claude", 7, ["claude", "--ripgrep"], {})}).starts, [], "a helper of the client has no conversation")
-        watch = SimpleNamespace(client="claude", word="c-ink", pid=os.getpid(), window="/w", switch=SimpleNamespace(home=Path("/h")), starts=[], gaps=[], broke=None, sample=lambda: None)
+        watch = SimpleNamespace(client="claude", word="c-ink", pid=os.getpid(), window="/w", switch=SimpleNamespace(home=Path("/h")), starts=[], gaps=[], broke=None, sample=lambda: None,
+                                on=5, enrolled=lambda: 5)
         watch.alone, watch.look = lambda: measure.Watch.alone(watch), lambda: measure.Watch.look(watch)
         for pid, held in ((os.getpid(), {"c-new"}), (os.getpid(), {"c-ink", "c-new"}), (2 ** 22 + 1, {"c-ink"})):
             watch.pid, watch.broke = pid, None
             with mock.patch.object(start, "conversations", lambda *who: held), mock.patch.object(start, "read") as read, mock.patch.object(start, "words") as words:
                 measure.Watch.run(watch, 5)
             self.assertEqual((watch.broke, read.call_count, words.call_count), ("the agent has another conversation now, or has ended", 0, 0))
+        watch.pid = os.getpid()
+        for since in (None, 6):
+            watch.broke, watch.enrolled = None, lambda: since
+            with mock.patch.object(start, "conversations", lambda *who: {"c-ink"}), mock.patch.object(start, "read") as read:
+                measure.Watch.run(watch, 5)
+            self.assertEqual((watch.broke, read.call_count), ("the limit was switched off or on again", 0))
+        watch.enrolled = lambda: 5
         with mock.patch.object(start, "conversations", side_effect=ValueError("half written")), mock.patch.object(start, "read") as read:
             measure.Watch.run(watch, .05)
         self.assertEqual(read.call_count, 0, "and nothing is read while the client can't be asked")
@@ -166,8 +174,17 @@ class Command(unittest.TestCase):
             with above(first, held), self.assertRaisesRegex(Problem, why):
                 measure.own_client(Path("/h"), environment)
 
+    def test_it_refuses_outside_a_tmux_window_before_it_reads_any_program(self):
+        with tempfile.TemporaryDirectory() as home:
+            switch = limit.Switch(Path(home))
+            switch.on("INK", INK)
+            for group in ("/", "/user.slice/session-1.scope", "/user.slice/app.slice/some.service"):
+                with mock.patch.object(start, "group", lambda pid: group), mock.patch.object(start, "read") as read, self.assertRaisesRegex(Problem, "no tmux window"):
+                    measure.Watch(switch, "claude", "c-ink", 7)
+                self.assertEqual(read.call_count, 0)
+
     def test_it_refuses_while_the_limit_is_off_for_this_agent(self):
-        with tempfile.TemporaryDirectory() as home, mock.patch.object(limit.Path, "home", lambda: Path(home)), mock.patch.object(measure, "own_client", lambda *who: ("claude", "c-ink", os.getpid())):
+        with tempfile.TemporaryDirectory() as home, mock.patch.object(limit.Path, "home", lambda: Path(home)), mock.patch.object(measure, "own_client", lambda *who: ("claude", "c-ink", 7)), mock.patch.object(start, "group", lambda pid: "/x/tmux-spawn-1.scope"):
             limit.Switch().on("JET", JET)
             with self.assertRaisesRegex(Problem, "Only a person switches it on"):
                 measure.main([])

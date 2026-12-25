@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:55:45.394Z",
-  "ended": "2026-12-25T22:07:56.588Z",
-  "duration_seconds": 223931,
+  "ended": "2026-12-25T22:09:46.852Z",
+  "duration_seconds": 224041,
   "stats": {
-    "turns": 70,
-    "api_calls": 1423,
-    "tool_calls": 1982,
-    "tool_errors": 23,
+    "turns": 71,
+    "api_calls": 1427,
+    "tool_calls": 1985,
+    "tool_errors": 24,
     "compactions": 15,
     "peak_context_tokens": 566512,
     "usage": {
-      "input_tokens": 2998,
-      "output_tokens": 2611610,
-      "cache_read_input_tokens": 474898777,
-      "cache_creation_input_tokens": 8298182
+      "input_tokens": 3008,
+      "output_tokens": 2616392,
+      "cache_read_input_tokens": 476108941,
+      "cache_creation_input_tokens": 8307040
     }
   },
   "tools": {
-    "Bash": 1907,
+    "Bash": 1910,
     "SendMessage": 17,
     "Agent": 14,
     "Write": 13,
@@ -268,24 +268,24 @@
     {
       "index": 15,
       "started": "2026-12-25T19:56:30.502Z",
-      "ended": "2026-12-25T22:07:56.588Z",
-      "turns": 2,
-      "api_calls": 37,
+      "ended": "2026-12-25T22:09:46.852Z",
+      "turns": 3,
+      "api_calls": 41,
       "usage": {
-        "input_tokens": 78,
-        "output_tokens": 90566,
-        "cache_read_input_tokens": 7081025,
-        "cache_creation_input_tokens": 399744
+        "input_tokens": 88,
+        "output_tokens": 95348,
+        "cache_read_input_tokens": 8291189,
+        "cache_creation_input_tokens": 408602
       },
-      "peak_context_tokens": 298607
+      "peak_context_tokens": 307465
     }
   ],
   "log": {
-    "sha256": "e486abf8c9264ff1d56ea28e0cd94cc8576be193252c82b0be9b7baa8ffac71d",
-    "bytes": 18991934,
-    "lines": 15662,
+    "sha256": "a44ee4f317afc2b9c769c1efcdd33429560108ce8ab74a0e5469578d894b47ec",
+    "bytes": 19023417,
+    "lines": 15703,
     "gzip_bytes": null,
-    "cutId": "23d7b8611591957615eb24815b8e2ec80b0b68ca0bc36c44af76cc9d830fb12f",
+    "cutId": "2e458ecb431e49b7237a9de8164e372d835fc2954a450f6d0a065f93d3a15cb9",
     "generation": 1,
     "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420"
   },
@@ -1793,6 +1793,14 @@
       "summary": "Never show a guess in the memory measurement, and stop at a new agent",
       "body": "in-r tried the measurement with stand-ins. A start with -E was counted twice. A script without a record from systemd was shown with 64 MiB, though nobody had measured it. And when the agent got another conversation, the next look still read that one's programs.\n\nA script that was seen in its own scope now counts as one that asked, whatever its command line looks like. The report names recorded peaks, scripts below what systemd records, and unknown ones separately, and gives its share only for the programs that were seen. Each look first checks that the window still belongs to the same conversation. Codex's shared service is refused always.\n\nVF-158 now says that its 30 jobs must not be released without the 61 of VF-055.\n\n13 unit tests, the rehearsal with 17 made-up scripts and the quick tests of the series pass. Slower tests have not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "e486abf8c9264ff1d56ea28e0cd94cc8576be193252c82b0be9b7baa8ffac71d"
+    },
+    {
+      "change_id": "qlzqotmoonousummqmktnoptyztyvoov",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Stop the memory measurement when the limit is switched off",
+      "body": "in-r found two more gaps with stand-ins. The measurement went on after the user had taken the limit back, and would have counted every later script as one that missed it. And for an agent that doesn't run in a tmux window of its own it would have read whatever shares its place.\n\nIt now stops as soon as the limit is switched off or on again for this agent, and goes on when only another agent changes. Without a tmux window of its own it refuses before it reads a program.\n\n14 unit tests, the rehearsal and the quick tests of the series pass. Slower tests have not run. No real script has been measured.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "a44ee4f317afc2b9c769c1efcdd33429560108ce8ab74a0e5469578d894b47ec"
     }
   ],
   "logs": {
@@ -3035,6 +3043,15 @@
       "lines": 15662,
       "gzip_bytes": null,
       "cutId": "23d7b8611591957615eb24815b8e2ec80b0b68ca0bc36c44af76cc9d830fb12f",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "a44ee4f317afc2b9c769c1efcdd33429560108ce8ab74a0e5469578d894b47ec": {
+      "url": null,
+      "bytes": 19023417,
+      "lines": 15703,
+      "gzip_bytes": null,
+      "cutId": "2e458ecb431e49b7237a9de8164e372d835fc2954a450f6d0a065f93d3a15cb9",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     }

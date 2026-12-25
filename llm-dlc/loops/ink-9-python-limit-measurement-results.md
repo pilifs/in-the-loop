@@ -26,8 +26,8 @@ questions: how much memory a script really uses, and how many starts miss the li
 
 It looks only at the window of the agent that started it. On Codex's shared service it refuses, because it would have to read
 other agents' programs to tell them apart. So it works for Claude now, and not for the shared Codex service. Before each look
-it checks that the agent still has the same conversation. If not, or if another agent runs in the window, it stops and reads
-nothing more. It asks systemd's journal for its own scopes only.
+it checks that the agent still has the same conversation and that the limit is still on. If not, or if another agent runs in
+the window, it stops and reads nothing more. It refuses an agent without a tmux window of its own. It asks systemd's journal for its own scopes only.
 
 The report keeps three things apart: peaks that systemd recorded, scripts without a recorded peak (systemd notes none up to
 64 MiB), and scripts of which systemd's journal has nothing. The last ones are unknown, also whether they were stopped.
@@ -51,11 +51,13 @@ The report keeps three things apart: peaks that systemd recorded, scripts withou
 | the hook fails without a word | never asked, nobody knows why | the same |
 | a tool server of Claude | left alone on purpose | the same |
 | two scripts of another agent, one in this window | not counted | not counted |
-| the agent gets another conversation | stops, reads nothing more | the same |
+| the agent gets another conversation, or the limit is switched off | stops, reads nothing more | the same |
+| the limit is switched off for another agent | goes on | the same |
 
 The first version looked for the scopes in the wrong folder, so it never saw a script's own memory and said that all were
 too short to look at. This rehearsal showed it. in-r found that a start with `-E` counted twice, that a missing record was
-shown as 64 MiB, and that a new conversation in the window was still read. All three are fixed.
+shown as 64 MiB, that a new conversation in the window was still read, and that it went on after the limit was switched off.
+All four are fixed.
 
 The measurement took 2.3 % of one processor, with 40 other programs in the window and 2,000 lines in the record.
 

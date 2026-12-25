@@ -416,10 +416,17 @@ def measure(stage: Stage, say) -> None:
         watch.run(5)
         assert watch.broke and ran.result()["code"] == 0 and not any(one["counts"] for one in watch.starts), watch.broke
     ink.ask(show=["c-ink"])
+    watch = python_limit_measure.Watch(switch, "claude", "c-ink", ink.pid)
+    switch.off("JET")
+    watch.run(.2)
+    assert not watch.broke, watch.broke
     switch.off("INK")
+    with mock.patch.object(start, "words", side_effect=AssertionError("it read on after the limit was switched off")):
+        watch.run(5)
+    assert "switched off" in watch.broke, watch.broke
     ran = ink.run("c-ink", *module, env=here)
     assert ran["code"] == 1 and "isn't switched on for this conversation" in ran["err"], ran
-    say("as a command it measures the agent that started it, says what it has when it is stopped, and refuses on a shared service or without the limit. When the conversation changes it reads nothing more")
+    say("as a command it measures the agent that started it, says what it has when it is stopped, and refuses on a shared service or without the limit. When the conversation changes or the limit is switched off, it reads nothing more")
 
 
 def main(words):

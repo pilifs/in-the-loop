@@ -4,7 +4,7 @@
 
 An agent runs it in the background and measures its own scripts. It sees nobody else's: it reads only what runs in the window
 of the agent that started it, refuses on Codex's shared service, and stops before it reads on if the window gets another
-conversation. It changes nothing and keeps nothing.
+conversation or the limit is switched off. It changes nothing and keeps nothing.
 
 Three sources, so that a script that never asked for its limit is found too:
 - the record that the limit keeps of each script that asked;
@@ -41,7 +41,7 @@ ON_PURPOSE = "left alone on purpose"
 
 
 class Changed(Exception):
-    """The window isn't this conversation's alone any more."""
+    """The window isn't this conversation's alone any more, or its limit was switched off or on again."""
 
 
 def own_client(home: Path, environment) -> tuple[str, str, int]:
@@ -100,7 +100,11 @@ class Watch:
 
     def __init__(self, switch: limit.Switch, client: str, word: str, pid: int):
         self.switch, self.digest, self.client, self.word, self.pid = switch, start.digest(client, word), client, word, pid
-        self.window, self.broke = start.group(pid), None
+        self.window, self.broke, self.on = start.group(pid), None, self.enrolled()
+        if not os.path.basename(self.window).startswith("tmux-spawn-"):
+            raise Problem("this agent has no tmux window of its own, so other programs could be read")
+        if not self.on:
+            raise Problem("the memory limit isn't switched on for this conversation. Only a person switches it on: python3 factory memory-limit")
         self.here: dict[int, dict | None] = {}  # what runs in the window and has been judged
         self.starts: list[dict] = []
         self.own: dict[str, int] = {}  # {unit: the most memory of its own that was seen}
@@ -110,8 +114,14 @@ class Watch:
         self.since = time.time_ns()
         self.look(counts=False)
 
+    def enrolled(self) -> int | None:
+        """Since when the limit is on for this conversation."""
+        return next((since for digest, since in self.switch.agents().values() if digest == self.digest), None)
+
     def alone(self) -> None:
-        """Whether the window is still this conversation's. If its client can't be asked just now, nothing is read either."""
+        """Whether the window is still this conversation's, with its limit on. If its client can't be asked just now, nothing is read either."""
+        if self.enrolled() != self.on:
+            raise Changed("the limit was switched off or on again")
         if not os.path.exists(f"/proc/{self.pid}") or start.conversations(self.client, self.pid, self.switch.home) != {self.word}:
             raise Changed("the agent has another conversation now, or has ended")
 
@@ -282,13 +292,10 @@ def main(words: list[str]) -> list[str]:
     if len(words) > 1 or words and not words[0].isdigit():
         raise Problem("usage: python3 -m factory.services.python_limit_measure [MINUTES]")
     switch = limit.Switch()
-    client, word, pid = own_client(switch.home, os.environ)
-    if start.digest(client, word) not in {row[0] for row in switch.agents().values()}:
-        raise Problem("the memory limit isn't switched on for this conversation. Only a person switches it on: python3 factory memory-limit")
     asked_to_stop = []
     for number in (signal.SIGTERM, signal.SIGINT):
         signal.signal(number, lambda *_: asked_to_stop.append(1))  # then it says what it has so far
-    watch = Watch(switch, client, word, pid)
+    watch = Watch(switch, *own_client(switch.home, os.environ))
     watch.run(60 * int(words[0] if words else 60), lambda: bool(asked_to_stop))
     return report(watch.result())
 
