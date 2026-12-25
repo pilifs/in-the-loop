@@ -68,7 +68,9 @@ def approve(desk, draft):
     until = datetime.fromtimestamp(expires, timezone.utc)
     minutes = int((expires - d.clock()) // 60)
     left = f"{minutes} min left" if minutes > 0 else "under a minute left"
-    lines[0] = (f"{len(manifest['recipients'])} recipients · expires {until:%Y-%m-%d %H:%M:%S} UTC · {left}")
+    count = len(manifest["recipients"])
+    audience = "1 recipient" if count == 1 else f"{count} recipients"
+    lines[0] = f"{audience} · expires {until:%Y-%m-%d %H:%M:%S} UTC · {left}"
     review = "\n".join(["Draft " + ref, *lines])
     display(f"{review}\n{lines[0]} · {len(review.splitlines())} lines above\n"
             "Ctrl-C cancels. The key password approves this message.")

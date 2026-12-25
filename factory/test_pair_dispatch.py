@@ -775,6 +775,16 @@ class Commands(unittest.TestCase):
             ref = next(d.work.events(kind="DispatchDraft"))["event"]["id"]
             self.assertEqual(p.stdout.splitlines()[-1], f"{top}/dispatch approve {ref}")
 
+    def test_an_unreadable_journal_names_the_installed_copy_without_exposing_the_error(self):
+        from factory.services.dispatch_installation import journal_reply
+        from types import SimpleNamespace
+        broken = SimpleNamespace(returncode=2, stdout=b"", stderr=b"itl: damaged journal: private detail")
+        with self.assertRaisesRegex(Problem, "protected ITL copy") as err:
+            journal_reply(broken)
+        self.assertNotIn("private detail", str(err.exception))
+        other = SimpleNamespace(returncode=6, stdout=b"", stderr=b"generationMoved")
+        self.assertEqual(journal_reply(other), (6, b"", "generationMoved"))
+
     def test_checkout_cannot_enable_itself_and_the_switch_has_its_own_generation(self):
         from factory.services import dispatch_installation as gate
         from unittest.mock import patch

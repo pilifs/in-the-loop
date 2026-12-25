@@ -43,7 +43,8 @@ def draft(desk, actor, file):
     if desk.d.programs:
         from ..services.dispatch_approval import line
         command = line(desk.d, ref)
-        return Answer([f"Draft {ref} · {n} recipients", command], dict(draft=ref, count=n, approval=command))
+        audience = "1 recipient" if n == 1 else f"{n} recipients"
+        return Answer([f"Draft {ref} · {audience}", command], dict(draft=ref, count=n, approval=command))
     return Answer([f"Draft {ref} · {n} proposed"], dict(draft=ref, count=n))
 
 
@@ -115,6 +116,9 @@ def relay(desk, actor, batch):
     results = relay_offers(desk, actor, batch)
     lines = [f"{x['name']} · to {x['to']} · {x['notice']}" if x["to"] else
              f"{x['name']} · no unique open session, still waiting" for x in results]
+    if desk.d.programs and any(not row["to"] for row in results):
+        lines.append("Check for a missing or duplicate name. Never guess. After a session change, "
+                     "confirm enrollment and submit a new draft just for the replaced seat.")
     if desk.d.programs and any(row["to"] for row in results):
         from ..services.dispatch_approval import executable
         lines.extend(["Use SendMessage once per named session with just its waiting notice. "

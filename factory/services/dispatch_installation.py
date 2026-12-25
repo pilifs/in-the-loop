@@ -80,6 +80,15 @@ def home():
     return Path(pwd.getpwuid(os.getuid()).pw_dir)
 
 
+def journal_reply(result):
+    # Older ITL binaries and actual damage can produce the same diagnostic.
+    # Do not relay paths, packet contents or the raw journal error to an agent.
+    if result.returncode and b"damaged journal" in result.stderr:
+        raise Problem("ITL reports a damaged journal. The protected ITL copy may be older than the journal. "
+                      "Check step 2 of the switch-on guide before retrying.")
+    return result.returncode, result.stdout, result.stderr.decode()
+
+
 def installed():
     from .dispatch_signing import Verifier
     from .pair_dispatch import Dispatch
@@ -93,7 +102,7 @@ def installed():
     def trusted(args, text, directory, timeout):
         enabled(verifier, selected)
         result = subprocess.run(args, cwd=root, env=env, input=text, capture_output=True, timeout=timeout)
-        return result.returncode, result.stdout, result.stderr.decode()
+        return journal_reply(result)
 
     work = itl.Work(root, program=str(INSTALL / "itl"), by=itl.service("pairs-dispatch"), run=trusted, timeout=5)
     require((root / ".git/itl").is_dir(), "the Pairs repository is not visible")

@@ -94,7 +94,8 @@ class Deliveries:
                 "approval mismatch")
         payload, proof = (self.d.vault.read(data[k]) for k in ("manifest", "proof"))
         manifest = self.d.verifier.verify(payload, proof)
-        require(manifest["draft"] == data["draft"] and manifest["scope"] == self.d.scope, "wrong scope")
+        require(manifest["draft"] == data["draft"], "wrong draft")
+        require(manifest["scope"] == self.d.scope, "message from another activation, ask for a new draft")
         verify_selection(self.d.proposal(data["draft"]), manifest)
         return manifest
 
