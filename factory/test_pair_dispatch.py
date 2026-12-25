@@ -573,6 +573,29 @@ class Commands(unittest.TestCase):
             self.assertIn("to Green Leaf", result)
             self.assertEqual(relay_offers(desk, relay, batch), [])
 
+    def test_an_operator_can_choose_a_public_test_pin_without_a_key_in_factory(self):
+        from unittest.mock import patch
+        public = "ssh-ed25519 " + "x" * 56
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "paper"
+            with patch.object(signing, "terminal"):
+                with self.assertRaises(Problem):
+                    signing.rehearsal_public(path)
+                path.with_suffix(".pub").write_text(public + " trial\n")
+                self.assertEqual(signing.rehearsal_public(path), public)
+                self.assertFalse(path.exists())
+
+    def test_no_silent_substitution_of_a_temporary_signer(self):
+        from factory.services.dispatch_lab import signer
+        from unittest.mock import patch
+        public = "ssh-ed25519 " + "x" * 56
+        with patch("subprocess.Popen") as start:
+            with signer({}, public) as (verifier, child):
+                self.assertTrue(verifier.rehearsal)
+                self.assertEqual(verifier.public, public)
+                self.assertIsNone(child)
+            start.assert_not_called()
+
 
 if __name__ == "__main__":
     unittest.main()

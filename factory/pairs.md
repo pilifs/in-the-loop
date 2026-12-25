@@ -113,3 +113,19 @@ The fixture resolves the registered session ID in a synthetic client listing. A 
 leaves the notice waiting. The relay receives a name and a neutral reference once. After a positive client
 answer it records `python3 factory dispatch relayed DELIVERY accepted`. If unsure it records `unknown`.
 Neither answer means the recipient read the message. Avoid sending again.
+
+### The signing boundary
+
+The default walkthrough runs a separate temporary signer. For a terminal trial with a disposable,
+password-protected Ed25519 key you created, add `--test-key /absolute/path/to/test-key` to
+`python3 -m factory.services.dispatch_terminal rehearse`. Use a fresh test key, never a personal or production
+key. The terminal reads its `.pub` companion and passes the exact manifest on standard input to
+[OpenSSH](https://man.openbsd.org/ssh-keygen.1) with `-Y sign`. Only OpenSSH opens the private key
+and asks for the password. No agent or askpass environment is passed to it. Ctrl-C cancels. Expiry is
+checked again after signing. A signature over the test namespace never proves operator approval.
+
+A signer takes bytes and returns a detached signature. The user can replace that step with a hardware
+signer that produces the same signature format. Verification uses a fixed principal and namespace
+and the exact public key. The production key is deliberately absent. The user must choose an independently
+protected public pin and trusted installation before enabling real dispatch. A caller-supplied key,
+session label, environment or journal entry cannot install one.

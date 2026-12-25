@@ -3,21 +3,32 @@ from __future__ import annotations
 
 from factory.rules.pair_dispatch import require
 from .dispatch_delivery import Deliveries
+from . import dispatch_signing
 from .dispatch_lab import ADVISOR, rehearsal
 from .dispatch_routes import offer, relay_offers
 from .dispatch_terminal import progress, review
 
 
-def walkthrough(*, interactive=False):
+def walkthrough(*, interactive=False, test_key=None):
     """Same review, one-use approval and reader as the terminal, with a disposable signer."""
     lines = []
     show = print if interactive else lines.append
     show("REHEARSAL · fictional recipients, temporary signature, live delivery off")
-    with rehearsal() as lab:
+    public = None
+    if test_key is not None:
+        require(interactive, "only a person can select a test key")
+        public = dispatch_signing.rehearsal_public(test_key)
+    with rehearsal(public=public) as lab:
         desk = Deliveries(lab.dispatch)
         draft = lab.draft()
         if interactive:
-            batch = review(lab.dispatch, draft, lab.sign)
+            dispatch_signing.terminal()
+            def sign(payload):
+                dispatch_signing.terminal()
+                if test_key is None:
+                    return lab.sign(payload)
+                return dispatch_signing.ssh_sign(payload, test_key, lab.dispatch.verifier)
+            batch = review(lab.dispatch, draft, sign)
         else:
             replies = iter(["", "", "30", "approve 16"])
             batch = review(lab.dispatch, draft, lab.sign, ask=lambda _: next(replies), show=show)
@@ -38,7 +49,7 @@ def walkthrough(*, interactive=False):
         show(f"Simulated notices · {len(queue)} Codex · {len(offered)} through the Claude advisor")
         before = desk.status(batch)
         show(progress(before)[0] + " · 0 acknowledged")
-        if interactive and input("Enter to collect, or type cancel to revoke outstanding deliveries > ") == "cancel":
+        if interactive and input("Press Enter to collect, any other input cancels outstanding deliveries > "):
             lab.dispatch.close(draft)
         else:
             for i, row in enumerate(before):

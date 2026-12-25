@@ -34,12 +34,22 @@ def check_agent(public):
         result = subprocess.run(["/usr/bin/ssh-add", "-L"], env={"SSH_AUTH_SOCK": socket, "LC_ALL": "C"},
                                 stdin=subprocess.DEVNULL, capture_output=True, timeout=5)
     except (OSError, subprocess.TimeoutExpired):
-        raise Problem("cannot check the signing key") from None
+        raise Problem("cannot query your SSH agent, check its connection before signing") from None
     if result.returncode == 1 and b"has no identities" in result.stdout + result.stderr:
         return
-    require(result.returncode == 0, "cannot check the signing key")
+    require(result.returncode == 0, "cannot query your SSH agent, check its connection before signing")
     require(all(line.split()[:2] != public.encode().split() for line in result.stdout.splitlines()),
             "remove the approval key from the SSH agent before signing")
+
+
+def rehearsal_public(key_file):
+    """Read only the public companion of a test key selected by the operator."""
+    from .dispatch_files import read_file
+    terminal()
+    require(Path(key_file).is_absolute(), "use the absolute name of a dedicated test key")
+    parts = read_file(str(key_file) + ".pub", 2048).split()
+    require(len(parts) >= 2, "expected an OpenSSH public key")
+    return b" ".join(parts[:2]).decode("ascii")
 
 
 def ssh_sign(payload, key_file, verifier):

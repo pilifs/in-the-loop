@@ -136,7 +136,8 @@ def main(argv=None):
 
     cli = argparse.ArgumentParser(description="Operator terminal. Live dispatch is off.")
     commands = cli.add_subparsers(dest="action", required=True)
-    commands.add_parser("rehearse", help="review and sign a fictional packet with a temporary signer")
+    example = commands.add_parser("rehearse", help="review and sign a fictional packet with a temporary signer")
+    example.add_argument("--test-key", help="absolute path to an operator-created disposable signing key")
     commands.add_parser("cancel", help="revoke outstanding deliveries").add_argument("batch")
     commands.add_parser("stop", help="pause this dispatcher only")
     commands.add_parser("restart", help="resume checks without retrying notices")
@@ -144,7 +145,7 @@ def main(argv=None):
     try:
         dispatch_signing.terminal()
         if args.action == "rehearse":
-            walkthrough(interactive=True)
+            walkthrough(interactive=True, test_key=args.test_key)
             return 0
         from .dispatch_delivery import Deliveries
         desk = Deliveries(connect())

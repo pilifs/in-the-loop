@@ -62,9 +62,10 @@ class Lab:
     dispatch: Dispatch
     packet: Path
     actors: dict
-    child: subprocess.Popen
+    child: subprocess.Popen | None
 
     def sign(self, payload):
+        require(self.child is not None, "this rehearsal needs an external signer")
         self.child.stdin.write(payload + b"\n")
         self.child.stdin.flush()
         return bytes.fromhex(self.child.stdout.readline().decode())
@@ -74,7 +75,7 @@ class Lab:
 
 
 @contextmanager
-def rehearsal(count=16, *, sessions=None, relay_names=None):
+def rehearsal(count=16, *, sessions=None, relay_names=None, public=None):
     """Never inherit a parent checkout, a caller identity, hooks, or a work state home."""
     packet = sample(count)
     with tempfile.TemporaryDirectory(prefix="pair-message-") as temporary:
@@ -103,17 +104,26 @@ def rehearsal(count=16, *, sessions=None, relay_names=None):
         directory.chmod(0o600)
         source = top / "example.json"
         source.write_bytes(canonical(packet))
-        with subprocess.Popen([sys.executable, "-B", "-m", "factory.services.dispatch_trial_signer"],
-                              cwd=ROOT, env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE) as child:
-            try:
-                verifier = Verifier(child.stdout.readline().decode().strip(), True)
-                service = Dispatch(work, Vault(top / "private"), key(["trial", str(root)]), verifier)
-                marker = top / "rehearsal.pub"
-                marker.write_text(verifier.public)
-                marker.chmod(0o600)
-                yield Lab(service, source, actors, child)
-            finally:
-                child.stdin.close()
+        with signer(env, public) as (verifier, child):
+            service = Dispatch(work, Vault(top / "private"), key(["trial", str(root)]), verifier)
+            marker = top / "rehearsal.pub"
+            marker.write_text(verifier.public)
+            marker.chmod(0o600)
+            yield Lab(service, source, actors, child)
+
+
+@contextmanager
+def signer(env, public):
+    if public is not None:
+        yield Verifier(public, True), None
+        return
+    with subprocess.Popen([sys.executable, "-B", "-m", "factory.services.dispatch_trial_signer"],
+                          cwd=ROOT, env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE) as child:
+        try:
+            yield Verifier(child.stdout.readline().decode().strip(), True), child
+        finally:
+            child.stdin.close()
+
 
 def trial_work(top):
     env = dict(PATH=os.environ["PATH"], HOME=str(top), TMPDIR=str(top),
