@@ -2913,6 +2913,14 @@ that did not execute can also cause refusal.
 
 ## Decided and closed
 
+### VF-NEW-proof-03-array-and-list-replay: replay could lose the caller's array or list observation
+
+- **Status** closed on the prepared checker `7bd6130eef4c` by the [interpreter and stream regressions](jobs/2026/12/25/20261225-194501-check-the-interpreter-against-java-and-r-fb2e1f03f5cf.json).
+- **Raised** on 2026-12-25 from direct interpreter comparisons at `e2de711ce3e4` with JDK 21 and 25.
+- **Found** A range passed to `Arrays.equals` could panic. The interpreter ignored a comparator or the class requested for an array copy. It compared signed zeros as equal, NaNs with different payloads as unequal and hashed boolean cells as integers. Boxed narrowing via long missed saturation to int. A list search could invoke the wrong object's `equals` or miss a replacement it made.
+- **Correction** [Array and number observations](../lib/tests/fixtures/claims/claims/ReplayChecks.java) exercise the four overload refusals, primitive equality and hashing, and narrowing. [List searches](../lib/tests/fixtures/claims/claims/ListSearch.java) exercise the query's callbacks, reverse search and removal. Structural changes during a search now stop replay.
+- **Scope** These faults could change witness replay and interpreter-derived contracts. Recheck older contracts that relied on these operations. The registered stream refutations have independent JVM checks.
+
 ### VF-NEW-proof-03-unknown-bytes: Base64 could encode stale bytes
 
 - **Status** closed by `607d996928cc`. [Repeat on the corrected checker](jobs/2026/12/25/20261225-185434-confirm-all-ten-cases-on-the-final-strea-36442fac09f9.json) at `3faa65e6fef1`.
