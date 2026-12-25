@@ -12,30 +12,31 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T17:09:09.187Z",
-  "ended": "2026-12-25T01:31:39.031Z",
-  "duration_seconds": 30150,
+  "ended": "2026-12-25T01:45:38.651Z",
+  "duration_seconds": 30989,
   "stats": {
-    "turns": 85,
-    "api_calls": 492,
-    "tool_calls": 657,
-    "tool_errors": 12,
+    "turns": 87,
+    "api_calls": 515,
+    "tool_calls": 685,
+    "tool_errors": 13,
     "compactions": 5,
     "peak_context_tokens": 482353,
     "usage": {
-      "input_tokens": 1142,
-      "output_tokens": 567031,
-      "cache_read_input_tokens": 123020164,
-      "cache_creation_input_tokens": 1833409
+      "input_tokens": 1192,
+      "output_tokens": 607001,
+      "cache_read_input_tokens": 128493580,
+      "cache_creation_input_tokens": 1935118
     }
   },
   "tools": {
-    "Bash": 606,
-    "Monitor": 17,
+    "Bash": 632,
+    "Monitor": 18,
     "TaskStop": 13,
     "ToolSearch": 8,
     "SendMessage": 7,
     "CronCreate": 3,
     "CronDelete": 2,
+    "Read": 1,
     "Write": 1
   },
   "files_touched": [
@@ -115,24 +116,24 @@
     {
       "index": 5,
       "started": "2026-12-25T01:08:32.012Z",
-      "ended": "2026-12-25T01:31:39.031Z",
-      "turns": 7,
-      "api_calls": 31,
+      "ended": "2026-12-25T01:45:38.651Z",
+      "turns": 9,
+      "api_calls": 54,
       "usage": {
-        "input_tokens": 72,
-        "output_tokens": 36572,
-        "cache_read_input_tokens": 3901175,
-        "cache_creation_input_tokens": 165040
+        "input_tokens": 122,
+        "output_tokens": 76542,
+        "cache_read_input_tokens": 9374591,
+        "cache_creation_input_tokens": 266749
       },
-      "peak_context_tokens": 186591
+      "peak_context_tokens": 288300
     }
   ],
   "log": {
-    "sha256": "047fee4dd4d4316690c894f1072414ddd3a84c4d1f256f0f4cd55e30bd1c5d42",
-    "bytes": 5327573,
-    "lines": 5601,
+    "sha256": "cfd80c5c586509579c8b4f29163ccacbc772f524ad527f062bbbb3c5a1ddf1f9",
+    "bytes": 5634614,
+    "lines": 5844,
     "gzip_bytes": null,
-    "cutId": "43485307903ac2f5466442615494ad32e69071add098eadaa7464988d60e3a0c",
+    "cutId": "b72ed030ad979eb77c910489ba94b600035d7c70a4f0d0a9e28cd52a19c51bc1",
     "generation": 1,
     "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f"
   },
@@ -465,6 +466,14 @@
       "summary": "Look at the ledger again soon after a wake during a pause",
       "body": "The ledger's file changes before its commit can be read, so the follower looks again 0.2 seconds after a wake. During the pause between local readings it waited for the end of the pause instead, up to 15 seconds, or for the next ledger write.\n\nMeasured with the real ledger writer and wake in a made-up repository, always inside a pause: 3 of 222 commits were not in the store after one second, and 0 of 233 with this change. On the real queue the follower used 10.8 s of processor time in 50 s, where the version without a pause used 14.7 s, and no reading was thrown away.\n\nThe new unit test fails on the code before. Quick tests 172 of 172 and 164 replays agree. The slower tests have not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "047fee4dd4d4316690c894f1072414ddd3a84c4d1f256f0f4cd55e30bd1c5d42"
+    },
+    {
+      "change_id": "omzorsnnxwxpxmzlpuxzkkozmmwrrnmy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "proof-01-final · 1 passed, 1 failed",
+      "body": "Outputs applied for 1 of the 2 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261224-235943-proof-01-final-random-cut-92d3a100: failed: 1 failed step(s) in 24m14s, peak 688.6 MiB (estimated 25m00s, 6.0 GiB); 1 output file(s) changed 20261224-235943-proof-01-final-random-plain-f1b3e551: passed: 1 passed step(s) in 11m24s, peak 912.9 MiB (estimated 10m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
+      "log_sha256": "cfd80c5c586509579c8b4f29163ccacbc772f524ad527f062bbbb3c5a1ddf1f9"
     }
   ],
   "logs": {
@@ -762,6 +771,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "12bf4d39c0d67d362c3fc3b5253f8a490e9ff8719eab04c62f77fc3201745e71",
+      "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
+      "generation": 1
+    },
+    "cfd80c5c586509579c8b4f29163ccacbc772f524ad527f062bbbb3c5a1ddf1f9": {
+      "url": null,
+      "bytes": 5634614,
+      "lines": 5844,
+      "gzip_bytes": null,
+      "cutId": "b72ed030ad979eb77c910489ba94b600035d7c70a4f0d0a9e28cd52a19c51bc1",
       "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
       "generation": 1
     }
