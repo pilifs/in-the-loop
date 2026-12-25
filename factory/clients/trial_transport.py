@@ -17,7 +17,7 @@ from http.client import HTTPConnection, HTTPException
 from pathlib import Path
 
 from factory.base.problem import Problem
-from factory.clients import opencode_client as oc, opencode_messages, pi_client as pi
+from factory.clients import offline_policy, opencode_client as oc, opencode_messages, pi_client as pi
 from factory.clients.continuity import ClientFailure, digest, failed_request, locked, persist, require
 
 # Both the direct launcher and the isolated pipeline step give this process
@@ -93,6 +93,17 @@ def process(argv, cwd, env):
                     os.killpg(child.pid, signal.SIGKILL)
 
 
+def pi_failure(row):
+    """Use a structured response when available. Pi can also supply just errorMessage."""
+    error = row.get("error")
+    detail = error if isinstance(error, dict) else {}
+    for source in (detail, row):
+        for key in ("status", "statusCode"):
+            if type(source.get(key)) is int:
+                failed_request(dict(status=source[key]))
+    failed_request(detail.get("message") or row.get("errorMessage") or error)
+
+
 class Pi:
     def __init__(self, child, binding):
         self.child = child
@@ -135,16 +146,16 @@ class Pi:
         self.child.stdin.flush()
         return key
 
-    def request(self, command):
+    def request(self, command, *, timeout=20):
         key = self.send(command)
-        deadline = time.monotonic() + 20
+        deadline = time.monotonic() + timeout
         while True:
             row = self.read(deadline)
             if row["type"] == "response":
                 require(row["id"] == key and row["command"] == command,
                         "failed or unmatched Pi response to " + command)
                 if row["success"] is not True:
-                    failed_request(row.get("error"))
+                    pi_failure(row)
                 return row["data"]
             self.events.append(row)
 
@@ -170,13 +181,13 @@ class Pi:
                                        live=live)
         return checkpoint, pi.observe(added, pending, self.events)
 
-    def run(self, operation, text, capture=None, *, submitted=None, on_tool=None):
+    def run(self, operation, text, capture=None, *, submitted=None, on_tool=None, authorize=None, timeout=20):
         self.events.clear()
         self.verify()
-        pending = self.binding.begin(operation, text)
+        pending = self.binding.begin(operation, text, attempt=authorize() if authorize else None)
         cut = None
         if operation == "compact":
-            self.request("compact")
+            self.request("compact", timeout=timeout)
             if submitted:
                 submitted("")
         else:
@@ -193,7 +204,7 @@ class Pi:
                     require(row["id"] == key and row["command"] == "prompt" and not acknowledged,
                             "unmatched Pi prompt response")
                     if row["success"] is not True:
-                        failed_request(row.get("error"))
+                        pi_failure(row)
                     if row["data"]["disposition"] == "handled":
                         raise ClientFailure("error_no_run", "Pi handled the prompt without a model turn")
                     require(row["data"]["disposition"] == "started", "Pi did not start the prompt")
@@ -212,7 +223,7 @@ class Pi:
                     last = next((e["message"] for e in reversed(self.events) if e["type"] == "message_end"
                                  and e["message"]["role"] == "assistant"), None)
                     if last and last.get("stopReason") == "error":
-                        failed_request(last.get("errorMessage"))
+                        pi_failure(last)
                     break
         state = self.request("get_state")
         pi.check_state(state, self.binding.record)
@@ -229,7 +240,7 @@ class Pi:
 
 
 @contextmanager
-def pi_worker(command, binding, env):
+def pi_worker(command, binding, env, *, skills=None):
     record = binding.record
     require(record["state"] in ("creating", "ready") and not record.get("pending"),
             "cannot start Pi during reconciliation")
@@ -238,6 +249,8 @@ def pi_worker(command, binding, env):
     args = ["--mode", "rpc", "--agent-dir", str(profile), "--session-dir", str(sessions),
             "--provider", "fixture", "--model", "local", "--thinking", "off", "--tools", "bash",
             "--no-approve", "--no-extensions", "--no-mcp", "--no-skills", "--no-prompt-templates"]
+    for name in skills or ():
+        args.extend(["--skill", str(offline_policy.skill_path(name))])
     if record["state"] == "creating":
         sessions.mkdir(mode=0o700)
     else:
@@ -248,6 +261,8 @@ def pi_worker(command, binding, env):
     with process([*command, *args], record["cwd"], env) as child:
         client = Pi(child, binding)
         try:
+            if skills is not None:
+                offline_policy.verify_registered("pi", skills, client.request("get_commands")["commands"])
             yield client
         except BaseException:
             if binding.record.get("pending"):
@@ -370,11 +385,11 @@ class OpenCode:
             require(oc.identity(info, record["cwd"]) == native, "changed OpenCode identity")
             opencode_messages.verify(native, previous=record["checkpoint"], **self.snapshot(native))
 
-    def run(self, operation, text, capture=None, *, submitted=None, on_tool=None):
+    def run(self, operation, text, capture=None, *, submitted=None, on_tool=None, authorize=None, timeout=30):
         self.verify()
         record = self.binding.record
         native = record["native"]
-        pending = self.binding.begin(operation, text)
+        pending = self.binding.begin(operation, text, attempt=authorize() if authorize else None)
         body = dict(id=pending["message"])
         if operation == "prompt":
             body["text"] = text
@@ -384,7 +399,7 @@ class OpenCode:
         if not capture:
             require(response["id"] == pending["message"] and response["sessionID"] == native["id"],
                     "wrong OpenCode acknowledgement")
-        deadline = time.monotonic() + 30
+        deadline = time.monotonic() + (timeout if operation == "compact" else 30)
         cut = None
         while time.monotonic() < deadline:
             snapshot = self.snapshot(native)
@@ -403,8 +418,18 @@ class OpenCode:
         raise ClientFailure("error_timeout", "OpenCode execution timeout")
 
 
+def wait_for_skills(client, skills, deadline):
+    """A cold location answers before its plugins are active, with no skills, then with its own first."""
+    while True:
+        rows = client.http("skill")
+        own = sum(map(offline_policy.built_in, rows))
+        if (own and len(rows) - own >= len(skills)) or time.monotonic() >= deadline:
+            return offline_policy.verify_registered("opencode", skills, rows)
+        time.sleep(.04)
+
+
 @contextmanager
-def opencode_worker(command, binding, env):
+def opencode_worker(command, binding, env, *, skills=None):
     # Server startup itself can continue an interrupted execution. Only
     # offline reconciliation may open an unresolved binding.
     record = binding.record
@@ -425,6 +450,8 @@ def opencode_worker(command, binding, env):
             require(child.poll() is None and time.monotonic() < deadline, "OpenCode server failed to start")
             time.sleep(.04)
         try:
+            if skills is not None:
+                wait_for_skills(client, skills, deadline)
             yield client
         except BaseException:
             if binding.record.get("pending"):

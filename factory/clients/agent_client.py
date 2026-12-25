@@ -127,7 +127,7 @@ def effort_setting(effort: str) -> str:
 
 # A parent session's identity, which a child of another client must not carry (see the docstring).
 PARENT_MARKERS = ("CLAUDECODE", "CLAUDE_CODE_SESSION_ID", "CLAUDE_CODE_ENTRYPOINT",
-                  "CODEX_THREAD_ID", "CODEX_SESSION_ID",
+                  "CODEX_THREAD_ID", "CODEX_SESSION_ID", "OPENCODE",
                   "ANTIGRAVITY_AGENT", "ANTIGRAVITY_AGENTAPI_EXE", "ANTIGRAVITY_APP_DATA_DIR",
                   "ANTIGRAVITY_CONVERSATION_ID", "ANTIGRAVITY_CSRF_TOKEN", "ANTIGRAVITY_LS_ADDRESS",
                   "ANTIGRAVITY_LS_VERSION", "ANTIGRAVITY_PROJECT_ID", "ANTIGRAVITY_SOURCE_METADATA",
@@ -250,7 +250,7 @@ def child_env(session: str | None = None) -> tuple[dict, dict | None]:
         parent = {"client": "claude", "session": env["CLAUDE_CODE_SESSION_ID"]}
     elif env.get("CODEX_THREAD_ID"):
         parent = {"client": "codex", "thread": env["CODEX_THREAD_ID"]}
-    for key in [k for k in env if k in PARENT_MARKERS or k == "OPENCODE" or k.startswith(PARENT_PREFIXES)
+    for key in [k for k in env if k in PARENT_MARKERS or k.startswith(PARENT_PREFIXES)
                 or k in RUN_NAMES or k.startswith(RUN_PREFIXES)]:
         del env[key]
     if session:
@@ -1246,7 +1246,8 @@ def instructions(cwd: Path) -> dict:
     root = root_of(cwd)
     source = root / INSTRUCTIONS
     out = {"client": "codex", "root": str(root), "sources": [], "problems": [],
-           "environment": {"removed": [*PARENT_MARKERS, *RUN_NAMES, *(f"{p}*" for p in RUN_PREFIXES)],
+           "environment": {"removed": [*PARENT_MARKERS, *(f"{p}*" for p in PARENT_PREFIXES),
+                                       *RUN_NAMES, *(f"{p}*" for p in RUN_PREFIXES)],
                            "TMPDIR": str(tmp_of("SESSION"))}}
     if not source.is_file():
         out["problems"].append(f"{source} is not there")
@@ -1430,7 +1431,7 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--sandbox", default=os.environ.get("AGENT_CLIENT_SANDBOX") or "auto",
                    help="auto selects Codex workspace-write with auto_review, agy unconstrained with deny rules "
                         "and PreToolUse guard, or read-only for OpenCode and Pi. Explicit modes are read-only, "
-                        "workspace-write and danger-full-access. Offline clients accept only auto or read-only.")
+                        "workspace-write and danger-full-access. Offline workspace-write grants only a temporary work/ directory.")
     r.add_argument("--require-thread", action="store_true", help="refuse to start a new thread or conversation on this turn")
     r.add_argument("--no-subagents", action="store_true", help="disable Codex agent spawning (always off for offline clients)")
     r.add_argument("--compact-at", help="the tokens at which the thread compacts itself (600k), over the machine's own setting")
@@ -1441,10 +1442,14 @@ def main(argv: list[str] | None = None) -> int:
         command.add_argument("--archive", type=Path, help="pinned Linux x64 OpenCode or Pi archive for offline use only "
                              "(defaults to the scripted worker, repeat the selection on resume)")
     c.add_argument("--timeout", type=float, default=900)
+    recover = sub.add_parser("reconcile", help="recover a verified offline completion without starting a client")
+    common(recover, client=False)
+    recover.add_argument("--client", choices=OFFLINE_CLIENTS, required=True)
     common(sub.add_parser("exists"))
     common(sub.add_parser("binding"), client=False)
     common(sub.add_parser("thread"), client=False)
-    common(sub.add_parser("instructions"), session=False)
+    ins = sub.add_parser("instructions")
+    common(ins, session=False)
     v = sub.add_parser("resolve")
     v.add_argument("--client", choices=ADAPTERS, required=True)
     v.add_argument("model")
@@ -1452,10 +1457,21 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--client", choices=ADAPTERS, required=True)
     p.add_argument("--model", required=True)
     p.add_argument("--effort", required=True)
+    for command in (p, r, c, ins):
+        command.add_argument("--skill", action="append", default=[], metavar="NAME",
+                             help="offline only, opt in to brief, briefs or run-status. Repeat each name on every turn and compact")
+    for command in (p, c):
+        command.add_argument("--sandbox", choices=("auto", "read-only", "workspace-write"),
+                             help="offline only, repeat the run's mode. Workspace writes stay in a disposable work/ directory")
     g = sub.add_parser("sign-in", help="exit 0, with the client's words, when a turn's stream ended for want of a login")
     g.add_argument("stream", type=Path)
     a = ap.parse_args(argv)
     try:
+        if getattr(a, "client", None) not in OFFLINE_CLIENTS:
+            if getattr(a, "skill", None) or (a.command in ("compact", "plan") and a.sandbox is not None):
+                raise Problem("these resource settings are only for offline clients")
+        elif a.command in ("compact", "plan"):
+            a.sandbox = a.sandbox or os.environ.get("AGENT_CLIENT_SANDBOX") or "auto"  # as for run
         if a.command == "sign-in":  # the loops ask after each turn, of either client: the stream is in one format
             said = turn_sign_in(a.stream)
             if said:
@@ -1465,17 +1481,25 @@ def main(argv: list[str] | None = None) -> int:
             print(resolve(a.client, a.model))
             return 0
         if a.command == "plan":
-            print(json.dumps(plan(a.client, a.model, a.effort)))
+            if a.client in OFFLINE_CLIENTS:
+                from factory.clients import managed_worker
+                answer = managed_worker.plan(a.client, a.model, a.effort, skills=a.skill, sandbox=a.sandbox)
+            else:
+                answer = plan(a.client, a.model, a.effort)
+            print(json.dumps(answer))
             return 0
         cwd = Path(a.cwd).resolve()
         if getattr(a, "client", None) in OFFLINE_CLIENTS:
             from factory.clients import managed_worker
             if a.command == "instructions":
-                out = managed_worker.instructions(a.client, cwd)
+                out = managed_worker.instructions(a.client, cwd, a.skill)
                 print(json.dumps(out, indent=1))
                 return 1 if out["problems"] else 0
             if not SESSION.fullmatch(a.session):
                 raise Problem("expected a loop session UUID")
+            if a.command == "reconcile":
+                print(json.dumps(managed_worker.reconcile(a.client, a.session, cwd, state_dir(cwd), now)))
+                return 0
             if a.command == "exists":
                 bound = binding(a.session, cwd) or {}
                 return 0 if (bound.get("client") == a.client

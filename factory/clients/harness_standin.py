@@ -14,17 +14,31 @@ from urllib.parse import parse_qs, urlsplit
 if __name__ == "__main__":
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
+from factory.clients import offline_policy as policy
 from factory.clients.continuity import require
 from factory.clients.managed_worker import CHECK
 from cache_files import atomic_write
 from factory.clients.trial_transport import COMMAND, LAB, MODEL, TREE, isolated
 
 
+def loaded_skills():
+    if sys.argv[1] == "serve":
+        config = json.loads((Path(os.environ["OPENCODE_CONFIG_DIR"]) / "opencode.json").read_bytes())
+        paths = [p for root in config.get("skills", []) for p in Path(root).glob("*/SKILL.md")]
+    else:
+        paths = [Path(sys.argv[i + 1]) for i, arg in enumerate(sys.argv) if arg == "--skill"]
+    require(all(p == policy.skill_path(p.parent.name) for p in paths), "unexpected skill location")
+    return policy.inventory([p.parent.name for p in paths])
+
+
 def model(messages):
     conn = HTTPConnection("127.0.0.1", int(os.environ["FIXTURE_PORT"]), timeout=10)
     name = "shell" if sys.argv[1] == "serve" else "bash"
     if os.environ.get("ITL_FIXTURE_MODE") == "inspect":
-        messages = [dict(role="system", content=(TREE / "CLAUDE.md").read_text()), *messages]
+        intro = (TREE / "CLAUDE.md").read_text()
+        for skill, data in loaded_skills().items():
+            intro += "\n" + skill + ": " + data["description"]
+        messages = [dict(role="system", content=intro), *messages]
     body = dict(model="local", messages=messages, tools=[dict(function=dict(name=name))], stream=True)
     conn.request("POST", "/v1/chat/completions", json.dumps(body))
     response = conn.getresponse()
@@ -41,6 +55,15 @@ def shell(args, **identity):
     env = dict(os.environ, **identity)
     result = subprocess.check_output(["/bin/sh", "-c", command], text=True, env=env, timeout=18)
     return dict(role="tool", content=result)
+
+
+def compactable(entries):
+    for row in reversed(entries):
+        if row["type"] == "compaction":
+            return False
+        if row["type"] == "user" or (row["type"] == "message" and row["message"]["role"] == "user"):
+            return True
+    return False
 
 
 def pi():
@@ -94,7 +117,10 @@ def pi():
     for line in sys.stdin.buffer:
         command = json.loads(line)
         kind = command["type"]
-        if kind == "get_state":
+        if kind == "get_commands":
+            data = dict(commands=[dict(name="skill:" + name, source="skill", sourceInfo=dict(path=item["path"]),
+                                       description=item["description"]) for name, item in loaded_skills().items()])
+        elif kind == "get_state":
             data = dict(sessionFile=str(file), sessionId=header["id"], isStreaming=False, isCompacting=False,
                         pendingMessageCount=0, model=dict(provider="fixture", id="local"), thinkingLevel="off")
         elif kind == "get_entries":
@@ -103,11 +129,16 @@ def pi():
                 leaf = entries[0]["id"]
             data = dict(entries=entries, leafId=leaf)
         elif kind == "compact":
+            if not compactable(entries):
+                say("response", id=command["id"], command=kind, success=False, error="Already compacted")
+                continue
             messages = [e["message"] for e in entries if e["type"] == "message"][:-1]  # the newest stays as it is
             data = dict(summary=model(messages)["content"])
             add("compaction", **data)
         elif kind == "prompt":
             data = dict(disposition="started")
+        elif kind in ("clear_queue", "abort_retry", "abort"):
+            data = {}
         else:
             raise ValueError("unexpected command")
         say("response", id=command["id"], command=kind, success=True, data=data)
@@ -174,6 +205,7 @@ def execute(request, compact):
 
 class Server(BaseHTTPRequestHandler):
     starting = True
+    cold = True
 
     def parse_request(self):
         if not super().parse_request():
@@ -187,6 +219,8 @@ class Server(BaseHTTPRequestHandler):
         pass
 
     def do_DELETE(self):
+        if self.path.startswith("/api/session/ses_fixture/inbox/"):
+            return self.send_error(404)  # The scripted server starts work immediately.
         require(self.path == "/api/session/ses_fixture", "wrong disposable session")
         STORE.unlink()
         self.send_response(204)
@@ -197,6 +231,18 @@ class Server(BaseHTTPRequestHandler):
             self.send_response(503 if Server.starting else 200)
             Server.starting = False
             return self.end_headers()
+        if self.path == "/api/skill":
+            # The stock server activates its plugins in the background, and it brings skills of its own.
+            loaded = {} if Server.cold else loaded_skills()
+            own = [] if Server.cold else [dict(id=n, name=n.title(), path=f"skill://{n}/SKILL.md", content="Own.",
+                                               description="Built in.") for n in ("opencode", "report")]
+            Server.cold = False
+            data = own + [dict(id=name, name=name, path=item["path"], content=item["body"], description=item["description"])
+                    for name, item in loaded.items()]
+            self.send_response(200)
+            self.end_headers()
+            self.wfile.write(json.dumps(dict(data=data)).encode())
+            return
         if not STORE.exists():
             return self.send_error(404)
         self.send_response(200)
@@ -222,8 +268,11 @@ class Server(BaseHTTPRequestHandler):
         self.wfile.write(json.dumps(response).encode())
 
     def do_POST(self):
-        body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
         require(not Server.starting, "request before the server was ready")
+        if self.path == "/api/session/ses_fixture/interrupt?resume=false":
+            self.send_response(204)
+            return self.end_headers()
+        body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
         if self.path == "/api/session":
             require(not STORE.exists(), "duplicate session")
             data = dict(id="ses_fixture", projectID="p", time=dict(created=123), model=dict(body["model"], variant="default"),
@@ -242,6 +291,8 @@ class Server(BaseHTTPRequestHandler):
             compact = self.path.endswith("/compact")
             data = dict(id=body["id"], sessionID="ses_fixture", type="compaction" if compact else "user")
             session = snapshot()
+            if compact and not compactable(session["messages"]):
+                return self.send_error(400, "Nothing to compact yet")
             session["inbox"] = [data]
             save(session)
             threading.Thread(target=execute, args=(body, compact), daemon=True).start()

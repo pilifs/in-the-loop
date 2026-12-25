@@ -609,6 +609,8 @@ record supply when the adapter reports the digest of the prompt sent over HTTP o
 The Python turn reader checks both the transport and its match to the selected digest.
 The host records the public thread handle and tool outcome. The isolated process receives
 no journal access. These observations cannot authorize a job, a capture or a controller leg.
+The offline `workspace-write` policy means only the disposable `work/` directory
+in the fixture workspace. The checkout and its journal stay outside that grant.
 
 For Codex and agy, the [client observer](tools/client_events.py) reads tool types and outcomes from the stream
 the adapter already processes. It saves no command text, arguments, file names, prompts or replies.
