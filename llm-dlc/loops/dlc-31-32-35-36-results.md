@@ -63,3 +63,24 @@ busy machine, or one that had to compile something once, was enough to shut a te
 
 On this machine 146 tests had one or two times, all over the limit. The first check with the new rule ran 110 of them and took 45 seconds
 instead of 10. 15 turned out to be quick, and 29 had their third time and were out again. The others go through the same in the next runs.
+
+## An import that names its package means that package (31)
+
+The quick run follows the imports of each test file to the changed one. It only kept the last part of a name. `from pkg1.same import x` in a folder
+that has a `same.py` of its own was read as an import of that neighbor, so a change to `pkg1/same.py` chose no test. The
+[selection](../../lib/tools/test_costs.py) now keeps the package that an import names, also a relative one, and takes the module there. If the
+repository has no such file, everything is as before.
+
+It also follows the `__init__.py` of every package above a module, as Python does, and no longer only the innermost.
+
+Checked on this repository's sources, without running a test:
+
+| 395 test files | Before | After |
+| --- | --- | --- |
+| Files that Python really loads when it imports them, and that the selection doesn't follow | 294 | 4 |
+| Of these, missed only by one of the two | 290 | 0 |
+| Pairs of a test file and a file that chooses it | 152,713 | 142,110 |
+
+- `factory/operational/open_jobs.py` had missed 227 test files, because `factory/commands` has a file of the same name.
+- About 17,000 pairs are gone and 6,600 are new. No pair that is gone was among the files really loaded.
+- The four that remain are loaded in ways that the source doesn't show. An import inside a function follows the same rule, but this check didn't cover it.

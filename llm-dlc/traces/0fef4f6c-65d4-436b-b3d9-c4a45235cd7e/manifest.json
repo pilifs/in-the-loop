@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2026-12-25T23:04:05.409Z",
-  "duration_seconds": 227239,
+  "ended": "2026-12-25T23:10:51.492Z",
+  "duration_seconds": 227645,
   "stats": {
     "turns": 81,
-    "api_calls": 1417,
-    "tool_calls": 1931,
+    "api_calls": 1425,
+    "tool_calls": 1939,
     "tool_errors": 30,
     "compactions": 13,
     "peak_context_tokens": 567004,
     "usage": {
-      "input_tokens": 2986,
-      "output_tokens": 2205652,
-      "cache_read_input_tokens": 456691503,
-      "cache_creation_input_tokens": 7710324
+      "input_tokens": 3002,
+      "output_tokens": 2220505,
+      "cache_read_input_tokens": 461049592,
+      "cache_creation_input_tokens": 7732451
     }
   },
   "tools": {
-    "Bash": 1889,
+    "Bash": 1897,
     "TaskStop": 14,
     "ToolSearch": 10,
     "Read": 4,
@@ -231,24 +231,24 @@
     {
       "index": 13,
       "started": "2026-12-25T20:48:25.532Z",
-      "ended": "2026-12-25T23:04:05.409Z",
+      "ended": "2026-12-25T23:10:51.492Z",
       "turns": 5,
-      "api_calls": 91,
+      "api_calls": 99,
       "usage": {
-        "input_tokens": 190,
-        "output_tokens": 150312,
-        "cache_read_input_tokens": 29489727,
-        "cache_creation_input_tokens": 512374
+        "input_tokens": 206,
+        "output_tokens": 165165,
+        "cache_read_input_tokens": 33847816,
+        "cache_creation_input_tokens": 534501
       },
-      "peak_context_tokens": 533925
+      "peak_context_tokens": 556052
     }
   ],
   "log": {
-    "sha256": "3005ad0e2f22446ecd276b5894f1eee78a2c5379e6775b783c56f3cc2217ed0d",
-    "bytes": 16797105,
-    "lines": 15264,
+    "sha256": "75b2a1b8edbaffbded6489236be8908c188b59a4eab01be314d6667ae36438ee",
+    "bytes": 16864065,
+    "lines": 15335,
     "gzip_bytes": null,
-    "cutId": "0e3873df5170042ae3b780f0470a3ed27a46a9d83e1e98a9e55bf2daa4be2ec6",
+    "cutId": "b7b821eb7a3d04ac32d84e2710037223fdd9e09be77b2f9f66a05548e83794e5",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -1365,6 +1365,14 @@
       "summary": "Leave a test out of the quick run only after three times",
       "body": "The quick run left a test out if its least time on this machine was over 0.2 seconds, also with a single time. Whoever is left out gets no new time, so one run on a busy machine shut a test out for good. It now takes three times.\n\n146 tests had one or two slow times on this machine. The first check with the new rule ran 110 of them, and 15 turned out to be quick. The next few quick runs take longer until the others have their third time.\n\nThe quick tests that this reaches pass, and so do the replays.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "3005ad0e2f22446ecd276b5894f1eee78a2c5379e6775b783c56f3cc2217ed0d"
+    },
+    {
+      "change_id": "tutkyvpxwrssvymmutowmqqwvrwutoqv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Choose the tests of a module that an import names in full",
+      "body": "The quick run follows each test file's imports to what changed. It kept only the last part of a name, so 'from pkg1.same import x' beside a same.py of its own was read as an import of that neighbor, and a change to pkg1/same.py chose no test. The selection now takes the module in the package that the import names, also for relative imports. If the repository has none there, everything is as before. It also follows the __init__.py of every package above a module, as Python does.\n\nCompared with the files that Python really loads when it imports the 395 test files: the old selection didn't follow 294 of them, the new one 4, and none that the old one followed. The number of choices falls by 7 percent.\n\nThe quick tests that this reaches pass, and so does the Rust lint of the test tiers.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "75b2a1b8edbaffbded6489236be8908c188b59a4eab01be314d6667ae36438ee"
     }
   ],
   "logs": {
@@ -2490,6 +2498,15 @@
       "lines": 15264,
       "gzip_bytes": null,
       "cutId": "0e3873df5170042ae3b780f0470a3ed27a46a9d83e1e98a9e55bf2daa4be2ec6",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "75b2a1b8edbaffbded6489236be8908c188b59a4eab01be314d6667ae36438ee": {
+      "url": null,
+      "bytes": 16864065,
+      "lines": 15335,
+      "gzip_bytes": null,
+      "cutId": "b7b821eb7a3d04ac32d84e2710037223fdd9e09be77b2f9f66a05548e83794e5",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }

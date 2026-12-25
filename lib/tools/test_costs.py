@@ -1079,11 +1079,12 @@ def _wrappers(text):
 
 
 def _imports(path, loaders, cache):
-    """What a Python file imports, as (name, of) pairs, and the files it loads by path, as the path each call names.
+    """What a Python file imports, as (name, of, within), and the files it loads by path, as the path each call names.
 
     OF is None for a name that can only be a module (`import a.b` gives a and b, `from a.b import c` gives a and b),
     and for the c of `from a.b import c` it is b, the module the name is taken from: c is then a module of the
-    package b, or one of the things the module b defines.
+    package b, or one of the things the module b defines. WITHIN is where the import says the name lies: `a.b` for that c,
+    `a` for b, with the dots of a relative import in front, and nothing for a name that stands first.
 
     A load by path is a call of one of LOADERS: the strings ending in `.py` among its arguments, and, where an
     argument is a name, among what the file assigns to that name (`SCRIPT = HERE / "tool.py"`, then
@@ -1094,7 +1095,7 @@ def _imports(path, loaders, cache):
     path = Path(path)
     if (path, loaders) not in cache:
         names, loads = _facts(cache).of(path, "imports " + " ".join(sorted(loaders)), lambda text: _imported(text, loaders))
-        cache[path, loaders] = {(name, of) for name, of in names}, set(loads)
+        cache[path, loaders] = {tuple(row) for row in names}, set(loads)
     return cache[path, loaders]
 
 
@@ -1111,11 +1112,13 @@ def _imported(text, loaders):
     nodes = list(ast.walk(tree))
     for node in nodes:
         if isinstance(node, ast.Import):
-            names |= {(part, None) for a in node.names for part in a.name.split(".") if part}
+            for a in node.names:
+                parts = a.name.split(".")
+                names |= {(part, None, ".".join(parts[:i])) for i, part in enumerate(parts)}
         elif isinstance(node, ast.ImportFrom):
-            parts = [part for part in (node.module or "").split(".") if part]
-            names |= {(part, None) for part in parts}
-            names |= {(a.name, parts[-1] if parts else None) for a in node.names if a.name}
+            parts, up = [part for part in (node.module or "").split(".") if part], "." * node.level
+            names |= {(part, None, up + ".".join(parts[:i])) for i, part in enumerate(parts)}
+            names |= {(a.name, parts[-1] if parts else None, up + ".".join(parts)) for a in node.names if a.name}
     calls = [node for node in nodes if isinstance(node, ast.Call) and _called(node) in loaders]
     for node in nodes if calls else ():  # what the file assigns to each name: read only where something is loaded
         if isinstance(node, (ast.Assign, ast.AnnAssign)) and node.value is not None:
@@ -1129,7 +1132,7 @@ def _imported(text, loaders):
             for n in ast.walk(arg):
                 if isinstance(n, (ast.Name, ast.Attribute)):
                     loads |= assigned.get(n.id if isinstance(n, ast.Name) else n.attr, set())
-    return sorted(names, key=lambda pair: (pair[0], pair[1] or "")), sorted(loads)
+    return sorted(names, key=lambda row: (row[0], row[1] or "", row[2])), sorted(loads)
 
 
 def _named_folders(path, cache):
@@ -1139,6 +1142,20 @@ def _named_folders(path, cache):
     if key not in cache:
         cache[key] = set(re.split(r"[\s/\\]+", _strings(path, cache)))
     return cache[key]
+
+
+def _home(module):
+    """The folder that a module or a package lies in."""
+    return module.parent.parent if module.name == "__init__.py" else module.parent
+
+
+def _said(path, within, found):
+    """Of the files FOUND, the ones that lie where an import in PATH says (WITHIN, see `_imports`): none if it says nothing, or
+    if the repository has no such file."""
+    parts = tuple(part for part in within.split(".") if part)
+    if up := len(within) - len(within.lstrip(".")):
+        return [m for m in found if up <= len(path.parents) and _home(m) == path.parents[up - 1].joinpath(*parts)]
+    return [m for m in found if parts and _home(m).parts[-len(parts):] == parts]
 
 
 def _meant(path, found, cache):
@@ -1155,17 +1172,18 @@ def _meant(path, found, cache):
     names the folder. Where neither shows, nothing is known and every file of the name is kept."""
     if len(found) < 2:
         return found
-    home = lambda m: m.parent.parent if m.name == "__init__.py" else m.parent
     words = _named_folders(path, cache)
-    near = [m for m in found if home(m) == path.parent or home(m).name in words]
+    near = [m for m in found if _home(m) == path.parent or _home(m).name in words]
     return near or found
 
 
 def _direct(path, modules, cache, root=None):
     """The repository's Python files PATH imports itself (resolved, in a stable order): by name, by a load by path
-    (`_imports`), and its own package's `__init__.py`. Which files a name means is narrowed three ways, each of which
+    (`_imports`), and the `__init__.py` of the packages it is in. Which files a name means is narrowed four ways, each of which
     keeps what Python would really load:
 
+    - a name whose package the import names. `from pkg.same import x` means the `same.py` in a folder `pkg` where there is
+      one, and not a neighbour of that name (`_said`);
     - a name taken from a plain module. `from project_environment import qualify` takes a function, and was read as
       an import of every `qualify.py`. Where the repository has a file `OF.py` for the module the name is taken from,
       the name means only a file in a folder called OF (a module of a package of that name, with or without an
@@ -1183,16 +1201,18 @@ def _direct(path, modules, cache, root=None):
         own, found = case_of(path, root) if root is not None else None, {}
         shared = lambda m: root is None or case_of(m, root) in (None, own)
         names, loads = _imports(path, _loaders(modules, cache), cache)
-        for name, of in sorted(names, key=lambda pair: (pair[0], pair[1] or "")):
-            plain = of is not None and any(f.name != "__init__.py" for f in modules.get(of, []))
-            files = [m.resolve() for m in modules.get(name, [])]
-            if plain:
+        for name, of, within in sorted(names, key=lambda row: (row[0], row[1] or "", row[2])):
+            files = [m for m in map(Path.resolve, modules.get(name, [])) if shared(m)]
+            if said := _said(path, within, files):
+                files = said
+            elif of is not None and any(f.name != "__init__.py" for f in modules.get(of, [])):
                 files = [m for m in files if m.parent.name == of or (m.name == "__init__.py" and m.parent.parent.name == of)]
-            found.update(dict.fromkeys(_meant(path, [m for m in files if shared(m)], cache)))
+            found.update(dict.fromkeys(_meant(path, files, cache)))
         for load in sorted(loads):
             found.update(dict.fromkeys(_by_path(path, load, modules, shared, cache)))
-        if path.name != "__init__.py" and (path.parent / "__init__.py").is_file():
-            found[(path.parent / "__init__.py").resolve()] = None
+        folder = _home(path)
+        while (package := folder / "__init__.py").is_file():  # Python runs that of every package above a module
+            found[package.resolve()], folder = None, folder.parent
         found.pop(path.resolve(), None)
         cache[path] = list(found)
     return cache[path]
@@ -1359,9 +1379,9 @@ def changed_selection(root, doc, changed):
         if deleted:
             names, loads = _imports(file, _loaders(modules, cache), cache)
             # A deleted short name like util.py no longer resolves in _direct. The loader still names it.
-            named = {module for module, _ in names} | {Path(path).name for path in loads}
+            named = {module for module, *_ in names} | {Path(path).name for path in loads}
             used = [*used, *(real / c for c in deleted if c.name in named or (c.parent.name if c.name == "__init__.py" else c.stem) in named
-                             or real / c == file.with_name("__init__.py"))]
+                             or c.name == "__init__.py" and (real / c).parent in file.parents)]
         return used
 
     if keep := FACTS_KEPT if real == ROOT else None:

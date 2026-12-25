@@ -335,6 +335,30 @@ class SharedNames(unittest.TestCase):
         (self.root / "tools/leaf2.py").unlink()
         self.assertEqual(set(self.chosen("tools/leaf2.py")), {"tools/test_runs_script.py"})
 
+    def test_an_import_that_names_its_package_means_the_module_there_and_no_neighbour_of_that_name(self):
+        for n in range(3):
+            (self.root / f"pkg{n}/deep").mkdir(parents=True)
+            for file, text in (("__init__.py", ""), ("same.py", f"x = {n}\n"), ("deep/__init__.py", ""), ("deep/part.py", "y = 1\n")):
+                (self.root / f"pkg{n}" / file).write_text(text)
+        (self.root / "pkg0/between.py").write_text("from pkg1.same import x\n")
+        test = "pkg0/test_customer.py"
+        self.doc["python"] = [{"file": test, "name": "T.test", "tier": "unit"}]
+        for line, means in (("from pkg1.same import x", 1), ("import pkg1.same", 1), ("from pkg1 import same", 1), ("import pkg1.same as other", 1),
+                            ("from ..pkg1.same import x", 1), ("import between", 1), ("from .same import x", 0), ("from . import same", 0), ("import same", 0)):
+            (self.root / test).write_text(line + "\n")
+            with self.subTest(line):
+                self.assertEqual([self.chosen(f"pkg{n}/same.py") for n in range(3)],
+                                 [{test: f"it imports pkg{n}/same.py"} if n == means else {} for n in range(3)])
+        (self.root / test).write_text("import nowhere.same\n")  # the repository doesn't have that one: as if only the name were given
+        self.assertEqual(set(self.chosen("pkg0/same.py")), {test})
+        # Python runs the __init__.py of every package above a module, also for a consumer elsewhere.
+        (self.root / test).write_text("from pkg1.deep.part import y\n")
+        for package in ("pkg1/__init__.py", "pkg1/deep/__init__.py"):
+            self.assertEqual(self.chosen(package), {test: f"it imports {package}"})
+        (self.root / "pkg1/__init__.py").unlink()
+        self.assertEqual(self.chosen("pkg1/__init__.py"), {test: "it imports pkg1/__init__.py, which is gone"})
+        self.assertEqual(self.chosen("pkg2/__init__.py", "pkg2/deep/part.py"), {})
+
     def test_a_test_file_in_a_package_imports_the_package(self):
         self.assertEqual(self.chosen("pkg/__init__.py"), {"pkg/test_inside.py": "it imports pkg/__init__.py"})
         (self.root / "pkg/__init__.py").unlink()
