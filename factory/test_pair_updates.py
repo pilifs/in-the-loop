@@ -59,6 +59,37 @@ class Notices(unittest.TestCase):
                 self.assertIn(HEAD[:12] + " is on the line", item["message"])
                 self.assertNotIn("approved", str(item))
 
+    def test_inclusion_preserves_open_review_and_support_blocker(self):
+        extra = replace(REVIEWER, seq=5, member="l", id="l", actor="third", seat="Pine")
+        bindings = (W, R, Binding("l", True, 1, "third"))
+        partial = row(HAND, REVIEW, extra, bindings=bindings, writer=LANDED)
+        self.assertEqual(partial["review"], "partial")
+        for item in [row(HAND, writer=LANDED), partial]:
+            self.assertIn("on the line", item["message"])
+            self.assertIn("Review still open", item["message"])
+        self.assertNotIn("still open", row(HAND, REVIEW, writer=LANDED)["message"])
+        log = replace(extra, role="log")
+        blocker = replace(HAND, seq=6, id="issue", member="l", actor="third", state="blocked")
+        for writer in (LANDED, OUTSIDE):
+            item = row(HAND, REVIEW, log, blocker, bindings=bindings, writer=writer)
+            self.assertEqual((item["open"], item["kind"]), (["Cedar", "Oak"], "blocked"))
+            self.assertIn("Pine", item["message"])
+            self.assertEqual("on the line" in item["message"], writer == LANDED)
+
+    def test_uncertain_base_contradicted_handoff_and_rechecks_withhold_success(self):
+        cut = updates.prepare(journal(HAND, REVIEW))
+        for change in [lambda r: r.update(baseReplaced=None),
+                       lambda r: r["review"].update(state="no-current-handoff"),
+                       lambda r: r["seats"][0]["progress"].update(revision=OTHER),
+                       lambda r: r["actions"].append(dict(reason="check-binding")),
+                       lambda r: r["actions"].append(dict(reason="check-writer"))]:
+            view = updates.pairs.evaluate(cut, LANDED, 0)
+            change(view["rounds"][0])
+            with patch.object(updates.pairs, "evaluate", return_value=view):
+                item, = updates.board(cut, LANDED, 0)["updates"]
+            self.assertEqual(item["kind"], "check")
+            self.assertNotIn("on the line", item["message"])
+
     def test_close_in_either_order_and_keep_the_remaining_owner(self):
         for close, bindings, remaining in [(CLOSE_W, (LEFT_W, R), "Oak"), (CLOSE_R, (W, LEFT_R), "Cedar")]:
             cut = journal(HAND, REVIEW, close, bindings=bindings)

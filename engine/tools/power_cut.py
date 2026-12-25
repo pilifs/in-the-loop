@@ -603,6 +603,21 @@ def finish():
         signal.signal(number, lambda *_: None)
 
 
+def collect_children():
+    # A stop can interrupt Popen after fork, before it hands back the child.
+    # A stop may also interrupt shutdown while a worker still owns a child.
+    children = set()
+    for task in Path("/proc/self/task").iterdir():
+        with contextlib.suppress(FileNotFoundError):  # the thread exited
+            children.update(map(int, (task / "children").read_text().split()))
+    for pid in children:
+        with contextlib.suppress(ProcessLookupError):
+            os.kill(pid, signal.SIGTERM)
+    for pid in children:
+        with contextlib.suppress(ChildProcessError):  # already collected
+            os.waitpid(pid, 0)
+
+
 def stop(number, _):
     finish()
     sys.exit(128 + number)
@@ -632,6 +647,7 @@ def main():
     memory = Path("/dev/shm")
     with contextlib.ExitStack() as last:
         folder = last.enter_context(tempfile.TemporaryDirectory(prefix="power_cut-", dir=args.folder or (memory if memory.is_dir() else None)))
+        last.callback(collect_children)
         last.callback(finish)
         recorder = Path(folder) / "power_cut.so"
         signal.pthread_sigmask(signal.SIG_BLOCK, STOPS)  # a compiler that is killed leaves files too, so let it finish

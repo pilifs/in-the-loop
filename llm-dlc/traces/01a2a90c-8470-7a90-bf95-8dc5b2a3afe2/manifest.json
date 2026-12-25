@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T17:17:04.365Z",
-  "ended": "2026-12-25T19:36:51.471Z",
-  "duration_seconds": 94787,
+  "ended": "2026-12-25T22:12:18.869Z",
+  "duration_seconds": 104115,
   "stats": {
-    "turns": 19,
-    "api_calls": 1029,
-    "tool_calls": 2266,
-    "tool_errors": 18,
+    "turns": 20,
+    "api_calls": 1171,
+    "tool_calls": 2535,
+    "tool_errors": 20,
     "compactions": 2,
     "peak_context_tokens": 548762,
     "usage": {
-      "input_tokens": 1116947,
-      "output_tokens": 340157,
-      "cache_read_input_tokens": 293441035,
+      "input_tokens": 1290774,
+      "output_tokens": 383888,
+      "cache_read_input_tokens": 328107421,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 1251,
-    "exec": 912,
+    "Bash": 1379,
+    "exec": 1053,
     "sleep": 62,
     "wait": 29,
     "send_message_to_user_async": 9,
@@ -69,24 +69,24 @@
     {
       "index": 2,
       "started": "2026-12-25T19:12:28.885Z",
-      "ended": "2026-12-25T19:36:51.471Z",
-      "turns": 1,
-      "api_calls": 68,
+      "ended": "2026-12-25T22:12:18.869Z",
+      "turns": 2,
+      "api_calls": 210,
       "usage": {
-        "input_tokens": 147105,
-        "output_tokens": 28995,
-        "cache_read_input_tokens": 7493516,
+        "input_tokens": 320932,
+        "output_tokens": 72726,
+        "cache_read_input_tokens": 42159902,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 155859
+      "peak_context_tokens": 328271
     }
   ],
   "log": {
-    "sha256": "f9614d3d65713fd5661338d75266358662f118b40a370515cea9b7d84cbfffe5",
-    "bytes": 9948119,
-    "lines": 8411,
+    "sha256": "92e49fa5e9558f17013a14a898f45d53a8c97d40842206905d548414aefa4d06",
+    "bytes": 11497892,
+    "lines": 9587,
     "gzip_bytes": null,
-    "cutId": "946a751923cb9e23649e2032f63309a9e8e74249d4120afbe6f0062fce76ebc5",
+    "cutId": "bd16f696917bb306efba29971eb37f86d3756da5bd9e3777f65e831897ece89d",
     "generation": 1,
     "stream": "01a2a90c-8470-7a90-bf95-8dc5b2a3afe2"
   },
@@ -275,6 +275,70 @@
       "summary": "Keep ownership changes and overdue moves visible in pair updates",
       "body": "Retain a silent replacement and its generation, apply the desk grace interval to pending moves, and show a missing handoff even alongside a blocker. Give a failed writer read precedence over checking individual bases and drop its unverified pins. The series passed 1,784 quick tests and 197 replays. The 36 historical observations still agreed.",
       "log_sha256": "f9614d3d65713fd5661338d75266358662f118b40a370515cea9b7d84cbfffe5"
+    },
+    {
+      "change_id": "qymuwlnzzyzkntnxzmsvqnxtwtyxyypl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep open reviews and blockers visible beside pair landings",
+      "body": "Account for blockers from all active participants while listing only editors. Report an open review beside inclusion and withhold success on an unchecked active base, contradictory reports or recheck requests. A retained closing worker still gets a direct range check. Synthetic terminal examples, 1,566 quick tests and 199 replays passed.",
+      "log_sha256": "98566bc00e19c0a9190b71bf6c697c302935a284c6363e41fb25abc38b90508f"
+    },
+    {
+      "change_id": "ypzwrqzsooyzuuzxwvypmtnwwyqrqxvz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Collect interrupted simulator children before removing their disks",
+      "body": "A stop can land between a fork and the return of a process handle. Once tracked work has finished, terminate and reap any remaining direct children before the temporary directory exits. A stand-in that left a child running now observes it reaped before cleanup and exits 143. The Python quick selector passed 29 tests with ten unrelated skips and 199 saved replays. The Rust simulator test was excluded.",
+      "log_sha256": "81fd8852139774d80d27c0e72fbd13eae06877a4fb7622aa0d53ff41f8f22027"
+    },
+    {
+      "change_id": "kqoqoyutrsrwnkxyqnlntnqkrznoyopr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Explain when a late archive backup is intentionally local",
+      "body": "Keep the verified archive date visible and use the existing privacy check only for overdue copies. Leave the operator diagnostics unchanged when the policy is unclear or the local backup is late. The synthetic date and policy checks passed with all 96 selected quick tests and 199 replays.",
+      "log_sha256": "492f92a4dc34e2057ec96dbb6dc6d6c3b67cf8a29bf6e7fb4b67cb4be1f4b553"
+    },
+    {
+      "change_id": "zxunsqsylvsqqotvtzmsqposupmynwqz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Retry a changing command ledger in fresh scratch folders",
+      "body": "Allow three attempts with a short pause only on movement. Copy out of process each time to preserve SQLite locks and discard the entire private folder before retrying. A concurrent change that previously forced a refusal now yields the newer cursor. Continuous movement and stable copy failures still refuse. All 1,564 quick tests and 199 replays passed.",
+      "log_sha256": "4a185d148b06abb4def0627f8c6fb1364bba92dd26fe8c4704a1fcc960b4cc2b"
+    },
+    {
+      "change_id": "smmutqlnxktsunmttukxmpytklpnnynt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Recheck withdrawn inputs before writing full session pages",
+      "body": "Reuse the incremental renderer’s final eligibility check for metrics and summaries. A withdrawn parent leaves both the page and cache untouched. Recompute once for a newly excluded child or commit and cache the resulting view. Both renderers wrote stale pages before the fix in a temporary fixture. The new guard, 1,565 quick tests and 199 replays passed.",
+      "log_sha256": "064f1d0e06d7065c33eec6ddd9a47db66e474dbed50ca60397ff19ff5bc54bc4"
+    },
+    {
+      "change_id": "nprrtrqztqyrxnqyrylqktoqxzsxqrum",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Limit maintenance handover attempts by admitted code version",
+      "body": "Carry the attempted code digests across a preflighted process replacement. A failed version stays paused without excluding a later clean version. Keep the existing startup digest check and wait for current work to settle. A simulated chain tried each new version once, skipped broken and repeated versions, and refused unexpected startup code. All 1,566 quick tests and 199 saved replays passed. The operator still opts in with --handover.",
+      "log_sha256": "fdcd69858f5f2ad7a9397be545af0f61bab27575d2805b7e2ce721f787874013"
+    },
+    {
+      "change_id": "koqzrtpvqwvlxonmnlortoxkwwzplzrl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Tolerate automatic reaping during simulator shutdown",
+      "body": "Review identified a wait on an already collected child. Reproduced it with automatic reaping in an isolated simulator. Signal children of all simulator threads before waiting and preserve the stop code if a wait is already settled. Record the differential evidence for the stop and rendering guards. All nine new checks ran in the Python quick series with 1,568 passing cases, ten inbox lab skips and 199 matching replays. The Rust workspace and slower cases were excluded.",
+      "log_sha256": "57019097233d18b85891debde48a68eda52c70b0215346ee0ad6ad9f2253d143"
+    },
+    {
+      "change_id": "yzolluqyrkpysomxllkxntxzlyktyznu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Preserve the handover attempt while the writer is paused",
+      "body": "A paused writer has not run the preflight. Report the pause and leave the version eligible after resumption. The simulated service now admits a version first observed during a pause and still rejects repeated attempts after a check. The final Python selector passed 1,568 tests across 177 targets with ten skips, plus 199 saved replays. Rust and slower cases remain for integration.",
+      "log_sha256": "92e49fa5e9558f17013a14a898f45d53a8c97d40842206905d548414aefa4d06"
     }
   ],
   "logs": {
@@ -473,6 +537,78 @@
       "lines": 8411,
       "gzip_bytes": null,
       "cutId": "946a751923cb9e23649e2032f63309a9e8e74249d4120afbe6f0062fce76ebc5",
+      "stream": "01a2a90c-8470-7a90-bf95-8dc5b2a3afe2",
+      "generation": 1
+    },
+    "98566bc00e19c0a9190b71bf6c697c302935a284c6363e41fb25abc38b90508f": {
+      "url": null,
+      "bytes": 10529246,
+      "lines": 8811,
+      "gzip_bytes": null,
+      "cutId": "73519e316c40b7f137b6f2e036a50bb56f4934616373c4848b5e792ed11f5f66",
+      "stream": "01a2a90c-8470-7a90-bf95-8dc5b2a3afe2",
+      "generation": 1
+    },
+    "81fd8852139774d80d27c0e72fbd13eae06877a4fb7622aa0d53ff41f8f22027": {
+      "url": null,
+      "bytes": 10714693,
+      "lines": 8950,
+      "gzip_bytes": null,
+      "cutId": "44d866dcf4c69a17078c32c44a6c6d4926bd64db5a1dc042402b68b9756283a0",
+      "stream": "01a2a90c-8470-7a90-bf95-8dc5b2a3afe2",
+      "generation": 1
+    },
+    "492f92a4dc34e2057ec96dbb6dc6d6c3b67cf8a29bf6e7fb4b67cb4be1f4b553": {
+      "url": null,
+      "bytes": 10868523,
+      "lines": 9061,
+      "gzip_bytes": null,
+      "cutId": "907cdfbbfbe3f14bb1d808c28839256778fc623acb85bc28f9b65a7ca9bb1a10",
+      "stream": "01a2a90c-8470-7a90-bf95-8dc5b2a3afe2",
+      "generation": 1
+    },
+    "4a185d148b06abb4def0627f8c6fb1364bba92dd26fe8c4704a1fcc960b4cc2b": {
+      "url": null,
+      "bytes": 11032155,
+      "lines": 9178,
+      "gzip_bytes": null,
+      "cutId": "e62136618f4f0fa56918cc16bc9108993b8236fcd42a8ed02714c68bea50c26e",
+      "stream": "01a2a90c-8470-7a90-bf95-8dc5b2a3afe2",
+      "generation": 1
+    },
+    "064f1d0e06d7065c33eec6ddd9a47db66e474dbed50ca60397ff19ff5bc54bc4": {
+      "url": null,
+      "bytes": 11260671,
+      "lines": 9318,
+      "gzip_bytes": null,
+      "cutId": "17b2d5527deb2aec8e076bd8db603bb08a1dc91a4d6245b4564a9eeaa5974197",
+      "stream": "01a2a90c-8470-7a90-bf95-8dc5b2a3afe2",
+      "generation": 1
+    },
+    "fdcd69858f5f2ad7a9397be545af0f61bab27575d2805b7e2ce721f787874013": {
+      "url": null,
+      "bytes": 11352448,
+      "lines": 9416,
+      "gzip_bytes": null,
+      "cutId": "ad5348baaae8468ef592584ea69731230dbb83e3696e45d96d4542ae5602e0cf",
+      "stream": "01a2a90c-8470-7a90-bf95-8dc5b2a3afe2",
+      "generation": 1
+    },
+    "57019097233d18b85891debde48a68eda52c70b0215346ee0ad6ad9f2253d143": {
+      "url": null,
+      "bytes": 11434459,
+      "lines": 9515,
+      "gzip_bytes": null,
+      "cutId": "4ddc8ff2be9b1ec8ed7faa00b47e67a553644551ab5c968692110cd0f0273146",
+      "stream": "01a2a90c-8470-7a90-bf95-8dc5b2a3afe2",
+      "generation": 1
+    },
+    "92e49fa5e9558f17013a14a898f45d53a8c97d40842206905d548414aefa4d06": {
+      "url": null,
+      "bytes": 11497892,
+      "lines": 9587,
+      "gzip_bytes": null,
+      "cutId": "bd16f696917bb306efba29971eb37f86d3756da5bd9e3777f65e831897ece89d",
       "stream": "01a2a90c-8470-7a90-bf95-8dc5b2a3afe2",
       "generation": 1
     }

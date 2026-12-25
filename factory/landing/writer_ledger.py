@@ -465,23 +465,33 @@ def snapshot(authority):
 
     # Even a mode=ro open on a WAL database can create or update its shared memory.
     # Open a private copy for the preview. Never apply a decision from the copy.
-    with scratch("writer-retention-") as folder:
-        src = authority.directory / "events.sqlite"
-        dest = Path(folder) / src.name
-        if not src.is_file() or src.with_name(src.name + "-journal").exists():
-            raise WriterError("preview needs a recovered command ledger")
-        wal = src.with_name(src.name + "-wal")
+    src = authority.directory / "events.sqlite"
+    wal = src.with_name(src.name + "-wal")
 
-        def version():
-            stats = (path.stat() for path in (src, wal) if path.exists())
-            return [(st.st_dev, st.st_ino, st.st_size, st.st_ctime_ns) for st in stats]
+    def version():
+        files = {}
+        for path in (src, wal):
+            # Checkpointing can remove the WAL between any two system calls.
+            with contextlib.suppress(FileNotFoundError):
+                st = path.stat()
+                files[path] = st.st_dev, st.st_ino, st.st_size, st.st_ctime_ns
+        return files
 
-        before = version()
-        files = [str(path) for path in (src, wal) if path.is_file()]
-        copied = subprocess.run(["cp", "--", *files, str(folder)], stdin=subprocess.DEVNULL, capture_output=True, text=True)
-        if before != version():
-            raise WriterError("the command ledger changed while taking the preview")
-        if copied.returncode:
-            raise WriterError("could not copy the command ledger: " + copied.stderr.strip()[-300:])
-        with Ledger(dest, readonly=True) as ledger:
-            yield ledger
+    for attempt in range(3):
+        if attempt:
+            time.sleep(0.02)
+        # Never reuse a WAL left by a previous attempt.
+        with scratch("writer-retention-") as folder:
+            before = version()
+            if src not in before or not src.is_file() or src.with_name(src.name + "-journal").exists():
+                raise WriterError("preview needs a recovered command ledger")
+            copied = subprocess.run(["cp", "--", *map(str, before), str(folder)],
+                                    stdin=subprocess.DEVNULL, capture_output=True, text=True)
+            if before != version():
+                continue
+            if copied.returncode:
+                raise WriterError("could not copy the command ledger: " + copied.stderr.strip()[-300:])
+            with Ledger(Path(folder) / src.name, readonly=True) as ledger:
+                yield ledger
+            return
+    raise WriterError("the command ledger changed while taking the preview")

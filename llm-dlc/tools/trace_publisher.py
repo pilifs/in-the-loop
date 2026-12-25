@@ -112,6 +112,10 @@ def render_summary(services: Services, sid: str, m: dict, entries: list[dict], r
     """Write summary.md from the template. It is derived from the redacted log, the manifest and
     the session's optional hand-written note, which `check` scans for secrets, so it is safe to
     publish and can be rebuilt from a published log and this repo."""
+    services.state.write_if_changed(summary_path(services, sid), _summary_text(services, sid, m, entries, repo_prefix))
+
+
+def _summary_text(services, sid, m, entries, repo_prefix):
     s, u = m["stats"], m["stats"]["usage"]
     repo = services.repo.repo_web_url()
     changes = []
@@ -168,7 +172,7 @@ def render_summary(services: Services, sid: str, m: dict, entries: list[dict], r
         "subagents": subagents.strip() or "*None.*",
     }
     text = string.Template(services.traces.SUMMARY_TEMPLATE.read_text()).safe_substitute(values)
-    services.state.write_if_changed(summary_path(services, sid), re.sub(r"\n{3,}", "\n\n", text).rstrip() + "\n")
+    return re.sub(r"\n{3,}", "\n\n", text).rstrip() + "\n"
 
 
 def runs_dir(services: Services, sid: str) -> Path:
@@ -385,6 +389,19 @@ def render_sessions(services: Services, sessions: set[str] | None) -> None:
     services.traces.write_index()
 
 
+def _checked_page(services, sid, m, reader, render):
+    """Discard a closed parent's page. Recompute once if a child or commit log closed."""
+    for _ in range(2):
+        text = render(m)
+        checked = readable(services, sid, m, reader)
+        if current_withheld(checked):
+            return None, None
+        if checked == m:
+            return m, text
+        m = checked
+    raise TraceInputError(f"{sid}: more logs closed during rendering")
+
+
 def _render_session(services, sid, m, reader, redact):
     """Keep the decoded entries only for this pair of pages."""
     log = m["log"]
@@ -395,18 +412,9 @@ def _render_session(services, sid, m, reader, redact):
     if log.get("gzip_bytes") is None:
         info = {**m["logs"][sha], "gzip_bytes": size}
         m = {**m, "log": {**log, "gzip_bytes": size}, "logs": {**m["logs"], sha: info}}
-    # A log can close during measurement. Leave both pages alone for a closed parent.
-    # For a newly excluded child or commit, measure once more before writing either page.
-    for _ in range(2):
-        text = services.traces.session_metrics(sid, m, entries, redact)
-        checked = readable(services, sid, m, reader)
-        if current_withheld(checked):
-            return
-        if checked == m:
-            break
-        m = checked
-    else:
-        raise TraceInputError(f"{sid}: stale metrics, more logs closed during rendering")
+    m, text = _checked_page(services, sid, m, reader, lambda page: services.traces.session_metrics(sid, page, entries, redact))
+    if m is None:
+        return
     services.state.write_if_changed(metrics_path(services, sid), text)
     if m.get("workspace"):
         render_summary(services, sid, m, entries, m["workspace"])
@@ -432,10 +440,16 @@ def refresh_metrics(services: Services, here: set[str], redact: Redactor, states
         if metrics_path(services, sid).exists() and complete_cut_points(m) and states.entries.get(f"metrics:{sid}") == [key, sha256(metrics_path(services, sid).read_bytes())]:
             continue
         data, _ = reader.read(sid, logs[0], m["logs"], "metrics rendering")
-        text = services.traces.session_metrics(sid, m, services.traces.log_entries(data), redact)
+        entries = services.traces.log_entries(data)
+        checked, text = _checked_page(services, sid, m, reader,
+                                      lambda page: services.traces.session_metrics(sid, page, entries, redact))
+        if checked is None:
+            continue
         if services.state.write_if_changed(metrics_path(services, sid), text):
             changed += 1
             print(f"{sid}  metrics.json recomputed from its stored log (transcript in another workspace's folder)")
+        if checked != m:
+            key = sha256(json.dumps(checked, sort_keys=True).encode())
         states.entries[f"metrics:{sid}"] = [key, sha256(text.encode())]
     return changed
 
@@ -728,6 +742,10 @@ def render_traces_readme(services: Services, manifests: dict[str, dict] | None =
     return re.sub(r"\n{3,}", "\n\n", text).rstrip() + "\n"
 
 
+def _summary_key(m):
+    return sha256(json.dumps([m, [s["log"]["sha256"] for s in m.get("subagents", [])]], sort_keys=True, ensure_ascii=False).encode())
+
+
 def render_elsewhere(services: Services, here: set[str], redact: Redactor, states: LocalCache, *, complete=False) -> int:
     """Rewrite summary.md of each session whose transcript is not in this checkout's project folder, from its stored
     current log and its manifest: what its own workspace's sync would write, which that workspace's commits no longer
@@ -741,7 +759,7 @@ def render_elsewhere(services: Services, here: set[str], redact: Redactor, state
         m = readable(services, sid, measured_manifest(services, sid, m, reader=reader), reader)
         if current_withheld(m):    # as in refresh_metrics
             continue
-        key = sha256(json.dumps([m, [s["log"]["sha256"] for s in m.get("subagents", [])]], sort_keys=True, ensure_ascii=False).encode())
+        key = _summary_key(m)
         if states.entries.get(f"summary:{sid}") == key and summary_path(services, sid).exists():
             continue
         size = None
@@ -755,12 +773,15 @@ def render_elsewhere(services: Services, here: set[str], redact: Redactor, state
                 size = resolved.stat().st_size if resolved is not None else None
             if size is not None:
                 m = {**m, "log": {**m["log"], "gzip_bytes": size}}
-        before = summary_path(services, sid).read_bytes() if summary_path(services, sid).exists() else None
-        render_summary(services, sid, m, services.traces.log_entries(data), m["workspace"])
-        if summary_path(services, sid).read_bytes() != before:
+        entries = services.traces.log_entries(data)
+        checked, text = _checked_page(services, sid, m, reader,
+                                      lambda page: _summary_text(services, sid, page, entries, page["workspace"]))
+        if checked is None:
+            continue
+        if services.state.write_if_changed(summary_path(services, sid), text):
             changed += 1
             print(f"{sid}  summary.md rendered from its stored log (transcript in another workspace's folder)")
-        states.entries[f"summary:{sid}"] = key
+        states.entries[f"summary:{sid}"] = key if checked == m else _summary_key(checked)
     return changed
 
 

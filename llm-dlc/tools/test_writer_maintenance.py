@@ -388,6 +388,66 @@ class Maintenance(unittest.TestCase):
 
 
 
+class Handovers(unittest.TestCase):
+    def test_each_new_version_once_across_failure_and_replacement(self):
+        class Replaced(Exception):
+            pass
+
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        authority = mock.Mock(root=root, directory=root)
+        authority.lock.side_effect = contextlib.nullcontext
+        authority.mode.return_value = {"mode": "active", "generation": 1}
+        original = service.handover
+        checks, replacements, env = [], [], {}
+
+        def preflight(args, **options):
+            version = args[-1]
+            checks.append(version)
+            return mock.Mock(returncode=int(version == "broken"), stdout=version.encode())
+
+        def replace(executable, args, updated):
+            env.update(updated)
+            replacements.append(updated[service.CARRY])
+            raise Replaced
+
+        def attempt(*args, **options):
+            return original(*args, **options, run=preflight, replace=replace)
+
+        def drive(loaded, versions):
+            versions = iter(versions)
+
+            def reason(auth, digest):
+                if digest != loaded:  # The locked check following the preflight.
+                    return None, digest
+                return "new-code", next(versions)
+
+            with (mock.patch.dict(os.environ, env, clear=True), mock.patch.object(service, "code", return_value=(loaded, loaded)),
+                  mock.patch.object(service, "restart_reason", reason), mock.patch.object(service, "handover", attempt),
+                  mock.patch.object(service.time, "sleep"), mock.patch.object(writer_upcoming, "busy", return_value=False),
+                  mock.patch.object(control, "exclusive", return_value=contextlib.nullcontext()),
+                  mock.patch.object(control, "selected", return_value={"verification": "watcher", "actions": [], "generation": 0}),
+                  mock.patch("factory.briefs.queue_state.watcher_root", return_value=root)):
+                worker = service.Service(authority, 1, auto=True)
+                worker.transfers = mock.Mock()
+                worker.heartbeat = worker.report.update
+                with self.assertRaises((Replaced, StopIteration)):
+                    worker.run(None, ["serve", "maintenance", "--handover"], once=False, log=lambda line: None)
+                return worker.report
+
+        # The first look at the second version sees a paused writer. It
+        # must still get one preflight when that same writer resumes.
+        active = authority.mode.return_value
+        authority.mode.side_effect = [active, dict(active, mode="paused"), active, active]
+        drive("start", ["broken", "broken", "second", "second"])
+        self.assertEqual(replacements, ["second"])
+        authority.mode.side_effect = None
+        drive("second", ["broken", "third"])
+        self.assertEqual(drive("third", ["second", "broken"])["restart"], "restart-limit")
+        self.assertEqual(drive("unexpected", ["fourth"])["restart"], "handover-inputs-changed")
+        self.assertEqual(checks, ["broken", "second", "third"])
+        self.assertEqual(replacements, ["second", "third"])
+
+
 class Preflight(unittest.TestCase):
     @cost("tool")
     def test_clean_admitted_handlers_load_in_a_fresh_process_and_dirty_code_stops(self):

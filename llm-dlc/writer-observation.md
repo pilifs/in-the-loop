@@ -42,7 +42,7 @@ it, on stderr with `--once`.
 
 | `gap` | `reason` | What it means |
 |---|---|---|
-| `WriterError` | the command ledger changed while taking the preview | Somebody wrote to the ledger while it was copied. The next sample catches up. |
+| `WriterError` | the command ledger changed while taking the preview | The ledger changed during all three copies, each in a fresh folder with a 20 ms pause between attempts. The next sample tries again. |
 | `TimeoutError` | ITL page timed out, or ITL command timed out | An ITL call took longer than the service's limit of 15 seconds. |
 
 To include accepted queue history on that maintenance launch, also set

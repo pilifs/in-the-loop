@@ -18,6 +18,7 @@ from git_objects import git_blob_id
 from factory.landing import writer_maintenance as control
 
 CARRY = "ITL_MAINTENANCE_HANDOVER"
+TRIED = "ITL_MAINTENANCE_TRIED"
 # A handover (`--handover`) compares the old code's answer over this list with the new code's. All of factory/ is on it.
 FOLDERS = ("llm-dlc/tools", "jobs", "factory", "verification/layout.py", "verification/capture.py")
 SCHEMA = "maintenance-health/v1"
@@ -83,9 +84,12 @@ def restart_reason(authority, loaded):
         return "implementation-unavailable", None
 
 
-def handover(authority, expected, argv, environ, *, run=subprocess.run, replace=os.execve):
-    """Only at a settled boundary. One exec per service invocation, even across a failed preflight."""
+def handover(authority, expected, argv, environ, *, attempted=(), run=subprocess.run, replace=os.execve):
+    """Attempt each admitted implementation once across the whole chain of replacements."""
+    prior = set(environ.get(TRIED, "").split()).union(attempted)
     if CARRY in environ:
+        prior.add(environ[CARRY])
+    if expected in prior:
         return "restart-limit"
     mode = authority.mode()
     if mode["mode"] != "active":
@@ -100,7 +104,10 @@ def handover(authority, expected, argv, environ, *, run=subprocess.run, replace=
         with authority.lock():
             if authority.mode() != mode or restart_reason(authority, expected) != (None, expected):
                 return "handover-inputs-changed"
-            replace(sys.executable, [sys.executable, "-B", *argv], {**environ, CARRY: expected})
+            # Keep the previous startup check intact. Carry failed attempts
+            # too, so a later successful exec cannot reopen a bad version.
+            replace(sys.executable, [sys.executable, "-B", *argv],
+                    {**environ, CARRY: expected, TRIED: " ".join(sorted(prior))})
         return "exec-failed"
     except (OSError, subprocess.SubprocessError, ValueError):
         return "preflight-failed"
@@ -110,7 +117,7 @@ class Service:
     def __init__(self, authority, interval, *, clock=time.time, auto=False):
         self.authority, self.interval, self.clock = authority, interval, clock
         self.auto = auto
-        self.attempted = False
+        self.attempted = {}
         try:
             self.loaded = code(authority)[0]
         except (WriterError, OSError):
@@ -287,8 +294,7 @@ class Service:
                 reason, admitted = restart_reason(auth, self.loaded)
                 if os.environ.get(CARRY, self.loaded) != self.loaded:
                     reason = "handover-inputs-changed"
-                # A failed preflight describes only that candidate. Preserve the
-                # one-attempt limit even if the checkout recovers or changes.
+                # A failed preflight describes only that candidate.
                 if reason != "new-code" or admitted != self.report.get("admitted"):
                     self.report.pop("intervention", None)
                 try:
@@ -307,11 +313,14 @@ class Service:
                                generation=grant["generation"], grantIssue=grant.get("reason"))
                 rows = []
                 if reason:
-                    if (reason == "new-code" and self.auto and not self.attempted and not once
+                    if (reason == "new-code" and self.auto and not once and sample is None
                             and not writer_upcoming.busy() and (not self.worker or self.worker.done())):
-                        self.attempted = True
-                        reason = handover(auth, admitted, argv, os.environ)
-                        self.report["intervention"] = reason
+                        outcome = self.attempted.get(admitted)
+                        if outcome is None:
+                            outcome = handover(auth, admitted, argv, os.environ, attempted=self.attempted)
+                            if outcome != "writer-paused":  # No preflight until the writer resumes.
+                                self.attempted[admitted] = outcome
+                        self.report["intervention"] = outcome
                     reason = self.report.get("intervention", reason)
                     self.heartbeat(operation="paused", restart=reason)
                     if last_warning != reason:
