@@ -19,7 +19,7 @@ from types import SimpleNamespace
 
 from factory.base.problem import Problem
 from factory.clients import offline_policy as policy
-from factory.clients.continuity import digest, persist, require, sync_directory
+from factory.clients.continuity import FAILED, digest, persist, require, sync_directory
 from cache_files import sha256
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -256,7 +256,20 @@ def completion(store, record):
             and private["native"] and private["state"] == "ready" and not private.get("pending") and private.get("checkpoint")
             and last["attempt"] == record["attemptId"] and last["operation"] == record["operation"]
             and last["promptSha256"] == record["promptSha256"], "unconfirmed offline completion")
-    return checksum
+    phase = last.get("phase", "settled")
+    require(phase in ("settled", *FAILED), "invalid offline completion")
+    return checksum, phase
+
+
+def release_failed(store, path, record, now):
+    """The control pipe may already be closed. Trust only the receipt for this reservation."""
+    if record["status"] != "pending" or path.resolve() != path or store.resolve() != store:
+        return
+    with suppress(Problem, OSError, ValueError, KeyError, TypeError, AttributeError):
+        with exclusive(store / "bindings" / (record["session"] + ".lock")):
+            checkpoint, phase = completion(store, record)
+            if phase in FAILED and json.loads(path.read_bytes()) == record:
+                persist(path, dict(record, checkpoint=checkpoint, status="ready", phase=phase, updated=now()))
 
 
 def reconcile(client, trace, cwd, state, now):
@@ -277,8 +290,8 @@ def reconcile(client, trace, cwd, state, now):
                 if undo_preflight(folder, trace, guard, record):
                     return dict(client=client, session=trace, status="unstarted", operation="prompt", recovered=True)
                 with exclusive(store / "bindings" / (trace + ".lock")):
-                    checkpoint = completion(store, record)
-                    record.update(checkpoint=checkpoint, status="ready", updated=now())
+                    checkpoint, phase = completion(store, record)
+                    record.update(checkpoint=checkpoint, status="ready", phase=phase, updated=now())
                     require(ready(record, state, cwd, trace), "missing offline checkpoint")
                     persist(path, record)
             else:
@@ -417,7 +430,7 @@ def run(args, cwd, state, prompt, *, emit, observer, resume, attempt_path, now):
         reclaim_launches(folder)
         store = folder / trace
         path = state / (trace + ".json")
-        with claimed(folder, trace) as guard:
+        with claimed(folder, trace) as guard, ExitStack() as final:
             before = resume(trace, cwd)
             selection = dict(schema=SCHEMA, session=trace, folder=str(cwd), build=build, instructionsSha256=doc, **selected)
             if before:
@@ -427,7 +440,8 @@ def run(args, cwd, state, prompt, *, emit, observer, resume, attempt_path, now):
             if before:
                 require(ready(before, state, cwd, trace), "offline session needs reconciliation")
                 # The stock clients can refuse this. Asked after the attempt is pending, their answer would block the session.
-                require(not compact or before["operation"] != "compact", "already compacted, with no turn since")
+                require(not compact or before["operation"] != "compact" or before.get("phase") in FAILED,
+                        "already compacted, with no turn since")
                 thread = before["thread"]
             else:
                 require(not compact and not args.require_thread, "no bound offline session to resume")
@@ -470,6 +484,7 @@ def run(args, cwd, state, prompt, *, emit, observer, resume, attempt_path, now):
                             else:
                                 admit_first(Path(scratch), store, path, record)
                             admitted = True
+                            final.callback(release_failed, store, path, record, now)
                             continue
                         if kind == "error":
                             require(row["subtype"] in ("error_authentication", "error_quota", "error_no_run",
@@ -510,7 +525,7 @@ def run(args, cwd, state, prompt, *, emit, observer, resume, attempt_path, now):
                         else:
                             raise Problem("unexpected offline record")
             require(done, "no confirmed offline result")
-            require(completion(store.resolve(), record) == done["checkpoint"], "changed private checkpoint")
+            require(completion(store.resolve(), record) == (done["checkpoint"], "settled"), "changed private checkpoint")
             if done.get("transcriptGap"):
                 print("offline transcript has a gap", file=sys.stderr)
                 common["transcriptGap"] = True

@@ -18,7 +18,7 @@ from pathlib import Path
 
 from factory.base.problem import Problem
 from factory.clients import offline_policy, opencode_client as oc, opencode_messages, pi_client as pi
-from factory.clients.continuity import ClientFailure, Observation, digest, locked, persist, require
+from factory.clients.continuity import FAILED, ClientFailure, Observation, digest, locked, persist, require
 from factory.clients.pi_client import pi_failure
 
 # Both the direct launcher and the isolated pipeline step give this process
@@ -163,6 +163,7 @@ class Pi:
             if row["type"] == "response":
                 require(row["id"] == key and row["command"] == command,
                         "failed or unmatched Pi response to " + command)
+                require(type(row.get("success")) is bool, "invalid Pi response to " + command)
                 if row["success"] is not True:
                     pi_failure(row)
                 return row["data"]
@@ -191,6 +192,8 @@ class Pi:
         def failed(phase):
             if transcript:
                 transcript(checkpoint, live, active=False, failure=phase)
+                if managed:
+                    self.binding.finish_failure(checkpoint, phase)
         return checkpoint, pi.observe(added, pending, self.events, on_failure=failed, managed=managed)
 
     def final_entries(self, timeout=20):
@@ -213,7 +216,19 @@ class Pi:
         pending = self.binding.begin(operation, text, attempt=authorize() if authorize else None)
         self.cut = None
         if operation == "compact":
-            self.request("compact", timeout=timeout)
+            try:
+                self.request("compact", timeout=timeout)
+            except ClientFailure as exc:
+                # A matched RPC refusal can leave the session file unchanged.
+                # A timeout or any unexplained append stays pending.
+                if on_tool and transcript and exc.subtype != "error_timeout":
+                    _, live = self.final_entries()
+                    record = self.binding.record
+                    checkpoint, added = pi.history(record["native"], record["cwd"], record["checkpoint"], live=live)
+                    require(not added and checkpoint == record["checkpoint"], "unconfirmed Pi compaction")
+                    transcript(checkpoint, live, active=False, failure="failed")
+                    self.binding.finish_failure(checkpoint, "failed")
+                raise
             if submitted:
                 submitted("")
         else:
@@ -374,9 +389,11 @@ class OpenCode:
 
     def observe(self, snapshot, transcript, *, managed=False):
         record = self.binding.record
-        def failed(checkpoint, phase):
+        def failed(checkpoint, phase, *, resumable):
             transcript(checkpoint, snapshot["messages"], active=False, failure=phase,
                        session_tokens=snapshot["info"].get("tokens"))
+            if managed and resumable:
+                self.binding.finish_failure(checkpoint, phase)
         return opencode_messages.observe(record["native"], record["checkpoint"], record["pending"],
                                          cut=self.cut, on_failure=failed if transcript else None, managed=managed, **snapshot)
 
@@ -433,7 +450,8 @@ class OpenCode:
             native = record["native"]
             info = self.http("session/" + native["id"])
             require(oc.identity(info, record["cwd"]) == native, "changed OpenCode identity")
-            opencode_messages.verify(native, previous=record["checkpoint"], **self.snapshot(native))
+            opencode_messages.verify(native, previous=record["checkpoint"], **self.snapshot(native),
+                                     after_failure=(record.get("last") or {}).get("phase") in FAILED)
 
     def run(self, operation, text, capture=None, *, submitted=None, on_tool=None, authorize=None, timeout=30,
             transcript=None):

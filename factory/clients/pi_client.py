@@ -215,7 +215,7 @@ def observe(entries, pending, events, *, on_failure=None, managed=False):
     require(ends and ends[-1] == last == messages[-1], "Pi has no matching final reply")
     if last.get("stopReason") != "stop":
         cancelled = last.get("stopReason") == "aborted"
-        if on_failure:
+        if on_failure and last.get("stopReason") in ("aborted", "error", "length"):
             on_failure("cancelled" if cancelled else "failed")
         if cancelled:
             raise ClientFailure("error_cancelled", "Pi execution aborted")

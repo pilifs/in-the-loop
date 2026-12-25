@@ -25,6 +25,9 @@ def require(condition, reason):
         raise Problem(reason)
 
 
+FAILED = ("failed", "cancelled")
+
+
 class ClientFailure(Problem):
     """Only client-owned diagnostics can classify a failed request. Keep the raw payload private."""
     def __init__(self, subtype, message):
@@ -132,6 +135,14 @@ class Binding:
         else:
             require(result.reply and result.reply.strip(), "no confirmed reply")
         self.save(state="ready", checkpoint=checkpoint, last=pending, pending=None)
+
+    def finish_failure(self, checkpoint, phase):
+        """Only after the client confirmed a terminal failure of the bound request."""
+        require(self.record["state"] == "pending" and phase in FAILED, "no failed delivery")
+        pending = self.record["pending"]
+        require(checkpoint and (checkpoint != self.record["checkpoint"] or pending["operation"] == "compact"),
+                "no new prompt history")
+        self.save(state="ready", checkpoint=checkpoint, last=dict(pending, phase=phase), pending=None)
 
 
 @contextmanager

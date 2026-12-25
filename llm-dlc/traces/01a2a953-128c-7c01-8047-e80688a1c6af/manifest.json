@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T18:33:55.359Z",
-  "ended": "2026-12-25T22:16:43.196Z",
-  "duration_seconds": 99768,
+  "ended": "2026-12-25T22:23:50.426Z",
+  "duration_seconds": 100195,
   "stats": {
     "turns": 23,
-    "api_calls": 1438,
-    "tool_calls": 2901,
-    "tool_errors": 55,
+    "api_calls": 1470,
+    "tool_calls": 2972,
+    "tool_errors": 57,
     "compactions": 3,
     "peak_context_tokens": 550633,
     "usage": {
-      "input_tokens": 2771977,
-      "output_tokens": 539089,
-      "cache_read_input_tokens": 398210144,
+      "input_tokens": 2817415,
+      "output_tokens": 555892,
+      "cache_read_input_tokens": 408622329,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1408,
-    "Bash": 1344,
-    "apply_patch": 144,
+    "exec": 1440,
+    "Bash": 1376,
+    "apply_patch": 151,
     "send_message_to_user_async": 3,
     "request_user_input_async": 2
   },
@@ -39,6 +39,7 @@
     "~/code/in-the-loop-opencode-pi/docs/opencode-pi-terminal-recording.md",
     "~/code/in-the-loop-opencode-pi/engine/cli/README.md",
     "~/code/in-the-loop-opencode-pi/engine/cli/src/events.rs",
+    "~/code/in-the-loop-opencode-pi/engine/cli/src/events/checkpoints.rs",
     "~/code/in-the-loop-opencode-pi/engine/cli/src/events/opencode.rs",
     "~/code/in-the-loop-opencode-pi/engine/cli/src/events/pi.rs",
     "~/code/in-the-loop-opencode-pi/engine/cli/src/events/stream.rs",
@@ -126,24 +127,24 @@
     {
       "index": 3,
       "started": "2026-12-25T19:42:02.325Z",
-      "ended": "2026-12-25T22:16:43.196Z",
+      "ended": "2026-12-25T22:23:50.426Z",
       "turns": 3,
-      "api_calls": 176,
+      "api_calls": 208,
       "usage": {
-        "input_tokens": 289117,
-        "output_tokens": 59492,
-        "cache_read_input_tokens": 31899197,
+        "input_tokens": 334555,
+        "output_tokens": 76295,
+        "cache_read_input_tokens": 42311382,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 297583
+      "peak_context_tokens": 342701
     }
   ],
   "log": {
-    "sha256": "e615c57cb232d4c60509d2c06a0d0670c284630760b74555fdc85e06646b6ef0",
-    "bytes": 20572183,
-    "lines": 11900,
+    "sha256": "e114db13820b1c17bf5f2e6f1088951a2d62e478372bdcdfe96314c3477c2520",
+    "bytes": 21085462,
+    "lines": 12185,
     "gzip_bytes": null,
-    "cutId": "506c5cf69d5a5b81fa4a5ef7d2cbef208aff2ed3c47cb5f9754de172064a5fb9",
+    "cutId": "7b4dcfb52f01c774be00c2e82d568d90b24f4b48c8c92d8664220410adbdbc4c",
     "generation": 1,
     "stream": "01a2a953-128c-7c01-8047-e80688a1c6af"
   },
@@ -540,6 +541,14 @@
       "summary": "Record the OpenCode and Pi trials with grouped commands",
       "body": "Add the two approved offline release summaries from e45e26a5058f with their source digests. Both clients handled the first failure and three more calls together, kept all results in order and left their session ready. Distinguish these runs from the earlier adapter that kept the session pending.\n\nChecked release identities, tool outcomes, checkpoint phases and repeat import counts in the existing reports. The 28 changed quick tests, 199 replays and guide checks passed. No new client trials ran.",
       "log_sha256": "e615c57cb232d4c60509d2c06a0d0670c284630760b74555fdc85e06646b6ef0"
+    },
+    {
+      "change_id": "lnnolnuvvskyrnpzqomoqqkmvtsstlmk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Resume offline sessions after a confirmed failed or cancelled turn",
+      "body": "Keep the client error and terminal checkpoint while allowing a new prompt on the same thread. The host accepts a receipt for this exact attempt even if it closed the control pipe to cancel. OpenCode must confirm idle and Pi must settle with matching history. A lost delivery, wrong model or unconfirmed shell stays pending. Replay clears unfinished calls at a failed turn boundary.\n\nBoth scripted clients cancelled grouped commands, compacted and resumed. A stale receipt could not release another delivery. The changed quick Python run passed 1,590 tests and 199 replays. The four Rust stream tests, tier lint and guide checks passed. No release programs or slower tests ran.",
+      "log_sha256": "e114db13820b1c17bf5f2e6f1088951a2d62e478372bdcdfe96314c3477c2520"
     }
   ],
   "logs": {
@@ -927,6 +936,15 @@
       "lines": 11900,
       "gzip_bytes": null,
       "cutId": "506c5cf69d5a5b81fa4a5ef7d2cbef208aff2ed3c47cb5f9754de172064a5fb9",
+      "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
+      "generation": 1
+    },
+    "e114db13820b1c17bf5f2e6f1088951a2d62e478372bdcdfe96314c3477c2520": {
+      "url": null,
+      "bytes": 21085462,
+      "lines": 12185,
+      "gzip_bytes": null,
+      "cutId": "7b4dcfb52f01c774be00c2e82d568d90b24f4b48c8c92d8664220410adbdbc4c",
       "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
       "generation": 1
     }

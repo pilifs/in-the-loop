@@ -25,7 +25,7 @@ if __name__ == "__main__":
 from factory.base.problem import Problem
 from factory.clients import offline_policy as policy
 from factory.clients.managed_worker import PINS, box
-from factory.clients.continuity import ClientFailure, digest, locked, persist, require
+from factory.clients.continuity import FAILED, ClientFailure, digest, locked, persist, require
 from factory.clients.trial_transport import COMMAND, LAB, TREE, isolated, opencode_worker, pi_worker, reconcile
 from factory.harness_fixture import ANSWER, FIRST, SECOND, SUMMARY, Provider, WorkerProvider, commit, git
 from cache_files import atomic_write, sha256
@@ -282,8 +282,15 @@ def managed(client, provider, archive, request):
     env["ITL_FIXTURE_MODE"] = "inspect"
     worker = pi_worker if client == "pi" else opencode_worker
     with locked(LAB / "bindings", trace, fresh=request["fresh"], **settings) as binding:
-        provider.after_compact = (binding.record.get("last") or {}).get("operation") == "compact"
+        last = binding.record.get("last") or {}
+        provider.after_compact = last.get("operation") == "compact" and last.get("phase") not in FAILED
+        provider.failed_prompt = last.get("promptSha256") if last.get("phase") in FAILED and last["operation"] == "prompt" else None
         tools = []
+
+        def receipt():
+            checkpoint = sha256(binding.path.read_bytes())
+            persist(binding.path.with_suffix(".settled"), dict(reservation=request["reservation"], checkpoint=checkpoint))
+            return checkpoint
 
         def authorize():
             print(json.dumps(dict(kind="prepared", reservation=request["reservation"])), flush=True)
@@ -320,6 +327,9 @@ def managed(client, provider, archive, request):
                 if binding.record.get("pending") and getattr(exc, "subtype", "error_timeout") == "error_timeout":
                     with suppress(Problem, OSError, ValueError, KeyError, TypeError, IndexError):
                         session.cancel(transcript)
+                last = binding.record.get("last") or {}
+                if last.get("attempt") == request["attemptId"] and last.get("phase") in FAILED:
+                    receipt()
                 raise
         # The fixture lets only Pi ask twice for one compaction, and then waits for the second request.
         expected = (["compact"], ["compact"] * 2) if operation == "compact" else (["first"] + ["result"] * len(groups),)
@@ -330,9 +340,8 @@ def managed(client, provider, archive, request):
                     and tools == [digest([binding.record["last"]["attempt"], r.call]) for r in result.results]
                     and [r.status for r in result.results] == [policy.OUTCOME[c] for _, c in slots],
                     "unmatched offline tool")
-        checkpoint = sha256(binding.path.read_bytes())
         # A lost final pipe write must never require a second delivery.
-        persist(binding.path.with_suffix(".settled"), dict(reservation=request["reservation"], checkpoint=checkpoint))
+        checkpoint = receipt()
         print(json.dumps(dict(kind="completed", operation=operation, build=build, tools=tools,
                               results=[dict(status=r.status, exit_code=r.exit_code) for r in result.results],
                               reply=result.reply, compacted=result.compacted, checkpoint=checkpoint,
