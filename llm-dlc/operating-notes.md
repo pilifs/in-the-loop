@@ -1488,6 +1488,7 @@ session, watcher or agent. Verification jobs go first, and the agents then decid
 |---|---|---|
 | first | every process of a verification job | the runner keeps `memory_floor` (8G) free, and under it stops its newest job at once; each step starts at `oom_score_adj` 1000 (`job_oom_score_adj`) |
 | second | an agent's test run (`test_costs.py run`, so `default_run.py` too) and a capped probe | `oom_score_adj` 500 (`join_kill_order`, `choom -n 500` in the probe command) |
+| second | an agent's own Python script, where the user has switched its limit on | `oom_score_adj` 500, in a scope of its own with 16 GiB |
 | last | the tmux windows: Claude and Codex sessions, the watcher, a loop's agent, the runner | `oom_score_adj` 0, as they start |
 
 - An ordinary user can raise a process's `oom_score_adj` but never lower it, so the order is made by raising the jobs,
@@ -1496,6 +1497,12 @@ session, watcher or agent. Verification jobs go first, and the agents then decid
 - A cap still kills inside its own scope first: a job over its `MemoryMax`, or a loop over its cap, loses its own
   biggest process. Start a heavy inline command (a build, a long script) with `choom -n 500 --`, so that inside a
   loop's cap it dies before the agent does.
+- **An agent's own Python script** can have a limit without another command: 16 GiB for the script and all it starts, no
+  swap. The user switches it on for one agent at a time. `python3 factory memory-limit` says for whom, and whether their
+  scripts really got it. A script that needs more is stopped with all it started, and its exit code is 137. If you read
+  `memory limit not confirmed`, the script runs without one, once and unchanged. Start anything that may not end with the
+  `systemd-run` line for probes, which always counts. The limit misses `python3 -I`, `-s` and `-S`, virtual environments,
+  other Python versions, sandboxes and programs that aren't Python. Jobs, probes and managed runs keep their own limits.
 - **Regrouping.** A job the runner stopped for the machine's memory is `cancelled` and runs again when there is
   room. A second time, it is `out-of-memory` with `memoryStop`, as is a job the kernel killed under its own limit
   (`limitOoms` 0; `attention` says so). Neither is a verdict, nor a reason to give the job more memory: run fewer

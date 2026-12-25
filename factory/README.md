@@ -145,6 +145,11 @@ the original and fixed outcomes and the remaining field check. It asks the curre
 [saved pin](../replays/setups/made-up-vf-150.json) and both controls. Only a match returns zero here.
 Missing `jsonschema` leaves this check unverified. Ordinary [replay](../lib/README.md#replays) differences still warn.
 
+`python3 factory memory-limit` says which agents' own Python scripts really get their memory limit
+([what it does](../llm-dlc/operating-notes.md#the-kill-order-when-memory-runs-out)). Only a person switches it on or off.
+The part that runs at the start of a script is [python_limit_start.py](services/python_limit_start.py), installed as a copy.
+Try a change to it with `python3 -B -m factory.services.rehearse_python_limit`, which uses stand-ins and a home folder of its own.
+
 `python3 factory job wait ID ...` waits for admitted receipts for the exact jobs named.
 `python3 factory job wait --batch NAME` waits for the batch to settle. Exit 0 can include blocked, invalid or
 superseded rows and local results still awaiting collection. Check each job's status before using its outputs.
