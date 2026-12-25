@@ -87,7 +87,7 @@ def rehearsal(count=16, *, sessions=None, relay_names=None, public=None):
         def setup(*args):
             return subprocess.run(args, env=env, cwd=root, check=True, timeout=4, capture_output=True).stdout
 
-        setup("git", "init", "-q")
+        setup("git", "init", "-q", str(root.absolute()))
         require(Path(os.fsdecode(setup("git", "rev-parse", "--show-toplevel").strip())) == root.resolve(),
                 "not a fresh rehearsal repository")
         kinds = root / ".itl/events"

@@ -523,6 +523,30 @@ class Commands(unittest.TestCase):
             cli("Birch-R", "ack", delivery)
             self.assertIn("1 acknowledged", cli(ADVISOR, "status", batch))
 
+    @cost("tool")
+    def test_local_reader_works_without_access_to_the_checkout(self):
+        import subprocess
+        from factory.dispatch_bundle import build
+        from factory.services.dispatch_lab import rehearsal
+        with rehearsal() as lab:
+            d = lab.dispatch
+            doc = d.review(lab.draft(), int(d.clock()) + 60)
+            raw = rules.canonical(doc)
+            d.release(raw, lab.sign(raw))
+            actor = lab.actors["Willow-R"]
+            delivery = doc["recipients"][-1]["delivery"]
+            root = lab.packet.parent
+            reader = root / "dispatch"
+            build(reader)
+            env = dict(PATH=os.environ["PATH"], HOME=str(root), ITL_DISPATCH_TRIAL="other",
+                       PYTHONPATH="other", ANTIGRAVITY_CONVERSATION_ID=actor["id"])
+            for action, text in [("read", "Willow tree"), ("ack", "Acknowledged " + delivery)]:
+                result = subprocess.run([reader, action, delivery], cwd=root, env=env, timeout=5,
+                                        text=True, capture_output=True)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertIn(text, result.stdout)
+                self.assertNotIn("Birch tree", result.stdout)
+
     def test_session_name_must_be_unique_and_current(self):
         from factory.services.dispatch_routes import claude_name
         who = dict(id="A")
