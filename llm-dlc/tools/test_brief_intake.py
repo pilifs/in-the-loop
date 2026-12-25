@@ -577,6 +577,18 @@ class Intake(unittest.TestCase):
         self.assertEqual(plan["ending"], "bounded")
         self.assertNotIn("ending", q.ran_with(entry, plan, plan, origins, "domain")["settings"])
 
+    def test_intake_takes_no_example_and_no_empty_section_for_the_authors_criteria(self):
+        example = "Write it so:\n\n```md\n## Stopping point\n\nDone when it works.\n\n## Direction and progress\n\nOn.\n```\n"
+        bounded, open_ = (lambda body: len(intake.ending_warnings(body, "bounded"))), (lambda body: len(intake.ending_warnings(body, "open")))
+        for body, missing in ((example, 1), (example + "## Stopping point\n\nBoth pass.\n", 0), ("## Stopping point\n\n## After\n\nMore.\n", 1),
+                              ("##\nStopping point\nBoth pass.\n", 1), ("### Stopping point\nBoth pass.\n", 1)):
+            self.assertEqual(bounded(body), missing, body)
+        for body, wrong in ((example, 1), (example + "## Direction and progress\nOn.\n", 0), ("## Direction and progress\n\n## After\nOn.\n", 1),
+                            (example + "# Stopping point: none\n\n### Direction and progress\nOn.\n", 1)):
+            self.assertEqual(open_(body), wrong, body)
+        self.file.write_text("# A brief\n\n" + example + "### Real\n#### Too deep\n")
+        self.assertEqual(self.preview(self.args())["headings"], ["A brief", "Real"])
+
     def test_verbatim_is_an_explicit_product_choice_with_two_inline_texts(self):
         first, cont = "  Work on {brief}.\n\n", "Continue {brief}.  "
         args = ("--set", "prompt=verbatim", "--set", "first="+first, "--set", "continue="+cont)

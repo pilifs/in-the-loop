@@ -7,6 +7,7 @@ from pathlib import Path
 import re
 import sqlite3
 
+from factory.base.headings import headings, prose, section
 from factory.briefs import brief_artifacts
 from factory.briefs import brief_inbox as inbox
 from factory.briefs import durable_brief as db
@@ -433,15 +434,15 @@ def ending_warnings(body, ending):
     body = brief_artifacts.strip_section(body)
     if ending == "open":
         warnings = []
-        if db.STOP_CLAIM.search(body):
+        if db.claims_stop(body):
             warnings.append("Remove the Stopping point heading from this open-ended brief")
-        if re.search(r"\b(?:finish|done)\s+when\b", body, re.I):
+        if re.search(r"\b(?:finish|done)\s+when\b", "\n".join(line for line, *_ in prose(body)), re.I):
             warnings.append("Replace 'finish when' or 'done when' with progress signals and invariants")
-        if not db.DIRECTION.search(body):
+        if not section(body, db.DIRECTION):
             warnings.append("Describe the direction and progress signals under ## Direction and progress")
         return warnings
-    if not re.search(r"^##\s+Stopping point\s*$", body, re.I | re.M):
-        return ["No explicit stopping point. Add ## Stopping point or declare queue.ending: open"]
+    if not section(body, db.STOPPING_POINT, (2,)):
+        return ["No explicit stopping point. Say it under ## Stopping point or declare queue.ending: open"]
     return []
 
 
@@ -570,7 +571,7 @@ def prepare(api, root, data, args, *, confirming=False):
         warnings.append("Files are present but excluded. Select --artifacts yes to include them")
     view.update(mode=mode, revision=doc["header"]["revision"], definitionSha256=doc["definitionSha256"],
                 placement=placement(data, entry), warnings=warnings, reason=args.reason, hasIntakeNote=note is not None,
-                headings=re.findall(r"^#{1,3}\s+(.+)$", brief_artifacts.strip_section(body), re.M)[:30],
+                headings=[h.words for h in headings(brief_artifacts.strip_section(body)) if h.level <= 3 and h.words][:30],
                 changes={k: {"from": before[k], "to": v} for k, v in view["settings"].items()
                          if before and before[k] != v})
     if updating and restart:

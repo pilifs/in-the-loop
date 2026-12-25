@@ -10,6 +10,9 @@ import io
 import itertools
 import json
 import os
+import re
+import subprocess
+import sys
 import tempfile
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
@@ -17,6 +20,8 @@ from pathlib import Path
 from unittest import mock
 
 from factory.briefs import session_costs as costs, single_run
+sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
+from cost_tier import cost  # noqa: E402
 
 CLAUDE = "11111111-2222-4333-8444-555555555555"
 CODEX = "66666666-7777-4888-8999-aaaaaaaaaaaa"
@@ -36,6 +41,14 @@ def codex(own, n=1):
 
 def says(*texts):
     return {"type": "assistant", "message": {"content": [{"type": "text", "text": text} for text in texts]}}
+
+
+def call(name):
+    return {"type": "assistant", "message": {"content": [{"type": "tool_use", "id": name, "name": "Agent", "input": {}}]}}
+
+
+def back(name):
+    return {"type": "user", "message": {"content": [{"type": "tool_result", "tool_use_id": name, "content": "ok"}]}}
 
 
 class WhatATurnCost(unittest.TestCase):
@@ -213,6 +226,7 @@ class TheEndOfATurn(unittest.TestCase):
         results, closing = costs.turn_end(path)
         self.assertEqual((single_run.last_result(path), single_run.closing_message(path), costs.results_of(path)),
                          (results[-1] if results else None, closing, results), "each reader on its own says the same")
+        self.assertEqual(costs.main(["closed", str(path)]), 0 if closing else 1)
         return results, closing
 
     def test_every_whole_event_counts(self):
@@ -224,16 +238,40 @@ class TheEndOfATurn(unittest.TestCase):
         last = result(2.0, n=2)
         self.assertEqual(self.end(done, tail=json.dumps(last).replace(", ", ",\r").encode())[0], [done, last], "in order, and only \\n ends one")
 
-    def test_only_what_the_agent_says_is_its_closing_message(self):
-        call = {"type": "assistant", "message": {"content": [{"type": "tool_use", "name": "Bash", "input": {}}]}}
-        odd = [{"type": "assistant", "message": message} for message in (None, "text", {"content": "text"}, {"content": [None, {"type": "text"}]})]
+    def test_only_the_turns_own_agent_closes_it(self):
+        """The loop decides by it whether a late client error costs the cycle, and the watcher reports the message."""
+        a, b, done, child = call("a"), call("b"), says("Done."), {**says("Child finished."), "parent_tool_use_id": "b"}
         error = says("API error: at capacity")
         clients = [says("(the client reports: at capacity)"), {**error, "isApiErrorMessage": True}, {**error, "error": "server_error"},
                    {**error, "message": {**error["message"], "model": "<synthetic>"}}]
-        for its in clients:
-            self.assertEqual(self.end(says("First."), says("Done.", " ", "Really."), call, its, *odd, result(1.0))[1], "Done.\nReally.")
-        self.assertEqual(self.end(*clients, error)[1], "API error: at capacity", "an agent may write of errors")
-        self.assertEqual(self.end(call, *clients, {"type": "user", "message": says("No.")["message"]}), ([], None))
+        both = {"type": "assistant", "message": {"content": [*says("I look.")["message"]["content"], *a["message"]["content"]]}}
+        for closing, *events in (
+                (None, b, child),
+                ("Done.", b, child, back("b"), done, child, {**back("c"), "parent_tool_use_id": "b"}),
+                (None, a, b, back("a"), done, {**child, "client": "codex"}),
+                ("Done.", a, b, back("a"), child, back("b"), done),
+                (None, both), (None, both, back("a")), ("Done.", both, back("a"), done),
+                (None, {**both, "message": {"content": both["message"]["content"][::-1]}}),
+                ("Done.\nReally.", a, back("a"), says("Done.", " ", "Really."), *clients),
+                (None, says("I start."), a, back("a"), *clients), (None, *clients), (None,),
+                ("API error: at capacity", error),  # an agent may write of errors
+                (None, done, says(" ")), (None, done, {**says("[Request interrupted by user]"), "type": "user"}),
+                (None, {"type": "assistant", "message": {"content": [*done["message"]["content"], {"type": "thinking", "thinking": "Or not?"}]}}),
+                *((None, done, {"type": "assistant", "message": odd}) for odd in (None, "text", {"content": "text"}, {"content": [None, {"type": "text"}]})),
+                ("Done.", {"type": "system", "subtype": "init", "client": "codex"}, a, done)):  # Codex's answers aren't in its stream
+            with self.subTest(events=events):
+                self.assertEqual(self.end(*events, result(1.0))[1], closing)
+
+    @cost("tool")
+    def test_the_loop_asks_the_same_reader(self):
+        script = (Path(costs.__file__).parents[2] / "llm-dlc/tools/feature-loop.sh").read_text()
+        asks = re.search(r"^turn_closed\(\) \{\n.*?^\}\n", script, re.M | re.S)[0]
+        folder = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        for name, events in (("open", [call("a"), {**says("Child finished."), "parent_tool_use_id": "a"}]), ("closed", [call("a"), back("a"), says("Done.")])):
+            (folder / name).write_text("".join(json.dumps(e) + "\n" for e in events))
+        both = subprocess.run(["bash", "-c", asks + 'turn_closed "$1" & turn_closed "$2"; echo $?; wait $!; echo $?', "loop", folder / "open", folder / "closed"],
+                              cwd=Path(costs.__file__).parents[2], capture_output=True, text=True)
+        self.assertEqual((both.stdout.split(), both.stderr), (["0", "1"], ""))
 
     def test_a_file_that_cannot_be_read_to_its_end_says_nothing(self):
         def halfway(*_, **__):

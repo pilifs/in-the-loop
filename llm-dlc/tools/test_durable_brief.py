@@ -185,6 +185,15 @@ class CompletenessContract(unittest.TestCase):
         doc = _sample_doc(flat_settings={"setup": run_record.SETUP_MODEL, "earlySetup": "yes"})
         self.assertEqual(durable_brief.queue_metadata(doc)["pinnedSettings"]["earlySetup"], "yes")
 
+    def test_the_watcher_reads_only_what_the_author_wrote_of_a_stopping_point(self):
+        authored = "# A brief\n\nWork.\n\n## Stopping point\n\nAll tests pass.\n"
+        router = {"enabled": True, "router": "briefs/artifacts/sample-brief/README.md", "text": "", "pins": {"README.md": "0" * 64}}
+        doc = _sample_doc(body=authored, artifacts=router)
+        with tempfile.TemporaryDirectory() as tmp:
+            for form, text in (("raw", authored), ("accepted", durable_brief.render(doc)), ("retained", durable_brief.render_definition_only(doc))):
+                Path(tmp, form).write_text(text)
+                self.assertEqual(single_run.stopping_point(Path(tmp), form), {"from": form, "text": "All tests pass."})
+
     def test_earlier_brief_keeps_digest_and_custody_without_an_early_setup_setting(self):
         doc = _sample_doc(flat_settings={"setup": run_record.SETUP_MODEL})
         definition = doc["definition"]

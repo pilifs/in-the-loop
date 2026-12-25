@@ -131,6 +131,7 @@ from factory.clients import agent_client
 from factory.briefs import conductor
 import doctor
 from factory.base import decided, person
+from factory.base.headings import section
 from factory.landing import landing
 from factory.briefs import queue_keeping
 from factory.briefs import scratch_copy, scratch_newer
@@ -734,8 +735,10 @@ def session_context(folder: Path, client: str, session: str) -> dict:
     of the session's log are read: no text of it is kept, returned or printed.
       claude: Claude Code's transcript of the session in FOLDER. A call reads input_tokens, cache_read_input_tokens
               and cache_creation_input_tokens (as metrics.py counts a call's context) and adds its output_tokens.
+              A child's calls and compactions (isSidechain) are its own.
       codex:  the log of the thread bound to the session in FOLDER: the last `token_usage_record`'s total_tokens,
-              the figure a `compacted` line gives for the context it replaced.
+              the figure a `compacted` line gives for the context it replaced. If that is no count, its input, which
+              holds what came from the cache, and its output. A record without either says nothing.
       agy:    the log of the conversation bound to the session in FOLDER: the last `PLANNER_RESPONSE`'s input, cache
               and output tokens, or a `CHECKPOINT` after it."""
     unknown = {"contextTokens": None}
@@ -764,23 +767,27 @@ def session_context(folder: Path, client: str, session: str) -> dict:
                 continue
             if client == "codex":
                 compacted = e.get("type") == "compacted"
-                holder, keys = (e.get("payload") if e.get("type") == "token_usage_record" else None), ("input_tokens", "output_tokens")
+                holder = e.get("payload") if e.get("type") == "token_usage_record" else None
             elif client == "agy":
                 compacted = e.get("type") == "CHECKPOINT"
                 holder = {"usage": e} if e.get("type") == "PLANNER_RESPONSE" else None
                 keys = ("input_tokens", "cache_read_tokens", "cache_write_tokens", "output_tokens")
             else:
+                if e.get("isSidechain"):
+                    continue
                 compacted = (e.get("type"), e.get("subtype")) == ("system", "compact_boundary")
-                holder = e.get("message") if e.get("type") == "assistant" and not e.get("isSidechain") else None
+                holder = e.get("message") if e.get("type") == "assistant" else None
                 keys = ("input_tokens", "cache_read_input_tokens", "cache_creation_input_tokens", "output_tokens")
             if compacted:
                 return {**unknown, "compactedSince": True, "basis": "compacted after its last model call"}
             usage = holder.get("usage") if isinstance(holder, dict) else None
             if not isinstance(usage, dict):
                 continue
-            if client == "codex" and usage.get("total_tokens"):
-                keys = ("total_tokens",)  # Codex's own sum, the figure a `compacted` line gives
-            size = sum(n for n in map(usage.get, keys) if isinstance(n, int) and not isinstance(n, bool))
+            if client == "codex":  # its own sum, the figure a `compacted` line gives, or else its two parts if both are counts
+                sizes = [usage.get("total_tokens")], [usage.get("input_tokens"), usage.get("output_tokens")]
+                size = next((sum(counts) for counts in sizes if all(type(n) is int and n >= 0 for n in counts) and sum(counts)), 0)
+            else:
+                size = sum(n for n in map(usage.get, keys) if isinstance(n, int) and not isinstance(n, bool))
             if size:  # the client's own note, with every count at zero, says nothing of the context
                 return {"contextTokens": size, "basis": "the usage of its last model call"}
     except (OSError, ValueError, TypeError, AttributeError) as e:
@@ -1115,12 +1122,11 @@ def last_result(path: str | None) -> dict | None:
 
 
 def closing_message(path: str | None) -> str | None:
-    """The agent's last message of its own in a turn's stream: what a cycle reports when the result event holds the
+    """The agent's closing message in a turn's stream: what a cycle reports when the result event holds the
     client's error and not the agent's words (a client error after a finished turn)."""
     return session_costs.turn_end(path)[1]
 
 
-STOPPING_POINT = re.compile(r"^(#{2,4})[ \t]+Stopping point[ \t]*$", re.I | re.M)
 STOPPING_LIMIT = 2000
 
 
@@ -1133,6 +1139,7 @@ def stopping_point(folder: Path, brief: str | None, *, ending="bounded") -> dict
     not "the work is done", and a list of what is not built is never empty."""
     if not brief:
         return None
+    from factory.briefs import durable_brief
     path = Path(brief).expanduser()
     path = path if path.is_absolute() else folder / path
     pages = (folder / "llm-dlc" / "loops" / f"{path.stem}-results.md", path)
@@ -1141,19 +1148,9 @@ def stopping_point(folder: Path, brief: str | None, *, ending="bounded") -> dict
             text = page.read_text()
         except (OSError, UnicodeError):
             continue
-        if ending == "open":
-            from factory.briefs import durable_brief
-            # A retained writer input can include annotations after the definition.
+        if page == path:  # the queue adds a router of attached files, the definition and what was delivered after the author's text
             text = text.partition(durable_brief.DEF_START)[0].partition(brief_artifacts.START)[0]
-            m = durable_brief.DIRECTION.search(text)
-        else:
-            m = STOPPING_POINT.search(text)
-        if not m:
-            continue
-        rest = text[m.end():]
-        end = re.search(rf"^#{{1,{len(m.group(1))}}}[ \t]", rest, re.M)
-        said = rest[:end.start() if end else len(rest)].strip()
-        if said:
+        if said := section(text, durable_brief.DIRECTION if ending == "open" else durable_brief.STOPPING_POINT):
             try:
                 shown = str(page.resolve().relative_to(folder.resolve()))
             except ValueError:
@@ -1256,14 +1253,15 @@ def open_flags(folder: Path, entry: str) -> list[str]:
     from factory.briefs import durable_brief
     page = folder / "llm-dlc" / "loops" / f"{Path(entry).name}-results.md"
     try:
-        return ["agent-declared-stop"] if durable_brief.STOP_CLAIM.search(page.read_text()) else []
+        return ["agent-declared-stop"] if durable_brief.claims_stop(page.read_text()) else []
     except (OSError, UnicodeError):
         return []
 
 
-def assessment(run: Run, event: dict) -> dict:
-    """What the watcher needs beside a `run` question: what the cycle did, by its own report and by the repository."""
-    data = run.read()
+def assessment(run: Run, event: dict, data: dict | None = None) -> dict:
+    """What the watcher needs beside a `run` question: what the cycle did, by its own report and by the repository. DATA is the
+    run's record that was read with the question. A restart since then doesn't move the cycle's cost to the next start."""
+    data = data or run.read()
     folder = Path(data["folder"])
     results, closing = session_costs.turn_end(event.get("turn"))  # one look, over before anything is booked
     result = results[-1] if results else {}
@@ -1275,7 +1273,8 @@ def assessment(run: Run, event: dict) -> dict:
         cost = cycle_cost(run, folder, event, results, data.get("client"), fresh)
         if cost is not None:
             costs[key] = round(cost, 4)
-            run.update(cycleCosts=costs)
+            with run.edit() as watch:  # this entry alone: the next start may have saved its own since DATA was read
+                watch["cycleCosts"] = {**(watch.get("cycleCosts") or {}), key: costs[key]}
     committed = run_common.commits(folder, event.get("before"))
     left = uncommitted(folder)
     client_error = (event.get("clientError") or "").strip() or None
@@ -1305,7 +1304,7 @@ def assessment(run: Run, event: dict) -> dict:
     if client_error:
         hint += (" The client reported an error after this cycle's closing message. The cycle's commit stands and the report "
                  "is the agent's own, so judge it as any cycle;" if closing else
-                 " The client reported an error, and the agent left no message of its own. The cycle's commit stands, so judge it by that;")
+                 " The client reported an error, and the agent left no closing message of its own. The cycle's commit stands, so judge it by that;")
         hint += " a `continue` resumes the same session, and a client that is still failing stops the loop there, with nothing lost."
     if not opened:
         if stops:
@@ -1391,8 +1390,7 @@ def state(run: Run, *, jobs: bool = True) -> dict:
             **({"needs": needs} if (needs := needs_now(data)) else {}),
             "elapsed": run_common.span(run_common.now() - first) if first else None, "legs": len(data.get("legs") or []),
             "cycle": under_way,
-            "question": {"number": question_number(data, asked), **{k: asked.get(k) for k in ("n", "type", "cycle")}}
-            if asked and asked.get("needsVerdict") else None,
+            "question": open_question(data, asked),
             **({"stop": stop} if (stop := stopping(run, data)) else {}),
             **({"scratch": {**{k: v for k, v in kept.items() if k not in ("n", "type", "newerFolders")}, "newer": scratch_copy.newer(run.dir, folder)}}
                if (kept := latest(events, "scratch-copy")) else {}),
@@ -1507,6 +1505,13 @@ def question_number(data: dict, event: dict) -> str:
     return f"{len(data.get('legs') or [])}.{event['n']}"
 
 
+def open_question(data: dict, event: dict | None) -> dict | None:
+    """The question that EVENT asks, as the run's state and the list of runs name it."""
+    if event and event.get("needsVerdict"):
+        return {"number": question_number(data, event), **{k: event.get(k) for k in ("n", "type", "cycle")}}
+    return None
+
+
 def answer_command(run: Run, data: dict, event: dict, verdict: str = "") -> str:
     return (f"python3 llm-dlc/tools/single_run.py answer {run.name} {verdict or '|'.join(conductor.answers(event))} "
             f"--question {question_number(data, event)} --reason TEXT")
@@ -1558,7 +1563,7 @@ def next_thing(run: Run, interval: float) -> dict | None:
         out = {"kind": "question", "event": {**event, "secondsLeft": int(event["deadline"] - time.time())},
                "answer": answer_command(run, data, event) + " [--confidence medium]"}
         if event.get("type") == "run":
-            out["cycle"] = assessment(run, event)  # takes seconds
+            out["cycle"] = assessment(run, event, data)  # takes seconds
             with conductor.command_lock(run.dir):
                 if conductor.pending(run.dir) != event:  # closed meanwhile: its number may be the next start's question by now
                     return None
@@ -1961,17 +1966,15 @@ def cmd_unhang(run: Run, min_age_minutes: float, dry_run: bool) -> int:
     there = lambda cwd: Path(cwd) if cwd and (Path(cwd) / "jobs" / "pipeline.py").is_file() else folder
     found += held_batch_waits(procs, mine, min_age_minutes * 60, lambda batch, rev, cwd: batch_held(there(cwd), batch, rev))
     ended = []
-    if not dry_run:
-        for f in found:
-            try:
-                os.kill(f["pid"], signal.SIGTERM)
-                ended.append(f["pid"])
-            except ProcessLookupError:
-                pass
-        if found:
-            with open(run.dir / "unhang.jsonl", "a") as out:
-                for f in found:
-                    out.write(json.dumps({"time": run_common.now(), **f, "ended": f["pid"] in ended}) + "\n")
+    if found and not dry_run:
+        with session_costs.locked(run.dir / "unhang.jsonl") as record:
+            for f in found:
+                note = lambda **more: session_costs.write_row(record, {"time": run_common.now(), **f, **more})
+                note(ending=True)  # written first, so that an interruption leaves a trace of what was ended
+                with contextlib.suppress(ProcessLookupError):
+                    os.kill(f["pid"], signal.SIGTERM)
+                    ended.append(f["pid"])
+                note(ended=f["pid"] in ended)
     print(json.dumps({"run": run.name, "hung": found, "ended": ended,
                       "next": ("nothing hung" if not found else "named only (--dry-run)" if dry_run else
                                "ended; name each in the next report to the user (a wait on a held batch: with what its jobs wait for)")}, indent=1))
@@ -2321,8 +2324,19 @@ def cmd_notes(run: Run, targets: list[str]) -> int:
     return 0
 
 
+def urgent(run: Run) -> dict:
+    """What can't wait of a run at work: its open question, a stop that is overdue, a copy of its scratch that failed."""
+    try:
+        data, asked = open_event(run)
+        stop, copied = stopping(run, data) or {}, latest(conductor.read_events(run.dir), "scratch-copy") or {}
+    except Exception:  # whatever is wrong with this run's files hides no other run
+        return {"unread": True}
+    said = {"question": open_question(data, asked), "stop": stop if stop.get("late") else None, "scratch": {"failed": True} if copied.get("failed") else None}
+    return {k: v for k, v in said.items() if v}
+
+
 def known_runs(root: Path) -> list[dict]:
-    """The runs this checkout knows, those that wait for a person first."""
+    """The runs this checkout knows, those that wait for a person first. A run at work says too what can't wait."""
     rows = []
     for path in sorted((root / "llm-dlc" / "loop-summaries").glob("single-*/watch.json")):
         try:
@@ -2331,10 +2345,10 @@ def known_runs(root: Path) -> list[dict]:
             continue
         data = run.read()
         loop = data.get("loop") or {}
-        needs = needs_now(data)
+        needs, running = needs_now(data), run.running(data)
         rows.append({**({"needs": needs["say"]} if needs else {}),
-                     "name": run.name, "running": run.running(), "started": loop.get("started"), "ended": loop.get("ended"),
-                     "workspace": data.get("workspace"), "session": data.get("session")})
+                     "name": run.name, "running": running, "started": loop.get("started"), "ended": loop.get("ended"),
+                     "workspace": data.get("workspace"), "session": data.get("session"), **(urgent(run) if running else {})})
     return sorted(rows, key=lambda row: "needs" not in row)
 
 

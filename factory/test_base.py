@@ -13,6 +13,7 @@ from unittest import mock
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from factory import areas, run  # noqa: E402
 from factory.base import decided, git_pinned, own_code, person, places, refs  # noqa: E402
+from factory.base.headings import headings, section  # noqa: E402
 from factory.base.problem import Problem, shown  # noqa: E402
 sys.path.append(str(Path(__file__).resolve().parents[1] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
@@ -189,6 +190,26 @@ class Refs(unittest.TestCase):
                       lambda: refs.path_scope(iter(["a", "../x"])), lambda: refs.path_scope([1])):
             self.assertRaises(Problem, wrong)
             self.assertRaises(ValueError, wrong)
+
+
+class Headings(unittest.TestCase):
+    def test_what_a_code_block_shows_is_an_example_and_no_heading(self):
+        goal, example = "## Stopping point\n\nBoth replays pass.\n", "## Stopping point\n\nAn example.\n"
+        for before in (f"```md\n{example}```\n", f"~~~\n{example}```\n~~~\n", f"````md\n```\n{example}```\n````\n", f"```text\n```md\n{example}```\n", f"1. So:\n\n   ```md\n{example}   ```\n"):
+            with self.subTest(before):
+                self.assertEqual((section(before, "Stopping point"), headings(before)), (None, []))
+                self.assertEqual(section(f"{before}{goal}\n## After\n\nMore.\n", "stopping POINT"), "Both replays pass.")
+        self.assertEqual(section("```code``` is a word.\n" + goal, "Stopping point"), "Both replays pass.")
+        for no in (f"```md\n{goal}", f"````\n```\n{goal}", "##\n\nStopping point\n\nDone.\n", "##Stopping point\nDone.\n", "## Stopping point\u2028Done.\n",
+                   "## Stopping point\n\n## After\n\nMore.\n", "## Stopping point\n\n##\n\nMore.\n", "# Stopping point\n\nDone.\n", "## Stopping points\n\nDone.\n"):
+            with self.subTest(no):
+                self.assertIsNone(section(no, "Stopping point"))
+
+    def test_a_section_holds_its_examples_and_its_deeper_parts(self):
+        said = "Run this:\n\n```sh\n## not a heading\n```\n\n#### Not part of it\n\nA seventh.\n\n    ## code, set in by four"
+        page = f"# A page\r\n\r\n### Stopping point\n\n{said}\n\n   ### After\n\nMore.\n"
+        self.assertEqual([(h.level, h.words) for h in headings(page)], [(1, "A page"), (3, "Stopping point"), (4, "Not part of it"), (3, "After")])
+        self.assertEqual((section(page, "Stopping point"), section(page, "Stopping point", (2,)), section(page, "After")), (said, None, "More."))
 
 
 class PinnedPaths(unittest.TestCase):

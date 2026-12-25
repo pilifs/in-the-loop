@@ -45,6 +45,8 @@ when the turn ends. `spent` adds the measured turns up, and says how many were n
     python3 llm-dlc/tools/session_costs.py log LOOP_LOG [--client claude|codex] [--json]
                                                                           the `turn done` lines of a loop.log, each
                                                                           with the meaning its figure has
+    python3 llm-dlc/tools/session_costs.py closed STREAM                  exit 0 if the agent had closed the turn that a
+                                                                          file of events holds, 1 if not
 
 A `turn done` line written before 2026-12-04 carries one figure and no word of what it means. `log` says which
 meaning each line has, from the client (given, or read from the run's watch.json beside the log), and gives the turns'
@@ -319,39 +321,58 @@ def missing(root: str | Path, session: str | None, client: str | None = None, *,
 
 
 def turn_end(path: str | Path | None) -> tuple[list[dict], str | None]:
-    """What a finished turn's stream says of its end, read once: every result event in order (there can be more than one), and
-    the agent's last message of its own. Neither if the file can't be read to its end."""
-    results, closing = [], None
+    """What a finished turn's stream says of its end, read once: every result event in order (there can be more than one), and the
+    agent's closing message. There is one only if the turn had closed: the agent spoke last, and no call of its own was still out.
+    The loop asks for it when a client reports an error (feature-loop.sh, turn_closed), and the watcher reports the same words.
+    Neither if the file can't be read to its end."""
+    results, closing, out, answered = [], None, set(), True
     try:
-        # As the loop reads it (feature-loop.sh, turn_failure): only a line break ends an event, since a text may hold U+2028,
-        # and a file that was cut off in the middle of a character costs its last event alone.
+        # Only a line break ends an event, since a text may hold U+2028. A file that was cut off in the middle of a character
+        # costs its last event alone.
         with open(path or "", encoding="utf-8", errors="replace", newline="\n") as stream:
             for line in stream:
-                if '"result"' not in line and '"assistant"' not in line:
-                    continue
                 try:
                     event = json.loads(line)
                 except ValueError:
                     continue
-                kind = event.get("type") if isinstance(event, dict) else None
-                if kind == "result":
+                if not isinstance(event, dict):
+                    continue
+                if event.get("type") == "result":
                     results.append(event)
-                elif kind == "assistant":
-                    closing = own_words(event) or closing
+                if event.get("parent_tool_use_id"):
+                    continue  # a child's messages belong to the call that started it
+                if event.get("client") == "codex":
+                    answered = False  # agent_client.translate passes on no answer to a call: the agent's next message stands for it
+                if (blocks := own_blocks(event)) is not None:
+                    said = []
+                    for block in blocks:
+                        if block.get("type") == "tool_use":
+                            out.add(str(block.get("id")))
+                        elif block.get("type") == "tool_result":
+                            out.discard(str(block.get("tool_use_id")))
+                        if (event["type"], block.get("type")) == ("assistant", "text") and isinstance(block.get("text"), str):
+                            said.append(block["text"])
+                        else:
+                            said.clear()
+                    closing = "\n".join(text for text in said if text.strip()).strip() or None
     except OSError:
         return [], None
-    return results, closing
+    return results, None if out and answered else closing
 
 
-def own_words(event: dict) -> str | None:
-    """What the agent says in a message of its stream. A client also writes there about an error of its own. Claude Code marks
-    that message, as agent_client.turn_sign_in reads it too, and our wrapper of the other clients marks the text."""
+def own_blocks(event: dict) -> list[dict] | None:
+    """The blocks of a message between an agent and its tools. None for any other event, and for a message that the client wrote there
+    about an error of its own. Claude Code marks that one, as agent_client.turn_sign_in reads it too, and our wrapper of the other
+    clients marks the text."""
     message = event.get("message")
-    if not isinstance(message, dict) or message.get("model") == "<synthetic>" or event.get("isApiErrorMessage") or event.get("error"):
+    if event.get("type") not in ("assistant", "user"):
         return None
-    content = message.get("content")
-    texts = [b.get("text") for b in content if isinstance(b, dict) and b.get("type") == "text"] if isinstance(content, list) else []
-    return "\n".join(t for t in texts if isinstance(t, str) and t.strip() and not t.startswith("(the client reports:")).strip() or None
+    if event.get("isApiErrorMessage") or event.get("error") or isinstance(message, dict) and message.get("model") == "<synthetic>":
+        return None
+    content = message.get("content") if isinstance(message, dict) else None
+    blocks = [b for b in content if isinstance(b, dict)] if isinstance(content, list) else []
+    agents = [b for b in blocks if not str(b.get("text")).startswith("(the client reports:")]
+    return agents if agents or not blocks else None
 
 
 def results_of(path: str | Path | None) -> list[dict]:
@@ -689,7 +710,10 @@ def main(argv=None) -> int:
     log.add_argument("--client", choices=sorted(OLD_MEANS))
     log.add_argument("--new-session", action="store_true", help="the log's first turn began its session")
     log.add_argument("--json", action="store_true")
+    sub.add_parser("closed", help="exit 0 if the agent had closed the turn of an event stream, 1 if not").add_argument("file")
     args = parser.parse_args(argv)
+    if args.command == "closed":
+        return 0 if turn_end(args.file)[1] else 1
     if args.command == "run":
         rows = rows_of(journal_path(args.directory))
         total = total_of(rows)

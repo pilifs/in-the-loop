@@ -180,8 +180,8 @@ def pending(directory: Path) -> dict | None:
             return None if (directory / "ended.seen").exists() else e
     withdrawn = {e.get("event") for e in events if e.get("type") == "withdrawn"}
     for e in events:
-        if (e.get("needsVerdict") and e["n"] not in withdrawn and read_verdict(directory, e["n"]) is None
-                and e.get("deadline", 0) > time.time()):
+        if (e.get("needsVerdict") and e["n"] not in withdrawn and e.get("deadline", 0) > time.time()
+                and read_verdict(directory, e["n"]) is None and e.get("deadline", 0) > time.time()):  # it can close during the look
             return e
     return None
 

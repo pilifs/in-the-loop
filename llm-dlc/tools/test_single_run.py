@@ -142,6 +142,11 @@ class LoopEnvironment(unittest.TestCase):
                 self.assertNotIn(phrase, cycle["hint"])
         brief.write_text("## Stopping point\nDone.\n")
         self.assertIsNone(single_run.stopping_point(root, str(brief), ending="open"))
+        results.write_text("Write it so:\n\n```md\n## Stopping point\nReached\n```\n")
+        self.assertEqual(single_run.open_flags(root, "north"), [], "an example declares nothing")
+        (root / "north.md").write_text("## Stopping point\nDone.\n")
+        self.assertEqual(single_run.stopping_point(root, "north.md"), {"from": "north.md", "text": "Done."}, "and is no later word than the brief's")
+        results.write_text("It cuts at `<!-- durable-brief:definition:start -->`.\n\n## Stopping point\nReached")
         run.update(brief="north.md", queue={})
         bounded = single_run.assessment(run, {"cycle": 1})
         self.assertEqual(bounded["stoppingPoint"], {"from": "llm-dlc/loops/north-results.md", "text": "Reached"})
@@ -180,7 +185,10 @@ class LoopEnvironment(unittest.TestCase):
             cycle = single_run.assessment(run, {"cycle": 1, "turn": str(turn), "clientError": "at capacity"})
             self.assertEqual((cycle["cost"], cycle["report"], len(looks)), (cost, report, 1))
             self.assertEqual((run.dir / "turns.jsonl").exists() or (root / "state").exists(), not fails)
-            self.assertIn("the report is the agent's own" if report else "the agent left no message of its own", cycle["hint"])
+            self.assertIn("the report is the agent's own" if report else "the agent left no closing message of its own", cycle["hint"])
+        asked = run.update(cycleCosts={})
+        run.update(legs=[{}, {}], cycleCosts={"2.1": 3.0})  # started again since the question was read, and that start's cycle is booked
+        self.assertEqual((single_run.assessment(run, {"cycle": 1, "turn": str(turn)}, asked)["cost"], run.read()["cycleCosts"]), (1.5, {"1.1": 1.5, "2.1": 3.0}))
 
     def test_open_messages_keep_ownership_and_ask_for_the_next_direction(self):
         queue = dict(phase="domain", kind="product", settings={"proofMode": "single-parent"})
@@ -646,7 +654,8 @@ class ControllerEnd(unittest.TestCase):
                 ask = lambda: conductor.append_event(run.dir, type="run", needsVerdict=True, deadline=time.time() + 60)
                 ask()
 
-                def slow(run, event):
+                def slow(run, event, data):
+                    self.assertEqual(data["legs"], [{}], "the record that was read with the question")
                     if meanwhile == "another answer":
                         conductor.verdict_path(run.dir, 1).write_text('{"verdict": "continue"}')
                     elif meanwhile == "the next start asks":
@@ -1691,6 +1700,19 @@ class TheContextOfASession(unittest.TestCase):
         self.add(a_call(input_tokens=30, cache_creation_input_tokens=40_000, output_tokens=500))
         self.assertEqual(self.context()["contextTokens"], 40_530, "and once it has worked again, that call's")
 
+    def near(self, client):
+        """What a domain start and a review do with the session at 450,000 tokens."""
+        from factory.briefs import brief_queue
+        s = dict(client=client, handover="compact", handoverCompactAt="450k", reviewClient=client, reviewHandover="compact", reviewCompactAt="450k")
+        return [h["did"] for h in (brief_queue.handover(self.folder, s, PARENT), brief_queue.review_handover(self.folder, s, self.folder, PARENT))]
+
+    def test_a_childs_compaction_hides_no_large_session(self):
+        boundary = {"type": "system", "subtype": "compact_boundary"}
+        self.add(a_call(input_tokens=500, cache_read_input_tokens=589_000, output_tokens=500), {**boundary, "isSidechain": True})
+        self.assertEqual((self.context()["contextTokens"], self.near("claude")), (590_000, ["compact-first"] * 2))
+        self.add(boundary, {**boundary, "isSidechain": True})
+        self.assertEqual((self.context()["contextTokens"], self.near("claude")), (None, ["nothing"] * 2), "its own compaction ends the look")
+
     def test_a_long_log_is_read_from_its_end_a_block_at_a_time(self):
         lines = [json.dumps({"n": n, "words": "x" * (n * 7 % 50)}) for n in range(200)]
         self.log.write_text("\n".join(lines) + "\n\n")
@@ -1710,6 +1732,13 @@ class TheContextOfASession(unittest.TestCase):
         self.add({"type": "token_usage_record", "payload": {"response_id": "r1", "usage": {"input_tokens": 100_000, "output_tokens": 2_000, "total_tokens": 102_000}}},
                  {"type": "token_usage_record", "payload": {"response_id": "r2", "usage": {"input_tokens": 470_000, "output_tokens": 3_000}}}, path=rollout)
         self.assertEqual(self.context("codex"), {"contextTokens": 473_000, "basis": "the usage of its last model call"})
+        for size, total, read, written in ((584_000, "584000", 583_000, 1_000), (584_000, -5, 583_000, 1_000), (584_000, True, 583_000, 1_000),
+                                           (584_000, 584_000, 1, 1), (473_000, "584000", -1, 1_000), (473_000, None, None, 1_000)):
+            with self.subTest(total=total, read=read):  # a record with nothing usable leaves the one before it
+                kept = rollout.read_text()
+                self.add({"type": "token_usage_record", "payload": {"usage": {"total_tokens": total, "input_tokens": read, "output_tokens": written}}}, path=rollout)
+                self.assertEqual((self.context("codex")["contextTokens"], self.near("codex")), (size, ["compact-first"] * 2))
+                rollout.write_text(kept)
         self.add({"type": "compacted", "payload": {"latest_token_usage_record": {"usage": {"total_tokens": 473_000}}}}, path=rollout)
         self.assertEqual(self.context("codex")["compactedSince"], True)
 
@@ -1871,6 +1900,19 @@ class HungWaits(unittest.TestCase):
         self.assertEqual([f["pid"] for f in found], [10, 11, 16],
                          "12 waits on a build that runs, 14 is younger than the limit, 1 and 15 are no waits")
         self.assertEqual((found[1]["patterns"], found[2]["patterns"]), (["case_job.sh O.. dryrun"], ["review show"]))
+
+    def test_unhang_writes_down_what_it_ends_before_it_does(self):
+        run = single_run.Run(Path(self.enterContext(tempfile.TemporaryDirectory())), "made-up")
+        run.update(session="s")
+        self.enterContext(mock.patch.object(single_run, "processes", return_value={}))
+        self.enterContext(mock.patch.object(single_run, "hung_waits", return_value=[{"pid": pid, "cmd": "made up"} for pid in (7, 8, 9)]))
+        rows = lambda: [(r["pid"], r.get("ending"), r.get("ended")) for r in map(json.loads, (run.dir / "unhang.jsonl").read_text().splitlines())]
+        with mock.patch.object(single_run.os, "kill", side_effect=[None, ProcessLookupError, KeyboardInterrupt]), contextlib.suppress(KeyboardInterrupt):
+            single_run.cmd_unhang(run, 0, dry_run=False)
+        self.assertEqual(rows(), [(7, True, None), (7, None, True), (8, True, None), (8, None, False), (9, True, None)], "9 is known, though nobody could say how it went")
+        with mock.patch.object(single_run.os, "kill") as kill, contextlib.redirect_stdout(io.StringIO()):
+            single_run.cmd_unhang(run, 0, dry_run=True)
+        self.assertEqual((kill.call_count, len(rows())), (0, 5))
 
     @cost("tool")
     def test_unhang_ends_only_the_hung_wait_of_the_run(self):

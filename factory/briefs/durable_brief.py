@@ -17,6 +17,7 @@ from pathlib import Path
 
 from factory.base import brief_record
 from factory.base.brief_record import DELIVERY_SCHEMA, DEL_START, DEL_END
+from factory.base.headings import headings
 from factory.clients import agent_client
 from factory.briefs import brief_artifacts
 from factory.briefs import queue_settings
@@ -242,8 +243,13 @@ def is_durable_text(text: str) -> bool:
     return False
 
 
-DIRECTION = re.compile(r"^(#{2,4})[ \t]+Direction and progress[ \t]*$", re.I | re.M)
-STOP_CLAIM = re.compile(r"^#{1,6}[ \t]+Stopping point\b", re.I | re.M)
+# The sections that say when a brief is done, or where an open one leads.
+STOPPING_POINT, DIRECTION = "Stopping point", "Direction and progress"
+
+
+def claims_stop(text: str) -> bool:
+    """Whether a heading of the text names a stopping point. An open brief has none, and neither may its agent declare one."""
+    return any(re.match(rf"{STOPPING_POINT}\b", heading.words, re.I) for heading in headings(text))
 
 
 def strip_for_body(text: str) -> str:
