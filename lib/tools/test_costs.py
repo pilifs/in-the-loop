@@ -1485,6 +1485,14 @@ def selected_runs(tier, doc, root, only, tests, test_threads, changed, reasons=F
                     )
                 else:
                     doc["python"].append({"file": rel, "name": "", "tier": "unit"})
+    if files:
+        registered = {(r["file"], r["name"]) for r in doc["python"]}
+        for rel in files:  # a new test beside slow ones is a reason to start the file, and so is an error in it
+            try:
+                names = quick_tests.texts((root / rel).read_text())
+            except (SyntaxError, ValueError):
+                names = [""]
+            doc["python"] += [{"file": rel, "name": name, "tier": "unit"} for name in names if (rel, name) not in registered]
     runs = tier_runs(tier, doc, root, only, tests, test_threads)
     if files:
         return [r for r in runs if r[0] in files]

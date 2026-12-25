@@ -221,6 +221,12 @@ class QuickTests(unittest.TestCase):
             started = {label: env.get("ITL_TESTS_LEFT_OUT", "") for label, _, env, _ in results.call_args.args[0]} if results.called else None
             self.assertEqual(started, ran)
             self.assertIn(says, out.getvalue())
+        for source in ("class T:\n    def test_1(self): pass\n    def test_new(self): pass\n", "class T(:\n"):  # not registered, or not even Python
+            (self.root / "t/test_b.py").write_text(source)
+            results.reset_mock()
+            with self.subTest(source), contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(test_costs.main(["run", "t/test_b.py", "--path", str(inventory)]), 0)
+                self.assertEqual([(label, env["ITL_TESTS_LEFT_OUT"]) for label, _, env, _ in results.call_args.args[0]], [("t/test_b.py", "T.test_1")])
         replays.assert_not_called()
         whole["Started"].assert_not_called(), whole["attempted"].assert_not_called()
         (self.root / "t/test_link.py").symlink_to("helper.py")
