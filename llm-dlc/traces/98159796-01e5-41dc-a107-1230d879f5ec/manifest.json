@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2026-12-25T22:14:48.056Z",
-  "duration_seconds": 351305,
+  "ended": "2026-12-25T22:16:22.031Z",
+  "duration_seconds": 351399,
   "stats": {
     "turns": 120,
-    "api_calls": 3220,
-    "tool_calls": 5092,
+    "api_calls": 3223,
+    "tool_calls": 5096,
     "tool_errors": 70,
     "compactions": 44,
     "peak_context_tokens": 566885,
     "usage": {
-      "input_tokens": 6650,
-      "output_tokens": 7378101,
-      "cache_read_input_tokens": 1094125892,
-      "cache_creation_input_tokens": 22557475
+      "input_tokens": 6656,
+      "output_tokens": 7384700,
+      "cache_read_input_tokens": 1095576397,
+      "cache_creation_input_tokens": 22577265
     }
   },
   "tools": {
-    "Bash": 4936,
+    "Bash": 4940,
     "Write": 39,
     "Read": 31,
     "ToolSearch": 23,
@@ -700,24 +700,24 @@
     {
       "index": 44,
       "started": "2026-12-25T20:04:42.948Z",
-      "ended": "2026-12-25T22:14:48.056Z",
+      "ended": "2026-12-25T22:16:22.031Z",
       "turns": 2,
-      "api_calls": 78,
+      "api_calls": 81,
       "usage": {
-        "input_tokens": 160,
-        "output_tokens": 152855,
-        "cache_read_input_tokens": 22792732,
-        "cache_creation_input_tokens": 627746
+        "input_tokens": 166,
+        "output_tokens": 159454,
+        "cache_read_input_tokens": 24243237,
+        "cache_creation_input_tokens": 647536
       },
-      "peak_context_tokens": 476075
+      "peak_context_tokens": 495865
     }
   ],
   "log": {
-    "sha256": "d29b90dc5e60c20b1b2e4888c7d475d9d942e6065ddd7250b0ed62c4d113822e",
-    "bytes": 47199078,
-    "lines": 39307,
+    "sha256": "fe0181bd42f044b1529774a7648747247c608694c47cf72fc1aabebf40668075",
+    "bytes": 47250855,
+    "lines": 39340,
     "gzip_bytes": null,
-    "cutId": "32a4d8193d81dc2e71a37989d7f10a050bb3dfc49ba236b38521d7bbcbea814f",
+    "cutId": "84ef58a8e0d00a146700957cd63471fa690a4cd8209150328cf03d69f9e85ed2",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -2900,6 +2900,14 @@
       "summary": "Name what can't wait in the list of runs",
       "body": "`run show` without a name and `factory now` gave only the name, the start and the workspace of a run at work. An open question, an overdue stop or a failed copy of the scratch showed only when somebody asked for that run by name. Whoever looks after several runs could miss a question until its time was over.\n\nThe list now has a line for each of the three below the run, in the words that the run's own page uses. A run without any looks as before, and runs that have ended aren't read for it, since hundreds are on record. A failed copy gives no reason in the list.\n\nEach of 8 deliberate faults fails a quick test. Tests that take over 0.2 seconds haven't run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "d29b90dc5e60c20b1b2e4888c7d475d9d942e6065ddd7250b0ed62c4d113822e"
+    },
+    {
+      "change_id": "qkkpovvwmwnqllrlnskwlywzrysyvlzs",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Write a hung wait down before it is ended",
+      "body": "`single_run.py unhang` ended the hung waits of a run and wrote its record afterwards. If it was interrupted in between, nothing said what had been ended. Each wait now gets a line before its signal and one with the outcome after it. The file is locked meanwhile, so two callers don't mix their lines. That is one half of what VF-121 still lists for this command. Two callers can still pick the same wait, and the second then records that it had gone.\n\nEach of 4 deliberate faults fails a quick test, which uses stand-ins for the processes and the signals. Tests that take over 0.2 seconds haven't run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "fe0181bd42f044b1529774a7648747247c608694c47cf72fc1aabebf40668075"
     }
   ],
   "logs": {
@@ -4538,6 +4546,15 @@
       "lines": 39307,
       "gzip_bytes": null,
       "cutId": "32a4d8193d81dc2e71a37989d7f10a050bb3dfc49ba236b38521d7bbcbea814f",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "fe0181bd42f044b1529774a7648747247c608694c47cf72fc1aabebf40668075": {
+      "url": null,
+      "bytes": 47250855,
+      "lines": 39340,
+      "gzip_bytes": null,
+      "cutId": "84ef58a8e0d00a146700957cd63471fa690a4cd8209150328cf03d69f9e85ed2",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }

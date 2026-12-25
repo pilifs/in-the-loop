@@ -1779,6 +1779,19 @@ class HungWaits(unittest.TestCase):
                          "12 waits on a build that runs, 14 is younger than the limit, 1 and 15 are no waits")
         self.assertEqual((found[1]["patterns"], found[2]["patterns"]), (["case_job.sh O.. dryrun"], ["review show"]))
 
+    def test_unhang_writes_down_what_it_ends_before_it_does(self):
+        run = single_run.Run(Path(self.enterContext(tempfile.TemporaryDirectory())), "made-up")
+        run.update(session="s")
+        self.enterContext(mock.patch.object(single_run, "processes", return_value={}))
+        self.enterContext(mock.patch.object(single_run, "hung_waits", return_value=[{"pid": pid, "cmd": "made up"} for pid in (7, 8, 9)]))
+        rows = lambda: [(r["pid"], r.get("ending"), r.get("ended")) for r in map(json.loads, (run.dir / "unhang.jsonl").read_text().splitlines())]
+        with mock.patch.object(single_run.os, "kill", side_effect=[None, ProcessLookupError, KeyboardInterrupt]), contextlib.suppress(KeyboardInterrupt):
+            single_run.cmd_unhang(run, 0, dry_run=False)
+        self.assertEqual(rows(), [(7, True, None), (7, None, True), (8, True, None), (8, None, False), (9, True, None)], "9 is known, though nobody could say how it went")
+        with mock.patch.object(single_run.os, "kill") as kill, contextlib.redirect_stdout(io.StringIO()):
+            single_run.cmd_unhang(run, 0, dry_run=True)
+        self.assertEqual((kill.call_count, len(rows())), (0, 5))
+
     @cost("tool")
     def test_unhang_ends_only_the_hung_wait_of_the_run(self):
         root = Path(tempfile.mkdtemp())

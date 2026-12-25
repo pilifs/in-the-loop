@@ -1964,17 +1964,15 @@ def cmd_unhang(run: Run, min_age_minutes: float, dry_run: bool) -> int:
     there = lambda cwd: Path(cwd) if cwd and (Path(cwd) / "jobs" / "pipeline.py").is_file() else folder
     found += held_batch_waits(procs, mine, min_age_minutes * 60, lambda batch, rev, cwd: batch_held(there(cwd), batch, rev))
     ended = []
-    if not dry_run:
-        for f in found:
-            try:
-                os.kill(f["pid"], signal.SIGTERM)
-                ended.append(f["pid"])
-            except ProcessLookupError:
-                pass
-        if found:
-            with open(run.dir / "unhang.jsonl", "a") as out:
-                for f in found:
-                    out.write(json.dumps({"time": run_common.now(), **f, "ended": f["pid"] in ended}) + "\n")
+    if found and not dry_run:
+        with session_costs.locked(run.dir / "unhang.jsonl") as record:
+            for f in found:
+                note = lambda **more: session_costs.write_row(record, {"time": run_common.now(), **f, **more})
+                note(ending=True)  # written first, so that an interruption leaves a trace of what was ended
+                with contextlib.suppress(ProcessLookupError):
+                    os.kill(f["pid"], signal.SIGTERM)
+                    ended.append(f["pid"])
+                note(ended=f["pid"] in ended)
     print(json.dumps({"run": run.name, "hung": found, "ended": ended,
                       "next": ("nothing hung" if not found else "named only (--dry-run)" if dry_run else
                                "ended; name each in the next report to the user (a wait on a held batch: with what its jobs wait for)")}, indent=1))
