@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2026-12-25T23:22:12.650Z",
-  "duration_seconds": 228326,
+  "ended": "2026-12-25T23:26:11.831Z",
+  "duration_seconds": 228566,
   "stats": {
-    "turns": 81,
-    "api_calls": 1442,
-    "tool_calls": 1957,
+    "turns": 82,
+    "api_calls": 1451,
+    "tool_calls": 1967,
     "tool_errors": 30,
     "compactions": 14,
     "peak_context_tokens": 567004,
     "usage": {
-      "input_tokens": 3036,
-      "output_tokens": 2250996,
-      "cache_read_input_tokens": 465251046,
-      "cache_creation_input_tokens": 7904855
+      "input_tokens": 3056,
+      "output_tokens": 2262427,
+      "cache_read_input_tokens": 467056397,
+      "cache_creation_input_tokens": 7944006
     }
   },
   "tools": {
-    "Bash": 1915,
+    "Bash": 1925,
     "TaskStop": 14,
     "ToolSearch": 10,
     "Read": 4,
@@ -245,24 +245,24 @@
     {
       "index": 14,
       "started": "2026-12-25T23:14:27.101Z",
-      "ended": "2026-12-25T23:22:12.650Z",
-      "turns": 0,
-      "api_calls": 13,
+      "ended": "2026-12-25T23:26:11.831Z",
+      "turns": 1,
+      "api_calls": 22,
       "usage": {
-        "input_tokens": 26,
-        "output_tokens": 21233,
-        "cache_read_input_tokens": 1961768,
-        "cache_creation_input_tokens": 162352
+        "input_tokens": 46,
+        "output_tokens": 32664,
+        "cache_read_input_tokens": 3767119,
+        "cache_creation_input_tokens": 201503
       },
-      "peak_context_tokens": 183903
+      "peak_context_tokens": 223054
     }
   ],
   "log": {
-    "sha256": "bed5c60e44069ed4f2bc8f8f28061c55bd701874e3a9983620220a754d5d617e",
-    "bytes": 17045914,
-    "lines": 15514,
+    "sha256": "9facbdc900e9550d1cd7544c81153934f140cd8331dd1fc8cba359a2b41d90e0",
+    "bytes": 17159654,
+    "lines": 15601,
     "gzip_bytes": null,
-    "cutId": "512d0a157ad3064b7251141a068c168d1a9eb8084a4d2f40b7407c1eb608b071",
+    "cutId": "e475739e8d56bed3cfc5f71dc55b4e096c280b9c0524ed0496214fef710c84b2",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -1451,6 +1451,14 @@
       "summary": "Recognize the full path of the cost import",
       "body": "Two details from la-r's review. test_costs.py tag now also recognizes 'from lib.tools.cost_tier import cost', and doesn't take another name renamed to cost for it. The explanation of a replay's difference writes each value out once, not three times.\n\nTested with made-up files. Random pairs of values gave the same verdict as before. The quick tests that this reaches pass, and so do the replays.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "bed5c60e44069ed4f2bc8f8f28061c55bd701874e3a9983620220a754d5d617e"
+    },
+    {
+      "change_id": "kzmmmzyntxntmlrrnoxqynvwrlqynvpx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Ask an agent for --whole with a Rust test's name too",
+      "body": "A finding of la-r's review. test_costs.py run --test NAME limits only the Rust tests and still starts every Python test, so an agent could start the whole run that way without --whole. The option now counts as a selection only together with --only rust, and the refusal names that command.\n\nTested with stand-ins that start no test. The quick tests that this reaches pass, and so does the Rust lint of the test tiers.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "9facbdc900e9550d1cd7544c81153934f140cd8331dd1fc8cba359a2b41d90e0"
     }
   ],
   "logs": {
@@ -2639,6 +2647,15 @@
       "lines": 15514,
       "gzip_bytes": null,
       "cutId": "512d0a157ad3064b7251141a068c168d1a9eb8084a4d2f40b7407c1eb608b071",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "9facbdc900e9550d1cd7544c81153934f140cd8331dd1fc8cba359a2b41d90e0": {
+      "url": null,
+      "bytes": 17159654,
+      "lines": 15601,
+      "gzip_bytes": null,
+      "cutId": "e475739e8d56bed3cfc5f71dc55b4e096c280b9c0524ed0496214fef710c84b2",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }

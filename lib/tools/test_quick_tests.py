@@ -243,7 +243,8 @@ class QuickTests(unittest.TestCase):
         agent = self.enterContext(mock.patch.object(test_costs.person, "in_agent_session", return_value=True))
         for words, env, starts in (([], {}, False), (["--only", "python"], {}, False), (["--rust-jobs", "2"], {}, False), (["--whole"], {}, True),
                                    ([], {"VERIFY_JOB_ID": "20261225-1"}, True), ([], {"ITL_TEST_CONTEXT": "promotion"}, True),
-                                   (["--changed"], {}, True), (["--test", "tiers"], {}, True), (["--dry-run"], {}, True)):
+                                   (["--changed"], {}, True), (["--dry-run"], {}, True), (["--only", "rust", "--test", "tiers"], {}, True),
+                                   (["--test", "tiers"], {}, False), (["--only", "python", "--test", "tiers"], {}, False)):
             for name in ("VERIFY_JOB_ID", "ITL_TEST_CONTEXT"):
                 env.setdefault(name, "")
             for agent.return_value in (True, False):

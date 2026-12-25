@@ -40,14 +40,15 @@ commands and asks for `--whole`.
 
 | Call | In an agent's session | Everyone else |
 | --- | --- | --- |
-| `run`, `run --only python` | stops with exit 2, starts nothing | as before |
+| `run`, `run --only python`, `run --test NAME` | stops with exit 2, starts nothing | as before |
 | `run --whole` | runs | runs |
-| `run --changed`, `run FILE ...`, `run --test NAME`, `--dry-run` | as before | as before |
+| `run --changed`, `run FILE ...`, `run --only rust --test NAME`, `--dry-run` | as before | as before |
 | In a queued job or a promotion | as before | as before |
 
 - `default_run.py` and `tests_leave_nothing.py` pass `--whole` along, because somebody has already decided when they run.
 - A promotion doesn't pass it. It can start the runner of an older commit, which doesn't know the option. The runner recognizes the promotion by the
   `ITL_TEST_CONTEXT` that it has always set.
+- `--test NAME` only limits the Rust tests. Without `--only rust` every Python test would run as well.
 - `run --tier unit` doesn't ask. It leaves out the tests that start other programs, but it also has unit tests over 0.2 seconds.
 
 ## A test counts as slow only after three times (task 6)

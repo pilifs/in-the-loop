@@ -2103,9 +2103,11 @@ def main(argv=None):
         files = [named_suite(name, ROOT) for name in a.files]
         # A queued job and a promotion have been decided on. An older commit's runner, which a promotion can start, has no --whole.
         decided = a.whole or os.environ.get("VERIFY_JOB_ID") or os.environ.get("ITL_TEST_CONTEXT") == "promotion"
-        if a.tier == "default" and not (a.changed or a.since or files or a.test or a.dry_run or decided) and person.in_agent_session():
+        some = a.changed or a.since or files or a.test and a.only == "rust"  # --test alone leaves every Python test in
+        if a.tier == "default" and not (some or a.dry_run or decided) and person.in_agent_session():
             print("this runs every test, also the slow ones, and only the user decides when. For the quick ones use `run --changed` or "
-                  "`run FILE ...`. If the user asked for all of them, add --whole", file=sys.stderr)
+                  "`run FILE ...`, for one Rust binary `run --only rust --test NAME`. If the user asked for all of them, add --whole",
+                  file=sys.stderr)
             return 2
         join_kill_order()
         changed = changed_paths(ROOT, a.since) if a.changed or a.since else None
