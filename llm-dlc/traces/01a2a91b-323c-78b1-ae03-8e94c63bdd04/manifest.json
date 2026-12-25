@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T17:31:35.909Z",
-  "ended": "2026-12-25T17:22:21.530Z",
-  "duration_seconds": 85846,
+  "ended": "2026-12-25T18:29:54.910Z",
+  "duration_seconds": 89899,
   "stats": {
-    "turns": 9,
-    "api_calls": 691,
-    "tool_calls": 1267,
-    "tool_errors": 14,
-    "compactions": 2,
-    "peak_context_tokens": 400095,
+    "turns": 10,
+    "api_calls": 844,
+    "tool_calls": 1566,
+    "tool_errors": 16,
+    "compactions": 3,
+    "peak_context_tokens": 400492,
     "usage": {
-      "input_tokens": 1468272,
-      "output_tokens": 238929,
-      "cache_read_input_tokens": 138609920,
+      "input_tokens": 1644362,
+      "output_tokens": 288712,
+      "cache_read_input_tokens": 157979181,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 673,
-    "Bash": 551,
-    "apply_patch": 36,
+    "exec": 824,
+    "Bash": 671,
+    "apply_patch": 64,
     "wait": 5,
     "request_user_input_async": 1,
     "send_message_to_user_async": 1
@@ -44,14 +44,20 @@
     "~/.cache/in-the-loop/tmp/st-edit-ZBcydCYb/jobs/storage.py",
     "~/.cache/in-the-loop/tmp/st-edit-ZBcydCYb/jobs/test_job_copies_until_itl.py",
     "~/.cache/in-the-loop/tmp/st-edit-ZBcydCYb/jobs/test_repository_cleanup.py",
+    "~/code/in-the-loop-set/docs/architecture.md",
     "~/code/in-the-loop-set/factory/actions.md",
     "~/code/in-the-loop-set/jobs/README.md",
     "~/code/in-the-loop-set/jobs/job_copies_until_itl.py",
     "~/code/in-the-loop-set/jobs/pipeline.py",
+    "~/code/in-the-loop-set/jobs/repository_bundle.py",
     "~/code/in-the-loop-set/jobs/repository_cleanup.py",
     "~/code/in-the-loop-set/jobs/repository_source.py",
     "~/code/in-the-loop-set/jobs/source_grants.py",
+    "~/code/in-the-loop-set/jobs/storage.md",
+    "~/code/in-the-loop-set/jobs/storage.py",
+    "~/code/in-the-loop-set/jobs/storage_copy.py",
     "~/code/in-the-loop-set/jobs/test_delayed_setup.py",
+    "~/code/in-the-loop-set/jobs/test_repository_cleanup.py",
     "~/code/in-the-loop-set/jobs/test_source_grants.py",
     "~/code/in-the-loop-set/verification/findings.md",
     "~/code/in-the-loop-set/verification/storage/cleanup_impact.py",
@@ -102,24 +108,38 @@
     {
       "index": 2,
       "started": "2026-12-25T02:01:43.179Z",
-      "ended": "2026-12-25T17:22:21.530Z",
+      "ended": "2026-12-25T17:44:14.205Z",
       "turns": 2,
-      "api_calls": 265,
+      "api_calls": 266,
       "usage": {
-        "input_tokens": 978415,
-        "output_tokens": 93356,
-        "cache_read_input_tokens": 62679963,
+        "input_tokens": 978815,
+        "output_tokens": 97148,
+        "cache_read_input_tokens": 63080055,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 400095
+      "peak_context_tokens": 400492
+    },
+    {
+      "index": 3,
+      "started": "2026-12-25T17:44:14.215Z",
+      "ended": "2026-12-25T18:29:54.910Z",
+      "turns": 1,
+      "api_calls": 152,
+      "usage": {
+        "input_tokens": 175690,
+        "output_tokens": 45991,
+        "cache_read_input_tokens": 18969169,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 183801
     }
   ],
   "log": {
-    "sha256": "38da4c1bcdd1b452c737ad869dbf9a700c1d7f5dc91e39c17f28863e6e937e38",
-    "bytes": 7566950,
-    "lines": 5549,
+    "sha256": "6f4f3b230528922f606005fdb1e72f50d089cd1ec8648cdb70c834fdadd22245",
+    "bytes": 9035085,
+    "lines": 6758,
     "gzip_bytes": null,
-    "cutId": "38de82e82b30724546991f8571b18b48610bd6058afd0be034786cc6eda8aec1",
+    "cutId": "97db40a45295e60b9785b3879dd435e321133d424412174d5659d7f0edc0a896",
     "generation": 1,
     "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04"
   },
@@ -196,6 +216,14 @@
       "summary": "Job results · 1 failed",
       "body": "Outputs applied for 0 of the 1 job(s); 1 declared or produced none. 20261225-172220-measure-two-loops-writing-one-array-on-t-2bfdf844e2a8: failed: 1 failed step(s) in 2.2s, peak 71.3 MiB (estimated 1m00s, 2.0 GiB); not fulfilled: required output verification/experiments/proof-03-stateful-io/review/second-loop-before.json is not there (missing) Collected by the shared verification keeper.",
       "log_sha256": "38da4c1bcdd1b452c737ad869dbf9a700c1d7f5dc91e39c17f28863e6e937e38"
+    },
+    {
+      "change_id": "ytupnsrtxsrulkyykkpqypzlyoksotmy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Set proof-02-collections aside",
+      "body": "proof-02-collections leaves its turn on the brief queue with its runs and its place: The user holds the queue after proof-01 and proof-03 are done. The setup stays ready.. `brief_queue.py release proof-02-collections` returns it.",
+      "log_sha256": "6f4f3b230528922f606005fdb1e72f50d089cd1ec8648cdb70c834fdadd22245"
     }
   ],
   "logs": {
@@ -268,6 +296,15 @@
       "lines": 5549,
       "gzip_bytes": null,
       "cutId": "38de82e82b30724546991f8571b18b48610bd6058afd0be034786cc6eda8aec1",
+      "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04",
+      "generation": 1
+    },
+    "6f4f3b230528922f606005fdb1e72f50d089cd1ec8648cdb70c834fdadd22245": {
+      "url": null,
+      "bytes": 9035085,
+      "lines": 6758,
+      "gzip_bytes": null,
+      "cutId": "97db40a45295e60b9785b3879dd435e321133d424412174d5659d7f0edc0a896",
       "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04",
       "generation": 1
     }
