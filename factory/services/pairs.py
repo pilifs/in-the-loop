@@ -19,8 +19,9 @@ MAX_NOTE = 32768
 
 def earliest(sender, recipient, requested=None):
     same = all(sender.data[k] == recipient.data[k] for k in ("team", "round"))
-    direct = same and {sender.role, recipient.role} == set(seats.EDITORS)
-    minimum = "checkpoint" if direct else "handoff" if sender.role in seats.EDITORS and recipient.role in seats.EDITORS else "stop"
+    editors = {sender.role, recipient.role} <= set(seats.EDITORS)
+    direct = same and editors  # Two reviewers of one round also hand over to each other.
+    minimum = "checkpoint" if direct else "handoff" if editors else "stop"
     choice = requested or ("checkpoint" if direct else "stop")
     if choice not in ("checkpoint", "handoff", "stop") or POINTS[choice] < POINTS[minimum]:
         raise Problem(f"earliest permitted delivery is {minimum}")
@@ -153,6 +154,26 @@ class Pairs:
         return next((r["event"]["data"] for r in self.work.events(
             kind="PairHandoff", member=member, newest=True, limit=1)), {})
 
+    def stopped(self, member):
+        """When MEMBER declared the stop that it hasn't come back from, in milliseconds."""
+        last = next(self.work.events(kind="PairBoundary", member=member, newest=True, limit=1), None)
+        if last and last["event"]["data"]["point"] == "stop" and not any(
+                row["event"]["data"]["state"] in ("working", "testing")
+                for row in self.work.events(kind="PairHandoff", member=member, after=last["seq"])):
+            return last["recorded"]["at"]
+
+    def begin(self):
+        """The first sync of a round shows the others that its owner is at work."""
+        me, guards = self.current()
+        if not self.progress(me.id):
+            data = dict(member=me.id, state="working", phase=me.data["round"])
+            try:
+                self.work.apply(*guards, itl.check(keys={"kind": "PairHandoff", "member": me.id}, after=0),
+                                self.record("PairHandoff", key(["begun", me.id]), data, [me.id]))
+            except itl.Refused as error:
+                if error.reason != "newerEvent":  # Its own report came in between and says more.
+                    raise
+
     def status(self, state, phase, revision=None, base=None, report=None):
         me, guards = self.current()
         if state not in ("working", "waiting", "testing", "blocked", "incomplete", "reviewed", "handoff"):
@@ -209,8 +230,8 @@ class Pairs:
             if answer not in ("withdrawn", "superseded", "defer"):
                 raise Problem(f"{recipient} already answered this with {answer}. If something changed, say what")
             identity = key(["defer" if answer == "defer" else "again", identity])
-        if self.work.show(identity):
-            return identity, data["earliest"], True
+        if sent := self.work.show(identity):  # After a deferral it arrives later than this sender asked.
+            return identity, sent["event"]["data"]["earliest"], True
         topic_key = slot(data)
         previous, generation = self.work.value(topic_key)
         request = "send-" + identity
@@ -318,6 +339,13 @@ class Pairs:
         if offered["member"] != me.id:
             raise Problem("only the recipient can decide")
         data = seats.event(self.work, identity, "PairAdvice")["data"]
+        following = later = None
+        if decision == "defer":
+            if not reason or until not in ("handoff", "stop") or POINTS[until] < POINTS[data["earliest"]]:
+                raise Problem("defer needs --reason FILE and --until handoff or stop, respecting the original boundary")
+            following, later = key(["defer", identity]), dict(data, earliest=until)
+        elif until:
+            raise Problem("--until is for deferrals")
         facts = {k: data[k] for k in ("sender", "recipient", "topic")}
         facts.update(advice=identity, decision=decision)
         if revision:
@@ -326,24 +354,20 @@ class Pairs:
             facts.update(self.notes.keep(reason, "reason"))
         done = "decision-" + identity
         if old := self.work.show(done):
-            if old["event"]["data"] == facts:
-                return
-            raise Problem("already decided or replaced")
+            if old["event"]["data"] != facts:
+                raise Problem("already decided or replaced")
+            # The decision doesn't hold the new boundary. Only the item that followed it does.
+            if following and seats.event(self.work, following, "PairAdvice")["data"] != later:
+                raise Problem("already deferred to another boundary, which stays as it was")
+            return
         current, generation = self.work.value(slot(data))
         if current != identity:
             raise Problem("this advice has changed")
         request = key(["consider", facts, until])
         changes = [*guards, self.record("PairDecision", done, facts, [offer]),
                    *self.finish(offer, "inbox", request, done, me.id)]
-        following = None
-        if decision == "defer":
-            if not reason or until not in ("handoff", "stop") or POINTS[until] < POINTS[data["earliest"]]:
-                raise Problem("defer needs --reason FILE and --until handoff or stop, respecting the original boundary")
-            following = key(["defer", identity])
-            changes.append(self.record("PairAdvice", following, dict(data, earliest=until), [done],
-                                       address("held", me.id)))
-        elif until:
-            raise Problem("--until is for deferrals")
+        if following:
+            changes.append(self.record("PairAdvice", following, later, [done], address("held", me.id)))
         self.work.apply(*changes, itl.put(slot(data), following, generation), id=request)
 
     def board(self, name=None):
@@ -364,6 +388,8 @@ class Pairs:
             phase = self.progress(identity)
             row.update(assignment=identity, state=phase.get("state", "assigned"))
             row.update({k: phase[k] for k in ("revision", "phase", "base") if k in phase})
+            if stopped := self.stopped(identity):
+                row["stopped"] = stopped
             if "report" in phase:
                 row["report"] = self.notes.read(phase, "report") if name else "recorded"
             for stage in ("held", "inbox"):

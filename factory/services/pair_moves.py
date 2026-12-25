@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+import json
 import uuid
 
 from engine.python import itl_work as itl
@@ -82,8 +83,10 @@ def draft_allowed(root, before, target):
           "--no-graph", "-T", "commit_id"):
         raise Problem("the draft is shared, named or has descendants")
     def paths(a, b):
-        return set(jj(root, "diff", "--from", a, "--to", b, "-T",
-                      r'if(status == "renamed", source.path() ++ "\0") ++ target.path() ++ "\0"').split("\0")) - {""}
+        # As JSON, one path a line. Read plainly, a name would lose a space or a line break at its edge.
+        text = jj(root, "diff", "--from", a, "--to", b, "-T",
+                  r'if(status == "renamed", json(source.path()) ++ "\n") ++ json(target.path()) ++ "\n"')
+        return {json.loads(line) for line in text.split("\n") if line}
     draft = paths(before.parent, before.revision)
     incoming = paths(before.parent, target)
     if any(a == b or a.startswith(b + "/") or b.startswith(a + "/") for a in draft for b in incoming):

@@ -1,4 +1,5 @@
 """Commands for interactive participants. Help and unrelated commands never open the journal."""
+from datetime import datetime, timezone
 from functools import wraps
 import time
 
@@ -30,9 +31,9 @@ def board(room, name=None, *, wait=0):
     """List interactive pairs. See pairs --help for feedback and workspace commands.
 
     Give a name for that seat's latest handoff and recent decisions on its advice. A handoff
-    records evidence only. --wait SECONDS watches one name for a change up to five
-    minutes. It also ends when a note waits for your own next checkpoint. None of this
-    declares a boundary."""
+    records evidence only. "stopped" gives the time of a declared stop without a return since.
+    --wait SECONDS watches one name for a change up to five minutes. It also ends when
+    a note waits for your own next checkpoint. None of this declares a boundary."""
     if wait < 0 or wait > 300 or (wait and not name):
         raise Problem("give one name and wait from 0 to 300 seconds")
     end = time.monotonic() + wait
@@ -47,7 +48,9 @@ def board(room, name=None, *, wait=0):
     for row in rows:
         revision = row.get("revision", "")[:12]
         lines.append(f"{row['seat']}  {row['role']}  {row['team']}/{row['round']}  {row.get('workspace', 'read-only')}  "
-                     f"{row['state']} {row.get('phase', '')} {revision}  held {row['held']}, inbox {row['inbox']}")
+                     f"{row['state']} {row.get('phase', '')} {revision}  held {row['held']}, inbox {row['inbox']}"
+                     + (f"  stopped {datetime.fromtimestamp(row['stopped'] / 1000, timezone.utc):%Y-%m-%d %H:%M UTC}"
+                        if "stopped" in row else ""))
         if name:
             lines.append("assignment " + row["assignment"])
             if row.get("revision"):
@@ -84,7 +87,8 @@ def leave(room, recipient, topic, file, *, at="", rev=""):
     """Queue a private suggestion for the recipient's next eligible break.
 
     FILE contains UTF-8 prose. Reuse TOPIC to replace your outstanding suggestion.
-    --at checkpoint is for partners, handoff for related pairs, stop for anyone.
+    --at checkpoint is for workers and reviewers of your own round, handoff for those
+    of related pairs, stop for anyone.
     Outside advice waits for a stop by default. --rev is the full relevant Git ID."""
     identity, point, repeated = room.leave(recipient, topic, file, at or None, rev or None)
     return Answer([f"{'already recorded' if repeated else 'held'}  {identity}  {recipient} at {point}"],
@@ -159,9 +163,11 @@ def sync(room, *, draft=False, partner="", rev=""):
 
     Move the clean working change onto the writer line. --draft opts into rebasing
     just your own unpublished draft. --partner NAME --rev SHA selects a partner's
-    reported commit. An interrupted move is reconciled before another can start."""
+    reported commit. An interrupted move is reconciled before another can start.
+    The first sync of a round reports you as working."""
     from ..services import pair_moves
     data = pair_moves.sync(room, draft=draft, partner=partner, revision=rev)
+    room.begin()
     return Answer([f"{data['result']}  parent {data['parent']}"], data)
 
 
@@ -281,7 +287,6 @@ def overview(data):
     if extra := coming["hidden"]:
         lines.append(f"           {extra} more {'check' if extra == 1 else 'checks'} with --full")
     lines.append("Watcher questions  Unknown here. Check the owning queue.")
-    from datetime import datetime, timezone
     when = datetime.fromtimestamp(data["observedAt"] / 1000, timezone.utc)
     details = [f"Observed {when:%Y-%m-%d %H:%M:%S UTC}  ITL {cut['head']}  writer {cut['writerJournal']}",
                "Client availability, required reviewers, tests and approval are outside this view."]
@@ -316,8 +321,6 @@ def updates(name=None, *, wait: "SECONDS" = 0):
 
 
 def update_lines(data):
-    from datetime import datetime, timezone
-
     when = datetime.fromtimestamp(data["observedAt"] / 1000, timezone.utc)
     cut, rows, gaps = data["cut"], data["updates"], data["problems"]
     if rows is None:

@@ -1,6 +1,8 @@
 """Interactive pairs use the real shared journal in a stand-in repository."""
 from __future__ import annotations
 
+import contextlib
+import json
 import os
 from pathlib import Path
 import shutil
@@ -22,12 +24,13 @@ from cost_tier import cost  # noqa: E402
 
 
 class Policy(unittest.TestCase):
-    def test_only_partners_can_request_a_checkpoint(self):
+    def test_only_the_editors_of_a_round_can_request_a_checkpoint(self):
         def role(r, team="team", round_="one"):
             return seats.Member("id", dict(role=r, team=team, round=round_), {})
         author, reviewer = role("worker"), role("reviewer")
         self.assertEqual(pairs.earliest(author, reviewer), "checkpoint")
         self.assertEqual(pairs.earliest(reviewer, author, "stop"), "stop")
+        self.assertEqual(pairs.earliest(reviewer, role("reviewer")), "checkpoint")
         self.assertEqual(pairs.earliest(role("worker", "other"), author, "handoff"), "handoff")
         for other in (role("worker", "other"), role("reviewer", round_="two"), role("watcher"), role("advisor")):
             self.assertEqual(pairs.earliest(other, author), "stop")
@@ -99,6 +102,75 @@ class Policy(unittest.TestCase):
         answer = digest([dict(ids=["a"], senders=["LAB"], topic="long", revision=None, text=text)])
         self.assertTrue(answer.whole)
         self.assertIn("line 39", answer.lines[-1])
+
+    def test_a_stop_shows_until_its_owner_works_again(self):
+        def rows(kind, member, after=0, newest=False, limit=None):
+            found = [dict(seq=n, recorded=dict(at=n * 1000), event=dict(data={"point" if kind == "PairBoundary" else "state": word}))
+                     for n, (of, word) in enumerate(history, 1) if of == kind and n > after]
+            return iter(found[::-1] if newest else found)
+        room = pairs.Pairs.__new__(pairs.Pairs)
+        room.work = SimpleNamespace(events=rows)
+        stop, start = (("PairBoundary", point) for point in ("stop", "start"))
+        working, reviewed = (("PairHandoff", state) for state in ("working", "reviewed"))
+        for history, at in (([], None), ([working, stop], 2000), ([stop, reviewed], 1000), ([stop, start], None), ([stop, working], None),
+                            ([stop, working, reviewed], None), ([stop, working, stop], 3000)):
+            with self.subTest(history):
+                self.assertEqual(room.stopped("me"), at)
+
+    def test_only_the_first_sync_of_a_round_reports_its_owner_as_working(self):
+        room = pairs.Pairs.__new__(pairs.Pairs)
+        room.actor = itl.agent("codex", "me")
+        self.enterContext(patch.object(room, "current", return_value=(seats.Member("me", dict(round="one"), {}), [])))
+        for last, answer, writes in (({}, None, 1), (dict(state="handoff"), None, 0), ({}, itl.Refused("newerEvent", "a report"), 1),
+                                     ({}, itl.Refused("generationMoved", "a new owner"), 1)):
+            room.work = Mock(**{"apply.side_effect": answer})
+            lost = answer and answer.reason != "newerEvent"
+            with (self.subTest(last=last, answer=answer), patch.object(room, "progress", return_value=last),
+                  self.assertRaises(itl.Refused) if lost else contextlib.nullcontext()):
+                room.begin()
+            self.assertEqual(room.work.apply.call_count, writes)
+
+    def test_a_repeat_keeps_the_boundary_of_a_deferral(self):
+        """`journal` holds a note for a checkpoint that its recipient deferred to "stop". A repeat confirms that or fails."""
+        def event(kind, **data):
+            return {"event": {"kind": kind, "data": data}}
+
+        you, me = (seats.Member(id_, dict(role=role, team="t", round="r"), {}) for id_, role in (("you", "reviewer"), ("me", "worker")))
+        note = dict(sender="you", recipient="me", topic="scope", earliest="checkpoint", note="text", digest="d")
+        first = pairs.key(["advice", note])
+        after = pairs.key(["defer", first])
+        journal = {first: event("PairAdvice", **note), "offer-" + first: event("PairOffer", member="me"),
+                   "decision-" + first: event("PairDecision", sender="you", recipient="me", topic="scope", advice=first,
+                                              decision="defer", reason="why", digest="d"),
+                   after: event("PairAdvice", **dict(note, earliest="stop"))}
+        room = pairs.Pairs.__new__(pairs.Pairs)
+        room.work = Mock(show=journal.get, **{"apply.side_effect": AssertionError("a repeat writes nothing")})
+        room.notes = SimpleNamespace(keep=lambda text, field: {field: text, "digest": "d"})
+        with patch.object(room, "current", return_value=(you, [])), patch.object(seats, "member", return_value=me):
+            self.assertEqual(room.leave("ME", "scope", "text"), (after, "stop", True))
+        self.enterContext(patch.object(room, "current", return_value=(me, [])))
+        right = dict(decision="defer", reason="why", until="stop")
+        room.decide(first, **right)
+        for wrong in (dict(until="handoff"), dict(until=None), dict(until="checkpoint"), dict(until="soon"), dict(reason=None),
+                      dict(reason="other"), dict(revision="a" * 40), dict(decision="adopt"), dict(decision="adopt", until=None)):
+            with self.subTest(wrong), self.assertRaises(Problem):
+                room.decide(first, **right | wrong)
+        del journal[after]
+        with self.assertRaises(Problem):
+            room.decide(first, **right)
+
+    def test_a_draft_moves_only_past_a_line_that_leaves_its_exact_paths_alone(self):
+        changed = {"line": [" a", " shared", "\nx", "top", "old"], "free": ["shared", "\rx", "topmost"], "same-name": [" shared"],
+                   "below-a-file": ["top/x"], "moved-away": ["old", "new"], "empty": []}
+
+        def jj(root, *args, snapshot):
+            names = changed[args[args.index("--to") + 1]] if args[0] == "diff" else []
+            return SimpleNamespace(returncode=0, stderr="", stdout="".join(json.dumps(n) + "\n" for n in names))
+        with patch.object(moves.run_common, "jj", side_effect=jj):
+            for draft in changed:
+                way = contextlib.nullcontext() if draft in ("free", "empty") else self.assertRaisesRegex(Problem, "overlaps")
+                with self.subTest(draft), way:
+                    moves.draft_allowed(ROOT, moves.Snapshot(draft, "", "base", True), "line")
 
     def test_edits_after_an_interruption_do_not_strand_the_workspace(self):
         room = SimpleNamespace(root=ROOT, work=unittest.mock.Mock(), record=unittest.mock.Mock())
