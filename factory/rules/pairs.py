@@ -207,6 +207,12 @@ def scope(person, state):
     return None
 
 
+def review_after(events, member, target):
+    """Only reports after the last resumption can cover this handoff, in either reporting order."""
+    return max((e.seq for e in events if e.member == member and e.kind == "PairHandoff"
+                and (e.state != "handoff" or (e.phase, e.base, e.revision) != target)), default=0)
+
+
 def coverage(people, events):
     workers = [p for p in people if p["role"] == "worker" and p["active"]]
     reviewers = [p for p in people if p["role"] == "reviewer" and p["active"]]
@@ -214,11 +220,7 @@ def coverage(people, events):
     worker = workers[0] if len(workers) == 1 else None
     target = worker and scope(worker, "handoff")
     if target:
-        # An intervening resumption retires even an earlier review of the
-        # same range. Either partner can be the first to report thereafter.
-        resumed = max((e.seq for e in events if e.member == worker["assignment"]
-                       and e.kind == "PairHandoff" and (e.state != "handoff"
-                       or (e.phase, e.base, e.revision) != target)), default=0)
+        resumed = review_after(events, worker["assignment"], target)
         matched = [p["assignment"] for p in reviewers if scope(p, "reviewed") == target
                    and p["progress"]["seq"] > resumed]
     if not worker or not reviewers:
