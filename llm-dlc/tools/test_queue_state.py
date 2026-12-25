@@ -270,6 +270,7 @@ class DurableQueue(unittest.TestCase):
 
     def cut_after_the_state(self, root):
         """A queue whose last change, of two decisions, is saved and not yet in its log. The plan for that."""
+        self.enterContext(mock.patch.object(os, "fsync"))  # no need to wait for the disk
         doc = {"version": 1, "entries": [], "defaults": {}}
         q.write(root, doc)
         with mock.patch.object(q, "recover_audit", side_effect=[None, InterruptedError]), self.assertRaises(InterruptedError):
@@ -304,16 +305,19 @@ class DurableQueue(unittest.TestCase):
                 refused("no ordinary file", plan["files"])
                 away()
             target.parent.rmdir()
-            target.parent.symlink_to("nowhere")
-            refused("no ordinary file", plan["files"])
-            target.parent.unlink()
+            for folder in (target.parent, root / q.JOURNAL_DIR):
+                folder.symlink_to(root)
+                refused("no ordinary file", plan["files"])
+                folder.unlink()
+                if folder == target.parent:
+                    folder.parent.rmdir()
             q.intent(root).write_text(json.dumps({k: v for k, v in plan.items() if k != "files"}))
             with self.assertRaisesRegex(q.Problem, "names no file"):  # nor is it an older plan, which had an offset instead
                 q.recover_audit(root)
             self.assertEqual(q.journal_rows(root), [])
             for rows in ([], None, [plan["rows"][0], 7]):
                 refused("has none, or something else", plan["files"][:len(rows or [])], rows=rows)
-            target.parent.mkdir()
+            target.parent.mkdir(parents=True)
             # The first row is there already. That makes a plan without names no older one.
             (root / one).write_bytes(q.row_bytes(plan["rows"][0]))
             refused("names 0 file", [], plan["rows"][:1])

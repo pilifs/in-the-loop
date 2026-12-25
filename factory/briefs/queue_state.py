@@ -1164,7 +1164,8 @@ def _agreed(root: Path, plan: dict) -> list[tuple[str, bytes]]:
         last = at
         file = root / name
         try:
-            if not stat.S_ISDIR(file.parent.lstat().st_mode) or not stat.S_ISREG(file.lstat().st_mode):
+            folders = [root / folder for folder in Path(name).parents][-2::-1]  # from the outermost, without the checkout itself
+            if not all(stat.S_ISDIR(folder.lstat().st_mode) for folder in folders) or not stat.S_ISREG(file.lstat().st_mode):
                 raise stop(f"something that is no ordinary file is in the place of {name}")
             there = file.read_bytes()
         except FileNotFoundError:
