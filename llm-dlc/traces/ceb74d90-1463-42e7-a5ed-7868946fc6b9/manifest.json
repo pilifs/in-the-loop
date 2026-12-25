@@ -1,0 +1,103 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "ceb74d90-1463-42e7-a5ed-7868946fc6b9",
+  "status": "open",
+  "title": null,
+  "first_prompt": "You review the work of window 35 (Codex), which changes the writer so that the line can move to a version without H2's files. Read ~/.cache/in-the-loop/line-without-h2/PLAN.md first, then follow windo",
+  "client": {
+    "tool": "agy",
+    "version": null
+  },
+  "models": [
+    "gemini-4-neon"
+  ],
+  "started": "2026-12-25T14:55:29Z",
+  "ended": "2026-12-25T15:17:15Z",
+  "duration_seconds": 1306,
+  "stats": {
+    "turns": 2,
+    "api_calls": 76,
+    "tool_calls": 278,
+    "tool_errors": 17,
+    "compactions": 1,
+    "peak_context_tokens": 509098,
+    "usage": {
+      "input_tokens": 688226,
+      "output_tokens": 102567,
+      "cache_read_input_tokens": 16148654,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "Read": 159,
+    "Bash": 118,
+    "Write": 1
+  },
+  "files_touched": [
+    "~/.cache/in-the-loop/line-without-h2/review-37.md"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-25T14:55:29Z",
+      "ended": "2026-12-25T15:08:45Z",
+      "turns": 1,
+      "api_calls": 48,
+      "usage": {
+        "input_tokens": 517377,
+        "output_tokens": 63167,
+        "cache_read_input_tokens": 13531525,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 509098
+    },
+    {
+      "index": 1,
+      "started": "2026-12-25T15:08:45Z",
+      "ended": "2026-12-25T15:17:15Z",
+      "turns": 1,
+      "api_calls": 28,
+      "usage": {
+        "input_tokens": 170849,
+        "output_tokens": 39400,
+        "cache_read_input_tokens": 2617129,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 162410
+    }
+  ],
+  "log": {
+    "sha256": "cef7b9c78c1f012cf4b620d075604ed68fad8244b5de46931f172f448a53e44a",
+    "bytes": 2211038,
+    "lines": 359,
+    "gzip_bytes": null,
+    "cutId": "349997d8487fa51ffbf6b8f117470f5bdafecba0a14ba23b0da1df5d759c7d07",
+    "generation": 1,
+    "stream": "ceb74d90-1463-42e7-a5ed-7868946fc6b9"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "lxloqonqoyuvrxwzukquwttnrrktzzrl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the review settings for proof-01-arithmetic",
+      "body": "Confirm the queue override for the stopped domain while preserving its admitted input.",
+      "log_sha256": "cef7b9c78c1f012cf4b620d075604ed68fad8244b5de46931f172f448a53e44a"
+    }
+  ],
+  "logs": {
+    "cef7b9c78c1f012cf4b620d075604ed68fad8244b5de46931f172f448a53e44a": {
+      "url": null,
+      "bytes": 2211038,
+      "lines": 359,
+      "gzip_bytes": null,
+      "cutId": "349997d8487fa51ffbf6b8f117470f5bdafecba0a14ba23b0da1df5d759c7d07",
+      "stream": "ceb74d90-1463-42e7-a5ed-7868946fc6b9",
+      "generation": 1
+    }
+  },
+  "redaction_policy": 12,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop"
+}
