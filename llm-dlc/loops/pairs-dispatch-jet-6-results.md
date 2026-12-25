@@ -96,3 +96,15 @@ before any landing.
 The reader also collected and acknowledged messages approved by the archived jet-5
 and jet-6 part 1 programs. The trial used their original private layouts and separate
 password-protected disposable keys. No event declaration or installation changed.
+
+### Chat expiry after delivery
+
+On `1a8e18febe0b` a simulated client had accepted a conditional message before the chat
+permission ended. At the deadline its first read failed with `chat permission expired`.
+The clock was set to 200, the message expired at 500 and the landing still held.
+The extra check for withdrawal had made a list of journal checks nonempty. The receipt
+code used that list to decide when the sender needed permission.
+
+The correction checks the delivery state explicitly. The same guard now records a
+read and an acknowledgment. Attempts that were still pending or in progress at
+the permission deadline still failed before the journal write.

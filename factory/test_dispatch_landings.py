@@ -5,7 +5,7 @@ from pathlib import Path
 import subprocess
 import sys
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.append(str(Path(__file__).resolve().parents[1] / "lib/tools"))
@@ -16,7 +16,7 @@ from factory.base.problem import Problem
 from factory.base.refs import LINE, key
 from factory.rules import pair_dispatch as rules
 from factory.services import dispatch_groups as groups, dispatch_line as line, dispatch_wait as watch
-from factory.services.dispatch_delivery import Deliveries
+from factory.services.dispatch_delivery import Deliveries, SERVICE, Ticket
 from factory.services.dispatch_lab import ADVISOR, rehearsal
 from factory.services.dispatch_routes import offer, relay_offers
 
@@ -31,6 +31,31 @@ class Conditions(unittest.TestCase):
                     {"landed": ["HEAD"]}, {"landed": [sha[:12]]}, {"landed": [sha + "\n"]}]:
             with self.assertRaises(Problem):
                 rules.landed({"after": bad})
+
+    # guards: esc-8717a24fca6c41b0b983c4108bc1b38a
+    def test_chat_expiry_only_stops_unsent_notices(self):
+        d = Mock()
+        d.clock.return_value = 200
+        d.work.value.return_value = (None, 0)
+        desk = Deliveries(d)
+        seat = dict(name="Birch-W", delivery=key("delivery"))
+        doc = dict(draft=key("draft"), chat=dict(until=200), expires=500,
+                   sections=[dict(members=["Birch-W"], after=dict(landed=["a" * 40]))])
+        snapshot = dict(head=1, answers=[])
+        actor = dict(client="codex", id="reader")
+        with patch.object(line, "missing", return_value=[]), patch.object(line, "sender", return_value=snapshot):
+            def ticket(state):
+                ids, checks = line.gate(d, doc, seat, state in ("pending", "attempting"))
+                return Ticket(key("batch"), doc, seat, actor, snapshot, state, tuple(checks), tuple(ids))
+
+            with self.assertRaisesRegex(Problem, "permission"):
+                desk.transition(ticket("pending"), "attempting", SERVICE)
+            with self.assertRaisesRegex(Problem, "permission"):
+                desk.transition(ticket("attempting"), "accepted", SERVICE)
+            d.work.apply.assert_not_called()
+            desk.transition(ticket("accepted"), "read", actor)
+            desk.transition(ticket("read"), "acknowledged", actor)
+            self.assertEqual(d.work.apply.call_count, 2)
 
     def test_unknown_and_moving_tips_never_suffice(self):
         ids = ["a" * 40, "b" * 40]

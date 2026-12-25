@@ -17,7 +17,8 @@ from factory.rules.pair_dispatch import landed
 from .pair_dispatch import CONTROL, event, guards, roster, slot, still_current
 
 SERVICE = itl.service("dispatch-notices")
-STATES = {"pending", "attempting", "offered", "accepted", "unknown", "read", "completed"}
+AWAITING_DELIVERY = {"pending", "attempting"}
+STATES = AWAITING_DELIVERY | {"offered", "accepted", "unknown", "read", "completed"}
 
 
 def recipient_actor():
@@ -135,12 +136,13 @@ class Deliveries:
         require(self.work.value(slot(m["draft"])) == (batch, 2), "delivery cancelled or superseded")
         self.d.expiry(m["expires"])
         checks = []
-        if "chat" in m and command["state"] in ("pending", "attempting"):
+        pending = command["state"] in AWAITING_DELIVERY
+        if "chat" in m and pending:
             from .dispatch_permission import active
             _, checks = active(self.d, m["chat"])
-        revisions, extra = line.gate(self.d, m, seat, command["state"] in ("pending", "attempting"))
+        revisions, extra = line.gate(self.d, m, seat, pending)
         self.d.expiry(m["expires"])
-        if "chat" in m and checks:
+        if "chat" in m and pending:
             require(self.d.clock() < m["chat"]["until"], "chat permission expired")
         return Ticket(batch, m, seat, caller, snapshot, command["state"], tuple(checks + extra), tuple(revisions))
 
@@ -170,7 +172,7 @@ class Deliveries:
                         itl.answer(ident, state, receipt, states=[ticket.state])])
         line.check(self.d, ticket.revisions)
         self.d.expiry(ticket.document["expires"])
-        if "chat" in ticket.document and ticket.checks:
+        if "chat" in ticket.document and ticket.state in AWAITING_DELIVERY:
             require(self.d.clock() < ticket.document["chat"]["until"], "chat permission expired")
         # Pause affects claims but not plain writes. At the effect boundary pin the
         # same work head at which the pause state was checked.
@@ -347,7 +349,7 @@ class Deliveries:
             valid = availability
             if required and state == "withdrawn":
                 valid = last = "withdrawn"
-            elif valid == "open" and state in ("pending", "attempting"):
+            elif valid == "open" and state in AWAITING_DELIVERY:
                 if required and sender_changed:
                     valid = "sender changed"
                 elif permission_closed:
