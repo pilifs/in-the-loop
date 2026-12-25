@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T17:31:35.909Z",
-  "ended": "2026-12-25T17:15:32.119Z",
-  "duration_seconds": 85436,
+  "ended": "2026-12-25T18:06:38.156Z",
+  "duration_seconds": 88502,
   "stats": {
-    "turns": 9,
-    "api_calls": 675,
-    "tool_calls": 1238,
-    "tool_errors": 14,
-    "compactions": 2,
-    "peak_context_tokens": 389559,
+    "turns": 10,
+    "api_calls": 776,
+    "tool_calls": 1430,
+    "tool_errors": 16,
+    "compactions": 3,
+    "peak_context_tokens": 400492,
     "usage": {
-      "input_tokens": 1457557,
-      "output_tokens": 233882,
-      "cache_read_input_tokens": 132309164,
+      "input_tokens": 1601590,
+      "output_tokens": 271962,
+      "cache_read_input_tokens": 146900930,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 658,
-    "Bash": 537,
-    "apply_patch": 36,
+    "exec": 757,
+    "Bash": 611,
+    "apply_patch": 55,
     "wait": 5,
     "request_user_input_async": 1,
     "send_message_to_user_async": 1
@@ -44,14 +44,20 @@
     "~/.cache/in-the-loop/tmp/st-edit-ZBcydCYb/jobs/storage.py",
     "~/.cache/in-the-loop/tmp/st-edit-ZBcydCYb/jobs/test_job_copies_until_itl.py",
     "~/.cache/in-the-loop/tmp/st-edit-ZBcydCYb/jobs/test_repository_cleanup.py",
+    "~/code/in-the-loop-set/docs/architecture.md",
     "~/code/in-the-loop-set/factory/actions.md",
     "~/code/in-the-loop-set/jobs/README.md",
     "~/code/in-the-loop-set/jobs/job_copies_until_itl.py",
     "~/code/in-the-loop-set/jobs/pipeline.py",
+    "~/code/in-the-loop-set/jobs/repository_bundle.py",
     "~/code/in-the-loop-set/jobs/repository_cleanup.py",
     "~/code/in-the-loop-set/jobs/repository_source.py",
     "~/code/in-the-loop-set/jobs/source_grants.py",
+    "~/code/in-the-loop-set/jobs/storage.md",
+    "~/code/in-the-loop-set/jobs/storage.py",
+    "~/code/in-the-loop-set/jobs/storage_copy.py",
     "~/code/in-the-loop-set/jobs/test_delayed_setup.py",
+    "~/code/in-the-loop-set/jobs/test_repository_cleanup.py",
     "~/code/in-the-loop-set/jobs/test_source_grants.py",
     "~/code/in-the-loop-set/verification/findings.md",
     "~/code/in-the-loop-set/verification/storage/cleanup_impact.py",
@@ -102,24 +108,38 @@
     {
       "index": 2,
       "started": "2026-12-25T02:01:43.179Z",
-      "ended": "2026-12-25T17:15:32.119Z",
+      "ended": "2026-12-25T17:44:14.205Z",
       "turns": 2,
-      "api_calls": 249,
+      "api_calls": 266,
       "usage": {
-        "input_tokens": 967700,
-        "output_tokens": 88309,
-        "cache_read_input_tokens": 56379207,
+        "input_tokens": 978815,
+        "output_tokens": 97148,
+        "cache_read_input_tokens": 63080055,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 389559
+      "peak_context_tokens": 400492
+    },
+    {
+      "index": 3,
+      "started": "2026-12-25T17:44:14.215Z",
+      "ended": "2026-12-25T18:06:38.156Z",
+      "turns": 1,
+      "api_calls": 84,
+      "usage": {
+        "input_tokens": 132918,
+        "output_tokens": 29241,
+        "cache_read_input_tokens": 7890918,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 141704
     }
   ],
   "log": {
-    "sha256": "2da9716166953523c33d5fc9e20fca401999fd3c8d2aec4d477dd4ef2742aefc",
-    "bytes": 7470367,
-    "lines": 5418,
+    "sha256": "80cd39f81265dc2aa9f78ddafd0302eb16d313deab69ba3fe587d871f6eb50f3",
+    "bytes": 8640206,
+    "lines": 6209,
     "gzip_bytes": null,
-    "cutId": "4b629d287aedb6de8a40275686b0fce236d2c1dac8917048d2115b392d8c5402",
+    "cutId": "2a1f565a622a59d4403532cde922f920894be361759a3c92363e6dfe3e9f3366",
     "generation": 1,
     "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04"
   },
@@ -260,6 +280,14 @@
       "summary": "Rehearse an interrupted trim and prepare a proof impact job",
       "body": "Restore the scratch owner and review rule from the current line. A disposable cleanup now tests report, abrupt process loss after an unlink, switching off and recovery with independent inventories. The normal and interrupted exercises recovered all 43 and 45 regular files, respectively, including the recorded name and the job output.\n\nPrepare an offline job manifest outside the queue. It compares a 380 MB unpack, one fixed quorum TLC proof and the export fingerprint before, during and after a low-priority four-reader trim. Require matching inputs and state counts and a whole sample overlapping the pass. The submission dry run validated one row. Neither the job nor TLC was started. Quick checks passed 238 tests and 193 replays with clean links, tiers and retired-name checks.",
       "log_sha256": "2da9716166953523c33d5fc9e20fca401999fd3c8d2aec4d477dd4ef2742aefc"
+    },
+    {
+      "change_id": "tlzkowwltursmomturwovzvnkrutwokt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Recover unlanded proof exports from private depth-one bundles",
+      "body": "Add a separate, disabled local-bundle mode. Unpublished sources need one verified bundle per exact commit on the proof volume. A written recovery trial, a fresh isolated Git import, admission and allocation checks and a durable note precede removal. Restore uses the recorded bundle even after a push, replacement, interrupted trim or verified volume switch. Keep the bundles outside all capture and transfer paths.\n\nThe quick check passed 1,849 tests and 193 replays, guide links and both registers. Disposable trials without the original repository restored 43 of 43 regular files and 45 of 45 after an interrupted trim, with identical inventories and a changed file creation mask. Slow tests await integration. No live cleanup or queue change.",
+      "log_sha256": "80cd39f81265dc2aa9f78ddafd0302eb16d313deab69ba3fe587d871f6eb50f3"
     }
   ],
   "logs": {
@@ -404,6 +432,15 @@
       "lines": 5418,
       "gzip_bytes": null,
       "cutId": "4b629d287aedb6de8a40275686b0fce236d2c1dac8917048d2115b392d8c5402",
+      "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04",
+      "generation": 1
+    },
+    "80cd39f81265dc2aa9f78ddafd0302eb16d313deab69ba3fe587d871f6eb50f3": {
+      "url": null,
+      "bytes": 8640206,
+      "lines": 6209,
+      "gzip_bytes": null,
+      "cutId": "2a1f565a622a59d4403532cde922f920894be361759a3c92363e6dfe3e9f3366",
       "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04",
       "generation": 1
     }

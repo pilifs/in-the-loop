@@ -36,8 +36,12 @@ Check the recorded boundaries and current withdrawals before reproducing an answ
 A [trimmed proof export](../jobs/storage.md#moving-trimmed-folders) records where its files belonged.
 A copy changes directory identities. Only a verified volume switch can bind that original record to
 the new directory. Trusting a path alone could restore files into a different attempt.
-The note names the exact source even across a replacement of unpublished history. The cleanup worker
-can check an existing backup. Making a separate bundle could send a private ancestor along with the source.
+The note names the exact source even across a replacement of unpublished history. Published history and
+verified daily backups provide off-machine recovery. An operator can separately accept
+[recovery on the proof volume](../jobs/storage.md#recover-an-unlanded-source-locally) for unpublished work.
+That copy must restore the exact source in isolation before trimming. It omits ancestor history and stays
+outside all transfer paths. Otherwise private history could travel with a job, or a missing local object
+could go unnoticed until restore. Losing the volume can lose both the export and its local recovery copy.
 
 ## A result answers the question that was checked
 

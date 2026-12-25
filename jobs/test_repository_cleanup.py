@@ -16,6 +16,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import attempts
 import job_copies_until_itl as copies
 import pipeline
+import repository_bundle as bundles
 import repository_cleanup as cleanup
 import storage
 import storage_review
@@ -133,6 +134,124 @@ class Export(unittest.TestCase):
 
     def run_cleanup(self, mode="published", **options):
         return cleanup.run_pass(self.router, self.state, mode, **options)
+
+    def unlanded(self, *names):
+        self.pushed = self.source
+        (self.repo / "original").write_bytes(b"unlanded")
+        self.source = self.revision("-p", self.pushed)
+        jobs = [self.make(name) for name in names]
+        for job in jobs:
+            self.router.collected(job.job, job.id)
+        # The receipt landed, the source did not. The writer line has no path to it.
+        self.git("update-ref", copies.LINE, self.revision("-p", self.pushed))
+        self.mode("local-bundle")
+        self.store = self.router.root / storage.EXPORT_BUNDLES
+        return jobs
+
+    def recover(self, job, router=None):
+        run = subprocess.run
+        with mock.patch.object(subprocess, "run", lambda cmd, **kw: None if cmd[0] == "sync" else run(cmd, **kw)), \
+                contextlib.redirect_stdout(None), contextlib.redirect_stderr(None):
+            return copies.restore(router or self.router, job.id)
+
+    @cost("tool")
+    def test_private_bundle_restores_on_a_rebound_volume_without_the_live_repository(self):
+        job, = self.unlanded("single")
+        self.assertEqual(self.run_cleanup("report")["eligible"], 0)
+        self.assertEqual(self.run_cleanup("report-local")["needBundle"], 1)
+        self.assertFalse(self.store.exists())
+        self.assertEqual(self.run_cleanup("local-bundle")["errors"], [])
+        self.assertFalse((job.work_dir / "original").exists())
+        self.assertEqual(copies.relying(self.router), [])
+        self.archive.rows.assert_not_called()
+        self.archive.capture.assert_not_called()
+        self.assertEqual(self.router.reconcile([])["unknown"], [])
+        note = copies.note_of(job.bulk)
+        with bundles.reader(self.router.root, note) as repo:
+            self.assertEqual(bundles.git(repo, "rev-parse", self.source + "^{tree}").decode().strip(),
+                             self.git("rev-parse", self.source + "^{tree}"))
+            with self.assertRaises(subprocess.CalledProcessError):
+                bundles.git(repo, "cat-file", "-e", self.pushed)
+        self.mode("off")
+        self.repo.rename(self.repo.with_name("gone"))
+        moved = storage.Router(self.router.root.with_name("copy"), self.router.control)
+        shutil.copytree(self.router.root, moved.root)
+        self.assertEqual(moved.bind_copy(self.router.root)["trimmedExports"], 1)
+        moved.dbfile.unlink()
+        moved.reconcile([])
+        # Even a cached tree or an inherited object store must not supply the missing Git.
+        with mock.patch.object(copies, "tree", side_effect=AssertionError), \
+                mock.patch.dict(os.environ, GIT_DIR="/missing", GIT_ALTERNATE_OBJECT_DIRECTORIES="/missing"):
+            self.assertEqual(self.recover(job, moved), 0)
+        work = moved.root / job.work_dir.relative_to(self.router.root)
+        self.assertEqual((work / "original").read_bytes(), b"unlanded")
+        self.assertEqual((work / "named").read_bytes(), b"keep")
+        self.assertEqual((work / "mine").read_bytes(), b"new")
+        self.assertEqual(cleanup.bundle_report(moved)["unreferenced"], 1)
+
+    @cost("tool")
+    def test_share_one_written_trial_but_require_a_fresh_independent_import_for_every_trim(self):
+        first, second = self.unlanded("one", "two")
+        with mock.patch.object(bundles, "unpack", wraps=bundles.unpack) as unpack, \
+                mock.patch.object(copies, "put_back", wraps=copies.put_back) as put_back:
+            result = self.run_cleanup("local-bundle")
+        self.assertEqual(result["errors"], [])
+        self.assertEqual(len(result["trimmed"]), 2)
+        self.assertEqual(unpack.call_count, 2)
+        self.assertEqual(put_back.call_count, 1)
+        self.assertNotEqual(unpack.call_args_list[0].args[0], unpack.call_args_list[1].args[0])
+        note = copies.note_of(first.bulk)
+        self.assertEqual(note["localBundle"], copies.note_of(second.bulk)["localBundle"])
+        self.assertEqual(cleanup.bundle_report(self.router),
+                         {"count": 1, "bytes": note["localBundle"]["bytes"], "unreferenced": 0, "unknown": 0})
+        path = self.store / self.source / bundles.BUNDLE
+        with self.assertRaises(storage.Held):
+            self.router.declared_read(path, storage.ORDINARY)
+        self.assertEqual(path.stat().st_mode & 0o777, 0o600)
+        path.write_bytes(path.read_bytes()[:-1])
+        self.assertEqual(self.recover(first), 1)
+        path.unlink()
+        self.assertEqual(self.recover(second), 1)
+        self.assertFalse((first.work_dir / "original").exists())
+        self.assertFalse((second.work_dir / "original").exists())
+
+    @cost("tool")
+    def test_hold_before_unlink_on_failed_recovery_low_space_or_a_changed_bundle(self):
+        job, = self.unlanded("held")
+        with mock.patch.object(bundles, "pack", side_effect=AssertionError):
+            self.assertIn("insufficient room", self.run_cleanup("local-bundle", floor=(10**20, 0))["errors"][0]["why"])
+        with mock.patch.object(copies, "put_back", side_effect=ValueError("failed trial")):
+            self.assertEqual(self.run_cleanup("local-bundle")["errors"][0]["why"], "failed trial")
+        self.assertFalse((self.store / self.source).exists())
+        plan = copies.plan
+        def change(*args, **kw):
+            result = plan(*args, **kw)
+            (self.store / self.source / bundles.BUNDLE).write_bytes(b"changed after rehearsal")
+            return result
+        with mock.patch.object(copies, "plan", change):
+            self.assertIn("differs", self.run_cleanup("local-bundle")["errors"][0]["why"])
+        self.assertFalse(copies.note_of(job.bulk))
+        self.assertEqual((job.work_dir / "original").read_bytes(), b"unlanded")
+
+    @cost("tool")
+    def test_interrupted_local_trim_cannot_switch_sources_even_after_a_push(self):
+        job, = self.unlanded("retry")
+        with mock.patch.object(copies, "check_lease", side_effect=[None, None, storage.Held("stop")]):
+            self.assertEqual(self.run_cleanup("local-bundle")["errors"][0]["why"], "stop")
+        note = copies.note_of(job.bulk)
+        self.assertEqual(note["state"], "trimming")
+        self.git("update-ref", copies.PUSHED, self.source)
+        self.mode("published")
+        self.assertFalse(self.run_cleanup()["trimmed"])
+        self.assertFalse(copies.folders(self.router, self.state)[0])
+        self.mode("local-bundle")
+        self.assertTrue(self.run_cleanup("local-bundle")["trimmed"])
+        finished = copies.note_of(job.bulk)
+        self.assertEqual(finished["localBundle"], note["localBundle"])
+        finished["kept"] = []
+        attempts.write_durably(job.bulk / copies.NOTE, finished)
+        self.assertEqual(self.recover(job), 1)
+        self.assertFalse((job.work_dir / "original").exists())
 
     @cost("tool")
     def test_restore_after_moving_trimmed_exports_and_rebuilding_the_journal(self):
@@ -283,6 +402,34 @@ class Export(unittest.TestCase):
 
 
 class Protection(unittest.TestCase):
+    def test_reap_only_idle_bundle_trials_and_refuse_a_redirected_store(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "work").mkdir()
+            base = bundles.store(root, create=True)
+            retained = base / ("a" * 40)
+            retained.mkdir(mode=0o700)
+            old = base / ".trial-abcd1234"
+            old.mkdir(mode=0o700)
+            (old / "export").write_text("unfinished recovery")
+            with bundles.scratch(base) as live, bundles.scratch(base, reap=True) as new:
+                self.assertFalse(old.exists())
+                self.assertTrue(live.exists() and new.exists() and retained.exists())
+            base.rename(root / "elsewhere")
+            base.symlink_to(root / "elsewhere")
+            with self.assertRaises(storage.Held):
+                bundles.store(root, create=True)
+
+    def test_missing_bundle_fields_and_changed_state_cannot_fall_back_to_the_checkout(self):
+        source = "a" * 40
+        note = {"schema": bundles.SCHEMA, "localBundle": {"source": source}, "source": source,
+                "modes": {"file": 0o644}, "state": "trimmed"}
+        note["planSha256"] = bundles.plan_digest(note)
+        bundles.validate(note)
+        for change in ({"state": "restored"}, {"schema": "repository-copy/v2"}, {"localBundle": None}, {"kept": []}):
+            with self.assertRaises(storage.Held):
+                bundles.validate({**note, **change})
+
     def test_protected_refuses_uncertain_or_private_history_before_looking_at_any_export(self):
         writer = mock.Mock()
         writer.ref.return_value = "a" * 40
