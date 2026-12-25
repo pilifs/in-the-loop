@@ -217,7 +217,8 @@ def receipt(satisfied=False):
 
 
 def authority():
-    result = Mock(spec=["look", "receipt", "ancestor", "current_revision"])
+    result = Mock(spec=["look", "receipt", "ancestor", "current_revision", "mode"])
+    result.mode.return_value = {"ref": None}
     result.current_revision.side_effect = lambda revision: revision
     result.look.return_value = {LINE: (TIP, None), JOURNAL: (DESCRIPTOR, dict(after=TIP))}
     result.ancestor.return_value = True
@@ -239,6 +240,40 @@ class WriterEvidence(unittest.TestCase):
             a.receipt.return_value = receipt()
             a.receipt.return_value["evidence"]["integrity"][field] = value
             self.assertEqual(source.writer(a, [REV]).results[0].state, "conflict")
+
+    def test_a_closed_receipt_disagreement_is_local_but_an_open_one_still_matters(self):
+        landing = Writer(TIP, DESCRIPTOR, (Inclusion(REV, "conflict"),))
+        events = [WORKER, REVIEW, status(3), status(4, "r", "reviewed")]
+        active = snapshot(events, writer=landing)
+        self.assertEqual(active["coverage"]["gaps"], ["writer-conflict"])
+        self.assertEqual(reasons(active["rounds"][0]), ["check-writer"])
+        events += [status(5, state="closed"), status(6, "r", "closed")]
+        view = snapshot(events, (replace(W, active=False), replace(R, active=False)), landing)
+        past, = view["rounds"]
+        self.assertIn("writer-conflict", past["missing"])
+        self.assertEqual((past["actions"], view["coverage"]["gaps"]), ([], []))
+        self.assertEqual(commands.overview(view).code, 0)
+
+    def test_replaced_history_reaches_private_children_but_not_an_ordinary_stack(self):
+        a = authority()
+        a.mode.return_value = dict(ref=DESCRIPTOR, excluded=[MERGE])
+        a.receipt.return_value = None
+        a.ancestor.side_effect = lambda old, new: (old, new) == (MERGE, BASE)
+        events = [WORKER, REVIEW, status(3), status(4, "r", "reviewed")]
+        work = Journal("demo", "head", 4, tuple(events), (W, R))
+        self.assertEqual(pairs.open_bases(work), [BASE])
+        moved = source.writer(a, [REV], pairs.open_bases(work))
+        self.assertEqual(moved.replaced_bases, (BASE,))
+        self.assertEqual(reasons(row(*events[2:], writer=moved)), ["move"])
+        self.assertEqual(reasons(row(status(3), writer=moved)), ["move"])
+        a.ancestor.return_value, a.ancestor.side_effect = False, None
+        normal = source.writer(a, [REV], [BASE])
+        self.assertEqual(reasons(row(*events[2:], writer=normal)), ["verify"])
+        a.ancestor.side_effect = [False, OSError("missing base")]
+        uncertain = source.writer(a, [REV], [BASE])
+        self.assertEqual(reasons(row(*events[2:], writer=uncertain)), ["check-writer"])
+        a.mode.side_effect = [dict(ref=BASE), dict(ref=TIP)]
+        self.assertEqual(source.writer(a, [], [BASE]).problem, "writer-moved")
 
     def test_moving_line_and_unrelated_descriptors_cannot_establish_inclusion(self):
         a = authority()

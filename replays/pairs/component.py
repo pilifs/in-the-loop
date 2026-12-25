@@ -15,7 +15,7 @@ def answer(given):
     bindings = tuple(pairs.Binding(**binding) for binding in given["bindings"])
     work = pairs.Journal("demo", "work", events[-1].seq, events, bindings)
     results = tuple(pairs.Inclusion(**result) for result in given["results"])
-    writer = pairs.Writer("line", "writer", results)
+    writer = pairs.Writer("line", "writer", results, replaced_bases=tuple(given.get("replaced", ())))
     view = pairs.evaluate(work, writer, 0)
     return [dict(coverage=r["review"]["state"], integration=r["integration"]["state"], ready=r["ready"],
                  actions=[[a["owner"], a["reason"]] for a in r["actions"]],

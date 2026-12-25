@@ -27,6 +27,8 @@ Read **Needs you** as a suggestion to verify. A declared stop followed by severa
 
 When a handoff reports its base as its head, the desk shows `no-change`. Review can continue on that scope. Even if an earlier round landed the base, this handoff supplies no new candidate to verify or clean up.
 
+If a handoff base descends from history the writer has replaced, the worker needs to coordinate a move and refresh both reports. A base on an earlier private part remains valid unless it contains replaced history. The desk never performs the move. Receipt disagreement on a closed round stays in its history without reopening the round or making current coverage partial. Missing live writer evidence still needs a check.
+
 **Coming up** names the next check and owner. A direct acceptance can admit a merge commit. A satisfied request found the revision already included. Indirect inclusion has ancestry evidence without a direct receipt. Each owner's close is separate. A closed roster cannot prove a landing. **Watcher questions** need the owning queue, outside this view.
 
 Use `--full` for reasons, expiry, event IDs and history. In `--json`, compare two saved answers offline.

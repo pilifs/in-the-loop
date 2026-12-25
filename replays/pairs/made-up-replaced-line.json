@@ -1,0 +1,135 @@
+{
+ "id": "made-up/replaced-line",
+ "why": "A replaced line leaves one historical receipt in doubt. The closed owner has no work. The open worker needs a new base despite the exact review.",
+ "input": {
+  "events": [
+   {
+    "seq": 1,
+    "id": "a",
+    "kind": "PairAssigned",
+    "member": "a",
+    "seat": "Smith",
+    "team": "example",
+    "round": "repair",
+    "role": "worker"
+   },
+   {
+    "seq": 2,
+    "id": "b",
+    "kind": "PairAssigned",
+    "member": "b",
+    "seat": "Lee",
+    "team": "example",
+    "round": "repair",
+    "role": "reviewer"
+   },
+   {
+    "seq": 3,
+    "id": "send",
+    "kind": "PairHandoff",
+    "member": "a",
+    "state": "handoff",
+    "actor": "first",
+    "phase": "final",
+    "base": "1111111111111111111111111111111111111111",
+    "revision": "2222222222222222222222222222222222222222",
+    "report": true
+   },
+   {
+    "seq": 4,
+    "id": "seen",
+    "kind": "PairHandoff",
+    "member": "b",
+    "state": "reviewed",
+    "actor": "second",
+    "phase": "final",
+    "base": "1111111111111111111111111111111111111111",
+    "report": true,
+    "revision": "2222222222222222222222222222222222222222"
+   },
+   {
+    "seq": 5,
+    "id": "c",
+    "kind": "PairAssigned",
+    "member": "c",
+    "seat": "Jo",
+    "team": "example",
+    "round": "previous",
+    "role": "worker"
+   },
+   {
+    "seq": 6,
+    "id": "prior",
+    "kind": "PairHandoff",
+    "member": "c",
+    "state": "handoff",
+    "actor": "first",
+    "phase": "final",
+    "base": "1111111111111111111111111111111111111111",
+    "revision": "3333333333333333333333333333333333333333",
+    "report": true
+   },
+   {
+    "kind": "PairHandoff",
+    "member": "c",
+    "id": "end",
+    "state": "closed",
+    "phase": "finish",
+    "seq": 7
+   }
+  ],
+  "bindings": [
+   {
+    "member": "a",
+    "active": true,
+    "generation": 1,
+    "owner": "first",
+    "held": []
+   },
+   {
+    "member": "b",
+    "active": true,
+    "generation": 1,
+    "owner": "second"
+   },
+   {
+    "member": "c",
+    "active": false
+   }
+  ],
+  "results": [
+   {
+    "incoming": "2222222222222222222222222222222222222222",
+    "state": "outside"
+   },
+   {
+    "incoming": "3333333333333333333333333333333333333333",
+    "state": "conflict"
+   }
+  ],
+  "replaced": [
+   "1111111111111111111111111111111111111111"
+  ]
+ },
+ "answer": [
+  {
+   "coverage": "observed-match",
+   "integration": "outside",
+   "ready": null,
+   "actions": [
+    [
+     "Smith",
+     "move"
+    ]
+   ],
+   "batches": []
+  },
+  {
+   "coverage": "unknown",
+   "integration": "conflict",
+   "ready": null,
+   "actions": [],
+   "batches": []
+  }
+ ]
+}

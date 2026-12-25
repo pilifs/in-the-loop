@@ -11,7 +11,7 @@ import re
 
 from factory.base.refs import OID, key
 
-POLICY = "pairs-desk/2"
+POLICY = "pairs-desk/3"
 INCLUDED = ("accepted", "satisfied", "indirect")
 
 
@@ -82,6 +82,9 @@ class Writer:
     journal: str
     results: tuple[Inclusion, ...] = ()
     problem: str = ""
+    replaced_bases: tuple[str, ...] = ()
+    unknown_bases: tuple[str, ...] = ()
+    control: str | None = None
 
 
 def progress(events):
@@ -89,10 +92,19 @@ def progress(events):
     return {e.member: e for e in events if e.kind == "PairHandoff" and e.state != "closed"}
 
 
-def candidates(events):
+def handoffs(events):
     last = progress(events)
-    return sorted({p.revision for e in events if e.kind == "PairAssigned" and e.role == "worker"
-                   and (p := last.get(e.id)) and p.state == "handoff" and p.revision and p.revision != p.base})
+    return [p for e in events if e.kind == "PairAssigned" and e.role == "worker"
+            and (p := last.get(e.id)) and p.state == "handoff" and p.revision]
+
+
+def candidates(events):
+    return sorted({p.revision for p in handoffs(events) if p.revision != p.base})
+
+
+def open_bases(journal):
+    active = {b.member for b in journal.bindings if b.active}
+    return sorted({p.base for p in handoffs(journal.events) if p.member in active and p.base})
 
 
 def timeline(e):
@@ -224,6 +236,7 @@ CHECKS = {
     "check-offers": ("Verify the remaining offers", "holding ends"),
     "check-holding": ("Recheck ownership and holding", "binding and queues confirmed"),
     "check-binding": ("Verify the current assignment", "binding and report confirmed"),
+    "move": ("Arrange a move to the current line and refresh both reports", "the reported base changes"),
     "check-move": ("Reconcile the workspace move at return", "move checked"),
     "blocked": ("Verify the reported blocker", "work report changes"),
     "incomplete": ("Identify the outstanding check", "work report changes"),
@@ -256,12 +269,19 @@ def describe(journal, writer, events, bindings, results):
         integration = Inclusion(incoming, "no-change")
     elif writer.problem and incoming:
         integration = Inclusion(incoming, "unknown")
-    included = integration.state in INCLUDED
     closed = all(p["cleanup"] == "closed" for p in people)
+    base = report.get("base") if incoming and worker["active"] else None
+    replaced = base in writer.replaced_bases and not writer.problem
+    unknown = base in writer.unknown_bases
+    included = integration.state in INCLUDED and not (replaced or unknown)
     missing = sorted({gap for p in people for gap in p["missing"]})
-    if integration.state in ("unknown", "conflict"):
-        missing.append("writer-" + integration.state)
+    # Historical integration gaps stay visible on their own rows. Only an
+    # open assignment can need a writer check or affect current coverage.
     problems = list(missing)
+    if integration.state in ("unknown", "conflict") or unknown:
+        missing.append("writer-base-unknown" if unknown else "writer-" + integration.state)
+        if not closed:
+            problems.append(missing[-1])
     if not closed:
         missing.extend(["required-reviewers", "verdicts", "series-checks", "preview", "authorization"])
 
@@ -295,10 +315,12 @@ def describe(journal, writer, events, bindings, results):
             p["cleanup"] = "due"
             suggest(p, "cleanup", evidence)
 
-    if worker and incoming and not included:
-        if "writer-" + integration.state in problems:
+    if worker and incoming and not included and not closed:
+        if replaced and worker["current"]:
+            suggest(worker, "move", [report["id"]])
+        elif unknown or integration.state in ("unknown", "conflict"):
             suggest(worker, "check-writer", [report["id"]])
-        if scope(worker, "handoff"):
+        elif scope(worker, "handoff"):
             if review["state"] == "unknown":
                 suggest(worker, "roster", [report["id"]])
             elif review["state"] == "observed-match":
@@ -330,6 +352,7 @@ def describe(journal, writer, events, bindings, results):
         action.update(material=key([basis, action["subject"]]), pin=writer.line or None, missing=missing)
     return dict(subject=subject, material=version, team=team, round=name, closed=closed,
                 seats=people, review=review, integration=asdict(integration), pin=writer.line or None,
+                baseReplaced=replaced if base and not (unknown or writer.problem) else None,
                 ready=None, missing=missing, problems=problems, actions=actions,
                 history=[timeline(e) for e in events])
 
@@ -356,6 +379,6 @@ def evaluate(journal: Journal, writer: Writer, now_ms: int):
     return dict(schema="factory.pairs.desk/v1", policy=POLICY, observedAt=now_ms,
                 cut=dict(repository=journal.repository or None, head=journal.head or None,
                          seq=journal.seq if journal.head else None, line=writer.line or None,
-                         writerJournal=writer.journal or None),
+                         writerJournal=writer.journal or None, writerControl=writer.control),
                 coverage=dict(roster=roster, gaps=sorted(gaps), watcher="unknown", clients="unknown"),
                 rounds=rounds)
