@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T17:31:35.909Z",
-  "ended": "2026-12-25T17:07:42.986Z",
-  "duration_seconds": 84967,
+  "ended": "2026-12-25T17:15:32.119Z",
+  "duration_seconds": 85436,
   "stats": {
     "turns": 9,
-    "api_calls": 637,
-    "tool_calls": 1165,
+    "api_calls": 675,
+    "tool_calls": 1238,
     "tool_errors": 14,
     "compactions": 2,
-    "peak_context_tokens": 356727,
+    "peak_context_tokens": 389559,
     "usage": {
-      "input_tokens": 1045991,
-      "output_tokens": 218174,
-      "cache_read_input_tokens": 118543363,
+      "input_tokens": 1457557,
+      "output_tokens": 233882,
+      "cache_read_input_tokens": 132309164,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 620,
-    "Bash": 505,
-    "apply_patch": 33,
+    "exec": 658,
+    "Bash": 537,
+    "apply_patch": 36,
     "wait": 5,
     "request_user_input_async": 1,
     "send_message_to_user_async": 1
@@ -54,6 +54,9 @@
     "~/code/in-the-loop-set/jobs/test_delayed_setup.py",
     "~/code/in-the-loop-set/jobs/test_source_grants.py",
     "~/code/in-the-loop-set/verification/findings.md",
+    "~/code/in-the-loop-set/verification/storage/cleanup_impact.py",
+    "~/code/in-the-loop-set/verification/storage/cleanup_trial.py",
+    "~/code/in-the-loop-set/verification/storage/test_cleanup_impact.py",
     "~/code/in-the-loop-st/docs/architecture.md",
     "~/code/in-the-loop-st/jobs/job_copies_until_itl.py",
     "~/code/in-the-loop-st/jobs/storage.md",
@@ -99,24 +102,24 @@
     {
       "index": 2,
       "started": "2026-12-25T02:01:43.179Z",
-      "ended": "2026-12-25T17:07:42.986Z",
+      "ended": "2026-12-25T17:15:32.119Z",
       "turns": 2,
-      "api_calls": 211,
+      "api_calls": 249,
       "usage": {
-        "input_tokens": 556134,
-        "output_tokens": 72601,
-        "cache_read_input_tokens": 42613406,
+        "input_tokens": 967700,
+        "output_tokens": 88309,
+        "cache_read_input_tokens": 56379207,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 356727
+      "peak_context_tokens": 389559
     }
   ],
   "log": {
-    "sha256": "3f70c1e9fded98ad576dfcd4cf51d53f0d4ecf35d99dcf2e4603ca1161893fd0",
-    "bytes": 7204767,
-    "lines": 5106,
+    "sha256": "2da9716166953523c33d5fc9e20fca401999fd3c8d2aec4d477dd4ef2742aefc",
+    "bytes": 7470367,
+    "lines": 5418,
     "gzip_bytes": null,
-    "cutId": "df527ded09e7467eb4bd082f162f16d1d7b39a1a17c8250e83183a51cff277a5",
+    "cutId": "4b629d287aedb6de8a40275686b0fce236d2c1dac8917048d2115b392d8c5402",
     "generation": 1,
     "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04"
   },
@@ -249,6 +252,14 @@
       "summary": "Merge proof export cleanup with replaceable writer history",
       "body": "Keep automatic cleanup off by default. Retain the manual backup and recovery checks, require the exact source after a writer replacement and use the same verified daily backup for protected cleanup. No cleanup path can create or transfer a source bundle. Protected passes refuse private or uncertain history and unlanded sources remain whole. Test on disposable sources, including a retained commit and a Git replacement, and verify the queue reader without the full tools directory.\n\nThe two-parent quick selection passed except for six missing entries in the generated script inventory. Regeneration reconciled all 438 tracked scripts. The quick comparison to the line passed 1,855 tests and 193 replays with clean guide, tier and retired-name checks. The now-slower inventory case was omitted by the quick selector. No slow sweep was requested.",
       "log_sha256": "3f70c1e9fded98ad576dfcd4cf51d53f0d4ecf35d99dcf2e4603ca1161893fd0"
+    },
+    {
+      "change_id": "zxtxrowpnrrqvkzovkpmoryvxtkuxkvq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Rehearse an interrupted trim and prepare a proof impact job",
+      "body": "Restore the scratch owner and review rule from the current line. A disposable cleanup now tests report, abrupt process loss after an unlink, switching off and recovery with independent inventories. The normal and interrupted exercises recovered all 43 and 45 regular files, respectively, including the recorded name and the job output.\n\nPrepare an offline job manifest outside the queue. It compares a 380 MB unpack, one fixed quorum TLC proof and the export fingerprint before, during and after a low-priority four-reader trim. Require matching inputs and state counts and a whole sample overlapping the pass. The submission dry run validated one row. Neither the job nor TLC was started. Quick checks passed 238 tests and 193 replays with clean links, tiers and retired-name checks.",
+      "log_sha256": "2da9716166953523c33d5fc9e20fca401999fd3c8d2aec4d477dd4ef2742aefc"
     }
   ],
   "logs": {
@@ -384,6 +395,15 @@
       "lines": 5106,
       "gzip_bytes": null,
       "cutId": "df527ded09e7467eb4bd082f162f16d1d7b39a1a17c8250e83183a51cff277a5",
+      "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04",
+      "generation": 1
+    },
+    "2da9716166953523c33d5fc9e20fca401999fd3c8d2aec4d477dd4ef2742aefc": {
+      "url": null,
+      "bytes": 7470367,
+      "lines": 5418,
+      "gzip_bytes": null,
+      "cutId": "4b629d287aedb6de8a40275686b0fce236d2c1dac8917048d2115b392d8c5402",
       "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04",
       "generation": 1
     }

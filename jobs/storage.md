@@ -17,6 +17,8 @@ python3 jobs/pipeline.py storage explain --job JOB
 python3 jobs/pipeline.py storage explain --key KEY
 ```
 
+The copies of a run’s scratch are such a folder too, with the run as its owner ([scratch_copy.py](../factory/briefs/scratch_copy.py)). Review and release it only once the run has landed and the user agrees.
+
 Scratch output includes the private writable directory and allocation ID. Keep the ID at handoff. The worker's checkout determines its access scope. Project lookup joins Git references to the journal by key and counts the matching local trees by inode. Its occupancy includes exclusive blocks and blocks with hard links outside the selection. The query counts the readiness symlink itself and leaves its target to the allocation that owns it. The public reference names the digest and file totals. The machine journal tracks paths, holders and deadlines. [Storage classes](storage-policy.json)
 
 Inspect the report with `python3 jobs/pipeline.py storage plan`. Record the producer's disposition with `storage review ID --disposition TEXT`. Release a reviewed allocation with `storage release ID --generation GENERATION`. A lease taken since the plan holds it. Use `storage undo ID` during the fourteen-day grace period. An occupied destination keeps both copies. Quarantine stays on the same filesystem and frees zero blocks. Purge requires the machine setting and a fresh eligibility check.
@@ -115,7 +117,15 @@ The tool checks the archive receipt and compares the local backup's SHA-256 befo
 
 #### Check recovery on a disposable volume
 
-Run `python3 verification/storage/cleanup_trial.py` for a small synthetic export. Queue the [full-size drill](../verification/storage/cleanup_trial.py) with `--full` and an explicit output path. It generates its own Git history, storage journal and archive stand-ins. The inventory covers paths, file types, file modes, modification times, sizes and contents. Timing one synthetic export estimates the cost of a pass. Production throughput and the effect of background I/O on jobs require separate matched measurements.
+Run `python3 verification/storage/cleanup_trial.py` for a small synthetic export. Add `--crash` to stop the editor between removals and restore directly from the interrupted note. Both trials use their own machine settings, Git history, storage journal and archive stand-ins. They exercise reporting, trimming, switching off and restoring while off. The independent inventory covers every path, file type and link target, plus regular file modes, modification times, sizes and contents. A full-size drill needs a queue job, `--full` and an explicit output path.
+
+#### Measure a proof beside cleanup
+
+The [queue manifest](../verification/storage/cleanup-impact.manifest.json) is a prepared request. From a line containing this change, validate it with `python3 jobs/pipeline.py submit --manifest verification/storage/cleanup-impact.manifest.json --dry-run --json`. Submit it only in an agreed pause after proof-03 with no other jobs running. Keep automatic cleanup off for the comparison. The job gets Java and TLC through the verification workload. Both the disposable volume and fresh proof directories live in its writable export. It needs neither a nested mount nor filesystem cloning.
+
+Each [measurement](../verification/storage/cleanup_impact.py) unpacks a fresh synthetic export of 10,000 files (380 MB), runs the [quorum crash model](../examples/apps/quorum/spec/TwoPhaseCommitCrash.cfg) with one TLC worker and fingerprints the exported data. The smaller export lets several samples fit into a single trim. Their fingerprints must agree. One warm-up precedes three controls, repeated proofs beside one low-priority cleanup of 107,000 synthetic files, then three controls. Each proof must finish with the expected verdict and 3,448 distinct states. The job fails if no proof fits entirely inside the pass or if the restored inventory differs.
+
+In `verification/storage/cleanup-impact.json`, compare `proof.summary.concurrentSeconds` with `baselineSeconds` and inspect `beforeSeconds` and `afterSeconds` for drift. These are medians for the complete sample. The `phases` table separates unpack, TLC and fingerprint times. A positive `deltaPercent` means the proof took longer. Partial overlaps remain in the raw samples. The two processes share one job budget. The result covers this proof step under that load. It does not measure admission, collection or a production queue's throughput.
 
 #### Time the work before and after a job finishes
 
