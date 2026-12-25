@@ -450,6 +450,48 @@ def starting_checkout():
     return ROOT
 
 
+def _summarize_scheduling_notice(said, expected_pid):
+    """Typed summary of a parsed scheduling.json document without diagnostics or paths."""
+    if not isinstance(said, dict):
+        return {"status": "error", "expectedPid": expected_pid, "error": "TypeError"}
+    obs = {"status": "read", "expectedPid": expected_pid, "pid": said.get("pid")}
+    jobs = said.get("jobs", {})
+    if not isinstance(jobs, dict):
+        return {"status": "error", "expectedPid": expected_pid, "pid": said.get("pid"), "error": "TypeError"}
+    saved = {}
+    for job_id, entry in jobs.items():
+        if not isinstance(job_id, str) or not isinstance(entry, dict):
+            continue
+        item = {}
+        if "state" in entry:
+            item["state"] = entry["state"]
+        for key in ("spec", "sourceCommit", "runner"):
+            if key in entry:
+                item[key] = entry[key]
+        saved[job_id] = item
+    obs["jobs"] = saved
+    return obs
+
+
+def _read_scheduling_notice(state_dir, expected_pid):
+    """Read STATE/scheduling.json once for the job view and its shadow observation."""
+    if not expected_pid or state_dir is None:
+        return {}, {"status": "no-runner"}
+    try:
+        said = json.loads((Path(state_dir) / "scheduling.json").read_text())
+    except FileNotFoundError:
+        return {}, {"status": "absent", "expectedPid": expected_pid}
+    except (OSError, ValueError) as exc:
+        return {}, {"status": "error", "expectedPid": expected_pid, "error": type(exc).__name__}
+    try:
+        obs = _summarize_scheduling_notice(said, expected_pid)
+    except (Exception, SystemExit) as exc:  # The observation must never interrupt the view.
+        obs = {"status": "unavailable", "expectedPid": expected_pid, "error": type(exc).__name__}
+    # Preserve the original document, including a malformed publication that
+    # the job view would reject. Only the shadow reads the summary.
+    return said, obs
+
+
 def format_read(pid, mine, away, away_record):
     """Which level of the job format the code reads that runs this repository's jobs, and whose code that is: the
     runner at work here, the runner at work in another workspace, or the checkout one would be started from."""
@@ -4243,27 +4285,21 @@ def lifecycle_view(config, revs, full=(), *, with_steps=False, for_now=False):
     away = set((runner_away or {}).get("running") or ())
     staged_away = (there or {}).get("finished") or {}
     decided, disk_said, early_setup = {}, None, {}
-    if pid:
-        try:
-            said = json.loads((state / "scheduling.json").read_text())
-            decided = said.get("jobs", {}) if said.get("pid") == pid else {}
-            disk_said = said.get("disk") if said.get("pid") == pid else None
-            early_setup = said.get("earlySetup", {}) if said.get("pid") == pid else {}
-        except (OSError, ValueError):
-            pass
+    said_local, local_notice = _read_scheduling_notice(state, pid)
+    if pid and said_local.get("pid") == pid:
+        decided = said_local.get("jobs", {})
+        disk_said = said_local.get("disk")
+        early_setup = said_local.get("earlySetup", {})
     # The runner at work in another workspace is the one that runs this workspace's jobs: what it decided about a job
     # it has not started (not a job of its format, held, no room) is read from its state, where it publishes it. A
     # job it would not read was `queued` with no reason here, and nothing said why it never started (VF-097 item 17).
     away_state = Path(runner_away["root"]) / "verification" / ".state" if runner_away and runner_away.get("root") else None
     decided_away = {}
-    if away_state is not None:
-        try:
-            said = json.loads((away_state / "scheduling.json").read_text())
-            decided_away = said.get("jobs", {}) if said.get("pid") == runner_away["pid"] else {}
-            if not early_setup and said.get("pid") == runner_away["pid"]:
-                early_setup = said.get("earlySetup", {})
-        except (OSError, ValueError):
-            pass
+    said_away, away_notice = _read_scheduling_notice(away_state, runner_away["pid"] if runner_away else None)
+    if away_state is not None and said_away.get("pid") == runner_away["pid"]:
+        decided_away = said_away.get("jobs", {})
+        if not early_setup:
+            early_setup = said_away.get("earlySetup", {})
     mine = runner_record(state, pid)
     reads = format_read(pid, mine, runner_away, runner_record(away_state, runner_away["pid"]) if away_state is not None else None)
     previous = {}
@@ -4559,7 +4595,7 @@ def lifecycle_view(config, revs, full=(), *, with_steps=False, for_now=False):
         # `code`: what the runner at work here recorded of its own code; `reads`: the level of the job format the code
         # reads that runs this repository's jobs, and whose code that is; `thisCheckout`: this checkout's own, which is
         # what a job submitted here is written with. A runner whose code is not its checkout's hands over when idle.
-        "runner": runner,
+        "runner": {**runner, "notices": {"local": local_notice, "away": away_notice}},
         # Admission stopped for the whole repository (`drain`; `admit` resumes it), or null: running jobs finish, none starts.
         "drain": drain,
         # The early setups the brief queue permits now, as it wrote them (jobs/setup_permits.py), or null: a queued job

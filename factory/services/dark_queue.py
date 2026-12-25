@@ -46,7 +46,7 @@ SLICE, SPEND = 100, 40    # looks and seconds for one pass here. The rest waits 
 PAUSE = timedelta(minutes=10)    # reading the queue takes seconds, so several looks are decided together
 RULES = {"starts": ("factory.services.dark_jobs", "scheduling", "brief_source", "setup_permits", "admission_look", "assembly_capacity", "runner_capacity",
                     "worker_slots"),
-         "keeper": ("factory.services.dark_jobs", "scheduling", "brief_source", "setup_permits", "batch")}
+         "keeper": ("factory.services.dark_jobs", "scheduling", "brief_source", "setup_permits", "batch", "admission_history")}
 
 
 def known() -> dict | None:

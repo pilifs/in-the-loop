@@ -1,16 +1,24 @@
 """What itl says about the job queue, from one pass of the runner and one made-up fact at a time. The runner's own tests check the same
 code against every pass of a real runner (verification/test_pipeline.py, `decide_again`)."""
+import contextlib
+from datetime import datetime, timezone
+import io
 import json
+import os
 from pathlib import Path
 import sys
+import tempfile
 import unittest
 from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "jobs")]
+import admission_history  # noqa: E402
 import pipeline  # noqa: E402
 import setup_permits  # noqa: E402
+from factory.base import decided  # noqa: E402
 from factory.base.problem import Problem  # noqa: E402
+from factory.briefs import queue_keeping  # noqa: E402
 from factory.services import dark_jobs  # noqa: E402
 
 KEY = "k" * 64
@@ -262,6 +270,233 @@ class OneFactAtATime(unittest.TestCase):
         # Nothing is known of why e and f left the queue. So if itl still has them, that's a difference.
         self.assertEqual(said, dark_jobs.comparable(["b"], {"a": "deferred", "c": "invalid", "d": "blocked", "x": "left"}, ["b", "a"], {"b": "rev"}))
         self.assertNotEqual(said["order"], dark_jobs.comparable([], {}, ["a", "b"], {})["order"])
+
+    def test_runner_notices_apply_only_when_valid_and_missing_capture_stays_unread(self):
+        code = "c" * 64
+        other_code = "d" * 64
+        store = {"builds": {"reader": [[KEY, "receipt", "satisfied"]]}}
+        finished_a = {"finished": {"a": ["passed", "2026-12-24T01:50:00+00:00", False]}}
+        reader_spec = admission_history._digest(READER)
+        notice_block = lambda local, away=None, **more: {
+            "notices": {"local": local, "away": away or {"status": "no-runner"}, "code": code,
+                        "level": 1, "landedLevel": 1, "handsOver": False, **more}
+        }
+        read = lambda jobs, pid=100, expected=100: {"status": "read", "expectedPid": expected, "pid": pid, "jobs": jobs}
+        spec_entry = lambda state, **over: {"state": state, "spec": reader_spec, "sourceCommit": "rev", "runner": code, **over}
+        for label, expected, jobs, facts in (
+                ("local absent keeps runner", {"runner": ["other", "reader"]}, [READER, OTHER],
+                 store | notice_block({"status": "absent", "expectedPid": 100})),
+                ("local error keeps runner", {"runner": ["other", "reader"]}, [READER, OTHER],
+                 store | notice_block({"status": "error", "expectedPid": 100, "error": "JSONDecodeError"})),
+                ("local waiting suppresses runner", {"runner": ["other"]}, [READER, OTHER],
+                 store | notice_block(read({"reader": {"state": "waiting"}}))),
+                ("local held suppresses runner", {"runner": ["other"]}, [READER, OTHER],
+                 store | notice_block(read({"reader": {"state": "held"}}))),
+                ("local invalid suppresses runner", {"runner": ["other"]}, [READER, OTHER],
+                 store | notice_block(read({"reader": {"state": "invalid"}}))),
+                ("local deferred keeps runner", {"runner": ["other", "reader"]}, [READER, OTHER],
+                 store | notice_block(read({"reader": {"state": "deferred"}}))),
+                ("local wrong pid ignored", {"runner": ["other", "reader"]}, [READER, OTHER],
+                 store | notice_block(read({"reader": {"state": "waiting"}}, pid=101, expected=100))),
+                ("away waiting suppresses runner", {"runner": ["other"]}, [READER, OTHER],
+                 store | notice_block({"status": "no-runner"}, read({"reader": {"state": "waiting"}}))),
+                ("away deferred keeps runner", {"runner": ["other", "reader"]}, [READER, OTHER],
+                 store | notice_block({"status": "no-runner"}, read({"reader": {"state": "deferred"}}))),
+                ("away wrong pid ignored", {"runner": ["other", "reader"]}, [READER, OTHER],
+                 store | notice_block({"status": "no-runner"}, read({"reader": {"state": "held"}}, pid=202, expected=201))),
+                ("matching spec and runner code applies", {"runner": ["other"]}, [READER, OTHER],
+                 store | notice_block(read({"reader": spec_entry("held")}))),
+                ("mismatched spec digest ignored", {"runner": ["other", "reader"]}, [READER, OTHER],
+                 store | notice_block(read({"reader": spec_entry("held", spec="0" * 64)}))),
+                ("mismatched sourceCommit ignored", {"runner": ["other", "reader"]}, [READER, OTHER],
+                 store | notice_block(read({"reader": spec_entry("held", sourceCommit="other-rev")}))),
+                ("mismatched runner code digest ignored", {"runner": ["other", "reader"]}, [READER, OTHER],
+                 store | notice_block(read({"reader": spec_entry("held", runner=other_code)}))),
+                ("handover defers newer format despite held notice", {"runner": ["a"]}, [A | {"format": 2}],
+                 {"level": 2} | notice_block(read({"a": {"state": "held"}}), level=1, landedLevel=2, handsOver=True)),
+                ("deferred notice proves runner read newer format", {"runner": ["a"]}, [A | {"format": 2}],
+                 {"level": 1} | notice_block(read({"a": {"state": "deferred"}}), level=1, landedLevel=1, handsOver=False)),
+                ("invalid notice removes dependency from early collection", {}, [A, B],
+                 finished_a | notice_block(read({"b": {"state": "invalid"}}))),
+                ("unavailable notice surfaces unread", {"runner": ["other", "reader"], "unread": ["runner-notices"]}, [READER, OTHER],
+                 store | notice_block({"status": "unavailable", "expectedPid": 100, "error": "RuntimeError"})),
+                ("malformed notices block surfaces unread", {"runner": ["other", "reader"], "unread": ["runner-notices"]}, [READER, OTHER],
+                 store | {"notices": "bad"}),
+                ("read without jobs dict surfaces unread", {"runner": ["other", "reader"], "unread": ["runner-notices"]}, [READER, OTHER],
+                 store | notice_block({"status": "read", "expectedPid": 100, "pid": 100})),
+        ):
+            with self.subTest(label):
+                look = dark_jobs.keeper_saw({"look": KEEPS | facts})
+                self.assertEqual(dark_jobs.due(look, dark_jobs.nearby(look), files(jobs)), expected)
+                self.assertEqual(dark_jobs.due(look, **dark_jobs.relevant(look, dark_jobs.nearby(look), files(jobs))), expected)
+
+
+class RunnerNoticeObservations(unittest.TestCase):
+    """End-to-end invariant checks across real lifecycle_view, queue_keeping and dark_jobs."""
+
+    class _Frozen(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return cls(2026, 12, 24, 21, 37, 9, tzinfo=timezone.utc)
+
+    def _run_view(self, root, *, jobs, pid, elsewhere=None, code_digest="e" * 64, reads=None):
+        config = {"runner": {"state_dir": root, "machine_name": "fixture",
+                             "readiness_dir": str(root / "readiness"), "fetch_allow": []}}
+        store = mock.Mock()
+        store.router.wait_reason.return_value = None
+        store.check.return_value = {"state": "satisfied", "why": "fixture"}
+        reads = reads or {"level": 13, "landedLevel": 13, "handsOver": False, "code": {"digest": code_digest}}
+        fixtures = dict(
+            collected_index={}, recorded_on_heads={}, queued_jobs=[(j, j["id"], "rev") for j in jobs],
+            runner_pid=pid, workspace_elsewhere=elsewhere, runner_record={},
+            format_read=reads, drain_mark=None, permits_now=None, load_priorities={},
+            originals=None, repo_store=None, validate=[], project_problems=[], plan=None,
+            format_needed=(1, []), disk_view={}, job_format={"level": 13}, code_digest=code_digest,
+            request_operation=None, sources_not_allowed=[], collected_not_committed=[])
+        with contextlib.ExitStack() as stack:
+            stack.enter_context(mock.patch.object(pipeline, "ROOT", root))
+            stack.enter_context(mock.patch.object(queue_keeping, "datetime", self._Frozen))
+            for name, value in fixtures.items():
+                stack.enter_context(mock.patch.object(pipeline, name, return_value=value))
+            for obj, name, value in ((pipeline.storage.Router, "from_runner", None),
+                                     (pipeline.readiness, "Store", store),
+                                     (pipeline.layout, "results", {}),
+                                     (pipeline.layout, "jobs", [])):
+                stack.enter_context(mock.patch.object(obj, name, return_value=value))
+            status = pipeline.lifecycle_view(config, ["fixture"])
+            evidence = {}
+            plans = queue_keeping.proposals(root, status, automatic=True, looked=evidence)
+            actual = {p["action"]: p.get("keys") or p["jobs"] for p in plans}
+            saved = queue_keeping._look(status, True, evidence)
+        look = dark_jobs.keeper_saw({"look": saved})
+        shadow = dark_jobs.due(look, dark_jobs.nearby(look), files(jobs))
+        return status, actual, saved, shadow
+
+    def test_recorded_inputs_distinguish_every_runner_notice_decision_local_and_away(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            (root / "results/maker").mkdir(parents=True)
+            (root / "results/maker/result.json").write_text(json.dumps({
+                "id": "maker", "status": "passed", "finishedAt": "2026-12-24T21:35:00+00:00"
+            }))
+            away_root = root / "other-workspace"
+            away_state = away_root / "verification/.state"
+            away_state.mkdir(parents=True)
+            jobs = [dict(j, schema=pipeline.JOB_SCHEMA_V2, purpose="resolve" if j["id"] == "maker" else "build")
+                    for j in (MAKER, READER, {"id": "other"})]
+            reader_job = next(j for j in jobs if j["id"] == "reader")
+            code_digest = "e" * 64
+            valid_spec = admission_history.decision(reader_job, "rev", code_digest, "held", "private why text")
+            bad_spec = {**valid_spec, "spec": "0" * 64}
+            bad_code = {**valid_spec, "runner": "f" * 64}
+            local_pid, away_pid = os.getpid(), os.getpid() + 77
+
+            def write_notice(path, payload):
+                if path.is_dir():
+                    path.rmdir()
+                else:
+                    path.unlink(missing_ok=True)
+                if payload == "DIR":
+                    path.mkdir()
+                elif payload == "CORRUPT":
+                    path.write_text("{not json")
+                elif payload is not None:
+                    path.write_text(json.dumps(payload))
+
+            seen = []
+            cases = [
+                ("no-runner", None, None, None, None),
+                ("local-absent", local_pid, None, None, None),
+                ("local-empty", local_pid, None, {"pid": local_pid, "jobs": {}}, None),
+                ("local-waiting", local_pid, None, {"pid": local_pid, "jobs": {"reader": {"state": "waiting", "why": "secret-reason"}}}, None),
+                ("local-held", local_pid, None, {"pid": local_pid, "jobs": {"reader": {"state": "held", "why": "secret-reason"}}}, None),
+                ("local-invalid", local_pid, None, {"pid": local_pid, "jobs": {"reader": {"state": "invalid", "why": "secret-reason"}}}, None),
+                ("local-deferred", local_pid, None, {"pid": local_pid, "jobs": {"reader": {"state": "deferred", "why": "secret-reason"}}}, None),
+                ("local-other-pid", local_pid, None, {"pid": local_pid + 1, "jobs": {"reader": {"state": "waiting", "why": "secret-reason"}}}, None),
+                ("local-corrupt", local_pid, None, "CORRUPT", None),
+                ("local-unreadable-dir", local_pid, None, "DIR", None),
+                ("local-valid-spec", local_pid, None, {"pid": local_pid, "jobs": {"reader": valid_spec}}, None),
+                ("local-stale-spec", local_pid, None, {"pid": local_pid, "jobs": {"reader": bad_spec}}, None),
+                ("local-stale-code", local_pid, None, {"pid": local_pid, "jobs": {"reader": bad_code}}, None),
+                ("away-absent", None, {"pid": away_pid, "root": str(away_root), "running": []}, None, None),
+                ("away-waiting", None, {"pid": away_pid, "root": str(away_root), "running": []}, None,
+                 {"pid": away_pid, "jobs": {"reader": {"state": "waiting", "why": "away-secret"}}}),
+                ("away-held-spec", None, {"pid": away_pid, "root": str(away_root), "running": []}, None,
+                 {"pid": away_pid, "jobs": {"reader": valid_spec}}),
+                ("away-deferred", None, {"pid": away_pid, "root": str(away_root), "running": []}, None,
+                 {"pid": away_pid, "jobs": {"reader": {"state": "deferred", "why": "away-secret"}}}),
+                ("away-other-pid", None, {"pid": away_pid, "root": str(away_root), "running": []}, None,
+                 {"pid": away_pid + 1, "jobs": {"reader": {"state": "waiting", "why": "away-secret"}}}),
+                ("away-corrupt", None, {"pid": away_pid, "root": str(away_root), "running": []}, None, "CORRUPT"),
+            ]
+            for name, pid, elsewhere, local_doc, away_doc in cases:
+                with self.subTest(name):
+                    write_notice(root / "scheduling.json", local_doc)
+                    write_notice(away_state / "scheduling.json", away_doc)
+                    _, actual, saved, shadow = self._run_view(root, jobs=jobs, pid=pid, elsewhere=elsewhere, code_digest=code_digest)
+                    self.assertEqual(shadow, actual)
+                    raw = json.dumps(saved["notices"], sort_keys=True)
+                    self.assertNotIn("secret-reason", raw)
+                    self.assertNotIn("away-secret", raw)
+                    self.assertNotIn("private why text", raw)
+                    self.assertNotIn(str(away_root), raw)
+                    seen.append((name, actual, json.dumps(saved, sort_keys=True)))
+
+            # General single-fact distinguishability invariant: whenever two cases yield different
+            # real keeper proposals, their recorded inputs must differ.
+            for i, (n1, a1, s1) in enumerate(seen):
+                for n2, a2, s2 in seen[i + 1:]:
+                    if a1 != a2:
+                        self.assertNotEqual(s1, s2, f"{n1} and {n2} produced different proposals with identical inputs")
+
+            # Mutating scheduling.json after lifecycle_view must not change what _look captures.
+            write_notice(root / "scheduling.json", {"pid": local_pid, "jobs": {"reader": {"state": "waiting", "why": "before"}}})
+            status, actual, _, _ = self._run_view(root, jobs=jobs, pid=local_pid, code_digest=code_digest)
+            write_notice(root / "scheduling.json", {"pid": local_pid, "jobs": {}})
+            saved_after = queue_keeping._look(status, True, {})
+            self.assertEqual(saved_after["notices"]["local"]["jobs"]["reader"]["state"], "waiting")
+            self.assertEqual(dark_jobs.due(dark_jobs.keeper_saw({"look": saved_after}),
+                                           dark_jobs.nearby(dark_jobs.keeper_saw({"look": saved_after})), files(jobs)), actual)
+
+    def test_capture_and_recording_failures_never_interrupt_normal_decisions(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            (root / "results/maker").mkdir(parents=True)
+            (root / "results/maker/result.json").write_text(json.dumps({
+                "id": "maker", "status": "passed", "finishedAt": "2026-12-24T21:35:00+00:00"
+            }))
+            jobs = [dict(j, schema=pipeline.JOB_SCHEMA_V2, purpose="resolve" if j["id"] == "maker" else "build")
+                    for j in (MAKER, READER, {"id": "other"})]
+            local_pid = os.getpid()
+            (root / "scheduling.json").write_text(json.dumps({
+                "pid": local_pid, "jobs": {"reader": {"state": "waiting", "why": "still waiting"}}
+            }))
+            # 1. Failure (including SystemExit) while summarizing the notice must not change lifecycle_view or keeper proposals.
+            for failure in (RuntimeError("capture broke"), SystemExit(1)):
+                with self.subTest(failure=type(failure).__name__):
+                    with mock.patch.object(pipeline, "_summarize_scheduling_notice", side_effect=failure):
+                        status, actual, saved, shadow = self._run_view(root, jobs=jobs, pid=local_pid)
+                    self.assertEqual(next(r for r in status["jobs"] if r["id"] == "reader")["state"], "waiting")
+                    self.assertEqual(actual, {"collect": ["maker"], "runner": ["other"]})
+                    self.assertEqual(saved["notices"]["local"]["status"], "unavailable")
+                    self.assertEqual(shadow["unread"], ["runner-notices"])
+
+            # 2. Malformed scheduling.json keeps the original view's AttributeError rather than altering real decisions.
+            for malformed in ([], None, {"pid": local_pid, "jobs": []}, {"pid": local_pid, "jobs": None}):
+                with self.subTest(malformed=malformed):
+                    (root / "scheduling.json").write_text(json.dumps(malformed))
+                    with self.assertRaises(AttributeError):
+                        self._run_view(root, jobs=jobs, pid=local_pid)
+
+            # 3. Failure while saving a decision row records a gap and never raises to the caller.
+            gap_dir = root / "gaps"
+            gap_dir.mkdir()
+            with mock.patch.object(decided, "save", side_effect=OSError("disk full")), contextlib.redirect_stderr(io.StringIO()):
+                with decided.recording(gap_dir, "keeper/act", "runner for the queue"):
+                    decided.save(gap_dir, "keeper/act", "runner for the queue", {"look": saved}, {"act": ["other"]})
+            recorded_gaps = decided.gaps(gap_dir)
+            self.assertEqual(len(recorded_gaps), 1)
+            self.assertEqual((recorded_gaps[0]["decision"], recorded_gaps[0]["error"]), ("keeper/act", "OSError"))
 
 
 if __name__ == "__main__":

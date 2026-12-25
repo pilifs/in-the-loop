@@ -216,6 +216,10 @@ somebody has to collect, for which jobs a runner is needed, and which builds nob
   though the queue lists the result as finished. A local check that returned nothing waits for that resolver. A storage error that
   returned `waiting` without naming a resolver leaves a request to resolve. A missing or mismatched observation stays visible as
   `unread` on that look alone. It asks for no work.
+- **Published runner notices** (`scheduling.json` from the local or another workspace's runner) are captured when the job view reads
+  them, including absence, read errors and PIDs, without free-text reasons or paths. The shadow checks PID, job digest, source commit
+  and runner code version independently before applying a notice. Missing or unavailable notice capture stays visible as `unread`
+  (`runner-notices`) and never silently agrees.
 - **A look whose commits are gone** can't be decided any more. It's counted as explained, and the next one goes on.
 - **Looks are decided together,** at the latest ten minutes after the first of them, because reading the queue takes seconds. Until then
   they're shown as waiting.
