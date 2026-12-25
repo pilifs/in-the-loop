@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T17:17:04.365Z",
-  "ended": "2026-12-25T18:36:02.132Z",
-  "duration_seconds": 91138,
+  "ended": "2026-12-25T19:36:51.471Z",
+  "duration_seconds": 94787,
   "stats": {
-    "turns": 18,
-    "api_calls": 960,
-    "tool_calls": 2143,
-    "tool_errors": 16,
-    "compactions": 1,
-    "peak_context_tokens": 548300,
+    "turns": 19,
+    "api_calls": 1029,
+    "tool_calls": 2266,
+    "tool_errors": 18,
+    "compactions": 2,
+    "peak_context_tokens": 548762,
     "usage": {
-      "input_tokens": 969688,
-      "output_tokens": 307328,
-      "cache_read_input_tokens": 285398911,
+      "input_tokens": 1116947,
+      "output_tokens": 340157,
+      "cache_read_input_tokens": 293441035,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 1196,
-    "exec": 844,
+    "Bash": 1251,
+    "exec": 912,
     "sleep": 62,
     "wait": 29,
     "send_message_to_user_async": 9,
@@ -55,24 +55,38 @@
     {
       "index": 1,
       "started": "2026-12-25T01:53:04.025Z",
-      "ended": "2026-12-25T18:36:02.132Z",
+      "ended": "2026-12-25T19:12:28.877Z",
       "turns": 10,
-      "api_calls": 583,
+      "api_calls": 584,
       "usage": {
-        "input_tokens": 540871,
-        "output_tokens": 176051,
-        "cache_read_input_tokens": 177667520,
+        "input_tokens": 541025,
+        "output_tokens": 179885,
+        "cache_read_input_tokens": 178216128,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 548300
+      "peak_context_tokens": 548762
+    },
+    {
+      "index": 2,
+      "started": "2026-12-25T19:12:28.885Z",
+      "ended": "2026-12-25T19:36:51.471Z",
+      "turns": 1,
+      "api_calls": 68,
+      "usage": {
+        "input_tokens": 147105,
+        "output_tokens": 28995,
+        "cache_read_input_tokens": 7493516,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 155859
     }
   ],
   "log": {
-    "sha256": "6f1ce3fe0bca2aa5326703a6e42b60df4a66c08d9e3d5fa8329d8643d70f1f1a",
-    "bytes": 8770832,
-    "lines": 7866,
+    "sha256": "f9614d3d65713fd5661338d75266358662f118b40a370515cea9b7d84cbfffe5",
+    "bytes": 9948119,
+    "lines": 8411,
     "gzip_bytes": null,
-    "cutId": "2c286d152dd9bc09bc691a3911c0b52c671b3c0b687ce18cb25302dd0fc8d0d4",
+    "cutId": "946a751923cb9e23649e2032f63309a9e8e74249d4120afbe6f0062fce76ebc5",
     "generation": 1,
     "stream": "01a2a90c-8470-7a90-bf95-8dc5b2a3afe2"
   },
@@ -229,6 +243,38 @@
       "summary": "Job results · 1 passed",
       "body": "Outputs applied for 0 of the 1 job(s); 1 declared or produced none. 20261225-183159-test-the-first-six-java-verdict-cases-816c8793c316: passed: 3 passed step(s) in 4m57s, peak 3.1 GiB (estimated 4m00s, 6.0 GiB); signals: cargo:tests×1 Collected by the shared verification keeper.",
       "log_sha256": "6f1ce3fe0bca2aa5326703a6e42b60df4a66c08d9e3d5fa8329d8643d70f1f1a"
+    },
+    {
+      "change_id": "svrltyswqmtwptwsmnorpqrvllxkwntl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Derive one current work update for each open editor round",
+      "body": "A worker can close before the reviewer or hand over a replacement while an older revision reaches the writer. Keep only the current owners and ranges. Resolve a closing worker through its close event and distinguish a review with another base from exact coverage. Preserve blockers alongside inclusion and use full identities for comparisons. The quick selector passed 1,773 tests and 197 replays, including both closure orders and owner replacement. No slow tests ran.",
+      "log_sha256": "88b49fa1e3aa1712806e44ff4a60d915d4b5792a7aa3b921ea5ec885abbfe86b"
+    },
+    {
+      "change_id": "nnqyprrkkylrmowoprzsryoypttxpqxv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Read pair updates across stable work and writer positions",
+      "body": "Reread both sources on each poll, checking the work head and sequence around receipt and ancestry checks. Retry movement once and discard an expired observation. A named wait ends on a material change, loss of assignment, uncertainty, blocker, inclusion or timeout. The isolated Work fixture accepted only reads and retained its held and inbox entries. All 45 quick tests and 197 saved replays passed.",
+      "log_sha256": "67ab2a88637a88c550b3673d26b9d8e0650f3df422477460c3dc8a561f287b09"
+    },
+    {
+      "change_id": "pxryqpvtmknwluwmwtqzruktkqmplwqo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Show current round evidence with factory pairs updates",
+      "body": "Give an operator one line per open editor round and each participant the same observation by exact name. Include the UTC time, a bounded wait, overflow count and full ranges without releasing advice. The quick selector passed 1,798 tests and 197 saved replays. A reconstruction of 36 historical readings kept four early closures visible and distinguished a refusal from later inclusion through another merge.",
+      "log_sha256": "64400bd5e907e4425b0394c3097f112bb9151b30c46a888f53a47868b4ea4a3d"
+    },
+    {
+      "change_id": "tlqruoltyzvqumwpxuqplotktymkxxkw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep ownership changes and overdue moves visible in pair updates",
+      "body": "Retain a silent replacement and its generation, apply the desk grace interval to pending moves, and show a missing handoff even alongside a blocker. Give a failed writer read precedence over checking individual bases and drop its unverified pins. The series passed 1,784 quick tests and 197 replays. The 36 historical observations still agreed.",
+      "log_sha256": "f9614d3d65713fd5661338d75266358662f118b40a370515cea9b7d84cbfffe5"
     }
   ],
   "logs": {
@@ -391,6 +437,42 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "90c12ba41cb696caa815f0aba172bc00895a2da6e29d8003f701aa1504c95e3c",
+      "stream": "01a2a90c-8470-7a90-bf95-8dc5b2a3afe2",
+      "generation": 1
+    },
+    "88b49fa1e3aa1712806e44ff4a60d915d4b5792a7aa3b921ea5ec885abbfe86b": {
+      "url": null,
+      "bytes": 9551110,
+      "lines": 8058,
+      "gzip_bytes": null,
+      "cutId": "1aba91b4435bc54c5ff17b12951c2fdaf1299bb09b65ca6ccf5754ef11188f58",
+      "stream": "01a2a90c-8470-7a90-bf95-8dc5b2a3afe2",
+      "generation": 1
+    },
+    "67ab2a88637a88c550b3673d26b9d8e0650f3df422477460c3dc8a561f287b09": {
+      "url": null,
+      "bytes": 9704935,
+      "lines": 8163,
+      "gzip_bytes": null,
+      "cutId": "c8cf07dce2555496ffec614d8b3dc80825073afe91ecc9c4d10da92aac76b03d",
+      "stream": "01a2a90c-8470-7a90-bf95-8dc5b2a3afe2",
+      "generation": 1
+    },
+    "64400bd5e907e4425b0394c3097f112bb9151b30c46a888f53a47868b4ea4a3d": {
+      "url": null,
+      "bytes": 9847808,
+      "lines": 8323,
+      "gzip_bytes": null,
+      "cutId": "2651a35a66a012fd37df76429554289f9932eb5537b37926291dec96bfaa860f",
+      "stream": "01a2a90c-8470-7a90-bf95-8dc5b2a3afe2",
+      "generation": 1
+    },
+    "f9614d3d65713fd5661338d75266358662f118b40a370515cea9b7d84cbfffe5": {
+      "url": null,
+      "bytes": 9948119,
+      "lines": 8411,
+      "gzip_bytes": null,
+      "cutId": "946a751923cb9e23649e2032f63309a9e8e74249d4120afbe6f0062fce76ebc5",
       "stream": "01a2a90c-8470-7a90-bf95-8dc5b2a3afe2",
       "generation": 1
     }

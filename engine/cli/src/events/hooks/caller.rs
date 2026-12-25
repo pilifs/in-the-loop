@@ -32,7 +32,7 @@ fn process(stat: &str) -> Option<(&str, &str)> {
 }
 
 /// The names and PIDs of the parent processes, nearest first.
-fn parents() -> impl Iterator<Item = (String, String)> {
+pub(in crate::events) fn parents() -> impl Iterator<Item = (String, String)> {
     let mut next = Some("self".to_owned());
     iter::from_fn(move || {
         let id = next.take()?;

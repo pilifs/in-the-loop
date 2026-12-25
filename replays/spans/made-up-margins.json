@@ -1,0 +1,208 @@
+{
+ "id": "made-up/margins",
+ "why": "The one-minute UTC span includes mutable rows from -120 to +180 seconds, even without a description. An immutable row needs a matching trailer here. The substring for s30 matches s300. Missing endpoints disable only the time window. Current @ stays visible and only immutable IDs survive sorting.",
+ "input": {
+  "index": [
+   {
+    "change_id": "upper",
+    "commit_id": "upper-hash",
+    "author": 1735689780,
+    "immutable": false,
+    "empty": false,
+    "at": false,
+    "description": "edge at end"
+   },
+   {
+    "change_id": "early",
+    "commit_id": "early-hash",
+    "author": 1735689479,
+    "immutable": false,
+    "empty": false,
+    "at": false,
+    "description": "one second too early"
+   },
+   {
+    "change_id": "middle",
+    "commit_id": "middle-hash",
+    "author": 1735689622,
+    "immutable": true,
+    "empty": false,
+    "at": false,
+    "description": "immutable in the span"
+   },
+   {
+    "change_id": "at",
+    "commit_id": "at-hash",
+    "author": 1735690800,
+    "immutable": false,
+    "empty": false,
+    "at": true,
+    "description": "current"
+   },
+   {
+    "change_id": "late",
+    "commit_id": "late-hash",
+    "author": 1735689781,
+    "immutable": false,
+    "empty": false,
+    "at": false,
+    "description": "one second too late"
+   },
+   {
+    "change_id": "empty",
+    "commit_id": "empty-hash",
+    "author": 1735689645,
+    "immutable": false,
+    "empty": true,
+    "at": false,
+    "description": ""
+   },
+   {
+    "change_id": "tag",
+    "commit_id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "author": 1735692000,
+    "immutable": true,
+    "empty": false,
+    "at": false,
+    "description": "Earlier\n\nLLM-Trace: s300"
+   },
+   {
+    "change_id": "lower",
+    "commit_id": "lower-hash",
+    "author": 1735689480,
+    "immutable": false,
+    "empty": false,
+    "at": false,
+    "description": ""
+   },
+   {
+    "change_id": "near",
+    "commit_id": "near-hash",
+    "author": 1735689481,
+    "immutable": false,
+    "empty": false,
+    "at": false,
+    "description": "just inside"
+   },
+   {
+    "change_id": "edge",
+    "commit_id": "edge-hash",
+    "author": 1735689779,
+    "immutable": false,
+    "empty": false,
+    "at": false,
+    "description": "just inside the end"
+   }
+  ],
+  "sessions": {
+   "ended": {
+    "manifest": {
+     "started": "2025-01-01T01:00:00+01:00",
+     "ended": "2025-01-01T00:01:00Z"
+    },
+    "current": false,
+    "trailer": "LLM-Trace: s30"
+   },
+   "current": {
+    "manifest": {
+     "started": "2025-01-01T01:00:00+01:00"
+    },
+    "current": true,
+    "trailer": "LLM-Trace: s30"
+   },
+   "missingStart": {
+    "manifest": {
+     "ended": "2025-01-01T00:01:00Z"
+    },
+    "current": false,
+    "trailer": "LLM-Trace: s30"
+   },
+   "longerId": {
+    "manifest": {},
+    "current": false,
+    "trailer": "LLM-Trace: s3001"
+   }
+  }
+ },
+ "answer": {
+  "ended": [
+   [
+    "edge",
+    false,
+    null,
+    false,
+    false,
+    "just inside the end"
+   ],
+   [
+    "empty",
+    false,
+    null,
+    true,
+    false,
+    ""
+   ],
+   [
+    "lower",
+    false,
+    null,
+    false,
+    false,
+    ""
+   ],
+   [
+    "near",
+    false,
+    null,
+    false,
+    false,
+    "just inside"
+   ],
+   [
+    "tag",
+    true,
+    "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    false,
+    false,
+    "Earlier\n\nLLM-Trace: s300"
+   ],
+   [
+    "upper",
+    false,
+    null,
+    false,
+    false,
+    "edge at end"
+   ]
+  ],
+  "current": [
+   [
+    "at",
+    false,
+    null,
+    false,
+    true,
+    "current"
+   ],
+   [
+    "tag",
+    true,
+    "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    false,
+    false,
+    "Earlier\n\nLLM-Trace: s300"
+   ]
+  ],
+  "missingStart": [
+   [
+    "tag",
+    true,
+    "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    false,
+    false,
+    "Earlier\n\nLLM-Trace: s300"
+   ]
+  ],
+  "longerId": []
+ }
+}

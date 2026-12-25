@@ -1,14 +1,16 @@
 """Private replay of verified offline worker cuts. No launch, discovery or publication."""
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import stat
 import uuid
 
 from factory.base.problem import Problem
-from factory.clients import offline_usage
+from factory.clients import offline_usage, transcript_rows
 from factory.clients.continuity import digest, require
 from cache_files import sha256
 import opencode_transcript
@@ -64,6 +66,12 @@ def capture(binding, checkpoint, evidence, *, active, call=None, session_tokens=
                 phase=phase, nativeCheckpoint=digest(checkpoint))
     if active and call:
         data["activeCall"] = digest(call)
+        # Only at this point do we have the native call that names both
+        # the host's dispatch and the private transcript's tool block.
+        # An older cut stays byte-for-byte unchanged on repeated capture.
+        if not same or "workerCall" in prior:
+            data["workerCall"] = digest([pending["attempt"], call])
+            data["streamCall"] = digest(transcript_rows.key(record["trace"], record["client"], "tool", call))
     if isinstance(session_tokens, dict) and record["client"] == "opencode" and not active:
         usage = offline_usage.counters(dict(tokens=session_tokens), "opencode")
         data["sessionUsage"] = {k: v for k, v in usage.items() if k.endswith("_tokens") and k != "reported_total_tokens"}
@@ -116,7 +124,7 @@ def selected_cut(record, number):
     return history[number - 1]
 
 
-def replay(store, record, number=None):
+def replay(store, record, number=None, *, prefixes=()):
     """Open exactly one saved prefix. Later appends cannot change a previous cut."""
     cut = selected_cut(record, number)
     path = source(store, record)
@@ -125,12 +133,21 @@ def replay(store, record, number=None):
         require(stat.S_ISREG(os.fstat(stream.fileno()).st_mode), "invalid offline transcript file")
         raw = stream.read(cut["bytes"])
     require(len(raw) == cut["bytes"] and sha256(raw) == cut["sha256"], "changed offline transcript prefix")
+    if prefixes:
+        # Check all running prefixes in one pass over the terminal bytes.
+        start, total = 0, hashlib.sha256()
+        for prefix in prefixes:
+            end = prefix["bytes"]
+            require(type(end) is int and start < end <= len(raw), "unordered worker checkpoints")
+            total.update(memoryview(raw)[start:end])
+            require(total.hexdigest() == prefix["sha256"], "changed running checkpoint")
+            start = end
     if record["client"] == "opencode":
         return cut, opencode_transcript.read(raw, record["trace"], opencode_transcript.recover_usage(store, record))
     return cut, pi_transcript.read(raw, record, cut["leaf"])
 
 
-def verified(client, trace, cwd, state, number):
+def verified(client, trace, cwd, state, number, *, expected=None):
     """Pin the private binding and selection before opening a source, even on an active turn."""
     from factory.clients.managed_worker import SCHEMA
     state = state.resolve()
@@ -144,6 +161,8 @@ def verified(client, trace, cwd, state, number):
         bound = json.loads(host)
         require(bound["schema"] == SCHEMA and bound["folder"] == str(cwd) and bound["client"] == client
                 and bound["session"] == trace and bound["queueEligible"] is False, "wrong offline transcript binding")
+        if expected is not None:
+            require(all(bound.get(k) == v for k, v in expected.items()), "different offline worker delivery")
         raw = private.read_bytes()
         record = json.loads(raw)
         build = digest([bound["build"], bound["thread"], bound["instructionsSha256"],
@@ -307,10 +326,55 @@ def event_stream(client, trace, cwd, state, number=None, last_turn=False):
         raise Problem("offline worker stream could not be verified") from None
 
 
+def worker_checkpoint(client, trace, cwd, state, *, number, attempt, prompt, thread, commands, tools):
+    """Bind just the host's observed calls to this verified, terminal worker prompt."""
+    from factory.clients.offline_policy import CHECK
+    expected = dict(attemptId=attempt, attempts=number, promptSha256=prompt, thread=thread,
+                    commands=commands, operation="prompt")
+    store, record, cut, validate = verified(client, trace, cwd, state, None, expected=expected)
+    require(cut["operation"] == "prompt" and cut["attempt"] == attempt and cut["phase"] in ("settled", *FAILED)
+            and 0 < len(tools) == len(commands) <= 256 and all(c in ("ok", "fail") for c in commands),
+            "incomplete worker prompt")
+    cuts_before = len(record["transcript"]) - len(tools) - 1
+    require(cuts_before >= 0 and all(item["attempt"] != attempt for item in record["transcript"][:cuts_before]),
+            "wrong worker checkpoint count")
+    running = record["transcript"][cuts_before:-1]
+    require(len({step["activeCall"] for step in running}) == len(tools)
+            and all(step["attempt"] == attempt and step["phase"] == "running" and step["operation"] == "prompt"
+                    for step in running), "unmatched running calls")
+    _, view = replay(store, record, prefixes=running)
+    start = len(replay(store, record, cuts_before)[1].history) if cuts_before else 0
+    uses = []
+    for row in view.history[start:]:
+        require(row.get("subtype") != "compact_boundary", "unexpected worker compaction")
+        content = row.get("message", {}).get("content")
+        if isinstance(content, list):
+            uses.extend(block for block in content if block["type"] == "tool_use")
+    require(len(uses) == len(tools), "unmatched worker tool count")
+    links, pairs, observed = [], [], set()
+    for i, ((call, item), step, block) in enumerate(zip(tools.items(), running, uses, strict=True), 1):
+        refs = (item.get("start"), item.get("finish"))
+        require(step.get("workerCall") == call and step.get("streamCall") == digest(block["id"])
+                and re.fullmatch("[0-9a-f]{64}", call) and block["input"]["command"] == CHECK
+                and all(ref and re.fullmatch("[0-9a-f]{32}", ref) for ref in refs)
+                and item["status"] in ("completed", "failed"), "unmatched worker tool")
+        observed.update(refs)
+        links.append(dict(call=call, running=step["id"], start=item["start"], finish=item["finish"]))
+        pairs.extend((dict(type="tool_start", call=i), dict(type="tool_end", call=i, status=item["status"], exit=item["exit"])))
+    require(len(observed) == 2 * len(tools), "repeated worker observation")
+    stream = event_stream(client, trace, cwd, state, last_turn=True)
+    header, first, *events = map(json.loads, stream.splitlines())
+    require(header["checkpoint"] == cut["id"] and header["turns"] == 1 and first["operation"] == "prompt"
+            and first["turn"] == digest(["worker turn", trace, attempt])
+            and events == [*pairs, dict(type="turn_end", phase=cut["phase"])], "different exported worker turn")
+    validate()
+    return dict(client=client, attempt=uuid.UUID(attempt).hex, checkpoint=cut["id"], stream=stream, tools=links)
+
+
 def provider_prefix(client, trace, cwd, state, number=None):
     """Select the existing CaptureStore's input. No file discovery, launch or unredacted staging copy."""
     from capture_store import ProviderPrefix
-    from factory.clients import opencode_client, pi_client, transcript_rows
+    from factory.clients import opencode_client, pi_client
 
     store, record, cut, validate = verified(client, trace, cwd, state, number)
     path = source(store, record)

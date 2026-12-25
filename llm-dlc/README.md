@@ -107,19 +107,18 @@ llm-dlc/
                                     commits a run made, and the refusal to start a run from inside one;
                                     test_run_common.py tests it
   tools/finding_numbers.py          the ids of verification/findings.md: an entry is written under a provisional id
-                                    (`new SLUG`) and numbered on the line at a landing (`number`), with `check` and
-                                    `resolve`; test_finding_numbers.py tests it
+                                    (`new SLUG`) and numbered by the writer. The tool also supports `number`,
+                                    `check` and `resolve`. See test_finding_numbers.py.
   tools/review_findings.py          what a Proof Workflow review found beyond its own question, and the first lines
                                     that say so, generated from the claims; test_review_findings.py tests it
   tools/review_candidates.py        the one list those findings reach (verification/review-candidates.md, rendered
-                                    by each landing) and what was decided about each (`list`, `render`, `rerender`);
+                                    by the writer) and what was decided about each (`list`, `render`, `rerender`);
                                     test_review_candidates.py tests it
   tools/session_costs.py            what a turn cost, with one meaning for every client: each turn's own cost and its
                                     session's running total, recorded once for the session and once for the run
                                     (`run DIR`, `log LOOP_LOG`); test_session_costs.py tests it
-  ../factory/landing/landing.py     a workspace's commits brought to the default line (moved forward, or merged with the
-                                    generated files regenerated), an idle workspace moved onto the line, and a merge
-                                    tried without being made; test_landing.py tests it on real jj repositories
+  ../factory/landing/landing.py     admit a run through the canonical writer and move idle workspaces onto the line
+                                    (test_landing.py). Use factory change preview REV for an admission preview.
   tools/landing_timing.py           where each landing attempt spent its time, one line an attempt in the run's own
                                     folder (landings.jsonl): the wait for the writer apart, each stage once, what no
                                     stage accounts for; `landing_timing.py [RUN ...]` reads them and names the slowest
@@ -233,7 +232,7 @@ Each run keeps a record in `llm-dlc/loop-summaries/`: the instruction, a line fo
 It runs in a systemd scope capped at 3.5 GB (`single_run.py start --memory SIZE` or `FEATURE_LOOP_MEMORY_MAX` changes that), so a proof that exhausts memory is killed alone and the session sees it fail. The scope is named after the run, `feature-loop-single-NAME.scope`, so different runs can go on at once. A loop won't start if less memory than its cap is available, or while a loop or an agent is at work in its own scope; what an ended loop left there (a build daemon, say) is stopped first.
 
 Concurrent runs share a repository. Each uses [a separate jj workspace](operating-notes.md#a-fresh-jj-workspace).
-The watcher’s `single_run.py start NAME --workspace WS` creates one if it is missing. Claude Code files a session under the directory it ran in, so each workspace's sessions and traces stay apart. The verification runner also runs jobs committed in other workspaces (see `verification/README.md`). A workspace's commits come to the default line by `single_run.py land NAME` ([`tools/landing.py`](../factory/landing/landing.py)): moved forward when the line has not moved, else by a merge whose generated trace files are written again (`sync.py regenerate`, which rewrites them from the session files and lists any conflict left); a merge that conflicts in real work is taken back ([operating-notes.md](operating-notes.md#a-landing-that-conflicts)). `check` reads the commits in the history of `@` only: a commit another workspace's line holds is checked there, by its own `commit`, and here once it is merged. Until 2026-11-27 one script also ran a brief as parallel streams, with an inbox for each, a rolling integration line and a transfer to another machine. That workflow is retired: [`retired.md`](retired.md#multi-agent-brief) says what replaced it and where to read it as it was.
+The watcher’s `single_run.py start NAME --workspace WS` creates one if it is missing. Claude Code files a session under the directory it ran in, so each workspace's sessions and traces stay apart. The verification runner also runs jobs committed in other workspaces (see `verification/README.md`). The watcher uses `single_run.py land NAME` to submit the workspace's committed head to the [canonical writer](specification.md#local-commit-writer). The writer can accept it, prepare a merge or report that the line already includes it. For conflicting work, [resolve the prepared merge](operating-notes.md#a-landing-that-conflicts). The [direct checkout path](retired.md#landing-without-a-writer) has been retired. `check` reads the commits in the history of `@` only: a commit another workspace's line holds is checked there, by its own `commit`, and here once it is merged. Until 2026-11-27 one script also ran a brief as parallel streams, with an inbox for each, a rolling integration line and a transfer to another machine. That workflow is retired: [`retired.md`](retired.md#multi-agent-brief) says what replaced it and where to read it as it was.
 
 While it runs, the watcher changes how many cycles are left with `single_run.py cycles NAME LINE`, and ends it with `stop NAME`. The lines it takes:
 
@@ -331,10 +330,9 @@ acknowledgment can repeat a report. A flush alone says nothing about who read it
   restart, and is told not to draft one unasked: when a run should not go on as the message reads, it answers
   `stop` and says why. The loop ending is preferred to a watcher steering.
 - **Where the agent works.** In the checkout, or with `--workspace NAME` in a jj workspace of its own, made from
-  the line's last commit, when the checkout is busy; `single_run.py land NAME` then brings its commits to the
-  default line (moved forward when that line has not moved, else by a merge whose generated trace files are
-  written again; a merge that conflicts in real work is taken back). The watcher keeps the verification queue
-  itself. At each look `wait` checks whether a [collection](../jobs/README.md) is due. It commits the available
+  the line's last commit. The watcher submits a stopped workspace's commits with `single_run.py land NAME`.
+  The writer reports admission separately from [refreshing the shared checkout](operating-notes.md#a-commit-from-a-working-copy-that-several-sessions-share).
+  The watcher keeps the verification queue itself. At each look `wait` checks whether a [collection](../jobs/README.md) is due. It commits the available
   results together after 30 minutes or earlier for urgent work and stopped phases. Explicit `collect` and
   `jobs` commands can flush the batch. Independently, the watcher starts the runner (`pipeline.py run`, no model) when jobs wait and none is at work. It does neither when
   another run's watcher keeps the queue or the checkout is not the default workspace. A run whose agent only waits on jobs is stopped, `single_run.py jobs NAME` waits for the queue, and
@@ -395,6 +393,10 @@ acknowledgment can repeat a report. A flush alone says nothing about who read it
 to see how a Java domain agent connects a prediction to the code that ran.
 
 ### From a finding to the next brief
+
+For an implementation defect found after handoff, the discovering agent, watcher or agent receiving a user
+report [records the first failure](regressions/README.md) before fixing it. Keep earlier runs intact and link
+later sightings. The finding still owns the decision to close.
 
 1. **Capture.** The agent or the watcher records the first operation that failed: the actor and phase, the
    checkout and revision, the case or batch, what the agent was told, what was expected and what was observed.
@@ -515,9 +517,8 @@ cycle, the watcher's verdict, the conductor's questions, the verification queue,
   (`allow approve`, `allow add`, `allow rekey`, `review accept`) leave a record of each decision on the machine, and `check`
   reports as an error a decision in either file that is neither in a published commit nor in that record
   ([specification](specification.md)). Such a decision waives nothing meanwhile (its finding stays raised),
-  `single_run.py land` asks the same of a workspace's line before it merges it (`sync.py
-  decisions --at REV`) and leaves it where it is, and a push refuses while `check` has the error: a patch to
-  either file is found at the next commit, takes no effect, and reaches neither the default line nor the remote.
+  the [writer](../factory/landing/writer_checks.py) checks the candidate's decision provenance before admission,
+  and a push refuses while `check` has the error.
   [`.codex/rules/`](../.codex/rules/llm-dlc.rules) says the same for a person's own Codex in a trusted checkout.
 - **The same instructions.** Codex reads this repository's `CLAUDE.md` in place (`project_doc_fallback_filenames`,
   passed on the command line because a fresh sibling workspace is not a project Codex trusts, and in
@@ -570,44 +571,46 @@ Newest first. Each row links to the session summary. The [traces overview](trace
 
 | Role | Started | Session | Prompts | Commits | Status |
 |---|---|---|---|---|---|
-| the brief queue's watcher: runs and lands the queued briefs | 2026-11-15 17:27 UTC | [6c5c7798](traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/summary.md) | 5011 | 7360 | open |
-| the advisor: monitors the brief queue, relays the user, builds product fixes in its own workspaces | 2026-11-17 12:37 UTC | [e61d882b](traces/e61d882b-5ef7-428e-90df-ffe709ac6962/summary.md) | 1197 | 5852 | open |
+| the brief queue's watcher: runs and lands the queued briefs | 2026-11-15 17:27 UTC | [6c5c7798](traces/6c5c7798-21e3-46a5-b989-5313736bdc7f/summary.md) | 5018 | 7364 | open |
+| the advisor: monitors the brief queue, relays the user, builds product fixes in its own workspaces | 2026-11-17 12:37 UTC | [e61d882b](traces/e61d882b-5ef7-428e-90df-ffe709ac6962/summary.md) | 1200 | 5854 | open |
 
 **Every other session:**
 
 | Started | Session | Prompts | Commits | Status |
 |---|---|---|---|---|
-| 2026-12-25 17:34 UTC | [Agent work time estimation](traces/69c4da30-e4a5-4d75-a497-da7584f8e426/summary.md) | 6 | 10 | open |
+| 2026-12-25 19:31 UTC | [d547660e-dec3-49e3-add2-cbe68bafb877](traces/d547660e-dec3-49e3-add2-cbe68bafb877/summary.md) | 1 | 1 | open |
+| 2026-12-25 17:34 UTC | [Agent work time estimation](traces/69c4da30-e4a5-4d75-a497-da7584f8e426/summary.md) | 6 | 11 | open |
+| 2026-12-25 15:16 UTC | [1f5f4c7f-8301-4c49-b448-3e1617d5556b](traces/1f5f4c7f-8301-4c49-b448-3e1617d5556b/summary.md) | 2 | 1 | open |
 | 2026-12-25 15:03 UTC | [Writer swap at main:35](traces/238a9b96-9998-4df7-9651-74c1001dee5d/summary.md) | 20 | 12 | open |
 | 2026-12-25 14:55 UTC | [ceb74d90-1463-42e7-a5ed-7868946fc6b9](traces/ceb74d90-1463-42e7-a5ed-7868946fc6b9/summary.md) | 2 | 2 | open |
 | 2026-12-25 14:48 UTC | [01a2adab-dde9-7d93-b725-4f462a191226](traces/01a2adab-dde9-7d93-b725-4f462a191226/summary.md) | 2 | 1 | open |
 | 2026-12-25 14:46 UTC | [01a2adaa-7a21-72f0-a4e5-6065374fd151](traces/01a2adaa-7a21-72f0-a4e5-6065374fd151/summary.md) | 11 | 5 | open |
-| 2026-12-25 02:02 UTC | [bccebfea-366d-4c22-a3ec-563bf0c457c6](traces/bccebfea-366d-4c22-a3ec-563bf0c457c6/summary.md) | 7 | 15 | open |
+| 2026-12-25 02:02 UTC | [bccebfea-366d-4c22-a3ec-563bf0c457c6](traces/bccebfea-366d-4c22-a3ec-563bf0c457c6/summary.md) | 9 | 16 | open |
 | 2026-12-25 01:34 UTC | [01a2aacb-c145-78b2-ab92-620c93827a7a](traces/01a2aacb-c145-78b2-ab92-620c93827a7a/summary.md) | 9 | 8 | open |
-| 2026-12-25 00:41 UTC | [b849930f-3079-4855-858d-d433ad6435d3](traces/b849930f-3079-4855-858d-d433ad6435d3/summary.md) | 12 | 38 | open |
-| 2026-12-25 00:41 UTC | [01a2aa9f-e107-74b2-ab0a-99cace6d752d](traces/01a2aa9f-e107-74b2-ab0a-99cace6d752d/summary.md) | 10 | 21 | open |
-| 2026-12-24 21:48 UTC | [Tmux agent monitor findings review](traces/b5d66f34-18d6-4ccb-8bbc-f4298dc10098/summary.md) | 23 | 15 | open |
-| 2026-12-24 21:23 UTC | [01a2a8d5-c35d-7de3-b70a-473147fa2ad2](traces/01a2a8d5-c35d-7de3-b70a-473147fa2ad2/summary.md) | 16 | 47 | open |
+| 2026-12-25 00:41 UTC | [b849930f-3079-4855-858d-d433ad6435d3](traces/b849930f-3079-4855-858d-d433ad6435d3/summary.md) | 13 | 39 | open |
+| 2026-12-25 00:41 UTC | [01a2aa9f-e107-74b2-ab0a-99cace6d752d](traces/01a2aa9f-e107-74b2-ab0a-99cace6d752d/summary.md) | 10 | 23 | open |
+| 2026-12-24 21:48 UTC | [Tmux agent monitor findings review](traces/b5d66f34-18d6-4ccb-8bbc-f4298dc10098/summary.md) | 31 | 17 | open |
+| 2026-12-24 21:23 UTC | [01a2a8d5-c35d-7de3-b70a-473147fa2ad2](traces/01a2a8d5-c35d-7de3-b70a-473147fa2ad2/summary.md) | 17 | 60 | open |
 | 2026-12-24 20:30 UTC | [9cb58e2d-c06e-46b0-a57b-ebfb23417a2d](traces/9cb58e2d-c06e-46b0-a57b-ebfb23417a2d/summary.md) | 11 | 8 | open |
 | 2026-12-24 18:57 UTC | [Slow timing tests report](traces/564572ed-bc31-4967-9e96-f5789b319ca4/summary.md) | 25 | 13 | open |
-| 2026-12-24 18:46 UTC | [OCO main:29 OpenCode/Pi workers](traces/76a8c58f-df10-4c50-83a0-5f793297776b/summary.md) | 53 | 49 | open |
-| 2026-12-24 18:43 UTC | [e3dfa478-9fee-4256-a6ed-3edc9f11baf3](traces/e3dfa478-9fee-4256-a6ed-3edc9f11baf3/summary.md) | 23 | 45 | open |
-| 2026-12-24 18:33 UTC | [01a2a953-128c-7c01-8047-e80688a1c6af](traces/01a2a953-128c-7c01-8047-e80688a1c6af/summary.md) | 20 | 38 | open |
+| 2026-12-24 18:46 UTC | [OCO main:29 OpenCode/Pi workers](traces/76a8c58f-df10-4c50-83a0-5f793297776b/summary.md) | 57 | 51 | open |
+| 2026-12-24 18:43 UTC | [e3dfa478-9fee-4256-a6ed-3edc9f11baf3](traces/e3dfa478-9fee-4256-a6ed-3edc9f11baf3/summary.md) | 24 | 47 | open |
+| 2026-12-24 18:33 UTC | [01a2a953-128c-7c01-8047-e80688a1c6af](traces/01a2a953-128c-7c01-8047-e80688a1c6af/summary.md) | 20 | 44 | open |
 | 2026-12-24 17:32 UTC | [SET-T proof job disk usage](traces/9885799a-bf32-45b8-a611-a1121b983774/summary.md) | 36 | 22 | open |
 | 2026-12-24 17:31 UTC | [01a2a91b-323c-78b1-ae03-8e94c63bdd04](traces/01a2a91b-323c-78b1-ae03-8e94c63bdd04/summary.md) | 10 | 14 | open |
-| 2026-12-24 17:28 UTC | [MAT-V strategic work oversight](traces/162a5bb2-d3f8-4ec1-9831-ccbab6716ce9/summary.md) | 35 | 60 | open |
-| 2026-12-24 17:17 UTC | [01a2a90c-8470-7a90-bf95-8dc5b2a3afe2](traces/01a2a90c-8470-7a90-bf95-8dc5b2a3afe2/summary.md) | 18 | 14 | open |
-| 2026-12-24 17:09 UTC | [MAT-V materialized view strategy](traces/1167654a-07b1-4880-bd64-40bfa24aea1f/summary.md) | 128 | 85 | open |
+| 2026-12-24 17:28 UTC | [MAT-V strategic work oversight](traces/162a5bb2-d3f8-4ec1-9831-ccbab6716ce9/summary.md) | 35 | 62 | open |
+| 2026-12-24 17:17 UTC | [01a2a90c-8470-7a90-bf95-8dc5b2a3afe2](traces/01a2a90c-8470-7a90-bf95-8dc5b2a3afe2/summary.md) | 19 | 23 | open |
+| 2026-12-24 17:09 UTC | [MAT-V materialized view strategy](traces/1167654a-07b1-4880-bd64-40bfa24aea1f/summary.md) | 131 | 88 | open |
 | 2026-12-24 17:08 UTC | [Tmux new window working directory](traces/9da3a22c-e03d-40da-ab54-4879f67ce57e/summary.md) | 4 | 1 | open |
-| 2026-12-24 16:35 UTC | [Main:5 monitoring review and actions](traces/958866b1-0186-43e6-b061-34473f3de2be/summary.md) | 112 | 66 | open |
+| 2026-12-24 16:35 UTC | [Main:5 monitoring review and actions](traces/958866b1-0186-43e6-b061-34473f3de2be/summary.md) | 129 | 68 | open |
 | 2026-12-24 16:13 UTC | [fca947ce-5608-4213-b42e-347221e7895e](traces/fca947ce-5608-4213-b42e-347221e7895e/summary.md) | 1 | 1 | open |
 | 2026-12-24 16:04 UTC | [9acd693a-4977-45f7-b65d-61badec30dd7](traces/9acd693a-4977-45f7-b65d-61badec30dd7/summary.md) | 2 | 6 | open |
 | 2026-12-23 22:38 UTC | [3e004806-19ae-4be4-98c9-02223aad07f4](traces/3e004806-19ae-4be4-98c9-02223aad07f4/summary.md) | 5 | 6 | open |
 | 2026-12-23 22:38 UTC | [43623657-b1b2-4fc7-bf60-e45fda7222c6](traces/43623657-b1b2-4fc7-bf60-e45fda7222c6/summary.md) | 7 | 8 | open |
-| 2026-12-23 20:50 UTC | [01a2a4aa-8db9-7b23-89d4-4124b94e102f](traces/01a2a4aa-8db9-7b23-89d4-4124b94e102f/summary.md) | 38 | 56 | open |
+| 2026-12-23 20:50 UTC | [01a2a4aa-8db9-7b23-89d4-4124b94e102f](traces/01a2a4aa-8db9-7b23-89d4-4124b94e102f/summary.md) | 39 | 65 | open |
 | 2026-12-23 16:07 UTC | [01a2a3a4-414e-7e22-b294-d147eee5bffc](traces/01a2a3a4-414e-7e22-b294-d147eee5bffc/summary.md) | 25 | 22 | open |
 | 2026-12-23 11:44 UTC | [cf34bd7a-ed05-44d3-8f33-7266b830ff5a](traces/cf34bd7a-ed05-44d3-8f33-7266b830ff5a/summary.md) | 5 | 2 | open |
-| 2026-12-23 09:18 UTC | [01a2a230-e25f-7383-af6e-5357795c2c8e](traces/01a2a230-e25f-7383-af6e-5357795c2c8e/summary.md) | 28 | 87 | open |
+| 2026-12-23 09:18 UTC | [01a2a230-e25f-7383-af6e-5357795c2c8e](traces/01a2a230-e25f-7383-af6e-5357795c2c8e/summary.md) | 29 | 94 | open |
 | 2026-12-23 09:09 UTC | [33b75d25-68d0-47ff-97f5-7c7ed7b874c5](traces/33b75d25-68d0-47ff-97f5-7c7ed7b874c5/summary.md) | 1 | 1 | open |
 | 2026-12-23 09:08 UTC | [d8a538ea-5401-4e90-91c9-be9505f4e302](traces/d8a538ea-5401-4e90-91c9-be9505f4e302/summary.md) | 1 | 1 | open |
 | 2026-12-23 09:08 UTC | [d0bce121-146e-493d-ad6f-1d1147ee5ea4](traces/d0bce121-146e-493d-ad6f-1d1147ee5ea4/summary.md) | 1 | 1 | open |
@@ -616,9 +619,9 @@ Newest first. Each row links to the session summary. The [traces overview](trace
 | 2026-12-23 07:59 UTC | [01a2a1e9-51bd-7f41-b169-af494bb8e68c](traces/01a2a1e9-51bd-7f41-b169-af494bb8e68c/summary.md) | 17 | 48 | open |
 | 2026-12-23 07:59 UTC | [01a2a1e9-2219-72b3-bac5-c8af066fdaa4](traces/01a2a1e9-2219-72b3-bac5-c8af066fdaa4/summary.md) | 19 | 50 | open |
 | 2026-12-23 07:58 UTC | [01a2a1e8-47dc-7211-b25b-7d055f08d9e1](traces/01a2a1e8-47dc-7211-b25b-7d055f08d9e1/summary.md) | 2 | 2 | open |
-| 2026-12-23 07:56 UTC | [Faster tests plan](traces/0fef4f6c-65d4-436b-b3d9-c4a45235cd7e/summary.md) | 71 | 113 | open |
-| 2026-12-23 07:55 UTC | [ITL work format plan](traces/d47ff0bb-01df-4e9c-96e3-cf4b6b030420/summary.md) | 65 | 129 | open |
-| 2026-12-23 07:55 UTC | [Landing record plan 2026-12-23](traces/1a460a42-1e34-438d-b713-9fcb3b2588b8/summary.md) | 77 | 55 | open |
+| 2026-12-23 07:56 UTC | [Faster tests plan](traces/0fef4f6c-65d4-436b-b3d9-c4a45235cd7e/summary.md) | 76 | 121 | open |
+| 2026-12-23 07:55 UTC | [ITL work format plan](traces/d47ff0bb-01df-4e9c-96e3-cf4b6b030420/summary.md) | 68 | 130 | open |
+| 2026-12-23 07:55 UTC | [Landing record plan 2026-12-23](traces/1a460a42-1e34-438d-b713-9fcb3b2588b8/summary.md) | 80 | 56 | open |
 | 2026-12-23 07:41 UTC | [687ba446-4104-4482-a49f-c54f24079417](traces/687ba446-4104-4482-a49f-c54f24079417/summary.md) | 4 | 5 | open |
 | 2026-12-23 07:40 UTC | [bbcd9cee-13c1-46ea-a4e0-a8247fa00844](traces/bbcd9cee-13c1-46ea-a4e0-a8247fa00844/summary.md) | 3 | 3 | open |
 | 2026-12-23 07:40 UTC | [8e455ee3-8534-4daf-bc02-a211ba141a74](traces/8e455ee3-8534-4daf-bc02-a211ba141a74/summary.md) | 2 | 3 | open |
@@ -633,12 +636,12 @@ Newest first. Each row links to the session summary. The [traces overview](trace
 | 2026-12-22 03:08 UTC | [1fdad778-5390-44fc-ad06-37c6f0a3db69](traces/1fdad778-5390-44fc-ad06-37c6f0a3db69/summary.md) | 8 | 4 | open |
 | 2026-12-22 01:15 UTC | [48fe74fc-51da-4bb8-ad49-791394cfdd40](traces/48fe74fc-51da-4bb8-ad49-791394cfdd40/summary.md) | 5 | 3 | open |
 | 2026-12-21 22:06 UTC | [01a29aa3-1d99-74c3-a09c-1bd86ae8e646](traces/01a29aa3-1d99-74c3-a09c-1bd86ae8e646/summary.md) | 23 | 75 | open |
-| 2026-12-21 21:50 UTC | [ITL documentation north star fixes](traces/7d663278-cddd-41c6-8982-a4bd1f388931/summary.md) | 129 | 124 | open |
+| 2026-12-21 21:50 UTC | [ITL documentation north star fixes](traces/7d663278-cddd-41c6-8982-a4bd1f388931/summary.md) | 135 | 126 | open |
 | 2026-12-21 20:39 UTC | [Python orchestration scripts cleanup plan](traces/98159796-01e5-41dc-a107-1230d879f5ec/summary.md) | 117 | 178 | open |
 | 2026-12-21 18:15 UTC | [01a299d0-80c4-7242-85d3-e73c0f342578](traces/01a299d0-80c4-7242-85d3-e73c0f342578/summary.md) | 5 | 32 | open |
 | 2026-12-21 16:13 UTC | [01a2995d-f3cc-7890-b85d-45d3b837cbc4](traces/01a2995d-f3cc-7890-b85d-45d3b837cbc4/summary.md) | 1 | 6 | open |
 | 2026-12-20 21:54 UTC | [2774e682-ffde-4472-a4e5-b735f1c59d3b](traces/2774e682-ffde-4472-a4e5-b735f1c59d3b/summary.md) | 29 | 28 | open |
-| 2026-12-20 20:20 UTC | [01a2951c-5404-74d0-a52b-643fba13359f](traces/01a2951c-5404-74d0-a52b-643fba13359f/summary.md) | 95 | 203 | open |
+| 2026-12-20 20:20 UTC | [01a2951c-5404-74d0-a52b-643fba13359f](traces/01a2951c-5404-74d0-a52b-643fba13359f/summary.md) | 96 | 208 | open |
 | 2026-12-20 00:48 UTC | [Events review and itl refactor](traces/4aaf3a48-4aae-4dc9-9431-14df13f213f3/summary.md) | 63 | 1 | open |
 | 2026-12-19 23:28 UTC | [01a290a2-756e-7441-8e2e-e8e2cddf2275](traces/01a290a2-756e-7441-8e2e-e8e2cddf2275/summary.md) | 44 | 113 | open |
 | 2026-12-19 16:16 UTC | [01a28f14-626d-74e2-bfd5-5f18cfccbe5f](traces/01a28f14-626d-74e2-bfd5-5f18cfccbe5f/summary.md) | 6 | 12 | open |
@@ -916,7 +919,7 @@ Newest first. Each row links to the session summary. The [traces overview](trace
 | 2026-12-09 23:32 UTC | [01a25d27-28ff-7761-8f14-dedf75fc57c1](traces/01a25d27-28ff-7761-8f14-dedf75fc57c1/summary.md) | 0 | 1 | ended |
 | 2026-12-09 23:32 UTC | [01a25d26-fa91-7612-b918-cf086cbac7a5](traces/01a25d26-fa91-7612-b918-cf086cbac7a5/summary.md) | 2 | 2 | ended |
 | 2026-12-09 23:16 UTC | [01a25d18-5126-7d02-82bc-8105cabfdcc7](traces/01a25d18-5126-7d02-82bc-8105cabfdcc7/summary.md) | 0 | 0 | ended |
-| 2026-12-09 22:57 UTC | [4e845798-efd9-4e2e-98ee-f174cf5c2176](traces/4e845798-efd9-4e2e-98ee-f174cf5c2176/summary.md) | 72 | 576 | open |
+| 2026-12-09 22:57 UTC | [4e845798-efd9-4e2e-98ee-f174cf5c2176](traces/4e845798-efd9-4e2e-98ee-f174cf5c2176/summary.md) | 72 | 578 | open |
 | 2026-12-09 22:23 UTC | [01a25ce7-50a4-7d00-b024-676398e95aa2](traces/01a25ce7-50a4-7d00-b024-676398e95aa2/summary.md) | 29 | 6 | ended |
 | 2026-12-09 21:47 UTC | [01a25cc5-b510-7482-8842-10b48e2ddff0](traces/01a25cc5-b510-7482-8842-10b48e2ddff0/summary.md) | 12 | 2 | open |
 | 2026-12-09 21:46 UTC | [01a25cc5-b4f3-7fc2-9420-375ae5e668bd](traces/01a25cc5-b4f3-7fc2-9420-375ae5e668bd/summary.md) | 1 | 2 | open |

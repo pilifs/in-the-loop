@@ -96,17 +96,18 @@ def percentile(values: list[float], p: float) -> float | None:
 def peak(rows: list[dict], only_writes: bool = False) -> int:
     """The most requests (or writes) that held a slot at one moment, from each one's start and the time it held its
     slot (`held_ms`). A line from before that was measured ends EARLIER_SLACK sooner than it says: its time was
-    taken after its slot had been given back."""
+    taken after its slot had been given back. The times are UTC and compared as they are, so this machine's time
+    zone doesn't matter, and one request can begin at the very microsecond in which another ends."""
     events = []
     for r in rows:
         if only_writes and not r.get("write"):
             continue
         try:
-            start = datetime.strptime(r["at"], "%Y-%m-%dT%H:%M:%S.%fZ").timestamp()
+            start = datetime.strptime(r["at"], "%Y-%m-%dT%H:%M:%S.%fZ")
         except (KeyError, ValueError):
             continue
         held = r["held_ms"] if "held_ms" in r else max(0.0, (r.get("ms") or 0) - EARLIER_SLACK_MS)
-        events += [(start, 1), (start + held / 1000, -1)]
+        events += [(start, 1), (start + timedelta(milliseconds=held), -1)]
     most = now = 0
     for _, step in sorted(events, key=lambda e: (e[0], e[1])):
         now += step

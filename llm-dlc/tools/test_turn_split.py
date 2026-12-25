@@ -138,6 +138,37 @@ class TheSplit(unittest.TestCase):
         self.assertEqual((split["testsSeconds"], split["jobWaitSeconds"], split["restSeconds"]), (10.0, 60.0, 50.0))
         self.assertEqual(split["inBackground"], {"testsSeconds": 0.0, "jobWaitSeconds": 60.0})
 
+    def test_spans_less_spans_leave_exactly_the_moments_of_the_first_alone(self):
+        def spans(seconds):
+            """The seconds of a set as merged spans."""
+            return [(at, next(end for end in range(at + 1, 9) if end not in seconds)) for at in sorted(seconds) if at - 1 not in seconds]
+        sets = [{at for at in range(6) if mask >> at & 1} for mask in range(64)]
+        for one in sets:
+            for other in sets:
+                self.assertEqual(costs._minus(spans(one), spans(other)), spans(one - other))
+
+    def test_many_spans_are_subtracted_in_one_pass(self):
+        compared = []
+
+        class Second(int):
+            def __lt__(self, other):
+                compared.append(1)
+                return int(self) < int(other)
+
+            def __gt__(self, other):
+                compared.append(1)
+                return int(self) > int(other)
+
+            __le__, __ge__ = (lambda self, other: not self > other), (lambda self, other: not self < other)
+
+        def every(step, start, end):
+            return [(Second(at + start), Second(at + end)) for at in range(0, 200 * step, step)]
+        # Each second one lies inside a first one, reaches into the next, or lies between two.
+        for name, taken, left in (("inside", every(10, 4, 6), 400), ("across", every(10, 7, 12), 200), ("between", every(10, 8, 10), 200)):
+            compared.clear()
+            self.assertEqual(len(costs._minus(every(10, 0, 8), taken)), left, name)
+            self.assertLess(len(compared), 10 * 400, name)
+
     def test_a_run_adds_its_measured_turns_up_and_says_how_many_were_not_measured(self):
         a = costs.split_of([{"kind": "tests", "start": 0, "end": 30}], 0, 100)
         b = costs.split_of([{"kind": "jobs", "start": 0, "end": 40}], 0, 50)

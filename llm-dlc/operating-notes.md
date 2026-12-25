@@ -34,8 +34,8 @@ that day, a session that was compacted, or a client's own memory may still hold 
   list` prints every name.
 - **Moved:** what `watch.py preflight NNN` said is `python3 examples/tools/preflight.py NNN`, and its
   `startup-facts` and `public-observation` are `python3 examples/tools/observe.py` (the proof-loop entry of
-  `retired.md`). Landing, trial merges and the keeping of the queue are in `landing.py`, `queue_keeping.py` and
-  `run_common.py`, behind the same `single_run.py` commands.
+  `retired.md`). `single_run.py land NAME` asks the canonical writer to land a run.
+  For a preview use `python3 factory change preview REV`.
 - **The queue is the watcher's.** No verification loop keeps it, and a watcher no longer defers to another kind
   of run: `single_run.py wait` collects and commits results and starts the runner whenever its run keeps the
   queue (`--no-verification` leaves it alone).
@@ -730,42 +730,25 @@ that does not yet hold are named in the bullets below, each as an exception.
   commit your note as soon as it is written.
 - **Of `llm-dlc/README.md` only the session table travels with the trace files.** A commit takes the trace files a
   sync wrote, and that page with them while nothing but its generated table differs from the line's. With a hand
-  edit outside the table it is another session's file: left where it is, and listed as left uncommitted. A
-  landing's merge is the exception: it regenerates the page, and a hand edit that was uncommitted there goes into
-  the merge's commit. Commit a hand edit of that page before anything lands.
+  edit outside the table it stays uncommitted. The writer prepares merges in isolation, so the edit stays
+  in your checkout until you commit it.
 - **A commit of results names what the job tools write, never the folder.** `pipeline.py commit-paths` names
   `verification/results`, `jobs`, `priorities.json`, `batches`, `readiness` and `test-costs`, the
   examples table, and each output a collect applied, wherever it is. It does not name `verification/` whole: a
   README, a case's or a setup's files, a run's scripts and the findings page are written by sessions, and stay
   theirs. The findings page is named with `--findings`, which the session that wrote the note passes; the queue
   keeper's own commit of results never does.
-- **A landing does not wait for the working copy to be clear, and nobody asks another session to commit first.**
-  When the line has moved and another session has uncommitted files in the default checkout, the working-copy
-  change becomes the merge (it is rebased onto both lines, so no file leaves the disk, a file written a moment
-  after the landing's look included), and once the merge is committed they are uncommitted again, bytes as they
-  were, and in no commit. Between the merge's commit and that step the merge's commit holds them, for as long as
-  the commit's own check takes: nothing is pushed in between, and the step runs also when the check reported an
-  error. A `commit --only` of such a file that runs in that gap is told `NOT in the commit: ... a commit just
-  before changed that path` and exits 1; nothing is lost, and the same command a moment later commits it. A file
-  both sides changed shows conflict markers on disk while the merge is in progress: don't save over one. A merge that
-  is taken back (a conflict in real work, a regeneration that failed) is rebased back onto the line, never
-  abandoned: what another session had there, and what it wrote while the merge was in progress, stays on disk. A
-  working copy that is already a merge in progress (a landing whose commit was never made) is named and nothing
-  lands on it.
-  The one conflict this adds: another session's uncommitted file that the incoming line also changed. The merge is
-  taken back, the file is as it was, and the landing says which file; its entry is set aside as a refused landing,
-  and `brief_queue.py release NAME` lands it once that session has committed.
-  Until 2026-12-04 a merge landing was refused outright while any such file was there, and a take-back removed
-  from disk whatever had been written during the merge.
+- **Admission and the checkout can finish at different times.** The writer prepares a merge in an isolated
+  folder and admits the committed revision. It then tries to move the default working copy onto that line,
+  preserving uncommitted edits. If a path has changed both on the line and in the checkout, identical edits
+  can move together. For different edits the checkout stays where it is. The admission stands.
+  Check `workspaceView` in the receipt. For `pending`, read the reason and preserve the edits before
+  reconciling the checkout. Use `python3 factory change show REV` to check whether the revision is already on
+  the line. A [conflict in the proposed merge](#a-landing-that-conflicts) stops admission itself.
 
-**Why:** three commits on 2026-12-04 took what another session had left. (1) An advisor's `commit --only` of a brief
-finished 17 seconds before the last step of a landing, which returns "another session's files" from its merge to
-the working copy; the step read them from `@-`, which was by then the advisor's commit, took the brief out of it and
-left the commit with its trace manifests alone; the next landing waited for the file. The step now names the merge
-by its change id. (2) An advisor's note in `verification/findings.md` went into the queue keeper's "Record
-verification results" commit, whose paths named the whole folder. (3) An advisor's queue `add` ran while `@` was the
-watcher's merge of a landed change: `--only` committed `@` itself, so the merge went onto the line under the add's
-message (as a commit of results had done on 2026-11-16). The tests are in `llm-dlc/tools/test_shared_working_copy.py`.
+**Why this matters.** On 2026-12-04 an advisor's note in `verification/findings.md` went into a results commit
+that named the whole folder. Another commit of a queue addition took a merge that was in progress.
+[Shared working copy tests](tools/test_shared_working_copy.py) exercise both cases.
 
 ## Merging lines that both committed
 
@@ -881,7 +864,8 @@ What the watcher may decide is the same as for ad hoc work. Leave the run's own 
    without a brief. The run's own head lands unchanged, together with this merge and under the run's receipt.
    If the line has moved on and conflicts again, the error names a second folder, which starts from the first merge.
 
-A checkout without an installed writer uses the legacy landing in `landing.py`, which takes back a conflicted merge and reports the files.
+If the canonical writer is missing, `single_run.py land NAME` refuses. Check the integration checkout with
+`python3 llm-dlc/tools/sync.py writer status`. The [direct checkout path](retired.md#landing-without-a-writer) is retired.
 
 **After any merge or rebase you make by hand, run `merge_resolution.py resolve` before touching a conflict**, in
 whatever workspace it is (`--workspace PATH`). Editing a generated file, a session's manifest, `costs.json` or a
@@ -925,11 +909,9 @@ private archive.
 Judge each result in the session that ran its proof. [One page](finding-confirmation.md) says how. This section is about
 the list the results reach.
 
-Nobody carries a review's finding to the register by hand. Publication writes what a review found into its record, a
-landing renders [`verification/review-candidates.md`](../verification/review-candidates.md) from every published
-review and commits it alone when it changed ("Bring the review candidates up to the landed reviews"; the landing's
-result says `reviewCandidates`, with the ids new to the page), and the page lists every candidate until someone has
-decided what it is.
+Publication writes the findings into the review record. The writer's `candidate-page` projection reads
+the admitted reviews and judgments and renders [the candidate page](../verification/review-candidates.md).
+The page lists a candidate until someone decides what it is.
 
 - **Don't edit the page.** It is generated. What you decide about a result goes into the case's `judgments.json`.
 - **A result is not a confirmed defect.** The session that ran the proof [judges it](finding-confirmation.md) in the
@@ -944,12 +926,9 @@ decided what it is.
   checkout, renders the held pages for a reader. When the hold's record cannot be read (a conflict in the file, a
   queue log that is gone, a held batch the log names no comparison of), the command refuses and rewrites nothing:
   mend the record, don't work around it.
-- **The page never stops a landing.** The landing keeps the line's page and renders it again from the merged records.
-  An uncommitted copy of it doesn't count as anybody's work.
-- **The page is rendered from the files on disk.** A landing in a checkout where another session has an uncommitted
-  review or decision renders that into the page it commits; the page is right again once that session commits.
-- When the page could not be rendered or committed, the landing stands and its result says so under
-  `reviewCandidates.problem`: `review_candidates.py render` says what is wrong, and the next landing renders again.
+- **The page follows admission.** The writer uses a committed revision. Another session's uncommitted
+  review or decision stays out of that render. Check `python3 factory change show REV` for outstanding work
+  if the page is behind. A failed render leaves the admission in place.
 
 **Why:** between 2026-11-26 and 2026-12-04 the register gained no entry while 49 published reviews held 71 claims
 registered as remaining defects, 29 of them differing between the two revisions (VF-113). Jackson Core #1818's page
@@ -958,22 +937,13 @@ a fix that held.
 
 ## A landing renders the script inventory itself
 
-After a landing nobody runs `python3 jobs/script_inventory.py --write` by hand any more. After every landing, also
-one that finds nothing to land, `landing.py` compares the scripts Git tracks under `verification/` with the scripts
-`verification/scripts.json` lists. When the landed line has a script the inventory lacks, or lacks one it lists, it
-renders the inventory and commits `verification/scripts.md` and `scripts.json` alone ("Bring the script inventory
-up to the landed scripts"). When the two sets are equal it renders nothing. The landing's result says what it did
-(`scriptInventory`: the scripts added and removed). When the render fails, the landing stands and the land step
-says "the script inventory is still due": fix what it names and land again. A session that adds a script under
-`verification/` outside a run still renders the inventory in its own commit. The rows of scripts already listed
-(who calls one, which job last ran it) are not brought up to date by a landing: they wait for the next render.
+The writer schedules the `script-inventory` projection after admission. It reads tracked scripts and their
+callers from a committed revision. It waits for any test-cost projection on that revision. If rendering
+fails, the admission stands. Check `python3 factory change show REV` for follow-up work and leave retries
+to the integration service. For scripts added outside a run, follow the [jobs guide](../jobs/README.md).
 
-**Why:** a run's own scripts reached the line with no row, and `jobs/test_script_inventory.py` failed there until
-someone rendered it: five times by hand on 2026-12-01 (VF-097 item 8). It is a commit after the landing because the
-inventory reads the tracked files from Git's index, which holds the landed tree only once the landing is committed.
-The comparison takes about 0.1 s on this repository. The render reads every tracked file and every job, about 65 s
-(both measured 2026-12-03), while the landing holds the line's locks, so it runs only when a script was added or
-removed, which is what the test fails on.
+The inventory keeps a newly landed script from going without a row in `verification/scripts.json`.
+That used to fail `jobs/test_script_inventory.py` until someone rendered it by hand (VF-097 item 8).
 
 ## The daily backup of itl's journals
 
@@ -1100,20 +1070,18 @@ and backup digest. Run the consumers using the integration checkout. An expired 
 its own destination. For rollback, retain the latest admitted SHA and use the compatible version identified by
 the control ref. [Migration and rollback](specification.md#migration-and-rollback)
 
-Every landing attempt leaves one line in its run's folder, `llm-dlc/loop-summaries/single-RUN/landings.jsonl`,
-whether it landed, found nothing to land or was refused; a retry is the next line. Read them with
+The queue opens one timing record around its land step. A manual landing starts one after it finds the writer.
+The run keeps each attempt in `llm-dlc/loop-summaries/single-RUN/landings.jsonl`. Read the records with
 `python3 llm-dlc/tools/landing_timing.py [RUN ...] [--since TIME] [--json]`, which prints each attempt and then the
 slowest stage over all of them. `single_run.py land` gives the same figures as `timing` in what it prints. Read
 this before you conclude that a landing is slow, hung, or held up by another one:
 
 - `waitingForWriterSeconds` is the time before the attempt held the landing writer: another landing's time. It is
   not part of `underWriterSeconds`, which runs from holding the writer to giving it back.
-- Under the writer each stage is counted once, under one of five kinds: `merge` (the move forward or the merge,
-  and what is given back to another session), `checks` (the incoming line's conflicts, a phase's declared outputs,
-  the decisions only a person takes, the landed tree), `projections` by name (`trace-files`, `test-costs`,
-  `script-inventory-listing` and the render itself, `script-inventory`), `checks` (`trace-inputs`), and `publication` (the queue adds
-  a review's publication and the develop checkpoint), and `commits`. A wait for sync.py's lock, which another
-  session's commit holds, is a kind of its own, `waits`, and is not in the stage that waited.
+- The current `landing` stage covers canonical admission and checkout. The queue can include its own
+  commits, phase checks and publication. Use `python3 factory change show REV` for the writer’s follow-up
+  work. Older records may list each projection, merge and check separately. A wait for sync.py’s lock
+  has its own `waits` stage, counted once.
 - A kind says `measured`, `skipped` with the reason (a move forward has no merge to commit), `not reached` (the
   attempt stopped first) or `not measured` (the attempt ended and nothing timed that kind: a gap in the
   measurement, never zero seconds). `overhead` is what no stage accounts for. A refused attempt names the stage it
@@ -1139,12 +1107,9 @@ subject), and cite it by that id wherever you cite it: the results page, a comme
 `python3 llm-dlc/tools/finding_numbers.py new SLUG` prints the id and says when the slug is taken. An entry that
 exists already keeps its number, and you cite it by that.
 
-The line gives the numbers. Every landing does, by itself (`landing.py` calls `finding_numbers.at_landing`): each
-provisional entry that is committed there gets the next free number in the page's order, its id is rewritten in
-the tracked files that cite it, `verification/finding-ids.json` records which number each id got, and the three
-are committed as "Number the findings the landing brought". It reads and rewrites only files with no uncommitted
-change: while the page itself has one (another session's note in progress) nothing is numbered until a later
-landing, and a citing file with one keeps the provisional id, which the next numbering rewrites. A case's and a
+The writer's `finding-numbers` projection assigns each new provisional entry the next free number in page
+order. It reads the committed tree, updates citations and records the mapping in `verification/finding-ids.json`.
+A case's and a
 setup's records, a queued brief and replay data (`replays/*/*.json`) keep their original ids. The map resolves
 what they cite. Numbering still updates citations in replay code. An id two entries share
 is left with both and said (`clashes`), and holds up no other. The watcher, who writes on the line, writes provisional ids as well, and runs
@@ -1523,6 +1488,7 @@ session, watcher or agent. Verification jobs go first, and the agents then decid
 |---|---|---|
 | first | every process of a verification job | the runner keeps `memory_floor` (8G) free, and under it stops its newest job at once; each step starts at `oom_score_adj` 1000 (`job_oom_score_adj`) |
 | second | an agent's test run (`test_costs.py run`, so `default_run.py` too) and a capped probe | `oom_score_adj` 500 (`join_kill_order`, `choom -n 500` in the probe command) |
+| second | an agent's own Python script, where the user has switched its limit on | `oom_score_adj` 500, in a scope of its own with 16 GiB |
 | last | the tmux windows: Claude and Codex sessions, the watcher, a loop's agent, the runner | `oom_score_adj` 0, as they start |
 
 - An ordinary user can raise a process's `oom_score_adj` but never lower it, so the order is made by raising the jobs,
@@ -1531,6 +1497,12 @@ session, watcher or agent. Verification jobs go first, and the agents then decid
 - A cap still kills inside its own scope first: a job over its `MemoryMax`, or a loop over its cap, loses its own
   biggest process. Start a heavy inline command (a build, a long script) with `choom -n 500 --`, so that inside a
   loop's cap it dies before the agent does.
+- **An agent's own Python script** can have a limit without another command: 16 GiB for the script and all it starts, no
+  swap. The user switches it on for one agent at a time. `python3 factory memory-limit` says for whom, and whether their
+  scripts really got it. A script that needs more is stopped with all it started, and its exit code is 137. If you read
+  `memory limit not confirmed`, the script runs without one, once and unchanged. Start anything that may not end with the
+  `systemd-run` line for probes, which always counts. The limit misses `python3 -I`, `-s` and `-S`, virtual environments,
+  other Python versions, sandboxes and programs that aren't Python. Jobs, probes and managed runs keep their own limits.
 - **Regrouping.** A job the runner stopped for the machine's memory is `cancelled` and runs again when there is
   room. A second time, it is `out-of-memory` with `memoryStop`, as is a job the kernel killed under its own limit
   (`limitOoms` 0; `attention` says so). Neither is a verdict, nor a reason to give the job more memory: run fewer

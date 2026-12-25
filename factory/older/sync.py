@@ -1158,9 +1158,6 @@ def commit_index() -> list[dict] | None:
     return out
 
 
-MADE_MARGIN = 120  # seconds around a session's span in which a change may count as made by it
-
-
 def session_state(transcript: Path, status: str, current: bool, index: list[dict] | None) -> dict:
     """Everything process() reads or writes for one session, read cheaply: the size, time and inode
     of its transcripts (taken before they are read, so a later write shows), the commits that
@@ -1188,15 +1185,7 @@ def session_state(transcript: Path, status: str, current: bool, index: list[dict
     logs = sorted(p.name for p in (session_dir(sid) / "logs").glob("*.jsonl.gz"))
     commits = None
     if index is not None:
-        m, span = load_manifest(sid), None
-        if m.get("started") and m.get("ended"):
-            span = [datetime.fromisoformat(m[k].replace("Z", "+00:00")).timestamp() for k in ("started", "ended")]
-        trailer = f"{TRAILER}: {sid}"
-        commits = sorted(([c["change_id"], c["immutable"], c["commit_id"] if c["immutable"] else None, c["empty"],
-                           c["at"], c["description"]] for c in index
-                          if trailer in c["description"] or (current and c["at"])
-                          or (span and not c["immutable"] and span[0] - MADE_MARGIN <= c["author"] <= span[1] + MADE_MARGIN)),
-                         key=json.dumps)
+        commits = trace_store.session_commits(index, load_manifest(sid), current, f"{TRAILER}: {sid}")
     return {"status": status, "current": current, "sources": sources, "files": files, "logs": logs, "commits": commits}
 
 
@@ -2739,7 +2728,7 @@ def unrecorded_decisions(rev: str | None = None) -> dict[str, dict[str, dict]]:
 
 def cmd_decisions(args: list[str]) -> int:
     """`sync.py decisions [--at REV]`: the decisions no person is recorded as having taken, in this working copy or
-    in a commit. Status 1 when there is one: landing.py's `land` asks it of a workspace's line before merging."""
+    in a commit. Returns 1 for an unrecorded decision. The writer checks decision provenance before admission."""
     from factory.older.sync_commands.decisions import run as command
     return command(services(), args)
 

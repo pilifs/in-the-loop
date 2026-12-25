@@ -154,6 +154,26 @@ change `luomkumokoxn` · [log `e553f0a5617c`](https://terminalvalue.net/raw-trac
 
 Outputs applied for 1 of the 1 job(s). 20261225-173210-read-the-second-loop-comparison-as-text-b471af42f4f4: passed: 1 passed step(s) in 1.4s, peak 93.1 MiB (estimated 1m00s, 2.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.
 
+### Trace Git commits and verified rewrites in optional itl why reports
+
+change `llluzxuxnump` · [log `7d9971e9f269`](https://terminalvalue.net/raw-traces/01a2aa9f-e107-74b2-ab0a-99cace6d752d/7d9971e9f2693bafb0da2b354b1b969c7dd23b8ec63028e1b133f804350803d9.jsonl.gz)
+
+Show Git facts and missing attribution even in a fresh clone. An independent opt-in journals ordinary Git operations. Bind the committed update and success callback to the same process and checkout, so a racing change to HEAD cannot substitute its target. Recheck the recorded session or committing call before showing an agent.
+
+Follow direct Git, jj and writer replacement records without inheriting the earlier maker or review. Resolve a registered jj workspace through its saved parent and verified store. Keep existing defaults and replay older reports at their recorded boundaries.
+
+Quick run c294786bf8054e81870cbc2837041d74 executed 926 tests with two skips. All 192 replays agreed. Checked the moved HEAD race, amend and rebase, disabled and altered hooks, authorized line moves, jj registration and internal store replay. Four earlier collaboration examples replayed exactly in text and JSON.
+
+### Keep rewrite evidence across pruning and ambiguous jj workspaces
+
+change `mnzvzvuxolzq` · [log `24c4d99d1176`](https://terminalvalue.net/raw-traces/01a2aa9f-e107-74b2-ab0a-99cace6d752d/24c4d99d11764d0d49e9c1132b32c5fe02a6998af48ff615a1bc942f68f9276b.jsonl.gz)
+
+Read recorded Git rewrite edges even after the object disappears. Check jj workspace membership independently of the saved parent so an explicit commit and its replay work during a merge. Fresh repositories can lack a config ID. An existing ID still requires its registration.
+
+Allow ordinary group-writable Git folders and config when the local primary group is private and there is no access ACL. Preserve refusals for world writes and shared membership. Make the hook fixtures independent of the initiating shell's umask.
+
+The quick series from cd9a38671aeb ran 917 tests with two skips and 192 matching replays. Seven targeted provenance cases also passed under umask 0000. A disposable private-group repository recorded a commit, and adding an access ACL prevented setup. Confirmed a real writer mapping and exact replay of four earlier collaboration reports.
+
 ### Job results · 1 failed
 
 change `wnowmrxxyqxp` · [log `1f5827834e7d`](https://terminalvalue.net/raw-traces/01a2aa9f-e107-74b2-ab0a-99cace6d752d/1f5827834e7d75ab9ce9f6e4d6d43e0326ccca25a10a23136bcf2599e2c4bec8.jsonl.gz)

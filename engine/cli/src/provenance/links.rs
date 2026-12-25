@@ -1,6 +1,6 @@
 //! Index assertions and the positions of native session events. Checkpoint a
 //! complete group and all its effects together. Never promote a link to a maker.
-use crate::{events::{observations, APP_SCOPE}, sessions::Detail, Result};
+use crate::{events::{observations, worker::jobs, APP_SCOPE}, sessions::Detail, Result};
 use itl_engine::journal::Head;
 use itl_local::{provenance::index::Index, Known, Lookup, APPLICATION, DETAIL, MAX_RECORDS};
 use itl_standard::{Fact, Id, Oid, Source};
@@ -37,11 +37,11 @@ fn withdraw(index: &mut Index<Head>, target: Id, invocation: Option<Id>, id: Id)
 // Independent cursors keep a missing label or withdrawal from hiding a
 // session interval. Only long intervals need the full offset index.
 #[derive(Clone, Copy, PartialEq)]
-enum Projection { Assertions, Turns, Git }
+enum Projection { Assertions, Turns, Git, Jobs }
 
 impl Projection {
     fn open(self, dir: &Path, stream: &str) -> Result<Index<Head>> {
-        let kind = match self { Self::Assertions => "sessions-v1", Self::Turns => "turns-v1", Self::Git => "git-v1" };
+        let kind = match self { Self::Assertions => "sessions-v1", Self::Turns => "turns-v1", Self::Git => "git-v1", Self::Jobs => "worker-jobs-v1" };
         Index::open(dir, &format!("{kind}-{stream}"))
     }
 }
@@ -59,7 +59,12 @@ fn update(index: &mut Index<Head>, store: &Lookup, stream: &str, projection: Pro
         let mut last = None;
         for group in store.groups(after.as_ref())?.take(16_384) {
             let group = group?;
-            if projection == Projection::Git {
+            if projection == Projection::Jobs {
+                for job in jobs::group(store, &group.attachments)? {
+                    let digest = itl_engine::journal::sha256_hex(job.job.as_bytes());
+                    index.put(format!("j{digest}/{:020}", job.offset), &jobs::marker(job.resolution))?;
+                }
+            } else if projection == Projection::Git {
                 let mut read = observations::reader(store);
                 for row in group.attachments {
                     if row.topic != APPLICATION || row.cause != observations::SCOPE { continue; }
@@ -179,6 +184,19 @@ pub(super) fn git(dir: &Path, store: &Lookup, stream: &str, commit: &Oid) -> Res
             if observation.target() != commit { return Err("Git observation for another object".into()); }
             let (offset, head) = store.position(id)?.ok_or("missing Git observation position")?;
             Ok(super::native::Seen { journal: stream.to_owned(), id, offset, head: head.sha256, observation })
+        }).collect()
+    })
+}
+
+pub(super) fn submissions(dir: &Path, store: &Lookup, stream: &str, name: &str) -> Result<Vec<jobs::Job>> {
+    if store.head().is_none() { return Ok(vec![]); }
+    indexed(Projection::Jobs, dir, store, stream, |index| {
+        if index.cursor.as_ref() != store.head() { return Err("job index still catching up".into()); }
+        let digest = itl_engine::journal::sha256_hex(name.as_bytes());
+        index.prefix::<Id>(&format!("j{digest}/"))?.into_iter().map(|id| {
+            let job = jobs::read(store, id)?;
+            if job.job != name { return Err("different returned job".into()); }
+            Ok(job)
         }).collect()
     })
 }

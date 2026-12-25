@@ -71,6 +71,7 @@ pub(super) fn explain(root: &Path, commit: &Oid, object: Option<&mut Value>, ori
                     }
                     Link::ObservedSession { journal, head, client, session: id }
                         if covered(journal, head) && session(root, journal, client, *id) => "session",
+                    Link::WorkerStart(p) if p.journal == journal && p.offset <= offset => "worker-command",
                     Link::Unavailable => { gaps.push("caller-not-on-record"); continue; }
                     _ => { gaps.push("unverified-caller"); continue; }
                 };

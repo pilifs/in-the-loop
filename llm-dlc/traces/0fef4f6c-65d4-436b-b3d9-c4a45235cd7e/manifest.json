@@ -12,26 +12,26 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2026-12-25T18:48:21.744Z",
-  "duration_seconds": 211895,
+  "ended": "2026-12-25T19:53:35.047Z",
+  "duration_seconds": 215809,
   "stats": {
-    "turns": 71,
-    "api_calls": 1287,
-    "tool_calls": 1757,
+    "turns": 76,
+    "api_calls": 1326,
+    "tool_calls": 1806,
     "tool_errors": 28,
     "compactions": 12,
     "peak_context_tokens": 567004,
     "usage": {
-      "input_tokens": 2706,
-      "output_tokens": 1999025,
-      "cache_read_input_tokens": 415855311,
-      "cache_creation_input_tokens": 7069307
+      "input_tokens": 2796,
+      "output_tokens": 2055340,
+      "cache_read_input_tokens": 427201776,
+      "cache_creation_input_tokens": 7197950
     }
   },
   "tools": {
-    "Bash": 1720,
-    "TaskStop": 13,
-    "ToolSearch": 9,
+    "Bash": 1767,
+    "TaskStop": 14,
+    "ToolSearch": 10,
     "Skill": 4,
     "Write": 4,
     "ListAgents": 3,
@@ -217,24 +217,24 @@
     {
       "index": 12,
       "started": "2026-12-25T18:39:51.795Z",
-      "ended": "2026-12-25T18:48:21.744Z",
-      "turns": 4,
-      "api_calls": 26,
+      "ended": "2026-12-25T19:53:35.047Z",
+      "turns": 9,
+      "api_calls": 65,
       "usage": {
-        "input_tokens": 54,
-        "output_tokens": 38740,
-        "cache_read_input_tokens": 4019825,
-        "cache_creation_input_tokens": 190623
+        "input_tokens": 144,
+        "output_tokens": 95055,
+        "cache_read_input_tokens": 15366290,
+        "cache_creation_input_tokens": 319266
       },
-      "peak_context_tokens": 212174
+      "peak_context_tokens": 341358
     }
   ],
   "log": {
-    "sha256": "8c00c7751d3221c425b8f65927598628fdc2c0d3d987eca22c070fcb9bd72d50",
-    "bytes": 14994599,
-    "lines": 13866,
+    "sha256": "2e11a740019bb34a9ac3c8301d267132fe58482e105087cae893d84580fecc3e",
+    "bytes": 15409800,
+    "lines": 14252,
     "gzip_bytes": null,
-    "cutId": "eddd82260997cb2a0bf133b918abf00f33717bb2c56e40f8b00ec8cf6424ada4",
+    "cutId": "ded355a5a76c432714cb4a7d7a1394ca8e8e63c49a188a887cc50fbe26a8e87c",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -1159,6 +1159,54 @@
       "summary": "Job results · 1 failed",
       "body": "Outputs applied for 0 of the 1 job(s); 1 declared or produced none. 20261225-184424-retest-stream-and-arithmetic-choices-aft-d64c88e231f9: failed: 8 passed, 1 failed step(s) in 7m44s, peak 3.0 GiB (estimated 8m00s, 6.0 GiB); not fulfilled: 1 test(s) failed and 0 ended in an error; signals: cargo:tests×1 Collected by the shared verification keeper.",
       "log_sha256": "8c00c7751d3221c425b8f65927598628fdc2c0d3d987eca22c070fcb9bd72d50"
+    },
+    {
+      "change_id": "nzvpyksqszzmksnxrnmvnvzrsrznsxqo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Show overdue stops and failed scratch copies in run show",
+      "body": "`python3 factory run show NAME` had the facts about a stop and about the copies of a run's scratch, but its text was the same with and without them. It now says that a stop was asked, whether the agent was told, whether its turn is over, and clearly when the stop is overdue. For the scratch it tells a failed copy, one that couldn't be compared with the last commit, and newer work apart. It says so when that work is from an earlier copy than the last one.\n\nOnly short labels and counts are shown. Reasons, folder names and paths stay in the data, which is unchanged like the exit code. A run without a stop, whose copy holds no newer work, reads as before.\n\nVerified with made-up rows and with a made-up run read through the real state, which has a private word in every reason. The new tests fail on the old code. 1,769 quick tests and 197 replays pass in run 00eccaa639c04570a54b5a41517870d8. The slower tests that the selection left out haven't been judged.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "ba40dd6efd6e909593b6c0749cbaf95f77879cb6db7805ce2688a9bf9355853b"
+    },
+    {
+      "change_id": "lymywmzxqtsmprppzuupvklrqlzvlzxt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Repeat nothing but times in the stop line of run show",
+      "body": "The line about a stop repeated whatever stood in place of a time in a damaged record, and it needed every field. It now shows a time only if it is one, and says so if it isn't known whether the agent was told. la-r found it.\n\nVerified with made-up records. The quick tests pass in run 3535a3a6615d40498eacb2afbb191831.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "5ef6e3d1899c2d36879fc8e8ec37a1fdbfb75000ef3a4382e8b45d93a12388a2"
+    },
+    {
+      "change_id": "qrwwusvwmznpurxxzmuzoqmwwzpyyvzw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Compare transfer times as the UTC times they are",
+      "body": "The report on transfers counts how many requests held a slot at the same moment. It read their UTC times as local time. In a zone with summer time, two writes an hour apart counted as simultaneous in spring, and a real overlap was missed in autumn. It now compares the times as they are written. Two requests of which one ends in the very microsecond in which the other begins no longer count as simultaneous, which rounding could cause in every zone.\n\nVerified with made-up rows in UTC and by New York's rule, written out so that no time zone data is needed. The old and the new code agree on 3,000 random sets in UTC. The new test fails on the old code. The quick tests and replays pass in run 3535a3a6615d40498eacb2afbb191831. The slower tests that the selection left out haven't run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "5ef6e3d1899c2d36879fc8e8ec37a1fdbfb75000ef3a4382e8b45d93a12388a2"
+    },
+    {
+      "change_id": "ntovzwwykxwqwtkozrwlzskzvxxslxrm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Open only a brief's own runs for its report",
+      "body": "`brief_queue.py report NAME` opened the records of all runs and then kept those of one brief. The queue already says which runs belong to a brief, so the others are now left out before any record is opened. The reports with --session and --sessions are as before.\n\nVerified by comparing the full output of the old and the new code on a made-up queue with 409 runs: a run that two entries name, a restarted one, missing records, runs known only from the log, removed and set-aside briefs, an unknown name and --since. A report opens at most 3 records there instead of 409. The quick tests and replays pass for all commits of the round in run 496f35026f984f80a6954c77e9503eeb. The slower tests that the selection left out haven't been judged.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "8703b18bc55a5cf178867d7aa5115e5912fac7ffdf8e611cea50f3231d7d1b51"
+    },
+    {
+      "change_id": "qoltsqtyswvokqtnqwxrlzmukzrluzzl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Subtract time spans in one pass",
+      "body": "A turn's split takes the spans of one kind of call away from those of another, and went through the second list again for every span of the first. Both lists are merged and in order, so each is now gone through once. 1,000 spans against 1,000 take 0.15 ms instead of 16 ms. The results are exactly the same.\n\nVerified by comparing the old and the new code on all pairs of sets on nine cells, 100,000 random pairs and 10,000 whole splits of random turns. A new test counts comparisons and fails on the old code. The quick tests and replays pass in run d37ca470802847b691eb96eb13263d8e. The slower tests that the selection left out haven't been judged.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "10a3fbc6bbca45c6cfe0dfdd693f7cab5e18b8066b0e0ecc0df55727564c9398"
+    },
+    {
+      "change_id": "wmqronvrqltqllzrxlwxyotypltuzuwk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 2 passed",
+      "body": "Outputs applied for 1 of the 2 job(s); 1 declared or produced none. 20261225-194501-check-the-interpreter-against-java-and-r-fb2e1f03f5cf: passed: 11 passed step(s) in 9m32s, peak 3.1 GiB (estimated 10m00s, 6.0 GiB); signals: cargo:tests×1 20261225-194503-repeat-the-ten-java-cases-with-the-repla-860c14b9898a: passed: 1 passed step(s) in 1m51s, peak 76.8 MiB (estimated 4m00s, 3.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
+      "log_sha256": "2e11a740019bb34a9ac3c8301d267132fe58482e105087cae893d84580fecc3e"
     }
   ],
   "logs": {
@@ -1249,6 +1297,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "49dae74952cd1d3bcfed3fe346e994f14a04f300dad1440fa1cb4ea1e70df505",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "10a3fbc6bbca45c6cfe0dfdd693f7cab5e18b8066b0e0ecc0df55727564c9398": {
+      "bytes": 15382435,
+      "lines": 14205,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "fb5dd1d2ebbb0f1a39ba1b54c6b112605d88d8ba5829dbbae27e81a3c508c8cd",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     },
@@ -1357,6 +1414,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "831d0b2019da8d8d2a3ae49d39d1227eda3ffb9897f9227289fa128623998b20",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "2e11a740019bb34a9ac3c8301d267132fe58482e105087cae893d84580fecc3e": {
+      "bytes": 15409800,
+      "lines": 14252,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "ded355a5a76c432714cb4a7d7a1394ca8e8e63c49a188a887cc50fbe26a8e87c",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     },
@@ -1501,6 +1567,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "5ce1137b3ac7262b2092b14f11b35035bba06ab78c385ec8739b341c753ac3a9",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "5ef6e3d1899c2d36879fc8e8ec37a1fdbfb75000ef3a4382e8b45d93a12388a2": {
+      "bytes": 15246114,
+      "lines": 14048,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "71f5e9ec95471c929f292ed65f3825fb29727978b8f5464bb269ac1aabaaa152",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     },
@@ -1654,6 +1729,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "bd850ec1f4dbf9fa52552c0799b92fe28ccbe0a76e324f1b01f209f6dbb2cec1",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "8703b18bc55a5cf178867d7aa5115e5912fac7ffdf8e611cea50f3231d7d1b51": {
+      "bytes": 15291852,
+      "lines": 14089,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "fb6f57b220c47cc5f18ac2225b7dfcbf1d00cc71ec538c6e91a2e8a0215179cc",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     },
@@ -1861,6 +1945,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "55cfa5c5b2e0a1eeda0ecbd543146545d63c4a01ee2bd2527661f2c7e590a9f7",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "ba40dd6efd6e909593b6c0749cbaf95f77879cb6db7805ce2688a9bf9355853b": {
+      "bytes": 15212365,
+      "lines": 14022,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "fac45debcf74b59af8e9e1580ab016fcfa1df09fe60773dec8e060970fb0793f",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     },

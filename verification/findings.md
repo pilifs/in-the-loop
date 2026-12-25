@@ -75,16 +75,22 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 ### VF-152: an agent's own script without a memory limit took down its whole window and other sessions' work
 
 - **Importance**: 2
-- **Status**: open. Nothing is damaged and nothing is blocked. For the user: whether every agent window gets a memory limit.
+- **Status**: open. A limit for each Python script that an agent starts itself is built and tried with stand-ins (2026-12-25, below). It is off. The user switches it on, for one agent first.
 - **Raised**: 2026-12-24 on `claude-vm` by the queue's watcher (session `6c5c7798…`). The user named the cause.
 - **Happened**: at 04:09:32 UTC the kernel killed everything in the tmux window of the session AXE. The window's processes had reached 85 GB together, and the machine had 3 GB left.
 - **Cause**: a script of the session's own, `gaps.py`, kept outside the repository. It runs the unit tests of the job rules in one process while it changes those rules, one small change after another, to see which changes no test notices. It set no limit for memory and none for time. It never wrote its result file, so it was stopped before its end. AXE's reviewer found the change that grows without end the same day: with the check for visited jobs removed, two jobs that supersede each other are listed again and again (`test_superseding_in_a_circle_ends` in [`test_scheduling.py`](../jobs/test_scheduling.py)). The rules themselves have that check and are not affected. The test now stops at the second round (`d3a95af1b0c3`, on the line since `0c5e0a1cb4ee`). With it, the reviewer's run of all 772 changes peaked at 51 MiB.
 - **Effect**: the session was gone, with its uncommitted changes safe on disk. At the same moment the watcher lost three background watches. The job runner stopped one job of `proof-03-stateful-io` to free memory, and it passed when it ran again.
 - **Why nothing stopped it earlier**: jobs, agent runs and the test runner have limits, and [the kill order](../llm-dlc/operating-notes.md#the-kill-order-when-memory-runs-out) decides who goes first between them. A script that an agent starts by hand in its window has none. `CLAUDE.md` asks for one only for a proof probe.
 - **Partly fixed by**: `bb5c6392c343` and `3e8af70a69f9`. The repository's own command that changes code on purpose, `lib/tools/replay.py break`, had the same gap. Each of its processes now gets 2 GB at most, and with this very change none went above 600 MB. Scripts that agents write themselves still have no limit unless they set one.
-- **Needs**: one of two.
-  - A rule: whoever runs tests on changed code, or anything else that may not end, starts it with the same `systemd-run` line as a probe, with a limit for memory and one for time.
-  - Or a limit on each agent's window, so that a forgotten one costs only that window and not the machine. This one needs the user, because it changes the machine's setup.
+- **Decided by the user**: 16 GiB for each script with all it starts, no swap, no time limit, no common ceiling, no rules about where a script lies. If the limit can't be set, the script runs without it and says so.
+- **Built 2026-12-25 in round ink-8** ([switch and report](../factory/services/python_limit.py), [the part in the script's own start](../factory/services/python_limit_start.py)):
+  - The agent changes nothing. When a listed agent starts Python, that process moves into a systemd scope of its own before the script begins. The agent, its window, the shared Codex service and jobs are never moved.
+  - One switch replaces the two versions made for AXE. `factory pairs` already knows each agent's conversation, so there is no second list of identities. A moved window or a restarted client needs nothing. A new conversation has to be switched on again, and the report says so. The job runner, the commit writer's services and `single_run.py` are left alone.
+  - **Which clients**: shown with stand-ins for Claude, Codex on the shared service and on its own, and Antigravity. On a real agent nothing is proven yet. An Antigravity script in a sandbox can't get the limit. It runs without one, says so and is counted.
+  - **Tried** with [stand-ins](../factory/services/rehearse_python_limit.py): 48 MiB under a limit of 32 MiB stopped that script only. The agent, its windows, a second script and the next command went on.
+  - **Cost**: in the rehearsal the start of a script that gets the limit took 60 to 100 ms longer (median), and up to 150 ms longer at the 95th percentile on a busy machine. What such a script starts itself took about 1 ms longer.
+- **What it doesn't cover**: `python3 -I`, `-s` and `-S`, virtual environments, other Python versions and programs that aren't Python. Several scripts at once can still fill the machine. On the shared Codex service, a script that names another conversation in place of its own shell gets the limit if that other one is on the list.
+- **Needs**: the user switches it on for one agent and looks at the report (`python3 factory memory-limit`). Then a measurement of what the scripts use and of starts that miss the limit.
 - **Closes when**: such a script is stopped by its own limit, and the other sessions don't notice.
 
 ### VF-151: a setup agent on Codex or Antigravity leaves no mark of the jobs it waits for

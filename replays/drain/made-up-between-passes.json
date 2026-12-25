@@ -1,0 +1,91 @@
+{
+ "id": "made-up/between-passes",
+ "why": "Due is the first object free of both retry and lease. Bound the next look to 1–60 seconds, including a pending receipt. Stop at equality or with no work. Only a readable, different installation takes over.",
+ "input": {
+  "lease expires last": {
+   "now": 100,
+   "until": 150,
+   "due": 130,
+   "pending": false
+  },
+  "retry expires last": {
+   "now": 100,
+   "until": 150,
+   "due": 115,
+   "pending": false
+  },
+  "due": {
+   "now": 100,
+   "until": 150,
+   "due": 100,
+   "pending": false
+  },
+  "overdue": {
+   "now": 100,
+   "until": 150,
+   "due": 70,
+   "pending": false
+  },
+  "far away": {
+   "now": 100,
+   "until": 150,
+   "due": 260,
+   "pending": false
+  },
+  "only receipt or mark": {
+   "now": 100,
+   "until": 150,
+   "due": null,
+   "pending": true
+  },
+  "nothing": {
+   "now": 100,
+   "until": 150,
+   "due": null,
+   "pending": false
+  },
+  "deadline": {
+   "now": 150,
+   "until": 150,
+   "due": 151,
+   "pending": false
+  },
+  "past deadline": {
+   "now": 151,
+   "until": 150,
+   "due": null,
+   "pending": true
+  },
+  "same": {
+   "loaded": "A",
+   "installed": "A"
+  },
+  "changed": {
+   "loaded": "A",
+   "installed": "B"
+  },
+  "cannot read": {
+   "loaded": "A",
+   "installed": null
+  },
+  "unknown here": {
+   "loaded": null,
+   "installed": "B"
+  }
+ },
+ "answer": {
+  "lease expires last": 30,
+  "retry expires last": 15,
+  "due": 1.0,
+  "overdue": 1.0,
+  "far away": 60.0,
+  "only receipt or mark": 60.0,
+  "nothing": null,
+  "deadline": null,
+  "past deadline": null,
+  "same": false,
+  "changed": true,
+  "cannot read": false,
+  "unknown here": true
+ }
+}

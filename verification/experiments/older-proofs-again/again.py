@@ -6,26 +6,41 @@ On 2026-11-23 two faults of the checker were fixed that could let it prove a fal
     again.py list                              the decided tasks that no later checker has decided, by example
     again.py run NNN TASK,TASK [SECONDS]       run them, compare, write results/NNN.json (SECONDS: the checker's limit)
     again.py run NNN                           the same for an example of the older layout, which has no tasks
-    again.py manifest CREATED                  the batch that runs them all, a job an example
-    again.py beside CREATED                    the batch for the answers beside the route: the job each rests on, once more
-    again.py layout CREATED [REVISION]         the batch for the older layout, a job an example (REVISION: the checker to use)
+    again.py manifest CREATED [REVISION [ROWS]]   the batch that runs them all, a job an example
+    again.py beside CREATED [REVISION [ROWS]]     the batch for the answers beside the route: the job each rests on, once more
+    again.py layout CREATED [REVISION [ROWS]]     the batch for the older layout, a job an example
+    again.py single JOB                        a queued job of its own (VF-002) without its condition, for `submit --from-file`
+    again.py queued [REVISION]                 what the queue has of the three batches: rows on REVISION, rows that still wait
 
-`run` exits 1 if the build failed, a task gave no verdict, or the source claim, revisions, engine, verdict or
-obligations changed. The report records the build exit code separately. Full receipts are kept for tasks with
-changed or missing results. All of them together would take 107 MB.
+REVISION is the commit whose checker and whose copy of this script a job uses. It takes the place of the condition
+"after the landings of the briefs", which a job cannot have beside it. ROWS (105,197,...) names the rows that get it:
+the user releases the recheck in portions, and a job with a revision waits for nothing but its priority. A row of
+`manifest` or `beside` that is not named stays as it was queued. A row of `layout` that is not named is left out, since
+that batch was never queued. Name every row released so far each time, so that the committed batch says what the
+queue has. Leaving a row out later takes nothing back: its job with the revision stays the row's.
+
+`run` exits 1 if the build failed, a task gave no verdict, the source claim, revisions, engine, verdict or
+obligations changed, or a decided task left no statistics of the checker. The report records the build exit code
+separately. Full receipts are kept for tasks with changed or missing results. All of them together would take 107 MB.
+Of every other decided task the report keeps the checker's statistics (`statistics`: the proof's line and `search`,
+whose `native` part counts the rules a proof used). A proof that only a new rule reaches gives the same verdict, and
+nothing else shows it afterwards.
 
 An example of the older layout keeps one result.json in its own folder. `run NNN` keeps the whole new record in
-results/older-layout, also when nothing changed, because its statistics show which rules a proof used. (The effect and
-joint runs, 170 to 172 and 190 to 195, record none.) It then puts the example's own files back, so that a second run
-compares with the stored answer too.
+results/older-layout, also when nothing changed. That record leaves out the counts that are lists, so the report keeps
+the statistics as the checker printed them, from the logs of the job's attempt, and a run that has none of them exits 1
+as for a task. (The effect and joint runs, 170 to 172 and 190 to 195, have none: their commands print no statistics.)
+It then puts the example's own files back, so that a second run compares with the stored answer too.
 """
 import collections
 import functools
 import json
+import os
 import re
 import shutil
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -78,6 +93,55 @@ def compare(before: dict, after: dict | None) -> dict:
     row["after"] = {**now, "attempt": after["attempt"]["id"], "checker": after["attempt"]["tools"].get("jvmcontract"),
                     "seconds": after["attempt"].get("seconds")}
     return {**row, "same": then == now}
+
+
+def searched(check: dict) -> dict:
+    return {k: check.get(k) for k in ("target", "verdict", "proof", "search")}
+
+
+def searches(said) -> list[dict]:
+    """Every check in what a command printed, however deep, with what it says of its search: a row a check. Nothing
+    below a check is another one: a pair of versions repeats its own search under `pair`."""
+    if isinstance(said, list):
+        return [row for item in said for row in searches(item)]
+    if not isinstance(said, dict):
+        return []
+    if isinstance(said.get("search"), dict):
+        return [searched(said)]
+    return [row for value in said.values() for row in searches(value)]
+
+
+def counted(rows: list[dict]) -> list[dict] | None:
+    """The rows, if every check counted what its own engine did (`search.native`). None otherwise, and for no check at
+    all, because then nobody can say which rule decided it."""
+    return rows if rows and all(isinstance(r["search"], dict) and isinstance(r["search"].get("native"), dict) and r["search"]["native"]
+                                for r in rows) else None
+
+
+def statistics(attempt: Path) -> list[dict] | None:
+    """What the checker said of its own search in one attempt of a task, with the checker's identity."""
+    try:
+        said = json.loads((attempt / "records/verifier.json").read_text())
+        records = [said["record"]] if "record" in said else said["records"]
+        # A row an observation: one that says nothing of its search leaves the task without statistics, whatever the others say.
+        return counted([{**searched(o), "checker": {k: (r.get("identities") or {}).get(k) for k in ("jvmcontract", "commit", "libTree")}}
+                        for r in records for o in r["observations"]])
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        return None
+
+
+def logged(number: str, since: float) -> list[dict] | None:
+    """The same for an example of the older layout. build.py leaves out of its record every count that is a list (the
+    cycles of a timestamp, for one), so this reads what each command printed, which a queue job keeps in the attempt's
+    logs ($VERIFY_WORKDIR/.build-py). Outside a job nothing is kept."""
+    work = os.environ.get("VERIFY_WORKDIR")
+    rows = []
+    for log in sorted(Path(work).glob(f".build-py/*/attempts/{number}/attempt-*/logs/*.stdout")) if work else []:
+        try:
+            rows += searches(json.loads(log.read_text())) if log.stat().st_mtime >= since else []
+        except (OSError, ValueError):
+            pass  # a command that printed no JSON
+    return counted(rows)
 
 
 @functools.cache
@@ -150,12 +214,15 @@ def old_layout() -> dict[str, dict]:
 
 def report(folder: Path, build: subprocess.CompletedProcess, rows: dict[str, dict]) -> int:
     changed = [t for t, r in rows.items() if not r["same"]]
+    # An effect or joint run of the older layout has no such key: the checker prints no statistics for it.
+    blind = [t for t, r in rows.items() if r["after"] and "statistics" in r and not r["statistics"]]
     (HERE / "results" / f"{folder.name[:3]}.json").write_text(json.dumps(
-        {"example": folder.name, "buildExit": build.returncode, "tasks": rows, "changed": changed}, indent=1) + "\n")
-    print(f"{folder.name}: {len(rows) - len(changed)} of {len(rows)} verdicts are the same" + (f"; changed or missing: {', '.join(changed)}" if changed else ""))
+        {"example": folder.name, "buildExit": build.returncode, "tasks": rows, "changed": changed, "withoutStatistics": blind}, indent=1) + "\n")
+    print(f"{folder.name}: {len(rows) - len(changed)} of {len(rows)} verdicts are the same" + (f"; changed or missing: {', '.join(changed)}" if changed else "")
+          + (f"; decided without statistics of the checker: {', '.join(blind)}" if blind else ""))
     if build.returncode:
         print(f"build.py exited {build.returncode}", file=sys.stderr)
-    return int(bool(changed or build.returncode))
+    return int(bool(changed or blind or build.returncode))
 
 
 def run_layout(number: str) -> int:
@@ -170,6 +237,7 @@ def run_layout(number: str) -> int:
         return {f: f.read_bytes() for f in files if f.is_file()}
 
     kept = written()
+    began = time.time() - 2  # a file system can keep times coarsely
     before = json.loads(kept[folder / "result.json"])
     out = HERE / "results" / LAYOUT / folder.name
     shutil.rmtree(out, ignore_errors=True)
@@ -190,7 +258,13 @@ def run_layout(number: str) -> int:
         for f, content in kept.items():
             if now.get(f) != content:
                 f.write_bytes(content)
-    return report(folder, build, {LAYOUT: compare_layout(before, after)})
+    row = compare_layout(before, after)
+    # After the comparison, as for a task. An effect or joint run has no statistics to keep: its commands print none,
+    # and its record names no search, neither its own nor one of a property.
+    flat = result_format.view(after) if after else {}
+    if after and ((found := logged(number, began)) or flat.get("search") or any(q.get("search") for q in flat.get("properties") or [])):
+        row["statistics"] = found
+    return report(folder, build, {LAYOUT: row})
 
 
 def run(number: str, tasks: list[str], seconds: str | None) -> int:
@@ -206,7 +280,10 @@ def run(number: str, tasks: list[str], seconds: str | None) -> int:
     for task in tasks:
         here = folder / "receipts" / task
         new = {k: v for k, v in receipts(here).items() if k not in before[task]}
-        rows[task] = compare(newest(before[task]), newest(new))
+        now = newest(new)
+        rows[task] = compare(newest(before[task]), now)
+        # After the comparison, which they are no part of: the counts differ from run to run.
+        rows[task]["statistics"] = now and statistics(here / next(k for k, v in new.items() if v is now))
         if not rows[task]["same"]:
             rows[task]["said"] = [line for line in said.splitlines() if f"task {task}" in line and "running" not in line]
             for attempt in new:
@@ -214,7 +291,33 @@ def run(number: str, tasks: list[str], seconds: str | None) -> int:
     return report(folder, build, rows)
 
 
-def manifest(created: str) -> dict:
+def pinned(document: dict, revision: str | None, rows: list[str] | None, queued: bool = True) -> dict:
+    """The batch with REVISION as the source of ROWS, or of every row. A job can't have a revision and the condition
+    `afterBriefs`, so a row with the revision loses the condition. A row of another portion stays as it was QUEUED, or
+    is left out of a batch that never was."""
+    if not revision:
+        return document
+    if not re.fullmatch("[0-9a-f]{40}", revision):
+        raise SystemExit(f"{revision}: a revision is the 40 characters of a commit, as `git rev-parse` gives them")
+    known = [r["row"] for r in document["rows"]]
+    if unknown := sorted(set(rows or []) - set(known)):
+        raise SystemExit(f"no such row in {document['batch']}: {', '.join(unknown)}")
+    template = document["template"]
+    without = {k: v for k, v in template["links"].items() if k != "afterBriefs"}
+    if rows is None:
+        return {**document, "template": {**template, "links": without, "source": {"revision": revision}}}
+    out = []
+    for row in document["rows"]:
+        if row["row"] in rows:
+            # A row's override is taken as it is written, so the row's name is filled in here.
+            links = {k: [v.replace("{row}", row["row"]) for v in values] for k, values in without.items()}
+            out.append({**row, "override": {**row.get("override", {}), "links": links, "source": {"revision": revision}}})
+        elif queued:
+            out.append(row)
+    return {**document, "rows": out}
+
+
+def manifest(created: str, revision: str | None = None, portion: list[str] | None = None) -> dict:
     """A job an example, with the limits its tasks had when they were decided."""
     rows = []
     for example, tasks in old().items():
@@ -231,7 +334,7 @@ def manifest(created: str) -> dict:
                      "override": {"resources": {"cpus": 2.0, "memory": f"{memory}G", "duration": f"{minutes}m", "timeout": f"{3 * minutes}m"},
                                   **({"requires": [*REQUIRES, "maven"]} if builds else {})}})
     where = HERE.relative_to(ROOT)
-    return {"schema": "itl-job-batch/v1", "batch": "older-example-proofs", "title": "Older example proofs on today's checker", "created": created,
+    return pinned({"schema": "itl-job-batch/v1", "batch": "older-example-proofs", "title": "Older example proofs on today's checker", "created": created,
             "submitted": {"by": "the clean-up of the findings list"},
             "template": {
                 "title": "Decide {count} older tasks of example {row} again",
@@ -243,10 +346,10 @@ def manifest(created: str) -> dict:
                 "requires": REQUIRES,
                 "steps": [{"name": "run and compare", "run": f"python3 {where}/again.py run {{row}} {{tasks}}{{limit}}"}],
                 "outputs": [f"{where}/results/{{row}}.json", {"path": f"{where}/results/changed", "required": False}]},
-            "rows": rows}
+            "rows": rows}, revision, portion)
 
 
-def beside(created: str) -> dict:
+def beside(created: str, revision: str | None = None, portion: list[str] | None = None) -> dict:
     """The tasks a script decided beside the route: `besideRoute` in target.json names the job. The script exits 1 when a
     verdict is not the expected one, so the same steps are run, into a folder of their own."""
     rows = {}
@@ -268,7 +371,7 @@ def beside(created: str) -> dict:
                          "vars": {"example": path.parent.name, "job": job},
                          "override": {**again, "requires": was["requires"],
                                       "resources": {k: v for k, v in was["resources"].items() if k in ("cpus", "memory", "duration", "timeout")}}}
-    return {"schema": "itl-job-batch/v1", "batch": BESIDE, "title": "Older answers beside the route on today's checker", "created": created,
+    return pinned({"schema": "itl-job-batch/v1", "batch": BESIDE, "title": "Older answers beside the route on today's checker", "created": created,
             "submitted": {"by": "the clean-up of the findings list"},
             "template": {
                 "title": "Decide the answers of {example} beside the route again",
@@ -278,14 +381,13 @@ def beside(created: str) -> dict:
                 "priority": -1, "labels": {"capability": ["jvmcontract:prove"]},
                 "links": {"findings": ["VF-055"], "afterBriefs": AFTER_BRIEFS}, "expected": "every step exits 0: each verdict is the one the task expects",
                 "steps": [], "stopOnFailure": False},
-            "rows": list(rows.values())}
+            "rows": list(rows.values())}, revision, portion)
 
 
-def layout(created: str, revision: str | None = None) -> dict:
+def layout(created: str, revision: str | None = None, portion: list[str] | None = None) -> dict:
     """A job an example. All of them together took the checker less than a minute in November."""
     where = HERE.relative_to(ROOT)
-    links = {"findings": ["VF-055"], "examples": ["{row}"]}
-    return {"schema": "itl-job-batch/v1", "batch": "older-layout-answers", "title": "Older answers of the first example layout on today's checker",
+    return pinned({"schema": "itl-job-batch/v1", "batch": "older-layout-answers", "title": "Older answers of the first example layout on today's checker",
             "created": created, "submitted": {"by": "the recheck of older proofs"},
             "template": {
                 "title": "Decide example {row} again",
@@ -293,12 +395,52 @@ def layout(created: str, revision: str | None = None) -> dict:
                                "an older checker has decided, with the current one. The stored answer is: {status}.",
                 "purpose": "verify", "workload": "verification",
                 "priority": -1, "labels": {"capability": ["jvmcontract:prove"]},
-                **({"links": links, "source": {"revision": revision}} if revision else {"links": {**links, "afterBriefs": LAYOUT_AFTER}}),
+                "links": {"findings": ["VF-055"], "examples": ["{row}"], "afterBriefs": LAYOUT_AFTER},
                 "expected": "the question, the verdict and every part of the answer are the same as in the stored record, and the script exits 0",
                 "requires": REQUIRES, "resources": {"cpus": 2.0, "memory": "3G", "duration": "4m", "timeout": "20m"},
                 "steps": [{"name": "run and compare", "run": f"python3 {where}/again.py run {{row}}"}],
                 "outputs": [f"{where}/results/{{row}}.json", {"path": f"{where}/results/{LAYOUT}/{{example}}", "required": False}]},
-            "rows": [{"row": example[:3], "vars": {"example": example, "status": answer(record)["status"]}} for example, record in old_layout().items()]}
+            "rows": [{"row": example[:3], "vars": {"example": example, "status": answer(record)["status"]}} for example, record in old_layout().items()]},
+                  revision, portion, queued=False)
+
+
+def single(job: str) -> dict:
+    """A queued job that is no row of a batch, as a new one that takes its place: without its ID, its date and the
+    condition `afterBriefs`. `pipeline.py submit --from-file FILE --revision REVISION` gives it the revision."""
+    path = next(ROOT.glob(f"verification/jobs/**/{job}.json"), None)
+    if path is None:
+        raise SystemExit(f"{job}: no such job under verification/jobs")
+    was = json.loads(path.read_text())
+    if "batch" in was or "afterBriefs" not in (was.get("links") or {}):
+        raise SystemExit(f"{job} is a row of a batch or waits for no briefs: change the batch's manifest instead")
+    return {**{k: v for k, v in was.items() if k not in ("id", "submitted", "supersedes", "revision", "source", "format", "$schema")},
+            "links": {k: v for k, v in was["links"].items() if k != "afterBriefs"}, "supersedes": job}
+
+
+def queued(revision: str | None = None) -> list[str]:
+    """A line a batch, from its map and the job each row has now: how many rows are in the queue, how many of their jobs
+    run on REVISION, how many still wait for briefs, and the rows that do neither, that the map lacks, or that a later
+    submission left out (the map lists those as withdrawn and keeps their jobs). Reading only."""
+    lines = []
+    for document in (manifest(""), beside(""), layout("")):
+        name, rows = document["batch"], [r["row"] for r in document["rows"]]
+        at = ROOT / "verification/batches" / f"{name}.json"
+        if not at.is_file():
+            lines.append(f"{name}: not in the queue, {len(rows)} rows to come")
+            continue
+        map_ = json.loads(at.read_text())
+        has, gone = map_["rows"], [r for r in rows if r in (map_.get("withdrawn") or [])]
+        on, waiting, other = [], [], []
+        for row in rows:
+            job = next(ROOT.glob(f"verification/jobs/**/{has[row]['current']}.json"), None) if row in has and row not in gone else None
+            said = json.loads(job.read_text()) if job else {}
+            source = (said.get("source") or {}).get("revision") or said.get("revision")
+            (on if revision and source == revision else waiting if "afterBriefs" in (said.get("links") or {}) else other).append(row)
+        other = [r for r in other if r not in gone]
+        lines.append(f"{name}: {len(rows)} rows, {len(has) - len(gone)} in the queue; {len(on)} on {(revision or 'no revision')[:12]}; {len(waiting)} wait for briefs"
+                     + (f"; neither, or not in the queue: {', '.join(other)}" if other else "")
+                     + (f"; WITHDRAWN by a submission that left them out: {', '.join(gone)}" if gone else ""))
+    return lines
 
 
 def main(argv: list[str]) -> int:
@@ -314,11 +456,15 @@ def main(argv: list[str]) -> int:
         return run_layout(argv[1])
     if argv[:1] == ["run"] and len(argv) in (3, 4):
         return run(argv[1], argv[2].split(","), argv[3] if len(argv) == 4 else None)
-    if argv[:1] in (["manifest"], ["beside"]) and len(argv) == 2:
-        print(json.dumps((manifest if argv[0] == "manifest" else beside)(argv[1]), indent=1))
+    if argv[:1] in (["manifest"], ["beside"], ["layout"]) and len(argv) in (2, 3, 4):
+        batch = {"manifest": manifest, "beside": beside, "layout": layout}[argv[0]]
+        print(json.dumps(batch(*argv[1:3], *([argv[3].split(",")] if len(argv) == 4 else [])), indent=1))
         return 0
-    if argv[:1] == ["layout"] and len(argv) in (2, 3):
-        print(json.dumps(layout(*argv[1:]), indent=1))
+    if argv[:1] == ["queued"] and len(argv) in (1, 2):
+        print("\n".join(queued(*argv[1:])))
+        return 0
+    if argv[:1] == ["single"] and len(argv) == 2:
+        print(json.dumps(single(argv[1]), indent=1))
         return 0
     print(__doc__, file=sys.stderr)
     return 2

@@ -44,6 +44,7 @@ struct Caller {
 #[serde(tag = "basis", rename_all = "kebab-case")]
 enum Link {
     ObservedCall(Boundary),
+    WorkerStart(crate::events::worker::Pending),
     ManagedAttempt {
         client: String, journal: String, head: String, offset: u64, session: Id,
         launch: Id, start: String, wrapper_session: Id, attempt: Id, selection: Id, supplied: Id, binding: Id,
@@ -61,7 +62,7 @@ impl Caller {
         match &self.link {
             Link::ObservedCall(b) => Some((&b.client, b.session)),
             Link::ObservedSession { client, session, .. } | Link::ManagedAttempt { client, session, .. } => Some((client, *session)),
-            Link::Unavailable => None,
+            Link::Unavailable | Link::WorkerStart(_) => None,
         }
     }
 
@@ -76,6 +77,8 @@ impl Caller {
                 if client != "codex" || !digest(start) || self.gap.as_deref() != Some("turn-unavailable") { return false; }
                 (journal, head)
             }
+            Link::WorkerStart(p) => return matches!(p.client.as_str(), "opencode" | "pi")
+                && digest(&p.head) && digest(&p.journal) && self.gap.is_none() && p.offset > 0,
             Link::Unavailable => return self.gap.is_some(),
         };
         digest(journal) && digest(head) && matches!(self.session(), Some(("codex" | "agy" | "claude", _)))
@@ -152,6 +155,7 @@ fn conflicts(who: &Value, caller: &Caller) -> bool {
     match &caller.link {
         Link::ObservedCall(b) => !agrees(who, b),
         Link::ObservedSession { client, session, .. } | Link::ManagedAttempt { client, session, .. } => actor(who) != format!("{client} {session}"),
+        Link::WorkerStart(_) => true, // Only an unknown actor can carry a pending host pointer.
         Link::Unavailable => false,
     }
 }
@@ -528,6 +532,8 @@ pub(crate) fn calls(root: &Path, wanted: &HashSet<&str>) -> Result<HashMap<Strin
 
 pub fn show(root: &Path, commit: Commit, json: bool, out: &mut impl Write) -> Result<()> {
     let mut report = read(root, commit)?;
+    // Only the pinned view can verify an offline worker checkpoint.
+    report.origins.retain(|o| !matches!(o.receipt.caller.link, Link::WorkerStart(_)));
     report.expand(root, false);
     if json {
         serde_json::to_writer(&mut *out, &report)?;

@@ -12,28 +12,28 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-25T00:41:15.726Z",
-  "ended": "2026-12-25T18:51:22.506Z",
-  "duration_seconds": 65407,
+  "ended": "2026-12-25T19:59:03.965Z",
+  "duration_seconds": 69468,
   "stats": {
-    "turns": 10,
-    "api_calls": 955,
-    "tool_calls": 1562,
-    "tool_errors": 22,
+    "turns": 11,
+    "api_calls": 1050,
+    "tool_calls": 1708,
+    "tool_errors": 23,
     "compactions": 2,
     "peak_context_tokens": 548331,
     "usage": {
-      "input_tokens": 1297513,
-      "output_tokens": 276204,
-      "cache_read_input_tokens": 284011274,
+      "input_tokens": 1478979,
+      "output_tokens": 317719,
+      "cache_read_input_tokens": 309284533,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 709,
-    "Bash": 675,
+    "exec": 778,
+    "Bash": 741,
     "wait": 76,
-    "send_message": 58,
-    "followup_task": 30,
+    "send_message": 63,
+    "followup_task": 36,
     "send_message_to_user_async": 5,
     "sleep": 4,
     "spawn_agent": 3,
@@ -72,24 +72,24 @@
     {
       "index": 2,
       "started": "2026-12-25T18:17:05.728Z",
-      "ended": "2026-12-25T18:51:22.506Z",
-      "turns": 0,
-      "api_calls": 129,
+      "ended": "2026-12-25T19:59:03.965Z",
+      "turns": 1,
+      "api_calls": 224,
       "usage": {
-        "input_tokens": 187402,
-        "output_tokens": 32696,
-        "cache_read_input_tokens": 15507783,
+        "input_tokens": 368868,
+        "output_tokens": 74211,
+        "cache_read_input_tokens": 40781042,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 182746
+      "peak_context_tokens": 340435
     }
   ],
   "log": {
-    "sha256": "1f5827834e7d75ab9ce9f6e4d6d43e0326ccca25a10a23136bcf2599e2c4bec8",
-    "bytes": 10759794,
-    "lines": 7465,
+    "sha256": "0dbbee1258dd9787b9d34951e3170c9baa83352b7913070dd7818af5e7c3f612",
+    "bytes": 12061397,
+    "lines": 8201,
     "gzip_bytes": null,
-    "cutId": "4cec3b56e962463b64e80f46906246c0879a9156ee5a901014cd8118280d1b33",
+    "cutId": "74ef4ac2731b4bce7cb00891e87510fdcaedcfb62f4d3bc3a9e08d6f90fdcfe8",
     "generation": 1,
     "stream": "01a2aa9f-e107-74b2-ab0a-99cace6d752d"
   },
@@ -278,6 +278,14 @@
       "summary": "Let prune_workspaces.py start by its old name",
       "body": "The tool imports the engine package, but a start as llm-dlc/tools/prune_workspaces.py finds only factory on the path. It stopped with ModuleNotFoundError before it read anything, so nothing was ever deleted. It now adds the checkout's root to the path first.\n\nVerified: all 27 tests of test_prune_workspaces.py pass, and the command itself lists workspaces again.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "1f5827834e7d75ab9ce9f6e4d6d43e0326ccca25a10a23136bcf2599e2c4bec8"
+    },
+    {
+      "change_id": "uvmqyqqxwxtvqssyoxrrslqyumutlunq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Verify OpenCode and Pi tool evidence for commits and job submissions",
+      "body": "Use a single physical attempt for the offline host and the client observer. Pin the verified terminal checkpoint, running cuts and exact one-turn export to an active ITL invocation. Require the host tool pair, imported root and matching call pair, plus the independent Git, writer or job action under that tool. Earlier imports alone leave attribution open.\n\nAdd optional job queries and pinned replay, preserve the existing commit views and keep job reuse separate from execution. Recognize failed OpenCode and Pi tools with tag policy v6. Let the action inventory check recognize the existing restricted Rust function scopes.\n\nQuick run efd8f9a52f774761b6cb29a22edb3152 passed 1,986 tests with no skips and 197 matching replays. Replayed 18 saved cuts across three runs. Synthetic launches exercised confirmed actions, wrong checkpoints, guarded batch and direct jobs, and replay from another checkout. Six answer modes matched the original binary for each of Claude, Codex and Antigravity.",
+      "log_sha256": "0dbbee1258dd9787b9d34951e3170c9baa83352b7913070dd7818af5e7c3f612"
     }
   ],
   "logs": {
@@ -458,6 +466,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "5eacfadc863619b236f20c55110a55658ca52ff2b0b82d44ada9e48ba33bfa56",
+      "stream": "01a2aa9f-e107-74b2-ab0a-99cace6d752d",
+      "generation": 1
+    },
+    "0dbbee1258dd9787b9d34951e3170c9baa83352b7913070dd7818af5e7c3f612": {
+      "url": null,
+      "bytes": 12061397,
+      "lines": 8201,
+      "gzip_bytes": null,
+      "cutId": "74ef4ac2731b4bce7cb00891e87510fdcaedcfb62f4d3bc3a9e08d6f90fdcfe8",
       "stream": "01a2aa9f-e107-74b2-ab0a-99cace6d752d",
       "generation": 1
     }

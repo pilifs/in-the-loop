@@ -1459,7 +1459,8 @@ fn writer<'a>(machine: &'a Machine, repo: &'a Path) -> impl FnMut(usize, &str, &
         let candidate = commit(Some(parent), &format!("change {n} by {who}"));
         let record = json!({
             "schema":"itl-landing-record/v1", "version":1, "kind":"CommitPrepared", "inputs":[], "journal":base,
-            "actor":{"kind":"agent", "known":"session", "id":who, "client":caller["client"]},
+            "actor":if caller["basis"]=="worker-start" {json!({"kind":"unknown"})}
+                else {json!({"kind":"agent", "known":"session", "id":who, "client":caller["client"]})},
             "data":{"submission":format!("commit/{n}"), "before":parent, "attempt":format!("test-{n}"),
                     "candidate":candidate, "request":base},
             "origin":{"version":1, "repository":"1".repeat(64), "workspace":"2".repeat(64), "operation":format!("{n:032x}"),
@@ -2132,4 +2133,25 @@ fn provenance_requires_an_authorized_writer_line_replacement() {
 fn provenance_uses_full_ids_in_fresh_and_merge_jj_workspaces() {
     if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
     noncolocated::explicit(machine());
+}
+
+#[path = "agents/worker.rs"]
+mod worker;
+
+#[test]
+fn opencode_actions_need_the_host_checkpoint_and_declared_turn() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    worker::run(machine(), "opencode", false);
+}
+
+#[test]
+fn pi_actions_need_the_host_checkpoint_and_declared_turn() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    worker::run(machine(), "pi", false);
+}
+
+#[test]
+fn worker_actions_need_the_host_checkpoint_even_with_an_identical_tool_pair() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    worker::run(machine(), "pi", true);
 }

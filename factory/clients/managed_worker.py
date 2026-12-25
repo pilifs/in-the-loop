@@ -435,9 +435,10 @@ def run(args, cwd, state, prompt, *, emit, observer, resume, attempt_path, now):
                 thread = str(uuid.uuid4())
             number = (before or {}).get("attempts", 0) + 1
             attempt = attempt_path(trace, cwd, number)
+            worker_attempt = uuid.uuid4()
             common.update(model=MODEL, attempt=str(attempt), thread_id=thread)
             given = dict(client=client, model=MODEL, effort=selected["effort"], started=now(),
-                         commands=commands,
+                         commands=commands, workerAttempt=worker_attempt.hex,
                          prompt=dict(sha256=stamp, chars=len(prompt)), resumed=thread if before else None,
                          operation=operation, selection=selected, build=build, instructionsSha256=doc)
             persist(attempt.with_suffix(".given.json"), given)
@@ -446,7 +447,7 @@ def run(args, cwd, state, prompt, *, emit, observer, resume, attempt_path, now):
                                    number, given, None, prompt=prompt)
                 observe("policy", client, [], args.sandbox, False, None)
             record = dict(selection, thread=thread, attempts=number, attempt=str(attempt), status="pending", commands=commands,
-                          operation=operation, updated=now(), attemptId=str(uuid.uuid4()), promptSha256=stamp)
+                          operation=operation, updated=now(), attemptId=str(worker_attempt), promptSha256=stamp)
             request = dict(session=trace, thread=thread, fresh=before is None, prompt=prompt, operation=operation,
                            build=build, instructionsSha256=doc, reservation=digest(record),
                            attemptId=record["attemptId"], timeout=timeout, skills=selected["skills"],
@@ -535,14 +536,20 @@ def run(args, cwd, state, prompt, *, emit, observer, resume, attempt_path, now):
     if admitted:
         from factory.clients.offline_transcript import result_fields
         amounts = result_fields(client, trace, cwd, state, record["attemptId"])
+    recorded = amounts.get("tool_results", [])
     if not code:
         # A gap in optional capture cannot turn a verified failure into a successful command.
         amounts["tool_results"] = done["results"]
     if supplied:
-        for position, result in enumerate(amounts.get("tool_results", []), 1):
+        results = amounts.get("tool_results", [])
+        for position, result in enumerate(results, 1):
             index = result.get("call", position) - 1
             if 0 <= index < len(tools):
                 observe("item", "item.completed", dict(tools[index], status=result["status"], exit_code=result["exit_code"]))
+        # Only results read back from a complete checkpoint can bind a tool to this delivery.
+        # Several calls of one message share a checkpoint, so they stay without a link.
+        if tools and len(recorded) == len(tools) == len(commands):
+            observe("worker_checkpoint", state, record["attemptId"])
         observe("finished", code, subtype)
     else:
         observe("failed")

@@ -77,7 +77,7 @@ pub(super) fn capture() -> Result<Value> {
     // enclosing session if its own launch cannot be confirmed.
     if ["ITL_EVENT_INVOCATION", "ITL_EVENT_START", "ITL_EVENT_SESSION", "ITL_EVENT_INPUT"]
         .iter().any(|name| env::var_os(name).is_some()) {
-        return Ok(managed::capture().unwrap_or_else(|_| unavailable("managed")));
+        return Ok(super::worker::capture().or_else(|_| managed::capture()).unwrap_or_else(|_| unavailable("managed")));
     }
     let (destination, common) = checkout(&env::current_dir()?)?;
     let (caller, pid) = hooks::caller_process(&destination)?;

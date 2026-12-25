@@ -4,7 +4,7 @@
 A review's findings (review_findings.py: a `Remaining defect` claim, a claim the fix side did not bear out, a
 question for the maintainers) are in its own `review.json`, written by its publication. This tool reads every
 published review under verification/projects/ and makes one page of them, verification/review-candidates.md. Nobody
-has to look for a finding: every landing renders the page again.
+has to look for a finding. The writer renders the page from a committed revision after admission.
 
     python3 llm-dlc/tools/review_candidates.py list [--json] [--open] [--since DATE]
     python3 llm-dlc/tools/review_candidates.py show ID
@@ -426,10 +426,8 @@ def commit(root: Path, paths: list[str], summary: str, body: str, left=uncommitt
 
 
 def at_landing(root: Path, record=commit, dirty=uncommitted) -> dict | None:
-    """What a landing does for the list once its commit is made: render the page from the landed reviews and, where
-    that changed it or the page on file was never committed, commit it as a commit of its own. None where the
-    checkout has no reviews. The landing stands whatever this finds: a page that could not be rendered or recorded
-    is said in the answer (`problem`), and the next landing, or `render`, brings it up to date."""
+    """Render and record a checkout's page. Return None where the checkout has no reviews.
+    The canonical writer uses writer_projections.candidate_outputs on the admitted tree."""
     if not (root / PROJECTS).is_dir():
         return None
     try:

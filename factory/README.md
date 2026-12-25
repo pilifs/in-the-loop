@@ -94,6 +94,8 @@ The [optional pairs observation](operational/README.md#observe-pairs) has a sepa
 
 Run `python3 factory pairs` to see interactive assignments and `python3 factory pairs --help` to list the group’s commands. The [pairs skill and commands](pairs.md) coordinate reviews, deliver advice at a recipient’s stopping point and keep one jj workspace per agent across domains.
 
+Use [`python3 factory pairs updates`](pairs.md#check-the-current-work-update) for one message per open editor round. Add an exact seat name to check that assignment and optionally wait for a change.
+
 Use [`python3 factory pairs desk`](pairs.md#read-the-advisors-overview) for outstanding checks, reported review coverage, writer evidence and each participant’s cleanup. It reads metadata without joining a round or delivering advice.
 
 ## What every command keeps to
@@ -131,10 +133,22 @@ and tier decisions afresh. To rebuild the register from scratch, run `python3 li
 Check the diff after tagging. `python3 factory change check` runs the independent register lint for changed tests
 and for Rust sources that can contain tests.
 
-`python3 factory test escapes VF-150` shows the defect found after the worker's final handoff, its exact tests,
+`python3 factory test escapes PATH` finds [recorded defects](../llm-dlc/regressions/README.md), lessons,
+guard selectors and gaps. Use an ID, VF or exact test selector instead of PATH, or `--search TEXT` for symptoms
+and invariants. `--changed [--from REV]` reads the diff. `--patterns` counts defects and sightings separately.
+These views report recorded evidence with guard health marked `not checked`.
+`python3 factory change check` uses the same changed paths to show related lessons, open gaps and the quick
+run ID. This advice never changes the check result. Use `--full` to see every related selector.
+
+`python3 factory test escapes VF-150` also shows the defect found after the worker's final handoff, its exact tests,
 the original and fixed outcomes and the remaining field check. It asks the current lock reader about the
 [saved pin](../replays/setups/made-up-vf-150.json) and both controls. Only a match returns zero here.
 Missing `jsonschema` leaves this check unverified. Ordinary [replay](../lib/README.md#replays) differences still warn.
+
+`python3 factory memory-limit` says which agents' own Python scripts really get their memory limit
+([what it does](../llm-dlc/operating-notes.md#the-kill-order-when-memory-runs-out)). Only a person switches it on or off.
+The part that runs at the start of a script is [python_limit_start.py](services/python_limit_start.py), installed as a copy.
+Try a change to it with `python3 -B -m factory.services.rehearse_python_limit`, which uses stand-ins and a home folder of its own.
 
 `python3 factory job wait ID ...` waits for admitted receipts for the exact jobs named.
 `python3 factory job wait --batch NAME` waits for the batch to settle. Exit 0 can include blocked, invalid or

@@ -118,12 +118,43 @@ class WhichSessionWorkedWhichBrief(World):
         hand = by_run["by-hand", 1]
         self.assertEqual((hand["entry"], hand["forkOf"], hand["ended"]), (None, "s-root", None))
         self.assertIn("no entry of the queue names it", hand["namedBy"])
-        self.assertEqual(sorted(r["run"] for r in session_record.of_brief(rows, "old")), ["old", "old-second", "old-setup"])
+        self.assertEqual(sorted(r["run"] for r in rows if r["entry"] == "old"), ["old", "old-second", "old-setup"])
         told = session_record.sessions(session_record.of_session(rows, "s-old"), data, {"the last session of claude": "s-old"})
         self.assertEqual((told[0]["briefs"], told[0]["primary"], told[0]["primaryBy"], told[0]["basis"], len(told[0]["worked"])),
                          (["old"], True, ["the last session of claude"], "reconstructed", 2))
         self.assertIn("(no queue entry names this run)", session_record.session_text(told[0]))
         self.assertEqual([r["run"] for r in session_record.since(rows, "2026-12-02")], ["by-hand"])
+
+    def test_the_report_on_one_brief_opens_its_own_runs_and_leaves_nothing_out(self):
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        entry = lambda name, state="done", **runs: {"name": name, "state": state, "source": "b.md", "copy": "b.md", "runs": runs, "done": [], "settings": {}}
+        data = {"defaults": {}, "deadLetter": [], "entries": [
+            entry("a", setup="a-setup", domain="a"), entry("b", domain="shared"), entry("c", domain="shared"),  # the later entry has the run
+            entry("gone", "removed", domain="gone"), entry("lost", "domain", domain="lost")]}
+        log = [{"time": "2026-12-01T01:00:00Z", "action": "start", "name": "b", "run": "only-log", "session": "s-log"},
+               {"time": "2026-12-01T02:00:00Z", "action": "start", "name": "c", "run": "a", "session": "s-other"}]  # the entry's word stands
+        (root / brief_queue.QUEUE).parent.mkdir(parents=True)
+        (root / brief_queue.QUEUE).write_text(json.dumps(data))
+        for name, legs in {"a": 2, "a-setup": 1, "shared": 1, "gone": 1, "by-hand": 1}.items():
+            run = single_run.Run(root, name)
+            run.dir.mkdir(parents=True)
+            (run.dir / "watch.json").write_text(json.dumps({"session": f"s-{name}", "legs": [
+                {"started": f"2026-12-0{n + 2}T00:00:00Z", "ended": f"2026-12-0{n + 2}T01:00:00Z"} for n in range(legs)]}))
+        opened, read = [], single_run.Run.read
+        with mock.patch.object(brief_queue.queue_state, "journal_rows", lambda root: log), \
+                mock.patch.object(single_run.Run, "read", lambda run: (opened.append(run.name), read(run))[1]):
+            for when in (None, "2026-12-03"):
+                every = [row for s in brief_queue.cmd_sessions(root, since=when)["sessions"] for row in s["worked"]]
+                self.assertIn("by-hand", opened)
+                for name, runs in {"a": ["a", "a-setup"], "b": ["only-log"], "c": ["shared"], "gone": ["gone"], "lost": ["lost"]}.items():
+                    opened.clear()
+                    found = brief_queue.cmd_sessions(root, brief=name, since=when)["worked"]
+                    self.assertEqual(sorted(opened), runs)
+                    key = lambda row: (row["run"], row["leg"] or 0)
+                    self.assertEqual(sorted([r for r in found if r["session"]], key=key), sorted([r for r in every if r["entry"] == name], key=key))
+            opened.clear()
+            self.assertEqual([r["unknown"] for r in brief_queue.cmd_sessions(root, brief="lost")["worked"]], ["the run has no leg on record"])
+            self.assertRaisesRegex(brief_queue.Problem, "no brief by-hand", brief_queue.cmd_sessions, root, brief="by-hand")
 
 
 if __name__ == "__main__":

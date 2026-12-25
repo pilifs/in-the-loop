@@ -1,8 +1,10 @@
 """Opt-in observation of factory client turns. No log file or reply text needed."""
 from datetime import datetime, timezone
 import json
+import os
 from pathlib import Path
 import re
+import subprocess
 import sys
 import uuid
 
@@ -149,7 +151,18 @@ class Recording:
         self.source = "agent-client/" + client
         if self.source in OFFLINE and env.get("ITL_EVENT_LEG"):
             raise ValueError("offline workers cannot join a controller leg")
-        attempt = env.get("ITL_EVENT_INVOCATION") if self.source == CLAUDE else uuid.uuid4().hex
+        self.worker = None
+        if self.source in OFFLINE and "workerAttempt" in given:
+            attempt = given["workerAttempt"]
+            if not isinstance(attempt, str) or not re.fullmatch("[0-9a-f]{32}", attempt):
+                raise ValueError("invalid worker attempt")
+            launch = ("ITL_EVENT_CLI", "ITL_EVENT_INVOCATION", "ITL_EVENT_START", "ITL_EVENT_SESSION")
+            if env.get("ITL_HOOKS") != "off" and all(env.get(key) for key in launch):
+                self.worker_launch = {key: env[key] for key in launch}
+                self.worker = dict(trace=session, number=number, commands=list(given["commands"]))
+                self.worker_tools = {}
+        else:
+            attempt = env.get("ITL_EVENT_INVOCATION") if self.source == CLAUDE else uuid.uuid4().hex
         roster_error = None
         if env.get("ITL_EVENT_LEG") and env.get("ITL_EVENT_ATTEMPT_ROSTER"):
             try:
@@ -212,6 +225,7 @@ class Recording:
             self.flush()
             env.pop("ITL_EVENT_INVOCATION", None)
             env.pop("ITL_EVENT_START", None)
+            self.worker = None
             factory_launch.warn()
         # Only a durable reference goes to the child. It may submit jobs
         # before we observe the new process or hear a thread ID.
@@ -294,11 +308,20 @@ class Recording:
         if tool not in TOOLS:
             return
         handle = (tool, item["id"]) if isinstance(item.get("id"), str) and item["id"] else None
-        self._tool(tool, handle, kind == "item.started", item.get("status"), item.get("exit_code"))
+        return self._tool(tool, handle, kind == "item.started", item.get("status"), item.get("exit_code"))
 
     def _tool(self, tool, handle, opening, status, code=None):
         self.index += 1
         data = dict(tool=tool, position=self.index)
+        if self.worker:
+            if (not self.bound or tool != "command_execution" or not handle
+                    or not re.fullmatch("[0-9a-f]{64}", handle[1])):
+                raise ValueError("invalid worker call")
+            call = handle[1]
+            if opening:
+                if call in self.worker_tools:
+                    raise ValueError("reused worker call")
+                data["workerCall"] = call
         # Provider item IDs are local to the attempt. Never store commands,
         # tool arguments, file names, arbitrary status text or output.
         if opening:
@@ -306,6 +329,11 @@ class Recording:
             if handle:
                 # Repeated open IDs have no unambiguous partner.
                 self.pending[handle] = None if handle in self.pending else ref
+            if self.worker:
+                # The host can only use a start reference after it is durable.
+                self.flush()
+                self.worker_tools[call] = dict(start=ref)
+                return ref
         else:
             if type(code) is int:
                 data["exit"] = code
@@ -313,9 +341,36 @@ class Recording:
                 data["status"] = status
             # Once ambiguous, an ID stays ambiguous for this attempt.
             start = self.pending.pop(handle) if self.pending.get(handle) else None
-            self.add(str(self.index), "ToolFinished", data, self.bound or self.delivery, start)
+            finish = self.add(str(self.index), "ToolFinished", data, self.bound or self.delivery, start)
+            if self.worker:
+                if not start or self.worker_tools[call]["start"] != start:
+                    raise ValueError("unmatched worker finish")
+                self.worker_tools[call].update(finish=finish, status=status, exit=code)
         if len(self.rows) >= 128:
             self.flush()
+
+    def worker_checkpoint(self, state, attempt_id):
+        """Only the host submits verified worker facts. The sandbox gets no journal access."""
+        if not self.worker or not self.bound or not self.worker_tools:
+            return
+        if self.rows:
+            self.flush()
+        try:
+            from factory.clients.offline_transcript import worker_checkpoint
+            if (str(uuid.UUID(hex=self.attempt)) != attempt_id or os.environ.get("ITL_HOOKS") == "off"
+                    or any(os.environ.get(k) != v for k, v in self.worker_launch.items())):
+                return
+            payload = worker_checkpoint(OFFLINE_CLIENTS[self.source], cwd=self.history.root, state=state,
+                                        attempt=attempt_id, prompt=self.prompt, thread=self.thread,
+                                        tools=self.worker_tools, **self.worker)
+            subprocess.run([self.history.executable, "events", "worker-checkpoint"], cwd=self.history.root,
+                           input=json.dumps(payload, allow_nan=False, separators=(",", ":")).encode(),
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                           timeout=factory_launch.OBSERVER_TIMEOUT, check=True)
+        except Exception:
+            # A missing observer, including an older CLI, must not change
+            # the client result, repeat the turn or suppress ClientAttempt.
+            print("ITL worker checkpoint unavailable", file=sys.stderr)
 
     def finished(self, code, subtype):
         self.add("result", "ClientAttempt", dict(exit=code, outcome=subtype),

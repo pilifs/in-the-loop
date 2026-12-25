@@ -156,8 +156,10 @@ holds provisional top-level counts and the comparison with confirmed stdout.
 A disagreement stays visible and contributes no extra tools. Permission mode
 comes from the managed command. The effective sandbox and grant remain unknown.
 
-Built-in policy v5 adds `claude-progress`, `claude-permission-auto` and
-`claude-stream-observed`. It includes `admission-refused` and a loop rules marker (`loop=v1`).
+Built-in policy v6 recognizes `tool-failed`, `tool-cancelled` and `capture-failed`
+on `opencode-stream` and `pi-stream`. A cancelled tool keeps its cancellation tag
+even with a nonzero exit. The policy retains `claude-progress`, `claude-permission-auto`,
+`claude-stream-observed`, `admission-refused` and the loop rules marker (`loop=v1`).
 Cycle tags preserve the decision and its basis, such as `cycle-watcher-continue`,
 `cycle-timeout-stop` and `cycle-not-asked`. Compaction tags distinguish outcomes
 such as `compaction-skipped-auto` and `compaction-failed`. A top-level result
@@ -362,7 +364,7 @@ The built-in policy also recognizes native session boundaries, tool categories,
 reported failures and pre-publication job attempts. It also marks writer
 scans, blocked deliveries, queue transitions, accepted review checks, runner
 outcomes, plan operations and test results. Earlier tags stay reproducible
-with the corresponding reader. Start a fresh file for v5. When the rules and versions match,
+with the corresponding reader. Start a fresh file for v6. When the rules and versions match,
 pass a saved file as `--previous-tags` for a report on snapshots containing
 those cursors. Live identity checks cover the local directory and events file.
 The offline reader checks the copied journal history and removes those

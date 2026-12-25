@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T18:33:55.359Z",
-  "ended": "2026-12-25T20:02:14.880Z",
-  "duration_seconds": 91700,
+  "ended": "2026-12-25T22:00:46.586Z",
+  "duration_seconds": 98811,
   "stats": {
-    "turns": 21,
-    "api_calls": 1362,
-    "tool_calls": 2732,
-    "tool_errors": 52,
+    "turns": 22,
+    "api_calls": 1415,
+    "tool_calls": 2851,
+    "tool_errors": 55,
     "compactions": 3,
     "peak_context_tokens": 550633,
     "usage": {
-      "input_tokens": 2673656,
-      "output_tokens": 522002,
-      "cache_read_input_tokens": 379547635,
+      "input_tokens": 2743892,
+      "output_tokens": 534132,
+      "cache_read_input_tokens": 391845753,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1334,
-    "Bash": 1251,
-    "apply_patch": 142,
+    "exec": 1386,
+    "Bash": 1317,
+    "apply_patch": 143,
     "send_message_to_user_async": 3,
     "request_user_input_async": 2
   },
@@ -67,6 +67,7 @@
     "~/code/in-the-loop-opencode-pi/factory/older/sync_commands/writer.py",
     "~/code/in-the-loop-opencode-pi/itl/changes/2026/12/offline-skill-visibility-8d3ed008fff55df8.md",
     "~/code/in-the-loop-opencode-pi/llm-dlc/factory-events.md",
+    "~/code/in-the-loop-opencode-pi/llm-dlc/loops/oco-4-results.md",
     "~/code/in-the-loop-opencode-pi/llm-dlc/specification.md",
     "~/code/in-the-loop-opencode-pi/llm-dlc/tools/capture_store.py",
     "~/code/in-the-loop-opencode-pi/llm-dlc/tools/client_events.py",
@@ -125,24 +126,24 @@
     {
       "index": 3,
       "started": "2026-12-25T19:42:02.325Z",
-      "ended": "2026-12-25T20:02:14.880Z",
-      "turns": 1,
-      "api_calls": 100,
+      "ended": "2026-12-25T22:00:46.586Z",
+      "turns": 2,
+      "api_calls": 153,
       "usage": {
-        "input_tokens": 190796,
-        "output_tokens": 42405,
-        "cache_read_input_tokens": 13236688,
+        "input_tokens": 261032,
+        "output_tokens": 54535,
+        "cache_read_input_tokens": 25534806,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 199866
+      "peak_context_tokens": 269683
     }
   ],
   "log": {
-    "sha256": "cbc78efb6532d2db7400e6d98b15bc93b4a503954653d4450721c53afddaaf49",
-    "bytes": 19123153,
-    "lines": 11243,
+    "sha256": "33ea6797cd2578882c322ca706551040fb7970c35aac53e5691394335973209b",
+    "bytes": 20122204,
+    "lines": 11704,
     "gzip_bytes": null,
-    "cutId": "7182062327e52c1a5bb3515b72c519f50727e642664beb9ecd3575507161b989",
+    "cutId": "51c7389afbfbbc96210951e6a3d3e83b7ac86eeeaa0c2fb54c962764b0678f34",
     "generation": 1,
     "stream": "01a2a953-128c-7c01-8047-e80688a1c6af"
   },
@@ -523,6 +524,14 @@
       "summary": "Preserve sibling tool calls in offline OpenCode and Pi turns",
       "body": "Bind each fixed inspection to its own call and gate. Parse a growing OpenCode message as stable fragments with one usage record, and handle Pi starts received during a snapshot and results arriving in a different order. Retain refusals, failures and individual cancellations through private capture and replay. A plus sign groups inspections in one scripted model step.\n\nBoth scripted clients kept eight results over two turns and compaction. Repeat imports and offline snapshots matched. The changed quick run and 197 replays had one unrelated failure in the action list check for a Rust function visible to its parent. It also fails on the unmodified base and passes with the test correction in 26a3d5be5da4. No real clients, queue dispatch or slower tests ran.",
       "log_sha256": "cbc78efb6532d2db7400e6d98b15bc93b4a503954653d4450721c53afddaaf49"
+    },
+    {
+      "change_id": "vvlprwrqvlyrrlsonrrsumxpqvxpqyzx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge OpenCode and Pi command results with worker checkpoints",
+      "body": "Join the offline worker changes with the line containing 26a3d5be5da4. Keep each confirmed tool result for progress, including failures after a gap in capture. Count only results read back from the verified transcript when deciding whether to submit a worker checkpoint. Grouped calls still have no individual checkpoint link.\n\nScripted OpenCode and Pi each retained seven results across three prompts and submitted only the verified sequential checkpoint. All 1,755 changed quick Python tests, 199 replays, four Rust stream tests, tier lint and guide checks passed. The slower tests were left out.",
+      "log_sha256": "33ea6797cd2578882c322ca706551040fb7970c35aac53e5691394335973209b"
     }
   ],
   "logs": {
@@ -892,6 +901,15 @@
       "lines": 11243,
       "gzip_bytes": null,
       "cutId": "7182062327e52c1a5bb3515b72c519f50727e642664beb9ecd3575507161b989",
+      "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
+      "generation": 1
+    },
+    "33ea6797cd2578882c322ca706551040fb7970c35aac53e5691394335973209b": {
+      "url": null,
+      "bytes": 20122204,
+      "lines": 11704,
+      "gzip_bytes": null,
+      "cutId": "51c7389afbfbbc96210951e6a3d3e83b7ac86eeeaa0c2fb54c962764b0678f34",
       "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
       "generation": 1
     }

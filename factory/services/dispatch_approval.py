@@ -1,0 +1,135 @@
+"""Approve one immutable draft in a foreground terminal. No choices follow the paste."""
+from __future__ import annotations
+
+from datetime import datetime, timezone
+import os
+import sys
+
+from factory.base.problem import Problem
+from factory.rules.pair_dispatch import canonical, deadline, identity, mentions_direct_channel, require
+from . import dispatch_signing
+from .dispatch_installation import COMMAND, home
+from .dispatch_routes import offer
+from .dispatch_terminal import preview, progress
+from .pair_dispatch import slot
+
+
+def executable(service):
+    return service.vault.folder.parent / "dispatch" if service.verifier.rehearsal else COMMAND
+
+
+def line(service, ref):
+    return f"{executable(service)} approve {identity(ref)}"
+
+
+def foreground():
+    dispatch_signing.terminal()
+    require(sys.stderr.isatty() and os.tcgetpgrp(0) == os.getpgrp()
+            and os.ttyname(0) == os.ttyname(1) == os.ttyname(2),
+            "use your own foreground terminal without redirection")
+
+
+def sign(service, payload):
+    foreground()
+    if service.verifier.rehearsal:
+        folder = service.vault.folder.parent
+        private = folder.parent / ("key-" + folder.name)
+    else:
+        private = home() / ".ssh/itl-pairs"
+    return dispatch_signing.protected_sign(payload, private, service.verifier)
+
+
+def display(text):
+    sys.stdout.buffer.write((text + "\n").encode("utf-8"))
+    sys.stdout.buffer.flush()
+
+
+def approve(desk, draft):
+    foreground()
+    d = desk.d
+    ref = identity(draft)
+    doc = d.proposal(ref)
+    selected, generation = d.work.value(slot(ref))
+    require(selected != "superseded", "draft replaced, use the newer number")
+    require(selected != "withdrawn", "draft withdrawn by the advisor")
+    require(selected != "cancelled", "approval cancelled")
+    if generation == 2:
+        require(desk.manifest(selected)["draft"] == ref, "wrong approval")
+        display("Already approved · " + selected)
+        display("\n".join(summary(d, selected, desk.status(selected))))
+        return
+    require(d.programs is not None, "use the interactive rehearsal for a simulated draft")
+    expires = deadline(doc["packet"])
+    manifest = d.review(ref, expires)
+    payload = canonical(manifest)
+    lines = preview(doc, manifest, d.verifier.sender)
+    if mentions_direct_channel(manifest):
+        lines.append("Check the wording. Privileged decisions require the direct channel.")
+    until = datetime.fromtimestamp(expires, timezone.utc)
+    minutes = int((expires - d.clock()) // 60)
+    left = f"{minutes} min left" if minutes > 0 else "under a minute left"
+    count = len(manifest["recipients"])
+    audience = "1 recipient" if count == 1 else f"{count} recipients"
+    lines[0] = f"{audience} · expires {until:%Y-%m-%d %H:%M:%S} UTC · {left}"
+    review = "\n".join(["Draft " + ref, *lines])
+    display(f"{review}\n{lines[0]} · {len(review.splitlines())} lines above\n"
+            "Ctrl-C cancels. The key password approves this message.")
+    # Do not solicit a password for a draft that went stale during display.
+    require(canonical(d.review(ref, expires)) == payload, "draft changed before signing")
+    signature = sign(d, payload)
+    foreground()
+    batch = d.release(payload, signature, fresh=True)
+    display("Approved batch " + batch)
+    remaining(desk, batch)
+
+
+def summary(service, batch, rows):
+    from .dispatch_delivery import Notice
+    lines = progress(rows)
+    pending = [row for row in rows if row["availability"] == "open" and row["route"] != "relay"]
+    if any(row["state"] == "waiting" for row in pending):
+        lines.extend(["To finish unattempted notices only", f"{executable(service)} continue {identity(batch)}"])
+    for row in pending:
+        if row["route"] == "paste" and row["state"] == "offered":
+            notice = Notice(row["name"], "paste", identity(row["delivery"]))
+            lines.extend([f"Paste once for {notice.name} if you have not already", notice.line])
+    return lines
+
+
+def remaining(desk, batch):
+    """Explicit recovery after an interruption. No ambiguous attempt can run again."""
+    for notice in offer(desk, batch):
+        if not notice.startswith("Paste for "):
+            display(notice)
+    display("\n".join(summary(desk.d, batch, desk.status(batch))))
+
+
+def operator(args):
+    from engine.python import itl_work as itl
+    from .dispatch_delivery import Deliveries
+    from .dispatch_installation import connect
+    try:
+        foreground()
+        action, *words = args
+        require(len(words) == (1 if action in ("approve", "cancel", "continue") else 0), "wrong number of arguments")
+        desk = Deliveries(connect())
+        if action == "approve":
+            approve(desk, words[0])
+        elif action == "continue":
+            remaining(desk, identity(words[0]))
+        elif action == "cancel":
+            desk.d.close(desk.manifest(identity(words[0]))["draft"])
+            display("Outstanding deliveries cancelled.")
+        else:
+            require(action in ("stop", "restart"))
+            desk.stop(stopped=action == "stop")
+            display("Dispatch stopped." if action == "stop" else "Dispatch restarted. No retry.")
+        return 0
+    except (EOFError, KeyboardInterrupt):
+        print("Interrupted. Reuse the same line to check the draft.", file=sys.stderr)
+        return 130
+    except Problem as exc:
+        print(str(exc), file=sys.stderr)
+    except (itl.WorkError, OSError, ValueError, KeyError, TypeError):
+        print("Dispatch incomplete. Reuse the same line to check the draft.", file=sys.stderr)
+    return 1

@@ -20,6 +20,10 @@ The owner of the affected state must check the selected inputs and current autho
 A worker can lose ownership while computing an answer. Accepting that late answer without
 checking its generation can overwrite a successor’s decision even when both results are valid.
 
+For [run landings](../factory/landing/landing.py), only the canonical writer can admit a revision.
+A missing writer stops the request. Merging directly into the shared checkout would bypass the
+ownership check and could mix another session’s edits into the result.
+
 ## Identify the evidence before interpreting it
 
 A path can change contents. Identical bytes can appear in several attempts.
@@ -38,6 +42,12 @@ object from the same operation. HEAD may already have moved when a hook reads it
 can preserve the complete tree while changing the parents or the range reviewed. Follow a
 recorded predecessor to inspect earlier work. Keep authorship and reviews on the objects
 their own evidence identifies.
+
+A [declared worker stream](../engine/cli/README.md#trace-an-opencode-or-pi-action)
+can be replayed against a different launch. To identify a producer, require the
+same invocation, the host's checked attempt and checkpoint, an exact linked
+tool pair and the action's independent receipt. Missing evidence leaves the
+link open even when two export summaries agree.
 
 ## A result answers the question that was checked
 

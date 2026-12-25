@@ -5,16 +5,18 @@ owns dispatch and the writer owns admission and controller identity.
 """
 from __future__ import annotations
 
+import json
 from pathlib import Path
 import re
 import subprocess
 
-from factory.briefs import durable_brief
+from factory.briefs import durable_brief, regression_record
 from factory.landing import landing
 from factory.briefs.queue_state import Landed
 import run_common
 from factory.briefs import run_record
 from factory.briefs.queue_settings import Problem
+import git_objects
 
 
 def _annotations_only(before, after, reviewer):
@@ -69,7 +71,62 @@ def reason_to_skip(folder, brief, base, head, reviewer=None):
     return "the reviewer changed only review notes or generated traces, or left no net change"
 
 
-def prompt(brief, selection, warning):
+def _escape_line(text, reviewer):
+    """Only a single new disposition in the reviewer's notes counts. Ignore examples in fences."""
+    if durable_brief.is_durable_text(text):
+        notes = list(durable_brief.review_annotations(durable_brief.parse(text), reviewer))
+        text = notes[-1]["text"] if notes else ""
+    section = run_record.review_notes_of(text) or ""
+    found, fence = [], None
+    for line in section.splitlines():
+        if fence:
+            if line.lstrip().startswith(fence) and not line.strip().strip(fence[0]):
+                fence = None
+        elif block := re.match(r"^\s*(`{3,}|~{3,})", line):
+            fence = block.group(1)
+        elif line.startswith("- Escapes "):
+            found.append(line.removeprefix("- Escapes ").strip())
+    return found[0] if len(found) == 1 else ""
+
+
+def escape_summary(folder, brief, base, head, reviewer, status, *, substantive):
+    """An advisory for the handoff. Never change a review decision or copy free text out of the brief."""
+    if status != "ok":
+        return "unknown"
+    if base == head:
+        return "no review changes"
+    missing = "unclassified review change" if substantive else "notes only"
+
+    def read(wanted):
+        def jj(*args):
+            return run_common.jj(folder, *args, snapshot=False)
+
+        with git_objects.offline():
+            return git_objects.tree_files(folder, jj, wanted)
+
+    try:
+        path = Path(brief).as_posix()
+        docs = read([(base, path), (head, path)])
+        old, new = (_escape_line((docs[rev, path] or b"").decode(), reviewer) for rev in (base, head))
+        if not new or new == old:
+            return missing
+        first = new.split()[0].strip("`,;:.")
+        ids = list(dict.fromkeys(re.findall(r"\besc-[\w-]*", new)))
+        if first in ("none", "unknown"):
+            return missing if ids else first
+        if not ids or first != ids[0] or not all(map(regression_record.ID.fullmatch, ids)):
+            return missing
+        wanted = [(head, f"{regression_record.FOLDER}/{key}.json") for key in ids]
+        records = read(wanted)
+        if any(not regression_record.valid(json.loads(records[item] or b"{}"), key) for item, key in zip(wanted, ids)):
+            return missing
+        return " ".join(ids)
+    except Exception:
+        # Unavailable files, an older format or an unreadable annotation cannot hold up a final pass.
+        return missing
+
+
+def prompt(brief, selection, warning, escapes="unknown"):
     base, head = selection["base"], selection["head"]
     note = f" Reviewer warning: {warning}" if warning else ""
     return f"""You are resuming your original domain session for one final review of {brief}.
@@ -79,9 +136,13 @@ for {selection['reviewRun']} in its delivery ledger.{note}
 Inspect the reviewer's changes with jj diff --from {base} --to {head} and check them against
 your original brief. Check any later work in this workspace if resuming an interrupted pass.
 Keep sound fixes. Correct concrete regressions or missed requirements on top of the reviewed commits.
+Escapes reported for this review · {escapes}. Check the disposition against the actual diff.
+Use `python3 factory test escapes --changed --from {base}` to check each record, guard and remaining gap.
+For a new defect preserve the first failure and head in llm-dlc/regressions/ before fixing it.
 Verify any edits with targeted tests and commit them with python3 llm-dlc/tools/sync.py commit.
 If everything looks right, leave the tree alone. Keep the reviewer's notes intact.
-End with a concise account of what you checked, any commits, and any remaining uncertainty.
+End with a concise account of checks, commits and uncertainty. Include one "- Escapes" line naming IDs,
+guards run and open gaps, or "- Escapes none" if you found no defect.
 Leave a clean workspace. Do not delegate, start another review, land, checkpoint or promote."""
 
 
