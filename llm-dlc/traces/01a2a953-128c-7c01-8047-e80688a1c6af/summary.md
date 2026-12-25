@@ -262,6 +262,22 @@ change `qzqykkrtwvtq` · [log `6fb98ad8cd47`](https://terminalvalue.net/raw-trac
 
 Outputs applied for 1 of the 1 job(s). 20261225-130102-proof-01-checked-random-pairs-numbers-2f536c00: passed: 1 passed step(s) in 26m52s, peak 704.4 MiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.
 
+### Count OpenCode and Pi usage once per private model step
+
+change `sxtostvrrmrk` · [log `750c56e5660d`](https://terminalvalue.net/raw-traces/01a2a953-128c-7c01-8047-e80688a1c6af/750c56e5660d74f693f7f0cfb12b14add04764e4e8688f6a210b9d2d1418ff97.jsonl.gz)
+
+Keep native counters on verified private records and settle a running OpenCode call on its result. Measure the attempt and full history separately from retained context. Expose unknown counters and separate client amounts from list prices. For older OpenCode checkpoints require the stored message digest before recovering missing counters.
+
+Replayed all 18 available checkpoints of three saved fixtures offline through the private store and metrics. OpenCode matched 14000 input and 700 output, Pi 16000 and 800, and interrupted Pi 8000 and 400. Compared 105 synthetic Claude, Codex and agy metric documents and events with the base byte for byte. Quick run 7cf1576eedb940c395aa64233e5cf7d2 passed 1836 tests and 192 replays. Lint and guide links passed. No real clients or slow tests ran.
+
+### Keep verified failed and cancelled OpenCode and Pi turns
+
+change `wzuwtrozuxyp` · [log `2fca1f65edfe`](https://terminalvalue.net/raw-traces/01a2a953-128c-7c01-8047-e80688a1c6af/2fca1f65edfe8acf161b27c9a24710a8fa5da16f5d9721b8b2dc25f7d5fc8ec2.jsonl.gz)
+
+Record terminal evidence from a matching session, delivery and tool after a provider error, cancellation or nonzero exit. Preserve tool output, redacted diagnostics and usage while leaving the attempt pending. Keep known subtotals when another step has missing counts. Include the scripted stream fix from review.
+
+Quick run cd8e104a052a4df59c50427031d5e109 passed 1829 tests and 192 replays. Checked the three saved runs at 18 checkpoints offline, including earlier partial cuts and metrics. Compared 105 synthetic Claude, Codex and agy sessions with the base. Lint and guide links passed. No real programs or slow tests ran.
+
 ### Job results · 1 failed
 
 change `nwnuxxqrpplw` · [log `057038e24748`](https://terminalvalue.net/raw-traces/01a2a953-128c-7c01-8047-e80688a1c6af/057038e24748a8faf7597b647617c8ffe97c75a82a66ec2c3bdb94b94142e7f6.jsonl.gz)
