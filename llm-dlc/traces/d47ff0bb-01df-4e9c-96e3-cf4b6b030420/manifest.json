@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:55:45.394Z",
-  "ended": "2026-12-25T18:50:33.275Z",
-  "duration_seconds": 212088,
+  "ended": "2026-12-25T18:51:20.196Z",
+  "duration_seconds": 212135,
   "stats": {
     "turns": 64,
-    "api_calls": 1325,
-    "tool_calls": 1859,
+    "api_calls": 1328,
+    "tool_calls": 1863,
     "tool_errors": 18,
     "compactions": 14,
     "peak_context_tokens": 566512,
     "usage": {
-      "input_tokens": 2790,
-      "output_tokens": 2351517,
-      "cache_read_input_tokens": 442017417,
-      "cache_creation_input_tokens": 7587510
+      "input_tokens": 2796,
+      "output_tokens": 2355154,
+      "cache_read_input_tokens": 442785951,
+      "cache_creation_input_tokens": 7593467
     }
   },
   "tools": {
-    "Bash": 1785,
+    "Bash": 1789,
     "SendMessage": 17,
     "Agent": 14,
     "Write": 12,
@@ -253,24 +253,24 @@
     {
       "index": 14,
       "started": "2026-12-25T18:40:31.079Z",
-      "ended": "2026-12-25T18:50:33.275Z",
+      "ended": "2026-12-25T18:51:20.196Z",
       "turns": 3,
-      "api_calls": 29,
+      "api_calls": 32,
       "usage": {
-        "input_tokens": 58,
-        "output_tokens": 52269,
-        "cache_read_input_tokens": 5333304,
-        "cache_creation_input_tokens": 232562
+        "input_tokens": 64,
+        "output_tokens": 55906,
+        "cache_read_input_tokens": 6101838,
+        "cache_creation_input_tokens": 238519
       },
-      "peak_context_tokens": 254113
+      "peak_context_tokens": 260070
     }
   ],
   "log": {
-    "sha256": "549d38cf7be26c7c96b04465c5ba76cdf61872dbbe0af66470dc3d43fad7fbe5",
-    "bytes": 17673389,
-    "lines": 14666,
+    "sha256": "22af457a045d7eb86288e74c97ebebcc290c3d0db791d62f371c9d09360f506c",
+    "bytes": 17693229,
+    "lines": 14688,
     "gzip_bytes": null,
-    "cutId": "dc0f08b25951380c1101cb713b5285a84b0f01ec2c0fb0f691009f024d057f9b",
+    "cutId": "fc6150e02e0239256c00d2e1c8e1bbc54be37f9a80aabac674026f9d29a42eb6",
     "generation": 1,
     "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420"
   },
@@ -1666,6 +1666,14 @@
       "summary": "Compare the stored conclusion itself and restore only built files",
       "body": "in-r found two faults in the new command of again.py. It built a stored record's obligations and vacuity again from the evidence, so a conclusion that said something else passed as the same. It now reads the stored conclusion. It also put back every file of the example and of examples/, so an edit that somebody made during a run was lost. Now it only puts back what build.py writes, and only if that changed.\n\nThe report also shows each domain in its original words. The finding says that the three examples run by hand don't count as rechecked. The unit tests cover both faults. The batch is unchanged. Quick tests only, no further checker runs.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "549d38cf7be26c7c96b04465c5ba76cdf61872dbbe0af66470dc3d43fad7fbe5"
+    },
+    {
+      "change_id": "ruowlqyvyrrypzsprnqvtuwrzlrpqnkw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Compare a joint run's obligation counts with the stored ones",
+      "body": "The six joint examples (190 to 195) store how many obligations were preserved or stayed unresolved, and how many decisions narrow the run, apart from the verdicts of their parts. in-r showed that a change in these counts passed as the same answer. They are now compared too. Only the counts are stored, so the comparison can't say which obligation changed.\n\nA unit test covers it. The batch is unchanged. Quick tests only, no checker run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "22af457a045d7eb86288e74c97ebebcc290c3d0db791d62f371c9d09360f506c"
     }
   ],
   "logs": {
@@ -2818,6 +2826,15 @@
       "lines": 14666,
       "gzip_bytes": null,
       "cutId": "dc0f08b25951380c1101cb713b5285a84b0f01ec2c0fb0f691009f024d057f9b",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "22af457a045d7eb86288e74c97ebebcc290c3d0db791d62f371c9d09360f506c": {
+      "url": null,
+      "bytes": 17693229,
+      "lines": 14688,
+      "gzip_bytes": null,
+      "cutId": "fc6150e02e0239256c00d2e1c8e1bbc54be37f9a80aabac674026f9d29a42eb6",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     }

@@ -107,6 +107,7 @@ def answer(record: dict) -> dict:
                                         "vacuous": (flat.get("coverage") or {}).get("vacuous")}
     proofs = [flat.get("proof"), *(p.get("proof") for p in flat.get("properties") or [])]
     domain = flat.get("domain") or ""
+    joint = flat.get("joint") or {}
     for words in SAID_SINCE:
         domain = domain.replace(words, "")
     return {"before": flat["before"], "after": flat["after"], "domain": domain,
@@ -115,8 +116,10 @@ def answer(record: dict) -> dict:
             "status": said["status"], "vacuous": bool(said["vacuous"]),
             "obligations": sorted(({k: o[k] for k in ("kind", "name", "statement", "status")} for o in said["obligations"]),
                                   key=lambda o: json.dumps(o, sort_keys=True)),
-            # A joint run checks more than the example's subject, and a helper can be proved on its own.
-            "parts": [{k: p[k] for k in ("kind", "subject", "symbol", "verdict")} for p in (flat.get("joint") or {}).get("parts") or []],
+            # A joint run checks more than the example's subject, and a helper can be proved on its own. Of a joint run's
+            # obligations and of the decisions that narrow it only the counts are stored.
+            "parts": [{k: p[k] for k in ("kind", "subject", "symbol", "verdict")} for p in joint.get("parts") or []],
+            "counts": {k: joint.get(k) for k in ("obligations", "decisions")},
             "helpers": [{k: h[k] for k in ("callee", "shared")} for h in flat.get("helpers") or []]}
 
 

@@ -22,6 +22,10 @@ def oldest(verdict="verified", proof="jvmcontract's own checker (CaDiCaL): 1 pro
     return {"verdict": verdict, "before": {"code": "a"}, "after": {"code": "b"}, "domain": "x: int[] of length ≤ 8 × y: int[] of length ≤ 8", "proof": proof}
 
 
+def joint(verdict="verified", unresolved=1):
+    return {"parts": [{"kind": "kernel", "subject": "k", "symbol": "k", "verdict": verdict, "reused": True}], "obligations": {"unresolved": unresolved}, "decisions": {}}
+
+
 def second(status="established", attempt="new", claim="c", commit="new", vacuous=False, obligation="established", **evidence):
     return {"format": 2, "claim": {"id": claim}, "bundle": {"artifacts": [{"path": "verifier-output.txt"}]},
             "attempt": {"id": attempt, "engine": evidence.pop("engine", "native"), "execution": {}, "pipeline": {"sourceCommit": commit}},
@@ -29,7 +33,7 @@ def second(status="established", attempt="new", claim="c", commit="new", vacuous
                            "obligations": [{"kind": "property", "name": "p", "statement": "x", "status": obligation,
                                             "evidence": {"harness": "p", "assert": "x", "verdict": {"established": "verified"}.get(obligation, "violation")}}]},
             "evidence": {**oldest(), "coverage": {"vacuous": vacuous}, "domain": "x: int[] of length ≤ 8, not null × y: int[] of length ≤ 8, not null; no two the same array",
-                         "joint": {"parts": [{"kind": "kernel", "subject": "k", "symbol": "k", "verdict": "verified", "reused": True}]},
+                         "joint": joint(),
                          "helpers": [{"callee": "h", "shared": True, "note": ""}], **evidence}}
 
 
@@ -37,9 +41,8 @@ class OlderLayout(unittest.TestCase):
     def test_an_answer_is_the_same_only_with_its_question_and_all_its_parts(self):
         stored = second(attempt="old", commit="old")
         self.assertTrue(again.compare_layout(stored, second())["same"])
-        part = {"kind": "kernel", "subject": "k", "symbol": "k", "verdict": "violation"}
         for now in (None, second("refuted"), second(claim="d"), second(vacuous=True), second(obligation="refuted"), second(engine="jbmc"),
-                    second(after={"code": "c"}), second(domain="x: int[] of length ≤ 4"), second(joint={"parts": [part]}),
+                    second(after={"code": "c"}), second(domain="x: int[] of length ≤ 4"), second(joint=joint("violation")), second(joint=joint(unresolved=2)),
                     second(helpers=[{"callee": "h", "shared": False}])):
             self.assertFalse(again.compare_layout(stored, now)["same"])
         for key, value in (("vacuous", True), ("obligations", [{**stored["conclusion"]["obligations"][0], "status": "refuted"}])):
