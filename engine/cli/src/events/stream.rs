@@ -49,6 +49,8 @@ fn event(source: &str, key: String, kind: &str, parent: Id) -> Event {
 }
 
 pub(crate) const MAX_BYTES: usize = 32 * 1024 * 1024;
+const LINE_BYTES: usize = 2 * 1024 * 1024;
+const PI_AGENT_END_BYTES: usize = 8 * 1024 * 1024;
 /// One event for each worker turn, named by the digest that the worker's own records give it.
 const WORKER_TURN: &str = "worker-turn";
 pub(super) const IMPORTS: [&str; 5] = [codex::IMPORT, agy::IMPORT, claude::IMPORT, opencode::IMPORT, pi::IMPORT];
@@ -193,6 +195,26 @@ enum Stream {
 }
 
 impl Stream {
+    fn line(&self, raw: &[u8], source: &str, number: usize) -> Result<Value> {
+        // Pi repeats the conversation at the end of each attempt. Check the
+        // top-level type, independent of field order, before building a large tree.
+        if raw.len() > LINE_BYTES {
+            #[derive(serde::Deserialize)]
+            struct Kind { r#type: String }
+            if matches!(self, Self::Pi(_)) && raw.len() > PI_AGENT_END_BYTES {
+                return Err(format!("Pi line {number} exceeds 8 MiB").into());
+            }
+            if !matches!(self, Self::Pi(_))
+                || !matches!(serde_json::from_slice::<Kind>(raw), Ok(k) if k.r#type == "agent_end") {
+                return Err(format!("provider line {number} exceeds 2 MiB").into());
+            }
+        }
+        // Never include a parser diagnostic or a value from the input in an error.
+        let Literal(row) = serde_json::from_slice(raw)
+            .map_err(|_| format!("expected one {source} JSON stream, check line {number}"))?;
+        Ok(row)
+    }
+
     fn parse(&mut self, mut root: Event, invocation: Id, bytes: &[u8], limit: usize) -> Result<Vec<Event>> {
         let parent = root.id()?;
         let mut pending = HashMap::new();
@@ -202,13 +224,9 @@ impl Stream {
         let mut outcome = None;
         for raw in bytes.split_inclusive(|&b| b == b'\n') {
             lines += 1;
-            if raw.len() > 2 * 1024 * 1024 {
-                return Err(format!("provider line {lines} exceeds 2 MiB").into());
-            }
-            // Never include a parser diagnostic or a value from the input in an error.
             let invalid = || format!("expected one {} JSON stream, check line {lines}", root.source);
             if outcome.is_some() { return Err(invalid().into()); }
-            let Literal(row) = serde_json::from_slice(raw).map_err(|_| invalid())?;
+            let row = self.line(raw, &root.source, lines)?;
             match self {
                 Self::Codex(p) => updates.push((None, p.read(&row).ok_or_else(invalid)?)),
                 Self::Agy(p) => updates.push((None, p.read(&row).ok_or_else(invalid)?)),
@@ -378,8 +396,29 @@ mod tests {
         let parts = &rows[0].data["turns"];
         assert_eq!(parts[0]["usage"]["input_tokens"], 23);
         assert_eq!(parts[1]["usage"]["input_tokens"], 36);
-        let large = format!(r#"{{"type":"agent_end","messages":["{}"]}}"#, "x".repeat(2 * 1024 * 1024));
-        assert!(parse(Format::Pi, &format!("{header}\n{{\"type\":\"agent_start\"}}\n{large}")).is_err());
+        // The newline is part of the bound. A nested type or a second
+        // type field must never grant a larger allowance.
+        let (_, source, pi) = Format::Pi.stream();
+        let padded = |row: &str, size: usize| row.replace('@', &"x".repeat(size - row.len())) + "\n";
+        let end = r#"{"messages":[{"content":"@"}],"type":"agent_end"}"#;
+        let cap = 8 * 1024 * 1024;
+        for size in [cap - 1, cap, cap + 1] {
+            let line = padded(end, size);
+            assert_eq!(line.len(), size);
+            assert_eq!(pi.line(line.as_bytes(), source, 3).is_ok(), size <= cap);
+        }
+        let other = r#"{"type":"message_update","extra":{"type":"agent_end","text":"@"}}"#;
+        let ordinary = 2 * 1024 * 1024;
+        assert!(pi.line(padded(other, ordinary).as_bytes(), source, 2).is_ok());
+        for row in [other, r#"{"type":"agent_end","type":"message_update","text":"@"}"#] {
+            assert!(pi.line(padded(row, ordinary + 1).as_bytes(), source, 2).is_err());
+        }
+        let long = padded(end, ordinary + 1);
+        for format in [Format::OpenCode, Format::Agy, Format::Codex, Format::Claude,
+                       Format::PiWorker, Format::OpenCodeWorker] {
+            let (_, source, stream) = format.stream();
+            assert!(stream.line(long.as_bytes(), source, 1).is_err());
+        }
     }
 
     #[test]
