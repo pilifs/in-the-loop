@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-25T16:08:52.431Z",
-  "ended": "2026-12-25T18:43:22.522Z",
-  "duration_seconds": 9270,
+  "ended": "2026-12-25T18:44:42.720Z",
+  "duration_seconds": 9350,
   "stats": {
     "turns": 6,
-    "api_calls": 833,
-    "tool_calls": 1586,
+    "api_calls": 841,
+    "tool_calls": 1602,
     "tool_errors": 27,
     "compactions": 3,
     "peak_context_tokens": 427992,
     "usage": {
-      "input_tokens": 1513135,
-      "output_tokens": 241641,
-      "cache_read_input_tokens": 216791927,
+      "input_tokens": 1519008,
+      "output_tokens": 244012,
+      "cache_read_input_tokens": 219238293,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 825,
-    "Bash": 725,
+    "exec": 833,
+    "Bash": 733,
     "apply_patch": 36
   },
   "files_touched": [
@@ -103,24 +103,24 @@
     {
       "index": 3,
       "started": "2026-12-25T17:59:19.005Z",
-      "ended": "2026-12-25T18:43:22.522Z",
+      "ended": "2026-12-25T18:44:42.720Z",
       "turns": 2,
-      "api_calls": 189,
+      "api_calls": 197,
       "usage": {
-        "input_tokens": 295200,
-        "output_tokens": 54657,
-        "cache_read_input_tokens": 36838440,
+        "input_tokens": 301073,
+        "output_tokens": 57028,
+        "cache_read_input_tokens": 39284806,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 302820
+      "peak_context_tokens": 308627
     }
   ],
   "log": {
-    "sha256": "f65cfa17ba669c4d46413fbc869f76bbdd6b88ec68404f9ca936a07ff02350d9",
-    "bytes": 12231818,
-    "lines": 6728,
+    "sha256": "abb82cec7a73b3f7f6fad76f4a30a234d2e7d2e8fda98ef298402c1b09d768ed",
+    "bytes": 12287125,
+    "lines": 6794,
     "gzip_bytes": null,
-    "cutId": "0a1217c22223ca557fb7be75e73adc1569a956235fc9d912df3049e5ef215445",
+    "cutId": "981c4b58e0eb7a936fc8459b1dac9115d8fd30570abd4a6d3501af49b48ee472",
     "generation": 1,
     "stream": "01a2adf6-55c3-7362-b931-6886f6752877"
   },
@@ -397,6 +397,14 @@
       "summary": "Keep arithmetic choices tied to the fact that introduced them",
       "body": "The same bits can first be read as a zero extension and later be recorded as a sum. Backtracking keeps the names used in learned clauses. Give the sign and overflow alternatives distinct names. Likewise separate a conditional gate from the comparisons of its literal in either polarity. Decline arithmetic shortcuts for mismatched operand widths.\n\nA direct test of the two decompositions failed before the fix. It and the width controls passed afterwards, along with the affected quick Python selection, saved replays and test inventory lint. No Java verdict is known to depend on the collision. Random comparisons follow in the queue.",
       "log_sha256": "f65cfa17ba669c4d46413fbc869f76bbdd6b88ec68404f9ca936a07ff02350d9"
+    },
+    {
+      "change_id": "lqlwlnklvoksnolltyvkrpytwklkppky",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Repeat the cases after the arithmetic fix (verification pending)",
+      "body": "Test b86070ea4e428f32beae7e13d4cdce9cb2688816 after the learned-choice fix. 20261225-184424-retest-stream-and-arithmetic-choices-aft-d64c88e231f9 covers the new regression, stream and paired cases, generated programs and arithmetic comparisons. 20261225-184426-repeat-java-counterexamples-after-separa-198c232d323f runs the identical ten cases and controls including both array bounds at which arithmetic reasoning is used. Both job previews, quick checks and saved replays passed.",
+      "log_sha256": "abb82cec7a73b3f7f6fad76f4a30a234d2e7d2e8fda98ef298402c1b09d768ed"
     }
   ],
   "logs": {
@@ -703,6 +711,15 @@
       "lines": 6728,
       "gzip_bytes": null,
       "cutId": "0a1217c22223ca557fb7be75e73adc1569a956235fc9d912df3049e5ef215445",
+      "stream": "01a2adf6-55c3-7362-b931-6886f6752877",
+      "generation": 1
+    },
+    "abb82cec7a73b3f7f6fad76f4a30a234d2e7d2e8fda98ef298402c1b09d768ed": {
+      "url": null,
+      "bytes": 12287125,
+      "lines": 6794,
+      "gzip_bytes": null,
+      "cutId": "981c4b58e0eb7a936fc8459b1dac9115d8fd30570abd4a6d3501af49b48ee472",
       "stream": "01a2adf6-55c3-7362-b931-6886f6752877",
       "generation": 1
     }

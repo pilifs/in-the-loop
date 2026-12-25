@@ -1,0 +1,148 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261225-184424-retest-stream-and-arithmetic-choices-aft-d64c88e231f9",
+  "title": "Retest stream and arithmetic choices after separating lessons",
+  "description": "A zero extension and a sum sharing a bit representation formerly shared a learned choice. Exercise both branch paths, labelled loops, array copies, environment differences, oversize witnesses, signed zero and earlier stream controls. Run generated programs against a JVM and 240 arithmetic seeds against the bit solver.",
+  "purpose": "test",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "jvmcontract:equivalence",
+      "jvmcontract:prove"
+    ]
+  },
+  "expected": "Every requested test executes without skipping. No strict proof contradicts a JVM witness. No process aborts and no arithmetic decision conflicts with the bit solver.",
+  "case": "proof-03-stateful-io",
+  "submitted": {
+    "at": "2026-12-25T18:44:24+00:00",
+    "session": "01a2adf6-55c3-7362-b931-6886f6752877",
+    "run": "single-proof-03-stateful-io-review",
+    "turn": {
+      "leg": 3,
+      "cycle": 1
+    }
+  },
+  "source": {
+    "revision": "b86070ea4e428f32beae7e13d4cdce9cb2688816"
+  },
+  "requires": [
+    "java",
+    "javac",
+    "python3",
+    "cargo"
+  ],
+  "resources": {
+    "cpus": 3.0,
+    "memory": "6G",
+    "duration": "8m",
+    "timeout": "28m",
+    "disk": "5G"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Direct back edges on an undecided test or a switch",
+      "run": "env -u JVMCONTRACT_SKIP_MISSING_TOOLS JVMCONTRACT_TEST_TIER=tool cargo test --locked --offline --profile test-fast -j 3 --lib -- --test-threads 2 --nocapture --exact bmc::tests::a_covered_jump_cannot_end_its_sibling_branch",
+      "cwd": "lib",
+      "phase": "test",
+      "promises": {
+        "tests": {
+          "min": 1
+        }
+      }
+    },
+    {
+      "name": "Array, heap, encoding and witness controls",
+      "run": "env -u JVMCONTRACT_SKIP_MISSING_TOOLS JVMCONTRACT_TEST_TIER=tool cargo test --locked --offline --profile test-fast -j 3 --test claims -- --test-threads 2 --nocapture --exact base64_needs_the_current_bytes_even_after_an_unrelated_allocation boolean_allocations_keep_their_class_through_casts_and_slices a_counterexample_too_long_to_write_down_is_no_reason_to_miss_a_short_one what_a_library_asks_of_the_jvm_is_any_answer_it_may_give the_default_charset_is_not_a_constant oversized_witnesses_are_reported_without_reading_an_unset_model",
+      "cwd": "lib",
+      "phase": "test",
+      "promises": {
+        "tests": {
+          "min": 6
+        }
+      }
+    },
+    {
+      "name": "Paired loops and their JVM results",
+      "run": "env -u JVMCONTRACT_SKIP_MISSING_TOOLS JVMCONTRACT_TEST_TIER=tool cargo test --locked --offline --profile test-fast -j 3 --test pairing -- --test-threads 2 --nocapture",
+      "cwd": "lib",
+      "phase": "test",
+      "promises": {
+        "tests": {
+          "min": 26
+        }
+      }
+    },
+    {
+      "name": "Eight boundary cases and the loop countermodels",
+      "run": "env -u JVMCONTRACT_SKIP_MISSING_TOOLS JVMCONTRACT_TEST_TIER=tool cargo test --locked --offline --profile test-fast -j 3 --test loop_countermodels -- --test-threads 2 --nocapture",
+      "cwd": "lib",
+      "phase": "test",
+      "promises": {
+        "tests": {
+          "min": 10
+        }
+      }
+    },
+    {
+      "name": "Positive and negative stream invariants",
+      "run": "env -u JVMCONTRACT_SKIP_MISSING_TOOLS JVMCONTRACT_TEST_TIER=tool cargo test --locked --offline --profile test-fast -j 3 --test loops -- --test-threads 2 --nocapture",
+      "cwd": "lib",
+      "phase": "test",
+      "promises": {
+        "tests": {
+          "min": 20
+        }
+      }
+    },
+    {
+      "name": "The epoch, unknown state and arbitrary-length arrays",
+      "run": "env -u JVMCONTRACT_SKIP_MISSING_TOOLS JVMCONTRACT_TEST_TIER=tool cargo test --locked --offline --profile test-fast -j 3 --test claims -- --test-threads 2 --nocapture --exact atomics_locks_and_the_clock_are_what_one_thread_sees_of_them what_no_path_asked_for_yet_is_no_default_where_paths_meet what_an_array_of_any_length_holds_is_known_wherever_it_is_read a_false_claim_about_an_array_of_any_length_is_refuted_by_a_short_one",
+      "cwd": "lib",
+      "phase": "test",
+      "promises": {
+        "tests": {
+          "min": 4
+        }
+      }
+    },
+    {
+      "name": "Assumed returns in both join orders",
+      "run": "env -u JVMCONTRACT_SKIP_MISSING_TOOLS JVMCONTRACT_TEST_TIER=tool cargo test --locked --offline --profile test-fast -j 3 --test heap -- --test-threads 2 --nocapture --exact what_a_jdk_call_returned_and_an_object_made_are_not_one_where_paths_meet",
+      "cwd": "lib",
+      "phase": "test",
+      "promises": {
+        "tests": {
+          "min": 1
+        }
+      }
+    },
+    {
+      "name": "Generated programs against the JVM including default refills",
+      "run": "env -u JVMCONTRACT_SKIP_MISSING_TOOLS JVMCONTRACT_TEST_TIER=tool cargo test --locked --offline --profile test-fast -j 3 --test random_programs -- --test-threads 2 --nocapture",
+      "cwd": "lib",
+      "phase": "test",
+      "promises": {
+        "tests": {
+          "min": 4
+        }
+      }
+    },
+    {
+      "name": "Array allocation, history and arithmetic compared with the bit solver",
+      "run": "env -u JVMCONTRACT_SKIP_MISSING_TOOLS JVMCONTRACT_TEST_TIER=tool RANDOM_NUMBERS=0..240 cargo test --locked --offline --profile test-fast -j 3 --lib -- --test-threads 2 --nocapture bmc::linear::tests:: bmc::fills::tests:: classfile::bytecode::tests::",
+      "cwd": "lib",
+      "phase": "test",
+      "promises": {
+        "tests": {
+          "min": 12
+        }
+      }
+    }
+  ],
+  "stopOnFailure": false,
+  "format": 10
+}
