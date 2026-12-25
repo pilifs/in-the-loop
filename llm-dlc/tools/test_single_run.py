@@ -1602,7 +1602,6 @@ class BriefNamed(unittest.TestCase):
                 run.update(folder=str(setup.ROOT), session="test", client=client, model="model", effort="medium", memory="none",
                            verdictWait=1, legs=[*(run.read().get("legs") or []), {}], **fields)
                 self.assertEqual(single_run._locked_loop(run), 0)
-                self.assertFalse((state / "setup-run.json").exists())  # nobody else's wait is taken for the run's
                 return run
 
             for client in ("claude", "codex", "agy"):
@@ -1613,15 +1612,17 @@ class BriefNamed(unittest.TestCase):
                             self.assertEqual((single_run.setup_wait_gate(run)["left"], single_run.setup_wait_gate(run)["leg"]), (1, leg))
                             with self.assertRaisesRegex(single_run.Problem, "still waits on 1 unsettled job"):
                                 single_run._start(run, mock.Mock(force=False))
+                            # Somebody else's wait in this workspace, with the loop gone, doesn't take the mark over.
+                            with mock.patch.dict(row, current="another-setup"):
+                                setup.setup_wait({"batch": "made-up"}, "request.json", "tasks", 0)
+                            self.assertEqual(single_run.setup_wait_gate(run)["jobs"][0]["job"], "job-1")
                         # It returns once its own batch has settled, with another brief's job still out.
                         with mock.patch.object(single_run.queue_keeping, "queue", side_effect=[out, settled]) as looked, \
                                 contextlib.redirect_stdout(io.StringIO()) as said:
                             self.assertEqual(single_run.cmd_jobs(run, 3600), 0)
                         self.assertEqual((looked.call_count, json.loads(said.getvalue())["left"]), (2, 0))
 
-            # The domain agent has the same workspace afterwards. A setup loop that was killed there says nothing for it.
-            shutil.rmtree(state / "setup-waits")
-            (state / "setup-run.json").write_text(json.dumps({"run": "single-s-agy", "leg": 2, "generation": "3"}))
+            shutil.rmtree(state / "setup-waits")  # the domain agent works in the same workspace afterwards
             a_leg("domain", "agy", queue={"phase": "domain"})
             self.assertFalse((state / "setup-waits").exists())
 

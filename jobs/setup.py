@@ -112,6 +112,7 @@ import argparse
 import base64
 import binascii
 import datetime as dt
+import fcntl
 import hashlib
 import json
 import os
@@ -1905,11 +1906,16 @@ def batch_rows(name: str, view: dict) -> dict:
 
 def mark_wait(name: str, phase: str, ids: dict) -> None:
     """Say which jobs the setup run at work in this checkout waits for. Its watcher continues it once they have settled.
-    The run's loop leaves its name and leg here while it runs (`setup_named`, factory/briefs/single_run.py). Any other
-    caller finds no such file and marks nothing."""
+    The run's loop names itself and its leg in a file here, which it keeps locked while it runs (`setup_named`,
+    factory/briefs/single_run.py). Without that lock no setup is at work, and there is nobody to mark the wait for."""
     state = ROOT / "verification/.state"
     try:
-        run = json.loads((state / "setup-run.json").read_bytes())
+        with (state / "setup-run.json").open() as file:
+            try:
+                fcntl.flock(file, fcntl.LOCK_SH | fcntl.LOCK_NB)
+                return
+            except BlockingIOError:
+                run = json.load(file)
     except (OSError, ValueError):
         return
     write_json(state / "setup-waits" / (run["run"] + ".json"),

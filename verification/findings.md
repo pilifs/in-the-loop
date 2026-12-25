@@ -105,7 +105,7 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
   - `single_run.py jobs RUN` waits for the whole queue and not for this batch. With jobs on hold, that can take for ever.
   - `single_run.py start RUN` doesn't notice that jobs are still out, and would continue the agent too early.
   - The list of upcoming work doesn't show what the setup waits for.
-- **The fix**: while a setup run's loop is at work, [`single_run.py`](../factory/briefs/single_run.py) keeps a file in the agent's workspace that names the run and its leg (`verification/.state/setup-run.json`). [`setup.py wait`](../jobs/setup.py) reads it there, on Claude Code too. The wrapper still removes the variables. A test runs a stand-in setup on each of the three clients. Without the fix it fails on Codex and Antigravity.
+- **The fix**: while a setup run's loop is at work, [`single_run.py`](../factory/briefs/single_run.py) keeps a file in the agent's workspace that names the run and its leg (`verification/.state/setup-run.json`), and holds it locked. [`setup.py wait`](../jobs/setup.py) reads it there, on Claude Code too. A file whose lock is free is a finished or killed loop's and counts for nothing. The wrapper still removes the variables. A test runs a stand-in setup on each of the three clients. Without the fix it fails on Codex and Antigravity.
 - **Needs**: the watcher to look at the next such setup once it has stopped with jobs out. Its workspace should hold `verification/.state/setup-waits/single-RUN.json`, and `single_run.py start RUN` should refuse until that batch has settled.
 - **Closes when**: a setup on Antigravity or Codex stops with jobs out, and `single_run.py jobs RUN` returns when its own batch has settled.
 

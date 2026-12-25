@@ -12,6 +12,7 @@ record, and then a domain agent's mid-proof ask for the same case, with no comma
 """
 
 import contextlib
+import fcntl
 import functools
 import hashlib
 import http.server
@@ -179,7 +180,10 @@ class TheRequestAndTheRecord(unittest.TestCase):
             self.assertEqual((wait()[0], state.exists()), (3, False))
             state.mkdir(parents=True)
             (state / "setup-run.json").write_text('{"run": "single-made-up-setup", "leg": 2, "generation": "1"}')
-            self.assertEqual(wait()[0], 3)
+            self.assertEqual((wait()[0], (state / "setup-waits").exists()), (3, False))  # its loop is gone
+            with (state / "setup-run.json").open() as held:
+                fcntl.flock(held, fcntl.LOCK_EX)
+                self.assertEqual(wait()[0], 3)
             self.assertEqual(json.loads((state / "setup-waits/single-made-up-setup.json").read_bytes()),
                              {"batch": "made-up", "phase": "tasks", "leg": 2, "rows": {"case": "job-1"}, "generation": "1"})
 
