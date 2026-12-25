@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-25T16:08:52.431Z",
-  "ended": "2026-12-25T17:31:27.989Z",
-  "duration_seconds": 4956,
+  "ended": "2026-12-25T17:32:40.493Z",
+  "duration_seconds": 5028,
   "stats": {
     "turns": 4,
-    "api_calls": 482,
-    "tool_calls": 896,
+    "api_calls": 489,
+    "tool_calls": 907,
     "tool_errors": 17,
     "compactions": 2,
     "peak_context_tokens": 396977,
     "usage": {
-      "input_tokens": 1077061,
-      "output_tokens": 138953,
-      "cache_read_input_tokens": 119540720,
+      "input_tokens": 1080762,
+      "output_tokens": 141052,
+      "cache_read_input_tokens": 121576947,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 477,
-    "Bash": 392,
+    "exec": 484,
+    "Bash": 396,
     "apply_patch": 27
   },
   "files_touched": [
@@ -86,24 +86,24 @@
     {
       "index": 2,
       "started": "2026-12-25T17:18:37.948Z",
-      "ended": "2026-12-25T17:31:27.989Z",
+      "ended": "2026-12-25T17:32:40.493Z",
       "turns": 1,
-      "api_calls": 93,
+      "api_calls": 100,
       "usage": {
-        "input_tokens": 280847,
-        "output_tokens": 20024,
-        "cache_read_input_tokens": 20500977,
+        "input_tokens": 284548,
+        "output_tokens": 22123,
+        "cache_read_input_tokens": 22537204,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 289298
+      "peak_context_tokens": 292904
     }
   ],
   "log": {
-    "sha256": "80378f0a136f8701c1f6810281007efaec73a176386f30db1bf8153d7e2ceaa8",
-    "bytes": 8579023,
-    "lines": 3832,
+    "sha256": "1be00d644c27dfa1e9cb10132195e4c0c576145582122f97a2810856ada3e01a",
+    "bytes": 8611899,
+    "lines": 3892,
     "gzip_bytes": null,
-    "cutId": "ee891455766076df2d137caa90cfb841555231767427c86eb1ae84e429706ab2",
+    "cutId": "81d03ce704460d8d534a8d2aa42b99f077ff10529b1dca2b287767451d9dc869",
     "generation": 1,
     "stream": "01a2adf6-55c3-7362-b931-6886f6752877"
   },
@@ -220,6 +220,14 @@
       "summary": "Bound both branches of an array history during loop discovery",
       "body": "A self-copy or two paths that share previous writes can double the search for a text or a first write at each layer. Share the existing 64-entry search budget between the branches. On exhaustion discard the candidate while preserving the actual write history.\n\nThe new test covers both forms of sharing and checks reads after the search. It and two related Rust unit tests passed, as did 80 affected quick Python checks, 70 saved replays, inventory lint and links.",
       "log_sha256": "80378f0a136f8701c1f6810281007efaec73a176386f30db1bf8153d7e2ceaa8"
+    },
+    {
+      "change_id": "vxpqxlyklnwkvzswoywrvsvmotryknqr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Compare successive loops on both checkers (verification pending)",
+      "body": "Job 20261225-172220-measure-two-loops-writing-one-array-on-t-2bfdf844e2a8 ran both JVMs but passed bytes to a reader that requires text and saved no verdict. 20261225-173210-read-the-second-loop-comparison-as-text-b471af42f4f4 asks the same question as text on 6c7153f3e345fb8821b4085b77a1405df5167cd5. 20261225-173212-compare-the-corrected-array-summaries-wi-19d40416eaec compares it with 30374af398da22703f7a5843547807eaa912aeb3 and runs the paired and stateful I/O tests including generated comparisons.\n\nBoth jobs passed the preview. I checked all three verdict forms against the text reader, compiled the step scripts, and ran 27 quick checks and 70 saved replays.",
+      "log_sha256": "1be00d644c27dfa1e9cb10132195e4c0c576145582122f97a2810856ada3e01a"
     }
   ],
   "logs": {
@@ -346,6 +354,15 @@
       "lines": 3832,
       "gzip_bytes": null,
       "cutId": "ee891455766076df2d137caa90cfb841555231767427c86eb1ae84e429706ab2",
+      "stream": "01a2adf6-55c3-7362-b931-6886f6752877",
+      "generation": 1
+    },
+    "1be00d644c27dfa1e9cb10132195e4c0c576145582122f97a2810856ada3e01a": {
+      "url": null,
+      "bytes": 8611899,
+      "lines": 3892,
+      "gzip_bytes": null,
+      "cutId": "81d03ce704460d8d534a8d2aa42b99f077ff10529b1dca2b287767451d9dc869",
       "stream": "01a2adf6-55c3-7362-b931-6886f6752877",
       "generation": 1
     }
