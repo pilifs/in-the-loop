@@ -12,6 +12,7 @@ import tempfile
 import textwrap
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 from unittest import mock
 
 from factory.landing import landing
@@ -769,6 +770,91 @@ class TheSyncLock(unittest.TestCase):
         from factory.older import sync
         with mock.patch.dict(os.environ, {"XDG_STATE_HOME": str(sync.STATE.parent)}):
             self.assertEqual(landing.sync_lock_path(sync.REPO), sync.Operation("check").lock_path)
+
+
+class LandingDecisions(unittest.TestCase):
+    def test_only_uncommitted_work_in_the_incoming_workspace_waits(self):
+        files = ["verification/review-candidates.md", "notes.md", "work.py"]
+        self.assertEqual(landing.pending_work(files, False), ["notes.md", "work.py"])
+        self.assertEqual(landing.pending_work(files, True), [])
+        self.assertEqual(landing.pending_work(files[:1], False), [])
+
+    def test_one_try_at_a_merge_never_settles_somebody_elses_files(self):
+        costs, other = "lib/tests/costs.json", "verification/findings.md"
+        self.assertEqual(landing.after_move([costs, other], settle_except=[other]), ("settle", [costs]))
+        self.assertEqual(landing.after_move([other], settle_except=[other]), ("take-back", []))
+        self.assertEqual(landing.after_move([costs], settle_except=[]), ("settle", [costs]))
+        self.assertEqual(landing.after_move([costs]), ("take-back", []))
+        self.assertEqual(landing.after_move([]), ("done", []))
+        self.assertEqual(landing.after_move([], failed=True), ("take-back", []))
+
+    def test_writer_checks_reverse_ancestry_only_when_needed(self):
+        from factory.landing import writer_workspace
+
+        for incoming, responses, expected in (("line", [True], "already"), ("tip", [True], "forward"),
+                                              ("tip", [False, True], "already"), ("tip", [False, False], "merge")):
+            with self.subTest(expected=expected, incoming=incoming):
+                authority = mock.Mock()
+                authority.ancestor.side_effect = responses
+                self.assertEqual(writer_workspace._movement(authority, "line", incoming), expected)
+                calls = [mock.call("line", incoming), mock.call(incoming, "line")]
+                self.assertEqual(authority.ancestor.call_args_list, calls[:len(responses)])
+
+
+class CheckoutRefusals(unittest.TestCase):
+    """Exercise the calls around the decision. The real checkout tests still check what stays on disk."""
+
+    def setUp(self):
+        self.root = Path("made-up-checkout")
+        self.dirty, self.costs = "verification/findings.md", "lib/tests/costs.json"
+        self.writes = []
+        self.enterContext(mock.patch.object(landing, "sync_lock"))
+        self.enterContext(mock.patch.object(landing, "subprocess")).run.side_effect = AssertionError("unexpected commit")
+        self.enterContext(mock.patch.object(landing, "jj", self.jj))
+        self.enterContext(mock.patch.object(landing, "head_change", return_value="head"))
+        self.enterContext(mock.patch.object(landing, "working_parents", return_value=["line"]))
+        self.forward = False
+        self.conflicts = self.enterContext(mock.patch.object(landing, "conflicted", return_value=[]))
+        self.regenerate = self.enterContext(mock.patch.object(landing.merge_resolution, "regenerate", return_value=None))
+        self.settle = self.enterContext(mock.patch.object(landing.merge_resolution, "settle", return_value={self.costs: "rendered"}))
+
+    def jj(self, root, command, *args, **options):
+        out = ""
+        if command in ("log", "diff"):
+            rev = args[args.index("-r") + 1]
+            if command == "diff":
+                out = {"@": self.dirty, "ws@": "", "change": f"llm-dlc/index.json\n{self.costs}\n{self.dirty}"}[rev]
+            elif args[-1] == "change_id" and rev == "@":
+                out = "change"
+            elif args[-1] != "description":
+                out = {"parents(@)": "line", "ws@-": "tip", "line & ::tip": "line" if self.forward else "",
+                       "parents(change) ~ ::(ws@-)": "advanced"}.get(rev, "")
+        else:
+            self.writes.append((command, *args))
+        return SimpleNamespace(stdout=out, stderr="", returncode=0)
+
+    def test_forward_conflict_returns_to_the_original_line(self):
+        self.forward = True
+        self.conflicts.return_value = [self.dirty]
+        with self.assertRaisesRegex(landing.Problem, "uncommitted files"):
+            landing._land(self, "ws", MESSAGE)
+        self.assertEqual(self.writes, [("rebase", "-s", "@", "-d", head) for head in ("tip", "line")])
+
+    def test_failed_regeneration_alone_reverses_the_merge(self):
+        self.regenerate.return_value = SimpleNamespace(returncode=1, stderr="failed", stdout="")
+        with self.assertRaisesRegex(landing.Problem, "could not be regenerated"):
+            landing._land(self, "ws", MESSAGE)
+        self.settle.assert_not_called()
+        self.assertEqual(self.writes[-2:], [("rebase", "-r", "change", "-d", "advanced"),
+                                           ("restore", "--from", "advanced", "--into", "change", "--", 'root-file:"llm-dlc/index.json"')])
+
+    def test_after_settlement_check_again_and_restore_only_what_the_merge_wrote(self):
+        self.conflicts.side_effect = [[], [self.dirty, self.costs], [self.dirty]]
+        with self.assertRaisesRegex(landing.Problem, "conflicts in verification/findings.md: taken back"):
+            landing._land(self, "ws", MESSAGE)
+        self.settle.assert_called_once_with(self.root, [self.costs])
+        self.assertEqual(self.writes[-1], ("restore", "--from", "advanced", "--into", "change", "--",
+                                          'root-file:"llm-dlc/index.json"', 'root-file:"lib/tests/costs.json"'))
 
 
 class ConflictListing(unittest.TestCase):

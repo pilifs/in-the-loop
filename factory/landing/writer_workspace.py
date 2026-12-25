@@ -465,6 +465,15 @@ def _rehearse(services, authority, old, candidate, producer_root):
     return check.evaluate(request, authority.ancestor(candidate, old))["integrity"]
 
 
+def _movement(authority, old, incoming):
+    """The writer checks forward ancestry first. Keep the second Git call off that path."""
+    from factory.landing import landing
+
+    forward = authority.ancestor(old, incoming)
+    already = old == incoming if forward else authority.ancestor(incoming, old)
+    return landing.movement(already=already, forward=forward)
+
+
 def land_candidate(services, authority, target, message=None, *, dry_run=False, prepare_on_conflict=False):
     """Admit one immutable producer head, rebuilding only the merge on a lost race.
 
@@ -536,7 +545,7 @@ def land_candidate(services, authority, target, message=None, *, dry_run=False, 
                 raise WriterError(reason, reason="fence")
             old = authority.ref(LINE)
             candidate = incoming
-            if not authority.ancestor(old, incoming) and not authority.ancestor(incoming, old):
+            if _movement(authority, old, incoming) == "merge":
                 try:
                     candidate = merge_candidate(root, old, incoming, message or [generated_subject("Merge", target)])
                 except SourceConflict as conflict:
@@ -633,7 +642,7 @@ def land(run, workspace, message, authority, *, attempts=1):
                     old = authority.ref(LINE)
                     tip, resolutions = _settled(authority, old, incoming)
                     candidate = tip
-                    if not authority.ancestor(old, tip) and not authority.ancestor(tip, old):
+                    if _movement(authority, old, tip) == "merge":
                         words = message or (generated_subject("Merge", name + " into the line"),)
                         try:
                             candidate = merge_candidate(root, old, tip, words)

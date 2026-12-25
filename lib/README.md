@@ -1526,6 +1526,18 @@ Where `public` shortens a case, its answer holds for the short version only. Exp
 `replay.py accept COMPONENT ID --why "..."`. `replay.py review --from REV` shows changed answers, their reasons, and
 removed cases and tests.
 
+For merge decisions, run `python3 lib/tools/replay.py run findings conflicts moves`. The saved cases need
+no Git commands or writer ledger. Add `--history` to check the records behind them.
+
+- `findings` compares the complete page with the merge commit. A person can have settled a case that the rule
+  would leave open. The saved cases shorten the base, both sides and the recorded page together.
+- `conflicts` reconstructs which paths Git reports between the parents and checks their roles against a reviewed
+  inventory. A role cannot tell who settled a file. A durable brief can already have been settled by the writer
+  before this resolver would classify it as work.
+- `moves` compares Git ancestry with completed writer attempts that recorded their selected head. An incoming
+  merge commit can itself be a fast-forward. Checkout refusals, rollback and work left uncommitted need separate
+  tests because a successful landing does not record those conditions.
+
 #### Replace a test by a replay
 
 ```sh

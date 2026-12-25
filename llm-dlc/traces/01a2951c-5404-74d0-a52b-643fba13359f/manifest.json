@@ -1830,6 +1830,54 @@
       "log_sha256": "e3878cec2bba5d1e40dd77281817bc3e07d66d863e8b44b4b6a1ffd98f778fba"
     },
     {
+      "change_id": "pyllrvssyxokzlnrroqqzptoxuoxqolp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Replay both sides of historical findings merges",
+      "body": "Read the common base, parents and committed page in batches. Compare the exact result and keep small examples of the changed entries, including competing edits and independent moves. Of 43 real merges, 31 match byte for byte, two predate the ordering rule and ten require judgment. The seven saved cases and 59 quick tests passed.",
+      "log_sha256": "76802baf32905a3c2c9d23f70111523d7d02a26e8f512e7b9e8d2df41021b442"
+    },
+    {
+      "change_id": "sqtwpnnrryltmnukmtrrlnlrruxkzkpv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep the recorded page in each shortened findings replay",
+      "body": "Project all four pages together so the expected result can be inspected directly. All 43 shortened merges preserve the reason for the full outcome. Include examples of duplicate keys, fenced headings and an entry moved off the end. The cases caught 88 of 96 deliberate changes. Five quick findings tests caught no more. Kept every test. All 56 selected quick tests passed.",
+      "log_sha256": "6cd8643536ccb8c43a6094f53766bcf7334b77b45f890b3154874e3f1c29edea"
+    },
+    {
+      "change_id": "ykynpltqqrlxkvplnwtwrvlrnrykvsxo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Replay the routing of files that conflicted in real merges",
+      "body": "Use one Git batch and a temporary object store to reconstruct conflicts. Compare file roles with independently reviewed expectations, keeping resolution outcomes separate. The 557 paths in 271 merges matched the individual Git calls. Seven saved cases noticed all 38 deliberate changes to classification. All 56 selected quick tests passed.",
+      "log_sha256": "e5ec5f4a3eb1c87b5cb87d66ca5d97ff6ee69c3fe673c0d1cff2abdd5468332f"
+    },
+    {
+      "change_id": "otomoyprtsqnzwmzzzurymmsvksrkyuz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Share the landing decision and replay selected writer heads",
+      "body": "Both writer paths and the older checkout now share the ancestry choice. Keep the order and short circuits of the original repository reads. Compare the selected head and expected line with completed receipts, distinguishing a forwarded merge commit from one built for admission. Cover pending work, failed regeneration and take-back separately. All 145 historical decisions agreed and a stand-in matched the original checkout calls and answers in 20,000 states. All 1,394 selected quick tests passed.",
+      "log_sha256": "fefde6220f2a1ab37034af31ad96055931016bc82c8485a626ffa313ee83a2bf"
+    },
+    {
+      "change_id": "zypussxpwyztxzksvtttpmrquzkuotkt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check checkout rollback calls with an in-process jj stand-in",
+      "body": "Run the checkout through a forward conflict, failed regeneration and incomplete conflict resolution. Assert the exact restore set and the current parent on rollback. These quick tests detected all six faults injected at the call sites. All 94 selected tests and 188 saved replay cases passed. Keep the real checkout tests for file preservation and concurrency.",
+      "log_sha256": "26fbf7a195131148fcc20453f4a6ccec3ef81b7888c1dd5267e32b8f1c2c8c6b"
+    },
+    {
+      "change_id": "znqmntoxvtouxpkzvonnxumxvzvzynws",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Finish Git reads before replaying merge decisions",
+      "body": "The replay guard applies to all threads. Wait for every history worker before answering so a concurrent Git command cannot make a component skip its history. Read conflicts in bounded batches with independent temporary object stores. All 271 conflict lists agreed in 8.7 seconds and all 147 writer selections agreed. The 20 new saved cases passed in 0.13 seconds. Quick tests, lint and guide checks passed.",
+      "log_sha256": "3e1db6311afe76a7fa970725b67d23160e071b7ec333a34775f4bc0679d190b5"
+    },
+    {
       "change_id": "qpqolzyyomsxyotulrmoyovuyqmprqzn",
       "commit_id": null,
       "immutable": false,
@@ -2034,6 +2082,15 @@
       "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
       "generation": 1
     },
+    "26fbf7a195131148fcc20453f4a6ccec3ef81b7888c1dd5267e32b8f1c2c8c6b": {
+      "bytes": 76671506,
+      "lines": 45577,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "f21638110d2f61b01336273df0c42ab9abbde9c3d7959de7cb30ff39f343dc23",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
     "29c9c527bc7a4c034dae2e076063969e79fcbdc906d995722c2f7d66709a070d": {
       "bytes": 53834357,
       "lines": 30290,
@@ -2139,6 +2196,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "f1f39d6360225b07326795fd574f8445e8225935da3c68f39a85b4004c32d65b",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "3e1db6311afe76a7fa970725b67d23160e071b7ec333a34775f4bc0679d190b5": {
+      "bytes": 76807251,
+      "lines": 45782,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "9bea5ac30f43aaa22cde9d428941a7ddbfc032334ce709f15038154608dbe1ed",
       "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
       "generation": 1
     },
@@ -2475,6 +2541,15 @@
       "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
       "generation": 1
     },
+    "6cd8643536ccb8c43a6094f53766bcf7334b77b45f890b3154874e3f1c29edea": {
+      "bytes": 76168302,
+      "lines": 45031,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "fb1ebad8daa91407027ece91aecc2c24d038717f0aace270be0e4d00fc076336",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
     "6d1b2b93066f29c62d8e0bae36ca8f58ec96dae952ec69a1bdd663c428eb4368": {
       "bytes": 51768767,
       "lines": 28745,
@@ -2526,6 +2601,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "88c86ea199979b3ed476e54bdface3f1ee83b3c718f4ed8b19387eb49062f985",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "76802baf32905a3c2c9d23f70111523d7d02a26e8f512e7b9e8d2df41021b442": {
+      "bytes": 76077323,
+      "lines": 44887,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "0a4b82dcde38c708a180a0afcc3745efa8e879200380113e74da74fc3000d019",
       "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
       "generation": 1
     },
@@ -2769,6 +2853,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "ddac640ea5ebacf38ef9f018131a85afefae8957cb65dee94e9bdcc4dc37356f",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "98a82a9a5146d8522198386ebb87f7fa053d981d89ba860d26bfbfb84000355b": {
+      "bytes": 76899105,
+      "lines": 45908,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "fc84dacb851d65d78324c3d1d1ba2ee42cce87407eee855fe3a99d2b1f0744fb",
       "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
       "generation": 1
     },
@@ -3213,6 +3306,15 @@
       "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
       "generation": 1
     },
+    "e5ec5f4a3eb1c87b5cb87d66ca5d97ff6ee69c3fe673c0d1cff2abdd5468332f": {
+      "bytes": 76297502,
+      "lines": 45186,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "6f8ddb841b34a7a5952fede426de640ae5c7ff27f02e065b02e4002b614048b9",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
     "e6516032194b0943cfb4ea715da844832007eb2f8cffb00996dc366b05cc44f3": {
       "bytes": 71725019,
       "lines": 42040,
@@ -3348,21 +3450,21 @@
       "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
       "generation": 1
     },
+    "fefde6220f2a1ab37034af31ad96055931016bc82c8485a626ffa313ee83a2bf": {
+      "bytes": 76456466,
+      "lines": 45331,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "4205fb1a604fbfbafab0a222cd7176f755c570b49ba4ca393bb8ab4fc971732f",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
     "ff2f04639f0a9771607a4c2b9e96f299c175dc7ef191fd423353972baec1a71e": {
       "bytes": 64350170,
       "lines": 37029,
       "gzip_bytes": null,
       "url": null,
       "cutId": "69f1162c27f625ed9d3725e580a75d9727442c19c83d38d6abfc5bf5bf36e201",
-      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
-      "generation": 1
-    },
-    "98a82a9a5146d8522198386ebb87f7fa053d981d89ba860d26bfbfb84000355b": {
-      "url": null,
-      "bytes": 76899105,
-      "lines": 45908,
-      "gzip_bytes": null,
-      "cutId": "fc84dacb851d65d78324c3d1d1ba2ee42cce87407eee855fe3a99d2b1f0744fb",
       "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
       "generation": 1
     }
