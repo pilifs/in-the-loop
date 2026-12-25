@@ -22,6 +22,7 @@ SECOND = "Explain the committed job."
 SUMMARY = "The shell committed one disposable job."
 COMPACTED = "A line count job was committed in the first turn."
 ANSWER = "The job counts the lines of the fixture."
+EARLIER = "Earlier turns checked the project instructions."
 
 
 def compaction_reply(messages):
@@ -30,6 +31,13 @@ def compaction_reply(messages):
     if messages and heading in json.dumps(messages[-1].get("content")):
         return heading + "\n\n" + COMPACTED
     return COMPACTED
+
+
+def pi_history(messages):
+    """Pi 1.11.0 first sums up what precedes the latest turn, if there is anything, in a request of its own."""
+    content = messages[-1].get("content") or ""
+    text = content if isinstance(content, str) else "".join(part.get("text", "") for part in content)
+    return text.startswith("<conversation>")
 
 
 def git(*args):
@@ -181,6 +189,10 @@ class WorkerProvider(Provider):
                         function=dict(name=name, arguments=json.dumps(dict(command=CHECK))))
             return dict(tool_calls=[call]), "tool_calls"
         if stage == "compact":
+            if self.server.client == "pi" and pi_history(body["messages"]):
+                require(self.server.calls == ["compact"], "repeated history in compaction request")
+                self.server.stage = "compact"  # its second request brings the latest turn
+                return dict(content=EARLIER), "stop"
             require(self.server.document in context, "missing tool evidence in compaction request")
             return dict(content="## Work State\n\n" + self.server.summary), "stop"
         require(stage == "result" and self.server.document in context, "wrong fixture tool result")

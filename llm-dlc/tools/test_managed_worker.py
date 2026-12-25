@@ -21,6 +21,7 @@ from factory.briefs import queue_settings
 from factory.clients import agent_client as adapter, continuity, managed_worker as worker
 from factory.clients.harness_standin import compactable
 from factory.clients.trial_transport import OpenCode, Pi, pi_failure
+from factory.harness_fixture import WorkerProvider
 from cache_files import sha256
 import client_events
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
@@ -264,6 +265,30 @@ class Managed(unittest.TestCase):
             self.assertFalse(worker.undo_preflight(folder, self.sid, guard, record))
             self.assertTrue(path.exists() and stage.exists())
 
+    def test_the_fixture_answers_both_requests_of_one_pi_compaction(self):
+        ask = lambda text: dict(messages=[dict(role="user", content=[dict(type="text", text=text)])])
+        history = ask("<conversation>\n[User]: # Conversation\n</conversation>\n\nThe messages above are")
+        turn = ask("# Conversation\n[Tool result]: digest\n\n# Instructions\nThe messages above are")
+        model = object.__new__(WorkerProvider)
+
+        def compact(client, *requests):
+            model.server = Mock(skills={}, denied=(), client=client, document="digest", summary="done", calls=[])
+            replies = []
+            for request in requests:
+                self.assertNotEqual(model.server.stage, "idle", "refused by do_POST")
+                model.server.stage = "idle"
+                model.server.calls.append("compact")
+                replies.append(model.respond("compact", request)[0]["content"])
+            return replies, model.server.stage
+
+        self.assertEqual([len(compact("pi", *r)[0]) for r in ([turn], [history, turn])], [1, 2])
+        self.assertIn("done", compact("pi", history, turn)[0][1])
+        self.assertEqual([compact("pi", *r)[1] for r in ([turn], [history, turn])], ["idle", "idle"])
+        self.assertEqual(compact("pi", history)[1], "compact")  # the turn itself is still missing
+        for client, requests in (("pi", [history, history]), ("pi", [history, ask("# Conversation\nnothing")]), ("opencode", [history])):
+            with self.assertRaises(Problem):
+                compact(client, *requests)
+
     def test_a_launch_waits_while_a_neighbour_clears_its_abandoned_preflight(self):
         folder = self.state / "offline"
         folder.mkdir(parents=True)
@@ -433,8 +458,12 @@ class Managed(unittest.TestCase):
         transcript = json.loads(self.call("transcript", client))
         self.assertEqual((transcript["cuts"], transcript["compactions"], transcript["phase"]), (5, 1, "settled"))
         self.assertEqual(first_cut["id"], json.loads(self.call("transcript", client, "--cut", "1"))["id"])
+        # Now something precedes the latest turn. The stock Pi then sums up in two requests.
+        self.call("compact", client, *selected)
+        transcript = json.loads(self.call("transcript", client))
+        self.assertEqual((transcript["cuts"], transcript["compactions"], transcript["phase"]), (6, 2, "settled"))
         before = json.loads(self.call("binding"))
-        self.assertEqual(before["attempts"], 3)
+        self.assertEqual(before["attempts"], 4)
         raw = self.doc.read_bytes()
         self.doc.write_text("changed")
         self.call("run", client, *self.plan, "changed", code=1)

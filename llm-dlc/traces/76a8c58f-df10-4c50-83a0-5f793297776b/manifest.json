@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T18:46:08.169Z",
-  "ended": "2026-12-25T01:46:13.478Z",
-  "duration_seconds": 25205,
+  "ended": "2026-12-25T01:57:52.480Z",
+  "duration_seconds": 25904,
   "stats": {
-    "turns": 22,
-    "api_calls": 252,
-    "tool_calls": 401,
+    "turns": 24,
+    "api_calls": 265,
+    "tool_calls": 413,
     "tool_errors": 3,
     "compactions": 2,
     "peak_context_tokens": 495607,
     "usage": {
-      "input_tokens": 556,
-      "output_tokens": 339549,
-      "cache_read_input_tokens": 71613092,
-      "cache_creation_input_tokens": 1544490
+      "input_tokens": 586,
+      "output_tokens": 358965,
+      "cache_read_input_tokens": 76153570,
+      "cache_creation_input_tokens": 1583671
     }
   },
   "tools": {
-    "Bash": 389,
+    "Bash": 401,
     "CronCreate": 3,
     "CronDelete": 3,
     "TaskStop": 2,
@@ -72,24 +72,24 @@
     {
       "index": 2,
       "started": "2026-12-25T01:00:46.260Z",
-      "ended": "2026-12-25T01:46:13.478Z",
-      "turns": 6,
-      "api_calls": 47,
+      "ended": "2026-12-25T01:57:52.480Z",
+      "turns": 8,
+      "api_calls": 60,
       "usage": {
-        "input_tokens": 100,
-        "output_tokens": 75029,
-        "cache_read_input_tokens": 9878955,
-        "cache_creation_input_tokens": 311567
+        "input_tokens": 130,
+        "output_tokens": 94445,
+        "cache_read_input_tokens": 14419433,
+        "cache_creation_input_tokens": 350748
       },
-      "peak_context_tokens": 333118
+      "peak_context_tokens": 372299
     }
   ],
   "log": {
-    "sha256": "9802d2d257fe380d24b369fe68db4cf3eb318cdbcfa08534a28a8ad47c6f3781",
-    "bytes": 3530642,
-    "lines": 3137,
+    "sha256": "65a3614612e675e720645d3347c47722db670e51cbde7717ed29c1bdee91aff5",
+    "bytes": 3654024,
+    "lines": 3252,
     "gzip_bytes": null,
-    "cutId": "97d15af211d6949b1dd690941d6b7085898eae35545786f821a5eb7a5d6517a8",
+    "cutId": "3ee0b3a561db3909e668f255a34e25893a85da3b64d974f0f84f5926c0aaf6eb",
     "generation": 1,
     "stream": "76a8c58f-df10-4c50-83a0-5f793297776b"
   },
@@ -246,6 +246,14 @@
       "summary": "Rebuild offline context the way the pinned clients do",
       "body": "The transcript reader rebuilt a conversation's context differently from the clients in three cases. Pi 1.11.0 stores a context edit as an object with the new content, and the reader expected the bare content, so any such edit made the replay fail. A second compaction whose kept range reaches back past the first brought the older summary back, which Pi leaves out. OpenCode 2.6.7 keeps the newest exchange beside a summary once there are two, and refers to it by message ID. The reader dropped that reference, so the exchange was missing without a notice.\n\nThe reader now follows the pinned sources. It refuses text that a Pi extension added for the model instead of leaving it out silently. The guide says that a session with a gap is not captured any further.\n\nFour tests in the clients' own formats failed before the fix. Saved sessions of earlier runs of both stock clients replay at every step, with the same counts as before. The quick tests and 163 replays passed, and so did both scripted lifecycles and trials, the test lint and the guide links. Scripted launches killed or stopped just before the store moves all recovered by reconcile and by a new launch. The remaining slow tests were not run, and neither stock client was started.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "9802d2d257fe380d24b369fe68db4cf3eb318cdbcfa08534a28a8ad47c6f3781"
+    },
+    {
+      "change_id": "krnssnnoonvytkwqqtnksvktwottvyst",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Answer both requests of one Pi compaction in the offline fixture",
+      "body": "Pi 1.11.0 sums up a conversation in two requests when something precedes the latest turn. The first covers the earlier turns, the second the start of the latest one. The local model accepted one compaction request and refused the second, so an offline check with two turns before the compaction stopped there. A second compaction later in a conversation would have stopped too. Earlier checks had a single turn, which needs one request.\n\nThe local model now answers the history request and waits for the one with the latest turn, which must still carry the tool evidence. Only Pi may ask twice, and an unfinished pair fails the attempt. The scripted Pi sends the same two requests, and both lifecycles compact a second time.\n\nThe stock OpenCode 2.6.7 passed that check on the parent revision, with seven transcript checkpoints and the exchange it kept beside the summary. The stock Pi 1.11.0 passed both turns with four checkpoints, stopped at the compaction and has not run with this fix. The scripted Pi lifecycle and the new test failed before it. The quick tests, 163 replays, both scripted lifecycles and trials, the test lint and the guide links passed. The remaining slow tests were not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "65a3614612e675e720645d3347c47722db670e51cbde7717ed29c1bdee91aff5"
     }
   ],
   "logs": {
@@ -372,6 +380,15 @@
       "lines": 3137,
       "gzip_bytes": null,
       "cutId": "97d15af211d6949b1dd690941d6b7085898eae35545786f821a5eb7a5d6517a8",
+      "stream": "76a8c58f-df10-4c50-83a0-5f793297776b",
+      "generation": 1
+    },
+    "65a3614612e675e720645d3347c47722db670e51cbde7717ed29c1bdee91aff5": {
+      "url": null,
+      "bytes": 3654024,
+      "lines": 3252,
+      "gzip_bytes": null,
+      "cutId": "3ee0b3a561db3909e668f255a34e25893a85da3b64d974f0f84f5926c0aaf6eb",
       "stream": "76a8c58f-df10-4c50-83a0-5f793297776b",
       "generation": 1
     }
