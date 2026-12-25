@@ -12,26 +12,26 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T17:28:28.448Z",
-  "ended": "2026-12-25T15:11:01.330Z",
-  "duration_seconds": 78153,
+  "ended": "2026-12-25T16:00:58.777Z",
+  "duration_seconds": 81150,
   "stats": {
     "turns": 27,
-    "api_calls": 282,
-    "tool_calls": 367,
+    "api_calls": 304,
+    "tool_calls": 395,
     "tool_errors": 5,
     "compactions": 2,
     "peak_context_tokens": 479097,
     "usage": {
-      "input_tokens": 690,
-      "output_tokens": 259102,
-      "cache_read_input_tokens": 67320383,
-      "cache_creation_input_tokens": 1484597
+      "input_tokens": 744,
+      "output_tokens": 279154,
+      "cache_read_input_tokens": 73377869,
+      "cache_creation_input_tokens": 1540956
     }
   },
   "tools": {
-    "Bash": 337,
+    "Bash": 364,
     "CronCreate": 10,
-    "CronDelete": 9,
+    "CronDelete": 10,
     "ToolSearch": 4,
     "Monitor": 3,
     "PushNotification": 2,
@@ -73,24 +73,24 @@
     {
       "index": 2,
       "started": "2026-12-25T10:21:15.804Z",
-      "ended": "2026-12-25T15:11:01.330Z",
+      "ended": "2026-12-25T16:00:58.777Z",
       "turns": 2,
-      "api_calls": 57,
+      "api_calls": 79,
       "usage": {
-        "input_tokens": 136,
-        "output_tokens": 53365,
-        "cache_read_input_tokens": 8730295,
-        "cache_creation_input_tokens": 315244
+        "input_tokens": 190,
+        "output_tokens": 73417,
+        "cache_read_input_tokens": 14787781,
+        "cache_creation_input_tokens": 371603
       },
-      "peak_context_tokens": 249422
+      "peak_context_tokens": 305781
     }
   ],
   "log": {
-    "sha256": "18a665ba40a275e2fd11173bc3c7fe6c31086acebd9a9f69f94531867126d0ed",
-    "bytes": 2917525,
-    "lines": 3052,
+    "sha256": "36c309f1cf86b858f27083d399d0282861b014812dcca5807c59478968e8006b",
+    "bytes": 3126535,
+    "lines": 3285,
     "gzip_bytes": null,
-    "cutId": "f49e1a75278718ac9183c197441f0bd1df89505447611ead001d9c6f2f048359",
+    "cutId": "aed6567e3f7f55da1d29acf4fcd37046d6842633801d68df4d634db584c38745",
     "generation": 1,
     "stream": "162a5bb2-d3f8-4ec1-9831-ccbab6716ce9"
   },
@@ -367,6 +367,14 @@
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started and the briefs it finished.",
       "log_sha256": "18a665ba40a275e2fd11173bc3c7fe6c31086acebd9a9f69f94531867126d0ed"
+    },
+    {
+      "change_id": "qvqpnxqtxkvqyzzzrqnsusrpprsntyxw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Set proof-01-arithmetic aside",
+      "body": "proof-01-arithmetic leaves its turn on the brief queue with its runs and its place: OpenAI's cybersecurity filter stopped the Codex review in round 2 of 3 on 2026-12-25 at 15:59 UTC, while it checked the arithmetic rules of our own checker. Round 1 is committed (33ad3c1a1011). Neither retried nor given to another model or client: the user decides.. `brief_queue.py release proof-01-arithmetic` returns it.",
+      "log_sha256": "36c309f1cf86b858f27083d399d0282861b014812dcca5807c59478968e8006b"
     }
   ],
   "logs": {
@@ -592,6 +600,15 @@
       "lines": 3052,
       "gzip_bytes": null,
       "cutId": "f49e1a75278718ac9183c197441f0bd1df89505447611ead001d9c6f2f048359",
+      "stream": "162a5bb2-d3f8-4ec1-9831-ccbab6716ce9",
+      "generation": 1
+    },
+    "36c309f1cf86b858f27083d399d0282861b014812dcca5807c59478968e8006b": {
+      "url": null,
+      "bytes": 3126535,
+      "lines": 3285,
+      "gzip_bytes": null,
+      "cutId": "aed6567e3f7f55da1d29acf4fcd37046d6842633801d68df4d634db584c38745",
       "stream": "162a5bb2-d3f8-4ec1-9831-ccbab6716ce9",
       "generation": 1
     }
