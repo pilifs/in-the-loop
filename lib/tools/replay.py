@@ -917,7 +917,7 @@ def main(argv=None):
             if a.outcomes:
                 from run_evidence import save as store
                 store(a.outcomes, dict(schema="saved-replays/v1", complete=loaded, history=history_state, cases=outcomes))
-        return int(not loaded)
+        return int(not loaded or history_state == "incomplete")  # part of what was asked for did not happen
     if a.command == "review":
         print("\n".join(review(a.base)))
         return 0
