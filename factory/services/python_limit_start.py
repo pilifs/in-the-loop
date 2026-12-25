@@ -125,19 +125,35 @@ def spawn(command):
 
 
 def warn(why, name=""):
+    """Tell the agent and the person. If one of the two can't be told, the other still is."""
     text = f"memory limit not confirmed, {why}"
     try:
         os.write(2, f"WARNING: {text}. This script runs without one.\n".encode())
-        if name:
-            stamp = os.path.join(FOLDER, "warned")
-            import time
-
-            if not os.path.exists(stamp) or time.time() - os.stat(stamp).st_mtime > 60:
-                os.close(os.open(stamp, os.O_WRONLY | os.O_CREAT, 0o600))
-                os.utime(stamp)
-                spawn(["/usr/bin/timeout", "1", "/usr/bin/tmux", "display-message", "-d", "12000", f"{name}: {text}. A Python script runs without one."])
+    except Exception:
+        pass  # its output is closed
+    try:
+        if name and not warned():
+            spawn(["/usr/bin/timeout", "1", "/usr/bin/tmux", "display-message", "-d", "12000", f"{name}: {text}. A Python script runs without one."])
     except Exception:
         pass
+
+
+def warned():
+    """Whether tmux has shown a warning in the last minute. If that can't be kept, it is shown again."""
+    import time
+
+    stamp = os.path.join(FOLDER, "warned")
+    try:
+        if time.time() - os.stat(stamp).st_mtime <= 60:
+            return True
+    except OSError:
+        pass
+    try:
+        os.close(os.open(stamp, os.O_WRONLY | os.O_CREAT, 0o600))
+        os.utime(stamp)
+    except OSError:
+        pass
+    return False
 
 
 def note(line):

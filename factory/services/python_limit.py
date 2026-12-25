@@ -233,6 +233,8 @@ def look(switch: Switch, now: int, known) -> dict:
     """Everything the report says. KNOWN gives what the journal says of a name now (`identity`)."""
     day = now - DAY * SECOND
     listed = sorted(switch.agents().items())
+    if not listed:  # then there is nothing to look for among the programs that run
+        return {"installed": switch.installed(), "agents": []}
     ran, live, running, killed = switch.starts(day), clients(switch.home, {digest for _, (digest, _) in listed}), scopes(), stopped(day // SECOND)
     agents = []
     for name, (digest, since) in listed:

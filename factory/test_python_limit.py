@@ -267,6 +267,25 @@ class Start(unittest.TestCase):
         self.assertEqual(self.go([start.NOT_ITS_OWN]), (1, [], INK, None))
         self.assertEqual(self.go([], environment={"CLAUDE_CODE_SESSION_ID": "c-ink", start.DECIDED: INK})[:2], (0, []))
 
+    def test_the_agent_and_the_person_are_warned_separately_and_the_person_once_a_minute(self):
+        closed = OSError("closed")
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(start, "FOLDER", folder), mock.patch.object(start, "spawn") as tmux:
+            with mock.patch.object(start.os, "write", side_effect=closed):
+                start.warn("why", "INK")
+            self.assertIn("INK: memory limit not confirmed, why", tmux.call_args.args[0][-1])
+            tmux.side_effect = closed
+            with mock.patch.object(start.os, "write") as output:
+                start.warn("why", "INK")
+                self.assertEqual((output.call_count, tmux.call_count), (1, 1), "within a minute only the agent is told")
+                os.utime(Path(folder, "warned"), (1, 1))
+                start.warn("why", "INK")
+                self.assertEqual((output.call_count, tmux.call_count), (2, 2))
+                start.warn("the list can't be read")
+                self.assertEqual((output.call_count, tmux.call_count), (3, 2), "nobody to name")
+                with mock.patch.object(start, "FOLDER", folder + "/gone"):
+                    start.warn("why", "INK")
+                self.assertEqual((output.call_count, tmux.call_count), (4, 3))
+
     def test_a_script_with_the_marks_of_two_listed_agents_counts_for_the_nearest(self):
         both, claude, codex = {"CLAUDE_CODE_SESSION_ID": "c-ink", "CODEX_THREAD_ID": "t-axe"}, start.OF_CLIENT, 2 * start.OF_CLIENT
         self.assertEqual(self.go([start.LIMITED + codex], limited=True, environment=both), (1, [], None, [AXE, "0"]))
@@ -305,6 +324,12 @@ class Report(unittest.TestCase):
             self.assertIn("1 with the limit but not their place in the kill order", say(7)[2])
             switch.off("INK")
             self.assertEqual(limit.report({"agents": [], "installed": "no"}, 0), ["The memory limit is off for every agent."])
+
+    def test_with_nobody_on_the_list_the_report_looks_at_no_program(self):
+        with tempfile.TemporaryDirectory() as home:
+            never = {name: mock.Mock(side_effect=AssertionError(name)) for name in ("processes", "clients", "scopes", "stopped", "loads", "without", "identity")}
+            with mock.patch.multiple(limit, **never):
+                self.assertEqual(limit.report(limit.look(limit.Switch(Path(home)), 5, never["identity"]), 5), ["The memory limit is off for every agent."])
 
     def test_only_the_wanted_conversations_are_looked_for_and_a_client_that_ends_meanwhile_is_not_running(self):
         asked = []

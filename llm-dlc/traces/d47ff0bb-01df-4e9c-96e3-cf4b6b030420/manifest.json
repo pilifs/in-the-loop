@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:55:45.394Z",
-  "ended": "2026-12-25T19:54:53.475Z",
-  "duration_seconds": 215948,
+  "ended": "2026-12-25T19:57:35.770Z",
+  "duration_seconds": 216110,
   "stats": {
-    "turns": 67,
-    "api_calls": 1384,
-    "tool_calls": 1936,
+    "turns": 68,
+    "api_calls": 1389,
+    "tool_calls": 1941,
     "tool_errors": 23,
-    "compactions": 14,
+    "compactions": 15,
     "peak_context_tokens": 566512,
     "usage": {
-      "input_tokens": 2914,
-      "output_tokens": 2520012,
-      "cache_read_input_tokens": 466693207,
-      "cache_creation_input_tokens": 7894072
+      "input_tokens": 2926,
+      "output_tokens": 2526321,
+      "cache_read_input_tokens": 468090810,
+      "cache_creation_input_tokens": 8007942
     }
   },
   "tools": {
-    "Bash": 1861,
+    "Bash": 1866,
     "SendMessage": 17,
     "Agent": 14,
     "Write": 13,
@@ -254,24 +254,38 @@
     {
       "index": 14,
       "started": "2026-12-25T18:40:31.079Z",
-      "ended": "2026-12-25T19:54:53.475Z",
-      "turns": 6,
-      "api_calls": 88,
+      "ended": "2026-12-25T19:56:29.442Z",
+      "turns": 7,
+      "api_calls": 90,
       "usage": {
-        "input_tokens": 182,
-        "output_tokens": 220764,
-        "cache_read_input_tokens": 30009094,
-        "cache_creation_input_tokens": 539124
+        "input_tokens": 188,
+        "output_tokens": 221796,
+        "cache_read_input_tokens": 31133639,
+        "cache_creation_input_tokens": 543490
       },
-      "peak_context_tokens": 560675
+      "peak_context_tokens": 565043
+    },
+    {
+      "index": 15,
+      "started": "2026-12-25T19:56:30.502Z",
+      "ended": "2026-12-25T19:57:35.770Z",
+      "turns": 0,
+      "api_calls": 3,
+      "usage": {
+        "input_tokens": 6,
+        "output_tokens": 5277,
+        "cache_read_input_tokens": 273058,
+        "cache_creation_input_tokens": 109504
+      },
+      "peak_context_tokens": 131055
     }
   ],
   "log": {
-    "sha256": "bd5dff0b1198762ae19eeae270c31816f0a59c086d2b48a01db0d5387f1139f5",
-    "bytes": 18482265,
-    "lines": 15253,
+    "sha256": "4d86e274a2841bfb6179788a24844e4af4117b8710fbbe803d6005f29c10db81",
+    "bytes": 18528731,
+    "lines": 15329,
     "gzip_bytes": null,
-    "cutId": "77fe17db65a1b85fe6174cd338be6100bb6c07841cf48bd1adb3b3665a5be8ae",
+    "cutId": "b769170cb5719a639f861b61febba0e15c79fafb5da01a01c6666403a5e1b5b1",
     "generation": 1,
     "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420"
   },
@@ -1739,6 +1753,14 @@
       "summary": "Credit the memory limit to the agent that started the script",
       "body": "in-r found four more faults with stand-ins. A script can carry the marks of two listed agents, when one has started the other. It counted for the first one in a fixed order. The helper now says which client is the nearest, and only that agent is credited or warned.\n\nSwitching on refuses a folder that is behind a link, also when it does not exist yet, because off could not have removed the files. The report reads the start of each client once, says nothing good of a script from a client's first two seconds, and survives a client that ends meanwhile. It only looks for the conversations on its list, and the rehearsal lets it see the stand-ins only.\n\nThe finding no longer calls anything proven on a real agent. 17 unit tests, 21 rehearsed cases and the quick tests of the series pass. Slower tests have not run. It is still off everywhere.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "bd5dff0b1198762ae19eeae270c31816f0a59c086d2b48a01db0d5387f1139f5"
+    },
+    {
+      "change_id": "mwrqvqxsryrmotnqqvyvntwtslplrzmw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Warn in tmux also when a script's own output is closed",
+      "body": "in-r found two more faults in the memory limit with stand-ins. The warning to the agent and the one to the person were one step, so a script with a closed error output ran without its limit and nobody was told. They are separate now. If the time of the last warning cannot be kept, tmux shows it again.\n\nWith nobody on the list, the report no longer looks at any program that runs. It only says whether files are left over.\n\n19 unit tests, 21 rehearsed cases and the quick tests of the series pass. Slower tests have not run. It is still off everywhere.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "4d86e274a2841bfb6179788a24844e4af4117b8710fbbe803d6005f29c10db81"
     }
   ],
   "logs": {
@@ -2936,6 +2958,15 @@
       "lines": 15253,
       "gzip_bytes": null,
       "cutId": "77fe17db65a1b85fe6174cd338be6100bb6c07841cf48bd1adb3b3665a5be8ae",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "4d86e274a2841bfb6179788a24844e4af4117b8710fbbe803d6005f29c10db81": {
+      "url": null,
+      "bytes": 18528731,
+      "lines": 15329,
+      "gzip_bytes": null,
+      "cutId": "b769170cb5719a639f861b61febba0e15c79fafb5da01a01c6666403a5e1b5b1",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     }
