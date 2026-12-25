@@ -107,19 +107,18 @@ llm-dlc/
                                     commits a run made, and the refusal to start a run from inside one;
                                     test_run_common.py tests it
   tools/finding_numbers.py          the ids of verification/findings.md: an entry is written under a provisional id
-                                    (`new SLUG`) and numbered on the line at a landing (`number`), with `check` and
-                                    `resolve`; test_finding_numbers.py tests it
+                                    (`new SLUG`) and numbered by the writer. The tool also supports `number`,
+                                    `check` and `resolve`. See test_finding_numbers.py.
   tools/review_findings.py          what a Proof Workflow review found beyond its own question, and the first lines
                                     that say so, generated from the claims; test_review_findings.py tests it
   tools/review_candidates.py        the one list those findings reach (verification/review-candidates.md, rendered
-                                    by each landing) and what was decided about each (`list`, `render`, `rerender`);
+                                    by the writer) and what was decided about each (`list`, `render`, `rerender`);
                                     test_review_candidates.py tests it
   tools/session_costs.py            what a turn cost, with one meaning for every client: each turn's own cost and its
                                     session's running total, recorded once for the session and once for the run
                                     (`run DIR`, `log LOOP_LOG`); test_session_costs.py tests it
-  ../factory/landing/landing.py     a workspace's commits brought to the default line (moved forward, or merged with the
-                                    generated files regenerated), an idle workspace moved onto the line, and a merge
-                                    tried without being made; test_landing.py tests it on real jj repositories
+  ../factory/landing/landing.py     admit a run through the canonical writer and move idle workspaces onto the line
+                                    (test_landing.py). Use factory change preview REV for an admission preview.
   tools/landing_timing.py           where each landing attempt spent its time, one line an attempt in the run's own
                                     folder (landings.jsonl): the wait for the writer apart, each stage once, what no
                                     stage accounts for; `landing_timing.py [RUN ...]` reads them and names the slowest
@@ -233,7 +232,7 @@ Each run keeps a record in `llm-dlc/loop-summaries/`: the instruction, a line fo
 It runs in a systemd scope capped at 3.5 GB (`single_run.py start --memory SIZE` or `FEATURE_LOOP_MEMORY_MAX` changes that), so a proof that exhausts memory is killed alone and the session sees it fail. The scope is named after the run, `feature-loop-single-NAME.scope`, so different runs can go on at once. A loop won't start if less memory than its cap is available, or while a loop or an agent is at work in its own scope; what an ended loop left there (a build daemon, say) is stopped first.
 
 Concurrent runs share a repository. Each uses [a separate jj workspace](operating-notes.md#a-fresh-jj-workspace).
-The watcher’s `single_run.py start NAME --workspace WS` creates one if it is missing. Claude Code files a session under the directory it ran in, so each workspace's sessions and traces stay apart. The verification runner also runs jobs committed in other workspaces (see `verification/README.md`). A workspace's commits come to the default line by `single_run.py land NAME` ([`tools/landing.py`](../factory/landing/landing.py)): moved forward when the line has not moved, else by a merge whose generated trace files are written again (`sync.py regenerate`, which rewrites them from the session files and lists any conflict left); a merge that conflicts in real work is taken back ([operating-notes.md](operating-notes.md#a-landing-that-conflicts)). `check` reads the commits in the history of `@` only: a commit another workspace's line holds is checked there, by its own `commit`, and here once it is merged. Until 2026-11-27 one script also ran a brief as parallel streams, with an inbox for each, a rolling integration line and a transfer to another machine. That workflow is retired: [`retired.md`](retired.md#multi-agent-brief) says what replaced it and where to read it as it was.
+The watcher’s `single_run.py start NAME --workspace WS` creates one if it is missing. Claude Code files a session under the directory it ran in, so each workspace's sessions and traces stay apart. The verification runner also runs jobs committed in other workspaces (see `verification/README.md`). The watcher uses `single_run.py land NAME` to submit the workspace's committed head to the [canonical writer](specification.md#local-commit-writer). The writer can accept it, prepare a merge or report that the line already includes it. For conflicting work, [resolve the prepared merge](operating-notes.md#a-landing-that-conflicts). The [direct checkout path](retired.md#landing-without-a-writer) has been retired. `check` reads the commits in the history of `@` only: a commit another workspace's line holds is checked there, by its own `commit`, and here once it is merged. Until 2026-11-27 one script also ran a brief as parallel streams, with an inbox for each, a rolling integration line and a transfer to another machine. That workflow is retired: [`retired.md`](retired.md#multi-agent-brief) says what replaced it and where to read it as it was.
 
 While it runs, the watcher changes how many cycles are left with `single_run.py cycles NAME LINE`, and ends it with `stop NAME`. The lines it takes:
 
@@ -515,9 +514,8 @@ cycle, the watcher's verdict, the conductor's questions, the verification queue,
   (`allow approve`, `allow add`, `allow rekey`, `review accept`) leave a record of each decision on the machine, and `check`
   reports as an error a decision in either file that is neither in a published commit nor in that record
   ([specification](specification.md)). Such a decision waives nothing meanwhile (its finding stays raised),
-  `single_run.py land` asks the same of a workspace's line before it merges it (`sync.py
-  decisions --at REV`) and leaves it where it is, and a push refuses while `check` has the error: a patch to
-  either file is found at the next commit, takes no effect, and reaches neither the default line nor the remote.
+  the [writer](../factory/landing/writer_checks.py) checks the candidate's decision provenance before admission,
+  and a push refuses while `check` has the error.
   [`.codex/rules/`](../.codex/rules/llm-dlc.rules) says the same for a person's own Codex in a trusted checkout.
 - **The same instructions.** Codex reads this repository's `CLAUDE.md` in place (`project_doc_fallback_filenames`,
   passed on the command line because a fresh sibling workspace is not a project Codex trusts, and in

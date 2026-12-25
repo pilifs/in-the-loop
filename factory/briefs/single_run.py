@@ -61,9 +61,9 @@ is feature-loop.sh's `single-agent`, with this run's directory as its conductor.
                                         block until no verification job is queued, running or back and not collected,
                                         keeping the queue meanwhile: for a run stopped only to wait on its jobs,
                                         which `start` then continues. Returns early with a result that did not pass.
-    single_run.py land NAME             bring a workspace's commits to this checkout's line (landing.py's `land`);
-                                        `timing` in what it prints says where the attempt's time went, and a
-                                        refused attempt's is kept too (landing_timing.py NAME reads them)
+    single_run.py land NAME             ask the canonical writer to admit a stopped workspace's commits
+                                        and report the receipt, checkout state and timing. If unavailable,
+                                        check the integration checkout with sync.py writer status.
     single_run.py unhang NAME [--min-age MINUTES] [--dry-run]
                                         end the run's hung waits: a wait loop (until/while ... pgrep -f PATTERN ...) in
                                         the run's processes, at least MINUTES old (10), whose PATTERN no process matches

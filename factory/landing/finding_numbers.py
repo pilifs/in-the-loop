@@ -10,10 +10,9 @@ So nobody types a number any more:
 - **An entry is written under a provisional id**, `VF-NEW-SLUG` (SLUG: lower-case letters, digits and dashes, and
   particular to the work, a run's or brief's name with the subject, say), in its heading and wherever else it is
   cited: a results page, a note, a comment in code, a commit message.
-- **The line numbers it**, once, where one writer at a time works (the landing's writer lock): `number` gives every
-  provisional entry of the page the next free numbers, in the page's order (newest first, so the entry nearest the
-  top gets the highest), rewrites its id in the tracked files that cite it, and records which number each id got in
-  `verification/finding-ids.json`. A landing does it by itself (`landing.py` calls `at_landing`), and commits it.
+- **The line numbers it.** The writer's finding-numbers projection uses the committed page and citations.
+  It assigns numbers in page order, rewrites tracked citations and records the mapping in
+  `verification/finding-ids.json`. The standalone `number` command can also do this in the default workspace.
 - **What cannot be rewritten still resolves.** A commit message, a published session log and an immutable record
   keep the provisional id; `resolve ID` and the map say which number it became. A reference written after the
   numbering (a workspace that kept citing the provisional id) is rewritten by the next `number`.
@@ -22,7 +21,7 @@ Commands (python3 llm-dlc/tools/finding_numbers.py COMMAND):
 
   new SLUG            print the provisional id for SLUG, after checking that nothing here uses it yet
   number [--dry-run]  on the line (the default workspace): number the provisional entries that are committed
-                      there, rewrite their citations and commit that, as a landing does; a file with another
+                      there, rewrite their citations and commit the result. A file with another
                       session's uncommitted change is left as it is. Prints what it did, as data. --dry-run
                       changes nothing and runs anywhere
   check [--json]      exit 1 on a number that two entries have or a provisional id that two entries have; says
@@ -247,13 +246,9 @@ def put_back(root: Path, originals: dict) -> None:
 
 
 def at_landing(root: Path) -> dict | None:
-    """What a landing does once its commit is made, inside the line's writer lock: number what came in, and commit
-    the page, the map and the files rewritten, as a commit of its own (as the script inventory's is). None where
-    the checkout has no findings page, or is a workspace that is not the line's; {"numbered": {}} when nothing
-    waited. It reads and rewrites only files with no uncommitted change, so the commit holds the numbering and
-    nothing of another session's (number, OTHERS). A commit that was not made is said as "source landed, the finding
-    numbers are still due", every file is put back as it was, and landing again numbers again; a commit that was
-    made, with a check after it that reported, leaves the numbers on the line and says what the check said."""
+    """Standalone numbering in the default workspace. Leave files with pending edits alone.
+    Return None without a page or outside the line. A failed commit restores the originals.
+    If the commit succeeded and its subsequent check reported an error, keep the new numbers."""
     if not (root / PAGE).is_file():
         return None
     others = uncommitted(root)
@@ -327,7 +322,7 @@ def main(argv: list[str] | None = None, root: Path = REPO) -> int:
                 print(json.dumps(number(root, dry_run=True), indent=1))
                 return 0
             with writer(root):
-                print(json.dumps(at_landing(root), indent=1))  # as a landing does it: numbered, and committed
+                print(json.dumps(at_landing(root), indent=1))
             return 0
         if a.command == "resolve":
             numbered = read_map(root)

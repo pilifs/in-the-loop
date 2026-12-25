@@ -34,8 +34,8 @@ that day, a session that was compacted, or a client's own memory may still hold 
   list` prints every name.
 - **Moved:** what `watch.py preflight NNN` said is `python3 examples/tools/preflight.py NNN`, and its
   `startup-facts` and `public-observation` are `python3 examples/tools/observe.py` (the proof-loop entry of
-  `retired.md`). Landing, trial merges and the keeping of the queue are in `landing.py`, `queue_keeping.py` and
-  `run_common.py`, behind the same `single_run.py` commands.
+  `retired.md`). `single_run.py land NAME` asks the canonical writer to land a run.
+  For a preview use `python3 factory change preview REV`.
 - **The queue is the watcher's.** No verification loop keeps it, and a watcher no longer defers to another kind
   of run: `single_run.py wait` collects and commits results and starts the runner whenever its run keeps the
   queue (`--no-verification` leaves it alone).
@@ -881,7 +881,8 @@ What the watcher may decide is the same as for ad hoc work. Leave the run's own 
    without a brief. The run's own head lands unchanged, together with this merge and under the run's receipt.
    If the line has moved on and conflicts again, the error names a second folder, which starts from the first merge.
 
-A checkout without an installed writer uses the legacy landing in `landing.py`, which takes back a conflicted merge and reports the files.
+If the canonical writer is missing, `single_run.py land NAME` refuses. Check the integration checkout with
+`python3 llm-dlc/tools/sync.py writer status`. The [direct checkout path](retired.md#landing-without-a-writer) is retired.
 
 **After any merge or rebase you make by hand, run `merge_resolution.py resolve` before touching a conflict**, in
 whatever workspace it is (`--workspace PATH`). Editing a generated file, a session's manifest, `costs.json` or a
@@ -925,11 +926,9 @@ private archive.
 Judge each result in the session that ran its proof. [One page](finding-confirmation.md) says how. This section is about
 the list the results reach.
 
-Nobody carries a review's finding to the register by hand. Publication writes what a review found into its record, a
-landing renders [`verification/review-candidates.md`](../verification/review-candidates.md) from every published
-review and commits it alone when it changed ("Bring the review candidates up to the landed reviews"; the landing's
-result says `reviewCandidates`, with the ids new to the page), and the page lists every candidate until someone has
-decided what it is.
+Publication writes the findings into the review record. The writer's `candidate-page` projection reads
+the admitted reviews and judgments and renders [the candidate page](../verification/review-candidates.md).
+The page lists a candidate until someone decides what it is.
 
 - **Don't edit the page.** It is generated. What you decide about a result goes into the case's `judgments.json`.
 - **A result is not a confirmed defect.** The session that ran the proof [judges it](finding-confirmation.md) in the
@@ -944,12 +943,9 @@ decided what it is.
   checkout, renders the held pages for a reader. When the hold's record cannot be read (a conflict in the file, a
   queue log that is gone, a held batch the log names no comparison of), the command refuses and rewrites nothing:
   mend the record, don't work around it.
-- **The page never stops a landing.** The landing keeps the line's page and renders it again from the merged records.
-  An uncommitted copy of it doesn't count as anybody's work.
-- **The page is rendered from the files on disk.** A landing in a checkout where another session has an uncommitted
-  review or decision renders that into the page it commits; the page is right again once that session commits.
-- When the page could not be rendered or committed, the landing stands and its result says so under
-  `reviewCandidates.problem`: `review_candidates.py render` says what is wrong, and the next landing renders again.
+- **The page follows admission.** The writer uses a committed revision. Another session's uncommitted
+  review or decision stays out of that render. Check `python3 factory change show REV` for outstanding work
+  if the page is behind. A failed render leaves the admission in place.
 
 **Why:** between 2026-11-26 and 2026-12-04 the register gained no entry while 49 published reviews held 71 claims
 registered as remaining defects, 29 of them differing between the two revisions (VF-113). Jackson Core #1818's page
@@ -958,22 +954,13 @@ a fix that held.
 
 ## A landing renders the script inventory itself
 
-After a landing nobody runs `python3 jobs/script_inventory.py --write` by hand any more. After every landing, also
-one that finds nothing to land, `landing.py` compares the scripts Git tracks under `verification/` with the scripts
-`verification/scripts.json` lists. When the landed line has a script the inventory lacks, or lacks one it lists, it
-renders the inventory and commits `verification/scripts.md` and `scripts.json` alone ("Bring the script inventory
-up to the landed scripts"). When the two sets are equal it renders nothing. The landing's result says what it did
-(`scriptInventory`: the scripts added and removed). When the render fails, the landing stands and the land step
-says "the script inventory is still due": fix what it names and land again. A session that adds a script under
-`verification/` outside a run still renders the inventory in its own commit. The rows of scripts already listed
-(who calls one, which job last ran it) are not brought up to date by a landing: they wait for the next render.
+The writer schedules the `script-inventory` projection after admission. It reads tracked scripts and their
+callers from a committed revision. It waits for any test-cost projection on that revision. If rendering
+fails, the admission stands. Check `python3 factory change show REV` for follow-up work and leave retries
+to the integration service. For scripts added outside a run, follow the [jobs guide](../jobs/README.md).
 
-**Why:** a run's own scripts reached the line with no row, and `jobs/test_script_inventory.py` failed there until
-someone rendered it: five times by hand on 2026-12-01 (VF-097 item 8). It is a commit after the landing because the
-inventory reads the tracked files from Git's index, which holds the landed tree only once the landing is committed.
-The comparison takes about 0.1 s on this repository. The render reads every tracked file and every job, about 65 s
-(both measured 2026-12-03), while the landing holds the line's locks, so it runs only when a script was added or
-removed, which is what the test fails on.
+The inventory keeps a newly landed script from going without a row in `verification/scripts.json`.
+That used to fail `jobs/test_script_inventory.py` until someone rendered it by hand (VF-097 item 8).
 
 ## The daily backup of itl's journals
 
@@ -1139,12 +1126,9 @@ subject), and cite it by that id wherever you cite it: the results page, a comme
 `python3 llm-dlc/tools/finding_numbers.py new SLUG` prints the id and says when the slug is taken. An entry that
 exists already keeps its number, and you cite it by that.
 
-The line gives the numbers. Every landing does, by itself (`landing.py` calls `finding_numbers.at_landing`): each
-provisional entry that is committed there gets the next free number in the page's order, its id is rewritten in
-the tracked files that cite it, `verification/finding-ids.json` records which number each id got, and the three
-are committed as "Number the findings the landing brought". It reads and rewrites only files with no uncommitted
-change: while the page itself has one (another session's note in progress) nothing is numbered until a later
-landing, and a citing file with one keeps the provisional id, which the next numbering rewrites. A case's and a
+The writer's `finding-numbers` projection assigns each new provisional entry the next free number in page
+order. It reads the committed tree, updates citations and records the mapping in `verification/finding-ids.json`.
+A case's and a
 setup's records, a queued brief and replay data (`replays/*/*.json`) keep their original ids. The map resolves
 what they cite. Numbering still updates citations in replay code. An id two entries share
 is left with both and said (`clashes`), and holds up no other. The watcher, who writes on the line, writes provisional ids as well, and runs

@@ -448,3 +448,15 @@ merged-PR campaign and the generation phase as well, before several briefs can r
 - **Names:** `review_candidates.classify`
 - **Files:** none of its own
 - **Removed in:** change `mtnlqptomozv` (2026-12-24)
+
+### landing-without-a-writer
+
+- **Status:** retired
+- **What it was:** a run could merge directly in the default working copy when no commit writer was installed.
+  A conflict could require taking that merge back beside other sessions' uncommitted work.
+- **Replaced by:** `single_run.py land NAME` uses the [canonical writer](specification.md#local-commit-writer).
+  It prepares merges in isolation and returns the admission receipt. Without that writer the command refuses.
+  The [workspace and conflict instructions](operating-notes.md#a-landing-that-conflicts) still apply.
+- **Names:** `landing._land`, `landing.integrate`
+- **Files:** none of its own
+- **Removed in:** change `wwpzplmrzsus` (2026-12-25)

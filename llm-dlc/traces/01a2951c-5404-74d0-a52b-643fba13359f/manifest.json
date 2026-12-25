@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-20T20:20:02.422Z",
-  "ended": "2026-12-25T19:35:56.544Z",
-  "duration_seconds": 429354,
+  "ended": "2026-12-25T19:39:44.151Z",
+  "duration_seconds": 429582,
   "stats": {
     "turns": 96,
-    "api_calls": 6366,
-    "tool_calls": 11744,
+    "api_calls": 6392,
+    "tool_calls": 11793,
     "tool_errors": 134,
     "compactions": 21,
     "peak_context_tokens": 550518,
     "usage": {
-      "input_tokens": 12445463,
-      "output_tokens": 2409189,
-      "cache_read_input_tokens": 1798146414,
+      "input_tokens": 12466030,
+      "output_tokens": 2416538,
+      "cache_read_input_tokens": 1809641939,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 5868,
-    "Bash": 5558,
-    "apply_patch": 88,
+    "exec": 5894,
+    "Bash": 5580,
+    "apply_patch": 89,
     "followup_task": 65,
     "sleep": 46,
     "send_message": 42,
@@ -97,6 +97,7 @@
     "~/code/in-the-loop-zip-disk-review/jobs/storage.md",
     "~/code/in-the-loop-zip-disk-review/jobs/test_job_copies_until_itl.py",
     "~/code/in-the-loop-zip-held-review/.claude/skills/review-findings/SKILL.md",
+    "~/code/in-the-loop-zip-held-review/docs/architecture.md",
     "~/code/in-the-loop-zip-held-review/factory/README.md",
     "~/code/in-the-loop-zip-held-review/factory/actions.md",
     "~/code/in-the-loop-zip-held-review/factory/borders.py",
@@ -108,14 +109,17 @@
     "~/code/in-the-loop-zip-held-review/jobs/README.md",
     "~/code/in-the-loop-zip-held-review/jobs/held_back.py",
     "~/code/in-the-loop-zip-held-review/jobs/pipeline.py",
+    "~/code/in-the-loop-zip-held-review/llm-dlc/README.md",
     "~/code/in-the-loop-zip-held-review/llm-dlc/finding-confirmation.md",
     "~/code/in-the-loop-zip-held-review/llm-dlc/loops/itl-redaction-implementation-brief-results.md",
+    "~/code/in-the-loop-zip-held-review/llm-dlc/operating-notes.md",
     "~/code/in-the-loop-zip-held-review/llm-dlc/specification.md",
     "~/code/in-the-loop-zip-held-review/llm-dlc/tools/git_objects.py",
     "~/code/in-the-loop-zip-held-review/llm-dlc/tools/held_policy.py",
     "~/code/in-the-loop-zip-held-review/llm-dlc/tools/held_results.py",
     "~/code/in-the-loop-zip-held-review/llm-dlc/tools/hold_impact.py",
     "~/code/in-the-loop-zip-held-review/llm-dlc/tools/review_attention.py",
+    "~/code/in-the-loop-zip-held-review/llm-dlc/tools/review_candidates.py",
     "~/code/in-the-loop-zip-held-review/llm-dlc/tools/review_index.py",
     "~/code/in-the-loop-zip-held-review/llm-dlc/tools/test_held_back.py",
     "~/code/in-the-loop-zip-held-review/llm-dlc/tools/test_held_results.py",
@@ -421,24 +425,24 @@
     {
       "index": 21,
       "started": "2026-12-25T17:07:11.178Z",
-      "ended": "2026-12-25T19:35:56.544Z",
+      "ended": "2026-12-25T19:39:44.151Z",
       "turns": 3,
-      "api_calls": 381,
+      "api_calls": 407,
       "usage": {
-        "input_tokens": 623168,
-        "output_tokens": 133909,
-        "cache_read_input_tokens": 94679343,
+        "input_tokens": 643735,
+        "output_tokens": 141258,
+        "cache_read_input_tokens": 106174868,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 431075
+      "peak_context_tokens": 451416
     }
   ],
   "log": {
-    "sha256": "e75c2cff5e108bd11d7c8b3b97e28e106d2d0fc0e59617f36bb069a9436d27fa",
-    "bytes": 83316456,
-    "lines": 50558,
+    "sha256": "4880daec2baa68afb3c2221ec8af67992ed81b43c3f60f94de12ffd59c39bd9a",
+    "bytes": 83539141,
+    "lines": 50761,
     "gzip_bytes": null,
-    "cutId": "59e87957de7ee5debaad2537053ea5e9987f5e4df365e69c560ed59f88bb6857",
+    "cutId": "00a5fb35d99c491472ba4900bbef97de1bc9b016f2cd78cd31063e75771227d4",
     "generation": 1,
     "stream": "01a2951c-5404-74d0-a52b-643fba13359f"
   },
@@ -2075,6 +2079,14 @@
       "summary": "Require the canonical writer for run landings",
       "body": "Retire the direct checkout merge and refuse a missing writer before starting an attempt. Preserve writer receipts, workspace preparation, queue timing and the shared ancestry replay. Keep the controller tests independent of an installed writer and exercise numbering on the admitted tree.\n\nThe current caller and test audit identified 33 fallback-only slow tests. Three mixed checks now run directly with stand-ins. A bounded disposable merge kept both parents and the watcher decision. Quick checks passed 1,780 tests in 190 targets, 197 replays and tier lint. Slow tests were left to the operator.",
       "log_sha256": "e75c2cff5e108bd11d7c8b3b97e28e106d2d0fc0e59617f36bb069a9436d27fa"
+    },
+    {
+      "change_id": "unuskyvmkkzwklpxkupxuqnprnvmysvm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Register the retired landing path and update the run guides",
+      "body": "Name the removing change in the retirement register. Explain how a writer receipt relates to the local checkout, prepared conflicts, candidate pages, script inventory and finding numbers. Keep the historical timing format readable.\n\nThe register check found no retired names in live callers or missing history links. All 192 guides passed link and prompt checks. The quick run passed 1,779 tests in 189 targets and matched 197 replays.",
+      "log_sha256": "4880daec2baa68afb3c2221ec8af67992ed81b43c3f60f94de12ffd59c39bd9a"
     }
   ],
   "logs": {
@@ -3740,6 +3752,15 @@
       "lines": 50558,
       "gzip_bytes": null,
       "cutId": "59e87957de7ee5debaad2537053ea5e9987f5e4df365e69c560ed59f88bb6857",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "4880daec2baa68afb3c2221ec8af67992ed81b43c3f60f94de12ffd59c39bd9a": {
+      "url": null,
+      "bytes": 83539141,
+      "lines": 50761,
+      "gzip_bytes": null,
+      "cutId": "00a5fb35d99c491472ba4900bbef97de1bc9b016f2cd78cd31063e75771227d4",
       "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
       "generation": 1
     }

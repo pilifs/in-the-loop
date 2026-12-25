@@ -75,9 +75,8 @@ def conflicted(where: Path, revision=None, *, jj=run_common.jj) -> list[str]:
 # copy (a sync.py run of any session there writes them), they are nobody's work: the next sync.py run writes them again.
 TRACE_FILES = ("llm-dlc/traces/", "llm-dlc/index.json")
 TABLE_README = "llm-dlc/README.md"
-# The list of what the reviews found (review_candidates.py), which every landing renders again from the published
-# reviews and the decisions on file. Nobody's work either: an uncommitted copy is dropped, and a merge whose two
-# lines both rendered it keeps the line's until the landing has rendered it from the merged records.
+# Candidate pages are generated from published reviews and their decisions. The writer's
+# candidate-page projection reads the admitted tree, and a hand merge can render the page here.
 CANDIDATES_PAGE = "verification/review-candidates.md"
 COSTS = "lib/tests/costs.json"
 FINDINGS = "verification/findings.md"
