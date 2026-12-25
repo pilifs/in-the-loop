@@ -1,0 +1,177 @@
+--- /dev/null
++++ b/verification/setups/spring-04-batch/released-J10.json
+@@ -0,0 +1,174 @@
++{
++  "schema": "itl-released-input/v1",
++  "batch": "spring-04-batch",
++  "case": "J10",
++  "revision": {
++    "as": "fix",
++    "commit": "e5855c7e6bfb70ed7aea359c8a297dd87a4e9b23"
++  },
++  "inputs": "537aec857c535db13ac949502fef8d4b5f3133e8f8c4914984efb255f374444d",
++  "state": "no-match",
++  "matchedAt": "2026-12-25T02:12:24+00:00",
++  "job": "20261225-020924-match-released-inputs-for-j10-of-the-set",
++  "chosen": {
++    "by": "the revision's own diff against parent (5ee6699ce3197878daa2ae0de18fd3b1d5958d4b)"
++  },
++  "files": [
++    {
++      "path": "spring-batch-infrastructure/src/main/java/org/springframework/batch/item/file/builder/FlatFileItemReaderBuilder.java",
++      "blob": "a9feb798bd0cece7dc45e9227ab1298a97ec2d7e"
++    }
++  ],
++  "candidates": [
++    {
++      "coordinates": "org.springframework.batch:spring-batch-infrastructure:4.3.0-M1",
++      "files": [
++        {
++          "path": "spring-batch-infrastructure/src/main/java/org/springframework/batch/item/file/builder/FlatFileItemReaderBuilder.java",
++          "blob": "a9feb798bd0cece7dc45e9227ab1298a97ec2d7e",
++          "matches": false,
++          "entry": "org/springframework/batch/item/file/builder/FlatFileItemReaderBuilder.java",
++          "entryBlob": "d3222779bb94271c5c3ca531e7c17f192323a6c2",
++          "artifact": "https://repo.spring.io/milestone/org/springframework/batch/spring-batch-infrastructure/4.3.0-M1/spring-batch-infrastructure-4.3.0-M1-sources.jar"
++        }
++      ],
++      "matched": 0,
++      "of": 1,
++      "sources": [
++        {
++          "path": "https://repo.spring.io/milestone/org/springframework/batch/spring-batch-infrastructure/4.3.0-M1/spring-batch-infrastructure-4.3.0-M1-sources.jar",
++          "sha256": "8452e120d62510f0ad8d35b790865d578d5ac076229023e3a10fbbb2412e4c0f",
++          "bytes": 499435,
++          "verifiedBy": "the repository's sha1"
++        }
++      ],
++      "jars": [
++        {
++          "path": "https://repo.spring.io/milestone/org/springframework/batch/spring-batch-infrastructure/4.3.0-M1/spring-batch-infrastructure-4.3.0-M1.jar",
++          "sha256": "342a2df88a44d0723b84181fea48bc070f41818f3120cf2152e93b4210e9333a",
++          "bytes": 504221,
++          "verifiedBy": "the repository's sha1",
++          "signature": {
++            "state": "missing"
++          }
++        }
++      ],
++      "state": "no-match"
++    },
++    {
++      "coordinates": "org.springframework.batch:spring-batch-infrastructure:4.2.1.RELEASE",
++      "files": [
++        {
++          "path": "spring-batch-infrastructure/src/main/java/org/springframework/batch/item/file/builder/FlatFileItemReaderBuilder.java",
++          "blob": "a9feb798bd0cece7dc45e9227ab1298a97ec2d7e",
++          "matches": false,
++          "entry": "org/springframework/batch/item/file/builder/FlatFileItemReaderBuilder.java",
++          "entryBlob": "dd742d162d2c4169fb7195994319c98e0a5e20f5",
++          "artifact": "https://repo.maven.apache.org/maven2/org/springframework/batch/spring-batch-infrastructure/4.2.1.RELEASE/spring-batch-infrastructure-4.2.1.RELEASE-sources.jar"
++        }
++      ],
++      "matched": 0,
++      "of": 1,
++      "sources": [
++        {
++          "path": "https://repo.maven.apache.org/maven2/org/springframework/batch/spring-batch-infrastructure/4.2.1.RELEASE/spring-batch-infrastructure-4.2.1.RELEASE-sources.jar",
++          "sha256": "9aebc52d68e995b8df9e70af9d948c3d11432ec713814c288004f888eda6f88b",
++          "bytes": 494742,
++          "verifiedBy": "the repository's sha1"
++        }
++      ],
++      "jars": [
++        {
++          "path": "https://repo.maven.apache.org/maven2/org/springframework/batch/spring-batch-infrastructure/4.2.1.RELEASE/spring-batch-infrastructure-4.2.1.RELEASE.jar",
++          "sha256": "a7cbda896c6a6778fbfea8ade874c97e8a4bd2b13ce4bc8664ab1af4a1fb9652",
++          "bytes": 499664,
++          "verifiedBy": "the repository's sha1",
++          "signature": {
++            "state": "not-checked",
++            "kind": "openpgp",
++            "key": "9A2C7A98E457C53D",
++            "why": "its key is not among the batch's keys, and no key is looked up outside"
++          }
++        }
++      ],
++      "state": "no-match"
++    },
++    {
++      "coordinates": "org.springframework.batch:spring-batch-infrastructure:4.2.2.RELEASE",
++      "files": [
++        {
++          "path": "spring-batch-infrastructure/src/main/java/org/springframework/batch/item/file/builder/FlatFileItemReaderBuilder.java",
++          "blob": "a9feb798bd0cece7dc45e9227ab1298a97ec2d7e",
++          "matches": false,
++          "entry": "org/springframework/batch/item/file/builder/FlatFileItemReaderBuilder.java",
++          "entryBlob": "d3222779bb94271c5c3ca531e7c17f192323a6c2",
++          "artifact": "https://repo.maven.apache.org/maven2/org/springframework/batch/spring-batch-infrastructure/4.2.2.RELEASE/spring-batch-infrastructure-4.2.2.RELEASE-sources.jar"
++        }
++      ],
++      "matched": 0,
++      "of": 1,
++      "sources": [
++        {
++          "path": "https://repo.maven.apache.org/maven2/org/springframework/batch/spring-batch-infrastructure/4.2.2.RELEASE/spring-batch-infrastructure-4.2.2.RELEASE-sources.jar",
++          "sha256": "82a1a72bf4517325a73698795ec52a39017d3608d4d0f8df4d81b790fdc9ca59",
++          "bytes": 494855,
++          "verifiedBy": "the repository's sha1"
++        }
++      ],
++      "jars": [
++        {
++          "path": "https://repo.maven.apache.org/maven2/org/springframework/batch/spring-batch-infrastructure/4.2.2.RELEASE/spring-batch-infrastructure-4.2.2.RELEASE.jar",
++          "sha256": "2915ebb4102a51e7901cf8a211a5075d47d0ce0c1d4cbe948e8bbab30ba69ce2",
++          "bytes": 499810,
++          "verifiedBy": "the repository's sha1",
++          "signature": {
++            "state": "not-checked",
++            "kind": "openpgp",
++            "key": "9A2C7A98E457C53D",
++            "why": "its key is not among the batch's keys, and no key is looked up outside"
++          }
++        }
++      ],
++      "state": "no-match"
++    },
++    {
++      "coordinates": "org.springframework.batch:spring-batch-infrastructure:4.3.0",
++      "files": [
++        {
++          "path": "spring-batch-infrastructure/src/main/java/org/springframework/batch/item/file/builder/FlatFileItemReaderBuilder.java",
++          "blob": "a9feb798bd0cece7dc45e9227ab1298a97ec2d7e",
++          "matches": false,
++          "entry": "org/springframework/batch/item/file/builder/FlatFileItemReaderBuilder.java",
++          "entryBlob": "d3222779bb94271c5c3ca531e7c17f192323a6c2",
++          "artifact": "https://repo.maven.apache.org/maven2/org/springframework/batch/spring-batch-infrastructure/4.3.0/spring-batch-infrastructure-4.3.0-sources.jar"
++        }
++      ],
++      "matched": 0,
++      "of": 1,
++      "sources": [
++        {
++          "path": "https://repo.maven.apache.org/maven2/org/springframework/batch/spring-batch-infrastructure/4.3.0/spring-batch-infrastructure-4.3.0-sources.jar",
++          "sha256": "db5520782414af542de384f40deb9a95573dbe33252c4aa1cd200f2362318018",
++          "bytes": 506535,
++          "verifiedBy": "the repository's sha1"
++        }
++      ],
++      "jars": [
++        {
++          "path": "https://repo.maven.apache.org/maven2/org/springframework/batch/spring-batch-infrastructure/4.3.0/spring-batch-infrastructure-4.3.0.jar",
++          "sha256": "23fe0343b79662c01dfcd54f61dba12917be4b3ecb33abd7c024120e8f93de9f",
++          "bytes": 511367,
++          "verifiedBy": "the repository's sha1",
++          "signature": {
++            "state": "not-checked",
++            "kind": "openpgp",
++            "key": "9A2C7A98E457C53D",
++            "why": "its key is not among the batch's keys, and no key is looked up outside"
++          }
++        }
++      ],
++      "state": "no-match"
++    }
++  ],
++  "entries": []
++}
