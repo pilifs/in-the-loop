@@ -885,6 +885,14 @@
       "log_sha256": "43e4c6814acf074e92ec8798a1d6d161ad56e486cc3256fb736b3088b6bd3cf7"
     },
     {
+      "change_id": "yzlkvqvtqylowywsxynnkupvvzwpwtnu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bring lost line commits back under a ref of their own",
+      "body": "The guide told a person to fetch the backup's line into the writer's own ref. A full restore of the writer refuses to start where that ref exists, and the job queue takes it as the authority on admitted results. la-r found it. The commits now come back under refs/recovery/job-copies. Restore reads by commit, so it needs no particular ref.\n\nChecked with the link check and the quick tests. la-r tried the separate ref in an empty repository.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "7fca7ceb979cbe167dbb77028d1c70fa383c53bc3dcd3c6366381c5ccf8e50b5"
+    },
+    {
       "change_id": "royqlwtxnkswmkyzmxznyllxwsnzypqr",
       "commit_id": null,
       "immutable": false,
@@ -1269,6 +1277,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "d4097d78221ade5664a472cb62a14473a1fb6a2ba62e19a4d22eeb866d846efb",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "7fca7ceb979cbe167dbb77028d1c70fa383c53bc3dcd3c6366381c5ccf8e50b5": {
+      "bytes": 13109611,
+      "lines": 12218,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "69a35eb87bd771988e29237ef683c16acbd89689347c4ff0e15c26ded2ac510b",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     },
