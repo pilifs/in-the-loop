@@ -17,7 +17,7 @@ To inspect the evidence in a checkout with collected job outputs, run `python3 v
 | [The same laws, any length](#a-text-of-any-length) | 129 | not asked | 110 | No bound on the text or on the caller's array |
 | [Buffers of any size](#buffers-of-any-size) | 101 | not asked | 48 | A source that gives as little as it likes per call. Six classes are new |
 
-The recorded comparisons below found no disagreement with a JVM. They describe the named builds. A later change to the checker needs its own measurements.
+**How to read the results.** The tables report the named builds. No JVM point contradicted a proof in the records checked at review. The [reviewed checker](#review-of-the-checker) changes which loop summaries it accepts. Treat the earlier proofs as historical until repeated. The JVM counterexamples can be checked independently.
 
 - **A bounded reader and its source stay in step through the scripted histories** ([Commons IO #860](#i1--how-far-did-the-underlying-reader-move)). I1.11 uses a stand-in source with a fixed positive cap on each skip. For every nonnegative `int` window and source length, the latest recorded checker proved the landing in 17 s and refuted the parent in 0.067 s.
 - **A CPIO checksum covers the bytes that were delivered** ([Commons Compress #725](#i4--checksum-the-bytes-actually-delivered)), for every payload of one to four bytes at offsets 0–3 with two alternating request sizes of 1–4 bytes. The parent is refuted.
@@ -163,7 +163,7 @@ I had tried most of these questions on a build of the checker before I registere
 **What stops the 19 open ones:**
 
 - **Two sources one after the other,** for ten. The position is then a sum over both, which is not followed yet. Guava's `ByteSource.concat` and `CharSource.concat` are of this kind, and Avro's `ByteBufferInputStream`.
-- **The caller's array filled unit after unit,** for four. The recorded checker loses what a loop lays down that way. The newest proves three of them in tries.
+- **The caller's array filled unit after unit,** for four. The recorded checker loses what a loop lays down that way. A development build for `4afa8eb0a445` proved three in trials.
 - **An array of nearly 2^31 elements,** for Commons Lang's `StrBuilder.asReader()`. The law is false there, as said above, and no JVM was asked.
 - **A message read as text,** which `String.format` made, for four questions about HttpCore.
 
@@ -233,7 +233,7 @@ These four are not among the [defects to report](#defects-found-in-other-project
 - **One question was wrong.** B1.lines-history-far is refuted. It marks with a limit of `Integer.MAX_VALUE`, and `BufferedReader` then makes a buffer that large. A JVM breaks it at 11,523 of 13,548 points.
 - **fastutil has no answer.** The constructor of `FastBufferedInputStream` calls `Class.getMethod`, which the checker does not follow. All six of its questions stopped there.
 
-Most of the 53 open ones ended with an invariant that was too weak, or ran out of time. [The checker of this commit](#what-changed-in-the-checker-and-which-changes-it-served) proves 19 of them in tries. The tables show the recorded answers of the one before it.
+Most of the 53 open ones ended with an invariant that was too weak, or ran out of time. A [development build for `4afa8eb0a445`](#what-changed-in-the-checker-and-which-changes-it-served) proved 19 in trials. The tables give the earlier batch measurements.
 
 <!-- results:buffers -->
 
@@ -339,11 +339,11 @@ None of these steps names a library, and none adds an assumption that a proof do
 | **The JDK's own code from its image:** readers and streams of `java.io`, atomics and locks for one thread, both ends of a deque, sorted collections, the UTF-8 encoder, copies of a range | All cases. I3 for its locks, T6 for the encoder, the laws for most streams | A class with native code or an initializer that depends on the machine. More than one thread is not looked at. |
 | **What a stream keeps beside its text.** A limit in a box, a listener, a buffer called as a `CharSequence`, a message from `String.format` that nobody reads | Made for the unseen classes after their first answers | A message whose text is read. |
 | **A solver that starts afresh, and candidates asked one by one.** `c92818f3ab92` | I1.11 from 50 to 21 s, I2.4 from no answer to a proof, I4.6 | |
-| **Numbers answered as numbers.** With arrays of any length, what a question says of sums, differences and orders is worked out first by exact arithmetic on machine integers. The solver over bits has the rest. This commit | In tries every question about any length. The refutation of B4.handed-skips-far takes 4.5 s, and took 187 | Products of two numbers. A run recorded for a certificate |
-| **A slice laid down piece by piece.** Of an array that a loop fills with a text's next units the checker keeps the piece that was laid down so far, also where the units are made wider on the way. This commit | In tries, reads into a slice for the JDK's `BufferedReader`, `BufferedInputStream` and both pushback streams, for two buffered classes of Commons IO and for Woodstox's reader. In the set before, U1.sequence, U2.letters and U6.window | A piece that grows downwards, as when units are put back one by one. A ring buffer. An `int[]` with a mark at its end |
-| **What three numbers come to,** such as what is left to skip, the source's position and what the buffer has left. And what the code asks of two numbers, stated as the one or the other. This commit | In tries, the skips of the JDK's `BufferedReader` and `BufferedInputStream`, the exact skips of protobuf and Avro, and Avro's exact reads | Questions with a bound on their arrays. There a history of a stream took eight times as long with it |
+| **Numbers answered as numbers.** With arrays of any length, what a question says of sums, differences and orders is worked out first by exact arithmetic on machine integers. The solver over bits has the rest. `4afa8eb0a445` | In tries every question about any length. The refutation of B4.handed-skips-far takes 4.5 s, and took 187 | Products of two numbers. A run recorded for a certificate |
+| **A slice laid down piece by piece.** Of an array that a loop fills with a text's next units the checker keeps the piece that was laid down so far, also where the units are made wider on the way. `4afa8eb0a445` | In tries, reads into a slice for the JDK's `BufferedReader`, `BufferedInputStream` and both pushback streams, for two buffered classes of Commons IO and for Woodstox's reader. In the set before, U1.sequence, U2.letters and U6.window | A piece that grows downwards, as when units are put back one by one. A ring buffer. An `int[]` with a mark at its end |
+| **What three numbers come to,** such as what is left to skip, the source's position and what the buffer has left. And what the code asks of two numbers, stated as the one or the other. `4afa8eb0a445` | In tries, the skips of the JDK's `BufferedReader` and `BufferedInputStream`, the exact skips of protobuf and Avro, and Avro's exact reads | Questions with a bound on their arrays. There a history of a stream took eight times as long with it |
 
-**The last three rows rest on tries, not on recorded answers.** I asked a development build of this commit one question at a time. It proves 19 of the 53 buffer questions that are open, and 3 of the 19 for a text of any length, each within 100 s. All 457 questions that an earlier checker had decided keep their answers. The 82 quickest of those about any length take 41 s together, and took 120. Of nine others that I timed, eight got shorter, such as B4.handed-history-far with 42 s instead of 257. U2.wrapped-history-far got longer, 73 s instead of 57.
+**The last three rows describe development trials.** The author tried the questions one at a time before `4afa8eb0a445`. That build proved 19 of the 53 buffer questions that are open, and 3 of the 19 for a text of any length, each within 100 s. All 457 questions that an earlier checker had decided keep their answers. The 82 quickest of those about any length take 41 s together, and took 120. Of nine others that I timed, eight got shorter, such as B4.handed-history-far with 42 s instead of 257. U2.wrapped-history-far got longer, 73 s instead of 57.
 
 **Rules that were too broad, and what caught them.**
 
@@ -351,7 +351,7 @@ None of these steps names a library, and none adds an assumption that a proof do
 - The interpreter that repeats counterexamples listed hash sets in the order in which their elements came, so it could confirm a difference that no JVM shows. It now runs the JDK's sorted collections and refuses to list what a JVM orders by hash (`bebeb2a9a836`). No recorded answer rests on it.
 - A JVM run that ended because a class was missing on the class path counted as a refutation. I left a library out of a try, and the checker reported a violation of a law that holds. Such a run gives no answer now, and the reason names the class (`40762d171484`). No recorded answer names such an error.
 - The part that makes a counterexample smaller could report an input on which the claim holds, because static state carried over between tries. It starts on a new machine now (`0abbbd90b87e`). No recorded input is affected.
-- A draft of this commit stated what three numbers come to in every question. It passed all tests, and still U4.channel-history took 48 s instead of 5, and U3.channel-history had no answer after 60 s. Only the recorded answers showed that. The rule is now for arrays of any length alone.
+- A draft of `4afa8eb0a445` stated what three numbers come to in every question. It passed all tests, and still U4.channel-history took 48 s instead of 5, and U3.channel-history had no answer after 60 s. Only the recorded answers showed that. The rule is now for arrays of any length alone.
 - A draft of `5f6cad3a0f8d` proved a false statement. The [random programs](../../lib/tests/random_programs.rs) caught it before it was committed. The search leaves out what other statements already say. It took a statement for said that it had itself written into the state, so that no iteration was asked whether it keeps it. Such a statement is always asked about now, and two of the tests fail without that.
 
 The checker is held to [small random programs](../../lib/tests/random_programs.rs) whose answers a JVM gave. For arrays of any length they are new. I put thirteen wrong versions of the array model in place, one at a time. My first set of claims noticed almost none of them, so I made the claims name exact values. Now that set notices eleven, and the unit tests notice all thirteen. Of the rules on loops and buffers in `5f6cad3a0f8d` I tried 25 wrong versions. The tests notice 24. The last one only lists assumptions that a proof does not need.
@@ -671,9 +671,19 @@ The first 13 jobs of `unmodified` lacked the baseline binary. Two attempts at T5
 
 **Regressions.** T2.3-history on the landing and U1.limited-history ran out of 240 s in these batches after earlier proofs. The checker of `5f6cad3a0f8d` proved them in 32 and 12 s. It retained all 394 decisions and settled 15 more among the same 471 questions in 5,684 s of checking, against 9,957 s before. Development trials on later revisions do not establish coverage of the final checker.
 
+## Review of the checker
+
+The review matched each of 140 available job receipts to its result and raw archive. Both gap-mode fields say strict on all 2,267 checker outputs, including repeats. The old and fixed `coupled` and `settled` jobs used the builds of library trees `2039a18cc4e0` and `82bcafa0e9e0` respectively. Each tree matches the job's source revision.
+
+- `f5d809809a49` repeats induction when even one entry condition weakens. A heap join that would give two live objects the same allocation number now leaves the paths separate. A first write to unknown numeric state needs a separate state unless it is a field with a known default. Arithmetic outside JVM word widths goes to the bit solver.
+- `6c7153f3e345` leaves clock identity to the JDK's `Instant.create`. A clock reading at zero can return `Instant.EPOCH`. The new [boundary cases](../../lib/tests/fixtures/loop-countermodels/README.md#boundary-cases-in-lolimits) each have a passing control and a JVM counterexample. None of the false claims was proved with early or late merging.
+- [Review job](../../verification/jobs/2026/12/25/20261225-170400-compare-stateful-i-o-proofs-with-jvm-wit-a1aaf3b1eff6.json) on `6c7153f3e345` passed 45 tests across six steps in 6 min 4 s, peaking at 3.3 GiB. The generated JVM programs showed no wrong answer. The default refill seed gave one proof, three refutations and two open claims. Across 240 seeds the arithmetic test checked 4,671 refutations and 1,018 satisfying answers against the bit solver. The other 71 of 5,760 questions stayed open in the arithmetic procedure.
+
+The review ran the targeted queue job and quick tests. The full slow selection has only run on the earlier review tree. The registered questions still need a run on the combined checker.
+
 ## Left out of this commit
 
-These parts of the work on the checker are not in the checkout, because they are not finished or no test of the checker notices them. They lie on this machine in `~/.cache/in-the-loop/agent-tmp/proof-03/left-out/`. Both patches apply to this commit, one after the other.
+These parts of the work on the checker are not in the checkout, because they are not finished or no test of the checker notices them. They lie on this machine in `~/.cache/in-the-loop/agent-tmp/proof-03/left-out/`. The patches were prepared against `4afa8eb0a445`, one after the other.
 
 | What | What it did in tries | What is missing | File |
 |---|---|---|---|
@@ -687,4 +697,4 @@ Also not done: the 101 questions for the new checker, a question about `Buffered
 
 ## Next
 
-**Ask the 101 questions about buffers again with the checker of this commit.** The recorded batch has the same questions, so that every difference is the checker's. The tries say to expect at least 19 more proofs. After that, two kinds of piece are still lost in a loop: one that grows downwards, as when units are put back one by one, and one in an `int[]` with a mark at its end, as ANTLR's stream has it.
+After proof-01 lands, combine both checkers, keep both sets of refusals and repeat the registered questions and both random comparisons through the queue. Compare by frozen question and side, including the 101 buffer questions. Further work on the relation between a buffer and its text remains separate.
