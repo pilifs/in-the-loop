@@ -162,8 +162,24 @@ class Operator(unittest.TestCase):
                 with patch.object(signing.person, "at_terminal", return_value=tty), \
                         patch.object(signing.person, "actor", return_value=dict(kind=role, known="terminal")), \
                         self.assertRaises(Problem):
-                    signing.ssh_sign(b"message", "/unused")
+                    signing.ssh_sign(b"message", "/unused", None)
             run.assert_not_called()
+
+    def test_prompt_finishes_before_the_deadline_is_checked_again(self):
+        from unittest.mock import patch
+        public = "ssh-ed25519 " + "x" * 56
+        verifier = signing.Verifier(public, True)
+        with patch.object(signing, "terminal"), patch.object(signing.subprocess, "run") as run, \
+                patch.dict(os.environ, SSH_AUTH_SOCK="/unused"):
+            run.return_value.returncode = 0
+            run.return_value.stdout = public.encode() + b" comment"
+            with self.assertRaises(Problem):
+                signing.ssh_sign(b"message", "/unused", verifier)
+            self.assertEqual(run.call_count, 1)
+            run.return_value.stdout = b"other"
+            signing.ssh_sign(b"message", "/unused", verifier)
+            self.assertNotIn("timeout", run.call_args.kwargs)
+            self.assertEqual(run.call_args.kwargs["env"], {"LC_ALL": "C"})
 
     def test_an_allowed_signers_line_cannot_be_supplied_as_a_key(self):
         for key_line in ["*", "one\ntwo", "key options", "ssh-ed25519 " + "x" * 50 + "\nsecond"]:

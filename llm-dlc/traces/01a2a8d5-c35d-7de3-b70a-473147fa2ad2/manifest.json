@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T21:23:42.211Z",
-  "ended": "2026-12-25T17:48:30.967Z",
-  "duration_seconds": 73489,
+  "ended": "2026-12-25T17:51:24.299Z",
+  "duration_seconds": 73662,
   "stats": {
     "turns": 16,
-    "api_calls": 978,
-    "tool_calls": 1708,
-    "tool_errors": 8,
+    "api_calls": 992,
+    "tool_calls": 1733,
+    "tool_errors": 9,
     "compactions": 3,
     "peak_context_tokens": 515306,
     "usage": {
-      "input_tokens": 1827585,
-      "output_tokens": 372488,
-      "cache_read_input_tokens": 240045639,
+      "input_tokens": 1837878,
+      "output_tokens": 378799,
+      "cache_read_input_tokens": 243429700,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 956,
-    "Bash": 746,
+    "exec": 970,
+    "Bash": 757,
     "send_message_to_user_async": 3,
     "wait": 2,
     "sleep": 1
@@ -82,24 +82,24 @@
     {
       "index": 3,
       "started": "2026-12-25T17:03:59.187Z",
-      "ended": "2026-12-25T17:48:30.967Z",
+      "ended": "2026-12-25T17:51:24.299Z",
       "turns": 2,
-      "api_calls": 152,
+      "api_calls": 166,
       "usage": {
-        "input_tokens": 227817,
-        "output_tokens": 57327,
-        "cache_read_input_tokens": 22233118,
+        "input_tokens": 238110,
+        "output_tokens": 63638,
+        "cache_read_input_tokens": 25617179,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 237794
+      "peak_context_tokens": 247987
     }
   ],
   "log": {
-    "sha256": "a4d32418a8c3f4b6b46e9bfc913d2dbfd265804d457894f599e7c866feee711c",
-    "bytes": 11069088,
-    "lines": 7860,
+    "sha256": "d0587e67567c26525cea9e41e35a951e72e23abbadef355ace37cf2b1dc0f277",
+    "bytes": 11163327,
+    "lines": 7969,
     "gzip_bytes": null,
-    "cutId": "9856151f59b99985c3bcd44f687b755432c98a67847cc8ffea87928f7bdbe34f",
+    "cutId": "1213be54b6b21456b0a96d84db9f989f9af2704f41fedbaa363f964ab4c7fb67",
     "generation": 1,
     "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2"
   },
@@ -344,6 +344,14 @@
       "summary": "Reject invisible modifiers and tolerate interrupted vault writes",
       "body": "Some printable characters can hide content at review time. Reject them by code point. A crash publishing an immutable blob can leave its temporary hard link behind. Accept extra names only for private digest-checked bytes.\n\nThe two regression cases pass with the changed quick set of 35 tests and 192 replays.",
       "log_sha256": "a4d32418a8c3f4b6b46e9bfc913d2dbfd265804d457894f599e7c866feee711c"
+    },
+    {
+      "change_id": "ywspuzmxwyvmuoprxowpnwlrlpromqkv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep the approval prompt under the operator’s control",
+      "body": "Let OpenSSH finish reading the passphrase or handle cancellation itself. The terminal adapter refuses its public key in a signing agent and does not forward an agent or askpass environment.\n\nThe changed quick run passed 36 tests and 192 replays, including a check of the interactive subprocess arguments.",
+      "log_sha256": "d0587e67567c26525cea9e41e35a951e72e23abbadef355ace37cf2b1dc0f277"
     }
   ],
   "logs": {
@@ -605,6 +613,15 @@
       "lines": 7860,
       "gzip_bytes": null,
       "cutId": "9856151f59b99985c3bcd44f687b755432c98a67847cc8ffea87928f7bdbe34f",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "d0587e67567c26525cea9e41e35a951e72e23abbadef355ace37cf2b1dc0f277": {
+      "url": null,
+      "bytes": 11163327,
+      "lines": 7969,
+      "gzip_bytes": null,
+      "cutId": "1213be54b6b21456b0a96d84db9f989f9af2704f41fedbaa363f964ab4c7fb67",
       "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
       "generation": 1
     }

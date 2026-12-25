@@ -1,6 +1,7 @@
 """Detached approval. Only the foreground operator adapter ever starts a signer."""
 from dataclasses import dataclass
 from pathlib import Path
+import os
 import re
 import subprocess
 import tempfile
@@ -23,14 +24,35 @@ def terminal():
             "only a person at their own terminal can confirm")
 
 
-def ssh_sign(payload, key_file, *, namespace=DOMAIN):
+def check_agent(public):
+    """Only the operator checks whether this public key is already available unattended."""
+    terminal()
+    socket = os.environ.get("SSH_AUTH_SOCK")
+    if not socket:
+        return
+    try:
+        result = subprocess.run(["/usr/bin/ssh-add", "-L"], env={"SSH_AUTH_SOCK": socket, "LC_ALL": "C"},
+                                stdin=subprocess.DEVNULL, capture_output=True, timeout=5)
+    except (OSError, subprocess.TimeoutExpired):
+        raise Problem("cannot check the signing key") from None
+    if result.returncode == 1 and b"has no identities" in result.stdout + result.stderr:
+        return
+    require(result.returncode == 0, "cannot check the signing key")
+    require(all(line.split()[:2] != public.encode().split() for line in result.stdout.splitlines()),
+            "remove the approval key from the SSH agent before signing")
+
+
+def ssh_sign(payload, key_file, verifier):
     """Signer interface: bytes in, detached signature out. OpenSSH owns the TTY prompt."""
     terminal()
-    require(namespace in (DOMAIN, TRIAL) and Path(key_file).is_absolute(), "invalid signing request")
+    require(Path(key_file).is_absolute(), "invalid signing request")
+    check_agent(verifier.public)
+    # Never kill a process reading a password from the controlling terminal.
+    # The release transaction checks the deadline again after it returns.
     try:
-        signed = subprocess.run([KEYGEN, "-Y", "sign", "-f", str(key_file), "-n", namespace],
-                                input=payload, stdout=subprocess.PIPE, timeout=120, env={"LC_ALL": "C"})
-    except (OSError, subprocess.TimeoutExpired):
+        signed = subprocess.run([KEYGEN, "-Y", "sign", "-f", str(key_file), "-n", verifier.namespace],
+                                input=payload, stdout=subprocess.PIPE, env={"LC_ALL": "C"})
+    except OSError:
         raise Problem("signing stopped") from None
     require(signed.returncode == 0, "no signature, nothing released")
     return signed.stdout
