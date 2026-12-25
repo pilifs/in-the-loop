@@ -24,8 +24,6 @@ sys.path += [str(Path(__file__).resolve().parents[1] / tools) for tools in ("lib
 from cost_tier import cost  # noqa: E402
 from factory.base import decided  # noqa: E402
 from factory.services import backup  # noqa: E402
-sys.path.append(str(Path(__file__).resolve().parents[1] / "lib/tools"))
-from cost_tier import cost  # noqa: E402
 
 
 class JobCopies(unittest.TestCase):
@@ -235,11 +233,13 @@ class JobCopies(unittest.TestCase):
                 db.execute("INSERT INTO allocations VALUES (?, ?, 'work', 'live')", (name, name))
                 (Path(tmp) / name).mkdir()
                 (Path(tmp) / name / tool.NOTE).write_text(json.dumps({"state": state, "source": commit}))
+            db.execute("INSERT INTO allocations VALUES ('g', 'g', 'work', 'live')"), (Path(tmp) / "g").mkdir()
+            (Path(tmp) / "g" / tool.NOTE).write_text('{"state": "trimmed"}')
             router = mock.Mock(root=Path(tmp), reader=lambda: contextlib.nullcontext(db))
-            self.assertEqual(found := tool.relying(router), [(replaced, "b"), (landed, "c"), (replaced, "e"), (landed, "f")])
+            self.assertEqual(found := tool.relying(router), [(replaced, "b"), (landed, "c"), (replaced, "e"), (landed, "f"), ("no commit", "g")])
             with contextlib.redirect_stdout(io.StringIO()) as said:   # the interrupted trim that can go on is named only once
                 tool.check([{"id": "f", "source": landed, "ref": tool.LINE}], collections.Counter(), found)
-            self.assertEqual([line.split()[-1] for line in said.getvalue().splitlines() if line.startswith("   ")], ["f", "b", "c", "e"])
+            self.assertEqual([line.split()[-1] for line in said.getvalue().splitlines() if line.startswith("   ")], ["f", "b", "c", "e", "g"])
             db.close()
 
     def test_incomplete_blob_never_becomes_an_existing_file_on_retry(self):

@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2026-12-25T16:22:54.782Z",
-  "duration_seconds": 203168,
+  "ended": "2026-12-25T16:24:28.010Z",
+  "duration_seconds": 203262,
   "stats": {
     "turns": 53,
-    "api_calls": 1157,
-    "tool_calls": 1589,
+    "api_calls": 1165,
+    "tool_calls": 1598,
     "tool_errors": 27,
     "compactions": 11,
     "peak_context_tokens": 567004,
     "usage": {
-      "input_tokens": 2412,
-      "output_tokens": 1802865,
-      "cache_read_input_tokens": 375388707,
-      "cache_creation_input_tokens": 6528087
+      "input_tokens": 2428,
+      "output_tokens": 1811177,
+      "cache_read_input_tokens": 376822963,
+      "cache_creation_input_tokens": 6544356
     }
   },
   "tools": {
-    "Bash": 1555,
+    "Bash": 1564,
     "TaskStop": 12,
     "ToolSearch": 8,
     "Write": 4,
@@ -203,24 +203,24 @@
     {
       "index": 11,
       "started": "2026-12-25T15:23:13.030Z",
-      "ended": "2026-12-25T16:22:54.782Z",
+      "ended": "2026-12-25T16:24:28.010Z",
       "turns": 1,
-      "api_calls": 19,
+      "api_calls": 27,
       "usage": {
-        "input_tokens": 38,
-        "output_tokens": 28888,
-        "cache_read_input_tokens": 2330614,
-        "cache_creation_input_tokens": 151530
+        "input_tokens": 54,
+        "output_tokens": 37200,
+        "cache_read_input_tokens": 3764870,
+        "cache_creation_input_tokens": 167799
       },
-      "peak_context_tokens": 173081
+      "peak_context_tokens": 189350
     }
   ],
   "log": {
-    "sha256": "1a3f7e67966b3f733cdba3a2277547a660cbde5245d92b3117255229d18dad1b",
-    "bytes": 13454796,
-    "lines": 12533,
+    "sha256": "087a21d3f73ab52b1144cf95b73093d910b8940bc2643b78cd4a2183bf9faa8c",
+    "bytes": 13511268,
+    "lines": 12597,
     "gzip_bytes": null,
-    "cutId": "5960024718c97113b47de927a9b69a3b1c02bdc4e3426dbee2e7af0da67ddc8f",
+    "cutId": "13c9eb550c95d701a2d7a29036c66ccea49ee0b1a635bb7c7c576ef36ac6a7fb",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -929,6 +929,14 @@
       "summary": "Name interrupted trims whose commit GitHub lacks",
       "body": "A trim that was interrupted leaves its folder partly emptied. If its commit is only on this machine and the folder can't be trimmed further, for example because that commit was replaced on the line, the estimate named it nowhere. It is now listed with the trimmed folders. One that can go on is still named only once. la-r found the gap in review.\n\nVerified with the extended quick test, the quick tests and replays that the series reaches, lint and the guide links. The tool's own slower test hasn't run on this commit.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "1a3f7e67966b3f733cdba3a2277547a660cbde5245d92b3117255229d18dad1b"
+    },
+    {
+      "change_id": "tnvkxmssqrtqqyqpwmrryruvqpwnnnrv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Recover trimmed folders from any backup with one command",
+      "body": "The guide's recovery fetched the writer's line by name. A backup made while the line equals develop has no such ref, so the command failed, although the backup still held the replaced commits that a folder may need. One command now fetches whatever writer refs the backup has, into refs of their own, and the guide says how to check for the commit in a folder's note.\n\nThe estimate said that GitHub would get the commit of every trimmed folder that relies on this machine. A replaced commit never goes there. The two groups now have words of their own, and a note without a commit is listed instead of ending the estimate. la-r found all of this in review.\n\nVerified with made-up bundles of both kinds, the extended quick test, the quick tests and replays that the series reaches, lint and the guide links. The tool's own slower test hasn't run on this commit.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "087a21d3f73ab52b1144cf95b73093d910b8940bc2643b78cd4a2183bf9faa8c"
     }
   ],
   "logs": {
@@ -1676,6 +1684,15 @@
       "lines": 12533,
       "gzip_bytes": null,
       "cutId": "5960024718c97113b47de927a9b69a3b1c02bdc4e3426dbee2e7af0da67ddc8f",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "087a21d3f73ab52b1144cf95b73093d910b8940bc2643b78cd4a2183bf9faa8c": {
+      "url": null,
+      "bytes": 13511268,
+      "lines": 12597,
+      "gzip_bytes": null,
+      "cutId": "13c9eb550c95d701a2d7a29036c66ccea49ee0b1a635bb7c7c576ef36ac6a7fb",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }

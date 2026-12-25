@@ -125,7 +125,7 @@ def relying(router) -> list[tuple[str, str]]:
         with contextlib.suppress(OSError, ValueError):   # an unreadable note is a matter for `folders`
             note = note_of(router.root / row["rel"])
             if note.get("state") in ("trimming", "trimmed") and note.get("source") not in pushed:
-                found.append((note["source"], row["id"]))
+                found.append((note.get("source") or "no commit", row["id"]))
     return found
 
 
@@ -474,9 +474,11 @@ def check(ready: list[dict], stay: collections.Counter, trimmed: list[tuple[str,
     print(f"{len(ready)} job folders can be trimmed" + (f", about {size / 1e9:.0f} GB: python3 jobs/job_copies_until_itl.py trim" if ready else ""))
     for reason, n in stay.most_common():
         print(f"{n:6} {reason}")
-    for what, some in (("can be trimmed", [(job["source"], job["id"]) for job in ready if job["ref"] == LINE]), ("are trimmed", trimmed)):
+    local = [(job["source"], job["id"]) for job in ready if job["ref"] == LINE]
+    for what, some in (("can be trimmed rely on the local writer line until the next push", local),
+                       ("are trimmed rely on the local writer line or on commits that were replaced there", trimmed)):
         if some:
-            print(f"{len(some)} that {what} rely on the local writer line until GitHub has their commit, and on the daily backup if it is lost:")
+            print(f"{len(some)} that {what}. If this machine's Git objects are lost, only a backup has them:")
             for commit, attempt in some:
                 print(f"       {commit[:12]} {attempt}")
 
