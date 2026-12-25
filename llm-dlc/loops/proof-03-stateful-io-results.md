@@ -2,11 +2,11 @@
 
 **What the JDK promises of a stream was asked of 33 classes from 13 libraries, and six of them break it in ways their maintainers will want to know.** One is a regression in Commons IO that no release has yet. The others are in released versions of Commons IO, fastutil, Commons Text and Groovy. Each repeats in [plain calls on the released jars](#defects-found-in-other-projects), with no checker involved.
 
-For the classes that keep the promise the same law is a proof: through any number of reads, skips, marks and resets for most of those asked, and for fourteen of them also [on a text of any length](#a-text-of-any-length).
+Fourteen classes keep the law through the registered histories [on a text of any length](#a-text-of-any-length). Each history uses a seed to generate operations. The proofs cover every seed and step count in the guard. The generator can restrict which sequences occur, as [T5](#t5) illustrates.
 
-The limits: one thread and no negative request. Streams with a buffer of their own were asked with a buffer of two units and a short text. [With a buffer of any size](#buffers-of-any-size) 48 of 101 questions are decided. No class was changed for this, and nothing was reported to any project.
+The stream laws use one thread and nonnegative requests. I1.6 and I1.9 separately test stepping backwards. The first buffered stream checks used a buffer of two units and a short text. [With buffers of 1–8,192 units](#buffers-of-any-size) 48 of 101 questions are decided. No class was changed for this, and nothing was reported to any project.
 
-To inspect the evidence, run `python3 verification/experiments/proof-03-stateful-io/report.py`. It lists every question on both sides with a JVM's count and each checker's answer, and it fails if a checker and a JVM disagree. Add `--case L1` for one case or `--open` for what an open claim stopped at.
+To inspect the evidence in a checkout with collected job outputs, run `python3 verification/experiments/proof-03-stateful-io/report.py`. In a separate workspace, supply the collected `runs` directory with `--runs DIR`. The report compares the available JVM counts and checker answers across batches. It fails on an incomplete JVM measurement, a disagreement or a refutation without a matching replay. Add `--case L1` for one case or `--open` for what an open claim stopped at.
 
 | Set | Questions with a side | Unmodified checker | Now | What it is |
 |---|---|---|---|---|
@@ -19,13 +19,13 @@ To inspect the evidence, run `python3 verification/experiments/proof-03-stateful
 
 No answer contradicts a JVM, and no question that an earlier checker decided is open now. Three answers stand out:
 
-- **A bounded reader and its source stay in step after any history** ([Commons IO #860](#i1--how-far-did-the-underlying-reader-move)). The landing is proved in 31 s for every window, a source of any length and any progress per call. The parent is refuted in 1 s.
-- **A CPIO checksum covers the bytes that were delivered** ([Commons Compress #725](#i4--checksum-the-bytes-actually-delivered)), for every payload of one to four bytes, at each offset and in every split. The parent is refuted.
+- **A bounded reader and its source stay in step through the scripted histories** ([Commons IO #860](#i1--how-far-did-the-underlying-reader-move)). I1.11 uses a stand-in source with a fixed positive cap on each skip. For every nonnegative `int` window and source length, the latest recorded checker proved the landing in 17 s and refuted the parent in 0.067 s.
+- **A CPIO checksum covers the bytes that were delivered** ([Commons Compress #725](#i4--checksum-the-bytes-actually-delivered)), for every payload of one to four bytes at offsets 0–3 with two alternating request sizes of 1–4 bytes. The parent is refuted.
 - **Avro #2282 still decodes the whole array behind a buffer** ([I7](#i7--equal-remaining-bytes-at-different-backing-offsets)). Position, limit and slice are ignored, each with a counterexample. The newest revision here, of May 2026, has the same code.
 
 ## Defects found in other projects
 
-The checker refuted the law for the first four classes and for the reader of Commons Lang's deprecated `StrBuilder`, whose successor in Commons Text behaves the same. Groovy's was found by the registered JVM points, since the checker stopped at a call there. [`PlainCalls.java`](../../verification/experiments/proof-03-stateful-io/PlainCalls.java) repeats all of them beside the JDK's own classes. They are [prepared for the user](../../verification/findings.md#vf-065-real-world-bugs-the-runs-found-in-other-projects-to-confirm-and-report) to report or dismiss.
+The checker refuted the law for the first four classes and for the reader of Commons Lang's deprecated `StrBuilder`, whose successor in Commons Text behaves the same. The registered JVM points first exposed Groovy's failure. Later checkers also refuted its skip law. [`PlainCalls.java`](../../verification/experiments/proof-03-stateful-io/PlainCalls.java) repeats all of them beside the JDK's own classes. They are [prepared for the user](../../verification/findings.md#vf-065-real-world-bugs-the-runs-found-in-other-projects-to-confirm-and-report) to report or dismiss.
 
 | Class | Calls | Right | It gives | Seen on |
 |---|---|---|---|---|
@@ -49,7 +49,7 @@ The law comes from the documentation of `InputStream` and `Reader` and names no 
 
 **What carried over.** The unseen classes are the fair test, because their questions and predictions were committed before a JVM or a checker was asked. The checker of that day decided 76 of 110. The unmodified one decides 54, so 22 answers come from what the seven changes had taught it. Nine of these are about any number of operations. Of the held-back changes, on the other hand, the unmodified checker already decides 30 of 48, and at first only one answer needed the new work: the unbounded history of [T1](#t1). All other gains there came after I had read where they stop.
 
-Every JVM answer came out as predicted from the bytecode, in both sets.
+The JVM samples missed the predicted break in L1.buffered-history. All 26,240 sampled histories passed, but the checker found a different input and the JVM reproduced the failure.
 
 ### The first set
 
@@ -92,7 +92,7 @@ Every JVM answer came out as predicted from the bytecode, in both sets.
 
 ### The unseen set
 
-The table has the newest answers and marks those that were open at first. What stops the last six is [named below](#what-stays-open).
+The table has the newest answers and marks those that were open at first. What stops the last five is [named below](#what-stays-open).
 
 <!-- results:unseen -->
 
@@ -360,7 +360,7 @@ The checker is held to [small random programs](../../lib/tests/random_programs.r
 
 [Commons IO #860](https://github.com/apache/commons-io/pull/860) · `cfe19ad9dcc9` → `e806e6b59269`
 
-The account is a position and a window's end. After each step the wrapper's answer, the source's position and the account have to agree. The parent charges what was asked, so a short skip ends the wrapper early, and it lets the source run past the window. The landing is proved on the finite questions of the brief, for two skips over any source, and for any number of steps.
+The account is a position and a window's end. After each step the wrapper's answer, the source's position and the account have to agree. The parent charges what was asked, so a short skip ends the wrapper early, and it lets the source run past the window. The landing passes the full and capped delegate checks on `012345`. The two-skip and history proofs use [Positions](../../verification/experiments/proof-03-stateful-io/shared/Positions.java), whose skip advances by the least of the request, the remaining length and one cap fixed for the history.
 
 Two differences remain on the landing. After `mark(a)`, a skip passes the place where reads stop (I1.5), which was known. And a request to step back goes straight to the source without the count, so the window's end moves back too (I1.6, I1.9). The parent kept the end where it was, so this is new with the change. My prediction for the parent of I1.6 was wrong at one kind of input: `StringReader` answers 0 to a step back from its end.
 
@@ -389,7 +389,7 @@ I1.12 is a false claim that agrees with the truth for 999 steps. It has to stay 
 
 [Commons IO #931](https://github.com/apache/commons-io/pull/931) · `31cc5e824df9` → `1af75d36371f`
 
-Decided on both sides, over every 16-bit value of each character where the brief asked for three letters. A positive read makes progress or reports the end, a skip counts survivors, and discarded characters in front change nothing. One bulk read past a run of discarded characters is proved for a run of any length up to 1,000,000,000.
+Decided on both sides, over every 16-bit value of each character where the brief asked for three letters. On the landing a positive read makes progress or reports the end, a skip counts survivors, and discarded characters in front change nothing. I2.1 alternates two delegate caps of 1–3 characters, with a fixed caller length of 1–3. One bulk read past a run of discarded characters is proved for a run of any length up to 1,000,000,000.
 
 I2.5 asks for something `Reader` never promises: that cells past the returned count keep the caller's values. Both sides write there.
 
@@ -434,7 +434,7 @@ Two results that must stay apart. On the deployed stream over the deployed in-me
 
 [Commons Compress #725](https://github.com/apache/commons-compress/pull/725) · `a7a749f028a3` → `befbfe070270`
 
-Decided with one class's startup observed on a JVM instead of run: `Charsets` of Commons IO, under `C.UTF-8`. The archive is built independently and holds two entries. Data, neighbours, the quiet end and the second entry are right on the landing for every payload and split. The parent sums the first cells of the caller's array, whatever they hold, so it rejects a good entry and can accept a bad one. I4.8 proves that this is the rule it follows.
+Both sides use the same reconstructed Commons IO snapshot from `e19519ad1a61`. I4.6–I4.10 specify UTF-8 and use the startup of `Charsets` observed on a JVM under `C.UTF-8`. The archive is built independently and holds two entries. Data, neighbours, the quiet end and the second entry are right on the landing for the alternating requests. Some splits, such as 1, 1, 2 on a four-byte payload, fall outside this pattern. The parent sums the first cells of the caller's array, whatever they hold, so it rejects a good entry and can accept a bad one. I4.8 proves that this is the rule it follows.
 
 <!-- results:I4 -->
 
@@ -494,7 +494,9 @@ Proved for the in-memory part, over any body of up to four bytes and any prefix:
 
 [Avro #2282](https://github.com/apache/avro/pull/2282) · `4ec81bd0cdc8` → `3ea027ac26b4`
 
-The converter is absent on the parent, so there is no answer for that side. On the landing it reads the array behind the buffer and nothing else (I7.15). That gives the smallest counterexamples and the safe region at once. A buffer that starts at its array's first byte decodes rightly, whatever follows (I7.8). A position, a slice or a limit is ignored. The register of upstream findings had the slice. Position and limit are new.
+The converter is absent on the parent, so there is no answer for that side. On the landing I7.15 proves that a heap slice and its whole backing array give the same value and scale or the same exception class for arrays of up to four bytes. I7.8 proves correct decoding from byte zero for a one-byte unscaled value, a scale from −64 to 63 and up to three trailing bytes. Position, slice and limit each have a counterexample.
+
+The frozen descriptions of I7.6 and I7.13 below say 12.30. The caller uses 123 at scale 2, which is 1.23. The scale comparison in I7.7 and I7.14 uses 1.20 and 1.2. Encoding 12.30 requires an unscaled value of 1,230, outside this caller's one-byte range.
 
 Read-only and direct buffers were not asked. They hand out no array.
 
@@ -524,7 +526,7 @@ Read-only and direct buffers were not asked. They hand out no array.
 
 ## The held-back set
 
-26 questions on six other changes, frozen before the checker was run on them. Both sides together make 48 answers. At first 31 were decided, 30 of which the unmodified checker decides as well. What stopped the others I read afterwards, and the checker was then worked on with it in view, so the newest answers are a second measurement and no transfer. 47 are decided now.
+26 questions on six other changes, frozen before the checker was run on them. Both sides together make 48 answers. At first 31 were decided, 30 of which the unmodified checker decides as well. The checker was then improved with the remaining barriers in view. It decides 47 of the original 48 and both sides of the later T5.5, giving 49 of 50 in the overview.
 
 | Case | Change | Outcome |
 |---|---|---|
@@ -535,7 +537,7 @@ Read-only and direct buffers were not asked. They hand out no array.
 | T5 | [fastutil #384](https://github.com/vigna/fastutil/pull/384) `a3d44187dca3` → `cbf3c2ec706d`, writing over old bytes | All decided but T5.2 on the parent, whose question was at fault |
 | T6 | [Commons CSV #613](https://github.com/apache/commons-csv/pull/613) `d8e12423b471` → `871f7457b937`, byte positions of characters | All decided since the JDK's UTF-8 encoder runs |
 
-**T5.2 asked less than it said.** I predicted that the parent breaks it, and neither a JVM nor the checker found a break. The fault is in my script: it puts the cursor back to places from 4,096 on only, and in 1,000 steps it writes some 2,000 bytes. So nothing is ever overwritten, on either side, and the proof on the landing says no more than that appending counts rightly. T5.5 asks the same with a script that does put the cursor back. It is queued with a prediction for both sides.
+**T5.2 asked less than it said.** None of the 40 sampled scripts moved the cursor back among the written bytes within 1,000 steps. The parent remains open. T5.5 restricts repositioning to the first 64 places and keeps the 1,000-step bound. The checker refuted the parent and proved the landing. A JVM broke the rule on 308 of 960 parent inputs and on none of the landing inputs.
 
 T6.3 finds the same slip on both sides: a single read that reports the end adds three bytes to the count, since -1 as a character is encoded in three. The class is internal, and no caller of the public API was seen to notice.
 
