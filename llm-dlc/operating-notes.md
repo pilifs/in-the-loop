@@ -10,7 +10,7 @@ Read the section for the operation ahead. If a problem spans several, follow eac
 | Merge or land work | [Merging committed lines](#merging-lines-that-both-committed) and [landing conflicts](#a-landing-that-conflicts) |
 | Run the default tests | [When they are due](#the-default-test-run-belongs-to-a-promotion-not-to-a-landing) and [machine budget](#the-machines-budget) |
 | Build separately | [Avoid stale build output](#a-library-built-apart-from-the-checkout) |
-| Repair a damaged `itl` journal | [The daily backup](#the-daily-backup-of-itls-journals) |
+| Repair a damaged `itl` journal, or get one back on a new machine | [The daily backup](#the-daily-backup-of-itls-journals) |
 | Fetch externally | [Request limits](#requests-to-the-web-are-plain-few-and-one-at-a-time), [web reading](#reading-the-web-the-headless-browser-is-for-reading) and [build inputs](#fetches-of-a-builds-inputs-go-through-one-queue) |
 
 A rule that another agent would need is written here or in `CLAUDE.md`, not only in a client's own memory.
@@ -978,11 +978,36 @@ on the other disk supplies that comparison. A failed check leaves a `.problem` a
 `python3 factory now` reports a problem with the latest copy or a delay of two days. Each disk keeps the last good copy of
 the latest 14 days with backups and the first good copy of every month.
 
+Both disks belong to one virtual machine. So the newest good copy also goes to the
+[private archive](specification.md#original-outputs), as the restricted kind `itl-backup`. One marked `.problem` never does.
+The backup only seals the copy on this machine. The archive's uploader sends it from a unit of its own, outside the
+backup's limits, and repeats what fails. Whatever goes wrong there, the backup stays good and the next run comes back to it.
+`python3 factory now` warns if the archive has not given back a copy of the last two days unchanged. The archive deletes
+nothing, and the sealed copy stays on this machine as well.
+
+systemd counts the file cache in the memory peak of a run. So that number can reach the service's limit of 1 GB, and the
+kernel then drops cache instead of stopping anything. On 2026-12-25 the programs themselves needed 0.3 GB, and the backup
+also succeeded with a limit of 300 MB. What grows is `itl history check`. For the largest journal, with 43 MB of events, it
+took 76 MB, and 187 MB for a packed copy of the same journal.
+
 If the backup says a journal needs recovery, its last confirmed write may extend beyond both saved end markers. A power cut
 or a killed writer can leave that. The `.problem` archive keeps the growing files in full, so nothing is missing in it.
 The next command that may write to the journal finishes the recovery. The message names only the journal, and its checkout
 can be gone. So run `itl history --all` in any checkout, or `itl work status` in the repository of a shared journal.
 Then `systemctl --user start itl-backup` makes a good copy at once.
+
+- **Get a copy back on a new machine.** Only a person can, in their own terminal. You need a clone of this repository and the
+  archive's two tokens for reading, [under their names](specification.md#transfer-and-storage). If they went with the old
+  machine, make one in Cloudflare that may only read the two private buckets, and save it under both names. An ID begins with
+  its time in UTC and the backup runs at midnight, so ask for the first hour of a day:
+
+  ```sh
+  python3 llm-dlc/tools/artifacts.py list --kind itl-backup --captured 20261226T00
+  python3 llm-dlc/tools/artifacts.py fetch ID --to ~/.cache/in-the-loop/fetched
+  ```
+
+  `fetch` compares every byte with what was sealed, and names the file. [Install `itl`](../engine/install.md) and look into it
+  as below. A checkout on another machine has another ID and begins a new journal. The old ones stay readable with `--offline`.
 
 - **Look into a copy** from the checkout whose journal you want:
 
@@ -1013,8 +1038,8 @@ Then `systemctl --user start itl-backup` makes a good copy at once.
   systemctl --user enable --now itl-backup.timer
   ```
 
-**Why:** on 2026-12-23 an audit found no backup of any journal. Both disks are virtual, so a copy doesn't survive the loss of
-the whole machine.
+**Why:** on 2026-12-23 an audit found no backup of any journal. Both disks are virtual and would be lost with the machine, so a
+copy also leaves it.
 
 ## Maintenance during watcher absences
 

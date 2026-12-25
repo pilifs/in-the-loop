@@ -2339,6 +2339,30 @@
       "log_sha256": "9140df0b0bd0939ec3ea7b65bf2b2c93892cc2cb630248594a7e562474a118f1"
     },
     {
+      "change_id": "mvqyokuuxzxtopmnykwuopxykyqqqkts",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Make the daily backup need less memory",
+      "body": "The peak of itl-backup.service rose from 487 to 947 MB in three runs, close to its limit of 1 GB. Most of that is file cache, which the kernel drops at the limit: the backup also succeeded with 440 MB. The programs themselves needed up to 430 MB. Git took 390 of them for the bundle of the writer's refs. With a smaller cache for delta bases it takes about 230, for a bundle of the same size and in the same time.\n\nThe other part grows. itl replay holds a listing of all events in memory, about four bytes for each byte of events, and the largest journal gained 17 MB of events in a day. itl history check finds the same damage in both formats, needs less than half of that memory and takes 0.3 instead of 2 seconds.\n\nMeasured with the real journals and temporary folders as destination, in a unit with the service's limit: the programs now need at most 272 MB, and a limit of 300 MB is enough. The service itself stays as it is. Quick tests: 94 in 7 files, 168 saved cases agree.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "440f30e2b33a78705c6a263b45ec2e7acae6a8ab16f53a4f430a1477cd891174"
+    },
+    {
+      "change_id": "otuzsluyslrpxywqkmzwkssvzrqtmtql",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Copy the daily backup of itl's journals to the private archive",
+      "body": "Both copies of the daily backup lie on disks of one virtual machine. After each run the newest good copy is now sealed in the private archive as well, as the restricted kind itl-backup. A copy marked .problem never is. If sealing fails, the backup still counts as good and the next run comes back to it.\n\nThe archive's uploader sends it from a systemd unit of its own. A process that a service starts itself counts towards the service's limits and is stopped with it. In a trial, a copy whose uploader was started that way never left the machine.\n\nfactory now warns if the archive has given back no copy of the last two days unchanged. One that is only sealed doesn't count. It also warns if the copies on this machine are gone although the archive has one.\n\nSo far nobody could read restricted bytes back. A person can now fetch an itl-backup, and only that kind, in their own terminal. An agent's session is refused. On a new machine, artifacts.py list --captured 20261226T00 finds it without reading the record of all 71,000 occurrences.\n\nTried with folders in place of the store, also as a whole service with the settings of itl-backup.service and copied journals: it needed 270 MB of memory, and the store had the same bytes, verified, a moment later. Nothing went to the real archive. Quick tests: 1,476 in 172 files, 168 saved cases agree.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "69cb0de850ab32d2f1fbc64edadd93ec86c0b1fae96827e0357f17bddd8258a4"
+    },
+    {
+      "change_id": "tynxuoqqxwnylosslpvoypnnszzuxpyp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep the new archive tests among the quick ones",
+      "body": "The tests for the way to the private archive and back took 0.2 to 1.2 seconds, so the next quick run would have left them out. Nearly all of that went into disk syncs, which no test needs, and into made-up copies of 1 MB. Now each takes less than 0.15 seconds on a busy machine.\n\nThey also notice now if a copy is sealed twice. Each of 13 deliberate faults in the new code makes at least one of them fail. Quick tests of the series: 1,473 in 170 files, 168 saved cases agree.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "8bd7b61d5e77c67777b17b7d5988db27376a82b131726fcc51ad9e8118904cb6"
+    },
+    {
       "change_id": "xruxwwzvsqxkuswqtpwwkvtunuqquups",
       "commit_id": null,
       "immutable": false,
@@ -2662,6 +2686,15 @@
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     },
+    "440f30e2b33a78705c6a263b45ec2e7acae6a8ab16f53a4f430a1477cd891174": {
+      "bytes": 37810592,
+      "lines": 31308,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "6333e240a5cbe8e69aa608f29c9507ed1c4b36a6d4052439a1e8385088d5c0ae",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
     "44c3708e09aa2fd660b8adaa28b5de9463522006ce3dcd5b11e6ee60fa328c9d": {
       "bytes": 12600616,
       "lines": 9250,
@@ -2824,6 +2857,15 @@
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec/agent-a51fc7d63fa97e519",
       "generation": 1
     },
+    "69cb0de850ab32d2f1fbc64edadd93ec86c0b1fae96827e0357f17bddd8258a4": {
+      "bytes": 38017990,
+      "lines": 31489,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "9eb800b84558aaf97e40ba1dcd9b9aed484751b5a03722d39dae8b8d6c48b820",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
     "6a9ea82f02170d05ad1d11bdf6b1ffbe5059acde5cb4c07f5761443460980c2d": {
       "bytes": 34400757,
       "lines": 25755,
@@ -2959,6 +3001,15 @@
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     },
+    "8bd7b61d5e77c67777b17b7d5988db27376a82b131726fcc51ad9e8118904cb6": {
+      "bytes": 38135853,
+      "lines": 31609,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "f16158bbdc7270ff4bc5ef73215140b592abcbb9f387a29e946876933b762e17",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
     "8be00fe68dacaf2b8bd5d2c51322e87073432ae3b4678a5279866428bfa53393": {
       "bytes": 242389,
       "lines": 37,
@@ -2992,6 +3043,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "e16ed7ce7010b6949ef5242b39286be6d9a3f01d623ca3995f3acad7bf7370a7",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "9140df0b0bd0939ec3ea7b65bf2b2c93892cc2cb630248594a7e562474a118f1": {
+      "bytes": 36961322,
+      "lines": 30664,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "39096a81a7efd0d22d52fb2324cbcea801142a2967d63360173779e33fd51215",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     },
@@ -3163,6 +3223,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "3801ce3de2752220ca2c06cf3057473c262516673f476cd3b76ead0e28b2ecd6",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "b93dbcab3d221792766991260f4f7f1f35edbcb74d26b3691bd3ef11f36ab732": {
+      "bytes": 38229628,
+      "lines": 31728,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "db951fb3fe3bd3ed261985afd085b3b8922ef77dd4fa9dc9193e96a269dc1f71",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     },
@@ -3427,6 +3496,15 @@
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec/agent-aadd3d0e15cbb9cda",
       "generation": 1
     },
+    "ed630cb5159737aa06a9a0955dde4e7ec3a7fd7d5e24829f5648ed2745134c2d": {
+      "bytes": 37219874,
+      "lines": 31006,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "192a01f229ef0de39fb7c423ee22256c6a588f05bebe58e7f2ef33c1e09b1363",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
     "edea69fc64aae6477513ef23bb327e50f5f56aa982aa4b83ecee92600e305587": {
       "bytes": 18535831,
       "lines": 14013,
@@ -3523,33 +3601,6 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "f528b3ae249fc5d1284a90eb994d65f213b901a79b737aab9f62c5230245a03f",
-      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
-      "generation": 1
-    },
-    "9140df0b0bd0939ec3ea7b65bf2b2c93892cc2cb630248594a7e562474a118f1": {
-      "url": null,
-      "bytes": 36961322,
-      "lines": 30664,
-      "gzip_bytes": null,
-      "cutId": "39096a81a7efd0d22d52fb2324cbcea801142a2967d63360173779e33fd51215",
-      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
-      "generation": 1
-    },
-    "ed630cb5159737aa06a9a0955dde4e7ec3a7fd7d5e24829f5648ed2745134c2d": {
-      "url": null,
-      "bytes": 37219874,
-      "lines": 31006,
-      "gzip_bytes": null,
-      "cutId": "192a01f229ef0de39fb7c423ee22256c6a588f05bebe58e7f2ef33c1e09b1363",
-      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
-      "generation": 1
-    },
-    "b93dbcab3d221792766991260f4f7f1f35edbcb74d26b3691bd3ef11f36ab732": {
-      "url": null,
-      "bytes": 38229628,
-      "lines": 31728,
-      "gzip_bytes": null,
-      "cutId": "db951fb3fe3bd3ed261985afd085b3b8922ef77dd4fa9dc9193e96a269dc1f71",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }

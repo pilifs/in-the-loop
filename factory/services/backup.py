@@ -5,10 +5,10 @@
 One file holds all of itl's journals, the old writer's ledger and its Git refs, and what decisions looked at. It goes to `itl-backups` in `~/.local/state` and
 in each FOLDER, which belongs on another disk. The copy is tried at once: it is unpacked, itl reads every journal in it, and no
 journal may have lost anything since the last good copy. If there is a problem, the copy is kept with `.problem` in its name,
-and no older one is deleted.
+and no older one is deleted. The newest good copy also goes to the private archive, in case this machine is lost.
 
-`itl-backup.timer` runs this every day, and `python3 factory now` says when there is no good copy. How to look into one and
-bring a journal back: llm-dlc/operating-notes.md#the-daily-backup-of-itls-journals
+`itl-backup.timer` runs this every day, and `python3 factory now` says when there is no good copy, here or in the archive. How
+to look into one and bring a journal back: llm-dlc/operating-notes.md#the-daily-backup-of-itls-journals
 """
 from __future__ import annotations
 
@@ -40,6 +40,7 @@ DAYS = 14                     # the newest days that keep their copy, besides th
 LATE = timedelta(days=2)
 SLOT = re.compile(rb'\{"sha256":"([0-9a-f]{64})","tip":(.*)\}\0*', re.DOTALL)    # one of the two in the file `ends`
 BLOCK = {"events": 64 << 10, "payloads": 4 << 20}    # how much itl compresses at once
+KIND = "itl-backup"           # a copy in the private archive
 
 
 def state() -> Path:
@@ -54,15 +55,17 @@ def known() -> list[str]:
         return []
 
 
+def made(name: str) -> datetime | None:
+    """When a copy was made, or None if this is not the name of one."""
+    try:
+        return datetime.fromisoformat(NAME.fullmatch(name)[1])
+    except (TypeError, ValueError):    # another name, or no actual date
+        return None
+
+
 def copies_in(folder: Path) -> list[str]:
     """Only regular files with actual UTC timestamps can count or be retired."""
-    names = []
-    for path in folder.iterdir():
-        if (match := NAME.fullmatch(path.name)) and not path.is_symlink() and path.is_file():
-            with contextlib.suppress(ValueError):
-                datetime.fromisoformat(match[1])
-                names.append(path.name)
-    return names
+    return [path.name for path in folder.iterdir() if made(path.name) and not path.is_symlink() and path.is_file()]
 
 
 def good(names) -> list[str]:
@@ -88,15 +91,24 @@ def spare(names) -> set[str]:
     return set(copies) - {*list(days.values())[-DAYS:], *months.values()}
 
 
-def overdue(names, now: datetime) -> str:
-    """What somebody has to know, or nothing. Where there is no copy at all, nobody has set this up."""
-    copies = sorted(filter(NAME.fullmatch, names))
-    last = max(good(names), default="")
-    at = datetime.fromisoformat(NAME.fullmatch(last)[1]) if last else None
-    if not copies or copies[-1] == last and now - at < LATE:
-        return ""
-    since = f"since {when(at.isoformat(), now)}" if at else "yet"
-    return f"no good backup of itl's journals {since}. `systemctl --user status itl-backup` says why"
+def archived() -> str:
+    """The newest copy that the private archive has given back unchanged, or nothing. One that is only sealed can still be lost with this machine."""
+    from artifacts import last_verified
+    return max(good(filter(made, [Path(last_verified(KIND) or "").name])), default="")
+
+
+def overdue(names, away: str, now: datetime) -> list[str]:
+    """What somebody has to know of the copies here and the newest one in the archive. Where there never was any, nobody has set this up."""
+    copies, last = sorted(filter(made, names)), max(good(names), default="")
+    late = lambda name: not name or now - made(name) >= LATE
+    since = lambda name: f" since {when(made(name).isoformat(), now)}" if name else ""
+    said = []
+    if (copies or away) and (copies[-1:] != [last] or late(last)):
+        said.append(f"no good backup of itl's journals on this machine{since(last)}. `systemctl --user status itl-backup` says why")
+    if away < last and late(away):
+        said.append(f"no verified backup of itl's journals in the private archive{since(away)}. "
+                    "`systemctl --user status itl-backup` and `python3 llm-dlc/tools/artifacts.py status` say why")
+    return said
 
 
 @contextlib.contextmanager
@@ -226,9 +238,9 @@ def writer(root: Path, folder: Path) -> None:
     if (said := line.directory / TEXTS).is_dir():
         shutil.copytree(said, folder / TEXTS)
     refs = line.call("for-each-ref", "--format=%(refname)", PREFIX)
-    # Left to itself, Git took 2.4 GB for this. With these settings it takes 0.4 GB and a few seconds more.
-    line.call("-c", "pack.threads=1", "-c", "pack.windowMemory=32m", "bundle", "create", "--quiet", str(folder / "refs.bundle"),
-              "--stdin", data=refs + b"--not\nrefs/remotes/origin/develop\n")
+    # Left to itself, Git took 2.4 GB for this. With these settings it takes 0.2 GB and a few seconds more.
+    line.call("-c", "pack.threads=1", "-c", "pack.windowMemory=32m", "-c", "core.deltaBaseCacheLimit=4m",
+              "bundle", "create", "--quiet", str(folder / "refs.bundle"), "--stdin", data=refs + b"--not\nrefs/remotes/origin/develop\n")
 
 
 def journals(copy: Path) -> list[Path]:
@@ -248,8 +260,9 @@ def asked(words, where, copy: Path) -> str:
 
 
 def unreadable(root: Path, copy: Path) -> list[str]:
-    """Let itl, Git and SQLite read what they wrote."""
-    parts = [*((folder.name[:8], ["itl", "replay", str(folder)], copy) for folder in journals(copy)),
+    """Let itl, Git and SQLite read what they wrote. Itl checks that nothing of a journal is missing or changed. `itl replay`
+    would also decode each event, but it holds a list of all of them in memory first."""
+    parts = [*((folder.name[:8], ["itl", "history", "check", str(folder)], copy) for folder in journals(copy)),
              *((file.parent.name[:8], ["itl", "work", "audit"], json.loads(file.read_bytes())["path"])
                for file in sorted(copy.glob("itl/repositories/*/home"))),
              ("the writer's refs", ["git", "bundle", "verify", "--quiet", str(copy / "writer/refs.bundle")], root)]
@@ -347,6 +360,23 @@ def save(root: Path, itl: Path, places: list[Path], now: datetime) -> tuple[str,
     return f"{said}, {size / 1e6:.0f} MB", problems
 
 
+def hand_over(place: Path) -> str:
+    """Seal the newest good copy for the private archive, unless it has that one, and leave the rest to the archive's uploader.
+    Whatever goes wrong here, the copies on the disks are as good as before, and the next run comes back to it."""
+    try:
+        import artifacts
+        newest = max(good(copies_in(place)), default="")
+        if not newest or artifacts.off():
+            return ""
+        with contextlib.closing(artifacts.Archive()) as archive:
+            if new := not archive.rows(kind=KIND, logical=f"itl-backups/{newest}"):
+                archive.capture(place / newest, KIND, f"itl-backups/{newest}")
+        artifacts.kick(own_unit=True)
+        return f"sealed for the private archive: {newest}" if new else ""
+    except Exception as no:
+        return f"not sealed for the private archive, the next run tries again: {no}"
+
+
 def main(folders: list[str]) -> int:
     os.umask(0o077)
     places = [Path(folder) / "itl-backups" for folder in (state(), *folders)]
@@ -366,9 +396,10 @@ def main(folders: list[str]) -> int:
                 if left.is_dir(follow_symlinks=False) and (left / ".unfinished").is_file(follow_symlinks=False):
                     shutil.rmtree(left)
             said, problems = save(ROOT, state() / "itl", places, datetime.now(timezone.utc))
+            sealed = hand_over(places[0])
     except BlockingIOError:
         raise Problem("another backup is at work") from None
-    print(f"{said}, in {' and '.join(map(home, places))}", *(f"problem: {line}" for line in problems), sep="\n")
+    print(f"{said}, in {' and '.join(map(home, places))}", *(f"problem: {line}" for line in problems), *filter(None, [sealed]), sep="\n")
     return 1 if problems else 0
 
 

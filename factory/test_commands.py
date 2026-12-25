@@ -119,6 +119,7 @@ class Jobs(unittest.TestCase):
         with (mock.patch.object(queue, "view", return_value=briefs), mock.patch.object(jobs, "view", return_value=view) as report,
               mock.patch.object(changes, "line", return_value={"last": None, "maintenance": {"state": None}}),
               mock.patch("factory.services.backup.known", return_value=["itl-20200102T030405Z.tar.zst"]) as copies,
+              mock.patch("factory.services.backup.archived", return_value="itl-20200102T030405Z.tar.zst"),
               mock.patch("factory.services.dark_run.known", return_value=None) as beside,
               mock.patch("factory.services.dark_run.given", return_value=[]) as given,
               mock.patch.object(runs, "known", return_value=activity) as known):

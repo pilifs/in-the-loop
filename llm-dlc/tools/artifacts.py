@@ -32,8 +32,9 @@ person removes them from the bucket: what a mark stops is every read through the
 
 Access classes are buckets, since a prefix cannot keep a bucket-wide reader out: `ordinary` (job logs,
 outputs, diffs, records: every project agent reads it) and `restricted` (source transcripts, private
-run records, and anything not yet classified: the watcher's private analysis only). Neither is bound
-to the public Worker that serves redacted traces.
+run records, backups of itl's journals, and anything not yet classified: the watcher's private analysis
+only, except that a person at a terminal can fetch a backup). Neither is bound to the public Worker that
+serves redacted traces.
 
 Commands (python3 llm-dlc/tools/artifacts.py COMMAND ...):
   capture PATH --kind KIND --logical NAME [--run R] [--job J] [--attempt N] [--session S]
@@ -48,7 +49,7 @@ Commands (python3 llm-dlc/tools/artifacts.py COMMAND ...):
                         request is admitted by the host's transfer budget (transfers.py)
   status [--json]       custody: bytes and counts by state, oldest unverified, disk headroom, retries
   list [--run R] [--job J] [--attempt N] [--session S] [--source REV] [--digest D] [--kind K]
-       [--include-attempts] [--remote-only] [--json]
+       [--captured WHEN] [--include-attempts] [--remote-only] [--json]
   show ID [--json]      one occurrence: its receipt, state and where it can be read
   fetch ID --to DIR [--prefix]
                         fetch, verify and lay out an occurrence's members under DIR (offline when cached);
@@ -121,7 +122,8 @@ ORDINARY_KINDS = frozenset({
     # The release inventory's records (promotion.py): commit ids, session ids, digests, URLs and counts, nothing a log holds.
     "release-facts", "release-inventory", "release-receipt",
 })
-RESTRICTED_KINDS = frozenset({"session-transcript", "run-record", "watcher-record", "canary-restricted"})
+RESTRICTED_KINDS = frozenset({"session-transcript", "run-record", "watcher-record", "canary-restricted", "itl-backup"})
+PERSONS_KINDS = frozenset({"itl-backup"})  # of these, what a person at a terminal may fetch, to have it back on a new machine
 STATES = ("expected", "locally_sealed", "transferring", "remote_verified", "retryable_error", "missing_input",
           "integrity_failure", "withdrawn")
 WITHDRAWAL_SCHEMA = "itl-withdrawal/v1"
@@ -803,6 +805,17 @@ def local_marks(occurrence: str | None = None, log: tuple[str, str] | None = Non
             db.close()
     except sqlite3.Error:
         return None if occurrence is not None else []
+
+
+def last_verified(kind: str) -> str | None:
+    """The logical name of the newest occurrence of a kind that the store gave back unchanged, as this machine's journal
+    knows. Read without opening the journal for writing."""
+    path = home() / "journal.sqlite"
+    if not path.exists():
+        return None
+    with contextlib.closing(sqlite3.connect(f"file:{urllib.parse.quote(str(path))}?mode=ro", uri=True, timeout=30)) as db:
+        row = db.execute("SELECT logical FROM occurrences WHERE kind=? AND state='remote_verified' ORDER BY id DESC LIMIT 1", (kind,)).fetchone()
+    return row[0] if row else None
 
 
 class TraceClosures:
@@ -2291,20 +2304,22 @@ class Reader:
         write_durably(cached, data)
         return json.loads(data)
 
-    def catalog(self, remote_only: bool = False, withdrawn: bool = False) -> dict[str, dict]:
+    def catalog(self, remote_only: bool = False, withdrawn: bool = False, captured: str = "") -> dict[str, dict]:
         """Every occurrence that can be known of from here, by id: the store's receipts (verified), its intents
         (pending), the ordinary archive's stubs of restricted ones, and, on the capturing machine, the journal.
         Not the withdrawn ones (this machine's journal, the store's marks), unless `withdrawn`: they are then
-        listed with that state, for whoever looks at what was withdrawn."""
+        listed with that state, for whoever looks at what was withdrawn. With `captured`, how their ids begin, only
+        those are asked for: a fresh machine would otherwise read one document for each occurrence there ever was."""
         found: dict[str, dict] = {}
-        local = {} if self.journal is None or remote_only else {r["id"]: r for r in self.journal.rows()}
+        local = {} if self.journal is None or remote_only else {r["id"]: r for r in self.journal.rows() if r["id"].startswith(captured)}
+        within = f"{id_date(captured)}/{captured}" if captured else ""
         gone: set[str] = {i for i, r in local.items() if (r.get("custody") or {}).get("state") == "withdrawn"}
         try:
             if self.offline:
                 raise Unavailable("offline")
             store, keys = self.store("ordinary"), {}
             for prefix in ("intents/", "restricted/intents/", "occurrences/", "restricted/occurrences/", "withdrawn/"):
-                for key, _ in store.list(prefix):
+                for key, _ in store.list(prefix + within):
                     keys.setdefault(key.rsplit("/", 1)[1].removesuffix(".json"), {})[prefix] = key
             wanted = []
             for occurrence, by in keys.items():
@@ -2334,7 +2349,7 @@ class Reader:
                     found[occurrence] = doc
         except (StoreError, Unavailable) as e:  # the receipts already read are in the cache
             self.remote_error = None if self.offline else str(e)
-            for path in sorted((self.cache / "catalog" / "ordinary").glob("**/occurrences/*/*/*/*.json")):
+            for path in sorted((self.cache / "catalog" / "ordinary").glob(f"**/occurrences/*/*/*/{captured}*.json")):
                 doc = json.loads(path.read_text())
                 found.setdefault(doc["id"], doc)
             gone |= {path.stem for path in (self.cache / "catalog" / "ordinary" / "withdrawn").glob("*/*/*/*.json")}
@@ -2348,9 +2363,9 @@ class Reader:
                 del found[occurrence]
         return found
 
-    def find(self, remote_only: bool = False, withdrawn: bool = False, **where) -> list[dict]:
+    def find(self, remote_only: bool = False, withdrawn: bool = False, captured: str = "", **where) -> list[dict]:
         out = []
-        for doc in self.catalog(remote_only, withdrawn=withdrawn).values():
+        for doc in self.catalog(remote_only, withdrawn=withdrawn, captured=captured).values():
             source = doc.get("source") or {}
             checks = {
                 "run": doc.get("run"), "job": doc.get("job"), "session": doc.get("session"), "kind": doc.get("kind"),
@@ -2372,13 +2387,19 @@ class Reader:
         key = f"occurrences/{id_date(occurrence)}/{occurrence}.json"
         doc = self._get_json("ordinary", key)
         if doc is None:
+            pending = Unavailable(f"{occurrence} is pending: captured, but not yet verified in the store")
             stub = self._get_json("ordinary", f"restricted/{key}") or self._get_json("ordinary", f"restricted/intents/{id_date(occurrence)}/{occurrence}.json", immutable=False)
-            if stub is not None:
+            if stub is None:
+                if self._get_json("ordinary", f"intents/{id_date(occurrence)}/{occurrence}.json", immutable=False) is not None:
+                    raise pending
+                raise Unavailable(f"{occurrence} is not in the archive" + (" (as far as the cache says: offline)" if self.offline else ""))
+            if stub.get("kind") not in PERSONS_KINDS:
                 raise Unavailable(f"{occurrence} is restricted: its bytes are in the restricted archive, read only by the "
                                   "watcher's private analysis (artifacts.py analyze)")
-            if self._get_json("ordinary", f"intents/{id_date(occurrence)}/{occurrence}.json", immutable=False) is not None:
-                raise Unavailable(f"{occurrence} is pending: captured, but not yet verified in the store")
-            raise Unavailable(f"{occurrence} is not in the archive" + (" (as far as the cache says: offline)" if self.offline else ""))
+            if not person_at_terminal():
+                raise Unavailable(f"{occurrence} is restricted: only a person can fetch it, in a terminal of their own")
+            if (doc := self._get_json("restricted", key)) is None:
+                raise pending
         if (doc.get("custody") or {}).get("state") == "missing_input":
             gap = doc.get("gap") or {}
             raise Unavailable(f"{occurrence} has no bytes: {gap.get('reason', 'its output never materialized')}")
@@ -2513,9 +2534,9 @@ class Reader:
                 dest.parent.mkdir(parents=True, exist_ok=True)
                 tmp = dest.with_name(f".{dest.name}.{secrets.token_hex(4)}")
                 try:
-                    with open(tmp, "wb") as f:
+                    with open(tmp, "wb", opener=lambda path, flags: os.open(path, flags, 0o600)) as f:
                         self._write_member(access, m, f, sizes, scratch)
-                    os.chmod(tmp, int(m.get("mode", "644"), 8) & 0o755 | 0o600)
+                    os.chmod(tmp, int(m.get("mode", "644"), 8) & (0o700 if access == "restricted" else 0o755) | 0o600)
                     os.replace(tmp, dest)
                 finally:
                     tmp.unlink(missing_ok=True)
@@ -2751,21 +2772,29 @@ def log_from_archive(sha: str, dest: Path, remote: bool = True, *, strict: bool 
     return None
 
 
-def kick() -> bool:
+def kick(own_unit: bool = False) -> bool:
     """Start an uploader for this spool in the background, unless one is at work or uploads are left to a person
     (ITL_ORIGINALS_UPLOAD=manual): transfer starts when a capture seals, not at the next push. Whether one was
     started. Its output goes to upload.log in the spool. The machine's own archive is served by the default
     checkout's code under the host's environment (service_env), whichever checkout sealed: until 2026-12-03 the
-    uploader was the code and the environment of whoever sealed first, an unlanded line's included, for hours."""
+    uploader was the code and the environment of whoever sealed first, an unlanded line's included, for hours.
+    With `own_unit` it becomes a systemd service of its own, where there is systemd. A service asks for that, since
+    everything it starts itself counts towards its limits and is stopped when it ends."""
     import subprocess
     if off() or os.environ.get("ITL_ORIGINALS_UPLOAD") == "manual":
         return False
     theirs = hosts_code()
     tool = theirs[0] if theirs else Path(__file__).resolve()
+    words, env, log = [sys.executable, str(tool), "upload", "--drain", "--stay"], service_env(), home() / "upload.log"
+    if own_unit:
+        unit = ["systemd-run", "--user", "--quiet", "--collect", "--description=Upload to the private archive", f"--working-directory={home()}",
+                f"--property=StandardOutput=append:{log}", *(f"--setenv={name}" for name in sorted(env)), "--"]
+        with contextlib.suppress(OSError, subprocess.SubprocessError):
+            if subprocess.run([*unit, *words], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, env=env, timeout=30).returncode == 0:
+                return True
     try:
-        with open(home() / "upload.log", "ab") as log:
-            subprocess.Popen([sys.executable, str(tool), "upload", "--drain", "--stay"], stdin=subprocess.DEVNULL,
-                             stdout=log, stderr=log, start_new_session=True, cwd=str(home()), env=service_env())
+        with open(log, "ab") as out:
+            subprocess.Popen(words, stdin=subprocess.DEVNULL, stdout=out, stderr=out, start_new_session=True, cwd=str(home()), env=env)
         return True
     except OSError:
         return False
@@ -3122,6 +3151,7 @@ def main(argv: list[str] | None = None) -> int:
     identity(c)
     for flag in ("--digest", "--kind"):
         c.add_argument(flag)
+    c.add_argument("--captured", metavar="WHEN", default="", help="only ids that begin with this time in UTC, such as 20261225 for a day or 20261225T00 for its first hour")
     c.add_argument("--include-attempts", action="store_true")
     c.add_argument("--remote-only", action="store_true")
     c.add_argument("--withdrawn", action="store_true", help="list the withdrawn occurrences too, with that state")
@@ -3153,6 +3183,8 @@ def main(argv: list[str] | None = None) -> int:
     c = sub.add_parser("verify")
     c.add_argument("ids", nargs="*")
     args = p.parse_args(argv)
+    if args.cmd == "list" and not re.fullmatch(r"(\d{8}(T[0-9a-fZ-]*)?)?", args.captured):
+        p.error("--captured takes the beginning of an id, at least its day, such as 20261225")
 
     journal = lambda: Archive() if (home() / "journal.sqlite").exists() else None
     try:
@@ -3199,7 +3231,7 @@ def main(argv: list[str] | None = None) -> int:
                     print(f"  {e['state']}: object {e['digest'][:12]} after {e['attempts']} attempt(s): {e['last_error']}")
         elif args.cmd == "list":
             reader = Reader(journal=journal(), offline=args.offline)
-            found = reader.find(remote_only=args.remote_only, withdrawn=args.withdrawn, run=args.run, job=args.job, session=args.session,
+            found = reader.find(remote_only=args.remote_only, withdrawn=args.withdrawn, captured=args.captured, run=args.run, job=args.job, session=args.session,
                                 kind=args.kind, attempt=args.attempt, source=args.source, digest=args.digest)
             if not args.include_attempts and args.attempt is None:  # each job's last attempt only
                 last = {}
