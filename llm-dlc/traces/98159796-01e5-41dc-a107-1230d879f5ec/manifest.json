@@ -12,34 +12,35 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2026-12-24T21:51:41.611Z",
-  "duration_seconds": 263518,
+  "ended": "2026-12-25T00:29:08.419Z",
+  "duration_seconds": 272965,
   "stats": {
-    "turns": 92,
-    "api_calls": 2412,
-    "tool_calls": 3963,
+    "turns": 97,
+    "api_calls": 2456,
+    "tool_calls": 4051,
     "tool_errors": 62,
-    "compactions": 35,
+    "compactions": 36,
     "peak_context_tokens": 566434,
     "usage": {
-      "input_tokens": 4990,
-      "output_tokens": 5709174,
-      "cache_read_input_tokens": 815718264,
-      "cache_creation_input_tokens": 16992564
+      "input_tokens": 5084,
+      "output_tokens": 5817958,
+      "cache_read_input_tokens": 828120858,
+      "cache_creation_input_tokens": 17360767
     }
   },
   "tools": {
-    "Bash": 3824,
-    "Write": 35,
-    "Read": 28,
+    "Bash": 3908,
+    "Write": 36,
+    "Read": 29,
     "Agent": 21,
     "ToolSearch": 20,
     "WebSearch": 10,
     "SendMessage": 9,
-    "TaskStop": 8,
+    "TaskStop": 9,
     "ListAgents": 3,
     "Monitor": 3,
-    "mcp__easel__chart": 2
+    "mcp__easel__chart": 2,
+    "Skill": 1
   },
   "files_touched": [
     "~/.cache/in-the-loop/itl-init/clean/follow.sh",
@@ -59,6 +60,7 @@
     "~/.cache/in-the-loop/tmp/claude-1001/s/499746230479/scratchpad/race_child.py",
     "~/.cache/in-the-loop/tmp/claude-1001/s/499746230479/scratchpad/try_all.py",
     "~/.cache/in-the-loop/tmp/claude-1001/s/499746230479/scratchpad/try_decision.py",
+    "~/.claude/projects/-home-user-code-in-the-loop/memory/decision-lock-fix.md",
     "~/.claude/projects/-home-user-code-in-the-loop/memory/itl-agents-hooks-plan.md",
     "~/.claude/projects/-home-user-code-in-the-loop/memory/proof-results-plan.md",
     "~/code/in-the-loop-itl-init/engine/cli/src/events/hooks/caller.rs",
@@ -569,24 +571,38 @@
     {
       "index": 35,
       "started": "2026-12-24T21:16:40.230Z",
-      "ended": "2026-12-24T21:51:41.611Z",
-      "turns": 3,
-      "api_calls": 58,
+      "ended": "2026-12-24T22:15:02.869Z",
+      "turns": 4,
+      "api_calls": 73,
       "usage": {
-        "input_tokens": 120,
-        "output_tokens": 157335,
-        "cache_read_input_tokens": 18130947,
-        "cache_creation_input_tokens": 444029
+        "input_tokens": 152,
+        "output_tokens": 176225,
+        "cache_read_input_tokens": 25398654,
+        "cache_creation_input_tokens": 486355
       },
-      "peak_context_tokens": 465580
+      "peak_context_tokens": 507906
+    },
+    {
+      "index": 36,
+      "started": "2026-12-25T00:01:26.191Z",
+      "ended": "2026-12-25T00:29:08.419Z",
+      "turns": 4,
+      "api_calls": 29,
+      "usage": {
+        "input_tokens": 62,
+        "output_tokens": 89894,
+        "cache_read_input_tokens": 5134887,
+        "cache_creation_input_tokens": 325877
+      },
+      "peak_context_tokens": 347428
     }
   ],
   "log": {
-    "sha256": "9140df0b0bd0939ec3ea7b65bf2b2c93892cc2cb630248594a7e562474a118f1",
-    "bytes": 36961322,
-    "lines": 30664,
+    "sha256": "440f30e2b33a78705c6a263b45ec2e7acae6a8ab16f53a4f430a1477cd891174",
+    "bytes": 37810592,
+    "lines": 31308,
     "gzip_bytes": null,
-    "cutId": "39096a81a7efd0d22d52fb2324cbcea801142a2967d63360173779e33fd51215",
+    "cutId": "6333e240a5cbe8e69aa608f29c9507ed1c4b36a6d4052439a1e8385088d5c0ae",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -2321,6 +2337,14 @@
       "summary": "Commit a decision only after its command has let go of the lock",
       "body": "The commands allow, review and delegate write a decision or a proposal under this repository's lock and then commit it, and the commit takes the same lock itself. On 2026-12-24 such a command waited nine minutes for itself, with every landing behind it. d6a1dd040b40 gave the lock back for the commit but took it again afterwards, so after Ctrl+C the command could wait once more. Now the commit runs once the lock is free for good. No other command that takes this lock commits under it.\n\nWhoever asks for this lock while its own thread holds it stops at once, with an error that names the command. sync.py and the landings share one function for that, factory/base/repository_lock.py. Another thread still waits its turn, as two landings in one process do.\n\nIf the commit fails or is stopped, the command says that the decision is written but its commit did not finish, and prints the command that makes it. A decision that is committed already, such as the same proposal made twice, ends with 0.\n\nA command that cannot start now gives the lock back and leaves the journal of an earlier interrupted command alone. SPY-R found both.\n\nThe new tests use the real lock file and the real commit writer in a small repository, with a time limit, and run the printed command. On the code before d6a1dd040b40 all of them fail. 172 of 172 quick test files pass and 163 saved cases agree. No slow tests have run on this revision, as the user wants it.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "9140df0b0bd0939ec3ea7b65bf2b2c93892cc2cb630248594a7e562474a118f1"
+    },
+    {
+      "change_id": "mvqyokuuxzxtopmnykwuopxykyqqqkts",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Make the daily backup need less memory",
+      "body": "The peak of itl-backup.service rose from 487 to 947 MB in three runs, close to its limit of 1 GB. Most of that is file cache, which the kernel drops at the limit: the backup also succeeded with 440 MB. The programs themselves needed up to 430 MB. Git took 390 of them for the bundle of the writer's refs. With a smaller cache for delta bases it takes about 230, for a bundle of the same size and in the same time.\n\nThe other part grows. itl replay holds a listing of all events in memory, about four bytes for each byte of events, and the largest journal gained 17 MB of events in a day. itl history check finds the same damage in both formats, needs less than half of that memory and takes 0.3 instead of 2 seconds.\n\nMeasured with the real journals and temporary folders as destination, in a unit with the service's limit: the programs now need at most 272 MB, and a limit of 300 MB is enough. The service itself stays as it is. Quick tests: 94 in 7 files, 168 saved cases agree.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "440f30e2b33a78705c6a263b45ec2e7acae6a8ab16f53a4f430a1477cd891174"
     }
   ],
   "logs": {
@@ -3500,6 +3524,15 @@
       "lines": 30664,
       "gzip_bytes": null,
       "cutId": "39096a81a7efd0d22d52fb2324cbcea801142a2967d63360173779e33fd51215",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "440f30e2b33a78705c6a263b45ec2e7acae6a8ab16f53a4f430a1477cd891174": {
+      "url": null,
+      "bytes": 37810592,
+      "lines": 31308,
+      "gzip_bytes": null,
+      "cutId": "6333e240a5cbe8e69aa608f29c9507ed1c4b36a6d4052439a1e8385088d5c0ae",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }

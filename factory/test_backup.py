@@ -65,7 +65,7 @@ def frame(body: bytes) -> bytes:
 
 
 def asked(words, where, copy) -> str:
-    if words[0] != "itl" or words[1] not in ("replay", "events"):
+    if words[0] != "itl" or words[1] not in ("history", "events"):
         return ""
     folder = Path(words[-1])
     ends = backup.confirmed(folder)
@@ -76,7 +76,7 @@ def asked(words, where, copy) -> str:
         return "a pack is missing"
     begin = ends["packs"][-1]["events"] * 65536 if ends.get("packs") else 0
     text = "x" * begin + (folder / next(iter(sizes))).read_text()
-    return "" if words[1] == "replay" or any(head(text[:n])["sha256"] == words[4] for n in range(begin, len(text) + 1)) else "unknown"
+    return "" if words[1] == "history" or any(head(text[:n])["sha256"] == words[4] for n in range(begin, len(text) + 1)) else "unknown"
 
 
 def ledger(root, folder, rows=1) -> None:

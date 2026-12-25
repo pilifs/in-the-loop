@@ -978,6 +978,11 @@ on the other disk supplies that comparison. A failed check leaves a `.problem` a
 `python3 factory now` reports a problem with the latest copy or a delay of two days. Each disk keeps the last good copy of
 the latest 14 days with backups and the first good copy of every month.
 
+systemd counts the file cache in the memory peak of a run. So that number can reach the service's limit of 1 GB, and the
+kernel then drops cache instead of stopping anything. On 2026-12-25 the programs themselves needed 0.3 GB, and the backup
+also succeeded with a limit of 300 MB. What grows is `itl history check`: about two bytes for each byte in the file
+`events` of the largest journal, which had 43 MB, and four once that journal is packed.
+
 If the backup says a journal needs recovery, its last confirmed write may extend beyond both saved end markers. A power cut
 or a killed writer can leave that. The `.problem` archive keeps the growing files in full, so nothing is missing in it.
 The next command that may write to the journal finishes the recovery. The message names only the journal, and its checkout

@@ -226,9 +226,9 @@ def writer(root: Path, folder: Path) -> None:
     if (said := line.directory / TEXTS).is_dir():
         shutil.copytree(said, folder / TEXTS)
     refs = line.call("for-each-ref", "--format=%(refname)", PREFIX)
-    # Left to itself, Git took 2.4 GB for this. With these settings it takes 0.4 GB and a few seconds more.
-    line.call("-c", "pack.threads=1", "-c", "pack.windowMemory=32m", "bundle", "create", "--quiet", str(folder / "refs.bundle"),
-              "--stdin", data=refs + b"--not\nrefs/remotes/origin/develop\n")
+    # Left to itself, Git took 2.4 GB for this. With these settings it takes 0.2 GB and a few seconds more.
+    line.call("-c", "pack.threads=1", "-c", "pack.windowMemory=32m", "-c", "core.deltaBaseCacheLimit=4m",
+              "bundle", "create", "--quiet", str(folder / "refs.bundle"), "--stdin", data=refs + b"--not\nrefs/remotes/origin/develop\n")
 
 
 def journals(copy: Path) -> list[Path]:
@@ -248,8 +248,8 @@ def asked(words, where, copy: Path) -> str:
 
 
 def unreadable(root: Path, copy: Path) -> list[str]:
-    """Let itl, Git and SQLite read what they wrote."""
-    parts = [*((folder.name[:8], ["itl", "replay", str(folder)], copy) for folder in journals(copy)),
+    """Let itl, Git and SQLite read what they wrote. `itl replay` finds the same, but holds a list of all events in memory first."""
+    parts = [*((folder.name[:8], ["itl", "history", "check", str(folder)], copy) for folder in journals(copy)),
              *((file.parent.name[:8], ["itl", "work", "audit"], json.loads(file.read_bytes())["path"])
                for file in sorted(copy.glob("itl/repositories/*/home"))),
              ("the writer's refs", ["git", "bundle", "verify", "--quiet", str(copy / "writer/refs.bundle")], root)]
