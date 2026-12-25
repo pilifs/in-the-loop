@@ -77,16 +77,19 @@ def outstanding_work(jobs, most=3):
     """What the outstanding jobs of a `jobs_of` answer wait for, by name. The queue's own reason names a missing
     receipt. Finished jobs come first, since they need only a collect."""
     said = jobs.get("outstandingWhy") or {}
+    outstanding = jobs["outstanding"]
+    count = len(outstanding)
+    # Leave negative limits and other slice arguments to ids[:most] below.
+    keep = most if isinstance(most, int) and most >= 0 else count
     done, rest = [], []
     finished = 0
-    for ident in jobs["outstanding"]:
+    for ident in outstanding:
         if (said.get(ident) or {}).get("state") == "finished":
             finished += 1
             preview = done
         else:
             preview = rest
-        # A negative slice counts from the end, so keep that whole group until its size is known.
-        if len(preview) < most or most < 0:
+        if len(preview) < keep:
             preview.append(ident)
 
     def named(ids, total):
@@ -97,7 +100,6 @@ def outstanding_work(jobs, most=3):
             lines.append(f"{ident}: {why if len(why) <= 120 else why[:117] + '...'}")
         return "; ".join(lines) + (f"; and {total - most} more" if total > most else "")
 
-    count = len(jobs["outstanding"])
     waiting = count - finished
     parts = [f"{count} outstanding job{'s' if count > 1 else ''}"]
     if finished:

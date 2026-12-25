@@ -1,11 +1,13 @@
 """The machine budget agent sessions and verification jobs share (machine_budget.py), on state folders of the test's own."""
 import contextlib
+import gc
 import io
 import json
 from pathlib import Path
 import tempfile
 import unittest
 from unittest import mock
+import weakref
 
 from factory.briefs import brief_queue
 from factory.briefs import machine_budget as budget
@@ -173,6 +175,26 @@ class JobsOfARun(unittest.TestCase):
                              f"{n} outstanding jobs. {half} only to collect (python3 jobs/pipeline.py collect): "
                              f"0: finished; 2: finished; 4: finished; and {half - 3} more. "
                              f"{half} not finished: 1: queued; 3: queued; 5: queued; and {half - 3} more")
+
+    def test_default_preview_releases_hidden_ids_as_it_counts(self):
+        class JobID(str):
+            pass
+
+        class Backlog(list):
+            def __iter__(self):
+                live = weakref.WeakSet()
+                for key in super().__iter__():
+                    ident = JobID(key)  # Only the formatter can keep this copy after the next yield.
+                    live.add(ident)
+                    yield ident
+                gc.collect()
+                self.retained = len(live)
+
+        keys = [str(i) for i in range(200)]
+        reasons = {key: {"state": "queued" if i % 2 else "finished"} for i, key in enumerate(keys)}
+        ids = Backlog(keys)
+        budget.outstanding_work({"outstanding": ids, "outstandingWhy": reasons})
+        self.assertLessEqual(ids.retained, 7)  # Three per group plus the current ID.
 
 
 if __name__ == "__main__":
