@@ -5,6 +5,8 @@
 //!
 //! All of this takes the folder of a history, see [Store::location]. So it
 //! also works for a checkout that is gone.
+mod verify;
+
 use super::{
     busy_lock, pack, past::{self, stream, Subject}, payload::{self, Digest, Payloads}, private, reached, rows, Access, Ends, Fence, Head, Lookup, Part,
     Pause, Result, Store, Tip, PARTS, PATIENT,
@@ -149,13 +151,23 @@ pub fn check_copy(dir: PathBuf) -> Result<Checked> { check_all(Store::lock_copy(
 
 fn check_all(store: Store) -> Result<Checked> {
     let ends = if store.payloads.file.is_some() { Some(Ends::load(&store.dir)?) } else { None };
-    let (store, history) = store.released().indexed()?;
-    let Some(history) = history else { return Err("no recorded history".into()) };
-    let (named, groups) = (named(&store), history.groups().len());
-    at_once(8, &named, |digest| store.payload(*digest).map(drop))?;
+    let Store { dir, stream, access: Access::Reader(journal), payloads, .. } = store.released()
+        else { return Err("no recorded history".into()) };
+    let records = journal.head.next;
+    let (groups, named) = verify::scan(&stream, &journal)?;
+    drop(journal);
+
     let packs = ends.map_or(vec![], |ends| ends.packs);
-    pack::check(&store.dir, &store.stream, &packs, 0)?;
-    Ok(Checked { records: history.head().next, groups, payloads: named.len(), packs: packs.len(), rows: true })
+    // Build the table of last payload locations once, before sharing it.
+    // Nearby payloads often occupy the same 4 MiB block. Limit concurrent
+    // decompressions while still allowing checksums to run in parallel.
+    if let Some(first) = named.first() { payloads.place(*first)?; }
+    let threads = if pack::blocks(packs.last(), Part::Payloads) > 0 { 2 } else { 8 };
+    at_once(threads, &named, |digest| payloads.load(*digest).map(drop))?;
+    let checked = Checked { records, groups, payloads: named.len(), packs: packs.len(), rows: true };
+    drop((named, payloads));
+    pack::check(&dir, &stream, &packs, 0)?;
+    Ok(checked)
 }
 
 /// What a switch found, once it has checked every group and every payload.
