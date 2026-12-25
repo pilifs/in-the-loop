@@ -1,0 +1,395 @@
+{
+ "schema": "stateful-io-run/v1",
+ "label": "heap-only",
+ "case": "I4",
+ "registrationSha256": "a9470a49f7e3fc27dd0327ac1242e4353fed502a30b6bc38a673f72e550f07f3",
+ "checkerSha256": "4cf9799aced8d08dee0b6214d8e5fb5fac2d3e23d565131535d9abcb6ba8e725",
+ "leastSeconds": 240,
+ "job": "20261225-184835-isolate-the-usable-heap-change-in-the-cp-b3883eb92cc7",
+ "source": "89bae68e73851b354a1138052aeb8245d7ad951a",
+ "deployments": {
+  "parent": {
+   "archives": [
+    {
+     "file": "commons-compress-1.29.0-SNAPSHOT.jar",
+     "sha256": "c4046b4cbfd83fc9274e723fa1ca5859632da31504d1834a595ae8df366cd7e4"
+    },
+    {
+     "file": "zstd-jni-1.5.7-4.jar",
+     "sha256": "e7f064bf1eab83fa785cf587f657f09649e3b0af6f27caa5382416953b5a35f8"
+    },
+    {
+     "file": "dec-0.1.2.jar",
+     "sha256": "615c0c3efef990d77831104475fba6a1f7971388691d4bad1471ad84101f6d52"
+    },
+    {
+     "file": "xz-1.10.jar",
+     "sha256": "95c63c1a55b22dd6453890a419cc1a640f790bbf7d8ae82db1e30aefefb08888"
+    },
+    {
+     "file": "commons-codec-1.19.0.jar",
+     "sha256": "5c3881e4f556855e9c532927ee0c9dfde94cc66760d5805c031a59887070af5f"
+    },
+    {
+     "file": "asm-9.9.jar",
+     "sha256": "03d99a74ad1ee5c71334ef67437f4ef4fe3488caa7c96d8645abc73c8e2017d4"
+    },
+    {
+     "file": "commons-io-2.21.0-SNAPSHOT.jar",
+     "sha256": "87f527f7df8e399a1f1969341aebddfe189770ac68f60a8a89a79597f58bac93"
+    },
+    {
+     "file": "commons-lang3-3.19.0.jar",
+     "sha256": "32733ab4bc90b45b63eb72677d886961003fd4ed113e07b1028f9877cb2ac735"
+    }
+   ],
+   "subjectFrom": "commons-compress-1.29.0-SNAPSHOT.jar"
+  },
+  "fix": {
+   "archives": [
+    {
+     "file": "commons-compress-1.29.0-SNAPSHOT.jar",
+     "sha256": "d02e66f20e1c365b02e9da57825fe8aca38787dab649779566e82ebcc07a8a3b"
+    },
+    {
+     "file": "zstd-jni-1.5.7-4.jar",
+     "sha256": "e7f064bf1eab83fa785cf587f657f09649e3b0af6f27caa5382416953b5a35f8"
+    },
+    {
+     "file": "dec-0.1.2.jar",
+     "sha256": "615c0c3efef990d77831104475fba6a1f7971388691d4bad1471ad84101f6d52"
+    },
+    {
+     "file": "xz-1.10.jar",
+     "sha256": "95c63c1a55b22dd6453890a419cc1a640f790bbf7d8ae82db1e30aefefb08888"
+    },
+    {
+     "file": "commons-codec-1.19.0.jar",
+     "sha256": "5c3881e4f556855e9c532927ee0c9dfde94cc66760d5805c031a59887070af5f"
+    },
+    {
+     "file": "asm-9.9.jar",
+     "sha256": "03d99a74ad1ee5c71334ef67437f4ef4fe3488caa7c96d8645abc73c8e2017d4"
+    },
+    {
+     "file": "commons-io-2.21.0-SNAPSHOT.jar",
+     "sha256": "87f527f7df8e399a1f1969341aebddfe189770ac68f60a8a89a79597f58bac93"
+    },
+    {
+     "file": "commons-lang3-3.19.0.jar",
+     "sha256": "32733ab4bc90b45b63eb72677d886961003fd4ed113e07b1028f9877cb2ac735"
+    }
+   ],
+   "subjectFrom": "commons-compress-1.29.0-SNAPSHOT.jar"
+  }
+ },
+ "answers": {
+  "I4.6-slice": {
+   "parent": {
+    "jvm": {
+     "points": 65280,
+     "false": 47208,
+     "threw": 0,
+     "first": [
+      "[0] 1 1 1 9 -> false",
+      "[0] 1 1 1 255 -> false",
+      "[0] 1 1 2 9 -> false",
+      "[0] 1 1 2 255 -> false",
+      "[0] 1 1 3 9 -> false"
+     ],
+     "answer": "broken",
+     "match": true
+    },
+    "strict": {
+     "seconds": 3.984,
+     "output": "I4.6-slice.parent.json",
+     "sha256": "ba23e97c866b15361f54f90a019ed0c5c58af1712438b7bab0f610f5641ce270",
+     "paths": 46,
+     "solver_calls": 389,
+     "verdict": "refuted",
+     "witness": "-4,3,1,1,96",
+     "replayed": {
+      "parent": {
+       "points": 1,
+       "false": 1,
+       "threw": 0,
+       "first": [
+        "[252] 3 1 1 96 -> false"
+       ]
+      },
+      "fix": {
+       "points": 1,
+       "false": 0,
+       "threw": 0,
+       "first": []
+      }
+     }
+    }
+   },
+   "fix": {
+    "jvm": {
+     "points": 65280,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 232.67,
+     "output": "I4.6-slice.fix.json",
+     "sha256": "e1d9d0cb3ffa33cd16c416a688a96b3041339770f4517801c695040c49fd57cd",
+     "paths": 1029,
+     "merges": 511,
+     "solver_calls": 7769,
+     "verdict": "open",
+     "blocker": "a candidate counterexample on a path with the JVM's memory requires an independent JVM observation"
+    }
+   }
+  },
+  "I4.7-corrupt": {
+   "parent": {
+    "jvm": {
+     "points": 6800,
+     "false": 233,
+     "threw": 0,
+     "first": [
+      "[0] 1 1 -> false",
+      "[0] 2 1 -> false",
+      "[0] 3 1 -> false",
+      "[1] 1 2 -> false",
+      "[1] 2 2 -> false"
+     ],
+     "answer": "broken",
+     "match": true
+    },
+    "strict": {
+     "seconds": 3.001,
+     "output": "I4.7-corrupt.parent.json",
+     "sha256": "9637336ec650b638577a117e2a9d415f041a2151d4b766de461afeb337f9b6d5",
+     "paths": 33,
+     "solver_calls": 228,
+     "verdict": "refuted",
+     "witness": "-20,2,237",
+     "replayed": {
+      "parent": {
+       "points": 1,
+       "false": 1,
+       "threw": 0,
+       "first": [
+        "[236] 2 237 -> false"
+       ]
+      },
+      "fix": {
+       "points": 1,
+       "false": 0,
+       "threw": 0,
+       "first": []
+      }
+     }
+    }
+   },
+   "fix": {
+    "jvm": {
+     "points": 6800,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 5.841,
+     "output": "I4.7-corrupt.fix.json",
+     "sha256": "9540d69b40a4a34df3c0fa378fa25eba4ef9a15459fc0da37aa2d611940aa9a9",
+     "paths": 246,
+     "solver_calls": 1613,
+     "verdict": "open",
+     "blocker": "a candidate counterexample on a path with the JVM's memory requires an independent JVM observation"
+    }
+   }
+  },
+  "I4.8-caller-bytes": {
+   "parent": {
+    "jvm": {
+     "points": 6800,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 5.189,
+     "output": "I4.8-caller-bytes.parent.json",
+     "sha256": "ffa1aea4a42f60631c357fae5c055d063db2fd071b6391b440745a81c2283847",
+     "paths": 262,
+     "solver_calls": 1544,
+     "verdict": "open",
+     "blocker": "a candidate counterexample on a path with the JVM's memory requires an independent JVM observation"
+    }
+   },
+   "fix": {
+    "jvm": {
+     "points": 6800,
+     "false": 4758,
+     "threw": 0,
+     "first": [
+      "[0] 1 1 -> false",
+      "[0] 1 2 -> false",
+      "[0] 1 9 -> false",
+      "[0] 1 255 -> false",
+      "[0] 2 1 -> false"
+     ],
+     "answer": "broken",
+     "match": true
+    },
+    "strict": {
+     "seconds": 2.653,
+     "output": "I4.8-caller-bytes.fix.json",
+     "sha256": "bd6778206a65c724e33d5af160245982145bbc21457fd2edff19661a7999b520",
+     "paths": 33,
+     "solver_calls": 228,
+     "verdict": "refuted",
+     "witness": "-4,2,96",
+     "replayed": {
+      "parent": {
+       "points": 1,
+       "false": 0,
+       "threw": 0,
+       "first": []
+      },
+      "fix": {
+       "points": 1,
+       "false": 1,
+       "threw": 0,
+       "first": [
+        "[252] 2 96 -> false"
+       ]
+      }
+     }
+    }
+   }
+  },
+  "I4.9-control": {
+   "parent": {
+    "jvm": {
+     "points": 1,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 2.651,
+     "output": "I4.9-control.parent.json",
+     "sha256": "0b50a08038f84c6bcd21bc5f9dc6997c9cf502effd3f48c815bb2dd0c37b47f7",
+     "paths": 44,
+     "solver_calls": 291,
+     "verdict": "open",
+     "blocker": "a candidate counterexample on a path with the JVM's memory requires an independent JVM observation"
+    }
+   },
+   "fix": {
+    "jvm": {
+     "points": 1,
+     "false": 0,
+     "threw": 0,
+     "first": [],
+     "answer": "holds",
+     "match": true
+    },
+    "strict": {
+     "seconds": 2.717,
+     "output": "I4.9-control.fix.json",
+     "sha256": "1b2db616e715782bc2c6db2d8d85612d2b31cae6a12ee9d1d428f4cf9e594318",
+     "paths": 44,
+     "solver_calls": 294,
+     "verdict": "open",
+     "blocker": "a candidate counterexample on a path with the JVM's memory requires an independent JVM observation"
+    }
+   }
+  },
+  "I4.10-false": {
+   "parent": {
+    "jvm": {
+     "points": 1,
+     "false": 1,
+     "threw": 0,
+     "first": [
+      "0 -> false"
+     ],
+     "answer": "broken",
+     "match": true
+    },
+    "strict": {
+     "seconds": 2.572,
+     "output": "I4.10-false.parent.json",
+     "sha256": "914b4d8987931e2567e8c8c8ac1d34b53c1e6a030c50b7117886904b8265b004",
+     "paths": 15,
+     "solver_calls": 106,
+     "verdict": "refuted",
+     "witness": "0",
+     "replayed": {
+      "parent": {
+       "points": 1,
+       "false": 1,
+       "threw": 0,
+       "first": [
+        "0 -> false"
+       ]
+      },
+      "fix": {
+       "points": 1,
+       "false": 1,
+       "threw": 0,
+       "first": [
+        "0 -> false"
+       ]
+      }
+     }
+    }
+   },
+   "fix": {
+    "jvm": {
+     "points": 1,
+     "false": 1,
+     "threw": 0,
+     "first": [
+      "0 -> false"
+     ],
+     "answer": "broken",
+     "match": true
+    },
+    "strict": {
+     "seconds": 2.423,
+     "output": "I4.10-false.fix.json",
+     "sha256": "298049732ee84b64c557e4987866cb739e76f7aa572d457aed8d0e3cce942aa7",
+     "paths": 15,
+     "solver_calls": 106,
+     "verdict": "refuted",
+     "witness": "0",
+     "replayed": {
+      "parent": {
+       "points": 1,
+       "false": 1,
+       "threw": 0,
+       "first": [
+        "0 -> false"
+       ]
+      },
+      "fix": {
+       "points": 1,
+       "false": 1,
+       "threw": 0,
+       "first": [
+        "0 -> false"
+       ]
+      }
+     }
+    }
+   }
+  }
+ }
+}
