@@ -1,4 +1,6 @@
 """Briefs and their order."""
+from collections import Counter
+
 from ..areas import ROOT, load, tool, whole
 from ..run import CHANGE, START, Answer, Refused, command
 from ..words import cut, home, when
@@ -13,11 +15,25 @@ def view() -> dict:
         raise Refused(str(no)) from None
 
 
+def running(row: dict) -> bool:
+    return any(str(run).endswith(" (running)") for run in (row.get("runs") or {}).values())
+
+
+def kept_by(row: dict) -> list[str]:
+    """What keeps a brief from going on, although it may have begun. The mark `parked` can outlast the return of its run."""
+    return (["parked"] if row.get("parked") and not running(row) else []) + (["pending intake"] if row.get("pendingAdmission") else [])
+
+
 def said(view: dict, short: bool = False) -> list[str]:
     hold, aside = view.get("hold") or {}, view["deadLetter"]
     away = {row["name"] for row in aside}
     rows = [row for row in view["queue"] if row["state"] not in ("done", "removed") and row["name"] not in away]
-    working, waiting = [r for r in rows if r["state"] != "queued"], [r for r in rows if r["state"] == "queued"]
+    waits = lambda row: row["state"] == "queued" or bool(kept_by(row)) and not running(row)
+    working, waiting = [r for r in rows if not waits(r)], [r for r in rows if waits(r)]
+    turn = {view.get("current"), *(view.get("turns") or {}).values()} - {None}
+    # A brief that is both parked and pending is one brief, so it has a count of its own.
+    kinds = Counter(" with ".join(why) for r in waiting if (why := kept_by(r)))
+    tally = f" ({', '.join(f'{n} {kind}' for kind, n in kinds.items())})" if kinds else ""
     lines = [f"on hold since {when(hold.get('at') or hold.get('since'))}: {cut(hold.get('reason'))}" if hold else "the queue is running"]
     if plan := view.get("plannedHold"):
         lines += [] if plan.get("heldSince") else [f"to be held {'again ' if hold else ''}after {', '.join(plan['awaited']) or 'the next step'}: "
@@ -25,12 +41,28 @@ def said(view: dict, short: bool = False) -> list[str]:
         lines += [f"goes on to its landing under the hold: {', '.join(plan['goesOn'])}"] if plan["goesOn"] and not short else []
         lines += [f"lands its setup under the hold, the domain run waits: {', '.join(plan['landsSetup'])}"] if plan["landsSetup"] and not short else []
         lines += [f"the hold stops the early setup of {', '.join(plan['stopsSetups'])}"] if plan["stopsSetups"] else []
-    line = lambda row: f"{row['name']}  {row['state']}, next {row['nextStep'] or 'nothing'}  ({cut(row['agent'].split(', session')[0], 60)})"
+
+    def named(row):
+        why = kept_by(row)
+        return row["name"] + (f" ({', '.join(why + ['has the turn'] * (row['name'] in turn and waits(row)))})" if why else "")
+
+    def line(row):
+        why, has_turn = kept_by(row), row["name"] in turn
+        facts = [row["state"], *(["parked"] if "parked" in why else []),
+                 *(["has the turn" if has_turn else "waits for its turn"] if why and turn and waits(row) else [])]
+        # No phase starts before the intake is finished, so its hint takes the place of the next step.
+        facts.append((noted(row["waitingFor"]) if row.get("waitingFor") else "pending intake") if "pending intake" in why
+                     else f"next {row['nextStep'] or 'nothing'}")
+        return f"{row['name']}  {', '.join(facts)}  ({cut(row['agent'].split(', session')[0], 60)})"
+
     if short:
-        lines.append(f"at work: {', '.join(r['name'] for r in working) or 'nothing'}. Waiting: {len(waiting)}" + (f", first {waiting[0]['name']}" if waiting else ""))
+        # The first in the queue, and every other one that keeps its workspace's turn although it can't go on.
+        first = [named(r) for i, r in enumerate(waiting) if i == 0 or kept_by(r) and r["name"] in turn]
+        lines.append(f"at work: {', '.join(map(named, working)) or 'nothing'}. Waiting: {len(waiting)}{tally}"
+                     + (f", first {' and '.join(first)}" if first else ""))
     else:
         lines += [f"at work: {len(working) or 'nothing'}", *(f"  {line(r)}" for r in working)]
-        lines += [f"waiting: {len(waiting) or 'nothing'}", *(f"  {line(r)}" for r in waiting)]
+        lines += [f"waiting: {len(waiting) or 'nothing'}{tally}", *(f"  {line(r)}" for r in waiting)]
     lines += [f"needs a person: {row['run']}: {cut(row.get('reason'))}" for row in view["needsAPerson"]]
     if not short:
         lines += [f"set aside: {r['name']}  since {when(r.get('since'))}: {cut((r.get('blocker') or {}).get('why'), 110)}" for r in aside]

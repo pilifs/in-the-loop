@@ -61,6 +61,70 @@ class Queue(unittest.TestCase):
         held = queue.said({**by_hand, "plannedHold": {**plan, "heldSince": "x", "awaited": [], "stopsSetups": []}}, short=True)
         self.assertEqual(held[1:], ["at work: nothing. Waiting: 0"])
 
+    def both(self, *rows, aside=(), **view):
+        """What the two views say of these briefs. The rows of the long one follow its two counts."""
+        view = {"queue": list(rows), "deadLetter": [{"name": name} for name in aside], "needsAPerson": [], **view}
+        before = json.dumps(view)
+        short, long = queue.said(view, short=True), queue.said(view)
+        self.assertEqual(json.dumps(view), before, "the data stays as it was")
+        briefs = [line.strip().removesuffix("  (claude a-model high)") for line in long if line.startswith("  ")]
+        self.assertEqual(sorted(line.split("  ")[0] for line in briefs), sorted({r["name"] for r in rows if r["state"] != "done"} - set(aside)), "each open brief once")
+        at_work, waiting = (next(line for line in long if line.startswith(word)) for word in ("at work: ", "waiting: "))
+        self.assertIn(waiting.replace("waiting: ", "Waiting: ").replace("nothing", "0"), short[-1], "both views count alike")
+        self.assertEqual(int(at_work.split()[-1].replace("nothing", "0")) + int(waiting.split()[1].replace("nothing", "0")), len(briefs))
+        return short[-1], briefs
+
+    def test_a_parked_brief_and_a_pending_intake_wait_and_say_why(self):
+        hint = "pending intake: brief_queue.py intake resume pend"
+        pend = brief("pend", "queued", pendingAdmission=True, waitingFor=hint)
+        park = brief("park", "domain", nextStep="domain-land", parked={"at": LONG, "by": "x"}, runs={"domain": "park (stopped)"})
+        act, plain = brief("act", "domain", nextStep="domain-land", runs={"domain": "act (running)"}), brief("plain", "queued")
+        # The turn of the first workspace is the pending brief's. Nobody goes before it there.
+        self.assertEqual(self.both(pend, park, act, plain, current="pend", turns={"one": "pend", "two": "act"}), (
+            "at work: act. Waiting: 3 (1 pending intake, 1 parked), first pend (pending intake, has the turn)",
+            ["act  domain, next domain-land", f"pend  queued, has the turn, {hint}", "park  domain, parked, waits for its turn, next domain-land",
+             "plain  queued, next domain-start"]))
+        # In a second workspace the one with the turn is named too, although others stand before it in the queue.
+        self.assertEqual(self.both(act, plain, pend, current="act", turns={"one": "act", "two": "pend"})[0],
+                         "at work: act. Waiting: 2 (1 pending intake), first plain and pend (pending intake, has the turn)")
+        # Its turn is back, but its run is only continued by the next step of the queue. A hold or a set-aside brief changes nothing in that.
+        aside = brief("aside", "domain", parked=True)
+        plan = {"plannedHold": {"since": LONG, "reason": "a look", "awaited": ["z"], "goesOn": [], "landsSetup": [], "stopsSetups": []}}
+        for more in ({}, {"hold": {"at": LONG, "reason": "a look"}}, plan):
+            self.assertEqual(self.both(aside, park, plain, aside=["aside"], current="park", **more), (
+                "at work: nothing. Waiting: 2 (1 parked), first park (parked, has the turn)",
+                ["park  domain, parked, has the turn, next domain-land", "plain  queued, next domain-start"]))
+        # The mark goes with the next save. A run that is back already is at work.
+        back = {**park, "runs": {"domain": "park (running)"}}
+        self.assertEqual(self.both(back, current="park"), ("at work: park. Waiting: 0", ["park  domain, next domain-land"]))
+
+    def test_parked_and_pending_at_once_is_one_brief_and_old_data_needs_no_new_fields(self):
+        one = brief("one", "domain", parked=True, pendingAdmission=True, waitingFor="pending intake: resume one")
+        self.assertEqual(self.both(one, brief("two", "domain", parked=True), current="one"), (
+            "at work: nothing. Waiting: 2 (1 parked with pending intake, 1 parked), first one (parked, pending intake, has the turn)",
+            ["one  domain, parked, has the turn, pending intake: resume one", "two  domain, parked, waits for its turn, next domain-start"]))
+        # Without the later fields nothing is said about a turn or a hint.
+        bare = [{k: v for k, v in brief(name, state, **more).items() if k != "runs"}
+                for name, state, more in (("a", "queued", {"pendingAdmission": True}), ("b", "setup", {"parked": True}), ("c", "review", {}))]
+        self.assertEqual(self.both(*bare), ("at work: c. Waiting: 2 (1 pending intake, 1 parked), first a (pending intake)",
+                                            ["c  review, next domain-start", "a  queued, pending intake", "b  setup, parked, next domain-start"]))
+
+    def test_the_queue_file_gives_the_views_what_they_need(self):
+        keeper = queue.load("factory.briefs.brief_queue")
+        entry = lambda name, state, where, **more: {"name": name, "state": state, "source": "b.md", "copy": "b.md", "runs": {}, "done": [],
+                                                    "settings": {"workspace": where, "setup": "none"}, **more}
+        begun = {"runs": {"domain": "park"}, "done": ["domain-start"]}
+        entries = [entry("pend", "queued", "one", intake={"pending": True}), entry("park", "domain", "one", parked={"at": LONG, "by": "x"}, **begun),
+                   entry("act", "domain", "two", runs={"domain": "act"}, done=["domain-start"])]
+        with tempfile.TemporaryDirectory() as tmp:
+            file = Path(tmp) / keeper.QUEUE
+            file.parent.mkdir(parents=True)
+            file.write_text(json.dumps({"defaults": {}, "entries": entries}))
+            view = keeper.describe(Path(tmp))
+        self.assertEqual(queue.said(view, short=True)[1:], [
+            "at work: act. Waiting: 2 (1 pending intake, 1 parked), first pend (pending intake, has the turn)"])
+        self.assertIn("pending intake: brief_queue.py intake resume pend", queue.said(view)[4])
+
     def test_a_planned_hold_is_handed_on_with_its_names(self):
         with mock.patch.object(queue, "tool") as tool, mock.patch.object(queue, "whole"):
             queue.hold(reason="update itl", after=["a", "b"], finish_setup=["c"])

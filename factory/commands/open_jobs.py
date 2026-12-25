@@ -37,6 +37,10 @@ REASON = {
     "dependency-blocked": "a prerequisite cannot run here",
     "source-permission": "a readiness request needs source permission",
 }
+# These say that a job has prerequisites. While holds apply, the text says no more than that it can't start.
+OF_PREREQUISITES = frozenset(("blocked", "waiting", "dependency-held", "dependency-blocked", "source-permission"))
+FIRST = ("failed", "unknown", "waiting", "satisfied")  # what stops a job comes before what doesn't
+SHOWN = 3
 
 
 def _time(at):
@@ -52,7 +56,7 @@ def answer(data):
     if data["restricted"]:
         lines.append(f"Live holds apply · {data['withheld']} rows withheld on this page")
     for row in data["items"]:
-        reason = REASON[row["reason"]]
+        reason = "not ready to start" if data["restricted"] and row["reason"] in OF_PREREQUISITES else REASON[row["reason"]]
         if row["cancelled"]:
             reason += " after cancellation"
         details = [row["state"], reason]
@@ -65,9 +69,13 @@ def answer(data):
         if row.get("deadline"):
             details.append("collection window ends by " + _time(row["deadline"]))
         lines.append(f"  {row['job']}  " + " · ".join(details))
-        for dep in row.get("dependencies", ())[:3]:
+        known = row.get("dependencies", ())
+        for dep in sorted(known, key=lambda dep: FIRST.index(dep["outcome"]))[:SHOWN]:
             target = dep["target"][:12] if dep["kind"] == "readiness" else dep["target"]
             lines.append(f"    {dep['kind']} {target} · {dep['outcome']}")
+        if known and (left := row["needs"] - SHOWN) > 0:
+            unread = row["needs"] - len(known)
+            lines.append(f"    {left} more not shown" + (f", and the outcome of {unread} of them is not known here" if unread else ""))
     if data["attempts"]:
         lines.append(f"Retained attempts checked at {_time(data['attempts_at'])}")
     for attempt in data["attempts"]:

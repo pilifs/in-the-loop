@@ -1105,6 +1105,22 @@
       "log_sha256": "145e5ed1f1b58c42ec0bb5ac19e84e2f85f99d9d284a85c1899c0505a261f4ea"
     },
     {
+      "change_id": "qynurrqmlrtzrzxrmqsqnmlmkymkmnww",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Say which briefs are parked or wait for their intake",
+      "body": "`python3 factory now` and `queue list` called every brief that had begun \"at work\", also one that was moved back in the queue. A brief whose intake isn't finished was listed as next, with domain-start as its step, although no phase of it can start.\n\nBoth views now count such briefs as waiting, each open brief once, and say why. They name the ones that keep their workspace's turn, so that a later brief doesn't look as if it could go first. The long view shows how to finish the intake. A parked brief whose run is running again is at work. Only the wording changes: the data, the order and the exit codes are the same, and a queue without such briefs reads as before.\n\nVerified with made-up queues, one of them read through the real describe from a temporary folder. The three new tests fail on the old code. 1,711 quick tests and 192 replays pass in run 08697a07eca24e2fa3bbabc2008b4242. The 1,603 slower tests that the selection left out haven't run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "659d126489782b133422c20e4e58008d3e059c5db0fd9affa799d4808cfaad6f"
+    },
+    {
+      "change_id": "vppmpxqmluxustnlwqyruznmkwxtrutl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Show what stops a job before what doesn't",
+      "body": "`python3 factory store open` listed the first three prerequisites of a job in their given order. With three finished ones and a failed fourth, the failed one was missing. It now shows at most three in the order failed, unknown, waiting, satisfied, keeps the given order within each group, and says how many it leaves out. The reader returns at most 100, so the text says for how many of the others the outcome isn't known.\n\nWhile live holds apply, the text of a reason could still say that a job has prerequisites, or that one is held. la-r noticed it. Those five reasons now read \"not ready to start\" there. The data, exit codes, order of the jobs and paging are the same.\n\nVerified with made-up rows, some of them passed through the reader's own restriction. The new tests fail on the old code. 1,712 quick tests and 192 replays pass for both commits of the round in run 110b2b5335894a7d9b31f9c58df3d99b. The 1,605 slower tests that the selection left out haven't run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "e7b8d6a77248792dea6ec1ea9cb0b584d3a16715c2406c3a0aeb141a6050cde4"
+    },
+    {
       "change_id": "lsytmzyxnqzmlzlpprxszyymzmouztvs",
       "commit_id": null,
       "immutable": false,
@@ -1515,6 +1531,15 @@
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     },
+    "659d126489782b133422c20e4e58008d3e059c5db0fd9affa799d4808cfaad6f": {
+      "bytes": 14862447,
+      "lines": 13746,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "67f5c36b55d85003cd6d63d455dba9a00787fd2c8a738ead92ca5ee2fccc547a",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
     "67507795e3289b600e50e8c249436ec05b59f1858f7cb61ce78f8581d9b4e345": {
       "bytes": 4952025,
       "lines": 4363,
@@ -1665,6 +1690,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "99701a94f33c0bc61ca28234da66e06624e09d61b760dbcffbd7126f27caa62c",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "8c00c7751d3221c425b8f65927598628fdc2c0d3d987eca22c070fcb9bd72d50": {
+      "bytes": 14994599,
+      "lines": 13866,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "eddd82260997cb2a0bf133b918abf00f33717bb2c56e40f8b00ec8cf6424ada4",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     },
@@ -1866,6 +1900,15 @@
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     },
+    "cf867d86cdc772e6bc6bb3f56d03b9dc72eb5c28eeb9ceacf1255773eb8ffa3b": {
+      "bytes": 14978664,
+      "lines": 13844,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "a36bc19701d53c017e5177217d7565afa201e029608ab1bee4770f92d54e8834",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
     "d3cb2f249e64479a0a5b3dffcd74271f969184363a02ea729771d52135359d0f": {
       "bytes": 10818691,
       "lines": 9230,
@@ -1935,6 +1978,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "bb7cffe854a87ad494012955d0f1a4518ad061059f2d3e41909ded5a3ce31e2e",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "e7b8d6a77248792dea6ec1ea9cb0b584d3a16715c2406c3a0aeb141a6050cde4": {
+      "bytes": 14959206,
+      "lines": 13811,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "ce24969e1c7e59a01582401ad6e0e1d3c1ef491670a11577caa4898e384853cc",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     },
@@ -2025,24 +2077,6 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "aa23cbda4df11c303374ab9d877bfef131bcb46d654c1d6308c175074e8ac50c",
-      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
-      "generation": 1
-    },
-    "cf867d86cdc772e6bc6bb3f56d03b9dc72eb5c28eeb9ceacf1255773eb8ffa3b": {
-      "url": null,
-      "bytes": 14978664,
-      "lines": 13844,
-      "gzip_bytes": null,
-      "cutId": "a36bc19701d53c017e5177217d7565afa201e029608ab1bee4770f92d54e8834",
-      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
-      "generation": 1
-    },
-    "8c00c7751d3221c425b8f65927598628fdc2c0d3d987eca22c070fcb9bd72d50": {
-      "url": null,
-      "bytes": 14994599,
-      "lines": 13866,
-      "gzip_bytes": null,
-      "cutId": "eddd82260997cb2a0bf133b918abf00f33717bb2c56e40f8b00ec8cf6424ada4",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }

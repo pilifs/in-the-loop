@@ -185,6 +185,55 @@ class Workspace(AdmissionFixture, unittest.TestCase):
                     session.refresh(db)
 
 
+class Prerequisites(unittest.TestCase):
+    """What the text says of made-up rows, in the form the reader returns them."""
+
+    def row(self, *outcomes, needs=None, state="blocked", reason="blocked"):
+        return dict(job=TWO, state=state, reason=reason, cancelled=False, origin="a" * 40, result_head=None, closed_by=None, supersedes=None,
+                    deadline=None, needs=len(outcomes) if needs is None else needs,
+                    dependencies=[dict(kind="job", target=f"n{i}", outcome=outcome, by=None) for i, outcome in enumerate(outcomes, 1)])
+
+    def said(self, row, **data):
+        data = dict(state="observed", observed_at=0, age_seconds=1, restricted=False, items=[row], attempts=[], more=False, after=None, **data)
+        before = json.dumps(data)
+        answer = commands.store.answer(data)
+        self.assertEqual((json.dumps(data), answer.data, answer.code), (before, data, run.DONE), "the data and the code stay as they were")
+        return [line.strip() for line in answer.lines if line.startswith("    ")]
+
+    def test_what_stops_a_job_is_shown_before_what_does_not(self):
+        yes, no, wait, unknown = "satisfied", "failed", "waiting", "unknown"
+        for outcomes, needs, lines in (
+                ((yes, yes, yes, no), None, ["job n4 · failed", "job n1 · satisfied", "job n2 · satisfied", "1 more not shown"]),
+                ((yes, wait, unknown, no), None, ["job n4 · failed", "job n3 · unknown", "job n2 · waiting", "1 more not shown"]),
+                ((wait, no, wait, no, no, no), None, ["job n2 · failed", "job n4 · failed", "job n5 · failed", "3 more not shown"]),
+                ((yes, wait, yes), None, ["job n2 · waiting", "job n1 · satisfied", "job n3 · satisfied"]),
+                ((yes,), None, ["job n1 · satisfied"]), ((), None, []),
+                ((yes,) * 99 + (no,), 250, ["job n100 · failed", "job n1 · satisfied", "job n2 · satisfied",
+                                            "247 more not shown, and the outcome of 150 of them is not known here"])):
+            with self.subTest(outcomes=outcomes[-4:], needs=needs):
+                self.assertEqual(self.said(self.row(*outcomes, needs=needs)), lines)
+
+    def test_the_restricted_view_does_not_hint_at_prerequisites(self):
+        from types import SimpleNamespace
+        policy = SimpleNamespace(prepare=lambda pins: None, visible=lambda *pair: True)
+        texts = set()
+        for reason, state in (("blocked", "blocked"), ("waiting", "waiting"), ("dependency-held", "held"), ("dependency-blocked", "blocked"),
+                              ("source-permission", "waiting"), ("drain", "queued")):
+            data = dict(state="observed", observed_at=0, age_seconds=1, items=[self.row(*["satisfied"] * 3, "failed", state=state, reason=reason)],
+                        attempts=[], runner={}, more=False, after=None)
+            open_jobs._restrict(policy, data, {"line": "b" * 40}, None)
+            lines = commands.store.answer(dict(data, restricted=True)).lines
+            self.assertEqual(len(lines), 3, lines)
+            self.assertNotRegex(" ".join(lines), "prerequisite|readiness|n[1-4] |more|failed|satisfied")
+            texts.add(lines[2].split(" · ")[1])
+        self.assertEqual(texts, {"not ready to start", REASON["drain"]}, "the other reasons stay")
+
+    def test_each_reason_that_names_a_prerequisite_has_the_neutral_text(self):
+        from factory.commands.open_jobs import OF_PREREQUISITES
+        named = {reason for reason, text in REASON.items() if "prerequisite" in text or "readiness" in text}
+        self.assertEqual(OF_PREREQUISITES, named)
+
+
 class Vocabulary(unittest.TestCase):
     def test_every_decision_has_a_safe_explanation(self):
         self.assertEqual(set(REASON), observe.REASONS)
