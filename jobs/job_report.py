@@ -58,7 +58,7 @@ def _additions(root, folder, base, trees):
 
 
 class Reads:
-    def __init__(self, root, folder, revisions):
+    def __init__(self, root, folder, revisions, last=None):
         self.root, self.folder = root, folder
         self.trees = _objects(root, revisions, "tree", ":" + folder)
         self.remaining = Counter(self.trees[rev] for rev in revisions if rev in self.trees)
@@ -66,6 +66,12 @@ class Reads:
         self.commits = {}
         self.base = None
         self.pending = list(self.remaining)
+        # For each commit reported on: path -> (last commit, its subject). A caller that reports again can keep it.
+        self.last = {} if last is None else last
+        for rev in self.last.keys() - set(revisions):
+            del self.last[rev]
+        if self.last:
+            self.check_commits(commit for paths in self.last.values() for commit, _ in paths.values())
 
     def listing(self, rev, read, held, job_id_of):
         # Only the path-to-blob map is shared. Identical trees can have different
@@ -93,6 +99,10 @@ class Reads:
         if tree not in self.listings:
             self.listings[tree] = read(rev)
         return self.listings[tree] if self.remaining[tree] else self.listings.pop(tree)
+
+    def last_commits(self, rev):
+        """The last commit of each path as of REV, filled in by the caller. The answer for a commit never changes."""
+        return self.last.setdefault(rev, {}) if _OID.fullmatch(rev) else {}
 
     def check_commits(self, revisions):
         # The history walk gives full commit names. Confirm them in one Git

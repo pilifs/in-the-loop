@@ -9,23 +9,53 @@ from .revision import Code
 from . import database, disclosure, project, query, source, wake
 
 
-def ingest(root, *, follow=False):
+def ingest(root, *, follow=False, local=False):
     """The supervising process may restart us only after all SQLite and lock handles have closed."""
     try:
         cfg = database.config(root)
         if "writer" not in cfg.sources:
             raise database.Error("writer-not-requested")
-        code = Code(root) if follow else None
+        local = local or "local" in cfg.sources
+        code = Code(root, local=local) if follow else None
         path, repo = source.path(root), source.repository(root)
-        with database.writer(cfg, code.revision if code else "local", follow) as db:
-            first, retries, woken = True, 0, False
+        if local:
+            from . import local_inputs
+            from .local import Session, warning
+        monitor = local_inputs.Tracker(root) if local else nullcontext()
+        with database.writer(cfg, code.revision if code else "local", follow) as db, monitor as tracker:
+            session = Session(root, repo, tracker, follow=follow) if local else None
+            first, retries, woken, problem = True, 0, False, None
             while True:
-                with wake.watch(path) if follow else nullcontext() as wait:
+                paused = session and session.remaining() > 0
+                if follow and session and not paused:
+                    try:
+                        paths = session.paths or local_inputs.watch(root)
+                    except database.Error:
+                        paths = ()
+                    watched = wake.watch(path, paths, extra_fd=lambda: tracker.fd)
+                else:
+                    watched = wake.watch(path) if follow else nullcontext()
+                with watched as wait:
                     if code:
                         code.verify(force=True)
                     before = db.total_changes
                     try:
-                        project.catch_up(db, root, repo, check=code.verify if code else lambda: None)
+                        check = code.verify if code else lambda: None
+                        project.catch_up(db, root, repo, check=check)
+                        if session:
+                            try:
+                                refreshed = session.refresh(db, check=check)
+                                if refreshed is not None and problem:
+                                    first, problem = True, None
+                            except database.Error as error:
+                                # Local observations can be unavailable while the ledger still advances.
+                                if not follow or str(error) == "restart-required":
+                                    raise
+                                note = warning(session.discarded)
+                                key = (str(error), bool(note))
+                                if problem != key:
+                                    problem = key
+                                    yield {"state": str(error), **note}
                     except (project.Moved, source.Unavailable):
                         if retries >= 3:
                             raise database.Error("source-busy") from None
@@ -37,11 +67,23 @@ def ingest(root, *, follow=False):
                         database.checkpoint(db)
                     if not follow:
                         break
-                    if first:
+                    if first and not problem:
                         yield query.read(root)
                         first = False
+                    if session and (paused != bool(session.remaining()) or
+                                    not paused and not problem and paths != session.paths):
+                        # Discoveries such as a new spool or attempt need a watch before we can sleep.
+                        # During a pause only the ledger should wake us. Check all local inputs when due.
+                        continue
                     # An early WAL write can signal before COMMIT. Check once more after it settles.
-                    woken = wait(0.2 if woken else wake.LIVENESS)
+                    interval = 0.2 if woken else wake.LIVENESS
+                    if session and session.remaining():
+                        interval = session.wait_time(interval)  # still 0.2 s after a wake: the ledger goes on during a pause
+                    elif problem:
+                        interval = min(1.0, interval)
+                    elif session:
+                        interval = session.wait_time(interval)
+                    woken = wait(interval)
         yield query.read(root)
     except database.Error as error:
         yield {"state": str(error)}

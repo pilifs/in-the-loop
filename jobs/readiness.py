@@ -661,6 +661,7 @@ class Store:
         self.root = Path(root).expanduser()
         self.router = router
         self.access = access
+        self.readonly_checks = False  # Observers use only local evidence and never publish verification stamps.
 
     def published(self, k):
         if not self.router:
@@ -944,6 +945,8 @@ class Store:
         except (OSError, ValueError, KeyError):
             pass
         wrong = self.verify(k)
+        if self.readonly_checks:
+            return wrong
         stamp.parent.mkdir(parents=True, exist_ok=True)
         tmp = stamp.with_name(f".{stamp.name}.{secrets.token_hex(4)}")
         tmp.write_text(json.dumps({"signature": signature, "wrong": wrong}) + "\n")
@@ -961,6 +964,10 @@ class Store:
         if self.router and repo and (not receipt or not self.bundle(k).is_dir()):
             archive = self.published_receipt(k, repo)
             if archive:
+                # Checking withdrawal can fetch and retain archive metadata. A local observation
+                # cannot answer in this case and must leave the previous observation in place.
+                if self.readonly_checks:
+                    raise RuntimeError("live archive check required")
                 try:
                     storage.checked_archive(k, archive["storageRef"]["archiveReceipt"])
                 except (OSError, ValueError, RuntimeError) as exc:

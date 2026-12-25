@@ -54,10 +54,10 @@ class JobReport(unittest.TestCase):
                 "5": b'{"id":"one","title":"later"}', "6": b'{"id":"two"}'}
         return {path: data[blobs[path][0]] for path in paths}
 
-    def report(self, fast=False):
+    def report(self, fast=False, last=None):
         self.listed.clear()
         diagnostics = []
-        options = {"for_now": True} if fast else {}
+        options = {"for_now": True, "last": last} if fast else {}
         jobs = pipeline.queued_jobs(self.revs, lambda job: True, diagnostics, **options)
         return jobs, diagnostics
 
@@ -102,6 +102,26 @@ class JobReport(unittest.TestCase):
             with patch.object(pipeline, "job_revision", return_value="develop"):
                 self.report(True)
             self.assertEqual(resolve.call_count, 2)
+
+    def test_a_caller_that_reports_again_asks_only_about_heads_that_moved(self):
+        self.revs, asked, plain, last = [B, C], [], self.git, {}
+
+        def git(*args, **kwargs):
+            if args[0] == "log":
+                asked.append((args[3], args[-1]))
+            return plain(*args, **kwargs)
+
+        self.reply = SimpleNamespace(returncode=0, stdout=f"tree {SHARED}\ntree {OTHER}\n")
+        with patch.object(pipeline, "git", git), patch.object(job_report.Reads, "check_commits"):
+            first = self.report(True, last)
+            self.assertEqual(asked, [(B, JOB), (C, EXTRA)])
+            self.assertEqual((self.report(True, last), len(asked)), (first, 2))
+            self.revs = [A, C]    # one head moved on: its own path is asked again, and the old head is forgotten
+            self.assertEqual(self.report(True, last)[0], [({"id": "one", "title": "first"}, JOB, A), ({"id": "two"}, EXTRA, C)])
+            self.assertEqual(asked[2:], [(A, JOB)])
+            self.assertEqual(last.keys(), {A, C})
+            self.report(True)    # everyone else asks Git each time
+            self.assertEqual(asked[3:], [(A, JOB), (C, EXTRA)])
 
     def test_a_failed_resolution_does_not_hide_the_next_occurrence(self):
         with patch.object(pipeline, "job_revision", return_value=A), patch.object(

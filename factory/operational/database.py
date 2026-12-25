@@ -32,6 +32,9 @@ ACTION_TABLES = ("metadata", "repositories", "sources", "positions", "gaps",
                  "action_events", "actions", "last_by_blocker", "changes", "counts")
 CATALOG_TABLES = ("jobs", "job_versions", "job_dependencies", "results", "result_versions", "catalog_counts")
 TABLES = ACTION_TABLES + CATALOG_TABLES
+# Local observations have their own scope and cut. They never advance a writer position.
+LOCAL_TABLES = ("workspaces", "workspace_heads", "runner_observations", "jobs_by_state", "job_needs",
+                "claims", "attempts", "attempt_events")
 LOCAL = {"ext2", "ext3", "ext4", "btrfs", "xfs", "zfs", "f2fs", "bcachefs", "overlay"}
 
 
@@ -183,6 +186,27 @@ def _create_tables(db, tables):
                 AND json_extract(doc,'$.type') IS '{table}'
                 AND json_type(doc,'$.version') IS 'integer' AND json_extract(doc,'$.version') IS 1
             )) STRICT, WITHOUT ROWID""")
+
+
+def has_local(db):
+    row = db.execute("SELECT doc FROM metadata WHERE key='local'").fetchone()
+    if row and row[0] != encoded(dict(type="metadata", version=1, local=1)):
+        raise Error("incompatible-local")
+    return row is not None
+
+
+def enable_local(db):
+    """Only explicit local ingestion enables this optional source on an existing v2 database."""
+    if has_local(db):
+        return
+    with db:
+        db.execute("BEGIN IMMEDIATE")
+        _create_tables(db, LOCAL_TABLES)
+        db.execute("""CREATE INDEX local_job ON jobs_by_state(
+                   json_extract(doc,'$.scope'),json_extract(doc,'$.job'),key)""")
+        db.execute("""CREATE INDEX local_state ON jobs_by_state(
+                   json_extract(doc,'$.scope'),json_extract(doc,'$.state'),key)""")
+        db.execute("INSERT INTO metadata VALUES('local',?)", (encoded(dict(type="metadata", version=1, local=1)),))
 
 
 def _initialize(db, identity):

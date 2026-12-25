@@ -113,7 +113,7 @@ def _visible_record(policy, position, record):
     return record
 
 
-def _snapshot(db, repo, policy, result, question, after, job, open_only, limit, history):
+def _snapshot(db, repo, policy, result, question, after, job, open_only, limit, history, root, cfg):
     db.execute("BEGIN")
     instance = database.instance(db)
     position = project.get(db, "positions", repo)
@@ -149,6 +149,9 @@ def _snapshot(db, repo, policy, result, question, after, job, open_only, limit, 
         else:
             result["catalog"] = "available" if stats else "unread"
         if question == "status":
+            if database.has_local(db):
+                from . import local
+                result["local"] = local.summary(db, root, repo, cfg)
             result["writer_version"] = version
             result["catalog_counts"] = ({k: stats[k] for k in ("jobs", "results", "dependencies", "conflicts",
                                                                "invalid", "missing_jobs", "mismatches")}
@@ -235,12 +238,12 @@ def read(root, question="status", *, job=None, open_only=False, after=None, limi
         cfg = database.config(root)
         policy = disclosure.read(root)
         result = dict(format=database.FORMAT, location=database.LOCATION, sources=list(cfg.sources),
-                      unavailable_sources=sorted(set(cfg.sources) - {"writer"}), max_age_seconds=cfg.max_age_seconds,
+                      unavailable_sources=sorted(set(cfg.sources) - {"writer", "local"}), max_age_seconds=cfg.max_age_seconds,
                       restricted=policy.restricted)
         with database.reader(cfg) as db:
             repo = source.repository(root)
             position, counts, items, totals, record = _snapshot(
-                db, repo, policy, result, question, after, job, open_only, limit, history)
+                db, repo, policy, result, question, after, job, open_only, limit, history, root, cfg)
         _coverage(result, root, position, cfg, policy.restricted)
         if question == "status" and "head" in result:
             result["follower_start"] = revision.readiness(root, result["head"]["tip_line"])
