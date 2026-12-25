@@ -1115,7 +1115,7 @@ def last_result(path: str | None) -> dict | None:
 
 
 def closing_message(path: str | None) -> str | None:
-    """The agent's last message of its own in a turn's stream: what a cycle reports when the result event holds the
+    """The agent's closing message in a turn's stream: what a cycle reports when the result event holds the
     client's error and not the agent's words (a client error after a finished turn)."""
     return session_costs.turn_end(path)[1]
 
@@ -1305,7 +1305,7 @@ def assessment(run: Run, event: dict) -> dict:
     if client_error:
         hint += (" The client reported an error after this cycle's closing message. The cycle's commit stands and the report "
                  "is the agent's own, so judge it as any cycle;" if closing else
-                 " The client reported an error, and the agent left no message of its own. The cycle's commit stands, so judge it by that;")
+                 " The client reported an error, and the agent left no closing message of its own. The cycle's commit stands, so judge it by that;")
         hint += " a `continue` resumes the same session, and a client that is still failing stops the loop there, with nothing lost."
     if not opened:
         if stops:

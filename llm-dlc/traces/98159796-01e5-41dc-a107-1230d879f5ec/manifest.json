@@ -12,25 +12,25 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2026-12-25T20:07:20.906Z",
-  "duration_seconds": 343657,
+  "ended": "2026-12-25T22:02:26.622Z",
+  "duration_seconds": 350563,
   "stats": {
-    "turns": 118,
-    "api_calls": 3150,
-    "tool_calls": 4993,
+    "turns": 120,
+    "api_calls": 3190,
+    "tool_calls": 5051,
     "tool_errors": 69,
     "compactions": 44,
     "peak_context_tokens": 566885,
     "usage": {
-      "input_tokens": 6506,
-      "output_tokens": 7241236,
-      "cache_read_input_tokens": 1072372723,
-      "cache_creation_input_tokens": 22070570
+      "input_tokens": 6590,
+      "output_tokens": 7310518,
+      "cache_read_input_tokens": 1081719662,
+      "cache_creation_input_tokens": 22426597
     }
   },
   "tools": {
-    "Bash": 4838,
-    "Write": 38,
+    "Bash": 4895,
+    "Write": 39,
     "Read": 31,
     "ToolSearch": 23,
     "Agent": 21,
@@ -56,6 +56,7 @@
     "~/.cache/in-the-loop/reports/proof-results-2026-12-23/plan.md",
     "~/.cache/in-the-loop/reports/python-orchestration-itl-plan-2026-12-21.md",
     "~/.cache/in-the-loop/reports/spy-2-spy.md",
+    "~/.cache/in-the-loop/reports/spy-6-spy.md",
     "~/.cache/in-the-loop/tmp/claude-1001/s/499746230479/scratchpad/overlap.py",
     "~/.cache/in-the-loop/tmp/claude-1001/s/499746230479/scratchpad/race.py",
     "~/.cache/in-the-loop/tmp/claude-1001/s/499746230479/scratchpad/race_child.py",
@@ -699,24 +700,24 @@
     {
       "index": 44,
       "started": "2026-12-25T20:04:42.948Z",
-      "ended": "2026-12-25T20:07:20.906Z",
-      "turns": 0,
-      "api_calls": 8,
+      "ended": "2026-12-25T22:02:26.622Z",
+      "turns": 2,
+      "api_calls": 48,
       "usage": {
-        "input_tokens": 16,
-        "output_tokens": 15990,
-        "cache_read_input_tokens": 1039563,
-        "cache_creation_input_tokens": 140841
+        "input_tokens": 100,
+        "output_tokens": 85272,
+        "cache_read_input_tokens": 10386502,
+        "cache_creation_input_tokens": 496868
       },
-      "peak_context_tokens": 162392
+      "peak_context_tokens": 345197
     }
   ],
   "log": {
-    "sha256": "676f7de2d2ac60229011fc5ca4d7bf7f5435bca687f814cd0ae448ef56d2ea14",
-    "bytes": 46290950,
-    "lines": 38590,
+    "sha256": "49b8aa211b7dbd9a9bd3f9cba7ae7f48c722e50fbf11e6c02e1b57cc15ac2194",
+    "bytes": 46825859,
+    "lines": 39012,
     "gzip_bytes": null,
-    "cutId": "74796e743df5ac74d9da6c2257a482d48eb90e4d74eec927e022c8a8affdb48e",
+    "cutId": "54249f435d79c5facf719b4418ea84c96399663a3a2fa1a282b08f179e594bcf",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -2835,6 +2836,14 @@
       "summary": "Ask who is running by the state that was read",
       "body": "Two steps read a run's state strictly and then asked whether its loop is running, which read the file again and took a failed read for a run that isn't. `next --finished` could then go on to land a run that was still at work, and `start` could start a second loop beside the first. Both now ask by the state that they already hold. No such landing or start is known.\n\nFound by sp-r in review for the landing, and the start had the same gap. The results page is corrected in three places: its comparison over 431 turns read real records, which went beyond the made-up data that the round allowed. The time of an assessment was measured again. And the list of runs does name a damaged one, but as a run that isn't running. Each of 49 deliberate faults fails a quick test. Tests that take over 0.2 seconds haven't run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "676f7de2d2ac60229011fc5ca4d7bf7f5435bca687f814cd0ae448ef56d2ea14"
+    },
+    {
+      "change_id": "souwwzxxmvyomtonxlkkzmuvpnyqytqy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Let only its own agent close a turn",
+      "body": "When a client reports an error after a cycle has committed, the loop asks whether the agent had finished: then the cycle ends normally and the watcher judges it. A message of a child counted as the agent's. With the parent's call still out, \"Child finished.\" closed the turn, became the cycle's report, got a verdict and a compaction. A child that spoke after the parent's summary did the opposite and made a finished cycle fail. An error message that Claude Code writes into the stream itself closed a turn too.\n\nThe loop and the watcher now ask one reader, turn_end in session_costs.py. It follows the messages between the agent and its own calls. A turn is closed if the agent spoke last and every call of its own has come back, and that message is the report. Codex passes on no answers to calls, so there a message after a call still counts as its end, as before. The loop's own copy of the rule is gone.\n\nChecked with the real loop and a stand-in client: a child's message after a commit now stops the run without a question or a compaction, and the parent's summary still reaches the watcher. Each of 19 deliberate faults fails a quick test. A turn of 47 MB takes 0.1 seconds to read. Tests that take over 0.2 seconds haven't run. It lands in a pause of the run loop.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "49b8aa211b7dbd9a9bd3f9cba7ae7f48c722e50fbf11e6c02e1b57cc15ac2194"
     }
   ],
   "logs": {
@@ -4401,6 +4410,15 @@
       "lines": 38590,
       "gzip_bytes": null,
       "cutId": "74796e743df5ac74d9da6c2257a482d48eb90e4d74eec927e022c8a8affdb48e",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "49b8aa211b7dbd9a9bd3f9cba7ae7f48c722e50fbf11e6c02e1b57cc15ac2194": {
+      "url": null,
+      "bytes": 46825859,
+      "lines": 39012,
+      "gzip_bytes": null,
+      "cutId": "54249f435d79c5facf719b4418ea84c96399663a3a2fa1a282b08f179e594bcf",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }

@@ -632,38 +632,13 @@ elif last.get("subtype") != "success" or last.get("is_error"):
 ' "$@"
 }
 
-# Whether the turn whose event stream is in a file had finished its work when the client's error came: the last
-# thing the agent did is a complete message of its own (text, not a call still out), and nothing of the agent's
-# follows it. A note the client itself adds about its error is not the agent's message. Exit 0 when it had.
+# Whether the turn whose event stream is in a file had finished its work when the client's error came: the agent's own
+# closing message is the last thing in it, and no call is still out (session_costs.py, turn_end: one reading for the loop
+# and the watcher, who reports that message). Exit 0 when it had.
 # On 2026-12-03 a fourth cycle had committed and written its closing summary when the client reported "Selected
 # model is at capacity": the loop stopped as if the turn had failed, and the session was started again for nothing.
 turn_closed() {
-  python3 -c '
-import json, sys
-closed = False
-try:
-    lines = list(open(sys.argv[1], encoding="utf-8", errors="replace"))
-except OSError:
-    lines = []
-for line in lines:
-    try:
-        e = json.loads(line)
-    except ValueError:
-        continue
-    if not isinstance(e, dict) or e.get("type") not in ("assistant", "user"):
-        continue
-    if e["type"] == "user":
-        closed = False  # the answer to a call: the agent has not spoken after it yet
-        continue
-    content = (e.get("message") or {}).get("content")
-    blocks = [b for b in content if isinstance(b, dict)] if isinstance(content, list) else []
-    texts = [b.get("text") or "" for b in blocks if b.get("type") == "text"]
-    if texts and all(t.startswith("(the client reports:") for t in texts) and not any(b.get("type") == "tool_use" for b in blocks):
-        continue  # the client speaking of its own error, as agent_client.py passes it on
-    last = blocks[-1] if blocks else {}
-    closed = last.get("type") == "text" and bool((last.get("text") or "").strip())
-sys.exit(0 if closed else 1)
-' "$1"
+  python3 llm-dlc/tools/session_costs.py closed "$1"
 }
 
 # Why the turn whose event stream is in a file ended for want of a login, in the client's own words; exit 1 when it

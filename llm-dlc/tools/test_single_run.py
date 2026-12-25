@@ -180,7 +180,7 @@ class LoopEnvironment(unittest.TestCase):
             cycle = single_run.assessment(run, {"cycle": 1, "turn": str(turn), "clientError": "at capacity"})
             self.assertEqual((cycle["cost"], cycle["report"], len(looks)), (cost, report, 1))
             self.assertEqual((run.dir / "turns.jsonl").exists() or (root / "state").exists(), not fails)
-            self.assertIn("the report is the agent's own" if report else "the agent left no message of its own", cycle["hint"])
+            self.assertIn("the report is the agent's own" if report else "the agent left no closing message of its own", cycle["hint"])
 
     def test_open_messages_keep_ownership_and_ask_for_the_next_direction(self):
         queue = dict(phase="domain", kind="product", settings={"proofMode": "single-parent"})
