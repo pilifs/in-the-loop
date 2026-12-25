@@ -159,7 +159,7 @@ def listing(d, number):
     from .dispatch_approval import executable
     group, docs = frozen(d, number)
     lines = [f"Group {number} · window numbers supplied by {group['origin']['name']}"]
-    lines.append(f"Check directly · dispatch-show {number} · {executable(d)} show {number}")
+    lines.append(f"Check directly · /dispatch-show {number} · {executable(d)} show {number}")
     pending = []
     for doc in docs:
         lines.extend(describe(doc))

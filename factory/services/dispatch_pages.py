@@ -33,7 +33,7 @@ def snapshot(d, spelling, folder, root):
             raw.decode("utf-8")
             page.update(path=str(path), digest=d.vault.save(raw))
     except FileNotFoundError:
-        page["reason"] = "not there yet"
+        page["reason"] = "not there yet" if path.is_absolute() and spelling.startswith(("/", "~/")) else "not in the reports folder"
     except (OSError, RuntimeError, UnicodeDecodeError, Problem):
         page["reason"] = "could not copy safely"
     return page

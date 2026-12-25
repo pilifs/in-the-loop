@@ -59,3 +59,14 @@ oversized page. A readable neighboring page still gets a copy. The receipt expla
 the missing session or expired permission and the need for a new draft. A partial wait
 rechecked the same delivery four times in the original two-decision example. It now
 reads each decision once and revisits old batches after a minute.
+
+### Display while busy
+
+In the first client review a bare show prompt submitted during a running turn stayed
+in the input field without showing the list. The next command could join it as ordinary
+text. No approval went out. The original expansion handler recognized only approval.
+
+The display command now uses an independent slash expansion. The focused guard
+failed on the original handler and passed on the correction. In a network-isolated
+Claude window, the direct list appeared after the active turn ended. No approval ran
+from the display. The following approval, typed during another turn, ran once.

@@ -52,20 +52,26 @@ def answer(d, session, command):
 def expansion(record):
     if not isinstance(record, dict) or record.get("hook_event_name") != "UserPromptExpansion":
         return None
-    if record.get("expansion_type") != "slash_command" or record.get("command_name") != "dispatch-approve":
+    name = record.get("command_name")
+    if record.get("expansion_type") != "slash_command" or name not in ("dispatch-approve", "dispatch-show"):
         return None
     word = record.get("command_args")
-    require(isinstance(word, str) and len(word) <= 480 and groups.SELECTOR.fullmatch(word), "use /dispatch-approve GROUP-all or GROUP-N,M")
+    action = name.removeprefix("dispatch-")
+    require(isinstance(word, str) and len(word) <= 480, "invalid command arguments")
+    if action == "show":
+        require(re.fullmatch(groups.NUMBER, word), "use /dispatch-show GROUP")
+    else:
+        require(groups.SELECTOR.fullmatch(word), "use /dispatch-approve GROUP-all or GROUP-N,M")
     require(record.get("command_source") in ("projectSettings", "userSettings")
-            and record.get("prompt") == "/dispatch-approve " + word
+            and record.get("prompt") == f"/{name} {word}"
             and record.get("prompt_id") and isinstance(record["prompt_id"], str)
             and record.get("session_id") and record["session_id"] == os.environ.get("CLAUDE_CODE_SESSION_ID")
             and re.fullmatch(r"claude-code_[\w.-]+_harness", os.environ.get("AI_AGENT", ""))
             and os.environ.get("CLAUDE_PROJECT_DIR")
             and os.environ.get("CLAUDE_CODE_SESSION_ATTENDED") == "1"
             and os.environ.get("CLAUDE_CODE_ENTRYPOINT") == "cli",
-            f"only the Claude command hook in an attended window can approve. Nothing sent. "
-            f"Use /usr/local/lib/itl-pairs/dispatch approve {word}")
+            f"only the Claude command hook in an attended window can handle this. Nothing sent. "
+            f"Use /usr/local/lib/itl-pairs/dispatch {action} {word}")
     return word
 
 
@@ -105,7 +111,9 @@ def hook():
     try:
         command = recognize(record)
         word = expansion(record)
-        if word:
+        if word and record["command_name"] == "dispatch-show":
+            result = dict(decision="block", reason=answer(connect(), record["session_id"], ("show", word)))
+        elif word:
             result = approve(connect(), record["session_id"], word, record["prompt_id"])
         elif command:
             result = dict(decision="block", reason=answer(connect(), record["session_id"], command))

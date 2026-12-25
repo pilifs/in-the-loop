@@ -335,7 +335,7 @@ A terminal `dispatch close`, a global stop, another activation or a sender repla
 blocks new chat approvals and pending chat offers. A notice already handed to a client
 remains readable through its message deadline while the global switch is on. Compaction in the same session leaves them intact.
 
-In the attended Claude actions session, use `dispatch-show 12` to display the frozen
+In the attended Claude actions session, use `/dispatch-show 12` to display the frozen
 group directly. Type `/dispatch-approve 12-2` or `/dispatch-approve 12-all` on its own
 line. The slash is required. Only a user-only Claude command expanding in an attended
 interactive client can request approval. Plain submitted prompts can also be timer

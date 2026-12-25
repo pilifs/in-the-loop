@@ -62,6 +62,26 @@ class Selectors(unittest.TestCase):
 
 
 class Review(unittest.TestCase):
+    def test_queued_show(self):
+        import io
+        import json
+        from factory.services import dispatch_prompt as prompt
+        window = dict(AI_AGENT="claude-code_fixture_harness", CLAUDE_CODE_SESSION_ID="trial",
+                      CLAUDE_CODE_ENTRYPOINT="cli", CLAUDE_CODE_SESSION_ATTENDED="1", CLAUDE_PROJECT_DIR="trial")
+        record = dict(hook_event_name="UserPromptExpansion", session_id="trial", prompt_id="one",
+                      prompt="/dispatch-show 12", command_source="userSettings",
+                      expansion_type="slash_command", command_name="dispatch-show", command_args="12")
+        with patch.dict(os.environ, window, clear=True), patch.object(prompt, "connect"), \
+                patch.object(prompt, "answer", return_value="Frozen group") as show, \
+                patch.object(prompt, "approve") as approve, patch.object(prompt.sys, "stdin") as stream, \
+                patch.object(prompt.sys, "stdout", new_callable=io.StringIO) as result:
+            stream.buffer.read.return_value = canonical(record)
+            self.assertEqual(prompt.hook(), 0)
+            show.assert_called_once()
+            self.assertEqual(show.call_args.args[2], ("show", "12"))
+            self.assertEqual(json.loads(result.getvalue()), dict(decision="block", reason="Frozen group"))
+            approve.assert_not_called()
+
     def test_page_references(self):
         from tempfile import TemporaryDirectory
         from types import SimpleNamespace
