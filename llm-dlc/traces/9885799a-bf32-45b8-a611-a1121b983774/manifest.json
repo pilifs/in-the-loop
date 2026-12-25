@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T17:32:05.663Z",
-  "ended": "2026-12-25T22:52:47.922Z",
-  "duration_seconds": 105642,
+  "ended": "2026-12-25T23:52:53.778Z",
+  "duration_seconds": 109248,
   "stats": {
-    "turns": 47,
-    "api_calls": 342,
-    "tool_calls": 553,
-    "tool_errors": 9,
+    "turns": 56,
+    "api_calls": 383,
+    "tool_calls": 613,
+    "tool_errors": 11,
     "compactions": 4,
-    "peak_context_tokens": 513249,
+    "peak_context_tokens": 542279,
     "usage": {
-      "input_tokens": 764,
-      "output_tokens": 453163,
-      "cache_read_input_tokens": 82943821,
-      "cache_creation_input_tokens": 2012527
+      "input_tokens": 864,
+      "output_tokens": 513556,
+      "cache_read_input_tokens": 101164468,
+      "cache_creation_input_tokens": 2220262
     }
   },
   "tools": {
-    "Bash": 545,
+    "Bash": 605,
     "Write": 3,
     "Skill": 2,
     "TaskStop": 2,
@@ -100,24 +100,24 @@
     {
       "index": 4,
       "started": "2026-12-25T19:40:44.558Z",
-      "ended": "2026-12-25T22:52:47.922Z",
-      "turns": 11,
-      "api_calls": 74,
+      "ended": "2026-12-25T23:52:53.778Z",
+      "turns": 20,
+      "api_calls": 115,
       "usage": {
-        "input_tokens": 168,
-        "output_tokens": 78607,
-        "cache_read_input_tokens": 14183945,
-        "cache_creation_input_tokens": 310623
+        "input_tokens": 268,
+        "output_tokens": 139000,
+        "cache_read_input_tokens": 32404592,
+        "cache_creation_input_tokens": 518358
       },
-      "peak_context_tokens": 332461
+      "peak_context_tokens": 542279
     }
   ],
   "log": {
-    "sha256": "0847c9e70722a34afa3bb3d5dfc363394c7f7130518d8a5b97aa987b13912091",
-    "bytes": 4670207,
-    "lines": 4366,
+    "sha256": "a5d271ec49676fe67557623f41025fca8a36182f965ad87909b299546c18f7de",
+    "bytes": 5322039,
+    "lines": 4847,
     "gzip_bytes": null,
-    "cutId": "141cb49d02f07442d9be26e771378ca656a2e893b9f5b780ab63940d919309cc",
+    "cutId": "9796bcf1d8ea742c1afb971a197290cd9922e9ff2e0ac04cd89145d23319dd30",
     "generation": 1,
     "stream": "9885799a-bf32-45b8-a611-a1121b983774"
   },
@@ -354,6 +354,14 @@
       "summary": "Name the fault records in the six tests that guard them",
       "body": "The check of 5b8648b53aef wants a test and the record of the fault it guards against to name each other. Six records of 3578f752e5d3 and 153e5904fbbf were written before that check existed, so the quick tests refused to start on the merged line. Each of the six tests now has its \"# guards: ID\" line. Nothing in what the tests do has changed.\n\nVerified on the merged line in a separate workspace: 194 of 194 quick tests and 207 replays. The slower tests haven't run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "0847c9e70722a34afa3bb3d5dfc363394c7f7130518d8a5b97aa987b13912091"
+    },
+    {
+      "change_id": "xnlskrusylrwxqnysyvnpqoyprtywppl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name the fault records in the tests that guard them",
+      "body": "The quick tests want a test and the record of the fault it guards against to name each other. Records that landed from older branches lacked that. Each of these tests now has its \"guards: ID\" line. Nothing in what the tests do has changed. Verified by the quick tests of the merged line, before the checkpoint.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "a5d271ec49676fe67557623f41025fca8a36182f965ad87909b299546c18f7de"
     }
   ],
   "logs": {
@@ -552,6 +560,15 @@
       "lines": 4366,
       "gzip_bytes": null,
       "cutId": "141cb49d02f07442d9be26e771378ca656a2e893b9f5b780ab63940d919309cc",
+      "stream": "9885799a-bf32-45b8-a611-a1121b983774",
+      "generation": 1
+    },
+    "a5d271ec49676fe67557623f41025fca8a36182f965ad87909b299546c18f7de": {
+      "url": null,
+      "bytes": 5322039,
+      "lines": 4847,
+      "gzip_bytes": null,
+      "cutId": "9796bcf1d8ea742c1afb971a197290cd9922e9ff2e0ac04cd89145d23319dd30",
       "stream": "9885799a-bf32-45b8-a611-a1121b983774",
       "generation": 1
     }

@@ -12,24 +12,24 @@
     "claude-sonnet-5-6"
   ],
   "started": "2026-12-25T17:34:30.072Z",
-  "ended": "2026-12-25T23:20:26.665Z",
-  "duration_seconds": 20757,
+  "ended": "2026-12-25T23:51:18.023Z",
+  "duration_seconds": 22608,
   "stats": {
     "turns": 6,
-    "api_calls": 106,
-    "tool_calls": 130,
+    "api_calls": 114,
+    "tool_calls": 138,
     "tool_errors": 2,
     "compactions": 1,
     "peak_context_tokens": 365153,
     "usage": {
-      "input_tokens": 238,
-      "output_tokens": 158288,
-      "cache_read_input_tokens": 20681015,
-      "cache_creation_input_tokens": 491574
+      "input_tokens": 256,
+      "output_tokens": 163358,
+      "cache_read_input_tokens": 22060885,
+      "cache_creation_input_tokens": 500915
     }
   },
   "tools": {
-    "Bash": 110,
+    "Bash": 118,
     "Read": 13,
     "Write": 4,
     "CronCreate": 1,
@@ -61,24 +61,24 @@
     {
       "index": 1,
       "started": "2026-12-25T19:49:55.816Z",
-      "ended": "2026-12-25T23:20:26.665Z",
+      "ended": "2026-12-25T23:51:18.023Z",
       "turns": 0,
-      "api_calls": 34,
+      "api_calls": 42,
       "usage": {
-        "input_tokens": 82,
-        "output_tokens": 36751,
-        "cache_read_input_tokens": 4447091,
-        "cache_creation_input_tokens": 145898
+        "input_tokens": 100,
+        "output_tokens": 41821,
+        "cache_read_input_tokens": 5826961,
+        "cache_creation_input_tokens": 155239
       },
-      "peak_context_tokens": 168121
+      "peak_context_tokens": 177468
     }
   ],
   "log": {
-    "sha256": "e811aa94090d74fb267ad9a8099898f33d1945c105f1cdf9f7129df93d1dfb10",
-    "bytes": 1102501,
-    "lines": 1074,
+    "sha256": "037697d8b50fc220272cc9a8a569ef59ec96a82c991bac5874b70f4e7d239c19",
+    "bytes": 1140409,
+    "lines": 1133,
     "gzip_bytes": null,
-    "cutId": "63a9f4c7234f5900f0d7891aa400e24cd99b74ae964ff90d807aed81d62674dd",
+    "cutId": "c974ce1ca647cc292040da48e2599a30ad6c8b420ca2ed6475bfbeb2fc75df48",
     "generation": 1,
     "stream": "69c4da30-e4a5-4d75-a497-da7584f8e426"
   },
@@ -187,6 +187,14 @@
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started and the briefs it finished.",
       "log_sha256": "e811aa94090d74fb267ad9a8099898f33d1945c105f1cdf9f7129df93d1dfb10"
+    },
+    {
+      "change_id": "xnlskrusylrwxqnysyvnpqoyprtywppl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name the fault records in the tests that guard them",
+      "body": "The quick tests want a test and the record of the fault it guards against to name each other. Records that landed from older branches lacked that. Each of these tests now has its \"guards: ID\" line. Nothing in what the tests do has changed. Verified by the quick tests of the merged line, before the checkpoint.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "037697d8b50fc220272cc9a8a569ef59ec96a82c991bac5874b70f4e7d239c19"
     }
   ],
   "logs": {
@@ -232,6 +240,15 @@
       "lines": 1074,
       "gzip_bytes": null,
       "cutId": "63a9f4c7234f5900f0d7891aa400e24cd99b74ae964ff90d807aed81d62674dd",
+      "stream": "69c4da30-e4a5-4d75-a497-da7584f8e426",
+      "generation": 1
+    },
+    "037697d8b50fc220272cc9a8a569ef59ec96a82c991bac5874b70f4e7d239c19": {
+      "url": null,
+      "bytes": 1140409,
+      "lines": 1133,
+      "gzip_bytes": null,
+      "cutId": "c974ce1ca647cc292040da48e2599a30ad6c8b420ca2ed6475bfbeb2fc75df48",
       "stream": "69c4da30-e4a5-4d75-a497-da7584f8e426",
       "generation": 1
     }

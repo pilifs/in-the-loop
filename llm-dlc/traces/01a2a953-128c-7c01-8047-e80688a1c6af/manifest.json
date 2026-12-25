@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T18:33:55.359Z",
-  "ended": "2026-12-25T23:43:31.339Z",
-  "duration_seconds": 104976,
+  "ended": "2026-12-25T23:48:42.110Z",
+  "duration_seconds": 105287,
   "stats": {
     "turns": 24,
-    "api_calls": 1675,
-    "tool_calls": 3455,
+    "api_calls": 1695,
+    "tool_calls": 3501,
     "tool_errors": 62,
     "compactions": 4,
     "peak_context_tokens": 550633,
     "usage": {
-      "input_tokens": 3138085,
-      "output_tokens": 643466,
-      "cache_read_input_tokens": 481616710,
+      "input_tokens": 3155333,
+      "output_tokens": 646992,
+      "cache_read_input_tokens": 484078301,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1643,
-    "Bash": 1634,
+    "exec": 1662,
+    "Bash": 1661,
     "apply_patch": 173,
     "send_message_to_user_async": 3,
     "request_user_input_async": 2
@@ -147,24 +147,24 @@
     {
       "index": 4,
       "started": "2026-12-25T23:36:24.888Z",
-      "ended": "2026-12-25T23:43:31.339Z",
+      "ended": "2026-12-25T23:48:42.110Z",
       "turns": 0,
-      "api_calls": 48,
+      "api_calls": 68,
       "usage": {
-        "input_tokens": 111474,
-        "output_tokens": 12220,
-        "cache_read_input_tokens": 3614792,
+        "input_tokens": 128722,
+        "output_tokens": 15746,
+        "cache_read_input_tokens": 6076383,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 114415
+      "peak_context_tokens": 131468
     }
   ],
   "log": {
-    "sha256": "b7bf4b71a29f3517674cdb78ad79a90b07b2baaed73d1582b114ba03346e2586",
-    "bytes": 25021700,
-    "lines": 13936,
+    "sha256": "8e03d881873c74a1cc35f4013a2a652d2950b2309100a0f01ff5e2829f88aea6",
+    "bytes": 25335950,
+    "lines": 14102,
     "gzip_bytes": null,
-    "cutId": "1bd15b5705dd3e9e0bc78403858a4f6f9103d2d8dfced7b8d777b005b5cfa8b9",
+    "cutId": "cd075c16c6d5f6e9490c22194e6b646877e81f2cead599ee74aa024faabc97ab",
     "generation": 1,
     "stream": "01a2a953-128c-7c01-8047-e80688a1c6af"
   },
@@ -609,6 +609,14 @@
       "summary": "Keep scripted OpenCode continuations visible to the reader",
       "body": "Hold a retry or follow-up until the reader has fetched it and asked for the inbox. An immediate second model call could otherwise hide a wrong decision about the pending step. Clarify the gap in live handover support and place the new withdrawal test after the existing receipt guard so its link agrees with the integrated copy.\n\nBoth scripted rotations passed with all eight stops and continuations. The changed quick run passed 83 tests and 207 replays. The withdrawal guard matched, the tier inventory and guide links checked out, and a three-way comparison kept both test links.",
       "log_sha256": "b7bf4b71a29f3517674cdb78ad79a90b07b2baaed73d1582b114ba03346e2586"
+    },
+    {
+      "change_id": "xnlskrusylrwxqnysyvnpqoyprtywppl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name the fault records in the tests that guard them",
+      "body": "The quick tests want a test and the record of the fault it guards against to name each other. Records that landed from older branches lacked that. Each of these tests now has its \"guards: ID\" line. Nothing in what the tests do has changed. Verified by the quick tests of the merged line, before the checkpoint.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "8e03d881873c74a1cc35f4013a2a652d2950b2309100a0f01ff5e2829f88aea6"
     }
   ],
   "logs": {
@@ -1050,6 +1058,15 @@
       "lines": 13936,
       "gzip_bytes": null,
       "cutId": "1bd15b5705dd3e9e0bc78403858a4f6f9103d2d8dfced7b8d777b005b5cfa8b9",
+      "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
+      "generation": 1
+    },
+    "8e03d881873c74a1cc35f4013a2a652d2950b2309100a0f01ff5e2829f88aea6": {
+      "url": null,
+      "bytes": 25335950,
+      "lines": 14102,
+      "gzip_bytes": null,
+      "cutId": "cd075c16c6d5f6e9490c22194e6b646877e81f2cead599ee74aa024faabc97ab",
       "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
       "generation": 1
     }

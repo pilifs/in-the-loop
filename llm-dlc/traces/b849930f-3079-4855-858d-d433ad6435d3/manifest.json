@@ -12,29 +12,30 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-25T00:41:35Z",
-  "ended": "2026-12-25T23:19:37Z",
-  "duration_seconds": 81482,
+  "ended": "2026-12-25T23:53:02Z",
+  "duration_seconds": 83487,
   "stats": {
-    "turns": 15,
-    "api_calls": 680,
-    "tool_calls": 980,
+    "turns": 17,
+    "api_calls": 706,
+    "tool_calls": 1034,
     "tool_errors": 47,
-    "compactions": 5,
+    "compactions": 6,
     "peak_context_tokens": 511628,
     "usage": {
-      "input_tokens": 6519090,
-      "output_tokens": 851736,
-      "cache_read_input_tokens": 190783919,
+      "input_tokens": 6698785,
+      "output_tokens": 868554,
+      "cache_read_input_tokens": 193667864,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 518,
-    "Read": 350,
+    "Bash": 537,
+    "Read": 382,
     "Write": 53,
     "Edit": 37,
     "manage_task": 19,
-    "schedule": 3
+    "schedule": 3,
+    "update_steps": 3
   },
   "files_touched": [
     "~/.cache/in-the-loop/sh-r/adopt-provenance.txt",
@@ -156,8 +157,8 @@
     {
       "index": 5,
       "started": "2026-12-25T21:56:47Z",
-      "ended": "2026-12-25T23:19:37Z",
-      "turns": 1,
+      "ended": "2026-12-25T23:37:02Z",
+      "turns": 2,
       "api_calls": 103,
       "usage": {
         "input_tokens": 496803,
@@ -166,14 +167,28 @@
         "cache_creation_input_tokens": 0
       },
       "peak_context_tokens": 388642
+    },
+    {
+      "index": 6,
+      "started": "2026-12-25T23:37:02Z",
+      "ended": "2026-12-25T23:53:02Z",
+      "turns": 1,
+      "api_calls": 26,
+      "usage": {
+        "input_tokens": 179695,
+        "output_tokens": 16818,
+        "cache_read_input_tokens": 2883945,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 158655
     }
   ],
   "log": {
-    "sha256": "b555520e6c093f14cb750c950afbb2ea61e8b7509a52a186e84c19d27a9b3dbb",
-    "bytes": 7151725,
-    "lines": 1851,
+    "sha256": "58c0acd7fc1db313e028b82151e31132a947363ebcbe90bcd3431486e315ac3e",
+    "bytes": 7651421,
+    "lines": 1937,
     "gzip_bytes": null,
-    "cutId": "536fd7633b429529aa99628cdf4d771ce7e98c12ff90e87ae012b167e0163e4b",
+    "cutId": "bd1154bc4f1c3b4829afa1ddd4a3411a804132b7e42ab0374f5b1d7bc5b915ef",
     "generation": 1,
     "stream": "b849930f-3079-4855-858d-d433ad6435d3"
   },
@@ -514,6 +529,14 @@
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started and the briefs it finished.",
       "log_sha256": "b555520e6c093f14cb750c950afbb2ea61e8b7509a52a186e84c19d27a9b3dbb"
+    },
+    {
+      "change_id": "xnlskrusylrwxqnysyvnpqoyprtywppl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name the fault records in the tests that guard them",
+      "body": "The quick tests want a test and the record of the fault it guards against to name each other. Records that landed from older branches lacked that. Each of these tests now has its \"guards: ID\" line. Nothing in what the tests do has changed. Verified by the quick tests of the merged line, before the checkpoint.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "58c0acd7fc1db313e028b82151e31132a947363ebcbe90bcd3431486e315ac3e"
     }
   ],
   "logs": {
@@ -775,6 +798,15 @@
       "lines": 1851,
       "gzip_bytes": null,
       "cutId": "536fd7633b429529aa99628cdf4d771ce7e98c12ff90e87ae012b167e0163e4b",
+      "stream": "b849930f-3079-4855-858d-d433ad6435d3",
+      "generation": 1
+    },
+    "58c0acd7fc1db313e028b82151e31132a947363ebcbe90bcd3431486e315ac3e": {
+      "url": null,
+      "bytes": 7651421,
+      "lines": 1937,
+      "gzip_bytes": null,
+      "cutId": "bd1154bc4f1c3b4829afa1ddd4a3411a804132b7e42ab0374f5b1d7bc5b915ef",
       "stream": "b849930f-3079-4855-858d-d433ad6435d3",
       "generation": 1
     }

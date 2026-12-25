@@ -132,6 +132,7 @@ class Publication(unittest.TestCase):
             refresh.tick(self.db)
             self.assertEqual(check.call_count, 2)
 
+    # guards: esc-f34d871877c048079cac7676f42746e3
     def test_follow_services_pairs_between_writer_transitions(self):
         # A continuously advancing backlog, of the writer or of the briefing after it, with no socket requests or wakeups.
         from factory.operational import local, local_inputs

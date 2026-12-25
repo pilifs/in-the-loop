@@ -12,29 +12,29 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-24T18:43:07Z",
-  "ended": "2026-12-25T23:24:08Z",
-  "duration_seconds": 103261,
+  "ended": "2026-12-25T23:52:38Z",
+  "duration_seconds": 104971,
   "stats": {
     "turns": 26,
-    "api_calls": 757,
-    "tool_calls": 1203,
+    "api_calls": 793,
+    "tool_calls": 1230,
     "tool_errors": 40,
     "compactions": 6,
     "peak_context_tokens": 510923,
     "usage": {
-      "input_tokens": 6379547,
-      "output_tokens": 900850,
-      "cache_read_input_tokens": 188583759,
+      "input_tokens": 6477454,
+      "output_tokens": 917690,
+      "cache_read_input_tokens": 203412422,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 590,
+    "Bash": 613,
     "Read": 387,
     "Edit": 82,
-    "update_steps": 65,
+    "update_steps": 67,
     "manage_task": 43,
-    "Write": 30,
+    "Write": 32,
     "schedule": 6
   },
   "files_touched": [
@@ -61,8 +61,10 @@
     "~/.cache/in-the-loop/reports/tests-3-c3-review.txt",
     "~/.cache/in-the-loop/reports/tests-3-timing-reply.txt",
     "~/.cache/in-the-loop/reports/tests-4-ax-r-ack.txt",
+    "~/.cache/in-the-loop/reports/tests-4-ax-r.md",
     "~/.cache/in-the-loop/reports/tests-4-c1-review.txt",
     "~/.cache/in-the-loop/reports/tests-4-c2-c4-review.txt",
+    "~/.cache/in-the-loop/reports/tests-4-handoff-blocker.txt",
     "~/.gemini/antigravity-cli/brain/e3dfa478-9fee-4256-a6ed-3edc9f11baf3/scratch/adversarial_vf150.py",
     "~/.gemini/antigravity-cli/brain/e3dfa478-9fee-4256-a6ed-3edc9f11baf3/scratch/audit_87.py",
     "~/.gemini/antigravity-cli/brain/e3dfa478-9fee-4256-a6ed-3edc9f11baf3/slow-timing-tests-report.md",
@@ -196,24 +198,24 @@
     {
       "index": 6,
       "started": "2026-12-25T22:14:15Z",
-      "ended": "2026-12-25T23:24:08Z",
+      "ended": "2026-12-25T23:52:38Z",
       "turns": 1,
-      "api_calls": 148,
+      "api_calls": 184,
       "usage": {
-        "input_tokens": 548513,
-        "output_tokens": 110721,
-        "cache_read_input_tokens": 35642317,
+        "input_tokens": 646420,
+        "output_tokens": 127561,
+        "cache_read_input_tokens": 50470980,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 384207
+      "peak_context_tokens": 434917
     }
   ],
   "log": {
-    "sha256": "5b9532d50e164d8979321e4e57b92854219310b000e772516594a52a220a4fc7",
-    "bytes": 7727002,
-    "lines": 2164,
+    "sha256": "ea90a58b9b23e1f47202a3f06bb23335cffbed046836751742a722a9ccdf1b62",
+    "bytes": 7818129,
+    "lines": 2242,
     "gzip_bytes": null,
-    "cutId": "fb58a60b82bf378d51910dd2000403756379d6fe99c2f03c751c94aaf8613830",
+    "cutId": "1a4037cdc004d01af7ed65d94efcdd696a12559566456e499e0e06b0cb5e022e",
     "generation": 1,
     "stream": "e3dfa478-9fee-4256-a6ed-3edc9f11baf3"
   },
@@ -618,6 +620,14 @@
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started and the briefs it finished.",
       "log_sha256": "5b9532d50e164d8979321e4e57b92854219310b000e772516594a52a220a4fc7"
+    },
+    {
+      "change_id": "xnlskrusylrwxqnysyvnpqoyprtywppl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name the fault records in the tests that guard them",
+      "body": "The quick tests want a test and the record of the fault it guards against to name each other. Records that landed from older branches lacked that. Each of these tests now has its \"guards: ID\" line. Nothing in what the tests do has changed. Verified by the quick tests of the merged line, before the checkpoint.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "ea90a58b9b23e1f47202a3f06bb23335cffbed046836751742a722a9ccdf1b62"
     }
   ],
   "logs": {
@@ -924,6 +934,15 @@
       "lines": 2164,
       "gzip_bytes": null,
       "cutId": "fb58a60b82bf378d51910dd2000403756379d6fe99c2f03c751c94aaf8613830",
+      "stream": "e3dfa478-9fee-4256-a6ed-3edc9f11baf3",
+      "generation": 1
+    },
+    "ea90a58b9b23e1f47202a3f06bb23335cffbed046836751742a722a9ccdf1b62": {
+      "url": null,
+      "bytes": 7818129,
+      "lines": 2242,
+      "gzip_bytes": null,
+      "cutId": "1a4037cdc004d01af7ed65d94efcdd696a12559566456e499e0e06b0cb5e022e",
       "stream": "e3dfa478-9fee-4256-a6ed-3edc9f11baf3",
       "generation": 1
     }

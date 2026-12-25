@@ -12,28 +12,30 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T16:35:05.231Z",
-  "ended": "2026-12-25T23:23:27.394Z",
-  "duration_seconds": 110902,
+  "ended": "2026-12-25T23:52:15.237Z",
+  "duration_seconds": 112630,
   "stats": {
-    "turns": 142,
-    "api_calls": 653,
-    "tool_calls": 1291,
+    "turns": 154,
+    "api_calls": 695,
+    "tool_calls": 1371,
     "tool_errors": 15,
-    "compactions": 9,
+    "compactions": 10,
     "peak_context_tokens": 565214,
     "usage": {
-      "input_tokens": 1564,
-      "output_tokens": 1179754,
-      "cache_read_input_tokens": 203654434,
-      "cache_creation_input_tokens": 5375918
+      "input_tokens": 1672,
+      "output_tokens": 1243961,
+      "cache_read_input_tokens": 213038913,
+      "cache_creation_input_tokens": 5635711
     }
   },
   "tools": {
-    "Bash": 1278,
+    "Bash": 1354,
+    "ToolSearch": 5,
     "TaskStop": 4,
-    "ToolSearch": 4,
     "Read": 3,
+    "ListAgents": 2,
     "CronCreate": 1,
+    "SendMessage": 1,
     "Write": 1
   },
   "files_touched": [
@@ -169,24 +171,38 @@
     {
       "index": 9,
       "started": "2026-12-25T20:52:50.533Z",
-      "ended": "2026-12-25T23:23:27.394Z",
+      "ended": "2026-12-25T23:25:08.944Z",
       "turns": 13,
-      "api_calls": 70,
+      "api_calls": 72,
       "usage": {
-        "input_tokens": 168,
-        "output_tokens": 127081,
-        "cache_read_input_tokens": 21466349,
-        "cache_creation_input_tokens": 445863
+        "input_tokens": 174,
+        "output_tokens": 130641,
+        "cache_read_input_tokens": 22413641,
+        "cache_creation_input_tokens": 458283
       },
-      "peak_context_tokens": 468915
+      "peak_context_tokens": 481333
+    },
+    {
+      "index": 10,
+      "started": "2026-12-25T23:27:06.027Z",
+      "ended": "2026-12-25T23:52:15.237Z",
+      "turns": 12,
+      "api_calls": 40,
+      "usage": {
+        "input_tokens": 102,
+        "output_tokens": 60647,
+        "cache_read_input_tokens": 8437187,
+        "cache_creation_input_tokens": 247373
+      },
+      "peak_context_tokens": 294250
     }
   ],
   "log": {
-    "sha256": "bd2a320b7dc2f947e7576366d4e90272a814c58b7a0f02a5543adc6fc48848d4",
-    "bytes": 13214058,
-    "lines": 9853,
+    "sha256": "f5811375e77d2cc60f51bc48da51310bc8e5b5e549e4ec22a3bf3375ef71d25b",
+    "bytes": 13928085,
+    "lines": 10511,
     "gzip_bytes": null,
-    "cutId": "7d4e54430f155a792f25d017c4a6f2b112fbce8b7a7f66dddf16cbd05ed04eb4",
+    "cutId": "67f42e3ab8fbfbc53f9bf5a6e56dad5c6b5372fb68beb17d44ae26c4f1d8610a",
     "generation": 1,
     "stream": "958866b1-0186-43e6-b061-34473f3de2be"
   },
@@ -759,6 +775,14 @@
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started and the briefs it finished.",
       "log_sha256": "bd2a320b7dc2f947e7576366d4e90272a814c58b7a0f02a5543adc6fc48848d4"
+    },
+    {
+      "change_id": "xnlskrusylrwxqnysyvnpqoyprtywppl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name the fault records in the tests that guard them",
+      "body": "The quick tests want a test and the record of the fault it guards against to name each other. Records that landed from older branches lacked that. Each of these tests now has its \"guards: ID\" line. Nothing in what the tests do has changed. Verified by the quick tests of the merged line, before the checkpoint.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "f5811375e77d2cc60f51bc48da51310bc8e5b5e549e4ec22a3bf3375ef71d25b"
     }
   ],
   "logs": {
@@ -1218,6 +1242,15 @@
       "lines": 9853,
       "gzip_bytes": null,
       "cutId": "7d4e54430f155a792f25d017c4a6f2b112fbce8b7a7f66dddf16cbd05ed04eb4",
+      "stream": "958866b1-0186-43e6-b061-34473f3de2be",
+      "generation": 1
+    },
+    "f5811375e77d2cc60f51bc48da51310bc8e5b5e549e4ec22a3bf3375ef71d25b": {
+      "url": null,
+      "bytes": 13928085,
+      "lines": 10511,
+      "gzip_bytes": null,
+      "cutId": "67f42e3ab8fbfbc53f9bf5a6e56dad5c6b5372fb68beb17d44ae26c4f1d8610a",
       "stream": "958866b1-0186-43e6-b061-34473f3de2be",
       "generation": 1
     }

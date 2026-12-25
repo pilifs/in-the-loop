@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T18:46:08.169Z",
-  "ended": "2026-12-25T23:35:21.250Z",
-  "duration_seconds": 103753,
+  "ended": "2026-12-25T23:47:19.393Z",
+  "duration_seconds": 104471,
   "stats": {
-    "turns": 72,
-    "api_calls": 726,
-    "tool_calls": 1046,
+    "turns": 74,
+    "api_calls": 754,
+    "tool_calls": 1081,
     "tool_errors": 12,
     "compactions": 8,
     "peak_context_tokens": 566869,
     "usage": {
-      "input_tokens": 1596,
-      "output_tokens": 950319,
-      "cache_read_input_tokens": 204741500,
-      "cache_creation_input_tokens": 4654446
+      "input_tokens": 1656,
+      "output_tokens": 980865,
+      "cache_read_input_tokens": 211572847,
+      "cache_creation_input_tokens": 4740684
     }
   },
   "tools": {
-    "Bash": 1030,
+    "Bash": 1065,
     "CronCreate": 3,
     "CronDelete": 3,
     "Read": 3,
@@ -157,24 +157,24 @@
     {
       "index": 8,
       "started": "2026-12-25T23:20:54.625Z",
-      "ended": "2026-12-25T23:35:21.250Z",
-      "turns": 3,
-      "api_calls": 23,
+      "ended": "2026-12-25T23:47:19.393Z",
+      "turns": 5,
+      "api_calls": 51,
       "usage": {
-        "input_tokens": 52,
-        "output_tokens": 21444,
-        "cache_read_input_tokens": 3534507,
-        "cache_creation_input_tokens": 173125
+        "input_tokens": 112,
+        "output_tokens": 51990,
+        "cache_read_input_tokens": 10365854,
+        "cache_creation_input_tokens": 259363
       },
-      "peak_context_tokens": 195531
+      "peak_context_tokens": 282848
     }
   ],
   "log": {
-    "sha256": "8ee8863e5cae6245396af7377a8aa11b50c4220f6a5fb3a123f120c1b61254cf",
-    "bytes": 9772532,
-    "lines": 8296,
+    "sha256": "c68f83fb729c339e12c6f078d5960b4de96bdb38630cecf12890b480c2d17241",
+    "bytes": 10071692,
+    "lines": 8568,
     "gzip_bytes": null,
-    "cutId": "cf84d9738212b507f37a5fc6bc6ec00895e2f3db6eba37a0f7e94baaa75911c1",
+    "cutId": "53886a717648280b7e829a6d1c15e5591bf9b97ec4296baf099da2e2b484e744",
     "generation": 1,
     "stream": "76a8c58f-df10-4c50-83a0-5f793297776b"
   },
@@ -619,6 +619,14 @@
       "summary": "Record both real clients going on after broken-off turns",
       "body": "OpenCode 2.6.7 and Pi 1.11.0 each ran six prompts in one session on 821bcc8c6522, offline with a scripted model. After a stop, empty replies and a provider error, the next normal prompt settled on the same thread every time. The outcomes, command results and token counts agree with the clients' own records, and ITL recorded nothing twice.\n\nThe run also corrected our description. If nothing had arrived before a provider error, OpenCode starts the same step over and clears its retry field. The reader handled that already. A test and 440 simulated conversations now cover it, none wrong. No run has shown a retry that succeeds or a reply cut by the output limit.\n\nChecked with the quick tests and replays. The slower tests were not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "8ee8863e5cae6245396af7377a8aa11b50c4220f6a5fb3a123f120c1b61254cf"
+    },
+    {
+      "change_id": "xnlskrusylrwxqnysyvnpqoyprtywppl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name the fault records in the tests that guard them",
+      "body": "The quick tests want a test and the record of the fault it guards against to name each other. Records that landed from older branches lacked that. Each of these tests now has its \"guards: ID\" line. Nothing in what the tests do has changed. Verified by the quick tests of the merged line, before the checkpoint.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "c68f83fb729c339e12c6f078d5960b4de96bdb38630cecf12890b480c2d17241"
     }
   ],
   "logs": {
@@ -1015,6 +1023,15 @@
       "lines": 8296,
       "gzip_bytes": null,
       "cutId": "cf84d9738212b507f37a5fc6bc6ec00895e2f3db6eba37a0f7e94baaa75911c1",
+      "stream": "76a8c58f-df10-4c50-83a0-5f793297776b",
+      "generation": 1
+    },
+    "c68f83fb729c339e12c6f078d5960b4de96bdb38630cecf12890b480c2d17241": {
+      "url": null,
+      "bytes": 10071692,
+      "lines": 8568,
+      "gzip_bytes": null,
+      "cutId": "53886a717648280b7e829a6d1c15e5591bf9b97ec4296baf099da2e2b484e744",
       "stream": "76a8c58f-df10-4c50-83a0-5f793297776b",
       "generation": 1
     }
