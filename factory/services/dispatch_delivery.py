@@ -4,7 +4,6 @@ from __future__ import annotations
 from dataclasses import dataclass
 from functools import wraps
 import os
-import subprocess
 import time
 
 from engine.python import itl_work as itl
@@ -130,7 +129,7 @@ class Deliveries:
         if bool(state) != stopped:
             self.work.apply(itl.put(CONTROL, True if stopped else None, generation))
 
-    def transition(self, ticket, result, actor):
+    def transition(self, ticket, result, actor, *, destination=None):
         ident = ticket.delivery
         receipt = key(["receipt", ident, result])
         state = "completed" if result == "acknowledged" else result
@@ -138,7 +137,7 @@ class Deliveries:
                    itl.check(item="dispatch/" + ident, generation=1),
                    itl.check(command=ident, state=[ticket.state])]
         if result == "attempting":
-            changes.append(itl.put("dispatch/attempt/" + ident, True, 0))
+            changes.append(itl.put("dispatch/attempt/" + ident, key(destination) if destination else True, 0))
         changes.extend([event(actor, "DispatchReceipt", receipt, dict(delivery=ident, result=result), ident),
                         itl.answer(ident, state, receipt, states=[ticket.state])])
         self.d.expiry(ticket.document["expires"])
@@ -148,7 +147,7 @@ class Deliveries:
         return self.work.apply(*changes, expect=head)
 
     @reconcile
-    def begin(self, delivery, route, *, relay=None):
+    def begin(self, delivery, route, *, relay=None, destination=None):
         """Return the notice only to the process that made this exact transition."""
         ticket = self.ticket(delivery)
         require(ticket.seat["route"] == route, "wrong notice route")
@@ -156,7 +155,7 @@ class Deliveries:
             self.check_relay(ticket, relay)
         if ticket.state != "pending":
             return None
-        result = self.transition(ticket, "attempting", SERVICE)
+        result = self.transition(ticket, "attempting", SERVICE, destination=destination)
         if result["repeated"]:
             return None  # A reply was lost. Do not interpret a replay as permission.
         current = self.ticket(delivery)
@@ -190,7 +189,7 @@ class Deliveries:
             return
         try:
             accepted = send(notice) is True
-        except (OSError, subprocess.SubprocessError):
+        except Exception:  # A faulty adapter consumes this attempt, never the next recipient.
             accepted = False
         self.finish(delivery, "accepted" if accepted else "unknown")
 

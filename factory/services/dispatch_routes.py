@@ -1,10 +1,11 @@
-"""Three notice routes. Only the rehearsal supplies a client, never an ambient daemon."""
+"""Three notice routes. Client programs require a separate, checked connection."""
 from __future__ import annotations
 
 import uuid
 
 from engine.python import itl_work as itl
 from factory.base.problem import Problem
+from factory.base.refs import key
 from factory.rules.pair_dispatch import decode, prose, require
 from .dispatch_files import read_file
 
@@ -19,24 +20,37 @@ def queue_argv(actor, notice):
     return ["codex", "queue", "--thread", thread, "--message", notice.line]
 
 
-def offer(desk, batch, submit):
+def check(desk, ticket):
+    if desk.d.programs is None:
+        require(desk.d.verifier.rehearsal, "live transport is disabled")
+    else:
+        desk.d.programs.check(desk.d, ticket.seat["name"], ticket.caller)
+
+
+def offer(desk, batch, submit=None):
     """Submit Codex notices and expose each paste line once. The Claude relay pulls separately."""
-    require(desk.d.verifier.rehearsal, "live transport is disabled")
+    require((submit is None and desk.d.programs is not None) or
+            (submit is not None and desk.d.verifier.rehearsal and desk.d.programs is None),
+            "missing or conflicting transport")
     lines = []
     for row in desk.status(batch):
-        if row["availability"] != "open" or row["state"] != "waiting":
+        if row["route"] == "relay" or row["availability"] != "open" or row["state"] != "waiting":
             continue
         delivery = row["delivery"]
         try:
+            check(desk, desk.ticket(delivery))
             if row["route"] == "queue":
                 def send(notice):
                     ticket = desk.ticket(notice.delivery)
                     require(ticket.state == "attempting", "notice is no longer pending")
+                    if submit is None:
+                        return desk.d.programs.queue(desk.d, ticket.caller, notice)
                     return submit(queue_argv(ticket.caller, notice))
                 desk.queue(delivery, send)
             elif row["route"] == "paste":
                 notice = desk.begin(delivery, "paste")
                 if notice:
+                    check(desk, desk.ticket(delivery))
                     lines.append(f"Paste for {notice.name} · {notice.line}")
                     desk.finish(delivery, "offered")
         except (Problem, itl.WorkError):
@@ -61,20 +75,45 @@ def claude_name(directory, recipient):
     return name
 
 
+def destination(desk, ticket, actor):
+    """A malformed, missing or failed client listing cannot reserve a notice."""
+    desk.check_relay(ticket, actor)
+    if desk.d.programs is None:
+        check(desk, ticket)
+        path = desk.d.vault.folder.parent / "claude-directory.json"
+        return claude_name(decode(read_file(path, private=True)), ticket.caller)
+    desk.d.programs.check(desk.d, ticket.document["author"], actor)
+    try:
+        check(desk, ticket)
+        listing = desk.d.programs.directory(desk.d, ticket.seat["name"], ticket.caller)
+        return claude_name(listing, ticket.caller)
+    except Exception:  # One broken client response leaves this seat waiting.
+        return None
+
+
 def relay_offers(desk, actor, batch):
-    require(desk.d.verifier.rehearsal, "live relay disabled")
     rows = []
     for row in desk.status(batch):
         if row["route"] == "relay" and row["availability"] == "open" and row["state"] == "waiting":
             ticket = desk.ticket(row["delivery"])
-            desk.check_relay(ticket, actor)
-            # Fixture for the client listing. Never enumerate the user's live sessions.
-            path = desk.d.vault.folder.parent / "claude-directory.json"
-            to = claude_name(decode(read_file(path, private=True)), ticket.caller)
-            if not to:
+            to = destination(desk, ticket, actor)
+            if not to or (desk.d.programs and destination(desk, ticket, actor) != to):
                 rows.append(dict(name=row["name"], to=None, delivery=row["delivery"], notice=None))
                 continue
-            notice = desk.begin(row["delivery"], "relay", relay=actor)
+            notice = desk.begin(row["delivery"], "relay", relay=actor, destination=to)
             if notice:
                 rows.append(dict(name=notice.name, to=to, delivery=notice.delivery, notice=notice.line))
     return rows
+
+
+def relayed(desk, actor, delivery, outcome):
+    """An address reused after /clear cannot prove even client acceptance for the old session."""
+    ticket = desk.ticket(delivery)
+    require(ticket.seat["route"] == "relay", "not a Claude relay")
+    desk.check_relay(ticket, actor)
+    if outcome == "accepted" and ticket.state == "attempting":
+        name = destination(desk, ticket, actor)
+        if not name or desk.work.value("dispatch/attempt/" + delivery) != (key(name), 1):
+            outcome = "unknown"
+    desk.finish(delivery, outcome, relay=actor)
+    return outcome

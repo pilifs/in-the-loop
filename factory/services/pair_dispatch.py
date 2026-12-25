@@ -82,6 +82,7 @@ class Dispatch:
     def __init__(self, work, vault, scope, verifier, *, clock=time.time):
         self.work, self.vault, self.scope = work, vault, identity(scope)
         self.verifier, self.clock = verifier, clock
+        self.programs = None
 
     def draft(self, path, author, actor):
         path = Path(path).absolute()

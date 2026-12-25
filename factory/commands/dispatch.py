@@ -113,7 +113,8 @@ def relayed(desk, actor, delivery, outcome):
     """Record accepted or unknown for a notice offered to the Claude relay."""
     if outcome not in ("accepted", "unknown"):
         raise Refused("record accepted or unknown")
-    desk.finish(delivery, outcome, relay=actor)
+    from ..services.dispatch_routes import relayed as record
+    outcome = record(desk, actor, delivery, outcome)
     return Answer([delivery + " · " + outcome], dict(delivery=delivery, outcome=outcome))
 
 

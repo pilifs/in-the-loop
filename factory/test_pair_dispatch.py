@@ -299,6 +299,45 @@ class Batch(unittest.TestCase):
         return lab, Deliveries(d), batch, m
 
     @cost("tool")
+    def test_client_errors_are_local_and_the_trial_list_is_independent_of_the_seats(self):
+        from factory.services.dispatch_clients import Programs
+        from factory.services.dispatch_routes import offer, relay_offers, relayed
+        from factory.services.dispatch_lab import ADVISOR
+        from unittest.mock import patch
+        from types import SimpleNamespace
+
+        lab, desk, batch, m = self.approved(6)
+        allowed = frozenset((name, a["client"], a["id"]) for name, a in lab.actors.items() if name != "Elm-W")
+        desk.d.programs = Programs(desk.d.scope, desk.d.verifier, allowed)
+        relay = lab.actors[ADVISOR]
+        seen = []
+
+        def client(argv, **kwargs):
+            self.assertEqual(kwargs["timeout"], 5)
+            seen.append(argv)
+            if len(seen) == 1:
+                raise RuntimeError("client failed unexpectedly")
+            return SimpleNamespace(returncode=0)
+
+        with patch("factory.services.dispatch_clients.run", side_effect=client):
+            self.assertEqual(len(offer(desk, batch)), 1)
+            offer(desk, batch)
+        self.assertEqual([a[3] for a in seen], [lab.actors[n]["id"] for n in ("Birch-W", "Cedar-W")])
+        self.assertEqual([a["state"] for a in desk.status(batch)][::2], ["unknown", "accepted", "waiting"])
+
+        def listing(name, title):
+            return [dict(sessionId=lab.actors[name]["id"], name=title)]
+
+        renamed = listing("Cedar-R", "New")
+        good = listing("Elm-R", "Autumn")
+        with patch.object(Programs, "directory", side_effect=[
+                ValueError(), listing("Cedar-R", "Old"), renamed, good, good, []]):
+            results = relay_offers(desk, relay, batch)
+            self.assertEqual([x["to"] for x in results], [None, None, "Autumn"])
+            self.assertEqual(relayed(desk, relay, results[2]["delivery"], "accepted"), "unknown")
+        self.assertEqual([a["state"] for a in desk.status(batch)][1::2], ["waiting", "waiting", "unknown"])
+
+    @cost("tool")
     def test_crash_and_duplicate_couriers_cannot_repeat_an_attempt(self):
         from concurrent.futures import ThreadPoolExecutor
         lab, desk, batch, m = self.approved()
@@ -418,12 +457,12 @@ class Batch(unittest.TestCase):
         lab, desk, batch, m = self.approved()
         first, _, other = [s["delivery"] for s in m["recipients"]]
         original = desk.transition
-        def competing(ticket, result, actor):
+        def competing(ticket, result, actor, **kwargs):
             if result == "attempting" and not desk.work.value("test/progress")[0]:
                 desk.work.apply(itl.put("test/progress", True, 0))
             if result == "read" and ticket.state == "attempting":
                 desk.finish(first, "accepted")
-            return original(ticket, result, actor)
+            return original(ticket, result, actor, **kwargs)
 
         desk.transition = competing
         self.assertIsNotNone(desk.begin(first, "queue"))
@@ -546,6 +585,27 @@ class Commands(unittest.TestCase):
                 self.assertEqual(result.returncode, 0, result.stderr)
                 self.assertIn(text, result.stdout)
                 self.assertNotIn("Birch tree", result.stdout)
+
+    def test_off_and_wrong_session_start_neither_program(self):
+        from factory.services.dispatch_clients import Programs
+        from factory.services.dispatch_delivery import Notice
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        import uuid
+        scope = key("this trial")
+        actor = dict(client="codex", id=str(uuid.uuid4()))
+        other = dict(client="claude", id=str(uuid.uuid4()))
+        notice = Notice("A", "queue", key("notice"))
+        with patch("factory.services.dispatch_clients.run") as launch:
+            for trial in (True, False):
+                d = SimpleNamespace(scope=scope, verifier=SimpleNamespace(rehearsal=trial))
+                for allowed in [None, frozenset(), frozenset({("B", "codex", actor["id"])})]:
+                    clients = Programs(scope, d.verifier, allowed)
+                    with self.assertRaises(Problem):
+                        clients.queue(d, actor, notice)
+                    with self.assertRaises(Problem):
+                        clients.directory(d, "A", other)
+            launch.assert_not_called()
 
     def test_session_name_must_be_unique_and_current(self):
         from factory.services.dispatch_routes import claude_name
