@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T17:31:35.909Z",
-  "ended": "2026-12-25T02:26:11.312Z",
-  "duration_seconds": 32075,
+  "ended": "2026-12-25T17:07:42.986Z",
+  "duration_seconds": 84967,
   "stats": {
-    "turns": 8,
-    "api_calls": 558,
-    "tool_calls": 1015,
-    "tool_errors": 13,
+    "turns": 9,
+    "api_calls": 637,
+    "tool_calls": 1165,
+    "tool_errors": 14,
     "compactions": 2,
-    "peak_context_tokens": 286693,
+    "peak_context_tokens": 356727,
     "usage": {
-      "input_tokens": 698024,
-      "output_tokens": 189594,
-      "cache_read_input_tokens": 94772422,
+      "input_tokens": 1045991,
+      "output_tokens": 218174,
+      "cache_read_input_tokens": 118543363,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 541,
-    "Bash": 435,
-    "apply_patch": 32,
+    "exec": 620,
+    "Bash": 505,
+    "apply_patch": 33,
     "wait": 5,
     "request_user_input_async": 1,
     "send_message_to_user_async": 1
@@ -46,7 +46,10 @@
     "~/.cache/in-the-loop/tmp/st-edit-ZBcydCYb/jobs/test_repository_cleanup.py",
     "~/code/in-the-loop-set/factory/actions.md",
     "~/code/in-the-loop-set/jobs/README.md",
+    "~/code/in-the-loop-set/jobs/job_copies_until_itl.py",
     "~/code/in-the-loop-set/jobs/pipeline.py",
+    "~/code/in-the-loop-set/jobs/repository_cleanup.py",
+    "~/code/in-the-loop-set/jobs/repository_source.py",
     "~/code/in-the-loop-set/jobs/source_grants.py",
     "~/code/in-the-loop-set/jobs/test_delayed_setup.py",
     "~/code/in-the-loop-set/jobs/test_source_grants.py",
@@ -96,24 +99,24 @@
     {
       "index": 2,
       "started": "2026-12-25T02:01:43.179Z",
-      "ended": "2026-12-25T02:26:11.312Z",
-      "turns": 1,
-      "api_calls": 132,
+      "ended": "2026-12-25T17:07:42.986Z",
+      "turns": 2,
+      "api_calls": 211,
       "usage": {
-        "input_tokens": 208167,
-        "output_tokens": 44021,
-        "cache_read_input_tokens": 18842465,
+        "input_tokens": 556134,
+        "output_tokens": 72601,
+        "cache_read_input_tokens": 42613406,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 216495
+      "peak_context_tokens": 356727
     }
   ],
   "log": {
-    "sha256": "a0e66ea8868f7232bb00015ba449cec37537e8972eca637631f48e0ae346269d",
-    "bytes": 5976805,
-    "lines": 4497,
+    "sha256": "3f70c1e9fded98ad576dfcd4cf51d53f0d4ecf35d99dcf2e4603ca1161893fd0",
+    "bytes": 7204767,
+    "lines": 5106,
     "gzip_bytes": null,
-    "cutId": "1a4854b4347fec64d6140feb68741a9e4cae05bf72e249eaaea587c7fafef9df",
+    "cutId": "df527ded09e7467eb4bd082f162f16d1d7b39a1a17c8250e83183a51cff277a5",
     "generation": 1,
     "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04"
   },
@@ -126,6 +129,62 @@
       "summary": "Set proof-02-collections aside",
       "body": "proof-02-collections leaves its turn on the brief queue with its runs and its place: The user holds the queue after proof-01 and proof-03 are done. The setup stays ready.. `brief_queue.py release proof-02-collections` returns it.",
       "log_sha256": "6728773819e03a959a3a6037034318398ac2bc3a04cbe5359f648977ac4cde9c"
+    },
+    {
+      "change_id": "rnsxwrryuzrnkvvqxlywmprpywrktmyq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Trim collected Git exports under exclusive storage locks",
+      "body": "A watching runner can report or reclaim published repository copies using a bounded low-priority worker. Each attempt needs a matching admitted receipt, archived originals and fresh allocation checks. Trim and restore exclude concurrent leases, release and volume changes. The machine setting defaults to off.\n\nDisposable tests covered delayed custody, stale staged bytes, a change of mode, release conflicts and a complete failed-job restore. The read-only pilot agreed with the manual estimate. All 133 selected quick targets and 77 replays passed, as did the storage and cleanup tests, inventory lint and guide link checks.",
+      "log_sha256": "98e7f7eb6ab454a7bbb5f11187fe1555fab67195dcaefccd6010a30608bae8ed"
+    },
+    {
+      "change_id": "mulwtyunkvssnmoxunlvmlltvytvtkok",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Protect unpublished proof sources with verified private bundles",
+      "body": "An operator can separately enable pre-publication cleanup. A source needs an exact local Git pin, a published recovery base and a restricted archive receipt for its incremental bundle. Each attempt rechecks that binding before removing a file. Local pin retirement checks publication atomically.\n\nTwo disposable jobs shared a single archive transfer. The test rejected a wrong digest, an inconsistent pin and recovery without the base. Both exports were recovered from a new repository containing just the base and the bundle. All 133 quick targets and 77 replays passed, along with inventory lint and the guide checks.",
+      "log_sha256": "8a3b4a15bbf86d89bf0a5f01272c44c68452bbef34e8372c2c41e7c23666f11d"
+    },
+    {
+      "change_id": "urnunstnkoyzuqyusyzyqzpvsnyntluv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Rehearse full proof export recovery (verification pending)",
+      "body": "Job 20261224-181356-measure-a-full-size-proof-export-trim-an-c29f8761cbf1 measures an automatic pass over a disposable 107,000-file export. It exercises streaming preparation, the real storage journal and recovery with independent file inventories, under a 12 GiB reservation. It never targets existing work allocations.\n\nThe small rehearsal restored 43 files with matching inventories. The four cleanup tests, 28 quick tests, 77 replays, guide checks and tier lint passed. Full-size timing and block counts are pending.",
+      "log_sha256": "3fc80e7662df7c2976804d54a6f1f447754cdc028b1c078fd1d797c71499dafc"
+    },
+    {
+      "change_id": "lqqzsrmppkvlwpnzyyuktkkymowrqxvp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Put the proof storage drill on disk (verification pending)",
+      "body": "Job 20261224-181356-measure-a-full-size-proof-export-trim-an-c29f8761cbf1 stopped before the trial because an isolated step has a temporary filesystem. The fixture now creates its own volume under the disposable job export. The original storage guard remains in force. The failed job is a replay of both the step error and missing output.\n\nThe small drill on a disposable job path restored 43 files with matching inventories. All 28 selected quick tests and 78 replays passed. Job 20261224-181829-measure-a-full-size-proof-export-trim-an supersedes the original measurement and exercises the full size.",
+      "log_sha256": "3c7cacddd215c87d273c8d6a079a6cef2a65b3d5ec194bc7fe854b2767a34d58"
+    },
+    {
+      "change_id": "ozznzpryslkpurvpnlkstoyuyxpmwouz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep trimmed proof exports recoverable across verified drive moves",
+      "body": "A verified volume copy changes the inode recorded by each trim. Validate those identities before the switch, preserve the original notes, and bind their exact bytes and destination directories with the allocation transaction. An interrupted publication can finish against the same verified volumes. Disposable copies exercised rollback, a lost journal, two source types and refused changes. All 1,270 selected quick tests and 78 replays passed. No slow suite was requested.",
+      "log_sha256": "8eed50b521679473004166afa1cc889771fd8585b2efc1ac3a3438cb92e76bda"
+    },
+    {
+      "change_id": "spxwvyqwlvvunuolnwlpspnnqupzostm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Time proof exports through the final review and disk scan",
+      "body": "Use a disposable Git source and a pinned result from a separate commit to exercise the runner’s output collection, local sealing, fingerprints, sampling and scratch review. Separate the work after recorded finish from preparation. Small passing and failing fixtures passed alongside 28 quick tests and 78 replays. Full scale remains a queued measurement.",
+      "log_sha256": "6d7c75092c3d626a0c91cdca2bb2a0ddd758e450eddb05031d545ed5ddd4da80"
+    },
+    {
+      "change_id": "tkpzpvyrsumkolrwrqnpruptkymqmzrq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Compare shared proof exports against independent job folders",
+      "body": "Use one verified read-only source for two concurrent synthetic jobs. Compare outputs, archive inventories, review and final trees against private unpacking, then discard the bases before restoring both attempts. The small overlay comparison matched at four and nine slots. This filesystem declined explicit clones. The quick check ran 30 tests and 78 replays. The new code stays outside the live runner.",
+      "log_sha256": "ae382f6c7d456541115ae590397a3afe826a4f5810afef28e671b7c0a5e87ae7"
     },
     {
       "change_id": "ylkolpxrkrmoruuwwunktwpmrpmlmuzt",
@@ -182,6 +241,14 @@
       "summary": "proof-01-final random-pairs-numbers · 1 job passed",
       "body": "Outputs applied for 1 of the 1 job(s). 20261224-235943-proof-01-final-random-pairs-numbers-84768050: passed: 1 passed step(s) in 1h02m, peak 679.9 MiB (estimated 1h05m, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
       "log_sha256": "a0e66ea8868f7232bb00015ba449cec37537e8972eca637631f48e0ae346269d"
+    },
+    {
+      "change_id": "qqsqzosnurysvqzmyrkwokzlvqxrxquu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge proof export cleanup with replaceable writer history",
+      "body": "Keep automatic cleanup off by default. Retain the manual backup and recovery checks, require the exact source after a writer replacement and use the same verified daily backup for protected cleanup. No cleanup path can create or transfer a source bundle. Protected passes refuse private or uncertain history and unlanded sources remain whole. Test on disposable sources, including a retained commit and a Git replacement, and verify the queue reader without the full tools directory.\n\nThe two-parent quick selection passed except for six missing entries in the generated script inventory. Regeneration reconciled all 438 tracked scripts. The quick comparison to the line passed 1,855 tests and 193 replays with clean guide, tier and retired-name checks. The now-slower inventory case was omitted by the quick selector. No slow sweep was requested.",
+      "log_sha256": "3f70c1e9fded98ad576dfcd4cf51d53f0d4ecf35d99dcf2e4603ca1161893fd0"
     }
   ],
   "logs": {
@@ -212,6 +279,24 @@
       "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04",
       "generation": 1
     },
+    "3c7cacddd215c87d273c8d6a079a6cef2a65b3d5ec194bc7fe854b2767a34d58": {
+      "bytes": 2083764,
+      "lines": 1823,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "fd01db36352dd470c230803338f9f6eb25ef6c5df1fb6f00b4595f4942edf774",
+      "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04",
+      "generation": 1
+    },
+    "3fc80e7662df7c2976804d54a6f1f447754cdc028b1c078fd1d797c71499dafc": {
+      "bytes": 1875559,
+      "lines": 1508,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "075a7d5c571cb6ac18b52ad7bd71f35b5b6a92ae8868c0eae3579fdd5975eb3e",
+      "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04",
+      "generation": 1
+    },
     "6728773819e03a959a3a6037034318398ac2bc3a04cbe5359f648977ac4cde9c": {
       "bytes": 761631,
       "lines": 327,
@@ -230,6 +315,42 @@
       "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04",
       "generation": 1
     },
+    "6d7c75092c3d626a0c91cdca2bb2a0ddd758e450eddb05031d545ed5ddd4da80": {
+      "bytes": 3990907,
+      "lines": 3147,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "86942207509458fc77974b55e0fd0254615453dab63fbf21af98d869a3ee300e",
+      "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04",
+      "generation": 1
+    },
+    "8a3b4a15bbf86d89bf0a5f01272c44c68452bbef34e8372c2c41e7c23666f11d": {
+      "bytes": 1800356,
+      "lines": 1399,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "014d400bff4dd829038fcbb54eff2a61bedd8cef1ced582a0c05c61c7f7cae03",
+      "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04",
+      "generation": 1
+    },
+    "8eed50b521679473004166afa1cc889771fd8585b2efc1ac3a3438cb92e76bda": {
+      "bytes": 3774627,
+      "lines": 3015,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "47175a75b6646a847d3c3b23c56b97fa4973c24c2a136fcf3634cc16cab7ff80",
+      "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04",
+      "generation": 1
+    },
+    "98e7f7eb6ab454a7bbb5f11187fe1555fab67195dcaefccd6010a30608bae8ed": {
+      "bytes": 1662556,
+      "lines": 1185,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "366dbaa91a3e046255d931c17f0867975bbc1fbe6d342fa5af0754fdd025c18a",
+      "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04",
+      "generation": 1
+    },
     "a0e66ea8868f7232bb00015ba449cec37537e8972eca637631f48e0ae346269d": {
       "bytes": 5976805,
       "lines": 4497,
@@ -239,12 +360,30 @@
       "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04",
       "generation": 1
     },
+    "ae382f6c7d456541115ae590397a3afe826a4f5810afef28e671b7c0a5e87ae7": {
+      "bytes": 4126916,
+      "lines": 3299,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "e433a0304a321cec8b67f2b5d58d5a598c59d776afb91048889bf04b27271a1a",
+      "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04",
+      "generation": 1
+    },
     "c4e04df5a2c9ac6df85dc30dd7e1acec2c280bab9f518659e5a9aa37866d71cc": {
       "bytes": 5549372,
       "lines": 4038,
       "gzip_bytes": null,
       "url": null,
       "cutId": "1188eb665efe1e10d0443aa527adc47d0358705b912f3943c4db3ac0cd9d1045",
+      "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04",
+      "generation": 1
+    },
+    "3f70c1e9fded98ad576dfcd4cf51d53f0d4ecf35d99dcf2e4603ca1161893fd0": {
+      "url": null,
+      "bytes": 7204767,
+      "lines": 5106,
+      "gzip_bytes": null,
+      "cutId": "df527ded09e7467eb4bd082f162f16d1d7b39a1a17c8250e83183a51cff277a5",
       "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04",
       "generation": 1
     }

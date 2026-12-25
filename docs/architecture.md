@@ -33,6 +33,12 @@ A shared request can arrive before the tool start that explains it. Substituting
 source during replay could turn a pending observation into a confirmed call, or revive a withdrawn assertion.
 Check the recorded boundaries and current withdrawals before reproducing an answer.
 
+A [trimmed proof export](../jobs/storage.md#moving-trimmed-folders) records where its files belonged.
+A copy changes directory identities. Only a verified volume switch can bind that original record to
+the new directory. Trusting a path alone could restore files into a different attempt.
+The note names the exact source even across a replacement of unpublished history. The cleanup worker
+can check an existing backup. Making a separate bundle could send a private ancestor along with the source.
+
 ## A result answers the question that was checked
 
 State the claim, domain, observations and independent controls before judging an answer.

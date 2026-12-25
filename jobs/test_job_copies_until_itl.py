@@ -20,13 +20,58 @@ import attempts
 import job_copies_until_itl as tool
 import storage
 import storage_review
-sys.path += [str(Path(__file__).resolve().parents[1] / tools) for tools in ("lib/tools", "llm-dlc/tools")]
-from cost_tier import cost  # noqa: E402
+sys.path.append(str(Path(__file__).resolve().parents[1] / "llm-dlc/tools"))
 from factory.base import decided  # noqa: E402
 from factory.services import backup  # noqa: E402
+sys.path.append(str(Path(__file__).resolve().parents[1] / "lib/tools"))
+from cost_tier import cost  # noqa: E402
 
 
 class JobCopies(unittest.TestCase):
+    def test_storage_excludes_other_users_of_an_export_until_the_editor_exits(self):
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(attempts.os, "fsync", lambda fd: None):
+            base = Path(tmp).resolve()
+            router = storage.Router(base / "volume", base / "journal")
+            self.enterContext(mock.patch.object(router, "backup"))
+            router.initialize()
+            work = router.allocate("work", "one", "test")
+            review = router.allocate("scratch", "one", "test")
+            other = router.allocate("work", "two", "test")
+            with router.writer() as db:
+                db.execute("INSERT INTO settings VALUES(?,?)", ("review/" + work["id"], review["id"]))
+            for row in (work, review):
+                router.record_review(row["id"], "reviewed")
+            def edit():
+                return router.edit_export(work["id"], work["generation"], review["id"])
+
+            with self.assertRaisesRegex(storage.Held, "generation|changed"):
+                with router.edit_export(work["id"], "older"):
+                    self.fail("accepted a different generation")
+            lease = router.lease(review["id"], "busy")
+            with self.assertRaisesRegex(storage.Held, "in use"), edit():
+                self.fail("ignored the review lease")
+            router.finish(lease)
+            with self.assertRaises(KeyboardInterrupt), edit():
+                for row in work, review:
+                    with self.assertRaisesRegex(storage.Held, "trim or restore"):
+                        router.lease(row["id"], "new")
+                    with self.assertRaisesRegex(storage.Held, "trim or restore"):
+                        router.release(row["id"], row["generation"], lambda _: None)
+                with self.assertRaisesRegex(storage.Held, "trim or restore"):
+                    router.queued({"id": "job", "steps": [work["path"]]})
+                with self.assertRaisesRegex(storage.Held, "trim or restore"), edit():
+                    self.fail("concurrent editor")
+                with self.assertRaisesRegex(storage.Held, "trim or restore"):
+                    storage.Router(base / "copy", router.control).bind_copy(router.root)
+                router.finish(router.lease(other["id"], "unrelated"))
+                raise KeyboardInterrupt
+            router.finish(router.lease(work["id"], "after"))
+            router.release(review["id"], review["generation"], lambda _: None)
+            with self.assertRaisesRegex(storage.Held, "unavailable"), edit():
+                self.fail("trim lacks its inventory")
+            with router.edit_export(work["id"], work["generation"]):
+                pass  # restore needs only its note
+
     @cost("tool")
     def test_only_what_git_holds_goes_and_it_all_comes_back(self):
         with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
@@ -144,6 +189,10 @@ class JobCopies(unittest.TestCase):
                     tool.trim({**ready, "id": "another"})
                 with mock.patch.object(tool.capture, "_git_blob", lambda path: "another"), self.assertRaisesRegex(ValueError, "runner.s list"):
                     tool.trim(ready, {"deep/named", "kept.txt"})  # the spot check disagrees with the runner's list
+                keep = {"deep/named", "kept.txt"}
+                self.assertEqual(tool.plan(ready, keep, verify_all=True), tool.plan(ready, keep))
+                with mock.patch.object(tool.capture, "_git_blob", lambda path: "another"):
+                    self.assertEqual(tool.plan(ready, keep, verify_all=True)[0], {})  # nothing goes unless it was read and is the same
                 self.assertEqual(left(), before)
 
                 def stop_after_one(path, **kwargs):
@@ -182,8 +231,6 @@ class JobCopies(unittest.TestCase):
                 self.assertEqual(tool.folders(router, state), ([], collections.Counter(trimmed=1)))
                 self.assertEqual(tool.relying(router), [])
 
-                with mock.patch.object(storage, "configured", return_value=router), tool.exclusive(router.root / "work"):
-                    self.assertEqual(tool.main(["restore", job]), 1)
                 with tool.exclusive(folder):
                     self.assertEqual(tool.restore(router, job), 1)
                 (work / "same").write_text("sa")
@@ -200,8 +247,9 @@ class JobCopies(unittest.TestCase):
                 def synced(command, **options):
                     return notes.append(tool.note_of(folder)["state"]) if command[0] == "sync" else run(command, **options)
 
-                with mock.patch.object(tool.subprocess, "run", synced):
-                    self.assertEqual(tool.restore(router, job), 0)
+                with mock.patch.object(tool.subprocess, "run", synced), mock.patch.object(storage, "configured", return_value=router), \
+                        tool.exclusive(router.root / "work"):   # other folders are being trimmed
+                    self.assertEqual(tool.main(["restore", job]), 0)
                 self.assertEqual(notes, ["trimmed"])        # the files are on the drive before the note says so
                 self.assertEqual(left(), before)
                 self.assertEqual((work / "changed").read_text(), "CHANGED")

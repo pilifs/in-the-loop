@@ -1,0 +1,56 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261224-184528-measure-a-full-size-export-trim-that-sta",
+  "title": "Measure a full-size export trim that starts from the drive",
+  "description": "Repeat the disposable rehearsal of the automatic cleanup with 107,000 synthetic files, about 4 GB, in about as many folders as the repository has. Before the timed steps the files are dropped from memory, because the trial has just written and read them all. Four readers compare every file with Git. Independent inventories before the trim and after the restore have to agree. Archive verification is a local stand-in. No existing job folder is touched. The previous run, 20261224-181829-measure-a-full-size-proof-export-trim-an, had one reader, fewer folders and its files still in memory.",
+  "purpose": "test",
+  "labels": {
+    "kind": [
+      "other"
+    ],
+    "capability": [
+      "proof-storage:repository-cleanup"
+    ]
+  },
+  "links": {
+    "paths": [
+      "jobs/repository_cleanup.py",
+      "verification/storage/cleanup_trial.py"
+    ]
+  },
+  "expected": "One passing test, equal inventories before the trim and after the restore, and a report with the seconds of trim and restore, the readers and the number of folders.",
+  "submitted": {
+    "at": "2026-12-24T18:45:28+00:00",
+    "session": "9885799a-bf32-45b8-a611-a1121b983774"
+  },
+  "resources": {
+    "cpus": 2.0,
+    "memory": "2G",
+    "duration": "15m",
+    "memoryLimit": "4G",
+    "timeout": "1h",
+    "disk": "12G",
+    "notes": "The job's own export and a synthetic one of 4 GB each, on a busy drive. The previous full-size run reached its limit of 2 GiB, file cache included."
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Trim and restore a synthetic export from the drive",
+      "run": "python3 verification/storage/cleanup_trial.py --full --output verification/storage/cleanup-trial.json",
+      "cwd": ".",
+      "phase": "test",
+      "promises": {
+        "tests": {
+          "min": 1
+        }
+      }
+    }
+  ],
+  "outputs": [
+    "verification/storage/cleanup-trial.json"
+  ],
+  "supersedes": "20261224-182256-measure-a-full-size-export-trim-that-sta-5b5eb55d198a"
+}

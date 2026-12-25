@@ -17,8 +17,6 @@ python3 jobs/pipeline.py storage explain --job JOB
 python3 jobs/pipeline.py storage explain --key KEY
 ```
 
-The copies of a run’s scratch are such a folder too, with the run as its owner ([scratch_copy.py](../factory/briefs/scratch_copy.py)). Review and release it only once the run has landed and the user agrees.
-
 Scratch output includes the private writable directory and allocation ID. Keep the ID at handoff. The worker's checkout determines its access scope. Project lookup joins Git references to the journal by key and counts the matching local trees by inode. Its occupancy includes exclusive blocks and blocks with hard links outside the selection. The query counts the readiness symlink itself and leaves its target to the allocation that owns it. The public reference names the digest and file totals. The machine journal tracks paths, holders and deadlines. [Storage classes](storage-policy.json)
 
 Inspect the report with `python3 jobs/pipeline.py storage plan`. Record the producer's disposition with `storage review ID --disposition TEXT`. Release a reviewed allocation with `storage release ID --generation GENERATION`. A lease taken since the plan holds it. Use `storage undo ID` during the fourteen-day grace period. An occupied destination keeps both copies. Quarantine stays on the same filesystem and frees zero blocks. Purge requires the machine setting and a fresh eligibility check.
@@ -53,7 +51,7 @@ The installer runs the disposable exercise, then proves each replacement before 
 
 ### Repository copies in finished job folders
 
-Every job unpacks the whole repository, about 3.8 GB in 105,000 files, and its folder stays in `work` until somebody reviews and releases it. On 23 December 2026 these copies were 91% of 739 job folders. Only 8.8 GB in them was not in Git byte for byte. Until itl changes how jobs get their files, use this temporary tool on idle job folders after a queue ends.
+Every job unpacks the whole repository, about 3.8 GB in 105,000 files, and its folder stays in `work` until somebody reviews and releases it. On 23 December 2026 these copies were 91% of 739 job folders. Only 8.8 GB in them was not in Git byte for byte. Use this temporary tool on idle exports until itl changes how jobs get their files.
 
 ```sh
 python3 jobs/job_copies_until_itl.py               # what can go, from the records alone
@@ -61,7 +59,7 @@ python3 jobs/job_copies_until_itl.py trim 3        # the three oldest folders, w
 python3 jobs/job_copies_until_itl.py restore JOB   # recover the files trimmed from this job
 ```
 
-The estimate samples Git trees. Trimming checks the allocation, the attempt’s review list and the archive receipts, then skips edited files, links, prepared inputs and paths named in tracked records. It checks the local `origin/develop` history and never fetches. Logs and captured originals stay in place. Leave the selected folders idle until the command exits. The tool checks leases every 256 removals, so a batch in progress can finish after a new lease arrives.
+The estimate samples Git trees. Trimming checks the allocation, the attempt’s review list and the archive receipts, then skips edited files, links, prepared inputs and paths named in tracked records. It checks the local `origin/develop` history and never fetches. Logs and captured originals stay in place. Trim and restore lock the work and live review allocations under the storage writer lock. They release the writer lock before walking files. A new lease, release, competing editor or volume switch waits for a later attempt. A stopped editor drops its locks. Keep programs outside the journal out of the selected folders.
 
 While pushes are on hold, a commit can be on the writer's line (`refs/itl/writer/v1/line`) and not on GitHub yet. Restore reads the same local Git objects either way. What such a commit lacks is a copy off this machine. So its folders can go only once the [daily backup](../llm-dlc/operating-notes.md#the-daily-backup-of-itls-journals) holds the commit and the private archive has given that backup back unchanged. If the local copy of the backup is missing or isn't byte for byte what the archive has, they wait too. The estimate names the folders that rely on this, also the ones trimmed before, wholly or in part, and counts those still waiting.
 
@@ -71,8 +69,68 @@ A landing only moves the line forward. But a part of the line that isn't on GitH
 
 If this repository's Git objects are lost before the next push, take a fresh clone from GitHub and `writer/refs.bundle` from the newest good backup. `git fetch FILE 'refs/itl/writer/v1/*:refs/recovery/writer/*'` brings back every commit that the backup has, the replaced ones too. If `git cat-file -e COMMIT` then fails for the `source` in a folder's note, try an older backup. Otherwise restore works as usual. Never push these refs: the replaced commits still have what was taken out. Leave the writer's own refs alone: a restore of the writer refuses to start where they exist.
 
-Keep `repository-copy.json` beside `work`. It names the source commit and records which regular files to leave alone. After an interruption repeat the same command. Restore checks the Git bytes before installing each missing file. If a different file occupies the path, restore leaves it intact and reports the conflict. Resolve it before retrying. A successful restore protects the folder from later trims. Restore before copying the volume to another drive, since the note identifies the original directory by device and inode.
+Keep `repository-copy.json` beside `work`. It names the source commit and records which regular files to leave alone. After an interruption repeat the same command. Restore checks the Git bytes before installing each missing file. If a different file occupies the path, restore leaves it intact and reports the conflict. Resolve it before retrying. A successful restore protects the folder from later trims. It can run while other folders are being trimmed.
+
+#### Moving trimmed folders
+
+Switch automatic cleanup off before the first copy, then finish interrupted trims or restore those attempts. A file trimmed after it was copied stays in the copy and holds the switch. The command names such attempts before it copies or hashes anything. Completed v2 trims can stay small. During the drained `storage bind-copy` described above, the [copy verifier](storage_copy.py) checks both complete inventories and the current work directory for each trim. It leaves the note bytes unchanged. In the allocation transaction it records the verified destination root and work directory, volume, attempt, generation, source and digest of the note. The receipt counts them under `trimmedExports`. Keep the journal and backup records. Moving a folder by hand cannot establish a new binding.
+
+If the switch stops after the journal commit, both roots may refuse normal work. Keep both volumes idle and retry the original command with the same paths. It compares them again and checks the committed destination before publishing the binding. The destination receives its inventory backup before it becomes active. To rehearse rollback, switch back **before** writing on the copy. Restoring a sample on the new volume changes it and a later rollback can require reconciliation. Do that check on disposable volumes first.
 
 The Linux proof drive supports unnamed temporary files. Restore writes each blob to one and links it at its final path only after checking the bytes. If the drive lacks that support the command stops and leaves the note available for retry. The note says `restored` only once the drive holds the files. If the machine goes down during a restore, the newest files can be empty and the next restore stops at them. Remove those empty files and repeat it.
 
 The journal still lists a trimmed folder as live. Restore a failed job’s repository before requesting `storage release`, which compares the folder with the sealed record. [Tool and its rules](job_copies_until_itl.py)
+
+#### Automatic cleanup
+
+The default is off. The operator sets `repository_copies` in the machine's existing `[runner]` section. The watching runner rereads that setting on its polls. A tracked setting cannot enable it. One-shot runners, machines without a bound volume and runners with `keep_workdirs = "always"` do no automatic cleanup.
+
+| Setting | Action |
+|---|---|
+| `off` | Stop the worker. Keep all notes for retry or restore. |
+| `report` | Count eligible and held attempts without touching exports. |
+| `published` | Trim only sources reachable from local `origin/develop`. |
+| `protected` | Also allow backed-up commits on the current writer line while publication is pending. Refuse while history is private or uncertain. |
+
+The [worker](repository_cleanup.py) looks for completed collections on startup and about once a minute. It runs separately at low priority. Each pass selects up to three eligible attempts, shares one search for paths named in tracked records and hashes every file considered for removal with four readers. A failed attempt waits five minutes before retry. An absent, unreadable or unknown mode means off. Disabling cleanup or changing runner code stops the old worker. A stopped pass can leave an interrupted note, readable by the existing restore command.
+
+Along with the manual checks, the automatic path requires the matching committed result on the writer line (or committed parent without a writer). The receipt has to identify this attempt, generation and the digest of its staged result. A later rerun cannot release an earlier attempt. A pending archive transfer leaves the folder for another pass. Failed work also needs a verified work-directory original. Declared outputs and prepared result inputs stay. Review, quarantine and purge rules still apply.
+
+```sh
+python3 jobs/repository_cleanup.py report
+python3 jobs/repository_cleanup.py report ATTEMPT
+python3 jobs/repository_cleanup.py trim ATTEMPT GENERATION
+python3 jobs/job_copies_until_itl.py restore ATTEMPT
+```
+
+Use the attempt ID from the job result. The targeted report gives its current generation when live. Report mode shows the published baseline and never starts a source backup. A targeted trim requires an enabled trimming mode and repeats the eligibility checks. A report inspects the records only. A reference search, file check or changed lease can still stop removal. The storage journal directory holds the latest watch pass in `repository-cleanup.json` and passes with trims or errors in `repository-cleanup.jsonl`. Byte counts estimate the file blocks removed by that pass. Check the filesystem for actual free space. The original job receipt keeps its measurements from execution.
+
+#### Private sources before publication
+
+The [source check](repository_source.py) never creates a bundle, pins a commit, seals anything for transfer or starts an uploader. **Unlanded commits stay whole in every automatic mode.** Only a commit reachable from the current writer line and covered by the newest remotely verified daily backup can qualify before a push. Two local copies alone do not qualify. With the line already pushed, `protected` adds nothing to `published`.
+
+Keep `protected` off while journal backups are local only. A pending or private result, a paused or missing writer, retained or excluded history, or a failed privacy check refuses the whole protected pass. This includes a previously verified backup. The normal `published` check does not need an unpublished backup. An empty report can simply mean the remaining jobs have not landed and reached `origin/develop`.
+
+The tool checks the archive receipt and compares the local backup's SHA-256 before trusting the bundled writer tip. It checks again under the work and review locks before writing the note. A hash is reused within one pass only while file identity, size and change times still match. A change of eligible source, backup receipt or mode stops that attempt. The note keeps the original commit and, for a backed-up source, the daily receipt, digest and tip. Restore always reads that exact commit with Git object replacements disabled. If the line was replaced, use the retained history or the recovery instructions above. Never substitute the successor's tree.
+
+#### Check recovery on a disposable volume
+
+Run `python3 verification/storage/cleanup_trial.py` for a small synthetic export. Queue the [full-size drill](../verification/storage/cleanup_trial.py) with `--full` and an explicit output path. It generates its own Git history, storage journal and archive stand-ins. The inventory covers paths, file types, file modes, modification times, sizes and contents. Timing one synthetic export estimates the cost of a pass. Production throughput and the effect of background I/O on jobs require separate matched measurements.
+
+#### Time the work before and after a job finishes
+
+Run `python3 verification/storage/export_trial.py` for small passing and failing fixtures. Use `--status passed` or `--status failed` for just one. Save JSON with `--output NEW_FILE`. The [measurement](../verification/storage/export_trial.py) uses a disposable Git repository, a pinned result from a second commit, the runner's output collector, a local archive with no uploader, and a separate review journal. Queue `--full` as a measurement job with an explicit output. It creates 107,000 data files and needs space for about 4 GB per unpack, plus the fixture and working files.
+
+The runner sets `finishedAt` before sealing, fingerprinting, stopping disk sampling, recording scratch review and measuring retained bytes. The fixture times these phases separately. `stopSampler` includes `lastDiskScan`. Their difference estimates the wait for the background sampler. CPU and Linux I/O counters include overlapping activity in the process. The sampler starts on the prepared export in this fixture. The runner starts it before preparation. `visibleBlocksBytes` counts the work and run trees seen by a reader. Shared storage can consume fewer physical blocks. The local fixture excludes upload, admission and collection waits.
+
+#### Compare ways to share a source
+
+Run `python3 verification/storage/shared_export_trial.py --slots 4` for a disposable comparison. Use `--slots 9` to allow more concurrent bases. Each pair uses one commit. The [cache controls](../verification/storage/test_shared_export_trial.py) fill both capacities, keep readers active during eviction and interrupt a build. The [prototype](../verification/storage/export_cache.py) lives for one comparison process. Losing the process discards the cache. No runner imports it.
+
+The [comparison](../verification/storage/shared_export_trial.py) exercises a passing and a failing job together. A barrier holds each until both have written the same output path with distinct contents. It compares each job's outputs, local archive inventories, fingerprint, scratch review and complete final tree to a private unpack. It retains changed files, links, empty folders, declared outputs and a record of deletions. After removing the disposable views and shared base it restores from Git and checks both trees again.
+
+Use `--backend overlay` or `--backend reflink` to compare just one method with unpacking. The default tries both. For a small trial on another mounted filesystem, `--scratch DIR` creates a temporary directory under an existing directory outside a checkout. A missing overlay facility or failed explicit clone is reported as unavailable. Check each layout's `state`. A successful command can still have unmeasured methods. Save results with `--output NEW_FILE`.
+
+`pairSeconds` covers preparation through detachment and disposal of the two writable views. It includes the extra comparison scans. Restore and the final verification of the base are timed separately or outside the pair. Count `sharedTree` once and `privateTree` per attempt. These are allocated file blocks and inode counts. Distinct inodes can share extents on a cloning filesystem, so these numbers cannot measure unique physical space on it. `retainedBytes` covers the portable changes and deletion record separately. The fixture makes no claim about production leases or throughput.
+
+A full comparison needs space for two parallel 4 GB exports, the fixture and recovery, and an explicit output. Queued comparisons stay inside their own job export. `--full` stops at once if neither method works. With a proof drive the runner starts every ordinary step in its own sandbox, and the overlay's sandbox can't start inside that one. A queued job can therefore compare a clone on a filesystem that supports it. Measuring the overlay at full size needs the runner to set it up for the step.
