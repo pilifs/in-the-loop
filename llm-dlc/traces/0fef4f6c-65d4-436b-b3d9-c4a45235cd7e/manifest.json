@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2026-12-25T19:33:15.399Z",
-  "duration_seconds": 214589,
+  "ended": "2026-12-25T19:50:52.345Z",
+  "duration_seconds": 215646,
   "stats": {
-    "turns": 72,
-    "api_calls": 1309,
-    "tool_calls": 1788,
+    "turns": 75,
+    "api_calls": 1321,
+    "tool_calls": 1801,
     "tool_errors": 28,
     "compactions": 12,
     "peak_context_tokens": 567004,
     "usage": {
-      "input_tokens": 2754,
-      "output_tokens": 2037904,
-      "cache_read_input_tokens": 421693990,
-      "cache_creation_input_tokens": 7164783
+      "input_tokens": 2784,
+      "output_tokens": 2051886,
+      "cache_read_input_tokens": 425513706,
+      "cache_creation_input_tokens": 7190128
     }
   },
   "tools": {
-    "Bash": 1749,
+    "Bash": 1762,
     "TaskStop": 14,
     "ToolSearch": 10,
     "Skill": 4,
@@ -217,24 +217,24 @@
     {
       "index": 12,
       "started": "2026-12-25T18:39:51.795Z",
-      "ended": "2026-12-25T19:33:15.399Z",
-      "turns": 5,
-      "api_calls": 48,
+      "ended": "2026-12-25T19:50:52.345Z",
+      "turns": 8,
+      "api_calls": 60,
       "usage": {
-        "input_tokens": 102,
-        "output_tokens": 77619,
-        "cache_read_input_tokens": 9858504,
-        "cache_creation_input_tokens": 286099
+        "input_tokens": 132,
+        "output_tokens": 91601,
+        "cache_read_input_tokens": 13678220,
+        "cache_creation_input_tokens": 311444
       },
-      "peak_context_tokens": 307650
+      "peak_context_tokens": 333536
     }
   ],
   "log": {
-    "sha256": "8703b18bc55a5cf178867d7aa5115e5912fac7ffdf8e611cea50f3231d7d1b51",
-    "bytes": 15291852,
-    "lines": 14089,
+    "sha256": "10a3fbc6bbca45c6cfe0dfdd693f7cab5e18b8066b0e0ecc0df55727564c9398",
+    "bytes": 15382435,
+    "lines": 14205,
     "gzip_bytes": null,
-    "cutId": "fb6f57b220c47cc5f18ac2225b7dfcbf1d00cc71ec538c6e91a2e8a0215179cc",
+    "cutId": "fb5dd1d2ebbb0f1a39ba1b54c6b112605d88d8ba5829dbbae27e81a3c508c8cd",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -1191,6 +1191,14 @@
       "summary": "Open only a brief's own runs for its report",
       "body": "`brief_queue.py report NAME` opened the records of all runs and then kept those of one brief. The queue already says which runs belong to a brief, so the others are now left out before any record is opened. The reports with --session and --sessions are as before.\n\nVerified by comparing the full output of the old and the new code on a made-up queue with 409 runs: a run that two entries name, a restarted one, missing records, runs known only from the log, removed and set-aside briefs, an unknown name and --since. A report opens at most 3 records there instead of 409. The quick tests and replays pass for all commits of the round in run 496f35026f984f80a6954c77e9503eeb. The slower tests that the selection left out haven't been judged.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "8703b18bc55a5cf178867d7aa5115e5912fac7ffdf8e611cea50f3231d7d1b51"
+    },
+    {
+      "change_id": "qoltsqtyswvokqtnqwxrlzmukzrluzzl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Subtract time spans in one pass",
+      "body": "A turn's split takes the spans of one kind of call away from those of another, and went through the second list again for every span of the first. Both lists are merged and in order, so each is now gone through once. 1,000 spans against 1,000 take 0.15 ms instead of 16 ms. The results are exactly the same.\n\nVerified by comparing the old and the new code on all pairs of sets on nine cells, 100,000 random pairs and 10,000 whole splits of random turns. A new test counts comparisons and fails on the old code. The quick tests and replays pass in run d37ca470802847b691eb96eb13263d8e. The slower tests that the selection left out haven't been judged.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "10a3fbc6bbca45c6cfe0dfdd693f7cab5e18b8066b0e0ecc0df55727564c9398"
     }
   ],
   "logs": {
@@ -2136,6 +2144,15 @@
       "lines": 14089,
       "gzip_bytes": null,
       "cutId": "fb6f57b220c47cc5f18ac2225b7dfcbf1d00cc71ec538c6e91a2e8a0215179cc",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "10a3fbc6bbca45c6cfe0dfdd693f7cab5e18b8066b0e0ecc0df55727564c9398": {
+      "url": null,
+      "bytes": 15382435,
+      "lines": 14205,
+      "gzip_bytes": null,
+      "cutId": "fb5dd1d2ebbb0f1a39ba1b54c6b112605d88d8ba5829dbbae27e81a3c508c8cd",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }

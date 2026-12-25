@@ -424,18 +424,19 @@ def _union(spans: list[tuple[float, float]]) -> list[tuple[float, float]]:
 
 
 def _minus(spans: list[tuple[float, float]], taken: list[tuple[float, float]]) -> list[tuple[float, float]]:
-    """SPANS (merged) less TAKEN (merged)."""
-    left = []
+    """SPANS (merged) less TAKEN (merged). Both are in order, so each is gone through once."""
+    left, i = [], 0
     for start, end in spans:
         at = start
-        for a, b in taken:
-            if b <= at or a >= end:
-                continue
-            if a > at:
-                left.append((at, a))
-            at = max(at, b)
-            if at >= end:
-                break
+        while i < len(taken) and taken[i][0] < end:
+            a, b = taken[i]
+            if b > at:
+                if a > at:
+                    left.append((at, a))
+                at = b
+            if b > end:
+                break  # it reaches past this span, perhaps into the next one
+            i += 1
         if at < end:
             left.append((at, end))
     return left
