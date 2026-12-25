@@ -277,7 +277,7 @@ class Compare(unittest.TestCase):
             emit("c", "2026-10-01", "bitwuzla-words")  # an earlier attempt's setting is not the stored answer's
             code, report, warned = run()
             # A build for each setting. The setting this process has is not passed on to the task that was decided without one.
-            self.assertEqual(calls, [(["a", "c"], "bitwuzla-finite", "/made/up"), (["b"], None, "/made/up")])
+            self.assertEqual(calls, [(["a", "c"], "bitwuzla-finite", "/made/up"), (["b"], None, None)])  # the library only where it is loaded
             self.assertEqual((code, report["changed"], report["buildExit"]), (0, [], 0))
             self.assertEqual([report["tasks"][t]["solver"] for t in "abc"],
                              [{"before": "bitwuzla-finite", "after": "bitwuzla-finite"}, {"before": None, "after": None}, {"before": "bitwuzla-finite", "after": "bitwuzla-finite"}])
@@ -471,7 +471,8 @@ class Compare(unittest.TestCase):
             put("20261121T000000Z-bbbbbbbb", "b", {**result(), "revision": "fix"})
             put("20261121T000000Z-bbbbbbbb", "later", result(commit="new"))  # a checker with both fixes decided it since
             put("20261121T000000Z-bbbbbbbb", "asked", result())
-            put("20261121T000000Z-dddddddd", "deeper", result(), under="final/selectors")  # a campaign's stage keeps its run a folder deeper
+            # A campaign's stage keeps its run a folder deeper. This one was asked with a higher limit of cases than the tool's own.
+            put("20261121T000000Z-dddddddd", "deeper", {**result(), "revision": "landed", "maxCases": 5000}, under="final/selectors")
             (root / "examples/123-sample/receipts/asked/2026-11-01").mkdir(parents=True)  # the batch of receipts asks this one
             (root / "examples/123-sample/receipts/asked/2026-11-01/result.json").write_text(json.dumps(receipt()))
             (root / "examples/123-sample/target.json").write_text("upstream-build")
@@ -483,7 +484,7 @@ class Compare(unittest.TestCase):
                 tasks = argv[argv.index("--native-selectors") + 1].split(",")
                 calls.append(argv[2:])
                 for task in tasks:
-                    said = {**answers[task], "revision": "fix" if task == "b" else "parent"}
+                    said = {**answers[task], "revision": {"b": "fix", "deeper": "landed"}.get(task, "parent")}
                     put("20261226T000000Z-eeeeeeee", task, said, search=searches.get(task, {"native": {"paths": 1}}))
                 return subprocess.CompletedProcess([], 0, stdout="")
 
@@ -495,15 +496,18 @@ class Compare(unittest.TestCase):
                 answers, searches = {"a": result(), "b": result(), "deeper": result()}, {}
                 self.assertEqual(again.main(["selectors", "123"]), 0)
                 first = json.loads((root / "results/selectors/123.json").read_text())
-                self.assertEqual(sorted(str(p.relative_to(root)) for p in records.rglob("*")), before)  # the example is as it was
+                # The example is as it was, without the folder that the tool made for a revision it had no run of.
+                self.assertEqual(sorted(str(p.relative_to(root)) for p in records.rglob("*")), before)
+                self.assertFalse((records / "native-selectors/landed").exists())
                 # A second run compares with the stored results again, not with the first run's.
                 answers, searches = {"a": result(cases={0: "established", 1: "open", 2: "established"}, status="open"), "b": result(), "deeper": result()}, {"b": {"engine": "native"}}
                 self.assertEqual(again.main(["selectors", "123", "30"]), 1)
                 second_ = json.loads((root / "results/selectors/123.json").read_text())
                 with self.assertRaises(SystemExit):
                     again.main(["selectors", "124"])
-            self.assertEqual(calls[:2], [["123", "--native-selectors", "a,deeper"], ["123", "--native-selectors", "b"]])  # a call a revision
-            self.assertEqual(calls[2], ["123", "--native-selectors", "a,deeper", "--checker-seconds", "30"])
+            # A call a revision and a limit of cases: the tool refuses a guard that admits more values than its limit.
+            self.assertEqual(calls[:3], [["123", "--native-selectors", "a"], ["123", "--native-selectors", "b"], ["123", "--native-selectors", "deeper", "--max-cases", "5000"]])
+            self.assertEqual(calls[3], ["123", "--native-selectors", "a", "--checker-seconds", "30"])
             self.assertEqual((first["changed"], first["withoutStatistics"]), ([], []))
             kept = "results/selectors/123-sample/parent/20261226T000000Z-eeeeeeee"
             self.assertEqual(first["tasks"]["a"]["statistics"], {"cases": 3, "kept": kept})
@@ -595,42 +599,46 @@ class Compare(unittest.TestCase):
         self.assertEqual(row["override"]["outputs"], ["./results/experiments/123.json", "./results/experiments/123-sample"])
         self.assertEqual(row["override"]["resources"], {"cpus": 2.0, "memory": "2G", "duration": "5m"})
 
-    def test_an_experiment_that_is_a_task_without_a_receipt_is_asked_through_the_build_with_its_solver(self):
+    def test_an_experiment_gets_the_solver_of_its_job_and_the_arguments_its_script_takes(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             example = root / "examples/123-sample"
             (example / "records").mkdir(parents=True)
-            stored = {"target": "A#score", "domain": "left: int", "assume": "left >= 0", "assert": "result == 1", "verdict": "verified", "search": {"native": {"paths": 1}}}
-            (example / "records/score-native.json").write_text(json.dumps([stored]))
+            stored = json.dumps([{"target": "A#score", "domain": "left: int", "assume": "left >= 0", "assert": "result == 1", "verdict": "verified", "search": {"native": {"paths": 1}}}])
+            (example / "records/score-native.json").write_text(stored)
             (root / "experiments.json").write_text(json.dumps({"123-sample": {"resources": {}, "experiments": {
-                "score": {"task": "score", "solver": "bitwuzla-finite", "stored": "examples/123-sample/records/score-native.json"}}}}))
-            calls, answer = [], {}
+                "score": {"run": ["python3", "pilot.py", "--java-home", "{jdk21}", "--native", "{checker}", "--native-record", "{output}/score-native.json"],
+                          "solver": "bitwuzla-finite", "stored": "examples/123-sample/records/score-native.json"}}}}))
+            calls = []
 
-            def build(argv, env, **kwargs):
-                calls.append((argv[2:], env.get("JVMCONTRACT_SOLVER"), env.get("JVMCONTRACT_BITWUZLA")))
-                if answer:
-                    attempt = example / "receipts/score" / f"2026-12-2{len(calls)}"
-                    (attempt / "records").mkdir(parents=True)
-                    (attempt / "result.json").write_text(json.dumps(receipt(at=attempt.name)))
-                    (attempt / "records/verifier.json").write_text(json.dumps({"record": {"observations": [{**stored, **answer}]}}))
+            def pilot(argv, env, **kwargs):
+                calls.append((argv[1:], env.get("JVMCONTRACT_SOLVER"), env.get("JVMCONTRACT_BITWUZLA")))
+                Path(argv[-1]).write_text(stored)  # the folder is there: the pilot makes none
                 return subprocess.CompletedProcess([], 0, stdout="")
 
-            def said():
-                return json.loads((root / "results/experiments/123.json").read_text())["tasks"]["score/score-native.json"]
+            with (patch.object(again, "ROOT", root), patch.object(again, "HERE", root), patch.object(again.subprocess, "run", pilot),
+                  patch("targets.runtime_jdk.home", lambda feature: f"/made/up/jdk-{feature}"), contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO())):
+                with patch.dict(again.os.environ, {"JVMCONTRACT": "/made/up/jvmcontract", "JVMCONTRACT_BITWUZLA": "/made/up"}):
+                    self.assertEqual(again.main(["experiments", "123"]), 0)
+                with patch.dict(again.os.environ, {"JVMCONTRACT": ""}), self.assertRaises(SystemExit):
+                    again.main(["experiments", "123"])
+            self.assertEqual(calls, [(["pilot.py", "--java-home", "/made/up/jdk-21", "--native", "/made/up/jvmcontract", "--native-record",
+                                       str(root / "results/experiments/123-sample/score/score-native.json")], "bitwuzla-finite", "/made/up")])
+            self.assertEqual(json.loads((root / "results/experiments/123.json").read_text())["changed"], [])
 
-            with (patch.object(again, "ROOT", root), patch.object(again, "HERE", root), patch.object(again.subprocess, "run", build),
-                  patch.dict(again.os.environ, {"JVMCONTRACT_BITWUZLA": "/made/up"}), contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO())):
-                self.assertEqual(again.main(["experiments", "123"]), 1)  # no new receipt is no answer
-                self.assertEqual((said()["after"], said()["same"]), (None, False))
-                answer.update(target="A#score(int)")  # build.py names the parameters, the script of November did not
-                self.assertEqual(again.main(["experiments", "123"]), 0)
-                self.assertEqual((said()["same"], said()["after"][0]["target"], said()["statistics"]), (True, "A#score(int)", {"kept": "results/experiments/123-sample/score"}))
-                self.assertTrue((root / "results/experiments/123-sample/score/result.json").is_file())  # the new receipt, out of the job's copy
-                answer.update(target="A#other(int)")
-                self.assertEqual(again.main(["experiments", "123"]), 1)
-                answer.update(target="A#score(int)", verdict="violation")
-                self.assertEqual(again.main(["experiments", "123"]), 1)
-            self.assertEqual(calls[0], (["123", "--tasks", "score"], "bitwuzla-finite", "/made/up"))
+    def test_the_environment_names_bitwuzla_only_for_its_own_settings(self):
+        there = str(Path.home() / "tools/bitwuzla/current")
+        with contextlib.redirect_stderr(io.StringIO()):
+            for ambient, solver, expected in (({"JVMCONTRACT_SOLVER": "bitwuzla", "JVMCONTRACT_BITWUZLA": "/made/up"}, None, (None, None)),
+                                              ({"JVMCONTRACT_BITWUZLA": "/made/up"}, "cadical-finite", ("cadical-finite", None)),
+                                              ({"JVMCONTRACT_BITWUZLA": "/made/up"}, "bitwuzla-words", ("bitwuzla-words", "/made/up")),
+                                              ({"JVMCONTRACT_BITWUZLA": ""}, "bitwuzla-finite", ("bitwuzla-finite", there)),  # set and empty names no library
+                                              ({}, "bitwuzla-finite", ("bitwuzla-finite", there))):
+                with patch.dict(again.os.environ, ambient):
+                    if "JVMCONTRACT_BITWUZLA" not in ambient:
+                        again.os.environ.pop("JVMCONTRACT_BITWUZLA", None)
+                    env = again.environment(solver)
+                self.assertEqual((env.get("JVMCONTRACT_SOLVER"), env.get("JVMCONTRACT_BITWUZLA")), expected, (ambient, solver))
 
     def test_the_newest_decided_receipt_counts(self):
         found = {"a": receipt("refuted", "2026-11-01"), "b": receipt("established", "2026-11-02"), "c": receipt(None, "2026-11-03")}

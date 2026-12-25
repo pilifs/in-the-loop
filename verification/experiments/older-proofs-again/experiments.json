@@ -9,7 +9,17 @@
   },
   "experiments": {
    "score": {
-    "task": "score",
+    "run": [
+     "python3",
+     "examples/308-commons-text-longest-common-subsequence/pilot.py",
+     "--java-home",
+     "{jdk21}",
+     "--fetch-locked",
+     "--native",
+     "{checker}",
+     "--native-record",
+     "{output}/release-score-native.json"
+    ],
     "solver": "bitwuzla-finite",
     "stored": "examples/308-commons-text-longest-common-subsequence/records/release-score-native.json"
    }
