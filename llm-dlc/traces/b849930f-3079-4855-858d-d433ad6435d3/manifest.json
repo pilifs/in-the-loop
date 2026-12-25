@@ -12,27 +12,27 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-25T00:41:35Z",
-  "ended": "2026-12-25T14:20:50Z",
-  "duration_seconds": 49155,
+  "ended": "2026-12-25T14:43:47Z",
+  "duration_seconds": 50532,
   "stats": {
     "turns": 8,
-    "api_calls": 233,
-    "tool_calls": 360,
-    "tool_errors": 10,
+    "api_calls": 286,
+    "tool_calls": 427,
+    "tool_errors": 16,
     "compactions": 2,
     "peak_context_tokens": 495367,
     "usage": {
-      "input_tokens": 2447979,
-      "output_tokens": 303233,
-      "cache_read_input_tokens": 63014850,
+      "input_tokens": 2700325,
+      "output_tokens": 398838,
+      "cache_read_input_tokens": 83627942,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 176,
-    "Read": 149,
-    "Write": 24,
-    "Edit": 8,
+    "Bash": 218,
+    "Read": 161,
+    "Write": 31,
+    "Edit": 14,
     "manage_task": 3
   },
   "files_touched": [
@@ -42,6 +42,7 @@
     "~/.cache/in-the-loop/sh-r/decide-pass-two.txt",
     "~/.cache/in-the-loop/sh-r/disprove_sha2.py",
     "~/.cache/in-the-loop/sh-r/disprove_sha2_p2.py",
+    "~/.cache/in-the-loop/sh-r/disprove_sha3.py",
     "~/.cache/in-the-loop/sh-r/note-across-ambiguity.txt",
     "~/.cache/in-the-loop/sh-r/note-agy-external-cwd.txt",
     "~/.cache/in-the-loop/sh-r/note-agy-subagent.txt",
@@ -54,7 +55,12 @@
     "~/.cache/in-the-loop/sh-r/note-retry-successful.txt",
     "~/.cache/in-the-loop/sh-r/repro.py",
     "~/.cache/in-the-loop/sh-r/sha-1-report.md",
-    "~/.cache/in-the-loop/sh-r/sha-2-report.md"
+    "~/.cache/in-the-loop/sh-r/sha-2-report.md",
+    "~/.cache/in-the-loop/sh-r/sha-3-report.md",
+    "~/.cache/in-the-loop/sh-r/sha3-note-minor-polish.txt",
+    "~/.cache/in-the-loop/sh-r/sha3-note-relay-mixed-input-order.txt",
+    "~/.cache/in-the-loop/sh-r/sha3-note-session-index-detail-coupling.txt",
+    "~/.cache/in-the-loop/sh-r/sha3-note-why-missing-commit-error-masking.txt"
   ],
   "context_windows": [
     {
@@ -88,24 +94,24 @@
     {
       "index": 2,
       "started": "2026-12-25T11:28:09Z",
-      "ended": "2026-12-25T14:20:50Z",
+      "ended": "2026-12-25T14:43:47Z",
       "turns": 1,
-      "api_calls": 39,
+      "api_calls": 92,
       "usage": {
-        "input_tokens": 304033,
-        "output_tokens": 49148,
-        "cache_read_input_tokens": 5838057,
+        "input_tokens": 556379,
+        "output_tokens": 144753,
+        "cache_read_input_tokens": 26451149,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 277477
+      "peak_context_tokens": 473488
     }
   ],
   "log": {
-    "sha256": "3f06cea68878731eca1818e0683c0b163bdc021de431cebd6c79e7f23a28f6e5",
-    "bytes": 3031724,
-    "lines": 665,
+    "sha256": "3f4f6f715325ae3ad0370ce9cae5c4007fb8e501be3e078ea196d08f415e17bd",
+    "bytes": 3419541,
+    "lines": 803,
     "gzip_bytes": null,
-    "cutId": "dc0251a8bf3bc0951ef8ec55454aa25143f16372aa3272c5eebfcc251ba306dd",
+    "cutId": "a5586b09339ce1a4af54789707379770f57ed178a632977570a08d5ea93a7cd3",
     "generation": 1,
     "stream": "b849930f-3079-4855-858d-d433ad6435d3"
   },
@@ -198,6 +204,14 @@
       "summary": "Job results · 5 passed",
       "body": "Outputs applied for 5 of the 5 job(s). 20261225-130102-proof-01-checked-a5-leaps-189ebcea: passed: 2 passed step(s) in 58.9s, peak 111.9 MiB (estimated 11m00s, 4.0 GiB); 54 output file(s) changed Applied 54 output(s). 20261225-130102-proof-01-checked-random-arrays-cd7ca8a1: passed: 1 passed step(s) in 3m50s, peak 383.9 MiB (estimated 10m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261225-130102-proof-01-checked-random-collections-d1bf1862: passed: 1 passed step(s) in 2m47s, peak 260.3 MiB (estimated 15m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261225-130102-proof-01-checked-random-wide-76044744: passed: 1 passed step(s) in 3m29s, peak 848.0 MiB (estimated 6m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261225-133831-proof-01-months-a5-months-d7edfb8c: passed: 1 passed step(s) in 24m09s, peak 182.7 MiB (estimated 25m00s, 4.0 GiB); 13 output file(s) changed Applied 13 output(s). Collected by the shared verification keeper.",
       "log_sha256": "3f06cea68878731eca1818e0683c0b163bdc021de431cebd6c79e7f23a28f6e5"
+    },
+    {
+      "change_id": "oswkptxowvztozwrrvmvvkzmsstnvwmx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "proof-01-checked · 6 passed",
+      "body": "Outputs applied for 6 of the 6 job(s). 20261225-130102-proof-01-checked-a7-free-eae0fb73: passed: 2 passed step(s) in 8m14s, peak 103.6 MiB (estimated 11m00s, 4.0 GiB); 6 output file(s) changed Applied 6 output(s). 20261225-130102-proof-01-checked-random-calendar-0fd29f1a: passed: 1 passed step(s) in 12m46s, peak 1.1 GiB (estimated 20m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261225-130102-proof-01-checked-random-cut-pairs-391d6089: passed: 1 passed step(s) in 14m13s, peak 442.9 MiB (estimated 15m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261225-130102-proof-01-checked-random-edges-0726f58e: passed: 1 passed step(s) in 5m23s, peak 745.0 MiB (estimated 10m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261225-130102-proof-01-checked-random-library-f3e7712e: passed: 1 passed step(s) in 3m52s, peak 498.1 MiB (estimated 10m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261225-130102-proof-01-checked-random-zeros-6d4b91e7: passed: 1 passed step(s) in 29m28s, peak 577.3 MiB (estimated 25m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
+      "log_sha256": "3f4f6f715325ae3ad0370ce9cae5c4007fb8e501be3e078ea196d08f415e17bd"
     }
   ],
   "logs": {
@@ -279,6 +293,15 @@
       "lines": 665,
       "gzip_bytes": null,
       "cutId": "dc0251a8bf3bc0951ef8ec55454aa25143f16372aa3272c5eebfcc251ba306dd",
+      "stream": "b849930f-3079-4855-858d-d433ad6435d3",
+      "generation": 1
+    },
+    "3f4f6f715325ae3ad0370ce9cae5c4007fb8e501be3e078ea196d08f415e17bd": {
+      "url": null,
+      "bytes": 3419541,
+      "lines": 803,
+      "gzip_bytes": null,
+      "cutId": "a5586b09339ce1a4af54789707379770f57ed178a632977570a08d5ea93a7cd3",
       "stream": "b849930f-3079-4855-858d-d433ad6435d3",
       "generation": 1
     }
