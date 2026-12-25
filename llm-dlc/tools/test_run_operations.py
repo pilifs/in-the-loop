@@ -76,6 +76,20 @@ class Operations(unittest.TestCase):
                 file.write_text(json.dumps({"defaults": {}, "entries": data["entries"][::-1]}))
                 self.assertNotIn("unlanded", look()["flags"], "a brief that was moved back waits for its turn")
 
+    def test_next_tells_a_run_that_was_stopped_from_one_that_ended_by_itself(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            run = brief_queue.single_run.Run(Path(tmp), "one")
+            run.dir.mkdir(parents=True)
+            run.update(legs=[{}], loop={"pid": 0, "status": 0, "ended": "2026-12-09T10:00:00Z"})
+            entry = {"name": "one", "runs": {"domain": "one"}}
+            says = [lambda: brief_queue.land_phase(Path(tmp), {}, entry, "domain-land", False),
+                    lambda: brief_queue._start_review_step(Path(tmp), {}, entry, {}, False)]
+            for look in says:
+                self.assertNotIn("stopAsked", look())
+            run.update(stopAsked={"leg": 1})
+            for look in says:
+                self.assertIn("may not be finished", look()["next"])
+
     def test_passing_hook_incident_is_independent_of_later_passes_and_quota_notes(self):
         passed = {"id": "job", "state": "collected", "result": {"status": "passed", "finishedAt": "t1",
                   "attention": ["step was held back by its 4-CPU quota"]}}

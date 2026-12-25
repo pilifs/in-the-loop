@@ -1236,6 +1236,16 @@ def launch_review(root, authority, run, *args):
         return run_tool(root, "review", run, *args)
 
 
+def ended_run(root: Path, run: str, advice: str) -> dict:
+    """What `next` answers for a run that has ended, until the watcher says that it has finished. One that was stopped
+    ended with status 0 too, so the answer says so."""
+    if not run_end(root, run)["stopAsked"]:
+        return {"stopped": run, "next": advice}
+    return {"stopped": run, "stopAsked": True,
+            "next": f"{run} was stopped, so its work may not be finished. `single_run.py start {run}` continues it. "
+                    f"`brief_queue.py next --finished {run}` takes what it has committed as the finished phase"}
+
+
 def _start_review_step(root: Path, data: dict, entry: dict, s: dict, finished: bool) -> dict | None:
     """Keep a failed launch at review-start. Once started, the review's findings remain advisory."""
     from factory.landing.writer_workspace import LINE as WRITER_LINE, configured
@@ -1247,8 +1257,8 @@ def _start_review_step(root: Path, data: dict, entry: dict, s: dict, finished: b
     if d_state == "running":
         return {"underWay": domain_run, "next": f"`single_run.py wait {domain_run}`: nothing to hand over yet"}
     if not finished:
-        return {"stopped": domain_run, "next": f"if {domain_run} has finished, `brief_queue.py next --finished {domain_run}`; if it only waits on "
-                                               f"its jobs, `single_run.py jobs {domain_run}` and then `single_run.py start {domain_run}`"}
+        return ended_run(root, domain_run, f"if {domain_run} has finished, `brief_queue.py next --finished {domain_run}`; if it only waits on "
+                                           f"its jobs, `single_run.py jobs {domain_run}` and then `single_run.py start {domain_run}`")
 
     run = _review_run_name(entry)
     authority = configured(root)
@@ -1497,7 +1507,7 @@ def _start_final_step(root, data, entry, finished):
         if run_state(root, name) == "running":
             return {"underWay": name, "next": f"single_run.py wait {name}"}
     if not finished:
-        return {"stopped": reviewer, "next": f"brief_queue.py next --finished {reviewer}"}
+        return ended_run(root, reviewer, f"brief_queue.py next --finished {reviewer}")
     domain = single_run.Run(root, domain_run).read()
     if domain.get("landed"):
         return None
@@ -1612,8 +1622,8 @@ def land_phase(root: Path, data: dict, entry: dict, name: str, finished: bool) -
         if owed := single_run.unfinished_setup(single_run.Run(root, run)):
             return owed
     if not finished:
-        return {"stopped": active, "next": f"if {active} has finished, brief_queue.py next --finished {active}. "
-                                           f"If waiting on jobs, check single_run.py jobs {active}."}
+        advice = f"if {active} has finished, brief_queue.py next --finished {active}. If waiting on jobs, check single_run.py jobs {active}."
+        return {"stopped": final, "next": advice} if final else ended_run(root, active, advice)  # a final pass has one leg
     landed = single_run.Run(root, run).read().get("landed")
     landed_commit = None
     if review_run and not landed:

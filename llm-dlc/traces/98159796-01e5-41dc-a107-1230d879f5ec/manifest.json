@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2026-12-25T14:52:20.430Z",
-  "duration_seconds": 324757,
+  "ended": "2026-12-25T14:54:25.601Z",
+  "duration_seconds": 324882,
   "stats": {
     "turns": 106,
-    "api_calls": 2695,
-    "tool_calls": 4380,
+    "api_calls": 2701,
+    "tool_calls": 4387,
     "tool_errors": 63,
     "compactions": 39,
     "peak_context_tokens": 566434,
     "usage": {
-      "input_tokens": 5574,
-      "output_tokens": 6281204,
-      "cache_read_input_tokens": 916127861,
-      "cache_creation_input_tokens": 19732003
+      "input_tokens": 5586,
+      "output_tokens": 6290603,
+      "cache_read_input_tokens": 917417916,
+      "cache_creation_input_tokens": 19751246
     }
   },
   "tools": {
-    "Bash": 4230,
+    "Bash": 4237,
     "Write": 37,
     "Read": 31,
     "Agent": 21,
@@ -628,24 +628,24 @@
     {
       "index": 39,
       "started": "2026-12-25T14:44:48.952Z",
-      "ended": "2026-12-25T14:52:20.430Z",
+      "ended": "2026-12-25T14:54:25.601Z",
       "turns": 0,
-      "api_calls": 16,
+      "api_calls": 22,
       "usage": {
-        "input_tokens": 32,
-        "output_tokens": 35919,
-        "cache_read_input_tokens": 2770740,
-        "cache_creation_input_tokens": 185349
+        "input_tokens": 44,
+        "output_tokens": 45318,
+        "cache_read_input_tokens": 4060795,
+        "cache_creation_input_tokens": 204592
       },
-      "peak_context_tokens": 206900
+      "peak_context_tokens": 226143
     }
   ],
   "log": {
-    "sha256": "ad95bb83825769c33049ea41dbb3cc7f823f2d304b8a735efa1816947db0f5e1",
-    "bytes": 41037527,
-    "lines": 33872,
+    "sha256": "bee5a2b01c326c88a8486aee3825a2e34b727eb302161b40412b27c8b7a4add7",
+    "bytes": 41099197,
+    "lines": 33920,
     "gzip_bytes": null,
-    "cutId": "af800da2fcb557e6d1f0a99dc82b95136cf43676f8cb14dcab95c6ab3a4f8307",
+    "cutId": "e336ab9b2709a3b3da1098b88d319e3c9f2b48bd10e33a2b661d7d2e3441c8a1",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -2476,6 +2476,14 @@
       "summary": "Tell the agent of a stop once a cycle, and keep the answer",
       "body": "From sp-r's review of the commit before. A second stop before the first one's event was written gave the agent the text again, and any repeated stop restarted the 30 minutes after which the watcher hears of a turn that goes on. A `cycles 0` that came just before a cycle started told the agent to stop, although it means that the cycle ends by itself. And `status` forgot whether the agent had been told as soon as the run ended.\n\nThe stop now lies in the run's own folder. `publish_locked` leaves it with the command `stop` and takes it back with a later one, under the lock that every command takes. The call that tells the agent leaves a claim (a hard link) until the loop ends the cycle, so one cycle is told once. The loop itself no longer leaves anything, and a new leg clears both files. A command that lets the run go on also clears the recorded stop, so the queue doesn't take the run for a stopped one.\n\nVerified with the quick tests and replays, 13 deliberate faults, the end-to-end stop test, three provoked races at the start of a cycle, and one more made-up run on Haiku 5.5: told after its next tool call, turn over 20 seconds after the stop with its tested work committed.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "ad95bb83825769c33049ea41dbb3cc7f823f2d304b8a735efa1816947db0f5e1"
+    },
+    {
+      "change_id": "kwvpnzrozumqmtnunmlloqzwtszzuyxr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Say in `next` that a run was stopped",
+      "body": "A run that was stopped ends with status 0, like one that finished. `brief_queue.py next` answered both with the advice to hand the run over once it has finished. For a stopped run it now says that the work may not be finished, how to continue the run, and what `next --finished RUN` means then. Found by sp-r.\n\n`next --finished RUN` itself is unchanged. It stays the watcher's explicit word, because handing over what a stopped run has committed can be the reason to stop it. A stopped early setup was refused already.\n\nVerified with the quick tests and replays, and with three deliberate faults.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "bee5a2b01c326c88a8486aee3825a2e34b727eb302161b40412b27c8b7a4add7"
     }
   ],
   "logs": {
@@ -3763,6 +3771,15 @@
       "lines": 33872,
       "gzip_bytes": null,
       "cutId": "af800da2fcb557e6d1f0a99dc82b95136cf43676f8cb14dcab95c6ab3a4f8307",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "bee5a2b01c326c88a8486aee3825a2e34b727eb302161b40412b27c8b7a4add7": {
+      "url": null,
+      "bytes": 41099197,
+      "lines": 33920,
+      "gzip_bytes": null,
+      "cutId": "e336ab9b2709a3b3da1098b88d319e3c9f2b48bd10e33a2b661d7d2e3441c8a1",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }

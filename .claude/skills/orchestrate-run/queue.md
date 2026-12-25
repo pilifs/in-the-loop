@@ -166,8 +166,9 @@ watcher's place reads `brief_queue.py status` and carries on.
   workspaces too.
   To land a brief's prepared setup without its domain run, as when other briefs use that setup, run
   `brief_queue.py next --hold-before-domain` at the brief's turn. The queue holds itself where the domain run would start.
-- **"Finished" is your judgment, as `stop` is.** A run that you stopped also ends with status 0. Its work is committed and may
-  not be complete, so the queue does nothing with it until you name it. An early setup has to be started again first.
+- **"Finished" is your judgment, as `stop` is.** A run that was stopped also ends with status 0, although its work may not be
+  finished. `next` says so and does nothing with it. `next --finished RUN` is your word that what it committed is enough. An
+  early setup is refused until it has been started again.
   A setup run that stopped to wait on its jobs is not finished:
   `single_run.py jobs`, then `start`, as [`setup.md`](setup.md) says. The setup run is watched by that page's rules,
   and the domain run by [`SKILL.md`](SKILL.md).
