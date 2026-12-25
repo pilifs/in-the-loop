@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T21:50:29.434Z",
-  "ended": "2026-12-25T22:51:03.367Z",
-  "duration_seconds": 349234,
+  "ended": "2026-12-25T22:51:26.350Z",
+  "duration_seconds": 349257,
   "stats": {
     "turns": 139,
-    "api_calls": 2330,
-    "tool_calls": 3700,
+    "api_calls": 2331,
+    "tool_calls": 3702,
     "tool_errors": 54,
     "compactions": 35,
     "peak_context_tokens": 566517,
     "usage": {
-      "input_tokens": 4922,
-      "output_tokens": 4145586,
-      "cache_read_input_tokens": 691796408,
-      "cache_creation_input_tokens": 17332968
+      "input_tokens": 4924,
+      "output_tokens": 4147384,
+      "cache_read_input_tokens": 692163505,
+      "cache_creation_input_tokens": 17335644
     }
   },
   "tools": {
-    "Bash": 3595,
+    "Bash": 3596,
     "Read": 30,
     "Write": 20,
     "TaskStop": 15,
@@ -38,7 +38,7 @@
     "ListAgents": 6,
     "Skill": 6,
     "Agent": 5,
-    "AskUserQuestion": 1,
+    "AskUserQuestion": 2,
     "Edit": 1,
     "WebSearch": 1
   },
@@ -557,24 +557,24 @@
     {
       "index": 35,
       "started": "2026-12-25T20:54:00.856Z",
-      "ended": "2026-12-25T22:51:03.367Z",
+      "ended": "2026-12-25T22:51:26.350Z",
       "turns": 3,
-      "api_calls": 69,
+      "api_calls": 70,
       "usage": {
-        "input_tokens": 144,
-        "output_tokens": 90469,
-        "cache_read_input_tokens": 15946693,
-        "cache_creation_input_tokens": 345548
+        "input_tokens": 146,
+        "output_tokens": 92267,
+        "cache_read_input_tokens": 16313790,
+        "cache_creation_input_tokens": 348224
       },
-      "peak_context_tokens": 367099
+      "peak_context_tokens": 369775
     }
   ],
   "log": {
-    "sha256": "82e5d0289a3ed2be46fa14d04debd6370f434fe45fc3d6898426f4c353286cf0",
-    "bytes": 37560661,
-    "lines": 28636,
+    "sha256": "90364350410653c3a2c84f955c34830a80ea9c81ee1661c609f5ea43e8ecaf51",
+    "bytes": 37569470,
+    "lines": 28646,
     "gzip_bytes": null,
-    "cutId": "3b27dc125fca91f43644dab1c9c8a81357c21072f79c9fe1ffbe1ae15d096a2d",
+    "cutId": "8b09517474f489f1d30949f4ee96d0b11893a2e13af848f359ec65cbee64e5d2",
     "generation": 1,
     "stream": "7d663278-cddd-41c6-8982-a4bd1f388931"
   },
@@ -1789,6 +1789,14 @@
       "summary": "Read queue decisions that hold a rare line separator",
       "body": "A person can give a reason with a queue decision. If the text held U+2028, U+2029 or U+0085, which come along when text is pasted, the decision was saved in full, but every reader of the queue's log skipped it: Python's splitlines cuts there, and neither part is a JSON record. queue_history.py stopped with an error on a saved log like that, and the recovery of an old plan could add the same decision again.\n\nOnly a line break ends a record now. The files on disk were always right, so nothing has to be repaired.\n\nReproduced with the real writer on a made-up queue, for seven kinds of separator. The new quick test fails against the earlier reader. Quick tests 175 of 175 files. The slower tests have not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "82e5d0289a3ed2be46fa14d04debd6370f434fe45fc3d6898426f4c353286cf0"
+    },
+    {
+      "change_id": "usvuxykytkvunxurqmttsuvnqospwrtn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Expect one nudge for a new job seen twice",
+      "body": "The keeper tells a running runner once about each new job, and remembers that in a small file. The quick test looked only once at the second job, so it also passed when nothing was remembered and every look would have sent another nudge. It now looks twice.\n\nSuggested by the reviewer. The deliberate fault of not remembering a nudge is noticed now. The quick tests pass. The slower tests have not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "90364350410653c3a2c84f955c34830a80ea9c81ee1661c609f5ea43e8ecaf51"
     }
   ],
   "logs": {
@@ -2698,6 +2706,15 @@
       "lines": 28636,
       "gzip_bytes": null,
       "cutId": "3b27dc125fca91f43644dab1c9c8a81357c21072f79c9fe1ffbe1ae15d096a2d",
+      "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
+      "generation": 1
+    },
+    "90364350410653c3a2c84f955c34830a80ea9c81ee1661c609f5ea43e8ecaf51": {
+      "url": null,
+      "bytes": 37569470,
+      "lines": 28646,
+      "gzip_bytes": null,
+      "cutId": "8b09517474f489f1d30949f4ee96d0b11893a2e13af848f359ec65cbee64e5d2",
       "stream": "7d663278-cddd-41c6-8982-a4bd1f388931",
       "generation": 1
     }

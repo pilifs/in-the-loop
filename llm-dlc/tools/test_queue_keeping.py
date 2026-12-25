@@ -524,11 +524,12 @@ class KeeperDecisions(unittest.TestCase):
         with mock.patch.object(queue_keeping, "nudge") as nudged:
             self.assertIsNone(queue_keeping.ensure_runner(self.root, {**status, "runner": {"atWork": True}}))
             nudged.assert_not_called()
-            # A new queued job nudges the running runner once.
-            second = "20261211-120002-second-pin-deadbeef"
-            self.assertIsNone(queue_keeping.ensure_runner(
-                self.root, {**status, "jobs": [*status["jobs"], {"id": second, "state": "queued", "result": None}], "runner": {"atWork": True}}))
-            nudged.assert_called_once_with(self.root)
+            # A new queued job nudges the running runner once, however often it is seen.
+            second = {"id": "20261211-120002-second-pin-deadbeef", "state": "queued", "result": None}
+            for _ in range(2):
+                self.assertIsNone(queue_keeping.ensure_runner(
+                    self.root, {**status, "jobs": [*status["jobs"], second], "runner": {"atWork": True}}))
+                nudged.assert_called_once_with(self.root)
         self.spawn.assert_called_once()
         # tend_watch no-ops cleanly in a directory without jobs/pipeline.py.
         bare = self.root / "bare-no-pipeline"
