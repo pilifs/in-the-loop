@@ -27,7 +27,7 @@ def check(desk, ticket):
         desk.d.programs.check(desk.d, ticket.seat["name"], ticket.caller)
 
 
-def offer(desk, batch, submit=None):
+def offer(desk, batch, submit=None, *, advisor=None):
     """Submit Codex notices and expose each paste line once. The Claude relay pulls separately."""
     require((submit is None and desk.d.programs is not None) or
             (submit is not None and desk.d.verifier.rehearsal and desk.d.programs is None),
@@ -40,7 +40,10 @@ def offer(desk, batch, submit=None):
             continue
         delivery = row["delivery"]
         try:
-            check(desk, desk.ticket(delivery))
+            ticket = desk.ticket(delivery)
+            check(desk, ticket)
+            if advisor is not None:
+                desk.check_relay(ticket, advisor)
             if row["route"] == "queue":
                 if desk.d.programs and not desk.d.programs.ready():
                     lines.append(f"{row['name']} · Codex unavailable, still waiting")
@@ -53,6 +56,8 @@ def offer(desk, batch, submit=None):
                     return submit(queue_argv(ticket.caller, notice))
                 desk.queue(delivery, send)
             elif row["route"] == "paste":
+                if ticket.revisions and advisor is None:
+                    continue  # Only the author's background wait displays a delayed paste.
                 notice = desk.begin(delivery, "paste")
                 if notice:
                     check(desk, desk.ticket(delivery))
@@ -87,6 +92,8 @@ def claude_name(directory, recipient):
 
 def destination(desk, ticket, actor):
     """A malformed, missing or failed client listing cannot reserve a notice."""
+    if ticket.revisions:
+        ticket = desk.ticket(ticket.delivery)
     desk.check_relay(ticket, actor)
     if desk.d.programs is None:
         check(desk, ticket)

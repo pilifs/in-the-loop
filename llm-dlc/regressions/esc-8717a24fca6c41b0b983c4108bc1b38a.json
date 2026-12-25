@@ -1,0 +1,41 @@
+{
+  "id": "esc-8717a24fca6c41b0b983c4108bc1b38a",
+  "date": "2026-12-25",
+  "classification": "escape",
+  "stage": "review",
+  "component": "Pairs landing conditions",
+  "paths": [
+    "factory/services/dispatch_delivery.py",
+    "factory/test_dispatch_landings.py"
+  ],
+  "head": "1a8e18febe0b3e7cb9b7546e1aca7a1007d7e1ec",
+  "originalRun": "96364729d7064d1783cb1faaea1d8ddb",
+  "detectingRun": "jet-6 synthetic clock at chat expiry",
+  "expected": "A recipient may read and acknowledge a delivered notice until its own deadline while the landing and ownership still hold.",
+  "symptom": "A first read of a conditional notice after client acceptance returned chat permission expired.",
+  "evidence": "llm-dlc/loops/pairs-dispatch-jet-6-results.md#chat-expiry-after-delivery",
+  "invariant": "An expired chat permission blocks pending attempts while preserving receipts for completed offers.",
+  "cause": "The withdrawal check made the journal check list nonempty even when a transition no longer needed permission to send.",
+  "miss": "missing scenario",
+  "whyMissed": "The previous permission exercise read before expiry and reread later. The landing exercise used a terminal signature.",
+  "lesson": "Cross the end of chat permission between client acceptance and first read, then acknowledge.",
+  "next": "Keep both delivery states in the regression when changing the grant checks.",
+  "guards": [
+    {
+      "selector": "factory/test_dispatch_landings.py::Conditions.test_chat_expiry_only_stops_unsent_notices",
+      "strategy": "unit",
+      "claim": "After client acceptance a valid conditional notice can be read and acknowledged after chat expiry.",
+      "control": "The same clock blocks pending and in-progress attempts before they update the journal.",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/pairs-dispatch-jet-6-results.md#chat-expiry-after-delivery"
+      }
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "failure": "The first read after acceptance raised chat permission expired.",
+    "fixed": "Reading and acknowledging succeeded. The pending and in-progress attempts were still refused.",
+    "evidence": "llm-dlc/loops/pairs-dispatch-jet-6-results.md#chat-expiry-after-delivery"
+  }
+}

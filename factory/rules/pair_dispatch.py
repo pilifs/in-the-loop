@@ -116,6 +116,18 @@ def deadline(doc):
         raise Problem("invalid UTC expiry") from None
 
 
+def landed(section):
+    if "after" not in section:
+        return []
+    condition = section["after"]
+    require(isinstance(condition, dict) and set(condition) == {"landed"}, "only after.landed is supported")
+    revisions = condition["landed"]
+    require(isinstance(revisions, list) and 1 <= len(revisions) <= 32
+            and all(isinstance(r, str) and re.fullmatch(r"[0-9a-f]{40}(?:[0-9a-f]{24})?", r) for r in revisions)
+            and len(set(revisions)) == len(revisions), "give distinct full commit IDs for after.landed")
+    return revisions
+
+
 def validate_packet(doc):
     fields = {"seats", "message", "everybody", "sections"}
     require(isinstance(doc, dict) and set(doc) in (fields, fields | {"expires"}))
@@ -125,7 +137,8 @@ def validate_packet(doc):
     require(isinstance(doc["sections"], list))
     covered = set()
     for section in doc["sections"]:
-        require(isinstance(section, dict) and set(section) == {"members", "text"})
+        require(isinstance(section, dict) and set(section) in ({"members", "text"}, {"members", "text", "after"}))
+        landed(section)
         group = names(section["members"])
         require(not covered.intersection(group), "a recipient belongs to two sections")
         covered.update(group)
@@ -134,6 +147,7 @@ def validate_packet(doc):
     require(not missing, "missing section for " + ", ".join(sorted(missing)))
     if "expires" in doc:
         deadline(doc)
+    if "expires" in doc or any(landed(s) for s in doc["sections"]):
         require(covered == set(audience), "remove excluded seats and empty groups from the final draft")
     return doc
 
@@ -163,7 +177,7 @@ def select(draft, expiry, *, exclude=(), edit=None):
     chosen = [dict(s, route=ROUTES[s["client"]], delivery=key([draft["draft"], s["name"]]))
               for s in draft["recipients"] if s["name"] not in omit]
     keep = {s["name"] for s in chosen}
-    sections = [dict(members=[n for n in group["members"] if n in keep], text=group["text"])
+    sections = [dict(group, members=[n for n in group["members"] if n in keep])
                 for group in doc["sections"] if keep.intersection(group["members"])]
     body = doc["message"] if edit is None else message(edit, MESSAGE)
     selected = dict(format=FORMAT, authority=SCOPE, scope=draft["scope"], draft=draft["draft"], proposal=key(draft),

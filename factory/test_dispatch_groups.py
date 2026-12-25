@@ -135,6 +135,7 @@ class Review(unittest.TestCase):
             return (second, 2) if decision[0] >= 2 else ("open", 1)
         desk.d.work.value.side_effect = state
         desk.d.clock.return_value = 100
+        desk.d.programs = None
         desk.status.side_effect = lambda batch: [dict(route="relay", state="waiting" if batch == second
                                                        else "read", availability="open")]
         def tick(_):

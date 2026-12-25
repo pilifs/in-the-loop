@@ -346,3 +346,60 @@ messages. Their hook never issues a delivery. Both hooks invoke the installed
 limit. If a turn was busy, wait for the queued command to expand. After any interruption,
 inspect the frozen list and status before continuing. A missing reply cannot establish
 whether the signed transaction completed. Use the terminal for a closed permission.
+
+### Wait for a landing before offering a notice
+
+The Claude actions advisor can add a condition to one or more sections of the same
+message. Use the complete object ID of each existing commit. For example, a section can
+require both revisions below. Substitute the actual IDs before submitting the draft.
+
+```json
+{
+  "members": ["Birch-W", "Birch-R"],
+  "after": {"landed": [
+    "1111111111111111111111111111111111111111",
+    "2222222222222222222222222222222222222222"
+  ]},
+  "text": "Sync your workspace and report the new parent."
+}
+```
+
+The signed selection covers each section's exact dependencies. The list and the terminal
+show the short IDs, current status and quoted commit titles. Sections without conditions
+go out immediately. A conditional message gets 24 hours from submission if the advisor
+omits the deadline. A shorter deadline still counts from the draft, even if Git is offline.
+
+A revision qualifies when it is an ancestor of the main repository's writer line.
+Merges count. A similar title, a new version of a commit and a report that something
+landed do not count. If the line or the objects cannot be read, delivery waits. Each
+read checks again, including a reread after compaction. For a merge, the reader can
+show the date of the merge that introduced a revision. Otherwise it shows when it
+checked the line. Neither timestamp claims to measure the exact instant a ref moved.
+
+**Main:18** keeps one background wait for all approved messages. Follow the prompt
+or the group decision with the following commands in the enrolled session.
+
+```sh
+/usr/local/lib/itl-pairs/dispatch overview
+/usr/local/lib/itl-pairs/dispatch wait --landings --seconds 28800
+```
+
+The overview is read-only. Each row names the seats that share its state and the
+revisions still missing. It puts expired messages, ownership changes, ended permissions
+and unattempted notices for landed revisions first. It omits completed or withdrawn
+work and drops expired entries after another day. Use `--json` for the underlying IDs.
+
+The wait follows new approvals too. It queues ready Codex notices, prints a relay command
+for a reachable Claude window and shows the Antigravity line only to the original
+advisor. Pass the latter to the person to paste once. Repeat the wait in the background
+when requested. After a restart, run the overview and resume the wait from the same
+session. An unavailable client or a workspace move can recover. Never repeat an uncertain
+attempt. Check the overview for an offered paste that was interrupted.
+
+Closing a round is safe while the same session holds its last assignment. A replacement
+or new round needs a fresh draft. A new sender session cannot take over pending notices.
+When a revision has been reworked, the original advisor may withdraw the unsent members
+of a section by its one-based position, for example
+`/usr/local/lib/itl-pairs/dispatch withdraw 12-3 --section 2`. A long approved batch ID
+also works. Earlier attempts are preserved. A replacement requires fresh approval.
+Waiting gives no permission to land anything.
