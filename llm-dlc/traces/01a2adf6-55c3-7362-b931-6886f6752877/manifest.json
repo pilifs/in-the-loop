@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-25T16:08:52.431Z",
-  "ended": "2026-12-25T18:52:18.633Z",
-  "duration_seconds": 9806,
+  "ended": "2026-12-25T18:54:08.657Z",
+  "duration_seconds": 9916,
   "stats": {
     "turns": 6,
-    "api_calls": 892,
-    "tool_calls": 1706,
-    "tool_errors": 27,
+    "api_calls": 903,
+    "tool_calls": 1727,
+    "tool_errors": 28,
     "compactions": 3,
     "peak_context_tokens": 427992,
     "usage": {
-      "input_tokens": 1566199,
-      "output_tokens": 256880,
-      "cache_read_input_tokens": 236056716,
+      "input_tokens": 1572580,
+      "output_tokens": 259499,
+      "cache_read_input_tokens": 240003130,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 884,
-    "Bash": 786,
+    "exec": 895,
+    "Bash": 796,
     "apply_patch": 36
   },
   "files_touched": [
@@ -103,24 +103,24 @@
     {
       "index": 3,
       "started": "2026-12-25T17:59:19.005Z",
-      "ended": "2026-12-25T18:52:18.633Z",
+      "ended": "2026-12-25T18:54:08.657Z",
       "turns": 2,
-      "api_calls": 248,
+      "api_calls": 259,
       "usage": {
-        "input_tokens": 348264,
-        "output_tokens": 69896,
-        "cache_read_input_tokens": 56103229,
+        "input_tokens": 354645,
+        "output_tokens": 72515,
+        "cache_read_input_tokens": 60049643,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 355359
+      "peak_context_tokens": 361487
     }
   ],
   "log": {
-    "sha256": "b69bdffa89ddf3518f1cb1a8652458ffe71fb1fae5055f34a5c7a23e3716c307",
-    "bytes": 12723436,
-    "lines": 7204,
+    "sha256": "efe9c9a19609b39a574097110f531147f6a9d62963b9709b48d3c066e3503f87",
+    "bytes": 12777846,
+    "lines": 7302,
     "gzip_bytes": null,
-    "cutId": "577c4d5f3c3fa254e634bcce87ec44ff602e8b4d3237189ba0dafb06b1071ade",
+    "cutId": "e4bc7f4c00d80cd001a750651cc87df1942cab7feacffc88fd07fdf2f5c397a7",
     "generation": 1,
     "stream": "01a2adf6-55c3-7362-b931-6886f6752877"
   },
@@ -429,6 +429,14 @@
       "summary": "Keep the CPIO charset refusal in the results",
       "body": "All 157,764 JVM points for I4.6 through I4.10 repeated on the two original deployments. Job 20261225-183744-recheck-cpio-stream-claims-without-heap-06db814ed0a4 on 4af140cf348a0329848ac29264c654456114eecf stopped at the separate default charset call in AbstractStreamBuilder, outside the observed initializer. Keep these ten answers open and exclude the diagnostic using the old charset model from the current columns.\n\nThe reporting regression failed before the change. Five evidence tests then passed. Checked the registration and deployment digests, raw answers, updated table and totals, inventory lint, guide links, quick Python checks and saved replays.",
       "log_sha256": "b69bdffa89ddf3518f1cb1a8652458ffe71fb1fae5055f34a5c7a23e3716c307"
+    },
+    {
+      "change_id": "kywxswtykovppmosqluwrypmtplwlsqu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Use floating array instructions in equivalence checks",
+      "body": "The expanded case 9 control in 20261225-183746-check-the-corrected-java-verdicts-and-ge-0bc87f4158bb could not compare double array results. The generator used iaload for both floating types. Emit faload and daload for observations and the matching stores for copied inputs. Exercise both array widths as well as both scalar widths and distinct NaN encodings.\n\nThe harness test counts the decoded loads and stores in both generated methods. The JVM confirmed the two signs in both arrays. Checked compilation, inventory lint, 49 quick Python checks and 70 saved replays. The complete comparison is repeated through the queue.",
+      "log_sha256": "efe9c9a19609b39a574097110f531147f6a9d62963b9709b48d3c066e3503f87"
     }
   ],
   "logs": {
@@ -771,6 +779,15 @@
       "lines": 7204,
       "gzip_bytes": null,
       "cutId": "577c4d5f3c3fa254e634bcce87ec44ff602e8b4d3237189ba0dafb06b1071ade",
+      "stream": "01a2adf6-55c3-7362-b931-6886f6752877",
+      "generation": 1
+    },
+    "efe9c9a19609b39a574097110f531147f6a9d62963b9709b48d3c066e3503f87": {
+      "url": null,
+      "bytes": 12777846,
+      "lines": 7302,
+      "gzip_bytes": null,
+      "cutId": "e4bc7f4c00d80cd001a750651cc87df1942cab7feacffc88fd07fdf2f5c397a7",
       "stream": "01a2adf6-55c3-7362-b931-6886f6752877",
       "generation": 1
     }

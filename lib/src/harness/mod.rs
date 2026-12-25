@@ -4344,6 +4344,8 @@ fn newarray_code(element: &Type) -> u8 {
 fn array_load(element: &Type) -> u8 {
     match element {
         Type::Long => 0x2f,                 // laload
+        Type::Float => 0x30,                // faload
+        Type::Double => 0x31,               // daload
         Type::Byte | Type::Boolean => 0x33, // baload
         Type::Char => 0x34,                 // caload
         Type::Short => 0x35,                // saload
@@ -4354,6 +4356,8 @@ fn array_load(element: &Type) -> u8 {
 fn array_store(element: &Type) -> u8 {
     match element {
         Type::Long => 0x50,                 // lastore
+        Type::Float => 0x51,                // fastore
+        Type::Double => 0x52,               // dastore
         Type::Byte | Type::Boolean => 0x54, // bastore
         Type::Char => 0x55,                 // castore
         Type::Short => 0x56,                // sastore
@@ -5188,6 +5192,21 @@ mod tests {
         let conversions = insns.iter().filter(|(_, op)| matches!(op, crate::classfile::Insn::InvokeStatic(i)
             if class.pool.member(*i).unwrap().name == "floatToIntBits"));
         assert_eq!(conversions.count(), 2);
+
+        // The copy, argument comparison and result comparison must all use
+        // the array's actual component type, even for a one-element array.
+        for (ty, kind, descriptor) in [
+            (Type::Float, crate::classfile::ArrayKind::Float, "([F)V"),
+            (Type::Double, crate::classfile::ArrayKind::Double, "([D)V"),
+        ] {
+            let array = Type::Array(Box::new(ty));
+            let args = super::params(&["a".into()], std::slice::from_ref(&array));
+            let h = generate("app/P", "copy", &flat(&args), &array, None, 1, None).unwrap();
+            let class = ClassFile::parse(&h.bytes).unwrap();
+            let insns = class.method(METHOD, descriptor).unwrap().code.as_ref().unwrap().instructions().unwrap();
+            assert_eq!(insns.iter().filter(|(_, op)| op == &crate::classfile::Insn::ArrayLoad(kind)).count(), 5);
+            assert_eq!(insns.iter().filter(|(_, op)| op == &crate::classfile::Insn::ArrayStore(kind)).count(), 1);
+        }
         assert!(generate("net/example/Utf8", "encodeInto", &flat(&params), &Type::Int, Some("chars.length"), 6, None).unwrap_err().to_string().contains("boolean"));
     }
 }

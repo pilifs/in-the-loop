@@ -862,9 +862,11 @@ public class P {
     public static double zero(int a) { return SIGN0.0; }
     public static float small(int a) { return SIGN0.0f; }
     public static double[] array(int a) { return new double[] {SIGN0.0}; }
+    public static float[] floats(int a) { return new float[] {SIGN0.0f}; }
     public static float nan(int a) { return Float.intBitsToFloat(PAYLOAD); }
     public static void main(String[] args) {
         if (Double.doubleToLongBits(array(0)[0]) != Double.doubleToLongBits(zero(0))) throw new AssertionError();
+        if (Float.floatToIntBits(floats(0)[0]) != Float.floatToIntBits(small(0))) throw new AssertionError();
         if (!Float.isNaN(nan(0))) throw new AssertionError();
         System.out.println(Double.doubleToRawLongBits(zero(0)) + " " + Float.floatToRawIntBits(small(0)));
     }
@@ -878,7 +880,7 @@ public class P {
             assert_eq!(String::from_utf8_lossy(&jvm.stdout).trim(), want);
             classes
         });
-    for method in ["zero", "small", "array", "nan"] {
+    for method in ["zero", "small", "array", "floats", "nan"] {
         let mut o = equivalence::Options::new(&old, &new, &format!("app.P#{method}"));
         o.engine = Engine::Native;
         o.jbmc = NO_JBMC.into();
