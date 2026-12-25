@@ -1,0 +1,58 @@
+{
+ "schema": "itl-job-batch/v1",
+ "batch": "proof-01-months",
+ "created": "2026-12-25T13:38:31+00:00",
+ "title": "proof-01-arithmetic · The months between any two dates, on the checker before any rule for them",
+ "template": {
+  "purpose": "verify",
+  "workload": "verification",
+  "description": "The questions of registration.months.json for the first time in a job: how many months lie between any two of the 730 billion dates of LocalDate, by the until and plusMonths of ThreeTen-Extra's OffsetDate. Each depends on where both days are in the calendar's cycle, which today's rules try for one day at a time. The checker is the one of this commit, which has no rule for that. So the true claims are expected to stay open here. They are registered as provable, and this is the answer that the next rules are compared with. An obligation left open is a result. The step fails when a control gets an impossible verdict.",
+  "expected": "exits 0. Each summary.json gives one outcome for each obligation and side, and a first blocker for each that stays open",
+  "labels": {
+   "capability": [
+    "jvmcontract:prove",
+    "jvmcontract:equivalence",
+    "public:jvm"
+   ]
+  },
+  "requires": [
+   "java",
+   "javac",
+   "jvmcontract"
+  ],
+  "environment": {
+   "network": "none"
+  }
+ },
+ "rows": [
+  {
+   "row": "A5-months",
+   "override": {
+    "title": "A5 months · The months between any two dates, before any rule for them",
+    "case": "A5",
+    "needs": [
+     {
+      "readiness": "d9f27e6fa2ad5f5ded9deaf2b71c95d4e0ace897513e609898c00fb5985271f6"
+     }
+    ],
+    "steps": [
+     {
+      "name": "measure",
+      "phase": "proof",
+      "run": "python3 verification/experiments/proof-01-arithmetic/measure.py A5 months --part months --registration verification/experiments/proof-01-arithmetic/registration.months.json"
+     }
+    ],
+    "outputs": [
+     "verification/experiments/proof-01-arithmetic/runs/months/A5-months"
+    ],
+    "resources": {
+     "cpus": 2,
+     "memory": "4G",
+     "duration": "25m",
+     "timeout": "60m",
+     "disk": "3G"
+    }
+   }
+  }
+ ]
+}
