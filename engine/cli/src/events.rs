@@ -178,10 +178,12 @@ fn identity(source: &str, key: &str) -> Id {
     Id(u128::from_be_bytes(hash[..16].try_into().unwrap()))
 }
 
+const APP_SCOPE: Id = Id(u128::from_be_bytes(*b"itl-app-scope-v1"));
+
 // V1 requires a standard cause. General append and declared imports share
 // this anchor. The foreground relay can bind directly to its own start.
 fn anchor(store: &impl Known, root: &Path, rows: &mut Vec<Record>) -> Result<Id> {
-    let id = Id(u128::from_be_bytes(*b"itl-app-scope-v1"));
+    let id = APP_SCOPE;
     match store.record(id)?.map(|r| r.fact) {
         Some(Fact::Observed { .. }) => (),
         Some(_) => return Err("application anchor ID in use".into()),

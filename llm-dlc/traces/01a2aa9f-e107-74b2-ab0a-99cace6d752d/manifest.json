@@ -12,54 +12,54 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-25T00:41:15.726Z",
-  "ended": "2026-12-25T01:57:18.300Z",
-  "duration_seconds": 4563,
+  "ended": "2026-12-25T03:54:07.703Z",
+  "duration_seconds": 11572,
   "stats": {
     "turns": 5,
-    "api_calls": 226,
-    "tool_calls": 355,
-    "tool_errors": 5,
+    "api_calls": 359,
+    "tool_calls": 566,
+    "tool_errors": 7,
     "compactions": 0,
-    "peak_context_tokens": 352197,
+    "peak_context_tokens": 469071,
     "usage": {
-      "input_tokens": 370114,
-      "output_tokens": 57712,
-      "cache_read_input_tokens": 50530928,
+      "input_tokens": 500543,
+      "output_tokens": 96036,
+      "cache_read_input_tokens": 106268488,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 182,
-    "Bash": 146,
-    "followup_task": 10,
-    "send_message": 9,
-    "wait": 4,
-    "spawn_agent": 3,
-    "send_message_to_user_async": 1
+    "exec": 282,
+    "Bash": 233,
+    "wait": 21,
+    "followup_task": 13,
+    "send_message": 11,
+    "send_message_to_user_async": 3,
+    "spawn_agent": 3
   },
   "files_touched": [],
   "context_windows": [
     {
       "index": 0,
       "started": "2026-12-25T00:41:15.726Z",
-      "ended": "2026-12-25T01:57:18.300Z",
+      "ended": "2026-12-25T03:54:07.703Z",
       "turns": 5,
-      "api_calls": 226,
+      "api_calls": 359,
       "usage": {
-        "input_tokens": 370114,
-        "output_tokens": 57712,
-        "cache_read_input_tokens": 50530928,
+        "input_tokens": 500543,
+        "output_tokens": 96036,
+        "cache_read_input_tokens": 106268488,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 352197
+      "peak_context_tokens": 469071
     }
   ],
   "log": {
-    "sha256": "1e23a93d54b4267d10c20e9325c39f70df98bc41e7840fd382a3f5d786203eef",
-    "bytes": 2859124,
-    "lines": 1796,
+    "sha256": "56d46085a3df4012b59018074435bc13703f81369a267b08e29a40fcc25d3a32",
+    "bytes": 4009055,
+    "lines": 2823,
     "gzip_bytes": null,
-    "cutId": "72f20f6d1b548cfbe9759dac90db1413b5f2c6c5285373ab87fc160f67aaa9c6",
+    "cutId": "4cb326c11da335cf53c3490e8123d0acfd6a3b5f9e6621f8ef813cfb0a90358d",
     "generation": 1,
     "stream": "01a2aa9f-e107-74b2-ab0a-99cace6d752d"
   },
@@ -120,9 +120,60 @@
       "summary": "Job results · 1 failed",
       "body": "Outputs applied for 0 of the 1 job(s); 1 declared or produced none. 20261225-015426-measure-where-one-quick-checker-commit-c: failed: 1 failed step(s) in 0.4s, peak 29.8 MiB (estimated 10m00s, 12.0 GiB); not fulfilled: 0 test(s) executed, and the step promised at least 600 (the log has no per-file summary from the required repository test runner) (and 1 more) Collected by the shared verification keeper.",
       "log_sha256": "1e23a93d54b4267d10c20e9325c39f70df98bc41e7840fd382a3f5d786203eef"
+    },
+    {
+      "change_id": "wuunytysrukullyqyuzotrrsrnzrxzvp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Trace committing turns across checkouts and verified resumes",
+      "body": "Address VF-154 point 3. Compare recordings of a named session across checkouts and use the qualified writer call when available. Leave competing timing hints unresolved. Require an explicit resume after a closed launch to carry an interval forward. Keep forks and child activity separate.\n\nCapture a managed Codex attempt only when its live wrapper, selection, delivery and thread binding agree. Save workspace integration selections separately from the maker. Verify incoming and resolution parents before following a merge in either direction.\n\nThe two-checkout regression failed before the reader change and passed from both checkouts afterward. Quick run eb760b1f15b14f9685d1dd235c67ed72 passed with 168 matching replays. The existing stream size test passed on automatic retry. Test inventory lint, guide links and retired names passed.",
+      "log_sha256": "27644fdc056c9b28677be5740715e5b822cc1c941aebaeca310a49115093e62a"
+    },
+    {
+      "change_id": "trqmlxwnqkuvuvnolpysqlowxswwmzos",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Resolve incoming calls and withhold ambiguous turn estimates",
+      "body": "Keep a merge's incoming messages tied to the exact commits that named their sessions. Count agy calls from a recorded start through the verified call. Two journals with eligible calls in the Git second leave the turn unresolved.\n\nSeparate an independent fork from an earlier incomplete launch, validate integration records before skipping earlier commits, and accept an omitted optional controller phase when the client records null.\n\nRechecked the five review findings and their individual probes. Quick series 58960e69908247fea7d1f07ec9530df4 passed without retries, including 168 agreeing replays. Guide links and test inventory lint passed.",
+      "log_sha256": "323a3701b35c11c6323ad2c21f4ddf7696357949d69f5bc3e2d2e86f4d32654c"
+    },
+    {
+      "change_id": "svlqyynnvrknppknnlvqtnkztmkwutwq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the reviewed turn lookup with the VF-154 backup fix",
+      "body": "Keep the writer line as the first parent and the reviewed phase 1 implementation as the second. Retain both independent regression checks in VF-154 and leave points 1 and 2 open. The repository merge resolver joined the trace manifest and refreshed its views.\n\nThe reviewed implementation files are unchanged. Quick merge run b81a59c79584485cb0d1afd5d4cf4cda passed with 168 replay matches. Test inventory lint, guide links and retired names passed.",
+      "log_sha256": "56d46085a3df4012b59018074435bc13703f81369a267b08e29a40fcc25d3a32"
     }
   ],
   "logs": {
+    "1e23a93d54b4267d10c20e9325c39f70df98bc41e7840fd382a3f5d786203eef": {
+      "bytes": 2859124,
+      "lines": 1796,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "72f20f6d1b548cfbe9759dac90db1413b5f2c6c5285373ab87fc160f67aaa9c6",
+      "stream": "01a2aa9f-e107-74b2-ab0a-99cace6d752d",
+      "generation": 1
+    },
+    "27644fdc056c9b28677be5740715e5b822cc1c941aebaeca310a49115093e62a": {
+      "bytes": 3449090,
+      "lines": 2268,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "b2e8a9c6b30c478832caf713ebfe0e06a45c78cf3b6a40bc61147f65e2f06879",
+      "stream": "01a2aa9f-e107-74b2-ab0a-99cace6d752d",
+      "generation": 1
+    },
+    "323a3701b35c11c6323ad2c21f4ddf7696357949d69f5bc3e2d2e86f4d32654c": {
+      "bytes": 3704214,
+      "lines": 2501,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "679fe22777fd0585a66e9d3369f923c763bd06f7a8068eb1ecf705c4a0fe7b23",
+      "stream": "01a2aa9f-e107-74b2-ab0a-99cace6d752d",
+      "generation": 1
+    },
     "378578402794bd1eeaaaab06f9ce2d0d19fd5a100e9c09d165da6a9ee35df8b7": {
       "bytes": 1697042,
       "lines": 755,
@@ -177,12 +228,12 @@
       "stream": "01a2aa9f-e107-74b2-ab0a-99cace6d752d",
       "generation": 1
     },
-    "1e23a93d54b4267d10c20e9325c39f70df98bc41e7840fd382a3f5d786203eef": {
+    "56d46085a3df4012b59018074435bc13703f81369a267b08e29a40fcc25d3a32": {
       "url": null,
-      "bytes": 2859124,
-      "lines": 1796,
+      "bytes": 4009055,
+      "lines": 2823,
       "gzip_bytes": null,
-      "cutId": "72f20f6d1b548cfbe9759dac90db1413b5f2c6c5285373ab87fc160f67aaa9c6",
+      "cutId": "4cb326c11da335cf53c3490e8123d0acfd6a3b5f9e6621f8ef813cfb0a90358d",
       "stream": "01a2aa9f-e107-74b2-ab0a-99cace6d752d",
       "generation": 1
     }

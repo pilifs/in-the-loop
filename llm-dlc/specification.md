@@ -93,6 +93,12 @@ occurrence, the repository and workspace, original snapshot, effective source, t
 digests cover the sorted selected and generated path sets. A partial merge uses the selection after held files are
 removed, even when the command returns 1. The caller observation carries private journal handles or an explicit gap.
 
+A managed Codex attempt can supply a verified launch, selection, delivery and thread binding in place of a
+native tool start. It cannot identify the committing turn. The optional private `integration` v1 field of a
+workspace landing records the selected incoming tip, ordered resolutions, candidate and whether the writer
+made a merge. The reader checks the ordered parents before following that relationship. An admission retry
+refers back to the first request for the same frozen attempt.
+
 This evidence has no authority over admission. It stays out of the request key, shared event data and dark feed.
 Reading an existing request preserves its original observation. A request to integrate an incoming tip does not
 inherit that tip's caller. Trace selection, sealing and publication continue independently.

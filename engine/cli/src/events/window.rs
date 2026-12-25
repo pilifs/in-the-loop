@@ -1,5 +1,5 @@
-//! Recorded work in one launch, cut at the exact starts of the commit calls.
-use super::{entries, hooks, origin};
+//! Recorded work in one journal, cut at the exact starts of the commit calls.
+use super::{entries, hooks, origin, Event};
 use crate::Result;
 use itl_adapters::git;
 use itl_local::{agents::checkout, Lookup, Store, APPLICATION, MAX_RECORDS};
@@ -23,10 +23,11 @@ pub(crate) struct Boundary {
 }
 
 impl Boundary {
-    pub fn same_launch(&self, other: &Self) -> bool {
-        self.journal == other.journal && self.client == other.client && self.session == other.session
-            && self.launch == other.launch && self.agent == other.agent
+    pub fn same_stream(&self, other: &Self) -> bool {
+        self.journal == other.journal && self.client == other.client && self.session == other.session && self.agent == other.agent
     }
+
+    pub fn same_launch(&self, other: &Self) -> bool { self.same_stream(other) && self.launch == other.launch }
 
     fn check(&self, store: &Lookup) -> Result<()> {
         let start = origin::start(store, &self.client, self.session, self.call)?.ok_or("missing tool start")?;
@@ -57,6 +58,10 @@ fn source(root: &Path, journal: &str) -> Result<Lookup> {
     Lookup::inspect(&producer, journal)?.ok_or_else(|| "no local history".into())
 }
 
+pub(crate) fn verified(root: &Path, marker: &Boundary) -> bool {
+    source(root, &marker.journal).and_then(|store| marker.check(&store)).is_ok()
+}
+
 /// Count a turn on a prompt or a new call. A late result for earlier work
 /// does not carry that work forward. One call can make two commits.
 pub(crate) fn turns(root: &Path, through: &Boundary, after: Option<&Boundary>) -> Result<Vec<Id>> {
@@ -72,12 +77,85 @@ pub(crate) fn turns(root: &Path, through: &Boundary, after: Option<&Boundary>) -
         Some(_) => return Err("boundaries from different launches".into()),
         None => through.launch,
     };
+    collect(&store, through, first, None)
+}
+
+// SessionStarted and its invocation are filed together. Check the mode in
+// that group, so even a distant, unrelated fork can show its own first turns.
+fn resumed(store: &Lookup, through: &Boundary) -> Result<bool> {
+    let before = store.before_group(through.launch)?;
+    let group = store.groups(before.as_ref())?.next().ok_or("missing launch group")??;
+    let mut read = entries(store);
+    for row in group.attachments {
+        if row.topic != APPLICATION || row.cause != through.session || row.offset >= through.offset { continue; }
+        let event = read(row.id, row.sha256)?.event;
+        if event.inputs != [through.launch] { continue; }
+        if event.version != 1 || event.kind != "SessionStarted" || event.data.contains_key("agent")
+            || !hooks::client(&event.source).is_some_and(|client| client.name == through.client) { break; }
+        return match event.data.get("mode").and_then(|s| s.as_str()) {
+            Some("resume") => Ok(true),
+            Some("startup" | "fork" | "clear") => Ok(false),
+            _ => Err("unknown launch mode".into()),
+        };
+    }
+    Err("missing session start".into())
+}
+
+/// Only a verified continuation can supply an earlier boundary. None is
+/// positive evidence for an independent start, not a missing resume marker.
+pub(crate) fn continuation(root: &Path, through: &Boundary, previous: &Boundary, incomplete: bool) -> Result<Option<Vec<Id>>> {
+    if !previous.same_stream(through) || previous.launch == through.launch {
+        return Err("expected another launch in the same stream".into());
+    }
+    let store = source(root, &through.journal)?;
+    through.check(&store)?;
+    if !resumed(&store, through)? { return Ok(None); }
+    // A gap in an earlier launch can break a resume but cannot affect a fresh start.
+    if incomplete { return Err("incomplete launch in continuation".into()); }
+    // Resuming a conversation says nothing about its subagents resuming.
+    if through.agent.is_some() || through.turn.is_none() || previous.turn.is_none() {
+        return Err("unconfirmed producer across launches".into());
+    }
+    previous.check(&store)?;
+    let chain = Resume { active: previous.launch, closed: false };
+    Ok(Some(collect(&store, through, previous.call, Some(chain))?))
+}
+
+/// The session can have several launches, even within the same batch.
+/// Hook order establishes whether each launch ended before the next one.
+struct Resume { active: Id, closed: bool }
+
+impl Resume {
+    fn advance(&mut self, event: &Event) -> Result<()> {
+        // Results alone can arrive late and refer to an older launch.
+        if event.kind == "ToolFinished" { return Ok(()); }
+        let [launch] = event.inputs.as_slice() else { return Err("unknown hook owner".into()) };
+        if event.kind == "SessionStarted" {
+            if !self.closed || *launch == self.active || event.data.contains_key("agent")
+                || event.data.get("mode").and_then(|s| s.as_str()) != Some("resume") {
+                return Err("unconfirmed session continuation".into());
+            }
+            self.active = *launch;
+            self.closed = false;
+        } else if self.closed || self.active != *launch || event.kind == "EventLost" {
+            return Err("interrupted session history".into());
+        } else if event.kind == "SessionEnded" {
+            if event.data.contains_key("agent") || event.data.get("reason").and_then(|s| s.as_str()) == Some("clear") {
+                return Err("session reset or unrelated end".into());
+            }
+            self.closed = true;
+        }
+        Ok(())
+    }
+}
+
+fn collect(store: &Lookup, through: &Boundary, first: Id, mut resume: Option<Resume>) -> Result<Vec<Id>> {
     let (lower, _) = store.position(first)?.ok_or("unknown start of interval")?;
     if lower >= through.offset || through.offset - lower > MAX_RECORDS as u64 {
         return Err("unordered or oversized turn interval".into());
     }
     let before = store.before_group(first)?;
-    let mut read = entries(&store);
+    let mut read = entries(store);
     let mut seen = HashSet::new();
     let mut turns = Vec::new();
     for group in store.groups(before.as_ref())?.take(MAX_RECORDS + 1) {
@@ -87,9 +165,13 @@ pub(crate) fn turns(root: &Path, through: &Boundary, after: Option<&Boundary>) -
                 continue;
             }
             let event = read(row.id, row.sha256)?.event;
-            if event.version != 1 || event.inputs != [through.launch]
-                || !matches!(event.kind.as_str(), "PromptSubmitted" | "ToolStarted")
-                || !hooks::client(&event.source).is_some_and(|client| client.name == through.client)
+            if event.version != 1 || !hooks::client(&event.source).is_some_and(|client| client.name == through.client) {
+                return Err("unknown session event".into());
+            }
+            if let Some(chain) = &mut resume {
+                chain.advance(&event)?;
+            } else if event.inputs != [through.launch] { continue; }
+            if !matches!(event.kind.as_str(), "PromptSubmitted" | "ToolStarted")
                 || origin::handle(&event, "agent")? != through.agent { continue; }
             let id = origin::handle(&event, "turn")?.ok_or("unnamed turn in interval")?;
             if seen.insert(id) { turns.push(id); }

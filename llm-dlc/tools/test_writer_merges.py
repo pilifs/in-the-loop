@@ -130,6 +130,18 @@ class Merges(unittest.TestCase):
         self.assertEqual(line.strip(), fixture.base)
         return fixture
 
+    def check_integrations(self, fixture, *expected):
+        rows = [r for r in fixture.authority.record.read()["records"] if "integration" in r]
+        self.assertEqual([r["integration"] for r in rows], [
+            dict(version=1, incoming=head, resolutions=resolutions, generated=generated, candidate=candidate)
+            for head, resolutions, generated, candidate in expected])
+        for row in rows:
+            self.assertEqual(row["kind"], "LandingRequested")
+            self.assertNotIn("origin", row)
+            self.assertNotIn("integration", row["data"])
+            self.assertEqual(row["data"]["candidate"], row["integration"]["candidate"])
+            self.assertNotIn("integration", fixture.authority.read(row["data"]["request"])[0])
+
     @cost("tool")
     def test_two_parent_producer_survives_a_stale_merge_and_lost_acknowledgment(self):
         f = self.set_writer()
@@ -195,6 +207,8 @@ class Merges(unittest.TestCase):
         self.assertEqual(ff["after"], fast)
         self.assertEqual(ff["parents"], [result["after"]])
         self.assertEqual(run_common.working_parents(f.root), [fast])
+        self.check_integrations(f, (incoming, [], True, seen[0]["candidate"]),
+                                (incoming, [], True, result["after"]), (fast, [], False, fast))
 
     @cost("tool")
     def test_watcher_keeps_both_sentences_while_line_and_producer_move_independently(self):
@@ -261,6 +275,7 @@ class Merges(unittest.TestCase):
         self.assertEqual(replay["descriptor"], landed["descriptor"])
         self.assertEqual(replay["resolutionWorkspace"], "retired")
         self.assertFalse((folder / page).exists())
+        self.check_integrations(f, (incoming, [candidate], True, landed["after"]))
 
     @cost("tool")
     def test_a_reviewed_head_lands_as_it_is_with_the_merges_its_watcher_settled(self):
@@ -308,7 +323,7 @@ class Merges(unittest.TestCase):
         with self.assertRaisesRegex(commit_writer.WriterError, "reserved"):
             writer_workspace.land_candidate(sync.services(), f.authority, merge)
         another_brief("Build. Timeout twice.\n")  # the line moves on before the landing is repeated
-        second, _ = settled(merge, "Rebuild. Timeout twice.\n")
+        second, final = settled(merge, "Rebuild. Timeout twice.\n")
         # Check both selections at admission, then let the real writer admit the unchanged pair.
         submit = writer.submit
 
@@ -327,6 +342,7 @@ class Merges(unittest.TestCase):
         self.assertEqual(run_common.working_parents(side), [head], "the reviewed head is what landed")
         self.assertFalse((first / page).exists() or (second / page).exists(), "both prepared folders are released")
         self.assertEqual(land()["receipt"], landed["receipt"])
+        self.check_integrations(f, (head, [merge, final], False, line))
 
     @cost("tool")
     def test_new_overlap_preserves_the_first_resolution_and_requires_fresh_judgment(self):

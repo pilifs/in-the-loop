@@ -432,16 +432,41 @@ def _retire_settled(authority, incoming, receipt):
                 break
 
 
+def _resolution_workspace(authority, name, folder):
+    return (folder and name.startswith(RESOLUTION_PREFIX) and folder == authority.root.with_name(authority.root.name + "-" + name)
+            and not folder.is_symlink() and (folder / RESOLUTION_MARKER).is_file())
+
+
+def _resolution_parents(authority, name, folder, commit):
+    """A named resolution still has the ordered parents pinned when the watcher received it."""
+    parents = authority.call("show", "-s", "--format=%P", commit).decode().split()
+    if len(parents) == 2 and name == RESOLUTION_PREFIX + parents[1] and parents == (folder / RESOLUTION_MARKER).read_text().split():
+        return parents
+
+
+def _integration(incoming, resolutions, candidate):
+    """Only a merge made on this attempt is generated. A selected head can itself be a merge."""
+    tip = resolutions[-1] if resolutions else incoming
+    return dict(version=1, incoming=incoming, resolutions=resolutions, generated=candidate != tip, candidate=candidate)
+
+
+def _selected_integration(authority, name, folder, before, incoming, candidate):
+    # A watcher can select a committed resolution directly. Losing its
+    # marker leaves the selected head known and cannot stop admission.
+    with suppress(Exception):  # even a timeout reading the resolution cannot veto an otherwise valid request
+        if _resolution_workspace(authority, name, folder) and not (folder / RESOLUTION_MARKER).is_symlink():
+            parents = _resolution_parents(authority, name, folder, incoming)
+            if parents and authority.ancestor(parents[0], before):
+                return _integration(parents[1], [incoming], candidate)
+    return _integration(incoming, [], candidate)
+
+
 def _retire_resolution(authority, name, folder, incoming, receipt):
     """Release a clean writer checkout. Keep its registration, ignored files and receipt for replay."""
-    if (not folder or not name.startswith(RESOLUTION_PREFIX) or receipt["state"] not in ("accepted", "satisfied")
-            or folder != authority.root.with_name(authority.root.name + "-" + name) or folder.is_symlink()
-            or not (folder / RESOLUTION_MARKER).is_file()):
+    if receipt["state"] not in ("accepted", "satisfied") or not _resolution_workspace(authority, name, folder):
         return receipt
     try:
-        parents = authority.call("show", "-s", "--format=%P", incoming).decode().split()
-        if (len(parents) != 2 or name != RESOLUTION_PREFIX + parents[1]
-                or parents != (folder / RESOLUTION_MARKER).read_text().split()
+        if (not _resolution_parents(authority, name, folder, incoming)
                 or not authority.ancestor(incoming, receipt["after"])
                 or run_common.working_parents(folder) != [incoming]
                 or jj(folder, "diff", "--name-only", snapshot=True)):
@@ -569,7 +594,8 @@ def land_candidate(services, authority, target, message=None, *, dry_run=False, 
                     abandon_candidate(root, candidate)
 
         result = submit(services, authority, submission, old, candidate, producer_root=folder,
-                        producer=attributed(services, incoming), fence=fence, predecessor=previous, selection=selection)
+                        producer=attributed(services, incoming), fence=fence, predecessor=previous, selection=selection,
+                        integration=_selected_integration(authority, target, folder, old, incoming, candidate))
         if result["state"] != "stale":
             return _retire_resolution(authority, target, folder, incoming, result)
         previous = result["attempt"]
@@ -669,6 +695,7 @@ def land(run, workspace, message, authority, *, attempts=1):
                     phase=scope,
                     fence=fence,
                     predecessor=previous,
+                    integration=_integration(incoming, list(resolutions.values()), candidate),
                 )
                 if result["state"] == "stale" and candidate != tip:
                     abandon_candidate(root, candidate)
