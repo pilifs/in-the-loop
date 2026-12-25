@@ -244,7 +244,7 @@ fn largest(on: &mut impl Known, x: &Bits, divisors: &[i64]) -> Result<(Bits, Pic
 
 /// A division that nothing is known of.
 fn alone(on: &mut impl Known, x: &Bits, d: i64) -> (Bits, Bits) {
-    if d > 1 && !on.b().takes_terms() && !on.b().has_positions() {
+    if d > 1 && !on.b().takes_terms() {
         let sum = on.b().sum_of(x);
         on.divided().entry((sum.terms().to_vec(), d)).or_insert(sum.constant());
     }
@@ -263,23 +263,26 @@ fn divide(on: &mut impl Known, x: &Bits, d: i64) -> Result<(Bits, Bits), Stop> {
 
 /// Quotient and remainder of `x` by `d`, rounded toward zero, where something is known of them.
 fn divided(on: &mut impl Known, x: &Bits, d: i64) -> Result<Option<(Bits, Bits)>, Stop> {
-    let Some(by) = d.checked_abs() else { return Ok(None) };
-    if by > 1 {
+    if d < 0 && d > i64::MIN >> (64 - x.len()) {
+        // The division by its size, with the other sign on the quotient. The least number has no size.
+        let (quotient, remainder) = divide(on, x, -d)?;
+        return Ok(Some((on.b().neg(&quotient), remainder)));
+    }
+    if d > 1 {
         if let Some((c, y)) = on.b().turned(x) {
             let (quotient, remainder) = divide(on, &y, d)?;
             return Ok(Some(on.b().sign_back(x, (c, &y), d, (&quotient, &remainder))));
         }
     }
-    let (quotient, remainder) = if let Some(known) = in_steps(on, x, by)? {
-        known
-    } else if let Some(known) = of_multiple(on, x, by)? {
-        known
-    } else {
-        let Some((down, left)) = divided_down(on, x, by, true)? else { return Ok(None) };
-        let (more, remainder) = toward_zero(on, x, &down, &left, by)?;
-        (on.b().add(&down, &more), remainder)
-    };
-    Ok(Some((if d < 0 { on.b().neg(&quotient) } else { quotient }, remainder)))
+    if let Some(known) = in_steps(on, x, d)? {
+        return Ok(Some(known));
+    }
+    if let Some(known) = of_multiple(on, x, d)? {
+        return Ok(Some(known));
+    }
+    let Some((down, left)) = divided_down(on, x, d, true)? else { return Ok(None) };
+    let (more, remainder) = toward_zero(on, x, &down, &left, d)?;
+    Ok(Some((on.b().add(&down, &more), remainder)))
 }
 
 /// How much more than `down` the quotient rounded toward zero is, one or nothing, and the remainder that goes with it in place
@@ -383,8 +386,7 @@ fn divided_down(on: &mut impl Known, x: &Bits, d: i64, parts: bool) -> Result<Op
     if let Some(again) = cycles_in(on, x, &sum, &rest, by) {
         return Err(again);
     }
-    // With an input in cycles what is left of a sum is small and tried, whatever its constant is.
-    let first = if on.b().has_positions() { None } else { on.divided().get(&(rest.terms().to_vec(), d)).copied() };
+    let first = on.divided().get(&(rest.terms().to_vec(), d)).copied();
     if parts && whole.terms().is_empty() && first.is_none_or(|first| first == sum.constant()) {
         return Ok(None);
     }
@@ -614,6 +616,7 @@ fn counted(on: &mut impl Known, sum: &Sum, width: usize) -> Result<Option<Vec<(u
 
 #[cfg(test)]
 mod tests {
+    use super::super::bits::Shape;
     use super::*;
 
     /// Every value of the inputs that makes the guard true.
@@ -691,7 +694,7 @@ mod tests {
         let (mut taken, mut down, mut refused, mut counted) = (0, 0, 0, 0);
         for weights in [[10, 1, 0], [10, -3, 7], [-20, 1, 9], [4, 2, -5], [-12, 1, 3], [16, 5, -20], [1, -1, 0], [1, 0, 0], [4, 6, 1], [-12, 4, 3],
             [1, 0, 127], [1, 0, -128], [-1, 0, -127], [10, 0, 120], [1, 1, 124]] {
-            for d in [2, 3, 4, 5, 8, 10, 16, -4, -10] {
+            for d in [2, 3, 4, 5, 8, 10, 16, -4, -10, -128] {
                 for (places, by_circuit) in [(1, true), (1, false), (2, true), (7, true)] {
                     let (mut on, x) = weighed(weights, places, by_circuit);
                     let at = format!("{weights:?} by {d}, {places} places, {by_circuit}");
@@ -786,36 +789,38 @@ mod tests {
     }
 
     /// Numbers a constant apart are divided once, whichever comes first and however each is rounded: next to each other, by a part of
-    /// the divisor, by one or some of them, and on either side of zero. Where the first may wrap on the path the other is divided
-    /// by itself.
+    /// the divisor, by one or some of them, and on either side of zero. By the negative divisor it is the same division, and so it
+    /// is of an input that is written as cycles. Where the first may wrap on the path the other is divided by itself.
     #[test]
     fn numbers_beside_each_other_are_divided_once() {
         let (mut once, mut apart) = (0, 0);
-        for d in [3, 7, 10, 16, 50, 100] {
+        for (d, cycled) in [(3, false), (7, false), (10, false), (16, false), (50, false), (100, false), (7, true)] {
             for (c, e) in [(0, -1), (-1, 0), (0, d - 1), (d - 1, 0), (d, 0), (0, d), (-4, 3), (-20, 20), (1, 2 * d + 2), (2, 2)] {
                 for (low, high) in [(-128, 127), (1, 90), (-90, -1), (-40, 40), (30, 127)] {
-                    for (down, up) in [(false, false), (false, true), (true, false), (true, true)] {
+                    for (down, up, by) in [(false, false, d), (false, false, -d), (false, true, d), (true, false, -d), (true, true, d)] {
                         let mut b = Blaster::new();
-                        let u = b.fresh(8);
-                        assert_eq!(b.list(&[], std::slice::from_ref(&u)), Some(256), "every one is tried");
+                        let shape = Shape { units: Vec::new(), size: 5, offset: 0 };
+                        let (u, mut guard) = if cycled { b.cycled(8, &shape, (-128, 127)) } else { (b.fresh(8), Vec::new()) };
+                        let words: Vec<Bits> = b.sum_of(&u).terms().iter().map(|&(id, _)| b.word_of(id)).collect();
+                        assert_eq!(b.list(&guard, &words), Some(256), "every one is tried");
                         let [x, y] = [c, e].map(|n| b.add(&u, &b.constant(n, 8)));
-                        let guard = [(&u, low, high), (&y, -128 + e.max(0), 127 + e.min(0))].map(|(word, low, high)| {
-                            let ends = [b.sle(&b.constant(low, 8), word), b.sle(word, &b.constant(high, 8))];
-                            b.all(&ends)
-                        });
-                        let mut on = Every::of(b, guard.to_vec());
-                        let mut taken = |word: &Bits, down: bool| if down { divided_down(&mut on, word, d, false).unwrap() } else { Some(divide(&mut on, word, d).unwrap()) };
-                        let (Some(_), Some((quotient, left))) = (taken(&x, down), taken(&y, up)) else { continue };
-                        let at = format!("{c} and then {e} by {d} from {low} to {high}, {down} and {up}");
-                        // The limits of `u` show whether the first one wraps. By a power of two there is no division, and two of
-                        // what a hundred leaves are too much for a byte.
-                        let fits = low + c >= -128 && high + c <= 127;
+                        for (word, low, high) in [(&u, low, high), (&y, -128 + e.max(0), 127 + e.min(0))] {
+                            guard.extend([b.sle(&b.constant(low, 8), word), b.sle(word, &b.constant(high, 8))]);
+                        }
+                        let mut on = Every::of(b, guard.clone());
+                        let mut taken = |word: &Bits, down: bool, by: i64| if down { divided_down(&mut on, word, by, false).unwrap() } else { Some(divide(&mut on, word, by).unwrap()) };
+                        let (Some(_), Some((quotient, left))) = (taken(&x, down, d), taken(&y, up, by)) else { continue };
+                        let at = format!("{c} by {d} and then {e} by {by} from {low} to {high}, {down} and {up}, in cycles: {cycled}");
+                        // The limits of `u` show whether the first one wraps, and those of its cycles leave it four more on either
+                        // side. By a power of two there is no division, and two of what a hundred leaves are too much for a byte.
+                        let more = if cycled { 4 } else { 0 };
+                        let fits = low + c - more >= -128 && high + c + more <= 127;
                         if fits && d != 16 && d < 64 {
                             assert_eq!(on.b.divisions().0, 1, "{at}: one division");
                             once += 1;
                         }
                         apart += u32::from(!fits);
-                        let (real, real_left) = on.b.sdivrem(&y, &on.b.constant(d, 8));
+                        let (real, real_left) = on.b.sdivrem(&y, &on.b.constant(by, 8));
                         let below = if up { on.b.negative(&real_left) } else { -TRUE };
                         let (one, more) = (on.b.zext(&vec![below], 8), on.b.constant(d, 8));
                         let (real, more) = (on.b.sub(&real, &one), on.b.add(&real_left, &more));
@@ -934,6 +939,7 @@ mod tests {
             let y = on.b.sext(&y, 8);
             let values = [-2, -1, 1, 2, 3].map(|d| (on.b.eq(&y, &on.b.constant(d, 8)), d));
             let made = by_each(&mut on, &x, &y, &values).unwrap().unwrap();
+            assert_eq!(on.b.divisions().0, 1, "by three alone");
             let [least, most] = [-2, 3].map(|n| on.b.constant(n, 8));
             let listed = [on.b.sle(&least, &y), on.b.sle(&y, &most), -on.b.is_zero(&y)];
             let listed = on.b.all(&listed);

@@ -745,9 +745,10 @@ fn a_calendar_is_right_on_every_day_it_can_count() {
 }
 
 /// How long a year is depends on what it leaves by 400. Where the solver has no answer soon, the year is written as cycles of so
-/// many, the least that everything it is divided by goes into, and each year of the cycle is tried. Of one formula for the years
-/// before zero and another for the rest, the cycles on either side of zero are tried as well. Numbers next to each other are
-/// divided once, which is enough for a divisor that is too large for a cycle.
+/// many, the least that everything it is divided by goes into, and each year of the cycle is tried. Numbers next to each other are
+/// divided once, which is enough for a divisor that is too large for a cycle, and for one formula for the years before zero and
+/// another for the rest: that divides by -4, -100 and -400, with the quotients of 4, 100 and 400. A span of any two years needs
+/// both, and each side of zero on a path of its own.
 #[test]
 fn a_year_is_as_long_as_its_remainders_say() {
     jvmcontract::tool_tier!();
@@ -757,8 +758,10 @@ fn a_year_is_as_long_as_its_remainders_say() {
         ("length", "true", vec![400], None),
         ("lengthAfter", "year >= 1", vec![400], None),
         ("lengthAfter", "year >= 0", vec![400], Some(0)),
-        ("twoFormulas", "true", vec![400], None),
-        ("fourYearsLate", "true", vec![400], Some(-4)),
+        ("twoFormulas", "true", vec![], None),
+        ("fourYearsLate", "true", vec![], Some(-4)),
+        ("between", "true", vec![400], None),
+        ("betweenLate", "years == 7", vec![400], Some(-11)),
         ("dayOfCycle", "day >= -365243219162L && day <= 365241780471L", vec![146_097], None),
         ("roundedUp", "nanos >= 0 && nanos <= 9223372035854775808L", vec![], None),
         ("lengthOfInts", "year > -2147483648", vec![400], None),

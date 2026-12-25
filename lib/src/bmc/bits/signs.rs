@@ -36,8 +36,8 @@ impl Blaster {
         self.turned.get(x).cloned()
     }
 
-    /// Quotient and remainder of `x` by the constant `d`, from those of the word `y` that `x` is, or where `c` holds is the
-    /// negation of. Those of `y` may be so by what one path knows of it, a small part or a sum that does not wrap. Then
+    /// Quotient and remainder of `x` by a constant `d` above one, from those of the word `y` that `x` is, or where `c` holds is
+    /// the negation of. Those of `y` may be so by what one path knows of it, a small part or a sum that does not wrap. Then
     /// `x` has these two on that path alone: they are what they are made of, but no division that another path may meet.
     pub(in super::super) fn sign_back(&mut self, x: &Bits, (c, y): (Lit, &Bits), d: i64, of: (&Bits, &Bits)) -> (Bits, Bits) {
         let width = x.len();
@@ -51,9 +51,8 @@ impl Blaster {
         };
         let everywhere = [self.sums.quotient(of.0), self.sums.remainder(of.1)].iter().all(|made| made.as_ref().is_some_and(|(of, by)| of == y && *by == d));
         let (low, high) = self.sums.limits(x);
-        let (by, most) = (i128::from(d), i128::from(d).abs() - 1);
-        let (one, other) = (low / by, high / by);
-        let ranges = [(one.min(other), one.max(other)), (low.min(0).max(-most), high.max(0).min(most))];
+        let (by, most) = (i128::from(d), i128::from(d) - 1);
+        let ranges = [(low / by, high / by), (low.min(0).max(-most), high.max(0).min(most))];
         let [quotient, remainder] = [(of.0, ranges[0]), (of.1, ranges[1])].map(|(word, (low, high))| {
             let negation = self.neg(word);
             let mut turned = self.ite_bits(c, &negation, word);

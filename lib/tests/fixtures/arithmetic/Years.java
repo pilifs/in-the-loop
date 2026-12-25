@@ -24,6 +24,12 @@ public class Years {
     /** The first of them is right for three years more, and not for a fourth. */
     static boolean fourYearsLate(int year) { return counted(year, -4) == before(year) + 1; }
 
+    /** The leap years in any number of years from any one on, or back from it, by the two formulas and by none of them. */
+    static boolean between(int year, int years) { return counted((long) year + years, 0) - counted(year, 0) == before((long) year + years) - before(year); }
+
+    /** With the first formula for a fourth year too many. */
+    static boolean betweenLate(int year, int years) { return counted((long) year + years, -4) - counted(year, 0) == before((long) year + years) - before(year); }
+
     /** The product is an int, and wraps for most of the days. */
     static boolean dayOfCycle(long day) {
         int cycle = (int) Math.floorDiv(day, 146_097L);
@@ -49,6 +55,7 @@ public class Years {
         for (int year = -200_000; year < 200_000; year++) {
             for (int of : new int[] {year, year * 10_007}) {
                 check(length(of) && twoFormulas(of) && lengthOfInts(of) && lengthOfFour(of) && (of < 1 || lengthAfter(of)) && fourYearsLate(of) == (of != -4), of);
+                check(between(of, of / 2) && between(year, of) && betweenLate(year, of) == (year + (long) of != -4) && !betweenLate(of, -4 - of), of);
             }
             long day = year * 1_826_211L;
             check(dayOfCycle(day) && dayOfCycle(day + 1) && (year < 0 || roundedUp(year * 499_999_999L) && roundedUp(year * 1_000_000_000L)), day);

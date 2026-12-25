@@ -14,6 +14,9 @@ use super::{choose, Cond, Engine, Error, Options, Outcome, Path, Stop, Type, Val
 const INPUTS: usize = 4;
 /// One part in so many of the time is for a check that starts again so to see whether that gives an answer.
 const SHARE: u32 = 3;
+/// How many paths such a check explores each on its own before they are merged. A formula for each sign of an input is a sum on its
+/// own path, and no longer one of a word that is either.
+const APART: u64 = 8;
 
 /// An int or long parameter and the [`Shape`] to write it in, whose units name other parameters by their slots.
 #[derive(Clone, Debug)]
@@ -89,7 +92,8 @@ pub(super) fn check(options: &mut Options, mut run: impl FnMut(&Options) -> Resu
             Again::With(input) | Again::Perhaps(input) => {
                 options.cycles.push(input);
                 // What depends on a position is a word again where paths meet ([`super::bits::Blaster::choice`]).
-                (options.merge_after, options.merge_heaps_after) = (0, 0);
+                let apart = if before.is_some() { APART } else { 0 };
+                (options.merge_after, options.merge_heaps_after) = (apart, apart);
                 options.timeout = before.as_ref().map_or(left, |(_, until)| until.saturating_duration_since(now));
             }
             Again::Back => {
@@ -286,7 +290,7 @@ mod tests {
             let answer = check(&mut options, |options| {
                 let (seconds, least) = (options.timeout.as_secs(), if options.repeats == Did { 90 } else { 290 });
                 assert!((least..=if options.repeats == Did { 100 } else { 300 }).contains(&seconds), "{seconds} seconds with {:?}", options.repeats);
-                assert_eq!(options.merge_after, if options.cycles.is_empty() { 7 } else { 0 });
+                assert_eq!(options.merge_after, if options.repeats == Did { APART } else if options.cycles.is_empty() { 7 } else { 0 });
                 runs.push((options.cycles.len(), options.repeats));
                 Ok(left.next().expect("no further run"))
             }).unwrap();
