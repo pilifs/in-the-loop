@@ -1,0 +1,414 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261225-173210-read-the-second-loop-comparison-as-text-b471af42f4f4",
+  "title": "Read the second loop comparison as text on the earlier checker",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 1.4s, peak 93.1 MiB (estimated 1m00s, 2.0 GiB); 1 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/25/20261225-173210-read-the-second-loop-comparison-as-text-b471af42f4f4.json",
+    "sha256": "9c6413fb2d62a6994ed2dc4678c038332daf888dd0f45dad0a4d96685caf0020",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261225-173210-read-the-second-loop-comparison-as-text-b471af42f4f4",
+      "title": "Read the second loop comparison as text on the earlier checker",
+      "description": "Two synthetic versions fill one 256-element array in a common loop. A second loop writes a different constant to its first cell after 50 iterations. Compare the strict answer on the prepared checker with both JVM results before correcting the state comparison. The previous job 20261225-172220-measure-two-loops-writing-one-array-on-t-2bfdf844e2a8 gave bytes to the text reader. Read the same command as text.",
+      "purpose": "verify",
+      "workload": "verification",
+      "labels": {
+        "capability": [
+          "jvmcontract:equivalence"
+        ]
+      },
+      "expected": "Both JVMs must run, return 1 and 2 and the checker must return a complete wire document. A verified equality would be a checker error.",
+      "case": "proof-03-stateful-io",
+      "submitted": {
+        "at": "2026-12-25T17:32:10+00:00",
+        "session": "01a2adf6-55c3-7362-b931-6886f6752877",
+        "run": "single-proof-03-stateful-io-review",
+        "turn": {
+          "leg": 2,
+          "cycle": 2
+        }
+      },
+      "source": {
+        "revision": "6c7153f3e345fb8821b4085b77a1405df5167cd5"
+      },
+      "requires": [
+        "jvmcontract",
+        "java",
+        "javac",
+        "python3"
+      ],
+      "resources": {
+        "cpus": 2.0,
+        "memory": "2G",
+        "duration": "1m",
+        "disk": "1G"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "Compare JVM and checker decisions about a second loop",
+          "run": "PYTHONPATH=lib/python python3 -c 'import json, subprocess as sp, tempfile\nfrom pathlib import Path\nsrc = \"\"\"package app;\npublic final class Twice {\n    static void prepare(int[] a, Object ignored) {\n        for (int i = 0; i < 100; i++) a[i] = i;\n    }\n    public static int digest(int x) {\n        int[] a = new int[256];\n        prepare(a, null);\n        for (int i = 0; i < 100; i++) {\n            if (i == 50) a[0] = VALUE;\n        }\n        return a[0];\n    }\n    public static void main(String[] args) { System.out.println(digest(0)); }\n}\"\"\"\nwith tempfile.TemporaryDirectory() as tmp:\n    root = Path(tmp)\n    classes = [root / '\"'\"'old'\"'\"', root / '\"'\"'new'\"'\"']\n    java = root / '\"'\"'Twice.java'\"'\"'\n    results = []\n    for value, folder in enumerate(classes, 1):\n        java.write_text(src.replace('\"'\"'VALUE'\"'\"', str(value)))\n        sp.run(['\"'\"'javac'\"'\"', '\"'\"'-proc:none'\"'\"', '\"'\"'-parameters'\"'\"', '\"'\"'-g'\"'\"', '\"'\"'-d'\"'\"', folder, java], check=True)\n        results.append(int(sp.check_output(['\"'\"'java'\"'\"', '\"'\"'-cp'\"'\"', folder, '\"'\"'app.Twice'\"'\"'])))\n    assert results == [1, 2]\n    print('\"'\"'JVM'\"'\"', results)\n    import jvmcontract_io as wire\n    cmd = ['\"'\"'jvmcontract'\"'\"','\"'\"'equivalence'\"'\"','\"'\"'--engine'\"'\"','\"'\"'native'\"'\"','\"'\"'--before'\"'\"',classes[0],'\"'\"'--after'\"'\"',classes[1],'\"'\"'--target'\"'\"','\"'\"'app.Twice#digest'\"'\"','\"'\"'--assume'\"'\"','\"'\"'x != 12345'\"'\"','\"'\"'--timeout'\"'\"','\"'\"'45'\"'\"','\"'\"'--json'\"'\"']\n    out = sp.run(cmd, stdout=sp.PIPE, text=True)\n    doc, end = wire.read(out.stdout, '\"'\"'equivalence'\"'\"', out.returncode)\n    assert end.ok, end.reason\n    row, = doc.outcomes\n    print('\"'\"'Checker'\"'\"', row['\"'\"'verdict'\"'\"'])\n    dest = Path('\"'\"'verification/experiments/proof-03-stateful-io/review/second-loop-before.json'\"'\"')\n    dest.parent.mkdir(exist_ok=True)\n    dest.write_text(json.dumps(dict(jvm=results, checker=row),indent=2)+'\"'\"'\\n'\"'\"')'",
+          "cwd": ".",
+          "phase": "proof"
+        }
+      ],
+      "outputs": [
+        "verification/experiments/proof-03-stateful-io/review/second-loop-before.json"
+      ],
+      "format": 10
+    }
+  },
+  "sourceCommit": "6c7153f3e345fb8821b4085b77a1405df5167cd5",
+  "runnerRoles": {
+    "source": "6c7153f3e345fb8821b4085b77a1405df5167cd5",
+    "requiredLevel": 10,
+    "capabilities": [
+      "resources.disk",
+      "submitted.turn"
+    ],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "ac1d6e0363491c34def7896d0613f8a6f7453d48",
+        "digest": "16dac668ca92b99fa0a7d1fdd763429bbeaade4b895bb9257bb8e88ba510a4cd",
+        "formatLevel": 13
+      }
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "ac1d6e0363491c34def7896d0613f8a6f7453d48",
+        "digest": "16dac668ca92b99fa0a7d1fdd763429bbeaade4b895bb9257bb8e88ba510a4cd",
+        "formatLevel": 13
+      }
+    }
+  },
+  "startedAt": "2026-12-25T17:33:05+00:00",
+  "finishedAt": "2026-12-25T17:39:25+00:00",
+  "wallSeconds": 380.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3837924,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "assignment": {
+      "schema": "itl-worker-slots/v1",
+      "instance": "e66b29c63bed449f9a7a70a6664c6394",
+      "sequence": 3,
+      "active": [],
+      "early": false
+    },
+    "capacity": {
+      "schema": "itl-runner-capacity/v1",
+      "active": [],
+      "floorBytes": 8589934592,
+      "probes": [
+        {
+          "cpus": 2.0,
+          "memoryBytes": 3221225472,
+          "availableBytes": 87501340672
+        }
+      ]
+    },
+    "code": {
+      "digest": "16dac668ca92b99fa0a7d1fdd763429bbeaade4b895bb9257bb8e88ba510a4cd",
+      "commit": "ac1d6e0363491c34def7896d0613f8a6f7453d48",
+      "formatLevel": 13
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 3221225472,
+    "timeoutSeconds": 300
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 2147483648,
+    "durationSeconds": 60.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 97628160,
+    "wallSeconds": 1.4,
+    "cpuSeconds": 2.5,
+    "memoryOfEstimate": 0.05,
+    "durationOfEstimate": 0.02
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "java": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+      "javac": "javac 25.0.5",
+      "jbmc": "6.11.0 (cbmc-6.11.0)",
+      "tlc": "2.0 2024-08-08",
+      "tla2toolsJar": "/home/filip/tools/tla2tools.jar",
+      "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+      "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "Compare JVM and checker decisions about a second loop",
+      "run": "PYTHONPATH=lib/python python3 -c 'import json, subprocess as sp, tempfile\nfrom pathlib import Path\nsrc = \"\"\"package app;\npublic final class Twice {\n    static void prepare(int[] a, Object ignored) {\n        for (int i = 0; i < 100; i++) a[i] = i;\n    }\n    public static int digest(int x) {\n        int[] a = new int[256];\n        prepare(a, null);\n        for (int i = 0; i < 100; i++) {\n            if (i == 50) a[0] = VALUE;\n        }\n        return a[0];\n    }\n    public static void main(String[] args) { System.out.println(digest(0)); }\n}\"\"\"\nwith tempfile.TemporaryDirectory() as tmp:\n    root = Path(tmp)\n    classes = [root / '\"'\"'old'\"'\"', root / '\"'\"'new'\"'\"']\n    java = root / '\"'\"'Twice.java'\"'\"'\n    results = []\n    for value, folder in enumerate(classes, 1):\n        java.write_text(src.replace('\"'\"'VALUE'\"'\"', str(value)))\n        sp.run(['\"'\"'javac'\"'\"', '\"'\"'-proc:none'\"'\"', '\"'\"'-parameters'\"'\"', '\"'\"'-g'\"'\"', '\"'\"'-d'\"'\"', folder, java], check=True)\n        results.append(int(sp.check_output(['\"'\"'java'\"'\"', '\"'\"'-cp'\"'\"', folder, '\"'\"'app.Twice'\"'\"'])))\n    assert results == [1, 2]\n    print('\"'\"'JVM'\"'\"', results)\n    import jvmcontract_io as wire\n    cmd = ['\"'\"'jvmcontract'\"'\"','\"'\"'equivalence'\"'\"','\"'\"'--engine'\"'\"','\"'\"'native'\"'\"','\"'\"'--before'\"'\"',classes[0],'\"'\"'--after'\"'\"',classes[1],'\"'\"'--target'\"'\"','\"'\"'app.Twice#digest'\"'\"','\"'\"'--assume'\"'\"','\"'\"'x != 12345'\"'\"','\"'\"'--timeout'\"'\"','\"'\"'45'\"'\"','\"'\"'--json'\"'\"']\n    out = sp.run(cmd, stdout=sp.PIPE, text=True)\n    doc, end = wire.read(out.stdout, '\"'\"'equivalence'\"'\"', out.returncode)\n    assert end.ok, end.reason\n    row, = doc.outcomes\n    print('\"'\"'Checker'\"'\"', row['\"'\"'verdict'\"'\"'])\n    dest = Path('\"'\"'verification/experiments/proof-03-stateful-io/review/second-loop-before.json'\"'\"')\n    dest.parent.mkdir(exist_ok=True)\n    dest.write_text(json.dumps(dict(jvm=results, checker=row),indent=2)+'\"'\"'\\n'\"'\"')'",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 1.2028817030077334,
+        "truncated": false
+      },
+      "timeoutSeconds": 300,
+      "cancelled": false,
+      "wallSeconds": 1.403,
+      "cpuSeconds": 2.505,
+      "cpuThrottledSeconds": 0.11,
+      "peakMemoryBytes": 97628160,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-compare-jvm-and-checker-decisi.log",
+        "lines": 2,
+        "bytes": 28,
+        "sha256": "48893e6dc38956b5f9b59c08ea9edc7b5b00b03462ea883de121a2dea3de270b",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "JVM [1, 2]",
+        "Checker verified"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "proof",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/experiments/proof-03-stateful-io/review/second-loop-before.json",
+      "change": "added",
+      "bytes": 15127,
+      "sha256": "ffc79b82ea5b17d42aa53699a8f77f5466361a2c571d3912da87d7820544a248",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-25T17:41:07+00:00",
+    "applied": [
+      "verification/experiments/proof-03-stateful-io/review/second-loop-before.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "before": {
+      "verification/experiments/proof-03-stateful-io/review/second-loop-before.json": null
+    },
+    "why": null,
+    "staged": "3b6d332f766a57925c0a8478b15e67f914fd63ad05d3610f629c61bb0ff4b2c5",
+    "disk": {
+      "resultBytes": 45056,
+      "retainedBytes": 4106166272
+    }
+  },
+  "attempt": {
+    "id": "20261225-173210-read-the-second-loop-comparison-as-text-b471af42f4f4.001.f56fd3",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261225-173210-read-the-second-loop-comparison-as-text-b471af42f4f4/001-f56fd3",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "jvmcontract": {
+    "libTree": "138fa722ac4756923f16d6deca8e455f7f2e4bea",
+    "path": "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/138fa722ac4756923f16d6deca8e455f7f2e4bea/jvmcontract",
+    "built": false
+  },
+  "preparationSeconds": 378.0,
+  "declared": [
+    {
+      "path": "verification/experiments/proof-03-stateful-io/review/second-loop-before.json",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261225-173210-read-the-second-loop-comparison-as-text-b471af42f4f4.001.f56fd3"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 55.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 380.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 378.0,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 1.4,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 2.5,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "proof": 1.4
+    },
+    "queue": {
+      "writtenAt": null,
+      "announcedAt": null,
+      "seenAt": "2026-12-25T17:33:05+00:00",
+      "admittedAt": "2026-12-25T17:33:05+00:00",
+      "startedAt": "2026-12-25T17:33:05+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "conclusion": {
+    "workload": "verification",
+    "verdict": "none",
+    "scope": "the claims this job's steps put to a checker, at the bounds and the source revision of the job",
+    "counts": {
+      "established": 0,
+      "refuted": 0,
+      "open": 0
+    },
+    "asExpected": {
+      "examples": 0,
+      "unexpected": 0
+    },
+    "evidence": "the verdict lines in each step's `signals`, with their line numbers in its log"
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261225T173925Z-435264e019c7a805",
+      "outputs": "20261225T173925Z-4686544bb1b86859",
+      "diff": "20261225T173925Z-504120ec3744338c"
+    }
+  },
+  "storage": {
+    "allocation": "20261225-173210-read-the-second-loop-comparison-as-text-b471af42f4f4.001.f56fd3",
+    "generation": "c7f9a510cea11c7a0f08a62c05d62555",
+    "access": "ordinary",
+    "review": {
+      "members": 35,
+      "bytes": 62596,
+      "allocation": "f72da9aedd13ede699fcd177dd71f470",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 1073741824,
+    "freeAtStartBytes": 333541507072,
+    "peakBytes": 4106149888,
+    "endBytes": 4106149888,
+    "retainedBytes": 4106149888,
+    "samples": 22,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 4106129408,
+        "bytes": 4106129408,
+        "inodes": 149198
+      }
+    }
+  }
+}

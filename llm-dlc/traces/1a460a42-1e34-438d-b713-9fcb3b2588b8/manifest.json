@@ -12,32 +12,33 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:55:06.840Z",
-  "ended": "2026-12-25T15:16:39.639Z",
-  "duration_seconds": 199293,
+  "ended": "2026-12-25T17:33:14.489Z",
+  "duration_seconds": 207488,
   "stats": {
-    "turns": 59,
-    "api_calls": 1544,
-    "tool_calls": 2246,
+    "turns": 68,
+    "api_calls": 1658,
+    "tool_calls": 2480,
     "tool_errors": 41,
-    "compactions": 18,
+    "compactions": 20,
     "peak_context_tokens": 567191,
     "usage": {
-      "input_tokens": 3214,
-      "output_tokens": 3166777,
-      "cache_read_input_tokens": 533440567,
-      "cache_creation_input_tokens": 9361680
+      "input_tokens": 3460,
+      "output_tokens": 3381404,
+      "cache_read_input_tokens": 557284021,
+      "cache_creation_input_tokens": 9975131
     }
   },
   "tools": {
-    "Bash": 2190,
-    "Read": 11,
-    "SendMessage": 11,
-    "ToolSearch": 11,
+    "Bash": 2388,
+    "SendMessage": 34,
+    "ToolSearch": 13,
+    "Read": 12,
     "TaskStop": 9,
     "Write": 9,
-    "ListAgents": 2,
-    "Skill": 2,
-    "Agent": 1
+    "ListAgents": 7,
+    "Agent": 4,
+    "Skill": 3,
+    "WebSearch": 1
   },
   "files_touched": [
     "llm-dlc/tools/landing_record.py",
@@ -316,14 +317,42 @@
         "cache_creation_input_tokens": 588300
       },
       "peak_context_tokens": 388216
+    },
+    {
+      "index": 19,
+      "started": "2026-12-25T16:12:13.642Z",
+      "ended": "2026-12-25T17:04:19.409Z",
+      "turns": 6,
+      "api_calls": 49,
+      "usage": {
+        "input_tokens": 110,
+        "output_tokens": 98699,
+        "cache_read_input_tokens": 8671850,
+        "cache_creation_input_tokens": 261709
+      },
+      "peak_context_tokens": 283260
+    },
+    {
+      "index": 20,
+      "started": "2026-12-25T17:04:18.912Z",
+      "ended": "2026-12-25T17:33:14.489Z",
+      "turns": 3,
+      "api_calls": 65,
+      "usage": {
+        "input_tokens": 136,
+        "output_tokens": 115928,
+        "cache_read_input_tokens": 15171604,
+        "cache_creation_input_tokens": 351742
+      },
+      "peak_context_tokens": 373293
     }
   ],
   "log": {
-    "sha256": "677d3822499d13f84f26d3a0805b17cbadcdcdf5cf5651a29a9f8c8eba03e1e4",
-    "bytes": 21107495,
-    "lines": 17242,
+    "sha256": "3376b510255a26d6bd66e785a9dcae0f00fd546e315018c639e9f2767f50cfee",
+    "bytes": 22694134,
+    "lines": 18948,
     "gzip_bytes": null,
-    "cutId": "a5b550a9da2bf0887c3b1b9e15aa88f4992fa2cb21376f1dbacdd57c6a25f6cc",
+    "cutId": "65630b06cb033f2cc730581b38996ed37b5def67020cca6383dcc4f0777952c2",
     "generation": 1,
     "stream": "1a460a42-1e34-438d-b713-9fcb3b2588b8"
   },
@@ -355,6 +384,93 @@
         "cutId": "0b419b676f0f24309e97e9d75a2ec7c97f81ff7a9641c77410e92452df8ef6fd",
         "generation": 1,
         "stream": "1a460a42-1e34-438d-b713-9fcb3b2588b8/agent-a03ec90d279b73948"
+      }
+    },
+    {
+      "agent": "agent-a98de17787a64e559",
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "stats": {
+        "turns": 0,
+        "api_calls": 6,
+        "tool_calls": 7,
+        "tool_errors": 0,
+        "compactions": 0,
+        "peak_context_tokens": 84967,
+        "usage": {
+          "input_tokens": 14,
+          "output_tokens": 7303,
+          "cache_read_input_tokens": 224004,
+          "cache_creation_input_tokens": 84963
+        }
+      },
+      "log": {
+        "sha256": "4f375e1c9ea21b85ebf1d3c6c09f1b9bcfb866f9597eeeb7f9a7ec6af94b622a",
+        "bytes": 212620,
+        "lines": 48,
+        "gzip_bytes": null,
+        "cutId": "320ea7f4026340fa068b5d83e1c299b8341e35adc0b2f53b998bc39ad453bb2b",
+        "generation": 1,
+        "stream": "1a460a42-1e34-438d-b713-9fcb3b2588b8/agent-a98de17787a64e559"
+      }
+    },
+    {
+      "agent": "agent-aa6806e922bfb836b",
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "stats": {
+        "turns": 0,
+        "api_calls": 4,
+        "tool_calls": 6,
+        "tool_errors": 0,
+        "compactions": 0,
+        "peak_context_tokens": 114671,
+        "usage": {
+          "input_tokens": 10,
+          "output_tokens": 14987,
+          "cache_read_input_tokens": 56199,
+          "cache_creation_input_tokens": 114669
+        }
+      },
+      "log": {
+        "sha256": "1472053f769f7cf62720bd98b403a37fa544ec6a3721b14d4d41769f1674a85a",
+        "bytes": 296618,
+        "lines": 40,
+        "gzip_bytes": null,
+        "cutId": "f4c392468c4afe2c7b84d39e6f82dc865736197f48697db19258afec62535ca3",
+        "generation": 1,
+        "stream": "1a460a42-1e34-438d-b713-9fcb3b2588b8/agent-aa6806e922bfb836b"
+      }
+    },
+    {
+      "agent": "agent-ad6fd5c37b032543f",
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "stats": {
+        "turns": 0,
+        "api_calls": 8,
+        "tool_calls": 20,
+        "tool_errors": 0,
+        "compactions": 0,
+        "peak_context_tokens": 94830,
+        "usage": {
+          "input_tokens": 16,
+          "output_tokens": 10616,
+          "cache_read_input_tokens": 508848,
+          "cache_creation_input_tokens": 94828
+        }
+      },
+      "log": {
+        "sha256": "2f243f6df78881842925bde11a554aa226a4acf8451cd1ce46f64bfa833ae50a",
+        "bytes": 193374,
+        "lines": 111,
+        "gzip_bytes": null,
+        "cutId": "5edcca62cfa6190d4e9d6b150d32948868a8bf1564b64787c4cfcd9cea28ff74",
+        "generation": 1,
+        "stream": "1a460a42-1e34-438d-b713-9fcb3b2588b8/agent-ad6fd5c37b032543f"
       }
     }
   ],
@@ -734,6 +850,14 @@
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started and the briefs it finished.",
       "log_sha256": "677d3822499d13f84f26d3a0805b17cbadcdcdf5cf5651a29a9f8c8eba03e1e4"
+    },
+    {
+      "change_id": "luomkumokoxnrsqutzyyzoqtnnmvqqly",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 1 passed",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261225-173210-read-the-second-loop-comparison-as-text-b471af42f4f4: passed: 1 passed step(s) in 1.4s, peak 93.1 MiB (estimated 1m00s, 2.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
+      "log_sha256": "3376b510255a26d6bd66e785a9dcae0f00fd546e315018c639e9f2767f50cfee"
     }
   ],
   "logs": {
@@ -1077,6 +1201,42 @@
       "gzip_bytes": null,
       "cutId": "a5b550a9da2bf0887c3b1b9e15aa88f4992fa2cb21376f1dbacdd57c6a25f6cc",
       "stream": "1a460a42-1e34-438d-b713-9fcb3b2588b8",
+      "generation": 1
+    },
+    "3376b510255a26d6bd66e785a9dcae0f00fd546e315018c639e9f2767f50cfee": {
+      "url": null,
+      "bytes": 22694134,
+      "lines": 18948,
+      "gzip_bytes": null,
+      "cutId": "65630b06cb033f2cc730581b38996ed37b5def67020cca6383dcc4f0777952c2",
+      "stream": "1a460a42-1e34-438d-b713-9fcb3b2588b8",
+      "generation": 1
+    },
+    "4f375e1c9ea21b85ebf1d3c6c09f1b9bcfb866f9597eeeb7f9a7ec6af94b622a": {
+      "url": null,
+      "bytes": 212620,
+      "lines": 48,
+      "gzip_bytes": null,
+      "cutId": "320ea7f4026340fa068b5d83e1c299b8341e35adc0b2f53b998bc39ad453bb2b",
+      "stream": "1a460a42-1e34-438d-b713-9fcb3b2588b8/agent-a98de17787a64e559",
+      "generation": 1
+    },
+    "1472053f769f7cf62720bd98b403a37fa544ec6a3721b14d4d41769f1674a85a": {
+      "url": null,
+      "bytes": 296618,
+      "lines": 40,
+      "gzip_bytes": null,
+      "cutId": "f4c392468c4afe2c7b84d39e6f82dc865736197f48697db19258afec62535ca3",
+      "stream": "1a460a42-1e34-438d-b713-9fcb3b2588b8/agent-aa6806e922bfb836b",
+      "generation": 1
+    },
+    "2f243f6df78881842925bde11a554aa226a4acf8451cd1ce46f64bfa833ae50a": {
+      "url": null,
+      "bytes": 193374,
+      "lines": 111,
+      "gzip_bytes": null,
+      "cutId": "5edcca62cfa6190d4e9d6b150d32948868a8bf1564b64787c4cfcd9cea28ff74",
+      "stream": "1a460a42-1e34-438d-b713-9fcb3b2588b8/agent-ad6fd5c37b032543f",
       "generation": 1
     }
   },
