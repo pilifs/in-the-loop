@@ -12,26 +12,26 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-09T22:57:09Z",
-  "ended": "2026-12-25T18:51:04Z",
-  "duration_seconds": 1367635,
+  "ended": "2026-12-25T19:00:35Z",
+  "duration_seconds": 1368206,
   "stats": {
     "turns": 72,
-    "api_calls": 3972,
-    "tool_calls": 10447,
+    "api_calls": 3975,
+    "tool_calls": 10463,
     "tool_errors": 199,
     "compactions": 54,
     "peak_context_tokens": 513739,
     "usage": {
-      "input_tokens": 45175622,
-      "output_tokens": 8653493,
-      "cache_read_input_tokens": 1081274754,
+      "input_tokens": 45208064,
+      "output_tokens": 8667982,
+      "cache_read_input_tokens": 1081961566,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 7486,
+    "Bash": 7501,
     "Read": 1821,
-    "Edit": 912,
+    "Edit": 913,
     "manage_task": 83,
     "update_steps": 74,
     "Write": 40,
@@ -999,24 +999,24 @@
     {
       "index": 54,
       "started": "2026-12-25T18:19:26Z",
-      "ended": "2026-12-25T18:51:04Z",
+      "ended": "2026-12-25T19:00:35Z",
       "turns": 0,
-      "api_calls": 16,
+      "api_calls": 19,
       "usage": {
-        "input_tokens": 233067,
-        "output_tokens": 77569,
-        "cache_read_input_tokens": 2132797,
+        "input_tokens": 265509,
+        "output_tokens": 92058,
+        "cache_read_input_tokens": 2819609,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 222814
+      "peak_context_tokens": 253206
     }
   ],
   "log": {
-    "sha256": "b6b80ddba21c69ca9392db884cad4e20916ad340e42da89ba8cbe1dc196b1921",
-    "bytes": 76779443,
-    "lines": 15365,
+    "sha256": "c37efa54e401218a36381f1abf3ba6cca5e36fb6260dd67820c2def8fa6a6410",
+    "bytes": 76874159,
+    "lines": 15385,
     "gzip_bytes": null,
-    "cutId": "f59454e071813f7f24da55b501e98cccc20980e312d5874b739470cee3863c18",
+    "cutId": "dc0d8df7be9d8b1f0a0be02a00eecdd6c61f116c5402c181eb60d306b75d2a71",
     "generation": 1,
     "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176"
   },
@@ -5764,6 +5764,14 @@
       "summary": "Job results · 1 failed",
       "body": "Outputs applied for 0 of the 1 job(s); 1 declared or produced none. 20261225-184424-retest-stream-and-arithmetic-choices-aft-d64c88e231f9: failed: 8 passed, 1 failed step(s) in 7m44s, peak 3.0 GiB (estimated 8m00s, 6.0 GiB); not fulfilled: 1 test(s) failed and 0 ended in an error; signals: cargo:tests×1 Collected by the shared verification keeper.",
       "log_sha256": "b6b80ddba21c69ca9392db884cad4e20916ad340e42da89ba8cbe1dc196b1921"
+    },
+    {
+      "change_id": "yvwunvzosxkqpsxvwqtypwrtqkvulkzn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Let prune_workspaces.py start by its old name",
+      "body": "The tool imports the engine package, but a start as llm-dlc/tools/prune_workspaces.py finds only factory on the path. It stopped with ModuleNotFoundError before it read anything, so nothing was ever deleted. It now adds the checkout's root to the path first.\n\nVerified: all 27 tests of test_prune_workspaces.py pass, and the command itself lists workspaces again.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "c37efa54e401218a36381f1abf3ba6cca5e36fb6260dd67820c2def8fa6a6410"
     }
   ],
   "logs": {
@@ -8497,6 +8505,15 @@
       "lines": 15365,
       "gzip_bytes": null,
       "cutId": "f59454e071813f7f24da55b501e98cccc20980e312d5874b739470cee3863c18",
+      "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176",
+      "generation": 1
+    },
+    "c37efa54e401218a36381f1abf3ba6cca5e36fb6260dd67820c2def8fa6a6410": {
+      "url": null,
+      "bytes": 76874159,
+      "lines": 15385,
+      "gzip_bytes": null,
+      "cutId": "dc0d8df7be9d8b1f0a0be02a00eecdd6c61f116c5402c181eb60d306b75d2a71",
       "stream": "4e845798-efd9-4e2e-98ee-f174cf5c2176",
       "generation": 1
     }

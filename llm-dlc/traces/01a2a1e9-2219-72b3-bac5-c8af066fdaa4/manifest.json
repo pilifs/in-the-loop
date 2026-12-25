@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T07:59:06.723Z",
-  "ended": "2026-12-25T18:23:48.357Z",
-  "duration_seconds": 210282,
+  "ended": "2026-12-25T18:58:36.549Z",
+  "duration_seconds": 212370,
   "stats": {
-    "turns": 18,
-    "api_calls": 2471,
-    "tool_calls": 5019,
+    "turns": 19,
+    "api_calls": 2555,
+    "tool_calls": 5212,
     "tool_errors": 56,
-    "compactions": 5,
+    "compactions": 6,
     "peak_context_tokens": 550659,
     "usage": {
-      "input_tokens": 3563808,
-      "output_tokens": 693023,
-      "cache_read_input_tokens": 717186050,
+      "input_tokens": 3710687,
+      "output_tokens": 718100,
+      "cache_read_input_tokens": 726754306,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 2458,
-    "exec": 2378,
+    "Bash": 2569,
+    "exec": 2460,
     "apply_patch": 112,
     "wait": 35,
     "sleep": 32,
@@ -210,24 +210,38 @@
     {
       "index": 5,
       "started": "2026-12-25T01:57:41.526Z",
-      "ended": "2026-12-25T18:23:48.357Z",
+      "ended": "2026-12-25T18:40:54.480Z",
       "turns": 7,
-      "api_calls": 436,
+      "api_calls": 437,
       "usage": {
-        "input_tokens": 659271,
-        "output_tokens": 133756,
-        "cache_read_input_tokens": 132840235,
+        "input_tokens": 659504,
+        "output_tokens": 137535,
+        "cache_read_input_tokens": 133364235,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 524003
+      "peak_context_tokens": 524233
+    },
+    {
+      "index": 6,
+      "started": "2026-12-25T18:40:54.487Z",
+      "ended": "2026-12-25T18:58:36.549Z",
+      "turns": 1,
+      "api_calls": 83,
+      "usage": {
+        "input_tokens": 146646,
+        "output_tokens": 21298,
+        "cache_read_input_tokens": 9044256,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 155390
     }
   ],
   "log": {
-    "sha256": "1d49fc71ce3ac57d0f8c0ebc74c31d6b7234569d31dac171ec8d29ed34e69271",
-    "bytes": 24172029,
-    "lines": 19672,
+    "sha256": "439a91b4afd4df45544a71d27d638f471c27e5b6937f3e33a6fb834b46805b08",
+    "bytes": 25419112,
+    "lines": 20346,
     "gzip_bytes": null,
-    "cutId": "8065d20d6393aa0bd939b0b0618076aafbb8de077949c16b60903cdbe9292cf1",
+    "cutId": "a04afa11f9f3ab65d850aeb2bf8d1c2994d63c8d270dfac181738348e79d6785",
     "generation": 1,
     "stream": "01a2a1e9-2219-72b3-bac5-c8af066fdaa4"
   },
@@ -592,6 +606,14 @@
       "summary": "Set proof-04-unicode-parsing aside",
       "body": "proof-04-unicode-parsing leaves its turn on the brief queue with its runs and its place: The user holds the queue after proof-01 and proof-03 are done. The setup stays ready.. `brief_queue.py release proof-04-unicode-parsing` returns it.",
       "log_sha256": "1d49fc71ce3ac57d0f8c0ebc74c31d6b7234569d31dac171ec8d29ed34e69271"
+    },
+    {
+      "change_id": "yvwunvzosxkqpsxvwqtypwrtqkvulkzn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Let prune_workspaces.py start by its old name",
+      "body": "The tool imports the engine package, but a start as llm-dlc/tools/prune_workspaces.py finds only factory on the path. It stopped with ModuleNotFoundError before it read anything, so nothing was ever deleted. It now adds the checkout's root to the path first.\n\nVerified: all 27 tests of test_prune_workspaces.py pass, and the command itself lists workspaces again.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "439a91b4afd4df45544a71d27d638f471c27e5b6937f3e33a6fb834b46805b08"
     }
   ],
   "logs": {
@@ -907,6 +929,15 @@
       "lines": 19672,
       "gzip_bytes": null,
       "cutId": "8065d20d6393aa0bd939b0b0618076aafbb8de077949c16b60903cdbe9292cf1",
+      "stream": "01a2a1e9-2219-72b3-bac5-c8af066fdaa4",
+      "generation": 1
+    },
+    "439a91b4afd4df45544a71d27d638f471c27e5b6937f3e33a6fb834b46805b08": {
+      "url": null,
+      "bytes": 25419112,
+      "lines": 20346,
+      "gzip_bytes": null,
+      "cutId": "a04afa11f9f3ab65d850aeb2bf8d1c2994d63c8d270dfac181738348e79d6785",
       "stream": "01a2a1e9-2219-72b3-bac5-c8af066fdaa4",
       "generation": 1
     }

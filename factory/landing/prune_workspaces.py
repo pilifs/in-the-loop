@@ -71,8 +71,9 @@ import time
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from engine.python import itl_work
-from factory.base import pairing
+sys.path.append(str(Path(__file__).resolve().parents[2]))    # for `engine`: started by its old name, only `factory` is found
+from engine.python import itl_work  # noqa: E402
+from factory.base import pairing  # noqa: E402
 from factory.base.person import at_terminal as person_at_terminal
 from factory.base.places import SHARED_WORKSPACE
 from factory.base.problem import Problem

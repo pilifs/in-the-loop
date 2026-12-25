@@ -2003,6 +2003,14 @@
       "summary": "Job results · 1 failed",
       "body": "Outputs applied for 0 of the 1 job(s); 1 declared or produced none. 20261225-184424-retest-stream-and-arithmetic-choices-aft-d64c88e231f9: failed: 8 passed, 1 failed step(s) in 7m44s, peak 3.0 GiB (estimated 8m00s, 6.0 GiB); not fulfilled: 1 test(s) failed and 0 ended in an error; signals: cargo:tests×1 Collected by the shared verification keeper.",
       "log_sha256": "2cd753c13c3656f0e22f6894886068d72b60be2738a7abf88f3ce5db6a49edbd"
+    },
+    {
+      "change_id": "yvwunvzosxkqpsxvwqtypwrtqkvulkzn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Let prune_workspaces.py start by its old name",
+      "body": "The tool imports the engine package, but a start as llm-dlc/tools/prune_workspaces.py finds only factory on the path. It stopped with ModuleNotFoundError before it read anything, so nothing was ever deleted. It now adds the checkout's root to the path first.\n\nVerified: all 27 tests of test_prune_workspaces.py pass, and the command itself lists workspaces again.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "2cd753c13c3656f0e22f6894886068d72b60be2738a7abf88f3ce5db6a49edbd"
     }
   ],
   "logs": {

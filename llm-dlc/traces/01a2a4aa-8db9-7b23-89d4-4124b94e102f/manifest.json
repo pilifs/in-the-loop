@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T20:50:56.625Z",
-  "ended": "2026-12-25T18:38:56.544Z",
-  "duration_seconds": 164880,
+  "ended": "2026-12-25T19:00:28.583Z",
+  "duration_seconds": 166172,
   "stats": {
     "turns": 38,
-    "api_calls": 2179,
-    "tool_calls": 3615,
-    "tool_errors": 57,
+    "api_calls": 2251,
+    "tool_calls": 3760,
+    "tool_errors": 61,
     "compactions": 7,
     "peak_context_tokens": 550035,
     "usage": {
-      "input_tokens": 3436789,
-      "output_tokens": 662573,
-      "cache_read_input_tokens": 535177869,
+      "input_tokens": 3493986,
+      "output_tokens": 686163,
+      "cache_read_input_tokens": 548574188,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1835,
-    "Bash": 1486,
-    "apply_patch": 121,
+    "exec": 1906,
+    "Bash": 1554,
+    "apply_patch": 127,
     "followup_task": 71,
     "send_message": 68,
     "spawn_agent": 18,
@@ -52,6 +52,7 @@
     "~/code/in-the-loop-factory-views/factory/commands/now.py",
     "~/code/in-the-loop-factory-views/factory/commands/open_jobs.py",
     "~/code/in-the-loop-factory-views/factory/commands/store.py",
+    "~/code/in-the-loop-factory-views/factory/contracts/pairs_board_v2/README.md",
     "~/code/in-the-loop-factory-views/factory/contracts/pairs_board_v2/check.py",
     "~/code/in-the-loop-factory-views/factory/operational/README.md",
     "~/code/in-the-loop-factory-views/factory/operational/attempt_history.py",
@@ -73,6 +74,7 @@
     "~/code/in-the-loop-factory-views/factory/operational/pairs_capture.py",
     "~/code/in-the-loop-factory-views/factory/operational/pairs_policy.py",
     "~/code/in-the-loop-factory-views/factory/operational/pairs_read.py",
+    "~/code/in-the-loop-factory-views/factory/operational/pairs_refresh.py",
     "~/code/in-the-loop-factory-views/factory/operational/pairs_wire.py",
     "~/code/in-the-loop-factory-views/factory/operational/project.py",
     "~/code/in-the-loop-factory-views/factory/operational/query.py",
@@ -244,24 +246,24 @@
     {
       "index": 7,
       "started": "2026-12-25T17:43:43.262Z",
-      "ended": "2026-12-25T18:38:56.544Z",
+      "ended": "2026-12-25T19:00:28.583Z",
       "turns": 5,
-      "api_calls": 89,
+      "api_calls": 161,
       "usage": {
-        "input_tokens": 147659,
-        "output_tokens": 23616,
-        "cache_read_input_tokens": 8242624,
+        "input_tokens": 204856,
+        "output_tokens": 47206,
+        "cache_read_input_tokens": 21638943,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 154637
+      "peak_context_tokens": 210960
     }
   ],
   "log": {
-    "sha256": "5526f61f64074eac403b3da582fc322e4f4acf09588078ac3d60f85cfe8a7290",
-    "bytes": 22995255,
-    "lines": 17222,
+    "sha256": "b43275070b4cb6c1b03bc03dd7f5ba9fdb6d4fd38589a5bb996c9dcf5a3b23ab",
+    "bytes": 23492549,
+    "lines": 17822,
     "gzip_bytes": null,
-    "cutId": "2a218346b85fc9e42e36dd95b36ef42d93200eec054cf77f83f0ffd566863c82",
+    "cutId": "22752dbcd6294b771ca456b3a54c7f840a873a5ff3f54dcb987580f9483eee9b",
     "generation": 1,
     "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f"
   },
@@ -674,6 +676,14 @@
       "summary": "Job results · 1 passed",
       "body": "Outputs applied for 0 of the 1 job(s); 1 declared or produced none. 20261225-183159-test-the-first-six-java-verdict-cases-816c8793c316: passed: 3 passed step(s) in 4m57s, peak 3.1 GiB (estimated 4m00s, 6.0 GiB); signals: cargo:tests×1 Collected by the shared verification keeper.",
       "log_sha256": "5526f61f64074eac403b3da582fc322e4f4acf09588078ac3d60f85cfe8a7290"
+    },
+    {
+      "change_id": "yvwunvzosxkqpsxvwqtypwrtqkvulkzn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Let prune_workspaces.py start by its old name",
+      "body": "The tool imports the engine package, but a start as llm-dlc/tools/prune_workspaces.py finds only factory on the path. It stopped with ModuleNotFoundError before it read anything, so nothing was ever deleted. It now adds the checkout's root to the path first.\n\nVerified: all 27 tests of test_prune_workspaces.py pass, and the command itself lists workspaces again.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "b43275070b4cb6c1b03bc03dd7f5ba9fdb6d4fd38589a5bb996c9dcf5a3b23ab"
     }
   ],
   "logs": {
@@ -1061,6 +1071,15 @@
       "lines": 17222,
       "gzip_bytes": null,
       "cutId": "2a218346b85fc9e42e36dd95b36ef42d93200eec054cf77f83f0ffd566863c82",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
+    "b43275070b4cb6c1b03bc03dd7f5ba9fdb6d4fd38589a5bb996c9dcf5a3b23ab": {
+      "url": null,
+      "bytes": 23492549,
+      "lines": 17822,
+      "gzip_bytes": null,
+      "cutId": "22752dbcd6294b771ca456b3a54c7f840a873a5ff3f54dcb987580f9483eee9b",
       "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
       "generation": 1
     }
