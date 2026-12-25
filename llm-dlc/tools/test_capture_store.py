@@ -893,6 +893,44 @@ class Cuts(unittest.TestCase):
         )
         self.assertIsNone(writer_projections.metric_sessions(["llm-dlc/standing-sessions.json"]))
 
+    def test_full_render_rechecks_before_writing_or_caching(self):
+        parent, child = "a" * 64, "b" * 64
+        log = {"sha256": parent, "gzip_bytes": 1}
+        m = {**sync.summarize([], "/fixture"), "schema": sync.SCHEMA, "workspace": "/fixture", "status": "open",
+             "log": log, "logs": {parent: log, child: {}}, "subagents": [
+                 {"agent": "helper", "log": {"sha256": child}, "stats": {"turns": 0, "tool_calls": 0}}]}
+        for render in (trace_publisher.refresh_metrics, trace_publisher.render_elsewhere):
+            for close in (parent, child, None):
+                closed, pages = set(), {}
+                reader = mock.Mock()
+                reader.withheld.side_effect = lambda sid, sha, logs: "closed" if sha in closed else None
+                reader.read.return_value = (b"", 1)
+                template = mock.Mock()
+
+                def preparing(text):
+                    if close:
+                        closed.add(close)
+                    return text
+
+                template.read_text.side_effect = lambda: preparing("$subagents")
+                services = sync.services()
+                traces = replace(services.traces, all_manifests=lambda: {"one": m}, trace_reader=lambda bound: reader,
+                                 session_dir=lambda sid: self.source.parent / sid, SESSION_NOTES=self.source.parent,
+                                 SUMMARY_TEMPLATE=template, load_log=lambda *_: None, log_entries=lambda _: [],
+                                 session_metrics=lambda sid, page, *_: preparing(page["logs"][child].get("withdrawn", "open")))
+                services = replace(services, traces=traces, repo=replace(services.repo, repo_web_url=lambda: None),
+                                   state=replace(services.state, write_if_changed=lambda p, text: pages.setdefault(p, text)))
+                cache = mock.Mock(entries={})
+                with self.subTest(page=render.__name__, close=close):
+                    changed = render(services, set(), self.policy, cache, complete=True)
+                    if close == parent:
+                        self.assertEqual((changed, pages, cache.entries), (0, {}, {}))
+                    else:
+                        self.assertEqual((changed, len(pages), len(cache.entries)), (1, 1, 1))
+                        text, = pages.values()
+                        self.assertEqual("closed" in text or "log withdrawn" in text, close == child)
+                    self.assertEqual(m["logs"][child], {})
+
     def test_a_page_goes_without_a_log_that_nobody_may_read_any_more_but_stops_for_a_missing_one(self):
         from test_metrics import at, prompt, reply, usage
         logs, data = {}, {}

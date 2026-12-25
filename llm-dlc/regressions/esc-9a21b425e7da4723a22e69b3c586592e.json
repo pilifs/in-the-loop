@@ -1,0 +1,31 @@
+{
+  "id": "esc-9a21b425e7da4723a22e69b3c586592e",
+  "date": "2026-12-25",
+  "classification": "escape",
+  "stage": "review",
+  "component": "session page rendering",
+  "paths": [
+    "llm-dlc/tools/trace_publisher.py",
+    "llm-dlc/tools/test_capture_store.py"
+  ],
+  "head": "60532d27d2395e2e6c9b11d84cfdf24a6c26b00b",
+  "originalRun": "unknown",
+  "detectingRun": "synthetic full render",
+  "symptom": "The two full renderers wrote and cached a page from an input withdrawn during the read.",
+  "expected": "Leave pages and cache alone if the current input is withdrawn before writing.",
+  "evidence": "llm-dlc/loops/age-5-results.md#withdrawal-during-rendering",
+  "invariant": "Both full and incremental renders respect withdrawal during preparation.",
+  "cause": "visibility checked only before reading",
+  "miss": "missing scenario",
+  "whyMissed": "Full render checks used inputs already withdrawn at the start.",
+  "lesson": "Change the visibility of a synthetic input while each renderer is preparing its output.",
+  "guards": [
+    {
+      "selector": "llm-dlc/tools/test_capture_store.py::Cuts.test_full_render_rechecks_before_writing_or_caching",
+      "strategy": "unit",
+      "claim": "A closed parent cannot produce a new page or cache entry.",
+      "control": "An unchanged input writes and caches both pages."
+    }
+  ],
+  "next": "Keep the same final check when adding another renderer."
+}

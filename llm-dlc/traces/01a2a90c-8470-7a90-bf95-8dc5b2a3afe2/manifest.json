@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T17:17:04.365Z",
-  "ended": "2026-12-25T22:04:47.511Z",
-  "duration_seconds": 103663,
+  "ended": "2026-12-25T22:07:27.511Z",
+  "duration_seconds": 103823,
   "stats": {
     "turns": 20,
-    "api_calls": 1125,
-    "tool_calls": 2444,
+    "api_calls": 1142,
+    "tool_calls": 2477,
     "tool_errors": 20,
     "compactions": 2,
     "peak_context_tokens": 548762,
     "usage": {
-      "input_tokens": 1239483,
-      "output_tokens": 367740,
-      "cache_read_input_tokens": 314049262,
+      "input_tokens": 1264156,
+      "output_tokens": 373387,
+      "cache_read_input_tokens": 318946700,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 1334,
-    "exec": 1007,
+    "Bash": 1350,
+    "exec": 1024,
     "sleep": 62,
     "wait": 29,
     "send_message_to_user_async": 9,
@@ -69,24 +69,24 @@
     {
       "index": 2,
       "started": "2026-12-25T19:12:28.885Z",
-      "ended": "2026-12-25T22:04:47.511Z",
+      "ended": "2026-12-25T22:07:27.511Z",
       "turns": 2,
-      "api_calls": 164,
+      "api_calls": 181,
       "usage": {
-        "input_tokens": 269641,
-        "output_tokens": 56578,
-        "cache_read_input_tokens": 28101743,
+        "input_tokens": 294314,
+        "output_tokens": 62225,
+        "cache_read_input_tokens": 32999181,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 277643
+      "peak_context_tokens": 302118
     }
   ],
   "log": {
-    "sha256": "4a185d148b06abb4def0627f8c6fb1364bba92dd26fe8c4704a1fcc960b4cc2b",
-    "bytes": 11032155,
-    "lines": 9178,
+    "sha256": "064f1d0e06d7065c33eec6ddd9a47db66e474dbed50ca60397ff19ff5bc54bc4",
+    "bytes": 11260671,
+    "lines": 9318,
     "gzip_bytes": null,
-    "cutId": "e62136618f4f0fa56918cc16bc9108993b8236fcd42a8ed02714c68bea50c26e",
+    "cutId": "17b2d5527deb2aec8e076bd8db603bb08a1dc91a4d6245b4564a9eeaa5974197",
     "generation": 1,
     "stream": "01a2a90c-8470-7a90-bf95-8dc5b2a3afe2"
   },
@@ -307,6 +307,14 @@
       "summary": "Retry a changing command ledger in fresh scratch folders",
       "body": "Allow three attempts with a short pause only on movement. Copy out of process each time to preserve SQLite locks and discard the entire private folder before retrying. A concurrent change that previously forced a refusal now yields the newer cursor. Continuous movement and stable copy failures still refuse. All 1,564 quick tests and 199 replays passed.",
       "log_sha256": "4a185d148b06abb4def0627f8c6fb1364bba92dd26fe8c4704a1fcc960b4cc2b"
+    },
+    {
+      "change_id": "smmutqlnxktsunmttukxmpytklpnnynt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Recheck withdrawn inputs before writing full session pages",
+      "body": "Reuse the incremental renderer’s final eligibility check for metrics and summaries. A withdrawn parent leaves both the page and cache untouched. Recompute once for a newly excluded child or commit and cache the resulting view. Both renderers wrote stale pages before the fix in a temporary fixture. The new guard, 1,565 quick tests and 199 replays passed.",
+      "log_sha256": "064f1d0e06d7065c33eec6ddd9a47db66e474dbed50ca60397ff19ff5bc54bc4"
     }
   ],
   "logs": {
@@ -541,6 +549,15 @@
       "lines": 9178,
       "gzip_bytes": null,
       "cutId": "e62136618f4f0fa56918cc16bc9108993b8236fcd42a8ed02714c68bea50c26e",
+      "stream": "01a2a90c-8470-7a90-bf95-8dc5b2a3afe2",
+      "generation": 1
+    },
+    "064f1d0e06d7065c33eec6ddd9a47db66e474dbed50ca60397ff19ff5bc54bc4": {
+      "url": null,
+      "bytes": 11260671,
+      "lines": 9318,
+      "gzip_bytes": null,
+      "cutId": "17b2d5527deb2aec8e076bd8db603bb08a1dc91a4d6245b4564a9eeaa5974197",
       "stream": "01a2a90c-8470-7a90-bf95-8dc5b2a3afe2",
       "generation": 1
     }
