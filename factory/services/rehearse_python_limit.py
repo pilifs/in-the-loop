@@ -1,9 +1,10 @@
 """Try the memory limit for agents' Python scripts with stand-ins (VF-152). Run with
-python3 -B -m factory.services.rehearse_python_limit [--overrun]
+python3 -B -m factory.services.rehearse_python_limit [--overrun | --measure]
 
 It has a home folder and a tmux server of its own. Three small programs called claude, codex and agy show their conversation
 the way the real clients do. The scopes are real ones of this user's systemd. No agent, client setting or file of the real
 home folder is touched. --overrun also lets one script ask for 48 MiB under a limit of 32 MiB. The kernel then stops it.
+--measure tries python_limit_measure.py instead, on scripts whose memory and number are known.
 """
 from __future__ import annotations
 
@@ -22,7 +23,7 @@ import threading
 import time
 from unittest import mock
 
-from . import python_limit, python_limit_start as start
+from . import python_limit, python_limit_measure, python_limit_start as start
 
 CLIENT = r'''#!/usr/bin/python3 -ISB
 """A stand-in for a client: it shows which conversations it has open and runs the commands it is told to, through a shell."""
@@ -348,6 +349,68 @@ def play(stage: Stage, switch: python_limit.Switch, home: Path, overrun: bool, s
     say("taking one back leaves the others. Taking back the last removes every file but the record of starts")
 
 
+def measure(stage: Stage, say) -> None:
+    """Scripts whose number and memory are known, and what the measurement says of them."""
+    switch, home, mib = stage.switch, stage.home, 1 << 20
+    ink, jet = Client(stage, "claude", ["c-ink"], window="INK"), Client(stage, "claude", ["c-jet"], window="JET")
+    shared = Client(stage, "codex", ["t-axe", "t-inr"], "app-server", window="codex")
+    for name, client, word in (("INK", "claude", "c-ink"), ("JET", "claude", "c-jet"), ("AXE", "codex", "t-axe")):
+        switch.on(name, start.digest(client, word))
+    subprocess.run(["/usr/bin/python3", "-m", "venv", "--without-pip", str(home / "venv")], check=True, env=stage.env)
+    with open(home / "file", "wb") as file:
+        file.write(os.urandom(mib) * 150)
+        file.flush()
+        os.fsync(file.fileno())
+        os.posix_fadvise(file.fileno(), 0, 0, os.POSIX_FADV_DONTNEED)  # so that who reads it is charged for it
+    hold = "import time; time.sleep(.5)"
+    big = f"x = bytearray(90 * {mib}); {hold}"
+    limited = {"small": hold, "90 MiB": big, "two children of 50 MiB": f"import subprocess, sys; [p.wait() for p in [subprocess.Popen([sys.executable, '-c', 'x = bytearray(50 * {mib}); {hold}']) for _ in range(2)]]",
+               "reads 150 MiB": f"f = open({str(home / 'file')!r}, 'rb')\nwhile f.read({mib}): pass\n{hold}"}
+    skipping = {"-I": ("python3", "-I"), "-S after an option": ("python3", "-W", "ignore", "-S"), "venv": (str(home / "venv/bin/python3"),),
+                "no user site": ("env", "PYTHONNOUSERSITE=1", "python3"), "no mark": ("env", "-u", "CLAUDE_CODE_SESSION_ID", "python3")}
+    watch, over = python_limit_measure.Watch(switch, start.digest("claude", "c-ink"), "claude", ink.pid), threading.Event()
+    looking = threading.Thread(target=watch.run, args=(50, over.is_set))
+    looking.start()
+    with ThreadPoolExecutor(8) as pool:
+        ran = [pool.submit(ink.run, "c-ink", "python3", "-c", code) for code in limited.values()]
+        ran += [pool.submit(ink.run, "c-ink", *call, "-c", hold) for call in skipping.values()]
+        ran.append(pool.submit(ink.ask, shell='"$@"; exit $?', argv=["python3", "-c", hold], stdin="", env={"CLAUDE_CODE_SESSION_ID": "c-ink"}))  # a tool server
+        ran.append(pool.submit(ink.run, "c-jet", "python3", "-c", hold))  # another conversation, in this window and in its own
+        ran.append(pool.submit(jet.run, "c-jet", "python3", "-c", hold))
+        # It asks in vain, and what it starts isn't counted again.
+        ran.append(pool.submit(ink.run, "c-ink", "python3", "-c", f"import subprocess, sys; subprocess.run([sys.executable, '-c', {hold!r}])", env={"DBUS_SESSION_BUS_ADDRESS": "unix:path=/nowhere"}))
+        assert all(one.result()["code"] == 0 for one in ran), [one.result() for one in ran]
+    switch.line.rename(home / "aside")
+    ink.run("c-ink", "python3", "-c", hold)  # a hook that fails without a word
+    (home / "aside").rename(switch.line)
+    text = switch.module.read_text()
+    switch.copy(text.replace("LIMIT = 16 << 30", "LIMIT = 32 << 20"))
+    assert ink.run("c-ink", "python3", "-c", f"x = bytearray(48 * {mib})")["code"] == 137
+    switch.copy(text)
+    over.set()
+    looking.join()
+    got = watch.result()
+    print("\n".join("      | " + line for line in python_limit_measure.report(got)))
+    assert (got["with"], got["ended"], got["stopped"], got["silent"], got["unseen"], got["alone"], got["running"]) == (5, 5, 1, 1, 0, 1, 0), got
+    assert got["without"] == {start.WHY[start.NO_SCOPE]: 1}, got
+    assert got["skipped"] == {"python3 -I, -s or -S": 2, "a virtual environment": 1, "another home folder, or Python's user folder switched off": 1, "without the agent's mark": 1}, got
+    say("each start is counted once and in the right place, and no other agent's")
+    peaks, own = sorted(peak // mib for peak in got["peaks"] if peak), sorted((mine or 0) // mib for mine in got["own"])
+    assert len(peaks) == 3 and 90 <= peaks[0] < 125 and 90 <= peaks[1] < 125 and 150 <= peaks[2] < 175 and sum(90 <= one < 125 for one in own) == 2 and own[2] < 30, (peaks, own)
+    say(f"memory: peaks of {peaks} MiB for scripts with 90 and 2 x 50 MiB and one that reads 150 MiB. That one's own memory is small: {own} MiB")
+
+    module = ("python3", "-m", "factory.services.python_limit_measure", "1")
+    here = {"PYTHONPATH": str(Path(__file__).resolve().parents[2])}
+    ran = ink.run("c-ink", "timeout", "2", *module, env=here)
+    assert "0 Python programs that this agent started itself" in ran["out"], ran
+    ran = shared.run("t-axe", *module, env=here)
+    assert ran["code"] == 1 and "has other conversations too" in ran["err"], ran
+    switch.off("INK")
+    ran = ink.run("c-ink", *module, env=here)
+    assert ran["code"] == 1 and "isn't switched on for this conversation" in ran["err"], ran
+    say("as a command it measures the agent that started it, says what it has when it is stopped, and refuses on a shared service or without the limit")
+
+
 def main(words):
     real = Path.home() / ".local/lib/python{}.{}".format(*sys.version_info)
     there = real.exists()
@@ -357,7 +420,8 @@ def main(words):
         home = Path(folder).resolve()
         stage = Stage(home)
         try:
-            rehearse(stage, "--overrun" in words, lambda text: print("PASS", text, flush=True))
+            say = lambda text: print("PASS", text, flush=True)  # noqa: E731
+            measure(stage, say) if "--measure" in words else rehearse(stage, "--overrun" in words, say)
         finally:
             stage.close()
     assert real.exists() == there

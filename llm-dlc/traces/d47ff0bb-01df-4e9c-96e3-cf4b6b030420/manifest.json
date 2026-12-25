@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:55:45.394Z",
-  "ended": "2026-12-25T21:57:51.890Z",
-  "duration_seconds": 223326,
+  "ended": "2026-12-25T22:04:16.682Z",
+  "duration_seconds": 223711,
   "stats": {
     "turns": 70,
-    "api_calls": 1410,
-    "tool_calls": 1966,
+    "api_calls": 1419,
+    "tool_calls": 1977,
     "tool_errors": 23,
     "compactions": 15,
     "peak_context_tokens": 566512,
     "usage": {
-      "input_tokens": 2972,
-      "output_tokens": 2554051,
-      "cache_read_input_tokens": 471512615,
-      "cache_creation_input_tokens": 8222441
+      "input_tokens": 2990,
+      "output_tokens": 2590945,
+      "cache_read_input_tokens": 473757842,
+      "cache_creation_input_tokens": 8275746
     }
   },
   "tools": {
-    "Bash": 1891,
+    "Bash": 1902,
     "SendMessage": 17,
     "Agent": 14,
     "Write": 13,
@@ -268,24 +268,24 @@
     {
       "index": 15,
       "started": "2026-12-25T19:56:30.502Z",
-      "ended": "2026-12-25T21:57:51.890Z",
+      "ended": "2026-12-25T22:04:16.682Z",
       "turns": 2,
-      "api_calls": 24,
+      "api_calls": 33,
       "usage": {
-        "input_tokens": 52,
-        "output_tokens": 33007,
-        "cache_read_input_tokens": 3694863,
-        "cache_creation_input_tokens": 324003
+        "input_tokens": 70,
+        "output_tokens": 69901,
+        "cache_read_input_tokens": 5940090,
+        "cache_creation_input_tokens": 377308
       },
-      "peak_context_tokens": 222866
+      "peak_context_tokens": 276171
     }
   ],
   "log": {
-    "sha256": "b3af5d248b5111848a20a0d478f48a9bc547391dbf2dc4d47df759d2b9ac5714",
-    "bytes": 18796286,
-    "lines": 15536,
+    "sha256": "d26bb8c3b81f83298788277003633d11ccd41e92f1af9f3a7bafe0f92ffa68b6",
+    "bytes": 18927406,
+    "lines": 15626,
     "gzip_bytes": null,
-    "cutId": "878db4ce5d9f19f987865c836351fbf714439a623ac998d18556f002a945d928",
+    "cutId": "f4c7c01156b7a8e7b0623cbe29c6f7407ae8eb89e59d9b9941fc9d36542f1939",
     "generation": 1,
     "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420"
   },
@@ -1777,6 +1777,14 @@
       "summary": "Close VF-134 and VF-113, and correct VF-158 and three hashes",
       "body": "Both findings were done but still read as open. VF-134 listed the seven publishing commands, so somebody could have published a second time. The seven reviews are on the line since 04:03 UTC on 25 December, and the entry now links each one. For VF-113 no result is left to judge: 140 of 140.\n\nVF-158 described again.py before round ink-7. The script now reads the older layout and the batch is written, but the 30 answers have not been checked again, so the finding stays open.\n\nThree hashes pointed to commits that the line replaced. The code in the old and the new commit is the same for what the texts say about them.\n\nChecked with the links, the finding numbers and the quick tests. No code changed.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "b3af5d248b5111848a20a0d478f48a9bc547391dbf2dc4d47df759d2b9ac5714"
+    },
+    {
+      "change_id": "pmoynpuwzorsrnyplkypsmtqqsmkvtwz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Measure what an agent's own scripts use and which miss the limit",
+      "body": "The memory limit of VF-152 keeps a record of the scripts that ask for it. It can't say how much memory they used, nor which scripts never asked. The new command answers both for the agent that runs it.\n\nIt combines the limit's record, a look into the agent's own window every 20 ms, systemd's note of each scope's peak, and the script's own memory every 0.2 s. The peak alone would mislead, because it counts files that a script reads.\n\nIt reads no other agent's programs and refuses on a service that several conversations share. 11 unit tests and a rehearsal with 15 made-up scripts of known size pass. No real script has been measured: the limit is off. Slower tests have not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "d26bb8c3b81f83298788277003633d11ccd41e92f1af9f3a7bafe0f92ffa68b6"
     }
   ],
   "logs": {
@@ -3001,6 +3009,15 @@
       "lines": 15536,
       "gzip_bytes": null,
       "cutId": "878db4ce5d9f19f987865c836351fbf714439a623ac998d18556f002a945d928",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "d26bb8c3b81f83298788277003633d11ccd41e92f1af9f3a7bafe0f92ffa68b6": {
+      "url": null,
+      "bytes": 18927406,
+      "lines": 15626,
+      "gzip_bytes": null,
+      "cutId": "f4c7c01156b7a8e7b0623cbe29c6f7407ae8eb89e59d9b9941fc9d36542f1939",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     }

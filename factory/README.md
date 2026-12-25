@@ -149,6 +149,7 @@ Missing `jsonschema` leaves this check unverified. Ordinary [replay](../lib/READ
 ([what it does](../llm-dlc/operating-notes.md#the-kill-order-when-memory-runs-out)). Only a person switches it on or off.
 The part that runs at the start of a script is [python_limit_start.py](services/python_limit_start.py), installed as a copy.
 Try a change to it with `python3 -B -m factory.services.rehearse_python_limit`, which uses stand-ins and a home folder of its own.
+An agent with the limit can measure its own scripts, and nobody else's: `python3 -m factory.services.python_limit_measure MINUTES`.
 
 `python3 factory job wait ID ...` waits for admitted receipts for the exact jobs named.
 `python3 factory job wait --batch NAME` waits for the batch to settle. Exit 0 can include blocked, invalid or

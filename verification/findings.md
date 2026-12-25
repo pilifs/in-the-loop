@@ -87,8 +87,9 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
   - **Which clients**: shown with stand-ins for Claude, Codex on the shared service and on its own, and Antigravity. On a real agent nothing is proven yet. An Antigravity script in a sandbox can't get the limit. It runs without one, says so and is counted.
   - **Tried** with [stand-ins](../factory/services/rehearse_python_limit.py): 48 MiB under a limit of 32 MiB stopped that script only. The agent, its windows, a second script and the next command went on.
   - **Cost**: in the rehearsal the start of a script that gets the limit took 60 to 100 ms longer (median), and up to 150 ms longer at the 95th percentile on a busy machine. What such a script starts itself took about 1 ms longer.
+- **Measurement prepared 2026-12-25 in round ink-9** ([script](../factory/services/python_limit_measure.py), [results page](../llm-dlc/loops/ink-9-python-limit-measurement-results.md)): how much memory an agent's scripts use, and how many start without the limit. An agent can only measure itself. Tried on 15 made-up scripts, it counted each in the right place. No real script has been measured, because the limit is still off.
 - **What it doesn't cover**: `python3 -I`, `-s` and `-S`, virtual environments, other Python versions and programs that aren't Python. Several scripts at once can still fill the machine. On the shared Codex service, a script that names another conversation in place of its own shell gets the limit if that other one is on the list.
-- **Needs**: the user switches it on for one agent and looks at the report (`python3 factory memory-limit`). Then a measurement of what the scripts use and of starts that miss the limit.
+- **Needs**: the user switches it on for one agent and looks at the report (`python3 factory memory-limit`). Then that agent runs the measurement on its own scripts.
 - **Closes when**: such a script is stopped by its own limit, and the other sessions don't notice.
 
 ### VF-151: a setup agent on Codex or Antigravity leaves no mark of the jobs it waits for
