@@ -4,7 +4,10 @@ Run: python3 llm-dlc/tools/test_session_costs.py
 Every event and transcript here is made up, and nothing outside a temporary folder is read or written."""
 from __future__ import annotations
 
+import contextlib
+import errno
 import io
+import itertools
 import json
 import os
 import tempfile
@@ -13,7 +16,7 @@ from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 from unittest import mock
 
-from factory.briefs import session_costs as costs
+from factory.briefs import session_costs as costs, single_run
 
 CLAUDE = "11111111-2222-4333-8444-555555555555"
 CODEX = "66666666-7777-4888-8999-aaaaaaaaaaaa"
@@ -29,6 +32,10 @@ def codex(own, n=1):
     """The Codex binding's: the turn's own cost, priced from the thread's log."""
     return {"type": "result", "subtype": "success", "session_id": CODEX, "client": "codex", "attempt": f"attempts/{n:03d}.jsonl",
             "num_turns": 9, "duration_ms": 1000 * n, "total_cost_usd": own}
+
+
+def says(*texts):
+    return {"type": "assistant", "message": {"content": [{"type": "text", "text": text} for text in texts]}}
 
 
 class WhatATurnCost(unittest.TestCase):
@@ -131,6 +138,30 @@ class WhatATurnCost(unittest.TestCase):
         self.assertEqual((second["turnUsd"], second["sessionUsd"]), (0.0, 4.0))
         self.assertEqual(costs.spent(run)["usd"], 4.0)
 
+    def test_a_line_that_was_cut_off_costs_no_other_turn_its_row(self):
+        """What a crash leaves of a row stays as it is, and the next turn's row is on record at once, in both files."""
+        left = {"a cut-off row": lambda data: data + b'{"schema": "turn-cost/v1", "turnUsd": 1',
+                "a whole row without its line break": lambda data: data.removesuffix(b"\n"), "a clean end": bytes}
+        for n, (what, where) in enumerate(itertools.product(left, ("ledger", "journal", "both"))):
+            session, run = f"{n:08d}-2222-4333-8444-555555555555", self.run_dir(f"run-{n}")
+            files = {"ledger": costs.ledger_path(self.root, session), "journal": costs.journal_path(run)}
+            turn = lambda i, total: costs.account(self.root, result(total, session, i), run_dir=run, fresh=i == 1)["turnUsd"]
+            rows = lambda: [[row["turnUsd"] for row in costs.rows_of(path)] for path in files.values()]
+            for path in files.values():
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.touch()  # an empty file has no row, and no line to end
+            with self.subTest(what, where=where):
+                self.assertEqual(turn(1, 1.0), 1.0)
+                for file, path in files.items():
+                    if where in (file, "both"):
+                        path.write_bytes(left[what](path.read_bytes()))
+                before = [path.read_bytes() for path in files.values()]
+                self.assertEqual((turn(2, 3.0), rows(), costs.spent(run)["usd"]), (2.0, [[1.0, 2.0]] * 2, 3.0))
+                self.assertTrue(all(path.read_bytes().startswith(old) for path, old in zip(files.values(), before)))
+                self.assertEqual((turn(1, 1.0), turn(2, 3.0), rows()), (1.0, 2.0, [[1.0, 2.0]] * 2), "each is on record already")
+                self.assertEqual((turn(3, 6.0), costs.spent(run)["usd"]), (3.0, 6.0), "counted from the turn before it")
+                self.assertFalse(any(b"\n\n" in path.read_bytes() for path in files.values()), "a clean end needs no line break")
+
     def test_unknown_stays_unknown_and_is_counted_as_a_turn(self):
         run = self.run_dir("quiet")
         costs.account(self.root, codex(2.0, 1), run_dir=run)
@@ -151,6 +182,48 @@ class WhatATurnCost(unittest.TestCase):
 
     def test_cents_are_whole_and_never_a_float_away_from_the_dollars(self):
         self.assertEqual([costs.cents(v) for v in (0.07, 5.0, 75.81, 0.001, 0.0)], [7, 500, 7581, 1, 0])
+
+
+class TheEndOfATurn(unittest.TestCase):
+    """What a finished turn's stream says of its end, however its texts and its last line look."""
+
+    def end(self, *events, line_end="\n", tail=b""):
+        path = Path(self.enterContext(tempfile.TemporaryDirectory())) / "turn"
+        path.write_bytes(line_end.join([*(json.dumps(e, ensure_ascii=False) for e in events), ""]).encode() + tail)
+        results, closing = costs.turn_end(path)
+        self.assertEqual((single_run.last_result(path), single_run.closing_message(path), costs.results_of(path)),
+                         (results[-1] if results else None, closing, results), "each reader on its own says the same")
+        return results, closing
+
+    def test_every_whole_event_counts(self):
+        cut = '{"type": "result", "result": "caf\u00e9'.encode()[:-1]  # in the middle of a character
+        for mark, line_end, tail in itertools.product(("", "\u2028", "\u2029", "\u0085"), ("\n", "\r\n"), (b"", cut)):
+            with self.subTest(mark=mark, line_end=line_end, tail=tail):
+                done = result(1.0, result=f"All{mark}done.")
+                self.assertEqual(self.end(says(f"All{mark}done."), done, line_end=line_end, tail=tail), ([done], f"All{mark}done."))
+        last = result(2.0, n=2)
+        self.assertEqual(self.end(done, tail=json.dumps(last).replace(", ", ",\r").encode())[0], [done, last], "in order, and only \\n ends one")
+
+    def test_only_what_the_agent_says_is_its_closing_message(self):
+        call = {"type": "assistant", "message": {"content": [{"type": "tool_use", "name": "Bash", "input": {}}]}}
+        odd = [{"type": "assistant", "message": message} for message in (None, "text", {"content": "text"}, {"content": [None, {"type": "text"}]})]
+        error = says("API error: at capacity")
+        clients = [says("(the client reports: at capacity)"), {**error, "isApiErrorMessage": True}, {**error, "error": "server_error"},
+                   {**error, "message": {**error["message"], "model": "<synthetic>"}}]
+        for its in clients:
+            self.assertEqual(self.end(says("First."), says("Done.", " ", "Really."), call, its, *odd, result(1.0))[1], "Done.\nReally.")
+        self.assertEqual(self.end(*clients, error)[1], "API error: at capacity", "an agent may write of errors")
+        self.assertEqual(self.end(call, *clients, {"type": "user", "message": says("No.")["message"]}), ([], None))
+
+    def test_a_file_that_cannot_be_read_to_its_end_says_nothing(self):
+        def halfway(*_, **__):
+            def lines():
+                yield json.dumps(result(1.0))
+                raise OSError(errno.EIO, "Input/output error")
+            return contextlib.nullcontext(lines())
+        with mock.patch.object(costs, "open", halfway, create=True):
+            self.assertEqual(costs.turn_end("turn"), ([], None))
+        self.assertEqual((costs.turn_end(None), costs.turn_end("/no/such/file")), (([], None), ([], None)))
 
 
 class TheLinesOfALoopLog(unittest.TestCase):

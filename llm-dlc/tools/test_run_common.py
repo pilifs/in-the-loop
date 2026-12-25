@@ -4,6 +4,7 @@ run made, the queue as a count, and the refusal to start a run from inside one.
 Run: python3 llm-dlc/tools/test_run_common.py"""
 from __future__ import annotations
 
+import errno
 import json
 import os
 import shutil
@@ -35,6 +36,24 @@ class ARunsState(unittest.TestCase):
         self.assertFalse((self.run.dir / "watch.tmp").exists())
         (self.run.dir / "watch.json").write_text("not JSON")
         self.assertEqual(self.run.read(), {})  # a file that cannot be read is no state, never an error
+
+    def test_a_write_keeps_every_byte_of_a_state_that_it_cannot_read(self):
+        self.run.update()
+        self.assertEqual(self.run.update(cycles=3), {"cycles": 3}, "an empty state is a whole one")
+        for data in (b'{"session": "s", "loop":', b'[{"session": "s"}]', b'{"session": "s\xff"}', b""):
+            with self.subTest(data):
+                self.run.path.write_bytes(data)
+                with self.assertRaisesRegex(run_common.Problem, r": llm-dlc/loop-summaries/single-made-up/watch.json \(it holds no whole JSON object\)"):
+                    self.run.update(interval=45)
+                self.assertEqual(self.run.path.read_bytes(), data)
+        self.run.path.write_text('{"session": "s", "of a later version": 1}')
+        with mock.patch.object(Path, "read_text", side_effect=OSError(errno.EIO, "Input/output error")):
+            self.assertRaisesRegex(run_common.Problem, r"\(Input/output error\)", self.run.update, interval=45)
+        with self.assertRaises(ZeroDivisionError), self.run.edit() as state:
+            state.update(session="another")
+            raise ZeroDivisionError
+        self.assertEqual(self.run.update(interval=45), {"session": "s", "of a later version": 1, "interval": 45})
+        self.assertEqual({p.name for p in self.run.dir.iterdir()}, {"watch.json", "watch.lock"})
 
     def test_an_end_and_stop_written_together_both_survive(self):
         from concurrent.futures import ThreadPoolExecutor
@@ -70,6 +89,8 @@ class ARunsState(unittest.TestCase):
         log = self.root / "turn.jsonl"
         log.write_text('{"type":"tool_use"}\n{"type": "tool_use"} {"type":"text"}\n')
         self.assertEqual(run_common.turn(str(log))["toolCalls"], 2)
+        log.write_bytes(b'{"type":"tool_use"}\n{"type":"text", "text": "caf\xc3')  # so far, in the middle of a character
+        self.assertEqual(run_common.turn(str(log))["toolCalls"], 1)
 
     def test_the_queue_is_counted_by_job_and_an_answer_that_is_not_the_view_is_an_unknown_queue_not_an_empty_one(self):
         (self.root / "jobs").mkdir()

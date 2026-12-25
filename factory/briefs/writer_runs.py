@@ -10,6 +10,7 @@ import io
 import json
 from pathlib import Path
 import re
+import sys
 
 import artifacts
 from factory.landing.commit_writer import LINE, WriterError, full_sha, identifier, key
@@ -919,7 +920,10 @@ def ended(authority, run, identity, code):
             return cmd["answer"]
         if cmd["state"] != "started" or ledger.selected(cmd["aggregate"])["command"] != identity:
             raise WriterError("unmatched controller completion")
-        data = run.read()
+        try:
+            data, known = run.read(strict=True), True
+        except run_common.Problem:  # nobody can say whether it was stopped, so the leg doesn't count as clean
+            data, known = {}, False
         if cmd["payload"].get("phase") == "final":
             # A completed leg is immutable and cannot be restarted. Leave an unobserved
             # head recoverable by stop(), which can attest only the clean input head.
@@ -934,7 +938,7 @@ def ended(authority, run, identity, code):
             else "sign-in"
             if data.get("signIn")
             else "clean"
-            if code == 0
+            if code == 0 and known
             else "failed"
         )
         receipt = ledger.fact(
@@ -959,7 +963,10 @@ def ended(authority, run, identity, code):
         writer_polls.from_end(authority, receipt, ledger=ledger)
         # reserve takes this same ledger transaction before acquiring capacity.
         release_host_budget(run.root, run.name)
-    run.update(endedLegReceipt=receipt["id"])
+    try:
+        run.update(endedLegReceipt=receipt["id"])
+    except run_common.Problem as exc:  # the leg has ended all the same, and `stop` adds the receipt later
+        print(f"writer_runs.py: {exc}", file=sys.stderr)
     return receipt
 
 

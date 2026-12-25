@@ -1615,8 +1615,11 @@ def land_phase(root: Path, data: dict, entry: dict, name: str, finished: bool) -
     review_run = (entry.get("runs") or {}).get("review") if name == "domain-land" else None
     final = entry["runs"].get("final") if review_run else None
     active = final or review_run or run
+    known = {}  # one look at each run decides: a state that can't be read would pass for a run with nothing to land
     for controller in filter(None, (final, review_run, run)):
-        state = run_state(root, controller)
+        looked = single_run.Run(root, controller)
+        known[controller] = looked.read(strict=True)
+        state = "running" if looked.running(known[controller]) else run_state(root, controller)
         if state == "running":
             return {"underWay": controller, "next": f"single_run.py wait {controller}"}
         if state == "none" and review_run:
@@ -1631,13 +1634,13 @@ def land_phase(root: Path, data: dict, entry: dict, name: str, finished: bool) -
     if not finished:
         advice = f"if {active} has finished, brief_queue.py next --finished {active}. If waiting on jobs, check single_run.py jobs {active}."
         return {"stopped": final, "next": advice} if final else ended_run(root, active, advice)  # a final pass has one leg
-    landed = single_run.Run(root, run).read().get("landed")
+    landed = known[run].get("landed")
     landed_commit = None
     if review_run and not landed:
         if final and (pending := _finish_final(root, entry, final)):
             return pending
         note = entry.get("finalNote") or {}
-        folder = run_common.workspaces(root).get(single_run.Run(root, run).read().get("workspace"))
+        folder = run_common.workspaces(root).get(known[run].get("workspace"))
         if (note.get("status") not in ("skipped", "warning", "ok") or not folder
                 or note.get("head") != _review_parents(folder)):
             raise Problem("reviewed head changed or the final pass is still pending")
@@ -1647,7 +1650,7 @@ def land_phase(root: Path, data: dict, entry: dict, name: str, finished: bool) -
             WORK.refresh_entry(entry)
             if entry.get("finalNote") != note or entry["runs"].get("domain") != run:
                 raise Problem("review selection changed during handover")
-    if not landed and single_run.Run(root, run).read().get("workspace"):
+    if not landed and known[run].get("workspace"):
         # The watcher's verdicts on the run, and the queue's log, are committed first: a landing that needs a
         # merge refuses while the default workspace has uncommitted files.
         # Where the landing spends its time is kept with the attempt (landing_timing.py): the queue opens the

@@ -245,7 +245,7 @@ class locked:
 
     def __enter__(self):
         self.path.parent.mkdir(parents=True, exist_ok=True)
-        self.handle = open(self.path, "a+")
+        self.handle = open(self.path, "a+b")
         fcntl.flock(self.handle, fcntl.LOCK_EX)
         return self.handle
 
@@ -254,14 +254,24 @@ class locked:
         self.handle.close()
 
 
+def write_row(handle, row: dict) -> None:
+    """Add a row to a locked file of rows. What a crash has cut off there stays as it is, and the row gets a line of its own."""
+    line = json.dumps(row, sort_keys=True).encode() + b"\n"
+    if handle.seek(0, os.SEEK_END):
+        handle.seek(-1, os.SEEK_END)
+        if handle.read(1) != b"\n":
+            line = b"\n" + line
+    handle.write(line)
+    handle.flush()
+
+
 def append(path: Path, row: dict) -> dict:
     """Add a row to a file of rows unless one with its key is there; the row the file then holds."""
     with locked(path) as handle:
         for old in rows_of(path):
             if old.get("key") == row["key"]:
                 return old
-        handle.write(json.dumps(row, sort_keys=True) + "\n")
-        handle.flush()
+        write_row(handle, row)
     return row
 
 
@@ -292,8 +302,7 @@ def account(root: str | Path, event: dict, *, run_dir: str | Path | None = None,
             row = next((r for r in rows if r.get("key") == key), None)
             if row is None:
                 row = {**extra, **reckon(event, rows, root=root, client=client, seen=seen, fresh=fresh)}
-                handle.write(json.dumps(row, sort_keys=True) + "\n")
-                handle.flush()
+                write_row(handle, row)
     if run_dir:
         # The run's own copy says which run and which of its turns, whoever recorded the session's row first.
         append(journal_path(run_dir), {**row, **{k: extra[k] for k in ("run", "kind", "cycle") if k in extra}})
@@ -308,23 +317,45 @@ def missing(root: str | Path, session: str | None, client: str | None = None, *,
     return account(root, event, run_dir=run_dir, client=client, kind=kind, cycle=cycle, seen={"session": session, "client": client})
 
 
-def results_of(path: str | Path | None) -> list[dict]:
-    """Every result event of a turn's stream, in order (a turn's file can hold more than one)."""
+def turn_end(path: str | Path | None) -> tuple[list[dict], str | None]:
+    """What a finished turn's stream says of its end, read once: every result event in order (there can be more than one), and
+    the agent's last message of its own. Neither if the file can't be read to its end."""
+    results, closing = [], None
     try:
-        lines = Path(path or "").read_text().splitlines()
+        # As the loop reads it (feature-loop.sh, turn_failure): only a line break ends an event, since a text may hold U+2028,
+        # and a file that was cut off in the middle of a character costs its last event alone.
+        with open(path or "", encoding="utf-8", errors="replace", newline="\n") as stream:
+            for line in stream:
+                if '"result"' not in line and '"assistant"' not in line:
+                    continue
+                try:
+                    event = json.loads(line)
+                except ValueError:
+                    continue
+                kind = event.get("type") if isinstance(event, dict) else None
+                if kind == "result":
+                    results.append(event)
+                elif kind == "assistant":
+                    closing = own_words(event) or closing
     except OSError:
-        return []
-    found = []
-    for line in lines:
-        if '"result"' not in line:
-            continue
-        try:
-            event = json.loads(line)
-        except ValueError:
-            continue
-        if isinstance(event, dict) and event.get("type") == "result":
-            found.append(event)
-    return found
+        return [], None
+    return results, closing
+
+
+def own_words(event: dict) -> str | None:
+    """What the agent says in a message of its stream. A client also writes there about an error of its own. Claude Code marks
+    that message, as agent_client.turn_sign_in reads it too, and our wrapper of the other clients marks the text."""
+    message = event.get("message")
+    if not isinstance(message, dict) or message.get("model") == "<synthetic>" or event.get("isApiErrorMessage") or event.get("error"):
+        return None
+    content = message.get("content")
+    texts = [b.get("text") for b in content if isinstance(b, dict) and b.get("type") == "text"] if isinstance(content, list) else []
+    return "\n".join(t for t in texts if isinstance(t, str) and t.strip() and not t.startswith("(the client reports:")).strip() or None
+
+
+def results_of(path: str | Path | None) -> list[dict]:
+    """Every result event of a turn's stream, in order."""
+    return turn_end(path)[0]
 
 
 def cents(usd: float) -> int:
