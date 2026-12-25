@@ -112,6 +112,55 @@ class Storage(unittest.TestCase):
             refresh.tick(self.db)
             self.assertEqual(check.call_count, 2)
 
+    def test_follow_services_pairs_between_writer_transitions(self):
+        # A continuously advancing backlog, with no socket requests or wakeups.
+        # The child can answer one second after each scheduled start.
+        now = 0
+        publications = []
+
+        def ready(reader, once):
+            self.assertFalse(self.db.in_transaction)
+            if not once and now == reader.start_time:
+                return False
+            board = dict(example("06-empty"), scope=SCOPE, epoch=reader.epoch, version=reader.serial,
+                         checkedAtMs=reader.checked, expiresAtMs=reader.checked+60000)
+            os.pwrite(reader.buffer.fileno(), wire.encode(board), 0)
+            return True
+
+        def backlog(db, root, repo, *, check):
+            nonlocal now
+            for now in range(1, 51):
+                check()
+                if now in (1, 16, 31, 46):
+                    board = self.read()
+                    publications.append((board["version"], board["checkedAtMs"]))
+
+        with (patch.object(follow, "Code"), patch.object(follow.source, "path"),
+              patch.object(follow.source, "repository", return_value=ACCESS.writer),
+              patch.object(database, "config", return_value=self.cfg),
+              patch.object(database, "writer") as writer, patch.object(database, "checkpoint"),
+              patch.object(follow.wake, "watch"), patch.object(follow.query, "read", return_value={}),
+              patch.object(follow.project, "catch_up", side_effect=backlog),
+              patch.object(pairs_refresh, "time", monotonic=lambda: now),
+              patch.object(pairs, "now", side_effect=lambda: 1000+1000*now),
+              patch.object(policy, "permit", return_value=ACCESS),
+              patch.object(subprocess, "Popen") as spawn,
+              patch.object(pairs_refresh.Refresh, "ready", ready)):
+            spawn.return_value.poll.return_value = 0
+            spawn.return_value.stdin.write.side_effect = len
+            writer.return_value.__enter__.return_value = self.db
+            for following in (False, True):
+                publications.clear()
+                now = 0
+                stream = follow.ingest(self.base, pairs=True, follow=following)
+                try:
+                    self.assertEqual(next(stream), {})
+                finally:
+                    stream.close()
+                if following:
+                    self.assertEqual(publications, [(2, 1000), (3, 16000), (4, 31000), (5, 46000)])
+                else:
+                    self.assertEqual(publications, [(1, 1000)] * 4)
 
     def test_child_pins_one_journal_directory_and_passes_only_immutable_history(self):
         from factory.operational.test_pairs_board import PAIR, desk

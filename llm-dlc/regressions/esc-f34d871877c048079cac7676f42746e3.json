@@ -1,0 +1,43 @@
+{
+  "id": "esc-f34d871877c048079cac7676f42746e3",
+  "date": "2026-12-25",
+  "classification": "escape",
+  "stage": "review",
+  "component": "Factory pairs provider",
+  "paths": [
+    "factory/operational/follow.py",
+    "factory/operational/pairs_refresh.py"
+  ],
+  "symbols": [
+    "factory/operational/follow.py::ingest",
+    "factory/operational/pairs_refresh.py::Refresh.tick"
+  ],
+  "head": "1a056a778ef8ce0276374deff1e4cae0b5fff15f",
+  "originalRun": "mat-2",
+  "detectingRun": "mat-3",
+  "expected": "While writer catch-up advances, keep serving fresh pair observations on their own schedule.",
+  "symptom": "During a 50-second synthetic catch-up the first version was still current at 30 seconds and the guarded reader returned 503 at 41 and 50 seconds, despite a ready source.",
+  "evidence": "llm-dlc/loops/pairs-provider-mat-3-results.md#a-busy-writer",
+  "invariant": "An advancing writer backlog does not starve scheduled pair observations.",
+  "cause": "The follower checked for a pair reading only at the start of its outer loop.",
+  "miss": "missing integration",
+  "whyMissed": "Tests checked a late child result and idle scheduling separately, without a long series of writer transitions.",
+  "lesson": "Advance an explicit clock between writer events while observing the board on the same writer.",
+  "guards": [
+    {
+      "selector": "factory/operational/test_pairs_store.py::Storage.test_follow_services_pairs_between_writer_transitions",
+      "strategy": "unit",
+      "claim": "A busy follower keeps observing pairs across multiple periods without a reader request.",
+      "control": "A one-shot ingest still takes just one observation."
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "failure": "One version throughout the backlog. Independent reads returned 503 at 41 and 50 seconds.",
+    "fixed": "Four versions during the backlog. Independent reads returned 200 at 41 and 50 seconds.",
+    "evidence": "llm-dlc/loops/pairs-provider-mat-3-results.md#a-busy-writer"
+  },
+  "owner": "Factory pairs provider",
+  "next": "Keep the advancing-backlog check when changing follower wakeups. Verify the longest single transition separately if it can block for 40 seconds.",
+  "settledBy": "Fresh versions continue through the backlog without changing the one-shot path."
+}

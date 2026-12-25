@@ -126,7 +126,9 @@ It keeps no request details and never logs a board.
 
 ## Freshness and limits
 
-The follower targets a new observation every 15 seconds. Its single child has ten seconds to read the desk
+The follower targets a new observation every 15 seconds, including between writer events during
+catch-up. An individual operation that blocks the writer can still interrupt that schedule.
+Its single child has ten seconds to read the desk
 inputs without a store writer handle. A completed observation can wait for other work until it is
 25 seconds old. A failed capture gets one early retry after about two seconds. The owner publishes
 a complete version in one SQLite transaction,

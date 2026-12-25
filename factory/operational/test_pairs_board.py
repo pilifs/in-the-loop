@@ -35,6 +35,17 @@ def histories(count, *, close=False):
 
 
 class Mapping(unittest.TestCase):
+    def test_closing_only_the_worker_preserves_verified_inclusion(self):
+        line = evidence.writer(desk.authority(), [desk.REV])
+        before, = show(line=line)["rounds"]
+        after, = show(desk.status(5, state="closed"), bindings=(replace(desk.W, active=False), desk.R),
+                      line=line, head="c"*64)["rounds"]
+        self.assertFalse(after["closed"])
+        self.assertEqual([p["cleanup"] for p in after["seats"]], ["closed", "due"])
+        self.assertEqual((after["integration"], after["baseReplaced"], after["gaps"]), ("accepted", None, []))
+        for field in ("id", "incoming", "admitted"):
+            self.assertEqual(after[field], before[field])
+
     def test_equal_endpoints_and_historical_writer_gaps(self):
         equal = replace(PAIR, events=EVENTS[:2]+(replace(EVENTS[2], base=desk.REV),), seq=3)
         self.assertEqual(pairs_board.writer_inputs(equal), ([], [desk.REV]))

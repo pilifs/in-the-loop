@@ -50,7 +50,9 @@ def ingest(root, *, follow=False, local=False, briefing=False, pairs=False):
                         check = code.verify if code else lambda: None
                         if board:
                             board.tick(db, once=not follow, check=check)
-                        project.catch_up(db, root, repo, check=check)
+                        # The first catch-up can outlast a board's entire validity window.
+                        progress = board.between_events(db, check) if board and follow else check
+                        project.catch_up(db, root, repo, check=progress)
                         if session:
                             try:
                                 refreshed = session.refresh(db, check=check)
