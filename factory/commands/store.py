@@ -1,4 +1,4 @@
-"""The operational store. Initialization, ingestion and explicit rebuild are the only writes."""
+"""The operational store and the separate operator control for its private pairs reader."""
 
 from .. import ROOT
 from ..run import Answer, CHANGE, DONE, LATER, NO, START, WRONG, command
@@ -199,6 +199,37 @@ def pairs_access(action, *, scope=None, audience=None, kept="strict"):
         return Answer(["Pairs access change failed."], {"state": "unchanged"}, code=NO)
     state = "disabled" if action == "deny" else "needs-refresh"
     return Answer([f"Pairs access · {state}"], {"state": state})
+
+
+@command("store serve-pairs", START)
+def serve_pairs(*, socket):
+    """Serve GET /v1/pairs on a private Unix socket in the foreground.
+
+    Give --socket an absolute path in a dedicated 0700 directory outside the checkout and store.
+    A request never starts ingestion. Stop with Ctrl-C or SIGTERM. No other operation is supported."""
+    from pathlib import Path
+    import signal
+    from threading import Event
+    from ..operational import database, pairs_read
+    from ..services import pairs_provider
+
+    stop = Event()
+    try:
+        path = Path(socket)
+        if (path.is_relative_to(database.config(ROOT).path.parent) or path.is_relative_to(ROOT) or
+                any((folder / ".git").exists() or (folder / ".jj").exists() for folder in path.parents)):
+            raise ValueError
+        previous = {}
+        try:
+            for sig in (signal.SIGINT, signal.SIGTERM):
+                previous[sig] = signal.signal(sig, lambda *_: stop.set())
+            pairs_provider.serve(path, lambda: pairs_read.read(ROOT), stop)
+        finally:
+            for sig, handler in previous.items():
+                signal.signal(sig, handler)
+    except (ValueError, OSError, RuntimeError, database.Error):
+        return Answer(["Pairs socket unavailable."], {"state": "unavailable"}, code=NO)
+    return Answer(["Pairs provider stopped."], {"state": "stopped"})
 
 
 @command("store open")

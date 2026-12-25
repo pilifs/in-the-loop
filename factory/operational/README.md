@@ -219,6 +219,12 @@ left is unavailable. Permanent holds block access by default. The operator can s
 `--kept independent` for a board limited to neutral aliases and typed pair metadata.
 Pending or unclear holds still withhold the whole board. See `store pairs-access --help` for the settings.
 
+`python3 factory store serve-pairs --socket PATH` serves only `GET /v1/pairs` on Linux.
+Supply an absolute socket path of at most 107 bytes in a dedicated 0700 directory, outside any checkout
+and separate from the store. The 0600 socket accepts same-user peers. Leave the reserved
+`.pairs-provider.sock` link in that directory for crash recovery. Stop with Ctrl-C or SIGTERM.
+No listener is installed. The service never refreshes the board or takes the ingestion lock.
+
 ## Read the coverage
 
 - `current` means the saved position passed a fresh check against both the ledger and the writer's Git journal.

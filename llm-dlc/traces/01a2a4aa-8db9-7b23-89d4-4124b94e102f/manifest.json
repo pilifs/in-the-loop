@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T20:50:56.625Z",
-  "ended": "2026-12-25T17:04:13.053Z",
-  "duration_seconds": 159196,
+  "ended": "2026-12-25T17:05:41.203Z",
+  "duration_seconds": 159285,
   "stats": {
     "turns": 33,
-    "api_calls": 1998,
-    "tool_calls": 3281,
+    "api_calls": 2007,
+    "tool_calls": 3299,
     "tool_errors": 51,
     "compactions": 6,
     "peak_context_tokens": 550035,
     "usage": {
-      "input_tokens": 3192474,
-      "output_tokens": 599996,
-      "cache_read_input_tokens": 496065929,
+      "input_tokens": 3202685,
+      "output_tokens": 602364,
+      "cache_read_input_tokens": 498661870,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1667,
-    "Bash": 1335,
-    "apply_patch": 110,
+    "exec": 1676,
+    "Bash": 1343,
+    "apply_patch": 111,
     "followup_task": 71,
     "send_message": 68,
     "spawn_agent": 16,
@@ -219,24 +219,24 @@
     {
       "index": 6,
       "started": "2026-12-25T14:03:46.136Z",
-      "ended": "2026-12-25T17:04:13.053Z",
+      "ended": "2026-12-25T17:05:41.203Z",
       "turns": 3,
-      "api_calls": 195,
+      "api_calls": 204,
       "usage": {
-        "input_tokens": 280222,
-        "output_tokens": 60149,
-        "cache_read_input_tokens": 29530223,
+        "input_tokens": 290433,
+        "output_tokens": 62517,
+        "cache_read_input_tokens": 32126164,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 284332
+      "peak_context_tokens": 294471
     }
   ],
   "log": {
-    "sha256": "1ce534d11841f429a9a37cf446b230f43e4ff3e8d6ec38b391350b8c07c9d6c0",
-    "bytes": 21005268,
-    "lines": 15760,
+    "sha256": "95fbb41415283b1b5dda908bfc6ff1c312144f393e0a7813cc9d02647c112b9f",
+    "bytes": 21088112,
+    "lines": 15833,
     "gzip_bytes": null,
-    "cutId": "bc17f637eb331f190b7f8e474e953c59d2d17f6807ad306cd67732393c67ad13",
+    "cutId": "512984e1c4a78a109d0bfe759625ad8060f09c21defc442cf873885c5cba54bf",
     "generation": 1,
     "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f"
   },
@@ -585,6 +585,14 @@
       "summary": "Guard every pairs board read and add an operator off switch",
       "body": "Merge the reviewed fixes for silent seats and resumed work. Only the current owner can supply report details. The new read path verifies a private operator grant, installation, current holds and publication on each request. Intervening holds and a new grant require fresh observation. Pending cases always refuse and permanent restrictions refuse by default. No network endpoint is enabled. The quick selection passed 1,813 tests and 192 replays. No slow tests ran.",
       "log_sha256": "1ce534d11841f429a9a37cf446b230f43e4ff3e8d6ec38b391350b8c07c9d6c0"
+    },
+    {
+      "change_id": "nrsmqnznktlzsvxoxsoyzvvmvuroylmq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Serve one guarded pairs request over a private Unix socket",
+      "body": "Use a foreground same-user listener in a dedicated directory. Bind and publish a mode-0600 socket under a directory lock, recognize the listener after a crash and leave unrelated objects alone. Bound each connection and return only fixed failures or the validated board. The listener cannot trigger ingestion. Quick selection passed 1,810 tests and 192 replays. No slow tests ran.",
+      "log_sha256": "95fbb41415283b1b5dda908bfc6ff1c312144f393e0a7813cc9d02647c112b9f"
     }
   ],
   "logs": {
@@ -909,6 +917,15 @@
       "lines": 15760,
       "gzip_bytes": null,
       "cutId": "bc17f637eb331f190b7f8e474e953c59d2d17f6807ad306cd67732393c67ad13",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
+    "95fbb41415283b1b5dda908bfc6ff1c312144f393e0a7813cc9d02647c112b9f": {
+      "url": null,
+      "bytes": 21088112,
+      "lines": 15833,
+      "gzip_bytes": null,
+      "cutId": "512984e1c4a78a109d0bfe759625ad8060f09c21defc442cf873885c5cba54bf",
       "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
       "generation": 1
     }
