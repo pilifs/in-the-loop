@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2026-12-25T02:07:58.597Z",
-  "duration_seconds": 278895,
+  "ended": "2026-12-25T02:14:25.386Z",
+  "duration_seconds": 279282,
   "stats": {
     "turns": 102,
-    "api_calls": 2533,
-    "tool_calls": 4162,
+    "api_calls": 2548,
+    "tool_calls": 4186,
     "tool_errors": 62,
     "compactions": 37,
     "peak_context_tokens": 566434,
     "usage": {
-      "input_tokens": 5244,
-      "output_tokens": 5984211,
-      "cache_read_input_tokens": 854860628,
-      "cache_creation_input_tokens": 17804314
+      "input_tokens": 5274,
+      "output_tokens": 6022728,
+      "cache_read_input_tokens": 859912358,
+      "cache_creation_input_tokens": 17875472
     }
   },
   "tools": {
-    "Bash": 4015,
+    "Bash": 4039,
     "Write": 36,
     "Read": 29,
     "Agent": 21,
@@ -599,24 +599,24 @@
     {
       "index": 37,
       "started": "2026-12-25T01:44:04.070Z",
-      "ended": "2026-12-25T02:07:58.597Z",
+      "ended": "2026-12-25T02:14:25.386Z",
       "turns": 3,
-      "api_calls": 31,
+      "api_calls": 46,
       "usage": {
-        "input_tokens": 64,
-        "output_tokens": 63511,
-        "cache_read_input_tokens": 6225671,
-        "cache_creation_input_tokens": 274973
+        "input_tokens": 94,
+        "output_tokens": 102028,
+        "cache_read_input_tokens": 11277401,
+        "cache_creation_input_tokens": 346131
       },
-      "peak_context_tokens": 296524
+      "peak_context_tokens": 367682
     }
   ],
   "log": {
-    "sha256": "b673fd3bdadd57c0c07fc3caeb4b8214980d3c8b6a802e73b5ab86fa3364eaf4",
-    "bytes": 38864979,
-    "lines": 32207,
+    "sha256": "1ec15c21c39634ba240fe5f9d64202d491efaf9ce12343fd54d5367be12094f1",
+    "bytes": 39042588,
+    "lines": 32373,
     "gzip_bytes": null,
-    "cutId": "e0b2838ba2a4d065413c01bedc42891a25fde99d2d25345be2e9a2f6716b6e4f",
+    "cutId": "224c6cfe8e0ec0b34554b42d7552759b14fa7bb430081f7050cd0c7b7bc158b1",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -2399,6 +2399,14 @@
       "summary": "Notice a shared journal that was replaced as a whole",
       "body": "The daily backup compared a shared journal with its last good copy only by the number of entries. One that was put back from an older copy and then got as many entries or more passed, and from then on it was the last good copy, so what was lost could no longer be noticed (VF-154, point 4).\n\nNow the entry that ended the last good copy has to end at the same byte with the same digest, which covers everything before it. itl uses the same rule itself. If itl work pack has compressed that part since, the backup reads the one or two blocks that it needs from the pack. For the journal of a checkout itl still answers this, since its command does not take a shared journal.\n\nThis needs no change in itl. Tried with journals that the installed itl-d871f7926927 wrote, packed once and twice, and restored from an older backup: all 6,200 entries of a packed journal were found at their place, three replaced histories were noticed, and growing, packing or dropping old files raised no false alarm. The code before called two of the three good. The live shared journal goes on from the newest good copy. Quick tests only: 46 tests over 0.2 s in the same files have not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "b673fd3bdadd57c0c07fc3caeb4b8214980d3c8b6a802e73b5ab86fa3364eaf4"
+    },
+    {
+      "change_id": "zotqssulolnlmttspnpzrzzzoqwynqvr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record that the watch names a filter stop",
+      "body": "The advisor's watch over the agents' windows shows FILTER-STOP in place of idle when OpenAI's content filter has stopped a Codex session, logs it once and keeps the window (VF-153). What is left of that finding is the user's own decision about the Daybreak access. The script lies outside Git, so the finding says what it does and how it was tried.\n\nVF-154 also says what the backup does not compare: a copy from before itl work upgrade. No good copy has that older format any more, and the one switched journal was compared by hand.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "1ec15c21c39634ba240fe5f9d64202d491efaf9ce12343fd54d5367be12094f1"
     }
   ],
   "logs": {
@@ -3632,6 +3640,15 @@
       "lines": 32207,
       "gzip_bytes": null,
       "cutId": "e0b2838ba2a4d065413c01bedc42891a25fde99d2d25345be2e9a2f6716b6e4f",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "1ec15c21c39634ba240fe5f9d64202d491efaf9ce12343fd54d5367be12094f1": {
+      "url": null,
+      "bytes": 39042588,
+      "lines": 32373,
+      "gzip_bytes": null,
+      "cutId": "224c6cfe8e0ec0b34554b42d7552759b14fa7bb430081f7050cd0c7b7bc158b1",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }
