@@ -387,26 +387,48 @@ class ControllerEnd(unittest.TestCase):
         self.assertEqual(says(), [0, 0, 0, 0])
 
     def test_an_answer_that_comes_too_late_stops_nothing(self):
-        answer = conductor.cmd_decide
-        for late in ("another answer", "the turn ended", "the next leg asks"):
-            with self.subTest(late=late), tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stderr(io.StringIO()):
+        lock = conductor.command_lock
+        watcher = lambda run, n: single_run.cmd_answer(run, "stop", "too late", "high")
+        direct = lambda run, n: conductor.cmd_decide(run.dir, n, "stop", "too late")
+        for answer, late in ((watcher, "another answer"), (watcher, "the turn ended"), (watcher, "the next leg asks"),
+                             (direct, "another answer"), (direct, "the next leg asks")):
+            with self.subTest(late=late, direct=answer is direct), tempfile.TemporaryDirectory() as tmp, \
+                    contextlib.redirect_stderr(io.StringIO()):
                 run = single_run.Run(Path(tmp), "fixture")
                 run.update(loop=dict(started=conductor.now(), pid=os.getpid()), legs=[{}])
-                n = conductor.append_event(run.dir, type="compaction", needsVerdict=True, takesStop=True, deadline=time.time() + 60)["n"]
+                ask = lambda: conductor.append_event(run.dir, type="compaction", needsVerdict=True, takesStop=True, deadline=time.time() + 60)["n"]
+                n = ask()
 
-                def meanwhile(*args):
+                def meanwhile(directory):  # between the question that was read and the lock
+                    patched.stop()
                     if late == "another answer":
                         conductor.verdict_path(run.dir, n).write_text('{"verdict": "continue"}')
                     elif late == "the turn ended":
                         conductor.append_event(run.dir, type="withdrawn", event=n)
-                    else:  # with a number that the leg before has used
-                        (run.dir / conductor.EVENTS).unlink()
-                        conductor.append_event(run.dir, type="compaction", needsVerdict=True, takesStop=True, deadline=time.time() + 90)
-                    return answer(*args)
-                with mock.patch.object(conductor, "cmd_decide", meanwhile):
-                    self.assertEqual(single_run.cmd_answer(run, "stop", "too late", "high"), 2)
+                    else:
+                        single_run.prepare_leg_files(run, False, "", "")
+                        self.assertEqual(ask(), n, "with the number that the leg before has used")
+                    return lock(directory)
+                patched = mock.patch.object(conductor, "command_lock", meanwhile)
+                patched.start()
+                self.addCleanup(patched.stop)
+                self.assertEqual(answer(run, n), 2)
+                self.assertNotEqual((conductor.read_verdict(run.dir, n) or {}).get("verdict"), "stop")
                 self.assertFalse((run.dir / conductor.STOP).exists() or (run.dir / conductor.COMMANDS).exists())
                 self.assertIsNone(run.read().get("stopAsked"))
+
+    def test_a_watcher_who_comes_second_is_told_which_answer_counts(self):
+        run = single_run.Run(Path(self.enterContext(tempfile.TemporaryDirectory())), "fixture")
+        answer = lambda verdict: single_run.cmd_answer(run, verdict, "made up", "high")
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()) as err:
+            n = conductor.append_event(run.dir, type="run", needsVerdict=True, deadline=time.time() + 60)["n"]
+            self.assertEqual((answer("stop"), answer("continue")), (0, 2))
+            conductor.append_event(run.dir, type="ended")
+            self.assertEqual(answer("continue"), 2)
+            self.assertEqual(err.getvalue(), f"event {n} already has its verdict: stop\n" * 2)
+            conductor.append_event(run.dir, type="run", needsVerdict=True, deadline=time.time() - 1)
+            with self.assertRaisesRegex(single_run.Problem, "past its deadline"):
+                answer("continue")
 
     def test_wait_uses_the_latest_end_even_when_it_arrives_after_the_first_poll(self):
         with tempfile.TemporaryDirectory() as tmp, mock.patch.object(single_run, "state", return_value={}):

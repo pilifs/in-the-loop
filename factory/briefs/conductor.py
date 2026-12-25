@@ -245,11 +245,16 @@ def record_decision(directory: Path, event: dict, verdict: str, reason: str, con
     return line["id"]
 
 
+def numbered(directory: Path, n: int) -> dict | None:
+    """Event N of the leg under way. The next leg numbers its events from 1 again."""
+    return next((e for e in read_events(directory) if e.get("n") == n), None)
+
+
 def cmd_decide(directory: Path, n: int, verdict: str, reason: str, confidence: str = "high", asked=None, first=None) -> int:
-    """Answer event N. ASKED is the question that was read: the answer then counts only while that very one is open, as the
-    next leg numbers its events from 1 again. FIRST is what goes with the answer, under the lock that every answer and the
-    end of a question take."""
-    event = asked or next((e for e in read_events(directory) if e.get("n") == n), None)
+    """Answer event N. The first answer counts, and only for the very question that was read. ASKED is that question if a
+    watcher was given it, and then it must still be open too. FIRST is what goes with the answer, under the lock that every
+    answer and the end of a question take."""
+    event = asked or numbered(directory, n)
     if event is None or not event.get("needsVerdict"):
         print(f"event {n} asks for no verdict", file=sys.stderr)
         return 2
@@ -267,10 +272,10 @@ def cmd_decide(directory: Path, n: int, verdict: str, reason: str, confidence: s
         if (given := read_verdict(directory, n)) is not None:
             print(f"event {n} already has its verdict: {given['verdict']}", file=sys.stderr)
             return 2
-        if asked and pending(directory) != asked:
+        late = event.get("deadline", 0) <= time.time()
+        if (pending(directory) if asked else numbered(directory, n)) != event:
             print(f"event {n} is no longer open, so nothing was sent to the run", file=sys.stderr)
             return 2
-        late = event.get("deadline", 0) <= time.time()
         if first:
             first()
         tmp = verdict_path(directory, n).with_suffix(".tmp")
@@ -301,14 +306,17 @@ def fields(pairs: list[str]) -> dict:
 def cmd_ask(directory: Path, kind: str, takes: list[str], wait: float, pairs: list[str]) -> int:
     event = append_event(directory, type=kind, needsVerdict=True, answers=takes, deadline=time.time() + wait,
                          **fields(pairs))
-    while time.time() < event["deadline"]:
-        v = read_verdict(directory, event["n"])
+    while True:
+        left = event["deadline"] - time.time()
+        with command_lock(directory):  # as every answer: the look after the deadline finds each that came in time
+            v = read_verdict(directory, event["n"])
         if v is not None and v["verdict"] in takes:
             print(f"{v['verdict']}\t{v.get('reason', '')}")
             return 0
-        time.sleep(1)
-    print("none")
-    return 0
+        if left <= 0:
+            print("none")
+            return 0
+        time.sleep(min(1, left))
 
 
 @contextmanager
