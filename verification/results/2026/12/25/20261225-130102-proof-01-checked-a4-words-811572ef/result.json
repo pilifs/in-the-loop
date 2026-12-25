@@ -1,0 +1,844 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261225-130102-proof-01-checked-a4-words-811572ef",
+  "title": "A4 words · Three unsigned words with independent units",
+  "status": "passed",
+  "summary": "passed: 2 passed step(s) in 12.5s, peak 136.7 MiB (estimated 3m00s, 4.0 GiB); 22 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/25/20261225-130102-proof-01-checked-a4-words-811572ef.json",
+    "sha256": "e93e8d900f290ff019ac6dfe6a176a36fb2e011345419461a0fe7f700f79c240",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261225-130102-proof-01-checked-a4-words-811572ef",
+      "title": "A4 words · Three unsigned words with independent units",
+      "description": "The registered obligations of the seven cases again, on the same deployments, studies, bounds and time limits as the batch proof-01-closing. The checker is the one of this commit. It gives a division by zero one value in every part, where a false claim could be proved before. No registered row is known to have used that step, so the same answers are expected. Each row is asked twice. The second time the checker holds every step of its own to real arithmetic at the inputs it tried, and stops at a wrong one (JVMCONTRACT_CHECK_STEPS=1). An obligation left open is a result here. The step fails when a control gets an impossible verdict, and when the checker stops itself.",
+      "purpose": "verify",
+      "workload": "verification",
+      "labels": {
+        "capability": [
+          "jvmcontract:prove",
+          "jvmcontract:equivalence",
+          "public:jvm"
+        ]
+      },
+      "expected": "exits 0. Each summary.json gives one outcome for each obligation and side, and a first blocker for each that stays open",
+      "case": "A4",
+      "batch": {
+        "id": "proof-01-checked",
+        "row": "A4-words",
+        "work": "811572ef211d70b2816a8cf411efbc9589ec6805794d201492c8579a681ca38e"
+      },
+      "submitted": {
+        "at": "2026-12-25T13:01:02+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "3baeeda700f6d5e13176402cdc8515848530fa02e0268b90225970157b1b629e"
+        }
+      ],
+      "requires": [
+        "java",
+        "javac",
+        "jvmcontract"
+      ],
+      "resources": {
+        "cpus": 2,
+        "memory": "4G",
+        "duration": "3m",
+        "timeout": "90m",
+        "disk": "3G"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "measure",
+          "phase": "proof",
+          "run": "python3 verification/experiments/proof-01-arithmetic/measure.py A4 checked --part words --no-table"
+        },
+        {
+          "name": "check steps",
+          "phase": "proof",
+          "run": "JVMCONTRACT_CHECK_STEPS=1 python3 verification/experiments/proof-01-arithmetic/measure.py A4 checked-steps --part words --no-table"
+        }
+      ],
+      "outputs": [
+        "verification/experiments/proof-01-arithmetic/runs/checked/A4-words",
+        "verification/experiments/proof-01-arithmetic/runs/checked-steps/A4-words"
+      ]
+    }
+  },
+  "sourceCommit": "9d4a8829ef00b471566cc8e334f02ec9f7e77e6c",
+  "runnerRoles": {
+    "source": "9d4a8829ef00b471566cc8e334f02ec9f7e77e6c",
+    "requiredLevel": 2,
+    "capabilities": [
+      "resources.disk"
+    ],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "d8eee92a9d1579f58cea0863059cc0927c3911ae",
+        "digest": "9a030b230f20f3c8969994e802286c203144ade7841c94080c0be53eaa3757ee",
+        "formatLevel": 13
+      },
+      "inputs": [
+        {
+          "key": "3baeeda700f6d5e13176402cdc8515848530fa02e0268b90225970157b1b629e",
+          "bundleDigest": "555071f9b157e9a5fb469ab0a8fb769d9ed34caba6af83b93136800527af380d",
+          "resolvedBy": {
+            "job": "20261224-014317-resolve-3baeeda700f6-a4-build-the-jars-a",
+            "host": "claude-vm",
+            "sourceLists": "acb17f5557416cb9f16f084c38a7b2cedc6b93847fca18f9e86328067668798d"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "d8eee92a9d1579f58cea0863059cc0927c3911ae",
+        "digest": "9a030b230f20f3c8969994e802286c203144ade7841c94080c0be53eaa3757ee",
+        "formatLevel": 13
+      }
+    }
+  },
+  "startedAt": "2026-12-25T13:37:17+00:00",
+  "finishedAt": "2026-12-25T13:37:59+00:00",
+  "wallSeconds": 42.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3837924,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "assignment": {
+      "schema": "itl-worker-slots/v1",
+      "instance": "d4920dd8579d44c78e92ec72924c9b04",
+      "sequence": 38,
+      "active": [
+        28,
+        29,
+        31,
+        34,
+        36,
+        37
+      ],
+      "early": false
+    },
+    "capacity": {
+      "schema": "itl-runner-capacity/v1",
+      "active": [
+        {
+          "sequence": 28,
+          "cpus": 4.0,
+          "memoryBytes": 9663676416
+        },
+        {
+          "sequence": 29,
+          "cpus": 4.0,
+          "memoryBytes": 9663676416
+        },
+        {
+          "sequence": 31,
+          "cpus": 4.0,
+          "memoryBytes": 9663676416
+        },
+        {
+          "sequence": 34,
+          "cpus": 2.0,
+          "memoryBytes": 6442450944
+        },
+        {
+          "sequence": 36,
+          "cpus": 2.0,
+          "memoryBytes": 6442450944
+        },
+        {
+          "sequence": 37,
+          "cpus": 2.0,
+          "memoryBytes": 6442450944
+        }
+      ],
+      "floorBytes": 8589934592,
+      "probes": [
+        {
+          "cpus": 2.0,
+          "memoryBytes": 6442450944,
+          "availableBytes": 88796139520
+        }
+      ]
+    },
+    "code": {
+      "digest": "9a030b230f20f3c8969994e802286c203144ade7841c94080c0be53eaa3757ee",
+      "commit": "d8eee92a9d1579f58cea0863059cc0927c3911ae",
+      "formatLevel": 13
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 5400.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 180.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 143314944,
+    "wallSeconds": 12.5,
+    "cpuSeconds": 15.7,
+    "memoryOfEstimate": 0.03,
+    "durationOfEstimate": 0.07
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "java": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+      "javac": "javac 25.0.5",
+      "jbmc": "6.11.0 (cbmc-6.11.0)",
+      "tlc": "2.0 2024-08-08",
+      "tla2toolsJar": "/home/filip/tools/tla2tools.jar",
+      "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+      "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "measure",
+      "run": "python3 verification/experiments/proof-01-arithmetic/measure.py A4 checked --part words --no-table",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 5.969194737001089,
+        "truncated": false
+      },
+      "timeoutSeconds": 5400.0,
+      "cancelled": false,
+      "wallSeconds": 6.177,
+      "cpuSeconds": 7.738,
+      "cpuThrottledSeconds": 0.106,
+      "peakMemoryBytes": 143314944,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-measure.log",
+        "lines": 10,
+        "bytes": 780,
+        "sha256": "89fdebdb4797c151d969f3c7f9b197ba24d58a1ef1d28958b6b1dc52e8036c57",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "A4.physical            parent  established  as predicted         0.054 s  ",
+        "A4.physical            fix     established  as predicted         0.042 s  ",
+        "A4.1-months            fix     established  as predicted         0.052 s  ",
+        "A4.1-days              fix     established  as predicted         0.062 s  ",
+        "A4.1-millis            fix     established  as predicted         0.052 s  ",
+        "A4.1-point             fix     established  as predicted         0.064 s  ",
+        "A4.2                   fix     established  as predicted         0.052 s  ",
+        "A4.3                   fix     established  as predicted         0.052 s  ",
+        "A4.n-swapped           fix     refuted      as predicted         0.268 s  [-2147483648, -1]",
+        "A4.n-signed            fix     refuted      as predicted         0.271 s  [-2147483648]"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "proof",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    },
+    {
+      "index": 2,
+      "name": "check steps",
+      "run": "JVMCONTRACT_CHECK_STEPS=1 python3 verification/experiments/proof-01-arithmetic/measure.py A4 checked-steps --part words --no-table",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 6.131545063020894,
+        "truncated": false
+      },
+      "timeoutSeconds": 5400.0,
+      "cancelled": false,
+      "wallSeconds": 6.332,
+      "cpuSeconds": 7.93,
+      "cpuThrottledSeconds": 0.149,
+      "peakMemoryBytes": 141221888,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/2-check-steps.log",
+        "lines": 10,
+        "bytes": 780,
+        "sha256": "0018d0a673b23e9c11e2d265c8af897ddf04f07ff215258424b54911252da975",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "A4.physical            parent  established  as predicted         0.065 s  ",
+        "A4.physical            fix     established  as predicted         0.059 s  ",
+        "A4.1-months            fix     established  as predicted         0.065 s  ",
+        "A4.1-days              fix     established  as predicted         0.063 s  ",
+        "A4.1-millis            fix     established  as predicted         0.062 s  ",
+        "A4.1-point             fix     established  as predicted         0.053 s  ",
+        "A4.2                   fix     established  as predicted         0.063 s  ",
+        "A4.3                   fix     established  as predicted         0.094 s  ",
+        "A4.n-swapped           fix     refuted      as predicted         0.354 s  [-2147483648, -1]",
+        "A4.n-signed            fix     refuted      as predicted         0.288 s  [-2147483648]"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "proof",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/checked/A4-words/raw/A4.1-days-fix.json",
+      "change": "added",
+      "bytes": 5225,
+      "sha256": "18928c9f5a2f297853bd2e6a4b2c6f92475ce460e2446e01961c823ef29df329",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/checked/A4-words/raw/A4.1-millis-fix.json",
+      "change": "added",
+      "bytes": 5235,
+      "sha256": "c0e2b8d380d1c3589f4e593c53b779c16079d46bcc4fca8f7d0dc9848ac8eb61",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/checked/A4-words/raw/A4.1-months-fix.json",
+      "change": "added",
+      "bytes": 5237,
+      "sha256": "378d507c7acea62db47ace9ca0c29291f90c4f1776bae90b5ac836acb2564957",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/checked/A4-words/raw/A4.1-point-fix.json",
+      "change": "added",
+      "bytes": 5310,
+      "sha256": "6e7ba8051f463a93b4e0b8e9fc430e9c1d1d8497f4758c946322bd07c7f1d7da",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/checked/A4-words/raw/A4.2-fix.json",
+      "change": "added",
+      "bytes": 5734,
+      "sha256": "4babcc5cd26398ef29b7f0673fc368adfc524ef007be4a8d629dda67626ce830",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/checked/A4-words/raw/A4.3-fix.json",
+      "change": "added",
+      "bytes": 5755,
+      "sha256": "585056b4e09a4922e6e4730af48500c14108dede0b756d787325fbfe7a6e4a5d",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/checked/A4-words/raw/A4.n-signed-fix.json",
+      "change": "added",
+      "bytes": 5694,
+      "sha256": "9fbf25a66439808cf19f82eb461170828a018444df6cd9419f9169f842de991a",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/checked/A4-words/raw/A4.n-swapped-fix.json",
+      "change": "added",
+      "bytes": 6231,
+      "sha256": "b1b01df46e6c6d7b9c53e622d515fecaaa56ad4ed2d3654e0c6d61deb91f441f",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/checked/A4-words/raw/A4.physical-fix.json",
+      "change": "added",
+      "bytes": 5723,
+      "sha256": "61d0db9345755917bbb20d22bd3a7a392bab0ab0c867d764a8ea42b10df62897",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/checked/A4-words/raw/A4.physical-parent.json",
+      "change": "added",
+      "bytes": 5728,
+      "sha256": "af560c00bd7d8339809d6ac3618faf20196fe447ddc32481c6708ac7e0decae3",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/checked/A4-words/summary.json",
+      "change": "added",
+      "bytes": 18718,
+      "sha256": "9261c16516b9aefccb5fbb83b35372c9984090a1012eb4cd40b6d1b0d804a5e5",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/checked-steps/A4-words/raw/A4.1-days-fix.json",
+      "change": "added",
+      "bytes": 5254,
+      "sha256": "8662a5087fa2e48cbae038dc09d77ae8cbe4330f5dfea6f49ed8881d9bc06d80",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/checked-steps/A4-words/raw/A4.1-millis-fix.json",
+      "change": "added",
+      "bytes": 5266,
+      "sha256": "4d3c358edef8606134bb207346de75b57caa8378bed993ef9f15da21e1abc8c7",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/checked-steps/A4-words/raw/A4.1-months-fix.json",
+      "change": "added",
+      "bytes": 5267,
+      "sha256": "f54f80d580b48be64329ced30b1d14a7c39e7b68e17d44557818dbb9d07602c1",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/checked-steps/A4-words/raw/A4.1-point-fix.json",
+      "change": "added",
+      "bytes": 5337,
+      "sha256": "039eccecbec2c3105f9c9c8f0ad6ac1afc61d942ae7b50becfd1932a44ab0915",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/checked-steps/A4-words/raw/A4.2-fix.json",
+      "change": "added",
+      "bytes": 5765,
+      "sha256": "73a4e5583f0640d53dea6e600b2aaeff4cc38cbb47dcb60d384b25741f21f694",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/checked-steps/A4-words/raw/A4.3-fix.json",
+      "change": "added",
+      "bytes": 5783,
+      "sha256": "13e2d014601bb4c482db0648d56261884838172b82adc3634ce8df74e69139ee",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/checked-steps/A4-words/raw/A4.n-signed-fix.json",
+      "change": "added",
+      "bytes": 5724,
+      "sha256": "3648b73fc62a0ce10b1902532081e81eff6a4eb3308f66cca9863023d8dea4e5",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/checked-steps/A4-words/raw/A4.n-swapped-fix.json",
+      "change": "added",
+      "bytes": 6263,
+      "sha256": "882b33a8e1e6764a4768046c075e58ccba5d7591c47179228d52cf5c5065b52e",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/checked-steps/A4-words/raw/A4.physical-fix.json",
+      "change": "added",
+      "bytes": 5753,
+      "sha256": "f1eb3725482566a3981ed514ea66bef305ddd155ece18b1792ab6842a4de2aa6",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/checked-steps/A4-words/raw/A4.physical-parent.json",
+      "change": "added",
+      "bytes": 5759,
+      "sha256": "8b5ab176b892ea9de178ed1b32c39b5ed5f5a00554bd9aae1e8cdbb0c18596ac",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/checked-steps/A4-words/summary.json",
+      "change": "added",
+      "bytes": 19016,
+      "sha256": "5e9fcbc398c6777cb14945dff782e384b67344b15a5f694781333baf56d9b32d",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-25T13:46:08+00:00",
+    "applied": [
+      "verification/experiments/proof-01-arithmetic/runs/checked/A4-words/raw/A4.1-days-fix.json",
+      "verification/experiments/proof-01-arithmetic/runs/checked/A4-words/raw/A4.1-millis-fix.json",
+      "verification/experiments/proof-01-arithmetic/runs/checked/A4-words/raw/A4.1-months-fix.json",
+      "verification/experiments/proof-01-arithmetic/runs/checked/A4-words/raw/A4.1-point-fix.json",
+      "verification/experiments/proof-01-arithmetic/runs/checked/A4-words/raw/A4.2-fix.json",
+      "verification/experiments/proof-01-arithmetic/runs/checked/A4-words/raw/A4.3-fix.json",
+      "verification/experiments/proof-01-arithmetic/runs/checked/A4-words/raw/A4.n-signed-fix.json",
+      "verification/experiments/proof-01-arithmetic/runs/checked/A4-words/raw/A4.n-swapped-fix.json",
+      "verification/experiments/proof-01-arithmetic/runs/checked/A4-words/raw/A4.physical-fix.json",
+      "verification/experiments/proof-01-arithmetic/runs/checked/A4-words/raw/A4.physical-parent.json",
+      "verification/experiments/proof-01-arithmetic/runs/checked/A4-words/summary.json",
+      "verification/experiments/proof-01-arithmetic/runs/checked-steps/A4-words/raw/A4.1-days-fix.json",
+      "verification/experiments/proof-01-arithmetic/runs/checked-steps/A4-words/raw/A4.1-millis-fix.json",
+      "verification/experiments/proof-01-arithmetic/runs/checked-steps/A4-words/raw/A4.1-months-fix.json",
+      "verification/experiments/proof-01-arithmetic/runs/checked-steps/A4-words/raw/A4.1-point-fix.json",
+      "verification/experiments/proof-01-arithmetic/runs/checked-steps/A4-words/raw/A4.2-fix.json",
+      "verification/experiments/proof-01-arithmetic/runs/checked-steps/A4-words/raw/A4.3-fix.json",
+      "verification/experiments/proof-01-arithmetic/runs/checked-steps/A4-words/raw/A4.n-signed-fix.json",
+      "verification/experiments/proof-01-arithmetic/runs/checked-steps/A4-words/raw/A4.n-swapped-fix.json",
+      "verification/experiments/proof-01-arithmetic/runs/checked-steps/A4-words/raw/A4.physical-fix.json",
+      "verification/experiments/proof-01-arithmetic/runs/checked-steps/A4-words/raw/A4.physical-parent.json",
+      "verification/experiments/proof-01-arithmetic/runs/checked-steps/A4-words/summary.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "before": {
+      "verification/experiments/proof-01-arithmetic/runs/checked/A4-words/raw/A4.1-days-fix.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/checked/A4-words/raw/A4.1-millis-fix.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/checked/A4-words/raw/A4.1-months-fix.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/checked/A4-words/raw/A4.1-point-fix.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/checked/A4-words/raw/A4.2-fix.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/checked/A4-words/raw/A4.3-fix.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/checked/A4-words/raw/A4.n-signed-fix.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/checked/A4-words/raw/A4.n-swapped-fix.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/checked/A4-words/raw/A4.physical-fix.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/checked/A4-words/raw/A4.physical-parent.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/checked/A4-words/summary.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/checked-steps/A4-words/raw/A4.1-days-fix.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/checked-steps/A4-words/raw/A4.1-millis-fix.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/checked-steps/A4-words/raw/A4.1-months-fix.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/checked-steps/A4-words/raw/A4.1-point-fix.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/checked-steps/A4-words/raw/A4.2-fix.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/checked-steps/A4-words/raw/A4.3-fix.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/checked-steps/A4-words/raw/A4.n-signed-fix.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/checked-steps/A4-words/raw/A4.n-swapped-fix.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/checked-steps/A4-words/raw/A4.physical-fix.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/checked-steps/A4-words/raw/A4.physical-parent.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/checked-steps/A4-words/summary.json": null
+    },
+    "why": null,
+    "staged": "b5fff3ff1462bf23fa95e087e36ddf0b158676d7e9cf9695187a8a8c60525cd2",
+    "disk": {
+      "resultBytes": 208896,
+      "retainedBytes": 4130263040
+    }
+  },
+  "attempt": {
+    "id": "20261225-130102-proof-01-checked-a4-words-811572ef.001.620b6d",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261225-130102-proof-01-checked-a4-words-811572ef/001-620b6d",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "3baeeda700f6d5e13176402cdc8515848530fa02e0268b90225970157b1b629e",
+      "view": "/srv/in-the-loop/proof-data/work/20261225-130102-proof-01-checked-a4-words-811572ef/20261225-130102-proof-01-checked-a4-words-811572ef.001.620b6d/readiness/3baeeda700f6d5e1",
+      "env": "PROOF01_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/srv/in-the-loop/proof-data/work/20261225-130102-proof-01-checked-a4-words-811572ef/20261225-130102-proof-01-checked-a4-words-811572ef.001.620b6d/readiness/3baeeda700f6d5e1/m2",
+        "ITL_READINESS_FETCHED_M2": "/srv/in-the-loop/proof-data/work/20261225-130102-proof-01-checked-a4-words-811572ef/20261225-130102-proof-01-checked-a4-words-811572ef.001.620b6d/readiness/3baeeda700f6d5e1/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/srv/in-the-loop/proof-data/work/20261225-130102-proof-01-checked-a4-words-811572ef/20261225-130102-proof-01-checked-a4-words-811572ef.001.620b6d/readiness/3baeeda700f6d5e1/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml",
+        "ITL_RETAINED_JARS": "/home/filip/.cache/in-the-loop/readiness/produced/f18a2f005a821a0f61eee0b72ed0b23be466059d2405435bf75aef3e52b1938a",
+        "ITL_RETAINED_JARS_DIGEST": "f18a2f005a821a0f61eee0b72ed0b23be466059d2405435bf75aef3e52b1938a"
+      },
+      "bundleDigest": "555071f9b157e9a5fb469ab0a8fb769d9ed34caba6af83b93136800527af380d",
+      "receiptAt": "2026-12-24T01:49:21+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/avro.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/java/11.0.33.0+10-tem",
+          "verified": true,
+          "sha256": "aac693f9ff4b4811889541958e14300f106bd582c34c09af55d89a79b777cd42",
+          "files": 488,
+          "bytes": 325799546
+        },
+        {
+          "path": "~/.sdkman/candidates/java/17.0.21.0+9-tem",
+          "verified": true,
+          "sha256": "e43893dab25242ee568a7b7357bc31af6a3eee1c747c8d5033dde82100779003",
+          "files": 454,
+          "bytes": 332654293
+        },
+        {
+          "path": "~/.sdkman/candidates/maven/3.10.0",
+          "verified": true,
+          "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+          "files": 113,
+          "bytes": 11784219
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261224-014317-resolve-3baeeda700f6-a4-build-the-jars-a",
+        "host": "claude-vm",
+        "sourceLists": "acb17f5557416cb9f16f084c38a7b2cedc6b93847fca18f9e86328067668798d"
+      },
+      "downloadWaitSeconds": 0,
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "jvmcontract": {
+    "libTree": "923a3e643ebd22e7bf960f498706de1d03e488ed",
+    "path": "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/923a3e643ebd22e7bf960f498706de1d03e488ed/jvmcontract",
+    "built": false
+  },
+  "preparationSeconds": 28.6,
+  "declared": [
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/checked/A4-words",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 11
+      },
+      "producer": "20261225-130102-proof-01-checked-a4-words-811572ef.001.620b6d"
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/checked-steps/A4-words",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 11
+      },
+      "producer": "20261225-130102-proof-01-checked-a4-words-811572ef.001.620b6d"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 2,
+      "preparation": 0,
+      "ran": 2,
+      "asExpected": 2,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 2175.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 42.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 28.6,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 12.5,
+      "state": "measured",
+      "ran": 2,
+      "planned": 2
+    },
+    "cpuSeconds": 15.7,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "proof": 12.5
+    },
+    "queue": {
+      "writtenAt": "2026-12-25T13:08:19+00:00",
+      "announcedAt": null,
+      "seenAt": "2026-12-25T13:09:54+00:00",
+      "admittedAt": "2026-12-25T13:37:17+00:00",
+      "startedAt": "2026-12-25T13:37:17+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 1643.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 1738.0,
+        "state": "measured"
+      },
+      "decisions": [
+        {
+          "state": "deferred",
+          "why": "waiting for shared memory capacity",
+          "at": "2026-12-25T13:09:58+00:00"
+        }
+      ],
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "conclusion": {
+    "workload": "verification",
+    "verdict": "none",
+    "scope": "the claims this job's steps put to a checker, at the bounds and the source revision of the job",
+    "counts": {
+      "established": 0,
+      "refuted": 0,
+      "open": 0
+    },
+    "asExpected": {
+      "examples": 0,
+      "unexpected": 0
+    },
+    "evidence": "the verdict lines in each step's `signals`, with their line numbers in its log"
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261225T133800Z-0003337b05d624e2",
+      "outputs": "20261225T133800Z-1508381b2b525165",
+      "diff": "20261225T133800Z-221143b8bb6c3caf"
+    }
+  },
+  "storage": {
+    "allocation": "20261225-130102-proof-01-checked-a4-words-811572ef.001.620b6d",
+    "generation": "da922c9a23fc28514ee5b7797c23acb0",
+    "access": "ordinary",
+    "review": {
+      "members": 59,
+      "bytes": 279841,
+      "allocation": "67660842c3b27f16eaab3d87120a00a2",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 3221225472,
+    "freeAtStartBytes": 346942152704,
+    "peakBytes": 4130234368,
+    "endBytes": 4130234368,
+    "retainedBytes": 4130234368,
+    "samples": 4,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 4130213888,
+        "bytes": 4130213888,
+        "inodes": 156073
+      }
+    }
+  }
+}

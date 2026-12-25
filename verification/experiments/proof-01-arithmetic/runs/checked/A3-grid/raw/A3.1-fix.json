@@ -1,0 +1,196 @@
+[
+  {
+    "wire_version": 1,
+    "verdict": "verified",
+    "target": "Study#grid(int, int, int, int)",
+    "domain": "a: int × b: int × c: int × d: int",
+    "assume": "a >= 0 && a <= 7 && b >= 0 && b <= 3 && c >= 0 && c <= 7 && d >= 0 && d <= 3",
+    "assert": "result",
+    "throws": [],
+    "throws_checked": [],
+    "counterexample": null,
+    "proof": "jvmcontract's own checker (CaDiCaL): 1 properties proved over a: int × b: int × c: int × d: int in 2.3 s; loops unwound 128 times with unwinding assertions",
+    "problem": null,
+    "statement": "/tmp/proof-01-oybgapmd/fix/tmp/jvmcontract-property-214-1798205127183425586-0/harness/PropertyHarness.java",
+    "findings": [],
+    "output": "✓ Study#grid(int, int, int, int) satisfies `result` on every input where a >= 0 && a <= 7 && b >= 0 && b <= 3 && c >= 0 && c <= 7 && d >= 0 && d <= 3 (jvmcontract's own checker (CaDiCaL): 1 properties proved over a: int × b: int × c: int × d: int in 2.3 s; loops unwound 128 times with unwinding assertions)\n  not vacuous: grid(a=7, b=3, c=7, d=3) reaches the calls\n",
+    "work": "/tmp/proof-01-oybgapmd/fix/tmp/jvmcontract-property-214-1798205127183425586-0",
+    "search": {
+      "engine": "native",
+      "checker": "jvmcontract's own checker (CaDiCaL)",
+      "seconds": 2.280740941,
+      "properties": 1,
+      "unwind": 128,
+      "max_array_length": 16,
+      "stage": null,
+      "native": {
+        "paths": 1032,
+        "merges": 0,
+        "solver_calls": 8,
+        "conflicts": 14,
+        "inputs_tried": 1024,
+        "calls_tried": 1023,
+        "solving_seconds": 0.000061946,
+        "gates_evaluated": 370,
+        "evaluating_seconds": 0.002745171,
+        "divisions": 0,
+        "divisions_built": 0,
+        "multiplications": 0,
+        "multiplications_built": 0,
+        "quotients": 1582,
+        "common_divisors": 780,
+        "variables": 237,
+        "clauses": 355,
+        "seconds": 2.279495296,
+        "loading_seconds": 0.001288206,
+        "decoding_seconds": 0.00024491,
+        "encoding_seconds": 0.455586655,
+        "witness_seconds": 0.0
+      },
+      "gap_mode": "strict",
+      "deadline_seconds": 120.0,
+      "runs": [
+        {
+          "checker": "native",
+          "purpose": "proof",
+          "stage": null,
+          "budget_seconds": 120.0,
+          "seconds": 2.279,
+          "ended": "verified",
+          "ending": "verified",
+          "phases": {
+            "loading": 0.001,
+            "lowering": 0.0,
+            "symbolic": 1.822,
+            "encoding": 0.456,
+            "solving": 0.0,
+            "trace": 0.0,
+            "other": 0.0
+          },
+          "formula": {
+            "variables": 237,
+            "clauses": 355
+          }
+        },
+        {
+          "checker": "native",
+          "purpose": "probe",
+          "stage": null,
+          "budget_seconds": 117.719,
+          "seconds": 0.011,
+          "ended": "violation",
+          "ending": "counterexample",
+          "phases": {
+            "loading": 0.0,
+            "lowering": 0.0,
+            "symbolic": 0.011,
+            "encoding": 0.0,
+            "solving": 0.0,
+            "trace": 0.0,
+            "other": 0.0
+          },
+          "formula": {
+            "variables": 390,
+            "clauses": 784
+          }
+        }
+      ],
+      "phases": {
+        "seconds": 2.309,
+        "setup": 0.0,
+        "harness": 0.0,
+        "gaps": 0.0,
+        "contracts": 0.0,
+        "runs": 2.29,
+        "replay": 0.0,
+        "jvm": 0.0,
+        "other": 0.019
+      }
+    },
+    "stated": {
+      "kind": "property",
+      "domain": {
+        "parameters": [
+          {
+            "name": "a",
+            "type": "int",
+            "kind": "primitive",
+            "null": false
+          },
+          {
+            "name": "b",
+            "type": "int",
+            "kind": "primitive",
+            "null": false
+          },
+          {
+            "name": "c",
+            "type": "int",
+            "kind": "primitive",
+            "null": false
+          },
+          {
+            "name": "d",
+            "type": "int",
+            "kind": "primitive",
+            "null": false
+          }
+        ],
+        "shared_arrays": false,
+        "text": "a: int × b: int × c: int × d: int"
+      },
+      "assumptions": [
+        {
+          "kind": "precondition",
+          "text": "a >= 0 && a <= 7 && b >= 0 && b <= 3 && c >= 0 && c <= 7 && d >= 0 && d <= 3",
+          "basis": "stated"
+        },
+        {
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+          "basis": "engine"
+        }
+      ],
+      "observations": {
+        "result": "the result and the parameters, against result",
+        "exceptions": "none may be thrown"
+      },
+      "bounds": {
+        "unwind": 128,
+        "max_array_length": null,
+        "complete": true
+      },
+      "models": {
+        "used": true,
+        "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
+        "classes": 40,
+        "jdk": "21.0.13"
+      },
+      "checker": {
+        "engine": "native",
+        "name": "jvmcontract's own checker (CaDiCaL)",
+        "solver": "CaDiCaL 1.9.5 (bundled)",
+        "fallback": null,
+        "sat": {
+          "solver": "CaDiCaL",
+          "version": "1.9.5",
+          "source": "bundled by the Rust crate cadical 0.1.16",
+          "configuration": [
+            "CaDiCaL's default options",
+            "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
+            "the run's deadline through CaDiCaL's terminate callback",
+            "native per-call conflict limits, with deterministic termination polls for scheduling"
+          ]
+        }
+      },
+      "gap_mode": "strict",
+      "confirmation": null,
+      "vacuity": {
+        "status": "non-vacuous",
+        "basis": "probe",
+        "text": "Some input in the domain reaches the calls: the tool's own checker found grid(a=7, b=3, c=7, d=3).",
+        "witness": "grid(a=7, b=3, c=7, d=3)"
+      }
+    }
+  }
+]

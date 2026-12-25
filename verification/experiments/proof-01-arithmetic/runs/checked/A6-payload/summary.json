@@ -1,0 +1,473 @@
+{
+ "case": "A6",
+ "part": "payload",
+ "label": "checked",
+ "registration": {
+  "file": "registration.json",
+  "sha256": "f4fe192b2742e8186f9ec7cff55307bb20ac44a00ab3f5d1701c134b7d959961"
+ },
+ "options": {
+  "engine": "native",
+  "gaps": "strict",
+  "unwind": 32,
+  "array": 16,
+  "seconds": 120
+ },
+ "checker": {
+  "sha256": "0b24555ba2ba8251b93ea2f2dfcd4037a4d57f2362b7502858dca1b16494f57f",
+  "libTree": "923a3e643ebd22e7bf960f498706de1d03e488ed",
+  "settings": {
+   "JVMCONTRACT_JBMC_MEMORY_MB": "5632",
+   "JVMCONTRACT_JAVA_OPTS": "-Xmx3686m"
+  }
+ },
+ "job": "20261225-130102-proof-01-checked-a6-payload-ee91c507",
+ "source": "9d4a8829ef00b471566cc8e334f02ec9f7e77e6c",
+ "sides": {
+  "parent": {
+   "classPath": [
+    {
+     "file": "parent/commons-lang3-3.21.0-SNAPSHOT.jar",
+     "sha256": "67fcc88af295c302dffa3e460b57ded6b10a3664bf25a5c6744c606e8f57d95f"
+    },
+    {
+     "file": "dependencies/byte-buddy-1.17.5.jar",
+     "sha256": "71568c9f8396677219f650268fbf6493ded484edcdbdf2dae6129ca5be81e8db"
+    },
+    {
+     "file": "dependencies/objenesis-3.4.jar",
+     "sha256": "95488102feaf2e2858adf6b299353677dac6c15294006f8ed1c5556f8e3cd251"
+    },
+    {
+     "file": "dependencies/mockito-inline-4.11.0.jar",
+     "sha256": "ee52e1c299a632184fba274a9370993e09140429f5e516e6c5570fd6574b297f"
+    },
+    {
+     "file": "dependencies/mockito-core-4.11.0.jar",
+     "sha256": "4b909690cab288c761eb94c0bf0e814496cf3921d8affac84cd87774530351e5"
+    },
+    {
+     "file": "dependencies/byte-buddy-agent-1.12.19.jar",
+     "sha256": "3a70240de7cdcde04e7c504c2327d7035b9c25ae0206881e3bf4e6798a273ed8"
+    }
+   ],
+   "origins": [
+    "origin /tmp/proof-01-5zjguxdo/deployment/parent/commons-lang3-3.21.0-SNAPSHOT.jar 89f3f0cb8ad761079cacfe326555a0862f182a8fa752a770a7c0b35aa915dffa"
+   ],
+   "table": {},
+   "studies": {
+    "Payload.class": "c508770a9964fe33de6e350eb8cc70cb9b21f748de06c816b9efee8bbbf2771c",
+    "Study.class": "975eeb77018674f301d45f841067e6d01fe231974e976282a9c1c1be364f8bb8"
+   }
+  },
+  "fix": {
+   "classPath": [
+    {
+     "file": "fix/commons-lang3-3.21.0-SNAPSHOT.jar",
+     "sha256": "5489541c16fe228f13443d8c7bb951722da80b25c56b73412707cab4011b032c"
+    },
+    {
+     "file": "dependencies/byte-buddy-1.17.5.jar",
+     "sha256": "71568c9f8396677219f650268fbf6493ded484edcdbdf2dae6129ca5be81e8db"
+    },
+    {
+     "file": "dependencies/objenesis-3.4.jar",
+     "sha256": "95488102feaf2e2858adf6b299353677dac6c15294006f8ed1c5556f8e3cd251"
+    },
+    {
+     "file": "dependencies/mockito-inline-4.11.0.jar",
+     "sha256": "ee52e1c299a632184fba274a9370993e09140429f5e516e6c5570fd6574b297f"
+    },
+    {
+     "file": "dependencies/mockito-core-4.11.0.jar",
+     "sha256": "4b909690cab288c761eb94c0bf0e814496cf3921d8affac84cd87774530351e5"
+    },
+    {
+     "file": "dependencies/byte-buddy-agent-1.12.19.jar",
+     "sha256": "3a70240de7cdcde04e7c504c2327d7035b9c25ae0206881e3bf4e6798a273ed8"
+    }
+   ],
+   "origins": [
+    "origin /tmp/proof-01-5zjguxdo/deployment/fix/commons-lang3-3.21.0-SNAPSHOT.jar fc88d76d84a35f65b86cbbb392f8fa15bc44f3ba15f1a391289fbaf0829178e3"
+   ],
+   "table": {},
+   "studies": {
+    "Payload.class": "c508770a9964fe33de6e350eb8cc70cb9b21f748de06c816b9efee8bbbf2771c",
+    "Study.class": "975eeb77018674f301d45f841067e6d01fe231974e976282a9c1c1be364f8bb8"
+   }
+  }
+ },
+ "checks": [
+  {
+   "id": "A6.unordered",
+   "side": "fix",
+   "role": "operation",
+   "predicted": "established",
+   "seconds": 0.073,
+   "cpuSeconds": 0.06,
+   "peakBytes": 35995648,
+   "exit": 0,
+   "raw": "A6.unordered-fix.json",
+   "rawSha256": "c845ad1154e4c0fca784ada16417879cd3cbbea68f6f20ad6ea13dc8f5260ad8",
+   "facts": {
+    "verdict": "verified",
+    "complete": true,
+    "vacuity": "non-vacuous",
+    "fresh": true,
+    "reproduced": null,
+    "replayedBy": null
+   },
+   "gaps": [],
+   "stated": {
+    "mode": "strict",
+    "engine": "native"
+   },
+   "statistics": {
+    "paths": 4,
+    "merges": 0,
+    "solver_calls": 20,
+    "conflicts": 48,
+    "calls_drawn": 4,
+    "solving_seconds": 0.000712838,
+    "gates_evaluated": 659,
+    "evaluating_seconds": 0.000314078,
+    "divisions": 0,
+    "divisions_built": 0,
+    "multiplications": 0,
+    "multiplications_built": 0,
+    "variables": 2018,
+    "clauses": 5560,
+    "seconds": 0.01197234,
+    "loading_seconds": 0.00013863,
+    "decoding_seconds": 8.561e-05,
+    "encoding_seconds": 0.002052791,
+    "witness_seconds": 0.0,
+    "runs": [
+     {
+      "checker": "native",
+      "purpose": "proof",
+      "ended": "verified",
+      "ending": "verified",
+      "seconds": 0.012
+     },
+     {
+      "checker": "native",
+      "purpose": "probe",
+      "ended": "violation",
+      "ending": "counterexample",
+      "seconds": 0.008
+     }
+    ]
+   },
+   "outcome": "established",
+   "asPredicted": true
+  },
+  {
+   "id": "A6.addition",
+   "side": "fix",
+   "role": "operation",
+   "predicted": "established",
+   "seconds": 0.073,
+   "cpuSeconds": 0.06,
+   "peakBytes": 35434496,
+   "exit": 0,
+   "raw": "A6.addition-fix.json",
+   "rawSha256": "b9097747ed7ec17fcf3db28dc4097dcc5de2bb06d028a04616e87dee65959951",
+   "facts": {
+    "verdict": "verified",
+    "complete": true,
+    "vacuity": "non-vacuous",
+    "fresh": true,
+    "reproduced": null,
+    "replayedBy": null
+   },
+   "gaps": [],
+   "stated": {
+    "mode": "strict",
+    "engine": "native"
+   },
+   "statistics": {
+    "paths": 4,
+    "merges": 0,
+    "solver_calls": 20,
+    "conflicts": 48,
+    "calls_drawn": 4,
+    "solving_seconds": 0.000710629,
+    "gates_evaluated": 659,
+    "evaluating_seconds": 0.000308961,
+    "divisions": 0,
+    "divisions_built": 0,
+    "multiplications": 0,
+    "multiplications_built": 0,
+    "variables": 2018,
+    "clauses": 5560,
+    "seconds": 0.011773758,
+    "loading_seconds": 0.000114865,
+    "decoding_seconds": 8.1863e-05,
+    "encoding_seconds": 0.002039922,
+    "witness_seconds": 0.0,
+    "runs": [
+     {
+      "checker": "native",
+      "purpose": "proof",
+      "ended": "verified",
+      "ending": "verified",
+      "seconds": 0.012
+     },
+     {
+      "checker": "native",
+      "purpose": "probe",
+      "ended": "violation",
+      "ending": "counterexample",
+      "seconds": 0.008
+     }
+    ]
+   },
+   "outcome": "established",
+   "asPredicted": true
+  },
+  {
+   "id": "A6.classified",
+   "side": "fix",
+   "role": "operation",
+   "predicted": "established",
+   "seconds": 0.063,
+   "cpuSeconds": 0.057,
+   "peakBytes": 34955264,
+   "exit": 0,
+   "raw": "A6.classified-fix.json",
+   "rawSha256": "c5443297d63880a9da08ba73ea90d855e79bda8613ed34bef968ef8752b282c0",
+   "facts": {
+    "verdict": "verified",
+    "complete": true,
+    "vacuity": "non-vacuous",
+    "fresh": true,
+    "reproduced": null,
+    "replayedBy": null
+   },
+   "gaps": [],
+   "stated": {
+    "mode": "strict",
+    "engine": "native"
+   },
+   "statistics": {
+    "paths": 1,
+    "merges": 0,
+    "solver_calls": 2,
+    "conflicts": 1,
+    "calls_drawn": 2,
+    "solving_seconds": 5.4993e-05,
+    "gates_evaluated": 258,
+    "evaluating_seconds": 4.5737e-05,
+    "divisions": 0,
+    "divisions_built": 0,
+    "multiplications": 0,
+    "multiplications_built": 0,
+    "variables": 259,
+    "clauses": 671,
+    "seconds": 0.008459744,
+    "loading_seconds": 0.000150172,
+    "decoding_seconds": 0.000177052,
+    "encoding_seconds": 0.000247436,
+    "witness_seconds": 0.0,
+    "runs": [
+     {
+      "checker": "native",
+      "purpose": "proof",
+      "ended": "verified",
+      "ending": "verified",
+      "seconds": 0.008
+     },
+     {
+      "checker": "native",
+      "purpose": "probe",
+      "ended": "violation",
+      "ending": "counterexample",
+      "seconds": 0.008
+     }
+    ]
+   },
+   "outcome": "established",
+   "asPredicted": true
+  },
+  {
+   "id": "A6.n-finite",
+   "side": "fix",
+   "role": "negative",
+   "predicted": "refuted",
+   "seconds": 0.065,
+   "cpuSeconds": 0.06,
+   "peakBytes": 35991552,
+   "exit": 1,
+   "raw": "A6.n-finite-fix.json",
+   "rawSha256": "b9c87105116621a207c29fea2f93fe9be57205655136878cdef03008b009b7a5",
+   "facts": {
+    "verdict": "violation",
+    "complete": false,
+    "vacuity": null,
+    "fresh": true,
+    "reproduced": true,
+    "replayedBy": "interpreter"
+   },
+   "gaps": [],
+   "stated": {
+    "mode": "strict",
+    "engine": "native"
+   },
+   "statistics": {
+    "paths": 1,
+    "merges": 0,
+    "solver_calls": 5,
+    "conflicts": 11,
+    "calls_drawn": 5,
+    "solving_seconds": 4.3352e-05,
+    "gates_evaluated": 0,
+    "evaluating_seconds": 5.4431e-05,
+    "divisions": 0,
+    "divisions_built": 0,
+    "multiplications": 0,
+    "multiplications_built": 0,
+    "variables": 422,
+    "clauses": 916,
+    "seconds": 0.008075272,
+    "loading_seconds": 0.000274593,
+    "decoding_seconds": 6.0723e-05,
+    "encoding_seconds": 0.000321708,
+    "witness_seconds": 5.3949e-05,
+    "runs": [
+     {
+      "checker": "native",
+      "purpose": "proof",
+      "ended": "violation",
+      "ending": "counterexample",
+      "seconds": 0.008
+     }
+    ]
+   },
+   "witness": [
+    0
+   ],
+   "replay": {
+    "fix": "return false"
+   },
+   "outcome": "refuted",
+   "asPredicted": true
+  },
+  {
+   "id": "A6.open-kept",
+   "side": "fix",
+   "role": "must-stay-open",
+   "predicted": "undecided",
+   "seconds": 0.064,
+   "cpuSeconds": 0.045,
+   "peakBytes": 34480128,
+   "exit": 1,
+   "raw": "A6.open-kept-fix.json",
+   "rawSha256": "9c9e1efb722d65dbe6f082255d4927ce353f22a2d0b334eb3d030ea0b23a29d5",
+   "facts": {
+    "verdict": "unverifiable",
+    "complete": false,
+    "vacuity": null,
+    "fresh": true,
+    "reproduced": null,
+    "replayedBy": null
+   },
+   "gaps": [],
+   "stated": {
+    "mode": "strict",
+    "engine": "native"
+   },
+   "statistics": {
+    "paths": 2,
+    "merges": 0,
+    "solver_calls": 5,
+    "conflicts": 39,
+    "calls_drawn": 3,
+    "solving_seconds": 0.000115877,
+    "gates_evaluated": 470,
+    "evaluating_seconds": 8.7564e-05,
+    "divisions": 0,
+    "divisions_built": 0,
+    "multiplications": 0,
+    "multiplications_built": 0,
+    "variables": 484,
+    "clauses": 1045,
+    "seconds": 0.012124325,
+    "loading_seconds": 0.000288479,
+    "decoding_seconds": 6.885e-05,
+    "encoding_seconds": 0.000402789,
+    "witness_seconds": 0.0,
+    "runs": [
+     {
+      "checker": "native",
+      "purpose": "proof",
+      "ended": "no-verdict",
+      "ending": "no-verdict",
+      "seconds": 0.012
+     }
+    ]
+   },
+   "outcome": "undecided",
+   "blocker": "a candidate counterexample on a path with an unspecified NaN encoding requires an independent JVM observation",
+   "asPredicted": true
+  },
+  {
+   "id": "A6.open-canonical",
+   "side": "fix",
+   "role": "must-stay-open",
+   "predicted": "undecided",
+   "seconds": 0.053,
+   "cpuSeconds": 0.045,
+   "peakBytes": 35217408,
+   "exit": 1,
+   "raw": "A6.open-canonical-fix.json",
+   "rawSha256": "314f6ce681e10c8df9be3f5cd7961b7fe2b5f6bb1b66415ddad957327e2e09b0",
+   "facts": {
+    "verdict": "unverifiable",
+    "complete": false,
+    "vacuity": null,
+    "fresh": true,
+    "reproduced": null,
+    "replayedBy": null
+   },
+   "gaps": [],
+   "stated": {
+    "mode": "strict",
+    "engine": "native"
+   },
+   "statistics": {
+    "paths": 2,
+    "merges": 0,
+    "solver_calls": 5,
+    "conflicts": 30,
+    "calls_drawn": 5,
+    "solving_seconds": 0.00012164,
+    "gates_evaluated": 366,
+    "evaluating_seconds": 8.8867e-05,
+    "divisions": 0,
+    "divisions_built": 0,
+    "multiplications": 0,
+    "multiplications_built": 0,
+    "variables": 432,
+    "clauses": 837,
+    "seconds": 0.008753936,
+    "loading_seconds": 0.000287437,
+    "decoding_seconds": 6.5623e-05,
+    "encoding_seconds": 0.000350307,
+    "witness_seconds": 0.0,
+    "runs": [
+     {
+      "checker": "native",
+      "purpose": "proof",
+      "ended": "no-verdict",
+      "ending": "no-verdict",
+      "seconds": 0.009
+     }
+    ]
+   },
+   "outcome": "undecided",
+   "blocker": "a candidate counterexample on a path with an unspecified NaN encoding requires an independent JVM observation",
+   "asPredicted": true
+  }
+ ]
+}

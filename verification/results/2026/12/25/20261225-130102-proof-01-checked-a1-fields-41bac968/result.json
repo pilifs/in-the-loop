@@ -1,0 +1,1003 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261225-130102-proof-01-checked-a1-fields-41bac968",
+  "title": "A1 fields · Unsigned fields in signed holders",
+  "status": "passed",
+  "summary": "passed: 2 passed step(s) in 10.1s, peak 119.7 MiB (estimated 3m00s, 4.0 GiB); 44 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/25/20261225-130102-proof-01-checked-a1-fields-41bac968.json",
+    "sha256": "d4c4fa05500a12e387b76febf4fac30dacb73cdb95f2761a39edc518cb175577",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261225-130102-proof-01-checked-a1-fields-41bac968",
+      "title": "A1 fields · Unsigned fields in signed holders",
+      "description": "The registered obligations of the seven cases again, on the same deployments, studies, bounds and time limits as the batch proof-01-closing. The checker is the one of this commit. It gives a division by zero one value in every part, where a false claim could be proved before. No registered row is known to have used that step, so the same answers are expected. Each row is asked twice. The second time the checker holds every step of its own to real arithmetic at the inputs it tried, and stops at a wrong one (JVMCONTRACT_CHECK_STEPS=1). An obligation left open is a result here. The step fails when a control gets an impossible verdict, and when the checker stops itself.",
+      "purpose": "verify",
+      "workload": "verification",
+      "labels": {
+        "capability": [
+          "jvmcontract:prove",
+          "jvmcontract:equivalence",
+          "public:jvm"
+        ]
+      },
+      "expected": "exits 0. Each summary.json gives one outcome for each obligation and side, and a first blocker for each that stays open",
+      "case": "A1",
+      "batch": {
+        "id": "proof-01-checked",
+        "row": "A1-fields",
+        "work": "41bac968116003ee963dad3b0b539632a7db212747a8753c7ce358b4e19bfa16"
+      },
+      "submitted": {
+        "at": "2026-12-25T13:01:02+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "9dfdd154e00871b6d379a404d6537e106ca6c3a68580a2a0bc4c0879c2a722a0"
+        }
+      ],
+      "requires": [
+        "java",
+        "javac",
+        "jvmcontract"
+      ],
+      "resources": {
+        "cpus": 2,
+        "memory": "4G",
+        "duration": "3m",
+        "timeout": "90m",
+        "disk": "3G"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "measure",
+          "phase": "proof",
+          "run": "python3 verification/experiments/proof-01-arithmetic/measure.py A1 checked --part fields"
+        },
+        {
+          "name": "check steps",
+          "phase": "proof",
+          "run": "JVMCONTRACT_CHECK_STEPS=1 python3 verification/experiments/proof-01-arithmetic/measure.py A1 checked-steps --part fields --no-table"
+        }
+      ],
+      "outputs": [
+        "verification/experiments/proof-01-arithmetic/runs/checked/A1-fields",
+        "verification/experiments/proof-01-arithmetic/runs/checked-steps/A1-fields"
+      ]
+    }
+  },
+  "sourceCommit": "9d4a8829ef00b471566cc8e334f02ec9f7e77e6c",
+  "runnerRoles": {
+    "source": "9d4a8829ef00b471566cc8e334f02ec9f7e77e6c",
+    "requiredLevel": 2,
+    "capabilities": [
+      "resources.disk"
+    ],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "d8eee92a9d1579f58cea0863059cc0927c3911ae",
+        "digest": "9a030b230f20f3c8969994e802286c203144ade7841c94080c0be53eaa3757ee",
+        "formatLevel": 13
+      },
+      "inputs": [
+        {
+          "key": "9dfdd154e00871b6d379a404d6537e106ca6c3a68580a2a0bc4c0879c2a722a0",
+          "bundleDigest": "6216bafed54dec11fdd57d1a2545e9aeed620e487246b321438df61eb5f99737",
+          "resolvedBy": {
+            "job": "20261223-225553-resolve-9dfdd154e008-a1-build-the-jars-a",
+            "host": "claude-vm"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "d8eee92a9d1579f58cea0863059cc0927c3911ae",
+        "digest": "9a030b230f20f3c8969994e802286c203144ade7841c94080c0be53eaa3757ee",
+        "formatLevel": 13
+      }
+    }
+  },
+  "startedAt": "2026-12-25T13:09:54+00:00",
+  "finishedAt": "2026-12-25T13:15:38+00:00",
+  "wallSeconds": 344.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3837924,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "assignment": {
+      "schema": "itl-worker-slots/v1",
+      "instance": "d4920dd8579d44c78e92ec72924c9b04",
+      "sequence": 20,
+      "active": [],
+      "early": false
+    },
+    "capacity": {
+      "schema": "itl-runner-capacity/v1",
+      "active": [],
+      "floorBytes": 8589934592,
+      "probes": [
+        {
+          "cpus": 2.0,
+          "memoryBytes": 8589934592,
+          "availableBytes": 89521745920
+        }
+      ]
+    },
+    "code": {
+      "digest": "9a030b230f20f3c8969994e802286c203144ade7841c94080c0be53eaa3757ee",
+      "commit": "d8eee92a9d1579f58cea0863059cc0927c3911ae",
+      "formatLevel": 13
+    }
+  },
+  "limits": {
+    "cpus": 2.0,
+    "memoryLimitBytes": 6442450944,
+    "timeoutSeconds": 5400.0
+  },
+  "estimate": {
+    "cpus": 2.0,
+    "memoryBytes": 4294967296,
+    "durationSeconds": 180.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 125521920,
+    "wallSeconds": 10.1,
+    "cpuSeconds": 14.6,
+    "memoryOfEstimate": 0.03,
+    "durationOfEstimate": 0.06
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "java": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+      "javac": "javac 25.0.5",
+      "jbmc": "6.11.0 (cbmc-6.11.0)",
+      "tlc": "2.0 2024-08-08",
+      "tla2toolsJar": "/home/filip/tools/tla2tools.jar",
+      "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+      "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "measure",
+      "run": "python3 verification/experiments/proof-01-arithmetic/measure.py A1 checked --part fields",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 5.023139863013057,
+        "truncated": false
+      },
+      "timeoutSeconds": 5400.0,
+      "cancelled": false,
+      "wallSeconds": 5.223,
+      "cpuSeconds": 7.635,
+      "cpuThrottledSeconds": 0.661,
+      "peakMemoryBytes": 117559296,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-measure.log",
+        "lines": 21,
+        "bytes": 1642,
+        "sha256": "de5440a070a80feb9c3edb27698a6d6c20f93b6ad30beef7c2cced97b9b41f29",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "A1.1                   parent  refuted      as predicted         0.031 s  [-15584170]",
+        "A1.1                   fix     established  as predicted         0.041 s  ",
+        "A1.1-parent-value      parent  established  as predicted         0.031 s  ",
+        "A1.1-parent-value      fix     refuted      as predicted         0.041 s  [-15584170]",
+        "A1.2                   parent  established  as predicted         0.031 s  ",
+        "A1.2                   fix     established  as predicted         0.041 s  ",
+        "A1.3                   parent  refuted      as predicted         0.041 s  [-1]",
+        "A1.3                   fix     established  as predicted         0.032 s  ",
+        "A1.4                   parent  established  as predicted         0.041 s  ",
+        "A1.4                   fix     established  as predicted         0.042 s  ",
+        "A1.5                   parent  refuted      as predicted         0.031 s  [-1]",
+        "A1.5                   fix     established  as predicted         0.051 s  ",
+        "A1.6                   parent  refuted      as predicted         0.062 s  [-1, 63]",
+        "A1.6                   fix     established  as predicted         0.041 s  ",
+        "A1.long-definition     fix     established  as predicted         0.041 s  ",
+        "A1.long-count          fix     established  as predicted         0.051 s  ",
+        "A1.int-definition      fix     established  as predicted         0.041 s  ",
+        "A1.int-count           fix     established  as predicted         0.041 s  ",
+        "A1.n-arithmetic-shift  fix     refuted      as predicted         0.041 s  [-1]",
+        "A1.n-zero              fix     refuted      as predicted         0.061 s  [0]",
+        "A1.n-sign              fix     refuted      as predicted         0.051 s  [-9223372036854775808]"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "proof",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    },
+    {
+      "index": 2,
+      "name": "check steps",
+      "run": "JVMCONTRACT_CHECK_STEPS=1 python3 verification/experiments/proof-01-arithmetic/measure.py A1 checked-steps --part fields --no-table",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 4.6370128080016,
+        "truncated": false
+      },
+      "timeoutSeconds": 5400.0,
+      "cancelled": false,
+      "wallSeconds": 4.838,
+      "cpuSeconds": 7.0,
+      "cpuThrottledSeconds": 0.538,
+      "peakMemoryBytes": 125521920,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/2-check-steps.log",
+        "lines": 21,
+        "bytes": 1642,
+        "sha256": "a978edf35f056f89f2d384b3b5671865d8d4132fb85adf62de21cecf000b17be",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "A1.1                   parent  refuted      as predicted         0.041 s  [-15584170]",
+        "A1.1                   fix     established  as predicted         0.041 s  ",
+        "A1.1-parent-value      parent  established  as predicted         0.031 s  ",
+        "A1.1-parent-value      fix     refuted      as predicted         0.031 s  [-15584170]",
+        "A1.2                   parent  established  as predicted         0.051 s  ",
+        "A1.2                   fix     established  as predicted         0.041 s  ",
+        "A1.3                   parent  refuted      as predicted         0.031 s  [-1]",
+        "A1.3                   fix     established  as predicted         0.031 s  ",
+        "A1.4                   parent  established  as predicted         0.031 s  ",
+        "A1.4                   fix     established  as predicted         0.031 s  ",
+        "A1.5                   parent  refuted      as predicted         0.051 s  [-1]",
+        "A1.5                   fix     established  as predicted         0.031 s  ",
+        "A1.6                   parent  refuted      as predicted         0.051 s  [-1, 63]",
+        "A1.6                   fix     established  as predicted         0.051 s  ",
+        "A1.long-definition     fix     established  as predicted         0.031 s  ",
+        "A1.long-count          fix     established  as predicted         0.044 s  ",
+        "A1.int-definition      fix     established  as predicted         0.051 s  ",
+        "A1.int-count           fix     established  as predicted         0.051 s  ",
+        "A1.n-arithmetic-shift  fix     refuted      as predicted         0.051 s  [-1]",
+        "A1.n-zero              fix     refuted      as predicted         0.051 s  [0]",
+        "A1.n-sign              fix     refuted      as predicted         0.051 s  [-9223372036854775808]"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "proof",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/checked/A1-fields/raw/A1.1-fix.json",
+      "change": "added",
+      "bytes": 5319,
+      "sha256": "95d3bbcdff45866ca494608e044daca1bdae7c902f3d52fb750caa2da8091dd8",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/checked/A1-fields/raw/A1.1-parent-value-fix.json",
+      "change": "added",
+      "bytes": 5702,
+      "sha256": "bc1106932f7220dab756e0e92a81e6d91d2b6cf0112c7730f1d1670f37dea466",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/checked/A1-fields/raw/A1.1-parent-value-parent.json",
+      "change": "added",
+      "bytes": 5345,
+      "sha256": "c64c414be953d0f4310a9842011aa69279f9f5dbce1dc27c7befab7d005e80af",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/checked/A1-fields/raw/A1.1-parent.json",
+      "change": "added",
+      "bytes": 5676,
+      "sha256": "b58e6daaec2ef783d59e7f79e11aebf69d47c947cca4cb8be3e4f447adb2e9b8",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/checked/A1-fields/raw/A1.2-fix.json",
+      "change": "added",
+      "bytes": 5318,
+      "sha256": "1b797d12186b439d937c83c0db26ca378ee5f346159e4df201a60f3eb3cdcb61",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/checked/A1-fields/raw/A1.2-parent.json",
+      "change": "added",
+      "bytes": 5326,
+      "sha256": "84bb4ce272ecae4173d1fceb85083a3515dcfef61d39966a7c4d6464ea3eb8c7",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/checked/A1-fields/raw/A1.3-fix.json",
+      "change": "added",
+      "bytes": 5210,
+      "sha256": "e2912ca78e0f6dfa2efacbe69b8c90e7ea09e030ce66d4cd1ac62a7d15f49fc0",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/checked/A1-fields/raw/A1.3-parent.json",
+      "change": "added",
+      "bytes": 5672,
+      "sha256": "a1b96bf0dcc1ce29cb496595f3c98324700e6839f9523c341bd6770791214a8a",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/checked/A1-fields/raw/A1.4-fix.json",
+      "change": "added",
+      "bytes": 5462,
+      "sha256": "7b878fb11a9cbadac8b0507128efb401cd100b2c802b28176aa783cfdd309657",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/checked/A1-fields/raw/A1.4-parent.json",
+      "change": "added",
+      "bytes": 5467,
+      "sha256": "6dd01ff9155cb1e63c7090a5d8bbc800c7ccea89755197b29b7bf6e39d353dec",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/checked/A1-fields/raw/A1.5-fix.json",
+      "change": "added",
+      "bytes": 5258,
+      "sha256": "168050e9c85c981e0d70346d11c75173f6b49f91ecf76ee59f635ce5e5aaf346",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/checked/A1-fields/raw/A1.5-parent.json",
+      "change": "added",
+      "bytes": 5706,
+      "sha256": "b85ba594109bafe374ae8ff5948056531fab4e90b2dfce587683bde1b9bfc58f",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/checked/A1-fields/raw/A1.6-fix.json",
+      "change": "added",
+      "bytes": 5633,
+      "sha256": "aa399a143a141779502ba33f67462735a8cfa44e8442b90d97f1f331dd5788d7",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/checked/A1-fields/raw/A1.6-parent.json",
+      "change": "added",
+      "bytes": 6293,
+      "sha256": "4149667541c0ca2e44da818b6f9a68661924e804f247cfe0c9bbb8529d3740df",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/checked/A1-fields/raw/A1.int-count-fix.json",
+      "change": "added",
+      "bytes": 5294,
+      "sha256": "9cfc526f516b39cd1fa9624e1eb2141e5ca3864c69df2f0836c1aaba4e313758",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/checked/A1-fields/raw/A1.int-definition-fix.json",
+      "change": "added",
+      "bytes": 5316,
+      "sha256": "b1755fd4d108611fced171e3a380266d14b10313f6bbe0438b78da85da77bf2b",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/checked/A1-fields/raw/A1.long-count-fix.json",
+      "change": "added",
+      "bytes": 5282,
+      "sha256": "055551fe724bd3f81528d9745234eb695d5cb9a3d7f766fe8191d466c304aa67",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/checked/A1-fields/raw/A1.long-definition-fix.json",
+      "change": "added",
+      "bytes": 5334,
+      "sha256": "c313fcc28115af9742d3ce31332bb28947875d7fdf9e112b797eec8a0ec4839b",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/checked/A1-fields/raw/A1.n-arithmetic-shift-fix.json",
+      "change": "added",
+      "bytes": 5718,
+      "sha256": "5f14cfc5be61587544322052ed5a44ef2b1e4d7a6d8e6849ea0711bfee31315e",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/checked/A1-fields/raw/A1.n-sign-fix.json",
+      "change": "added",
+      "bytes": 5759,
+      "sha256": "0f0b9f7acb8fff7bb257d5950dcd60f83aad40b20a00f5238a002ede7803d131",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/checked/A1-fields/raw/A1.n-zero-fix.json",
+      "change": "added",
+      "bytes": 5681,
+      "sha256": "75b0e7023eab6d1c4e7112525a364730a841cdb6e6719b3dac064688248f9a32",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/checked/A1-fields/summary.json",
+      "change": "added",
+      "bytes": 34702,
+      "sha256": "1f002ed6bd96b89184f95f832927e008df0e8623430e51a6918b0bca5bbf642d",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/checked-steps/A1-fields/raw/A1.1-fix.json",
+      "change": "added",
+      "bytes": 5343,
+      "sha256": "20e6665bb6a604663a220c8fa81cb999006e90eee687dd53ba1b1e082364e902",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/checked-steps/A1-fields/raw/A1.1-parent-value-fix.json",
+      "change": "added",
+      "bytes": 5729,
+      "sha256": "d0880a8a8fa8cbb0af276292004ba4381aed31f76ff44ea5bd9ec1f419e72919",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/checked-steps/A1-fields/raw/A1.1-parent-value-parent.json",
+      "change": "added",
+      "bytes": 5368,
+      "sha256": "c675d5d6298b5e30fa72b0ed390993a19961a6873f3c85d126d0ee300f362151",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/checked-steps/A1-fields/raw/A1.1-parent.json",
+      "change": "added",
+      "bytes": 5702,
+      "sha256": "3db798f59ddf0167e4cf731ef1a867d721b5302c8c1895b866d0b2534e95cc0e",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/checked-steps/A1-fields/raw/A1.2-fix.json",
+      "change": "added",
+      "bytes": 5349,
+      "sha256": "286fb7f827bcbf4c86d81015a5db0a63becfaddd36ab295adb14172bdd971d07",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/checked-steps/A1-fields/raw/A1.2-parent.json",
+      "change": "added",
+      "bytes": 5355,
+      "sha256": "85dbefd2e088498d42ac3682a4255b4f77cd5e65d99ea099e1118894a14144e6",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/checked-steps/A1-fields/raw/A1.3-fix.json",
+      "change": "added",
+      "bytes": 5240,
+      "sha256": "365731b8fa58dfe30819d9f3a7fc635a589d3298470dd69468b26868fda6da67",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/checked-steps/A1-fields/raw/A1.3-parent.json",
+      "change": "added",
+      "bytes": 5706,
+      "sha256": "5d1805be6841b29a58fdd4576e8d6beec1172a5b86da7131f0281fa91c0d0094",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/checked-steps/A1-fields/raw/A1.4-fix.json",
+      "change": "added",
+      "bytes": 5492,
+      "sha256": "61982b978167bd1ba6c75c4d7cfeb70b72ed950fcc689d7074f7b777cb624917",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/checked-steps/A1-fields/raw/A1.4-parent.json",
+      "change": "added",
+      "bytes": 5498,
+      "sha256": "da180c3aa8e7edabb56f787a3222900c9c903c5fc580d3945bd69d7fb6e24f65",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/checked-steps/A1-fields/raw/A1.5-fix.json",
+      "change": "added",
+      "bytes": 5290,
+      "sha256": "d773ae59cfc34bb8fffe10fe3af8bdf9f746ef3f4a2391642dcffa0d93d3f322",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/checked-steps/A1-fields/raw/A1.5-parent.json",
+      "change": "added",
+      "bytes": 5736,
+      "sha256": "66f77945cbee5b3924cf7d4f8a4a57e72e404e09a22da70a475b7a4a2bca5c1e",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/checked-steps/A1-fields/raw/A1.6-fix.json",
+      "change": "added",
+      "bytes": 5663,
+      "sha256": "44138ea56f426d4e00cea21e8967e1efca7d74a3b4b8ca3ea764e04745ec3b26",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/checked-steps/A1-fields/raw/A1.6-parent.json",
+      "change": "added",
+      "bytes": 6325,
+      "sha256": "8bbb36d0fecb41e263b924449ca66ecb362d4d694a6fc7d7e61f5a88bb448f66",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/checked-steps/A1-fields/raw/A1.int-count-fix.json",
+      "change": "added",
+      "bytes": 5323,
+      "sha256": "711697b907979708914c7dfd69f1f8cd4f9eec01dc549616f63a8119ecd5505d",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/checked-steps/A1-fields/raw/A1.int-definition-fix.json",
+      "change": "added",
+      "bytes": 5347,
+      "sha256": "e52f586fb24272efd6acf795f486024828041166fb53f48bbbe14b42185ed9f5",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/checked-steps/A1-fields/raw/A1.long-count-fix.json",
+      "change": "added",
+      "bytes": 5314,
+      "sha256": "1c32567d592e7a6a7124575a7b8c484a7106c1b23d87ddae37b0ddf94b964838",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/checked-steps/A1-fields/raw/A1.long-definition-fix.json",
+      "change": "added",
+      "bytes": 5363,
+      "sha256": "bc7eb3cdb5cc4456ef3eed28b959eb6214b4b4cbb48535be55252673d6a423f4",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/checked-steps/A1-fields/raw/A1.n-arithmetic-shift-fix.json",
+      "change": "added",
+      "bytes": 5747,
+      "sha256": "526473a9bae6737a7e89cc2d0ab69230c368828dd6ceef3277652d7bc2368149",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/checked-steps/A1-fields/raw/A1.n-sign-fix.json",
+      "change": "added",
+      "bytes": 5790,
+      "sha256": "a6a7c2577d62377b93883449c18c23b17896d1d9b01344d6c85d97ad7cf3ecd5",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/checked-steps/A1-fields/raw/A1.n-zero-fix.json",
+      "change": "added",
+      "bytes": 5710,
+      "sha256": "e57738bcfffeea318f5946dabb21d091e4fdb395a8dab973278ff0bf73e22938",
+      "sourceSha256": null
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/checked-steps/A1-fields/summary.json",
+      "change": "added",
+      "bytes": 34143,
+      "sha256": "9b9262c93d8c110faeb4b646af959ba54ffed4f7dc2d401ef5448f7ed3a50b18",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-25T13:45:50+00:00",
+    "applied": [
+      "verification/experiments/proof-01-arithmetic/runs/checked/A1-fields/raw/A1.1-fix.json",
+      "verification/experiments/proof-01-arithmetic/runs/checked/A1-fields/raw/A1.1-parent-value-fix.json",
+      "verification/experiments/proof-01-arithmetic/runs/checked/A1-fields/raw/A1.1-parent-value-parent.json",
+      "verification/experiments/proof-01-arithmetic/runs/checked/A1-fields/raw/A1.1-parent.json",
+      "verification/experiments/proof-01-arithmetic/runs/checked/A1-fields/raw/A1.2-fix.json",
+      "verification/experiments/proof-01-arithmetic/runs/checked/A1-fields/raw/A1.2-parent.json",
+      "verification/experiments/proof-01-arithmetic/runs/checked/A1-fields/raw/A1.3-fix.json",
+      "verification/experiments/proof-01-arithmetic/runs/checked/A1-fields/raw/A1.3-parent.json",
+      "verification/experiments/proof-01-arithmetic/runs/checked/A1-fields/raw/A1.4-fix.json",
+      "verification/experiments/proof-01-arithmetic/runs/checked/A1-fields/raw/A1.4-parent.json",
+      "verification/experiments/proof-01-arithmetic/runs/checked/A1-fields/raw/A1.5-fix.json",
+      "verification/experiments/proof-01-arithmetic/runs/checked/A1-fields/raw/A1.5-parent.json",
+      "verification/experiments/proof-01-arithmetic/runs/checked/A1-fields/raw/A1.6-fix.json",
+      "verification/experiments/proof-01-arithmetic/runs/checked/A1-fields/raw/A1.6-parent.json",
+      "verification/experiments/proof-01-arithmetic/runs/checked/A1-fields/raw/A1.int-count-fix.json",
+      "verification/experiments/proof-01-arithmetic/runs/checked/A1-fields/raw/A1.int-definition-fix.json",
+      "verification/experiments/proof-01-arithmetic/runs/checked/A1-fields/raw/A1.long-count-fix.json",
+      "verification/experiments/proof-01-arithmetic/runs/checked/A1-fields/raw/A1.long-definition-fix.json",
+      "verification/experiments/proof-01-arithmetic/runs/checked/A1-fields/raw/A1.n-arithmetic-shift-fix.json",
+      "verification/experiments/proof-01-arithmetic/runs/checked/A1-fields/raw/A1.n-sign-fix.json",
+      "verification/experiments/proof-01-arithmetic/runs/checked/A1-fields/raw/A1.n-zero-fix.json",
+      "verification/experiments/proof-01-arithmetic/runs/checked/A1-fields/summary.json",
+      "verification/experiments/proof-01-arithmetic/runs/checked-steps/A1-fields/raw/A1.1-fix.json",
+      "verification/experiments/proof-01-arithmetic/runs/checked-steps/A1-fields/raw/A1.1-parent-value-fix.json",
+      "verification/experiments/proof-01-arithmetic/runs/checked-steps/A1-fields/raw/A1.1-parent-value-parent.json",
+      "verification/experiments/proof-01-arithmetic/runs/checked-steps/A1-fields/raw/A1.1-parent.json",
+      "verification/experiments/proof-01-arithmetic/runs/checked-steps/A1-fields/raw/A1.2-fix.json",
+      "verification/experiments/proof-01-arithmetic/runs/checked-steps/A1-fields/raw/A1.2-parent.json",
+      "verification/experiments/proof-01-arithmetic/runs/checked-steps/A1-fields/raw/A1.3-fix.json",
+      "verification/experiments/proof-01-arithmetic/runs/checked-steps/A1-fields/raw/A1.3-parent.json",
+      "verification/experiments/proof-01-arithmetic/runs/checked-steps/A1-fields/raw/A1.4-fix.json",
+      "verification/experiments/proof-01-arithmetic/runs/checked-steps/A1-fields/raw/A1.4-parent.json",
+      "verification/experiments/proof-01-arithmetic/runs/checked-steps/A1-fields/raw/A1.5-fix.json",
+      "verification/experiments/proof-01-arithmetic/runs/checked-steps/A1-fields/raw/A1.5-parent.json",
+      "verification/experiments/proof-01-arithmetic/runs/checked-steps/A1-fields/raw/A1.6-fix.json",
+      "verification/experiments/proof-01-arithmetic/runs/checked-steps/A1-fields/raw/A1.6-parent.json",
+      "verification/experiments/proof-01-arithmetic/runs/checked-steps/A1-fields/raw/A1.int-count-fix.json",
+      "verification/experiments/proof-01-arithmetic/runs/checked-steps/A1-fields/raw/A1.int-definition-fix.json",
+      "verification/experiments/proof-01-arithmetic/runs/checked-steps/A1-fields/raw/A1.long-count-fix.json",
+      "verification/experiments/proof-01-arithmetic/runs/checked-steps/A1-fields/raw/A1.long-definition-fix.json",
+      "verification/experiments/proof-01-arithmetic/runs/checked-steps/A1-fields/raw/A1.n-arithmetic-shift-fix.json",
+      "verification/experiments/proof-01-arithmetic/runs/checked-steps/A1-fields/raw/A1.n-sign-fix.json",
+      "verification/experiments/proof-01-arithmetic/runs/checked-steps/A1-fields/raw/A1.n-zero-fix.json",
+      "verification/experiments/proof-01-arithmetic/runs/checked-steps/A1-fields/summary.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "before": {
+      "verification/experiments/proof-01-arithmetic/runs/checked/A1-fields/raw/A1.1-fix.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/checked/A1-fields/raw/A1.1-parent-value-fix.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/checked/A1-fields/raw/A1.1-parent-value-parent.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/checked/A1-fields/raw/A1.1-parent.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/checked/A1-fields/raw/A1.2-fix.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/checked/A1-fields/raw/A1.2-parent.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/checked/A1-fields/raw/A1.3-fix.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/checked/A1-fields/raw/A1.3-parent.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/checked/A1-fields/raw/A1.4-fix.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/checked/A1-fields/raw/A1.4-parent.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/checked/A1-fields/raw/A1.5-fix.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/checked/A1-fields/raw/A1.5-parent.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/checked/A1-fields/raw/A1.6-fix.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/checked/A1-fields/raw/A1.6-parent.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/checked/A1-fields/raw/A1.int-count-fix.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/checked/A1-fields/raw/A1.int-definition-fix.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/checked/A1-fields/raw/A1.long-count-fix.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/checked/A1-fields/raw/A1.long-definition-fix.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/checked/A1-fields/raw/A1.n-arithmetic-shift-fix.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/checked/A1-fields/raw/A1.n-sign-fix.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/checked/A1-fields/raw/A1.n-zero-fix.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/checked/A1-fields/summary.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/checked-steps/A1-fields/raw/A1.1-fix.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/checked-steps/A1-fields/raw/A1.1-parent-value-fix.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/checked-steps/A1-fields/raw/A1.1-parent-value-parent.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/checked-steps/A1-fields/raw/A1.1-parent.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/checked-steps/A1-fields/raw/A1.2-fix.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/checked-steps/A1-fields/raw/A1.2-parent.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/checked-steps/A1-fields/raw/A1.3-fix.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/checked-steps/A1-fields/raw/A1.3-parent.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/checked-steps/A1-fields/raw/A1.4-fix.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/checked-steps/A1-fields/raw/A1.4-parent.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/checked-steps/A1-fields/raw/A1.5-fix.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/checked-steps/A1-fields/raw/A1.5-parent.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/checked-steps/A1-fields/raw/A1.6-fix.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/checked-steps/A1-fields/raw/A1.6-parent.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/checked-steps/A1-fields/raw/A1.int-count-fix.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/checked-steps/A1-fields/raw/A1.int-definition-fix.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/checked-steps/A1-fields/raw/A1.long-count-fix.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/checked-steps/A1-fields/raw/A1.long-definition-fix.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/checked-steps/A1-fields/raw/A1.n-arithmetic-shift-fix.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/checked-steps/A1-fields/raw/A1.n-sign-fix.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/checked-steps/A1-fields/raw/A1.n-zero-fix.json": null,
+      "verification/experiments/proof-01-arithmetic/runs/checked-steps/A1-fields/summary.json": null
+    },
+    "why": null,
+    "staged": "571e597eeab5bbc8ece709dfeca4047e61f2e05dbe2676aaaaca52e4a4a5fbd3",
+    "disk": {
+      "resultBytes": 380928,
+      "retainedBytes": 4136828928
+    }
+  },
+  "attempt": {
+    "id": "20261225-130102-proof-01-checked-a1-fields-41bac968.001.68f24f",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261225-130102-proof-01-checked-a1-fields-41bac968/001-68f24f",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "9dfdd154e00871b6d379a404d6537e106ca6c3a68580a2a0bc4c0879c2a722a0",
+      "view": "/srv/in-the-loop/proof-data/work/20261225-130102-proof-01-checked-a1-fields-41bac968/20261225-130102-proof-01-checked-a1-fields-41bac968.001.68f24f/readiness/9dfdd154e00871b6",
+      "env": "PROOF01_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/srv/in-the-loop/proof-data/work/20261225-130102-proof-01-checked-a1-fields-41bac968/20261225-130102-proof-01-checked-a1-fields-41bac968.001.68f24f/readiness/9dfdd154e00871b6/m2",
+        "ITL_READINESS_FETCHED_M2": "/srv/in-the-loop/proof-data/work/20261225-130102-proof-01-checked-a1-fields-41bac968/20261225-130102-proof-01-checked-a1-fields-41bac968.001.68f24f/readiness/9dfdd154e00871b6/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/srv/in-the-loop/proof-data/work/20261225-130102-proof-01-checked-a1-fields-41bac968/20261225-130102-proof-01-checked-a1-fields-41bac968.001.68f24f/readiness/9dfdd154e00871b6/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml",
+        "ITL_RETAINED_JARS": "/home/filip/.cache/in-the-loop/readiness/produced/12bbd2a30091052673129fb1295467d1928a9371cb197748427be53765d3762c",
+        "ITL_RETAINED_JARS_DIGEST": "12bbd2a30091052673129fb1295467d1928a9371cb197748427be53765d3762c"
+      },
+      "bundleDigest": "6216bafed54dec11fdd57d1a2545e9aeed620e487246b321438df61eb5f99737",
+      "receiptAt": "2026-12-23T23:16:18+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/commons-lang.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/maven/3.10.0",
+          "verified": true,
+          "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+          "files": 113,
+          "bytes": 11784219
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261223-225553-resolve-9dfdd154e008-a1-build-the-jars-a",
+        "host": "claude-vm"
+      },
+      "downloadWaitSeconds": 0,
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "jvmcontract": {
+    "libTree": "923a3e643ebd22e7bf960f498706de1d03e488ed",
+    "path": "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/923a3e643ebd22e7bf960f498706de1d03e488ed/jvmcontract",
+    "built": false
+  },
+  "preparationSeconds": 332.6,
+  "declared": [
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/checked/A1-fields",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 22
+      },
+      "producer": "20261225-130102-proof-01-checked-a1-fields-41bac968.001.68f24f"
+    },
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/checked-steps/A1-fields",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 22
+      },
+      "producer": "20261225-130102-proof-01-checked-a1-fields-41bac968.001.68f24f"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 2,
+      "preparation": 0,
+      "ran": 2,
+      "asExpected": 2,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 532.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 344.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 332.6,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 10.1,
+      "state": "measured",
+      "ran": 2,
+      "planned": 2
+    },
+    "cpuSeconds": 14.6,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "proof": 10.0
+    },
+    "queue": {
+      "writtenAt": "2026-12-25T13:08:14+00:00",
+      "announcedAt": null,
+      "seenAt": "2026-12-25T13:09:54+00:00",
+      "admittedAt": "2026-12-25T13:09:54+00:00",
+      "startedAt": "2026-12-25T13:09:54+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 100.0,
+        "state": "measured"
+      },
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "conclusion": {
+    "workload": "verification",
+    "verdict": "none",
+    "scope": "the claims this job's steps put to a checker, at the bounds and the source revision of the job",
+    "counts": {
+      "established": 0,
+      "refuted": 0,
+      "open": 0
+    },
+    "asExpected": {
+      "examples": 0,
+      "unexpected": 0
+    },
+    "evidence": "the verdict lines in each step's `signals`, with their line numbers in its log"
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261225T131538Z-229276f1f5863ca6",
+      "outputs": "20261225T131538Z-374253ab079f116f",
+      "diff": "20261225T131538Z-427509c0689967af"
+    }
+  },
+  "storage": {
+    "allocation": "20261225-130102-proof-01-checked-a1-fields-41bac968.001.68f24f",
+    "generation": "8c2a74e11d3e119a708969689de01b0a",
+    "access": "ordinary",
+    "review": {
+      "members": 81,
+      "bytes": 431078,
+      "allocation": "91cd458be5ba8df774430f7da8376f80",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 3221225472,
+    "freeAtStartBytes": 347266805760,
+    "peakBytes": 4136792064,
+    "endBytes": 4136792064,
+    "retainedBytes": 4136792064,
+    "samples": 9,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 4136771584,
+        "bytes": 4136771584,
+        "inodes": 157563
+      }
+    }
+  }
+}
