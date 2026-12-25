@@ -34,11 +34,13 @@ class Evidence(unittest.TestCase):
     def test_only_the_registered_strict_statement_counts(self):
         row = dict(id="control", cls="Study", method="check", params=[["int", "n"]], guard="n == 1", post={"fix": "!result"})
         proof = {"target": "Study#check(int)", "assume": "n == 1", "assert": "!result", "output": "", "proof": "complete",
-                 "verdict": "verified", "stated": {"bounds": {"complete": True}, "vacuity": {"status": "non-vacuous"}, "gap_mode": "strict"}}
+                 "verdict": "verified", "search": {"gap_mode": "strict"},
+                 "stated": {"bounds": {"complete": True}, "vacuity": {"status": "non-vacuous"}, "gap_mode": "strict"}}
         with tempfile.TemporaryDirectory() as folder, patch.object(measure.subprocess, "run") as run:
             side = SimpleNamespace(classes=folder, cp=folder, work=folder, env={})
             for change in ({}, {"assert": "result"}, {"assume": "n == 0"}, {"target": "Other#check(int)"},
-                           {"stated": dict(proof["stated"], gap_mode="assume")}):
+                           {"stated": dict(proof["stated"], gap_mode="assume")},
+                           {"search": {}}, {"search": {"gap_mode": "assume"}}):
                 run.return_value = SimpleNamespace(returncode=0, stdout=json.dumps([proof | change]))
                 got = measure.strict("example", {}, row, "fix", {"fix": side}, Path(folder), "checker", 1)
                 self.assertEqual(got["verdict"], "open" if change else "established", change)
@@ -54,6 +56,14 @@ class Evidence(unittest.TestCase):
         self.assertEqual(report.compare(row, "fix", answers)[1], [])
         answers["later"]["jvm"].update(points=1)
         self.assertTrue(report.compare(row, "fix", answers)[1])
+
+        # A JVM can repeat a counterexample outside the sampled points.
+        answers["later"]["jvm"].update(points=2)
+        answers["later"]["strict"] = dict(verdict="refuted", replayed={"fix": dict(points=1, false=1, threw=0)})
+        _, errors = report.compare(row, "fix", answers)
+        self.assertEqual(len(errors), 1)
+        self.assertIn("unmodified", errors[0])
+        self.assertIn("later", errors[0])
 
 
 if __name__ == "__main__":

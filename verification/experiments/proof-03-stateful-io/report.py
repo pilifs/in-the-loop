@@ -19,11 +19,11 @@ from sweep_results import complete, repeats
 
 HERE = Path(__file__).resolve().parent
 # In the order they were asked: the unmodified checker first, on the first questions and later on all of them.
-# The answers of the coupled batch rest on a rule that was wrong: a field that was never written was taken for Java's default even
-# where the engine keeps something else under that name. They count where a later batch repeats them.
+# The coupled checker could apply Java's default to synthetic state. Keep its answers for comparison.
+# Only the later repetitions count in the tables.
 ORDER = ["baseline", "unmodified", "coupled", "settled", "held-back", "renewed", "related", "unmodified-laws", "laws", "related-laws",
          "unmodified-unseen-laws", "unseen-laws", "any-length", "any-length-laws", "buffers", "buffers-laws", "paced-laws"]
-QUARANTINED = {"coupled": "rests on the wrong default rule"}
+QUARANTINED = {"coupled": "predates the field default fix"}
 
 
 def conflicts(jvm, strict, side, opposite):
@@ -57,9 +57,19 @@ def compare(row, side, answers):
     if len(jvms) > 1:
         problems.append(f"{row['id']} {side}: two batches gave different JVM answers")
     jvm = next(iter(jvms.values()), None)
+    proofs, replays = [], []
     for label, got in answers.items():
-        if "strict" in got and (problem := conflicts(jvm, got["strict"], side, row["post"][side] != "result")):
+        if "strict" not in got:
+            continue
+        strict = got["strict"]
+        if problem := conflicts(jvm, strict, side, row["post"][side] != "result"):
             problems.append(f"{label} {row['id']} {side}: {problem}")
+        elif strict["verdict"] == "established":
+            proofs.append(label)
+        elif strict["verdict"] == "refuted":
+            replays.append(label)
+    if proofs and replays:
+        problems.append(f"{row['id']} {side}: proved in {', '.join(proofs)}, but a JVM repeated a counterexample in {', '.join(replays)}")
     return jvm, problems
 
 

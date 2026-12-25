@@ -166,7 +166,8 @@ def strict(name, case, row, side, sides, out, checker, seconds):
         return dict(result, verdict="open", blocker="the checker answered a different target, guard or assertion")
     if facts["verdict"] == "verified":
         sound = (facts["complete"] and facts["proof"] and facts["vacuity"] == "non-vacuous"
-                 and wire.at(outcome, "stated", "gap_mode") == "strict" and not facts["assumedGaps"] and not facts["contractGaps"])
+                 and wire.at(outcome, "search", "gap_mode") == wire.at(outcome, "stated", "gap_mode") == "strict"
+                 and not facts["assumedGaps"] and not facts["contractGaps"])
         if sound:
             return dict(result, verdict="established", assumed=wire.at(outcome, "stated", "assumptions"))
         return dict(result, verdict="open", blocker="verified, but not a complete, non-vacuous proof of the registered statement")

@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-25T16:08:52.431Z",
-  "ended": "2026-12-25T17:32:40.493Z",
-  "duration_seconds": 5028,
+  "ended": "2026-12-25T17:35:50.054Z",
+  "duration_seconds": 5218,
   "stats": {
     "turns": 4,
-    "api_calls": 489,
-    "tool_calls": 907,
-    "tool_errors": 17,
+    "api_calls": 508,
+    "tool_calls": 947,
+    "tool_errors": 18,
     "compactions": 2,
     "peak_context_tokens": 396977,
     "usage": {
-      "input_tokens": 1080762,
-      "output_tokens": 141052,
-      "cache_read_input_tokens": 121576947,
+      "input_tokens": 1110035,
+      "output_tokens": 145787,
+      "cache_read_input_tokens": 127470570,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 484,
-    "Bash": 396,
-    "apply_patch": 27
+    "exec": 503,
+    "Bash": 414,
+    "apply_patch": 30
   },
   "files_touched": [
     "lib/README.md",
@@ -86,24 +86,24 @@
     {
       "index": 2,
       "started": "2026-12-25T17:18:37.948Z",
-      "ended": "2026-12-25T17:32:40.493Z",
+      "ended": "2026-12-25T17:35:50.054Z",
       "turns": 1,
-      "api_calls": 100,
+      "api_calls": 119,
       "usage": {
-        "input_tokens": 284548,
-        "output_tokens": 22123,
-        "cache_read_input_tokens": 22537204,
+        "input_tokens": 313821,
+        "output_tokens": 26858,
+        "cache_read_input_tokens": 28430827,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 292904
+      "peak_context_tokens": 321913
     }
   ],
   "log": {
-    "sha256": "1be00d644c27dfa1e9cb10132195e4c0c576145582122f97a2810856ada3e01a",
-    "bytes": 8611899,
-    "lines": 3892,
+    "sha256": "da71240ab716921fafbb7d61fdbefb55bb99240c7608c13bdddb5db5d8f886fd",
+    "bytes": 8869779,
+    "lines": 4061,
     "gzip_bytes": null,
-    "cutId": "81d03ce704460d8d534a8d2aa42b99f077ff10529b1dca2b287767451d9dc869",
+    "cutId": "cb28a84b8b44e0a099fe58a4b0d43292ccd3d1c974b5fce01d55fb33366b00ff",
     "generation": 1,
     "stream": "01a2adf6-55c3-7362-b931-6886f6752877"
   },
@@ -228,6 +228,14 @@
       "summary": "Compare successive loops on both checkers (verification pending)",
       "body": "Job 20261225-172220-measure-two-loops-writing-one-array-on-t-2bfdf844e2a8 ran both JVMs but passed bytes to a reader that requires text and saved no verdict. 20261225-173210-read-the-second-loop-comparison-as-text-b471af42f4f4 asks the same question as text on 6c7153f3e345fb8821b4085b77a1405df5167cd5. 20261225-173212-compare-the-corrected-array-summaries-wi-19d40416eaec compares it with 30374af398da22703f7a5843547807eaa912aeb3 and runs the paired and stateful I/O tests including generated comparisons.\n\nBoth jobs passed the preview. I checked all three verdict forms against the text reader, compiled the step scripts, and ran 27 quick checks and 70 saved replays.",
       "log_sha256": "1be00d644c27dfa1e9cb10132195e4c0c576145582122f97a2810856ada3e01a"
+    },
+    {
+      "change_id": "tyzvnstzlrupoouwsllllmwxtmkqqspq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check stream proofs against JVM replays from every batch",
+      "body": "A passing set of point checks cannot outweigh a counterexample replayed on the same side in a different batch. Report that conflict and require agreement of the search and statement gap modes for a strict proof. Describe coupled by the fix its checker predates, since running the earlier build alone does not show a verdict depended on the bug.\n\nTwo regression checks failed before the change. All four qualification tests, 1,368 quick checks, 70 saved replays and inventory lint passed. The 16 tables covering the named changes, transfer and any-length laws matched the collected records. All 501 questions matched their registration.",
+      "log_sha256": "da71240ab716921fafbb7d61fdbefb55bb99240c7608c13bdddb5db5d8f886fd"
     }
   ],
   "logs": {
@@ -363,6 +371,15 @@
       "lines": 3892,
       "gzip_bytes": null,
       "cutId": "81d03ce704460d8d534a8d2aa42b99f077ff10529b1dca2b287767451d9dc869",
+      "stream": "01a2adf6-55c3-7362-b931-6886f6752877",
+      "generation": 1
+    },
+    "da71240ab716921fafbb7d61fdbefb55bb99240c7608c13bdddb5db5d8f886fd": {
+      "url": null,
+      "bytes": 8869779,
+      "lines": 4061,
+      "gzip_bytes": null,
+      "cutId": "cb28a84b8b44e0a099fe58a4b0d43292ccd3d1c974b5fce01d55fb33366b00ff",
       "stream": "01a2adf6-55c3-7362-b931-6886f6752877",
       "generation": 1
     }
