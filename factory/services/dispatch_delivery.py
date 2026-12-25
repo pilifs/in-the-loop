@@ -220,6 +220,23 @@ class Deliveries:
                 return found
             time.sleep(min(1, left))
 
+    def wait_decision(self, draft, actor, seconds):
+        require(type(seconds) is int and 0 <= seconds <= 8 * 3600, "wait at most eight hours")
+        doc = self.d.proposal(draft)
+        require(pairing.session(actor) == "pairs/session/" + doc["origin"]["owner"], "wrong advisor")
+        deadline = time.monotonic() + seconds
+        while True:
+            value, generation = self.work.value(slot(draft))
+            if generation == 2 and value not in ("withdrawn", "cancelled"):
+                entries, _ = roster(self.work, [doc["author"]])
+                still_current(entries[0][0], doc["origin"])
+                self.d.expiry(self.manifest(value)["expires"])
+                return value
+            left = deadline - time.monotonic()
+            if value != "open" or left <= 0:
+                return None
+            time.sleep(min(2, left))
+
     def status(self, batch):
         """Projection only. Preserve the last observation even after cancellation or expiry."""
         m = self.manifest(batch)

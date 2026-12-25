@@ -74,7 +74,7 @@ class Lab:
 
 
 @contextmanager
-def rehearsal(count=16, *, sessions=None):
+def rehearsal(count=16, *, sessions=None, relay_names=None):
     """Never inherit a parent checkout, a caller identity, hooks, or a work state home."""
     packet = sample(count)
     with tempfile.TemporaryDirectory(prefix="pair-message-") as temporary:
@@ -98,6 +98,9 @@ def rehearsal(count=16, *, sessions=None):
 
         work = trial_work(top)
         actors = fixtures(work, packet, sessions or {})
+        directory = top / "claude-directory.json"
+        directory.write_bytes(canonical(claude_directory(actors, relay_names or {})))
+        directory.chmod(0o600)
         source = top / "example.json"
         source.write_bytes(canonical(packet))
         with subprocess.Popen([sys.executable, "-B", "-m", "factory.services.dispatch_trial_signer"],
@@ -136,3 +139,7 @@ def connect():
         require(folder.is_dir() and folder.resolve() == folder, "not an isolated rehearsal")
     verifier = Verifier(read_file(top / "rehearsal.pub", 2048, private=True).decode("ascii"), True)
     return Dispatch(trial_work(top), Vault(top / "private"), key(["trial", str(top / "git")]), verifier)
+
+def claude_directory(actors, names):
+    return [dict(sessionId=a["id"], name=names.get(seat, "Session-" + seat))
+            for seat, a in actors.items() if a["client"] == "claude"]

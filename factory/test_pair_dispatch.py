@@ -512,6 +512,56 @@ class Commands(unittest.TestCase):
             cli("Birch-R", "ack", delivery)
             self.assertIn("1 acknowledged", cli(ADVISOR, "status", batch))
 
+    def test_session_name_must_be_unique_and_current(self):
+        from factory.services.dispatch_routes import claude_name
+        who = dict(id="A")
+        live = dict(sessionId="A", name="New title")
+        self.assertEqual(claude_name([live], who), "New title")
+        for listing in [[], [live, live], [live, dict(sessionId="B", name="NEW TITLE")],
+                        [dict(live, name="main")], [dict(live, name="lead\nname")]]:
+            self.assertIsNone(claude_name(listing, who))
+
+    def test_queue_accepts_only_the_exact_uuid_and_a_neutral_reference(self):
+        from factory.services.dispatch_delivery import Notice
+        from factory.services.dispatch_routes import queue_argv
+        thread = "398f233f-ad1e-4f93-b8b7-d2b9ecdb4621"
+        notice = Notice("A", "queue", key("delivery"))
+        actor = dict(client="codex", id=thread)
+        self.assertEqual(queue_argv(actor, notice),
+                         ["codex", "queue", "--thread", thread, "--message", notice.line])
+        for bad in [dict(actor, client="claude"), dict(actor, id="A")]:
+            with self.assertRaises(Problem):
+                queue_argv(bad, notice)
+
+    @cost("tool")
+    def test_only_the_author_can_wait_and_a_missing_name_consumes_no_attempt(self):
+        from factory.services.dispatch_lab import ADVISOR, rehearsal, claude_directory
+        from factory.services.dispatch_delivery import Deliveries
+        from factory.services.dispatch_routes import relay_offers
+        import subprocess
+        with rehearsal(2) as lab:
+            d = lab.dispatch
+            desk = Deliveries(d)
+            relay = lab.actors[ADVISOR]
+            ref = lab.draft()
+            self.assertIsNone(desk.wait_decision(ref, relay, 0))
+            with self.assertRaises(Problem):
+                desk.wait_decision(ref, lab.actors["Birch-R"], 0)
+            raw = rules.canonical(d.review(ref, int(d.clock()) + 60))
+            batch = d.release(raw, lab.sign(raw))
+            self.assertEqual(desk.wait_decision(ref, relay, 0), batch)
+            directory = lab.packet.parent / "claude-directory.json"
+            directory.write_bytes(b"[]")
+            self.assertIsNone(relay_offers(desk, relay, batch)[0]["to"])
+            self.assertEqual(desk.status(batch)[1]["state"], "waiting")
+            directory.write_bytes(rules.canonical(claude_directory(lab.actors, {"Birch-R": "Green Leaf"})))
+            env = dict(PATH=os.environ["PATH"], HOME=str(directory.parent), ITL_DISPATCH_TRIAL=str(directory.parent),
+                       TMPDIR=str(directory.parent), CLAUDE_CODE_SESSION_ID=relay["id"], ITL_HOOKS="off")
+            result = subprocess.check_output([sys.executable, "factory", "dispatch", "relay", batch],
+                                             cwd=Path(__file__).resolve().parents[1], env=env, timeout=5, text=True)
+            self.assertIn("to Green Leaf", result)
+            self.assertEqual(relay_offers(desk, relay, batch), [])
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -5,7 +5,8 @@ import uuid
 
 from engine.python import itl_work as itl
 from factory.base.problem import Problem
-from factory.rules.pair_dispatch import require
+from factory.rules.pair_dispatch import decode, prose, require
+from .dispatch_files import read_file
 
 
 def queue_argv(actor, notice):
@@ -43,11 +44,32 @@ def offer(desk, batch, submit):
     return lines
 
 
+def claude_name(directory, recipient):
+    """Resolve by session ID, never by guessing the name from a logical seat."""
+    matches = [row for row in directory if row["sessionId"] == recipient["id"]]
+    if len(matches) != 1:
+        return None
+    name = prose(matches[0]["name"], 256)
+    if ("\n" in name or name != name.strip() or name.casefold() in ("all", "main", "broadcast", "*")
+            or sum(row["name"].casefold() == name.casefold() for row in directory) != 1):
+        return None
+    return name
+
+
 def relay_offers(desk, actor, batch):
+    require(desk.d.verifier.rehearsal, "live relay disabled")
     rows = []
     for row in desk.status(batch):
         if row["route"] == "relay" and row["availability"] == "open" and row["state"] == "waiting":
+            ticket = desk.ticket(row["delivery"])
+            desk.check_relay(ticket, actor)
+            # Fixture for the client listing. Never enumerate the user's live sessions.
+            path = desk.d.vault.folder.parent / "claude-directory.json"
+            to = claude_name(decode(read_file(path, private=True)), ticket.caller)
+            if not to:
+                rows.append(dict(name=row["name"], to=None, delivery=row["delivery"], notice=None))
+                continue
             notice = desk.begin(row["delivery"], "relay", relay=actor)
             if notice:
-                rows.append(dict(name=notice.name, delivery=notice.delivery, notice=notice.line))
+                rows.append(dict(name=notice.name, to=to, delivery=notice.delivery, notice=notice.line))
     return rows

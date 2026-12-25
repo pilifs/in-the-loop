@@ -106,3 +106,10 @@ fictional recipients read. Exiting removes the disposable repository and signer.
 `ITL_DISPATCH_TRIAL` to its own children. A child uses its own client session to read and acknowledge.
 Without a trial these commands refuse. They never open the default journal. A delivery receipt
 confers no authority to land, push, publish or grant permission.
+
+For the Claude relay the actions advisor can wait for its own draft with
+`python3 factory dispatch wait --draft DRAFT --seconds 28800`, then use `python3 factory dispatch relay BATCH`.
+The fixture resolves the registered session ID in a synthetic client listing. A missing or ambiguous name
+leaves the notice waiting. The relay receives a name and a neutral reference once. After a positive client
+answer it records `python3 factory dispatch relayed DELIVERY accepted`. If unsure it records `unknown`.
+Neither answer means the recipient read the message. Avoid sending again.

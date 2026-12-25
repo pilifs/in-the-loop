@@ -67,8 +67,17 @@ def inbox(desk, actor):
 
 @command("dispatch wait")
 @participant
-def wait(desk, actor, *, seconds=120):
-    """Wait up to 300 seconds for unread messages in this conversation."""
+def wait(desk, actor, *, seconds=120, draft=""):
+    """Wait for unread messages or for a decision on your own --draft.
+
+    A recipient can wait up to 300 seconds. The Claude actions advisor can
+    wait up to eight hours for a draft decision. Neither route sends.
+    """
+    if draft:
+        batch = desk.wait_decision(draft, actor, seconds)
+        if not batch:
+            return Answer(["No approved batch."], {"batch": None})
+        return Answer(["Approved batch " + batch], {"batch": batch}, next="dispatch relay " + batch)
     found = desk.inbox(actor, seconds)
     return Answer(found or ["No unread messages."], found)
 
@@ -94,7 +103,8 @@ def relay(desk, actor, batch):
     """For the drafting Claude session, reserve each pending notice before showing it once."""
     from ..services.dispatch_routes import relay_offers
     results = relay_offers(desk, actor, batch)
-    lines = [x["name"] + " · " + x["notice"] for x in results]
+    lines = [f"{x['name']} · to {x['to']} · {x['notice']}" if x["to"] else
+             f"{x['name']} · no unique open session, still waiting" for x in results]
     return Answer(lines or ["No relay offers."], results, whole=True)
 
 
