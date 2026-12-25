@@ -82,6 +82,32 @@ def member(work, name):
     return Member(identity, data, guard)
 
 
+def open_workspaces(work):
+    """Whose workspaces the open rounds keep. A round is open while one of its agents has it, and then it keeps those of all its
+    agents. Each is there by the name that jj gave it and by its enrolled folder's key, since jj can forget the name."""
+    for _ in range(3):
+        try:
+            rows = list(work.events(kind="PairAssigned"))
+        except itl.Refused as nobody:
+            if nobody.reason == "undeclared":   # no pair has ever used this journal
+                return {}
+            raise
+        assigned = {row["event"]["id"]: row["event"]["data"] for row in rows}
+        seats = sorted({data["seat"] for data in assigned.values()})
+        # One moment for all of this: who is active, and whether anybody has joined since the list.
+        *current, later = work.ask(*({"value": active(seat)} for seat in seats), {"list": {
+            "keys": {"kind": "PairAssigned"}, "after": rows[-1]["seq"] if rows else 0, "limit": 1}})["answers"]
+        if later["events"]:
+            continue
+        if len(current) != len(seats) or not all(row["generation"] for row in current):   # joining sets it with the assignment
+            raise Problem("the assignments of the pairs are incomplete")
+        rounds = {(assigned[row["value"]]["team"], assigned[row["value"]]["round"]) for row in current if row["value"] is not None}
+        return {where: f"{data['seat']} in the open pairs round {data['team']}/{data['round']}" for data in assigned.values()
+                if (data["team"], data["round"]) in rounds and (data["role"] in EDITORS or "workspace" in data)
+                for where in (word(data["workspace"], "workspace"), word(data["folder"], "folder key"))}
+    raise Problem("the pairs changed while they were read")
+
+
 def location(root):
     import run_common
     known = run_common.workspaces(root)

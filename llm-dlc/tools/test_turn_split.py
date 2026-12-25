@@ -53,45 +53,48 @@ def result(call, text=""):
     return {"type": "user", "message": {"content": [{"type": "tool_result", "tool_use_id": call, "content": text}]}}
 
 
+# What each command is for a turn's split. test_tool_time.py reads them too.
+KINDS = {
+    "python3 lib/tools/test_costs.py run --changed": "tests",
+    "python3 factory test run --slow": "tests",
+    "cd repo && python3 -B factory change check --from base": "tests",
+    "python3 factory --json job list": "jobs",
+    "python3 factory job wait --batch sample": "jobs",
+    "python3 ../checkout/factory job show j": "jobs",
+    "python3 factory job list && python3 factory test run": "tests",
+    "python3 factory test run --help": "other",
+    "python3 factory job submit manifest.json": "other",
+    "python3 factory run wait example": "other",
+    "echo python3 factory test run": "other",
+    "env -u CODEX_THREAD_ID python3 lib/tools/test_costs.py run --changed": "tests",
+    "cd llm-dlc/tools && python3 test_brief_queue.py": "tests",
+    "python3 -m unittest test_landing": "tests",
+    "cargo +nightly test -p lib": "tests",
+    "python3 examples/tools/validate_example.py 290 --replay": "tests",
+    "python3 jobs/pipeline.py wait --batch b --timeout 55 --json": "jobs",
+    "python3 jobs/pipeline.py view 20261204-1 | jq .": "jobs",
+    "python3 llm-dlc/tools/single_run.py jobs pr-x --timeout 600": "jobs",
+    "until [ -f verification/results/2026/12/04/x/result.json ]; do sleep 20; done": "jobs",
+    "sleep 45": "sleep",
+    # Reading a test file is not running it, and a wait of the watcher's own is not a wait on jobs.
+    "sed -n '1,40p' lib/tools/test_costs.py": "other",
+    "rg -n 'def run_' llm-dlc/tools/test_brief_queue.py": "other",
+    "sed -n 1,80p lib/tools/default_run.py": "other",
+    # A build that says it skips its tests runs none; one that names a test goal does.
+    "mvn -q -Dmaven.test.skip=true package": "other",
+    "./mvnw -o -q -Dtest=ParserTest test": "tests",
+    "./gradlew --offline :core:check -x javadoc": "tests",
+    "python3 lib/tools/default_run.py after-merge": "tests",
+    "python3 llm-dlc/tools/single_run.py wait pr-x": "other",
+    "python3 jobs/pipeline.py submit --manifest m.json": "other",
+    # Both a test run and a look at the queue: a test run.
+    "python3 test_job_times.py && python3 jobs/pipeline.py status": "tests",
+}
+
+
 class WhatACallIs(unittest.TestCase):
     def test_a_test_run_a_look_at_the_queue_a_bare_sleep_and_the_rest(self):
-        kinds = {
-            "python3 lib/tools/test_costs.py run --changed": "tests",
-            "python3 factory test run --slow": "tests",
-            "cd repo && python3 -B factory change check --from base": "tests",
-            "python3 factory --json job list": "jobs",
-            "python3 factory job wait --batch sample": "jobs",
-            "python3 ../checkout/factory job show j": "jobs",
-            "python3 factory job list && python3 factory test run": "tests",
-            "python3 factory test run --help": "other",
-            "python3 factory job submit manifest.json": "other",
-            "python3 factory run wait example": "other",
-            "echo python3 factory test run": "other",
-            "env -u CODEX_THREAD_ID python3 lib/tools/test_costs.py run --changed": "tests",
-            "cd llm-dlc/tools && python3 test_brief_queue.py": "tests",
-            "python3 -m unittest test_landing": "tests",
-            "cargo +nightly test -p lib": "tests",
-            "python3 examples/tools/validate_example.py 290 --replay": "tests",
-            "python3 jobs/pipeline.py wait --batch b --timeout 55 --json": "jobs",
-            "python3 jobs/pipeline.py view 20261204-1 | jq .": "jobs",
-            "python3 llm-dlc/tools/single_run.py jobs pr-x --timeout 600": "jobs",
-            "until [ -f verification/results/2026/12/04/x/result.json ]; do sleep 20; done": "jobs",
-            "sleep 45": "sleep",
-            # Reading a test file is not running it, and a wait of the watcher's own is not a wait on jobs.
-            "sed -n '1,40p' lib/tools/test_costs.py": "other",
-            "rg -n 'def run_' llm-dlc/tools/test_brief_queue.py": "other",
-            "sed -n 1,80p lib/tools/default_run.py": "other",
-            # A build that says it skips its tests runs none; one that names a test goal does.
-            "mvn -q -Dmaven.test.skip=true package": "other",
-            "./mvnw -o -q -Dtest=ParserTest test": "tests",
-            "./gradlew --offline :core:check -x javadoc": "tests",
-            "python3 lib/tools/default_run.py after-merge": "tests",
-            "python3 llm-dlc/tools/single_run.py wait pr-x": "other",
-            "python3 jobs/pipeline.py submit --manifest m.json": "other",
-            # Both a test run and a look at the queue: a test run.
-            "python3 test_job_times.py && python3 jobs/pipeline.py status": "tests",
-        }
-        for command, kind in kinds.items():
+        for command, kind in KINDS.items():
             self.assertEqual(costs.call_kind("Bash", command), kind, command)
         self.assertEqual(costs.call_kind("sleep", None), "sleep")           # Codex's own sleep, which has no command
         self.assertEqual(costs.call_kind("Edit", None), "other")

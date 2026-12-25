@@ -42,11 +42,24 @@ case it says that `jj` has forgotten the workspace and that the folder is still 
 
 **What remains.** No lock is held. An owner that turns up between the last check and the removal isn't seen.
 
-## Not covered
+## The workspaces of pairs
 
-The audit asks the brief queue, the loops and the running processes. It doesn't ask [`factory pairs`](../../factory/pairs.md),
-where each agent of a pair has a workspace of its own. Such a workspace can be offered while its round is open, if everything
-in it has landed and no process is in it. Whether an open round should keep a workspace is a decision for the user.
+At first the audit didn't ask [`factory pairs`](../../factory/pairs.md), where each agent of a pair has a workspace of its own. It
+could offer one while its round was open. On 25 December 2026 the user decided that an open round keeps it. The commits from "Let
+an open pairs round keep both workspaces" on do that. They came after those named below.
+
+- A round is open while at least one of its agents hasn't closed it. That long it keeps the workspaces of all its agents, by name
+  and by folder.
+- A repository without a shared journal, or one that no pair has used, has no such owner.
+- If the journal or an assignment can't be read, or somebody joins at each of three attempts to read them, the owner is unknown and
+  every workspace is kept. Who is active is read at one moment, together with whether anybody has joined since the list.
+
+`PairOwners` and `OwnersInTheAudit` show this in quick tests on a stand-in journal. `PairOwnersInTheRealJournal` lets two made-up agents
+join and close in a journal of their own. It is one of the slower tests, and passed on both versions of the change. The quick run for
+them is in [the results of the next change](dlc-07-tool-time-results.md#checks-and-stopping-point). No real journal was read.
+
+Between two rounds a workspace has no owner there. The names of the queue are compared with the workspace's name only. If `jj` has
+forgotten a workspace whose folder isn't called after it, the queue's claim isn't recognized.
 
 ## Checks and stopping point
 

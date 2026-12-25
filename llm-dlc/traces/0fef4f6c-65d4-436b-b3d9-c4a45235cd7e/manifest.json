@@ -1003,6 +1003,38 @@
       "log_sha256": "dee0dc5e3b7b6952b9e22b9386003695527c0b1ba9019e3333b86be97f553a3b"
     },
     {
+      "change_id": "txomxtkryynwwmvmqysmpososytptvrr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Let an open pairs round keep both workspaces",
+      "body": "The clean-up report asked the brief queue, the loops and the running processes who needs a workspace, but not factory pairs. A pair's workspace whose work had landed could be offered for deletion while its round was open. It is now owned as long as one agent of the round hasn't closed it, for all agents of that round. The workspace is recognized by its name or, if jj has forgotten that, by the folder that the agent enrolled. The check runs in the report and again before each step of a deletion.\n\nA repository without a shared journal, or one that no pair has used, has no such owner. If the journal can't be read, the owner is unknown and every workspace is kept, as for a damaged queue. The user decided this on 25 December 2026.\n\nVerified with quick tests on a stand-in journal, one slower test that lets two made-up agents join and close in a real journal, the quick tests and replays that the change reaches, lint and the guide links. No real workspace was audited and the real journal wasn't read for this.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "9f7246d2a252073409a5b7e582fd60a31c415426cedb73b2d45bd5f3e33ae2f7"
+    },
+    {
+      "change_id": "tusurqtwxopkvysvplzwspwyuzvwvtwx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Read the open pairs at one moment and refuse incomplete records",
+      "body": "Between the list of assignments and the question who is active, a partner could join a round for the first time while the other closed it. The round then looked closed. The second question now also asks whether anybody has joined since the list, and starts again if so.\n\nA journal folder that can't be read or is a broken link looked like one that was never set up. An assignment without a workspace, folder or role, or one that nobody ever activated, was passed over. In all these cases the owner is now unknown and every workspace is kept. la-r found them in review.\n\nVerified with quick tests on a stand-in journal, one slower test by name with a real one, the quick tests and replays that the change reaches, lint and the guide links.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "ba018eb496db24696f882968a8c7b9f9d5e73ce0f17edbdc2718accfdda5aeee"
+    },
+    {
+      "change_id": "puqymzvoqlxxlnsxspznrkxwkkkvntpx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Count factory tests and job waits in the tool-time report",
+      "body": "The report put python3 factory test run, change check and job wait under other, and counted reading a test file as python tests. A turn's split already told these apart. The report now asks the same classifier and has two new labels, factory or project tests and job waits. Its more specific labels and their order stay.\n\nA call that waits on the output of a background factory test or job wait counts as waiting on it, in the report and in a split that is read from a log. A loop on the result file of a background test is a test's time there too. The split measured while a turn runs is unchanged, and so is the total blocked time.\n\nThe results pages have the comparison and the quick test run. Verified on made-up logs with overlapping calls, background commands and a Codex wrapper, and with the quick tests and replays that the series reaches, lint and the guide links. No real session log was read. The slower tests haven't been judged on this commit.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "141d7c50e2d3e793cc0d604db4e4134ce955fae9f460e4b371ee51e9215edf4b"
+    },
+    {
+      "change_id": "krmusnvmxptlmrouzsnxprxvrqkktrsp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Wait only on background output that a command reads",
+      "body": "A command counted as waiting on an earlier background command if both had 2>/dev/null, or if it wrote to the same log. A job wait could so become test time, in the tool-time report and in a split read from a log. Now /dev/null never identifies a command, and a file that a command only writes to is no output that it waits on. A direct job command stays a job wait. A loop on a result file still follows the command that writes that file.\n\nPart of this is an older fault, so some time in other sessions can move from waiting on a background command to other. The total doesn't change. la-r found it in review.\n\nVerified on made-up logs, with the quick tests and replays that the series reaches, lint and the guide links. The slower tests haven't been judged on this commit.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "3ec1fca9db2ef5933f63b5525e920206abf38c8781942de9a4239a0f29e2f96f"
+    },
+    {
       "change_id": "txtnnkknktlrpqmynmwvpronznrvulrl",
       "commit_id": null,
       "immutable": false,
@@ -1168,6 +1200,24 @@
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     },
+    "141d7c50e2d3e793cc0d604db4e4134ce955fae9f460e4b371ee51e9215edf4b": {
+      "bytes": 14462517,
+      "lines": 13419,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "84aea69db99d5d9cdd2fd8d7acbb9230f2535f0c797f50332cdfba80568d1383",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "145e5ed1f1b58c42ec0bb5ac19e84e2f85f99d9d284a85c1899c0505a261f4ea": {
+      "bytes": 14551905,
+      "lines": 13542,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "a78d38a866dfd82b1487b39ab42ee9c850bf20015c0bdeef2e6457383e5af12f",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
     "172f4de028252099cf8356ce64986314e65d903c0d6ea3be178eca82a4200ea8": {
       "bytes": 9801506,
       "lines": 8154,
@@ -1273,6 +1323,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "7dde80d2bfe7aca67ee26399b58daf2dccee63803ae054ec8fa9e765765c092a",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "3ec1fca9db2ef5933f63b5525e920206abf38c8781942de9a4239a0f29e2f96f": {
+      "bytes": 14507250,
+      "lines": 13481,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "322b20e93fc7a4d30a717cfa4ac8932ad0b6426df1f4a390c8b40fc02e479f1e",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     },
@@ -1573,6 +1632,15 @@
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     },
+    "922c2aa22d453196021e0937e47f013d7eaeab16013fbb63d937a660c8dc0059": {
+      "bytes": 14507187,
+      "lines": 13480,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "d2360de17daba727a76d6e73626377ca71ce9c4941a35799d9e230a125269ab8",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
     "934d82e336c6dab3a6e1e0fa9ed193bd1d5ab94e5b56dc4f8e55cdb082ef8691": {
       "bytes": 5636755,
       "lines": 5005,
@@ -1624,6 +1692,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "72dc087ffd7340e472c5eac94344c2e818d6202d967f4fef8158f61f3d2ef0b3",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "9f7246d2a252073409a5b7e582fd60a31c415426cedb73b2d45bd5f3e33ae2f7": {
+      "bytes": 14309440,
+      "lines": 13318,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "13d1b0815b41cfae3ff8629a57aca839c93d4d44c58d1fb4a6a7a5a91ba901a1",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     },
@@ -1687,6 +1764,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "d3f87882ddcdde169334ae34d180ac4f27ba0ed3ae3b2140fafabea1888f4c52",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "ba018eb496db24696f882968a8c7b9f9d5e73ce0f17edbdc2718accfdda5aeee": {
+      "bytes": 14370743,
+      "lines": 13356,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "55cfa5c5b2e0a1eeda0ecbd543146545d63c4a01ee2bd2527661f2c7e590a9f7",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     },
@@ -1885,24 +1971,6 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "aa23cbda4df11c303374ab9d877bfef131bcb46d654c1d6308c175074e8ac50c",
-      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
-      "generation": 1
-    },
-    "922c2aa22d453196021e0937e47f013d7eaeab16013fbb63d937a660c8dc0059": {
-      "url": null,
-      "bytes": 14507187,
-      "lines": 13480,
-      "gzip_bytes": null,
-      "cutId": "d2360de17daba727a76d6e73626377ca71ce9c4941a35799d9e230a125269ab8",
-      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
-      "generation": 1
-    },
-    "145e5ed1f1b58c42ec0bb5ac19e84e2f85f99d9d284a85c1899c0505a261f4ea": {
-      "url": null,
-      "bytes": 14551905,
-      "lines": 13542,
-      "gzip_bytes": null,
-      "cutId": "a78d38a866dfd82b1487b39ab42ee9c850bf20015c0bdeef2e6457383e5af12f",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }
