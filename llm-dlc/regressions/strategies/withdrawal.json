@@ -1,0 +1,21 @@
+{
+  "id": "withdrawal",
+  "behavior": "Can an input withdrawn during preparation still reach a page?",
+  "paths": [
+    "llm-dlc/tools/trace_publisher.py"
+  ],
+  "blocker": "A final snapshot alone cannot show when withdrawal happened. The current test changes visibility mid-render.",
+  "claims": [
+    {
+      "strategy": "extract for replay",
+      "claim": "Recheck visibility before caching or writing a full render.",
+      "tests": [
+        "llm-dlc/tools/test_capture_store.py::Cuts.test_full_render_rechecks_before_writing_or_caching"
+      ],
+      "reason": "The second read can change during preparation.",
+      "alternative": "llm-dlc/tools/test_capture_store.py::Cuts.test_traces_readme_shares_one_reader_and_render_sessions_skips_withdrawn_log",
+      "extraction": "Return the write and cache decisions from the two visibility observations.",
+      "missing": "A pair of visibility cuts spanning preparation."
+    }
+  ]
+}

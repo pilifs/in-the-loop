@@ -1,0 +1,33 @@
+{
+  "id": "strategy-discovery",
+  "behavior": "Which tests protect each declared claim?",
+  "paths": [
+    "lib/tools/claim_strategy.py",
+    "lib/tools/escapes.py",
+    "factory/commands/tests.py"
+  ],
+  "blocker": "An actual lookup reads sources and inventory from one checkout. Test the join with stand-ins, including absent and ambiguous cases.",
+  "claims": [
+    {
+      "strategy": "deterministic test",
+      "claim": "Vary declarations, exceptions and missing references against invented sources.",
+      "tests": [
+        "lib/tools/test_claim_strategy.py::Claims.test_one_test_can_check_two_claims_and_a_shared_exception_does_not_classify_its_neighbors",
+        "lib/tools/test_claim_strategy.py::Claims.test_saved_ids_and_production_rule_must_resolve_without_loading_the_component",
+        "lib/tools/test_guard_evidence.py::Guards.test_every_requested_guard_must_match_and_execution_is_separate_from_demonstration",
+        "lib/tools/test_guard_evidence.py::Guards.test_unrelated_rows_cannot_hide_or_invalidate_the_selected_inventory"
+      ],
+      "reason": "One fixture cannot exercise a rename, a missing declaration, a conflicting override and an unrelated inventory row.",
+      "alternative": "lib/tools/test_guard_links.py::Links.test_test_names_must_agree_in_source_inventory_and_both_directions"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Default and saved-call successes leave the solver obligation open.",
+      "tests": [
+        "lib/tools/test_claim_strategy.py::Claims.test_a_default_proxy_and_a_saved_jvm_call_leave_live_conformance_unverified"
+      ],
+      "reason": "The decisive counterexample needs two independent attempts and the omitted proof in the same selection.",
+      "alternative": "lib/tools/test_guard_evidence.py::Guards.test_a_proxy_or_a_different_tree_cannot_clear_the_obligation"
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "id": "commit-span",
+  "behavior": "Which commits can affect a session cache?",
+  "paths": [
+    "llm-dlc/tools/trace_store.py"
+  ],
+  "claims": [
+    {
+      "strategy": "replay",
+      "claim": "Select candidate changes and immutable objects from an explicit index.",
+      "tests": [
+        "replay:spans:made-up/margins"
+      ],
+      "rule": "llm-dlc/tools/trace_store.py::session_commits",
+      "origin": "synthetic",
+      "expected": "Include both 120-second edges, mutable rows and matching trailer prefixes. Exclude the next second beyond each edge."
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "The batched span includes all changes from independent revsets.",
+      "tests": [
+        "llm-dlc/tools/test_performance.py::Incremental.test_batched_span_queries_match_the_original_revsets_across_a_batch_boundary"
+      ],
+      "reason": "Synthetic rows cannot verify actual jj indexing and revset syntax.",
+      "alternative": "replay:spans:made-up/margins",
+      "shrink": "Keep the small repository query as the adapter check."
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "Check span coverage over actual historical topology.",
+      "tests": [
+        "llm-dlc/tools/test_performance.py::Incremental.test_the_span_covers_what_jj_counts_as_made"
+      ],
+      "reason": "A tiny graph cannot establish coverage of all observed trailer forms and branches.",
+      "alternative": "llm-dlc/tools/test_performance.py::Incremental.test_batched_span_queries_match_the_original_revsets_across_a_batch_boundary",
+      "shrink": "Extract a minimal sanitized graph for every new miss. Keep the historical audit separate."
+    }
+  ]
+}

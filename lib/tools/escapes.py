@@ -156,22 +156,31 @@ def health(root, rows):
 
 
 def strategy(root, query=None):
-    """What the guards claim and what still depends on real systems. An unlinked test is unreviewed."""
+    """A test can protect a fault while some of its claims still need review."""
+    import claim_strategy
     import test_costs
     rows = lookup(root, query)
-    data = health(root, rows)
+    all_rows = records(root)
     inventory = json.loads((root / test_costs.INVENTORY_PATH).read_bytes())
-    linked = {s for row in records(root) for s in selectors(row)}
-    legacy = []
     scope = query.removeprefix("./").rstrip("/") if query else None
+    catalog = claim_strategy.catalog(root, all_rows, inventory)
+    requested = {r.get("strategy") for r in rows}
+    groups = [group for name, group in catalog.items()
+              if name in requested or claim_strategy.matches(group, scope)]
+    if not rows and groups:
+        rows = [r for r in all_rows if r.get("strategy") in {g["id"] for g in groups}]
+    data = health(root, rows)
+    reviewed = {c["selector"] for g in catalog.values() for c in g["claims"]}
+    legacy = []
     for lang in ("python", "rust"):
         for test in inventory[lang]:
             target = test["file"] if lang == "python" else test_costs._rust_target(test["file"], root)
             selector = f"{target}::{test['name']}"
-            if selector not in linked and (not scope or scope in (selector, test["file"], target)
+            if selector not in reviewed and (not scope or scope in (selector, test["file"], target)
                                            or test["file"].startswith(scope + "/") or target.startswith(scope + "/")):
                 legacy.append(dict(selector=selector, tier=test["tier"]))
     lines = [f"Guard health  {data['guardHealth']} · {len(legacy)} unreviewed tests in scope", *data["issues"]]
+    lines.extend(claim_strategy.describe(groups))
     for row in rows:
         lines.append(f"{row['id']}  {row.get('invariant', row['symptom'])}")
         for guard in row.get("guards", []):
@@ -182,7 +191,7 @@ def strategy(root, query=None):
         lines.append(f"  Open  {row.get('gap', row['next'])}")
     if query and not rows and legacy:
         lines += [f"  unreviewed  {r['tier']}  {r['selector']}" for r in legacy]
-    return lines, dict(data, records=rows, unreviewed=len(legacy), legacy=legacy if query else [])
+    return lines, dict(data, records=rows, strategies=groups, unreviewed=len(legacy), legacy=legacy if query else [])
 
 
 def view(root, query=None, *, files=None, grouped=False, search=None):

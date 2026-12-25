@@ -23,9 +23,10 @@ def _sources(root, file, target):
     text = path.read_text()
     lines = text.splitlines()
     if path.suffix == ".py":
-        found = {r["name"] for r in cost_inventory.python_tests(root, [path], read=lambda p: p.read_text() if p.is_file() else None)}
+        module = cost_inventory.PyModule(path, text)
+        found = {f"{cls}.{name}" for cls, _, name, *_ in cost_inventory.python_cases(module, root)}
         items = [(f"{c.name}.{m.name}", min(d.lineno for d in [m, *m.decorator_list]) - 1)
-                 for c in ast.parse(text).body if isinstance(c, ast.ClassDef)
+                 for c in module.tree.body if isinstance(c, ast.ClassDef)
                  for m in c.body if isinstance(m, (ast.FunctionDef, ast.AsyncFunctionDef)) and f"{c.name}.{m.name}" in found]
     else:
         prefix = cost_inventory._module_prefix(Path(file)) if "/src/" in file else ()
@@ -169,6 +170,13 @@ def validate(root, changed, parents):
     root = Path(root).resolve()
     rows = escapes.records(root)
     _, errors = inspect(root, rows, changed)
+    if any(f.startswith((escapes.FOLDER + "/", "replays/")) or f.endswith(".rs")
+           or Path(f).match("test_*.py") or f == "lib/tests/costs.json" for f in changed):
+        import claim_strategy
+        try:
+            claim_strategy.catalog(root, rows)
+        except (OSError, ValueError, KeyError, TypeError, SyntaxError) as exc:
+            errors.append(f"test strategy · {exc}")
     files = [f for f in changed if Path(f).parent == Path(escapes.FOLDER) and f.endswith(".json")]
     if files and parents:
         import subprocess

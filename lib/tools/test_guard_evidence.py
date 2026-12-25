@@ -70,7 +70,7 @@ class Guards(unittest.TestCase):
         self.assertIn("2 linked", by_case["guardHealth"])
         strategy = tests.strategy(self.selector).data
         self.assertEqual({g["tier"] for g in strategy["guards"]}, {"unit", "replay"})
-        self.assertEqual(strategy["unreviewed"], 0)
+        self.assertEqual(strategy["unreviewed"], 1)  # A guard link alone does not classify a test.
         shown = self.query(escape="VF-901")
         self.assertEqual(shown.code, 0, shown.lines)
         self.assertEqual(len(shown.data["guards"]), 2)
@@ -158,7 +158,7 @@ class Guards(unittest.TestCase):
         doc["python"].append(dict(file=self.path, name="Other.test", tier="unit"))
         self.write(inventory, doc)
         for path in (self.path, "./" + self.path):
-            self.assertEqual(tests.strategy(path).data["unreviewed"], 1)
+            self.assertEqual(tests.strategy(path).data["unreviewed"], 2)
 
 
 if __name__ == "__main__":

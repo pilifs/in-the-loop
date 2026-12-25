@@ -1,0 +1,44 @@
+{
+  "id": "dispatch-groups",
+  "behavior": "What can an approved group do?",
+  "paths": [
+    "factory/services/dispatch_groups.py",
+    "factory/services/dispatch_prompt.py",
+    "factory/services/dispatch_pages.py"
+  ],
+  "blocker": "A safe fixture needs the approval state and visible inputs before each poll. Use the current stand-ins until that transition is isolated.",
+  "claims": [
+    {
+      "strategy": "deterministic test",
+      "claim": "Check the display and instructions on each branch of a partial dispatch.",
+      "tests": [
+        "factory/test_dispatch_groups.py::Review.test_receipt_guidance",
+        "factory/test_dispatch_groups.py::Review.test_queued_show",
+        "factory/test_dispatch_groups.py::Review.test_stable_wait"
+      ],
+      "reason": "A saved success misses work still outstanding or a forbidden call during a busy turn.",
+      "alternative": "factory/test_dispatch_groups.py::Review.test_page_references",
+      "exceptions": {
+        "factory/test_dispatch_groups.py::Review.test_stable_wait": {
+          "claim": "Repeated polls of fixed inputs avoid redundant work.",
+          "reason": "Count calls over several polls, including a slot change.",
+          "alternative": "factory/test_dispatch_groups.py::Review.test_receipt_guidance"
+        },
+        "factory/test_dispatch_groups.py::Review.test_queued_show": {
+          "claim": "A busy display never calls approval.",
+          "alternative": "factory/test_dispatch_groups.py::Review.test_receipt_guidance"
+        }
+      }
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "Only copy a supported, readable page under the allowed directory.",
+      "tests": [
+        "factory/test_dispatch_groups.py::Review.test_page_references"
+      ],
+      "reason": "A path string cannot establish what bytes a real file read returns.",
+      "alternative": "factory/test_dispatch_groups.py::Review.test_receipt_guidance",
+      "shrink": "Extract path selection before the existing temporary file test."
+    }
+  ]
+}

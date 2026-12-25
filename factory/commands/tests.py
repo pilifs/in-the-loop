@@ -35,8 +35,9 @@ def escapes(query: "PATH|ID|VF|TEST" = None, *, changed=False, from_: "REV" = No
 def strategy(query: "PATH|ID|VF|TEST" = None):
     """Show what replay and real tests cover, their tiers and remaining gaps.
 
-    Look up a behavior by path or record, or give an exact test or replay selector.
-    Unlinked inventory tests are unreviewed. No guard runs here."""
+    Look up a behavior by name, path or record, or give an exact test or replay selector.
+    A tier says when a test runs. Tests without reviewed claims are unreviewed.
+    Use --full for all claims or --json for the joined evidence. No guard runs here."""
     try:
         lines, data = load("escapes").strategy(ROOT, query)
     except (OSError, ValueError) as exc:

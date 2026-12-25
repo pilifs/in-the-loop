@@ -1,0 +1,39 @@
+{
+  "id": "first-pin",
+  "behavior": "Can the lock read a mirror entry on the first attempt?",
+  "paths": [
+    "jobs/setup.py",
+    "jobs/schema/input-lock.schema.json"
+  ],
+  "claims": [
+    {
+      "strategy": "replay",
+      "claim": "Check the first pin, retry and an invalid sibling.",
+      "tests": [
+        "replay:setups:made-up/vf-150"
+      ],
+      "rule": "jobs/setup.py::lock_problems",
+      "origin": "synthetic",
+      "expected": "Completing the mirror makes a valid pin. Retrying says held. Reject other at entries/0/how."
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Pass all eight scripted Git situations to the lock reader.",
+      "tests": [
+        "jobs/test_setup.py::TheRequestAndTheRecord.test_first_mirror_entries_pass_the_lock_reader"
+      ],
+      "reason": "A single saved word cannot cover the producer's four possible values or combinations of Git results.",
+      "alternative": "replay:setups:made-up/vf-150"
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "Observe a real shallow local mirror turn into a complete mirror and read the first pin.",
+      "tests": [
+        "jobs/test_setup.py::WhatThePinJobFinds.test_shallow_mirror_is_unshallowed_or_flagged_and_gradle_rebuild_names_gradle_properties"
+      ],
+      "reason": "Scripted Git would assume the fetch changed the repository.",
+      "alternative": "jobs/test_setup.py::TheRequestAndTheRecord.test_first_mirror_entries_pass_the_lock_reader",
+      "shrink": "Keep the Git transition. The vocabulary and first-entry checks already run cheaply."
+    }
+  ]
+}

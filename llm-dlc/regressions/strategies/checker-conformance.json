@@ -1,0 +1,41 @@
+{
+  "id": "checker-conformance",
+  "behavior": "Which checker agrees with a JVM on the corpus?",
+  "paths": [
+    "lib/tests/conformance.rs",
+    "lib/tests/recorded_claims.rs"
+  ],
+  "blocker": "The live claim requires new solver and JVM executions. Only its inputs and earlier answers can be replayed.",
+  "claims": [
+    {
+      "strategy": "live proof",
+      "claim": "Run JBMC and auto under strict gap handling and compare with the JVM.",
+      "tests": [
+        "lib/tests/conformance.rs::the_corpus_agrees_with_the_jvm_under_jbmc_and_auto"
+      ],
+      "reason": "Only the live engines exercise solver paths and current harness generation.",
+      "alternative": "lib/tests/conformance.rs::the_corpus_agrees_with_the_jvm_on_the_tools_own_checker",
+      "bounds": "Only the conformance corpus and each claim's declared domain and bounds. Use a qualified proof job with evidence of actual execution.",
+      "unverified": "Neither native results nor recorded JVM calls establish fresh solver verdicts. A missing JBMC binary can make the test return early."
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "Compare the native checker with the current JVM.",
+      "tests": [
+        "lib/tests/conformance.rs::the_corpus_agrees_with_the_jvm_on_the_tools_own_checker"
+      ],
+      "reason": "Recorded calls cannot detect a change in JVM behavior.",
+      "alternative": "lib/tests/recorded_claims.rs::saved_claims_and_concrete_calls_match_their_jvm_records",
+      "shrink": "Use saved calls for routine comparisons. Retain a fresh JVM as the oracle."
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Recheck native answers and concrete calls against a fixed JVM snapshot.",
+      "tests": [
+        "lib/tests/recorded_claims.rs::saved_claims_and_concrete_calls_match_their_jvm_records"
+      ],
+      "reason": "The snapshot includes compiled classes, model bindings and call witnesses beyond a single decision.",
+      "alternative": "lib/tests/conformance.rs::the_corpus_agrees_with_the_jvm_on_the_tools_own_checker"
+    }
+  ]
+}

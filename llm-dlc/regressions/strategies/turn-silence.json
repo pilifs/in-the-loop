@@ -1,0 +1,49 @@
+{
+  "id": "turn-silence",
+  "behavior": "What happens to a silent mid-turn question?",
+  "paths": [
+    "factory/briefs/compaction_watch.py"
+  ],
+  "claims": [
+    {
+      "strategy": "replay",
+      "claim": "Resolve the final observation and select a client effect.",
+      "tests": [
+        "replay:compactions:made-up/final-look"
+      ],
+      "rule": "factory/briefs/compaction_watch.py::settlement",
+      "origin": "synthetic",
+      "expected": "Silence continues a live turn. A finished turn withdraws the unanswered question. A stop uses the available client channel."
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "Read the final response or withdraw under the lock.",
+      "tests": [
+        "llm-dlc/tools/test_conductor.py::Compactions.test_turn_end_uses_the_final_locked_answer_or_withdraws_the_question"
+      ],
+      "reason": "A scripted answer alone assumes the lock was held.",
+      "alternative": "replay:compactions:made-up/final-look",
+      "shrink": "Retain the locked read and deadline equality in the controller fixture."
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "The display accepts more work after continuation before EOF.",
+      "tests": [
+        "llm-dlc/tools/test_feature_loop.py::LoopHistory.test_after_mid_turn_silence_the_display_accepts_more_work_before_eof"
+      ],
+      "reason": "The replay cannot establish that the display reads the next message.",
+      "alternative": "replay:compactions:made-up/final-look",
+      "shrink": "Keep one open input stream and check the saved note."
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "Observe a live turn continuing after the deadline.",
+      "tests": [
+        "llm-dlc/tools/test_feature_loop.py::TheLoop.test_without_a_verdict_in_time_the_turn_goes_on"
+      ],
+      "reason": "Process-tree behavior under load depends on scheduling.",
+      "alternative": "llm-dlc/tools/test_feature_loop.py::LoopHistory.test_after_mid_turn_silence_the_display_accepts_more_work_before_eof",
+      "shrink": "Keep signal delivery separate from the replayed settlement."
+    }
+  ]
+}

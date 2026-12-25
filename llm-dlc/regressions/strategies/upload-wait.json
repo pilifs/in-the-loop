@@ -1,0 +1,48 @@
+{
+  "id": "upload-wait",
+  "behavior": "When can a waiting uploader yield its place?",
+  "paths": [
+    "llm-dlc/tools/artifacts.py"
+  ],
+  "claims": [
+    {
+      "strategy": "replay",
+      "claim": "Choose to wait, exit or hand over after a pass.",
+      "tests": [
+        "replay:drain:made-up/between-passes"
+      ],
+      "rule": "llm-dlc/tools/artifacts.py::drain_wait",
+      "origin": "synthetic",
+      "expected": "No pending work or an elapsed limit ends the wait. Otherwise clamp the delay to 1–60 seconds. Different readable code permits handover."
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Keep the original limit across busy slots and a failed handover.",
+      "tests": [
+        "llm-dlc/tools/test_artifacts.py::Draining.test_the_service_waits_for_receipts_marks_or_objects_and_keeps_its_original_limit"
+      ],
+      "reason": "A single delay cannot check call order across several passes.",
+      "alternative": "replay:drain:made-up/between-passes"
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "A second drainer writes while the stayer keeps its own lock.",
+      "tests": [
+        "llm-dlc/tools/test_artifacts.py::Draining.test_only_one_stayer_and_a_second_drainer_can_finish_while_it_waits"
+      ],
+      "reason": "Only independent connections exercise kernel exclusion and SQLite visibility.",
+      "alternative": "replay:drain:made-up/between-passes",
+      "shrink": "The delay decision is already replayed. Keep the two-connection barrier."
+    },
+    {
+      "strategy": "real boundary",
+      "claim": "Observe actual wakeup and release across uploader processes.",
+      "tests": [
+        "llm-dlc/tools/test_artifacts.py::Uploads.test_a_staying_uploader_gives_its_place_back_while_it_sleeps_and_one_process_stays"
+      ],
+      "reason": "A fake clock cannot prove a live uploader yields.",
+      "alternative": "llm-dlc/tools/test_artifacts.py::Draining.test_only_one_stayer_and_a_second_drainer_can_finish_while_it_waits",
+      "shrink": "Only process lifetime and actual latency remain beyond the barrier test."
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "id": "guard-verification",
+  "behavior": "What proves that a test ran?",
+  "paths": [
+    "lib/tools/guard_evidence.py",
+    "lib/tools/guard_links.py"
+  ],
+  "blocker": "Actual attempt receipts are private. Isolate the pure decision from disk lookup before replaying invented receipts.",
+  "claims": [
+    {
+      "strategy": "deterministic test",
+      "claim": "Vary first attempts, receipts, retry results and profiles independently.",
+      "tests": [
+        "lib/tools/test_guard_evidence.py::Guards.test_a_persistent_failure_is_not_a_successful_retry",
+        "lib/tools/test_guard_evidence.py::Guards.test_tool_and_pending_guards_need_the_profile_that_runs_them"
+      ],
+      "reason": "One observed pass cannot show which contradictory or missing fields invalidate it.",
+      "alternative": "lib/tools/test_guard_evidence.py::Guards.test_every_requested_guard_must_match_and_execution_is_separate_from_demonstration"
+    },
+    {
+      "strategy": "deterministic test",
+      "claim": "Vary source attributes, metadata types and identifiers.",
+      "tests": [
+        "lib/tools/test_guard_links.py::Links.test_test_names_must_agree_in_source_inventory_and_both_directions",
+        "lib/tools/test_guard_links.py::Links.test_bad_discrimination_metadata_is_a_diagnostic"
+      ],
+      "reason": "A single record misses the distinction between a marker in an attribute and a declaration.",
+      "alternative": "lib/tools/test_guard_links.py::Links.test_a_weaker_input_an_accepted_answer_and_duplicate_ids_need_review"
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "id": "child-cleanup",
+  "behavior": "When is it safe to remove a simulated disk?",
+  "paths": [
+    "engine/tools/power_cut.py"
+  ],
+  "blocker": "The first signal and child ownership are not recorded together. Use an invented child and check cleanup in another process.",
+  "claims": [
+    {
+      "strategy": "real boundary",
+      "claim": "Reap an interrupted child before removing its disk.",
+      "tests": [
+        "engine/tools/test_power_cut.py::Stop.test_interrupted_start_reaps_before_disk_removal"
+      ],
+      "reason": "An exit status cannot prove whether waitpid still finds a child.",
+      "alternative": "engine/tools/test_power_cut.py::Stop.test_automatic_reaping_preserves_the_signal_exit",
+      "shrink": "Keep the kernel check. A pure sequence could cover the signal and cleanup order."
+    }
+  ]
+}
