@@ -920,7 +920,10 @@ def ended(authority, run, identity, code):
             return cmd["answer"]
         if cmd["state"] != "started" or ledger.selected(cmd["aggregate"])["command"] != identity:
             raise WriterError("unmatched controller completion")
-        data = run.read()
+        try:
+            data, known = run.read(strict=True), True
+        except run_common.Problem:  # nobody can say whether it was stopped, so the leg doesn't count as clean
+            data, known = {}, False
         if cmd["payload"].get("phase") == "final":
             # A completed leg is immutable and cannot be restarted. Leave an unobserved
             # head recoverable by stop(), which can attest only the clean input head.
@@ -935,7 +938,7 @@ def ended(authority, run, identity, code):
             else "sign-in"
             if data.get("signIn")
             else "clean"
-            if code == 0
+            if code == 0 and known
             else "failed"
         )
         receipt = ledger.fact(

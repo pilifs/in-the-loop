@@ -616,18 +616,24 @@ class AStateThatCannotBeRead(unittest.TestCase):
                 self.assertEqual(single_run.main([command, "fixture", *rest], root=self.root), 1)
                 self.assertIn("the run's state can't be read: ", said.getvalue())
 
-    def test_the_writer_gets_the_end_of_the_leg_all_the_same(self):
+    def test_the_writer_gets_the_end_of_the_leg_and_no_leg_of_an_unknown_state_is_clean(self):
         from factory.briefs import writer_runs
-        self.cut()
-        ledger = mock.MagicMock(**{"selected.return_value": {"command": "it"}, "fact.return_value": {"id": "receipt"}, "command.return_value": {
-            "aggregate": "run/fixture", "state": "started", "payload": {"run": "fixture", "leg": "1", "memberGeneration": 0}}})
-        authority = mock.MagicMock(**{"ledger.return_value.__enter__.return_value": ledger})
-        with mock.patch.object(writer_runs, "writer_polls"), mock.patch.object(writer_runs, "release_host_budget") as released, \
-                contextlib.redirect_stderr(io.StringIO()) as said:
-            self.assertEqual(writer_runs.ended(authority, self.fixture, "it", 0), {"id": "receipt"})
-        ledger.answer.assert_called_once_with("it", "completed", {"id": "receipt"})
-        released.assert_called_once()
-        self.assertIn("single-fixture/watch.json", said.getvalue())
+        released = self.enterContext(mock.patch.object(writer_runs, "release_host_budget"))
+        polls = self.enterContext(mock.patch.object(writer_runs, "writer_polls"))
+        for damage, asked, outcome in ((None, None, "clean"), (None, {"leg": 1}, "stopped"), (self.cut, {"leg": 1}, "failed")):
+            self.fixture.update(stopAsked=asked)
+            if damage:
+                damage()
+            ledger = mock.MagicMock(**{"selected.return_value": {"command": "it"}, "command.return_value": {
+                "aggregate": "run/fixture", "state": "started", "payload": {"run": "fixture", "leg": "1", "memberGeneration": 0}}})
+            ledger.fact.side_effect = lambda repo, kind, aggregate, cause, payload, effects: {"id": "receipt", **payload}
+            authority = mock.MagicMock(**{"ledger.return_value.__enter__.return_value": ledger})
+            with self.subTest(outcome), contextlib.redirect_stderr(io.StringIO()) as said:
+                receipt = writer_runs.ended(authority, self.fixture, "it", 0)
+                self.assertEqual((receipt["outcome"], polls.from_end.call_args.args[1]), (outcome, receipt))
+                ledger.answer.assert_called_once_with("it", "completed", receipt)
+                self.assertEqual("single-fixture/watch.json" in said.getvalue(), bool(damage))
+        self.assertEqual(released.call_count, 3)
 
 
 @cost("tool")

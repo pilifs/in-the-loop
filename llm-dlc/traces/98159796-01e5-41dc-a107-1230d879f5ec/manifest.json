@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2026-12-25T19:44:38.361Z",
-  "duration_seconds": 342295,
+  "ended": "2026-12-25T19:45:37.082Z",
+  "duration_seconds": 342354,
   "stats": {
     "turns": 118,
-    "api_calls": 3094,
-    "tool_calls": 4924,
+    "api_calls": 3097,
+    "tool_calls": 4929,
     "tool_errors": 68,
     "compactions": 43,
     "peak_context_tokens": 566885,
     "usage": {
-      "input_tokens": 6392,
-      "output_tokens": 7130135,
-      "cache_read_input_tokens": 1048114917,
-      "cache_creation_input_tokens": 21763989
+      "input_tokens": 6398,
+      "output_tokens": 7135374,
+      "cache_read_input_tokens": 1049320757,
+      "cache_creation_input_tokens": 21774448
     }
   },
   "tools": {
-    "Bash": 4770,
+    "Bash": 4775,
     "Write": 37,
     "Read": 31,
     "ToolSearch": 23,
@@ -684,24 +684,24 @@
     {
       "index": 43,
       "started": "2026-12-25T19:21:48.534Z",
-      "ended": "2026-12-25T19:44:38.361Z",
+      "ended": "2026-12-25T19:45:37.082Z",
       "turns": 1,
-      "api_calls": 46,
+      "api_calls": 49,
       "usage": {
-        "input_tokens": 94,
-        "output_tokens": 116261,
-        "cache_read_input_tokens": 12315078,
-        "cache_creation_input_tokens": 377661
+        "input_tokens": 100,
+        "output_tokens": 121500,
+        "cache_read_input_tokens": 13520918,
+        "cache_creation_input_tokens": 388120
       },
-      "peak_context_tokens": 399212
+      "peak_context_tokens": 409671
     }
   ],
   "log": {
-    "sha256": "272fab798e8d54d5a001a3e82ae78583a947dcc86e9fb7934434cf57b2ca0754",
-    "bytes": 45705476,
-    "lines": 38012,
+    "sha256": "191125b50a6b1f974216994b97f2c154d73766fbeb2e894935cccba88f4797c1",
+    "bytes": 45749892,
+    "lines": 38047,
     "gzip_bytes": null,
-    "cutId": "27c5b630492ec8c635d42a494318ba2d413d80e6f18579bfc6b8d0663971b33e",
+    "cutId": "83262baeb9be9a30460dbfc36c7888df1cf64903862a18879dd17d7449887d74",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -2756,6 +2756,14 @@
       "summary": "Keep the cost of a turn that follows a cut-off row",
       "body": "A crash can cut off a row in the cost record of a session or a run. The next turn's row was then joined to the damaged line and lost with it. Two turns of $1 and $2 added up to $1, and in the session's record the turn after that was charged for both. Both files now share one small append: if the file doesn't end with a line break, it writes one first. What the crash left stays as it is, and a whole last row without its line break stays a valid row.\n\nEight processes recorded 480 turns of one session, and every fifth time a writer left a cut-off row behind. Before, 77 rows were missing in the session's file and 88 in the run's. Now none is. Tests that take over 0.2 seconds haven't run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "272fab798e8d54d5a001a3e82ae78583a947dcc86e9fb7934434cf57b2ca0754"
+    },
+    {
+      "change_id": "oovxownovsqopsupqxxkuvrznwnqwpys",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Call no leg clean whose state can't be read",
+      "body": "When a run's loop ends, the writer keeps a receipt that says how: stopped, clean or failed. A state that can't be read counted as one without a stop, so a stopped run with status 0 got the receipt \"clean\", and with armed polling the queue could go on from there. Such a leg now ends as \"failed\". The event, the released place on the machine and the bytes of the damaged file stay as in the commit before.\n\nFound by sp-r in review. The test covers a clean, a stopped and an unreadable leg, each with status 0. Tests that take over 0.2 seconds haven't run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "191125b50a6b1f974216994b97f2c154d73766fbeb2e894935cccba88f4797c1"
     }
   ],
   "logs": {
@@ -4250,6 +4258,15 @@
       "lines": 38012,
       "gzip_bytes": null,
       "cutId": "27c5b630492ec8c635d42a494318ba2d413d80e6f18579bfc6b8d0663971b33e",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "191125b50a6b1f974216994b97f2c154d73766fbeb2e894935cccba88f4797c1": {
+      "url": null,
+      "bytes": 45749892,
+      "lines": 38047,
+      "gzip_bytes": null,
+      "cutId": "83262baeb9be9a30460dbfc36c7888df1cf64903862a18879dd17d7449887d74",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }
