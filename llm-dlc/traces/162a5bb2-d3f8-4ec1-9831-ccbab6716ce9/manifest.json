@@ -12,28 +12,28 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T17:28:28.448Z",
-  "ended": "2026-12-25T05:05:09.250Z",
-  "duration_seconds": 41801,
+  "ended": "2026-12-25T11:44:45.061Z",
+  "duration_seconds": 65777,
   "stats": {
-    "turns": 24,
-    "api_calls": 214,
-    "tool_calls": 267,
+    "turns": 26,
+    "api_calls": 239,
+    "tool_calls": 305,
     "tool_errors": 3,
-    "compactions": 1,
-    "peak_context_tokens": 460141,
+    "compactions": 2,
+    "peak_context_tokens": 479097,
     "usage": {
-      "input_tokens": 524,
-      "output_tokens": 200249,
-      "cache_read_input_tokens": 53887378,
-      "cache_creation_input_tokens": 695992
+      "input_tokens": 588,
+      "output_tokens": 218949,
+      "cache_read_input_tokens": 59741867,
+      "cache_creation_input_tokens": 1257426
     }
   },
   "tools": {
-    "Bash": 242,
-    "CronCreate": 8,
-    "CronDelete": 7,
+    "Bash": 276,
+    "CronCreate": 9,
+    "CronDelete": 9,
+    "ToolSearch": 4,
     "Monitor": 3,
-    "ToolSearch": 3,
     "PushNotification": 2,
     "TaskStop": 1,
     "Write": 1
@@ -59,24 +59,38 @@
     {
       "index": 1,
       "started": "2026-12-25T00:09:38.780Z",
-      "ended": "2026-12-25T05:05:09.250Z",
-      "turns": 14,
-      "api_calls": 155,
+      "ended": "2026-12-25T09:26:30.753Z",
+      "turns": 15,
+      "api_calls": 166,
       "usage": {
-        "input_tokens": 386,
-        "output_tokens": 127087,
-        "cache_read_input_tokens": 42013004,
-        "cache_creation_input_tokens": 438590
+        "input_tokens": 416,
+        "output_tokens": 132575,
+        "cache_read_input_tokens": 46715714,
+        "cache_creation_input_tokens": 911951
       },
-      "peak_context_tokens": 460141
+      "peak_context_tokens": 479097
+    },
+    {
+      "index": 2,
+      "started": "2026-12-25T10:21:15.804Z",
+      "ended": "2026-12-25T11:44:45.061Z",
+      "turns": 1,
+      "api_calls": 14,
+      "usage": {
+        "input_tokens": 34,
+        "output_tokens": 13212,
+        "cache_read_input_tokens": 1151779,
+        "cache_creation_input_tokens": 88073
+      },
+      "peak_context_tokens": 109624
     }
   ],
   "log": {
-    "sha256": "82e6a72bb9d5dc7fbba44ead414259d5d5d23604788ff1b5770f8ad91e9a1f29",
-    "bytes": 2164697,
-    "lines": 2231,
+    "sha256": "467a763f57eaf4d31f646cb5a71c68e9b264ae311705291e92a74760b8534538",
+    "bytes": 2426627,
+    "lines": 2574,
     "gzip_bytes": null,
-    "cutId": "88e146dfcd72aaa5d8f5e8f1b9ea7270bf6758e117052c3cfe73df68a5ee6444",
+    "cutId": "8f8131ead1e4ffb846551707ac2f74da4373acf7a059af03476e734672ed2bb0",
     "generation": 1,
     "stream": "162a5bb2-d3f8-4ec1-9831-ccbab6716ce9"
   },
@@ -289,6 +303,14 @@
       "summary": "Job results · 1 passed, 1 failed",
       "body": "Outputs applied for 0 of the 2 job(s); 1 declared or produced none; 1 kept under outputs/, not applied (the job didn't pass). 20261225-044226-require-the-replay-to-detect-the-earlier-b274ecb47998: failed: 1 failed step(s) in 17m57s, peak 5.0 GiB (estimated 40m00s, 8.0 GiB); 1 output file(s) changed; not fulfilled: 1 test(s) failed and 0 ended in an error 20261225-045731-check-the-expanded-replay-and-tier-inven-f5b00e861fed: passed: 1 passed step(s) in 1m44s, peak 3.5 GiB (estimated 6m00s, 7.0 GiB); signals: cargo:tests×2 Collected by the shared verification keeper.",
       "log_sha256": "82e6a72bb9d5dc7fbba44ead414259d5d5d23604788ff1b5770f8ad91e9a1f29"
+    },
+    {
+      "change_id": "sllvqpwlzootvxxlvvrlqsqswtkptmyz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "proof-01-closing random-years · 1 job passed",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261225-091704-proof-01-closing-random-years-f43712cb: passed: 1 passed step(s) in 57m16s, peak 854.3 MiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
+      "log_sha256": "467a763f57eaf4d31f646cb5a71c68e9b264ae311705291e92a74760b8534538"
     }
   ],
   "logs": {
@@ -451,6 +473,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "8ae9ac61b598aed797cf3ec121d09932a5685a56bc86767fe5d3e0f952d0a645",
+      "stream": "162a5bb2-d3f8-4ec1-9831-ccbab6716ce9",
+      "generation": 1
+    },
+    "467a763f57eaf4d31f646cb5a71c68e9b264ae311705291e92a74760b8534538": {
+      "url": null,
+      "bytes": 2426627,
+      "lines": 2574,
+      "gzip_bytes": null,
+      "cutId": "8f8131ead1e4ffb846551707ac2f74da4373acf7a059af03476e734672ed2bb0",
       "stream": "162a5bb2-d3f8-4ec1-9831-ccbab6716ce9",
       "generation": 1
     }

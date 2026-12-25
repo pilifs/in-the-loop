@@ -12,24 +12,25 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T21:48:47.949Z",
-  "ended": "2026-12-25T01:37:06.059Z",
-  "duration_seconds": 13698,
+  "ended": "2026-12-25T11:45:42.358Z",
+  "duration_seconds": 50214,
   "stats": {
-    "turns": 8,
-    "api_calls": 60,
-    "tool_calls": 153,
+    "turns": 11,
+    "api_calls": 72,
+    "tool_calls": 189,
     "tool_errors": 2,
-    "compactions": 1,
+    "compactions": 2,
     "peak_context_tokens": 323736,
     "usage": {
-      "input_tokens": 128,
-      "output_tokens": 106237,
-      "cache_read_input_tokens": 12384184,
-      "cache_creation_input_tokens": 876473
+      "input_tokens": 152,
+      "output_tokens": 135455,
+      "cache_read_input_tokens": 13723998,
+      "cache_creation_input_tokens": 1029448
     }
   },
   "tools": {
-    "Bash": 150,
+    "Bash": 185,
+    "Agent": 1,
     "AskUserQuestion": 1,
     "TaskStop": 1,
     "ToolSearch": 1
@@ -63,18 +64,62 @@
         "cache_creation_input_tokens": 275194
       },
       "peak_context_tokens": 296745
+    },
+    {
+      "index": 2,
+      "started": "2026-12-25T11:32:06.595Z",
+      "ended": "2026-12-25T11:45:42.358Z",
+      "turns": 3,
+      "api_calls": 12,
+      "usage": {
+        "input_tokens": 24,
+        "output_tokens": 29218,
+        "cache_read_input_tokens": 1339814,
+        "cache_creation_input_tokens": 152975
+      },
+      "peak_context_tokens": 174526
     }
   ],
   "log": {
-    "sha256": "8c8273ee7ad305e6ae818c2a2b34c2498d473b720c84aae9682096429259a414",
-    "bytes": 1495219,
-    "lines": 1071,
+    "sha256": "cf494852d318b94029f6f31d68d870fab141c464d90de906a9a1c4e3cfca3329",
+    "bytes": 1813700,
+    "lines": 1340,
     "gzip_bytes": null,
-    "cutId": "f3fcb815cdf343939514c8d1ed505b4da43c90416c39c47a485123a9b9ff2626",
+    "cutId": "fa262573a73151a4a6ec987f421c3eec4f44dab8185568bb8d25f066dbe716d6",
     "generation": 1,
     "stream": "b5d66f34-18d6-4ccb-8bbc-f4298dc10098"
   },
-  "subagents": [],
+  "subagents": [
+    {
+      "agent": "agent-a56d65a9ad5b8c881",
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "stats": {
+        "turns": 0,
+        "api_calls": 8,
+        "tool_calls": 8,
+        "tool_errors": 0,
+        "compactions": 0,
+        "peak_context_tokens": 150473,
+        "usage": {
+          "input_tokens": 16,
+          "output_tokens": 13413,
+          "cache_read_input_tokens": 521921,
+          "cache_creation_input_tokens": 150471
+        }
+      },
+      "log": {
+        "sha256": "e5083cf632ab133355548b6822fd4ea38505dc247f8681324522137173f911a0",
+        "bytes": 401390,
+        "lines": 56,
+        "gzip_bytes": null,
+        "cutId": "dc0085011a97bdf727f40c6d9939f8705ed29f5b00b88ef5894e37ec9cfe002a",
+        "generation": 1,
+        "stream": "b5d66f34-18d6-4ccb-8bbc-f4298dc10098/agent-a56d65a9ad5b8c881"
+      }
+    }
+  ],
   "commits": [
     {
       "change_id": "ykuxqkmwozuurqppkovoyxtzpkvyyvkt",
@@ -99,6 +144,14 @@
       "summary": "proof-01-final · 1 passed, 1 failed",
       "body": "Outputs applied for 1 of the 2 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261224-235943-proof-01-final-random-cut-92d3a100: failed: 1 failed step(s) in 24m14s, peak 688.6 MiB (estimated 25m00s, 6.0 GiB); 1 output file(s) changed 20261224-235943-proof-01-final-random-plain-f1b3e551: passed: 1 passed step(s) in 11m24s, peak 912.9 MiB (estimated 10m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
       "log_sha256": "8c8273ee7ad305e6ae818c2a2b34c2498d473b720c84aae9682096429259a414"
+    },
+    {
+      "change_id": "sllvqpwlzootvxxlvvrlqsqswtkptmyz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "proof-01-closing random-years · 1 job passed",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261225-091704-proof-01-closing-random-years-f43712cb: passed: 1 passed step(s) in 57m16s, peak 854.3 MiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
+      "log_sha256": "cf494852d318b94029f6f31d68d870fab141c464d90de906a9a1c4e3cfca3329"
     }
   ],
   "logs": {
@@ -127,6 +180,24 @@
       "gzip_bytes": null,
       "cutId": "f3fcb815cdf343939514c8d1ed505b4da43c90416c39c47a485123a9b9ff2626",
       "stream": "b5d66f34-18d6-4ccb-8bbc-f4298dc10098",
+      "generation": 1
+    },
+    "cf494852d318b94029f6f31d68d870fab141c464d90de906a9a1c4e3cfca3329": {
+      "url": null,
+      "bytes": 1813700,
+      "lines": 1340,
+      "gzip_bytes": null,
+      "cutId": "fa262573a73151a4a6ec987f421c3eec4f44dab8185568bb8d25f066dbe716d6",
+      "stream": "b5d66f34-18d6-4ccb-8bbc-f4298dc10098",
+      "generation": 1
+    },
+    "e5083cf632ab133355548b6822fd4ea38505dc247f8681324522137173f911a0": {
+      "url": null,
+      "bytes": 401390,
+      "lines": 56,
+      "gzip_bytes": null,
+      "cutId": "dc0085011a97bdf727f40c6d9939f8705ed29f5b00b88ef5894e37ec9cfe002a",
+      "stream": "b5d66f34-18d6-4ccb-8bbc-f4298dc10098/agent-a56d65a9ad5b8c881",
       "generation": 1
     }
   },
