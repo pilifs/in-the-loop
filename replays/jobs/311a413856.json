@@ -1,0 +1,107 @@
+{
+ "id": "20261224-181356-measure-a-full-size-proof-export-trim-an-c29f8761cbf1",
+ "input": {
+  "status": "failed",
+  "job": {
+   "spec": {
+    "steps": [
+     {}
+    ]
+   }
+  },
+  "steps": [
+   {
+    "index": 1,
+    "name": "Trim and restore a synthetic export",
+    "exitCode": 1,
+    "wallSeconds": 0.803,
+    "expectExit": [
+     0
+    ],
+    "unmet": [
+     "0 test(s) failed and 1 ended in an error"
+    ]
+   }
+  ],
+  "declared": [
+   {
+    "path": "verification/storage/cleanup-trial.json",
+    "required": true,
+    "state": "missing"
+   }
+  ]
+ },
+ "answer": [
+  {
+   "status": "failed",
+   "steps": {
+    "planned": 1,
+    "preparation": 0,
+    "ran": 1,
+    "asExpected": 0,
+    "skipped": 0
+   },
+   "skipped": [],
+   "stopped": {
+    "step": 1,
+    "name": "Trim and restore a synthetic export",
+    "reason": "exit",
+    "exitCode": 1
+   }
+  },
+  {
+   "state": "unfulfilled",
+   "unmet": [
+    {
+     "kind": "promise",
+     "step": 1,
+     "why": "0 test(s) failed and 1 ended in an error"
+    },
+    {
+     "kind": "output",
+     "path": "verification/storage/cleanup-trial.json",
+     "state": "missing",
+     "why": "required output verification/storage/cleanup-trial.json is not there (missing)"
+    }
+   ]
+  }
+ ],
+ "now": {
+  "answer": [
+   {
+    "status": "failed",
+    "steps": {
+     "planned": 1,
+     "preparation": 0,
+     "ran": 1,
+     "asExpected": 0,
+     "skipped": 0
+    },
+    "skipped": [],
+    "stopped": {
+     "step": 1,
+     "name": "Trim and restore a synthetic export",
+     "reason": "exit",
+     "exitCode": 1
+    }
+   },
+   {
+    "state": "unfulfilled",
+    "unmet": [
+     {
+      "kind": "promise",
+      "step": 1,
+      "why": "0 test(s) failed and 1 ended in an error"
+     },
+     {
+      "kind": "output",
+      "path": "verification/storage/cleanup-trial.json",
+      "state": "missing",
+      "why": "required output verification/storage/cleanup-trial.json is not there (missing)"
+     }
+    ]
+   }
+  ],
+  "why": "The isolated step used the sandbox temporary directory for a disposable storage volume. Fixture initialization failed before trim. Keep both the test error and the missing measurement output visible."
+ }
+}

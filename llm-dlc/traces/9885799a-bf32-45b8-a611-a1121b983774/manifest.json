@@ -110,6 +110,54 @@
   "subagents": [],
   "commits": [
     {
+      "change_id": "ssmptpwwwvmkwxovwlnwmzqqulxmoxmo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Read exports with four threads and let restore run beside trims",
+      "body": "Two changes to the automatic cleanup of finished job folders, from the review of 3b392cd10ee9. Automatic cleanup compares every file of a folder with Git before it removes any. On the busy proof drive one thread needed 107 to 125 seconds for a folder of 107,000 files, so one worker could just keep up with about 29 folders an hour. The aim is 30, and jobs have come at about 25 an hour. Four threads needed 40 seconds. On a real folder both ways planned the same 106,409 removals in the same order.\n\nThe restore command waited for the lock that a cleanup pass holds on all job folders. With a backlog the passes follow each other closely, so a person's restore would have been refused most of the time. The lock on the job's own folder is enough, because trim and restore both take it. The final restore in the test now runs while the wider lock is held.\n\nA comment in the runner is back above the loop it explains. Verified with the direct storage and cleanup tests, 151 quick test targets and 77 replays. No live folder was changed.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "015ced85fde57dd1b8cde4bf808974cd605548265de2967c25a1851d5cbdf583"
+    },
+    {
+      "change_id": "ouxotxsosxpqpzykkxnotrlrnvtqkxnr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Start the cleanup rehearsal from the drive (verification pending)",
+      "body": "Job 20261224-182256-measure-a-full-size-export-trim-that-sta-5b5eb55d198a repeats the full-size rehearsal of the automatic cleanup. It also joins the four readers and the independent restore (afe573ac743b) with the private backups of unlanded commits (16b0f3035e82).\n\nThe rehearsal wrote 4 GB, read all of it for an inventory and then timed the trim, so the files were still in memory. At a tenth of the size a trim then took 4.8 seconds, against 25.5 seconds from the drive (one run each, on the busy home drive). Its number of jobs per hour would have looked far too good. The files are now dropped from memory first. The rehearsal also used about 1,070 folders, and the repository has 43,235, so it now makes about as many.\n\nVerified with the small rehearsal, the direct cleanup tests, 133 quick test targets and 78 replays. The full-size numbers are pending.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "5e891dd6be182f30ce3786b47a9c5f46887c291cbd3290b471622fca98e598c3"
+    },
+    {
+      "change_id": "tpmnuywvyqkwtssqxwqwtoywplqlmtlw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Join the reviewed cleanup of job folders in one revision (verification pending)",
+      "body": "This joins the four readers and the independent restore (afe573ac743b) with the private backups of unlanded commits and the rehearsal fix (16b0f3035e82). It replaces 3d31c0cdec8a, which was meant to do that and held only the first of them: a commit of named files goes under a merge, not into it. Never land 3d31c0cdec8a by itself.\n\nJob 20261224-184528-measure-a-full-size-export-trim-that-sta repeats the full-size rehearsal with more memory. The earlier one (20261224-182256-measure-a-full-size-export-trim-that-sta-5b5eb55d198a) failed at its start, because its revision lacked the fix that puts the test volume on disk.\n\nVerified with the small rehearsal from an exported copy under the job's environment, 139 quick test targets (one unrelated test passed on its second try) and 78 replays. The full-size numbers are pending.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "5095076873351ccdb4c855d08188a8e71ed67e5121815008da37645ac2fb3dd3"
+    },
+    {
+      "change_id": "lvkvnsmrlrxummxulpxuyxmpmsoumvzu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check trim notes before a drive copy, not after it",
+      "body": "The switch to a copied drive hashed and copied everything before it looked at the trim notes. One interrupted trim then refused the switch after hours, without naming the folder. Finishing that trim afterwards made the two drives differ, so the next try failed too.\n\nAll allocations and notes are now checked first, and the message names up to ten that hold the switch. A retry after an interrupted switch is refused early if it names another destination. An older journal without a recorded root can still be switched, as before.\n\nVerified with the direct storage, cleanup and trim tests, 1,269 quick tests, 78 replays, and a trial on throwaway folders that failed before the change. On an in-memory copy of the live inventory all 770 trimmed folders pass and would be bound in 3 seconds. No slow tests were run, by the user's decision.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "449883e210be27394cea14de7c4c4a4b6b3a703f8c74d3d8cfa5142deca3463e"
+    },
+    {
+      "change_id": "ryyvotkwznxqlupnwkxzrklvwsqzpokt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Join the earlier trim-note check with the export measurements",
+      "body": "One side checks all trim notes before a drive copy starts. The other times the work around a proof job and compares ways to share an unpacked source. No file was changed on both sides except the storage guide, in different sections. Nothing conflicted.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "cbae9af5d46a5ae524cda8cbf5e32d87aa30771221db849680f85cc0e4313fb7"
+    },
+    {
+      "change_id": "umrokxwoynomktwrtrrqwymslxturkky",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Stop a full export comparison that could compare nothing",
+      "body": "With a proof drive the runner starts every ordinary job step in its own sandbox, and the overlay's sandbox can't start inside that one. The drive can't clone files either. A queued full comparison would therefore have unpacked for a long time, reported both methods as unavailable and passed.\n\nA full run now looks for a working method first and stops with the reasons if there is none. The guide says which comparison a queued job can make. The doubled import in the two new test files is gone.\n\nVerified in the runner's own sandbox with both scripts, with the direct tests of all five changed test files, 1,272 quick tests since the reviewed cleanup, 78 replays, the register and the links. No slow tests were run, by the user's decision.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "a4ea4fe836832b013fe100955b70cafaacbd9e7e81331d78199f55b07ee005a5"
+    },
+    {
       "change_id": "uxnkvkqvlxlqvlusyowmspwonxvqsmqr",
       "commit_id": null,
       "immutable": false,
@@ -287,138 +335,192 @@
     }
   ],
   "logs": {
-    "226fc740df2da0c67e1bfda9e4c3cbc9cf6a1eb2e7db1f2209c2df9a6d90397a": {
+    "015ced85fde57dd1b8cde4bf808974cd605548265de2967c25a1851d5cbdf583": {
+      "bytes": 743054,
+      "lines": 552,
+      "gzip_bytes": null,
       "url": null,
+      "cutId": "68e72fc0b6ec63523c1f18919744f9a014731ca6eb67af85539e4fa41a752487",
+      "stream": "9885799a-bf32-45b8-a611-a1121b983774",
+      "generation": 1
+    },
+    "08b12fff7a186c3506d0675cac2015c9f486f380b97bf4e7bb4f2993251b7f17": {
+      "bytes": 3051760,
+      "lines": 2751,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "09638aa03a06cebfa4332ee6d4350a6beab4f1da592be13d000188e0dd606e24",
+      "stream": "9885799a-bf32-45b8-a611-a1121b983774",
+      "generation": 1
+    },
+    "0af934d59a46c5b9ca27008873c3a080ece2a12b938668fb2f6f7dca8a634a60": {
+      "bytes": 3686419,
+      "lines": 3358,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "3ae547d2ea7e459c564102ff1b4ad54cd37ebbe6879af48d50aacde8ec39c279",
+      "stream": "9885799a-bf32-45b8-a611-a1121b983774",
+      "generation": 1
+    },
+    "226fc740df2da0c67e1bfda9e4c3cbc9cf6a1eb2e7db1f2209c2df9a6d90397a": {
       "bytes": 585634,
       "lines": 383,
       "gzip_bytes": null,
+      "url": null,
       "cutId": "7c31e31f64db419201863cc1a499d716e4c83b3cc55fef1936596e07f60de7f6",
       "stream": "9885799a-bf32-45b8-a611-a1121b983774",
       "generation": 1
     },
-    "d635d8a168c841ee662c5994dfcedc8e960b840c9a4399d75f2a07a0a25da923": {
-      "url": null,
-      "bytes": 692391,
-      "lines": 499,
+    "3d4f332d473a6e5dadccfefbb29bb36eb385f264e13ad4d24c4656685fd9e324": {
+      "bytes": 2115781,
+      "lines": 1932,
       "gzip_bytes": null,
-      "cutId": "cd0b20c946fa2fa9f94d9b3aea6594b615a03c4668880dee2a0312865a817eb9",
+      "url": null,
+      "cutId": "4e3eed05257e91c6e4f81d1925f5a28e3cfbc62ec971c888129dd2ec9f157340",
+      "stream": "9885799a-bf32-45b8-a611-a1121b983774",
+      "generation": 1
+    },
+    "449883e210be27394cea14de7c4c4a4b6b3a703f8c74d3d8cfa5142deca3463e": {
+      "bytes": 1337102,
+      "lines": 1126,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "15e6745c59771f3737d006e83fb8985b7fe288786a4b3a8bead7e5e6d7db9b03",
+      "stream": "9885799a-bf32-45b8-a611-a1121b983774",
+      "generation": 1
+    },
+    "486628b20f7e6ff539b1ae4a2902ae34dc0c4d1adf4dda5f0de1a2780740fa0e": {
+      "bytes": 2404735,
+      "lines": 2195,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "3f07d3c4811481ed2867f176e9e9a2a899d7cc99e888b2f19f2eb95f564d43e6",
+      "stream": "9885799a-bf32-45b8-a611-a1121b983774",
+      "generation": 1
+    },
+    "4dbc3fc58e8adca0c7bbe072ceb700c9bcf2100461ee7444f1a04a0ed4ad9e15": {
+      "bytes": 3780370,
+      "lines": 3481,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "46e8ff9b62d416d8ac41e1d2606893b85e6cd91cd517f1032f94263e361de926",
+      "stream": "9885799a-bf32-45b8-a611-a1121b983774",
+      "generation": 1
+    },
+    "5095076873351ccdb4c855d08188a8e71ed67e5121815008da37645ac2fb3dd3": {
+      "bytes": 977334,
+      "lines": 820,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "a0f42bcc1b606129c5a13f47ceedb85abace8322c8794e8547310d714080447b",
+      "stream": "9885799a-bf32-45b8-a611-a1121b983774",
+      "generation": 1
+    },
+    "5e891dd6be182f30ce3786b47a9c5f46887c291cbd3290b471622fca98e598c3": {
+      "bytes": 848936,
+      "lines": 677,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "c30b488ca2e82059c375631b3f57954f9401c2ff96fe3ef071485025c62e211f",
+      "stream": "9885799a-bf32-45b8-a611-a1121b983774",
+      "generation": 1
+    },
+    "661d8add62bf855a77c8e09d01e2d3ca713cd29fc5c895c552b7bc300a320c79": {
+      "bytes": 3761491,
+      "lines": 3441,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "ba840d71605d90e276e971eb6550497a66f9290751034986f7d48186b4a2e224",
+      "stream": "9885799a-bf32-45b8-a611-a1121b983774",
+      "generation": 1
+    },
+    "7ef2f1349062764ed7dade82d34c27a0a32523b573b3924b25cc7494207b44d6": {
+      "bytes": 2888493,
+      "lines": 2614,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "9be0f59266c66e6dafcfdc13dd4f9b60b7b4f3727309b7bb4c9a21a5b438ea46",
       "stream": "9885799a-bf32-45b8-a611-a1121b983774",
       "generation": 1
     },
     "8724e930f2536eebf2730a48767384db41398ae6e7fa2106f51793cda6a6ccb6": {
-      "url": null,
       "bytes": 1102400,
       "lines": 998,
       "gzip_bytes": null,
+      "url": null,
       "cutId": "9d7cd0cfab811ed944c6633531bb17f9add0b61f429fee1bfdae11fc08d40b47",
       "stream": "9885799a-bf32-45b8-a611-a1121b983774",
       "generation": 1
     },
     "9049ca2e787f87f96c35d66e741b9314183d512d9ba1b915f10176ad789366dd": {
-      "url": null,
       "bytes": 2005486,
       "lines": 1837,
       "gzip_bytes": null,
+      "url": null,
       "cutId": "776889bd7e3a7a6c8f96e208bff7a577b308be422d5aba44e4b67034afca283f",
       "stream": "9885799a-bf32-45b8-a611-a1121b983774",
       "generation": 1
     },
-    "3d4f332d473a6e5dadccfefbb29bb36eb385f264e13ad4d24c4656685fd9e324": {
-      "url": null,
-      "bytes": 2115781,
-      "lines": 1932,
+    "a4ea4fe836832b013fe100955b70cafaacbd9e7e81331d78199f55b07ee005a5": {
+      "bytes": 1546860,
+      "lines": 1259,
       "gzip_bytes": null,
-      "cutId": "4e3eed05257e91c6e4f81d1925f5a28e3cfbc62ec971c888129dd2ec9f157340",
-      "stream": "9885799a-bf32-45b8-a611-a1121b983774",
-      "generation": 1
-    },
-    "e396c05485d511ecf766e8937cf88d26af97695e9b0c3fa627b0bf75d646f7b0": {
       "url": null,
-      "bytes": 2123757,
-      "lines": 1938,
-      "gzip_bytes": null,
-      "cutId": "ceee640c6b69f34cce6801047bdb759fff1564355986f2474096ce5e24e22b87",
-      "stream": "9885799a-bf32-45b8-a611-a1121b983774",
-      "generation": 1
-    },
-    "486628b20f7e6ff539b1ae4a2902ae34dc0c4d1adf4dda5f0de1a2780740fa0e": {
-      "url": null,
-      "bytes": 2404735,
-      "lines": 2195,
-      "gzip_bytes": null,
-      "cutId": "3f07d3c4811481ed2867f176e9e9a2a899d7cc99e888b2f19f2eb95f564d43e6",
-      "stream": "9885799a-bf32-45b8-a611-a1121b983774",
-      "generation": 1
-    },
-    "7ef2f1349062764ed7dade82d34c27a0a32523b573b3924b25cc7494207b44d6": {
-      "url": null,
-      "bytes": 2888493,
-      "lines": 2614,
-      "gzip_bytes": null,
-      "cutId": "9be0f59266c66e6dafcfdc13dd4f9b60b7b4f3727309b7bb4c9a21a5b438ea46",
-      "stream": "9885799a-bf32-45b8-a611-a1121b983774",
-      "generation": 1
-    },
-    "08b12fff7a186c3506d0675cac2015c9f486f380b97bf4e7bb4f2993251b7f17": {
-      "url": null,
-      "bytes": 3051760,
-      "lines": 2751,
-      "gzip_bytes": null,
-      "cutId": "09638aa03a06cebfa4332ee6d4350a6beab4f1da592be13d000188e0dd606e24",
+      "cutId": "743481518dbf146c6137c3701bce609a8128a1d4bedf7dc5f37fb9e500958215",
       "stream": "9885799a-bf32-45b8-a611-a1121b983774",
       "generation": 1
     },
     "ad5d3e41c67db105c734dac4d4adbd85fad20d590b15301758c56c2a5103e6c6": {
-      "url": null,
       "bytes": 3634790,
       "lines": 3319,
       "gzip_bytes": null,
+      "url": null,
       "cutId": "df687774d489a5cd1f7d5f207859d0ac4936b1b5197274f1df455eb163e5968e",
       "stream": "9885799a-bf32-45b8-a611-a1121b983774",
       "generation": 1
     },
-    "0af934d59a46c5b9ca27008873c3a080ece2a12b938668fb2f6f7dca8a634a60": {
-      "url": null,
-      "bytes": 3686419,
-      "lines": 3358,
-      "gzip_bytes": null,
-      "cutId": "3ae547d2ea7e459c564102ff1b4ad54cd37ebbe6879af48d50aacde8ec39c279",
-      "stream": "9885799a-bf32-45b8-a611-a1121b983774",
-      "generation": 1
-    },
-    "bed27978240d07ce5896cac94ebf3749a20a667647050f23fb8cc0cbbc76c8c8": {
-      "url": null,
-      "bytes": 3735674,
-      "lines": 3417,
-      "gzip_bytes": null,
-      "cutId": "ebf1a860ff6c696a500e1295ef4889f307bcf5ab02c7e73d980d01d5b2b76121",
-      "stream": "9885799a-bf32-45b8-a611-a1121b983774",
-      "generation": 1
-    },
-    "661d8add62bf855a77c8e09d01e2d3ca713cd29fc5c895c552b7bc300a320c79": {
-      "url": null,
-      "bytes": 3761491,
-      "lines": 3441,
-      "gzip_bytes": null,
-      "cutId": "ba840d71605d90e276e971eb6550497a66f9290751034986f7d48186b4a2e224",
-      "stream": "9885799a-bf32-45b8-a611-a1121b983774",
-      "generation": 1
-    },
     "b3cb40bc01876271cd7ea87c9fd1b84f036037238a1aad9c818adccaadefa735": {
-      "url": null,
       "bytes": 3770638,
       "lines": 3461,
       "gzip_bytes": null,
+      "url": null,
       "cutId": "d991e32f65224a0dd27f677eabed39f09683ea3c4d09328c20a2261f48e62903",
       "stream": "9885799a-bf32-45b8-a611-a1121b983774",
       "generation": 1
     },
-    "4dbc3fc58e8adca0c7bbe072ceb700c9bcf2100461ee7444f1a04a0ed4ad9e15": {
-      "url": null,
-      "bytes": 3780370,
-      "lines": 3481,
+    "bed27978240d07ce5896cac94ebf3749a20a667647050f23fb8cc0cbbc76c8c8": {
+      "bytes": 3735674,
+      "lines": 3417,
       "gzip_bytes": null,
-      "cutId": "46e8ff9b62d416d8ac41e1d2606893b85e6cd91cd517f1032f94263e361de926",
+      "url": null,
+      "cutId": "ebf1a860ff6c696a500e1295ef4889f307bcf5ab02c7e73d980d01d5b2b76121",
+      "stream": "9885799a-bf32-45b8-a611-a1121b983774",
+      "generation": 1
+    },
+    "cbae9af5d46a5ae524cda8cbf5e32d87aa30771221db849680f85cc0e4313fb7": {
+      "bytes": 1519971,
+      "lines": 1236,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "b1470f605ca6a4094e5e53a096384699ff98a258870c686265b174f773651195",
+      "stream": "9885799a-bf32-45b8-a611-a1121b983774",
+      "generation": 1
+    },
+    "d635d8a168c841ee662c5994dfcedc8e960b840c9a4399d75f2a07a0a25da923": {
+      "bytes": 692391,
+      "lines": 499,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "cd0b20c946fa2fa9f94d9b3aea6594b615a03c4668880dee2a0312865a817eb9",
+      "stream": "9885799a-bf32-45b8-a611-a1121b983774",
+      "generation": 1
+    },
+    "e396c05485d511ecf766e8937cf88d26af97695e9b0c3fa627b0bf75d646f7b0": {
+      "bytes": 2123757,
+      "lines": 1938,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "ceee640c6b69f34cce6801047bdb759fff1564355986f2474096ce5e24e22b87",
       "stream": "9885799a-bf32-45b8-a611-a1121b983774",
       "generation": 1
     }

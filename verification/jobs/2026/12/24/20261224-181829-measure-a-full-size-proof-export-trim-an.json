@@ -1,0 +1,56 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261224-181829-measure-a-full-size-proof-export-trim-an",
+  "title": "Measure a full-size proof export trim and restore",
+  "description": "Use a disposable proof volume and a synthetic Git source of 107,000 regular files totaling about 4 GB. Use independent file digests to compare a failed job before and after recovery. Exercise the real streaming export, storage journal, exclusive editor, automatic publication checks and durable restore. Archive verification is supplied by local stand-ins. Record timing and blocks for capacity planning without touching existing proof folders.",
+  "purpose": "test",
+  "labels": {
+    "kind": [
+      "other"
+    ],
+    "capability": [
+      "proof-storage:repository-cleanup"
+    ]
+  },
+  "links": {
+    "paths": [
+      "jobs/repository_cleanup.py",
+      "verification/storage/cleanup_trial.py"
+    ]
+  },
+  "expected": "One passing unittest with identical pre-trim and restored inventories, retained named and job-created files and the required timing and allocation report. The single pass estimates throughput. Measure production latency separately.",
+  "submitted": {
+    "at": "2026-12-24T18:18:29+00:00",
+    "session": "01a2a91b-323c-78b1-ae03-8e94c63bdd04"
+  },
+  "resources": {
+    "cpus": 1.0,
+    "memory": "1G",
+    "duration": "15m",
+    "memoryLimit": "2G",
+    "timeout": "1h",
+    "disk": "12G",
+    "notes": "The job includes its normal 4 GB export plus a separate 4.1 GB synthetic export. Source files share fixture bytes. Trim walks and hashes all files in one process. Allow for directory metadata, inventory and a busy proof volume."
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Trim and restore a synthetic export",
+      "run": "python3 verification/storage/cleanup_trial.py --full --output verification/storage/cleanup-trial.json",
+      "cwd": ".",
+      "phase": "test",
+      "promises": {
+        "tests": {
+          "min": 1
+        }
+      }
+    }
+  ],
+  "outputs": [
+    "verification/storage/cleanup-trial.json"
+  ],
+  "supersedes": "20261224-181356-measure-a-full-size-proof-export-trim-an-c29f8761cbf1"
+}

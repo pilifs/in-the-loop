@@ -1,0 +1,36 @@
+{
+  "schema": "itl-job-batch/v1",
+  "batch": "proof-cleanup-impact",
+  "title": "Measure a proof while a finished job export is trimmed",
+  "created": "2026-12-25T17:09:16+00:00",
+  "submitted": {"by": "SET"},
+  "template": {
+    "title": "Measure the effect of a four-reader trim on a concurrent TLC proof",
+    "description": "Use a disposable full-size Git export and a separate proof directory in this job's disk-backed workspace. Time a 380 MB Git unpack, the quorum coordinator crash model and an export fingerprint before, during and after an idle-priority cleanup pass. Verify each TLC verdict and state count, require a complete proof inside the pass, restore every file and report the raw timings and median difference. No production cleanup or archive transfer.",
+    "purpose": "maintenance",
+    "workload": "verification",
+    "labels": {"kind": ["other"], "capability": ["proof-storage:cleanup-impact"]},
+    "links": {"paths": ["verification/storage/cleanup_trial.py", "verification/storage/cleanup_impact.py", "examples/apps/quorum/spec/TwoPhaseCommitCrash.cfg"]},
+    "requires": ["python3", "git", "tar", "ionice", "sync", "java", "tlc"],
+    "expected": "One passing trial, a full overlap comparison at 3448 states per proof, and matching inventories after restore. Slowdown is a measurement, with no pass threshold.",
+    "resources": {
+      "cpus": 4,
+      "memory": "6G",
+      "memoryLimit": "10G",
+      "duration": "20m",
+      "timeout": "1h",
+      "disk": "16G",
+      "notes": "Runner export plus a synthetic 4 GB export, a 380 MB proof export, Git metadata, TLC and restore space. One model checker with a 768 MiB heap shares the allocation with a four-reader cleanup child."
+    },
+    "priority": -1,
+    "environment": {"network": "none"},
+    "steps": [{
+      "name": "Time TLC beside a disposable cleanup pass",
+      "phase": "test",
+      "run": "python3 verification/storage/cleanup_trial.py --full --impact --output verification/storage/cleanup-impact.json",
+      "promises": {"tests": {"min": 1}}
+    }],
+    "outputs": [{"path": "verification/storage/cleanup-impact.json", "required": true}]
+  },
+  "rows": [{"row": "coordinator"}]
+}
