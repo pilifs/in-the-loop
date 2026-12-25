@@ -108,10 +108,37 @@ impl Evidence {
 
 type Scopes<'a> = BTreeMap<(&'a str, &'a str), Vec<Commit>>;
 
+/// Split large rounds and isolate aggregate overflows. A single
+/// unavailable range must not erase a different, verifiable report.
+fn check_ranges(root: &Path, pairs: &[(&str, &str)]) -> Result<Vec<Option<Vec<Commit>>>> {
+    fn batch(root: &Path, pairs: &[(&str, &str)], result: &mut Vec<Option<Vec<Commit>>>, remaining: &mut usize) -> Result<()> {
+        if *remaining == 0 {
+            result.resize(result.len() + pairs.len(), None);
+            return Ok(());
+        }
+        *remaining -= 1;
+        match git::ranges(root, pairs) {
+            Ok(rows) => result.extend(rows),
+            Err(e) if e.kind() == std::io::ErrorKind::InvalidData && pairs.len() > 1 => {
+                let (a, b) = pairs.split_at(pairs.len()/2);
+                batch(root, a, result, remaining)?;
+                batch(root, b, result, remaining)?;
+            }
+            Err(e) if e.kind() == std::io::ErrorKind::InvalidData => result.push(None),
+            Err(e) => return Err(e.into()),
+        }
+        Ok(())
+    }
+    let mut result = vec![];
+    let mut remaining = 32;
+    for part in pairs.chunks(256) { batch(root, part, &mut result, &mut remaining)?; }
+    Ok(result)
+}
+
 fn ranges<'a>(root: &Path, reports: &'a [Handoff]) -> Result<Scopes<'a>> {
     let pairs = reports.iter().filter(|h| h.candidate()).map(Handoff::scope).collect::<BTreeSet<_>>()
         .into_iter().collect::<Vec<_>>();
-    let verified = git::ranges(root, &pairs)?;
+    let verified = check_ranges(root, &pairs)?;
     Ok(pairs.into_iter().zip(verified).filter_map(|(key, commits)| Some((key, commits?))).collect())
 }
 
@@ -168,7 +195,7 @@ fn corrections(root: &Path, facts: &Evidence, commits: &BTreeSet<String>) -> Res
     }
     let pairs: Vec<_> = links.keys().copied().collect();
     let mut result = vec![];
-    for (((before, after), matched), range) in links.into_iter().zip(git::ranges(root, &pairs)?) {
+    for (((before, after), matched), range) in links.into_iter().zip(check_ranges(root, &pairs)?) {
         if range.is_none() { continue; }
         let (_, row) = matched[0];
         result.push(json!({"earlier":before, "commit":after, "seat":row["seat"], "record":row["record"],
@@ -180,7 +207,7 @@ fn corrections(root: &Path, facts: &Evidence, commits: &BTreeSet<String>) -> Res
 pub(super) fn read(root: &Path, commit: &Oid, writer: Option<&Report>, draft: &source::Journal,
                    view: &View, journal: &str) -> Result<Evidence> {
     let subject = commit.to_string();
-    let targets = timeline::Targets::new(&subject, writer);
+    let targets = timeline::Targets::new(root, &subject, writer);
     let (reports, invalid) = source::reports(root, draft, view, journal, &targets.lookup)?;
     let scopes = ranges(root, &reports)?;
     let mut found = Evidence::default();

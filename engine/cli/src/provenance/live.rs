@@ -218,7 +218,7 @@ fn live(root: &Path, rev: &str, tools: bool) -> Result<Value> {
     targets.append(&mut collaboration.calls);
     // Look in the queues first. A concurrent flush can appear here and in
     // the durable prefix below. Its qualified start replaces this hint.
-    let pending = shared::pending_in(root, &shared.events, &streams);
+    let pending = shared::pending_in(root, &targets, &streams);
     if pending.partial { found.behind("queue", "", "incomplete"); }
     for (session, call, stream) in pending.calls {
         found.calls.entry((session, call)).or_default().insert(stream, json!({"state":"pending"}));

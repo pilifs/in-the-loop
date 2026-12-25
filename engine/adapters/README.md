@@ -30,7 +30,9 @@ A successful result lists every commit reachable from the head and outside the b
 parents before children. The base must be an ancestor. The reader uses local parent IDs only
 and never fetches. A missing endpoint, incomplete walk, unrelated base or exhausted budget
 leaves that range unresolved. One range can hold 4,096 commits and one batch up to 16,384.
-This is the membership check behind [commit reviews](../cli/README.md#see-who-reviewed-a-change).
+A failed combined walk is retried in smaller batches so one very large branch cannot hide
+a short independent range. `git::outside` lists up to 128 candidate ancestors outside known landed
+histories. Only a verified range establishes membership for [commit reviews](../cli/README.md#see-who-reviewed-a-change).
 
 For an explicit content comparison, `git::file` takes the resolved commit ID,
 a literal repository-relative path and a byte limit. It checks the tree entry

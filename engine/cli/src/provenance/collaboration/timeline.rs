@@ -1,6 +1,6 @@
 //! Select a change by its exact Git objects. Only an explicitly verified
 //! range can add to coverage. An earlier line stays visible as history.
-use super::{Evidence, Handoff, Report, Scopes};
+use super::{index, Evidence, Handoff, Kind, Report, Scopes};
 use crate::Result;
 use itl_adapters::git;
 use serde_json::json;
@@ -10,7 +10,7 @@ pub(super) struct Targets {
     subject: String,
     incoming: BTreeSet<String>,
     merges: BTreeMap<String, &'static str>,
-    parent: Option<String>,
+    suffix: BTreeMap<String, Vec<String>>,
     // Compare a writer integration with the selected branch, never
     // with every unrelated landing accumulated on its first parent.
     branch: String,
@@ -18,24 +18,14 @@ pub(super) struct Targets {
 }
 
 impl Targets {
-    pub fn new(subject: &str, writer: Option<&Report>) -> Self {
+    pub fn new(root: &Path, subject: &str, writer: Option<&Report>) -> Self {
         let mut lookup = BTreeSet::from([subject.to_owned()]);
         let mut incoming = BTreeSet::new();
         let mut merges = BTreeMap::new();
-        let mut parent = None;
+        let mut suffix = BTreeMap::new();
         let mut branch = subject.to_owned();
         if let Some(report) = writer {
-            match report.parents.as_slice() {
-                [one] => {
-                    parent = Some(one.to_string());
-                    lookup.insert(one.to_string());
-                }
-                [_, rest @ ..] => {
-                    merges.insert(subject.to_owned(), "merge");
-                    incoming.extend(rest.iter().map(ToString::to_string));
-                }
-                [] => {}
-            }
+            if report.parents.len() > 1 { merges.insert(subject.to_owned(), "merge"); }
             for i in report.events.iter().filter_map(|e| e.integration.as_ref()) {
                 if i.generated && i.candidate.to_string() == subject || i.resolutions.iter().any(|r| r.to_string() == subject) {
                     branch = i.incoming.to_string();
@@ -44,11 +34,52 @@ impl Targets {
                 for resolution in &i.resolutions { merges.insert(resolution.to_string(), "recorded-resolution"); }
                 if i.generated { merges.insert(i.candidate.to_string(), "writer-generated"); }
             }
+            // A selected tip can itself be a merge. For an unmarked
+            // merge either parent may carry the reviewed branch.
+            if let Ok(history) = unlanded(root, report, &branch) {
+                suffix = history;
+                lookup.extend(suffix.keys().cloned());
+                if suffix.get(&branch).is_some_and(|p| p.len() > 1) {
+                    merges.entry(branch.clone()).or_insert("merge");
+                }
+            }
             lookup.extend(incoming.iter().cloned());
             lookup.extend(merges.keys().cloned());
         }
-        Self { lookup, subject: subject.to_owned(), merges, incoming, parent, branch }
+        Self { lookup, subject: subject.to_owned(), merges, incoming, suffix, branch }
     }
+
+    // Only the path forward from an actual reviewed head belongs to
+    // its uncovered delta. A sibling on the other side does not.
+    fn extend(&self, head: &str, commits: &mut BTreeSet<String>) {
+        let mut path = BTreeSet::from([head.to_owned()]);
+        loop {
+            let old = path.len();
+            for (child, parents) in &self.suffix {
+                if parents.iter().any(|id| path.contains(id)) { path.insert(child.clone()); }
+            }
+            if path.len() == old { break; }
+        }
+        commits.extend(path);
+    }
+}
+
+fn unlanded(root: &Path, report: &Report, branch: &str) -> Result<BTreeMap<String, Vec<String>>> {
+    let history: BTreeMap<_,_> = git::log(root, branch, 128)?.into_iter().map(|c| (c.id, c.parents)).collect();
+    let mut stops = match &report.record_head {
+        Some(head) => index::boundaries(root, head, history.keys())?,
+        None if report.gaps.contains("writer-record-unavailable") => return Err("missing writer boundary".into()),
+        None => BTreeSet::new(),
+    };
+    for event in &report.events {
+        if event.kind == Kind::LandingRequested {
+            if let Some(before) = event.relay["data"]["before"].as_str() { stops.insert(before.into()); }
+        }
+    }
+    stops.remove(branch);
+    stops.remove("");
+    if stops.is_empty() { return Ok(history); }
+    Ok(git::outside(root, branch, &stops)?.into_iter().map(|c| (c.id, c.parents)).collect())
 }
 
 fn includes(scopes: &Scopes, h: &Handoff, id: &str) -> bool {
@@ -80,7 +111,7 @@ fn changes(root: &Path, subject: &str, reviews: &[&Handoff], scopes: &Scopes,
     let pairs: Vec<_> = pairs.into_iter().collect();
     let mut seen = BTreeSet::new();
     let mut pending = Vec::new();
-    for ((before, head), delta) in pairs.iter().copied().zip(git::ranges(root, &pairs)?) {
+    for ((before, head), delta) in pairs.iter().copied().zip(super::check_ranges(root, &pairs)?) {
         let Some(delta) = delta else { continue; };
         let ids: Vec<_> = delta.iter().map(|c| &c.id).filter(|id| related.contains(*id)).collect();
         if ids.is_empty() { continue; }
@@ -121,13 +152,16 @@ pub(super) fn select(root: &Path, targets: &Targets, reports: &[Handoff], scopes
     for h in reports {
         let scope = scopes.get(&h.scope());
         if commits.contains(&h.head) || scope.is_some_and(|rows| rows.iter().any(|c| commits.contains(&c.id)))
-            || h.review() && targets.parent.as_ref() == Some(&h.head) {
+            || h.review() && targets.suffix.contains_key(&h.head) {
             matching.push(h);
             rounds.insert(h.member.key());
         }
     }
     for h in matching {
-        if let Some(rows) = scopes.get(&h.scope()) { commits.extend(rows.iter().map(|c| c.id.clone())); }
+        if let Some(rows) = scopes.get(&h.scope()) {
+            commits.extend(rows.iter().map(|c| c.id.clone()));
+            if h.review() && targets.suffix.contains_key(&h.head) { targets.extend(&h.head, &mut commits); }
+        }
         if h.review() && !includes(scopes, h, &h.head) { found.gaps.insert("range-unverified"); }
     }
     // Follow adjoining parts only through a recorded head in this
@@ -176,7 +210,11 @@ pub(super) fn select(root: &Path, targets: &Targets, reports: &[Handoff], scopes
     }
     let uncertain = !found.gaps.is_empty();
     found.status = status(&reviews, scopes, subject, uncertain);
-    for (id, kind) in &targets.merges {
+    let mut merges = targets.merges.clone();
+    for (id, parents) in targets.suffix.iter().chain(scopes.values().flatten().map(|c| (&c.id, &c.parents))) {
+        if parents.len() > 1 && commits.contains(id) { merges.entry(id.clone()).or_insert("merge"); }
+    }
+    for (id, kind) in &merges {
         let review = status(&reviews, scopes, id, uncertain);
         found.merges.push(json!({"commit":id,"kind":kind,"review":review}));
     }

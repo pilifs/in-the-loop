@@ -246,10 +246,13 @@ fn wanted(events: &[Shown]) -> HashMap<Id, (&str, HashSet<Id>)> {
     wanted
 }
 
-pub(crate) fn pending_in(root: &std::path::Path, events: &[Shown], streams: &[String]) -> hooks::Pending {
-    let targets = wanted(events);
+pub(crate) fn pending_in(root: &std::path::Path, targets: &BTreeMap<(Id, Id), String>, streams: &[String]) -> hooks::Pending {
     if targets.is_empty() { return hooks::Pending::default(); }
-    hooks::Queues::registered(root, streams).pending(&targets)
+    let mut wanted = HashMap::new();
+    for (&(session, call), name) in targets {
+        wanted.entry(session).or_insert_with(|| (name.as_str(), HashSet::new())).1.insert(call);
+    }
+    hooks::Queues::registered(root, streams).pending(&wanted)
 }
 
 /// Other checkouts of this repository can have a durable record or just a

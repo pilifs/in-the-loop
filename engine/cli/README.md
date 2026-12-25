@@ -373,12 +373,14 @@ follow the event ID in the shared journal. This reader never opens reports, rele
   communicated elsewhere. A missing shared journal or an unreadable source leaves a gap in the evidence.
 * `reviews` records verified ranges and their relationship to this commit. Each row identifies the
   assignment, session, report digest, any matching worker handoffs, and the recorded call if available.
-  Look up that session and call in `calls` for a confirmed turn. A `working` status alone gives no coverage.
+  Look up that session and call in `calls` for a pending start or a confirmed turn. A `working` status alone gives no coverage.
   `review_activity` preserves blocked and incomplete reports. `review_history` keeps separate ranges in the
   same round, including earlier objects after a line move. Identical patches never transfer a review.
 * `changes` lists the commits added after a reviewed head, which are still `uncovered` and which later
   reports cover them. `followups` follows recorded descendants from an earlier commit. Parallel work
-  on a sibling branch is separate. `merges` checks each recorded resolution and the writer's generated
+  on a sibling branch is separate. Before the next worker handoff, the reader looks back up to 128
+  commits for a reviewed head, stopping at recorded writer baselines and landings. Either side of
+  a merge can carry the earlier review. `merges` checks each intermediate merge, recorded resolution and the writer's generated
   merge independently. A reviewed incoming parent alone leaves the resolution open. A merge without
   a recorded resolution has an unknown resolution method.
 * `advice` links the suggestion, delivery boundary, offer and decision by their IDs. The revision

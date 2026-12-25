@@ -4,7 +4,6 @@
 use super::{session, word, Handoff, Member};
 use super::super::digest;
 use crate::Result;
-use itl_adapters::git;
 use itl_engine::journal::{sha256_hex, Head};
 use itl_local::{provenance::{directory, index::Index}, work::{Trouble, View}};
 use itl_standard::Oid;
@@ -112,7 +111,7 @@ fn update(root: &Path, draft: &Journal, view: &View, index: &mut Rows) -> Result
     let ranges = pending.into_iter().collect::<Vec<_>>();
     for batch in ranges.chunks(256) {
         let ask = batch.iter().map(|(base, head, _)| (base.as_str(), head.as_str())).collect::<Vec<_>>();
-        for (range, members) in batch.iter().zip(git::ranges(root, &ask)?) {
+        for (range, members) in batch.iter().zip(super::check_ranges(root, &ask)?) {
             let Some(commits) = members else { missing.insert(range.clone()); continue; };
             let round = &range.2;
             for commit in commits {

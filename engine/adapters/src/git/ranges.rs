@@ -1,7 +1,7 @@
 //! Exact review ranges. Read only commit IDs and ordered parent IDs.
 use super::{full_id, git, read_git, Commit};
 use std::{
-    collections::{BTreeSet, HashMap, HashSet},
+    collections::{BTreeMap, BTreeSet, HashMap, HashSet},
     io::{self, Error, ErrorKind, Read}, path::Path,
 };
 
@@ -10,11 +10,11 @@ const RANGE: usize = 4096;
 type Graph = HashMap<String, Commit>;
 
 fn invalid() -> Error { Error::new(ErrorKind::InvalidData, "invalid or oversized Git ancestry") }
+fn batch_limit() -> Error { Error::new(ErrorKind::InvalidData, "Git ancestry batch too large, ask for fewer ranges") }
 
 // Without a base, read exactly the supplied objects. With a base, require
 // the entire set difference. A truncated walk cannot establish membership.
 fn graph<'a>(cwd: &Path, heads: impl Iterator<Item = &'a str>, base: Option<&str>, limit: usize) -> io::Result<Graph> {
-    const BYTES: u64 = 4 << 20;
     let mut cmd = git(cwd);
     // A shallow boundary is not a root. Consult the objects themselves,
     // even if an older commit graph still knows a now missing parent.
@@ -24,6 +24,26 @@ fn graph<'a>(cwd: &Path, heads: impl Iterator<Item = &'a str>, base: Option<&str
     } else {
         cmd.args(["--no-walk=unsorted", "--ignore-missing"]).args(heads);
     }
+    read(cmd, limit)
+}
+
+/// A bounded set of leads for earlier reports. Exclude the entire history
+/// behind each landed tip, even when a second parent leads back into it.
+/// Only ranges() can prove that a report covers the selected object.
+pub fn outside(cwd: &Path, head: &str, landed: &BTreeSet<String>) -> io::Result<Vec<Commit>> {
+    if !full_id(head) || landed.len() > 256 || !landed.iter().all(|id| full_id(id) && id.len() == head.len()) {
+        return Err(invalid());
+    }
+    let mut cmd = git(cwd);
+    cmd.env("GIT_SHALLOW_FILE", "").args(["-c","core.commitGraph=false","rev-list","--parents","--max-count=128",head]);
+    cmd.args(landed.iter().map(|id| format!("^{id}")));
+    let mut records = read(cmd, 128)?.into_values().collect::<Vec<_>>();
+    records.sort_by(|a,b| a.id.cmp(&b.id));
+    Ok(records)
+}
+
+fn read(mut cmd: std::process::Command, limit: usize) -> io::Result<Graph> {
+    const BYTES: u64 = 4 << 20;
     let raw = read_git(cmd.arg("--"), |child| {
         let mut raw = Vec::new();
         child.stdout.take().unwrap().take(BYTES + 1).read_to_end(&mut raw)?;
@@ -44,6 +64,35 @@ fn graph<'a>(cwd: &Path, heads: impl Iterator<Item = &'a str>, base: Option<&str
         if graph.insert(id.to_owned(), commit).is_some() { return Err(invalid()); }
     }
     Ok(graph)
+}
+
+// A missing parent or an oversized walk makes Git's combined answer
+// unusable. Split only that batch and keep the complete answers on both
+// sides. Count failed queries too, independently of how many rows fit.
+fn batches<T>(items: &[T], left: &mut usize, mut read: impl FnMut(&[T]) -> io::Result<Graph>,
+              mut accept: impl FnMut(&[T], Graph) -> io::Result<()>) -> io::Result<()> {
+    let mut pending = vec![items];
+    while let Some(group) = pending.pop() {
+        *left = left.checked_sub(1).ok_or_else(batch_limit)?;
+        match read(group) {
+            Ok(found) => accept(group, found)?,
+            Err(e) if e.raw_os_error().is_some() || !matches!(e.kind(), ErrorKind::InvalidData | ErrorKind::NotFound) => return Err(e),
+            Err(_) if group.len() > 1 => {
+                let (first, last) = group.split_at(group.len() / 2);
+                pending.extend([last, first]);
+            }
+            Err(_) => {} // This range alone cannot be verified.
+        }
+    }
+    Ok(())
+}
+
+fn extend(cwd: &Path, known: &mut Graph, ids: &[&str], left: &mut usize) -> io::Result<()> {
+    batches(ids, left, |group| graph(cwd, group.iter().copied(), None, group.len()), |_, more| {
+        if known.len() + more.len() > NODES { return Err(batch_limit()); }
+        known.extend(more);
+        Ok(())
+    })
 }
 
 // A shared cache can settle a range only if *every* path ends at base.
@@ -75,9 +124,11 @@ fn ordered<'a>(graph: &'a Graph, base: &str, head: &'a str, frontier: Option<&mu
 /// Verify up to 256 (base, head) pairs of full local commit IDs. In input
 /// order return all commits in base..head, parents before children. A base
 /// equal to its head gives an empty range. Missing objects, a base outside
-/// the head's ancestry and exhausted budgets give None for affected pairs.
+/// the head's ancestry or more than 4096 commits give None for that pair.
+/// A batch exceeding 16,384 output commits or 64 Git reads returns
+/// InvalidData so callers can retry smaller batches.
 pub fn ranges(cwd: &Path, pairs: &[(&str, &str)]) -> io::Result<Vec<Option<Vec<Commit>>>> {
-    if pairs.len() > 256 { return Err(invalid()); }
+    if pairs.len() > 256 { return Err(batch_limit()); }
     let mut results = vec![None; pairs.len()];
     let mut pending: Vec<_> = (0..pairs.len()).filter(|&i| {
         let (base, head) = pairs[i];
@@ -85,54 +136,45 @@ pub fn ranges(cwd: &Path, pairs: &[(&str, &str)]) -> io::Result<Vec<Option<Vec<C
     }).collect();
     if pending.is_empty() { return Ok(results); }
     let ends = pending.iter().flat_map(|&i| [pairs[i].0, pairs[i].1]).collect::<BTreeSet<_>>();
-    let mut known = graph(cwd, ends.into_iter(), None, NODES)?;
+    let mut known = Graph::new();
+    let mut reads = 64;
+    extend(cwd, &mut known, &ends.into_iter().collect::<Vec<_>>(), &mut reads)?;
     pending.retain(|&i| known.contains_key(pairs[i].0) && known.contains_key(pairs[i].1));
     let mut room = NODES;
-    let mut keep = |i: usize, commits: Vec<Commit>| {
-        if let Some(left) = room.checked_sub(commits.len()) {
-            results[i] = Some(commits);
-            room = left;
-        }
+    let mut keep = |i: usize, commits: Vec<Commit>| -> io::Result<()> {
+        room = room.checked_sub(commits.len()).ok_or_else(batch_limit)?;
+        results[i] = Some(commits);
+        Ok(())
     };
     // Adjacent handoffs often already name every commit. Fetch short
     // gaps in batches, sharing each newly loaded parent across all pairs.
     for round in 0..=8 {
         let mut frontier = BTreeSet::new();
-        pending.retain(|&i| {
+        for i in std::mem::take(&mut pending) {
             let (base, head) = pairs[i];
-            let Some(found) = ordered(&known, base, head, Some(&mut frontier)) else { return true; };
-            keep(i, found);
-            false
-        });
+            if let Some(found) = ordered(&known, base, head, Some(&mut frontier)) {
+                keep(i, found)?;
+            } else { pending.push(i); }
+        }
         if round == 8 || frontier.is_empty() { break; }
-        let more = graph(cwd, frontier.iter().map(String::as_str), None, NODES - known.len())?;
-        if more.is_empty() { break; }
-        known.extend(more);
+        let before = known.len();
+        extend(cwd, &mut known, &frontier.iter().map(String::as_str).collect::<Vec<_>>(), &mut reads)?;
+        if known.len() == before { break; }
     }
     // Longer histories and branches forked before the base. Ranges with
     // the same base can share the subtraction without changing any result.
-    let mut budget = NODES - known.len();
-    for _ in 0..32 {
-        let Some(&first) = pending.first() else { break; };
-        if budget == 0 { break; }
-        let base = pairs[first].0;
-        let mut group = Vec::new();
-        pending.retain(|&i| {
-            if pairs[i].0 != base { return true; }
-            group.push(i);
-            false
-        });
-        let limit = budget.min(group.len() * RANGE);
-        let heads = group.iter().map(|&i| pairs[i].1);
-        match graph(cwd, heads, Some(base), limit) {
-            Ok(exact) => {
-                budget -= exact.len();
-                for i in group {
-                    if let Some(found) = ordered(&exact, base, pairs[i].1, None) { keep(i, found); }
-                }
+    let mut by_base = BTreeMap::new();
+    for i in pending { by_base.entry(pairs[i].0).or_insert_with(Vec::new).push(i); }
+    for (base, indices) in by_base {
+        batches(&indices, &mut reads, |group| {
+            let heads = group.iter().map(|&i| pairs[i].1);
+            graph(cwd, heads, Some(base), NODES.min(group.len() * RANGE))
+        }, |group, exact| {
+            for &i in group {
+                if let Some(found) = ordered(&exact, base, pairs[i].1, None) { keep(i, found)?; }
             }
-            Err(_) => budget -= limit,
-        }
+            Ok(())
+        })?;
     }
     Ok(results)
 }
