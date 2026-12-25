@@ -54,8 +54,10 @@ def history():
         base = result.stdout.decode().strip()
         return key, {"already": base == incoming, "forward": base == line}, expected
 
+    # The replay guard covers the whole process while answering, including any thread still starting Git.
     with ThreadPoolExecutor(8) as pool:
-        yield from pool.map(record, selections())
+        records = list(pool.map(record, selections()))
+    yield from records
 
 
 def answer(given):

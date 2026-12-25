@@ -2,7 +2,11 @@
 
 Git records the parents, not why a file was settled. Reconstruct Git's conflict list and compare today's
 classification with the reviewed file roles below. A role says which rule can try, never that it succeeded.
+Even 'work' means only that this resolver has no rule. The writer can already have combined deliveries
+to one durable brief in merge_candidate before it asks kind.
 """
+from concurrent.futures import ThreadPoolExecutor
+from itertools import batched
 import os
 from pathlib import Path
 import subprocess
@@ -47,11 +51,19 @@ def history():
     cmd = git_objects.git_command(ROOT)
     rows = subprocess.check_output([*cmd, "log", "--merges", "--max-parents=2", "--since-as-filter=2026-11-25T00:00:00Z",
                                     "--format=%H %P", "HEAD"])
-    pairs = [line.split(b" ", 1) for line in rows.splitlines()]
-    if not pairs:
-        return
-    # One process for the whole batch. Even a read-only survey must give merge-tree a place to write its trees.
     objects = subprocess.check_output([*cmd, "rev-parse", "--path-format=absolute", "--git-path", "objects"]).decode().strip()
+    pairs = (line.split(b" ", 1) for line in rows.splitlines())
+    # Bound the number of trees retained by any one Git process. Each worker owns a different object store.
+    with ThreadPoolExecutor(3) as pool:
+        batches = list(pool.map(lambda part: conflicts(cmd, objects, part), batched(pairs, 48)))
+    # Finish Git and remove the scratch folders before the first answer enables the process-wide replay guard.
+    for batch in batches:
+        for merge, paths in batch:
+            yield merge, paths, [[path, ROLES.get(path, "work")] for path in public(paths)]
+
+
+def conflicts(cmd, objects, pairs):
+    """Even a read-only survey must give merge-tree a place to write its trees."""
     with scratch("merge-replay-") as folder:
         env = {**os.environ, "GIT_OPTIONAL_LOCKS": "0", "GIT_OBJECT_DIRECTORY": folder, "GIT_ALTERNATE_OBJECT_DIRECTORIES": objects}
         output = subprocess.check_output([*cmd, "merge-tree", "--write-tree", "--stdin", "--name-only", "--no-messages"],
@@ -61,12 +73,14 @@ def history():
     *records, tail = output.split(b"\0\0")
     if tail:
         raise ValueError("incomplete merge-tree batch")
+    found = []
     for (merge, _), record in zip(pairs, records, strict=True):
         status, tree, *paths = record.decode().split("\0")
         if not tree or status != ("0" if paths else "1"):
             raise ValueError(f"unexpected merge-tree record for {merge.decode()}")
         if paths:
-            yield merge.decode(), paths, [[path, ROLES.get(path, "work")] for path in public(paths)]
+            found.append((merge.decode(), paths))
+    return found
 
 
 def answer(paths):
