@@ -2131,6 +2131,14 @@
       "log_sha256": "5ac6769f15bdb4e47794c22a354b84792612b7744414919e717e1c9392c27405"
     },
     {
+      "change_id": "uzqolxwoxonwmtvzpzznwxxzmzmkktnt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep carriage returns as queue log record boundaries",
+      "body": "The checkout reader lost both decisions when a frozen log separated them with a lone carriage return. The history command still read them when given that same file directly. Split the bytes before decoding each line. This recognizes LF, CRLF and CR while preserving Unicode separators inside a decision's text.\n\nExercise the three physical endings in the existing regression test. The CR case fails on the parent. A synthetic interrupted save and two recovery passes returned all eight original rows exactly. Quick run b7a4df572e304140b0f81644b64b00ac passed 175 files and 1,590 tests with 200 matching replays. The 1,932 slower tests were left out.",
+      "log_sha256": "95236ce39e743af6d5091282b63082026c4f7af9bbf806080a3861be46db6920"
+    },
+    {
       "change_id": "urxptmlxozxvltortzvsuskrtwwoxxlz",
       "commit_id": null,
       "immutable": false,
@@ -3129,6 +3137,15 @@
       "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
       "generation": 1
     },
+    "95236ce39e743af6d5091282b63082026c4f7af9bbf806080a3861be46db6920": {
+      "bytes": 86037068,
+      "lines": 52667,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "07e4c4fab0a0b1591d3159cc4edba325e3def2ecdc8c654b86d0ccc804490981",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
     "95554426de54977427f17389bd9455cdaf2b0ab50bdd69482c6479f3fb4b3340": {
       "bytes": 82040554,
       "lines": 49696,
@@ -3678,6 +3695,15 @@
       "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
       "generation": 1
     },
+    "e6209f7a075966513790947ffba9a1ad7b09fbc231fd8227791a39368efac728": {
+      "bytes": 86368260,
+      "lines": 53023,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "298f2afb3f27fa32fbf0a4338adc87a34b0b406c461261782681f7d836067589",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
     "e6516032194b0943cfb4ea715da844832007eb2f8cffb00996dc366b05cc44f3": {
       "bytes": 71725019,
       "lines": 42040,
@@ -3846,15 +3872,6 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "69f1162c27f625ed9d3725e580a75d9727442c19c83d38d6abfc5bf5bf36e201",
-      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
-      "generation": 1
-    },
-    "e6209f7a075966513790947ffba9a1ad7b09fbc231fd8227791a39368efac728": {
-      "url": null,
-      "bytes": 86368260,
-      "lines": 53023,
-      "gzip_bytes": null,
-      "cutId": "298f2afb3f27fa32fbf0a4338adc87a34b0b406c461261782681f7d836067589",
       "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
       "generation": 1
     }

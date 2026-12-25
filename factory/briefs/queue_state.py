@@ -1074,7 +1074,9 @@ def journal_bytes(root: Path) -> bytes:
 
 
 def journal_lines(root: Path) -> list[str]:
-    return [line for line in journal_bytes(root).decode(errors="replace").splitlines() if line.strip()]
+    # Byte lines recognize LF, CRLF and CR. Unicode separators like U+2028 are part of a decision's text.
+    lines = (raw.decode(errors="replace") for raw in journal_bytes(root).splitlines())
+    return [line for line in lines if line.strip()]
 
 
 def parsed_rows(lines) -> list[dict]:

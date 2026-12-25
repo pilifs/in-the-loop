@@ -462,7 +462,7 @@ def main():
     parser.add_argument("--snapshot", type=Path)
     parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[2], help="checkout holding the matching assembly records")
     args = parser.parse_args()
-    lines = args.journal.read_text().splitlines() if args.journal else state.journal_lines(args.root)
+    lines = args.journal.read_text().split("\n") if args.journal else state.journal_lines(args.root)
     report = replay((json.loads(line) for line in lines if line.strip()),
                     json.loads(args.snapshot.read_bytes()) if args.snapshot else None, root=args.root)
     print(json.dumps(report, indent=2))
