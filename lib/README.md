@@ -1810,6 +1810,20 @@ python3 lib/tools/test_costs.py lint
 
 The [Rust API example](#library-use) needs no Java tools. The Java integration tests compile fixtures in [`tests/fixtures`](tests/fixtures) with `javac`; the regression tests also need `jbmc`, and the model-checking test needs TLC. A missing tool fails most tests that need it. The JBMC tests in [`tests/heap.rs`](tests/heap.rs) are the exception. Without JBMC they return at once and pass, so check that it was there before relying on them. To skip the other tests too, set `JVMCONTRACT_SKIP_MISSING_TOOLS=1`, and expect a passing run to prove less. The **conformance corpus** ([`tests/conformance.rs`](tests/conformance.rs), over [`Conformance.java`](tests/conformance/conformance/Conformance.java)) holds the tool to a real JVM rather than to itself, since the interpreter and the engines share models. Each case is a small method with claims about it: the gaps and their reproducers, identity and class initialization, exceptions, aliasing, `null` arrays, record constructors, dispatch, and arithmetic edge cases (`MIN_VALUE / -1`, negative remainders, shift counts out of range, narrowing). A [runner](tests/conformance/Runner.java) executes each case's calls on the JVM, each in a class loader of its own, and each claim's generated harness on them and on every witness an engine found. The test fails on: a call where the interpreter and the JVM disagree; a `Verified` under `--gaps strict` for a claim the JVM refutes, or one under `--gaps assume` that names no gap; a violation the JVM does not reproduce; and a native verdict other than the one recorded. JBMC, `--engine auto`, and `--engine auto --confirm` under strict and assume run the same corpus in an ignored test, `cargo test --release --test conformance -- --ignored`, which is a pipeline job; there a JBMC confirmation of a claim the JVM refutes fails the test, and so does a disagreement over one it does not. What `--confirm` does with each of JBMC's answers is tested inline, with a script standing in for JBMC. The conformance corpus is also the first group of the **benchmark corpus** ([`benchmark/`](benchmark/README.md), step 5a of the brief), with real regressions (a documented bug's broken and fixed versions) and held-out performance cases; `benchmark/run.py` runs each on both engines under each gap mode and keeps correctness, coverage, time and memory apart, with every expected answer and every witness checked on the JVM. Inside this repository they also derive the Box Office contracts and check that they are identical to the ones the Java tool committed, and that the generated TLA+ operator is identical to the one the Python generator wrote.
 
+### Time a quick check of the checker
+
+Queue `python3 lib/tools/checker_timing.py timing.json` as a test job on Linux with Cargo, a C compiler,
+`ar`, Java, javac and JBMC. Keep `timing.json` as an output. The job supplies `lib/src/lib.rs` to the same
+quick selection as `run --changed`. It builds dependencies first and rebuilds the package in a private target.
+It does not edit the checker or change the ordinary build.
+
+In the report, `cargoBuildSeconds` is the build and link before Rust testing. `buildSeconds` also covers
+test discovery. Both overlap Python work. `cpuSeconds` divides child CPU time among tools. The sampler
+reads each process through its last observation, about every 20 ms plus scan time. Short processes and
+unsampled tails contribute to `other`. The private build times calls to the bundled CaDiCaL solver directly.
+`jbmc` covers that entire external process. `activeSeconds` counts wall time with at least one such process
+present or solver call in progress. Those times overlap and cannot be added to predict savings.
+
 ### Measure a test
 
 For everyday registration use [estimate, tag and lint](#writing-a-test). To collect fresh timings,
