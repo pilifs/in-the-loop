@@ -62,6 +62,7 @@ class Selectors(unittest.TestCase):
 
 
 class Review(unittest.TestCase):
+    # guards: esc-f67a9cdf4637490bb2b40e518cc7c093
     def test_queued_show(self):
         import io
         import json
@@ -82,6 +83,7 @@ class Review(unittest.TestCase):
             self.assertEqual(json.loads(result.getvalue()), dict(decision="block", reason="Frozen group"))
             approve.assert_not_called()
 
+    # guards: esc-414478c23b634880821f05a0cfba5571
     def test_page_references(self):
         from tempfile import TemporaryDirectory
         from types import SimpleNamespace
@@ -101,6 +103,7 @@ class Review(unittest.TestCase):
             self.assertIn("not there", original[str(root / "future.md")]["reason"])
             self.assertFalse(original["CLAUDE.md"]["digest"])
 
+    # guards: esc-17c5afdf58cf4825b0a9863e20ed1166
     def test_receipt_guidance(self):
         from unittest.mock import Mock
         desk = Mock()
@@ -115,6 +118,7 @@ class Review(unittest.TestCase):
             self.assertIn(words, lines)
         self.assertNotIn("acknowledged", lines)
 
+    # guards: esc-9576bd8117954564918cfaf29f8f4b06
     def test_stable_wait(self):
         from unittest.mock import Mock
         desk = Mock()

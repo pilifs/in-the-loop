@@ -12,28 +12,29 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-25T00:41:35Z",
-  "ended": "2026-12-25T19:56:42Z",
-  "duration_seconds": 69307,
+  "ended": "2026-12-25T22:57:32Z",
+  "duration_seconds": 80157,
   "stats": {
-    "turns": 13,
-    "api_calls": 525,
-    "tool_calls": 779,
-    "tool_errors": 39,
-    "compactions": 4,
+    "turns": 15,
+    "api_calls": 649,
+    "tool_calls": 949,
+    "tool_errors": 47,
+    "compactions": 5,
     "peak_context_tokens": 511628,
     "usage": {
-      "input_tokens": 4479280,
-      "output_tokens": 670607,
-      "cache_read_input_tokens": 143406532,
+      "input_tokens": 6412977,
+      "output_tokens": 822684,
+      "cache_read_input_tokens": 180079720,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 409,
-    "Read": 276,
-    "Write": 46,
-    "Edit": 33,
-    "manage_task": 15
+    "Bash": 492,
+    "Read": 347,
+    "Write": 51,
+    "Edit": 37,
+    "manage_task": 19,
+    "schedule": 3
   },
   "files_touched": [
     "~/.cache/in-the-loop/sh-r/adopt-provenance.txt",
@@ -45,6 +46,8 @@
     "~/.cache/in-the-loop/sh-r/disprove_sha3.py",
     "~/.cache/in-the-loop/sh-r/disprove_sha4.py",
     "~/.cache/in-the-loop/sh-r/disprove_sha5.py",
+    "~/.cache/in-the-loop/sh-r/disprove_sha6.py",
+    "~/.cache/in-the-loop/sh-r/disprove_sha7.py",
     "~/.cache/in-the-loop/sh-r/note-across-ambiguity.txt",
     "~/.cache/in-the-loop/sh-r/note-agy-external-cwd.txt",
     "~/.cache/in-the-loop/sh-r/note-agy-subagent.txt",
@@ -55,12 +58,15 @@
     "~/.cache/in-the-loop/sh-r/note-managed-leg-phase.txt",
     "~/.cache/in-the-loop/sh-r/note-named-through-and-merge.txt",
     "~/.cache/in-the-loop/sh-r/note-retry-successful.txt",
+    "~/.cache/in-the-loop/sh-r/probe3_memory.py",
     "~/.cache/in-the-loop/sh-r/repro.py",
     "~/.cache/in-the-loop/sh-r/sha-1-report.md",
     "~/.cache/in-the-loop/sh-r/sha-2-report.md",
     "~/.cache/in-the-loop/sh-r/sha-3-report.md",
     "~/.cache/in-the-loop/sh-r/sha-4-report.md",
     "~/.cache/in-the-loop/sh-r/sha-5-report.md",
+    "~/.cache/in-the-loop/sh-r/sha-6-report.md",
+    "~/.cache/in-the-loop/sh-r/sha-7-report.md",
     "~/.cache/in-the-loop/sh-r/sha3-note-minor-polish.txt",
     "~/.cache/in-the-loop/sh-r/sha3-note-relay-mixed-input-order.txt",
     "~/.cache/in-the-loop/sh-r/sha3-note-session-index-detail-coupling.txt",
@@ -134,24 +140,38 @@
     {
       "index": 4,
       "started": "2026-12-25T18:31:51Z",
-      "ended": "2026-12-25T19:56:42Z",
-      "turns": 1,
-      "api_calls": 80,
+      "ended": "2026-12-25T21:56:46Z",
+      "turns": 2,
+      "api_calls": 132,
       "usage": {
-        "input_tokens": 604905,
-        "output_tokens": 88039,
-        "cache_read_input_tokens": 13948195,
+        "input_tokens": 2147912,
+        "output_tokens": 158607,
+        "cache_read_input_tokens": 35346336,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 317986
+      "peak_context_tokens": 502615
+    },
+    {
+      "index": 5,
+      "started": "2026-12-25T21:56:47Z",
+      "ended": "2026-12-25T22:57:32Z",
+      "turns": 1,
+      "api_calls": 72,
+      "usage": {
+        "input_tokens": 390690,
+        "output_tokens": 81509,
+        "cache_read_input_tokens": 15275047,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 316727
     }
   ],
   "log": {
-    "sha256": "d4059083bbfe5ecaef62eb75b65a954297c27aabc7ae372dc3313d0a627286bb",
-    "bytes": 5583802,
-    "lines": 1458,
+    "sha256": "5fb0f2b93b10ce8f582f3c6a71044c5db5f7c673deceb1d2c7b3a071483827a2",
+    "bytes": 6976875,
+    "lines": 1778,
     "gzip_bytes": null,
-    "cutId": "730d0ba97236896125a183847b94e890f1de19ae828243b3e34fd5a1ce6ce3a7",
+    "cutId": "379668df710a5d2663e8c0fe3b87d707e1c41fc4f1b4e634517de07b1a00a805",
     "generation": 1,
     "stream": "b849930f-3079-4855-858d-d433ad6435d3"
   },
@@ -468,6 +488,14 @@
       "summary": "Job results · 2 passed",
       "body": "Outputs applied for 1 of the 2 job(s); 1 declared or produced none. 20261225-194501-check-the-interpreter-against-java-and-r-fb2e1f03f5cf: passed: 11 passed step(s) in 9m32s, peak 3.1 GiB (estimated 10m00s, 6.0 GiB); signals: cargo:tests×1 20261225-194503-repeat-the-ten-java-cases-with-the-repla-860c14b9898a: passed: 1 passed step(s) in 1m51s, peak 76.8 MiB (estimated 4m00s, 3.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
       "log_sha256": "d4059083bbfe5ecaef62eb75b65a954297c27aabc7ae372dc3313d0a627286bb"
+    },
+    {
+      "change_id": "myomqyxzxkvrpqozxkpkvpvluvmrtwnr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name the fault records in the six tests that guard them",
+      "body": "The check of 5b8648b53aef wants a test and the record of the fault it guards against to name each other. Six records of 3578f752e5d3 and 153e5904fbbf were written before that check existed, so the quick tests refused to start on the merged line. Each of the six tests now has its \"# guards: ID\" line. Nothing in what the tests do has changed.\n\nVerified on the merged line in a separate workspace: 194 of 194 quick tests and 207 replays. The slower tests haven't run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "5fb0f2b93b10ce8f582f3c6a71044c5db5f7c673deceb1d2c7b3a071483827a2"
     }
   ],
   "logs": {
@@ -711,6 +739,15 @@
       "lines": 1458,
       "gzip_bytes": null,
       "cutId": "730d0ba97236896125a183847b94e890f1de19ae828243b3e34fd5a1ce6ce3a7",
+      "stream": "b849930f-3079-4855-858d-d433ad6435d3",
+      "generation": 1
+    },
+    "5fb0f2b93b10ce8f582f3c6a71044c5db5f7c673deceb1d2c7b3a071483827a2": {
+      "url": null,
+      "bytes": 6976875,
+      "lines": 1778,
+      "gzip_bytes": null,
+      "cutId": "379668df710a5d2663e8c0fe3b87d707e1c41fc4f1b4e634517de07b1a00a805",
       "stream": "b849930f-3079-4855-858d-d433ad6435d3",
       "generation": 1
     }

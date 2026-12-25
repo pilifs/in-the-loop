@@ -893,6 +893,7 @@ class Cuts(unittest.TestCase):
         )
         self.assertIsNone(writer_projections.metric_sessions(["llm-dlc/standing-sessions.json"]))
 
+    # guards: esc-9a21b425e7da4723a22e69b3c586592e
     def test_full_render_rechecks_before_writing_or_caching(self):
         parent, child = "a" * 64, "b" * 64
         log = {"sha256": parent, "gzip_bytes": 1}
