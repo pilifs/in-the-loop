@@ -720,11 +720,6 @@ class AStep(unittest.TestCase):
         # With no door the build is told it is offline.
         _, call, _ = self.step(spec(), "fix", ITL_READINESS_VIEW=str(view))
         self.assertIn("--offline", call["args"])
-        # A step that only asks for what the build needs: the same tasks, turned off, on the home the build then finds.
-        ran, call, _ = self.step(spec(), "resolve-fix", out="asked", **resolving)
-        self.assertEqual((ran.returncode, call["home"], call["homeSeenBefore"]), (0, str(self.scratch / "gradle-home-app-1-fix"), True), ran.stdout)
-        self.assertEqual(call["args"][call["args"].index(":test"):], [*args[args.index(":test"):], "itlResolve"])
-        self.assertEqual(list((self.dir / "asked").iterdir()), [])
         # In the job that runs on the bundle: a home that goes with the step, and nothing of it among the outputs.
         ran, call, record = self.step(spec(), "fix", out="job", ITL_READINESS_VIEW=str(view), ITL_READINESS_SCRATCH="")
         self.assertEqual((ran.returncode, record["decisions"]["gradleHome"], call["homeSeenBefore"]), (0, "the step's own, removed with the step", False), ran.stdout)

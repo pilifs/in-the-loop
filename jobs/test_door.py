@@ -450,9 +450,9 @@ class BehindADoor(fixture.NestedBuild):
         by_rounds = self.resolve(self.operation(task=self.task()), n=2)
         self.assertEqual((by_rounds["state"], by_rounds["starts"]), ("ready", {"fetchRun": 0, "offline": 3}), by_rounds.get("why"))
 
-    def test_a_fetch_run_that_only_asks_for_the_declared_inputs_is_made_whole_once_a_step_lacked_more(self):
-        """A build's own tasks can ask for what none of them declared (a test, in its JVM). Then the step that lacked it
-        runs behind the open door, and no other."""
+    def test_a_fetch_run_with_steps_of_its_own_is_made_up_for_by_the_step_that_still_lacks_something(self):
+        """The template's fetch run leaves out the transplant. Where a step still lacks something after two rounds, that
+        step runs behind the open door, and no other."""
         ask = lambda path: {"name": "ask", "run": f"python3 -c \"import os,urllib.request as r; r.urlopen(os.environ['ITL_READINESS_DOOR'] + '{path}').read()\""}  # noqa: E731
         task = {"steps": [{"name": "easy", "run": ask(NESTED[3][3:])["run"]}, *self.task()["steps"]], "fetchSteps": [{"name": "ask", "run": ask(NESTED[3][3:])["run"] + "; true"}], "independent": True}
         operation = self.operation(door={}, task=task)
@@ -461,8 +461,8 @@ class BehindADoor(fixture.NestedBuild):
         with unittest.mock.patch.object(readiness, "run_consumer", wraps=readiness.run_consumer) as run:
             receipt = self.resolve(operation)
         self.assertEqual({readiness.key(call.args[0]) for call in run.call_args_list}, {readiness.key(operation)})
-        self.assertEqual((receipt["state"], [r["result"] for r in receipt["rounds"]]), ("ready", ["failed", "passed"]), receipt.get("why"))
-        self.assertEqual(([s["name"] for s in receipt["fetchRun"]["steps"]], [s["name"] for s in receipt["rounds"][1]["fetchRun"]["steps"]],
+        self.assertEqual((receipt["state"], [r["result"] for r in receipt["rounds"]]), ("ready", ["failed", "failed", "passed"]), receipt.get("why"))
+        self.assertEqual(([s["name"] for s in receipt["fetchRun"]["steps"]], [s["name"] for s in receipt["rounds"][2]["fetchRun"]["steps"]],
                           [s["name"] for s in receipt["offline"]["steps"]]), (["ask"], ["build"], ["easy", "build"]))
 
     def test_a_tool_that_names_one_artifact_a_failure_is_ready_in_two_starts_where_rounds_take_twenty_one(self):
@@ -760,7 +760,7 @@ raise SystemExit(bool(missing))
         self.nothing_published(receipt)
 
     def test_a_repositorys_unvouched_list_of_its_paths_does_not_withhold_a_task_that_can_do_without(self):
-        """U18 of setup-three-builds-trial: a test's own Maven client asked for it beside the files that the short first run missed."""
+        """U18 of setup-three-builds-trial: a test's own Maven client asked for it beside files that its fetch run had missed."""
         self.publish(".meta/prefixes.txt", b"## repository-prefixes/2.0\n/g\n", checksum=False)
         receipt = self.resolve(self.operation(door={}, task=self.task(FIXTURE_OPTIONAL=".meta/prefixes.txt", FIXTURE_LAZY="1")))
         self.assertEqual((receipt["state"], receipt.get("unvouched")), ("ready", None), receipt.get("why"))

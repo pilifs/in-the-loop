@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T07:59:27.000Z",
-  "ended": "2026-12-24T20:28:04.709Z",
-  "duration_seconds": 131318,
+  "ended": "2026-12-25T01:31:44.564Z",
+  "duration_seconds": 149538,
   "stats": {
-    "turns": 7,
-    "api_calls": 1428,
-    "tool_calls": 2819,
-    "tool_errors": 18,
+    "turns": 8,
+    "api_calls": 1481,
+    "tool_calls": 2918,
+    "tool_errors": 20,
     "compactions": 2,
     "peak_context_tokens": 550709,
     "usage": {
-      "input_tokens": 2003256,
-      "output_tokens": 470282,
-      "cache_read_input_tokens": 408800623,
+      "input_tokens": 2483703,
+      "output_tokens": 489001,
+      "cache_read_input_tokens": 433195147,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1408,
-    "Bash": 1332,
-    "apply_patch": 68,
+    "exec": 1461,
+    "Bash": 1376,
+    "apply_patch": 70,
     "sleep": 7,
     "send_message_to_user_async": 3,
     "request_user_input_async": 1
@@ -87,6 +87,10 @@
     "~/.cache/in-the-loop/main14-review/import-trial/lib/tools/case_selection.py",
     "~/.cache/in-the-loop/main14-review/safe-trial/lib/tools/case_selection.py",
     "~/.cache/in-the-loop/main14-review/safe-trial/lib/tools/test_case_selection.py",
+    "~/code/in-the-loop-la-r-short-run-removal/jobs/README.md",
+    "~/code/in-the-loop-la-r-short-run-removal/jobs/readiness.py",
+    "~/code/in-the-loop-la-r-short-run-removal/jobs/test_readiness.py",
+    "~/code/in-the-loop-la-r-short-run-removal/verification/setups/setup-three-builds-trial/trial-results.md",
     "~/code/in-the-loop-lab-setup-review/factory/briefs/project_register.py",
     "~/code/in-the-loop-lab-setup-review/itl/changes/2026/12/setup-prepare-resume-ee08d0496e33dcaa.md",
     "~/code/in-the-loop-lab-setup-review/jobs/README.md",
@@ -150,24 +154,24 @@
     {
       "index": 2,
       "started": "2026-12-23T14:47:44.259Z",
-      "ended": "2026-12-24T20:28:04.709Z",
-      "turns": 4,
-      "api_calls": 439,
+      "ended": "2026-12-25T01:31:44.564Z",
+      "turns": 5,
+      "api_calls": 492,
       "usage": {
-        "input_tokens": 867293,
-        "output_tokens": 114583,
-        "cache_read_input_tokens": 110343494,
+        "input_tokens": 1347740,
+        "output_tokens": 133302,
+        "cache_read_input_tokens": 134738018,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 433870
+      "peak_context_tokens": 489424
     }
   ],
   "log": {
-    "sha256": "d27960cd6cdbbb070ea8f92898d0751659f45a4f32e138d7c2f9f6bd37f2533a",
-    "bytes": 12832230,
-    "lines": 11909,
+    "sha256": "5e678d03f2cc1d8e3926a683bd23008a94c2a1c6ecc0e52c7114c4c14716955a",
+    "bytes": 13347482,
+    "lines": 12346,
     "gzip_bytes": null,
-    "cutId": "e5fec2c7e724e3b4c109db7df79cb64c33c9139338b2a0d331f6e4b63ab153c2",
+    "cutId": "c76fa5864f71d0005cc5b34cfa3e45213fb9fcc4cecd97bae39dd44ca926fb9a",
     "generation": 1,
     "stream": "01a2a1e9-51bd-7f41-b169-af494bb8e68c"
   },
@@ -444,6 +448,14 @@
       "summary": "Set proof-02-collections aside",
       "body": "proof-02-collections leaves its turn on the brief queue with its runs and its place: The user holds the queue after proof-01 and proof-03 are done. The setup stays ready.. `brief_queue.py release proof-02-collections` returns it.",
       "log_sha256": "d27960cd6cdbbb070ea8f92898d0751659f45a4f32e138d7c2f9f6bd37f2533a"
+    },
+    {
+      "change_id": "wwkqppsussnsztnrlnnwuvsorusooksm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Honor expected exits on retry and count the trial's later fetches",
+      "body": "The reopened door treated every nonzero exit as a failure, including expected parent failures. Use the same exit test for running, diagnosing and retrying. Keep a partial run's original sequence. Document how to expand a new batch from a request that still names the retired option.\n\nThe trial's first offline misses accounted for only part of the later downloads. Counting the files added when the door reopened brings U16 to 27 and U18 to 17. The estimated total time loss is unchanged.\n\nThe five setup receipts still produce identical Markdown and JSON. The 462 operation keys planned from stored inputs were unchanged. The quick run passed 1,413 cases and 168 replays. Inventory lint and guide links passed. No slow tests were run for this review.",
+      "log_sha256": "5e678d03f2cc1d8e3926a683bd23008a94c2a1c6ecc0e52c7114c4c14716955a"
     }
   ],
   "logs": {
@@ -716,9 +728,18 @@
       "cutId": "e5fec2c7e724e3b4c109db7df79cb64c33c9139338b2a0d331f6e4b63ab153c2",
       "stream": "01a2a1e9-51bd-7f41-b169-af494bb8e68c",
       "generation": 1
+    },
+    "5e678d03f2cc1d8e3926a683bd23008a94c2a1c6ecc0e52c7114c4c14716955a": {
+      "url": null,
+      "bytes": 13347482,
+      "lines": 12346,
+      "gzip_bytes": null,
+      "cutId": "c76fa5864f71d0005cc5b34cfa3e45213fb9fcc4cecd97bae39dd44ca926fb9a",
+      "stream": "01a2a1e9-51bd-7f41-b169-af494bb8e68c",
+      "generation": 1
     }
   },
-  "redaction_policy": 11,
+  "redaction_policy": 12,
   "generator": "llm-dlc/tools/sync.py",
   "workspace": "~/code/in-the-loop-main13-review"
 }
