@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T17:31:35.909Z",
-  "ended": "2026-12-24T23:17:38.733Z",
-  "duration_seconds": 20763,
+  "ended": "2026-12-25T02:26:11.312Z",
+  "duration_seconds": 32075,
   "stats": {
-    "turns": 7,
-    "api_calls": 425,
-    "tool_calls": 762,
-    "tool_errors": 10,
-    "compactions": 1,
+    "turns": 8,
+    "api_calls": 558,
+    "tool_calls": 1015,
+    "tool_errors": 13,
+    "compactions": 2,
     "peak_context_tokens": 286693,
     "usage": {
-      "input_tokens": 489784,
-      "output_tokens": 142022,
-      "cache_read_input_tokens": 75711205,
+      "input_tokens": 698024,
+      "output_tokens": 189594,
+      "cache_read_input_tokens": 94772422,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 410,
-    "Bash": 324,
-    "apply_patch": 21,
+    "exec": 541,
+    "Bash": 435,
+    "apply_patch": 32,
     "wait": 5,
     "request_user_input_async": 1,
     "send_message_to_user_async": 1
@@ -44,6 +44,13 @@
     "~/.cache/in-the-loop/tmp/st-edit-ZBcydCYb/jobs/storage.py",
     "~/.cache/in-the-loop/tmp/st-edit-ZBcydCYb/jobs/test_job_copies_until_itl.py",
     "~/.cache/in-the-loop/tmp/st-edit-ZBcydCYb/jobs/test_repository_cleanup.py",
+    "~/code/in-the-loop-set/factory/actions.md",
+    "~/code/in-the-loop-set/jobs/README.md",
+    "~/code/in-the-loop-set/jobs/pipeline.py",
+    "~/code/in-the-loop-set/jobs/source_grants.py",
+    "~/code/in-the-loop-set/jobs/test_delayed_setup.py",
+    "~/code/in-the-loop-set/jobs/test_source_grants.py",
+    "~/code/in-the-loop-set/verification/findings.md",
     "~/code/in-the-loop-st/docs/architecture.md",
     "~/code/in-the-loop-st/jobs/job_copies_until_itl.py",
     "~/code/in-the-loop-st/jobs/storage.md",
@@ -75,24 +82,38 @@
     {
       "index": 1,
       "started": "2026-12-24T19:40:33.959Z",
-      "ended": "2026-12-24T23:17:38.733Z",
+      "ended": "2026-12-25T02:01:43.158Z",
       "turns": 3,
-      "api_calls": 100,
+      "api_calls": 101,
       "usage": {
-        "input_tokens": 210099,
-        "output_tokens": 50079,
-        "cache_read_input_tokens": 14383059,
+        "input_tokens": 210172,
+        "output_tokens": 53630,
+        "cache_read_input_tokens": 14601811,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 218453
+      "peak_context_tokens": 218825
+    },
+    {
+      "index": 2,
+      "started": "2026-12-25T02:01:43.179Z",
+      "ended": "2026-12-25T02:26:11.312Z",
+      "turns": 1,
+      "api_calls": 132,
+      "usage": {
+        "input_tokens": 208167,
+        "output_tokens": 44021,
+        "cache_read_input_tokens": 18842465,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 216495
     }
   ],
   "log": {
-    "sha256": "0059b7a25f2184b40b52f3c89757a16d38d2c70a9f6d29cf07598973d12ad29a",
-    "bytes": 4278433,
-    "lines": 3460,
+    "sha256": "a0e66ea8868f7232bb00015ba449cec37537e8972eca637631f48e0ae346269d",
+    "bytes": 5976805,
+    "lines": 4497,
     "gzip_bytes": null,
-    "cutId": "7e620eee3b5ab17efe95af81dd1e1290be41f432d3ea0267c7e1ee0cd0b6a916",
+    "cutId": "1a4854b4347fec64d6140feb68741a9e4cae05bf72e249eaaea587c7fafef9df",
     "generation": 1,
     "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04"
   },
@@ -129,6 +150,14 @@
       "summary": "Prepare the JARs of case U18 again (verification pending)",
       "body": "The first preparation of 2026-12-24 failed in our own setup code: it could not move a file that nothing vouches for to another drive. 9e97c2a61441 fixes that, and no longer asks for the path list that stopped it. The user asked for this second try.\n\n20261224-232058-resolve-ef4ed2115b09-u18-build-the-jars\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "0059b7a25f2184b40b52f3c89757a16d38d2c70a9f6d29cf07598973d12ad29a"
+    },
+    {
+      "change_id": "qqutzmplpuqrmzuorqxsnmxqvmwwmxvp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "proof-01-final random-pairs-numbers · 1 job passed",
+      "body": "Outputs applied for 1 of the 1 job(s). 20261224-235943-proof-01-final-random-pairs-numbers-84768050: passed: 1 passed step(s) in 1h02m, peak 679.9 MiB (estimated 1h05m, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
+      "log_sha256": "a0e66ea8868f7232bb00015ba449cec37537e8972eca637631f48e0ae346269d"
     }
   ],
   "logs": {
@@ -156,6 +185,15 @@
       "lines": 3460,
       "gzip_bytes": null,
       "cutId": "7e620eee3b5ab17efe95af81dd1e1290be41f432d3ea0267c7e1ee0cd0b6a916",
+      "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04",
+      "generation": 1
+    },
+    "a0e66ea8868f7232bb00015ba449cec37537e8972eca637631f48e0ae346269d": {
+      "url": null,
+      "bytes": 5976805,
+      "lines": 4497,
+      "gzip_bytes": null,
+      "cutId": "1a4854b4347fec64d6140feb68741a9e4cae05bf72e249eaaea587c7fafef9df",
       "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04",
       "generation": 1
     }
