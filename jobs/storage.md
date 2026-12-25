@@ -63,11 +63,11 @@ python3 jobs/job_copies_until_itl.py restore JOB   # recover the files trimmed f
 
 The estimate samples Git trees. Trimming checks the allocation, the attempt’s review list and the archive receipts, then skips edited files, links, prepared inputs and paths named in tracked records. It checks the local `origin/develop` history and never fetches. Logs and captured originals stay in place. Trim and restore lock the work and live review allocations under the storage writer lock. They release the writer lock before walking files. A new lease, release, competing editor or volume switch waits for a later attempt. A stopped editor drops its locks. Keep programs outside the journal out of the selected folders.
 
-While pushes are on hold, a commit can be on the writer's line (`refs/itl/writer/v1/line`) and not on GitHub yet. Restore reads the same local Git objects either way. What such a commit lacks is a copy off this machine. So its folders can go only once the [daily backup](../llm-dlc/operating-notes.md#the-daily-backup-of-itls-journals) holds the commit and the private archive has given that backup back unchanged. If the local copy of the backup is missing or isn't byte for byte what the archive has, they wait too. The estimate names the folders that rely on this, also the ones trimmed before, wholly or in part, and counts those still waiting.
+While pushes are on hold, a commit can be on the writer's line (`refs/itl/writer/v1/line`) and not on GitHub yet. Manual trim needs a copy off this machine. Its folders wait until the [daily backup](../llm-dlc/operating-notes.md#the-daily-backup-of-itls-journals) holds the commit and the private archive has given that backup back unchanged. If the local copy of the backup is missing or differs from the archived bytes, they wait too. The estimate names folders that rely on this backup, including interrupted trims. The [local recovery option](#recover-an-unlanded-source-locally) has its own report.
 
-The backups stay on this machine's two disks while a result waits for a person or stays private, and for as long as the writer retains replaced history. Until that ends the archive gets no newer backup, so only a push lets these folders go. Another run of the backup doesn't help. At other times `systemctl --user start itl-backup` makes one at once.
+The backups stay on this machine's two disks while a result waits for a person or stays private, and for as long as the writer retains replaced history. Until that ends the archive gets no newer backup, so manual trim waits for a push. Another run of the backup doesn't help. At other times `systemctl --user start itl-backup` makes one at once.
 
-A landing only moves the line forward. But a part of the line that isn't on GitHub yet can be replaced to take out a private result. The writer then keeps the old commits under `refs/itl/writer/v1/retained/`. A folder trimmed before still comes back from the exact commit in its note, and the estimate goes on naming it. A folder that was still whole stays whole, because its commit will never be on GitHub.
+A landing only moves the line forward. But a part of the line that isn't on GitHub yet can be replaced to take out a private result. The writer then keeps the old commits under `refs/itl/writer/v1/retained/`. A folder trimmed before still comes back from the exact commit in its note. Manual trim leaves a folder from a replaced commit whole.
 
 If this repository's Git objects are lost before the next push, take a fresh clone from GitHub and `writer/refs.bundle` from the newest good backup. `git fetch FILE 'refs/itl/writer/v1/*:refs/recovery/writer/*'` brings back every commit that the backup has, the replaced ones too. If `git cat-file -e COMMIT` then fails for the `source` in a folder's note, try an older backup. Otherwise restore works as usual. Never push these refs: the replaced commits still have what was taken out. Leave the writer's own refs alone: a restore of the writer refuses to start where they exist.
 
@@ -75,7 +75,7 @@ Keep `repository-copy.json` beside `work`. It names the source commit and record
 
 #### Moving trimmed folders
 
-Switch automatic cleanup off before the first copy, then finish interrupted trims or restore those attempts. A file trimmed after it was copied stays in the copy and holds the switch. The command names such attempts before it copies or hashes anything. Completed v2 trims can stay small. During the drained `storage bind-copy` described above, the [copy verifier](storage_copy.py) checks both complete inventories and the current work directory for each trim. It leaves the note bytes unchanged. In the allocation transaction it records the verified destination root and work directory, volume, attempt, generation, source and digest of the note. The receipt counts them under `trimmedExports`. Keep the journal and backup records. Moving a folder by hand cannot establish a new binding.
+Switch automatic cleanup off before the first copy, then finish interrupted trims or restore those attempts. A file trimmed after it was copied stays in the copy and holds the switch. The command names such attempts before it copies or hashes anything. Completed v2 and v3 trims can stay small. During the drained `storage bind-copy` described above, the [copy verifier](storage_copy.py) checks both complete inventories, the current work directory for each trim and any local bundle it needs. It leaves the note bytes unchanged. In the allocation transaction it records the verified destination root and work directory, volume, attempt, generation, source and digest of the note. The receipt counts them under `trimmedExports`. Keep the journal and backup records. Moving a folder by hand cannot establish a new binding.
 
 If the switch stops after the journal commit, both roots may refuse normal work. Keep both volumes idle and retry the original command with the same paths. It compares them again and checks the committed destination before publishing the binding. The destination receives its inventory backup before it becomes active. To rehearse rollback, switch back **before** writing on the copy. Restoring a sample on the new volume changes it and a later rollback can require reconciliation. Do that check on disposable volumes first.
 
@@ -93,6 +93,7 @@ The default is off. The operator sets `repository_copies` in the machine's exist
 | `report` | Count eligible and held attempts without touching exports. |
 | `published` | Trim only sources reachable from local `origin/develop`. |
 | `protected` | Also allow backed-up commits on the current writer line while publication is pending. Refuse while history is private or uncertain. |
+| `local-bundle` | Use the published route for pushed sources. Also trim unpublished sources after [local recovery](#recover-an-unlanded-source-locally) succeeds. |
 
 The [worker](repository_cleanup.py) looks for completed collections on startup and about once a minute. It runs separately at low priority. Each pass selects up to three eligible attempts, shares one search for paths named in tracked records and hashes every file considered for removal with four readers. A failed attempt waits five minutes before retry. An absent, unreadable or unknown mode means off. Disabling cleanup or changing runner code stops the old worker. A stopped pass can leave an interrupted note, readable by the existing restore command.
 
@@ -109,15 +110,53 @@ Use the attempt ID from the job result. The targeted report gives its current ge
 
 #### Private sources before publication
 
-The [source check](repository_source.py) never creates a bundle, pins a commit, seals anything for transfer or starts an uploader. **Unlanded commits stay whole in every automatic mode.** Only a commit reachable from the current writer line and covered by the newest remotely verified daily backup can qualify before a push. Two local copies alone do not qualify. With the line already pushed, `protected` adds nothing to `published`.
+The [protected source check](repository_source.py) never creates a bundle, pins a commit, seals anything for transfer or starts an uploader. In `protected`, only a commit reachable from the current writer line and covered by the newest remotely verified daily backup can qualify before a push. Two local copies alone do not qualify. With the line already pushed, `protected` adds nothing to `published`.
 
 Keep `protected` off while journal backups are local only. A pending or private result, a paused or missing writer, retained or excluded history, or a failed privacy check refuses the whole protected pass. This includes a previously verified backup. The normal `published` check does not need an unpublished backup. An empty report can simply mean the remaining jobs have not landed and reached `origin/develop`.
 
 The tool checks the archive receipt and compares the local backup's SHA-256 before trusting the bundled writer tip. It checks again under the work and review locks before writing the note. A hash is reused within one pass only while file identity, size and change times still match. A change of eligible source, backup receipt or mode stops that attempt. The note keeps the original commit and, for a backed-up source, the daily receipt, digest and tip. Restore always reads that exact commit with Git object replacements disabled. If the line was replaced, use the retained history or the recovery instructions above. Never substitute the successor's tree.
 
+#### Recover an unlanded source locally
+
+**Leave this off unless the operator accepts recovery on one drive.** A [depth-one bundle](repository_bundle.py) keeps the exact source commit and its whole tree, including files shared with published commits. It omits earlier commits. The bundle alone can recover this version even after the checkout disappears. Losing the proof volume can lose both copies. The writer, daily backup, original capture and publication rules stay unchanged.
+
+1. Start with `python3 jobs/repository_cleanup.py report --local-bundle`. Append an attempt ID to check a single generation. This preview works while off and writes no bundle. `needBundle` counts eligible attempts that require this route. Plain `report` still counts only the published baseline. Both reports show the total bundle count and bytes. `unreferenced` counts bundles with no outstanding note, including notes in quarantine. An uncertain inventory gives a null count. Treat this as an estimate, never as permission to delete.
+2. Rehearse on disposable data first. Only the operator sets `repository_copies = "local-bundle"` in the existing machine file. This permits real removals. Pushed sources follow the published route. Other sources need the exact commit locally, a matching admitted receipt and all the ordinary checks above. No landing, backup transfer or change of writer refs is required.
+3. Leave room above the configured byte and inode floors for the bundle, an independent import and a written trial. A new 4 GB source with 110,000 files needs about 13 GB above the byte floor to start. Below this threshold the worker cannot free space from that source. It restores every regular file in disposable space and compares bytes, size, executable bit and timestamp. Only then does it retain the bundle and its SHA-256 receipt. Attempts share one bundle per commit. Every reuse imports the pack in another empty repository, recomputes object IDs and checks connectivity and the complete regular-file list. No reader has an alternate object store, replacements or access to a transport.
+4. Under the allocation locks the worker checks the digest and eligibility again. A v3 `repository-copy.json` binds the bundle digest, source, size, kept paths and file and directory permissions to the attempt and work directory. Files and directories with unusual permissions stay in place. The worker writes the note durably before the first removal. A stopped trim needs this same mode to resume, even after a push. Otherwise restore it.
+5. Set the machine setting to `"off"` and let the editor stop. Run `python3 jobs/job_copies_until_itl.py restore ATTEMPT` from a checkout containing this tool. It uses only the recorded bundle for a v3 note and refuses a missing or damaged copy. Leave the note, remaining files and bundle together for recovery. Allow space for both the temporary pack and the restored files.
+
+A normal worker stop removes temporary trial data. After a hard kill, `abandonedTrials` in either report shows the number and allocated file bytes of idle temporary directories. Reports leave these alone. The next authorized trimming pass, even with no eligible jobs, removes idle trials under lock and lists their count in `removedTrials`. An active recovery keeps its trial lock.
+
+Keep `work/.repository-bundles/v1/COMMIT/` on the bound proof volume private. Directories use mode 0700 and the bundle and receipt use 0600. The store is outside job allocations and all archive and upload paths. A volume switch carries it in the verified work inventory. An older checkout's `storage reconcile` can report this store as unknown. Run reconciliation from the newer checkout to clear that hold. Keep both volumes private after a switch. Account for these copies too when removing private history. No automatic bundle pruning occurs. Retain a bundle while any interrupted or completed trim depends on it, including in quarantine and on a rollback volume. Publication alone does not release it.
+
+For manual inspection use a private empty directory on the proof volume. Set `data` to the bound proof root, `source` to the exact 40-digit commit in the note and `digest` to its `localBundle.sha256`. Mark the source shallow before importing. A header check alone cannot prove recovery. Never push or add the result to the writer.
+
+```sh
+(
+  set -eu
+  umask 077
+  bundle="$data/work/.repository-bundles/v1/$source/source.bundle"
+  test "$(sha256sum < "$bundle" | cut -d' ' -f1)" = "$digest"
+  reader=$(mktemp -d "$data/recovery.XXXXXXXX")
+  offline_git() {
+    env -i PATH=/usr/bin:/bin GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null \
+      GIT_NO_LAZY_FETCH=1 GIT_ALLOW_PROTOCOL= git --no-replace-objects -C "$reader" "$@"
+  }
+  offline_git init -q --bare --template=
+  printf '%s\n' "$source" > "$reader/shallow"
+  test "$(offline_git bundle unbundle "$bundle")" = "$source refs/heads/source"
+  offline_git fsck --full --strict --no-reflogs "$source"
+  offline_git rev-parse "$source^{tree}"
+  printf 'Private recovery directory %s\n' "$reader"
+)
+```
+
 #### Check recovery on a disposable volume
 
-Run `python3 verification/storage/cleanup_trial.py` for a small synthetic export. Add `--crash` to stop the editor between removals and restore directly from the interrupted note. Both trials use their own machine settings, Git history, storage journal and archive stand-ins. They exercise reporting, trimming, switching off and restoring while off. The independent inventory covers every path, file type and link target, plus regular file modes, modification times, sizes and contents. A full-size drill needs a queue job, `--full` and an explicit output path.
+Run `python3 verification/storage/cleanup_trial.py` for a small synthetic export. Add `--crash` to stop the editor between removals and restore directly from the interrupted note. Both trials use their own machine settings, Git history, storage journal and archive stand-ins. They exercise reporting, trimming, switching off and restoring while off. The independent inventory covers every path, file type, permission mode and link target, plus regular file modification times, sizes and contents. A full-size drill needs a queue job, `--full` and an explicit output path.
+
+Add `--local-bundle` to either small trial for an unlanded source. It takes the original repository away, clears cached trees and changes the file creation mask before restore.
 
 #### Measure a proof beside cleanup
 

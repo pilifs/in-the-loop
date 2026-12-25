@@ -21,6 +21,8 @@ from urllib.parse import urlsplit
 import immutable
 
 AREAS = ("projects", "inputs", "work", "scratch", "staging", "recycle")
+# A dot cannot start an allocation owner. This one private store moves with work.
+EXPORT_BUNDLES = Path("work/.repository-bundles/v1")
 GRACE = 14 * 86400  # the v1 default, also used by historical rehearsal jobs
 
 
@@ -392,6 +394,7 @@ class Router:
             expected.add(self.bin(row) if row["state"] == "quarantined" else self.live(row))
         unknown = [str(p.relative_to(self.root)) for area in ("work", "scratch", "inputs", "staging")
                    for p in (self.root / area).glob("*/*") if p not in expected
+                   and not (p == self.root / EXPORT_BUNDLES and p.resolve() == p and p.is_dir())
                    and not (area == "inputs" and p.name == "readiness")]
         unknown += [str(p.relative_to(self.root)) for p in (self.root / "recycle").iterdir() if p not in expected]
         return sorted(unknown)
