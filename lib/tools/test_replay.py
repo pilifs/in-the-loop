@@ -264,7 +264,7 @@ class Replays(unittest.TestCase):
     def test_a_history_that_can_not_be_read_is_no_success(self):
         replay.save(self.shop)
         component, unread = self.folder / "replays/shop/component.py", 'def history():\n    raise RuntimeError("no ledger")\n    yield\n'
-        for text, code, said in ((COMPONENT, 0, "shop: 4 records agree"), (COMPONENT + unread, 1, "shop: not run, RuntimeError: no ledger")):
+        for text, code, said in ((COMPONENT, 0, "shop: 4 records agree"), (COMPONENT + unread, 3, "shop: not run, RuntimeError: no ledger")):
             component.write_text(text)
             with self.subTest(said), mock.patch.object(replay, "ProcessPoolExecutor", return_value=contextlib.nullcontext(SimpleNamespace(map=map))), \
                     contextlib.redirect_stdout(io.StringIO()) as out:
@@ -274,6 +274,8 @@ class Replays(unittest.TestCase):
             run_evidence.Run.saved_replays(run, self.folder / "outcomes.json", code)
             self.assertEqual((run.doc["replaySummary"]["complete"], run.doc["replaySummary"]["history"]), (True, "incomplete" if code else "complete"),
                              "the saved cases were all asked")
+        run_evidence.Run.saved_replays(run, self.folder / "outcomes.json", -9)
+        self.assertFalse(run.doc["replaySummary"]["complete"], "any other end says nothing about them")
 
     def test_records_that_only_this_machine_had_are_missed_when_they_are_gone(self):
         replay.save(self.shop)

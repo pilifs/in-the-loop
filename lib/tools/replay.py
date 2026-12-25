@@ -27,7 +27,8 @@ with their recorded and accepted values. A different change needs its own explan
     replay.py break COMPONENT --tests OLD --kept NEW [--also FUNCTION]     what only the tests OLD notice
     replay.py review --from REV                what a reviewer should look at
 
-A difference is a warning and stops nobody. A replay starts no process, uses no network and writes no file.
+A difference is a warning and stops nobody. `run` ends with 1 if a component's cases couldn't be asked, and with 3 if only
+its history is incomplete. A replay starts no process, uses no network and writes no file.
 Bulk save and break run changed code. All workers together get 1 GiB and one minute inline, or a queued job's limits.
 """
 from __future__ import annotations
@@ -917,7 +918,7 @@ def main(argv=None):
             if a.outcomes:
                 from run_evidence import save as store
                 store(a.outcomes, dict(schema="saved-replays/v1", complete=loaded, history=history_state, cases=outcomes))
-        return int(not loaded or history_state == "incomplete")  # part of what was asked for did not happen
+        return 1 if not loaded else 3 if history_state == "incomplete" else 0  # run_evidence.saved_replays tells them apart
     if a.command == "review":
         print("\n".join(review(a.base)))
         return 0

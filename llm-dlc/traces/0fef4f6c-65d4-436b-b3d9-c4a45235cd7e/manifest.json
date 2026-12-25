@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2026-12-25T22:54:04.483Z",
-  "duration_seconds": 226638,
+  "ended": "2026-12-25T22:54:51.823Z",
+  "duration_seconds": 226686,
   "stats": {
     "turns": 81,
-    "api_calls": 1402,
-    "tool_calls": 1916,
+    "api_calls": 1403,
+    "tool_calls": 1917,
     "tool_errors": 30,
     "compactions": 13,
     "peak_context_tokens": 567004,
     "usage": {
-      "input_tokens": 2956,
-      "output_tokens": 2181800,
-      "cache_read_input_tokens": 448988917,
-      "cache_creation_input_tokens": 7668236
+      "input_tokens": 2958,
+      "output_tokens": 2184182,
+      "cache_read_input_tokens": 449480752,
+      "cache_creation_input_tokens": 7670386
     }
   },
   "tools": {
-    "Bash": 1874,
+    "Bash": 1875,
     "TaskStop": 14,
     "ToolSearch": 10,
     "Read": 4,
@@ -231,24 +231,24 @@
     {
       "index": 13,
       "started": "2026-12-25T20:48:25.532Z",
-      "ended": "2026-12-25T22:54:04.483Z",
+      "ended": "2026-12-25T22:54:51.823Z",
       "turns": 5,
-      "api_calls": 76,
+      "api_calls": 77,
       "usage": {
-        "input_tokens": 160,
-        "output_tokens": 126460,
-        "cache_read_input_tokens": 21787141,
-        "cache_creation_input_tokens": 470286
+        "input_tokens": 162,
+        "output_tokens": 128842,
+        "cache_read_input_tokens": 22278976,
+        "cache_creation_input_tokens": 472436
       },
-      "peak_context_tokens": 491837
+      "peak_context_tokens": 493987
     }
   ],
   "log": {
-    "sha256": "e49eddb906a17cad81b1a10fd2a0c85375f44b3d475e6b94d0783d5676b4ff21",
-    "bytes": 16664235,
-    "lines": 15137,
+    "sha256": "36453f5abc1f55958e59a5ab661ea1adcd4e94248345779e9a7771f20328e2cf",
+    "bytes": 16675349,
+    "lines": 15146,
     "gzip_bytes": null,
-    "cutId": "94c615f818920e15c7e04c3f0723a426dabae4c0c1cbdc5bdaa6373389ef1e7c",
+    "cutId": "61f6ec8af9757b56ceceb7a2a86dd4abcd4ba4690254372f85e56b535e91ea68",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -1317,6 +1317,14 @@
       "summary": "End a replay run with 1 if a history can't be read",
       "body": "replay.py run --history printed 'not run, RuntimeError' for a component whose records it couldn't read, and still ended with 0. It now ends with 1, also when records have disappeared since the last run on this machine.\n\nThe record of a test run keeps the saved cases apart from the history: if they were all asked, they stay complete, so a linked guard among them still counts. For test_costs.py run an incomplete history remains a warning.\n\nTested with a made-up component. The quick tests that this reaches pass, and so do the replays.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "e49eddb906a17cad81b1a10fd2a0c85375f44b3d475e6b94d0783d5676b4ff21"
+    },
+    {
+      "change_id": "uryoonuqsnnxlzquykpnzqyxktswqrvw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Give an incomplete replay history a status of its own",
+      "body": "A finding of la-r's review. Status 1 means that a component's saved cases couldn't be asked, and it could also come from elsewhere. replay.py run --history now ends with 3 if only the history is incomplete. The record of a test run keeps the saved cases as complete for that status alone.\n\nTested with a made-up component. The quick tests that this reaches pass, and so do the replays.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "36453f5abc1f55958e59a5ab661ea1adcd4e94248345779e9a7771f20328e2cf"
     }
   ],
   "logs": {
@@ -2388,6 +2396,15 @@
       "lines": 15137,
       "gzip_bytes": null,
       "cutId": "94c615f818920e15c7e04c3f0723a426dabae4c0c1cbdc5bdaa6373389ef1e7c",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "36453f5abc1f55958e59a5ab661ea1adcd4e94248345779e9a7771f20328e2cf": {
+      "url": null,
+      "bytes": 16675349,
+      "lines": 15146,
+      "gzip_bytes": null,
+      "cutId": "61f6ec8af9757b56ceceb7a2a86dd4abcd4ba4690254372f85e56b535e91ea68",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }

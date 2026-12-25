@@ -201,8 +201,8 @@ class Run:
             if data["schema"] != "saved-replays/v1" or not isinstance(data["cases"], list):
                 raise ValueError
             counts = dict(Counter(c["status"] for c in data["cases"]))
-            # The exit status is also 1 for an incomplete history, which says nothing against the saved cases.
-            data["complete"] = data["complete"] is True and (not code or data["history"] == "incomplete")
+            # Status 3 is an incomplete history (replay.py), which says nothing against the saved cases.
+            data["complete"] = data["complete"] is True and (code == 0 or code == 3 and data["history"] == "incomplete")
             self.doc["replaySummary"] = dict(complete=data["complete"], history=data["history"], counts=counts)
             self.doc["replayEvidence"] = data
         except (KeyError, OSError, TypeError, ValueError):
