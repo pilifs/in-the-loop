@@ -558,13 +558,20 @@ def admit_in_fixture(checkout, run, workspace, message, *, attempts):
     """
     checkout.assertEqual(run.root, checkout.root)
     single_run.landing.commit_pending_decisions(run)
-    checkout.assertFalse(checkout.jj("diff", "--name-only").strip(), "fixture has unrelated uncommitted files")
-    checkout.jj("new", "@-", f"{workspace}@-", "-m", message[0])
-    conflicts = checkout.jj("log", "--no-graph", "-r", "@ & conflicts()", "-T", "commit_id")
+    # Another run may already have a decision in @. Keep that draft off the merge and on disk.
+    checkout.jj("new", "--no-edit", "@-", f"{workspace}@-", "-m", message[0])
+    merge = single_run.landing.commit_id(
+        run.root, f"(heads(all()) & children(@-) & children({workspace}@-)) ~ working_copies()")
+    conflicts = checkout.jj("log", "--no-graph", "-r", f"{merge} & conflicts()", "-T", "commit_id")
     checkout.assertFalse(conflicts.strip(), "the fixture only models clean merges")
-    checkout.jj("new")
+    dirty = set(checkout.jj("diff", "--name-only").splitlines())
+    if dirty:
+        changed = checkout.jj("diff", "--from", "@-", "--to", merge, "--name-only").splitlines()
+        checkout.assertFalse(dirty.intersection(changed), "the fixture only models disjoint drafts")
+    checkout.jj("rebase", "-r", "@", "-d", merge)
+    checkout.assertEqual(single_run.landing.commit_id(run.root, "@-"), merge)
     single_run.landing.timing.note_landed("merged")
-    return {"landed": "merged", "commit": single_run.landing.commit_id(run.root, "@-")}
+    return {"landed": "merged", "commit": merge}
 
 
 @cost("tool")

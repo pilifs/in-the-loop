@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-20T20:20:02.422Z",
-  "ended": "2026-12-25T19:44:04.750Z",
-  "duration_seconds": 429842,
+  "ended": "2026-12-25T19:50:03.702Z",
+  "duration_seconds": 430201,
   "stats": {
     "turns": 96,
-    "api_calls": 6417,
-    "tool_calls": 11840,
+    "api_calls": 6448,
+    "tool_calls": 11898,
     "tool_errors": 134,
     "compactions": 21,
     "peak_context_tokens": 550518,
     "usage": {
-      "input_tokens": 12488112,
-      "output_tokens": 2423957,
-      "cache_read_input_tokens": 1821197936,
+      "input_tokens": 12507187,
+      "output_tokens": 2432602,
+      "cache_read_input_tokens": 1836195748,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 5919,
-    "Bash": 5601,
-    "apply_patch": 90,
+    "exec": 5950,
+    "Bash": 5627,
+    "apply_patch": 91,
     "followup_task": 65,
     "sleep": 46,
     "send_message": 42,
@@ -429,24 +429,24 @@
     {
       "index": 21,
       "started": "2026-12-25T17:07:11.178Z",
-      "ended": "2026-12-25T19:44:04.750Z",
+      "ended": "2026-12-25T19:50:03.702Z",
       "turns": 3,
-      "api_calls": 432,
+      "api_calls": 463,
       "usage": {
-        "input_tokens": 665817,
-        "output_tokens": 148677,
-        "cache_read_input_tokens": 117730865,
+        "input_tokens": 684892,
+        "output_tokens": 157322,
+        "cache_read_input_tokens": 132728677,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 473256
+      "peak_context_tokens": 491973
     }
   ],
   "log": {
-    "sha256": "d6f459ebecd623dba600fc43ee7a82abea2ed816c233376896e90dd9348641da",
-    "bytes": 83758506,
-    "lines": 50969,
+    "sha256": "0619618f2f4c90df03093b4089ef37f4ae3f589f592b1817d9009cc98330b37e",
+    "bytes": 83935095,
+    "lines": 51231,
     "gzip_bytes": null,
-    "cutId": "454a98b06612c360d603ad6bbcc3b010c8354718b2b32a19dc5dc723d0ded9eb",
+    "cutId": "9ffcd17d86eab955880c638c4efad2f013141b01e54bef9a030df4f4ab37c5aa",
     "generation": 1,
     "stream": "01a2951c-5404-74d0-a52b-643fba13359f"
   },
@@ -2099,6 +2099,14 @@
       "summary": "Keep landing report coverage and clarify pending checkouts",
       "body": "Test the timing command with synthetic admission and refusal records, including text, JSON, waits and a stopped stage. Make the shared handover fixture reject unrelated files and conflicts. Explain how admission can stand when refreshing the checkout is unsafe.\n\nThe focused report test passed. A bounded disposable fixture accepted a clean merge, preserved a draft and refused a conflict. Quick checks passed 1,734 tests across 186 targets and all 197 replays. Tier lint, retirement checks, links and whitespace passed.",
       "log_sha256": "d6f459ebecd623dba600fc43ee7a82abea2ed816c233376896e90dd9348641da"
+    },
+    {
+      "change_id": "kwkwnzynyynztvwnwzskvtxoltrklxrv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep a second run’s pending decisions in the handover fixture",
+      "body": "Prepare the synthetic merge beside the working change, then move that change with its disjoint drafts. Reject conflicts and overlap. This keeps the second run's decisions local while the first lands.\n\nReproduced the earlier refusal in a disposable checkout. Both landing orders now preserve both records byte for byte. Bounded probes also covered a moving line, no new commit, disjoint drafts and conflicts. Passed 84 quick tests and 197 saved replays. The slow handover cases were not run.",
+      "log_sha256": "0619618f2f4c90df03093b4089ef37f4ae3f589f592b1817d9009cc98330b37e"
     }
   ],
   "logs": {
@@ -3782,6 +3790,15 @@
       "lines": 50969,
       "gzip_bytes": null,
       "cutId": "454a98b06612c360d603ad6bbcc3b010c8354718b2b32a19dc5dc723d0ded9eb",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "0619618f2f4c90df03093b4089ef37f4ae3f589f592b1817d9009cc98330b37e": {
+      "url": null,
+      "bytes": 83935095,
+      "lines": 51231,
+      "gzip_bytes": null,
+      "cutId": "9ffcd17d86eab955880c638c4efad2f013141b01e54bef9a030df4f4ab37c5aa",
       "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
       "generation": 1
     }
