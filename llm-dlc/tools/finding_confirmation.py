@@ -48,14 +48,15 @@ def polarity(claim):
     return "other"
 
 
+UNSAFE = re.compile(r"[\x00-\x1f\x7f\\?#%:]")  # `factory now` asks this of 11,000 paths, so not character by character
+
+
 def resolve_receipt(owner_review_path: str, reference: str) -> str:
-    if (not isinstance(reference, str) or not reference
-            or any(ord(c) < 0x20 or ord(c) == 0x7f or c in "\\?#%:" for c in reference)):
+    if not isinstance(reference, str) or not reference or UNSAFE.search(reference):
         raise ValueError("invalid evidence reference")
     base = posixpath.dirname(owner_review_path)
     resolved = posixpath.normpath(reference if reference.startswith(ROOTS) else posixpath.join(base, reference))
-    if not resolved.startswith(ROOTS) or resolved in (DECISIONS, "verification/review-candidates.md") or any(
-            part.startswith(".") for part in resolved.split("/")):
+    if not resolved.startswith(ROOTS) or resolved in (DECISIONS, "verification/review-candidates.md") or "/." in "/" + resolved:
         raise ValueError("evidence outside public scope")
     return resolved
 
