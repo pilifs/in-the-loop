@@ -1,13 +1,17 @@
 """Two client processes, one deterministic provider, a disposable pipeline and a local Git writer."""
+import io
 import json
+import os
 from pathlib import Path
 import shutil
 import subprocess
 import sys
 import unittest
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from factory import harness_fixture, harness_trial
+from factory.clients import harness_standin
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
 
@@ -24,6 +28,21 @@ class Compaction(unittest.TestCase):
             self.assertEqual(reply.splitlines(), ["## Work State", "", harness_fixture.COMPACTED])
         plain = [dict(role="user", content="Summarize the conversation.")]
         self.assertEqual(harness_fixture.compaction_reply(plain), harness_fixture.COMPACTED)
+
+    def test_a_scripted_client_reads_the_message_and_usage_that_the_provider_streams(self):
+        handler = object.__new__(harness_fixture.Provider)
+        handler.server = mock.Mock(calls=["result"])
+        handler.wfile = stream = io.BytesIO()
+        with mock.patch.multiple(handler, send_response=mock.DEFAULT, send_header=mock.DEFAULT, end_headers=mock.DEFAULT):
+            handler.write_reply(dict(stream=True), "result", dict(content="done"), "stop")
+        stream.seek(0)
+        stream.status = 200
+        with mock.patch.object(harness_standin, "HTTPConnection") as connection, \
+                mock.patch.object(sys, "argv", ["pi", "rpc"]), mock.patch.dict(os.environ, FIXTURE_PORT="1"):
+            connection.return_value.getresponse.return_value = stream
+            reply = harness_standin.model([])
+        self.assertEqual(reply["content"], "done")
+        self.assertEqual(reply["usage"], dict(prompt_tokens=2002, completion_tokens=102, total_tokens=2104))
 
 
 class Trial(unittest.TestCase):

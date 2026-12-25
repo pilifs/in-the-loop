@@ -60,12 +60,10 @@ def model(messages):
     conn.request("POST", "/v1/chat/completions", json.dumps(body))
     response = conn.getresponse()
     require(response.status == 200, "provider rejected the request")
-    delta = json.loads(response.readline().removeprefix(b"data: "))["choices"][0]["delta"]
-    final = json.loads(response.readline().removeprefix(b"data: "))["usage"]
-    response.read()
+    # A blank line follows each event. The first chunk has the message and the last one the usage.
+    first, last = [json.loads(line.removeprefix(b"data: ")) for line in response if line.startswith(b"data: {")]
     conn.close()
-    delta["usage"] = final
-    return delta
+    return dict(first["choices"][0]["delta"], usage=last["usage"])
 
 
 def opencode_counts(reply):
@@ -74,6 +72,13 @@ def opencode_counts(reply):
     u = reply["usage"]
     return dict(tokens=dict(input=u["prompt_tokens"], output=u["completion_tokens"], reasoning=0,
                             cache=dict(read=0, write=0)), cost=0)
+
+
+def session_tokens(history):
+    """The real server also keeps the sum on the session itself."""
+    steps = [m["tokens"] for m in history if "tokens" in m]
+    return dict(**{k: sum(t[k] for t in steps) for k in ("input", "output", "reasoning")},
+                cache={k: sum(t["cache"][k] for t in steps) for k in ("read", "write")})
 
 
 def pi_counts(*replies):
@@ -300,6 +305,7 @@ def execute(request, compact):
                             time=dict(created=started+2, completed=started+3), **opencode_counts(answer)))
     history.append(dict(id=mid+"i", type="idle", outcome="succeeded", time=dict(created=started+4)))
     info["time"]["idle"] = started+4
+    info["tokens"] = session_tokens(history)
     info["outcome"] = "succeeded"
     save(session)
 

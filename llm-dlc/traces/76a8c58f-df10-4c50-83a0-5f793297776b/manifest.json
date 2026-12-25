@@ -12,29 +12,29 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T18:46:08.169Z",
-  "ended": "2026-12-25T14:59:24.548Z",
-  "duration_seconds": 72796,
+  "ended": "2026-12-25T17:11:06.860Z",
+  "duration_seconds": 80699,
   "stats": {
-    "turns": 33,
-    "api_calls": 346,
-    "tool_calls": 529,
-    "tool_errors": 5,
-    "compactions": 3,
+    "turns": 39,
+    "api_calls": 396,
+    "tool_calls": 601,
+    "tool_errors": 6,
+    "compactions": 4,
     "peak_context_tokens": 495607,
     "usage": {
-      "input_tokens": 766,
-      "output_tokens": 460962,
-      "cache_read_input_tokens": 95799623,
-      "cache_creation_input_tokens": 2686999
+      "input_tokens": 876,
+      "output_tokens": 518691,
+      "cache_read_input_tokens": 103616064,
+      "cache_creation_input_tokens": 2961555
     }
   },
   "tools": {
-    "Bash": 516,
+    "Bash": 587,
     "CronCreate": 3,
     "CronDelete": 3,
+    "Read": 2,
     "TaskStop": 2,
     "ToolSearch": 2,
-    "Read": 1,
     "Skill": 1,
     "Write": 1
   },
@@ -97,14 +97,28 @@
         "cache_creation_input_tokens": 308225
       },
       "peak_context_tokens": 329776
+    },
+    {
+      "index": 4,
+      "started": "2026-12-25T15:54:10.218Z",
+      "ended": "2026-12-25T17:11:06.860Z",
+      "turns": 6,
+      "api_calls": 50,
+      "usage": {
+        "input_tokens": 110,
+        "output_tokens": 57729,
+        "cache_read_input_tokens": 7816441,
+        "cache_creation_input_tokens": 274556
+      },
+      "peak_context_tokens": 296552
     }
   ],
   "log": {
-    "sha256": "aaa6cb06169bc321368b4675f88c56ddce99ad3b967bd06bba28635e6e377d9c",
-    "bytes": 4647488,
-    "lines": 4151,
+    "sha256": "f6d672b8245d288adc33e669bfe99bf918878288aee491d1c62b4490c2a1eeca",
+    "bytes": 5361861,
+    "lines": 4718,
     "gzip_bytes": null,
-    "cutId": "bfe07b64676f81c1ed92e083428fa93737f6f39cc8d8be3246f6df9336b40f7e",
+    "cutId": "d7b93430825c8be6e7e6e061d769035ae29802819af023bcb839694ba2380f8e",
     "generation": 1,
     "stream": "76a8c58f-df10-4c50-83a0-5f793297776b"
   },
@@ -341,6 +355,14 @@
       "summary": "proof-01-checked random-pairs-numbers · 1 job passed",
       "body": "Outputs applied for 1 of the 1 job(s). 20261225-130102-proof-01-checked-random-pairs-numbers-2f536c00: passed: 1 passed step(s) in 26m52s, peak 704.4 MiB (estimated 1h00m, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
       "log_sha256": "aaa6cb06169bc321368b4675f88c56ddce99ad3b967bd06bba28635e6e377d9c"
+    },
+    {
+      "change_id": "lnpltmkzlnllyrtnnvprxtmyvwxsslxy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Let the scripted clients read the usage that the provider streams",
+      "body": "Since the previous commit both scripted clients took the usage from the second line of a streamed reply. That line is the blank separator between two events, so every scripted worker turn ended in a timeout. No quick test starts such a worker. They now read the data lines, and a quick test feeds them what the scripted provider writes.\n\nThe scripted OpenCode also keeps the sum of tokens on its session, as the real server does. The reader's comparison with that total now runs with a worker too.\n\nChecked with scripted workers for both clients: four turns each with captures beside them, and a worker killed in its second turn. The turns add up to the session totals. Quick run cb29dfce1be3454baf7b5f82561e6983 passed with 192 replays, lint and guide links passed. The slower tests and the real programs did not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "f6d672b8245d288adc33e669bfe99bf918878288aee491d1c62b4490c2a1eeca"
     }
   ],
   "logs": {
@@ -548,6 +570,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "bda0432ed81783bef410ec300bed05a2fd16dedd274433c918da02e9aa1d6bd5",
+      "stream": "76a8c58f-df10-4c50-83a0-5f793297776b",
+      "generation": 1
+    },
+    "f6d672b8245d288adc33e669bfe99bf918878288aee491d1c62b4490c2a1eeca": {
+      "url": null,
+      "bytes": 5361861,
+      "lines": 4718,
+      "gzip_bytes": null,
+      "cutId": "d7b93430825c8be6e7e6e061d769035ae29802819af023bcb839694ba2380f8e",
       "stream": "76a8c58f-df10-4c50-83a0-5f793297776b",
       "generation": 1
     }
