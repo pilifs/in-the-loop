@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T21:23:42.211Z",
-  "ended": "2026-12-25T15:11:38.504Z",
-  "duration_seconds": 64076,
+  "ended": "2026-12-25T16:53:16.664Z",
+  "duration_seconds": 70174,
   "stats": {
-    "turns": 12,
-    "api_calls": 759,
-    "tool_calls": 1340,
-    "tool_errors": 3,
+    "turns": 14,
+    "api_calls": 797,
+    "tool_calls": 1403,
+    "tool_errors": 4,
     "compactions": 2,
     "peak_context_tokens": 515306,
     "usage": {
-      "input_tokens": 1517198,
-      "output_tokens": 286426,
-      "cache_read_input_tokens": 207056314,
+      "input_tokens": 1571893,
+      "output_tokens": 302476,
+      "cache_read_input_tokens": 212398495,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 743,
-    "Bash": 593,
-    "send_message_to_user_async": 2,
+    "exec": 779,
+    "Bash": 619,
+    "send_message_to_user_async": 3,
     "sleep": 1,
     "wait": 1
   },
@@ -68,24 +68,24 @@
     {
       "index": 2,
       "started": "2026-12-25T14:57:13.697Z",
-      "ended": "2026-12-25T15:11:38.504Z",
-      "turns": 1,
-      "api_calls": 61,
+      "ended": "2026-12-25T16:53:16.664Z",
+      "turns": 3,
+      "api_calls": 99,
       "usage": {
-        "input_tokens": 104860,
-        "output_tokens": 23735,
-        "cache_read_input_tokens": 4828579,
+        "input_tokens": 159555,
+        "output_tokens": 39785,
+        "cache_read_input_tokens": 10170760,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 116318
+      "peak_context_tokens": 170837
     }
   ],
   "log": {
-    "sha256": "32d37311d1c41acf45e73fc8ca39a049c7560694fb89faa561dde770aad3b632",
-    "bytes": 8519568,
-    "lines": 6113,
+    "sha256": "8f75b59ddd7738b4fcde1f574209e07de95b7757ed1f1925b8c2d64ce550b402",
+    "bytes": 8963663,
+    "lines": 6427,
     "gzip_bytes": null,
-    "cutId": "f2265db253085c141f71204598fcd96179f386bd96b5489ebeb91aa796b137cd",
+    "cutId": "57974bf40f08dcab7ea7dad233a82d4540a11f1082051febcc677496c7730405",
     "generation": 1,
     "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2"
   },
@@ -282,6 +282,14 @@
       "summary": "Record the brief queue's handover",
       "body": "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it took, the runs it started and the briefs it finished.",
       "log_sha256": "32d37311d1c41acf45e73fc8ca39a049c7560694fb89faa561dde770aad3b632"
+    },
+    {
+      "change_id": "tvqqowqomysqqsorstlyszmktmklwzzq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Summarize outstanding jobs without searching the finished list",
+      "body": "Count finished jobs as the watcher visits each outstanding ID. Keep the displayed IDs in input order for each group and compute the rest from the total. Preserve negative slicing, duplicate IDs, missing reasons and the exact collection hint.\n\nThe original formatter and this version produced identical text for 3,654 synthetic summaries. At 2,000 alternating IDs, comparisons fell from 1,499,500 to zero. The eight focused tests, 1,937 quick tests, 192 replays and inventory lint passed.",
+      "log_sha256": "8f75b59ddd7738b4fcde1f574209e07de95b7757ed1f1925b8c2d64ce550b402"
     }
   ],
   "logs": {
@@ -489,6 +497,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "91d9805d35aadd59167a3bbffd29de76a902d7248f32bfc0fb9e93d80967347b",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "8f75b59ddd7738b4fcde1f574209e07de95b7757ed1f1925b8c2d64ce550b402": {
+      "url": null,
+      "bytes": 8963663,
+      "lines": 6427,
+      "gzip_bytes": null,
+      "cutId": "57974bf40f08dcab7ea7dad233a82d4540a11f1082051febcc677496c7730405",
       "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
       "generation": 1
     }

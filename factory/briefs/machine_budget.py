@@ -77,23 +77,33 @@ def outstanding_work(jobs, most=3):
     """What the outstanding jobs of a `jobs_of` answer wait for, by name. The queue's own reason names a missing
     receipt. Finished jobs come first, since they need only a collect."""
     said = jobs.get("outstandingWhy") or {}
-    done = [j for j in jobs["outstanding"] if (said.get(j) or {}).get("state") == "finished"]
-    rest = [j for j in jobs["outstanding"] if j not in done]
+    done, rest = [], []
+    finished = 0
+    for ident in jobs["outstanding"]:
+        if (said.get(ident) or {}).get("state") == "finished":
+            finished += 1
+            preview = done
+        else:
+            preview = rest
+        # A negative slice counts from the end, so keep that whole group until its size is known.
+        if len(preview) < most or most < 0:
+            preview.append(ident)
 
-    def named(ids, most):
+    def named(ids, total):
         lines = []
         for ident in ids[:most]:
             row = said.get(ident) or {}
             why = " ".join(str(row.get("why") or row.get("state") or "outstanding").split())
             lines.append(f"{ident}: {why if len(why) <= 120 else why[:117] + '...'}")
-        return "; ".join(lines) + (f"; and {len(ids) - most} more" if len(ids) > most else "")
+        return "; ".join(lines) + (f"; and {total - most} more" if total > most else "")
 
     count = len(jobs["outstanding"])
+    waiting = count - finished
     parts = [f"{count} outstanding job{'s' if count > 1 else ''}"]
-    if done:
-        parts.append(f"{len(done)} only to collect (python3 jobs/pipeline.py collect): {named(done, most)}")
-    if rest:
-        parts.append(f"{len(rest)} not finished: {named(rest, most)}")
+    if finished:
+        parts.append(f"{finished} only to collect (python3 jobs/pipeline.py collect): {named(done, finished)}")
+    if waiting:
+        parts.append(f"{waiting} not finished: {named(rest, waiting)}")
     return ". ".join(parts)
 
 
