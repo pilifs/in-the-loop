@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2026-12-25T22:02:26.622Z",
-  "duration_seconds": 350563,
+  "ended": "2026-12-25T22:04:39.018Z",
+  "duration_seconds": 350696,
   "stats": {
     "turns": 120,
-    "api_calls": 3190,
-    "tool_calls": 5051,
+    "api_calls": 3194,
+    "tool_calls": 5057,
     "tool_errors": 69,
     "compactions": 44,
     "peak_context_tokens": 566885,
     "usage": {
-      "input_tokens": 6590,
-      "output_tokens": 7310518,
-      "cache_read_input_tokens": 1081719662,
-      "cache_creation_input_tokens": 22426597
+      "input_tokens": 6598,
+      "output_tokens": 7321264,
+      "cache_read_input_tokens": 1083131152,
+      "cache_creation_input_tokens": 22448221
     }
   },
   "tools": {
-    "Bash": 4895,
+    "Bash": 4901,
     "Write": 39,
     "Read": 31,
     "ToolSearch": 23,
@@ -700,24 +700,24 @@
     {
       "index": 44,
       "started": "2026-12-25T20:04:42.948Z",
-      "ended": "2026-12-25T22:02:26.622Z",
+      "ended": "2026-12-25T22:04:39.018Z",
       "turns": 2,
-      "api_calls": 48,
+      "api_calls": 52,
       "usage": {
-        "input_tokens": 100,
-        "output_tokens": 85272,
-        "cache_read_input_tokens": 10386502,
-        "cache_creation_input_tokens": 496868
+        "input_tokens": 108,
+        "output_tokens": 96018,
+        "cache_read_input_tokens": 11797992,
+        "cache_creation_input_tokens": 518492
       },
-      "peak_context_tokens": 345197
+      "peak_context_tokens": 366821
     }
   ],
   "log": {
-    "sha256": "49b8aa211b7dbd9a9bd3f9cba7ae7f48c722e50fbf11e6c02e1b57cc15ac2194",
-    "bytes": 46825859,
-    "lines": 39012,
+    "sha256": "ea6801060a616517033bacbf230d1a5d8857b94ed6160659d013942a268faf53",
+    "bytes": 46884967,
+    "lines": 39054,
     "gzip_bytes": null,
-    "cutId": "54249f435d79c5facf719b4418ea84c96399663a3a2fa1a282b08f179e594bcf",
+    "cutId": "f93259683eab96264e20bf7f12f7952d88a3edc2b4cf7b99b190aab943649c59",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -2844,6 +2844,14 @@
       "summary": "Let only its own agent close a turn",
       "body": "When a client reports an error after a cycle has committed, the loop asks whether the agent had finished: then the cycle ends normally and the watcher judges it. A message of a child counted as the agent's. With the parent's call still out, \"Child finished.\" closed the turn, became the cycle's report, got a verdict and a compaction. A child that spoke after the parent's summary did the opposite and made a finished cycle fail. An error message that Claude Code writes into the stream itself closed a turn too.\n\nThe loop and the watcher now ask one reader, turn_end in session_costs.py. It follows the messages between the agent and its own calls. A turn is closed if the agent spoke last and every call of its own has come back, and that message is the report. Codex passes on no answers to calls, so there a message after a call still counts as its end, as before. The loop's own copy of the rule is gone.\n\nChecked with the real loop and a stand-in client: a child's message after a commit now stops the run without a question or a compaction, and the parent's summary still reaches the watcher. Each of 19 deliberate faults fails a quick test. A turn of 47 MB takes 0.1 seconds to read. Tests that take over 0.2 seconds haven't run. It lands in a pause of the run loop.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "49b8aa211b7dbd9a9bd3f9cba7ae7f48c722e50fbf11e6c02e1b57cc15ac2194"
+    },
+    {
+      "change_id": "rlxkukzpxqvquunznrykmwomylrzystn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Measure a session by its own calls and its newest usable count",
+      "body": "Before a brief continues a session, the queue measures the session's context and compacts it first if it is near its limit. Two logs hid a large session. In a Claude Code transcript a child's compaction counted as the session's own, so a session of 590,000 tokens passed for a compacted one. In a Codex log a total that is no number made the reader take an older record of 1,200 tokens, although the damaged one still held its input and output, 584,000 together. A total below zero was even taken as the size.\n\nA child's compaction is now passed over like its calls. For Codex the record's own input and output stand in for an unusable total. A record with a count that can't be one is no evidence, so the one before it is taken. The threshold, the settings and the choice of a session are unchanged. A domain start and a review both use this reader.\n\nEach of 10 deliberate faults fails a quick test. Tests that take over 0.2 seconds haven't run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "ea6801060a616517033bacbf230d1a5d8857b94ed6160659d013942a268faf53"
     }
   ],
   "logs": {
@@ -4419,6 +4427,15 @@
       "lines": 39012,
       "gzip_bytes": null,
       "cutId": "54249f435d79c5facf719b4418ea84c96399663a3a2fa1a282b08f179e594bcf",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "ea6801060a616517033bacbf230d1a5d8857b94ed6160659d013942a268faf53": {
+      "url": null,
+      "bytes": 46884967,
+      "lines": 39054,
+      "gzip_bytes": null,
+      "cutId": "f93259683eab96264e20bf7f12f7952d88a3edc2b4cf7b99b190aab943649c59",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }

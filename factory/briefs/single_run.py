@@ -731,11 +731,14 @@ def session_context(folder: Path, client: str, session: str) -> dict:
     the usage of its last model call (what that call read, and what it wrote), or None with `compactedSince` when
     the session was compacted after that call (what is left is the compaction's summary, whose size no line of the
     log gives), or None when it cannot be known; `basis` says which. Only the usage counts and the compaction marks
-    of the session's log are read: no text of it is kept, returned or printed.
+    of the session's log are read: no text of it is kept, returned or printed. A call with a count that is none (below
+    zero, a text) says nothing, and the one before it is taken.
       claude: Claude Code's transcript of the session in FOLDER. A call reads input_tokens, cache_read_input_tokens
               and cache_creation_input_tokens (as metrics.py counts a call's context) and adds its output_tokens.
+              A child's calls and compactions (isSidechain) are its own.
       codex:  the log of the thread bound to the session in FOLDER: the last `token_usage_record`'s total_tokens,
-              the figure a `compacted` line gives for the context it replaced.
+              the figure a `compacted` line gives for the context it replaced. Without a usable total its input,
+              which holds what came from the cache, and its output.
       agy:    the log of the conversation bound to the session in FOLDER: the last `PLANNER_RESPONSE`'s input, cache
               and output tokens, or a `CHECKPOINT` after it."""
     unknown = {"contextTokens": None}
@@ -764,25 +767,29 @@ def session_context(folder: Path, client: str, session: str) -> dict:
                 continue
             if client == "codex":
                 compacted = e.get("type") == "compacted"
-                holder, keys = (e.get("payload") if e.get("type") == "token_usage_record" else None), ("input_tokens", "output_tokens")
+                holder = e.get("payload") if e.get("type") == "token_usage_record" else None
             elif client == "agy":
                 compacted = e.get("type") == "CHECKPOINT"
                 holder = {"usage": e} if e.get("type") == "PLANNER_RESPONSE" else None
                 keys = ("input_tokens", "cache_read_tokens", "cache_write_tokens", "output_tokens")
             else:
+                if e.get("isSidechain"):
+                    continue
                 compacted = (e.get("type"), e.get("subtype")) == ("system", "compact_boundary")
-                holder = e.get("message") if e.get("type") == "assistant" and not e.get("isSidechain") else None
+                holder = e.get("message") if e.get("type") == "assistant" else None
                 keys = ("input_tokens", "cache_read_input_tokens", "cache_creation_input_tokens", "output_tokens")
             if compacted:
                 return {**unknown, "compactedSince": True, "basis": "compacted after its last model call"}
             usage = holder.get("usage") if isinstance(holder, dict) else None
             if not isinstance(usage, dict):
                 continue
-            if client == "codex" and usage.get("total_tokens"):
-                keys = ("total_tokens",)  # Codex's own sum, the figure a `compacted` line gives
-            size = sum(n for n in map(usage.get, keys) if isinstance(n, int) and not isinstance(n, bool))
-            if size:  # the client's own note, with every count at zero, says nothing of the context
-                return {"contextTokens": size, "basis": "the usage of its last model call"}
+            if client == "codex":  # its own sum, or else its two parts
+                sizes = [usage.get("total_tokens")], [usage.get("input_tokens"), usage.get("output_tokens")]
+            else:
+                sizes = ([usage[k] for k in keys if usage.get(k) is not None],)
+            for counts in sizes:
+                if all(type(n) is int and n >= 0 for n in counts) and sum(counts):  # the client's own note has every count at zero
+                    return {"contextTokens": sum(counts), "basis": "the usage of its last model call"}
     except (OSError, ValueError, TypeError, AttributeError) as e:
         return {**unknown, "basis": f"the session's log could not be read ({type(e).__name__})"}
     return {**unknown, "basis": "its log holds no model call's usage"}
