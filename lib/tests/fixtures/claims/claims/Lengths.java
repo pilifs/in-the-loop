@@ -62,6 +62,14 @@ public class Lengths {
         return b.length == a.length && b[j] == (byte) (a[j] + 1);
     }
 
+    static boolean flags(boolean[] a, int j) {
+        if (!has(a.length, j)) return true;
+        boolean[] b = new boolean[a.length];
+        System.arraycopy(a, 0, b, 0, a.length);
+        b[j] = !b[j];
+        return b[j] != a[j];
+    }
+
     static boolean cloned(byte[] a, int j, byte v) {
         if (!has(a.length, j)) return true;
         byte[] b = a.clone();
@@ -129,6 +137,16 @@ public class Lengths {
     }
 
     static class Wrong {
+        static boolean mixed(int n) {
+            if (n < 0 || n > 100000) return true;
+            try {
+                System.arraycopy(new boolean[n], 0, new byte[n], 0, n);
+                return true;
+            } catch (ArrayStoreException e) {
+                return false;
+            }
+        }
+
         static boolean constant(byte[] a, int i, int j) { return !has(a.length, i) || !has(a.length, j) || a[i] == a[j]; }
 
         static boolean kept(byte[] a, int i, int j, byte v) {
@@ -180,6 +198,9 @@ public class Lengths {
 
     /** Samples every claim, with places in the array more often than not. A false one fails somewhere. */
     public static void main(String[] args) {
+        for (int n : new int[] {0, 1, 100000}) {
+            if (Wrong.mixed(n) || !flags(new boolean[n], n - 1)) throw new AssertionError("array type at length " + n);
+        }
         Random random = new Random(7);
         boolean[] wrong = new boolean[6];
         for (int round = 0; round < 20000; round++) {

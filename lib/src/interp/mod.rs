@@ -1295,6 +1295,7 @@ impl<'a> Machine<'a> {
                     ArrayKind::Long => Type::Long,
                     ArrayKind::Float => Type::Float,
                     ArrayKind::Double => Type::Double,
+                    ArrayKind::Boolean => Type::Boolean,
                     ArrayKind::Byte => Type::Byte,
                     ArrayKind::Char => Type::Char,
                     ArrayKind::Short => Type::Short,

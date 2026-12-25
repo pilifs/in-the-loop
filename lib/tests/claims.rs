@@ -1917,13 +1917,17 @@ fn what_an_array_of_any_length_holds_is_known_wherever_it_is_read() {
     let Some(classes) = classes() else { return };
     let sampled = Command::new("java").arg("-cp").arg(classes).arg("claims.Lengths").output().expect("java runs");
     assert_eq!(String::from_utf8_lossy(&sampled.stdout).trim(), "ok", "{}", String::from_utf8_lossy(&sampled.stderr));
-    for name in ["oneValue", "written", "shifted", "resized", "made", "cut", "piece", "copied", "cloned", "filled", "taken", "given", "outside", "unsigned", "wide", "read"] {
+    for name in ["oneValue", "written", "shifted", "resized", "made", "cut", "piece", "copied", "flags", "cloned", "filled", "taken", "given", "outside", "unsigned", "wide", "read"] {
         proved(classes, &format!("claims.Lengths#{name}"), ANY_LENGTH);
     }
     // The interpreter, which repeats a witness, throws where no JVM makes the copy, and makes none it is not willing to hold.
     use jvmcontract::interp::{Fault, Machine, Value};
     let cp = jvmcontract::witness::classpath([classes]).unwrap();
     let mut machine = Machine::new(&cp);
+    for n in [0, 1] {
+        let result = machine.call_static("claims/Lengths$Wrong", "mixed", "(I)Z", vec![Value::Int(n)]).unwrap();
+        assert!(matches!(result, Some(Value::Int(0))), "boolean[] to byte[] at length {n}: {result:?}");
+    }
     let text = machine.new_array(jvmcontract::classfile::Type::Byte, 0).unwrap();
     let mut copied = |length: i32| machine.call_static("claims/Lengths$Wrong", "resized", "([BI)Z", vec![text, Value::Int(length)]).unwrap_err();
     let (thrown, held) = (copied(i32::MAX), copied(2_000_000_000));
@@ -1937,7 +1941,7 @@ fn what_an_array_of_any_length_holds_is_known_wherever_it_is_read() {
 fn a_false_claim_about_an_array_of_any_length_is_refuted_by_a_short_one() {
     jvmcontract::tool_tier!();
     let Some(classes) = classes() else { return };
-    for name in ["constant", "kept", "shifted", "shared", "twoTexts", "resized", "read"] {
+    for name in ["constant", "kept", "shifted", "shared", "twoTexts", "resized", "read", "mixed"] {
         let o = run(&options(classes, &format!("claims.Lengths$Wrong#{name}"), ANY_LENGTH, &format!("lengths-wrong-{name}")));
         assert_eq!(o.verdict, Verdict::Violation, "{name}: {}", o.output);
         assert!(o.replay.as_ref().is_some_and(|r| r.reproduced), "{name}: {}", o.output);

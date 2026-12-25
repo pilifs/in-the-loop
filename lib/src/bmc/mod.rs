@@ -1743,6 +1743,7 @@ fn check_kind(kind: ArrayKind, element: &Type) -> Result<(), Stop> {
         ArrayKind::Int => *element == Type::Int,
         ArrayKind::Long => *element == Type::Long,
         ArrayKind::Byte => matches!(element, Type::Byte | Type::Boolean),
+        ArrayKind::Boolean => *element == Type::Boolean,
         ArrayKind::Char => *element == Type::Char,
         ArrayKind::Short => *element == Type::Short,
         ArrayKind::Float => *element == Type::Float,
@@ -3802,6 +3803,7 @@ impl<'a> Engine<'a> {
                 let element = match kind {
                     ArrayKind::Int => Type::Int,
                     ArrayKind::Long => Type::Long,
+                    ArrayKind::Boolean => Type::Boolean,
                     ArrayKind::Byte => Type::Byte,
                     ArrayKind::Char => Type::Char,
                     ArrayKind::Short => Type::Short,

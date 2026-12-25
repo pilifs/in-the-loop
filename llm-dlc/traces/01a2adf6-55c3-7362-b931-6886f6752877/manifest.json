@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-25T16:08:52.431Z",
-  "ended": "2026-12-25T17:40:03.239Z",
-  "duration_seconds": 5471,
+  "ended": "2026-12-25T17:44:07.967Z",
+  "duration_seconds": 5716,
   "stats": {
     "turns": 4,
-    "api_calls": 538,
-    "tool_calls": 1008,
-    "tool_errors": 18,
+    "api_calls": 563,
+    "tool_calls": 1063,
+    "tool_errors": 19,
     "compactions": 2,
     "peak_context_tokens": 396977,
     "usage": {
-      "input_tokens": 1155158,
-      "output_tokens": 154033,
-      "cache_read_input_tokens": 137732034,
+      "input_tokens": 1170907,
+      "output_tokens": 159896,
+      "cache_read_input_tokens": 147084741,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 533,
-    "Bash": 445,
-    "apply_patch": 30
+    "exec": 558,
+    "Bash": 469,
+    "apply_patch": 36
   },
   "files_touched": [
     "lib/README.md",
@@ -43,7 +43,10 @@
     "lib/src/bmc/mod.rs",
     "lib/src/bmc/runtime.rs",
     "lib/src/bmc/ties.rs",
+    "lib/src/classfile/bytecode.rs",
+    "lib/src/interp/mod.rs",
     "lib/tests/claims.rs",
+    "lib/tests/fixtures/claims/claims/Lengths.java",
     "lib/tests/fixtures/claims/claims/OneThread.java",
     "lib/tests/loop_countermodels.rs",
     "lib/tests/pairing.rs",
@@ -86,24 +89,24 @@
     {
       "index": 2,
       "started": "2026-12-25T17:18:37.948Z",
-      "ended": "2026-12-25T17:40:03.239Z",
+      "ended": "2026-12-25T17:44:07.967Z",
       "turns": 1,
-      "api_calls": 149,
+      "api_calls": 174,
       "usage": {
-        "input_tokens": 358944,
-        "output_tokens": 35104,
-        "cache_read_input_tokens": 38692291,
+        "input_tokens": 374693,
+        "output_tokens": 40967,
+        "cache_read_input_tokens": 48044998,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 366744
+      "peak_context_tokens": 382031
     }
   ],
   "log": {
-    "sha256": "8fd2f6f4d0ebf2820fa5f0cd885e028fe3df7ab6a488c381a0fc1101c2068228",
-    "bytes": 9249671,
-    "lines": 4304,
+    "sha256": "b6f4a3e2344d890c5336da496159c3e22ddfc37335e754a5d291a305c611ee23",
+    "bytes": 9397034,
+    "lines": 4537,
     "gzip_bytes": null,
-    "cutId": "387f86af63758a677c4bb6a0594f5951d0dbed9afa15c87efb57bfdf1733c8d0",
+    "cutId": "f025cf51c2cead8166fece1e5c7270aa8ef8bc57285ffc0b10ad0d7a5696bfac",
     "generation": 1,
     "stream": "01a2adf6-55c3-7362-b931-6886f6752877"
   },
@@ -244,6 +247,14 @@
       "summary": "Check boolean and byte array copies (verification pending)",
       "body": "Job 20261225-173940-check-the-component-type-of-a-new-array-8acca23436d1 asks whether the native checker at 30374af398da22703f7a5843547807eaa912aeb3 can prove that a cross-type array copy succeeds. Its Java caller sees ArrayStoreException on JDK 21 and 25 at lengths 0, 1 and 100000. The decoder currently combines the two array creation instructions. The job preview, 27 quick checks and 70 saved replays passed.",
       "log_sha256": "8fd2f6f4d0ebf2820fa5f0cd885e028fe3df7ab6a488c381a0fc1101c2068228"
+    },
+    {
+      "change_id": "psyntnzonrkqqpyxktqqptxyyvmwxxwk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep boolean and byte allocations distinct during array copies",
+      "body": "The decoder turned both newarray operands into byte arrays. Job 20261225-173940-check-the-component-type-of-a-new-array-8acca23436d1 on 30374af398da proved that copying a boolean array to a byte array would succeed, although a JVM rejected the copy even with zero elements. Keep the allocated type through the checker and interpreter, including arbitrary-length arrays. The shared baload and bastore instructions still handle both.\n\nThe new decoder regression failed before the change. Both decoder tests now pass. JDK 21 and 25 passed the positive and negative controls at lengths 0, 1 and 100000. The claims test compiled, 86 quick Python checks, 70 saved replays, inventory lint and links passed. Proofs run separately on the prepared checker.",
+      "log_sha256": "b6f4a3e2344d890c5336da496159c3e22ddfc37335e754a5d291a305c611ee23"
     }
   ],
   "logs": {
@@ -397,6 +408,15 @@
       "lines": 4304,
       "gzip_bytes": null,
       "cutId": "387f86af63758a677c4bb6a0594f5951d0dbed9afa15c87efb57bfdf1733c8d0",
+      "stream": "01a2adf6-55c3-7362-b931-6886f6752877",
+      "generation": 1
+    },
+    "b6f4a3e2344d890c5336da496159c3e22ddfc37335e754a5d291a305c611ee23": {
+      "url": null,
+      "bytes": 9397034,
+      "lines": 4537,
+      "gzip_bytes": null,
+      "cutId": "f025cf51c2cead8166fece1e5c7270aa8ef8bc57285ffc0b10ad0d7a5696bfac",
       "stream": "01a2adf6-55c3-7362-b931-6886f6752877",
       "generation": 1
     }
