@@ -413,8 +413,7 @@ apply() {
 }
 
 cleanup() {
-  rm -f "$STATE" "$LOCK" "$STATE.pid" "$STATE.compacted" "$STATE.notes" "$STATE.turn" "$STATE.compact" "$STATE.jj" \
-    "$STATE.stop" "$STATE.stop.given" "$FEATURE_LOOP_COPY"
+  rm -f "$STATE" "$LOCK" "$STATE.pid" "$STATE.compacted" "$STATE.notes" "$STATE.turn" "$STATE.compact" "$STATE.jj" "$FEATURE_LOOP_COPY"
   # Last, however the loop ended, so the session to resume or read is on screen.
   log "session: $SESSION_ID"
 }
@@ -805,11 +804,11 @@ next_cycle() {
 
 with_state standing
 
-# Where a stop is left for the agent of the turn under way. The event of each cycle names the file, so a stop knows
-# whether it can reach the agent. Codex runs a hook only once a person has trusted it, and Antigravity is untried.
+# The hook that tells the agent of a stop during its turn. The event of each cycle says whether it has one. Codex runs a
+# hook only once a person has trusted it, and Antigravity is untried.
 stop_hook=
 if [[ "$CLIENT" == claude ]]; then
-  stop_hook=$(python3 llm-dlc/tools/conductor.py stop-hook "$LOOP_CONDUCTOR" "$STATE.stop") || stop_hook=
+  stop_hook=$(python3 llm-dlc/tools/conductor.py stop-hook "$LOOP_CONDUCTOR") || stop_hook=
 fi
 
 # A continued session that is near its compaction point is compacted here, at the handover, and not in the middle
@@ -877,11 +876,7 @@ while :; do
   else
     log "cycle $cycle: $PROMPT, the run's first text"
   fi
-  rm -f "$STATE.stop"  # left too late for the turn before
-  tell cycle-start "cycle=$cycle" "turn=$STATE.turn" "base=$before" ${stop_hook:+"stopFile=$STATE.stop"}
-  # A stop since the last look didn't see this cycle yet, so it left nothing for the agent.
-  apply_commands
-  [[ -z "$stop_asked" ]] || touch "$STATE.stop"
+  tell cycle-start "cycle=$cycle" "turn=$STATE.turn" "base=$before" ${stop_hook:+takesStop=yes}
   with_state standing
   # The compaction watch of the turn (show_progress, loop-common.sh).
   rm -f "$STATE.compacted" "$STATE.notes"
@@ -903,7 +898,7 @@ while :; do
     fi
   fi
   unset LOOP_WATCH_BASE LOOP_WATCH_PID LOOP_WATCH_MARK LOOP_WATCH_NOTES LOOP_WATCH_STOP LOOP_WATCH_CYCLE LOOP_WATCH_SESSION LOOP_WATCH_TRANSCRIPT
-  if rm "$STATE.stop.given" 2>/dev/null; then echo "a stop was asked during the cycle, and the agent was told" >>"$STATE.notes"; fi
+  if rm "$LOOP_CONDUCTOR/stop.given" 2>/dev/null; then echo "a stop was asked during the cycle, and the agent was told" >>"$STATE.notes"; fi
   if [[ -s "$STATE.compacted" ]]; then
     compacted=$(<"$STATE.compacted")
     log "cycle $cycle: $compacted, stopping; session $SESSION_ID needs attention"

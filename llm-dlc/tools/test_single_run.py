@@ -29,8 +29,6 @@ import trace_publisher
 
 TOOLS = Path(__file__).resolve().parent
 CODEX_STANDIN = str(TOOLS.parents[1] / "factory/clients/codex_standin.py")
-sys.path.append(str(TOOLS.parents[1] / "lib/tools"))
-from cost_tier import cost  # noqa: E402
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
 
@@ -299,30 +297,38 @@ class ControllerEnd(unittest.TestCase):
                     self.assertIsNone(run.read().get("stopAsked"))
                     self.assertFalse((run.dir / "commands").exists())
 
-    def test_a_stop_is_left_for_the_agent_of_the_turn_under_way_and_the_watcher_hears_of_a_turn_that_goes_on(self):
-        looks, blind = ("cycle-start", {"stopFile": "stop"}), ("cycle-start", {})
-        for events, client, line, left, agent, late in (
-                ([looks], "claude", "stop", True, "is told after its next tool call", True),
-                ([looks, ("stop-given", {})], "claude", "stop", False, "was told at", True),
-                ([looks, ("stop-given", {}), ("decided", {}), looks], "claude", "stop", True, "is told after its next tool call", True),
-                ([blind], "claude", "stop", False, "can't be told during its turn: its loop is older", True),
-                ([blind], "codex", "stop", False, "can't be told during its turn: codex takes no such text", True),
-                ([looks, ("run", {})], "claude", "stop", False, "has ended its turn", False),
-                ([looks], "claude", "=0", False, "the cycle ends by itself", False)):
+    def test_a_stop_says_whether_the_agent_knows_and_the_watcher_hears_of_a_turn_that_goes_on(self):
+        looks, blind, told = ("cycle-start", {"takesStop": "yes"}), ("cycle-start", {}), ("stop-given", {})
+        for events, client, line, agent, late in (
+                ([looks], "claude", "stop", "is told after its next tool call", True),
+                ([looks, told], "claude", "stop", "was told at", True),
+                ([looks, told, ("decided", {}), looks], "claude", "stop", "is told after its next tool call", True),
+                ([blind], "claude", "stop", "can't be told during its turn: its loop is older", True),
+                ([blind], "codex", "stop", "can't be told during its turn: codex takes no such text", True),
+                ([looks, ("run", {})], "claude", "stop", "has ended its turn", False),
+                ([looks], "claude", "=0", "the cycle ends by itself", False)):
             with self.subTest(events=events, client=client, line=line), tempfile.TemporaryDirectory() as tmp, \
                     mock.patch.object(single_run, "state", return_value={"cycle": {}}):
-                run, file = single_run.Run(Path(tmp), "fixture"), Path(tmp) / "stop"
+                run = single_run.Run(Path(tmp), "fixture")
                 run.update(client=client, loop=dict(started=conductor.now(), pid=os.getpid()), legs=[{}])
                 for kind, more in events:
-                    conductor.append_event(run.dir, type=kind, **{k: str(file) for k in more})
-                single_run.queue_command(run, run.read(), line, stop={"now": False, **({} if line == "stop" else {"by": "cycles 0"})})
-                self.assertEqual(file.exists(), left)
-                self.assertIn(agent, single_run.stopping(run, run.read())["agent"])
+                    conductor.append_event(run.dir, type=kind, **more)
+                how = {"now": False, **({} if line == "stop" else {"by": "cycles 0"})}
+                says = lambda: (single_run.stopping(run, run.read()) or {}).get("agent")
+                single_run.queue_command(run, run.read(), line, stop=how)
+                self.assertIn(agent, says())
                 for minutes, said in ((29, False), (31, late), (32, False)):
                     with mock.patch.object(single_run.run_common, "now", return_value=time.time() + 60 * minutes):
                         self.assertEqual((single_run.next_thing(run, 1e9) or {}).get("kind") == "stop-overdue", said, minutes)
+                first = run.read()["stopAsked"]
+                with mock.patch.object(conductor, "now", return_value="later"):
+                    single_run.queue_command(run, run.read(), line, stop=how)
+                self.assertEqual(run.read()["stopAsked"] == first, line == "stop", "a stop that stands keeps its time")
+                run.update(loop={**run.read()["loop"], "ended": conductor.now()})
+                self.assertIn("was told at" if "was" in agent else "was not told", says())
+                run.update(loop={k: v for k, v in run.read()["loop"].items() if k != "ended"})
                 single_run.queue_command(run, run.read(), "+1")
-                self.assertFalse(file.exists(), "a run that goes on after all doesn't tell its agent")
+                self.assertIsNone(says(), "taken back")
 
     def test_wait_uses_the_latest_end_even_when_it_arrives_after_the_first_poll(self):
         with tempfile.TemporaryDirectory() as tmp, mock.patch.object(single_run, "state", return_value={}):

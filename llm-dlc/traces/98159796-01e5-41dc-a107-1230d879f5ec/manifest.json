@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2026-12-25T14:41:26.225Z",
-  "duration_seconds": 324103,
+  "ended": "2026-12-25T14:52:20.430Z",
+  "duration_seconds": 324757,
   "stats": {
     "turns": 106,
-    "api_calls": 2673,
-    "tool_calls": 4354,
+    "api_calls": 2695,
+    "tool_calls": 4380,
     "tool_errors": 63,
-    "compactions": 38,
+    "compactions": 39,
     "peak_context_tokens": 566434,
     "usage": {
-      "input_tokens": 5530,
-      "output_tokens": 6235408,
-      "cache_read_input_tokens": 910020052,
-      "cache_creation_input_tokens": 19532403
+      "input_tokens": 5574,
+      "output_tokens": 6281204,
+      "cache_read_input_tokens": 916127861,
+      "cache_creation_input_tokens": 19732003
     }
   },
   "tools": {
-    "Bash": 4204,
+    "Bash": 4230,
     "Write": 37,
     "Read": 31,
     "Agent": 21,
@@ -614,24 +614,38 @@
     {
       "index": 38,
       "started": "2026-12-25T12:21:28.279Z",
-      "ended": "2026-12-25T14:41:26.225Z",
+      "ended": "2026-12-25T14:44:47.508Z",
       "turns": 1,
-      "api_calls": 77,
+      "api_calls": 83,
       "usage": {
-        "input_tokens": 154,
-        "output_tokens": 148416,
-        "cache_read_input_tokens": 28974737,
-        "cache_creation_input_tokens": 528574
+        "input_tokens": 166,
+        "output_tokens": 158293,
+        "cache_read_input_tokens": 32311806,
+        "cache_creation_input_tokens": 542825
       },
-      "peak_context_tokens": 550125
+      "peak_context_tokens": 564376
+    },
+    {
+      "index": 39,
+      "started": "2026-12-25T14:44:48.952Z",
+      "ended": "2026-12-25T14:52:20.430Z",
+      "turns": 0,
+      "api_calls": 16,
+      "usage": {
+        "input_tokens": 32,
+        "output_tokens": 35919,
+        "cache_read_input_tokens": 2770740,
+        "cache_creation_input_tokens": 185349
+      },
+      "peak_context_tokens": 206900
     }
   ],
   "log": {
-    "sha256": "c04248396613cc8ef93eb594d71d1db93235ab842b130a1bb299280a235b25a1",
-    "bytes": 40807261,
-    "lines": 33635,
+    "sha256": "ad95bb83825769c33049ea41dbb3cc7f823f2d304b8a735efa1816947db0f5e1",
+    "bytes": 41037527,
+    "lines": 33872,
     "gzip_bytes": null,
-    "cutId": "898cca43a4cb58c207d3eb2debf26b73c4aa700041799478c9e23f47488ae99c",
+    "cutId": "af800da2fcb557e6d1f0a99dc82b95136cf43676f8cb14dcab95c6ab3a4f8307",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -2454,6 +2468,14 @@
       "summary": "Let a stop reach the agent of a run during its turn",
       "body": "A cycle of a run ends only when its agent ends the turn. At the compaction point Claude Code compacts and goes on in the same turn, so two runs were still in their first cycle after 33 hours, and `single_run.py stop` waited for an end that didn't come. The only other way was to kill the turn together with its builds.\n\nThe loop now gives Claude Code a hook for each cycle (`--settings`). After every tool call the shell looks for a file, and `single_run.py stop` leaves that file. The hook then hands the agent a fixed text, once: commit what is tested, write down the rest, end the turn. The loop compacts and summarizes as after any last cycle. The hook belongs to that one turn, so other sessions don't pay for it and a stop can't reach a later leg. A subagent's call leaves the stop for the agent it works for.\n\nRuns on Codex or Antigravity can't be told, nor can a loop that started before this. `stop` says so and does what it did. `status` says whether the agent was told, and `wait` reports a turn that still runs after 30 minutes. Nothing is killed by itself. The queue's watch names a run that was stopped, because it ends with status 0 like a finished one.\n\nVerified with the quick tests and replays, twelve deliberate faults, the end-to-end stop test, and three made-up runs on Haiku 5.5 that were stopped in the middle of their work: told within a second, turn over after 15 to 27 seconds, run over after 45 to 71 seconds with its summary. The finding records what is still open: more questions at compactions, a copy of the scratch, and a warning when scratch is newer than the last commit.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "c04248396613cc8ef93eb594d71d1db93235ab842b130a1bb299280a235b25a1"
+    },
+    {
+      "change_id": "ouqzrztsoqxpqoopqnyyputqqszvpuyu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Tell the agent of a stop once a cycle, and keep the answer",
+      "body": "From sp-r's review of the commit before. A second stop before the first one's event was written gave the agent the text again, and any repeated stop restarted the 30 minutes after which the watcher hears of a turn that goes on. A `cycles 0` that came just before a cycle started told the agent to stop, although it means that the cycle ends by itself. And `status` forgot whether the agent had been told as soon as the run ended.\n\nThe stop now lies in the run's own folder. `publish_locked` leaves it with the command `stop` and takes it back with a later one, under the lock that every command takes. The call that tells the agent leaves a claim (a hard link) until the loop ends the cycle, so one cycle is told once. The loop itself no longer leaves anything, and a new leg clears both files. A command that lets the run go on also clears the recorded stop, so the queue doesn't take the run for a stopped one.\n\nVerified with the quick tests and replays, 13 deliberate faults, the end-to-end stop test, three provoked races at the start of a cycle, and one more made-up run on Haiku 5.5: told after its next tool call, turn over 20 seconds after the stop with its tested work committed.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "ad95bb83825769c33049ea41dbb3cc7f823f2d304b8a735efa1816947db0f5e1"
     }
   ],
   "logs": {
@@ -3732,6 +3754,15 @@
       "lines": 33635,
       "gzip_bytes": null,
       "cutId": "898cca43a4cb58c207d3eb2debf26b73c4aa700041799478c9e23f47488ae99c",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "ad95bb83825769c33049ea41dbb3cc7f823f2d304b8a735efa1816947db0f5e1": {
+      "url": null,
+      "bytes": 41037527,
+      "lines": 33872,
+      "gzip_bytes": null,
+      "cutId": "af800da2fcb557e6d1f0a99dc82b95136cf43676f8cb14dcab95c6ab3a4f8307",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }

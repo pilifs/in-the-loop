@@ -41,11 +41,10 @@ The loop's side, for feature-loop.sh:
     conductor.py commands DIR --leg N [--ack ID REMAINING]
         print the lines the watcher sent. A loop claims one batch for its leg,
         then acknowledges the batch after applying the ordered lines.
-    conductor.py stop-hook DIR FILE
-        print the settings for one turn of Claude Code: a hook that looks for FILE after each tool call.
-        `single_run.py stop` leaves FILE there
-    conductor.py give-stop DIR FILE
-        what that hook runs once FILE is there: it gives STOPPING to the run's own agent, once
+    conductor.py stop-hook DIR
+        print the settings for one turn of Claude Code: a hook that looks after each tool call whether a stop was left
+    conductor.py give-stop DIR
+        what that hook runs then: it gives STOPPING to the run's own agent, once a cycle
 
 To judge: read what the session did since the cycle began or the last compaction (the transcript the event names,
 the commits and the working copy's diff, the test runs and jobs), and whether the same failure or file keeps
@@ -82,6 +81,7 @@ REPO = Path(__file__).resolve().parents[2]
 
 EVENTS = "events.jsonl"
 COMMANDS = "commands"
+STOP, GIVEN = "stop", "stop.given"  # a stop left for the agent, and the claim of the call that told it
 # finished and waiting answered the proof loop's questions, and rerun, leave and merged those of a brief's streams
 # (both retired: llm-dlc/retired.md). They stay, so that the verdicts in a run directory written then are still
 # read; no question asked now takes them.
@@ -312,12 +312,19 @@ def command_lock(directory: Path):
 
 
 def publish_locked(directory: Path, line: str):
-    """Append under command_lock, including the close that flushes the line."""
+    """Append under command_lock, including the close that flushes the line.
+
+    `stop` is also left for the agent of the cycle under way, or of the one that is just starting. A later line takes
+    that back, unless it only lowers the count."""
     cleaned = " ".join(line.split())
     if not cleaned:
         return
     with open(directory / COMMANDS, "a") as f:
         f.write(cleaned + "\n")
+    if cleaned == "stop":
+        (directory / STOP).touch()
+    elif not cleaned.startswith("-"):
+        (directory / STOP).unlink(missing_ok=True)
 
 
 def cmd_commands(directory: Path, leg: int, ack=None) -> int:
@@ -369,29 +376,35 @@ STOPPING = ("The user's watcher has stopped this run (`single_run.py stop`), and
             "summary of the run.")
 
 
-def stop_hook(tool: Path, directory: Path, file: Path) -> dict:
-    """The settings one turn's client is given beside the project's. After each tool call its shell looks for FILE and
-    does nothing without it. FILE belongs to one loop process, so no other session and no later leg looks for it."""
-    give = shlex.join(["python3", str(tool.resolve()), "give-stop", str(directory.resolve()), str(file)])
-    command = f"if [ -e {shlex.quote(str(file))} ]; then {give}; fi"
+def stop_hook(tool: Path, directory: Path) -> dict:
+    """The settings one turn's client is given beside the project's. After each tool call its shell looks for a stop and
+    starts nothing without one. Only the loop's own turns get this hook, so no other session ever looks."""
+    directory = directory.resolve()
+    give = shlex.join(["python3", str(tool.resolve()), "give-stop", str(directory)])
+    command = f"if [ -e {shlex.quote(str(directory / STOP))} ]; then {give}; fi"
     # A call that fails has an event of its own.
     return {"hooks": {event: [{"hooks": [{"type": "command", "command": command, "timeout": 30}]}]
                       for event in ("PostToolUse", "PostToolUseFailure")}}
 
 
-def give_stop(file: Path, call: dict) -> dict | None:
-    """What the hook answers after CALL. Of all calls that find FILE one can rename it, so the text is given once.
-    A subagent's call leaves it for the agent it works for, which alone can end the turn.
+def give_stop(directory: Path, call: dict) -> dict | None:
+    """What the hook answers after CALL. The claim stays until the loop ends the cycle, so of all calls and all stops
+    in one cycle one is answered. A subagent's call leaves the stop for the agent it works for, which alone can end the
+    turn.
 
     It's given as the hook's objection. As `additionalContext`, Haiku 5.5 took it for a part of the tool's output in 5 of 28
     trials and went on. It followed the objection in all 21 (2026-12-25, Claude Code 2.1.358)."""
     if call.get("agent_id"):
         return None
+    answer = {"decision": "block", "reason": STOPPING}
     try:
-        file.rename(f"{file}.given")
+        os.link(directory / STOP, directory / GIVEN)
     except FileNotFoundError:
-        return None
-    return {"decision": "block", "reason": STOPPING}
+        return None  # taken back meanwhile
+    except FileExistsError:
+        answer = None
+    (directory / STOP).unlink(missing_ok=True)
+    return answer
 
 
 def main(argv: list[str]) -> int:
@@ -422,7 +435,6 @@ def main(argv: list[str]) -> int:
                        ("give-stop", "that hook's side: tell the agent of a stop, once")):
         h = sub.add_parser(name, help=does)
         h.add_argument("directory", type=Path)
-        h.add_argument("file", type=Path)
     args = p.parse_args(argv)
     if args.command == "decide":
         return cmd_decide(args.directory, args.n, args.verdict, args.reason, args.confidence)
@@ -432,10 +444,10 @@ def main(argv: list[str]) -> int:
         append_event(args.directory, type=args.type, **fields(args.fields))
         return 0
     if args.command == "stop-hook":
-        print(json.dumps(stop_hook(Path(sys.argv[0]), args.directory, args.file)))
+        print(json.dumps(stop_hook(Path(sys.argv[0]), args.directory)))
         return 0
     if args.command == "give-stop":
-        if answer := give_stop(args.file, json.load(sys.stdin)):
+        if answer := give_stop(args.directory, json.load(sys.stdin)):
             print(json.dumps(answer), flush=True)
             with suppress(OSError):  # a hook that fails says nothing to the agent
                 append_event(args.directory, type="stop-given")

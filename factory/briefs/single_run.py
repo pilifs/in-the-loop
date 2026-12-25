@@ -410,6 +410,8 @@ def prepare_leg_files(run, new, prompt, given):
                     path.rename(run.dir / f"leg-{leg}.{time.time_ns()}.{path.name}")
                 except OSError:    # no room for a longer name. A new leg must not find the old one's files
                     path.unlink(missing_ok=True)
+        for name in (conductor.STOP, conductor.GIVEN):
+            (run.dir / name).unlink(missing_ok=True)
 
 
 def setup_wait_gate(run: Run) -> dict | None:
@@ -1217,17 +1219,17 @@ STOP_PATIENCE = 1800  # seconds a turn may go on after a stop before the watcher
 
 
 def stopping(run: Run, data: dict) -> dict | None:
-    """The stop asked of the leg under way, and whether its agent knows. None without one."""
+    """The stop asked of the last leg, and whether its agent was told. None without one."""
     asked = data.get("stopAsked") or {}
-    if asked.get("leg") != len(data.get("legs") or []) or not run.running():
+    if asked.get("leg") != len(data.get("legs") or []):
         return None
-    events = conductor.read_events(run.dir)
-    told, cycle = latest(events, "stop-given", "cycle-start"), open_cycle(events)
+    events, running = conductor.read_events(run.dir), run.running()
+    told, cycle = latest(events, "stop-given", "cycle-start"), open_cycle(events) if running else None
     client = data.get("client") or "claude"
-    agent = (f"was told at {told['time']}" if told else "has ended its turn" if not cycle else
-             "is interrupted" if asked.get("now") else
-             "is not told: the cycle ends by itself" if asked.get("by") == "cycles 0" else
-             "is told after its next tool call" if cycle.get("stopFile") else
+    agent = (f"was told at {told['time']}" if told else "was not told" if not running else
+             "has ended its turn" if not cycle else "is interrupted" if asked.get("now") else
+             "is not told: the cycle ends by itself" if not (run.dir / conductor.STOP).exists() else
+             "is told after its next tool call" if cycle.get("takesStop") else
              "can't be told during its turn: " + (f"{client} takes no such text" if client != "claude" else
                                                   "its loop is older than that"))
     late = (cycle and asked.get("by") != "cycles 0"
@@ -1653,6 +1655,9 @@ def cmd_message(run: Run, text: str | None) -> int:
     return 0
 
 
+GOES_ON = re.compile(r"inf|\+|[+=]?0*[1-9]\d*")  # what takes a stop back: a count above zero, or none
+
+
 def queue_command(run, data, line, *, stop=None):
     """Publish only to the controller that the command addressed."""
     with conductor.command_lock(run.dir):
@@ -1674,16 +1679,13 @@ def queue_command(run, data, line, *, stop=None):
         with decided.recording(*key):
             by = person.actor()
         if stop is not None:
-            run.update(stopAsked={"at": at, "leg": leg, "by": by, **stop})
+            stands = current.get("stopAsked") or {}
+            again = line == "stop" and stands.get("leg") == leg and stands.get("by") != "cycles 0" and not stands.get("now")
+            run.update(stopAsked={"at": at, "leg": leg, "by": by, **(stands if again else {}), **stop})
+        elif GOES_ON.fullmatch(line.replace(" ", "")):
+            run.update(stopAsked=None)
         if line is not None:
             conductor.publish_locked(run.dir, line)
-            # Published first. A cycle that starts now finds the line, and one that has started is in the events.
-            events = conductor.read_events(run.dir)
-            if file := (open_cycle(events) or {}).get("stopFile"):
-                if line != "stop":
-                    Path(file).unlink(missing_ok=True)  # an agent that wasn't told yet is left to its work
-                elif not latest(events, "stop-given", "cycle-start"):
-                    Path(file).touch()
         else:
             os.killpg(int(current["loop"]["pid"]), signal.SIGINT)
     with decided.recording(*key):
@@ -2344,7 +2346,7 @@ def build_parser() -> argparse.ArgumentParser:
     i.add_argument("seconds", type=float)
     c = named("cycles", "change how many cycles are left")
     c.add_argument("line")
-    t = named("stop", "end the run after the cycle under way")
+    t = named("stop", "end the run with the cycle under way, and tell a Claude Code agent during its turn")
     t.add_argument("--now", action="store_true")
     t.add_argument("--reason", help="why, for the run's private record")
     named("collect", "collect and commit the verification results that are back")

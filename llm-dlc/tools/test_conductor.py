@@ -116,19 +116,25 @@ class ConductorTest(unittest.TestCase):
         self.assertEqual(len(conductor.read_events(self.dir)), 1)
 
     @cost("tool")
-    def test_a_stop_is_given_once_to_the_run_s_own_agent_and_its_hook_starts_nothing_before(self):
-        self.dir.mkdir()
-        file = self.dir / "it's here"
-        hooks = conductor.stop_hook(self.dir / "no-such-tool.py", self.dir, file)["hooks"]
+    def test_a_stop_is_given_once_a_cycle_to_the_run_s_own_agent_and_its_hook_starts_nothing_before(self):
+        run = self.dir / "it's here"
+        run.mkdir(parents=True)
+        hooks = conductor.stop_hook(self.dir / "no-such-tool.py", run)["hooks"]
         command, = {hook["command"] for groups in hooks.values() for group in groups for hook in group["hooks"]}
         look = lambda: subprocess.run(command, shell=True, capture_output=True).returncode
         self.assertEqual(look(), 0)
-        file.touch()
+        conductor.publish_locked(run, "stop")
         self.assertNotEqual(look(), 0, "only now it asks the tool, which isn't there")
-        self.assertIsNone(conductor.give_stop(file, {"agent_id": "a helper"}))
-        self.assertEqual(conductor.give_stop(file, {}), {"decision": "block", "reason": conductor.STOPPING})
-        self.assertIsNone(conductor.give_stop(file, {}))
-
+        self.assertIsNone(conductor.give_stop(run, {"agent_id": "a helper"}))
+        self.assertEqual(conductor.give_stop(run, {}), {"decision": "block", "reason": conductor.STOPPING})
+        conductor.publish_locked(run, "stop")
+        self.assertIsNone(conductor.give_stop(run, {}), "it knows")
+        self.assertEqual(look(), 0)
+        (run / conductor.GIVEN).unlink()  # the loop ends the cycle
+        for line, left in (("stop", True), ("-1", True), ("0", False), ("stop", True), ("+1", False)):
+            conductor.publish_locked(run, line)
+            self.assertEqual((run / conductor.STOP).exists(), left, line)
+        self.assertIsNone(conductor.give_stop(run, {}), "taken back")
     def test_a_question_takes_only_its_own_answers(self):
         conductor.append_event(self.dir, type="cycle", item="007", needsVerdict=True, deadline=time.time() + 600,
                                answers=["finished", "continue", "waiting"])
