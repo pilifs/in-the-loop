@@ -1,0 +1,770 @@
+{
+  "schema": "project-pr-review/v1",
+  "workflow": "Proof Workflow",
+  "url": "https://github.com/apache/commons-lang/pull/1718",
+  "kind": "landed",
+  "summary": "S09 · A reverse search in a floating-point array should locate the last eligible NaN within the requested start bound.",
+  "revisions": {
+    "parent": "034fea0a8d8b87cd3bacdf52334186d3ec74aa97",
+    "fix": "3e50a7f9cf103357d781483d41ec9c9386e69e9d"
+  },
+  "compare": "https://github.com/apache/commons-lang/compare/034fea0a8d8b87cd3bacdf52334186d3ec74aa97...3e50a7f9cf103357d781483d41ec9c9386e69e9d",
+  "submittedHead": "0e29bb4dcf3559c4edb87a81d84f0661532f64c0",
+  "targetTip": "153ef3f3db2dccdbfd6896ac847a38083e14f0de",
+  "previousReport": "verification/projects/apache/commons-lang/1718/034fea0a8d8b87cd3bacdf52334186d3ec74aa97-3e50a7f9cf103357d781483d41ec9c9386e69e9d/review.md",
+  "state": "reported",
+  "claims": [
+    {
+      "id": "S09.1",
+      "role": "Intent",
+      "statement": "Parent returns −1; merge returns 2 and the element there is NaN.",
+      "subjectId": "subject-8adc474d8f76",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "control": "S09.3",
+      "domain": "Use [NaN,4,NaN,9].",
+      "basis": "Eligible indices are 0 through 3. The largest NaN index is 2. Primitive == never matches NaN.",
+      "falsifier": "A different result, exception phase or post-state on either side.",
+      "observerChallenge": {
+        "alternative": "Select the first NaN when the start admits two payloads.",
+        "observation": "Use [NaN,4,NaN,9]. Compare the complete registered return or exception.",
+        "independentControl": "S09.3"
+      },
+      "parentQuestions": [
+        "q1"
+      ],
+      "deployment": "pins",
+      "expected": {
+        "parent": {
+          "return": "-1,false"
+        },
+        "fix": {
+          "return": "2,true"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "S09.1",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "-1,false"
+          },
+          "receipt": "runs/20261215-095517-pr-commons-lang-1718-review-e01095bd/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "S09.1",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "2,true"
+          },
+          "receipt": "runs/20261215-095517-pr-commons-lang-1718-review-e01095bd/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "S09.2",
+      "role": "Variation",
+      "statement": "Parent returns −1; merge returns 3.",
+      "subjectId": "subject-8adc474d8f76",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "control": "S09.3",
+      "domain": "Reverse only array order to [9,NaN,4,NaN].",
+      "basis": "The same two values are NaNs at indices 1 and 3 after reversal; backward search encounters 3 first.",
+      "falsifier": "A different result, exception phase or post-state on either side.",
+      "observerChallenge": {
+        "alternative": "Select the first NaN when the start admits two payloads.",
+        "observation": "Reverse only array order to [9,NaN,4,NaN]. Compare the complete registered return or exception.",
+        "independentControl": "S09.3"
+      },
+      "parentQuestions": [
+        "q2"
+      ],
+      "deployment": "pins",
+      "expected": {
+        "parent": {
+          "return": "-1,false"
+        },
+        "fix": {
+          "return": "3,true"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "S09.2",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "-1,false"
+          },
+          "receipt": "runs/20261215-095517-pr-commons-lang-1718-review-e01095bd/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "S09.2",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "3,true"
+          },
+          "receipt": "runs/20261215-095517-pr-commons-lang-1718-review-e01095bd/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "S09.3",
+      "role": "Control",
+      "statement": "Both return 1.",
+      "subjectId": "subject-8adc474d8f76",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "control": "S09.3",
+      "domain": "Search for finite 4 on the original array from index 3.",
+      "basis": "There is one exact ordinary match in range.",
+      "falsifier": "A different result, exception phase or post-state on either side.",
+      "observerChallenge": {
+        "alternative": "Select the first NaN when the start admits two payloads.",
+        "observation": "Search for finite 4 on the original array from index 3. Compare the complete registered return or exception.",
+        "independentControl": "S09.3"
+      },
+      "parentQuestions": [
+        "q3"
+      ],
+      "deployment": "pins",
+      "expected": {
+        "parent": {
+          "return": "1,false"
+        },
+        "fix": {
+          "return": "1,false"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "S09.3",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "1,false"
+          },
+          "receipt": "runs/20261215-095517-pr-commons-lang-1718-review-e01095bd/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "S09.3",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "1,false"
+          },
+          "receipt": "runs/20261215-095517-pr-commons-lang-1718-review-e01095bd/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "S09.4",
+      "role": "Challenge",
+      "statement": "Parent returns (−1,−1); merge returns (0,0).",
+      "subjectId": "subject-8adc474d8f76",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "control": "S09.3",
+      "domain": "Search the original array for NaN from index 1 through the double overload with tolerance 0.0, then replay its values as floats with the same integral start index.",
+      "basis": "On both representations only index 0 is a NaN in [0,1]. Zero tolerance leaves exact finite matches unchanged and the NaN path identifies NaNs explicitly.",
+      "falsifier": "A different result, exception phase or post-state on either side.",
+      "observerChallenge": {
+        "alternative": "Select the first NaN when the start admits two payloads.",
+        "observation": "Search the original array for NaN from index 1 through the double overload with tolerance 0.0, then replay its values as floats with the same integral start index. Compare the complete registered return or exception.",
+        "independentControl": "S09.3"
+      },
+      "parentQuestions": [
+        "q4"
+      ],
+      "deployment": "pins",
+      "expected": {
+        "parent": {
+          "return": "-1,-1"
+        },
+        "fix": {
+          "return": "0,0"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "S09.4",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "-1,-1"
+          },
+          "receipt": "runs/20261215-095517-pr-commons-lang-1718-review-e01095bd/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "S09.4",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "0,0"
+          },
+          "receipt": "runs/20261215-095517-pr-commons-lang-1718-review-e01095bd/observations.json",
+          "deployment": "pins"
+        }
+      }
+    },
+    {
+      "id": "S09.5",
+      "role": "Challenge",
+      "statement": "-1,true to 1,true",
+      "subjectId": "subject-8adc474d8f76",
+      "method": "original-jvm",
+      "requiresRoles": [
+        "compile",
+        "observation"
+      ],
+      "control": "S09.3",
+      "domain": "Read two distinct quiet NaNs at start MAX_INT, and compare the original payloads.",
+      "basis": "Read two distinct quiet NaNs at start MAX_INT, and compare the original payloads. The expected readback is computed from the card's independent model.",
+      "falsifier": "A different result, exception phase or post-state on either side.",
+      "observerChallenge": {
+        "alternative": "Select the first NaN when the start admits two payloads.",
+        "observation": "Read two distinct quiet NaNs at start MAX_INT, and compare the original payloads. Compare the complete registered return or exception.",
+        "independentControl": "S09.3"
+      },
+      "parentQuestions": [
+        "q1",
+        "q3"
+      ],
+      "deployment": "pins",
+      "expected": {
+        "parent": {
+          "return": "-1,true"
+        },
+        "fix": {
+          "return": "1,true"
+        }
+      },
+      "sides": {
+        "parent": {
+          "claim": "S09.5",
+          "side": "parent",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "-1,true"
+          },
+          "receipt": "runs/20261215-095517-pr-commons-lang-1718-review-e01095bd/observations.json",
+          "deployment": "pins"
+        },
+        "fix": {
+          "claim": "S09.5",
+          "side": "fix",
+          "kind": "finite original JVM",
+          "conclusion": "matched",
+          "observation": {
+            "return": "1,true"
+          },
+          "receipt": "runs/20261215-095517-pr-commons-lang-1718-review-e01095bd/observations.json",
+          "deployment": "pins"
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "job": "20261215-095517-pr-commons-lang-1718-review-e01095bd",
+      "state": "collected",
+      "status": "passed",
+      "execution": {
+        "status": "passed",
+        "steps": {
+          "planned": 1,
+          "preparation": 0,
+          "ran": 1,
+          "asExpected": 1,
+          "skipped": 0
+        },
+        "skipped": [],
+        "stopped": null
+      },
+      "fulfillment": {
+        "state": "fulfilled",
+        "unmet": []
+      },
+      "sourceCommit": "d36cf16be374f5de81337b27ba3deacb65f8a45b",
+      "finishedAt": "2026-12-15T14:40:19+00:00",
+      "receiptSha256": "c04b3d987e979734344ce92d3a011b4ec5fa225a563dadb2e71cee94b3c5d1b7",
+      "specification": "../../../../../../../jobs/2026/12/15/20261215-095517-pr-commons-lang-1718-review-e01095bd.json",
+      "wallSeconds": 71.1,
+      "evidence": "runs/20261215-095517-pr-commons-lang-1718-review-e01095bd/execution.json"
+    }
+  ],
+  "freshBuilds": [],
+  "jarComparisons": {},
+  "setup": {
+    "lock": "verification/setups/java-pr-fast-follow/input-lock.json",
+    "jdk": {
+      "id": "tool:jdk-21",
+      "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+      "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+    },
+    "tasks": [
+      {
+        "task": "landed-tests",
+        "level": "tests-run",
+        "receipt": "verification/readiness/receipts/d620cb9ff0bae704df84c1e90d03be7fa557317031f9365ef0e0d0d845015b96.json",
+        "job": "20261201-043000-java-pr-fast-follow-commons-lang-1718-la-0d051405",
+        "jobStatus": "passed"
+      }
+    ]
+  },
+  "preservation": {
+    "controls": [
+      "S09.3"
+    ],
+    "unexpectedDifferences": [],
+    "contradictedProperties": [],
+    "changedMethodDenominator": null,
+    "inventory": null,
+    "untiedChanges": null
+  },
+  "metrics": {
+    "sideConclusions": {
+      "finite original JVM": 10
+    },
+    "timeToFirstUsefulSeconds": 17101.060954,
+    "maintainerQuestions": 0,
+    "openFormalSides": 0
+  },
+  "questions": [],
+  "priorWork": "verification/projects/apache/commons-lang/1718/034fea0a8d8b87cd3bacdf52334186d3ec74aa97-3e50a7f9cf103357d781483d41ec9c9386e69e9d/review.md supplies the original histories. Only the registered child domain is in scope.",
+  "planSha256": "f494822a525e444099c1d0ceb17383c274db0e231b8fb1217a2e875b8096806b",
+  "assessment": "backlog-s09-v1",
+  "previousAssessment": "../../review.md",
+  "originalDeployment": "original-deployment.json",
+  "routing": {
+    "schema": "project-routing/v1",
+    "url": "https://github.com/apache/commons-lang/pull/1718",
+    "revisions": {
+      "parent": "034fea0a8d8b87cd3bacdf52334186d3ec74aa97",
+      "fix": "3e50a7f9cf103357d781483d41ec9c9386e69e9d"
+    },
+    "trees": {
+      "parent": "1ecab23f52688383dae0c81d2cb73d2c77297450",
+      "fix": "e647aeb55c36c8a91d745e7f2e94a1161ef66186"
+    },
+    "changedFiles": 2,
+    "complete": true,
+    "rows": [
+      {
+        "id": "subject-8adc474d8f76",
+        "subject": "shipped-runtime",
+        "consumer": "callers of the shipped API",
+        "relation": "intent",
+        "method": "original-jvm",
+        "decision": "build-proof",
+        "minimumInput": "original module, ordered dependencies and observation JVM",
+        "rationale": [
+          "The changed Java source belongs to the module's main implementation."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "src/main/java/org/apache/commons/lang3/ArrayUtils.java",
+            "blob": "4b6b2cf0b5a11bf81465f802915367b2a4e05749",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "commons-lang3",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "2df427c737f3d3975ab24038d14f3858e27d91aa"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "src/main/java/org/apache/commons/lang3/ArrayUtils.java",
+            "blob": "3a7dafb80f916370798f84219d28f477873204a2",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "commons-lang3",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "2df427c737f3d3975ab24038d14f3858e27d91aa"
+            }
+          }
+        ],
+        "question": "What does the change to shipped-runtime mean for callers of the shipped API?"
+      },
+      {
+        "id": "subject-5a78ae0d60eb",
+        "subject": "published-test-tooling",
+        "consumer": "downstream consumers of the attached test JAR",
+        "relation": "intent",
+        "method": "artifact-check",
+        "decision": "focused",
+        "minimumInput": "the commons-lang3:tests test JAR, its member inventory and a consumer",
+        "rationale": [
+          "The declaring POM binds the test-jar goal to package test classes and resources."
+        ],
+        "files": [
+          {
+            "side": "parent",
+            "path": "src/test/java/org/apache/commons/lang3/ArrayUtilsTest.java",
+            "blob": "a096e949fff1d72e36c1121185f4138def0228eb",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "commons-lang3",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "2df427c737f3d3975ab24038d14f3858e27d91aa",
+              "testArchive": "tests"
+            }
+          },
+          {
+            "side": "fix",
+            "path": "src/test/java/org/apache/commons/lang3/ArrayUtilsTest.java",
+            "blob": "b9faef8c4e04cb82ab6c5ea4331ac8bc273a5a31",
+            "mode": "100644",
+            "change": "M",
+            "module": {
+              "id": "commons-lang3",
+              "type": "jar",
+              "path": "pom.xml",
+              "blob": "2df427c737f3d3975ab24038d14f3858e27d91aa",
+              "testArchive": "tests"
+            }
+          }
+        ],
+        "question": "What does the change to published-test-tooling mean for downstream consumers of the attached test JAR?"
+      }
+    ],
+    "decision": "build-proof",
+    "auditRequested": false,
+    "decidedBy": "pinned Git tree classifier",
+    "firstBlocker": null,
+    "reviseWith": "A complete pinned inventory, evidence of a different consumer, or a separately requested audit."
+  },
+  "qualifiedQuestions": [
+    {
+      "id": "S09.1",
+      "domain": "Use [NaN,4,NaN,9].",
+      "role": "Intent",
+      "population": "new",
+      "statement": "Parent returns −1; merge returns 2 and the element there is NaN.",
+      "basis": "Eligible indices are 0 through 3. The largest NaN index is 2. Primitive == never matches NaN.",
+      "falsifier": "A different result, exception phase or post-state on either side.",
+      "control": "S09.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "-1,false"
+        },
+        "fix": {
+          "return": "2,true"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261215-095517-pr-commons-lang-1718-review-e01095bd/observations.json",
+          "observed": {
+            "return": "-1,false"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261215-095517-pr-commons-lang-1718-review-e01095bd/observations.json",
+          "observed": {
+            "return": "2,true"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "S09.2",
+      "domain": "Reverse only array order to [9,NaN,4,NaN].",
+      "role": "Variation",
+      "population": "new",
+      "statement": "Parent returns −1; merge returns 3.",
+      "basis": "The same two values are NaNs at indices 1 and 3 after reversal; backward search encounters 3 first.",
+      "falsifier": "A different result, exception phase or post-state on either side.",
+      "control": "S09.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "-1,false"
+        },
+        "fix": {
+          "return": "3,true"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261215-095517-pr-commons-lang-1718-review-e01095bd/observations.json",
+          "observed": {
+            "return": "-1,false"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261215-095517-pr-commons-lang-1718-review-e01095bd/observations.json",
+          "observed": {
+            "return": "3,true"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "S09.3",
+      "domain": "Search for finite 4 on the original array from index 3.",
+      "role": "Control",
+      "population": "new",
+      "statement": "Both return 1.",
+      "basis": "There is one exact ordinary match in range.",
+      "falsifier": "A different result, exception phase or post-state on either side.",
+      "control": "S09.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "supporting control",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "1,false"
+        },
+        "fix": {
+          "return": "1,false"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261215-095517-pr-commons-lang-1718-review-e01095bd/observations.json",
+          "observed": {
+            "return": "1,false"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261215-095517-pr-commons-lang-1718-review-e01095bd/observations.json",
+          "observed": {
+            "return": "1,false"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "S09.4",
+      "domain": "Search the original array for NaN from index 1 through the double overload with tolerance 0.0, then replay its values as floats with the same integral start index.",
+      "role": "Challenge",
+      "population": "new",
+      "statement": "Parent returns (−1,−1); merge returns (0,0).",
+      "basis": "On both representations only index 0 is a NaN in [0,1]. Zero tolerance leaves exact finite matches unchanged and the NaN path identifies NaNs explicitly.",
+      "falsifier": "A different result, exception phase or post-state on either side.",
+      "control": "S09.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "-1,-1"
+        },
+        "fix": {
+          "return": "0,0"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261215-095517-pr-commons-lang-1718-review-e01095bd/observations.json",
+          "observed": {
+            "return": "-1,-1"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261215-095517-pr-commons-lang-1718-review-e01095bd/observations.json",
+          "observed": {
+            "return": "0,0"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    },
+    {
+      "id": "S09.5",
+      "domain": "Read two distinct quiet NaNs at start MAX_INT, and compare the original payloads.",
+      "role": "Challenge",
+      "population": "new",
+      "statement": "-1,true to 1,true",
+      "basis": "Read two distinct quiet NaNs at start MAX_INT, and compare the original payloads. The expected readback is computed from the card's independent model.",
+      "falsifier": "A different result, exception phase or post-state on either side.",
+      "control": "S09.3",
+      "subject": "shipped-runtime",
+      "evidenceClass": "finite original JVM",
+      "expectedRelation": "predicted difference",
+      "adverseBehavior": "not asserted",
+      "expected": {
+        "parent": {
+          "return": "-1,true"
+        },
+        "fix": {
+          "return": "1,true"
+        }
+      },
+      "sides": {
+        "parent": {
+          "outcome": "matched",
+          "receipt": "runs/20261215-095517-pr-commons-lang-1718-review-e01095bd/observations.json",
+          "observed": {
+            "return": "-1,true"
+          }
+        },
+        "fix": {
+          "outcome": "matched",
+          "receipt": "runs/20261215-095517-pr-commons-lang-1718-review-e01095bd/observations.json",
+          "observed": {
+            "return": "1,true"
+          }
+        }
+      },
+      "verdict": "established",
+      "pairedReceipt": null,
+      "formal": {},
+      "pairedFormal": false,
+      "firstOperation": null
+    }
+  ],
+  "primaryOutcome": "covered",
+  "evidenceClasses": {
+    "finite original JVM": 5
+  },
+  "pairedProductProofs": 0,
+  "environmentAdmission": {
+    "eligible": [
+      "S09.1",
+      "S09.2",
+      "S09.3",
+      "S09.4",
+      "S09.5"
+    ],
+    "blocked": {},
+    "prepared": {
+      "compile": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "21.0.13+9-LTS",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "d620cb9ff0bae704df84c1e90d03be7fa557317031f9365ef0e0d0d845015b96",
+        "jobReceiptSha256": "5c8c86d8519b01debb87762453b4bab172e46d51691a3c50bbc5e7b6b990d4a7",
+        "revisions": {
+          "parent": "034fea0a8d8b87cd3bacdf52334186d3ec74aa97",
+          "fix": "3e50a7f9cf103357d781483d41ec9c9386e69e9d"
+        }
+      },
+      "observation": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "21.0.13+9-LTS",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "d620cb9ff0bae704df84c1e90d03be7fa557317031f9365ef0e0d0d845015b96",
+        "jobReceiptSha256": "5c8c86d8519b01debb87762453b4bab172e46d51691a3c50bbc5e7b6b990d4a7",
+        "revisions": {
+          "parent": "034fea0a8d8b87cd3bacdf52334186d3ec74aa97",
+          "fix": "3e50a7f9cf103357d781483d41ec9c9386e69e9d"
+        }
+      },
+      "checker": {
+        "requested": {
+          "task": "landed-tests",
+          "match": "exact",
+          "version": "21.0.13+9-LTS",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "resolved": {
+          "version": "21.0.13+9-LTS",
+          "vendor": "Eclipse Adoptium",
+          "treeSha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867"
+        },
+        "receiptKey": "d620cb9ff0bae704df84c1e90d03be7fa557317031f9365ef0e0d0d845015b96",
+        "jobReceiptSha256": "5c8c86d8519b01debb87762453b4bab172e46d51691a3c50bbc5e7b6b990d4a7",
+        "revisions": {
+          "parent": "034fea0a8d8b87cd3bacdf52334186d3ec74aa97",
+          "fix": "3e50a7f9cf103357d781483d41ec9c9386e69e9d"
+        }
+      }
+    },
+    "roleStops": {}
+  },
+  "limitation": "The evidence covers the registered inputs and environments.",
+  "findings": []
+}
