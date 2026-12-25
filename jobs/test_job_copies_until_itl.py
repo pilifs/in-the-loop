@@ -154,6 +154,7 @@ class JobCopies(unittest.TestCase):
                 with mock.patch.object(tool.os, "unlink", side_effect=stop_after_one) as stop, self.assertRaises(KeyboardInterrupt):
                     tool.trim(ready, {"deep/named", "kept.txt"})
                 self.assertEqual(len(left()), len(before) - 1)
+                self.assertEqual(estimate().count(one), 1)   # an interrupted one can still be trimmed, and is named once
                 work.rename(folder / "original")
                 work.symlink_to(folder / "original")
                 with self.assertRaises(ValueError):

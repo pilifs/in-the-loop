@@ -87,6 +87,11 @@ def commits(*revs) -> set[str]:
     return set(git("rev-list", *revs).decode().split())
 
 
+def unpushed() -> set[str]:
+    """The commits on the writer's line that GitHub's develop lacks."""
+    return commits(LINE, "^" + PUSHED) if git("for-each-ref", LINE) else set()
+
+
 def line_in_backup(archive) -> str | None:
     """The tip of the writer's line in the newest daily backup that the private archive has given back unchanged. The backup has a
     bundle of all commits that develop lacked (factory/services/backup.py). A later commit may be nowhere but in this repository."""
@@ -111,13 +116,16 @@ def line_in_backup(archive) -> str | None:
 
 
 def relying(router) -> list[tuple[str, str]]:
-    """The trimmed folders whose commit isn't on GitHub yet: the commit and the attempt."""
-    pushed = commits(PUSHED)
+    """The trimmed folders that only the local line can restore until the next push: the commit and the attempt."""
+    line, found = unpushed(), []
     with router.reader() as db:
         rows = db.execute("SELECT id, rel FROM allocations WHERE kind='work' AND state='live' ORDER BY id").fetchall()
-    notes = ((note_of(router.root / row["rel"]), row["id"]) for row in rows)
-    return [(str(note.get("source")), attempt) for note, attempt in notes
-            if note.get("state") in ("trimming", "trimmed") and note.get("source") not in pushed]
+    for row in rows:
+        with contextlib.suppress(OSError, ValueError):   # an unreadable note is a matter for `folders`
+            note = note_of(router.root / row["rel"])
+            if note.get("state") == "trimmed" and note.get("source") in line:
+                found.append((note["source"], row["id"]))
+    return found
 
 
 def folders(router, state_dir) -> tuple[list[dict], collections.Counter]:
@@ -169,8 +177,7 @@ def folders(router, state_dir) -> tuple[list[dict], collections.Counter]:
                       "originals": original.get("occurrences") or {}})
     if not found:
         return found, stay
-    pushed = commits(PUSHED)
-    line = commits(LINE) - pushed if git("for-each-ref", LINE) else set()
+    pushed, line = commits(PUSHED), unpushed()
     archive = pipeline.open_archive()
     if archive is None:
         return [], stay + collections.Counter({"the archive's journal can't be read": len(found)})
