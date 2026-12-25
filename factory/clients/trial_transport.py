@@ -106,6 +106,16 @@ def release_calls(observed, announced, checkpoint, on_tool, record):
         announced.add(key)
 
 
+def settle(session, checkpoint, observed, transcript, evidence, **fields):
+    """A stop can race the final reply. Commit only the same verified result as a normal finish."""
+    require(checkpoint and (observed.reply or observed.compacted), "no verified offline result")
+    if transcript:
+        transcript(checkpoint, evidence, active=False, **fields)
+    session.settled = observed
+    session.binding.finish(checkpoint, observed)
+    return observed
+
+
 class Pi:
     def __init__(self, child, binding):
         self.child = child
@@ -114,6 +124,19 @@ class Pi:
         self.events = []
         self.cut = None
         self.stopping = False
+        self.abort_confirmed = False
+        self.compact_id = None
+        self.compact_succeeded = False
+
+    def compact_response(self, row):
+        """A stopped compact request can answer on either side of the abort acknowledgement."""
+        if not self.compact_id or row.get("id") != self.compact_id:
+            return False
+        require(row.get("command") == "compact" and type(row.get("success")) is bool,
+                "invalid Pi compaction response")
+        self.compact_succeeded = row["success"]
+        self.compact_id = None
+        return True
 
     def read(self, deadline):
         # A text wrapper's read-ahead breaks select, and splitlines splits on Unicode separators.
@@ -145,9 +168,12 @@ class Pi:
         while time.monotonic() < deadline:
             row = self.read(deadline)
             if row.get("type") == "response" and row.get("id") == key:
+                self.abort_confirmed = row.get("command") == "abort" and row.get("success") is True
                 break
             if row.get("type") != "response":
                 self.events.append(row)
+            else:
+                self.compact_response(row)
 
     def send(self, command, **fields):
         key = str(uuid.uuid4())
@@ -157,10 +183,15 @@ class Pi:
 
     def request(self, command, *, timeout=20):
         key = self.send(command)
+        if command == "compact":
+            self.compact_id = key
+            self.compact_succeeded = False
         deadline = time.monotonic() + timeout
         while True:
             row = self.read(deadline)
             if row["type"] == "response":
+                if self.compact_response(row) and self.stopping:
+                    continue
                 require(row["id"] == key and row["command"] == command,
                         "failed or unmatched Pi response to " + command)
                 require(type(row.get("success")) is bool, "invalid Pi response to " + command)
@@ -189,10 +220,10 @@ class Pi:
             pi.history(record["native"], record["cwd"], cut, live=live)
         checkpoint, added = pi.history(record["native"], record["cwd"], record["checkpoint"],
                                        live=live)
-        def failed(phase):
+        def failed(phase, *, resumable=True):
             if transcript:
                 transcript(checkpoint, live, active=False, failure=phase)
-                if managed:
+                if managed and resumable:
                     self.binding.finish_failure(checkpoint, phase)
         return checkpoint, pi.observe(added, pending, self.events, on_failure=failed, managed=managed)
 
@@ -207,11 +238,20 @@ class Pi:
     def cancel(self, transcript):
         self.stop()
         _, live = self.final_entries(timeout=.5)
-        self.snapshot(self.binding.record["pending"], live, self.cut, transcript, managed=True)
+        record = self.binding.record
+        if record["pending"]["operation"] == "compact" and self.abort_confirmed and not self.compact_succeeded:
+            checkpoint, added = pi.history(record["native"], record["cwd"], record["checkpoint"], live=live)
+            if not added and checkpoint == record["checkpoint"]:
+                transcript(checkpoint, live, active=False, failure="cancelled")
+                self.binding.finish_failure(checkpoint, "cancelled")
+                return
+        checkpoint, observed = self.snapshot(record["pending"], live, self.cut, transcript, managed=True)
+        return settle(self, checkpoint, observed, transcript, live)
 
     def run(self, operation, text, capture=None, *, submitted=None, on_tool=None, authorize=None, timeout=20,
             transcript=None):
         self.events.clear()
+        self.settled = None
         self.verify()
         pending = self.binding.begin(operation, text, attempt=authorize() if authorize else None)
         self.cut = None
@@ -275,10 +315,7 @@ class Pi:
             keep_terminal(self.binding, self.cut, state=state, live=live, events=self.events)
             return  # simulate a crash after settlement but before advancing the binding
         checkpoint, observed = self.snapshot(pending, live, self.cut, transcript, managed=on_tool is not None)
-        if transcript:
-            transcript(checkpoint, live, active=False)
-        self.binding.finish(checkpoint, observed)
-        return observed
+        return settle(self, checkpoint, observed, transcript, live)
 
 
 @contextmanager
@@ -403,8 +440,8 @@ class OpenCode:
         while time.monotonic() < deadline:
             snap = self.snapshot(self.binding.record["native"], deadline=deadline)
             if snap["messages"] and snap["messages"][-1]["type"] == "idle":
-                self.observe(snap, transcript, managed=True)
-                return
+                checkpoint, observed = self.observe(snap, transcript, managed=True)
+                return settle(self, checkpoint, observed, transcript, snap["messages"], session_tokens=snap["info"].get("tokens"))
             time.sleep(.04)
 
     def snapshot(self, native, *, deadline=None):
@@ -450,11 +487,13 @@ class OpenCode:
             native = record["native"]
             info = self.http("session/" + native["id"])
             require(oc.identity(info, record["cwd"]) == native, "changed OpenCode identity")
+            last = record.get("last") or {}
             opencode_messages.verify(native, previous=record["checkpoint"], **self.snapshot(native),
-                                     after_failure=(record.get("last") or {}).get("phase") in FAILED)
+                                     after_failure=last.get("phase") in FAILED, after_compact=last.get("operation") == "compact")
 
     def run(self, operation, text, capture=None, *, submitted=None, on_tool=None, authorize=None, timeout=30,
             transcript=None):
+        self.settled = None
         self.verify()
         record = self.binding.record
         native = record["native"]
@@ -489,10 +528,8 @@ class OpenCode:
                 if capture:
                     keep_terminal(self.binding, self.cut, **snapshot)
                     return  # same crash point as the Pi trial
-                if transcript:
-                    transcript(checkpoint, snapshot["messages"], active=False, session_tokens=snapshot["info"].get("tokens"))
-                self.binding.finish(checkpoint, observed)
-                return observed
+                return settle(self, checkpoint, observed, transcript, snapshot["messages"],
+                              session_tokens=snapshot["info"].get("tokens"))
             time.sleep(.04)
         raise ClientFailure("error_timeout", "OpenCode execution timeout")
 

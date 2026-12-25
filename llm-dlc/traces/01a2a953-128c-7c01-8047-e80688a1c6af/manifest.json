@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T18:33:55.359Z",
-  "ended": "2026-12-25T22:23:50.426Z",
-  "duration_seconds": 100195,
+  "ended": "2026-12-25T22:30:24.701Z",
+  "duration_seconds": 100589,
   "stats": {
     "turns": 23,
-    "api_calls": 1470,
-    "tool_calls": 2972,
+    "api_calls": 1495,
+    "tool_calls": 3037,
     "tool_errors": 57,
     "compactions": 3,
     "peak_context_tokens": 550633,
     "usage": {
-      "input_tokens": 2817415,
-      "output_tokens": 555892,
-      "cache_read_input_tokens": 408622329,
+      "input_tokens": 2848915,
+      "output_tokens": 571492,
+      "cache_read_input_tokens": 417582997,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1440,
-    "Bash": 1376,
-    "apply_patch": 151,
+    "exec": 1465,
+    "Bash": 1410,
+    "apply_patch": 157,
     "send_message_to_user_async": 3,
     "request_user_input_async": 2
   },
@@ -69,6 +69,7 @@
     "~/code/in-the-loop-opencode-pi/itl/changes/2026/12/offline-skill-visibility-8d3ed008fff55df8.md",
     "~/code/in-the-loop-opencode-pi/llm-dlc/factory-events.md",
     "~/code/in-the-loop-opencode-pi/llm-dlc/loops/oco-4-results.md",
+    "~/code/in-the-loop-opencode-pi/llm-dlc/loops/oco-5-results.md",
     "~/code/in-the-loop-opencode-pi/llm-dlc/specification.md",
     "~/code/in-the-loop-opencode-pi/llm-dlc/tools/capture_store.py",
     "~/code/in-the-loop-opencode-pi/llm-dlc/tools/client_events.py",
@@ -127,24 +128,24 @@
     {
       "index": 3,
       "started": "2026-12-25T19:42:02.325Z",
-      "ended": "2026-12-25T22:23:50.426Z",
+      "ended": "2026-12-25T22:30:24.701Z",
       "turns": 3,
-      "api_calls": 208,
+      "api_calls": 233,
       "usage": {
-        "input_tokens": 334555,
-        "output_tokens": 76295,
-        "cache_read_input_tokens": 42311382,
+        "input_tokens": 366055,
+        "output_tokens": 91895,
+        "cache_read_input_tokens": 51272050,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 342701
+      "peak_context_tokens": 373884
     }
   ],
   "log": {
-    "sha256": "e114db13820b1c17bf5f2e6f1088951a2d62e478372bdcdfe96314c3477c2520",
-    "bytes": 21085462,
-    "lines": 12185,
+    "sha256": "a781ca5a5c2ed11ee75e60ed187452f6401ab222676b21784974f9a2cf28a8ac",
+    "bytes": 21527326,
+    "lines": 12435,
     "gzip_bytes": null,
-    "cutId": "7b4dcfb52f01c774be00c2e82d568d90b24f4b48c8c92d8664220410adbdbc4c",
+    "cutId": "84c060d24adfe430e7f485e20382184b77da60e9396bf909f3fee30ca580c10e",
     "generation": 1,
     "stream": "01a2a953-128c-7c01-8047-e80688a1c6af"
   },
@@ -549,6 +550,14 @@
       "summary": "Resume offline sessions after a confirmed failed or cancelled turn",
       "body": "Keep the client error and terminal checkpoint while allowing a new prompt on the same thread. The host accepts a receipt for this exact attempt even if it closed the control pipe to cancel. OpenCode must confirm idle and Pi must settle with matching history. A lost delivery, wrong model or unconfirmed shell stays pending. Replay clears unfinished calls at a failed turn boundary.\n\nBoth scripted clients cancelled grouped commands, compacted and resumed. A stale receipt could not release another delivery. The changed quick Python run passed 1,590 tests and 199 replays. The four Rust stream tests, tier lint and guide checks passed. No release programs or slower tests ran.",
       "log_sha256": "e114db13820b1c17bf5f2e6f1088951a2d62e478372bdcdfe96314c3477c2520"
+    },
+    {
+      "change_id": "tlqnvuykkkpsuqmnlqrryqozovzwrtzl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record how an offline turn ended when a stop arrives late",
+      "body": "Use the same terminal observation on the stop path as on a normal finish. A completed answer or compaction stays settled even if its caller has stopped waiting. Write the receipt before client shutdown. Match late Pi compaction replies to their request, preserve a confirmed cancellation with unchanged history, and mark an empty OpenCode delivery failed.\n\nChecked both reply orders, a stop during shutdown, empty replies and interrupted turns in temporary sessions. Both scripted workers resumed after early and late stops. The changed quick tests passed 1,596 cases and 199 replays. Lint and guide checks passed. No real programs or slow tests ran.",
+      "log_sha256": "a781ca5a5c2ed11ee75e60ed187452f6401ab222676b21784974f9a2cf28a8ac"
     }
   ],
   "logs": {
@@ -945,6 +954,15 @@
       "lines": 12185,
       "gzip_bytes": null,
       "cutId": "7b4dcfb52f01c774be00c2e82d568d90b24f4b48c8c92d8664220410adbdbc4c",
+      "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
+      "generation": 1
+    },
+    "a781ca5a5c2ed11ee75e60ed187452f6401ab222676b21784974f9a2cf28a8ac": {
+      "url": null,
+      "bytes": 21527326,
+      "lines": 12435,
+      "gzip_bytes": null,
+      "cutId": "84c060d24adfe430e7f485e20382184b77da60e9396bf909f3fee30ca580c10e",
       "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
       "generation": 1
     }

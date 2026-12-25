@@ -64,7 +64,13 @@ def seal(rows, info):
     return dict(prefix(rows), idle=info["time"].get("idle"), busy=info["time"].get("busy"))
 
 
-def verify(native, info, messages, inbox, previous=None, *, after_failure=False):
+def stopped_after_summary(message, idle):
+    return bool(idle and idle.get("outcome") == "interrupted" and not idle.get("error")
+                and message["type"] == "compaction" and message["status"] == "completed"
+                and not message.get("error") and message["summary"].strip())
+
+
+def verify(native, info, messages, inbox, previous=None, *, after_failure=False, after_compact=False):
     """At every dispatch, require the exact previous checkpoint and an empty inbox."""
     require(oc.identity(info, native["directory"]) == native, "changed OpenCode identity")
     require(not inbox and isinstance(inbox, list), "OpenCode has pending input")
@@ -75,7 +81,8 @@ def verify(native, info, messages, inbox, previous=None, *, after_failure=False)
     else:
         require(previous == checkpoint and messages and messages[-1]["type"] == "idle",
                 "unexpected OpenCode activity")
-        terminal(info, messages[-1], None, allow_failure=after_failure)
+        late = after_compact and len(messages) >= 2 and stopped_after_summary(messages[-2], messages[-1])
+        terminal(info, messages[-1], None, allow_failure=after_failure or late)
     return checkpoint
 
 
@@ -174,7 +181,7 @@ def observe(native, previous, pending, *, info, messages, inbox, cut=None, on_fa
         require(delivered["type"] == "compaction" and delivered["reason"] == "manual" and not steps
                 and delivered["status"] in ("running", "completed", "failed") and not cut
                 and ("model" not in delivered or oc.fixture_model(delivered["model"])), "unexpected OpenCode compaction")
-        if failed or delivered["status"] == "failed":
+        if (failed and not (managed and stopped_after_summary(delivered, idle))) or delivered["status"] == "failed":
             if not idle and on_failure:
                 return None, Observation()
             error = error or delivered.get("error")
@@ -265,5 +272,8 @@ def observe(native, previous, pending, *, info, messages, inbox, cut=None, on_fa
         reject()
     if not idle:
         return None, Observation(call, finished, command=command, results=tuple(results))
-    require(reply, "missing final OpenCode reply")
+    if not reply:
+        # The idle marker also closes a delivery for which no assistant
+        # step was produced. It cannot supply a successful answer.
+        reject()
     return seal(messages, info), Observation(call, finished, reply, command=command, results=tuple(results))

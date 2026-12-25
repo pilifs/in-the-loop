@@ -331,6 +331,13 @@ closing `idle` message. Pi must settle and its saved entries must agree with
 the idle client. A refused manual compaction can be retried when the native
 history confirms the refusal. A process exit alone cannot release a session.
 
+If the stop reaches the client after its answer has settled, the caller
+still sees the interruption or timeout. The checkpoint says `settled` and
+the next prompt continues on that thread. An OpenCode delivery that closes
+with no assistant step or with only whitespace ends as `failed`. Until
+the client supplies a matching terminal observation, the latest tool
+checkpoint stays `running`.
+
 If `binding` shows `pending`, keep the files and run
 
 ```sh

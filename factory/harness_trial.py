@@ -241,10 +241,15 @@ def trial(client, provider, archive):
                 refused=refusals, queueEligible=False)
 
 
-def stop_on_eof():
+def stop_on_eof(confirmed=lambda: False):
     """The host keeps this pipe open until we close stdout. An earlier end is its request to cancel."""
-    # A background job starts with SIGINT ignored, and this process inherits that.
-    signal.signal(signal.SIGINT, signal.default_int_handler)
+    def interrupt(signum, frame):
+        # The caller may stop waiting after we verified the native end.
+        # Finish writing its receipt even if the pipe closes in between.
+        if not confirmed():
+            signal.default_int_handler(signum, frame)
+
+    signal.signal(signal.SIGINT, interrupt)
 
     def cancelled():
         # Interrupt the transport, so that it can ask its client to stop within the grace period.
@@ -295,7 +300,7 @@ def managed(client, provider, archive, request):
         def authorize():
             print(json.dumps(dict(kind="prepared", reservation=request["reservation"])), flush=True)
             require(sys.stdin.buffer.readline() == b"deliver\n", "offline dispatch withheld")
-            stop_on_eof()
+            stop_on_eof(lambda: (binding.record.get("last") or {}).get("attempt") == request["attemptId"])
             return request["attemptId"]
 
         def submitted(text):
@@ -315,33 +320,40 @@ def managed(client, provider, archive, request):
             print(json.dumps(dict(kind="tool", id=tool)), flush=True)
             persist(gate, dict(mode=request["sandbox"], skills=request["skills"], outcome=outcome))
 
+        def confirm(result):
+            # The fixture lets only Pi ask twice for one compaction, and waits for the second request.
+            expected = ((["compact"], ["compact"] * 2) if operation == "compact"
+                        else (["first"] + ["result"] * len(groups),))
+            require(provider.calls in expected and provider.stage == "idle" and not provider.unexpected,
+                    "unexpected offline provider activity")
+            if operation == "prompt":
+                require(len(tools) == len(slots) and result.finished and not any(LAB.glob("inspect-*"))
+                        and tools == [digest([binding.record["last"]["attempt"], r.call]) for r in result.results]
+                        and [r.status for r in result.results] == [policy.OUTCOME[c] for _, c in slots],
+                        "unmatched offline tool")
+            return receipt()
+
         transcript = Recorder(binding)
         with worker(command, binding, env, skills=provider.skills) as session:
             provider.denied = session.denied_skills if client == "opencode" else ()
             try:
                 result = session.run(operation, request["prompt"], submitted=submitted, on_tool=started,
                                      authorize=authorize, timeout=request["timeout"], transcript=transcript)
+                # A lost final pipe write must never require a second delivery.
+                checkpoint = confirm(result)
             except (KeyboardInterrupt, TimeoutError, ClientFailure) as exc:
-                # The host keeps this sandbox alive briefly after closing the pipe.
-                # Only a verified terminal snapshot can extend the last tool cut.
+                # Closing the pipe can race a normal answer. Preserve the caller's
+                # interruption and independently verify how the native turn ended.
                 if binding.record.get("pending") and getattr(exc, "subtype", "error_timeout") == "error_timeout":
                     with suppress(Problem, OSError, ValueError, KeyError, TypeError, IndexError):
                         session.cancel(transcript)
                 last = binding.record.get("last") or {}
-                if last.get("attempt") == request["attemptId"] and last.get("phase") in FAILED:
-                    receipt()
+                if last.get("attempt") == request["attemptId"]:
+                    if last.get("phase") in FAILED:
+                        receipt()
+                    elif session.settled:
+                        confirm(session.settled)
                 raise
-        # The fixture lets only Pi ask twice for one compaction, and then waits for the second request.
-        expected = (["compact"], ["compact"] * 2) if operation == "compact" else (["first"] + ["result"] * len(groups),)
-        require(provider.calls in expected and provider.stage == "idle" and not provider.unexpected,
-                "unexpected offline provider activity")
-        if operation == "prompt":
-            require(len(tools) == len(slots) and result.finished and not any(LAB.glob("inspect-*"))
-                    and tools == [digest([binding.record["last"]["attempt"], r.call]) for r in result.results]
-                    and [r.status for r in result.results] == [policy.OUTCOME[c] for _, c in slots],
-                    "unmatched offline tool")
-        # A lost final pipe write must never require a second delivery.
-        checkpoint = receipt()
         print(json.dumps(dict(kind="completed", operation=operation, build=build, tools=tools,
                               results=[dict(status=r.status, exit_code=r.exit_code) for r in result.results],
                               reply=result.reply, compacted=result.compacted, checkpoint=checkpoint,

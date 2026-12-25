@@ -261,14 +261,14 @@ def completion(store, record):
     return checksum, phase
 
 
-def release_failed(store, path, record, now):
+def release_after_error(store, path, record, now, *, stopped=False):
     """The control pipe may already be closed. Trust only the receipt for this reservation."""
     if record["status"] != "pending" or path.resolve() != path or store.resolve() != store:
         return
     with suppress(Problem, OSError, ValueError, KeyError, TypeError, AttributeError):
         with exclusive(store / "bindings" / (record["session"] + ".lock")):
             checkpoint, phase = completion(store, record)
-            if phase in FAILED and json.loads(path.read_bytes()) == record:
+            if (phase in FAILED or stopped) and json.loads(path.read_bytes()) == record:
                 persist(path, dict(record, checkpoint=checkpoint, status="ready", phase=phase, updated=now()))
 
 
@@ -484,7 +484,10 @@ def run(args, cwd, state, prompt, *, emit, observer, resume, attempt_path, now):
                             else:
                                 admit_first(Path(scratch), store, path, record)
                             admitted = True
-                            final.callback(release_failed, store, path, record, now)
+                            def recover(kind, error, traceback):
+                                stopped = isinstance(error, (KeyboardInterrupt, TimeoutError, subprocess.TimeoutExpired))
+                                release_after_error(store, path, record, now, stopped=stopped or subtype == "error_timeout")
+                            final.push(recover)
                             continue
                         if kind == "error":
                             require(row["subtype"] in ("error_authentication", "error_quota", "error_no_run",

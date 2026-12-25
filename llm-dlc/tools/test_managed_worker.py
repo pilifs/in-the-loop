@@ -3,6 +3,7 @@ from contextlib import ExitStack, redirect_stdout
 from io import StringIO
 import json
 import os
+import signal
 from pathlib import Path
 import shutil
 import subprocess
@@ -22,6 +23,7 @@ from factory.clients import agent_client as adapter, continuity, managed_worker 
 from factory.clients.harness_standin import compactable
 from factory.clients.trial_transport import OpenCode, Pi, pi_failure
 from factory.harness_fixture import WorkerProvider
+from factory.harness_trial import stop_on_eof
 from cache_files import sha256
 import client_events
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
@@ -422,6 +424,16 @@ class Managed(unittest.TestCase):
             self.assertIn("already in use", out.getvalue())
             launch.assert_called_once()
 
+    def test_stop_during_shutdown_cannot_interrupt_the_receipt(self):
+        confirmed = False
+        with patch("signal.signal") as install, patch("threading.Thread"):
+            stop_on_eof(lambda: confirmed)
+        handler = install.call_args.args[1]
+        with self.assertRaises(KeyboardInterrupt):
+            handler(signal.SIGINT, None)
+        confirmed = True
+        handler(signal.SIGINT, None)
+
     def test_host_reuses_only_the_exact_terminal_failure_receipt(self):
         args = ["run", "--client", "opencode", "--session", self.sid, "--cwd", str(self.cwd), *self.plan]
         attempts = []
@@ -431,23 +443,23 @@ class Managed(unittest.TestCase):
             yield dict(kind="prepared", reservation=request["reservation"])
             stamp = sha256(request["prompt"].encode())
             yield dict(kind="submitted", operation="prompt", sha256=stamp)
-            if len(attempts) == 3:
+            if len(attempts) == 4:
                 raise KeyboardInterrupt  # the old receipt must never release the new intent
             folder = self.state / "offline" / self.sid / "bindings"
             path = folder / (self.sid + ".json")
-            phase = "cancelled" if len(attempts) == 1 else "failed"
+            phase = ("cancelled", "failed", "settled")[len(attempts)-1]
             last = dict(operation="prompt", attempt=request["attemptId"], promptSha256=stamp, phase=phase)
             continuity.persist(path, dict(session=self.sid, trace=self.sid, client="opencode", state="ready",
                                           native=dict(id="test"), checkpoint=dict(count=len(attempts)), last=last))
             continuity.persist(path.with_suffix(".settled"), dict(reservation=request["reservation"],
                                                                   checkpoint=sha256(path.read_bytes())))
-            if phase == "cancelled":
+            if phase in ("cancelled", "settled"):
                 raise KeyboardInterrupt
             yield dict(kind="error", subtype="error_provider", reason="model error")
 
         with (patch.dict(os.environ, self.env, clear=True), patch.object(worker.shutil, "which", return_value="bwrap"),
               patch.object(worker, "exchange", exchange), redirect_stdout(StringIO())):
-            for phase in ("cancelled", "failed"):
+            for phase in ("cancelled", "failed", "settled"):
                 self.assertEqual(adapter.main([*args, "same"]), 1)
                 bound = adapter.binding(self.sid, self.cwd)
                 self.assertEqual((bound["status"], bound["phase"]), ("ready", phase))
@@ -456,7 +468,7 @@ class Managed(unittest.TestCase):
             with self.assertRaises(Problem):
                 worker.reconcile("opencode", self.sid, self.cwd, self.state, adapter.now)
             self.assertEqual(adapter.main([*args, "same"]), 1)
-        self.assertEqual(attempts, [attempts[0]] * 3)
+        self.assertEqual(attempts, [attempts[0]] * 4)
 
     def test_reconcile_lost_completion_once_without_starting_a_client(self):
         def lost(argv, request, timeout):
