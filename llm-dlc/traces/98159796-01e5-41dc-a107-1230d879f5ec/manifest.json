@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2026-12-25T00:44:39.707Z",
-  "duration_seconds": 273896,
+  "ended": "2026-12-25T00:49:48.968Z",
+  "duration_seconds": 274206,
   "stats": {
     "turns": 97,
-    "api_calls": 2472,
-    "tool_calls": 4074,
+    "api_calls": 2485,
+    "tool_calls": 4089,
     "tool_errors": 62,
     "compactions": 36,
     "peak_context_tokens": 566434,
     "usage": {
-      "input_tokens": 5118,
-      "output_tokens": 5878532,
-      "cache_read_input_tokens": 834308890,
-      "cache_creation_input_tokens": 17449641
+      "input_tokens": 5144,
+      "output_tokens": 5900179,
+      "cache_read_input_tokens": 840210890,
+      "cache_creation_input_tokens": 17490214
     }
   },
   "tools": {
-    "Bash": 3928,
+    "Bash": 3943,
     "Write": 36,
     "Read": 29,
     "Agent": 21,
@@ -585,24 +585,24 @@
     {
       "index": 36,
       "started": "2026-12-25T00:01:26.191Z",
-      "ended": "2026-12-25T00:44:39.707Z",
+      "ended": "2026-12-25T00:49:48.968Z",
       "turns": 4,
-      "api_calls": 45,
+      "api_calls": 58,
       "usage": {
-        "input_tokens": 96,
-        "output_tokens": 150468,
-        "cache_read_input_tokens": 11322919,
-        "cache_creation_input_tokens": 414751
+        "input_tokens": 122,
+        "output_tokens": 172115,
+        "cache_read_input_tokens": 17224919,
+        "cache_creation_input_tokens": 455324
       },
-      "peak_context_tokens": 436302
+      "peak_context_tokens": 476875
     }
   ],
   "log": {
-    "sha256": "69cb0de850ab32d2f1fbc64edadd93ec86c0b1fae96827e0357f17bddd8258a4",
-    "bytes": 38017990,
-    "lines": 31489,
+    "sha256": "8bd7b61d5e77c67777b17b7d5988db27376a82b131726fcc51ad9e8118904cb6",
+    "bytes": 38135853,
+    "lines": 31609,
     "gzip_bytes": null,
-    "cutId": "9eb800b84558aaf97e40ba1dcd9b9aed484751b5a03722d39dae8b8d6c48b820",
+    "cutId": "f16158bbdc7270ff4bc5ef73215140b592abcbb9f387a29e946876933b762e17",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -2353,6 +2353,14 @@
       "summary": "Copy the daily backup of itl's journals to the private archive",
       "body": "Both copies of the daily backup lie on disks of one virtual machine. After each run the newest good copy is now sealed in the private archive as well, as the restricted kind itl-backup. A copy marked .problem never is. If sealing fails, the backup still counts as good and the next run comes back to it.\n\nThe archive's uploader sends it from a systemd unit of its own. A process that a service starts itself counts towards the service's limits and is stopped with it. In a trial, a copy whose uploader was started that way never left the machine.\n\nfactory now warns if the archive has given back no copy of the last two days unchanged. One that is only sealed doesn't count. It also warns if the copies on this machine are gone although the archive has one.\n\nSo far nobody could read restricted bytes back. A person can now fetch an itl-backup, and only that kind, in their own terminal. An agent's session is refused. On a new machine, artifacts.py list --captured 20261226T00 finds it without reading the record of all 71,000 occurrences.\n\nTried with folders in place of the store, also as a whole service with the settings of itl-backup.service and copied journals: it needed 270 MB of memory, and the store had the same bytes, verified, a moment later. Nothing went to the real archive. Quick tests: 1,476 in 172 files, 168 saved cases agree.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "69cb0de850ab32d2f1fbc64edadd93ec86c0b1fae96827e0357f17bddd8258a4"
+    },
+    {
+      "change_id": "tynxuoqqxwnylosslpvoypnnszzuxpyp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep the new archive tests among the quick ones",
+      "body": "The tests for the way to the private archive and back took 0.2 to 1.2 seconds, so the next quick run would have left them out. Nearly all of that went into disk syncs, which no test needs, and into made-up copies of 1 MB. Now each takes less than 0.15 seconds on a busy machine.\n\nThey also notice now if a copy is sealed twice. Each of 13 deliberate faults in the new code makes at least one of them fail. Quick tests of the series: 1,473 in 170 files, 168 saved cases agree.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "8bd7b61d5e77c67777b17b7d5988db27376a82b131726fcc51ad9e8118904cb6"
     }
   ],
   "logs": {
@@ -3550,6 +3558,15 @@
       "lines": 31489,
       "gzip_bytes": null,
       "cutId": "9eb800b84558aaf97e40ba1dcd9b9aed484751b5a03722d39dae8b8d6c48b820",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "8bd7b61d5e77c67777b17b7d5988db27376a82b131726fcc51ad9e8118904cb6": {
+      "url": null,
+      "bytes": 38135853,
+      "lines": 31609,
+      "gzip_bytes": null,
+      "cutId": "f16158bbdc7270ff4bc5ef73215140b592abcbb9f387a29e946876933b762e17",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }

@@ -2,6 +2,7 @@
 import contextlib
 from datetime import datetime, timedelta, timezone
 import fcntl
+from functools import partial
 import hashlib
 import io
 import json
@@ -373,10 +374,23 @@ class Names(unittest.TestCase):
                 self.assertEqual(backup.archived(), name)
 
 
+class Unsynced(sqlite3.Connection):
+    """No test has to survive a power cut, and the syncs took nearly all of the time."""
+    def __init__(self, *where, **how):
+        super().__init__(*where, **how)
+        self.execute("PRAGMA synchronous=OFF")
+
+    def execute(self, sql, *values):
+        return super().execute(sql.replace("synchronous=FULL", "synchronous=OFF"), *values)
+
+
 class Archived(unittest.TestCase):
     """To the private archive and back, with folders in place of its store."""
     def setUp(self):
         self.tmp = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.enterContext(mock.patch.object(sqlite3, "connect", partial(sqlite3.connect, factory=Unsynced)))
+        self.enterContext(mock.patch.object(os, "fsync", lambda fd: None))
+        self.enterContext(mock.patch.object(artifacts, "SMALL_MAX", 1000))
         self.enterContext(mock.patch.dict(os.environ, {
             "ITL_ORIGINALS_STORE": f"dir:{self.tmp / 'store'}", "ITL_ORIGINALS_RESERVE": "0", "ITL_TRANSFERS_HOME": str(self.tmp / "transfers")}))
         os.environ.pop("ITL_ORIGINALS_OFF", None)
@@ -391,28 +405,28 @@ class Archived(unittest.TestCase):
         os.environ.update(ITL_ORIGINALS_HOME=str(self.tmp / name / "archive"), ITL_ORIGINALS_CACHE=str(self.tmp / name / "cache"))
 
     def run_on(self, day: int, *problems: str) -> tuple[int, str]:
-        """A run of the service whose copy is made up. It is large enough to be stored as it is, like a real one."""
+        """A run of the service whose copy is made up. It isn't small, so it is stored as it is, like a real one."""
         def save(root, itl, places, now):
-            (self.place / named(day, ".problem" if problems else "")).write_bytes(b"\x28\xb5\x2f\xfd" + os.urandom(artifacts.SMALL_MAX))
+            (self.place / named(day, ".problem" if problems else "")).write_bytes(b"\x28\xb5\x2f\xfd" + os.urandom(5000))
             return "a copy", list(problems)
         with mock.patch.object(backup, "save", save), contextlib.redirect_stdout(io.StringIO()) as said:
             return backup.main([]), said.getvalue()
 
-    def sealed(self) -> dict[str, str]:
+    def sealed(self) -> list[tuple[str, str]]:
         with contextlib.closing(artifacts.Archive()) as archive:
-            return {row["logical"]: row["custody"]["state"] for row in archive.rows(kind=backup.KIND)}
+            return [(row["logical"].removeprefix("itl-backups/"), row["custody"]["state"]) for row in archive.rows(kind=backup.KIND)]
 
     def upload(self) -> None:
         """What the archive's uploader does, once every wait after a failure is over."""
         with contextlib.closing(artifacts.Archive()) as archive:
             archive.retry_now()
-            archive.drain()
+            archive.drain(workers=1)
 
     def warned(self, day: int) -> bool:
         return any("private archive" in said for said in backup.overdue(backup.known(), backup.archived(), NOON + timedelta(days=day)))
 
     def test_a_copy_counts_once_the_archive_gave_it_back_and_a_person_gets_it_whole_on_a_new_machine(self):
-        with mock.patch.object(artifacts, "PART_MAX", 400_000):    # one of more than 256 MB has several parts too
+        with mock.patch.object(artifacts, "PART_MAX", 2000):    # one of more than 256 MB has several parts too
             self.assertEqual(self.run_on(0), (0, f"a copy, in {backup.home(self.place)}\nsealed for the private archive: {named(0)}\n"))
         self.kick.assert_called_once_with(own_unit=True)
         self.assertTrue(self.warned(0))    # it is only sealed
@@ -442,29 +456,29 @@ class Archived(unittest.TestCase):
     def test_whatever_fails_on_the_way_the_backup_is_good_and_the_next_run_tries_again(self):
         with mock.patch.object(artifacts.Archive, "capture", side_effect=artifacts.SpoolFull("the disk is full")):
             status, said = self.run_on(0)
-        self.assertEqual((status, self.sealed()), (0, {}))
+        self.assertEqual((status, self.sealed()), (0, []))
         self.assertIn("not sealed for the private archive, the next run tries again: the disk is full", said)
         # The next copy has a problem, so the run comes back to the last good one. The store doesn't answer.
         self.assertEqual(self.run_on(1, "damaged")[0], 1)
         with mock.patch.object(artifacts.DirStore, "put_if_absent", side_effect=artifacts.StoreError("no answer")):
             self.upload()
-        self.assertEqual(self.sealed(), {f"itl-backups/{named(0)}": "retryable_error"})
+        self.assertEqual(self.sealed(), [(named(0), "retryable_error")])
         self.assertTrue(self.warned(0))
         # It isn't sealed twice, and its uploader is started again.
         self.assertEqual(self.run_on(2, "damaged")[0], 1)
         self.assertEqual(self.kick.call_count, 2)
         self.upload()
-        self.assertEqual(self.sealed(), {f"itl-backups/{named(0)}": "remote_verified"})
+        self.assertEqual(self.sealed(), [(named(0), "remote_verified")])
         self.assertFalse(self.warned(0))
 
     def test_a_copy_with_a_problem_never_goes_to_the_archive(self):
         status, said = self.run_on(0, "damaged")
-        self.assertEqual((status, self.sealed(), self.kick.call_count), (1, {}, 0))
+        self.assertEqual((status, self.sealed(), self.kick.call_count), (1, [], 0))
         self.assertNotIn("archive", said)
         self.run_on(1)
         self.run_on(2, "damaged")
         self.upload()
-        self.assertEqual(self.sealed(), {f"itl-backups/{named(1)}": "remote_verified"})
+        self.assertEqual(self.sealed(), [(named(1), "remote_verified")])
 
 
 class Writer(unittest.TestCase):
