@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-25T16:08:52.431Z",
-  "ended": "2026-12-25T18:45:49.238Z",
-  "duration_seconds": 9417,
+  "ended": "2026-12-25T18:48:53.014Z",
+  "duration_seconds": 9601,
   "stats": {
     "turns": 6,
-    "api_calls": 849,
-    "tool_calls": 1617,
+    "api_calls": 868,
+    "tool_calls": 1655,
     "tool_errors": 27,
     "compactions": 3,
     "peak_context_tokens": 427992,
     "usage": {
-      "input_tokens": 1525742,
-      "output_tokens": 246014,
-      "cache_read_input_tokens": 221734170,
+      "input_tokens": 1540487,
+      "output_tokens": 251059,
+      "cache_read_input_tokens": 227847936,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 841,
-    "Bash": 740,
+    "exec": 860,
+    "Bash": 759,
     "apply_patch": 36
   },
   "files_touched": [
@@ -103,24 +103,24 @@
     {
       "index": 3,
       "started": "2026-12-25T17:59:19.005Z",
-      "ended": "2026-12-25T18:45:49.238Z",
+      "ended": "2026-12-25T18:48:53.014Z",
       "turns": 2,
-      "api_calls": 205,
+      "api_calls": 224,
       "usage": {
-        "input_tokens": 307807,
-        "output_tokens": 59030,
-        "cache_read_input_tokens": 41780683,
+        "input_tokens": 322552,
+        "output_tokens": 64075,
+        "cache_read_input_tokens": 47894449,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 315252
+      "peak_context_tokens": 329864
     }
   ],
   "log": {
-    "sha256": "8506e56fbcd4d5ea7878df51186de2b484f95b9786d309504d58cf17b6b34885",
-    "bytes": 12352151,
-    "lines": 6859,
+    "sha256": "0379e3aa3357138843a1369bf602fc51122f1d0be40f5fd5b5d3a8efc7b7569f",
+    "bytes": 12498768,
+    "lines": 7011,
     "gzip_bytes": null,
-    "cutId": "ebb450f2abace75c8e4b948d32df2751b7f3c34a80e14e0ae847c5fd60384bb8",
+    "cutId": "6afde3b6f0189a81e8b7045c544e427960bac544df931036cbfc7dd0a10d232a",
     "generation": 1,
     "stream": "01a2adf6-55c3-7362-b931-6886f6752877"
   },
@@ -413,6 +413,14 @@
       "summary": "Explain the limits on loop exits and array observations",
       "body": "Document which paths must continue after a covered branch and why crossing loop edges preclude a summary. Describe unknown bytes, field defaults, distinct arithmetic choices and the limits of the suggested witness lengths. Point to the Java countermodels and the forced branch probe. Guide links, affected quick Python tests and saved replays passed.",
       "log_sha256": "8506e56fbcd4d5ea7878df51186de2b484f95b9786d309504d58cf17b6b34885"
+    },
+    {
+      "change_id": "oxmslkopmwpvkstxlyzplzmlzrpuvsnn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Separate the two CPIO settings (verification pending)",
+      "body": "The JVM measurements repeated, but all ten checker answers now stop at Charset.defaultCharset in AbstractStreamBuilder. The later gap masks any dependence on the heap floor. Job 20261225-184835-isolate-the-usable-heap-change-in-the-cp-b3883eb92cc7 uses 89bae68e73851b354a1138052aeb8245d7ad951a between those changes to check the heap question while keeping the old implicit UTF-8 model. These observations can only diagnose the dependency.\n\nThe job preview, selected quick checks and saved replays passed.",
+      "log_sha256": "0379e3aa3357138843a1369bf602fc51122f1d0be40f5fd5b5d3a8efc7b7569f"
     }
   ],
   "logs": {
@@ -737,6 +745,15 @@
       "lines": 6859,
       "gzip_bytes": null,
       "cutId": "ebb450f2abace75c8e4b948d32df2751b7f3c34a80e14e0ae847c5fd60384bb8",
+      "stream": "01a2adf6-55c3-7362-b931-6886f6752877",
+      "generation": 1
+    },
+    "0379e3aa3357138843a1369bf602fc51122f1d0be40f5fd5b5d3a8efc7b7569f": {
+      "url": null,
+      "bytes": 12498768,
+      "lines": 7011,
+      "gzip_bytes": null,
+      "cutId": "6afde3b6f0189a81e8b7045c544e427960bac544df931036cbfc7dd0a10d232a",
       "stream": "01a2adf6-55c3-7362-b931-6886f6752877",
       "generation": 1
     }
