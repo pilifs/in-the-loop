@@ -677,22 +677,42 @@ def capture_pending(services, authority, sid):
     return result if result is not None else {"session": sid, "state": "covered"}
 
 
-def capture_session(services, authority, sid, *, register=True):
+def capture_session(services, authority, sid, *, register=True, prefix=None):
     import re
 
     if not re.fullmatch(r"[A-Za-z0-9_-]+", identifier(sid)):
         raise WriterError("invalid capture session")
-    source = services.traces.transcript_of(sid)
-    if not source.is_file() or services.traces.sid_of(source) != sid:
-        raise WriterError("capture source is unavailable for " + sid)
-    if register:
-        register_activity(authority, sid, source)
-    redact = services.state.Redactor(at=authority.ref("refs/itl/writer/v1/line"))
-    services.traces.seal_transcripts([source])
+    if prefix is None:
+        source = services.traces.transcript_of(sid)
+        if not source.is_file() or services.traces.sid_of(source) != sid:
+            raise WriterError("capture source is unavailable for " + sid)
+        if register:
+            register_activity(authority, sid, source)
+    elif register or prefix.session != sid:
+        raise WriterError("a private provider checkpoint requires its own unregistered session")
+    line = authority.ref("refs/itl/writer/v1/line")
+    if prefix is not None and not line:
+        raise WriterError("missing writer line for private capture")
+    redact = services.state.Redactor(at=line)
+    if prefix is None:
+        services.traces.seal_transcripts([source])
+        streams = services.traces.transcripts_of(source)
+    else:
+        # The native file can contain bytes past this cut. Never archive it,
+        # discover siblings or enroll the session for a future commit.
+        streams = [(prefix.stream, prefix.source)]
     outputs = []
     store = CaptureStore.producer(authority)
-    for stream, path in services.traces.transcripts_of(source):
-        cut, state, _ = store.capture(path, sid, stream, redact, full=services.state.full_audit([]), return_plain=False)
+    for stream, path in streams:
+        options = {} if prefix is None else {"prefix": prefix}
+        cut, state, _ = store.capture(path, sid, stream, redact, full=services.state.full_audit([]),
+                                      return_plain=False, **options)
+        verified = {}
+        if prefix is not None:
+            held = store.restore(sid, cut["sha256"], state["cutId"], return_plain=False)
+            if not held or held[0] != cut or cut.get("provider") != prefix.descriptor() or cut["sourceEnd"] != prefix.end:
+                raise WriterError("private provider cut failed readback")
+            verified = dict(provider=cut["provider"], sourceEnd=cut["sourceEnd"], lines=cut["lines"], verified=True)
         outputs.append(
             {
                 k: state[k]
@@ -710,6 +730,7 @@ def capture_session(services, authority, sid, *, register=True):
                 )
             }
             | {"stream": stream, "bytes": cut["bytes"]}
+            | verified
             | ({"unknownRecordTypes": state["unknownRecordTypes"]} if state.get("unknownRecordTypes") else {})
         )
     return {"session": sid, "cuts": outputs}

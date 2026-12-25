@@ -342,6 +342,14 @@
       "log_sha256": "789b57f16143f06c3cd516fd9be83c31451edab899ecae4e5d42d6b07c05bd0a"
     },
     {
+      "change_id": "pvkxwvwuqlvpvxpqrrplwqzknowznvxn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Capture and verify offline worker checkpoints with the private writer",
+      "body": "Add an explicit offline client and checkpoint to writer capture. Apply the existing writer-line redactor and verify the sealed segments before returning a receipt. Verification by exact receipt works without the source. Keep these captures out of hook discovery, activity registration and publication.\n\nSynthetic tests cover interrupted state writes, incomplete tails, binding and receipt mismatches, gaps, diagnostic privacy and replay after source removal. The changed run passed 1,273 quick tests and 190 replays. Test lint and documentation checks passed. No slower suite or installed client ran.",
+      "log_sha256": "b44e3b3cf0c74067e48e600ed573f6c8dffce4232537026c415bc5f521eaf479"
+    },
+    {
       "change_id": "qzqykkrtwvtqlwlqousszsxmnutuuppy",
       "commit_id": null,
       "immutable": false,
@@ -510,6 +518,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "fd3a67f263efd785ccf535324d45bd691981f8d00a3cbc512f4adb8c2f105801",
+      "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
+      "generation": 1
+    },
+    "b44e3b3cf0c74067e48e600ed573f6c8dffce4232537026c415bc5f521eaf479": {
+      "bytes": 10753077,
+      "lines": 6998,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "b9f789afaf8a79c689f5ecaef90d601d4adb706c573445f3b871362a8c8648ce",
       "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
       "generation": 1
     },

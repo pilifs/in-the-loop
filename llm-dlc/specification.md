@@ -773,6 +773,8 @@ A missing or damaged segment still fails. `check --rendered` requires the corres
 A cut binds the exact scanner, generation, offsets, per-record digest and predecessor, and the uncompressed
 JSONL digest and length. The restricted index identifies which source records a decision affects. Each rendition
 keeps its own immutable identity. A later append or correction can reuse unchanged redacted segments.
+An explicit [offline worker capture](../factory/clients/README.md#seal-and-verify-a-private-trace) uses the same
+store for a verified provider prefix and does not register a session for publication.
 
 `sync.py writer work private-transfer --limit N` claims individual admitted deliveries and assembles their
 legacy gzip files from verified segments outside the writer lock. It records completion after the ordinary

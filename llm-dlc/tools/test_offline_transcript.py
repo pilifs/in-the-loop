@@ -1,5 +1,5 @@
 """Run the worker transports against synthetic memory-only replies, reopening the files between operations."""
-from contextlib import redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
 from copy import deepcopy
 from io import StringIO
 import json
@@ -7,7 +7,7 @@ import os
 from pathlib import Path
 import tempfile
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 import uuid
 
 from factory.base.problem import Problem
@@ -15,8 +15,10 @@ from factory.base.refs import WriterError
 from factory.clients import agent_client, continuity, managed_worker, offline_transcript as transcript, pi_client
 from factory.clients import harness_standin as scripted
 from factory.clients.trial_transport import Pi, OpenCode
+from factory.older.sync_commands import writer
 from cache_files import sha256
 from capture_store import CaptureStore
+import capture_store
 import redactor
 import pi_transcript
 import opencode_transcript
@@ -145,6 +147,104 @@ class Conversation(unittest.TestCase):
 
     def test_pi_private_capture_redacts_every_text_field(self):
         self.redaction_case("pi")
+
+    def writer_command(self, *args, code=0):
+        out, err = StringIO(), StringIO()
+        services, authority = Mock(), Mock(root=self.cwd)
+        services.repo.REPO = self.cwd
+        services.state.Redactor.return_value = self.redact
+        services.state.full_audit.return_value = False
+        authority.ref.return_value = "7" * 40
+        with (patch.object(writer, "Authority", return_value=authority),
+              patch.dict(os.environ, AGENT_CLIENT_STATE=str(self.state)),
+              redirect_stdout(out), redirect_stderr(err)):
+            actual = writer.run(services, ["capture", self.trace, *args])
+        self.assertEqual(actual, code)
+        services.traces.transcript_of.assert_not_called()
+        services.traces.transcripts_of.assert_not_called()
+        services.traces.seal_transcripts.assert_not_called()
+        if code:
+            self.assertFalse(out.getvalue())
+            return err.getvalue()
+        if "--verify" in args:
+            services.state.Redactor.assert_not_called()
+        else:
+            services.state.Redactor.assert_called_once_with(at=authority.ref.return_value)
+        self.assertFalse(err.getvalue())
+        result = json.loads(out.getvalue())
+        self.assertEqual(result["session"], self.trace)
+        receipt, = result["cuts"]
+        self.assertIs(receipt["verified"], True)
+        return receipt
+
+    def test_explicit_writer_capture_and_readback_without_registration_or_source(self):
+        self.prepare_capture("opencode")
+        secret = "sk" + "-" + uuid.uuid4().hex
+        self.operation("prompt", "test request " + secret)
+        args = ["--client", self.client]
+        with patch.object(capture_store, "register_activity") as register:
+            opening = self.writer_command(*args, "--cut", "1")
+            end = self.writer_command(*args)
+            self.assertEqual((opening["lines"], end["lines"], end["segmentsReused"]), (2, 4, 2))
+            self.assertEqual(end["provider"]["checkpoint"], self.inspect()["id"])
+            self.assertFalse(secret in json.dumps([opening, end]))
+            register.assert_not_called()
+        self.path.unlink()
+        self.host.unlink()
+        self.path.with_suffix(".opencode.jsonl").unlink()
+        check = ["--verify", opening["cutId"], opening["sha256"]]
+        restored = self.writer_command(*args, *check)
+        self.assertTrue(all(opening[k] == v for k, v in restored.items()))
+        self.writer_command("--client", "pi", *check, code=1)
+        self.writer_command(*args, "--verify", end["cutId"], opening["sha256"], code=1)
+        self.writer_command(*args, "--pending", code=1)
+        self.writer_command("--cut", "1", code=1)
+
+    def test_a_torn_pi_tail_or_interrupted_seal_cannot_duplicate_a_record(self):
+        self.prepare_capture("pi")
+        self.operation("prompt", "first")
+        args = ["--client", "pi"]
+        before = self.writer_command(*args)
+        self.operation("compact")
+        complete = self.file.read_bytes()
+        self.file.write_bytes(complete[:-2])
+        self.writer_command(*args, code=1)
+        self.assertEqual(self.writer_command(*args, "--cut", "2")["cutId"], before["cutId"])
+        self.file.write_bytes(complete + b'{"text":"\xe2')
+        save = capture_store.save
+        def interrupted(path, *values, **options):
+            if path.name == "state.json":
+                raise InterruptedError("synthetic interruption")
+            return save(path, *values, **options)
+        with patch.object(capture_store, "save", side_effect=interrupted):
+            self.writer_command(*args, code=1)
+        recovered = self.writer_command(*args)
+        self.assertEqual((recovered["lines"], recovered["segmentsReused"]), (5, 4))
+        self.assertEqual(recovered["sourceEnd"], len(complete))
+        self.assertEqual(self.writer_command(*args)["cutId"], recovered["cutId"])
+        self.assertEqual(self.seal(full=True)[1]["cutId"], recovered["cutId"])
+        self.file.write_bytes(complete)
+        self.operation("prompt", "resume")
+        self.assertEqual(self.writer_command(*args)["lines"], 9)
+
+    def test_missing_or_mutated_source_and_gaps_never_fall_back_to_a_different_reader(self):
+        self.prepare_capture("pi")
+        self.operation("prompt", "first")
+        args = ["--client", "pi"]
+        self.writer_command("--client", "opencode", code=1)
+        self.writer_command(*args, "--cut", "0", code=1)
+        internal = json.loads(self.path.read_bytes())
+        continuity.persist(self.path, dict(internal, transcriptGap=True))
+        continuity.persist(self.host, dict(self.public, checkpoint=sha256(self.path.read_bytes())))
+        self.writer_command(*args, code=1)
+        early = self.writer_command(*args, "--cut", "1")
+        self.assertEqual(early["lines"], 2)
+        self.file.write_bytes(self.file.read_bytes().replace(b"first", b"other"))
+        self.writer_command(*args, "--cut", "1", code=1)
+        # Even a parser diagnostic containing sensitive data must stay off stderr.
+        synthetic = "sk" + "-" + uuid.uuid4().hex
+        with patch.object(transcript, "provider_prefix", side_effect=ValueError(synthetic)):
+            self.assertFalse(synthetic in self.writer_command(*args, code=1))
 
     examples = {}
     hidden = "omit-reasoning"
