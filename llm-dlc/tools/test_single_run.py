@@ -512,26 +512,29 @@ class ControllerEnd(unittest.TestCase):
                 self.addCleanup(patched.stop)
                 self.assertEqual(set(re.findall(r"\b[12]\.[12]\b", shown(run))), {"2.1"})
 
-    def test_an_assessment_of_a_question_that_has_closed_meanwhile_is_dropped(self):
-        for closed in ("another answer", "the next start asks"):
-            with self.subTest(closed), tempfile.TemporaryDirectory() as tmp:
+    def test_an_assessment_is_shown_and_saved_only_while_its_question_is_open(self):
+        mine, theirs = {"of": "the question that was open"}, {"of": "the watcher who was faster"}
+        for meanwhile, kept in (("nothing", mine), ("another answer", theirs), ("the next start asks", theirs)):
+            with self.subTest(meanwhile), tempfile.TemporaryDirectory() as tmp:
                 run = single_run.Run(Path(tmp), "fixture")
                 run.update(loop=dict(started=conductor.now(), pid=os.getpid()), legs=[{}])
                 ask = lambda: conductor.append_event(run.dir, type="run", needsVerdict=True, deadline=time.time() + 60)
                 ask()
 
                 def slow(run, event):
-                    if closed == "another answer":
+                    if meanwhile == "another answer":
                         conductor.verdict_path(run.dir, 1).write_text('{"verdict": "continue"}')
-                    else:
+                    elif meanwhile == "the next start asks":
                         single_run.prepare_leg_files(run, False, "", "")
                         run.update(legs=[{}, {}])
                         ask()
-                    conductor.keep_assessment(run.dir, 1, {"of": "the watcher who was faster"})
-                    return {"of": "the question that has closed"}
+                    if kept is theirs:
+                        conductor.keep_assessment(run.dir, 1, theirs)
+                    return mine
                 with mock.patch.object(single_run, "assessment", slow):
-                    self.assertIsNone(single_run.next_thing(run, 1e9), "`wait` looks again")
-                self.assertEqual(json.loads(conductor.assessment_path(run.dir, 1).read_text()), {"of": "the watcher who was faster"})
+                    shown = single_run.next_thing(run, 1e9)
+                self.assertEqual(shown and shown["cycle"], mine if kept is mine else None, "otherwise `wait` looks again")
+                self.assertEqual(json.loads(conductor.assessment_path(run.dir, 1).read_text()), kept)
 
     def test_wait_uses_the_latest_end_even_when_it_arrives_after_the_first_poll(self):
         with tempfile.TemporaryDirectory() as tmp, mock.patch.object(single_run, "state", return_value={}):

@@ -50,3 +50,6 @@ The user decided on the same day to close it. `wait` now prints the question's n
 event 3 of the run's second start. `answer` refuses a number whose question has closed and says which one is open. Without
 a number it refuses too, and prints the whole command. So a watcher who still knows the old form loses one step and no
 question.
+
+In a race of real processes with watchers who answer late, 282 of 554 answers reached another question on the code before.
+On the new code all 269 reached the question they named.
