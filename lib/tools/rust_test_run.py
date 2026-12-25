@@ -1,6 +1,7 @@
 """Discover Cargo targets first. A retry can certify only an exact match in the original executable."""
 
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import nullcontext
 import json
 from pathlib import Path
 import re
@@ -8,6 +9,7 @@ import threading
 import time
 import tomllib
 
+import javac_cache
 import run_evidence as evidence
 
 
@@ -202,8 +204,9 @@ def run(command, env, cwd, jobs, seconds, root, journal, retry, cache_name, *, o
     evidence.save(journal.folder / "run.json", journal.doc)
     lock = threading.Lock()
     start = time.monotonic()
-    with ThreadPoolExecutor(max_workers=jobs) as pool:
-        results = list(pool.map(lambda unit: target(unit, journal, retry, lock), units))
+    quick = not engine and journal.doc.get("scope") == "changed-quick"
+    with (javac_cache.enabled(units) if quick else nullcontext(units)) as commands, ThreadPoolExecutor(max_workers=jobs) as pool:
+        results = list(pool.map(lambda unit: target(unit, journal, retry, lock), commands))
     if not wanted and only_cases is None:
         durations = {r["target"]: round(seconds, 1) for r, _, seconds in results if not r["target"].endswith("--doc")}
         try:

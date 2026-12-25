@@ -1,0 +1,67 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261225-035602-compare-cached-and-direct-java-compilati-470c452f5a85",
+  "title": "Compare cached and direct Java compilation in eight quick checker targets",
+  "description": "Compile the eight Rust targets once. Run their changed-quick selection directly, with a cold cache, warm, then directly again. Record child CPU seconds, wall time, and all executed and ignored case names. Fail if the status of any case changes.",
+  "purpose": "test",
+  "workload": "verification",
+  "labels": {
+    "kind": [
+      "library"
+    ],
+    "capability": [
+      "tests:cost"
+    ]
+  },
+  "links": {
+    "paths": [
+      "lib/tools/javac_cache.py"
+    ]
+  },
+  "expected": "All four quick checks pass with identical per-case outcomes. The report records the time of each test program.",
+  "submitted": {
+    "at": "2026-12-25T03:56:02+00:00",
+    "session": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2"
+  },
+  "needs": [
+    {
+      "readiness": "4399f3821fec0da4ea909fdc642214b5755ee295e61d37449823f46781c021e7"
+    }
+  ],
+  "requires": [
+    "cargo",
+    "cc",
+    "java",
+    "javac",
+    "jbmc"
+  ],
+  "resources": {
+    "cpus": 8.0,
+    "memory": "12G",
+    "duration": "18m",
+    "memoryLimit": "16G",
+    "disk": "10G"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Compare direct and cached compiler calls",
+      "run": "set -eu\nexport JAVA_HOME=\"$HOME/.sdkman/candidates/java/25.0.5.0+8-tem\"\nexport PATH=\"$HOME/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin:$JAVA_HOME/bin:$HOME/tools/jj:$PATH\"\nexport TMPDIR=\"$HOME/.cache/in-the-loop/checker-timing\"\nexport CARGO_HOME=\"$TMPDIR/cargo\" XDG_CACHE_HOME=\"$TMPDIR/cache\" CARGO_NET_OFFLINE=true\nregistry=index.crates.io-1949cf8c6b5b557f\nmkdir -p \"$CARGO_HOME/registry/index\" \"$CARGO_HOME/registry/cache/$registry\" \"$XDG_CACHE_HOME/in-the-loop\"\ncp -R \"$HOME/.cargo/registry/index/$registry\" \"$CARGO_HOME/registry/index/\"\ncp -L \"$ITL_CHECKER_CRATES\"/*.crate \"$CARGO_HOME/registry/cache/$registry/\"\ncp \"$HOME/.cache/in-the-loop/python-case-seconds.json\" \"$XDG_CACHE_HOME/in-the-loop/\"\nrustc --version\ncargo --version\njava -version\njavac -version\njj --version\ncargo metadata --manifest-path lib/Cargo.toml --frozen --format-version 1 > /dev/null\nexport CARGO_BUILD_JOBS=8 CARGO_TARGET_DIR=\"$TMPDIR/target\" CARGO_BUILD_BUILD_DIR=\"$TMPDIR/build\"\ncargo test --locked --manifest-path lib/Cargo.toml --profile test-fast --no-run --test claims --test values --test loops --test heap --test effects --test summaries --test conformance --test environment\npython3 - <<'PYTHON'\nimport json, os, resource, sys, time\nfrom pathlib import Path\nsys.path.insert(0,'lib/tools')\nimport test_costs, run_evidence, default_run\n\nfiles = 'claims values loops heap effects summaries conformance environment'.split()\nchanges = ['lib/tests/'+name+'.rs' for name in files]\ndef cpu():\n    r = resource.getrusage(resource.RUSAGE_CHILDREN)\n    return r.ru_utime + r.ru_stime\nresults = []\nwith default_run.lock():\n    for policy in ('direct', 'cold', 'warm', 'direct'):\n        os.environ['ITL_JAVAC_CACHE'] = '0' if policy == 'direct' else '1'\n        print('compiler policy',policy,flush=True)\n        start,used,report = time.monotonic(),cpu(),{}\n        code=test_costs.run_tier('default', only='rust', changed=changes, rust_jobs=4, slow=False, workload='measurement', evidence=report)\n        row=dict(policy=policy,seconds=time.monotonic()-start,cpu=cpu()-used,build=report['buildSeconds'],scope=report['scope'],result=report['result'],id=report['id'],tests={},status={})\n        for a in report['attempts']:\n            f=run_evidence.home()/report['id']/a['log']\n            x=json.loads(f.with_name('attempt.json').read_bytes())\n            if x['build'] or x['number']!=1:\n                continue\n            row['tests'][x['target']]=x['seconds']\n            row['status'][x['target']]=sorted((c['name'], c['status']) for c in x['cases'])\n        assert set(row['tests'])==set(changes) and report['scope']=='changed-quick'\n        row['executed']=sum(st=='passed' for group in row['status'].values() for _,st in group)\n        print('comparison', {k:v for k,v in row.items() if k!='status'})\n        results.append(row)\n        Path('cache-comparison.json').write_text(json.dumps(results,indent=2))\n        if code or row['status'] != results[0]['status']:\n            raise SystemExit('One of the quick checks failed or its case results changed')\n\nPYTHON\n",
+      "cwd": ".",
+      "phase": "test",
+      "promises": {
+        "tests": {
+          "min": 500,
+          "reader": "repository-test-runner"
+        }
+      }
+    }
+  ],
+  "outputs": [
+    "cache-comparison.json"
+  ],
+  "format": 5
+}
