@@ -989,6 +989,14 @@
       "log_sha256": "e558f1ca5362f2cc8dad55f61d971995283c79841cf339a32fdbe02317655952"
     },
     {
+      "change_id": "purqlqnpnrtnpuqrokxkssstkukuuqpr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep outside results and skip unverifiable receipts one at a time",
+      "body": "The keeper can see results on heads outside the job queue. Save where it found each receipt, then check only that job and commit when comparing the look. A missing, damaged, misidentified or unknown result leaves the missing build check unread. Keep comparing valid entries and later looks. Malformed result locations still fail validation.\n\nReplaces 78b0a08c4b2d. Tested all four failures alongside a valid receipt and a later good look. All 1,780 quick tests passed and all 192 saved cases agreed. No live journal, decision rule or scheduler changes.",
+      "log_sha256": "00f9342baae891a6d9bc02e400675df5c36c5daff24336d8137ee749c91f30b2"
+    },
+    {
       "change_id": "pqnoyzwtotrswoyyvkxskltwnxyylxmw",
       "commit_id": null,
       "immutable": false,
@@ -1006,6 +1014,15 @@
     }
   ],
   "logs": {
+    "00f9342baae891a6d9bc02e400675df5c36c5daff24336d8137ee749c91f30b2": {
+      "bytes": 44572332,
+      "lines": 37423,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "84c59394e6f9fb70c5baf0f4c6e45fce6f753969c98ea5ae3db69da486ca9547",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
     "019a0d5ec4a624d7290f54c0f8042e43c9ae07010befb92cabcf5396cae4357e": {
       "bytes": 41838048,
       "lines": 35320,
@@ -1546,6 +1563,15 @@
       "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
       "generation": 1
     },
+    "e39cedb02a519d642557fb27afb08e4f38ef6b78623ff4946c9e43172732a6ca": {
+      "bytes": 44717106,
+      "lines": 37622,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "70f6f4150601f4ae5da899678e0156905004ee2c44a5d37297c6993b21de0fcc",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
     "e4824789a0023f6661cb0c0ad1550ed8c7244c2eb1d279756b4ee2ca085b44ba": {
       "bytes": 6516890,
       "lines": 3762,
@@ -1561,6 +1587,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "01748c21940e165582a76487010121acfdd9856cb0d7110bcec253c9df0b0948",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
+    "e558f1ca5362f2cc8dad55f61d971995283c79841cf339a32fdbe02317655952": {
+      "bytes": 44432843,
+      "lines": 37292,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "ed21b6332420edfc093786ade76af9a389cb025cd0ecf1fcea1f68c532b68295",
       "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
       "generation": 1
     },
@@ -1633,24 +1668,6 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "d0e54c5af530f0fdc0e05aeaa0dd75a2bfe797d085a180489954e60b82c52058",
-      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
-      "generation": 1
-    },
-    "e558f1ca5362f2cc8dad55f61d971995283c79841cf339a32fdbe02317655952": {
-      "url": null,
-      "bytes": 44432843,
-      "lines": 37292,
-      "gzip_bytes": null,
-      "cutId": "ed21b6332420edfc093786ade76af9a389cb025cd0ecf1fcea1f68c532b68295",
-      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
-      "generation": 1
-    },
-    "e39cedb02a519d642557fb27afb08e4f38ef6b78623ff4946c9e43172732a6ca": {
-      "url": null,
-      "bytes": 44717106,
-      "lines": 37622,
-      "gzip_bytes": null,
-      "cutId": "70f6f4150601f4ae5da899678e0156905004ee2c44a5d37297c6993b21de0fcc",
       "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
       "generation": 1
     }

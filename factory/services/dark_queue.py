@@ -271,13 +271,45 @@ class _JobSpecs:
         self._spec_bytes += raw_size
 
 
+def _receipt_heads(look: dict) -> dict:
+    other = look.get("otherResults", {})
+    if not isinstance(other, dict) or any(not isinstance(head, str) or not _OID.fullmatch(head) for head in other.values()):
+        raise Problem("invalid result commit in the keeper look")
+    return other
+
+
+def _other_results(look: dict) -> dict:
+    """Only receipts the keeper located on other heads. Those heads need not be queue revisions."""
+    import pipeline
+    import scheduling
+    found = {}
+    for job, head in _receipt_heads(look).items():
+        for shape in ("flat", "sharded"):    # Same precedence as pipeline.Statuses.
+            raw = pipeline.show(head, pipeline.layout.result_rel(job, shape) + "/result.json")
+            if raw is not None:
+                break
+        try:
+            receipt = json.loads(raw) if raw else None
+        except (ValueError, RecursionError):
+            continue
+        if not isinstance(receipt, dict) or receipt.get("id") != job or receipt.get("status") not in (*scheduling.TERMINAL, "cancelled"):
+            # No evidence for this job. Its missing build check stays unread.
+            continue
+        # A committed receipt prevents another request even for a cancellation
+        # collected by name. In that case there is no terminal prerequisite outcome.
+        found[job] = None if receipt["status"] == "cancelled" else receipt["status"]
+    return found
+
+
 def asked(part: str, look: dict, attempts: list, kept: dict, *, committed: _CommittedResults | None = None,
           specs: _JobSpecs | None = None) -> dict:
     """All that the rule of this PART needs, with what the commits say."""
     keeper = part == "keeper"
     try:
         results = committed.get(look["revs"]) if committed is not None else dark_jobs.results(look["revs"])
-        statuses = results | (dark_jobs.nearby(look) if keeper else dark_jobs.ended(attempts, look))
+        # Never add a look's other receipts to the cache shared by identical queues.
+        observed = _other_results(look) | dark_jobs.nearby(look) if keeper else dark_jobs.ended(attempts, look)
+        statuses = results | observed
         return {"look": look, "statuses": statuses, "files": dark_jobs.read(look, statuses), **({} if keeper else {"kept": kept})}
     except BaseException:
         if committed is not None:
@@ -304,7 +336,8 @@ def commits_of(root: Path, *, specs: _JobSpecs | None = None):
 
 def gone(root: Path, look: dict) -> str | None:
     """A commit of the pass that Git no longer has. Any other trouble with Git is an error."""
-    said = subprocess.run(["git", "cat-file", "--batch-check"], cwd=root, input="\n".join(look["revs"]), capture_output=True, text=True, check=True)
+    revs = dict.fromkeys([*look["revs"], *_receipt_heads(look).values()])
+    said = subprocess.run(["git", "cat-file", "--batch-check"], cwd=root, input="\n".join(revs), capture_output=True, text=True, check=True)
     return next((line.split()[0] for line in said.stdout.splitlines() if line.endswith(" missing")), None)
 
 

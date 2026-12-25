@@ -248,6 +248,11 @@ somebody has to collect, for which jobs a runner is needed, and which builds nob
 - **A cancelled job can still have a claim.** The runner drops the job from its running list before releasing the claim.
   It saves the claim IDs it saw when scanning the queue. A job claimed at that scan stays out of that queue even if
   the worker releases it before the pass is saved. Only a later scan can put the cancelled job back.
+- **The keeper can see results outside the queue.** A visible or retained Git head may hold a result even when no
+  workspace supplying jobs has it. The keeper then skips the build check. It saves the job ID and the exact commit
+  that held the result. The comparison checks each receipt separately. If one is missing, damaged, for another job
+  or has an unknown status, the comparison skips just that receipt. The missing build check stays `unread`.
+  Older looks still lack that evidence. Other jobs and later looks get no results from that commit by implication.
 - **What came of a start is compared too.** `itl` follows each start to the end of its attempt, which it learns from the next look that the
   runner saves. So it knows at every look which jobs should be at work, and the runner's own list has to say the same. After a difference
   that list counts, so one cause shows up only once.

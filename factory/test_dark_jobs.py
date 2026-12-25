@@ -339,7 +339,7 @@ class RunnerNoticeObservations(unittest.TestCase):
         def now(cls, tz=None):
             return cls(2026, 12, 24, 21, 37, 9, tzinfo=timezone.utc)
 
-    def _run_view(self, root, *, jobs, pid, elsewhere=None, code_digest="e" * 64, reads=None):
+    def _run_view(self, root, *, jobs, pid, elsewhere=None, code_digest="e" * 64, reads=None, recorded=None):
         config = {"runner": {"state_dir": root, "machine_name": "fixture",
                              "readiness_dir": str(root / "readiness"), "fetch_allow": []}}
         store = mock.Mock()
@@ -347,7 +347,7 @@ class RunnerNoticeObservations(unittest.TestCase):
         store.check.return_value = {"state": "satisfied", "why": "fixture"}
         reads = reads or {"level": 13, "landedLevel": 13, "handsOver": False, "code": {"digest": code_digest}}
         fixtures = dict(
-            collected_index={}, recorded_on_heads={}, queued_jobs=[(j, j["id"], "rev") for j in jobs],
+            collected_index={}, recorded_on_heads=recorded or {}, queued_jobs=[(j, j["id"], "rev") for j in jobs],
             runner_pid=pid, workspace_elsewhere=elsewhere, runner_record={},
             format_read=reads, drain_mark=None, permits_now=None, load_priorities={},
             originals=None, repo_store=None, validate=[], project_problems=[], plan=None,
@@ -371,6 +371,26 @@ class RunnerNoticeObservations(unittest.TestCase):
         look = dark_jobs.keeper_saw({"look": saved})
         shadow = dark_jobs.due(look, dark_jobs.nearby(look), files(jobs))
         return status, actual, saved, shadow
+
+    def test_keeper_saves_the_source_of_a_result_outside_the_queue(self):
+        from factory.services import dark_queue
+        head = "c" * 40
+        with tempfile.TemporaryDirectory() as td:
+            _, actual, saved, before = self._run_view(Path(td), jobs=[READER, OTHER], pid=None,
+                                                       recorded={"reader": head, "unrelated": head})
+        # The real view saw a receipt, so it never asked the build store.
+        self.assertEqual(actual, {"runner": ["other"]})
+        self.assertNotIn("reader", saved["builds"])
+        self.assertEqual(before, actual | {"unread": ["reader"]})
+        self.assertEqual(saved["otherResults"], {"reader": head})
+        look = dark_jobs.keeper_saw({"look": saved})
+        with mock.patch.object(dark_jobs, "results", return_value={}), \
+                mock.patch.object(dark_jobs, "read", return_value=files([READER, OTHER])), \
+                mock.patch.object(pipeline, "recorded_on_heads", side_effect=AssertionError("live heads")), \
+                mock.patch.object(pipeline, "show", return_value=b'{"id":"reader","status":"failed"}') as show:
+            given = dark_queue.asked("keeper", look, [], {})
+        show.assert_called_once_with(head, "verification/results/reader/result.json")
+        self.assertEqual(dark_jobs.due(**given), actual)
 
     def test_recorded_inputs_distinguish_every_runner_notice_decision_local_and_away(self):
         with tempfile.TemporaryDirectory() as td:

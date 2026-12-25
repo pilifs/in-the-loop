@@ -483,8 +483,12 @@ def _look(status, automatic, looked):
         "handsOver": bool(reads.get("handsOver")),
     }
     at = looked["at"].isoformat() if "at" in looked else status.get("generatedAt")
+    # The receipt search also sees heads that supply no jobs to this queue.
+    # Keep the exact location from the view, without taking a second snapshot.
+    other = {job: result["commit"] for job, result in results.items() if result.get("where") == "other-head"}
     return {"stopped": False, "meanwhile": [], **looked, "at": at, "automatic": automatic,
             "revs": (status.get("snapshot") or {}).get("queueHeads"), "permits": status.get("setupPermits"), "drain": status.get("drain"),
+            **({"otherResults": other} if other else {}),
             "storage": status.get("storageWait"), "level": reads.get("landedLevel" if reads.get("handsOver") else "level"),
             "running": [job for job, row in rows.items() if row["state"] == "running"],
             "finished": {job: [r.get("status"), r.get("finishedAt"), bool(r.get("attention") or r.get("pipelineError"))] for job, r in finished.items()},
