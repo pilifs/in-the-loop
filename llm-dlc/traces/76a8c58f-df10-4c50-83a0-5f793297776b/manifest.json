@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T18:46:08.169Z",
-  "ended": "2026-12-25T22:39:52.453Z",
-  "duration_seconds": 100424,
+  "ended": "2026-12-25T23:22:59.549Z",
+  "duration_seconds": 103011,
   "stats": {
-    "turns": 66,
-    "api_calls": 670,
-    "tool_calls": 969,
+    "turns": 69,
+    "api_calls": 708,
+    "tool_calls": 1022,
     "tool_errors": 11,
-    "compactions": 7,
+    "compactions": 8,
     "peak_context_tokens": 566869,
     "usage": {
-      "input_tokens": 1472,
-      "output_tokens": 873808,
-      "cache_read_input_tokens": 184941181,
-      "cache_creation_input_tokens": 4357273
+      "input_tokens": 1554,
+      "output_tokens": 933284,
+      "cache_read_input_tokens": 201774329,
+      "cache_creation_input_tokens": 4603983
     }
   },
   "tools": {
-    "Bash": 953,
+    "Bash": 1006,
     "CronCreate": 3,
     "CronDelete": 3,
     "Read": 3,
@@ -143,24 +143,38 @@
     {
       "index": 7,
       "started": "2026-12-25T21:06:51.446Z",
-      "ended": "2026-12-25T22:39:52.453Z",
-      "turns": 8,
-      "api_calls": 77,
+      "ended": "2026-12-25T23:20:12.288Z",
+      "turns": 11,
+      "api_calls": 110,
       "usage": {
-        "input_tokens": 168,
-        "output_tokens": 106690,
-        "cache_read_input_tokens": 19514578,
-        "cache_creation_input_tokens": 419436
+        "input_tokens": 240,
+        "output_tokens": 161757,
+        "cache_read_input_tokens": 35780390,
+        "cache_creation_input_tokens": 543484
       },
-      "peak_context_tokens": 441563
+      "peak_context_tokens": 565611
+    },
+    {
+      "index": 8,
+      "started": "2026-12-25T23:20:54.625Z",
+      "ended": "2026-12-25T23:22:59.549Z",
+      "turns": 0,
+      "api_calls": 5,
+      "usage": {
+        "input_tokens": 10,
+        "output_tokens": 4409,
+        "cache_read_input_tokens": 567336,
+        "cache_creation_input_tokens": 122662
+      },
+      "peak_context_tokens": 144213
     }
   ],
   "log": {
-    "sha256": "637237a148745d7abb8425ded65e850e3661c4f7d6f189d7bf67c92e79fe7d42",
-    "bytes": 9153685,
-    "lines": 7669,
+    "sha256": "56749dd19836695d89fda699ed857cfd5c2ade971957916b45c99462d83ff03c",
+    "bytes": 9597398,
+    "lines": 8114,
     "gzip_bytes": null,
-    "cutId": "bc3c02e7ea05a635521b1e22d5db69dc5abf47edd4fa181018ca674044bc6e2f",
+    "cutId": "edcb647461cc3ea558cac33b37508714712ab3269ff0a30a42922259f8efca41",
     "generation": 1,
     "stream": "76a8c58f-df10-4c50-83a0-5f793297776b"
   },
@@ -589,6 +603,14 @@
       "summary": "Free an offline session when a stop hits before the request is sent",
       "body": "The host saves its intent, then the worker saves its own, then the request goes out. A stop between these steps left the session pending for good, and reconcile refused it although nothing had been sent. The worker now takes its intent back until the first byte. An unchanged private binding tells the host that a later request never began, so the host returns to the previous turn. After a crash reconcile does the same and answers unstarted. Without that proof a session stays blocked as before.\n\nA compaction that Pi had refused before the stop keeps the phase failed. A second, different end used to cost the session its transcript from then on.\n\nChecked with both scripted clients through host and sandbox, stopped or killed at exact moments and followed by a prompt, a compaction and another prompt, and with simulated conversations that go on after stops, model errors and empty replies. The changed quick tests and 199 replays pass. The slower tests and the release programs did not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "637237a148745d7abb8425ded65e850e3661c4f7d6f189d7bf67c92e79fe7d42"
+    },
+    {
+      "change_id": "nywpmqwvkytnwrrskvzxxmnlqtxoyyqm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Follow OpenCode when it continues a turn by itself",
+      "body": "After an empty reply or one cut by the output limit, OpenCode 2.6.7 adds a message of its own and asks the model again, at most twice. After a passing provider error it takes another step. The reader refused the added message or reported the turn as failed, so a session could stay blocked. It now accepts exactly these two texts at the place where the client adds them, and the last step and the closing idle row decide how the turn ended.\n\nThe client gets five seconds instead of about one to confirm a stop, and the host waits ten before it ends the sandbox. A stop without a confirmation leaves the session blocked.\n\nChecked with 1,300 simulated conversations, none wrong (76 of 80 wrong before), eleven counter-checks that stay blocked, 181 quick test files and 207 replays. 1,973 slower tests were not run. No real client has run on this revision yet.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "56749dd19836695d89fda699ed857cfd5c2ade971957916b45c99462d83ff03c"
     }
   ],
   "logs": {
@@ -967,6 +989,15 @@
       "lines": 7669,
       "gzip_bytes": null,
       "cutId": "bc3c02e7ea05a635521b1e22d5db69dc5abf47edd4fa181018ca674044bc6e2f",
+      "stream": "76a8c58f-df10-4c50-83a0-5f793297776b",
+      "generation": 1
+    },
+    "56749dd19836695d89fda699ed857cfd5c2ade971957916b45c99462d83ff03c": {
+      "url": null,
+      "bytes": 9597398,
+      "lines": 8114,
+      "gzip_bytes": null,
+      "cutId": "edcb647461cc3ea558cac33b37508714712ab3269ff0a30a42922259f8efca41",
       "stream": "76a8c58f-df10-4c50-83a0-5f793297776b",
       "generation": 1
     }

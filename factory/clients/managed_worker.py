@@ -56,6 +56,7 @@ def box(scratch, archive=None, *, managed=False):
 
 MODEL = "fixture/local"
 SCHEMA = "itl-offline-worker/v1"
+GRACE = 10  # seconds for the worker to confirm a stop, save its receipt and end its client
 VIA = {"opencode": "http", "pi": "rpc"}
 CHECK = policy.CHECK
 
@@ -368,7 +369,7 @@ def exchange_stream(child, request, timeout):
             with suppress(OSError):
                 child.stdin.close()
             try:
-                child.wait(3)
+                child.wait(GRACE)
             except subprocess.TimeoutExpired:
                 child.kill()
 

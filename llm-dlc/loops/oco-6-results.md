@@ -18,3 +18,23 @@ A bounded experiment changed the condition in memory and reran the test.
 
 This check covers a later request in an existing session. A first launch
 has no earlier binding to restore.
+
+## Replies that OpenCode continues by itself
+
+OpenCode 2.6.7 does not end a turn at an empty reply or at one cut by the
+output limit. It adds a message of its own with a fixed text and asks the
+model again, at most twice. A passing provider error leaves the failed step
+in the history and a new one follows. The reader took each of these for the
+end of the turn or refused the added message, so the session stayed blocked.
+
+Simulated conversations now follow the client's source here.
+
+| Version | Conversations | Wrong |
+|---|---|---|
+| `21dd5d068e91` | 80 | 76 |
+| This change | 1,300 | 0 |
+
+Eleven counter-checks stay blocked, among them an added message with any
+other text. The client also gets five seconds instead of about one to confirm
+a stop, and the host waits ten before it ends the sandbox. Without the
+confirmation a session stays blocked, so waiting is the cheaper mistake.

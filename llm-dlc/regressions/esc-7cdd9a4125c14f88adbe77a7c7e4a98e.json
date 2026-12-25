@@ -1,0 +1,45 @@
+{
+  "id": "esc-7cdd9a4125c14f88adbe77a7c7e4a98e",
+  "date": "2026-12-25",
+  "classification": "escape",
+  "stage": "review",
+  "originalRun": "unknown",
+  "detectingRun": "oco-6 source check before the real-client runs, about 23:14 UTC",
+  "head": "41c34c4d6f4af0352de704ad69e5ce603af06ed9",
+  "evidence": "llm-dlc/loops/oco-6-results.md#replies-that-opencode-continues-by-itself",
+  "paths": [
+    "factory/clients/opencode_messages.py",
+    "llm-dlc/tools/opencode_transcript.py"
+  ],
+  "component": "offline delivery",
+  "symptom": "After an empty reply or one cut by the output limit, the reader refused OpenCode's own follow-up message as an unowned step and the session stayed pending. A provider error that passed on a retry was reported as a failed turn.",
+  "expected": "The last step and the closing idle row decide the turn. The next prompt continues on the same thread.",
+  "invariant": "Only the client's terminal observation ends a turn. Any message we cannot attribute to the client keeps it pending.",
+  "cause": "The reader assumed that an empty, cut or failed step is always the last one.",
+  "miss": "missing scenario",
+  "whyMissed": "The stand-in and the simulated conversations ended the turn at the first such step. OpenCode 2.6.7 asks again up to twice.",
+  "lesson": "Read in the client's source what it does by itself after each kind of ending and give the stand-in the same behavior.",
+  "guards": [
+    {
+      "selector": "llm-dlc/tools/test_client_continuity.py::MessageReplay.test_opencode_goes_on_by_itself_after_a_cut_an_empty_or_a_failed_step",
+      "strategy": "unit",
+      "demonstration": {
+        "kind": "historical",
+        "evidence": "llm-dlc/loops/oco-6-results.md#replies-that-opencode-continues-by-itself"
+      },
+      "claim": "A continued or retried reply settles with the text of its last step, and three empty replies end as failed.",
+      "control": "A follow-up with another text, for the wrong reason or after a complete reply is still refused."
+    }
+  ],
+  "next": "Compare the fixed follow-up texts with the source when the pinned OpenCode version changes.",
+  "differential": {
+    "kind": "historical",
+    "selector": "llm-dlc/tools/test_client_continuity.py::MessageReplay.test_opencode_goes_on_by_itself_after_a_cut_an_empty_or_a_failed_step",
+    "failure": "The earlier reader fails this test at 21dd5d068e91.",
+    "fixed": "All three ways to go on settle, and the four unattributed sequences stay refused.",
+    "evidence": "llm-dlc/tools/test_client_continuity.py"
+  },
+  "gap": "The unit test uses constructed rows. The real client's rows for an empty reply and a retried error have not been read yet.",
+  "owner": "Offline client maintainers",
+  "settledBy": "One offline run with the real OpenCode through an empty reply and a retried provider error."
+}

@@ -320,8 +320,8 @@ match the folder's ownership marker. Older unmarked folders, active stores
 and sessions with a binding stay untouched. Another launch waits for this
 clean-up instead of being refused.
 The host saves its intent before permitting delivery. Cancellation asks the
-owned client to stop, then ends the isolated process tree after a short grace
-period. Pi uses the requested compaction timeout within the host deadline.
+owned client to stop. It has five seconds to confirm the end. After ten the
+host ends the isolated process tree. Pi uses the requested compaction timeout within the host deadline.
 
 When the client confirms cancellation, a model error or an empty answer,
 the caller still receives an error. The binding becomes `ready` for the next
@@ -330,6 +330,12 @@ session usage. Nothing resends the request. OpenCode must supply the matching
 closing `idle` message. Pi must settle and its saved entries must agree with
 the idle client. A refused manual compaction can be retried when the native
 history confirms the refusal. A process exit alone cannot release a session.
+
+OpenCode 2.6.7 asks the model again by itself after an empty reply, a reply
+cut by the output limit or a passing provider error. How its last step and
+the execution end decides the turn. After a cut the reply is joined from both
+steps. OpenCode gives up after two more empty or cut replies, and the turn
+then ends as `failed`. Pi ends the turn at the first one.
 
 If the stop reaches the client after its answer has settled, the caller
 still sees the interruption or timeout. The checkpoint says `settled` and

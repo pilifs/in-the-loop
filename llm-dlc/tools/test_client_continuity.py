@@ -93,6 +93,37 @@ class MessageReplay(unittest.TestCase):
             self.assertEqual(pi.tool_status(message), expected)
             self.assertEqual(pi.tool_status(dict(message, isError=False)), "completed")
 
+    # guards: esc-7cdd9a4125c14f88adbe77a7c7e4a98e
+    def test_opencode_goes_on_by_itself_after_a_cut_an_empty_or_a_failed_step(self):
+        """core/src/session/runner/llm.ts adds a message of its own, model-retry.ts just takes another step."""
+        def step(number, said, finish="stop", **fields):
+            return dict(self.reply, id=f"msg_try{number}", finish=finish, content=[dict(type="text", text=said)], **fields)
+
+        def added(number, kind):
+            return dict(id=f"msg_added{number}", type="synthetic", text=pages.CONTINUED[kind], time=dict(created=5))
+
+        self.finish()
+        busy = step(1, "half", "error", error=dict(type="provider.unknown", message="overloaded", status=529))
+        for rows, reply in (([step(1, " "), added(1, "empty"), step(2, "done")], "done"),
+                            ([step(1, "one ", "length"), added(1, "length"), step(2, "two")], "one two"),
+                            ([busy, step(2, "done")], "done")):
+            for end in range(1, len(rows)):  # nothing counts as the end before the idle row
+                seen = self.read(self.user, *rows[:end], managed=True, on_failure=self.fail)
+                self.assertEqual(seen, (None, continuity.Observation()))
+            self.assertEqual(self.read(self.user, *rows, self.idle, managed=True)[1].reply, reply)
+        for rows in ([step(1, " "), added(1, "length"), step(2, "done")], [step(1, " "), step(2, "done")],
+                     [step(1, "done"), added(1, "empty"), step(2, "more")],
+                     [step(1, " "), dict(added(1, "empty"), text="Go on."), step(2, "done")]):
+            with self.assertRaisesRegex(Problem, "unowned"):
+                self.read(self.user, *rows, self.idle, managed=True)
+        tries = [step(1, ""), added(1, "empty"), step(2, ""), added(2, "empty"), step(3, "")]
+        with (patch.dict(self.idle, outcome="failed", error=dict(type="empty-response", message="still empty")),
+              patch.dict(self.info, outcome="failed"), self.assertRaises(continuity.ClientFailure) as caught):
+            self.read(self.user, *tries, self.idle, managed=True)
+        self.assertEqual(caught.exception.subtype, "error_no_result")
+        with self.assertRaises(continuity.ClientFailure):  # a filtered reply ends the turn without an error
+            self.read(self.user, step(1, "I can", "content-filter"), self.idle, managed=True)
+
     def test_each_sibling_binds_its_input_and_a_refusal_can_have_no_command(self):
         second = dict(self.tool, id="other", state=dict(status="running", input=dict(command="false")))
         self.step["content"].append(second)
