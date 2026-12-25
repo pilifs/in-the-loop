@@ -37,6 +37,7 @@ LOCAL_TABLES = ("workspaces", "workspace_heads", "runner_observations", "jobs_by
                 "claims", "attempts", "attempt_events")
 EVENT_TABLES = ("brief_events", "run_events", "activity_positions")
 BRIEFING_TABLES = ("briefs", "runs", "job_origins", "result_owners", "briefing_cuts", "job_order")
+PAIR_TABLES = ("pair_attempt", "pair_manifest", "pair_fragment")
 LOCAL = {"ext2", "ext3", "ext4", "btrfs", "xfs", "zfs", "f2fs", "bcachefs", "overlay"}
 
 
@@ -188,6 +189,21 @@ def _create_tables(db, tables):
                 AND json_extract(doc,'$.type') IS '{table}'
                 AND json_type(doc,'$.version') IS 'integer' AND json_extract(doc,'$.version') IS 1
             )) STRICT, WITHOUT ROWID""")
+
+
+def has_pairs(db):
+    row = db.execute("SELECT doc FROM metadata WHERE key='pairs'").fetchone()
+    if row and row[0] != encoded(dict(type="metadata", version=1, pairs=1)):
+        raise Error("incompatible-pairs")
+    return row is not None
+
+
+def enable_pairs(db):
+    if not has_pairs(db):
+        with db:
+            db.execute("BEGIN IMMEDIATE")
+            _create_tables(db, PAIR_TABLES)
+            db.execute("INSERT INTO metadata VALUES('pairs',?)", (encoded(dict(type="metadata", version=1, pairs=1)),))
 
 
 def has_local(db):

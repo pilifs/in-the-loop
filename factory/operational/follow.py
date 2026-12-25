@@ -9,7 +9,7 @@ from .revision import Code
 from . import database, disclosure, project, query, source, wake
 
 
-def ingest(root, *, follow=False, local=False, briefing=False):
+def ingest(root, *, follow=False, local=False, briefing=False, pairs=False):
     """The supervising process may restart us only after all SQLite and lock handles have closed."""
     try:
         cfg = database.config(root)
@@ -17,13 +17,18 @@ def ingest(root, *, follow=False, local=False, briefing=False):
             raise database.Error("writer-not-requested")
         briefing = briefing or "briefing" in cfg.sources
         local = local or briefing or "local" in cfg.sources
-        code = Code(root, local=local, briefing=briefing) if follow else None
+        pairs = pairs or "pairs" in cfg.sources
+        code = Code(root, local=local, briefing=briefing, pairs=pairs) if follow else None
         path, repo = source.path(root), source.repository(root)
+        pair_monitor = nullcontext()
+        if pairs:
+            from .pairs_refresh import Refresh
+            pair_monitor = Refresh(root, cfg, repo)
         if local:
             from . import local_inputs
             from .local import Session, warning
         monitor = local_inputs.Tracker(root) if local else nullcontext()
-        with database.writer(cfg, code.revision if code else "local", follow) as db, monitor as tracker:
+        with database.writer(cfg, code.revision if code else "local", follow) as db, monitor as tracker, pair_monitor as board:
             session = Session(root, repo, tracker, follow=follow, briefing=briefing,
                               max_age=cfg.max_age_seconds) if local else None
             first, retries, woken, problem, withheld = True, 0, False, None, None
@@ -43,6 +48,8 @@ def ingest(root, *, follow=False, local=False, briefing=False):
                     before = db.total_changes
                     try:
                         check = code.verify if code else lambda: None
+                        if board:
+                            board.tick(db, once=not follow, check=check)
                         project.catch_up(db, root, repo, check=check)
                         if session:
                             try:
@@ -88,7 +95,11 @@ def ingest(root, *, follow=False, local=False, briefing=False):
                         interval = min(1.0, interval)
                     elif session:
                         interval = session.wait_time(interval)
+                    if board:
+                        interval = board.wait_time(interval)
                     woken = wait(interval)
+        if board and board.state != "published":
+            raise database.Error("pairs-unavailable")
         if session and session.withheld:
             raise database.Error(session.withheld)  # asked for with --briefing. The jobs are saved all the same.
         yield query.read(root)

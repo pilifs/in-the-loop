@@ -23,6 +23,7 @@ NEW += ("store result", "store compare", "store rebuild")
 NEW += ("store open",)
 NEW += ("store now",)
 NEW += ("redaction", "redaction list", "redaction show", "redaction impact")
+NEW += ("store pairs", "store pairs-access", "store serve-pairs")
 
 PAIR_COMMANDS = ("pairs", "pairs desk", "pairs join", "pairs leave", "pairs check", "pairs inbox", "pairs decide", "pairs withdraw",
                  "pairs status", "pairs sync", "pairs close")

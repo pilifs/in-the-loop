@@ -1,4 +1,4 @@
-"""The operational store. Initialization, ingestion and explicit rebuild are the only writes."""
+"""The operational store and the separate operator control for its private pairs reader."""
 
 from .. import ROOT
 from ..run import Answer, CHANGE, DONE, LATER, NO, START, WRONG, command
@@ -79,7 +79,7 @@ def _answer(data):
     if data.get("follower_start") == "restart-required":
         lines.append("The follower needs a restart with the landed code and declaration.")
     if data.get("unavailable_sources"):
-        lines.append("This version supports the writer, local observations and briefing.")
+        lines.append("This version supports the writer, local observations, briefing and pairs.")
     if report := data.get("briefing"):
         lines.append(f"Briefing · {report['state']} · activity through {report['through'] or 'unknown'}")
         if "briefs" in report:
@@ -141,15 +141,16 @@ def init():
 
 
 @command("store ingest", START)
-def ingest(*, follow=False, local=False, briefing=False):
+def ingest(*, follow=False, local=False, briefing=False, pairs=False):
     """Catch up to the writer ledger. Use --follow to keep ingesting from the integrated checkout.
 
     --local also observes this checkout's queue, attempts, claims and runner. Use store open to read it.
     --briefing includes --local plus briefs and runs. Use store compare --briefing to check the preview.
+    --pairs also observes the pairs desk every 15 seconds while following, with a separate private permit.
     The follower spaces out full local readings and warns after three consecutive discarded readings.
     One foreground process owns ingestion at a time. Restart a follower when its code changes."""
     from ..operational import follow as stream
-    return map(answer, stream.ingest(ROOT, follow=follow, local=local, briefing=briefing))
+    return map(answer, stream.ingest(ROOT, follow=follow, local=local, briefing=briefing, pairs=pairs))
 
 
 @command("store now")
@@ -163,6 +164,73 @@ def preview():
     if isinstance(result, Answer):
         return result
     return Answer([f"Briefing unavailable · {result['state']}"], result, code=LATER)
+
+
+@command("store pairs")
+def pairs():
+    """Check the status, validity and two source pins of the permitted pairs board.
+
+    Use --json for the complete guarded answer. No reading starts ingestion.
+    A refusal or unavailable observation returns 3 and carries no private diagnostic."""
+    import json
+    from ..operational import pairs_read
+    status, payload = pairs_read.read(ROOT)
+    data = json.loads(payload)
+    lines = [f"Pairs · {data['state']}"]
+    if status == 200:
+        lines += [f"Scope {data['scope']} · epoch {data['epoch']} · version {data['version']}",
+                  f"Checked {data['checkedAtMs']} · expires {data['expiresAtMs']} (UTC milliseconds)",
+                  f"workPin {data['workPin']} · writerPin {data['writerPin'] or 'unknown'}"]
+    return Answer(lines, data, code=DONE if status == 200 else LATER)
+
+
+@command("store pairs-access", CHANGE)
+def pairs_access(action, *, scope=None, audience=None, kept="strict"):
+    """Deny access or authorize a fresh observation for one pairs viewer scope.
+
+    Use deny to switch off. To allow, supply --scope with 32 lower-case hex characters
+    and --audience fixture (isolated rehearsal) or loopback (operator terminal only).
+    --kept strict blocks permanent holds. Use independent only with explicit approval
+    to treat the board as separate from kept cases. Pending and unknown decisions always block."""
+    from ..operational import database, pairs_policy
+    try:
+        pairs_policy.configure(ROOT, database.config(ROOT), action, scope=scope, audience=audience, kept=kept)
+    except Exception:
+        return Answer(["Pairs access change failed."], {"state": "unchanged"}, code=NO)
+    state = "disabled" if action == "deny" else "needs-refresh"
+    return Answer([f"Pairs access · {state}"], {"state": state})
+
+
+@command("store serve-pairs", START)
+def serve_pairs(*, socket):
+    """Serve GET /v1/pairs on a private Unix socket in the foreground.
+
+    Give --socket an absolute path in a dedicated 0700 directory outside the checkout and store.
+    A request never starts ingestion. Stop with Ctrl-C or SIGTERM. No other operation is supported."""
+    from pathlib import Path
+    import signal
+    from threading import Event
+    from ..operational import database, pairs_read
+    from ..services import pairs_provider
+
+    stop = Event()
+    try:
+        path = Path(socket)
+        if (path.is_relative_to(database.config(ROOT).path.parent) or path.is_relative_to(ROOT) or
+                any((folder / ".git").exists() or (folder / ".jj").exists() for folder in path.parents)):
+            raise ValueError
+        previous = {}
+        try:
+            for sig in (signal.SIGINT, signal.SIGTERM):
+                previous[sig] = signal.signal(sig, lambda *_: stop.set())
+            totals = pairs_provider.serve(path, lambda: pairs_read.read(ROOT), stop)
+        finally:
+            for sig, handler in previous.items():
+                signal.signal(sig, handler)
+    except (ValueError, OSError, RuntimeError, database.Error):
+        return Answer(["Pairs socket unavailable."], {"state": "unavailable"}, code=NO)
+    return Answer(["Pairs provider stopped.", " ".join(f"{k}={v}" for k, v in totals.items())],
+                  {"state": "stopped", "outcomes": totals})
 
 
 @command("store open")

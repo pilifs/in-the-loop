@@ -13,24 +13,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-25T17:44:21.065Z",
-  "duration_seconds": 3457014,
+  "ended": "2026-12-25T18:10:10.446Z",
+  "duration_seconds": 3458564,
   "stats": {
-    "turns": 5002,
-    "api_calls": 23813,
-    "tool_calls": 22270,
+    "turns": 5005,
+    "api_calls": 23831,
+    "tool_calls": 22298,
     "tool_errors": 241,
     "compactions": 74,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 58200,
-      "output_tokens": 11440346,
-      "cache_read_input_tokens": 7413027686,
-      "cache_creation_input_tokens": 45990113
+      "input_tokens": 58244,
+      "output_tokens": 11455166,
+      "cache_read_input_tokens": 7419442149,
+      "cache_creation_input_tokens": 46043704
     }
   },
   "tools": {
-    "Bash": 21407,
+    "Bash": 21435,
     "SendMessage": 343,
     "Edit": 120,
     "TaskStop": 85,
@@ -1176,24 +1176,24 @@
     {
       "index": 74,
       "started": "2026-12-25T17:03:19.469Z",
-      "ended": "2026-12-25T17:44:21.065Z",
-      "turns": 10,
-      "api_calls": 48,
+      "ended": "2026-12-25T18:10:10.446Z",
+      "turns": 13,
+      "api_calls": 66,
       "usage": {
-        "input_tokens": 110,
-        "output_tokens": 46976,
-        "cache_read_input_tokens": 9766488,
-        "cache_creation_input_tokens": 323601
+        "input_tokens": 154,
+        "output_tokens": 61796,
+        "cache_read_input_tokens": 16180951,
+        "cache_creation_input_tokens": 377192
       },
-      "peak_context_tokens": 337653
+      "peak_context_tokens": 391758
     }
   ],
   "log": {
-    "sha256": "95bd4c01a86cc6918ab8637fd5bfd5669deb6927ef3d425542fb8bafaec7b9b8",
-    "bytes": 105922323,
-    "lines": 133696,
+    "sha256": "518c5d3a3e235972fd2db61e5d55b7dba8173c0449c2dc69cf60fbebc772389c",
+    "bytes": 106109899,
+    "lines": 133894,
     "gzip_bytes": null,
-    "cutId": "8b576b41e561df7900267358f619962986ba4d54024e8d3ae2536546d23619c8",
+    "cutId": "d6bedd0d36403e086b73dd8ea19175bdb9ca94c9f820e04d5cfcb85c35c1b6b9",
     "generation": 1,
     "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f"
   },
@@ -59977,6 +59977,14 @@
       "summary": "Job results · 1 passed",
       "body": "Outputs applied for 0 of the 1 job(s); 1 declared or produced none. 20261225-174439-test-stream-and-paired-proofs-after-corr-2593260745f3: passed: 7 passed step(s) in 7m00s, peak 3.3 GiB (estimated 8m00s, 6.0 GiB); signals: cargo:tests×1 Collected by the shared verification keeper.",
       "log_sha256": "95bd4c01a86cc6918ab8637fd5bfd5669deb6927ef3d425542fb8bafaec7b9b8"
+    },
+    {
+      "change_id": "rppztztzzyuozuzpsvnrnmvxquymlrst",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the Factory side of the pairs web view",
+      "body": "Brings in 56734f4c8b8e: the private pairs provider, its board contract and the store commands store pairs, store pairs-access and store serve-pairs. It stays switched off until an operator gives a permit.\n\nThe only source conflict was in factory/test_run.py, where the redaction commands (f072bc68d0b4) and the pairs commands each add a line to the list of new commands. Both lines stay. lib/tests/costs.json was rendered again from the merged sources.\n\n217 of 217 quick test files and 192 saved replays passed on the merge. No slow tests ran.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "518c5d3a3e235972fd2db61e5d55b7dba8173c0449c2dc69cf60fbebc772389c"
     }
   ],
   "logs": {
@@ -85189,6 +85197,15 @@
       "lines": 133696,
       "gzip_bytes": null,
       "cutId": "8b576b41e561df7900267358f619962986ba4d54024e8d3ae2536546d23619c8",
+      "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+      "generation": 1
+    },
+    "518c5d3a3e235972fd2db61e5d55b7dba8173c0449c2dc69cf60fbebc772389c": {
+      "url": null,
+      "bytes": 106109899,
+      "lines": 133894,
+      "gzip_bytes": null,
+      "cutId": "d6bedd0d36403e086b73dd8ea19175bdb9ca94c9f820e04d5cfcb85c35c1b6b9",
       "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
       "generation": 1
     }

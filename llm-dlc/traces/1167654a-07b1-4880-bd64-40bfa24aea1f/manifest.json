@@ -657,6 +657,30 @@
       "log_sha256": "398fd2afbeab04c2bb954640e0eef8756fd3589cc48a2ef1f09cb30f4e59791a"
     },
     {
+      "change_id": "zzwuvmyrllrrypomztrzwnlnnzsxsmrt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Tell a silent seat apart from a left out report on the board",
+      "body": "A participant who has not reported yet made the whole pairs board partial, and so did one who closed without a report, for as long as that round stayed among the last eight. The desk sees no gap there. The board now says assigned and stays complete. A report that is left out because its owner was replaced is still a gap, also after closing.\n\nWork that a previous owner resumed still ends that owner's stop. Without it the successor was asked to check holding.\n\nChecked with 4,000 made-up histories against the desk, the contract's checker and the viewer's decoder. Both new tests fail on the code before. Quick targets 4 of 4 and 192 replays agree. No slow tests ran.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "064192c15336f4014606ecffd23ffbbe13b3bf5401bda62cfe296c370fa3fe8c"
+    },
+    {
+      "change_id": "uxtxxozkvmxymnnumvyrrtvnzyxlmsyw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Find the packed baseline and keep the pairs board steady",
+      "body": "The access check read packed-refs with a limit of 4 MB. In the integrated checkout that file has 26.5 MB and holds the writer's baseline, so every permit would have been refused and the page would have stayed withheld. The one line is now looked up in the mapped file, up to 256 MB.\n\nThree smaller faults, each seen with the real follower on a made-up journal. A finished reading was thrown away when the ingester was busy for ten seconds, although it was valid for fifty more. It now waits up to 25 seconds. A failed refresh started a new epoch, and the viewer then drops its comparison. The failed version stays hidden, and the next one goes on in the same epoch. The first failure is followed by a second look after two seconds. A read that met a publication answered unavailable for about 30 ms. The guarded read now tries again twice, and a refusal still counts at once.\n\nKilled at every write of a publication and of a failure, a reader saw one whole board or none, and the next publication worked. The new tests cover each fault. Quick targets 188 of 188 and 192 replays agree. No slow tests ran.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "12099643b1e01b6c380126348329c111c19d43e17cecf4aae70a04cc49fe473b"
+    },
+    {
+      "change_id": "xmrvvzsrzyyopzunowytyzvwryzxynpl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Ask the writer only about rounds the pairs board shows",
+      "body": "Each refresh asked the writer about every revision that was ever handed over. One costs about 50 ms, and some thirty come up a day, so after about a week no reading would have finished within its ten seconds and the page would have stayed unavailable. A board shows the open rounds and the eight that closed last. Only their revisions are asked about now.\n\nThe boards are the same as with all revisions in more than 3,000 made-up histories, among them 150 with 18 rounds of which 14 are closed. Quick targets 4 of 4 and 192 replays agree. No slow tests ran.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "1717fa78f0a35f73f01de5b0dfb821c706b27c8a229bc85472d8cb78a3cbf97b"
+    },
+    {
       "change_id": "wpltqqyvvznrnqtkrslsuurqnoznpury",
       "commit_id": null,
       "immutable": false,
@@ -725,12 +749,39 @@
       "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
       "generation": 1
     },
+    "064192c15336f4014606ecffd23ffbbe13b3bf5401bda62cfe296c370fa3fe8c": {
+      "bytes": 7081442,
+      "lines": 7242,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "e359d0c1344f808d3737e8157f9c06f6bee1804ec3f21b3a6bbc11b27ef97c91",
+      "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
+      "generation": 1
+    },
     "0d80c0c6381876113bb5f2d85eda6a612581f7581d7928ef6543249190e1e5c8": {
       "bytes": 4271588,
       "lines": 4608,
       "gzip_bytes": null,
       "url": null,
       "cutId": "30ee7015131777bd5acb1643417c7ade314d86da46f43bd00d6ad6849696cfb9",
+      "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
+      "generation": 1
+    },
+    "12099643b1e01b6c380126348329c111c19d43e17cecf4aae70a04cc49fe473b": {
+      "bytes": 7340344,
+      "lines": 7426,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "2ba8b70a47dc8fa0a50f05d609420f0cd58654ad7826f48cc2b72f066f78c03c",
+      "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
+      "generation": 1
+    },
+    "1717fa78f0a35f73f01de5b0dfb821c706b27c8a229bc85472d8cb78a3cbf97b": {
+      "bytes": 7410982,
+      "lines": 7505,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "3e2342962f93aaff803d9927131fbea92fac6774d3850f00244bac32e7fb228e",
       "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
       "generation": 1
     },
@@ -848,6 +899,42 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "4cd761091c1041dede4074d0c27e3ae0a8b75210f1b70bb3f216a321bf49089b",
+      "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
+      "generation": 1
+    },
+    "665b8322483e5852c71a2adbf3d06f47bb281d3ffed5624567dc4a29d0543bd7": {
+      "bytes": 6965719,
+      "lines": 7151,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "ca874203e29f1f401556d1138c6b2e1586fab028dac4f38cf8a03b7dbd3d938f",
+      "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
+      "generation": 1
+    },
+    "6c29482e2d318d50b8e2e23a2110c459b75cf6ebe8fb3e330606a826d1bb7f9c": {
+      "bytes": 7660533,
+      "lines": 7794,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "5c47b0771b2eb1e91efac8c8cf79fe6aefbecee092bae9843cfc88aa1264d85f",
+      "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
+      "generation": 1
+    },
+    "6cadcdf186c0b15957e31859f98b2b3ca57b0e4e5ada4d08fbaa16c5c24e1e41": {
+      "bytes": 7583023,
+      "lines": 7681,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "f5094848c105b4228e5e34ec8e4ac2d664120b366828bba845aee931eddcaf97",
+      "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
+      "generation": 1
+    },
+    "6fd273e3c04fde9b7d880ff6fad8b34ef42ba83da04030b87d2e02e864f5cbe8": {
+      "bytes": 7720214,
+      "lines": 7864,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "3b3793daed5448320be12bb9187538370213f256a2e9be8cb160b2c3bedbea86",
       "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
       "generation": 1
     },
@@ -1136,42 +1223,6 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "12bf4d39c0d67d362c3fc3b5253f8a490e9ff8719eab04c62f77fc3201745e71",
-      "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
-      "generation": 1
-    },
-    "665b8322483e5852c71a2adbf3d06f47bb281d3ffed5624567dc4a29d0543bd7": {
-      "url": null,
-      "bytes": 6965719,
-      "lines": 7151,
-      "gzip_bytes": null,
-      "cutId": "ca874203e29f1f401556d1138c6b2e1586fab028dac4f38cf8a03b7dbd3d938f",
-      "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
-      "generation": 1
-    },
-    "6cadcdf186c0b15957e31859f98b2b3ca57b0e4e5ada4d08fbaa16c5c24e1e41": {
-      "url": null,
-      "bytes": 7583023,
-      "lines": 7681,
-      "gzip_bytes": null,
-      "cutId": "f5094848c105b4228e5e34ec8e4ac2d664120b366828bba845aee931eddcaf97",
-      "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
-      "generation": 1
-    },
-    "6c29482e2d318d50b8e2e23a2110c459b75cf6ebe8fb3e330606a826d1bb7f9c": {
-      "url": null,
-      "bytes": 7660533,
-      "lines": 7794,
-      "gzip_bytes": null,
-      "cutId": "5c47b0771b2eb1e91efac8c8cf79fe6aefbecee092bae9843cfc88aa1264d85f",
-      "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
-      "generation": 1
-    },
-    "6fd273e3c04fde9b7d880ff6fad8b34ef42ba83da04030b87d2e02e864f5cbe8": {
-      "url": null,
-      "bytes": 7720214,
-      "lines": 7864,
-      "gzip_bytes": null,
-      "cutId": "3b3793daed5448320be12bb9187538370213f256a2e9be8cb160b2c3bedbea86",
       "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
       "generation": 1
     }

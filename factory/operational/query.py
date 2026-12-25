@@ -241,7 +241,7 @@ def read(root, question="status", *, job=None, open_only=False, after=None, limi
         cfg = database.config(root)
         policy = disclosure.read(root)
         result = dict(format=database.FORMAT, location=database.LOCATION, sources=list(cfg.sources),
-                      unavailable_sources=sorted(set(cfg.sources) - {"writer", "local", "briefing"}), max_age_seconds=cfg.max_age_seconds,
+                      unavailable_sources=sorted(set(cfg.sources) - {"writer", "local", "briefing", "pairs"}), max_age_seconds=cfg.max_age_seconds,
                       restricted=policy.restricted)
         with database.reader(cfg) as db:
             repo = source.repository(root)
