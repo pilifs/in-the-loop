@@ -274,6 +274,8 @@ pub struct Options {
     /// The ints and longs among the parameters that are written as cycles and a position in one ([`cycles`]). [`check`] adds
     /// them as it finds that a check needs them.
     pub cycles: Vec<cycles::Input>,
+    /// Whether a parameter may be written so where the solver has no answer soon.
+    pub repeats: cycles::Repeats,
     /// The inputs that the check is about, by the values of a few parameters, or all of them ([`one_by_one`]). [`check`] takes
     /// one part after the other where all of them together have no answer soon.
     pub part: one_by_one::Part,
@@ -340,7 +342,7 @@ pub struct EffectWrite {
 
 impl Default for Options {
     fn default() -> Self {
-        Options { scope: Default::default(), unwind: 16, timeout: Duration::from_secs(600), max_paths: 200_000, max_array_length: 8, merge_after: 512, merge_heaps_after: 1024, invariants: true, gaps: GapMode::Strict, contracts: Default::default(), transcript: None, solver: sat::configured, parameters: Parameters::default(), summaries: Default::default(), pure: None, own_induction: false, frame: None, closed_frame: false, effects: Default::default(), stand_ins: Default::default(), observed: Default::default(), models: Default::default(), previous: None, calls_as_one_function: true, cycles: Vec::new(), part: Default::default() }
+        Options { scope: Default::default(), unwind: 16, timeout: Duration::from_secs(600), max_paths: 200_000, max_array_length: 8, merge_after: 512, merge_heaps_after: 1024, invariants: true, gaps: GapMode::Strict, contracts: Default::default(), transcript: None, solver: sat::configured, parameters: Parameters::default(), summaries: Default::default(), pure: None, own_induction: false, frame: None, closed_frame: false, effects: Default::default(), stand_ins: Default::default(), observed: Default::default(), models: Default::default(), previous: None, calls_as_one_function: true, cycles: Vec::new(), repeats: Default::default(), part: Default::default() }
     }
 }
 
@@ -487,8 +489,8 @@ pub struct Outcome {
     /// The decisions at the call boundary for this particular run. S/U/? are solver answers;
     /// F is a false assumption folded before the call. The empty string records zero attempts.
     pub call_boundary: Option<String>,
-    /// The input that has to be written as cycles for the check to go on ([`cycles`]).
-    pub(crate) wanted: Option<cycles::Input>,
+    /// How the check has to start again to go on ([`cycles`]).
+    pub(crate) wanted: Option<cycles::Again>,
     /// The parameters that have a few values, where this was a part of the time for all of them together ([`one_by_one`]).
     pub(crate) small: Vec<one_by_one::Small>,
 }
@@ -1569,8 +1571,8 @@ enum End {
 enum Stop {
     Unsupported(String),
     Budget(String),
-    /// The check is to start again with an input written as cycles.
-    Again(cycles::Input),
+    /// The check is to start again with its inputs written in another way.
+    Again(cycles::Again),
 }
 
 type Step = Result<Option<End>, Stop>;
@@ -1636,6 +1638,7 @@ struct Engine<'a> {
     /// Whether a loop beyond the bound is given an invariant ([`Options::invariants`]).
     invariants: bool,
     unwind: u32,
+    started: Instant,
     deadline: Instant,
     /// Set at the first violation: the paths and the solver's work (conflicts, [`Blaster::work`]) at which the search
     /// for a smaller witness stops, as many again as the first violation took, at least [`WITNESS_PATHS`] paths and
@@ -1718,8 +1721,12 @@ struct Engine<'a> {
     previous: Option<std::sync::Arc<crate::relocate::Previous>>,
     /// [`Options::calls_as_one_function`].
     calls_as_one_function: bool,
-    /// [`Options::cycles`].
+    /// [`Options::cycles`], [`Options::repeats`], and the numbers that the program divides by constants, in their order.
     cycles: Vec<cycles::Input>,
+    repeats: cycles::Repeats,
+    dividends: Vec<(Bits, i64)>,
+    /// Which numbers are divided already ([`quotients`]).
+    divided: quotients::Divided,
     /// The inputs that the check is about, and the parameters that have a few values, where it has a part of the time for all of
     /// them together ([`one_by_one`]).
     part: one_by_one::Part,
@@ -1766,9 +1773,9 @@ fn check_kind(kind: ArrayKind, element: &Type) -> Result<(), Stop> {
 pub fn check(cp: &ClassPath, class: &str, method: &str, options: &Options) -> Result<Outcome, Error> {
     let started = Instant::now();
     let (given, mut options) = (options.timeout, options.clone());
-    let first = check_in_cycles(cp, class, method, &mut options)?;
+    let first = cycles::check(&mut options, |options| check_once(cp, class, method, options))?;
     let first = one_by_one::in_parts(first, |part| {
-        check_in_cycles(cp, class, method, &mut Options { part, timeout: given.saturating_sub(started.elapsed()), ..options.clone() })
+        cycles::check(&mut Options { part, timeout: given.saturating_sub(started.elapsed()), ..options.clone() }, |options| check_once(cp, class, method, options))
     })?;
     let options = &options;
     if first.verdict != Verdict::Unverifiable || first.calls_as_one_function == 0 {
@@ -1779,25 +1786,10 @@ pub fn check(cp: &ClassPath, class: &str, method: &str, options: &Options) -> Re
     if left < Duration::from_secs(1) {
         return Ok(first);
     }
-    let as_written = Options { calls_as_one_function: false, timeout: left, ..options.clone() };
-    let mut second = check_once(cp, class, method, &as_written)?;
+    let mut as_written = Options { calls_as_one_function: false, timeout: left, ..options.clone() };
+    let mut second = cycles::check(&mut as_written, |options| check_once(cp, class, method, options))?;
     second.calls_as_written = true;
     Ok(second)
-}
-
-/// The check, which starts again with an input that the code takes apart by a cycle written as cycles and a position. That
-/// goes to the options.
-fn check_in_cycles(cp: &ClassPath, class: &str, method: &str, options: &mut Options) -> Result<Outcome, Error> {
-    let (started, given) = (Instant::now(), options.timeout);
-    let mut first = check_once(cp, class, method, options)?;
-    while let Some(input) = first.wanted {
-        options.cycles.push(input);
-        // What depends on a position is a word again where paths meet ([`bits::Blaster::choice`]).
-        (options.merge_after, options.merge_heaps_after) = (0, 0);
-        options.timeout = given.saturating_sub(started.elapsed());
-        first = check_once(cp, class, method, options)?;
-    }
-    Ok(first)
 }
 
 fn check_once(cp: &ClassPath, class: &str, method: &str, options: &Options) -> Result<Outcome, Error> {
@@ -1840,6 +1832,7 @@ fn check_once(cp: &ClassPath, class: &str, method: &str, options: &Options) -> R
         merge_heaps_after: options.merge_heaps_after,
         invariants: options.invariants,
         unwind: options.unwind,
+        started,
         deadline: started + options.timeout,
         witness_budget: None,
         max_paths: options.max_paths,
@@ -1889,6 +1882,9 @@ fn check_once(cp: &ClassPath, class: &str, method: &str, options: &Options) -> R
         previous: options.previous.clone(),
         calls_as_one_function: options.calls_as_one_function,
         cycles: options.cycles.clone(),
+        repeats: options.repeats,
+        dividends: Vec::new(),
+        divided: Default::default(),
         part: options.part.clone(),
         small: Vec::new(),
         integer_cache: None,
@@ -2097,20 +2093,28 @@ fn check_once(cp: &ClassPath, class: &str, method: &str, options: &Options) -> R
         let code = engine.code(&harness, &m.name, &m.descriptor).map_err(|e| Error::new(stop_text(&e)))?;
         locals.resize(code.max_locals.max(locals.len()), None);
         let mut models = vec![Model::default()];
+        // Without an answer, and with how the check has to start again if that is why.
+        let stopped = |engine: &Engine, stop: Stop| {
+            let open = outcome(engine, Verdict::Unverifiable, Input::default(), None, Some(stop_text(&stop)));
+            match stop {
+                Stop::Again(again) => Outcome { wanted: Some(again), ..open },
+                _ => open,
+            }
+        };
         let outside = engine.outside();
         if !outside.is_empty() {
             cond.extend(outside);
             match engine.solve(&cond) {
                 Ok(true) => models = vec![engine.b.snapshot()],
                 Ok(false) => break 'search Ok(outcome(&engine, Verdict::Verified, Input::default(), None, None)),
-                Err(stop) => break 'search Ok(outcome(&engine, Verdict::Unverifiable, Input::default(), None, Some(stop_text(&stop)))),
+                Err(stop) => break 'search Ok(stopped(&engine, stop)),
             }
         }
         let mut first = Path { frames: vec![Frame::new(harness.clone(), m.name.clone(), code, locals)], cond, models, undecided: false, resumed: false, objects, literals: BTreeMap::new(), classes: BTreeMap::new(), unheld_statics: Default::default(), statics: BTreeMap::new(), probing: None, unbound_platform_value: None, loose: false, summarized: Default::default(), calls: Default::default(), decided: Vec::new(), returned: false };
         let snapshots = engine.observed.clone();
         for (root, _) in snapshots.iter().filter(|(_, o)| o.joint_fields.is_some()) {
             if let Err(stop) = engine.take_observed(&mut first, root) {
-                break 'search Ok(outcome(&engine, Verdict::Unverifiable, Input::default(), None, Some(stop_text(&stop))));
+                break 'search Ok(stopped(&engine, stop));
             }
         }
         engine.pending.push(first);
@@ -2139,7 +2143,7 @@ fn check_once(cp: &ClassPath, class: &str, method: &str, options: &Options) -> R
             let path = match engine.next_path() {
                 Ok(Some(path)) => path,
                 Ok(None) => break,
-                Err(stop) => break 'search Ok(if best.is_some() { violation(&engine, best) } else { outcome(&engine, Verdict::Unverifiable, Input::default(), None, Some(stop_text(&stop))) }),
+                Err(stop) => break 'search Ok(if best.is_some() { violation(&engine, best) } else { stopped(&engine, stop) }),
             };
             if engine.paths > engine.max_paths {
                 break 'search Ok(if best.is_some() { violation(&engine, best) } else { outcome(&engine, Verdict::Unverifiable, Input::default(), None, Some(format!("more than {} paths; the budget is spent", engine.max_paths))) });
@@ -2155,7 +2159,7 @@ fn check_once(cp: &ClassPath, class: &str, method: &str, options: &Options) -> R
                                 unqualified_only_past &= engine.ended_past;
                                 continue;
                             }
-                            Err(stop) => break 'search Ok(if best.is_some() { violation(&engine, best) } else { outcome(&engine, Verdict::Unverifiable, Input::default(), None, Some(stop_text(&stop))) }),
+                            Err(stop) => break 'search Ok(if best.is_some() { violation(&engine, best) } else { stopped(&engine, stop) }),
                         }
                     }
                     let (stage, input) = match engine.staged_input(&cond) {
@@ -2164,7 +2168,7 @@ fn check_once(cp: &ClassPath, class: &str, method: &str, options: &Options) -> R
                             let _ = stop;
                             break 'search Ok(violation(&engine, best));
                         }
-                        Err(stop) => break 'search Ok(outcome(&engine, Verdict::Unverifiable, Input::default(), None, Some(stop_text(&stop)))),
+                        Err(stop) => break 'search Ok(stopped(&engine, stop)),
                     };
                     if best.as_ref().is_none_or(|(s, _)| stage < *s) {
                         if best.is_none() {
@@ -2189,11 +2193,7 @@ fn check_once(cp: &ClassPath, class: &str, method: &str, options: &Options) -> R
                 Err(Stop::Unsupported(what)) => {
                     break 'search Ok(if best.is_some() { violation(&engine, best) } else { outcome(&engine, Verdict::Unverifiable, Input::default(), None, Some(format!("outside the fragment: {what}"))) })
                 }
-                Err(Stop::Budget(what)) => break 'search Ok(if best.is_some() { violation(&engine, best) } else { outcome(&engine, Verdict::Unverifiable, Input::default(), None, Some(what)) }),
-                Err(Stop::Again(input)) => {
-                    let why = Some(stop_text(&Stop::Again(input.clone())));
-                    break 'search Ok(if best.is_some() { violation(&engine, best) } else { Outcome { wanted: Some(input), ..outcome(&engine, Verdict::Unverifiable, Input::default(), None, why) } })
-                }
+                Err(stop) => break 'search Ok(if best.is_some() { violation(&engine, best) } else { stopped(&engine, stop) }),
             }
         }
         if best.is_some() {
@@ -2311,7 +2311,7 @@ fn site(frame: &Frame) -> Site {
 fn stop_text(stop: &Stop) -> String {
     match stop {
         Stop::Unsupported(s) | Stop::Budget(s) => s.clone(),
-        Stop::Again(input) => format!("parameter {} is to be written as cycles of {}", input.slot, input.cycle()),
+        Stop::Again(again) => again.to_string(),
     }
 }
 
@@ -2885,14 +2885,18 @@ impl<'a> Engine<'a> {
     /// Prior expensive probes must never double the next call's timeout.
     fn probe(&mut self, assumptions: &[Lit]) -> Result<Option<bool>, Stop> {
         let budget = self.b.work().max(PROBE_CONFLICTS);
-        if self.b.set_work_limit(Some(budget)) {
+        let answer = if self.b.set_work_limit(Some(budget)) {
             let answer = self.solve_until(assumptions, self.deadline, Some(budget));
             self.b.set_work_limit(None);
-            return answer;
+            answer?
+        } else {
+            let until = self.deadline.min(Instant::now() + Duration::from_secs(1));
+            self.solve_until(assumptions, until, None)?
+        };
+        match answer.is_none().then(|| self.without_an_answer()).flatten() {
+            Some(again) => Err(again),
+            None => Ok(answer),
         }
-        let budget = Duration::from_secs(1);
-        let until = self.deadline.min(Instant::now() + budget);
-        self.solve_until(assumptions, until, None)
     }
 
     /// Asks the solver until it answers with a real model or no model, refining the operations a model gets wrong:

@@ -744,6 +744,35 @@ fn a_calendar_is_right_on_every_day_it_can_count() {
     }
 }
 
+/// How long a year is depends on what it leaves by 400. Where the solver has no answer soon, the year is written as cycles of so
+/// many, the least that everything it is divided by goes into, and each year of the cycle is tried. Of one formula for the years
+/// before zero and another for the rest, the cycles on either side of zero are tried as well. Numbers next to each other are
+/// divided once, which is enough for a divisor that is too large for a cycle.
+#[test]
+fn a_year_is_as_long_as_its_remainders_say() {
+    jvmcontract::tool_tier!();
+    let Some(classes) = fixture("Years") else { return };
+    run(Command::new("java").arg("-cp").arg(&classes).arg("Years"));
+    for (method, guard, cycles, wrong) in [
+        ("length", "true", vec![400], None),
+        ("lengthAfter", "year >= 1", vec![400], None),
+        ("lengthAfter", "year >= 0", vec![400], Some(0)),
+        ("twoFormulas", "true", vec![400], None),
+        ("fourYearsLate", "true", vec![400], Some(-4)),
+        ("dayOfCycle", "day >= -365243219162L && day <= 365241780471L", vec![146_097], None),
+        ("roundedUp", "nanos >= 0 && nanos <= 9223372035854775808L", vec![], None),
+        ("lengthOfInts", "year > -2147483648", vec![400], None),
+        ("lengthOfFour", "year < 2147483647", vec![4], None),
+    ] {
+        let answer = asked(&classes, "Years", method, guard);
+        match wrong {
+            None => assert_eq!(answer.verdict, Verdict::Verified, "{method} where {guard}: {}", answer.output),
+            Some(year) => assert_eq!(refuted_at(&answer), year, "{method} where {guard}"),
+        }
+        assert_eq!(answer.search.unwrap().native.unwrap().cycles, cycles, "{method} where {guard}");
+    }
+}
+
 /// Every int over a few denominators comes to lowest terms by remainders as it does by the definition, whatever the sign and
 /// what it is multiplied by. A number and its size are one division, except for the least int, and a divisor of a few values
 /// is as many divisions. No path is split for which box a hash reads its number from.

@@ -7,9 +7,10 @@
 //! for each of the two units ([`Shape`]). In another zone the day begins some seconds earlier or later, so what the program
 //! adds before it divides comes off the part again, a constant or another input.
 
-use super::bounds::{all, meet, plus, times, within, Bounds, Range};
+use super::bounds::{all, meet, plus, times, within, Bounds, Range, Said, ANY};
 use super::trials::{can_be, Trials};
-use super::{is_const, own, Bits, Blaster, Def, Lit, Sum, TRUE};
+use super::{gcd, is_const, own, Bits, Blaster, Def, Lit, Sum, FALSE, TRUE};
+use std::collections::HashSet;
 
 /// The most positions a cycle can have, and the most choices of a position and other words, to be tried.
 const POSITIONS: i64 = 1 << 20;
@@ -83,6 +84,15 @@ impl Cases {
     fn all(&self) -> Vec<i64> {
         self.at.iter().flat_map(|&(first, last)| first..=last).collect()
     }
+}
+
+/// What a literal depends on beside the cycles of an input, and between which numbers of these all the limits are that they
+/// are compared with. At either end and past it nothing changes any more.
+#[derive(Clone)]
+struct Sides {
+    of: Of,
+    cycles: Bits,
+    ends: (i128, i128),
 }
 
 /// What a gate depends on: a bit for each position, and for each word of few values after those.
@@ -231,6 +241,38 @@ impl Blaster {
     /// The inputs that are written so.
     pub(super) fn cycled_words(&self) -> Vec<Bits> {
         self.cycled.iter().map(|c| c.word.clone()).collect()
+    }
+
+    /// The inputs that are divided by constants. Each comes with the least common multiple of these, as far as that is no more
+    /// positions than are tried, and with what is added to it before the first of its divisions.
+    pub(in super::super) fn repeated(&mut self, dividends: &[(Bits, i64)]) -> Vec<(Source, i64, i128)> {
+        let mut found: Vec<(Source, i64, i128)> = Vec::new();
+        for (x, d) in dividends {
+            let Some((of, k, constant)) = self.dividend(x) else { continue };
+            let size = i128::from(*d).abs() / gcd((*d).into(), k);
+            let known = found.iter_mut().find(|(other, ..)| (&other.input, &other.units) == (&of.input, &of.units));
+            let all = known.as_ref().map_or(size, |(_, all, _)| size / gcd(size, (*all).into()) * i128::from(*all));
+            match known {
+                _ if all > POSITIONS.into() => {}
+                Some((_, known, _)) => *known = all as i64,
+                None => found.push((of, all as i64, constant)),
+            }
+        }
+        // Whole cycles more say nothing.
+        found.into_iter().map(|(of, size, constant)| (of, size, constant.rem_euclid(size.into()))).collect()
+    }
+
+    /// The input that a sum has one term of, how often it counts, and the constant. An int and the long that it is widened to are one
+    /// input.
+    fn dividend(&mut self, x: &Bits) -> Option<(Source, i128, i128)> {
+        let sum = self.sums.of(x);
+        let [(id, k)] = *sum.terms() else { return None };
+        let word = self.sums.word_of(id);
+        let mut of = self.source(&word)?;
+        for word in of.units.iter_mut().flat_map(|unit| unit.words.iter_mut().map(|(word, _)| word)).chain([&mut of.input]) {
+            *word = self.sext(word, 64);
+        }
+        Some((of, k.abs(), sum.constant().div_euclid(k)))
     }
 
     /// The input that a word comes from: that it is, that it is a quotient of, or that is in one of the words it is chosen
@@ -545,8 +587,13 @@ impl Blaster {
         if !cases.held.contains(&c) {
             cases.held.push(c);
         }
+        Some(self.first_position(cases))
+    }
+
+    /// The first position and values of the words of few at which what is held of them is so.
+    fn first_position(&mut self, cases: Cases) -> Option<Vec<(Bits, i64)>> {
         if let Some(known) = self.found.get(&cases) {
-            return Some(known.clone());
+            return known.clone();
         }
         let started = std::time::Instant::now();
         let (all, mut found) = (cases.all(), None);
@@ -563,7 +610,150 @@ impl Blaster {
         }
         self.evaluating += started.elapsed();
         self.found.insert(cases, found.clone());
-        Some(found)
+        found
+    }
+
+    /// The same where `c` also speaks of how many cycles there are, but only by the side of a limit that this is on: a year is after
+    /// zero or it is not. Past the last limit on either side one number of cycles is as good as any other, so that these few are
+    /// tried.
+    pub(in super::super) fn position_beside(&mut self, conditions: &[Lit], c: Lit) -> Option<Option<Vec<(Bits, i64)>>> {
+        if self.positions.is_empty() || is_const(c) {
+            return None;
+        }
+        // A comparison with such a limit is by itself a small question to the solver.
+        if self.compared_cycles(c).is_some() {
+            return None;
+        }
+        let bounds = self.bounds(conditions);
+        let Sides { of, cycles, ends: (mut first, mut last) } = self.sides(conditions, &bounds, c)?;
+        let i = (0..self.positions.len()).find(|i| of & POSITION == 1 << i)?;
+        let mut cases = self.cases(conditions, i, of)?;
+        cases.held.push(c);
+        for &l in conditions {
+            // One with a limit far away says nothing of these.
+            let Some(also) = self.sides(conditions, &bounds, l) else { continue };
+            if also.of & !of == 0 && also.cycles == cycles && also.ends.0 >= first - FEW && also.ends.1 <= last + FEW {
+                (first, last) = (first.min(also.ends.0), last.max(also.ends.1));
+                cases.held.push(l);
+            }
+        }
+        let (low, high) = self.limits_under(&bounds, &cycles);
+        let (first, last) = (first.clamp(low, high) as i64, last.clamp(low, high) as i64);
+        let tried: i64 = cases.at.iter().map(|(first, last)| last - first + 1).sum();
+        if (last - first + 1).saturating_mul(cases.choices.len() as i64 * tried) > CHOICES {
+            return None;
+        }
+        cases.few.push(cycles);
+        cases.choices = cases.choices.iter().flat_map(|choice| (first..=last).map(move |n| [&choice[..], &[n]].concat())).collect();
+        Some(self.first_position(cases))
+    }
+
+    /// What a literal depends on where the cycles of an input count in it by the side of a limit alone, and between which numbers
+    /// of cycles all the limits are. `None` where they count in another way, or not at all.
+    fn sides(&mut self, conditions: &[Lit], bounds: &Bounds, l: Lit) -> Option<Sides> {
+        let (mut of, mut all, mut stack, mut seen) = (0, None::<Sides>, vec![l.unsigned_abs() as usize], HashSet::new());
+        while let Some(v) = stack.pop() {
+            if v < 2 || !seen.insert(v) {
+                continue;
+            }
+            let on = match self.side(conditions, bounds, v as Lit) {
+                Some(one) => {
+                    let known = all.get_or_insert(one.clone());
+                    if known.cycles != one.cycles {
+                        return None;
+                    }
+                    known.ends = (known.ends.0.min(one.ends.0), known.ends.1.max(one.ends.1));
+                    one.of
+                }
+                None => self.depends(v as Lit),
+            };
+            if on & (OTHER | CYCLES) == 0 {
+                of |= on;
+                // A condition that is tried either way beside a position may be such a comparison. Then it is as that is.
+                for k in (0..self.few.len()).filter(|k| on >> (PLACES + k) & 1 == 1) {
+                    let word = self.few[k].clone();
+                    if word[1..].iter().all(|&l| l == FALSE) && self.side(conditions, bounds, word[0]).is_some() {
+                        of &= !(1 << (PLACES + k));
+                        stack.push(word[0].unsigned_abs() as usize);
+                    }
+                }
+                continue;
+            }
+            match self.defs[v] {
+                Def::Input | Def::Word(_) => return None,
+                Def::And(x, y) | Def::Xor(x, y) => stack.extend([x, y].map(|l| l.unsigned_abs() as usize)),
+                Def::Ite(c, x, y) => stack.extend([c, x, y].map(|l| l.unsigned_abs() as usize)),
+                Def::Lazy(i) => {
+                    let l = &self.lazy[i as usize];
+                    stack.extend(l.a.iter().chain(&l.b).map(|l| l.unsigned_abs() as usize));
+                }
+            }
+        }
+        all.map(|all| Sides { of, ..all })
+    }
+
+    /// The same for a comparison, of two words or a word and a constant, where what one is above the other is some times the cycles and
+    /// more that depends on a position.
+    fn side(&mut self, conditions: &[Lit], bounds: &Bounds, l: Lit) -> Option<Sides> {
+        let (said, sum, cycles, k) = self.compared_cycles(l)?;
+        let width = said.word.len();
+        if let Some(other) = &said.above {
+            // Neither may wrap for any of the cycles that are tried.
+            for word in [&said.word, other] {
+                let sum = self.sums.of(word);
+                self.beside_cycles(conditions, bounds, &sum, width)?;
+            }
+        }
+        let ((low, high), of) = self.beside_cycles(conditions, bounds, &sum, width)?;
+        if of & (OTHER | CYCLES) != 0 {
+            return None;
+        }
+        // The number of cycles is counted in the direction in which the sum goes up. Before the first limit the comparison is false or
+        // true at every position, and so it is after the last one.
+        let (size, (least, most)) = (k.abs(), said.within);
+        let before = if least > ANY.0 { least - 1 - high } else { most - high }.div_euclid(size);
+        let after = -(if most < ANY.1 { low - most - 1 } else { low - least }.div_euclid(size));
+        Some(Sides { of, cycles, ends: if k > 0 { (before, after) } else { (-after, -before) } })
+    }
+
+    /// What a comparison says, and what one word is above the other as a sum, where that has the cycles of an input in it and no other
+    /// one's. Then these, and how often they count.
+    fn compared_cycles(&mut self, l: Lit) -> Option<(Said, Sum, Bits, i128)> {
+        let said = [l, -l].into_iter().find_map(|l| self.said.get(&l))?.clone();
+        let mut sum = self.sums.of(&said.word);
+        if let Some(other) = &said.above {
+            sum = sum.with(-1, &self.sums.of(other), said.word.len())?;
+        }
+        let of: Vec<(Bits, i128)> = sum.terms().iter().map(|&(id, k)| (self.sums.word_of(id), k)).filter(|(word, _)| self.cycled.iter().any(|input| input.parts[0] == *word)).collect();
+        let [(cycles, k)] = &of[..] else { return None };
+        Some((said, sum, cycles.clone(), *k))
+    }
+
+    /// The range of what is in a sum beside the cycles of inputs, and what it depends on. That is one at any of the cycles that the
+    /// bounds leave, whether they go with the position or not. `None` where the sum may wrap then.
+    fn beside_cycles(&mut self, conditions: &[Lit], bounds: &Bounds, sum: &Sum, width: usize) -> Option<(Range, Of)> {
+        let (mut whole, mut rest, mut of) = ((0, 0), (sum.constant(), sum.constant()), 0);
+        let (mut terms, mut at) = (Vec::new(), 0);
+        for &(id, k) in sum.terms() {
+            let word = self.sums.word_of(id);
+            if self.cycled.iter().any(|input| input.parts[0] == word) {
+                whole = plus(whole, times(k, self.limits_under(bounds, &word))?)?;
+                continue;
+            }
+            let on = self.depends_on(&word);
+            of |= on;
+            if on & (OTHER | CYCLES) == 0 && on & POSITION != 0 {
+                at |= on;
+                terms.push((id, word, k));
+            } else {
+                rest = plus(rest, times(k, self.limits(&word))?)?;
+            }
+        }
+        if !terms.is_empty() {
+            let i = (0..self.positions.len()).find(|i| at & POSITION == 1 << i)?;
+            rest = plus(rest, self.reach_at(conditions, i, at, &terms)?)?;
+        }
+        within(plus(whole, rest)?, all(width)).then_some((rest, of))
     }
 
     /// What is tried of position `i` and the words of few values among `of` where the conditions hold. `None` where that is
@@ -788,6 +978,20 @@ pub(super) mod tests {
                 5 => Of::Least(of(random), of(random)),
                 _ => Of::Where(of(random), of(random), of(random)),
             }
+        }
+
+        /// One of two at a position by the side of a limit that the input is on, less the same by another limit.
+        fn by_a_side(random: &mut Random) -> Of {
+            let input = |i: usize| Box::new(Of::Input(i));
+            let [x, y] = [0; 2].map(|_| {
+                let [at, other] = [0; 2].map(|_| {
+                    let part = Box::new(Of::Remainder(input(2), random.of(&[4, 12, 7])));
+                    Box::new(Of::Sum(input(random.of(&[2, 2, 1])), random.of(&[1, 3]), part, random.of(&[0, 1, -1]), random.of(&[0, 5])))
+                });
+                let limit = Box::new(Of::Sum(input(0), random.of(&[1, 1, -1]), input(random.of(&[2, 1])), random.of(&[0, 1, -1]), random.of(&[0, 1, 40, -30])));
+                Box::new(Of::Where(limit, at, other))
+            });
+            Of::Sum(x, 1, y, random.of(&[0, -1, 1]), 0)
         }
 
         fn build(&self, b: &mut Blaster, inputs: &[Bits; 4]) -> Bits {
@@ -1051,6 +1255,157 @@ pub(super) mod tests {
         assert!(!b.never(&path, wrapped));
     }
 
+    /// An input is written as cycles of the least common multiple of what it is divided by, and counts from what is added to it first. What is
+    /// divided by a unit before that is one of another kind. An int and its long are one input, and one that is divided
+    /// twice over has half as long a cycle.
+    #[test]
+    fn what_an_input_is_divided_by_makes_its_cycles() {
+        let mut b = Blaster::new();
+        let (y, z, w, int) = (b.fresh(64), b.fresh(64), b.fresh(64), b.fresh(32));
+        let (days, _) = b.sdivrem_lazy(&z, &b.constant(86_400, 64));
+        let (wide, twice) = (b.sext(&int, 64), b.add(&w, &w));
+        // A cycle that goes into a large prime as well would be too long.
+        let of = [(&z, 0, 86_400), (&days, 4, 7), (&y, -1, 4), (&z, 0, 8), (&y, -101, 100), (&y, 0, 1_000_003), (&y, 399, 400), (&int, 0, 100), (&wide, 1, 300), (&twice, 0, 500)];
+        let divided = of.map(|(x, more, d)| (b.add(x, &b.constant(more, x.len())), d));
+        let found: Vec<_> = b.repeated(&divided).into_iter().map(|(of, size, zero)| (of.input, of.units.len(), size, zero)).collect();
+        assert_eq!(found, [(z.clone(), 0, 86_400, 0), (z, 1, 7, 4), (y, 0, 400, 399), (wide, 0, 300, 0), (w, 0, 250, 0)]);
+    }
+
+    /// What a year leaves by a hundred is less than nothing before year zero, as Java has it, and a hundred more makes that the last
+    /// two digits. So it does if the hundred is also added in year zero, where nothing is left, and in no year after that. Which it is
+    /// depends on the cycles, but two on either side of zero stand for all of them.
+    #[test]
+    fn only_the_side_of_a_limit_counts_of_the_cycles() {
+        for (limit, wrong) in [(0, false), (1, false), (2, true)] {
+            let mut b = Blaster::new();
+            let (y, mut path) = days(&mut b, 400, -7);
+            let [cycles, place] = parts(&b);
+            let [zero, limit, hundred, few, many] = [0, limit, 100, -1_000_000_000, 1_000_000_000].map(|n| b.constant(n, 64));
+            path.extend([b.sle(&few, &y), b.sle(&y, &many)]);
+            let moved = b.add(&place, &b.constant(393, 64));
+            let (_, digits) = b.sdivrem_lazy(&moved, &hundred);
+            let (before, early, some) = (b.slt(&y, &zero), b.slt(&y, &limit), -b.is_zero(&digits));
+            let less = b.sub(&digits, &hundred);
+            let below = b.and(before, some);
+            let left = b.ite_bits(below, &less, &digits);
+            let (more, below) = (b.add(&left, &hundred), b.and(early, some));
+            let again = b.ite_bits(below, &more, &left);
+            let differ = -b.eq(&again, &digits);
+            assert_eq!(b.position_where(&path, differ), None, "it depends on more than the position");
+            let found = b.position_beside(&path, differ).expect("the cycles count by the side of zero alone");
+            assert_eq!(found, wrong.then(|| vec![(place.clone(), 8), (cycles.clone(), 0)]), "year one, where it is wrong");
+            assert_eq!(b.position_beside(&path, early), None, "a comparison itself is for the solver");
+            let odd = b.xor(differ, cycles[0]);
+            assert_eq!(b.position_beside(&path, odd), None, "the cycles count in another way too");
+            // Any year may be one that wraps.
+            path.truncate(path.len() - 2);
+            let next = b.add(&y, &b.constant(1 << 40, 64));
+            let late = b.slt(&next, &zero);
+            let either = b.xor(differ, late);
+            assert_eq!(b.position_beside(&path, either), None);
+        }
+    }
+
+    /// What the few cycles beside the limits say is so for all of them: where a condition holds, and that it holds nowhere. Here
+    /// for every number of twelve bits up to a thousand as cycles, whichever way it counts, with limits about zero and at both ends of
+    /// its range, and two of them in one condition or on the path. It is compared with a constant, or with another sum that
+    /// has it and the position in it. A comparison that is noted as one of a few values is one of these too. Nothing is
+    /// said where a word may wrap.
+    #[test]
+    fn the_cycles_beside_the_limits_stand_for_all_the_others() {
+        const WIDTH: usize = 12;
+        let wrapped = |n: i64| (n + 2048).rem_euclid(4096) - 2048;
+        let (mut none, mut some, mut loose, mut open) = (0, 0, 0, 0);
+        for (size, offset, k, end) in [(5, -2, 1, 1000), (7, 3, -1, 1000), (7, 0, -2, 1000), (5, 1, 3, 670), (5, 1, 3, 1000)] {
+            for how in 0..3 {
+                let mut b = Blaster::new();
+                let (y, within) = b.cycled(WIDTH, &Shape { units: Vec::new(), size, offset }, (-end, end));
+                let [cycles, place] = parts(&b);
+                let all: Vec<(i64, i64)> = (-end as i64..=end as i64).map(|y| (y, (y - offset).rem_euclid(size))).collect();
+                let [x, less, twice] = [(&y, k), (&y, k - 1), (&place, 2)].map(|(word, k)| b.mul(word, &b.constant(k, WIDTH)));
+                let beside = b.add(&less, &twice);
+                let compared = |b: &mut Blaster, limit: i64, how: i64| -> (Lit, Vec<bool>) {
+                    let to = b.constant(limit, WIDTH);
+                    let to = if how == 2 { b.add(&beside, &to) } else { to };
+                    let real = all.iter().map(|&(y, at)| match how {
+                        0 => wrapped(y * k) < limit,
+                        1 => wrapped(y * k) == limit,
+                        _ => wrapped(y * k) < wrapped(y * (k - 1) + 2 * at + limit),
+                    });
+                    (if how == 1 { b.eq(&x, &to) } else { b.slt(&x, &to) }, real.collect())
+                };
+                for limit in (-50..=50).step_by(7).chain([-990, 985]) {
+                    let (first, early) = compared(&mut b, limit, how);
+                    let (second, before) = compared(&mut b, limit + 11, 2 - how);
+                    if limit % 3 == 0 {
+                        let word = b.zext(&vec![second], WIDTH);
+                        b.try_beside(word);
+                    }
+                    let (third, on) = compared(&mut b, limit + 16, 0);
+                    for q in [0, 2, size - 1] {
+                        let here = b.eq(&place, &b.constant(q, WIDTH));
+                        let (one, other, more) = (b.and(first, here), b.and(-first, here), b.and(second, here));
+                        for (which, c) in [one, other, b.and(-first, more)].into_iter().enumerate() {
+                            for path in [&within[..], &[&within[..], &[third]].concat(), &[&within[..], &[-third]].concat()] {
+                                let taken = |i: usize| path.len() == within.len() || on[i] == path.contains(&third);
+                                let holds = |i: usize| all[i].1 == q && taken(i) && early[i] == (which == 0) && (which < 2 || before[i]);
+                                match b.position_beside(path, c) {
+                                    None => open += 1,
+                                    Some(None) => {
+                                        none += 1;
+                                        let found = (0..all.len()).find(|&i| holds(i)).map(|i| all[i].0);
+                                        assert_eq!(found, None, "{k} times less than {limit}, {how}, at {q} in cycles of {size}, {which} with {} conditions", path.len());
+                                    }
+                                    Some(Some(to)) => {
+                                        let [at_place, at_cycle] = [&place, &cycles].map(|word| to.iter().find(|(w, _)| w == word).unwrap().1);
+                                        let y = at_cycle * size + at_place + offset;
+                                        *if all.iter().position(|of| of.0 == y).is_some_and(holds) { &mut some } else { &mut loose } += 1;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        assert!(none > 1500 && some > 2700 && loose < 50 && open < 2500, "{none} nowhere, {some} somewhere, {loose} not there, {open} open");
+    }
+
+    /// The side that one input is on is tried with a position, be that its own or another one's. The cycles of two inputs are not, and
+    /// neither is a comparison that depends on more. One of these that is noted as one of a few values is tried either way.
+    #[test]
+    fn the_sides_of_one_input_are_tried_at_a_time() {
+        let mut b = Blaster::new();
+        let (mut path, mut words) = (Vec::new(), Vec::new());
+        for size in [400, 12] {
+            let (word, conditions) = b.cycled(64, &Shape { units: Vec::new(), size, offset: 0 }, (-1_000_000, 1_000_000));
+            path.extend(conditions);
+            words.push(word);
+        }
+        let [years, place, others, month] = [(0, 0), (0, 1), (1, 0), (1, 1)].map(|(i, j)| b.cycled[i].parts[j].clone());
+        let [zero, five, limit] = [0, 5, 3].map(|n| b.constant(n, 64));
+        let sums = [0; 2].map(|_| {
+            let free = b.fresh(8);
+            let free = b.zext(&free, 64);
+            b.add(&words[0], &free)
+        });
+        let [early, before, soon] = [(&words[0], &zero), (&others, &zero), (&years, &limit)].map(|(x, y)| b.slt(x, y));
+        let [mixed, noted] = sums.map(|sum| b.slt(&sum, &zero));
+        let [here, fifth] = [&place, &month].map(|word| b.eq(word, &five));
+        let one = b.and(early, here);
+        assert_eq!(b.position_beside(&path, one), Some(Some(vec![(place.clone(), 5), (years.clone(), -1)])));
+        let another = b.and(-soon, fifth);
+        assert_eq!(b.position_beside(&path, another), Some(Some(vec![(month.clone(), 5), (years.clone(), 3)])));
+        for l in [before, mixed] {
+            let two = b.and(one, l);
+            assert_eq!(b.position_beside(&path, two), None);
+        }
+        let word = b.zext(&vec![noted], 64);
+        b.try_beside(word.clone());
+        let two = b.and(one, noted);
+        assert_eq!(b.position_beside(&path, two), Some(Some(vec![(place, 5), (word, 1), (years, -1)])));
+    }
+
     /// A quarter of the cycle and ten times a word of few values: the least is at the first position with the least of these,
     /// and the greatest at the last with the greatest.
     #[test]
@@ -1084,8 +1439,8 @@ pub(super) mod tests {
     #[test]
     fn what_is_said_of_a_computation_holds_at_every_input() {
         // How often each deduction said something, so that none is tested by saying nothing.
-        let mut said = [0; 9];
-        for seed in 1..=32u64 {
+        let mut said = [0; 11];
+        for seed in 1..=42u64 {
             let (mut b, mut random) = (Blaster::new(), Random(seed.wrapping_mul(0x9E37_79B9_7F4A_7C15)));
             let unit = (seed % 3 != 0).then(|| (random.of(&[4, 3]), random.of(&[0, 1, 2]), random.of(&[0, 1, -1])));
             // Some inputs have less than a cycle.
@@ -1096,6 +1451,9 @@ pub(super) mod tests {
             for _ in 0..4 {
                 let [x, y] = [0; 2].map(|_| Box::new(of[random.below(4)].clone()));
                 of.push(Of::Sum(x, random.of(&[1, 1, -1, 3, -4]), y, random.of(&[0, 0, -1, 1]), random.of(&[0, 1, 60])));
+            }
+            if seed > 32 {
+                of = (0..6).map(|_| Of::by_a_side(&mut random)).collect();
             }
             if seed % 2 == 0 {
                 b.note_few(&guard, &inputs[1]);
@@ -1120,7 +1478,7 @@ pub(super) mod tests {
     }
 
     /// A path is the guard and some conditions either way.
-    fn on_a_path(case: &mut Case, random: &mut Random, guard: &[Lit], given: &[bool], asked: &[(Lit, Vec<bool>)], said: &mut [u32; 9]) {
+    fn on_a_path(case: &mut Case, random: &mut Random, guard: &[Lit], given: &[bool], asked: &[(Lit, Vec<bool>)], said: &mut [u32; 11]) {
         let (mut path, mut on) = (guard.to_vec(), given.to_vec());
         for _ in 0..random.below(4) {
             let (l, real) = &asked[random.below(asked.len())];
@@ -1164,6 +1522,19 @@ pub(super) mod tests {
                 }
                 _ => {}
             }
+            match case.b.position_beside(&path, *c) {
+                Some(None) => {
+                    said[9] += 1;
+                    assert!(!taken.iter().any(|&k| real[k]), "at no position and number of cycles, {at}");
+                }
+                Some(Some(to)) if to.iter().all(|(word, _)| case.b.is_input(word)) => {
+                    said[10] += 1;
+                    let values: Vec<Vec<i64>> = to.iter().map(|(word, _)| case.all.values(&case.b, word)).collect();
+                    let there: Vec<usize> = (0..on.len()).filter(|&k| to.iter().zip(&values).all(|((_, to), values)| values[k] == *to)).collect();
+                    assert!(there.iter().any(|&k| real[k]) && there.iter().all(|&k| real[k] || !given[k]), "at that position and number of cycles, {at}");
+                }
+                _ => {}
+            }
         }
         for _ in 0..2 {
             on_two(case, random, &path, &on, asked, said);
@@ -1171,7 +1542,7 @@ pub(super) mod tests {
     }
 
     /// Two words compared and chosen from, on the path that the inputs in `on` take.
-    fn on_two(case: &mut Case, random: &mut Random, path: &[Lit], on: &[bool], asked: &[(Lit, Vec<bool>)], said: &mut [u32; 9]) {
+    fn on_two(case: &mut Case, random: &mut Random, path: &[Lit], on: &[bool], asked: &[(Lit, Vec<bool>)], said: &mut [u32; 11]) {
         let taken: Vec<usize> = (0..on.len()).filter(|&k| on[k]).collect();
         let (i, j) = (random.below(case.words.len()), random.below(case.words.len()));
         let (a, b, x, y) = (case.words[i].clone(), case.words[j].clone(), case.numbers[i].clone(), case.numbers[j].clone());

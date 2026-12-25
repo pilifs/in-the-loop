@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T02:35:44.105Z",
-  "ended": "2026-12-25T08:18:46.456Z",
-  "duration_seconds": 106982,
+  "ended": "2026-12-25T09:16:25.378Z",
+  "duration_seconds": 110441,
   "stats": {
     "turns": 1,
-    "api_calls": 2218,
-    "tool_calls": 2809,
+    "api_calls": 2285,
+    "tool_calls": 2890,
     "tool_errors": 24,
     "compactions": 18,
     "peak_context_tokens": 566826,
     "usage": {
-      "input_tokens": 4448,
-      "output_tokens": 3941483,
-      "cache_read_input_tokens": 724599279,
-      "cache_creation_input_tokens": 10117847
+      "input_tokens": 4582,
+      "output_tokens": 4033073,
+      "cache_read_input_tokens": 746682361,
+      "cache_creation_input_tokens": 10317884
     }
   },
   "tools": {
-    "Bash": 2787,
+    "Bash": 2868,
     "TaskStop": 10,
     "ToolSearch": 6,
     "Read": 3,
@@ -296,24 +296,24 @@
     {
       "index": 18,
       "started": "2026-12-25T08:06:00.647Z",
-      "ended": "2026-12-25T08:18:46.456Z",
+      "ended": "2026-12-25T09:16:25.378Z",
       "turns": 0,
-      "api_calls": 26,
+      "api_calls": 93,
       "usage": {
-        "input_tokens": 52,
-        "output_tokens": 60258,
-        "cache_read_input_tokens": 3883446,
-        "cache_creation_input_tokens": 222355
+        "input_tokens": 186,
+        "output_tokens": 151848,
+        "cache_read_input_tokens": 25966528,
+        "cache_creation_input_tokens": 422392
       },
-      "peak_context_tokens": 236472
+      "peak_context_tokens": 436509
     }
   ],
   "log": {
-    "sha256": "0503e09cab3839b25da571401defb794c00b0728d9aead763bc09f0e061a3ebb",
-    "bytes": 24361688,
-    "lines": 17364,
+    "sha256": "1ef327a8572d12fbeadce5aae431e0c08400623f09f0f4d4e462adb0352aa5f1",
+    "bytes": 24957813,
+    "lines": 17890,
     "gzip_bytes": null,
-    "cutId": "fc133defc7d87c7773f47f8b819eb2cf5ad94cc345bebb1717802c54b3b238cc",
+    "cutId": "5d4c1016dd52188001f25eb048551e25785eed5367791f77112a36dce739b846",
     "generation": 1,
     "stream": "fe8142b2-3469-476f-8353-9df28d8b8125"
   },
@@ -662,6 +662,14 @@
       "summary": "Register questions about Avro's durations before asking them",
       "body": "Three rules of the own checker were built with three open questions about the calendars of ThreeTen-Extra in view (case A5): a check starts again with an input as cycles of what the program divides it by, the side of a limit that a year is on is tried with a few cycles, and numbers beside each other are divided once. They are to be tried on another pull request before they are tuned any further. These nine questions ask them of Avro #2520 (case A4), in the class TimePeriod that it adds: twelve months, 4,800 months and any number of months added to every date that an Avro int holds.\n\nFour are predicted to be proved, four claims are wrong on purpose, one of them only on leap days, and one is expected to stay open: any number of years from any year, where the year after them is a sum of two inputs. No checker was asked any of them before this commit. A JVM tried the claims on 27 million inputs of the table: the ones that should hold have no exception, and the wrong ones have some. The parent of the pull request has no such class, so only the landing is asked. The measuring script now runs a table only on the sides that it has predictions for, which changes nothing for the older registrations.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "0503e09cab3839b25da571401defb794c00b0728d9aead763bc09f0e061a3ebb"
+    },
+    {
+      "change_id": "qpkymowqoplqyuzltmztxwlypsnowwun",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Start again with cycles where the solver has no answer soon",
+      "body": "Some claims depend on what a number leaves by several constants, although no division has to be taken apart: whether a year is as long as its leap status says, or whether twelve months are a year. The solver would have to go through every case, and did not answer. Now a question that has no answer after 10,000 conflicts lets the check start again once. A parameter is then written as cycles of the least common multiple of everything the program divides it by, and a position in one, and the positions are tried. This try has a third of the time that is left and ends with its next question without an answer. Then the check starts again with the parameters as they were. The costs of all these runs are reported together.\n\nTwo smaller rules go with it. A formula may change at a limit, such as year zero. Then the few numbers of cycles beside the limits stand for all the others. Of the registered questions only A5.15 needs that rule. Numbers that are a constant apart are divided once. No registered question needs that one. It proves quotients rounded up, (n + d - 1) / d, for divisors that are too large for a cycle.\n\nThe second use was registered before it was asked. In the class that Avro #2520 adds, twelve months from the first of March are a year for each of two billion years. That was open after 60 s and is proved in 0.8 s. The other eight predictions about that class hold as well, with and without this change. The three predictions about the calendars of ThreeTen-Extra that the checker had missed are proved in 1 to 2 s, but they were known while the rules were written. Of fourteen more questions about eight calendars, not registered, the checker decided five before and decides thirteen now. The 131 registered rows come out as before, with 1% fewer conflicts.\n\nVerified by a test that compares 7,650 conditions with every number of twelve bits, by 39 deliberate faults that the tests all notice, and by 11,611 claims about random programs on builds that hold every step to real arithmetic, with no wrong answer. Such a build also found a crash in the rule about remainders from an earlier commit of this work: it asked for what a product leaves, which is nothing. In a release build that was harmless. It is fixed, with a test. Two further rules were tried and left out again, because no question needed them. No slow tests were run, as the user asked.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "1ef327a8572d12fbeadce5aae431e0c08400623f09f0f4d4e462adb0352aa5f1"
     }
   ],
   "logs": {
@@ -1049,6 +1057,15 @@
       "lines": 17364,
       "gzip_bytes": null,
       "cutId": "fc133defc7d87c7773f47f8b819eb2cf5ad94cc345bebb1717802c54b3b238cc",
+      "stream": "fe8142b2-3469-476f-8353-9df28d8b8125",
+      "generation": 1
+    },
+    "1ef327a8572d12fbeadce5aae431e0c08400623f09f0f4d4e462adb0352aa5f1": {
+      "url": null,
+      "bytes": 24957813,
+      "lines": 17890,
+      "gzip_bytes": null,
+      "cutId": "5d4c1016dd52188001f25eb048551e25785eed5367791f77112a36dce739b846",
       "stream": "fe8142b2-3469-476f-8353-9df28d8b8125",
       "generation": 1
     }

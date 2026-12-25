@@ -106,8 +106,11 @@ impl Blaster {
         let was = i128::from(self.eval(a));
         let (sign, (low, high)) = (if was < 0 { -1 } else { 1 }, self.sums.limits(a));
         let most = if was < 0 { -low } else { high };
-        let mut left = among.iter().filter(|&&i| self.lazy[i].a == *a)
-            .filter_map(|&i| Some((i128::from(self.eval(&self.lazy[i].r)).abs(), self.divisor(i)?)));
+        let mut left = among.iter().filter(|&&i| self.lazy[i].a == *a).filter_map(|&i| {
+            // A product of the same word leaves nothing.
+            let by = self.divisor(i)?;
+            Some((i128::from(self.eval(&self.lazy[i].r)).abs(), by))
+        });
         let (c, m) = left.try_fold((was.abs() % (1 << kept), 1 << kept), both)?;
         let near = c + (was.abs() - c + m / 2).div_euclid(m) * m;
         let to = [near, near - m, near + m].into_iter().find(|to| (0..=most).contains(to))?;
@@ -183,7 +186,10 @@ mod tests {
         let [_, second] = [77, 143].map(|d| b.sdivrem_lazy(&n, &b.constant(d, 32)).1);
         let (large, small) = (b.constant(1_000_000, 32), b.constant(1_002_000, 32));
         let (first, five) = (b.sdivrem_lazy(&n, &b.constant(77, 32)).1, b.constant(5, 32));
-        let asked = [b.eq(&first, &b.constant(16, 32)), b.eq(&second, &five), b.slt(&large, &n), b.slt(&n, &small), n[0]];
+        // A product of the same number has a circuit of its own as well.
+        let times = b.fresh(32);
+        let product = b.mul_lazy(&n, &times);
+        let asked = [b.eq(&first, &b.constant(16, 32)), b.eq(&second, &five), b.slt(&large, &n), b.slt(&n, &small), n[0], b.is_zero(&times), b.is_zero(&product)];
         assert_eq!(b.solve_with(&asked), Some(true));
         let among = b.operations_under(&asked);
         assert!(b.wrong_operation(&among).is_none() || b.mended(&asked, &among));

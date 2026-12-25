@@ -5,12 +5,15 @@
 //! be an int, and it may be computed from an input in smaller units, as one is from milliseconds.
 
 use std::collections::BTreeMap;
+use std::time::Instant;
 
 use super::bits::{Bits, Lit, Model, Shape, Source, Unit};
-use super::{choose, Cond, Engine, Path, Stop, Type, Val};
+use super::{choose, Cond, Engine, Error, Options, Outcome, Path, Stop, Type, Val, Verdict};
 
 /// How many inputs are written so.
 const INPUTS: usize = 4;
+/// One part in so many of the time is for a check that starts again so to see whether that gives an answer.
+const SHARE: u32 = 3;
 
 /// An int or long parameter and the [`Shape`] to write it in, whose units name other parameters by their slots.
 #[derive(Clone, Debug)]
@@ -28,10 +31,91 @@ impl Input {
     }
 }
 
+/// How a check is to start again.
+#[derive(Clone, Debug)]
+pub(crate) enum Again {
+    /// With an input as cycles, which a division asks for.
+    With(Input),
+    /// The same, to see whether that gives an answer. The solver had none soon.
+    Perhaps(Input),
+    /// As it was before, since there was none then either.
+    Back,
+}
+
+impl std::fmt::Display for Again {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        match self {
+            Again::With(input) | Again::Perhaps(input) => write!(f, "parameter {} is to be written as cycles of {}", input.slot, input.cycle()),
+            Again::Back => write!(f, "the solver has no answer with the parameters written as cycles"),
+        }
+    }
+}
+
+/// Whether a check may start again where the solver has no answer soon.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub enum Repeats {
+    #[default]
+    May,
+    /// It did, and starts again as it was before where there is none now.
+    Did,
+    No,
+}
+
+/// Whether a check that starts again comes as far as this one is now in its part of the time that is left.
+fn comes_as_far(started: Instant, now: Instant, end: Instant) -> bool {
+    now - started <= end.saturating_duration_since(now) / SHARE
+}
+
+/// The check by `run`, which starts again with an input that the code takes apart by a cycle written as cycles and a position. That
+/// goes to the options, for a later check of the same.
+pub(super) fn check(options: &mut Options, mut run: impl FnMut(&Options) -> Result<Outcome, Error>) -> Result<Outcome, Error> {
+    let end = Instant::now() + options.timeout;
+    // What it was before it started again to see, and until when there is to be an answer.
+    let mut before = None::<(Options, Instant)>;
+    let (mut last, mut costs) = (run(options)?, Vec::new());
+    loop {
+        let again = match last.wanted.take() {
+            Some(again) => again,
+            None if before.is_some() && last.verdict == Verdict::Unverifiable => Again::Back,
+            None => break,
+        };
+        let now = Instant::now();
+        let left = end.saturating_duration_since(now);
+        if let Again::Perhaps(_) = again {
+            before = Some((options.clone(), now + left / SHARE));
+            options.repeats = Repeats::Did;
+        }
+        match again {
+            Again::With(input) | Again::Perhaps(input) => {
+                options.cycles.push(input);
+                // What depends on a position is a word again where paths meet ([`super::bits::Blaster::choice`]).
+                (options.merge_after, options.merge_heaps_after) = (0, 0);
+                options.timeout = before.as_ref().map_or(left, |(_, until)| until.saturating_duration_since(now));
+            }
+            Again::Back => {
+                *options = before.take().expect("it started again").0;
+                (options.repeats, options.timeout) = (Repeats::No, left);
+            }
+        }
+        costs.push(last);
+        last = run(options)?;
+    }
+    if options.repeats == Repeats::Did {
+        // That gave the answer, and a later check keeps to it.
+        options.repeats = Repeats::No;
+    }
+    costs.iter().for_each(|cost| last.cost_as_well(cost));
+    Ok(last)
+}
+
 impl Engine<'_> {
-    /// Starts the check again with a parameter as cycles, where a word that comes from it has them and counts from `zero`. No
-    /// proof may be recorded, which would be about other inputs than the method's.
+    /// Starts the check again with a parameter as cycles, where a word that comes from it has them and counts from `zero`.
     pub(super) fn again_with_cycles(&self, of: Source, size: i64, zero: i128) -> Option<Stop> {
+        self.in_cycles(of, size, zero).map(|input| Stop::Again(Again::With(input)))
+    }
+
+    /// That parameter. No proof may be recorded, which would be about other inputs than the method's.
+    fn in_cycles(&self, of: Source, size: i64, zero: i128) -> Option<Input> {
         let slot = |word: &Bits| {
             let whole = |t: &Type| matches!(t, Type::Int | Type::Long);
             self.params.iter().find(|(_, t, bits)| whole(t) && self.b.sext(bits, 64) == *word).map(|p| p.0)
@@ -42,7 +126,23 @@ impl Engine<'_> {
         }).collect();
         let input = Input { slot: slot(&of.input)?, units, size, offset: i64::try_from(-zero - of.before).ok()? };
         let few = self.b.has_room_for(size) && input.cycle() < i64::MAX && self.cycles.len() < INPUTS;
-        (few && !self.cycles.iter().any(|other| other.slot == input.slot)).then_some(Stop::Again(input))
+        (few && !self.cycles.iter().any(|other| other.slot == input.slot)).then_some(input)
+    }
+
+    /// How to start again where the solver has no answer soon: with a parameter as cycles of what the program divides it by, or
+    /// without, where that was no help.
+    pub(super) fn without_an_answer(&mut self) -> Option<Stop> {
+        if self.witness_budget.is_some() {
+            return None;
+        }
+        match self.repeats {
+            Repeats::Did => Some(Stop::Again(Again::Back)),
+            Repeats::May if comes_as_far(self.started, Instant::now(), self.deadline) => {
+                let found = self.b.repeated(&self.dividends).into_iter().find_map(|(of, size, zero)| self.in_cycles(of, size, zero));
+                found.map(|input| Stop::Again(Again::Perhaps(input)))
+            }
+            Repeats::May | Repeats::No => None,
+        }
     }
 
     /// The parameters that are written as cycles, by their slots, and the ones that their units add. What makes each of
@@ -75,8 +175,15 @@ impl Engine<'_> {
     /// where no position does. `None` where neither is found, which says nothing. In the first or last cycle there may be no
     /// room to move, so a cycle halfway is tried as well.
     pub(super) fn at_a_position(&mut self, path: &Path, c: Lit) -> Option<Option<Model>> {
-        let Some(to) = self.b.position_where(&path.cond, c) else { return self.b.never(&path.cond, c).then_some(None) };
-        let Some(to) = to else { return Some(None) };
+        let to = match self.b.position_where(&path.cond, c) {
+            Some(to) => to,
+            None if self.b.never(&path.cond, c) => None,
+            None => self.b.position_beside(&path.cond, c)?,
+        };
+        let Some(to) = to else {
+            self.hold(&path.cond, "a condition that holds at no position", &[&vec![c]], |v| v[0] == 0);
+            return Some(None);
+        };
         let halfway = [self.b.halfway(&path.cond), to.clone()].concat();
         for model in path.models.iter().take(2) {
             for to in [&to, &halfway] {
@@ -145,5 +252,53 @@ impl Engine<'_> {
             Cond::Le => v[1] <= v[2],
         });
         holds
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::super::tests::harness;
+    use super::*;
+    use std::time::Duration;
+
+    /// The runs of one check, by what each is given and says. Where the solver had no answer, the second has an input as cycles and
+    /// a part of the time. With an answer that is the last. With none, by the solver or at the end of its time, a
+    /// third run has the options of the first. What a division asks for stays, and so does the time where it does.
+    #[test]
+    fn a_check_that_starts_again_goes_back_where_it_has_no_answer() {
+        let cp = harness("(I)V", |_, _, _| {});
+        let made = super::super::check(&cp, "Check", "check", &Options::default()).unwrap();
+        let input = |slot| Input { slot, units: Vec::new(), size: 400, offset: 0 };
+        use {Again::*, Repeats::*, Verdict::*};
+        let says = |verdict, wanted| Outcome { verdict, wanted, conflicts: 10, ..made.clone() };
+        let open = |again| says(Unverifiable, Some(again));
+        for (answers, given, cycles, after) in [
+            (vec![says(Verified, None)], vec![(0, May)], 0, May),
+            (vec![open(With(input(0))), says(Verified, None)], vec![(0, May), (1, May)], 1, May),
+            (vec![open(Perhaps(input(0))), says(Verified, None)], vec![(0, May), (1, Did)], 1, No),
+            (vec![open(Perhaps(input(0))), says(Violation, None)], vec![(0, May), (1, Did)], 1, No),
+            (vec![open(Perhaps(input(0))), open(Back), says(Violation, None)], vec![(0, May), (1, Did), (0, No)], 0, No),
+            (vec![open(Perhaps(input(0))), says(Unverifiable, None), says(Unverifiable, None)], vec![(0, May), (1, Did), (0, No)], 0, No),
+            (vec![open(With(input(0))), open(Perhaps(input(1))), open(With(input(2))), open(Back), says(Verified, None)], vec![(0, May), (1, May), (2, Did), (3, Did), (1, No)], 1, No),
+        ] {
+            let mut options = Options { timeout: Duration::from_secs(300), merge_after: 7, ..Options::default() };
+            let (mut left, mut runs, last) = (answers.clone().into_iter(), Vec::new(), answers.last().unwrap().verdict);
+            let answer = check(&mut options, |options| {
+                let (seconds, least) = (options.timeout.as_secs(), if options.repeats == Did { 90 } else { 290 });
+                assert!((least..=if options.repeats == Did { 100 } else { 300 }).contains(&seconds), "{seconds} seconds with {:?}", options.repeats);
+                assert_eq!(options.merge_after, if options.cycles.is_empty() { 7 } else { 0 });
+                runs.push((options.cycles.len(), options.repeats));
+                Ok(left.next().expect("no further run"))
+            }).unwrap();
+            assert_eq!((runs, options.cycles.len(), options.repeats), (given, cycles, after));
+            assert_eq!((answer.verdict, answer.conflicts), (last, 10 * answers.len() as u64), "every run counts");
+        }
+    }
+
+    /// Of a minute a third of what is left is enough to do the first fifteen seconds again, and not the first sixteen.
+    #[test]
+    fn a_check_starts_again_only_where_there_is_time_to_come_as_far() {
+        let (started, second) = (Instant::now(), Duration::from_secs(1));
+        assert_eq!([0, 15, 16, 60, 61].map(|n| comes_as_far(started, started + n * second, started + 60 * second)), [true, true, false, false, false]);
     }
 }

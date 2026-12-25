@@ -18,7 +18,7 @@ type Seen = HashMap<Bits, Range>;
 /// A least and a greatest value.
 pub(in super::super) type Range = (i128, i128);
 /// More than two longs can be apart.
-const ANY: Range = (-(1 << 66), 1 << 66);
+pub(super) const ANY: Range = (-(1 << 66), 1 << 66);
 
 /// What a literal says of a word, or of how far it is above another one.
 #[derive(Clone)]

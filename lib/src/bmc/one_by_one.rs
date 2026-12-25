@@ -159,7 +159,7 @@ impl Outcome {
         self.verdict == Verdict::Verified || self.verdict == Verdict::Violation && self.loops.is_empty()
     }
 
-    fn cost_as_well(&mut self, other: &Outcome) {
+    pub(super) fn cost_as_well(&mut self, other: &Outcome) {
         macro_rules! add {
             ($($field:ident),*) => { $(self.$field += other.$field;)* };
         }

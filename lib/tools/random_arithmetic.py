@@ -21,6 +21,7 @@ The profiles choose what the methods look like:
     plain       up to 400,000 values of one number and up to 40 of the other
     wide        up to three million values, with the divisors that calendars use
     calendar    the first lines take a number apart as a calendar does, some with a constant that is wrong
+    years       a count up to a year and the next one, by quotients of both, some with a formula for each side of a limit
     ends        both numbers near an end of the int or long range, where arithmetic wraps
     edges       numbers near zero beside constants near an end of the range
     identities  whether two ways to compute one thing agree, many of which differ on a few numbers
@@ -54,7 +55,7 @@ import sys
 import tempfile
 import time
 
-PROFILES = ("plain", "wide", "calendar", "ends", "edges", "identities", "paths", "divisors", "library", "arrays", "floats", "objects", "strings", "collections", "inputs", "loops")
+PROFILES = ("plain", "wide", "calendar", "years", "ends", "edges", "identities", "paths", "divisors", "library", "arrays", "floats", "objects", "strings", "collections", "inputs", "loops")
 SMALL = [2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 15, 16, 20, 24, 25, 30, 31, 32, 60, 64, 100, 127, 128]
 LARGE = [255, 256, 365, 366, 400, 719, 1000, 1024, 1440, 1461, 3600, 4096, 7200, 10000, 36524, 36525, 65535, 65536,
          86400, 100000, 146097, 604800, 1000000]
@@ -309,19 +310,19 @@ class Method:
         self.lines = []
         if profile == "calendar":
             self.take_apart()
-        if profile in ("paths", "divisors", "arrays") + PROGRAMS:
+        if profile in ("years", "paths", "divisors", "arrays") + PROGRAMS:
             getattr(self, "over_" + profile)()
-        few = {"calendar": (1, 3), "identities": (0, 2), "paths": (0, 0), "divisors": (0, 0), "ends": (1, 4), "arrays": (0, 2), "floats": (1, 4), "objects": (0, 2), "strings": (0, 1), "collections": (0, 1), "inputs": (0, 1), "loops": (0, 1)}.get(profile, (2, 7))
+        few = {"calendar": (1, 3), "years": (0, 1), "identities": (0, 2), "paths": (0, 0), "divisors": (0, 0), "ends": (1, 4), "arrays": (0, 2), "floats": (1, 4), "objects": (0, 2), "strings": (0, 1), "collections": (0, 1), "inputs": (0, 1), "loops": (0, 1)}.get(profile, (2, 7))
         for i in range(r.randint(*few)):
             self.assign(f"v{i}")
         self.kind = r.choice(["int", "long"])
-        self.result = self.identity() if profile == "identities" else self.all() if profile in ("paths", "divisors") + PROGRAMS else self.last()
+        self.result = self.identity() if profile == "identities" else self.all() if profile in ("years", "paths", "divisors") + PROGRAMS else self.last()
 
     # The inputs
 
     def sizes(self):
         r = self.r
-        if self.profile in ("wide", "calendar"):
+        if self.profile in ("wide", "calendar", "years"):
             return r.choice([300_000, 700_000, 1_500_000, 3_000_000]), r.choice([1, 2, 3])
         few = r.choice([1, 2, 7, 13, 16, 40])
         if self.profile in ("paths", "divisors"):
@@ -350,7 +351,7 @@ class Method:
 
     def constant(self, kind, small=False):
         r = self.r
-        if self.profile in ("wide", "calendar") and r.random() < .55:
+        if self.profile in ("wide", "calendar", "years") and r.random() < .55:
             return r.choice([1, 1, -1]) * r.choice(CALENDAR)
         if self.profile == "edges" and r.random() < .35:
             return r.choice([-1, 1]) * (r.choice([END[kind], END[kind], END[kind] // 2, 2**31]) - r.choice([0, 1, 2, 7, 400, 70_000]))
@@ -794,6 +795,31 @@ class Method:
         if r.random() < .3:
             self.lines.append(f"if (m {r.choice(['>', '<', '=='])} {n(r.choice([0, 9, 10, 11, 1]))}) y{r.choice(['++', '--'])};")
         self.names += [(name, kind) for name in "zyqm"]
+
+    def over_years(self):
+        """What a count up to one year and up to another near it are apart, which is small and depends on what the year leaves."""
+        r, kind = self.r, self.r.choice(["int", "long", "long"])
+        n = lambda value: literal(value, kind)  # noqa: E731
+        x = self.names[0][0] if self.kinds[0] == kind else f"({kind}) a"
+        by = r.choice([(4, 100, 400), (4, 100, 400), (4, 100, 400), (4, 128, 500), (5, 7, 35), (3, 9, 27), (7, 28, 84), (6, 100, 400), (8, 1000, 3000), (1000, 60000, 1000000007)])
+        down, times, near = r.random() < .5, r.choice([0, 1, 12, 364, 365, 365]), r.choice([0, 0, 1, -1, -3, self.constant(kind)])
+        first = r.choice([[0, 0, 0], [-1, -1, -1], [d - 1 for d in by], [self.off(r.choice([0, 1, d - 1])) for d in by]])
+        # Rounded toward zero, both are the same where the year is not above zero.
+        second = [c - d + 1 for c, d in zip(first, by)] if r.random() < .6 else [self.off(c) for c in first]
+        one = lambda y, moved: f"{y} * {n(times)} + " + "{} - {} + {}".format(  # noqa: E731
+            *(f"Math.floorDiv({y} + {n(c)}, {n(d)})" if down else f"({y} + {n(c)}) / {n(d)}" for c, d in zip(moved, by)))
+        count = (lambda y: f"({y} {sign} {n(near)} ? {one(y, first)} : {one(y, second)})") if (sign := r.choice([">=", ">", "", ""])) else (lambda y: one(y, first))
+        self.lines += [f"{kind} y = {x}{r.choice(['', '', ' + b', ' - b']) if self.kinds[1] == kind else ''}, z = y + {n(r.choice([1, 1, 1, -1, 2, by[0], by[2]]))};",
+                       f"{kind} m = {count('y')};", f"{kind} l = {count('z')} - m;"]
+        self.names.append(("l", kind))
+        if r.random() < .6:
+            leap = f"(y & {n(by[0] - 1)}) == 0" if by[0] in (4, 8) and r.random() < .5 else f"y % {n(by[0])} == 0"
+            self.lines.append(f"int leap = {leap} && (y % {n(self.off(by[1]))} != 0 || y % {n(by[2])} == 0) ? 1 : 0;")
+            self.names.append(("leap", "int"))
+        if r.random() < .4:
+            days, size = r.choice([(365, 146097), (1, 400), (1461, 1461), (86400, 604800), (100003, 146097)]), r.random()
+            self.lines.append(f"long w = (long) a * {days[0]}L + b; int c = (int) Math.floorDiv(w, {days[1]}L), p = (int) (w - {'(long) ' if size < .2 else ''}c * {days[1]});")
+            self.names.append(("p", "int"))
 
     def identity(self):
         """One for the pairs on which two ways to compute a number differ, else zero."""
