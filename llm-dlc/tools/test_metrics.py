@@ -143,6 +143,73 @@ class Commits(unittest.TestCase):
         self.assertEqual(s["after_last_commit"]["api_calls"], 1)
 
 
+class Grouping(unittest.TestCase):
+    def test_serialized_metrics_match_the_original_scans(self):
+        # The first commit cuts between the prompt and its main call. The child follows the prompt.
+        entries = [prompt(at(1), "go →"),
+                   reply(at(1, 4), "a", usage(write=1000), [tool("x", command="jj log"), tool("y"), tool("z")],
+                         requestStart=at(1, 1)),
+                   result(at(1, 9), "x"), result(at(1, 11), "y", "Exit code 1", error=True),
+                   compact(at(2)), compact(at(3)), prompt(at(4), "/model"), prompt(at(5), "more"),
+                   reply(at(5, 1), "b", usage(write=55), model="m-new"), compact(at(6))]
+        child = [reply(at(0), "first", usage(), [tool("early")]), result(at(0, 2), "early", error=True),
+                 reply(at(1, 2), "second", usage(fresh=5000), [tool("later")], model="m-b"),
+                 result(at(1, 30), "later", error=True), reply(at(5, 2), "third", usage())]
+        commits = [{"change_id": k, "log_sha256": k} for k in ("a", "b", "c", "d")]
+        logs = {"a": {"lines": 1}, "b": {"lines": 1}, "c": {"withdrawn": "gone"}, "d": {"lines": 7}}
+        whole = build(entries, commits, logs, [("child", child)])
+        self.assertEqual([c["commit"] for c in whole["calls"]], [3, None, None, 0, None])
+        self.assertEqual([w["api_calls"] for w in whole["windows"]], [1, 0, 1, 0])
+        self.assertEqual(whole["prompts"][0]["tool_ms"], 7000)
+
+        # SHA-256 of the UTF-8 output saved on 1112e599380c, including field order and final newline.
+        bounded = metrics.bounded(whole)
+        rollup = metrics.rollup([({"session_id": "s"}, bounded)], PRICING)
+        for name, text, digest in (
+            ("whole", metrics.dumps(whole), "7e81c1e0b8fa70a81c352d1b263aa40bdac65125133a711e6918e4ba7418158e"),
+            ("bounded", metrics.dumps(bounded), "742abc2a34b6c5a8e5e9e1a0dade2a2d59eec139149be1cc7bef61f3fb4dd637"),
+            ("events", metrics.events(whole), "3933eaf6b4a2787c32adb596fd5dfb1b86dbf5c9d27ba6ae9131b2deb15c78ff"),
+            ("rollup", metrics.dumps(rollup), "0f5a03012eb9cbab11168a4da885159309bfb268eb069d7b0756f3575de1bdd3"),
+        ):
+            self.assertEqual(hashlib.sha256(text.encode()).hexdigest(), digest, name)
+
+    @staticmethod
+    def dense(n):
+        entries, commits, logs = [], [], {}
+        for i in range(n):
+            key = str(i)
+            entries.extend([prompt(at(i), "go"), reply(at(i, 2), key, usage(), [tool(key)], requestStart=at(i, 1)),
+                            result(at(i, 3), key, error=i % 10 == 0)])
+            commits.append({"change_id": key, "log_sha256": key})
+            logs[key] = {"lines": len(entries)}
+            if i + 1 < n:
+                entries.append(compact(at(i, 4)))
+        return entries, commits, logs
+
+    def test_each_grouping_reads_its_source_rows_once(self):
+        class Counted(list):
+            visits = 0
+
+            def __iter__(self):
+                for row in super().__iter__():
+                    self.visits += 1
+                    yield row
+
+        for n in (128, 256, 512):
+            doc = build(*self.dense(n))
+            calls, tools = Counted(doc["calls"]), Counted(doc["tools"])
+            metrics._prompt_rows(doc["prompts"], calls, tools)
+            self.assertEqual((calls.visits, tools.visits), (n, n))
+
+            prompts, calls, tools = Counted(doc["prompts"]), Counted(doc["calls"]), Counted(doc["tools"])
+            metrics._summarize_commits(doc["commits"], prompts, calls, tools)
+            self.assertEqual((prompts.visits, calls.visits, tools.visits), (n, n, n))
+
+            prompts, calls = Counted(doc["prompts"]), Counted(doc["calls"])
+            metrics._window_rows(n, prompts, calls)
+            self.assertEqual((prompts.visits, calls.visits), (n, n))
+
+
 class CacheEvents(unittest.TestCase):
     def causes(self, *entries):
         return [(e["cause"], e["also"]) for e in build([prompt(at(0), "go"), *entries])["cache_events"]]
