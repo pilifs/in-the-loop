@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:55:45.394Z",
-  "ended": "2026-12-25T01:05:44.158Z",
-  "duration_seconds": 148199,
+  "ended": "2026-12-25T01:17:05.655Z",
+  "duration_seconds": 148880,
   "stats": {
     "turns": 36,
-    "api_calls": 1050,
-    "tool_calls": 1499,
+    "api_calls": 1070,
+    "tool_calls": 1524,
     "tool_errors": 15,
     "compactions": 11,
     "peak_context_tokens": 566512,
     "usage": {
-      "input_tokens": 2194,
-      "output_tokens": 1917517,
-      "cache_read_input_tokens": 358353692,
-      "cache_creation_input_tokens": 5776464
+      "input_tokens": 2234,
+      "output_tokens": 1974603,
+      "cache_read_input_tokens": 366659425,
+      "cache_creation_input_tokens": 5887878
     }
   },
   "tools": {
-    "Bash": 1428,
+    "Bash": 1453,
     "SendMessage": 17,
     "Agent": 14,
     "Write": 12,
@@ -211,24 +211,24 @@
     {
       "index": 11,
       "started": "2026-12-25T00:51:20.544Z",
-      "ended": "2026-12-25T01:05:44.158Z",
+      "ended": "2026-12-25T01:17:05.655Z",
       "turns": 3,
-      "api_calls": 23,
+      "api_calls": 43,
       "usage": {
-        "input_tokens": 48,
-        "output_tokens": 59960,
-        "cache_read_input_tokens": 4507635,
-        "cache_creation_input_tokens": 323281
+        "input_tokens": 88,
+        "output_tokens": 117046,
+        "cache_read_input_tokens": 12813368,
+        "cache_creation_input_tokens": 434695
       },
-      "peak_context_tokens": 344832
+      "peak_context_tokens": 456246
     }
   ],
   "log": {
-    "sha256": "f18d02408ec6ab1b8ae4c64fb1a47074fe2c16024266ff475ed12db6549fe93f",
-    "bytes": 14134369,
-    "lines": 11731,
+    "sha256": "3e538613acc5635e4f8fa7ed0c847e726008953d04888d4554be45067613a83a",
+    "bytes": 14451975,
+    "lines": 11935,
     "gzip_bytes": null,
-    "cutId": "fe605f7ee0fc0971c5d5eb97f0d5aaa742f22a8f7c92f33b55be70e9f18699ef",
+    "cutId": "bb4cd0b40ee94e3a1f1c4a401e1666634425249ff7acfbf4fe6de33685dc04f6",
     "generation": 1,
     "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420"
   },
@@ -1304,6 +1304,14 @@
       "summary": "Keep the one-pass answer JSON when a recording fails",
       "body": "Three points of in-r's review of 0bd6969387f9. With --once the maintenance service answers with one JSON document on stdout, and the new log line stood before it. A single pass now logs to stderr. The last failure and the log line also say whether the writer's history or only the queue's could not be recorded, so a queue failure is no longer told as a whole failure, or swallowed as a repeat. An older test over 0.2 seconds still expected the type alone. It now expects the place as well, and still that no private text is there.\n\nQuick tests pass. The test of the observer that in-r named ran once by name and passes.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "f18d02408ec6ab1b8ae4c64fb1a47074fe2c16024266ff475ed12db6549fe93f"
+    },
+    {
+      "change_id": "rpvpytultwrnorzlonnvmooulnywuswz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Hold the queue once a running brief has landed",
+      "body": "Closes VF-139. `hold --after NAME [--finish-setup NAME ...]` is accepted while the brief runs. The hold is planned until then, and `status` and `factory queue list` show it as planned. The brief goes through its review, final pass and landing. So does every other brief that is at work when the hold takes effect. Nothing else starts, and no new early setup. With several briefs named, the hold waits for the last of them, and the workspace of each one that has landed starts nothing more meanwhile. A brief that is set aside or removed counts as over. `resume` withdraws a plan.\n\nA setup named with --finish-setup keeps its permit until it is ready, whatever happens to the hold, to holdAfter, to the pause of advance setup or to its brief's turn. The mark is on the setup and not on the hold. Without it the answer names what the hold will stop. A plain hold is as strict as before. Its answer now names the briefs and setups that it stops, and the refusal of holdAfter names the new command.\n\nThe plan is kept inside the record of the landings. The controllers and workspaces of running briefs read the queue with the code that they started with, which refuses a queue with an unknown field. Checked on a copy of the live queue with the code of the two running controllers (88fc2a75483f) and with the code in stream-2 and stream-3: each reads and writes it, and the plan survives. As a field of its own it was refused.\n\nQuick tests: 167 of 167 files, 168 saved cases agree. An end to end test with stand-in agents takes one brief through review and landing beside a hold in effect. Two older slower tests that check these rules ran once by name. The other slower tests have not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "3e538613acc5635e4f8fa7ed0c847e726008953d04888d4554be45067613a83a"
     }
   ],
   "logs": {
@@ -2159,6 +2167,15 @@
       "lines": 11731,
       "gzip_bytes": null,
       "cutId": "fe605f7ee0fc0971c5d5eb97f0d5aaa742f22a8f7c92f33b55be70e9f18699ef",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "3e538613acc5635e4f8fa7ed0c847e726008953d04888d4554be45067613a83a": {
+      "url": null,
+      "bytes": 14451975,
+      "lines": 11935,
+      "gzip_bytes": null,
+      "cutId": "bb4cd0b40ee94e3a1f1c4a401e1666634425249ff7acfbf4fe6de33685dc04f6",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     }

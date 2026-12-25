@@ -338,7 +338,9 @@ def review_update(api, root, data, args, entry, changes, *, confirming=False):
                 or authority.ancestor(parents[0], authority.ref(writer_workspace.LINE))):
             raise Problem("the domain needs one unlanded head descended from its original base")
     except (ValueError, run_common.Problem, sqlite3.Error) as exc:
-        raise Problem(f"cannot confirm the stopped domain: {exc}") from None
+        raise Problem(f"cannot confirm the stopped domain: {exc}" + (
+            f". `brief_queue.py hold --after {entry['name']}` holds the queue once it has landed, also while it runs"
+            if "holdAfter" in changes else "")) from None
     previous = state.digest(entry)
     before = settings.effective(data, entry)
     state.settings_of(entry).update(changes)

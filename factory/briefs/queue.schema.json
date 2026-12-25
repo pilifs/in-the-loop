@@ -9,6 +9,19 @@
   ],
   "additionalProperties": false,
   "properties": {
+    "plannedHold": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["since", "by", "after"],
+      "properties": {
+        "since": {"type": "string"},
+        "by": {"type": "string"},
+        "reason": {"type": ["string", "null"]},
+        "after": {"type": "array", "items": {"type": "string"}},
+        "heldSince": {"type": "string"},
+        "finishing": {"type": "array", "items": {"type": "string"}}
+      }
+    },
     "earlySetup": {
       "type": "object",
       "additionalProperties": false,

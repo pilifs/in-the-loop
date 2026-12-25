@@ -74,12 +74,23 @@ work can still run for that consumer. An existing active job can therefore affec
 The job view's `earlySetup` counts and deferral reasons help distinguish these cases.
 
 Early setup skips a brief whose intake is pending, one that is set aside, one whose setup is disabled or already
-done, and every brief behind one with `holdAfter=yes`. A global queue hold applies unless the operator authorizes one
-preparation below.
+done, and every brief behind one with `holdAfter=yes`. None starts while a hold is planned. A global queue hold applies
+unless the operator authorizes one preparation below.
 
 ## One preparation under a hold
 
-When the foreground must remain stopped, preview one future, enabled setup.
+To let a setup that is **under way** finish under a hold, name it with the hold or afterwards.
+
+```sh
+python3 llm-dlc/tools/brief_queue.py hold --after RUNNING_BRIEF --finish-setup NAME --reason TEXT
+python3 llm-dlc/tools/brief_queue.py hold --finish-setup NAME
+```
+
+The second form adds it to the hold or the plan there is, and holds the queue now if there is neither. The setup keeps
+its permit until it is ready, whatever happens to the hold, to `holdAfter`, to the pause of advance setup or to its
+brief's turn. It ends with `preparation --revoke-held`, with `--skip NAME`, or when the setup's inputs change.
+
+To **start** a setup while the foreground must remain stopped, preview one future, enabled setup.
 
 ```sh
 python3 llm-dlc/tools/brief_queue.py preparation --allow-held NAME --preview

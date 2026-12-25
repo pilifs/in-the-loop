@@ -88,11 +88,19 @@ Commands (python3 llm-dlc/tools/brief_queue.py COMMAND ...):
   code                          the digest of the queue's own code in this checkout, which `next` hands over by
   hold [--reason TEXT]          hold the queue: `next` still lands, checkpoints and clears what has finished, but
                                 starts no run until `resume`; for a pause between briefs, such as work by hand on the
-                                code the next run will start from
+                                code the next run will start from. A brief at work stops at its next phase: its review
+                                and its final pass wait too
+  hold --after NAME ... [--finish-setup NAME ...] [--reason TEXT]
+                                hold the queue once the briefs named have landed, also while they run. The hold is
+                                planned until then, and `status` says so. Each of them, and every other brief at work
+                                when it takes effect, goes on to its landing. Nothing else starts. --finish-setup lets
+                                an early setup under way finish, whatever else changes; without --after it is added to
+                                the hold or the plan there is
   watch [--timeout S]           block until there is something to say (a look every 30 s): verification jobs that
                                 returned, a preparation that moved, a submission in the inbox, and each phase that has
                                 ended and is not landed, once. Exit 3 when nothing happened in time
-  resume                        end a hold: the next `next` starts what is due. A brief with holdAfter=yes holds the
+  resume                        end a hold: the next `next` starts what is due. While a hold is only planned, withdraw
+                                the plan. A brief with holdAfter=yes holds the
                                 queue itself once it is done, so that the briefs before it run on and it stops after
   report [--json]               each brief with its runs, cycles, landing and state
   report NAME | --session ID | --sessions [--since WHEN] [--json]
@@ -146,6 +154,7 @@ from factory.briefs.queue_settings import (DEFAULTS, KINDS, KINDS_SCHEMA, KIND_K
                             name_for, placed, resolved, settings)
 from factory.briefs.handover_policy import handover_decision
 from factory.briefs.phase_rules import run_end
+from factory.briefs import planned_hold
 from factory.briefs import queue_dispatch
 import queue_lock as locks
 from factory.briefs import queue_order
@@ -235,6 +244,7 @@ def locked(root: Path, what: str | None = None):
             for entry in queue_order.turns(data):
                 taken_up(root, entry)
             yield data
+            planned_hold.settle(data, now())
             preparing = early_setup.relevant(before) or early_setup.relevant(data)
             if preparing:
                 early_setup.reconcile(root, data)
@@ -1328,7 +1338,7 @@ def _start_review_step(root: Path, data: dict, entry: dict, s: dict, finished: b
         return pending("review was disabled after domain-start; re-enable review or waive with `brief_queue.py waive-review`")
 
     # Respect a hold only once we are actually ready to start a fixer run.
-    if data.get("hold"):
+    if planned_hold.stops(data, entry, "review"):
         return {"_held": True}
 
     try:
@@ -1518,7 +1528,7 @@ def _start_final_step(root, data, entry, finished):
             if authority and not writer_runs.cancel_pending_final(authority, run, entry):
                 raise Problem("a final launch must be reconciled before skipping")
             return _final_note(root, entry, "skipped", reviewer, reason, head)
-        if data.get("hold"):
+        if planned_hold.stops(data, entry, "final"):
             return {"_held": True}
 
         selection = {"domainRun": domain_run, "reviewRun": reviewer, "base": base, "head": head}
@@ -2252,6 +2262,8 @@ def next_steps(root: Path, finished: bool | str, carried: dict | None = None, ho
             so_far = merged_report((carried or {}).get("report"), {**report, **({"others": outcomes} if outcomes else {})})
             report.setdefault("handoverRefused", []).append(hand_over(root, OWN, pending, so_far))
             pending = None
+        if after := settle_plan(root):
+            report["heldAfter"] = ", ".join(after)
         with worked(root) as data:
             turns = queue_order.turns(data)
             if not turns:
@@ -2289,7 +2301,7 @@ def next_steps(root: Path, finished: bool | str, carried: dict | None = None, ho
                 looked = None
                 with decided.recording(decided.folder(root), "queue/next", name):
                     looked = copy.deepcopy({"step": step_, "finished": finished, "queue": queue_order.standing(data), "entry": entry, "settings": s})
-                if step_ in ("setup-start", "domain-start") and data.get("hold"):
+                if step_ in ("setup-start", "domain-start") and planned_hold.stops(data, entry, step_.removesuffix("-start")):
                     # Held: what had finished is landed, checkpointed and cleared above; nothing new starts.
                     stop, held = "held", step_
                     remember(root, name, looked, {"stop": "held"})
@@ -2339,7 +2351,7 @@ def next_steps(root: Path, finished: bool | str, carried: dict | None = None, ho
                                     "reason": f"{name} is done: a person looks at it before the next brief starts"})
                     report["heldAfter"] = name
                 review_note, final_note = entry.get("reviewNote"), entry.get("finalNote") or {}
-            hold = data.get("hold")
+            hold, plan = data.get("hold"), planned_hold.shown(data)
         if stop == "handover":
             continue  # with the queue saved: handed over at the top, or gone on with as it is
         finished = False  # --finished speaks for the run that had stopped
@@ -2348,7 +2360,10 @@ def next_steps(root: Path, finished: bool | str, carried: dict | None = None, ho
         elif stop == "held":
             out = {"heldAt": held, "hold": hold,
                    "next": f"the queue is held (since {hold['since']}" + (f": {hold['reason']}" if hold.get("reason") else "")
-                           + f"): {held} of {name} waits for `brief_queue.py resume`"}
+                           + f"): {held} of {name} waits for `brief_queue.py resume`"} if hold else {
+                   "heldAt": held, "plannedHold": plan,
+                   "next": f"{held} of {name} waits: {' and '.join(plan['over'])} is over, and the queue is to be held after "
+                           f"{' and '.join(plan['awaited'])} too. `brief_queue.py resume` withdraws that plan"}
             log(root, "held", name, step=held)
         elif stop is not None:
             out = stop
@@ -2382,6 +2397,17 @@ def next_steps(root: Path, finished: bool | str, carried: dict | None = None, ho
                "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it "
                "took, the runs it started and the briefs it finished.")
     return report
+
+
+def settle_plan(root: Path) -> list[str] | None:
+    """Hold the queue now if a hold was planned for when these briefs are over. Under the queue's lock, on the queue as
+    it is: someone may have added a brief to the plan while the last landing was under way."""
+    plan = planned_hold.pending(data := read(root))
+    if not plan or planned_hold.awaited(data):
+        return None
+    with locked(root):
+        pass  # it settles the plan before it saves
+    return plan["after"] if (read(root).get("plannedHold") or {}).get("heldSince") else None
 
 
 def describe(root: Path) -> dict:
@@ -2424,6 +2450,7 @@ def describe(root: Path) -> dict:
             "deadLetter": dead_letter.rows(data),
             "needsAPerson": single_run.people_needed(root),
             **({"hold": data["hold"]} if data.get("hold") else {}),
+            **({"plannedHold": plan} if (plan := planned_hold.shown(data)) else {}),
             "lastSession": sessions.get("lastSession"), "lastSessions": sessions.get("lastSessions") or {},
             **({"lastReviewSessions": review_last} if review_last else {}),
             "defaults": queue_defaults_for_display(data)}
@@ -2595,6 +2622,8 @@ def cmd_hold_entry(root: Path, name: str, reason: str, policy: str | None = None
                 kept = {"since": now(), "by": f"the queue, with {name} set aside (holdAfter=yes)",
                         "reason": f"{name} was to be looked at before the next brief starts"}
                 queue_state.transition(data, "hold", "queue", "holdAfter", record=kept)
+            elif planned_hold.settle(data, now()):
+                kept = data["hold"]
         if policy == "provider-filter-stop":
             # The session the filter stopped is flagged for good: nothing continues it (VF-046).
             runs = e.get("runs") or {}
@@ -2835,6 +2864,8 @@ def cli_status(root: Path, args: argparse.Namespace):
             print(f"HELD since {d['hold']['since']} by {d['hold']['by']}"
                   + (f": {d['hold']['reason']}" if d["hold"].get("reason") else "")
                   + "; `next` lands what finishes and starts nothing until `resume`")
+        if d.get("plannedHold"):
+            print("\n".join(planned_hold.lines(d["plannedHold"])))
 
 
 def cli_move(root: Path, args: argparse.Namespace):
@@ -3029,7 +3060,34 @@ def cli_release(root: Path, args: argparse.Namespace):
     print(json.dumps(cmd_release(root, args.name), indent=1))
 
 
+def cli_plan_hold(root: Path, args: argparse.Namespace):
+    """`hold --after NAME ...` and `hold --finish-setup NAME ...`."""
+    person_or_watcher("planning a hold")
+    if watcher_root(root) != root.resolve():
+        raise Problem("plan the hold in the integration checkout: the queue is there")
+    reason = recordable(root, args.reason)
+    with locked(root) as data:
+        ready = [name for name in args.finish_setup if not early_setup.let_finish(data, name, at=now(), by=who())]
+        if args.after:
+            plan = planned_hold.make(data, args.after, at=now(), by=who(), reason=reason)
+            log(root, "plan-hold", None, after=plan["after"], reason=reason, **({"finishSetups": args.finish_setup} if args.finish_setup else {}))
+        else:
+            log(root, "finish-setup", None, setups=args.finish_setup, reason=reason)
+            if not data.get("hold") and not planned_hold.pending(data):
+                queue_state.transition(data, "hold", actor_role(), "explicit hold", record={"since": now(), "by": who(), "reason": reason})
+                log(root, "hold", None, reason=args.reason)
+    data = read(root)
+    print(json.dumps({**({"hold": data["hold"]} if data.get("hold") else {}),
+                      **({"plannedHold": plan} if (plan := planned_hold.shown(data)) else planned_hold.reach(data)),
+                      **({"readyAlready": ready} if ready else {}),
+                      **({"next": " ".join(line.strip() for line in planned_hold.lines(plan))} if plan else {})}, indent=1))
+
+
 def cli_hold(root: Path, args: argparse.Namespace):
+    if args.after or args.finish_setup:
+        if args.name or args.policy:
+            raise Problem("--after and --finish-setup are for a hold of the whole queue: name the briefs behind them alone")
+        return cli_plan_hold(root, args)
     if args.name:
         return print(json.dumps(cmd_hold_entry(root, args.name, args.reason, args.policy), indent=1))
     if args.policy:
@@ -3039,20 +3097,34 @@ def cli_hold(root: Path, args: argparse.Namespace):
         queue_state.transition(data, "hold", actor_role(), "explicit hold", record={"since": now(), "by": who(), "reason": recordable(root, args.reason)})
         if not was:
             log(root, "hold", None, reason=args.reason)
-    print(json.dumps({"hold": read(root)["hold"], **({"already": True} if was else {})}, indent=1))
+        if (data.get("plannedHold") or {}).get("heldSince"):
+            queue_state.set_planned_hold(data, None)  # said again by hand: now the briefs still at work stop as well
+        ends = planned_hold.reach(data)["stopsSetups"]
+        stops = [e["name"] for e in queue_order.turns(data) if queue_order.begun(e) and not e.get("parked")]
+    ways = [*([f"{', '.join(stops)}: stops before its next run, such as a review. To let it land first, `resume` and then "
+               f"`hold --after {' '.join(stops)}`"] if stops else []),
+            *([f"{', '.join(ends)}: `hold --finish-setup NAME` lets the early setup finish"] if ends else [])]
+    print(json.dumps({"hold": read(root)["hold"], **({"already": True} if was else {}), **({"stopsBriefs": stops} if stops else {}),
+                      **({"stopsSetups": ends} if ends else {}), **({"next": ways} if ways else {})}, indent=1))
 
 
 def cli_resume(root: Path, args: argparse.Namespace):
-    if str((read(root).get("hold") or {}).get("by") or "").startswith("a person"):
+    seen = read(root)
+    if str((seen.get("hold") or planned_hold.pending(seen) or {}).get("by") or "").startswith("a person"):
         person_or_watcher("ending a hold a person set")
     with locked(root) as data:
-        was = data.get("hold")
+        was, plan = data.get("hold"), planned_hold.pending(data)
         queue_state.transition(data, "resume", actor_role(), "operator resumed queue")
         if was:
             log(root, "resume", None, heldSince=was["since"])
+        elif plan:
+            log(root, "withdraw-plan", None, after=plan["after"], plannedSince=plan["since"])
+        if not (was and plan):  # a hold given by hand ends by itself. The plan beside it still stands
+            queue_state.set_planned_hold(data, None)
     print(json.dumps({"resumed": bool(was), **({"heldSince": was["since"]} if was else {}),
+                      **({"stillPlanned" if was else "withdrawn": plan} if plan else {}),
                       "next": "run `brief_queue.py next` (with --finished if a run has ended) to start what is due"
-                      if was else "the queue was not held"}, indent=1))
+                      if was else "the queue was not held" + (", and the plan to hold it is withdrawn" if plan else "")}, indent=1))
 
 
 def cli_machine(root: Path, args: argparse.Namespace):
@@ -3304,14 +3376,19 @@ def queue_parser() -> argparse.ArgumentParser:
     view.add_argument("--until", metavar="WHEN", help="last event time in an intervention report")
     view.add_argument("--session", metavar="ID", help="one session, by its id or the beginning of it")
     view.add_argument("--since", metavar="WHEN", help="with NAME, --session or --sessions: only what ran at or after this date or time (2026-12-02)")
-    hold = sub.add_parser("hold", help="land what finishes, start nothing until `resume`; with NAME, take one brief out of turn")
+    hold = sub.add_parser("hold", help="land what finishes, start nothing until `resume`; with --after, once a brief has landed; "
+                                       "with NAME, take one brief out of turn")
     hold.add_argument("name", nargs="?", help="a brief with no phase running: it keeps its runs and its place until `release NAME`")
+    hold.add_argument("--after", action="extend", nargs="+", default=[], metavar="NAME",
+                      help="hold the queue once these briefs have landed. They may be running")
+    hold.add_argument("--finish-setup", action="extend", nargs="+", default=[], metavar="NAME",
+                      help="let the early setup of these briefs, which is under way, finish under the hold")
     hold.add_argument("--reason", default="")
     hold.add_argument("--policy", help="with NAME: the entry is set aside by a policy "
                                        "(provider-filter-stop: a provider's filter stopped its run; it is neither retried nor rerouted)")
     release = sub.add_parser("release", help="put a brief that was set aside back where it was")
     release.add_argument("name")
-    sub.add_parser("resume", help="end a hold")
+    sub.add_parser("resume", help="end a hold, or withdraw a planned one")
     for command in ("status", "report", "project-setup", "project-job", "project-publish"):
         sub.choices[command].add_argument("--assessment", help="select a recorded reassessment of the pinned pair")
     return ap

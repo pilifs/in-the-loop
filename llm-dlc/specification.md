@@ -259,6 +259,10 @@ The order is a person’s or the watcher’s to change, and nothing else changes
   workspace. That includes a review, a final pass and a restart of a brief at work. A hold a person set is not ended from
   inside a run, and a session’s hold never takes the place of a person’s. A brief with `holdAfter=yes` holds the queue
   when it is done, and also when it is set aside after it has begun.
+- **Planning a hold.** `hold --after NAME ...` holds the queue once every brief named has landed, or was set aside or
+  removed. It is accepted while they run and lasts across sessions. Until then the workspace of a brief that is over
+  starts nothing more. The briefs at work when it takes effect go on to their review, final pass and landing.
+  `--finish-setup NAME` lets an early setup under way get ready. `status` shows the plan before it takes effect.
 
 A start blocked by unlanded workspace commits becomes eligible again once that workspace’s head is on the line. The
 original failure remains in the journal and normal start checks still apply. Other start errors still require attention.

@@ -146,12 +146,23 @@ watcher's place reads `brief_queue.py status` and carries on.
   code by hand, say), run `brief_queue.py hold --reason "..."`. The handover goes on as usual: `next --finished`
   still lands the run, checkpoints develop and clears what is safe to clear, but it starts no run and says so. A
   review, a final pass and a restart wait as well, in every workspace. `status` shows the hold. Only the user ends it: when they say to resume, run
-  `brief_queue.py resume` and then `next`, which starts what is due from develop as it is then. To pause after a
-  later brief instead, use `brief_queue.py intake update NAME --reason "..." --set holdAfter=yes` (`set NAME holdAfter=yes`
-  for a brief that did not come through intake): the briefs before it run on, and the queue holds itself once that
-  brief is done. It is refused while that brief's domain runs. With several briefs side by side it stops them all.
-  A hold also ends the permit of an early setup under way. `preparation --allow-held NAME` gives it back
-  ([one preparation under a hold](../../../llm-dlc/early-setup.md#one-preparation-under-a-hold)).
+  `brief_queue.py resume` and then `next`, which starts what is due from develop as it is then.
+  A hold also ends the permit of an early setup under way, and the answer names each one. `hold --finish-setup NAME` lets
+  it finish ([early setup under a hold](../../../llm-dlc/early-setup.md#one-preparation-under-a-hold)).
+- **To hold the queue once a brief at work has landed,** run `brief_queue.py hold --after NAME --reason "..."`, also
+  while it runs. Nothing under way is interrupted:
+  - The brief goes through its review, final pass and landing. So does any other brief that is at work when the hold
+    takes effect. No new early setup starts. The workspaces of other briefs work as usual until then;
+  - name several briefs to hold after the last of them (`--after ONE TWO`). The workspace of each one that has landed
+    starts nothing more meanwhile. A second `--after` adds to the plan;
+  - `--finish-setup NAME` lets an early setup under way finish as well. Without it the answer names what would stop;
+  - `status` shows `HOLD PLANNED` until it takes effect, then `HELD`. `resume` withdraws a plan, or ends the hold;
+  - a brief that is set aside or removed instead of landing counts as over. A plain `hold` still stops everything at
+    its next phase, also after a planned hold has taken effect.
+
+  `holdAfter=yes` is the older setting for a brief still to come (`intake update NAME --reason "..." --set holdAfter=yes`,
+  or `set NAME holdAfter=yes` without intake). It is refused while that brief's domain runs, and it stops the other
+  workspaces too.
   To land a brief's prepared setup without its domain run, as when other briefs use that setup, run
   `brief_queue.py next --hold-before-domain` at the brief's turn. The queue holds itself where the domain run would start.
 - **"Finished" is your judgment, as `stop` is.** A setup run that stopped to wait on its jobs is not finished:
@@ -207,9 +218,9 @@ up when the user asks for it, for briefs that don’t need each other’s result
   problems. Landings go one at a time, so a call can wait for another one. If it returns `busy`, repeat it.
 - **A brief that cannot go on stops no other.** Fix what its `problem` names and repeat the same call. When its landing
   conflicts with what another brief landed, [settle it in the prepared folder](../../../llm-dlc/operating-notes.md#managed-runs).
-- **Don’t hold the queue while briefs are at work,** unless all of them should come to a stop. A hold also keeps their
-  reviews, final passes and restarts from starting, and `holdAfter=yes` holds the queue as soon as its own brief is done.
-  To start nothing after them, set the later briefs aside with `hold NAME`. Hold the queue when the last one is done.
+- **Don’t give a plain `hold` while briefs are at work,** unless all of them should come to a stop. It also keeps their
+  reviews, final passes and restarts from starting. To start nothing after them, name them all:
+  `brief_queue.py hold --after ONE TWO --reason "..."`.
 
 ## Early setup
 

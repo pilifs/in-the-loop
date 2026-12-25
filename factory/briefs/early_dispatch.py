@@ -512,7 +512,8 @@ def parser(sub):
         action.add_argument("--" + flag, action="store_true")
     action.add_argument("--allow-held", metavar="NAME",
                         help="allow only this future setup under this hold, including across holdAfter and preparation pause")
-    action.add_argument("--revoke-held", action="store_true", help="withdraw the named setup exception")
+    action.add_argument("--revoke-held", action="store_true",
+                        help="withdraw the named setup exception, and what `hold --finish-setup` lets finish")
     action.add_argument("--acknowledge-withheld", metavar="NAME", help="accept a documented consumer limitation for handoff only")
     action.add_argument("--revoke-withheld", metavar="NAME", help="remove selected setup dispositions")
     command.add_argument("--job", action="append", metavar="ID", help="exact withheld consumer job, repeatable")
@@ -536,6 +537,10 @@ def configure(api, root, data, args):
         limits["paused"] = args.pause
     if args.pause or args.resume or getattr(args, "revoke_held", False):
         limits.pop("whileHeld", None)
+    if getattr(args, "revoke_held", False):
+        for e in store.everywhere(data):
+            if early.finishes(e):
+                early.change(e, e["preparation"]["state"], finish=None)
     if selected := getattr(args, "allow_held", None):
         e = _entry(data, selected)
         if not data.get("hold") or not e or not early.enabled(e) or queue_order.has_turn(data, e):

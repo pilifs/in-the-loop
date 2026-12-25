@@ -171,6 +171,7 @@ def _setup_batch(run, jobs, leg):
 def queue_rows(root, data, jobs, now):
     from factory.briefs import brief_queue as queue
     from factory.briefs import early_setup
+    from factory.briefs import planned_hold
     from factory.briefs import queue_order
     from factory.briefs import queue_state
     from factory.briefs import run_record
@@ -257,7 +258,7 @@ def queue_rows(root, data, jobs, now):
             state, reason = "eligible", "advance setup"
             fields["phase"] = "setup"
         if group == "next" and reason != "advance setup":
-            if data.get("hold"):
+            if data.get("hold") or planned_hold.over_before(data, entry):
                 group, state, reason = "waiting", "held", "queue hold"
             elif current is not entry:
                 group, state, reason = "waiting", "waiting", "queue order"
