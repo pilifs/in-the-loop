@@ -1942,7 +1942,7 @@ class Archive:
                                "('locally_sealed','transferring','retryable_error')").fetchone()[0]
 
     def drain(self, workers: int | None = None, stay: bool = False, only=None, deadline: float | None = None,
-              *, wait=time.sleep) -> dict | None:
+              *, wait=None) -> dict | None:
         """Upload until a pass finds nothing it can do now, as the one uploader of this spool: None when another
         process holds that place already. What failed waits out its backoff: for the next drain, or, with `stay`,
         for this one, which then sleeps until the next transfer is due and goes on, for as long as something is
@@ -1953,6 +1953,8 @@ class Archive:
         slept up to 300 s with the place held). One process at a time stays (`stayer.lock`); a second one asked to
         stay works what is due and leaves. `only` and `deadline` are a settling caller's (upload)."""
         import fcntl
+        if wait is None:
+            wait = time.sleep
         total = {"objects": {}, "receipts": 0, "intents": 0, "errors": [], "passes": 0}
         until, first, staying = time.time() + STAY_SECONDS, True, None
         try:

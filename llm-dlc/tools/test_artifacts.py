@@ -401,6 +401,7 @@ class Draining(Case):
 
     def test_drain_uses_the_first_object_free_of_both_retry_and_lease(self):
         self.archive.capture(self.tree(), "job-logs", "demo", job="demo", attempt=1)
+        self.assertEqual(self.archive._next_due(), 0)
         db = self.archive.db
         db.execute("UPDATE objects SET next_try=105, lease_until=130, state='transferring'")
         db.execute("UPDATE objects SET next_try=115, lease_until=102, state='retryable_error' WHERE role='manifest'")
@@ -409,6 +410,45 @@ class Draining(Case):
         self.assertEqual(self.archive._next_due(), 130)
         db.execute("UPDATE objects SET state='integrity_failure'")
         self.assertIsNone(self.archive._next_due())
+
+    def test_the_service_waits_for_receipts_marks_or_objects_and_keeps_its_original_limit(self):
+        import fcntl
+
+        successor = (Path("other"), "new code")
+        for receipts, marks, due_in, host, delays, worked in (
+                ([1], 0, None, None, [60]*3, [0, 120, 180]),
+                ([], 1, None, None, [60]*3, [0, 120, 180]),
+                ([], 0, 45, None, [45]*4, [0, 90, 135, 180]),
+                ([], 0, 45, successor, [], [0])):
+            with self.subTest(receipts=receipts, marks=marks, due_in=due_in, host=host), contextlib.ExitStack() as stack:
+                now, waits, passes = 0, [], []
+                slot = stack.enter_context(open(self.archive.root / "uploader.lock", "a"))
+                clock = stack.enter_context(mock.patch.object(artifacts, "time", wraps=time))
+
+                def read_clock():
+                    self.assertLess(clock.time.call_count, 20, "the uploader never left")
+                    return now
+
+                def advance(seconds):
+                    nonlocal now
+                    self.assertIsNone(host, "the old uploader kept waiting after handover")
+                    waits.append(seconds)
+                    now += seconds
+                    # The slot is busy at the second look only. The stayer must try again.
+                    fcntl.flock(slot, fcntl.LOCK_EX | fcntl.LOCK_NB if len(waits) == 1 else fcntl.LOCK_UN)
+
+                clock.time.side_effect = read_clock
+                clock.sleep.side_effect = advance
+                stack.enter_context(mock.patch.object(artifacts, "STAY_SECONDS", 150))
+                stack.enter_context(mock.patch.object(artifacts, "hosts_code", return_value=host))
+                stack.enter_context(mock.patch.multiple(self.archive, _passes=lambda *_: passes.append(now),
+                                    _next_due=lambda: now + due_in if due_in is not None else None,
+                                    receipts_waiting=lambda: receipts, marks_waiting=lambda: marks))
+                handover = stack.enter_context(mock.patch.object(self.archive, "_hand_over"))
+                with contextlib.redirect_stdout(io.StringIO()):
+                    done = self.archive.drain(stay=True)
+                self.assertEqual((waits, passes, done and done["errors"]), (delays, worked, []))
+                self.assertEqual(handover.call_args_list, [mock.call(host[0])] if host else [])
 
     def test_only_one_stayer_and_a_second_drainer_can_finish_while_it_waits(self):
         import fcntl
