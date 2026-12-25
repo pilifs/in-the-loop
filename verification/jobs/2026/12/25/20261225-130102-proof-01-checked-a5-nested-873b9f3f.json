@@ -1,0 +1,62 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261225-130102-proof-01-checked-a5-nested-873b9f3f",
+  "title": "A5 nested · A remainder by a cycle of any two lengths, where no rule helps",
+  "description": "The registered obligations of the seven cases again, on the same deployments, studies, bounds and time limits as the batch proof-01-closing. The checker is the one of this commit. It gives a division by zero one value in every part, where a false claim could be proved before. No registered row is known to have used that step, so the same answers are expected. Each row is asked twice. The second time the checker holds every step of its own to real arithmetic at the inputs it tried, and stops at a wrong one (JVMCONTRACT_CHECK_STEPS=1). An obligation left open is a result here. The step fails when a control gets an impossible verdict, and when the checker stops itself.",
+  "purpose": "verify",
+  "workload": "verification",
+  "labels": {
+    "capability": [
+      "jvmcontract:prove",
+      "jvmcontract:equivalence",
+      "public:jvm"
+    ]
+  },
+  "expected": "exits 0. Each summary.json gives one outcome for each obligation and side, and a first blocker for each that stays open",
+  "case": "A5",
+  "batch": {
+    "id": "proof-01-checked",
+    "row": "A5-nested",
+    "work": "873b9f3f3962a95128306a49f89ed7c38b6d5e5371455b1ddc2f7f6a10b8c32c"
+  },
+  "submitted": {
+    "at": "2026-12-25T13:01:02+00:00"
+  },
+  "needs": [
+    {
+      "readiness": "d9f27e6fa2ad5f5ded9deaf2b71c95d4e0ace897513e609898c00fb5985271f6"
+    }
+  ],
+  "requires": [
+    "java",
+    "javac",
+    "jvmcontract"
+  ],
+  "resources": {
+    "cpus": 2,
+    "memory": "4G",
+    "duration": "11m",
+    "timeout": "90m",
+    "disk": "3G"
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "measure",
+      "phase": "proof",
+      "run": "python3 verification/experiments/proof-01-arithmetic/measure.py A5 checked --part nested --only A5.no-advantage-cycles --no-table --registration verification/experiments/proof-01-arithmetic/registration.leaps.json"
+    },
+    {
+      "name": "check steps",
+      "phase": "proof",
+      "run": "JVMCONTRACT_CHECK_STEPS=1 python3 verification/experiments/proof-01-arithmetic/measure.py A5 checked-steps --part nested --only A5.no-advantage-cycles --registration verification/experiments/proof-01-arithmetic/registration.leaps.json --no-table"
+    }
+  ],
+  "outputs": [
+    "verification/experiments/proof-01-arithmetic/runs/checked/A5-nested",
+    "verification/experiments/proof-01-arithmetic/runs/checked-steps/A5-nested"
+  ]
+}

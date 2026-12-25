@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T02:35:44.105Z",
-  "ended": "2026-12-25T13:08:02.808Z",
-  "duration_seconds": 124339,
+  "ended": "2026-12-25T13:09:33.538Z",
+  "duration_seconds": 124429,
   "stats": {
     "turns": 1,
-    "api_calls": 2558,
-    "tool_calls": 3227,
+    "api_calls": 2560,
+    "tool_calls": 3229,
     "tool_errors": 27,
     "compactions": 20,
     "peak_context_tokens": 566826,
     "usage": {
-      "input_tokens": 5128,
-      "output_tokens": 4368140,
-      "cache_read_input_tokens": 835977021,
-      "cache_creation_input_tokens": 11324735
+      "input_tokens": 5132,
+      "output_tokens": 4369377,
+      "cache_read_input_tokens": 836665076,
+      "cache_creation_input_tokens": 11328555
     }
   },
   "tools": {
-    "Bash": 3200,
+    "Bash": 3202,
     "TaskStop": 11,
     "Read": 7,
     "ToolSearch": 6,
@@ -324,24 +324,24 @@
     {
       "index": 20,
       "started": "2026-12-25T12:28:30.054Z",
-      "ended": "2026-12-25T13:08:02.808Z",
+      "ended": "2026-12-25T13:09:33.538Z",
       "turns": 0,
-      "api_calls": 83,
+      "api_calls": 85,
       "usage": {
-        "input_tokens": 166,
-        "output_tokens": 83205,
-        "cache_read_input_tokens": 18120582,
-        "cache_creation_input_tokens": 329249
+        "input_tokens": 170,
+        "output_tokens": 84442,
+        "cache_read_input_tokens": 18808637,
+        "cache_creation_input_tokens": 333069
       },
-      "peak_context_tokens": 343366
+      "peak_context_tokens": 347186
     }
   ],
   "log": {
-    "sha256": "532a50e1d09aefbcec1c971b6fc1f2b4f626148ea1da26883326e81553e64815",
-    "bytes": 27641293,
-    "lines": 19937,
+    "sha256": "15fff20cb66e4cc9b374493781fff7445aa0ebae54335120d71d38814e5fcc40",
+    "bytes": 27653784,
+    "lines": 19948,
     "gzip_bytes": null,
-    "cutId": "a77a9391b71e3914725984e115ae13d8b620091624c604d4d660dc912f4e9707",
+    "cutId": "3417872f81dcc430ab7a3c3c2293e6d45c243eac253d3eb0ea499bded9cb5ece",
     "generation": 1,
     "stream": "fe8142b2-3469-476f-8353-9df28d8b8125"
   },
@@ -738,6 +738,14 @@
       "summary": "Let a release build check each step of its own proofs",
       "body": "A build with debug assertions evaluates what each rule of the checker gives at the inputs that were tried for a claim, and stops at the first value that the JVM would not compute. Jobs of the pipeline get a release build and have no cargo to make another, so two official jobs with such a build never started. Now any build does it with JVMCONTRACT_CHECK_STEPS=1. The statistics say how often something was compared, as step_checks.\n\nThe random comparison and the measuring script of proof-01 pass the setting on and record it. The measuring script now fails when the checker stops itself, and its tables tell runs with checked steps apart.\n\nVerified: with the last mistake put back, a release build with the setting stops in 256 of 790 random claims. The answers of the old checker show six there. On the corrected checker nothing stops, and the time is the same. The 131 registered rows of the first two registrations make the same search with it, conflict for conflict, and the 53 later ones give the same answers. 127 of 127 groups of quick tests pass. The slow tests were not run.\n\nCorrection to 59f5397fc139: it says that 5,700 random claims were clean on the two builds that check their steps. There were 6,030, of which 5,639 were decided.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "532a50e1d09aefbcec1c971b6fc1f2b4f626148ea1da26883326e81553e64815"
+    },
+    {
+      "change_id": "ttzylvsnknpplvqoxpqsypuzmlkztqmn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue every row twice and 30,400 random programs (verification pending)",
+      "body": "The last official answers of the 192 registered rows come from checkers in which a division by zero had three meanings (59f5397fc139). No row used that, as far as a build that names each use could tell. This batch asks all of them again on the corrected checker, in 24 jobs. Each job asks its rows twice, plainly for the costs and then with every step of the checker held to real arithmetic, where a wrong step stops it.\n\n22 jobs compare the checker with a JVM on 30,400 random methods with new seeds, with its steps checked as well. 4,000 of them have the new profile, in which a division is left out where its divisor is zero. The profile whose job found the mistake has 2,000.\n\nThe batch is proof-01-checked. Its jobs: 20261225-130102-proof-01-checked-a1-fields-41bac968 20261225-130102-proof-01-checked-a2-bytes-e3b1100f 20261225-130102-proof-01-checked-a2-chars-3e4cf11c 20261225-130102-proof-01-checked-a2-formula-30fad905 20261225-130102-proof-01-checked-a2-pairs-52b3262b 20261225-130102-proof-01-checked-a2-product-53c3afe2 20261225-130102-proof-01-checked-a3-free-63f49bcb 20261225-130102-proof-01-checked-a3-grid-92d208f1 20261225-130102-proof-01-checked-a4-calendar-16fb779c 20261225-130102-proof-01-checked-a4-periods-31dec775 20261225-130102-proof-01-checked-a4-words-811572ef 20261225-130102-proof-01-checked-a4-years-5ae0d6c3 20261225-130102-proof-01-checked-a5-any-8ab32db6 20261225-130102-proof-01-checked-a5-grid-c91bc24a 20261225-130102-proof-01-checked-a5-leaps-189ebcea 20261225-130102-proof-01-checked-a5-nested-873b9f3f 20261225-130102-proof-01-checked-a5-wide-505ac1eb 20261225-130102-proof-01-checked-a6-payload-ee91c507 20261225-130102-proof-01-checked-a6-search-50f6d883 20261225-130102-proof-01-checked-a7-divisors-afc7a048 20261225-130102-proof-01-checked-a7-free-eae0fb73 20261225-130102-proof-01-checked-a7-int-f5d4f96e 20261225-130102-proof-01-checked-a7-pairs-8aa160d3 20261225-130102-proof-01-checked-a7-points-026049b8 20261225-130102-proof-01-checked-random-arrays-cd7ca8a1 20261225-130102-proof-01-checked-random-calendar-0fd29f1a 20261225-130102-proof-01-checked-random-collections-d1bf1862 20261225-130102-proof-01-checked-random-cut-92b07f94 20261225-130102-proof-01-checked-random-cut-pairs-391d6089 20261225-130102-proof-01-checked-random-divisors-b5544cf0 20261225-130102-proof-01-checked-random-edges-0726f58e 20261225-130102-proof-01-checked-random-ends-81a31c47 20261225-130102-proof-01-checked-random-floats-3238f4f1 20261225-130102-proof-01-checked-random-identities-aa2864a3 20261225-130102-proof-01-checked-random-inputs-6fef6c4c 20261225-130102-proof-01-checked-random-library-f3e7712e 20261225-130102-proof-01-checked-random-loops-5f2f372c 20261225-130102-proof-01-checked-random-objects-33b767b0 20261225-130102-proof-01-checked-random-pairs-numbers-2f536c00 20261225-130102-proof-01-checked-random-pairs-program-bbe0a982 20261225-130102-proof-01-checked-random-paths-f87664c0 20261225-130102-proof-01-checked-random-plain-ed80bd70 20261225-130102-proof-01-checked-random-strings-51b170a0 20261225-130102-proof-01-checked-random-wide-76044744 20261225-130102-proof-01-checked-random-years-dc21f0c2 20261225-130102-proof-01-checked-random-zeros-6d4b91e7\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "15fff20cb66e4cc9b374493781fff7445aa0ebae54335120d71d38814e5fcc40"
     }
   ],
   "logs": {
@@ -1179,6 +1187,15 @@
       "lines": 19937,
       "gzip_bytes": null,
       "cutId": "a77a9391b71e3914725984e115ae13d8b620091624c604d4d660dc912f4e9707",
+      "stream": "fe8142b2-3469-476f-8353-9df28d8b8125",
+      "generation": 1
+    },
+    "15fff20cb66e4cc9b374493781fff7445aa0ebae54335120d71d38814e5fcc40": {
+      "url": null,
+      "bytes": 27653784,
+      "lines": 19948,
+      "gzip_bytes": null,
+      "cutId": "3417872f81dcc430ab7a3c3c2293e6d45c243eac253d3eb0ea499bded9cb5ece",
       "stream": "fe8142b2-3469-476f-8353-9df28d8b8125",
       "generation": 1
     }
