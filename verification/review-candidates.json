@@ -6104,6 +6104,138 @@
     }
    ]
   },
+  "RC-3d0ecbe3aa": {
+   "assessments": [
+    {
+     "actor": "Claude Code session d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+     "at": "2026-12-25T00:00:00+00:00",
+     "version": 1,
+     "previous": null,
+     "proposal": {
+      "id": "RC-3d0ecbe3aa",
+      "date": "2026-12-25",
+      "lastTested": "2026-12-15",
+      "assessor": "Claude Code session d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "public": true,
+      "attack": "no: it only shortens a text",
+      "title": "Abbreviating a text that ends in an emoji can drop its last character",
+      "summary": "The result must not cut a character of two units in half. The method leaves out the last character then, although another division would have kept it. The first review of this pull request observed the same two results.",
+      "subject": "apache/commons-lang #1758 · S10.5 · backlog-s10-v1",
+      "scope": "apache/commons-lang #1758: the same calls on Parent e0394dccff43 and Merge 4c83821cf01b.",
+      "obligation": "Not asked, because the outcome does not depend on it.",
+      "prediction": "Parent produces `ab.` followed by a lone low surrogate. Merge should produce `ab.`, dropping the last character entirely even though `a.😀` fits in four units. Registered before the run. Both revisions did as predicted.",
+      "basis": "The result must not cut a character of two units in half. The method leaves out the last character then, although another division would have kept it. The first review of this pull request observed the same two results. Against it: The result is valid text, not longer than asked for, and marked as shortened. The version before the change left half a character behind.",
+      "reach": "Not asked, because the outcome does not depend on it.",
+      "control": "S10.3: Both return `ab.e`. It behaved as predicted.",
+      "limits": "One program on JDK 21.0.13.0+9-tem, on the setup's own builds of both revisions. The newest release was not run.",
+      "search": "Not searched.",
+      "rationale": "Nothing to report: nobody is worse off. It has the same cause as RC-2d1cca9756.",
+      "revisit": "The claim, its evidence or the promise changes, or the maintainers say something about it.",
+      "issues": [],
+      "fixes": [],
+      "checks": [
+       {
+        "target": "Parent e0394dccff43",
+        "result": "absent",
+        "detail": "returned `[97, 98, 46, 56832]`",
+        "evidence": "verification/projects/apache/commons-lang/1758/e0394dccff43d878051c7cbcbf3255b47858a439-4c83821cf01bfd13314ffb6a026b9c2e96fd2b63/assessments/backlog-s10-v1/runs/20261215-095518-pr-commons-lang-1758-review-c1e6faf2/observations.json"
+       },
+       {
+        "target": "Merge 4c83821cf01b",
+        "result": "reproduced",
+        "detail": "returned `[97, 98, 46]`",
+        "evidence": "verification/projects/apache/commons-lang/1758/e0394dccff43d878051c7cbcbf3255b47858a439-4c83821cf01bfd13314ffb6a026b9c2e96fd2b63/assessments/backlog-s10-v1/runs/20261215-095518-pr-commons-lang-1758-review-c1e6faf2/observations.json"
+       },
+       {
+        "target": "Control S10.3",
+        "result": "absent",
+        "detail": "Both return `ab.e`. It behaved as predicted.",
+        "evidence": "verification/projects/apache/commons-lang/1758/e0394dccff43d878051c7cbcbf3255b47858a439-4c83821cf01bfd13314ffb6a026b9c2e96fd2b63/assessments/backlog-s10-v1/runs/20261215-095518-pr-commons-lang-1758-review-c1e6faf2/observations.json"
+       },
+       {
+        "target": "Newest release",
+        "result": "not-run",
+        "detail": "The newest release was not run.",
+        "evidence": "verification/projects/apache/commons-lang/1758/e0394dccff43d878051c7cbcbf3255b47858a439-4c83821cf01bfd13314ffb6a026b9c2e96fd2b63/assessments/backlog-s10-v1/plan.json"
+       }
+      ],
+      "inputs": [
+       "verification/projects/apache/commons-lang/1758/e0394dccff43d878051c7cbcbf3255b47858a439-4c83821cf01bfd13314ffb6a026b9c2e96fd2b63/assessments/backlog-s10-v1/comparison.json",
+       "verification/projects/apache/commons-lang/1758/e0394dccff43d878051c7cbcbf3255b47858a439-4c83821cf01bfd13314ffb6a026b9c2e96fd2b63/assessments/backlog-s10-v1/original-deployment.json",
+       "verification/projects/apache/commons-lang/1758/e0394dccff43d878051c7cbcbf3255b47858a439-4c83821cf01bfd13314ffb6a026b9c2e96fd2b63/assessments/backlog-s10-v1/plan.json",
+       "verification/projects/apache/commons-lang/1758/e0394dccff43d878051c7cbcbf3255b47858a439-4c83821cf01bfd13314ffb6a026b9c2e96fd2b63/assessments/backlog-s10-v1/public/caller/PublicCaller.java",
+       "verification/projects/apache/commons-lang/1758/e0394dccff43d878051c7cbcbf3255b47858a439-4c83821cf01bfd13314ffb6a026b9c2e96fd2b63/assessments/backlog-s10-v1/public/comparison.json",
+       "verification/projects/apache/commons-lang/1758/e0394dccff43d878051c7cbcbf3255b47858a439-4c83821cf01bfd13314ffb6a026b9c2e96fd2b63/assessments/backlog-s10-v1/public/runtime.json"
+      ],
+      "review": "reviewed",
+      "interpretation": "ambiguous",
+      "surface": "public-api",
+      "impact": "not-demonstrated",
+      "origin": "introduced",
+      "upstream": "unchecked",
+      "action": "archive"
+     },
+     "binding": {
+      "id": "RC-3d0ecbe3aa",
+      "revisions": {
+       "parent": "e0394dccff43d878051c7cbcbf3255b47858a439",
+       "fix": "4c83821cf01bfd13314ffb6a026b9c2e96fd2b63"
+      },
+      "url": "https://github.com/apache/commons-lang/pull/1758",
+      "pullRequest": "landed",
+      "assessment": "backlog-s10-v1",
+      "review": "verification/projects/apache/commons-lang/1758/e0394dccff43d878051c7cbcbf3255b47858a439-4c83821cf01bfd13314ffb6a026b9c2e96fd2b63/assessments/backlog-s10-v1/review.json",
+      "claim": "S10.5",
+      "kind": "remaining-defect",
+      "statement": "Parent produces `ab.` followed by a lone low surrogate. Merge should produce `ab.`, dropping the last character entirely even though `a.😀` fits in four units.",
+      "question": null,
+      "domain": "Abbreviate `abc😀` with marker `.` and length 4. Inspect both endpoint code points.",
+      "role": "Remaining defect",
+      "expected": {
+       "parent": {
+        "return": "[97, 98, 46, 56832]"
+       },
+       "fix": {
+        "return": "[97, 98, 46]"
+       }
+      },
+      "polarity": "matched-defect",
+      "triggerReason": "matched-defect",
+      "triggerReview": "verification/projects/apache/commons-lang/1758/e0394dccff43d878051c7cbcbf3255b47858a439-4c83821cf01bfd13314ffb6a026b9c2e96fd2b63/assessments/backlog-s10-v1/review.json",
+      "standing": {
+       "parent": "held",
+       "fix": "held"
+      },
+      "observedSha256": "145d34dc32fa7b13580b9e7b13802851be78105122401d496f1d1e1abf1d523e",
+      "conclusions": {
+       "parent": "matched",
+       "fix": "matched"
+      },
+      "supersededBy": null,
+      "claimSha256": "07c53c68800a0e730a5c95816490667686ae804b4681f1d354a827671b4a81c0",
+      "controlHeld": true,
+      "controls": "d0172aec29f48a736cc42fca85da0994d7239129698187c7a134c21d4e3d7237",
+      "deployment": "67bbef1f12cf25e827a241f92b235dd425a10482ef58d4b5f3de9a6ed16e3934",
+      "receipts": {
+       "parent": "verification/projects/apache/commons-lang/1758/e0394dccff43d878051c7cbcbf3255b47858a439-4c83821cf01bfd13314ffb6a026b9c2e96fd2b63/assessments/backlog-s10-v1/runs/20261215-095518-pr-commons-lang-1758-review-c1e6faf2/observations.json",
+       "fix": "verification/projects/apache/commons-lang/1758/e0394dccff43d878051c7cbcbf3255b47858a439-4c83821cf01bfd13314ffb6a026b9c2e96fd2b63/assessments/backlog-s10-v1/runs/20261215-095518-pr-commons-lang-1758-review-c1e6faf2/observations.json"
+      },
+      "original": "verification/projects/apache/commons-lang/1758/e0394dccff43d878051c7cbcbf3255b47858a439-4c83821cf01bfd13314ffb6a026b9c2e96fd2b63/assessments/backlog-s10-v1/review.json",
+      "files": {
+       "verification/projects/apache/commons-lang/1758/e0394dccff43d878051c7cbcbf3255b47858a439-4c83821cf01bfd13314ffb6a026b9c2e96fd2b63/assessments/backlog-s10-v1/comparison.json": "f91961ec97df9684f27ad4411398d5b02771b51221dc1368215c1d120f28a5d8",
+       "verification/projects/apache/commons-lang/1758/e0394dccff43d878051c7cbcbf3255b47858a439-4c83821cf01bfd13314ffb6a026b9c2e96fd2b63/assessments/backlog-s10-v1/original-deployment.json": "5b3eb2dbf49c0b4542b06a5cb2132d0136b90c68ecd69ca638fda3405c946d16",
+       "verification/projects/apache/commons-lang/1758/e0394dccff43d878051c7cbcbf3255b47858a439-4c83821cf01bfd13314ffb6a026b9c2e96fd2b63/assessments/backlog-s10-v1/plan.json": "398e6d75ecd58eae80c536505b3ad21ee9c236ae28f5e49aac97f3b5bf4d88de",
+       "verification/projects/apache/commons-lang/1758/e0394dccff43d878051c7cbcbf3255b47858a439-4c83821cf01bfd13314ffb6a026b9c2e96fd2b63/assessments/backlog-s10-v1/public/caller/PublicCaller.java": "0345e9707b6850fa44189111538664ec5d4a807f64a5119b7a755f2d83a7b835",
+       "verification/projects/apache/commons-lang/1758/e0394dccff43d878051c7cbcbf3255b47858a439-4c83821cf01bfd13314ffb6a026b9c2e96fd2b63/assessments/backlog-s10-v1/public/comparison.json": "c1e5ced36b8a0f324433a508590f9da66fe67bde4497cf856713c746cd7b1c57",
+       "verification/projects/apache/commons-lang/1758/e0394dccff43d878051c7cbcbf3255b47858a439-4c83821cf01bfd13314ffb6a026b9c2e96fd2b63/assessments/backlog-s10-v1/public/runtime.json": "1817d4c3eae94d2e4b6f4ab65fd1b66494439746a6da05b2ce26636fd750ce9b",
+       "verification/projects/apache/commons-lang/1758/e0394dccff43d878051c7cbcbf3255b47858a439-4c83821cf01bfd13314ffb6a026b9c2e96fd2b63/assessments/backlog-s10-v1/runs/20261215-095518-pr-commons-lang-1758-review-c1e6faf2/observations.json": "e08b969b20faabb9a0b37614628186daec3352d1ea65d5ae5b83cd0d1a1c8f42"
+      }
+     },
+     "evidenceSha256": "d887cb73ff717e6c9fae29879faa15c1673ee050315a67ef0e0ae69a15e5e400",
+     "revision": "114ee022414a24fa57129b0b0e71e3d6ea163ca825ee3dc43300b3f504117042"
+    }
+   ]
+  },
   "RC-3e64c822ce": {
    "assessments": [
     {
