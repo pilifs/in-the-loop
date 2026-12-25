@@ -48,6 +48,32 @@ class JavaCache(unittest.TestCase):
             (self.cp / "B.class").write_bytes(b"old")
             self.assertNotEqual(first, key(args))
 
+    def test_implicit_and_transitive_packages_and_mtime_ties_between_entries(self):
+        def key():
+            return cache.recipe(self.args, "jdk")[0]
+        with patch.object(Path, "cwd", return_value=self.cp):
+            original = key()
+            other = self.cp / "unrelated"
+            other.mkdir()
+            source = other / "B.java"
+            source.write_text("package unrelated; public class B {}")
+            self.assertEqual(key(), original)
+            self.source.write_text("class A { p.C c; }")
+            (self.cp / "p").mkdir()
+            (self.cp / "p/C.class").write_bytes(b"names unrelated.B")
+            prior = key()
+            source.write_text("package unrelated; public class B { int x; }")
+            self.assertNotEqual(key(), prior)
+            self.source.write_text(r"class A { unrel\u0061ted.B b; }")
+            prior = key()
+            source.write_text("package unrelated; public class B {}")
+            self.assertNotEqual(key(), prior)
+        extra = self.root / "extra"
+        (extra / "unrelated").mkdir(parents=True)
+        (extra / "unrelated/B.class").touch()
+        with self.assertRaises(ValueError):
+            cache.recipe([*self.args, "-cp", os.pathsep.join(map(str, (self.cp, extra)))], "jdk")
+
     def test_ambiguous_commands_and_independent_compilations_bypass_the_cache(self):
         for a in ("@file", "-s", "-h", "-Xplugin:plugin", "-processorpath"):
             with self.assertRaises(ValueError):

@@ -1821,8 +1821,9 @@ The existing live tests still run, including the modes and diagnostics these rec
 
 [The recorder](tools/record_checker_cases.py) freezes matching inputs together. It takes benchmark answers
 from `expected`. The old `nativeStrict` field identifies eight cases the checker could already leave unresolved.
-An opposite answer still fails. The replay reports the old boolean-array discrepancy separately for the
-affected decoder. A change to that decoder requires agreement with the JVM. The concrete cases include
+Five concrete calls have named gaps in the original range, thread-local or atomic operations. A refusal
+is allowed only when it names the recorded gap. A different answer still fails. The replay reports the
+old boolean-array discrepancy separately for the affected decoder. A change to that decoder requires agreement with the JVM. The concrete cases include
 the values, claims and loops fixtures, two class paths through example 382's refined interface and a class
 test on a newly allocated boolean array.
 

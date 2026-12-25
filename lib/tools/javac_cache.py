@@ -12,6 +12,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
@@ -68,8 +69,9 @@ def enabled(units):
         extra = dict(ITL_JAVAC_STORE=str(cache.absolute()), ITL_JAVAC_TOOL=tool,
                      ITL_JAVAC_COUNTS=str(folder / "calls"),
                      PATH=str(folder) + os.pathsep + env.get("PATH", os.environ["PATH"]))
-        yield [(name, args, cwd, {**local, **extra} if name.startswith("lib/tests/") else local)
-               for name, args, cwd, local in units]
+        # cold_factory_lookup locates the JDK itself through the javac executable.
+        yield [(name, args, cwd, {**local, **extra} if name.startswith("lib/tests/")
+                and name != "lib/tests/cold_factory_lookup.rs" else local) for name, args, cwd, local in units]
         with contextlib.suppress(OSError):
             trim(cache)
         with contextlib.suppress(OSError):
@@ -78,11 +80,12 @@ def enabled(units):
                   f"{counts.count(b'c')} compiler calls")
 
 
-def class_path(root):
+def class_path(root, words=None):
     """With processing off, javac looks for classes and implicit sources here.
 
     Leave jars (including manifest Class-Path), linked directories and large trees to javac.
-    A source beside a class can win or lose on mtime alone.
+    With WORDS, those of the given sources, only folders they name count. javac opens a folder for a package,
+    and each part of a package's name is a word in a source.
     """
     found = []
 
@@ -90,6 +93,8 @@ def class_path(root):
         with os.scandir(folder) as children:
             for item in children:
                 if item.is_dir():
+                    if words and item.name.isascii() and item.name not in words:
+                        continue
                     if item.is_symlink():
                         raise ValueError
                     visit(item.path)
@@ -100,9 +105,6 @@ def class_path(root):
                     found.append((str(p.relative_to(root)), digest(p)))
 
     visit(root)
-    names = {name for name, _ in found}
-    if any(name.endswith(".java") and name[:-5] + ".class" in names for name in names):
-        raise ValueError
     return sorted(found)
 
 
@@ -117,6 +119,7 @@ def recipe(args, tool):
     else:
         cp = None
         sources = 0
+        words = {"java", "lang"}
         it = iter(args)
         for a in it:
             if a in FLAGS:
@@ -136,8 +139,15 @@ def recipe(args, tool):
                 p = Path(a)
                 if not p.is_file() or p.name == "module-info.java":
                     raise ValueError
-                parts.append(("source", p.name, digest(p)))
+                text = p.read_bytes()
+                parts.append(("source", p.name, hashlib.sha256(text).hexdigest()))
                 sources += 1
+                # Unicode escapes and characters Java ignores inside an identifier
+                # can spell a package name differently from its source bytes.
+                if b"\\u" in text or re.search(rb"[^ -~\t\r\n\f]", text):
+                    words = None
+                elif words is not None:
+                    words.update(w.decode() for w in re.findall(rb"[\w$]+", text))
             else:
                 raise ValueError
         if not sources or dest is None or "-proc:none" not in parts:
@@ -146,7 +156,17 @@ def recipe(args, tool):
         if dest.parts[-3:] in (("summaries", "same-a", "classes"), ("summaries", "same-b", "classes")):
             raise ValueError
         paths = [Path.cwd()] if cp is None else [Path(p or ".") for p in cp.split(os.pathsep)]
-        parts.append(("classpath", [class_path(p) for p in paths]))
+        # Only narrow an implicit search. Once javac can read any other class
+        # or source, that file can name more packages, so include the full tree.
+        if cp is None and words and not class_path(paths[0], words):
+            found = [[]]
+        else:
+            found = [class_path(p) for p in paths]
+        # A source beside a class can win or lose on mtime alone, also in another entry.
+        names = {name for entry in found for name, _ in entry}
+        if any(name.endswith(".java") and name[:-5] + ".class" in names for name in names):
+            raise ValueError
+        parts.append(("classpath", found))
     return hashlib.sha256(json.dumps(parts).encode()).hexdigest(), dest
 
 

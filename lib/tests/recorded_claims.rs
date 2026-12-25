@@ -48,6 +48,8 @@ struct Call {
     args: Vec<i32>,
     expected: String,
     check: String,
+    gap: Option<String>,
+    unwind: Option<u32>,
 }
 
 impl Case {
@@ -87,11 +89,15 @@ fn interpret(cp: &ClassPath, call: &Call) -> String {
     let definition = cp.application(&class).unwrap().unwrap();
     let signature = &definition.methods.iter().find(|m| m.name == method).unwrap().descriptor;
     let mut vm = Machine::new(cp);
+    // As for counterexample replay, exercise the call, including its static
+    // writes, in a new machine. We aren't asking whether the method is pure.
+    vm.monitor = false;
     let args: Vec<_> = call.args.iter().copied().map(Value::Int).collect();
-    match vm.call_static(&class, method, signature, &args) {
+    match vm.call_static(&class, method, signature, args) {
         Ok(Some(Value::Int(n))) if signature.ends_with(")Z") => format!("bool {}", n != 0),
         Ok(Some(Value::Int(n))) => format!("int {n}"),
         Err(Fault::Throw(r)) => format!("throws {}", vm.class_of(r).replace('/', ".")),
+        Err(Fault::Unsupported(why)) => format!("unsupported {why}"),
         other => format!("{other:?}"),
     }
 }
@@ -130,13 +136,25 @@ fn saved_claims_and_concrete_calls_match_their_jvm_records() {
     // boolean[] and byte[], can report the already recorded opposite answers.
     let old = digest::sha256_hex(include_bytes!("../src/classfile/bytecode.rs"))
         == "7d6efff691fe1ac69d540cb9e86c054b5dfd1f173d9ec5b96b440a650c681c20";
-    for (i, case) in snapshot.cases.iter().enumerate() {
+    // Only the input records are shared. Each worker builds its own checker
+    // and each claim has its own work folder. Report in stable case order.
+    let workers = std::thread::available_parallelism().map_or(1, |n| n.get().min(4));
+    let answers = std::thread::scope(|scope| {
+        let tasks: Vec<_> = (0..workers).map(|offset| {
+            let jobs = snapshot.cases.iter().enumerate().skip(offset).step_by(workers);
+            let (jars, root) = (&jars, work.path());
+            scope.spawn(move || jobs.map(|(i, c)| (i, c.run(jars, root.join(i.to_string())))).collect::<Vec<_>>())
+        }).collect();
+        tasks.into_iter().flat_map(|t| t.join().unwrap()).collect::<BTreeMap<_, _>>()
+    });
+    for (i, answer) in answers {
+        let case = &snapshot.cases[i];
         assert!(ids.insert(&case.id), "duplicate {}", case.id);
-        match case.run(&jars, work.path().join(i.to_string())) {
+        match answer {
             Ok((v, _)) if v == case.expected => (),
             Ok((Verdict::Unverifiable, _)) if case.previous == Some(Verdict::Unverifiable) => gaps.push(&case.id),
-            Ok((v, _)) if old && case.target == "conformance.Conformance#flags" && v != Verdict::Unverifiable => {
-                known.push(format!("{}: {v:?}", case.id));
+            Ok((Verdict::Violation, _)) if old && case.id == "conformance/flags/1" => {
+                known.push(format!("{}: JVM verified, checker violation", case.id));
             }
             Ok((v, why)) => wrong.push(format!("{}: JVM {:?}, got {v:?} {why:?}", case.id, case.expected)),
             Err(e) => wrong.push(format!("{}: {e}", case.id)),
@@ -151,13 +169,25 @@ fn saved_claims_and_concrete_calls_match_their_jvm_records() {
     for call in &snapshot.calls {
         let value = interpret(&cp, call);
         let (class, method) = call.check.split_once('#').unwrap();
-        let answer = bmc::check(&cp, class, method, &bmc::Options::default()).unwrap();
+        let mut options = bmc::Options::default();
+        if let Some(bound) = call.unwind {
+            options.unwind = bound;
+        }
+        let answer = bmc::check(&cp, class, method, &options).unwrap();
         if value != call.expected || answer.verdict != Verdict::Verified {
             let line = format!("{}{:?}: JVM {}, interpreter {value}, checker {:?} {:?}", call.target,
                                call.args, call.expected, answer.verdict, answer.problem);
+            let problem = answer.problem.as_deref().unwrap_or("");
             if old && call.target == "conformance.Conformance#flags"
-                && matches!(value.as_str(), "int 10" | "int 11") && answer.verdict == Verdict::Violation {
+                && value == "throws java.lang.ClassCastException"
+                && answer.verdict == Verdict::Unverifiable && problem.contains("ClassCastException") {
                 known.push(line);
+            } else if call.gap.as_ref().is_some_and(|name| {
+                (value == call.expected || (value.starts_with("unsupported ") && value.contains(name)))
+                    && (answer.verdict == Verdict::Verified ||
+                        (answer.verdict == Verdict::Unverifiable && problem.contains(name)))
+            }) {
+                gaps.push(&call.check);
             } else {
                 wrong.push(line);
             }
@@ -165,6 +195,7 @@ fn saved_claims_and_concrete_calls_match_their_jvm_records() {
     }
     println!("checker replays: {} claims, {} calls, {} unresolved, {} known differences before 4eb86b6eeee1",
              ids.len(), snapshot.calls.len(), gaps.len(), known.len());
+    println!("checker replays: unresolved {gaps:?}");
     for line in known {
         println!("checker replays: known difference {line}");
     }

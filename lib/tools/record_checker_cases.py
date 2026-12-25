@@ -128,6 +128,16 @@ def record(repo, dest):
                              stdout=subprocess.PIPE, check=True).stdout.splitlines()
     for c, answer in zip(calls, answers, strict=True):
         c["expected"] = answer
+        # Coverage gaps on the original line. Keep the JVM result as the
+        # oracle, even when one or both native consumers lack the operation.
+        if c["target"] == "values.Operations#unitsInLongBuffer" and answer.startswith("throws "):
+            c["gap"] = "String.getChars"
+        elif c["target"] == "claims.Later#keepsInitialInLoop":
+            c["gap"] = "ThreadLocal"
+        elif c["target"] == "claims.OneThread#ints":
+            c["gap"] = "AtomicInteger"
+        if c["target"] == "loops.Table#plain":
+            c["unwind"] = 65  # Table.fill writes cells 62 through 126 inclusive.
     sample_methods(calls, cp, dest / "samples.jar")
     hashes["samples"] = hashlib.sha256((dest / "samples.jar").read_bytes()).hexdigest()
     saved = dict(classes=hashes, cases=cases, calls=calls)
