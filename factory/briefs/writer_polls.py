@@ -89,7 +89,7 @@ def deliver(authority, event, *, poll=None, inspect=None):
             reason = "stopped-or-superseded"
         elif payload["outcome"] not in ("due", "clean"):
             reason = payload["outcome"]
-        elif state.get("hold") and not planned_hold.goes_on(state, payload.get("run")):
+        elif planned_hold.held(state) and not planned_hold.goes_on(state, payload.get("run")):
             reason = "queue-held"
         elif payload.get("run"):
             members = [

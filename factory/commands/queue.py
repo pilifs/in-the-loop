@@ -20,8 +20,10 @@ def said(view: dict, short: bool = False) -> list[str]:
     working, waiting = [r for r in rows if r["state"] != "queued"], [r for r in rows if r["state"] == "queued"]
     lines = [f"on hold since {when(hold.get('at') or hold.get('since'))}: {cut(hold.get('reason'))}" if hold else "the queue is running"]
     if plan := view.get("plannedHold"):
-        lines += [] if hold else [f"to be held after {', '.join(plan['awaited'])}: {cut(plan.get('reason') or 'planned ' + when(plan['since']))}"]
+        lines += [] if plan.get("heldSince") else [f"to be held {'again ' if hold else ''}after {', '.join(plan['awaited']) or 'the next step'}: "
+                                                   f"{cut(plan.get('reason') or 'planned ' + when(plan['since']))}"]
         lines += [f"goes on to its landing under the hold: {', '.join(plan['goesOn'])}"] if plan["goesOn"] and not short else []
+        lines += [f"lands its setup under the hold, the domain run waits: {', '.join(plan['landsSetup'])}"] if plan["landsSetup"] and not short else []
         lines += [f"the hold stops the early setup of {', '.join(plan['stopsSetups'])}"] if plan["stopsSetups"] else []
     line = lambda row: f"{row['name']}  {row['state']}, next {row['nextStep'] or 'nothing'}  ({cut(row['agent'].split(', session')[0], 60)})"
     if short:

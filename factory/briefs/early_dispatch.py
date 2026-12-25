@@ -539,8 +539,8 @@ def configure(api, root, data, args):
         limits.pop("whileHeld", None)
     if getattr(args, "revoke_held", False):
         for e in store.everywhere(data):
-            if early.finishes(e):
-                early.change(e, e["preparation"]["state"], finish=None)
+            if (p := e.get("preparation") or {}).get("finish"):  # also of one that is blocked now: a retry would bring it back
+                early.change(e, p["state"], finish=None)
     if selected := getattr(args, "allow_held", None):
         e = _entry(data, selected)
         if not data.get("hold") or not e or not early.enabled(e) or queue_order.has_turn(data, e):

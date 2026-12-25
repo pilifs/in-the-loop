@@ -5,8 +5,9 @@ The queue keeps it as `plannedHold`:
   since, by, reason    when it was planned, by whom and why
   after                the briefs that it waits for
   heldSince            once it has taken effect: the `since` of the hold that it became
-  finishing            and the briefs that were at work then. They go on to their review, their final pass and their
-                       landing. A `hold` given later stops them too, as it always has
+  finishing            and the briefs that were at work then. One whose domain run had started goes on to its review,
+                       its final pass and its landing. One that was still in its setup lands that, and its domain run
+                       waits like any other new start. A `hold` given later stops them too, as it always has
 
 A brief is over when it is done, set aside or removed. When the last one named is over, the queue is held. Before that
 the workspace of each one that is over starts nothing more, and every other workspace works as usual. No new early
@@ -36,6 +37,20 @@ def awaited(data: dict) -> list[str]:
     return [name for name in (pending(data) or {}).get("after", ()) if name in live]
 
 
+def due(data: dict) -> bool:
+    """Whether the plan waits for nothing more. Each save lets it take effect with the change that ended the last brief,
+    so this lasts only in a queue that older code wrote."""
+    return bool(pending(data)) and not awaited(data)
+
+
+def held(data: dict) -> bool:
+    return bool(data.get("hold")) or due(data)
+
+
+def _at_work(data: dict) -> list[str]:
+    return [e["name"] for e in queue_order.turns(data) if queue_order.begun(e) and not e.get("parked")]
+
+
 def over_before(data: dict, entry: dict) -> str | None:
     """The brief named in the plan after which nothing more starts in ENTRY's workspace, while others are awaited."""
     if not (plan := pending(data)):
@@ -51,7 +66,9 @@ def over_before(data: dict, entry: dict) -> str | None:
 def finishing(data: dict) -> list[str]:
     """The briefs that go on under the hold, if it is the planned one that they were let through."""
     plan, hold = data.get("plannedHold") or {}, data.get("hold")
-    return plan["finishing"] if hold and plan.get("heldSince") and plan["heldSince"] == hold.get("since") else []
+    if hold:
+        return plan["finishing"] if plan.get("heldSince") and plan["heldSince"] == hold.get("since") else []
+    return _at_work(data) if due(data) else []
 
 
 def goes_on(data: dict, run: str | None) -> bool:
@@ -62,7 +79,7 @@ def goes_on(data: dict, run: str | None) -> bool:
 
 def stops(data: dict, entry: dict | None, phase: str | None) -> str | None:
     """Why no run of PHASE starts for ENTRY now, or None. It is asked wherever a run would start or be continued."""
-    if data.get("hold"):
+    if held(data):
         through = entry and entry.get("name") in finishing(data)
         return None if through and (phase in ("review", "final") or f"{phase}-start" in (entry.get("done") or ())) else "queue held"
     if entry and (last := over_before(data, entry)):
@@ -101,23 +118,24 @@ def settle(data: dict, at: str) -> list[str] | None:
     after = f"planned {plan['since']}, after {_all(plan['after'])}"
     queue_state.transition(data, "hold", "queue", "planned hold", record={
         "since": at, "by": plan["by"], "reason": f"{plan['reason']} ({after})" if plan.get("reason") else after})
-    at_work = [e["name"] for e in queue_order.turns(data) if queue_order.begun(e) and not e.get("parked")]
-    queue_state.set_planned_hold(data, {**plan, "heldSince": data["hold"]["since"], "finishing": at_work})
+    queue_state.set_planned_hold(data, {**plan, "heldSince": data["hold"]["since"], "finishing": _at_work(data)})
     return plan["after"]
 
 
 def reach(data: dict) -> dict:
-    """What a hold does to the work under way: which briefs go on under it, and which early setups end or finish."""
+    """What a hold does to the work under way: which briefs go on to their landing under it, which only land their setup,
+    and which early setups finish or end."""
     from factory.briefs import early_setup
     busy = [e for e in [*(data.get("entries") or []), *(data.get("deadLetter") or [])]
             if (e.get("preparation") or {}).get("state") in early_setup.BUSY and early_setup.enabled(e)]
     lets = [e["name"] for e in busy if early_setup.finishes(e)]
     kept = {e["name"] for e in busy if early_setup.held_selection(data, e)}
     plan = data.get("plannedHold") or {}
-    at_work = [e["name"] for e in queue_order.turns(data) if queue_order.begun(e) and not e.get("parked")]
-    through = [name for name in at_work if (name in finishing(data) if data.get("hold") else plan and name not in plan["after"])]
+    through = [name for name in _at_work(data) if (name in finishing(data) if held(data) else plan and name not in plan["after"])]
+    started = {e["name"] for e in queue_order.live(data) if (e.get("runs") or {}).get("domain")}
     ends = [e["name"] for e in busy if e["name"] not in lets and e["name"] not in kept]
-    return {"goesOn": through, "finishSetups": lets, "stopsSetups": ends}
+    return {"goesOn": [name for name in through if name in started], "landsSetup": [name for name in through if name not in started],
+            "finishSetups": lets, "stopsSetups": ends}
 
 
 def shown(data: dict) -> dict | None:
@@ -128,7 +146,8 @@ def shown(data: dict) -> dict | None:
         return None
     awaits = awaited(data)
     return {**{k: v for k, v in plan.items() if k != "finishing"}, "awaited": awaits,
-            "over": [name for name in plan["after"] if name not in awaits], **reach(data)}
+            "over": [name for name in plan["after"] if name not in awaits],
+            **({"behindHold": True} if hold and not plan.get("heldSince") else {}), **reach(data)}
 
 
 def lines(plan: dict) -> list[str]:
@@ -137,11 +156,15 @@ def lines(plan: dict) -> list[str]:
         said = []
     else:
         said = [f"HOLD PLANNED since {plan['since']} by {plan['by']}" + (f": {plan['reason']}" if plan.get("reason") else "")
-                + f"; it takes effect when {_all(plan['awaited'])} {'has' if len(plan['awaited']) == 1 else 'have'} landed"
-                + (f" ({_all(plan['over'])} already {'is' if len(plan['over']) == 1 else 'are'} over)" if plan["over"] else "")
-                + ". `resume` withdraws it"]
+                + ("; it takes effect with the next change of the queue" if not plan["awaited"] else
+                   f"; it takes effect when {_all(plan['awaited'])} {'has' if len(plan['awaited']) == 1 else 'have'} landed"
+                   + (f" ({_all(plan['over'])} already {'is' if len(plan['over']) == 1 else 'are'} over)" if plan["over"] else ""))
+                + (". The first `resume` ends only the hold there is now, and a second one withdraws this plan"
+                   if plan.get("behindHold") else ". `resume` withdraws it")]
     if plan["goesOn"]:
         said.append(f"  {_all(plan['goesOn'])} {'goes' if len(plan['goesOn']) == 1 else 'go'} on to the landing under the hold")
+    if plan["landsSetup"]:
+        said.append(f"  {_all(plan['landsSetup'])} {'lands its' if len(plan['landsSetup']) == 1 else 'land their'} setup under the hold. The domain run waits")
     if plan["finishSetups"]:
         said.append(f"  the early setup of {_all(plan['finishSetups'])} may finish under the hold")
     if plan["stopsSetups"]:

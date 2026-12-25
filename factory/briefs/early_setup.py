@@ -130,7 +130,7 @@ def barrier(data, entry):
     if finishes(entry):
         return None
     selected = held_selection(data, entry)
-    if data.get("hold") and not selected and (why := planned_hold.stops(data, entry, "setup")):
+    if planned_hold.held(data) and not selected and (why := planned_hold.stops(data, entry, "setup")):
         return why
     if queue_order.has_turn(data, entry):
         return None

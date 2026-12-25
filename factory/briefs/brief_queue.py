@@ -92,8 +92,8 @@ Commands (python3 llm-dlc/tools/brief_queue.py COMMAND ...):
                                 and its final pass wait too
   hold --after NAME ... [--finish-setup NAME ...] [--reason TEXT]
                                 hold the queue once the briefs named have landed, also while they run. The hold is
-                                planned until then, and `status` says so. Each of them, and every other brief at work
-                                when it takes effect, goes on to its landing. Nothing else starts. --finish-setup lets
+                                planned until then, and `status` says so. Each of them, and every other brief whose
+                                domain run has started by then, goes on to its landing. Nothing else starts. --finish-setup lets
                                 an early setup under way finish, whatever else changes; without --after it is added to
                                 the hold or the plan there is
   watch [--timeout S]           block until there is something to say (a look every 30 s): verification jobs that
@@ -268,7 +268,7 @@ def taken_up(root: Path, entry: dict) -> str | None:
 
 class Working(queue_state.Working):
     def __init__(self, root: Path):
-        super().__init__(root, lock=queue_lock, reader=read,
+        super().__init__(root, lock=queue_lock, reader=read, settle=lambda data: planned_hold.settle(data, now()),
                          before_write=revoke_before_save, after_write=refresh_permits_after_save)
 
 
@@ -2262,8 +2262,6 @@ def next_steps(root: Path, finished: bool | str, carried: dict | None = None, ho
             so_far = merged_report((carried or {}).get("report"), {**report, **({"others": outcomes} if outcomes else {})})
             report.setdefault("handoverRefused", []).append(hand_over(root, OWN, pending, so_far))
             pending = None
-        if after := settle_plan(root):
-            report["heldAfter"] = ", ".join(after)
         with worked(root) as data:
             turns = queue_order.turns(data)
             if not turns:
@@ -2363,13 +2361,15 @@ def next_steps(root: Path, finished: bool | str, carried: dict | None = None, ho
                            + f"): {held} of {name} waits for `brief_queue.py resume`"} if hold else {
                    "heldAt": held, "plannedHold": plan,
                    "next": f"{held} of {name} waits: {' and '.join(plan['over'])} is over, and the queue is to be held after "
-                           f"{' and '.join(plan['awaited'])} too. `brief_queue.py resume` withdraws that plan"}
+                           f"{' and '.join(plan['awaited']) or 'that'} too. `brief_queue.py resume` withdraws that plan"}
             log(root, "held", name, step=held)
         elif stop is not None:
             out = stop
         if stop is not None:
             outcomes.append({"brief": name, **out})
             continue
+        if not hold and data.get("hold") and (data.get("plannedHold") or {}).get("heldSince"):
+            report["heldAfter"] = ", ".join(data["plannedHold"]["after"])  # the save that ended this brief held the queue
         log(root, "done", name)
         told = report.setdefault("forTheUser", [])
         told.append(f"{name} is landed and on develop: promoting main and running the default tests are yours to decide")
@@ -2397,17 +2397,6 @@ def next_steps(root: Path, finished: bool | str, carried: dict | None = None, ho
                "The brief queue's log (llm-dlc/loops/queue-journal/) records what `brief_queue.py next` did: the steps it "
                "took, the runs it started and the briefs it finished.")
     return report
-
-
-def settle_plan(root: Path) -> list[str] | None:
-    """Hold the queue now if a hold was planned for when these briefs are over. Under the queue's lock, on the queue as
-    it is: someone may have added a brief to the plan while the last landing was under way."""
-    plan = planned_hold.pending(data := read(root))
-    if not plan or planned_hold.awaited(data):
-        return None
-    with locked(root):
-        pass  # it settles the plan before it saves
-    return plan["after"] if (read(root).get("plannedHold") or {}).get("heldSince") else None
 
 
 def describe(root: Path) -> dict:
@@ -2863,7 +2852,7 @@ def cli_status(root: Path, args: argparse.Namespace):
         if d.get("hold"):
             print(f"HELD since {d['hold']['since']} by {d['hold']['by']}"
                   + (f": {d['hold']['reason']}" if d["hold"].get("reason") else "")
-                  + "; `next` lands what finishes and starts nothing until `resume`")
+                  + f"; `next` lands what finishes and starts nothing {'else ' if (d.get('plannedHold') or {}).get('goesOn') else ''}until `resume`")
         if d.get("plannedHold"):
             print("\n".join(planned_hold.lines(d["plannedHold"])))
 

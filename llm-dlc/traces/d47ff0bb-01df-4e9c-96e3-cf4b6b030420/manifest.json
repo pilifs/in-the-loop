@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:55:45.394Z",
-  "ended": "2026-12-25T01:17:05.655Z",
-  "duration_seconds": 148880,
+  "ended": "2026-12-25T01:20:38.651Z",
+  "duration_seconds": 149093,
   "stats": {
     "turns": 36,
-    "api_calls": 1070,
-    "tool_calls": 1524,
+    "api_calls": 1077,
+    "tool_calls": 1531,
     "tool_errors": 15,
     "compactions": 11,
     "peak_context_tokens": 566512,
     "usage": {
-      "input_tokens": 2234,
-      "output_tokens": 1974603,
-      "cache_read_input_tokens": 366659425,
-      "cache_creation_input_tokens": 5887878
+      "input_tokens": 2248,
+      "output_tokens": 1994865,
+      "cache_read_input_tokens": 369933414,
+      "cache_creation_input_tokens": 5914927
     }
   },
   "tools": {
-    "Bash": 1453,
+    "Bash": 1460,
     "SendMessage": 17,
     "Agent": 14,
     "Write": 12,
@@ -211,24 +211,24 @@
     {
       "index": 11,
       "started": "2026-12-25T00:51:20.544Z",
-      "ended": "2026-12-25T01:17:05.655Z",
+      "ended": "2026-12-25T01:20:38.651Z",
       "turns": 3,
-      "api_calls": 43,
+      "api_calls": 50,
       "usage": {
-        "input_tokens": 88,
-        "output_tokens": 117046,
-        "cache_read_input_tokens": 12813368,
-        "cache_creation_input_tokens": 434695
+        "input_tokens": 102,
+        "output_tokens": 137308,
+        "cache_read_input_tokens": 16087357,
+        "cache_creation_input_tokens": 461744
       },
-      "peak_context_tokens": 456246
+      "peak_context_tokens": 483295
     }
   ],
   "log": {
-    "sha256": "3e538613acc5635e4f8fa7ed0c847e726008953d04888d4554be45067613a83a",
-    "bytes": 14451975,
-    "lines": 11935,
+    "sha256": "58b8e7dd4081e561d6e55b176e02e8eae58545154e90a51121ff5977380ba728",
+    "bytes": 14532033,
+    "lines": 11996,
     "gzip_bytes": null,
-    "cutId": "bb4cd0b40ee94e3a1f1c4a401e1666634425249ff7acfbf4fe6de33685dc04f6",
+    "cutId": "8ad8797ce3294db56ea38c3a06bbf3c451f6953f2f8c7cd767bb02185332f061",
     "generation": 1,
     "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420"
   },
@@ -1312,6 +1312,14 @@
       "summary": "Hold the queue once a running brief has landed",
       "body": "Closes VF-139. `hold --after NAME [--finish-setup NAME ...]` is accepted while the brief runs. The hold is planned until then, and `status` and `factory queue list` show it as planned. The brief goes through its review, final pass and landing. So does every other brief that is at work when the hold takes effect. Nothing else starts, and no new early setup. With several briefs named, the hold waits for the last of them, and the workspace of each one that has landed starts nothing more meanwhile. A brief that is set aside or removed counts as over. `resume` withdraws a plan.\n\nA setup named with --finish-setup keeps its permit until it is ready, whatever happens to the hold, to holdAfter, to the pause of advance setup or to its brief's turn. The mark is on the setup and not on the hold. Without it the answer names what the hold will stop. A plain hold is as strict as before. Its answer now names the briefs and setups that it stops, and the refusal of holdAfter names the new command.\n\nThe plan is kept inside the record of the landings. The controllers and workspaces of running briefs read the queue with the code that they started with, which refuses a queue with an unknown field. Checked on a copy of the live queue with the code of the two running controllers (88fc2a75483f) and with the code in stream-2 and stream-3: each reads and writes it, and the plan survives. As a field of its own it was refused.\n\nQuick tests: 167 of 167 files, 168 saved cases agree. An end to end test with stand-in agents takes one brief through review and landing beside a hold in effect. Two older slower tests that check these rules ran once by name. The other slower tests have not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "3e538613acc5635e4f8fa7ed0c847e726008953d04888d4554be45067613a83a"
+    },
+    {
+      "change_id": "zwvwqkvtqtytooyrsyynszyqwruusssx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Hold the queue in the same save that ends the last brief",
+      "body": "Five points of in-r's review. The planned hold took effect one save after the last brief was done. In between, the early setup of the next brief had its permit back, and an interruption would have left it there. The save that ends the brief now holds the queue as well. A plan that older code left due holds all the same.\n\npreparation --revoke-held also clears a setup that is blocked, so a retry does not bring its permit back. status and factory queue list show a hold by hand and the plan beside it, and say what each resume ends. A brief beside the hold that is still in its setup lands that setup, and its domain run waits. The status and the guides had promised more.\n\nThe maintenance service keeps a finished recording's failure before it looks for new code, with the time at which the recording ended.\n\nQuick tests: 166 of 166 files, 168 saved cases agree. Each point has a test. The code of the running briefs still reads and keeps the queue file. The slower tests have not run, but for the end to end test of the hold.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "58b8e7dd4081e561d6e55b176e02e8eae58545154e90a51121ff5977380ba728"
     }
   ],
   "logs": {
@@ -2176,6 +2184,15 @@
       "lines": 11935,
       "gzip_bytes": null,
       "cutId": "bb4cd0b40ee94e3a1f1c4a401e1666634425249ff7acfbf4fe6de33685dc04f6",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "58b8e7dd4081e561d6e55b176e02e8eae58545154e90a51121ff5977380ba728": {
+      "url": null,
+      "bytes": 14532033,
+      "lines": 11996,
+      "gzip_bytes": null,
+      "cutId": "8ad8797ce3294db56ea38c3a06bbf3c451f6953f2f8c7cd767bb02185332f061",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     }

@@ -1,6 +1,6 @@
 """Verification delegation and ordinary maintenance on isolated refs and a private spool."""
 
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import Future, ThreadPoolExecutor
 import contextlib
 import io
 import json
@@ -112,15 +112,50 @@ class WhyNotRecorded(unittest.TestCase):
 
     def test_a_failure_stays_beside_the_next_answer_and_is_logged_once(self):
         with mock.patch.object(service, "code", side_effect=OSError):
-            told, worker = [], service.Service(None, 15, clock=lambda: 7)
+            told, worker = [], service.Service(None, 15)
         failed = {"gap": "WriterError", "reason": "the ledger changed", "where": "a.b"}
         slow = {"gap": "TimeoutError"}
         for answer in (failed, failed, {"scan": "one"}, slow, {"scan": "two", "queue": slow}, {"scan": "three"}):
-            worker.recorded(answer, told.append)
+            worker.recorded(answer, 7, told.append)
         self.assertEqual(told, ["history not recorded: WriterError, the ledger changed, a.b", "history not recorded: TimeoutError",
                                 "queue history not recorded: TimeoutError"])
         self.assertEqual((worker.report["itl"], worker.report["itlLastGap"]),
                          ({"scan": "three"}, {"part": "queue history", "gap": "TimeoutError", "at": 7}))
+
+    def test_a_failure_is_kept_with_its_own_time_although_new_code_replaces_the_service(self):
+        clock, told, passes = [100], [], []
+        with mock.patch.object(service, "code", side_effect=OSError):
+            worker = service.Service(mock.Mock(root=Path("/checkout"), directory=Path("/checkout")), 15, clock=lambda: clock[0])
+
+        def looked(*_):
+            passes.append(clock[0])
+            if len(passes) == 1:
+                return None, "old"
+            clock[0] = 115          # the recording failed at 100. This pass finds new code, and is the last one
+            return "new-code", "new"
+
+        def rest(_):
+            if len(passes) == 2:
+                raise KeyboardInterrupt
+
+        class AtOnce(contextlib.nullcontext):
+            def submit(self, call, *args):
+                done = Future()
+                done.set_result(call(*args))
+                return done
+        with (mock.patch.object(service, "restart_reason", looked), mock.patch.object(service.time, "sleep", rest),
+              mock.patch.object(service, "ThreadPoolExecutor", lambda n: contextlib.nullcontext(AtOnce())),
+              mock.patch.object(service.control, "exclusive", lambda *a, **k: contextlib.nullcontext()),
+              mock.patch.object(service.control, "selected", return_value={"verification": "watcher", "actions": [], "generation": 0}),
+              mock.patch.object(service.control, "write"), mock.patch("factory.briefs.queue_state.watcher_root", lambda root: root.resolve()),
+              mock.patch("factory.landing.writer_effects.maintenance", return_value=[]), mock.patch.object(worker, "_record_history", return_value={"gap": "WriterError"}),
+              mock.patch.object(worker, "attention"), mock.patch.object(worker, "transfers"),
+              mock.patch.multiple(writer_upcoming, refresh=mock.DEFAULT, health=mock.DEFAULT, busy=mock.DEFAULT),
+              mock.patch.dict(os.environ, ITL_EVENT_WRITER="/fixture/itl"), self.assertRaises(KeyboardInterrupt)):
+            os.environ.pop(service.CARRY, None)
+            worker.run(None, [], once=False, log=told.append)
+        self.assertEqual(worker.report["itlLastGap"], {"part": "history", "gap": "WriterError", "at": 100})
+        self.assertEqual(told[0], "history not recorded: WriterError")
 
     def test_a_single_pass_that_failed_to_record_still_answers_with_json_alone(self):
         from factory.older.sync_commands import writer

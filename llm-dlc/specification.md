@@ -261,7 +261,8 @@ The order is a person’s or the watcher’s to change, and nothing else changes
   when it is done, and also when it is set aside after it has begun.
 - **Planning a hold.** `hold --after NAME ...` holds the queue once every brief named has landed, or was set aside or
   removed. It is accepted while they run and lasts across sessions. Until then the workspace of a brief that is over
-  starts nothing more. The briefs at work when it takes effect go on to their review, final pass and landing.
+  starts nothing more. A brief whose domain run has started when it takes effect goes on to its review, final pass and
+  landing. One that is still in its setup lands that setup and waits.
   `--finish-setup NAME` lets an early setup under way get ready. `status` shows the plan before it takes effect.
 
 A start blocked by unlanded workspace commits becomes eligible again once that workspace’s head is on the line. The

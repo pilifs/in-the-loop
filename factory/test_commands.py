@@ -51,10 +51,13 @@ class Queue(unittest.TestCase):
         self.assertEqual(queue.said({"queue": [], "deadLetter": [], "needsAPerson": []}, short=True), ["the queue is running", "at work: nothing. Waiting: 0"])
         # A planned hold shows before it takes effect, and afterwards what still goes on under it.
         empty = {"queue": [], "deadLetter": [], "needsAPerson": []}
-        plan = {"since": LONG, "reason": "update itl", "awaited": ["a", "b"], "goesOn": ["c"], "stopsSetups": ["d"]}
+        plan = {"since": LONG, "reason": "update itl", "awaited": ["a", "b"], "goesOn": ["c"], "landsSetup": [], "stopsSetups": ["d"]}
         self.assertEqual(queue.said({**empty, "plannedHold": plan})[:4], [
             "the queue is running", "to be held after a, b: update itl", "goes on to its landing under the hold: c", "the hold stops the early setup of d"])
-        held = queue.said({**empty, "hold": {"at": LONG, "reason": "update itl"}, "plannedHold": {**plan, "awaited": [], "stopsSetups": []}}, short=True)
+        by_hand = {**empty, "hold": {"at": LONG, "reason": "now"}}
+        self.assertEqual(queue.said({**by_hand, "plannedHold": {**plan, "goesOn": [], "stopsSetups": []}}, short=True)[1:],
+                         ["to be held again after a, b: update itl", "at work: nothing. Waiting: 0"], "both show")
+        held = queue.said({**by_hand, "plannedHold": {**plan, "heldSince": "x", "awaited": [], "stopsSetups": []}}, short=True)
         self.assertEqual(held[1:], ["at work: nothing. Waiting: 0"])
 
     def test_a_planned_hold_is_handed_on_with_its_names(self):

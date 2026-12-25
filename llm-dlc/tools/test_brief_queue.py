@@ -822,6 +822,40 @@ class ThePlannedHold(TwoWorkspaces):
         self.assertTrue(self.queue("hold")["already"])
         self.assertEqual(self.stops("b", "review"), "queue held", "said again by hand, it stops the one at work too")
 
+    def test_status_tells_a_hold_by_hand_from_the_plan_beside_it(self):
+        self.queue("hold", "--after", "a")
+        self.queue("hold", "--reason", "now")
+        said = self.queue("status")
+        self.assertIn("starts nothing until `resume`", said)
+        self.assertIn("The first `resume` ends only the hold there is now, and a second one withdraws this plan", said)
+        self.assertNotIn("goes on to the landing", said, "nothing does while the hold by hand stands")
+        self.queue("resume")
+        self.queue("next", "--finished", "a")
+        self.assertIn("starts nothing else until `resume`", self.queue("status"))
+
+    def test_a_brief_beside_it_that_is_still_in_its_setup_lands_that_and_waits_before_its_domain_run(self):
+        with brief_queue.locked(self.root) as data:
+            data["entries"][1].update(state="setup", done=["setup-start"], runs={"setup": "b-setup"}, settings={"workspace": "stream-2", "setup": "yes"})
+        plan = self.queue("hold", "--after", "a")["plannedHold"]
+        self.assertEqual((plan["goesOn"], plan["landsSetup"]), ([], ["b"]))
+        out = self.queue("next", "--finished", "a")
+        self.assertEqual(out["steps"][-2:], ["b: setup-land", "b: notes"])
+        self.assertIn(("b", "domain-start"), [(row["brief"], row["heldAt"]) for row in [out, *out["others"]]])
+        self.assertEqual((self.stops("b", "setup"), self.stops("b", "domain")), (None, "queue held"), "its setup may be continued")
+        self.assertIn("b lands its setup under the hold. The domain run waits", self.queue("status"))
+
+    def test_a_plan_that_older_code_left_due_holds_all_the_same(self):
+        self.queue("hold", "--after", "a")
+        stored = json.loads((self.root / brief_queue.QUEUE).read_bytes())
+        stored["entries"][0]["state"] = "done"
+        (self.root / brief_queue.QUEUE).write_text(json.dumps(stored))
+        self.assertIn("it takes effect with the next change of the queue", self.queue("status"))
+        self.assertEqual([self.stops("c", "domain"), self.stops("b", "review")], ["queue held", None])
+        out = self.queue("next")
+        self.assertIn(("c", "domain-start"), [(row["brief"], row.get("heldAt")) for row in [out, *out["others"]]])
+        self.queue("set", "c", "effort=high")
+        self.assertTrue(brief_queue.read(self.root)["hold"])
+
     def test_what_it_refuses_and_how_a_plan_is_withdrawn(self):
         self.assertIn("no brief nobody on the queue", self.refused("hold", "--after", "nobody"))
         self.assertIn("name the briefs behind them alone", self.refused("hold", "a", "--after", "b"))

@@ -359,6 +359,30 @@ class Advance(unittest.TestCase):
         self.poll()
         self.assertEqual((self.entry("one")["preparation"]["state"], self.permitted()), ("stale", []), "or its brief changes")
 
+    def test_the_save_that_ends_the_last_brief_holds_the_queue_and_takes_the_permit(self):
+        # Between two saves the setup, whose brief has the turn now, would have had its permit back.
+        run = self.at_work()
+        self.queue("hold", "--after", "active")
+        self.assertEqual(self.permitted(), [run])
+        with q.worked(self.root) as data:
+            queue_state.transition(data["entries"][0], "complete", "queue", "workflow complete")
+        self.assertTrue(q.read(self.root)["hold"])
+        self.assertEqual(self.permitted(), [])
+        rows = [row for row in queue_state.journal_rows(self.root) if row["action"] == "transition" and not row["name"]]
+        self.assertEqual([op["event"] for row in rows for op in row["operations"]], ["hold"], "the log has the reason of the hold")
+        self.assertEqual(queue_history.replay(rows)["differences"], [])
+
+    def test_a_revoked_setup_that_was_blocked_meanwhile_does_not_get_its_permit_back_by_a_retry(self):
+        run = self.at_work()
+        self.queue("hold", "--finish-setup", "one")
+        self.assertTrue(q.read(self.root)["hold"], "with neither a hold nor a plan, it holds the queue now")
+        self.ended(run)
+        with q.locked(self.root) as data:
+            early_dispatch._block(data["entries"][1], "a stopped run")
+        self.control("--revoke-held")
+        self.control("--retry", "one")
+        self.assertEqual((self.entry("one")["preparation"]["state"], self.permitted()), ("stopped", []))
+
     def test_a_hold_names_the_setups_it_stops(self):
         run = self.at_work()
         self.assertEqual(self.queue("hold", "--after", "active")["plannedHold"]["stopsSetups"], ["one"])

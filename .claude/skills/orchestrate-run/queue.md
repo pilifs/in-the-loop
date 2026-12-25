@@ -151,8 +151,9 @@ watcher's place reads `brief_queue.py status` and carries on.
   it finish ([early setup under a hold](../../../llm-dlc/early-setup.md#one-preparation-under-a-hold)).
 - **To hold the queue once a brief at work has landed,** run `brief_queue.py hold --after NAME --reason "..."`, also
   while it runs. Nothing under way is interrupted:
-  - The brief goes through its review, final pass and landing. So does any other brief that is at work when the hold
-    takes effect. No new early setup starts. The workspaces of other briefs work as usual until then;
+  - The brief goes through its review, final pass and landing. So does any other brief whose domain run has started when
+    the hold takes effect. One that is still in its setup lands that, and its domain run waits. No new early setup
+    starts. The workspaces of other briefs work as usual until then;
   - name several briefs to hold after the last of them (`--after ONE TWO`). The workspace of each one that has landed
     starts nothing more meanwhile. A second `--after` adds to the plan;
   - `--finish-setup NAME` lets an early setup under way finish as well. Without it the answer names what would stop;

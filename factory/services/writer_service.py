@@ -252,14 +252,17 @@ class Service:
         except Exception as exc:
             return shown(exc)
 
-    def recorded(self, answer, log):
+    def _sample(self, cli, queue_cache):
+        return self._record_history(self.authority.root, cli, queue_cache), self.clock()
+
+    def recorded(self, answer, at, log):
         """The next recording, half a minute later, replaces this answer. The last failure stays beside it with its time
         and with the part that failed, and one line of the log keeps it for good. A failure that goes on is told once."""
         failed, before = (next(({"part": name, **part} for name, part in (("history", said), ("queue history", said.get("queue") or {}))
                                 if "gap" in part), None) for said in (answer, self.report.get("itl") or {}))
         self.report["itl"] = answer
         if failed:
-            self.report["itlLastGap"] = {**failed, "at": self.clock()}
+            self.report["itlLastGap"] = {**failed, "at": at}
             if failed != before:
                 part, *why = failed.values()
                 log(f"{part} not recorded: {', '.join(why)}")
@@ -293,6 +296,10 @@ class Service:
                 except (ValueError, KeyError, TypeError, OSError, sqlite3.Error):
                     grant = {**control.DEFAULT, "reason": "invalid-grant"}
                 self.transfers()
+                if sample and sample.done():
+                    # Before anything else: new code can replace this process in the same pass.
+                    self.recorded(*sample.result(), log)
+                    sample = None
                 self.lease, began = None, self.clock()
                 self.heartbeat(operation="checking", restart=reason, admitted=admitted, passStarted=began,
                                step={"consumer": None, "since": began},
@@ -323,16 +330,13 @@ class Service:
                     # One optional sample at a time. The verification pool and
                     # the delivery loop never wait behind an observation.
                     if observers:
-                        if sample and sample.done():
-                            self.recorded(sample.result(), log)
-                            sample = None
                         if once:
-                            self.recorded(self._record_history(auth.root, recorder, queue_cache), log)
+                            self.recorded(*self._sample(recorder, queue_cache), log)
                         elif sample is None and time.monotonic() >= due:
                             try:
-                                sample = observers.submit(self._record_history, auth.root, recorder, queue_cache)
+                                sample = observers.submit(self._sample, recorder, queue_cache)
                             except RuntimeError:
-                                self.recorded({"gap": "unavailable"}, log)
+                                self.recorded({"gap": "unavailable"}, self.clock(), log)
                             due = time.monotonic() + max(30, self.interval)
                     if once:
                         writer_upcoming.refresh(auth, wait=True)
