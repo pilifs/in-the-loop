@@ -12,7 +12,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from factory.briefs import conductor
+from factory.briefs import compaction_watch, conductor
 import decisions
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
@@ -294,6 +294,80 @@ class DecisionRecordTest(unittest.TestCase):
 
     def test_a_run_directory_outside_a_checkout_has_no_record(self):
         self.assertIsNone(conductor.decision_record(self.checkout / "run"))
+
+
+
+class Compactions(unittest.TestCase):
+    """The watch over a turn that compacts, without a loop."""
+
+    def setUp(self):
+        self.dir = Path(self.enterContext(tempfile.TemporaryDirectory())) / "single-one"
+        self.dir.mkdir()
+        self.enterContext(mock.patch.object(compaction_watch, "LOOK", 0.005))
+        self.commit = self.enterContext(mock.patch.object(compaction_watch, "last_commit"))
+        self.commit.return_value = {"change": "a", "at": 0}
+        self.files = {f"LOOP_WATCH_{name}": str(self.dir / name) for name in ("NOTES", "MARK", "PID")}
+        self.history = mock.Mock()
+
+    def watch(self, **environ):
+        watch = compaction_watch.Watch(self.dir, "a", lambda text: None, self.history, {**self.files, **environ})
+        self.addCleanup(watch.turn_ended)
+        return watch
+
+    def ask(self, watch, answer=None, trigger="auto"):
+        """One compaction. Its question, answered with ANSWER, or None if it asked nothing."""
+        before = len(conductor.read_events(self.dir))
+        watch.compacted(trigger, 600000, " at 600000 tokens", 7)
+        asked, = conductor.read_events(self.dir)[before:] or [None]
+        if asked and answer:
+            conductor.verdict_path(self.dir, asked["n"]).write_text(json.dumps({"verdict": answer, "reason": "so it is"}))
+            watch.waiter.join(2)
+        return asked
+
+    def test_every_compaction_asks_and_says_when_the_work_was_last_committed(self):
+        watch, at = self.watch(), time.time() - 7500
+        self.assertIsNone(self.ask(watch, trigger="manual"))
+        for commit, since, says in (({"change": "a", "at": at}, False, "No commit since the cycle began. The last one is 2 h 05 min old"),
+                                    ({"change": "b", "at": at}, True, "It has committed since the last question, last 2 h 05 min ago"),
+                                    ({"change": "b", "at": at}, False, "No commit since the last question"),
+                                    (None, None, "The last commit couldn't be read"),
+                                    ({"change": "c", "at": at}, True, "It has committed since the last question")):
+            self.commit.return_value = commit
+            asked = self.ask(watch, "continue")
+            self.assertEqual((asked["commitSince"], asked["topLevelToolCalls"]), (since, 7))
+            self.assertIn(says, asked["question"])
+        self.assertEqual(Path(self.files["LOOP_WATCH_NOTES"]).read_text().splitlines()[:2],
+                         ["compacted with no commit at 600000 tokens; the conductor let the turn go on: so it is",
+                          "compacted after a commit at 600000 tokens; the conductor let the turn go on: so it is"])
+        self.assertIsNotNone(self.ask(watch))
+        self.assertIsNone(self.ask(watch), "one question is open")
+        watch.turn_ended()
+        self.assertEqual(conductor.read_events(self.dir)[-1]["type"], "withdrawn")
+        self.assertEqual([call.args[2] for call in self.history.question.call_args_list], [False, True, False, None, True, False])
+        self.assertEqual([call.args[1] for call in self.history.decision.call_args_list], ["continue"] * 5 + ["withdrawn"])
+
+    def test_only_a_turn_that_can_not_be_told_is_ended_by_a_stop(self):
+        mark, pid = Path(self.files["LOOP_WATCH_MARK"]), Path(self.files["LOOP_WATCH_PID"])
+        with mock.patch.object(compaction_watch.os, "kill") as kill:
+            pid.write_text("4000000\n")
+            self.assertTrue(self.ask(self.watch(LOOP_WATCH_STOP="yes"), "stop")["takesStop"])
+            self.assertFalse(mark.exists() or kill.called, "its agent is told, and the loop ends as after any last cycle")
+            self.ask(self.watch(), "stop")
+            kill.assert_called_once_with(4000000, compaction_watch.signal.SIGTERM)
+            self.assertIn("and the conductor said stop: so it is", mark.read_text())
+            kill.reset_mock(), mark.unlink()
+            late, event = self.watch(), conductor.read_events(self.dir)[-1]  # its answer and the end of the turn come together
+            late.over.set()
+            late._settle(event, "compacted", None)
+            self.assertTrue(mark.exists() and not kill.called, "over already, but the loop still stops")
+
+    def test_silence_lets_the_turn_go_on(self):
+        watch = self.watch(FEATURE_LOOP_CONDUCTOR_WAIT="0")
+        self.ask(watch)
+        watch.waiter.join(2)
+        self.assertIn("no verdict came from the conductor", Path(self.files["LOOP_WATCH_NOTES"]).read_text())
+        self.assertFalse(Path(self.files["LOOP_WATCH_MARK"]).exists())
+        self.assertEqual(self.history.decision.call_args.args[1], "timeout-continue")
 
 
 if __name__ == "__main__":

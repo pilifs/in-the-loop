@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2026-12-25T14:54:25.601Z",
-  "duration_seconds": 324882,
+  "ended": "2026-12-25T15:07:03.321Z",
+  "duration_seconds": 325640,
   "stats": {
     "turns": 106,
-    "api_calls": 2701,
-    "tool_calls": 4387,
-    "tool_errors": 63,
+    "api_calls": 2734,
+    "tool_calls": 4432,
+    "tool_errors": 64,
     "compactions": 39,
     "peak_context_tokens": 566434,
     "usage": {
-      "input_tokens": 5586,
-      "output_tokens": 6290603,
-      "cache_read_input_tokens": 917417916,
-      "cache_creation_input_tokens": 19751246
+      "input_tokens": 5652,
+      "output_tokens": 6362186,
+      "cache_read_input_tokens": 927704395,
+      "cache_creation_input_tokens": 19891999
     }
   },
   "tools": {
-    "Bash": 4237,
+    "Bash": 4282,
     "Write": 37,
     "Read": 31,
     "Agent": 21,
@@ -628,24 +628,24 @@
     {
       "index": 39,
       "started": "2026-12-25T14:44:48.952Z",
-      "ended": "2026-12-25T14:54:25.601Z",
+      "ended": "2026-12-25T15:07:03.321Z",
       "turns": 0,
-      "api_calls": 22,
+      "api_calls": 55,
       "usage": {
-        "input_tokens": 44,
-        "output_tokens": 45318,
-        "cache_read_input_tokens": 4060795,
-        "cache_creation_input_tokens": 204592
+        "input_tokens": 110,
+        "output_tokens": 116901,
+        "cache_read_input_tokens": 14347274,
+        "cache_creation_input_tokens": 345345
       },
-      "peak_context_tokens": 226143
+      "peak_context_tokens": 366896
     }
   ],
   "log": {
-    "sha256": "bee5a2b01c326c88a8486aee3825a2e34b727eb302161b40412b27c8b7a4add7",
-    "bytes": 41099197,
-    "lines": 33920,
+    "sha256": "e7abced487ba65ce691aec1089194b583b4cc5df398144538bb0e2787aba6576",
+    "bytes": 41489934,
+    "lines": 34246,
     "gzip_bytes": null,
-    "cutId": "e336ab9b2709a3b3da1098b88d319e3c9f2b48bd10e33a2b661d7d2e3441c8a1",
+    "cutId": "c57b1d1c35554fb020021f9894883e2967bb01eee6c17fa288f8577943eba880",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -2484,6 +2484,14 @@
       "summary": "Say in `next` that a run was stopped",
       "body": "A run that was stopped ends with status 0, like one that finished. `brief_queue.py next` answered both with the advice to hand the run over once it has finished. For a stopped run it now says that the work may not be finished, how to continue the run, and what `next --finished RUN` means then. Found by sp-r.\n\n`next --finished RUN` itself is unchanged. It stays the watcher's explicit word, because handing over what a stopped run has committed can be the reason to stop it. A stopped early setup was refused already.\n\nVerified with the quick tests and replays, and with three deliberate faults.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "bee5a2b01c326c88a8486aee3825a2e34b727eb302161b40412b27c8b7a4add7"
+    },
+    {
+      "change_id": "vrvwlyyptzkuwrzoqqlvuqzskllsszym",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Ask a run's watcher at every compaction during a turn",
+      "body": "The watcher was only asked when a session had compacted with no commit since the last look. One turn can compact many times and go on for days, and an agent that commits now and then was never put to its watcher: 3 of 19 compactions in one run of 33 hours. Now every compaction during a turn asks, and the question says how old the last commit is. The turn goes on meanwhile, silence still lets it, and one question is open at a time.\n\n`stop` as the answer no longer kills the turn. `single_run.py answer` does what `single_run.py stop` does, so the agent commits what is tested and ends its turn, and the run counts as stopped. Only on a client that takes no such text is the turn still ended from outside, as before.\n\nThe decision moved from the shell file into `factory/briefs/compaction_watch.py`, with plain functions for when to ask, what to ask and what an answer does. The new replay `compactions` puts past runs to them: of 143 recorded compactions 44 asked, all 143 would now, and none that asked before is lost.\n\nVerified with the quick tests and replays, 12 deliberate faults, and the end-to-end stop test, which the quick run chose because its text changed.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "e7abced487ba65ce691aec1089194b583b4cc5df398144538bb0e2787aba6576"
     }
   ],
   "logs": {
@@ -3780,6 +3788,15 @@
       "lines": 33920,
       "gzip_bytes": null,
       "cutId": "e336ab9b2709a3b3da1098b88d319e3c9f2b48bd10e33a2b661d7d2e3441c8a1",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "e7abced487ba65ce691aec1089194b583b4cc5df398144538bb0e2787aba6576": {
+      "url": null,
+      "bytes": 41489934,
+      "lines": 34246,
+      "gzip_bytes": null,
+      "cutId": "c57b1d1c35554fb020021f9894883e2967bb01eee6c17fa288f8577943eba880",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }

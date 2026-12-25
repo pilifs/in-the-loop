@@ -12,10 +12,9 @@ comes before its deadline, so a conductor that has gone away never stops the wor
     run         a cycle has ended, with a commit or without: `continue` with another cycle, which takes the run's
                 continue message as it stands then, or `stop` the run here. Without a verdict a cycle that committed
                 is followed by another and one that did not ends the run, and three in a row without one end it.
-    compaction  the session compacted itself with no commit since the cycle began, or since the last such
-                compaction, which is where the work is either hard and going well or stuck: `continue` (the
-                default) lets the turn run to the next compaction, `stop` ends the turn and the loop. The turn goes
-                on while the conductor judges.
+    compaction  the session compacted itself during a turn, which can happen many times in one cycle
+                (compaction_watch.py): `continue` (the default) lets the turn run to the next compaction, `stop`
+                stops the run as `single_run.py stop` does. The turn goes on while the conductor judges.
 
 An event of type `withdrawn` takes a question back: the turn ended by itself before a verdict came.
 
@@ -191,10 +190,11 @@ def answers(event: dict) -> tuple[str, ...]:
 # What each question's answers mean and how one is taken back, for the decision record (decisions.py). All of
 # them are cheap to take back: a loop's verdict costs a cycle or a restart, never work that is committed.
 QUESTIONS = {
-    "compaction": ("The session compacted with no commit{of}: does the turn go on?", {
-        "continue": ("let the turn run to the next compaction", "the session keeps working without a commit, and spends tokens if it is stuck",
+    "compaction": ("The session compacted during its turn{of}: does the turn go on?", {
+        "continue": ("let the turn run to the next compaction", "the session goes on, and spends tokens if it is stuck",
                      "answer stop at the next compaction"),
-        "stop": ("end the turn and the loop", "what the turn has not committed stays in the working copy, and the loop has to be started again",
+        "stop": ("stop the run", "the agent commits what is tested, writes down the rest and ends its turn; where it can't be told, the turn is "
+                 "ended and what it has not committed stays in the working copy",
                  "start the run again (single_run.py start NAME): the session continues where it was")}),
     "run": ("A cycle of a single-agent run has ended: does the agent get another?", {
         "continue": ("another cycle, with the run's continue message", "a further cycle's time and tokens",
@@ -437,6 +437,8 @@ def main(argv: list[str]) -> int:
         h.add_argument("directory", type=Path)
     args = p.parse_args(argv)
     if args.command == "decide":
+        if args.verdict == "stop" and any(e.get("n") == args.n and e.get("takesStop") for e in read_events(args.directory)):
+            sys.exit("answer this one with `single_run.py answer NAME stop`, which also leaves the stop for the agent")
         return cmd_decide(args.directory, args.n, args.verdict, args.reason, args.confidence)
     if args.command == "ask":
         return cmd_ask(args.directory, args.type, args.answers.split(","), args.wait, args.fields)

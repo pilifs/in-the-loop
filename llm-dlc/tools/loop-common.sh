@@ -8,21 +8,13 @@ log() { printf '[%s] %s\n' "$(date '+%F %T')" "$*"; }
 # line it cannot read, or a closed pipe would kill claude.
 show_progress() {
   ITL_PROGRESS_SCRIPT="${BASH_SOURCE[0]}" python3 -u -c '
-import datetime, json, os, signal, socket, subprocess, sys, threading, time
+import json, os, sys, time
 
 def say(text):
     print(time.strftime("[%F %T]"), text, flush=True)
 
-# feature-loop.sh sets these during a turn it watches: a compaction
-# with no commit since LOOP_WATCH_BASE (the change at @- when the cycle began, then
-# at the last compaction) is put to the conductor when there is one (LOOP_CONDUCTOR,
-# a directory, see llm-dlc/tools/conductor.py). The turn ends, with LOOP_WATCH_MARK
-# saying why, on a stop from the conductor. Otherwise the compaction is only logged.
-base = os.environ.get("LOOP_WATCH_BASE")
+sys.dont_write_bytecode = True  # nothing of this display is left in the working copy of the session at work
 conductor_dir = os.environ.get("LOOP_CONDUCTOR")
-conductor_wait = int(os.environ.get("FEATURE_LOOP_CONDUCTOR_WAIT") or 900)
-over = threading.Event()  # the turn has ended by itself
-waiter = None
 recording = provisional = None
 if os.environ.get("LOOP_EVENT_MARKER"):
     try:
@@ -34,6 +26,17 @@ if os.environ.get("LOOP_EVENT_MARKER"):
             provisional = loop_events.ClaudeProgress(recording.path, recording.cli, recording.manual)
     except Exception:
         say("ITL loop observations unavailable")
+
+# During a turn that feature-loop.sh watches, each compaction is put to the conductor
+# (factory/briefs/compaction_watch.py). In any other turn it is only logged.
+watch = None
+if conductor_dir and os.environ.get("LOOP_WATCH_BASE"):
+    try:
+        sys.path.insert(0, "llm-dlc/tools")
+        from factory.briefs import compaction_watch
+        watch = compaction_watch.Watch(conductor_dir, os.environ["LOOP_WATCH_BASE"], say, recording)
+    except Exception as err:
+        say("the compactions of this turn cannot be put to the conductor (%s)" % err)
 
 # The relay is optional. Neither module loading nor a slow fallback file belongs on the turn path.
 mirror = None
@@ -52,10 +55,8 @@ if os.environ.get("ITL_VIEWER_LIVE_SOCKET") or os.environ.get("ITL_VIEWER_LIVE_S
 # nothing for the turn: the line then gives the figure of the client and says what it means.
 costs = seen_before = clock = None
 results = 0
-display_started = time.monotonic()
 tool_uses = 0
 try:
-    sys.dont_write_bytecode = True  # nothing of this display is left in the working copy of the session at work
     sys.path.insert(0, "llm-dlc/tools")
     import session_costs as costs
     # Where the time of the turn goes (tests, waits on the job queue, the rest), by this display as the events of the
@@ -90,109 +91,7 @@ def turn_cost(e):
         say("the cost of the turn could not be recorded (%s)" % err)
         return None
 
-def last_change():
-    # Without a snapshot: the working copy is the session at work.
-    r = subprocess.run(["jj", "log", "--ignore-working-copy", "--no-graph", "-r", "@-", "-T", "change_id"],
-                       capture_output=True, text=True, timeout=120)
-    return r.stdout.strip() if r.returncode == 0 else None
-
-def tree(pid):
-    # The process and its descendants, so a test run it started does not outlive the turn.
-    found = [pid]
-    try:
-        for task in os.listdir("/proc/%d/task" % pid):
-            with open("/proc/%d/task/%s/children" % (pid, task)) as f:
-                for child in f.read().split():
-                    found += tree(int(child))
-    except OSError:
-        pass
-    return found
-
-def end_turn(why):
-    # The reason first: the loop reads the mark once the turn is over.
-    with open(os.environ["LOOP_WATCH_MARK"], "w") as f:
-        f.write(why + "\n")
-    try:
-        with open(os.environ["LOOP_WATCH_PID"]) as f:
-            pids = tree(int(f.read().strip()))
-        os.kill(pids[0], signal.SIGTERM)
-        for pid in pids[1:]:
-            try:
-                os.kill(pid, signal.SIGTERM)
-            except OSError:
-                pass
-        say("ending the turn: %s" % why)
-    except (OSError, ValueError) as err:
-        say("%s, but the turn could not be ended: %s" % (why, err))
-
-def keep(text):
-    # For the run record, under the line of the cycle once it has one.
-    if os.environ.get("LOOP_WATCH_NOTES"):
-        with open(os.environ["LOOP_WATCH_NOTES"], "a") as f:
-            f.write(text + "\n")
-
-def ask_conductor(at, tokens, since, boundary):
-    # A session outside the loop judges; the turn goes on while it does. Its stop ends the
-    # turn. Its silence until the deadline leaves the turn running, as in a loop with no
-    # conductor.
-    sys.path.insert(0, "llm-dlc/tools")
-    import conductor
-    from pathlib import Path
-    directory = Path(conductor_dir)
-    elapsed = int(time.monotonic() - display_started)
-    handover = os.environ.get("LOOP_WATCH_HANDOVER") or "unknown"
-    asked = conductor.append_event(
-        directory, type="compaction", needsVerdict=True, commitSince=False, tokens=tokens, since=since,
-        compactFirst=handover, elapsedSeconds=elapsed, topLevelToolCalls=tool_uses,
-        cycle=os.environ.get("LOOP_WATCH_CYCLE"),
-        session=os.environ.get("LOOP_WATCH_SESSION"), transcript=os.environ.get("LOOP_WATCH_TRANSCRIPT"),
-        deadline=time.time() + conductor_wait,
-        question="The session compacted during the cycle, %s s into the display with %s top-level tool calls "
-                 "observed. Before the first cycle, manual compaction was %s. No commit since change %s "
-                 "(cycle start or last compaction). Is the work moving, or is the session stuck?"
-                 % (elapsed, tool_uses, handover, since[:12]))
-    say("compacted with no commit%s: asking the conductor (event %s), for up to %s s" % (at, asked["n"], conductor_wait))
-
-    question = recording.question(boundary, asked["n"]) if recording else None
-
-    def wait():
-        global base
-        verdict = None
-        while verdict is None and time.time() < asked["deadline"] and not over.is_set():
-            verdict = conductor.read_verdict(directory, asked["n"])
-            if verdict is None:
-                over.wait(1)
-        if verdict is None:  # once more: the answer and the end of the turn can come together
-            verdict = conductor.read_verdict(directory, asked["n"])
-        if recording:
-            answer = verdict["verdict"] if verdict else "withdrawn" if over.is_set() else "timeout-continue"
-            recording.decision(question, answer)
-        if verdict and verdict["verdict"] == "continue":
-            say("the conductor says continue: %s" % verdict["reason"])
-            keep("compacted with no commit%s; the conductor let the turn go on: %s" % (at, verdict["reason"]))
-            base = since  # the next compaction with no commit asks again
-        elif verdict and over.is_set():
-            # Nothing left to end, but the loop stops: the mark is what it reads.
-            with open(os.environ["LOOP_WATCH_MARK"], "w") as f:
-                f.write("compacted with no commit%s, and the conductor said stop: %s\n" % (at, verdict["reason"]))
-            say("the conductor says stop, after the turn had ended: %s" % verdict["reason"])
-        elif verdict:
-            end_turn("compacted with no commit%s, and the conductor said stop: %s" % (at, verdict["reason"]))
-        elif over.is_set():
-            conductor.append_event(directory, type="withdrawn", event=asked["n"],
-                                   note="the turn ended by itself before a verdict came: nothing to judge")
-            say("the turn ended before the conductor answered event %s" % asked["n"])
-        else:
-            say("no verdict from the conductor in %s s: the turn goes on, as in a loop without one" % conductor_wait)
-            keep("compacted with no commit%s; no verdict came from the conductor in %s s, and the turn went on" % (at, conductor_wait))
-            base = since
-
-    global waiter
-    waiter = threading.Thread(target=wait, daemon=True)
-    waiter.start()
-
 def compacted(e):
-    global base
     meta = e.get("compact_metadata") or e.get("compactMetadata") or {}
     trigger = meta.get("trigger", "auto")
     if not isinstance(meta, dict):
@@ -206,22 +105,11 @@ def compacted(e):
         at += " (checkpoint input %s tokens, timing unknown)" % reported
     boundary = recording.boundary(meta) if recording else None
     say("compacted (%s)%s" % (trigger, at))
-    if not base or trigger == "manual":
-        return
-    now = last_change()
-    if now is None:
-        say("could not read the last commit after the compaction; going on")
-    elif now != base:
-        base = now
-    else:
-        base = None  # one question at a time: a compaction while it is open asks nothing
-        if conductor_dir:
-            try:
-                ask_conductor(at, tokens, now, boundary)
-                return
-            except Exception as err:
-                say("the conductor could not be asked (%s)" % err)
-        base = now
+    if watch is not None:
+        try:
+            watch.compacted(trigger, tokens, at, tool_uses, boundary)
+        except Exception as err:
+            say("the conductor could not be asked (%s)" % err)
 
 def event(e):
     global tool_uses
@@ -312,15 +200,13 @@ if not results and costs is not None and conductor_dir and os.environ.get("LOOP_
                       kind=os.environ.get("LOOP_TURN_KIND") or None, cycle=os.environ.get("LOOP_WATCH_CYCLE"))
     except Exception:
         pass
-# A question still open when the turn ends is settled before the loop reads what came of it.
-over.set()
+if watch is not None:
+    watch.turn_ended()
 if provisional:
     provisional.close(eof)
 if recording:
     recording.close()
 if mirror is not None:
     mirror.close()
-if waiter is not None:
-    waiter.join(10)
 '
 }

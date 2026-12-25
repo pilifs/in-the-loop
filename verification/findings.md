@@ -24,16 +24,16 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 ### VF-NEW-a-stop-did-not-reach-a-long-run: a stop didn't reach two runs for hours, and their newest work was only in scratch
 
 - **Importance**: 1
-- **Status**: open for points 2 to 4. Point 1 was fixed on 2026-12-25.
+- **Status**: open for points 3 and 4. Points 1 and 2 were fixed on 2026-12-25.
 - **Raised**: 2026-12-25 by the advisor, at the user's request. SPY (session `98159796…`) builds the fixes, sp-r reviews them.
 - **Found**: proof-01 and proof-03 (Claude Opus 5.6 at effort `max`) were still in their first cycle after 33 hours.
   1. **A stop waited for the end of the cycle, which didn't come.** A cycle ends when the agent ends its turn. At its compaction point Claude Code compacts and goes on in the same turn. What was left was to kill the turn together with its builds. **Fixed**: the loop gives Claude Code a hook for each cycle, and `single_run.py stop` reaches the agent through it after its next tool call ([conductor.py](../factory/briefs/conductor.py), `STOPPING`).
-  2. **The watcher was asked at few compactions**, only at one with no commit since the last. Until 11:45 UTC that was 3 of 19 for proof-01 and 11 of 26 for proof-03.
+  2. **The watcher was asked at few compactions**, only at one with no commit since the last. Until 11:45 UTC that was 3 of 19 for proof-01 and 11 of 26 for proof-03. Its `stop` killed the turn. **Fixed**: every compaction during a turn asks, and `stop` works as in point 1 ([compaction_watch.py](../factory/briefs/compaction_watch.py)). Of the 143 compactions that past runs recorded, 44 asked. All 143 would now ([replay](../replays/compactions/component.py)).
   3. **Nothing keeps a run's scratch.** What an agent has only there is lost if the folder is.
   4. **Nothing says that scratch holds newer work.** proof-03 had last committed 8 hours earlier. About 3,800 changed lines of its checker were in two scratch copies, and its workspace was clean.
 - **Point 1 was tried** on 2026-12-25 with three made-up runs on Haiku 5.5, stopped in the middle of their work. Each was told within a second, committed what was tested, wrote down the rest and ended its turn after 15 to 27 seconds. The run was over after 45 to 71 seconds, with its compaction and summary and status 0.
 - **Not covered by point 1**: agents of Codex and Antigravity. `stop` says so, and their cycle ends by itself as before. Codex 0.180.0 does pass such a text on to a running turn, but it only runs hooks that a person has trusted, and none are in a run's workspace (tried offline against a made-up model server).
-- **Closes when**: a run is asked at a compaction after a commit, a file that is only in scratch comes back from the copy after `stop --now`, and the handover names scratch that is newer than the last commit.
+- **Closes when**: a file that is only in scratch comes back from the copy after `stop --now`, and the handover names scratch that is newer than the last commit.
 
 ### VF-156: after a partial commit in a merge, a file you moved away can come back
 

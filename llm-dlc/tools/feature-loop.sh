@@ -22,11 +22,10 @@
 # handed over near its compaction point, which would otherwise compact itself in the middle of that cycle.
 #
 # Within a turn the session compacts itself at 600k tokens (FEATURE_LOOP_AUTOCOMPACT, 100k to 1M, or auto for
-# Claude Code's default), and each compaction is logged. A compaction with no commit since the cycle began, or
-# since the last such compaction, is where the work is either hard and going well or stuck. A compaction alone
-# doesn't say which, so it is put to the conductor: the turn goes on while it judges, for
-# FEATURE_LOOP_CONDUCTOR_WAIT seconds (900). Its stop ends the turn and the loop; its continue, or its silence,
-# lets the turn run.
+# Claude Code's default). A turn can do that many times and go on for days, so each compaction is put to the conductor,
+# after a commit too (factory/briefs/compaction_watch.py). The turn goes on while it judges, for
+# FEATURE_LOOP_CONDUCTOR_WAIT seconds (900), and its continue, or its silence, lets it run. Its stop reaches the agent
+# as `single_run.py stop` does. A client that takes no such text has its turn ended, and the loop stops there.
 #
 # The loop re-executes itself in a systemd scope with a memory cap, feature-loop-NAME.scope, so a proof that runs
 # away is killed alone and cannot exhaust the machine. On a machine without systemd user scopes it refuses to
@@ -881,7 +880,7 @@ while :; do
   # The compaction watch of the turn (show_progress, loop-common.sh).
   rm -f "$STATE.compacted" "$STATE.notes"
   export LOOP_WATCH_BASE=$before LOOP_WATCH_PID=$STATE.pid LOOP_WATCH_MARK=$STATE.compacted LOOP_WATCH_NOTES=$STATE.notes
-  export LOOP_WATCH_CYCLE=$cycle LOOP_WATCH_SESSION=$SESSION_ID
+  export LOOP_WATCH_CYCLE=$cycle LOOP_WATCH_SESSION=$SESSION_ID LOOP_WATCH_STOP=${stop_hook:+yes}
   export LOOP_WATCH_TRANSCRIPT="$(project_dir "$ROOT")/$SESSION_ID.jsonl"
   [[ "$CLIENT" == codex || "$CLIENT" == agy ]] && export LOOP_WATCH_TRANSCRIPT="$ROOT/llm-dlc/loop-summaries/agent-sessions/$SESSION_ID.json"
   # What the cycle is told, by digest: the same task given to another client shows the same one.

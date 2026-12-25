@@ -330,6 +330,22 @@ class ControllerEnd(unittest.TestCase):
                 single_run.queue_command(run, run.read(), "+1")
                 self.assertIsNone(says(), "taken back")
 
+    def test_stop_as_the_answer_to_a_compaction_stops_the_run_as_the_command_does(self):
+        for told in (True, False):
+            with self.subTest(told=told), tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()) as said:
+                run = single_run.Run(Path(tmp), "fixture")
+                run.update(loop=dict(started=conductor.now(), pid=os.getpid()), legs=[{}])
+                conductor.append_event(run.dir, type="cycle-start", takesStop="yes")
+                asked = conductor.append_event(run.dir, type="compaction", needsVerdict=True, takesStop=told, deadline=time.time() + 60)
+                if told:
+                    with self.assertRaises(SystemExit):  # the raw command can't leave the stop for the agent
+                        conductor.main(["decide", str(run.dir), str(asked["n"]), "stop", "--reason", "made up"])
+                self.assertEqual(single_run.cmd_answer(run, "stop", "it goes round in circles", "high"), 0)
+                self.assertEqual(conductor.read_verdict(run.dir, asked["n"])["verdict"], "stop")
+                self.assertEqual((run.dir / conductor.STOP).exists(), told)
+                self.assertEqual((run.read().get("stopAsked") or {}).get("reason"), "it goes round in circles" if told else None)
+                self.assertEqual("is told after its next tool call" in said.getvalue(), told)
+
     def test_wait_uses_the_latest_end_even_when_it_arrives_after_the_first_poll(self):
         with tempfile.TemporaryDirectory() as tmp, mock.patch.object(single_run, "state", return_value={}):
             run = single_run.Run(Path(tmp), "fixture")

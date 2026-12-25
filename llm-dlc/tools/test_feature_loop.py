@@ -321,7 +321,7 @@ class TheLoop(unittest.TestCase):
         self.root = self.tmp / "checkout"
         tools = self.root / "llm-dlc/tools"
         tools.mkdir(parents=True)
-        for name in ("feature-loop.sh", "loop-common.sh", "conductor.py", "session_costs.py"):
+        for name in ("feature-loop.sh", "loop-common.sh", "conductor.py", "run_common.py", "session_costs.py"):
             shutil.copy(TOOLS / name, tools / name)
         copies.bring(self.root)
         (self.root / ".gitignore").write_text("llm-dlc/loop-summaries/\n")
@@ -374,9 +374,11 @@ class TheLoop(unittest.TestCase):
                 event = conductor.pending(self.run_dir)
                 if event is not None and event.get("needsVerdict"):
                     self.asked = event
+                    if verdict == "stop":  # as `single_run.py answer` does. The stand-in has no hook, and just goes on
+                        with conductor.command_lock(self.run_dir):
+                            conductor.publish_locked(self.run_dir, "stop")
                     conductor.cmd_decide(self.run_dir, event["n"], verdict, reason)
-                    if verdict == "continue":
-                        self.go.write_text("go\n")
+                    self.go.write_text("go\n")
                     return
                 time.sleep(0.1)
         thread = threading.Thread(target=answer, daemon=True)
@@ -493,10 +495,12 @@ args = sys.argv[1:]
         thread = self.decide_when_asked("stop", "the same assertion has failed five times")
         r = self.loop(mode="compact")
         thread.join(5)
-        self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
-        self.assertIn("compacted with no commit at 600000 tokens, and the conductor said stop: the same assertion has "
-                      "failed five times; session", self.record())
-        self.assertEqual(self.calls(), [])  # the turn was ended there, and no compact or summary followed it
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertTrue(self.asked["takesStop"])
+        self.assertIn("  - compacted with no commit at 600000 tokens, and the conductor said stop: the same assertion has "
+                      "failed five times", self.record())
+        self.assertEqual(len(self.calls()), 3)  # the turn ended by itself. The compact and the summary followed it
+        self.assertEqual(self.events("run"), [])
 
     @cost("timing", "real-time FEATURE_LOOP_CONDUCTOR_WAIT=1 deadline polling on live feature-loop.sh (~12-18 s); "
           "no longer checks live conductor verdict-timeout continuation in feature-loop.sh by default")

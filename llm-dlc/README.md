@@ -55,8 +55,8 @@ llm-dlc/
                                     prepared or decided from its own folder, and the ones still to prove, in order;
                                     test_changes.py tests it
   tools/conductor.py                how a run's loop and the session that watches it talk: the loop's questions (a
-                                    cycle's end, a compaction with no commit) and the verdicts; test_conductor.py
-                                    tests it
+                                    cycle's end, a compaction during a turn: factory/briefs/compaction_watch.py) and the
+                                    verdicts; test_conductor.py tests both
   tools/checkpoint.py               `sync.py checkpoint`: one committed revision to origin's develop, forward only, after
                                     reading every git object and message the push would expose (specification.md#checkpoints);
                                     test_checkpoint.py tests it on real jj repositories with a bare remote
@@ -315,7 +315,7 @@ acknowledgment can repeat a report. A flush alone says nothing about who read it
 - **A cycle is a context window.** The loop is `feature-loop.sh single-agent`: the text, the agent's turn, the
   watcher's verdict, a compact. The session starts fresh or continues one (`--session`), and with
   `--compact-first` a continued session is compacted before the run's first text. Within a turn the session compacts itself at
-  600k tokens, and a compaction with no commit since the cycle began is put to the watcher.
+  600k tokens, which can happen many times. Each time the watcher is asked whether the turn goes on, and silence lets it.
 - **After each cycle the watcher decides** (`single_run.py wait NAME`, then `answer NAME continue|stop --reason
   ...`): it is given the agent's report, the cycle's commits, what was left uncommitted and the queue, and
   judges them against the outcome. A cycle with no commit does not stop the loop by rule: it is the watcher's to read (the outcome reached, a question, or stuck). The loop waits 45 minutes for
@@ -480,8 +480,8 @@ cycle, the watcher's verdict, the conductor's questions, the verification queue,
   `FEATURE_LOOP_AUTOCOMPACT` is a size for Claude Code's window and is not passed on). When Codex compacts by
   itself in the middle of a turn, `codex exec --json` prints nothing (probed 2026-11-19, CLI 0.170), but the
   thread's log gets a `compacted` line: `agent_client.py` reads the log as the turn goes and tells the loop of
-  each one as Claude Code would (`compact_boundary`, with the size of the context it replaced), so a run's
-  compaction with no commit is put to its watcher under either client.
+  each one as Claude Code would (`compact_boundary`, with the size of the context it replaced), so a
+  compaction during a turn is put to the run's watcher under either client.
 - **What a turn cost means the same under either client.** Claude Code ends a turn with its session's running
   total, and the Codex binding with the turn's own cost, priced from the thread's log (`turn_cost_usd`). The loop
   records each turn once ([`tools/session_costs.py`](../factory/briefs/session_costs.py)): its own cost and the session's

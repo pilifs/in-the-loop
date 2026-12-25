@@ -202,9 +202,11 @@ again, until it returns `ended`. With several runs at once, keep one such task f
     before a promotion (VF-053): the count and ids of open findings and allow-list proposals
     (`python3 llm-dlc/tools/sync.py review`), any open escalation, and the decisions of this run you flagged.
     One line when there is nothing new since the last cycle.
-- **A `question` of type `compaction`**: the agent's session compacted itself with no commit since the cycle
-  began. `continue` while the work is moving (read the transcript the event names, and the working copy's diff),
-  `stop` when it is stuck.
+- **A `question` of type `compaction`**: the agent's session compacted itself during its turn. Every such compaction
+  asks, because one turn can go on for days, and the question says when the run last committed. `continue` while the
+  work is moving (read the transcript the event names, and the working copy's diff). `stop` when it is stuck or past the
+  stopping point: the agent then ends its turn as after `single_run.py stop`. On Codex and Antigravity a `stop` here ends
+  the turn at once, and what isn't committed stays in the working copy. Without an answer in 15 minutes the turn goes on.
 - **`results`**: verification results came back, and `wait` collected and committed them. Say what came back in a
   line, and triage what is in `attention` as its note says.
 - **`verification`**: jobs waited and no runner was at work, and one was started. Say so in a line, and go on.

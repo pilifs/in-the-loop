@@ -1631,6 +1631,9 @@ def cmd_answer(run: Run, verdict: str, reason: str, confidence: str) -> int:
         raise Problem(f"no question of the run {run.name} is open (one that was is past its deadline: the loop went on without an answer)")
     if verdict not in conductor.answers(event):
         raise Problem(f"the open question ({event.get('type')}) takes {' or '.join(conductor.answers(event))}, not {verdict}")
+    if verdict == "stop" and event.get("takesStop"):  # during a turn: its agent is told, and the run counts as stopped
+        queue_command(run, run.read(), "stop", stop={"now": False, "reason": reason})
+        say_stopping(run)
     return conductor.cmd_decide(run.dir, event["n"], verdict, reason, confidence)
 
 
@@ -1706,6 +1709,13 @@ def cmd_cycles(run: Run, line: str) -> int:
     return 0
 
 
+def say_stopping(run: Run) -> dict:
+    stop = stopping(run, run.read()) or {"agent": "has ended its turn"}
+    print(f"the run {run.name} ends with its cycle under way, which still compacts and summarizes. Its agent {stop['agent']}. `wait` "
+          f"returns `ended` when the run has, and says so if the turn still runs in {STOP_PATIENCE // 60} minutes")
+    return stop
+
+
 def cmd_stop(run: Run, now: bool, reason: str | None = None) -> int:
     from factory.landing.writer_workspace import configured
     data = run.read()
@@ -1737,9 +1747,7 @@ def cmd_stop(run: Run, now: bool, reason: str | None = None) -> int:
         print(f"interrupted the run {run.name} (pid {loop['pid']}) mid-cycle: what it had not committed stays in the "
               f"working copy, and `single_run.py start {run.name}` continues the session")
         return 0
-    stop = stopping(run, run.read()) or {"agent": "has ended its turn"}
-    print(f"the run {run.name} ends with its cycle under way, which still compacts and summarizes. Its agent {stop['agent']}. `wait` "
-          f"returns `ended` when the run has, and says so if the turn still runs in {STOP_PATIENCE // 60} minutes")
+    stop = say_stopping(run)
     if "can't be told" in stop["agent"]:
         print(f"a turn can go on for hours. At the user's word `single_run.py stop {run.name} --now` interrupts it: what it has "
               f"not committed stays in its working copy")

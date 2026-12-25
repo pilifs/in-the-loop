@@ -227,10 +227,10 @@ class Progress:
         return self._append(str(self.count), "ContextCompacted",
                             dict(trigger=trigger if trigger in ("manual", "auto") else "unknown", **tokens(meta)))
 
-    def question(self, boundary, number):
+    def question(self, boundary, number, commit_since=False):  # a loop from before 2026-12-25 asked only without a commit
         if boundary:
             return self._append(boundary + "/question", "CompactionDecisionRequested",
-                                dict(question=_count(number), commitSince=False), boundary)
+                                dict(question=_count(number), commitSince=commit_since), boundary)
 
     def decision(self, question, verdict):
         if question and verdict in DECISIONS:
