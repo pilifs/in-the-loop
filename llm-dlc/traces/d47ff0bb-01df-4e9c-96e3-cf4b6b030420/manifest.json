@@ -12,27 +12,27 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:55:45.394Z",
-  "ended": "2026-12-25T18:53:54.531Z",
-  "duration_seconds": 212289,
+  "ended": "2026-12-25T19:41:29.967Z",
+  "duration_seconds": 215145,
   "stats": {
-    "turns": 65,
-    "api_calls": 1334,
-    "tool_calls": 1867,
-    "tool_errors": 18,
+    "turns": 66,
+    "api_calls": 1367,
+    "tool_calls": 1915,
+    "tool_errors": 22,
     "compactions": 14,
     "peak_context_tokens": 566512,
     "usage": {
-      "input_tokens": 2810,
-      "output_tokens": 2358833,
-      "cache_read_input_tokens": 444376630,
-      "cache_creation_input_tokens": 7604318
+      "input_tokens": 2878,
+      "output_tokens": 2460927,
+      "cache_read_input_tokens": 457788007,
+      "cache_creation_input_tokens": 7817936
     }
   },
   "tools": {
-    "Bash": 1793,
+    "Bash": 1840,
     "SendMessage": 17,
     "Agent": 14,
-    "Write": 12,
+    "Write": 13,
     "ToolSearch": 11,
     "ListAgents": 5,
     "TaskStop": 5,
@@ -51,7 +51,8 @@
     "~/.cache/in-the-loop/reports/itl-why-question-2026-12-23.md",
     "~/.cache/in-the-loop/reports/itl-work-format-2026-12-23.md",
     "~/.cache/in-the-loop/reports/plan-itl-step-6-2026-12-23.md",
-    "~/.claude/projects/-home-user-code-in-the-loop/memory/findings-cleanup.md"
+    "~/.claude/projects/-home-user-code-in-the-loop/memory/findings-cleanup.md",
+    "~/code/in-the-loop-monitor-fixes/factory/services/python_limit_start.py"
   ],
   "context_windows": [
     {
@@ -253,24 +254,24 @@
     {
       "index": 14,
       "started": "2026-12-25T18:40:31.079Z",
-      "ended": "2026-12-25T18:53:54.531Z",
-      "turns": 4,
-      "api_calls": 38,
+      "ended": "2026-12-25T19:41:29.967Z",
+      "turns": 5,
+      "api_calls": 71,
       "usage": {
-        "input_tokens": 78,
-        "output_tokens": 59585,
-        "cache_read_input_tokens": 7692517,
-        "cache_creation_input_tokens": 249370
+        "input_tokens": 146,
+        "output_tokens": 161679,
+        "cache_read_input_tokens": 21103894,
+        "cache_creation_input_tokens": 462988
       },
-      "peak_context_tokens": 270921
+      "peak_context_tokens": 484539
     }
   ],
   "log": {
-    "sha256": "b519d7220bc1ffa3abb68dbcd0a0aa47dcd540164973adc4b32f119af44dc927",
-    "bytes": 17729831,
-    "lines": 14734,
+    "sha256": "1134d0ca9b29c95520aff32708384fb12326ec9428f03b918e5137b25d0a58b5",
+    "bytes": 18275259,
+    "lines": 15085,
     "gzip_bytes": null,
-    "cutId": "0ef8e716fe87ab48a632854406ba1a206dfda850b591637fb828de11c6b38710",
+    "cutId": "4ea015c6994fa16e3bc11849370023fca80e23dbada5770343748a7a32b9deaf",
     "generation": 1,
     "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420"
   },
@@ -1714,6 +1715,14 @@
       "summary": "Job results · 1 passed",
       "body": "Outputs applied for 1 of the 1 job(s). 20261225-184835-isolate-the-usable-heap-change-in-the-cp-b3883eb92cc7: passed: 1 passed step(s) in 4m02s, peak 2.5 GiB (estimated 10m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). Collected by the shared verification keeper.",
       "log_sha256": "b519d7220bc1ffa3abb68dbcd0a0aa47dcd540164973adc4b32f119af44dc927"
+    },
+    {
+      "change_id": "ouqmkvnkqsnrurnmmypkssrqmqpwxltq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Build a memory limit for the scripts that agents start themselves",
+      "body": "On 24 December a script of one agent took 84 GB and its whole window went with it (VF-152). Now each Python script that a listed agent starts can move into a systemd scope of its own before it begins: 16 GiB for the script and all it starts, no swap. The agent, its window, the shared Codex service and jobs are never moved, and the agent changes none of its commands. If the limit can't be set, the script runs once, unchanged, with a warning.\n\nIt is off. The user switches it on for one agent with python3 -m factory.services.python_limit on NAME, takes it back with off NAME, and python3 factory memory-limit says which scripts really got it. This replaces the two versions made for AXE. The journal of factory pairs says which conversation an agent has, and each start is checked against what the client itself has open, so a moved window or a restarted client needs nothing.\n\nrehearse_python_limit.py tries it with stand-ins for Claude, Codex on the shared service and on its own, and Antigravity, in a home folder and tmux server of its own. 48 MiB under a limit of 32 MiB stopped that script alone. The check also accepted real commands of enrolled agents, which were only read. A protected start takes about 60 ms longer. The quick tests pass. Slower tests have not run. No real client has had the limit yet.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "1134d0ca9b29c95520aff32708384fb12326ec9428f03b918e5137b25d0a58b5"
     }
   ],
   "logs": {
@@ -2884,6 +2893,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "35eb89633fddc78ab430f630cc1e519f5b22cdc4f68f5816d35e528718dec63c",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "1134d0ca9b29c95520aff32708384fb12326ec9428f03b918e5137b25d0a58b5": {
+      "url": null,
+      "bytes": 18275259,
+      "lines": 15085,
+      "gzip_bytes": null,
+      "cutId": "4ea015c6994fa16e3bc11849370023fca80e23dbada5770343748a7a32b9deaf",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     }

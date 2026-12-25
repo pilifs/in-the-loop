@@ -1,0 +1,251 @@
+"""A memory limit for the Python scripts that an agent starts itself (VF-152). `python_limit.py` installs a copy of this file.
+
+Python's user site imports the copy when a variable names an agent's conversation, and calls `start`. If that agent is on the
+list, the new interpreter waits for a helper, which is this file again in a Python of its own. The helper finds out which
+agent started the script and lets systemd put the waiting interpreter into a new scope. The scripts it starts share that scope.
+
+The helper never sees, runs or repeats the script. Whatever goes wrong, the script runs once, as it was called, and a
+warning says that it has no limit. Standard library only, and as few modules as possible: this runs inside other programs.
+"""
+import os
+
+LIMIT = 16 << 30
+OUT_OF_MEMORY = 500      # after the jobs and before the windows: llm-dlc/operating-notes.md#the-kill-order-when-memory-runs-out
+UNIT = "agent-python-"
+DECIDED = "ITL_PYTHON_LIMIT"  # set where a script goes on without a limit, so that what it starts doesn't ask and warn again
+SITE = os.path.dirname(os.path.abspath(__file__))
+HOME = os.path.normpath(os.path.join(SITE, "../../../.."))
+FOLDER = os.path.join(HOME, ".local/state/in-the-loop/python-limit")
+LEDGER_SIZE = 1 << 20
+
+# How each client names its conversation to the commands it runs, as in factory/base/person.py.
+MARKS = {"claude": ("CLAUDE_CODE_SESSION_ID",), "codex": ("CODEX_SESSION_ID", "CODEX_THREAD_ID"), "agy": ("ANTIGRAVITY_CONVERSATION_ID",)}
+LIMITED, NOT_ITS_OWN, UNPROVEN, NO_SCOPE, WRONG_SCOPE, TOO_SLOW = 0, 3, 4, 5, 6, -14  # the last is the alarm of `attach`
+WHY = {UNPROVEN: "the agent's conversation could not be confirmed", NO_SCOPE: "systemd made no scope for it", WRONG_SCOPE: "the scope has other limits",
+       TOO_SLOW: "systemd did not answer in time"}
+RUNNER = ("jobs/pipeline.py", "run")  # The job runner is no experiment. Its jobs have limits of their own.
+
+
+def digest(client, conversation):
+    """The key under which the journal of `factory pairs` knows this session (`pairing.session`)."""
+    from _sha2 import sha256  # hashlib would load OpenSSL into every script
+
+    return sha256(f'["{client}","{conversation}"]'.encode()).hexdigest()
+
+
+def said(client, environment):
+    return next((environment[name] for name in MARKS[client] if environment.get(name)), "")
+
+
+def read(*path):
+    with open(os.path.join(*map(str, path))) as file:
+        return file.read()
+
+
+def listed():
+    """{digest of a conversation: the agent's name}. Each line also has the time when it was switched on, for the report."""
+    try:
+        return dict(line.split()[:2] for line in read(FOLDER, "agents").splitlines())
+    except FileNotFoundError:
+        return {}
+
+
+def group(pid="self"):
+    return read("/proc", pid, "cgroup").strip().rpartition("::")[2]
+
+
+def limited():
+    """Whether this process is in a scope of ours, with exactly the limits it should have."""
+    own = group()
+    wanted = {"memory.max": str(LIMIT), "memory.swap.max": "0", "memory.high": "max", "memory.oom.group": "1"}
+    return os.path.basename(own).startswith(UNIT) and all(read("/sys/fs/cgroup" + own, name).strip() == value for name, value in wanted.items())
+
+
+# In the script's own interpreter, before the script.
+
+
+def start():
+    try:
+        # A window's own scope is the only one to leave. A job, a probe or a script that has its limit stays where it is.
+        if not os.path.basename(group()).startswith("tmux-spawn-"):
+            return
+        agents = listed()
+        mine = next((d for client in MARKS if (word := said(client, os.environ)) and (d := digest(client, word)) in agents), None)
+        if not mine or os.environ.get(DECIDED) == mine:
+            return
+    except Exception:
+        warn("the list of agents could not be read")
+        return
+    import time
+
+    began, code, unit = time.monotonic(), None, "-"
+    try:
+        code = spawn(["/usr/bin/python3", "-ISB", "-c", f"import sys; sys.path.insert(0, {SITE!r}); import {__name__} as m; sys.exit(m.attach())"])
+        if limited():
+            code, unit = LIMITED, os.path.basename(group())
+            if int(read("/proc/self/oom_score_adj")) < OUT_OF_MEMORY:
+                with open("/proc/self/oom_score_adj", "w") as file:
+                    file.write(str(OUT_OF_MEMORY))
+        elif code == LIMITED:
+            code = WRONG_SCOPE
+    except Exception:
+        pass
+    if code != LIMITED:
+        os.environ[DECIDED] = mine
+        if code != NOT_ITS_OWN:
+            warn(WHY.get(code, "the helper failed"), agents[mine])
+    try:
+        note(f"{int(time.time())} {mine} {code} {unit} {round((time.monotonic() - began) * 1000)}\n")
+    except Exception:
+        pass  # Counting comes after protecting, and before nothing.
+
+
+def spawn(command):
+    """Run this without the script's input and output, and without modules that the script didn't ask for."""
+    quiet = [(os.POSIX_SPAWN_OPEN, fd, "/dev/null", os.O_RDWR, 0) for fd in (0, 1, 2)]
+    pid = os.posix_spawn(command[0], command, os.environ, file_actions=quiet)
+    try:
+        return os.waitstatus_to_exitcode(os.waitpid(pid, 0)[1])
+    except ChildProcessError:  # whoever started the script ignores the end of children
+        return None
+
+
+def warn(why, name=""):
+    text = f"memory limit not confirmed, {why}"
+    try:
+        os.write(2, f"WARNING: {text}. This script runs without one.\n".encode())
+        if name:
+            stamp = os.path.join(FOLDER, "warned")
+            import time
+
+            if not os.path.exists(stamp) or time.time() - os.stat(stamp).st_mtime > 60:
+                os.close(os.open(stamp, os.O_WRONLY | os.O_CREAT, 0o600))
+                os.utime(stamp)
+                spawn(["/usr/bin/timeout", "1", "/usr/bin/tmux", "display-message", "-d", "12000", f"{name}: {text}. A Python script runs without one."])
+    except Exception:
+        pass
+
+
+def note(line):
+    path = os.path.join(FOLDER, "starts")
+    file = os.open(path, os.O_WRONLY | os.O_APPEND | os.O_CREAT, 0o600)
+    try:
+        os.write(file, line.encode())
+        if os.fstat(file).st_size > LEDGER_SIZE:
+            os.replace(path, path + ".old")
+    finally:
+        os.close(file)
+
+
+# In the helper.
+
+
+def stat(pid):
+    """The parent and the start time."""
+    fields = read("/proc", pid, "stat").rpartition(")")[2].split()
+    return int(fields[1]), fields[19]
+
+
+def name_of(pid):
+    return read("/proc", pid, "comm").strip()
+
+
+def words(pid, what):
+    with open(f"/proc/{pid}/{what}", "rb") as file:
+        return [os.fsdecode(word) for word in file.read().split(b"\0") if word]
+
+
+def environment_of(pid):
+    return dict(item.split("=", 1) for item in words(pid, "environ") if "=" in item)
+
+
+def conversations(client, pid, home=HOME):
+    """The conversations that this process of the client has open now, by what the client itself keeps about them."""
+    if client == "claude":
+        import json
+
+        kept = json.loads(read(home, ".claude/sessions", f"{pid}.json"))
+        return {kept["sessionId"]} if (str(kept["pid"]), str(kept["procStart"])) == (str(pid), stat(pid)[1]) else set()
+    held = "/thread-writer-locks/" if client == "codex" else "/presence/"
+    found = set()
+    for number in os.listdir(f"/proc/{pid}/fd"):
+        try:
+            path = os.readlink(f"/proc/{pid}/fd/{number}")
+        except OSError:
+            continue
+        if held in path and path.endswith(".lock"):
+            found.add(os.path.basename(path)[:-5])
+    return found
+
+
+def verdict(pid, environment):
+    """Whether a listed agent started this process in its own scope. The nearest client above the process decides."""
+    call = words(pid, "cmdline")
+    if any(a.endswith(RUNNER[0]) and b == RUNNER[1] for a, b in zip(call, call[1:])):
+        return NOT_ITS_OWN
+    agents, own = listed(), group(pid)
+    top, up = pid, stat(pid)[0]
+    while up > 1 and group(up) == own:
+        if (client := name_of(up)) in MARKS:
+            word = said(client, environment)
+            if digest(client, word) not in agents:
+                return NOT_ITS_OWN
+            # The client gave the mark to the command it started. A mark that was changed on the way down proves nothing. One case
+            # can't be seen: on the shared Codex service a command that replaces its own shell and names another conversation.
+            given = environment_of(top)
+            if client == "claude" and "CLAUDE_PID" not in given:
+                return NOT_ITS_OWN  # a tool server that Claude keeps, no command of the agent
+            return LIMITED if said(client, given) == word and word in conversations(client, up) else UNPROVEN
+        top, up = up, stat(up)[0]
+    # What started the script has already ended, as with `script &`. The scope still says whose it is, unless clients share it.
+    marks = {client: word for client in MARKS if (word := said(client, environment))}
+    near = [(name_of(p), p) for p in read("/sys/fs/cgroup" + own, "cgroup.procs").split()]
+    holders = [(client, p) for client, p in near if client in MARKS]
+    alone = [p for client, p in holders if client in marks and digest(client, marks[client]) in agents and marks[client] in conversations(client, p)]
+    return LIMITED if len(marks) == len(holders) == len(alone) == 1 and "app-server" not in words(alone[0], "cmdline") else UNPROVEN
+
+
+def scope(pinned, unit):
+    """Ask the user's systemd for a scope with this process in it. It gets the process itself and not its number, and no name of the script."""
+    import sys
+
+    sys.path.append("/usr/lib/python3/dist-packages")
+    import dbus  # only its public side: without it, its fast inner module crashes when the connection ends
+    from dbus.types import UnixFd
+
+    systemd = dbus.SessionBus().get_object("org.freedesktop.systemd1", "/org/freedesktop/systemd1", introspect=False)
+    asked = [("Description", "An agent's Python script with a memory limit"), ("Slice", "app.slice"),
+             ("PIDFDs", dbus.Array([UnixFd(pinned)], signature="h")), ("MemoryMax", dbus.UInt64(LIMIT)),
+             ("MemorySwapMax", dbus.UInt64(0)), ("OOMPolicy", "kill"), ("CollectMode", "inactive-or-failed")]
+    systemd.StartTransientUnit(unit, "fail", dbus.Array(asked, signature="(sv)"), dbus.Array([], signature="(sa(sv))"),
+                               dbus_interface="org.freedesktop.systemd1.Manager", timeout=2)
+
+
+def attach():
+    import signal
+    import time
+
+    signal.signal(signal.SIGALRM, signal.SIG_DFL)
+    signal.pthread_sigmask(signal.SIG_SETMASK, [])
+    signal.alarm(3)  # The script waits for this process, so it has to end.
+    pid = os.getppid()
+    pinned = os.pidfd_open(pid)
+    if os.getppid() != pid:
+        return UNPROVEN
+    try:
+        found = verdict(pid, os.environ)
+    except Exception:
+        return UNPROVEN
+    if found != LIMITED:
+        return found
+    unit = f"{UNIT}{os.urandom(12).hex()}.scope"
+    try:
+        scope(pinned, unit)
+        end = time.monotonic() + 1
+        while os.path.basename(group(pid)) != unit:
+            if time.monotonic() > end:
+                return NO_SCOPE
+            time.sleep(.002)
+    except Exception:
+        return NO_SCOPE
+    return LIMITED
