@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T18:33:55.359Z",
-  "ended": "2026-12-25T19:51:05.254Z",
-  "duration_seconds": 91030,
+  "ended": "2026-12-25T20:02:14.880Z",
+  "duration_seconds": 91700,
   "stats": {
     "turns": 21,
-    "api_calls": 1313,
-    "tool_calls": 2620,
-    "tool_errors": 47,
+    "api_calls": 1362,
+    "tool_calls": 2732,
+    "tool_errors": 52,
     "compactions": 3,
     "peak_context_tokens": 550633,
     "usage": {
-      "input_tokens": 2618637,
-      "output_tokens": 496690,
-      "cache_read_input_tokens": 371070701,
+      "input_tokens": 2673656,
+      "output_tokens": 522002,
+      "cache_read_input_tokens": 379547635,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1285,
-    "Bash": 1199,
-    "apply_patch": 131,
+    "exec": 1334,
+    "Bash": 1251,
+    "apply_patch": 142,
     "send_message_to_user_async": 3,
     "request_user_input_async": 2
   },
@@ -125,24 +125,24 @@
     {
       "index": 3,
       "started": "2026-12-25T19:42:02.325Z",
-      "ended": "2026-12-25T19:51:05.254Z",
+      "ended": "2026-12-25T20:02:14.880Z",
       "turns": 1,
-      "api_calls": 51,
+      "api_calls": 100,
       "usage": {
-        "input_tokens": 135777,
-        "output_tokens": 17093,
-        "cache_read_input_tokens": 4759754,
+        "input_tokens": 190796,
+        "output_tokens": 42405,
+        "cache_read_input_tokens": 13236688,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 144702
+      "peak_context_tokens": 199866
     }
   ],
   "log": {
-    "sha256": "5350eaa9e9b8c64b9dc951c7990828fa95045ce1a7973e97405e64e939a9d5e8",
-    "bytes": 18451285,
-    "lines": 10833,
+    "sha256": "cbc78efb6532d2db7400e6d98b15bc93b4a503954653d4450721c53afddaaf49",
+    "bytes": 19123153,
+    "lines": 11243,
     "gzip_bytes": null,
-    "cutId": "5637c75d344346d5dab9e728f7e53a3fad1708af7861a5c1db759cab2038cd49",
+    "cutId": "7182062327e52c1a5bb3515b72c519f50727e642664beb9ecd3575507161b989",
     "generation": 1,
     "stream": "01a2a953-128c-7c01-8047-e80688a1c6af"
   },
@@ -515,6 +515,14 @@
       "summary": "Let managed offline turns continue after command failures",
       "body": "Verify that the local model receives each failure and require the final reply, client settlement and exact tool outcomes before allowing resume. Keep nonzero exits on record, even if optional transcript capture has a gap. Preserve the original single-shell trial and keep interrupted sessions pending.\n\nThe 19:11 UTC release reports document the previous outcome on 1bbab8a0442f. Replayed their three checkpoints per client, and used scripted clients to exercise failure before and after success, restart and compaction. Changed quick tests, 197 replays, guide checks and tier lint passed. No new release runs.",
       "log_sha256": "5350eaa9e9b8c64b9dc951c7990828fa95045ce1a7973e97405e64e939a9d5e8"
+    },
+    {
+      "change_id": "wkxssxswwrxumwpttsnxlyqrpzrpkmvu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Preserve sibling tool calls in offline OpenCode and Pi turns",
+      "body": "Bind each fixed inspection to its own call and gate. Parse a growing OpenCode message as stable fragments with one usage record, and handle Pi starts received during a snapshot and results arriving in a different order. Retain refusals, failures and individual cancellations through private capture and replay. A plus sign groups inspections in one scripted model step.\n\nBoth scripted clients kept eight results over two turns and compaction. Repeat imports and offline snapshots matched. The changed quick run and 197 replays had one unrelated failure in the action list check for a Rust function visible to its parent. It also fails on the unmodified base and passes with the test correction in 26a3d5be5da4. No real clients, queue dispatch or slower tests ran.",
+      "log_sha256": "cbc78efb6532d2db7400e6d98b15bc93b4a503954653d4450721c53afddaaf49"
     }
   ],
   "logs": {
@@ -875,6 +883,15 @@
       "lines": 10833,
       "gzip_bytes": null,
       "cutId": "5637c75d344346d5dab9e728f7e53a3fad1708af7861a5c1db759cab2038cd49",
+      "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
+      "generation": 1
+    },
+    "cbc78efb6532d2db7400e6d98b15bc93b4a503954653d4450721c53afddaaf49": {
+      "url": null,
+      "bytes": 19123153,
+      "lines": 11243,
+      "gzip_bytes": null,
+      "cutId": "7182062327e52c1a5bb3515b72c519f50727e642664beb9ecd3575507161b989",
       "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
       "generation": 1
     }

@@ -359,6 +359,13 @@ class Managed(unittest.TestCase):
         self.assertEqual(respond(failed), "tool_calls")
         model.server.calls.append("result")
         self.assertEqual(respond(failed, good), "stop")
+        model.server.calls = ["first", "result"]
+        model.server.request_data["commands"] = ["fail+ok"]
+        second = dict(good, tool_call_id="call_local_0_2")
+        first = dict(failed, tool_call_id="call_local_0_1")
+        self.assertEqual(respond(second, first), "stop")
+        with self.assertRaisesRegex(Problem, "unmatched"):
+            respond(second, second)
 
     def test_the_fixture_answers_both_requests_of_one_pi_compaction(self):
         ask = lambda text: dict(messages=[dict(role="user", content=[dict(type="text", text=text)])])

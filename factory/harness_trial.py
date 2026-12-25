@@ -24,7 +24,7 @@ if __name__ == "__main__":
 
 from factory.base.problem import Problem
 from factory.clients import offline_policy as policy
-from factory.clients.managed_worker import CHECK, PINS, box
+from factory.clients.managed_worker import PINS, box
 from factory.clients.continuity import ClientFailure, digest, locked, persist, require
 from factory.clients.trial_transport import COMMAND, LAB, TREE, isolated, opencode_worker, pi_worker, reconcile
 from factory.harness_fixture import ANSWER, FIRST, SECOND, SUMMARY, Provider, WorkerProvider, commit, git
@@ -91,7 +91,7 @@ def executable(client, archive):
     return [binary], dict(kind="stock", version=version, archiveSha256=expected)
 
 
-def configure(client, port, *, resume=False, managed=False, skills=()):
+def configure(client, port, *, resume=False, managed=False, skills=(), width=1):
     if resume or managed:
         require(PROFILE.is_dir() and not PROFILE.is_symlink(), "missing offline profile")
     else:
@@ -113,7 +113,7 @@ def configure(client, port, *, resume=False, managed=False, skills=()):
             # selected by the adapter, even in a fresh untrusted worktree.
             config["instructions"] = [str(TREE / "CLAUDE.md")]
             config["skills"] = [str(policy.ROOT)] if skills else []
-            config["permissions"] = policy.opencode_permissions(skills)
+            config["permissions"] = policy.opencode_permissions(skills, width)
         (PROFILE / "opencode.json").write_text(json.dumps(config))
         env.update(OPENCODE_CONFIG_DIR=str(PROFILE), XDG_DATA_HOME=str(PROFILE / "data"),
                    XDG_STATE_HOME=str(PROFILE / "state"), FIXTURE_LOCAL="local-" + "fixture")
@@ -274,17 +274,16 @@ def managed(client, provider, archive, request):
     require(provider.document == request["instructionsSha256"], "changed offline instructions")
     provider.summary = "Verified project instructions for " + request["thread"]
     provider.attempt = uuid.uuid4().hex
-    gate = LAB / "inspect"
-    gate.unlink(missing_ok=True)
-    env = configure(client, provider.server_port, resume=not request["fresh"], managed=True, skills=provider.skills)
+    groups = policy.inspections(request["commands"], stock=bool(archive))
+    require(bool(groups) == (operation == "prompt"), "invalid inspection sequence")
+    slots = [(i, outcome) for group in groups for i, outcome in enumerate(group, 1)]
+    env = configure(client, provider.server_port, resume=not request["fresh"], managed=True, skills=provider.skills,
+                    width=max(map(len, groups), default=1))
     env["ITL_FIXTURE_MODE"] = "inspect"
     worker = pi_worker if client == "pi" else opencode_worker
     with locked(LAB / "bindings", trace, fresh=request["fresh"], **settings) as binding:
         provider.after_compact = (binding.record.get("last") or {}).get("operation") == "compact"
         tools = []
-        commands = request["commands"]
-        require(isinstance(commands, list) and all(item in ("ok", "fail") for item in commands)
-                and bool(commands) == (operation == "prompt"), "invalid inspection sequence")
 
         def authorize():
             print(json.dumps(dict(kind="prepared", reservation=request["reservation"])), flush=True)
@@ -298,13 +297,16 @@ def managed(client, provider, archive, request):
             print(json.dumps(dict(kind="submitted", sha256=stamp, operation=operation)), flush=True)
 
         def started(checkpoint, observation):
-            require(len(tools) < len(commands) and checkpoint and observation.call and observation.command == CHECK
+            require(len(tools) < len(slots) and checkpoint and observation.call
                     and not observation.finished, "unexpected offline tool")
+            slot, outcome = slots[len(tools)]
+            require(observation.command == policy.inspection(slot), "wrong offline inspection")
+            gate = LAB / f"inspect-{slot}"
             tool = digest([binding.record["pending"]["attempt"], observation.call])
             require(tool not in tools and not gate.exists(), "repeated offline tool or unused gate")
             tools.append(tool)
             print(json.dumps(dict(kind="tool", id=tool)), flush=True)
-            persist(gate, dict(mode=request["sandbox"], skills=request["skills"], outcome=commands[len(tools)-1]))
+            persist(gate, dict(mode=request["sandbox"], skills=request["skills"], outcome=outcome))
 
         transcript = Recorder(binding)
         with worker(command, binding, env, skills=provider.skills) as session:
@@ -320,13 +322,13 @@ def managed(client, provider, archive, request):
                         session.cancel(transcript)
                 raise
         # The fixture lets only Pi ask twice for one compaction, and then waits for the second request.
-        expected = (["compact"], ["compact"] * 2) if operation == "compact" else (["first"] + ["result"] * len(commands),)
+        expected = (["compact"], ["compact"] * 2) if operation == "compact" else (["first"] + ["result"] * len(groups),)
         require(provider.calls in expected and provider.stage == "idle" and not provider.unexpected,
                 "unexpected offline provider activity")
         if operation == "prompt":
-            require(len(tools) == len(commands) and result.finished and result.command == CHECK
+            require(len(tools) == len(slots) and result.finished and not any(LAB.glob("inspect-*"))
                     and tools == [digest([binding.record["last"]["attempt"], r.call]) for r in result.results]
-                    and [r.status for r in result.results] == ["failed" if c == "fail" else "completed" for c in commands],
+                    and [r.status for r in result.results] == [policy.OUTCOME[c] for _, c in slots],
                     "unmatched offline tool")
         checkpoint = sha256(binding.path.read_bytes())
         # A lost final pipe write must never require a second delivery.

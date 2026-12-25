@@ -213,6 +213,11 @@ class Resources(unittest.TestCase):
         self.assertEqual(rules[0], dict(action="*", resource="*", effect="deny"))
         self.assertEqual([(r["action"], r["resource"]) for r in rules if r["effect"] == "allow"],
                          [("shell", worker.CHECK), ("skill", "brief")])
+        self.assertEqual([r["resource"] for r in policy.opencode_permissions([], 3) if r["effect"] == "allow"],
+                         [worker.CHECK, worker.CHECK + " 2", worker.CHECK + " 3"])
+        for broken in (["ok+"], ["+fail"], ["ok+fail; echo"], ["cancel"]):
+            with self.assertRaises(Problem):
+                policy.inspections(broken, stock=True)
         for client in ("pi", "opencode"):
             for requested in policy.MODES:
                 profile = worker.plan(client, worker.MODEL, "low", sandbox=requested)

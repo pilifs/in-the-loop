@@ -10,13 +10,91 @@ from factory.clients.continuity import digest, require, sync_directory
 from cache_files import sha256
 
 
-def project(messages, session):
+def assistant(item, session, emit, *, interrupted):
+    """One message may grow new siblings after the first tool has started.
+    Keep one model identity across fragments and charge the step only at completion.
+    """
+    time = item.get("time", {})
+    error = tr.error_text(item) or tr.error_text(item.get("retry") or {})
+    pieces, content, results = [], [], []
+    for part in item["content"]:
+        if tr.private(part) or part["type"] == "reasoning":
+            continue
+        if part["type"] == "text":
+            content.append(dict(type="text", text=part["text"]))
+            continue
+        require(part["type"] == "tool" and part["name"] == "shell", "unexpected OpenCode transcript part")
+        state = part["state"]
+        status = state["status"]
+        if status == "streaming":
+            continue  # the command is still being written
+        require(status in ("running", "completed", "failed", "error"), "unknown OpenCode tool state")
+        command = state["input"].get("command", "" if status in ("failed", "error") else None)
+        content.append(tr.tool(session, "opencode", part["id"], command))
+        pieces.append(content)
+        content = []
+        if status == "running" and not interrupted:
+            continue
+        metadata = state.get("metadata") or {}
+        failed = status != "completed" or (metadata.get("status") != "running"
+                                            and not opencode_client.shell_succeeded(metadata))
+        result = tr.result(session, "opencode", part["id"], state.get("content", []), failed)
+        if type(metadata.get("exit")) is int:
+            result["exit_code"] = metadata["exit"]
+        if metadata.get("interrupted") is True or (status == "running" and interrupted):
+            result["is_cancelled"] = True
+        results.append((result, tr.error_text(state)))
+    if not pieces:
+        if content or error or "tokens" in item or item.get("finish") in ("error", "length"):
+            row = emit("assistant", content=content, timestamp=time.get("created"))
+            offline_usage.attach(row, "opencode", item, "assistant")
+            if item.get("finish") in ("error", "length"):
+                row["message"]["stop_reason"] = item["finish"]
+            if error:
+                row["error"] = error
+        return
+    first = emit("assistant", content=pieces[0], timestamp=time.get("created"))
+    offline_usage.attach(first, "opencode", dict(model=item.get("model")), "assistant")
+    if content:
+        pieces.append(content)
+    for index, piece in enumerate(pieces[1:], 1):
+        fragment = emit("assistant", index=index, content=piece, timestamp=time.get("created"))
+        fragment["message"]["id"] = first["uuid"]
+    if len(pieces) == 1:
+        # Preserve the original one-command representation, including earlier sealed prefixes.
+        if results:
+            result, detail = results[0]
+            end = emit("result", content=[result], timestamp=time.get("completed"))
+            error = "\n".join(s for s in (detail, error) if s)
+        elif error or item.get("finish") == "error":
+            end = emit("failure", timestamp=time.get("completed"))
+        else:
+            return
+    else:
+        # An earlier sibling may already have finished in a running snapshot.
+        # Its contents and identity are stable before the step's usage is final.
+        for result, detail in results:
+            row = emit("result", index=result["tool_use_id"], content=[result], timestamp=time.get("created"))
+            if detail:
+                row["error"] = detail
+        if not (item.get("finish") or error or interrupted):
+            return
+        end = emit("failure" if error else "usage", timestamp=time.get("completed"))
+    offline_usage.attach(end, "opencode", item, "assistant", target=first["uuid"])
+    if error:
+        end["error"] = error
+
+
+def project(messages, session, *, sealed=None):
     """Split a mutable native shell message into a stable call and a later result."""
     rows, starts = [], {}
 
-    def emit(kind, **fields):
-        rows.append(tr.row(session, "opencode", item["id"], kind,
-                           parent=rows[-1]["uuid"] if rows else None, **fields))
+    def emit(kind, *, index=None, **fields):
+        source = item["id"] if index is None else [item["id"], index]
+        row = tr.row(session, "opencode", source, kind,
+                     parent=rows[-1]["uuid"] if rows else None, **fields)
+        rows.append(row)
+        return row
 
     for item in messages:
         require(item["id"] not in starts, "duplicate OpenCode transcript message")
@@ -35,51 +113,16 @@ def project(messages, session):
         if kind == "user":
             emit("user", content=item["text"], timestamp=time.get("created"))
         elif kind == "assistant":
-            content = []
-            completed = None
-            for part in item["content"]:
-                if tr.private(part) or part["type"] == "reasoning":
-                    continue
-                if part["type"] == "text":
-                    content.append(dict(type="text", text=part["text"]))
-                    continue
-                require(part["type"] == "tool" and part["name"] == "shell", "unexpected OpenCode transcript part")
-                state = part["state"]
-                require(state["status"] in ("running", "completed", "failed", "error"), "unknown OpenCode tool state")
-                content.append(tr.tool(session, "opencode", part["id"], state["input"]["command"]))
-                if state["status"] != "running":
-                    metadata = state.get("metadata") or {}
-                    # A command that moved to the background isn't an error, but it has no result yet.
-                    failed = state["status"] != "completed" or (metadata.get("status") != "running"
-                                                                and not opencode_client.shell_succeeded(metadata))
-                    completed = tr.result(session, "opencode", part["id"], state.get("content", []), failed)
-                    if type(metadata.get("exit")) is int:
-                        completed["exit_code"] = metadata["exit"]
-            error = tr.error_text(item) or tr.error_text(item.get("retry") or {})
-            if content or error or "tokens" in item or item.get("finish") in ("error", "length"):
-                emit("assistant", content=content, timestamp=time.get("created"))
-                # The step can still be running when this line is committed.
-                # Its result will carry the final usage under this same call ID.
-                tool = any(b["type"] == "tool_use" for b in content)
-                source = dict(model=item.get("model")) if tool else item
-                offline_usage.attach(rows[-1], "opencode", source, "assistant")
-                if item.get("finish") in ("error", "length") and not tool:
-                    rows[-1]["message"]["stop_reason"] = item["finish"]
-                if error and not tool:
-                    rows[-1]["error"] = error
-                if tool and not completed and (error or item.get("finish") == "error"):
-                    # An interrupted tool may never receive a result. Its diagnostic
-                    # and counters belong after the already sealed tool call.
-                    emit("failure", timestamp=time.get("completed"))
-                    if error:
-                        rows[-1]["error"] = error
-                    offline_usage.attach(rows[-1], "opencode", item, "assistant", target=rows[-2]["uuid"])
-            if completed:
-                emit("result", content=[completed], timestamp=time.get("completed"))
-                offline_usage.attach(rows[-1], "opencode", item, "assistant", target=rows[-2]["uuid"])
-                details = [s for s in (tr.error_text(state), error) if s]
-                if details:
-                    rows[-1]["error"] = "\n".join(details)
+            start = len(rows)
+            interrupted = (messages[-1]["type"] == "idle" and messages[-1].get("outcome") == "interrupted"
+                           and item is messages[-2])
+            assistant(item, session, emit, interrupted=interrupted)
+            if sealed and len(rows) > start + 1:
+                # A result may have been observed before another sibling was even
+                # announced. Preserve that order. append still compares every byte.
+                rows[start:] = sorted(rows[start:], key=lambda row: sealed.get(row["uuid"], len(sealed)))
+                for i in range(start + 1, len(rows)):
+                    rows[i]["parentUuid"] = rows[i-1]["uuid"]
         elif kind == "compaction":
             if item["status"] == "failed":
                 emit("failure", timestamp=time.get("created"))
@@ -107,13 +150,15 @@ def append(path: Path, session, checkpoint, messages, prior, *, active):
             and digest(messages[:count]) == checkpoint["sha256"], "unverified OpenCode transcript pages")
     if active:
         require(messages[-1]["id"] == checkpoint["assistant"], "unmatched running OpenCode message")
-    rows = project(messages, session)
-    raw = b"".join(json.dumps(r, sort_keys=True, separators=(",", ":")).encode() + b"\n" for r in rows)
-    require(raw and path == path.resolve() and (not path.exists() or path.is_file()), "invalid OpenCode transcript path")
+    require(path == path.resolve() and (not path.exists() or path.is_file()), "invalid OpenCode transcript path")
     old = path.read_bytes() if path.exists() else b""
     if prior:
         require(len(old) >= prior["bytes"] and sha256(old[:prior["bytes"]]) == prior["sha256"],
                 "lost OpenCode transcript prefix")
+    sealed = {json.loads(line)["uuid"]: i for i, line in enumerate(old[:prior["bytes"]].splitlines())} if prior else {}
+    rows = project(messages, session, sealed=sealed)
+    raw = b"".join(json.dumps(r, sort_keys=True, separators=(",", ":")).encode() + b"\n" for r in rows)
+    require(raw, "empty OpenCode transcript")
     # After an interrupted append the uncheckpointed bytes must be exactly
     # the beginning of this same verified projection. Never truncate a source.
     if prior and not raw.startswith(old):
@@ -172,7 +217,7 @@ def read(raw, session, recovered=None):
 def with_usage(rows, recovered):
     """Old running prefixes receive no information from a future result or reply."""
     for row in rows:
-        if "usageKind" in row:
+        if "usageKind" in row or (row["type"] == "assistant" and row["message"]["id"] != row["uuid"]):
             continue
         match = (recovered or {}).get(row["uuid"])
         if match:

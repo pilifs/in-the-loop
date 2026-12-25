@@ -64,6 +64,30 @@ class MessageReplay(unittest.TestCase):
         with self.assertRaisesRegex(Problem, "activity"):
             pages.verify(self.native, self.info, [self.user, self.reply, self.idle], [], checkpoint)
 
+    def test_each_sibling_binds_its_input_and_a_refusal_can_have_no_command(self):
+        second = dict(self.tool, id="other", state=dict(status="running", input=dict(command="false")))
+        self.step["content"].append(second)
+        args = self.user, self.step
+        with self.assertRaises(Problem):
+            self.read(*args)  # the original two-cycle trial
+        cut, active = self.read(*args, managed=True)
+        self.assertEqual(active.running, (("call", "true"), ("other", "false")))
+        for obj, change in ((second, dict(id="call")), (second["state"], dict(input=dict(command="true")))):
+            with patch.dict(obj, change), self.assertRaises(Problem):
+                self.read(*args, cut=cut, managed=True)
+        second["state"].update(status="error", error=dict(message="not allowed"))
+        self.state.update(status="completed", metadata=dict(status="completed", exit=0))
+        self.step.update(finish="tool-calls", time=dict(created=3, completed=4))
+        self.finish()
+        _, result = self.read(*args, self.reply, self.idle, cut=cut, managed=True)
+        self.assertEqual(result.results, (continuity.ToolResult("call", "completed", 0),
+                                         continuity.ToolResult("other", "failed")))
+        second["state"]["input"] = {}
+        with self.assertRaises(Problem):
+            self.read(*args, self.reply, self.idle, cut=cut, managed=True)
+        _, refused = self.read(*args, self.reply, self.idle, managed=True)
+        self.assertEqual((refused.results, refused.reply), (result.results, "Done"))
+
     def test_a_new_day_and_a_staged_revert_before_the_prompt(self):
         day = dict(id="msg_day", type="system", text="Today's date is now: Fri Dec 25 2026",
                    metadata=dict(notice="instructions"))

@@ -96,6 +96,7 @@ class Observation:
     compacted: bool = False
     command: str | None = None
     results: tuple[ToolResult, ...] = ()
+    running: tuple[tuple[str, str], ...] = ()
 
 
 class Binding:

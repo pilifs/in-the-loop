@@ -187,8 +187,15 @@ def accounting(store, record, cut, history):
     running = cut["phase"] == "running"
     turn = offline_usage.summarize(history[start:], pricing, running=running)
     totals = offline_usage.summarize(history, pricing, running=running, native=cut.get("sessionUsage"))
-    results = [dict(status=e["status"], exit_code=e["exit"]) for e in turn_events(history[start:], cut)
-               if e["type"] == "tool_end"]
+    ends = (e for e in turn_events(history[start:], cut) if e["type"] == "tool_end")
+    results = []
+    for e in sorted(ends, key=lambda event: event["call"]):
+        result = dict(status=e["status"], exit_code=e["exit"])
+        # If a stop left an earlier call open, the position in this list
+        # alone would assign this result to the wrong command.
+        if e["call"] != len(results) + 1:
+            result["call"] = e["call"]
+        results.append(result)
     return dict(turn=turn, totals=totals, tool_results=results)
 
 
@@ -257,8 +264,10 @@ def turn_events(history, cut):
                 call = calls.pop(block["tool_use_id"])
                 code = block.get("exit_code")
                 require(type(block["is_error"]) is bool and (code is None or type(code) is int), "invalid worker result")
+                cancelled = block.get("is_cancelled", False)
+                require(type(cancelled) is bool and (not cancelled or block["is_error"]), "invalid cancellation")
                 yield dict(type="tool_end", call=call, exit=code,
-                           status="failed" if block["is_error"] else "completed")
+                           status="cancelled" if cancelled else "failed" if block["is_error"] else "completed")
     require(not calls or phase != "settled", "missing completed worker result")
     yield dict(type="turn_end", phase=phase)
 

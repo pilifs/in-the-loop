@@ -77,16 +77,27 @@ selection or an older binding without the current policy cannot resume.
 Keep the original binding intact. Use a new UUID for a separate experiment.
 
 The local model requests the same fixed inspection command once by default.
-For several sequential commands add `--offline-commands ok,ok` to `run`.
-Use `--offline-commands ok,fail` to make the second
-command exit with status 17. Only `ok` and `fail` are accepted. They select
-the outcomes of the inspections and cannot supply shell text. Each command
-waits for its own running checkpoint before consuming a one-use gate.
+Use `--offline-commands` on `run` to change how the model asks for inspections.
+A comma starts another model step. A plus sign groups calls in one message.
+
+| Example | Model requests |
+|---|---|
+| `ok,fail` | Inspect once, then inspect again and exit with status 17. |
+| `fail+ok,ok` | Ask for two inspections together, then a third after both results. |
+| `ok+cancel+fail` | Complete one, cancel one and fail one in the same message. |
+
+Only scripted clients support `cancel`. They simulate an interrupted command
+while the rest of the turn continues. Cancelling the whole turn still leaves
+the session pending. The options cannot supply shell text. Each sibling has
+an adapter-assigned number and a separate one-use gate. The OpenCode profile
+allows only the exact inspection commands needed for the widest message.
 The launcher checks the mounts before starting the client. The command checks
 access again from the client shell and prints the `CLAUDE.md` digest plus a
-fixed diagnostic on a requested failure. Each result appears in order in
-`tool_results`. The fixture checks that the failure reached the next model
-request. A final reply and a confirmed settlement let the same session
+fixed diagnostic on a requested failure. Each result appears in call order
+in `tool_results`, even when commands finish out of order. If an earlier
+result is missing, `call` gives the original position starting at one.
+The fixture checks that the failure reached the next model request.
+A final reply and a confirmed settlement let the same session
 continue. For example, `fail,ok` records the failure before the next command
 in that turn. OpenCode supplies the exit code. Pi reports only an error flag.
 [Permission tests](../../llm-dlc/tools/test_offline_policy.py) exercise the
@@ -105,8 +116,8 @@ build, instructions and native history under lock.
 
 ### Check a private transcript
 
-The offline adapter saves a checkpoint while each fixed command is running,
-before letting it finish. It saves another after the answer settles. A
+The offline adapter saves a checkpoint before releasing a running command.
+One snapshot can cover several calls. It saves another after the answer settles. A
 manual compaction adds one checkpoint. In the three-command example above,
 the first and fourth checkpoints are partial, the third is the compaction,
 and the fifth includes the resumed reply.
@@ -126,7 +137,8 @@ change the answer for an earlier checkpoint.
 - [OpenCode](../../llm-dlc/tools/opencode_transcript.py) appends verified
   messages to a private JSONL file beside the native binding. It records
   the running command and later result separately so the first record stays
-  unchanged. It checks every previously captured byte before appending.
+  unchanged. Further calls in the same step extend it with new rows that
+  share one assistant message ID. It checks every previously captured byte before appending.
   Replay also returns the messages that OpenCode keeps beside a summary.
   For the small exchanges in the scripted client, a single turn is
   summarized in full. With two or more turns, `metadata.keepID` identifies
@@ -136,7 +148,9 @@ change the answer for an earlier checkpoint.
   fixture covers exchanges that fit the retention budget.
 - [Pi](../../llm-dlc/tools/pi_transcript.py) keeps the native file as its
   source. Each checkpoint records the exact byte range that agreed with
-  RPC and the selected leaf. Replay follows parents, branch summaries,
+  RPC and the selected leaf. The assistant message lists the calls before
+  they start. Pi can save their results together after all have ended.
+  Replay follows parents, branch summaries,
   the retained compaction range and context edits. The managed worker
   continues to refuse unrequested branch changes.
 
@@ -252,8 +266,9 @@ When a total is unknown, `known_usage` still shows the subtotal for each
 available counter. `incomplete_steps` counts records missing input, cache
 or output counts. `steps_without_usage` counts those with no counters at all.
 
-* OpenCode records a tool step before its counters settle. The result adds
-  usage to that same call. A compaction has its own counters. When the server
+* OpenCode records a tool step before its counters settle. The single result
+  or the closing usage row for several calls supplies the counters once for
+  that step. A compaction has its own counters. When the server
   supplies session totals the reader checks them separately. Title or
   generation requests can leave no corresponding message. The reader reports
   discrepancies in `issues` and never assigns a residual to a turn.
@@ -398,7 +413,7 @@ completion advances the checkpoint. Replaying evidence never sends a prompt.
 
 Run `python3 llm-dlc/tools/test_client_continuity.py` to replay synthetic
 records without either executable. The checks cover one prompt at a time,
-with sequential shell calls in managed offline workers. They assume a private store and an
+with sequential and grouped shell calls in managed offline workers. They assume a private store and an
 exclusive worker. Interactive sessions, children and concurrent writers need
 separate attribution before dispatch can open.
 

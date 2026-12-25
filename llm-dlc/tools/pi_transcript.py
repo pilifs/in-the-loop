@@ -48,6 +48,8 @@ def convert(entry, session, parent):
     if role == "toolResult":
         role = "result"
         blocks = [tr.result(session, "pi", message["toolCallId"], content, message["isError"])]
+        if pi_client.tool_status(message) == "cancelled":
+            blocks[0]["is_cancelled"] = True
     elif role == "assistant":
         blocks = []
         for part in content:

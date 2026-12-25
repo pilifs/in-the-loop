@@ -98,6 +98,30 @@ def tool_cut(rows, assistant, tool):
                 call=tool["id"], name=tool["name"], inputSha256=digest(tool["state"]["input"]))
 
 
+def step_cut(rows, step, tools, busy):
+    """Bind the calls already visible. New siblings may follow while the model is streaming."""
+    marker = tool_cut(rows, step, tools[0])
+    marker["busy"] = busy
+    if len(tools) > 1:
+        marker["siblings"] = [digest([t["id"], t["name"], t["state"]["input"]]) for t in tools[1:]]
+    return marker
+
+
+def shell_result(tool):
+    """A background or lost process cannot prove a final result."""
+    state = tool["state"]
+    metadata = state.get("metadata") or {}
+    if state["status"] in ("failed", "error"):
+        if metadata.get("interrupted") is True:
+            return ToolResult(tool["id"], "cancelled")
+        return ToolResult(tool["id"], "failed")
+    code = metadata.get("exit")
+    signal = metadata.get("signal")
+    if (state["status"] == "completed" and metadata.get("status") == "completed"
+            and (type(code) is int or (code is None and isinstance(signal, str) and signal))):
+        return ToolResult(tool["id"], "completed" if code == 0 else "failed", code)
+
+
 def notice(row):
     """OpenCode tells the model that the date or another instruction changed. It does so before it delivers a prompt."""
     return row["type"] == "system" and (row.get("metadata") or {}).get("notice") == "instructions"
@@ -164,7 +188,7 @@ def observe(native, previous, pending, *, info, messages, inbox, cut=None, on_fa
 
     require(delivered["type"] == "user" and sha256(delivered["text"].encode()) == pending["promptSha256"]
             and not any(delivered.get(k) for k in ("agents", "skills", "files")), "wrong OpenCode prompt")
-    call = command = reply = marker = None
+    call = command = reply = None
     finished = False
     checked_cut = cut is None
     calls = set()
@@ -183,45 +207,45 @@ def observe(native, previous, pending, *, info, messages, inbox, cut=None, on_fa
         require(all(part["type"] in ("text", "reasoning", "tool") for part in content),
                 "unknown OpenCode content")
         if tools:
-            require(len(tools) == 1 and tools[0]["name"] == "shell", "unexpected OpenCode tool")
-            tool = tools[0]
-            state = tool["state"]
-            status = state["status"]
-            if status == "streaming":
-                require(not idle and checked_cut and step is steps[-1], "incomplete OpenCode tool")
-                return None, Observation()
-            require(tool.get("id") and status in ("running", "completed", "failed", "error"), "failed OpenCode shell")
-            call, command = tool["id"], state["input"].get("command")
-            require(isinstance(call, str) and call not in calls, "duplicate OpenCode tool")
-            calls.add(call)
-            marker = tool_cut(messages[:count+1+index], step, tool)
+            require((managed or len(tools) == 1) and all(t["name"] == "shell" for t in tools), "unexpected OpenCode tool")
+            # The last part may still be getting its arguments while an earlier shell is waiting.
+            if tools[-1]["state"]["status"] == "streaming":
+                require(not idle and step is steps[-1] and not step.get("finish"), "incomplete OpenCode tool")
+                tools.pop()
+                if not tools:
+                    require(checked_cut, "lost OpenCode tool cut")
+                    return None, Observation()
             busy = info["time"].get("busy")
             require(busy is not None and (previous["idle"] is None or busy > previous["idle"]),
                     "no new OpenCode execution for the tool")
-            marker["busy"] = busy
-            if cut and marker["count"] == cut["count"]:
-                require(marker == cut, "changed OpenCode tool cut")
+            prefix_rows = messages[:count+1+index]
+            if cut and len(prefix_rows) == cut["count"]:
+                width = 1 + len(cut.get("siblings", ()))
+                require(step_cut(prefix_rows, step, tools[:width], busy) == cut, "changed OpenCode tool cut")
                 checked_cut = True
-            if status == "running":
-                if failed and (idle or step.get("error")):
+            running = []
+            for tool in tools:
+                state = tool["state"]
+                status = state["status"]
+                require(status in ("running", "completed", "failed", "error"), "failed OpenCode shell")
+                call, command = tool["id"], state["input"].get("command")
+                require(isinstance(call, str) and call and call not in calls, "duplicate OpenCode tool")
+                calls.add(call)
+                if status == "running":
+                    running.append((call, command))
                     continue
+                if managed and (outcome := shell_result(tool)):
+                    results.append(outcome)
+                elif status == "completed" and oc.shell_succeeded(state.get("metadata")):
+                    pass
+                else:
+                    failed = True
+            if running and not (failed and (idle or step.get("error"))):
                 require(checked_cut and not idle and step is steps[-1] and not step.get("finish"),
                         "unfinished or changed OpenCode shell")
-                return marker, Observation(call=call, command=command)
-            metadata = state.get("metadata") or {}
-            # Only managed inspections may continue after a confirmed command failure.
-            # A background or lost process cannot prove a final result.
-            code = metadata.get("exit")
-            if (managed and status == "completed" and metadata.get("status") == "completed"
-                    and (type(code) is int or (code is None and isinstance(metadata.get("signal"), str)
-                                               and metadata["signal"]))):
-                results.append(ToolResult(call, "completed" if code == 0 else "failed", code))
-            elif status != "completed" or (metadata.get("status") in ("completed", "running")
-                                            and not oc.shell_succeeded(metadata)):
-                failed = True
-            else:
-                oc.check_shell(metadata)
-            finished = True
+                marker = step_cut(prefix_rows, step, tools, busy)
+                return marker, Observation(call=call, command=command, results=tuple(results), running=tuple(running))
+            finished = not running
         if failed:
             continue
         finish = step.get("finish")
@@ -238,6 +262,6 @@ def observe(native, previous, pending, *, info, messages, inbox, cut=None, on_fa
             return None, Observation()
         reject()
     if not idle:
-        return None, Observation(call, finished, command=command)
+        return None, Observation(call, finished, command=command, results=tuple(results))
     require(reply, "missing final OpenCode reply")
     return seal(messages, info), Observation(call, finished, reply, command=command, results=tuple(results))
