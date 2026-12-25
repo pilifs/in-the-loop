@@ -1,0 +1,862 @@
+{
+ "case": "A7",
+ "part": "points",
+ "label": "closing",
+ "registration": {
+  "file": "registration.json",
+  "sha256": "f4fe192b2742e8186f9ec7cff55307bb20ac44a00ab3f5d1701c134b7d959961"
+ },
+ "options": {
+  "engine": "native",
+  "gaps": "strict",
+  "unwind": 32,
+  "array": 16,
+  "seconds": 120
+ },
+ "checker": {
+  "sha256": "53f8baf3c9b3bf1d28d76dc3485849d555919239fca3c9e483b84f09821aed62",
+  "libTree": "2a68993d283c7f1f7470826f7d23abdcdbb6eb24",
+  "settings": {
+   "JVMCONTRACT_JBMC_MEMORY_MB": "5632",
+   "JVMCONTRACT_JAVA_OPTS": "-Xmx3686m"
+  }
+ },
+ "job": "20261225-091704-proof-01-closing-a7-points-1e472620",
+ "source": "694e09d7d7e457a7700184cdffe67cf7ea98ea7b",
+ "sides": {
+  "parent": {
+   "classPath": [
+    {
+     "file": "parent/commons-numbers-core-1.4-SNAPSHOT.jar",
+     "sha256": "6f893872a5c0110eef7a7777b0cff42823a0538f45f51b59067860ec47f8e90d"
+    }
+   ],
+   "origins": [
+    "origin /tmp/proof-01-74ws2w18/deployment/parent/commons-numbers-core-1.4-SNAPSHOT.jar b16a93b2024e533613579918b6bdcb0df6cdea1594c7bf5183b9b0ac8033d88d"
+   ],
+   "table": {
+    "long": {
+     "calls": 93943,
+     "mismatches": 5,
+     "first": "-2^63=ArithmeticException",
+     "predicted": "some",
+     "asPredicted": true
+    },
+    "int": {
+     "calls": 69075,
+     "mismatches": 4,
+     "first": "-2^31=ArithmeticException",
+     "predicted": "some",
+     "asPredicted": true
+    }
+   },
+   "studies": {
+    "Study.class": "5926cf38b5ffa4ecb8f89d8fd5c4f3bbc8e8babb097c0fe7ce0a9de6cec81ffe",
+    "Table.class": "b07a9d64774f23d7a55e988f0c37624dea6a225eec98818ac06c2ee803756980"
+   }
+  },
+  "fix": {
+   "classPath": [
+    {
+     "file": "fix/commons-numbers-core-1.4-SNAPSHOT.jar",
+     "sha256": "1621a84e75306f852ed194f9c06c828c44b09ff932ca78e359ab72fd83521b90"
+    }
+   ],
+   "origins": [
+    "origin /tmp/proof-01-74ws2w18/deployment/fix/commons-numbers-core-1.4-SNAPSHOT.jar 8e7a73082bfa343736cf3df89fd783710ad05fdbb4da65ffe48c7b573e04a4c2"
+   ],
+   "table": {
+    "long": {
+     "calls": 93943,
+     "mismatches": 0,
+     "first": "-",
+     "predicted": 0,
+     "asPredicted": true
+    },
+    "int": {
+     "calls": 69075,
+     "mismatches": 0,
+     "first": "-",
+     "predicted": 0,
+     "asPredicted": true
+    }
+   },
+   "studies": {
+    "Study.class": "5926cf38b5ffa4ecb8f89d8fd5c4f3bbc8e8babb097c0fe7ce0a9de6cec81ffe",
+    "Table.class": "b07a9d64774f23d7a55e988f0c37624dea6a225eec98818ac06c2ee803756980"
+   }
+  }
+ },
+ "checks": [
+  {
+   "id": "A7.1",
+   "side": "parent",
+   "role": "primary",
+   "predicted": "refuted",
+   "seconds": 0.032,
+   "cpuSeconds": 0.031,
+   "peakBytes": 30355456,
+   "exit": 1,
+   "raw": "A7.1-parent.json",
+   "rawSha256": "a323b5af55ff1415d0dc4d4d237dda87edba394d5db5e24d532db55143a3a930",
+   "facts": {
+    "verdict": "violation",
+    "complete": false,
+    "vacuity": null,
+    "fresh": true,
+    "reproduced": true,
+    "replayedBy": "interpreter"
+   },
+   "gaps": [],
+   "stated": {
+    "mode": "strict",
+    "engine": "native"
+   },
+   "statistics": {
+    "paths": 1,
+    "merges": 0,
+    "solver_calls": 1,
+    "conflicts": 3,
+    "inputs_tried": 1,
+    "calls_tried": 2,
+    "solving_seconds": 2.142e-05,
+    "gates_evaluated": 63,
+    "evaluating_seconds": 9.497e-06,
+    "divisions": 0,
+    "divisions_built": 0,
+    "multiplications": 0,
+    "multiplications_built": 0,
+    "variables": 64,
+    "clauses": 94,
+    "seconds": 0.006044673,
+    "loading_seconds": 0.000254591,
+    "decoding_seconds": 6.1967e-05,
+    "encoding_seconds": 5.712e-05,
+    "witness_seconds": 8.505e-06,
+    "runs": [
+     {
+      "checker": "native",
+      "purpose": "proof",
+      "ended": "violation",
+      "ending": "counterexample",
+      "seconds": 0.006
+     }
+    ]
+   },
+   "witness": [
+    0
+   ],
+   "replay": {
+    "parent": "return false",
+    "fix": "return true"
+   },
+   "outcome": "refuted",
+   "asPredicted": true
+  },
+  {
+   "id": "A7.1",
+   "side": "fix",
+   "role": "primary",
+   "predicted": "established",
+   "seconds": 0.044,
+   "cpuSeconds": 0.036,
+   "peakBytes": 30355456,
+   "exit": 0,
+   "raw": "A7.1-fix.json",
+   "rawSha256": "19be2c596486bb788f3a9cf0c6b29e6592f18b7d52dd9c8fd05b9e5ca0103b26",
+   "facts": {
+    "verdict": "verified",
+    "complete": true,
+    "vacuity": "non-vacuous",
+    "fresh": true,
+    "reproduced": null,
+    "replayedBy": null
+   },
+   "gaps": [],
+   "stated": {
+    "mode": "strict",
+    "engine": "native"
+   },
+   "statistics": {
+    "paths": 2,
+    "merges": 0,
+    "solver_calls": 1,
+    "conflicts": 3,
+    "inputs_tried": 1,
+    "solving_seconds": 8.075e-06,
+    "gates_evaluated": 63,
+    "evaluating_seconds": 3.827e-06,
+    "divisions": 0,
+    "divisions_built": 0,
+    "multiplications": 0,
+    "multiplications_built": 0,
+    "variables": 64,
+    "clauses": 94,
+    "seconds": 0.007856392,
+    "loading_seconds": 0.000311846,
+    "decoding_seconds": 8.3686e-05,
+    "encoding_seconds": 0.000152374,
+    "witness_seconds": 0.0,
+    "runs": [
+     {
+      "checker": "native",
+      "purpose": "proof",
+      "ended": "verified",
+      "ending": "verified",
+      "seconds": 0.008
+     },
+     {
+      "checker": "native",
+      "purpose": "probe",
+      "ended": "violation",
+      "ending": "counterexample",
+      "seconds": 0.008
+     }
+    ]
+   },
+   "outcome": "established",
+   "asPredicted": true
+  },
+  {
+   "id": "A7.1-throws",
+   "side": "parent",
+   "role": "primary",
+   "predicted": "established",
+   "seconds": 0.052,
+   "cpuSeconds": 0.039,
+   "peakBytes": 30355456,
+   "exit": 0,
+   "raw": "A7.1-throws-parent.json",
+   "rawSha256": "af20382858232107d0b43cb7c01845c911738aa459f55324304a45b1215d2c5b",
+   "facts": {
+    "verdict": "verified",
+    "complete": true,
+    "vacuity": "non-vacuous",
+    "fresh": true,
+    "reproduced": null,
+    "replayedBy": null
+   },
+   "gaps": [],
+   "stated": {
+    "mode": "strict",
+    "engine": "native"
+   },
+   "statistics": {
+    "paths": 2,
+    "merges": 0,
+    "solver_calls": 1,
+    "conflicts": 3,
+    "inputs_tried": 1,
+    "solving_seconds": 7.624e-06,
+    "gates_evaluated": 63,
+    "evaluating_seconds": 4.959e-06,
+    "divisions": 0,
+    "divisions_built": 0,
+    "multiplications": 0,
+    "multiplications_built": 0,
+    "variables": 64,
+    "clauses": 94,
+    "seconds": 0.007201924,
+    "loading_seconds": 0.000304932,
+    "decoding_seconds": 9.6732e-05,
+    "encoding_seconds": 6.2917e-05,
+    "witness_seconds": 0.0,
+    "runs": [
+     {
+      "checker": "native",
+      "purpose": "proof",
+      "ended": "verified",
+      "ending": "verified",
+      "seconds": 0.007
+     },
+     {
+      "checker": "native",
+      "purpose": "probe",
+      "ended": "violation",
+      "ending": "counterexample",
+      "seconds": 0.007
+     }
+    ]
+   },
+   "outcome": "established",
+   "asPredicted": true
+  },
+  {
+   "id": "A7.1-throws",
+   "side": "fix",
+   "role": "primary",
+   "predicted": "refuted",
+   "seconds": 0.052,
+   "cpuSeconds": 0.044,
+   "peakBytes": 30355456,
+   "exit": 1,
+   "raw": "A7.1-throws-fix.json",
+   "rawSha256": "fd75671d913b984438df5867a25a6dcac40bb76c085c3738ba9fea7edca9f6e3",
+   "facts": {
+    "verdict": "violation",
+    "complete": false,
+    "vacuity": null,
+    "fresh": true,
+    "reproduced": true,
+    "replayedBy": "interpreter"
+   },
+   "gaps": [],
+   "stated": {
+    "mode": "strict",
+    "engine": "native"
+   },
+   "statistics": {
+    "paths": 1,
+    "merges": 0,
+    "solver_calls": 1,
+    "conflicts": 3,
+    "inputs_tried": 1,
+    "calls_tried": 2,
+    "solving_seconds": 1.042e-05,
+    "gates_evaluated": 63,
+    "evaluating_seconds": 1.5669e-05,
+    "divisions": 0,
+    "divisions_built": 0,
+    "multiplications": 0,
+    "multiplications_built": 0,
+    "variables": 64,
+    "clauses": 94,
+    "seconds": 0.007604619,
+    "loading_seconds": 0.00048492,
+    "decoding_seconds": 9.9014e-05,
+    "encoding_seconds": 0.000126556,
+    "witness_seconds": 1.1702e-05,
+    "runs": [
+     {
+      "checker": "native",
+      "purpose": "proof",
+      "ended": "violation",
+      "ending": "counterexample",
+      "seconds": 0.008
+     }
+    ]
+   },
+   "witness": [
+    0
+   ],
+   "replay": {
+    "parent": "return true",
+    "fix": "return false"
+   },
+   "outcome": "refuted",
+   "asPredicted": true
+  },
+  {
+   "id": "A7.2",
+   "side": "parent",
+   "role": "positive",
+   "predicted": "established",
+   "seconds": 0.031,
+   "cpuSeconds": 0.029,
+   "peakBytes": 30355456,
+   "exit": 0,
+   "raw": "A7.2-parent.json",
+   "rawSha256": "f434d49f8eaa2c480b1345832932a4dee9f9e44f0a144969ad30e086282461e4",
+   "facts": {
+    "verdict": "verified",
+    "complete": true,
+    "vacuity": "non-vacuous",
+    "fresh": true,
+    "reproduced": null,
+    "replayedBy": null
+   },
+   "gaps": [],
+   "stated": {
+    "mode": "strict",
+    "engine": "native"
+   },
+   "statistics": {
+    "paths": 5,
+    "merges": 0,
+    "solver_calls": 2,
+    "conflicts": 4,
+    "inputs_tried": 3,
+    "calls_tried": 2,
+    "solving_seconds": 1.3976e-05,
+    "gates_evaluated": 96,
+    "evaluating_seconds": 8.576e-06,
+    "divisions": 0,
+    "divisions_built": 0,
+    "multiplications": 0,
+    "multiplications_built": 0,
+    "variables": 66,
+    "clauses": 100,
+    "seconds": 0.006678201,
+    "loading_seconds": 0.000449202,
+    "decoding_seconds": 8.9588e-05,
+    "encoding_seconds": 0.000152046,
+    "witness_seconds": 0.0,
+    "runs": [
+     {
+      "checker": "native",
+      "purpose": "proof",
+      "ended": "verified",
+      "ending": "verified",
+      "seconds": 0.007
+     },
+     {
+      "checker": "native",
+      "purpose": "probe",
+      "ended": "violation",
+      "ending": "counterexample",
+      "seconds": 0.007
+     }
+    ]
+   },
+   "outcome": "established",
+   "asPredicted": true
+  },
+  {
+   "id": "A7.2",
+   "side": "fix",
+   "role": "positive",
+   "predicted": "established",
+   "seconds": 0.031,
+   "cpuSeconds": 0.029,
+   "peakBytes": 30355456,
+   "exit": 0,
+   "raw": "A7.2-fix.json",
+   "rawSha256": "22edd604b24cb1cb584084f944bc346a631b1fedf91c3701b92a7bb800e784b7",
+   "facts": {
+    "verdict": "verified",
+    "complete": true,
+    "vacuity": "non-vacuous",
+    "fresh": true,
+    "reproduced": null,
+    "replayedBy": null
+   },
+   "gaps": [],
+   "stated": {
+    "mode": "strict",
+    "engine": "native"
+   },
+   "statistics": {
+    "paths": 5,
+    "merges": 0,
+    "solver_calls": 2,
+    "conflicts": 4,
+    "inputs_tried": 3,
+    "calls_tried": 2,
+    "solving_seconds": 1.135e-05,
+    "gates_evaluated": 96,
+    "evaluating_seconds": 8.114e-06,
+    "divisions": 0,
+    "divisions_built": 0,
+    "multiplications": 0,
+    "multiplications_built": 0,
+    "variables": 66,
+    "clauses": 100,
+    "seconds": 0.007252869,
+    "loading_seconds": 0.000343284,
+    "decoding_seconds": 6.9941e-05,
+    "encoding_seconds": 0.000131873,
+    "witness_seconds": 0.0,
+    "runs": [
+     {
+      "checker": "native",
+      "purpose": "proof",
+      "ended": "verified",
+      "ending": "verified",
+      "seconds": 0.007
+     },
+     {
+      "checker": "native",
+      "purpose": "probe",
+      "ended": "violation",
+      "ending": "counterexample",
+      "seconds": 0.006
+     }
+    ]
+   },
+   "outcome": "established",
+   "asPredicted": true
+  },
+  {
+   "id": "A7.3",
+   "side": "parent",
+   "role": "positive",
+   "predicted": "established",
+   "seconds": 0.041,
+   "cpuSeconds": 0.038,
+   "peakBytes": 30355456,
+   "exit": 0,
+   "raw": "A7.3-parent.json",
+   "rawSha256": "9ad17ddeff49aa7ce06418aed6688ae89c9682b4c560d3b9dae33245f5f0da63",
+   "facts": {
+    "verdict": "verified",
+    "complete": true,
+    "vacuity": "non-vacuous",
+    "fresh": true,
+    "reproduced": null,
+    "replayedBy": null
+   },
+   "gaps": [],
+   "stated": {
+    "mode": "strict",
+    "engine": "native"
+   },
+   "statistics": {
+    "paths": 8,
+    "merges": 0,
+    "solver_calls": 4,
+    "conflicts": 10,
+    "inputs_tried": 3,
+    "calls_tried": 4,
+    "solving_seconds": 2.7943e-05,
+    "gates_evaluated": 160,
+    "evaluating_seconds": 2.4413e-05,
+    "divisions": 0,
+    "divisions_built": 0,
+    "multiplications": 0,
+    "multiplications_built": 0,
+    "variables": 129,
+    "clauses": 193,
+    "seconds": 0.007630137,
+    "loading_seconds": 0.000145413,
+    "decoding_seconds": 9.0039e-05,
+    "encoding_seconds": 0.000100422,
+    "witness_seconds": 0.0,
+    "runs": [
+     {
+      "checker": "native",
+      "purpose": "proof",
+      "ended": "verified",
+      "ending": "verified",
+      "seconds": 0.008
+     },
+     {
+      "checker": "native",
+      "purpose": "probe",
+      "ended": "violation",
+      "ending": "counterexample",
+      "seconds": 0.009
+     }
+    ]
+   },
+   "outcome": "established",
+   "asPredicted": true
+  },
+  {
+   "id": "A7.3",
+   "side": "fix",
+   "role": "positive",
+   "predicted": "established",
+   "seconds": 0.043,
+   "cpuSeconds": 0.037,
+   "peakBytes": 30355456,
+   "exit": 0,
+   "raw": "A7.3-fix.json",
+   "rawSha256": "041338eec25d4b408893edc033507c6d94b911fe8d32058afea5bf97f885edc6",
+   "facts": {
+    "verdict": "verified",
+    "complete": true,
+    "vacuity": "non-vacuous",
+    "fresh": true,
+    "reproduced": null,
+    "replayedBy": null
+   },
+   "gaps": [],
+   "stated": {
+    "mode": "strict",
+    "engine": "native"
+   },
+   "statistics": {
+    "paths": 8,
+    "merges": 0,
+    "solver_calls": 4,
+    "conflicts": 10,
+    "inputs_tried": 3,
+    "calls_tried": 4,
+    "solving_seconds": 4.7751e-05,
+    "gates_evaluated": 160,
+    "evaluating_seconds": 3.3754e-05,
+    "divisions": 0,
+    "divisions_built": 0,
+    "multiplications": 0,
+    "multiplications_built": 0,
+    "variables": 129,
+    "clauses": 193,
+    "seconds": 0.007106395,
+    "loading_seconds": 0.000184186,
+    "decoding_seconds": 9.3295e-05,
+    "encoding_seconds": 0.000139063,
+    "witness_seconds": 0.0,
+    "runs": [
+     {
+      "checker": "native",
+      "purpose": "proof",
+      "ended": "verified",
+      "ending": "verified",
+      "seconds": 0.007
+     },
+     {
+      "checker": "native",
+      "purpose": "probe",
+      "ended": "violation",
+      "ending": "counterexample",
+      "seconds": 0.007
+     }
+    ]
+   },
+   "outcome": "established",
+   "asPredicted": true
+  },
+  {
+   "id": "A7.4",
+   "side": "parent",
+   "role": "primary",
+   "predicted": "established",
+   "seconds": 0.043,
+   "cpuSeconds": 0.029,
+   "peakBytes": 30355456,
+   "exit": 0,
+   "raw": "A7.4-parent.json",
+   "rawSha256": "9b16c0a514d5fbf5048a36b5ef47cd6fe1e3c5c9196baf115b7b0486a8a05c6b",
+   "facts": {
+    "verdict": "verified",
+    "complete": true,
+    "vacuity": "non-vacuous",
+    "fresh": true,
+    "reproduced": null,
+    "replayedBy": null
+   },
+   "gaps": [],
+   "stated": {
+    "mode": "strict",
+    "engine": "native"
+   },
+   "statistics": {
+    "paths": 2,
+    "merges": 0,
+    "solver_calls": 1,
+    "conflicts": 1,
+    "solving_seconds": 9.327e-06,
+    "gates_evaluated": 1,
+    "evaluating_seconds": 2.255e-06,
+    "divisions": 0,
+    "divisions_built": 0,
+    "multiplications": 0,
+    "multiplications_built": 0,
+    "variables": 2,
+    "clauses": 1,
+    "seconds": 0.006844814,
+    "loading_seconds": 0.000630731,
+    "decoding_seconds": 5.9611e-05,
+    "encoding_seconds": 0.000485279,
+    "witness_seconds": 0.0,
+    "runs": [
+     {
+      "checker": "native",
+      "purpose": "proof",
+      "ended": "verified",
+      "ending": "verified",
+      "seconds": 0.007
+     },
+     {
+      "checker": "native",
+      "purpose": "probe",
+      "ended": "violation",
+      "ending": "counterexample",
+      "seconds": 0.007
+     }
+    ]
+   },
+   "outcome": "established",
+   "asPredicted": true
+  },
+  {
+   "id": "A7.4",
+   "side": "fix",
+   "role": "primary",
+   "predicted": "established",
+   "seconds": 0.032,
+   "cpuSeconds": 0.026,
+   "peakBytes": 30355456,
+   "exit": 0,
+   "raw": "A7.4-fix.json",
+   "rawSha256": "239f40d9a38dfac060a8872c9f4ac346ba6afe4e180cf10105ef5c6e72728af5",
+   "facts": {
+    "verdict": "verified",
+    "complete": true,
+    "vacuity": "non-vacuous",
+    "fresh": true,
+    "reproduced": null,
+    "replayedBy": null
+   },
+   "gaps": [],
+   "stated": {
+    "mode": "strict",
+    "engine": "native"
+   },
+   "statistics": {
+    "paths": 2,
+    "merges": 0,
+    "solver_calls": 1,
+    "conflicts": 1,
+    "solving_seconds": 9.227e-06,
+    "gates_evaluated": 1,
+    "evaluating_seconds": 1.242e-06,
+    "divisions": 0,
+    "divisions_built": 0,
+    "multiplications": 0,
+    "multiplications_built": 0,
+    "variables": 2,
+    "clauses": 1,
+    "seconds": 0.006714479,
+    "loading_seconds": 0.000552267,
+    "decoding_seconds": 6.6104e-05,
+    "encoding_seconds": 0.000245534,
+    "witness_seconds": 0.0,
+    "runs": [
+     {
+      "checker": "native",
+      "purpose": "proof",
+      "ended": "verified",
+      "ending": "verified",
+      "seconds": 0.007
+     },
+     {
+      "checker": "native",
+      "purpose": "probe",
+      "ended": "violation",
+      "ending": "counterexample",
+      "seconds": 0.006
+     }
+    ]
+   },
+   "outcome": "established",
+   "asPredicted": true
+  },
+  {
+   "id": "A7.5",
+   "side": "parent",
+   "role": "primary",
+   "predicted": "established",
+   "seconds": 0.041,
+   "cpuSeconds": 0.033,
+   "peakBytes": 30355456,
+   "exit": 0,
+   "raw": "A7.5-parent.json",
+   "rawSha256": "2a447688abf020c341bed7fcb4f75c64bff8cc046510e162dfc83d96064fa621",
+   "facts": {
+    "verdict": "verified",
+    "complete": true,
+    "vacuity": "non-vacuous",
+    "fresh": true,
+    "reproduced": null,
+    "replayedBy": null
+   },
+   "gaps": [],
+   "stated": {
+    "mode": "strict",
+    "engine": "native"
+   },
+   "statistics": {
+    "paths": 4,
+    "merges": 0,
+    "solver_calls": 3,
+    "conflicts": 19,
+    "solving_seconds": 4.766e-05,
+    "gates_evaluated": 179,
+    "evaluating_seconds": 9.458e-06,
+    "divisions": 0,
+    "divisions_built": 0,
+    "multiplications": 0,
+    "multiplications_built": 0,
+    "variables": 244,
+    "clauses": 460,
+    "seconds": 0.007248261,
+    "loading_seconds": 0.000375595,
+    "decoding_seconds": 0.000115988,
+    "encoding_seconds": 0.000216719,
+    "witness_seconds": 0.0,
+    "runs": [
+     {
+      "checker": "native",
+      "purpose": "proof",
+      "ended": "verified",
+      "ending": "verified",
+      "seconds": 0.007
+     },
+     {
+      "checker": "native",
+      "purpose": "probe",
+      "ended": "violation",
+      "ending": "counterexample",
+      "seconds": 0.006
+     }
+    ]
+   },
+   "outcome": "established",
+   "asPredicted": true
+  },
+  {
+   "id": "A7.5",
+   "side": "fix",
+   "role": "primary",
+   "predicted": "established",
+   "seconds": 0.043,
+   "cpuSeconds": 0.039,
+   "peakBytes": 30355456,
+   "exit": 0,
+   "raw": "A7.5-fix.json",
+   "rawSha256": "7fa4ec39134353ed6888da4ed2f33c009eddbccdfab47a6c7ad852d88fb1e660",
+   "facts": {
+    "verdict": "verified",
+    "complete": true,
+    "vacuity": "non-vacuous",
+    "fresh": true,
+    "reproduced": null,
+    "replayedBy": null
+   },
+   "gaps": [],
+   "stated": {
+    "mode": "strict",
+    "engine": "native"
+   },
+   "statistics": {
+    "paths": 4,
+    "merges": 0,
+    "solver_calls": 3,
+    "conflicts": 19,
+    "solving_seconds": 4.792e-05,
+    "gates_evaluated": 179,
+    "evaluating_seconds": 8.857e-06,
+    "divisions": 0,
+    "divisions_built": 0,
+    "multiplications": 0,
+    "multiplications_built": 0,
+    "variables": 244,
+    "clauses": 460,
+    "seconds": 0.008552348,
+    "loading_seconds": 0.000341771,
+    "decoding_seconds": 0.000103785,
+    "encoding_seconds": 0.000252785,
+    "witness_seconds": 0.0,
+    "runs": [
+     {
+      "checker": "native",
+      "purpose": "proof",
+      "ended": "verified",
+      "ending": "verified",
+      "seconds": 0.009
+     },
+     {
+      "checker": "native",
+      "purpose": "probe",
+      "ended": "violation",
+      "ending": "counterexample",
+      "seconds": 0.008
+     }
+    ]
+   },
+   "outcome": "established",
+   "asPredicted": true
+  }
+ ]
+}

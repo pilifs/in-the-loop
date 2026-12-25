@@ -1,0 +1,190 @@
+[
+  {
+    "wire_version": 1,
+    "verdict": "violation",
+    "target": "Calendars#paxByTwoHundred(long)",
+    "domain": "year: long",
+    "assume": "true",
+    "assert": "result",
+    "throws": [],
+    "throws_checked": [],
+    "counterexample": {
+      "input": "paxByTwoHundred(year=63800)",
+      "outcome": "false",
+      "values": [
+        "63800"
+      ],
+      "shrink_runs": 17,
+      "inputs": [
+        {
+          "name": "year",
+          "type": "long",
+          "value": "63800"
+        }
+      ],
+      "call": {
+        "class": "Calendars",
+        "class_file": "Calendars.class",
+        "classes": "after",
+        "method": "paxByTwoHundred",
+        "descriptor": "(J)Z",
+        "static": true,
+        "arguments": [
+          {
+            "name": "year",
+            "type": "long",
+            "value": "63800",
+            "from": "year"
+          }
+        ]
+      }
+    },
+    "proof": "found by jvmcontract's own checker (CaDiCaL) in 0.1 s searching inputs in [-100000:100000], replayed in the interpreter; domain year: long",
+    "problem": null,
+    "statement": "/tmp/proof-01-i4zjl98m/fix/tmp/jvmcontract-property-221-1798192063996227344-0/harness/PropertyHarness.java",
+    "findings": [
+      {
+        "rule_id": "property-violated",
+        "message": "Property of Calendars#paxByTwoHundred(long) violated: `result` where true:\n  paxByTwoHundred(year=63800)\n    outcome: false",
+        "uri": null,
+        "line": 23
+      }
+    ],
+    "output": "✗ Property of Calendars#paxByTwoHundred(long) violated: `result` where true:\n  paxByTwoHundred(year=63800)\n    outcome: false\n  (found by jvmcontract's own checker (CaDiCaL) in 0.1 s searching inputs in [-100000:100000], replayed in the interpreter; domain year: long)\n\nThe input above is a concrete witness: run the method on it. If the property is meant to hold on fewer inputs, narrow it with --assume; the assumption is what a reviewer approves. If the method throws there by design, declare it with --throws.\n",
+    "work": "/tmp/proof-01-i4zjl98m/fix/tmp/jvmcontract-property-221-1798192063996227344-0",
+    "search": {
+      "engine": "native",
+      "checker": "jvmcontract's own checker (CaDiCaL)",
+      "seconds": 0.080891967,
+      "properties": 1,
+      "unwind": 32,
+      "max_array_length": 16,
+      "stage": "[-100000:100000]",
+      "native": {
+        "paths": 5,
+        "merges": 0,
+        "solver_calls": 18,
+        "conflicts": 565,
+        "calls_drawn": 11,
+        "calls_mended": 2,
+        "solving_seconds": 0.05757278,
+        "gates_evaluated": 19013,
+        "evaluating_seconds": 0.000832673,
+        "divisions": 5,
+        "divisions_built": 4,
+        "multiplications": 0,
+        "multiplications_built": 0,
+        "quotients": 7,
+        "variables": 6486,
+        "clauses": 22225,
+        "seconds": 0.078459143,
+        "loading_seconds": 0.00076332,
+        "decoding_seconds": 0.000106249,
+        "encoding_seconds": 0.009307371,
+        "witness_seconds": 0.000142335
+      },
+      "gap_mode": "strict",
+      "deadline_seconds": 120.0,
+      "runs": [
+        {
+          "checker": "native",
+          "purpose": "proof",
+          "stage": null,
+          "budget_seconds": 120.0,
+          "seconds": 0.078,
+          "ended": "violation",
+          "ending": "counterexample",
+          "phases": {
+            "loading": 0.001,
+            "lowering": 0.0,
+            "symbolic": 0.011,
+            "encoding": 0.009,
+            "solving": 0.058,
+            "trace": 0.0,
+            "other": 0.0
+          },
+          "formula": {
+            "variables": 6486,
+            "clauses": 22225
+          }
+        }
+      ],
+      "phases": {
+        "seconds": 0.118,
+        "setup": 0.0,
+        "harness": 0.0,
+        "gaps": 0.0,
+        "contracts": 0.0,
+        "runs": 0.078,
+        "replay": 0.019,
+        "jvm": 0.0,
+        "other": 0.021
+      }
+    },
+    "replay": {
+      "by": "interpreter",
+      "reproduced": true
+    },
+    "stated": {
+      "kind": "property",
+      "domain": {
+        "parameters": [
+          {
+            "name": "year",
+            "type": "long",
+            "kind": "primitive",
+            "null": false
+          }
+        ],
+        "shared_arrays": false,
+        "text": "year: long"
+      },
+      "assumptions": [
+        {
+          "kind": "precondition",
+          "text": "true",
+          "basis": "stated"
+        },
+        {
+          "kind": "initialization",
+          "text": "every JDK class is initialized already, its static initializer having run and thrown nothing",
+          "basis": "engine"
+        }
+      ],
+      "observations": {
+        "result": "the result and the parameters, against result",
+        "exceptions": "none may be thrown"
+      },
+      "bounds": {
+        "unwind": 32,
+        "max_array_length": null,
+        "complete": false
+      },
+      "models": {
+        "used": true,
+        "digest": "sha256:32ecc2a31f7ce10adeb9d983e1dda2ee42cf0ba9a71b03c61b91049a0f4a17ac",
+        "classes": 40,
+        "jdk": "21.0.13"
+      },
+      "checker": {
+        "engine": "native",
+        "name": "jvmcontract's own checker (CaDiCaL)",
+        "solver": "CaDiCaL 1.9.5 (bundled)",
+        "fallback": null,
+        "sat": {
+          "solver": "CaDiCaL",
+          "version": "1.9.5",
+          "source": "bundled by the Rust crate cadical 0.1.16",
+          "configuration": [
+            "CaDiCaL's default options",
+            "incremental: one solver per run of the checker takes the clauses as they are encoded, each query solved under assumptions",
+            "the run's deadline through CaDiCaL's terminate callback",
+            "native per-call conflict limits, with deterministic termination polls for scheduling"
+          ]
+        }
+      },
+      "gap_mode": "strict",
+      "confirmation": null
+    }
+  }
+]
