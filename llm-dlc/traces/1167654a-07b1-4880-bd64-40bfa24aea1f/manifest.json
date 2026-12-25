@@ -12,30 +12,30 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T17:09:09.187Z",
-  "ended": "2026-12-25T01:02:25.734Z",
-  "duration_seconds": 28397,
+  "ended": "2026-12-25T01:31:39.031Z",
+  "duration_seconds": 30150,
   "stats": {
-    "turns": 78,
-    "api_calls": 459,
-    "tool_calls": 615,
+    "turns": 85,
+    "api_calls": 492,
+    "tool_calls": 657,
     "tool_errors": 12,
-    "compactions": 4,
-    "peak_context_tokens": 481469,
+    "compactions": 5,
+    "peak_context_tokens": 482353,
     "usage": {
-      "input_tokens": 1066,
-      "output_tokens": 527107,
-      "cache_read_input_tokens": 118162361,
-      "cache_creation_input_tokens": 1663075
+      "input_tokens": 1142,
+      "output_tokens": 567031,
+      "cache_read_input_tokens": 123020164,
+      "cache_creation_input_tokens": 1833409
     }
   },
   "tools": {
-    "Bash": 568,
-    "Monitor": 16,
+    "Bash": 606,
+    "Monitor": 17,
     "TaskStop": 13,
+    "ToolSearch": 8,
     "SendMessage": 7,
-    "ToolSearch": 7,
-    "CronCreate": 2,
-    "CronDelete": 1,
+    "CronCreate": 3,
+    "CronDelete": 2,
     "Write": 1
   },
   "files_touched": [
@@ -101,24 +101,38 @@
     {
       "index": 4,
       "started": "2026-12-24T23:23:55.628Z",
-      "ended": "2026-12-25T01:02:25.734Z",
+      "ended": "2026-12-25T01:08:32.195Z",
       "turns": 13,
-      "api_calls": 94,
+      "api_calls": 96,
       "usage": {
-        "input_tokens": 212,
-        "output_tokens": 153317,
-        "cache_read_input_tokens": 28227269,
-        "cache_creation_input_tokens": 455508
+        "input_tokens": 216,
+        "output_tokens": 156669,
+        "cache_read_input_tokens": 29183897,
+        "cache_creation_input_tokens": 460802
       },
-      "peak_context_tokens": 477059
+      "peak_context_tokens": 482353
+    },
+    {
+      "index": 5,
+      "started": "2026-12-25T01:08:32.012Z",
+      "ended": "2026-12-25T01:31:39.031Z",
+      "turns": 7,
+      "api_calls": 31,
+      "usage": {
+        "input_tokens": 72,
+        "output_tokens": 36572,
+        "cache_read_input_tokens": 3901175,
+        "cache_creation_input_tokens": 165040
+      },
+      "peak_context_tokens": 186591
     }
   ],
   "log": {
-    "sha256": "2009df68bc056f13ab9af2ae21ebdb185e14e35481fcc5ba18b7bcadfa3c27dc",
-    "bytes": 4922074,
-    "lines": 5215,
+    "sha256": "047fee4dd4d4316690c894f1072414ddd3a84c4d1f256f0f4cd55e30bd1c5d42",
+    "bytes": 5327573,
+    "lines": 5601,
     "gzip_bytes": null,
-    "cutId": "653bccbf7356f2fbcd655673f2899b33d2bede03a5693e8c0c4182315b70e493",
+    "cutId": "43485307903ac2f5466442615494ad32e69071add098eadaa7464988d60e3a0c",
     "generation": 1,
     "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f"
   },
@@ -403,6 +417,14 @@
       "summary": "Halve the cost of observing open jobs and survive a malformed job file",
       "body": "One visible head without a results folder made the observer list the results of all 373 heads. In a side by side run it happened by itself: 21.3 s and 227 MB for that reading, 2.2 s and 174 MB with this change. Such a head now keeps only its own identity.\n\nThe last commit of a job file, as of a given commit, never changes. The observer keeps those answers between its readings and asks Git only about the heads that moved. A repeated reading takes 2.3 to 2.7 s, 4.1 to 4.8 s before, and starts 22 programs, 95 before. Over 50 s on the real queue the follower used 14.7 s of CPU, 33.9 s before. Every other caller of the lifecycle view asks Git each time, as before.\n\nA job file with an unusable name, or an unusable name in its supersedes, stopped the whole observation. It is now one row, as in the pipeline's own view. A job without a usable name shows as unnamed- with a digest.\n\nThe answers for 250 open rows are the same as before at the same commits and clock. Each new test fails on the code before. Quick tests 180 of 180 and 164 replays passed. No slow tests ran.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "2009df68bc056f13ab9af2ae21ebdb185e14e35481fcc5ba18b7bcadfa3c27dc"
+    },
+    {
+      "change_id": "pzvvrkspxtyzqstuxpskkwpqotsqxoyy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Look at the ledger again soon after a wake during a pause",
+      "body": "The ledger's file changes before its commit can be read, so the follower looks again 0.2 seconds after a wake. During the pause between local readings it waited for the end of the pause instead, up to 15 seconds, or for the next ledger write.\n\nMeasured with the real ledger writer and wake in a made-up repository, always inside a pause: 3 of 222 commits were not in the store after one second, and 0 of 233 with this change. On the real queue the follower used 10.8 s of processor time in 50 s, where the version without a pause used 14.7 s, and no reading was thrown away.\n\nThe new unit test fails on the code before. Quick tests 172 of 172 and 164 replays agree. The slower tests have not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "047fee4dd4d4316690c894f1072414ddd3a84c4d1f256f0f4cd55e30bd1c5d42"
     }
   ],
   "logs": {
@@ -646,6 +668,15 @@
       "lines": 5215,
       "gzip_bytes": null,
       "cutId": "653bccbf7356f2fbcd655673f2899b33d2bede03a5693e8c0c4182315b70e493",
+      "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
+      "generation": 1
+    },
+    "047fee4dd4d4316690c894f1072414ddd3a84c4d1f256f0f4cd55e30bd1c5d42": {
+      "url": null,
+      "bytes": 5327573,
+      "lines": 5601,
+      "gzip_bytes": null,
+      "cutId": "43485307903ac2f5466442615494ad32e69071add098eadaa7464988d60e3a0c",
       "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
       "generation": 1
     }

@@ -8,7 +8,7 @@ from unittest.mock import Mock, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from factory.commands import store
-from factory.operational import database, local, local_views
+from factory.operational import database, follow, local, local_inputs, local_views, project, wake
 
 
 class Pause(unittest.TestCase):
@@ -88,6 +88,28 @@ class Pause(unittest.TestCase):
         self.moving = False
         self.session.refresh(self.db)
         self.assertEqual(local.discards(self.db, self.session.scope), 0)
+
+    def test_an_early_wake_during_a_pause_is_checked_again_shortly_after(self):
+        waits = []
+
+        def wait(seconds):
+            waits.append(seconds)
+            if len(waits) == 3:
+                raise database.Error("stopped")
+            return len(waits) == 1  # The ledger signals before its commit can be read.
+
+        self.duration = 5
+        with (patch.object(follow, "Code"), patch.object(follow.source, "path"), patch.object(follow.source, "repository", return_value="fixture"),
+              patch.object(database, "config", return_value=SimpleNamespace(sources=("writer",))), patch.object(database, "checkpoint"),
+              patch.object(database, "writer") as writer, patch.object(project, "catch_up") as ledger,
+              patch.object(local_inputs, "Tracker"), patch.object(local_inputs, "watch", return_value=()),
+              patch.object(local, "Session", return_value=self.session), patch.object(follow.query, "read", return_value={"state": "current"}),
+              patch.object(wake, "watch") as watch):
+            writer.return_value.__enter__.return_value = self.db
+            watch.return_value.__enter__.return_value = wait
+            self.assertEqual([page["state"] for page in follow.ingest(self.root, follow=True, local=True)], ["current", "stopped"])
+        self.assertEqual(waits, [15, 0.2, 15])
+        self.assertEqual((self.read.call_count, ledger.call_count), (1, 4))
 
     def test_one_shot_and_independent_compare_always_use_new_lookups(self):
         with patch.object(local.observe, "read", return_value={"snapshot": {"views": {"queue": "available"}},

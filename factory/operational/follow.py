@@ -78,7 +78,7 @@ def ingest(root, *, follow=False, local=False):
                     # An early WAL write can signal before COMMIT. Check once more after it settles.
                     interval = 0.2 if woken else wake.LIVENESS
                     if session and session.remaining():
-                        interval = session.wait_time(wake.LIVENESS)
+                        interval = session.wait_time(interval)  # still 0.2 s after a wake: the ledger goes on during a pause
                     elif problem:
                         interval = min(1.0, interval)
                     elif session:
