@@ -122,6 +122,8 @@ def check(*, from_: "REV" = None):
     stop = [name for name, run in done.items() if run.code]
     lines = [line for name, run in done.items() for line in said_check(name, run)]
     data = {name: {"exit": run.code, "log": str(run.log)} for name, run in done.items()}
+    if summary := tests.account(done["tests"].text).get("replaySummary"):
+        data["tests"]["replaySummary"] = summary
     lessons, evidence = tests.handoff(files, from_, done["tests"].text)
     if evidence:
         data["tests"].update(evidence)

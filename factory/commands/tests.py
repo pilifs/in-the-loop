@@ -58,6 +58,11 @@ def said(run: Said, seconds: float) -> list[str]:
         return [f"the tests did not run to their end (exit {run.code}, {seconds:.0f} s)", *run.end()]
     total = rows[-1].partition(" tier: ")[2] or rows[-1]
     lines = [f"tests: {total.partition(';')[0]} ({seconds:.0f} s)"]
+    if saved := data.get("replaySummary"):
+        counts = saved["counts"]
+        detail = ", ".join(f"{n} {name}" for name, n in sorted(counts.items()))
+        state = "" if saved["complete"] else " · incomplete"
+        lines.append(f"saved cases  {detail or 'no evidence'}{state} · history {saved['history']}")
     for suite in data["suites"]:
         first = suite.get("firstFailure") or {}
         lines.append(f"  {'failed' if suite['state'] == 'failed/incomplete' else 'failed once, passed again'}: {suite['target']}")

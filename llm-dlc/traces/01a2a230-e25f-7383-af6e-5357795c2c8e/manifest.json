@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T09:18:20.560Z",
-  "ended": "2026-12-25T22:02:22.333Z",
-  "duration_seconds": 218642,
+  "ended": "2026-12-25T22:06:44.846Z",
+  "duration_seconds": 218904,
   "stats": {
     "turns": 30,
-    "api_calls": 4915,
-    "tool_calls": 10296,
-    "tool_errors": 129,
+    "api_calls": 4941,
+    "tool_calls": 10343,
+    "tool_errors": 130,
     "compactions": 10,
     "peak_context_tokens": 550314,
     "usage": {
-      "input_tokens": 5744923,
-      "output_tokens": 1535817,
-      "cache_read_input_tokens": 1362410454,
+      "input_tokens": 5762065,
+      "output_tokens": 1544600,
+      "cache_read_input_tokens": 1371562334,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 5120,
-    "exec": 4679,
-    "apply_patch": 298,
+    "Bash": 5137,
+    "exec": 4705,
+    "apply_patch": 302,
     "sleep": 184,
     "send_message_to_user_async": 14,
     "request_user_input_async": 1
@@ -269,9 +269,12 @@
     "~/code/in-the-loop-u33-keeper/jobs/README.md",
     "~/code/in-the-loop-u33-keeper/jobs/test_setup.py",
     "~/code/in-the-loop-u33-keeper/lib/tools/escapes.py",
+    "~/code/in-the-loop-u33-keeper/lib/tools/guard_links.py",
     "~/code/in-the-loop-u33-keeper/lib/tools/replay.py",
+    "~/code/in-the-loop-u33-keeper/lib/tools/run_evidence.py",
     "~/code/in-the-loop-u33-keeper/lib/tools/test_costs.py",
     "~/code/in-the-loop-u33-keeper/lib/tools/test_escapes.py",
+    "~/code/in-the-loop-u33-keeper/lib/tools/test_guard_links.py",
     "~/code/in-the-loop-u33-keeper/llm-dlc/README.md",
     "~/code/in-the-loop-u33-keeper/llm-dlc/durable-briefs.md",
     "~/code/in-the-loop-u33-keeper/llm-dlc/loops/itl-test-strategy-1-results.md",
@@ -428,24 +431,24 @@
     {
       "index": 10,
       "started": "2026-12-25T18:39:35.079Z",
-      "ended": "2026-12-25T22:02:22.333Z",
+      "ended": "2026-12-25T22:06:44.846Z",
       "turns": 3,
-      "api_calls": 280,
+      "api_calls": 306,
       "usage": {
-        "input_tokens": 336077,
-        "output_tokens": 90817,
-        "cache_read_input_tokens": 59933555,
+        "input_tokens": 353219,
+        "output_tokens": 99600,
+        "cache_read_input_tokens": 69085435,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 343490
+      "peak_context_tokens": 360438
     }
   ],
   "log": {
-    "sha256": "641954dc5fbcda6e95f06280c9a2f256f7665d03d28bacbb0d7875ccc7a8fe07",
-    "bytes": 47928873,
-    "lines": 40356,
+    "sha256": "81070160adeb1a6e53393b35d543bf8166c3677d0497440e59235c05fae0d2e5",
+    "bytes": 48085889,
+    "lines": 40561,
     "gzip_bytes": null,
-    "cutId": "165abfa542a0ef478d7e183562a6db6386e11363c4f207f2d8a57906b3f514cf",
+    "cutId": "03b8c28278d082bc38cf98f6bd315904efb21f309c5a74f7e33ce2327154fa48",
     "generation": 1,
     "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e"
   },
@@ -1210,6 +1213,14 @@
       "summary": "Check regression links against tests and reviewed replay cases",
       "body": "Match source declarations to the inventory and the escape record in both directions. Validate a saved guard by component, case ID and the digest of the input and effective answer. Preserve linked cases when saving again. Check affected parent obligations from the normal changed test command including dry runs. Quick run 9b10086717aa45dda0c50dcf0a6b5372 passed 1608 tests and 199 saved cases on the line with the Rust visibility fix. No slow suites ran.",
       "log_sha256": "641954dc5fbcda6e95f06280c9a2f256f7665d03d28bacbb0d7875ccc7a8fe07"
+    },
+    {
+      "change_id": "mxtkzrqsuyxnmyrkwnyrxswstvqvntuw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep exact replay outcomes from the pass that ran the tests",
+      "body": "Record the saved case ID, digest and result without extra calls or raw answers. Keep history completeness separate. Include compact counts in the existing quick reports and bind attempts to a run. Protect replay replacements and previously open gaps found during review. The isolated VF-150 case reported mismatch on aca4df77ca7b and matched on da185afa0a32 with both commands exiting zero. Quick run df41f798c95f482c8dc2a2ed42319906 passed 1622 tests and 199 cases. No slow suites ran.",
+      "log_sha256": "81070160adeb1a6e53393b35d543bf8166c3677d0497440e59235c05fae0d2e5"
     }
   ],
   "logs": {
@@ -1993,6 +2004,15 @@
       "lines": 40356,
       "gzip_bytes": null,
       "cutId": "165abfa542a0ef478d7e183562a6db6386e11363c4f207f2d8a57906b3f514cf",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
+    "81070160adeb1a6e53393b35d543bf8166c3677d0497440e59235c05fae0d2e5": {
+      "url": null,
+      "bytes": 48085889,
+      "lines": 40561,
+      "gzip_bytes": null,
+      "cutId": "03b8c28278d082bc38cf98f6bd315904efb21f309c5a74f7e33ce2327154fa48",
       "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
       "generation": 1
     }

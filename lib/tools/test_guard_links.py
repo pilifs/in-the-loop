@@ -1,13 +1,18 @@
 """Link checks use temporary source, inventory and replay data only."""
+import contextlib
+import io
 import json
+import sys
 from pathlib import Path
 from types import SimpleNamespace
 import tempfile
 import unittest
 from unittest.mock import patch
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 import guard_links as links
 import replay
+import run_evidence
 
 
 class Links(unittest.TestCase):
@@ -40,9 +45,14 @@ class Links(unittest.TestCase):
 
     def test_replacement_and_reopened_gap_are_explicit_and_a_new_digest_needs_new_evidence(self):
         self.assertTrue(links.changes(self.row, {}))
-        self.assertFalse(links.changes(self.row, dict(gap="lost", owner="reviewer", next="rebuild", settledBy="fail then pass")))
+        gap = dict(gap="lost", owner="reviewer", next="rebuild", settledBy="fail then pass")
+        self.assertFalse(links.changes(self.row, gap))
+        self.assertTrue(links.changes({**self.row, **gap}, gap))
         replacement = {"selector": "test_reader.py::Test.test_pin", "replaces": self.guard["selector"]}
         self.assertFalse(links.changes(self.row, {"guards": [replacement]}))
+        self.assertTrue(links.changes({"guards": [self.guard, replacement]}, {"guards": [replacement]}))
+        renamed = dict(replacement, selector="replays/example/new.json", digest="b" * 64)
+        self.assertTrue(links.changes(self.row, {"guards": [renamed]}))
         new = dict(self.guard, digest="c" * 64, reason="smaller record")
         self.assertTrue(links.changes(self.row, {"guards": [new]}))
         new["demonstration"] = dict(kind="reconstruction", evidence="new.md", digest=new["digest"])
@@ -55,7 +65,7 @@ class Links(unittest.TestCase):
             ("python", "test_read.py", "Test.test_pin",
              f"class Test(unittest.TestCase):\n    # guards: {self.key}\n    def test_pin(self): pass\n"),
             ("rust", "lib/tests/reader.rs", "pin::test_pin",
-             f"mod pin {{\n// guards: {self.key}\n#[test]\nfn test_pin() {{}}\n}}\n"),
+             f'mod pin {{\n// guards: {self.key}\n/// Check the pin\n#[test]\n#[ignore =\n "manual"]\nfn test_pin() {{}}\n}}\n'),
         ):
             path = self.root / file
             path.parent.mkdir(exist_ok=True, parents=True)
@@ -83,6 +93,51 @@ class Links(unittest.TestCase):
             self.assertEqual(json.loads(self.path.read_text()), self.case)
             replay.save(component, again=True)
         self.assertEqual(json.loads(self.path.read_text()), self.case)
+
+    def test_saved_outcomes_come_from_one_call_each_and_store_no_answer_or_exception_text(self):
+        def refuse(_):
+            (self.root / "forbidden").write_text("private")
+
+        def late(_):
+            raise TimeoutError("private")
+
+        for ask, status in ((lambda _: True, "matched"), (lambda _: False, "mismatch"), (refuse, "refused"), (late, "timed out")):
+            seen = []
+            component = SimpleNamespace(name="example", folder=self.folder, broken=None,
+                                        answer=lambda x: seen.append(x) or ask(x))
+            data = []
+            with patch.object(replay, "components", return_value=[component]), patch.object(replay, "ROOT", self.root):
+                _, loaded = replay.run(outcomes=data)
+            self.assertTrue(loaded)
+            self.assertEqual(seen, [self.case["input"]])
+            self.assertEqual(data, [dict(component="example", file=self.path.name, id="first",
+                                         digest=self.guard["digest"], status=status)])
+
+    def test_no_selection_still_checks_links_and_only_link_or_replay_edits_need_the_saved_pass(self):
+        import test_costs as tc
+        doc = self.root / "inventory.json"
+        doc.write_text('{"python":[],"rust":[]}')
+        with (patch.object(tc, "ROOT", self.root), patch.object(tc, "selected_runs", return_value=[]),
+              patch.object(tc.quick_tests, "times", return_value={}), patch.object(tc.subprocess, "Popen") as launch):
+            for file, expected in [("", False), (tc.INVENTORY_PATH, False), ("verification/findings.md", False),
+                                   ("replays/example/pin.json", True), (links.escapes.FOLDER + "/one.json", True)]:
+                out = io.StringIO()
+                with contextlib.redirect_stdout(out):
+                    self.assertEqual(tc.run_tier("default", doc, self.root, changed=[file] if file else [], dry_run=True), 0)
+                self.assertEqual("replay.py run" in out.getvalue(), expected)
+                self.assertNotIn("--history", out.getvalue())
+            launch.assert_not_called()
+
+    def test_a_missing_private_result_cannot_be_certified_from_console_text(self):
+        run = object.__new__(run_evidence.Run)
+        run.doc = {"replays": "replays: 1 saved cases agree"}
+        evidence = self.root / "outcomes.json"
+        run.saved_replays(evidence, 0)
+        self.assertFalse(run.doc["replaySummary"]["complete"])
+        evidence.write_text(json.dumps(dict(schema="saved-replays/v1", complete=True, history="incomplete",
+                                            cases=[{"status": "mismatch"}])))
+        run.saved_replays(evidence, 0)
+        self.assertEqual(run.doc["replaySummary"], dict(complete=True, history="incomplete", counts={"mismatch": 1}))
 
 
 if __name__ == "__main__":

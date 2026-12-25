@@ -1625,13 +1625,15 @@ def run_tier(
     runs = selected_runs(tier, doc, root, only, tests, test_threads, changed, dry_run)
     changed_scope = "changed" if slow else "changed-quick"
     here = Path(root).resolve() == ROOT
+    replay_selected = here and tier == "default" and only != "rust" and not tests
+    replay_only = replay_selected and any(f.startswith(("replays/", "llm-dlc/regressions/")) for f in changed or ())
     known = quick_tests.times() if here else {}
     if tier == "default" and changed is not None and not slow:
         runs, left = quick_tests.only(runs, doc, changed, parents, Path(root), known)
         if left:
             print(f"  {left} tests that take over {quick_tests.LIMIT} s are left for --slow")
     if changed is not None:
-        if not runs:
+        if not runs and not replay_only:
             if not dry_run:
                 import default_run
 
@@ -1650,6 +1652,8 @@ def run_tier(
     if dry_run:
         for label, argv, env, cwd in runs:
             print(_shown(argv, env))
+        if replay_selected:
+            print("python3 lib/tools/replay.py run" + (" --history" if slow or changed is None else ""))
         return 0
     # A folder of this run's own for what the tools keep (tests_own), gone with the run: a state folder left by an
     # earlier run could hold a journal of an operation its test never finished, for the next one to recover.
@@ -1703,12 +1707,15 @@ def run_tier(
     background = ThreadPoolExecutor(max_workers=1) if cargo and not serial else None
     future = background.submit(rust) if background else None
     replays = None
-    if here and tier == "default" and only != "rust" and not tests:
-        replays = subprocess.Popen([sys.executable, str(ROOT / "lib/tools/replay.py"), "run", *([] if changed is not None and not slow else ["--history"])],
+    if replay_selected:
+        outcomes = scratch / "replays.json"
+        replays = subprocess.Popen([sys.executable, str(ROOT / "lib/tools/replay.py"), "run", "--outcomes", str(outcomes),
+                                    *([] if changed is not None and not slow else ["--history"])],
                                    stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     failed, flaky, suites = python_results(runs, journal, retry, python_jobs, root, known, brief=changed is not None)
     if replays:  # a difference is a warning: the change may intend it
         said = replays.communicate()[0].rstrip()
+        journal.saved_replays(outcomes, replays.returncode)
         if replays.returncode or not said:
             said = f"replays: incomplete (exit {replays.returncode})\n{said}"
         journal.doc["replays"] = said.partition("\n")[0]

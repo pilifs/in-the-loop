@@ -29,10 +29,11 @@ def _sources(root, file, target):
                  for m in c.body if isinstance(m, (ast.FunctionDef, ast.AsyncFunctionDef)) and f"{c.name}.{m.name}" in found]
     else:
         prefix = cost_inventory._module_prefix(Path(file)) if "/src/" in file else ()
-        items = [(i["name"], i["line"] - 1) for i in cost_inventory.rust_items(text, prefix) if i.get("test")]
+        items = [(i["name"], text.count("\n", 0, text.rfind(i["attrs"][0], 0, i["start"])))
+                 for i in cost_inventory.rust_items(text, prefix) if i.get("test")]
     keys = defaultdict(list)
     for name, index in items:
-        while index and lines[index-1].lstrip().startswith("#["):
+        while index and lines[index-1].lstrip().startswith("///"):
             index -= 1
         marked = MARK.fullmatch(lines[index-1]) if index else None
         keys[f"{target}::{name}"].append(marked[1].split() if marked else [])
@@ -87,6 +88,7 @@ def demonstrated(guard):
 def inspect(root, rows, changed=(), inventory=None):
     """Return resolved guards and metadata errors. Never import or run the selected tests."""
     import test_costs
+    root = Path(root).resolve()
     sources, cases, links, errors = {}, {}, [], []
     wanted = defaultdict(Counter)
     for row in rows:
@@ -126,15 +128,18 @@ def changes(old, row):
     """Reconcile each affected parent's obligations. Git retains the original discrimination evidence."""
     errors = []
     now = {g["selector"]: g for g in row.get("guards", [])}
+    prior = set(escapes.selectors(old))
     for guard in old.get("guards", []):
         key = guard["selector"]
-        if key not in now:
-            if (any(g.get("replaces") == key for g in now.values()) or
-                    all(str(row.get(k) or "").strip() for k in ("gap", "owner", "next", "settledBy"))):
+        new = now.get(key)
+        if not new:
+            new = next((g for k, g in now.items() if k not in prior and g.get("replaces") == key), None)
+        if not new:
+            if (row.get("gap") != old.get("gap") and
+                    all(isinstance(row.get(k), str) and row[k].strip() for k in ("gap", "owner", "next", "settledBy"))):
                 continue
             errors.append(f"{key} · name a replacement or reopen the gap")
-        elif guard.get("digest") and guard["digest"] != now[key].get("digest"):
-            new = now[key]
+        elif guard.get("digest") and new["selector"].startswith("replays/") and guard["digest"] != new.get("digest"):
             if (not new.get("reason", "").strip() or not demonstrated(new) or not new.get("digest")
                     or new["demonstration"]["evidence"] == (guard.get("demonstration") or {}).get("evidence")):
                 errors.append(f"{key} · changed replay needs a reason and fresh discrimination evidence")
@@ -145,6 +150,7 @@ def validate(root, changed, parents):
     """The shared preflight for factory change check and direct --changed runs, including dry runs."""
     if not changed:
         return []
+    root = Path(root).resolve()
     rows = escapes.records(root)
     _, errors = inspect(root, rows, changed)
     files = [f for f in changed if Path(f).parent == Path(escapes.FOLDER) and f.endswith(".json")]

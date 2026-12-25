@@ -469,10 +469,11 @@ def notices(component, saved, change):
 
 # --- the commands -------------------------------------------------------------------------------------------------
 
-def run(names=(), code=ROOT):
+def run(names=(), code=ROOT, *, outcomes=None):
     """Ask every saved case. Returns the lines to print and whether every component could be asked."""
     began, asked, differ, problems, loaded = time.perf_counter(), 0, [], [], True
     every = list(components(names, code))
+    linked, checked = guards(), []
     if not every:
         return ["replays: not run, no components"], False
     for component in every:
@@ -485,10 +486,19 @@ def run(names=(), code=ROOT):
         for path, case in saved.items():
             one = time.perf_counter()
             try:
-                lines = difference(right(case), ask(component, case["input"]))
+                answer = ask(component, case["input"])
+                lines = difference(right(case), answer)
+                status = "mismatch" if lines else "matched"
+                if isinstance(answer, dict) and "raises" in answer and lines:
+                    status = "timed out" if answer["raises"] == "TimeoutError" else "unavailable"
             except Refused as error:
-                lines = [str(error)]
+                lines, status = [str(error)], "refused"
             asked += 1
+            if outcomes is not None:
+                outcomes.append(dict(component=component.name, id=case["id"], file=path.name,
+                                     digest=case_digest(case), status=status))
+            if path in linked:
+                checked.append(f"  {component.name}/{path.stem}  {case['id']}  {status}  {' '.join(linked[path])}")
             if lines:
                 differ.append(f"  {component.name}/{path.stem}: {'; '.join(lines[:4])}" + (f"; {len(lines) - 4} more" if len(lines) > 4 else ""))
             if (took := time.perf_counter() - one) > CASE_LIMIT:
@@ -496,6 +506,7 @@ def run(names=(), code=ROOT):
         if (took := time.perf_counter() - start) > SET_LIMIT:
             problems.append(f"  {component.name}: slow, {took:.1f} s for its saved cases")
     took = f"({time.perf_counter() - began:.2f} s)"
+    problems.extend(checked)
     if differ:
         return [f"replays: {len(differ)} of {asked} saved cases differ {took}", *differ, *problems,
                 "  Intended? `python3 lib/tools/replay.py accept COMPONENT --why TEXT`. Otherwise find the cause."], loaded
@@ -529,7 +540,9 @@ def history(component):
              + f" ({time.perf_counter() - began:.1f} s)"]
     first = dict(reversed(new))
     lines += [f"  {n} × {text} (first: {first[text]})" for text, n in Counter(text for text, _ in new).most_common(8)]
-    return lines + (gone(component.name, total) if getattr(component, "OUTSIDE_GIT", False) else [])
+    missing = gone(component.name, total) if getattr(component, "OUTSIDE_GIT", False) else []
+    component.missing = bool(missing)
+    return lines + missing
 
 
 def gone(name, total):
@@ -545,10 +558,12 @@ def all_of(name, code):
     """What the history of one component says, in a process of its own."""
     component, = components([name], code)
     try:
-        return [f"{name}: not run, {component.broken}"] if component.broken else history(component)
+        if component.broken:
+            return [f"{name}: not run, {component.broken}"], False
+        return history(component), not component.missing
     except Exception as error:  # Private history errors can contain fragments of client output.
         detail = "" if hasattr(component, "public") else ": " + _short(str(error))
-        return [f"{name}: not run, {type(error).__name__}{detail}"]
+        return [f"{name}: not run, {type(error).__name__}{detail}"], False
 
 
 def save(component, again=False):
@@ -842,6 +857,7 @@ def main(argv=None):
     p = sub.add_parser("run", help="ask every saved case")
     p.add_argument("components", nargs="*")
     p.add_argument("--history", action="store_true", help="then every record on this machine")
+    p.add_argument("--outcomes", type=Path, metavar="FILE", help="write private saved-case results from this pass")
     p.add_argument("--code", metavar="REV", help="ask the code of another revision: what would the cases have said?")
     p = sub.add_parser("save", help="add the records that the saved cases don't stand for yet, or the one that showed a defect")
     p.add_argument("component")
@@ -875,15 +891,23 @@ def main(argv=None):
         experiment.require()
     if a.command == "run":
         with code_of(a.code) if a.code else contextlib.nullcontext(ROOT) as code:
-            lines, loaded = run(a.components, code)
+            outcomes = [] if a.outcomes else None
+            lines, loaded = run(a.components, code, outcomes=outcomes)
             print("\n".join(lines), flush=True)
+            history_state = "not requested" if not a.history else "incomplete"
             if a.history and any(REPLAYS.glob("*/component.py")):
                 began, names = time.perf_counter(), a.components or [path.parent.name for path in sorted(REPLAYS.glob("*/component.py"))]
+                history_state = "complete"
                 with ProcessPoolExecutor(len(names), multiprocessing.get_context("fork")) as pool:
-                    for lines in pool.map(all_of, names, [code] * len(names)):
+                    for lines, complete in pool.map(all_of, names, [code] * len(names)):
+                        if not complete:
+                            history_state = "incomplete"
                         print("\n".join(lines), flush=True)
                 if (took := time.perf_counter() - began) > HISTORY_LIMIT:
                     print(f"slow: {took:.0f} s for all history")
+            if a.outcomes:
+                from run_evidence import save as store
+                store(a.outcomes, dict(schema="saved-replays/v1", complete=loaded, history=history_state, cases=outcomes))
         return int(not loaded)
     if a.command == "review":
         print("\n".join(review(a.base)))
