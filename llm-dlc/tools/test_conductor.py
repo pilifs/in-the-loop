@@ -8,8 +8,11 @@ import json
 import subprocess
 import sys
 import tempfile
+import threading
 import time
+import types
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from unittest import mock
 
@@ -17,6 +20,7 @@ from factory.briefs import compaction_watch, conductor
 import decisions
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
+from child_processes import until  # noqa: E402
 
 
 def call(*argv):
@@ -24,6 +28,34 @@ def call(*argv):
     with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
         status = conductor.main([str(a) for a in argv])
     return status, out.getvalue(), err.getvalue()
+
+
+@contextlib.contextmanager
+def slow_answers():
+    """ANSWER(directory, n, verdict, reason) starts an answer in a thread and returns when it is about to be published. That
+    goes on once another caller waits for the lock, or once THROUGH() says that the other one got past it without waiting.
+    A wait that never ends fails after 5 seconds, one for a lock too."""
+    about, other, flock = threading.Event(), threading.Event(), conductor.fcntl.flock
+
+    def publish():
+        about.set()
+        until(other.is_set, seconds=5)
+
+    def lock(file, how):
+        def taken():
+            with contextlib.suppress(BlockingIOError):
+                flock(file, how | conductor.fcntl.LOCK_NB)
+                return True
+        if about.is_set():
+            other.set()
+        until(taken, seconds=5)
+
+    def answer(*args):
+        running = pool.submit(conductor.cmd_decide, *args, first=publish)
+        until(about.is_set, seconds=5)
+        return running
+    with mock.patch.object(conductor.fcntl, "flock", lock), ThreadPoolExecutor(1) as pool:
+        yield answer, other.set
 
 
 class ConductorTest(unittest.TestCase):
@@ -52,7 +84,6 @@ class ConductorTest(unittest.TestCase):
 
     def test_events_added_at_once_each_get_a_number_of_their_own(self):
         # two loops that share a directory and end together each ask their watcher
-        import threading
         read, start = conductor.read_events, threading.Barrier(8)
 
         def slow(directory):  # the gap between counting the events and writing one, made wide
@@ -148,7 +179,6 @@ class ConductorTest(unittest.TestCase):
         self.assertEqual(call("decide", self.dir, 2, "finished", "--reason", "made up")[0], 2)
 
     def test_ask_prints_the_verdict_and_its_reason_or_none_after_the_deadline(self):
-        import threading
         answer = threading.Timer(0.5, lambda: conductor.cmd_decide(self.dir, 1, "waiting", "its last proof  is queued"))
         answer.start()
         status, out, _ = call("ask", self.dir, "cycle", "--answers", "finished,continue,waiting", "--wait", 30,
@@ -159,14 +189,31 @@ class ConductorTest(unittest.TestCase):
         self.assertEqual((asked["cycle"], asked["item"]), (3, "007"), "an item stays text")
         self.assertEqual(call("ask", self.dir, "example", "--answers", "continue,stop", "--wait", 0.2)[1], "none\n")
 
+    def test_at_the_deadline_an_answer_counts_by_when_it_was_checked_not_by_when_it_is_published(self):
+        for n, (late, says) in enumerate(((False, "stop\tso it is"), (True, "none")), 1):
+            with self.subTest(late=late), slow_answers() as (answer, through), contextlib.redirect_stdout(io.StringIO()):
+                clock, answers = [1e9], []
+
+                def sleep(seconds):  # the loop's. Its next look comes after the deadline
+                    if late:
+                        clock[0] += 60.002
+                        answers.append(conductor.cmd_decide(self.dir, n, "stop", "so it is"))
+                    else:
+                        answers.append(answer(self.dir, n, "stop", "so it is").result)
+                        clock[0] += 60
+                with mock.patch.object(conductor, "time", types.SimpleNamespace(time=lambda: clock[0], sleep=sleep)):
+                    said = call("ask", self.dir, "run", "--answers", "continue,stop", "--wait", 60)[1].splitlines()
+                    through()
+                    self.assertEqual([a if late else a(5) for a in answers], [0])
+                self.assertIn(says, said)
+                self.assertEqual(any("after its deadline" in line for line in said), late)
+
     def test_a_note_asks_nothing(self):
         call("note", self.dir, "cycle-start", "cycle=1", "item=901")
         self.assertIsNone(conductor.pending(self.dir))
         self.assertEqual(conductor.read_events(self.dir)[0]["type"], "cycle-start")
 
     def test_commands_cannot_be_taken_while_an_append_is_open(self):
-        import threading
-        from concurrent.futures import ThreadPoolExecutor
         opened, resume, reading = threading.Event(), threading.Event(), threading.Event()
 
         def pause(path, *args, **kwargs):
@@ -268,6 +315,24 @@ class DecisionRecordTest(unittest.TestCase):
                       call("decide", self.dir, self.ask(), "waiting", "--reason", "its proof is queued", "--confidence", "medium")[1])
         d = decisions.fold(decisions.read("prove-change", self.records))["prove-change-D002"]
         self.assertEqual(d["review"], {"state": "flagged", "why": "medium-confidence"})
+
+    def test_of_two_answers_at_once_one_counts_and_the_other_is_told_which(self):
+        for wins, loses, broken in (("continue", "finished", None), ("finished", "continue", OSError("disk full"))):
+            with self.subTest(wins=wins), slow_answers() as (answer, through), contextlib.redirect_stdout(io.StringIO()), \
+                    contextlib.redirect_stderr(io.StringIO()) as err, \
+                    mock.patch.object(conductor, "record_decision", side_effect=broken, wraps=conductor.record_decision) as record:
+                n = self.ask()
+                first = answer(self.dir, n, wins, "came first")
+                second = conductor.cmd_decide(self.dir, n, loses, "came second")
+                through()
+                self.assertEqual((first.result(5), second), (0, 2))
+                self.assertIn(f"event {n} already has its verdict: {wins}", err.getvalue())
+                self.assertEqual([c.args[1:4] for c in record.call_args_list], [(conductor.numbered(self.dir, n), wins, "came first")])
+                verdict = conductor.read_verdict(self.dir, n)
+                self.assertEqual((verdict["verdict"], verdict["reason"]), (wins, "came first"))
+                self.assertEqual(list(self.dir.glob("*.tmp")), [])
+        made = decisions.fold(decisions.read("prove-change", self.records))
+        self.assertEqual([d["decision"]["option"] for d in made.values()], ["continue"], "the second record failed, and its verdict stands")
 
     def test_a_late_verdict_decided_nothing_and_is_not_recorded(self):
         self.assertEqual(call("decide", self.dir, self.ask(seconds=-1), "finished", "--reason", "too late")[0], 0)
@@ -385,9 +450,12 @@ class Compactions(unittest.TestCase):
         watch = self.watch(FEATURE_LOOP_CONDUCTOR_WAIT="0")
         self.ask(watch)
         watch.waiter.join(2)
-        self.assertIn("no verdict came from the conductor", Path(self.files["LOOP_WATCH_NOTES"]).read_text())
+        late = conductor.append_event(self.dir, type="compaction", needsVerdict=True, deadline=time.time() - 1)
+        self.assertEqual(call("decide", self.dir, late["n"], "stop", "--reason", "too late")[0], 0)
+        watch._settle(late, "compacted", None)
+        self.assertEqual(Path(self.files["LOOP_WATCH_NOTES"]).read_text().count("no verdict came from the conductor"), 2)
         self.assertFalse(Path(self.files["LOOP_WATCH_MARK"]).exists())
-        self.assertEqual(self.history.decision.call_args.args[1], "timeout-continue")
+        self.assertEqual([call.args[1] for call in self.history.decision.call_args_list], ["timeout-continue"] * 2)
 
 
 if __name__ == "__main__":

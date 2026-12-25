@@ -10,6 +10,7 @@ from __future__ import annotations
 import contextlib
 import hashlib
 import io
+import itertools
 import json
 import os
 import shutil
@@ -31,6 +32,7 @@ TOOLS = Path(__file__).resolve().parent
 CODEX_STANDIN = str(TOOLS.parents[1] / "factory/clients/codex_standin.py")
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
+from child_processes import ends_with, until  # noqa: E402
 
 PARENT = "0f0f0f0f-1111-4222-8333-444455556666"
 PROMPT = "Make the made-up thing work, and say when it does."
@@ -338,8 +340,8 @@ class ControllerEnd(unittest.TestCase):
                 conductor.append_event(run.dir, type="cycle-start", takesStop="yes")
                 asked = conductor.append_event(run.dir, type="compaction", needsVerdict=True, takesStop=told, deadline=time.time() + 60)
                 if told:
-                    with self.assertRaises(SystemExit):  # the raw command can't leave the stop for the agent
-                        conductor.main(["decide", str(run.dir), str(asked["n"]), "stop", "--reason", "made up"])
+                    with contextlib.redirect_stderr(io.StringIO()):  # the raw command can't leave the stop for the agent
+                        self.assertEqual(conductor.main(["decide", str(run.dir), str(asked["n"]), "stop", "--reason", "made up"]), 2)
                 self.assertEqual(single_run.cmd_answer(run, "stop", "it goes round in circles", "high"), 0)
                 self.assertEqual(conductor.read_verdict(run.dir, asked["n"])["verdict"], "stop")
                 self.assertEqual((run.dir / conductor.STOP).exists(), told)
@@ -387,26 +389,49 @@ class ControllerEnd(unittest.TestCase):
         self.assertEqual(says(), [0, 0, 0, 0])
 
     def test_an_answer_that_comes_too_late_stops_nothing(self):
-        answer = conductor.cmd_decide
-        for late in ("another answer", "the turn ended", "the next leg asks"):
-            with self.subTest(late=late), tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stderr(io.StringIO()):
+        watcher = lambda run, n: single_run.cmd_answer(run, "stop", "too late", "high")
+        direct = lambda run, n: conductor.main(["decide", str(run.dir), str(n), "stop", "--reason", "too late"])
+        cases = ((watcher, "another answer"), (watcher, "the turn ended"), (watcher, "the next leg asks"),
+                 (direct, "another answer"), (direct, "the next leg asks"))
+        for (answer, late), at in itertools.product(cases, ("read_events", "command_lock")):
+            with self.subTest(late=late, direct=answer is direct, at=at), tempfile.TemporaryDirectory() as tmp, \
+                    contextlib.redirect_stderr(io.StringIO()):
                 run = single_run.Run(Path(tmp), "fixture")
                 run.update(loop=dict(started=conductor.now(), pid=os.getpid()), legs=[{}])
-                n = conductor.append_event(run.dir, type="compaction", needsVerdict=True, takesStop=True, deadline=time.time() + 60)["n"]
+                ask = lambda: conductor.append_event(run.dir, type="compaction", needsVerdict=True, takesStop=answer is watcher, deadline=time.time() + 60)["n"]
+                n, real = ask(), getattr(conductor, at)
 
-                def meanwhile(*args):
+                def meanwhile(directory):  # right after the question was read, or right before the lock
+                    patched.stop()
+                    found = real(directory)
                     if late == "another answer":
                         conductor.verdict_path(run.dir, n).write_text('{"verdict": "continue"}')
                     elif late == "the turn ended":
                         conductor.append_event(run.dir, type="withdrawn", event=n)
-                    else:  # with a number that the leg before has used
-                        (run.dir / conductor.EVENTS).unlink()
-                        conductor.append_event(run.dir, type="compaction", needsVerdict=True, takesStop=True, deadline=time.time() + 90)
-                    return answer(*args)
-                with mock.patch.object(conductor, "cmd_decide", meanwhile):
-                    self.assertEqual(single_run.cmd_answer(run, "stop", "too late", "high"), 2)
+                    else:
+                        single_run.prepare_leg_files(run, False, "", "")
+                        self.assertEqual(ask(), n, "with the number that the leg before has used")
+                    return found
+                patched = mock.patch.object(conductor, at, meanwhile)
+                patched.start()
+                self.addCleanup(patched.stop)
+                self.assertEqual(answer(run, n), 2)
+                self.assertNotEqual((conductor.read_verdict(run.dir, n) or {}).get("verdict"), "stop")
                 self.assertFalse((run.dir / conductor.STOP).exists() or (run.dir / conductor.COMMANDS).exists())
                 self.assertIsNone(run.read().get("stopAsked"))
+
+    def test_a_watcher_who_comes_second_is_told_which_answer_counts(self):
+        run = single_run.Run(Path(self.enterContext(tempfile.TemporaryDirectory())), "fixture")
+        answer = lambda verdict: single_run.cmd_answer(run, verdict, "made up", "high")
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()) as err:
+            n = conductor.append_event(run.dir, type="run", needsVerdict=True, deadline=time.time() + 60)["n"]
+            self.assertEqual((answer("stop"), answer("continue")), (0, 2))
+            conductor.append_event(run.dir, type="ended")
+            self.assertEqual(answer("continue"), 2)
+            self.assertEqual(err.getvalue(), f"event {n} already has its verdict: stop\n" * 2)
+            conductor.append_event(run.dir, type="run", needsVerdict=True, deadline=time.time() - 1)
+            with self.assertRaisesRegex(single_run.Problem, "past its deadline"):
+                answer("continue")
 
     def test_wait_uses_the_latest_end_even_when_it_arrives_after_the_first_poll(self):
         with tempfile.TemporaryDirectory() as tmp, mock.patch.object(single_run, "state", return_value={}):
@@ -1455,15 +1480,16 @@ class HungWaits(unittest.TestCase):
         root = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, root, True)
         target = f"made-up-target-{os.getpid()}-{time.time_ns()}"
-        hung = subprocess.Popen(["bash", "-c", f"until ! pgrep -f '{target}-gone' >/dev/null; do sleep 1; done"])
-        waiting = subprocess.Popen(["bash", "-c", f"exec -a '{target}-here' sleep 60"])  # what the second wait waits for
-        working = subprocess.Popen(["bash", "-c", f"until ! pgrep -f '{target}-here' >/dev/null; do sleep 1; done"])
-        for p in (hung, waiting, working):
-            self.addCleanup(lambda p=p: (p.kill(), p.wait()))
+        start = lambda script: ends_with(self, subprocess.Popen(["bash", "-c", script], start_new_session=True))
+        waiting = start(f"exec -a '{target}-here' sleep 60")  # what the second wait waits for
+        until(lambda: Path(f"/proc/{waiting.pid}/cmdline").read_text().startswith(target), waiting)  # `exec` leaves it nameless for a moment
+        hung = start(f"until ! pgrep -f '{target}-gone' >/dev/null; do sleep 1; done")
+        working = start(f"until ! pgrep -f '{target}-here' >/dev/null; do sleep 1; done")
+        asleep = lambda: {p["ppid"] for p in single_run.processes().values() if p["cmd"] == "sleep 1"}
+        until(lambda: {hung.pid, working.pid} <= asleep(), hung, working)  # each has looked once
         run = single_run.Run(root, "made-up")
         run.dir.mkdir(parents=True)
         run.update(loop={"pid": os.getpid()})  # the test stands in for the run's loop: the waits are below it
-        time.sleep(0.5)
         out = io.StringIO()
         with contextlib.redirect_stdout(out):
             self.assertEqual(single_run.cmd_unhang(run, 0, dry_run=False), 0)
@@ -1506,12 +1532,13 @@ class HungWaits(unittest.TestCase):
         root = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, root, True)
         # The run's folder, with a stand-in for its pipeline: a wait with --timeout 0 answers as the real one does
-        # (exit 5 and the rows of a held batch, exit 3 for one at work), and any other wait stays open.
+        # (exit 5 and the rows of a held batch, exit 3 for one at work), and any other wait says so in a file and stays open.
         (root / "jobs").mkdir()
         (root / "jobs/pipeline.py").write_text(
             "import json, sys, time\n"
             "batch = sys.argv[sys.argv.index('--batch') + 1]\n"
             "if sys.argv[sys.argv.index('--timeout') + 1] != '0':\n"
+            "    open(batch, 'w').close()\n"
             "    time.sleep(120)\n"
             "held = batch == 'held-batch'\n"
             "print(json.dumps({'outcome': 'held' if held else 'timeout', 'rows': [\n"
@@ -1519,16 +1546,15 @@ class HungWaits(unittest.TestCase):
             "    {'row': 'withheld', 'job': 'j-withheld', 'state': 'blocked', 'held': None, 'why': 'readiness 0d0d was withheld at the fetch stage'},\n"
             "    {'row': 'done', 'job': 'j-done', 'state': 'collected', 'held': None, 'why': None}]}))\n"
             "sys.exit(5 if held else 3)\n")
-        waits = {name: subprocess.Popen([sys.executable, "jobs/pipeline.py", "wait", "--batch", name, "--timeout", "7000"], cwd=root) for name in ("held-batch", "at-work")}
-        for p in waits.values():
-            self.addCleanup(lambda p=p: (p.kill(), p.wait()))
+        waits = {name: ends_with(self, subprocess.Popen([sys.executable, "jobs/pipeline.py", "wait", "--batch", name, "--timeout", "7000"], cwd=root))
+                 for name in ("held-batch", "at-work")}
+        until(lambda: all((root / name).exists() for name in waits), *waits.values())
         run = single_run.Run(root, "made-up")
         run.dir.mkdir(parents=True)
         run.update(loop={"pid": os.getpid()}, folder=str(root))  # the test stands in for the run's loop: the waits are below it
         gap = unittest.mock.patch.object(single_run, "BATCH_PROBE_GAP", 0.3)       # a batch is asked twice before its wait is ended
         gap.start()
         self.addCleanup(gap.stop)
-        time.sleep(0.5)
 
         def unhang(dry_run):
             out = io.StringIO()

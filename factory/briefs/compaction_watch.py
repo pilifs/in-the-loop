@@ -112,7 +112,7 @@ class Watch:
             self.over.wait(LOOK)
             verdict = conductor.read_verdict(self.directory, event["n"])
         with conductor.command_lock(self.directory):  # as every answer: one either came before this last look or is refused
-            verdict, over = conductor.read_verdict(self.directory, event["n"]), self.over.is_set()
+            verdict, over = conductor.read_verdict(self.directory, event["n"], event["deadline"]), self.over.is_set()
             if verdict is None and over:
                 conductor.append_event(self.directory, type="withdrawn", event=event["n"],
                                        note="the turn ended by itself before a verdict came: nothing to judge")

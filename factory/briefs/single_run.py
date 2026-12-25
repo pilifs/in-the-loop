@@ -1644,8 +1644,10 @@ def cmd_wait(run: Run, interval: float | None, timeout: float) -> int:
 
 def cmd_answer(run: Run, verdict: str, reason: str, confidence: str) -> int:
     event = conductor.pending(run.dir)
-    if event is None or not event.get("needsVerdict"):
-        raise Problem(f"no question of the run {run.name} is open (one that was is past its deadline: the loop went on without an answer)")
+    if event is None or not event.get("needsVerdict"):  # none is open: was another watcher first?
+        event = next((e for e in reversed(conductor.read_events(run.dir)) if e.get("needsVerdict")), None)
+        if event is None or conductor.read_verdict(run.dir, event["n"]) is None:
+            raise Problem(f"no question of the run {run.name} is open (one that was is past its deadline: the loop went on without an answer)")
     if verdict not in conductor.answers(event):
         raise Problem(f"the open question ({event.get('type')}) takes {' or '.join(conductor.answers(event))}, not {verdict}")
     first = None

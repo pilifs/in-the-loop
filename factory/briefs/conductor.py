@@ -64,6 +64,7 @@ from contextlib import contextmanager, suppress
 import fcntl
 import hashlib
 import json
+import math
 import os
 import re
 import shlex
@@ -131,12 +132,14 @@ def verdict_path(directory: Path, n: int) -> Path:
     return directory / f"verdict-{n}.json"
 
 
-def read_verdict(directory: Path, n: int) -> dict | None:
+def read_verdict(directory: Path, n: int, before: float = math.inf) -> dict | None:
+    """The verdict on event N, if one was given BEFORE that time."""
+    path = verdict_path(directory, n)
     try:
-        v = json.loads(verdict_path(directory, n).read_text())
+        v, given = json.loads(path.read_text()), path.stat().st_mtime
     except (FileNotFoundError, ValueError):
         return None
-    return v if isinstance(v, dict) and v.get("verdict") in VERDICTS else None
+    return v if isinstance(v, dict) and v.get("verdict") in VERDICTS and given < before else None
 
 
 def assessment_path(directory: Path, n: int) -> Path:
@@ -245,16 +248,24 @@ def record_decision(directory: Path, event: dict, verdict: str, reason: str, con
     return line["id"]
 
 
+def numbered(directory: Path, n: int) -> dict | None:
+    """Event N of the leg under way. The next leg numbers its events from 1 again."""
+    return next((e for e in read_events(directory) if e.get("n") == n), None)
+
+
 def cmd_decide(directory: Path, n: int, verdict: str, reason: str, confidence: str = "high", asked=None, first=None) -> int:
-    """Answer event N. ASKED is the question that was read: the answer then counts only while that very one is open, as the
-    next leg numbers its events from 1 again. FIRST is what goes with the answer, under the lock that every answer and the
-    end of a question take."""
-    event = asked or next((e for e in read_events(directory) if e.get("n") == n), None)
+    """Answer event N. The first answer counts, and only for the very question that was read. ASKED is that question if a
+    watcher was given it, and then it must still be open too. FIRST is what goes with the answer, under the lock that every
+    answer and the end of a question take."""
+    event = asked or numbered(directory, n)
     if event is None or not event.get("needsVerdict"):
         print(f"event {n} asks for no verdict", file=sys.stderr)
         return 2
     if verdict not in answers(event):
         print(f"event {n} ({event.get('type')}) takes {' or '.join(answers(event))}, not {verdict}", file=sys.stderr)
+        return 2
+    if verdict == "stop" and event.get("takesStop") and first is None:
+        print("answer this one with `single_run.py answer NAME stop`, which also leaves the stop for the agent", file=sys.stderr)
         return 2
     key = _rows(directory), "runs/go-on", directory.name
     by, digest = {"kind": "unknown"}, None
@@ -267,14 +278,16 @@ def cmd_decide(directory: Path, n: int, verdict: str, reason: str, confidence: s
         if (given := read_verdict(directory, n)) is not None:
             print(f"event {n} already has its verdict: {given['verdict']}", file=sys.stderr)
             return 2
-        if asked and pending(directory) != asked:
+        at = time.time()
+        late = event.get("deadline", 0) <= at
+        if (pending(directory) if asked else numbered(directory, n)) != event:
             print(f"event {n} is no longer open, so nothing was sent to the run", file=sys.stderr)
             return 2
-        late = event.get("deadline", 0) <= time.time()
         if first:
             first()
         tmp = verdict_path(directory, n).with_suffix(".tmp")
         tmp.write_text(json.dumps({"verdict": verdict, "reason": " ".join(reason.split()), "time": now(), "by": by, "assessment": digest}) + "\n")
+        os.utime(tmp, (at, at))  # whether it was in time, for a look after the deadline
         os.replace(tmp, verdict_path(directory, n))
     with decided.recording(*key):
         decided.save(*key, {"event": event, "assessment": digest}, {"verdict": verdict, "late": late}, by=by)
@@ -301,14 +314,17 @@ def fields(pairs: list[str]) -> dict:
 def cmd_ask(directory: Path, kind: str, takes: list[str], wait: float, pairs: list[str]) -> int:
     event = append_event(directory, type=kind, needsVerdict=True, answers=takes, deadline=time.time() + wait,
                          **fields(pairs))
-    while time.time() < event["deadline"]:
-        v = read_verdict(directory, event["n"])
+    while True:
+        left = event["deadline"] - time.time()
+        with command_lock(directory):  # as every answer: the look after the deadline finds each that came in time
+            v = read_verdict(directory, event["n"], event["deadline"])
         if v is not None and v["verdict"] in takes:
             print(f"{v['verdict']}\t{v.get('reason', '')}")
             return 0
-        time.sleep(1)
-    print("none")
-    return 0
+        if left <= 0:
+            print("none")
+            return 0
+        time.sleep(min(1, left))
 
 
 @contextmanager
@@ -446,8 +462,6 @@ def main(argv: list[str]) -> int:
         h.add_argument("directory", type=Path)
     args = p.parse_args(argv)
     if args.command == "decide":
-        if args.verdict == "stop" and any(e.get("n") == args.n and e.get("takesStop") for e in read_events(args.directory)):
-            sys.exit("answer this one with `single_run.py answer NAME stop`, which also leaves the stop for the agent")
         return cmd_decide(args.directory, args.n, args.verdict, args.reason, args.confidence)
     if args.command == "ask":
         return cmd_ask(args.directory, args.type, args.answers.split(","), args.wait, args.fields)

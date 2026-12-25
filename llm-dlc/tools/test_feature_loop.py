@@ -374,10 +374,9 @@ class TheLoop(unittest.TestCase):
                 event = conductor.pending(self.run_dir)
                 if event is not None and event.get("needsVerdict"):
                     self.asked = event
-                    if verdict == "stop":  # as `single_run.py answer` does. The stand-in has no hook, and just goes on
-                        with conductor.command_lock(self.run_dir):
-                            conductor.publish_locked(self.run_dir, "stop")
-                    conductor.cmd_decide(self.run_dir, event["n"], verdict, reason)
+                    # As `single_run.py answer` does. The stand-in has no hook, and just goes on.
+                    stop = (lambda: conductor.publish_locked(self.run_dir, "stop")) if verdict == "stop" else None
+                    conductor.cmd_decide(self.run_dir, event["n"], verdict, reason, first=stop)
                     self.go.write_text("go\n")
                     return
                 time.sleep(0.1)
