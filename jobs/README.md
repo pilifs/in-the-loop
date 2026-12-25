@@ -421,9 +421,9 @@ would online, and the machine decides what it reaches:
   every repository said it does not have is asked for once in a resolution, however many rounds name it.
 - **A door opened again between two rounds.** A closed door shows one layer of a graph a start: a POM it lacked
   hides what that POM names, and Gradle stops at the first configuration it cannot resolve. When a second failed
-  round in a row still brought something (or the first, after a fetch run that did not exit 0), the task is run
-  once more behind the open door before the next round, so that its tool asks its way through every layer in one
-  start; the round that follows carries that run's record (`rounds[].fetchRun`) and still decides alone. A task
+  round in a row still brought something (or the first after an unsuccessful fetch run), the door opens again.
+  If every step ran, only steps whose exit was outside their `expectExit` run again. A partial run repeats the
+  original sequence. The next offline round records that fetch in `rounds[].fetchRun` and decides readiness. A task
   that asked the opened door for nothing new is not given a third fetch run. Spring Framework #37593 took seven
   rounds of 2 to 8 paths each on 2026-12-01, after a fetch run that had failed on a request that timed out.
 - **A tool's own timeouts.** What an open door asks upstream waits its turn in the machine's queue, behind every
@@ -1001,7 +1001,10 @@ The fetch run before it makes the builds of both pins once more, behind the open
 offline rounds keep finding something missing, the steps that lack it run behind the open door again. Each fetch and
 retry uses the full operation's key so the case specification is checked against the same record throughout. A shorter
 fetch run that asked for the builds' inputs and built nothing was removed after [a trial on five
-cases](../verification/setups/setup-three-builds-trial/trial-results.md).
+cases](../verification/setups/setup-three-builds-trial/trial-results.md). Expanding a template ignores the old
+`"fetch": "resolve"` option. The five recorded trial operations keep their original steps, keys and receipts.
+To run a fresh setup from an already expanded trial request, use `setup.py expand` on a new batch before
+submitting it. To reproduce the historical steps, use [the original source revision](#reproduce-a-resolution).
 
 ### Expand a pull request into a task
 

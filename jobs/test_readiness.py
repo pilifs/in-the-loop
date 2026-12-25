@@ -539,6 +539,14 @@ class BuildDiagnostics(unittest.TestCase):
         self.assertEqual(failure.outcome, "maven-enforcer")
         self.assertIn("allowed range [17,18)", failure.why)
 
+    def test_a_reopened_door_retries_only_unexpected_exits(self):
+        steps = [{"name": "fix"}, {"name": "parent", "expectExit": 1}, {"name": "control", "expectExit": [1, 2]}]
+        ran = [dict(step, exitCode=code) for step, code in zip(steps, (0, 1, 0))]
+        self.assertEqual(readiness.retry_steps(steps, ran), [steps[2]])
+        ran[0]["exitCode"], ran[2]["exitCode"] = 1, 2
+        self.assertEqual(readiness.retry_steps(steps, ran), [steps[0]])
+        self.assertIsNone(readiness.retry_steps(steps, ran[:2]))
+
     def test_a_fetch_run_that_ran_out_of_time_goes_on_to_the_offline_round(self):
         # The fetch run's clock counts what its door waited for (a download slot, a host's turn): an offline round with
         # the same limit says whether the task itself is too slow. A deterministic failure still ends the resolution.

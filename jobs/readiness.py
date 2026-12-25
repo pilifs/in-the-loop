@@ -2521,6 +2521,19 @@ def door_seen(run, url: str, tmp: Path, state: str, names: list[str] = ()) -> di
             and (not names or set((probe.get("names") or {"": None}).values()) == {state})}
 
 
+def unexpected_exit(step: dict) -> bool:
+    """Use the same exit contract for running, diagnosing and retrying a step."""
+    expected = step.get("expectExit", 0)
+    return step["exitCode"] not in (expected if isinstance(expected, list) else [expected])
+
+
+def retry_steps(planned: list[dict], ran: list[dict]) -> list[dict] | None:
+    """Retry the failed steps when every step ran. A partial run needs the original sequence."""
+    if len(ran) != len(planned):
+        return None
+    return [step for step, result in zip(planned, ran) if unexpected_exit(result)]
+
+
 def run_consumer(operation: dict, view: Path, out: Path, cwd: Path, log: Path, base: Path, extra_ro=(), fetched=None,
                  the_door: door.Door | None = None, staged: Path | None = None, door_log: Path | None = None, scratch: Path | None = None,
                  over: Path | None = None, fetch_steps: list[dict] | None = None) -> tuple[bool, list[dict], dict]:
@@ -2617,7 +2630,7 @@ def run_consumer(operation: dict, view: Path, out: Path, cwd: Path, log: Path, b
             expected = step.get("expectExit", 0)
             if expected != 0:
                 steps[-1]["expectExit"] = expected
-            if code not in (expected if isinstance(expected, list) else [expected]):
+            if unexpected_exit(steps[-1]):
                 ok = False
                 if not operation["task"].get("independent"):
                     break
@@ -2714,8 +2727,7 @@ def fetch_run_failure(record: dict) -> Withheld | None:
     door_said = record.get("door") or {}
     if door_said.get("refused") or door_said.get("unverifiable"):
         return None
-    stopped = next((s for s in record.get("steps") or [] if s["exitCode"] not in
-                    (s["expectExit"] if isinstance(s.get("expectExit"), list) else [s.get("expectExit", 0)])), None)
+    stopped = next((s for s in record.get("steps") or [] if unexpected_exit(s)), None)
     log_path = Path(record["log"]) if record.get("log") else None
     if stopped is None or log_path is None or not log_path.is_file():
         return None
@@ -3349,14 +3361,12 @@ def _resolve(operation: dict, store: Store, cwd: Path, work: Path, allow: list[s
                         # (VF-097 item 3: seven rounds of 2 to 8 paths each for Spring Framework #37593, after a fetch
                         # run that had failed on a timeout).
                         phase[0] = f"the fetch run before round {n + 1}"
-                        # A step that passed has what it needs.
-                        lacking = [s for s, ran in zip(operation["task"]["steps"], steps) if ran["exitCode"]] if len(steps) == len(operation["task"]["steps"]) else None
+                        lacking = retry_steps(operation["task"]["steps"], steps)
                         again = fetch_run(f"fetch-{n + 1}", [], lacking)
                         reopen = bool(again["fetched"])      # a task that asks an open door for nothing it needs is not asked twice
                     continue
             deeper = 0
-            stopped = next(s for s in steps if s["exitCode"] not in
-                           (s["expectExit"] if isinstance(s.get("expectExit"), list) else [s.get("expectExit",0)]))
+            stopped = next(s for s in steps if unexpected_exit(s))
             text = log.read_text(errors="replace")  # independent steps can request different missing modules in one round
             missing, named = missing_coordinates(text), missing_files(text)
             entry["missing"] = [":".join(m) for m in missing]
