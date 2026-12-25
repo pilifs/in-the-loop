@@ -1,0 +1,47 @@
+"""Interrupt the simulator at a deterministic point without running itl or compiling anything."""
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
+from cost_tier import cost  # noqa: E402
+
+# Run the simulator's signal handlers in a process with no other children.
+INTERRUPT = """
+import os, signal, subprocess, sys, tempfile
+import power_cut
+
+class Disks(tempfile.TemporaryDirectory):
+    def cleanup(self):
+        try:
+            os.waitpid(child.pid, os.WNOHANG)
+        except ChildProcessError:
+            print('collected before cleanup')
+        else:
+            child.kill()
+        child.wait()
+        super().cleanup()
+
+def start(words, **options):
+    global child
+    if words[0] != 'cc':
+        child = subprocess.Popen(['sleep', '4'], cwd=options['cwd'])
+        signal.raise_signal(signal.SIGTERM)
+
+tempfile.TemporaryDirectory = Disks
+subprocess.run = start
+power_cut.main()
+"""
+
+
+@unittest.skipUnless(sys.platform == "linux", "Linux power cut tool")
+class Stop(unittest.TestCase):
+    @cost("tool")
+    def test_interrupted_start_reaps_before_disk_removal(self):
+        with tempfile.TemporaryDirectory() as root:
+            result = subprocess.run([sys.executable, "-B", "-c", INTERRUPT, "stand-in", "write", "--folder", root],
+                                    cwd=Path(__file__).parent, capture_output=True, text=True, timeout=8)
+            self.assertEqual((result.returncode, result.stderr), (143, ""))
+            self.assertEqual(result.stdout.strip(), "collected before cleanup")
+            self.assertEqual(list(Path(root).iterdir()), [])

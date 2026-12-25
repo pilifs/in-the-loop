@@ -1,0 +1,31 @@
+{
+  "id": "esc-0c51c7c1de9b45ee869e31ec913d6162",
+  "date": "2026-12-25",
+  "classification": "escape",
+  "stage": "automated checks",
+  "component": "power cut simulator",
+  "paths": [
+    "engine/tools/power_cut.py",
+    "engine/tools/test_power_cut.py"
+  ],
+  "head": "60532d27d2395e2e6c9b11d84cfdf24a6c26b00b",
+  "originalRun": "unknown",
+  "detectingRun": "simulated stop during launch",
+  "symptom": "A stop during launch left a live child when the simulator removed its disks.",
+  "expected": "Collect every child before removing its temporary disks.",
+  "evidence": "llm-dlc/loops/age-5-results.md#stopping-the-simulator",
+  "invariant": "No child writes to disks being removed.",
+  "cause": "stop during child startup",
+  "miss": "missing scenario",
+  "whyMissed": "The end-to-end stop test depends on interrupting a small startup window.",
+  "lesson": "Trigger the stop between spawning the command and returning its process handle.",
+  "guards": [
+    {
+      "selector": "engine/tools/test_power_cut.py::Stop.test_interrupted_start_reaps_before_disk_removal",
+      "strategy": "local process",
+      "claim": "No live or uncollected child at disk cleanup.",
+      "control": "The child starts before the stop and the simulator preserves its signal exit code."
+    }
+  ],
+  "next": "Confirm the existing end-to-end stop check at the next user-run integrated test."
+}

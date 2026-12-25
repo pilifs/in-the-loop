@@ -9,3 +9,9 @@ The new web display rules tighten what the [terminal board](../../factory/pairs.
 A second active worker, a missing worker and a different incoming revision already required a check. A worker who closed after handing off is a separate case. The desk has no active base for that seat. The terminal independently verifies the retained base and range while the reviewer remains.
 
 The [synthetic cases](../../factory/test_pair_updates.py) now distinguish an open or partial review alongside inclusion, count active support blockers without adding editor seats, and refuse a success on an unchecked active base, inconsistent scope or an explicit recheck. The web contract and journal are unchanged.
+
+## Stopping the simulator
+
+At `60532d27d239`, an invented command received a stop just after it started a child. The simulator returned 143 and removed its temporary tree with the child still running. The fixture then stopped and collected the child. This leaves a window for a write during deletion. The original intermittent directory error is not needed to demonstrate the race.
+
+The [simulator](../../engine/tools/power_cut.py) ignores repeated stops, terminates and collects its remaining direct children, then removes the temporary folder. The [quick check](../../engine/tools/test_power_cut.py) inspects the child at the start of removal. It uses a stand-in and no compiler. The Rust check `a_simulator_that_is_stopped_takes_its_disks_with_it` waits for the integrated run.
