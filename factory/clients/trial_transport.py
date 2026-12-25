@@ -344,7 +344,7 @@ class OpenCode:
         path = "session/" + native["id"]
         # Read the session last. Its outcome can refer to the previous
         # execution until the server projects the new idle marker.
-        messages = opencode_messages.pages(self.http, path + "/message")
+        messages = opencode_messages.settled(self.http, path + "/message")
         inbox = self.http(path + "/inbox")
         return dict(messages=messages, inbox=inbox, info=self.http(path))
 

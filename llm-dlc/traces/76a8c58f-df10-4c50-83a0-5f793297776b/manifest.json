@@ -12,29 +12,29 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T18:46:08.169Z",
-  "ended": "2026-12-24T23:54:46.389Z",
-  "duration_seconds": 18518,
+  "ended": "2026-12-25T00:13:03.974Z",
+  "duration_seconds": 19616,
   "stats": {
-    "turns": 11,
-    "api_calls": 185,
-    "tool_calls": 315,
-    "tool_errors": 1,
+    "turns": 14,
+    "api_calls": 199,
+    "tool_calls": 333,
+    "tool_errors": 2,
     "compactions": 1,
     "peak_context_tokens": 495607,
     "usage": {
-      "input_tokens": 408,
-      "output_tokens": 243381,
-      "cache_read_input_tokens": 52470669,
-      "cache_creation_input_tokens": 1196687
+      "input_tokens": 440,
+      "output_tokens": 260386,
+      "cache_read_input_tokens": 58865205,
+      "cache_creation_input_tokens": 1225144
     }
   },
   "tools": {
-    "Bash": 304,
+    "Bash": 321,
     "CronCreate": 3,
     "CronDelete": 3,
+    "TaskStop": 2,
     "ToolSearch": 2,
     "Read": 1,
-    "TaskStop": 1,
     "Write": 1
   },
   "files_touched": [
@@ -58,24 +58,24 @@
     {
       "index": 1,
       "started": "2026-12-24T21:17:58.775Z",
-      "ended": "2026-12-24T23:54:46.389Z",
-      "turns": 7,
-      "api_calls": 66,
+      "ended": "2026-12-25T00:13:03.974Z",
+      "turns": 10,
+      "api_calls": 80,
       "usage": {
-        "input_tokens": 140,
-        "output_tokens": 111331,
-        "cache_read_input_tokens": 16078449,
-        "cache_creation_input_tokens": 722631
+        "input_tokens": 172,
+        "output_tokens": 128336,
+        "cache_read_input_tokens": 22472985,
+        "cache_creation_input_tokens": 751088
       },
-      "peak_context_tokens": 446261
+      "peak_context_tokens": 474718
     }
   ],
   "log": {
-    "sha256": "bdae1d6bf5c12494d71107daf72a92a302091ffd1cb74ea6c972f8591155d416",
-    "bytes": 2617107,
-    "lines": 2411,
+    "sha256": "76c85dc7fe4057f5c417cd6c17569c60b8f3275ca47b6b024ef7a3847dddc1fb",
+    "bytes": 2722981,
+    "lines": 2558,
     "gzip_bytes": null,
-    "cutId": "9249f38727cc81d830f572d2a3cc1e057dd39e0271ba7ad811722684a84a5874",
+    "cutId": "a79fa8bd634e97d9e3672970ac6acfc4bdedb8284ebf4635e521865fbb46d22d",
     "generation": 1,
     "stream": "76a8c58f-df10-4c50-83a0-5f793297776b"
   },
@@ -208,6 +208,14 @@
       "summary": "Accept OpenCode's own skills and make every cancel reach the client",
       "body": "OpenCode 2.6.7 registers skills of its own and adds all skills in the background after it starts. The offline adapter asked once, right away, and demanded an exact list. The pinned release would have been refused on every turn, with or without a selected skill. Wait until the list is complete and leave out the skills that come with the release. The permission rules already deny them to the model. The scripted OpenCode now answers in the same way.\n\nA shell starts background jobs with SIGINT ignored, and the isolated process inherits that. A cancelled turn then ran on. Restore the handler before the turn starts.\n\nWithout a flag, compact and plan now take the sandbox from AGENT_CLIENT_SANDBOX, as run does. Before, a compaction could be refused as a changed selection.\n\nEach case has a test that fails on 565899f7b7fa. The quick selection, all 163 saved cases, both scripted lifecycles and trials, inventory lint and guide links passed. The remaining slower tests and the stock clients were not run on this revision. The statements about OpenCode come from its pinned sources. Live use stays off.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "bdae1d6bf5c12494d71107daf72a92a302091ffd1cb74ea6c972f8591155d416"
+    },
+    {
+      "change_id": "lktwktkttpukmulkkrtsusutpxrtmumm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Read OpenCode's messages again when a page has gone stale",
+      "body": "OpenCode 2.6.7 offers a next page after every page that has a row, so reading the list always takes at least two requests. A message can finish between them. The first page then shows it open while the second already holds the idle marker after it, and the adapter refused a turn that had ended well. Read the list until no message was added since the read before.\n\nAn offline check of the stock release on d1328ce63bea found this. Its first turn passed. The compaction ended within 34 ms and was reported as incomplete, although the saved session shows it completed. Stock Pi 1.11.0 passed the same check with a turn, a compaction and a second turn. Each program ran once.\n\nThe scripted server now pages in the same way. With it the old reader failed in 2 of 16 conversations with the same message, and the new one passed all 48. The quick selection, all 163 saved cases, both scripted lifecycles and trials and inventory lint passed. The remaining slower tests and the stock clients were not run on this revision. Live use stays off.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "76c85dc7fe4057f5c417cd6c17569c60b8f3275ca47b6b024ef7a3847dddc1fb"
     }
   ],
   "logs": {
@@ -307,6 +315,15 @@
       "lines": 2411,
       "gzip_bytes": null,
       "cutId": "9249f38727cc81d830f572d2a3cc1e057dd39e0271ba7ad811722684a84a5874",
+      "stream": "76a8c58f-df10-4c50-83a0-5f793297776b",
+      "generation": 1
+    },
+    "76c85dc7fe4057f5c417cd6c17569c60b8f3275ca47b6b024ef7a3847dddc1fb": {
+      "url": null,
+      "bytes": 2722981,
+      "lines": 2558,
+      "gzip_bytes": null,
+      "cutId": "a79fa8bd634e97d9e3672970ac6acfc4bdedb8284ebf4635e521865fbb46d22d",
       "stream": "76a8c58f-df10-4c50-83a0-5f793297776b",
       "generation": 1
     }
