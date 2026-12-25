@@ -1,16 +1,16 @@
 # Proof 01 · Prove the arithmetic behind an optimization
 
-**The arithmetic of all seven merges is settled.** Each new version computes what its pull request says, on every row that was registered for it. Where the old version was wrong, the checker found an input that fails again on a JVM. The widest claims hold for whole types. ThreeTen-Extra's corrected `OffsetDate.until` counts the days between any two of the 730 billion dates of `LocalDate`, at any two offsets to the second, in 11 s. Jackson's multiplication and shift is the division by 1,000 for every nonnegative `int`. No proof here assumes a gap or a contract.
+**The arithmetic of all seven merges is settled.** The seven changes meet their primary claims on the registered domains. Where the old version was wrong, the checker found an input that fails again on a JVM. The widest claims hold for whole types. ThreeTen-Extra's corrected `OffsetDate.until` counts the days between any two of the 730 billion dates of `LocalDate`, at any two offsets to the second, in 11 s. Jackson's multiplication and shift is the division by 1,000 for every nonnegative `int`. No proof here assumes a gap or a contract.
 
-**Of 192 rows, 191 come out as registered, and the last one better.** Eight are open on purpose. The first checker managed 43 of the 113 rows that it was asked. Twelve more rows are registered for the [next experiment](#next). Today's checker refutes one of them and leaves eleven open, two of these on purpose.
+**The final 192 rows include 125 strict proofs, 59 refutations replayed on the JVM and eight questions left open as expected.** Of these rows, 191 match the predictions. The checker also proved the hard case about spans of years. The baseline matched 43 predictions in 113 collected rows. Twelve more rows belong to the [next experiment](#next). The checker refutes one and leaves eleven open, two of these on purpose.
 
 **The newest proof is about any number of years from any new year's day.** It had been [registered](#durations-of-whole-months) as the hard case that no rule helps with. Avro's pull request adds a class for durations, `TimePeriod`. Its sum is right for every year up to 642 million before or after year zero and every number of years up to 357 million, and the proof takes 0.9 s. Three small rules decide it, and none of them names a calendar: a division by −4 is the one by 4 with the other sign, numbers beside each other are divided once, and the formulas for the years before and after zero stay apart. The step before these had been made for [three open questions about other calendars](#other-calendars), and then decided a new question of Avro's at the first try.
 
-**Seven rules of the checker were wrong, and are corrected.** Five came with this work and could prove a false claim. Three of these are about a sum near the end of the `int` or `long` range. The fourth took what one path knows of a division for true on every path. The fifth gave a division by zero another value in one part of the checker than in the next. Two are older than this work. A `boolean[]` made by a method was taken for a `byte[]`, and the interpreter that confirms counterexamples read a `HashSet` in the order of insertion. [A comparison with a JVM on random programs](#seven-wrong-rules-and-how-they-were-found) led to five of them, and reading the code found the other two. No registered answer had used any of them. So far 161 rows have been asked again with a checker that holds every step of its own to real arithmetic, and none of its steps was wrong. **Elsewhere, ask again any proof that clones, casts, tests or copies a `boolean[]` that a method made, and any refutation that rests on the order of a set and that no JVM repeated.** Two of the [examples](../../examples/README.md) call a method that makes such an array, 359 and 388, and neither looks at its class.
+**Seven rules of the checker were wrong, and are corrected.** Five came with this work and could prove a false claim. Three of these are about a sum near the end of the `int` or `long` range. The fourth took what one path knows of a division for true on every path. The fifth gave a division by zero another value in one part of the checker than in the next. Two are older than this work. A `boolean[]` made by a method was taken for a `byte[]`, and the interpreter that confirms counterexamples read a `HashSet` in the order of insertion. [A comparison with a JVM on random programs](#seven-wrong-rules-and-how-they-were-found) led to five of them, and reading the code found the other two. No registered answer had used any of them. All 192 rows gave the same answer with step checks enabled. No checked step failed. **Elsewhere, ask again any proof that clones, casts, tests or copies a `boolean[]` that a method made, and any refutation that rests on the order of a set and that no JVM repeated.** Two of the [examples](../../examples/README.md) call a method that makes such an array, 359 and 388, and neither looks at its class.
 
 The limits: the proofs are about the bytecode of each merge and of JDK 21.0.13, without the text of a date or a clock. No claim is proved that ties two free dates together by more than their distance, such as one about the months between them.
 
-To inspect the evidence, run `python3 verification/experiments/proof-01-arithmetic/results.py`. It lists every row with its first and its newest answer, read from the collected jobs. Add a case, or `--open` for the open rows. The times below are those of each row's newest job.
+In the checkout with the collected jobs, run `python3 verification/experiments/proof-01-arithmetic/results.py` to see each row's baseline and newest answer. From another checkout, add `--runs` with the collected `verification/experiments/proof-01-arithmetic/runs` directory. Add a case ID to limit the table. The `--open` filter shows differences from predictions, including unexpected proofs. It omits questions that stayed open as predicted. The times below come from each row's newest job.
 
 | What stands out | Before | Now | What it means |
 |---|---|---|---|
@@ -90,7 +90,7 @@ What one path knows, noted for all, was in none of 62,800 random methods. Each o
 
 The division by zero needed another profile again. It divides by numbers that are zero on a few inputs, which every guarded division does. The old checker gives [9 wrong answers](../../verification/experiments/proof-01-arithmetic/wrong-answers/closing-zeros.json) to 1,971 such claims, one of them a proof of a false claim, and the corrected one none. The official job had [found one](../../verification/experiments/proof-01-arithmetic/wrong-answers/closing-random-ends.json) in 7,384.
 
-**A checker that checks its own steps.** With `JVMCONTRACT_CHECK_STEPS=1` it evaluates what each rule gives on a path, what it notes for later paths and what it tells the solver of an operation, at the inputs that were tried for the claim. The first value that a JVM would not compute stops it, also where the answer is right. So it finds a wrong rule long before an answer is wrong. With the last mistake put back, it stops in 256 of 790 random claims, and only six of the old checker's answers to them were wrong. It costs no time that could be measured. The tests of the checker always run this way.
+**A checker that checks its own steps.** With `JVMCONTRACT_CHECK_STEPS=1` it evaluates what each rule gives on a path, what it notes for later paths and what it tells the solver of an operation, at the inputs that were tried for the claim. The first value that a JVM would not compute stops it, also where the answer is right. So it finds a wrong rule long before an answer is wrong. With the last mistake put back, it stops in 256 of 790 random claims, and only six of the old checker's answers to them were wrong. Across the 192 rows the checks added 85 seconds to 1,418 seconds of elapsed time. Builds with debug assertions enable them by default.
 
 **What rested on them.** Proofs on this page came from checkers with these rules, so they were held back until it was known what had used them. Builds that note each wrong step ran the registered rows:
 
@@ -114,7 +114,7 @@ The corrected checker gives the same answers.
 | final | `b907d1bab09d` | 62,800 | 199,830 | 188,696 | No answer. Three true counterexamples were not confirmed. `text.replace("2", ":")` gives back the same `String` where there is nothing to replace, and the interpreter made a new one, which `==` tells apart. |
 | closing | `53f8baf3c9b3` | 49,700 | 164,271 | 153,513 | One counterexample that no run confirms: the last rule above. |
 | years | `e8bc0c170538` | 7,000 | 26,793 | 24,862 | Nothing. |
-| checked, each step held to real arithmetic | `0b24555ba2ba` | 13,600 of 30,400 so far | 48,576 | 45,290 | Nothing so far. |
+| checked, each step held to real arithmetic | `0b24555ba2ba` | 30,400 | 99,011 | 93,771 | None found. |
 
 Jobs that found something wrong are recorded as failed. So are five that asked nothing or not all. Four were to build a checker with debug assertions and had no `cargo`, which is why a release build can check its steps now. One made a second version of a method that does not compile, and the comparison no longer does that.
 
@@ -162,11 +162,11 @@ Both checkers had the same inputs, bounds, 120 s a row and the same job limits. 
 | A5.6 fix | baseline | open | 0.05 s | 0.04 s | 29 MB | 8 | 2,127 | 0 of 0 |
 | A5.6 fix | newest | proved | 11.21 s | 11.16 s | 95 MB | 60 | 189,323 | 17 of 38 |
 | A6.1 fix | baseline | proved | 9.31 s | 9.22 s | 104 MB | 4,475 | 205,297 | 0 of 0 |
-| A6.1 fix | newest | proved | 6.64 s | 6.64 s | 110 MB | 3,611 | 198,996 | 0 of 0 |
+| A6.1 fix | newest | proved | 9.28 s | 9.14 s | 109 MB | 3,611 | 198,996 | 0 of 0 |
 | A7.6 pair | baseline | open | 121.03 s | 115.70 s | 151 MB | 14 | 281,963 | 0 of 0 |
-| A7.6 pair | newest | proved | 87.84 s | 87.74 s | 563 MB | 598 | 2,344,709 | 40 of 64 |
+| A7.6 pair | newest | proved | 82.27 s | 81.14 s | 562 MB | 598 | 2,344,709 | 40 of 64 |
 
-41 rows that the baseline decided were asked again, 0 came out differently. They took 25.7 s before and 19.3 s now. Slower by half or more: none.
+41 rows that the baseline decided were asked again, 0 came out differently. They took 25.7 s before and 26.4 s now. Slower by half or more: none.
 
 <!-- end -->
 
@@ -210,7 +210,9 @@ Both checkers had the same inputs, bounds, 120 s a row and the same job limits. 
 
 [Jackson Core #1203](https://github.com/FasterXML/jackson-core/pull/1203) · `f46b4d5bedf5` → `b2e382a73b48`
 
-**Settled.** `divBy1000` is the quotient for every nonnegative int, and its two callers print every int as digits that weigh to it. The helper is wrong for negative ints (−1 gives 67,108,863), and the callers never pass one: they turn the sign first and send the least int another way, which A2.5 checks. A2.6 and A2.7 compare the returned offset and the exceptions of the two versions, not the contents of the buffer. The contents are A2.3 and A2.4. On the JVM, 360,000 sampled calls on each side match `Integer.toString`.
+**Settled.** `divBy1000` is the quotient for every nonnegative int, and its two callers print every int as digits that weigh to it. The helper is wrong for negative ints (−1 gives 67,108,863), and the callers never pass one: they turn the sign first and send the least int another way, which A2.5 checks. A2.6 and A2.7 compare the returned offset and the exceptions of the two versions, not the contents of the buffer. A2.3 and A2.4 verify the digits and the untouched cells using a different sentinel at each position. Each landing proof discharged all 84 reciprocal range checks. Neither minimum-value row needed that rule. On the JVM, 360,000 sampled calls on each side match `Integer.toString`.
+
+Both Jackson builds used the same [reconstructed parent and BOM](proof-01-arithmetic-setup.md#what-a-domain-agent-may-and-may-not-rely-on). The pinned sources establish the inputs used here. The original snapshot bytes are unknown.
 
 <!-- results:A2 -->
 
@@ -419,8 +421,8 @@ A JVM found no wrong year from −999,999 to 999,998 and no wrong day of 726 mil
 | A5.n-rare | fix | every long, wrong for one in some twelve thousand years after zero | refute | not asked | refuted 0.08 s, 29 MB | checked |
 | A5.n-next | parent | the length of each Pax year by whether the next one is leap | refute | not asked | refuted 1.04 s, 37 MB | checked |
 | A5.n-next | fix | the length of each Pax year by whether the next one is leap | refute | not asked | refuted 1.16 s, 37 MB | checked |
-| A5.no-advantage-cycles | parent | every long by a cycle of any two lengths | undecided | not asked | open 120.07 s, 113 MB | years |
-| A5.no-advantage-cycles | fix | every long by a cycle of any two lengths | undecided | not asked | open 120.05 s, 121 MB | years |
+| A5.no-advantage-cycles | parent | every long by a cycle of any two lengths | undecided | not asked | open 120.08 s, 102 MB | checked |
+| A5.no-advantage-cycles | fix | every long by a cycle of any two lengths | undecided | not asked | open 120.10 s, 100 MB | checked |
 | A5.18 | parent | every two dates in order: the MONTHS between them, by the months and days of both | establish | not asked | open 120.06 s, 104 MB | months |
 | A5.18 | fix | every two dates in order: the MONTHS between them, by the months and days of both | establish | not asked | open 120.73 s, 161 MB | months |
 | A5.19 | parent | every two dates in order: so many months after the first is not past the second | establish | not asked | open 120.16 s, 125 MB | months |
@@ -446,16 +448,16 @@ A JVM found no wrong year from −999,999 to 999,998 and no wrong day of 726 mil
 
 | ID | Side | Domain | Registered | Baseline | Newest | Job label |
 |---|---|---|---|---|---|---|
-| A6.1 | parent | lengths 0 to 6, every start, every word but a signaling NaN, zero tolerance | refute | open 0.05 s, 37 MB | refuted 1.23 s, 104 MB | closing |
-| A6.1 | fix | lengths 0 to 6, every start, every word but a signaling NaN, zero tolerance | establish | proved 9.31 s, 104 MB | proved 6.64 s, 110 MB | closing |
-| A6.exact | parent | S09 exact doubles | refute | refuted 0.15 s, 42 MB | refuted 0.15 s, 43 MB | closing |
-| A6.exact | fix | S09 exact doubles | establish | proved 8.30 s, 100 MB | proved 6.40 s, 107 MB | closing |
-| A6.floats | parent | S09 exact floats | refute | refuted 0.15 s, 40 MB | refuted 0.13 s, 41 MB | closing |
-| A6.floats | fix | S09 exact floats | establish | proved 3.78 s, 70 MB | proved 2.95 s, 75 MB | closing |
-| A6.control | parent | an ordinary value between NaNs | establish | proved 0.04 s, 37 MB | proved 0.04 s, 36 MB | closing |
-| A6.control | fix | an ordinary value between NaNs | establish | proved 0.06 s, 37 MB | proved 0.04 s, 36 MB | closing |
-| A6.n-first | parent | the first NaN, not the last | refute | refuted 0.06 s, 38 MB | refuted 0.05 s, 39 MB | closing |
-| A6.n-first | fix | the first NaN, not the last | refute | refuted 0.08 s, 38 MB | refuted 0.05 s, 38 MB | closing |
+| A6.1 | parent | lengths 0 to 6, every start, every word but a signaling NaN, zero tolerance | refute | open 0.05 s, 37 MB | refuted 1.85 s, 103 MB | checked |
+| A6.1 | fix | lengths 0 to 6, every start, every word but a signaling NaN, zero tolerance | establish | proved 9.31 s, 104 MB | proved 9.28 s, 109 MB | checked |
+| A6.exact | parent | S09 exact doubles | refute | refuted 0.15 s, 42 MB | refuted 0.22 s, 42 MB | checked |
+| A6.exact | fix | S09 exact doubles | establish | proved 8.30 s, 100 MB | proved 9.42 s, 100 MB | checked |
+| A6.floats | parent | S09 exact floats | refute | refuted 0.15 s, 40 MB | refuted 0.16 s, 40 MB | checked |
+| A6.floats | fix | S09 exact floats | establish | proved 3.78 s, 70 MB | proved 4.11 s, 76 MB | checked |
+| A6.control | parent | an ordinary value between NaNs | establish | proved 0.04 s, 37 MB | proved 0.06 s, 36 MB | checked |
+| A6.control | fix | an ordinary value between NaNs | establish | proved 0.06 s, 37 MB | proved 0.06 s, 36 MB | checked |
+| A6.n-first | parent | the first NaN, not the last | refute | refuted 0.06 s, 38 MB | refuted 0.06 s, 38 MB | checked |
+| A6.n-first | fix | the first NaN, not the last | refute | refuted 0.08 s, 38 MB | refuted 0.06 s, 38 MB | checked |
 | A6.unordered | fix | every quiet NaN less zero against every element that is no signaling NaN, whatever the encoding | establish | open 0.04 s, 35 MB | proved 0.07 s, 36 MB | checked |
 | A6.addition | fix | the same with a sum | establish | open 0.05 s, 36 MB | proved 0.07 s, 35 MB | checked |
 | A6.classified | fix | every quiet NaN, canonical raw classification | establish | open 0.03 s, 35 MB | proved 0.06 s, 35 MB | checked |
@@ -477,29 +479,29 @@ These questions were [registered](../../verification/experiments/proof-01-arithm
 
 At first the rule carried over to three of the six positive questions, and to the wrong one, which it refutes at 2,147,483,637 and 12. The three others were stopped by something else. Two needed a message of `String.format` that nobody reads (A7.10, A7.11), and two the remainders of one number by several others (A7.9, A7.11). Both steps were made for them, and all six are proved.
 
-**The direct-JAR regression (G01).** The checker on the baseline already compared the two JARs. The failure was in this experiment: its first replay program ran `pow(long, int)` for a witness of `pow(int, int)` and could not confirm it. A [linked registration](../../verification/experiments/proof-01-arithmetic/registration.overloads.json) replays the overload that was asked. The first one is unchanged.
+**The direct-JAR regression (G01).** The [earlier G01 launches](proof-backlog-stages-2-3-results.md#stage-2-checkpoint) ended with `Not a directory` before either verdict on JDK 11 builds. This campaign's baseline job `20261224-032000-proof-01-baseline-a7-int-963de569` failed during replay. Its three rows have no collected baseline answers. The [successor](../../verification/experiments/proof-01-arithmetic/registration.overloads.json) identifies the exact overload for replay. With this campaign's JDK 21 builds, A7.jar repeats the difference at (−2, 31) directly from the JARs. A7.int checks the rest of the nonnegative exponents using unpacked classes. The original G01 tasks include negative exponents and remain separate.
 
 <!-- results:A7 -->
 
 | ID | Side | Domain | Registered | Baseline | Newest | Job label |
 |---|---|---|---|---|---|---|
-| A7.1 | parent | (-2, 63) returns the minimum | refute | refuted 0.05 s, 30 MB | refuted 0.03 s, 30 MB | closing |
-| A7.1 | fix | (-2, 63) returns the minimum | establish | proved 0.03 s, 30 MB | proved 0.04 s, 30 MB | closing |
-| A7.1-throws | parent | (-2, 63) throws ArithmeticException | establish | proved 0.03 s, 30 MB | proved 0.05 s, 30 MB | closing |
-| A7.1-throws | fix | (-2, 63) throws ArithmeticException | refute | refuted 0.06 s, 30 MB | refuted 0.05 s, 30 MB | closing |
-| A7.2 | parent | (2, 63), (-2, 64) and (-2, 62) | establish | proved 0.03 s, 30 MB | proved 0.03 s, 30 MB | closing |
-| A7.2 | fix | (2, 63), (-2, 64) and (-2, 62) | establish | proved 0.04 s, 30 MB | proved 0.03 s, 30 MB | closing |
-| A7.3 | parent | bases -1, 0 and 1 at every nonnegative exponent | establish | proved 0.05 s, 30 MB | proved 0.04 s, 30 MB | closing |
-| A7.3 | fix | bases -1, 0 and 1 at every nonnegative exponent | establish | proved 0.04 s, 30 MB | proved 0.04 s, 30 MB | closing |
-| A7.4 | parent | every base at every negative exponent | establish | proved 0.05 s, 30 MB | proved 0.04 s, 30 MB | closing |
-| A7.4 | fix | every base at every negative exponent | establish | proved 0.05 s, 30 MB | proved 0.03 s, 30 MB | closing |
-| A7.5 | parent | every other base past exponent 63 | establish | proved 0.04 s, 30 MB | proved 0.04 s, 30 MB | closing |
-| A7.5 | fix | every other base past exponent 63 | establish | proved 0.04 s, 30 MB | proved 0.04 s, 30 MB | closing |
-| A7.6 | pair | every base and every nonnegative exponent but (-2, 63) | equivalent | open 121.03 s, 151 MB | proved 87.84 s, 563 MB | closing |
-| A7.n-everywhere | pair | the same with (-2, 63), the only input that may differ | different | open 121.85 s, 155 MB | refuted 36.14 s, 494 MB | closing |
-| A7.int | pair | the int overload but (-2, 31) | equivalent | not asked | proved 9.05 s, 143 MB | closing |
-| A7.int-everywhere | pair | the int overload with (-2, 31) | different | not asked | refuted 5.84 s, 142 MB | closing |
-| A7.jar | pair | the G01 route, the JARs given as they are | different | not asked | refuted 1.74 s, 87 MB | closing |
+| A7.1 | parent | (-2, 63) returns the minimum | refute | refuted 0.05 s, 30 MB | refuted 0.08 s, 30 MB | checked |
+| A7.1 | fix | (-2, 63) returns the minimum | establish | proved 0.03 s, 30 MB | proved 0.05 s, 30 MB | checked |
+| A7.1-throws | parent | (-2, 63) throws ArithmeticException | establish | proved 0.03 s, 30 MB | proved 0.04 s, 30 MB | checked |
+| A7.1-throws | fix | (-2, 63) throws ArithmeticException | refute | refuted 0.06 s, 30 MB | refuted 0.05 s, 30 MB | checked |
+| A7.2 | parent | (2, 63), (-2, 64) and (-2, 62) | establish | proved 0.03 s, 30 MB | proved 0.05 s, 30 MB | checked |
+| A7.2 | fix | (2, 63), (-2, 64) and (-2, 62) | establish | proved 0.04 s, 30 MB | proved 0.06 s, 30 MB | checked |
+| A7.3 | parent | bases -1, 0 and 1 at every nonnegative exponent | establish | proved 0.05 s, 30 MB | proved 0.04 s, 30 MB | checked |
+| A7.3 | fix | bases -1, 0 and 1 at every nonnegative exponent | establish | proved 0.04 s, 30 MB | proved 0.06 s, 30 MB | checked |
+| A7.4 | parent | every base at every negative exponent | establish | proved 0.05 s, 30 MB | proved 0.05 s, 30 MB | checked |
+| A7.4 | fix | every base at every negative exponent | establish | proved 0.05 s, 30 MB | proved 0.06 s, 30 MB | checked |
+| A7.5 | parent | every other base past exponent 63 | establish | proved 0.04 s, 30 MB | proved 0.04 s, 30 MB | checked |
+| A7.5 | fix | every other base past exponent 63 | establish | proved 0.04 s, 30 MB | proved 0.06 s, 30 MB | checked |
+| A7.6 | pair | every base and every nonnegative exponent but (-2, 63) | equivalent | open 121.03 s, 151 MB | proved 82.27 s, 562 MB | checked |
+| A7.n-everywhere | pair | the same with (-2, 63), the only input that may differ | different | open 121.85 s, 155 MB | refuted 32.54 s, 494 MB | checked |
+| A7.int | pair | the int overload but (-2, 31) | equivalent | not asked | proved 7.27 s, 143 MB | checked |
+| A7.int-everywhere | pair | the int overload with (-2, 31) | different | not asked | refuted 4.86 s, 141 MB | checked |
+| A7.jar | pair | the G01 route, the JARs given as they are | different | not asked | refuted 1.00 s, 83 MB | checked |
 | A7.8 | parent | every int beside a number from -7 to 7 that is not zero | establish | not asked | proved 0.81 s, 47 MB | checked |
 | A7.8 | fix | every int beside a number from -7 to 7 that is not zero | establish | not asked | proved 0.71 s, 45 MB | checked |
 | A7.9 | parent | every long beside 1 to 16 | establish | not asked | proved 46.37 s, 166 MB | checked |
@@ -514,8 +516,8 @@ At first the rule carried over to three of the six positive questions, and to th
 | A7.13 | fix | n and n + d beside d, for every int but the 12 greatest | establish | not asked | proved 41.40 s, 48 MB | checked |
 | A7.n-wraps | parent | the same for every int, where n + d can wrap | refute | not asked | refuted 2.77 s, 41 MB | checked |
 | A7.n-wraps | fix | the same for every int, where n + d can wrap | refute | not asked | refuted 2.93 s, 42 MB | checked |
-| A7.no-advantage | parent | every two ints | undecided | not asked | open 120.15 s, 79 MB | closing |
-| A7.no-advantage | fix | every two ints | undecided | not asked | open 120.06 s, 88 MB | closing |
+| A7.no-advantage | parent | every two ints | undecided | not asked | open 120.18 s, 81 MB | checked |
+| A7.no-advantage | fix | every two ints | undecided | not asked | open 120.12 s, 78 MB | checked |
 
 <!-- end -->
 
@@ -557,11 +559,11 @@ Every batch was built from its own commit. The baseline has the library as it wa
 | final | `b907d1bab09d` | `e591f9b60b1f` | 18 | 139 | 138 |
 | closing | `53f8baf3c9b3` | `694e09d7d7e4` | 24 | 192 | 192 |
 | years | `e8bc0c170538` | `a92a6063265f` | 9 | 87 | 86 |
-| checked | `0b24555ba2ba` | `9d4a8829ef00` | 18 | 161 | 160 |
-| checked-steps | `0b24555ba2ba` | `9d4a8829ef00` | 18 | 161 | 160 |
+| checked | `0b24555ba2ba` | `9d4a8829ef00` | 24 | 192 | 191 |
+| checked-steps | `0b24555ba2ba` | `9d4a8829ef00` | 24 | 192 | 191 |
 | months | `0b24555ba2ba` | `5dc262df2370` | 1 | 12 | 3 |
 
-With every step held to real arithmetic, 161 of 161 rows have the same answer, and the checker never stopped itself. In 159 rows there were steps and inputs to compare, 296,000,186 times in all. They took 855 s, and 783 s without.
+With every step held to real arithmetic, 192 of 192 rows have the same answer, and the checker never stopped itself. In 190 rows there were steps and inputs to compare, 296,915,961 times in all. They took 1503 s, and 1418 s without.
 
 <!-- end -->
 
@@ -609,11 +611,9 @@ All finished checker work is in the repository, the last of it in `59f5397fc139`
 | Three ways to compute the same date only once | Tried on A4.14 alone. No clear gain, so not adopted. | `saved/same1-src`, `saved/fun1-src`, `saved/reach1-src` |
 | Switches that leave out one step each | Only for measuring [what the steps are worth](#what-the-newest-steps-are-worth). | `sw/sw9.diff` |
 
-Three things about the committed work are open too:
+The final `checked` batch at `9d4a8829ef00` has all 46 jobs recorded. Its measurements predate the pre-landing fixes to input counts, wide sums and cycle offsets. The checker fingerprint above identifies the measured build.
 
-- **Jobs.** Of the 46 jobs of the batch `checked`, 30 are recorded and in the tables here, as of 14:27 UTC on 2026-12-25. Six more have passed and wait to be recorded, and ten are running or queued. 31 of the 192 rows are still missing there: those of A7 about `pow`, the ten of A6 that are not about every encoding, A7.no-advantage and A5.no-advantage-cycles. Their newest answers here are from the batches `closing` and `years`.
 - **One deliberate fault.** Of the 19 newest ones, the quick tests noticed 17, and one changes nothing. For the last one `what_the_circuits_say_is_so_for_every_input` has a new line. Whether that line catches it has not been tried. The fault is "fact: wrong where it says something else" in `faults.json`, in the same folder.
-- **Slow tests.** They were not run on these two commits, as the user asked.
 
 ## Next
 

@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-25T15:18:52.990Z",
-  "ended": "2026-12-25T15:39:22.323Z",
-  "duration_seconds": 1229,
+  "ended": "2026-12-25T15:41:01.046Z",
+  "duration_seconds": 1328,
   "stats": {
     "turns": 1,
-    "api_calls": 126,
-    "tool_calls": 236,
-    "tool_errors": 9,
+    "api_calls": 137,
+    "tool_calls": 258,
+    "tool_errors": 10,
     "compactions": 0,
-    "peak_context_tokens": 426907,
+    "peak_context_tokens": 438895,
     "usage": {
-      "input_tokens": 418589,
-      "output_tokens": 36494,
-      "cache_read_input_tokens": 34547400,
+      "input_tokens": 430715,
+      "output_tokens": 38541,
+      "cache_read_input_tokens": 39307319,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 126,
-    "Bash": 102,
-    "apply_patch": 8
+    "exec": 137,
+    "Bash": 110,
+    "apply_patch": 11
   },
   "files_touched": [
     "lib/src/bmc/bits.rs",
@@ -39,30 +39,33 @@
     "lib/src/bmc/bits/remainders.rs",
     "lib/src/bmc/bits/trials.rs",
     "lib/src/bmc/one_by_one.rs",
-    "lib/src/bmc/sums.rs"
+    "lib/src/bmc/sums.rs",
+    "lib/tools/test_random_arithmetic.py",
+    "verification/experiments/proof-01-arithmetic/measure.py",
+    "verification/experiments/proof-01-arithmetic/test_measure.py"
   ],
   "context_windows": [
     {
       "index": 0,
       "started": "2026-12-25T15:18:52.990Z",
-      "ended": "2026-12-25T15:39:22.323Z",
+      "ended": "2026-12-25T15:41:01.046Z",
       "turns": 1,
-      "api_calls": 126,
+      "api_calls": 137,
       "usage": {
-        "input_tokens": 418589,
-        "output_tokens": 36494,
-        "cache_read_input_tokens": 34547400,
+        "input_tokens": 430715,
+        "output_tokens": 38541,
+        "cache_read_input_tokens": 39307319,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 426907
+      "peak_context_tokens": 438895
     }
   ],
   "log": {
-    "sha256": "4246535a8d35904a1aa98ffd6d7d1031cb52264c8ee963594a66063d8243488c",
-    "bytes": 3196715,
-    "lines": 981,
+    "sha256": "2c6b17e8a4a7ebfc07b07c8973f8434bf7531e36c3a3eecd267ab69780f7f491",
+    "bytes": 3306606,
+    "lines": 1075,
     "gzip_bytes": null,
-    "cutId": "114d082ddfe11d0438b16c0a2753d27e39886672fd052c324f31dd4f3917d867",
+    "cutId": "932c3a33852bae5ae928c8345cad74e8e40cc432ef90cd0f445f2f401b1ad696",
     "generation": 1,
     "stream": "01a2adc8-9153-79b1-a69a-7f902061948f"
   },
@@ -83,6 +86,14 @@
       "summary": "Preserve the input domain when arithmetic bounds overflow",
       "body": "A cycle offset scaled by its units could exclude zero, and a sum of four products of minimum longs needs more than 128 bits. Fall back to cycles without offsets when the representation cannot fit, allow enough carry bits for the sum, and reject an oversized common multiple before constructing its residue. Keep cycle lengths positive for negative divisors. The missing input and both panics reproduced before the fix. All 32 focused tests, the changed suite, 70 replays and the inventory lint passed.",
       "log_sha256": "4246535a8d35904a1aa98ffd6d7d1031cb52264c8ee963594a66063d8243488c"
+    },
+    {
+      "change_id": "vnvksnxwpyovovklssnuvnqrxnkvwnmt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Match Jackson replay to its claim and report the full batch",
+      "body": "Check the guard and postcondition of each divBy1000 witness, including the exact value at minus one and truncation at the minimum int. Four regression cases failed before the correction. Regrading 369 decisions from the checked, checked-steps and months jobs with their saved JVM answers changed none. Refresh the arithmetic report from those jobs, distinguish the earlier G01 launch failure, and state the range and queue limits in the guide. Exercise the random comparison through its CLI so the two JVM tests are recorded at tool tier. The focused tests, changed tests, 70 replays, tier lint and guide checks passed.",
+      "log_sha256": "2c6b17e8a4a7ebfc07b07c8973f8434bf7531e36c3a3eecd267ab69780f7f491"
     }
   ],
   "logs": {
@@ -101,6 +112,15 @@
       "lines": 981,
       "gzip_bytes": null,
       "cutId": "114d082ddfe11d0438b16c0a2753d27e39886672fd052c324f31dd4f3917d867",
+      "stream": "01a2adc8-9153-79b1-a69a-7f902061948f",
+      "generation": 1
+    },
+    "2c6b17e8a4a7ebfc07b07c8973f8434bf7531e36c3a3eecd267ab69780f7f491": {
+      "url": null,
+      "bytes": 3306606,
+      "lines": 1075,
+      "gzip_bytes": null,
+      "cutId": "932c3a33852bae5ae928c8345cad74e8e40cc432ef90cd0f445f2f401b1ad696",
       "stream": "01a2adc8-9153-79b1-a69a-7f902061948f",
       "generation": 1
     }

@@ -19,6 +19,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -156,6 +157,23 @@ def integers(row):
     return values
 
 
+def expected_return(check, values):
+    """The JVM answer required by a study or by one of the direct divBy1000 claims."""
+    if check["post"] == "result":
+        return "return true"
+    if check["entry"] != "com.fasterxml.jackson.core.io.NumberOutput#divBy1000" or len(values) != 1:
+        return None
+    number, = values
+    guards = {"true": True, "number >= 0": number >= 0, "number == -1": number == -1}
+    if not -(1 << 31) <= number < 1 << 31 or not guards.get(check["guard"]):
+        return None
+    if check["post"] == "result == number / 1000":
+        quotient = abs(number) // 1000
+        return f"return {-quotient if number < 0 else quotient}"
+    literal = re.fullmatch(r"result == (-?\d+)", check["post"])
+    return f"return {literal[1]}" if literal else None
+
+
 def judge(check, side, status, row, pair, base):
     """The disposition of one outcome, by the registration's rules."""
     facts = wire.facts(row)
@@ -178,15 +196,12 @@ def judge(check, side, status, row, pair, base):
             if got["parent"] != got["fix"]:
                 return dict(base, outcome="refuted")
             return dict(base, outcome="undecided", blocker="both versions agree on the JVM at the witness")
+        expected = expected_return(check, values)
+        if expected is None:
+            return dict(base, outcome="undecided", blocker="no replay oracle for this input and claim")
         got = {s: replay(pair[s], check["entry"], values) for s in SIDES if s in check["predict"]}
         base["replay"] = got
-        if check.get("nonPublic"):
-            # A project's own method answers with its value. The claim's two sides are evaluated here.
-            number = values[0]
-            truncated = int(number / 1000) if abs(number) < 1 << 31 else None
-            fails = got[side] != f"return {truncated}"
-        else:
-            fails = got[side] != "return true"
+        fails = got[side] != expected
         return dict(base, outcome="refuted") if fails else dict(base, outcome="undecided", blocker="the JVM does not reproduce the witness")
     return dict(base, outcome="undecided", blocker=(row.get("problem") or "no verdict"))
 

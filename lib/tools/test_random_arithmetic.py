@@ -1,18 +1,18 @@
 """The random comparison of the checker with a JVM: what it asks, and which answers it calls wrong."""
-import contextlib
-import io
 import json
 import os
 from pathlib import Path
 import random
 import re
+import subprocess
 import sys
 import tempfile
 import unittest
 from unittest import mock
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-import random_arithmetic as arithmetic
+sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
+from cost_tier import cost  # noqa: E402
+import random_arithmetic as arithmetic  # noqa: E402
 
 # A checker that proves every claim it is asked for.
 PROVES_ALL = """#!/bin/sh
@@ -106,12 +106,12 @@ class Comparison(unittest.TestCase):
             checker, out = Path(folder) / "checker", Path(folder) / "out"
             checker.write_text(PROVES_ALL)
             checker.chmod(0o755)
-            said = io.StringIO()
-            with contextlib.redirect_stdout(said):
-                code = arithmetic.main(["--checker", str(checker), "--profile", "ends", *options, "--out", str(out)])
-            self.assertEqual(code, 1)
-            return json.loads((out / "summary.json").read_text()), said
+            run = subprocess.run([sys.executable, arithmetic.__file__, "--checker", checker, "--profile", "ends", *options, "--out", out],
+                                 capture_output=True, text=True)
+            self.assertEqual(run.returncode, 1, run.stderr)
+            return json.loads((out / "summary.json").read_text()), run.stdout
 
+    @cost("tool")
     def test_two_versions_that_differ_are_told_from_two_that_agree(self):
         with mock.patch.dict(os.environ, {"JVMCONTRACT_CHECK_STEPS": "1"}):
             summary, _ = self.compared("--pairs", "--methods", "12")
@@ -122,6 +122,7 @@ class Comparison(unittest.TestCase):
         self.assertEqual(row["answers"], {"different: verified": len(wrong), "the same: verified": 12 - len(wrong)})
         self.assertTrue(0 < len(wrong) < 12 and all(not one["true"] and int(one["jvm"].split()[0]) > 0 and one["second"] != one["method"] for one in wrong))
 
+    @cost("tool")
     def test_a_checker_that_proves_everything_is_found_out(self):
         summary, said = self.compared("--methods", "4")
         row = summary["rows"][0]
@@ -129,7 +130,7 @@ class Comparison(unittest.TestCase):
         # Every false claim about a method was proved, and each is reported with the method's source.
         self.assertGreaterEqual(len(summary["wrong"]), 4)
         self.assertTrue(all(not one["true"] and one["method"].startswith("    static ") for one in summary["wrong"]))
-        self.assertIn("WRONG: verified for a false claim", said.getvalue())
+        self.assertIn("WRONG: verified for a false claim", said)
 
 
 if __name__ == "__main__":
