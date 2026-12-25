@@ -12,6 +12,9 @@ The user chooses the participants. Give each editor an existing private jj works
 
 ## Read the advisor’s overview
 
+The [private web projection](operational/README.md#observe-pairs) shares the desk rules. It omits the
+timeline and uses neutral display aliases. Its limit of eight recent closures does not limit open work.
+
 Anyone in the checkout can ask. The desk never joins, watches windows, opens private notes or reports, delivers advice, moves workspaces or runs a landing preview. Normal Factory call accounting still applies.
 
 ```sh

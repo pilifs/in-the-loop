@@ -46,13 +46,17 @@ def _owned(journal):
             owners[member] = closed[member].actor
 
     # Retain a non-current marker so observe() can still suggest checking the binding.
-    # Removing the event outright would resurrect an earlier handoff of the same revision.
-    events = []
+    # Removing the event outright would resurrect an earlier handoff of the same revision,
+    # and hiding that work resumed would resurrect an earlier stop.
+    events, reporters = [], {}
     for e in journal.events:
-        if e.kind == "PairHandoff" and e.state != "closed" and e.actor != owners.get(e.member):
-            e = replace(e, state="unknown", phase="", base="", revision="", report=False)
+        if e.kind == "PairHandoff" and e.state != "closed":
+            reporters[e.member] = e.actor
+            if e.actor != owners.get(e.member):
+                state = e.state if e.state in ("working", "testing") else "unknown"
+                e = replace(e, state=state, phase="", base="", revision="", report=False)
         events.append(e)
-    return replace(journal, events=tuple(events)), owners, closed, last_boundary
+    return replace(journal, events=tuple(events)), owners, closed, last_boundary, reporters
 
 
 class Labels:
@@ -74,7 +78,7 @@ class Labels:
         return text if kind == "revision" else f"{kind}-{text}"
 
 
-def _round(row, labels, owners, boundaries):
+def _round(row, labels, owners, boundaries, reporters):
     gaps = set(row["problems"])
     seats, identifiers = [], {}
     for person in row["seats"]:
@@ -82,13 +86,16 @@ def _round(row, labels, owners, boundaries):
         owner = owners.get(member)
         generation = person["generation"] if person["active"] else person["cleanup"]
         ident = identifiers[member] = labels.opaque("seat", member, generation, owner)
-        progress = person["progress"] or {}
-        point = boundaries.get(member)
-        if not owner or progress.get("state") in (None, "unknown"):
-            progress, point = {}, None
-            gaps.add("current-owner-report")
+        progress, point, state = {}, boundaries.get(member), "assigned"
+        if not owner or reporters.get(member, owner) != owner:
+            point, state = None, "unknown"
+            if member in reporters:
+                gaps.add("current-owner-report")  # Also after closing: a report was left out.
+        elif member in reporters:
+            progress = person["progress"]
+            state = progress["state"]
         seats.append(dict(id=ident, label=labels.label("seat", ident), role=person["role"],
-                          progress=progress.get("state", "unknown"),
+                          progress=state,
                           phase=labels.label("phase", progress.get("phase")),
                           revision=labels.label("revision", progress.get("revision")),
                           boundary=point.point if point and point.actor == owner else None,
@@ -101,20 +108,19 @@ def _round(row, labels, owners, boundaries):
                                 material=labels.opaque("action-material", action["material"]),
                                 seat=seat, reason=action["reason"]))
     integration = row["integration"]
-    state = integration["state"]
     admitted = None
-    if state in ("accepted", "satisfied"):
+    if integration["state"] in ("accepted", "satisfied"):
         admitted = labels.label("revision", full_sha(integration["after"]))
     ident = labels.opaque("round", row["subject"])
     return dict(id=ident, material=labels.opaque("round-material", row["material"]),
                 label=labels.label("round", ident), closed=row["closed"], review=row["review"]["state"],
-                integration=state, incoming=labels.label("revision", integration["incoming"]),
+                integration=integration["state"], incoming=labels.label("revision", integration["incoming"]),
                 admitted=admitted, seats=seats, actions=actions, gaps=sorted(gaps))
 
 
 def board(journal: rules.Journal, writer: rules.Writer, *, scope, epoch, version, checked, expires):
     """Evaluate the existing policy at a single cut and validate the complete wire candidate."""
-    cut, owners, closed, boundaries = _owned(journal)
+    cut, owners, closed, boundaries, reporters = _owned(journal)
     labels = Labels(scope, epoch)
     gaps = {"journal-paused"} if journal.paused else set()
     writer_pin = None
@@ -131,7 +137,7 @@ def board(journal: rules.Journal, writer: rules.Writer, *, scope, epoch, version
     history = [row for row in view["rounds"] if row["closed"]]
     history.sort(key=lambda r: max(closed[p["assignment"]].seq for p in r["seats"]), reverse=True)
     require(len(opened) <= 64)
-    rows = [_round(r, labels, owners, boundaries) for r in opened + history[:8]]
+    rows = [_round(r, labels, owners, boundaries, reporters) for r in opened + history[:8]]
     for row in rows:
         gaps.update(row["gaps"])
     result = dict(schema=wire.SCHEMA, policy=view["policy"], scope=scope, epoch=epoch, version=version,

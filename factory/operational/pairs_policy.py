@@ -7,8 +7,11 @@ import re
 import shutil
 import stat
 import tempfile
+import uuid
 
-from factory.base.refs import BASE, full_sha, key
+import held_results
+from factory.base import person
+from factory.base.refs import BASE, encoded, full_sha, key
 from . import database, pairs_wire as wire
 
 
@@ -99,6 +102,66 @@ def _distinct(items):
     return doc
 
 
+def _restrictions(root, cfg, mode):
+    """All decisions, including releases, participate in the policy generation.
+
+    A missing directory means no holds have yet been made. Never interpret
+    an unreadable directory, truncated scan or unexpected decision that way.
+    """
+    home = held_results.home()
+    require(home.parent == cfg.path.parent)
+    try:
+        stat_before = home.lstat()
+    except FileNotFoundError:
+        return None
+    require(stat.S_ISDIR(stat_before.st_mode))
+    stamps, size = [], 0
+    with os.scandir(home) as entries:
+        for index, entry in enumerate(entries):
+            require(index < 512)
+            if not entry.name.startswith("H"):
+                continue
+            folder = home / entry.name
+            require(entry.is_dir(follow_symlinks=False))
+            path = folder / "hold.json"
+            before = path.lstat()
+            raw = read(path, 65536)
+            size += len(raw)
+            require(size <= 2**20)
+            hold = held_results.checked_hold(folder, json.loads(raw, object_pairs_hook=_distinct))
+            require(before.st_ctime_ns == path.lstat().st_ctime_ns)
+            if hold["repository"] == str(root):
+                require(hold["state"] == held_results.CLEARED or
+                        mode == "independent" and hold["state"] == held_results.KEPT)
+                stamps.append((hold["id"], before.st_ctime_ns, key(hold)))
+    require(home.lstat().st_ctime_ns == stat_before.st_ctime_ns)
+    return stat_before.st_ctime_ns, sorted(stamps)
+
+
+def configure(root, cfg, action, *, scope=None, audience=None, kept="strict"):
+    """A deliberate operator action. A denial needs neither a working source nor a readable database."""
+    from . import source
+
+    path = cfg.path.parent / "pairs-access.json"
+    if action == "deny":
+        require(_directory(path.parent) and path.parent.stat().st_uid == os.geteuid())
+        replace_file(path, b'{"state":"denied"}')
+        return
+    require(action == "allow" and audience in ("fixture", "loopback") and kept in ("strict", "independent"))
+    require(isinstance(scope, str) and re.fullmatch("[a-f0-9]{32}", scope))
+    if audience == "loopback":
+        require(person.at_terminal())
+    else:
+        private = Path.home() / ".cache/in-the-loop"
+        require(root.is_relative_to(private) and cfg.path.is_relative_to(private))
+    with database.reader(cfg):
+        pass
+    work, identity = installation(root, cfg)
+    access = dict(contract=wire.CONTRACT, scope=scope, generation=uuid.uuid4().hex, installation=identity,
+                  audience=audience, aliases="neutral-v1", kept=kept, work=work, writer=source.repository(root))
+    replace_file(path, encoded(access).encode())
+
+
 def permit(root, cfg):
     path = cfg.path.parent / "pairs-access.json"
     try:
@@ -116,7 +179,8 @@ def permit(root, cfg):
             require(re.fullmatch("[a-f0-9]{32}", doc[name]))
         require(re.fullmatch("[a-zA-Z0-9_.-]{1,128}", doc["writer"]))
         require(installation(root, cfg) == (doc["work"], doc["installation"]))
-        stamp = key([doc, info.st_ino, info.st_ctime_ns, cfg.max_age_seconds, tool()])
+        holds = _restrictions(root, cfg, doc["kept"])
+        stamp = key([doc, info.st_ino, info.st_ctime_ns, cfg.max_age_seconds, tool(), holds])
         require(path.lstat().st_ctime_ns == info.st_ctime_ns)
         return Permit(doc["scope"], doc["work"], doc["writer"], stamp)
     except (OSError, TypeError, ValueError, RecursionError, KeyError):

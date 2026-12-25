@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T20:50:56.625Z",
-  "ended": "2026-12-25T17:00:07.816Z",
-  "duration_seconds": 158951,
+  "ended": "2026-12-25T17:04:13.053Z",
+  "duration_seconds": 159196,
   "stats": {
     "turns": 33,
-    "api_calls": 1976,
-    "tool_calls": 3244,
+    "api_calls": 1998,
+    "tool_calls": 3281,
     "tool_errors": 51,
     "compactions": 6,
     "peak_context_tokens": 550035,
     "usage": {
-      "input_tokens": 3169737,
-      "output_tokens": 592017,
-      "cache_read_input_tokens": 490067231,
+      "input_tokens": 3192474,
+      "output_tokens": 599996,
+      "cache_read_input_tokens": 496065929,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1648,
-    "Bash": 1319,
-    "apply_patch": 108,
+    "exec": 1667,
+    "Bash": 1335,
+    "apply_patch": 110,
     "followup_task": 71,
     "send_message": 68,
     "spawn_agent": 16,
@@ -66,6 +66,9 @@
     "~/code/in-the-loop-factory-views/factory/operational/maintenance.py",
     "~/code/in-the-loop-factory-views/factory/operational/observe.py",
     "~/code/in-the-loop-factory-views/factory/operational/open_jobs.py",
+    "~/code/in-the-loop-factory-views/factory/operational/pairs.py",
+    "~/code/in-the-loop-factory-views/factory/operational/pairs_policy.py",
+    "~/code/in-the-loop-factory-views/factory/operational/pairs_read.py",
     "~/code/in-the-loop-factory-views/factory/operational/project.py",
     "~/code/in-the-loop-factory-views/factory/operational/query.py",
     "~/code/in-the-loop-factory-views/factory/operational/revision.py",
@@ -81,6 +84,7 @@
     "~/code/in-the-loop-factory-views/factory/operational/test_store.py",
     "~/code/in-the-loop-factory-views/factory/operational/test_throttle.py",
     "~/code/in-the-loop-factory-views/factory/operational/wake.py",
+    "~/code/in-the-loop-factory-views/factory/pairs.md",
     "~/code/in-the-loop-factory-views/factory/run.py",
     "~/code/in-the-loop-factory-views/factory/services/job_cache.py",
     "~/code/in-the-loop-factory-views/factory/test_commands.py",
@@ -90,6 +94,7 @@
     "~/code/in-the-loop-factory-views/jobs/job_report.py",
     "~/code/in-the-loop-factory-views/jobs/job_times.py",
     "~/code/in-the-loop-factory-views/jobs/pipeline.py",
+    "~/code/in-the-loop-factory-views/llm-dlc/tools/held_results.py",
     "~/code/in-the-loop-factory-views/llm-dlc/tools/test_brief_queue.py",
     "~/code/in-the-loop-inventory-next/factory/README.md",
     "~/code/in-the-loop-inventory-next/factory/commands/jobs.py",
@@ -214,24 +219,24 @@
     {
       "index": 6,
       "started": "2026-12-25T14:03:46.136Z",
-      "ended": "2026-12-25T17:00:07.816Z",
+      "ended": "2026-12-25T17:04:13.053Z",
       "turns": 3,
-      "api_calls": 173,
+      "api_calls": 195,
       "usage": {
-        "input_tokens": 257485,
-        "output_tokens": 52170,
-        "cache_read_input_tokens": 23531525,
+        "input_tokens": 280222,
+        "output_tokens": 60149,
+        "cache_read_input_tokens": 29530223,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 262890
+      "peak_context_tokens": 284332
     }
   ],
   "log": {
-    "sha256": "46d4ffa54a20f695feb7203b47e6885c159614f70ff5b3324392dabc01edc015",
-    "bytes": 20778133,
-    "lines": 15583,
+    "sha256": "1ce534d11841f429a9a37cf446b230f43e4ff3e8d6ec38b391350b8c07c9d6c0",
+    "bytes": 21005268,
+    "lines": 15760,
     "gzip_bytes": null,
-    "cutId": "31fa1b95c085f916555367945f4f2cc2774863865825d292b49e3d91f7bcfcc0",
+    "cutId": "bc17f637eb331f190b7f8e474e953c59d2d17f6807ad306cd67732393c67ad13",
     "generation": 1,
     "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f"
   },
@@ -572,6 +577,14 @@
       "summary": "Publish bounded pairs observations through the single store writer",
       "body": "Add opt-in pairs ingestion. Check the journal and writer in a separate bounded child, then replace the complete set of checked fragments and manifest in one transaction. Bind the store instance and policy and use an independent digest to reject a database rollback. Existing source defaults stay unchanged. The quick selection passed 1,921 tests and 192 replays, including an isolated journal, the exact wire limit, interrupted publication and rebuild. No slow tests ran.",
       "log_sha256": "46d4ffa54a20f695feb7203b47e6885c159614f70ff5b3324392dabc01edc015"
+    },
+    {
+      "change_id": "mxwsmroozomnzopkouwrttzzvstysnxp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Guard every pairs board read and add an operator off switch",
+      "body": "Merge the reviewed fixes for silent seats and resumed work. Only the current owner can supply report details. The new read path verifies a private operator grant, installation, current holds and publication on each request. Intervening holds and a new grant require fresh observation. Pending cases always refuse and permanent restrictions refuse by default. No network endpoint is enabled. The quick selection passed 1,813 tests and 192 replays. No slow tests ran.",
+      "log_sha256": "1ce534d11841f429a9a37cf446b230f43e4ff3e8d6ec38b391350b8c07c9d6c0"
     }
   ],
   "logs": {
@@ -887,6 +900,15 @@
       "lines": 15583,
       "gzip_bytes": null,
       "cutId": "31fa1b95c085f916555367945f4f2cc2774863865825d292b49e3d91f7bcfcc0",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
+    "1ce534d11841f429a9a37cf446b230f43e4ff3e8d6ec38b391350b8c07c9d6c0": {
+      "url": null,
+      "bytes": 21005268,
+      "lines": 15760,
+      "gzip_bytes": null,
+      "cutId": "bc17f637eb331f190b7f8e474e953c59d2d17f6807ad306cd67732393c67ad13",
       "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
       "generation": 1
     }

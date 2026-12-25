@@ -69,6 +69,9 @@ continues to read its live providers and does not depend on the store.
 
 ## Interactive pairs
 
+The [optional pairs observation](operational/README.md#observe-pairs) has a separate access policy.
+`python3 factory store pairs` checks a published version without running the desk.
+
 Run `python3 factory pairs` to see interactive assignments and `python3 factory pairs --help` to list the group’s commands. The [pairs skill and commands](pairs.md) coordinate reviews, deliver advice at a recipient’s stopping point and keep one jj workspace per agent across domains.
 
 Use [`python3 factory pairs desk`](pairs.md#read-the-advisors-overview) for outstanding checks, reported review coverage, writer evidence and each participant’s cleanup. It reads metadata without joining a round or delivering advice.

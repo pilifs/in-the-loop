@@ -70,6 +70,27 @@ class Mapping(unittest.TestCase):
         self.assertIsNone(current["seats"][0]["boundary"])
         self.assertEqual(current["review"], "observed-match")  # Both current actors now report the same range.
 
+    def test_a_seat_without_a_report_is_no_gap(self):
+        advisor = Fact(5, "adv", "PairAssigned", "adv", seat="adv", role="advisor", team="demo", round="one")
+        doc = show(advisor, bindings=(desk.W, desk.R, Binding("adv", True, 1, "three")))
+        self.assertEqual((doc["state"], doc["rounds"][0]["seats"][2]["progress"]), ("complete", "assigned"))
+        # A closed round stays listed for a while and must not keep the board partial either.
+        gone = tuple(replace(b, active=False) for b in (desk.W, desk.R, Binding("adv", True)))
+        ends = desk.status(6, state="closed"), desk.status(7, "r", "closed"), desk.status(8, "adv", "closed", actor="three")
+        doc = show(advisor, *ends, bindings=gone)
+        self.assertEqual((doc["state"], doc["rounds"][0]["closed"]), ("complete", True))
+        # A report left out because its owner was replaced is a gap, even if the successor only closes.
+        doc = show(advisor, *ends[:1], replace(ends[1], actor="successor"), ends[2], bindings=gone)
+        self.assertEqual((doc["gaps"], doc["rounds"][0]["seats"][1]["progress"]), (["current-owner-report"], "unknown"))
+
+    def test_work_resumed_by_the_previous_owner_still_ends_their_stop(self):
+        stop = Fact(5, "s", "PairBoundary", "w", point="stop", actor="one")
+        note = Fact(7, "n", "PairAdvice", "w", point="checkpoint")
+        new = replace(desk.W, generation=2, owner="successor", held=("n",))
+        row, = show(stop, desk.status(6, state="working"), note, bindings=(new, desk.R))["rounds"]
+        self.assertEqual([a["reason"] for a in row["actions"]], ["check-binding"])
+        self.assertEqual(row["seats"][0]["progress"], "unknown")
+
     def test_verified_writer_label_survives_replacement_and_a_single_receipt_gap(self):
         authority = desk.authority()
         authority.current_revision.side_effect = lambda revision: desk.TIP

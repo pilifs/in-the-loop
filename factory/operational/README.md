@@ -211,6 +211,14 @@ The ingester alone replaces the manifest and fragments in a short transaction. T
 digest prevents an old database from silently serving a retired version. A failed verification invalidates
 the previous publication. Recovery or rebuild can start a new epoch. Neither reading nor rebuilding runs the desk.
 
+Access starts disabled. Use `python3 factory store pairs-access deny` to refuse the next request.
+`python3 factory store pairs` shows the two pins and validity only if permitted. Add `--json` for the
+complete observation. Both reads check the installation, permit and holds before and after SQLite.
+After an explicit permit change, a fresh observation is required. A snapshot with less than 20 seconds
+left is unavailable. Permanent holds block access by default. The operator can separately approve
+`--kept independent` for a board limited to neutral aliases and typed pair metadata.
+Pending or unclear holds still withhold the whole board. See `store pairs-access --help` for the settings.
+
 ## Read the coverage
 
 - `current` means the saved position passed a fresh check against both the ledger and the writer's Git journal.

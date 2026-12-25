@@ -55,7 +55,10 @@ def _manifest(db, cfg):
     attempt = _current(db, "pair_attempt")
     manifest = _current(db, "pair_manifest")
     require(attempt["state"] == "ready" and attempt["manifest"] == key(manifest))
-    require(policy.read(witness(cfg), 64, private=True) == key(manifest).encode())
+    try:
+        require(policy.read(witness(cfg), 64, private=True) == key(manifest).encode())
+    except policy.Denied:
+        raise ValueError("invalid publication witness") from None
     require(manifest["instance"] == database.instance(db) and manifest["contract"] == wire.CONTRACT)
     return manifest
 

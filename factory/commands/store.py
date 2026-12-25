@@ -166,6 +166,41 @@ def preview():
     return Answer([f"Briefing unavailable · {result['state']}"], result, code=LATER)
 
 
+@command("store pairs")
+def pairs():
+    """Check the status, validity and two source pins of the permitted pairs board.
+
+    Use --json for the complete guarded answer. No reading starts ingestion.
+    A refusal or unavailable observation returns 3 and carries no private diagnostic."""
+    import json
+    from ..operational import pairs_read
+    status, payload = pairs_read.read(ROOT)
+    data = json.loads(payload)
+    lines = [f"Pairs · {data['state']}"]
+    if status == 200:
+        lines += [f"Scope {data['scope']} · epoch {data['epoch']} · version {data['version']}",
+                  f"Checked {data['checkedAtMs']} · expires {data['expiresAtMs']} (UTC milliseconds)",
+                  f"workPin {data['workPin']} · writerPin {data['writerPin'] or 'unknown'}"]
+    return Answer(lines, data, code=DONE if status == 200 else LATER)
+
+
+@command("store pairs-access", CHANGE)
+def pairs_access(action, *, scope=None, audience=None, kept="strict"):
+    """Deny access or authorize a fresh observation for one pairs viewer scope.
+
+    Use deny to switch off. To allow, supply --scope with 32 lower-case hex characters
+    and --audience fixture (isolated rehearsal) or loopback (operator terminal only).
+    --kept strict blocks permanent holds. Use independent only with explicit approval
+    to treat the board as separate from kept cases. Pending and unknown decisions always block."""
+    from ..operational import database, pairs_policy
+    try:
+        pairs_policy.configure(ROOT, database.config(ROOT), action, scope=scope, audience=audience, kept=kept)
+    except Exception:
+        return Answer(["Pairs access change failed."], {"state": "unchanged"}, code=NO)
+    state = "disabled" if action == "deny" else "needs-refresh"
+    return Answer([f"Pairs access · {state}"], {"state": state})
+
+
 @command("store open")
 def open_jobs(job=None, *, state=None, after=None, limit=25):
     """Show this checkout's last observed open jobs and reasons, or one job and its attempts.

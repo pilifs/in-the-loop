@@ -135,6 +135,11 @@ def repository(root) -> str:
 
 def _read(folder: Path) -> dict:
     row = json.loads((folder / "hold.json").read_text())
+    return checked_hold(folder, row)
+
+
+def checked_hold(folder: Path, row: dict) -> dict:
+    """Share the hold format with bounded local readers."""
     if (not isinstance(row, dict) or set(row) != FIELDS or row["schema"] != SCHEMA
             or row["id"] != folder.name or not re.fullmatch(r"H[1-9][0-9]*", folder.name)
             or row["state"] not in (WAITS, CLEARED, KEPT)):
