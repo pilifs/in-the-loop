@@ -38,6 +38,7 @@ power_cut.main()
 
 @unittest.skipUnless(sys.platform == "linux", "Linux power cut tool")
 class Stop(unittest.TestCase):
+    # guards: esc-0c51c7c1de9b45ee869e31ec913d6162
     @cost("tool")
     def test_interrupted_start_reaps_before_disk_removal(self):
         self.check_stop(INTERRUPT)

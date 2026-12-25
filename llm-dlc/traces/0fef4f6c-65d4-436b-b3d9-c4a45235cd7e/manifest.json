@@ -12,32 +12,32 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2026-12-25T22:14:47.702Z",
-  "duration_seconds": 224281,
+  "ended": "2026-12-25T22:53:40.486Z",
+  "duration_seconds": 226614,
   "stats": {
-    "turns": 79,
-    "api_calls": 1374,
-    "tool_calls": 1875,
-    "tool_errors": 29,
+    "turns": 81,
+    "api_calls": 1401,
+    "tool_calls": 1915,
+    "tool_errors": 30,
     "compactions": 13,
     "peak_context_tokens": 567004,
     "usage": {
-      "input_tokens": 2896,
-      "output_tokens": 2142416,
-      "cache_read_input_tokens": 437538847,
-      "cache_creation_input_tokens": 7489313
+      "input_tokens": 2954,
+      "output_tokens": 2180909,
+      "cache_read_input_tokens": 448498832,
+      "cache_creation_input_tokens": 7666486
     }
   },
   "tools": {
-    "Bash": 1836,
+    "Bash": 1873,
     "TaskStop": 14,
     "ToolSearch": 10,
+    "Read": 4,
     "Skill": 4,
     "Write": 4,
     "ListAgents": 3,
     "SendMessage": 2,
-    "AskUserQuestion": 1,
-    "Read": 1
+    "AskUserQuestion": 1
   },
   "files_touched": [
     "lib/tools/code_units.py",
@@ -231,24 +231,24 @@
     {
       "index": 13,
       "started": "2026-12-25T20:48:25.532Z",
-      "ended": "2026-12-25T22:14:47.702Z",
-      "turns": 3,
-      "api_calls": 48,
+      "ended": "2026-12-25T22:53:40.486Z",
+      "turns": 5,
+      "api_calls": 75,
       "usage": {
-        "input_tokens": 100,
-        "output_tokens": 87076,
-        "cache_read_input_tokens": 10337071,
-        "cache_creation_input_tokens": 291363
+        "input_tokens": 158,
+        "output_tokens": 125569,
+        "cache_read_input_tokens": 21297056,
+        "cache_creation_input_tokens": 468536
       },
-      "peak_context_tokens": 312914
+      "peak_context_tokens": 490087
     }
   ],
   "log": {
-    "sha256": "f9ce2460b163e84dfed18f3659c8bc258a3e492e6339d16dc9e0f7ce7724247d",
-    "bytes": 16145603,
-    "lines": 14823,
+    "sha256": "4e4648edeecadde4fb6aca199939071194ab786f8581f941d8c4a82fcc2ee99f",
+    "bytes": 16658136,
+    "lines": 15127,
     "gzip_bytes": null,
-    "cutId": "289cedcc875cd999b971371add9b7558a7d1e2d7b5461e0978aefb48ff79a5b9",
+    "cutId": "ef35e0d1952e68059270a22bdcdc2b6814448beac2f773b95a0840e3f4455f38",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -1301,6 +1301,14 @@
       "summary": "Stop a queue recovery at a link anywhere above the log",
       "body": "A finding of la-r's review. If the log's folder itself was a link, the recovery wrote the decisions there and deleted its plan. The step that publishes a changed review setting then refused them, because it takes no file below a link. The recovery now has the same rule for every folder on the way and stops before the first row.\n\nThe 1,500 sound made-up plans still go through. The quick tests that this reaches pass, and so do the replays.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "f9ce2460b163e84dfed18f3659c8bc258a3e492e6339d16dc9e0f7ce7724247d"
+    },
+    {
+      "change_id": "tmsxmtypmpqmpkwxmqvourusumpzwlpk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Mark the six guard tests that landed without a mark",
+      "body": "The check of guard links compares each escape record with a comment line at the test it names. It landed together with three rounds whose records name six tests without that line. Since then test_costs.py run --changed and change check stopped for every change, before any test ran.\n\nEach of the six tests now has its line. Nothing else changes. All links agree again, and the Python tests that this reaches pass. The Rust tests weren't run for these comments.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "4e4648edeecadde4fb6aca199939071194ab786f8581f941d8c4a82fcc2ee99f"
     }
   ],
   "logs": {
@@ -2354,6 +2362,15 @@
       "lines": 14823,
       "gzip_bytes": null,
       "cutId": "289cedcc875cd999b971371add9b7558a7d1e2d7b5461e0978aefb48ff79a5b9",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "4e4648edeecadde4fb6aca199939071194ab786f8581f941d8c4a82fcc2ee99f": {
+      "url": null,
+      "bytes": 16658136,
+      "lines": 15127,
+      "gzip_bytes": null,
+      "cutId": "ef35e0d1952e68059270a22bdcdc2b6814448beac2f773b95a0840e3f4455f38",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }
