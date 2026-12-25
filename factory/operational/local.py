@@ -141,10 +141,13 @@ class Session:
             return activity.stamp(self.root)
         return self._records(ask)
 
-    def _documents(self):
+    def _documents(self, stamp):
         def ask():
-            from . import briefing
-            return briefing.prepare(self.root, self.scope, self.last, self.tracker.result_owners)
+            from . import activity, briefing
+            docs = briefing.prepare(self.root, self.scope, self.last, self.tracker.result_owners)
+            if activity.stamp(self.root) != stamp:
+                raise database.Error("activity-changed")
+            return docs
         return self._records(ask)
 
     def _paths(self, cut, jobs):
@@ -173,11 +176,12 @@ class Session:
                     # A run writes its record every few seconds. The jobs were just found unchanged, so read only the records.
                     with self._pausing(began):
                         self.tried_anchor, self.tried_at = anchor, at
-                        self._reread(db, previous, at, stamp)
-                self.paths = self._paths(cut, self.jobs)
-                if stamp and stamp == self.activity_stamp and self.follow:
+                        self._reread(db, previous, at, stamp, check)
+                elif stamp and self.follow:
                     from . import briefing
+                    check()
                     briefing.rechecked(db, scope, previous, stamp, at, self.max_age)
+                self.paths = self._paths(cut, self.jobs)
                 return False
 
         self.tried_anchor, self.tried_at = anchor, at
@@ -193,12 +197,13 @@ class Session:
                 end = time.monotonic()
                 self.resume_at = end + min(15.0, max(1.0, 3 * (end - began)))
 
-    def _reread(self, db, previous, at, stamp):
+    def _reread(self, db, previous, at, stamp, check):
         """Join new brief and run records to the job observation that still holds. Records that move meanwhile wait for the next look."""
         from . import briefing
-        docs = self._documents()
-        if docs is None or self._stamp() != stamp:
+        docs = self._documents(stamp)
+        if docs is None:
             return
+        check()
         with db:
             db.execute("BEGIN IMMEDIATE")
             if previous != views.get(db, "workspaces", self.scope):
@@ -214,10 +219,9 @@ class Session:
         attempts = attempt_history.prepare(db, scope, cut.state, jobs=selection)
         # After the jobs, which take most of the time: a run that writes its record meanwhile does not cost the reading.
         stamp = self._stamp()
-        docs = self._documents()
+        docs = self._documents(stamp)
         paths = self._paths(cut, jobs)
-        moved = docs is not None and self._stamp() != stamp and not self.withheld
-        if moved or cut.stamp != self.tracker.probe().stamp or deadline is not None and time.time() >= deadline:
+        if cut.stamp != self.tracker.probe().stamp or deadline is not None and time.time() >= deadline:
             with db:
                 db.execute("BEGIN IMMEDIATE")
                 self.discarded = discards(db, scope) + 1
