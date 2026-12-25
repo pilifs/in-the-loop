@@ -12,32 +12,32 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:55:45.394Z",
-  "ended": "2026-12-25T17:35:20.316Z",
-  "duration_seconds": 207575,
+  "ended": "2026-12-25T17:38:19.833Z",
+  "duration_seconds": 207754,
   "stats": {
-    "turns": 53,
-    "api_calls": 1243,
-    "tool_calls": 1754,
+    "turns": 54,
+    "api_calls": 1250,
+    "tool_calls": 1763,
     "tool_errors": 16,
     "compactions": 13,
     "peak_context_tokens": 566512,
     "usage": {
-      "input_tokens": 2608,
-      "output_tokens": 2223579,
-      "cache_read_input_tokens": 412469053,
-      "cache_creation_input_tokens": 7204688
+      "input_tokens": 2626,
+      "output_tokens": 2228744,
+      "cache_read_input_tokens": 415180658,
+      "cache_creation_input_tokens": 7217135
     }
   },
   "tools": {
-    "Bash": 1682,
+    "Bash": 1689,
     "SendMessage": 17,
     "Agent": 14,
     "Write": 12,
-    "ToolSearch": 10,
+    "ToolSearch": 11,
     "ListAgents": 5,
+    "TaskStop": 5,
     "AskUserQuestion": 4,
     "Read": 4,
-    "TaskStop": 4,
     "Skill": 2
   },
   "files_touched": [
@@ -239,24 +239,24 @@
     {
       "index": 13,
       "started": "2026-12-25T15:07:47.374Z",
-      "ended": "2026-12-25T17:35:20.316Z",
-      "turns": 5,
-      "api_calls": 80,
+      "ended": "2026-12-25T17:38:19.833Z",
+      "turns": 6,
+      "api_calls": 87,
       "usage": {
-        "input_tokens": 168,
-        "output_tokens": 123522,
-        "cache_read_input_tokens": 16828753,
-        "cache_creation_input_tokens": 359643
+        "input_tokens": 186,
+        "output_tokens": 128687,
+        "cache_read_input_tokens": 19540358,
+        "cache_creation_input_tokens": 372090
       },
-      "peak_context_tokens": 381194
+      "peak_context_tokens": 393641
     }
   ],
   "log": {
-    "sha256": "ec8344c69a0fa232e4037a42e90e98d248570c2615a731996b136882344a5e3b",
-    "bytes": 16645480,
-    "lines": 13805,
+    "sha256": "02deb5f60cea0195e9b9ac5cb08113d32e9ac8e2e49670343045297a6e1b2471",
+    "bytes": 16692287,
+    "lines": 13871,
     "gzip_bytes": null,
-    "cutId": "7a959ea61ec303c19402783bfddeb6d162723baeb567cedc4dce717e4d6fb3c4",
+    "cutId": "f563c9b1fc777a9b5e45b5d1f618f011c6e132f64f93cb2a1a369666bf15b949",
     "generation": 1,
     "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420"
   },
@@ -1540,6 +1540,14 @@
       "summary": "Round the time left down in the list of upcoming work",
       "body": "The age of a snapshot is rounded down to whole seconds, and the time left was then rounded to the nearest one. Together they could show almost 1.5 seconds too much. The time is now rounded down as well, so it is off by a second at most.\n\nThe results pages of both tasks now say exactly which slower test ran, and that a list is stale only when something changed that can touch its rows. Both points came from the review. Quick tests and replays passed, no slower test ran for this commit.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "ec8344c69a0fa232e4037a42e90e98d248570c2615a731996b136882344a5e3b"
+    },
+    {
+      "change_id": "knlkuowssrvrwzyoqzqzrvozkorlkysy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Say in which run the new lease test passed",
+      "body": "The results page said that the slower of the two new tests had not run on the final code. The quick run of the series takes new tests along even when they are slow, so it did run there, and it passed. The review found this in the run's records. Only this page changes.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "02deb5f60cea0195e9b9ac5cb08113d32e9ac8e2e49670343045297a6e1b2471"
     }
   ],
   "logs": {
@@ -2593,6 +2601,15 @@
       "lines": 13805,
       "gzip_bytes": null,
       "cutId": "7a959ea61ec303c19402783bfddeb6d162723baeb567cedc4dce717e4d6fb3c4",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "02deb5f60cea0195e9b9ac5cb08113d32e9ac8e2e49670343045297a6e1b2471": {
+      "url": null,
+      "bytes": 16692287,
+      "lines": 13871,
+      "gzip_bytes": null,
+      "cutId": "f563c9b1fc777a9b5e45b5d1f618f011c6e132f64f93cb2a1a369666bf15b949",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     }

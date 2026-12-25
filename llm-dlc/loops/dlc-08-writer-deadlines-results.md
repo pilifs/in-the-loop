@@ -32,9 +32,9 @@ A lease that runs out 30 seconds after the snapshot, read at different times.
 `test_a_deadline_counts_from_the_moment_of_reading_while_the_list_holds` covers all states of a list, a retry, long reasons,
 missing and past deadlines and the order above. `test_reading_a_lease_later_shows_less_time_and_changes_nothing` reads one real
 snapshot of a throwaway writer at 0, 20, 30 and 31 seconds: the rows and the file stay the same, and nothing asks for a refresh.
-Both fail against the earlier code. The first quick run included both. The second took 0.6 seconds there, so later quick runs
-leave it out. It has not run since the time is rounded down, which the first test covers.
-The quick tests and the replays passed. The slower tests have not run on this change.
+Both fail against the earlier code. The second takes 0.6 seconds, which is over the limit of a quick test. A quick run takes
+new tests along all the same, so both passed in the quick run of the whole series, on the final code.
+The other quick tests and the replays passed too. The other slower tests have not run on this change.
 
 A snapshot belongs to the exact code that wrote it. After this change lands, the list says `Unknown` until the integration service
 runs the new code and writes the next snapshot, as after every change to this file.
