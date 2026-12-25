@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:55:45.394Z",
-  "ended": "2026-12-25T18:11:07.743Z",
-  "duration_seconds": 209722,
+  "ended": "2026-12-25T18:13:43.334Z",
+  "duration_seconds": 209878,
   "stats": {
-    "turns": 57,
-    "api_calls": 1280,
-    "tool_calls": 1799,
+    "turns": 58,
+    "api_calls": 1285,
+    "tool_calls": 1805,
     "tool_errors": 17,
     "compactions": 13,
     "peak_context_tokens": 566512,
     "usage": {
-      "input_tokens": 2692,
-      "output_tokens": 2282314,
-      "cache_read_input_tokens": 428411142,
-      "cache_creation_input_tokens": 7324907
+      "input_tokens": 2704,
+      "output_tokens": 2289615,
+      "cache_read_input_tokens": 430944844,
+      "cache_creation_input_tokens": 7334361
     }
   },
   "tools": {
-    "Bash": 1725,
+    "Bash": 1731,
     "SendMessage": 17,
     "Agent": 14,
     "Write": 12,
@@ -239,24 +239,24 @@
     {
       "index": 13,
       "started": "2026-12-25T15:07:47.374Z",
-      "ended": "2026-12-25T18:11:07.743Z",
-      "turns": 9,
-      "api_calls": 117,
+      "ended": "2026-12-25T18:13:43.334Z",
+      "turns": 10,
+      "api_calls": 122,
       "usage": {
-        "input_tokens": 252,
-        "output_tokens": 182257,
-        "cache_read_input_tokens": 32770842,
-        "cache_creation_input_tokens": 479862
+        "input_tokens": 264,
+        "output_tokens": 189558,
+        "cache_read_input_tokens": 35304544,
+        "cache_creation_input_tokens": 489316
       },
-      "peak_context_tokens": 501413
+      "peak_context_tokens": 511527
     }
   ],
   "log": {
-    "sha256": "86da828852eab1e885b246eb64467162ef1873ae9fdb12b0c0e501365c611710",
-    "bytes": 17012095,
-    "lines": 14164,
+    "sha256": "29ca81078efaf347675f9bfe7930902d627eb6ca1d37b99cbcc738f35cf335a6",
+    "bytes": 17050875,
+    "lines": 14211,
     "gzip_bytes": null,
-    "cutId": "3910f50dd0dcc6ba9d25287f3c9a066b8485643b781fd6e6beb7a8272a5b1436",
+    "cutId": "fc3eba193ccb8d6d88b4eb72aa3aaf5c6c174b7ccc76ad892f9aaab4d74d6c14",
     "generation": 1,
     "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420"
   },
@@ -1580,6 +1580,14 @@
       "summary": "Never split a move when --only commits beside a merge",
       "body": "In a merge in progress, commit --only treated the two ends of a moved file as two files. If the other side had added or edited it, the new file went in with the other side's text and the deletion of the old one stayed out. Once the new file was committed, jj diff named neither end any more, so the commit of the whole merge brought the old file back (VF-156).\n\nBoth ends are now held back and named if one can't stand on the line alone, or if only one of them is named (the user's decision). The commit of the whole merge also takes deletions that jj doesn't name, found by comparing its files with those of its parents. A copy stays a file of its own, and its original can be deleted later. Files with letters such as é in their name can be committed.\n\nA commit outside a merge makes the same calls to jj and Git as before, one by one, in five cases with moves and copies. Two new tests fail against the earlier code. Quick tests and replays passed. No other slower test ran.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "86da828852eab1e885b246eb64467162ef1873ae9fdb12b0c0e501365c611710"
+    },
+    {
+      "change_id": "vrkuvyxwupklqmxummkqumnzzrpworxy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Tell the user's decision on moves from how it is built",
+      "body": "The closing of VF-156 presented two things as the user's decision. The decision is that --only keeps the two ends of a move together in a merge, so that both are held back and named. That a move with nothing of the other side in it is committed whole, as before, is how INK read it. The finding now says which is which, with the reason. The review pointed this out. Only the finding changes.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "29ca81078efaf347675f9bfe7930902d627eb6ca1d37b99cbcc738f35cf335a6"
     }
   ],
   "logs": {
@@ -2660,6 +2668,15 @@
       "lines": 14164,
       "gzip_bytes": null,
       "cutId": "3910f50dd0dcc6ba9d25287f3c9a066b8485643b781fd6e6beb7a8272a5b1436",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "29ca81078efaf347675f9bfe7930902d627eb6ca1d37b99cbcc738f35cf335a6": {
+      "url": null,
+      "bytes": 17050875,
+      "lines": 14211,
+      "gzip_bytes": null,
+      "cutId": "fc3eba193ccb8d6d88b4eb72aa3aaf5c6c174b7ccc76ad892f9aaab4d74d6c14",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     }
