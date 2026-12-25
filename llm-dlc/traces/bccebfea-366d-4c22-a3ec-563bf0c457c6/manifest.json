@@ -12,50 +12,60 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-25T02:02:29Z",
-  "ended": "2026-12-25T02:04:01Z",
-  "duration_seconds": 92,
+  "ended": "2026-12-25T04:03:47Z",
+  "duration_seconds": 7278,
   "stats": {
-    "turns": 1,
-    "api_calls": 8,
-    "tool_calls": 25,
-    "tool_errors": 0,
+    "turns": 2,
+    "api_calls": 63,
+    "tool_calls": 135,
+    "tool_errors": 17,
     "compactions": 0,
-    "peak_context_tokens": 130146,
+    "peak_context_tokens": 364678,
     "usage": {
-      "input_tokens": 132204,
-      "output_tokens": 14705,
-      "cache_read_input_tokens": 513074,
+      "input_tokens": 550154,
+      "output_tokens": 99338,
+      "cache_read_input_tokens": 15313700,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Read": 18,
-    "Bash": 5,
-    "manage_task": 2
+    "Read": 58,
+    "Bash": 38,
+    "manage_task": 22,
+    "Edit": 8,
+    "update_steps": 5,
+    "Write": 2,
+    "schedule": 2
   },
-  "files_touched": [],
+  "files_touched": [
+    "factory/commands/pairs.py",
+    "factory/rules/pairs.py",
+    "factory/test_pairs_desk.py",
+    "~/.cache/in-the-loop/ad-r-tmp/audit_edge_cases.py",
+    "~/.cache/in-the-loop/ad-r-tmp/inspect_real_journal.py"
+  ],
   "context_windows": [
     {
       "index": 0,
       "started": "2026-12-25T02:02:29Z",
-      "ended": "2026-12-25T02:04:01Z",
-      "turns": 1,
-      "api_calls": 8,
+      "ended": "2026-12-25T04:03:47Z",
+      "turns": 2,
+      "api_calls": 63,
       "usage": {
-        "input_tokens": 132204,
-        "output_tokens": 14705,
-        "cache_read_input_tokens": 513074,
+        "input_tokens": 550154,
+        "output_tokens": 99338,
+        "cache_read_input_tokens": 15313700,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 130146
+      "peak_context_tokens": 364678
     }
   ],
   "log": {
-    "sha256": "4a5de2741e3ccaeedb89c9fe16677a8e58a3eba830e602196d305c172beef3db",
-    "bytes": 384703,
-    "lines": 35,
+    "sha256": "ae78d7187be1cdb5a1320c6b6fc202b09a1eeafadd0518f6a83fb34831d50267",
+    "bytes": 929888,
+    "lines": 211,
     "gzip_bytes": null,
-    "cutId": "2638f3f47fb7e5e90ec826bd0b0179dfd7c377930c38b96cdd75fcd565db99f5",
+    "cutId": "8ad02f1e4c892b2b601592bf7dfddcd8bbd3263f2816c4bbc2da3e1e1ba2b9a2",
     "generation": 1,
     "stream": "bccebfea-366d-4c22-a3ec-563bf0c457c6"
   },
@@ -76,20 +86,37 @@
       "summary": "proof-01-final random-pairs-programs · 1 job passed",
       "body": "Outputs applied for 1 of the 1 job(s). 20261224-235943-proof-01-final-random-pairs-program-31a88a45: passed: 1 passed step(s) in 1h02m, peak 726.2 MiB (estimated 50m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
       "log_sha256": "4a5de2741e3ccaeedb89c9fe16677a8e58a3eba830e602196d305c172beef3db"
+    },
+    {
+      "change_id": "ltmoyqutvuztvvxsxxmquyxompyxrnoo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep desk stop checks accurate and quiet on working rounds",
+      "body": "Clear an active stop when a participant reports working or testing so a later checkpoint note while actively working does not trigger a false check-offers action, and keep check-return when a stop is followed only by a terminal report with no new boundary. Match describe() worker selection to coverage() so a closed worker does not mask an active worker in the same round. Omit passive observe rows from Coming up, report omitted checks past three within the 15-line cap, show deferredFrom in --full history, and fix singular/plural wording.\n\nVerified in in-the-loop-ad-r with factory/test_pairs_desk.py, factory/test_pairs.py, factory/test_borders.py, factory/test_run.py, factory/test_older_tools.py, test_costs.py lint, doc_links.py, retired.py check, and test_costs.py run --changed (166 of 167 quick targets passed, 170 saved replays agreed; verification/test_workflow_replay.py failed on sandbox bwrap namespace creation, and 1,710 slower tests were left for --slow).",
+      "log_sha256": "ae78d7187be1cdb5a1320c6b6fc202b09a1eeafadd0518f6a83fb34831d50267"
     }
   ],
   "logs": {
     "4a5de2741e3ccaeedb89c9fe16677a8e58a3eba830e602196d305c172beef3db": {
-      "url": null,
       "bytes": 384703,
       "lines": 35,
       "gzip_bytes": null,
+      "url": null,
       "cutId": "2638f3f47fb7e5e90ec826bd0b0179dfd7c377930c38b96cdd75fcd565db99f5",
+      "stream": "bccebfea-366d-4c22-a3ec-563bf0c457c6",
+      "generation": 1
+    },
+    "ae78d7187be1cdb5a1320c6b6fc202b09a1eeafadd0518f6a83fb34831d50267": {
+      "bytes": 929888,
+      "lines": 211,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "8ad02f1e4c892b2b601592bf7dfddcd8bbd3263f2816c4bbc2da3e1e1ba2b9a2",
       "stream": "bccebfea-366d-4c22-a3ec-563bf0c457c6",
       "generation": 1
     }
   },
   "redaction_policy": 12,
   "generator": "llm-dlc/tools/sync.py",
-  "workspace": "~/code/in-the-loop"
+  "workspace": "~/code/in-the-loop-ad-r"
 }

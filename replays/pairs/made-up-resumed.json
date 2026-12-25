@@ -1,0 +1,94 @@
+{
+ "id": "made-up/resumed",
+ "why": "A later review of the same revision cannot restore the handoff after the worker resumes.",
+ "input": {
+  "events": [
+   {
+    "seq": 1,
+    "id": "a",
+    "kind": "PairAssigned",
+    "member": "a",
+    "seat": "Smith",
+    "team": "example",
+    "round": "repair",
+    "role": "worker"
+   },
+   {
+    "seq": 2,
+    "id": "b",
+    "kind": "PairAssigned",
+    "member": "b",
+    "seat": "Lee",
+    "team": "example",
+    "round": "repair",
+    "role": "reviewer"
+   },
+   {
+    "seq": 3,
+    "id": "send",
+    "kind": "PairHandoff",
+    "member": "a",
+    "state": "handoff",
+    "actor": "first",
+    "phase": "final",
+    "base": "1111111111111111111111111111111111111111",
+    "revision": "2222222222222222222222222222222222222222",
+    "report": true
+   },
+   {
+    "seq": 4,
+    "id": "again",
+    "kind": "PairHandoff",
+    "member": "a",
+    "state": "working",
+    "actor": "first",
+    "phase": "final",
+    "base": "1111111111111111111111111111111111111111",
+    "revision": "2222222222222222222222222222222222222222",
+    "report": true
+   },
+   {
+    "seq": 5,
+    "id": "seen",
+    "kind": "PairHandoff",
+    "member": "b",
+    "state": "reviewed",
+    "actor": "second",
+    "phase": "final",
+    "base": "1111111111111111111111111111111111111111",
+    "revision": "2222222222222222222222222222222222222222",
+    "report": true
+   }
+  ],
+  "bindings": [
+   {
+    "member": "a",
+    "active": true,
+    "generation": 1,
+    "owner": "first",
+    "held": []
+   },
+   {
+    "member": "b",
+    "active": true,
+    "generation": 1,
+    "owner": "second"
+   }
+  ],
+  "results": []
+ },
+ "answer": [
+  {
+   "coverage": "no-current-handoff",
+   "integration": "unreported",
+   "ready": null,
+   "actions": [
+    [
+     "Smith",
+     "observe"
+    ]
+   ],
+   "batches": []
+  }
+ ]
+}

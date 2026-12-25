@@ -12,51 +12,67 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T17:17:04.365Z",
-  "ended": "2026-12-25T00:35:31.625Z",
-  "duration_seconds": 26307,
+  "ended": "2026-12-25T04:14:17.978Z",
+  "duration_seconds": 39434,
   "stats": {
-    "turns": 8,
-    "api_calls": 376,
-    "tool_calls": 702,
-    "tool_errors": 11,
-    "compactions": 0,
-    "peak_context_tokens": 406940,
+    "turns": 10,
+    "api_calls": 575,
+    "tool_calls": 1062,
+    "tool_errors": 15,
+    "compactions": 1,
+    "peak_context_tokens": 407792,
     "usage": {
-      "input_tokens": 398881,
-      "output_tokens": 127840,
-      "cache_read_input_tokens": 107353535,
+      "input_tokens": 657150,
+      "output_tokens": 189727,
+      "cache_read_input_tokens": 143080099,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 363,
-    "Bash": 333,
+    "exec": 529,
+    "Bash": 496,
+    "sleep": 28,
     "wait": 5,
-    "send_message_to_user_async": 1
+    "send_message_to_user_async": 3,
+    "request_user_input_async": 1
   },
   "files_touched": [],
   "context_windows": [
     {
       "index": 0,
       "started": "2026-12-24T17:17:04.365Z",
-      "ended": "2026-12-25T00:35:31.625Z",
+      "ended": "2026-12-25T01:53:04.010Z",
       "turns": 8,
-      "api_calls": 376,
+      "api_calls": 377,
       "usage": {
-        "input_tokens": 398881,
-        "output_tokens": 127840,
-        "cache_read_input_tokens": 107353535,
+        "input_tokens": 428817,
+        "output_tokens": 131277,
+        "cache_read_input_tokens": 107731391,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 406940
+      "peak_context_tokens": 407792
+    },
+    {
+      "index": 1,
+      "started": "2026-12-25T01:53:04.025Z",
+      "ended": "2026-12-25T04:14:17.978Z",
+      "turns": 2,
+      "api_calls": 198,
+      "usage": {
+        "input_tokens": 228333,
+        "output_tokens": 58450,
+        "cache_read_input_tokens": 35348708,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 236105
     }
   ],
   "log": {
-    "sha256": "863bf52c83e68d3202946af579c3587ab5ef8a1a91234ae29993bf0656ae6851",
-    "bytes": 3741188,
-    "lines": 2917,
+    "sha256": "f7ef6630b3a78ef9a34c1a68ab6b4afb044b3cba749580657c7f85a85a4d6767",
+    "bytes": 5791490,
+    "lines": 4449,
     "gzip_bytes": null,
-    "cutId": "62f3ce6b1a4c01a9a49b6d902408e7b3c7fce46ac9f286dcd043ff7084c237fe",
+    "cutId": "281f34d467c01e63bdfb93c198211785b023d521851b4eac34b58560777101bd",
     "generation": 1,
     "stream": "01a2a90c-8470-7a90-bf95-8dc5b2a3afe2"
   },
@@ -109,6 +125,54 @@
       "summary": "proof-01-final · 18 passed, 1 failed",
       "body": "Outputs applied for 18 of the 19 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261224-235943-proof-01-final-a1-fields-6df1580c: passed: 1 passed step(s) in 5.6s, peak 112.1 MiB (estimated 1m00s, 4.0 GiB); 22 output file(s) changed Applied 22 output(s). 20261224-235943-proof-01-final-a2-bytes-a8eb6859: passed: 1 passed step(s) in 5.6s, peak 114.8 MiB (estimated 1m00s, 4.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261224-235943-proof-01-final-a2-chars-306b9a88: passed: 1 passed step(s) in 5.6s, peak 99.4 MiB (estimated 1m00s, 4.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261224-235943-proof-01-final-a2-formula-82579392: passed: 1 passed step(s) in 4.4s, peak 98.8 MiB (estimated 1m00s, 4.0 GiB); 13 output file(s) changed Applied 13 output(s). 20261224-235943-proof-01-final-a2-pairs-b400bca1: passed: 1 passed step(s) in 5.4s, peak 113.4 MiB (estimated 1m00s, 4.0 GiB); 3 output file(s) changed Applied 3 output(s). 20261224-235943-proof-01-final-a2-product-6fd1821f: passed: 1 passed step(s) in 2m02s, peak 95.6 MiB (estimated 3m00s, 4.0 GiB); 2 output file(s) changed Applied 2 output(s). 20261224-235943-proof-01-final-a3-free-c07053c4: passed: 1 passed step(s) in 2m07s, peak 318.4 MiB (estimated 6m00s, 4.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261224-235943-proof-01-final-a3-grid-92bdf7f5: passed: 1 passed step(s) in 9.0s, peak 123.6 MiB (estimated 1m00s, 4.0 GiB); 13 output file(s) changed Applied 13 output(s). 20261224-235943-proof-01-final-a4-calendar-721e2a08: passed: 1 passed step(s) in 15.2s, peak 149.9 MiB (estimated 3m00s, 4.0 GiB); 19 output file(s) changed Applied 19 output(s). 20261224-235943-proof-01-final-a4-words-f872435c: passed: 1 passed step(s) in 5.0s, peak 136.5 MiB (estimated 1m00s, 4.0 GiB); 11 output file(s) changed Applied 11 output(s). 20261224-235943-proof-01-final-a5-any-39b15273: passed: 1 passed step(s) in 2m42s, peak 150.0 MiB (estimated 4m00s, 4.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261224-235943-proof-01-final-a5-grid-58893b31: passed: 1 passed step(s) in 10.3s, peak 115.6 MiB (estimated 1m00s, 4.0 GiB); 11 output file(s) changed Applied 11 output(s). 20261224-235943-proof-01-final-a5-wide-ba399f91: passed: 1 passed step(s) in 39.7s, peak 112.6 MiB (estimated 1m00s, 4.0 GiB); 5 output file(s) changed Applied 5 output(s). 20261224-235943-proof-01-final-a6-payload-a26da028: passed: 1 passed step(s) in 4.1s, peak 106.9 MiB (estimated 1m00s, 4.0 GiB); 7 output file(s) changed Applied 7 output(s). 20261224-235943-proof-01-final-a6-search-0545a182: passed: 1 passed step(s) in 30.3s, peak 128.5 MiB (estimated 1m00s, 4.0 GiB); 11 output file(s) changed Applied 11 output(s). 20261224-235943-proof-01-final-a7-int-5cb06a7b: passed: 1 passed step(s) in 27.9s, peak 154.9 MiB (estimated 2m00s, 4.0 GiB); 4 output file(s) changed Applied 4 output(s). 20261224-235943-proof-01-final-a7-pairs-04b3abb1: passed: 1 passed step(s) in 2m06s, peak 556.2 MiB (estimated 3m00s, 4.0 GiB); 3 output file(s) changed Applied 3 output(s). 20261224-235943-proof-01-final-a7-points-4f8b5fe0: passed: 1 passed step(s) in 14.5s, peak 120.1 MiB (estimated 1m00s, 4.0 GiB); 13 output file(s) changed Applied 13 output(s). 20261224-235943-proof-01-final-random-strings-632a94a1: failed: 1 failed step(s) in 4m41s, peak 493.0 MiB (estimated 8m00s, 6.0 GiB); 1 output file(s) changed Collected by the shared verification keeper.",
       "log_sha256": "863bf52c83e68d3202946af579c3587ab5ef8a1a91234ae29993bf0656ae6851"
+    },
+    {
+      "change_id": "pnwxytkykzsmzwwqmttrnxqrxvwytoum",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Classify pair handoffs and return checks from pinned observations",
+      "body": "Separate immutable reports and boundaries from assignment generations, open queues and inclusion. Keep return checks together through partial offers and leave readiness unknown. Include two invented replays with explicit answers.\n\nThe affected quick run passed 174 targets and 170 saved replays in the workspace including the pending adapter and command. Slower checks were left to the operator.",
+      "log_sha256": "4dabb5fac306c198f23d1b49cd770c46d70a259c43b52920c88b9d3df5bc375d"
+    },
+    {
+      "change_id": "zyslwnttompyolqozltukwpwoznnkwoz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Read pair metadata and writer receipts without taking any work",
+      "body": "Pin ordered events, check the head across batched binding and consumer reads, and retry once on movement. Verify inclusion and direct receipts against separate writer pins. Leave missing or conflicting observations explicit.\n\nThe combined workspace passed the affected quick tests and saved replays. Disposable ITL journals confirmed full and incremental reads agree and that a value-only session change invalidates the old owner. The command and cross-layer tests follow.",
+      "log_sha256": "8dc8f97c4080a9119dfe031182d1c1a822987dd37583205ffdcee12822764c51"
+    },
+    {
+      "change_id": "outzqlskvwxwlokxunpzvlrkyryumkoz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Show pair checks and source coverage with factory pairs desk",
+      "body": "Keep the five sections visible on a busy desk. Put supporting reasons and history behind --full, with stable subjects and material versions in JSON. Leave the participant commands and skill unchanged.\n\nThe working tree passed 174 affected quick targets, 170 saved replays and guide link checks. The private reconstruction at the four-note stop produced one return check. The cross-layer tests and register follow separately.",
+      "log_sha256": "20dfb4a58010556fb354e679aaaa539afac742912b9543658e4fd404c25d1c81"
+    },
+    {
+      "change_id": "xszlwxozzokupkylyptxunrrrowyoswt",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Exercise the pair desk across ownership and evidence changes",
+      "body": "Check expected transitions, delayed and partial offers, report order, owner replacement, direct and indirect inclusion, closure and missing sources. Reuse the isolated ITL test setup. Compare rebuilt and incremental observations and check unchanged state.\n\nThe new coverage passed in the affected quick runs. Test inventory lint agreed with the tags. Slower tests were left to the operator.",
+      "log_sha256": "6094f803e21a84188d3c8ffcb776203744652af011b525e67062dcc3918fa889"
+    },
+    {
+      "change_id": "xlymuukpwlwkmukzyntzzwnqwomwprkm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep returns stable and retire superseded review ranges",
+      "body": "A changed base can return to its earlier value. Require an observed review after that intervening change. Keep one version of a held batch across unrelated progress and retain its uncertainty if consumers disagree. Link deferrals to the original decision.\n\nThe series passed 172 quick targets including all 16 desk checks, 170 saved replays, inventory lint and the private staged sequences. No slow run.",
+      "log_sha256": "5a08735cf265a8504536b59b831bc552ef8fbab0e62c7d2d05de75441b4c004d"
+    },
+    {
+      "change_id": "wvluqyqpvplskkkstwunlspssklpkqvu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the reviewed pair desk with the shared Factory renderer",
+      "body": "Preserve the writer line’s render function and place the full evidence appendix there. This keeps the same short answer and JSON on both current and prospective providers. The reviewer’s stop handling, current worker selection and quiet overview are included.\n\nAgainst f3f8def60aa6 the quick run passed 156 targets and 190 saved replays. All 191 guides and the test inventory passed checks. The private staged cuts and the short, full and JSON renderings agreed. No slow sweep was started.",
+      "log_sha256": "f7ef6630b3a78ef9a34c1a68ab6b4afb044b3cba749580657c7f85a85a4d6767"
     }
   ],
   "logs": {
@@ -154,6 +218,60 @@
       "lines": 2917,
       "gzip_bytes": null,
       "cutId": "62f3ce6b1a4c01a9a49b6d902408e7b3c7fce46ac9f286dcd043ff7084c237fe",
+      "stream": "01a2a90c-8470-7a90-bf95-8dc5b2a3afe2",
+      "generation": 1
+    },
+    "4dabb5fac306c198f23d1b49cd770c46d70a259c43b52920c88b9d3df5bc375d": {
+      "url": null,
+      "bytes": 5037343,
+      "lines": 3332,
+      "gzip_bytes": null,
+      "cutId": "6f222547606d7436847326b74bafb1c3909d7525b2ef07912730393dc465fe59",
+      "stream": "01a2a90c-8470-7a90-bf95-8dc5b2a3afe2",
+      "generation": 1
+    },
+    "8dc8f97c4080a9119dfe031182d1c1a822987dd37583205ffdcee12822764c51": {
+      "url": null,
+      "bytes": 5057905,
+      "lines": 3366,
+      "gzip_bytes": null,
+      "cutId": "8b122ad06a470a9635ebe01648240ec82e4415725aa916ce48df050d7d997fdc",
+      "stream": "01a2a90c-8470-7a90-bf95-8dc5b2a3afe2",
+      "generation": 1
+    },
+    "20dfb4a58010556fb354e679aaaa539afac742912b9543658e4fd404c25d1c81": {
+      "url": null,
+      "bytes": 5129831,
+      "lines": 3455,
+      "gzip_bytes": null,
+      "cutId": "031492c2ada3f67e522734af915273bc35b4c9218b6f913296bd77745ef004fc",
+      "stream": "01a2a90c-8470-7a90-bf95-8dc5b2a3afe2",
+      "generation": 1
+    },
+    "6094f803e21a84188d3c8ffcb776203744652af011b525e67062dcc3918fa889": {
+      "url": null,
+      "bytes": 5159256,
+      "lines": 3488,
+      "gzip_bytes": null,
+      "cutId": "fddecefbc0035b9cd629d2035f38ade28e2c3e43d2dd99c160a1f0642735af37",
+      "stream": "01a2a90c-8470-7a90-bf95-8dc5b2a3afe2",
+      "generation": 1
+    },
+    "5a08735cf265a8504536b59b831bc552ef8fbab0e62c7d2d05de75441b4c004d": {
+      "url": null,
+      "bytes": 5327634,
+      "lines": 3657,
+      "gzip_bytes": null,
+      "cutId": "016aa4b54c97288205788f965498d08dd4ee33d969683759799263c94adcc61d",
+      "stream": "01a2a90c-8470-7a90-bf95-8dc5b2a3afe2",
+      "generation": 1
+    },
+    "f7ef6630b3a78ef9a34c1a68ab6b4afb044b3cba749580657c7f85a85a4d6767": {
+      "url": null,
+      "bytes": 5791490,
+      "lines": 4449,
+      "gzip_bytes": null,
+      "cutId": "281f34d467c01e63bdfb93c198211785b023d521851b4eac34b58560777101bd",
       "stream": "01a2a90c-8470-7a90-bf95-8dc5b2a3afe2",
       "generation": 1
     }
