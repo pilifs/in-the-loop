@@ -1,0 +1,21 @@
+rustc 1.99.1 (58cf8f9c3 2026-10-13)
+cargo 1.99.1 (5f94df478 2026-08-27)
+openjdk version "25.0.5" 2026-10-20 LTS
+OpenJDK Runtime Environment Temurin-25.0.5+8 (build 25.0.5+8-LTS)
+OpenJDK 64-Bit Server VM Temurin-25.0.5+8 (build 25.0.5+8-LTS, mixed mode, sharing)
+javac 25.0.5
+jj 0.47.1-d16ee1fc88a72c54142241b079a34bbf3b033bc0
+3 changed file(s) reach 202 Python test file(s), cargo test --test recorded_claims --test tiers
+ITL test run d0b713b40b2b476f830e49c0b4df2a73
+     Running lib/tests/tiers.rs (/home/filip/.cache/in-the-loop/checker-timing/build/test-fast/deps/tiers-564b3eb7a725e7bf)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.31s [0s with the others]
+     Running lib/tests/recorded_claims.rs (/home/filip/.cache/in-the-loop/checker-timing/build/test-fast/deps/recorded_claims-53d392dcb64c3902)
+checker replays: 188 claims, 33 calls, 13 unresolved, 3 known differences before 4eb86b6eeee1
+checker replays: unresolved ["conformance/capacity/1", "conformance/builderCapacity/1", "conformance/loadFactor/1", "conformance/firstByte/1", "conformance/listEquals/1", "conformance/listEquals/2", "conformance/pairsEqual/1", "conformance/pairsEqual/2", "values/Samples#c9", "values/Samples#c10", "values/Samples#c14", "values/Samples#c16", "values/Samples#c17"]
+checker replays: known difference conformance/flags/1: JVM verified, checker violation
+checker replays: known difference conformance.Conformance#flags[0]: JVM int 6, interpreter throws java.lang.ClassCastException, checker Unverifiable Some("outside the fragment: an uncaught java.lang.ClassCastException leaves the harness")
+checker replays: known difference conformance.Conformance#flags[1]: JVM int 7, interpreter throws java.lang.ClassCastException, checker Unverifiable Some("outside the fragment: an uncaught java.lang.ClassCastException leaves the harness")
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.33s [4s with the others]
+cargo test: 2 test binaries, 2 at a time, in 4s
+ITL test evidence {"schema":"test-evidence/v2","run":"d0b713b40b2b476f830e49c0b4df2a73","outcome":"clean-pass","clean":{"targets":2,"executed":3,"skipped":0},"suites":[]}
+default tier: 1 of 1 passed
