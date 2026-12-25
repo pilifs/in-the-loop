@@ -25,6 +25,8 @@ Read **Needs you** as a suggestion to verify. A declared stop followed by severa
 
 **Working** shows the latest reported work. A review matches only an observed worker handoff with the same phase, full base and revision, from the current assignments. Resuming work retires the old handoff. Listed reviewers may be only part of the required set. **Ready to land** stays unestablished. Verify verdicts, series checks, current preview, holds and user authorization through the existing [handoff procedure](#review-and-handoff).
 
+A pending workspace move stays in the evidence from the first reading. The desk suggests checking it after one minute, the observation interval used in the trial. An absent or backwards timestamp cannot suppress the check. A checked move clears it. This rule uses the time recorded on the intent and the current observation, with no timer or state between calls.
+
 When a handoff reports its base as its head, the desk shows `no-change`. Review can continue on that scope. Even if an earlier round landed the base, this handoff supplies no new candidate to verify or clean up.
 
 If a handoff base descends from history the writer has replaced, the worker needs to coordinate a move and refresh both reports. A base on an earlier private part remains valid unless it contains replaced history. The desk never performs the move. Receipt disagreement on a closed round stays in its history without reopening the round or making current coverage partial. Missing live writer evidence still needs a check.

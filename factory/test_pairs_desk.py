@@ -195,6 +195,24 @@ class Decisions(unittest.TestCase):
         self.assertEqual(r["integration"]["state"], "outside")
         self.assertEqual(reasons(r), ["review"])
 
+    def test_one_read_move_is_quiet_then_a_stalled_move_needs_a_check(self):
+        move = Fact(3, "move", "PairMove", "r", at=10_000)
+        active = (W, replace(R, moving=move.id))
+        initial = row()
+        for age in (0, 1491, 2148, 3240, 59_999):
+            recent = row(move, bindings=active, now=move.at + age)
+            self.assertEqual(recent["seats"][1]["moving"], move.id)
+            self.assertNotIn("check-move", reasons(recent))
+            self.assertEqual(initial["material"], recent["material"])
+        for age in (-1, 60_000, 600_000):
+            stale = row(move, bindings=active, now=move.at + age)
+            self.assertEqual(reasons(stale), ["check-move"])
+            self.assertNotEqual(initial["material"], stale["material"])
+        checked = Fact(4, "checked", "PairMoveChecked", "r", at=13_500, state="moved")
+        self.assertEqual(row(move, checked, now=99_000)["material"], initial["material"])
+        working = row(move, status(4, state="blocked"), bindings=active, now=11_000)
+        self.assertEqual(reasons(working), ["blocked"])
+
     def test_unchecked_move_and_separate_closed_assignment(self):
         started = Fact(3, "move", "PairMove", "w")
         self.assertIn("check-move", reasons(row(started, bindings=(replace(W, moving="move"), R))))

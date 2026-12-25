@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T17:17:04.365Z",
-  "ended": "2026-12-25T18:20:48.978Z",
-  "duration_seconds": 90225,
+  "ended": "2026-12-25T18:23:17.864Z",
+  "duration_seconds": 90373,
   "stats": {
     "turns": 17,
-    "api_calls": 893,
-    "tool_calls": 2027,
+    "api_calls": 906,
+    "tool_calls": 2054,
     "tool_errors": 15,
     "compactions": 1,
-    "peak_context_tokens": 506337,
+    "peak_context_tokens": 518214,
     "usage": {
-      "input_tokens": 926903,
-      "output_tokens": 291018,
-      "cache_read_input_tokens": 249949271,
+      "input_tokens": 938937,
+      "output_tokens": 296052,
+      "cache_read_input_tokens": 256600258,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 1146,
-    "exec": 779,
+    "Bash": 1160,
+    "exec": 792,
     "sleep": 62,
     "wait": 28,
     "send_message_to_user_async": 9,
@@ -55,24 +55,24 @@
     {
       "index": 1,
       "started": "2026-12-25T01:53:04.025Z",
-      "ended": "2026-12-25T18:20:48.978Z",
+      "ended": "2026-12-25T18:23:17.864Z",
       "turns": 9,
-      "api_calls": 516,
+      "api_calls": 529,
       "usage": {
-        "input_tokens": 498086,
-        "output_tokens": 159741,
-        "cache_read_input_tokens": 142217880,
+        "input_tokens": 510120,
+        "output_tokens": 164775,
+        "cache_read_input_tokens": 148868867,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 506337
+      "peak_context_tokens": 518214
     }
   ],
   "log": {
-    "sha256": "a4d6c79c0da70b55b04fa0c2b5a8416108a1b85d3566c589e2de804bce1fd8ce",
-    "bytes": 8384355,
-    "lines": 7328,
+    "sha256": "4f81b784769b7511a9f2626149abd6e43a9a04c8dea48686b23f745174ca38c3",
+    "bytes": 8483313,
+    "lines": 7436,
     "gzip_bytes": null,
-    "cutId": "0d24813e276a4814a889127a78b3a45336972be665af599939cd148320218fee",
+    "cutId": "4d4f6510439fbe93699d5ac57eb0fde7feb6bdd6e95e55f5fc6e1f57c8c45837",
     "generation": 1,
     "stream": "01a2a90c-8470-7a90-bf95-8dc5b2a3afe2"
   },
@@ -205,6 +205,14 @@
       "summary": "Show new desk checks first and group waits across pairs",
       "body": "Order the next checks by current responsibility and evidence sequence, coalescing repeated reports. Keep shared waits together, count hidden rows after grouping, and leave individual owners in the full answer. Preserve review obligations when writer evidence is missing. The complete desk policy for the series is pairs-desk/2 and needs its matching web adapter before integration. The quick run passed 183 targets and 195 replays. Replaying the recorded observations recovered all four previously hidden verification checks.",
       "log_sha256": "a4d6c79c0da70b55b04fa0c2b5a8416108a1b85d3566c589e2de804bce1fd8ce"
+    },
+    {
+      "change_id": "pnzwyqpnwouyzlwluquwvrlymotknnvn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep short workspace moves quiet in the pair desk",
+      "body": "A newly recorded workspace intent can be followed by its check seconds later. Keep the history and suppress only the move reminder during the first minute. If time is missing or inconsistent, surface the check. Replaying all 232 recorded observations removed the three one-reading move reminders and still detected a simulated delay. The series passed 183 quick targets and 196 saved replays.",
+      "log_sha256": "4f81b784769b7511a9f2626149abd6e43a9a04c8dea48686b23f745174ca38c3"
     }
   ],
   "logs": {
@@ -340,6 +348,15 @@
       "lines": 7328,
       "gzip_bytes": null,
       "cutId": "0d24813e276a4814a889127a78b3a45336972be665af599939cd148320218fee",
+      "stream": "01a2a90c-8470-7a90-bf95-8dc5b2a3afe2",
+      "generation": 1
+    },
+    "4f81b784769b7511a9f2626149abd6e43a9a04c8dea48686b23f745174ca38c3": {
+      "url": null,
+      "bytes": 8483313,
+      "lines": 7436,
+      "gzip_bytes": null,
+      "cutId": "4d4f6510439fbe93699d5ac57eb0fde7feb6bdd6e95e55f5fc6e1f57c8c45837",
       "stream": "01a2a90c-8470-7a90-bf95-8dc5b2a3afe2",
       "generation": 1
     }

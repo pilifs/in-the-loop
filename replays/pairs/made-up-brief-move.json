@@ -1,0 +1,67 @@
+{
+ "id": "made-up/brief-move",
+ "why": "A reviewer started moving 1,491 milliseconds before the observation. Its checked move followed before the next reading. The routine operation needs no advisor intervention.",
+ "input": {
+  "events": [
+   {
+    "seq": 1,
+    "id": "a",
+    "kind": "PairAssigned",
+    "member": "a",
+    "seat": "Smith",
+    "team": "example",
+    "round": "repair",
+    "role": "worker"
+   },
+   {
+    "seq": 2,
+    "id": "b",
+    "kind": "PairAssigned",
+    "member": "b",
+    "seat": "Lee",
+    "team": "example",
+    "round": "repair",
+    "role": "reviewer"
+   },
+   {
+    "id": "move",
+    "kind": "PairMove",
+    "member": "b",
+    "seq": 3,
+    "at": 1000
+   }
+  ],
+  "bindings": [
+   {
+    "member": "a",
+    "active": true,
+    "generation": 1,
+    "owner": "first",
+    "held": []
+   },
+   {
+    "member": "b",
+    "active": true,
+    "generation": 1,
+    "owner": "second",
+    "moving": "move"
+   }
+  ],
+  "results": [],
+  "now": 2491
+ },
+ "answer": [
+  {
+   "coverage": "no-current-handoff",
+   "integration": "unreported",
+   "ready": null,
+   "actions": [
+    [
+     "Smith",
+     "observe"
+    ]
+   ],
+   "batches": []
+  }
+ ]
+}

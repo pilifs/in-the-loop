@@ -12,6 +12,7 @@ import re
 from factory.base.refs import OID, key
 
 POLICY = "pairs-desk/2"
+MOVE_GRACE_MS = 60_000  # One observation interval, without keeping a cursor.
 INCLUDED = ("accepted", "satisfied", "indirect")
 
 
@@ -251,7 +252,15 @@ CHECKS = {
 }
 
 
-def describe(journal, writer, events, bindings, results):
+def move_due(moving, events, now_ms):
+    """Only a recent, timed intent can safely wait. Keep a missing or skewed clock visible."""
+    if not moving:
+        return False
+    intent = next((e for e in reversed(events) if e.id == moving and e.kind == "PairMove"), None)
+    return not (intent and intent.at > 0 and 0 <= now_ms - intent.at < MOVE_GRACE_MS)
+
+
+def describe(journal, writer, events, bindings, results, now_ms):
     by_member = defaultdict(list)
     for e in events:
         by_member[e.member].append(e)
@@ -305,7 +314,7 @@ def describe(journal, writer, events, bindings, results):
             suggest(p, "check-binding", evidence)
         if not p["active"]:
             continue
-        if p["moving"]:
+        if move_due(p["moving"], by_member[p["assignment"]], now_ms):
             suggest(p, "check-move", [p["moving"]])
         if p["current"] and status.get("state") in ("blocked", "incomplete"):
             suggest(p, status["state"], evidence)
@@ -338,19 +347,19 @@ def describe(journal, writer, events, bindings, results):
                       next(p for p in people if p["active"]))
         suggest(person, "observe", [(person["progress"] or {}).get("id", person["assignment"])])
     actions.sort(key=lambda a: list(CHECKS).index(a["reason"]))
-    # Wall time, writer churn, repeated equivalent progress and ordinary
-    # checkpoints do not change an advisor's decision.
-    material = [(p["assignment"], p["generation"], p["cleanup"], p["moving"], p["held"], p["inbox"],
+    # Only a move needing a check changes the recommendation. The raw intent
+    # and its generation are always visible in the seat and history.
+    material = [(p["assignment"], p["generation"], p["cleanup"], p["held"], p["inbox"],
                  [(p["progress"] or {}).get(k) for k in ("state", "phase", "base", "revision")])
                 for p in people]
     version = key([POLICY, subject, material, review, asdict(integration), missing,
                    [(a["subject"], a["reason"], a["evidence"] if a["reason"] in
-                     ("check-return", "check-offers", "check-holding", "decide") else []) for a in actions]])
+                     ("check-return", "check-offers", "check-holding", "check-move", "decide") else []) for a in actions]])
     for action in actions:
         # A partner updating an unrelated report does not change the same
         # recipient's return check or already offered batch.
         basis = ([POLICY, action["reason"], action["evidence"]] if action["reason"] in
-                 ("check-return", "check-offers", "check-holding", "decide") else version)
+                 ("check-return", "check-offers", "check-holding", "check-move", "decide") else version)
         action.update(material=key([basis, action["subject"]]), pin=writer.line or None, missing=missing)
     return dict(subject=subject, material=version, team=team, round=name, closed=closed,
                 seats=people, review=review, integration=asdict(integration), pin=writer.line or None,
@@ -426,7 +435,7 @@ def evaluate(journal: Journal, writer: Writer, now_ms: int, *, landing_hold=Fals
         groups[members[event.member]].append(event)
     bindings = {b.member: b for b in journal.bindings}
     results = {r.incoming: r for r in writer.results}
-    rounds = [describe(journal, writer, events, bindings, results) for events in groups.values()]
+    rounds = [describe(journal, writer, events, bindings, results, now_ms) for events in groups.values()]
     gaps = {r for r in (journal.problem, writer.problem) if r}
     if journal.paused:
         gaps.add("journal-paused")
