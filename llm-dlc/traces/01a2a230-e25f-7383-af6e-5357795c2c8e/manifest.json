@@ -960,6 +960,14 @@
       "log_sha256": "019a0d5ec4a624d7290f54c0f8042e43c9ae07010befb92cabcf5396cae4357e"
     },
     {
+      "change_id": "rrpmozmotvxyytykzzzvrtvxtqtwxytu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Explain the U33 keeper difference before runner notices were saved",
+      "body": "Keeper look 384704fdd9eb lacked the runner notices available to the older side. The start time cannot recover what the keeper saw. At 7b45a0e9eea0 the job had also started, yet the keeper still requested it. Leave the decision rules and live counts intact and record the limit of the evidence only for this exact U33 answer.\n\nReplayed both original looks in a disposable journal. The earlier look matched, the U33 difference was explained and a changed answer digest stayed open. All 50 quick tests passed and 190 saved cases agreed.",
+      "log_sha256": "5b94515295a967f713d651cbf459686d2a2b34bfdae771306db979200dce670c"
+    },
+    {
       "change_id": "oswkptxowvztozwrrvmvvkzmsstnvwmx",
       "commit_id": null,
       "immutable": false,
@@ -1239,6 +1247,15 @@
       "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
       "generation": 1
     },
+    "5b94515295a967f713d651cbf459686d2a2b34bfdae771306db979200dce670c": {
+      "bytes": 43067558,
+      "lines": 36234,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "9ae83fb4afe9b2cf2b05d7fe647f57dad13702d6ea5f89cc23e169069001c544",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
     "60f3987adfb16b44f853ad794b509c34258dfb5353a96445b347d5a394232b2d": {
       "bytes": 2012157,
       "lines": 561,
@@ -1491,6 +1508,15 @@
       "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
       "generation": 1
     },
+    "dedd8652ea64ca203d3db3bdc6cbc7581715d09d17b273802f28bd4406ad10d8": {
+      "bytes": 43094493,
+      "lines": 36282,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "452bd2403382619f08b9f788eda3d3eb820053494c4b15c0dcb3d6dd8d8e492e",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
     "e4824789a0023f6661cb0c0ad1550ed8c7244c2eb1d279756b4ee2ca085b44ba": {
       "bytes": 6516890,
       "lines": 3762,
@@ -1578,15 +1604,6 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "d0e54c5af530f0fdc0e05aeaa0dd75a2bfe797d085a180489954e60b82c52058",
-      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
-      "generation": 1
-    },
-    "dedd8652ea64ca203d3db3bdc6cbc7581715d09d17b273802f28bd4406ad10d8": {
-      "url": null,
-      "bytes": 43094493,
-      "lines": 36282,
-      "gzip_bytes": null,
-      "cutId": "452bd2403382619f08b9f788eda3d3eb820053494c4b15c0dcb3d6dd8d8e492e",
       "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
       "generation": 1
     }
