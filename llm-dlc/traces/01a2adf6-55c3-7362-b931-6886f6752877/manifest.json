@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-25T16:08:52.431Z",
-  "ended": "2026-12-25T19:37:07.814Z",
-  "duration_seconds": 12495,
+  "ended": "2026-12-25T19:38:18.982Z",
+  "duration_seconds": 12567,
   "stats": {
     "turns": 8,
-    "api_calls": 1061,
-    "tool_calls": 2017,
+    "api_calls": 1070,
+    "tool_calls": 2031,
     "tool_errors": 32,
     "compactions": 4,
     "peak_context_tokens": 427992,
     "usage": {
-      "input_tokens": 1854782,
-      "output_tokens": 308103,
-      "cache_read_input_tokens": 278530489,
+      "input_tokens": 1858198,
+      "output_tokens": 309385,
+      "cache_read_input_tokens": 280781192,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1050,
-    "Bash": 931,
+    "exec": 1059,
+    "Bash": 936,
     "apply_patch": 36
   },
   "files_touched": [
@@ -117,24 +117,24 @@
     {
       "index": 4,
       "started": "2026-12-25T19:11:08.723Z",
-      "ended": "2026-12-25T19:37:07.814Z",
+      "ended": "2026-12-25T19:38:18.982Z",
       "turns": 2,
-      "api_calls": 100,
+      "api_calls": 109,
       "usage": {
-        "input_tokens": 240431,
-        "output_tokens": 25372,
-        "cache_read_input_tokens": 16413047,
+        "input_tokens": 243847,
+        "output_tokens": 26654,
+        "cache_read_input_tokens": 18663750,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 248895
+      "peak_context_tokens": 252179
     }
   ],
   "log": {
-    "sha256": "a70c2cf7463d46cf2916fa55678598ec4372f378fd0310ddcfefa99b2fd39c1e",
-    "bytes": 14924225,
-    "lines": 8536,
+    "sha256": "016be6e01262eea238ea1a45ba4cf0f35ce62e6e36bd0fe7e6813f5d46f91784",
+    "bytes": 14958897,
+    "lines": 8605,
     "gzip_bytes": null,
-    "cutId": "37ddee254c8999c2d5a0ec76c0f190ab78a2bdf053b931e7a717a3c7b22c2ecd",
+    "cutId": "c535d8e4d8bb2d3834bcdeed3ce7947cfab8a8887a1cea9da303a0e9b173950f",
     "generation": 1,
     "stream": "01a2adf6-55c3-7362-b931-6886f6752877"
   },
@@ -507,6 +507,14 @@
       "summary": "Use the boolean component type when replaying array hashes",
       "body": "The case 6 allocation fix preserved the class, but Arrays.hashCode still hashed false and true as integers. Use the JVM boolean hash constants as in proof-01. Keep the byte array calculation unchanged.\n\nThe old interpreter failed the Java comparison that JDK 21 and 25 passed. Both replay tests, inventory lint, 27 quick checks and 70 saved replays passed.",
       "log_sha256": "a70c2cf7463d46cf2916fa55678598ec4372f378fd0310ddcfefa99b2fd39c1e"
+    },
+    {
+      "change_id": "pypvxrssqwkkxttqvnxvzwmlqoyvvxlr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Narrow boxed floating values through the JVM conversion",
+      "body": "The interpreter converted boxed doubles and floats to long before narrowing to int, byte or short. This lost saturation at the int limits. Use the existing bytecode conversions, matching the proof-01 fix in e7aad024b7 without taking in the unlanded line.\n\nThe JVM control covers both signs of 2^32, the int limit, a fraction, NaN and infinity on JDK 21 and 25. It failed in the original interpreter. Both replay tests, inventory lint, 27 quick checks and 70 saved replays passed.",
+      "log_sha256": "016be6e01262eea238ea1a45ba4cf0f35ce62e6e36bd0fe7e6813f5d46f91784"
     }
   ],
   "logs": {
@@ -921,6 +929,15 @@
       "lines": 8536,
       "gzip_bytes": null,
       "cutId": "37ddee254c8999c2d5a0ec76c0f190ab78a2bdf053b931e7a717a3c7b22c2ecd",
+      "stream": "01a2adf6-55c3-7362-b931-6886f6752877",
+      "generation": 1
+    },
+    "016be6e01262eea238ea1a45ba4cf0f35ce62e6e36bd0fe7e6813f5d46f91784": {
+      "url": null,
+      "bytes": 14958897,
+      "lines": 8605,
+      "gzip_bytes": null,
+      "cutId": "c535d8e4d8bb2d3834bcdeed3ce7947cfab8a8887a1cea9da303a0e9b173950f",
       "stream": "01a2adf6-55c3-7362-b931-6886f6752877",
       "generation": 1
     }

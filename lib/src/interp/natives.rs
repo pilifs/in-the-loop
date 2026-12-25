@@ -1650,14 +1650,17 @@ fn string_builder_method(m: &mut Machine, r: Ref, s: JStr, name: &str, descripto
 
 
 fn boxed_method(m: &mut Machine, _r: Ref, class: &str, value: Value, name: &str, descriptor: &str, args: &[Value]) -> Exec<Value> {
+    use crate::classfile::{Kind, Narrow};
     let t = boxed_type(class);
+    let to = |kind| super::convert(value, Narrow::To(kind));
     Ok(match name {
-        "intValue" => Value::Int(as_i64(value) as i32),
-        "longValue" => Value::Long(as_i64(value)),
-        "shortValue" => Value::Int(as_i64(value) as i16 as i32),
-        "byteValue" => Value::Int(as_i64(value) as i8 as i32),
-        "doubleValue" => Value::Double(as_f64(value)),
-        "floatValue" => super::convert(value, crate::classfile::Narrow::To(crate::classfile::Kind::Float)),
+        "intValue" => to(Kind::Int),
+        "longValue" => to(Kind::Long),
+        // By way of an int, as `d2i` and `i2s` do.
+        "shortValue" => super::convert(to(Kind::Int), Narrow::Short),
+        "byteValue" => super::convert(to(Kind::Int), Narrow::Byte),
+        "doubleValue" => to(Kind::Double),
+        "floatValue" => to(Kind::Float),
         "booleanValue" | "charValue" => value,
         "compareTo" | "compare" => {
             let other = unbox(m, args[0])?;

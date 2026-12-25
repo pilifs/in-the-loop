@@ -45,7 +45,19 @@ public class ReplayChecks {
                 && Arrays.hashCode(new byte[]{1, 0}) == 31 * (31 + 1);
     }
 
+    public static boolean boxed() {
+        for (double d : new double[]{0x1p32, -0x1p32, 0x1p31, 37.5, Double.NaN, Double.POSITIVE_INFINITY}) {
+            Double x = d;
+            Float y = (float)d;
+            if (x.intValue() != (int)d || x.byteValue() != (byte)d || x.shortValue() != (short)d
+                    || y.intValue() != (int)(float)d || y.byteValue() != (byte)(float)d
+                    || y.shortValue() != (short)(float)d) return false;
+        }
+        return true;
+    }
+
     public static void main(String[] args) {
+        if (!boxed()) throw new AssertionError();
         if (!flagHashes()) throw new AssertionError();
         if (!signedZeros() || !nanPayloads()) throw new AssertionError();
         if (!range() || !comparator() || !copiedClass() || !slicedClass()) throw new AssertionError();
