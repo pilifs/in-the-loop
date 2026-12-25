@@ -108,6 +108,14 @@ impl<'a> Place<'a> {
 }
 
 impl Queue {
+    /// Locate the queue of a retained recording without granting a handle
+    /// that can create new places in it. The queue may not exist yet.
+    pub fn registered(root: &Path, stream: &str) -> Result<PathBuf> {
+        let dir = crate::provenance::registered(root, stream)?.join("queue");
+        private(&dir, true)?;
+        Ok(dir)
+    }
+
     pub fn of(root: &Path) -> Result<Self> {
         let stream = location(root, false)?;
         private(&stream, true)?;

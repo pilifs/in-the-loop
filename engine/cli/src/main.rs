@@ -156,6 +156,8 @@ const HELP: &str = "itl  ·  local agent history
   itl why [REV] [--tools] [--json]  Show the sessions that a commit names, what is linked to it, and how it came to land
                                     if this repository has a shared journal, see itl work
   itl why [REV] --origins [--json]  Inspect recorded turns, attempts and integration for this commit
+  itl why [REV] --json=v2 [--tools]  Pin writer, shared and private provenance in one report
+  itl why FULL_ID --as-of REPORT    Replay a saved v2 answer in this repository
   itl why [REV] --changed           Look for outputs matching files changed since each parent
   itl why [REV] --file PATH         Find possible contributions by committed file bytes
   itl why COMMIT [--tools] [--json] [--at HEAD] [--offline DIR]  Inspect a full commit ID in recorded history
@@ -429,6 +431,10 @@ fn dispatch(args: &[OsString]) -> Result<i32> {
                 [rev, "--changed"] if !rev.starts_with('-') => (*rev, Search::Changed),
                 ["--file", path] => ("HEAD", Search::File(path)),
                 [rev, "--file", path] if !rev.starts_with('-') => (*rev, Search::File(path)),
+                args if args.iter().any(|word| matches!(*word, "--json=v2" | "--as-of")) => {
+                    if selection.historical() { return Err("use --as-of for v2 provenance".into()); }
+                    return provenance::live::run(args);
+                }
                 _ => {
                     let (mut rev, mut tools, mut json, mut origins) = (None, false, false, false);
                     for arg in args {
@@ -448,7 +454,7 @@ fn dispatch(args: &[OsString]) -> Result<i32> {
                         return Ok(0);
                     }
                     let shared = shared::Shared::find(selection.historical());
-                    selection.commit(rev.unwrap_or("HEAD"), |s, history, commit, suffix, out|
+                    selection.why(rev.unwrap_or("HEAD"), |s, history, commit, suffix, out|
                         sessions::why(s, history, commit, Why::Contributions { json, tools }, &shared, suffix, out))?;
                     return Ok(0);
                 }
@@ -460,7 +466,7 @@ fn dispatch(args: &[OsString]) -> Result<i32> {
             let lookup = search.lookup(&root, &commit)?;
             let (store, history) = Store::read_with_history(&root)?;
             report::print(store, false, |s, suffix, out|
-                sessions::why(s, history, &Oid::try_from(commit.id)?, Why::Suggestions(lookup), &shared::Shared::Absent, suffix, out))?;
+                sessions::why(s, history, &Oid::try_from(commit.id)?, Why::Suggestions(lookup), &shared::Shared::Absent, suffix, out).map(drop))?;
         }
         ["link", "--invocation", ..] => {
             sessions::link(&git::root(&env::current_dir()?)?, &words[1..])?;

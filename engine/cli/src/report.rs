@@ -56,12 +56,17 @@ impl<'a> Selection<'a> {
         })
     }
 
-    /// Resolve a live revision before locking. A saved view needs only
-    /// the exact commit ID, even if the Git object has since disappeared.
+    /// Event queries cover only this checkout's observations.
     pub fn commit(self, rev: &str, render: impl FnOnce(&Store, History, &Oid, &str, &mut Vec<u8>) -> Result<()>) -> Result<()> {
+        self.why(rev, |s, history, id, suffix, out| render(s, history, id, suffix, out).map(|()| false))
+    }
+
+    /// The live renderer says whether its shared journal actually named the
+    /// commit. Decide from that same read before releasing the buffered report.
+    pub fn why(self, rev: &str, render: impl FnOnce(&Store, History, &Oid, &str, &mut Vec<u8>) -> Result<bool>) -> Result<()> {
         if self.historical() {
             let id = Oid::try_from(rev.to_owned())?;
-            return self.print(|store, history, suffix, out| render(store, history, &id, suffix, out));
+            return self.print(|store, history, suffix, out| render(store, history, &id, suffix, out).map(drop));
         }
         let root = live(true)?;
         let (id, missing) = match crate::resolve(&root, rev) {
@@ -72,13 +77,14 @@ impl<'a> Selection<'a> {
             }
         };
         let (store, history) = Store::read_with_history(&root)?;
-        // Close the journal file before a diagnostic can block on a pipe.
-        let store = store.detach()?;
-        if let Some(error) = missing {
-            if store.view().parents(&id).is_none() { return Err(error); }
-            eprintln!("itl: local revision unavailable, showing recorded history for {id}");
-        }
-        print(store, false, |s, suffix, out| render(s, history, &id, suffix, out))
+        print(store, false, |s, suffix, out| {
+            let answer = render(s, history, &id, suffix, out);
+            if let Some(error) = missing {
+                if s.view().parents(&id).is_none() && !matches!(answer, Ok(true)) { return Err(error); }
+                eprintln!("itl: local revision unavailable, showing recorded history for {id}");
+            }
+            answer.map(drop)
+        })
     }
 }
 

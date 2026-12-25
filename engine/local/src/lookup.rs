@@ -314,6 +314,32 @@ impl Lookup {
     pub fn inspect(root: &Path, stream: &str) -> Result<Option<Self>> {
         let dir = super::location(root, false)?;
         if past::stream(&dir)? != stream { return Err("another worktree recorded this history".into()); }
+        Self::inspect_dir(dir)
+    }
+
+    /// As for inspect, including retained histories whose checkout has gone.
+    pub fn registered(root: &Path, stream: &str) -> Result<Option<Self>> {
+        Self::inspect_dir(super::provenance::registered(root, stream)?)
+    }
+
+    /// Fast check for a projection that already covers this exact group.
+    /// Pin under the same read lock as inspect, checking the stream header
+    /// and physical end before reusing previously checked rows.
+    pub fn unchanged(root: &Path, stream: &str, expected: &Head) -> Result<bool> {
+        let dir = super::provenance::registered(root, stream)?;
+        let store = Store::open(dir, false, super::BRIEF)?;
+        let Access::Reader(journal) = &store.access else { return Ok(false); };
+        if journal.head != *expected || expected.next == 0 || journal.length < 64 { return Ok(false); }
+        if store.payloads.file.is_some() && journal.goes_on()? { return Err(super::Unfinished.into()); }
+        let (header, _) = tail::beginning(Archive::identity(stream), &Archive)?;
+        let mut seen = vec![0; header.len()];
+        journal.reader().read_exact(&mut seen)?;
+        let mut digest = [0; 64];
+        journal.reader_at(journal.length - 64).read_exact(&mut digest)?;
+        Ok(seen == header && digest == *expected.sha256.as_bytes())
+    }
+
+    fn inspect_dir(dir: PathBuf) -> Result<Option<Self>> {
         let store = Store::open(dir, false, super::BRIEF)?;
         let Store { dir, lock, access: Access::Reader(journal), payloads, .. } = store else { return Ok(None) };
         if payloads.file.is_some() && journal.goes_on()? { return Err(super::Unfinished.into()); }
@@ -475,8 +501,16 @@ impl Lookup {
         let (_, Boundary(_, end, mixed)) = self.boundary(&group.head.sha256)?.ok_or_else(|| Trouble::Rows("a group is missing".into()))?;
         if end != group.end { return Err(Trouble::Rows("a group ends elsewhere".into()).into()); }
         let mut attachments = Vec::new();
+        let mut assertions = Vec::new();
         let mut ids = HashSet::new();
         for (offset, Event { input: record, .. }) in (group.first..).zip(&group.events) {
+            // The session assertion and its correction are standard facts.
+            // Deliver only applied occurrences at their original positions.
+            if matches!(record.fact, Fact::Linked { .. } | Fact::Withdrawn { .. })
+                && matches!(self.place(record.id)?, Some(Place(_, Kind::Link | Kind::Withdrawal)))
+                && self.position(record.id)?.is_some_and(|(at, _)| at == offset) {
+                assertions.push((offset, record.clone()));
+            }
             let Fact::Extension { topic, cause, sha256 } = record.fact else { continue };
             // Only the first delivery counts, and only if its cause was there.
             if mixed {
@@ -485,7 +519,7 @@ impl Lookup {
             }
             attachments.push(Attachment { offset, topic, id: record.id, cause, sha256 });
         }
-        Ok(Added { head: group.head, attachments })
+        Ok(Added { head: group.head, attachments, assertions })
     }
 
     /// One attachment by its ID, if it counts.
@@ -503,7 +537,7 @@ pub struct Attachment { pub offset: u64, pub topic: u32, pub id: Id, pub cause: 
 
 /// One group after a head that the caller knows.
 #[derive(Clone, Debug, PartialEq)]
-pub struct Added { pub head: Head, pub attachments: Vec<Attachment> }
+pub struct Added { pub head: Head, pub attachments: Vec<Attachment>, pub assertions: Vec<(u64, Record)> }
 
 impl Known for Lookup {
     fn path(&self) -> &Path { &self.past.dir }

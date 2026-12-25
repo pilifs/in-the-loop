@@ -1,13 +1,21 @@
-"""Only compact references from the selected managed recorder may reach the writer."""
+"""Managed capture and the writer's private landing observations."""
+import contextlib
+import io
 import json
 import os
 from pathlib import Path
+import subprocess
 import sys
+import tempfile
+import tomllib
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from factory.landing import commit_origin
+from factory import ROOT
+from factory.landing import commit_origin, landing_relay
+sys.path.append(str(Path(__file__).resolve().parents[1] / "lib/tools"))
+from cost_tier import cost  # noqa: E402
 
 
 class Managed(unittest.TestCase):
@@ -36,3 +44,82 @@ class Managed(unittest.TestCase):
             os.environ.clear()
             os.environ["ITL_HOOKS"] = "off"
             self.assertEqual(commit_origin.observe(root, actor), commit_origin.gap("excluded"))
+
+
+class Relay(unittest.TestCase):
+    def test_the_relay_preserves_input_scope_across_batches(self):
+        work = Mock()
+        before, outside, now = ("1" * 40, "2" * 40, "3" * 40)
+        work.ask.return_value = {"answers": [{"recorded": {"by": landing_relay.RECORDER}}, None]}
+        row = dict(kind="CommitLanded", version=1, inputs=[before, outside], data=dict(submission="one"),
+                   actor={"kind": "unknown"}, origin={"note": "private"})
+        landing_relay.publish(work, [(now, row)], 7)
+        change, cursor = work.apply.call_args.args
+        self.assertEqual(change["record"]["inputs"], ["landing-record/" + before, {"in": "landing-record", "id": outside}])
+        self.assertNotIn("private", str(change))
+        self.assertNotIn("consumers", change["record"])
+        self.assertEqual(cursor["put"], dict(name=landing_relay.CURSOR, value=now, expect=7))
+
+    @cost("tool")
+    def test_prepared_commit_and_lost_reply_relay_outside_the_writer_lock(self):
+        from factory.landing import commit_writer, landing_record, writer_effects
+        from engine.python import itl_work
+
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.enterContext(patch.dict(os.environ, dict(HOME=str(root), PATH=os.defpath, GIT_CONFIG_NOSYSTEM="1"), clear=True))
+        subprocess.run(["git", "init", "-q", "--template=", str(root)], check=True)
+        writer = commit_writer.Authority(root)
+        base = writer.descriptor({"name": "base"})
+        candidate = writer.descriptor({"name": "candidate"}, [base])
+        writer.initialize(base, "test")
+        work = Mock()
+        self.enterContext(patch.object(landing_relay.shutil, "which", return_value="/fixture/itl"))
+        self.enterContext(patch.object(itl_work, "Work", return_value=work))
+        # No journal, then no reviewed declarations. Neither gets installed.
+        writer.request("private", base, candidate, prepared=True, origin={"secret": "private words"})
+        work.value.assert_not_called()
+        marker = writer.directory.parent / "itl/repository"
+        marker.parent.mkdir(exist_ok=True)
+        marker.touch()
+        work.value.return_value = None, 0
+        work._call.return_value = {"kinds": []}
+        landing_relay.deliver(writer)
+        work.apply.assert_not_called()
+        declarations = tomllib.loads((ROOT / ".itl/events/landings.toml").read_text())
+        declarations["LandingRefused"]["facts"]["reason"].sort()
+        work._call.return_value = {"kinds": [dict(kind=k, **declarations[k]) for k in landing_record.KINDS]}
+        holders = []
+        work.apply.side_effect = lambda *a, **k: holders.append(writer._holder)
+        writer.request("second", base, candidate, prepared=True)
+        first = work.apply.call_args.args
+        self.assertEqual([row["record"]["kind"] for row in first[:-1]], ["LandingRecordStarted", "CommitPrepared", "CommitPrepared"])
+        self.assertNotIn("private words", str(first))
+        self.assertEqual(holders, [None])
+        work.value.return_value = writer.ref(landing_record.CHAIN), 1
+        work.apply.side_effect = TimeoutError("private diagnostic")
+        request = writer.request("direct", base, candidate)
+        with contextlib.redirect_stderr(io.StringIO()) as errors:
+            result = writer.admit(request["attempt"], Mock(side_effect=ValueError("private refusal")))
+        self.assertEqual(result["state"], "blocked")
+        self.assertIn("relay pending", errors.getvalue())
+        self.assertNotIn("private", errors.getvalue())
+        lost = work.apply.call_args
+        self.assertNotIn("private refusal", str(lost))
+        self.assertNotIn("process", lost.args[0]["record"]["data"])
+        work.apply.side_effect = None
+        with patch.object(writer_effects, "_due_consumers", return_value=set()):
+            self.assertEqual(writer_effects.maintenance(None, writer), [])
+        self.assertEqual(work.apply.call_args, lost)
+        self.assertEqual(work.apply.call_count, 3)
+        # Simulate a cold journal with more than one page still to deliver.
+        work.value.return_value = None, 0
+        with patch.object(landing_relay, "BATCH", 2):
+            landing_relay.deliver(writer)
+            self.assertEqual(work.apply.call_count, 3)
+            landing_relay.deliver(writer, maintenance=True)
+            self.assertEqual(work.apply.call_args.args[:2], first[:2])
+        work.value.return_value = "f" * 40, 8
+        with contextlib.redirect_stderr(io.StringIO()) as errors:
+            landing_relay.deliver(writer)
+        self.assertEqual(work.apply.call_count, 4)
+        self.assertIn("relay pending", errors.getvalue())

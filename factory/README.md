@@ -39,6 +39,16 @@ preferences remain in force. A managed Codex command can identify its live attem
 through its selection, delivery and thread binding. Workspace landings record which incoming commit and
 resolutions were selected, including when the writer had to make a merge.
 
+After releasing the writer lock, [the landing relay](landing/landing_relay.py) copies one page of declared
+landing facts into an existing shared journal with the matching [kinds](../.itl/events/landings.toml).
+It leaves setup to the operator. Each event uses `landing-record/` followed by its Git record ID.
+The same guarded request updates `feed/landing-record/v1`. Maintenance retries interrupted pages and
+advances longer backlogs. Each pass takes up to 64 records, 4 MiB of bodies and two seconds of command time.
+No delivery requests follow from these copies. Process metadata, operation receipts and integration details
+stay private to the writer. `ITL_LANDING_RELAY=off` disables this relay in that process.
+[The v2 reader](../engine/cli/README.md#pin-and-replay-a-commit-report) can read the writer directly
+even when the relay has stopped. The dark journal stays separate.
+
 ## Recorded job actions
 
 Use the [operational store](operational/README.md) to see recorded problems and the observations each clear resolved.

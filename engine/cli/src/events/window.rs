@@ -39,9 +39,10 @@ impl Boundary {
     }
 }
 
-/// A receipt never supplies a path. Only a checkout still registered with
-/// this repository can supply a journal, and its stream must match exactly.
+/// A receipt never supplies a path. Prefer a registered stream, even for a
+/// retired checkout. Older clients only left the worktree registration.
 fn source(root: &Path, journal: &str) -> Result<Lookup> {
+    if let Ok(Some(store)) = Lookup::registered(root, journal) { return Ok(store); }
     let matches = |at: &Path| {
         at.join(".git").symlink_metadata().is_ok_and(|m| m.is_file() || m.is_dir())
             && Store::location(at).is_ok_and(|dir| dir.file_name().and_then(|s| s.to_str()) == Some(journal))
@@ -62,14 +63,30 @@ pub(crate) fn verified(root: &Path, marker: &Boundary) -> bool {
     source(root, &marker.journal).and_then(|store| marker.check(&store)).is_ok()
 }
 
+#[derive(Serialize)]
+pub(crate) struct Call {
+    id: Id,
+    turn: Id,
+    launch: Id,
+    offset: u64,
+}
+
+#[derive(Default)]
+pub(crate) struct Interval {
+    pub turns: Vec<Id>,
+    pub calls: Vec<Call>,
+}
+
 /// Count a turn on a prompt or a new call. A late result for earlier work
 /// does not carry that work forward. One call can make two commits.
-pub(crate) fn turns(root: &Path, through: &Boundary, after: Option<&Boundary>) -> Result<Vec<Id>> {
+pub(crate) fn turns(root: &Path, through: &Boundary, after: Option<&Boundary>) -> Result<Interval> {
     let store = source(root, &through.journal)?;
     through.check(&store)?;
     let turn = through.turn.ok_or("no turn for this call")?;
     let first = match after {
-        Some(last) if last == through => return Ok(vec![turn]),
+        Some(last) if last == through => return Ok(Interval { turns: vec![turn], calls: vec![
+            Call { id: through.call, turn, launch: through.launch, offset: through.offset },
+        ] }),
         Some(last) if last.same_launch(through) => {
             last.check(&store)?;
             last.call
@@ -103,7 +120,7 @@ fn resumed(store: &Lookup, through: &Boundary) -> Result<bool> {
 
 /// Only a verified continuation can supply an earlier boundary. None is
 /// positive evidence for an independent start, not a missing resume marker.
-pub(crate) fn continuation(root: &Path, through: &Boundary, previous: &Boundary, incomplete: bool) -> Result<Option<Vec<Id>>> {
+pub(crate) fn continuation(root: &Path, through: &Boundary, previous: &Boundary, incomplete: bool) -> Result<Option<Interval>> {
     if !previous.same_stream(through) || previous.launch == through.launch {
         return Err("expected another launch in the same stream".into());
     }
@@ -149,7 +166,7 @@ impl Resume {
     }
 }
 
-fn collect(store: &Lookup, through: &Boundary, first: Id, mut resume: Option<Resume>) -> Result<Vec<Id>> {
+fn collect(store: &Lookup, through: &Boundary, first: Id, mut resume: Option<Resume>) -> Result<Interval> {
     let (lower, _) = store.position(first)?.ok_or("unknown start of interval")?;
     if lower >= through.offset || through.offset - lower > MAX_RECORDS as u64 {
         return Err("unordered or oversized turn interval".into());
@@ -157,7 +174,7 @@ fn collect(store: &Lookup, through: &Boundary, first: Id, mut resume: Option<Res
     let before = store.before_group(first)?;
     let mut read = entries(store);
     let mut seen = HashSet::new();
-    let mut turns = Vec::new();
+    let mut interval = Interval::default();
     for group in store.groups(before.as_ref())?.take(MAX_RECORDS + 1) {
         let group = group?;
         for row in group.attachments {
@@ -174,9 +191,12 @@ fn collect(store: &Lookup, through: &Boundary, first: Id, mut resume: Option<Res
             if !matches!(event.kind.as_str(), "PromptSubmitted" | "ToolStarted")
                 || origin::handle(&event, "agent")? != through.agent { continue; }
             let id = origin::handle(&event, "turn")?.ok_or("unnamed turn in interval")?;
-            if seen.insert(id) { turns.push(id); }
+            if seen.insert(id) { interval.turns.push(id); }
+            if event.kind == "ToolStarted" {
+                interval.calls.push(Call { id: row.id, turn: id, launch: event.inputs[0], offset: row.offset });
+            }
             if row.id == through.call && row.offset == through.offset && group.head.sha256 == through.head {
-                return Ok(turns);
+                return Ok(interval);
             }
         }
         if group.head.next > through.offset { break; }

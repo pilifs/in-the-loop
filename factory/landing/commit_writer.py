@@ -21,6 +21,7 @@ import uuid
 import git_objects
 from factory.base.decided import actor
 from factory.base.refs import BASE, CONTROL, JOURNAL, LINE, OID, PREFIX, WriterError, encoded, full_sha, identifier, key, path_scope  # noqa: F401
+from factory.landing import landing_relay
 from factory.landing.writer_ledger import Ledger
 
 RECORDS = PREFIX + "record", PREFIX + "ended/"
@@ -667,6 +668,8 @@ class Authority:
                 # The writer already owns this attempt. Never repeat it for an observation.
                 print(f"ITL submission gap ({type(exc).__name__}). Recover the request with import-writer.",
                       file=sys.stderr)
+        if prepared:
+            landing_relay.deliver(self)
         return request
 
     def pending_receipt(self, submission):
@@ -756,10 +759,13 @@ class Authority:
         self.settle_before_retry()
         request, retired = self.attempt_data(attempt)
         try:
-            return self._admit(request, retired, evaluate, fence)
+            result = self._admit(request, retired, evaluate, fence)
         except (Exception, KeyboardInterrupt, SystemExit) as exc:
             self.unanswered(request, exc)
             raise
+        # The admission lock is released, including on refusal.
+        landing_relay.deliver(self)
+        return result
 
     def unanswered(self, request, exc):
         """Whoever asked gets this error. Leave no request open that nobody works on any more."""

@@ -1,0 +1,100 @@
+//! A saved answer is a private snapshot. Its local receipt authenticates
+//! the complete renderer input, including pending or unavailable sources.
+//! Recheck the boundaries and current withdrawals without a live fallback.
+use super::{cache, git, links, live, sha256_hex, Assertion, Lookup, Oid, Path, Pins, Result, Value, RULES, SCHEMA};
+use itl_local::work::Shared;
+use std::io::Write;
+
+const MAX: u64 = 16 << 20;
+
+fn check(root: &Path, report: &Value, pins: Pins, commit: &Oid) -> Result<()> {
+    if let Some(object) = report["git"].as_object() {
+        let id = commit.to_string();
+        let got = git::resolve(root, &id)?;
+        if got.id != id || object["tree"] != git::tree(root, &id)? || object["parents"] != serde_json::json!(got.parents) {
+            return Err("commit facts changed".into());
+        }
+    }
+    for (name, tip) in [("writer", pins.record), ("descriptor", pins.descriptor)] {
+        if let Some(id) = tip {
+            if !git::resolve(root, &id).is_ok_and(|got| got.id == id) {
+                return Err(format!("{name} object unavailable").into());
+            }
+        }
+    }
+    if let Some(pin) = pins.shared {
+        let shared = Shared::find(root)?;
+        if shared.id() != pin.id || !shared.read(|_, view| Ok(view.contains(&pin.head, pin.end)?))
+            .is_ok_and(|(present, _)| present) {
+            return Err("shared boundary unavailable".into());
+        }
+    }
+    let assertions: Vec<Assertion> = serde_json::from_value(report["assertions"].clone())?;
+    for (stream, head) in pins.sources {
+        let Some(head) = head else { continue };
+        let mut active = assertions.iter().filter(|row| row.journal == stream && row.withdrawn_by.is_none()).peekable();
+        if active.peek().is_none() && Lookup::unchanged(root, &stream, &head)? { continue; }
+        let store = Lookup::registered(root, &stream)?.ok_or("private journal unavailable")?;
+        if store.revision(&head.sha256)?.as_ref() != Some(&head) { return Err("journal boundary unavailable".into()); }
+        if active.peek().is_some() {
+            let current = links::current(&cache::directory(root, false)?, &store, &stream, commit)?;
+            if active.any(|old| !current.iter().any(|now| now.id == old.id && now.withdrawn_by.is_none())) {
+                return Err("assertions withheld after withdrawal".into());
+            }
+        }
+    }
+    Ok(())
+}
+
+fn replay(root: &Path, revision: &str, path: &str, tools: bool) -> Result<i32> {
+    let commit = Oid::try_from(revision.to_owned())?;
+    let bytes = crate::capture::read_bounded(Path::new(path), MAX)?;
+    let mut report: Value = serde_json::from_slice(&bytes)?;
+    if report["schema"] != SCHEMA || report["commit"] != revision || tools && report["tools"] != true {
+        return Err("expected a matching itl-provenance/v2 snapshot for this commit".into());
+    }
+    let seal = report.as_object_mut().and_then(|row| row.remove("digest")).ok_or("missing report digest")?;
+    let canonical = serde_json::to_vec(&report)?;
+    if seal != sha256_hex(&canonical) { return Err("saved report differs from its digest".into()); }
+    let pins: Pins = serde_json::from_value(report["snapshot"].clone())?;
+    if pins.rules != RULES || pins.repository != cache::repository(root)? { return Err("different repository or rules".into()); }
+    // Resolve no source from an unattested snapshot. In particular, only
+    // registered stream IDs can select paths under this repository.
+    if !cache::attest(root, &canonical, false)? {
+        eprintln!("itl: private snapshot receipt unavailable");
+        return Ok(3);
+    }
+    if let Err(why) = check(root, &report, pins, &commit) {
+        eprintln!("itl: cannot reproduce saved boundary ({why})");
+        return Ok(3);
+    }
+    report["digest"] = seal;
+    writeln!(crate::inference::stdout(), "{report}")?;
+    Ok(0)
+}
+
+pub(crate) fn run(args: &[&str]) -> Result<i32> {
+    let (mut rev, mut tools, mut json, mut saved) = (None, false, false, None);
+    let mut args = args.iter().copied();
+    while let Some(arg) = args.next() {
+        match arg {
+            "--json=v2" if !json => json = true,
+            "--tools" if !tools => tools = true,
+            "--as-of" if saved.is_none() => saved = Some(args.next().ok_or("missing saved report")?),
+            word if !word.starts_with('-') && rev.is_none() => rev = Some(word),
+            _ => return Err("expected why [REV] --json=v2 [--tools] or why FULL_OID --as-of REPORT".into()),
+        }
+    }
+    let root = git::root(&std::env::current_dir()?)?;
+    if let Some(path) = saved { return replay(&root, rev.ok_or("replay requires a full commit ID")?, path, tools); }
+    let mut report = live(&root, rev.unwrap_or("HEAD"), tools)?;
+    let canonical = serde_json::to_vec(&report)?;
+    report["digest"] = sha256_hex(&canonical).into();
+    let text = serde_json::to_vec(&report)?;
+    if text.len() as u64 >= MAX { return Err("provenance report exceeds 16 MiB".into()); }
+    cache::attest(&root, &canonical, true)?;
+    let mut out = crate::inference::stdout();
+    out.write_all(&text)?;
+    writeln!(out)?;
+    Ok(0)
+}

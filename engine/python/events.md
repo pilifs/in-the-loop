@@ -115,6 +115,14 @@ For a saved journal, pass a full commit
 ID to `history.contributions(commit, offline=copy)` and use `offline=copy` in
 the reaction lookup as well. Both methods accept `at=revision`.
 
+## Pin a commit report
+
+`Events().provenance("HEAD", tools=True)` returns the private [v2 report](../cli/README.md#pin-and-replay-a-commit-report)
+with recorded tool starts. Save it as JSON outside the checkout. Use
+`Events().provenance(report["commit"], as_of=path)` to check and replay it from the same repository.
+The report has separate source positions, including shared work and writer records.
+A later withdrawal can prevent replay. The client never runs a handler for either read.
+
 ## Follow mixed event inputs
 
 An event can cite a command and another event together. Use

@@ -4,7 +4,7 @@ mod agy;
 mod claude;
 mod codex;
 pub(crate) mod hooks;
-mod origin;
+pub(crate) mod origin;
 mod reactions;
 pub(crate) mod stream;
 mod turns;

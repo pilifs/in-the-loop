@@ -28,6 +28,11 @@ Order matters when two classpath entries supply the same class, or when a worker
 A missing link in the [run history](../loops/README.md#review-a-run) leaves attribution open.
 It cannot establish that no work happened.
 
+[Commit reports](../engine/cli/README.md#pin-and-replay-a-commit-report) pin each journal independently.
+A shared request can arrive before the tool start that explains it. Substituting the latest contents of one
+source during replay could turn a pending observation into a confirmed call, or revive a withdrawn assertion.
+Check the recorded boundaries and current withdrawals before reproducing an answer.
+
 ## A result answers the question that was checked
 
 State the claim, domain, observations and independent controls before judging an answer.

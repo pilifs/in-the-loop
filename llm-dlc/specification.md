@@ -103,6 +103,11 @@ This evidence has no authority over admission. It stays out of the request key, 
 Reading an existing request preserves its original observation. A request to integrate an incoming tip does not
 inherit that tip's caller. Trace selection, sealing and publication continue independently.
 
+The [landing relay](../factory/README.md) copies only declared landing facts from durable records after the
+writer releases its lock. A missing or delayed copy cannot change admission. The [pinned reader](../engine/cli/README.md#pin-and-replay-a-commit-report)
+checks shared and private evidence separately and deduplicates the same occurrence. A queued hook identifies
+pending work only. The journal must confirm it before the command can link to an inspectable call.
+
 **The session that makes a commit is one of them, wherever it was started.** `sync.py commit` syncs the session
 that runs it (`ANTIGRAVITY_CONVERSATION_ID`, Codex's `CODEX_THREAD_ID`, or `CLAUDE_CODE_SESSION_ID`) even when its client keeps the transcript in
 another workspace's project folder. Until

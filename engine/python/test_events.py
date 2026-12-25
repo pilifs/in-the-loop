@@ -128,6 +128,18 @@ class PageStream(unittest.TestCase):
 
 
 class Snapshots(unittest.TestCase):
+    def test_provenance_pins_the_whole_report_instead_of_one_local_head(self):
+        result = subprocess.CompletedProcess([], 0, stdout=b'{"schema":"itl-provenance/v2"}')
+        with patch("subprocess.run", return_value=result) as run:
+            history = Events("worktree")
+            self.assertEqual(history.provenance(tools=True)["schema"], "itl-provenance/v2")
+            self.assertEqual(run.call_args.args[0], ["itl", "why", "HEAD", "--json=v2", "--tools"])
+            history.provenance("a" * 40, as_of="saved.json")
+            self.assertEqual(run.call_args.args[0], ["itl", "why", "a" * 40, "--json=v2", "--as-of", os.path.abspath("saved.json")])
+            self.assertEqual(run.call_args.kwargs["cwd"], history.root)
+            with self.assertRaises(ValueError):
+                history.provenance("--at")
+
     def test_offline_reads_keep_the_executable_relative_to_the_configured_root(self):
         result = subprocess.CompletedProcess([], 0, stdout=b"{}")
         with patch.dict(os.environ, PATH="bin::/usr/bin"), patch("subprocess.run", return_value=result) as run:

@@ -720,7 +720,7 @@ pub enum Why {
 }
 
 pub fn why(store: &Store, history: crate::report::History, commit: &Oid,
-           display: Why, shared: &Shared, suffix: &str, out: &mut Vec<u8>) -> Result<()> {
+           display: Why, shared: &Shared, suffix: &str, out: &mut Vec<u8>) -> Result<bool> {
     let view = store.view();
     let (steps, head) = match history {
         Some(history) => {
@@ -754,9 +754,12 @@ pub fn why(store: &Store, history: crate::report::History, commit: &Oid,
     if json {
         let selected = rows.into_iter().map(|(row, _)| (row, steps[&row.id]));
         let named = named.iter().map(|named| named.report()).collect();
-        let report = contributions(store, &details, commit, head.as_deref(), selected, turns.as_ref(), named, shared.report(commit));
+        let story = shared.report(commit);
+        let known = matches!(&story, Some(Told::Events { events, more }) if !events.is_empty() || *more > 0);
+        let report = contributions(store, &details, commit, head.as_deref(), selected, turns.as_ref(), named, story);
         serde_json::to_writer(&mut *out, &report)?;
-        return Ok(writeln!(out)?);
+        writeln!(out)?;
+        return Ok(known);
     }
     let mut found = false;
     for session in &named { session.write(commit, out)?; }

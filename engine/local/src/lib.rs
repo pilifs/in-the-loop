@@ -10,6 +10,7 @@ use std::{
 };
 
 pub mod agents;
+pub mod provenance;
 #[cfg(all(feature = "inbox-lab", target_os = "linux"))]
 pub mod inbox;
 mod ends;
@@ -422,6 +423,8 @@ fn location(root: &Path, create: bool) -> Result<PathBuf> {
         DirBuilder::new().recursive(true).mode(0o700).create(home)?;
         folder(&base)?;
         folder(&dir)?;
+        // Auxiliary discovery must never prevent recording a command.
+        let _ = provenance::register(&root);
     }
     Ok(dir)
 }
@@ -463,11 +466,18 @@ pub fn histories(root: &Path) -> Result<Vec<PathBuf>> {
 /// Search the journals of all checkouts for some IDs. Returns how many there were and those with a hit, which can
 /// also be a mere mention.
 pub fn mentions(root: &Path, ids: &[Id]) -> Result<(usize, Vec<PathBuf>)> {
+    mentions_in(histories(root)?, ids)
+}
+
+/// Search just the selected history directories. A repository can limit
+/// discovery to its own checkouts before any journal contents are read.
+pub fn mentions_in(dirs: impl IntoIterator<Item = PathBuf>, ids: &[Id]) -> Result<(usize, Vec<PathBuf>)> {
     let ids: HashSet<_> = ids.iter().map(|id| id.to_string().into_bytes()).collect();
     let (mut searched, mut found) = (0, Vec::new());
     // One that cannot be read is another checkout's trouble.
-    for dir in histories(root)? {
+    for dir in dirs {
         let events = dir.join("events");
+        if !private(&dir, true).unwrap_or(false) || !private(&events, false).unwrap_or(false) { continue; }
         let none = Head { next: 0, sha256: String::new() };
         let open = || match Ends::load(&dir) { Ok(ends) => ends.part(&dir, Part::Events), Err(_) => Captured::open(&events, none.clone()) };
         // Somebody can replace the files between the two looks.

@@ -9,6 +9,81 @@ fn checkouts_share_work_and_every_failure_stops_the_caller() {
     assert!(status.success());
 }
 
+#[test]
+fn why_can_find_a_full_commit_only_the_shared_journal_knows() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    use std::{fs, io::Write};
+    use serde_json::{json, Value};
+
+    let home = tempfile::tempdir().unwrap();
+    let root = home.path().join("checkout");
+    fs::create_dir_all(root.join(".itl/events")).unwrap();
+    let command = |bin: &str, args: &[&str]| {
+        let mut run = Command::new(bin);
+        run.current_dir(&root).env_clear().env("HOME", home.path()).env("PATH", "/usr/bin:/bin")
+            .env("GIT_CONFIG_NOSYSTEM", "1").args(args);
+        run
+    };
+    let cli = env!("CARGO_BIN_EXE_itl");
+    let ask = |args: &[&str], ok: bool| {
+        let answer = command(cli, args).output().unwrap();
+        assert_eq!(answer.status.success(), ok, "{args:?} {answer:?}");
+        answer
+    };
+    assert!(command("git", &["init", "-q", "--template="]).status().unwrap().success());
+    let id = "c".repeat(40);
+    ask(&["why", &id], false);
+    ask(&["work", "init"], true);
+    fs::write(root.join(".itl/events/landing.toml"), r#"
+schema = "itl-events/v1"
+[Prepared]
+version = 1
+role = "input"
+facts = { candidate = "git" }
+keys = { commit = "candidate" }
+[CommitLanded]
+version = 1
+role = "outcome"
+facts = { line = "git" }
+keys = { commit = "line" }
+"#).unwrap();
+    ask(&["work", "kinds", "update", "--by", "person"], true);
+    let request = json!({"id":"observe","by":{"kind":"service","id":"writer","known":"process"},
+        "changes":[{"record":{"id":"prepare","kind":"Prepared","version":1,"item":"item","inputs":[],
+            "actor":{"kind":"unknown"},"data":{"candidate":"d".repeat(40)}}},
+            {"record":{"id":"land","kind":"CommitLanded","version":1,"item":"item","inputs":["prepare"],
+            "actor":{"kind":"unknown"},"data":{"line":id}}}]});
+    let mut child = command(cli, &["work", "apply"]).stdin(Stdio::piped()).stdout(Stdio::piped()).spawn().unwrap();
+    child.stdin.take().unwrap().write_all(request.to_string().as_bytes()).unwrap();
+    assert!(child.wait().unwrap().success());
+
+    let text = ask(&["why", &id], true);
+    assert!(String::from_utf8_lossy(&text.stdout).contains("itl work show prepare"));
+    assert!(String::from_utf8_lossy(&text.stdout).contains("itl work show land"));
+    assert!(String::from_utf8_lossy(&text.stderr).contains("local revision unavailable"));
+    let report: Value = serde_json::from_slice(&ask(&["why", &id, "--json"], true).stdout).unwrap();
+    assert_eq!(report["commit"], id);
+    assert_eq!(report["shared"]["events"][0]["event"]["id"], "prepare");
+    let v2 = ask(&["why", &id, "--json=v2"], true).stdout;
+    let snapshot: Value = serde_json::from_slice(&v2).unwrap();
+    assert!(snapshot["git"].is_null());
+    assert_eq!(snapshot["landings"][0]["shared"]["id"], "prepare");
+    assert_eq!(snapshot["landings"][1]["shared"]["id"], "land");
+    assert_eq!(snapshot["landings"][1]["shared"]["in"], snapshot["snapshot"]["shared"]["id"]);
+    assert_eq!(snapshot["gaps"][0]["reason"], "object-unavailable");
+    fs::write(root.join("saved.json"), &v2).unwrap();
+    assert_eq!(ask(&["why", &id, "--as-of", "saved.json"], true).stdout, v2);
+    ask(&["why", &id[..12]], false);
+    ask(&["why", &id[..12], "--json=v2"], false);
+    ask(&["why", &"b".repeat(40), "--json=v2"], false);
+    ask(&["why", &"b".repeat(40), "--json"], false);
+    ask(&["events", "--commit", &id], false);
+    ask(&["run", "--", "true"], true);
+    let head = String::from_utf8(ask(&["impact", "--head"], true).stdout).unwrap();
+    let past = ask(&["why", &id, "--json", "--at", head.trim()], true);
+    assert!(serde_json::from_slice::<Value>(&past.stdout).unwrap().get("shared").is_none());
+}
+
 /// Syncs cost nothing in memory, so that much happens in a short time.
 fn memory() -> &'static str { ["/dev/shm", "/tmp"].into_iter().find(|folder| std::path::Path::new(folder).is_dir()).unwrap() }
 
