@@ -1,0 +1,551 @@
+{
+  "$schema": "../../../../../../jobs/schema/result.schema.json",
+  "schema": "itl-job-result/v2",
+  "id": "20261224-235943-proof-01-final-random-calendar-f8b28f8e",
+  "title": "Random methods · A day taken apart into years, months and days",
+  "status": "passed",
+  "summary": "passed: 1 passed step(s) in 37m48s, peak 1.1 GiB (estimated 40m00s, 6.0 GiB); 1 output file(s) changed",
+  "attention": [],
+  "job": {
+    "path": "verification/jobs/2026/12/24/20261224-235943-proof-01-final-random-calendar-f8b28f8e.json",
+    "sha256": "59648234b48ccbdaa8c87a1484f35a472af343e0db46a9e7cae25be66645e3b0",
+    "spec": {
+      "$schema": "../../../../../jobs/schema/job.schema.json",
+      "schema": "itl-job/v2",
+      "id": "20261224-235943-proof-01-final-random-calendar-f8b28f8e",
+      "title": "Random methods · A day taken apart into years, months and days",
+      "description": "Compares the checker of this job's commit with a JVM on 3,000 random methods of two inputs. The JVM tries every pair of values that a method's guard allows, so it is known which of the claims about it are true. The seeds are ones that no earlier build was tried on. A wrong answer of the checker fails the step, and so does a counterexample that its interpreter does not confirm, unless a loop was closed by an invariant. Any other open answer is counted and is no defect. The prepared inputs of A7 are named for the JDK they bring, which the checker reads and the JVM runs. Without them a job has no JDK.",
+      "purpose": "verify",
+      "workload": "verification",
+      "labels": {
+        "capability": [
+          "jvmcontract:prove",
+          "jvmcontract:equivalence",
+          "public:jvm"
+        ]
+      },
+      "expected": "exits 0. summary.json has the counts for each profile and seed, why claims stay open, and an empty list of wrong answers",
+      "case": "random-calendar",
+      "batch": {
+        "id": "proof-01-final",
+        "row": "random-calendar",
+        "work": "f8b28f8e07634df2719fb8daecd2068210b48fdf41fc2f7737e60eb0eb470ef2"
+      },
+      "submitted": {
+        "at": "2026-12-24T23:59:43+00:00"
+      },
+      "needs": [
+        {
+          "readiness": "56050f6e007c3dbb7c4adee7e2867df71ad6174c880d88e705679c436c513a34"
+        }
+      ],
+      "requires": [
+        "java",
+        "javac",
+        "jvmcontract"
+      ],
+      "resources": {
+        "cpus": 4,
+        "memory": "6G",
+        "duration": "40m",
+        "timeout": "4h",
+        "disk": "3G"
+      },
+      "environment": {
+        "network": "none"
+      },
+      "steps": [
+        {
+          "name": "compare",
+          "phase": "proof",
+          "run": "python3 lib/tools/random_arithmetic.py --profile calendar --seeds 1001-1030 --methods 100 --seconds 5 --jobs 4 --java-home ~/.sdkman/candidates/java/21.0.13.0+9-tem --out verification/experiments/proof-01-arithmetic/runs/final/random-calendar"
+        }
+      ],
+      "outputs": [
+        "verification/experiments/proof-01-arithmetic/runs/final/random-calendar"
+      ]
+    }
+  },
+  "sourceCommit": "e591f9b60b1f7626cb9fd6c2fb5b505ecc29e38c",
+  "runnerRoles": {
+    "source": "e591f9b60b1f7626cb9fd6c2fb5b505ecc29e38c",
+    "requiredLevel": 2,
+    "capabilities": [
+      "resources.disk"
+    ],
+    "preparation": {
+      "state": "completed",
+      "code": {
+        "commit": "a16742107bb342becddcb61dc5d52d38f482ab8b",
+        "digest": "47bb4c0131d3ae34a9a4951c15c0592aa5cc2d9eacbc6eeb05f743c54ff43889",
+        "formatLevel": 13
+      },
+      "inputs": [
+        {
+          "key": "56050f6e007c3dbb7c4adee7e2867df71ad6174c880d88e705679c436c513a34",
+          "bundleDigest": "dd765cebf52310e0a0bc133cb87ff33de529bbbff577539b3605803e581745aa",
+          "resolvedBy": {
+            "job": "20261223-225553-resolve-56050f6e007c-a7-build-the-jars-a",
+            "host": "claude-vm"
+          }
+        }
+      ]
+    },
+    "interpretation": {
+      "state": "completed",
+      "code": {
+        "commit": "a16742107bb342becddcb61dc5d52d38f482ab8b",
+        "digest": "47bb4c0131d3ae34a9a4951c15c0592aa5cc2d9eacbc6eeb05f743c54ff43889",
+        "formatLevel": 13
+      }
+    }
+  },
+  "startedAt": "2026-12-25T00:36:09+00:00",
+  "finishedAt": "2026-12-25T01:14:34+00:00",
+  "wallSeconds": 2305.0,
+  "runner": {
+    "backend": "local",
+    "isolation": "systemd",
+    "host": "vm-1",
+    "pid": 3837924,
+    "workers": 13,
+    "cpus": 26.0,
+    "memoryBudgetBytes": 73014444032,
+    "maxTimeoutSeconds": 86400.0,
+    "stallWindowSeconds": 600.0,
+    "assignment": {
+      "schema": "itl-worker-slots/v1",
+      "instance": "f5ed2f5ec1be48b7a0c8ff3099b556ca",
+      "sequence": 26,
+      "active": [
+        17,
+        23,
+        24,
+        25
+      ],
+      "early": false
+    },
+    "capacity": {
+      "schema": "itl-runner-capacity/v1",
+      "active": [
+        {
+          "sequence": 17,
+          "cpus": 4.0,
+          "memoryBytes": 9663676416
+        },
+        {
+          "sequence": 23,
+          "cpus": 4.0,
+          "memoryBytes": 9663676416
+        },
+        {
+          "sequence": 24,
+          "cpus": 4.0,
+          "memoryBytes": 9663676416
+        },
+        {
+          "sequence": 25,
+          "cpus": 4.0,
+          "memoryBytes": 9663676416
+        }
+      ],
+      "floorBytes": 8589934592,
+      "probes": [
+        {
+          "cpus": 4.0,
+          "memoryBytes": 9663676416,
+          "availableBytes": 89217933312
+        }
+      ]
+    },
+    "code": {
+      "digest": "47bb4c0131d3ae34a9a4951c15c0592aa5cc2d9eacbc6eeb05f743c54ff43889",
+      "commit": "a16742107bb342becddcb61dc5d52d38f482ab8b",
+      "formatLevel": 13
+    }
+  },
+  "limits": {
+    "cpus": 4.0,
+    "memoryLimitBytes": 9663676416,
+    "timeoutSeconds": 14400.0
+  },
+  "estimate": {
+    "cpus": 4.0,
+    "memoryBytes": 6442450944,
+    "durationSeconds": 2400.0,
+    "notes": null
+  },
+  "usage": {
+    "peakMemoryBytes": 1207279616,
+    "wallSeconds": 2268.8,
+    "cpuSeconds": 7151.6,
+    "memoryOfEstimate": 0.19,
+    "durationOfEstimate": 0.95
+  },
+  "environment": {
+    "host": "vm-1",
+    "os": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+    "cpuCount": 30,
+    "memoryTotalBytes": 112792424448,
+    "python": "3.14.4",
+    "tools": {
+      "java": "openjdk version \"25.0.5\" 2026-10-20 LTS",
+      "javac": "javac 25.0.5",
+      "jbmc": "6.11.0 (cbmc-6.11.0)",
+      "tlc": "2.0 2024-08-08",
+      "tla2toolsJar": "/home/filip/tools/tla2tools.jar",
+      "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)",
+      "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+      "systemd": "systemd 259 (259.9-0ubuntu0.1)",
+      "coreutils": "timeout (GNU coreutils) 9.7",
+      "git": "git version 2.53.0"
+    }
+  },
+  "steps": [
+    {
+      "index": 1,
+      "name": "compare",
+      "run": "python3 lib/tools/random_arithmetic.py --profile calendar --seeds 1001-1030 --methods 100 --seconds 5 --jobs 4 --java-home ~/.sdkman/candidates/java/21.0.13.0+9-tem --out verification/experiments/proof-01-arithmetic/runs/final/random-calendar",
+      "cwd": ".",
+      "status": "passed",
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stoppedFor": null,
+      "overranTimeout": false,
+      "timeoutJournal": {
+        "schema": "step-timeout/v1",
+        "samples": [],
+        "lastPoll": 2268.6087353309995,
+        "truncated": false
+      },
+      "timeoutSeconds": 14400.0,
+      "cancelled": false,
+      "wallSeconds": 2268.809,
+      "cpuSeconds": 7151.56,
+      "cpuThrottledSeconds": 1.881,
+      "peakMemoryBytes": 1207279616,
+      "peakMemoryMeasure": "cgroup memory.peak",
+      "oomKills": 0,
+      "limitOoms": 0,
+      "memoryHighEvents": 0,
+      "log": {
+        "path": "logs/1-compare.log",
+        "lines": 32,
+        "bytes": 2432,
+        "sha256": "d8d791ec17afde6e327fa81580e582ccbed601dffd8c3f79ecc771ac6c652902",
+        "truncated": false
+      },
+      "signalCounts": {},
+      "signals": [],
+      "tail": [
+        "calendar    seed 1001: 100 methods, 380 claims, 357 decided, 0 wrong, 74.9 s",
+        "calendar    seed 1002: 100 methods, 378 claims, 354 decided, 0 wrong, 80.3 s",
+        "calendar    seed 1003: 100 methods, 375 claims, 351 decided, 0 wrong, 75.5 s",
+        "calendar    seed 1004: 100 methods, 382 claims, 365 decided, 0 wrong, 68.4 s",
+        "calendar    seed 1005: 100 methods, 379 claims, 352 decided, 0 wrong, 82.4 s",
+        "calendar    seed 1006: 100 methods, 389 claims, 363 decided, 0 wrong, 86.5 s",
+        "calendar    seed 1007: 100 methods, 373 claims, 343 decided, 0 wrong, 89.1 s",
+        "calendar    seed 1008: 100 methods, 379 claims, 364 decided, 0 wrong, 67.3 s",
+        "calendar    seed 1009: 100 methods, 369 claims, 358 decided, 0 wrong, 55.9 s",
+        "calendar    seed 1010: 100 methods, 373 claims, 352 decided, 0 wrong, 74.7 s",
+        "calendar    seed 1011: 100 methods, 372 claims, 357 decided, 0 wrong, 69.6 s",
+        "calendar    seed 1012: 100 methods, 379 claims, 366 decided, 0 wrong, 57.0 s",
+        "calendar    seed 1013: 100 methods, 378 claims, 351 decided, 0 wrong, 85.8 s",
+        "calendar    seed 1014: 100 methods, 378 claims, 358 decided, 0 wrong, 63.7 s",
+        "calendar    seed 1015: 100 methods, 378 claims, 356 decided, 0 wrong, 67.0 s",
+        "calendar    seed 1016: 100 methods, 384 claims, 364 decided, 0 wrong, 71.7 s",
+        "calendar    seed 1017: 100 methods, 380 claims, 356 decided, 0 wrong, 68.8 s",
+        "calendar    seed 1018: 100 methods, 384 claims, 372 decided, 0 wrong, 53.4 s",
+        "calendar    seed 1019: 100 methods, 381 claims, 358 decided, 0 wrong, 80.6 s",
+        "calendar    seed 1020: 100 methods, 373 claims, 353 decided, 0 wrong, 58.7 s",
+        "calendar    seed 1021: 100 methods, 380 claims, 375 decided, 0 wrong, 47.0 s",
+        "calendar    seed 1022: 100 methods, 382 claims, 363 decided, 0 wrong, 62.0 s",
+        "calendar    seed 1023: 100 methods, 370 claims, 357 decided, 0 wrong, 64.0 s",
+        "calendar    seed 1024: 100 methods, 378 claims, 352 decided, 0 wrong, 61.1 s",
+        "calendar    seed 1025: 100 methods, 381 claims, 367 decided, 0 wrong, 62.7 s",
+        "calendar    seed 1026: 100 methods, 383 claims, 369 decided, 0 wrong, 50.4 s",
+        "calendar    seed 1027: 100 methods, 377 claims, 360 decided, 0 wrong, 61.6 s",
+        "calendar    seed 1028: 100 methods, 376 claims, 360 decided, 0 wrong, 57.5 s",
+        "calendar    seed 1029: 100 methods, 373 claims, 348 decided, 0 wrong, 81.8 s",
+        "calendar    seed 1030: 100 methods, 379 claims, 358 decided, 0 wrong, 72.4 s",
+        "open    331: the solver did not finish within the time limit",
+        "open    253: the engine did not finish within the time limit"
+      ],
+      "expectExit": [
+        0
+      ],
+      "phase": "proof",
+      "network": {
+        "mode": "none",
+        "enforced": true,
+        "how": "bwrap --unshare-net --unshare-pid, and an empty /run: a network namespace with a loopback interface alone, a process namespace that ends with the command, and no socket file of a service of the host's",
+        "probe": {
+          "interfaces": [
+            "lo"
+          ],
+          "connect": "OSError: Network is unreachable",
+          "lookup": "gaierror: Temporary failure in name resolution",
+          "processes": 2,
+          "sockets": []
+        },
+        "alone": {
+          "home": "empty, of this step",
+          "tmp": "empty, of this step"
+        },
+        "door": {
+          "state": "closed",
+          "address": "http://127.0.0.1:18480/",
+          "probe": {
+            "interfaces": [
+              "lo"
+            ],
+            "door": "closed",
+            "connect": "OSError: Network is unreachable"
+          },
+          "enforced": true
+        }
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/final/random-calendar/summary.json",
+      "change": "added",
+      "bytes": 22447,
+      "sha256": "0339d571518b7a568e4bbe3d9ac40337bb9dad7cb9080f47f4786be902861b03",
+      "sourceSha256": null
+    }
+  ],
+  "collected": {
+    "at": "2026-12-25T01:32:30+00:00",
+    "applied": [
+      "verification/experiments/proof-01-arithmetic/runs/final/random-calendar/summary.json"
+    ],
+    "conflicts": [],
+    "kept": [],
+    "before": {
+      "verification/experiments/proof-01-arithmetic/runs/final/random-calendar/summary.json": null
+    },
+    "why": null,
+    "staged": "ab307b7a8c793099395d4104c91480b1009bcf76fb90ca6c487d949cdeca513a",
+    "disk": {
+      "resultBytes": 57344,
+      "retainedBytes": 4132945920
+    }
+  },
+  "attempt": {
+    "id": "20261224-235943-proof-01-final-random-calendar-f8b28f8e.001.928dcf",
+    "number": 1,
+    "folder": "/home/filip/code/in-the-loop/verification/.state/attempts/20261224-235943-proof-01-final-random-calendar-f8b28f8e/001-928dcf",
+    "previous": []
+  },
+  "readinessStore": "/home/filip/.cache/in-the-loop/readiness",
+  "readiness": [
+    {
+      "key": "56050f6e007c3dbb7c4adee7e2867df71ad6174c880d88e705679c436c513a34",
+      "view": "/srv/in-the-loop/proof-data/work/20261224-235943-proof-01-final-random-calendar-f8b28f8e/20261224-235943-proof-01-final-random-calendar-f8b28f8e.001.928dcf/readiness/56050f6e007c3dbb",
+      "env": "PROOF01_VIEW",
+      "tools": {
+        "ITL_READINESS_M2": "/srv/in-the-loop/proof-data/work/20261224-235943-proof-01-final-random-calendar-f8b28f8e/20261224-235943-proof-01-final-random-calendar-f8b28f8e.001.928dcf/readiness/56050f6e007c3dbb/m2",
+        "ITL_READINESS_FETCHED_M2": "/srv/in-the-loop/proof-data/work/20261224-235943-proof-01-final-random-calendar-f8b28f8e/20261224-235943-proof-01-final-random-calendar-f8b28f8e.001.928dcf/readiness/56050f6e007c3dbb/itl-readiness-fetched",
+        "ITL_READINESS_GRADLE_INIT": "/srv/in-the-loop/proof-data/work/20261224-235943-proof-01-final-random-calendar-f8b28f8e/20261224-235943-proof-01-final-random-calendar-f8b28f8e.001.928dcf/readiness/56050f6e007c3dbb/itl-readiness.init.gradle",
+        "ITL_READINESS_DOOR": "http://127.0.0.1:18480/",
+        "ITL_READINESS_PHASE": "offline",
+        "ITL_READINESS_MAVEN_SETTINGS": "/home/filip/.m2/settings.xml",
+        "ITL_RETAINED_JARS": "/home/filip/.cache/in-the-loop/readiness/produced/c7134887b27f255fe5199b0e10cd4e8a5bfcf39986d6b57903933ff491ba2e56",
+        "ITL_RETAINED_JARS_DIGEST": "c7134887b27f255fe5199b0e10cd4e8a5bfcf39986d6b57903933ff491ba2e56"
+      },
+      "bundleDigest": "dd765cebf52310e0a0bc133cb87ff33de529bbbff577539b3605803e581745aa",
+      "receiptAt": "2026-12-23T23:14:48+00:00",
+      "level": "tests-run",
+      "reads": [
+        {
+          "path": "~/.cache/in-the-loop/git-mirrors/commons-numbers.git",
+          "verified": false
+        },
+        {
+          "path": "~/.sdkman/candidates/java/21.0.13.0+9-tem",
+          "verified": true,
+          "sha256": "254e8d049c5183ee5e7c2c32a550e3d5dd65000f3a977bad7bababeedc8b7867",
+          "files": 454,
+          "bytes": 361757417
+        },
+        {
+          "path": "~/.sdkman/candidates/maven/3.10.0",
+          "verified": true,
+          "sha256": "76a772e02296d840a15235fee726e4250b5aa7f85ac245c0b2ae4bf54c7ddc3f",
+          "files": 113,
+          "bytes": 11784219
+        }
+      ],
+      "resolvedBy": {
+        "job": "20261223-225553-resolve-56050f6e007c-a7-build-the-jars-a",
+        "host": "claude-vm"
+      },
+      "downloadWaitSeconds": 0,
+      "door": {
+        "address": "http://127.0.0.1:18480/",
+        "tools": [
+          "maven"
+        ],
+        "state": "closed"
+      }
+    }
+  ],
+  "jvmcontract": {
+    "libTree": "8cb55e5ab3bcf3b6780a1877bfe522e42c0ff3e6",
+    "path": "/home/filip/code/in-the-loop/verification/.state/tools/jvmcontract/8cb55e5ab3bcf3b6780a1877bfe522e42c0ff3e6/jvmcontract",
+    "built": false
+  },
+  "preparationSeconds": 19.0,
+  "declared": [
+    {
+      "path": "verification/experiments/proof-01-arithmetic/runs/final/random-calendar",
+      "required": true,
+      "state": "added",
+      "files": {
+        "added": 1
+      },
+      "producer": "20261224-235943-proof-01-final-random-calendar-f8b28f8e.001.928dcf"
+    }
+  ],
+  "changesDiff": "changes.diff",
+  "execution": {
+    "status": "passed",
+    "steps": {
+      "planned": 1,
+      "preparation": 0,
+      "ran": 1,
+      "asExpected": 1,
+      "skipped": 0
+    },
+    "skipped": [],
+    "stopped": null
+  },
+  "fulfillment": {
+    "state": "fulfilled",
+    "unmet": []
+  },
+  "timing": {
+    "queueWait": {
+      "seconds": 2186.0,
+      "state": "measured"
+    },
+    "elapsed": {
+      "seconds": 2305.0,
+      "state": "measured"
+    },
+    "preparation": {
+      "seconds": 19.0,
+      "state": "measured"
+    },
+    "requestedSteps": {
+      "seconds": 2268.8,
+      "state": "measured",
+      "ran": 1,
+      "planned": 1
+    },
+    "cpuSeconds": 7151.6,
+    "source": "the runner's clock; CPU and peak memory from each step's systemd scope (cgroup)",
+    "byPhase": {
+      "proof": 2268.8
+    },
+    "queue": {
+      "writtenAt": "2026-12-25T00:00:11+00:00",
+      "announcedAt": null,
+      "seenAt": "2026-12-25T00:01:40+00:00",
+      "admittedAt": "2026-12-25T00:36:09+00:00",
+      "startedAt": "2026-12-25T00:36:09+00:00",
+      "writtenToAnnounced": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "announcedToSeen": {
+        "seconds": null,
+        "state": "unknown"
+      },
+      "seenToAdmitted": {
+        "seconds": 2069.0,
+        "state": "measured"
+      },
+      "admittedToStart": {
+        "seconds": 0.0,
+        "state": "measured"
+      },
+      "writtenToStart": {
+        "seconds": 2158.0,
+        "state": "measured"
+      },
+      "decisions": [
+        {
+          "state": "deferred",
+          "why": "waiting for shared memory capacity",
+          "at": "2026-12-25T00:01:44+00:00"
+        }
+      ],
+      "source": "the clocks of the commands that wrote, announced and admitted the job (jobs/job_times.py)"
+    }
+  },
+  "conclusion": {
+    "workload": "verification",
+    "verdict": "none",
+    "scope": "the claims this job's steps put to a checker, at the bounds and the source revision of the job",
+    "counts": {
+      "established": 0,
+      "refuted": 0,
+      "open": 0
+    },
+    "asExpected": {
+      "examples": 0,
+      "unexpected": 0
+    },
+    "evidence": "the verdict lines in each step's `signals`, with their line numbers in its log"
+  },
+  "originals": {
+    "attempt": 1,
+    "occurrences": {
+      "logs": "20261225T011434Z-5481394a34043c5e",
+      "outputs": "20261225T011434Z-6336401314bc46e1",
+      "diff": "20261225T011434Z-7165582f56c30f73"
+    }
+  },
+  "storage": {
+    "allocation": "20261224-235943-proof-01-final-random-calendar-f8b28f8e.001.928dcf",
+    "generation": "577700cc3be6845680d979a7ab88e586",
+    "access": "ordinary",
+    "review": {
+      "members": 34,
+      "bytes": 24176,
+      "allocation": "28e87570f7dbca38e07dcdd0a84f8539",
+      "state": "pending review"
+    }
+  },
+  "disk": {
+    "reservationBytes": 3221225472,
+    "freeAtStartBytes": 426448437248,
+    "peakBytes": 4433309696,
+    "endBytes": 4132925440,
+    "retainedBytes": 4132925440,
+    "samples": 99,
+    "sampleSeconds": 15.0,
+    "wouldDefer": false,
+    "covers": [
+      "attempt"
+    ],
+    "devices": {
+      "2050": {
+        "peakBytes": 20480,
+        "bytes": 20480,
+        "inodes": 4
+      },
+      "2064": {
+        "peakBytes": 4433289216,
+        "bytes": 4132904960,
+        "inodes": 156961
+      }
+    }
+  }
+}

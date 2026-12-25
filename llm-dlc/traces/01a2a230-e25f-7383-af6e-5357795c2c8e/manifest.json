@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T09:18:20.560Z",
-  "ended": "2026-12-24T22:50:32.579Z",
-  "duration_seconds": 135132,
+  "ended": "2026-12-25T01:29:48.171Z",
+  "duration_seconds": 144688,
   "stats": {
-    "turns": 15,
-    "api_calls": 4140,
-    "tool_calls": 8942,
-    "tool_errors": 112,
+    "turns": 18,
+    "api_calls": 4200,
+    "tool_calls": 9044,
+    "tool_errors": 113,
     "compactions": 8,
     "peak_context_tokens": 550314,
     "usage": {
-      "input_tokens": 4408542,
-      "output_tokens": 1271459,
-      "cache_read_input_tokens": 1162307153,
+      "input_tokens": 4489928,
+      "output_tokens": 1294429,
+      "cache_read_input_tokens": 1180831516,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 4551,
-    "exec": 3927,
+    "Bash": 4597,
+    "exec": 3983,
     "apply_patch": 271,
     "sleep": 184,
     "send_message_to_user_async": 8,
@@ -370,24 +370,24 @@
     {
       "index": 8,
       "started": "2026-12-24T22:23:40.097Z",
-      "ended": "2026-12-24T22:50:32.579Z",
-      "turns": 1,
-      "api_calls": 147,
+      "ended": "2026-12-25T01:29:48.171Z",
+      "turns": 4,
+      "api_calls": 207,
       "usage": {
-        "input_tokens": 255473,
-        "output_tokens": 57843,
-        "cache_read_input_tokens": 24759110,
+        "input_tokens": 336859,
+        "output_tokens": 80813,
+        "cache_read_input_tokens": 43283473,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 266765
+      "peak_context_tokens": 347737
     }
   ],
   "log": {
-    "sha256": "3d54400f4ec556492d7dd0bd3c0781b4bd2869f5f7541ef65b4afa3f43c6f811",
-    "bytes": 40137293,
-    "lines": 33973,
+    "sha256": "f322fbe3fde3cf933d7447a8a0b1a292523593148ebb292ebae22cff56047d83",
+    "bytes": 40850501,
+    "lines": 34466,
     "gzip_bytes": null,
-    "cutId": "a2d92c80a4862ef7a26ec8aff973bdd7f2c6392d7b78174e317da77ecbf50585",
+    "cutId": "6bf394323a390684f08c36455606e5faa0413a08c9cb2da13ebe58561edd8cb6",
     "generation": 1,
     "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e"
   },
@@ -912,6 +912,14 @@
       "summary": "Record claims at the queue scan for the runner comparison",
       "body": "A worker can leave running after a cancellation while its claim still excludes it from the queue. When the first job could not fit, the two sides of the release produced identical shadow inputs but a different list of deferred jobs. Remember the claims the runner already read, only for queue membership. Keep prerequisites, running jobs and the real admission path unchanged. Old rows lack the field and keep their previous interpretation.\n\nReproduced with a fixed clock, a real pass and intercepted starts. The paired test also releases the claim before saving and checks failed writes. The synthetic replay detects the extra deferral and changed order on the parent. All 164 saved cases and 1,544 quick tests passed across the series. Slower suites remain deferred. The shared rules change restarts both live job counts without rebuilding the journal.",
       "log_sha256": "3d54400f4ec556492d7dd0bd3c0781b4bd2869f5f7541ef65b4afa3f43c6f811"
+    },
+    {
+      "change_id": "vmsvxusyxntusumtkxxnqmwrnlqlzsrn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "proof-01-final · 9 passed",
+      "body": "Outputs applied for 9 of the 9 job(s). 20261224-235943-proof-01-final-random-calendar-f8b28f8e: passed: 1 passed step(s) in 37m48s, peak 1.1 GiB (estimated 40m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261224-235943-proof-01-final-random-collections-a692c375: passed: 1 passed step(s) in 8m11s, peak 566.1 MiB (estimated 35m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261224-235943-proof-01-final-random-cut-pairs-f22da8f3: passed: 1 passed step(s) in 30m12s, peak 547.1 MiB (estimated 25m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261224-235943-proof-01-final-random-ends-3a9a5761: passed: 1 passed step(s) in 6m15s, peak 583.7 MiB (estimated 10m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261224-235943-proof-01-final-random-floats-6e5baaf3: passed: 1 passed step(s) in 4m14s, peak 473.1 MiB (estimated 15m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261224-235943-proof-01-final-random-identities-1309df75: passed: 1 passed step(s) in 9m30s, peak 863.6 MiB (estimated 12m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261224-235943-proof-01-final-random-inputs-559082af: passed: 1 passed step(s) in 32m03s, peak 832.6 MiB (estimated 25m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261224-235943-proof-01-final-random-library-0e2c20cb: passed: 1 passed step(s) in 13m51s, peak 591.7 MiB (estimated 25m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261224-235943-proof-01-final-random-objects-40d7e70d: passed: 1 passed step(s) in 5m38s, peak 502.9 MiB (estimated 10m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
+      "log_sha256": "f322fbe3fde3cf933d7447a8a0b1a292523593148ebb292ebae22cff56047d83"
     }
   ],
   "logs": {
@@ -1497,6 +1505,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "d0e54c5af530f0fdc0e05aeaa0dd75a2bfe797d085a180489954e60b82c52058",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
+    "f322fbe3fde3cf933d7447a8a0b1a292523593148ebb292ebae22cff56047d83": {
+      "url": null,
+      "bytes": 40850501,
+      "lines": 34466,
+      "gzip_bytes": null,
+      "cutId": "6bf394323a390684f08c36455606e5faa0413a08c9cb2da13ebe58561edd8cb6",
       "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
       "generation": 1
     }
