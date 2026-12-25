@@ -715,7 +715,9 @@ that does not yet hold are named in the bullets below, each as an exception.
   part of the file, so it cannot stand on the line alone. It stays uncommitted, and is committed after the merge.
   The same goes for a conflict that you settled in the merge, and for both ends of a file that you moved, when the
   other side added or changed it. Then neither end is in the commit, and both are committed with the merge. Name both
-  ends of a move: with only one, both stay out too. A copy is a new file like any other: it is committed, with the
+  ends of a move: with only one, both stay out too. A move with nothing from the other side in it doesn't wait. It is
+  committed right away if you name both ends, as the user decided on 25 December 2026. The user also decided that day
+  that any commit takes file names with letters such as é. A copy is a new file like any other: it is committed, with the
   other side's text in it. If you delete its original later, that is a change of its own, which waits for the merge
   too. `jj status` doesn't show such a deletion, the command does. If the other side changed another part of the file,
   the commit has your change without theirs. A named file with an unresolved conflict is refused, and no commit is

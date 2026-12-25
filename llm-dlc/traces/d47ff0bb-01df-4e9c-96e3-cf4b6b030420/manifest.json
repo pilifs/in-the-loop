@@ -1644,6 +1644,38 @@
       "log_sha256": "fc95053cce4d689ff38abf12163b2fdbc334366621b191af13d5c3c5fb85b1dc"
     },
     {
+      "change_id": "ovxsvynyvmtzlpqyxplwstspvtsorypm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record two decisions of the user on moves and file names",
+      "body": "On 25 December 2026 the user confirmed two points of VF-156 that INK had built and asked about. In a merge, sync.py commit --only commits a move right away if both ends are named and nothing from the other side is in it. File names with letters such as é are accepted in ordinary commits too.\n\nThe operating notes and the finding now say so. The finding still called the first point INK's own reading, and gave a reason that was too broad: only a commit with such a move would have waited. Text only. The quick tests and the link check pass.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "c0b86aa60ae88e8740fb3b0c4ad376f04f8a780cb770792b410d306a5f576cba"
+    },
+    {
+      "change_id": "qxlrxkllplzxlmttxuumvuqrnqovkomn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Compare the 30 older-layout answers with a new run",
+      "body": "The recheck of older proofs (VF-055) missed 30 answers of the tool's own checker, because again.py read only receipts/ and besideRoute. Examples of the older layout keep one result.json in their own folder.\n\nagain.py run NNN now runs such an example through build.py and compares it with the stored record: the source excerpts, the input domain, the engine, the verdict, vacuity, the obligations, the parts of a joint run and the helpers proved on their own. 20 records also have a claim ID, which must be the same. The ten oldest have none. Two phrases that the domain's text has had since then are left out of the comparison, because the harness always worked that way. A build that publishes no new record counts as no answer. The new record is kept for every example, and the example's own files are put back.\n\nagain.py layout writes the batch, one job an example, in older-layout.json. Nothing is submitted. By the user's decision the jobs run with the 61 others once proof-01-arithmetic and proof-03-stateful-io are done. With a revision, the batch names the checker instead of waiting for the two landings.\n\nThe selection gives exactly the 30 examples of the report. The batch passes the submission's dry run. Examples 137, 142 and 190, each run once by hand on a checker built from fa694bb5b603, gave the stored answer. The quick tests pass. Slower tests have not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "ac923009a76dfc512e5272ea29dcdc86b276ce06cd37884b8484b00c720653c8"
+    },
+    {
+      "change_id": "mkmykkltypuswurzqspvnkwkpnoylxpu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Compare the stored conclusion itself and restore only built files",
+      "body": "in-r found two faults in the new command of again.py. It built a stored record's obligations and vacuity again from the evidence, so a conclusion that said something else passed as the same. It now reads the stored conclusion. It also put back every file of the example and of examples/, so an edit that somebody made during a run was lost. Now it only puts back what build.py writes, and only if that changed.\n\nThe report also shows each domain in its original words. The finding says that the three examples run by hand don't count as rechecked. The unit tests cover both faults. The batch is unchanged. Quick tests only, no further checker runs.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "549d38cf7be26c7c96b04465c5ba76cdf61872dbbe0af66470dc3d43fad7fbe5"
+    },
+    {
+      "change_id": "ruowlqyvyrrypzsprnqvtuwrzlrpqnkw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Compare a joint run's obligation counts with the stored ones",
+      "body": "The six joint examples (190 to 195) store how many obligations were preserved or stayed unresolved, and how many decisions narrow the run, apart from the verdicts of their parts. in-r showed that a change in these counts passed as the same answer. They are now compared too. Only the counts are stored, so the comparison can't say which obligation changed.\n\nA unit test covers it. The batch is unchanged. Quick tests only, no checker run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "22af457a045d7eb86288e74c97ebebcc290c3d0db791d62f371c9d09360f506c"
+    },
+    {
       "change_id": "tttqmykpmqwuroznmpsypzwnmqysmrqu",
       "commit_id": null,
       "immutable": false,
@@ -1838,6 +1870,15 @@
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     },
+    "22af457a045d7eb86288e74c97ebebcc290c3d0db791d62f371c9d09360f506c": {
+      "bytes": 17693229,
+      "lines": 14688,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "fc6150e02e0239256c00d2e1c8e1bbc54be37f9a80aabac674026f9d29a42eb6",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
     "265010a5fbcf3bc836e39c1e1058a6b7c3c70d8603e263229a59e7173a6f2e9e": {
       "bytes": 91586,
       "lines": 46,
@@ -2015,6 +2056,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "bf84d2344653d777407d00981dd67e8388b43c54e1fd455928fcd4ba0f68adca",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "549d38cf7be26c7c96b04465c5ba76cdf61872dbbe0af66470dc3d43fad7fbe5": {
+      "bytes": 17673389,
+      "lines": 14666,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "dc0f08b25951380c1101cb713b5285a84b0f01ec2c0fb0f691009f024d057f9b",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     },
@@ -2360,6 +2410,15 @@
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     },
+    "ac923009a76dfc512e5272ea29dcdc86b276ce06cd37884b8484b00c720653c8": {
+      "bytes": 17631236,
+      "lines": 14623,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "28d6eccdde23a2bb5725593c6a1fa28fe3f403c2d6a517202ac19955bdf4d432",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
     "ae0783de3d38891531597eeda3f5f93d48346a72e0e76f6cc08e06ffb0290076": {
       "bytes": 15639584,
       "lines": 12915,
@@ -2384,6 +2443,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "9304af58cb281a2b86150e80216d2a8722b22fe46a48a33046f7f2334b15c5ab",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "b519d7220bc1ffa3abb68dbcd0a0aa47dcd540164973adc4b32f119af44dc927": {
+      "bytes": 17729831,
+      "lines": 14734,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "0ef8e716fe87ab48a632854406ba1a206dfda850b591637fb828de11c6b38710",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     },
@@ -2447,6 +2515,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "5f48ad66b59234f359c76b80c569f5772e6b80402ec29d8b315937275ef67310",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "c0b86aa60ae88e8740fb3b0c4ad376f04f8a780cb770792b410d306a5f576cba": {
+      "bytes": 17558938,
+      "lines": 14555,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "c08a73ecfdce090f69b2cb2ad95d11019505a3c63af8259b11b26b8c064e4e10",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     },
@@ -2802,20 +2879,11 @@
       "generation": 1
     },
     "fc95053cce4d689ff38abf12163b2fdbc334366621b191af13d5c3c5fb85b1dc": {
-      "url": null,
       "bytes": 17109257,
       "lines": 14293,
       "gzip_bytes": null,
-      "cutId": "35eb89633fddc78ab430f630cc1e519f5b22cdc4f68f5816d35e528718dec63c",
-      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
-      "generation": 1
-    },
-    "b519d7220bc1ffa3abb68dbcd0a0aa47dcd540164973adc4b32f119af44dc927": {
       "url": null,
-      "bytes": 17729831,
-      "lines": 14734,
-      "gzip_bytes": null,
-      "cutId": "0ef8e716fe87ab48a632854406ba1a206dfda850b591637fb828de11c6b38710",
+      "cutId": "35eb89633fddc78ab430f630cc1e519f5b22cdc4f68f5816d35e528718dec63c",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     }
