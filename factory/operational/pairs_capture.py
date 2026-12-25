@@ -10,7 +10,12 @@ from . import pairs_board
 
 
 def capture(work, authority, repository, previous=None):
-    """Bracket the writer observation with the same work head, even without a new event."""
+    """Bracket the writer observation with the same work head, even without a new event.
+
+    The journal only grows, so the last remembered event at its place vouches for all before it. A copy
+    put back into the same directory can be longer than the one it replaced and lack that event.
+    """
+    last = previous.events[-1:] if previous else ()
     for attempt in range(2):
         try:
             cut, consumers = evidence.history(work, repository, previous)
@@ -18,8 +23,9 @@ def capture(work, authority, repository, previous=None):
                 evidence.require(previous.seq == cut.seq)
             cut = replace(cut, bindings=tuple(evidence.bindings(work, cut, consumers)))
             line = evidence.writer(authority, *pairs_board.writer_inputs(cut))
-            _, _, (status,) = evidence.ask(work, [{"status": {}}], cut)
+            _, _, (status, *known) = evidence.ask(work, [{"status": {}}, *({"show": e.id} for e in last)], cut)
             evidence.require(status["events"] == cut.seq and status["paused"] is cut.paused)
+            evidence.require(all(row and row["seq"] == e.seq for row, e in zip(known, last)))
             if not attempt and line.problem == "writer-moved":
                 continue
             return cut, line

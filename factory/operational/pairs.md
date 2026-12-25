@@ -150,6 +150,8 @@ and writer evidence, even if no event was appended. It reevaluates the desk at t
 No event history is copied into SQLite or sent to the viewer.
 
 The child holds the journal directory open to detect replacement even if a restore used the same ID.
+It also checks that the last remembered event is still at its place, so a copy put back into the same
+directory is read from the beginning.
 A failed reading, a new permit or epoch, a restart or an independent one-shot starts again from the
 beginning. A restored installation needs a fresh grant. A long history can still exhaust the first
 reading's ten-second budget. Keep the history intact and investigate repeated 503 responses.

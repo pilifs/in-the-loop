@@ -265,6 +265,8 @@ class Mapping(unittest.TestCase):
                     answers.append(dict(events=len(events), paused=False, consumers=[]))
                 elif "value" in q:
                     answers.append(dict(name=q["value"], value=names.get(q["value"]), generation=1))
+                elif "show" in q:
+                    answers.append(next((e for e in events if e["event"]["id"] == q["show"]), None))
                 else:
                     query = q["list"]
                     cursors.append(query["after"])
@@ -297,5 +299,11 @@ class Mapping(unittest.TestCase):
         self.assertEqual((changed, replaced), read())
         self.assertIsNone(replaced["rounds"][0]["incoming"])
         self.assertNotEqual(replaced["workPin"], board["workPin"])
-        events.pop()
+        lost = events.pop()
         self.assertRaises(ValueError, read, changed)
+        for step in range(3):  # Another history in the same place, longer than the remembered one.
+            append("PairHandoff", member=member, phase="one", state="working")
+            events[-1]["event"]["id"] = f"{step+100:064x}"
+        head = "4"*64
+        self.assertRaises(ValueError, read, changed)
+        self.assertNotIn(lost["event"]["id"], [e.id for e in read()[0].events])
