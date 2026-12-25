@@ -8,7 +8,12 @@ folder is the attempt to make it keep something a later iteration breaks. `lib/t
 the fixtures to what a JVM says and the checker to its verdicts.
 
 - `lo.L` (the challenge stream, domain-advances item 4, 2026-11-17, and numbers that are related, 2026-12-24): each
-  loop is run on the least input whose late iteration does what the first ones do not.
+  original loop is run on an input whose late iteration does what the first ones do not.
+  `outer`, `retry` and `thrown` exercise labelled jumps that cross the end of another loop.
+  `f2` needs the entry check to notice that one statement replaced another.
+  `g36` and `g6` take the same exit on three zeroes. The quick regression forces an
+  undecided branch at a covered head and tests a direct switch target too. The full
+  `g36` multiplication runs through the queue.
 - `lo.H` (2026-12-24): loops that put other objects in the place of their own, move numbers together, or use a class
   for the first time. A claim of `Broken` is false only once a late iteration has done something else. The one of the
   same name in `Kept` is the loop without that step, and is proved.

@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-25T16:08:52.431Z",
-  "ended": "2026-12-25T18:44:42.720Z",
-  "duration_seconds": 9350,
+  "ended": "2026-12-25T18:45:49.238Z",
+  "duration_seconds": 9417,
   "stats": {
     "turns": 6,
-    "api_calls": 841,
-    "tool_calls": 1602,
+    "api_calls": 849,
+    "tool_calls": 1617,
     "tool_errors": 27,
     "compactions": 3,
     "peak_context_tokens": 427992,
     "usage": {
-      "input_tokens": 1519008,
-      "output_tokens": 244012,
-      "cache_read_input_tokens": 219238293,
+      "input_tokens": 1525742,
+      "output_tokens": 246014,
+      "cache_read_input_tokens": 221734170,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 833,
-    "Bash": 733,
+    "exec": 841,
+    "Bash": 740,
     "apply_patch": 36
   },
   "files_touched": [
@@ -103,24 +103,24 @@
     {
       "index": 3,
       "started": "2026-12-25T17:59:19.005Z",
-      "ended": "2026-12-25T18:44:42.720Z",
+      "ended": "2026-12-25T18:45:49.238Z",
       "turns": 2,
-      "api_calls": 197,
+      "api_calls": 205,
       "usage": {
-        "input_tokens": 301073,
-        "output_tokens": 57028,
-        "cache_read_input_tokens": 39284806,
+        "input_tokens": 307807,
+        "output_tokens": 59030,
+        "cache_read_input_tokens": 41780683,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 308627
+      "peak_context_tokens": 315252
     }
   ],
   "log": {
-    "sha256": "abb82cec7a73b3f7f6fad76f4a30a234d2e7d2e8fda98ef298402c1b09d768ed",
-    "bytes": 12287125,
-    "lines": 6794,
+    "sha256": "8506e56fbcd4d5ea7878df51186de2b484f95b9786d309504d58cf17b6b34885",
+    "bytes": 12352151,
+    "lines": 6859,
     "gzip_bytes": null,
-    "cutId": "981c4b58e0eb7a936fc8459b1dac9115d8fd30570abd4a6d3501af49b48ee472",
+    "cutId": "ebb450f2abace75c8e4b948d32df2751b7f3c34a80e14e0ae847c5fd60384bb8",
     "generation": 1,
     "stream": "01a2adf6-55c3-7362-b931-6886f6752877"
   },
@@ -405,6 +405,14 @@
       "summary": "Repeat the cases after the arithmetic fix (verification pending)",
       "body": "Test b86070ea4e428f32beae7e13d4cdce9cb2688816 after the learned-choice fix. 20261225-184424-retest-stream-and-arithmetic-choices-aft-d64c88e231f9 covers the new regression, stream and paired cases, generated programs and arithmetic comparisons. 20261225-184426-repeat-java-counterexamples-after-separa-198c232d323f runs the identical ten cases and controls including both array bounds at which arithmetic reasoning is used. Both job previews, quick checks and saved replays passed.",
       "log_sha256": "abb82cec7a73b3f7f6fad76f4a30a234d2e7d2e8fda98ef298402c1b09d768ed"
+    },
+    {
+      "change_id": "oqrqyuwstxsrnrstxttvuoomorxkvkpr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Explain the limits on loop exits and array observations",
+      "body": "Document which paths must continue after a covered branch and why crossing loop edges preclude a summary. Describe unknown bytes, field defaults, distinct arithmetic choices and the limits of the suggested witness lengths. Point to the Java countermodels and the forced branch probe. Guide links, affected quick Python tests and saved replays passed.",
+      "log_sha256": "8506e56fbcd4d5ea7878df51186de2b484f95b9786d309504d58cf17b6b34885"
     }
   ],
   "logs": {
@@ -720,6 +728,15 @@
       "lines": 6794,
       "gzip_bytes": null,
       "cutId": "981c4b58e0eb7a936fc8459b1dac9115d8fd30570abd4a6d3501af49b48ee472",
+      "stream": "01a2adf6-55c3-7362-b931-6886f6752877",
+      "generation": 1
+    },
+    "8506e56fbcd4d5ea7878df51186de2b484f95b9786d309504d58cf17b6b34885": {
+      "url": null,
+      "bytes": 12352151,
+      "lines": 6859,
+      "gzip_bytes": null,
+      "cutId": "ebb450f2abace75c8e4b948d32df2751b7f3c34a80e14e0ae847c5fd60384bb8",
       "stream": "01a2adf6-55c3-7362-b931-6886f6752877",
       "generation": 1
     }
