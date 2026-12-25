@@ -1574,8 +1574,11 @@ def next_thing(run: Run, interval: float) -> dict | None:
         out = {"kind": "question", "event": {**event, "secondsLeft": int(event["deadline"] - time.time())},
                "answer": answer_command(run, data, event) + " [--confidence medium]"}
         if event.get("type") == "run":
-            out["cycle"] = assessment(run, event)
-            conductor.keep_assessment(run.dir, event["n"], out["cycle"])
+            out["cycle"] = assessment(run, event)  # takes seconds
+            with conductor.command_lock(run.dir):
+                if conductor.pending(run.dir) != event:  # closed meanwhile: its number may be the next start's question by now
+                    return None
+                conductor.keep_assessment(run.dir, event["n"], out["cycle"])
         return out
     loop = data.get("loop") or {}
     if not loop.get("started"):

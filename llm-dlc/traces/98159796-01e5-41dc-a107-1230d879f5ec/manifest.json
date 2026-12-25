@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2026-12-25T18:14:37.441Z",
-  "duration_seconds": 336894,
+  "ended": "2026-12-25T18:17:31.568Z",
+  "duration_seconds": 337068,
   "stats": {
     "turns": 116,
-    "api_calls": 3021,
-    "tool_calls": 4804,
+    "api_calls": 3028,
+    "tool_calls": 4814,
     "tool_errors": 68,
     "compactions": 42,
     "peak_context_tokens": 566885,
     "usage": {
-      "input_tokens": 6242,
-      "output_tokens": 6978222,
-      "cache_read_input_tokens": 1028644861,
-      "cache_creation_input_tokens": 21321428
+      "input_tokens": 6256,
+      "output_tokens": 6989512,
+      "cache_read_input_tokens": 1030323281,
+      "cache_creation_input_tokens": 21344940
     }
   },
   "tools": {
-    "Bash": 4652,
+    "Bash": 4662,
     "Write": 37,
     "Read": 31,
     "ToolSearch": 22,
@@ -670,24 +670,24 @@
     {
       "index": 42,
       "started": "2026-12-25T17:58:16.356Z",
-      "ended": "2026-12-25T18:14:37.441Z",
+      "ended": "2026-12-25T18:17:31.568Z",
       "turns": 1,
-      "api_calls": 29,
+      "api_calls": 36,
       "usage": {
-        "input_tokens": 60,
-        "output_tokens": 61129,
-        "cache_read_input_tokens": 5040046,
-        "cache_creation_input_tokens": 208936
+        "input_tokens": 74,
+        "output_tokens": 72419,
+        "cache_read_input_tokens": 6718466,
+        "cache_creation_input_tokens": 232448
       },
-      "peak_context_tokens": 230487
+      "peak_context_tokens": 253999
     }
   ],
   "log": {
-    "sha256": "e93540d2de0308f0087d5767eaad7c750b9c09cf302c2fad84cada29d0c18831",
-    "bytes": 44614939,
-    "lines": 37164,
+    "sha256": "6a049bea8866d143a0cc07c65377d7e406cfe7b1eef433387c92265250b943f6",
+    "bytes": 44690290,
+    "lines": 37240,
     "gzip_bytes": null,
-    "cutId": "aefa422da7bc0a06d70997554f7b77595bfdfbc9bbb1923f25d56b94470bef7d",
+    "cutId": "9f744abb26a2a6a1d6c677fe7806c7edb14f12fd9af638ccf265d88d4fb29471",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -2646,6 +2646,14 @@
       "summary": "Show a run's question only with the number that belongs to it",
       "body": "From sp-r's review of the commit before. A question's number is made of the run's count of starts and the question's own number in that start. They were read one after the other. If the run was started again exactly in between, `answer` without a number described the old question and printed a command for the new one, and whoever followed it answered a question they hadn't judged. `wait` could print a number that fit neither, which was then refused.\n\n`wait`, `answer`, `status` and the hint of `stop` now take both from one look. A start sets the old questions aside, then counts itself, then asks. So the two belong together if the count is the same before and after, and otherwise the look is repeated. This takes no lock.\n\nA refusal now also says the type, cycle and time of the open question and points to `wait`, so a watcher sees whether it is the one they judged.\n\nChecked with the quick tests and 18 deliberate faults that all fail a test. In a race of real processes with about 2,300 starts in 12 seconds, reading the two apart gave 320 pairs that didn't belong together. The new look gave none in 44,471.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "e93540d2de0308f0087d5767eaad7c750b9c09cf302c2fad84cada29d0c18831"
+    },
+    {
+      "change_id": "unsttywzkmuvuvmknsykvzltlvyuxuul",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Drop an assessment whose question has closed meanwhile",
+      "body": "From sp-r's review of this series. `wait` needs a few seconds to assess the cycle that a question is about. If the question closed in that time, `wait` still showed it and saved the assessment under its number. After a new start of the run that number can belong to a new question. The old assessment then replaced the new one, and the recorded answer named it as what the watcher had seen.\n\n`wait` now looks again under the command lock before it saves. If the question is no longer the open one, it drops the assessment and starts over. The assessment itself stays outside the lock, saving it takes a tenth of a millisecond.\n\nChecked with the quick tests and 20 deliberate faults for the whole series, which all fail a test. sp-r's script, which starts the run again during an assessment, now finds the new question's own assessment.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "6a049bea8866d143a0cc07c65377d7e406cfe7b1eef433387c92265250b943f6"
     }
   ],
   "logs": {
@@ -4077,6 +4085,15 @@
       "lines": 37164,
       "gzip_bytes": null,
       "cutId": "aefa422da7bc0a06d70997554f7b77595bfdfbc9bbb1923f25d56b94470bef7d",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "6a049bea8866d143a0cc07c65377d7e406cfe7b1eef433387c92265250b943f6": {
+      "url": null,
+      "bytes": 44690290,
+      "lines": 37240,
+      "gzip_bytes": null,
+      "cutId": "9f744abb26a2a6a1d6c677fe7806c7edb14f12fd9af638ccf265d88d4fb29471",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }
