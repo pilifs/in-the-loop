@@ -18,6 +18,7 @@ import threading
 import time
 
 import default_run
+import quick_tests
 import run_evidence
 import test_costs
 
@@ -73,12 +74,6 @@ def sample(stop):
 
 
 def prepare(folder, timings):
-    # The runner can satisfy the Cargo and JDK requirements outside PATH.
-    # Include jj for the Python architecture checks in a non-login shell.
-    paths = [os.environ.get("PATH", os.defpath), str(Path.home() / ".cargo/bin"), str(Path.home() / ".local/bin")]
-    if os.environ.get("JAVA_HOME"):
-        paths.append(str(Path(os.environ["JAVA_HOME"]) / "bin"))
-    os.environ["PATH"] = os.pathsep.join(paths)
     # An archive keeps the wrapper out of programs that never reference CaDiCaL.
     obj, archive = folder / "solver.o", folder / "solver.a"
     subprocess.run(["cc", "-O2", "-fPIC", "-c", Path(__file__).with_name("solver_time.c"),
@@ -145,6 +140,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path, help="JSON summary for the job to keep")
     args = parser.parse_args()
+    # Empty homes lack the scheduler history. An untimed Python test always runs.
+    if not quick_tests.times():
+        raise SystemExit("The measurement needs the recorded Python test times in its job view")
     test_costs.join_kill_order()
     with tempfile.TemporaryDirectory() as tmp:
         folder = Path(tmp).resolve()

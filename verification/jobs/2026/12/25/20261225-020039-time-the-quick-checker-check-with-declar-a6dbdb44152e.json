@@ -1,0 +1,69 @@
+{
+  "$schema": "../../../../../jobs/schema/job.schema.json",
+  "schema": "itl-job/v2",
+  "id": "20261225-020039-time-the-quick-checker-check-with-declar-a6dbdb44152e",
+  "title": "Time the quick checker check with declared offline inputs",
+  "description": "Use the installed Rust and Java toolchains and locked crates through a read-only view. Copy the recorded Python times for the quick selection. Run the quick selection for a change to lib/src/lib.rs in the frozen export. Build dependencies first in an isolated target. Record the package build and link, javac, JVMs, native solver calls, external JBMC processes and other child CPU time. Include replays and exclude the slow selection.",
+  "purpose": "test",
+  "workload": "verification",
+  "labels": {
+    "kind": [
+      "library"
+    ],
+    "capability": [
+      "tests:cost"
+    ]
+  },
+  "links": {
+    "paths": [
+      "lib/tools/checker_timing.py"
+    ]
+  },
+  "expected": "The quick selection passes, at least 600 tests execute, and the report records the build, compiler, linker, Java, javac and native solver.",
+  "submitted": {
+    "at": "2026-12-25T02:00:39+00:00",
+    "session": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2"
+  },
+  "needs": [
+    {
+      "readiness": "4399f3821fec0da4ea909fdc642214b5755ee295e61d37449823f46781c021e7"
+    }
+  ],
+  "requires": [
+    "cargo",
+    "cc",
+    "ar",
+    "javac",
+    "java",
+    "jbmc"
+  ],
+  "resources": {
+    "cpus": 8.0,
+    "memory": "12G",
+    "duration": "10m",
+    "memoryLimit": "16G",
+    "disk": "12G",
+    "notes": "Four Rust targets concurrently. In 58 quick checks of the checker the median peak was 8.5 GiB and the 90th percentile about 12 GiB. Allow extra time to compile dependencies once."
+  },
+  "environment": {
+    "network": "none"
+  },
+  "steps": [
+    {
+      "name": "Time the quick selection",
+      "run": "set -eu\nexport JAVA_HOME=\"$HOME/.sdkman/candidates/java/25.0.5.0+8-tem\"\nexport PATH=\"$HOME/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin:$JAVA_HOME/bin:$HOME/tools/jj:$PATH\"\nexport TMPDIR=\"$HOME/.cache/in-the-loop/checker-timing\"\nexport CARGO_HOME=\"$TMPDIR/cargo\" XDG_CACHE_HOME=\"$TMPDIR/cache\" CARGO_NET_OFFLINE=true\nregistry=index.crates.io-1949cf8c6b5b557f\nmkdir -p \"$CARGO_HOME/registry/index\" \"$CARGO_HOME/registry/cache/$registry\" \"$XDG_CACHE_HOME/in-the-loop\"\ncp -R \"$HOME/.cargo/registry/index/$registry\" \"$CARGO_HOME/registry/index/\"\ncp -L \"$ITL_CHECKER_CRATES\"/*.crate \"$CARGO_HOME/registry/cache/$registry/\"\ncp \"$HOME/.cache/in-the-loop/python-case-seconds.json\" \"$XDG_CACHE_HOME/in-the-loop/\"\nrustc --version\ncargo --version\njava -version\njavac -version\njj --version\ncargo metadata --manifest-path lib/Cargo.toml --frozen --format-version 1 > /dev/null\nCARGO_BUILD_JOBS=8 python3 lib/tools/checker_timing.py timing.json",
+      "cwd": ".",
+      "phase": "test",
+      "promises": {
+        "tests": {
+          "min": 600,
+          "reader": "repository-test-runner"
+        }
+      }
+    }
+  ],
+  "outputs": [
+    "timing.json"
+  ],
+  "format": 5
+}

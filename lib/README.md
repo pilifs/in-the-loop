@@ -1813,7 +1813,10 @@ The [Rust API example](#library-use) needs no Java tools. The Java integration t
 ### Time a quick check of the checker
 
 Queue `python3 lib/tools/checker_timing.py timing.json` as a test job on Linux with Cargo, a C compiler,
-`ar`, Java, javac and JBMC. Keep `timing.json` as an output. The job supplies `lib/src/lib.rs` to the same
+`ar`, Java, javac and JBMC. The job starts with an empty home. Declare the toolchains, cached crates, jj and
+Python test times through [a readiness operation](../jobs/README.md#setup-a-running-case-asks-for).
+Copy the cache and timing inputs into job scratch. Without recorded times even slow Python tests would run.
+Keep `timing.json` as an output. The job supplies `lib/src/lib.rs` to the same
 quick selection as `run --changed`. It builds dependencies first and rebuilds the package in a private target.
 It does not edit the checker or change the ordinary build.
 
