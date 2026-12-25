@@ -136,38 +136,52 @@ impl Obj {
 
 /// `fill` as it is for the input `model`: every place, count and value written in it the number it is there.
 pub(super) fn settled(b: &mut Blaster, fill: &Fill, model: &mut Model) -> Fill {
+    settle(b, fill, model, &mut HashMap::new())
+}
+
+// A copy within one array uses its previous content twice. Keep that sharing when taking a sample,
+// or each such copy doubles the work. The numbers belong to this model alone.
+fn settle(b: &mut Blaster, fill: &Fill, model: &mut Model, seen: &mut HashMap<u64, Fill>) -> Fill {
     fn numbers(b: &mut Blaster, model: &mut Model, bits: &Bits) -> Bits {
         bits.iter().map(|&bit| if b.holds(model, bit) { TRUE } else { FALSE }).collect()
     }
+    if let Some(found) = seen.get(&fill.name) {
+        return found.clone();
+    }
     let known = |b: &Blaster, all: &[&Bits]| all.iter().all(|bits| b.constant_value(bits).is_some());
-    match &fill.what {
-        What::Any | What::Zeros => fill.clone(),
+    let result = match &fill.what {
+        What::Any | What::Zeros => return fill.clone(),
         What::Cells(cells) if cells.iter().all(|cell| known(b, &[cell])) => fill.clone(),
         What::Cells(cells) => named(What::Cells(cells.iter().map(|cell| numbers(b, model, cell)).collect())),
         What::Stored { before, index, value } => {
-            let settled = settled(b, before, model);
-            if settled == *before && known(b, &[index, value]) { return fill.clone() }
-            stored(&settled, &numbers(b, model, index), &numbers(b, model, value))
+            let settled = settle(b, before, model, seen);
+            if settled == *before && known(b, &[index, value]) { fill.clone() }
+            else { stored(&settled, &numbers(b, model, index), &numbers(b, model, value)) }
         }
         What::Filled { before, from, to, value } => {
-            let settled = settled(b, before, model);
-            if settled == *before && known(b, &[from, to, value]) { return fill.clone() }
-            filled(&settled, &numbers(b, model, from), &numbers(b, model, to), &numbers(b, model, value))
+            let settled = settle(b, before, model, seen);
+            if settled == *before && known(b, &[from, to, value]) { fill.clone() }
+            else { filled(&settled, &numbers(b, model, from), &numbers(b, model, to), &numbers(b, model, value)) }
         }
         What::Copied { before, into, n, source, from, mark } => {
-            let (kept, source_settled) = (settled(b, before, model), settled(b, source, model));
-            if kept == *before && source_settled == *source && known(b, &[into, n, from]) { return fill.clone() }
-            named(What::Copied { before: kept, into: numbers(b, model, into), n: numbers(b, model, n), source: source_settled, from: numbers(b, model, from), mark: *mark })
+            let (kept, source_settled) = (settle(b, before, model, seen), settle(b, source, model, seen));
+            if kept == *before && source_settled == *source && known(b, &[into, n, from]) {
+                fill.clone()
+            } else {
+                named(What::Copied { before: kept, into: numbers(b, model, into), n: numbers(b, model, n), source: source_settled, from: numbers(b, model, from), mark: *mark })
+            }
         }
         What::Widened { of, width, signed } => {
-            let settled = settled(b, of, model);
+            let settled = settle(b, of, model, seen);
             if settled == *of { fill.clone() } else { widened(&settled, Some((*width, *signed))) }
         }
         What::Either { first, then, other } => {
             let taken = if b.holds(model, *first) { then } else { other };
-            settled(b, taken, model)
+            settle(b, taken, model, seen)
         }
-    }
+    };
+    seen.insert(fill.name, result.clone());
+    result
 }
 
 /// The value that `fill` has at `index`, `width` bits wide, and whether all of what is kept was looked through for it. Where it was
@@ -775,5 +789,28 @@ mod tests {
             fill = either(first, &written, &fill);
         }
         assert!(value(&mut b, &fill, &at, 8).1);
+    }
+
+    #[test]
+    fn sampling_a_copy_within_an_array_keeps_one_history() {
+        let mut b = Blaster::new();
+        let (zero, one, byte) = (b.constant(0, 32), b.constant(1, 32), b.fresh(8));
+        let mut fill = stored(&zeros(), &zero, &byte);
+        for i in 1..=6 {
+            fill = copied(&fill, &b.constant(i, 32), &one, &fill, &zero);
+        }
+        for n in [7, 42] {
+            let same = b.eq(&byte, &b.constant(n, 8));
+            assert!(possible(&mut b, &[same]));
+            let mut model = b.snapshot();
+            let sample = settled(&mut b, &fill, &mut model);
+            let mut current = &sample;
+            for i in (1..=6).rev() {
+                assert_eq!(at(&mut b, current, i), Some(n));
+                let What::Copied { before, source, .. } = &current.what else { panic!("expected a copy") };
+                assert!(Rc::ptr_eq(before, source));
+                current = before;
+            }
+        }
     }
 }

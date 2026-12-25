@@ -1,0 +1,89 @@
+{
+  "schema": "llm-trace-manifest/v1",
+  "session_id": "01a2adf6-55c3-7362-b931-6886f6752877",
+  "status": "open",
+  "title": null,
+  "first_prompt": "You are the pre-landing FIXER / REVIEW AGENT for `briefs/accepted/proof-03-stateful-io.md`. You are reviewing the unlanded commits `0dad3736c209..4afa8eb0a445` produced by `proof-03-stateful-io` in th",
+  "client": {
+    "tool": "codex",
+    "version": "0.180.0"
+  },
+  "models": [
+    "gpt-6.3-astra"
+  ],
+  "started": "2026-12-25T16:08:52.431Z",
+  "ended": "2026-12-25T16:22:11.706Z",
+  "duration_seconds": 799,
+  "stats": {
+    "turns": 1,
+    "api_calls": 85,
+    "tool_calls": 164,
+    "tool_errors": 3,
+    "compactions": 0,
+    "peak_context_tokens": 299110,
+    "usage": {
+      "input_tokens": 290226,
+      "output_tokens": 24444,
+      "cache_read_input_tokens": 16335889,
+      "cache_creation_input_tokens": 0
+    }
+  },
+  "tools": {
+    "exec": 85,
+    "Bash": 77,
+    "apply_patch": 2
+  },
+  "files_touched": [
+    "lib/src/bmc/fills.rs"
+  ],
+  "context_windows": [
+    {
+      "index": 0,
+      "started": "2026-12-25T16:08:52.431Z",
+      "ended": "2026-12-25T16:22:11.706Z",
+      "turns": 1,
+      "api_calls": 85,
+      "usage": {
+        "input_tokens": 290226,
+        "output_tokens": 24444,
+        "cache_read_input_tokens": 16335889,
+        "cache_creation_input_tokens": 0
+      },
+      "peak_context_tokens": 299110
+    }
+  ],
+  "log": {
+    "sha256": "64f1a8433f600232614efc8eec42fa9ad0bdc34acb816f2410ea3fcd3a995838",
+    "bytes": 2309649,
+    "lines": 648,
+    "gzip_bytes": null,
+    "cutId": "9308cc0d09db2e9296b9f51d1cbabfd5e3fc1f051267d2f68395a5538f3a54bb",
+    "generation": 1,
+    "stream": "01a2adf6-55c3-7362-b931-6886f6752877"
+  },
+  "subagents": [],
+  "commits": [
+    {
+      "change_id": "lymyrkkxxwmsmktvuopqkxtvtqvwmnvp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Share array history when sampling copies within a buffer",
+      "body": "A copy from an array into itself refers to the previous contents twice. Recomputing each reference doubled the work per copy while following sample inputs through a loop. Reuse each evaluated history within one sample and discard the cache before evaluating another input. The new regression failed on the original code. All six fills tests, test inventory lint, 1,022 selected checks and 70 saved replays passed.",
+      "log_sha256": "64f1a8433f600232614efc8eec42fa9ad0bdc34acb816f2410ea3fcd3a995838"
+    }
+  ],
+  "logs": {
+    "64f1a8433f600232614efc8eec42fa9ad0bdc34acb816f2410ea3fcd3a995838": {
+      "url": null,
+      "bytes": 2309649,
+      "lines": 648,
+      "gzip_bytes": null,
+      "cutId": "9308cc0d09db2e9296b9f51d1cbabfd5e3fc1f051267d2f68395a5538f3a54bb",
+      "stream": "01a2adf6-55c3-7362-b931-6886f6752877",
+      "generation": 1
+    }
+  },
+  "redaction_policy": 12,
+  "generator": "llm-dlc/tools/sync.py",
+  "workspace": "~/code/in-the-loop-stream-3"
+}
