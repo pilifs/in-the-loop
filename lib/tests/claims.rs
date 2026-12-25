@@ -2211,3 +2211,21 @@ fn boolean_allocations_keep_their_class_through_casts_and_slices() {
     let answer = run(&options(c, "claims.Flags#slice", 100000, "boolean-slice"));
     assert_eq!(answer.verdict, Verdict::Verified, "{}", answer.output);
 }
+
+#[test]
+fn the_default_charset_is_not_a_constant() {
+    jvmcontract::tool_tier!();
+    let Some(c) = classes() else { return };
+    for method in ["charsetUtf8", "isrDefault"] {
+        let answer = run(&options(c, &format!("claims.Defaults#{method}"), 8, method));
+        assert_eq!(answer.verdict, Verdict::Unverifiable, "{method}: {}", answer.output);
+    }
+    if cfg!(target_os = "linux") {
+        for (encoding, want) in [("UTF-8", "true true"), ("COMPAT", "false false")] {
+            let jvm = Command::new("java").env("LC_ALL", "C").arg(format!("-Dfile.encoding={encoding}"))
+                .arg("-cp").arg(c).arg("claims.Defaults").output().unwrap();
+            assert!(jvm.status.success(), "{}", String::from_utf8_lossy(&jvm.stderr));
+            assert!(String::from_utf8_lossy(&jvm.stdout).trim().ends_with(want), "{jvm:?}");
+        }
+    }
+}

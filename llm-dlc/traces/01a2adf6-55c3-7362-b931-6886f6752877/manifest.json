@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-25T16:08:52.431Z",
-  "ended": "2026-12-25T18:33:33.746Z",
-  "duration_seconds": 8681,
+  "ended": "2026-12-25T18:35:03.200Z",
+  "duration_seconds": 8771,
   "stats": {
     "turns": 6,
-    "api_calls": 773,
-    "tool_calls": 1466,
+    "api_calls": 782,
+    "tool_calls": 1484,
     "tool_errors": 27,
     "compactions": 3,
     "peak_context_tokens": 427992,
     "usage": {
-      "input_tokens": 1447261,
-      "output_tokens": 225894,
-      "cache_read_input_tokens": 200606466,
+      "input_tokens": 1457776,
+      "output_tokens": 228420,
+      "cache_read_input_tokens": 202781647,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 765,
-    "Bash": 665,
+    "exec": 774,
+    "Bash": 674,
     "apply_patch": 36
   },
   "files_touched": [
@@ -103,24 +103,24 @@
     {
       "index": 3,
       "started": "2026-12-25T17:59:19.005Z",
-      "ended": "2026-12-25T18:33:33.746Z",
+      "ended": "2026-12-25T18:35:03.200Z",
       "turns": 2,
-      "api_calls": 129,
+      "api_calls": 138,
       "usage": {
-        "input_tokens": 229326,
-        "output_tokens": 38910,
-        "cache_read_input_tokens": 20652979,
+        "input_tokens": 239841,
+        "output_tokens": 41436,
+        "cache_read_input_tokens": 22828160,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 237521
+      "peak_context_tokens": 247980
     }
   ],
   "log": {
-    "sha256": "74c70b840a7d6353eb823cc855cd557859a878f4e0636267c30cc7064faec5ae",
-    "bytes": 11677012,
-    "lines": 6234,
+    "sha256": "32036e0cd3882a7ad855a1538c734d611a9e8fdf0f977e343c798004fc6f3bd3",
+    "bytes": 11760908,
+    "lines": 6306,
     "gzip_bytes": null,
-    "cutId": "109a5ba31bd06e372023a08cfe966672d8fb8cd00415fb2bab7eae0b19c6249a",
+    "cutId": "27bb2fa720b6c4bb67a1575481b89b536b75d2deca7e23ae836c419fba570093",
     "generation": 1,
     "stream": "01a2adf6-55c3-7362-b931-6886f6752877"
   },
@@ -357,6 +357,14 @@
       "summary": "Allow smaller usable heaps in Runtime memory readings",
       "body": "A 2 MiB heap with Serial GC reports less than 2 MiB of usable memory. Allow every nonnegative reading, also for totalMemory and freeMemory, and leave claims depending on the machine open. Keep the old positive guard as a negative control.\n\nJDK 21 and 25 both returned zero for the independent test. Checked compilation, the affected quick Python checks, inventory lint, links and saved replays. The queue will repeat the five affected CPIO questions on each side.",
       "log_sha256": "74c70b840a7d6353eb823cc855cd557859a878f4e0636267c30cc7064faec5ae"
+    },
+    {
+      "change_id": "uzoyoltyptrosvnpspkluvlprkrnrwun",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Leave the JVM default charset out of the fixed charset model",
+      "body": "A VM using COMPAT under the C locale can choose US-ASCII. Remove the unconditional UTF-8 body from the model and rebuild its embedded class. Keep explicit standard charsets and the separate observed-startup path intact.\n\nThe direct query and stream reader both changed their answers on JDK 21 and 25. Checked embedded model parity, compilation, quick Python checks, tier lint, links and saved replays. The strict controls follow in the queue.",
+      "log_sha256": "32036e0cd3882a7ad855a1538c734d611a9e8fdf0f977e343c798004fc6f3bd3"
     }
   ],
   "logs": {
@@ -618,6 +626,15 @@
       "lines": 6234,
       "gzip_bytes": null,
       "cutId": "109a5ba31bd06e372023a08cfe966672d8fb8cd00415fb2bab7eae0b19c6249a",
+      "stream": "01a2adf6-55c3-7362-b931-6886f6752877",
+      "generation": 1
+    },
+    "32036e0cd3882a7ad855a1538c734d611a9e8fdf0f977e343c798004fc6f3bd3": {
+      "url": null,
+      "bytes": 11760908,
+      "lines": 6306,
+      "gzip_bytes": null,
+      "cutId": "27bb2fa720b6c4bb67a1575481b89b536b75d2deca7e23ae836c419fba570093",
       "stream": "01a2adf6-55c3-7362-b931-6886f6752877",
       "generation": 1
     }

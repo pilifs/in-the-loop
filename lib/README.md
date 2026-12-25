@@ -1112,6 +1112,9 @@ use their direct factories. Encoding or decoding UTF-16 remains unsupported. In 
 a complete three-byte surrogate sequence consumes three bytes and produces one replacement character.
 The [JVM differential test](tests/legacy_text.rs) covers all 2,048 sequences at a nonzero offset.
 
+The checker leaves `Charset.defaultCharset()` open. With `-Dfile.encoding=COMPAT`, a reader created without
+an explicit charset can decode the same bytes differently under another startup locale.
+
 A `CharsetEncoder` or `CharsetDecoder` of `StandardCharsets.UTF_8` runs as the JDK's own bytecode, over
 a buffer of any room. [`claims.Encoders`](tests/fixtures/claims/claims/Encoders.java) states what an
 encoder writes for every character and pair. A `CharBuffer` over a String or another `CharSequence` is
