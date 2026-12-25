@@ -15,3 +15,21 @@ the total said two. Both now come from one reading ([`total_of`](../../factory/b
 
 The old and the new command gave the same 3,000 outputs, as text and as JSON, for 1,500 random journals that nobody wrote to meanwhile. They
 hold empty runs, unknown costs, several sessions, fractions of a cent and turns with and without a time split.
+
+## A short name restores a scratch copy only if one copy has it (24)
+
+`single_run.py scratch NAME --restore FOLDER --copy COPY` took the newest copy whose name begins with `COPY`, without a word about the others. The
+command's strict file mode (`077`) also stayed on for whatever its process did afterwards. Both are fixed in
+[`restore`](../../factory/briefs/scratch_copy.py).
+
+| 18 copies in a throwaway store | Before | After |
+| --- | --- | --- |
+| No name | the newest | the newest |
+| A whole name, or a beginning that one copy has | that copy | that copy |
+| A beginning that three copies have | the newest of them | refused, says how many and how to list them |
+| An empty name | the newest | refused |
+| File mode after success, a folder that isn't empty, or a failure | `077` | the caller's |
+
+- A refusal creates no folder. What is restored is still private to the user.
+- The run's store is looked up once. Before, a run that got another store in between was listed in one and restored from the other.
+- A copy that is made during the restore doesn't change which one is restored.

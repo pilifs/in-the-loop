@@ -46,8 +46,7 @@ class Scratch(unittest.TestCase):
             (self.scratch / name).write_text(text)
 
     def back(self, copy=None):
-        with mock.patch.object(os, "umask"):
-            return scratch_copy.restore(self.run_, self.base / f"back-{copy}", copy)
+        return scratch_copy.restore(self.run_, self.base / f"back-{copy}", copy)
 
     def test_a_copy_holds_every_file_as_it_was_and_lists_what_it_leaves_out(self):
         self.store()
@@ -99,6 +98,63 @@ class Scratch(unittest.TestCase):
             self.back()
         with self.assertRaisesRegex(scratch_copy.Problem, "no such copy"):
             self.back("0" * 40)
+
+    def test_a_short_name_restores_a_copy_only_if_no_other_begins_with_it(self):
+        self.store()
+        one, two, three = "ab" + "0" * 38, "ab" + "1" * 38, "c" * 40
+        with mock.patch.object(scratch_copy.Store, "copies", return_value=[{"copy": name} for name in (one, two, three)]), \
+                mock.patch.object(scratch_copy.Store, "git", return_value=b"") as git:
+            for name, says in (("ab", "2 copies of the run made-up begin like that.*`single_run.py scratch made-up` lists"), ("", "no such copy"),
+                               ("d", "no such copy"), (one + "0", "no such copy"), ("b", "no such copy")):
+                with self.subTest(refused=name), self.assertRaisesRegex(scratch_copy.Problem, says):
+                    self.back(name)
+                self.assertFalse((self.base / f"back-{name}").exists())
+            git.assert_not_called()
+            for name, whole in ((None, one), (two, two), ("ab1", two), ("c", three)):
+                with self.subTest(restored=name):
+                    self.assertEqual(self.back(name)["restored"], whole)
+                    self.assertEqual(git.call_args_list[0].args, ("read-tree", whole))
+                    git.reset_mock()
+
+    def test_a_restore_keeps_to_the_store_and_the_copy_it_chose(self):
+        stores = []
+        for text in ("1", "2"):
+            (self.base / f"store-{text}").mkdir()
+            stores.append(scratch_copy.Store(self.base / f"store-{text}"))
+            self.write(work=text)
+            stores[-1].add(self.scratch, ["work"], [], text)
+        listed = scratch_copy.Store.copies
+
+        def then_a_newer_one(store):
+            rows = listed(store)
+            self.write(work="newer")
+            store.add(self.scratch, ["work"], [], "newer")
+            return rows
+        with mock.patch.object(scratch_copy, "store_of", side_effect=stores), mock.patch.object(scratch_copy.Store, "copies", then_a_newer_one):
+            back = self.back()
+        self.assertEqual((Path(back["to"]) / "work").read_text(), "1")
+        self.assertEqual([row["when"] for row in stores[0].copies()], ["newer", "1"])
+        self.assertEqual(back["restored"], stores[0].copies()[1]["copy"])
+
+    def test_what_is_restored_is_private_and_the_callers_file_mode_comes_back_however_it_ends(self):
+        self.store()
+        self.write(work="1")
+        scratch_copy.copy(self.run_, "one")
+        self.addCleanup(os.umask, os.umask(0o022))
+        real = scratch_copy.Store.git
+
+        def git(store, *args, **more):
+            if args[0] == "checkout-index":
+                raise scratch_copy.GitError("no space", b"")
+            return real(store, *args, **more)
+        file = Path(self.back()["to"]) / "work"
+        self.assertEqual((os.umask(0o022), file.stat().st_mode & 0o077, file.parent.stat().st_mode & 0o077), (0o022, 0, 0))
+        for name, broken in (("not empty", contextlib.nullcontext()), ("no space", mock.patch.object(scratch_copy.Store, "git", git)),
+                             ("read-only", mock.patch.object(Path, "mkdir", side_effect=OSError("read-only")))):
+            with self.subTest(name), broken, self.assertRaisesRegex((scratch_copy.Problem, OSError), name):
+                scratch_copy.restore(self.run_, self.base / ("back-None" if name == "not empty" else name))
+            self.assertEqual(os.umask(0o022), 0o022)
+            self.assertEqual(list((self.base / "store").glob("restore-*")), [])
 
     def test_two_copies_never_overlap(self):
         self.store()

@@ -136,6 +136,13 @@ class Store:
     def latest(self) -> str | None:
         return self.git("for-each-ref", "--format=%(objectname)", "refs/heads/copies").decode().strip() or None
 
+    def copies(self) -> list[dict]:
+        """The newest first."""
+        if not self.latest():
+            return []
+        rows = self.git("log", "--format=%H%x09%cI%x09%s", "copies").decode().splitlines()
+        return [dict(zip(("copy", "at", "when"), row.split("\t"), strict=True)) for row in rows]
+
     def add(self, folder: Path, keep: list[str], left: list[tuple[str, int, str]], when: str) -> dict:
         """One more copy of FOLDER, which holds the files KEEP and lists what is LEFT out."""
         (self.path / "index.lock").unlink(missing_ok=True)  # of a copy that was killed: only one runs at a time
@@ -232,36 +239,38 @@ def copy(run, when: str) -> dict | None:
 
 def restore(run, target: Path, copy: str | None = None) -> dict:
     """Put a copy, the latest one unless named, into the empty folder TARGET. Never inside a checkout, where it could be
-    committed."""
+    committed. The beginning of a name is enough if only one copy has it."""
     import storage
     target = target.absolute()
     try:
         storage.check_folder(target)
     except storage.Held as e:
         raise Problem(f"{target}: {e}".replace("storage ", "")) from None
-    copy = next((row["copy"] for row in copies(run) if row["copy"].startswith(copy or "")), None)
-    if not copy or not (store := store_of(run)):
-        raise Problem(f"the run {run.name} has no such copy of its scratch")
-    os.umask(0o077)
-    target.mkdir(parents=True, exist_ok=True)
-    if any(target.iterdir()):
-        raise Problem(f"{target} is not empty")
-    index = f"restore-{os.getpid()}"
+    store = store_of(run)  # once, because the run can get another store meanwhile
+    had = [row["copy"] for row in store.copies()] if store else []
+    found = had[:1] if copy is None else [name for name in had if copy and name.startswith(copy)]
+    if len(found) != 1:
+        raise Problem((f"{len(found)} copies of the run {run.name} begin like that" if found else f"the run {run.name} has no such copy of its scratch")
+                      + f". `single_run.py scratch {run.name}` lists them with their whole names")
+    copy, = found
+    index, before = f"restore-{os.getpid()}", os.umask(0o077)
     try:
+        target.mkdir(parents=True, exist_ok=True)
+        if any(target.iterdir()):
+            raise Problem(f"{target} is not empty")
         store.git("read-tree", copy, index=index)
         store.git("checkout-index", "--all", index=index, work=target)
         files = store.git("ls-files", "-z", index=index).count(b"\0") - 1
     finally:
+        os.umask(before)
         (store.path / index).unlink(missing_ok=True)
     return {"restored": copy, "to": str(target / "scratch"), "files": files, "leftOut": str(target / "left-out.tsv")}
 
 
 def copies(run) -> list[dict]:
     """The run's copies, the newest first."""
-    if not (store := store_of(run)) or not store.latest():
-        return []
-    rows = store.git("log", "--format=%H%x09%cI%x09%s", "copies").decode().splitlines()
-    return [dict(zip(("copy", "at", "when"), row.split("\t"), strict=True)) for row in rows]
+    store = store_of(run)
+    return store.copies() if store else []
 
 
 # -- for the loop, the watcher and the queue

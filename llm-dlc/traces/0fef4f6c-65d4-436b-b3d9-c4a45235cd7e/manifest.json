@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2026-12-25T21:55:59.426Z",
-  "duration_seconds": 223153,
+  "ended": "2026-12-25T21:58:10.811Z",
+  "duration_seconds": 223285,
   "stats": {
     "turns": 77,
-    "api_calls": 1336,
-    "tool_calls": 1828,
+    "api_calls": 1340,
+    "tool_calls": 1834,
     "tool_errors": 28,
     "compactions": 13,
     "peak_context_tokens": 567004,
     "usage": {
-      "input_tokens": 2816,
-      "output_tokens": 2064542,
-      "cache_read_input_tokens": 428173683,
-      "cache_creation_input_tokens": 7327653
+      "input_tokens": 2824,
+      "output_tokens": 2079630,
+      "cache_read_input_tokens": 428799540,
+      "cache_creation_input_tokens": 7344089
     }
   },
   "tools": {
-    "Bash": 1789,
+    "Bash": 1795,
     "TaskStop": 14,
     "ToolSearch": 10,
     "Skill": 4,
@@ -231,24 +231,24 @@
     {
       "index": 13,
       "started": "2026-12-25T20:48:25.532Z",
-      "ended": "2026-12-25T21:55:59.426Z",
+      "ended": "2026-12-25T21:58:10.811Z",
       "turns": 1,
-      "api_calls": 10,
+      "api_calls": 14,
       "usage": {
-        "input_tokens": 20,
-        "output_tokens": 9202,
-        "cache_read_input_tokens": 971907,
-        "cache_creation_input_tokens": 129703
+        "input_tokens": 28,
+        "output_tokens": 24290,
+        "cache_read_input_tokens": 1597764,
+        "cache_creation_input_tokens": 146139
       },
-      "peak_context_tokens": 151254
+      "peak_context_tokens": 167690
     }
   ],
   "log": {
-    "sha256": "cc64ca553608bef171d9c51ed829572b31e91f30d324a37dac4ec9de6bc5561f",
-    "bytes": 15671377,
-    "lines": 14438,
+    "sha256": "96e5bf4731b0aac0030c504ab6d5ea1961400cc43ecbf026de24c4eb75d59da5",
+    "bytes": 15721982,
+    "lines": 14481,
     "gzip_bytes": null,
-    "cutId": "bfc5edbcc293080047a261600635e0413b7e8d33d33c0cb3473e9d8d688a6fdd",
+    "cutId": "8a8062a0244a40f327567398c0b3801a4d0734fa32989f1dcfb7e1b9b942eb25",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -1229,6 +1229,14 @@
       "summary": "Take a run's total from the turns shown with it",
       "body": "session_costs.py run read the journal once for the turns and once more for the total. If a turn ended in between, one turn was shown and the total said two. Both now come from one reading. The new total_of adds up the rows it is given, and spent keeps its answer for its other callers.\n\nThe old and the new command gave the same 3,000 outputs on random made-up journals. The quick tests that this reaches pass, except Parity.test_every_action_on_the_list_names_a_function_that_exists, which fails the same way on the line without this change.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "cc64ca553608bef171d9c51ed829572b31e91f30d324a37dac4ec9de6bc5561f"
+    },
+    {
+      "change_id": "vmoywxznluoulkuxupnzutrvswrnqokn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Restore the scratch copy that was asked for",
+      "body": "single_run.py scratch NAME --restore FOLDER --copy COPY took the newest copy whose name begins with COPY and didn't mention the others. A beginning that several copies share is now refused before any folder is made, and so is an empty name. The answer says how to list the copies.\n\nThe run's store is looked up once, so a run that gets another store meanwhile isn't listed in one and restored from the other. The strict file mode of a restore ends with it, whether it succeeds or fails. The copies and the format of the answer are the same.\n\nTested with made-up scratch and throwaway stores. The quick tests that this reaches pass, except the Parity test that already fails on the line.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "96e5bf4731b0aac0030c504ab6d5ea1961400cc43ecbf026de24c4eb75d59da5"
     }
   ],
   "logs": {
@@ -2201,6 +2209,15 @@
       "lines": 14438,
       "gzip_bytes": null,
       "cutId": "bfc5edbcc293080047a261600635e0413b7e8d33d33c0cb3473e9d8d688a6fdd",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "96e5bf4731b0aac0030c504ab6d5ea1961400cc43ecbf026de24c4eb75d59da5": {
+      "url": null,
+      "bytes": 15721982,
+      "lines": 14481,
+      "gzip_bytes": null,
+      "cutId": "8a8062a0244a40f327567398c0b3801a4d0734fa32989f1dcfb7e1b9b942eb25",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }
