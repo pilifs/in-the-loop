@@ -12,30 +12,34 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T21:48:47.949Z",
-  "ended": "2026-12-25T14:43:37.495Z",
-  "duration_seconds": 60890,
+  "ended": "2026-12-25T18:12:10.777Z",
+  "duration_seconds": 73403,
   "stats": {
-    "turns": 13,
-    "api_calls": 82,
-    "tool_calls": 212,
+    "turns": 21,
+    "api_calls": 117,
+    "tool_calls": 295,
     "tool_errors": 5,
-    "compactions": 2,
+    "compactions": 4,
     "peak_context_tokens": 323736,
     "usage": {
-      "input_tokens": 176,
-      "output_tokens": 154539,
-      "cache_read_input_tokens": 15575657,
-      "cache_creation_input_tokens": 1232819
+      "input_tokens": 256,
+      "output_tokens": 240563,
+      "cache_read_input_tokens": 21034419,
+      "cache_creation_input_tokens": 1689205
     }
   },
   "tools": {
-    "Bash": 208,
+    "Bash": 286,
+    "Read": 2,
+    "TaskStop": 2,
+    "ToolSearch": 2,
     "Agent": 1,
     "AskUserQuestion": 1,
-    "TaskStop": 1,
-    "ToolSearch": 1
+    "Write": 1
   },
-  "files_touched": [],
+  "files_touched": [
+    "~/.cache/in-the-loop/reports/dlc-11-20-for-pairs-2026-12-25.md"
+  ],
   "context_windows": [
     {
       "index": 0,
@@ -68,24 +72,52 @@
     {
       "index": 2,
       "started": "2026-12-25T11:32:06.595Z",
-      "ended": "2026-12-25T14:43:37.495Z",
-      "turns": 5,
-      "api_calls": 22,
+      "ended": "2026-12-25T15:06:30.241Z",
+      "turns": 6,
+      "api_calls": 27,
       "usage": {
-        "input_tokens": 48,
-        "output_tokens": 48302,
-        "cache_read_input_tokens": 3191473,
-        "cache_creation_input_tokens": 356346
+        "input_tokens": 60,
+        "output_tokens": 59894,
+        "cache_read_input_tokens": 4407580,
+        "cache_creation_input_tokens": 400692
       },
-      "peak_context_tokens": 224922
+      "peak_context_tokens": 269268
+    },
+    {
+      "index": 3,
+      "started": "2026-12-25T16:01:01.928Z",
+      "ended": "2026-12-25T18:10:23.946Z",
+      "turns": 4,
+      "api_calls": 26,
+      "usage": {
+        "input_tokens": 60,
+        "output_tokens": 70114,
+        "cache_read_input_tokens": 4012311,
+        "cache_creation_input_tokens": 349009
+      },
+      "peak_context_tokens": 305591
+    },
+    {
+      "index": 4,
+      "started": "2026-12-25T18:10:23.875Z",
+      "ended": "2026-12-25T18:12:10.777Z",
+      "turns": 3,
+      "api_calls": 4,
+      "usage": {
+        "input_tokens": 8,
+        "output_tokens": 4318,
+        "cache_read_input_tokens": 230344,
+        "cache_creation_input_tokens": 63031
+      },
+      "peak_context_tokens": 84582
     }
   ],
   "log": {
-    "sha256": "34d2979e3fbb5e171a3c4efb8ef50324781871a027d33fa458e1230b7c3ad6e0",
-    "bytes": 1974637,
-    "lines": 1508,
+    "sha256": "2d5261effd3334259415c13a300043ba55239a792e5d40edd597028fa576d012",
+    "bytes": 2894695,
+    "lines": 2166,
     "gzip_bytes": null,
-    "cutId": "dd6b72a1cd435716b4e01cb7b572b9b311a8a47a85a5e77acdc2c53b66c8a18c",
+    "cutId": "9953b031d4c0a8ea3a1f0e6649918dd77e32799667aab5c65a44f87d5af69ba6",
     "generation": 1,
     "stream": "b5d66f34-18d6-4ccb-8bbc-f4298dc10098"
   },
@@ -168,6 +200,14 @@
       "summary": "proof-01-checked · 6 passed",
       "body": "Outputs applied for 6 of the 6 job(s). 20261225-130102-proof-01-checked-a7-free-eae0fb73: passed: 2 passed step(s) in 8m14s, peak 103.6 MiB (estimated 11m00s, 4.0 GiB); 6 output file(s) changed Applied 6 output(s). 20261225-130102-proof-01-checked-random-calendar-0fd29f1a: passed: 1 passed step(s) in 12m46s, peak 1.1 GiB (estimated 20m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261225-130102-proof-01-checked-random-cut-pairs-391d6089: passed: 1 passed step(s) in 14m13s, peak 442.9 MiB (estimated 15m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261225-130102-proof-01-checked-random-edges-0726f58e: passed: 1 passed step(s) in 5m23s, peak 745.0 MiB (estimated 10m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261225-130102-proof-01-checked-random-library-f3e7712e: passed: 1 passed step(s) in 3m52s, peak 498.1 MiB (estimated 10m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261225-130102-proof-01-checked-random-zeros-6d4b91e7: passed: 1 passed step(s) in 29m28s, peak 577.3 MiB (estimated 25m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
       "log_sha256": "34d2979e3fbb5e171a3c4efb8ef50324781871a027d33fa458e1230b7c3ad6e0"
+    },
+    {
+      "change_id": "txtnnkknktlrpqmynmwvpronznrvulrl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Job results · 1 error",
+      "body": "Outputs applied for 0 of the 1 job(s); 1 declared or produced none. 20261225-181547-repeat-ten-java-verdict-cases-before-cor-603b210b51b5: error: ; not fulfilled: required output verification/experiments/proof-03-stateful-io/review/verdicts-before.json is not there (never-reached) Collected by the shared verification keeper.",
+      "log_sha256": "2d5261effd3334259415c13a300043ba55239a792e5d40edd597028fa576d012"
     }
   ],
   "logs": {
@@ -231,6 +271,15 @@
       "lines": 1508,
       "gzip_bytes": null,
       "cutId": "dd6b72a1cd435716b4e01cb7b572b9b311a8a47a85a5e77acdc2c53b66c8a18c",
+      "stream": "b5d66f34-18d6-4ccb-8bbc-f4298dc10098",
+      "generation": 1
+    },
+    "2d5261effd3334259415c13a300043ba55239a792e5d40edd597028fa576d012": {
+      "url": null,
+      "bytes": 2894695,
+      "lines": 2166,
+      "gzip_bytes": null,
+      "cutId": "9953b031d4c0a8ea3a1f0e6649918dd77e32799667aab5c65a44f87d5af69ba6",
       "stream": "b5d66f34-18d6-4ccb-8bbc-f4298dc10098",
       "generation": 1
     }
