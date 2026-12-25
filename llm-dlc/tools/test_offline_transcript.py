@@ -634,6 +634,32 @@ class Conversation(unittest.TestCase):
     def test_opencode_turn_and_session_costs_across_restarts(self):
         self.accounting("opencode")
 
+    def test_offline_stream_counts_overlapping_checkpoints_once_and_drops_all_text(self):
+        self.initialize("pi")
+        marker = "sk" + "-" + uuid.uuid4().hex
+        self.examples = {k: marker for k in ("command", "tool-output", "reply", "summary", "diagnostic")}
+        self.operation("prompt", marker)
+        args = self.client, self.trace, self.cwd, self.state
+        early = transcript.event_stream(*args, 1)
+        self.operation("compact")
+        self.fault = "shell"
+        with self.assertRaises(Problem):
+            self.operation("prompt", marker)
+        self.assertEqual(early, transcript.event_stream(*args, 1))
+        self.assertEqual(json.loads(early.splitlines()[-1])["phase"], "running")
+        result = transcript.event_stream(*args)
+        self.assertEqual(result, transcript.event_stream(*args, 5))
+        self.assertFalse(any(name in result for name in (self.trace, marker, self.header["id"], "private")))
+        header, payload = result.split("\n", 1)
+        self.assertEqual(json.loads(header)["sha256"], sha256(payload.encode()))
+        events = list(map(json.loads, payload.splitlines()))
+        self.assertEqual([e["phase"] for e in events if e["type"] == "turn_end"], ["settled", "settled", "failed"])
+        self.assertEqual([e["status"] for e in events if e["type"] == "tool_end"], ["completed", "failed"])
+        self.assertEqual([e["usage"]["input_tokens"] for e in events if e["type"] == "turn_start"], [33, 33, 33])
+        self.file.write_bytes(self.file.read_bytes()[:-1])
+        with self.assertRaises(Problem):
+            transcript.event_stream(*args)
+
     def test_pre_usage_opencode_store_needs_the_exact_bound_message_digest(self):
         self.initialize("opencode")
         self.operation("prompt", "fixture")

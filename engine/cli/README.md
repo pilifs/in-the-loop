@@ -639,6 +639,12 @@ stdout observation keeps its basis. The relay passes through private text.
 Use import when only metadata should reach the terminal. Neither path
 installs a recorder or enables live dispatch.
 
+For [verified offline worker checkpoints](../../factory/clients/README.md#import-worker-history-into-itl),
+use `--checkpoints` after the invocation ID and supply the output of
+`agent_client.py transcript --stream`. This mode checks the client,
+payload digest, turn count and tool pairs before appending. One recording
+can include several prompts and manual compactions.
+
 * OpenCode 2.6.7 `run --format json` emits the tool at completion. A
   `tool_use` gives a finish without a recorded start. A nonzero shell exit
   is a tool failure. An error event can fail or cancel the turn. A final

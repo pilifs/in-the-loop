@@ -93,6 +93,8 @@ struct Turn {
     init_line: usize,
     result_line: Option<usize>,
     outcome: &'static str,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    operation: Option<&'static str>,
     usage: Usage,
 }
 
@@ -108,7 +110,12 @@ impl Turns {
 
     pub fn begin(&mut self, line: usize) -> Option<()> {
         if self.active() || self.0.len() >= itl_local::MAX_RECORDS { return None; }
-        self.0.push(Turn { init_line: line, result_line: None, outcome: "unknown", usage: Usage::default() });
+        self.0.push(Turn { init_line: line, result_line: None, outcome: "unknown", operation: None, usage: Usage::default() });
+        Some(())
+    }
+
+    pub fn operation(&mut self, operation: &'static str) -> Option<()> {
+        self.0.last_mut()?.operation = Some(operation);
         Some(())
     }
 
@@ -128,6 +135,7 @@ impl Turns {
     pub fn finish(&self, root: &mut serde_json::Map<String, Value>) -> Option<&'static str> {
         if self.0.len() == 1 {
             root.insert("usage".into(), serde_json::to_value(&self.0[0].usage).ok()?);
+            if let Some(op) = self.0[0].operation { root.insert("operation".into(), op.into()); }
         } else {
             root.insert("turns".into(), serde_json::to_value(&self.0).ok()?);
         }

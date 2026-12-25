@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T18:33:55.359Z",
-  "ended": "2026-12-25T18:18:45.155Z",
-  "duration_seconds": 85490,
+  "ended": "2026-12-25T18:22:57.819Z",
+  "duration_seconds": 85742,
   "stats": {
     "turns": 20,
-    "api_calls": 1136,
-    "tool_calls": 2225,
+    "api_calls": 1154,
+    "tool_calls": 2270,
     "tool_errors": 44,
     "compactions": 2,
     "peak_context_tokens": 550633,
     "usage": {
-      "input_tokens": 2369689,
-      "output_tokens": 435678,
-      "cache_read_input_tokens": 315360899,
+      "input_tokens": 2388175,
+      "output_tokens": 444944,
+      "cache_read_input_tokens": 321715041,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1110,
-    "Bash": 997,
-    "apply_patch": 113,
+    "exec": 1128,
+    "Bash": 1021,
+    "apply_patch": 116,
     "send_message_to_user_async": 3,
     "request_user_input_async": 2
   },
@@ -42,6 +42,7 @@
     "~/code/in-the-loop-opencode-pi/engine/cli/src/events/pi.rs",
     "~/code/in-the-loop-opencode-pi/engine/cli/src/events/stream.rs",
     "~/code/in-the-loop-opencode-pi/engine/cli/src/events/turns.rs",
+    "~/code/in-the-loop-opencode-pi/engine/cli/src/events/usage.rs",
     "~/code/in-the-loop-opencode-pi/engine/cli/src/main.rs",
     "~/code/in-the-loop-opencode-pi/factory/README.md",
     "~/code/in-the-loop-opencode-pi/factory/actions.md",
@@ -109,24 +110,24 @@
     {
       "index": 2,
       "started": "2026-12-25T16:16:19.431Z",
-      "ended": "2026-12-25T18:18:45.155Z",
+      "ended": "2026-12-25T18:22:57.819Z",
       "turns": 4,
-      "api_calls": 247,
+      "api_calls": 265,
       "usage": {
-        "input_tokens": 658425,
-        "output_tokens": 82748,
-        "cache_read_input_tokens": 49000582,
+        "input_tokens": 676911,
+        "output_tokens": 92014,
+        "cache_read_input_tokens": 55354724,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 344297
+      "peak_context_tokens": 362549
     }
   ],
   "log": {
-    "sha256": "6fd2f8802d1cb652df764715da18e41a4aeac3cfee2d283e5a688ec33c9194f7",
-    "bytes": 15338680,
-    "lines": 9357,
+    "sha256": "aa58d054769762bb90775158efa5b2a0698b2ec7b671933428ad7a82f2564736",
+    "bytes": 15614145,
+    "lines": 9520,
     "gzip_bytes": null,
-    "cutId": "9f2c37a73301fb9f61b00c67b3432aa3b6d9621e05bd624a1e63175aed16eb83",
+    "cutId": "7d248c87c5686c3576e2bdf0d14a4471762234059fa24792fd047220d450384c",
     "generation": 1,
     "stream": "01a2a953-128c-7c01-8047-e80688a1c6af"
   },
@@ -419,6 +420,14 @@
       "summary": "Import OpenCode and Pi JSON streams through the ITL event store",
       "body": "Use the same immutable invocation slot for declared recordings and observed stdout. Keep native IDs, text, tool inputs and outputs out of the journal. Match Pi results within a model turn, count authoritative usage only and display distinct prompt settlements. Preserve finish-only OpenCode tools and unknown outcomes.\n\nThe two Rust parser tests and a targeted CLI test covered retries, invalid input, parallel calls, repeated imports, offline snapshots and private fields. Changed Python run 1e8003d42daa4f2b9b60685908441e01 passed 50 tests and 192 replays. Lint and guide links passed. No full Rust targets, slow suites, real programs or installs.",
       "log_sha256": "6fd2f8802d1cb652df764715da18e41a4aeac3cfee2d283e5a688ec33c9194f7"
+    },
+    {
+      "change_id": "xvkluyqrswnkssrryvwklnswtktunlpn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Import verified offline checkpoints as ITL turns",
+      "body": "Add an explicit metadata stream for saved worker records. Verify each attempt boundary, omit overlapping snapshots and import all turns and tool pairs through the same bounded invocation slot as native streams. Keep ordinary JSON mode distinct from RPC and worker histories.\n\nThe saved runs reproduced 14000 and 700 tokens for OpenCode, 16000 and 800 for Pi and 8000 and 400 for the last verified interrupted Pi prefix. Fresh CLI processes matched prior imports and offline snapshots. Three Rust parser tests and 1757 changed Python tests with 192 replays passed in run bf170905ec234345a97ba4dc0695a210 and separate targeted Cargo checks. No full Rust targets, real clients, installation or slow suite.",
+      "log_sha256": "aa58d054769762bb90775158efa5b2a0698b2ec7b671933428ad7a82f2564736"
     }
   ],
   "logs": {
@@ -707,6 +716,15 @@
       "lines": 9357,
       "gzip_bytes": null,
       "cutId": "9f2c37a73301fb9f61b00c67b3432aa3b6d9621e05bd624a1e63175aed16eb83",
+      "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
+      "generation": 1
+    },
+    "aa58d054769762bb90775158efa5b2a0698b2ec7b671933428ad7a82f2564736": {
+      "url": null,
+      "bytes": 15614145,
+      "lines": 9520,
+      "gzip_bytes": null,
+      "cutId": "7d248c87c5686c3576e2bdf0d14a4471762234059fa24792fd047220d450384c",
       "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
       "generation": 1
     }

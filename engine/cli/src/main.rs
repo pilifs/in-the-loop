@@ -78,10 +78,11 @@ const HELP: &str = "itl  ·  local agent history
                                    Read one declared Claude Code stream-json recording from standard input
   itl events import-agy INVOCATION
                                    Read one declared agy print-mode JSON stream from standard input
-  itl events import-opencode INVOCATION
+  itl events import-opencode INVOCATION [--checkpoints]
                                    Read one saved OpenCode run --format json stream
-  itl events import-pi INVOCATION
+  itl events import-pi INVOCATION [--checkpoints]
                                    Read one saved Pi --mode json stream
+      --checkpoints                Read agent_client transcript --stream output instead
   itl events append [--launch INVOCATION HEAD]
                                    Record a JSON array from stdin, optionally checking its launch
                                    Use [] to reconcile an interrupted write without adding work

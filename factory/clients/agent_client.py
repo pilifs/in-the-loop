@@ -1449,6 +1449,7 @@ def main(argv: list[str] | None = None) -> int:
     common(transcript, client=False)
     transcript.add_argument("--client", choices=OFFLINE_CLIENTS, required=True)
     transcript.add_argument("--cut", type=int, help="one-based saved checkpoint number, default latest")
+    transcript.add_argument("--stream", action="store_true", help="emit verified turn metadata for itl events import with --checkpoints")
     common(sub.add_parser("exists"))
     common(sub.add_parser("binding"), client=False)
     common(sub.add_parser("thread"), client=False)
@@ -1505,8 +1506,12 @@ def main(argv: list[str] | None = None) -> int:
                 print(json.dumps(managed_worker.reconcile(a.client, a.session, cwd, state_dir(cwd), now)))
                 return 0
             if a.command == "transcript":
-                from factory.clients.offline_transcript import describe
-                print(json.dumps(describe(a.client, a.session, cwd, state_dir(cwd), a.cut)))
+                from factory.clients.offline_transcript import describe, event_stream
+                inputs = a.client, a.session, cwd, state_dir(cwd), a.cut
+                if a.stream:
+                    sys.stdout.write(event_stream(*inputs))
+                else:
+                    print(json.dumps(describe(*inputs)))
                 return 0
             if a.command == "exists":
                 bound = binding(a.session, cwd) or {}

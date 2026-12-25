@@ -41,6 +41,8 @@ struct Turn {
     outcome: Option<&'static str>,
     #[serde(skip_serializing_if = "Option::is_none")]
     usage: Option<Usage>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    operation: Option<&'static str>,
     result: Option<Id>,
     #[serde(skip_serializing_if = "Option::is_none")]
     init_line: Option<u64>,
@@ -56,6 +58,14 @@ struct Turn {
     skipped_foreign: u64,
     #[serde(skip)]
     open: HashMap<Id, usize>,
+}
+
+fn worker_operation(value: Option<&Value>) -> Option<&'static str> {
+    match value?.as_str()? {
+        "prompt" => Some("prompt"),
+        "compact" => Some("compact"),
+        _ => None,
+    }
 }
 
 impl Turn {
@@ -81,6 +91,7 @@ impl Turn {
                 usage: if self.source == claude::IMPORT { None } else {
                     Some(serde_json::from_value(part.get("usage")?.clone()).ok()?)
                 },
+                operation: if self.source == claude::IMPORT { None } else { worker_operation(part.get("operation")) },
                 outcome: result.and_then(|_| status(part.get("outcome"))), ..Self::default()
             })
         }).collect()
@@ -198,6 +209,9 @@ impl Turns {
                 if matches!(source, opencode::IMPORT | pi::IMPORT) {
                     // Application events are untrusted. Only display typed numeric fields.
                     turn.usage = data.get("usage").and_then(|u| serde_json::from_value(u.clone()).ok());
+                    if data.get("checkpoints") == Some(&Value::Bool(true)) {
+                        turn.operation = worker_operation(data.get("operation"));
+                    }
                 }
                 if source == agy::IMPORT {
                     turn.skipped_foreign = data.get("skippedForeignSteps").and_then(Value::as_u64).unwrap_or(0);
@@ -355,6 +369,7 @@ impl Turns {
             };
             let outcome = turn.outcome.unwrap_or("outcome unknown");
             write!(out, "    {client}{agent} turn ({source})  {outcome}  ·  tool entries {}", turn.calls.len())?;
+            if turn.operation == Some("compact") { write!(out, "  ·  compaction")?; }
             if turn.skipped_foreign != 0 {
                 write!(out, "  ·  other conversation tool updates skipped {}", turn.skipped_foreign)?;
             }

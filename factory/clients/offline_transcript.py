@@ -221,6 +221,65 @@ def describe(client, trace, cwd, state, number=None):
         raise Problem("offline transcript could not be verified") from None
 
 
+def turn_events(history, cut):
+    """Only counts, ordinals and recognized outcomes cross the stream boundary."""
+    phase = cut["phase"]
+    require(phase in ("running", "settled", *FAILED) and cut["operation"] in ("prompt", "compact"),
+            "unknown worker phase")
+    data = offline_usage.summarize(history, {"models": {}}, running=phase == "running")
+    usage = dict(data["usage"], **{k: data[k] for k in ("known_usage", "steps", "steps_without_usage",
+                                                      "incomplete_steps", "reported_cost_usd")})
+    usage["provider_cost_usd"] = data["reported_cost_usd"] if data["reported_cost_source"] == "provider" else None
+    yield dict(type="turn_start", operation=cut["operation"], usage=usage)
+    calls = {}
+    opened = 0
+    for row in history:
+        blocks = row.get("message", {}).get("content")
+        if not isinstance(blocks, list):
+            continue
+        for block in blocks:
+            if block["type"] == "tool_use":
+                require(block["name"] == "Bash" and block["id"] not in calls, "ambiguous worker tool")
+                opened += 1
+                calls[block["id"]] = opened
+                yield dict(type="tool_start", call=opened)
+            if block["type"] == "tool_result":
+                call = calls.pop(block["tool_use_id"])
+                code = block.get("exit_code")
+                require(type(block["is_error"]) is bool and (code is None or type(code) is int), "invalid worker result")
+                yield dict(type="tool_end", call=call, exit=code,
+                           status="failed" if block["is_error"] else "completed")
+    require(not calls or phase != "settled", "missing completed worker result")
+    yield dict(type="turn_end", phase=phase)
+
+
+def event_stream(client, trace, cwd, state, number=None):
+    """Export the verified chronology offline. Exclude intermediate snapshots of the same request."""
+    store, record, cut, validate = verified(client, trace, cwd, state, number)
+    selected = record["transcript"][:number]
+    body, before, seen = [], [], set()
+    try:
+        for i, boundary in enumerate(selected, 1):
+            attempt = boundary["attempt"]
+            if i < len(selected) and selected[i]["attempt"] == attempt:
+                require(boundary["phase"] == "running", "overlapping settled worker turns")
+                continue
+            require(attempt not in seen, "repeated worker delivery")
+            seen.add(attempt)
+            _, view = replay(store, record, i)
+            start = len(before)
+            require(view.history[:start] == before, "worker history changed between cuts")
+            body.extend(turn_events(view.history[start:], boundary))
+            before = view.history
+        validate()
+        payload = "".join(json.dumps(event, allow_nan=False, separators=(",", ":")) + "\n" for event in body)
+        header = dict(type="itl-offline-stream", version=1, client=client, turns=len(seen),
+                      sha256=sha256(payload.encode()), checkpoint=cut["id"])
+        return json.dumps(header, separators=(",", ":")) + "\n" + payload
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, IndexError, OverflowError):
+        raise Problem("offline worker stream could not be verified") from None
+
+
 def provider_prefix(client, trace, cwd, state, number=None):
     """Select the existing CaptureStore's input. No file discovery, launch or unredacted staging copy."""
     from capture_store import ProviderPrefix

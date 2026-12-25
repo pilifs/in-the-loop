@@ -1,6 +1,6 @@
 //! One immutable provider stream per invocation, observed or declared.
 //! The commitment, bounds, matching and append rules are common to all formats.
-use super::{agy, claude, codex, opencode, pi, records, Event, Events, Literal};
+use super::{agy, checkpoints, claude, codex, opencode, pi, records, Event, Events, Literal};
 use crate::Result;
 use itl_local::{Known, Lookup, APPLICATION, MAX_RECORDS};
 use itl_standard::{Fact, Id, Outcome, Record};
@@ -13,6 +13,7 @@ pub(super) enum Handle {
     Claude(String),
     Agy(&'static str, u64),
     Pi(String, String),
+    Worker(u64),
 }
 
 // A parser rejects malformed rows with None. Other skips recognized
@@ -98,7 +99,7 @@ impl Observation {
     }
 }
 
-pub(crate) enum Format { Codex, Claude, Agy, OpenCode, Pi }
+pub(crate) enum Format { Codex, Claude, Agy, OpenCode, Pi, OpenCodeWorker, PiWorker }
 
 impl Format {
     pub(crate) fn named(name: &str) -> Result<Self> {
@@ -119,6 +120,8 @@ impl Format {
             Self::Agy => ("agy", agy::IMPORT, Stream::Agy(Default::default())),
             Self::OpenCode => ("OpenCode", opencode::IMPORT, Stream::OpenCode(Default::default())),
             Self::Pi => ("Pi", pi::IMPORT, Stream::Pi(Default::default())),
+            Self::OpenCodeWorker => ("OpenCode", opencode::IMPORT, Stream::Worker("opencode", Default::default())),
+            Self::PiWorker => ("Pi", pi::IMPORT, Stream::Worker("pi", Default::default())),
         }
     }
 
@@ -178,6 +181,7 @@ enum Stream {
     Agy(agy::Parser),
     OpenCode(opencode::Parser),
     Pi(pi::Parser),
+    Worker(&'static str, checkpoints::Parser),
 }
 
 impl Stream {
@@ -203,6 +207,10 @@ impl Stream {
                 Self::Claude(p) => p.read(&row, lines, &mut updates).ok_or_else(invalid)?,
                 Self::OpenCode(p) => updates.push((None, p.read(&row).ok_or_else(invalid)?)),
                 Self::Pi(p) => updates.push((None, p.read(&row, lines).ok_or_else(invalid)?)),
+                Self::Worker(client, p) if lines == 1 => {
+                    p.header(client, &row, &bytes[raw.len()..]).ok_or_else(invalid)?;
+                }
+                Self::Worker(_, p) => updates.push((None, p.read(&row, lines).ok_or_else(invalid)?)),
             }
             for (block, update) in updates.drain(..) {
                 match update {
@@ -255,6 +263,7 @@ impl Stream {
                 root.data.insert("usage".into(), serde_json::to_value(&p.usage)?);
             }
             Self::Pi(p) => outcome = Some(p.finish(&mut root.data).ok_or("missing Pi agent_start or invalid usage")?),
+            Self::Worker(_, p) => outcome = Some(p.finish(&mut root.data).ok_or("incomplete worker stream")?),
             _ => {}
         }
         root.data.insert("sha256".into(), itl_engine::digest_hex(itl_engine::sha256(bytes)).into());
@@ -272,6 +281,38 @@ mod tests {
     fn parse(format: Format, data: &str) -> Result<Vec<Event>> {
         let (_, source, mut parser) = format.stream();
         parser.parse(event(source, Id(1).to_string(), "TurnImported", Id(1)), Id(1), data.as_bytes(), 16)
+    }
+
+    #[test]
+    fn worker_stream_is_bounded_by_its_digest_client_and_turns() {
+        let usage = serde_json::to_value(super::super::usage::Usage::default()).unwrap();
+        let body = [
+            serde_json::json!({"type":"turn_start","operation":"prompt","usage":usage}),
+            serde_json::json!({"type":"tool_start","call":1}),
+            serde_json::json!({"type":"tool_end","call":1,"status":"completed"}),
+            serde_json::json!({"type":"turn_end","phase":"settled"}),
+            serde_json::json!({"type":"turn_start","operation":"prompt","usage":usage}),
+            serde_json::json!({"type":"tool_start","call":1}),
+            serde_json::json!({"type":"tool_end","call":1,"status":"failed","exit":7}),
+            serde_json::json!({"type":"turn_end","phase":"failed"}),
+        ].map(|v| v.to_string()).join("\n");
+        let wrap = |body: &str| {
+            let sha = itl_engine::digest_hex(itl_engine::sha256(body.as_bytes()));
+            let header = serde_json::json!({"type":"itl-offline-stream","client":"pi","version":1,
+                "turns":2,"checkpoint":"1".repeat(64),"sha256":sha});
+            format!("{header}\n{body}")
+        };
+        let stream = wrap(&body);
+        let events = parse(Format::PiWorker, &stream).unwrap();
+        assert_eq!(events.len(), 5);
+        assert_eq!(events[4].inputs[1], events[3].id().unwrap());
+        assert_eq!(events[4].data["exit"], 7);
+        assert_eq!(events[0].data["turns"][1]["outcome"], "failed");
+        assert!(parse(Format::OpenCodeWorker, &stream).is_err());
+        assert!(parse(Format::Pi, &stream).is_err());
+        assert!(parse(Format::PiWorker, &stream.replace("failed", "completed")).is_err());
+        assert!(parse(Format::PiWorker, &wrap(&body.replace("tool_end", "tool_start"))).is_err());
+        assert!(parse(Format::PiWorker, &wrap(body.rsplit_once('\n').unwrap().0)).is_err());
     }
 
     #[test]

@@ -189,6 +189,31 @@ If the client disappears before a matching snapshot can be verified, the
 last running checkpoint is still partial. For a failed request with no new
 records, name an earlier checkpoint with `--cut`.
 
+### Import worker history into ITL
+
+Use the worker binding and a recorded ITL invocation. The invocation
+identifies the recording in its ITL session. This offline declaration
+does not identify who made a commit or submitted a job.
+
+```sh
+set -o pipefail
+python3 "$adapter" transcript --client "$client" --session "$session" --stream |
+  itl events "import-$client" "$invocation" --checkpoints
+itl show "$invocation" --tools --json
+```
+
+The export verifies the saved prefixes before printing anything. Use
+`--cut N` to select the last verified prefix of an interrupted run.
+Each request appears once through that checkpoint. A running command has
+no invented finish. The stream contains a checkpoint digest, request
+boundaries, numeric usage, tool ordinals and outcomes. It omits native IDs,
+text and tool arguments. A missing or changed record stops the import.
+Repeat with the same bytes to check a recording after a restart. A newer
+prefix needs its own invocation. No client program or archive is needed.
+
+For saved command-line output, use the [native JSON stream import](../../engine/cli/README.md#read-saved-opencode-and-pi-streams).
+Pi RPC replies and raw session files do not have that format.
+
 ### Usage and cost
 
 The `transcript` answer has `turn` for the request ending at this checkpoint
