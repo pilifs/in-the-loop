@@ -84,6 +84,9 @@ def wait(desk, actor, *, seconds=120, draft=""):
         batch = desk.wait_decision(draft, actor, seconds)
         if not batch:
             return Answer(["No approved batch."], {"batch": None})
+        if desk.d.programs:
+            from ..services.dispatch_approval import executable
+            return Answer(["Approved batch " + batch, f"{executable(desk.d)} relay {batch}"], {"batch": batch})
         return Answer(["Approved batch " + batch], {"batch": batch}, next="dispatch relay " + batch)
     found = desk.inbox(actor, seconds)
     return Answer(found or ["No unread messages."], found)
@@ -112,6 +115,11 @@ def relay(desk, actor, batch):
     results = relay_offers(desk, actor, batch)
     lines = [f"{x['name']} · to {x['to']} · {x['notice']}" if x["to"] else
              f"{x['name']} · no unique open session, still waiting" for x in results]
+    if desk.d.programs and any(row["to"] for row in results):
+        from ..services.dispatch_approval import executable
+        lines.extend(["Use SendMessage once per named session with just its waiting notice. "
+                      "Never guess another name. Report accepted or unknown for each delivery.",
+                      f"{executable(desk.d)} relayed ID accepted"])
     return Answer(lines or ["No relay offers."], results, whole=True)
 
 
