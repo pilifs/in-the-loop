@@ -1,5 +1,6 @@
 """Offline resource selection, native registration and effective host permissions."""
 from contextlib import closing, redirect_stderr, redirect_stdout
+from html import escape
 from io import StringIO
 import json
 import os
@@ -15,22 +16,37 @@ from unittest.mock import Mock, patch
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from factory.base.problem import Problem
+from factory.harness_fixture import WorkerProvider
 from factory.clients import agent_client as adapter, managed_worker as worker, offline_policy as policy
 from factory.clients import trial_transport as transport
+from factory.clients import harness_standin as scripted
 import client_events
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
+
+
+# Whole paths let the changed-test selector find this check on a skill-only edit.
+SKILL_FILES = (".claude/skills/brief/SKILL.md", ".claude/skills/briefs/SKILL.md",
+               ".claude/skills/run-status/SKILL.md")
 
 
 def resources(cwd):
     (cwd / "CLAUDE.md").write_text("Read only.\n")
     links = cwd / ".agents/skills"
     links.mkdir(parents=True)
-    for name in policy.APPROVED:
-        source = Path(".claude/skills") / name / "SKILL.md"
+    for source in map(Path, SKILL_FILES):
+        name = source.parent.name
         (cwd / source.parent).mkdir(parents=True)
         shutil.copyfile(ROOT / source, cwd / source)
         (links / name).symlink_to("../../" + str(source.parent))
+
+
+class PinnedSkills(unittest.TestCase):
+    def test_checkout_matches_every_offline_pin(self):
+        self.assertEqual({Path(path).parent.name for path in SKILL_FILES}, set(policy.APPROVED))
+        for path in SKILL_FILES:
+            with self.subTest(path=path):
+                self.assertEqual(policy.source(ROOT, Path(path).parent.name)["path"], path)
 
 
 class Resources(unittest.TestCase):
@@ -102,6 +118,78 @@ class Resources(unittest.TestCase):
         policy.verify_context(inventory, dict(messages=[dict(role="system", content=text.replace("'", "&apos;"))]))
         with self.assertRaises(Problem):
             policy.verify_context(inventory, dict(messages=[dict(role="user", content=text)]))
+
+    def test_denied_skills_never_reach_the_fixture_model(self):
+        # /api/skill reports the bundled skill regardless of permission. Only the
+        # model request tells us whether the client actually hid it.
+        hidden = dict(id="report", name="Report", path="skill://report/SKILL.md",
+                      description="Bundle a report & send it.", content="Private bundled skill instructions.")
+        model = object.__new__(WorkerProvider)
+        with patch.object(policy, "ROOT", self.cwd / ".claude/skills"):
+            allowed = policy.inventory(["brief"])
+        for skills in ({}, allowed):
+            registry = [hidden] + [dict(id=name, name=name, path=item["path"], content=item["body"],
+                                        description=item["description"]) for name, item in skills.items()]
+            client = Mock()
+            client.http.return_value = registry
+            denied = transport.wait_for_skills(client, skills, time.monotonic() + 1)
+            model.server = Mock(skills=skills, denied=denied, document="fixture_digest", summary="done", after_compact=False,
+                                request_data=dict(prompt="a report", fresh=False), client="opencode", attempt="turn")
+            intro = "OpenCode can report progress. " + " ".join(name + " " + item["description"]
+                                                               for name, item in skills.items())
+            user = dict(role="user", content="a report fixture_digest " + hidden["description"])
+            shell = dict(function=dict(name="shell"))
+            clean = dict(messages=[dict(role="system", content=intro), user], tools=[shell])
+            for stage in ("first", "result", "compact"):
+                model.respond(stage, clean)
+                for leak in (hidden["description"].replace("&", "&amp;"), hidden["path"], hidden["content"],
+                             "<available_skills><skill><name>report</name></skill></available_skills>"):
+                    with self.assertRaisesRegex(Problem, "denied skill"):
+                        model.respond(stage, dict(clean, messages=[*clean["messages"], dict(role="developer", content=leak)]))
+                for tool in [dict(name="skill", description=hidden["description"]),
+                             dict(name="skill", parameters=dict(properties=dict(name=dict(enum=["report"]))))]:
+                    with self.assertRaisesRegex(Problem, "denied skill"):
+                        model.respond(stage, dict(clean, tools=[shell, dict(function=tool)]))
+
+    def test_a_denied_skill_announced_after_the_first_turn_is_noticed(self):
+        # OpenCode 2.6.7 lists a later skill without the catalog's outer tag. A provider
+        # without system updates, such as the fixture, gets that notice as escaped user text.
+        known, _, late = scripted.BUILT_INS
+        with patch.object(policy, "ROOT", self.cwd / ".claude/skills"):
+            allowed = policy.inventory(["brief"])
+
+        def notice(name, description):
+            return (f"New skills are available in addition to those previously listed:\n  <skill>\n    <id>{name}</id>\n"
+                    f"    <name>{name}</name>\n    <description>{description}</description>\n  </skill>")
+
+        def forms(text):
+            wrapped = "hello\n<system-update>\n" + escape(text, quote=False) + "\n</system-update>"
+            return [dict(role="system", content=text), dict(role="user", content=wrapped),
+                    dict(role="user", content=[dict(type="text", text="hello"), dict(type="text", text=wrapped)])]
+
+        check = lambda message, **options: policy.verify_context(allowed, dict(messages=[message]), denied=[known], **options)
+        for item in (known, late):
+            for message in forms(notice(item["id"], item["description"])):
+                with self.assertRaisesRegex(Problem, "denied skill"):
+                    check(message, require_selected=False)
+        for message in forms(notice("brief", allowed["brief"]["description"])):
+            check(message, require_selected=False)
+            if message["role"] == "user":  # a notice inside user text is no proof that a selected skill is there
+                with self.assertRaisesRegex(Problem, "missing skill"):
+                    check(message)
+
+    def test_removing_the_deny_rule_exposes_a_bundled_skill_to_the_check(self):
+        rules = policy.opencode_permissions([])
+        denied = policy.verify_registered("opencode", {}, scripted.BUILT_INS)
+        self.assertFalse(scripted.advertised({}, rules))
+        # A permissive last rule changes the model's list without changing /api/skill.
+        visible = scripted.advertised({}, [*rules, dict(action="skill", resource="browser", effect="allow")])
+        self.assertEqual(set(visible), {"browser"})
+        body = dict(messages=[dict(role="system", content=visible["browser"]["description"])])
+        with self.assertRaisesRegex(Problem, "denied skill"):
+            policy.verify_context({}, body, denied=denied)
+        with self.assertRaisesRegex(Problem, "incomplete"):
+            transport.wait_for_skills(Mock(http=Mock(return_value=[])), {}, time.monotonic() - 1)
 
     def test_dispatch_requires_the_selected_pi_skill_and_no_extensions(self):
         with patch.object(policy, "ROOT", self.cwd / ".claude/skills"):

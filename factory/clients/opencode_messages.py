@@ -6,6 +6,7 @@ prefix and identify the open tool separately, then check both at settlement.
 """
 from __future__ import annotations
 
+import time
 from urllib.parse import urlencode
 
 from factory.clients import opencode_client as oc
@@ -13,11 +14,13 @@ from factory.clients.continuity import ClientFailure, Observation, digest, faile
 from cache_files import sha256
 
 
-def pages(read, path):
+def pages(read, path, *, deadline=None):
     """Read the whole unfiltered session, oldest first. A cursor includes its direction."""
     messages, cursors = [], set()
     query = {"order": "asc"}
     while True:
+        if deadline is not None and time.monotonic() >= deadline:
+            raise ClientFailure("error_timeout", "OpenCode message pages did not settle")
         page = read(path + "?" + urlencode(query), page=True)
         rows = page.get("data")
         require(isinstance(rows, list) and isinstance(page.get("cursor"), dict), "invalid OpenCode message page")
@@ -31,7 +34,7 @@ def pages(read, path):
         query = {"cursor": cursor}
 
 
-def settled(read, path):
+def settled(read, path, *, deadline=None):
     """Read until no message was added since the read before.
 
     The server offers another page after every page that has a row. A message
@@ -40,12 +43,17 @@ def settled(read, path):
     added in order, each after the one before has finished. Once all of them
     were there before a read began, none is older than those after it.
     """
-    rows = pages(read, path)
-    while True:
+    if deadline is None:
+        deadline = time.monotonic() + 30
+    rows = pages(read, path, deadline=deadline)
+    while time.monotonic() < deadline:
         known = [row["id"] for row in rows]
-        rows = pages(read, path)
-        if [row["id"] for row in rows] == known:
+        rows = pages(read, path, deadline=deadline)
+        current = [row["id"] for row in rows]
+        require(current[:len(known)] == known, "OpenCode message history changed during pagination")
+        if current == known:
             return rows
+    raise ClientFailure("error_timeout", "OpenCode message pages did not settle")
 
 
 def prefix(rows):
