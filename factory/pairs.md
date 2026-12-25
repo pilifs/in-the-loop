@@ -96,6 +96,11 @@ Try `python3 factory dispatch demo` for a fictional 16-seat round. For your own 
 Git folder, a disposable ITL journal and a temporary signing process. No live clients are contacted.
 The sender is **Rehearsal operator**. Never give this rehearsal your key or real work.
 
+For a different fictional packet, save `python3 factory dispatch example --json` to a private file
+and edit it. Use only the example seats. Pass the filename with `--packet FILE` to the terminal rehearsal.
+The fictional actions advisor submits the file. The terminal rechecks it after signing, so a change
+during review stops the batch. The stored reader copy no longer depends on that path.
+
 Choose a section such as `#2`, an individual such as `Elm-R`, or both to exclude them.
 Press Enter to keep the message or provide a private UTF-8 replacement file. Check the selected
 seats, routes, expiry, shared text and per-group text. Confirm once by typing `approve N` with

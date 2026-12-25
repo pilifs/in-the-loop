@@ -9,18 +9,21 @@ from .dispatch_routes import offer, relay_offers
 from .dispatch_terminal import progress, review
 
 
-def walkthrough(*, interactive=False, test_key=None):
+def walkthrough(*, interactive=False, test_key=None, packet_path=None):
     """Same review, one-use approval and reader as the terminal, with a disposable signer."""
+    require(interactive or (test_key is None and packet_path is None), "the automatic demo takes no input")
+    if interactive:
+        dispatch_signing.terminal()
     lines = []
     show = print if interactive else lines.append
     show("REHEARSAL · fictional recipients, temporary signature, live delivery off")
     public = None
     if test_key is not None:
-        require(interactive, "only a person can select a test key")
         public = dispatch_signing.rehearsal_public(test_key)
     with rehearsal(public=public) as lab:
         desk = Deliveries(lab.dispatch)
-        draft = lab.draft()
+        draft = (lab.dispatch.draft(packet_path, ADVISOR, lab.actors[ADVISOR])
+                 if packet_path is not None else lab.draft())
         if interactive:
             dispatch_signing.terminal()
             def sign(payload):
@@ -45,6 +48,7 @@ def walkthrough(*, interactive=False, test_key=None):
         actor = lab.actors[ADVISOR]
         offered = relay_offers(desk, actor, batch)
         for notice in offered:
+            require(notice["to"], "simulation needs a unique Claude recipient")
             desk.finish(notice["delivery"], "accepted", relay=actor)
         show(f"Simulated notices · {len(queue)} Codex · {len(offered)} through the Claude advisor")
         before = desk.status(batch)
@@ -55,6 +59,8 @@ def walkthrough(*, interactive=False, test_key=None):
             for i, row in enumerate(before):
                 receiver = lab.actors[row["name"]]
                 ref = row["delivery"]
+                if row["state"] not in ("accepted", "offered") or row["availability"] != "open":
+                    continue
                 if row["route"] == "queue":
                     require(ref in queue[receiver["id"]], "notice went to the wrong session")
                 if row["route"] == "relay":

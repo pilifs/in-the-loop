@@ -528,9 +528,10 @@ class Commands(unittest.TestCase):
         who = dict(id="A")
         live = dict(sessionId="A", name="New title")
         self.assertEqual(claude_name([live], who), "New title")
-        for listing in [[], [live, live], [live, dict(sessionId="B", name="NEW TITLE")],
+        for listing in [[], [dict(sessionId="A")], [live, live], [live, dict(sessionId="B", name="NEW TITLE")],
                         [dict(live, name="main")], [dict(live, name="lead\nname")]]:
             self.assertIsNone(claude_name(listing, who))
+        self.assertEqual(claude_name([dict(sessionId="B"), live], who), "New title")
 
     def test_queue_accepts_only_the_exact_uuid_and_a_neutral_reference(self):
         from factory.services.dispatch_delivery import Notice
@@ -595,6 +596,21 @@ class Commands(unittest.TestCase):
                 self.assertEqual(verifier.public, public)
                 self.assertIsNone(child)
             start.assert_not_called()
+
+
+    def test_automatic_demo_accepts_no_external_packet_or_key(self):
+        from factory.services.dispatch_walkthrough import walkthrough
+        for args in (dict(test_key="unused"), dict(packet_path="unused")):
+            with self.assertRaises(Problem):
+                walkthrough(**args)
+
+    def test_the_exported_example_uses_only_the_sixteen_named_seats(self):
+        from factory.commands.dispatch import example
+        from factory.run import render
+        doc = rules.packet(render(example(), as_json=True).encode())
+        self.assertEqual(len(doc["seats"]), 16)
+        self.assertEqual(doc["seats"][-1], "Willow-R")
+        self.assertEqual(doc["seats"], [m for section in doc["sections"] for m in section["members"]])
 
 
 if __name__ == "__main__":

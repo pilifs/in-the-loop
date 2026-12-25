@@ -117,6 +117,16 @@ def relayed(desk, actor, delivery, outcome):
     desk.finish(delivery, outcome, relay=actor)
     return Answer([delivery + " · " + outcome], dict(delivery=delivery, outcome=outcome))
 
+
+@command("dispatch example")
+def example():
+    """Print a packet for the 16 fictional recipients. Save it with --json to edit."""
+    import json
+    from ..services.dispatch_lab import sample
+    packet = sample(16)
+    return Answer([json.dumps(packet, ensure_ascii=False, indent=2)], packet, whole=True)
+
+
 @command("dispatch demo", CHANGE)
 def demo():
     """Walk through a signed 16-recipient rehearsal in a disposable journal, with no live sending."""

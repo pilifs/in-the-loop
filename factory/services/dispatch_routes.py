@@ -46,12 +46,17 @@ def offer(desk, batch, submit):
 
 def claude_name(directory, recipient):
     """Resolve by session ID, never by guessing the name from a logical seat."""
-    matches = [row for row in directory if row["sessionId"] == recipient["id"]]
+    require(isinstance(directory, list), "invalid client directory")
+    listing = [row for row in directory if isinstance(row, dict)]
+    matches = [row for row in listing if row.get("sessionId") == recipient["id"]]
     if len(matches) != 1:
         return None
-    name = prose(matches[0]["name"], 256)
+    try:
+        name = prose(matches[0].get("name"), 256)
+    except Problem:
+        return None
     if ("\n" in name or name != name.strip() or name.casefold() in ("all", "main", "broadcast", "*")
-            or sum(row["name"].casefold() == name.casefold() for row in directory) != 1):
+            or sum(str(row.get("name", "")).casefold() == name.casefold() for row in listing) != 1):
         return None
     return name
 
