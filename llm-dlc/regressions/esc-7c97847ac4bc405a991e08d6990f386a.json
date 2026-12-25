@@ -29,5 +29,12 @@
   "gap": "Only the selection logic ran with stand-ins. The complete test is slow.",
   "owner": "Integrated test operator",
   "next": "Check the pinned cases on the user's next integrated run.",
-  "settledBy": "The complete test executes the pinned branch on the intended JDK."
+  "settledBy": "The complete test executes the pinned branch on the intended JDK.",
+  "fix": "a48c073f592d24155b9cf95afa170c052c1c45f6",
+  "differential": {
+    "kind": "reconstruction",
+    "failure": "With a different default Java and empty home, the selected branch exited 0 silently.",
+    "fixed": "Exit 101 with the pinned requirement, or an explicit diagnostic if skips are enabled.",
+    "evidence": "llm-dlc/loops/age-6-results.md#missing-pinned-jdk"
+  }
 }

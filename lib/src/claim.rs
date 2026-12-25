@@ -11,7 +11,9 @@
 //! The class also holds what a proof by induction or a checked summary adds ([`crate::summary`]): Java the tool
 //! writes, compiled with the expressions.
 
+use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
+use std::sync::{Arc, Mutex, OnceLock};
 
 use crate::harness::expr::{claim_source, CLAIM_CLASS};
 use crate::harness::Param;
@@ -48,6 +50,24 @@ pub fn compile(dir: &Path, classpath: &[PathBuf], methods: &[(&str, &[Param], &s
         let first = said.lines().find(|l| l.contains("error:")).map(|l| l.split("error:").nth(1).unwrap_or(l).trim().to_string()).unwrap_or_else(|| said.trim().to_string());
         return Err(first);
     }
-    let version = std::process::Command::new(&javac).arg("-version").output().ok().map(|o| format!("{}{}", String::from_utf8_lossy(&o.stdout), String::from_utf8_lossy(&o.stderr)).trim().to_string()).filter(|v| !v.is_empty()).unwrap_or_else(|| "javac".into());
-    Ok(version)
+    Ok(version_for(home, || {
+        std::process::Command::new(&javac).arg("-version").output().ok()
+            .map(|o| format!("{}{}", String::from_utf8_lossy(&o.stdout), String::from_utf8_lossy(&o.stderr)).trim().to_string())
+            .filter(|v| !v.is_empty()).unwrap_or_else(|| "javac".into())
+    }))
+}
+
+/// Share only the diagnostic label. Different JDKs can answer concurrently.
+fn version_for(home: PathBuf, query: impl FnOnce() -> String) -> String {
+    static VERSIONS: Mutex<BTreeMap<PathBuf, Arc<OnceLock<String>>>> = Mutex::new(BTreeMap::new());
+    let home = home.canonicalize().unwrap_or(home);
+    let slot = VERSIONS.lock().unwrap_or_else(|e| e.into_inner()).entry(home).or_default().clone();
+    slot.get_or_init(query).clone()
+}
+
+#[test]
+fn the_version_is_queried_once_per_jdk() {
+    assert_eq!(version_for("fixture-jdk-a".into(), || "javac A".into()), "javac A");
+    assert_eq!(version_for("fixture-jdk-b".into(), || "javac B".into()), "javac B");
+    assert_eq!(version_for("fixture-jdk-a".into(), || panic!("queried A twice")), "javac A");
 }

@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T17:17:04.365Z",
-  "ended": "2026-12-25T22:55:16.682Z",
-  "duration_seconds": 106692,
+  "ended": "2026-12-25T22:57:56.145Z",
+  "duration_seconds": 106852,
   "stats": {
     "turns": 21,
-    "api_calls": 1219,
-    "tool_calls": 2624,
+    "api_calls": 1233,
+    "tool_calls": 2652,
     "tool_errors": 20,
     "compactions": 2,
     "peak_context_tokens": 548762,
     "usage": {
-      "input_tokens": 1361644,
-      "output_tokens": 403151,
-      "cache_read_input_tokens": 345500206,
+      "input_tokens": 1375959,
+      "output_tokens": 409071,
+      "cache_read_input_tokens": 351196142,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 1421,
-    "exec": 1100,
+    "Bash": 1435,
+    "exec": 1114,
     "sleep": 62,
     "wait": 29,
     "send_message_to_user_async": 9,
@@ -69,24 +69,24 @@
     {
       "index": 2,
       "started": "2026-12-25T19:12:28.885Z",
-      "ended": "2026-12-25T22:55:16.682Z",
+      "ended": "2026-12-25T22:57:56.145Z",
       "turns": 3,
-      "api_calls": 258,
+      "api_calls": 272,
       "usage": {
-        "input_tokens": 391802,
-        "output_tokens": 91989,
-        "cache_read_input_tokens": 59552687,
+        "input_tokens": 406117,
+        "output_tokens": 97909,
+        "cache_read_input_tokens": 65248623,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 399688
+      "peak_context_tokens": 413831
     }
   ],
   "log": {
-    "sha256": "b51751973798b7cb6b451a191f2c1aba82bf6de468275f67af0bda5333009194",
-    "bytes": 12099202,
-    "lines": 10008,
+    "sha256": "3deef519aeab7a3973cb779b692c86e9f682afc706ffa469098bcd4baa18f2c5",
+    "bytes": 12211008,
+    "lines": 10130,
     "gzip_bytes": null,
-    "cutId": "5de6a750e5ce4a856a8bac2060802477e95769f78e41aef8c8b78d0ec1f343df",
+    "cutId": "893bebb8baa70b27881916685e01bf5ae8f5c4dd37e1c5c0e2c165ed4c4716ad",
     "generation": 1,
     "stream": "01a2a90c-8470-7a90-bf95-8dc5b2a3afe2"
   },
@@ -355,6 +355,14 @@
       "summary": "Report missing pinned Java coverage in the Appendable test",
       "body": "An empty home and a different default JDK silently bypassed seven checker calls. Follow the existing missing-tool policy and identify the prerequisite on failure or explicit skip. An isolated Rust stand-in exercised both available paths, an empty home and the skip opt-out. The complete checker test was excluded. The Python quick run passed 82 tests and 200 replays.",
       "log_sha256": "b51751973798b7cb6b451a191f2c1aba82bf6de468275f67af0bda5333009194"
+    },
+    {
+      "change_id": "lrvzlwrzxuszkqtlmurwxsytunvzomlp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Query javac for its version once per JDK per process",
+      "body": "Share the version label by resolved JDK home. Independent compilers can answer concurrently and every claim still gets its own compilation and diagnostics. Two stand-ins went from seven version queries to two over nine compilation attempts, including concurrent calls through the first home and an alias. The new isolated Rust unit, 1,628 quick Python tests and 200 saved replays passed. The slow checker and full Rust suite did not run.",
+      "log_sha256": "3deef519aeab7a3973cb779b692c86e9f682afc706ffa469098bcd4baa18f2c5"
     }
   ],
   "logs": {
@@ -643,6 +651,15 @@
       "lines": 10008,
       "gzip_bytes": null,
       "cutId": "5de6a750e5ce4a856a8bac2060802477e95769f78e41aef8c8b78d0ec1f343df",
+      "stream": "01a2a90c-8470-7a90-bf95-8dc5b2a3afe2",
+      "generation": 1
+    },
+    "3deef519aeab7a3973cb779b692c86e9f682afc706ffa469098bcd4baa18f2c5": {
+      "url": null,
+      "bytes": 12211008,
+      "lines": 10130,
+      "gzip_bytes": null,
+      "cutId": "893bebb8baa70b27881916685e01bf5ae8f5c4dd37e1c5c0e2c165ed4c4716ad",
       "stream": "01a2a90c-8470-7a90-bf95-8dc5b2a3afe2",
       "generation": 1
     }
