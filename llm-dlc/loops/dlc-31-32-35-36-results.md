@@ -31,3 +31,20 @@ wanted to check one file started it directly, with all its slow tests.
 - A slow test stays out here even if its own text has changed. `run --changed` is for that.
 - `factory test run` and `change check` now say how many slower tests were left out.
 - The [page for pairs](../../.claude/skills/pairs/pair.md) names the command, and says that "quick tests only" also rules out one slower test by its name.
+
+## An agent says `--whole` before it starts every test (task 5)
+
+`test_costs.py run` without `--changed` takes the whole default run, with every slow test. In an agent's session it now stops, names the quick
+commands and asks for `--whole`.
+
+| Call | In an agent's session | Everyone else |
+| --- | --- | --- |
+| `run`, `run --only python` | stops with exit 2, starts nothing | as before |
+| `run --whole` | runs | runs |
+| `run --changed`, `run FILE ...`, `run --test NAME`, `--dry-run` | as before | as before |
+| In a queued job or a promotion | as before | as before |
+
+- `default_run.py` and `tests_leave_nothing.py` pass `--whole` along, because somebody has already decided when they run.
+- A promotion doesn't pass it. It can start the runner of an older commit, which doesn't know the option. The runner recognizes the promotion by the
+  `ITL_TEST_CONTEXT` that it has always set.
+- `run --tier unit` doesn't ask. It leaves out the tests that start other programs, but it also has unit tests over 0.2 seconds.

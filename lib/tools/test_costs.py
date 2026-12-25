@@ -59,6 +59,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import cost_observations
+from factory.base import person
 import quick_tests
 import run_evidence
 import rust_test_run
@@ -1998,6 +1999,8 @@ def main(argv=None):
     r.add_argument("--from", dest="since", metavar="REV", help="with --changed: what changed since REV, not only in @")
     r.add_argument("--slow", "--indirect", action="store_true", help=f"with --changed: also the tests that take over "
                    f"{quick_tests.LIMIT} s, and all recorded runs. Only when the user says so (once called --indirect)")
+    r.add_argument("--whole", action="store_true", help="every test of the default tier. An agent's session has to say so, "
+                   "and only when the user asked for it")
     r.add_argument("--path", default=str(INVENTORY))
     lt = sub.add_parser("lint", help="check that the tests' tier tags, their sources and the inventory agree")
     lt.add_argument("--only", choices=("rust", "python"), help="one language")
@@ -2064,7 +2067,15 @@ def main(argv=None):
             p.error("--slow needs --changed or --from")
         if a.files and (a.changed or a.since or a.only or a.test or a.tier != "default"):
             p.error("test files are a choice of their own: leave out --changed, --from, --only, --test and --tier")
+        if a.whole and (a.changed or a.since or a.files):
+            p.error("--whole is the run of everything: leave out --changed, --from and files")
         files = [named_suite(name, ROOT) for name in a.files]
+        # A queued job and a promotion have been decided on. An older commit's runner, which a promotion can start, has no --whole.
+        decided = a.whole or os.environ.get("VERIFY_JOB_ID") or os.environ.get("ITL_TEST_CONTEXT") == "promotion"
+        if a.tier == "default" and not (a.changed or a.since or files or a.test or a.dry_run or decided) and person.in_agent_session():
+            print("this runs every test, also the slow ones, and only the user decides when. For the quick ones use `run --changed` or "
+                  "`run FILE ...`. If the user asked for all of them, add --whole", file=sys.stderr)
+            return 2
         join_kill_order()
         changed = changed_paths(ROOT, a.since) if a.changed or a.since else None
         parents = [a.since] if a.since else parents_of(ROOT) if changed else []

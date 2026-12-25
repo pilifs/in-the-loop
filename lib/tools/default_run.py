@@ -207,7 +207,7 @@ def after_merge(root: Path = ROOT, final: bool = False, within: float = WITHIN, 
     if not run:
         print(f"{MARK} not run: {why}", flush=True)
         return 0
-    argv = [sys.executable, str(root / "lib/tools/test_costs.py"), "run", "--rust-jobs", str(rust_jobs)]
+    argv = [sys.executable, str(root / "lib/tools/test_costs.py"), "run", "--whole", "--rust-jobs", str(rust_jobs)]
     import shutil
     if memory != "none" and shutil.which("systemd-run"):
         argv = ["systemd-run", "--user", "--scope", "-q", "-p", f"MemoryMax={memory}", "-p", "MemorySwapMax=0", *argv]
@@ -270,7 +270,7 @@ def gate(rev: str = "@-", run: bool = False, root: Path = ROOT) -> tuple[bool, s
     if r is None and run:
         print(f"no passed default run covers {rev}: running it now (python3 lib/tools/test_costs.py run)",
               file=sys.stderr, flush=True)
-        subprocess.run([sys.executable, str(root / "lib/tools/test_costs.py"), "run"], cwd=root)
+        subprocess.run([sys.executable, str(root / "lib/tools/test_costs.py"), "run", "--whole"], cwd=root)
         r = last(rev, root)
     if r:
         return True, f"the default run passed for {rev}: tree {r['tree'][:12]}, {r['when']} ({r['tally']})"

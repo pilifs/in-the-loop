@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2026-12-25T22:58:52.916Z",
-  "duration_seconds": 226927,
+  "ended": "2026-12-25T23:01:28.474Z",
+  "duration_seconds": 227082,
   "stats": {
     "turns": 81,
-    "api_calls": 1410,
-    "tool_calls": 1924,
+    "api_calls": 1413,
+    "tool_calls": 1927,
     "tool_errors": 30,
     "compactions": 13,
     "peak_context_tokens": 567004,
     "usage": {
-      "input_tokens": 2972,
-      "output_tokens": 2193839,
-      "cache_read_input_tokens": 453021196,
-      "cache_creation_input_tokens": 7691849
+      "input_tokens": 2978,
+      "output_tokens": 2199417,
+      "cache_read_input_tokens": 454577234,
+      "cache_creation_input_tokens": 7701116
     }
   },
   "tools": {
-    "Bash": 1882,
+    "Bash": 1885,
     "TaskStop": 14,
     "ToolSearch": 10,
     "Read": 4,
@@ -231,24 +231,24 @@
     {
       "index": 13,
       "started": "2026-12-25T20:48:25.532Z",
-      "ended": "2026-12-25T22:58:52.916Z",
+      "ended": "2026-12-25T23:01:28.474Z",
       "turns": 5,
-      "api_calls": 84,
+      "api_calls": 87,
       "usage": {
-        "input_tokens": 176,
-        "output_tokens": 138499,
-        "cache_read_input_tokens": 25819420,
-        "cache_creation_input_tokens": 493899
+        "input_tokens": 182,
+        "output_tokens": 144077,
+        "cache_read_input_tokens": 27375458,
+        "cache_creation_input_tokens": 503166
       },
-      "peak_context_tokens": 515450
+      "peak_context_tokens": 524717
     }
   ],
   "log": {
-    "sha256": "581f365390068871f8f9c5d40cb0092207cc22b256c5b4f37e5e6d0a1ec8189a",
-    "bytes": 16743012,
-    "lines": 15205,
+    "sha256": "d16fbb894a77b89adb7fe217f7ee91a7376fd731de797e25b86fdc7ea748d627",
+    "bytes": 16768175,
+    "lines": 15232,
     "gzip_bytes": null,
-    "cutId": "fafa8e21cb2cd0faff829d96ce98552d3c32696f8b8d5dba8792258c6b4e8fd8",
+    "cutId": "c2848b29bf4c67e5588063a1a62e9e95c860c915eed05e0e3d4d22cefeac84b0",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -1341,6 +1341,14 @@
       "summary": "Refuse the test runner and links as named test files",
       "body": "A finding of la-r's review. lib/tools/test_costs.py is the runner and has the name of a test file. Naming it, or a link to a file without tests, gave 'nothing to run', and beside a real test file it was dropped without a word. Both are now refused by the rule that also finds unregistered test files.\n\nTested with made-up files. The quick tests that this reaches pass.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "581f365390068871f8f9c5d40cb0092207cc22b256c5b4f37e5e6d0a1ec8189a"
+    },
+    {
+      "change_id": "zsrzmvtwlysqswruttrnzootmmnpprux",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Ask an agent for --whole before it starts every test",
+      "body": "test_costs.py run without --changed takes the whole default run, with every slow test. In an agent's session it now stops with status 2, names the quick commands and asks for --whole. Nothing changes for a person at a terminal, a queued job or a promotion.\n\ndefault_run.py and tests_leave_nothing.py pass the option along. A promotion is recognized by the ITL_TEST_CONTEXT that it has always set, because it can start the runner of an older commit, which doesn't know the option.\n\nTested with stand-ins that start no test. The quick tests that this reaches pass, and so does the Rust lint of the test tiers.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "d16fbb894a77b89adb7fe217f7ee91a7376fd731de797e25b86fdc7ea748d627"
     }
   ],
   "logs": {
@@ -2439,6 +2447,15 @@
       "lines": 15205,
       "gzip_bytes": null,
       "cutId": "fafa8e21cb2cd0faff829d96ce98552d3c32696f8b8d5dba8792258c6b4e8fd8",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "d16fbb894a77b89adb7fe217f7ee91a7376fd731de797e25b86fdc7ea748d627": {
+      "url": null,
+      "bytes": 16768175,
+      "lines": 15232,
+      "gzip_bytes": null,
+      "cutId": "c2848b29bf4c67e5588063a1a62e9e95c860c915eed05e0e3d4d22cefeac84b0",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }
