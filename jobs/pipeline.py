@@ -1262,7 +1262,7 @@ def _job_listing(rev):
                 git("ls-tree", "-r", "--format=%(objectname) %(path)", rev, "--", JOBS + "/").stdout.splitlines())
 
 
-def committed_jobs(rev, needs_source=None, diagnostics=None, held=None, *, report=None):
+def committed_jobs(rev, needs_source=None, diagnostics=None, held=None, *, report=None, order=None):
     """Every job file in the commit's tree, as (job, path, source commit). The source commit is the job's own
     revision if it names one, else the last commit that touched the file. With links.afterBriefs it waits for the
     first tree containing that commit and the completed domain landings.
@@ -1273,7 +1273,16 @@ def committed_jobs(rev, needs_source=None, diagnostics=None, held=None, *, repor
     paths = sorted(p for p in listing if (job_id := job_id_of(p)) and not (held and job_id in held))
     if not paths:
         return []
-    blobs = show_many(rev, paths, listing)
+    # Only the observer of an indexed, already collected job can use the smaller
+    # projection consumed by lifecycle_view. All live and uncertain rows stay on the full path.
+    known = {}
+    if order is not None:
+        facts, indexed = order
+        for path in paths:
+            job_id = job_id_of(path)
+            if indexed(job_id) and (prior := facts.lookup(job_id, listing[path])) is not None:
+                known[path] = prior
+    blobs = show_many(rev, [p for p in paths if p not in known] if known else paths, listing)
     parsed = []
     need_log = []
     jj_workspace = (ROOT / ".jj").exists()
@@ -1284,7 +1293,7 @@ def committed_jobs(rev, needs_source=None, diagnostics=None, held=None, *, repor
             else:  # for a view: the file is in the queue and is not a job, and a reader is told which and where
                 diagnostics.append({"path": p, "revision": rev, "id": job_id_of(p), "problem": problem})
         try:
-            job = json.loads(blobs[path])
+            job = known[path] if path in known else json.loads(blobs[path])
         except (TypeError, ValueError) as e:
             not_a_job(f"not JSON: {e}")
             continue
@@ -1296,6 +1305,8 @@ def committed_jobs(rev, needs_source=None, diagnostics=None, held=None, *, repor
             not_a_job(f"not a job: its {wrong}")
             continue
         wanted = needs_source is None or needs_source(job.get("id") or Path(path).stem)
+        if order is not None and path not in known and not wanted and indexed(job_id_of(path)) and not setup_permits.tagged(job):
+            facts.remember(job_id_of(path), listing[path], job, blobs[path])
         parsed.append((job, path, wanted, not_a_job))
         if wanted:
             need_log.append(path)
@@ -1333,7 +1344,7 @@ def committed_jobs(rev, needs_source=None, diagnostics=None, held=None, *, repor
     return jobs
 
 
-def queued_jobs(revs, needs_source=None, diagnostics=None, *, for_now=False, origins=None, last=None):
+def queued_jobs(revs, needs_source=None, diagnostics=None, *, for_now=False, origins=None, last=None, order=None):
     """committed_jobs over several commits, each job once, as the first commit that has it holds it. A job file one
     commit gave is not read at the commits after it: until 2026-12-04 every commit's whole queue was read and each
     waiting job's source looked up again at every one of them, and with the 31 workspaces a wave of the Proof Workflow
@@ -1344,6 +1355,8 @@ def queued_jobs(revs, needs_source=None, diagnostics=None, *, for_now=False, ori
         import job_report
         revs = list(revs)
         read = functools.partial(committed_jobs, report=job_report.Reads(ROOT, JOBS, revs, last))
+        if order is not None:
+            read = functools.partial(read, order=order)
     seen, held, jobs = set(), set(), []
     for rev in revs:
         for job, path, source in read(rev, needs_source, diagnostics, held):
@@ -4396,6 +4409,8 @@ def lifecycle_view(config, revs, full=(), *, with_steps=False, for_now=False, ob
     waiting = lambda job_id: job_id not in collected and job_id not in finished and job_id not in claims and job_id not in elsewhere
     try:
         options = {"origins": observer.origins, "last": observer.last} if observer is not None else {}
+        if for_now and observer is not None and getattr(observer, "order", None) is not None:
+            options["order"] = observer.order, lambda job: job in collected and job not in full and index.get(job) is not None
         queue = queued_jobs(revs, waiting, diagnostics, for_now=for_now, **options)
     except (RuntimeError, OSError) as e:
         # The queue could not be read. That is not an empty queue: whoever asks is told it is unknown.

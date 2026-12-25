@@ -26,6 +26,8 @@ Git lists those additions in batches. An incomplete first tree or uncertain diff
 The report checks each head in order for the source commit, any brief landings and any unreadable jobs.
 It checks full commit IDs in batches and uses the same snapshot of result locations for job dependencies.
 Collected jobs retain their place in the successor chain so a later pass can still clear an open failure.
+The report reads independent health, backup and upstream information while it evaluates jobs.
+It checks waiting holds after the job read and revisits upstream results if disclosure changed.
 The runner, keeper and dark comparisons continue to read their own inputs.
 
 `python3 factory change show REVISION` reads the same Git history as the writer. For a commit on the writer line,

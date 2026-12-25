@@ -163,11 +163,19 @@ Two kinds of evidence support this preview.
   A missing queue cannot count as an empty one. The status counts include set-aside briefs.
 
 The database keeps immutable job-file origins and the results of comparisons between exact Git trees.
+The [job order table](job_order.py) stores only the ID, submission time, priority, supersession and
+typed prerequisite and resolver links for eligible collected jobs. The current receipt set and index
+must still include the job, and the path ID and Git blob must match. Setup jobs, unusual documents,
+large lists, replacement refs and missing facts take the full path. Older stores gain the table at the
+next explicit briefing ingestion. `store status --json` reports its row count as `briefing.job_order`.
+
 The preview resolves the current ordered heads afresh, reuses the lookups only where their identities match,
 and asks the lifecycle code for job details, attempt state and waiting times. Live fields supply names,
 session references, free text and other details that the database does not retain. Line health, backup,
 decision gaps, upstream results, disclosure and the dark run are checked live. The store never saves a
 rendered briefing. Treat its answer like the live report and keep it private.
+Both commands overlap independent checks with job evaluation. Ordinary `factory now` checks waiting
+holds when jobs finish and repeats the upstream check if hold identities or decisions changed.
 
 `store compare --briefing` compares the preview to an independent job reading without stored lookup hints.
 Both use one clock and the same live checks. It compares the actual short and full renderings, JSON,
@@ -178,9 +186,15 @@ The preview refuses stale, incomplete or changed inputs, an expired collection w
 discard or a disclosure hold. For a quiet follower a successful input check can renew `verified_at`
 after half the age budget, without changing the original observation time. A bounded read of up to
 32 subsequent sequence positions can confirm unrelated ledger traffic without advancing a cursor.
-New landings, relevant events or reconciliation lag require catch-up. A changed queue or run record
-can be accepted during rendering only after a stable re-read gives the same JSON. On failure the
-previous complete observation remains available for diagnosis. Never use a partial preview.
+New landings, relevant events or reconciliation lag require catch-up.
+
+A commit in a secondary workspace can precede the follower's next reading. If only those queue
+heads changed, the preview evaluates the new heads in order, checks job identity, order, state,
+source, receipt owner and explanations against the observation, then checks the new inputs again.
+The primary head, ordered receipt owners, runner inputs, attempts and deadlines remain binding.
+This check never advances the store. A prior watcher rewrite is usable only when all projected
+facts agree with a stable live reading. During rendering another rewrite requires identical live JSON.
+On failure the previous complete observation remains available for diagnosis. Never use a partial preview.
 
 A fault in the brief or run records, or in their events, withholds the preview alone. The follower names it once and
 keeps observing jobs, and a one-shot `store ingest --briefing` saves the jobs and ends with that state. When only

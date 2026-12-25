@@ -12,32 +12,32 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T20:50:56.625Z",
-  "ended": "2026-12-25T01:57:41.412Z",
-  "duration_seconds": 104805,
+  "ended": "2026-12-25T04:07:36.586Z",
+  "duration_seconds": 112600,
   "stats": {
-    "turns": 28,
-    "api_calls": 1574,
-    "tool_calls": 2537,
-    "tool_errors": 42,
+    "turns": 30,
+    "api_calls": 1732,
+    "tool_calls": 2809,
+    "tool_errors": 46,
     "compactions": 5,
     "peak_context_tokens": 550035,
     "usage": {
-      "input_tokens": 2406335,
-      "output_tokens": 474795,
-      "cache_read_input_tokens": 426494666,
+      "input_tokens": 2616686,
+      "output_tokens": 514975,
+      "cache_read_input_tokens": 450123828,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1278,
-    "Bash": 1018,
-    "apply_patch": 86,
-    "followup_task": 67,
-    "send_message": 66,
-    "spawn_agent": 9,
+    "exec": 1419,
+    "Bash": 1126,
+    "apply_patch": 101,
+    "followup_task": 70,
+    "send_message": 67,
+    "spawn_agent": 12,
     "interrupt_agent": 4,
     "list_agents": 4,
-    "send_message_to_user_async": 3,
+    "send_message_to_user_async": 4,
     "request_user_input_async": 2
   },
   "files_touched": [
@@ -59,6 +59,7 @@
     "~/code/in-the-loop-factory-views/factory/operational/database.py",
     "~/code/in-the-loop-factory-views/factory/operational/disclosure.py",
     "~/code/in-the-loop-factory-views/factory/operational/follow.py",
+    "~/code/in-the-loop-factory-views/factory/operational/job_order.py",
     "~/code/in-the-loop-factory-views/factory/operational/local.py",
     "~/code/in-the-loop-factory-views/factory/operational/local_inputs.py",
     "~/code/in-the-loop-factory-views/factory/operational/local_views.py",
@@ -82,6 +83,7 @@
     "~/code/in-the-loop-factory-views/factory/operational/wake.py",
     "~/code/in-the-loop-factory-views/factory/run.py",
     "~/code/in-the-loop-factory-views/factory/services/job_cache.py",
+    "~/code/in-the-loop-factory-views/factory/test_commands.py",
     "~/code/in-the-loop-factory-views/factory/test_job_cache.py",
     "~/code/in-the-loop-factory-views/factory/test_run.py",
     "~/code/in-the-loop-factory-views/factory/words.py",
@@ -197,24 +199,24 @@
     {
       "index": 5,
       "started": "2026-12-25T01:51:05.585Z",
-      "ended": "2026-12-25T01:57:41.412Z",
-      "turns": 0,
-      "api_calls": 54,
+      "ended": "2026-12-25T04:07:36.586Z",
+      "turns": 2,
+      "api_calls": 212,
       "usage": {
-        "input_tokens": 66043,
-        "output_tokens": 9445,
-        "cache_read_input_tokens": 2598485,
+        "input_tokens": 276394,
+        "output_tokens": 49625,
+        "cache_read_input_tokens": 26227647,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 70772
+      "peak_context_tokens": 212368
     }
   ],
   "log": {
-    "sha256": "ebca53dee552e4f7c53c670fb7c6562c4946f255478047523c5669dbc47ab4a3",
-    "bytes": 16776305,
-    "lines": 12374,
+    "sha256": "7bcf87bca880783c83d19ab16ef31607046dc3d5d0c456d2937d52b88364d7f8",
+    "bytes": 18079509,
+    "lines": 13638,
     "gzip_bytes": null,
-    "cutId": "1affa68a566312b1398d79247179fb8c6f6bc7cca8d3d03610f7b44d80d93972",
+    "cutId": "a2c3df5fbf3756bc457991b84c024c6b237a9be02e69c83f64c4594c70a402c2",
     "generation": 1,
     "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f"
   },
@@ -467,6 +469,22 @@
       "summary": "Job results · 1 passed",
       "body": "Outputs applied for 1 of the 1 job(s). 20261225-020156-resolve-4399f3821fec-read-the-checker-to: passed: 1 passed step(s) in 1.2s, peak 192.9 MiB (estimated 20m00s, 2.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
       "log_sha256": "ebca53dee552e4f7c53c670fb7c6562c4946f255478047523c5669dbc47ab4a3"
+    },
+    {
+      "change_id": "yvloztmoxupxxyxwynosmwusypyvwlom",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Recheck follower code before publishing activity changes",
+      "body": "Keep the reviewed briefing updates and protect the shorter activity-only write with the same restart check as a full reading. If a run changes during either capture, retain valid jobs and report the briefing as withheld until a stable reading can be published.\n\nBoth failure cases reproduced before the fix. All 181 quick targets, 1445 tests and 168 replays passed from 180badca974d. The inventory agrees. Slow tests deferred to the operator.",
+      "log_sha256": "aac5df084cd675c8ade155923309482a630512acc6182e3e8ff54aa53b3e2428"
+    },
+    {
+      "change_id": "zlsslyzkrmxolqrvuttztmswovtyyltu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Reuse collected job facts and overlap live Factory checks",
+      "body": "Merge the activity guard with the integrated queue changes. Evaluate changed secondary heads against the current jobs while retaining the exact primary, ownership, deadline, attempt and disclosure checks. Use a separate digest so older checkouts can still verify the original briefing. Reopen the full specification whenever collection, identity or typed facts cannot be confirmed.\n\nOverlap health, backup and upstream work with jobs and recheck holds before returning. Ordinary factory now remains live. The default reader, scheduling decisions and recording path remain independent of the store.\n\nAll 166 quick targets passed with 1341 tests and 188 agreeing replays from bab67c2ed5af. Inventory lint and 191 guide scans passed. A pinned comparison opened 562 of 4727 job blobs and matched a fresh read on the same heads. A busy machine can still outrun the writer ledger. Slow tests deferred to the operator.",
+      "log_sha256": "7bcf87bca880783c83d19ab16ef31607046dc3d5d0c456d2937d52b88364d7f8"
     }
   ],
   "logs": {
@@ -623,6 +641,15 @@
       "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
       "generation": 1
     },
+    "aac5df084cd675c8ade155923309482a630512acc6182e3e8ff54aa53b3e2428": {
+      "bytes": 17224176,
+      "lines": 12710,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "8f4b5808197bd51a72e9e3288a88f18fbd96806e6e1088fbd05de1550068e049",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
     "aea79f4c1b6639d532bd9590b952f5a7f54a371dc8ee701cb7180be70098111b": {
       "bytes": 16534885,
       "lines": 12150,
@@ -710,6 +737,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "f12027a2b691f6ef426ed0be7e397b5de4b409e2d2138ab0774fa851616c0dae",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
+    "7bcf87bca880783c83d19ab16ef31607046dc3d5d0c456d2937d52b88364d7f8": {
+      "url": null,
+      "bytes": 18079509,
+      "lines": 13638,
+      "gzip_bytes": null,
+      "cutId": "a2c3df5fbf3756bc457991b84c024c6b237a9be02e69c83f64c4594c70a402c2",
       "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
       "generation": 1
     }

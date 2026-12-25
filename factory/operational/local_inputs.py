@@ -26,6 +26,8 @@ class Cut:
     state: Path
     stamp: str
     paths: list[Path]
+    # The same probe with only the observed queue heads substituted. Never used by ingestion.
+    previous_stamp: str | None = None
 
 
 def _info(path):
@@ -302,17 +304,24 @@ class Tracker:
         self._heads = (before, current) if before == marker() else None
         return current
 
-    def probe(self) -> Cut:
+    def probe(self, *, previous_heads=()) -> Cut:
         try:
             pipe = _pipeline(self.root.resolve(strict=True))
             state, paths, processes, refs, folders = _inputs(pipe)
             heads, changes, owners, start = self._revisions(pipe, refs)
             paths.extend((start / pipe.JOB_FORMAT, start / "jobs/schema/job.schema.json"))
-            stamp = key([str(pipe.ROOT), str(state), heads, owners, socket.gethostname(), processes,
-                         [(str(p), _info(p)) for p in paths], [(str(p), _info(p)) for p in pipe.code_files()],
-                         self._worktree(folders)])
+            fields = [str(pipe.ROOT), str(state), heads, owners, socket.gethostname(), processes,
+                      [(str(p), _info(p)) for p in paths], [(str(p), _info(p)) for p in pipe.code_files()],
+                      self._worktree(folders)]
+            stamp = key(fields)
+            previous = None
+            if previous_heads and previous_heads != heads and previous_heads[0] == heads[0]:
+                # Only the secondary queue heads may change. The primary sets priorities and the
+                # first receipt owners (including change names) must still be exactly the same.
+                fields[2] = previous_heads
+                previous = key(fields)
             return Cut(heads, tuple(changes), dict(owners), state, stamp,
-                       list(dict.fromkeys(_nearest(path) for path in [*paths, *refs, state / "nudge"])))
+                       list(dict.fromkeys(_nearest(path) for path in [*paths, *refs, state / "nudge"])), previous)
         except (Exception, SystemExit):
             self._close()
             raise database.Error("local-unavailable") from None

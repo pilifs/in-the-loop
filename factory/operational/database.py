@@ -36,7 +36,7 @@ TABLES = ACTION_TABLES + CATALOG_TABLES
 LOCAL_TABLES = ("workspaces", "workspace_heads", "runner_observations", "jobs_by_state", "job_needs",
                 "claims", "attempts", "attempt_events")
 EVENT_TABLES = ("brief_events", "run_events", "activity_positions")
-BRIEFING_TABLES = ("briefs", "runs", "job_origins", "result_owners", "briefing_cuts")
+BRIEFING_TABLES = ("briefs", "runs", "job_origins", "result_owners", "briefing_cuts", "job_order")
 LOCAL = {"ext2", "ext3", "ext4", "btrfs", "xfs", "zfs", "f2fs", "bcachefs", "overlay"}
 
 
@@ -218,8 +218,19 @@ def has_briefing(db):
     return row is not None
 
 
+def briefing_tables(db):
+    """An older briefing has no order facts. Readers and rebuilds never create the missing table."""
+    if db.execute("SELECT 1 FROM sqlite_schema WHERE type='table' AND name='job_order'").fetchone():
+        return BRIEFING_TABLES
+    return tuple(table for table in BRIEFING_TABLES if table != "job_order")
+
+
 def enable_briefing(db):
     if has_briefing(db):
+        if "job_order" not in briefing_tables(db):
+            with db:
+                db.execute("BEGIN IMMEDIATE")
+                _create_tables(db, ("job_order",))
         return
     with db:
         db.execute("BEGIN IMMEDIATE")

@@ -73,8 +73,17 @@ class Inputs(unittest.TestCase):
                 sides.return_value = order
                 self.assertNotEqual(before.stamp, inputs.probe(self.root).stamp)
             sides.return_value = supply
+            queue.return_value = [self.line, unchanged]
+            moved = inputs.Tracker(self.root).probe(previous_heads=before.heads)
+            self.assertNotEqual(before.stamp, moved.stamp)
+            self.assertEqual(before.stamp, moved.previous_stamp)
+            sides.return_value = {self.line: "", second: "changed", third: "d"}
+            self.assertNotEqual(before.stamp, inputs.Tracker(self.root).probe(previous_heads=before.heads).previous_stamp)
+            sides.return_value = supply
             queue.return_value = [second, self.line]
-            self.assertNotEqual(before.stamp, inputs.probe(self.root).stamp)
+            primary = inputs.Tracker(self.root).probe(previous_heads=before.heads)
+            self.assertNotEqual(before.stamp, primary.stamp)
+            self.assertIsNone(primary.previous_stamp)
 
     @cost("tool")
     def test_a_head_without_a_results_folder_does_not_bring_in_all_the_others(self):

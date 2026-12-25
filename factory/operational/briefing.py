@@ -11,6 +11,7 @@ from factory.base.refs import encoded, key, OID
 from factory.commands import now
 from records import layout
 from . import activity, activity_events, attempt_history, database, disclosure, local, local_inputs
+from .job_order import Order
 from . import local_views as views, observe, project, source
 
 WIP = "wip: another session's files"
@@ -48,7 +49,13 @@ def _last(scope, rows, heads):
 
 def _rows(db, scope):
     return {table: dict(db.execute(f"SELECT key,doc FROM {table} WHERE key>=? AND key<? ORDER BY key",
-                                   (scope + ":", scope + ";"))) for table in database.BRIEFING_TABLES}
+                                   (scope + ":", scope + ";"))) for table in database.briefing_tables(db)}
+
+
+def _digest(docs):
+    # Preserve the original digest for readers in older checkouts. The optional
+    # order index has a separate binding in the same transaction.
+    return key({k: v for k, v in docs.items() if k != "job_order"})
 
 
 def prepare(root, scope, last, owners):
@@ -73,7 +80,8 @@ def publish(db, scope, docs, header, stamp, *, verified=None):
     """Join the three observations to the same SQLite commit. The ledger position is a separate input."""
     saved = json.loads(header)
     published = dict(type="briefing_cuts", version=1, scope=scope, instance=saved["instance"],
-                     observed=saved["observed"], verified=verified or saved["observed"], local=key(saved), stamp=stamp, digest=key(docs))
+                     observed=saved["observed"], verified=verified or saved["observed"], local=key(saved),
+                     stamp=stamp, digest=_digest(docs), order_digest=key(docs["job_order"]))
     after = dict(docs, briefing_cuts={scope + ":": encoded(published)})
     views.replace(db, _rows(db, scope), after, tables=database.BRIEFING_TABLES)
 
@@ -112,7 +120,12 @@ def summary(db, repo, root, restricted):
     if state == "observed":
         info["verified_at"] = cut["verified"]
     if not restricted:
-        for table in ("briefs", "runs", "job_origins", "result_owners", "brief_events", "run_events"):
+        for table in (*database.briefing_tables(db), "brief_events", "run_events"):
+            if table == "briefing_cuts":
+                continue
+            if table == "job_order" and (not cut or "order_digest" not in cut):
+                info[table] = 0
+                continue
             prefix = repo if table in database.EVENT_TABLES else scope
             n = db.execute(f"SELECT COUNT(*) FROM {table} WHERE key>=? AND key<?", (prefix + ":", prefix + ";")).fetchone()[0]
             info[table] = max(0, n - 1) if table == "briefs" else n
@@ -138,9 +151,17 @@ def _snapshot(cfg, root, repo, scope):
         rows = _rows(db, scope)
         db.execute("COMMIT")
     rows.pop("briefing_cuts")
-    if key(rows) != cut["digest"] or key(observed) != saved["fingerprint"]:
+    if _digest(rows) != cut["digest"] or key(observed) != saved["fingerprint"]:
         raise database.Error("bad-briefing")
-    return cut, saved, position, rows, observed["jobs_by_state"], (scope, jobs, attempts)
+    if "order_digest" not in cut:
+        rows.pop("job_order", None)  # An older writer may have left a previous index behind.
+    elif "job_order" not in rows or key(rows["job_order"]) != cut["order_digest"]:
+        raise database.Error("bad-briefing")
+    heads = tuple(doc["head"] for raw in observed["workspace_heads"].values()
+                  if (doc := views.decode("workspace_heads", scope, raw))["kind"] == "queue")
+    if len(heads) != saved["heads"]:
+        raise database.Error("bad-briefing")
+    return cut, saved, position, rows, observed["jobs_by_state"], (scope, jobs, attempts), heads
 
 
 def _same_inputs(root, position, head):
@@ -160,25 +181,24 @@ def _same_inputs(root, position, head):
     return _covers(through, head)
 
 
-def _ready(root, cfg, repo, tracker, saved, cut, position, attempts, original=None):
+def _ready(root, cfg, repo, tracker, saved, cut, position, attempts, *, previous_heads=(), original=None):
     status = local._coverage(dict(saved, observed=cut["verified"]), cfg.max_age_seconds, now=time.time())
     if status["state"] != "observed":
         raise database.Error(status["state"])
     head = source.pin(root, position)
     if head["repository"] != repo or not _same_inputs(root, position, head):
         raise database.Error("writer-behind")
-    inputs = tracker.probe()
+    inputs = tracker.probe(previous_heads=previous_heads)
     scope, jobs, digest = attempts
-    if inputs.stamp != saved["stamp"] or attempt_history.live_stamp(scope, inputs.state, jobs) != digest:
+    if saved["stamp"] not in (inputs.stamp, inputs.previous_stamp) or attempt_history.live_stamp(scope, inputs.state, jobs) != digest:
         raise database.Error("inputs-changed")
     stamp = activity.stamp(root)
-    if stamp != cut["stamp"]:
+    if original is not None and stamp != cut["stamp"]:
         # A watcher can rewrite a record without changing a single field of the report.
-        # Never waive the first check or accept movement during the re-read.
-        if (original is None or json.dumps(activity.read(root), ensure_ascii=False) != json.dumps(original, ensure_ascii=False)
+        if (json.dumps(activity.read(root), ensure_ascii=False) != json.dumps(original, ensure_ascii=False)
                 or stamp != activity.stamp(root)):
             raise database.Error("inputs-changed")
-    return inputs
+    return inputs, stamp
 
 
 def _check_jobs(scope, records, work):
@@ -210,32 +230,46 @@ def _answer(root, cfg, repo, tracker, compare):
     scope = local.scope_of(root, repo)
     at = datetime.now(timezone.utc)
     start = time.monotonic()
-    cut, saved, position, rows, records, attempts = _snapshot(cfg, root, repo, scope)
+    cut, saved, position, rows, records, attempts, heads = _snapshot(cfg, root, repo, scope)
     tracker.result_owners.update(_owners(scope, rows.pop("result_owners")))
-    inputs = _ready(root, cfg, repo, tracker, saved, cut, position, attempts)
-    last = _last(scope, rows.pop("job_origins"), set(inputs.heads))
+    inputs, stamp = _ready(root, cfg, repo, tracker, saved, cut, position, attempts, previous_heads=heads)
+    # The pipeline reevaluates the actual new heads in order and drops retired lookup hints.
+    # After this first probe neither a second change of heads nor a change of owner is allowed.
+    current = dict(saved, stamp=inputs.stamp)
+    last = _last(scope, rows.pop("job_origins"), set(heads))
+    order = Order(scope, rows.pop("job_order", {}))
     briefs, runs = activity.read(root)
-    queue, active = activity.overlay(scope, root, briefs, runs, rows)
-    begin_jobs = time.monotonic()
-    work = observe.briefing(root, inputs.heads, at=at.timestamp(), sides=inputs.changes, last=last)
-    _check_jobs(scope, records, work)
-    end_jobs = time.monotonic()
-    # Capture the live-only sections once. Both renderings see the same disclosure, health and clock.
-    live = now.live(at, root=root)
+    # Accept an earlier watcher rewrite only when every projected field still agrees.
+    # Unprojected fields, such as the session name, come from this stable live reading.
+    try:
+        queue, active = activity.overlay(scope, root, briefs, runs, rows)
+    except database.Error:
+        if stamp != cut["stamp"]:
+            raise database.Error("inputs-changed") from None
+        raise
+    if stamp != cut["stamp"] and stamp != activity.stamp(root):
+        raise database.Error("inputs-changed")
+    checked = dict(cut, stamp=stamp)
+    with now.live_checks(at, root=root) as checks:
+        begin_jobs = time.monotonic()
+        work = observe.briefing(root, inputs.heads, at=at.timestamp(), sides=inputs.changes, last=last, order=order)
+        _check_jobs(scope, records, work)
+        end_jobs = time.monotonic()
+        live = checks()
     candidate = now.assemble(queue, work, active, live)
-    _ready(root, cfg, repo, tracker, saved, cut, position, attempts, (briefs, runs))
+    _ready(root, cfg, repo, tracker, current, checked, position, attempts, original=(briefs, runs))
     end = time.monotonic()
     if compare:
         original = observe.briefing(root, inputs.heads, at=at.timestamp())
         reference_end = time.monotonic()
         reference = now.assemble(briefs, original, runs, live)
         diffs = _differences(candidate, reference)
-        _ready(root, cfg, repo, tracker, saved, cut, position, attempts, (briefs, runs))
+        _ready(root, cfg, repo, tracker, current, checked, position, attempts, original=(briefs, runs))
     with database.reader(cfg) as db:
         db.execute("BEGIN")
         end_cut = _cut(db, scope)
         latest = project.get(db, "positions", repo)
-        if (not end_cut or dict(end_cut, verified=cut["verified"]) != cut or local.header(db, scope) != saved
+        if (not end_cut or dict(end_cut, verified=cut["verified"], stamp=cut["stamp"]) != cut or local.header(db, scope) != saved
                 or local.discards(db, scope) or project.get(db, "gaps", repo)
                 or not _covers(activity_events.position(db, repo), latest)):
             raise database.Error("inputs-moved")

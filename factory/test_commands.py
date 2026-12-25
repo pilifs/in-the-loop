@@ -4,6 +4,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import threading
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -126,6 +127,52 @@ class Jobs(unittest.TestCase):
         view["runner"]["elsewhere"] = {"root": "/w"}
         self.assertEqual(jobs.said(view), ["0 open, the runner is at work in /w", "no new job starts since 2 Jan 2020: a move",
                                            "needs a person: https://x.example/ is not an allowed source, wanted by 2 job(s)"])
+
+    def test_now_overlaps_checks_and_revisits_upstream_when_a_hold_changes(self):
+        caller = threading.current_thread()
+        meet = threading.Barrier(2, timeout=3)
+        view = self.view()
+
+        def sections(at):
+            self.assertIsNot(threading.current_thread(), caller)
+            meet.wait()
+            return {"at": at, "told": ["earlier"]}
+
+        def work(*, for_now):
+            self.assertIs(threading.current_thread(), caller)
+            self.assertTrue(for_now)
+            meet.wait()
+            return view
+
+        with (mock.patch.object(queue, "view", return_value={}), mock.patch.object(runs, "known", return_value=[]),
+              mock.patch.object(jobs, "view", side_effect=work), mock.patch.object(now, "_sections", side_effect=sections),
+              mock.patch("held_results.holds", side_effect=[[dict(id=id_, case="same", state="held")] for id_ in (1, 2)]),
+              mock.patch("factory.commands.upstream.view", return_value=[]) as upstream,
+              mock.patch("factory.commands.results.waiting", return_value=["new"]) as waiting,
+              mock.patch.object(now, "assemble") as assemble):
+            now.now()
+        waiting.assert_called_once_with()
+        upstream.assert_called_once_with()
+        briefs, jobs_read, activity, checks = assemble.call_args.args
+        self.assertEqual((briefs, jobs_read, activity, checks["told"], checks["held"]), ({}, view, [], [], ["new"]))
+
+    def test_live_checks_propagate_failures_and_join_the_worker_on_exit(self):
+        workers = []
+
+        def unavailable(at, *, root):
+            workers.append(threading.current_thread())
+            raise Refused("unavailable")
+
+        with mock.patch.object(now, "live", side_effect=unavailable) as live:
+            with self.assertRaisesRegex(Refused, "unavailable"):
+                with now.live_checks(LONG, root=ROOT) as checked:
+                    checked()
+            live.assert_called_once_with(LONG, root=ROOT)
+            with self.assertRaisesRegex(Refused, "jobs failed"):
+                with now.live_checks(LONG, root=ROOT):
+                    raise Refused("jobs failed")
+        self.assertEqual(len(workers), 2)
+        self.assertFalse(any(worker.is_alive() for worker in workers))
 
     def test_now_keeps_runs_and_holds_in_json_and_asks_once_per_stopped_run(self):
         view = self.view(("queued", None), drain={"at": LONG, "reason": "a move"},

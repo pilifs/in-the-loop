@@ -15,10 +15,10 @@ from factory import ROOT, commands, run
 from factory.base.refs import key
 from factory.briefs import queue_state
 from factory.commands import now
-from factory.operational import activity_events, briefing, database, disclosure, observe
+from factory.operational import activity_events, briefing, database, disclosure, job_order, observe
 from factory.operational.test_activity import queue, write
 from factory.operational.test_admissions import AdmissionFixture
-from factory.operational.test_observe import ONE, spec
+from factory.operational.test_observe import ONE, TWO, THEN, spec
 from factory.operational.test_source import fixture
 from records import layout
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
@@ -83,6 +83,72 @@ class Briefing(AdmissionFixture, unittest.TestCase):
         self.assertEqual(self.live.call_count, 2)
 
     @cost("tool")
+    def test_new_workspace_heads_are_evaluated_and_pinned_for_the_entire_read(self):
+        pipe = observe.pipeline(self.root)
+        first = self.authority.call("rev-parse", "HEAD").decode().strip()
+        side = self.line({"unrelated": b"changed"}, [first])
+        job = layout.job_rel(TWO)
+        more = self.line({job: json.dumps(spec(TWO)).encode()}, [side])
+        (self.root / job).unlink()
+        with patch.object(pipe, "queue_revs", return_value=[first, side]) as heads:
+            self.ask("ingest", "--briefing")
+            heads.return_value = [first]
+            self.assertEqual(self.ask("compare", "--briefing")["state"], "agrees")
+            heads.return_value = [first, more]
+            self.assertEqual(self.ask("now", code=3)["state"], "jobs-changed")
+            heads.return_value = [side, first]
+            self.assertEqual(self.ask("now", code=3)["state"], "inputs-changed")
+            heads.side_effect = [[first], [first, side]]
+            self.assertEqual(self.ask("now", code=3)["state"], "inputs-changed")
+
+    @cost("tool")
+    def test_watcher_rewrite_preserves_the_projection_and_uses_live_text(self):
+        self.ask("ingest", "--briefing")
+        path = self.queue.parent / "single-private-run/watch.json"
+        data = json.loads(path.read_text())
+        write(path, dict(data, session="changed"))
+        self.assertEqual(self.ask("now")["runs"][0]["session"], "changed")
+        write(path, dict(data, loop=dict(ended="2026-01-02T00:00:00Z")))
+        self.assertEqual(self.ask("now", code=3)["state"], "inputs-changed")
+
+    @cost("tool")
+    def test_collected_order_is_bound_to_the_exact_blob_and_live_index(self):
+        pipe = observe.pipeline(self.root)
+        path = layout.job_rel(TWO)
+        job = dict(spec(TWO, submitted=dict(at=THEN), priority=7, supersedes=ONE), title="private-title")
+        head = self.land({path: json.dumps(job).encode()})
+        self.authority.call("update-ref", "HEAD", head)
+        with (patch.object(pipe, "collected_index", return_value={TWO: dict(status="passed")}),
+              patch.object(pipe.layout, "results", return_value={TWO: "receipt"}) as collected):
+            status = self.ask("ingest", "--briefing")
+            self.assertEqual(status["briefing"]["job_order"], 1)
+            with database.reader(self.cfg) as db:
+                raw, = db.execute("SELECT doc FROM job_order").fetchone()
+                self.assertNotIn("private-title", raw)
+                doc = json.loads(db.execute("SELECT doc FROM briefing_cuts").fetchone()[0])
+                legacy = briefing._rows(db, doc["scope"])
+                legacy.pop("job_order")
+                legacy.pop("briefing_cuts")
+                self.assertEqual(key(legacy), doc["digest"])
+            reads = []
+            original = pipe.show_many
+
+            def read(rev, paths, listing):
+                reads.extend(paths)
+                return original(rev, paths, listing)
+
+            with patch.object(pipe, "show_many", side_effect=read):
+                self.assertEqual(self.ask("compare", "--briefing")["state"], "agrees")
+                self.assertEqual(reads.count(path), 1)  # Fresh comparison only.
+                self.assertEqual(reads.count(layout.job_rel(ONE)), 2)
+                collected.return_value = {}
+                self.assertEqual(self.ask("now", code=3)["state"], "jobs-changed")
+                self.assertEqual(reads.count(path), 2)
+            with database.writer(self.cfg, "local", False) as db:
+                db.execute("DELETE FROM job_order")
+            self.assertEqual(self.ask("now", code=3)["state"], "bad-briefing")
+
+    @cost("tool")
     def test_replay_covers_history_and_rebuild_forgets_observations(self):
         self.ask("ingest", "--briefing")
         self.assertEqual(self.ask("compare")["state"], "agrees")
@@ -138,6 +204,59 @@ class Briefing(AdmissionFixture, unittest.TestCase):
 
 
 class Formatter(unittest.TestCase):
+    def test_replacement_or_an_unavailable_ref_listing_disables_reuse(self):
+        from types import SimpleNamespace
+        result = SimpleNamespace(returncode=0, stdout="refs/replace/object")
+        pipe = SimpleNamespace(git=lambda *a, **kw: result)
+        with patch.dict(os.environ, {}, clear=True):
+            self.assertFalse(job_order.available(pipe))
+            result.returncode, result.stdout = 1, ""
+            self.assertFalse(job_order.available(pipe))
+            result.returncode = 0
+            self.assertTrue(job_order.available(pipe))
+            os.environ["GIT_REPLACE_REF_BASE"] = "refs/other/"
+            self.assertFalse(job_order.available(pipe))
+
+    def test_order_facts_keep_only_valid_edges_and_resolver_keys_at_the_same_blob(self):
+        order = job_order.Order("fixture")
+        good = spec(ONE, submitted={"at": THEN})
+
+        def remember(job):
+            raw = json.dumps(job).encode()
+            blob = job_order.git_blob_id(raw, 40)
+            order.remember(ONE, blob, job, raw)
+            return blob
+
+        for more in (dict(labels={"readiness": ["key"]}), dict(needs=[{"job": TWO, "text": "omit"}]),
+                     dict(labels={"proof-line": ["old"]}), dict(needs=[{"job": TWO}] * 33),
+                     dict(priority="private"), dict(supersedes="invalid id"), dict(submitted={"at": "invalid"})):
+            remember(dict(good, **more))
+            self.assertFalse(order.rows)
+        order.remember(ONE, "a"*40, good, json.dumps(good).encode())
+        self.assertFalse(order.rows)
+        edges = [{"job": TWO}, {"readiness": "d"*64}]
+        blob = remember(dict(good, needs=edges, labels={"readiness": ["c"*64], "note": "omit"}))
+        self.assertIsNone(order.lookup(TWO, blob))
+        self.assertIsNone(order.lookup(ONE, "c"*40))
+        result = order.lookup(ONE, blob)
+        self.assertNotIn("supersedes", result)
+        self.assertEqual((result["id"], result["needs"], result["labels"]), (ONE, edges, {"readiness": ["c"*64]}))
+        self.assertNotIn("omit", str(order.rows))
+        order.begin()
+        order.finish()
+        self.assertFalse(order.rows)
+
+    def test_order_table_is_added_by_ingestion_and_old_cuts_still_verify(self):
+        with database.scratch() as db:
+            database.enable_briefing(db)
+            db.execute("DROP TABLE job_order")
+            before = briefing._rows(db, "fixture")
+            self.assertNotIn("job_order", before)
+            database.enable_briefing(db)
+            after = briefing._rows(db, "fixture")
+            self.assertEqual(dict(before, job_order={}), after)
+            self.assertEqual(briefing._digest(before), briefing._digest(after))
+
     def test_quiet_follower_renews_only_the_verification_time(self):
         scope = "fixture:" + "a"*64
         with database.scratch() as db:
