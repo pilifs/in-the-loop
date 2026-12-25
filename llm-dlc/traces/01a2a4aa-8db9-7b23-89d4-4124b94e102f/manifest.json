@@ -12,32 +12,32 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T20:50:56.625Z",
-  "ended": "2026-12-25T01:57:41.412Z",
-  "duration_seconds": 104805,
+  "ended": "2026-12-25T04:18:50.092Z",
+  "duration_seconds": 113273,
   "stats": {
-    "turns": 28,
-    "api_calls": 1574,
-    "tool_calls": 2537,
-    "tool_errors": 42,
+    "turns": 30,
+    "api_calls": 1802,
+    "tool_calls": 2931,
+    "tool_errors": 46,
     "compactions": 5,
     "peak_context_tokens": 550035,
     "usage": {
-      "input_tokens": 2406335,
-      "output_tokens": 474795,
-      "cache_read_input_tokens": 426494666,
+      "input_tokens": 2663233,
+      "output_tokens": 536458,
+      "cache_read_input_tokens": 466526362,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1278,
-    "Bash": 1018,
-    "apply_patch": 86,
-    "followup_task": 67,
-    "send_message": 66,
-    "spawn_agent": 9,
+    "exec": 1488,
+    "Bash": 1177,
+    "apply_patch": 103,
+    "followup_task": 70,
+    "send_message": 67,
+    "spawn_agent": 12,
     "interrupt_agent": 4,
     "list_agents": 4,
-    "send_message_to_user_async": 3,
+    "send_message_to_user_async": 4,
     "request_user_input_async": 2
   },
   "files_touched": [
@@ -59,6 +59,7 @@
     "~/code/in-the-loop-factory-views/factory/operational/database.py",
     "~/code/in-the-loop-factory-views/factory/operational/disclosure.py",
     "~/code/in-the-loop-factory-views/factory/operational/follow.py",
+    "~/code/in-the-loop-factory-views/factory/operational/job_order.py",
     "~/code/in-the-loop-factory-views/factory/operational/local.py",
     "~/code/in-the-loop-factory-views/factory/operational/local_inputs.py",
     "~/code/in-the-loop-factory-views/factory/operational/local_views.py",
@@ -82,6 +83,7 @@
     "~/code/in-the-loop-factory-views/factory/operational/wake.py",
     "~/code/in-the-loop-factory-views/factory/run.py",
     "~/code/in-the-loop-factory-views/factory/services/job_cache.py",
+    "~/code/in-the-loop-factory-views/factory/test_commands.py",
     "~/code/in-the-loop-factory-views/factory/test_job_cache.py",
     "~/code/in-the-loop-factory-views/factory/test_run.py",
     "~/code/in-the-loop-factory-views/factory/words.py",
@@ -197,24 +199,24 @@
     {
       "index": 5,
       "started": "2026-12-25T01:51:05.585Z",
-      "ended": "2026-12-25T01:57:41.412Z",
-      "turns": 0,
-      "api_calls": 54,
+      "ended": "2026-12-25T04:18:50.092Z",
+      "turns": 2,
+      "api_calls": 282,
       "usage": {
-        "input_tokens": 66043,
-        "output_tokens": 9445,
-        "cache_read_input_tokens": 2598485,
+        "input_tokens": 322941,
+        "output_tokens": 71108,
+        "cache_read_input_tokens": 42630181,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 70772
+      "peak_context_tokens": 258081
     }
   ],
   "log": {
-    "sha256": "ebca53dee552e4f7c53c670fb7c6562c4946f255478047523c5669dbc47ab4a3",
-    "bytes": 16776305,
-    "lines": 12374,
+    "sha256": "839bea4995e1096840a90d7685b09dfb20ec0c180687c3774e507e284b181d00",
+    "bytes": 18509722,
+    "lines": 14208,
     "gzip_bytes": null,
-    "cutId": "1affa68a566312b1398d79247179fb8c6f6bc7cca8d3d03610f7b44d80d93972",
+    "cutId": "9075eb9acd69f139e3aea841a0f29731b579a9703e27934e57345dfbc245c7c6",
     "generation": 1,
     "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f"
   },
@@ -467,6 +469,14 @@
       "summary": "Job results · 1 passed",
       "body": "Outputs applied for 1 of the 1 job(s). 20261225-020156-resolve-4399f3821fec-read-the-checker-to: passed: 1 passed step(s) in 1.2s, peak 192.9 MiB (estimated 20m00s, 2.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
       "log_sha256": "ebca53dee552e4f7c53c670fb7c6562c4946f255478047523c5669dbc47ab4a3"
+    },
+    {
+      "change_id": "qqqtowqssyoyoxsvqrznqwsskmzvsskw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue the resolution of 1 readiness request(s) (verification pending)",
+      "body": "Jobs: 20261225-041946-resolve-7b22fe195066-make-offline-inputs. Each resolves a waiting request. 7b22fe195066 for 20261225-041846-time-all-quick-rust-checker-targets-afte-94684d0e226a. Admitted by the watcher of the proof-03-stateful-io run.",
+      "log_sha256": "839bea4995e1096840a90d7685b09dfb20ec0c180687c3774e507e284b181d00"
     }
   ],
   "logs": {
@@ -710,6 +720,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "f12027a2b691f6ef426ed0be7e397b5de4b409e2d2138ab0774fa851616c0dae",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
+    "839bea4995e1096840a90d7685b09dfb20ec0c180687c3774e507e284b181d00": {
+      "url": null,
+      "bytes": 18509722,
+      "lines": 14208,
+      "gzip_bytes": null,
+      "cutId": "9075eb9acd69f139e3aea841a0f29731b579a9703e27934e57345dfbc245c7c6",
       "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
       "generation": 1
     }
