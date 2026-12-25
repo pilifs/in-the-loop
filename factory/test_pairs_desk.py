@@ -213,6 +213,13 @@ class Decisions(unittest.TestCase):
         working = row(move, status(4, state="blocked"), bindings=active, now=11_000)
         self.assertEqual(reasons(working), ["blocked"])
 
+    def test_missing_move_evidence_is_visible_without_an_invented_sequence(self):
+        result = snapshot([WORKER, REVIEW], (replace(W, moving="missing"), R))
+        self.assertEqual(result["coverage"]["gaps"], ["move"])
+        item, = [a for a in result["comingUp"]["rows"] if a["reason"] == "check-move"]
+        self.assertEqual(item["since"], 0)
+        self.assertEqual(commands.overview(result).code, 3)
+
     def test_unchecked_move_and_separate_closed_assignment(self):
         started = Fact(3, "move", "PairMove", "w")
         self.assertIn("check-move", reasons(row(started, bindings=(replace(W, moving="move"), R))))
@@ -264,6 +271,8 @@ class WriterEvidence(unittest.TestCase):
         events = [WORKER, REVIEW, status(3), status(4, "r", "reviewed")]
         active = snapshot(events, writer=landing)
         self.assertEqual(active["coverage"]["gaps"], ["writer-conflict"])
+        both = snapshot(events, writer=replace(landing, unknown_bases=(BASE,)))
+        self.assertEqual(both["coverage"]["gaps"], ["writer-base-unknown", "writer-conflict"])
         self.assertEqual(reasons(active["rounds"][0]), ["check-writer"])
         for missing in (landing, Writer("", "", problem="writer-moved")):
             self.assertEqual(reasons(row(status(3), writer=missing)), ["check-writer", "review"])
@@ -403,6 +412,37 @@ class Interface(unittest.TestCase):
             run.run(["pairs", "desk", "--landing-hold"], out=lambda _: None)
             read.assert_called_once_with(commands.ROOT, landing_hold=True)
         self.assertEqual(pairs.evaluate(j, LINE_OUTSIDE, 1)["comingUp"]["hidden"], 3)
+
+    def test_unassigned_member_sets_priority_even_when_it_sorts_last(self):
+        writer = Writer("", "", problem="writer-unavailable")
+        for name in ("aaa", "zzz"):
+            events = [WORKER, status(2),
+                      replace(WORKER, id="old", member="old", seat="old", team=name, seq=3),
+                      replace(REVIEW, team=name, seq=4), status(5, "old"), status(6, "old", "closed")]
+            view = snapshot(events, (W, Binding("old", False), R), writer)
+            group = view["comingUp"]["rows"][0]
+            self.assertEqual((group["reason"], group["priority"]), ("check-writer", "unassigned"))
+            self.assertEqual({m["owner"] for m in group["members"]}, {"w-r", None})
+
+    def test_new_writer_changes_on_old_handoffs_survive_three_newer_checks(self):
+        events, owners = [], []
+        for i in range(5):
+            w, r = f"w{i}", f"r{i}"
+            base = TIP if i == 1 else BASE
+            rev = MERGE if i == 0 else REV
+            events.extend([replace(WORKER, id=w, member=w, seq=4*i+1, seat=w, round=w),
+                           replace(REVIEW, id=r, member=r, seq=4*i+2, seat=r, round=w),
+                           status(4*i+3, w, actor="one", revision=rev, base=base),
+                           status(4*i+4, r, "reviewed", revision=rev, base=base)])
+            owners.extend([replace(W, member=w), replace(R, member=r)])
+        writer = Writer(MERGE, DESCRIPTOR, (Inclusion(MERGE, "accepted"), Inclusion(REV, "outside")),
+                        replaced_bases=(TIP,))
+        view = snapshot(events, owners, writer)
+        coming = view["comingUp"]
+        self.assertEqual([a["reason"] for a in coming["rows"][:3]], ["move", "cleanup", "verify"])
+        self.assertEqual(coming["rows"][2]["members"][0]["round"], "w4")
+        self.assertEqual(coming["hidden"], 2)
+        self.assertIn("2 more checks with --full", answer(view)[1])
 
     def test_empty_and_unreadable_are_different(self):
         valid = pairs.evaluate(Journal("repo", "here", 0), LINE_OUTSIDE, 0)

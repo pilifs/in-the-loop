@@ -288,11 +288,12 @@ def describe(journal, writer, events, bindings, results, now_ms):
     # Historical integration gaps stay visible on their own rows. Only an
     # open assignment can need a writer check or affect current coverage.
     problems = list(missing)
-    if integration.state in ("unknown", "conflict") or unknown:
-        missing.append("writer-base-unknown" if unknown else "writer-" + integration.state)
-        if not closed:
-            problems.append(missing[-1])
+    if unknown:
+        missing.append("writer-base-unknown")
+    if integration.state in ("unknown", "conflict"):
+        missing.append("writer-" + integration.state)
     if not closed:
+        problems = list(missing)
         missing.extend(["required-reviewers", "verdicts", "series-checks", "preview", "authorization"])
 
     subject = key([journal.repository, team, name])
@@ -389,6 +390,7 @@ SHORT_CHECKS = 3
 def coming_up(rounds, writer, landing_hold):
     """Rank checks by who can act and when the need arose. Group only known common conditions."""
     wait = "writer-paused" if writer.paused else "landing-hold" if landing_hold else None
+    priorities = ("unassigned", "check", "waiting", "in-progress")
     grouped = {}
     for row in rounds:
         order = evidence_order(row["history"])
@@ -413,16 +415,22 @@ def coming_up(rounds, writer, landing_hold):
             group = why if shared else a["subject"]
             priority = ("unassigned" if not a["owner"] else "in-progress" if underway else
                         "waiting" if why in ("writer-paused", "landing-hold") else "check")
-            seq = max((order[ref] for ref in a["evidence"]), default=0)
+            # A missing intent is itself a reason to check, with no sequence
+            # from which to infer freshness.
+            seq = max((order.get(ref, 0) for ref in a["evidence"]), default=0)
             item = grouped.setdefault(group, dict(reason=why, priority=priority, since=seq, members=[]))
+            item["priority"] = min(item["priority"], priority, key=priorities.index)
             item["since"] = max(item["since"], seq)
             item["members"].append(dict(team=row["team"], round=row["round"], owner=a["owner"],
                                         subject=a["subject"], revision=row["integration"]["incoming"], since=seq))
     for item in grouped.values():
         item["members"].sort(key=lambda m: (-m["since"], m["subject"]))
-    priority = ("unassigned", "check", "waiting", "in-progress")
-    rows = sorted(grouped.values(), key=lambda g: (priority.index(g["priority"]), -g["since"],
-                                                  g["members"][0]["subject"]))
+    # A new landing or line replacement can act on a much older handoff.
+    # Its journal sequence cannot date the writer change. At most two
+    # shared rows precede ordinary checks within the same priority.
+    rows = sorted(grouped.values(), key=lambda g: (priorities.index(g["priority"]),
+                                                  g["reason"] not in ("cleanup", "move"),
+                                                  -g["since"], g["members"][0]["subject"]))
     return dict(rows=rows, hidden=max(0, len(rows) - SHORT_CHECKS), landingWait=wait)
 
 
