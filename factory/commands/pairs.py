@@ -217,7 +217,7 @@ def evidence(row):
             yield "    Evidence  " + " ".join(a["evidence"])
     names = {s["assignment"]: s["seat"] for s in row["seats"]}
     for e in row["history"]:
-        fields = ("kind", "state", "phase", "point", "base", "revision", "advice", "boundary")
+        fields = ("kind", "state", "phase", "point", "base", "revision", "advice", "boundary", "deferredFrom")
         yield f"  #{e['seq']}  {names[e['assignment']]}  {e['id']}  " + " ".join(e[k] for k in fields if k in e)
 
 
@@ -235,7 +235,8 @@ def overview(data):
     if returns:
         first = returns[0]
         count = len(first["evidence"]) - 1
-        extra = f" (+{len(returns) - 1} other stops)" if len(returns) > 1 else ""
+        other = "stop" if len(returns) == 2 else "stops"
+        extra = f" (+{len(returns) - 1} other {other})" if len(returns) > 1 else ""
         noun = "note" if count == 1 else "notes"
         lines.append(f"Needs you  {first['owner']} checked stop. {count} checkpoint {noun} held since. "
                      f"Confirm whether a return is needed.{extra}")
@@ -246,19 +247,26 @@ def overview(data):
     if not active:
         lines.append("Working  " + ("Roster unknown. Check ITL." if unknown else "No active assignments."))
     if len(active) > 5:
-        lines.append(f"         {len(active) - 5} more rounds with --full")
+        extra = len(active) - 5
+        lines.append(f"         {extra} more {'round' if extra == 1 else 'rounds'} with --full")
     lines.append("Ready to land  None established. Reports alone cannot establish readiness.")
     steps = []
     for row in rounds:
-        if row["actions"]:
-            action = next((a for a in row["actions"] if a["reason"] != "check-return"), row["actions"][0])
+        action = next((a for a in row["actions"] if a["reason"] not in ("check-return", "observe")), None)
+        if not action and row["actions"] and row["actions"][0]["reason"] != "observe":
+            action = row["actions"][0]
+        if action:
             revision = row["integration"]["incoming"][:12]
             steps.append("  ".join(filter(None, (row["round"], action["owner"] or "owner unknown",
                                                   revision, action["next"]))))
     if not steps:
-        steps.append("Recheck the unavailable sources." if gaps else "Check again at the next assignment.")
+        steps.append("Recheck the unavailable sources." if gaps
+                     else "No immediate check." if active else "Check again at the next assignment.")
     for i, step in enumerate(steps[:3]):
         lines.append(("Coming up  " if not i else "           ") + step)
+    if len(steps) > 3:
+        extra = len(steps) - 3
+        lines.append(f"           {extra} more {'check' if extra == 1 else 'checks'} with --full")
     lines.append("Watcher questions  Unknown here. Check the owning queue.")
     from datetime import datetime, timezone
     when = datetime.fromtimestamp(data["observedAt"] / 1000, timezone.utc)

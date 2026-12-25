@@ -109,17 +109,21 @@ def observe(events, binding):
     """Each seat keeps its last check independently of its progress and decisions."""
     seat = events[0]
     last = progress(events).get(seat.id)
-    closed = boundary = move = None
+    closed = boundary = active_stop = move = None
     advice, offered, retired, stops = {}, {}, set(), {}
     for e in events:
         if e.kind == "PairBoundary":
             boundary = e
+            active_stop = e if e.point == "stop" else None
         elif e.kind == "PairHandoff" and e.state == "closed":
             closed = e
+            active_stop = None
+        elif e.kind == "PairHandoff" and e.state in ("working", "testing"):
+            active_stop = None
         elif e.kind == "PairAdvice":
             advice[e.id] = e
-            if boundary and boundary.point == "stop" and e.point == "checkpoint":
-                stops[e.id] = boundary
+            if active_stop and e.point == "checkpoint":
+                stops[e.id] = active_stop
         elif e.kind == "PairOffer":
             offered[e.advice] = e
         elif e.kind == "PairDecision":
@@ -154,11 +158,17 @@ def observe(events, binding):
     for stop, items in batches.items():
         # A new boundary alone does not settle an item. A partially offered
         # batch stays visible, but calling for a return is now out of date.
-        reason = "check-return"
+        # Resuming work without a new boundary retracts the return concern.
+        resumed = any(e.kind == "PairHandoff" and e.state in ("working", "testing") and e.seq > stop.seq
+                      for e in events)
         if not known or not owner or stop.actor != owner or not current:
             reason = "check-holding"
-        elif boundary != stop or (last and last.seq > stop.seq):
+        elif boundary != stop:
             reason = "check-offers"
+        elif resumed:
+            continue
+        else:
+            reason = "check-return"
         returns.append(dict(stop=stop.id, items=items, reason=reason))
 
     counts = {point: sum(a.id in held and a.point == point for a in advice.values())
@@ -234,7 +244,8 @@ def describe(journal, writer, events, bindings, results):
     people = [observe(rows, bindings.get(m)) for m, rows in by_member.items()]
     team, name = events[0].team, events[0].round
     review = coverage(people, events)
-    workers = [p for p in people if p["role"] == "worker"]
+    active_workers = [p for p in people if p["role"] == "worker" and p["active"]]
+    workers = active_workers or [p for p in people if p["role"] == "worker"]
     worker = workers[0] if len(workers) == 1 else None
     report = worker and worker["progress"]
     incoming = report.get("revision") if report and report["state"] == "handoff" else None

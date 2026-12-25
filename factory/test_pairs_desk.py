@@ -152,6 +152,34 @@ class Decisions(unittest.TestCase):
             self.assertIn("check-holding", reasons(view["rounds"][0]))
             self.assertNotIn("check-return", reasons(view["rounds"][0]))
 
+    def test_resumed_work_retracts_stop_and_post_stop_report_keeps_return_check(self):
+        stop = Fact(3, "stop", "PairBoundary", "w", actor="one", point="stop")
+        working = status(4, state="working")
+        note = Fact(5, "n5", "PairAdvice", "w", point="checkpoint")
+        # A note arriving after work resumed needs neither a return check nor an offer check.
+        after_resume = row(stop, working, note, bindings=(replace(W, held=("n5",)), R))
+        self.assertEqual(after_resume["seats"][0]["returns"], [])
+        self.assertEqual(reasons(after_resume), ["observe"])
+        # Resuming work after a post-stop note retracts the return check rather than claiming partial offers.
+        resumed_later = row(stop, replace(note, seq=4), replace(working, seq=5), bindings=(replace(W, held=("n5",)), R))
+        self.assertEqual(resumed_later["seats"][0]["returns"], [])
+        self.assertEqual(reasons(resumed_later), ["observe"])
+        # A stop followed by a review report (no active work resumed, no new boundary) keeps check-return.
+        r_stop = Fact(3, "rstop", "PairBoundary", "r", actor="two", point="stop")
+        r_done = status(4, "r", "reviewed")
+        r_note = Fact(5, "rn5", "PairAdvice", "r", point="checkpoint")
+        after_review = row(r_stop, r_done, r_note, bindings=(W, replace(R, held=("rn5",))))
+        self.assertEqual([b["reason"] for b in after_review["seats"][1]["returns"]], ["check-return"])
+
+    def test_closed_worker_does_not_mask_an_active_worker_in_the_same_round(self):
+        second = replace(WORKER, seq=5, id="w2", member="w2", seat="w2")
+        r = row(status(3, state="working"), status(4, state="closed"), second, status(6, "w2", actor="three"),
+                bindings=(replace(W, active=False), R, Binding("w2", True, 1, "three")))
+        self.assertEqual(r["review"]["state"], "unmatched")
+        self.assertEqual(r["integration"]["incoming"], REV)
+        self.assertEqual(r["integration"]["state"], "outside")
+        self.assertEqual(reasons(r), ["review"])
+
     def test_unchecked_move_and_separate_closed_assignment(self):
         started = Fact(3, "move", "PairMove", "w")
         self.assertIn("check-move", reasons(row(started, bindings=(replace(W, moving="move"), R))))
@@ -230,6 +258,23 @@ class Interface(unittest.TestCase):
         self.assertNotIn("PairAssigned", text)
         self.assertEqual(json.loads(answer(data, "--json")[1]), data)
         self.assertEqual(run.TABLE["pairs desk"].kind, run.ASK)
+        busy = snapshot(
+            [e for i in range(7) for e in (
+                replace(WORKER, id=f"w{i}", member=f"w{i}", seq=2*i+1, seat=f"w{i}", round=str(i)),
+                replace(status(2*i+2, member=f"w{i}"), id=f"h{i}"))],
+            [replace(W, member=f"w{i}") for i in range(7)],
+            Writer("", "", problem="writer-unavailable"))
+        busy_code, busy_text = answer(busy)
+        self.assertEqual(busy_code, 3)
+        self.assertLessEqual(len(busy_text.splitlines()), 15)
+        self.assertEqual(sorted(titles, key=busy_text.index), titles)
+        self.assertIn("4 more checks with --full", busy_text)
+        quiet = snapshot([WORKER, REVIEW, status(3, state="working"), Fact(4, "n4", "PairAdvice", "w", point="checkpoint")],
+                         (replace(W, held=("n4",)), R), Writer(BASE, DESCRIPTOR))
+        quiet_code, quiet_text = answer(quiet)
+        self.assertEqual(quiet_code, 0)
+        self.assertIn("Coming up  No immediate check.", quiet_text)
+        self.assertNotIn("Recheck at the next report", quiet_text)
         room = Mock()
         room.board.return_value = []
         with patch.object(source, "read", side_effect=AssertionError), patch("factory.services.pairs.Pairs", return_value=room):
