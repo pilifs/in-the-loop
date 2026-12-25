@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2026-12-25T02:23:55.786Z",
-  "duration_seconds": 279852,
+  "ended": "2026-12-25T02:25:01.871Z",
+  "duration_seconds": 279918,
   "stats": {
     "turns": 102,
-    "api_calls": 2569,
-    "tool_calls": 4217,
+    "api_calls": 2572,
+    "tool_calls": 4220,
     "tool_errors": 62,
     "compactions": 37,
     "peak_context_tokens": 566434,
     "usage": {
-      "input_tokens": 5316,
-      "output_tokens": 6056807,
-      "cache_read_input_tokens": 868712187,
-      "cache_creation_input_tokens": 17969138
+      "input_tokens": 5322,
+      "output_tokens": 6061553,
+      "cache_read_input_tokens": 870108376,
+      "cache_creation_input_tokens": 17979175
     }
   },
   "tools": {
-    "Bash": 4070,
+    "Bash": 4073,
     "Write": 36,
     "Read": 29,
     "Agent": 21,
@@ -599,24 +599,24 @@
     {
       "index": 37,
       "started": "2026-12-25T01:44:04.070Z",
-      "ended": "2026-12-25T02:23:55.786Z",
+      "ended": "2026-12-25T02:25:01.871Z",
       "turns": 3,
-      "api_calls": 67,
+      "api_calls": 70,
       "usage": {
-        "input_tokens": 136,
-        "output_tokens": 136107,
-        "cache_read_input_tokens": 20077230,
-        "cache_creation_input_tokens": 439797
+        "input_tokens": 142,
+        "output_tokens": 140853,
+        "cache_read_input_tokens": 21473419,
+        "cache_creation_input_tokens": 449834
       },
-      "peak_context_tokens": 461348
+      "peak_context_tokens": 471385
     }
   ],
   "log": {
-    "sha256": "fba8f16d81f29121f80ca10bb773ec247d350e0d75950d1dbae145338817ec0c",
-    "bytes": 39311614,
-    "lines": 32601,
+    "sha256": "a09977fb978f4d1b356e01bc6f6cc33752383c9af928e2e34f77b99ecb4a77d3",
+    "bytes": 39341675,
+    "lines": 32625,
     "gzip_bytes": null,
-    "cutId": "5327a8e69bee5403c67069272b082f1b4c0d3d67d49156966b33d6105915b76a",
+    "cutId": "39d2e061fb6af97328872d637fb9c27931040b3131efe10026445a521642804a",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -2415,6 +2415,14 @@
       "summary": "Close VF-143: a write no longer reads the whole history",
       "body": "The audit checked each closing condition against the code on the line and the installed itl-d871f7926927. Disabled hooks and lost events have their tests, and the guide of the old hooks says what their results are worth. What was left was the cost of a write: one write now reads about 40 to 60 KB at 1,000 events and at 300,000, while reading the whole history grows from 1 to 459 MB.\n\nNo test held that, so there is one now. It damages an old group, and a write that has nothing to do with it still succeeds, in both formats. With a writer that reads everything first, the test fails. The guide also names the plainest loss without a mark, a hook that never starts because itl is missing or broken.\n\nIn engine/ only this test and that sentence are new, so nothing has to be built or installed for it. The quick run took in all of the engine's 443 tests, clean.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "fba8f16d81f29121f80ca10bb773ec247d350e0d75950d1dbae145338817ec0c"
+    },
+    {
+      "change_id": "yqtlklnysqzylrskvprxvstslurpxrlz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check that the unrelated write is really recorded",
+      "body": "From sp-r's review. The new test of a write beside a damaged old group also passed if the write had been left out without an error. Now the head has to count it, and the test's name says what it shows: a write that has its rows does not replay the history. VF-143 names the landed commits and the test with many programs at once.\n\nVF-153 says that only agent_pairs.py tells a real filter stop from talk about one. The script that calls it still has an older search for the same words.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "a09977fb978f4d1b356e01bc6f6cc33752383c9af928e2e34f77b99ecb4a77d3"
     }
   ],
   "logs": {
@@ -3666,6 +3674,15 @@
       "lines": 32601,
       "gzip_bytes": null,
       "cutId": "5327a8e69bee5403c67069272b082f1b4c0d3d67d49156966b33d6105915b76a",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "a09977fb978f4d1b356e01bc6f6cc33752383c9af928e2e34f77b99ecb4a77d3": {
+      "url": null,
+      "bytes": 39341675,
+      "lines": 32625,
+      "gzip_bytes": null,
+      "cutId": "39d2e061fb6af97328872d637fb9c27931040b3131efe10026445a521642804a",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }

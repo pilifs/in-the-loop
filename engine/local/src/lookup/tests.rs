@@ -354,15 +354,15 @@ fn a_damaged_journal_is_refused_also_where_nothing_new_was_written() {
 }
 
 #[test]
-fn a_write_reads_no_old_group_that_it_does_not_name() {
+fn with_its_rows_an_unrelated_write_does_not_replay_the_history() {
     both(|temp, _| {
     let dir = temp.dir();
     for n in 0..5 { writer(&dir).append_with_head(vec![session(n)]).unwrap(); }
     let (events, first) = (dir.join("events"), tail::beginning(Archive::identity("s"), &Archive).unwrap().0.len());
     let flip = || { let mut bytes = fs::read(&events).unwrap(); bytes[first + 120] ^= 1; fs::write(&events, bytes).unwrap(); };
     flip();
-    // So it takes the same time at any age of the history. Only who reads all of it notices the damage.
-    writer(&dir).append_with_head(vec![session(IDS)]).unwrap();
+    // It reads the rows and the last group. Whoever reads all of the history notices the damage.
+    assert_eq!(writer(&dir).append_with_head(vec![session(IDS)]).unwrap().next, 6);
     assert!(Store::lock(dir.clone(), false).unwrap().indexed().is_err());
     flip();
     agree(&dir, &reader(&dir));
