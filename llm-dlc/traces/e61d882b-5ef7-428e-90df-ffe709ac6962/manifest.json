@@ -13,24 +13,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-11-17T12:37:43.318Z",
-  "ended": "2026-12-25T18:30:16.828Z",
-  "duration_seconds": 3304354,
+  "ended": "2026-12-25T18:31:25.129Z",
+  "duration_seconds": 3304422,
   "stats": {
     "turns": 1195,
-    "api_calls": 14769,
-    "tool_calls": 13435,
-    "tool_errors": 128,
+    "api_calls": 14773,
+    "tool_calls": 13439,
+    "tool_errors": 129,
     "compactions": 65,
     "peak_context_tokens": 666209,
     "usage": {
-      "input_tokens": 135237,
-      "output_tokens": 10763584,
-      "cache_read_input_tokens": 4648232296,
-      "cache_creation_input_tokens": 32945964
+      "input_tokens": 135245,
+      "output_tokens": 10765855,
+      "cache_read_input_tokens": 4649854423,
+      "cache_creation_input_tokens": 32952267
     }
   },
   "tools": {
-    "Bash": 12394,
+    "Bash": 12398,
     "SendMessage": 290,
     "Edit": 139,
     "Write": 129,
@@ -1129,24 +1129,24 @@
     {
       "index": 65,
       "started": "2026-12-25T16:44:36.573Z",
-      "ended": "2026-12-25T18:30:16.828Z",
+      "ended": "2026-12-25T18:31:25.129Z",
       "turns": 8,
-      "api_calls": 92,
+      "api_calls": 96,
       "usage": {
-        "input_tokens": 218,
-        "output_tokens": 85449,
-        "cache_read_input_tokens": 22126166,
-        "cache_creation_input_tokens": 381787
+        "input_tokens": 226,
+        "output_tokens": 87720,
+        "cache_read_input_tokens": 23748293,
+        "cache_creation_input_tokens": 388090
       },
-      "peak_context_tokens": 403404
+      "peak_context_tokens": 409707
     }
   ],
   "log": {
-    "sha256": "7fcb2f8e78f102c97568b7cc4fbbce522e5b4e4b004e97cfad6eec8d4129e9a6",
-    "bytes": 81552335,
-    "lines": 82124,
+    "sha256": "a3376c39d14c4e4c6ebcd25d2a0e36addc974d9e22a435079f9d63291877559f",
+    "bytes": 81577485,
+    "lines": 82155,
     "gzip_bytes": null,
-    "cutId": "401798e1201313feeec8d02cb1c6839973c6991d15fcfc47b61efa245790ab53",
+    "cutId": "d9f334dee7293523ca48f10ab622c726727c612f78cc2f01e563e83e357bf893",
     "generation": 1,
     "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962"
   },
@@ -48528,6 +48528,14 @@
       "summary": "Record 30 older example answers that no recheck covers",
       "body": "The recheck after the checker fixes of 23 November (VF-055) selects older answers from receipts and from the jobs beside the route. Thirty examples of the older layout keep their verdict in result.json only, so no batch asks them again: 16 proofs and 14 refutations, decided from 4 to 8 November. No verdict is known to be wrong.\n\nVF-NEW-older-layout-answers-recheck lists the examples and what a third selection and batch need. VF-055 links to it. The independent review of the checker found the gap. The 30 answers were counted again from the repository with the same result. Examples 150 and 152 are not touched by the newer fault with 0.0 and -0.0, because they compare only a boolean and int fields.\n\nVerified with doc_links.py, finding_numbers.py check and the changed quick tests (3 of 3, 192 replays agree). No slow tests and no proof jobs ran.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "7fcb2f8e78f102c97568b7cc4fbbce522e5b4e4b004e97cfad6eec8d4129e9a6"
+    },
+    {
+      "change_id": "qklqqpvlyoszrwwuosxlzownoprxqxlz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Cite the new finding in VF-055 by its id only",
+      "body": "The numbering at the landing replaces the provisional id, but not the lower-case link to its heading, so the link would have led nowhere. A trial of the renumbering on the page showed it.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "a3376c39d14c4e4c6ebcd25d2a0e36addc974d9e22a435079f9d63291877559f"
     }
   ],
   "logs": {
@@ -61764,6 +61772,15 @@
       "lines": 82124,
       "gzip_bytes": null,
       "cutId": "401798e1201313feeec8d02cb1c6839973c6991d15fcfc47b61efa245790ab53",
+      "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962",
+      "generation": 1
+    },
+    "a3376c39d14c4e4c6ebcd25d2a0e36addc974d9e22a435079f9d63291877559f": {
+      "url": null,
+      "bytes": 81577485,
+      "lines": 82155,
+      "gzip_bytes": null,
+      "cutId": "d9f334dee7293523ca48f10ab622c726727c612f78cc2f01e563e83e357bf893",
       "stream": "e61d882b-5ef7-428e-90df-ffe709ac6962",
       "generation": 1
     }
