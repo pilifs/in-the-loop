@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T17:17:04.365Z",
-  "ended": "2026-12-25T22:07:27.511Z",
-  "duration_seconds": 103823,
+  "ended": "2026-12-25T22:09:42.191Z",
+  "duration_seconds": 103958,
   "stats": {
     "turns": 20,
-    "api_calls": 1142,
-    "tool_calls": 2477,
+    "api_calls": 1152,
+    "tool_calls": 2497,
     "tool_errors": 20,
     "compactions": 2,
     "peak_context_tokens": 548762,
     "usage": {
-      "input_tokens": 1264156,
-      "output_tokens": 373387,
-      "cache_read_input_tokens": 318946700,
+      "input_tokens": 1275345,
+      "output_tokens": 378671,
+      "cache_read_input_tokens": 322024768,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 1350,
-    "exec": 1024,
+    "Bash": 1360,
+    "exec": 1034,
     "sleep": 62,
     "wait": 29,
     "send_message_to_user_async": 9,
@@ -69,24 +69,24 @@
     {
       "index": 2,
       "started": "2026-12-25T19:12:28.885Z",
-      "ended": "2026-12-25T22:07:27.511Z",
+      "ended": "2026-12-25T22:09:42.191Z",
       "turns": 2,
-      "api_calls": 181,
+      "api_calls": 191,
       "usage": {
-        "input_tokens": 294314,
-        "output_tokens": 62225,
-        "cache_read_input_tokens": 32999181,
+        "input_tokens": 305503,
+        "output_tokens": 67509,
+        "cache_read_input_tokens": 36077249,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 302118
+      "peak_context_tokens": 313148
     }
   ],
   "log": {
-    "sha256": "064f1d0e06d7065c33eec6ddd9a47db66e474dbed50ca60397ff19ff5bc54bc4",
-    "bytes": 11260671,
-    "lines": 9318,
+    "sha256": "fdcd69858f5f2ad7a9397be545af0f61bab27575d2805b7e2ce721f787874013",
+    "bytes": 11352448,
+    "lines": 9416,
     "gzip_bytes": null,
-    "cutId": "17b2d5527deb2aec8e076bd8db603bb08a1dc91a4d6245b4564a9eeaa5974197",
+    "cutId": "ad5348baaae8468ef592584ea69731230dbb83e3696e45d96d4542ae5602e0cf",
     "generation": 1,
     "stream": "01a2a90c-8470-7a90-bf95-8dc5b2a3afe2"
   },
@@ -315,6 +315,14 @@
       "summary": "Recheck withdrawn inputs before writing full session pages",
       "body": "Reuse the incremental renderer’s final eligibility check for metrics and summaries. A withdrawn parent leaves both the page and cache untouched. Recompute once for a newly excluded child or commit and cache the resulting view. Both renderers wrote stale pages before the fix in a temporary fixture. The new guard, 1,565 quick tests and 199 replays passed.",
       "log_sha256": "064f1d0e06d7065c33eec6ddd9a47db66e474dbed50ca60397ff19ff5bc54bc4"
+    },
+    {
+      "change_id": "nprrtrqztqyrxnqyrylqktoqxzsxqrum",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Limit maintenance handover attempts by admitted code version",
+      "body": "Carry the attempted code digests across a preflighted process replacement. A failed version stays paused without excluding a later clean version. Keep the existing startup digest check and wait for current work to settle. A simulated chain tried each new version once, skipped broken and repeated versions, and refused unexpected startup code. All 1,566 quick tests and 199 saved replays passed. The operator still opts in with --handover.",
+      "log_sha256": "fdcd69858f5f2ad7a9397be545af0f61bab27575d2805b7e2ce721f787874013"
     }
   ],
   "logs": {
@@ -558,6 +566,15 @@
       "lines": 9318,
       "gzip_bytes": null,
       "cutId": "17b2d5527deb2aec8e076bd8db603bb08a1dc91a4d6245b4564a9eeaa5974197",
+      "stream": "01a2a90c-8470-7a90-bf95-8dc5b2a3afe2",
+      "generation": 1
+    },
+    "fdcd69858f5f2ad7a9397be545af0f61bab27575d2805b7e2ce721f787874013": {
+      "url": null,
+      "bytes": 11352448,
+      "lines": 9416,
+      "gzip_bytes": null,
+      "cutId": "ad5348baaae8468ef592584ea69731230dbb83e3696e45d96d4542ae5602e0cf",
       "stream": "01a2a90c-8470-7a90-bf95-8dc5b2a3afe2",
       "generation": 1
     }

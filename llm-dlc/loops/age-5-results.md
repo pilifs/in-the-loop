@@ -29,3 +29,9 @@ With two invented events in a temporary SQLite ledger, appending the second duri
 At `60532d27d239`, a synthetic reader that returned an invented log and simultaneously withdrew it led both full render paths to write a page and record a cache entry. The check used temporary output paths only. No real log or withdrawal was involved.
 
 [Page preparation](../tools/trace_publisher.py) now rechecks the inputs before writing. A withdrawn parent leaves existing files and cache entries alone. A newly withheld child or historical log gets one recomputation, with the updated manifest used for the cache. The [synthetic check](../tools/test_capture_store.py) withdraws inputs during metrics calculation and summary formatting. Unchanged inputs still produce both pages.
+
+## Maintenance handover
+
+With a simulated preflight and process replacement, the sequence B, C, B attempted only B. The original process-wide limit rejected C before its checks ran. The opt-in mode now remembers attempts by admitted implementation digest across replacements. A failed preflight pauses that version. A new version still has to pass all checks. A repeated version cannot trigger a restart loop. A new manual service start begins a new history.
+
+The [maintenance checks](../tools/test_writer_maintenance.py) use invented versions, a fake authority and a replacement function that starts nothing. The running service and its startup script are unchanged. To opt in at an authorized start, the operator adds `--handover` to `sync.py writer serve maintenance`.

@@ -292,7 +292,7 @@ def run(services: Services, argv: list[str]) -> int:
     serve.add_argument("consumer", choices=(*writer_effects.CONSUMERS, "maintenance"))
     serve.add_argument("--interval", type=float, default=15)
     serve.add_argument("--once", action="store_true")
-    serve.add_argument("--handover", action="store_true", help="allow maintenance one preflighted restart on admitted code")
+    serve.add_argument("--handover", action="store_true", help="allow maintenance one checked restart attempt per admitted code version")
     from factory.landing import writer_maintenance
     verification = commands.add_parser("verification", help="inspect or delegate routine verification work",
         description="Verification is watcher-only by default. Shadow compares proposals. Execute delegates only named "
