@@ -82,6 +82,38 @@ emit({"type": "result", "subtype": "success", "result": "the stand-in's reply", 
 
 
 class LoopHistory(unittest.TestCase):
+    @cost("tool")
+    def test_after_mid_turn_silence_the_display_accepts_more_work_before_eof(self):
+        import select
+
+        # Keep the producer's pipe open until the watch says to continue.
+        # Ending the stream earlier would withdraw the question instead.
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        folder = root / "llm-dlc/loop-summaries/single-demo"
+        folder.mkdir(parents=True)
+        (root / "jj").write_text("#!/bin/sh\necho first invented 1\n")
+        (root / "jj").chmod(0o700)
+        env = dict(PATH=f"{root}:{os.environ['PATH']}", HOME=str(root), PYTHONPATH=str(TOOLS),
+                   PYTHONDONTWRITEBYTECODE="1", LOOP_CONDUCTOR=str(folder), FEATURE_LOOP_CONDUCTOR_WAIT="0",
+                   LOOP_WATCH_BASE="first", LOOP_WATCH_NOTES=str(root / "notes"), LOOP_WATCH_MARK=str(root / "mark"))
+        command = ["timeout", "15", "bash", "-c", 'source "$1" && show_progress', "fixture", str(TOOLS / "loop-common.sh")]
+        with subprocess.Popen(command, cwd=root, env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE, bufsize=0) as display:
+            display.stdin.write(b'{"type":"system","subtype":"compact_boundary","compact_metadata":{"trigger":"auto"}}\n')
+            output = b""
+            while b"the turn goes on" not in output:
+                self.assertTrue(select.select([display.stdout], [], [], 5)[0], output)
+                chunk = display.stdout.read(4096)
+                self.assertTrue(chunk, output)
+                output += chunk
+            tail, _ = display.communicate(
+                b'{"type":"assistant","message":{"content":[{"type":"text","text":"work after settlement"}]}}\n',
+                timeout=5)
+            self.assertEqual(display.returncode, 0)
+        self.assertIn(b"says: work after settlement", tail)
+        self.assertIn("no verdict came from the conductor", (root / "notes").read_text())
+        self.assertFalse((root / "mark").exists())
+        self.assertEqual([e["type"] for e in conductor.read_events(folder)], ["compaction"])
+
     def test_provisional_claude_totals_coalesce_and_only_confirmed_stdout_supplies_tools(self):
         from unittest.mock import patch
         import loop_events as loop

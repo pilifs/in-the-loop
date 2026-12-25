@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T20:50:56.625Z",
-  "ended": "2026-12-25T22:04:58.626Z",
-  "duration_seconds": 177242,
+  "ended": "2026-12-25T22:08:51.137Z",
+  "duration_seconds": 177475,
   "stats": {
     "turns": 40,
-    "api_calls": 2403,
-    "tool_calls": 4076,
-    "tool_errors": 65,
+    "api_calls": 2419,
+    "tool_calls": 4113,
+    "tool_errors": 66,
     "compactions": 7,
     "peak_context_tokens": 550035,
     "usage": {
-      "input_tokens": 3707604,
-      "output_tokens": 744531,
-      "cache_read_input_tokens": 596601915,
+      "input_tokens": 3725304,
+      "output_tokens": 752334,
+      "cache_read_input_tokens": 603462310,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 2050,
-    "Bash": 1711,
-    "apply_patch": 139,
+    "exec": 2066,
+    "Bash": 1728,
+    "apply_patch": 143,
     "followup_task": 71,
     "send_message": 68,
     "spawn_agent": 21,
@@ -47,6 +47,7 @@
     "~/code/in-the-loop-factory-views/factory/README.md",
     "~/code/in-the-loop-factory-views/factory/actions.md",
     "~/code/in-the-loop-factory-views/factory/borders.py",
+    "~/code/in-the-loop-factory-views/factory/briefs/compaction_watch.py",
     "~/code/in-the-loop-factory-views/factory/briefs/cycle_decision.py",
     "~/code/in-the-loop-factory-views/factory/calls.py",
     "~/code/in-the-loop-factory-views/factory/commands/__init__.py",
@@ -114,9 +115,12 @@
     "~/code/in-the-loop-factory-views/llm-dlc/tools/held_results.py",
     "~/code/in-the-loop-factory-views/llm-dlc/tools/test_artifacts.py",
     "~/code/in-the-loop-factory-views/llm-dlc/tools/test_brief_queue.py",
+    "~/code/in-the-loop-factory-views/llm-dlc/tools/test_conductor.py",
+    "~/code/in-the-loop-factory-views/llm-dlc/tools/test_feature_loop.py",
     "~/code/in-the-loop-factory-views/llm-dlc/tools/test_performance.py",
     "~/code/in-the-loop-factory-views/llm-dlc/tools/test_single_run.py",
     "~/code/in-the-loop-factory-views/llm-dlc/tools/trace_store.py",
+    "~/code/in-the-loop-factory-views/replays/compactions/component.py",
     "~/code/in-the-loop-factory-views/replays/cycles/component.py",
     "~/code/in-the-loop-factory-views/replays/drain/component.py",
     "~/code/in-the-loop-factory-views/replays/spans/component.py",
@@ -257,24 +261,24 @@
     {
       "index": 7,
       "started": "2026-12-25T17:43:43.262Z",
-      "ended": "2026-12-25T22:04:58.626Z",
+      "ended": "2026-12-25T22:08:51.137Z",
       "turns": 7,
-      "api_calls": 313,
+      "api_calls": 329,
       "usage": {
-        "input_tokens": 418474,
-        "output_tokens": 105574,
-        "cache_read_input_tokens": 69666670,
+        "input_tokens": 436174,
+        "output_tokens": 113377,
+        "cache_read_input_tokens": 76527065,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 417785
+      "peak_context_tokens": 435279
     }
   ],
   "log": {
-    "sha256": "e34b03d891d7ab9c7309ba88df84f239892f8b3536a45a8bc99101de3ddc8e2f",
-    "bytes": 25320113,
-    "lines": 19086,
+    "sha256": "318fb4c4f9192bbbf4d9b2cfdc8e16b1dddbbfd8931874a1b7462b18e5e93f97",
+    "bytes": 25465789,
+    "lines": 19235,
     "gzip_bytes": null,
-    "cutId": "0e91135c6273b8fb51c8e135460d9b8f2f3de7fe29e5ccf6a3432c9cc2d33d05",
+    "cutId": "5244b29cfa7a41a40328b978afa1c4868c9c1fbab0ba3703bdd74a211f782bab",
     "generation": 1,
     "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f"
   },
@@ -807,6 +811,14 @@
       "summary": "Replay unanswered cycle decisions and test the shell boundary",
       "body": "Apply one rule after each successful cycle and keep polling in the conductor. Keep idle sessions intact before compaction, count consecutive committed timeouts and recheck commands after a counted stop. Preserve the decided event before observation and compaction. Quick check 9a84f51f8cb741cab79d196fdc4e6a5e passed 28 targets with 205 saved cases. Two isolated Bash controls caught a lost idle stop and a missed normal stop. No slow run or live loop.",
       "log_sha256": "e34b03d891d7ab9c7309ba88df84f239892f8b3536a45a8bc99101de3ddc8e2f"
+    },
+    {
+      "change_id": "prrwvqzslvnlokqzmpwmruvpolklurrz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Replay mid-turn settlement and exercise the final locked read",
+      "body": "Use the same settlement rule for withdrawal, the recorded verdict and the effect on the turn. Check timely and late publications at the final lock, both stop paths and a display stream whose next message arrives only after silence has been settled. Keep the original timing probe. Quick checks passed all 12 targets. Saved compaction and cycle cases agreed. Bounded controls caught 27 rule changes and five settlement faults. No slow test or live loop.",
+      "log_sha256": "318fb4c4f9192bbbf4d9b2cfdc8e16b1dddbbfd8931874a1b7462b18e5e93f97"
     }
   ],
   "logs": {
@@ -1293,6 +1305,15 @@
       "lines": 19086,
       "gzip_bytes": null,
       "cutId": "0e91135c6273b8fb51c8e135460d9b8f2f3de7fe29e5ccf6a3432c9cc2d33d05",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
+    "318fb4c4f9192bbbf4d9b2cfdc8e16b1dddbbfd8931874a1b7462b18e5e93f97": {
+      "url": null,
+      "bytes": 25465789,
+      "lines": 19235,
+      "gzip_bytes": null,
+      "cutId": "5244b29cfa7a41a40328b978afa1c4868c9c1fbab0ba3703bdd74a211f782bab",
       "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
       "generation": 1
     }

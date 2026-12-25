@@ -53,6 +53,10 @@ def turns(name, log):
 
 
 def answer(turn):
+    if "settlements" in turn:
+        # Only explicit observations establish who could honor stop and whether
+        # the turn had ended by the last read. Do not infer either from duration.
+        return [compaction_watch.settlement(**row) for row in turn["settlements"]]
     asks, says, until, seen = [], [], 0, 0
     for row in turn["compactions"]:
         asks.append(compaction_watch.asks("auto", row["at"] < until))

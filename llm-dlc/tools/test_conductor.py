@@ -5,6 +5,7 @@ import contextlib
 import importlib.util
 import io
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -422,7 +423,7 @@ class Compactions(unittest.TestCase):
 
     def test_only_a_turn_that_can_not_be_told_is_ended_by_a_stop(self):
         mark, pid = Path(self.files["LOOP_WATCH_MARK"]), Path(self.files["LOOP_WATCH_PID"])
-        with mock.patch.object(compaction_watch.os, "kill") as kill:
+        with mock.patch.object(compaction_watch, "tree", return_value=[4000000]), mock.patch.object(compaction_watch.os, "kill") as kill:
             pid.write_text("4000000\n")
             self.assertTrue(self.ask(self.watch(LOOP_WATCH_STOP="yes"), "stop")["takesStop"])
             self.assertFalse(mark.exists() or kill.called, "its agent is told, and the loop ends as after any last cycle")
@@ -448,14 +449,60 @@ class Compactions(unittest.TestCase):
 
     def test_silence_lets_the_turn_go_on(self):
         watch = self.watch(FEATURE_LOOP_CONDUCTOR_WAIT="0")
-        self.ask(watch)
-        watch.waiter.join(2)
+        watch.compacted("auto", 600000, "", 7, boundary="first")
+        watch.waiter.join(5)
+        self.assertFalse(watch.waiter.is_alive())
+        self.assertFalse(watch.over.is_set())
+        self.history.decision.assert_called_once_with(self.history.question.return_value, "timeout-continue")
+        self.assertEqual([e["type"] for e in conductor.read_events(self.dir)], ["compaction"])
         late = conductor.append_event(self.dir, type="compaction", needsVerdict=True, deadline=time.time() - 1)
         self.assertEqual(call("decide", self.dir, late["n"], "stop", "--reason", "too late")[0], 0)
         watch._settle(late, "compacted", None)
+        self.assertTrue(Path(self.files["LOOP_WATCH_NOTES"]).exists())
         self.assertEqual(Path(self.files["LOOP_WATCH_NOTES"]).read_text().count("no verdict came from the conductor"), 2)
         self.assertFalse(Path(self.files["LOOP_WATCH_MARK"]).exists())
         self.assertEqual([call.args[1] for call in self.history.decision.call_args_list], ["timeout-continue"] * 2)
+
+    def test_turn_end_uses_the_final_locked_answer_or_withdraws_the_question(self):
+        import fcntl
+
+        read, append = conductor.read_verdict, conductor.append_event
+        for written, expected in ((99, "stop"), (100, "withdrawn"), (None, "withdrawn")):
+            event = append(self.dir, type="compaction", needsVerdict=True, deadline=100)
+            watch = self.watch(LOOP_WATCH_STOP="yes")
+            watch.over.set()
+            seen = []
+
+            def locked():
+                with (self.dir / "commands.lock").open("a") as other:
+                    self.assertRaises(BlockingIOError, fcntl.flock, other, fcntl.LOCK_EX | fcntl.LOCK_NB)
+
+            def observe(directory, n, *deadline):
+                if seen:
+                    locked()
+                seen.append(deadline)
+                answer = read(directory, n, *deadline)
+                if len(seen) == 1 and written is not None:
+                    # The first read missed an answer accepted just before the final look.
+                    with (directory / "commands.lock").open("a") as writer:
+                        fcntl.flock(writer, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                        path = conductor.verdict_path(directory, n)
+                        path.write_text(json.dumps(dict(verdict="stop", reason="done")))
+                        os.utime(path, (written, written))
+                return answer
+
+            def withdraw(*args, **kwargs):
+                locked()
+                return append(*args, **kwargs)
+
+            with self.subTest(written=written), mock.patch.object(conductor, "read_verdict", observe), \
+                    mock.patch.object(conductor, "append_event", withdraw):
+                watch._settle(event, "compacted", event["n"])
+                self.assertEqual(seen, [(), (100,)])
+                self.history.decision.assert_called_with(event["n"], expected)
+                withdrawals = [e["event"] for e in conductor.read_events(self.dir)[event["n"]:] if e["type"] == "withdrawn"]
+                self.assertEqual(withdrawals, [event["n"]] if expected == "withdrawn" else [])
+                self.assertFalse(Path(self.files["LOOP_WATCH_MARK"]).exists())
 
 
 if __name__ == "__main__":

@@ -52,6 +52,12 @@ def follows(verdict: str | None, over: bool, takes_stop: bool) -> str:
     return "withdrawn" if over and verdict is None else "goes on"
 
 
+def settlement(verdict: str | None, over: bool, takes_stop: bool) -> dict:
+    """What the final locked observation means for the turn and its history."""
+    outcome = follows(verdict, over, takes_stop)
+    return {"outcome": outcome, "record": verdict or ("withdrawn" if outcome == "withdrawn" else "timeout-continue")}
+
+
 def tree(pid: int) -> list[int]:
     """The process and its descendants, so that a test run it started doesn't outlive the turn."""
     found = [pid]
@@ -113,13 +119,14 @@ class Watch:
             verdict = conductor.read_verdict(self.directory, event["n"])
         with conductor.command_lock(self.directory):  # as every answer: one either came before this last look or is refused
             verdict, over = conductor.read_verdict(self.directory, event["n"], event["deadline"]), self.over.is_set()
-            if verdict is None and over:
+            word, reason = (verdict or {}).get("verdict"), (verdict or {}).get("reason")
+            result = settlement(word, over, self.takes_stop)
+            if result["outcome"] == "withdrawn":
                 conductor.append_event(self.directory, type="withdrawn", event=event["n"],
                                        note="the turn ended by itself before a verdict came: nothing to judge")
-        word, reason = (verdict or {}).get("verdict"), (verdict or {}).get("reason")
         if self.history:
-            self.history.decision(asked, word or ("withdrawn" if over else "timeout-continue"))
-        outcome = follows(word, over, self.takes_stop)
+            self.history.decision(asked, result["record"])
+        outcome = result["outcome"]
         if outcome == "withdrawn":
             self.say(f"the turn ended before the conductor answered event {event['n']}")
         elif outcome == "ended":
