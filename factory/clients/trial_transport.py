@@ -181,7 +181,8 @@ class Pi:
                                        live=live)
         return checkpoint, pi.observe(added, pending, self.events)
 
-    def run(self, operation, text, capture=None, *, submitted=None, on_tool=None, authorize=None, timeout=20):
+    def run(self, operation, text, capture=None, *, submitted=None, on_tool=None, authorize=None, timeout=20,
+            transcript=None):
         self.events.clear()
         self.verify()
         pending = self.binding.begin(operation, text, attempt=authorize() if authorize else None)
@@ -214,7 +215,10 @@ class Pi:
                 self.events.append(row)
                 if kind == "tool_execution_start":
                     require((capture or on_tool) and not cut, "unexpected shell call")
-                    cut, observation = self.snapshot(pending, self.request("get_entries"))
+                    live = self.request("get_entries")
+                    cut, observation = self.snapshot(pending, live)
+                    if transcript:
+                        transcript(cut, live, active=True)
                     (capture or on_tool)(cut, observation)
                 if kind == "agent_settled":
                     require(capture or acknowledged, "missing Pi acknowledgement")
@@ -235,6 +239,8 @@ class Pi:
             keep_terminal(self.binding, cut, state=state, live=live, events=self.events)
             return  # simulate a crash after settlement but before advancing the binding
         checkpoint, observed = self.snapshot(pending, live, cut)
+        if transcript:
+            transcript(checkpoint, live, active=False)
         self.binding.finish(checkpoint, observed)
         return observed
 
@@ -385,7 +391,8 @@ class OpenCode:
             require(oc.identity(info, record["cwd"]) == native, "changed OpenCode identity")
             opencode_messages.verify(native, previous=record["checkpoint"], **self.snapshot(native))
 
-    def run(self, operation, text, capture=None, *, submitted=None, on_tool=None, authorize=None, timeout=30):
+    def run(self, operation, text, capture=None, *, submitted=None, on_tool=None, authorize=None, timeout=30,
+            transcript=None):
         self.verify()
         record = self.binding.record
         native = record["native"]
@@ -406,12 +413,16 @@ class OpenCode:
             checkpoint, observed = opencode_messages.observe(native, record["checkpoint"], pending, cut=cut, **snapshot)
             if observed.call and not cut:
                 require((capture or on_tool) and not observed.finished, "unexpected or missed OpenCode shell")
+                if transcript:
+                    transcript(checkpoint, snapshot["messages"], active=True)
                 (capture or on_tool)(checkpoint, observed)
                 cut = checkpoint
             if observed.reply or observed.compacted:
                 if capture:
                     keep_terminal(self.binding, cut, **snapshot)
                     return  # same crash point as the Pi trial
+                if transcript:
+                    transcript(checkpoint, snapshot["messages"], active=False)
                 self.binding.finish(checkpoint, observed)
                 return observed
             time.sleep(.04)

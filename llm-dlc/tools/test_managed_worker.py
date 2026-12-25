@@ -225,6 +225,45 @@ class Managed(unittest.TestCase):
             self.assertFalse(busy.exists())
             self.assertTrue(all(p.is_dir() for p in (reserved, stored, legacy, unknown)))
 
+    def test_kill_between_first_intent_and_rename_is_provably_unstarted(self):
+        folder = self.state / "offline"
+        folder.mkdir(parents=True)
+        path = self.state / (self.sid + ".json")
+        store = folder / self.sid
+        record = dict(schema=worker.SCHEMA, session=self.sid, client="pi", folder=str(self.cwd), queueEligible=False,
+                      status="pending", operation="prompt", attempts=1, thread=str(uuid.uuid4()), attemptId=str(uuid.uuid4()))
+        with ExitStack() as stack:
+            with worker.claimed(folder, self.sid):
+                stage = Path(stack.enter_context(worker.provisional(folder, self.sid)))
+                # Stop at the rename. A killed process never runs its own exception handler.
+                continuity.persist(stage / ".intent", record)
+                os.link(stage / ".intent", path)
+            with self.assertRaises(Problem):
+                worker.reconcile("opencode", self.sid, self.cwd, self.state, adapter.now)
+            self.assertTrue(path.exists())
+            worker.reclaim_launches(folder)
+            self.assertTrue(stage.exists())
+            with patch.object(worker, "exchange") as launch:
+                outcome = worker.reconcile("pi", self.sid, self.cwd, self.state, adapter.now)
+                launch.assert_not_called()
+            self.assertEqual(outcome["status"], "unstarted")
+            self.assertFalse(path.exists() or store.exists() or stage.exists())
+
+    def test_a_copy_of_the_intent_is_not_proof_and_a_rename_failure_rolls_back(self):
+        folder = self.state / "offline"
+        folder.mkdir(parents=True)
+        path = self.state / (self.sid + ".json")
+        store = folder / self.sid
+        record = dict(status="pending", operation="prompt", attempts=1)
+        with worker.claimed(folder, self.sid) as guard, worker.provisional(folder, self.sid) as scratch:
+            stage = Path(scratch)
+            with patch.object(os, "rename", side_effect=OSError), self.assertRaises(OSError):
+                worker.admit_first(stage, store, path, record)
+            self.assertFalse(path.exists() or store.exists())
+            continuity.persist(path, record)
+            self.assertFalse(worker.undo_preflight(folder, self.sid, guard, record))
+            self.assertTrue(path.exists() and stage.exists())
+
     def test_a_launch_waits_while_a_neighbour_clears_its_abandoned_preflight(self):
         folder = self.state / "offline"
         folder.mkdir(parents=True)
@@ -372,6 +411,9 @@ class Managed(unittest.TestCase):
         given = json.loads(Path(public["attempt"]).with_suffix(".given.json").read_bytes())
         self.assertEqual(given["prompt"]["sha256"], sha256(text.encode()))
         self.assertNotIn("Second line", str(given))
+        first_cut = json.loads(self.call("transcript", client, "--cut", "1"))
+        self.assertEqual(first_cut["phase"], "running")
+        self.assertNotIn("Second line", str(first_cut))
         self.call("run", wrong, *self.plan, "wrong", code=1)
         self.call("run", client, *self.plan, "--sandbox", "workspace-write", "changed access", code=1)
         self.call("run", client, *self.plan[:-2], "missing skill", code=1)
@@ -388,6 +430,9 @@ class Managed(unittest.TestCase):
         self.assertTrue(all(row["thread_id"] == handle for row in first + compact + final))
         self.assertEqual(final[-1]["subtype"], "success")
         self.assertNotEqual(first[1]["message"]["content"][0]["id"], final[1]["message"]["content"][0]["id"])
+        transcript = json.loads(self.call("transcript", client))
+        self.assertEqual((transcript["cuts"], transcript["compactions"], transcript["phase"]), (5, 1, "settled"))
+        self.assertEqual(first_cut["id"], json.loads(self.call("transcript", client, "--cut", "1"))["id"])
         before = json.loads(self.call("binding"))
         self.assertEqual(before["attempts"], 3)
         raw = self.doc.read_bytes()

@@ -248,6 +248,14 @@
       "log_sha256": "8c2e5d127055cb1ee6b104bb5e98bb5b4e9b9ebeb7445ee8f8a44ada79104e40"
     },
     {
+      "change_id": "umzmwwonuxumuqrzqutzvzqplnorvnor",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Rebuild offline context the way the pinned clients do",
+      "body": "The transcript reader rebuilt a conversation's context differently from the clients in three cases. Pi 1.11.0 stores a context edit as an object with the new content, and the reader expected the bare content, so any such edit made the replay fail. A second compaction whose kept range reaches back past the first brought the older summary back, which Pi leaves out. OpenCode 2.6.7 keeps the newest exchange beside a summary once there are two, and refers to it by message ID. The reader dropped that reference, so the exchange was missing without a notice.\n\nThe reader now follows the pinned sources. It refuses text that a Pi extension added for the model instead of leaving it out silently. The guide says that a session with a gap is not captured any further.\n\nFour tests in the clients' own formats failed before the fix. Saved sessions of earlier runs of both stock clients replay at every step, with the same counts as before. The quick tests and 163 replays passed, and so did both scripted lifecycles and trials, the test lint and the guide links. Scripted launches killed or stopped just before the store moves all recovered by reconcile and by a new launch. The remaining slow tests were not run, and neither stock client was started.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "9802d2d257fe380d24b369fe68db4cf3eb318cdbcfa08534a28a8ad47c6f3781"
+    },
+    {
       "change_id": "nusplnlnvnvtzumsnwupkvstoqlrzovr",
       "commit_id": null,
       "immutable": false,
@@ -356,6 +364,15 @@
       "stream": "76a8c58f-df10-4c50-83a0-5f793297776b",
       "generation": 1
     },
+    "9802d2d257fe380d24b369fe68db4cf3eb318cdbcfa08534a28a8ad47c6f3781": {
+      "bytes": 3530642,
+      "lines": 3137,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "97d15af211d6949b1dd690941d6b7085898eae35545786f821a5eb7a5d6517a8",
+      "stream": "76a8c58f-df10-4c50-83a0-5f793297776b",
+      "generation": 1
+    },
     "a604fe68fe53963cb18fe38b5d5fe9c9f34b296f935b405b1b09b20df736b25a": {
       "bytes": 1242182,
       "lines": 1115,
@@ -384,10 +401,10 @@
       "generation": 1
     },
     "ffe124f967f3b53a386c09ce1bd8e78014bf4b1efbd21a6e2d83cca2f2b3d02f": {
-      "url": null,
       "bytes": 3548098,
       "lines": 3161,
       "gzip_bytes": null,
+      "url": null,
       "cutId": "bda0432ed81783bef410ec300bed05a2fd16dedd274433c918da02e9aa1d6bd5",
       "stream": "76a8c58f-df10-4c50-83a0-5f793297776b",
       "generation": 1

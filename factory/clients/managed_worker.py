@@ -156,8 +156,8 @@ def claimed(folder, trace):
     with ExitStack() as held:
         with (folder / ".reclaim.lock").open("a") as gate:
             fcntl.flock(gate, fcntl.LOCK_SH)
-            held.enter_context(exclusive(folder / (trace + ".lock")))
-        yield
+            guard = held.enter_context(exclusive(folder / (trace + ".lock")))
+        yield guard
 
 
 @contextmanager
@@ -166,6 +166,47 @@ def provisional(folder, trace):
     with tempfile.TemporaryDirectory(dir=folder, prefix=f".launch-{trace}-") as scratch:
         os.link(folder / (trace + ".lock"), Path(scratch) / ".owner", follow_symlinks=False)
         yield scratch
+
+
+def admit_first(stage, store, path, record):
+    """The public intent and provisional copy are the same file until the store moves."""
+    intent = stage / ".intent"
+    persist(intent, record)
+    try:
+        os.link(intent, path)
+        sync_directory(path.parent)
+        os.rename(stage, store)
+    except BaseException:
+        # A regular launch error must not leave an orphan when the temporary
+        # directory exits. SIGKILL instead leaves both links for undo_preflight.
+        if intent.exists() and path.is_file() and os.path.samestat(intent.lstat(), path.lstat()):
+            path.unlink()
+            sync_directory(path.parent)
+        raise
+    sync_directory(store.parent)
+    (store / ".intent").unlink()
+    (store / ".owner").unlink()
+    sync_directory(store)
+
+
+def undo_preflight(folder, trace, guard, record):
+    """Recover only before the rename. A missing store alone proves nothing about delivery."""
+    if (record.get("status") != "pending" or record.get("operation") != "prompt"
+            or record.get("attempts") != 1 or os.path.lexists(folder / trace)):
+        return False
+    path = folder.parent / (trace + ".json")
+    for stage in folder.glob(f".launch-{trace}-*"):
+        intent = stage / ".intent"
+        if (stage.is_symlink() or not stage.is_dir() or intent.is_symlink() or not intent.is_file()
+                or not (stage / ".owner").is_file()):
+            continue
+        if (os.path.samestat((stage / ".owner").lstat(), os.fstat(guard.fileno()))
+                and os.path.samestat(intent.lstat(), path.lstat())):
+            path.unlink()
+            sync_directory(path.parent)
+            shutil.rmtree(stage)
+            return True
+    return False
 
 
 def reclaim_launches(folder):
@@ -215,7 +256,7 @@ def reconcile(client, trace, cwd, state, now):
     store = folder / trace
     path = state.resolve() / (trace + ".json")
     try:
-        with claimed(folder, trace):
+        with claimed(folder, trace) as guard:
             require(path.resolve() == path and store.resolve() == store, "moved offline binding")
             record = json.loads(path.read_bytes())
             require(record["schema"] == SCHEMA and record["client"] == client and record["session"] == trace
@@ -224,6 +265,8 @@ def reconcile(client, trace, cwd, state, now):
             if recovered:
                 require(record["operation"] in ("prompt", "compact") and str(uuid.UUID(record["attemptId"])) == record["attemptId"],
                         "invalid offline attempt")
+                if undo_preflight(folder, trace, guard, record):
+                    return dict(client=client, session=trace, status="unstarted", operation="prompt", recovered=True)
                 with exclusive(store / "bindings" / (trace + ".lock")):
                     checkpoint = completion(store, record)
                     record.update(checkpoint=checkpoint, status="ready", updated=now())
@@ -360,11 +403,14 @@ def run(args, cwd, state, prompt, *, emit, observer, resume, attempt_path, now):
         reclaim_launches(folder)
         store = folder / trace
         path = state / (trace + ".json")
-        with claimed(folder, trace):
+        with claimed(folder, trace) as guard:
             before = resume(trace, cwd)
             selection = dict(schema=SCHEMA, session=trace, folder=str(cwd), build=build, instructionsSha256=doc, **selected)
             if before:
                 require(all(before.get(k) == v for k, v in selection.items()), "changed offline session selection")
+                if undo_preflight(folder, trace, guard, before):
+                    before = resume(trace, cwd)  # recheck a caller's required original thread
+            if before:
                 require(ready(before, state, cwd, trace), "offline session needs reconciliation")
                 # The stock clients can refuse this. Asked after the attempt is pending, their answer would block the session.
                 require(not compact or before["operation"] != "compact", "already compacted, with no turn since")
@@ -404,11 +450,10 @@ def run(args, cwd, state, prompt, *, emit, observer, resume, attempt_path, now):
                         if kind == "prepared":
                             require(not admitted and row["reservation"] == request["reservation"],
                                     "unmatched offline preflight")
-                            persist(path, record)
-                            if not before:
-                                os.rename(scratch, store)
-                                (store / ".owner").unlink()
-                                sync_directory(folder)
+                            if before:
+                                persist(path, record)
+                            else:
+                                admit_first(Path(scratch), store, path, record)
                             admitted = True
                             continue
                         if kind == "error":
@@ -444,6 +489,9 @@ def run(args, cwd, state, prompt, *, emit, observer, resume, attempt_path, now):
                             raise Problem("unexpected offline record")
             require(done, "no confirmed offline result")
             require(completion(store.resolve(), record) == done["checkpoint"], "changed private checkpoint")
+            if done.get("transcriptGap"):
+                print("offline transcript has a gap", file=sys.stderr)
+                common["transcriptGap"] = True
             record.update(checkpoint=done["checkpoint"], status="ready", updated=now())
             persist(path, record)
             if compact:

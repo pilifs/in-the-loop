@@ -255,6 +255,7 @@ def stop_on_eof():
 
 def managed(client, provider, archive, request):
     """The sandbox end of agent_client. Only verified progress crosses this pipe."""
+    from factory.clients.offline_transcript import Recorder
     os.umask(0o077)
     require(request["policy"] == 2 and request["skills"] == policy.selection(request["skills"]),
             "unexpected offline policy")
@@ -300,10 +301,11 @@ def managed(client, provider, archive, request):
             print(json.dumps(dict(kind="tool", id=tool)), flush=True)
             persist(gate, dict(mode=request["sandbox"], skills=request["skills"]))
 
+        transcript = Recorder(binding)
         with worker(command, binding, env, skills=provider.skills) as session:
             provider.denied = session.denied_skills if client == "opencode" else ()
             result = session.run(operation, request["prompt"], submitted=submitted, on_tool=started,
-                                 authorize=authorize, timeout=request["timeout"])
+                                 authorize=authorize, timeout=request["timeout"], transcript=transcript)
         expected = ["compact"] if operation == "compact" else ["first", "result"]
         require(provider.calls == expected and not provider.unexpected, "unexpected offline provider activity")
         if operation == "prompt":
@@ -313,7 +315,8 @@ def managed(client, provider, archive, request):
         # A lost final pipe write must never require a second delivery.
         persist(binding.path.with_suffix(".settled"), dict(reservation=request["reservation"], checkpoint=checkpoint))
         print(json.dumps(dict(kind="completed", operation=operation, build=build, tool=tool,
-                              reply=result.reply, compacted=result.compacted, checkpoint=checkpoint)), flush=True)
+                              reply=result.reply, compacted=result.compacted, checkpoint=checkpoint,
+                              transcriptGap=transcript.gap)), flush=True)
 
 
 def main():

@@ -1,0 +1,405 @@
+"""Run the worker transports against synthetic memory-only replies, reopening the files between operations."""
+from contextlib import redirect_stdout
+from copy import deepcopy
+from io import StringIO
+import json
+import os
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch
+import uuid
+
+from factory.base.problem import Problem
+from factory.clients import agent_client, continuity, managed_worker, offline_transcript as transcript, pi_client
+from factory.clients.trial_transport import Pi, OpenCode
+from cache_files import sha256
+import pi_transcript
+import opencode_transcript
+import trace_cut
+
+
+def lines(entries):
+    return b"".join(json.dumps(entry).encode() + b"\n" for entry in entries)
+
+
+def text(value):
+    return dict(type="text", text=value)
+
+
+class Conversation(unittest.TestCase):
+    def setUp(self):
+        # Test the bytes and reopen each checkpoint without waiting on real disk barriers.
+        self.enterContext(patch("os.fsync", return_value=None))
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.cwd = Path(tmp.name).resolve()
+        self.state = self.cwd / "state"
+        self.trace = str(uuid.uuid4())
+        self.store = self.state / "offline" / self.trace
+        self.path = self.store / "bindings" / (self.trace + ".json")
+        self.path.parent.mkdir(parents=True)
+        self.host = self.state / (self.trace + ".json")
+        self.file = self.store / "profile/sessions/pi.jsonl"
+        self.file.parent.mkdir(parents=True)
+        self.entries = []
+        self.info = dict(id="ses_private", projectID="p", location=dict(directory="/lab/a"),
+                         model=dict(providerID="fixture", id="local"), time=dict(created=1))
+        self.header = dict(type="session", version=3, id="pi:private", cwd="/lab/a", timestamp="now")
+
+    def initialize(self, client):
+        self.client = client
+        self.public = dict(schema=managed_worker.SCHEMA, client=client, session=self.trace, folder=str(self.cwd),
+                           queueEligible=False, build={}, thread=str(uuid.uuid4()), instructionsSha256="doc",
+                           policy=2, sandbox="read-only", skills={})
+        build = continuity.digest([{}, self.public["thread"], "doc", 2, "read-only", {}])
+        continuity.persist(self.path, dict(session=self.trace, trace=self.trace, client=client, state="creating",
+            provider="fixture", model="local", cwd="/lab/a", profile="/lab/profile", build=build))
+
+    def inspect(self, number=None):
+        return transcript.describe(self.client, self.trace, self.cwd, self.state, number)
+
+    def operation(self, operation, prompt=""):
+        # Each invocation starts with just the persisted binding, not the previous transport object.
+        binding = continuity.Binding(self.path, json.loads(self.path.read_bytes()))
+        recorder = transcript.Recorder(binding)
+        attempt = str(uuid.uuid4())
+        self.public.update(status="pending", operation=operation, attemptId=attempt, promptSha256=sha256(prompt.encode()))
+        continuity.persist(self.host, self.public)
+
+        def started(cut, observation):
+            self.assertEqual(self.inspect()["phase"], "running")
+            self.assertEqual(observation.command, "inspect")
+            at = json.loads(self.path.read_bytes())
+            _, view = transcript.replay(self.store, at)
+            self.assertEqual(view.history[-1]["message"]["content"][0]["type"], "tool_use")
+
+        if self.client == "opencode":
+            session = self.open_code(binding)
+        else:
+            session = self.pi(binding)
+        with (patch.object(pi_client, "read_session", side_effect=lambda native: self.file.read_bytes()),
+              patch("factory.clients.trial_transport.time.sleep")):
+            observed = session.run(operation, prompt, on_tool=started, authorize=lambda: attempt, transcript=recorder)
+        self.assertFalse(recorder.gap)
+        self.assertEqual(observed.compacted, operation == "compact")
+        self.public.update(status="ready", checkpoint=sha256(self.path.read_bytes()))
+        continuity.persist(self.host, self.public)
+        self.assertEqual(self.inspect()["phase"], "settled")
+
+    def open_code(self, binding):
+        session = OpenCode(1, "", binding)
+        def http(path, body=None, **options):
+            if body is None or path == "session":
+                return self.info
+            mid = body["id"]
+            self.info["time"]["busy"] = len(self.entries) + 2
+            if path.endswith("/compact"):
+                self.entries.append(dict(id=mid, type="compaction", summary="remember this", status="completed",
+                                         reason="manual", credentialID="omit-profile"))
+            else:
+                self.entries.append(dict(id=mid, type="user", text=body["text"]))
+                tool = dict(type="tool", id="call-" + mid, name="shell",
+                            state=dict(status="running", input=dict(command="inspect")))
+                self.entries.append(dict(id=mid+"a", type="assistant", agent="build", model=self.info["model"], time=dict(created=3),
+                                         content=[dict(type="reasoning", text="omit-reasoning"), tool]))
+            return dict(id=mid, sessionID=self.info["id"])
+
+        def snapshot(native, **options):
+            if binding.record.get("pending"):
+                last = self.entries[-1]
+                if last["type"] == "assistant":
+                    tool = last["content"][-1]
+                    if not getattr(session, "shown", False):
+                        session.shown = True
+                        return dict(messages=deepcopy(self.entries), inbox=[], info=self.info)
+                    tool["state"].update(status="completed", content=[text("output")],
+                                         metadata=dict(status="completed", exit=0))
+                    last.update(time=dict(created=3, completed=4), finish="tool-calls")
+                    self.entries.append(dict(type="assistant", id=last["id"]+"b", model=self.info["model"],
+                                             finish="stop", time=dict(created=5, completed=6), content=[text("reply")]))
+                end = len(self.entries) + 2
+                self.entries.append(dict(type="idle", id=last["id"]+"i", outcome="succeeded", time=dict(created=end)))
+                self.info["time"]["idle"] = end
+                self.info["outcome"] = "succeeded"
+            return dict(messages=deepcopy(self.entries), inbox=[], info=self.info)
+
+        session.http, session.snapshot = http, snapshot
+        return session
+
+    def pi(self, binding):
+        session = Pi(None, binding)
+        pending = []
+        def add(kind, **fields):
+            parent = self.entries[-1]["id"] if self.entries else None
+            e = dict(type=kind, id="pi"+str(len(self.entries)), parentId=parent, **fields)
+            self.entries.append(e)
+            with self.file.open("ab") as out:
+                out.write(lines([e] if parent else [self.header, e]))
+
+        def request(command, **kwargs):
+            if command == "get_state":
+                return dict(sessionId=self.header["id"], sessionFile="/lab/profile/sessions/pi.jsonl", isStreaming=False,
+                            pendingMessageCount=0, isCompacting=False, thinkingLevel="off", model=dict(provider="fixture", id="local"))
+            if command == "compact":
+                add("compaction", firstKeptEntryId=self.entries[-1]["id"], summary="remember this",
+                    systemMessage=dict(role="system", content="omit-instructions"))
+                return {}
+            self.assertEqual(command, "get_entries")
+            return dict(entries=deepcopy(self.entries), leafId=self.entries[-1]["id"] if self.entries else None)
+
+        def send(command, message):
+            self.assertEqual(command, "prompt")
+            if not self.entries:
+                add("message", message=dict(role="system", content="omit-instructions"))
+            add("message", message=dict(role="user", content=[text(message)]))
+            call = dict(type="toolCall", name="bash", id="private"+str(len(self.entries)), arguments=dict(command="inspect"))
+            base = dict(role="assistant", provider="fixture", model="local")
+            add("message", message=dict(base, stopReason="toolUse", content=[call, dict(type="thinking", thinking="omit-reasoning")]))
+            final = dict(base, stopReason="stop", content=[text("reply")])
+            pending.extend([dict(type="response", id="r", command="prompt", success=True, data=dict(disposition="started")),
+                            dict(type="tool_execution_start", toolName="bash", args=call["arguments"], toolCallId=call["id"]),
+                            dict(type="message_end", message=final), dict(type="agent_settled", aborted=False)])
+            return "r"
+
+        def read(deadline):
+            event = pending.pop(0)
+            if event["type"] == "message_end":
+                add("message", message=dict(role="toolResult", toolCallId=self.entries[-1]["message"]["content"][0]["id"],
+                                            content=[text("output")], isError=False))
+                add("message", message=event["message"])
+            return event
+        session.request, session.send, session.read = request, send, read
+        return session
+
+    def exercise(self, client):
+        self.initialize(client)
+        self.operation("prompt", "first private prompt")
+        first = self.inspect(1)
+        self.assertEqual((first["historyRecords"], self.inspect()["historyRecords"]), (2, 4))
+        self.operation("compact")
+        self.operation("prompt", "second private prompt")
+        self.assertEqual((self.inspect()["cuts"], self.inspect()["compactions"]), (5, 1))
+        self.assertEqual(self.inspect(1)["id"], first["id"])
+        record = json.loads(self.path.read_bytes())
+        _, view = transcript.replay(self.store, record)
+        self.assertEqual(len(view.history), 9)
+        for n in range(1, 6):
+            _, earlier = transcript.replay(self.store, record, n)
+            self.assertEqual(earlier.history, view.history[:len(earlier.history)])
+        self.assertIn("first private prompt", str(view.history))
+        self.assertNotIn("first private prompt", str(view.context))
+        self.assertIn("second private prompt", str(view.context))
+        self.assertIn("remember this", str(view.context))
+        self.assertNotIn("remember this", str(view.history))
+        self.assertNotIn("omit-", str(view))
+        self.assertEqual(len({r["uuid"] for r in view.history}), 9)
+        self.assertTrue(all(r["sessionId"] == self.trace for r in view.history))
+        self.assertEqual(view.history[1]["message"]["content"][0]["id"],
+                         view.history[2]["message"]["content"][0]["tool_use_id"])
+        normalized, count = trace_cut.normalize(view.history)
+        self.assertEqual(count, len(view.history))
+        self.assertEqual(normalized[4]["subtype"], "compact_boundary")
+        out = StringIO()
+        with patch.dict(os.environ, AGENT_CLIENT_STATE=str(self.state)), redirect_stdout(out):
+            self.assertEqual(agent_client.main(["transcript", "--client", client, "--session", self.trace,
+                                                "--cut", "1", "--cwd", str(self.cwd)]), 0)
+        self.assertEqual(json.loads(out.getvalue())["id"], first["id"])
+        self.assertNotIn("private", out.getvalue())
+        path = transcript.source(self.store, record)
+        raw = path.read_bytes()
+        with path.open("ab") as stream:
+            stream.write(b'{"unfinished"')
+        self.assertEqual(self.inspect(1)["id"], first["id"])
+        path.write_bytes(raw[:first["bytes"]])
+        with self.assertRaises(Problem):
+            self.inspect()
+        self.assertEqual(self.inspect(1)["id"], first["id"])
+        path.write_bytes(b" " + raw[1:])
+        with self.assertRaises(Problem):
+            self.inspect(1)
+
+    def test_opencode_reopens_running_and_settled_cuts(self):
+        self.exercise("opencode")
+
+    def test_pi_reopens_running_and_settled_cuts(self):
+        self.exercise("pi")
+
+    def test_foreign_or_rewritten_checkpoints_never_select_a_transcript(self):
+        self.initialize("opencode")
+        self.operation("prompt", "hello")
+        with self.assertRaises(Problem):
+            transcript.describe("pi", self.trace, self.cwd, self.state)
+        with self.assertRaises(Problem):
+            transcript.describe(self.client, self.trace, self.state, self.state)
+        for n in (0, -1, 3):
+            with self.assertRaises(Problem):
+                self.inspect(n)
+        changed = json.loads(self.path.read_bytes())
+        changed["transcript"][0]["bytes"] += 1
+        with self.assertRaisesRegex(Problem, "inconsistent"):
+            transcript.replay(self.store, changed)
+        changed = json.loads(self.path.read_bytes())
+        changed["native"]["id"] = "ses_other"
+        with self.assertRaisesRegex(Problem, "inconsistent"):
+            transcript.replay(self.store, changed)
+        continuity.persist(self.host, dict(self.public, thread=str(uuid.uuid4())))
+        with self.assertRaises(Problem):
+            self.inspect(1)
+
+    def test_exact_duplicate_and_torn_append_keep_the_first_cut_unchanged(self):
+        self.initialize("opencode")
+        self.operation("prompt", "first")
+        record = json.loads(self.path.read_bytes())
+        path = transcript.source(self.store, record)
+        self.assertEqual(path.stat().st_mode & 0o777, 0o600)
+        raw = path.read_bytes()
+        self.assertNotIn(b"omit-", raw)
+        original, final = record["transcript"]
+        # Replay the same verified terminal snapshot after an interrupted source append.
+        record.update(pending=record["last"], state="pending", transcript=[original])
+        binding = continuity.Binding(self.path, record)
+        path.write_bytes(raw[:-7])
+        for _ in range(2):
+            answer = transcript.capture(binding, record["checkpoint"], self.entries, active=False)
+            self.assertEqual(answer, final)
+            self.assertEqual(path.read_bytes(), raw)
+        self.assertEqual(len(binding.record["transcript"]), 2)
+        changed = deepcopy(self.entries)
+        changed[-2]["content"] = [text("changed")]
+        with self.assertRaises(Problem):
+            transcript.capture(binding, record["checkpoint"], changed, active=False)
+        self.assertEqual(path.read_bytes(), raw)
+        path.write_bytes(raw[:-1] + b"?")
+        with self.assertRaisesRegex(Problem, "changed OpenCode transcript prefix"):
+            opencode_transcript.append(path, self.trace, record["checkpoint"], self.entries, original, active=False)
+        self.assertEqual(path.read_bytes()[-1:], b"?")
+
+    def test_capture_failure_does_not_dispatch_again_or_claim_a_complete_cut(self):
+        self.initialize("opencode")
+        self.operation("prompt", "first")
+        binding = continuity.Binding(self.path, json.loads(self.path.read_bytes()))
+        saved = self.inspect()["id"]
+        pending = binding.begin("compact")
+        recorder = transcript.Recorder(binding)
+        with patch.object(opencode_transcript, "append", side_effect=OSError) as append:
+            recorder({"count": 10}, [], active=False)
+            recorder({"count": 10}, [], active=False)
+        self.assertEqual(append.call_count, 1)
+        self.assertTrue(recorder.gap)
+        self.assertEqual(pending, binding.record["pending"])
+        binding.finish(dict(count=10), continuity.Observation(compacted=True))
+        with self.assertRaisesRegex(Problem, "gap"):
+            transcript.replay(self.store, binding.record)
+        old, _ = transcript.replay(self.store, binding.record, 2)
+        self.assertEqual(old["id"], saved)
+
+    def test_pi_branch_relative_edits_and_retained_tail(self):
+        record = dict(trace=self.trace, native=dict(id=self.header["id"]), cwd="/lab/a")
+        entries = [
+            dict(type="message", id="sys", parentId=None, message=dict(role="system", content="old rules")),
+            dict(type="message", id="u", parentId="sys", message=dict(role="user", content="old question")),
+            dict(type="message", id="a", parentId="u", message=dict(role="assistant", content=[text("discarded A")])),
+            dict(type="branch_summary", id="b", parentId="u", fromId="a", summary="branch B summary"),
+            dict(type="message", id="kept", parentId="b", message=dict(role="assistant", content=[text("answer")])),
+            dict(type="compaction", id="c", parentId="kept", summary="condensed", firstKeptEntryId="kept",
+                 systemMessage=dict(role="system", content="new rules", tools=["bash"])),
+            dict(type="context_edit", id="e", parentId="c", targetId="kept", replacement=dict(content="edited")),
+            dict(type="context_edit", id="drop", parentId="e", targetId="kept", replacement=None),
+        ]
+        raw = lines([self.header, *entries])
+        def view(leaf):
+            return pi_transcript.read(raw, record, leaf)
+        self.assertIn("discarded A", str(view("drop").history))
+        self.assertIn("discarded A", str(view("a").context))
+        self.assertNotIn("discarded A", str(view("b").context))
+        self.assertIn("branch B summary", str(view("b").context))
+        self.assertNotIn("branch B summary", str(view("c").context))
+        self.assertIn("answer", str(view("c").context))
+        self.assertNotIn("answer", str(view("e").context))
+        self.assertIn("edited", str(view("e").context))
+        self.assertNotIn("edited", str(view("drop").context))
+        self.assertNotEqual(view("b").context[0]["sha256"], view("c").context[0]["sha256"])
+        self.assertNotIn("new rules", str(view("c")))
+        entries[5]["firstKeptEntryId"] = "c"
+        none = pi_transcript.read(lines([self.header, *entries]), record, "c")
+        self.assertNotIn("answer", str(none.context))
+        entries[5]["firstKeptEntryId"] = "a"
+        with self.assertRaisesRegex(Problem, "retained range"):
+            pi_transcript.read(lines([self.header, *entries]), record, "c")
+        with self.assertRaisesRegex(Problem, "unknown Pi leaf"):
+            view("missing")
+
+    def test_pi_edits_replace_the_content_of_any_role(self):
+        # session-manager.ts of the pinned release: a replacement is {"content": text or blocks}, or null.
+        record = dict(trace=self.trace, native=dict(id=self.header["id"]), cwd="/lab/a")
+        call = dict(type="toolCall", id="call", name="bash", arguments=dict(command="inspect"))
+        entries = [
+            dict(type="message", id="u", parentId=None, message=dict(role="user", content=[text("original")])),
+            dict(type="message", id="a", parentId="u", message=dict(role="assistant", content=[text("original"), call])),
+            dict(type="message", id="r", parentId="a", message=dict(role="toolResult", toolCallId="call",
+                                                                     content=[text("original")], isError=False))]
+        for target in entries:
+            for content in ("edited", [text("edited")]):
+                change = dict(type="context_edit", id="e", parentId="r", targetId=target["id"], replacement=dict(content=content))
+                view = pi_transcript.read(lines([self.header, *entries, change]), record, "e")
+                self.assertEqual((str(view.context).count("original"), str(view.context).count("edited")), (2, 1))
+                self.assertEqual((str(view.history).count("original"), str(view.history).count("edited")), (3, 0))
+
+    def test_pi_context_has_only_the_newest_summary(self):
+        record = dict(trace=self.trace, native=dict(id=self.header["id"]), cwd="/lab/a")
+        user = lambda name, parent: dict(type="message", id=name, parentId=parent, message=dict(role="user", content=name))
+        entries = [
+            user("early", None), user("kept", "early"),
+            dict(type="compaction", id="c1", parentId="kept", summary="older summary", firstKeptEntryId="kept",
+                 systemMessage=dict(role="system", content="old rules")),
+            user("later", "c1"),
+            dict(type="compaction", id="c2", parentId="later", summary="newest summary", firstKeptEntryId="kept")]
+        view = pi_transcript.read(lines([self.header, *entries]), record, "c2")
+        self.assertEqual([r.get("summary") or r["message"]["content"] for r in view.context], ["newest summary", "kept", "later"])
+        self.assertEqual(sum(r.get("subtype") == "compact_boundary" for r in view.history), 2)
+        entries.append(dict(type="custom_message", id="x", parentId="c2", customType="other", content="from an extension"))
+        with self.assertRaisesRegex(Problem, "unsupported Pi"):
+            pi_transcript.read(lines([self.header, *entries]), record, "x")
+
+    def test_opencode_context_keeps_the_messages_beside_the_summary(self):
+        # With two exchanges, OpenCode keeps the newest one word for word and refers to its first message.
+        reply = lambda name: dict(id=name, type="assistant", content=[text(name)], time=dict(created=2, completed=3))
+        idle = lambda name: dict(id=name, type="idle")
+        compact = dict(id="c", type="compaction", status="completed", summary="condensed", time=dict(created=4))
+        before = [dict(id="u1", type="user", text="u1"), reply("a1"), idle("i1"), dict(id="u2", type="user", text="u2"), reply("a2"), idle("i2")]
+        after = [idle("i3"), dict(id="u3", type="user", text="u3")]
+
+        def view(metadata):
+            rows = opencode_transcript.project([*before, dict(compact, **metadata), *after], self.trace)
+            found = opencode_transcript.read(lines(rows), self.trace)
+            self.assertEqual(len(found.history), 6)
+            self.assertFalse(any("condensed" in str(r) or "kept" in r for r in found.history))
+            return [r.get("summary") or opencode_transcript.tr.text(r["message"]["content"]) for r in found.context]
+
+        self.assertEqual(view({}), ["condensed", "u3"])
+        self.assertEqual(view(dict(metadata=dict(keepID="u2"))), ["condensed", "u2", "a2", "u3"])
+        self.assertEqual(view(dict(metadata=dict(keepID="a2"))), ["condensed", "a2", "u3"])
+        for wrong in ("missing", "c"):
+            with self.assertRaisesRegex(Problem, "retained range"):
+                view(dict(metadata=dict(keepID=wrong)))
+
+    def test_pi_rpc_ahead_of_disk_cannot_create_a_cut(self):
+        self.initialize("pi")
+        binding = continuity.Binding(self.path, json.loads(self.path.read_bytes()))
+        binding.identify(dict(id=self.header["id"], file=str(self.file)), None)
+        binding.begin("prompt", "test")
+        user = dict(type="message", id="u", parentId=None, message=dict(role="user", content="test"))
+        self.file.write_bytes(lines([self.header]))
+        live = dict(entries=[user], leafId="u")
+        with self.assertRaisesRegex(Problem, "disk and RPC disagree"):
+            transcript.capture(binding, {}, live, active=True)
+        self.assertNotIn("transcript", binding.record)
+        self.file.write_bytes(lines([self.header, user])[:-1])
+        with self.assertRaisesRegex(Problem, "partial"):
+            transcript.capture(binding, {}, live, active=True)
+        self.assertNotIn("transcript", binding.record)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -12,32 +12,33 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T18:33:55.359Z",
-  "ended": "2026-12-25T00:40:31.887Z",
-  "duration_seconds": 21997,
+  "ended": "2026-12-25T01:15:52.943Z",
+  "duration_seconds": 24118,
   "stats": {
-    "turns": 11,
-    "api_calls": 637,
-    "tool_calls": 1184,
-    "tool_errors": 29,
+    "turns": 12,
+    "api_calls": 700,
+    "tool_calls": 1322,
+    "tool_errors": 32,
     "compactions": 1,
     "peak_context_tokens": 550633,
     "usage": {
-      "input_tokens": 1050907,
-      "output_tokens": 243861,
-      "cache_read_input_tokens": 166591141,
+      "input_tokens": 1132314,
+      "output_tokens": 279082,
+      "cache_read_input_tokens": 185109686,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 624,
-    "Bash": 500,
-    "apply_patch": 58,
+    "exec": 686,
+    "Bash": 566,
+    "apply_patch": 68,
     "request_user_input_async": 1,
     "send_message_to_user_async": 1
   },
   "files_touched": [
     "~/code/in-the-loop-opencode-pi/factory/README.md",
     "~/code/in-the-loop-opencode-pi/factory/actions.md",
+    "~/code/in-the-loop-opencode-pi/factory/borders.py",
     "~/code/in-the-loop-opencode-pi/factory/briefs/queue_settings.py",
     "~/code/in-the-loop-opencode-pi/factory/clients/README.md",
     "~/code/in-the-loop-opencode-pi/factory/clients/agent_client.py",
@@ -45,6 +46,7 @@
     "~/code/in-the-loop-opencode-pi/factory/clients/harness_standin.py",
     "~/code/in-the-loop-opencode-pi/factory/clients/managed_worker.py",
     "~/code/in-the-loop-opencode-pi/factory/clients/offline_policy.py",
+    "~/code/in-the-loop-opencode-pi/factory/clients/offline_transcript.py",
     "~/code/in-the-loop-opencode-pi/factory/clients/opencode_client.py",
     "~/code/in-the-loop-opencode-pi/factory/clients/opencode_messages.py",
     "~/code/in-the-loop-opencode-pi/factory/clients/pi_client.py",
@@ -54,10 +56,12 @@
     "~/code/in-the-loop-opencode-pi/itl/changes/2026/12/offline-skill-visibility-8d3ed008fff55df8.md",
     "~/code/in-the-loop-opencode-pi/llm-dlc/factory-events.md",
     "~/code/in-the-loop-opencode-pi/llm-dlc/tools/client_events.py",
+    "~/code/in-the-loop-opencode-pi/llm-dlc/tools/opencode_transcript.py",
     "~/code/in-the-loop-opencode-pi/llm-dlc/tools/test_client_continuity.py",
     "~/code/in-the-loop-opencode-pi/llm-dlc/tools/test_harness_trial.py",
     "~/code/in-the-loop-opencode-pi/llm-dlc/tools/test_managed_worker.py",
-    "~/code/in-the-loop-opencode-pi/llm-dlc/tools/test_offline_policy.py"
+    "~/code/in-the-loop-opencode-pi/llm-dlc/tools/test_offline_policy.py",
+    "~/code/in-the-loop-opencode-pi/llm-dlc/tools/test_offline_transcript.py"
   ],
   "context_windows": [
     {
@@ -77,24 +81,24 @@
     {
       "index": 1,
       "started": "2026-12-24T22:01:07.025Z",
-      "ended": "2026-12-25T00:40:31.887Z",
-      "turns": 2,
-      "api_calls": 145,
+      "ended": "2026-12-25T01:15:52.943Z",
+      "turns": 3,
+      "api_calls": 208,
       "usage": {
-        "input_tokens": 244786,
-        "output_tokens": 67271,
-        "cache_read_input_tokens": 21705543,
+        "input_tokens": 326193,
+        "output_tokens": 102492,
+        "cache_read_input_tokens": 40224088,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 249227
+      "peak_context_tokens": 330085
     }
   ],
   "log": {
-    "sha256": "a3fa90a1dd6b1babcf7030fbce1cbbb1f22d1227e8f65364d5047cc5da94fe50",
-    "bytes": 7553790,
-    "lines": 5281,
+    "sha256": "4db9483084dd7299b580cee1142cacdb0a8d34591a07492ba5fc8658a97d179a",
+    "bytes": 8746382,
+    "lines": 5843,
     "gzip_bytes": null,
-    "cutId": "7148f3f15275e6f42adeb0b716812fc1c0d2960aae4dc3795cf96d29dd9cdaa6",
+    "cutId": "5a916253f8bd9a92f010b5e8ed0240f88b248a7b4266c7b2a9a644d22da19ec1",
     "generation": 1,
     "stream": "01a2a953-128c-7c01-8047-e80688a1c6af"
   },
@@ -267,6 +271,22 @@
       "summary": "Reclaim abandoned offline preflights and bound page rereads",
       "body": "Mark a provisional store with a link to its session lock. On the next launch reclaim it only if the lock is free, the marker matches and no binding or permanent store exists. Leave old unmarked folders and unresolved attempts alone.\n\nKeep the OpenCode page reread within its deadline and reject changes to the previously observed sequence of IDs. The replay still permits a running message to complete between pages.\n\nThe combined quick run from d0cd4059846b passed 1,456 tests and 163 replays. Guide links and test inventory lint passed. Slow tests and stock launches were left out.",
       "log_sha256": "a3fa90a1dd6b1babcf7030fbce1cbbb1f22d1227e8f65364d5047cc5da94fe50"
+    },
+    {
+      "change_id": "xswrmwyystoxyqvvxkkpquknutsyspry",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Capture private OpenCode and Pi transcripts across offline restarts",
+      "body": "Save verified running and settled prefixes and a manual compaction checkpoint. Append OpenCode calls and their results separately. Bind each Pi cut to the native file prefix and selected leaf. Replay chronological history separately from the reconstructed context.\n\nExpose only counts and opaque checkpoint details through the transcript command. Keep observation failures separate from dispatch and do not start a client to fill a gap. Leave publication and job and commit attribution outside this adapter.\n\nBoth synthetic transports reopened five checkpoints across a turn, compaction and resumed turn. The changed run passed 1,448 quick tests and 163 replays. Guide links and test lint passed. The slower suite and stock clients have not run on this change.",
+      "log_sha256": "8da6831dcdd47711e03e4c5dca80f3a67bb3d63e070185049df539b0c82f5cbc"
+    },
+    {
+      "change_id": "ywowppmotnwrvkupvumtpwtqqmkotmoq",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Recover an unissued first turn before its private store moves",
+      "body": "Link the host intent to the provisional store before the atomic rename. An interrupted launch can prove the client never received authorization by matching both the reservation and the session lock in that provisional folder. Release only that exact intent. Keep ambiguous attempts blocked.\n\nExercise the interrupted state, a failed rename and a copied reservation. The combined changed run passed 1,444 quick tests and 163 replays. Guide links and inventory lint passed. The slow lifecycle tests now check numbered transcript replay but were not run. Stock clients were not run.",
+      "log_sha256": "4db9483084dd7299b580cee1142cacdb0a8d34591a07492ba5fc8658a97d179a"
     }
   ],
   "logs": {
@@ -420,6 +440,24 @@
       "lines": 5281,
       "gzip_bytes": null,
       "cutId": "7148f3f15275e6f42adeb0b716812fc1c0d2960aae4dc3795cf96d29dd9cdaa6",
+      "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
+      "generation": 1
+    },
+    "8da6831dcdd47711e03e4c5dca80f3a67bb3d63e070185049df539b0c82f5cbc": {
+      "url": null,
+      "bytes": 8577487,
+      "lines": 5747,
+      "gzip_bytes": null,
+      "cutId": "5a477eb5ea198edc16506d33a2c77ddbacdd4b9c896e6d673adf27c8f9a2889a",
+      "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
+      "generation": 1
+    },
+    "4db9483084dd7299b580cee1142cacdb0a8d34591a07492ba5fc8658a97d179a": {
+      "url": null,
+      "bytes": 8746382,
+      "lines": 5843,
+      "gzip_bytes": null,
+      "cutId": "5a916253f8bd9a92f010b5e8ed0240f88b248a7b4266c7b2a9a644d22da19ec1",
       "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
       "generation": 1
     }
