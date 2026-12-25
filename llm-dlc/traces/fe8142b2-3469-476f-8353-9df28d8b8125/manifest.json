@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T02:35:44.105Z",
-  "ended": "2026-12-25T09:16:25.378Z",
-  "duration_seconds": 110441,
+  "ended": "2026-12-25T09:18:55.641Z",
+  "duration_seconds": 110592,
   "stats": {
     "turns": 1,
-    "api_calls": 2285,
-    "tool_calls": 2890,
+    "api_calls": 2295,
+    "tool_calls": 2900,
     "tool_errors": 24,
     "compactions": 18,
     "peak_context_tokens": 566826,
     "usage": {
-      "input_tokens": 4582,
-      "output_tokens": 4033073,
-      "cache_read_input_tokens": 746682361,
-      "cache_creation_input_tokens": 10317884
+      "input_tokens": 4602,
+      "output_tokens": 4039294,
+      "cache_read_input_tokens": 751108150,
+      "cache_creation_input_tokens": 10331728
     }
   },
   "tools": {
-    "Bash": 2868,
+    "Bash": 2878,
     "TaskStop": 10,
     "ToolSearch": 6,
     "Read": 3,
@@ -296,24 +296,24 @@
     {
       "index": 18,
       "started": "2026-12-25T08:06:00.647Z",
-      "ended": "2026-12-25T09:16:25.378Z",
+      "ended": "2026-12-25T09:18:55.641Z",
       "turns": 0,
-      "api_calls": 93,
+      "api_calls": 103,
       "usage": {
-        "input_tokens": 186,
-        "output_tokens": 151848,
-        "cache_read_input_tokens": 25966528,
-        "cache_creation_input_tokens": 422392
+        "input_tokens": 206,
+        "output_tokens": 158069,
+        "cache_read_input_tokens": 30392317,
+        "cache_creation_input_tokens": 436236
       },
-      "peak_context_tokens": 436509
+      "peak_context_tokens": 450353
     }
   ],
   "log": {
-    "sha256": "1ef327a8572d12fbeadce5aae431e0c08400623f09f0f4d4e462adb0352aa5f1",
-    "bytes": 24957813,
-    "lines": 17890,
+    "sha256": "669e419ec34c42cbfd77a8026e1489fa66919b29bd1d4350178d1d9e86709a77",
+    "bytes": 25006360,
+    "lines": 17943,
     "gzip_bytes": null,
-    "cutId": "5d4c1016dd52188001f25eb048551e25785eed5367791f77112a36dce739b846",
+    "cutId": "76b2cf76e29048969df79b35611de8559b5d7a444b4774c01aecb6a4439a8bdd",
     "generation": 1,
     "stream": "fe8142b2-3469-476f-8353-9df28d8b8125"
   },
@@ -670,6 +670,14 @@
       "summary": "Start again with cycles where the solver has no answer soon",
       "body": "Some claims depend on what a number leaves by several constants, although no division has to be taken apart: whether a year is as long as its leap status says, or whether twelve months are a year. The solver would have to go through every case, and did not answer. Now a question that has no answer after 10,000 conflicts lets the check start again once. A parameter is then written as cycles of the least common multiple of everything the program divides it by, and a position in one, and the positions are tried. This try has a third of the time that is left and ends with its next question without an answer. Then the check starts again with the parameters as they were. The costs of all these runs are reported together.\n\nTwo smaller rules go with it. A formula may change at a limit, such as year zero. Then the few numbers of cycles beside the limits stand for all the others. Of the registered questions only A5.15 needs that rule. Numbers that are a constant apart are divided once. No registered question needs that one. It proves quotients rounded up, (n + d - 1) / d, for divisors that are too large for a cycle.\n\nThe second use was registered before it was asked. In the class that Avro #2520 adds, twelve months from the first of March are a year for each of two billion years. That was open after 60 s and is proved in 0.8 s. The other eight predictions about that class hold as well, with and without this change. The three predictions about the calendars of ThreeTen-Extra that the checker had missed are proved in 1 to 2 s, but they were known while the rules were written. Of fourteen more questions about eight calendars, not registered, the checker decided five before and decides thirteen now. The 131 registered rows come out as before, with 1% fewer conflicts.\n\nVerified by a test that compares 7,650 conditions with every number of twelve bits, by 39 deliberate faults that the tests all notice, and by 11,611 claims about random programs on builds that hold every step to real arithmetic, with no wrong answer. Such a build also found a crash in the rule about remainders from an earlier commit of this work: it asked for what a product leaves, which is nothing. In a release build that was harmless. It is fixed, with a test. Two further rules were tried and left out again, because no question needed them. No slow tests were run, as the user asked.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "1ef327a8572d12fbeadce5aae431e0c08400623f09f0f4d4e462adb0352aa5f1"
+    },
+    {
+      "change_id": "xxotvykntszqrtuvpzuxxyzypskmtwyp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Queue every row and 54,800 random programs (verification pending)",
+      "body": "The 24 case jobs ask every registered row of the seven cases on the checker of this commit. For the first time in a job they also ask the questions about common divisors, about other calendars and about durations of months. All of them came out as predicted in local runs. That includes A3.6 on the parent, the last row that was open in the official runs.\n\nTwenty-three more jobs compare the checker with a JVM on random programs with seeds that no build has seen: 2,000 for each of 17 kinds, among them the new one about leap years counted for a year and the next, 8,500 pairs of versions, 7,200 programs whose loops are cut off after two rounds, and 5,100 on a build that holds every step to real arithmetic. The official random jobs so far ran on a checker with a wrong rule that has been corrected since.\n\nTwo numbers in earlier messages of this work were wrong. The test of the limits compares 6,885 conditions with every number, not 7,650. The table for Avro's durations tried 28.9 million inputs, not 27 million.\n\nJobs: 20261225-091704-proof-01-closing-a1-fields-3554434e 20261225-091704-proof-01-closing-a2-bytes-e0b25fe7 20261225-091704-proof-01-closing-a2-chars-01d0d632 20261225-091704-proof-01-closing-a2-formula-3a040023 20261225-091704-proof-01-closing-a2-pairs-a75629c1 20261225-091704-proof-01-closing-a2-product-dfd46c6b 20261225-091704-proof-01-closing-a3-free-7470b680 20261225-091704-proof-01-closing-a3-grid-6074fa86 20261225-091704-proof-01-closing-a4-calendar-b2efa421 20261225-091704-proof-01-closing-a4-periods-181503ba 20261225-091704-proof-01-closing-a4-words-6fd25f3a 20261225-091704-proof-01-closing-a4-years-55854dfa 20261225-091704-proof-01-closing-a5-any-596f1318 20261225-091704-proof-01-closing-a5-grid-ea7e5db6 20261225-091704-proof-01-closing-a5-leaps-39eb86d7 20261225-091704-proof-01-closing-a5-nested-5d0ed041 20261225-091704-proof-01-closing-a5-wide-2eadb57f 20261225-091704-proof-01-closing-a6-payload-34b6df8b 20261225-091704-proof-01-closing-a6-search-12a7ce6f 20261225-091704-proof-01-closing-a7-divisors-81661217 20261225-091704-proof-01-closing-a7-free-5332f14c 20261225-091704-proof-01-closing-a7-int-66790cda 20261225-091704-proof-01-closing-a7-pairs-e5350d34 20261225-091704-proof-01-closing-a7-points-1e472620 20261225-091704-proof-01-closing-random-arrays-51c8f604 20261225-091704-proof-01-closing-random-calendar-ec75afbb 20261225-091704-proof-01-closing-random-collections-2c2af8fe 20261225-091704-proof-01-closing-random-cut-712c1481 20261225-091704-proof-01-closing-random-cut-pairs-39c3da44 20261225-091704-proof-01-closing-random-divisors-7765f21f 20261225-091704-proof-01-closing-random-edges-3eeb5aa5 20261225-091704-proof-01-closing-random-ends-ba43772b 20261225-091704-proof-01-closing-random-floats-f55509b8 20261225-091704-proof-01-closing-random-held-3ba37a06 20261225-091704-proof-01-closing-random-held-pairs-d41f93d6 20261225-091704-proof-01-closing-random-identities-0ea7953e 20261225-091704-proof-01-closing-random-inputs-6700911e 20261225-091704-proof-01-closing-random-library-011de705 20261225-091704-proof-01-closing-random-loops-cc41d237 20261225-091704-proof-01-closing-random-objects-1f085116 20261225-091704-proof-01-closing-random-pairs-numbers-80787adb 20261225-091704-proof-01-closing-random-pairs-program-bdb16c64 20261225-091704-proof-01-closing-random-paths-e4a8eb30 20261225-091704-proof-01-closing-random-plain-b8094c61 20261225-091704-proof-01-closing-random-strings-e5aa8092 20261225-091704-proof-01-closing-random-wide-322454df 20261225-091704-proof-01-closing-random-years-f43712cb\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "669e419ec34c42cbfd77a8026e1489fa66919b29bd1d4350178d1d9e86709a77"
     }
   ],
   "logs": {
@@ -1066,6 +1074,15 @@
       "lines": 17890,
       "gzip_bytes": null,
       "cutId": "5d4c1016dd52188001f25eb048551e25785eed5367791f77112a36dce739b846",
+      "stream": "fe8142b2-3469-476f-8353-9df28d8b8125",
+      "generation": 1
+    },
+    "669e419ec34c42cbfd77a8026e1489fa66919b29bd1d4350178d1d9e86709a77": {
+      "url": null,
+      "bytes": 25006360,
+      "lines": 17943,
+      "gzip_bytes": null,
+      "cutId": "76b2cf76e29048969df79b35611de8559b5d7a444b4774c01aecb6a4439a8bdd",
       "stream": "fe8142b2-3469-476f-8353-9df28d8b8125",
       "generation": 1
     }

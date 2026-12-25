@@ -21,7 +21,7 @@ WORDS = {"established": "proved", "refuted": "refuted", "undecided": "open"}
 def registered():
     """The obligations in the order they were registered, a successor's row in the place of the one it restates."""
     rows = {}
-    for name in ("registration.json", "registration.overloads.json", "registration.calendar.json", "registration.divisors.json"):
+    for name in ("registration.json", "registration.overloads.json", "registration.calendar.json", "registration.divisors.json", "registration.leaps.json", "registration.periods.json"):
         path = HERE / name
         for case, entry in json.loads(path.read_text())["cases"].items() if path.is_file() else ():
             for check in entry["checks"]:
