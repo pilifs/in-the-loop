@@ -1,0 +1,45 @@
+{
+  "id": "esc-9d66ef9c7d87491fa16471ba3343b4ce",
+  "date": "2026-12-25",
+  "classification": "escape",
+  "stage": "review",
+  "originalRun": "unknown",
+  "detectingRun": "oco-5 simulation, seed 5009, about 22:32 UTC",
+  "head": "5ab311b00c2760f4b0245a2074708f2cfe009632",
+  "fix": "b430e7439c8a82ec7fcd6b4f33793d3748434b3e",
+  "evidence": "llm-dlc/loops/oco-5-results.md#checks",
+  "paths": [
+    "factory/clients/trial_transport.py",
+    "factory/clients/offline_transcript.py"
+  ],
+  "component": "Pi compaction",
+  "symptom": "A stop after Pi had refused compaction tried to record a cancellation over the saved failure. The resulting capture gap persisted into later turns.",
+  "expected": "A saved refusal keeps its phase and remains the only terminal observation for that attempt.",
+  "invariant": "One offline attempt has one terminal checkpoint.",
+  "cause": "The stop path used the arrival of a stop instead of the recorded compaction outcome.",
+  "miss": "missing scenario",
+  "whyMissed": "The tests varied the response order without stopping between the checkpoint and the binding update.",
+  "lesson": "Interrupt after the failure checkpoint has been written and verify that the stop preserves it.",
+  "guards": [
+    {
+      "selector": "llm-dlc/tools/test_offline_transcript.py::Conversation.test_a_stop_does_not_rename_a_compaction_that_pi_had_refused",
+      "strategy": "unit",
+      "claim": "An already refused compaction stays failed when the stop arrives.",
+      "control": "A stop before a summary with no refusal still records cancellation."
+    },
+    {
+      "selector": "llm-dlc/tools/test_offline_transcript.py::Conversation.test_pi_compact_response_can_follow_abort_or_precede_it",
+      "strategy": "unit",
+      "claim": "Cancellation can arrive on either side of the compact response.",
+      "control": "A saved summary stays settled."
+    }
+  ],
+  "next": "Keep the stop between the two writes covered when changing Pi settlement.",
+  "differential": {
+    "kind": "historical",
+    "selector": "llm-dlc/tools/test_offline_transcript.py::Conversation.test_a_stop_does_not_rename_a_compaction_that_pi_had_refused",
+    "failure": "The second terminal phase caused an unexpected transcript transition and set the gap flag.",
+    "fixed": "One failed checkpoint remains, with no gap and a ready binding.",
+    "evidence": "llm-dlc/tools/test_offline_transcript.py"
+  }
+}

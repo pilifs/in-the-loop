@@ -42,3 +42,17 @@ The [release reports](../../factory/clients/README.md#checks-with-the-pinned-rel
 added in this round cover command failures on `e45e26a5058f`. The new
 turn recovery checks used scripted clients only. Live use and queue
 dispatch remain off.
+
+## Checks added during review
+
+Two tests failed on the first handoff, `5ab311b00c27`, and passed with
+the reviewer’s fix in `b430e7439c8a`.
+
+- [Stop before sending](../regressions/esc-ea78203e17474a798b19df49d3ccd18b.json).
+  The host can recover the previous turn only when the worker still has
+  exactly that binding under lock. A first launch has no earlier turn.
+  If the preflight links are gone and no receipt proves the outcome, it
+  remains pending.
+- [Stop during a Pi refusal](../regressions/esc-9d66ef9c7d87491fa16471ba3343b4ce.json).
+  The recorded compaction outcome keeps a later stop from replacing a
+  failure with a cancellation and opening a gap in every later capture.
