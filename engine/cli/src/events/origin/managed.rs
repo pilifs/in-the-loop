@@ -22,10 +22,13 @@ fn leg(store: &Lookup, selected: &Event, at: u64) -> Result<()> {
     let Some(id) = handle(selected, "legBinding")? else { return Ok(()) };
     let (before, leg) = fact(store, id, "AgentLegBound")?;
     let repo = leg.data.get("repository").and_then(Value::as_str).ok_or("missing repository")?;
-    let run = leg.data.get("run").and_then(Value::as_str).ok_or("missing run")?;
+    let run = leg.data.get("run").and_then(Value::as_str).filter(|s| !s.is_empty()).ok_or("missing run")?;
+    // The controller can omit an optional phase that the client records as null.
+    let phase = leg.data.get("phase").filter(|v| !v.is_null());
     if before >= at || !selected.inputs[1..].contains(&id) || leg.source != format!("writer-run/{repo}")
         || leg.data.get("command").and_then(Value::as_str) != Some(leg.key.as_str())
-        || ["session", "run", "phase"].iter().any(|&key| selected.data.get(key) != leg.data.get(key)) {
+        || ["session", "run"].iter().any(|&key| selected.data.get(key) != leg.data.get(key))
+        || phase.is_some_and(|v| !v.is_string()) || selected.data.get("phase").filter(|v| !v.is_null()) != phase {
         return Err("another controller leg".into());
     }
     // Same identity as writer_ledger.fact_document and client_events.active_leg.

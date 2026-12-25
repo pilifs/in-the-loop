@@ -52,7 +52,7 @@ pub fn behind(store: &Store, commit: &Oid) -> Result<Vec<Named>> {
     // Git can have lost a commit that the history still knows.
     let Ok(selected) = git::resolve(&here, &commit.to_string()) else { return Ok(vec![]) };
     let messages = git::messages(&here, &git::merged(&here, &selected, COMMITS)).unwrap_or_default();
-    sessions(store, &messages, Some((&here, &selected)))
+    sessions(store, &messages, Some(&here))
 }
 
 /// The same for several commits, without the details. One that names no session itself gets those that it brings in.
@@ -66,7 +66,7 @@ pub fn each(store: &Store, commits: &[Commit]) -> Result<Vec<Vec<Id>>> {
 }
 
 /// The recorded sessions that these messages name, in the order in which they come up.
-fn sessions(store: &Store, messages: &[Message], selected: Option<(&Path, &Commit)>) -> Result<Vec<Named>> {
+fn sessions(store: &Store, messages: &[Message], selected: Option<&Path>) -> Result<Vec<Named>> {
     let mut wanted = HashMap::<Id, (usize, Vec<&Message>)>::new();
     for message in messages {
         let words = message.text.split(|c: char| !c.is_ascii_alphanumeric() && c != '-' && c != '_');
@@ -98,7 +98,11 @@ fn sessions(store: &Store, messages: &[Message], selected: Option<(&Path, &Commi
         if let Ok(other) = Store::offline(dir).map(Rc::new) { look(&other, Some(other.clone())); }
     }
     let mut found = Vec::new();
-    let mut calls = None;
+    let calls = selected.and_then(|root| {
+        let targets = sources.iter().filter(|(_, journals)| journals.len() > 1)
+            .map(|(id, _)| wanted[id].1[0].id.as_str()).collect();
+        provenance::calls(root, &targets).ok()
+    });
     for (session, journals) in sources {
         let (order, by) = &wanted[&session];
         let records = journals.iter().map(|one| history(store, one)).collect::<Vec<_>>();
@@ -106,25 +110,23 @@ fn sessions(store: &Store, messages: &[Message], selected: Option<(&Path, &Commi
         let commits = by.iter().map(|message| message.id.clone()).collect();
         let (mut choice, mut exact) = (Some(0), false);
         let mut during = None;
-        if let Some((root, commit)) = selected {
+        if let Some(root) = selected {
             if records.len() == 1 {
                 during = hooks::during(records[0], session, by[0].seconds).ok().flatten();
             } else {
                 // Never transfer a merge's call to an incoming message. A
                 // qualified marker wins over the Git second in either checkout.
-                let markers: Vec<_> = if by[0].id == commit.id {
-                    calls.get_or_insert_with(|| provenance::calls(root, commit).unwrap_or_default()).iter()
-                        .filter(|b| b.session == session).collect()
-                } else { vec![] };
+                let markers = calls.as_ref().map(|all| all.get(&by[0].id).into_iter().flatten()
+                    .filter(|b| b.session == session).collect::<Vec<_>>());
                 choice = None;
-                match markers.as_slice() {
-                    [] => {
+                match markers.as_deref() {
+                    Some([]) => {
                         if let Ok((index, hint)) = hooks::across(&records, session, by[0].seconds) {
                             choice = index;
                             during = hint;
                         }
                     }
-                    [one, rest @ ..] if rest.iter().all(|b| b == one) && window::verified(root, one) => {
+                    Some([one, rest @ ..]) if rest.iter().all(|b| b == one) && window::verified(root, one) => {
                         choice = records.iter().position(|s| s.path().ends_with(&one.journal));
                         if let Some(i) = choice {
                             exact = true;

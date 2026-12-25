@@ -7,7 +7,7 @@ use itl_adapters::{git, Commit};
 use itl_standard::{Id, Oid};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
-use std::{collections::{BTreeSet, HashMap}, io::Write, path::Path};
+use std::{collections::{BTreeSet, HashMap, HashSet}, io::Write, path::Path};
 
 #[derive(Deserialize, Serialize)]
 struct Receipt {
@@ -176,7 +176,7 @@ struct Origin {
 
 // No earlier marker in an intact history differs from a known interruption.
 // Only the former permits showing the partial history from launch.
-enum Window { Launch, After(Boundary), Withheld }
+enum Window { Launch, After(Boundary, bool), Withheld }
 
 struct Operation {
     record: String,
@@ -236,10 +236,11 @@ impl Operation {
         }
         if let Some(reason) = gap { return blocked(reason); }
         match high {
-            Some((op, b)) if !b.same_launch(through) && (target.caller.gap.as_deref() == Some("launch-incomplete")
-                || op.receipt.as_ref().and_then(|r| r.caller.gap.as_deref()) == Some("launch-incomplete")) =>
-                blocked("continuation-unverified"),
-            Some((op, b)) if ordered(b, through) => (Window::After(b.clone()), Some(op.record.clone()), None),
+            Some((op, b)) if ordered(b, through) => {
+                let incomplete = target.caller.gap.as_deref() == Some("launch-incomplete")
+                    || op.receipt.as_ref().and_then(|r| r.caller.gap.as_deref()) == Some("launch-incomplete");
+                (Window::After(b.clone(), incomplete), Some(op.record.clone()), None)
+            }
             Some(_) => blocked("ambiguous-order"),
             None if intact => (Window::Launch, None, Some("previous-boundary-unknown")),
             None => blocked("previous-boundary-unknown"),
@@ -304,12 +305,18 @@ impl Report {
             let who = actor(&row.actor);
             let mut relevant = data.candidate.as_ref() == Some(&self.commit);
             let mut integration = None;
-            let selecting = row.integration.is_some() && row.kind == LandingRequested && row.origin.is_none();
+            let mut selecting = false;
             if let Some(raw) = row.integration {
                 let parsed = serde_json::from_value::<Integration>(raw).ok();
+                // Even a different commit can interrupt this producer. A
+                // malformed selection is never grounds for skipping it.
+                selecting = row.kind == LandingRequested && row.origin.is_none()
+                    && data.request.as_ref().is_some_and(|pin| pin.to_string().len() == id.len())
+                    && parsed.as_ref().zip(data.before.as_ref()).zip(data.candidate.as_ref())
+                        .is_some_and(|((i, before), candidate)| candidate.to_string().len() == id.len() && i.valid(before, candidate));
                 let mentions = parsed.as_ref().is_some_and(|i| i.incoming == self.commit || i.resolutions.contains(&self.commit));
                 if relevant || mentions {
-                    if selecting && data.request.is_some() {
+                    if selecting {
                         integration = parsed.and_then(|action| {
                             action.checked(data.before.as_ref()?, data.candidate.as_ref()?, |oid| {
                                 if oid == &self.commit { Some(self.parents.clone()) } else { ancestry(oid) }
@@ -382,8 +389,8 @@ impl Report {
             let after = match &origin.window {
                 Window::Withheld => continue,
                 Window::Launch => None,
-                Window::After(b) if b.same_launch(through) => Some(b),
-                Window::After(b) => match window::continuation(root, through, b) {
+                Window::After(b, _) if b.same_launch(through) => Some(b),
+                Window::After(b, incomplete) => match window::continuation(root, through, b, *incomplete) {
                     Ok(Some(turns)) => { origin.turns = turns; continue; }
                     Ok(None) => {
                         origin.after = None;
@@ -467,14 +474,37 @@ fn read(root: &Path, commit: Commit) -> Result<Report> {
     Ok(report)
 }
 
-/// Only for disambiguating a live message reference. The caller must
-/// verify the named journal and call before displaying the turn.
-pub(crate) fn calls(root: &Path, commit: &Commit) -> Result<Vec<Boundary>> {
-    let report = read(root, commit.clone())?;
-    Ok(report.origins.into_iter().filter_map(|origin| match origin.receipt.caller.link {
-        Link::ObservedCall(b) => Some(b),
-        _ => None,
-    }).collect())
+/// Pin the writer once for all ambiguous message references, including
+/// those brought in by a merge. Each reference keeps its own commit ID.
+pub(crate) fn calls(root: &Path, wanted: &HashSet<&str>) -> Result<HashMap<String, Vec<Boundary>>> {
+    let mut calls = HashMap::<String, Vec<Boundary>>::new();
+    if wanted.is_empty() { return Ok(calls); }
+    let (rows, _) = git::landing_records(root)?;
+    let mut objects = HashMap::new();
+    for row in rows {
+        let r: Record = serde_json::from_str(&row.text)?;
+        if r.schema != "itl-landing-record/v1" || r.version != 1 { return Err("unsupported writer history".into()); }
+        if r.kind == Kind::LandingRecordStarted { break; }
+        let (Some(candidate), Some(origin)) = (r.data.candidate, r.origin) else { continue };
+        let oid = candidate.to_string();
+        if !wanted.contains(oid.as_str()) { continue; }
+        let receipt: Receipt = serde_json::from_value(origin)?;
+        if !matches!(r.kind, Kind::LandingRequested | Kind::CommitPrepared) || r.data.request.is_none()
+            || !receipt.valid(&candidate) || conflicts(&r.actor, &receipt.caller) {
+            return Err("unverified origin".into());
+        }
+        let Link::ObservedCall(b) = receipt.caller.link else { continue };
+        if !objects.contains_key(&oid) {
+            if objects.len() >= 32 { return Err("too many named origins".into()); }
+            objects.insert(oid.clone(), (git::tree(root, &oid)?, git::resolve(root, &oid)?.parents));
+        }
+        let (tree, parents) = &objects[&oid];
+        if receipt.tree.to_string() != *tree || !receipt.parents.iter().map(ToString::to_string).eq(parents.iter().cloned()) {
+            return Err("different origin object".into());
+        }
+        calls.entry(oid).or_default().push(b);
+    }
+    Ok(calls)
 }
 
 pub fn show(root: &Path, commit: Commit, json: bool, out: &mut impl Write) -> Result<()> {
@@ -644,7 +674,7 @@ mod tests {
         assert_eq!(report.origins[0].after, None);
         assert!(matches!(report.origins[0].window, Window::Withheld));
         assert_eq!(report.origins[1].after, Some(oid(4)));
-        assert!(matches!(report.origins[1].window, Window::After(_)));
+        assert!(matches!(report.origins[1].window, Window::After(..)));
         let partial = reduce(11, vec![request(2, "CommitPrepared", 11, 10)]);
         assert!(matches!(partial.origins[0].window, Window::Withheld));
     }
@@ -712,5 +742,28 @@ mod tests {
         let wrong = make(11, 13);
         assert!(wrong.gaps.contains("integration-unverified"));
         assert_eq!(wrong.events.len(), 1);
+    }
+
+    #[test]
+    fn a_malformed_selection_cannot_hide_an_interruption() {
+        let incoming = json!({"version":1, "incoming":oid(12), "candidate":oid(12), "generated":false, "resolutions":[]});
+        let check = |selection: Value| {
+            let middle = changed(request(3, "LandingRequested", 12, 2), |v| {
+                v["origin"] = Value::Null;
+                v["data"]["before"] = json!(oid(10));
+                v["integration"] = selection;
+            });
+            reduce(13, vec![start(), request(2, "CommitPrepared", 11, 1), middle,
+                answer(4, "CommitLanded", 3, 12), request(5, "CommitPrepared", 13, 3)])
+        };
+        assert_eq!(check(incoming.clone()).origins[0].after, Some(oid(2)));
+        for (key, value) in [("version", json!(99)), ("candidate", json!(oid(11))),
+                              ("generated", json!(true)), ("resolutions", json!([oid(12)]))] {
+            let mut bad = incoming.clone();
+            bad[key] = value;
+            let report = check(bad);
+            assert!(report.gaps.contains("previous-boundary-interrupted"), "{key}");
+            assert!(matches!(report.origins[0].window, Window::Withheld));
+        }
     }
 }

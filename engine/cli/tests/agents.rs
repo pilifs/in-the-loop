@@ -1303,13 +1303,30 @@ fn same_session_in_two_checkouts_leads_to_the_committing_turn_from_either() {
     assert_eq!(report["origins"][0]["turns"], json!([caller["turn"]]));
     assert_eq!(report["origins"][0]["receipt"]["caller"], caller);
 
-    // Without a writer record a message still gives a timing hint.
-    let legacy = machine.git(&b, &["-c", "user.name=A", "-c", "user.email=a@example.invalid",
-        "commit-tree", "HEAD^{tree}", "-p", "HEAD", "-m", who]);
+    // A timestamp strictly after the interrupt leaves only B's call
+    // open. No sleep or dependency on a second boundary in this fixture.
+    let legacy = good(machine.command(&b, "git").env("GIT_COMMITTER_DATE", "4000000000 +0000")
+        .args(["-c", "user.name=A", "-c", "user.email=a@example.invalid",
+               "commit-tree", "HEAD^{tree}", "-p", "HEAD", "-m", who]).output().unwrap());
     assert_eq!(check(&a, legacy.trim()), check(&b, legacy.trim()));
+    // If both journals have a plausible turn, neither has priority.
+    hook(&a, "UserPromptSubmit", "other", "");
+    hook(&a, "PreToolUse", "other", "another");
+    for repo in [&a, &b] {
+        let row = &machine.json(repo, &["why", legacy.trim(), "--json"])["named"][0];
+        assert!(row["turn"].is_null() && row.get("journal").is_none() && row["recorded_since"].is_string(), "{row}");
+        assert!(machine.read(repo, &["why", legacy.trim()]).contains("turn unresolved"));
+    }
     hook(&b, "PreToolUse", "new", "later");
     hook(&b, "Stop", "new", "");
-    assert_eq!(check(&a, &made), check(&b, &made));
+    let merge = machine.git(&a, &["-c", "user.name=A", "-c", "user.email=a@example.invalid",
+        "commit-tree", "HEAD^{tree}", "-p", "HEAD", "-p", &made, "-m", "integrate"]);
+    // The merge brings in a message. Only that exact commit owns the call.
+    let direct = check(&a, &made);
+    for repo in [&a, &b] {
+        assert_eq!(check(repo, &made), direct);
+        assert_eq!(check(repo, merge.trim()), direct);
+    }
 }
 
 // Private writer records in this repository's Git store. No trailers or relay.
@@ -1329,7 +1346,7 @@ fn writer<'a>(machine: &'a Machine, repo: &'a Path) -> impl FnMut(usize, &str, &
         let candidate = commit(Some(parent), &format!("change {n} by {who}"));
         let record = json!({
             "schema":"itl-landing-record/v1", "version":1, "kind":"CommitPrepared", "inputs":[], "journal":base,
-            "actor":{"kind":"agent", "known":"session", "id":who, "client":"codex"},
+            "actor":{"kind":"agent", "known":"session", "id":who, "client":caller["client"]},
             "data":{"submission":format!("commit/{n}"), "before":parent, "attempt":format!("test-{n}"),
                     "candidate":candidate, "request":base},
             "origin":{"version":1, "repository":"1".repeat(64), "workspace":"2".repeat(64), "operation":format!("{n:032x}"),
@@ -1397,15 +1414,41 @@ fn only_a_closed_launch_can_contribute_turns_to_a_resume() {
     assert_eq!(fresh["origins"][0]["turns"], json!([fork["turn"]]));
 
     // Losing a hook between successful boundaries breaks the chain.
-    hook("UserPromptSubmit", json!({"turn_id":"pending"}));
-    let [file]: [PathBuf; 1] = machine.queue().try_into().unwrap();
-    fs::write(file, "").unwrap();
-    machine.later();
+    let lose = || {
+        hook("UserPromptSubmit", json!({"turn_id":"pending"}));
+        let [file]: [PathBuf; 1] = machine.queue().try_into().unwrap();
+        fs::write(file, "").unwrap();
+        machine.later();
+    };
+    lose();
     close();
     begin("resume");
     let (five, _) = prepare(5, worker, &call("after-loss"), &four);
     let lost = why(&five);
     assert!(lost["origins"][0]["after"].is_null() && lost["gaps"] != json!([]), "{lost}");
+    // A loss before the prior marker is outside the interval. The receipt
+    // still disqualifies that launch for a resume. A fork starts afresh.
+    let mut parent = five;
+    for (n, mode) in [(6, "fork"), (8, "resume")] {
+        lose();
+        let incomplete = call(&format!("incomplete-{mode}"));
+        assert_eq!(incomplete["gap"], "launch-incomplete");
+        let (prior, _) = prepare(n, worker, &incomplete, &parent);
+        close();
+        begin(mode);
+        let next = call(&format!("clean-{mode}"));
+        assert!(next.get("gap").is_none());
+        parent = prepare(n + 1, worker, &next, &prior).0;
+        let result = why(&parent);
+        assert!(result["origins"][0]["after"].is_null(), "{result}");
+        let (turns, gap) = if mode == "fork" {
+            (json!([next["turn"]]), "previous-boundary-unknown")
+        } else {
+            (json!([]), "continuation-unverified")
+        };
+        assert_eq!(result["origins"][0]["turns"], turns, "{result}");
+        assert_eq!(result["gaps"], json!([gap]), "{result}");
+    }
     assert_eq!(why(&two)["origins"], joined["origins"]);
 }
 
@@ -1458,7 +1501,60 @@ import hashlib
 key = hashlib.sha256(json.dumps(['repo', 'AgentLegEnded', 'run/run', 'cmd'], separators=(',', ':')).encode()).hexdigest()
 append('writer/repo', key, 'AgentLegEnded', [leg])
 assert ask()['basis'] == 'unavailable'
+
+leg = append('writer-run/repo', 'next', 'AgentLegBound', [], repository='repo', command='next',
+             session=actor, run='run')
+for attempt, phase, basis in [('c' * 32, None, 'managed-attempt'), ('d' * 32, 'review', 'unavailable')]:
+    selection = add('selection', 'ContextSelected', [launch, leg], invocation=launch, session=actor,
+                    itlSession=wrapper, legBinding=leg, run='run', phase=phase, promptSha256=digest)
+    supplied = add('argv', 'ContextSupplied', [selection], via='argv', promptSha256=digest)
+    add('binding', 'ThreadBound', [supplied], thread=thread)
+    assert ask()['basis'] == basis, phase
 "#;
     good(machine.command(&repo, "itl").env("ITL_HOOKS", "off")
         .args(["run", "--events", "--", "python3", "-c", script]).output().unwrap());
+}
+
+#[test]
+fn same_session_agy_counts_from_the_recorded_turn_start_through_the_call() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    let machine = machine();
+    let (a, b) = (machine.repository("first"), machine.path("next"));
+    machine.git(&a, &["worktree", "add", "-q", "--detach", b.to_str().unwrap()]);
+    machine.read(&a, &["agents", "on"]);
+    machine.script("agy", &client(""));
+    let who = "an-agy-session-in-both";
+    let hook = |repo: &Path, name: &str, call: &str| {
+        let message = json!({"conversationId":who, "hookEventName":name, "cwd":repo, "invocationNum":0,
+                             "toolCall":{"name":"run_command","id":call}});
+        machine.call(&mut machine.command(repo, "sh"), "itl hook agy", message, json!({}));
+    };
+    for repo in [&a, &b] {
+        hook(repo, "SessionStart", "");
+        hook(repo, "PreInvocation", "");
+        hook(repo, "PreToolUse", "earlier");
+        hook(repo, "Stop", "");
+    }
+    let head = machine.git(&b, &["rev-parse", "HEAD"]);
+    let mut prepare = writer(&machine, &b);
+    for (i, turn) in [false, true].into_iter().enumerate() {
+        if turn { hook(&b, "PreInvocation", ""); }
+        let call = format!("commit-{i}");
+        hook(&b, "PreToolUse", &call);
+        let caller: Value = serde_json::from_str(&good(machine.command(&b, "agy")
+            .env("ANTIGRAVITY_CONVERSATION_ID", who)
+            .env("ANTIGRAVITY_SOURCE_METADATA", json!({"tool":{"toolCall":{"id":call}}}).to_string())
+            .args(["run", "itl", "events", "origin"]).output().unwrap())).unwrap();
+        assert_eq!(caller["basis"], "observed-call");
+        assert!(caller.get("turn").is_none());
+        let (commit, _) = prepare(i, who, &caller, head.trim());
+        hook(&b, "PreToolUse", &format!("late-{i}"));
+        hook(&b, "Stop", "");
+        for repo in [&a, &b] {
+            let named = &machine.json(repo, &["why", &commit, "--json"])["named"][0];
+            assert!(named["recorded_since"].is_string(), "{named}");
+            if turn { assert_eq!(named["turn"]["tool_calls"], 1, "{named}"); }
+            else { assert!(named["turn"].is_null(), "{named}"); }
+        }
+    }
 }

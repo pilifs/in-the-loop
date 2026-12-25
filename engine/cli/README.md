@@ -300,8 +300,8 @@ Only a live query can use `--origins`. It reads no message trailers and never ru
   A direct request counts when it lands, even if a later process retries that same pinned attempt. The original
   caller supplies the boundary. A failed attempt or an already satisfied request does not advance it.
   Two operations inside a call can share a turn. An explicit resume after a recorded session end in the same journal
-  can continue an interval. A fork starts its own history. A missing close, an intervening gap or competing launches
-  prevent a join. Matching session IDs alone never carry an interval across journals or subagents.
+  can continue an interval. A fork starts its own history even if the earlier launch was incomplete.
+  A missing close, an intervening gap or competing launches prevent a join. Matching session IDs alone never carry an interval across journals or subagents.
   The list describes activity and makes no claim about which lines it produced.
 * **Gap** explains missing evidence. For the first visible operation in an intact history the list starts at the recorded
   launch. It may miss earlier turns or include activity before an unrecorded commit. If a relevant success lacks a marker,
@@ -328,12 +328,16 @@ A merge also shows the sessions that the commits it brings in name.
 
 When several journals recorded the same session, `itl` checks them together. For a commit that names the session
 and has a verified writer call, it opens the journal that owns that call and counts through its exact start.
-A call ID reused in a different checkout cannot supply the turn.
+For a message brought in by a merge, the lookup uses the incoming commit's own call. The reader checks up
+to 32 distinct origin commits in the pinned writer history. A call ID reused in a different checkout cannot
+supply the turn. For agy, the last recorded turn start in the same launch and agent supplies the beginning.
+Without a start, the session still has a recording time and the turn remains unknown.
 
 Without that evidence, Git's commit second gives a timing hint. In each journal the first turn with a call running
-in that second supplies a candidate and a count through the end of the second. A clearly later prompt can supersede
-an interrupted turn in another checkout. Overlapping candidates leave the turn unresolved. Where the journal can
-be identified, `itl` prints what opens it there.
+in that second supplies a candidate and a count through the end of the second. Only one journal may supply a
+candidate. An open call in another checkout or a turn interrupted during that same second leaves the choice
+unresolved. A turn interrupted before the second began is no longer a candidate. Where the journal can be
+identified, `itl` prints what opens it there.
 
 This is what the author of the message says. `itl` reads it from Git each time and records nothing of it. A rebase also
 changes the commit's time, so the turn can be missing then, or be a later one. With `--at` or `--offline` all of this is

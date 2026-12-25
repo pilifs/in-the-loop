@@ -103,13 +103,15 @@ fn resumed(store: &Lookup, through: &Boundary) -> Result<bool> {
 
 /// Only a verified continuation can supply an earlier boundary. None is
 /// positive evidence for an independent start, not a missing resume marker.
-pub(crate) fn continuation(root: &Path, through: &Boundary, previous: &Boundary) -> Result<Option<Vec<Id>>> {
+pub(crate) fn continuation(root: &Path, through: &Boundary, previous: &Boundary, incomplete: bool) -> Result<Option<Vec<Id>>> {
     if !previous.same_stream(through) || previous.launch == through.launch {
         return Err("expected another launch in the same stream".into());
     }
     let store = source(root, &through.journal)?;
     through.check(&store)?;
     if !resumed(&store, through)? { return Ok(None); }
+    // A gap in an earlier launch can break a resume but cannot affect a fresh start.
+    if incomplete { return Err("incomplete launch in continuation".into()); }
     // Resuming a conversation says nothing about its subagents resuming.
     if through.agent.is_some() || through.turn.is_none() || previous.turn.is_none() {
         return Err("unconfirmed producer across launches".into());
