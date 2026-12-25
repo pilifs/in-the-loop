@@ -1,5 +1,5 @@
 """Offline managed clients at the shared CLI boundary. Default tests always select stand-ins."""
-from contextlib import redirect_stdout
+from contextlib import ExitStack, redirect_stdout
 from io import StringIO
 import json
 import os
@@ -190,6 +190,38 @@ class Managed(unittest.TestCase):
         with self.assertRaises(TimeoutError):
             rpc.run("compact", "", timeout=127)
         rpc.request.assert_called_once_with("compact", timeout=127)
+
+    def test_only_abandoned_preflights_are_reclaimed(self):
+        folder = self.state / "offline"
+        folder.mkdir(parents=True)
+        legacy = folder / ".launch-old"
+        legacy.mkdir()
+        with ExitStack() as stack:
+            def stage():
+                sid = str(uuid.uuid4())
+                lock = folder / (sid + ".lock")
+                lock.touch()
+                path = Path(stack.enter_context(worker.provisional(folder, sid)))
+                (path / "profile").mkdir()
+                return sid, path
+
+            active, busy = stage()
+            pending, reserved = stage()
+            (self.state / (pending + ".json")).write_text('{"status":"pending"}')
+            adopted, stored = stage()
+            (folder / adopted).mkdir()
+            _, unknown = stage()
+            (unknown / ".owner").unlink()
+            (unknown / ".owner").touch()
+            _, abandoned = stage()
+            with worker.exclusive(folder / (active + ".lock")):
+                worker.reclaim_launches(folder)
+                self.assertFalse(abandoned.exists())
+                self.assertTrue(all(p.is_dir() for p in (busy, reserved, stored, legacy, unknown)))
+            # SIGKILL releases the lock without running the host's directory cleanup.
+            worker.reclaim_launches(folder)
+            self.assertFalse(busy.exists())
+            self.assertTrue(all(p.is_dir() for p in (reserved, stored, legacy, unknown)))
 
     def test_reconcile_lost_completion_once_without_starting_a_client(self):
         def lost(argv, request, timeout):

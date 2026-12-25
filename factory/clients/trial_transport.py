@@ -340,11 +340,11 @@ class OpenCode:
         with suppress(OSError, HTTPException, Problem):
             self.http(path + "/interrupt?resume=false", method="POST", discard=True, timeout=1)
 
-    def snapshot(self, native):
+    def snapshot(self, native, *, deadline=None):
         path = "session/" + native["id"]
         # Read the session last. Its outcome can refer to the previous
         # execution until the server projects the new idle marker.
-        messages = opencode_messages.settled(self.http, path + "/message")
+        messages = opencode_messages.settled(self.http, path + "/message", deadline=deadline)
         inbox = self.http(path + "/inbox")
         return dict(messages=messages, inbox=inbox, info=self.http(path))
 
@@ -402,7 +402,7 @@ class OpenCode:
         deadline = time.monotonic() + (timeout if operation == "compact" else 30)
         cut = None
         while time.monotonic() < deadline:
-            snapshot = self.snapshot(native)
+            snapshot = self.snapshot(native, deadline=deadline)
             checkpoint, observed = opencode_messages.observe(native, record["checkpoint"], pending, cut=cut, **snapshot)
             if observed.call and not cut:
                 require((capture or on_tool) and not observed.finished, "unexpected or missed OpenCode shell")

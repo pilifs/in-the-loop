@@ -147,7 +147,34 @@ def exclusive(lock):
             fcntl.flock(guard, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
             raise Problem("offline session is already in use") from None
-        yield
+        yield guard
+
+
+@contextmanager
+def provisional(folder, trace):
+    """Keep proof of ownership outside the directories mounted in the sandbox."""
+    with tempfile.TemporaryDirectory(dir=folder, prefix=f".launch-{trace}-") as scratch:
+        os.link(folder / (trace + ".lock"), Path(scratch) / ".owner", follow_symlinks=False)
+        yield scratch
+
+
+def reclaim_launches(folder):
+    """After a killed preflight, discard only owned, unlocked and unbound staging directories."""
+    for stage in folder.glob(".launch-*-*"):
+        trace = stage.name.removeprefix(".launch-")[:36]
+        lock = folder / (trace + ".lock")
+        try:
+            if (str(uuid.UUID(trace)) != trace or not stage.name.startswith(f".launch-{trace}-")
+                    or stage.is_symlink() or not stage.is_dir() or lock.is_symlink() or not lock.is_file()):
+                continue
+            with exclusive(lock) as guard:
+                if (os.path.lexists(folder.parent / (trace + ".json")) or os.path.lexists(folder / trace)
+                        or not os.path.samestat((stage / ".owner").lstat(), os.fstat(guard.fileno()))):
+                    continue
+                shutil.rmtree(stage)
+        except (OSError, Problem, ValueError):
+            # An active owner, an older format or an uncertain identity is not ours to remove.
+            continue
 
 
 def completion(store, record):
@@ -315,6 +342,7 @@ def run(args, cwd, state, prompt, *, emit, observer, resume, attempt_path, now):
         build = build_of(client, args.archive)
         folder = state / "offline"
         folder.mkdir(parents=True, mode=0o700, exist_ok=True)
+        reclaim_launches(folder)
         store = folder / trace
         path = state / (trace + ".json")
         with exclusive(folder / (trace + ".lock")):
@@ -351,7 +379,7 @@ def run(args, cwd, state, prompt, *, emit, observer, resume, attempt_path, now):
             admitted = False
             # A fresh private store stays provisional through isolation, client startup and native preflight.
             # On a failed launch there is no prompt intent and no new binding to get stuck behind.
-            stage = nullcontext(store) if before else tempfile.TemporaryDirectory(dir=folder, prefix=".launch-")
+            stage = nullcontext(store) if before else provisional(folder, trace)
             with stage as scratch, interruptible():
                 argv = command_for(Path(scratch).resolve(), cwd, client, args.archive, selected, not before)
                 with closing(exchange(argv, request, timeout)) as rows:
@@ -364,6 +392,7 @@ def run(args, cwd, state, prompt, *, emit, observer, resume, attempt_path, now):
                             persist(path, record)
                             if not before:
                                 os.rename(scratch, store)
+                                (store / ".owner").unlink()
                                 sync_directory(folder)
                             admitted = True
                             continue

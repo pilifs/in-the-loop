@@ -93,6 +93,10 @@ build, instructions and native history under lock.
 
 An isolation or startup failure before the client is ready to receive a
 request leaves the old binding intact. A first launch uses a provisional store.
+After a forced stop, the next offline launch in the same state directory
+reclaims abandoned preflight folders. It must acquire the session lock and
+match the folder's ownership marker. Older unmarked folders, active stores
+and sessions with a binding stay untouched.
 The host saves its intent before permitting delivery. Cancellation asks the
 owned client to stop, then ends the isolated process tree after a short grace
 period. Pi uses the requested compaction timeout within the host deadline.
@@ -125,7 +129,9 @@ On `d1328ce63bea`, the [first OpenCode check](../../verification/experiments/har
 stopped at compaction. The compaction finished between message pages. An early page
 showed it running while a later one already showed the idle marker.
 The [message reader](opencode_messages.py) in `d0cd4059846b` rereads the
-pages until the ordered IDs agree. The [regression test](../../llm-dlc/tools/test_client_continuity.py)
+pages until the ordered IDs agree. The adapter now refuses a changed prefix
+and stops requesting more pages at the deadline.
+The [regression test](../../llm-dlc/tools/test_client_continuity.py)
 reproduces this timing independently of the release check.
 
 These runs predate the model-side check for denied skills. They did not
