@@ -391,6 +391,111 @@ class Crashes(Case):
         self.assertEqual((found["orphans"], found["damaged"]), (0, [str(path)]))
 
 
+class Draining(Case):
+    def setUp(self):
+        # Preserve the actual spool files, SQLite transactions and kernel
+        # locks. No crash is simulated here, including during schema setup.
+        self.enterContext(mock.patch.object(os, "fsync", lambda fd: None))
+        self.enterContext(mock.patch.object(artifacts, "SCHEMA_SQL", "PRAGMA synchronous=OFF;\n" + artifacts.SCHEMA_SQL))
+        super().setUp()
+
+    def test_drain_uses_the_first_object_free_of_both_retry_and_lease(self):
+        self.archive.capture(self.tree(), "job-logs", "demo", job="demo", attempt=1)
+        self.assertEqual(self.archive._next_due(), 0)
+        db = self.archive.db
+        db.execute("UPDATE objects SET next_try=105, lease_until=130, state='transferring'")
+        db.execute("UPDATE objects SET next_try=115, lease_until=102, state='retryable_error' WHERE role='manifest'")
+        self.assertEqual(self.archive._next_due(), 115)
+        db.execute("UPDATE objects SET state='remote_verified' WHERE role='manifest'")
+        self.assertEqual(self.archive._next_due(), 130)
+        db.execute("UPDATE objects SET state='integrity_failure'")
+        self.assertIsNone(self.archive._next_due())
+
+    def test_the_service_waits_for_receipts_marks_or_objects_and_keeps_its_original_limit(self):
+        import fcntl
+
+        successor = (Path("other"), "new code")
+        for receipts, marks, due_in, host, delays, worked in (
+                ([1], 0, None, None, [60]*3, [0, 120, 180]),
+                ([], 1, None, None, [60]*3, [0, 120, 180]),
+                ([], 0, 45, None, [45]*4, [0, 90, 135, 180]),
+                ([], 0, 45, successor, [], [0])):
+            with self.subTest(receipts=receipts, marks=marks, due_in=due_in, host=host), contextlib.ExitStack() as stack:
+                now, waits, passes = 0, [], []
+                slot = stack.enter_context(open(self.archive.root / "uploader.lock", "a"))
+                clock = stack.enter_context(mock.patch.object(artifacts, "time", wraps=time))
+
+                def read_clock():
+                    self.assertLess(clock.time.call_count, 20, "the uploader never left")
+                    return now
+
+                def advance(seconds):
+                    nonlocal now
+                    self.assertIsNone(host, "the old uploader kept waiting after handover")
+                    waits.append(seconds)
+                    now += seconds
+                    # The slot is busy at the second look only. The stayer must try again.
+                    fcntl.flock(slot, fcntl.LOCK_EX | fcntl.LOCK_NB if len(waits) == 1 else fcntl.LOCK_UN)
+
+                clock.time.side_effect = read_clock
+                clock.sleep.side_effect = advance
+                stack.enter_context(mock.patch.object(artifacts, "STAY_SECONDS", 150))
+                stack.enter_context(mock.patch.object(artifacts, "hosts_code", return_value=host))
+                stack.enter_context(mock.patch.multiple(self.archive, _passes=lambda *_: passes.append(now),
+                                    _next_due=lambda: now + due_in if due_in is not None else None,
+                                    receipts_waiting=lambda: receipts, marks_waiting=lambda: marks))
+                handover = stack.enter_context(mock.patch.object(self.archive, "_hand_over"))
+                with contextlib.redirect_stdout(io.StringIO()):
+                    done = self.archive.drain(stay=True)
+                self.assertEqual((waits, passes, done and done["errors"]), (delays, worked, []))
+                self.assertEqual(handover.call_args_list, [mock.call(host[0])] if host else [])
+
+    def test_only_one_stayer_and_a_second_drainer_can_finish_while_it_waits(self):
+        import fcntl
+        from concurrent.futures import ThreadPoolExecutor
+        from threading import Event
+
+        # A part, a pack and the inventory, all small.
+        with mock.patch.object(artifacts, "SMALL_MAX", 32):
+            record = self.archive.capture(self.tree(files={"a": b"a"*64, "b": b"b"}), "job-logs", "j", job="j", attempt=1)
+        waiting, resume = Event(), Event()
+
+        def pause(delay):
+            self.assertFalse(waiting.is_set(), "the first uploader waited again after settlement")
+            waiting.set()
+            self.assertTrue(resume.wait(15), "the test did not release its barrier")
+
+        def first():
+            with contextlib.closing(Archive()) as archive:
+                return archive.drain(workers=1, stay=True, wait=pause)
+
+        store = self.stores["ordinary"]
+        store.faults["put"] = True
+        with mock.patch.object(artifacts, "store_for", return_value=store), \
+                mock.patch.object(artifacts, "hosts_code", return_value=None) as host, ThreadPoolExecutor(1) as pool:
+            sleeper = pool.submit(first)
+            try:
+                self.assertTrue(waiting.wait(15), "the first uploader did not reach its wait")
+                with open(self.archive.root / "stayer.lock", "a") as stayer, open(self.archive.root / "uploader.lock", "a") as slot:
+                    self.assertRaises(BlockingIOError, fcntl.flock, stayer, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                    fcntl.flock(slot, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                self.assertEqual(self.state(record["id"]), "retryable_error")
+                store.faults.clear()
+                self.assertEqual(self.archive.retry_now(), 3)
+                done = self.archive.drain(workers=1, stay=True, wait=lambda _: self.fail("second uploader waited"))
+                self.assertEqual((done["objects"], done["intents"], done["receipts"], done["errors"]),
+                                 ({"remote_verified": 3}, 1, 1, []))
+                self.assertEqual(host.call_count, 1)  # only the first stayed to check for a handover
+                self.assertEqual(self.state(record["id"]), "remote_verified")
+                receipt = self.fresh_reader().receipt(record["id"])
+                self.assertEqual(receipt["custody"]["objects"], 3)
+            finally:
+                resume.set()
+            ended = sleeper.result(timeout=15)
+        self.assertEqual((ended["objects"], ended["receipts"], ended["passes"]), ({"retryable_error": 3}, 0, 2))
+        self.assertEqual(self.archive.db.execute("SELECT SUM(attempts) FROM objects").fetchone()[0], 6)
+
+
 class Uploads(Case):
     def one(self, **kwargs):
         return self.archive.capture(self.tree(files={"log": os.urandom(2 << 20), "small": b"s\n"}), "job-logs", "j/logs", job="j", attempt=1, **kwargs)
@@ -547,9 +652,15 @@ class Uploads(Case):
         self.assertEqual([state for _, state in left["pending"]], ["retryable_error"])
 
     def test_a_caller_that_settles_its_own_leaves_the_backlog_alone_and_keeps_to_its_deadline(self):
-        backlog = [self.archive.capture(self.tree(f"b{n}", {"log": os.urandom(30_000)}), "job-logs", f"b{n}/logs", job=f"b{n}", attempt=1)
+        # This checks effects across multiple passes, not durability across a power cut.
+        self.enterContext(mock.patch.object(os, "fsync", lambda fd: None))
+        self.archive.db.execute("PRAGMA synchronous=OFF")
+        # One lane on this fixture's budget. Nobody else can already have a transfer in flight.
+        self.enterContext(mock.patch.dict(os.environ, {"ITL_TRANSFER_REQUESTS": "1"}))
+        backlog = [self.archive.capture(self.tree(f"b{n}", {"log": bytes([n])*128}), "job-logs", f"b{n}/logs", job=f"b{n}", attempt=1)
                    for n in range(6)]
-        mine = self.one()
+        with mock.patch.object(artifacts, "SMALL_MAX", 32):
+            mine = self.archive.capture(self.tree(files={"part": b"p"*64, "pack": b"q"}), "job-logs", "j", job="j", attempt=1)
         left = self.archive.settle([mine["id"]])
         self.assertEqual((left["pending"], self.state(mine["id"])), ([], "remote_verified"))
         # Nothing of the backlog was started: no object tried, no intent written. It is the uploader's, in its own time.
@@ -557,19 +668,44 @@ class Uploads(Case):
         self.assertEqual(count("SELECT COUNT(*) FROM objects WHERE attempts>0"), 3)  # the caller's part, pack and inventory
         self.assertEqual(count("SELECT COUNT(*) FROM events WHERE event='intent written'"), 1)
         self.assertNotIn("remote_verified", {self.state(b["id"]) for b in backlog})
-        # No request is started after the caller's deadline, whatever is still to do for it.
-        real = DirStore.put_if_absent
+        ids = [b["id"] for b in backlog]
+        intents = {f"intents/{artifacts.id_date(i)}/{i}.json" for i in ids}
+        pending = {"pending": [(i, "locally_sealed") for i in ids], "errors": []}
+        store = self.stores["ordinary"]
+        puts, gets = [], []
+        store.faults["get"] = gets.append
 
-        def slow(store, key, path, digest=None):
-            time.sleep(0.3)
-            return real(store, key, path, digest)
-        with mock.patch.object(DirStore, "put_if_absent", slow):
-            started = time.monotonic()
-            left = self.archive.settle([b["id"] for b in backlog], timeout=0.5)
-            took = time.monotonic() - started
-        self.assertTrue(left["pending"])
-        self.assertLess(took, 3.0)  # 6 intents, 12 objects and 6 receipts at 0.3 s, two writes at a time, are over 3.5 s
-        self.assertEqual(self.archive.settle([b["id"] for b in backlog])["pending"], [])  # and with time, it finishes them
+        # Advance only the archive's clock. A started object still needs its
+        # readback after the deadline, but no new work may start then.
+        with mock.patch.object(artifacts, "time", wraps=time) as clock, mock.patch.object(artifacts, "store_for", return_value=store):
+            def put(key):
+                puts.append(key)
+                if len(puts) == 1:
+                    clock.time.return_value = 101  # first intent finishes past the deadline
+                if len(puts) == len(ids) + 1:
+                    clock.time.return_value = 102  # first object reaches the next deadline exactly
+                if len(puts) == len(ids) + 12:
+                    clock.time.return_value = 103  # last object finishes too late to start receipts
+
+            store.faults["put"] = put
+            clock.time.return_value = 100
+            self.assertEqual(self.archive.settle(ids, timeout=0.5), pending)
+            self.assertEqual((len(puts), gets), (1, []))
+            self.assertIn(puts[0], intents)
+            self.assertEqual(count("SELECT SUM(attempts) FROM objects"), 3)
+            self.assertEqual(self.archive.settle(ids, timeout=1), pending)
+            self.assertCountEqual(puts[:-1], intents)
+            self.assertTrue(puts[-1].startswith("objects/"))
+            self.assertEqual(gets, [puts[-1]])
+            self.assertEqual(count("SELECT SUM(attempts) FROM objects"), 4)
+            self.assertEqual(self.archive.settle(ids, timeout=1), pending)
+            self.assertEqual(len(puts), 6 + 12)
+            self.assertCountEqual(gets, puts[6:])
+            self.assertEqual(self.archive.settle(ids), {"pending": [], "errors": []})
+        self.assertEqual(len(puts), 6 + 12 + 6)
+        self.assertEqual(len(set(puts)), len(puts))
+        self.assertCountEqual(puts[-6:], [f"occurrences/{artifacts.id_date(i)}/{i}.json" for i in ids])
+        self.assertTrue(all(self.state(i) == "remote_verified" for i in ids))
 
     @cost("timing", "0.05 s lock-poll loop and <2.0 s wall-clock bound around staying uploader drain (flaky under load); "
           "no longer checks staying uploader lock release during sleep and concurrent second drainer handoff by default")

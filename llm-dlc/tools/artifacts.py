@@ -141,6 +141,22 @@ STAY_POLL = 60.0         # the longest it sleeps between looks at what is due: t
 RECEIPT_RETRY = 300.0    # how often it tries again a receipt that failed after its objects were verified
 
 
+def handover_due(loaded: str | None, installed: str | None) -> bool:
+    """An unreadable checkout cannot supply a successor."""
+    return installed is not None and installed != loaded
+
+
+def drain_wait(now: float, until: float, due: float | None, pending: bool) -> float | None:
+    """Seconds to the next look, or None to leave. The limit is checked between passes."""
+    if now >= until:
+        return None
+    if due is None:
+        if not pending:
+            return None
+        due = now + RECEIPT_RETRY  # a receipt or mark has no object clock of its own
+    return max(1.0, min(due - now, STAY_POLL))
+
+
 def home() -> Path:
     return Path(os.environ.get("ITL_ORIGINALS_HOME") or Path.home() / ".local/share/in-the-loop/originals")
 
@@ -1920,7 +1936,13 @@ class Archive:
             return written, str(e)
         return written, None
 
-    def drain(self, workers: int | None = None, stay: bool = False, only=None, deadline: float | None = None) -> dict | None:
+    def _next_due(self) -> float | None:
+        """Both the retry and the lease must have ended for the same object."""
+        return self.db.execute("SELECT MIN(MAX(next_try, lease_until)) FROM objects WHERE state IN "
+                               "('locally_sealed','transferring','retryable_error')").fetchone()[0]
+
+    def drain(self, workers: int | None = None, stay: bool = False, only=None, deadline: float | None = None,
+              *, wait=None) -> dict | None:
         """Upload until a pass finds nothing it can do now, as the one uploader of this spool: None when another
         process holds that place already. What failed waits out its backoff: for the next drain, or, with `stay`,
         for this one, which then sleeps until the next transfer is due and goes on, for as long as something is
@@ -1931,6 +1953,8 @@ class Archive:
         slept up to 300 s with the place held). One process at a time stays (`stayer.lock`); a second one asked to
         stay works what is due and leaves. `only` and `deadline` are a settling caller's (upload)."""
         import fcntl
+        if wait is None:
+            wait = time.sleep
         total = {"objects": {}, "receipts": 0, "intents": 0, "errors": [], "passes": 0}
         until, first, staying = time.time() + STAY_SECONDS, True, None
         try:
@@ -1960,7 +1984,8 @@ class Archive:
                     return total
                 # After a landing the default checkout holds other code than this process loaded: the place is given
                 # to it, between two passes, with nothing in flight. The journal and the leases are what it goes on from.
-                if (theirs := hosts_code()) is not None and theirs[1] != LOADED_CODE:
+                theirs = hosts_code()
+                if handover_due(LOADED_CODE, theirs[1] if theirs else None):
                     with self.transaction():
                         self.event("uploader", "handed over", f"{(LOADED_CODE or 'unknown')[:12]} -> {theirs[1][:12]} ({theirs[0]})")
                     print(f"{iso()} handing over to {theirs[0]} (code {theirs[1][:12]}; this was {(LOADED_CODE or 'unknown')[:12]})", flush=True)
@@ -1968,13 +1993,12 @@ class Archive:
                     staying = None
                     self._hand_over(theirs[0])
                     return total  # only when the other code could not be started: this one's work is done for now
-                waiting = self.db.execute("SELECT MIN(MAX(next_try, lease_until)) FROM objects WHERE state IN "
-                                          "('locally_sealed','transferring','retryable_error')").fetchone()[0]
-                if waiting is None and (self.receipts_waiting() or self.marks_waiting()):
-                    waiting = time.time() + RECEIPT_RETRY  # a receipt or a mark that failed has no clock of its own: tried again at this pace
-                if waiting is None or time.time() >= until:
+                due = self._next_due()
+                pending = due is None and bool(self.receipts_waiting() or self.marks_waiting())
+                delay = drain_wait(time.time(), until, due, pending)
+                if delay is None:
                     return total
-                time.sleep(max(1.0, min(waiting - time.time(), STAY_POLL)))
+                wait(delay)
         finally:
             if staying is not None:
                 staying.close()

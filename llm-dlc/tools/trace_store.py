@@ -82,6 +82,25 @@ def all_manifests(traces: Path, *, with_publications) -> dict[str, dict]:
     return {p.parent.name: with_publications(p.parent.name, json.loads(p.read_text())) for p in sorted(traces.glob("*/manifest.json"))}
 
 
+MADE_MARGIN = 120  # seconds either side of the session, including both endpoints
+
+
+def session_commits(index: list[dict], manifest: dict, current: bool, trailer: str) -> list:
+    """Conservative inputs to the sync cache. Membership does not attribute a commit to a session.
+
+    Match the substring revset even for overlapping session IDs. Mutable
+    commit IDs change on a rewrite, so only immutable IDs enter the key.
+    """
+    span = None
+    if manifest.get("started") and manifest.get("ended"):
+        span = [datetime.fromisoformat(manifest[k].replace("Z", "+00:00")).timestamp() for k in ("started", "ended")]
+    return sorted(([c["change_id"], c["immutable"], c["commit_id"] if c["immutable"] else None, c["empty"],
+                    c["at"], c["description"]] for c in index
+                   if trailer in c["description"] or (current and c["at"])
+                   or (span and not c["immutable"] and span[0] - MADE_MARGIN <= c["author"] <= span[1] + MADE_MARGIN)),
+                  key=json.dumps)
+
+
 class SessionChecks:
     """Host verdicts keyed by all session inputs. Older digest-cache writers never prune these."""
 
