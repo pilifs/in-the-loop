@@ -729,6 +729,22 @@
       "log_sha256": "d23b69ff7e5f7934de335006ca78ed5002304de9d1da20746642a3fa1dd07504"
     },
     {
+      "change_id": "uvtywloopsutlvulszpstsvxnpqtrnop",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name AGE and its reviewers on the pairs board",
+      "body": "The approved list covers the names that the pairs use today. It held ten of the eleven teams, so round age-3 and its seats would have shown neutral labels. Add AGE with ad-r and ag-r, because the review changed hands today, and list them in the operator guide. The list is part of the permit, so an earlier permit no longer counts.\n\n4,800 made-up boards mixing listed names, look-alikes, foreign teams and odd round numbers showed a name only where the list allows it. The contract checker accepted all of them, and the viewer's decoder a sample of 1,200. Quick tests 185 of 185 and 192 replays passed. No slow tests ran.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "dee44bd03b532cb7ca3e283208fcd337da12495c51635871f5eac903e348caf5"
+    },
+    {
+      "change_id": "uqtprtlyswwnwnsyykymnqnrnsoqtnqk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check the last remembered pair event before trusting the rest",
+      "body": "The reader behind the pairs board remembers the events it has read and asks only for newer ones. A journal copied back over the same folder keeps its ID and directory. Once it had grown past the old length, the reader noticed nothing: the board went on showing a reviewer's report that no longer existed, until the reader restarted. The documented restore swaps the folder and was never affected.\n\nAsk for the last remembered event in the request that already closes each reading. If it is not at its place, the refresh fails and the next one reads from the beginning.\n\nThe made-up case now refuses once and then equals a full reading. 372 random readings on the fixed code and 2,018 before it matched full ones. Refresh times did not change. Quick tests 5 of 5 and 196 replays passed. No slow tests ran.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "4cd6d4e07ca1d3676da05b8b098f7bfbdb3999a07d784872beb1a86be17792e1"
+    },
+    {
       "change_id": "pltwuszpkyxuvrkxqmvluzmsqkpqnwmm",
       "commit_id": null,
       "immutable": false,
@@ -886,6 +902,15 @@
       "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
       "generation": 1
     },
+    "0cefc773d57c7c924f9b77e0d5e3bdfe7e8d1959805ddc3ec1192a299eff8aef": {
+      "bytes": 7880537,
+      "lines": 8051,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "77072ed0d5c9a3d98533595ff26df8ac8a5ecc9bb10b7e1fa20838304755483c",
+      "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
+      "generation": 1
+    },
     "0d80c0c6381876113bb5f2d85eda6a612581f7581d7928ef6543249190e1e5c8": {
       "bytes": 4271588,
       "lines": 4608,
@@ -940,12 +965,30 @@
       "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
       "generation": 1
     },
+    "336ff52de5224d14de2fa1ce3b9e07c441eb7a193dfe9997484d3ce8361f6f13": {
+      "bytes": 8654962,
+      "lines": 8824,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "4d78e5fbfb76e6fb01aca1e767501b76080d8f047138725c7046f1cc6778d56e",
+      "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
+      "generation": 1
+    },
     "398fd2afbeab04c2bb954640e0eef8756fd3589cc48a2ef1f09cb30f4e59791a": {
       "bytes": 6604472,
       "lines": 6904,
       "gzip_bytes": null,
       "url": null,
       "cutId": "6c9027aa3887963666984bb713e1f745e07a7b06f96132a287670b4287a5b083",
+      "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
+      "generation": 1
+    },
+    "3cac40b8f5bb5e692ad6d0cea368108a4d34066a958cc4d418f5fae92295f405": {
+      "bytes": 8027881,
+      "lines": 8220,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "97c65ea0815794d41739a32ffb8ed593a779110755e0841482277b06b4e660b0",
       "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
       "generation": 1
     },
@@ -982,6 +1025,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "95347509975fc6eb583bb39338a0c533d66ba08b1afde842d3df957c0cd44955",
+      "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
+      "generation": 1
+    },
+    "4cd6d4e07ca1d3676da05b8b098f7bfbdb3999a07d784872beb1a86be17792e1": {
+      "bytes": 8508375,
+      "lines": 8620,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "90323fa26390fc73e810633b9ca544e7d3b9b70e943429921cdf8e15da3775ed",
       "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
       "generation": 1
     },
@@ -1129,6 +1181,15 @@
       "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
       "generation": 1
     },
+    "979417031ba698f55887b194c815094e52a806c3a96dcecf94fa675573f48679": {
+      "bytes": 8621338,
+      "lines": 8783,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "9c0d15950f29cb2e438b22eed22fd689afd5d819565efae5c9f1ca2d017c3919",
+      "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
+      "generation": 1
+    },
     "97aac6c41dfac31119786bfde37387e66622871480c3c4c0cb58870f3f11b801": {
       "bytes": 5984461,
       "lines": 6160,
@@ -1237,6 +1298,15 @@
       "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
       "generation": 1
     },
+    "c9b635261452d9cc354d59f3c6c52734eb9f4e956769eb263623a1b48a2a3dc2": {
+      "bytes": 8150447,
+      "lines": 8348,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "065ca09cfeac69a7cc4f5e2885f332d85f3af5e4f6d0d1a13b5e585ea69936ec",
+      "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
+      "generation": 1
+    },
     "cb2dde3debc23276284380bb0ef621e45ade297dbb6020c6a1da8688f0bf0bf9": {
       "bytes": 5710039,
       "lines": 5932,
@@ -1273,12 +1343,39 @@
       "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
       "generation": 1
     },
+    "d23b69ff7e5f7934de335006ca78ed5002304de9d1da20746642a3fa1dd07504": {
+      "bytes": 7815551,
+      "lines": 7981,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "b409ea8da945557cc165458d4eed2f716e502492c6868afdf7a24fea339e6ee2",
+      "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
+      "generation": 1
+    },
+    "dd535d983146ba0ee64cb2f7ecc3384a59068b0c4b654e9d5ce627c1fc84481f": {
+      "bytes": 8038793,
+      "lines": 8240,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "6a0fe45014b634409ed21af0813d1d257cf87ef2f2d34118858216cb14772396",
+      "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
+      "generation": 1
+    },
     "deabcc18531a0f69277230aa31fc23dbdbf802077808b6231ed3d8caf6a48793": {
       "bytes": 3182010,
       "lines": 3548,
       "gzip_bytes": null,
       "url": null,
       "cutId": "0f3449adc6de0a33bbff68507ebef270249696013737cd362eb0a29deb62eb5b",
+      "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
+      "generation": 1
+    },
+    "dee44bd03b532cb7ca3e283208fcd337da12495c51635871f5eac903e348caf5": {
+      "bytes": 7998975,
+      "lines": 8169,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "a19db1092fd6b244c2393151614ca360862e065648d058a05da4cc99b26c9da9",
       "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
       "generation": 1
     },
@@ -1354,84 +1451,12 @@
       "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
       "generation": 1
     },
-    "d23b69ff7e5f7934de335006ca78ed5002304de9d1da20746642a3fa1dd07504": {
-      "url": null,
-      "bytes": 7815551,
-      "lines": 7981,
-      "gzip_bytes": null,
-      "cutId": "b409ea8da945557cc165458d4eed2f716e502492c6868afdf7a24fea339e6ee2",
-      "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
-      "generation": 1
-    },
-    "0cefc773d57c7c924f9b77e0d5e3bdfe7e8d1959805ddc3ec1192a299eff8aef": {
-      "url": null,
-      "bytes": 7880537,
-      "lines": 8051,
-      "gzip_bytes": null,
-      "cutId": "77072ed0d5c9a3d98533595ff26df8ac8a5ecc9bb10b7e1fa20838304755483c",
-      "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
-      "generation": 1
-    },
     "fe97a86ea56c1a703fb0f63986e8d2312f5667c7b319610ab1627f7d7e59dcf3": {
-      "url": null,
       "bytes": 7989917,
       "lines": 8153,
       "gzip_bytes": null,
+      "url": null,
       "cutId": "1d3d2d54c3327fa2238b6bfd09d971d600e4df8a8759e6b833f3b7bf41dbdcf8",
-      "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
-      "generation": 1
-    },
-    "dee44bd03b532cb7ca3e283208fcd337da12495c51635871f5eac903e348caf5": {
-      "url": null,
-      "bytes": 7998975,
-      "lines": 8169,
-      "gzip_bytes": null,
-      "cutId": "a19db1092fd6b244c2393151614ca360862e065648d058a05da4cc99b26c9da9",
-      "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
-      "generation": 1
-    },
-    "3cac40b8f5bb5e692ad6d0cea368108a4d34066a958cc4d418f5fae92295f405": {
-      "url": null,
-      "bytes": 8027881,
-      "lines": 8220,
-      "gzip_bytes": null,
-      "cutId": "97c65ea0815794d41739a32ffb8ed593a779110755e0841482277b06b4e660b0",
-      "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
-      "generation": 1
-    },
-    "dd535d983146ba0ee64cb2f7ecc3384a59068b0c4b654e9d5ce627c1fc84481f": {
-      "url": null,
-      "bytes": 8038793,
-      "lines": 8240,
-      "gzip_bytes": null,
-      "cutId": "6a0fe45014b634409ed21af0813d1d257cf87ef2f2d34118858216cb14772396",
-      "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
-      "generation": 1
-    },
-    "c9b635261452d9cc354d59f3c6c52734eb9f4e956769eb263623a1b48a2a3dc2": {
-      "url": null,
-      "bytes": 8150447,
-      "lines": 8348,
-      "gzip_bytes": null,
-      "cutId": "065ca09cfeac69a7cc4f5e2885f332d85f3af5e4f6d0d1a13b5e585ea69936ec",
-      "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
-      "generation": 1
-    },
-    "979417031ba698f55887b194c815094e52a806c3a96dcecf94fa675573f48679": {
-      "url": null,
-      "bytes": 8621338,
-      "lines": 8783,
-      "gzip_bytes": null,
-      "cutId": "9c0d15950f29cb2e438b22eed22fd689afd5d819565efae5c9f1ca2d017c3919",
-      "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
-      "generation": 1
-    },
-    "336ff52de5224d14de2fa1ce3b9e07c441eb7a193dfe9997484d3ce8361f6f13": {
-      "url": null,
-      "bytes": 8654962,
-      "lines": 8824,
-      "gzip_bytes": null,
-      "cutId": "4d78e5fbfb76e6fb01aca1e767501b76080d8f047138725c7046f1cc6778d56e",
       "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
       "generation": 1
     }

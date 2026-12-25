@@ -252,14 +252,27 @@ def position(authority):
     return full_sha(line), full_sha(journal)
 
 
-def writer(authority, revisions):
+def writer(authority, revisions, bases=()):
     line = head = ""
     try:
         line, head = position(authority)
+        mode = authority.mode()
+        control = full_sha(mode["ref"]) if mode.get("ref") else None
         results = tuple(inclusion(authority, sha, line, head) for sha in revisions)
-        if (line, head) != position(authority):
+        replaced, unknown = [], []
+        # The writer excludes each removed root and *all* of its descendants.
+        # A private base alone proves nothing: it can be an unlanded part.
+        for base in bases:
+            try:
+                if any(authority.ancestor(full_sha(old), base) for old in mode.get("excluded", ())):
+                    require(not authority.ancestor(base, line))
+                    replaced.append(base)
+            except UNREADABLE:
+                unknown.append(base)
+        if (line, head) != position(authority) or authority.mode().get("ref") != control:
             return rules.Writer(line, head, problem="writer-moved")
-        return rules.Writer(line, head, results)
+        return rules.Writer(line, head, results, replaced_bases=tuple(replaced),
+                            unknown_bases=tuple(unknown), control=control, paused=mode.get("mode") == "paused")
     except UNREADABLE:
         return rules.Writer(line, head, problem="writer-unavailable")
 
@@ -270,7 +283,7 @@ class LocalAuthority(Authority):
         return super().command("--no-lazy-fetch", *args, **options)
 
 
-def read(root):
+def read(root, *, landing_hold=False):
     cut = rules.Journal("", "", 0, problem="journal-unavailable")
     try:
         path = pairing.common_dir(root) / "itl/repository"
@@ -282,7 +295,7 @@ def read(root):
     except UNREADABLE:
         cut = rules.Journal("", "", 0, problem="journal-unavailable")
     try:
-        line = writer(LocalAuthority(root), rules.candidates(cut.events))
+        line = writer(LocalAuthority(root), rules.candidates(cut.events), rules.open_bases(cut))
     except UNREADABLE:
         line = rules.Writer("", "", problem="writer-unavailable")
-    return rules.evaluate(cut, line, time.time_ns() // 1_000_000)
+    return rules.evaluate(cut, line, time.time_ns() // 1_000_000, landing_hold=landing_hold)

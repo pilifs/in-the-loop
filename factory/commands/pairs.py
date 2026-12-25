@@ -174,16 +174,17 @@ def close(room):
 
 
 @command("pairs desk")
-def desk():
+def desk(*, landing_hold=False):
     """Show who can check an open pair concern and the evidence for it.
 
     Read declared progress, holding counts and writer receipts without joining,
     opening private reports, releasing advice or previewing a landing. --full
     adds history and reasons. Compare subject and material in two --json
     answers for changes. Exit 3 means some required evidence is unavailable.
-    Use pairs -- desk to ask about a participant named desk."""
+    --landing-hold groups verification behind a known external hold for this
+    view only. It never sets a hold. Use pairs -- desk for a seat named desk."""
     from ..services.pair_evidence import read
-    return overview(read(ROOT))
+    return overview(read(ROOT, landing_hold=landing_hold))
 
 
 def working(row):
@@ -222,6 +223,24 @@ def evidence(row):
         yield f"  #{e['seq']}  {names[e['assignment']]}  {e['id']}  " + " ".join(e[k] for k in fields if k in e)
 
 
+def step_text(row):
+    from ..rules.pairs import CHECKS
+    why, members = row["reason"], row["members"]
+    if why == "writer-paused":
+        step = "Wait for the writer to resume before verification"
+    elif why == "landing-hold":
+        step = "Wait for the reported landing hold to clear before verification"
+    else:
+        step = CHECKS[why][0]
+    if len(members) == 1:
+        m = members[0]
+        return "  ".join(filter(None, (m["round"], m["owner"] or "owner unknown", m["revision"][:12], step)))
+    names = list(dict.fromkeys((m["team"], m["round"]) for m in members))
+    rounds = ", ".join(name for _, name in names)
+    unit = "round" if len(names) == 1 else "rounds"
+    return f"{rounds}  {step} ({len(names)} {unit})"
+
+
 def overview(data):
     cut, coverage, rounds = data["cut"], data["coverage"], data["rounds"]
     active = [r for r in rounds if not r["closed"]]
@@ -251,28 +270,23 @@ def overview(data):
         extra = len(active) - 5
         lines.append(f"         {extra} more {'round' if extra == 1 else 'rounds'} with --full")
     lines.append("Ready to land  None established. Reports alone cannot establish readiness.")
-    steps = []
-    for row in rounds:
-        action = next((a for a in row["actions"] if a["reason"] not in ("check-return", "observe")), None)
-        if not action and row["actions"] and row["actions"][0]["reason"] != "observe":
-            action = row["actions"][0]
-        if action:
-            revision = row["integration"]["incoming"][:12]
-            steps.append("  ".join(filter(None, (row["round"], action["owner"] or "owner unknown",
-                                                  revision, action["next"]))))
+    coming = data["comingUp"]
+    steps = [step_text(row) for row in coming["rows"]]
     if not steps:
         steps.append("Recheck the unavailable sources." if gaps
                      else "No immediate check." if active else "Check again at the next assignment.")
-    for i, step in enumerate(steps[:3]):
+    limit = len(steps) - coming["hidden"]
+    for i, step in enumerate(steps[:limit]):
         lines.append(("Coming up  " if not i else "           ") + step)
-    if len(steps) > 3:
-        extra = len(steps) - 3
+    if extra := coming["hidden"]:
         lines.append(f"           {extra} more {'check' if extra == 1 else 'checks'} with --full")
     lines.append("Watcher questions  Unknown here. Check the owning queue.")
     from datetime import datetime, timezone
     when = datetime.fromtimestamp(data["observedAt"] / 1000, timezone.utc)
     details = [f"Observed {when:%Y-%m-%d %H:%M:%S UTC}  ITL {cut['head']}  writer {cut['writerJournal']}",
                "Client availability, required reviewers, tests and approval are outside this view."]
+    if coming["hidden"]:
+        details.extend(["More checks", *steps[limit:]])
     for row in rounds:
         details.extend(evidence(row))
     return Answer(lines, data, code=LATER if gaps else 0, details=tuple(details))

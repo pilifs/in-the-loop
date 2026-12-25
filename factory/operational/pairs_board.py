@@ -1,9 +1,21 @@
 """Project a verified desk observation. No I/O, permission decisions or implied approval."""
 from dataclasses import replace
+import re
 
 from factory.base.refs import full_sha, key
 from factory.rules import pairs as rules
 from . import pairs_wire as wire
+
+# Only these literals may become participant names. Roles can swap between rounds.
+TEAMS = {
+    "age": ("AGE", "ad-r", "ag-r"),  # The review changed hands on 25 December 2026.
+    "axe": ("AXE", "ax-r"), "ink": ("INK", "in-r"), "jet": ("JET", "je-r"),
+    "lab": ("LAB", "la-r"), "mat": ("MAT", "ma-r"), "oco": ("OCO", "oc-r"),
+    "set": ("SET", "se-r"), "sha": ("SHA", "sh-r"), "spy": ("SPY", "sp-r"),
+    "zip": ("ZIP", "zi-r"),
+}
+ROUND_NUMBER = r"[1-9][0-9]{0,5}"
+ALIASES = key(["team-names/1", TEAMS, ROUND_NUMBER])
 
 
 def require(ok):
@@ -65,13 +77,26 @@ def _owned(journal):
 
 
 class Labels:
-    """Only neutral aliases are implemented. Never fall back to a source name."""
+    """Approved display names are independent of opaque identities and material."""
     def __init__(self, scope, epoch):
         self.prefix = [wire.SCHEMA, scope, epoch]
         self.used = {}
 
     def opaque(self, kind, *values):
         return key([*self.prefix, kind, *values])[:32]
+
+    def seat(self, team, name, ident):
+        for approved in TEAMS.get(team, ()):
+            if name == approved:
+                return approved
+        return self.label("seat", ident)
+
+    def round(self, team, name, ident):
+        if team in TEAMS:
+            prefix, _, number = name.partition("-")
+            if prefix == team and re.fullmatch(ROUND_NUMBER, number):
+                return f"{team}-{number}"
+        return self.label("round", ident)
 
     def label(self, kind, value):
         if not value:
@@ -99,7 +124,7 @@ def _round(row, labels, owners, boundaries, reporters):
         elif member in reporters:
             progress = person["progress"]
             state = progress["state"]
-        seats.append(dict(id=ident, label=labels.label("seat", ident), role=person["role"],
+        seats.append(dict(id=ident, label=labels.seat(row["team"], person["seat"], ident), role=person["role"],
                           progress=state,
                           phase=labels.label("phase", progress.get("phase")),
                           revision=labels.label("revision", progress.get("revision")),
@@ -117,10 +142,10 @@ def _round(row, labels, owners, boundaries, reporters):
     if integration["state"] in ("accepted", "satisfied"):
         admitted = labels.label("revision", full_sha(integration["after"]))
     ident = labels.opaque("round", row["subject"])
-    return dict(id=ident, material=labels.opaque("round-material", row["material"]),
-                label=labels.label("round", ident), closed=row["closed"], review=row["review"]["state"],
+    return dict(id=ident, material=labels.opaque("round-material", row["material"], row["baseReplaced"]),
+                label=labels.round(row["team"], row["round"], ident), closed=row["closed"], review=row["review"]["state"],
                 integration=integration["state"], incoming=labels.label("revision", integration["incoming"]),
-                admitted=admitted, seats=seats, actions=actions, gaps=sorted(gaps))
+                admitted=admitted, baseReplaced=row["baseReplaced"], seats=seats, actions=actions, gaps=sorted(gaps))
 
 
 def _listed(view, closed):
@@ -132,12 +157,12 @@ def _listed(view, closed):
     return opened + history[:8]
 
 
-def candidates(journal: rules.Journal):
-    """The revisions a board can name. Each costs the writer some 50 ms, and finished rounds only ever add to them."""
+def writer_inputs(journal: rules.Journal):
+    """Limit receipt lookups to listed rounds. Check all current bases after retiring old owners."""
     cut, _, closed, *_ = _owned(journal)
     rows = _listed(rules.evaluate(cut, rules.Writer("", "", problem="writer-unavailable"), 0), closed)
     seats = {p["assignment"] for row in rows for p in row["seats"]}
-    return rules.candidates([e for e in cut.events if e.member in seats])
+    return rules.candidates([e for e in cut.events if e.member in seats]), rules.open_bases(cut)
 
 
 def board(journal: rules.Journal, writer: rules.Writer, *, scope, epoch, version, checked, expires):
@@ -151,7 +176,8 @@ def board(journal: rules.Journal, writer: rules.Writer, *, scope, epoch, version
         gaps.add(writer.problem)
         writer = rules.Writer("", "", problem=writer.problem)
     else:
-        writer_pin = labels.opaque("writer", full_sha(writer.line), full_sha(writer.journal))
+        control = full_sha(writer.control) if writer.control is not None else None
+        writer_pin = labels.opaque("writer", full_sha(writer.line), full_sha(writer.journal), control)
         require(len({r.incoming for r in writer.results}) == len(writer.results))
     view = rules.evaluate(cut, writer, checked)
     require(view["policy"] == wire.POLICY)

@@ -79,6 +79,17 @@ class Guard(unittest.TestCase):
         self.pointer.write_text("b"*32)
         self.assertEqual(guard.read(self.root), guard.WITHHELD)
 
+    def test_a_grant_for_different_names_cannot_be_reused(self):
+        with patch.object(policy, "ALIASES", "neutral-v1"):
+            self.allow()
+            old = self.publish()
+        self.assertEqual(guard.read(self.root), guard.WITHHELD)
+        self.allow()
+        self.assertEqual(guard.read(self.root), guard.WITHHELD)
+        new = self.publish()
+        self.assertNotEqual(json.loads(new)["epoch"], json.loads(old)["epoch"])
+        self.assertEqual(guard.read(self.root), (200, new))
+
     def test_the_baseline_is_found_in_a_large_packed_file(self):
         self.allow()
         raw = self.publish()

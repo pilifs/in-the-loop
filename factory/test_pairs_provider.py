@@ -18,10 +18,10 @@ sys.path.append(str(Path(__file__).resolve().parents[1] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
 
 
-GET = (b"GET /v1/pairs HTTP/1.1\r\nhost: pairs\r\naccept: application/json\r\n"
+GET = (b"GET /v2/pairs HTTP/1.1\r\nhost: pairs\r\naccept: application/json\r\n"
        b"accept-encoding: identity\r\nconnection: close\r\n\r\n")
-CURL = b"GET /v1/pairs HTTP/1.1\r\nAccept: */*\r\nHost: pairs\r\nUser-Agent: curl\r\n\r\n"
-BOARD = json.dumps(dict(schema="pairs.board/1", policy="pairs-desk/1", state="complete",
+CURL = b"GET /v2/pairs HTTP/1.1\r\nAccept: */*\r\nHost: pairs\r\nUser-Agent: curl\r\n\r\n"
+BOARD = json.dumps(dict(schema="pairs.board/2", policy="pairs-desk/2", state="complete",
                         scope="a"*32, epoch="b"*32, workPin="c"*32, writerPin="d"*32,
                         version=1, checkedAtMs=1800000090000, expiresAtMs=1800000150000, rounds=[], gaps=[],
                         limits=dict.fromkeys(("readiness", "approval", "clients", "watcher"), "unknown"))).encode()
@@ -72,8 +72,8 @@ class Provider(unittest.TestCase):
 
     @cost("tool")
     def test_one_fresh_guard_per_read_and_no_details_in_either_failure(self):
-        refused = b'{"schema":"pairs.board/1","state":"withheld"}'
-        unavailable = b'{"schema":"pairs.board/1","state":"unavailable"}'
+        refused = b'{"schema":"pairs.board/2","state":"withheld"}'
+        unavailable = b'{"schema":"pairs.board/2","state":"unavailable"}'
         read = Mock(side_effect=[(200, BOARD), (403, BOARD), OSError("private"), (503, b"private"),
                                  (200, b"!" * 262145), (200, BOARD)])
         with self.running(read):
@@ -93,8 +93,8 @@ class Provider(unittest.TestCase):
     @cost("tool")
     def test_only_one_bodyless_request_reaches_the_reader(self):
         read = Mock(return_value=(200, BOARD))
-        header = b"GET /v1/pairs HTTP/1.1\r\nHost: pairs\r\n"
-        invalid = [GET.replace(b"GET", b"POST"), GET.replace(b"/v1/pairs", b"/"),
+        header = b"GET /v2/pairs HTTP/1.1\r\nHost: pairs\r\n"
+        invalid = [GET.replace(b"GET", b"POST"), GET.replace(b"/v2/pairs", b"/"), GET.replace(b"/v2/", b"/v1/"),
                    GET.replace(b"pairs HTTP", b"pairs? HTTP"), GET.replace(b"1.1", b"1.0"),
                    GET.replace(b"host: pairs", b"host: elsewhere"), GET + GET, GET + b"x",
                    header + b"Content-Length: 1\r\n\r\nx", header + b"Transfer-Encoding: chunked\r\n\r\n0\r\n\r\n",

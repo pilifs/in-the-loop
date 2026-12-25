@@ -24,8 +24,8 @@ BRIEFING_FILES = tuple(f"factory/briefs/{name}.py" for name in (
 )) + ("factory/briefs/queue.schema.json",)
 PAIR_FILES = ("factory/base/pairing.py", "factory/rules/pairs.py", "factory/services/pair_evidence.py",
               "factory/services/pairs.py", ".itl/events/pairs.toml", "engine/python/itl_work.py",
-              "factory/contracts/pairs_board_v1/board.schema.json", "factory/contracts/pairs_board_v1/SHA256SUMS",
-              "factory/contracts/pairs_board_v1.sha256", "factory/services/pairs_provider.py")
+              "factory/contracts/pairs_board_v2/board.schema.json", "factory/contracts/pairs_board_v2/SHA256SUMS",
+              "factory/contracts/pairs_board_v2.sha256", "factory/services/pairs_provider.py")
 
 
 def _git(root, *args):

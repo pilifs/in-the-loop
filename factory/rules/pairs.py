@@ -11,7 +11,8 @@ import re
 
 from factory.base.refs import OID, key
 
-POLICY = "pairs-desk/1"
+POLICY = "pairs-desk/2"
+MOVE_GRACE_MS = 60_000  # One observation interval, without keeping a cursor.
 INCLUDED = ("accepted", "satisfied", "indirect")
 
 
@@ -82,6 +83,10 @@ class Writer:
     journal: str
     results: tuple[Inclusion, ...] = ()
     problem: str = ""
+    replaced_bases: tuple[str, ...] = ()
+    unknown_bases: tuple[str, ...] = ()
+    control: str | None = None
+    paused: bool = False
 
 
 def progress(events):
@@ -89,10 +94,19 @@ def progress(events):
     return {e.member: e for e in events if e.kind == "PairHandoff" and e.state != "closed"}
 
 
-def candidates(events):
+def handoffs(events):
     last = progress(events)
-    return sorted({p.revision for e in events if e.kind == "PairAssigned" and e.role == "worker"
-                   and (p := last.get(e.id)) and p.state == "handoff" and p.revision})
+    return [p for e in events if e.kind == "PairAssigned" and e.role == "worker"
+            and (p := last.get(e.id)) and p.state == "handoff" and p.revision]
+
+
+def candidates(events):
+    return sorted({p.revision for p in handoffs(events) if p.revision != p.base})
+
+
+def open_bases(journal):
+    active = {b.member for b in journal.bindings if b.active}
+    return sorted({p.base for p in handoffs(journal.events) if p.member in active and p.base})
 
 
 def timeline(e):
@@ -224,6 +238,7 @@ CHECKS = {
     "check-offers": ("Verify the remaining offers", "holding ends"),
     "check-holding": ("Recheck ownership and holding", "binding and queues confirmed"),
     "check-binding": ("Verify the current assignment", "binding and report confirmed"),
+    "move": ("Arrange a move to the current line and refresh both reports", "the reported base changes"),
     "check-move": ("Reconcile the workspace move at return", "move checked"),
     "blocked": ("Verify the reported blocker", "work report changes"),
     "incomplete": ("Identify the outstanding check", "work report changes"),
@@ -237,7 +252,15 @@ CHECKS = {
 }
 
 
-def describe(journal, writer, events, bindings, results):
+def move_due(moving, events, now_ms):
+    """Only a recent, timed intent can safely wait. Keep a missing or skewed clock visible."""
+    if not moving:
+        return False
+    intent = next((e for e in reversed(events) if e.id == moving and e.kind == "PairMove"), None)
+    return not (intent and intent.at > 0 and 0 <= now_ms - intent.at < MOVE_GRACE_MS)
+
+
+def describe(journal, writer, events, bindings, results, now_ms):
     by_member = defaultdict(list)
     for e in events:
         by_member[e.member].append(e)
@@ -250,15 +273,27 @@ def describe(journal, writer, events, bindings, results):
     report = worker and worker["progress"]
     incoming = report.get("revision") if report and report["state"] == "handoff" else None
     integration = results.get(incoming, Inclusion(incoming or "", "unknown" if incoming else "unreported"))
-    if writer.problem and incoming:
+    # Report scope belongs to the assignment. Another round can legitimately
+    # have an admission for this same object while this one has no delta.
+    if incoming and incoming == report.get("base"):
+        integration = Inclusion(incoming, "no-change")
+    elif writer.problem and incoming:
         integration = Inclusion(incoming, "unknown")
-    included = integration.state in INCLUDED
     closed = all(p["cleanup"] == "closed" for p in people)
+    base = report.get("base") if incoming and worker["active"] else None
+    replaced = base in writer.replaced_bases and not writer.problem
+    unknown = base in writer.unknown_bases
+    included = integration.state in INCLUDED and not (replaced or unknown)
     missing = sorted({gap for p in people for gap in p["missing"]})
+    # Historical integration gaps stay visible on their own rows. Only an
+    # open assignment can need a writer check or affect current coverage.
+    problems = list(missing)
+    if unknown:
+        missing.append("writer-base-unknown")
     if integration.state in ("unknown", "conflict"):
         missing.append("writer-" + integration.state)
-    problems = list(missing)
     if not closed:
+        problems = list(missing)
         missing.extend(["required-reviewers", "verdicts", "series-checks", "preview", "authorization"])
 
     subject = key([journal.repository, team, name])
@@ -280,7 +315,7 @@ def describe(journal, writer, events, bindings, results):
             suggest(p, "check-binding", evidence)
         if not p["active"]:
             continue
-        if p["moving"]:
+        if move_due(p["moving"], by_member[p["assignment"]], now_ms):
             suggest(p, "check-move", [p["moving"]])
         if p["current"] and status.get("state") in ("blocked", "incomplete"):
             suggest(p, status["state"], evidence)
@@ -291,15 +326,19 @@ def describe(journal, writer, events, bindings, results):
             p["cleanup"] = "due"
             suggest(p, "cleanup", evidence)
 
-    if worker and incoming and not included:
-        if "writer-" + integration.state in problems:
+    if worker and incoming and not included and not closed:
+        if replaced and worker["current"]:
+            suggest(worker, "move", [report["id"]])
+        elif unknown or integration.state in ("unknown", "conflict"):
             suggest(worker, "check-writer", [report["id"]])
-        if scope(worker, "handoff"):
+        # Missing writer evidence gates a preview, not a review of the range.
+        if not replaced and scope(worker, "handoff"):
             if review["state"] == "unknown":
                 suggest(worker, "roster", [report["id"]])
             elif review["state"] == "observed-match":
-                suggest(worker, "verify", [report["id"], *(p["progress"]["id"] for p in people
-                                                           if p["assignment"] in review["matches"])])
+                if not unknown and integration.state == "outside":
+                    suggest(worker, "verify", [report["id"], *(p["progress"]["id"] for p in people
+                                                               if p["assignment"] in review["matches"])])
             else:
                 for p in people:
                     if p["active"] and p["role"] == "reviewer" and p["assignment"] not in review["matches"]:
@@ -309,27 +348,93 @@ def describe(journal, writer, events, bindings, results):
                       next(p for p in people if p["active"]))
         suggest(person, "observe", [(person["progress"] or {}).get("id", person["assignment"])])
     actions.sort(key=lambda a: list(CHECKS).index(a["reason"]))
-    # Wall time, writer churn, repeated equivalent progress and ordinary
-    # checkpoints do not change an advisor's decision.
-    material = [(p["assignment"], p["generation"], p["cleanup"], p["moving"], p["held"], p["inbox"],
+    # Only a move needing a check changes the recommendation. The raw intent
+    # and its generation are always visible in the seat and history.
+    material = [(p["assignment"], p["generation"], p["cleanup"], p["held"], p["inbox"],
                  [(p["progress"] or {}).get(k) for k in ("state", "phase", "base", "revision")])
                 for p in people]
     version = key([POLICY, subject, material, review, asdict(integration), missing,
                    [(a["subject"], a["reason"], a["evidence"] if a["reason"] in
-                     ("check-return", "check-offers", "check-holding", "decide") else []) for a in actions]])
+                     ("check-return", "check-offers", "check-holding", "check-move", "decide") else []) for a in actions]])
     for action in actions:
         # A partner updating an unrelated report does not change the same
         # recipient's return check or already offered batch.
         basis = ([POLICY, action["reason"], action["evidence"]] if action["reason"] in
-                 ("check-return", "check-offers", "check-holding", "decide") else version)
+                 ("check-return", "check-offers", "check-holding", "check-move", "decide") else version)
         action.update(material=key([basis, action["subject"]]), pin=writer.line or None, missing=missing)
     return dict(subject=subject, material=version, team=team, round=name, closed=closed,
                 seats=people, review=review, integration=asdict(integration), pin=writer.line or None,
+                baseReplaced=replaced if base and not (unknown or writer.problem) else None,
                 ready=None, missing=missing, problems=problems, actions=actions,
                 history=[timeline(e) for e in events])
 
 
-def evaluate(journal: Journal, writer: Writer, now_ms: int):
+def evidence_order(history):
+    """An equivalent report can update its evidence ID without renewing the check."""
+    reports, order = {}, {}
+    for event in history:
+        identity, seq = event["id"], event["seq"]
+        if event["kind"] == "PairHandoff":
+            member = event["assignment"]
+            scope = tuple(event.get(k) for k in ("state", "phase", "base", "revision"))
+            before, first = reports.get(member, (None, None))
+            seq = first if before == scope else seq
+            reports[member] = scope, seq
+        order[identity] = seq
+    return order
+
+
+SHORT_CHECKS = 3
+
+
+def coming_up(rounds, writer, landing_hold):
+    """Rank checks by who can act and when the need arose. Group only known common conditions."""
+    wait = "writer-paused" if writer.paused else "landing-hold" if landing_hold else None
+    priorities = ("unassigned", "check", "waiting", "in-progress")
+    grouped = {}
+    for row in rounds:
+        order = evidence_order(row["history"])
+        members = {p["assignment"]: p for p in row["seats"]}
+        for a in row["actions"]:
+            why = a["reason"]
+            if why in ("observe", "check-return"):
+                continue  # Passive work and the separate Needs you section.
+            member = members[a["assignment"]]
+            reported = (member["progress"] or {}).get("state")
+            working = member["current"] and reported in ("working", "testing")
+            # The named worker is the contact for a verification. A matching
+            # report does not establish anyone has taken that check.
+            underway = why == "decide" or (why == "review" and working)
+            if why == "blocked" and member["role"] == "reviewer":
+                underway = any(p["role"] == "worker" and p["current"] and
+                               (p["progress"] or {}).get("state") in ("working", "testing") for p in members.values())
+            if why == "verify" and wait:
+                why = wait
+            shared = why in ("cleanup", "move", "writer-paused", "landing-hold") or (
+                why == "check-writer" and writer.problem)
+            group = why if shared else a["subject"]
+            priority = ("unassigned" if not a["owner"] else "in-progress" if underway else
+                        "waiting" if why in ("writer-paused", "landing-hold") else "check")
+            # A missing intent is itself a reason to check, with no sequence
+            # from which to infer freshness.
+            seq = max((order.get(ref, 0) for ref in a["evidence"]), default=0)
+            item = grouped.setdefault(group, dict(reason=why, priority=priority, since=seq, members=[]))
+            item["priority"] = min(item["priority"], priority, key=priorities.index)
+            item["since"] = max(item["since"], seq)
+            item["members"].append(dict(team=row["team"], round=row["round"], owner=a["owner"],
+                                        subject=a["subject"], revision=row["integration"]["incoming"], since=seq))
+    for item in grouped.values():
+        item["members"].sort(key=lambda m: (-m["since"], m["subject"]))
+    # A new landing or line replacement can act on a much older handoff.
+    # Its journal sequence cannot date the writer change. At most two
+    # shared rows precede ordinary checks within the same priority.
+    rows = sorted(grouped.values(), key=lambda g: (priorities.index(g["priority"]),
+                                                  g["reason"] not in ("cleanup", "move"),
+                                                  -g["since"], g["members"][0]["subject"]))
+    return dict(rows=rows, hidden=max(0, len(rows) - SHORT_CHECKS), landingWait=wait)
+
+
+def evaluate(journal: Journal, writer: Writer, now_ms: int, *, landing_hold=False):
     """Return one reproducible observation. Only the adapter selects evidence."""
     groups, members = defaultdict(list), {}
     for event in journal.events:
@@ -338,7 +443,7 @@ def evaluate(journal: Journal, writer: Writer, now_ms: int):
         groups[members[event.member]].append(event)
     bindings = {b.member: b for b in journal.bindings}
     results = {r.incoming: r for r in writer.results}
-    rounds = [describe(journal, writer, events, bindings, results) for events in groups.values()]
+    rounds = [describe(journal, writer, events, bindings, results, now_ms) for events in groups.values()]
     gaps = {r for r in (journal.problem, writer.problem) if r}
     if journal.paused:
         gaps.add("journal-paused")
@@ -351,6 +456,6 @@ def evaluate(journal: Journal, writer: Writer, now_ms: int):
     return dict(schema="factory.pairs.desk/v1", policy=POLICY, observedAt=now_ms,
                 cut=dict(repository=journal.repository or None, head=journal.head or None,
                          seq=journal.seq if journal.head else None, line=writer.line or None,
-                         writerJournal=writer.journal or None),
+                         writerJournal=writer.journal or None, writerControl=writer.control),
                 coverage=dict(roster=roster, gaps=sorted(gaps), watcher="unknown", clients="unknown"),
-                rounds=rounds)
+                rounds=rounds, comingUp=coming_up(rounds, writer, landing_hold))

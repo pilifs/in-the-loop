@@ -15,6 +15,7 @@ import held_results
 from factory.base import person
 from factory.base.refs import BASE, encoded, full_sha, key
 from . import database, pairs_wire as wire
+from .pairs_board import ALIASES
 
 
 class Denied(Exception):
@@ -97,12 +98,16 @@ def _baseline(git):
         return _packed(git / "packed-refs", BASE)
 
 
+def journal_home(cfg, work):
+    require(re.fullmatch("[0-9a-f]{32}", work))
+    return cfg.path.parent.parent / "itl/repositories" / work
+
+
 def installation(root, cfg):
     """Require the integrated checkout. A copy of its journal pointer is insufficient."""
     git = root / ".git"
     work = read(git / "itl/repository").decode("ascii").rstrip("\n")
-    require(re.fullmatch("[0-9a-f]{32}", work))
-    home = cfg.path.parent.parent / "itl/repositories" / work
+    home = journal_home(cfg, work)
     identity = key([_directory(root), _directory(git), _directory(cfg.path.parent),
                     _directory(home), key(read(home / "home").hex()), cfg.identity, _baseline(git)])
     return work, identity
@@ -185,7 +190,7 @@ def configure(root, cfg, action, *, scope=None, audience=None, kept="strict"):
         pass
     work, identity = installation(root, cfg)
     access = dict(contract=wire.CONTRACT, scope=scope, generation=uuid.uuid4().hex, installation=identity,
-                  audience=audience, aliases="neutral-v1", kept=kept, work=work, writer=source.repository(root))
+                  audience=audience, aliases=ALIASES, kept=kept, work=work, writer=source.repository(root))
     replace_file(path, encoded(access).encode())
 
 
@@ -197,7 +202,7 @@ def permit(root, cfg):
         doc = json.loads(raw, object_pairs_hook=_distinct)
         require(isinstance(doc, dict) and doc.keys() == {
             "contract", "scope", "generation", "installation", "audience", "kept", "aliases", "work", "writer"})
-        require(doc["contract"] == wire.CONTRACT and doc["aliases"] == "neutral-v1")
+        require(doc["contract"] == wire.CONTRACT and doc["aliases"] == ALIASES)
         require(doc["audience"] in ("fixture", "loopback") and doc["kept"] in ("strict", "independent"))
         if doc["audience"] == "fixture":
             private = Path.home() / ".cache/in-the-loop"

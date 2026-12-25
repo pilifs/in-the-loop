@@ -1,0 +1,93 @@
+{
+  "schema": "pairs.board/2",
+  "policy": "pairs-desk/2",
+  "scope": "27ce274bdf07fece9fbf91171ad719bb",
+  "epoch": "292ccbc8418a0e2968423b14b290ffca",
+  "version": 8,
+  "checkedAtMs": 1800000120000,
+  "expiresAtMs": 1800000180000,
+  "workPin": "bee4db6ff57c9dc2f11f50e794faf59c",
+  "writerPin": "9ec1d700e80ca55d774d7875d3083b67",
+  "limits": {
+    "readiness": "unknown",
+    "approval": "unknown",
+    "clients": "unknown",
+    "watcher": "unknown"
+  },
+  "rounds": [
+    {
+      "id": "bce3e3242d9c4595d62f7aa109aa3a49",
+      "label": "Willow-1",
+      "material": "ad8d2a93a513ceb99052e811fa6c476f",
+      "closed": false,
+      "review": "unmatched",
+      "integration": "outside",
+      "incoming": "054390bfba7e",
+      "admitted": null,
+      "seats": [
+        {
+          "id": "c88b57556427843a6dc0a4f40dc95608",
+          "label": "Bird-r",
+          "role": "worker",
+          "progress": "handoff",
+          "phase": "slice1",
+          "revision": "054390bfba7e",
+          "boundary": "start",
+          "cleanup": "open",
+          "held": {
+            "checkpoint": 1,
+            "handoff": 0,
+            "stop": 0
+          },
+          "inbox": 3
+        },
+        {
+          "id": "3ba003852b8fe63b9eaef00e0100f27c",
+          "label": "Bird",
+          "role": "reviewer",
+          "progress": "blocked",
+          "phase": "slice1",
+          "revision": "b2ce039a47e5",
+          "boundary": "checkpoint",
+          "cleanup": "open",
+          "held": {
+            "checkpoint": 0,
+            "handoff": 0,
+            "stop": 0
+          },
+          "inbox": 0
+        }
+      ],
+      "actions": [
+        {
+          "id": "81c3c8740c2c91cd59856def20b21600",
+          "material": "c7657fa24edbf2478026783538336ad3",
+          "seat": "c88b57556427843a6dc0a4f40dc95608",
+          "reason": "check-offers"
+        },
+        {
+          "id": "a3979f1dacdbcc879bda5a5fb7b9b17b",
+          "material": "39ff6b1556d1ad8757395a06a3a3a8a1",
+          "seat": "c88b57556427843a6dc0a4f40dc95608",
+          "reason": "decide"
+        },
+        {
+          "id": "3e58140d63c1eeec5c366d0bf0325566",
+          "material": "2a596839509403cdb10deb96b0c79cb2",
+          "seat": "3ba003852b8fe63b9eaef00e0100f27c",
+          "reason": "blocked"
+        },
+        {
+          "id": "08ff153f13902d62c76af06cda12718e",
+          "material": "7d8ed873bb3fcdd32fecfbd7cc2507aa",
+          "seat": "3ba003852b8fe63b9eaef00e0100f27c",
+          "reason": "review"
+        }
+      ],
+      "gaps": [],
+      "baseReplaced": false
+    }
+  ],
+  "state": "complete",
+  "gaps": []
+}

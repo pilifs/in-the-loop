@@ -654,6 +654,38 @@
       "log_sha256": "f11d138b463495cd3c5adc7731b82977883755f2d0b74da5e0c167a2479f294a"
     },
     {
+      "change_id": "xznpvyrpxkqxyolmykozkpskkvtpustr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Show approved participant and round names on the pairs board",
+      "body": "Use the fixed names for ten teams in either role, limit named rounds to their own team and a short decimal number, and keep neutral labels for everything else. Bind the names policy to access so older grants cannot disclose new labels. Document the operator's loopback and independent-kept-case choices. Activation remains separate.\n\nSynthetic label and permit rollover checks passed. Quick run f4bd22df8b89408bbdb4d8800c4c006d passed 1,747 tests and 192 replays. Inventory lint and guide checks passed. No slow run.",
+      "log_sha256": "b2e729f791f6d9856504989b8e37780d585b2d417f89525eb85b5162b2633c72"
+    },
+    {
+      "change_id": "ntwpytzutomuoymxwkwmmwvtkwvzrykp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Map the reviewed pairs desk to a separate v2 board contract",
+      "body": "Combine AGE 89d2bf33bff5 with the private board so they can land together. Preserve equal-endpoint reports, check open bases, bind the control reference to the opaque writer pin and keep historical receipt gaps local. Keep v1 frozen and require a new grant for the v2-only endpoint. The viewer and activation are separate decisions.\n\nBoth v2 validators accepted the synthetic scenes. The offline checker rejected 40 malformed inputs. Quick series 4e4ac2744eea4495a71f4f1acc0cb092 passed 1,769 tests and 196 replays. Guide, registration and inventory checks passed. No slow tests.",
+      "log_sha256": "757f037f41374231fd8563a43f231c1a483e08add575039ac566d2993e6a0d1a"
+    },
+    {
+      "change_id": "suoxnvqvmzpnwskznmzwlwtvowmzyonn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Read only new pair events while following the work journal",
+      "body": "Keep the selected history in the isolated reader for one journal directory, permit and epoch. Ask after the last sequence and reread live bindings, queues, time and writer evidence every time. A failed reading retires the reader. A small request and one-byte response keep the ingester free while a per-request deadline bounds the child.\n\nEight observations of an invented ITL journal matched full reads through owner, event and writer changes, crashes and reauthorization. Quick series 3e943cdccad6419493edea878f0e4030 passed 1,757 tests and 196 replays. Inventory lint passed. No slow tests.",
+      "log_sha256": "9ac7700bbf7a0dffef00ddd1136bed3b4c6709b920fb0d32091035bbc2385457"
+    },
+    {
+      "change_id": "vkzqvvnylxlqxkxklnqyzukowmrqstty",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Anchor incremental reads at the last verified pair event",
+      "body": "A copy restored over a journal can retain the last pair event yet replace a later unrelated event with a new handoff. Seeking after the previous total skipped that report. Seek in the kind indexes after the remembered pair fact, compare its selected fields, and force a cold retry for new facts in a previously observed range.\n\nAn invented blocked handoff formerly appeared as assigned. The reader now rejects that cursor and rebuilds the correct status. Eight isolated ITL observations matched full reads. The quick series c82c80ba13fa4988969c054137d9d7f0 passed 1,747 tests and 196 replays. Inventory and links passed. No slow run.",
+      "log_sha256": "542a74d1e4e9af4752cafec7ae22471c260962d2bd3690258cc481a7facfa297"
+    },
+    {
       "change_id": "qrvzuqwruwztqpznrpxrvwpossptrkkm",
       "commit_id": null,
       "immutable": false,
@@ -782,6 +814,15 @@
       "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
       "generation": 1
     },
+    "30e4998c221a88d919d133e231acb62e5fb5bc1ea51f2e56313e26f67d416def": {
+      "bytes": 22692216,
+      "lines": 17052,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "196a7ff290aa5ffa15266dfacb1e8327d271676a96e973c9855fee0b3c60ce70",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
     "3894383b96ba130dcf623a1dd56b9299957806cb61367d99e9049daec4e51f95": {
       "bytes": 19253202,
       "lines": 14747,
@@ -818,6 +859,24 @@
       "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
       "generation": 1
     },
+    "542a74d1e4e9af4752cafec7ae22471c260962d2bd3690258cc481a7facfa297": {
+      "bytes": 23422915,
+      "lines": 17711,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "50420cb4b8d5658a6b1890a7510018393f2a92b33bf6055c9d6690ce13336674",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
+    "5526f61f64074eac403b3da582fc322e4f4acf09588078ac3d60f85cfe8a7290": {
+      "bytes": 22995255,
+      "lines": 17222,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "2a218346b85fc9e42e36dd95b36ef42d93200eec054cf77f83f0ffd566863c82",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
     "5cc08b1cf580a172d80c21644496a22b67cca065554971e73c7ceb7268d55724": {
       "bytes": 2144327,
       "lines": 1022,
@@ -851,6 +910,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "6abe4e38d9d48a90903e1609b92945a75325ade271dcb588c8d570d8f1f60903",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
+    "757f037f41374231fd8563a43f231c1a483e08add575039ac566d2993e6a0d1a": {
+      "bytes": 23031638,
+      "lines": 17270,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "86d9a325c76aeafa6f484a3b48fb91725734ceac8694c456c40440b31e0aeab7",
       "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
       "generation": 1
     },
@@ -944,6 +1012,15 @@
       "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
       "generation": 1
     },
+    "9ac7700bbf7a0dffef00ddd1136bed3b4c6709b920fb0d32091035bbc2385457": {
+      "bytes": 23197618,
+      "lines": 17435,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "103ddf91098986356030c158b2673034cc635b76ec67be2548ad4a8ce5dd8482",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
     "a068b40883f7d341b5bc535db947d6c79af226fc3aba5d4f581f40ab22153287": {
       "bytes": 12514891,
       "lines": 8761,
@@ -968,6 +1045,24 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "ef56920f7b9920ad527d74f07113b3d0781f8670fcfaa5a7c80c77fd10f25a26",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
+    "b2e729f791f6d9856504989b8e37780d585b2d417f89525eb85b5162b2633c72": {
+      "bytes": 22448808,
+      "lines": 16879,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "b8a917bda64c42477e1a29d8130c1d7329a89a823863b034920c4ae2f1e9d435",
+      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
+      "generation": 1
+    },
+    "b43275070b4cb6c1b03bc03dd7f5ba9fdb6d4fd38589a5bb996c9dcf5a3b23ab": {
+      "bytes": 23492549,
+      "lines": 17822,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "22752dbcd6294b771ca456b3a54c7f840a873a5ff3f54dcb987580f9483eee9b",
       "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
       "generation": 1
     },
@@ -1085,33 +1180,6 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "bd15046c9395e4cc5c5c28eae55d1f2be82a6b068f166fc62f769287c70e2f62",
-      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
-      "generation": 1
-    },
-    "30e4998c221a88d919d133e231acb62e5fb5bc1ea51f2e56313e26f67d416def": {
-      "url": null,
-      "bytes": 22692216,
-      "lines": 17052,
-      "gzip_bytes": null,
-      "cutId": "196a7ff290aa5ffa15266dfacb1e8327d271676a96e973c9855fee0b3c60ce70",
-      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
-      "generation": 1
-    },
-    "5526f61f64074eac403b3da582fc322e4f4acf09588078ac3d60f85cfe8a7290": {
-      "url": null,
-      "bytes": 22995255,
-      "lines": 17222,
-      "gzip_bytes": null,
-      "cutId": "2a218346b85fc9e42e36dd95b36ef42d93200eec054cf77f83f0ffd566863c82",
-      "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
-      "generation": 1
-    },
-    "b43275070b4cb6c1b03bc03dd7f5ba9fdb6d4fd38589a5bb996c9dcf5a3b23ab": {
-      "url": null,
-      "bytes": 23492549,
-      "lines": 17822,
-      "gzip_bytes": null,
-      "cutId": "22752dbcd6294b771ca456b3a54c7f840a873a5ff3f54dcb987580f9483eee9b",
       "stream": "01a2a4aa-8db9-7b23-89d4-4124b94e102f",
       "generation": 1
     }

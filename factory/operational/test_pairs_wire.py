@@ -11,7 +11,7 @@ from factory import ROOT
 from factory.operational import pairs_wire as wire
 
 
-CONTRACT = ROOT / "factory/contracts/pairs_board_v1"
+CONTRACT = ROOT / "factory/contracts/pairs_board_v2"
 
 
 def example(name):
@@ -19,6 +19,28 @@ def example(name):
 
 
 class PairsWire(unittest.TestCase):
+    def test_v1_and_contradictory_v2_evidence_are_refused(self):
+        old = CONTRACT.with_name("pairs_board_v1") / "examples/01-open.json"
+        self.assertRaises(ValueError, wire.decode, old.read_bytes())
+        for name, mutate in (
+            ("11-no-change", lambda r: r.update(admitted=r["incoming"])),
+            ("11-no-change", lambda r: r.update(incoming=None)),
+            ("11-no-change", lambda r: r["actions"][0].update(reason="verify")),
+            ("12-replaced-base", lambda r: r.update(baseReplaced=1)),
+            ("12-replaced-base", lambda r: r.update(baseReplaced=False)),
+            ("12-replaced-base", lambda r: r["actions"][0].update(reason="check-move")),
+            ("12-replaced-base", lambda r: r["actions"][0].update(seat=r["seats"][1]["id"])),
+            ("13-uncertain-base", lambda r: r["seats"][0].update(cleanup="due")),
+            ("13-uncertain-base", lambda r: r.update(baseReplaced=False)),
+            ("14-two-gaps", lambda r: r.update(gaps=["writer-base-unknown"])),
+            ("15-closed-conflict", lambda r: r.update(baseReplaced=False)),
+            ("16-no-change-offline", lambda r: r.update(integration="outside")),
+        ):
+            board = example(name)
+            mutate(board["rounds"][0])
+            with self.subTest(name=name):
+                self.assertRaises(ValueError, wire.decode, json.dumps(board).encode())
+
     def test_pin_covers_schema_checker_readme_and_every_example(self):
         manifest = (CONTRACT / "SHA256SUMS").read_bytes()
         self.assertEqual(sha256(manifest).hexdigest(), wire.CONTRACT)
@@ -28,7 +50,7 @@ class PairsWire(unittest.TestCase):
 
     def test_examples_round_trip_and_refusals_never_become_boards(self):
         files = sorted((CONTRACT / "examples").glob("*.json"))
-        self.assertEqual(len(files), 11)
+        self.assertGreaterEqual(len(files), 16)
         for path in files:
             payload = path.read_bytes()
             board = json.loads(payload)

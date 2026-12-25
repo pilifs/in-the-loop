@@ -1,19 +1,19 @@
-"""The closed pairs.board/1 success document. The caller checks policy, lineage and current time."""
+"""The closed pairs.board/2 success document. The caller checks policy, lineage and current time."""
 import json
 import re
 
-CONTRACT = "7da37a617d187c494c75ede857f2c259fe2ea6beef4aa17822ea9824884096a6"
-SCHEMA = "pairs.board/1"
-POLICY = "pairs-desk/1"
+CONTRACT = "a27aba7275fe8183cd031159e1414c2f829cd587b0c9d2fc3df6ad3cd9477690"
+SCHEMA = "pairs.board/2"
+POLICY = "pairs-desk/2"
 MAX_BYTES = 262_144
 MAX_INTEGER = (1 << 53) - 1
 _ID = re.compile("[a-f0-9]{32}")
 _ALIAS = re.compile("[A-Za-z0-9][A-Za-z0-9._-]{0,31}")
 _REVISION = re.compile("[a-f0-9]{12}")
 _GAPS = frozenset(("writer-moved", "writer-unavailable", "writer-conflict", "journal-paused", "binding",
-                   "current-owner-report", "queues", "move", "writer-unknown"))
+                   "current-owner-report", "queues", "move", "writer-unknown", "writer-base-unknown"))
 _REASONS = frozenset(("check-return", "check-offers", "check-holding", "check-binding", "check-move", "blocked",
-                      "incomplete", "check-writer", "review", "roster", "verify", "decide", "cleanup", "observe"))
+                      "incomplete", "check-writer", "review", "roster", "verify", "decide", "cleanup", "observe", "move"))
 
 
 def _require(ok):
@@ -81,7 +81,7 @@ def _match(row):
 
 
 def _round(row, board_gaps, writer_lost, ids):
-    _record(row, "id material label closed review integration incoming admitted seats actions gaps")
+    _record(row, "id material label closed review integration incoming admitted baseReplaced seats actions gaps")
     _text(row["label"], _ALIAS)
     _text(row["material"], _ID)
     _require(type(row["closed"]) is bool)
@@ -89,11 +89,19 @@ def _round(row, board_gaps, writer_lost, ids):
     gaps = _gaps(row["gaps"])
     _require(gaps <= board_gaps)
     integration = row["integration"]
-    _require(integration in ("unknown", "unreported", "outside", "conflict", "accepted", "satisfied", "indirect"))
-    _require(not writer_lost or integration in ("unknown", "unreported"))
+    _require(integration in ("unknown", "unreported", "outside", "conflict", "accepted", "satisfied", "indirect", "no-change"))
+    _require(not writer_lost or integration in ("unknown", "unreported", "no-change"))
     _require((integration == "unreported") == (row["incoming"] is None))
-    if integration in ("unknown", "conflict"):
-        _require("writer-" + integration in gaps)
+    # A historical receipt problem stays in integration alone. An open
+    # receipt problem and an unresolved base can coexist independently.
+    for state in ("unknown", "conflict"):
+        _require(("writer-" + state in gaps) == (not row["closed"] and integration == state))
+    replaced = row["baseReplaced"]
+    _require(replaced is None or type(replaced) is bool)
+    uncertain = "writer-base-unknown" in gaps
+    if replaced is not None or uncertain:
+        _require(not row["closed"] and not writer_lost and row["incoming"] is not None)
+    _require(not uncertain or replaced is None)
     if row["incoming"] is not None:
         _text(row["incoming"], _REVISION)
     if row["admitted"] is not None:
@@ -110,7 +118,7 @@ def _round(row, board_gaps, writer_lost, ids):
         _require(ident not in ids)
         ids.add(ident)
     for seat in seats:
-        _seat(seat, gaps, integration in ("accepted", "satisfied", "indirect"))
+        _seat(seat, gaps, integration in ("accepted", "satisfied", "indirect") and not (replaced or uncertain))
     owners = {s["id"]: s["cleanup"] for s in seats}
     _require(row["closed"] == all(status == "closed" for status in owners.values()))
     _require(not row["closed"] or not actions)
@@ -124,6 +132,14 @@ def _round(row, board_gaps, writer_lost, ids):
             _require(owner in owners)
         if action["reason"] == "cleanup":
             _require(owners.get(owner) == "due")
+        if action["reason"] == "verify":
+            _require(integration == "outside" and row["review"] == "observed-match" and replaced is False)
+        if action["reason"] == "move":
+            _require(replaced is True and any(s["id"] == owner and s["role"] == "worker"
+                     and s["progress"] == "handoff" and s["cleanup"] == "open" for s in seats))
+        if replaced:
+            _require(action["reason"] not in ("review", "roster", "verify"))
+    _require(bool(replaced) == any(a["reason"] == "move" for a in actions))
     if row["review"] == "observed-match":
         _match(row)
 

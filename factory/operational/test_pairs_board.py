@@ -3,7 +3,7 @@ from dataclasses import replace
 from pathlib import Path
 import sys
 import unittest
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from factory import test_pairs_desk as desk
@@ -35,6 +35,70 @@ def histories(count, *, close=False):
 
 
 class Mapping(unittest.TestCase):
+    def test_equal_endpoints_and_historical_writer_gaps(self):
+        equal = replace(PAIR, events=EVENTS[:2]+(replace(EVENTS[2], base=desk.REV),), seq=3)
+        self.assertEqual(pairs_board.writer_inputs(equal), ([], [desk.REV]))
+        for writer in (evidence.writer(desk.authority(), [desk.REV]), Writer("", "", problem="writer-unavailable")):
+            row, = pairs_board.board(equal, writer, **INFO)["rounds"]
+            self.assertEqual((row["integration"], row["admitted"]), ("no-change", None))
+            self.assertEqual(row["incoming"], row["seats"][0]["revision"])
+            self.assertEqual([a["reason"] for a in row["actions"]], ["review"])
+        for state in ("unknown", "conflict"):
+            line = Writer(desk.TIP, desk.DESCRIPTOR, (Inclusion(desk.REV, state),))
+            current = show(line=replace(line, unknown_bases=(desk.BASE,)))
+            self.assertEqual(current["gaps"], ["writer-base-unknown", "writer-"+state])
+            closed = show(desk.status(5, state="closed"), desk.status(6, "r", "closed"), line=line,
+                          bindings=tuple(replace(b, active=False) for b in PAIR.bindings))
+            row, = closed["rounds"]
+            self.assertEqual((closed["state"], row["integration"], row["actions"], row["gaps"]),
+                             ("complete", state, [], []))
+
+    def test_writer_control_and_current_base_move_independently_of_receipts(self):
+        changed = show(line=replace(desk.LINE_OUTSIDE, control=desk.TIP))
+        self.assertNotEqual(show()["writerPin"], changed["writerPin"])
+        self.assertEqual(show()["rounds"], changed["rounds"])
+        self.assertNotIn(desk.TIP.encode(), pairs_wire.encode(changed))
+        self.assertNotIn(b"comingUp", pairs_wire.encode(changed))
+        self.assertEqual(pairs_board.writer_inputs(replace(PAIR, bindings=(replace(desk.W, owner="later"),desk.R))),
+                         ([], []))
+        authority = desk.authority()
+        authority.mode.return_value = dict(ref=desk.TIP, excluded=[desk.MERGE])
+        authority.receipt.return_value = None
+        authority.ancestor.side_effect = lambda old, new: (old, new) == (desk.MERGE, desk.BASE)
+        line = evidence.writer(authority, *pairs_board.writer_inputs(PAIR))
+        row, = show(line=line)["rounds"]
+        self.assertIs(row["baseReplaced"], True)
+        self.assertEqual([a["reason"] for a in row["actions"]], ["move"])
+        accepted = evidence.writer(desk.authority(), [desk.REV])
+        row, = show(line=replace(accepted, unknown_bases=(desk.BASE,)))["rounds"]
+        self.assertEqual((row["integration"], row["baseReplaced"]), ("accepted", None))
+        self.assertEqual(row["gaps"], ["writer-base-unknown"])
+        self.assertEqual([a["reason"] for a in row["actions"]], ["check-writer"])
+
+    def test_only_approved_team_names_and_numbered_rounds_are_visible(self):
+        def row(team, round_name, *names):
+            assigned = tuple(replace(e, team=team, round=round_name, seat=s) for e, s in zip(EVENTS, names))
+            cut = replace(PAIR, events=assigned + EVENTS[2:])
+            return pairs_board.board(cut, desk.LINE_OUTSIDE, **INFO)["rounds"][0]
+
+        for team, names in (("ink", ("INK", "in-r")), ("zip", ("zi-r", "ZIP")), ("mat", ("MAT", "ma-r")),
+                            ("age", ("AGE", "ad-r"))):
+            shown = row(team, team+"-123", *names)
+            self.assertEqual(shown["label"], team+"-123")
+            self.assertEqual(tuple(s["label"] for s in shown["seats"]), names)
+            self.assertEqual(shown["review"], "observed-match")
+            for seat in shown["seats"]:
+                self.assertRegex(seat["phase"], r"^phase-[a-f0-9]{12}$")
+                self.assertNotEqual(seat["id"], seat["label"])
+        for name in ("ink", "ink-0", "ink-01", "ink-1000000", "ink-2-more", "INK-2", "mat-2", "ink-２"):
+            shown = row("ink", name, "ink", "ma-r")
+            self.assertRegex(shown["label"], r"^round-[a-f0-9]{12}$")
+            for seat in shown["seats"]:
+                self.assertRegex(seat["label"], r"^seat-[a-f0-9]{12}$")
+        unknown = row("new", "new-1", "INK", "in-r")
+        self.assertTrue(unknown["label"].startswith("round-"))
+        self.assertTrue(all(s["label"].startswith("seat-") for s in unknown["seats"]))
+
     def test_silent_assignment_and_silent_successor_are_distinct(self):
         assigned = replace(desk.WORKER, actor=desk.W.owner)
         cut = replace(PAIR, events=(assigned,), seq=1, bindings=(desk.W,))
@@ -160,7 +224,8 @@ class Mapping(unittest.TestCase):
             seats = tuple(replace(b, active=int(b.member[6:]) < still_open) for b in cut.bindings)
             return replace(cut, seq=len(events), events=tuple(events), bindings=seats)
         cut = shown(30, 3)
-        asked = pairs_board.candidates(cut)
+        asked, bases = pairs_board.writer_inputs(cut)
+        self.assertEqual(bases, [desk.BASE])
         self.assertEqual([int(r, 16) for r in asked], [0, 1, 2, *range(22, 30)])
         full, part = (pairs_board.board(cut, Writer(desk.TIP, desk.DESCRIPTOR, tuple(Inclusion(r, "outside") for r in revisions)), **INFO)
                       for revisions in (pairs_board.rules.candidates(cut.events), asked))
@@ -178,3 +243,82 @@ class Mapping(unittest.TestCase):
         self.assertEqual(cut.head, "b"*64)
         work.ask.side_effect = moving*2
         self.assertRaises(ValueError, pairs_capture.capture, work, desk.authority(), "fixture")
+
+    def test_suffix_matches_full_history_with_new_events_and_same_sequence_changes(self):
+        work, authority = Mock(), desk.authority()
+        actor = evidence.itl_work.agent("codex", "fixture")
+        member = "a"*64
+        events, cursors = [], []
+        owner = evidence.pairing.session(actor)
+        head = "1"*64
+
+        def append(kind, **data):
+            seq = len(events)+1
+            event = dict(kind=kind, version=1, id=member if seq == 1 else f"{seq:064x}", actor=actor, data=data)
+            events.append(dict(seq=seq, event=event, recorded=dict(at=seq)))
+
+        def ask(*questions):
+            names = {"pairs/active/INK": member, "pairs/owner/INK": owner, owner: "INK"}
+            answers = []
+            for q in questions:
+                if "status" in q:
+                    answers.append(dict(events=len(events), paused=False, consumers=[]))
+                elif "value" in q:
+                    answers.append(dict(name=q["value"], value=names.get(q["value"]), generation=1))
+                elif "show" in q:
+                    answers.append(next((e for e in events if e["event"]["id"] == q["show"]), None))
+                else:
+                    query = q["list"]
+                    cursors.append(query["after"])
+                    rows = [e for e in events[query["after"]:] if e["event"]["kind"] == query["keys"]["kind"]]
+                    rows = rows[:query["limit"]]
+                    answers.append(dict(events=rows, after=rows[-1]["seq"] if len(rows)==query["limit"] else None))
+            return dict(head=head, seq=len(events), answers=answers)
+
+        def read(previous=None):
+            cursors.clear()
+            cut, line = pairs_capture.capture(work, authority, "fixture", previous)
+            self.assertEqual(min(cursors), previous.events[-1].seq if previous and previous.events else 0)
+            return cut, pairs_board.board(cut, line, **INFO)
+
+        work.ask.side_effect = ask
+        append("PairAssigned", seat="INK", team="ink", round="ink-4", role="worker")
+        first, _ = read()
+        append("PairHandoff", member=member, phase="one", state="working")
+        append("PairHandoff", member=member, phase="two", state="handoff", base=desk.BASE, revision=desk.REV)
+        head = "2"*64
+        with patch.object(evidence, "PAGE", 1):
+            latest, board = read(first)
+            self.assertEqual((latest, board), read())
+        authority.mode.return_value = dict(ref=desk.REV)
+        again, moved = read(latest)
+        self.assertEqual(again, latest)
+        self.assertNotEqual(moved["writerPin"], board["writerPin"])
+        owner, head = "pairs/session/"+"b"*64, "3"*64
+        changed, replaced = read(latest)
+        self.assertEqual((changed, replaced), read())
+        self.assertIsNone(replaced["rounds"][0]["incoming"])
+        self.assertNotEqual(replaced["workPin"], board["workPin"])
+        lost = events.pop()
+        self.assertRaises(ValueError, read, changed)
+        for step in range(3):  # Another history in the same place, longer than the remembered one.
+            append("PairHandoff", member=member, phase="one", state="working")
+            events[-1]["event"]["id"] = f"{step+100:064x}"
+        head = "4"*64
+        self.assertRaises(ValueError, read, changed)
+        self.assertNotIn(lost["event"]["id"], [e.id for e in read()[0].events])
+        # The last pair fact survives, but a trailing unrelated event
+        # becomes a report when an older copy grows along a different path.
+        append("Other")
+        head = "5"*64
+        mixed, _ = read()
+        append("Other")
+        head = "6"*64
+        self.assertEqual(read(mixed), read())
+        events[-2]["event"].update(kind="PairHandoff", data=dict(member=member, phase="new", state="blocked"))
+        head = "7"*64
+        self.assertRaises(ValueError, read, mixed)
+        self.assertEqual(read()[0].events[-1].state, "blocked")
+        events[-3]["event"]["data"]["phase"] = "different"
+        events[-2]["event"]["kind"] = "Other"
+        self.assertRaises(ValueError, read, mixed)

@@ -203,7 +203,7 @@ def pairs_access(action, *, scope=None, audience=None, kept="strict"):
 
 @command("store serve-pairs", START)
 def serve_pairs(*, socket):
-    """Serve GET /v1/pairs on a private Unix socket in the foreground.
+    """Serve GET /v2/pairs on a private Unix socket in the foreground.
 
     Give --socket an absolute path in a dedicated 0700 directory outside the checkout and store.
     A request never starts ingestion. Stop with Ctrl-C or SIGTERM. No other operation is supported."""

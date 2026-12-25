@@ -7,18 +7,20 @@ test result, watcher status or client availability. The normal desk and writer d
 ## Before any live use
 
 This feature is off by default. Keep using invented data until both owners accept the
-[draft contract](../contracts/pairs_board_v1/README.md), the operator approves the audience,
-names and hold policy, and an independent review is complete. Run the following checks from the
+[draft contract](../contracts/pairs_board_v2/README.md), an independent review is complete
+and the operator explicitly authorizes activation. Run the following checks from the
 integration checkout. They touch only the contract fixtures. The offline checker needs jsonschema 4.
 
 ```sh
-sha256sum --check factory/contracts/pairs_board_v1.sha256
-(cd factory/contracts/pairs_board_v1 && sha256sum --check SHA256SUMS && python3 -B check.py)
+sha256sum --check factory/contracts/pairs_board_v2.sha256
+(cd factory/contracts/pairs_board_v2 && sha256sum --check SHA256SUMS && python3 -B check.py)
 ```
 
 The SHA-256 of `SHA256SUMS` must match the viewer's pin,
-`7da37a617d187c494c75ede857f2c259fe2ea6beef4aa17822ea9824884096a6`.
-A mismatch stops adoption. Keep both original files intact until a new exchange has been reviewed.
+`a27aba7275fe8183cd031159e1414c2f829cd587b0c9d2fc3df6ad3cd9477690`.
+A mismatch stops adoption. The [v1 snapshot](../contracts/pairs_board_v1/README.md) is frozen.
+This provider serves only v2. An old permit or stored board cannot be reused. Keep the listener off
+until the viewer supports the v2 route, envelopes, round fields and evidence rules.
 
 The reader accepts a loose writer baseline or one in a Git packed-refs file up to 256 MiB.
 For a packed baseline it remembers the byte offset keyed by file identity and reads the actual
@@ -29,17 +31,29 @@ record at every check. A repack makes it locate the record again.
   Setup and repair are separate operator actions. Check `python3 factory store status` and the existing
   [journal setup](../pairs.md#enable-the-shared-journal) first. Initialize a missing store only if
   the operator has chosen to do so. Never initialize a second journal to clear an error.
-* **Audience.** The Unix socket checks for the same user. The viewer's loopback web server has
-  **no sign-in**. Other accounts on this machine can open the page. Accept that exposure explicitly
-  or leave the listener off. Never tunnel the HTTP port or expose the socket to another account.
-* **Holds.** The default `--kept strict` refuses the entire board during a pending or permanent hold.
-  With a permanent hold this can last indefinitely. Only after a separate decision about the relevance
-  of kept cases may the operator specify `--kept independent`. That setting allows kept cases to
-  coexist with a board of typed pair metadata. Pending, malformed or unverifiable decisions still
+* **Audience.** The Unix socket checks for the same user. The approved viewer runs on loopback
+  with **no sign-in**. Other accounts on this computer can open the page. Never tunnel the HTTP
+  port or expose the socket to another account.
+* **Holds.** This installation uses `--kept independent`. A permanently kept case can coexist
+  with this board of typed pair metadata. Pending, malformed or unverifiable decisions still
   refuse the whole board. A change of policy or hold state requires a new observation.
-* **Names.** Only generated round, seat and phase aliases are supported. Names and revisions are
-  display hints. Never use one as a Git target. A future approved list would need explicit mappings
-  and an epoch change. Nothing copies free-form phase names, actor IDs, workspaces, reports or advice.
+  Omitting the option selects the stricter default and blocks even permanently kept cases.
+* **Names.** The [approved list](pairs_board.py) matches the team and participant exactly,
+  regardless of which partner builds. Only a listed team's own numbered rounds appear by name,
+  for example `ink-6`. Use a positive decimal number of at most six digits without leading zeros.
+  Other rounds and seats get neutral labels, as do all phases. Names and revision aliases are
+  display hints. Never use one as a Git target. Nothing copies actor IDs, workspaces, reports or
+  advice. Changing the list or round rule invalidates the permit. Grant again after approval and
+  publish a new observation to start a fresh epoch.
+
+| Team | Participants | Team | Participants |
+|---|---|---|---|
+| age | AGE, ad-r, ag-r | mat | MAT, ma-r |
+| axe | AXE, ax-r | oco | OCO, oc-r |
+| ink | INK, in-r | set | SET, se-r |
+| jet | JET, je-r | sha | SHA, sh-r |
+| lab | LAB, la-r | spy | SPY, sp-r |
+| | | zip | ZIP, zi-r |
 
 ## Authorize and start
 
@@ -51,7 +65,7 @@ and view. Retain it out of band for both processes across restarts and rebuilds.
 PAIRS_SCOPE=$(python3 -c 'import secrets; print(secrets.token_hex(16))')
 PAIRS_SOCKET="$HOME/.cache/in-the-loop/pairs-provider/board.sock"
 mkdir -m 700 "$(dirname "$PAIRS_SOCKET")"
-python3 factory store pairs-access allow --audience loopback --scope "$PAIRS_SCOPE"
+python3 factory store pairs-access allow --audience loopback --scope "$PAIRS_SCOPE" --kept independent
 python3 factory store ingest --pairs
 python3 factory store pairs
 ```
@@ -85,7 +99,7 @@ so use a separate copy if another viewer already runs. Never use fixture mode to
 ```sh
 python3 factory store pairs
 curl --max-time 2 --silent --show-error --output /dev/null --dump-header - \
-  --unix-socket "$PAIRS_SOCKET" http://pairs/v1/pairs
+  --unix-socket "$PAIRS_SOCKET" http://pairs/v2/pairs
 python3 factory store pairs-access deny
 python3 factory store pairs
 ```
@@ -129,7 +143,15 @@ eight recent closures. It refuses overflow above 64 open rounds, 12 seats or 48 
 999999 per count or 262144 bytes in total. Reusing seat names cannot bypass the seat limit.
 Running the desk by hand and repairing a source remain separate operations.
 
-The child checks writer receipts only for rounds that can appear. It still reads the work journal
-from the beginning for each observation. A long history can exhaust the ten-second budget, especially
-under load. Repeated 503 responses with a healthy source merit a check of refresh cost and journal size.
-Do not discard older events to speed up this view.
+The child checks writer receipts only for rounds that can appear. Its first observation reads
+all pair events. While following, it retains their selected facts in memory and requests only events
+after the last pair event, using the kind indexes to skip unrelated work. Every observation rereads current owners, queues, pause state, open bases
+and writer evidence, even if no event was appended. It reevaluates the desk at the new observation time.
+No event history is copied into SQLite or sent to the viewer.
+
+The child holds the journal directory open to detect replacement even if a restore used the same ID.
+It checks that the last remembered pair event still matches and that no pair event has appeared
+in a sequence range previously occupied by other kinds. A mismatch discards the remembered facts.
+A failed reading, a new permit or epoch, a restart or an independent one-shot starts again from the
+beginning. A restored installation needs a fresh grant. A long history can still exhaust the first
+reading's ten-second budget. Keep the history intact and investigate repeated 503 responses.

@@ -4,8 +4,8 @@ import time
 from factory.base.refs import key
 from . import database, pairs, pairs_policy as policy
 
-WITHHELD = 403, b'{"schema":"pairs.board/1","state":"withheld"}'
-UNAVAILABLE = 503, b'{"schema":"pairs.board/1","state":"unavailable"}'
+WITHHELD = 403, b'{"schema":"pairs.board/2","state":"withheld"}'
+UNAVAILABLE = 503, b'{"schema":"pairs.board/2","state":"unavailable"}'
 
 
 def _allowed(root):

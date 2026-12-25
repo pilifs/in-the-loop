@@ -1,0 +1,491 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Private pairs overview, proposed version 2",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/board"
+    },
+    {
+      "$ref": "#/$defs/refusal"
+    }
+  ],
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{32}$",
+      "maxLength": 32
+    },
+    "alias": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,31}$",
+      "maxLength": 32
+    },
+    "revision": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{12}$",
+      "maxLength": 12
+    },
+    "count": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 999999
+    },
+    "seat": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "label": {
+          "$ref": "#/$defs/alias"
+        },
+        "role": {
+          "type": "string",
+          "enum": [
+            "worker",
+            "reviewer",
+            "advisor",
+            "actions",
+            "log",
+            "watcher"
+          ]
+        },
+        "progress": {
+          "type": "string",
+          "enum": [
+            "assigned",
+            "working",
+            "waiting",
+            "testing",
+            "blocked",
+            "incomplete",
+            "reviewed",
+            "handoff",
+            "unknown"
+          ]
+        },
+        "phase": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/alias"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "revision": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/revision"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "boundary": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "checkpoint",
+                "handoff",
+                "stop",
+                "start"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "cleanup": {
+          "type": "string",
+          "enum": [
+            "open",
+            "due",
+            "closed",
+            "unknown"
+          ]
+        },
+        "held": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "checkpoint": {
+                  "$ref": "#/$defs/count"
+                },
+                "handoff": {
+                  "$ref": "#/$defs/count"
+                },
+                "stop": {
+                  "$ref": "#/$defs/count"
+                }
+              },
+              "required": [
+                "checkpoint",
+                "handoff",
+                "stop"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "inbox": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/count"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "label",
+        "role",
+        "progress",
+        "phase",
+        "revision",
+        "boundary",
+        "cleanup",
+        "held",
+        "inbox"
+      ]
+    },
+    "action": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "material": {
+          "$ref": "#/$defs/id"
+        },
+        "seat": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "enum": [
+            "check-return",
+            "check-offers",
+            "check-holding",
+            "check-binding",
+            "check-move",
+            "blocked",
+            "incomplete",
+            "check-writer",
+            "review",
+            "roster",
+            "verify",
+            "decide",
+            "cleanup",
+            "observe",
+            "move"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "material",
+        "seat",
+        "reason"
+      ]
+    },
+    "gap": {
+      "type": "string",
+      "enum": [
+        "writer-moved",
+        "writer-unavailable",
+        "writer-conflict",
+        "journal-paused",
+        "binding",
+        "current-owner-report",
+        "queues",
+        "move",
+        "writer-unknown",
+        "writer-base-unknown"
+      ]
+    },
+    "round": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "material": {
+          "$ref": "#/$defs/id"
+        },
+        "label": {
+          "$ref": "#/$defs/alias"
+        },
+        "closed": {
+          "type": "boolean"
+        },
+        "review": {
+          "type": "string",
+          "enum": [
+            "unknown",
+            "no-current-handoff",
+            "unmatched",
+            "partial",
+            "observed-match"
+          ]
+        },
+        "integration": {
+          "type": "string",
+          "enum": [
+            "unknown",
+            "unreported",
+            "outside",
+            "conflict",
+            "accepted",
+            "satisfied",
+            "indirect",
+            "no-change"
+          ]
+        },
+        "incoming": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/revision"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "admitted": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/revision"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "seats": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/seat"
+          },
+          "minItems": 1,
+          "maxItems": 12
+        },
+        "actions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/action"
+          },
+          "minItems": 0,
+          "maxItems": 48
+        },
+        "gaps": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/gap"
+          },
+          "minItems": 0,
+          "maxItems": 10,
+          "uniqueItems": true
+        },
+        "baseReplaced": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "material",
+        "label",
+        "closed",
+        "review",
+        "integration",
+        "incoming",
+        "admitted",
+        "seats",
+        "actions",
+        "gaps",
+        "baseReplaced"
+      ]
+    },
+    "board": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schema": {
+          "const": "pairs.board/2"
+        },
+        "state": {
+          "type": "string",
+          "enum": [
+            "complete",
+            "partial"
+          ]
+        },
+        "scope": {
+          "$ref": "#/$defs/id"
+        },
+        "epoch": {
+          "$ref": "#/$defs/id"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "policy": {
+          "const": "pairs-desk/2"
+        },
+        "checkedAtMs": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "expiresAtMs": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "workPin": {
+          "$ref": "#/$defs/id"
+        },
+        "writerPin": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "gaps": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/gap"
+          },
+          "minItems": 0,
+          "maxItems": 10,
+          "uniqueItems": true
+        },
+        "limits": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "readiness": {
+              "const": "unknown"
+            },
+            "approval": {
+              "const": "unknown"
+            },
+            "clients": {
+              "const": "unknown"
+            },
+            "watcher": {
+              "const": "unknown"
+            }
+          },
+          "required": [
+            "readiness",
+            "approval",
+            "clients",
+            "watcher"
+          ]
+        },
+        "rounds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/round"
+          },
+          "minItems": 0,
+          "maxItems": 72
+        }
+      },
+      "required": [
+        "schema",
+        "state",
+        "scope",
+        "epoch",
+        "version",
+        "policy",
+        "checkedAtMs",
+        "expiresAtMs",
+        "workPin",
+        "writerPin",
+        "gaps",
+        "limits",
+        "rounds"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "const": "complete"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "writerPin": {
+                "$ref": "#/$defs/id"
+              },
+              "gaps": {
+                "maxItems": 0
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "gaps": {
+                "minItems": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    "refusal": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schema": {
+          "const": "pairs.board/2"
+        },
+        "state": {
+          "type": "string",
+          "enum": [
+            "withheld",
+            "unavailable"
+          ]
+        }
+      },
+      "required": [
+        "schema",
+        "state"
+      ]
+    }
+  }
+}

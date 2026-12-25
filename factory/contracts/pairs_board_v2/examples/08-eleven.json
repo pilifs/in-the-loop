@@ -1,0 +1,639 @@
+{
+  "schema": "pairs.board/2",
+  "policy": "pairs-desk/2",
+  "scope": "27ce274bdf07fece9fbf91171ad719bb",
+  "epoch": "292ccbc8418a0e2968423b14b290ffca",
+  "version": 7,
+  "checkedAtMs": 1800000105000,
+  "expiresAtMs": 1800000165000,
+  "workPin": "c770d038338fefdef4becfe0a548a470",
+  "writerPin": "bf5f6d376a5043bb5356d62e88be1137",
+  "limits": {
+    "readiness": "unknown",
+    "approval": "unknown",
+    "clients": "unknown",
+    "watcher": "unknown"
+  },
+  "rounds": [
+    {
+      "id": "bce3e3242d9c4595d62f7aa109aa3a49",
+      "label": "Willow-1",
+      "material": "b9f8d3727ae1c3d7a5d6778ab0a34cbb",
+      "closed": false,
+      "review": "unmatched",
+      "integration": "outside",
+      "incoming": "054390bfba7e",
+      "admitted": null,
+      "seats": [
+        {
+          "id": "c88b57556427843a6dc0a4f40dc95608",
+          "label": "Bird-r",
+          "role": "worker",
+          "progress": "handoff",
+          "phase": "slice1",
+          "revision": "054390bfba7e",
+          "boundary": "stop",
+          "cleanup": "open",
+          "held": {
+            "checkpoint": 4,
+            "handoff": 0,
+            "stop": 0
+          },
+          "inbox": 0
+        },
+        {
+          "id": "3ba003852b8fe63b9eaef00e0100f27c",
+          "label": "Bird",
+          "role": "reviewer",
+          "progress": "blocked",
+          "phase": "slice1",
+          "revision": "b2ce039a47e5",
+          "boundary": "checkpoint",
+          "cleanup": "open",
+          "held": {
+            "checkpoint": 0,
+            "handoff": 0,
+            "stop": 0
+          },
+          "inbox": 0
+        }
+      ],
+      "actions": [
+        {
+          "id": "81c3c8740c2c91cd59856def20b21600",
+          "material": "11e58f45fedfbc845eb03c7714a113f5",
+          "seat": "c88b57556427843a6dc0a4f40dc95608",
+          "reason": "check-return"
+        },
+        {
+          "id": "3e58140d63c1eeec5c366d0bf0325566",
+          "material": "2d4f6835ec4ecedc0857ae48db0d9aa6",
+          "seat": "3ba003852b8fe63b9eaef00e0100f27c",
+          "reason": "blocked"
+        },
+        {
+          "id": "08ff153f13902d62c76af06cda12718e",
+          "material": "cf65badcb11a302aec6f55d267a428f9",
+          "seat": "3ba003852b8fe63b9eaef00e0100f27c",
+          "reason": "review"
+        }
+      ],
+      "gaps": [],
+      "baseReplaced": false
+    },
+    {
+      "id": "9248e462cadec31b38db164c5c806e8e",
+      "label": "Alder-4",
+      "material": "13f3734230172d9fa61109d90737339e",
+      "closed": false,
+      "review": "no-current-handoff",
+      "integration": "unreported",
+      "incoming": null,
+      "admitted": null,
+      "seats": [
+        {
+          "id": "268d7f427a111543013e54f6ec2d37d5",
+          "label": "Tern",
+          "role": "worker",
+          "progress": "working",
+          "phase": "slice1",
+          "revision": "327f0af97b24",
+          "boundary": "checkpoint",
+          "cleanup": "open",
+          "held": {
+            "checkpoint": 0,
+            "handoff": 0,
+            "stop": 0
+          },
+          "inbox": 0
+        },
+        {
+          "id": "2a6c976a92812d095ba5f14dc0172387",
+          "label": "Finch",
+          "role": "reviewer",
+          "progress": "reviewed",
+          "phase": "slice1",
+          "revision": "327f0af97b24",
+          "boundary": "checkpoint",
+          "cleanup": "open",
+          "held": {
+            "checkpoint": 0,
+            "handoff": 0,
+            "stop": 0
+          },
+          "inbox": 0
+        }
+      ],
+      "actions": [
+        {
+          "id": "943faa1555bc50a8451878459a497b14",
+          "material": "4b6382ef85b53c150f9993f72ceb62df",
+          "seat": "268d7f427a111543013e54f6ec2d37d5",
+          "reason": "observe"
+        }
+      ],
+      "gaps": [],
+      "baseReplaced": null
+    },
+    {
+      "id": "53fcd3e865f2bf2e6fb31acb278c2e8e",
+      "label": "Oak-1",
+      "material": "abb255b558bf46a29bb520e0cc854c9a",
+      "closed": false,
+      "review": "observed-match",
+      "integration": "accepted",
+      "incoming": "53fcd3e865f2",
+      "admitted": "d46653c7439a",
+      "seats": [
+        {
+          "id": "c9411dfd99d2a53e28f2c7e5383661fc",
+          "label": "W1",
+          "role": "worker",
+          "progress": "handoff",
+          "phase": "slice1",
+          "revision": "53fcd3e865f2",
+          "boundary": "stop",
+          "cleanup": "due",
+          "held": {
+            "checkpoint": 0,
+            "handoff": 0,
+            "stop": 0
+          },
+          "inbox": 0
+        },
+        {
+          "id": "7d3e62ee11df8cafc587a669bdaf45f9",
+          "label": "R1",
+          "role": "reviewer",
+          "progress": "reviewed",
+          "phase": "slice1",
+          "revision": "53fcd3e865f2",
+          "boundary": "stop",
+          "cleanup": "due",
+          "held": {
+            "checkpoint": 0,
+            "handoff": 0,
+            "stop": 0
+          },
+          "inbox": 0
+        }
+      ],
+      "actions": [
+        {
+          "id": "2bf9ec1e7a65fb022baeb4752aaa6f6d",
+          "material": "897444e966d17481fbe4c69485e09c7d",
+          "seat": "c9411dfd99d2a53e28f2c7e5383661fc",
+          "reason": "cleanup"
+        },
+        {
+          "id": "4f4871e8d3d3d80215228a797e6a5692",
+          "material": "c46184ba4ec6972415b5d449addb83fc",
+          "seat": "7d3e62ee11df8cafc587a669bdaf45f9",
+          "reason": "cleanup"
+        }
+      ],
+      "gaps": [],
+      "baseReplaced": false
+    },
+    {
+      "id": "a979ad1b0491a7bb95b9bcea3da19ef6",
+      "label": "Oak-2",
+      "material": "d22bfb130a900c61362d65f67ec8b412",
+      "closed": false,
+      "review": "observed-match",
+      "integration": "accepted",
+      "incoming": "a979ad1b0491",
+      "admitted": "0b8afba2784e",
+      "seats": [
+        {
+          "id": "27eb40f67898df571919855465b69e17",
+          "label": "W2",
+          "role": "worker",
+          "progress": "handoff",
+          "phase": "slice1",
+          "revision": "a979ad1b0491",
+          "boundary": "stop",
+          "cleanup": "due",
+          "held": {
+            "checkpoint": 0,
+            "handoff": 0,
+            "stop": 0
+          },
+          "inbox": 0
+        },
+        {
+          "id": "24940c1ebb6bb078241ecf816c073b31",
+          "label": "R2",
+          "role": "reviewer",
+          "progress": "reviewed",
+          "phase": "slice1",
+          "revision": "a979ad1b0491",
+          "boundary": "stop",
+          "cleanup": "due",
+          "held": {
+            "checkpoint": 0,
+            "handoff": 0,
+            "stop": 0
+          },
+          "inbox": 0
+        }
+      ],
+      "actions": [
+        {
+          "id": "409f466dbae501a73718e829c3b6656c",
+          "material": "6dd2ba4e3d854562526121b0a3eed2ff",
+          "seat": "27eb40f67898df571919855465b69e17",
+          "reason": "cleanup"
+        },
+        {
+          "id": "44f2dda8320b8d318637140a798b82f8",
+          "material": "82b70e4231d166f5fde70d024e21bfdc",
+          "seat": "24940c1ebb6bb078241ecf816c073b31",
+          "reason": "cleanup"
+        }
+      ],
+      "gaps": [],
+      "baseReplaced": false
+    },
+    {
+      "id": "1df9831d5e14c82063d20c76800b86ec",
+      "label": "Oak-3",
+      "material": "e864ea048ba8feab09eb73f9162a19f1",
+      "closed": false,
+      "review": "observed-match",
+      "integration": "outside",
+      "incoming": "1df9831d5e14",
+      "admitted": null,
+      "seats": [
+        {
+          "id": "bb0d69800d5643d0e99d7f1256eb7cde",
+          "label": "W3",
+          "role": "worker",
+          "progress": "handoff",
+          "phase": "slice1",
+          "revision": "1df9831d5e14",
+          "boundary": "stop",
+          "cleanup": "open",
+          "held": {
+            "checkpoint": 0,
+            "handoff": 0,
+            "stop": 0
+          },
+          "inbox": 0
+        },
+        {
+          "id": "be8c92faa50dcd09a502fdc1264d9a62",
+          "label": "R3",
+          "role": "reviewer",
+          "progress": "reviewed",
+          "phase": "slice1",
+          "revision": "1df9831d5e14",
+          "boundary": "stop",
+          "cleanup": "open",
+          "held": {
+            "checkpoint": 0,
+            "handoff": 0,
+            "stop": 0
+          },
+          "inbox": 0
+        }
+      ],
+      "actions": [
+        {
+          "id": "1efeb20efbddb89abb8a2ba7f5e412e1",
+          "material": "86a324678e1111133ac8143efab1f812",
+          "seat": "bb0d69800d5643d0e99d7f1256eb7cde",
+          "reason": "verify"
+        }
+      ],
+      "gaps": [],
+      "baseReplaced": false
+    },
+    {
+      "id": "a6f8aa465d1900cba7c13e2a5afe1340",
+      "label": "Oak-4",
+      "material": "f77785ad2515e72e494fdb12d652f9eb",
+      "closed": false,
+      "review": "observed-match",
+      "integration": "outside",
+      "incoming": "a6f8aa465d19",
+      "admitted": null,
+      "seats": [
+        {
+          "id": "9bf8c68ae42d2b6c191127d89c2cf796",
+          "label": "W4",
+          "role": "worker",
+          "progress": "handoff",
+          "phase": "slice1",
+          "revision": "a6f8aa465d19",
+          "boundary": "stop",
+          "cleanup": "open",
+          "held": {
+            "checkpoint": 0,
+            "handoff": 0,
+            "stop": 0
+          },
+          "inbox": 0
+        },
+        {
+          "id": "1a273664be31ec89c6aacf0b552b1c27",
+          "label": "R4",
+          "role": "reviewer",
+          "progress": "reviewed",
+          "phase": "slice1",
+          "revision": "a6f8aa465d19",
+          "boundary": "stop",
+          "cleanup": "open",
+          "held": {
+            "checkpoint": 0,
+            "handoff": 0,
+            "stop": 0
+          },
+          "inbox": 0
+        }
+      ],
+      "actions": [
+        {
+          "id": "999c8e3335656a891e8e72bedda860fd",
+          "material": "61be1c4658a05ac88ef369b794f2a006",
+          "seat": "9bf8c68ae42d2b6c191127d89c2cf796",
+          "reason": "verify"
+        }
+      ],
+      "gaps": [],
+      "baseReplaced": false
+    },
+    {
+      "id": "aebc645229989ee7b1007b7b47f7ccb1",
+      "label": "Oak-5",
+      "material": "612b06d1ee3381fcd76bad122bfb1480",
+      "closed": false,
+      "review": "observed-match",
+      "integration": "outside",
+      "incoming": "aebc64522998",
+      "admitted": null,
+      "seats": [
+        {
+          "id": "874712ca94af93c31981c19446b1dca2",
+          "label": "W5",
+          "role": "worker",
+          "progress": "handoff",
+          "phase": "slice1",
+          "revision": "aebc64522998",
+          "boundary": "stop",
+          "cleanup": "open",
+          "held": {
+            "checkpoint": 0,
+            "handoff": 0,
+            "stop": 0
+          },
+          "inbox": 0
+        },
+        {
+          "id": "d7bc6c6231cc1341f513d7056779360e",
+          "label": "R5",
+          "role": "reviewer",
+          "progress": "reviewed",
+          "phase": "slice1",
+          "revision": "aebc64522998",
+          "boundary": "stop",
+          "cleanup": "open",
+          "held": {
+            "checkpoint": 0,
+            "handoff": 0,
+            "stop": 0
+          },
+          "inbox": 0
+        }
+      ],
+      "actions": [
+        {
+          "id": "4561d784e5d4ef9bcba0ca75c7677f39",
+          "material": "fbb7120e98ac7ab73f0164cecb2bcf16",
+          "seat": "874712ca94af93c31981c19446b1dca2",
+          "reason": "verify"
+        }
+      ],
+      "gaps": [],
+      "baseReplaced": false
+    },
+    {
+      "id": "30586cde15a1b00e89528234ae8566f3",
+      "label": "Oak-6",
+      "material": "9b5d532fb8b0ca78559683e69eb7d9b1",
+      "closed": false,
+      "review": "observed-match",
+      "integration": "outside",
+      "incoming": "30586cde15a1",
+      "admitted": null,
+      "seats": [
+        {
+          "id": "b8ceca47d934a94ed9cb97b17ab052a3",
+          "label": "W6",
+          "role": "worker",
+          "progress": "handoff",
+          "phase": "slice1",
+          "revision": "30586cde15a1",
+          "boundary": "stop",
+          "cleanup": "open",
+          "held": {
+            "checkpoint": 0,
+            "handoff": 0,
+            "stop": 0
+          },
+          "inbox": 0
+        },
+        {
+          "id": "45190af0a2217a6148a004075a9b3119",
+          "label": "R6",
+          "role": "reviewer",
+          "progress": "reviewed",
+          "phase": "slice1",
+          "revision": "30586cde15a1",
+          "boundary": "stop",
+          "cleanup": "open",
+          "held": {
+            "checkpoint": 0,
+            "handoff": 0,
+            "stop": 0
+          },
+          "inbox": 0
+        }
+      ],
+      "actions": [
+        {
+          "id": "1b2fc0a7a4210588f17137f1d02e553b",
+          "material": "7d9f7ec4d55b179b015797dc273692a2",
+          "seat": "b8ceca47d934a94ed9cb97b17ab052a3",
+          "reason": "verify"
+        }
+      ],
+      "gaps": [],
+      "baseReplaced": false
+    },
+    {
+      "id": "c34cd486cd98fa32255ec32429bb0634",
+      "label": "Oak-7",
+      "material": "850881aa99ca645f3f6bcb0929285773",
+      "closed": false,
+      "review": "observed-match",
+      "integration": "outside",
+      "incoming": "c34cd486cd98",
+      "admitted": null,
+      "seats": [
+        {
+          "id": "5e407bb71e4ae0d0bbcf8a240415f5b3",
+          "label": "W7",
+          "role": "worker",
+          "progress": "handoff",
+          "phase": "slice1",
+          "revision": "c34cd486cd98",
+          "boundary": "stop",
+          "cleanup": "open",
+          "held": {
+            "checkpoint": 0,
+            "handoff": 0,
+            "stop": 0
+          },
+          "inbox": 0
+        },
+        {
+          "id": "cdfea582a4c78792bce5c9093f1f59cf",
+          "label": "R7",
+          "role": "reviewer",
+          "progress": "reviewed",
+          "phase": "slice1",
+          "revision": "c34cd486cd98",
+          "boundary": "stop",
+          "cleanup": "open",
+          "held": {
+            "checkpoint": 0,
+            "handoff": 0,
+            "stop": 0
+          },
+          "inbox": 0
+        }
+      ],
+      "actions": [
+        {
+          "id": "41b2972e4301d2a006c3c9622a339543",
+          "material": "25541f6e40356cb2ab41f8b38faae763",
+          "seat": "5e407bb71e4ae0d0bbcf8a240415f5b3",
+          "reason": "verify"
+        }
+      ],
+      "gaps": [],
+      "baseReplaced": false
+    },
+    {
+      "id": "c33884649daff4698d3a43d0f4ff7152",
+      "label": "Oak-8",
+      "material": "b75eaede35a44eeb7a5b35b539e9c1b5",
+      "closed": false,
+      "review": "observed-match",
+      "integration": "outside",
+      "incoming": "c33884649daf",
+      "admitted": null,
+      "seats": [
+        {
+          "id": "b808235860f0f48958f49f60187e4e65",
+          "label": "W8",
+          "role": "worker",
+          "progress": "handoff",
+          "phase": "slice1",
+          "revision": "c33884649daf",
+          "boundary": "stop",
+          "cleanup": "open",
+          "held": {
+            "checkpoint": 0,
+            "handoff": 0,
+            "stop": 0
+          },
+          "inbox": 0
+        },
+        {
+          "id": "6dce01efb013076d2cfa66a2f99fde99",
+          "label": "R8",
+          "role": "reviewer",
+          "progress": "reviewed",
+          "phase": "slice1",
+          "revision": "c33884649daf",
+          "boundary": "stop",
+          "cleanup": "open",
+          "held": {
+            "checkpoint": 0,
+            "handoff": 0,
+            "stop": 0
+          },
+          "inbox": 0
+        }
+      ],
+      "actions": [
+        {
+          "id": "960e992283f52cb3c2e377e4ee60b9d9",
+          "material": "848e2e522334529ca54b14faef6c384f",
+          "seat": "b808235860f0f48958f49f60187e4e65",
+          "reason": "verify"
+        }
+      ],
+      "gaps": [],
+      "baseReplaced": false
+    },
+    {
+      "id": "87775339090a42061d428f1f8ae1fa16",
+      "label": "Oak-9",
+      "material": "32a1801ad6ca245548250111b2c98bf2",
+      "closed": false,
+      "review": "observed-match",
+      "integration": "outside",
+      "incoming": "87775339090a",
+      "admitted": null,
+      "seats": [
+        {
+          "id": "e522fe094ae4e3261f7b1b9b560f7dd0",
+          "label": "W9",
+          "role": "worker",
+          "progress": "handoff",
+          "phase": "slice1",
+          "revision": "87775339090a",
+          "boundary": "stop",
+          "cleanup": "open",
+          "held": {
+            "checkpoint": 0,
+            "handoff": 0,
+            "stop": 0
+          },
+          "inbox": 0
+        },
+        {
+          "id": "deb9640ad893315d0aa1d688dcb69650",
+          "label": "R9",
+          "role": "reviewer",
+          "progress": "reviewed",
+          "phase": "slice1",
+          "revision": "87775339090a",
+          "boundary": "stop",
+          "cleanup": "open",
+          "held": {
+            "checkpoint": 0,
+            "handoff": 0,
+            "stop": 0
+          },
+          "inbox": 0
+        }
+      ],
+      "actions": [
+        {
+          "id": "fe6971f1cff21258954a40bf5b0aa180",
+          "material": "fc48d3dfd456d9b3f2f0ec30432543e7",
+          "seat": "e522fe094ae4e3261f7b1b9b560f7dd0",
+          "reason": "verify"
+        }
+      ],
+      "gaps": [],
+      "baseReplaced": false
+    }
+  ],
+  "state": "complete",
+  "gaps": []
+}

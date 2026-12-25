@@ -210,6 +210,8 @@ Use the [operator runbook](pairs.md) for the approval boundary, scope, startup a
 `python3 factory store ingest --pairs` requests one observation of the desk alongside the writer.
 It requires a separate installation permit. An unavailable pair source cannot publish an empty success.
 With `--follow`, one isolated reader checks the work journal and writer receipts about every 15 seconds.
+It reads new pair events after its last sequence while rechecking mutable evidence each time.
+Its selected history stays in memory and is rebuilt on restart.
 The ingester alone replaces the manifest and fragments in a short transaction. The independent publication
 digest prevents an old database from silently serving a retired version. A failed verification invalidates
 the previous publication. The next success goes on in the same epoch. A rebuild, a changed permit or a lost
@@ -220,10 +222,10 @@ Access starts disabled. Use `python3 factory store pairs-access deny` to refuse 
 complete observation. Both reads check the installation, permit and holds before and after SQLite.
 After an explicit permit change, a fresh observation is required. A snapshot with less than 20 seconds
 left is unavailable. Permanent holds block access by default. The operator can separately approve
-`--kept independent` for a board limited to neutral aliases and typed pair metadata.
+`--kept independent` for a board limited to approved labels and typed pair metadata.
 Pending or unclear holds still withhold the whole board. See `store pairs-access --help` for the settings.
 
-`python3 factory store serve-pairs --socket PATH` serves only `GET /v1/pairs` on Linux.
+`python3 factory store serve-pairs --socket PATH` serves only `GET /v2/pairs` on Linux.
 Supply an absolute socket path of at most 107 bytes in a dedicated 0700 directory, outside any checkout
 and separate from the store. The 0600 socket accepts same-user peers. Leave the reserved
 `.pairs-provider.sock` link in that directory for crash recovery. Stop with Ctrl-C or SIGTERM.
