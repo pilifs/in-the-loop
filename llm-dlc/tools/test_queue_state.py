@@ -1,6 +1,7 @@
 """Queue format and transition controls, with made-up entries and isolated files."""
 import copy
 import json
+import os
 from pathlib import Path
 import tempfile
 import sys
@@ -282,12 +283,12 @@ class DurableQueue(unittest.TestCase):
             one, two = plan["files"]
             queue, target = (root / q.QUEUE).read_bytes(), root / two
 
-            def refused(why, files, rows=()):
-                q.intent(root).write_text(json.dumps({**plan, "files": files}))
+            def refused(why, files, held=(), **more):
+                q.intent(root).write_text(json.dumps({**plan, "files": files, **more}))
                 kept = q.intent(root).read_bytes()
-                with self.subTest(files=files), self.assertRaisesRegex(q.Problem, f"{why}.*Nothing was written.*transition-intent"):
+                with self.subTest(why, files=files), self.assertRaisesRegex(q.Problem, f"{why}.*Nothing was written.*transition-intent"):
                     q.recover_audit(root)
-                self.assertEqual((q.journal_rows(root), q.intent(root).read_bytes(), (root / q.QUEUE).read_bytes()), (list(rows), kept, queue))
+                self.assertEqual((q.journal_rows(root), q.intent(root).read_bytes(), (root / q.QUEUE).read_bytes()), (list(held), kept, queue))
             day, name = two.rsplit("/", 2)[1:]
             for files, why in (([one], "names 1 file"), ([one, two, two], "names 3 file"), ([], "names 0 file"), (None, "names no file"), ("ab", "names no file"),
                                ([one, one], "decision 2"), ([two, one], "decision 1"), ([one, two[:-17] + "0" * 12 + ".json"], "decision 2"),
@@ -298,9 +299,17 @@ class DurableQueue(unittest.TestCase):
             target.write_text('{"action": "another"}\n')
             refused("already holds something else", plan["files"], [{"action": "another"}])
             target.unlink()
-            target.mkdir()
-            refused("can't be read", plan["files"])
-            target.rmdir()
+            for put, away in ((target.mkdir, target.rmdir), (lambda: os.mkfifo(target), target.unlink), (lambda: target.symlink_to("nowhere"), target.unlink)):
+                put()
+                refused("no ordinary file", plan["files"])
+                away()
+            target.parent.rmdir()
+            target.parent.symlink_to("nowhere")
+            refused("no ordinary file", plan["files"])
+            target.parent.unlink()
+            for rows in ([], None, [plan["rows"][0], 7]):
+                refused("has none, or something else", plan["files"][:len(rows or [])], rows=rows)
+            target.parent.mkdir()
             # The first row is there already. That makes a plan without names no older one.
             (root / one).write_bytes(q.row_bytes(plan["rows"][0]))
             refused("names 0 file", [], plan["rows"][:1])

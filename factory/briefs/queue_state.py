@@ -14,6 +14,7 @@ import json
 import os
 import re
 from pathlib import Path
+import stat
 import sys
 import time
 
@@ -1140,16 +1141,20 @@ def planned(root: Path, raws: list[bytes]) -> list[str]:
     return names
 
 
-def _agreed(root: Path, names, raws: list[bytes]) -> list[tuple[str, bytes]]:
-    """These lines with the files that a plan names for them. Names that `planned` can't have given, and a file that holds
-    something else, stop here, before the first line is written. Call with journal_lock held."""
+def _agreed(root: Path, plan: dict) -> list[tuple[str, bytes]]:
+    """The files that a plan names, each with its line. Names that `planned` can't have given, and anything else in the place of
+    such a file, stop here, before the first line is written. Call with journal_lock held."""
+    rows, names = plan.get("rows"), plan["files"]
+
     def stop(why):
-        return Problem(f"the queue is saved, but its last {len(raws)} decision(s) can't be added to its log: {why}. Nothing was written. "
-                       f"Keep {intent(root)}, which holds them. A person has to look at it before the queue can change again")
-    if not isinstance(names, list) or len(names) != len(raws):
-        raise stop(f"the recovery plan names {len(names) if isinstance(names, list) else 'no'} file(s) for them")
-    last = 0
-    for n, (name, raw) in enumerate(zip(names, raws), 1):
+        return Problem(f"the queue is saved, but its last decisions can't be added to its log: {why}. Nothing was written. "
+                       f"Keep {intent(root)}, the only record of them. A person has to look at it before the queue can change again")
+    if not isinstance(rows, list) or not rows or not all(isinstance(row, dict) for row in rows):
+        raise stop("the recovery plan has none, or something else in their place")
+    if not isinstance(names, list) or len(names) != len(rows):
+        raise stop(f"the recovery plan has {len(rows)}, and names {len(names) if isinstance(names, list) else 'no'} file(s) for them")
+    last, named = 0, list(zip(names, map(row_bytes, rows)))
+    for n, (name, raw) in enumerate(named, 1):
         try:
             at = _micros(JOURNAL_NAME.fullmatch(name.removeprefix(JOURNAL_DIR + "/")))
         except (AttributeError, TypeError, ValueError):  # no text, not such a name, or no such time
@@ -1157,15 +1162,18 @@ def _agreed(root: Path, names, raws: list[bytes]) -> list[tuple[str, bytes]]:
         if at <= last or name != journal_name(at, raw):
             raise stop(f"the file name in the recovery plan for decision {n} is not its own")
         last = at
+        file = root / name
         try:
-            there = (root / name).read_bytes()
+            if not stat.S_ISDIR(file.parent.lstat().st_mode) or not stat.S_ISREG(file.lstat().st_mode):
+                raise stop(f"something that is no ordinary file is in the place of {name}")
+            there = file.read_bytes()
         except FileNotFoundError:
             continue
         except OSError as e:
             raise stop(f"{name} can't be read ({e.strerror})") from None
         if there != raw:
             raise stop(f"{name} already holds something else")
-    return list(zip(names, raws))
+    return named
 
 
 def _put(root: Path, name: str, raw: bytes) -> None:
@@ -1211,15 +1219,14 @@ def recover_audit(root):
     path = root / QUEUE
     current = digest(json.loads(path.read_bytes()) if path.exists() else {})
     if current == plan["after"]:
-        raws = [row_bytes(row) for row in plan["rows"]]
         with journal_lock(root):
             if "files" in plan:
-                named = _agreed(root, plan["files"], raws)
+                named = _agreed(root, plan)
             else:
                 # An intent written before the log was a folder: its rows the log does not have yet go into the
                 # folder, after everything in it.
                 have = {row.get("id") for row in journal_rows(root)}
-                missing = [raw for row, raw in zip(plan["rows"], raws) if row["id"] not in have]
+                missing = [row_bytes(row) for row in plan["rows"] if row["id"] not in have]
                 named = list(zip(planned(root, missing), missing))
             for name, raw in named:
                 _put(root, name, raw)

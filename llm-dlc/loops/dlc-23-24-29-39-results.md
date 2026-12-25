@@ -93,6 +93,8 @@ checks the whole plan before it writes the first row. If something is wrong, it 
 | One name too many, names swapped, another day or fingerprint in a name | written under wrong names | stops, plan kept |
 | A name outside the log's folder | written there | stops, plan kept |
 | A file with another row under a planned name | **that row overwritten** | stops, both kept |
+| A link, a folder or a pipe in the place of a file or its day | link replaced, or stopped after the first row | stops, plan kept |
+| No rows, or something else among them | plan deleted, or written where no reader sees it | stops, plan kept |
 | Cut off after the first row, then repeated | both in the log once | the same |
 
 - Until a person has looked at the plan, every command that changes the queue stops with the same message. Reading still works.

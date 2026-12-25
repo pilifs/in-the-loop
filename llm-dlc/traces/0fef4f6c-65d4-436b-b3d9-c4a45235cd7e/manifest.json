@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2026-12-25T22:07:53.379Z",
-  "duration_seconds": 223867,
+  "ended": "2026-12-25T22:09:46.716Z",
+  "duration_seconds": 223980,
   "stats": {
     "turns": 77,
-    "api_calls": 1359,
-    "tool_calls": 1858,
+    "api_calls": 1361,
+    "tool_calls": 1860,
     "tool_errors": 29,
     "compactions": 13,
     "peak_context_tokens": 567004,
     "usage": {
-      "input_tokens": 2862,
-      "output_tokens": 2121914,
-      "cache_read_input_tokens": 433123341,
-      "cache_creation_input_tokens": 7446634
+      "input_tokens": 2866,
+      "output_tokens": 2128170,
+      "cache_read_input_tokens": 433666208,
+      "cache_creation_input_tokens": 7456435
     }
   },
   "tools": {
-    "Bash": 1819,
+    "Bash": 1821,
     "TaskStop": 14,
     "ToolSearch": 10,
     "Skill": 4,
@@ -231,24 +231,24 @@
     {
       "index": 13,
       "started": "2026-12-25T20:48:25.532Z",
-      "ended": "2026-12-25T22:07:53.379Z",
+      "ended": "2026-12-25T22:09:46.716Z",
       "turns": 1,
-      "api_calls": 33,
+      "api_calls": 35,
       "usage": {
-        "input_tokens": 66,
-        "output_tokens": 66574,
-        "cache_read_input_tokens": 5921565,
-        "cache_creation_input_tokens": 248684
+        "input_tokens": 70,
+        "output_tokens": 72830,
+        "cache_read_input_tokens": 6464432,
+        "cache_creation_input_tokens": 258485
       },
-      "peak_context_tokens": 270235
+      "peak_context_tokens": 280036
     }
   ],
   "log": {
-    "sha256": "7af482be3beed596d6108818a6d3fb297d99811c90fd326d8ed77efc334566c2",
-    "bytes": 16004126,
-    "lines": 14676,
+    "sha256": "e9af76225c5cb53794cf4e29889c3a1eaec6eebd63de1232722f9ae8cdfe03e0",
+    "bytes": 16031040,
+    "lines": 14697,
     "gzip_bytes": null,
-    "cutId": "d35cd0e68941cabe48786949610589b003140e8b2aa90c802a545ca948796f38",
+    "cutId": "af78c907f989b39b8a36a17b5d967272445e2dba7db0c3279349e453e4376a8e",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -1277,6 +1277,14 @@
       "summary": "Keep a damaged recovery plan and its queue decisions",
       "body": "A change to the queue first writes a plan with its log rows and their file names, then the queue, then the rows. After an interruption recover_audit paired rows and names without counting them. With one name missing it wrote one decision, lost the other and deleted the plan. It could also write under a wrong name or over another row.\n\nThe whole plan is now checked before the first row is written: one name for each row, in order, each the name that the row would get, and no file there that holds something else. If anything is wrong, nothing is written, the plan stays, and every change to the queue stops with a message that names the plan. Plans from before the names were kept are carried out as before.\n\n1,500 sound made-up plans, cut off at random places, all went through and gave the same files as the old code. The quick tests that this reaches pass, and so do the replays.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "7af482be3beed596d6108818a6d3fb297d99811c90fd326d8ed77efc334566c2"
+    },
+    {
+      "change_id": "ztxvmqmyxsmqqnulxtksmlqtsmqokrlu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check what a recovery plan holds and where it goes",
+      "body": "Two findings of la-r's review. A link in the place of a planned file was replaced, and one in the place of its day stopped the recovery after the first row. Anything but an ordinary file in an ordinary folder now stops it before the first row.\n\nA plan without rows, or with something else among them, was deleted or written where no reader sees it. It now stays, and the message says so.\n\nThe 1,500 sound made-up plans still go through. The quick tests that this reaches pass, and so do the replays.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "e9af76225c5cb53794cf4e29889c3a1eaec6eebd63de1232722f9ae8cdfe03e0"
     }
   ],
   "logs": {
@@ -2303,6 +2311,15 @@
       "lines": 14676,
       "gzip_bytes": null,
       "cutId": "d35cd0e68941cabe48786949610589b003140e8b2aa90c802a545ca948796f38",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "e9af76225c5cb53794cf4e29889c3a1eaec6eebd63de1232722f9ae8cdfe03e0": {
+      "url": null,
+      "bytes": 16031040,
+      "lines": 14697,
+      "gzip_bytes": null,
+      "cutId": "af78c907f989b39b8a36a17b5d967272445e2dba7db0c3279349e453e4376a8e",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }
