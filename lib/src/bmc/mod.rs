@@ -155,11 +155,13 @@ mod cycles;
 mod lookups;
 mod loops;
 mod divisors;
+mod one_by_one;
 pub use loops::{covering_unwind, exhausted_text, Exhausted};
 mod observed;
 pub(crate) mod regex;
 pub(crate) use regex::compiles_constant;
 mod quotients;
+mod rounds;
 mod reciprocal;
 mod reflection;
 mod thread_locals;
@@ -270,6 +272,9 @@ pub struct Options {
     /// The ints and longs among the parameters that are written as cycles and a position in one ([`cycles`]). [`check`] adds
     /// them as it finds that a check needs them.
     pub cycles: Vec<cycles::Input>,
+    /// The inputs that the check is about, by the values of a few parameters, or all of them ([`one_by_one`]). [`check`] takes
+    /// one part after the other where all of them together have no answer soon.
+    pub part: one_by_one::Part,
 }
 
 /// A static method whose calls run a method of the claim's class ([`crate::harness::expr::CLAIM_CLASS`]) of the same
@@ -333,7 +338,7 @@ pub struct EffectWrite {
 
 impl Default for Options {
     fn default() -> Self {
-        Options { scope: Default::default(), unwind: 16, timeout: Duration::from_secs(600), max_paths: 200_000, max_array_length: 8, merge_after: 512, merge_heaps_after: 1024, invariants: true, gaps: GapMode::Strict, contracts: Default::default(), transcript: None, solver: sat::configured, parameters: Parameters::default(), summaries: Default::default(), pure: None, own_induction: false, frame: None, closed_frame: false, effects: Default::default(), stand_ins: Default::default(), observed: Default::default(), models: Default::default(), previous: None, calls_as_one_function: true, cycles: Vec::new() }
+        Options { scope: Default::default(), unwind: 16, timeout: Duration::from_secs(600), max_paths: 200_000, max_array_length: 8, merge_after: 512, merge_heaps_after: 1024, invariants: true, gaps: GapMode::Strict, contracts: Default::default(), transcript: None, solver: sat::configured, parameters: Parameters::default(), summaries: Default::default(), pure: None, own_induction: false, frame: None, closed_frame: false, effects: Default::default(), stand_ins: Default::default(), observed: Default::default(), models: Default::default(), previous: None, calls_as_one_function: true, cycles: Vec::new(), part: Default::default() }
     }
 }
 
@@ -405,6 +410,8 @@ pub struct Outcome {
     pub calls_drawn: u64,
     /// See [`Stats::cycles`].
     pub cycles: Vec<i64>,
+    /// See [`Stats::parts`].
+    pub parts: u64,
     pub solving: f64,
     pub evaluated: u64,
     pub evaluating: f64,
@@ -424,8 +431,10 @@ pub struct Outcome {
     /// How many divisions by a constant were of a sum with a multiple of it, so that part of the quotient was known
     /// ([`quotients`]).
     pub quotients: u64,
-    /// How many loops that take a common divisor by remainders were done at once ([`divisors`]).
+    /// How many loops that find a common divisor were done at once ([`divisors`], [`rounds`]), and how many that take the twos out
+    /// of a number.
     pub common_divisors: u64,
+    pub odd_parts: u64,
     /// How many words computed from what a constant table holds were the table's index at the index's value in the
     /// path's model, and how many of those the path proved to be it ([`lookups`]).
     pub read_backs: u64,
@@ -476,6 +485,8 @@ pub struct Outcome {
     pub call_boundary: Option<String>,
     /// The input that has to be written as cycles for the check to go on ([`cycles`]).
     pub(crate) wanted: Option<cycles::Input>,
+    /// The parameters that have a few values, where this was a part of the time for all of them together ([`one_by_one`]).
+    pub(crate) small: Vec<one_by_one::Small>,
 }
 
 impl Outcome {
@@ -524,6 +535,7 @@ impl Outcome {
             calls_tried: self.calls_tried,
             calls_drawn: self.calls_drawn,
             cycles: self.cycles.clone(),
+            parts: self.parts,
             solving_seconds: self.solving,
             gates_evaluated: self.evaluated,
             evaluating_seconds: self.evaluating,
@@ -535,6 +547,7 @@ impl Outcome {
             reciprocals_proved: self.reciprocals_proved,
             quotients: self.quotients,
             common_divisors: self.common_divisors,
+            odd_parts: self.odd_parts,
             read_backs: self.read_backs,
             read_backs_proved: self.read_backs_proved,
             word_operations: self.word_operations,
@@ -610,6 +623,10 @@ pub struct Stats {
     /// How many values a cycle has, for each input written as cycles and a position in one. Absent where none is.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub cycles: Vec<i64>,
+    /// In how many parts the inputs were taken one after the other, by the values of those that have a few, because all of them
+    /// together had no answer in a third of the time. Absent where they were not.
+    #[serde(skip_serializing_if = "is_zero")]
+    pub parts: u64,
     pub solving_seconds: f64,
     pub gates_evaluated: u64,
     pub evaluating_seconds: f64,
@@ -625,9 +642,13 @@ pub struct Stats {
     /// Divisions by a constant of a sum with a multiple of it. Absent where there is none.
     #[serde(skip_serializing_if = "is_zero")]
     pub quotients: u64,
-    /// Loops of remainders done at once, since one of the two numbers was known. Absent where there is none.
+    /// Loops that find the common divisor of two numbers and were done at once, since one of the two has a few values at most.
+    /// Absent where there is none.
     #[serde(skip_serializing_if = "is_zero")]
     pub common_divisors: u64,
+    /// Loops that halve a number while it is even and were done at once. Absent where there is none.
+    #[serde(skip_serializing_if = "is_zero")]
+    pub odd_parts: u64,
     /// Words read back through a constant table, and those taken for its index. Absent where there is none.
     #[serde(skip_serializing_if = "is_zero")]
     pub read_backs: u64,
@@ -1047,6 +1068,8 @@ struct Frame {
     /// a new frame enters every loop afresh, and a back edge enters afresh each loop whose head is in its body
     /// (see [`Engine::jump`]).
     back_edges: BTreeMap<u32, u32>,
+    /// How many conditions the path had when it took the last of these.
+    conditions: BTreeMap<u32, usize>,
     /// Dynamic extent of an actual class initialization, including callees.
     in_initializer: bool,
     /// Enclosing loops which consumed a symbolic operand or tested a symbolic guard.
@@ -1060,7 +1083,7 @@ struct Frame {
 
 impl Frame {
     fn new(class: Rc<ClassFile>, method: String, code: Rc<Decoded>, locals: Vec<Option<Val>>) -> Frame {
-        Frame { class, method, code, at: 0, locals, stack: Vec::new(), lambda_return: LambdaReturn::Pass, thread_local_key: None, initializes: None, entered: Vec::new(), back_edges: BTreeMap::new(), in_initializer: false, symbolic_heads: Default::default(), extended_heads: Default::default(), summarized: Default::default() }
+        Frame { class, method, code, at: 0, locals, stack: Vec::new(), lambda_return: LambdaReturn::Pass, thread_local_key: None, initializes: None, entered: Vec::new(), back_edges: BTreeMap::new(), conditions: BTreeMap::new(), in_initializer: false, symbolic_heads: Default::default(), extended_heads: Default::default(), summarized: Default::default() }
     }
 
     fn pc(&self) -> u32 {
@@ -1629,10 +1652,13 @@ struct Engine<'a> {
     quotients: u64,
     /// See [`Outcome::common_divisors`].
     common_divisors: u64,
+    odd_parts: u64,
     /// The quotients by a divisor of few values, by the quotient and the divisor.
     by_few: HashMap<(Bits, Bits), quotients::ByFew>,
     /// The numbers that a word was built as one of ([`divisors`]).
     one_of: HashMap<Bits, quotients::Picked>,
+    /// The loops known by one round, and what came of halving ([`rounds`]).
+    rounds: rounds::Rounds,
     /// See [`Outcome::read_backs`].
     read_backs: u64,
     read_backs_proved: u64,
@@ -1685,6 +1711,10 @@ struct Engine<'a> {
     calls_as_one_function: bool,
     /// [`Options::cycles`].
     cycles: Vec<cycles::Input>,
+    /// The inputs that the check is about, and the parameters that have a few values, where it has a part of the time for all of
+    /// them together ([`one_by_one`]).
+    part: one_by_one::Part,
+    small: Vec<one_by_one::Small>,
     /// The greatest number whose `Integer` the JVM caches, which its settings can raise: any, once a box depends on it.
     integer_cache: Option<Bits>,
     /// The time spent decoding methods, and reading witnesses out of models (their solving and encoding apart).
@@ -1727,15 +1757,10 @@ fn check_kind(kind: ArrayKind, element: &Type) -> Result<(), Stop> {
 pub fn check(cp: &ClassPath, class: &str, method: &str, options: &Options) -> Result<Outcome, Error> {
     let started = Instant::now();
     let (given, mut options) = (options.timeout, options.clone());
-    let mut first = check_once(cp, class, method, &options)?;
-    // An input that the code takes apart by a cycle is written as cycles and a position from the start.
-    while let Some(input) = first.wanted {
-        options.cycles.push(input);
-        // What depends on a position is a word again where paths meet ([`bits::Blaster::choice`]).
-        (options.merge_after, options.merge_heaps_after) = (0, 0);
-        options.timeout = given.saturating_sub(started.elapsed());
-        first = check_once(cp, class, method, &options)?;
-    }
+    let first = check_in_cycles(cp, class, method, &mut options)?;
+    let first = one_by_one::in_parts(first, |part| {
+        check_in_cycles(cp, class, method, &mut Options { part, timeout: given.saturating_sub(started.elapsed()), ..options.clone() })
+    })?;
     let options = &options;
     if first.verdict != Verdict::Unverifiable || first.calls_as_one_function == 0 {
         return Ok(first);
@@ -1749,6 +1774,21 @@ pub fn check(cp: &ClassPath, class: &str, method: &str, options: &Options) -> Re
     let mut second = check_once(cp, class, method, &as_written)?;
     second.calls_as_written = true;
     Ok(second)
+}
+
+/// The check, which starts again with an input that the code takes apart by a cycle written as cycles and a position. That
+/// goes to the options.
+fn check_in_cycles(cp: &ClassPath, class: &str, method: &str, options: &mut Options) -> Result<Outcome, Error> {
+    let (started, given) = (Instant::now(), options.timeout);
+    let mut first = check_once(cp, class, method, options)?;
+    while let Some(input) = first.wanted {
+        options.cycles.push(input);
+        // What depends on a position is a word again where paths meet ([`bits::Blaster::choice`]).
+        (options.merge_after, options.merge_heaps_after) = (0, 0);
+        options.timeout = given.saturating_sub(started.elapsed());
+        first = check_once(cp, class, method, options)?;
+    }
+    Ok(first)
 }
 
 fn check_once(cp: &ClassPath, class: &str, method: &str, options: &Options) -> Result<Outcome, Error> {
@@ -1805,8 +1845,10 @@ fn check_once(cp: &ClassPath, class: &str, method: &str, options: &Options) -> R
         reciprocals_proved: 0,
         quotients: 0,
         common_divisors: 0,
+        odd_parts: 0,
         by_few: HashMap::new(),
         one_of: HashMap::new(),
+        rounds: Default::default(),
         read_backs: 0,
         read_backs_proved: 0,
         assumption_ids: Default::default(),
@@ -1838,6 +1880,8 @@ fn check_once(cp: &ClassPath, class: &str, method: &str, options: &Options) -> R
         previous: options.previous.clone(),
         calls_as_one_function: options.calls_as_one_function,
         cycles: options.cycles.clone(),
+        part: options.part.clone(),
+        small: Vec::new(),
         integer_cache: None,
         decoding: Duration::ZERO,
         witness: Duration::ZERO,
@@ -1870,6 +1914,7 @@ fn check_once(cp: &ClassPath, class: &str, method: &str, options: &Options) -> R
         calls_tried: engine.b.tries,
         calls_drawn: engine.b.hits,
         cycles: engine.cycles.iter().map(|input| input.cycle()).collect(),
+        parts: 0,
         solving: engine.b.solving.as_secs_f64(),
         evaluated: engine.b.evaluated,
         evaluating: engine.b.evaluating.as_secs_f64(),
@@ -1883,6 +1928,7 @@ fn check_once(cp: &ClassPath, class: &str, method: &str, options: &Options) -> R
         reciprocals_proved: engine.reciprocals_proved,
         quotients: engine.quotients,
         common_divisors: engine.common_divisors,
+        odd_parts: engine.odd_parts,
         read_backs: engine.read_backs,
         read_backs_proved: engine.read_backs_proved,
         word_operations: engine.b.word_operations() as u64,
@@ -1907,6 +1953,7 @@ fn check_once(cp: &ClassPath, class: &str, method: &str, options: &Options) -> R
         call_boundary: engine.b.call_boundary.clone(),
         transcript: engine.b.transcript_path().map(std::path::Path::to_path_buf),
         wanted: None,
+        small: engine.small.clone(),
     };
 
     let result = 'search: {
@@ -2006,6 +2053,7 @@ fn check_once(cp: &ClassPath, class: &str, method: &str, options: &Options) -> R
                 continue;
             }
             let bits = match t {
+                t if engine.fixed(slot).is_some() => engine.b.constant(engine.fixed(slot).expect("a value"), if *t == Type::Long { 64 } else { 32 }),
                 Type::Int | Type::Long if made.contains_key(&slot) => made[&slot].clone(),
                 Type::Boolean => {
                     let mut v = vec![FALSE; 32];
@@ -2038,7 +2086,17 @@ fn check_once(cp: &ClassPath, class: &str, method: &str, options: &Options) -> R
         }
         let code = engine.code(&harness, &m.name, &m.descriptor).map_err(|e| Error::new(stop_text(&e)))?;
         locals.resize(code.max_locals.max(locals.len()), None);
-        let mut first = Path { frames: vec![Frame::new(harness.clone(), m.name.clone(), code, locals)], cond, models: vec![Model::default()], undecided: false, resumed: false, objects, literals: BTreeMap::new(), classes: BTreeMap::new(), unheld_statics: Default::default(), statics: BTreeMap::new(), probing: None, unbound_platform_value: None, loose: false, summarized: Default::default(), calls: Default::default(), decided: Vec::new(), returned: false };
+        let mut models = vec![Model::default()];
+        let outside = engine.outside();
+        if !outside.is_empty() {
+            cond.extend(outside);
+            match engine.solve(&cond) {
+                Ok(true) => models = vec![engine.b.snapshot()],
+                Ok(false) => break 'search Ok(outcome(&engine, Verdict::Verified, Input::default(), None, None)),
+                Err(stop) => break 'search Ok(outcome(&engine, Verdict::Unverifiable, Input::default(), None, Some(stop_text(&stop)))),
+            }
+        }
+        let mut first = Path { frames: vec![Frame::new(harness.clone(), m.name.clone(), code, locals)], cond, models, undecided: false, resumed: false, objects, literals: BTreeMap::new(), classes: BTreeMap::new(), unheld_statics: Default::default(), statics: BTreeMap::new(), probing: None, unbound_platform_value: None, loose: false, summarized: Default::default(), calls: Default::default(), decided: Vec::new(), returned: false };
         let snapshots = engine.observed.clone();
         for (root, _) in snapshots.iter().filter(|(_, o)| o.joint_fields.is_some()) {
             if let Err(stop) = engine.take_observed(&mut first, root) {
@@ -2146,6 +2204,7 @@ fn check_once(cp: &ClassPath, class: &str, method: &str, options: &Options) -> R
         }
         Ok(outcome(&engine, Verdict::Verified, Input::default(), None, None))
     };
+    engine.hold_notes();
     // The transcript ends with how the run ended; one that could not be written fails the run, which was asked for it.
     let mut result = result;
     if let Ok(out) = &mut result {
@@ -3084,6 +3143,8 @@ impl<'a> Engine<'a> {
             };
             if let (Some(Val::I(v)), Val::I(p), Val::I(q)) | (Some(Val::J(v)), Val::J(p), Val::J(q)) = (&value, &*x, y) {
                 b.chosen_from(v, p, q);
+                hold(b, &conditions, "a word of two paths", &[v, p], |v| v[0] == v[1]);
+                hold(b, &other.cond, "a word of two paths", &[v, q], |v| v[0] == v[1]);
             }
             if let Some(v) = value {
                 *x = v;
@@ -4009,7 +4070,16 @@ impl<'a> Engine<'a> {
             }
             let count = frame.back_edges.entry(target).or_insert(0);
             *count += 1;
+            let before = frame.conditions.insert(target, path.cond.len());
             if *count > self.unwind {
+                // With small parameters as constants, a loop that goes round without a new condition is followed to its end.
+                if !self.part.fixed.is_empty() && *count <= one_by_one::ROUNDS && !path.loose && path.probing.is_none() && self.indexed.is_none() {
+                    let known = |conditions: &[Lit], before: usize| conditions.get(before..).is_some_and(|new| new.iter().all(|c| *c == TRUE || conditions[..before].contains(c)));
+                    if before.is_some_and(|before| known(&path.cond, before)) {
+                        frame.at = to;
+                        return Ok(None);
+                    }
+                }
                 if frame.in_initializer && !frame.symbolic_heads.contains(&target)
                     && !path.loose && path.probing.is_none() && self.indexed.is_none()
                 {
@@ -4240,6 +4310,8 @@ impl<'a> Engine<'a> {
         }
         if matches!(insn, Insn::Load(Kind::Int | Kind::Long, _)) {
             if let Some(step) = self.common_divisor(path) { return step; }
+            self.halve_at_once(path)?;
+            self.subtract_at_once(path)?;
         }
         if let Insn::ANewArray(element) = insn {
             if let Some(step) = self.integer_diagnostic(path, element) { return step; }
@@ -6737,7 +6809,7 @@ impl<'a> Engine<'a> {
         self.enter_method(path, owner, cf, m, args)
     }
 
-    fn enter_method(&mut self, path: &mut Path, owner: &str, cf: Rc<ClassFile>, m: crate::classfile::Method, args: Vec<Val>) -> Step {
+    fn enter_method(&mut self, path: &mut Path, owner: &str, cf: Rc<ClassFile>, m: crate::classfile::Method, mut args: Vec<Val>) -> Step {
         let (name, descriptor) = (m.name.as_str(), m.descriptor.as_str());
         if m.is_abstract() {
             return unsupported(format!("{}.{name} is abstract", cf.name.replace('/', ".")));
@@ -6760,7 +6832,9 @@ impl<'a> Engine<'a> {
                 self.merge_after = self.merge_after.max(self.paths + 2 * inputs as u64);
             } else {
                 self.b.draw(&path.cond, &words);
+                self.ask_together_first(path);
             }
+            self.settle_parameters(path, &mut args);
         }
         let code = self.code(&cf, name, descriptor)?;
         let mut locals: Vec<Option<Val>> = Vec::with_capacity(code.max_locals);
@@ -6962,6 +7036,21 @@ impl<'a> Engine<'a> {
         Ok(())
     }
 
+    /// [`hold`] on a path.
+    fn hold(&mut self, conditions: &[Lit], what: &str, words: &[&Bits], holds: impl Fn(&[i64]) -> bool) {
+        hold(&mut self.b, conditions, what, words, holds);
+    }
+
+    /// The same for what is noted of words for every path.
+    fn hold_notes(&mut self) {
+        if cfg!(debug_assertions) {
+            let notes = [self.notes_of_divisors(), self.rounds.notes()].into_iter().flatten().collect();
+            if let Some(wrong) = self.b.wrong_note().or_else(|| self.b.wrong_one(notes)) {
+                panic!("{wrong}");
+            }
+        }
+    }
+
     fn compare(&mut self, cond: Cond, x: &Bits, y: &Bits) -> Lit {
         match cond {
             Cond::Eq => self.b.eq(x, y),
@@ -7104,7 +7193,11 @@ impl<'a> Engine<'a> {
                     _ => self.divided_by_few(path, &x, &y)?,
                 };
                 let (q, r) = known.unwrap_or_else(|| self.b.sdivrem_lazy(&x, &y));
+                if let Some(d) = self.b.constant_value(&y).filter(|d| *d > 1 && d.count_ones() == 1) {
+                    self.halved(&q, &x, &self.b.constant(d.trailing_zeros().into(), 32));
+                }
                 let result = if op == ArithOp::Div { q } else { r };
+                self.hold(&path.cond, "a division", &[&result, &x, &y], |v| v[2] == 0 || v[0] == computed(op, width, v[1], v[2]));
                 self.b.note_few(&path.cond, &result);
                 let value = wrap(result);
                 return self.branch_throw(path, zero, "java/lang/ArithmeticException", value);
@@ -7112,8 +7205,11 @@ impl<'a> Engine<'a> {
             ArithOp::Shl => self.b.shl(&x, &y),
             ArithOp::Shr | ArithOp::Ushr => match self.reciprocal_quotient(path, &x, &y, op == ArithOp::Shr)? {
                 Some(quotient) => quotient,
-                None if op == ArithOp::Shr => self.b.shr(&x, &y),
-                None => self.b.ushr(&x, &y),
+                None => {
+                    let r = if op == ArithOp::Shr { self.b.shr(&x, &y) } else { self.b.ushr(&x, &y) };
+                    self.shifted(&r, &x, &y, op == ArithOp::Shr);
+                    r
+                }
             },
             ArithOp::And => self.b.and_bits(&x, &y),
             ArithOp::Or => self.b.or_bits(&x, &y),
@@ -7122,6 +7218,7 @@ impl<'a> Engine<'a> {
         };
         let r = if matches!(op, ArithOp::Add | ArithOp::Sub | ArithOp::Or) { self.read_back(path, r)? } else { r };
         let r = if matches!(op, ArithOp::Add | ArithOp::Sub) { self.b.at_every_position(&path.cond, &r).unwrap_or(r) } else { r };
+        self.hold(&path.cond, "a result", &[&r, &x, &y], |v| v[0] == computed(op, width, v[1], v[2]));
         self.push(path, wrap(r));
         self.advance(path);
         Ok(None)
@@ -7216,6 +7313,7 @@ impl<'a> Engine<'a> {
         if let (integers::Method::FloorDiv | integers::Method::FloorMod, Some(d)) = (method, a.get(1).and_then(|d| self.b.constant_value(d)).filter(|&d| d > 1)) {
             if let Some((quotient, left)) = self.floor_of_sum(path, &a[0], d)? {
                 let value = if method == integers::Method::FloorDiv { quotient } else { left };
+                self.hold(&path.cond, "a floor", &[&value, &a[0]], |v| v[0] == if method == integers::Method::FloorDiv { v[1].div_euclid(d) } else { v[1].rem_euclid(d) });
                 self.b.note_few(&path.cond, &value);
                 let value = if parsed.ret == Type::Long { value } else { self.b.trunc(&value, 32) };
                 self.push(path, wrap(value));
@@ -7231,6 +7329,41 @@ impl<'a> Engine<'a> {
         self.advance(path);
         Ok(None)
     }
+}
+
+/// In a debug build, stops where what a rule gave on the path of these conditions is not so at one of the inputs that were
+/// listed or drawn for the claim and take the path. `holds` says it of the words' values there. A wrong rule is found this
+/// way whatever the claim is, and where the answer happens to be right.
+fn hold(b: &mut Blaster, conditions: &[Lit], what: &str, words: &[&Bits], holds: impl Fn(&[i64]) -> bool) {
+    if cfg!(debug_assertions) {
+        if let Some(values) = b.refuted(conditions, words, holds) {
+            panic!("{what} is wrong on a path where the words are {values:?}");
+        }
+    }
+}
+
+/// What the JVM computes of two ints or longs. A divisor is not zero.
+fn computed(op: ArithOp, width: usize, x: i64, y: i64) -> i64 {
+    macro_rules! of {
+        ($signed:ty, $unsigned:ty) => {{
+            let (x, y, by) = (x as $signed, y as $signed, y as u32);
+            i64::from(match op {
+                ArithOp::Add => x.wrapping_add(y),
+                ArithOp::Sub => x.wrapping_sub(y),
+                ArithOp::Mul => x.wrapping_mul(y),
+                ArithOp::Div => x.wrapping_div(y),
+                ArithOp::Rem => x.wrapping_rem(y),
+                ArithOp::Shl => x.wrapping_shl(by),
+                ArithOp::Shr => x.wrapping_shr(by),
+                ArithOp::Ushr => (x as $unsigned).wrapping_shr(by) as $signed,
+                ArithOp::And => x & y,
+                ArithOp::Or => x | y,
+                ArithOp::Xor => x ^ y,
+                ArithOp::Neg => x.wrapping_neg(),
+            })
+        }};
+    }
+    if width == 32 { of!(i32, u32) } else { of!(i64, u64) }
 }
 
 /// Whether the engine models the String method `owner.name(descriptor)` on a String whose content it holds
@@ -9084,5 +9217,23 @@ mod tests {
         let a: i64 = out.raw_inputs[&0].parse().unwrap();
         let b: i64 = out.raw_inputs[&2].parse().unwrap();
         assert!(a.checked_add(b).is_none(), "{a} + {b}");
+    }
+
+    /// A debug build stops where what a rule gave is wrong at one of the inputs that take its path. One more than a number is
+    /// more, but for the greatest one.
+    #[test]
+    #[cfg(debug_assertions)]
+    fn a_debug_build_stops_at_a_wrong_result() {
+        let mut b = Blaster::new();
+        let x = b.fresh(32);
+        b.draw(&[], std::slice::from_ref(&x));
+        let [one, most] = [1, i64::from(i32::MAX)].map(|n| b.constant(n, 32));
+        let (more, less) = (b.add(&x, &one), b.slt(&x, &most));
+        let mut said = |conditions: &[Lit]| {
+            let asked = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| hold(&mut b, conditions, "a sum", &[&more, &x], |v| v[0] == v[1] + 1)));
+            asked.err().map(|said| said.downcast_ref::<String>().unwrap().clone())
+        };
+        assert_eq!(said(&[less]), None);
+        assert_eq!(said(&[]).as_deref(), Some("a sum is wrong on a path where the words are [-2147483648, 2147483647]"));
     }
 }

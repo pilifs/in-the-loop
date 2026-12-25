@@ -211,6 +211,14 @@ pub fn to_java_string(m: &mut Machine, v: Value, t: &Type) -> Exec<JStr> {
     }
 }
 
+/// `String.valueOf(Object)`: the very object that `toString()` gives, a String for one, or null.
+fn value_of(m: &mut Machine, v: Value) -> Exec<Value> {
+    if v == Value::Null {
+        return Ok(m.intern_units(&"null".encode_utf16().collect::<Vec<_>>()));
+    }
+    Ok(m.call_virtual(v, "java/lang/Object", "toString", "()Ljava/lang/String;", Vec::new())?.unwrap_or(Value::Null))
+}
+
 /// `obj.toString()` with virtual dispatch: an application override, else the JDK's own.
 pub fn object_to_string(m: &mut Machine, r: Ref) -> Exec<JStr> {
     let result = m.call_virtual(Value::Ref(r), "java/lang/Object", "toString", "()Ljava/lang/String;", Vec::new())?;
@@ -942,6 +950,28 @@ fn require_non_null_elements(m: &mut Machine, elements: &[Value]) -> Exec<()> {
     Ok(())
 }
 
+/// The String that a method gives for the text it made. The JDK returns the receiver where nothing changed and the literal
+/// `""` where nothing is left, which `==` sees.
+fn placed(m: &mut Machine, r: Ref, s: &JStr, name: &str, made: Ref) -> Value {
+    let (same, empty) = match m.heap.get(made) {
+        Object::Native(Native::String(text)) => (text.units() == s.units(), text.is_empty()),
+        _ => return Value::Ref(made),
+    };
+    match name {
+        "substring" | "subSequence" | "toLowerCase" | "toUpperCase" | "concat" | "trim" if same => Value::Ref(r),
+        "strip" | "stripLeading" | "stripTrailing" if same && !empty => Value::Ref(r),
+        // Before JDK 17 this was the literal.
+        "stripLeading" | "stripTrailing" if same && m.cp.string_unit_replacement() => Value::Ref(r),
+        "stripLeading" | "stripTrailing" if same => m.of_unknown_identity(made, CUT_IDENTITY),
+        "substring" | "subSequence" | "strip" | "stripLeading" | "stripTrailing" | "repeat" if empty => m.intern_units(&[]),
+        "trim" => m.of_unknown_identity(made, crate::bmc::strings::TRIM_IDENTITY),
+        _ => Value::Ref(made),
+    }
+}
+
+const CUT_IDENTITY: &str = "the identity of an empty String that String.stripLeading or String.stripTrailing was called on, which depends on the JDK";
+const REPLACE_IDENTITY: &str = "the identity of a String.replace result with the same contents as another String, which depends on the JDK";
+
 // Virtual calls on native objects
 
 pub fn invoke_native_virtual(m: &mut Machine, r: Ref, _owner: &str, name: &str, descriptor: &str, args: Vec<Value>) -> Exec<Option<Value>> {
@@ -1011,21 +1041,10 @@ pub fn invoke_native_virtual(m: &mut Machine, r: Ref, _owner: &str, name: &str, 
                 return Ok(None);
             }
             let value = string_method(m, r, &s, name, descriptor, &args)?;
-            // The JDK returns the String itself where a substring is its whole range or nothing is lowered, and
-            // the literal "" for any other empty substring: `==` sees which.
-            if let (true, Value::Ref(made)) = (matches!(name, "substring" | "subSequence" | "toLowerCase" | "concat" | "trim"), value) {
-                let content = match m.heap.get(made) {
-                    Object::Native(Native::String(t)) => Some(t.units().to_vec()),
-                    _ => None,
-                };
-                match content {
-                    Some(units) if units == s.units() => return Ok(Some(Value::Ref(r))),
-                    Some(units) if units.is_empty() && matches!(name, "substring" | "subSequence") => return Ok(Some(m.intern_units(&[]))),
-                    Some(_) if name == "trim" => { m.trimmed.insert(made); }
-                    _ => {}
-                }
-            }
-            Ok(Some(value))
+            Ok(Some(match value {
+                Value::Ref(made) if made != r => placed(m, r, &s, name, made),
+                other => other,
+            }))
         }
         Native::StringBuilder(s) => string_builder_method(m, r, s, name, descriptor, &args),
         Native::Boxed { class, value } => boxed_method(m, r, &class, value, name, descriptor, &args).map(Some),
@@ -1369,12 +1388,23 @@ fn string_method(m: &mut Machine, r: Ref, s: &JStr, name: &str, descriptor: &str
         ("replace", "(CC)Ljava/lang/String;") => {
             let from = args[0].as_int() as u16;
             let to = args[1].as_int() as u16;
+            if from == to || !units.contains(&from) {
+                return Ok(Value::Ref(r));
+            }
             m.new_string(JStr::from_units(units.iter().map(|u| if *u == from { to } else { *u }).collect()))
         }
         ("replace", "(Ljava/lang/CharSequence;Ljava/lang/CharSequence;)Ljava/lang/String;") => {
             let from = char_sequence(m, args[0])?;
             let to = char_sequence(m, args[1])?;
             let mut out = JStr::new();
+            if !from.is_empty() && s.find(&from, 0) < 0 {
+                return Ok(Value::Ref(r));
+            }
+            // One unit for the same one changes nothing since JDK 17.
+            let (idle, known) = (from.len() == 1 && from == to, m.cp.string_unit_replacement());
+            if idle && known {
+                return Ok(Value::Ref(r));
+            }
             if from.is_empty() {
                 // Java puts the replacement before every code unit and at the end.
                 for &u in units {
@@ -1395,12 +1425,21 @@ fn string_method(m: &mut Machine, r: Ref, s: &JStr, name: &str, descriptor: &str
                 }
                 out.push(&JStr::from_units(units[at..].to_vec()));
             }
-            m.new_string(out)
+            match out.is_empty() {
+                true if known && !from.is_empty() => m.intern_units(&[]),
+                empty => match m.new_string(out) {
+                    Value::Ref(made) if empty || idle => m.of_unknown_identity(made, REPLACE_IDENTITY),
+                    made => made,
+                },
+            }
         }
         ("repeat", _) => {
             let n = args[0].as_int();
             if n < 0 {
                 return Err(m.throw("java/lang/IllegalArgumentException", Some(&format!("count is negative: {n}"))));
+            }
+            if n == 1 {
+                return Ok(Value::Ref(r));
             }
             m.new_string(JStr::from_units(units.repeat(n as usize)))
         }
@@ -2442,10 +2481,7 @@ pub fn invoke_static_jdk(m: &mut Machine, owner: &str, name: &str, descriptor: &
         "java/lang/Character" => character(m, name, descriptor, a)?,
         "java/lang/Double" | "java/lang/Float" => floating(m, owner, name, descriptor, a)?,
         "java/lang/String" => match (name, descriptor) {
-            ("valueOf", "(Ljava/lang/Object;)Ljava/lang/String;") => {
-                let s = to_java_string(m, a[0], &Type::object("java/lang/Object"))?;
-                m.new_string(s)
-            }
+            ("valueOf", "(Ljava/lang/Object;)Ljava/lang/String;") => value_of(m, a[0])?,
             ("valueOf", "([C)Ljava/lang/String;") | ("copyValueOf", "([C)Ljava/lang/String;") => {
                 let Some(r) = a[0].as_ref() else { return Err(m.npe()) };
                 let s = char_array_units(m, r).ok_or_else(|| Fault::Unsupported("String.valueOf of a non-array".into()))?;
@@ -2533,10 +2569,7 @@ pub fn invoke_static_jdk(m: &mut Machine, owner: &str, name: &str, descriptor: &
                 }
                 Value::Int(h)
             }
-            ("toString", "(Ljava/lang/Object;)Ljava/lang/String;") => {
-                let s = to_java_string(m, a[0], &Type::object("java/lang/Object"))?;
-                m.new_string(s)
-            }
+            ("toString", "(Ljava/lang/Object;)Ljava/lang/String;") => value_of(m, a[0])?,
             ("toString", _) => {
                 if a[0] == Value::Null {
                     a[1]

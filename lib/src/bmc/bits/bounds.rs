@@ -24,7 +24,7 @@ const ANY: Range = (-(1 << 66), 1 << 66);
 #[derive(Clone)]
 pub(super) struct Said {
     pub word: Bits,
-    above: Option<Bits>,
+    pub above: Option<Bits>,
     pub within: Range,
 }
 

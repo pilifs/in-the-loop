@@ -91,7 +91,9 @@ impl Engine<'_> {
 
     /// An int as a long: the sum it is over longs, where the path keeps that one an int.
     pub(super) fn widened(&mut self, path: &Path, x: &Bits) -> Bits {
-        self.b.widened(&path.cond, x).unwrap_or_else(|| self.b.sext(x, 64))
+        let long = self.b.widened(&path.cond, x).unwrap_or_else(|| self.b.sext(x, 64));
+        self.hold(&path.cond, "an int as a long", &[&long, x], |v| v[0] == v[1]);
+        long
     }
 
     /// How many ints and longs of a path are constants. The path with the fewest is merged first: what is a constant on another
@@ -110,6 +112,7 @@ impl Engine<'_> {
         if let ((Val::I(p), Val::I(q)) | (Val::J(p), Val::J(q)), true) = ((x, y), self.b.has_positions()) {
             let [on, off] = [g, -g].map(|g| [&path.cond[..], &[g]].concat());
             if let Some((word, _)) = self.b.choice(g, (p, &on), (q, &off)).filter(|_| p != q) {
+                self.hold(&path.cond, "a choice", &[&word, &vec![g], p, q], |v| v[0] == if v[1] != 0 { v[2] } else { v[3] });
                 return Some(if matches!(x, Val::I(_)) { Val::I(word) } else { Val::J(word) });
             }
         }
@@ -129,9 +132,18 @@ impl Engine<'_> {
             Cond::Gt | Cond::Le => self.b.less_by(&path.cond, y, x),
             Cond::Eq | Cond::Ne => None,
         };
-        match less {
+        let holds = match less {
             Some(less) => if matches!(cond, Cond::Lt | Cond::Gt) { less } else { -less },
             None => self.compare(cond, x, y),
-        }
+        };
+        self.hold(&path.cond, "a comparison", &[&vec![holds], x, y], |v| (v[0] != 0) == match cond {
+            Cond::Eq => v[1] == v[2],
+            Cond::Ne => v[1] != v[2],
+            Cond::Lt => v[1] < v[2],
+            Cond::Ge => v[1] >= v[2],
+            Cond::Gt => v[1] > v[2],
+            Cond::Le => v[1] <= v[2],
+        });
+        holds
     }
 }

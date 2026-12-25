@@ -12,30 +12,31 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T02:35:44.105Z",
-  "ended": "2026-12-25T00:01:13.255Z",
-  "duration_seconds": 77129,
+  "ended": "2026-12-25T04:17:11.088Z",
+  "duration_seconds": 92487,
   "stats": {
     "turns": 1,
-    "api_calls": 1654,
-    "tool_calls": 2101,
-    "tool_errors": 19,
-    "compactions": 13,
+    "api_calls": 1939,
+    "tool_calls": 2463,
+    "tool_errors": 22,
+    "compactions": 15,
     "peak_context_tokens": 566826,
     "usage": {
-      "input_tokens": 3316,
-      "output_tokens": 2930408,
-      "cache_read_input_tokens": 530758915,
-      "cache_creation_input_tokens": 7472714
+      "input_tokens": 3888,
+      "output_tokens": 3456517,
+      "cache_read_input_tokens": 632318459,
+      "cache_creation_input_tokens": 8792412
     }
   },
   "tools": {
-    "Bash": 2087,
-    "TaskStop": 6,
-    "ToolSearch": 4,
-    "Read": 2,
-    "Write": 2
+    "Bash": 2444,
+    "TaskStop": 8,
+    "ToolSearch": 5,
+    "Read": 3,
+    "Write": 3
   },
   "files_touched": [
+    "lib/src/bmc/rounds.rs",
     "lib/tools/random_arithmetic.py",
     "verification/experiments/proof-01-arithmetic/measure.py"
   ],
@@ -225,24 +226,52 @@
     {
       "index": 13,
       "started": "2026-12-24T23:27:00.548Z",
-      "ended": "2026-12-25T00:01:13.255Z",
+      "ended": "2026-12-25T00:36:37.770Z",
       "turns": 0,
-      "api_calls": 73,
+      "api_calls": 120,
       "usage": {
-        "input_tokens": 146,
-        "output_tokens": 96768,
-        "cache_read_input_tokens": 14642700,
-        "cache_creation_input_tokens": 315519
+        "input_tokens": 240,
+        "output_tokens": 216813,
+        "cache_read_input_tokens": 36132672,
+        "cache_creation_input_tokens": 543846
       },
-      "peak_context_tokens": 329636
+      "peak_context_tokens": 557963
+    },
+    {
+      "index": 14,
+      "started": "2026-12-25T00:39:10.943Z",
+      "ended": "2026-12-25T02:47:47.314Z",
+      "turns": 0,
+      "api_calls": 114,
+      "usage": {
+        "input_tokens": 230,
+        "output_tokens": 220322,
+        "cache_read_input_tokens": 40664320,
+        "cache_creation_input_tokens": 551802
+      },
+      "peak_context_tokens": 565919
+    },
+    {
+      "index": 15,
+      "started": "2026-12-25T02:50:06.018Z",
+      "ended": "2026-12-25T04:17:11.088Z",
+      "turns": 0,
+      "api_calls": 124,
+      "usage": {
+        "input_tokens": 248,
+        "output_tokens": 185742,
+        "cache_read_input_tokens": 39405252,
+        "cache_creation_input_tokens": 539569
+      },
+      "peak_context_tokens": 553686
     }
   ],
   "log": {
-    "sha256": "b4a300b845cc62659082cf12aa90e5bbaeda32f31c99cbdf7609df2dbe24eba1",
-    "bytes": 18106409,
-    "lines": 13095,
+    "sha256": "5c56a510160bc68288c59a96d14adb776497f0836a1db336f2b471b5bc576745",
+    "bytes": 21289420,
+    "lines": 15207,
     "gzip_bytes": null,
-    "cutId": "e93758ca8ff11bab4f859442e50e9b4be054547d3a77d3cfb7a3223b938c948e",
+    "cutId": "23ba69aece70de47fd915f6cf7969d6d9554b09d30d9556475000b9f342d87ba",
     "generation": 1,
     "stream": "fe8142b2-3469-476f-8353-9df28d8b8125"
   },
@@ -551,6 +580,14 @@
       "summary": "Queue every row and 62,800 random programs (verification pending)",
       "body": "The last official run used the checker of ff6cbae8c22d. Since then three rules that could give a wrong answer were corrected: a constant near the end of the int or long range, the class of a boolean[], and the order of a HashSet in the interpreter that confirms counterexamples. The 18 case jobs ask every registered row again on the checker of this commit. A3.6 on the parent is expected to stay open.\n\nEighteen more jobs compare that checker with a JVM on random programs with seeds that no build has seen: 3,000 for each of the 14 profiles, 12,400 pairs of versions, and 8,400 programs whose loops are cut off after two rounds. The record of the wrong answer that the official job random-plain found with the third rule is kept beside them.\n\nJobs:\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "b4a300b845cc62659082cf12aa90e5bbaeda32f31c99cbdf7609df2dbe24eba1"
+    },
+    {
+      "change_id": "vmwxultplnmzznttrykxmmzpsolnonkw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Do halving loops at once and stop noting one path's division for all",
+      "body": "The sixth wrong rule. Where a path knows that b is less than 7, 7 * a + b divided by 7 is a. The rule for the size of a number then noted a as the quotient of Math.abs(7 * a + b) for every path, and another path could prove a false claim with it. It is of this unlanded work, from 69e06426fefe on. An audit of the tables that outlive a path found it, and a new random profile that divides the same numbers in several branches shows it in 14 of 3,582 claims. The rule now notes a division only where the circuits say it for every input. On 131 registered rows no answer had used the note.\n\nA debug build of the checker now evaluates what each rule gives on a path at the inputs that were drawn for the claim, and all that it notes for later paths, and stops at the first value that a JVM would not compute. The tests always run with these checks. 131 rows and 7,400 random methods pass with them.\n\nCommon divisors by subtracting and halving no longer need their loop. The checker runs one round on numbers that can be anything, and the solver has to show that it is a step of the binary algorithm for all of them. An input with a few values is taken one value at a time where all of them together have no answer in a third of the time. Together they prove the last registered row, A3.6 on the parent, in 59 s. Asked of Commons Numbers for the first time, with predictions written before, the rule decides four of seven questions. String.format in an exception's message and remainders by several small numbers stop the others.\n\nThe interpreter gives back the same String where String.replace, strip, toUpperCase, repeat and valueOf change nothing. Two official random jobs are recorded as failed because it made a new one and did not confirm three true counterexamples.\n\nThe commit before this one left its job IDs out. They are 20261224-235943-proof-01-final- followed by a1-fields-6df1580c a2-bytes-a8eb6859 a2-chars-306b9a88 a2-formula-82579392 a2-pairs-b400bca1 a2-product-6fd1821f a3-free-c07053c4 a3-grid-92bdf7f5 a4-calendar-721e2a08 a4-words-f872435c a5-any-39b15273 a5-grid-58893b31 a5-wide-ba399f91 a6-payload-a26da028 a6-search-0545a182 a7-int-5cb06a7b a7-pairs-04b3abb1 a7-points-4f8b5fe0 random-arrays-4c59e65b random-calendar-f8b28f8e random-collections-a692c375 random-cut-92d3a100 random-cut-pairs-f22da8f3 random-edges-e41b9e08 random-ends-3a9a5761 random-floats-6e5baaf3 random-identities-1309df75 random-inputs-559082af random-library-0e2c20cb random-loops-c2cbcbbc random-objects-40d7e70d random-pairs-numbers-84768050 random-pairs-program-31a88a45 random-plain-f1b3e551 random-strings-632a94a1 random-wide-537c8ca8. All have finished. Their checker still had the sixth wrong rule, so they will be queued again.\n\nVerified with the quick tests and replays, 131 registered rows on an optimised build and on one with the checks on, 9,000 random methods in all modes on JDK 21 and 25, and 44 deliberate faults that the tests notice. The slow tests were not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "5c56a510160bc68288c59a96d14adb776497f0836a1db336f2b471b5bc576745"
     }
   ],
   "logs": {
@@ -893,6 +930,15 @@
       "lines": 13095,
       "gzip_bytes": null,
       "cutId": "e93758ca8ff11bab4f859442e50e9b4be054547d3a77d3cfb7a3223b938c948e",
+      "stream": "fe8142b2-3469-476f-8353-9df28d8b8125",
+      "generation": 1
+    },
+    "5c56a510160bc68288c59a96d14adb776497f0836a1db336f2b471b5bc576745": {
+      "url": null,
+      "bytes": 21289420,
+      "lines": 15207,
+      "gzip_bytes": null,
+      "cutId": "23ba69aece70de47fd915f6cf7969d6d9554b09d30d9556475000b9f342d87ba",
       "stream": "fe8142b2-3469-476f-8353-9df28d8b8125",
       "generation": 1
     }

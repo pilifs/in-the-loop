@@ -1,4 +1,4 @@
-//! The greatest common divisor by remainders, done at once where one of the two numbers is known.
+//! The greatest common divisor by remainders, done at once where one of the two numbers is known or has a few values.
 //!
 //! `while (b != 0) { t = a % b; a = b; b = t; }` divides by what the last step left, which can be any number, and takes up to
 //! some ninety steps for two longs. But no step changes which numbers divide both, and the loop ends at the one that is left
@@ -8,11 +8,14 @@
 //! This holds for numbers that are not negative. What a negative one leaves is negative, and what the loop ends at can be. It is
 //! unwound like any other loop then, and so it is for two numbers that can both be anything.
 
+use super::bits::gcd;
 use super::*;
 
 /// The most divisors of the known number, and the largest number, powers of two left aside, whose divisors are looked for.
 const DIVISORS: usize = 64;
 const ODD: i64 = 1 << 40;
+/// The most values of the number that is known.
+const VALUES: i128 = 16;
 /// The most instructions of one step.
 const STEP: usize = 12;
 
@@ -90,6 +93,61 @@ fn divisors(n: i64) -> Option<Vec<i64>> {
 }
 
 impl Engine<'_> {
+    /// The greatest common divisor of two numbers that are not negative, where one of them has a few values, none of them zero.
+    fn common_of(&mut self, path: &mut Path, a: &Bits, b: &Bits) -> Result<Option<Bits>, Stop> {
+        for (few, other) in [(b, a), (a, b)] {
+            let Some(values) = self.few_values(path, few, |_| true)? else { continue };
+            let negative = self.b.negative(other);
+            return if values.iter().all(|v| *v > 0) && self.implied(path, -negative)? { self.common_with(path, few, &values, other) } else { Ok(None) };
+        }
+        Ok(None)
+    }
+
+    /// The values that a word can have on this path and that a claim of all of them leaves, where these are a few. Its range may
+    /// leave no more, or it has no others than at the inputs that were drawn: what is left of 100 with its twos taken out in
+    /// some way is 25.
+    pub(super) fn few_values(&mut self, path: &mut Path, word: &Bits, fits: impl Fn(i64) -> bool) -> Result<Option<Vec<i64>>, Stop> {
+        let bounds = self.b.bounds(&path.cond);
+        let (low, high) = self.b.limits_under(&bounds, word);
+        let mut values = Vec::new();
+        if high - low < VALUES {
+            for value in (low as i64..=high as i64).filter(|&value| fits(value)) {
+                let here = self.b.eq(word, &self.b.constant(value, word.len()));
+                if low == high || here != FALSE && !self.implied(path, -here)? {
+                    values.push(value);
+                }
+            }
+        } else if let Some(some) = self.b.some_values(&path.cond, word, VALUES as usize) {
+            values = some.into_iter().filter(|&value| fits(value)).collect();
+            let mut any = FALSE;
+            for &value in &values {
+                let here = self.b.eq(word, &self.b.constant(value, word.len()));
+                any = self.b.or(any, here);
+            }
+            if !self.implied(path, any)? {
+                return Ok(None);
+            }
+        }
+        Ok(Some(values).filter(|values| !values.is_empty()))
+    }
+
+    /// The largest number that divides `other` and `few`, which has one of these values on the path.
+    pub(super) fn common_with(&mut self, path: &mut Path, few: &Bits, values: &[i64], other: &Bits) -> Result<Option<Bits>, Stop> {
+        let mut common: Option<Bits> = None;
+        for &value in values {
+            let Some(divisors) = value.checked_abs().and_then(divisors) else { return Ok(None) };
+            let this = self.largest_dividing(path, other, &divisors)?;
+            common = Some(match common {
+                None => this,
+                Some(before) => {
+                    let here = self.b.eq(few, &self.b.constant(value, few.len()));
+                    self.b.ite_bits(here, &this, &before)
+                }
+            });
+        }
+        Ok(common)
+    }
+
     /// Does the loop that the path is at the head of, if it is one of these.
     pub(super) fn common_divisor(&mut self, path: &mut Path) -> Option<Step> {
         if !self.invariants || path.probing.is_some() || path.loose || self.pure.is_some() || self.frame.is_some() || self.b.takes_terms() {
@@ -106,26 +164,11 @@ impl Engine<'_> {
             _ => None,
         };
         let (a, b, third) = (word(found.a)?, word(found.b)?, word(found.third));
-        let bounds = self.b.bounds(&path.cond);
-        let mut known = |word: &Bits| {
-            let (low, high) = self.b.limits_under(&bounds, word);
-            (low == high && low > 0).then_some(low as i64)
-        };
-        let (known, other) = match known(&b) {
-            Some(known) => (known, &a),
-            None => (known(&a)?, &b),
-        };
-        let divisors = divisors(known)?;
-        let negative = self.b.negative(other);
-        let common = match self.implied(path, -negative) {
-            Ok(true) => self.largest_dividing(path, other, &divisors),
-            Ok(false) => return None,
-            Err(stop) => Err(stop),
-        };
-        let common = match common {
-            Ok(common) => common,
+        let common = match self.common_of(path, &a, &b) {
+            Ok(common) => common?,
             Err(stop) => return Some(Err(stop)),
         };
+        self.hold(&path.cond, "a common divisor", &[&common, &a, &b], |v| i128::from(v[0]) == gcd(v[1].into(), v[2].into()));
         let zero = self.b.constant(0, a.len());
         // Where the second number is zero from the start no step is made, and the third local is what it was.
         let last = if found.ends_as_divisor { &common } else { &zero };

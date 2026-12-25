@@ -142,6 +142,19 @@ pub(super) struct Sums {
     open: Vec<Bits>,
 }
 
+/// What is noted of some words for every path, and so has to be said of their values at every input.
+pub(super) struct Note {
+    pub kind: &'static str,
+    pub words: Vec<Bits>,
+    pub holds: Box<dyn Fn(&[i64]) -> bool>,
+}
+
+impl Note {
+    pub(super) fn new(kind: &'static str, words: Vec<Bits>, holds: impl Fn(&[i64]) -> bool + 'static) -> Note {
+        Note { kind, words, holds: Box::new(holds) }
+    }
+}
+
 fn constant(value: i128, width: usize) -> Bits {
     (0..width).map(|i| if value >> i & 1 == 1 { TRUE } else { FALSE }).collect()
 }
@@ -465,6 +478,43 @@ impl Sums {
             Some(Made::Choice(a, b)) => Some((a.clone(), b.clone())),
             _ => None,
         }
+    }
+
+    /// Everything that is noted here ([`super::bits::Blaster::wrong_note`]).
+    pub(super) fn notes(&self) -> Vec<Note> {
+        let words = |x: &Bits, sum: &Sum| [vec![x.clone()], sum.terms.iter().map(|&(id, _)| self.word_of(id)).collect()].concat();
+        let value = |sum: &Sum| {
+            let sum = sum.clone();
+            move |values: &[i64]| sum.terms.iter().zip(&values[1..]).fold(sum.constant, |all, (&(_, k), &v)| all + k * i128::from(v))
+        };
+        let quotient = |a: i64, d: i128, width: usize| wrap(i128::from(a) / d, width);
+        let mut notes = Vec::new();
+        for (x, sum) in &self.sums {
+            let (width, value) = (x.len(), value(sum));
+            notes.push(Note::new("a sum", words(x, sum), move |v| wrap(value(v), width) == v[0].into()));
+        }
+        for (x, exact) in &self.exact {
+            let (low, high, value) = (exact.low, exact.high, value(&exact.sum));
+            notes.push(Note::new("a sum over the integers", words(x, &exact.sum), move |v| value(v) == v[0].into() && (low..=high).contains(&v[0].into())));
+        }
+        for (x, made) in &self.made {
+            let width = x.len();
+            notes.push(match made.clone() {
+                Made::Sum(a, k, b, l) => Note::new("two words' sum", vec![x.clone(), a, b], move |v| wrap(k * i128::from(v[1]) + l * i128::from(v[2]), width) == v[0].into()),
+                Made::Quotient(a, d) => Note::new("a quotient", vec![x.clone(), a], move |v| quotient(v[1], d.into(), width) == v[0].into()),
+                Made::Remainder(a, d, q) => Note::new("a remainder", vec![x.clone(), a, q], move |v| i128::from(v[1]) % i128::from(d) == v[0].into() && quotient(v[1], d.into(), width) == v[2].into()),
+                Made::Choice(a, b) => Note::new("one of two words", vec![x.clone(), a, b], |v| v[0] == v[1] || v[0] == v[2]),
+            });
+        }
+        for ((a, d), q) in &self.quotients {
+            let (d, width) = (*d, q.len());
+            notes.push(Note::new("a quotient in steps", vec![q.clone(), a.clone()], move |v| quotient(v[1], d, width) == v[0].into()));
+        }
+        for (q, (a, d, r)) in &self.left {
+            let (d, width) = (i128::from(*d), q.len());
+            notes.push(Note::new("a division", vec![q.clone(), a.clone(), r.clone()], move |v| quotient(v[1], d, width) == v[0].into() && i128::from(v[1]) % d == v[2].into()));
+        }
+        notes
     }
 
     /// The low half of a long, as the int its sum makes it.

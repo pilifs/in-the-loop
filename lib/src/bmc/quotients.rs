@@ -10,7 +10,7 @@
 //! no multiple of the divisor in it is divided as before.
 
 use super::bits::{gcd, Bits, Blaster, Lit, Source, TRUE};
-use super::sums::Sum;
+use super::sums::{wrap, Note, Sum};
 use super::{Engine, Path, Stop};
 
 /// An input is worth writing as cycles where the path leaves it at least this many values, more than are tried one by one
@@ -133,6 +133,23 @@ impl Engine<'_> {
     }
 }
 
+impl Engine<'_> {
+    /// What is noted of divisors for every path ([`Engine::hold_notes`]).
+    pub(super) fn notes_of_divisors(&self) -> Vec<Note> {
+        let back = self.by_few.iter().map(|((quotient, divisor), made)| {
+            let (words, width) = (vec![quotient.clone(), divisor.clone(), made.dividend.clone(), made.left.clone(), vec![made.any]], quotient.len());
+            Note::new("a quotient times its divisor", words, move |v| v[4] == 0 || wrap(i128::from(v[0]) * i128::from(v[1]) - i128::from(v[2]) + i128::from(v[3]), width) == 0)
+        });
+        let picked = self.one_of.iter().map(|(found, values)| {
+            let (holds, numbers): (Vec<Bits>, Vec<i64>) = values.iter().map(|&(holds, number)| (vec![holds], number)).unzip();
+            Note::new("one of some divisors", [vec![found.clone()], holds].concat(), move |v| {
+                numbers.iter().zip(&v[1..]).rfind(|(_, &holds)| holds != 0).is_none_or(|(&number, _)| number == v[0])
+            })
+        });
+        back.chain(picked).collect()
+    }
+}
+
 /// The numbers that a word can be, each with a literal: it is the last whose literal holds, and the first where none does.
 pub(super) type Picked = Vec<(Lit, i64)>;
 
@@ -252,10 +269,14 @@ fn toward_zero(on: &mut impl Known, x: &Bits, down: &Bits, left: &Bits, by: i64)
     let b = on.b();
     let up = if always { -exact } else { b.and(negative, -exact) };
     let one = b.zext(&vec![up], width);
-    let by = b.constant(by, width);
-    let back = b.mul(&one, &by);
+    let divisor = b.constant(by, width);
+    let back = b.mul(&one, &divisor);
     let remainder = b.sub(left, &back);
-    b.zero_where(&remainder, left);
+    // On a path that does not know what is left to be less than the divisor, a whole one may be left, and one less is zero.
+    let (low, high) = b.limits(left);
+    if low >= 0 && high < by.into() {
+        b.zero_where(&remainder, left);
+    }
     Ok((one, remainder))
 }
 
@@ -690,6 +711,51 @@ mod tests {
                 let same = [on.b.eq(&quotient, &real), on.b.eq(&left, &real_left), -on.b.xor(nothing[0], nothing[1])];
                 assert!(same.into_iter().all(|c| on.always(c).unwrap()), "{weights:?} by {d}, {places} places");
             }
+        }
+    }
+
+    /// What one path knows of a sum is of no use to another. Here are `7 * u + v`, its size and `7 * w` more than that, each divided
+    /// on a path where `v` is less than seven and on one where it is not, in either order. `v` can be negative, or it cannot, or
+    /// it is what a division leaves of another word, and `u` the quotient of a third. Whatever is then noted of the words, one
+    /// is what the other would find by itself.
+    #[test]
+    fn a_division_on_one_path_says_nothing_on_another() {
+        for (order, d, kind) in [(false, 7), (true, 7), (false, 14), (true, -7), (true, 3)].into_iter().flat_map(|(order, d)| (0..3).map(move |kind| (order, d, kind))) {
+            let mut b = Blaster::new();
+            let [zero, seven, by] = [0, 7, d].map(|n| b.constant(n, 8));
+            let [y, z, w] = [4, 5, 3].map(|places| b.fresh(places));
+            let [one, other, w] = [&y, &z, &w].map(|word| b.sext(word, 8));
+            b.draw(&[], &[one.clone(), other.clone(), w.clone()]);
+            let (u, v) = match kind {
+                0 => (one, other),
+                1 => (one, b.zext(&z[..4].to_vec(), 8)),
+                _ => {
+                    let bits = b.constant(5, 8);
+                    let [one, other] = [&one, &other].map(|word| b.mul(word, &bits));
+                    (b.sdivrem_lazy(&one, &seven).0, b.sdivrem_lazy(&other, &seven).1)
+                }
+            };
+            let (u, w) = (b.mul(&u, &seven), b.mul(&w, &seven));
+            let x = b.add(&u, &v);
+            let size = b.abs(&x);
+            let more = b.add(&w, &size);
+            let (positive, few) = (b.sle(&zero, &v), b.slt(&v, &seven));
+            let mut paths = [vec![positive, few], vec![positive, -few]];
+            if order {
+                paths.reverse();
+            }
+            let words = [x, size, more].map(|word| (b.sdivrem(&word, &by), word));
+            let mut on = Every { b, guard: Vec::new() };
+            for path in paths {
+                on.guard = path;
+                for ((real, real_left), word) in &words {
+                    let (quotient, left) = divide(&mut on, word, d).unwrap();
+                    let nothing = [&left, real_left].map(|word| on.b.is_zero(word));
+                    let same = [on.b.eq(&quotient, real), on.b.eq(&left, real_left), -on.b.xor(nothing[0], nothing[1])];
+                    assert!(same.into_iter().all(|c| on.always(c).unwrap()), "by {d}, {order}, {kind}");
+                }
+            }
+            assert_eq!(on.b.wrong_note(), None, "by {d}, {order}, {kind}");
         }
     }
 

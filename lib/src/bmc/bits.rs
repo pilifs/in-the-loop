@@ -15,6 +15,7 @@ use std::fmt;
 mod bounds;
 mod choices;
 mod cycles;
+mod notes;
 mod products;
 mod signs;
 mod trials;
@@ -24,6 +25,7 @@ use super::lookups::Lookups;
 use super::sums::{Sum, Sums};
 pub(super) use bounds::{gcd, Bounds};
 pub(super) use cycles::{Shape, Source, Unit};
+pub(super) use trials::{some_of, Tries};
 
 /// A propositional literal: a positive or negative variable number, as a SAT solver numbers them.
 pub type Lit = i32;

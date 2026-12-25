@@ -5,7 +5,7 @@
 //! ([`super::gaps::jdk_static_call`]), and the engine runs what it finds there, so the two agree on every overload.
 //! A method that is not in the table is a gap by its name, whatever another overload of it is.
 
-use super::{Bits, Blaster, Lit, FALSE};
+use super::{Bits, Blaster, Lit, FALSE, TRUE};
 
 /// What a method of the table computes. An operand's width comes from the descriptor, so one variant serves the int
 /// and the long overload.
@@ -108,7 +108,9 @@ impl Method {
                 (r, if self == AbsExact { b.eq(&a[0], &minimum) } else { FALSE })
             }
             Max | Min => {
-                let lt = b.slt(&a[0], &a[1]);
+                // Zero is no more than a count of zeros, whatever that is.
+                let [first, second] = [&a[0], &a[1]].map(|x| b.limits(x));
+                let lt = if first.1 <= second.0 { TRUE } else if second.1 <= first.0 { FALSE } else { b.slt(&a[0], &a[1]) };
                 let (x, y) = if self == Max { (&a[1], &a[0]) } else { (&a[0], &a[1]) };
                 (b.ite_bits(lt, x, y), FALSE)
             }
@@ -226,6 +228,25 @@ mod tests {
             Ok(Some(Value::Long(v))) => Some(v),
             Err(crate::interp::Fault::Throw(_)) => None,
             other => panic!("{owner}.{name}{descriptor} on {values:?}: {other:?}"),
+        }
+    }
+
+    /// The smaller of two numbers is one of them where their limits say so, whichever comes first.
+    #[test]
+    fn a_minimum_is_known_by_the_limits() {
+        let mut b = Blaster::new();
+        let few = b.fresh(3);
+        let few = b.zext(&few, 32);
+        for (n, known) in [(0, Some(false)), (-1, Some(false)), (7, Some(true)), (9, Some(true)), (3, None)] {
+            let n = b.constant(n, 32);
+            for args in [[few.clone(), n.clone()], [n.clone(), few.clone()]] {
+                let [least, most] = [Min, Max].map(|method| method.circuit(&mut b, &args, true).0);
+                match known {
+                    Some(true) => assert_eq!((&least, &most), (&few, &n)),
+                    Some(false) => assert_eq!((&least, &most), (&n, &few)),
+                    None => assert!(![&few, &n].contains(&&least) && ![&few, &n].contains(&&most)),
+                }
+            }
         }
     }
 

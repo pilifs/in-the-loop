@@ -228,6 +228,20 @@ impl Trials {
         (left, others)
     }
 
+    /// The words' values at the first input that makes every condition true and of which they are not what `holds` says. `None`
+    /// where there is none, and where a condition or a word depends on anything but the inputs.
+    fn refuted(&mut self, b: &Blaster, conditions: &[Lit], words: &[&Bits], holds: &dyn Fn(&[i64]) -> bool) -> Option<Vec<i64>> {
+        let (left, others) = self.left(b, conditions);
+        if !others.is_empty() || words.iter().flat_map(|word| word.iter()).any(|&l| self.row(b, l).is_none()) {
+            return None;
+        }
+        left.into_iter().enumerate().filter(|(_, left)| *left != 0).find_map(|(lane, left)| {
+            let values: Vec<[u64; 64]> = words.iter().map(|word| self.values(word, lane)).collect();
+            let some = (0..64).filter(|i| left >> i & 1 == 1 && lane * 64 + i < self.count);
+            some.map(|i| values.iter().map(|word| word[i] as i64).collect::<Vec<_>>()).find(|values| !holds(values))
+        })
+    }
+
     /// The bits that are not listed which a literal depends on, and whether it depends on a listed input too. `None` where
     /// they are far away.
     fn free(&self, b: &Blaster, l: Lit) -> Option<(Vec<usize>, bool)> {
@@ -477,6 +491,36 @@ impl Blaster {
         Some(values)
     }
 
+    /// The words' values at an input that was listed or drawn and makes every condition true, where they are not what `holds`
+    /// says of them ([`Trials::refuted`]).
+    pub(in super::super) fn refuted(&mut self, conditions: &[Lit], words: &[&Bits], holds: impl Fn(&[i64]) -> bool) -> Option<Vec<i64>> {
+        let mut trials = std::mem::take(&mut self.trials);
+        let found = trials.iter_mut().find_map(|trials| trials.refuted(self, conditions, words, &holds));
+        self.trials = trials;
+        found
+    }
+
+    /// The values that a word has at the inputs that were listed or drawn and make every condition true, as far as these depend
+    /// on the inputs. `None` where it has more than so many, or where nothing is known of it.
+    pub(in super::super) fn some_values(&mut self, conditions: &[Lit], word: &Bits, most: usize) -> Option<Vec<i64>> {
+        let (mut found, mut trials) = (std::collections::BTreeSet::new(), std::mem::take(&mut self.trials));
+        for trials in &mut trials {
+            let (left, _) = trials.left(self, conditions);
+            if word.iter().any(|&l| trials.row(self, l).is_none()) {
+                continue;
+            }
+            for (lane, left) in left.into_iter().enumerate().filter(|(_, left)| *left != 0) {
+                let values = trials.values(word, lane);
+                found.extend((0..64).filter(|i| left >> i & 1 == 1 && lane * 64 + i < trials.count).map(|i| values[i] as i64));
+                if found.len() > most {
+                    break;
+                }
+            }
+        }
+        self.trials = trials;
+        (1..=most).contains(&found.len()).then(|| found.into_iter().collect())
+    }
+
     /// The value of a literal in a model that is a listed input, from its row.
     pub(super) fn at_trial(&mut self, (list, input): (u32, u32), l: Lit) -> Option<bool> {
         let mut trials = std::mem::take(&mut self.trials);
@@ -486,9 +530,25 @@ impl Blaster {
     }
 }
 
+/// Some values of words that are inputs, to try literals with.
+pub(in super::super) struct Tries(Trials);
+
+impl Tries {
+    pub(in super::super) fn of(words: &[(Bits, Vec<i64>)]) -> Tries {
+        let count = words.iter().map(|(_, values)| values.len()).min().unwrap_or(0);
+        Tries(Trials::of(words, count, DRAWN_ROOM))
+    }
+
+    /// Whether one of them makes every literal true. A literal that depends on more says nothing.
+    pub(in super::super) fn make(&mut self, b: &Blaster, lits: &[Lit]) -> bool {
+        let (left, _) = self.0.left(b, lits);
+        (0..self.0.count).any(|i| left[i / 64] >> (i % 64) & 1 == 1)
+    }
+}
+
 /// So many numbers of a range, the same ones every time for a stream. The first quarter are at its ends, about zero or beside a
 /// power of two, where arithmetic changes. The next are of every size alike, and the other half are any of the range.
-fn some_of((low, high): (i128, i128), count: usize, stream: u64) -> Vec<i64> {
+pub(in super::super) fn some_of((low, high): (i128, i128), count: usize, stream: u64) -> Vec<i64> {
     let mut state = stream.wrapping_mul(0x9E37_79B9_7F4A_7C15) ^ 0x2545_F491_4F6C_DD1D;
     // splitmix64
     let mut next = move || {
@@ -776,5 +836,24 @@ mod tests {
         let some = some_of((i64::MIN.into(), i64::MAX.into()), DRAWN, 0);
         assert!((4..63).all(|k| some.iter().any(|v| v.unsigned_abs().checked_ilog2() == Some(k))), "one of every size");
         assert_ne!(some, some_of((i64::MIN.into(), i64::MAX.into()), DRAWN, 1), "two inputs do not go together");
+    }
+
+    /// The values that a word has where the conditions hold, and one where it is not what it is said to be. Nothing is said of a
+    /// word that has more, or that depends on something else.
+    #[test]
+    fn the_drawn_inputs_say_what_a_word_can_be() {
+        let mut b = Blaster::new();
+        let (x, other) = (b.fresh(32), b.fresh(32));
+        b.draw(&[], std::slice::from_ref(&x));
+        let three = b.constant(3, 32);
+        let left = b.and_bits(&x, &three);
+        let odd = left[0];
+        assert_eq!(b.some_values(&[], &left, 4), Some(vec![0, 1, 2, 3]));
+        assert_eq!(b.some_values(&[odd], &left, 4), Some(vec![1, 3]));
+        assert_eq!((b.some_values(&[odd], &left, 1), b.some_values(&[], &other, DRAWN)), (None, None));
+        assert_eq!(b.refuted(&[], &[&left], |v| v[0] != 2), Some(vec![2]));
+        assert_eq!((b.refuted(&[odd], &[&left], |v| v[0] != 2), b.refuted(&[], &[&other], |_| false)), (None, None));
+        let [mut some, mut none] = [vec![5, 8], vec![5, 7]].map(|values| Tries::of(&[(other.clone(), values)]));
+        assert!(some.make(&b, &[other[3]]) && !none.make(&b, &[other[3]]));
     }
 }

@@ -671,6 +671,7 @@ fn a_number_put_together_from_parts_divides_into_them() {
         ("cycles", "c >= 0 && c <= 5000000 && y >= 0 && y < 400".into(), None),
         ("cycles", "c >= -1 && c <= 5000000 && y >= 0 && y < 400".into(), Some(-1)),
         ("steps", "true".into(), None),
+        ("neverThree", "true".into(), Some(0)),
     ] {
         let answer = asked(&classes, "Quotients", method, &guard);
         match wrong {
@@ -774,6 +775,86 @@ fn a_fraction_is_brought_to_lowest_terms_whatever_its_numerator_is() {
         assert!(search.cycles.is_empty() && (method != "hashed" || search.paths == 1), "{method}: {search:?}");
         let at_once = ["reduced", "withKnown", "endsWith"].contains(&method);
         assert_eq!(search.common_divisors > 0, at_once, "{method}: a loop with a negative number is unwound");
+    }
+}
+
+/// A claim with its guard, and where it is wrong. Then whether a loop was done at once that finds a common divisor, and one that
+/// takes the twos out of a number.
+type AtOnce<'a> = (&'a str, &'a str, Option<fn(i64) -> bool>, [bool; 2]);
+
+/// Loops that find a common divisor by subtracting and halving are told by what a round does, in each of the forms that libraries
+/// have, and done at once where one of the numbers has a few values. The claims hold for every int or long beside it, and
+/// fail where a false one does. A loop with another step is followed round by round.
+#[test]
+fn a_common_divisor_is_found_by_halves_at_once() {
+    jvmcontract::tool_tier!();
+    let Some(classes) = fixture("Halves") else { return };
+    run(Command::new("java").arg("-cp").arg(&classes).arg("Halves"));
+    let claims: [AtOnce; 23] = [
+        ("kept", "true", None, [true, true]),
+        ("keptSecond", "true", None, [true, true]),
+        ("ofLongs", "true", None, [true, false]),
+        ("ofBranches", "true", None, [true, true]),
+        ("ofSwapped", "true", None, [true, true]),
+        ("ofThree", "true", None, [true, true]),
+        ("twos", "true", None, [false, true]),
+        ("lowest", "true", None, [true, true]),
+        ("neverFour", "true", Some(|n| n > 0 && n % 4 == 0 && n % 3 != 0), [true, false]),
+        ("allButOne", "true", Some(|n| n == 1_234_567_890), [true, true]),
+        ("halvedTwice", "n >= 0 && n <= 12", None, [false, false]),
+        ("both", "a >= 1 && a <= 9 && b >= 1 && b <= 9", None, [true, true]),
+        ("inside", "true", None, [false, true]),
+        ("summed", "n >= 1 && n <= 4000", None, [false, false]),
+        ("threeTwos", "true", Some(|n| n % 16 == 0), [false, false]),
+        ("withoutSign", "true", None, [true, true]),
+        ("ofSigns", "true", None, [true, false]),
+        ("ofHalf", "true", None, [true, true]),
+        ("ofEven", "n >= 1 && n <= 200 && m >= 0 && m <= 1", None, [true, true]),
+        ("rareStep", "n > 200 && n < 240", Some(|n| n == 217), [false, true]),
+        ("endless", "n > 200 && n < 240", None, [false, true]),
+        ("endlessAtZero", "true", None, [false, false]),
+        ("rareDivisor", "true", Some(|n| [77, 91, 143].iter().any(|d| n % d == 0)), [false, true]),
+    ];
+    std::thread::scope(|scope| {
+        for (method, guard, wrong, at_once) in claims {
+            let classes = &classes;
+            scope.spawn(move || {
+                let answer = asked(classes, "Halves", method, guard);
+                match wrong {
+                    None => assert_eq!(answer.verdict, Verdict::Verified, "{method}: {}", answer.output),
+                    Some(wrong) => assert!(wrong(refuted_at(&answer)), "{method}: {}", refuted_at(&answer)),
+                }
+                let search = answer.search.unwrap().native.unwrap();
+                assert_eq!([search.common_divisors > 0, search.odd_parts > 0], at_once, "{method} where {guard}");
+                // Where the JVM never ends, the answer names the loop, which says nothing of whether it does.
+                assert_eq!(!search.loops.is_empty(), method.starts_with("endless"), "{method}: {:?}", search.loops);
+            });
+        }
+    });
+}
+
+/// A loop goes round as often as a small input says. With all of its values together the checker needs an invariant, which
+/// says too little. So it takes them one after the other, and then the inputs that none of them has. There are some of these
+/// where the guard leaves the small input more values on another path, and they are taken in parts again.
+#[test]
+fn a_few_choices_of_an_input_are_taken_one_by_one() {
+    jvmcontract::tool_tier!();
+    let Some(classes) = fixture("Choices") else { return };
+    run(Command::new("java").arg("-cp").arg(&classes).arg("Choices"));
+    for (method, guard, parts, wrong) in [
+        ("all", "choice >= 0 && choice <= 3", 5, None),
+        ("butTwo", "choice >= 0 && choice <= 3", 3, Some(2)),
+        ("butThree", "choice >= 0 && (choice <= 1 && !more || choice <= 3 && more)", 9, Some(3)),
+        ("remainder", "choice >= 2 && choice <= 3", 0, Some(3)),
+    ] {
+        let answer = asked(&classes, "Choices", method, guard);
+        let verdict = if wrong.is_some() { Verdict::Violation } else { Verdict::Verified };
+        assert_eq!(answer.verdict, verdict, "{method}: {}", answer.output);
+        if let Some(wrong) = wrong {
+            refuted_at(&answer);
+            assert_eq!(answer.counterexample.as_ref().unwrap().inputs[1].value, Some(wrong.into()), "{method}");
+        }
+        assert_eq!(answer.search.unwrap().native.unwrap().parts, parts, "{method}");
     }
 }
 

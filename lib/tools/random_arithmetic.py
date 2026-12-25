@@ -24,6 +24,8 @@ The profiles choose what the methods look like:
     ends        both numbers near an end of the int or long range, where arithmetic wraps
     edges       numbers near zero beside constants near an end of the range
     identities  whether two ways to compute one thing agree, many of which differ on a few numbers
+    paths       the same numbers divided in several branches, each of which knows something else of them
+    divisors    common divisors by remainders or by subtracting and halving, in many forms, and fractions in lowest terms
     library     half of it the JDK's integer methods, overflow checks, tables, bytes read as words, boxes and digits
     arrays      small arrays of integers and booleans, written, copied, filled, swapped and shared at computed places
     floats      half of it conversions, comparisons and arithmetic of floats and doubles, near the values where they change
@@ -52,7 +54,7 @@ import sys
 import tempfile
 import time
 
-PROFILES = ("plain", "wide", "calendar", "ends", "edges", "identities", "library", "arrays", "floats", "objects", "strings", "collections", "inputs", "loops")
+PROFILES = ("plain", "wide", "calendar", "ends", "edges", "identities", "paths", "divisors", "library", "arrays", "floats", "objects", "strings", "collections", "inputs", "loops")
 SMALL = [2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 15, 16, 20, 24, 25, 30, 31, 32, 60, 64, 100, 127, 128]
 LARGE = [255, 256, 365, 366, 400, 719, 1000, 1024, 1440, 1461, 3600, 4096, 7200, 10000, 36524, 36525, 65535, 65536,
          86400, 100000, 146097, 604800, 1000000]
@@ -294,7 +296,7 @@ class Method:
     """One random method of `a` and `b`, with the range of each."""
 
     def __init__(self, number, profile, r):
-        self.number, self.profile, self.r, self.given = number, profile, r, None
+        self.number, self.profile, self.r, self.given, self.helper = number, profile, r, None, ""
         self.kinds = [r.choice(["int", "int", "long"]) for _ in "ab"]
         self.ranges = [self.range(n, kind) for n, kind in zip(self.sizes(), self.kinds)]
         if profile == "inputs":
@@ -303,13 +305,13 @@ class Method:
         self.lines = []
         if profile == "calendar":
             self.take_apart()
-        if profile in ("arrays",) + PROGRAMS:
+        if profile in ("paths", "divisors", "arrays") + PROGRAMS:
             getattr(self, "over_" + profile)()
-        few = {"calendar": (1, 3), "identities": (0, 2), "ends": (1, 4), "arrays": (0, 2), "floats": (1, 4), "objects": (0, 2), "strings": (0, 1), "collections": (0, 1), "inputs": (0, 1), "loops": (0, 1)}.get(profile, (2, 7))
+        few = {"calendar": (1, 3), "identities": (0, 2), "paths": (0, 0), "divisors": (0, 0), "ends": (1, 4), "arrays": (0, 2), "floats": (1, 4), "objects": (0, 2), "strings": (0, 1), "collections": (0, 1), "inputs": (0, 1), "loops": (0, 1)}.get(profile, (2, 7))
         for i in range(r.randint(*few)):
             self.assign(f"v{i}")
         self.kind = r.choice(["int", "long"])
-        self.result = self.identity() if profile == "identities" else self.all() if profile in PROGRAMS else self.last()
+        self.result = self.identity() if profile == "identities" else self.all() if profile in ("paths", "divisors") + PROGRAMS else self.last()
 
     # The inputs
 
@@ -318,6 +320,8 @@ class Method:
         if self.profile in ("wide", "calendar"):
             return r.choice([300_000, 700_000, 1_500_000, 3_000_000]), r.choice([1, 2, 3])
         few = r.choice([1, 2, 7, 13, 16, 40])
+        if self.profile in ("paths", "divisors"):
+            return r.choice([(40, 200), (300, 40), (1000, 40), (3000, 20), (20_000, 8), (100_000, 3)])
         if self.profile in PROGRAMS:
             return r.choice([(40, 8), (300, 4), (1000, 1), (5000, 2), (20_000, 1)])
         if self.profile == "floats":
@@ -376,6 +380,88 @@ class Method:
             f"Math.floorMod({x}, {d})", f"Math.floorDiv({x}, {d})", f"{box}.toString({x}).length()", f"Math.clamp((long) {x}, -500, 500)",
             f"times({x}, {y})", f"times({x}, {d})", f"plus({x}, {y})", f"safe({x}, {y})", f"safe({x}, {d})", f"digits({x})", f"turned({x})",
             f"bytes({x})", f"buffer({x})", f"boxes({x}, {y})", f"Tables.SQUARES[{index(16)}]", f"Tables.SAME[{index(16)}]", f"Tables.DAYS[{index(12)}]"])
+
+    # The same words on several paths
+
+    def over_paths(self):
+        """Divides a few words by a few numbers in several branches, so that what one path knows of a division meets the others."""
+        r, kind = self.r, self.r.choice(["int", "long"])
+        n = lambda value: literal(value, kind)  # noqa: E731
+        a, b = (name if of == kind else f"({kind}) {name}" for name, of in self.names)
+        values = self.ranges[1][1] - self.ranges[1][0] + 1
+        d, e = r.choice([k for k in SMALL if k < values] if values > 2 and r.random() < .75 else SMALL + [1000]), r.choice(SMALL)
+        by = lambda: n(r.choice([d, d, d, d * e, e, -d]))  # noqa: E731
+        times = lambda: n(d * r.choice([1, 1, 2, 3, -1, e]) + r.choice([0, 0, 0, 0, 1]))  # noqa: E731
+        self.lines += [f"{kind} s = {a} * {times()} + {b};", f"{kind} t = {r.choice(['Math.abs(s)', 'Math.abs(s)', 's < 0 ? -s : s', '-s', f'{b} < 0 ? -s : s', f's / {by()}', f's % {by()}', f'Math.abs({b})'])};"]
+        words = ["s", "t", "t", b, a]
+
+        def told():
+            """What a branch asks of the words, half of it whether the small part of the sum is a remainder."""
+            w, c = r.choice(words), n(r.choice([0, 0, 1, d, d - 1, d * e, r.choice(LARGE)]))
+            return r.choice([f"{b} >= 0 && {b} < {n(d)}", f"{b} >= 0 && {b} < {n(d)} && {a} > {n(-1000)}", f"{b} < {n(d)}", f"{w} % {by()} == 0", f"{w} {r.choice(['<', '<=', '>', '>=', '==', '!='])} {c}", f"{w} >= 0 && {w} <= {c}"])
+
+        def part():
+            w, x, y = r.choice(words), r.choice(words), r.choice(words)
+            return r.choice([f"{w} / {by()}", f"{w} / {by()}", f"{w} % {by()}", f"({x} * {times()} + {w}) / {by()}", f"({x} * {times()} + {w}) / {by()} - {x}", f"({x} * {times()} + {w}) % {by()}", f"({w} + {n(r.choice([1, d, d - 1, -d]))}) / {by()}",
+                             f"Math.floorDiv({w}, {by()})", f"Math.floorMod({w}, {by()})", f"{w} - {w} / {by()} * {by()}", f"{w} / {by()} / {n(e)}", f"{w} / {by()} * {by()}", f"({w} % {by()} == 0 ? {x} : {y})",
+                             f"common({w}, {n(d)})", f"{w} / common({w}, {n(d * e)})", f"Math.abs({w}) / {by()}", f"({w} < 0 ? -{w} : {w}) % {by()}", f"few({w}, {x}, 5)", n(r.choice([0, 1, d]))])
+
+        for k in range(r.randint(1, 3)):
+            branches = [f"if ({told()}) r{k} = {part()};" for _ in range(r.randint(1, 3))]
+            self.lines += [f"{kind} r{k} = 0;", " else ".join(branches + [f"r{k} = {part()};"])]
+            self.names.append((f"r{k}", kind))
+            words.append(f"r{k}")
+        if r.random() < .4:
+            self.lines.append(f"{kind} o = {part()};")
+            self.names.append(("o", kind))
+
+    # Common divisors
+
+    def common_divisor(self, kind):
+        """A method that finds the common divisor of two numbers, or something close to it, by subtracting and halving. It always ends."""
+        r, box, one = self.r, {"int": "Integer", "long": "Long"}[kind], {"int": "1", "long": "1L"}[kind]
+        negative, form = r.random() < .3, r.randrange(4)
+        even = lambda x: r.choice([f"({x} & 1) == 0", f"({x} & 1) == 0", f"{x} % 2 == 0"])  # noqa: E731
+        half = lambda x: r.choice([f"{x} >>= 1;", f"{x} /= 2;", f"{x} = {x} / 2;"] + ([] if negative else [f"{x} >>>= 1;"]))  # noqa: E731
+        odd = lambda x: r.choices([f"while ({even(x)}) {half(x)}", f"{x} >>= {box}.numberOfTrailingZeros({x});", f"if ({even(x)}) {half(x)}", f"for (int i = 0; i < 2 && {even(x)}; i++) {half(x)}"], [60, 25, 8, 7])[0]  # noqa: E731
+        lines = [f"if (a == {box}.MIN_VALUE || b == {box}.MIN_VALUE) return -8;", r.choice(["if (a == 0 || b == 0) return a + b;", "if (a == 0) return b; if (b == 0) return a;"])]
+        if negative:
+            lines.append("if (a > 0) a = -a; if (b > 0) b = -b;")
+        else:
+            lines.append(r.choice(["a = Math.abs(a); b = Math.abs(b);", "if (a < 0) a = -a; if (b < 0) b = -b;", "a = a < 0 ? -a : a; b = b < 0 ? -b : b;"]))
+        lines.append(r.choices(["int k = 0; while ((a & 1) == 0 && (b & 1) == 0) { a /= 2; b /= 2; k++; }", f"int k = Math.min({box}.numberOfTrailingZeros(a), {box}.numberOfTrailingZeros(b)); a >>= k; b >>= k;",
+                                "int k = 0; for (; ((a | b) & 1) == 0; k++) { a >>= 1; b >>= 1; }", "int k = 0;"], [35, 35, 20, 10])[0])
+        lines.append(f"while ((a & 1) == 0) {half('a')} while (b % 2 == 0) {half('b')}")
+        larger, more = "<" if negative else ">", r.choice([" n++;", " if (b == 1) break;"]) if r.random() < .12 else ""
+        lines.append("int n = 0;" if "n++" in more else "")
+        if form == 0:
+            lines.append(f"while (a != b) {{ if (a {larger} b) {{ a -= b; {odd('a')} }} else {{ b -= a; {odd('b')} }}{more} }}")
+        elif form == 1 and not negative:
+            lines.append(f"while (a != b) {{ {kind} d = a - b; b = Math.min(a, b); a = Math.abs(d); {odd('a')}{more} }}")
+        elif form == 2 and not negative:
+            lines.append(f"while (a != b) {{ {kind} d = a - b, m = d & (d >> ({box}.SIZE - 1)); a = d - m - m; b += m; {odd('a')}{more} }}")
+        else:
+            lines.append(f"do {{ {odd('b') if 'while' in (inner := odd('b')) else inner} if (a {'<' if negative else '>'} b) {{ {kind} t = b; b = a; a = t; }} b = b - a;{more} }} while (b != 0);")
+        done = f"(-a) * ({one} << k)" if negative else r.choice(["a << k", f"a * ({one} << k)"])
+        lines.append(f"return {done}{' + n' if 'n++' in more else ''};")
+        return "".join(f"        {line}\n" for line in lines if line)
+
+    def over_divisors(self):
+        r, kind = self.r, self.r.choice(["int", "int", "long"])
+        n, name = lambda value: literal(value, kind), f"g{self.number}"  # noqa: E731
+        self.helper = f"    static {kind} {name}({kind} a, {kind} b) {{\n{self.common_divisor(kind)}    }}\n"
+        a, b = (x if of == kind else f"({kind}) {x}" for x, of in self.names)
+        d, e = r.choice(SMALL + [45, 60, 360, 1000]), r.choice(SMALL)
+        known = r.choice([n(d), n(d), n(d), n(-d), f"({b} < 0 ? {n(d)} : {n(e)})", f"({b} & 3) + {n(d)}"])
+        x = r.choice([a, a, a, f"{a} * {n(e)}", f"{a} + {b}", f"-{a}", f"{a} / {n(e)}"])
+        self.lines += [f"{kind} x = {x}, y = {known};", f"{kind} g = {r.choice([f'{name}(x, y)', f'{name}(x, y)', f'{name}(y, x)', f'common(x, Math.abs(y))'])};"]
+        self.names += [("x", kind), ("g", kind)]
+        for k in range(r.randint(1, 3)):
+            z = r.choice(["x", "y", a])
+            form = r.choice([f"g == 0 ? {n(-1)} : {z} / g", f"g == 0 ? 0 : {z} % g", f"g == 0 ? 0 : {z} / g * g", f"{name}({z} / {n(e)}, {n(d)})", f"g == 0 ? 7 : {name}({z} / g, {n(e)})", f"common(g, {n(d)})",
+                             f"times({z}, {n(e)})", f"g == 0 ? 1 : times(x / g, {n(-e)}) / common(times(x / g, {n(-e)}), Math.abs(y / g) + 1)", f"g * {n(e)}", f"{name}({z}, {n(d)}) - g"])
+            self.lines.append(f"{kind} r{k} = {form};")
+            self.names.append((f"r{k}", kind))
 
     # Arrays
 
@@ -787,7 +873,7 @@ class Method:
     def source(self):
         (k, l), body = self.kinds, "".join(f"        {line}\n" for line in self.lines)
         first = {None: f"{k} a", "String": "String v"}.get(self.given and self.given[0], f"{self.given and self.given[0]}[] v")
-        return f"    static {self.kind} f{self.number}({first}, {l} b) {{\n{body}        return {self.result};\n    }}\n"
+        return f"{self.helper}    static {self.kind} f{self.number}({first}, {l} b) {{\n{body}        return {self.result};\n    }}\n"
 
     def trial(self, classes=("Arithmetic",)):
         (k, l), ends = self.kinds, ", ".join(literal(n, "long") for limits in self.ranges for n in limits)
@@ -840,7 +926,7 @@ def unconfirmed(problem):
 
 def written(chosen):
     """The class of these methods, and one that they use."""
-    head, rest = {"library": ("import java.nio.*;\n\n" + HELPERS + LIBRARY, TABLES), "arrays": ("import java.util.Arrays;\n\n" + HELPERS + ARRAYS, ""),
+    head, rest = {"library": ("import java.nio.*;\n\n" + HELPERS + LIBRARY, TABLES), "divisors": ("import java.nio.*;\n\n" + HELPERS + LIBRARY, TABLES), "arrays": ("import java.util.Arrays;\n\n" + HELPERS + ARRAYS, ""),
                   "objects": (HELPERS + OBJECTS, ""), "strings": (HELPERS + TEXT, ""), "collections": ("import java.util.*;\n\n" + HELPERS + COLLECTIONS, ""),
                   "inputs": ("import java.util.Arrays;\n\n" + HELPERS + ARRAYS + TEXT + INPUTS, "")}.get(chosen[0].profile, (HELPERS, ""))
     return head + "\n".join(m.source() for m in chosen) + "}\n", rest

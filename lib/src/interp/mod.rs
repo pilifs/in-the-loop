@@ -19,7 +19,7 @@ pub mod natives;
 pub mod render;
 pub mod value;
 
-use std::collections::{BTreeMap, HashMap, HashSet};
+use std::collections::{BTreeMap, HashMap};
 use std::rc::Rc;
 
 use crate::classfile::{flags, ArithOp, ArrayKind, ClassFile, Cond, ExceptionHandler, Insn, Kind, Method, Narrow, Type};
@@ -96,7 +96,9 @@ pub struct Machine<'a> {
     /// fields already. Only a fresh machine can run another case from a known state.
     incomplete_initializer: Option<Fault>,
     interned: HashMap<Vec<u16>, Ref>,
-    trimmed: HashSet<Ref>,
+    /// The Strings of which it depends on the JDK whether they are the String they were made from, the literal `""` or a new
+    /// one, with what to say where `==` would tell.
+    unplaced: HashMap<Ref, &'static str>,
     class_objects: HashMap<Type, Ref>,
     boxes: HashMap<(String, i64), Ref>,
     codes: HashMap<(String, String, String), Rc<Code>>,
@@ -138,7 +140,7 @@ impl<'a> Machine<'a> {
             init: HashMap::new(),
             incomplete_initializer: None,
             interned: HashMap::new(),
-            trimmed: HashSet::new(),
+            unplaced: HashMap::new(),
             class_objects: HashMap::new(),
             boxes: HashMap::new(),
             codes: HashMap::new(),
@@ -241,6 +243,12 @@ impl<'a> Machine<'a> {
         self.clinit_depth = saved;
         self.interned.insert(units.to_vec(), r);
         Value::Ref(r)
+    }
+
+    /// A String that was made just now, where the JDK may give back another object with the same contents ([`Machine::unplaced`]).
+    fn of_unknown_identity(&mut self, made: Ref, why: &'static str) -> Value {
+        self.unplaced.insert(made, why);
+        Value::Ref(made)
     }
 
     /// The `Class` object for a type.
@@ -1125,10 +1133,10 @@ impl<'a> Machine<'a> {
                 let same = match (a, b) {
                     (Value::Null, Value::Null) => true,
                     (Value::Ref(x), Value::Ref(y)) => {
-                        if x != y && (self.trimmed.contains(&x) || self.trimmed.contains(&y)) {
+                        if let Some(why) = self.unplaced.get(&x).or(self.unplaced.get(&y)).filter(|_| x != y) {
                             if matches!((self.heap.get(x), self.heap.get(y)),
                                 (Object::Native(Native::String(a)), Object::Native(Native::String(b))) if a == b) {
-                                return Err(Fault::Unsupported(crate::bmc::strings::TRIM_IDENTITY.into()));
+                                return Err(Fault::Unsupported((*why).into()));
                             }
                         }
                         x == y

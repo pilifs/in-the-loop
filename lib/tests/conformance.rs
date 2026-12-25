@@ -1669,28 +1669,56 @@ fn vacuity_is_a_status_of_a_verified_statement() {
     assert!(sized.output.contains("\n  vacuity unknown: the tool's own checker gave no verdict on whether any input in the domain reaches the calls ("), "{}", sized.output);
 }
 
+/// A class under `tests/conformance`, compiled, with the lines of numbers that a JVM prints when it runs.
+fn numbers_of(class: &str, args: &[&str]) -> Option<(jvmcontract::classpath::ClassPath, Vec<Vec<i32>>)> {
+    if !has("javac") {
+        return None;
+    }
+    let out = target_tmp().join(class.to_lowercase());
+    std::fs::create_dir_all(&out).unwrap();
+    let source = Path::new(env!("CARGO_MANIFEST_DIR")).join(format!("tests/conformance/{class}.java"));
+    assert!(Command::new("javac").args(["-proc:none", "-d"]).arg(&out).arg(source).status().unwrap().success());
+    let said = Command::new("java").arg("-cp").arg(&out).arg(class).args(args).output().unwrap();
+    assert!(said.status.success(), "{said:?}");
+    let mut cp = jvmcontract::classpath::ClassPath::new().with_default_jdk();
+    cp.add(&out).unwrap();
+    let lines = String::from_utf8(said.stdout).unwrap().lines().map(|line| line.split(' ').map(|n| n.parse().unwrap()).collect()).collect();
+    Some((cp, lines))
+}
+
+/// What the interpreter gives for a static method of ints.
+fn found(cp: &jvmcontract::classpath::ClassPath, class: &str, method: &str, args: &[i32]) -> Result<Option<Value>, jvmcontract::interp::Fault> {
+    let descriptor = format!("({})I", "I".repeat(args.len()));
+    jvmcontract::interp::Machine::new(cp).call_static(class, method, &descriptor, args.iter().map(|&n| Value::Int(n)).collect())
+}
+
+/// A method of String that changes nothing gives back the String itself, and one that leaves nothing often the literal, which `==`
+/// tells. The interpreter says the same, or names what depends on the JDK.
+#[test]
+fn text_that_does_not_change_is_the_same_object() {
+    jvmcontract::tool_tier!();
+    let Some((cp, lines)) = numbers_of("Texts", &[]) else { return };
+    let mut wrong = Vec::new();
+    for line in &lines {
+        match found(&cp, "Texts", "told", &line[..2]) {
+            Ok(Some(Value::Int(n))) if n == line[2] => {}
+            Err(jvmcontract::interp::Fault::Unsupported(why)) if why.contains("String.trim result") && line[1] == 22 => {}
+            other => wrong.push(format!("text {}, method {}: {} on the JVM, {other:?} here", line[0], line[1], line[2])),
+        }
+    }
+    assert!(lines.len() == 594 && wrong.is_empty(), "{} of {} differ\n{}", wrong.len(), lines.len(), wrong[..wrong.len().min(12)].join("\n"));
+}
+
 /// The interpreter reads the JDK's sets and maps in the JVM's order: hashed, linked and sorted ones, under random steps, with
 /// keys that collide, that have a `compareTo` of their own, or whose `hashCode` does not go with their `equals`.
 #[test]
 fn sets_and_maps_are_read_in_the_order_of_the_jvm() {
     jvmcontract::tool_tier!();
-    if !has("javac") {
-        return;
-    }
-    let out = target_tmp().join("orders");
-    std::fs::create_dir_all(&out).unwrap();
-    let source = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/conformance/Orders.java");
-    assert!(Command::new("javac").args(["-proc:none", "-d"]).arg(&out).arg(source).status().unwrap().success());
-    let said = Command::new("java").arg("-cp").arg(&out).args(["Orders", "12"]).output().unwrap();
-    assert!(said.status.success(), "{said:?}");
-    let mut cp = jvmcontract::classpath::ClassPath::new().with_default_jdk();
-    cp.add(&out).unwrap();
+    let Some((cp, lines)) = numbers_of("Orders", &["12"]) else { return };
     let mut wrong = Vec::new();
-    for line in String::from_utf8(said.stdout).unwrap().lines() {
-        let numbers: Vec<i32> = line.split(' ').map(|n| n.parse().unwrap()).collect();
+    for numbers in lines {
         for (method, answer) in [("sets", numbers[3]), ("maps", numbers[4])] {
-            let mut machine = jvmcontract::interp::Machine::new(&cp);
-            let found = machine.call_static("Orders", method, "(III)I", numbers[..3].iter().map(|&n| Value::Int(n)).collect());
+            let found = found(&cp, "Orders", method, &numbers[..3]);
             if !matches!(found, Ok(Some(Value::Int(n))) if n == answer) {
                 wrong.push(format!("{method} {:?}: {answer} on the JVM, {found:?} here", &numbers[..3]));
             }

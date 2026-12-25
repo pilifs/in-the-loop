@@ -29,6 +29,19 @@ public class Quotients {
         return n / 10 / 100 == n / 1000 && n / 1000 == n / 100 / 10 && n / 10 % 10 == n % 100 / 10 && n / -7 / 3 == n / 21 * -1;
     }
 
+    /** A size divided on two paths. The first one knows the parts of the number, the second that the small part has room for more than seven. */
+    static int sevenths(int a, int b, int u) {
+        int size = Math.abs(7 * a + b);
+        boolean small = a > -1000 && a < 1000;
+        if (small && b >= 0 && b < 7) return size / 7;
+        return small && b >= 7 && b < 100 && u >= 0 && u < 1000 ? (7 * u + size) / 7 - u : 0;
+    }
+
+    /** Wrong where a is zero and the size 21 to 27, which is on the second path. */
+    public static boolean neverThree(int a, int b, int u) {
+        return b >= 7 && a == 0 ? sevenths(a, b, u) != 3 : sevenths(a, b, u) >= 0;
+    }
+
     static void check(boolean holds, String claim, long at) {
         if (!holds) throw new AssertionError(claim + " at " + at);
     }
@@ -45,5 +58,6 @@ public class Quotients {
         check(!seconds(9223372036854775L, 808) && !seconds(-1, 1) && !clock(106751991167300L, 15, 30, 8), "past the end", 0);
         check(clock(106751991167299L, 23, 59, 59) && clock(106751991167300L, 15, 30, 7), "at the end", 0);
         check(steps(Integer.MIN_VALUE) && steps(Integer.MAX_VALUE), "steps", 0);
+        for (int a = -9; a <= 9; a++) for (int b = 0; b < 100; b++) check(neverThree(a, b, b) == (a != 0 || b / 7 != 3), "neverThree", b);
     }
 }
