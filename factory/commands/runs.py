@@ -1,4 +1,6 @@
 """Agents at work, each on one brief or one task."""
+import re
+
 from ..areas import ROOT, load, tool, whole
 from ..run import CHANGE, LATER, Answer, command
 from ..words import cut, home, when
@@ -21,6 +23,33 @@ def at_work(rows: list[dict]) -> list[str]:
             *(f"{r['name']}  since {when(r['started'])}, in {r['workspace']}" for r in working)] or ["none at work"]
 
 
+TIME = re.compile(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d+)?(Z|[+-]\d\d:\d\d)")
+
+
+def stop_said(stop: dict) -> str:
+    """That a stop was asked proves neither that the agent has heard of it nor that its turn is over, so each is said."""
+    at = lambda stamp: f" {when(stamp)}" if TIME.fullmatch(str(stamp)) else ""  # nothing else is repeated here
+    agent = str(stop.get("agent") or "").partition(": ")[0]  # what follows explains it
+    if agent.startswith("was told at "):
+        agent = "was told" + at(agent.removeprefix("was told at "))
+    turn = stop.get("turn") if agent != "has ended its turn" else None
+    return (f"  {'overdue stop' if stop.get('late') else 'stop'}, asked{at(stop.get('asked'))}: "
+            + (f"the agent {agent}" if agent else "not known if the agent was told") + (f", its turn is {turn}" if turn else ""))
+
+
+def scratch_said(kept: dict) -> list[str]:
+    """What is wrong with the last copy of the scratch, and how much newer work a copy holds. Never a reason or a name."""
+    wrong = ["failed"] if kept.get("failed") else []
+    if kept.get("notCompared") or not wrong and "since" not in kept:
+        wrong.append("was not compared with the last commit")
+    rows, says = kept.get("newer") or [], [f"the last copy {' and '.join(wrong)}"] if wrong else []
+    if rows:  # they are of the last copy that was compared, and only so many folders are kept
+        most = load("factory.briefs.scratch_newer").ROWS
+        says.append(f"{'an earlier' if wrong else 'the last'} copy has work newer than the last commit "
+                    f"({'at least ' if len(rows) >= most else ''}{sum(row['files'] for row in rows)} file(s) in {len(rows)} folder(s))")
+    return [f"  scratch: {', '.join(says)}"] if says else []
+
+
 def said(r: dict) -> list[str]:
     cycle, turns = r["cycle"] or {}, r["turnCosts"] or {}
     head = f"running for {r['elapsed']}" if r["running"] else (
@@ -30,6 +59,8 @@ def said(r: dict) -> list[str]:
         lines.append(f"  needs a person: {cut(r['needs'].get('say'))}")
     if r["question"]:
         lines.append(f"  asks (question {r['question']['number']}): {r['question']['type']}")
+    lines += [stop_said(r["stop"])] if r.get("stop") else []
+    lines += scratch_said(r["scratch"]) if r.get("scratch") else []
     lines.append(f"  cycle {cycle.get('cycle', '-')} {cycle.get('state') or ''}" + (f", last output {cycle['lastOutput']}" if cycle.get("lastOutput") else "")
                  + (f", ${r['spent']:.2f}" if r["spent"] is not None else "") + (f" in {turns['turns']} turns" if turns.get("turns") else ""))
     if not r.get("workspaceGone"):  # its commits and its record went with it
@@ -42,6 +73,7 @@ def said(r: dict) -> list[str]:
 def show(name=None):
     """Where a run stands: cycle, cost, commits and an open question.
 
+    It also says if a stop is under way or overdue, and if a copy of the scratch failed or holds newer work.
     Without a name, the runs at work and the last five that ended."""
     if name is None:
         rows = known()

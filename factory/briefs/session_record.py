@@ -110,10 +110,13 @@ def named_runs(data: dict, log: list[dict]) -> dict[str, dict]:
     return runs
 
 
-def worked(root: Path, data: dict, log: list[dict], run_record, every_run=()) -> list[dict]:
+def worked(root: Path, data: dict, log: list[dict], run_record, every_run=(), brief: str | None = None) -> list[dict]:
     """One row for each leg of each run. RUN_RECORD gives a run's own record by its name ({} when it has none);
-    EVERY_RUN names the runs that have a record here, so that one no entry names is listed too, as nobody's."""
+    EVERY_RUN names the runs that have a record here, so that one no entry names is listed too, as nobody's.
+    With BRIEF only the runs that the queue names for it: no other run's record is opened."""
     named = named_runs(data, log)
+    if brief is not None:
+        named, every_run = {run: said for run, said in named.items() if said["entry"] == brief}, ()
     for run in every_run:
         named.setdefault(run, {"entry": None, "phase": None, "by": "the run's own record: no entry of the queue names it"})
     kept = data.get(KEY) or {}
@@ -144,10 +147,6 @@ def worked(root: Path, data: dict, log: list[dict], run_record, every_run=()) ->
                          **({"compactedFirst": True} if leg.get("compactFirst") else {}),
                          **({"landed": record["landed"]} if record.get("landed") and i == len(legs) else {})})
     return sorted(rows, key=lambda r: (r["started"] or "", r["run"], r["leg"] or 0))
-
-
-def of_brief(rows: list[dict], name: str) -> list[dict]:
-    return [r for r in rows if r["entry"] == name]
 
 
 def of_session(rows: list[dict], session: str) -> list[dict]:
