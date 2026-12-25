@@ -106,8 +106,12 @@ def overdue(names, away: str, now: datetime) -> list[str]:
     if (copies or away) and (copies[-1:] != [last] or late(last)):
         said.append(f"no good backup of itl's journals on this machine{since(last)}. `systemctl --user status itl-backup` says why")
     if away < last and late(away):
-        said.append(f"no verified backup of itl's journals in the private archive{since(away)}. "
-                    "`systemctl --user status itl-backup` and `python3 llm-dlc/tools/artifacts.py status` say why")
+        why = "`systemctl --user status itl-backup` and `python3 llm-dlc/tools/artifacts.py status` say why"
+        # The warning still matters if the reason cannot be established safely.
+        with contextlib.suppress(Problem, OSError, ValueError, subprocess.SubprocessError):
+            if private_history(ROOT):
+                why = "Backups are intentionally kept on this machine to protect private history."
+        said.append(f"no verified backup of itl's journals in the private archive{since(away)}. {why}")
     return said
 
 

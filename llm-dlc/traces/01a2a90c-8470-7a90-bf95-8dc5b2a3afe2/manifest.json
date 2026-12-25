@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T17:17:04.365Z",
-  "ended": "2026-12-25T22:00:39.975Z",
-  "duration_seconds": 103416,
+  "ended": "2026-12-25T22:02:38.411Z",
+  "duration_seconds": 103534,
   "stats": {
     "turns": 20,
-    "api_calls": 1097,
-    "tool_calls": 2392,
+    "api_calls": 1111,
+    "tool_calls": 2417,
     "tool_errors": 20,
     "compactions": 2,
     "peak_context_tokens": 548762,
     "usage": {
-      "input_tokens": 1203961,
-      "output_tokens": 359822,
-      "cache_read_input_tokens": 306793034,
+      "input_tokens": 1221270,
+      "output_tokens": 363581,
+      "cache_read_input_tokens": 310315337,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 1310,
-    "exec": 979,
+    "Bash": 1321,
+    "exec": 993,
     "sleep": 62,
     "wait": 29,
     "send_message_to_user_async": 9,
@@ -69,24 +69,24 @@
     {
       "index": 2,
       "started": "2026-12-25T19:12:28.885Z",
-      "ended": "2026-12-25T22:00:39.975Z",
+      "ended": "2026-12-25T22:02:38.411Z",
       "turns": 2,
-      "api_calls": 136,
+      "api_calls": 150,
       "usage": {
-        "input_tokens": 234119,
-        "output_tokens": 48660,
-        "cache_read_input_tokens": 20845515,
+        "input_tokens": 251428,
+        "output_tokens": 52419,
+        "cache_read_input_tokens": 24367818,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 242453
+      "peak_context_tokens": 259583
     }
   ],
   "log": {
-    "sha256": "81fd8852139774d80d27c0e72fbd13eae06877a4fb7622aa0d53ff41f8f22027",
-    "bytes": 10714693,
-    "lines": 8950,
+    "sha256": "492f92a4dc34e2057ec96dbb6dc6d6c3b67cf8a29bf6e7fb4b67cb4be1f4b553",
+    "bytes": 10868523,
+    "lines": 9061,
     "gzip_bytes": null,
-    "cutId": "44d866dcf4c69a17078c32c44a6c6d4926bd64db5a1dc042402b68b9756283a0",
+    "cutId": "907cdfbbfbe3f14bb1d808c28839256778fc623acb85bc28f9b65a7ca9bb1a10",
     "generation": 1,
     "stream": "01a2a90c-8470-7a90-bf95-8dc5b2a3afe2"
   },
@@ -291,6 +291,14 @@
       "summary": "Collect interrupted simulator children before removing their disks",
       "body": "A stop can land between a fork and the return of a process handle. Once tracked work has finished, terminate and reap any remaining direct children before the temporary directory exits. A stand-in that left a child running now observes it reaped before cleanup and exits 143. The Python quick selector passed 29 tests with ten unrelated skips and 199 saved replays. The Rust simulator test was excluded.",
       "log_sha256": "81fd8852139774d80d27c0e72fbd13eae06877a4fb7622aa0d53ff41f8f22027"
+    },
+    {
+      "change_id": "kqoqoyutrsrwnkxyqnlntnqkrznoyopr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Explain when a late archive backup is intentionally local",
+      "body": "Keep the verified archive date visible and use the existing privacy check only for overdue copies. Leave the operator diagnostics unchanged when the policy is unclear or the local backup is late. The synthetic date and policy checks passed with all 96 selected quick tests and 199 replays.",
+      "log_sha256": "492f92a4dc34e2057ec96dbb6dc6d6c3b67cf8a29bf6e7fb4b67cb4be1f4b553"
     }
   ],
   "logs": {
@@ -507,6 +515,15 @@
       "lines": 8950,
       "gzip_bytes": null,
       "cutId": "44d866dcf4c69a17078c32c44a6c6d4926bd64db5a1dc042402b68b9756283a0",
+      "stream": "01a2a90c-8470-7a90-bf95-8dc5b2a3afe2",
+      "generation": 1
+    },
+    "492f92a4dc34e2057ec96dbb6dc6d6c3b67cf8a29bf6e7fb4b67cb4be1f4b553": {
+      "url": null,
+      "bytes": 10868523,
+      "lines": 9061,
+      "gzip_bytes": null,
+      "cutId": "907cdfbbfbe3f14bb1d808c28839256778fc623acb85bc28f9b65a7ca9bb1a10",
       "stream": "01a2a90c-8470-7a90-bf95-8dc5b2a3afe2",
       "generation": 1
     }

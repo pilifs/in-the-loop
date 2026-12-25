@@ -15,3 +15,7 @@ The [synthetic cases](../../factory/test_pair_updates.py) now distinguish an ope
 At `60532d27d239`, an invented command received a stop just after it started a child. The simulator returned 143 and removed its temporary tree with the child still running. The fixture then stopped and collected the child. This leaves a window for a write during deletion. The original intermittent directory error is not needed to demonstrate the race.
 
 The [simulator](../../engine/tools/power_cut.py) ignores repeated stops, terminates and collects its remaining direct children, then removes the temporary folder. The [quick check](../../engine/tools/test_power_cut.py) inspects the child at the start of removal. It uses a stand-in and no compiler. The Rust check `a_simulator_that_is_stopped_takes_its_disks_with_it` waits for the integrated run.
+
+## Explaining a late backup
+
+With a made-up local copy dated 27 December and an archive copy dated 25 December, the old warning always referred the reader to service diagnostics. Even when the privacy rule was in force it gave no explanation. [The warning](../../factory/services/backup.py) now keeps the age of the last verified copy visible and explains an intentional local restriction. Other reasons and local disk problems keep the original advice. [The test](../../factory/test_backup.py) covers a missing date and an unreadable policy too. No backup, transfer or disclosure policy changed.

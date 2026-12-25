@@ -406,7 +406,25 @@ class Names(unittest.TestCase):
             [said] = backup.overdue(names, max(backup.good(names), default=""), NOON)    # the archive has the last good one, so it is not to blame
             self.assertIn(f"no good backup of itl's journals on this machine{since}. ", said)
 
-    def test_somebody_is_told_when_the_archive_has_no_recent_copy(self):
+    def test_private_history_explains_only_the_late_archive_warning(self):
+        with mock.patch.object(backup, "private_history", return_value=True) as private:
+            self.assertEqual(backup.overdue([named(0)], named(-1), NOON), [])
+            private.assert_not_called()
+            local, away = backup.overdue([named(-2)], named(-3), NOON)
+            self.assertIn("systemctl", local)
+            self.assertIn("since 20 Dec 12:00Z", away)
+            self.assertIn("intentionally kept on this machine", away)
+            self.assertNotIn("systemctl", away)
+            self.assertIn("private history", backup.overdue([named(0)], "", NOON)[0])
+            private.side_effect = backup.Problem("private detail")
+            failed = backup.overdue([named(0)], named(-3), NOON)
+            private.side_effect, private.return_value = None, False
+            self.assertEqual(failed, backup.overdue([named(0)], named(-3), NOON))
+            self.assertIn("systemctl", failed[0])
+            self.assertNotIn("private detail", failed[0])
+
+    @mock.patch.object(backup, "private_history", return_value=False)
+    def test_somebody_is_told_when_the_archive_has_no_recent_copy(self, private):
         self.assertEqual([backup.overdue([named(-1), named(0)], away, NOON) for away in (named(0), named(-1))], [[], []])
         for away, since in ((named(-2), " since 21 Dec 12:00Z"), ("", "")):
             [said] = backup.overdue([named(-1), named(0)], away, NOON)
