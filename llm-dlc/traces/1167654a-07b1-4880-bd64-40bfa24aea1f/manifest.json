@@ -476,6 +476,22 @@
       "log_sha256": "cfd80c5c586509579c8b4f29163ccacbc772f524ad527f062bbbb3c5a1ddf1f9"
     },
     {
+      "change_id": "xsvuoyrrrozusxkyotqvosqwsrlnnqpo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep any job file with a wrong type from ending the queue",
+      "body": "The view and the runner sort, count and look up by what a job file says before anything validates it. A priority of \"high\", a number for submitted, supersedes, needs, labels or steps, or a list where a text belongs ended both with an error, and with them the queue of every workspace, as a number for an id had.\n\nEvery file of the queue now has the types of its fields checked where it is read, against the two job schemas. One that differs is no job: the view shows one invalid row with the field and the value, and the runner says so once and goes on. That holds however many workspaces have the file, where each used to give a row and a warning at every scan. Another commit's good version of the file still runs. A field that no schema names, as a later format may have, is left alone.\n\nVerified on a queue of 1,193 files, each with one field of one format given one wrong type, beside two good jobs: 1,193 invalid rows, each said once, and both jobs passed. Before, the view and the runner failed. Files with strange values of the right types did not stop either. All 4,396 real job files pass, in about 0.06 s. Quick tests 173 of 173 and 168 replays agree. The slower tests have not run. A text with half a Unicode character still ends the view, which is not a matter of types.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "e9b70b3296c8e023f18e88bca693982b5b254066765ecdaf08f99f51d3dbe5c4"
+    },
+    {
+      "change_id": "qtzyvuyymlsyxnlsownyztrswqmyvtwx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the line into the check of a job file's types",
+      "body": "Milestone 3 of the operational store landed with a change on the line beside the new function in jobs/pipeline.py. Both stay as they are.\n\nChecked on the merged state: the queue of 1,193 files with one wrong type each gives 1,193 invalid rows and both good jobs pass, and the store's observation of open jobs shows a malformed file as one row in seven cases. Quick tests 177 of 177 and 168 replays agree. The slower tests have not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "cb2dde3debc23276284380bb0ef621e45ade297dbb6020c6a1da8688f0bf0bf9"
+    },
+    {
       "change_id": "nusplnlnvnvtzumsnwupkvstoqlrzovr",
       "commit_id": null,
       "immutable": false,
@@ -597,6 +613,15 @@
       "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
       "generation": 1
     },
+    "4af2d17cd4692eed5bbc570c1d2d8f62ba306212e2d9559f7aeb8bf8afa9004b": {
+      "bytes": 5844025,
+      "lines": 6011,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "95347509975fc6eb583bb39338a0c533d66ba08b1afde842d3df957c0cd44955",
+      "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
+      "generation": 1
+    },
     "4dba8d3e8e83880cc4222a82629486732f40a26a42ed9396f42c81dcc903262c": {
       "bytes": 3657332,
       "lines": 4102,
@@ -612,6 +637,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "0ece25d3fe132ff12ae90d1d333cc9543e5158ae301c9d3428ec7fc7f72b647d",
+      "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
+      "generation": 1
+    },
+    "57b05c0373f4ee3cb54035f6ce45fac0a6d4cd81aefd84adafeca5b1503b4600": {
+      "bytes": 5863206,
+      "lines": 6045,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "160192ee6bb3ffe2bd4a8222d0194a690655bfac979a510a88d7fd984e836262",
       "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
       "generation": 1
     },
@@ -678,6 +712,15 @@
       "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
       "generation": 1
     },
+    "97aac6c41dfac31119786bfde37387e66622871480c3c4c0cb58870f3f11b801": {
+      "bytes": 5984461,
+      "lines": 6160,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "ead36fd4585a54bc903a1a69996f7b91ef0962c83f64fde8fc0358ce54c15af9",
+      "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
+      "generation": 1
+    },
     "9f39abdbdc096960baa7c58ba23bfbd20ced18d9e938af377af198771219a11d": {
       "bytes": 4939683,
       "lines": 5242,
@@ -741,6 +784,15 @@
       "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
       "generation": 1
     },
+    "c3afa6789a529316683a9b09027895f49cb035fe58608810ab8b9766af0bac7e": {
+      "bytes": 5991911,
+      "lines": 6182,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "41158b4c194733c55f4555aa48ab4ca634771302e6adfd797a851808ef459db4",
+      "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
+      "generation": 1
+    },
     "c628c10faf22be20f6cd667d88b13ef63282b3a1f916dda271937f05fedc3a61": {
       "bytes": 3516000,
       "lines": 3928,
@@ -759,12 +811,30 @@
       "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
       "generation": 1
     },
+    "cb2dde3debc23276284380bb0ef621e45ade297dbb6020c6a1da8688f0bf0bf9": {
+      "bytes": 5710039,
+      "lines": 5932,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "fb3615a38fcbab61bd31d77b6cc159ada60319fd2d34bae8b84dcfea5d679959",
+      "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
+      "generation": 1
+    },
     "cce007a5823d2b3776fdbc12cd87a622d2816429552e3dcd50e9632718c4d43c": {
       "bytes": 4493859,
       "lines": 4842,
       "gzip_bytes": null,
       "url": null,
       "cutId": "3101384be8db6b67f49d41fb99d7bee5c10c247d527592426f68b4c4db8f5322",
+      "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
+      "generation": 1
+    },
+    "cfd80c5c586509579c8b4f29163ccacbc772f524ad527f062bbbb3c5a1ddf1f9": {
+      "bytes": 5634614,
+      "lines": 5844,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "b72ed030ad979eb77c910489ba94b600035d7c70a4f0d0a9e28cd52a19c51bc1",
       "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
       "generation": 1
     },
@@ -783,6 +853,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "3c26179d27b5995e5432e886ebcc6401909fbc170cdef650fcd1faf41bed0029",
+      "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
+      "generation": 1
+    },
+    "e9b70b3296c8e023f18e88bca693982b5b254066765ecdaf08f99f51d3dbe5c4": {
+      "bytes": 5660764,
+      "lines": 5871,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "a513a9c134990bc2d46226d89778c37893044e544c36d60dd868122a05ba8887",
       "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
       "generation": 1
     },
@@ -819,51 +898,6 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "12bf4d39c0d67d362c3fc3b5253f8a490e9ff8719eab04c62f77fc3201745e71",
-      "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
-      "generation": 1
-    },
-    "cfd80c5c586509579c8b4f29163ccacbc772f524ad527f062bbbb3c5a1ddf1f9": {
-      "url": null,
-      "bytes": 5634614,
-      "lines": 5844,
-      "gzip_bytes": null,
-      "cutId": "b72ed030ad979eb77c910489ba94b600035d7c70a4f0d0a9e28cd52a19c51bc1",
-      "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
-      "generation": 1
-    },
-    "4af2d17cd4692eed5bbc570c1d2d8f62ba306212e2d9559f7aeb8bf8afa9004b": {
-      "url": null,
-      "bytes": 5844025,
-      "lines": 6011,
-      "gzip_bytes": null,
-      "cutId": "95347509975fc6eb583bb39338a0c533d66ba08b1afde842d3df957c0cd44955",
-      "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
-      "generation": 1
-    },
-    "57b05c0373f4ee3cb54035f6ce45fac0a6d4cd81aefd84adafeca5b1503b4600": {
-      "url": null,
-      "bytes": 5863206,
-      "lines": 6045,
-      "gzip_bytes": null,
-      "cutId": "160192ee6bb3ffe2bd4a8222d0194a690655bfac979a510a88d7fd984e836262",
-      "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
-      "generation": 1
-    },
-    "97aac6c41dfac31119786bfde37387e66622871480c3c4c0cb58870f3f11b801": {
-      "url": null,
-      "bytes": 5984461,
-      "lines": 6160,
-      "gzip_bytes": null,
-      "cutId": "ead36fd4585a54bc903a1a69996f7b91ef0962c83f64fde8fc0358ce54c15af9",
-      "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
-      "generation": 1
-    },
-    "c3afa6789a529316683a9b09027895f49cb035fe58608810ab8b9766af0bac7e": {
-      "url": null,
-      "bytes": 5991911,
-      "lines": 6182,
-      "gzip_bytes": null,
-      "cutId": "41158b4c194733c55f4555aa48ab4ca634771302e6adfd797a851808ef459db4",
       "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
       "generation": 1
     }
