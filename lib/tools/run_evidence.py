@@ -202,9 +202,10 @@ class Run:
                 raise ValueError
             counts = dict(Counter(c["status"] for c in data["cases"]))
             data["complete"] = not code and data["complete"] is True
-            self.doc["replayEvidence"] = data
             self.doc["replaySummary"] = dict(complete=data["complete"], history=data["history"], counts=counts)
+            self.doc["replayEvidence"] = data
         except (KeyError, OSError, TypeError, ValueError):
+            self.doc.pop("replayEvidence", None)
             self.doc["replaySummary"] = dict(complete=False, history="unknown", counts={})
 
     def finish(self, suites, failed, flaky):

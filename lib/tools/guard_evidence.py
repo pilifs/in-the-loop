@@ -1,4 +1,5 @@
 """Verify only the requested obligations in one private test run. Never replay or start a test here."""
+from collections import Counter
 import json
 from pathlib import Path
 import re
@@ -58,7 +59,10 @@ def _case(doc, link):
 
 def _attempt(folder, doc, link):
     target, name = link["target"], link["name"]
-    selected = target in doc["selected"] or target in doc.get("rustTargets", [])
+    targets = doc["selected"] if link["kind"] == "python" else doc.get("rustTargets", [])
+    if not isinstance(targets, list):
+        return "unavailable"
+    selected = target in targets
     first, retry = [], False
     for ref in doc["attempts"]:
         if ref["target"] != target:
@@ -71,7 +75,7 @@ def _attempt(folder, doc, link):
             return "unavailable"
         if row["build"] is True:
             continue
-        if row["build"] is not False or not selected:
+        if row["build"] is not False or not selected or type(row["number"]) is not int:
             return "incomplete"
         cases = [c["status"] for c in row["cases"] if c["name"] == name]
         if row["number"] == 1:
@@ -95,7 +99,10 @@ def _attempt(folder, doc, link):
         return "ambiguous"
     if cases[0] != "passed":
         return {"skipped": "skipped", "failed": "mismatch", "error": "mismatch"}.get(cases[0], "incomplete")
-    if row["exit"] != 0 or row.get("planned", []).count(name) != 1:
+    plan = row.get("planned")
+    if (type(row["exit"]) is not int or row["exit"] != 0 or row.get("failureKind")
+            or not isinstance(plan, list) or Counter(plan) != Counter(c["name"] for c in row["cases"])
+            or any(row.get(k) != n for k, n in run_evidence.counts(row["cases"]).items())):
         return "incomplete"
     if link["tier"] in ("proof", "timing"):
         profile = "TEST_COST" if link["kind"] == "python" else "JVMCONTRACT_TEST_TIER"

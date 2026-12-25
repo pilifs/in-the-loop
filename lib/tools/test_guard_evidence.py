@@ -56,7 +56,7 @@ class Guards(unittest.TestCase):
         if ref not in self.doc["attempts"]:
             self.doc["attempts"].append(ref)
         row = dict(ref, run=self.run, build=False, complete=True, exit=0, planned=[self.exact],
-                   cases=[dict(name=self.exact, status="passed")])
+                   cases=[dict(name=self.exact, status="passed")], executed=1, failed=0, errors=0, skipped=0)
         self.write(self.folder / slot / "attempt.json", {**row, **updates})
 
     def query(self, **args):
@@ -102,6 +102,8 @@ class Guards(unittest.TestCase):
             (dict(complete=False), "incomplete"), (dict(exit=124), "timed out"),
             (dict(build=True), "unavailable"), (dict(target="other.py"), "unavailable"),
             (dict(run="another"), "unavailable"), (dict(planned=[]), "incomplete"),
+            (dict(planned=self.exact), "incomplete"), (dict(executed=0, failed=1), "incomplete"),
+            (dict(failureKind="test-error"), "incomplete"),
         ]:
             self.attempt(**change)
             result = self.query(guard=[self.selector])
