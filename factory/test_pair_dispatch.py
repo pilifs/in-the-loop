@@ -70,6 +70,9 @@ class Packet(unittest.TestCase):
                     "From Filip · via Pairs", "é" * 2049, "e\u0301"]:
             with self.assertRaises(Problem):
                 rules.packet(rules.canonical(dict(example(), message=bad)))
+        for point in [0x115f, 0x180b, 0xfe0f, 0xe0100, 0xe01ef]:
+            with self.assertRaisesRegex(Problem, f"U\\+{point:04X}"):
+                rules.prose("Color" + chr(point))
         for raw in [b'{"message":1,"message":2}', b"\xff", b"[]", b" " * (rules.PACKET + 1),
                     rules.canonical(dict(example(), kind="permission")),
                     rules.canonical(dict(example(), seats=["Elm", "elm"])),
@@ -100,6 +103,11 @@ class Packet(unittest.TestCase):
             for invalid in (fifo, link, path, vault.folder):
                 with self.assertRaises(Problem):
                     read_file(invalid, 3)
+            os.link(path, vault.folder / ".part")
+            self.assertEqual(vault.read(ref), b"blue")
+            self.assertEqual(vault.save(b"blue"), ref)
+            with self.assertRaises(Problem):
+                read_file(path)
             path.write_bytes(b"red")
             with self.assertRaises(Problem):
                 vault.save(b"blue")

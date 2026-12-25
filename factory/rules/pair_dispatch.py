@@ -55,10 +55,16 @@ def decode(raw):
         raise Problem("expected one UTF-8 JSON document") from None
 
 
+# Some invisible modifiers are printable, including both variation selector ranges.
+HIDDEN = re.compile(r"[\u034f\u115f\u1160\u17b4\u17b5\u180b-\u180f\u2800\u3164"
+                    r"\ufe00-\ufe0f\uffa0\U0001d159\U000e0100-\U000e01ef]")
+
+
 def prose(text, limit=PACKET):
     require(isinstance(text, str) and text.strip(), "empty instructions")
-    require(all(ch == "\n" or (ch.isprintable() and ch not in "\u034f\u2800") for ch in text),
-            "control or hidden formatting in instructions")
+    for ch in text:
+        if ch != "\n" and (not ch.isprintable() or HIDDEN.match(ch)):
+            raise Problem(f"control or hidden character U+{ord(ch):04X}")
     require(unicodedata.normalize("NFC", text) == text and len(text.encode()) <= limit,
             "use normalized UTF-8 within the byte limit")
     require("from filip" not in text.casefold(), "the reader supplies the sender")

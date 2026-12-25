@@ -16,7 +16,9 @@ def read_file(path, limit=PACKET, *, private=False):
         fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
         try:
             meta = os.fstat(fd)
-            require(stat.S_ISREG(meta.st_mode) and meta.st_nlink == 1, "expected a single regular file")
+            # A crash after publication may leave the temporary hard link.
+            # Only digest-checked vault blobs can have such a second name.
+            require(stat.S_ISREG(meta.st_mode) and (private or meta.st_nlink == 1), "expected a regular file")
             if private:
                 require(meta.st_uid == os.getuid() and not meta.st_mode & 0o077, "expected a private file")
             with open(fd, "rb", closefd=False) as stream:

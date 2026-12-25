@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T21:23:42.211Z",
-  "ended": "2026-12-25T17:47:45.600Z",
-  "duration_seconds": 73443,
+  "ended": "2026-12-25T17:48:30.967Z",
+  "duration_seconds": 73489,
   "stats": {
     "turns": 16,
-    "api_calls": 973,
-    "tool_calls": 1700,
+    "api_calls": 978,
+    "tool_calls": 1708,
     "tool_errors": 8,
     "compactions": 3,
     "peak_context_tokens": 515306,
     "usage": {
-      "input_tokens": 1823828,
-      "output_tokens": 371183,
-      "cache_read_input_tokens": 238868391,
+      "input_tokens": 1827585,
+      "output_tokens": 372488,
+      "cache_read_input_tokens": 240045639,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 951,
-    "Bash": 743,
+    "exec": 956,
+    "Bash": 746,
     "send_message_to_user_async": 3,
     "wait": 2,
     "sleep": 1
@@ -82,24 +82,24 @@
     {
       "index": 3,
       "started": "2026-12-25T17:03:59.187Z",
-      "ended": "2026-12-25T17:47:45.600Z",
+      "ended": "2026-12-25T17:48:30.967Z",
       "turns": 2,
-      "api_calls": 147,
+      "api_calls": 152,
       "usage": {
-        "input_tokens": 224060,
-        "output_tokens": 56022,
-        "cache_read_input_tokens": 21055870,
+        "input_tokens": 227817,
+        "output_tokens": 57327,
+        "cache_read_input_tokens": 22233118,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 234110
+      "peak_context_tokens": 237794
     }
   ],
   "log": {
-    "sha256": "506c62e8144a4938f29cfdfaa58352055e422c4a15fd95dfa4df1b695e33fb01",
-    "bytes": 11037938,
-    "lines": 7819,
+    "sha256": "a4d32418a8c3f4b6b46e9bfc913d2dbfd265804d457894f599e7c866feee711c",
+    "bytes": 11069088,
+    "lines": 7860,
     "gzip_bytes": null,
-    "cutId": "5bf3f771249cd18446e61858a4f74486f5b9000671a1634fedc31db1d51cd98e",
+    "cutId": "9856151f59b99985c3bcd44f687b755432c98a67847cc8ffea87928f7bdbe34f",
     "generation": 1,
     "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2"
   },
@@ -336,6 +336,14 @@
       "summary": "Separate Pairs message signing from public verification",
       "body": "Give the interactive signer only canonical bytes and verify those same bytes with an independent public key and namespace. A separate child signs rehearsal messages with a temporary key. No production key is installed.\n\nThe quick check passed 36 tests and 192 replays, including changed content, expiry, recipients, signers and namespaces. Agent and nonterminal callers never reached the operator signer.",
       "log_sha256": "506c62e8144a4938f29cfdfaa58352055e422c4a15fd95dfa4df1b695e33fb01"
+    },
+    {
+      "change_id": "xqrmlwzxorqorkqslumwswozrqmsxmuu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Reject invisible modifiers and tolerate interrupted vault writes",
+      "body": "Some printable characters can hide content at review time. Reject them by code point. A crash publishing an immutable blob can leave its temporary hard link behind. Accept extra names only for private digest-checked bytes.\n\nThe two regression cases pass with the changed quick set of 35 tests and 192 replays.",
+      "log_sha256": "a4d32418a8c3f4b6b46e9bfc913d2dbfd265804d457894f599e7c866feee711c"
     }
   ],
   "logs": {
@@ -588,6 +596,15 @@
       "lines": 7819,
       "gzip_bytes": null,
       "cutId": "5bf3f771249cd18446e61858a4f74486f5b9000671a1634fedc31db1d51cd98e",
+      "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
+      "generation": 1
+    },
+    "a4d32418a8c3f4b6b46e9bfc913d2dbfd265804d457894f599e7c866feee711c": {
+      "url": null,
+      "bytes": 11069088,
+      "lines": 7860,
+      "gzip_bytes": null,
+      "cutId": "9856151f59b99985c3bcd44f687b755432c98a67847cc8ffea87928f7bdbe34f",
       "stream": "01a2a8d5-c35d-7de3-b70a-473147fa2ad2",
       "generation": 1
     }
