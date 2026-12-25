@@ -112,13 +112,13 @@ class Deliveries:
         self.d.expiry(m["expires"])
         return Ticket(batch, m, seat, caller, snapshot, command["state"])
 
-    def stop(self):
+    def stop(self, *, stopped=True):
         if not self.d.verifier.rehearsal:
             from .dispatch_signing import terminal
             terminal()
-        stopped, generation = self.work.value(CONTROL)
-        if not stopped:
-            self.work.apply(itl.put(CONTROL, True, generation))
+        state, generation = self.work.value(CONTROL)
+        if bool(state) != stopped:
+            self.work.apply(itl.put(CONTROL, True if stopped else None, generation))
 
     def transition(self, ticket, result, actor):
         ident = ticket.delivery

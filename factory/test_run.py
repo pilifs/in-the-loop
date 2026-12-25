@@ -22,6 +22,8 @@ NEW += ("store", "store status", "store init", "store ingest", "store actions", 
 NEW += ("store result", "store compare", "store rebuild")
 NEW += ("store open",)
 NEW += ("store now",)
+NEW += ("dispatch", "dispatch draft", "dispatch withdraw", "dispatch status", "dispatch inbox", "dispatch wait",
+        "dispatch read", "dispatch ack", "dispatch relay", "dispatch relayed", "dispatch demo")
 
 PAIR_COMMANDS = ("pairs", "pairs desk", "pairs join", "pairs leave", "pairs check", "pairs inbox", "pairs decide", "pairs withdraw",
                  "pairs status", "pairs sync", "pairs close")

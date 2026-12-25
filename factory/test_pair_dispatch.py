@@ -470,5 +470,48 @@ class Review(unittest.TestCase):
         dispatch.release.assert_not_called()
 
 
+class Commands(unittest.TestCase):
+    def test_no_live_fallback_and_no_agent_confirmation(self):
+        from factory import commands, run
+        from unittest.mock import patch
+        with patch.dict(os.environ, ITL_DISPATCH_TRIAL=""):
+            for words, expected in [("dispatch inbox", 1), ("dispatch rehearse", 4),
+                                    ("dispatch cancel batch", 4), ("dispatch stop", 4),
+                                    ("dispatch restart", 4)]:
+                errors = []
+                self.assertEqual(run.run(words.split(), err=errors.append), expected)
+                self.assertTrue(errors)
+
+    @cost("tool")
+    def test_the_cli_relay_and_reader_bind_the_actual_process(self):
+        import subprocess
+        from factory.services.dispatch_lab import ADVISOR, rehearsal
+        from factory import ROOT
+        with rehearsal(2) as lab:
+            d = lab.dispatch
+            m = d.review(lab.draft(), int(d.clock()) + 60)
+            raw = rules.canonical(m)
+            batch = d.release(raw, lab.sign(raw))
+            delivery = m["recipients"][1]["delivery"]
+
+            def cli(name, *args, status=0):
+                top = str(lab.packet.parent)
+                env = dict(HOME=top, TMPDIR=top, PATH=os.environ["PATH"], ITL_DISPATCH_TRIAL=top,
+                           CLAUDE_CODE_SESSION_ID=lab.actors[name]["id"], ITL_HOOKS="off")
+                p = subprocess.run([sys.executable, str(ROOT / "factory"), "dispatch", *args],
+                                   env=env, cwd=top, text=True, capture_output=True, timeout=4)
+                self.assertEqual(p.returncode, status, p.stderr)
+                return p.stdout
+
+            self.assertIn(delivery, cli(ADVISOR, "relay", batch))
+            self.assertNotIn(delivery, cli(ADVISOR, "relay", batch))
+            cli(ADVISOR, "relayed", delivery, "accepted")
+            self.assertFalse(cli(ADVISOR, "read", delivery, status=1))
+            self.assertIn(delivery, cli("Birch-R", "inbox"))
+            self.assertIn("Rehearsal operator", cli("Birch-R", "read", delivery))
+            cli("Birch-R", "ack", delivery)
+            self.assertIn("1 acknowledged", cli(ADVISOR, "status", batch))
+
+
 if __name__ == "__main__":
     unittest.main()

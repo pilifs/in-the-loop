@@ -108,3 +108,46 @@ def progress(rows):
         at = datetime.fromtimestamp(row["at"]/1000, timezone.utc).isoformat() if row["at"] else "unavailable"
         lines.append(f"{row['name']}  {row['route']}  {row['state']}  {row['availability']}  {at}")
     return lines
+
+
+def main(argv=None):
+    import argparse
+    import sys
+    from engine.python import itl_work as itl
+    from .dispatch_lab import connect
+    from .dispatch_walkthrough import walkthrough
+
+    cli = argparse.ArgumentParser(description="Operator terminal. Live dispatch is off.")
+    commands = cli.add_subparsers(dest="action", required=True)
+    commands.add_parser("rehearse", help="review and sign a fictional packet with a temporary signer")
+    commands.add_parser("cancel", help="revoke outstanding deliveries").add_argument("batch")
+    commands.add_parser("stop", help="pause this dispatcher only")
+    commands.add_parser("restart", help="resume checks without retrying notices")
+    args = cli.parse_args(argv)
+    try:
+        dispatch_signing.terminal()
+        if args.action == "rehearse":
+            walkthrough(interactive=True)
+            return 0
+        from .dispatch_delivery import Deliveries
+        desk = Deliveries(connect())
+        if args.action == "cancel":
+            desk.d.close(desk.manifest(args.batch)["draft"])
+            print("Outstanding deliveries cancelled.")
+        else:
+            desk.stop(stopped=args.action == "stop")
+            print("Dispatch stopped." if args.action == "stop" else "Dispatch restarted. No retry.")
+        return 0
+    except (EOFError, KeyboardInterrupt):
+        print("Interrupted. Check any approved batch before taking another action.", file=sys.stderr)
+        return 130
+    except Problem as exc:
+        print(str(exc), file=sys.stderr)
+        return 1
+    except (itl.WorkError, OSError, ValueError, KeyError, TypeError):
+        print("Dispatch incomplete. Check status before continuing.", file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

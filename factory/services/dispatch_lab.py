@@ -16,7 +16,7 @@ from factory import ROOT
 from factory.base import pairing
 from factory.base.refs import key
 from factory.rules.pair_dispatch import canonical, require
-from .dispatch_files import Vault
+from .dispatch_files import Vault, read_file
 from .dispatch_signing import Verifier
 from .pair_dispatch import Dispatch
 
@@ -37,12 +37,12 @@ def sample(count):
                 everybody="Describe its color in a sentence.", sections=sections)
 
 
-def fixtures(work, packet):
+def fixtures(work, packet, sessions):
     actors, changes = {}, []
     names = packet["seats"]
     for i, name in enumerate([*names, ADVISOR]):
         client = "claude" if name == ADVISOR else "codex" if i % 2 == 0 else "agy" if i == 15 else "claude"
-        actor = actors[name] = itl.agent(client, str(uuid.uuid4()))
+        actor = actors[name] = itl.agent(client, sessions.get(name, str(uuid.uuid4())))
         role = "actions" if name == ADVISOR else "reviewer" if i % 2 else "worker"
         data = dict(seat=name, role=role, team=name.split("-")[0], round="album")
         if role in pairing.EDITORS:
@@ -74,7 +74,7 @@ class Lab:
 
 
 @contextmanager
-def rehearsal(count=16):
+def rehearsal(count=16, *, sessions=None):
     """Never inherit a parent checkout, a caller identity, hooks, or a work state home."""
     packet = sample(count)
     with tempfile.TemporaryDirectory(prefix="pair-message-") as temporary:
@@ -96,12 +96,8 @@ def rehearsal(count=16):
         setup("itl", "work", "init")
         setup("itl", "work", "kinds", "update", "--by", "service:dispatch-lab")
 
-        def isolated(args, text, directory, timeout):
-            result = subprocess.run(args, cwd=root, env=env, input=text, capture_output=True, timeout=timeout)
-            return result.returncode, result.stdout, result.stderr.decode()
-
-        work = itl.Work(root, by=itl.service("dispatch-lab"), run=isolated, timeout=4)
-        actors = fixtures(work, packet)
+        work = trial_work(top)
+        actors = fixtures(work, packet, sessions or {})
         source = top / "example.json"
         source.write_bytes(canonical(packet))
         with subprocess.Popen([sys.executable, "-B", "-m", "factory.services.dispatch_trial_signer"],
@@ -109,6 +105,34 @@ def rehearsal(count=16):
             try:
                 verifier = Verifier(child.stdout.readline().decode().strip(), True)
                 service = Dispatch(work, Vault(top / "private"), key(["trial", str(root)]), verifier)
+                marker = top / "rehearsal.pub"
+                marker.write_text(verifier.public)
+                marker.chmod(0o600)
                 yield Lab(service, source, actors, child)
             finally:
                 child.stdin.close()
+
+def trial_work(top):
+    env = dict(PATH=os.environ["PATH"], HOME=str(top), TMPDIR=str(top),
+               XDG_STATE_HOME=str(top / "state"), ITL_HOOKS="off", GIT_CONFIG_NOSYSTEM="1")
+
+    def isolated(args, text, directory, timeout):
+        result = subprocess.run(args, cwd=top / "git", env=env, input=text, capture_output=True, timeout=timeout)
+        return result.returncode, result.stdout, result.stderr.decode()
+
+    return itl.Work(top / "git", by=itl.service("dispatch-lab"), run=isolated, timeout=4)
+
+
+def connect():
+    """The only CLI backend. No fallback to the installation or its work journal."""
+    value = os.environ.get("ITL_DISPATCH_TRIAL")
+    require(value, "live dispatch is off, use the terminal rehearsal")
+    top = Path(value)
+    require(top.is_absolute() and top.name.startswith("pair-message-") and top.resolve() == top
+            and top.stat().st_uid == os.getuid() and not top.stat().st_mode & 0o077,
+            "expected a private rehearsal directory")
+    for name in ("git/.git", "state", "private"):
+        folder = top / name
+        require(folder.is_dir() and folder.resolve() == folder, "not an isolated rehearsal")
+    verifier = Verifier(read_file(top / "rehearsal.pub", 2048, private=True).decode("ascii"), True)
+    return Dispatch(trial_work(top), Vault(top / "private"), key(["trial", str(top / "git")]), verifier)

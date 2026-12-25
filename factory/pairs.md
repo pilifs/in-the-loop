@@ -88,3 +88,21 @@ Use the [advisor's readiness checks](../.claude/skills/pairs/desk.md#overview-on
 The [queue](services/pairs.py) hands an item to a holding consumer. At a qualifying boundary, one ITL transaction checks assignment and topic versions, records an offer, takes the exact item and settles the held copy. Only the recipient's inbox gets that offer. Decisions settle the offered copy in the same request that records the decision. Deferrals create a new held item. No lease runs while somebody thinks. If the journal is unavailable, inspect the roster and inbox before retrying. Use the same IDs and content.
 
 The [workspace helper](services/pair_moves.py) locks the assigned checkout across a move and records the intended snapshot and destination before touching jj. A move receipt follows inspection. The same local lock protects a participant's commit. A changed session or assignment cannot take over another session's pending note by choosing its name.
+
+## Rehearse a signed message
+
+Try `python3 factory dispatch demo` for a fictional 16-seat round. For your own review, type
+`python3 -m factory.services.dispatch_terminal rehearse` in a personal terminal. Both use a fresh
+Git folder, a disposable ITL journal and a temporary signing process. No live clients are contacted.
+The sender is **Rehearsal operator**. Never give this rehearsal your key or real work.
+
+Choose a section such as `#2`, an individual such as `Elm-R`, or both to exclude them.
+Press Enter to keep the message or provide a private UTF-8 replacement file. Check the selected
+seats, routes, expiry, shared text and per-group text. Confirm once by typing `approve N` with
+the displayed count. Any other reply cancels. You can cancel outstanding delivery before the
+fictional recipients read. Exiting removes the disposable repository and signer.
+
+`python3 factory dispatch --help` lists the commands for a running rehearsal. The fixture supplies
+`ITL_DISPATCH_TRIAL` to its own children. A child uses its own client session to read and acknowledge.
+Without a trial these commands refuse. They never open the default journal. A delivery receipt
+confers no authority to land, push, publish or grant permission.
