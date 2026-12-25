@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2026-12-25T17:02:53.203Z",
-  "duration_seconds": 332590,
+  "ended": "2026-12-25T17:17:33.828Z",
+  "duration_seconds": 333470,
   "stats": {
     "turns": 113,
-    "api_calls": 2916,
-    "tool_calls": 4659,
+    "api_calls": 2941,
+    "tool_calls": 4696,
     "tool_errors": 65,
     "compactions": 41,
     "peak_context_tokens": 566434,
     "usage": {
-      "input_tokens": 6026,
-      "output_tokens": 6747049,
-      "cache_read_input_tokens": 992247454,
-      "cache_creation_input_tokens": 20780393
+      "input_tokens": 6076,
+      "output_tokens": 6819989,
+      "cache_read_input_tokens": 1000168297,
+      "cache_creation_input_tokens": 20922965
     }
   },
   "tools": {
-    "Bash": 4507,
+    "Bash": 4544,
     "Write": 37,
     "Read": 31,
     "ToolSearch": 22,
@@ -656,24 +656,24 @@
     {
       "index": 41,
       "started": "2026-12-25T16:50:52.456Z",
-      "ended": "2026-12-25T17:02:53.203Z",
+      "ended": "2026-12-25T17:17:33.828Z",
       "turns": 3,
-      "api_calls": 33,
+      "api_calls": 58,
       "usage": {
-        "input_tokens": 66,
-        "output_tokens": 66322,
-        "cache_read_input_tokens": 5283490,
-        "cache_creation_input_tokens": 213235
+        "input_tokens": 116,
+        "output_tokens": 139262,
+        "cache_read_input_tokens": 13204333,
+        "cache_creation_input_tokens": 355807
       },
-      "peak_context_tokens": 234786
+      "peak_context_tokens": 377358
     }
   ],
   "log": {
-    "sha256": "d266356b7ee3aac4914e583c39c39084a66198432ec96619dad1fbb6dd4165e2",
-    "bytes": 43430737,
-    "lines": 36049,
+    "sha256": "38dd2f13fda5461a527ced381d7fb48fa70b5c04de87f46ba46e6bcc08fb06d3",
+    "bytes": 43767184,
+    "lines": 36316,
     "gzip_bytes": null,
-    "cutId": "a572988d488a1962fb2ba0f7fe0d21210a1b8153d986689b015bcfa28227aa31",
+    "cutId": "dbf2dca5df5b9e96ead0029d2d4cb02d26cd3575db5db5c722234bbeb7576fed",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -2584,6 +2584,14 @@
       "summary": "Let every accepted answer to a run's question count",
       "body": "Two watchers who answer a run's question together were already kept apart: the first answer is checked and published under the run's command lock. Three gaps next to it were still open. A direct answer (conductor.py decide) read its question before it took that lock. If the next leg started in between, the answer went to the new leg's question with the same number. It now compares the question again under the lock. The loop looked for an answer once a second and never after the deadline, so one that was accepted in the last second was recorded as the watcher's decision while the loop went by its own rule. The loop now looks once more, under the same lock, when the time is up. And a watcher who came second heard that the deadline had passed without an answer. They now hear which answer counts.\n\nThe verdict's file, the deadlines, the defaults and late direct answers are as before.\n\nChecked with the interleavings from the task on its own version, on the line before and on this one, with thirteen deliberate faults that each fail a test, and with 160 rounds of real processes that answer around a short deadline. 1,890 quick tests and 192 replays pass. The tests above 0.2 seconds haven't run, among them the end-to-end tests of the loop. The results page is llm-dlc/loops/dlc-02-one-verdict-results.md. It names the one case that stays open: an answer doesn't say which question it is for.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "d266356b7ee3aac4914e583c39c39084a66198432ec96619dad1fbb6dd4165e2"
+    },
+    {
+      "change_id": "pksvpzpmwpsvsookwmzwsupqwptovwtm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Let three process tests wait for a sign instead of a fixed time",
+      "body": "The two tests of unhang slept half a second before they looked, and the test of a stopped turn read its first line without a limit and slept 0.2 seconds before its last look. They now wait until the target can be seen by name and both waits have looked once, until the stand-in says that it has read its batch, and until the turn's first line is there. A process that ends without its sign fails the test at once, one that never gives it after 30 seconds.\n\nThe last look of the stopped turn could never fail. It searched for a folder that no command line names, so a client left alive went unnoticed. It now searches for the test's own folder and first checks that it finds the turn and its client.\n\nlib/tools/child_processes.py holds what the three share: a process ends with its test, together with whatever it started, and a wait has a limit. The guide on writing tests names it. No production code changed. The commands that unhang reads, its pause between two looks at a batch, the cost tiers and the earlier assertions are as before.\n\nChecked with twelve deliberate faults and with a client that leaves its child alive. The old test passed on that one, the new one fails. The quick tests that the change reaches pass. Except for these three, tests above 0.2 seconds haven't run. The results page is llm-dlc/loops/dlc-05-process-readiness-results.md.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "38dd2f13fda5461a527ced381d7fb48fa70b5c04de87f46ba46e6bcc08fb06d3"
     }
   ],
   "logs": {
@@ -3961,6 +3969,15 @@
       "lines": 36049,
       "gzip_bytes": null,
       "cutId": "a572988d488a1962fb2ba0f7fe0d21210a1b8153d986689b015bcfa28227aa31",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "38dd2f13fda5461a527ced381d7fb48fa70b5c04de87f46ba46e6bcc08fb06d3": {
+      "url": null,
+      "bytes": 43767184,
+      "lines": 36316,
+      "gzip_bytes": null,
+      "cutId": "dbf2dca5df5b9e96ead0029d2d4cb02d26cd3575db5db5c722234bbeb7576fed",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }

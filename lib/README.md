@@ -1877,6 +1877,8 @@ and test any shared code separately.
 
 Write the cheapest test that shows the behaviour: unit tier if it can be shown in process, tool tier if it needs `javac`, `java` or the binary, and a stand-in script in place of JBMC where its recorded answer shows the same thing (as in [`tests/values.rs`](tests/values.rs), [`src/jbmc.rs`](src/jbmc.rs) and [`tests/conformance.rs`](tests/conformance.rs)). A new test is unit tier unless it calls more. A new proof-tier test carries three things: its tag with what it runs and about how long, the reason a cheaper test can't show the same thing, and a proxy, a test of the same behaviour that runs by default, whose pass is indicative, never a proof. Only a person may add a test to `retier: pending` or `proxy: none yet`.
 
+A test that starts a process and goes on beside it uses `ends_with` and `until` from [`child_processes.py`](tools/child_processes.py): the process ends with the test, and the test waits for a sign of readiness instead of a fixed time.
+
 Register a new or renamed test from the repository root, then [check the inventory](#check-the-inventory).
 
 ```sh

@@ -14,7 +14,6 @@ import signal
 import subprocess
 import sys
 import tempfile
-import time
 import unittest
 import uuid
 from pathlib import Path
@@ -27,10 +26,9 @@ from factory.clients import agent_client  # noqa: E402
 from factory.clients import agy_client  # noqa: E402
 from factory.clients import codex_standin  # noqa: E402
 
-sys.path.append(str(TOOLS.parents[1] / "lib/tools"))
-from cost_tier import cost  # noqa: E402
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
+from child_processes import ends_with, until  # noqa: E402
 
 STANDIN = Path(codex_standin.__file__)
 
@@ -984,16 +982,20 @@ print(json.dumps(dict(added=[])))
 
     @cost("tool")
     def test_a_turn_that_is_stopped_takes_the_client_with_it_and_says_it_was_cancelled(self):
-        p = subprocess.Popen([sys.executable, str(TOOLS / "agent_client.py"), "run", "--client", "codex", "--session", self.session,
-                              "--model", "claude-opus-5-6", "--effort", "high", "--cwd", str(self.cwd), "Wait."],
-                             cwd=self.cwd, env={**self.env, "CODEX_STANDIN_MODES": "hang"}, stdout=subprocess.PIPE, text=True)
-        self.assertEqual(json.loads(p.stdout.readline())["subtype"], "init")  # the thread is started and bound
+        said = self.base / "said"
+        with said.open("w") as out:
+            p = ends_with(self, subprocess.Popen(
+                [sys.executable, str(TOOLS / "agent_client.py"), "run", "--client", "codex", "--session", self.session,
+                 "--model", "claude-opus-5-6", "--effort", "high", "--cwd", str(self.cwd), "Wait."],
+                cwd=self.cwd, env={**self.env, "CODEX_STANDIN_MODES": "hang"}, stdout=out, start_new_session=True))
+        until(lambda: said.read_text().endswith("\n"), p)
+        self.assertEqual(json.loads(said.read_text().splitlines()[0])["subtype"], "init")  # the thread is started and bound
+        alive = lambda: subprocess.run(["pgrep", "-f", str(self.base)], capture_output=True, text=True).stdout.split()
+        self.assertEqual(len(alive()), 2, "the turn and its client")
         p.send_signal(signal.SIGTERM)
-        out, _ = p.communicate(timeout=30)
-        self.assertEqual(p.returncode, 128 + signal.SIGTERM)
-        self.assertEqual(json.loads(out.splitlines()[-1])["subtype"], "error_cancelled")
-        time.sleep(0.2)
-        self.assertEqual(subprocess.run(["pgrep", "-f", str(self.base / "codex")], capture_output=True).stdout, b"")
+        self.assertEqual(p.wait(timeout=30), 128 + signal.SIGTERM)
+        self.assertEqual(json.loads(said.read_text().splitlines()[-1])["subtype"], "error_cancelled")
+        self.assertEqual(alive(), [], "the turn waits for its client's end")
         self.assertIsNotNone(self.binding())
 
     @cost("tool")

@@ -31,6 +31,7 @@ TOOLS = Path(__file__).resolve().parent
 CODEX_STANDIN = str(TOOLS.parents[1] / "factory/clients/codex_standin.py")
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
+from child_processes import ends_with, until  # noqa: E402
 
 PARENT = "0f0f0f0f-1111-4222-8333-444455556666"
 PROMPT = "Make the made-up thing work, and say when it does."
@@ -1477,15 +1478,16 @@ class HungWaits(unittest.TestCase):
         root = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, root, True)
         target = f"made-up-target-{os.getpid()}-{time.time_ns()}"
-        hung = subprocess.Popen(["bash", "-c", f"until ! pgrep -f '{target}-gone' >/dev/null; do sleep 1; done"])
-        waiting = subprocess.Popen(["bash", "-c", f"exec -a '{target}-here' sleep 60"])  # what the second wait waits for
-        working = subprocess.Popen(["bash", "-c", f"until ! pgrep -f '{target}-here' >/dev/null; do sleep 1; done"])
-        for p in (hung, waiting, working):
-            self.addCleanup(lambda p=p: (p.kill(), p.wait()))
+        start = lambda script: ends_with(self, subprocess.Popen(["bash", "-c", script], start_new_session=True))
+        waiting = start(f"exec -a '{target}-here' sleep 60")  # what the second wait waits for
+        until(lambda: Path(f"/proc/{waiting.pid}/cmdline").read_text().startswith(target), waiting)  # `exec` leaves it nameless for a moment
+        hung = start(f"until ! pgrep -f '{target}-gone' >/dev/null; do sleep 1; done")
+        working = start(f"until ! pgrep -f '{target}-here' >/dev/null; do sleep 1; done")
+        asleep = lambda: {p["ppid"] for p in single_run.processes().values() if p["cmd"] == "sleep 1"}
+        until(lambda: {hung.pid, working.pid} <= asleep(), hung, working)  # each has looked once
         run = single_run.Run(root, "made-up")
         run.dir.mkdir(parents=True)
         run.update(loop={"pid": os.getpid()})  # the test stands in for the run's loop: the waits are below it
-        time.sleep(0.5)
         out = io.StringIO()
         with contextlib.redirect_stdout(out):
             self.assertEqual(single_run.cmd_unhang(run, 0, dry_run=False), 0)
@@ -1528,12 +1530,13 @@ class HungWaits(unittest.TestCase):
         root = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, root, True)
         # The run's folder, with a stand-in for its pipeline: a wait with --timeout 0 answers as the real one does
-        # (exit 5 and the rows of a held batch, exit 3 for one at work), and any other wait stays open.
+        # (exit 5 and the rows of a held batch, exit 3 for one at work), and any other wait says so in a file and stays open.
         (root / "jobs").mkdir()
         (root / "jobs/pipeline.py").write_text(
             "import json, sys, time\n"
             "batch = sys.argv[sys.argv.index('--batch') + 1]\n"
             "if sys.argv[sys.argv.index('--timeout') + 1] != '0':\n"
+            "    open(batch, 'w').close()\n"
             "    time.sleep(120)\n"
             "held = batch == 'held-batch'\n"
             "print(json.dumps({'outcome': 'held' if held else 'timeout', 'rows': [\n"
@@ -1541,16 +1544,15 @@ class HungWaits(unittest.TestCase):
             "    {'row': 'withheld', 'job': 'j-withheld', 'state': 'blocked', 'held': None, 'why': 'readiness 0d0d was withheld at the fetch stage'},\n"
             "    {'row': 'done', 'job': 'j-done', 'state': 'collected', 'held': None, 'why': None}]}))\n"
             "sys.exit(5 if held else 3)\n")
-        waits = {name: subprocess.Popen([sys.executable, "jobs/pipeline.py", "wait", "--batch", name, "--timeout", "7000"], cwd=root) for name in ("held-batch", "at-work")}
-        for p in waits.values():
-            self.addCleanup(lambda p=p: (p.kill(), p.wait()))
+        waits = {name: ends_with(self, subprocess.Popen([sys.executable, "jobs/pipeline.py", "wait", "--batch", name, "--timeout", "7000"], cwd=root))
+                 for name in ("held-batch", "at-work")}
+        until(lambda: all((root / name).exists() for name in waits), *waits.values())
         run = single_run.Run(root, "made-up")
         run.dir.mkdir(parents=True)
         run.update(loop={"pid": os.getpid()}, folder=str(root))  # the test stands in for the run's loop: the waits are below it
         gap = unittest.mock.patch.object(single_run, "BATCH_PROBE_GAP", 0.3)       # a batch is asked twice before its wait is ended
         gap.start()
         self.addCleanup(gap.stop)
-        time.sleep(0.5)
 
         def unhang(dry_run):
             out = io.StringIO()
