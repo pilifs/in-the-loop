@@ -219,7 +219,7 @@ Access starts disabled. Use `python3 factory store pairs-access deny` to refuse 
 complete observation. Both reads check the installation, permit and holds before and after SQLite.
 After an explicit permit change, a fresh observation is required. A snapshot with less than 20 seconds
 left is unavailable. Permanent holds block access by default. The operator can separately approve
-`--kept independent` for a board limited to neutral aliases and typed pair metadata.
+`--kept independent` for a board limited to approved labels and typed pair metadata.
 Pending or unclear holds still withhold the whole board. See `store pairs-access --help` for the settings.
 
 `python3 factory store serve-pairs --socket PATH` serves only `GET /v1/pairs` on Linux.

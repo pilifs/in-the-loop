@@ -155,7 +155,7 @@ class Collection(unittest.TestCase):
         self.assertEqual(next(follow.ingest(root, pairs=True))["state"], "pairs-unavailable")
         work, identity = policy.installation(root, cfg)
         permit = dict(contract=wire.CONTRACT, scope=SCOPE, generation="f"*32, installation=identity,
-                      audience="fixture", aliases="neutral-v1", kept="strict", work=work, writer="fixture")
+                      audience="fixture", aliases=policy.ALIASES, kept="strict", work=work, writer="fixture")
         policy.replace_file(cfg.path.parent / "pairs-access.json", encoded(permit).encode())
         def observe():
             result = next(follow.ingest(root, pairs=True))

@@ -35,6 +35,29 @@ def histories(count, *, close=False):
 
 
 class Mapping(unittest.TestCase):
+    def test_only_approved_team_names_and_numbered_rounds_are_visible(self):
+        def row(team, round_name, *names):
+            assigned = tuple(replace(e, team=team, round=round_name, seat=s) for e, s in zip(EVENTS, names))
+            cut = replace(PAIR, events=assigned + EVENTS[2:])
+            return pairs_board.board(cut, desk.LINE_OUTSIDE, **INFO)["rounds"][0]
+
+        for team, names in (("ink", ("INK", "in-r")), ("zip", ("zi-r", "ZIP")), ("mat", ("MAT", "ma-r"))):
+            shown = row(team, team+"-123", *names)
+            self.assertEqual(shown["label"], team+"-123")
+            self.assertEqual(tuple(s["label"] for s in shown["seats"]), names)
+            self.assertEqual(shown["review"], "observed-match")
+            for seat in shown["seats"]:
+                self.assertRegex(seat["phase"], r"^phase-[a-f0-9]{12}$")
+                self.assertNotEqual(seat["id"], seat["label"])
+        for name in ("ink", "ink-0", "ink-01", "ink-1000000", "ink-2-more", "INK-2", "mat-2", "ink-２"):
+            shown = row("ink", name, "ink", "ma-r")
+            self.assertRegex(shown["label"], r"^round-[a-f0-9]{12}$")
+            for seat in shown["seats"]:
+                self.assertRegex(seat["label"], r"^seat-[a-f0-9]{12}$")
+        unknown = row("new", "new-1", "INK", "in-r")
+        self.assertTrue(unknown["label"].startswith("round-"))
+        self.assertTrue(all(s["label"].startswith("seat-") for s in unknown["seats"]))
+
     def test_silent_assignment_and_silent_successor_are_distinct(self):
         assigned = replace(desk.WORKER, actor=desk.W.owner)
         cut = replace(PAIR, events=(assigned,), seq=1, bindings=(desk.W,))

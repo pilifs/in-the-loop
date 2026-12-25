@@ -7,8 +7,8 @@ test result, watcher status or client availability. The normal desk and writer d
 ## Before any live use
 
 This feature is off by default. Keep using invented data until both owners accept the
-[draft contract](../contracts/pairs_board_v1/README.md), the operator approves the audience,
-names and hold policy, and an independent review is complete. Run the following checks from the
+[draft contract](../contracts/pairs_board_v1/README.md), an independent review is complete
+and the operator explicitly authorizes activation. Run the following checks from the
 integration checkout. They touch only the contract fixtures. The offline checker needs jsonschema 4.
 
 ```sh
@@ -29,17 +29,28 @@ record at every check. A repack makes it locate the record again.
   Setup and repair are separate operator actions. Check `python3 factory store status` and the existing
   [journal setup](../pairs.md#enable-the-shared-journal) first. Initialize a missing store only if
   the operator has chosen to do so. Never initialize a second journal to clear an error.
-* **Audience.** The Unix socket checks for the same user. The viewer's loopback web server has
-  **no sign-in**. Other accounts on this machine can open the page. Accept that exposure explicitly
-  or leave the listener off. Never tunnel the HTTP port or expose the socket to another account.
-* **Holds.** The default `--kept strict` refuses the entire board during a pending or permanent hold.
-  With a permanent hold this can last indefinitely. Only after a separate decision about the relevance
-  of kept cases may the operator specify `--kept independent`. That setting allows kept cases to
-  coexist with a board of typed pair metadata. Pending, malformed or unverifiable decisions still
+* **Audience.** The Unix socket checks for the same user. The approved viewer runs on loopback
+  with **no sign-in**. Other accounts on this computer can open the page. Never tunnel the HTTP
+  port or expose the socket to another account.
+* **Holds.** This installation uses `--kept independent`. A permanently kept case can coexist
+  with this board of typed pair metadata. Pending, malformed or unverifiable decisions still
   refuse the whole board. A change of policy or hold state requires a new observation.
-* **Names.** Only generated round, seat and phase aliases are supported. Names and revisions are
-  display hints. Never use one as a Git target. A future approved list would need explicit mappings
-  and an epoch change. Nothing copies free-form phase names, actor IDs, workspaces, reports or advice.
+  Omitting the option selects the stricter default and blocks even permanently kept cases.
+* **Names.** The [approved list](pairs_board.py) matches the team and participant exactly,
+  regardless of which partner builds. Only a listed team's own numbered rounds appear by name,
+  for example `ink-6`. Use a positive decimal number of at most six digits without leading zeros.
+  Other rounds and seats get neutral labels, as do all phases. Names and revision aliases are
+  display hints. Never use one as a Git target. Nothing copies actor IDs, workspaces, reports or
+  advice. Changing the list or round rule invalidates the permit. Grant again after approval and
+  publish a new observation to start a fresh epoch.
+
+| Team | Participants | Team | Participants |
+|---|---|---|---|
+| axe | AXE, ax-r | oco | OCO, oc-r |
+| ink | INK, in-r | set | SET, se-r |
+| jet | JET, je-r | sha | SHA, sh-r |
+| lab | LAB, la-r | spy | SPY, sp-r |
+| mat | MAT, ma-r | zip | ZIP, zi-r |
 
 ## Authorize and start
 
@@ -51,7 +62,7 @@ and view. Retain it out of band for both processes across restarts and rebuilds.
 PAIRS_SCOPE=$(python3 -c 'import secrets; print(secrets.token_hex(16))')
 PAIRS_SOCKET="$HOME/.cache/in-the-loop/pairs-provider/board.sock"
 mkdir -m 700 "$(dirname "$PAIRS_SOCKET")"
-python3 factory store pairs-access allow --audience loopback --scope "$PAIRS_SCOPE"
+python3 factory store pairs-access allow --audience loopback --scope "$PAIRS_SCOPE" --kept independent
 python3 factory store ingest --pairs
 python3 factory store pairs
 ```
