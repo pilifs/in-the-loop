@@ -1,0 +1,56 @@
+{
+  "id": "esc-9248288247824aef8feceefd20471776",
+  "date": "2026-12-15",
+  "classification": "escape",
+  "stage": "use",
+  "component": "jobs/setup",
+  "paths": ["jobs/setup.py", "jobs/schema/input-lock.schema.json"],
+  "symbols": ["jobs/setup.py::_obtain", "jobs/setup.py::lock_problems"],
+  "vf": "VF-150",
+  "originalRun": "unknown",
+  "detectingRun": "boot-u06-u10-json-conversion setup",
+  "head": "aca4df77ca7ba435f3b6409b6558a660f15b84fc",
+  "fix": "da185afa0a3212e0f41b28d67b34b199cf3f781f",
+  "expected": "A pin that completes a shallow mirror produces a readable input lock.",
+  "symptom": "The first pin completed a shallow mirror. The lock refused unshallowed. Retrying reported held and hid the failure.",
+  "evidence": "llm-dlc/loops/boot-u06-u10-json-conversion-setup.md#what-was-decided",
+  "invariant": "The input lock accepts every mirror value the pin job emits.",
+  "cause": "producer and reader disagree",
+  "miss": "missing integration",
+  "whyMissed": "The 38 setup tests checked the producer without passing the first entry to the lock reader.",
+  "lesson": "Pass the first object a producer emits to its real reader before retrying. Include an invalid sibling that must fail.",
+  "guards": [
+    {
+      "selector": "replays/setups/made-up-vf-150.json",
+      "strategy": "replay",
+      "claim": "The reader accepts unshallowed on the first pin.",
+      "control": "Accept held and reject other at entries/0/how."
+    },
+    {
+      "selector": "jobs/test_setup.py::TheRequestAndTheRecord.test_first_mirror_entries_pass_the_lock_reader",
+      "strategy": "unit",
+      "claim": "All four mirror values survive the reader in eight scripted Git situations.",
+      "control": "Each invalid sibling is rejected at entries/0/how."
+    },
+    {
+      "selector": "jobs/test_setup.py::WhatThePinJobFinds.test_shallow_mirror_is_unshallowed_or_flagged_and_gradle_rebuild_names_gradle_properties",
+      "strategy": "local Git",
+      "claim": "The pin job completes a shallow mirror and its actual first entry is readable.",
+      "control": "With no source URL the pin stays blocked."
+    }
+  ],
+  "differential": {
+    "kind": "historical",
+    "failure": {"unshallowed": ["entries/0/how"], "held": [], "other": ["entries/0/how"]},
+    "fixed": {"unshallowed": [], "held": [], "other": ["entries/0/how"]},
+    "evidence": "llm-dlc/loops/itl-test-strategy-1-results.md"
+  },
+  "sightings": [
+    {"run": "proof-02-collections", "evidence": "verification/findings.md#vf-150"},
+    {"run": "proof-03-stateful-io", "evidence": "verification/findings.md#vf-150"},
+    {"run": "proof-04-unicode-parsing", "evidence": "verification/findings.md#vf-150"}
+  ],
+  "owner": "Next shallow-mirror setup watcher",
+  "next": "Check the next natural shallow-mirror setup.",
+  "settledBy": "A real setup with a shallow mirror gets its lock from the first pin."
+}

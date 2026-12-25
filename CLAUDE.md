@@ -118,6 +118,11 @@ For registered scratch, input references and reversible release use [proof stora
 
 ## Tests
 
+- Before editing, use `python3 factory test escapes PATH` for prior lessons and guards. After a final handoff,
+  [record the first failure and head](llm-dlc/regressions/README.md) before fixing a defect, including one
+  reported by a user or watcher. At handoff check `python3 factory test escapes --changed --from BASE`.
+  Add one `- Escapes` line with IDs, guards run and gaps or `- Escapes none` to the existing review notes.
+
 - Before committing, run `python3 lib/tools/test_costs.py run --changed`. It takes seconds: the quick tests that your change
   reaches, and [replays](lib/README.md#replays) of what real runs recorded. Add `--from REV` for a series.
   A replay that differs is a warning. Find the cause, or keep the new answer with its reason.

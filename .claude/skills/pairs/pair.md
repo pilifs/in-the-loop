@@ -18,6 +18,8 @@ Use bounded checks during an assigned watch. Start it when you join, without ask
 
 ## Converge and return to trunk
 
+Count escapes from the worker's final `pairs status handoff`. Earlier commit findings stay in the review report. Before fixing a later defect, [record the first failure and head](../../../llm-dlc/regressions/README.md). The worker checks the guards and scope before the last handoff. Worker and reviewer each add **one line** to their existing report, `- Escapes` followed by IDs, exact guards run and gaps, or `- Escapes none`. Use `- Escapes unknown` for an incomplete review.
+
 The worker judges the combined result. The reviewer verifies inclusion or the equivalent fix and names the covered range. Check the delta on any newer revision and re-evaluate a rewrite. Follow the [series checks](../../../llm-dlc/operating-notes.md#a-commit-runs-the-quick-tests-and-the-replays) once for the finished series. Keep run IDs, exact revisions, skipped or pending tests, disagreements, assumptions and next actions.
 
 Record `pairs status reviewed PHASE --base SHA --rev SHA --report FILE` as reviewer and `pairs status handoff PHASE --base SHA --rev SHA --report FILE` as worker. Use matching phases and full Git IDs. Give the watcher the exact candidate and submission through the authorized handoff. Run a stop check when the task finishes. After integration, verify `change show SHA`, run `pairs sync`, settle remaining advice and `pairs close`. Keep the same workspace for the next domain.
