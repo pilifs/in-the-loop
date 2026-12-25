@@ -194,6 +194,20 @@ class Run:
         whole.execute()
         return whole.end()
 
+    def saved_replays(self, path, code):
+        """Only structured results from this run can describe a saved case. Keep console summaries for old readers."""
+        try:
+            data = json.loads(path.read_bytes())
+            if data["schema"] != "saved-replays/v1" or not isinstance(data["cases"], list):
+                raise ValueError
+            counts = dict(Counter(c["status"] for c in data["cases"]))
+            data["complete"] = not code and data["complete"] is True
+            self.doc["replaySummary"] = dict(complete=data["complete"], history=data["history"], counts=counts)
+            self.doc["replayEvidence"] = data
+        except (KeyError, OSError, TypeError, ValueError):
+            self.doc.pop("replayEvidence", None)
+            self.doc["replaySummary"] = dict(complete=False, history="unknown", counts={})
+
     def finish(self, suites, failed, flaky):
         for result in suites:
             if result["state"] != "clean-pass":
@@ -282,6 +296,8 @@ class Run:
             },
             suites=[s for s in suites if s["state"] != "clean-pass"],
         )
+        if "replaySummary" in self.doc:
+            summary["replaySummary"] = self.doc["replaySummary"]
         print(PREFIX + json.dumps(summary, separators=(",", ":")), flush=True)
         if self.uses and any(self.folder.glob("*/uses")):
             learn_later(self.folder)
@@ -296,6 +312,7 @@ class Attempt:
         self.build, self.planned, self.parts = build, planned, parts
         self.slot, self.ended, self.lock = run.folder / uuid.uuid4().hex, [None] * len(parts), threading.Lock()
         self.row = dict(
+            run=run.id,
             target=target,
             number=number,
             case=case,
