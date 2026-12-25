@@ -322,6 +322,8 @@ class Conversation(unittest.TestCase):
     examples = {}
     hidden = "omit-reasoning"
     fault = None
+    endings = dict(shell=dict(status="completed", exit=17), signal=dict(status="completed", signal="SIGKILL"),
+                   lost=dict(status="completed", killed=True), background=dict(status="running", shellID="sh_fixture"))
 
     def operation(self, operation, prompt=""):
         # Each invocation starts with just the persisted binding, not the previous transport object.
@@ -383,7 +385,7 @@ class Conversation(unittest.TestCase):
                         session.shown = True
                         return dict(messages=deepcopy(self.entries), inbox=[], info=self.info)
                     tool["state"].update(status="completed", content=[text(self.examples.get("tool-output", "output"))],
-                                         metadata=dict(status="completed", exit=17 if self.fault == "shell" else 0))
+                                         metadata=self.endings.get(self.fault, dict(status="completed", exit=0)))
                     last.update(time=dict(created=3, completed=4), finish="tool-calls", **self.counts(1))
                     self.entries.append(dict(type="assistant", id=last["id"]+"b", model=self.info["model"],
                                              finish="stop", time=dict(created=5, completed=6),
@@ -490,12 +492,12 @@ class Conversation(unittest.TestCase):
         self.assertFalse(secret.encode() in data)
         self.assertIn(b"partial", data[len(old):])
         rows = [json.loads(line) for line in data[len(old):].splitlines()]
-        if fault != "shell":
+        if fault not in self.endings:
             self.assertIn(b"attempt failed", data)
         if fault != "early":
             self.assertIn(b"command wrote", data)
             block = rows[0]["message"]["content"][0]
-            self.assertEqual(block["is_error"], fault == "shell")
+            self.assertEqual(block["is_error"], fault in ("shell", "signal", "lost"))
             if client == "opencode" and fault == "shell":
                 self.assertEqual(block["exit_code"], 17)
         self.assertEqual(self.inspect(), report)
@@ -520,6 +522,15 @@ class Conversation(unittest.TestCase):
 
     def test_command_failed_opencode(self):
         self.failed_attempt("opencode", "shell")
+
+    def test_command_ended_by_a_signal_opencode(self):
+        self.failed_attempt("opencode", "signal")
+
+    def test_command_whose_process_was_lost_opencode(self):
+        self.failed_attempt("opencode", "lost")
+
+    def test_command_moved_to_the_background_opencode(self):
+        self.failed_attempt("opencode", "background")
 
     def test_command_failed_pi(self):
         self.failed_attempt("pi", "shell")

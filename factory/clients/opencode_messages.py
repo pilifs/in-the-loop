@@ -202,8 +202,8 @@ def observe(native, previous, pending, *, info, messages, inbox, cut=None, on_fa
                 require(not idle and step is steps[-1] and not step.get("finish"), "unfinished OpenCode shell")
                 return marker, Observation(call=call, command=command)
             metadata = state.get("metadata") or {}
-            if status in ("failed", "error") or (metadata.get("status") == "completed"
-                    and type(metadata.get("exit")) is int and metadata["exit"] != 0):
+            if status != "completed" or (metadata.get("status") in ("completed", "running")
+                                         and not oc.shell_succeeded(metadata)):
                 failed = True
             else:
                 oc.check_shell(metadata)

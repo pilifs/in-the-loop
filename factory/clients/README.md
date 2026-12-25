@@ -181,7 +181,9 @@ A refusal names its reason. While a worker is finishing a turn, the latest
 checkpoint can need reconciliation for a moment. Ask again. On an error or
 cancellation, a verified terminal snapshot adds a `failed` or `cancelled`
 checkpoint. It keeps the observed work, including nonzero shell results,
-partial replies, diagnostics and usage. This leaves the binding pending.
+partial replies, diagnostics and usage. An OpenCode command counts as failed
+too when a signal ended it, its process was lost or it moved to the
+background. This leaves the binding pending.
 It cannot stand in for a successful result or authorize a second attempt.
 If the client disappears before a matching snapshot can be verified, the
 last running checkpoint is still partial. For a failed request with no new

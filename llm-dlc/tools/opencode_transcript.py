@@ -5,7 +5,7 @@ import json
 import os
 from pathlib import Path
 
-from factory.clients import offline_usage, transcript_rows as tr
+from factory.clients import offline_usage, opencode_client, transcript_rows as tr
 from factory.clients.continuity import digest, require, sync_directory
 from cache_files import sha256
 
@@ -49,7 +49,9 @@ def project(messages, session):
                 content.append(tr.tool(session, "opencode", part["id"], state["input"]["command"]))
                 if state["status"] != "running":
                     metadata = state.get("metadata") or {}
-                    failed = state["status"] != "completed" or metadata.get("exit", 0) != 0
+                    # A command that moved to the background isn't an error, but it has no result yet.
+                    failed = state["status"] != "completed" or (metadata.get("status") != "running"
+                                                                and not opencode_client.shell_succeeded(metadata))
                     completed = tr.result(session, "opencode", part["id"], state.get("content", []), failed)
                     if type(metadata.get("exit")) is int and failed:
                         completed["exit_code"] = metadata["exit"]

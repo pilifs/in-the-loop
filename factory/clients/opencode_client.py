@@ -21,10 +21,15 @@ def identity(info, cwd):
                 **({"permissions": digest(info["permissions"])} if "permissions" in info else {}))
 
 
-def check_shell(metadata):
+def shell_succeeded(metadata):
     # Tool completion is also reported for nonzero exits and background commands.
-    require(isinstance(metadata, dict) and metadata.get("status") == "completed"
-            and type(metadata.get("exit")) is int and metadata["exit"] == 0, "failed or unfinished OpenCode shell")
+    # A command that a signal ended, or whose process was lost, has no exit code.
+    return (isinstance(metadata, dict) and metadata.get("status") == "completed"
+            and type(metadata.get("exit")) is int and metadata["exit"] == 0)
+
+
+def check_shell(metadata):
+    require(shell_succeeded(metadata), "failed or unfinished OpenCode shell")
 
 
 def history(native, events, previous=None):

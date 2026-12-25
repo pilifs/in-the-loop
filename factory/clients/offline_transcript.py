@@ -224,12 +224,12 @@ def describe(client, trace, cwd, state, number=None):
 def provider_prefix(client, trace, cwd, state, number=None):
     """Select the existing CaptureStore's input. No file discovery, launch or unredacted staging copy."""
     from capture_store import ProviderPrefix
-    from factory.clients import pi_client, transcript_rows
+    from factory.clients import opencode_client, pi_client, transcript_rows
 
     store, record, cut, validate = verified(client, trace, cwd, state, number)
     path = source(store, record)
     require(path.resolve() == path and path.is_file(), "missing or moved offline transcript")
-    modules = (opencode_transcript,) if client == "opencode" else (pi_transcript, pi_client)
+    modules = (opencode_transcript, opencode_client) if client == "opencode" else (pi_transcript, pi_client)
     files = [Path(__file__), *(Path(m.__file__) for m in (transcript_rows, offline_usage, *modules))]
     recovered = opencode_transcript.recover_usage(store, record) if client == "opencode" else None
     fingerprint = digest([bool(recovered), *(sha256(file.read_bytes()) for file in files)])
