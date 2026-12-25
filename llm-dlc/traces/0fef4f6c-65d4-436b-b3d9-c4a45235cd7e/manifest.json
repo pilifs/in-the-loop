@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2026-12-25T14:28:27.845Z",
-  "duration_seconds": 196302,
+  "ended": "2026-12-25T16:24:28.010Z",
+  "duration_seconds": 203262,
   "stats": {
-    "turns": 52,
-    "api_calls": 1138,
-    "tool_calls": 1556,
+    "turns": 53,
+    "api_calls": 1165,
+    "tool_calls": 1598,
     "tool_errors": 27,
-    "compactions": 10,
+    "compactions": 11,
     "peak_context_tokens": 567004,
     "usage": {
-      "input_tokens": 2374,
-      "output_tokens": 1773977,
-      "cache_read_input_tokens": 373058093,
-      "cache_creation_input_tokens": 6376557
+      "input_tokens": 2428,
+      "output_tokens": 1811177,
+      "cache_read_input_tokens": 376822963,
+      "cache_creation_input_tokens": 6544356
     }
   },
   "tools": {
-    "Bash": 1522,
+    "Bash": 1564,
     "TaskStop": 12,
     "ToolSearch": 8,
     "Write": 4,
@@ -199,14 +199,28 @@
         "cache_creation_input_tokens": 258228
       },
       "peak_context_tokens": 279779
+    },
+    {
+      "index": 11,
+      "started": "2026-12-25T15:23:13.030Z",
+      "ended": "2026-12-25T16:24:28.010Z",
+      "turns": 1,
+      "api_calls": 27,
+      "usage": {
+        "input_tokens": 54,
+        "output_tokens": 37200,
+        "cache_read_input_tokens": 3764870,
+        "cache_creation_input_tokens": 167799
+      },
+      "peak_context_tokens": 189350
     }
   ],
   "log": {
-    "sha256": "8b3d8b243fe5f8b6ed228df21bad434b0f327c977a38ea551e38bce05b5a0c9f",
-    "bytes": 13142672,
-    "lines": 12257,
+    "sha256": "087a21d3f73ab52b1144cf95b73093d910b8940bc2643b78cd4a2183bf9faa8c",
+    "bytes": 13511268,
+    "lines": 12597,
     "gzip_bytes": null,
-    "cutId": "829c0dac432140926fefe7c9063a791391f48cf7f52ffaa62311e51a3e3e9fbe",
+    "cutId": "13c9eb550c95d701a2d7a29036c66ccea49ee0b1a635bb7c7c576ef36ac6a7fb",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -861,15 +875,80 @@
       "log_sha256": "fea65ab49f8b55e1e7d01224cfc8fc5d86643b956c66b79830f172ace0d734b6"
     },
     {
+      "change_id": "vuqspnwzkpwwwsrvvozwmwvlvxzlxluz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Trim job folders whose commit only the writer's line has",
+      "body": "Drive 2 is filling up while pushes are on hold. The trim tool took only folders whose commit is on origin/develop, so folders of landed but unpushed commits stayed whole.\n\nRestore reads the local Git objects either way, and the writer's line only moves forward: all 2,375 recorded moves are still on it. What an unpushed commit lacks is a copy off this machine. The line alone therefore isn't enough. The daily backup has a bundle of every commit that develop lacks, so a folder can now go once the private archive has given back a backup whose line holds the commit.\n\nThe estimate names the folders that rely on the line, says how many wait for a backup, and counts trimmed folders that rely on it until the next push.\n\nChecked with the tool's own test, whose bundle the backup's code makes, 7 of 7 quick targets, 190 replays, lint and links. The estimate ran read only on the real records: 17 folders, about 68 GB, wait for the next verified backup, and 439 belong to commits that haven't landed. No folder was trimmed.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "47d20117373b50f5be1a0bc6d7f6eb418ea75770e1bf39c3912b5c8c162d4378"
+    },
+    {
+      "change_id": "pxzmlnpspxqkvlyqyqmlrrlkzszvtzno",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Tie a line-only trim to the backup's checksum and list what relies on it",
+      "body": "la-r found three gaps in the previous commit. A backup file with other bytes under the same name counted as verified, and a damaged one ended the estimate for every folder. Already trimmed folders that rely on the line were only counted.\n\nThe tool now compares the backup file with the checksum in the archive's own record before it reads the line's place in it. A missing or different file holds only the folders that need the line. The estimate names every folder that relies on the line, trimmed ones included. Trim asks Git once more that the ref still holds the commit, after planning and before the first file goes.\n\nRehearsed: a new repository with only develop and a bundle made by the backup's Git command got the line's tip and all 77 unpushed commits back, with every object. The tool's own test and the quick series pass. No folder was trimmed.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "038ec53217e4bab1442a87c825f6f78e6c9125add48e3bed0aa18b6b7048c812"
+    },
+    {
+      "change_id": "tmtnwrzyuntytnrmxxqrlyvnmlxkxpyp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name each trimmed folder that relies on the line only once",
+      "body": "la-r saw an interrupted trim in both lists of the estimate, and trimmed folders counted as relying on the line when their commit was merely not on GitHub. The estimate now lists finished trims whose commit is on the writer's line and not on develop. An interrupted one stays among those that can be trimmed.\n\nChecked with the tool's own test and the quick series. No folder was trimmed.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "43e4c6814acf074e92ec8798a1d6d161ad56e486cc3256fb736b3088b6bd3cf7"
+    },
+    {
+      "change_id": "yzlkvqvtqylowywsxynnkupvvzwpwtnu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Bring lost line commits back under a ref of their own",
+      "body": "The guide told a person to fetch the backup's line into the writer's own ref. A full restore of the writer refuses to start where that ref exists, and the job queue takes it as the authority on admitted results. la-r found it. The commits now come back under refs/recovery/job-copies. Restore reads by commit, so it needs no particular ref.\n\nChecked with the link check and the quick tests. la-r tried the separate ref in an empty repository.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "7fca7ceb979cbe167dbb77028d1c70fa383c53bc3dcd3c6366381c5ccf8e50b5"
+    },
+    {
       "change_id": "royqlwtxnkswmkyzmxznyllxwsnzypqr",
       "commit_id": null,
       "immutable": false,
       "summary": "proof-01-checked · 9 passed",
       "body": "Outputs applied for 9 of the 9 job(s). 20261225-130102-proof-01-checked-a5-nested-873b9f3f: passed: 2 passed step(s) in 8m19s, peak 115.5 MiB (estimated 11m00s, 4.0 GiB); 6 output file(s) changed Applied 6 output(s). 20261225-130102-proof-01-checked-a6-search-50f6d883: passed: 2 passed step(s) in 1m01s, peak 133.8 MiB (estimated 3m00s, 4.0 GiB); 22 output file(s) changed Applied 22 output(s). 20261225-130102-proof-01-checked-a7-int-f5d4f96e: passed: 2 passed step(s) in 35.1s, peak 176.6 MiB (estimated 5m00s, 4.0 GiB); 8 output file(s) changed Applied 8 output(s). 20261225-130102-proof-01-checked-a7-pairs-8aa160d3: passed: 2 passed step(s) in 4m18s, peak 597.4 MiB (estimated 7m00s, 4.0 GiB); 6 output file(s) changed Applied 6 output(s). 20261225-130102-proof-01-checked-a7-points-026049b8: passed: 2 passed step(s) in 19.7s, peak 126.9 MiB (estimated 3m00s, 4.0 GiB); 26 output file(s) changed Applied 26 output(s). 20261225-130102-proof-01-checked-random-divisors-b5544cf0: passed: 1 passed step(s) in 24m21s, peak 664.0 MiB (estimated 40m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261225-130102-proof-01-checked-random-ends-81a31c47: passed: 1 passed step(s) in 4m24s, peak 667.7 MiB (estimated 10m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261225-130102-proof-01-checked-random-floats-3238f4f1: passed: 1 passed step(s) in 1m17s, peak 241.8 MiB (estimated 8m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261225-130102-proof-01-checked-random-inputs-6fef6c4c: passed: 1 passed step(s) in 8m29s, peak 1.5 GiB (estimated 12m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
       "log_sha256": "8b3d8b243fe5f8b6ed228df21bad434b0f327c977a38ea551e38bce05b5a0c9f"
+    },
+    {
+      "change_id": "lplpsxnorlowssxlnttpyxuolurqysuk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Correct what a trimmed folder relies on after the line was replaced",
+      "body": "The guide for trimming job folders said that the writer's line only moves forward. Since today a part of the line that isn't on GitHub yet can be replaced to take out a private result. The writer keeps the old commits under refs of its own, so a trimmed folder still comes back from the exact commit in its note. The guide now says so, and how to bring those commits back from a backup.\n\nThe estimate listed trimmed folders whose commit is on the line and not on develop. A replaced commit would have dropped off that list, although only this machine has it. It now lists every trimmed folder whose commit develop lacks.\n\nBackups stay on the local disks while a result is held and for as long as the writer retains replaced history. So the archive gets no newer backup, and folders whose commit only the line has wait for the next push. The rule for trimming them is unchanged. Both guides say this now.\n\nVerified with a new quick test that fails on the old code, the quick tests and replays that the series reaches, lint and the guide links. A small made-up bundle gave back a replaced commit with the documented command. On the real records all 790 trimmed folders have their commit on develop. The tool's own slower test hasn't run on this commit.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "44ad822b1273e8d7005898f1e2097e491c030e7fdf6913b0cdb2a94e5a80f689"
+    },
+    {
+      "change_id": "skyysxruknruuypwpmtszpuvprupywko",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name interrupted trims whose commit GitHub lacks",
+      "body": "A trim that was interrupted leaves its folder partly emptied. If its commit is only on this machine and the folder can't be trimmed further, for example because that commit was replaced on the line, the estimate named it nowhere. It is now listed with the trimmed folders. One that can go on is still named only once. la-r found the gap in review.\n\nVerified with the extended quick test, the quick tests and replays that the series reaches, lint and the guide links. The tool's own slower test hasn't run on this commit.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "1a3f7e67966b3f733cdba3a2277547a660cbde5245d92b3117255229d18dad1b"
+    },
+    {
+      "change_id": "tnvkxmssqrtqqyqpwmrryruvqpwnnnrv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Recover trimmed folders from any backup with one command",
+      "body": "The guide's recovery fetched the writer's line by name. A backup made while the line equals develop has no such ref, so the command failed, although the backup still held the replaced commits that a folder may need. One command now fetches whatever writer refs the backup has, into refs of their own, and the guide says how to check for the commit in a folder's note.\n\nThe estimate said that GitHub would get the commit of every trimmed folder that relies on this machine. A replaced commit never goes there. The two groups now have words of their own, and a note without a commit is listed instead of ending the estimate. la-r found all of this in review.\n\nVerified with made-up bundles of both kinds, the extended quick test, the quick tests and replays that the series reaches, lint and the guide links. The tool's own slower test hasn't run on this commit.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "087a21d3f73ab52b1144cf95b73093d910b8940bc2643b78cd4a2183bf9faa8c"
     }
   ],
   "logs": {
+    "038ec53217e4bab1442a87c825f6f78e6c9125add48e3bed0aa18b6b7048c812": {
+      "bytes": 13025000,
+      "lines": 12121,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "e3f11f66a53704a44524f14ce581dae257643e3cead629d9caa727866b5bb9d5",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
     "05ff99e93c97b1f20904d1d30485c87c510d312b5fe6e961d041cbc280ec2d75": {
       "bytes": 10805909,
       "lines": 9213,
@@ -1050,12 +1129,30 @@
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     },
+    "43e4c6814acf074e92ec8798a1d6d161ad56e486cc3256fb736b3088b6bd3cf7": {
+      "bytes": 13067431,
+      "lines": 12173,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "9664bd1198764ae5cc21fe1104d913dc03b7c1fee0f082e0dea5d85f9460081a",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
     "442b11f886c8beed1889630bd82ba45ce5ba77548ea747a8a3ade89f535096ac": {
       "bytes": 6017839,
       "lines": 5364,
       "gzip_bytes": null,
       "url": null,
       "cutId": "1db5758184b2f4c1c068a54e521fda2e3528bbea855182a180acaa7cfeb262a6",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "47d20117373b50f5be1a0bc6d7f6eb418ea75770e1bf39c3912b5c8c162d4378": {
+      "bytes": 12958819,
+      "lines": 12066,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "cc20737d036b66cdd98788bebee1466036a652b91fd638b4439a5c97af37750f",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     },
@@ -1221,6 +1318,15 @@
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     },
+    "7fca7ceb979cbe167dbb77028d1c70fa383c53bc3dcd3c6366381c5ccf8e50b5": {
+      "bytes": 13109611,
+      "lines": 12218,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "69a35eb87bd771988e29237ef683c16acbd89689347c4ff0e15c26ded2ac510b",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
     "839b36b5f962dddc7f3319ecea3583ce01835c348326e01e34cb0ff733d4f128": {
       "bytes": 10333056,
       "lines": 8689,
@@ -1245,6 +1351,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "378db116e84756db2b7bc364e735948fd236db2aa96ea818e193b97a3f4c6f45",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "8b3d8b243fe5f8b6ed228df21bad434b0f327c977a38ea551e38bce05b5a0c9f": {
+      "bytes": 13142672,
+      "lines": 12257,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "829c0dac432140926fefe7c9063a791391f48cf7f52ffaa62311e51a3e3e9fbe",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     },
@@ -1536,6 +1651,15 @@
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     },
+    "fea65ab49f8b55e1e7d01224cfc8fc5d86643b956c66b79830f172ace0d734b6": {
+      "bytes": 12535114,
+      "lines": 11767,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "e1b6bbb11ee0a9288df0354019b33c7dce72b759a90573e3f7f720cf311b0521",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
     "ff0cd27b0906d7f83d17cec319b7ab25944c3b32d3e21a51e5f127017a76376b": {
       "bytes": 12317957,
       "lines": 11484,
@@ -1545,21 +1669,30 @@
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     },
-    "fea65ab49f8b55e1e7d01224cfc8fc5d86643b956c66b79830f172ace0d734b6": {
+    "44ad822b1273e8d7005898f1e2097e491c030e7fdf6913b0cdb2a94e5a80f689": {
       "url": null,
-      "bytes": 12535114,
-      "lines": 11767,
+      "bytes": 13408128,
+      "lines": 12481,
       "gzip_bytes": null,
-      "cutId": "e1b6bbb11ee0a9288df0354019b33c7dce72b759a90573e3f7f720cf311b0521",
+      "cutId": "95d43fed66adcb31655a72bac17ce55b542952a598c428cecaa0ee0adc8c1788",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     },
-    "8b3d8b243fe5f8b6ed228df21bad434b0f327c977a38ea551e38bce05b5a0c9f": {
+    "1a3f7e67966b3f733cdba3a2277547a660cbde5245d92b3117255229d18dad1b": {
       "url": null,
-      "bytes": 13142672,
-      "lines": 12257,
+      "bytes": 13454796,
+      "lines": 12533,
       "gzip_bytes": null,
-      "cutId": "829c0dac432140926fefe7c9063a791391f48cf7f52ffaa62311e51a3e3e9fbe",
+      "cutId": "5960024718c97113b47de927a9b69a3b1c02bdc4e3426dbee2e7af0da67ddc8f",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "087a21d3f73ab52b1144cf95b73093d910b8940bc2643b78cd4a2183bf9faa8c": {
+      "url": null,
+      "bytes": 13511268,
+      "lines": 12597,
+      "gzip_bytes": null,
+      "cutId": "13c9eb550c95d701a2d7a29036c66ccea49ee0b1a635bb7c7c576ef36ac6a7fb",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }

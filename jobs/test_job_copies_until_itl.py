@@ -4,8 +4,10 @@ import contextlib
 import io
 import json
 import os
+import sqlite3
 import subprocess
 import sys
+import tarfile
 import tempfile
 import time
 import unittest
@@ -18,8 +20,10 @@ import attempts
 import job_copies_until_itl as tool
 import storage
 import storage_review
-sys.path.append(str(Path(__file__).resolve().parents[1] / "lib/tools"))
+sys.path += [str(Path(__file__).resolve().parents[1] / tools) for tools in ("lib/tools", "llm-dlc/tools")]
 from cost_tier import cost  # noqa: E402
+from factory.base import decided  # noqa: E402
+from factory.services import backup  # noqa: E402
 
 
 class JobCopies(unittest.TestCase):
@@ -82,7 +86,18 @@ class JobCopies(unittest.TestCase):
             originals = {"L": {"state": "remote_verified", "job": job, "attempt": 1},
                          "O": {"state": "missing_input", "job": job, "attempt": 1}}
             archive = mock.Mock(**{"occurrence_states.return_value": originals})
-            with mock.patch.object(tool, "ROOT", repo), mock.patch.object(tool.pipeline, "open_archive", lambda: archive), \
+            decided.folder(repo).mkdir(parents=True), (repo / ".git/itl-writer-v1").mkdir(), (base / "home/itl-backups").mkdir(parents=True)
+            sqlite3.connect(repo / ".git/itl-writer-v1/events.sqlite").close()
+
+            def back_up(name):   # the part of a daily backup that holds the writer's refs, and the archive's record of it
+                (parts := base / name).mkdir()
+                backup.writer(repo, parts)
+                with tarfile.open(place := base / "home/itl-backups" / name, "w:zst") as tar:
+                    tar.add(parts, "writer")
+                return {"logical": f"itl-backups/{name}", "raw": {"sha256": storage.digest_file(place)}}
+
+            with mock.patch.object(tool, "ROOT", repo), mock.patch.dict(os.environ, XDG_STATE_HOME=str(base / "home")), \
+                    mock.patch.object(tool.pipeline, "open_archive", lambda: archive), \
                     mock.patch.object(attempts.os, "fsync", lambda fd: None):
                 def left():
                     return {p.relative_to(work).as_posix() for p in work.rglob("*") if p.is_symlink() or p.is_file()}
@@ -91,9 +106,26 @@ class JobCopies(unittest.TestCase):
                     ready, why = tool.folders(router, state)
                     return "ready" if ready else next(iter(why))
                 before, was = left(), attempts.fingerprint(work)
-                git("update-ref", "refs/remotes/origin/develop", git("commit-tree", "-m", "other", commit + "^{tree}"))
-                self.assertEqual(stays(), "commit not reachable from local origin/develop")
+                other, earlier = (git("commit-tree", "-m", name, commit + "^{tree}") for name in ("other", "earlier"))
+                git("update-ref", "refs/remotes/origin/develop", other)
+                self.assertEqual(stays(), "commit not reachable from local origin/develop or the writer line")
+                git("update-ref", tool.LINE, earlier)
+                old = back_up("earlier")
+                git("update-ref", tool.LINE, git("commit-tree", "-m", "landed", "-p", earlier, "-p", commit, commit + "^{tree}"))
+                new = back_up("later")
+                for verified in ([], [new, old], [{**new, "logical": "itl-backups/gone"}], [{**new, "raw": old["raw"]}]):
+                    archive.rows.return_value = verified   # none, an older one last, no file, and a file with other bytes
+                    self.assertEqual(stays(), "commit on the local writer line, but not in a verified backup yet")
+                archive.rows.return_value = [old, new]
                 git("update-ref", "refs/remotes/origin/develop", "HEAD")
+                self.assertEqual(tool.folders(router, state)[0][0]["ref"], tool.PUSHED)
+                git("update-ref", "refs/remotes/origin/develop", other)
+
+                def estimate():
+                    with contextlib.redirect_stdout(io.StringIO()) as said:
+                        tool.check(*tool.folders(router, state), tool.relying(router))
+                    return said.getvalue()
+                self.assertRegex(estimate(), f"1 that can be trimmed rely on the local writer line.*\\n +{commit[:12]} {one}\\n$")
                 originals["L"]["state"] = "sealed"
                 self.assertEqual(stays(), "originals not verified in the archive")
                 originals["L"]["state"] = "remote_verified"
@@ -122,6 +154,7 @@ class JobCopies(unittest.TestCase):
                 with mock.patch.object(tool.os, "unlink", side_effect=stop_after_one) as stop, self.assertRaises(KeyboardInterrupt):
                     tool.trim(ready, {"deep/named", "kept.txt"})
                 self.assertEqual(len(left()), len(before) - 1)
+                self.assertEqual(estimate().count(one), 1)   # an interrupted one can still be trimmed, and is named once
                 work.rename(folder / "original")
                 work.symlink_to(folder / "original")
                 with self.assertRaises(ValueError):
@@ -144,7 +177,10 @@ class JobCopies(unittest.TestCase):
                 self.assertEqual((left(), (outside / "x").read_text()), (before - gone, "linked/x"))
                 self.assertFalse((work / "deep/er").exists())
                 self.assertTrue((work / "then-empty").is_dir())
+                self.assertRegex(estimate(), f"1 that are trimmed rely on the local writer line.*\\n +{commit[:12]} {one}\\n$")
+                git("update-ref", "refs/remotes/origin/develop", "HEAD")
                 self.assertEqual(tool.folders(router, state), ([], collections.Counter(trimmed=1)))
+                self.assertEqual(tool.relying(router), [])
 
                 with mock.patch.object(storage, "configured", return_value=router), tool.exclusive(router.root / "work"):
                     self.assertEqual(tool.main(["restore", job]), 1)
@@ -179,6 +215,32 @@ class JobCopies(unittest.TestCase):
                 self.assertEqual(tool.named(repo), {one: {"deep/named"}})
                 with self.assertRaises(ValueError):
                     tool.named(outside)
+
+    def test_a_trimmed_folder_stays_listed_after_the_line_was_replaced(self):
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(tool, "ROOT", Path(tmp)):
+            tool.git("init", "-q")
+            empty = tool.git("mktree", input=b"").decode().strip()
+            who = {**os.environ, **{f"GIT_{role}_{what}": "t@example.invalid" for role in ("AUTHOR", "COMMITTER") for what in ("NAME", "EMAIL")}}
+            pushed, replaced, landed = (tool.git("commit-tree", "-m", name, empty, env=who).decode().strip()
+                                        for name in ("pushed", "replaced", "landed"))
+            for ref, commit in ((tool.PUSHED, pushed), (tool.LINE, landed), (f"refs/itl/writer/v1/retained/{replaced}", replaced)):
+                tool.git("update-ref", ref, commit)
+            db = sqlite3.connect(":memory:")
+            db.row_factory = sqlite3.Row
+            db.execute("CREATE TABLE allocations(id, rel, kind, state)")
+            for name, commit, state in (("a", pushed, "trimmed"), ("b", replaced, "trimmed"), ("c", landed, "trimmed"),
+                                        ("d", landed, "restored"), ("e", replaced, "trimming"), ("f", landed, "trimming")):
+                db.execute("INSERT INTO allocations VALUES (?, ?, 'work', 'live')", (name, name))
+                (Path(tmp) / name).mkdir()
+                (Path(tmp) / name / tool.NOTE).write_text(json.dumps({"state": state, "source": commit}))
+            db.execute("INSERT INTO allocations VALUES ('g', 'g', 'work', 'live')"), (Path(tmp) / "g").mkdir()
+            (Path(tmp) / "g" / tool.NOTE).write_text('{"state": "trimmed"}')
+            router = mock.Mock(root=Path(tmp), reader=lambda: contextlib.nullcontext(db))
+            self.assertEqual(found := tool.relying(router), [(replaced, "b"), (landed, "c"), (replaced, "e"), (landed, "f"), ("no commit", "g")])
+            with contextlib.redirect_stdout(io.StringIO()) as said:   # the interrupted trim that can go on is named only once
+                tool.check([{"id": "f", "source": landed, "ref": tool.LINE}], collections.Counter(), found)
+            self.assertEqual([line.split()[-1] for line in said.getvalue().splitlines() if line.startswith("   ")], ["f", "b", "c", "e", "g"])
+            db.close()
 
     def test_incomplete_blob_never_becomes_an_existing_file_on_retry(self):
         with tempfile.TemporaryDirectory() as tmp, tool.directory(tmp, "") as fd:
