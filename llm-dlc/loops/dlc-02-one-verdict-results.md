@@ -41,8 +41,12 @@ Tests above 0.2 seconds haven't run, except the end-to-end test in which the wat
 
 One answer counts, it reaches the loop, and a leg rotation can't redirect an answer that was already chosen.
 
-One case stays open. `answer` doesn't say which question it is for. If a question's time runs out while a watcher thinks
-and the loop asks the next one, the answer goes to the new question. The records show no such case: since assessments are
-kept, all 17 answers after a cycle went to a question that `wait` had shown. A fix would let `wait` print the event's
-number in the command it suggests, and `answer` check it. That changes the watcher's interface, so it is left for a
-decision of its own.
+One case was left for a decision of the user, because it changes the watcher's command. `answer` didn't say which question
+it was for. If a question's time ran out while a watcher was thinking and the loop asked the next one, the answer went to
+the new question. The records show no such case: since assessments are kept, all 17 answers after a cycle went to a
+question that `wait` had shown.
+
+The user decided on the same day to close it. `wait` now prints the question's number in the command, such as `2.3` for
+event 3 of the run's second start. `answer` refuses a number whose question has closed and says which one is open. Without
+a number it refuses too, and prints the whole command. So a watcher who still knows the old form loses one step and no
+question.

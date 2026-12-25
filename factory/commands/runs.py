@@ -29,7 +29,7 @@ def said(r: dict) -> list[str]:
     if r.get("needs"):
         lines.append(f"  needs a person: {cut(r['needs'].get('say'))}")
     if r["question"]:
-        lines.append(f"  asks (question {r['question']['n']}): {r['question']['type']}")
+        lines.append(f"  asks (question {r['question']['number']}): {r['question']['type']}")
     lines.append(f"  cycle {cycle.get('cycle', '-')} {cycle.get('state') or ''}" + (f", last output {cycle['lastOutput']}" if cycle.get("lastOutput") else "")
                  + (f", ${r['spent']:.2f}" if r["spent"] is not None else "") + (f" in {turns['turns']} turns" if turns.get("turns") else ""))
     if not r.get("workspaceGone"):  # its commits and its record went with it
@@ -64,6 +64,8 @@ def wait(name, *, timeout: "SECONDS" = 3300):
 
 
 @command("run answer", CHANGE, replaces=["single_run.py answer"])
-def answer(name, verdict: "continue|stop", *, reason: "TEXT", confidence: "high|medium" = "high"):
-    """Tell a run that asks whether it goes on, and why. For its watcher."""
-    return whole(tool(RUNS, "answer", name, verdict, "--reason", reason, "--confidence", confidence))
+def answer(name, verdict: "continue|stop", *, question: "NUMBER" = "", reason: "TEXT", confidence: "high|medium" = "high"):
+    """Tell a run that asks whether it goes on, and why. For its watcher.
+
+    NUMBER is the question's, as `run wait` prints it. Without it the run gets no answer."""
+    return whole(tool(RUNS, "answer", name, verdict, *(["--question", question] if question else []), "--reason", reason, "--confidence", confidence))

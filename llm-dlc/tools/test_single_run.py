@@ -13,6 +13,7 @@ import io
 import itertools
 import json
 import os
+import shlex
 import shutil
 import subprocess
 import sys
@@ -342,7 +343,7 @@ class ControllerEnd(unittest.TestCase):
                 if told:
                     with contextlib.redirect_stderr(io.StringIO()):  # the raw command can't leave the stop for the agent
                         self.assertEqual(conductor.main(["decide", str(run.dir), str(asked["n"]), "stop", "--reason", "made up"]), 2)
-                self.assertEqual(single_run.cmd_answer(run, "stop", "it goes round in circles", "high"), 0)
+                self.assertEqual(single_run.cmd_answer(run, "stop", "it goes round in circles", "high", f"1.{asked['n']}"), 0)
                 self.assertEqual(conductor.read_verdict(run.dir, asked["n"])["verdict"], "stop")
                 self.assertEqual((run.dir / conductor.STOP).exists(), told)
                 self.assertEqual((run.read().get("stopAsked") or {}).get("reason"), "it goes round in circles" if told else None)
@@ -389,7 +390,7 @@ class ControllerEnd(unittest.TestCase):
         self.assertEqual(says(), [0, 0, 0, 0])
 
     def test_an_answer_that_comes_too_late_stops_nothing(self):
-        watcher = lambda run, n: single_run.cmd_answer(run, "stop", "too late", "high")
+        watcher = lambda run, n: single_run.cmd_answer(run, "stop", "too late", "high", f"1.{n}")
         direct = lambda run, n: conductor.main(["decide", str(run.dir), str(n), "stop", "--reason", "too late"])
         cases = ((watcher, "another answer"), (watcher, "the turn ended"), (watcher, "the next leg asks"),
                  (direct, "another answer"), (direct, "the next leg asks"))
@@ -410,28 +411,69 @@ class ControllerEnd(unittest.TestCase):
                         conductor.append_event(run.dir, type="withdrawn", event=n)
                     else:
                         single_run.prepare_leg_files(run, False, "", "")
+                        run.update(legs=[{}, {}])
                         self.assertEqual(ask(), n, "with the number that the leg before has used")
                     return found
                 patched = mock.patch.object(conductor, at, meanwhile)
                 patched.start()
                 self.addCleanup(patched.stop)
-                self.assertEqual(answer(run, n), 2)
+                try:
+                    self.assertEqual(answer(run, n), 2)
+                except single_run.Problem as no:  # it had closed before the watcher's own look
+                    self.assertIn("no longer open" if late == "the turn ended" else "asked no question", str(no))
                 self.assertNotEqual((conductor.read_verdict(run.dir, n) or {}).get("verdict"), "stop")
                 self.assertFalse((run.dir / conductor.STOP).exists() or (run.dir / conductor.COMMANDS).exists())
                 self.assertIsNone(run.read().get("stopAsked"))
 
     def test_a_watcher_who_comes_second_is_told_which_answer_counts(self):
         run = single_run.Run(Path(self.enterContext(tempfile.TemporaryDirectory())), "fixture")
-        answer = lambda verdict: single_run.cmd_answer(run, verdict, "made up", "high")
+        answer = lambda verdict: single_run.cmd_answer(run, verdict, "made up", "high", "0.1")
         with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()) as err:
-            n = conductor.append_event(run.dir, type="run", needsVerdict=True, deadline=time.time() + 60)["n"]
+            conductor.append_event(run.dir, type="run", needsVerdict=True, deadline=time.time() + 60)
             self.assertEqual((answer("stop"), answer("continue")), (0, 2))
             conductor.append_event(run.dir, type="ended")
             self.assertEqual(answer("continue"), 2)
-            self.assertEqual(err.getvalue(), f"event {n} already has its verdict: stop\n" * 2)
-            conductor.append_event(run.dir, type="run", needsVerdict=True, deadline=time.time() - 1)
-            with self.assertRaisesRegex(single_run.Problem, "past its deadline"):
-                answer("continue")
+            self.assertEqual(err.getvalue(), "event 1 already has its verdict: stop\n" * 2)
+
+    def test_an_answer_names_its_question_and_no_other_gets_it(self):
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        run = single_run.Run(root, "fixture")
+        run.update(loop=dict(started=conductor.now(), pid=os.getpid()), legs=[{}])
+        ask = lambda seconds=60, kind="compaction": conductor.append_event(run.dir, type=kind, needsVerdict=True, deadline=time.time() + seconds)
+        shown = lambda: single_run.next_thing(run, 1e9)["answer"]
+        verdict = lambda n: (conductor.read_verdict(run.dir, n) or {}).get("verdict")
+
+        def says(command):
+            """What a watcher hears who runs the command as it is printed."""
+            words = shlex.split(command.partition(" [")[0].replace("continue|stop", "stop").replace("TEXT", "'made up'"))
+            with contextlib.redirect_stdout(io.StringIO()) as said, contextlib.redirect_stderr(said):
+                return single_run.main(words[2:], root=root), said.getvalue()
+        ask()
+        first = shown()
+        self.assertIn(" --question 1.1 ", first)
+        status, said = says("python3 single_run.py answer fixture stop --reason TEXT")  # as it was before a question had a number
+        self.assertEqual((status, verdict(1)), (1, None))
+        self.assertIn("say which question you answer", said)
+        self.assertEqual((says(said.splitlines()[-1])[0], verdict(1)), (0, "stop"), "it prints the command that works")
+        self.assertEqual(says(first), (2, "event 1 already has its verdict: stop\n"))
+
+        ask(seconds=-1), ask()
+        for number, why in (("1.2", "no longer open"), ("1.9", "asked no question"), ("3", "asked no question"), ("1.x", "asked no question")):
+            status, said = says(first.replace("1.1", number))
+            self.assertEqual((status, verdict(2), verdict(3)), (1, None, None), said)
+            self.assertRegex(said, f"{why}.*Open is question 1.3: `single_run.py wait fixture`")
+        third = shown()
+        conductor.append_event(run.dir, type="withdrawn", event=3)
+        self.assertRegex(says(third)[1], "no longer open: the loop went on without an answer$")
+
+        single_run.prepare_leg_files(run, False, "", "")  # the run is started again, and counts its events from 1
+        run.update(legs=[{}, {}])
+        ask(kind="run")
+        self.assertRegex(says(first)[1], "asked no question 1.1 since it was last started. Open is question 2.1")
+        self.assertIsNone(verdict(1))
+        with contextlib.redirect_stdout(io.StringIO()) as said:
+            single_run.cmd_stop(run, False)
+        self.assertEqual((says(said.getvalue().splitlines()[-1].partition("now: ")[2])[0], verdict(1)), (0, "stop"), "so does `stop`")
 
     def test_wait_uses_the_latest_end_even_when_it_arrives_after_the_first_poll(self):
         with tempfile.TemporaryDirectory() as tmp, mock.patch.object(single_run, "state", return_value={}):
@@ -506,7 +548,10 @@ class SingleRunTest(unittest.TestCase):
                     os.killpg(int(pid), 9)
 
     def tool(self, *args, ok=True):
-        """A command of single_run.py on the made-up checkout: (exit status, what it printed, what it said was wrong)."""
+        """A command of single_run.py on the made-up checkout: (exit status, what it printed, what it said was wrong). An answer
+        names the open question, as in the command that `wait` prints."""
+        if args[0] == "answer" and (asked := conductor.pending((run := single_run.Run(self.root, args[1])).dir)):
+            args += ("--question", single_run.question_number(run.read(), asked))
         out, err = io.StringIO(), io.StringIO()
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
             status = single_run.main([str(a) for a in args], root=self.root)
@@ -1336,9 +1381,9 @@ class TheRecordAndTheSummary(unittest.TestCase):
         self.assertIn("unknown, not empty", unread)
         self.assertIn("- the continue message was last set 2026-11-18T10:22:00Z: Now the tests.", text)
         quiet = single_run.summary({**s, "running": False, "cycle": None, "commits": [], "cycleCosts": {}, "messagesSet": 1,
-                                    "jobs": {"pending": 0, "running": 0, "finished": 0}, "question": {"type": "run", "n": 4}})
+                                    "jobs": {"pending": 0, "running": 0, "finished": 0}, "question": {"type": "run", "number": "1.4"}})
         self.assertIn("· not running", quiet)
-        self.assertIn("a question is open (run, event 4)", quiet)
+        self.assertIn("question 1.4 is open (run)", quiet)
         self.assertNotIn("spend", quiet)
 
     def test_a_text_comes_from_the_command_line_or_a_file_and_a_run_has_a_plain_name(self):

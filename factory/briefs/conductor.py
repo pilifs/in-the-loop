@@ -265,7 +265,7 @@ def cmd_decide(directory: Path, n: int, verdict: str, reason: str, confidence: s
         print(f"event {n} ({event.get('type')}) takes {' or '.join(answers(event))}, not {verdict}", file=sys.stderr)
         return 2
     if verdict == "stop" and event.get("takesStop") and first is None:
-        print("answer this one with `single_run.py answer NAME stop`, which also leaves the stop for the agent", file=sys.stderr)
+        print("answer this one with the command that `single_run.py wait NAME` prints, which also leaves the stop for the agent", file=sys.stderr)
         return 2
     key = _rows(directory), "runs/go-on", directory.name
     by, digest = {"kind": "unknown"}, None

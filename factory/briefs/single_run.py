@@ -33,8 +33,9 @@ is feature-loop.sh's `single-agent`, with this run's directory as its conductor.
         or the session compacted with no commit), `results` and `verification` (the queue, kept as the watcher
         of a brief's run keeps it), a summary (every 30 minutes, or `interval`), or `ended`. Exit 3 with nothing
         after the timeout: wait again.
-    single_run.py answer NAME continue|stop --reason TEXT [--confidence medium]
-        answer the question that is open. The answer is recorded as a decision
+    single_run.py answer NAME continue|stop --question NUMBER --reason TEXT [--confidence medium]
+        answer the question that `wait` has shown, with the command it prints. Once that question has closed the
+        answer is refused, and no other question gets it. The answer is recorded as a decision
         (llm-dlc/decisions/single-NAME.jsonl).
     single_run.py message NAME [TEXT | --file FILE]
         the continue message: print it, with every one before it, or set it. Setting it is for a person at
@@ -1412,7 +1413,8 @@ def state(run: Run, *, jobs: bool = True) -> dict:
             **({"needs": needs} if (needs := needs_now(data)) else {}),
             "elapsed": run_common.span(run_common.now() - first) if first else None, "legs": len(data.get("legs") or []),
             "cycle": under_way,
-            "question": {k: asked.get(k) for k in ("n", "type", "cycle")} if asked and asked.get("needsVerdict") else None,
+            "question": {"number": question_number(data, asked), **{k: asked.get(k) for k in ("n", "type", "cycle")}}
+            if asked and asked.get("needsVerdict") else None,
             **({"stop": stop} if (stop := stopping(run, data)) else {}),
             **({"scratch": {**{k: v for k, v in kept.items() if k not in ("n", "type", "newerFolders")}, "newer": scratch_copy.newer(run.dir, folder)}}
                if (kept := latest(events, "scratch-copy")) else {}),
@@ -1470,7 +1472,7 @@ def summary(s: dict) -> str:
         lines.append(f"- cycle {c['cycle']} {c['state']}{took}: {c['toolCalls'] if c['toolCalls'] is not None else '?'} tool calls"
                      + (f", last output {c['lastOutput']}" if c["lastOutput"] else ""))
     if s["question"]:
-        lines.append(f"- a question is open ({s['question']['type']}, event {s['question']['n']}): the loop waits for its answer")
+        lines.append(f"- question {s['question']['number']} is open ({s['question']['type']}): the loop waits for its answer")
     if stop := s.get("stop"):
         lines.append(f"- a stop was asked at {stop['asked']}. The agent {stop['agent']}")
     if (scratch := s.get("scratch") or {}).get("failed"):
@@ -1513,6 +1515,16 @@ def keeps_queue(run: Run) -> bool:
     return run.read().get("verification") == "on"
 
 
+def question_number(data: dict, event: dict) -> str:
+    """The number of a run's question: its start of the run, and its event there. Each start counts its events from 1 again."""
+    return f"{len(data.get('legs') or [])}.{event['n']}"
+
+
+def answer_command(run: Run, data: dict, event: dict, verdict: str = "") -> str:
+    return (f"python3 llm-dlc/tools/single_run.py answer {run.name} {verdict or '|'.join(conductor.answers(event))} "
+            f"--question {question_number(data, event)} --reason TEXT")
+
+
 def next_thing(run: Run, interval: float) -> dict | None:
     data = run.read()
     if not data:
@@ -1553,8 +1565,7 @@ def next_thing(run: Run, interval: float) -> dict | None:
         if event.get("type") == "ended":
             return ended_reply(event)
         out = {"kind": "question", "event": {**event, "secondsLeft": int(event["deadline"] - time.time())},
-               "answer": f"python3 llm-dlc/tools/single_run.py answer {run.name} {'|'.join(conductor.answers(event))} "
-                         f"--reason TEXT [--confidence medium]"}
+               "answer": answer_command(run, data, event) + " [--confidence medium]"}
         if event.get("type") == "run":
             out["cycle"] = assessment(run, event)
             conductor.keep_assessment(run.dir, event["n"], out["cycle"])
@@ -1642,17 +1653,28 @@ def cmd_wait(run: Run, interval: float | None, timeout: float) -> int:
 
 # -- what the watcher does
 
-def cmd_answer(run: Run, verdict: str, reason: str, confidence: str) -> int:
-    event = conductor.pending(run.dir)
-    if event is None or not event.get("needsVerdict"):  # none is open: was another watcher first?
-        event = next((e for e in reversed(conductor.read_events(run.dir)) if e.get("needsVerdict")), None)
-        if event is None or conductor.read_verdict(run.dir, event["n"]) is None:
+def cmd_answer(run: Run, verdict: str, reason: str, confidence: str, question: str = "") -> int:
+    """Answer the question with this number, as `wait` shows it. If it has closed, no other question gets the answer."""
+    opened = conductor.pending(run.dir)
+    opened = opened if opened and opened.get("needsVerdict") else None
+    data = run.read()  # after the question: if the run was started again in between, its number no longer fits
+    if not question:
+        if opened is None:
             raise Problem(f"no question of the run {run.name} is open (one that was is past its deadline: the loop went on without an answer)")
+        raise Problem(f"say which question you answer. Open is one of type {opened['type']}, asked at {opened['time']}. If you have judged that one:\n"
+                      f"{answer_command(run, data, opened, verdict)}")
+    start, _, n = question.partition(".")
+    event = conductor.numbered(run.dir, int(n)) if n.isdecimal() and start == str(len(data.get("legs") or [])) else None
+    instead = f". Open is question {question_number(data, opened)}: `single_run.py wait {run.name}` shows it" if opened else ""
+    if event is None:
+        raise Problem(f"the run {run.name} has asked no question {question} since it was last started{instead}")
+    if event != opened and conductor.read_verdict(run.dir, event["n"]) is None:  # one with a verdict says so below
+        raise Problem(f"question {question} is no longer open: the loop went on without an answer{instead}")
     if verdict not in conductor.answers(event):
-        raise Problem(f"the open question ({event.get('type')}) takes {' or '.join(conductor.answers(event))}, not {verdict}")
+        raise Problem(f"question {question} ({event.get('type')}) takes {' or '.join(conductor.answers(event))}, not {verdict}")
     first = None
     if verdict == "stop" and event.get("takesStop"):  # during a turn: its agent is told, and the run counts as stopped
-        first = functools.partial(queue_command, run, run.read(), "stop", stop={"now": False, "reason": reason}, locked=True)
+        first = functools.partial(queue_command, run, data, "stop", stop={"now": False, "reason": reason}, locked=True)
     status = conductor.cmd_decide(run.dir, event["n"], verdict, reason, confidence, event, first)
     if first and status == 0:
         say_stopping(run)
@@ -1668,8 +1690,8 @@ def cmd_message(run: Run, text: str | None) -> int:
         return 0
     if not person_at_terminal():
         raise Problem("refused: the continue message is a person's to change, from their own terminal. A watcher never "
-                      "sets it: if the run should not go on as the message stands, end it (`answer NAME stop`, or "
-                      "`stop NAME`) and say why")
+                      "sets it: if the run should not go on as the message stands, end it (answer its question with "
+                      "`stop`, or `stop NAME`) and say why")
     changed = set_message(run, text, "by a person, from their terminal")
     cycle = current_cycle(run) if run.running() else None
     when = (f"cycle {cycle['cycle']} is under way and is not interrupted: the message is read when cycle {cycle['cycle'] + 1} starts"
@@ -1778,7 +1800,7 @@ def cmd_stop(run: Run, now: bool, reason: str | None = None) -> int:
               f"not committed stays in its working copy")
     asked = conductor.pending(run.dir)
     if asked and asked.get("type") == "run":
-        print(f"a question is open (event {asked['n']}): answer it `stop`, which ends the run now")
+        print(f"a question is open. This ends the run now: {answer_command(run, data, asked, 'stop')}")
     return 0
 
 
@@ -2383,6 +2405,7 @@ def build_parser() -> argparse.ArgumentParser:
     w.add_argument("--timeout", type=float, default=3300, help="seconds (default 3300, under an hour)")
     a = named("answer", "answer the open question")
     a.add_argument("verdict", choices=("continue", "stop"))
+    a.add_argument("--question", metavar="NUMBER", default="", help="the question's number, as `wait` prints it")
     a.add_argument("--reason", required=True)
     a.add_argument("--confidence", choices=("high", "medium"), default="high")
     m = named("message", "print the continue message, or, for a person at their own terminal, set it")
@@ -2445,7 +2468,7 @@ def main(argv: list[str] | None = None, root: Path = REPO) -> int:
         if args.command == "wait":
             return cmd_wait(run, args.interval, args.timeout)
         if args.command == "answer":
-            return cmd_answer(run, args.verdict, args.reason, args.confidence)
+            return cmd_answer(run, args.verdict, args.reason, args.confidence, args.question)
         if args.command == "message":
             return cmd_message(run, text_of(args.text, args.file, "the message"))
         if args.command == "status":

@@ -96,8 +96,8 @@ class Runs(unittest.TestCase):
                 "session": "s", "cycle": {"cycle": 2, "state": "ended"}, "question": None, "spent": None, "turnCosts": None, "commits": [], **more}
 
     def test_a_run_at_work_says_what_it_asks_and_one_that_ended_whether_it_landed(self):
-        working = runs.said(self.run_(running=True, question={"n": 3, "type": "stop"}, spent=2.0, turnCosts={"turns": 4}, commits=["abc Do it"]))
-        self.assertEqual(working, ["a  running for 2 h", "  claude m  in w, session s", "  asks (question 3): stop",
+        working = runs.said(self.run_(running=True, question={"number": "1.3", "type": "run"}, spent=2.0, turnCosts={"turns": 4}, commits=["abc Do it"]))
+        self.assertEqual(working, ["a  running for 2 h", "  claude m  in w, session s", "  asks (question 1.3): run",
                                    "  cycle 2 ended, $2.00 in 4 turns", "  commits: 1, last: Do it"])
         self.assertIn("ended 2 Jan 2020, not landed", runs.said(self.run_())[0])
         self.assertIn("landed as 0123456789ab", runs.said(self.run_(landed="0123456789abcdef"))[0])
