@@ -176,8 +176,10 @@ def _beyond(some, other):
 
 def _apart(old, new):
     """The values of both sides as short texts. Where both would show the same one, a string gets its quotes: "1" is not 1."""
-    both = {*map(_short, old)} & {*map(_short, new)}
-    return [[_short(json.dumps(x, ensure_ascii=False)) if _short(x) in both else _short(x) for x in some] for some in (old, new)]
+    shown = [_short(x) for x in old], [_short(x) for x in new]
+    both = set(shown[0]).intersection(shown[1])
+    return [[_short(json.dumps(x, ensure_ascii=False)) if isinstance(x, str) and text in both else text for x, text in zip(some, texts)]
+            for some, texts in zip((old, new), shown)]
 
 
 def _short(value):

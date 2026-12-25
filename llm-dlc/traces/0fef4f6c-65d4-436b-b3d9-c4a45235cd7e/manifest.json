@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2026-12-25T23:21:16.954Z",
-  "duration_seconds": 228271,
+  "ended": "2026-12-25T23:22:12.650Z",
+  "duration_seconds": 228326,
   "stats": {
     "turns": 81,
-    "api_calls": 1441,
-    "tool_calls": 1956,
+    "api_calls": 1442,
+    "tool_calls": 1957,
     "tool_errors": 30,
     "compactions": 14,
     "peak_context_tokens": 567004,
     "usage": {
-      "input_tokens": 3034,
-      "output_tokens": 2249085,
-      "cache_read_input_tokens": 465069794,
-      "cache_creation_input_tokens": 7902206
+      "input_tokens": 3036,
+      "output_tokens": 2250996,
+      "cache_read_input_tokens": 465251046,
+      "cache_creation_input_tokens": 7904855
     }
   },
   "tools": {
-    "Bash": 1914,
+    "Bash": 1915,
     "TaskStop": 14,
     "ToolSearch": 10,
     "Read": 4,
@@ -245,24 +245,24 @@
     {
       "index": 14,
       "started": "2026-12-25T23:14:27.101Z",
-      "ended": "2026-12-25T23:21:16.954Z",
+      "ended": "2026-12-25T23:22:12.650Z",
       "turns": 0,
-      "api_calls": 12,
+      "api_calls": 13,
       "usage": {
-        "input_tokens": 24,
-        "output_tokens": 19322,
-        "cache_read_input_tokens": 1780516,
-        "cache_creation_input_tokens": 159703
+        "input_tokens": 26,
+        "output_tokens": 21233,
+        "cache_read_input_tokens": 1961768,
+        "cache_creation_input_tokens": 162352
       },
-      "peak_context_tokens": 181254
+      "peak_context_tokens": 183903
     }
   ],
   "log": {
-    "sha256": "46eb48bf8cede5f0968998ec81c4cf8bdfe7ff6f1a134caaa9484def9ce32d25",
-    "bytes": 17036203,
-    "lines": 15506,
+    "sha256": "bed5c60e44069ed4f2bc8f8f28061c55bd701874e3a9983620220a754d5d617e",
+    "bytes": 17045914,
+    "lines": 15514,
     "gzip_bytes": null,
-    "cutId": "5ab02ca3313a6b86b0e79d1be509f42777e6f9f9c334773d9dc29830cb1d0de6",
+    "cutId": "512d0a157ad3064b7251141a068c168d1a9eb8084a4d2f40b7407c1eb608b071",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -1443,6 +1443,14 @@
       "summary": "Tag a test file without importing cost twice",
       "body": "test_costs.py tag added a second import of cost to a file whose own import is spelled another way. It now finds any import of cost from cost_tier. The 35 files that already have it twice stay as they are.\n\nAlso from the log review: test_prune_workspaces.py and test_dark_jobs.py can be started directly, and the benchmark's guide names the 161 claims that conformance.json has. The round's results page now says which numbers were measured on this machine, and names the options of replay.py break correctly.\n\nTested with made-up files. Both test files were started with -h, which imports them and runs nothing. The quick tests that this reaches pass.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "46eb48bf8cede5f0968998ec81c4cf8bdfe7ff6f1a134caaa9484def9ce32d25"
+    },
+    {
+      "change_id": "ykmxqtqqwkxnvpuvwkrkkzqzluxqlvvr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Recognize the full path of the cost import",
+      "body": "Two details from la-r's review. test_costs.py tag now also recognizes 'from lib.tools.cost_tier import cost', and doesn't take another name renamed to cost for it. The explanation of a replay's difference writes each value out once, not three times.\n\nTested with made-up files. Random pairs of values gave the same verdict as before. The quick tests that this reaches pass, and so do the replays.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "bed5c60e44069ed4f2bc8f8f28061c55bd701874e3a9983620220a754d5d617e"
     }
   ],
   "logs": {
@@ -2622,6 +2630,15 @@
       "lines": 15506,
       "gzip_bytes": null,
       "cutId": "5ab02ca3313a6b86b0e79d1be509f42777e6f9f9c334773d9dc29830cb1d0de6",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "bed5c60e44069ed4f2bc8f8f28061c55bd701874e3a9983620220a754d5d617e": {
+      "url": null,
+      "bytes": 17045914,
+      "lines": 15514,
+      "gzip_bytes": null,
+      "cutId": "512d0a157ad3064b7251141a068c168d1a9eb8084a4d2f40b7407c1eb608b071",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }

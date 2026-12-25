@@ -632,7 +632,8 @@ def cost_decorators(src: str, rel: str, rows: dict, root: Path | None = ROOT) ->
     elif tagged and not block:
         tree = ast.parse(src)
         imports = [n for n in tree.body if isinstance(n, (ast.Import, ast.ImportFrom))]
-        if any(getattr(n, "module", None) == "cost_tier" and any((a.asname or a.name) == "cost" for a in n.names) for n in imports):
+        if any(getattr(n, "module", None) in ("cost_tier", "lib.tools.cost_tier")
+               and any(a.name == "cost" and a.asname in (None, "cost") for a in n.names) for n in imports):
             return src, changed  # the file has its own way to import it
         imported = {a.asname or a.name for n in imports for a in n.names}
         if not {"sys", "Path"} <= imported:
