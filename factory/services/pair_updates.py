@@ -46,8 +46,8 @@ def capture(work, authority, path, repository):
                                  for e in journal.events if e.kind == "PairAssigned"))
             evidence.require(all(b.active_generation > 0 for b in bindings))
             cut = updates.prepare(replace(journal, bindings=bindings))
-            invalid = invalid_ranges(authority, cut)
             line = evidence.writer(authority, *updates.writer_inputs(cut))
+            invalid = () if line.problem else invalid_ranges(authority, cut)
             _, _, (status,) = evidence.ask(work, [{"status": {}}], cut)
             evidence.require(status["events"] == cut.seq and status["paused"] is cut.paused)
             if path.read_text().strip() != repository:

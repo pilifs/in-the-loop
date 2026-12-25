@@ -94,6 +94,35 @@ class Notices(unittest.TestCase):
         self.assertEqual(row(HAND, replaced, bindings=(LEFT_W, R), writer=LANDED)["kind"], "check")
         self.assertEqual(row(fresh, replaced, bindings=(LEFT_W, R), writer=LANDED)["kind"], "included")
 
+    def test_silent_replacement_keeps_the_open_seat_and_generation(self):
+        def change(actor, generation):
+            return row(bindings=(replace(W, owner=actor, generation=generation), R))
+
+        silent = change("new", 2)
+        self.assertEqual((silent["open"], silent["uncertain"], silent["kind"]), (["Cedar", "Oak"], [], "check"))
+        self.assertNotEqual(silent["material"], change("new", 3)["material"])
+        self.assertNotEqual(silent["material"], change("another", 2)["material"])
+        self.assertNotEqual(change("", 2)["material"], change("", 3)["material"])
+
+    def test_move_grace_lasts_only_until_the_desk_would_ask_for_a_check(self):
+        def moving(at, now=61000):
+            event = Fact(4, "move", "PairMove", "w", at=at, actor="one")
+            cut = updates.prepare(journal(HAND, event, bindings=(replace(W, moving="move"), R)))
+            return updates.board(cut, LANDED, now)["updates"][0]
+
+        self.assertEqual(moving(1001)["kind"], "active")
+        for at in (1000, 0, 61001):
+            self.assertEqual(moving(at)["kind"], "check")
+
+    def test_missing_worker_evidence_and_blocker_are_both_visible(self):
+        blocked = replace(REVIEW, state="blocked")
+        second = replace(WORKER, seq=5, member="x", id="x", seat="Pine", actor="three")
+        for item in [row(blocked, CLOSE_W, bindings=(LEFT_W, R)),
+                     row(blocked, second, bindings=(W, R, Binding("x", True, 1, "three")))]:
+            self.assertEqual(item["kind"], "check")
+            self.assertIn("Oak", item["message"])
+            self.assertIn("handoff", item["message"])
+
     def test_supersession_and_resumption_retire_the_earlier_match(self):
         later = replace(HAND, seq=5, id="later")
         self.assertEqual(row(HAND, REVIEW), row(HAND, REVIEW, later, writer=replace(OUTSIDE, line=OTHER)))
@@ -281,7 +310,12 @@ class Capture(unittest.TestCase):
         result = self.capture()
         self.assertEqual((result["problems"], result["updates"][0]["kind"]), (["writer-moved"], "check"))
         self.authority.look.side_effect = OSError("private")
+        self.authority.ancestor.reset_mock()
+        self.authority.ancestor.side_effect = OSError("private")
         lost = self.capture()
+        self.authority.ancestor.assert_not_called()
+        self.assertIn("Inclusion", lost["updates"][0]["message"])
+        self.assertIsNone(lost["cut"]["line"])
         self.assertEqual(lost["problems"], ["writer-unavailable"])
         self.assertIsNone(lost["updates"][0]["integration"])
 
@@ -297,7 +331,7 @@ class Capture(unittest.TestCase):
         self.assertEqual(merged["updates"][0]["integration"], "indirect")
         self.authority.ancestor.side_effect = lambda a, b: (a, b) != (BASE, HEAD)
         self.assertEqual(self.capture()["updates"][0]["kind"], "check")
-        self.authority.ancestor.side_effect = [OSError("missing base"), True]
+        self.authority.ancestor.side_effect = [True, OSError("missing base")]
         self.assertEqual(self.capture()["updates"][0]["kind"], "check")
 
 

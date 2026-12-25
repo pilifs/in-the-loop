@@ -33,16 +33,14 @@ def prepare(journal: pairs.Journal) -> pairs.Journal:
     bindings = {b.member: b for b in journal.bindings}
     require(len(bindings) == len(journal.bindings) and bindings.keys() <= assignments.keys())
     owners, live = {}, set()
-    last = pairs.progress(journal.events)
     for member, b in bindings.items():
         assigned = assignments[member]
         if b.active:
             require(assigned.seat not in live and member not in closed)
             live.add(assigned.seat)
-            if b.owner and b.generation > 0 and (member in last or assigned.actor == b.owner):
+            if b.owner and b.generation > 0:
                 owners[member] = b.owner
             else:
-                # In particular, a silent replacement has no fresh assignment event.
                 bindings[member] = replace(b, owner="")
         elif closed.get(member):
             owners[member] = closed[member]
@@ -84,7 +82,7 @@ def other_bases(seats, handoff, events):
     return sorted(bases)
 
 
-def notice(row, cut, writer, bindings, last, invalid):
+def notice(row, cut, writer, owners, last, silent, invalid):
     seats = row["seats"]
     active = [p for p in seats if p["active"]]
     uncertain = [p["seat"] for p in seats if p["active"] is None]
@@ -100,14 +98,13 @@ def notice(row, cut, writer, bindings, last, invalid):
     different = []
 
     def show(kind, text, integration=None):
-        owners = []
-        for person in active:
-            b = bindings[person["assignment"]]
-            owners.append((b.member, b.owner, b.generation, b.active_generation))
+        # Never import a later assignment's generations through a closed seat.
+        identities = [(p["assignment"], owners.get(p["assignment"]) if p["active"] is not False else "closed")
+                      for p in seats]
         message = " ".join(filter(None, (blocker, text)))
         if different:
             message += " Review reported from a different base."
-        version = key([row["subject"], owners, scope, kind, message, integration, different])
+        version = key([row["subject"], identities, scope, kind, message, integration, different])
         return dict(team=row["team"], round=row["round"], open=[p["seat"] for p in active],
                     uncertain=uncertain, kind=kind, message=message, material=version,
                     handoff=scope, review=review, otherReviewBases=different, integration=integration)
@@ -116,15 +113,18 @@ def notice(row, cut, writer, bindings, last, invalid):
         return show("check", "Work journal paused.")
     if uncertain or set(row["problems"]) - {"writer-conflict", "writer-unknown", "writer-base-unknown"}:
         return show("check", "Check assignment, ownership or report evidence.")
-    if any(p["moving"] for p in active):
-        return show("blocked" if blockers else "active", "Workspace move in progress.")
+    if any(p["assignment"] in silent for p in active):
+        return show("check", "The new owner has not reported yet.")
+    if any(a["reason"] == "check-move" for a in row["actions"]):
+        return show("check", "Check the pending workspace move.")
+    if not worker:
+        return show("check", "Check who owns the handoff.")
+    if not worker["active"] and not handoff:
+        return show("check", "Worker closed without a current handoff.")
+    moving = any(p["moving"] for p in active)
     if not handoff:
-        if blockers:
-            return show("blocked", "")
-        if not worker:
-            return show("check", "Check who owns the handoff.")
-        if not worker["active"]:
-            return show("check", "Worker closed without a current handoff.")
+        if moving or blockers:
+            return show("blocked" if blockers else "active", "Workspace move in progress." if moving else "")
         progress = [report.state, report.phase, report.revision[:12]] if report else ["assigned"]
         return show("active", " ".join(filter(None, [worker["seat"], *progress])) + ".")
 
@@ -136,13 +136,19 @@ def notice(row, cut, writer, bindings, last, invalid):
     label = full_sha(rev)[:12]
     if base == rev:
         return show("check", f"{label} has no change from its base.", "no-change")
+    if writer.problem:
+        return show("check", f"Inclusion of {label} could not be verified.")
     if base in writer.replaced_bases or row["baseReplaced"]:
         return show("check", f"{label} is based on replaced history.")
     if base in writer.unknown_bases or (base, rev) in invalid:
         return show("check", f"The base of {label} could not be verified.")
     state = result["state"]
-    if writer.problem or state not in (*pairs.INCLUDED, "outside"):
+    if state == "conflict":
+        return show("check", f"Writer evidence conflicts for {label}.", state)
+    if state not in (*pairs.INCLUDED, "outside"):
         return show("check", f"Inclusion of {label} could not be verified.")
+    if moving:
+        return show("blocked" if blockers else "active", "Workspace move in progress.")
     different = other_bases(active, report, cut.events)
     if state in pairs.INCLUDED:
         detail = {"accepted": "", "satisfied": " It was already included.",
@@ -156,15 +162,21 @@ def notice(row, cut, writer, bindings, last, invalid):
 
 def board(cut, writer, now_ms, invalid=()):
     """Project a prepared journal. A problem never falls back to an earlier success."""
-    if not writer.problem:
+    if writer.problem:
+        writer = pairs.Writer("", "", problem=writer.problem)
+    else:
         full_sha(writer.line)
         full_sha(writer.journal)
         if len({r.incoming for r in writer.results}) != len(writer.results):
             raise ValueError("contradictory writer results")
     view = pairs.evaluate(cut, writer, now_ms)
-    bindings = {b.member: b for b in cut.bindings}
+    owners = {b.member: (b.owner, b.generation, b.active_generation) for b in cut.bindings}
     last = pairs.progress(cut.events)
-    rows = [notice(row, cut, writer, bindings, last, invalid) for row in view["rounds"] if not row["closed"]]
+    # Keep the confirmed assignment visible. An eventless replacement still
+    # needs its own first report, even if the original owner never reported.
+    silent = {e.id for e in cut.events if e.kind == "PairAssigned" and e.id not in last
+              and e.id in owners and owners[e.id][0] != e.actor}
+    rows = [notice(row, cut, writer, owners, last, silent, invalid) for row in view["rounds"] if not row["closed"]]
     rows.sort(key=lambda r: (ORDER.index(r["kind"]), r["team"], r["round"]))
     problems = [p for p in (writer.problem, "journal-paused" if cut.paused else "") if p]
     return dict(schema="factory.pairs.updates/v1", observedAt=now_ms, cut=view["cut"], problems=problems, updates=rows)
