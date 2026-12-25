@@ -504,6 +504,7 @@ impl Sat for Slow {
 /// A solver for tests: CaDiCaL that gives no answer to a call limited to little work, as if every such question were hard.
 #[cfg(test)]
 pub struct Brief {
+    threshold: u64,
     inner: Cadical,
     work: Option<u64>,
 }
@@ -511,7 +512,11 @@ pub struct Brief {
 #[cfg(test)]
 impl Brief {
     pub fn boxed() -> Box<dyn Sat> {
-        Box::new(Brief { inner: Cadical::new(), work: None })
+        Box::new(Brief { inner: Cadical::new(), work: None, threshold: 1_000 })
+    }
+
+    pub fn no_probes() -> Box<dyn Sat> {
+        Box::new(Brief { inner: Cadical::new(), work: None, threshold: u64::MAX })
     }
 }
 
@@ -543,7 +548,7 @@ impl Sat for Brief {
     }
 
     fn solve(&mut self, assumptions: &[Lit]) -> Option<bool> {
-        if self.work.is_some_and(|work| work < 1_000) { None } else { self.inner.solve(assumptions) }
+        if self.work.is_some_and(|work| work < self.threshold) { None } else { self.inner.solve(assumptions) }
     }
 
     fn value(&self, lit: Lit) -> Option<bool> {

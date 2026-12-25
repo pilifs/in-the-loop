@@ -271,7 +271,27 @@ public final class L {
         try { thrown(5000); throw new AssertionError(); } catch (ArrayIndexOutOfBoundsException expected) {}
     }
 
+    public static int g36(int a, int b, int c) {
+        do { } while ((long) a * (long) b == 68988439549L || c > 0);
+        int k = 0; while (k < 5000) k++;
+        return 1;
+    }
+
+    public static int g6(int a, int b, int c) {
+        do { } while ((long) a * (long) b == 6L || c > 0);
+        int k = 0; while (k < 5000) k++;
+        return 1;
+    }
+
+    public static int f2(int q, int n) {
+        int i = 0;
+        while (i < n) { if (i == 70000) q = q & 0xffff; i++; }
+        return (i > 5000 && q == 65536) ? 1 : 0;
+    }
+
     public static void main(String[] args) {
+        if (f2(65536, 5001) != 1) throw new AssertionError();
+        if (g36(0, 0, 0) != 1 || g6(0, 0, 0) != 1) throw new AssertionError();
         checkOuter();
         System.out.println("late=" + late(6) + " callee=" + callee(7) + " aliased=" + aliased(5) + " twoCells=" + twoCells(4) + " boxed=" + boxed(6) + " nested=" + nested(5, 5) + " large=" + large(4)
             + " apart=" + apart(6) + " wraps=" + wraps(4) + " overtakes=" + overtakes(6) + " excused=" + excused(7, 3) + " latched=" + latched(7, 9) + " initialized=" + initialized(7) + " joined=" + joined(5, 0) + " written=" + written(6, 0));

@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-25T16:08:52.431Z",
-  "ended": "2026-12-25T18:27:40.310Z",
-  "duration_seconds": 8328,
+  "ended": "2026-12-25T18:29:51.492Z",
+  "duration_seconds": 8459,
   "stats": {
     "turns": 6,
-    "api_calls": 741,
-    "tool_calls": 1407,
+    "api_calls": 755,
+    "tool_calls": 1433,
     "tool_errors": 26,
     "compactions": 3,
     "peak_context_tokens": 427992,
     "usage": {
-      "input_tokens": 1418477,
-      "output_tokens": 215248,
-      "cache_read_input_tokens": 193472532,
+      "input_tokens": 1433585,
+      "output_tokens": 219216,
+      "cache_read_input_tokens": 196474894,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 733,
-    "Bash": 638,
+    "exec": 747,
+    "Bash": 650,
     "apply_patch": 36
   },
   "files_touched": [
@@ -103,24 +103,24 @@
     {
       "index": 3,
       "started": "2026-12-25T17:59:19.005Z",
-      "ended": "2026-12-25T18:27:40.310Z",
+      "ended": "2026-12-25T18:29:51.492Z",
       "turns": 2,
-      "api_calls": 97,
+      "api_calls": 111,
       "usage": {
-        "input_tokens": 200542,
-        "output_tokens": 28264,
-        "cache_read_input_tokens": 13519045,
+        "input_tokens": 215650,
+        "output_tokens": 32232,
+        "cache_read_input_tokens": 16521407,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 209020
+      "peak_context_tokens": 224057
     }
   ],
   "log": {
-    "sha256": "cdb21a42ccd95375bb2ac1e92c0fef4d5f1630866089b70e198c482ce42df2ac",
-    "bytes": 11420255,
-    "lines": 5984,
+    "sha256": "64108d1f9bb8180ffb2cc92dd36af9b9df73bf10129e81ec36a182c1d79a40ee",
+    "bytes": 11547038,
+    "lines": 6084,
     "gzip_bytes": null,
-    "cutId": "156539f43b9b150fee8694efa5ac0223adac04f002d9522ef6acd668a8933233",
+    "cutId": "9a20f5a873c4615fabfdf9f831a55aeaf1cf4ed64f1172013376469e347b2ecf",
     "generation": 1,
     "stream": "01a2adf6-55c3-7362-b931-6886f6752877"
   },
@@ -325,6 +325,14 @@
       "summary": "Refuse loop summaries across a crossing backward branch",
       "body": "An exit must not lead to another iteration that the induction step never ran. Reject intervals with a backward entry through the tail, a branch to a lower head from inside or an exception transfer that could re-enter. Check this before summary reuse too.\n\nThe JVM witnesses exercise a late write, a throw and a retry after a repair. The baseline incorrectly verified the first at both bounds. Checked the witnesses, compiled the countermodels and ran the quick Python checks, inventory lint and saved replays. Checker regression tests follow through the queue.",
       "log_sha256": "cdb21a42ccd95375bb2ac1e92c0fef4d5f1630866089b70e198c482ce42df2ac"
+    },
+    {
+      "change_id": "kzkqulunxkkszkwwzrmulukktqzsstwo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep the exit when a sibling branch ends at a covered loop",
+      "body": "A switch target or an undecided backward branch now takes its jump when its own path runs. Its end can no longer replace the path through the remaining cases or the exit. Deliver a probe's back edge to induction and settle undecided targets before using their models. Also keep the immediate end of a throwing or unsupported sibling and preserve the uncertainty of assumed returns there.\n\nAdded an undecided-probe regression for both branch instructions and Java controls for the difficult product and the weakened entry condition. Checked the JVM witnesses, compilation, quick Python checks, tier lint and saved replays. Native comparisons follow through the queue.",
+      "log_sha256": "64108d1f9bb8180ffb2cc92dd36af9b9df73bf10129e81ec36a182c1d79a40ee"
     }
   ],
   "logs": {
@@ -550,6 +558,15 @@
       "lines": 5984,
       "gzip_bytes": null,
       "cutId": "156539f43b9b150fee8694efa5ac0223adac04f002d9522ef6acd668a8933233",
+      "stream": "01a2adf6-55c3-7362-b931-6886f6752877",
+      "generation": 1
+    },
+    "64108d1f9bb8180ffb2cc92dd36af9b9df73bf10129e81ec36a182c1d79a40ee": {
+      "url": null,
+      "bytes": 11547038,
+      "lines": 6084,
+      "gzip_bytes": null,
+      "cutId": "9a20f5a873c4615fabfdf9f831a55aeaf1cf4ed64f1172013376469e347b2ecf",
       "stream": "01a2adf6-55c3-7362-b931-6886f6752877",
       "generation": 1
     }

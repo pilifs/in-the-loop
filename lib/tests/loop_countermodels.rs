@@ -233,3 +233,16 @@ fn a_continue_to_an_outer_loop_cannot_hide_a_write_or_a_throw() {
         assert_ne!(answer.verdict, Verdict::Verified, "{name}: {}", answer.output);
     }
 }
+
+#[test]
+fn loop_exits_survive_a_weaker_entry_and_a_backwards_test() {
+    jvmcontract::tool_tier!();
+    let Some(folder) = classes() else { return };
+    assert!(Command::new("java").arg("-cp").arg(folder).arg("lo.L").status().unwrap().success());
+    let weakened = check("f2", "q >= 0 && q <= 65536 && n >= 0 && n <= 1000000", "result == 0", 2);
+    assert_eq!(weakened.verdict, Verdict::Violation, "{}", weakened.output);
+    // The large product is expensive. Use the small one here and exercise an
+    // undecided probe directly in a_covered_jump_cannot_end_its_sibling_branch.
+    let easy = check("g6", "true", "result == 0", 1);
+    assert_eq!(easy.verdict, Verdict::Violation, "{}", easy.output);
+}

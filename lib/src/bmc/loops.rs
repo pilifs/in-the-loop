@@ -373,6 +373,8 @@ pub(super) struct Known {
 /// What a path has next that waits to be gone on with, before any instruction.
 #[derive(Debug, Clone)]
 pub(super) enum Due {
+    /// Only the branch that takes this jump may end at a covered loop head.
+    Jump(u32),
     /// An invariant of the loop whose bound it went past ([`Engine::cover`]).
     Invariant(Wanted),
     /// It is back at the head of a loop, the first number, from the second, in a state of another structure than the iteration

@@ -2521,6 +2521,12 @@ impl<'a> Engine<'a> {
                         path.resumed = false;
                         self.cover(&mut path, &wanted)?
                     }
+                    loops::Due::Jump(target) => match self.jump(&mut path, target)? {
+                        Some(End::Back(head, _)) if path.probing.as_ref().is_some_and(|p| p.is(path.frames.len(), head)) => {
+                            return Ok(End::Back(head, Some(Box::new(path))));
+                        }
+                        end => end,
+                    },
                     loops::Due::Return(head, from) => self.back_at(&mut path, head, from)?,
                     loops::Due::Violation(cond, platform) => Some(End::Violation(cond, platform)),
                 };
@@ -3505,7 +3511,7 @@ impl<'a> Engine<'a> {
             }
             match MethodDescriptor::parse(descriptor).map(|d| d.ret) {
                 Ok(Type::Object(class)) => {
-                    let r = engine.alloc(path, &class);
+                    let r = engine.assumed(path, &class);
                     engine.push(path, Val::R(Some(r)));
                 }
                 Ok(Type::Void) => {}
@@ -3539,10 +3545,11 @@ impl<'a> Engine<'a> {
             }
             Sides::Undecided { model_takes_then: false } => {
                 let twin = self.split_undecided(path, c, false);
-                if let Some(mut twin) = self.settle(twin)? {
-                    if met(self, &mut twin)?.is_none() {
-                        self.pending.push(twin);
-                    }
+                if let Some(twin) = self.settle(twin)? {
+                    let mut continuing = std::mem::replace(path, twin);
+                    go_on(self, &mut continuing);
+                    self.pending.push(continuing);
+                    return met(self, path);
                 }
                 go_on(self, path);
                 Ok(None)
@@ -3583,9 +3590,11 @@ impl<'a> Engine<'a> {
                 // The throwing side cannot wait undecided: whether the exception leaves the harness is judged as
                 // it is thrown.
                 let twin = self.split_undecided(path, c, false);
-                if let Some(mut twin) = self.settle(twin)? {
-                    throw(self, &mut twin, exception)?;
-                    self.pending.push(twin);
+                if let Some(twin) = self.settle(twin)? {
+                    let mut continuing = std::mem::replace(path, twin);
+                    go_on(self, &mut continuing);
+                    self.pending.push(continuing);
+                    return throw(self, path, exception);
                 }
                 go_on(self, path);
                 Ok(None)
@@ -7504,6 +7513,14 @@ impl<'a> Engine<'a> {
         true
     }
 
+    /// Run a branch's jump on that branch alone. In particular, a back edge can
+    /// finish an induction step while the fall-through still reaches an assertion.
+    /// next_path settles a deferred branch before jump uses any of its models.
+    fn queue_jump(&mut self, mut branch: Path, target: u32) {
+        branch.due = Some(Box::new(loops::Due::Jump(target)));
+        self.pending.push(branch);
+    }
+
     fn conditional(&mut self, path: &mut Path, c: Lit, target: u32) -> Step {
         let frame = path.frames.last().expect("a frame");
         let then = *frame.code.index.get(&target).ok_or_else(|| Stop::Unsupported(format!("jump to no instruction at pc {target}")))?;
@@ -7536,18 +7553,8 @@ impl<'a> Engine<'a> {
                     return self.jump(path, target);
                 }
                 Sides::Undecided { model_takes_then: false } => {
-                    let mut twin = self.split_undecided(path, c, false);
-                    if let Some(end) = self.jump(&mut twin, target)? {
-                        // The twin hit the unwinding bound, which counts only if it is feasible.
-                        if !matches!(end, End::Infeasible) {
-                            if let Some(twin) = self.settle(twin)? {
-                                *path = twin;
-                                return Ok(Some(end));
-                            }
-                        }
-                    } else {
-                        self.pending.push(twin);
-                    }
+                    let twin = self.split_undecided(path, c, false);
+                    self.queue_jump(twin, target);
                     path.frames.last_mut().expect("a frame").at = fall;
                     return Ok(None);
                 }
@@ -7564,16 +7571,8 @@ impl<'a> Engine<'a> {
             let c = self.b.eq(&key, &k);
             match self.sides(path, c)? {
                 Sides::Both { then_models, else_models } => {
-                    let mut twin = self.split(path, c, then_models, else_models, true);
-                    if let Some(end) = self.jump(&mut twin, target)? {
-                        if !matches!(end, End::Infeasible) {
-                            // The twin hit the unwinding bound: report it as the path's own end.
-                            *path = twin;
-                            return Ok(Some(end));
-                        }
-                    } else {
-                        self.pending.push(twin);
-                    }
+                    let twin = self.split(path, c, then_models, else_models, true);
+                    self.queue_jump(twin, target);
                 }
                 Sides::Then => {
                     path.cond.push(c);
@@ -7588,17 +7587,8 @@ impl<'a> Engine<'a> {
                     return self.jump(path, target);
                 }
                 Sides::Undecided { model_takes_then: false } => {
-                    let mut twin = self.split_undecided(path, c, false);
-                    if let Some(end) = self.jump(&mut twin, target)? {
-                        if !matches!(end, End::Infeasible) {
-                            if let Some(twin) = self.settle(twin)? {
-                                *path = twin;
-                                return Ok(Some(end));
-                            }
-                        }
-                    } else {
-                        self.pending.push(twin);
-                    }
+                    let twin = self.split_undecided(path, c, false);
+                    self.queue_jump(twin, target);
                 }
             }
         }
@@ -9005,6 +8995,37 @@ pub(crate) mod tests {
         assert!(e.to_string().starts_with("cannot write the transcript"), "{e}");
     }
 
+
+    #[test]
+    fn a_covered_jump_cannot_end_its_sibling_branch() {
+        for switch in [false, true] {
+            // do {} while (x == 1); throw new AssertionError();
+            let cp = harness("(I)V", |code, _, fail| {
+                let head = code.label();
+                code.bind(head);
+                code.load(Kind::Int, 0);
+                if switch {
+                    // lookupswitch with a direct back edge, default to the next instruction.
+                    let at = code.pc() as i32;
+                    code.op(0xab);
+                    while code.pc() % 4 != 0 { code.op(0); }
+                    for word in [code.pc() as i32 + 16 - at, 1, 1, -at] {
+                        for byte in word.to_be_bytes() { code.op(byte); }
+                    }
+                } else {
+                    code.iconst(1);
+                    code.if_icmp(Cond::Eq, head);
+                }
+                code.goto(fail);
+            });
+            for solver in [sat::Brief::no_probes as fn() -> Box<dyn sat::Sat>, sat::cadical] {
+                let past = Past::FromEntry(std::sync::Arc::new([("Check".into(), "check".into(), 0)].into()));
+                let out = check(&cp, "Check", "check", &Options { solver, past, unwind: 1, ..Options::default() }).unwrap();
+                assert_eq!(out.verdict, Verdict::Violation, "switch={switch}: {:?}", out.problem);
+                assert_eq!(out.raw_inputs[&0], "0");
+            }
+        }
+    }
 
     #[test]
     fn the_engine_gives_its_solver_nothing_but_clauses_limits_and_calls() {
