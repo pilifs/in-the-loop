@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2026-12-25T17:53:47.304Z",
-  "duration_seconds": 208621,
+  "ended": "2026-12-25T18:08:16.345Z",
+  "duration_seconds": 209490,
   "stats": {
-    "turns": 63,
-    "api_calls": 1228,
-    "tool_calls": 1678,
+    "turns": 64,
+    "api_calls": 1237,
+    "tool_calls": 1691,
     "tool_errors": 28,
     "compactions": 11,
     "peak_context_tokens": 567004,
     "usage": {
-      "input_tokens": 2578,
-      "output_tokens": 1903743,
-      "cache_read_input_tokens": 396053424,
-      "cache_creation_input_tokens": 6768691
+      "input_tokens": 2598,
+      "output_tokens": 1922175,
+      "cache_read_input_tokens": 399909660,
+      "cache_creation_input_tokens": 6798823
     }
   },
   "tools": {
-    "Bash": 1641,
+    "Bash": 1654,
     "TaskStop": 13,
     "ToolSearch": 9,
     "Skill": 4,
@@ -203,24 +203,24 @@
     {
       "index": 11,
       "started": "2026-12-25T15:23:13.030Z",
-      "ended": "2026-12-25T17:53:47.304Z",
-      "turns": 11,
-      "api_calls": 90,
+      "ended": "2026-12-25T18:08:16.345Z",
+      "turns": 12,
+      "api_calls": 99,
       "usage": {
-        "input_tokens": 204,
-        "output_tokens": 129766,
-        "cache_read_input_tokens": 22995331,
-        "cache_creation_input_tokens": 392134
+        "input_tokens": 224,
+        "output_tokens": 148198,
+        "cache_read_input_tokens": 26851567,
+        "cache_creation_input_tokens": 422266
       },
-      "peak_context_tokens": 413927
+      "peak_context_tokens": 444059
     }
   ],
   "log": {
-    "sha256": "dee0dc5e3b7b6952b9e22b9386003695527c0b1ba9019e3333b86be97f553a3b",
-    "bytes": 14207095,
-    "lines": 13235,
+    "sha256": "9f7246d2a252073409a5b7e582fd60a31c415426cedb73b2d45bd5f3e33ae2f7",
+    "bytes": 14309440,
+    "lines": 13318,
     "gzip_bytes": null,
-    "cutId": "c3d948ac2f81db573a3b5facd3dec75e44169ceae8096817d0f59685b44e4c61",
+    "cutId": "13d1b0815b41cfae3ff8629a57aca839c93d4d44c58d1fb4a6a7a5a91ba901a1",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -1001,6 +1001,14 @@
       "summary": "Job results · 1 passed",
       "body": "Outputs applied for 0 of the 1 job(s); 1 declared or produced none. 20261225-174439-test-stream-and-paired-proofs-after-corr-2593260745f3: passed: 7 passed step(s) in 7m00s, peak 3.3 GiB (estimated 8m00s, 6.0 GiB); signals: cargo:tests×1 Collected by the shared verification keeper.",
       "log_sha256": "dee0dc5e3b7b6952b9e22b9386003695527c0b1ba9019e3333b86be97f553a3b"
+    },
+    {
+      "change_id": "txomxtkryynwwmvmqysmpososytptvrr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Let an open pairs round keep both workspaces",
+      "body": "The clean-up report asked the brief queue, the loops and the running processes who needs a workspace, but not factory pairs. A pair's workspace whose work had landed could be offered for deletion while its round was open. It is now owned as long as one agent of the round hasn't closed it, for all agents of that round. The workspace is recognized by its name or, if jj has forgotten that, by the folder that the agent enrolled. The check runs in the report and again before each step of a deletion.\n\nA repository without a shared journal, or one that no pair has used, has no such owner. If the journal can't be read, the owner is unknown and every workspace is kept, as for a damaged queue. The user decided this on 25 December 2026.\n\nVerified with quick tests on a stand-in journal, one slower test that lets two made-up agents join and close in a real journal, the quick tests and replays that the change reaches, lint and the guide links. No real workspace was audited and the real journal wasn't read for this.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "9f7246d2a252073409a5b7e582fd60a31c415426cedb73b2d45bd5f3e33ae2f7"
     }
   ],
   "logs": {
@@ -1829,6 +1837,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "aa23cbda4df11c303374ab9d877bfef131bcb46d654c1d6308c175074e8ac50c",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "9f7246d2a252073409a5b7e582fd60a31c415426cedb73b2d45bd5f3e33ae2f7": {
+      "url": null,
+      "bytes": 14309440,
+      "lines": 13318,
+      "gzip_bytes": null,
+      "cutId": "13d1b0815b41cfae3ff8629a57aca839c93d4d44c58d1fb4a6a7a5a91ba901a1",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }

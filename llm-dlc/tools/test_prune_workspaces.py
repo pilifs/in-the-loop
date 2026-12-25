@@ -6,6 +6,7 @@ import contextlib
 import io
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -14,8 +15,13 @@ from pathlib import Path
 from unittest import mock
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
+from engine.python import itl_work  # noqa: E402
+from factory.base import pairing  # noqa: E402
+from factory.base.refs import key  # noqa: E402
 from factory.landing import prune_workspaces  # noqa: E402
+from factory.services import pair_moves, pairs  # noqa: E402
 
+REPO = Path(__file__).resolve().parents[2]
 SCRIPT = Path(__file__).resolve().with_name("prune_workspaces.py")    # the command
 # The machine's own private archive is no part of these tests: off, except in the one test that gives it a home.
 ENV = {**os.environ, "JJ_USER": "Test", "JJ_EMAIL": "test@example.invalid", "JJ_CONFIG": "/dev/null", "ITL_ORIGINALS_OFF": "1"}
@@ -299,6 +305,22 @@ class MadeUpQueue(unittest.TestCase):
             path.write_text(watch if isinstance(watch, str) else json.dumps(watch))
 
 
+def journal(assigned, *looks):
+    """A shared journal with these assignments of pairs. Each of `looks` says which are active, the last one from then on."""
+    looks = list(looks)
+
+    def ask(*questions):
+        active = looks.pop(0) if len(looks) > 1 else looks[0]
+        seats = {assigned[identity]["seat"]: identity for identity in active if identity in assigned}
+        new = [identity for identity in active if identity not in assigned]   # joined since the list was read
+        return {"answers": [{"value": seats.get(question["value"].rpartition("/")[2], *new[:1])} for question in questions]}
+    return mock.Mock(**{"events.side_effect": lambda **_: iter([{"event": {"id": i, "data": data}} for i, data in assigned.items()])}, ask=ask)
+
+
+def assignment(seat, round_, **more):
+    return {"seat": seat, "team": "t", "round": round_, "role": "worker", "workspace": "ws-" + seat, "folder": key(f"/x/{seat}"), **more}
+
+
 class QueueOwners(MadeUpQueue):
     """The queue's workspaces, read from its files alone: no repository is made."""
 
@@ -449,6 +471,22 @@ class OwnersInTheAudit(MadeUpQueue):
         self.assertEqual(self.main("--delete", "one", "two")[0], 1)
         self.assertFalse(self.rmtree.called or self.preserve.called)
 
+    def test_a_pair_keeps_its_workspace_out_of_the_suggestions(self):
+        (self.root / ".git/itl/pairs").mkdir(parents=True)
+        self.write({"entries": []})
+        one = {"a": assignment("A", "r", workspace="one")}
+        with mock.patch.object(itl_work, "Work", return_value=journal(one, {"a"})):
+            said = json.loads(self.main("--json")[1])
+            self.assertEqual((said["reclaimableBytes"], said["safeCount"], said["deleteCommand"].split()[-1]), (1000, 1, "two"))
+        looks = [set(), {"a"}]   # it joins after the audit
+        with mock.patch.object(itl_work, "Work", return_value=journal(one, *looks)):
+            said = self.main("--delete", "one", answer=lambda: None)[1]
+        self.assertIn("one: not deleted, owned by A in the open pairs round t/r", said)
+        with mock.patch.object(itl_work, "Work", side_effect=itl_work.Unavailable("no journal")):
+            said = json.loads(self.main("--json")[1])
+            self.assertEqual((said["reclaimableBytes"], said["safeCount"], said["deleteCommand"]), (0, 0, None))
+        self.assertFalse(self.rmtree.called or self.forgotten())
+
     def forgotten(self):
         return [call.args[-1] for call in self.jj.call_args_list if call.args[1:3] == ("workspace", "forget")]
 
@@ -468,6 +506,90 @@ class OwnersInTheAudit(MadeUpQueue):
                     others = ["two"] if change == owned else []   # nobody owns it, as long as the queue can be read
                     self.assertEqual(self.forgotten(), ["one"] * late + others)
                     self.assertEqual([call.args[0] for call in self.rmtree.call_args_list], [self.spaces[name] for name in others])
+
+
+class PairOwners(MadeUpQueue):
+    """The workspaces of interactive pairs. No journal is opened."""
+
+    def problems(self, name, work, path=None):
+        with mock.patch.object(itl_work, "Work", return_value=work):
+            return prune_workspaces.all_owners(self.root).problems(name, path)
+
+    def test_an_open_round_keeps_the_workspaces_of_both_partners(self):
+        assigned = {"a1": assignment("A", "old"), "a2": assignment("A", "new"), "b": assignment("B", "new"), "c": assignment("C", "old"),
+                    "d": {"seat": "D", "team": "t", "round": "read", "role": "advisor"}}
+        self.assertEqual(self.problems("ws-A", journal(assigned, {"a2"})), [])   # this repository has no shared journal
+        (self.root / ".git/itl").mkdir(parents=True)
+        (self.root / ".git/itl/repository").touch()
+        kept = "owned by {} in the open pairs round t/{}"
+        for active, owned in (({"a2", "b", "d"}, "AB"), ({"b"}, "AB"), ({"a2"}, "AB"), ({"a1"}, "AC"), ({"d"}, ""), (set(), "")):
+            with self.subTest(active=active):
+                for name in "ABC":
+                    said = [kept.format(name, "old" if active == {"a1"} else "new")] if name in owned else []
+                    self.assertEqual(self.problems("ws-" + name, journal(assigned, active)), said)
+        self.assertEqual(self.problems("other-name", journal(assigned, {"b"}), Path("/x/A")), [kept.format("A", "new")])   # jj forgot the name
+        self.assertEqual(self.problems("other-name", journal(assigned, {"b"}), Path("/x/E")), [])
+        self.assertEqual(self.problems("ws-A", journal({}, set())), [])
+        self.write({"entries": [{"name": "b", "state": "queued", "settings": {"workspace": "ws-A"}}]})
+        self.assertEqual(self.problems("ws-A", journal(assigned, {"b"})), ["owned by active queue entry b (queued)"])
+
+    def test_pairs_that_change_or_cannot_be_read_leave_the_owner_unknown(self):
+        (self.root / ".git/itl/pairs").mkdir(parents=True)   # pairs were used here, whatever became of the journal's name
+        sound = assignment("A", "r")
+        self.assertIn("owned by A", self.problems("ws-A", journal({"a": sound}, {"new"}, {"a"}))[0])   # somebody joined meanwhile
+        unused = itl_work.Refused("undeclared", "nobody declared a kind PairAssigned in this journal")
+        self.assertEqual(self.problems("ws-A", mock.Mock(**{"events.side_effect": unused})), [])
+        damaged = [journal({"a": sound}, {"new"}), journal({"a": {**sound, "workspace": None}}, {"a"}), journal({"a": {"seat": "A"}}, {"a"}),
+                   *(mock.Mock(**{"events.side_effect": error}) for error in (
+                       itl_work.Unavailable("no journal"), itl_work.Unrecorded("too slow"), itl_work.Refused("paused", "x"), OSError()))]
+        for work in damaged:
+            with self.subTest(work):
+                self.assertEqual(self.problems("other", work), [
+                    "its owner can't be established: the records of the pairs can't be read (`python3 factory pairs` says why)"])
+        self.write({"entries": [{"name": "b", "state": "queued", "settings": {"workspace": "lane"}}]})
+        self.assertEqual(self.problems("lane", damaged[0]), ["owned by active queue entry b (queued)"])
+
+
+@unittest.skipUnless(shutil.which("itl"), "requires the installed ITL client")
+class PairOwnersInTheRealJournal(MadeUpQueue):
+    """Pairs that never existed join and close in the shared journal of a made-up repository."""
+
+    @cost("tool")
+    def test_an_open_round_keeps_the_workspaces_of_both_partners(self):
+        state = self.root.parent / "state"
+        self.enterContext(mock.patch.dict(os.environ, XDG_STATE_HOME=str(state), ITL_HOOKS="off"))
+        for name in ("GIT_DIR", "GIT_WORK_TREE", "GIT_COMMON_DIR"):
+            os.environ.pop(name, None)
+        self.enterContext(mock.patch.object(pairing, "location", side_effect=lambda path: path.name))
+        self.enterContext(mock.patch.object(pair_moves, "ready"))
+
+        def run(*args):
+            subprocess.run(args, cwd=self.root, check=True, stdout=subprocess.DEVNULL)
+
+        def join(name, role):
+            (folder := self.root / f"ws-{name}").mkdir()
+            room = pairs.Pairs(folder, actor=itl_work.agent("codex", name))
+            room.join(name, role, "team", "one")
+            return room
+
+        def problems(name, path=None):
+            return prune_workspaces.all_owners(self.root).problems(name, path)
+        run("git", "init", "-q")
+        self.assertEqual(problems("ws-A"), [])
+        run("itl", "work", "init")
+        self.assertEqual(problems("ws-A"), [])        # no pair has used the journal
+        (self.root / ".itl/events").mkdir(parents=True)
+        shutil.copy(REPO / ".itl/events/pairs.toml", self.root / ".itl/events")
+        run("itl", "work", "kinds", "update", "--by", "service:prune-test")
+        a, b = join("A", "worker"), join("B", "reviewer")
+        kept = ["owned by A in the open pairs round team/one"]
+        self.assertEqual((problems("ws-A"), problems("forgotten", self.root / "ws-A"), problems("other")), (kept, kept, []))
+        a.close()
+        self.assertEqual(problems("ws-A"), kept)      # its reviewer still has the round
+        b.close()
+        self.assertEqual(problems("ws-A"), [])
+        state.rename(self.root.parent / "elsewhere")
+        self.assertIn("can't be read", problems("ws-A")[0])
 
 
 if __name__ == "__main__":

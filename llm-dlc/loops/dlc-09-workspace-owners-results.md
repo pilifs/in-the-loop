@@ -42,11 +42,19 @@ case it says that `jj` has forgotten the workspace and that the folder is still 
 
 **What remains.** No lock is held. An owner that turns up between the last check and the removal isn't seen.
 
-## Not covered
+## The workspaces of pairs
 
-The audit asks the brief queue, the loops and the running processes. It doesn't ask [`factory pairs`](../../factory/pairs.md),
-where each agent of a pair has a workspace of its own. Such a workspace can be offered while its round is open, if everything
-in it has landed and no process is in it. Whether an open round should keep a workspace is a decision for the user.
+At first the audit didn't ask [`factory pairs`](../../factory/pairs.md), where each agent of a pair has a workspace of its own. It
+could offer one while its round was open. On 25 December 2026 the user decided that an open round keeps it. "Let an open pairs round
+keep both workspaces" is a commit of its own after the ones below:
+
+- A round is open while at least one of its agents hasn't closed it. That long it keeps the workspaces of all its agents, by name
+  and by folder.
+- A repository without a shared journal, or one that no pair has used, has no such owner.
+- If the journal can't be read, or changes three times while it is read, the owner is unknown and every workspace is kept.
+
+Between two rounds a workspace has no owner there. The names of the queue are compared with the workspace's name only. If `jj` has
+forgotten a workspace whose folder isn't called after it, the queue's claim isn't recognized.
 
 ## Checks and stopping point
 

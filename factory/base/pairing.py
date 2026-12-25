@@ -82,6 +82,27 @@ def member(work, name):
     return Member(identity, data, guard)
 
 
+def open_workspaces(work):
+    """Whose workspaces the open rounds keep. A round is open while one of its agents has it, and then it keeps those of all its
+    agents. Each is there by the name that jj gave it and by its enrolled folder's key, since jj can forget the name."""
+    for _ in range(3):
+        try:
+            assigned = {row["event"]["id"]: row["event"]["data"] for row in work.events(kind="PairAssigned")}
+        except itl.Refused as nobody:
+            if nobody.reason == "undeclared":   # no pair has ever used this journal
+                return {}
+            raise
+        names = [active(seat) for seat in sorted({data["seat"] for data in assigned.values()})]
+        current = {row["value"] for row in values(work, *names) if row["value"] is not None} if names else set()
+        if current <= assigned.keys():
+            rounds = {(assigned[identity]["team"], assigned[identity]["round"]) for identity in current}
+            return {where: f"{data['seat']} in the open pairs round {data['team']}/{data['round']}"
+                    for data in assigned.values() if (data["team"], data["round"]) in rounds and "workspace" in data
+                    for where in (word(data["workspace"], "workspace"), data["folder"])}
+        # Somebody joined between the two questions.
+    raise Problem("the pairs changed while they were read")
+
+
 def location(root):
     import run_common
     known = run_common.workspaces(root)

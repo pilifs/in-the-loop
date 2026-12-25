@@ -16,8 +16,9 @@ says why.
    no unfinished loop owns it. A brief run as streams names its workspaces after itself
    (cleanup-native for llm-dlc/loops/cleanup.md), and its merge loop forgets them at the
    end, so they are kept while that brief's status is neither done nor blocked. An entry of
-   the brief queue owns its workspaces until it is done, removed or archived. If the queue
-   or a run's record is damaged, any workspace may have an owner, and all of them are kept.
+   the brief queue owns its workspaces until it is done, removed or archived. An open round
+   of `factory pairs` owns those of both partners. If the queue, a run's record or the
+   records of the pairs are damaged, any workspace may have an owner, and all are kept.
 2. Its commits are merged (listed workspaces): every commit of `::WS@` that isn't in
    `::INTO` is empty and has no description. INTO is the default workspace's `@-` unless
    --into names another revset; several commits (a merge's parents) mean the union of
@@ -70,8 +71,12 @@ import time
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from engine.python import itl_work
+from factory.base import pairing
 from factory.base.person import at_terminal as person_at_terminal
 from factory.base.places import SHARED_WORKSPACE
+from factory.base.problem import Problem
+from factory.base.refs import key
 
 # Directory names whose contents a build makes again. One counts only where it is
 # gitignored too, so a tracked directory of the same name is checked file by file.
@@ -309,7 +314,8 @@ OUTCOMES = ("recovered", "superseded", "policy-held", "successor-planned")   # o
 
 @dataclass
 class Owners:
-    """The workspaces that the brief queue owns. While `unknown` gives a reason why its records can't tell, it may own any other too."""
+    """The workspaces that the brief queue and the open pairs own, by name or by the key of their folder. While `unknown` gives a
+    reason why the records can't tell, any other may have an owner too."""
     known: dict[str, str] = field(default_factory=dict)
     unknown: list[str] = field(default_factory=list)
 
@@ -319,9 +325,9 @@ class Owners:
         elif required or name is not None:
             self.unknown.append(f"{label} doesn't say which workspace it uses")
 
-    def problems(self, name: str) -> list[str]:
-        if name in self.known:
-            return [f"owned by {self.known[name]}"]
+    def problems(self, name: str, path: Path | None = None) -> list[str]:
+        if owner := self.known.get(name) or (path and self.known.get(key(str(path)))):
+            return [f"owned by {owner}"]
         if not self.unknown:
             return []
         more = f"; and {len(self.unknown) - 3} more" if len(self.unknown) > 3 else ""
@@ -425,11 +431,25 @@ def queue_owners(root: Path) -> Owners:
     return owners
 
 
+def all_owners(root: Path) -> Owners:
+    """The owners in the brief queue, and those in the open rounds of `factory pairs` if this repository has ever used them."""
+    owners = queue_owners(root)
+    marks = root / ".git/itl"   # where the repository names its shared journal, and pairs leaves its markers
+    if not any(os.path.lexists(marks / name) for name in ("repository", "pairs")):
+        return owners
+    try:
+        for name, owner in pairing.open_workspaces(itl_work.Work(root)).items():
+            owners.known.setdefault(name, owner)
+    except (itl_work.WorkError, Problem, OSError, KeyError, TypeError, ValueError, AttributeError):
+        owners.unknown.append("the records of the pairs can't be read (`python3 factory pairs` says why)")
+    return owners
+
+
 def claims(root: Path, ws: Workspace, owners: Owners | None = None) -> list[str]:
-    """Who needs this workspace, or may need it. Without `owners` the queue is read now, after everything else."""
+    """Who needs this workspace, or may need it. Without `owners` they are read now, after everything else."""
     here = users(ws.path)
     found = [f"its loop is unfinished: {loop}"] if (loop := unfinished_loop(root, ws.name)) else []
-    found += (queue_owners(root) if owners is None else owners).problems(ws.name)
+    found += (all_owners(root) if owners is None else owners).problems(ws.name, ws.path)
     return found + (["in use by " + "; ".join(here)] if here else [])
 
 
@@ -647,7 +667,7 @@ def main(argv: list[str]) -> int:
             print("--archive must be outside the workspaces it may delete", file=sys.stderr)
             return 2
 
-    owners = queue_owners(root)
+    owners = all_owners(root)
     if not args.json:
         print(f"merged means reachable from {args.into} ({', '.join(c[:12] for c in repo.intos)})")
     for ws in spaces:
