@@ -352,6 +352,12 @@ The queue records handover wait and occupancy in `llm-dlc/loop-summaries/queue.n
 
 ## Checkpoints
 
+The optional [review inventory](loops/itl-redaction-implementation-brief-results.md) observes the same
+eligible targets as `sync.py review`. An explicit `review refresh` replaces the workspace's observations
+in one transaction. Workspaces share review numbers. The index keeps source references, observation and
+decision states and available delivery evidence. It excludes values, masks, reasons and excerpts. A repeated
+snapshot can include the same text as an earlier one. Publication checks never read this index.
+
 `python3 factory redaction impact [--rev REV]` checks only hold coverage against local `origin/develop` and
 `origin/main`. It includes every merge parent, counts each distinct path and blob pair once and reports
 the first affected step on the first-parent line. It never fetches or authorizes a push. A later checkpoint

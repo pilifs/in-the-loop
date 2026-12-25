@@ -12,32 +12,32 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-20T20:20:02.422Z",
-  "ended": "2026-12-25T17:11:30.885Z",
-  "duration_seconds": 420688,
+  "ended": "2026-12-25T18:23:46.891Z",
+  "duration_seconds": 425024,
   "stats": {
-    "turns": 93,
-    "api_calls": 6013,
-    "tool_calls": 11085,
-    "tool_errors": 125,
+    "turns": 95,
+    "api_calls": 6157,
+    "tool_calls": 11347,
+    "tool_errors": 130,
     "compactions": 21,
     "peak_context_tokens": 550518,
     "usage": {
-      "input_tokens": 11918947,
-      "output_tokens": 2283963,
-      "cache_read_input_tokens": 1705633269,
+      "input_tokens": 12248299,
+      "output_tokens": 2335885,
+      "cache_read_input_tokens": 1730672373,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 5522,
-    "Bash": 5264,
-    "apply_patch": 73,
+    "exec": 5662,
+    "Bash": 5377,
+    "apply_patch": 80,
     "followup_task": 65,
     "sleep": 46,
     "send_message": 42,
     "spawn_agent": 41,
-    "request_user_input_async": 14,
-    "send_message_to_user_async": 11,
+    "request_user_input_async": 15,
+    "send_message_to_user_async": 12,
     "list_agents": 6,
     "wait": 1
   },
@@ -99,8 +99,11 @@
     "~/code/in-the-loop-zip-held-review/.claude/skills/review-findings/SKILL.md",
     "~/code/in-the-loop-zip-held-review/factory/README.md",
     "~/code/in-the-loop-zip-held-review/factory/actions.md",
+    "~/code/in-the-loop-zip-held-review/factory/borders.py",
     "~/code/in-the-loop-zip-held-review/factory/commands/redaction.py",
     "~/code/in-the-loop-zip-held-review/factory/commands/results.py",
+    "~/code/in-the-loop-zip-held-review/factory/older/sync.py",
+    "~/code/in-the-loop-zip-held-review/factory/older/sync_commands/inventory.py",
     "~/code/in-the-loop-zip-held-review/factory/test_redaction.py",
     "~/code/in-the-loop-zip-held-review/jobs/README.md",
     "~/code/in-the-loop-zip-held-review/jobs/held_back.py",
@@ -111,8 +114,10 @@
     "~/code/in-the-loop-zip-held-review/llm-dlc/tools/git_objects.py",
     "~/code/in-the-loop-zip-held-review/llm-dlc/tools/held_results.py",
     "~/code/in-the-loop-zip-held-review/llm-dlc/tools/hold_impact.py",
+    "~/code/in-the-loop-zip-held-review/llm-dlc/tools/review_index.py",
     "~/code/in-the-loop-zip-held-review/llm-dlc/tools/test_held_back.py",
     "~/code/in-the-loop-zip-held-review/llm-dlc/tools/test_held_results.py",
+    "~/code/in-the-loop-zip-held-review/llm-dlc/tools/test_review_inventory.py",
     "~/code/in-the-loop-zip-jbmc-review/lib/src/jbmc.rs"
   ],
   "context_windows": [
@@ -413,24 +418,24 @@
     {
       "index": 21,
       "started": "2026-12-25T17:07:11.178Z",
-      "ended": "2026-12-25T17:11:30.885Z",
-      "turns": 0,
-      "api_calls": 28,
+      "ended": "2026-12-25T18:23:46.891Z",
+      "turns": 2,
+      "api_calls": 172,
       "usage": {
-        "input_tokens": 96652,
-        "output_tokens": 8683,
-        "cache_read_input_tokens": 2166198,
+        "input_tokens": 426004,
+        "output_tokens": 60605,
+        "cache_read_input_tokens": 27205302,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 100605
+      "peak_context_tokens": 235473
     }
   ],
   "log": {
-    "sha256": "344b8ccdc27bd1edf070d7b9a633a7bafbb27dad0645de9399aeebe3c6985588",
-    "bytes": 80046704,
-    "lines": 47792,
+    "sha256": "7c6ced43c8aff22e7f8312acc3e6d53e2524a8cc396610ee373b1b9831249963",
+    "bytes": 81330942,
+    "lines": 48910,
     "gzip_bytes": null,
-    "cutId": "e742a1215f8a09b56659fb5afb75533e2f7c207d71b1e598984e52fe900aeda0",
+    "cutId": "4b0014b3ed38d2d4be2cdc126cf4b53ea9495ec3eda2ab73f6cf31991990678e",
     "generation": 1,
     "stream": "01a2951c-5404-74d0-a52b-643fba13359f"
   },
@@ -1971,6 +1976,22 @@
       "summary": "Explain local checkpoint holds by number",
       "body": "A watcher can list waiting and kept holds, inspect coverage by number and compare a selection against local tracking refs. Use the checkpoint's own placement and hold rules across all merge parents. Keep private details behind a terminal prompt and the reason behind a second prompt. The report never authorizes publication.\n\nVerified with disposable merges, a bare destination, protected selection, a later receipt and incomplete reads. The quick run passed 1,824 tests across 191 targets and matched 192 replays. Guide links and tier lint passed. The 1,472 slower tests were left to the integrated line.",
       "log_sha256": "344b8ccdc27bd1edf070d7b9a633a7bafbb27dad0645de9399aeebe3c6985588"
+    },
+    {
+      "change_id": "lqvnvmpqynkutmoorwmvrwusoqpnkwtk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Index private review items for targeted offline lookups",
+      "body": "One explicit refresh records eligible targets under full session identities, preserving review numbers and prior observations. A person can inspect selected evidence privately. Factory shows only counts and states. Neither public delivery nor a held decision depends on this optional view.\n\nTen lookups over 1,000 synthetic targets open no log and use no fallback scan. The changed quick run passed 1,811 tests in 187 targets and matched 192 replays. Tier lint and guide links passed. Slower tests remain with the operator.",
+      "log_sha256": "238c9220a6f3b3fc072777df2ec15c5781e964b1cf6d3252176d38ed24f24f11"
+    },
+    {
+      "change_id": "lsnpulyqpyxrkyzvyoxvlxkmwwwzvyto",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep older review gaps visible and recheck withdrawals",
+      "body": "Count open warnings from other scopes separately from current attention. Explain a damaged index and reject unrecognized filters. Verify a fresh withdrawal before reading any private evidence.\n\nFocused coverage includes a new hold after refresh, withholding, scope change, count limits and an unknown schema version. Changed quick checks passed 1,784 tests across 187 targets plus 192 replays. No slow tests or real evidence.",
+      "log_sha256": "7c6ced43c8aff22e7f8312acc3e6d53e2524a8cc396610ee373b1b9831249963"
     }
   ],
   "logs": {
@@ -3573,6 +3594,24 @@
       "lines": 47792,
       "gzip_bytes": null,
       "cutId": "e742a1215f8a09b56659fb5afb75533e2f7c207d71b1e598984e52fe900aeda0",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "238c9220a6f3b3fc072777df2ec15c5781e964b1cf6d3252176d38ed24f24f11": {
+      "url": null,
+      "bytes": 81186455,
+      "lines": 48700,
+      "gzip_bytes": null,
+      "cutId": "ec7e34a50f5c94dc5a3d0aea3fb7565c5f11ca072015b55d623b29be4baa0637",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "7c6ced43c8aff22e7f8312acc3e6d53e2524a8cc396610ee373b1b9831249963": {
+      "url": null,
+      "bytes": 81330942,
+      "lines": 48910,
+      "gzip_bytes": null,
+      "cutId": "4b0014b3ed38d2d4be2cdc126cf4b53ea9495ec3eda2ab73f6cf31991990678e",
       "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
       "generation": 1
     }

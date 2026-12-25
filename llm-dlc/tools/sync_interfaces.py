@@ -43,6 +43,7 @@ class Repository:
 
 @dataclass(frozen=True)
 class LocalState:
+    finding_key_id: Callable
     remember_marked: Callable
     tools_digest: Callable
     Ambiguous: type[Exception]
@@ -91,6 +92,8 @@ class LocalState:
 
 @dataclass(frozen=True)
 class Decisions:
+    reviewed_name: Callable
+    review_names: Callable
     ALLOWABLE_KINDS: frozenset[str]
     ALLOWLIST: Path
     NEVER_REVIEWED: frozenset[str]
@@ -127,6 +130,10 @@ class Decisions:
 
 @dataclass(frozen=True)
 class Traces:
+    publication_maps: Callable
+    notes_path: Callable
+    run_copies: Callable
+    scan_targets: Callable
     trace_reader: Callable
     session_files: Callable
     with_publications: Callable

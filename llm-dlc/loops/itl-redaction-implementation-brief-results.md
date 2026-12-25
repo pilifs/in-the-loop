@@ -30,5 +30,24 @@ Changed refs or hold scope make it stale. Rebuild it with `python3 factory redac
 No backup of this cache is needed. No gate reads it. Keep the separate hold records in private backups.
 If those records cannot be read, stop and have the person recover them before retrying.
 
-This slice explains holds only. The existing masked review remains available through
-`python3 llm-dlc/tools/sync.py review`. Marker indexing and changes to past decisions are separate work.
+## Find a marker in either direction
+
+The person runs `python3 llm-dlc/tools/sync.py review refresh` in a workspace. Add `--full` to bypass
+caches. The ordinary eligibility rules still omit older, published or unavailable material. The list reports
+the latest workspace and its refresh time. Previously observed items remain searchable. Repeat the refresh
+after a decision, a new receipt or a change of workspace.
+
+1. Run `python3 factory redaction list --all --state masked`, then `python3 factory redaction show R12`.
+   The counts distinguish sessions and log snapshots. Two cumulative snapshots can repeat one line.
+2. In a private terminal, `python3 llm-dlc/tools/sync.py review inspect --session` asks for the full session ID.
+   Use `--digest SHA` to narrow it. `python3 llm-dlc/tools/sync.py review inspect R12 R31 --contexts 3`
+   checks only selected references and shows at most three masked examples per item. Changed bytes or missing
+   evidence can mean “context unavailable”. A collision leaves a marker unresolved.
+3. An approval may allow a pending marker to be restored on upload. A prior served copy stays as served.
+   A withdrawal tells us the current disposition. A bare manifest address cannot prove delivery.
+
+With no refresh running, keep a private SQLite backup of the repository file in
+`$XDG_STATE_HOME/llm-traces/review/` (normally `~/.local/state/llm-traces/review/`). Use SQLite's backup
+API. To recover, stop access to the view, verify the backup with SQLite's integrity check and restore it
+under the same name with mode 0600. Refresh in each workspace. A new empty file cannot recover old numbers.
+The original `sync.py review` and hold checks work without the inventory.

@@ -5,6 +5,52 @@ from ..areas import ROOT, load
 from ..words import when
 from ..run import Answer, LATER, NO, WRONG, command
 
+REFRESH = "python3 llm-dlc/tools/sync.py review refresh"
+
+
+def _reviews(*, ident=None, **filters):
+    index = load("review_index")
+    try:
+        result = index.read(ROOT, ident=ident, **filters)
+        coverage = result["coverage"]
+        where = "this workspace" if coverage["here"] else "another workspace"
+        omitted = sum(coverage["omissions"].values())
+        lines = [f"Inventory     {where}, {when(coverage['at'])}, {coverage['targets']} targets, {omitted} omitted"]
+        if omitted:
+            lines.append("Omitted       " + ", ".join(f"{n} {reason}" for reason, n in coverage["omissions"].items()))
+        if coverage["stale"]:
+            lines.append(f"Policy or scope may be stale. Run {REFRESH}.")
+        if not ident:
+            lines.append(f"Review        {result['count']} matching, {len(result['items'])} shown")
+            if result["earlier"]:
+                lines.append(f"Earlier       {result['earlier']} open in older workspaces. Use --all --state check.")
+        for item in result["items"]:
+            status = "due" if item["due"] else item["attention"]
+            words = [status] if status != "open" else []
+            if item["historical"]:
+                words.append("historical")
+            lines.append(f"{item['id']}  {item['kind']}  " + ", ".join(words + item["observed"]))
+            if ident:
+                if item["earlierCheck"]:
+                    lines.append("Open in another workspace at " + when(item["earlierCheck"]))
+                lines += ["Policy at refresh  " + ", ".join(item["policy"]),
+                          "Delivery recorded  " + ", ".join(item["delivery"]),
+                          f"Seen  {when(item['first'])} to {when(item['last'])}, "
+                          f"{_count(item['sessions'], 'session')}, {_count(item['snapshots'], 'log snapshot')}",
+                          f"References  {item['available']} of {item['targets']} indexed for context",
+                          f"Reminder  {item['reminder'] or 'none'}",
+                          f"Private contexts  python3 llm-dlc/tools/sync.py review inspect {item['id']} --contexts 3"]
+        return Answer(lines, result)
+    except FileNotFoundError:
+        message = "Inventory not refreshed."
+    except index.Missing as error:
+        return Answer([str(error)], {"problem": str(error)}, code=NO)
+    except Exception:
+        message = ("Inventory unavailable. If damaged, restore a private backup of the review file "
+                   + index.file(ROOT).name + " in the llm-traces/review state folder before refreshing.")
+        return Answer([message], {"problem": message}, code=LATER)
+    return Answer([message + " Run " + REFRESH], {"problem": message}, code=LATER)
+
 
 def _count(n, singular, plural=None):
     return f"{n if n is not None else 'unknown'} {singular if n == 1 else plural or singular + 's'}"
@@ -67,7 +113,7 @@ def _effects(rows, data):
             "Public logs   " + uploads, "Archive       private custody unknown, transfers independent"]
 
 
-def _answer(*, compare=False, rev=None, ident=None, include_all=False):
+def _answer(*, compare=False, rev=None, ident=None, include_all=False, kind=None, state=None, due=False, limit=20):
     reader = load("hold_impact")
     try:
         data = reader.report(ROOT, compare=compare, rev=rev)
@@ -75,7 +121,7 @@ def _answer(*, compare=False, rev=None, ident=None, include_all=False):
         return Answer(["Checkpoint not checked. " + str(error)], {"state": "not checked", "problem": str(error)},
                       code=LATER)
     report = data["checkpoint"]
-    state, counts = report["state"], report.get("byHold", {})
+    counts = report.get("byHold", {})
     rows = data["holds"]
     for row in rows:
         row["landing"] = {"waits": "registration and measured results may land", "kept": "registration and named exceptions only",
@@ -99,7 +145,11 @@ def _answer(*, compare=False, rev=None, ident=None, include_all=False):
             lines.append("Clearing a hold leaves claim answers to be checked.")
     elif not include_all and (cleared := sum(r["state"] == "cleared" for r in rows)):
         lines.append(f"{cleared} cleared. See python3 factory redaction list --all.")
-    unchecked = state in ("not checked", "stale")
+    if not (compare or ident):
+        inventory = _reviews(include_all=include_all, kind=kind, state=state, due=due, limit=limit)
+        data["review"] = inventory.data
+        lines.extend(inventory.lines)
+    unchecked = report["state"] in ("not checked", "stale")
     if not unchecked:
         selector = "public" if report["selection"] == "public" else "REV"
         lines.append(f"Only a full check can decide. Run python3 llm-dlc/tools/sync.py checkpoint --dry-run --rev {selector}")
@@ -107,7 +157,7 @@ def _answer(*, compare=False, rev=None, ident=None, include_all=False):
     if not ident and not unchecked and not rev:
         next_command = next((f"redaction show {row['id']}" for row in listed if row["state"] != "cleared"), "")
     return Answer(lines, data, next=next_command,
-                  code=NO if compare and state == "blocked" else 0)
+                  code=NO if compare and report["state"] == "blocked" else 0)
 
 
 @command("redaction", group=True)
@@ -117,19 +167,26 @@ def redaction():
 
 
 @command("redaction list")
-def listing(*, all=False):
-    """List waiting and kept holds by number. Use --all to include cleared holds.
+def listing(*, all=False, kind=None, state=None, due=False, limit=20):
+    """Show holds and due items. Use --all to include cleared holds and historical or masked items.
 
-    Shows the last comparison of the writer line. A stale result needs a new redaction impact.
+    --kind, --state (e.g. masked, warning, error, historical), --due and --limit filter indexed
+    items only. Holds remain visible. The index reflects the last explicit sync.py review refresh.
     """
-    return _answer(include_all=all)
+    if limit < 1:
+        return Answer(["Use a positive limit."], code=WRONG)
+    if state is not None and state not in load("review_index").STATES:
+        return Answer(["Choose a state from " + ", ".join(sorted(load("review_index").STATES))], code=WRONG)
+    return _answer(include_all=all, kind=kind, state=state, due=due, limit=limit)
 
 
 @command("redaction show")
 def show(id):
-    """Explain one hold by number, including shared coverage of its registered sessions."""
+    """Show a hold (H7), review item (R12) or exact unambiguous 16-digit marker ID."""
+    if re.fullmatch(r"[Rr][1-9][0-9]*|[0-9a-f]{16}", id):
+        return _reviews(ident=id)
     if not re.fullmatch(r"[Hh][1-9][0-9]*", id):
-        return Answer(["Give a hold number such as H7."], {"state": "invalid hold number"}, code=WRONG)
+        return Answer(["Give a number such as H7 or R12, or a marker ID."], {"state": "invalid number"}, code=WRONG)
     return _answer(ident=id.upper())
 
 
