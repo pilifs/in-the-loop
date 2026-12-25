@@ -1,0 +1,51 @@
+{
+  "schema": "llm-trace-metrics/v2",
+  "session_id": "b849930f-3079-4855-858d-d433ad6435d3",
+  "source": {"log_sha256":"fbe285dd4c1afef9e8d72307b83a422c56523c22dc5177457650aa90b6165435","log_lines":200,"redaction_policy":12},
+  "pricing_as_of": "2026-11-15",
+  "totals": {"prompts":3,"commands":0,"commits":1,"compactions":0,"subagents":0,"tool_errors":4,"peak_context_tokens":366940,"api_calls":69,"tool_calls":117,"input_tokens":425303,"output_tokens":110436,"thinking_tokens":0,"cache_read_tokens":14313371,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":5.079455,"uncached_usd":45.872562,"unpriced_calls":0},
+  "after_last_commit": {"api_calls":0,"tool_calls":0,"input_tokens":0,"output_tokens":0,"thinking_tokens":0,"cache_read_tokens":0,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":0.0,"uncached_usd":0.0,"unpriced_calls":0},
+  "time": {"elapsed_ms":3112000,"agent_ms":2107000,"model_ms":1049000,"tool_ms":1074000,"busy_ms":2107000,"compaction_ms":0,"paused_ms":0},
+  "reported": null,
+  "by_model": [
+    {"model":"gemini-4-neon","api_calls":69,"tool_calls":117,"input_tokens":425303,"output_tokens":110436,"thinking_tokens":0,"cache_read_tokens":14313371,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":5.079455,"uncached_usd":45.872562,"unpriced_calls":0}
+  ],
+  "by_effort": [
+    {"effort":"xhigh","api_calls":69,"tool_calls":117,"input_tokens":425303,"output_tokens":110436,"thinking_tokens":0,"cache_read_tokens":14313371,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":5.079455,"uncached_usd":45.872562,"unpriced_calls":0}
+  ],
+  "by_tool": [
+    {"name":"Bash","calls":51,"errors":3,"no_result":0,"total_ms":1185000,"median_ms":10000,"max_ms":158000,"result_chars":137667},
+    {"name":"Read","calls":51,"errors":1,"no_result":0,"total_ms":698000,"median_ms":8000,"max_ms":157000,"result_chars":628132},
+    {"name":"Edit","calls":8,"errors":0,"no_result":0,"total_ms":65000,"median_ms":6000,"max_ms":21000,"result_chars":1276},
+    {"name":"Write","calls":7,"errors":0,"no_result":0,"total_ms":330000,"median_ms":55000,"max_ms":55000,"result_chars":567}
+  ],
+  "by_bash_family": [
+    {"family":"python3","calls":31,"errors":3,"no_result":0,"total_ms":488000,"median_ms":9000,"max_ms":78000,"result_chars":41385},
+    {"family":"git","calls":7,"errors":0,"no_result":0,"total_ms":233000,"median_ms":10000,"max_ms":158000,"result_chars":43144},
+    {"family":"grep","calls":5,"errors":0,"no_result":0,"total_ms":298000,"median_ms":43000,"max_ms":158000,"result_chars":21784},
+    {"family":"jj","calls":4,"errors":0,"no_result":0,"total_ms":43000,"median_ms":13000,"max_ms":14000,"result_chars":23503},
+    {"family":"itl","calls":1,"errors":0,"no_result":0,"total_ms":42000,"median_ms":42000,"max_ms":42000,"result_chars":2449},
+    {"family":"ls","calls":1,"errors":0,"no_result":0,"total_ms":10000,"median_ms":10000,"max_ms":10000,"result_chars":1650},
+    {"family":"mkdir","calls":1,"errors":0,"no_result":0,"total_ms":56000,"median_ms":56000,"max_ms":56000,"result_chars":491},
+    {"family":"other","calls":1,"errors":0,"no_result":0,"total_ms":15000,"median_ms":15000,"max_ms":15000,"result_chars":3261}
+  ],
+  "by_cache_cause": [],
+  "by_day": [
+    {"date":"2026-12-25","api_calls":69,"tool_calls":117,"input_tokens":425303,"output_tokens":110436,"thinking_tokens":0,"cache_read_tokens":14313371,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":5.079455,"uncached_usd":45.872562,"unpriced_calls":0}
+  ],
+  "windows": [
+    {"index":0,"started":"2026-12-25T00:41:35Z","ended":"2026-12-25T01:32:53Z","prompts":3,"peak_context_tokens":366940,"api_calls":69,"tool_calls":117,"input_tokens":425303,"output_tokens":110436,"thinking_tokens":0,"cache_read_tokens":14313371,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":5.079455,"uncached_usd":45.872562,"unpriced_calls":0}
+  ],
+  "compactions": [],
+  "pauses": [],
+  "commits": [
+    {"index":0,"change_id":"vmsvxusyxntusumtkxxnqmwrnlqlzsrn","summary":"proof-01-final · 9 passed","log_sha256":"fbe285dd4c1afef9e8d72307b83a422c56523c22dc5177457650aa90b6165435","log_lines":200,"log_bytes":930225,"log_gzip_bytes":256839,"ts":"2026-12-25T01:33:27Z","api_calls":69,"tool_calls":117,"input_tokens":425303,"output_tokens":110436,"thinking_tokens":0,"cache_read_tokens":14313371,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":5.079455,"uncached_usd":45.872562,"unpriced_calls":0,"prompts":3,"agent_ms":2107000,"tool_errors":4}
+  ],
+  "prompts": [
+    {"index":0,"kind":"human","ts":"2026-12-25T00:41:35Z","end":"2026-12-25T00:45:22Z","line":1,"window":0,"commit":0,"chars":753,"text":"Read .claude/skills/pairs/SKILL.md and .claude/skills/pairs/pair.md and follow them as reviewer sh-r. Your partner is SHA. Team: sha, round: sha-1. You don't have a workspace yet. Create one private…","api_calls":18,"tool_calls":25,"input_tokens":115836,"output_tokens":10111,"thinking_tokens":0,"cache_read_tokens":1298783,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":0.693991,"uncached_usd":4.395522,"unpriced_calls":0,"tool_errors":0,"models":["gemini-4-neon"],"agent_ms":227000,"model_ms":96000,"tool_ms":131000,"busy_ms":227000,"peak_context_tokens":104919,"efforts":["xhigh"],"by_model":[{"model":"gemini-4-neon","api_calls":18,"usd":0.693991}]},
+    {"index":1,"kind":"human","ts":"2026-12-25T00:50:01Z","end":"2026-12-25T01:13:49Z","line":47,"window":0,"commit":0,"chars":108,"text":"Begin bounded watching with pairs SHA now. It has just started analysis ahead of its initial implementation.","api_calls":41,"tool_calls":81,"input_tokens":263826,"output_tokens":84583,"thinking_tokens":0,"cache_read_tokens":9570946,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":3.495863,"uncached_usd":30.773061,"unpriced_calls":0,"tool_errors":4,"models":["gemini-4-neon"],"agent_ms":1428000,"model_ms":676000,"tool_ms":768000,"busy_ms":1428000,"peak_context_tokens":332806,"efforts":["xhigh"],"by_model":[{"model":"gemini-4-neon","api_calls":41,"usd":3.495863}]},
+    {"index":2,"kind":"human","ts":"2026-12-25T01:25:55Z","end":"2026-12-25T01:33:27Z","line":177,"window":0,"commit":0,"chars":116,"text":"SHA is working on your notes. Watch it again with python3 factory pairs SHA --wait 300 and review its next revision.","api_calls":10,"tool_calls":11,"input_tokens":45641,"output_tokens":15742,"thinking_tokens":0,"cache_read_tokens":3443642,"cache_write_tokens":0,"cache_write_5m_tokens":0,"cache_write_1h_tokens":0,"usd":0.889601,"uncached_usd":10.703979,"unpriced_calls":0,"tool_errors":0,"models":["gemini-4-neon"],"agent_ms":452000,"model_ms":277000,"tool_ms":175000,"busy_ms":452000,"peak_context_tokens":366940,"efforts":["xhigh"],"by_model":[{"model":"gemini-4-neon","api_calls":10,"usd":0.889601}]}
+  ],
+  "events": {"schema":"llm-trace-metrics-events/v1","calls":69,"tools":117,"bytes":68108,"sha256":"6a664b4ca320dc835a0cda925f161457ba2a628bab32e46af90ea7de9d920002"},
+  "cache_events": []
+}
