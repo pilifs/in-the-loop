@@ -745,6 +745,36 @@ class Commands(unittest.TestCase):
                 self.assertEqual(gate.reader_owner(), 65534)
                 self.assertEqual(gate.reader_owner(), 0)
 
+    @cost("tool")
+    def test_a_trial_bundle_rejects_a_registered_seat_outside_its_own_list(self):
+        from datetime import datetime, timezone
+        from factory.dispatch_bundle import for_trial
+        from factory.services.dispatch_lab import ADVISOR, rehearsal
+        import subprocess
+        public = "ssh-ed25519 " + "x" * 56
+        with rehearsal(2, public=public) as lab:
+            d = lab.dispatch
+            top = lab.packet.parent
+            recipients = rules.packet(lab.packet.read_bytes())
+            expiry = datetime.fromtimestamp(d.clock() + 900, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+            lab.packet.write_bytes(rules.canonical(dict(recipients, expires=expiry)))
+            with self.assertRaises(ValueError):
+                for_trial(lab, {"Birch-W": "different"})
+            launched = {name: lab.actors[name]["id"] for name in [ADVISOR, "Birch-W"]}
+            for_trial(lab, launched)
+            env = dict(PATH=os.environ["PATH"], HOME=str(top), CLAUDE_CODE_SESSION_ID=launched[ADVISOR])
+            command = [top / "dispatch", "draft", lab.packet]
+            p = subprocess.run(command, cwd=top, env=env, capture_output=True, timeout=4)
+            self.assertEqual(p.returncode, 1)
+            self.assertIn(b"outside the throwaway list", p.stderr)
+            self.assertFalse(list(d.work.events(kind="DispatchDraft")))
+            recipients["seats"] = recipients["sections"][0]["members"] = ["Birch-W"]
+            lab.packet.write_bytes(rules.canonical(dict(recipients, expires=expiry)))
+            p = subprocess.run(command, cwd=top, env=env, capture_output=True, timeout=4, text=True)
+            self.assertEqual(p.returncode, 0, p.stderr)
+            ref = next(d.work.events(kind="DispatchDraft"))["event"]["id"]
+            self.assertEqual(p.stdout.splitlines()[-1], f"{top}/dispatch approve {ref}")
+
     def test_checkout_cannot_enable_itself_and_the_switch_has_its_own_generation(self):
         from factory.services import dispatch_installation as gate
         from unittest.mock import patch
