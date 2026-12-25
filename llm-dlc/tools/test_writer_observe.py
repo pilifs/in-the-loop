@@ -65,7 +65,7 @@ class Parity(unittest.TestCase):
         with patch("queue_events.observe", side_effect=TimeoutError("private")):
             sample = observer.observe(self.authority, self.history, queue=True, queue_cache={})
             self.assertEqual(sample["scan"], current["scan"])
-            self.assertEqual(sample["queue"], {"gap": "TimeoutError"})
+            self.assertEqual(sample["queue"], {"gap": "TimeoutError", "where": "writer_observe.observe"})
             with self.assertRaises(TimeoutError):
                 observer.observe(self.authority, self.history, queue=True)
         self.writer.observe_attempt(self.request, "stale", {"reason": "private"})

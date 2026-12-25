@@ -20,7 +20,8 @@ CALIBRATION_ADDS = ('752f96d8994c5468fea8fb8999f72408517e3a84d8d361be97890dbd3e9
 INFORMATION = frozenset(("add-source", "defaults", "notes", "set", "failed", "brief", "held", "move", "handover", "wrote",
                          "delegate", "member", "hold-entry", "hold-batch", "family", "family-asked", "family-settings",
                          "family-parked", "family-unparked", "reassess", "proving-session-ended", "round-problem",
-                         "archive-dead-letter", "preparation", "preparation-policy", "machine"))
+                         "archive-dead-letter", "preparation", "preparation-policy", "machine",
+                         "plan-hold", "withdraw-plan", "finish-setup"))
 
 
 # Observations carry evidence, never permission to transition.

@@ -13,6 +13,7 @@ import re
 
 import artifacts
 from factory.landing.commit_writer import LINE, PREFIX, WriterError, full_sha, identifier, key
+from factory.briefs import planned_hold
 from factory.briefs import queue_order
 from factory.briefs import queue_state
 import run_common
@@ -754,8 +755,8 @@ def blocked(authority, ledger, run, command, *, seen=None):
             return "invalid preparation launch"
         if why := early_setup.launch_refusal(run.root, data, entry, run.name, ticket, payload["workspace"]):
             return why
-    elif data.get("hold"):
-        return "queue held or prerequisite not met"
+    elif why := planned_hold.stops(data, entry, payload.get("phase")):
+        return "queue held or prerequisite not met" if data.get("hold") else why
     if entry and entry.get("intake", {}).get("pending"):
         return "brief admission still needs the matching commit receipt"
     if payload.get("entry") and (not entry or (entry.get("generation") or 0) != payload["memberGeneration"]):

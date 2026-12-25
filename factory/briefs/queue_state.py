@@ -20,6 +20,7 @@ import time
 from factory.base import person
 from factory.base.places import watcher_root
 import queue_lock as locks
+from factory.briefs import planned_hold
 from factory.briefs import queue_order
 from factory.briefs.queue_settings import Problem, effective, load_kinds
 import run_common
@@ -195,6 +196,9 @@ class Working:
         self.data = copy.deepcopy(self.base)
         self.records = []  # command receipts delivered with this save, after the transition rows
 
+    def settle(self, merged):
+        """What follows from the queue as both sides changed it, and belongs to the same save."""
+
     def reserve_domain(self, entry, run):
         """Expose the owner before a detached controller can make its first commit."""
         generation = entry.get("generation")
@@ -203,7 +207,7 @@ class Working:
         self.save()
         self.refresh_entry(entry)
         if (entry.get("runs", {}).get("domain") != run or entry.get("state") != "domain"
-                or entry.get("generation") != generation or self.data.get("hold")):
+                or entry.get("generation") != generation or planned_hold.stops(self.data, entry, "domain")):
             raise Problem("domain ownership changed before launch")
 
     def refresh_entry(self, entry):
@@ -232,9 +236,11 @@ class Working:
             else:
                 merged = merge_queue(self.base, data, theirs)
             if merged != theirs:
+                with contextlib.nullcontext(_PENDING.get()) if _PENDING.get() is not None else collecting() as events:
+                    self.settle(merged)
                 if self.before_write:
                     self.before_write(self.root, theirs, merged)
-                write(self.root, merged, before=theirs, events=_PENDING.get() or [], records=self.records)
+                write(self.root, merged, before=theirs, events=events, records=self.records)
                 self.records.clear()
                 if self.after_write:
                     self.after_write(self.root, theirs, merged)
@@ -397,6 +403,7 @@ class QueueRecord(TypedDict, total=False):
     hold: dict
     kinds: dict
     landings: dict | int
+    plannedHold: dict
     sessionHistory: dict
     sessions: dict
     version: int
@@ -520,7 +527,22 @@ def storage_record(data):
     stored = {**data, **{k: [pack(e) for e in data[k]] for k in ENTRY_LISTS if k in data}}
     if grant := (data.get("earlySetup") or {}).get("whileHeld"):
         stored["earlySetup"] = {**data["earlySetup"], "whileHeld": {**grant, "family": grant["name"]}}
+    if plan := stored.pop("plannedHold", None):
+        # A running brief's controller and its workspace read this file with the code that they started with, and it
+        # refuses a field of the queue that it does not know. The record of the landings is open to more.
+        landings = data.get("landings") or {}
+        stored["landings"] = {**(landings if isinstance(landings, dict) else {"n": landings}), "plannedHold": plan}
     return stored
+
+
+def expand_plan(data):
+    """Take the planned hold out of the record of the landings, where the file keeps it."""
+    landings = data.get("landings")
+    if isinstance(landings, dict) and "plannedHold" in landings:
+        data["plannedHold"] = landings.pop("plannedHold")
+        if not landings:
+            del data["landings"]
+    return data
 
 
 def expand_reviews(data):
@@ -647,7 +669,7 @@ def migrate(data: dict) -> dict:
                 entry.setdefault("runs", {})
         data["version"] = 1
     try:
-        return retire(expand_reviews(data))
+        return retire(expand_reviews(expand_plan(data)))
     except (ValueError, KeyError, TypeError, AttributeError) as exc:
         raise Problem(f"cannot read the queue's entries: {exc}") from exc
 
@@ -1209,6 +1231,14 @@ def history_of(entry: EntryRecord) -> list:
 
 def set_preparation_policy(data: QueueRecord, policy: dict):
     data["earlySetup"] = policy
+
+
+def set_planned_hold(data: QueueRecord, plan: dict | None):
+    """planned_hold.py says what it holds."""
+    if plan:
+        data["plannedHold"] = plan
+    else:
+        data.pop("plannedHold", None)
 
 
 def set_queue_fields(data: QueueRecord, *, landings: dict | int | None = None, watchSaid: str | None = None):
