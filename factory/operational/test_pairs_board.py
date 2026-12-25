@@ -1,0 +1,128 @@
+"""Only invented histories, including owner changes without a new event."""
+from dataclasses import replace
+from pathlib import Path
+import sys
+import unittest
+from unittest.mock import Mock
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from factory import test_pairs_desk as desk
+from factory.operational import pairs_board, pairs_capture, pairs_wire
+from factory.rules.pairs import Binding, Fact, Journal, Writer
+from factory.services import pair_evidence as evidence
+
+INFO = dict(scope="1"*32, epoch="2"*32, version=1, checked=1000, expires=61000)
+EVENTS = (desk.WORKER, desk.REVIEW, desk.status(3), desk.status(4, "r", "reviewed"))
+PAIR = Journal("synthetic", "a"*64, 4, EVENTS, (desk.W, desk.R))
+
+
+def show(*extra, bindings=PAIR.bindings, line=desk.LINE_OUTSIDE, head=PAIR.head):
+    journal = replace(PAIR, head=head, events=EVENTS+extra, bindings=bindings, seq=extra[-1].seq if extra else PAIR.seq)
+    return pairs_board.board(journal, line, **INFO)
+
+
+def histories(count, *, close=False):
+    events, bindings = [], []
+    for i in range(count):
+        member = f"member{i}"
+        events.append(replace(desk.WORKER, id=member, member=member, seq=i+1, round=str(i), seat=member))
+        bindings.append(Binding(member, not close, 1, "one"))
+    if close:
+        for i in range(count):
+            member = f"member{i}"
+            events.append(desk.status(count+i+1, member, "closed", actor="one"))
+    return replace(PAIR, seq=len(events), events=tuple(events), bindings=tuple(bindings))
+
+
+class Mapping(unittest.TestCase):
+    def test_match_retraction_pins_and_no_text(self):
+        doc = show()
+        row, = doc["rounds"]
+        self.assertEqual((doc["state"], row["review"]), ("complete", "observed-match"))
+        self.assertEqual([a["reason"] for a in row["actions"]], ["verify"])
+        self.assertEqual(row["incoming"], row["seats"][0]["revision"])
+        raw = pairs_wire.encode(doc)
+        for value in ("finish", "w-r", desk.REV[:12], "synthetic", "workspace", "assignment", "reportPath"):
+            self.assertNotIn(value.encode(), raw)
+        for repeat in (show(desk.status(5)), show(line=replace(desk.LINE_OUTSIDE, line=desk.TIP))):
+            self.assertEqual(repeat["rounds"], doc["rounds"])
+        resumed = show(desk.status(5, state="working"), desk.status(6))["rounds"][0]
+        self.assertEqual(resumed["review"], "unmatched")
+        self.assertNotEqual(resumed["material"], row["material"])
+        changed = show(head="f"*64)
+        self.assertNotEqual(changed["workPin"], doc["workPin"])
+        self.assertEqual(changed["writerPin"], doc["writerPin"])
+
+    def test_replacement_erases_candidate_actions_and_old_boundary_then_recovers(self):
+        stop = Fact(5, "s", "PairBoundary", "w", point="stop", actor="one")
+        new = (replace(desk.W, generation=2, owner="successor"), desk.R)
+        line = evidence.writer(desk.authority(), [desk.REV])
+        earlier = show(stop, line=line)["rounds"][0]
+        row = show(stop, bindings=new, line=line)["rounds"][0]
+        seat = row["seats"][0]
+        self.assertNotEqual(earlier["seats"][0]["id"], seat["id"])
+        self.assertEqual((seat["progress"], seat["phase"], seat["revision"], seat["boundary"]), ("unknown", None, None, None))
+        self.assertIn("current-owner-report", row["gaps"])
+        self.assertEqual((row["integration"], row["incoming"], row["admitted"]), ("unreported", None, None))
+        self.assertEqual([a["reason"] for a in row["actions"]], ["check-binding"])
+        current = show(stop, desk.status(6, actor="successor"), bindings=new, line=line)["rounds"][0]
+        self.assertEqual(current["integration"], "accepted")
+        self.assertIsNone(current["seats"][0]["boundary"])
+        self.assertEqual(current["review"], "observed-match")  # Both current actors now report the same range.
+
+    def test_verified_writer_label_survives_replacement_and_a_single_receipt_gap(self):
+        authority = desk.authority()
+        authority.current_revision.side_effect = lambda revision: desk.TIP
+        authority.ancestor.side_effect = lambda before, after: (before, after) != (desk.MERGE, desk.TIP)
+        for receipt, state in ((desk.receipt(), "accepted"), (desk.receipt(True), "satisfied"),
+                               (None, "indirect"), (dict(desk.receipt(), candidate=desk.TIP), "conflict"), ({}, "unknown")):
+            authority.receipt.return_value = receipt
+            doc = show(line=evidence.writer(authority, [desk.REV]))
+            row, = doc["rounds"]
+            self.assertEqual(row["integration"], state)
+            self.assertEqual(bool(row["admitted"]), state in ("accepted", "satisfied"))
+            self.assertTrue(doc["writerPin"])
+            self.assertEqual(row["gaps"], ["writer-"+state] if state in ("unknown", "conflict") else [])
+            self.assertEqual(doc["workPin"], show()["workPin"])
+        lost = show(line=replace(desk.LINE_OUTSIDE, problem="writer-moved"))
+        self.assertIsNone(lost["writerPin"])
+        self.assertEqual(lost["gaps"], ["writer-moved", "writer-unknown"])
+
+    def test_partial_offer_unknown_counts_and_stable_action_identity(self):
+        stop = Fact(5, "stop", "PairBoundary", "w", actor="one", point="stop")
+        a = Fact(6, "a", "PairAdvice", "w", point="checkpoint")
+        b = replace(a, seq=7, id="b")
+        offer = Fact(9, "o", "PairOffer", "w", advice="a", boundary="start")
+        first = show(stop, a, b, bindings=(replace(desk.W, held=("a", "b")), desk.R))
+        after = show(stop, a, b, replace(stop, seq=8, point="start", id="start"), offer,
+                     bindings=(replace(desk.W, held=("b",), inbox=("a",)), desk.R))
+        old, new = [d["rounds"][0]["actions"][0] for d in (first, after)]
+        self.assertEqual(old["id"], new["id"])
+        self.assertNotEqual(old["material"], new["material"])
+        self.assertEqual(new["reason"], "check-offers")
+        uncertain = show(stop, a)
+        self.assertIn("queues", uncertain["gaps"])
+        self.assertIsNone(uncertain["rounds"][0]["seats"][0]["held"])
+
+    def test_most_recent_closures_first_no_actions_and_never_drop_open_work(self):
+        doc = pairs_board.board(histories(10, close=True), desk.LINE_OUTSIDE, **INFO)
+        labels = pairs_board.Labels(INFO["scope"], INFO["epoch"])
+        self.assertEqual([r["id"] for r in doc["rounds"]],
+                         [labels.opaque("round", pairs_board.key(["synthetic", "demo", str(i)])) for i in range(9, 1, -1)])
+        self.assertTrue(all(r["closed"] and not r["actions"] for r in doc["rounds"]))
+        for bad in (histories(65), replace(PAIR, problem="journal-unavailable"), replace(PAIR, seq=3)):
+            self.assertRaises(ValueError, pairs_board.board, bad, desk.LINE_OUTSIDE, **INFO)
+        self.assertEqual(pairs_board.board(histories(0), desk.LINE_OUTSIDE, **INFO)["rounds"], [])
+
+    def test_a_same_sequence_change_during_the_writer_read_retries_once(self):
+        def answer(head, first):
+            status = dict(events=3, consumers=[], paused=False)
+            pages = [dict(events=[], after=None) for _ in evidence.KINDS] if first else []
+            return dict(head=head*64, seq=3, answers=[status, *pages])
+        work = Mock()
+        moving = [answer("a", True), answer("b", False)]
+        work.ask.side_effect = moving + [answer("b", True), answer("b", False)]
+        cut, _ = pairs_capture.capture(work, desk.authority(), "fixture")
+        self.assertEqual(cut.head, "b"*64)
+        work.ask.side_effect = moving*2
+        self.assertRaises(ValueError, pairs_capture.capture, work, desk.authority(), "fixture")

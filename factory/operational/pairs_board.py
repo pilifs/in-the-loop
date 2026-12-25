@@ -1,0 +1,142 @@
+"""Project a verified desk observation. No I/O, permission decisions or implied approval."""
+from dataclasses import replace
+
+from factory.base.refs import full_sha, key
+from factory.rules import pairs as rules
+from . import pairs_wire as wire
+
+
+def require(ok):
+    if not ok:
+        raise ValueError("inconsistent pairs observation")
+
+
+def _owned(journal):
+    """Retain resumption barriers, but retire a predecessor's candidate before evaluating the desk.
+
+    A closed assignment has lost its owner binding. Its own close event authenticates the
+    terminal actor. A subsequent assignment with the same seat name supplies no evidence.
+    """
+    require(not journal.problem and journal.repository and journal.head and type(journal.seq) is int and journal.seq >= 0)
+    bindings = {b.member: b for b in journal.bindings}
+    require(len(bindings) == len(journal.bindings))
+    assignments, closed, last_boundary = {}, {}, {}
+    previous = 0
+    for event in journal.events:
+        require(previous < event.seq <= journal.seq and event.member not in closed)
+        previous = event.seq
+        if event.kind == "PairAssigned":
+            require(event.id == event.member and event.id not in assignments)
+            assignments[event.id] = event
+        require(event.member in assignments)
+        if event.kind == "PairHandoff" and event.state == "closed":
+            closed[event.member] = event
+        if event.kind == "PairBoundary":
+            last_boundary[event.member] = event
+    require(bindings.keys() <= assignments.keys())
+    owners, live = {}, set()
+    for member, binding in bindings.items():
+        if binding.active:
+            name = assignments[member].seat
+            require(name not in live and member not in closed)
+            live.add(name)
+            if binding.owner and binding.generation > 0:
+                owners[member] = binding.owner
+        elif member in closed and closed[member].actor:
+            owners[member] = closed[member].actor
+
+    # Retain a non-current marker so observe() can still suggest checking the binding.
+    # Removing the event outright would resurrect an earlier handoff of the same revision.
+    events = []
+    for e in journal.events:
+        if e.kind == "PairHandoff" and e.state != "closed" and e.actor != owners.get(e.member):
+            e = replace(e, state="unknown", phase="", base="", revision="", report=False)
+        events.append(e)
+    return replace(journal, events=tuple(events)), owners, closed, last_boundary
+
+
+class Labels:
+    """Only neutral aliases are implemented. Never fall back to a source name."""
+    def __init__(self, scope, epoch):
+        self.prefix = [wire.SCHEMA, scope, epoch]
+        self.used = {}
+
+    def opaque(self, kind, *values):
+        return key([*self.prefix, kind, *values])[:32]
+
+    def label(self, kind, value):
+        if not value:
+            return None
+        if kind == "revision":
+            full_sha(value)
+        text = self.opaque(kind, value)[:12]
+        require(self.used.setdefault((kind, text), value) == value)
+        return text if kind == "revision" else f"{kind}-{text}"
+
+
+def _round(row, labels, owners, boundaries):
+    gaps = set(row["problems"])
+    seats, identifiers = [], {}
+    for person in row["seats"]:
+        member = person["assignment"]
+        owner = owners.get(member)
+        generation = person["generation"] if person["active"] else person["cleanup"]
+        ident = identifiers[member] = labels.opaque("seat", member, generation, owner)
+        progress = person["progress"] or {}
+        point = boundaries.get(member)
+        if not owner or progress.get("state") in (None, "unknown"):
+            progress, point = {}, None
+            gaps.add("current-owner-report")
+        seats.append(dict(id=ident, label=labels.label("seat", ident), role=person["role"],
+                          progress=progress.get("state", "unknown"),
+                          phase=labels.label("phase", progress.get("phase")),
+                          revision=labels.label("revision", progress.get("revision")),
+                          boundary=point.point if point and point.actor == owner else None,
+                          cleanup=person["cleanup"], held=person["held"], inbox=person["inbox"]))
+    actions = []
+    if not row["closed"]:
+        for action in row["actions"]:
+            seat = identifiers[action["assignment"]] if action["owner"] else None
+            actions.append(dict(id=labels.opaque("action", action["subject"], seat),
+                                material=labels.opaque("action-material", action["material"]),
+                                seat=seat, reason=action["reason"]))
+    integration = row["integration"]
+    state = integration["state"]
+    admitted = None
+    if state in ("accepted", "satisfied"):
+        admitted = labels.label("revision", full_sha(integration["after"]))
+    ident = labels.opaque("round", row["subject"])
+    return dict(id=ident, material=labels.opaque("round-material", row["material"]),
+                label=labels.label("round", ident), closed=row["closed"], review=row["review"]["state"],
+                integration=state, incoming=labels.label("revision", integration["incoming"]),
+                admitted=admitted, seats=seats, actions=actions, gaps=sorted(gaps))
+
+
+def board(journal: rules.Journal, writer: rules.Writer, *, scope, epoch, version, checked, expires):
+    """Evaluate the existing policy at a single cut and validate the complete wire candidate."""
+    cut, owners, closed, boundaries = _owned(journal)
+    labels = Labels(scope, epoch)
+    gaps = {"journal-paused"} if journal.paused else set()
+    writer_pin = None
+    if writer.problem:
+        require(writer.problem in ("writer-moved", "writer-unavailable"))
+        gaps.add(writer.problem)
+        writer = rules.Writer("", "", problem=writer.problem)
+    else:
+        writer_pin = labels.opaque("writer", full_sha(writer.line), full_sha(writer.journal))
+        require(len({r.incoming for r in writer.results}) == len(writer.results))
+    view = rules.evaluate(cut, writer, checked)
+    require(view["policy"] == wire.POLICY)
+    opened = [row for row in view["rounds"] if not row["closed"]]
+    history = [row for row in view["rounds"] if row["closed"]]
+    history.sort(key=lambda r: max(closed[p["assignment"]].seq for p in r["seats"]), reverse=True)
+    require(len(opened) <= 64)
+    rows = [_round(r, labels, owners, boundaries) for r in opened + history[:8]]
+    for row in rows:
+        gaps.update(row["gaps"])
+    result = dict(schema=wire.SCHEMA, policy=view["policy"], scope=scope, epoch=epoch, version=version,
+                  checkedAtMs=checked, expiresAtMs=expires, state="partial" if gaps else "complete",
+                  workPin=labels.opaque("work", journal.repository, journal.head, journal.seq), writerPin=writer_pin,
+                  rounds=rows, gaps=sorted(gaps), limits=dict.fromkeys(("readiness", "approval", "clients", "watcher"), "unknown"))
+    wire.encode(result)
+    return result
