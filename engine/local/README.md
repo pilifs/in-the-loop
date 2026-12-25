@@ -219,8 +219,9 @@ If there is no whole event after ten seconds, the next write records an `EventLo
 disk or the queue can have been full, the message can break off or have more than 64 MiB, or the client ended the hook.
 In a full queue the name gets the ending `.lost`, and the losses of a session in a row share one file.
 
-There is no mark if the hook ends before it has read the project and the session, if not even an empty file can be
-created, or if a power loss takes the file as well. A file that `itl` cannot read stays, and `itl agents` counts it.
+There is no mark if the hook never starts, for example because `itl` is missing or broken, if it ends before it has read
+the project and the session, if not even an empty file can be created, or if a power loss takes the file as well. Then
+only the time of the last event in `itl agents` tells. A file that `itl` cannot read stays, and `itl agents` counts it.
 
 This write takes a few milliseconds at any age of the history, and waits for the disk five times in the first format and
 once in the [second](#the-second-format). On a slow disk that is what an agent waits for at the end of a turn.

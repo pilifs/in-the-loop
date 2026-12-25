@@ -353,6 +353,22 @@ fn a_damaged_journal_is_refused_also_where_nothing_new_was_written() {
     assert_eq!(reader(&dir).record(id(6)).unwrap(), None);
 }
 
+#[test]
+fn with_its_rows_an_unrelated_write_does_not_replay_the_history() {
+    both(|temp, _| {
+    let dir = temp.dir();
+    for n in 0..5 { writer(&dir).append_with_head(vec![session(n)]).unwrap(); }
+    let (events, first) = (dir.join("events"), tail::beginning(Archive::identity("s"), &Archive).unwrap().0.len());
+    let flip = || { let mut bytes = fs::read(&events).unwrap(); bytes[first + 120] ^= 1; fs::write(&events, bytes).unwrap(); };
+    flip();
+    // It reads the rows and the last group. Whoever reads all of the history notices the damage.
+    assert_eq!(writer(&dir).append_with_head(vec![session(IDS)]).unwrap().next, 6);
+    assert!(Store::lock(dir.clone(), false).unwrap().indexed().is_err());
+    flip();
+    agree(&dir, &reader(&dir));
+    });
+}
+
 /// One group with a payload.
 pub(crate) fn event(dir: &Path, n: u64) -> Result<Head> {
     let open = Lookup::add_to(dir, Duration::ZERO)?;

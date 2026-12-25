@@ -49,25 +49,24 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 ### VF-154: `itl why` and the backup miss some of what the shared history knows
 
 - **Importance**: 3
-- **Status**: open. Nothing is damaged and nothing is blocked. For whoever next works on `itl why` or on the backup.
+- **Status**: open, points 1 to 3. Nothing is damaged and nothing is blocked. For whoever next works on `itl why`. Point 4, the backup, is fixed (2026-12-25).
 - **Raised**: 2026-12-24 by SPY (session `98159796…`), at the user's request. Each limit was tried with the installed `itl` (`61bfa4b848a5`), in a throwaway home, and with a build of the faster write path (`d8067176704f` with its reviewer's changes), which behaves the same in the first three. Its next revision, `6434719c4712`, changes nothing in the code behind them.
 - **Found**:
   1. **`itl why COMMIT` stops if Git no longer has the commit.** It says "Git commit history unavailable locally" and ends with exit code 2, although `itl work list --key commit=COMMIT` still finds the landing. Only a commit that this checkout's own history has seen gets an answer. The shared history isn't asked ([report.rs](../engine/cli/src/report.rs), `Selection::commit`).
   2. **A tool call that still waits in another checkout looks like an unknown one.** A hook puts its event into the queue of its checkout, and the queue is saved after the turn. `itl why` saves the queue of its own checkout first and doesn't look into the others. Until then it says "none of the N journals here has it so far" ([shared.rs](../engine/cli/src/shared.rs), `Leads::find`).
   3. **For a session that worked in two checkouts, `itl why` can name the wrong turn.** It takes the first history that has the session, its own before the others, and counts the turn from that one alone. In the trial a turn had been broken off in the first checkout, and the commit was made in the second one. Asked in the first, the answer was the broken turn with its 4 tool calls. Asked in the second, it was the right one ([named.rs](../engine/cli/src/named.rs), `sessions`).
-  4. **The backup barely compares a shared history with its last good copy.** Today it only checks that it is still there. `6434719c4712` also compares the number of entries, so a history with fewer is noticed. Another history with as many or more is not. For the history of a checkout, both versions check that it goes on from the last copy ([backup.py](../factory/services/backup.py), `shrunk`). `itl work audit` finds a damaged history in either case, only not one that was replaced as a whole.
+  4. **The backup barely compared a shared history with its last good copy.** It only compared the number of entries, so another history with as many or more passed, and then counted as the last good copy. **Fixed on 2026-12-25** ([backup.py](../factory/services/backup.py), `closing`): the entry that ended the last good copy has to be at the same place, also if `itl work pack` has compressed that part since. This needed no change in `itl`. It was tried with journals that the installed `itl-d871f7926927` wrote, packed and restored. A copy from before `itl work upgrade` is not compared. No good copy on either disk has that older format any more, and the one journal that was switched goes on from the files which the switch had set aside (compared by hand on 2026-12-25).
 - **Effect**: an answer that is missing or, in the third case, wrong. No record is lost, and `itl work` itself reads everything.
 - **Needs**:
   - Ask the shared history before giving up on a commit that Git doesn't know.
   - Say that a call is still waiting, for example by looking into the queues of the other checkouts without saving them.
   - Take a session's events from all histories that have it, in the order of their time.
-  - Compare the digest at the end of the last good copy, as for the history of a checkout. This belongs on top of the faster write path, which changes the same function.
-- **Closes when**: a test for each of the four fails on today's code and passes.
+- **Closes when**: a test for each of the four fails on the code before its fix and passes. The one for the backup is there ([test_backup.py](../factory/test_backup.py)).
 
 ### VF-153: OpenAI's filter stopped a reviewer of our own storage code, and nobody noticed for eight hours
 
 - **Importance**: 3
-- **Status**: open. No review is waiting on it. For the user, open since 2026-12-24: apply for OpenAI's Daybreak access.
+- **Status**: open only for the user: apply for OpenAI's Daybreak access, or decide against it (since 2026-12-24). The watch names such a stop by itself since 2026-12-25. No review is waiting on this.
 - **Raised**: 2026-12-24 by the advisor (session `e61d882b…`), at the user's request.
 - **Happened**: on 2026-12-23 at about 22:40 UTC the reviewer JET-R was stopped with "This content can't be shown" and a note about cybersecurity requests. It ran interactively on Codex (`gpt-6.3-astra` at `max`, thread `01a2a1e8-47dc-7211-b25b-7d055f08d9e1`), and had been reviewing the first phase of the faster write path for `itl` for about 30 minutes. On 2026-12-24, by about 16:12 UTC, the user asked the same session for a summary of its work, explaining that the library is their own and unpublished. That was refused as well.
 - **What it was working on**: robustness of our own Rust journal code: power cuts, damaged files, and an interface that let a caller change a view without a record. No bytecode, Lean or outside project was involved, unlike the stops that [VF-061](#vf-061-openais-filter-stops-clustered-on-raw-bytecode-lean-work-precautions-for-more-lean-work) began with. **Possible cause, not tested**: reproducing one failure after another in a storage format may read like looking for weaknesses to exploit.
@@ -75,7 +74,7 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 - **Why it went unnoticed**: the advisor's watch only saw an idle window, which looks the same as a finished review. It was found at 06:41 UTC the next morning.
 - **Decided by the user (2026-12-24)**: an Antigravity session reviews the remaining phases, and JET-R's window gets a new Codex session on the same model. This is the user's exception for this work. The rule in VF-061 still holds for agents: no retry, and no other model or client, on their own.
 - **Needs**:
-  - The watch reports a filter stop as its own state, from the text in the window, and not as idle.
+  - Done on 2026-12-25: the watch shows `FILTER-STOP` in place of idle, in any window of the user's usual tmux session, logs it once and keeps the window. It knows Codex's banner by its place at the left edge with nothing said below it, so a session that only talks about the banner isn't reported. The wrapper that calls it, `pairs_watch.sh`, still has its older search for the same words, which does report one, until its owner takes that out. Of the 176 windows kept since 2026-12-23 it picks this stop alone. The script and its test with made-up windows lie outside Git, in the advisor's folder (`agent_pairs.py`).
   - The stopped session is not resumed: its history is refused, as VF-061 saw on 2026-12-10.
   - The user applies for Daybreak access, since reviews like this one will come up again. They will likely do it in the days after 2026-12-24. This is theirs alone: no agent applies, and nothing waits for it.
 - **Closes when**: the watch names such a stop by itself, and the user has applied for the access or decided against it.
@@ -175,33 +174,6 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
   - Before the removal: the new recording is on here, and a check shows every session, command and job recorded exactly once, for Claude Code, Codex and agy. Nobody starts sessions through the launcher any more. The user confirms that the migration is complete.
   - The removal: take out the entries in all three files, together with the launcher and the test that requires them (`test_hook_matrix_is_guarded_and_does_not_bypass_existing_hooks`). Keep the hooks for commit and turn traces (`sync.py hook` and `hook-commit`) and agy's safety hook (`agy_guard.py`). [`evidence_coverage.py`](../llm-dlc/tools/evidence_coverage.py) and [`evidence_match.py`](../llm-dlc/tools/evidence_match.py) read the events already recorded through the same module, so that reader stays or gets a replacement.
 - **Closes when**: the user has confirmed the migration, no hook file calls `native_session.py` any more, the trace and safety hooks still run, and a new session of each client is recorded exactly once.
-
-### VF-143: `itl agents` can report a recording that has stopped, and lost events leave no mark
-
-- **Importance**: 2
-- **Status**: open. Points 1 to 3 are settled (2026-12-23), 4 remains. `itl agents` shows when each running session was last heard from, and names `disableAllHooks`. An event that is lost after its hook took a place in the queue now leaves a mark, for example with a full disk or a hook that the client stops: `itl agents` shows it, and the history gets an `EventLost` and a gap. Corrected on 2026-12-23: this isn't true whatever the cause. An audit found no mark if `itl` is missing or broken for a while, if the hook can't start, with `ITL_HOOKS=off` or another `XDG_STATE_HOME`. A folder without room for a new file is shown only while it lasts. The [agent tests](../engine/cli/tests/agents.rs) cover both. The [guide of the old hooks](../llm-dlc/native-sessions.md#what-each-provider-can-report) says what their results are worth. For the owner of the `itl` command line ([`engine/`](../engine/README.md)). The user asked for these four points to be recorded together (2026-12-23). The recording is on in this repository since 2026-12-23, 14:07Z, so what gets lost now is missing from a real history.
-- **Raised**: 2026-12-23 on `claude-vm` by the queue advisor (session `e61d882b…`), from reading the Claude Code integration that landed as `aa3b502e79c0` (series tip `25ae08536e53`) and its independent review. No test was run. Points 1 and 2 come from the code and have not been reproduced. Points 3 and 4 are measured.
-- **Found**:
-  1. **The status can say "all recorded" when nothing arrives any more.**
-     - `show` in [`agents.rs`](../engine/cli/src/agents.rs) counts a running session as recorded once any event of it was ever stored (`reported` in [`hooks.rs`](../engine/cli/src/events/hooks.rs)). If hooks are switched off later, or later events are lost, the session still counts.
-     - It checks that the settings contain the hook. It does not check whether they also switch all hooks off (`disableAllHooks`). A session that never sent anything gets the advice to restart, which cannot help then.
-  2. **A lost event leaves no mark.**
-     - Once 10,000 events wait, `observe` drops each new one without a count. A full disk, input above 64 MiB and a hook that the client stops after its 5-second limit are just as silent.
-     - After the queue has drained, neither `itl agents` nor the history shows that something is missing. The history does get a gap when a session's start is missing, but not for this.
-     - It needs a history that stays unwritable for long. One busy session made 715 tool calls in 24 hours, roughly 1,500 events. Four like it would fill the queue in under two days (an estimate).
-  3. **The Python hooks in use until then do not know what succeeded.**
-     - In the default checkout's journal, 632 of 639 finished tool calls from `native/claude` have the status `unknown`, and none of the 1,525 events has a turn (exported 2026-12-22).
-     - [`native_events.py`](../llm-dlc/tools/native_events.py) reads `turn_id` and an `exit_code`. Claude Code sends `prompt_id`, and reports a failure through a hook of its own. The Rust reader handles both.
-     - Until the old hooks are retired, these events cannot support a statement about whether a command passed, for example in a dark run.
-  4. **All sessions of one checkout share one history, and each write reads it whole.**
-     - A conversation belongs to the folder it started in. Here most sessions start in the default checkout, even if they work in another workspace. That journal also holds the mirror of the writer's ledger.
-     - A full read takes 0.07 to 0.10 s at 47,808 events, against the hook's 5-second limit. The implementer estimates about 20 ms more per day at the current rate. So this is a trend, not a fault today. At the limit it would turn into the loss of point 2.
-  - **Measured again on 2026-12-23**: a full read took about 150 ms at 62,000 events. With 12 programs writing at once, 14 of 60 writes were refused and lost. The user decides on the architecture first; the shadow recorder of [VF-149](#vf-149-the-speed-of-the-shadow-recorder-has-not-been-measured-yet) is an experiment for it.
-- **Needs**:
-  - Points 1 and 2 before `itl agents on` is used in this repository. They do not depend on faster writes. The status shows when each running session was last heard from, and says so if the user's settings disable hooks. One marker covers every cause of loss. `itl agents` shows it, and the history gets a gap once it can be written again.
-  - Point 3: a note in the guide that these statuses are unknown, or the retirement of the old hooks.
-  - Point 4: the cheaper write that [`engine/local/README.md`](../engine/local/README.md#the-queue-for-agents) already asks for, before this repository moves to the new hooks.
-- **Closes when**: a test shows that a session whose hooks were disabled after its first event is no longer reported as fully recorded. Another drops events for two different causes and finds the marker in `itl agents` and a gap in the history. The old hooks are retired or their guide carries the note, and the cost of a write no longer grows with the whole history.
 
 ### VF-140: setup agents work around tests that need the network, where stopping early and asking would be simpler
 
@@ -848,6 +820,37 @@ Streams that remember a failure and rethrow the same instance make the first cas
   through `run()`; then resubmit 147 and 148 unchanged. VF-002 stays open.
 
 ## Decided and closed
+
+### VF-143: `itl agents` can report a recording that has stopped, and lost events leave no mark
+
+- **Status**: closed 2026-12-25. Each closing condition is met.
+  - **Hooks that are switched off** (point 1): `itl agents` says when it last heard from each running session, counts those that have been silent since their start, and names a setting that switches all hooks off. `the_switch_changes_only_its_own_lines_and_shows_which_sessions_it_misses` in the [agent tests](../engine/cli/tests/agents.rs) holds it (since `5cf45877380a`).
+  - **Lost events** (point 2): a full disk, a message that breaks off, a hook that the client stops and a full queue each leave a mark in `itl agents` and a gap in the history (`an_event_that_gets_lost_leaves_a_gap_whatever_the_cause`, same file, since `1b0561dc1327` and `65a48d0a1c0c`).
+  - **What leaves no mark, and stays so**: a hook that never starts, for example because `itl` is missing or broken, a disk on which not even an empty file fits, and a power cut at that moment. None of our programs runs then, or nothing can be written. `ITL_HOOKS=off` and another `XDG_STATE_HOME` are somebody's choice. [The guide](../engine/local/README.md#the-queue-for-agents) says so.
+  - **The old hooks** (point 3) stay until [VF-145](#vf-145-the-old-recording-hooks-stay-until-this-repository-has-fully-moved-to-itl-agents), and [their guide](../llm-dlc/native-sessions.md#what-each-provider-can-report) says what their results are worth.
+  - **The cost of a write** (point 4): since `a4dc4e1f36a0`, in use as `itl-d871f7926927` since 2026-12-25, a write reads some rows and the last group instead of the whole history. Only if the rows are gone or damaged, the next command reads everything once to make them again. Measured with that version on made-up histories in both formats: one write read about 40 to 60 KB at 1,000 events and at 300,000, while a full check grew from 1 MB to 282 MB (459 MB in the second format). Now and then a write puts rows together in a larger table after its answer is out, here up to 5 MB. `with_its_rows_an_unrelated_write_does_not_replay_the_history` in the [lookup tests](../engine/local/src/lookup/tests.rs) writes beside an old group that nobody can read any more. For many programs at once there is `a_crowd_of_programs_hears_what_became_of_each_event` in the [tests of the shared work](../engine/cli/tests/work.rs) (since `532aa35ae5be`). Of 60 writes by 12 programs at once, the second format took all in 0.13 s. In the first, 1 was refused after waiting its two seconds, against 14 on 2026-12-23. A hook loses nothing by that, since its event stays in the queue. `itl pick`, `itl link` and some options of `itl run` [still replay the history first](../engine/local/README.md#what-a-write-checks).
+- **Raised**: 2026-12-23 on `claude-vm` by the queue advisor (session `e61d882b…`), from reading the Claude Code integration that landed as `aa3b502e79c0` (series tip `25ae08536e53`) and its independent review. No test was run. Points 1 and 2 come from the code and have not been reproduced. Points 3 and 4 are measured.
+- **Found**:
+  1. **The status can say "all recorded" when nothing arrives any more.**
+     - `show` in [`agents.rs`](../engine/cli/src/agents.rs) counts a running session as recorded once any event of it was ever stored (`reported` in [`hooks.rs`](../engine/cli/src/events/hooks.rs)). If hooks are switched off later, or later events are lost, the session still counts.
+     - It checks that the settings contain the hook. It does not check whether they also switch all hooks off (`disableAllHooks`). A session that never sent anything gets the advice to restart, which cannot help then.
+  2. **A lost event leaves no mark.**
+     - Once 10,000 events wait, `observe` drops each new one without a count. A full disk, input above 64 MiB and a hook that the client stops after its 5-second limit are just as silent.
+     - After the queue has drained, neither `itl agents` nor the history shows that something is missing. The history does get a gap when a session's start is missing, but not for this.
+     - It needs a history that stays unwritable for long. One busy session made 715 tool calls in 24 hours, roughly 1,500 events. Four like it would fill the queue in under two days (an estimate).
+  3. **The Python hooks in use until then do not know what succeeded.**
+     - In the default checkout's journal, 632 of 639 finished tool calls from `native/claude` have the status `unknown`, and none of the 1,525 events has a turn (exported 2026-12-22).
+     - [`native_events.py`](../llm-dlc/tools/native_events.py) reads `turn_id` and an `exit_code`. Claude Code sends `prompt_id`, and reports a failure through a hook of its own. The Rust reader handles both.
+     - Until the old hooks are retired, these events cannot support a statement about whether a command passed, for example in a dark run.
+  4. **All sessions of one checkout share one history, and each write reads it whole.**
+     - A conversation belongs to the folder it started in. Here most sessions start in the default checkout, even if they work in another workspace. That journal also holds the mirror of the writer's ledger.
+     - A full read takes 0.07 to 0.10 s at 47,808 events, against the hook's 5-second limit. The implementer estimates about 20 ms more per day at the current rate. So this is a trend, not a fault today. At the limit it would turn into the loss of point 2.
+  - **Measured again on 2026-12-23**: a full read took about 150 ms at 62,000 events. With 12 programs writing at once, 14 of 60 writes were refused and lost. The user decides on the architecture first; the shadow recorder of [VF-149](#vf-149-the-speed-of-the-shadow-recorder-has-not-been-measured-yet) is an experiment for it.
+- **Needs**:
+  - Points 1 and 2 before `itl agents on` is used in this repository. They do not depend on faster writes. The status shows when each running session was last heard from, and says so if the user's settings disable hooks. One marker covers every cause of loss. `itl agents` shows it, and the history gets a gap once it can be written again.
+  - Point 3: a note in the guide that these statuses are unknown, or the retirement of the old hooks.
+  - Point 4: the cheaper write that [`engine/local/README.md`](../engine/local/README.md#the-queue-for-agents) already asks for, before this repository moves to the new hooks.
+- **Closes when**: a test shows that a session whose hooks were disabled after its first event is no longer reported as fully recorded. Another drops events for two different causes and finds the marker in `itl agents` and a gap in the history. The old hooks are retired or their guide carries the note, and the cost of a write no longer grows with the whole history.
 
 ### VF-102: a second pin job forgets the unlisted sources the first one fetched from
 
