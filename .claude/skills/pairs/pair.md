@@ -22,4 +22,6 @@ Count escapes from the worker's final `pairs status handoff`. Earlier commit fin
 
 The worker judges the combined result. The reviewer verifies inclusion or the equivalent fix and names the covered range. Check the delta on any newer revision and re-evaluate a rewrite. Follow the [series checks](../../../llm-dlc/operating-notes.md#a-commit-runs-the-quick-tests-and-the-replays) once for the finished series. Keep run IDs, exact revisions, skipped or pending tests, disagreements, assumptions and next actions.
 
+If the user says "quick tests only", start no slower test, not even a single one by its name. Run the quick tests of a file with `test run FILE`. Starting the file itself runs its slow ones too.
+
 Record `pairs status reviewed PHASE --base SHA --rev SHA --report FILE` as reviewer and `pairs status handoff PHASE --base SHA --rev SHA --report FILE` as worker. Use matching phases and full Git IDs. Give the watcher the exact candidate and submission through the authorized handoff. Run a stop check when the task finishes. After integration, verify `change show SHA`, run `pairs sync`, settle remaining advice and `pairs close`. Keep the same workspace for the next domain.

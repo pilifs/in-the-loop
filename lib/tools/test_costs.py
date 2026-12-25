@@ -12,6 +12,7 @@
     python3 lib/tools/test_costs.py shadow REV             # compare a private view with a fresh estimate at a Git commit
     python3 lib/tools/test_costs.py tag FILE ...           # give FILE's tests the tier tag their row asks for
     python3 lib/tools/test_costs.py run --changed          # before a commit: the quick tests of what changed, and replays
+    python3 lib/tools/test_costs.py run FILE ...           # the quick tests of these Python test files, whatever changed
     python3 lib/tools/test_costs.py run [--tier unit]      # the default run (or the unit tier alone), Rust and Python
     python3 lib/tools/test_costs.py run --tier proof       # the proof tier: a pipeline job, never inline
     python3 lib/tools/test_costs.py lint                   # the tier tags, the sources and the inventory agree
@@ -1457,11 +1458,19 @@ def rust_seconds(doc):
     return out
 
 
-def selected_runs(tier, doc, root, only, tests, test_threads, changed, reasons=False):
-    """Resolve the candidate tests against the working tree, including unregistered tests."""
-    if changed is not None:
+def named_suite(name, root):
+    """The repository path of a Python test file that somebody names, from the root or from where they are."""
+    path = next((p for p in (Path(root) / name, Path(name).resolve()) if p.is_file()), None)
+    if path is None or not path.match("test_*.py") or not path.resolve().is_relative_to(Path(root).resolve()):
+        raise SystemExit(f"{name}: no Python test file of this checkout")
+    return path.resolve().relative_to(Path(root).resolve()).as_posix()
+
+
+def selected_runs(tier, doc, root, only, tests, test_threads, changed, reasons=False, files=()):
+    """Resolve the candidate tests against the working tree, including unregistered tests. With FILES, only theirs."""
+    if files or changed is not None:
         known = {r["file"] for r in doc["python"]}
-        for rel in changed:
+        for rel in files or changed:
             if rel not in known and unregistered_suite(root, rel):
                 if tier in ("proof", "timing"):
                     import cost_inventory
@@ -1474,6 +1483,8 @@ def selected_runs(tier, doc, root, only, tests, test_threads, changed, reasons=F
                 else:
                     doc["python"].append({"file": rel, "name": "", "tier": "unit"})
     runs = tier_runs(tier, doc, root, only, tests, test_threads)
+    if files:
+        return [r for r in runs if r[0] in files]
     if changed is not None:  # only the tests of what changed (CHANGED: repository paths)
         rust, chosen = changed_selection(root, doc, changed)
         engine = any(c.startswith("engine/") and not c.endswith(".md") for c in changed)
@@ -1609,11 +1620,12 @@ def run_tier(
     workload="ordinary",
     slow=False,
     parents=(),
+    files=(),
 ):
     """Run one tier and report a verified retry separately from a clean pass.
 
-    With CHANGED, what differs from the revisions PARENTS, only the quick tests run (quick_tests.py), unless SLOW. The
-    default tier of this repository also asks the recorded runs (replay.py), and its whole history where slow tests run.
+    With CHANGED, what differs from the revisions PARENTS, only the quick tests run (quick_tests.py), unless SLOW. With
+    FILES, only the quick tests of these. The default tier of this repository also asks the recorded runs (replay.py), and its whole history where slow tests run.
 
     Discover Rust executables before scheduling them so one failure never hides unstarted targets.
     Each executable can retry an identified case once. A long Python file can run in parts side by side. Python
@@ -1622,17 +1634,18 @@ def run_tier(
     """
     selection_start = time.monotonic()
     doc = json.loads(Path(path).read_text())
-    runs = selected_runs(tier, doc, root, only, tests, test_threads, changed, dry_run)
-    changed_scope = "changed" if slow else "changed-quick"
+    runs = selected_runs(tier, doc, root, only, tests, test_threads, changed, dry_run, files)
+    changed_scope = "files-quick" if files else "changed" if slow else "changed-quick"
+    part = bool(files) or changed is not None
     here = Path(root).resolve() == ROOT
-    replay_selected = here and tier == "default" and only != "rust" and not tests
+    replay_selected = here and tier == "default" and only != "rust" and not tests and not files
     replay_only = replay_selected and any(f.startswith(("replays/", "llm-dlc/regressions/")) for f in changed or ())
     known = quick_tests.times() if here else {}
-    if tier == "default" and changed is not None and not slow:
-        runs, left = quick_tests.only(runs, doc, changed, parents, Path(root), known)
+    if tier == "default" and part and not slow:
+        runs, left = quick_tests.only(runs, doc, changed or (), parents, Path(root), known)
         if left:
-            print(f"  {left} tests that take over {quick_tests.LIMIT} s are left for --slow")
-    if changed is not None:
+            print(f"  {left} tests that take over {quick_tests.LIMIT} s are left {'out' if files else 'for --slow'}")
+    if part:
         if not runs and not replay_only:
             if not dry_run:
                 import default_run
@@ -1645,7 +1658,7 @@ def run_tier(
                 empty.finish([], [], [])
                 if evidence is not None:
                     evidence.update(empty.doc)
-            print(f"{tier} tier: nothing to run for what changed")
+            print(f"{tier} tier: nothing to run " + ("in these files" if files else "for what changed"))
             return 0
     if tier in ("proof", "timing") and not any(label not in CARGO_RUNS for label, *_ in runs) and only != "rust":
         print(f"python: no {tier}-tier tests")
@@ -1672,7 +1685,7 @@ def run_tier(
 
     identity = default_run.tree_of("@", root)
     scope = tier + "-selection"
-    if changed is not None:
+    if part:
         scope = changed_scope
     elif tier == "default" and not only and not tests and Path(path) == INVENTORY:
         scope = "full-default"
@@ -1962,6 +1975,7 @@ def main(argv=None):
     t.add_argument("--path", default=str(INVENTORY))
     r = sub.add_parser("run", help="run one tier: default (what runs inline), unit (the unit tier alone), proof "
                                    "(a pipeline job, never inline) or timing (load/timing-sensitive tests)")
+    r.add_argument("files", nargs="*", metavar="FILE", help="only the quick tests of these Python test files, whatever changed")
     r.add_argument("--tier", choices=RUN_TIERS, default="default")
     r.add_argument("--only", choices=("rust", "python"), help="one language")
     r.add_argument("--test", action="append", default=[], metavar="NAME", help="a Rust test binary (repeatable)")
@@ -2046,6 +2060,9 @@ def main(argv=None):
     if a.command == "run":
         if a.slow and not (a.changed or a.since):
             p.error("--slow needs --changed or --from")
+        if a.files and (a.changed or a.since or a.only or a.test or a.tier != "default"):
+            p.error("test files are a choice of their own: leave out --changed, --from, --only, --test and --tier")
+        files = [named_suite(name, ROOT) for name in a.files]
         join_kill_order()
         changed = changed_paths(ROOT, a.since) if a.changed or a.since else None
         parents = [a.since] if a.since else parents_of(ROOT) if changed else []
@@ -2060,7 +2077,7 @@ def main(argv=None):
                 return 1
         if a.dry_run:
             return run_tier(a.tier, a.path, ROOT, a.only, a.test, a.test_threads, True, a.serial, not a.no_retry,
-                            changed, a.rust_jobs, a.python_jobs, slow=a.slow, parents=parents)
+                            changed, a.rust_jobs, a.python_jobs, slow=a.slow, parents=parents, files=files)
         sys.path.insert(0, str(Path(__file__).resolve().parent))
         import default_run  # the lock, one run at a time, and the record a push's gate reads
         observation = None
@@ -2075,11 +2092,11 @@ def main(argv=None):
         held = default_run.lock(ROOT)
         wait=time.monotonic()-before_lock
         # The whole default run, as it is run before a push, is recorded when it passes; a part of it is not.
-        whole = a.tier == "default" and changed is None and not a.only and not a.test and Path(a.path) == INVENTORY
+        whole = a.tier == "default" and changed is None and not (a.only or a.test or files) and Path(a.path) == INVENTORY
         started = default_run.Started(ROOT) if whole else None
         code = run_tier(a.tier, a.path, ROOT, a.only, a.test, a.test_threads, False, a.serial, not a.no_retry, changed,
                         a.rust_jobs, a.python_jobs, tally=(tally := []), evidence=(record := {}), lock_wait=wait,
-                        workload=os.getenv("ITL_TEST_WORKLOAD","ordinary"), slow=a.slow, parents=parents)
+                        workload=os.getenv("ITL_TEST_WORKLOAD","ordinary"), slow=a.slow, parents=parents, files=files)
         if started and code == 0:
             started.passed(tally[-1] if tally else "passed", evidence=record)
         if whole:

@@ -1740,6 +1740,7 @@ python3 lib/tools/test_costs.py run               # the default run: the unit an
 python3 lib/tools/test_costs.py run --tier unit   # the unit tier alone
 python3 lib/tools/test_costs.py run --tier timing # the timing tier alone (load/wall-clock-sensitive tests; nothing runs it automatically yet)
 python3 lib/tools/test_costs.py run --changed      # the quick tests that what changed in @ reaches (for a merge, against any parent); --from REV for a line of commits
+python3 lib/tools/test_costs.py run FILE ...       # the quick tests of these Python test files, whatever changed (factory test run FILE ...)
 python3 lib/tools/test_costs.py run --changed --from BASE --slow   # and the slower ones with the whole recorded history: only when the user says so
 ```
 
