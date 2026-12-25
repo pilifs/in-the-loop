@@ -997,11 +997,11 @@ archives that the resolution kept, against their inventory, and hands on what ea
 This includes requested Maven reports such as the effective POM and active profiles. A missing report stops verification.
 Requests expanded before 2026-12-24 have a job that builds all three again.
 
-The fetch run before it makes the builds of both pins once more, behind the open door. With `"fetch": "resolve"` in a
-Gradle case's template it only asks for the files that the builds' tasks name as inputs, and runs none of the tasks. If
-an offline step then lacked something, that step runs once behind the open door. Each fetch and retry uses the full
-operation's key so the case specification is checked against the same record throughout. A JDK that is
-missing or can't build the project's release ends it there, before anything is built. This is on trial.
+The fetch run before it makes the builds of both pins once more, behind the open door, so a setup makes five builds. If
+offline rounds keep finding something missing, the steps that lack it run behind the open door again. Each fetch and
+retry uses the full operation's key so the case specification is checked against the same record throughout. A shorter
+fetch run that asked for the builds' inputs and built nothing was removed after [a trial on five
+cases](../verification/setups/setup-three-builds-trial/trial-results.md).
 
 ### Expand a pull request into a task
 

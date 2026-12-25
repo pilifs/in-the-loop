@@ -2709,18 +2709,6 @@ DEPENDENCY_ERROR = re.compile(
 def fetch_run_failure(record: dict) -> Withheld | None:
     """When a fetch run behind an open door fails with a deterministic build/environment error and no dependency
     misses or door refusals, fail fast instead of running an identical offline round."""
-    log_path = Path(record["log"]) if record.get("log") else None
-    if log_path is not None and log_path.is_file():
-        # A step that only asks for the build's inputs exits 0 whatever Gradle said, so that the other pin's is asked too
-        # (jobs/case_task.py, `resolve-exit`). What no file can mend, such as a JDK that isn't there, ends it here.
-        said = log_path.read_bytes()
-        for step in record.get("steps") or []:
-            text = said[step.get("logStart", 0):step.get("logEnd", 0)].decode(errors="replace")
-            code = re.search(r"^resolve-exit=(-?\d+)", text, re.M)
-            if code and int(code[1]):
-                failure = consumer_failure({**step, "exitCode": int(code[1])}, text, phase="in the fetch run")
-                if failure.outcome in DETERMINISTIC_CONSUMER:
-                    return failure
     if record.get("exitedZero"):
         return None
     door_said = record.get("door") or {}
@@ -2728,6 +2716,7 @@ def fetch_run_failure(record: dict) -> Withheld | None:
         return None
     stopped = next((s for s in record.get("steps") or [] if s["exitCode"] not in
                     (s["expectExit"] if isinstance(s.get("expectExit"), list) else [s.get("expectExit", 0)])), None)
+    log_path = Path(record["log"]) if record.get("log") else None
     if stopped is None or log_path is None or not log_path.is_file():
         return None
     text = log_path.read_text(errors="replace")
@@ -3243,15 +3232,12 @@ def _resolve(operation: dict, store: Store, cwd: Path, work: Path, allow: list[s
             with download_phase():
                 staged += [{**fetch_pinned(pin, staging, allow, store), "phase": "pinned"} for _, pin in need]
             pinned, need = list(staged), []
-            first = operation["task"].get("fetchSteps")
-            receipt["fetchRun"] = fetch_run("fetch", pinned, first)
+            receipt["fetchRun"] = fetch_run("fetch", pinned, operation["task"].get("fetchSteps"))
             if early := fetch_run_failure(receipt["fetchRun"]):
                 raise early
             # A fetch run that did not exit 0 may have stopped before it had asked for everything (a request of its
             # tool's that timed out): the first round's misses are then likely one layer of several.
-            # So are they when the fetch run only asked for the build's declared inputs, and ran none of the task's steps.
-            whole = not first or {s["run"] for s in first} & {s["run"] for s in operation["task"]["steps"]}
-            deeper = 0 if receipt["fetchRun"]["exitedZero"] and whole else 1
+            deeper = 0 if receipt["fetchRun"]["exitedZero"] else 1
         for n in range(1, limit + 2):
             entry = {"n": n, "fetched": carried, "missing": [], "result": None, "offlineSeconds": None, "askedNew": 0}
             carried = []

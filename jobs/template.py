@@ -786,8 +786,7 @@ def options_of(case: dict) -> dict | None:
     auto-detection on dual-build repos without needing a profile commit), `tests` (MODULE:CLASS, for a landing that
     changed no test), `skipTests`, `jarModules`, `parentFailures`, `base` (the folder of the tree the build is in),
     `jdk` (the feature version the build tool runs on), `jdkExact` ({feature: the exact release a claim names}),
-    `aliases` ([{"offeredAs", "jdk", "judgment"}]), `fetch` (`"resolve"`: a Gradle case's first fetch run only asks for
-    what the builds need and makes none), `runtime` (true, or the modules: keep each one's runtime
+    `aliases` ([{"offeredAs", "jdk", "judgment"}]), `runtime` (true, or the modules: keep each one's runtime
     closure, for a brief that names a runtime observation), `withoutPrepared` (the profile's prepared files this
     case leaves out, taking their recorded alternative), `repositories` (an explicit repository list that replaces
     the request's `resolveFrom` and the profile's repositories for this case alone), `excludeRepositories` (URLs
@@ -896,8 +895,6 @@ def mode_problems(settings):
          isinstance(v.get("dependencies"), list) and v["dependencies"] and
          all(isinstance(gav,str) and len(gav.split(":")) == 3 for gav in v["dependencies"])) for v in conf):
         issues.append("inspectConfigurations needs names or detached {name, dependencies} rows")
-    if settings.get("fetch", "build") not in ("build", "resolve"):
-        issues.append("fetch is build (the first fetch run makes the case's own builds) or resolve (it only asks for what they need)")
     check = settings.get("consumerCheck")
     if check is not None and not (check is True or isinstance(check, dict) and bool(check) and set(check) <= {"coordinates", "exclusions"}
             and all(isinstance(values, list) and values and all(isinstance(v,str) and len(v.split(":")) == (3 if k == "coordinates" else 2)
@@ -1098,7 +1095,6 @@ def expanded(request: dict, case: dict, folder: str, judgments: list[dict] | Non
     step = lambda name: f'python3 {SCRIPT} {spec_path} {name} "$ITL_READINESS_OUT"'      # noqa: E731
     out = f"{folder}/out/{case['case']}/{TASK}"
     heavy = tool == "gradle"
-    resolve_first = heavy and options.get("fetch") == "resolve"
     stated = {k: v for k, v in (profile.get("resources") or {}).items() if k not in SAID}
     resources = stated or ({"cpus": 4, "memory": "6G", "duration": "20m"} if heavy else {"cpus": 2, "memory": "4G", "duration": "15m"})
     outputs = [f"{kind}-{name}.json" for name in ("fix", "parent") for kind in ("tests", "artifacts")] + ["tests-transplant.json"]
@@ -1114,7 +1110,7 @@ def expanded(request: dict, case: dict, folder: str, judgments: list[dict] | Non
             "title": f"{case['case']}: build the jars" + (" and run the landed test classes" if runs_tests else "") + ", at the fix and at the parent (the task template)",
             # The transplant is evidence and brings nothing the two pins didn't, so the fetch run leaves it out.
             "steps": [{"name": name, "run": step(name)} for name in ("fix", "parent", "transplant")],
-            "fetchSteps": [{"name": name, "run": step(name)} for name in (("resolve-fix", "resolve-parent") if resolve_first else ("fix", "parent"))],
+            "fetchSteps": [{"name": name, "run": step(name)} for name in ("fix", "parent")],
             **({"tests": {"reports": [f"reports/{side}/**/TEST-*.xml" for side in (("fix",) if options.get("parentFailures") == "allowed" else ("fix", "parent"))], "min": 1, "setAside": ["tests-fix.json"]}} if runs_tests else {}), "outputs": declared, "resources": resources,
             # (The step's own code is part of what an operation describes: a receipt says that this step made the task
             # ready, and a step that has learned to keep more since is another operation, resolved again. Until

@@ -12,28 +12,28 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2026-12-25T01:06:40.960Z",
-  "duration_seconds": 148195,
+  "ended": "2026-12-25T01:08:10.698Z",
+  "duration_seconds": 148284,
   "stats": {
     "turns": 42,
-    "api_calls": 1017,
-    "tool_calls": 1360,
+    "api_calls": 1020,
+    "tool_calls": 1365,
     "tool_errors": 26,
     "compactions": 8,
     "peak_context_tokens": 567004,
     "usage": {
-      "input_tokens": 2116,
-      "output_tokens": 1614463,
-      "cache_read_input_tokens": 340209096,
-      "cache_creation_input_tokens": 5281761
+      "input_tokens": 2122,
+      "output_tokens": 1617192,
+      "cache_read_input_tokens": 341581928,
+      "cache_creation_input_tokens": 5289036
     }
   },
   "tools": {
-    "Bash": 1335,
+    "Bash": 1338,
     "TaskStop": 9,
-    "ToolSearch": 5,
+    "ToolSearch": 6,
+    "ListAgents": 3,
     "Write": 3,
-    "ListAgents": 2,
     "SendMessage": 2,
     "Skill": 2,
     "AskUserQuestion": 1,
@@ -160,24 +160,24 @@
     {
       "index": 8,
       "started": "2026-12-24T01:00:36.578Z",
-      "ended": "2026-12-25T01:06:40.960Z",
+      "ended": "2026-12-25T01:08:10.698Z",
       "turns": 15,
-      "api_calls": 116,
+      "api_calls": 119,
       "usage": {
-        "input_tokens": 268,
-        "output_tokens": 124874,
-        "cache_read_input_tokens": 28973744,
-        "cache_creation_input_tokens": 1194256
+        "input_tokens": 274,
+        "output_tokens": 127603,
+        "cache_read_input_tokens": 30346576,
+        "cache_creation_input_tokens": 1201531
       },
-      "peak_context_tokens": 454931
+      "peak_context_tokens": 462206
     }
   ],
   "log": {
-    "sha256": "1d09ede5409ea609589dc2d8bc224e13fda3827348df0a8e00578e171196b0b3",
-    "bytes": 11358244,
-    "lines": 10731,
+    "sha256": "e430643e8df6e740156ee017a3d4318d2fbbeba79df1b2b2405678c45be6d370",
+    "bytes": 11382267,
+    "lines": 10764,
     "gzip_bytes": null,
-    "cutId": "3df6cfa1adaa203522b59c0c11e8c0c7ac1b7c32d48e1c131a9cc63a5be3deb5",
+    "cutId": "bb7cffe854a87ad494012955d0f1a4518ad061059f2d3e41909ded5a3ce31e2e",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -702,6 +702,14 @@
       "summary": "Record the trial of the shorter first run on five setups",
       "body": "V03, V10, U33, U16 and U18 were set up again with a first run that asked for the builds' inputs and built nothing. All five are ready. The results page has the shares within each job, the files missed, the estimated net effect and the CPU time against the earlier setups. The setup record has the receipts and the two judgment calls. The helper manifest that submitted the cases in pairs goes, since the full one says the same.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "1d09ede5409ea609589dc2d8bc224e13fda3827348df0a8e00578e171196b0b3"
+    },
+    {
+      "change_id": "tqulmwvxqqksnlzqlzxpnzxtlqqmmmyp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Remove the shorter first run of a setup",
+      "body": "The option \"fetch\": \"resolve\" had a Gradle case's first fetch run ask only for the files that the build names as inputs. On five cases it took 53 to 94 % of the time of the three offline builds, where a third was the limit, and it missed files that the tests of U16 and U18 load while they run (verification/setups/setup-three-builds-trial/trial-results.md). The user decided on 2026-12-25 to remove it.\n\nGone are the option, the steps resolve-fix and resolve-parent with their Gradle script, the reading of resolve-exit, and the special case for a fetch run that ran none of the task's steps. fetchSteps stays, because the template's own fetch run leaves out the transplant. So does running only the steps that still lack something behind the reopened door. A request that still names the option gets the ordinary builds.\n\nVerified: the trial's request still checks, and its setup record comes out the same byte for byte. All 445 operations that the shared checkout can plan have the same key with both versions, those of proof-01 and proof-03 among them. 169 of 169 affected quick test targets pass. The tests over 0.2 s have not run as a whole on this revision.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "e430643e8df6e740156ee017a3d4318d2fbbeba79df1b2b2405678c45be6d370"
     }
   ],
   "logs": {
@@ -1242,6 +1250,15 @@
       "lines": 10731,
       "gzip_bytes": null,
       "cutId": "3df6cfa1adaa203522b59c0c11e8c0c7ac1b7c32d48e1c131a9cc63a5be3deb5",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "e430643e8df6e740156ee017a3d4318d2fbbeba79df1b2b2405678c45be6d370": {
+      "url": null,
+      "bytes": 11382267,
+      "lines": 10764,
+      "gzip_bytes": null,
+      "cutId": "bb7cffe854a87ad494012955d0f1a4518ad061059f2d3e41909ded5a3ce31e2e",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }
