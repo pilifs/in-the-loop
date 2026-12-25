@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2026-12-25T16:21:13.579Z",
-  "duration_seconds": 203067,
+  "ended": "2026-12-25T16:22:54.782Z",
+  "duration_seconds": 203168,
   "stats": {
     "turns": 53,
-    "api_calls": 1152,
-    "tool_calls": 1582,
+    "api_calls": 1157,
+    "tool_calls": 1589,
     "tool_errors": 27,
     "compactions": 11,
     "peak_context_tokens": 567004,
     "usage": {
-      "input_tokens": 2402,
-      "output_tokens": 1796189,
-      "cache_read_input_tokens": 374563390,
-      "cache_creation_input_tokens": 6515650
+      "input_tokens": 2412,
+      "output_tokens": 1802865,
+      "cache_read_input_tokens": 375388707,
+      "cache_creation_input_tokens": 6528087
     }
   },
   "tools": {
-    "Bash": 1548,
+    "Bash": 1555,
     "TaskStop": 12,
     "ToolSearch": 8,
     "Write": 4,
@@ -203,24 +203,24 @@
     {
       "index": 11,
       "started": "2026-12-25T15:23:13.030Z",
-      "ended": "2026-12-25T16:21:13.579Z",
+      "ended": "2026-12-25T16:22:54.782Z",
       "turns": 1,
-      "api_calls": 14,
+      "api_calls": 19,
       "usage": {
-        "input_tokens": 28,
-        "output_tokens": 22212,
-        "cache_read_input_tokens": 1505297,
-        "cache_creation_input_tokens": 139093
+        "input_tokens": 38,
+        "output_tokens": 28888,
+        "cache_read_input_tokens": 2330614,
+        "cache_creation_input_tokens": 151530
       },
-      "peak_context_tokens": 160644
+      "peak_context_tokens": 173081
     }
   ],
   "log": {
-    "sha256": "44ad822b1273e8d7005898f1e2097e491c030e7fdf6913b0cdb2a94e5a80f689",
-    "bytes": 13408128,
-    "lines": 12481,
+    "sha256": "1a3f7e67966b3f733cdba3a2277547a660cbde5245d92b3117255229d18dad1b",
+    "bytes": 13454796,
+    "lines": 12533,
     "gzip_bytes": null,
-    "cutId": "95d43fed66adcb31655a72bac17ce55b542952a598c428cecaa0ee0adc8c1788",
+    "cutId": "5960024718c97113b47de927a9b69a3b1c02bdc4e3426dbee2e7af0da67ddc8f",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -921,6 +921,14 @@
       "summary": "Correct what a trimmed folder relies on after the line was replaced",
       "body": "The guide for trimming job folders said that the writer's line only moves forward. Since today a part of the line that isn't on GitHub yet can be replaced to take out a private result. The writer keeps the old commits under refs of its own, so a trimmed folder still comes back from the exact commit in its note. The guide now says so, and how to bring those commits back from a backup.\n\nThe estimate listed trimmed folders whose commit is on the line and not on develop. A replaced commit would have dropped off that list, although only this machine has it. It now lists every trimmed folder whose commit develop lacks.\n\nBackups stay on the local disks while a result is held and for as long as the writer retains replaced history. So the archive gets no newer backup, and folders whose commit only the line has wait for the next push. The rule for trimming them is unchanged. Both guides say this now.\n\nVerified with a new quick test that fails on the old code, the quick tests and replays that the series reaches, lint and the guide links. A small made-up bundle gave back a replaced commit with the documented command. On the real records all 790 trimmed folders have their commit on develop. The tool's own slower test hasn't run on this commit.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "44ad822b1273e8d7005898f1e2097e491c030e7fdf6913b0cdb2a94e5a80f689"
+    },
+    {
+      "change_id": "skyysxruknruuypwpmtszpuvprupywko",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name interrupted trims whose commit GitHub lacks",
+      "body": "A trim that was interrupted leaves its folder partly emptied. If its commit is only on this machine and the folder can't be trimmed further, for example because that commit was replaced on the line, the estimate named it nowhere. It is now listed with the trimmed folders. One that can go on is still named only once. la-r found the gap in review.\n\nVerified with the extended quick test, the quick tests and replays that the series reaches, lint and the guide links. The tool's own slower test hasn't run on this commit.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "1a3f7e67966b3f733cdba3a2277547a660cbde5245d92b3117255229d18dad1b"
     }
   ],
   "logs": {
@@ -1659,6 +1667,15 @@
       "lines": 12481,
       "gzip_bytes": null,
       "cutId": "95d43fed66adcb31655a72bac17ce55b542952a598c428cecaa0ee0adc8c1788",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "1a3f7e67966b3f733cdba3a2277547a660cbde5245d92b3117255229d18dad1b": {
+      "url": null,
+      "bytes": 13454796,
+      "lines": 12533,
+      "gzip_bytes": null,
+      "cutId": "5960024718c97113b47de927a9b69a3b1c02bdc4e3426dbee2e7af0da67ddc8f",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }

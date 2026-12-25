@@ -116,15 +116,15 @@ def line_in_backup(archive) -> str | None:
 
 
 def relying(router) -> list[tuple[str, str]]:
-    """The trimmed folders whose commit GitHub's develop lacks: the commit and the attempt. The writer can replace a part of its line
-    and then keeps the old commits under refs of its own, so the line itself may not have them any more."""
+    """The folders trimmed wholly or in part whose commit GitHub's develop lacks: the commit and the attempt. The writer can replace
+    a part of its line and then keeps the old commits under refs of its own, so the line itself may not have them any more."""
     pushed, found = commits(PUSHED), []
     with router.reader() as db:
         rows = db.execute("SELECT id, rel FROM allocations WHERE kind='work' AND state='live' ORDER BY id").fetchall()
     for row in rows:
         with contextlib.suppress(OSError, ValueError):   # an unreadable note is a matter for `folders`
             note = note_of(router.root / row["rel"])
-            if note.get("state") == "trimmed" and note.get("source") not in pushed:
+            if note.get("state") in ("trimming", "trimmed") and note.get("source") not in pushed:
                 found.append((note["source"], row["id"]))
     return found
 
@@ -466,6 +466,7 @@ def restore(router, name: str) -> int:
 
 def check(ready: list[dict], stay: collections.Counter, trimmed: list[tuple[str, str]]) -> None:
     sources = [job["source"] for job in ready]
+    trimmed = [one for one in trimmed if one[1] not in {job["id"] for job in ready}]   # an interrupted trim that can go on
     sample = collections.Counter(sources[::max(1, len(sources) // 6)])
     with ThreadPoolExecutor(4) as pool:
         sizes = pool.map(lambda commit: sum(blocks(length) for *_, length in tree.__wrapped__(commit).values()), sample)

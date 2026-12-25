@@ -230,12 +230,16 @@ class JobCopies(unittest.TestCase):
             db = sqlite3.connect(":memory:")
             db.row_factory = sqlite3.Row
             db.execute("CREATE TABLE allocations(id, rel, kind, state)")
-            for name, commit, state in (("a", pushed, "trimmed"), ("b", replaced, "trimmed"), ("c", landed, "trimmed"), ("d", landed, "restored")):
+            for name, commit, state in (("a", pushed, "trimmed"), ("b", replaced, "trimmed"), ("c", landed, "trimmed"),
+                                        ("d", landed, "restored"), ("e", replaced, "trimming"), ("f", landed, "trimming")):
                 db.execute("INSERT INTO allocations VALUES (?, ?, 'work', 'live')", (name, name))
                 (Path(tmp) / name).mkdir()
                 (Path(tmp) / name / tool.NOTE).write_text(json.dumps({"state": state, "source": commit}))
             router = mock.Mock(root=Path(tmp), reader=lambda: contextlib.nullcontext(db))
-            self.assertEqual(tool.relying(router), [(replaced, "b"), (landed, "c")])
+            self.assertEqual(found := tool.relying(router), [(replaced, "b"), (landed, "c"), (replaced, "e"), (landed, "f")])
+            with contextlib.redirect_stdout(io.StringIO()) as said:   # the interrupted trim that can go on is named only once
+                tool.check([{"id": "f", "source": landed, "ref": tool.LINE}], collections.Counter(), found)
+            self.assertEqual([line.split()[-1] for line in said.getvalue().splitlines() if line.startswith("   ")], ["f", "b", "c", "e"])
             db.close()
 
     def test_incomplete_blob_never_becomes_an_existing_file_on_retry(self):
