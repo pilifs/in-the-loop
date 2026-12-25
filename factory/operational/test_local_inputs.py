@@ -86,6 +86,23 @@ class Inputs(unittest.TestCase):
                          [(bare, "b"), (self.line, ""), (same, "a")])
 
     @cost("tool")
+    def test_receipt_membership_uses_an_exact_pair_of_immutable_trees(self):
+        other = self.root / layout.result_rel("other") / "result.json"
+        other.parent.mkdir(parents=True)
+        other.write_text("a new receipt")
+        side = self.commit("additional")
+        facts = {}
+        heads = {self.line: "", side: "s"}
+        self.assertEqual(inputs._owners(self.root, heads, facts=facts), list(heads.items()))
+        self.assertEqual(list(facts.values()), [True])
+        with patch.object(inputs, "_additional", wraps=inputs._additional) as compared:
+            self.assertEqual(inputs._owners(self.root, heads, facts=facts), list(heads.items()))
+            compared.assert_not_called()
+            self.assertEqual(inputs._owners(self.root, {side: "", self.line: "s"}, facts=facts), [(side, "")])
+            compared.assert_called_once()
+        self.assertEqual(list(facts.values()), [False])
+
+    @cost("tool")
     def test_in_place_edits_new_shards_indexes_and_no_scan_while_unchanged(self):
         paths = inputs.watch(self.root)
         self.assertTrue(all(p.parent.is_dir() for p in paths))

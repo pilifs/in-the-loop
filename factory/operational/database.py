@@ -35,6 +35,8 @@ TABLES = ACTION_TABLES + CATALOG_TABLES
 # Local observations have their own scope and cut. They never advance a writer position.
 LOCAL_TABLES = ("workspaces", "workspace_heads", "runner_observations", "jobs_by_state", "job_needs",
                 "claims", "attempts", "attempt_events")
+EVENT_TABLES = ("brief_events", "run_events", "activity_positions")
+BRIEFING_TABLES = ("briefs", "runs", "job_origins", "result_owners", "briefing_cuts")
 LOCAL = {"ext2", "ext3", "ext4", "btrfs", "xfs", "zfs", "f2fs", "bcachefs", "overlay"}
 
 
@@ -207,6 +209,22 @@ def enable_local(db):
         db.execute("""CREATE INDEX local_state ON jobs_by_state(
                    json_extract(doc,'$.scope'),json_extract(doc,'$.state'),key)""")
         db.execute("INSERT INTO metadata VALUES('local',?)", (encoded(dict(type="metadata", version=1, local=1)),))
+
+
+def has_briefing(db):
+    row = db.execute("SELECT doc FROM metadata WHERE key='briefing'").fetchone()
+    if row and row[0] != encoded(dict(type="metadata", version=1, briefing=1)):
+        raise Error("incompatible-briefing")
+    return row is not None
+
+
+def enable_briefing(db):
+    if has_briefing(db):
+        return
+    with db:
+        db.execute("BEGIN IMMEDIATE")
+        _create_tables(db, EVENT_TABLES + BRIEFING_TABLES)
+        db.execute("INSERT INTO metadata VALUES('briefing',?)", (encoded(dict(type="metadata", version=1, briefing=1)),))
 
 
 def _initialize(db, identity):

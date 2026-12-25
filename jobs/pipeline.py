@@ -1040,7 +1040,7 @@ def result_heads(*, strict=False):
     return heads
 
 
-def recorded_on_heads(*, pinned=None):
+def recorded_on_heads(*, pinned=None, read_cache=False):
     """The jobs whose result some head of the repository records, by job id, with that head's commit: jj's visible
     heads, or git's branches outside jj. A result is collected into this working copy and committed there, but the
     working copy can be moved off that commit before it is anyone's parent (on 2026-11-17 a `jj new` in a workspace
@@ -1055,10 +1055,11 @@ def recorded_on_heads(*, pinned=None):
     _CHANGE_OF.update((head, change) for head, change in heads.items() if change)
     _result_trees(heads)
 
-    # Pinned observers have already narrowed the tree set. Decoding the full shared cache
-    # can cost more memory than the observer's entire allowance.
-    cache_path = _recorded_cache_path() if pinned is None else None
-    disk = None
+    # An observer of a reduced set skips the large disk cache. Only the original all-heads
+    # reference may reuse it when comparing. Neither pinned reader publishes a new cache.
+    use_disk = pinned is None or read_cache
+    cache_path = _recorded_cache_path() if use_disk else None
+    disk = None if use_disk else {}
     active = {}
     for head in heads:
         tree = _RESULT_TREE.get(head)
@@ -1067,7 +1068,7 @@ def recorded_on_heads(*, pinned=None):
             continue  # the first head already owns every job in this tree
         if head not in _RECORDED:
             if tree and disk is None:
-                disk = _load_recorded_cache(cache_path) if pinned is None else {}
+                disk = _load_recorded_cache(cache_path)
             if tree and tree in disk:
                 _RECORDED[head] = set(disk[tree])
             else:
@@ -4301,7 +4302,8 @@ def lifecycle_view(config, revs, full=(), *, with_steps=False, for_now=False, ob
     read this; nothing else decides what state a job is in. `full`: job ids whose collected receipt is opened
     (every other collected job is given from the index). Only include steps for explicitly named jobs when asked.
     The private for_now projection only returns the fields used by factory now, including all open job details.
-    An optional observer records the branch taken here, pinned to its supplied heads and clock."""
+    An observer supplies pinned heads and a clock. Only the local projection adds decision codes."""
+    annotate = observer is not None and not observer.briefing
     state = config["runner"]["state_dir"]
     rev = revs[0]
     diagnostics, available = [], {"queue": "available", "live": "available", "collected": "available", "otherHeads": "available"}
@@ -4314,16 +4316,19 @@ def lifecycle_view(config, revs, full=(), *, with_steps=False, for_now=False, ob
                     staged[path.name] = json.loads((path / "result.json").read_text())
                 except (OSError, ValueError):
                     continue  # not written yet
-        # The operational observer reads retained attempts separately with a bounded no-follow reader.
+        # Briefings need the live attempt metadata. The local projection reads retained attempts separately.
+        read_attempts = attempts.of
         if observer is None and (state / "attempts").exists():
             has_attempts = {path.name for path in (state / "attempts").iterdir()}
+        elif observer is not None and observer.briefing:
+            has_attempts, read_attempts = observer.attempts
     except OSError as e:
         available["live"] = f"unavailable: {e}"
     finished = {i for i, r in staged.items() if r.get("status") != "cancelled"}
     collected = layout.results(ROOT)
     index = collected_index()
     try:
-        heads = recorded_on_heads() if observer is None else recorded_on_heads(pinned=observer.sides)
+        heads = recorded_on_heads() if observer is None else recorded_on_heads(pinned=observer.sides, read_cache=observer.reference)
     except Exception as e:
         heads, available["otherHeads"] = {}, f"unavailable: {e}"
     elsewhere = {i: head for i, head in heads.items() if i not in collected and i not in finished}
@@ -4415,7 +4420,7 @@ def lifecycle_view(config, revs, full=(), *, with_steps=False, for_now=False, ob
                                 "occurrences": (a.record.get("capture") or {}).get("occurrences"),
                                 **({k: a.record[k] for k in ("runnerRoles", "pipelineError") if k in a.record}
                                    if job_id in full else {})}
-                               for a in attempts.of(state, job_id)]
+                               for a in read_attempts(state, job_id)]
         reason_code = None
         if job_id in elsewhere:
             change = _CHANGE_OF.get(elsewhere[job_id])    # jj rewrites a working-copy commit when it is described: the change stays
@@ -4552,7 +4557,7 @@ def lifecycle_view(config, revs, full=(), *, with_steps=False, for_now=False, ob
                 row["plan"]["cannotRun"] = p["cannotRun"]
             if job_id in staged:   # stopped before it ended: it runs again, and the attempt is in its history
                 row["cancelled"] = result_view(staged[job_id], "staged")
-        if observer is not None:
+        if annotate:
             row.update(origin=observer.origins[job_id], reason_code=reason_code or row["state"],
                        after_briefs=brief_source.requested(job),
                        lane="urgent" if job_id in urgent else setup_permits.lane(permits, job))
@@ -4610,7 +4615,7 @@ def lifecycle_view(config, revs, full=(), *, with_steps=False, for_now=False, ob
         for need in row.get("needs") or []:
             entry = requests.get(need.get("readiness")) or {}
             if row["state"] == "waiting" and entry.get("unanswered") and entry.get("sourcesNotAllowed"):
-                if observer is not None:
+                if annotate:
                     row["reason_code"] = "source-permission"
                 row["why"] = (f"readiness {entry['key'][:12]} asks for a source this machine has not been allowed to fetch from: "
                               f"{', '.join(a['url'] for a in entry['sourcesNotAllowed'])}. Allowing one is the user's decision: "
@@ -4627,13 +4632,13 @@ def lifecycle_view(config, revs, full=(), *, with_steps=False, for_now=False, ob
                 # The job it waits for, or the last job that resolves the readiness it waits for.
                 other = by_id.get(need.get("by") or next(iter(reversed(need.get("resolvers") or [])), None))
                 if need["state"] == "waiting" and other and other["state"] in ("unschedulable", "blocked", "invalid", "uncommitted"):
-                    if observer is not None:
+                    if annotate:
                         row["reason_code"] = "dependency-blocked"
                     row.update(state="blocked", why=f"{other['id']} cannot run here ({other['state']}: {other['why']})")
                     changed = True
                     break
                 if need["state"] == "waiting" and other and other["state"] == "held":
-                    if observer is not None:
+                    if annotate:
                         row["reason_code"] = "dependency-held"
                     row.update(state="held", why=f"it waits for {other['id']}, which is held: {other['why']}", heldFor={"kind": "prerequisite", "job": other["id"]})
                     changed = True
@@ -4645,7 +4650,7 @@ def lifecycle_view(config, revs, full=(), *, with_steps=False, for_now=False, ob
         if row.get("why") is None:
             row["why"] = unsaid_reason(row)
         row["reason"] = row.get("why")
-        if observer is not None and "reason_code" not in row:
+        if annotate and "reason_code" not in row:
             code = "missing-job" if row["state"] in ("running", "finished") else row["state"]
             row.update(reason_code=code, origin=row.get("revision"), lane=None, after_briefs=False)
     counts = {}
@@ -4663,7 +4668,7 @@ def lifecycle_view(config, revs, full=(), *, with_steps=False, for_now=False, ob
     if for_now:
         report = {"snapshot": {"views": available}, "runner": runner, "drain": drain, "sources": sources,
                   "jobs": [row for row in rows if row["state"] != "collected"]}
-        if observer is None:
+        if not annotate:
             return report
     requested = None
     if (finished or observer is not None and staged_away) and (store := repo_store()):

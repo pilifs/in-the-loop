@@ -1,7 +1,21 @@
 """How the commands write a time, a length or a long text, so every answer reads alike."""
 from __future__ import annotations
 
+from contextlib import contextmanager
+from contextvars import ContextVar
 from datetime import datetime, timezone
+
+_clock = ContextVar("briefing_clock", default=None)
+
+
+@contextmanager
+def at(moment):
+    """Render all the sections of one briefing on the same side of midnight."""
+    token = _clock.set(moment)
+    try:
+        yield
+    finally:
+        _clock.reset(token)
 
 
 def when(stamp: str | None, now: datetime | None = None) -> str:
@@ -11,7 +25,7 @@ def when(stamp: str | None, now: datetime | None = None) -> str:
     except ValueError:
         return str(stamp or "?")
     t = t.astimezone(timezone.utc) if t.tzinfo else t.replace(tzinfo=timezone.utc)
-    now = now or datetime.now(timezone.utc)
+    now = now or _clock.get() or datetime.now(timezone.utc)
     if t.date() == now.date():
         return f"{t:%H:%MZ}"
     return f"{t.day} {t:%b %H:%MZ}" if t.year == now.year else f"{t.day} {t:%b %Y}"

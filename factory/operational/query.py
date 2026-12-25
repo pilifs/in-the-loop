@@ -152,6 +152,9 @@ def _snapshot(db, repo, policy, result, question, after, job, open_only, limit, 
             if database.has_local(db):
                 from . import local
                 result["local"] = local.summary(db, root, repo, cfg)
+            if database.has_briefing(db):
+                from . import briefing
+                result["briefing"] = briefing.summary(db, repo, root, policy.restricted)
             result["writer_version"] = version
             result["catalog_counts"] = ({k: stats[k] for k in ("jobs", "results", "dependencies", "conflicts",
                                                                "invalid", "missing_jobs", "mismatches")}
@@ -238,7 +241,7 @@ def read(root, question="status", *, job=None, open_only=False, after=None, limi
         cfg = database.config(root)
         policy = disclosure.read(root)
         result = dict(format=database.FORMAT, location=database.LOCATION, sources=list(cfg.sources),
-                      unavailable_sources=sorted(set(cfg.sources) - {"writer", "local"}), max_age_seconds=cfg.max_age_seconds,
+                      unavailable_sources=sorted(set(cfg.sources) - {"writer", "local", "briefing"}), max_age_seconds=cfg.max_age_seconds,
                       restricted=policy.restricted)
         with database.reader(cfg) as db:
             repo = source.repository(root)

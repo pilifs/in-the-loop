@@ -9,21 +9,23 @@ from .revision import Code
 from . import database, disclosure, project, query, source, wake
 
 
-def ingest(root, *, follow=False, local=False):
+def ingest(root, *, follow=False, local=False, briefing=False):
     """The supervising process may restart us only after all SQLite and lock handles have closed."""
     try:
         cfg = database.config(root)
         if "writer" not in cfg.sources:
             raise database.Error("writer-not-requested")
-        local = local or "local" in cfg.sources
-        code = Code(root, local=local) if follow else None
+        briefing = briefing or "briefing" in cfg.sources
+        local = local or briefing or "local" in cfg.sources
+        code = Code(root, local=local, briefing=briefing) if follow else None
         path, repo = source.path(root), source.repository(root)
         if local:
             from . import local_inputs
             from .local import Session, warning
         monitor = local_inputs.Tracker(root) if local else nullcontext()
         with database.writer(cfg, code.revision if code else "local", follow) as db, monitor as tracker:
-            session = Session(root, repo, tracker, follow=follow) if local else None
+            session = Session(root, repo, tracker, follow=follow, briefing=briefing,
+                              max_age=cfg.max_age_seconds) if local else None
             first, retries, woken, problem = True, 0, False, None
             while True:
                 paused = session and session.remaining() > 0

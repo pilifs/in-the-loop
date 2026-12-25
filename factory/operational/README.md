@@ -133,6 +133,55 @@ An interrupted or unstable observation leaves the previous cut intact. The guard
 `factory.operational.open_jobs.read(root, job=job)`. Live holds hide totals, uncertain local associations,
 staged outcomes and dependency identities. Held attempts require a matching, permitted specification.
 
+## Compare the Factory briefing
+
+The ordinary `python3 factory now` stays live. The preview uses the [same formatter](../commands/now.py)
+and checks current inputs before and after rendering. Run these commands in the checkout whose jobs
+you want to see, after initializing the database.
+
+```sh
+python3 factory store ingest --briefing
+python3 factory store status --json
+python3 factory store compare --briefing --json
+python3 factory store now
+```
+
+`--briefing` includes `--local`. For continuous observations use `store ingest --briefing --follow`
+in the integrated checkout or include `"briefing"` in the ingester's declared sources alongside `"writer"`.
+Omit the option and the declaration entry to stop collecting new observations. No service is required.
+
+Two kinds of evidence support this preview.
+
+- [Retained events](activity_events.py) have their own verified writer position. Brief approvals, run
+  commands, agent leg transitions and observed finishes retain their exact IDs and verified links where
+  the writer supplied them. A requested finish alone cannot establish a completed run. Historical names
+  join by digest. `store compare` includes these tables at their saved cut. `store rebuild` reconstructs
+  the retained history. It clears the current observations. Run `store ingest --briefing` again afterwards.
+- The [current observation](activity.py) combines queue order, set-aside briefs, steps, run links,
+  costs, run state, attention flags and [local job decisions](#open-jobs-in-this-checkout) in one transaction.
+  The queue comes from this checkout when present and otherwise from the watcher. Runs come from the watcher.
+  A missing queue cannot count as an empty one. The status counts include set-aside briefs.
+
+The database keeps immutable job-file origins and the results of comparisons between exact Git trees.
+The preview resolves the current ordered heads afresh, reuses the lookups only where their identities match,
+and asks the lifecycle code for job details, attempt state and waiting times. Live fields supply names,
+session references, free text and other details that the database does not retain. Line health, backup,
+decision gaps, upstream results, disclosure and the dark run are checked live. The store never saves a
+rendered briefing. Treat its answer like the live report and keep it private.
+
+`store compare --briefing` compares the preview to an independent job reading without stored lookup hints.
+Both use one clock and the same live checks. It compares the actual short and full renderings, JSON,
+warning order and exit behavior. The timing fields separate the preview path and both job readings.
+Agreement gives exit 0, a difference gives 1 and an unverifiable comparison gives 3.
+
+The preview refuses stale, incomplete or changed inputs, an expired collection window, an outstanding
+discard or a disclosure hold. For a quiet follower a successful input check can renew `verified_at`
+after half the age budget, without changing the original observation time. A bounded read of up to
+32 subsequent sequence positions can confirm unrelated ledger traffic without advancing a cursor.
+New landings, relevant events or reconciliation lag require catch-up. A changed queue or run record
+can be accepted during rendering only after a stable re-read gives the same JSON. On failure the
+previous complete observation remains available for diagnosis. Never use a partial preview.
+
 ## Read the coverage
 
 - `current` means the saved position passed a fresh check against both the ledger and the writer's Git journal.
@@ -173,7 +222,7 @@ The [declaration](../../.itl/operational-store.toml) names a single SQLite file 
 `$XDG_STATE_HOME/in-the-loop/operational.sqlite`, normally `~/.local/state/in-the-loop/operational.sqlite`.
 Use the same state home as the held results. Use a local Linux filesystem and an owned 0700 final directory,
 with 0600 files. Redirects, checkout paths, shared writable ancestors and linked files are refused. Different
-checkouts can request different ages and sources. This version supports `writer` and optional `local`. Unsupported sources are
+checkouts can request different ages and sources. This version supports `writer`, `local` and `briefing`. Unsupported sources are
 listed separately. An incompatible writer cannot change the store. Initialization never overwrites a database.
 An interrupted one can be repeated. At worst it leaves a small `.new-` folder beside the store.
 

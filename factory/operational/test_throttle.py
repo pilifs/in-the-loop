@@ -100,7 +100,8 @@ class Pause(unittest.TestCase):
 
         self.duration = 5
         with (patch.object(follow, "Code"), patch.object(follow.source, "path"), patch.object(follow.source, "repository", return_value="fixture"),
-              patch.object(database, "config", return_value=SimpleNamespace(sources=("writer",))), patch.object(database, "checkpoint"),
+              patch.object(database, "config", return_value=SimpleNamespace(sources=("writer",), max_age_seconds=60)),
+              patch.object(database, "checkpoint"),
               patch.object(database, "writer") as writer, patch.object(project, "catch_up") as ledger,
               patch.object(local_inputs, "Tracker"), patch.object(local_inputs, "watch", return_value=()),
               patch.object(local, "Session", return_value=self.session), patch.object(follow.query, "read", return_value={"state": "current"}),
