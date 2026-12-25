@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-23T09:18:20.560Z",
-  "ended": "2026-12-25T18:45:56.997Z",
-  "duration_seconds": 206856,
+  "ended": "2026-12-25T18:48:41.067Z",
+  "duration_seconds": 207021,
   "stats": {
     "turns": 28,
-    "api_calls": 4671,
-    "tool_calls": 9872,
+    "api_calls": 4690,
+    "tool_calls": 9904,
     "tool_errors": 124,
     "compactions": 10,
     "peak_context_tokens": 550314,
     "usage": {
-      "input_tokens": 5510272,
-      "output_tokens": 1458488,
-      "cache_read_input_tokens": 1305288432,
+      "input_tokens": 5526239,
+      "output_tokens": 1463939,
+      "cache_read_input_tokens": 1307547989,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 4954,
-    "exec": 4437,
-    "apply_patch": 282,
+    "Bash": 4966,
+    "exec": 4456,
+    "apply_patch": 283,
     "sleep": 184,
     "send_message_to_user_async": 14,
     "request_user_input_async": 1
@@ -262,6 +262,7 @@
     "~/code/in-the-loop-u33-keeper/factory/test_dark_queue.py",
     "~/code/in-the-loop-u33-keeper/factory/test_run.py",
     "~/code/in-the-loop-u33-keeper/jobs/README.md",
+    "~/code/in-the-loop-u33-keeper/jobs/test_setup.py",
     "~/code/in-the-loop-u33-keeper/lib/tools/escapes.py",
     "~/code/in-the-loop-u33-keeper/lib/tools/replay.py",
     "~/code/in-the-loop-u33-keeper/replays/setups/component.py",
@@ -411,24 +412,24 @@
     {
       "index": 10,
       "started": "2026-12-25T18:39:35.079Z",
-      "ended": "2026-12-25T18:45:56.997Z",
+      "ended": "2026-12-25T18:48:41.067Z",
       "turns": 1,
-      "api_calls": 36,
+      "api_calls": 55,
       "usage": {
-        "input_tokens": 101426,
-        "output_tokens": 13488,
-        "cache_read_input_tokens": 2811533,
+        "input_tokens": 117393,
+        "output_tokens": 18939,
+        "cache_read_input_tokens": 5071090,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 110562
+      "peak_context_tokens": 126293
     }
   ],
   "log": {
-    "sha256": "375feb92b71c673ffec28b9231f3d37b9b073c903f3062938e4285c9be7b7b30",
-    "bytes": 45853863,
-    "lines": 38393,
+    "sha256": "11d32cb10da8c2e21d0a9ab99e1feb7b330eeffab94b3ba2c68f04d9d24b3c7e",
+    "bytes": 45986384,
+    "lines": 38550,
     "gzip_bytes": null,
-    "cutId": "0b4e0a305f8ae80894fab8cecf7975f26e019c354173ead3a701778c11e8a5d7",
+    "cutId": "533e5bbbbf4c419b66b7bd60f16e9b033f2c88d0457e2a71365bc92c023deb5b",
     "generation": 1,
     "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e"
   },
@@ -1065,6 +1066,14 @@
       "summary": "Replay the first pin and show what caught VF-150",
       "body": "The pin job knew unshallowed but the lock reader refused it. A retry changed the evidence to held. Replay the first entry and two controls through lock_problems, refusing a reader cached from another checkout. The named check distinguishes the exact failure from missing validation and other errors. VF-150 stays open for the next natural setup. Quick run 9a8e73222d85427a9ad4700b0b16af86 passed 1723 tests and 193 cases. The saved case reproduced the failure on aca4df77ca7b and with only its schema restored, then matched da185afa0a32 and the current reader. No slow tests ran.",
       "log_sha256": "375feb92b71c673ffec28b9231f3d37b9b073c903f3062938e4285c9be7b7b30"
+    },
+    {
+      "change_id": "ykuxqvwtvqrnoqpzoskxqnnxtxntqtut",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check every first mirror entry against the input lock reader",
+      "body": "Script the eight combinations of mirror presence, shallow history and a missing commit through _obtain. Pass each entry to lock_problems before a retry and check an invalid sibling at entries/0/how. Keep the local Git test and point to both from the VF-150 record. With only the producer changed to report a new word for fetched, the reader rejected exactly the missing-commit case. Quick run c5b93e3a319541b8aac041d77ca67e4c passed 83 tests and all 193 saved cases. No slow tests ran.",
+      "log_sha256": "11d32cb10da8c2e21d0a9ab99e1feb7b330eeffab94b3ba2c68f04d9d24b3c7e"
     }
   ],
   "logs": {
@@ -1749,6 +1758,15 @@
       "lines": 38393,
       "gzip_bytes": null,
       "cutId": "0b4e0a305f8ae80894fab8cecf7975f26e019c354173ead3a701778c11e8a5d7",
+      "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
+      "generation": 1
+    },
+    "11d32cb10da8c2e21d0a9ab99e1feb7b330eeffab94b3ba2c68f04d9d24b3c7e": {
+      "url": null,
+      "bytes": 45986384,
+      "lines": 38550,
+      "gzip_bytes": null,
+      "cutId": "533e5bbbbf4c419b66b7bd60f16e9b033f2c88d0457e2a71365bc92c023deb5b",
       "stream": "01a2a230-e25f-7383-af6e-5357795c2c8e",
       "generation": 1
     }
