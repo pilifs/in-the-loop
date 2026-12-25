@@ -1,4 +1,5 @@
 """Invented data in temporary stores. Nothing here uses an operator's source."""
+from contextlib import closing
 from copy import deepcopy
 import json
 import os
@@ -27,8 +28,22 @@ SCOPE = "3"*32
 ACCESS = policy.Permit(SCOPE, "4"*32, "fixture", "5"*64)
 
 
-class Storage(unittest.TestCase):
+class Unsynced(sqlite3.Connection):
+    def execute(self, sql, *args):
+        return super().execute(sql.replace("synchronous=FULL", "synchronous=OFF"), *args)
+
+
+def no_disk(test):
+    """These tests are about refusals, not about a power failure. With every wait for the disk they take over 0.2 s on a busy
+    machine, the quick run leaves them out (lib/tools/quick_tests.py), and nothing guards the access rules in a normal commit."""
+    connect = sqlite3.connect
+    test.enterContext(patch.object(os, "fsync"))
+    test.enterContext(patch.object(sqlite3, "connect", lambda *args, **options: connect(*args, factory=Unsynced, **options)))
+
+
+class Publication(unittest.TestCase):
     def setUp(self):
+        no_disk(self)
         self.base = Path(self.enterContext(tempfile.TemporaryDirectory()))
         self.cfg = database.Config(self.base / "demo.sqlite", ("writer",), 60)
         self.db = self.enterContext(database.scratch())
@@ -70,16 +85,17 @@ class Storage(unittest.TestCase):
             self.db.execute("DROP TRIGGER abort")
             self.publish(old)
             self.assertEqual(old, self.read())
-        before = self.db.serialize()
+        before = self.enterContext(closing(sqlite3.connect(":memory:")))
+        self.db.backup(before)  # Restoring with deserialize() sometimes crashed the whole test process.
         for _ in range(2):
             pairs.failed(self.db, self.cfg)
             self.assertRaises(ValueError, self.read)
             self.assertEqual(pairs.next_version(self.db, self.cfg, ACCESS), (old["epoch"], old["version"]+1))
         # Neither the store from before the failure nor one with another history can go on in that epoch or show it.
-        self.db.deserialize(before)
+        before.backup(self.db)
         self.assertRaises(ValueError, self.read)
         self.publish(dict(old, version=old["version"]+1))
-        self.db.deserialize(before)
+        before.backup(self.db)
         self.assertRaises(ValueError, self.read)
         self.assertNotEqual(pairs.next_version(self.db, self.cfg, ACCESS)[0], old["epoch"])
         pairs.failed(self.db, self.cfg)
@@ -99,11 +115,15 @@ class Storage(unittest.TestCase):
             self.db.execute("BEGIN")
             database.renew(self.db)
         self.assertRaises(ValueError, self.read)
+        self.assertNotEqual(pairs.next_version(self.db, self.cfg, ACCESS)[0], example("06-empty")["epoch"])
 
     def test_a_failed_pair_refresh_never_stops_ordinary_ingestion_or_retries_at_every_wake(self):
         refresh = pairs_refresh.Refresh(self.base, self.cfg, ACCESS.writer)
+        self.publish(example("06-empty"))
+        self.read()
         with patch.object(policy, "permit", side_effect=policy.Denied()) as check:
             refresh.tick(self.db)
+            self.assertRaises(ValueError, self.read)  # Never the last good board.
             refresh.tick(self.db)
             self.assertEqual(check.call_count, 1)
             self.assertEqual(refresh.state, "unavailable")
@@ -112,6 +132,65 @@ class Storage(unittest.TestCase):
             refresh.tick(self.db)
             self.assertEqual(check.call_count, 2)
 
+    def test_follow_services_pairs_between_writer_transitions(self):
+        # A continuously advancing backlog, of the writer or of the briefing after it, with no socket requests or wakeups.
+        from factory.operational import local, local_inputs
+
+        # The child can answer one second after each scheduled start.
+        now = 0
+        publications = []
+
+        def ready(reader, once):
+            self.assertFalse(self.db.in_transaction)
+            if not once and now == reader.start_time:
+                return False
+            board = dict(example("06-empty"), scope=SCOPE, epoch=reader.epoch, version=reader.serial,
+                         checkedAtMs=reader.checked, expiresAtMs=reader.checked+60000)
+            os.pwrite(reader.buffer.fileno(), wire.encode(board), 0)
+            return True
+
+        def backlog(*args, check):
+            nonlocal now
+            for now in range(1, 51):
+                check()
+                if now in (1, 16, 31, 46):
+                    board = self.read()
+                    publications.append((board["version"], board["checkedAtMs"]))
+
+        session = Mock(paths=(), withheld=None, **{"remaining.return_value": 0, "wait_time.side_effect": lambda interval: interval})
+        with (patch.object(follow, "Code") as code, patch.object(follow.source, "path"),
+              patch.object(local, "Session", return_value=session), patch.object(local_inputs, "Tracker"),
+              patch.object(local_inputs, "watch", return_value=()),
+              patch.object(follow.source, "repository", return_value=ACCESS.writer),
+              patch.object(database, "config", return_value=self.cfg),
+              patch.object(database, "writer") as writer, patch.object(database, "checkpoint"),
+              patch.object(follow.wake, "watch"), patch.object(follow.query, "read", return_value={}),
+              patch.object(follow.project, "catch_up") as ledger,
+              patch.object(pairs_refresh, "time", monotonic=lambda: now),
+              patch.object(pairs, "now", side_effect=lambda: 1000+1000*now),
+              patch.object(policy, "permit", return_value=ACCESS),
+              patch.object(subprocess, "Popen") as spawn,
+              patch.object(pairs_refresh.Refresh, "ready", ready)):
+            spawn.return_value.poll.return_value = 0
+            spawn.return_value.stdin.write.side_effect = len
+            writer.return_value.__enter__.return_value = self.db
+            for busy, following in ((ledger, False), (ledger, True), (session.refresh, True)):
+                publications.clear()
+                now = 0
+                ledger.side_effect = session.refresh.side_effect = None
+                busy.side_effect = backlog
+                code.return_value.verify.reset_mock()
+                stream = follow.ingest(self.base, pairs=True, follow=following, briefing=busy is not ledger)
+                try:
+                    self.assertEqual(next(stream), {})
+                finally:
+                    stream.close()
+                if following:
+                    first = publications[0][0]
+                    self.assertEqual(publications, [(first, 1000), (first+1, 16000), (first+2, 31000), (first+3, 46000)])
+                    self.assertGreaterEqual(code.return_value.verify.call_count, 50)  # Still at every event.
+                else:
+                    self.assertEqual(publications, [(1, 1000)] * 4)
 
     def test_child_pins_one_journal_directory_and_passes_only_immutable_history(self):
         from factory.operational.test_pairs_board import PAIR, desk

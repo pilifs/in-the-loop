@@ -50,6 +50,20 @@ class Refresh:
     def wait_time(self, interval):
         return min(interval, 0.2 if self.pending else max(0, self.due - time.monotonic()))
 
+    def between_events(self, db, check):
+        """Preserve every code check. Poll the reader at the usual cadence between transactions."""
+        next_poll = time.monotonic() + self.wait_time(PERIOD)
+
+        def progress():
+            nonlocal next_poll
+            check()
+            now = time.monotonic()
+            if now >= next_poll and not db.in_transaction:
+                self.tick(db, check=check)
+                next_poll = now + self.wait_time(PERIOD)
+
+        return progress
+
     def start(self, db):
         self.start_time = time.monotonic()
         self.due = self.start_time + PERIOD
