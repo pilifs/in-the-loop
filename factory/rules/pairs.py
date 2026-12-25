@@ -1,0 +1,356 @@
+"""What the observed assignments need next. No reads, effects or implicit clock.
+
+The history, live bindings and writer observations are separate inputs. In
+particular a PairAssigned event survives both a close and an owner change.
+"""
+from __future__ import annotations
+
+from collections import defaultdict
+from dataclasses import asdict, dataclass
+import re
+
+from factory.base.refs import OID, key
+
+POLICY = "pairs-desk/1"
+INCLUDED = ("accepted", "satisfied", "indirect")
+
+
+@dataclass(frozen=True)
+class Fact:
+    """Selected fields only. Actor and topic are opaque comparison keys."""
+    seq: int
+    id: str
+    kind: str
+    member: str  # assignment, including the recipient for advice and decisions
+    at: int = 0
+    actor: str = ""
+    workspace: str = ""
+    seat: str = ""
+    role: str = ""
+    team: str = ""
+    round: str = ""
+    state: str = ""
+    phase: str = ""
+    base: str = ""
+    revision: str = ""
+    report: bool = False
+    point: str = ""  # boundary or earliest release
+    topic: str = ""
+    advice: str = ""
+    boundary: str = ""
+    deferred_from: str = ""
+
+
+@dataclass(frozen=True)
+class Binding:
+    """At one head, by assignment. Queue entries are advice IDs in both stages."""
+    member: str
+    active: bool
+    generation: int = 0
+    owner: str = ""
+    moving: str = ""
+    held: tuple[str, ...] = ()
+    inbox: tuple[str, ...] = ()
+    active_generation: int = 0
+    move_generation: int = 0
+
+
+@dataclass(frozen=True)
+class Journal:
+    repository: str
+    head: str
+    seq: int
+    events: tuple[Fact, ...] = ()
+    bindings: tuple[Binding, ...] = ()
+    paused: bool = False
+    problem: str = ""
+
+
+@dataclass(frozen=True)
+class Inclusion:
+    incoming: str
+    state: str
+    candidate: str = ""
+    before: str = ""
+    after: str = ""
+    descriptor: str = ""
+
+
+@dataclass(frozen=True)
+class Writer:
+    line: str
+    journal: str
+    results: tuple[Inclusion, ...] = ()
+    problem: str = ""
+
+
+def progress(events):
+    """Keep the last work report across closure, never across resumed work."""
+    return {e.member: e for e in events if e.kind == "PairHandoff" and e.state != "closed"}
+
+
+def candidates(events):
+    last = progress(events)
+    return sorted({p.revision for e in events if e.kind == "PairAssigned" and e.role == "worker"
+                   and (p := last.get(e.id)) and p.state == "handoff" and p.revision})
+
+
+def timeline(e):
+    row = dict(seq=e.seq, id=e.id, kind=e.kind, at=e.at, assignment=e.member)
+    for field in ("state", "phase", "base", "revision", "point", "advice", "boundary"):
+        if value := getattr(e, field):
+            row[field] = value
+    if e.deferred_from:
+        row["deferredFrom"] = e.deferred_from
+    return row
+
+
+def observe(events, binding):
+    """Each seat keeps its last check independently of its progress and decisions."""
+    seat = events[0]
+    last = progress(events).get(seat.id)
+    closed = boundary = active_stop = move = None
+    advice, offered, retired, stops = {}, {}, set(), {}
+    for e in events:
+        if e.kind == "PairBoundary":
+            boundary = e
+            active_stop = e if e.point == "stop" else None
+        elif e.kind == "PairHandoff" and e.state == "closed":
+            closed = e
+            active_stop = None
+        elif e.kind == "PairHandoff" and e.state in ("working", "testing"):
+            active_stop = None
+        elif e.kind == "PairAdvice":
+            advice[e.id] = e
+            if active_stop and e.point == "checkpoint":
+                stops[e.id] = active_stop
+        elif e.kind == "PairOffer":
+            offered[e.advice] = e
+        elif e.kind == "PairDecision":
+            retired.add(e.advice)
+        elif e.kind in ("PairMove", "PairMoveChecked"):
+            move = e
+
+    missing = []
+    active = binding.active if binding else None
+    if not binding or active == bool(closed) or (active and not (binding.owner and binding.generation)):
+        missing.append("binding")
+        active = None
+    owner = binding.owner if active else None
+    current = bool(owner and (not last or last.actor == owner))
+    if active and not current:
+        missing.append("current-owner-report")
+    pending = set(advice) - retired
+    held, inbox = pending - offered.keys(), pending & offered.keys()
+    known = (binding and held == set(binding.held) and inbox == set(binding.inbox)
+             and not (closed and pending))
+    if not known:
+        missing.append("queues")
+    if binding and active and binding.moving != (move.id if move and move.kind == "PairMove" else ""):
+        missing.append("move")
+    batches = defaultdict(list)
+    # A contradictory queue snapshot cannot retire a known concern.
+    possibly_held = held | set(binding.held) if binding else held
+    for item in advice:
+        if item in possibly_held and item in stops:
+            batches[stops[item]].append(item)
+    returns = []
+    for stop, items in batches.items():
+        # A new boundary alone does not settle an item. A partially offered
+        # batch stays visible, but calling for a return is now out of date.
+        # Resuming work without a new boundary retracts the return concern.
+        resumed = any(e.kind == "PairHandoff" and e.state in ("working", "testing") and e.seq > stop.seq
+                      for e in events)
+        if not known or not owner or stop.actor != owner or not current:
+            reason = "check-holding"
+        elif boundary != stop:
+            reason = "check-offers"
+        elif resumed:
+            continue
+        else:
+            reason = "check-return"
+        returns.append(dict(stop=stop.id, items=items, reason=reason))
+
+    counts = {point: sum(a.id in held and a.point == point for a in advice.values())
+              for point in ("checkpoint", "handoff", "stop")} if known else None
+    return dict(assignment=seat.id, seat=seat.seat, role=seat.role, active=active,
+                generation=binding.generation if active else None, availability="unknown",
+                activeGeneration=binding.active_generation if active else None,
+                moveGeneration=binding.move_generation if active else None,
+                moving=binding.moving if active else None, current=current,
+                progress=timeline(last) if last else None, report=bool(last and last.report),
+                boundary=timeline(boundary) if boundary else None,
+                cleanup="closed" if closed and active is False else "open" if active else "unknown",
+                held=counts, inbox=len(inbox) if known else None, returns=returns, missing=missing)
+
+
+def scope(person, state):
+    report = person["progress"] or {}
+    if person["current"] and person["report"] and report.get("state") == state:
+        fields = tuple(report.get(k) for k in ("phase", "base", "revision"))
+        if all(fields) and all(re.fullmatch(OID, sha) for sha in fields[1:]):
+            return fields
+    return None
+
+
+def coverage(people, events):
+    workers = [p for p in people if p["role"] == "worker" and p["active"]]
+    reviewers = [p for p in people if p["role"] == "reviewer" and p["active"]]
+    matched = []
+    worker = workers[0] if len(workers) == 1 else None
+    target = worker and scope(worker, "handoff")
+    if target:
+        # An intervening resumption retires even an earlier review of the
+        # same range. Either partner can be the first to report thereafter.
+        resumed = max((e.seq for e in events if e.member == worker["assignment"]
+                       and e.kind == "PairHandoff" and (e.state != "handoff"
+                       or (e.phase, e.base, e.revision) != target)), default=0)
+        matched = [p["assignment"] for p in reviewers if scope(p, "reviewed") == target
+                   and p["progress"]["seq"] > resumed]
+    if not worker or not reviewers:
+        state = "unknown"
+    elif not target:
+        state = "no-current-handoff"
+    elif len(matched) == len(reviewers):
+        state = "observed-match"
+    else:
+        state = "partial" if matched else "unmatched"
+    return dict(state=state, matches=matched, required="unknown")
+
+
+# Short enough for a single terminal row. None of these is an instruction to a client.
+CHECKS = {
+    "check-return": ("Confirm whether a return is needed", "holding ends or work resumes"),
+    "check-offers": ("Verify the remaining offers", "holding ends"),
+    "check-holding": ("Recheck ownership and holding", "binding and queues confirmed"),
+    "check-binding": ("Verify the current assignment", "binding and report confirmed"),
+    "check-move": ("Reconcile the workspace move at return", "move checked"),
+    "blocked": ("Verify the reported blocker", "work report changes"),
+    "incomplete": ("Identify the outstanding check", "work report changes"),
+    "check-writer": ("Verify inclusion on the writer line", "writer evidence confirmed"),
+    "review": ("Check the uncovered range", "report or candidate changes"),
+    "roster": ("Confirm who covers the handoff", "coverage or candidate changes"),
+    "verify": ("Verify verdicts, series checks and a fresh preview", "reports or candidate change"),
+    "decide": ("Check pending decisions at the next break", "inbox changes"),
+    "cleanup": ("Reconcile at the next authorized return", "assignment closes"),
+    "observe": ("Recheck at the next report", "progress or ownership changes"),
+}
+
+
+def describe(journal, writer, events, bindings, results):
+    by_member = defaultdict(list)
+    for e in events:
+        by_member[e.member].append(e)
+    people = [observe(rows, bindings.get(m)) for m, rows in by_member.items()]
+    team, name = events[0].team, events[0].round
+    review = coverage(people, events)
+    active_workers = [p for p in people if p["role"] == "worker" and p["active"]]
+    workers = active_workers or [p for p in people if p["role"] == "worker"]
+    worker = workers[0] if len(workers) == 1 else None
+    report = worker and worker["progress"]
+    incoming = report.get("revision") if report and report["state"] == "handoff" else None
+    integration = results.get(incoming, Inclusion(incoming or "", "unknown" if incoming else "unreported"))
+    if writer.problem and incoming:
+        integration = Inclusion(incoming, "unknown")
+    included = integration.state in INCLUDED
+    closed = all(p["cleanup"] == "closed" for p in people)
+    missing = sorted({gap for p in people for gap in p["missing"]})
+    if integration.state in ("unknown", "conflict"):
+        missing.append("writer-" + integration.state)
+    problems = list(missing)
+    if not closed:
+        missing.extend(["required-reviewers", "verdicts", "series-checks", "preview", "authorization"])
+
+    subject = key([journal.repository, team, name])
+    actions = []
+
+    def suggest(p, code, evidence=(), stop=None):
+        step, expires = CHECKS[code]
+        identity = key([subject, p["assignment"], p["generation"], "return" if stop else code, stop])
+        actions.append(dict(subject=identity, owner=p["seat"] if p["active"] else None,
+                            assignment=p["assignment"], generation=p["generation"],
+                            reason=code, next=step, expires=expires, evidence=list(evidence)))
+
+    for p in people:
+        status = p["progress"] or {}
+        evidence = [p["assignment"]] + ([status["id"]] if status else [])
+        for batch in p["returns"]:
+            suggest(p, batch["reason"], [batch["stop"], *batch["items"]], batch["stop"])
+        if p["missing"]:
+            suggest(p, "check-binding", evidence)
+        if not p["active"]:
+            continue
+        if p["moving"]:
+            suggest(p, "check-move", [p["moving"]])
+        if p["current"] and status.get("state") in ("blocked", "incomplete"):
+            suggest(p, status["state"], evidence)
+        if p["inbox"]:
+            suggest(p, "decide", [e.id for e in by_member[p["assignment"]] if e.kind == "PairOffer"
+                                  and e.advice in bindings[p["assignment"]].inbox])
+        if included:
+            p["cleanup"] = "due"
+            suggest(p, "cleanup", evidence)
+
+    if worker and incoming and not included:
+        if "writer-" + integration.state in problems:
+            suggest(worker, "check-writer", [report["id"]])
+        if scope(worker, "handoff"):
+            if review["state"] == "unknown":
+                suggest(worker, "roster", [report["id"]])
+            elif review["state"] == "observed-match":
+                suggest(worker, "verify", [report["id"], *(p["progress"]["id"] for p in people
+                                                           if p["assignment"] in review["matches"])])
+            else:
+                for p in people:
+                    if p["active"] and p["role"] == "reviewer" and p["assignment"] not in review["matches"]:
+                        suggest(p, "review", [report["id"], p["assignment"]])
+    if not actions and not closed:
+        person = next((p for p in people if p["active"] and p["role"] == "worker"),
+                      next(p for p in people if p["active"]))
+        suggest(person, "observe", [(person["progress"] or {}).get("id", person["assignment"])])
+    actions.sort(key=lambda a: list(CHECKS).index(a["reason"]))
+    # Wall time, writer churn, repeated equivalent progress and ordinary
+    # checkpoints do not change an advisor's decision.
+    material = [(p["assignment"], p["generation"], p["cleanup"], p["moving"], p["held"], p["inbox"],
+                 [(p["progress"] or {}).get(k) for k in ("state", "phase", "base", "revision")])
+                for p in people]
+    version = key([POLICY, subject, material, review, asdict(integration), missing,
+                   [(a["subject"], a["reason"], a["evidence"] if a["reason"] in
+                     ("check-return", "check-offers", "check-holding", "decide") else []) for a in actions]])
+    for action in actions:
+        # A partner updating an unrelated report does not change the same
+        # recipient's return check or already offered batch.
+        basis = ([POLICY, action["reason"], action["evidence"]] if action["reason"] in
+                 ("check-return", "check-offers", "check-holding", "decide") else version)
+        action.update(material=key([basis, action["subject"]]), pin=writer.line or None, missing=missing)
+    return dict(subject=subject, material=version, team=team, round=name, closed=closed,
+                seats=people, review=review, integration=asdict(integration), pin=writer.line or None,
+                ready=None, missing=missing, problems=problems, actions=actions,
+                history=[timeline(e) for e in events])
+
+
+def evaluate(journal: Journal, writer: Writer, now_ms: int):
+    """Return one reproducible observation. Only the adapter selects evidence."""
+    groups, members = defaultdict(list), {}
+    for event in journal.events:
+        if event.kind == "PairAssigned":
+            members[event.id] = event.team, event.round
+        groups[members[event.member]].append(event)
+    bindings = {b.member: b for b in journal.bindings}
+    results = {r.incoming: r for r in writer.results}
+    rounds = [describe(journal, writer, events, bindings, results) for events in groups.values()]
+    gaps = {r for r in (journal.problem, writer.problem) if r}
+    if journal.paused:
+        gaps.add("journal-paused")
+    for row in rounds:
+        gaps.update(row["problems"])
+    rounds.sort(key=lambda r: (r["closed"], list(CHECKS).index(r["actions"][0]["reason"])
+                               if r["actions"] else len(CHECKS), r["team"], r["round"]))
+    roster = ("unknown" if journal.problem or "binding" in gaps else
+              "active" if any(not r["closed"] for r in rounds) else "empty")
+    return dict(schema="factory.pairs.desk/v1", policy=POLICY, observedAt=now_ms,
+                cut=dict(repository=journal.repository or None, head=journal.head or None,
+                         seq=journal.seq if journal.head else None, line=writer.line or None,
+                         writerJournal=writer.journal or None),
+                coverage=dict(roster=roster, gaps=sorted(gaps), watcher="unknown", clients="unknown"),
+                rounds=rounds)

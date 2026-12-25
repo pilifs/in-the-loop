@@ -71,6 +71,7 @@ class Answer:
     next: str = ""         # the one command that helps from here
     code: int = DONE
     whole: bool = False    # a text to be read as it is: never cut
+    details: tuple = ()    # supporting evidence after a complete short answer, only with --full
 
 
 class Refused(Problem):
@@ -186,6 +187,8 @@ def render(answer: Answer, *, full=False, as_json=False) -> str:
         shown = answer.lines if full or answer.whole else answer.lines[:LINES]
         if len(shown) < len(answer.lines):
             shown = [*shown, f"... {len(answer.lines) - len(shown)} more lines with --full"]
+        if full and answer.details:
+            shown = [*shown, *answer.details]
         if answer.next:
             shown = [*shown, f"next: {CALL} {answer.next}"]
     return "\n".join(shown)

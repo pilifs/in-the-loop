@@ -170,3 +170,108 @@ def close(room):
     """End the current assignment after integration while retaining your workspace."""
     name = room.close()
     return Answer([f"{name} closed"], {"closed": name})
+
+
+@command("pairs desk")
+def desk():
+    """Show who can check an open pair concern and the evidence for it.
+
+    Read declared progress, holding counts and writer receipts without joining,
+    opening private reports, releasing advice or previewing a landing. --full
+    adds history and reasons. Compare subject and material in two --json
+    answers for changes. Exit 3 means some required evidence is unavailable.
+    Use pairs -- desk to ask about a participant named desk."""
+    from ..services.pair_evidence import read
+    return overview(read(ROOT))
+
+
+def working(row):
+    descriptions = []
+    for seat in row["seats"]:
+        progress = seat["progress"] or {}
+        state = "closed" if seat["cleanup"] == "closed" else progress.get("state", "assigned")
+        if state != "closed" and not seat["current"]:
+            state = "last reported " + state
+        details = [seat["seat"], state, progress.get("phase", ""), progress.get("revision", "")[:12]]
+        descriptions.append(" ".join(filter(None, details)))
+    return (f"{row['team']}/{row['round']}  " + ", ".join(descriptions)
+            + f"  review {row['review']['state']}  inclusion {row['integration']['state']}")
+
+
+def evidence(row):
+    yield f"{row['team']}/{row['round']}  {row['subject']}  version {row['material']}"
+    yield working(row)
+    result = row["integration"]
+    if result["incoming"]:
+        yield f"  {result['incoming']}  {result['state']}  {result['after']}  {result['descriptor']}".rstrip()
+    if row["missing"]:
+        yield "  Unknown  " + ", ".join(row["missing"])
+    for seat in row["seats"]:
+        queue = seat["held"]
+        held = "unknown" if queue is None else ", ".join(f"{v} {k}" for k, v in queue.items())
+        yield (f"  {seat['seat']} ({seat['role']})  {seat['assignment']}  owner generation {seat['generation'] or '?'}"
+               f"  cleanup {seat['cleanup']}  held {held}  inbox {seat['inbox'] if queue is not None else '?'}")
+    for a in row["actions"]:
+        yield f"  {a['owner'] or 'Unconfirmed owner'}  {a['reason']}  {a['next']}. Expires when {a['expires']}."
+        if a["evidence"]:
+            yield "    Evidence  " + " ".join(a["evidence"])
+    names = {s["assignment"]: s["seat"] for s in row["seats"]}
+    for e in row["history"]:
+        fields = ("kind", "state", "phase", "point", "base", "revision", "advice", "boundary", "deferredFrom")
+        yield f"  #{e['seq']}  {names[e['assignment']]}  {e['id']}  " + " ".join(e[k] for k in fields if k in e)
+
+
+def overview(data):
+    cut, coverage, rounds = data["cut"], data["coverage"], data["rounds"]
+    active = [r for r in rounds if not r["closed"]]
+    gaps = coverage["gaps"]
+    unknown = coverage["roster"] == "unknown"
+    label = "roster unknown" if unknown else f"{len(active)} open  {len(rounds) - len(active)} closed"
+    lines = [f"Pairs  {label}  ITL #{cut['seq'] if cut['seq'] is not None else '?'}"
+             f"  line {(cut['line'] or '?')[:12]}  --full for evidence"]
+    if gaps:
+        lines.append("Partial evidence  " + ", ".join(gaps))
+    returns = [a for r in rounds for a in r["actions"] if a["reason"] == "check-return"]
+    if returns:
+        first = returns[0]
+        count = len(first["evidence"]) - 1
+        other = "stop" if len(returns) == 2 else "stops"
+        extra = f" (+{len(returns) - 1} other {other})" if len(returns) > 1 else ""
+        noun = "note" if count == 1 else "notes"
+        lines.append(f"Needs you  {first['owner']} checked stop. {count} checkpoint {noun} held since. "
+                     f"Confirm whether a return is needed.{extra}")
+    else:
+        lines.append("Needs you  No decision established by the available pair evidence.")
+    for i, row in enumerate(active[:5]):
+        lines.append(("Working  " if not i else "         ") + working(row))
+    if not active:
+        lines.append("Working  " + ("Roster unknown. Check ITL." if unknown else "No active assignments."))
+    if len(active) > 5:
+        extra = len(active) - 5
+        lines.append(f"         {extra} more {'round' if extra == 1 else 'rounds'} with --full")
+    lines.append("Ready to land  None established. Reports alone cannot establish readiness.")
+    steps = []
+    for row in rounds:
+        action = next((a for a in row["actions"] if a["reason"] not in ("check-return", "observe")), None)
+        if not action and row["actions"] and row["actions"][0]["reason"] != "observe":
+            action = row["actions"][0]
+        if action:
+            revision = row["integration"]["incoming"][:12]
+            steps.append("  ".join(filter(None, (row["round"], action["owner"] or "owner unknown",
+                                                  revision, action["next"]))))
+    if not steps:
+        steps.append("Recheck the unavailable sources." if gaps
+                     else "No immediate check." if active else "Check again at the next assignment.")
+    for i, step in enumerate(steps[:3]):
+        lines.append(("Coming up  " if not i else "           ") + step)
+    if len(steps) > 3:
+        extra = len(steps) - 3
+        lines.append(f"           {extra} more {'check' if extra == 1 else 'checks'} with --full")
+    lines.append("Watcher questions  Unknown here. Check the owning queue.")
+    from datetime import datetime, timezone
+    when = datetime.fromtimestamp(data["observedAt"] / 1000, timezone.utc)
+    details = [f"Observed {when:%Y-%m-%d %H:%M:%S UTC}  ITL {cut['head']}  writer {cut['writerJournal']}",
+               "Client availability, required reviewers, tests and approval are outside this view."]
+    for row in rounds:
+        details.extend(evidence(row))
+    return Answer(lines, data, code=LATER if gaps else 0, details=tuple(details))

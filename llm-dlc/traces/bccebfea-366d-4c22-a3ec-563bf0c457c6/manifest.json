@@ -89,6 +89,14 @@
       "log_sha256": "4a5de2741e3ccaeedb89c9fe16677a8e58a3eba830e602196d305c172beef3db"
     },
     {
+      "change_id": "ltmoyqutvuztvvxsxxmquyxompyxrnoo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep desk stop checks accurate and quiet on working rounds",
+      "body": "Clear an active stop when a participant reports working or testing so a later checkpoint note while actively working does not trigger a false check-offers action, and keep check-return when a stop is followed only by a terminal report with no new boundary. Match describe() worker selection to coverage() so a closed worker does not mask an active worker in the same round. Omit passive observe rows from Coming up, report omitted checks past three within the 15-line cap, show deferredFrom in --full history, and fix singular/plural wording.\n\nVerified in in-the-loop-ad-r with factory/test_pairs_desk.py, factory/test_pairs.py, factory/test_borders.py, factory/test_run.py, factory/test_older_tools.py, test_costs.py lint, doc_links.py, retired.py check, and test_costs.py run --changed (166 of 167 quick targets passed, 170 saved replays agreed; verification/test_workflow_replay.py failed on sandbox bwrap namespace creation, and 1,710 slower tests were left for --slow).",
+      "log_sha256": "ae78d7187be1cdb5a1320c6b6fc202b09a1eeafadd0518f6a83fb34831d50267"
+    },
+    {
       "change_id": "swyyrqtnqoortmtykktwklqyxrlknnyu",
       "commit_id": null,
       "immutable": false,
@@ -99,20 +107,29 @@
   ],
   "logs": {
     "4a5de2741e3ccaeedb89c9fe16677a8e58a3eba830e602196d305c172beef3db": {
-      "url": null,
       "bytes": 384703,
       "lines": 35,
       "gzip_bytes": null,
+      "url": null,
       "cutId": "2638f3f47fb7e5e90ec826bd0b0179dfd7c377930c38b96cdd75fcd565db99f5",
       "stream": "bccebfea-366d-4c22-a3ec-563bf0c457c6",
       "generation": 1
     },
     "589b9249112fd83e3e13f75395c56513b328cea33fef0a37d9926edee34d8bea": {
-      "url": null,
       "bytes": 959520,
       "lines": 220,
       "gzip_bytes": null,
+      "url": null,
       "cutId": "ee8ed87e9662dbdf2b2f042707f8a191ade1e97c98d2f70f603f3069c3faf1e2",
+      "stream": "bccebfea-366d-4c22-a3ec-563bf0c457c6",
+      "generation": 1
+    },
+    "ae78d7187be1cdb5a1320c6b6fc202b09a1eeafadd0518f6a83fb34831d50267": {
+      "bytes": 929888,
+      "lines": 211,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "8ad02f1e4c892b2b601592bf7dfddcd8bbd3263f2816c4bbc2da3e1e1ba2b9a2",
       "stream": "bccebfea-366d-4c22-a3ec-563bf0c457c6",
       "generation": 1
     }
