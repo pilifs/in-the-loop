@@ -4790,17 +4790,19 @@
   {
    "script": "verification/experiments/proof-01-arithmetic/measure.py",
    "class": "supported campaign replay",
-   "why": "other code or a live page names it, beside the jobs that ran it",
+   "why": "a test names it, and the default test run runs that test",
    "owner": "experiments",
    "jobs": 153,
    "lastJob": "20261225-133831-proof-01-months-a5-months-d7edfb8c",
    "lastJobStatus": null,
    "lastWorkedAt": null,
    "replayCheck": {
-    "kind": "none",
-    "by": null
+    "kind": "test",
+    "by": "verification/experiments/proof-01-arithmetic/test_measure.py"
    },
-   "tests": [],
+   "tests": [
+    "verification/experiments/proof-01-arithmetic/test_measure.py"
+   ],
    "code": [],
    "pages": [
     "verification/experiments/proof-01-arithmetic/baseline.manifest.json",
@@ -4835,6 +4837,28 @@
     "llm-dlc/loops/proof-01-arithmetic-results.md"
    ],
    "recordsCount": 1
+  },
+  {
+   "script": "verification/experiments/proof-01-arithmetic/test_measure.py",
+   "class": "test",
+   "why": "run by the default test run",
+   "owner": "experiments",
+   "jobs": 0,
+   "lastJob": null,
+   "lastJobStatus": null,
+   "lastWorkedAt": null,
+   "replayCheck": {
+    "kind": "test",
+    "by": "verification/experiments/proof-01-arithmetic/test_measure.py"
+   },
+   "tests": [],
+   "code": [],
+   "pages": [
+    "lib/tests/costs.json"
+   ],
+   "pagesCount": 1,
+   "records": [],
+   "recordsCount": 0
   },
   {
    "script": "verification/experiments/proof-assembly-line/cost_collision.py",
@@ -11760,11 +11784,11 @@
  ],
  "totals": {
   "unit": "scripts",
-  "of": 431,
+  "of": 432,
   "byClass": {
    "shared runner code": 2,
    "compatibility entry point": 1,
-   "test": 10,
+   "test": 11,
    "supported campaign replay": 283,
    "historical-only tool": 104,
    "orphan candidate": 31
