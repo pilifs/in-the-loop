@@ -338,6 +338,12 @@ with no assistant step or with only whitespace ends as `failed`. Until
 the client supplies a matching terminal observation, the latest tool
 checkpoint stays `running`.
 
+The worker saves its own intent before it sends a request, and takes it back
+if a stop comes before the first byte. Its binding then has the bytes of the
+previous turn, and the host returns to that turn. After a crash `reconcile`
+does the same and answers `unstarted`. Send that request again. The very first
+turn has no previous one. It relies on the two links described below.
+
 If `binding` shows `pending`, keep the files and run
 
 ```sh

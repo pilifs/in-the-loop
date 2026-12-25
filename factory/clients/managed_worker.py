@@ -261,15 +261,30 @@ def completion(store, record):
     return checksum, phase
 
 
+def undo_unbegun(store, path, record):
+    """The worker saves its own intent before it sends a later request. Under its lock, a private binding
+    with the bytes of the previous turn proves that this one never began."""
+    previous = record.get("previous")
+    private = store / "bindings" / (record["session"] + ".json")
+    if not previous or private.resolve() != private or sha256(private.read_bytes()) != previous["checkpoint"]:
+        return False
+    persist(path, previous)
+    return True
+
+
 def release_after_error(store, path, record, now, *, stopped=False):
     """The control pipe may already be closed. Trust only the receipt for this reservation."""
     if record["status"] != "pending" or path.resolve() != path or store.resolve() != store:
         return
     with suppress(Problem, OSError, ValueError, KeyError, TypeError, AttributeError):
         with exclusive(store / "bindings" / (record["session"] + ".lock")):
+            if json.loads(path.read_bytes()) != record or undo_unbegun(store, path, record):
+                return
             checkpoint, phase = completion(store, record)
-            if (phase in FAILED or stopped) and json.loads(path.read_bytes()) == record:
-                persist(path, dict(record, checkpoint=checkpoint, status="ready", phase=phase, updated=now()))
+            if phase in FAILED or stopped:
+                ended = dict(record, checkpoint=checkpoint, status="ready", phase=phase, updated=now())
+                ended.pop("previous", None)
+                persist(path, ended)
 
 
 def reconcile(client, trace, cwd, state, now):
@@ -290,8 +305,12 @@ def reconcile(client, trace, cwd, state, now):
                 if undo_preflight(folder, trace, guard, record):
                     return dict(client=client, session=trace, status="unstarted", operation="prompt", recovered=True)
                 with exclusive(store / "bindings" / (trace + ".lock")):
+                    if undo_unbegun(store, path, record):
+                        return dict(client=client, session=trace, thread=record["thread"], status="unstarted",
+                                    operation=record["operation"], recovered=True)
                     checkpoint, phase = completion(store, record)
                     record.update(checkpoint=checkpoint, status="ready", phase=phase, updated=now())
+                    record.pop("previous", None)
                     require(ready(record, state, cwd, trace), "missing offline checkpoint")
                     persist(path, record)
             else:
@@ -461,7 +480,8 @@ def run(args, cwd, state, prompt, *, emit, observer, resume, attempt_path, now):
                                    number, given, None, prompt=prompt)
                 observe("policy", client, [], args.sandbox, False, None)
             record = dict(selection, thread=thread, attempts=number, attempt=str(attempt), status="pending", commands=commands,
-                          operation=operation, updated=now(), attemptId=str(worker_attempt), promptSha256=stamp)
+                          operation=operation, updated=now(), attemptId=str(worker_attempt), promptSha256=stamp,
+                          **({"previous": before} if before else {}))
             request = dict(session=trace, thread=thread, fresh=before is None, prompt=prompt, operation=operation,
                            build=build, instructionsSha256=doc, reservation=digest(record),
                            attemptId=record["attemptId"], timeout=timeout, skills=selected["skills"],
@@ -479,15 +499,15 @@ def run(args, cwd, state, prompt, *, emit, observer, resume, attempt_path, now):
                         if kind == "prepared":
                             require(not admitted and row["reservation"] == request["reservation"],
                                     "unmatched offline preflight")
+                            def recover(kind, error, traceback):
+                                stopped = isinstance(error, (KeyboardInterrupt, TimeoutError, subprocess.TimeoutExpired))
+                                release_after_error(store, path, record, now, stopped=stopped or subtype == "error_timeout")
+                            final.push(recover)  # a stop can strike while the intent is being saved
                             if before:
                                 persist(path, record)
                             else:
                                 admit_first(Path(scratch), store, path, record)
                             admitted = True
-                            def recover(kind, error, traceback):
-                                stopped = isinstance(error, (KeyboardInterrupt, TimeoutError, subprocess.TimeoutExpired))
-                                release_after_error(store, path, record, now, stopped=stopped or subtype == "error_timeout")
-                            final.push(recover)
                             continue
                         if kind == "error":
                             require(row["subtype"] in ("error_authentication", "error_quota", "error_no_run",
@@ -533,6 +553,7 @@ def run(args, cwd, state, prompt, *, emit, observer, resume, attempt_path, now):
                 print("offline transcript has a gap", file=sys.stderr)
                 common["transcriptGap"] = True
             record.update(checkpoint=done["checkpoint"], status="ready", updated=now())
+            record.pop("previous", None)
             persist(path, record)
             if compact:
                 send(dict(common, type="system", subtype="compact_boundary", compact_metadata={"trigger": "manual"}))

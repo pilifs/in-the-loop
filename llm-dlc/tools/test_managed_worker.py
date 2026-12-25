@@ -441,12 +441,17 @@ class Managed(unittest.TestCase):
         def exchange(argv, request, timeout):
             attempts.append(request["thread"])
             yield dict(kind="prepared", reservation=request["reservation"])
+            if len(attempts) in (4, 5):
+                raise KeyboardInterrupt  # before the worker saved an intent of its own
             stamp = sha256(request["prompt"].encode())
-            yield dict(kind="submitted", operation="prompt", sha256=stamp)
-            if len(attempts) == 4:
-                raise KeyboardInterrupt  # the old receipt must never release the new intent
             folder = self.state / "offline" / self.sid / "bindings"
             path = folder / (self.sid + ".json")
+            if len(attempts) == 6:
+                begun = dict(json.loads(path.read_bytes()), state="pending", pending=dict(attempt=request["attemptId"]))
+                continuity.persist(path, begun)
+            yield dict(kind="submitted", operation="prompt", sha256=stamp)
+            if len(attempts) == 6:
+                raise KeyboardInterrupt  # the old receipt must never release the new intent
             phase = ("cancelled", "failed", "settled")[len(attempts)-1]
             last = dict(operation="prompt", attempt=request["attemptId"], promptSha256=stamp, phase=phase)
             continuity.persist(path, dict(session=self.sid, trace=self.sid, client="opencode", state="ready",
@@ -463,12 +468,21 @@ class Managed(unittest.TestCase):
                 self.assertEqual(adapter.main([*args, "same"]), 1)
                 bound = adapter.binding(self.sid, self.cwd)
                 self.assertEqual((bound["status"], bound["phase"]), ("ready", phase))
+            # A request that never began leaves the previous turn in place, also when the host died.
+            self.assertEqual(adapter.main([*args, "same"]), 1)
+            self.assertEqual(adapter.binding(self.sid, self.cwd), bound)
+            with patch.object(worker, "release_after_error"):
+                self.assertEqual(adapter.main([*args, "same"]), 1)
+            self.assertEqual(adapter.binding(self.sid, self.cwd)["status"], "pending")
+            found = [worker.reconcile("opencode", self.sid, self.cwd, self.state, adapter.now) for _ in range(2)]
+            self.assertEqual([(f["status"], f["recovered"]) for f in found], [("unstarted", True), ("ready", False)])
+            self.assertEqual(adapter.binding(self.sid, self.cwd), bound)
             self.assertEqual(adapter.main([*args, "same"]), 1)
             self.assertEqual(adapter.binding(self.sid, self.cwd)["status"], "pending")
             with self.assertRaises(Problem):
                 worker.reconcile("opencode", self.sid, self.cwd, self.state, adapter.now)
             self.assertEqual(adapter.main([*args, "same"]), 1)
-        self.assertEqual(attempts, [attempts[0]] * 4)
+        self.assertEqual(attempts, [attempts[0]] * 6)
 
     def test_reconcile_lost_completion_once_without_starting_a_client(self):
         def lost(argv, request, timeout):

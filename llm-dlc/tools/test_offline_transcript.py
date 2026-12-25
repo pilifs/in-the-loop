@@ -965,6 +965,51 @@ class Conversation(unittest.TestCase):
         self.assertEqual(self.inspect()["compactions"], 1)
         self.assertEqual(self.inspect()["totals"]["total_tokens"], 9 * 19)
 
+    def unsent_request(self, client):
+        self.initialize(client)
+        self.operation("prompt", "first")
+        previous = self.path.read_bytes()
+        binding = continuity.Binding(self.path, json.loads(previous))
+        session = self.open_code(binding) if client == "opencode" else self.pi(binding)
+        save = continuity.persist
+
+        def stopped(path, document):
+            save(path, document)
+            raise KeyboardInterrupt
+
+        with (patch.object(continuity, "persist", stopped), self.assertRaises(KeyboardInterrupt),
+              patch.object(pi_client, "read_session", side_effect=lambda native: self.file.read_bytes())):
+            session.run("prompt", "second", on_tool=lambda *unused: None)
+        self.assertFalse(session.sent)
+        self.assertEqual(json.loads(self.path.read_bytes())["state"], "pending")
+        binding.withdraw()
+        self.assertEqual(self.path.read_bytes(), previous)
+        self.operation("prompt", "second")
+        self.assertEqual(self.inspect()["phase"], "settled")
+
+    def test_opencode_takes_back_an_intent_that_was_never_sent(self):
+        self.unsent_request("opencode")
+
+    def test_pi_takes_back_an_intent_that_was_never_sent(self):
+        self.unsent_request("pi")
+
+    def test_a_stop_does_not_rename_a_compaction_that_pi_had_refused(self):
+        self.initialize("pi")
+        self.operation("prompt", "first")
+        binding = continuity.Binding(self.path, json.loads(self.path.read_bytes()))
+        binding.begin("compact")
+        session, recorder = self.pi(binding), transcript.Recorder(binding)
+        session.events.append(dict(type="compaction_end", reason="manual", aborted=False, errorMessage="refused"))
+        session.stop = lambda: setattr(session, "abort_confirmed", True)
+        with patch.object(pi_client, "read_session", side_effect=lambda native: self.file.read_bytes()):
+            _, live = session.final_entries()
+            # The stop strikes between the saved checkpoint and the binding's own end.
+            recorder(binding.record["checkpoint"], live, active=False, failure="failed")
+            session.cancel(recorder)
+        self.assertFalse(recorder.gap)
+        self.assertEqual((binding.record["state"], binding.record["last"]["phase"]), ("ready", "failed"))
+        self.assertEqual([c["phase"] for c in binding.record["transcript"]], ["running", "settled", "failed"])
+
     def test_failed_before_tool_opencode(self):
         self.failed_attempt("opencode", "early")
 

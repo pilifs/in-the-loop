@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T18:46:08.169Z",
-  "ended": "2026-12-25T20:06:44.519Z",
-  "duration_seconds": 91236,
+  "ended": "2026-12-25T22:39:52.453Z",
+  "duration_seconds": 100424,
   "stats": {
-    "turns": 58,
-    "api_calls": 572,
-    "tool_calls": 837,
-    "tool_errors": 10,
-    "compactions": 6,
+    "turns": 66,
+    "api_calls": 670,
+    "tool_calls": 969,
+    "tool_errors": 11,
+    "compactions": 7,
     "peak_context_tokens": 566869,
     "usage": {
-      "input_tokens": 1262,
-      "output_tokens": 743703,
-      "cache_read_input_tokens": 157446079,
-      "cache_creation_input_tokens": 3890174
+      "input_tokens": 1472,
+      "output_tokens": 873808,
+      "cache_read_input_tokens": 184941181,
+      "cache_creation_input_tokens": 4357273
     }
   },
   "tools": {
-    "Bash": 821,
+    "Bash": 953,
     "CronCreate": 3,
     "CronDelete": 3,
     "Read": 3,
@@ -129,24 +129,38 @@
     {
       "index": 6,
       "started": "2026-12-25T19:41:33.454Z",
-      "ended": "2026-12-25T20:06:44.519Z",
+      "ended": "2026-12-25T20:12:02.354Z",
       "turns": 4,
-      "api_calls": 48,
+      "api_calls": 69,
       "usage": {
-        "input_tokens": 100,
-        "output_tokens": 68448,
-        "cache_read_input_tokens": 10673236,
-        "cache_creation_input_tokens": 333495
+        "input_tokens": 142,
+        "output_tokens": 91863,
+        "cache_read_input_tokens": 18653760,
+        "cache_creation_input_tokens": 381158
       },
-      "peak_context_tokens": 355046
+      "peak_context_tokens": 402709
+    },
+    {
+      "index": 7,
+      "started": "2026-12-25T21:06:51.446Z",
+      "ended": "2026-12-25T22:39:52.453Z",
+      "turns": 8,
+      "api_calls": 77,
+      "usage": {
+        "input_tokens": 168,
+        "output_tokens": 106690,
+        "cache_read_input_tokens": 19514578,
+        "cache_creation_input_tokens": 419436
+      },
+      "peak_context_tokens": 441563
     }
   ],
   "log": {
-    "sha256": "f532a259fc3f18ed787d332f6d719ac135d1a4a99d26dc2395f103d008cc7966",
-    "bytes": 7831747,
-    "lines": 6603,
+    "sha256": "637237a148745d7abb8425ded65e850e3661c4f7d6f189d7bf67c92e79fe7d42",
+    "bytes": 9153685,
+    "lines": 7669,
     "gzip_bytes": null,
-    "cutId": "9c85ccfe9e4da47d5e494bb51faa777157b860a71cf24d62ed442a8f1b82590e",
+    "cutId": "bc3c02e7ea05a635521b1e22d5db69dc5abf47edd4fa181018ca674044bc6e2f",
     "generation": 1,
     "stream": "76a8c58f-df10-4c50-83a0-5f793297776b"
   },
@@ -567,6 +581,14 @@
       "summary": "Read OpenCode calls that are still streaming together",
       "body": "Over the chat protocol OpenCode 2.6.7 opens every tool call of a message first and completes them together at the end. The reader accepted only one call without its arguments, so a snapshot in between ended the turn as a failed shell. Accept any number of streaming calls after the ones already started. The scripted client now opens its calls the same way. With it, the previous reader failed in two of four runs with three commands per message.\n\nPi keeps the output so far before its notice when a command is stopped, and OpenCode marks a call that had not begun only by its error type. Both counted as failed and are now recorded as cancelled.\n\nChecked with random timelines built from the pinned sources (820 conversations after the change, none different), scripted workers with grouped commands, compaction, cancellation and kill, imports into ITL, and identical transcript bytes for 240 conversations of the earlier form. Quick tests: 170 of 171 files passed. The remaining one, the action list in factory/test_commands.py, fails the same way on the base. No real client and no slower test ran.",
       "log_sha256": "f532a259fc3f18ed787d332f6d719ac135d1a4a99d26dc2395f103d008cc7966"
+    },
+    {
+      "change_id": "sxuqnoxvnssuvtuuovkzpmmwztxlsvkw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Free an offline session when a stop hits before the request is sent",
+      "body": "The host saves its intent, then the worker saves its own, then the request goes out. A stop between these steps left the session pending for good, and reconcile refused it although nothing had been sent. The worker now takes its intent back until the first byte. An unchanged private binding tells the host that a later request never began, so the host returns to the previous turn. After a crash reconcile does the same and answers unstarted. Without that proof a session stays blocked as before.\n\nA compaction that Pi had refused before the stop keeps the phase failed. A second, different end used to cost the session its transcript from then on.\n\nChecked with both scripted clients through host and sandbox, stopped or killed at exact moments and followed by a prompt, a compaction and another prompt, and with simulated conversations that go on after stops, model errors and empty replies. The changed quick tests and 199 replays pass. The slower tests and the release programs did not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "637237a148745d7abb8425ded65e850e3661c4f7d6f189d7bf67c92e79fe7d42"
     }
   ],
   "logs": {
@@ -936,6 +958,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "bda0432ed81783bef410ec300bed05a2fd16dedd274433c918da02e9aa1d6bd5",
+      "stream": "76a8c58f-df10-4c50-83a0-5f793297776b",
+      "generation": 1
+    },
+    "637237a148745d7abb8425ded65e850e3661c4f7d6f189d7bf67c92e79fe7d42": {
+      "url": null,
+      "bytes": 9153685,
+      "lines": 7669,
+      "gzip_bytes": null,
+      "cutId": "bc3c02e7ea05a635521b1e22d5db69dc5abf47edd4fa181018ca674044bc6e2f",
       "stream": "76a8c58f-df10-4c50-83a0-5f793297776b",
       "generation": 1
     }

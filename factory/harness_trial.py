@@ -344,6 +344,8 @@ def managed(client, provider, archive, request):
             except (KeyboardInterrupt, TimeoutError, ClientFailure) as exc:
                 # Closing the pipe can race a normal answer. Preserve the caller's
                 # interruption and independently verify how the native turn ended.
+                if not session.sent:
+                    binding.withdraw()
                 if binding.record.get("pending") and getattr(exc, "subtype", "error_timeout") == "error_timeout":
                     with suppress(Problem, OSError, ValueError, KeyError, TypeError, IndexError):
                         session.cancel(transcript)

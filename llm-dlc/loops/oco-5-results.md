@@ -15,6 +15,7 @@ the same session.
 | Client confirmed the cancellation | Interruption | `cancelled` | Accepted |
 | Model failed or returned an empty answer | Error | `failed` | Accepted |
 | Stop arrived after the answer settled | Interruption | `settled` | Accepted |
+| Stop arrived before the worker began a later request | Interruption | The previous turn's | Accepted |
 | The only receipt belongs to an older request | Error | No confirmed end | Blocked |
 
 ## Checks
@@ -24,7 +25,8 @@ messages and reopen the saved binding for the next prompt. They check
 the earlier turn's usage and failure, a stop after settlement, an empty
 OpenCode answer with and without an assistant step, and a refused Pi
 compaction followed by another try. A stop before Pi saves a summary
-leaves the old prefix in place. The tests cover both orders of the
+leaves the old prefix in place. A compaction that Pi had refused before
+the stop stays `failed`. The tests cover both orders of the
 compaction and stop replies. A summary already saved by either client
 survives a late stop. The [host tests](../tools/test_managed_worker.py)
 repeat identical prompt text to check that a stale receipt cannot unlock

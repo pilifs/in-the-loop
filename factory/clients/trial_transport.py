@@ -242,8 +242,12 @@ class Pi:
         if record["pending"]["operation"] == "compact" and self.abort_confirmed and not self.compact_succeeded:
             checkpoint, added = pi.history(record["native"], record["cwd"], record["checkpoint"], live=live)
             if not added and checkpoint == record["checkpoint"]:
-                transcript(checkpoint, live, active=False, failure="cancelled")
-                self.binding.finish_failure(checkpoint, "cancelled")
+                # Pi's own event tells a stopped compaction from one that had failed before the stop. That failure
+                # may be saved already, and a second, different end would cost the session its transcript.
+                ended = [e for e in self.events if e["type"] == "compaction_end"]
+                phase = "failed" if ended and ended[-1].get("aborted") is False else "cancelled"
+                transcript(checkpoint, live, active=False, failure=phase)
+                self.binding.finish_failure(checkpoint, phase)
                 return
         checkpoint, observed = self.snapshot(record["pending"], live, self.cut, transcript, managed=True)
         return settle(self, checkpoint, observed, transcript, live)
@@ -252,9 +256,11 @@ class Pi:
             transcript=None):
         self.events.clear()
         self.settled = None
+        self.sent = False
         self.verify()
         pending = self.binding.begin(operation, text, attempt=authorize() if authorize else None)
         self.cut = None
+        self.sent = True
         if operation == "compact":
             try:
                 self.request("compact", timeout=timeout)
@@ -494,6 +500,7 @@ class OpenCode:
     def run(self, operation, text, capture=None, *, submitted=None, on_tool=None, authorize=None, timeout=30,
             transcript=None):
         self.settled = None
+        self.sent = False
         self.verify()
         record = self.binding.record
         native = record["native"]
@@ -501,6 +508,7 @@ class OpenCode:
         body = dict(id=pending["message"])
         if operation == "prompt":
             body["text"] = text
+        self.sent = True
         response = self.http("session/" + native["id"] + "/" + operation, body, discard=bool(capture))
         if submitted:
             submitted(body.get("text", ""))
