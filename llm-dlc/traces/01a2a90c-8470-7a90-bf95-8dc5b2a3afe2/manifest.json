@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T17:17:04.365Z",
-  "ended": "2026-12-25T22:09:42.191Z",
-  "duration_seconds": 103958,
+  "ended": "2026-12-25T22:11:04.295Z",
+  "duration_seconds": 104040,
   "stats": {
     "turns": 20,
-    "api_calls": 1152,
-    "tool_calls": 2497,
+    "api_calls": 1163,
+    "tool_calls": 2519,
     "tool_errors": 20,
     "compactions": 2,
     "peak_context_tokens": 548762,
     "usage": {
-      "input_tokens": 1275345,
-      "output_tokens": 378671,
-      "cache_read_input_tokens": 322024768,
+      "input_tokens": 1283708,
+      "output_tokens": 381335,
+      "cache_read_input_tokens": 325514044,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 1360,
-    "exec": 1034,
+    "Bash": 1371,
+    "exec": 1045,
     "sleep": 62,
     "wait": 29,
     "send_message_to_user_async": 9,
@@ -69,24 +69,24 @@
     {
       "index": 2,
       "started": "2026-12-25T19:12:28.885Z",
-      "ended": "2026-12-25T22:09:42.191Z",
+      "ended": "2026-12-25T22:11:04.295Z",
       "turns": 2,
-      "api_calls": 191,
+      "api_calls": 202,
       "usage": {
-        "input_tokens": 305503,
-        "output_tokens": 67509,
-        "cache_read_input_tokens": 36077249,
+        "input_tokens": 313866,
+        "output_tokens": 70173,
+        "cache_read_input_tokens": 39566525,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 313148
+      "peak_context_tokens": 321314
     }
   ],
   "log": {
-    "sha256": "fdcd69858f5f2ad7a9397be545af0f61bab27575d2805b7e2ce721f787874013",
-    "bytes": 11352448,
-    "lines": 9416,
+    "sha256": "57019097233d18b85891debde48a68eda52c70b0215346ee0ad6ad9f2253d143",
+    "bytes": 11434459,
+    "lines": 9515,
     "gzip_bytes": null,
-    "cutId": "ad5348baaae8468ef592584ea69731230dbb83e3696e45d96d4542ae5602e0cf",
+    "cutId": "4ddc8ff2be9b1ec8ed7faa00b47e67a553644551ab5c968692110cd0f0273146",
     "generation": 1,
     "stream": "01a2a90c-8470-7a90-bf95-8dc5b2a3afe2"
   },
@@ -323,6 +323,14 @@
       "summary": "Limit maintenance handover attempts by admitted code version",
       "body": "Carry the attempted code digests across a preflighted process replacement. A failed version stays paused without excluding a later clean version. Keep the existing startup digest check and wait for current work to settle. A simulated chain tried each new version once, skipped broken and repeated versions, and refused unexpected startup code. All 1,566 quick tests and 199 saved replays passed. The operator still opts in with --handover.",
       "log_sha256": "fdcd69858f5f2ad7a9397be545af0f61bab27575d2805b7e2ce721f787874013"
+    },
+    {
+      "change_id": "koqzrtpvqwvlxonmnlortoxkwwzplzrl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Tolerate automatic reaping during simulator shutdown",
+      "body": "Review identified a wait on an already collected child. Reproduced it with automatic reaping in an isolated simulator. Signal children of all simulator threads before waiting and preserve the stop code if a wait is already settled. Record the differential evidence for the stop and rendering guards. All nine new checks ran in the Python quick series with 1,568 passing cases, ten inbox lab skips and 199 matching replays. The Rust workspace and slower cases were excluded.",
+      "log_sha256": "57019097233d18b85891debde48a68eda52c70b0215346ee0ad6ad9f2253d143"
     }
   ],
   "logs": {
@@ -575,6 +583,15 @@
       "lines": 9416,
       "gzip_bytes": null,
       "cutId": "ad5348baaae8468ef592584ea69731230dbb83e3696e45d96d4542ae5602e0cf",
+      "stream": "01a2a90c-8470-7a90-bf95-8dc5b2a3afe2",
+      "generation": 1
+    },
+    "57019097233d18b85891debde48a68eda52c70b0215346ee0ad6ad9f2253d143": {
+      "url": null,
+      "bytes": 11434459,
+      "lines": 9515,
+      "gzip_bytes": null,
+      "cutId": "4ddc8ff2be9b1ec8ed7faa00b47e67a553644551ab5c968692110cd0f0273146",
       "stream": "01a2a90c-8470-7a90-bf95-8dc5b2a3afe2",
       "generation": 1
     }

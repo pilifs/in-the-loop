@@ -27,5 +27,12 @@
       "control": "The child starts before the stop and the simulator preserves its signal exit code."
     }
   ],
-  "next": "Confirm the existing end-to-end stop check at the next user-run integrated test."
+  "next": "Confirm the existing end-to-end stop check at the next user-run integrated test.",
+  "fix": "e464817dca27dcddfad83bf1c45c14a0a6ee68f2",
+  "differential": {
+    "kind": "historical",
+    "failure": "A command remained alive at temporary folder removal.",
+    "fixed": "The child was collected before removal.",
+    "evidence": "llm-dlc/loops/age-5-results.md#stopping-the-simulator"
+  }
 }

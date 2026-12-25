@@ -27,5 +27,12 @@
       "control": "An unchanged input writes and caches both pages."
     }
   ],
-  "next": "Keep the same final check when adding another renderer."
+  "next": "Keep the same final check when adding another renderer.",
+  "fix": "36ee549d3eafbb1fc6d4acd683117c42b1314b5f",
+  "differential": {
+    "kind": "historical",
+    "failure": "The temporary renderer produced two pages and two cache entries.",
+    "fixed": "No page or cache entry was written for a closed parent.",
+    "evidence": "llm-dlc/loops/age-5-results.md#withdrawal-during-rendering"
+  }
 }

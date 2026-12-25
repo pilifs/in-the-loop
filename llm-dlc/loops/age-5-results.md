@@ -1,6 +1,6 @@
 # Landing checks and cleanup
 
-The starting line was `9230966fcab89e3f5214fcf1d4cd37cb9536cb87`. The examples below use invented observations and temporary files. Each check ran against its original implementation before the change.
+The starting line was `9230966fcab89e3f5214fcf1d4cd37cb9536cb87`. Before the first commit, the draft moved to `60532d27d2395e2e6c9b11d84cfdf24a6c26b00b` to pick up the existing fix for the action inventory check. All six changes started with reproductions using invented observations and temporary files.
 
 ## Terminal work updates
 
@@ -15,6 +15,8 @@ The [synthetic cases](../../factory/test_pair_updates.py) now distinguish an ope
 At `60532d27d239`, an invented command received a stop just after it started a child. The simulator returned 143 and removed its temporary tree with the child still running. The fixture then stopped and collected the child. This leaves a window for a write during deletion. The original intermittent directory error is not needed to demonstrate the race.
 
 The [simulator](../../engine/tools/power_cut.py) ignores repeated stops, terminates and collects its remaining direct children, then removes the temporary folder. The [quick check](../../engine/tools/test_power_cut.py) inspects the child at the start of removal. It uses a stand-in and no compiler. The Rust check `a_simulator_that_is_stopped_takes_its_disks_with_it` waits for the integrated run.
+
+Review found a second stop condition. When the operating system automatically reaped the child, waiting for it again raised an exception. Cleanup now checks the simulator’s own threads, signals all remaining children before waiting, and accepts a child already collected. The exit code stays 143 in both cases.
 
 ## Explaining a late backup
 
@@ -35,3 +37,7 @@ At `60532d27d239`, a synthetic reader that returned an invented log and simultan
 With a simulated preflight and process replacement, the sequence B, C, B attempted only B. The original process-wide limit rejected C before its checks ran. The opt-in mode now remembers attempts by admitted implementation digest across replacements. A failed preflight pauses that version. A new version still has to pass all checks. A repeated version cannot trigger a restart loop. A new manual service start begins a new history.
 
 The [maintenance checks](../tools/test_writer_maintenance.py) use invented versions, a fake authority and a replacement function that starts nothing. The running service and its startup script are unchanged. To opt in at an authorized start, the operator adds `--handover` to `sync.py writer serve maintenance`.
+
+## Verification scope
+
+The quick Python selector, saved replays and [escape records](../regressions/README.md) cover the changes. The Python selection for the simulator excludes the Rust engine workspace because it contains the slower stop test. A separate integrated run remains with the operator. No run-loop pause is needed. The maintenance process still needs an operator to opt in.

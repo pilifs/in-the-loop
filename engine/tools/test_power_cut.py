@@ -4,6 +4,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
 
@@ -39,8 +40,15 @@ power_cut.main()
 class Stop(unittest.TestCase):
     @cost("tool")
     def test_interrupted_start_reaps_before_disk_removal(self):
+        self.check_stop(INTERRUPT)
+
+    @cost("tool")
+    def test_automatic_reaping_preserves_the_signal_exit(self):
+        self.check_stop("import signal\nsignal.signal(signal.SIGCHLD, signal.SIG_IGN)\n" + INTERRUPT)
+
+    def check_stop(self, program):
         with tempfile.TemporaryDirectory() as root:
-            result = subprocess.run([sys.executable, "-B", "-c", INTERRUPT, "stand-in", "write", "--folder", root],
+            result = subprocess.run([sys.executable, "-B", "-c", program, "stand-in", "write", "--folder", root],
                                     cwd=Path(__file__).parent, capture_output=True, text=True, timeout=8)
             self.assertEqual((result.returncode, result.stderr), (143, ""))
             self.assertEqual(result.stdout.strip(), "collected before cleanup")

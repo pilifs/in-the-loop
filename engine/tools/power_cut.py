@@ -605,11 +605,17 @@ def finish():
 
 def collect_children():
     # A stop can interrupt Popen after fork, before it hands back the child.
-    # The thread pool and tracked parts have already finished at this point.
-    for pid in map(int, Path("/proc/thread-self/children").read_text().split()):
+    # A stop may also interrupt shutdown while a worker still owns a child.
+    children = set()
+    for task in Path("/proc/self/task").iterdir():
+        with contextlib.suppress(FileNotFoundError):  # the thread exited
+            children.update(map(int, (task / "children").read_text().split()))
+    for pid in children:
         with contextlib.suppress(ProcessLookupError):
             os.kill(pid, signal.SIGTERM)
-        os.waitpid(pid, 0)
+    for pid in children:
+        with contextlib.suppress(ChildProcessError):  # already collected
+            os.waitpid(pid, 0)
 
 
 def stop(number, _):
