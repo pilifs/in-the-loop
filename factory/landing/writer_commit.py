@@ -294,10 +294,41 @@ def changed_in(folder, revision):
     return [p for p in jj(folder, "diff", "-r", revision, "-T", template).split("\0") if p]
 
 
+def moves_in(folder, revision):
+    """The files that REVISION moves, as jj pairs them: (old path, new path)."""
+    template = r'if(status == "renamed", "\0" ++ source.path() ++ "\0" ++ target.path() ++ "\0")'
+    ends = [p for p in jj(folder, "diff", "-r", revision, "-T", template).split("\0") if p]
+    return list(zip(ends[::2], ends[1::2]))
+
+
+def exactly(paths):
+    """Filesets for these files and no others. jj reads letters such as é as they are, and no \\u escapes."""
+    return ["root-file:" + json.dumps(p, ensure_ascii=False) for p in paths]
+
+
+def unnamed_deletions(authority, snapshot, parents, named):
+    """The files deleted in a merge in progress that no `jj diff` names (VF-156).
+
+    jj takes a missing file for one that moved to a file that looks like it. It then names the new file alone, and nothing
+    at all once that one is committed. So the files of the merge are compared with those of its parents joined."""
+    gone = set()
+    for parent in parents:
+        out = authority.call("diff", "--name-only", "--no-renames", "--diff-filter=D", "-z", parent, snapshot)
+        gone.update(filter(None, out.decode().split("\0")))
+    gone.difference_update(named)
+    if not gone:
+        return []
+    # A few files are asked for by name. A list of the whole repository takes seconds.
+    chosen = exactly(sorted(gone)) if len(gone) <= 150 else []
+    files = lambda folder, revision: set(jj(folder, "file", "list", "-r", revision, "-T", r'"\0" ++ path ++ "\0"', *chosen).split("\0"))
+    with preparation(authority.root, parents, abandon=True) as folder:
+        joined = files(folder, "@")
+    return sorted(gone & joined - files(authority.root, snapshot))
+
+
 def take(folder, revision, paths):
     for i in range(0, len(paths), 150):
-        names = ["root-file:" + json.dumps(p) for p in paths[i : i + 150]]
-        jj(folder, "restore", "--from", revision, "--into", "@", "--", *names, snapshot=True)
+        jj(folder, "restore", "--from", revision, "--into", "@", "--", *exactly(paths[i : i + 150]), snapshot=True)
 
 
 def conflicts(folder):
@@ -317,6 +348,9 @@ def refuse_conflicts(folder, first, paths):
 
 HELD = ("its change is made on top of the merge in progress in the working copy, whose other side changes the same part "
         "of the file, so it does not stand on the line alone")
+MOVED = ("it was moved, {} to {}, on top of the merge in progress in the working copy, and one end does not stand on the line alone. "
+         "The two ends of a move stay together")
+HALF = "it was moved, {} to {}, and only one of the two is named. The two ends of a move stay together: name both"
 
 
 def beside_merge(root, snapshot, parents, own, only):
@@ -324,11 +358,14 @@ def beside_merge(root, snapshot, parents, own, only):
 
     The files on disk also hold what the other side changed in them. Committed as they are, that would go in under this
     commit's message. So only the change made on top of the merge is taken, as the older `--only` does (sync.beside).
-    Returns a revision to take the files from, and the files that are held back. A settled conflict is always held back:
-    it belongs to the merge. So is a change that leaves nothing on the line, such as deleting a file of the other side."""
+    Returns a revision to take the files from, and why each file that is held back is. A settled conflict is always held back:
+    it belongs to the merge. So is a change that leaves nothing on the line, such as deleting a file of the other side.
+    A move is never split (VF-156). With such an end, or with only one end named, it is held back whole: the new file alone
+    can hold the other side's text, and jj stops naming the old one. A copy is a new file like any other."""
+    moves = [move for move in moves_in(root, snapshot) if set(move) & set(own)]
     with preparation(root, parents, abandon=True) as folder:
         disputed = set(conflicts(folder))
-        take(folder, snapshot, own)
+        take(folder, snapshot, list(dict.fromkeys([*own, *(end for move in moves for end in move)])))
         if unresolved := selected(conflicts(folder), only):
             refuse_conflicts(folder, parents[0], unresolved)
         jj(folder, "rebase", "-r", "@", "-d", parents[0], snapshot=True)
@@ -337,7 +374,11 @@ def beside_merge(root, snapshot, parents, own, only):
         take(folder, parents[0], blocked)
         source = jj(folder, "log", "--no-graph", "-r", "@", "-T", "commit_id", snapshot=True)
         stands = set(changed_in(folder, source)) - disputed - set(blocked)
-        return source, [path for path in own if path not in stands]
+        held = {path: HELD for path in own if path not in stands}
+        for move in moves:
+            if why := MOVED if not stands.issuperset(move) else HALF if not set(own).issuperset(move) else None:
+                held.update(dict.fromkeys(move, why.format(*move)))
+        return source, held
 
 
 def prepare(services, authority, snapshot, parents, paths, message, *, only=None):
@@ -428,7 +469,7 @@ def commit(services, authority, only, message, explicit=None):
     result = replaced = None
     snapshot = candidate = change = None
     parents = []
-    own, held = [], []
+    own, held = [], {}
     for attempt_no in range(max_attempts):
         # A merge in progress on the line stays in the working copy. With --only, nothing has to be refreshed for it.
         if (integration and not explicit
@@ -454,14 +495,17 @@ def commit(services, authority, only, message, explicit=None):
             with landing.sync_lock(root):
                 refresh(authority)
             continue
-        own, source = selected(changed_in(root, snapshot), only), snapshot
+        found = changed_in(root, snapshot)
+        if len(parents) > 1:
+            found += unnamed_deletions(authority, snapshot, parents, found)
+        own, source = selected(found, only), snapshot
         if only and len(parents) > 1:
             print(f"the working copy is a merge in progress: this commit goes on its first parent {parents[0][:12]}, and the other side "
                   f"({' '.join(p[:12] for p in parents[1:])}) stays out, uncommitted. Commit the whole merge without --only")
             source, held = beside_merge(root, snapshot, parents, own, only)
             own = [p for p in own if p not in held]
-            for path in held:
-                print(f"NOT in the commit: {path}: {HELD}")
+            for path, why in held.items():
+                print(f"NOT in the commit: {path}: {why}")
         if explicit and explicit["submission"].startswith("keeper/"):
             from factory.briefs.keeper_receipts import verify_tree
 

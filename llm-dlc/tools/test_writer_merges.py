@@ -406,7 +406,7 @@ class Merges(unittest.TestCase):
         f = self.set_writer()
         base = f.commit("Base", {"lib/a.txt": "one\n", "page": "base\n", "both": "1\n2\n3\n"})
         theirs = f.commit("Theirs", {"lib/a.txt": "one\ntheir line\n", "lib/run.txt": "their work\n", "page": "theirs\n",
-                                     "both": "1\n2\n3\ntheir last line\n"})
+                                     "both": "1\n2\n3\ntheir last line\n", " é.txt": "their note\n"})
         f.jj("new", base)
         ours = f.commit("Ours", {"lib/line.txt": "the line moved on\n", "page": "ours\n"})
         f.send("line", ours)
@@ -419,7 +419,7 @@ class Merges(unittest.TestCase):
         return f, root, ours, theirs
 
     def commit_only(self, root, *only):
-        """The exit status or the refusal, what was printed, and whether a file on disk changed."""
+        """The exit status or the refusal, what was printed, and whether a file on disk changed. Without ONLY it commits everything."""
         files = lambda: {p: (p.read_bytes(), p.stat().st_mtime_ns) for p in root.rglob("*")
                          if p.is_file() and p.relative_to(root).parts[0] not in (".jj", ".git")}
 
@@ -431,7 +431,7 @@ class Merges(unittest.TestCase):
         with (mock.patch("capture_store.active_sources", return_value={}), mock.patch.object(sync, "running_session", return_value="me"),
               contextlib.redirect_stdout(io.StringIO()) as out, contextlib.redirect_stderr(io.StringIO()) as err):
             try:
-                code = writer_commit.commit(sync.services(), commit_writer.Authority(root), list(only), "Mine")
+                code = writer_commit.commit(sync.services(), commit_writer.Authority(root), list(only) or None, "Mine")
             except commit_writer.WriterError as refused:
                 code = str(refused)
         self.assertEqual(files(), before, "a file on disk was written")
@@ -486,6 +486,67 @@ class Merges(unittest.TestCase):
         self.assertIn("no path named after --only has a change that a commit could take", code)
         self.assertIn("NOT in the commit: lib/a.txt: its change is made on top of the merge in progress", out)
         self.assertEqual(jj("log", "-r", "@", "--no-graph", "-T", "commit_id"), at)
+
+    def whole_merge(self, f, root, theirs, *, there, gone):
+        """Settle the conflict and commit the whole merge: THERE are its files with their text, and GONE stays gone."""
+        (root / "page").write_text("settled\n")
+        before = run_common.working_parents(root)[0]
+        code, out, _ = self.commit_only(root)
+        mine, *rest = run_common.working_parents(root)
+        self.assertEqual((code, rest), (0, []), out)
+        self.assertEqual(f.authority.call("log", "-1", "--format=%P", mine).decode().split(), [before, theirs])
+        files = f.authority.call("ls-tree", "-r", "-z", "--name-only", mine).decode().split("\0")
+        for path, text in there.items():
+            self.assertEqual(f.authority.call("show", f"{mine}:{path}").decode(), text)
+        self.assertEqual([path for path in gone if path in files or (root / path).exists()], [], "a deleted file came back")
+
+    @cost("tool")
+    def test_only_beside_a_merge_keeps_both_ends_of_a_move_for_the_whole_merge(self):
+        # VF-156: the new end was committed alone, with the other side's text, and the next commit brought the old file back.
+        f, root, ours, theirs = self.merge_in_progress(True)
+        (root / " é.txt").rename(root / "lib/é.txt")             # the other side added it
+        (root / "both").rename(root / "both.txt")                # both have it, and the other side edited it
+        (root / "lib/line.txt").rename(root / "lib/own.txt")     # nothing of the other side is in it
+
+        def held(*only):
+            code, out, err = self.commit_only(root, *only)
+            return code, out, err, {line.split(": ")[1]: line for line in out.splitlines() if line.startswith("NOT in the commit: ")}
+
+        for end, move in (("both.txt", ["both", "both.txt"]), ("lib/own.txt", ["lib/line.txt", "lib/own.txt"])):
+            code, _, _, why = held(end)                          # one end is named, and both are held
+            self.assertIn("no path named after --only has a change that a commit could take", code)
+            self.assertEqual(sorted(why), move)
+        self.assertIn("only one of the two is named", why["lib/own.txt"])
+        self.assertEqual(run_common.working_parents(root), [ours, theirs])
+        code, out, err, why = held("lib", "both", "note")
+        mine = run_common.working_parents(root)[0]
+        self.assertEqual((code, f.authority.changes(ours, mine)), (1, ["lib/line.txt", "lib/own.txt", "note"]), out)
+        for old, new in ((" é.txt", "lib/é.txt"), ("both", "both.txt")):
+            for path in (old, new):
+                self.assertIn(f": it was moved, {old} to {new}, on top of the merge in progress", why.pop(path))
+                self.assertIn(path, err)
+        self.assertEqual(why, {})
+        self.whole_merge(f, root, theirs, gone=[" é.txt", "both", "lib/line.txt"],
+                         there={"lib/é.txt": "their note\n", "both.txt": "1\n2\n3\ntheir last line\n", "lib/own.txt": "the line moved on\n"})
+
+    @cost("tool")
+    def test_a_copy_beside_a_merge_is_a_file_of_its_own_and_its_original_can_still_be_deleted(self):
+        f, root, ours, theirs = self.merge_in_progress(True)
+        (root / "copy").write_bytes((root / " é.txt").read_bytes())
+        code, out, _ = self.commit_only(root, "copy")
+        self.assertEqual((code, f.authority.changes(ours, run_common.working_parents(root)[0])), (0, ["copy"]), out)
+        # jj takes the deletion for a move to the committed copy, and names neither.
+        (root / " é.txt").unlink()
+        self.assertEqual(writer_workspace.jj(root, "diff", "--name-only", snapshot=True).split(), ["note"])
+        code, out, _ = self.commit_only(root, " é.txt")
+        self.assertIn("no path named after --only has a change that a commit could take", code)
+        self.assertIn("NOT in the commit:  é.txt: its change is made on top of the merge in progress", out)
+        self.whole_merge(f, root, theirs, there={"copy": "their note\n"}, gone=[" é.txt"])
+        # An ordinary commit takes such a name too. The writer refused it until 2026-12-25.
+        whole, = run_common.working_parents(root)
+        (root / "ü.txt").write_text("new\n")
+        code, out, _ = self.commit_only(root, "ü.txt")
+        self.assertEqual((code, f.authority.changes(whole, run_common.working_parents(root)[0])), (0, ["ü.txt"]), out)
 
     @cost("tool")
     def test_an_unresolved_conflict_is_refused_whatever_the_number_of_parents(self):

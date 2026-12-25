@@ -21,21 +21,6 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 
 ## Open
 
-### VF-156: after a partial commit in a merge, a file you moved away can come back
-
-- **Importance**: 3
-- **Status**: open. Rare, and the first step says that something stays out. Until it is fixed: if you moved a file that the other side of a merge added or changed, commit the whole merge without `--only`.
-- **Raised**: 2026-12-24 by in-r in the review of the monitor fixes. INK (session `d47ff0bb…`) repeated it in a throwaway repository and found the second step below.
-- **Found**: the working copy is a merge in progress, and the other side has added `lib/run.txt`. You move it to `lib/moved.txt` and run `sync.py commit --only lib`.
-  1. **The commit takes half of the move.** It holds the new file with the other side's text, under your commit's message. The old file's deletion can't stand on the line alone, so it is held back and named, and the command exits 1. The same happens if you move a file that both sides have and the other side had edited (seen by in-r).
-  2. **The next commit of the whole merge brings the old file back.** It is in the commit and on disk again. The command exits 0 and says nothing.
-- **Cause**: the commit writer treats the two ends of a move as two separate files, so that `--only` can take one of them ([writer_commit.py](../factory/landing/writer_commit.py), `changed_in`). After the first step, jj sees the missing file as moved to a file that is already committed. No `jj diff` names the deletion any more, and the writer takes its list of changed files from there.
-- **Not new**: the writer before the monitor fixes does the same, and exits 0 in the first step too. The older `--only` (`beside` in [sync.py](../factory/older/sync.py)) takes the moved file with the other side's text as well. Its second step wasn't tried. Without a partial commit before it, a commit of the whole merge gets the move right.
-- **Needs**:
-  - A decision: should `--only` keep the two ends of a move together in a merge, so that both are held back? Then also say what happens to a copy whose original is deleted later.
-  - Independently of that, the writer has to see a deletion that jj hides behind a move.
-- **Closes when**: a test makes both steps, and the old file stays deleted.
-
 ### VF-155: two briefs set aside before the order fix can still come back swapped
 
 - **Importance**: 4
@@ -767,6 +752,22 @@ Entries 30–32 come from the Proof Workflow's published reviews. [VF-113](#vf-1
   through `run()`; then resubmit 147 and 148 unchanged. VF-002 stays open.
 
 ## Decided and closed
+
+### VF-156: after a partial commit in a merge, a file you moved away can come back
+
+- **Status**: closed 2026-12-25 by round ink-6. Two tests make both steps, and the old file stays deleted.
+- **Raised**: 2026-12-24 by in-r in the review of the monitor fixes. INK (session `d47ff0bb…`) repeated it in a throwaway repository and found the second step below.
+- **Found**: the working copy is a merge in progress, and you move a file that the other side has added or edited. `sync.py commit --only` treated the two ends of the move as two files.
+  1. **The commit took half of the move**: the new file with the other side's text, under your message. The old file's deletion was held back.
+  2. **The next commit of the whole merge brought the old file back**, on disk too, and said nothing. Once the new file is committed, `jj diff` takes the missing file for one that moved there, and names neither.
+  3. **It could also take a file off the line.** If you moved a file of the line onto one that the other side had added, its deletion was committed and the new file held back.
+- **Decided by the user on 2026-12-25**: in a merge, `--only` keeps the two ends of a move together, so that both are held back and named.
+- **How it is built**: both ends are held back and named if one can't stand on the line alone, or if only one is named. They are committed with the merge. If both are named and nothing of the other side is in them, the move is committed whole, as before. That last case is INK's reading and not part of the decision. Holding it back too would stop other sessions' commits in a shared checkout while somebody's merge is open.
+- **Fixed** in [writer_commit.py](../factory/landing/writer_commit.py): `beside_merge` holds both ends, and `unnamed_deletions` compares the files of the merge with those of its parents, so a deletion that jj doesn't name is committed, or held back and named.
+- **A copy is a file of its own.** `--only` commits it, with the other side's text in it, and its original stays. If the original is deleted later, that is a change of its own: `--only` holds it back and names it, and the whole merge commits it. A file that moved to two names is one move and one copy.
+- **What stays**: jj pairs files by how alike they are. A file that was moved and mostly rewritten counts as one deletion and one new file, and `--only` can commit the new one alone. The old one stays deleted. The other way round, a file that somebody else deleted can hold a new one of yours back in a merge, if the two look alike. The message names both, and nothing is lost. The older `--only`, for a repository without the commit writer (`beside` in [sync.py](../factory/older/sync.py)), is unchanged.
+- **One change also reaches commits without a move**: a file with a letter such as é in its name can now be committed. Before, the writer refused it in any commit, because it wrote the name in a form that jj doesn't read. A held move can bring such a name into a commit that didn't ask for it, so the merge needs this.
+- **Otherwise a commit outside a merge is unchanged**: old and new code made the same 35 calls to jj and Git in five cases, moves and copies among them. A merge without a move takes two or three more calls and gives the same commit. Outside a merge `--only` still takes one end of a move if only that one is named.
 
 ### VF-157: a stop didn't reach two runs for hours, and their newest work was only in scratch
 
