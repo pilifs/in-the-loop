@@ -12,24 +12,24 @@
     "claude-fable-5-2"
   ],
   "started": "2026-12-25T19:15:54.097Z",
-  "ended": "2026-12-25T23:11:08.786Z",
-  "duration_seconds": 14115,
+  "ended": "2026-12-25T23:16:30.771Z",
+  "duration_seconds": 14437,
   "stats": {
     "turns": 13,
-    "api_calls": 318,
-    "tool_calls": 325,
+    "api_calls": 328,
+    "tool_calls": 335,
     "tool_errors": 4,
     "compactions": 2,
     "peak_context_tokens": 560284,
     "usage": {
-      "input_tokens": 650,
-      "output_tokens": 407077,
-      "cache_read_input_tokens": 89731104,
-      "cache_creation_input_tokens": 1094830
+      "input_tokens": 670,
+      "output_tokens": 418567,
+      "cache_read_input_tokens": 91477509,
+      "cache_creation_input_tokens": 1114735
     }
   },
   "tools": {
-    "Bash": 307,
+    "Bash": 317,
     "Read": 9,
     "Write": 8,
     "Edit": 1
@@ -75,24 +75,24 @@
     {
       "index": 2,
       "started": "2026-12-25T23:01:35.911Z",
-      "ended": "2026-12-25T23:11:08.786Z",
+      "ended": "2026-12-25T23:16:30.771Z",
       "turns": 0,
-      "api_calls": 17,
+      "api_calls": 27,
       "usage": {
-        "input_tokens": 34,
-        "output_tokens": 30320,
-        "cache_read_input_tokens": 2322664,
-        "cache_creation_input_tokens": 142497
+        "input_tokens": 54,
+        "output_tokens": 41810,
+        "cache_read_input_tokens": 4069069,
+        "cache_creation_input_tokens": 162402
       },
-      "peak_context_tokens": 165307
+      "peak_context_tokens": 185212
     }
   ],
   "log": {
-    "sha256": "dcf44bf7b237cc763b99b756bebf0b9b35a9de887a2cdcdc500ba25d8201e5e9",
-    "bytes": 2714349,
-    "lines": 2476,
+    "sha256": "d7da2767ed2f47c52aba08ad158590977fae5c1a83cf0dac120030f28bdc43d7",
+    "bytes": 2781059,
+    "lines": 2549,
     "gzip_bytes": null,
-    "cutId": "51ec3e32c8dbde660cb90aba3bfe3ab154552f94598ee08cdcf9160c1ddb7e36",
+    "cutId": "2e4c2a182523960f266e6dc30e9344962f021c66f02d0545dbae67316f7367fb",
     "generation": 1,
     "stream": "9765b748-a115-42f4-94b0-a9f97ba13441"
   },
@@ -153,6 +153,14 @@
       "summary": "Run the older experiment scripts again and compare their answers",
       "body": "VF-055, round prf-3, part 2 of the extension the user decided on 2026-12-25, without examples 368 and 374. Seven examples' pages rest a label or the proof of a part on what an experiment script printed outside any task: 71 stored outputs of nine experiments (308, 362, 365, 366, 370 with three, 371, 373), all from a checker without both fixes.\n\nexperiments.json names each script as its job of November ran it, the folder of its stored outputs and the job's resources. 'again.py experiments NNN' runs the experiments of one example and compares every stored file that holds what the checker printed (also inside a pack) with the new file of the same name: target, domain, assumption, assertion and verdict. Three scripts take no folder and write where the stored outputs are: those are moved aside for the run and put back after it, also after a killed run. The new outputs go to results/experiments, and a decided one without the checker's statistics fails the run. 308's statement is its task 'score', which has no receipt: it is asked through build.py with Bitwuzla, as in November, and its new receipt is held against the stored output.\n\nready_parser.py gets --followup-only: its run also asked a checker build of November, which the recheck must not ask again and which may no longer exist.\n\n'again.py statements' writes the batch older-experiment-statements, one job an example, 7 rows, to statements.json. It is not submitted. 'queued' and 'list' show it.\n\nVerified: 17 unit tests in test_again.py (two new) and one in test_ready_parser.py, all on made-up files; the four earlier batches are written byte for byte as before; pipeline.py submit --manifest --dry-run accepts the new batch whole and as a portion (nothing written); the eight scripts import on today's tree and the shared functions they call take the arguments they pass; test_costs.py lint; doc_links.py --changed; quick run adff0f45c3bf4094a28131a82b81646a clean (10 of 10 targets; it reached the Rust unit tests because a file under lib/ changed). No slower test ran, no script, checker or selector tool ran on a claim, no job was submitted. Whether the scripts still run to their end can only be seen in a job: the first one should run alone.\n\n- Escapes none",
       "log_sha256": "dcf44bf7b237cc763b99b756bebf0b9b35a9de887a2cdcdc500ba25d8201e5e9"
+    },
+    {
+      "change_id": "xopmzqmunusotunzttquzoxqwszonply",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Say that example 308's jar is in the local cache",
+      "body": "VF-055, round prf-3. The note on part 2 said that the task 'score' of example 308 needs commons-text-1.13.1.jar made ready first. That came from a review note of round prf-2 and is wrong: the file lies in the local cache of targets under its pinned digest (sha256 76434bd2...), dated 2026-11-20, and sha256sum confirms the digest. Only the sentence in verification/findings.md changes.\n\nVerified: doc_links.py --changed, and the quick run for the change. No slower test ran.\n\n- Escapes none",
+      "log_sha256": "d7da2767ed2f47c52aba08ad158590977fae5c1a83cf0dac120030f28bdc43d7"
     }
   ],
   "logs": {
@@ -216,6 +224,15 @@
       "lines": 2476,
       "gzip_bytes": null,
       "cutId": "51ec3e32c8dbde660cb90aba3bfe3ab154552f94598ee08cdcf9160c1ddb7e36",
+      "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
+      "generation": 1
+    },
+    "d7da2767ed2f47c52aba08ad158590977fae5c1a83cf0dac120030f28bdc43d7": {
+      "url": null,
+      "bytes": 2781059,
+      "lines": 2549,
+      "gzip_bytes": null,
+      "cutId": "2e4c2a182523960f266e6dc30e9344962f021c66f02d0545dbae67316f7367fb",
       "stream": "9765b748-a115-42f4-94b0-a9f97ba13441",
       "generation": 1
     }
