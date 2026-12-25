@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-20T20:20:02.422Z",
-  "ended": "2026-12-25T18:30:49.506Z",
-  "duration_seconds": 425447,
+  "ended": "2026-12-25T18:38:42.990Z",
+  "duration_seconds": 425921,
   "stats": {
     "turns": 95,
-    "api_calls": 6194,
-    "tool_calls": 11416,
-    "tool_errors": 132,
+    "api_calls": 6225,
+    "tool_calls": 11476,
+    "tool_errors": 133,
     "compactions": 21,
     "peak_context_tokens": 550518,
     "usage": {
-      "input_tokens": 12275031,
-      "output_tokens": 2351133,
-      "cache_read_input_tokens": 1739809595,
+      "input_tokens": 12304522,
+      "output_tokens": 2368759,
+      "cache_read_input_tokens": 1748410420,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 5698,
-    "Bash": 5406,
-    "apply_patch": 83,
+    "exec": 5729,
+    "Bash": 5431,
+    "apply_patch": 87,
     "followup_task": 65,
     "sleep": 46,
     "send_message": 42,
@@ -112,6 +112,7 @@
     "~/code/in-the-loop-zip-held-review/llm-dlc/loops/itl-redaction-implementation-brief-results.md",
     "~/code/in-the-loop-zip-held-review/llm-dlc/specification.md",
     "~/code/in-the-loop-zip-held-review/llm-dlc/tools/git_objects.py",
+    "~/code/in-the-loop-zip-held-review/llm-dlc/tools/held_policy.py",
     "~/code/in-the-loop-zip-held-review/llm-dlc/tools/held_results.py",
     "~/code/in-the-loop-zip-held-review/llm-dlc/tools/hold_impact.py",
     "~/code/in-the-loop-zip-held-review/llm-dlc/tools/review_attention.py",
@@ -419,24 +420,24 @@
     {
       "index": 21,
       "started": "2026-12-25T17:07:11.178Z",
-      "ended": "2026-12-25T18:30:49.506Z",
+      "ended": "2026-12-25T18:38:42.990Z",
       "turns": 2,
-      "api_calls": 209,
+      "api_calls": 240,
       "usage": {
-        "input_tokens": 452736,
-        "output_tokens": 75853,
-        "cache_read_input_tokens": 36342524,
+        "input_tokens": 482227,
+        "output_tokens": 93479,
+        "cache_read_input_tokens": 44943349,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 261849
+      "peak_context_tokens": 291086
     }
   ],
   "log": {
-    "sha256": "f25107ef60beec11ddc451c38cbb70475bd154ba131e12c833ffe7637dc86e41",
-    "bytes": 81577646,
-    "lines": 49206,
+    "sha256": "44c549331e12e3ec3b00cbcd23354c4f31fb09dc19d5298fe90995fb48fb8cdd",
+    "bytes": 81832939,
+    "lines": 49471,
     "gzip_bytes": null,
-    "cutId": "6b781d0cbb4d76ece214544f8a89ecdc91172dc222705b33cfb337f26a3b5618",
+    "cutId": "de06d16e0aed38e94164125fca7ad6a7c3fa8490902fdacba75eb479c27c2552",
     "generation": 1,
     "stream": "01a2951c-5404-74d0-a52b-643fba13359f"
   },
@@ -2001,6 +2002,14 @@
       "summary": "Make private review reminders and batch decisions reversible",
       "body": "Preview exact versions outside the lock. Confirm a whole group atomically, retain receipts for retries and append inverse actions for undo and redo. New risks can interrupt reminders while hold and error blockers remain visible. Serialize first-time initialization of the private inventory.\n\nVerified on stand-ins with concurrent confirmations, rollback between members, a stale batch, a restored backup, a second workspace and the quick run of 1,761 tests and 192 replays. No live policy changes or slow tests.",
       "log_sha256": "f25107ef60beec11ddc451c38cbb70475bd154ba131e12c833ffe7637dc86e41"
+    },
+    {
+      "change_id": "ryyznrmuwylquuzrkznspprukmxqolvn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Preview and restore private hold settings across interruptions",
+      "body": "Keep the hold document authoritative. Save the previous settings under the registration lock before replacement. Reconcile a cut against the document, make gaps visible and keep later participants and notes. The private preview checks released job records and pending uploads. Only changes in actual review signals interrupt attention.\n\nStand-ins covered both sides of replacement, an outside change, overlap, concurrency, retry and undo after a longer log. The quick run passed 1,759 tests and 192 replays. Lint and guide checks passed. Slow tests and live policy operations were excluded.",
+      "log_sha256": "44c549331e12e3ec3b00cbcd23354c4f31fb09dc19d5298fe90995fb48fb8cdd"
     }
   ],
   "logs": {
@@ -3630,6 +3639,15 @@
       "lines": 49206,
       "gzip_bytes": null,
       "cutId": "6b781d0cbb4d76ece214544f8a89ecdc91172dc222705b33cfb337f26a3b5618",
+      "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
+      "generation": 1
+    },
+    "44c549331e12e3ec3b00cbcd23354c4f31fb09dc19d5298fe90995fb48fb8cdd": {
+      "url": null,
+      "bytes": 81832939,
+      "lines": 49471,
+      "gzip_bytes": null,
+      "cutId": "de06d16e0aed38e94164125fca7ad6a7c3fa8490902fdacba75eb479c27c2552",
       "stream": "01a2951c-5404-74d0-a52b-643fba13359f",
       "generation": 1
     }

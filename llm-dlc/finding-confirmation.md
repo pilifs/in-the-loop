@@ -70,6 +70,13 @@ A review item such as `R12` is separate from a hold. Its [local inventory](loops
 may omit older logs, published copies and missing evidence. Only a person in a private terminal can inspect by
 session with `python3 llm-dlc/tools/sync.py review inspect --session`. Add `--digest SHA` for one exact snapshot.
 
+For the person, `python3 llm-dlc/tools/held_results.py history H7` shows the recorded settings.
+`python3 llm-dlc/tools/held_results.py restore H7 C2` proposes the settings just before C2. Check the
+registered sessions, outgoing job records and outstanding transfers. An omitted exception can close an
+earlier permission. A directory exception includes earlier versions and future files. Omit `--why` when
+using `keep` or `clear` to type the reason privately. Restore always asks for a new reason.
+Type `yes` only for the preview you intend. A change cannot recall a publication or withdrawal.
+
 What a job returned is on the line as soon as the job has finished, often before anyone has judged it. So a push asks the
 same question, and waits until somebody has answered for each claim that a job found false on the project's current code,
 or not as predicted. Do it as soon as you see the result.

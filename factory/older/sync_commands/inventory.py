@@ -18,6 +18,7 @@ from sync_interfaces import Services
 class Survey:
     def __init__(self):
         self.omissions = Counter()
+        self.missing = set()
         self.deliveries = {}
 
     def skip(self, reason):
@@ -28,6 +29,8 @@ class Survey:
             self.deliveries[index.digest(sid), sha] = ("withheld", None)
             self.skip("withheld")
         else:
+            if not info.get("url"):
+                self.missing.add((index.digest(sid), sha))
             self.skip("published or named" if info.get("url") else "missing")
 
     def receipts(self, services):
@@ -96,6 +99,7 @@ def refresh(services, full):
             try:
                 entry = scans.hits(log, sha, data, size)
             except (ValueError, EOFError, OSError, zlib.error):
+                survey.missing.add((index.digest(sid), sha))
                 survey.skip("damaged")
                 continue
             for kind, hits in entry["review"].items():
@@ -126,7 +130,7 @@ def refresh(services, full):
             target = index.Target(token, name, label, sha)
             observations.append((target, list(_classify(services, redact, entry, names))))
         count = index.replace(db, workspace, namespace, index.now(), observations, survey.omissions,
-                              stamp, full or services.state.full_audit([]), survey.deliveries, private)
+                              stamp, full or services.state.full_audit([]), survey.deliveries, private, survey.missing)
     print(f"Current workspace, {len(rows)} eligible targets, {count} review items. {sum(survey.omissions.values())} omitted.")
     print("Only the ordinary review scope was indexed. Run python3 factory redaction list.")
     return 0

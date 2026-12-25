@@ -37,7 +37,8 @@ class Attention(unittest.TestCase):
             observations.append((target, [hit]))
         with idx.connect(self.path, create=True) as db:
             idx.replace(db, idx.scope(self.root), "test", idx.now(), observations, {"missing": int(missing)},
-                        idx.stamp(self.root, self.path), False, delivery or {}, set())
+                        idx.stamp(self.root, self.path), False, delivery or {}, set(),
+                        {(idx.digest("synthetic-1"), idx.digest("synthetic-1bytes"))} if missing else set())
 
     def show(self, item="R1"):
         return idx.read(self.root, ident=item)["items"][0]
@@ -142,3 +143,34 @@ class Attention(unittest.TestCase):
             self.assertEqual(idx.schedule(db, 1)[0], before["attention"])
         self.assertEqual(self.show()["attention"], "snoozed")
         self.assertEqual(list(self.root.iterdir()), [])
+
+    def test_growth_and_an_unrelated_workspace_do_not_interrupt_a_reminder_or_make_undo_stale(self):
+        pending = actions.preview(self.path, "snooze", ["R1", "--until", "2099-07-01"])
+        self.assertEqual(pending.action, "A1")
+        sid = "synthetic-1"
+        def update(scope, name, held=False):
+            observations = []
+            if name:
+                target = idx.Target(idx.digest(sid), None if held else sid, "log", idx.digest(name))
+                observations.append((target, [idx.Hit("public-ip", f"{1:032x}", None, "masked", "masked")]))
+            with idx.connect(self.path, create=True) as db:
+                idx.replace(db, scope, "test", idx.now(), observations, {"missing": 1}, idx.stamp(self.root, self.path),
+                            False, {}, {idx.digest(sid)} if held else set(), {(idx.digest("elsewhere"), idx.digest("bytes"))})
+        update(idx.scope(self.root), "longer")
+        action = actions.apply(self.path, pending)
+        update("another", None)
+        self.assertFalse(self.show()["due"])
+        update(idx.scope(self.root), "longer still", held=True)
+        self.assertFalse(self.show()["due"])
+        actions.apply(self.path, actions.preview(self.path, "undo", [action]))
+        self.assertIsNone(self.show()["reminder"])
+
+    def test_a_changed_observation_rejects_the_whole_preview_and_an_undo_does_not_hide_new_evidence(self):
+        action = actions.apply(self.path, actions.preview(self.path, "seen", ["R1"]))
+        pending = actions.preview(self.path, "seen", ["R1", "R2"])
+        self.refresh(issue="warning", decision="check")
+        with self.assertRaisesRegex(idx.Missing, "R1"):
+            actions.apply(self.path, pending)
+        self.assertEqual(self.show("R2")["history"], [])
+        actions.apply(self.path, actions.preview(self.path, "undo", [action]))
+        self.assertTrue(self.show()["newEvidence"])

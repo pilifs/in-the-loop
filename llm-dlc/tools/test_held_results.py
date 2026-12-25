@@ -49,6 +49,144 @@ class Store(unittest.TestCase):
                                   lambda path: (leaving or {}).get(path), lambda path: (public or {}).get(path))
 
 
+
+class Settings(Store):
+    def setUp(self):
+        super().setUp()
+        import held_policy
+        import hold_impact
+        self.history = held_policy
+        self.enterContext(self.person())
+        self.enterContext(mock.patch.object(held, "ROOT", self.root))
+        self.enterContext(mock.patch.object(hold_impact, "policy_inputs", return_value=(None, None)))
+        self.enterContext(mock.patch("getpass.getpass", return_value="private new reason"))
+        held.add(self.root, CASE, "private initial reason", sessions=["first"])
+        self.record = held.home() / "H1/policy-history.json"
+
+    def act(self, *args, confirm="yes", code=0):
+        from contextlib import redirect_stderr, redirect_stdout
+        stream = io.StringIO()
+        with redirect_stdout(stream), redirect_stderr(stream), mock.patch("builtins.input", side_effect=["", confirm]):
+            status = held.main(list(args))
+        self.assertEqual(status, code, stream.getvalue())
+        return stream.getvalue()
+
+    def latest(self):
+        return json.loads(self.record.read_text())["changes"][-1]
+
+    def test_restoring_exceptions_and_waiting_preserves_notes_and_overlapping_sessions(self):
+        old = held.home() / "H1/case"
+        original = {p.name: p.read_bytes() for p in old.iterdir() if p.is_file()}
+        self.act("keep", "H1", "--may-go", "runs", "--session", "second")
+        first = self.latest()["id"]
+        held.add(self.root, CASE, "private addition", sessions=["new"])
+        self.act("keep", "H1", "--may-go", "other")
+        second = self.latest()["id"]
+        self.assertTrue(held.before_landing(self.root, [CASE + "/runs/x"]))
+        (self.root / "other/fixture").mkdir(parents=True)
+        held.add(self.root, "other/fixture", "other", sessions=["second"])
+        held.decide(self.root, "H2", held.KEPT, "other")
+        self.act("clear", "H1")
+        self.assertTrue(held.before_an_upload(self.root, "second"))
+        self.assertFalse(held.before_an_upload(self.root, "new"))
+        preview = self.act("restore", "H1", second)
+        self.assertIn("future files", preview)
+        restored = held._find(self.root, "H1")
+        self.assertEqual(restored["decided"]["mayGo"], ["runs"])
+        self.assertEqual(restored["sessions"], ["first", "new", "second"])
+        self.assertIn("private addition", restored["why"])
+        self.assertFalse(held.before_landing(self.root, [CASE + "/runs/x"]))
+        self.assertFalse(self.push({CASE + "/runs/future": "data"}))
+        self.assertTrue(held.before_an_upload(self.root, "new"))
+        self.act("restore", "H1", first)
+        row = held._find(self.root, "H1")
+        self.assertEqual((set(row), row["state"], row["decided"]), (held.FIELDS, held.WAITS, None))
+        self.assertTrue(held.before_an_upload(self.root, "any"))
+        self.assertTrue(self.push({CASE + "/runs/future": "data"}))
+        self.assertEqual({p.name: p.read_bytes() for p in old.iterdir() if p.is_file()}, original)
+        self.assertEqual(self.record.stat().st_mode & 0o777, 0o600)
+        for private in (CASE, "private", "first", "second"):
+            self.assertNotIn(private, self.record.read_text())
+        self.assertIn(second, self.act("history", "H1"))
+
+    def test_a_cut_on_either_side_of_the_replacement_reconciles_from_the_original_document(self):
+        write = held._write
+        for replaced in (False, True):
+            def cut(folder, row):
+                if replaced:
+                    write(folder, row)
+                raise OSError("interrupted")
+            with mock.patch.object(held, "_write", side_effect=cut):
+                self.act("keep", "H1", code=1)
+            self.assertEqual(self.latest()["status"], "pending")
+            self.assertEqual(held._find(self.root, "H1")["state"], held.KEPT if replaced else held.WAITS)
+            self.act("history", "H1")
+            self.assertEqual(self.latest()["status"], "applied" if replaced else "aborted")
+        changed = held._find(self.root, "H1")
+        changed["decided"]["mayGo"] = ["outside"]
+        write(self.record.parent, changed)
+        self.assertIn("Gap", self.act("history", "H1"))
+        self.assertEqual(self.latest()["status"], "gap")
+
+    def test_a_late_registration_rejects_the_preview_without_losing_a_participant(self):
+        row = held._find(self.root, "H1")
+        proposed, expected = self.history.choose(row, held.CLEARED)
+        held.add(self.root, CASE, "later", sessions=["late"])
+        with self.assertRaises(Problem):
+            self.history.apply(row, proposed, expected, "reason")
+        self.assertIn("late", held._find(self.root, "H1")["sessions"])
+        self.act("clear", "H1", confirm="no", code=1)
+        self.assertEqual(held._find(self.root, "H1")["state"], held.WAITS)
+
+    def test_non_terminal_cannot_preview_or_restore_and_a_broken_history_cannot_weaken_a_hold(self):
+        with mock.patch.object(held.person, "at_terminal", return_value=False):
+            for args in (("history", "H1"), ("restore", "H1", "C1"), ("keep", "H1"), ("clear", "H1")):
+                self.act(*args, code=1)
+        self.assertFalse(self.record.exists())
+        self.record.write_text("bad")
+        self.act("clear", "H1", code=1)
+        self.assertTrue(held.before_an_upload(self.root, "any"))
+        held.add(self.root, CASE, "another note", sessions=["more"])
+        self.assertIn("more", held._find(self.root, "H1")["sessions"])
+
+    def test_only_a_protective_keep_can_start_again_after_history_damage(self):
+        self.act("clear", "H1")
+        self.assertEqual(self.latest()["id"], "C1")
+        self.record.write_text("damaged")
+        self.assertIn("policy-history.json", self.act("restore", "H1", "C1", code=1))
+        self.act("keep", "H1", confirm="no", code=1)
+        self.assertEqual(self.record.read_text(), "damaged")
+        self.assertIn("preserves", self.act("keep", "H1"))
+        old, = self.record.parent.glob("policy-history.damaged-*")
+        self.assertEqual(old.read_text(), "damaged")
+        self.assertIn("Gap", self.act("history", "H1"))
+        self.assertTrue(held.before_an_upload(self.root, "first"))
+
+    def test_unchanged_effect_survives_an_unrelated_landing_and_a_changed_release_stops(self):
+        import hold_impact
+        with mock.patch.object(hold_impact, "policy_effect", side_effect=[("before", []), ("after", [])]):
+            self.assertIn("effects changed", self.act("clear", "H1", code=1))
+        with mock.patch.object(hold_impact, "policy_inputs", side_effect=[(("one",), ()), (("two",), ())]), \
+                mock.patch.object(hold_impact, "_compare", return_value=({}, {}, None)):
+            self.act("clear", "H1")
+        with mock.patch.object(hold_impact, "policy_effect", side_effect=AssertionError), \
+                mock.patch("builtins.input", return_value="stop"):
+            self.assertEqual(held.main(["keep", "H1"]), 1)
+        self.assertEqual(held._find(self.root, "H1")["state"], held.CLEARED)
+
+    def test_interrupted_replacement_and_an_outside_edit_are_not_guessed(self):
+        with mock.patch.object(held, "_write", side_effect=OSError):
+            self.act("keep", "H1", code=1)
+        row = held._find(self.root, "H1")
+        row.update(state=held.CLEARED, decided=dict(at=held.now(), why="independent"))
+        held._write(self.record.parent, row)
+        answer = self.act("history", "H1")
+        self.assertIn("unknown", answer)
+        self.assertIn("Gap", answer)
+        self.act("restore", "H1", "C1", code=1)
+        self.assertEqual(held._find(self.root, "H1"), row)
+
+
 class Holds(Store):
     def test_explanation_shares_the_gates_and_counts_every_record_match(self):
         import hold_impact

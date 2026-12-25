@@ -52,6 +52,8 @@ def _actions(db):
         action TEXT REFERENCES actions(id), item INTEGER REFERENCES items(id), expected INTEGER,
         before TEXT, after TEXT, PRIMARY KEY(action,item))""")
     db.execute("CREATE INDEX IF NOT EXISTS history ON action_items(item,expected)")
+    db.execute("CREATE TABLE IF NOT EXISTS counter(slot INTEGER PRIMARY KEY, last INTEGER)")
+    db.execute("CREATE TABLE IF NOT EXISTS signals(item INTEGER PRIMARY KEY REFERENCES items(id), facts TEXT)")
     db.execute("""CREATE TABLE IF NOT EXISTS attention(
         item INTEGER PRIMARY KEY REFERENCES items(id), state TEXT, reminder TEXT, urgent INTEGER)""")
 
@@ -82,17 +84,22 @@ def _setting(setting):
                 newEvidence=bool(urgent))
 
 
-def _alert(previous, current, gaps):
-    """Repeating a cumulative snapshot is ordinary. Only a changed risk interrupts a reminder."""
-    if not previous:
+def _signals(db, item, facts, previous, lost):
+    """Only compare what was checked. A new scope or a longer copy says nothing about an earlier decision."""
+    current = {key: facts[key] for key in ("policy", "observed", "delivery")}
+    if facts["historical"] and previous:
+        for key in ("observed", "policy"):
+            current[key] = previous[key]
+    current["missing"] = bool(not facts["available"] and (lost or previous.get("missing")))
+    if previous == current:
         return False
-    if (set(current["delivery"]) - set(previous["delivery"])) & {"published", "resealed", "withdrawn", "withheld"}:
-        return True
-    if previous["available"] and not current["available"] and (gaps.get("damaged") or gaps.get("missing")
-            or current["historical"] and not gaps.get("older") and not current["earlierCheck"]):
-        return True
-    return (not current["historical"] and (current["policy"] != previous["policy"] or
-            bool((set(current["observed"]) - set(previous["observed"])) & {"error", "warning"})))
+    db.execute("INSERT OR REPLACE INTO signals VALUES(?,?)", (item, json.dumps(current)))
+    if previous and (current["policy"] != previous["policy"] or
+                     (set(current["observed"]) - set(previous["observed"])) & {"error", "warning"} or
+                     (set(current["delivery"]) - set(previous["delivery"])) & {"published", "resealed", "withdrawn", "withheld"} or
+                     (current["missing"] and not previous.get("missing"))):
+        db.execute("UPDATE attention SET urgent=1 WHERE item=?", (item,))
+    return True
 
 
 def now():
@@ -198,7 +205,7 @@ def _summary(rows, workspace):
                 historical=not current)
 
 
-def replace(db, workspace, namespace, at, observations, omissions, stamp, cold, deliveries, private):
+def replace(db, workspace, namespace, at, observations, omissions, stamp, cold, deliveries, private, missing=()):
     """One transaction owns the new view. Keep links to evidence outside this refresh's scope."""
     db.execute("UPDATE targets SET current=0 WHERE scope=?", (workspace,))
     for sid in private:
@@ -235,15 +242,16 @@ def replace(db, workspace, namespace, at, observations, omissions, stamp, cold, 
     for row in db.execute("""SELECT t.*,l.item,l.observed,l.policy,c.at FROM links l JOIN targets t ON t.id=l.target
                              LEFT JOIN coverage c ON c.scope=t.scope"""):
         grouped[row["item"]].append(row)
+    signals = {n: json.loads(raw) for n, raw in db.execute("SELECT item,facts FROM signals")}
     for item in db.execute("SELECT id,facts FROM items"):
         rows = grouped[item["id"]]
         facts = _summary(rows, workspace) if rows else dict(json.loads(item["facts"]), available=0,
                                                           historical=True, policy=["not checked"], earlierCheck=None)
         result = json.dumps(facts, sort_keys=True)
-        if result != item["facts"]:
-            if item["facts"] and _alert(json.loads(item["facts"]), facts, omissions):
-                db.execute("UPDATE attention SET urgent=1 WHERE item=?", (item["id"],))
-            db.execute("UPDATE items SET facts=?,version=version+1 WHERE id=?", (result, item["id"]))
+        lost = any(r["scope"] == workspace and (r["session"], r["digest"]) in missing for r in rows)
+        changed = _signals(db, item["id"], facts, signals.get(item["id"], {}), lost)
+        if changed or result != item["facts"]:
+            db.execute("UPDATE items SET facts=?,version=version+? WHERE id=?", (result, int(changed), item["id"]))
     db.execute("INSERT OR REPLACE INTO coverage VALUES(?,?,?,?,?,?)",
                (workspace, at, len(observations), json.dumps(omissions), stamp, cold))
     return len(set(ids.values()))

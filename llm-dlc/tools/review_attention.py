@@ -6,7 +6,6 @@ from datetime import date, datetime, timezone
 import json
 import os
 import re
-import secrets
 
 from factory.base import person
 import review_index as index
@@ -79,10 +78,14 @@ def preview(path, verb, words):
             for r in db.execute("""SELECT m.*, i.version FROM action_items m JOIN items i ON i.id=m.item
                                    WHERE action=? ORDER BY item""", (inverse,)):
                 current = index.schedule(db, r["item"])
-                if r["version"] != r["expected"] + 1 or current != tuple(json.loads(r["after"])):
+                latest, = db.execute("SELECT max(expected) FROM action_items WHERE item=?", (r["item"],)).fetchone()
+                recorded = json.loads(r["after"])
+                if latest != r["expected"] or current[:2] != tuple(recorded[:2]):
                     stale.append(r["item"])
-                changes.append(Change(r["item"], r["version"], _basis(db, r["item"]), current,
-                                      tuple(json.loads(r["before"]))))
+                old = json.loads(r["before"])
+                # Revert the schedule without acknowledging evidence that arrived after the action.
+                after = old[0], old[1], bool(old[2] or (current[2] and not recorded[2]))
+                changes.append(Change(r["item"], r["version"], _basis(db, r["item"]), current, after))
             if not changes:
                 raise index.Missing("That action is not on record.")
         else:
@@ -94,7 +97,9 @@ def preview(path, verb, words):
             for num, version in sorted(selected.items()):
                 changes.append(Change(num, version, _basis(db, num), index.schedule(db, num), after))
         _stale(stale)
-    return Preview("A" + str(secrets.randbelow(10**18 - 1) + 1), verb, inverse, tuple(changes))
+        number, = db.execute("""INSERT INTO counter VALUES(1,1)
+                                ON CONFLICT(slot) DO UPDATE SET last=last+1 RETURNING last""").fetchone()
+    return Preview(f"A{number}", verb, inverse, tuple(changes))
 
 
 def apply(path, plan):

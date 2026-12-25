@@ -2502,8 +2502,11 @@ def scan_targets(redact: Redactor, everything: bool, transcripts: LocalCache | N
                     yield source("log", (sid, sid, actual, data if data is not None else
                                          (lambda gz=gz: gz() if callable(gz) else decompress(gz)), size))
                 elif inventory is not None:
+                    inventory.missing.add((sha256(sid.encode()), sha))
                     inventory.skip("missing")
             except (OSError, ValueError, EOFError):
+                if inventory is not None:
+                    inventory.missing.add((sha256(sid.encode()), sha))
                 damaged()
         for i, path in enumerate((summary_path(sid), manifest_path(sid), metrics_path(sid), notes_path(sid), *run_copies(sid))):
             try:

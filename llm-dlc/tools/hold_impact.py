@@ -355,3 +355,58 @@ def private_impact(root, ident):
         lines.append(f"Earlier candidate for a full check of all holds  {candidate}")
     lines.append("Check the participant list for missing reviewers, helpers and watchers.")
     return row, lines
+
+
+def policy_inputs(root):
+    """Read the same selection and outstanding public transfers before and after the private prompt."""
+    if not held.person.at_terminal():
+        raise held.Problem("only a person at their own terminal can do this")
+    pins = pending = None
+    with git_objects.offline():
+        try:
+            pins = _selection(root, None)
+        except Exception:
+            pass
+        try:
+            common = _git(root, "rev-parse", "--path-format=absolute", "--git-common-dir").decode().strip()
+            path = Path(common) / "itl-writer-v1/events.sqlite"
+            if path.is_file():
+                with closing(sqlite3.connect(path.as_uri() + "?mode=ro", uri=True)) as db:
+                    rows = db.execute("""SELECT e.id,e.payload FROM events e JOIN deliveries d ON e.id=d.event
+                                         WHERE e.kind='PublicTransferRequested' AND d.consumer='public-transfer'
+                                         AND d.state!='done' ORDER BY e.id""")
+                    pending = tuple((ident, json.loads(data)["session"]) for ident, data in rows)
+        except Exception:
+            pass
+    return pins, pending
+
+
+def policy_effect(root, before, after):
+    """A person's preview includes only records freed from *all* applicable holds."""
+    pins, pending = policy_inputs(root)
+    lines = []
+    transfers = jobs = None
+    if pending is None:
+        lines.append("Outstanding public transfers unknown. No delivery was requested.")
+    else:
+        transfers = {key for key, sid in pending if held.upload_stops(before, sid) and not held.upload_stops(after, sid)}
+        remaining = sum(bool(held.upload_stops(after, sid)) for _, sid in pending)
+        lines.append(f"Outstanding public transfers  {len(pending)}. Newly permitted by holds  {len(transfers)}. Still held  {remaining}.")
+    if pins is not None:
+        try:
+            def records(rows):
+                _, details, _ = _compare(root, rows, pins)
+                return {pair for d in details.values() for pair in d.records}
+            with git_objects.offline():
+                jobs = records(before) - records(after)
+            lines.append(f"Job record versions released in the local outgoing range  {len(jobs)}")
+            lines.extend("  " + json.dumps(name) for name in sorted({name for _, name in jobs}))
+        except Exception:
+            lines.append("Job record impact unknown. The complete local range could not be checked.")
+    else:
+        lines.append("Job record impact unknown. No eligible local selection.")
+    def scope(rows):
+        if any(r["state"] == held.WAITS for r in rows):
+            return "all"
+        return {s for r in rows if r["state"] == held.KEPT for s in r["sessions"]}
+    return (scope(before), scope(after), transfers, jobs), lines

@@ -363,6 +363,11 @@ checks every selected version and records the prior and requested schedule, acto
 Undo records the inverse and can itself be undone. A new warning, missing evidence, changed policy or a
 new indication of prior exposure can bring an item back before its date. No reminder confers approval.
 
+Only `hold.json` decides a hold. The person's [private decision](finding-confirmation.md#before-the-next-push)
+writes the earlier and intended settings beside it under the existing registration lock. After interruption,
+the next inspection reconciles the intent with the authoritative document. A mismatch marks a gap.
+Restore is a fresh decision preserving all registrations and notes. Every public transfer still checks all holds.
+
 `python3 factory redaction impact [--rev REV]` checks only hold coverage against local `origin/develop` and
 `origin/main`. It includes every merge parent, counts each distinct path and blob pair once and reports
 the first affected step on the first-parent line. It never fetches or authorizes a push. A later checkpoint
