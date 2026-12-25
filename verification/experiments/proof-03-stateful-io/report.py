@@ -22,8 +22,11 @@ HERE = Path(__file__).resolve().parent
 # The coupled checker could apply Java's default to synthetic state. Keep its answers for comparison.
 # Only the later repetitions count in the tables.
 ORDER = ["baseline", "unmodified", "coupled", "settled", "held-back", "renewed", "related", "unmodified-laws", "laws", "related-laws",
-         "unmodified-unseen-laws", "unseen-laws", "any-length", "any-length-laws", "buffers", "buffers-laws", "paced-laws"]
-QUARANTINED = {"coupled": "predates the field default fix"}
+         "unmodified-unseen-laws", "unseen-laws", "any-length", "any-length-laws", "buffers", "buffers-laws", "paced-laws", "heap-only", "review-heap"]
+QUARANTINED = {
+    "coupled": "predates the field default fix",
+    "heap-only": "diagnostic with the earlier implicit UTF-8 default",
+}
 
 
 def conflicts(jvm, strict, side, opposite):

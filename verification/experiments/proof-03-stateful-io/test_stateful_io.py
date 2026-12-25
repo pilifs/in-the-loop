@@ -45,6 +45,17 @@ class Evidence(unittest.TestCase):
                 got = measure.strict("example", {}, row, "fix", {"fix": side}, Path(folder), "checker", 1)
                 self.assertEqual(got["verdict"], "open" if change else "established", change)
 
+    def test_the_heap_diagnostic_cannot_restore_a_proof_with_an_implicit_charset(self):
+        row = dict(id="example", what="content", post={"fix": "result"}, strict=True, prediction={"fix": "establish"})
+        held = dict(absent=["parent"], checks=[row])
+        diagnostic = dict(verdict="established", seconds=1)
+        refused = dict(verdict="open", blocker="unbound encoding")
+        runs = {(label, "I4"): {"answers": {"example": {"fix": {"strict": strict}}}}
+                for label, strict in [("heap-only", diagnostic), ("review-heap", refused)]}
+        rendered = report.table("I4", held, runs, ["review-heap", "heap-only"])
+        self.assertIn("open: unbound encoding", rendered)
+        self.assertNotIn("proved", rendered)
+
     def test_a_proof_is_checked_against_points_measured_in_another_batch(self):
         row = dict(id="example", points=2, post={"fix": "result"})
         answers = {"unmodified": {"strict": {"verdict": "established"}},

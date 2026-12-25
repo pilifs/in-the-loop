@@ -10,17 +10,17 @@ To inspect the evidence in a checkout with collected job outputs, run `python3 v
 
 | Set | Questions with a side | Unmodified checker | Now | What it is |
 |---|---|---|---|---|
-| [The seven named changes](#i1--how-far-did-the-underlying-reader-move) | 115 | 13 decided | 78 | I1 to I7, both sides |
+| [The seven named changes](#i1--how-far-did-the-underlying-reader-move) | 115 | 13 decided | 68 | I1 to I7, both sides. Ten CPIO answers reopened in review |
 | [The held-back changes](#the-held-back-set) | 50 | 30 | 49 | Frozen before the checker saw them. 31 were decided at first |
 | [One law, first set](#one-law-many-classes) | 67 | 41 | 67 | 15 classes of Commons IO, fastutil, Avro and Spring |
 | [One law, unseen set](#one-law-many-classes) | 110 | 54 | 105 | 18 classes that no work on the checker had looked at. 76 were decided at first |
 | [The same laws, any length](#a-text-of-any-length) | 129 | not asked | 110 | No bound on the text or on the caller's array |
 | [Buffers of any size](#buffers-of-any-size) | 101 | not asked | 48 | A source that gives as little as it likes per call. Six classes are new |
 
-**How to read the results.** The tables report the named builds. No JVM point contradicted a proof in the records checked at review. The [review](#review-of-the-checker) found and corrected two false proofs on separate synthetic programs involving arrays. Treat the earlier proofs as historical until repeated. The JVM counterexamples can be checked independently.
+**How to read the results.** The tables report the named builds. No JVM point contradicted a proof in the records checked at review. The [review](#review-of-the-checker) found false proofs on separate Java programs, including loops that lost an exit and array reads that used stale data. Treat the earlier proofs as historical until repeated. The JVM counterexamples can be checked independently.
 
 - **A bounded reader and its source stay in step through the scripted histories** ([Commons IO #860](#i1--how-far-did-the-underlying-reader-move)). I1.11 uses a stand-in source with a fixed positive cap on each skip. For every nonnegative `int` window and source length, the latest recorded checker proved the landing in 17 s and refuted the parent in 0.067 s.
-- **A CPIO checksum covers the bytes that were delivered** ([Commons Compress #725](#i4--checksum-the-bytes-actually-delivered)), for every payload of one to four bytes at offsets 0–3 with two alternating request sizes of 1–4 bytes. The parent is refuted.
+- **The CPIO checksum failed on the parent in 47,208 of 65,280 JVM trials** ([Commons Compress #725](#i4--checksum-the-bytes-actually-delivered)). All these trials passed on the landing. The universal claim reopened when the checker stopped assuming a default charset.
 - **Avro #2282 still decodes the whole array behind a buffer** ([I7](#i7--equal-remaining-bytes-at-different-backing-offsets)). Position, limit and slice are ignored, each with a counterexample. The newest revision here, of May 2026, has the same code.
 
 ## Defects found in other projects
@@ -434,7 +434,11 @@ Two results that must stay apart. On the deployed stream over the deployed in-me
 
 [Commons Compress #725](https://github.com/apache/commons-compress/pull/725) · `a7a749f028a3` → `befbfe070270`
 
-Both sides use the same reconstructed Commons IO snapshot from `e19519ad1a61`. I4.6–I4.10 specify UTF-8 and use the startup of `Charsets` observed on a JVM under `C.UTF-8`. The archive is built independently and holds two entries. Data, neighbours, the quiet end and the second entry are right on the landing for the alternating requests. Some splits, such as 1, 1, 2 on a four-byte payload, fall outside this pattern. The parent sums the first cells of the caller's array, whatever they hold, so it rejects a good entry and can accept a bad one. I4.8 proves that this is the rule it follows.
+Both sides use the same reconstructed Commons IO snapshot from `e19519ad1a61`. I4.6–I4.10 specify UTF-8 and use the startup of `Charsets` observed on a JVM under `C.UTF-8`. The archive is built independently and holds two entries. On the landing, the registered JVM trials preserved data, neighbours, the quiet end and the second entry for alternating requests. Some splits, such as 1, 1, 2 on a four-byte payload, fall outside this pattern. The parent sums the first cells of the caller's array, whatever they hold, so it rejects a good entry and can accept a bad one. The JVM trials of I4.8 agree with that explanation.
+
+**Why the ten strict answers reopened.** The [repeat](../../verification/jobs/2026/12/25/20261225-183744-recheck-cpio-stream-claims-without-heap-06db814ed0a4.json) on `4af140cf348a` reproduced all 157,764 JVM points across both sides. Each strict attempt on I4.6–I4.10 stopped at `AbstractStreamBuilder.<init>:71`. The builder reads `Charset.defaultCharset()` before the caller supplies UTF-8. The observed initializer of `Charsets` cannot establish this separate runtime call. The five earlier proofs and five earlier refutations remain historical. The independent JVM observations still stand.
+
+To compare sides, run `python3 verification/experiments/proof-03-stateful-io/report.py --case I4 --labels buffers heap-only review-heap --open` with `--runs DIR` pointing to the collected runs.
 
 <!-- results:I4 -->
 
@@ -445,11 +449,11 @@ Both sides use the same reconstructed Commons IO snapshot from `e19519ad1a61`. I
 | I4.3-caller-bytes | The verdict is the sum of the array's first cells, the caller's own among them. | 0 and 4,758 of 6,800 | open: initializer of `Charsets` | open: `Charset.aliases` | open: initializer of `Charsets` | open: `Charset.aliases` |
 | I4.4-control | The recorded payload at offset zero. | 0 and 0 of 1 | open: initializer of `Charsets` | open: `Charset.aliases` | open: initializer of `Charsets` | open: `Charset.aliases` |
 | I4.5-false | Right bytes alone taken for validation. | 1 and 1 of 1 | open: initializer of `Charsets` | open: `Charset.aliases` | open: initializer of `Charsets` | open: `Charset.aliases` |
-| I4.6-slice | Exact data, intact neighbours, a quiet end and a readable second entry. Strict over every byte, JVM over {0, 1, 128, 255}. | 47,208 and 0 of 65,280 | open: `String.equalsIgnoreCase` | refuted, 4 s | open: `String.equalsIgnoreCase` | proved, 162 s |
-| I4.7-corrupt | A checksum that is off by one is rejected whatever the caller's array held before. | 233 and 0 of 6,800 | open: `String.equalsIgnoreCase` | refuted, 3.5 s | open: `String.equalsIgnoreCase` | proved, 3.1 s |
-| I4.8-caller-bytes | The verdict is the sum of the array's first cells, the caller's own among them. | 0 and 4,758 of 6,800 | open: `String.equalsIgnoreCase` | proved, 3 s | open: `String.equalsIgnoreCase` | refuted, 3.3 s |
-| I4.9-control | The recorded payload at offset zero. | 0 and 0 of 1 | open: `String.equalsIgnoreCase` | proved, 2.5 s | open: `String.equalsIgnoreCase` | proved, 2.9 s |
-| I4.10-false | Right bytes alone taken for validation. | 1 and 1 of 1 | open: `String.equalsIgnoreCase` | refuted, 2.9 s | open: `String.equalsIgnoreCase` | refuted, 2.7 s |
+| I4.6-slice | Exact data, intact neighbours, a quiet end and a readable second entry. Strict over every byte, JVM over {0, 1, 128, 255}. | 47,208 and 0 of 65,280 | open: `String.equalsIgnoreCase` | open: `Charset.defaultCharset` | open: `String.equalsIgnoreCase` | open: `Charset.defaultCharset` |
+| I4.7-corrupt | A checksum that is off by one is rejected whatever the caller's array held before. | 233 and 0 of 6,800 | open: `String.equalsIgnoreCase` | open: `Charset.defaultCharset` | open: `String.equalsIgnoreCase` | open: `Charset.defaultCharset` |
+| I4.8-caller-bytes | The verdict is the sum of the array's first cells, the caller's own among them. | 0 and 4,758 of 6,800 | open: `String.equalsIgnoreCase` | open: `Charset.defaultCharset` | open: `String.equalsIgnoreCase` | open: `Charset.defaultCharset` |
+| I4.9-control | The recorded payload at offset zero. | 0 and 0 of 1 | open: `String.equalsIgnoreCase` | open: `Charset.defaultCharset` | open: `String.equalsIgnoreCase` | open: `Charset.defaultCharset` |
+| I4.10-false | Right bytes alone taken for validation. | 1 and 1 of 1 | open: `String.equalsIgnoreCase` | open: `Charset.defaultCharset` | open: `String.equalsIgnoreCase` | open: `Charset.defaultCharset` |
 
 <!-- end -->
 
@@ -627,7 +631,8 @@ T6.3 finds the same slip on both sides: a single read that reports the end adds 
 | Questions | First barrier | Standing |
 |---|---|---|
 | I3.1, I3.3 to I3.5 | `Arrays.sort(char[])` in the startup of Jimfs's `PathType` | Answered without the file system in front by I3.2 and I3.6 to I3.8 |
-| I4.1 to I4.5 | `Charset.aliases()` in the startup of `Charsets` | Followed by I4.6 to I4.10, which observe that startup on a JVM. All decided |
+| I4.1 to I4.5 | `Charset.aliases()` in the startup of `Charsets` | I4.6 to I4.10 observe that startup on a JVM |
+| I4.6 to I4.10 | `Charset.defaultCharset()` in `AbstractStreamBuilder` | Both sides open. The JVM points repeated |
 | I6.1 to I6.4 | Startup of `HttpLogging` and `HttpHeaders` | I6.5 decides the in-memory part. The converter has JVM answers only |
 | I7.1 to I7.7, I7.12 | Startup of `SystemLimitException`, then the text of a number | Followed by I7.8 to I7.11 and I7.13 to I7.17. All decided |
 | I1.8 | Time. The script's multiplications hide the claim | Followed by I1.10 and I1.11, both decided |
@@ -660,6 +665,7 @@ I5, I6, L4, U2, U4, B3 and B5 ran on Temurin 25.0.5, the others on 21.0.13. Memo
 | [`any-length-laws`](../../verification/batches/proof-03-any-length-laws.json) | `b835e549aefb`, from `aa9f6399e4dd` | 306 | 268 | 7,944 s |
 | [`buffers`](../../verification/batches/proof-03-buffers.json), [`buffers-laws`](../../verification/batches/proof-03-buffers-laws.json) | `cb9faced697e`, from `5f6cad3a0f8d` | 471 | 409 | 5,684 s |
 | [`paced-laws`](../../verification/batches/proof-03-paced-laws.json), first answers | `ba55ff7b155d`, from `9a589ee944a1` | 101 | 48 | 9,936 s |
+| [`review-heap`](../../verification/jobs/2026/12/25/20261225-183744-recheck-cpio-stream-claims-without-heap-06db814ed0a4.json) | `f6cfdc8e6bb4`, from `4af140cf348a` | 10 | 0 | 30 s |
 
 [The registration](../../verification/experiments/proof-03-stateful-io/registration.json) holds all 501 questions with prediction, domain, bounds and 4.7 million JVM points a side. A question is never changed once it was answered. A follow-up has an id of its own and names what it follows.
 

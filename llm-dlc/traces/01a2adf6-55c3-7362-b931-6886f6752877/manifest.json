@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-25T16:08:52.431Z",
-  "ended": "2026-12-25T18:48:53.014Z",
-  "duration_seconds": 9601,
+  "ended": "2026-12-25T18:52:18.633Z",
+  "duration_seconds": 9806,
   "stats": {
     "turns": 6,
-    "api_calls": 868,
-    "tool_calls": 1655,
+    "api_calls": 892,
+    "tool_calls": 1706,
     "tool_errors": 27,
     "compactions": 3,
     "peak_context_tokens": 427992,
     "usage": {
-      "input_tokens": 1540487,
-      "output_tokens": 251059,
-      "cache_read_input_tokens": 227847936,
+      "input_tokens": 1566199,
+      "output_tokens": 256880,
+      "cache_read_input_tokens": 236056716,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 860,
-    "Bash": 759,
+    "exec": 884,
+    "Bash": 786,
     "apply_patch": 36
   },
   "files_touched": [
@@ -103,24 +103,24 @@
     {
       "index": 3,
       "started": "2026-12-25T17:59:19.005Z",
-      "ended": "2026-12-25T18:48:53.014Z",
+      "ended": "2026-12-25T18:52:18.633Z",
       "turns": 2,
-      "api_calls": 224,
+      "api_calls": 248,
       "usage": {
-        "input_tokens": 322552,
-        "output_tokens": 64075,
-        "cache_read_input_tokens": 47894449,
+        "input_tokens": 348264,
+        "output_tokens": 69896,
+        "cache_read_input_tokens": 56103229,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 329864
+      "peak_context_tokens": 355359
     }
   ],
   "log": {
-    "sha256": "0379e3aa3357138843a1369bf602fc51122f1d0be40f5fd5b5d3a8efc7b7569f",
-    "bytes": 12498768,
-    "lines": 7011,
+    "sha256": "b69bdffa89ddf3518f1cb1a8652458ffe71fb1fae5055f34a5c7a23e3716c307",
+    "bytes": 12723436,
+    "lines": 7204,
     "gzip_bytes": null,
-    "cutId": "6afde3b6f0189a81e8b7045c544e427960bac544df931036cbfc7dd0a10d232a",
+    "cutId": "577c4d5f3c3fa254e634bcce87ec44ff602e8b4d3237189ba0dafb06b1071ade",
     "generation": 1,
     "stream": "01a2adf6-55c3-7362-b931-6886f6752877"
   },
@@ -421,6 +421,14 @@
       "summary": "Separate the two CPIO settings (verification pending)",
       "body": "The JVM measurements repeated, but all ten checker answers now stop at Charset.defaultCharset in AbstractStreamBuilder. The later gap masks any dependence on the heap floor. Job 20261225-184835-isolate-the-usable-heap-change-in-the-cp-b3883eb92cc7 uses 89bae68e73851b354a1138052aeb8245d7ad951a between those changes to check the heap question while keeping the old implicit UTF-8 model. These observations can only diagnose the dependency.\n\nThe job preview, selected quick checks and saved replays passed.",
       "log_sha256": "0379e3aa3357138843a1369bf602fc51122f1d0be40f5fd5b5d3a8efc7b7569f"
+    },
+    {
+      "change_id": "nqznpkyqyulzuzonrtlnqxnnztloxotu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep the CPIO charset refusal in the results",
+      "body": "All 157,764 JVM points for I4.6 through I4.10 repeated on the two original deployments. Job 20261225-183744-recheck-cpio-stream-claims-without-heap-06db814ed0a4 on 4af140cf348a0329848ac29264c654456114eecf stopped at the separate default charset call in AbstractStreamBuilder, outside the observed initializer. Keep these ten answers open and exclude the diagnostic using the old charset model from the current columns.\n\nThe reporting regression failed before the change. Five evidence tests then passed. Checked the registration and deployment digests, raw answers, updated table and totals, inventory lint, guide links, quick Python checks and saved replays.",
+      "log_sha256": "b69bdffa89ddf3518f1cb1a8652458ffe71fb1fae5055f34a5c7a23e3716c307"
     }
   ],
   "logs": {
@@ -754,6 +762,15 @@
       "lines": 7011,
       "gzip_bytes": null,
       "cutId": "6afde3b6f0189a81e8b7045c544e427960bac544df931036cbfc7dd0a10d232a",
+      "stream": "01a2adf6-55c3-7362-b931-6886f6752877",
+      "generation": 1
+    },
+    "b69bdffa89ddf3518f1cb1a8652458ffe71fb1fae5055f34a5c7a23e3716c307": {
+      "url": null,
+      "bytes": 12723436,
+      "lines": 7204,
+      "gzip_bytes": null,
+      "cutId": "577c4d5f3c3fa254e634bcce87ec44ff602e8b4d3237189ba0dafb06b1071ade",
       "stream": "01a2adf6-55c3-7362-b931-6886f6752877",
       "generation": 1
     }
