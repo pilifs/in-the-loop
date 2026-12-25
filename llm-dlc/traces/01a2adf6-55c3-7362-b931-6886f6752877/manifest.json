@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-25T16:08:52.431Z",
-  "ended": "2026-12-25T16:56:31.038Z",
-  "duration_seconds": 2859,
+  "ended": "2026-12-25T17:03:03.754Z",
+  "duration_seconds": 3251,
   "stats": {
     "turns": 3,
-    "api_calls": 271,
-    "tool_calls": 521,
+    "api_calls": 302,
+    "tool_calls": 576,
     "tool_errors": 13,
     "compactions": 1,
     "peak_context_tokens": 396977,
     "usage": {
-      "input_tokens": 695093,
-      "output_tokens": 82898,
-      "cache_read_input_tokens": 58137718,
+      "input_tokens": 733806,
+      "output_tokens": 92551,
+      "cache_read_input_tokens": 67686688,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 268,
-    "Bash": 234,
-    "apply_patch": 19
+    "exec": 299,
+    "Bash": 256,
+    "apply_patch": 21
   },
   "files_touched": [
     "lib/README.md",
@@ -41,6 +41,11 @@
     "lib/src/bmc/loops/heaps.rs",
     "lib/src/bmc/loops/stated.rs",
     "lib/src/bmc/mod.rs",
+    "lib/src/bmc/runtime.rs",
+    "lib/tests/claims.rs",
+    "lib/tests/fixtures/claims/claims/OneThread.java",
+    "lib/tests/loop_countermodels.rs",
+    "lib/tests/random_programs.rs",
     "llm-dlc/loops/proof-03-stateful-io-results.md",
     "verification/experiments/proof-03-stateful-io/measure.py",
     "verification/experiments/proof-03-stateful-io/report.py",
@@ -65,24 +70,24 @@
     {
       "index": 1,
       "started": "2026-12-25T16:35:48.035Z",
-      "ended": "2026-12-25T16:56:31.038Z",
+      "ended": "2026-12-25T17:03:03.754Z",
       "turns": 2,
-      "api_calls": 118,
+      "api_calls": 149,
       "usage": {
-        "input_tokens": 306422,
-        "output_tokens": 35006,
-        "cache_read_input_tokens": 18021023,
+        "input_tokens": 345135,
+        "output_tokens": 44659,
+        "cache_read_input_tokens": 27569993,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 288607
+      "peak_context_tokens": 327035
     }
   ],
   "log": {
-    "sha256": "986c9f2b21ee251286b022b8403b4073ca631404dda28a5443ecb4fc4b9e120e",
-    "bytes": 5417260,
-    "lines": 2148,
+    "sha256": "75d2b269167ac66f9829f2036d9766a9120db28f36d1a6034731c485298a8f29",
+    "bytes": 5749908,
+    "lines": 2386,
     "gzip_bytes": null,
-    "cutId": "e70ceb153933c62b7868b606c85225173d6e71c192c74ea64d15de2a2cc80d85",
+    "cutId": "31c73bd15e14625634e5f99d4f11308e172c092a5ae4cbb9a754fd59a8d48cbc",
     "generation": 1,
     "stream": "01a2adf6-55c3-7362-b931-6886f6752877"
   },
@@ -143,6 +148,14 @@
       "summary": "Recheck weakened loop conditions and keep heap names unique",
       "body": "An entry condition can weaken without changing the number of candidates. Require the same statements before reusing an iteration. A heap join now keeps paths apart if it would append two objects with one allocation number. Loop comparisons retain thread-local keys and refuse untracked first writes. Leave arithmetic outside JVM word widths to the bit solver. Eleven targeted Rust unit tests, 72 affected Python checks, 70 saved replays, link checks and test inventory lint passed. JVM and solver comparisons are reserved for the queue.",
       "log_sha256": "986c9f2b21ee251286b022b8403b4073ca631404dda28a5443ecb4fc4b9e120e"
+    },
+    {
+      "change_id": "oqynyuxypumqwnvonpyxvkusvwtowrts",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check late loop failures and preserve the JDK epoch identity",
+      "body": "Use the selected JDK's Instant.create so a wall-clock reading of zero can be the shared epoch. Add eight JVM counterexamples and passing controls for loop and array rules, and require a decision on the default refill seed. The Java cases ran as expected, with the clock control checked on Temurin 21 and 25. The three Rust test binaries compiled. Inventory lint, links, 82 selected Python checks and 70 saved replays passed. Proof and random comparisons follow in the queue.",
+      "log_sha256": "75d2b269167ac66f9829f2036d9766a9120db28f36d1a6034731c485298a8f29"
     }
   ],
   "logs": {
@@ -206,6 +219,15 @@
       "lines": 2148,
       "gzip_bytes": null,
       "cutId": "e70ceb153933c62b7868b606c85225173d6e71c192c74ea64d15de2a2cc80d85",
+      "stream": "01a2adf6-55c3-7362-b931-6886f6752877",
+      "generation": 1
+    },
+    "75d2b269167ac66f9829f2036d9766a9120db28f36d1a6034731c485298a8f29": {
+      "url": null,
+      "bytes": 5749908,
+      "lines": 2386,
+      "gzip_bytes": null,
+      "cutId": "31c73bd15e14625634e5f99d4f11308e172c092a5ae4cbb9a754fd59a8d48cbc",
       "stream": "01a2adf6-55c3-7362-b931-6886f6752877",
       "generation": 1
     }

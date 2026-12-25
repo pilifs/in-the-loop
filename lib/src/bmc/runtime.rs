@@ -426,12 +426,14 @@ impl Engine<'_> {
         Ok(())
     }
 
-    /// `Instant.now()`: any instant there is, a new one at each call, since the wall clock may stand anywhere and jump
-    /// either way. Its two fields are what `ofEpochSecond` would leave of it.
+    /// `Instant.now()`: the wall clock may stand anywhere and jump either way.
+    /// Let the image construct the normalized value. At (0, 0) it reuses Instant.EPOCH.
     pub(super) fn clock_instant(&mut self, path: &mut Path, member: &crate::classfile::MemberRef) -> Option<Step> {
         const INSTANT: &str = "java/time/Instant";
         if (member.owner.as_str(), member.name.as_str(), member.descriptor.as_str()) != (INSTANT, "now", "()Ljava/time/Instant;")
-            || !self.contracts.is_empty() || self.cp.state_image_class(INSTANT).is_none() { return None; }
+            || !self.contracts.is_empty() { return None; }
+        let class = self.cp.state_image_class(INSTANT)?;
+        let create = class.method("create", "(JI)Ljava/time/Instant;").filter(|m| m.is_static())?.clone();
         if let Some(step) = self.initialise(path, INSTANT) { return Some(step); }
         if let Err(stop) = self.reads(path, || "reads the wall clock".into()) { return Some(Err(stop)); }
         path.unbound_platform_value = Some("a JVM wall-clock reading");
@@ -443,12 +445,7 @@ impl Engine<'_> {
             self.b.ite_bits(inside, &any, &zero)
         };
         let (seconds, nanos) = (within(-31_557_014_167_219_200, 31_556_889_864_403_199, 64), within(0, 999_999_999, 32));
-        let o = self.alloc(path, INSTANT);
-        path.objects[o].bytecode_new = true;
-        path.objects[o].fields.extend([("seconds".to_string(), Val::J(seconds)), ("nanos".to_string(), Val::I(nanos))]);
-        self.push(path, Val::R(Some(o)));
-        self.advance(path);
-        Some(Ok(None))
+        Some(self.enter_method(path, INSTANT, class, create, vec![Val::J(seconds), Val::I(nanos)]))
     }
 
     /// The JVM's memory as `Runtime` reports it, which a library compares with what it is about to allocate. Each figure

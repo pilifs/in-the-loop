@@ -13,6 +13,22 @@ the fixtures to what a JVM says and the checker to its verdicts.
   for the first time. A claim of `Broken` is false only once a late iteration has done something else. The one of the
   same name in `Kept` is the loop without that step, and is proved.
 
+## Boundary cases in `lo.Limits`
+
+`main` checks a passing input and an input that throws `AssertionError` for each method. The Rust test asks the checker
+at a bound of two, with both early and late merging. A proof of any of these claims is a failure.
+
+| Method | What breaks the assertion |
+|---|---|
+| `wrap` | The int wraps on step six while the long keeps growing. |
+| `reopen` | The source moves back after reaching its limit and the counts disagree again. |
+| `distance` | The start moves twice on one step. |
+| `order` | The last increment turns a strict inequality into equality. |
+| `overlap` | A copy within the array takes its source from before the first write. |
+| `overwrite` | A late increment changes a cell that an earlier iteration copied. |
+| `replace` | A surviving alias keeps the original array when the other name takes a fresh one. |
+| `unset` | One path binds null and the other must still call `initialValue`. |
+
 ## Tried and found guarded: `lo.L`
 
 Each is asked at `--unwind 2`, the false property below. No invariant proves one. The checker then raises the bound

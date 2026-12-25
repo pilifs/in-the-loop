@@ -2121,7 +2121,7 @@ fn what_a_library_asks_of_the_jvm_is_any_answer_it_may_give() {
 }
 
 /// The atomic numbers, the read-write lock and a concurrent set run as the JDK's own bytecode, whose raw operations on
-/// a field have one meaning where one thread executes; and the wall clock is any instant, a new one at each reading.
+/// a field have one meaning where one thread executes. The wall clock may also read the epoch.
 #[test]
 fn atomics_locks_and_the_clock_are_what_one_thread_sees_of_them() {
     jvmcontract::tool_tier!();
@@ -2148,8 +2148,10 @@ fn atomics_locks_and_the_clock_are_what_one_thread_sees_of_them() {
     assert_eq!(wraps.verdict, Verdict::Violation, "{}", wraps.output);
     assert!(wraps.counterexample.as_ref().is_some_and(|w| w.input.contains("2147483647")), "{}", wraps.output);
     // What only some readings of the clock break is no violation of the method, and no proof of it either.
-    let stands = run(&options(classes, "claims.OneThread#stands", 8, "one-thread-stands"));
-    assert_eq!(stands.verdict, Verdict::Unverifiable, "{}", stands.output);
+    for name in ["stands", "alwaysFresh"] {
+        let o = run(&options(classes, &format!("claims.OneThread#{name}"), 8, &format!("one-thread-{name}")));
+        assert_eq!(o.verdict, Verdict::Unverifiable, "{name}: {}", o.output);
+    }
     for name in ["guarded", "unbalanced", "registered"] {
         let o = run(&options(classes, &format!("claims.OneThread#{name}"), 8, name));
         if locks {

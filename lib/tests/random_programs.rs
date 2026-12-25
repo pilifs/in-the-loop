@@ -182,7 +182,8 @@ fn no_invariant_forgets_what_a_late_round_does_to_a_buffer() {
     });
     let mut wrong = Vec::new();
     for seed in seeds {
-        let folder = generated(seed, setting("RANDOM_COUNT").map_or(6, |n| n.parse().unwrap()), Some("refill"));
+        let count = setting("RANDOM_COUNT").map_or(6, |n| n.parse().unwrap());
+        let folder = generated(seed, count, Some("refill"));
         let mut cp = ClassPath::new().with_default_jdk();
         cp.add(&folder.join("classes")).unwrap();
         let (mut refuted, mut proved, mut open) = (0, 0, 0);
@@ -204,6 +205,9 @@ fn no_invariant_forgets_what_a_late_round_does_to_a_buffer() {
             }
         }
         eprintln!("seed {seed}: {refuted} refuted, {proved} proved, {open} open, {} wrong so far", wrong.len());
+        if seed == 1 && count == 6 {
+            assert!(refuted + proved > 0 || !wrong.is_empty(), "default refill set: no claim decided");
+        }
     }
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
 }

@@ -102,7 +102,12 @@ public final class OneThread {
         return Instant.now().getEpochSecond() == Instant.now().getEpochSecond();
     }
 
+    public static boolean alwaysFresh() {
+        return Instant.now() != Instant.EPOCH;
+    }
+
     public static void main(String[] args) {
+        if (Instant.ofEpochSecond(0, 0) != Instant.EPOCH) throw new AssertionError("epoch identity");
         if (!ints(5, 3) || !ints(Integer.MAX_VALUE, -1) || !longs(1, 2) || !flags(true) || !flags(false) || !grows(1) || grows(Integer.MAX_VALUE)
             || !counted(9) || !counted(-1) || !taken(9) || !guarded(true) || !guarded(false) || !unbalanced(true) || !unbalanced(false) || !registered() || !clock()) throw new AssertionError();
     }

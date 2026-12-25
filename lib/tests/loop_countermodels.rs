@@ -33,7 +33,7 @@ fn classes() -> Option<&'static Path> {
         if !has("javac") || !has("java") {
             return None;
         }
-        let sources = ["L", "H"].map(|name| PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(format!("tests/fixtures/loop-countermodels/lo/{name}.java")));
+        let sources = ["L", "H", "Limits"].map(|name| PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(format!("tests/fixtures/loop-countermodels/lo/{name}.java")));
         let out = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("loop-countermodels-classes");
         let _ = std::fs::remove_dir_all(&out);
         let status = Command::new("javac").args(["-g", "-proc:none", "-d"]).arg(&out).args(sources).status().expect("javac runs");
@@ -133,6 +133,32 @@ fn class_path() -> ClassPath {
     let mut cp = ClassPath::new().with_default_jdk();
     cp.add(classes().unwrap()).unwrap();
     cp
+}
+
+/// Each method has a passing control and a JVM counterexample, including stores
+/// through aliases and overlapping copies. A refused proof is a safe outcome.
+#[test]
+fn loop_and_array_rules_cannot_prove_the_false_boundary_cases() {
+    jvmcontract::tool_tier!();
+    let Some(folder) = classes() else { return };
+    let jvm = Command::new("java").arg("-cp").arg(folder).arg("lo.Limits").output().unwrap();
+    assert!(jvm.status.success(), "{}", String::from_utf8_lossy(&jvm.stderr));
+    let cases = String::from_utf8(jvm.stdout).unwrap();
+    assert_eq!(cases.lines().count(), 8);
+    let cp = class_path();
+    for name in cases.lines() {
+        for merge in [0, u64::MAX] {
+            let ask = |past| bmc::check(&cp, "lo/Limits", name, &Options {
+                unwind: 2, merge_after: merge, merge_heaps_after: merge, past,
+                max_array_length: i32::MAX as u32, timeout: Duration::from_secs(2), ..Options::default()
+            }).unwrap();
+            let within = ask(Past::GivenUp(Duration::MAX));
+            let loops = within.exhausted.iter().map(|it| (it.class.replace('.', "/"), it.method.clone(), it.pc)).collect();
+            for result in [within, ask(Past::FromEntry(Arc::new(loops))), ask(Past::Covered)] {
+                assert_ne!(result.verdict, Verdict::Verified, "{name}, merging after {merge}: {}", result.summary());
+            }
+        }
+    }
 }
 
 /// Each claim that holds is proved by an invariant, wherever it is looked for, and no claim that a late iteration breaks is.
