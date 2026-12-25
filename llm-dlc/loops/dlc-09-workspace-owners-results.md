@@ -6,7 +6,7 @@ entries and for a damaged one. It now tells the two apart and keeps every worksp
 
 ## Before and after
 
-All inputs are made up. "Offered" means named in the printed command and counted as reclaimable.
+The inputs in this table are made up. "Offered" means named in the printed command and counted as reclaimable.
 
 | The brief queue | Before | After |
 | --- | --- | --- |
@@ -27,8 +27,10 @@ commands use the same answer.
 The last row but one names an owner that the audit didn't know before. A brief that names no workspace will run in the shared one, so that one
 is kept while such a brief waits or runs. A test compares this with the queue's own reader for every order of the settings.
 
-A run enters the queue only once it has a record, so a live entry without one has lost it. None is missing or damaged in
-today's queue, where the old and the new code find the same owners.
+A run enters the queue only once it has a record, so a live entry without one has lost it.
+
+One comparison used real records, read only: on 25 December 2026 the old and the new code found the same six owners in this
+machine's queue, and none of its run records was missing or damaged.
 
 ## After the person's confirmation
 
@@ -48,7 +50,13 @@ in it has landed and no process is in it. Whether an open round should keep a wo
 
 ## Checks and stopping point
 
+The implementation is the commits "Keep a workspace whose owner can't be established" (`48ee70039c0a6e6e195b3656ffdcba5651ff8fef`)
+and "Know every workspace the brief queue will use, and check it once more" (`6d7be6586fe6e424e06b7cf76a065ac8aa045f81`).
+
 [The quick tests](../tools/test_prune_workspaces.py) `QueueOwners` and `OwnersInTheAudit` take 0.05 s. Everything that forgets or
 deletes is replaced there, and the tests count its calls. No real workspace was audited, and none was removed.
+`python3 lib/tools/test_costs.py run --changed` passed 1,946 quick tests in 190 targets and 192 replays for both commits, in run
+`bb79939fb3934749b8dba386ead8fcc3`. Lint, the guide links and the landing preview passed.
 
-The goal of the brief is met. The slower tests that use real `jj` repositories haven't been judged on this revision.
+The goal of the brief is met. The 1,374 slower tests that the selection left out haven't been judged on this revision, among them
+those of this command with real `jj` repositories. Integration is separate.

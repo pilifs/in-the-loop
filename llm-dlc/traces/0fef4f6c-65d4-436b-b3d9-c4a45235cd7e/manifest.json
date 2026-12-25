@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2026-12-25T16:59:10.796Z",
-  "duration_seconds": 205345,
+  "ended": "2026-12-25T17:00:25.034Z",
+  "duration_seconds": 205419,
   "stats": {
-    "turns": 57,
-    "api_calls": 1199,
-    "tool_calls": 1645,
+    "turns": 58,
+    "api_calls": 1202,
+    "tool_calls": 1648,
     "tool_errors": 27,
     "compactions": 11,
     "peak_context_tokens": 567004,
     "usage": {
-      "input_tokens": 2506,
-      "output_tokens": 1874667,
-      "cache_read_input_tokens": 385317003,
-      "cache_creation_input_tokens": 6694636
+      "input_tokens": 2514,
+      "output_tokens": 1877618,
+      "cache_read_input_tokens": 386342789,
+      "cache_creation_input_tokens": 6699720
     }
   },
   "tools": {
-    "Bash": 1610,
+    "Bash": 1613,
     "TaskStop": 12,
     "ToolSearch": 8,
     "Skill": 4,
@@ -203,24 +203,24 @@
     {
       "index": 11,
       "started": "2026-12-25T15:23:13.030Z",
-      "ended": "2026-12-25T16:59:10.796Z",
-      "turns": 5,
-      "api_calls": 61,
+      "ended": "2026-12-25T17:00:25.034Z",
+      "turns": 6,
+      "api_calls": 64,
       "usage": {
-        "input_tokens": 132,
-        "output_tokens": 100690,
-        "cache_read_input_tokens": 12258910,
-        "cache_creation_input_tokens": 318079
+        "input_tokens": 140,
+        "output_tokens": 103641,
+        "cache_read_input_tokens": 13284696,
+        "cache_creation_input_tokens": 323163
       },
-      "peak_context_tokens": 339630
+      "peak_context_tokens": 344714
     }
   ],
   "log": {
-    "sha256": "10ff82330e79726dc32c868a60ca68e3913af319e1c9f09bc2d74455c4a9c358",
-    "bytes": 13955598,
-    "lines": 12947,
+    "sha256": "f0e70deaa8178873f0c25259715e962c78ddc6c00986501998c1365ba094ca94",
+    "bytes": 13975107,
+    "lines": 12975,
     "gzip_bytes": null,
-    "cutId": "ff67672a10dee29f0b4169800faec03263b8660dec8e7dad48e3d689a4e5be34",
+    "cutId": "0cb6692395ec4d46040bfd24623438213ffbb70bf909dd6ae3ae1a40399bf783",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -953,6 +953,14 @@
       "summary": "Know every workspace the brief queue will use, and check it once more",
       "body": "A brief that waits and names no workspace runs in the one that its admission pinned, the queue's defaults or the built-in setting gives. The audit took that one for unowned. It now follows the same order as the queue's settings, and a test compares the two. The built-in name moved to factory/base, because the landing area may not import the queue's code.\n\nEntries without a name or a known state, broken archive records, and run records that lack a workspace field or belong to another run no longer pass for sound ones. Ownership is read again after jj has forgotten a workspace, before its folder is removed. If it has an owner by then, the folder stays and the message says so. la-r found these cases in review.\n\nVerified with quick tests on made-up workspaces, the quick tests and replays that the series reaches, lint and the guide links. On today's queue the owners are the same as before. The slower tests haven't been judged on this commit.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "10ff82330e79726dc32c868a60ca68e3913af319e1c9f09bc2d74455c4a9c358"
+    },
+    {
+      "change_id": "vunmwwrtwoxosovstruokrtlltwzmtls",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record the checks of the workspace owner fix",
+      "body": "The results page now names the two commits, the quick test run and the number of slower tests that weren't run. It also says that one comparison, of the owners in this machine's queue, read real records.\n\nOnly the page changed. The guide links were checked.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "f0e70deaa8178873f0c25259715e962c78ddc6c00986501998c1365ba094ca94"
     }
   ],
   "logs": {
@@ -1727,6 +1735,15 @@
       "lines": 12947,
       "gzip_bytes": null,
       "cutId": "ff67672a10dee29f0b4169800faec03263b8660dec8e7dad48e3d689a4e5be34",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "f0e70deaa8178873f0c25259715e962c78ddc6c00986501998c1365ba094ca94": {
+      "url": null,
+      "bytes": 13975107,
+      "lines": 12975,
+      "gzip_bytes": null,
+      "cutId": "0cb6692395ec4d46040bfd24623438213ffbb70bf909dd6ae3ae1a40399bf783",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }
