@@ -9,22 +9,55 @@ On 2026-11-23 two faults of the checker were fixed that could let it prove a fal
     again.py manifest CREATED [REVISION [ROWS]]   the batch that runs them all, a job an example
     again.py beside CREATED [REVISION [ROWS]]     the batch for the answers beside the route: the job each rests on, once more
     again.py layout CREATED [REVISION [ROWS]]     the batch for the older layout, a job an example
+    again.py stored NNN [SECONDS]              the same for the tasks of NNN whose answer is a receipt outside receipts/
+    again.py selectors NNN [SECONDS]           the same for the tasks of NNN that the selector tool decided, case by case
+    again.py outside CREATED [REVISION [ROWS]]    the batch for those two kinds, a job an example
+    again.py experiments NNN                   run the experiment scripts of NNN again and compare what the checker printed
+    again.py statements CREATED [REVISION [ROWS]] the batch for those, a job an example
     again.py single JOB                        a queued job of its own (VF-002) without its condition, for `submit --from-file`
-    again.py queued [REVISION]                 what the queue has of the three batches: rows on REVISION, rows that still wait
+    again.py queued [REVISION]                 what the queue has of the batches: rows on REVISION, rows that still wait
 
 REVISION is the commit whose checker and whose copy of this script a job uses. It takes the place of the condition
 "after the landings of the briefs", which a job cannot have beside it. ROWS (105,197,...) names the rows that get it:
 the user releases the recheck in portions, and a job with a revision waits for nothing but its priority. A row of
-`manifest` or `beside` that is not named stays as it was queued. A row of `layout` that is not named is left out, since
-that batch was never queued. Name every row released so far each time, so that the committed batch says what the
+`manifest` or `beside` that is not named stays as it was queued. A row of `layout`, `outside` or `statements` that is not
+named is left out, since those batches were never queued. Name every row released so far each time, so that the committed batch says what the
 queue has. Leaving a row out later takes nothing back: its job with the revision stays the row's.
 
-`run` exits 1 if the build failed, a task gave no verdict, the source claim, revisions, engine, verdict or
-obligations changed, or a decided task left no statistics of the checker. The report records the build exit code
-separately. Full receipts are kept for tasks with changed or missing results. All of them together would take 107 MB.
+`run` exits 1 if the build failed, a task gave no verdict, the source claim, revisions, engine, solver setting,
+verdict or obligations changed, or a decided task left no statistics of the checker. The report records the build
+exit code separately. Full receipts are kept for tasks with changed or missing results. All of them together would take 107 MB.
 Of every other decided task the report keeps the checker's statistics (`statistics`: the proof's line and `search`,
 whose `native` part counts the rules a proof used). A proof that only a new rule reaches gives the same verdict, and
 nothing else shows it afterwards.
+
+A task is asked with the solver its stored answer came from. 128 of the tasks were decided with Bitwuzla
+(JVMCONTRACT_SOLVER=bitwuzla-finite or bitwuzla-words, rows 310 and 313 to 331), and one of them, 310's
+clock-fix-observed, took 8 seconds that way and did not end in 600 with the checker's own choice (brief 18, 13
+December). The setting is read from the stored attempt's record of the checker, so `run` builds once for each setting
+among its tasks, and a new answer made with another setting is not the same answer. Bitwuzla itself is found as the
+checker finds it: JVMCONTRACT_BITWUZLA, or ~/tools/bitwuzla/current as in November's jobs.
+
+Not every task's answer is a receipt under receipts/ (round prf-2, 71 tasks of 12 examples). Twelve are receipts that
+only a stage folder under records/ or a job's results keep: stored.json names the file of each, and `stored NNN` asks
+them through build.py as `run` does, into results/stored. The other 59 were decided by the selector tool
+(`build.py NNN --native-selectors`), which proves a claim for each value of its selector and keeps a result under
+records/native-selectors. `selectors NNN` runs the tool once for each revision and compares with the newest decided
+result of each task: the claim, the revision, the entry, the guard, the assertion, the bounds, the admitted values, the
+status, and the status of every case both results have. A proved task must have proved every admitted value. A refuted
+one names its first counterexample, which may be another value than the stored one. Today's tool proves every
+admitted value before it looks for that one, where the tool of November stopped at it: 13,614 cases, not 6,684. The tool writes into the
+example: the new run is moved to results/selectors, with every case as the checker printed it (packed, as the tool
+packs it), and a case without the checker's statistics fails the run as a task without them does.
+
+Some pages rest a label or the proof of a part on what an experiment script printed, outside any task (round prf-2,
+part 2). experiments.json names them, an example at a time: the script as its job of November ran it, and the folder
+with the stored outputs. `experiments NNN` runs each script and compares every stored file that holds what the checker
+printed (also inside a pack) with the new file of the same name: the target, the domain, the assumption, the assertion
+and the verdict. A script that takes no folder writes where the stored outputs are, so those are moved aside for the
+run and put back after it. Either way the new outputs go to results/experiments, and a decided one without the
+checker's statistics fails the run. An experiment runs with the checker's own solver unless the table names the one
+its job set (308, whose pilot.py takes the cached jars, the JDK and the checker as arguments).
 
 An example of the older layout keeps one result.json in its own folder. `run NNN` keeps the whole new record in
 results/older-layout, also when nothing changed. That record leaves out the counts that are lists, so the report keeps
@@ -33,6 +66,7 @@ as for a task. (The effect and joint runs, 170 to 172 and 190 to 195, have none:
 It then puts the example's own files back, so that a second run compares with the stored answer too.
 """
 import collections
+import fnmatch
 import functools
 import json
 import os
@@ -40,6 +74,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tarfile
 import time
 from pathlib import Path
 
@@ -59,6 +94,10 @@ LAYOUT_AFTER = ["proof-01-arithmetic", "proof-03-stateful-io"]
 # What the text of a domain says since November and always held: the harness reads every array's length first and makes
 # each array on its own.
 SAID_SINCE = (", not null", "; no two the same array")
+SOLVER, BITWUZLA = "JVMCONTRACT_SOLVER", "JVMCONTRACT_BITWUZLA"  # lib/src/bmc/sat.rs and bitwuzla.rs
+OUTSIDE = "older-answers-outside-receipts"
+STORED, SELECTORS = "stored", "selectors"  # the two kinds of that batch, and their folders under results/
+STATEMENTS, EXPERIMENTS = "older-experiment-statements", "experiments"
 
 
 def receipts(task: Path) -> dict[str, dict]:
@@ -130,6 +169,33 @@ def statistics(attempt: Path) -> list[dict] | None:
         return None
 
 
+def solvers(attempt: Path) -> list[str | None]:
+    """The solver settings an attempt of a task ran with: JVMCONTRACT_SOLVER in the environment that its record of the
+    checker names for each check. None is the checker's own choice. An attempt without that record names nothing."""
+    try:
+        said = json.loads((attempt / "records/verifier.json").read_text())
+        records = [said["record"]] if "record" in said else said["records"]
+        return list(dict.fromkeys(((r.get("identities") or {}).get("environment") or {}).get(SOLVER) or None for r in records))
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        return []
+
+
+def environment(solver: str | None) -> dict[str, str]:
+    """What build.py runs in for tasks of one solver setting. build.py passes both variables on to the checker. A
+    setting this process happens to have is none of a task whose stored answer came from the checker's own choice."""
+    env = {k: v for k, v in os.environ.items() if k != SOLVER}
+    if solver:
+        env[SOLVER] = solver
+    if solver and solver.startswith("bitwuzla"):
+        if not env.get(BITWUZLA):  # also when it is set and empty, which names no library
+            env[BITWUZLA] = str(Path.home() / "tools/bitwuzla/current")
+        if not Path(env[BITWUZLA]).exists():
+            print(f"{SOLVER}={solver}: no Bitwuzla at {env[BITWUZLA]}. Its tasks will give no verdict. Set {BITWUZLA}.", file=sys.stderr)
+    else:
+        env.pop(BITWUZLA, None)  # so that a record of another solver names no library it never loaded
+    return env
+
+
 def logged(number: str, since: float) -> list[dict] | None:
     """The same for an example of the older layout. build.py leaves out of its record every count that is a list (the
     cycles of a timestamp, for one), so this reads what each command printed, which a queue job keeps in the attempt's
@@ -160,6 +226,38 @@ def old() -> dict[str, dict[str, dict]]:
         if last and not any(fixed((r["attempt"].get("pipeline") or {}).get("sourceCommit")) for r in found.values()
                             if (r.get("conclusion") or {}).get("status") in DECIDED):
             rows[task.parents[1].name][task.name] = last
+    return dict(rows)
+
+
+def stored() -> dict[str, dict]:
+    """{example folder: {"limit": the checker's seconds, "tasks": {task: its stored receipt}}} for decided answers of an
+    older checker that are kept outside receipts/, from stored.json. A task that a batch of receipts asks is left out."""
+    asked, rows = old(), {}
+    for example, row in json.loads((HERE / f"{STORED}.json").read_text()).items():
+        tasks = {t: ROOT / path for t, path in row["tasks"].items() if t not in asked.get(example, {})}
+        for task, path in tasks.items():
+            receipt = json.loads(path.read_text()) if path.is_file() else {}
+            if (receipt.get("conclusion") or {}).get("status") not in DECIDED or fixed((receipt["attempt"].get("pipeline") or {}).get("sourceCommit")):
+                raise SystemExit(f"{STORED}.json, {example}, task {task}: {path.relative_to(ROOT)} is no decided answer of an older checker")
+        if tasks:
+            rows[example] = {"limit": row.get("limit"), "tasks": tasks}
+    return rows
+
+
+def old_selectors() -> dict[str, dict[str, Path]]:
+    """{example folder: {task: its newest decided result of the selector tool}} where no checker with both fixes decided
+    the task that way and no batch of receipts asks it."""
+    asked, found = old(), collections.defaultdict(list)
+    # The tool writes under records/native-selectors. A campaign's stage can keep its run one folder deeper (363).
+    paths = [p for under in ("native-selectors", "*/selectors") for p in ROOT.glob(f"examples/[0-9]*/records/{under}/*/*/tasks/*/result.json")]
+    for path in sorted(paths, key=lambda p: p.parents[2].name):  # by the run's name, which starts with its time
+        record = json.loads(path.read_text())
+        if record.get("schema") == "native-selector-proof/v1" and record.get("status") in DECIDED:
+            found[path.relative_to(ROOT).parts[1], path.parent.name].append((path, fixed((record.get("checker") or {}).get("commit"))))
+    rows = collections.defaultdict(dict)
+    for (example, task), results in sorted(found.items()):
+        if task not in asked.get(example, {}) and not any(later for _, later in results):
+            rows[example][task] = results[-1][0]
     return dict(rows)
 
 
@@ -212,11 +310,11 @@ def old_layout() -> dict[str, dict]:
     return rows
 
 
-def report(folder: Path, build: subprocess.CompletedProcess, rows: dict[str, dict]) -> int:
+def report(folder: Path, build: subprocess.CompletedProcess, rows: dict[str, dict], to: Path | None = None) -> int:
     changed = [t for t, r in rows.items() if not r["same"]]
     # An effect or joint run of the older layout has no such key: the checker prints no statistics for it.
     blind = [t for t, r in rows.items() if r["after"] and "statistics" in r and not r["statistics"]]
-    (HERE / "results" / f"{folder.name[:3]}.json").write_text(json.dumps(
+    ((to or HERE / "results") / f"{folder.name[:3]}.json").write_text(json.dumps(
         {"example": folder.name, "buildExit": build.returncode, "tasks": rows, "changed": changed, "withoutStatistics": blind}, indent=1) + "\n")
     print(f"{folder.name}: {len(rows) - len(changed)} of {len(rows)} verdicts are the same" + (f"; changed or missing: {', '.join(changed)}" if changed else "")
           + (f"; decided without statistics of the checker: {', '.join(blind)}" if blind else ""))
@@ -243,7 +341,7 @@ def run_layout(number: str) -> int:
     shutil.rmtree(out, ignore_errors=True)
     out.mkdir(parents=True)
     try:
-        build = subprocess.run([sys.executable, "examples/tools/build.py", number], cwd=ROOT, stdout=subprocess.PIPE, text=True)
+        build = subprocess.run([sys.executable, "examples/tools/build.py", number], cwd=ROOT, env=environment(None), stdout=subprocess.PIPE, text=True)
         print(build.stdout, flush=True)
         after = json.loads((folder / "result.json").read_text())
         if (after.get("attempt") or {}).get("id") in (None, (before.get("attempt") or {}).get("id")):
@@ -267,28 +365,235 @@ def run_layout(number: str) -> int:
     return report(folder, build, {LAYOUT: row})
 
 
-def run(number: str, tasks: list[str], seconds: str | None) -> int:
+def run(number: str, tasks: list[str], seconds: str | None, kept: dict[str, Path] | None = None) -> int:
+    """KEPT names the stored receipt of each task, for answers kept outside receipts/. build.py writes the new one
+    under receipts/ either way."""
     folder = next(ROOT.glob(f"examples/{number}-*"))
     before = {t: receipts(folder / "receipts" / t) for t in tasks}
-    out = HERE / "results"
-    out.mkdir(exist_ok=True)
-    build = subprocess.run([sys.executable, "examples/tools/build.py", number, "--tasks", ",".join(tasks),
-                            *(["--checker-seconds", seconds] if seconds else [])], cwd=ROOT, stdout=subprocess.PIPE, text=True)
-    said = build.stdout
-    print(said, flush=True)
+    then, asked = {}, {}
+    for task, found in before.items():
+        then[task] = json.loads(kept[task].read_text()) if kept else newest(found)
+        attempt = kept[task].parent if kept else then[task] and folder / "receipts" / task / next(k for k, v in found.items() if v is then[task])
+        named = solvers(attempt) if attempt else []
+        if len(named) > 1:
+            raise SystemExit(f"{folder.name}, task {task}: the stored answer names more than one solver setting ({named}), so it can't be asked as it was")
+        asked[task] = named[0] if named else None
+    out = HERE / "results" / STORED if kept else HERE / "results"
+    out.mkdir(parents=True, exist_ok=True)
+    builds = []
+    for solver in dict.fromkeys(asked.values()):  # a build for each setting, in the order of the tasks
+        builds.append(subprocess.run([sys.executable, "examples/tools/build.py", number, "--tasks", ",".join(t for t in tasks if asked[t] == solver),
+                                      *(["--checker-seconds", seconds] if seconds else [])], cwd=ROOT, env=environment(solver), stdout=subprocess.PIPE, text=True))
+        print(builds[-1].stdout, flush=True)
+    said = "".join(b.stdout for b in builds)
+    build = subprocess.CompletedProcess([], next((b.returncode for b in builds if b.returncode), 0), stdout=said)
     rows = {}
     for task in tasks:
         here = folder / "receipts" / task
         new = {k: v for k, v in receipts(here).items() if k not in before[task]}
         now = newest(new)
-        rows[task] = compare(newest(before[task]), now)
+        attempt = now and here / next(k for k, v in new.items() if v is now)
+        rows[task] = compare(then[task], now)
+        named = (solvers(attempt) or [None]) if now else []
+        rows[task]["solver"] = {"before": asked[task], "after": named[0] if len(named) == 1 else named or None}
+        if now and named != [asked[task]]:
+            rows[task]["same"] = False  # the same verdict from another solver is another answer than the stored one
         # After the comparison, which they are no part of: the counts differ from run to run.
-        rows[task]["statistics"] = now and statistics(here / next(k for k, v in new.items() if v is now))
+        rows[task]["statistics"] = now and statistics(attempt)
         if not rows[task]["same"]:
             rows[task]["said"] = [line for line in said.splitlines() if f"task {task}" in line and "running" not in line]
             for attempt in new:
                 shutil.copytree(here / attempt, out / "changed" / folder.name / task / attempt)
-    return report(folder, build, rows)
+    return report(folder, build, rows, out)
+
+
+def selected(result: dict) -> dict:
+    """What a result of the selector tool asked and said, without what differs from run to run."""
+    identity = result["identity"]
+    return {"claimKey": identity["sourceClaim"], "revisions": identity["revisions"], "expected": identity.get("expected"),
+            **{k: result.get(k) for k in ("entry", "guard", "parameter", "assertion", "bounds", "envelope", "admitted", "status")}}
+
+
+def compare_selectors(before: dict, after: dict | None) -> dict:
+    """One task's line for the selector tool. A proved task has every admitted value proved. A refuted one stops at
+    its first counterexample, so only the cases both results have are held against each other."""
+    def line(result):
+        return {**selected(result), "admitted": len(result["admitted"]), "checked": len(result["checked"]),
+                "inputsKey": result["identity"].get("inputsKey"), "checker": result.get("checker")}
+    row = {"before": line(before), "after": after and {**line(after), "seconds": after.get("wallSeconds")}}
+    if after is None:
+        return {**row, "same": False}
+    then, now = ({c["selector"]: c["status"] for c in r["checked"]} for r in (before, after))
+    differing = sorted(s for s in then.keys() & now.keys() if then[s] != now[s])
+    whole = after["status"] != "established" or (set(now) == set(after["admitted"]) and set(now.values()) == {"established"})
+    return {**row, "cases": differing, "same": selected(before) == selected(after) and not differing and whole}
+
+
+def case_statistics(result: dict, run: Path) -> dict | None:
+    """Where the cases of a new selector result are kept, if every one of them left the checker's statistics. They stay
+    as the tool wrote them, one output a case in the run's pack: 6,684 cases in all, a few hundred KB packed."""
+    from targets import case_pack
+
+    for case in result["checked"]:
+        try:
+            printed = json.loads(case_pack.read(run, case["raw"]))
+        except Exception:  # the pack's reader refuses a missing or unreadable case with an error of its own
+            return None
+        if counted(searches(printed)) is None:
+            return None
+    return {"cases": len(result["checked"]), "kept": str(run.relative_to(HERE))} if result["checked"] else None
+
+
+def run_selectors(number: str, seconds: str | None) -> int:
+    folder = next(ROOT.glob(f"examples/{number}-*"), None)
+    before = {task: json.loads(path.read_text()) for task, path in (old_selectors().get(folder.name) or {}).items()} if folder else {}
+    if not before:
+        raise SystemExit(f"{number}: no task that only the selector tool of an older checker decided")
+
+    def runs() -> set[Path]:
+        return {p for p in folder.glob("records/native-selectors/*/*") if p.is_dir()}
+
+    kept, builds, after = runs(), [], {}
+    out = HERE / "results" / SELECTORS
+    shutil.rmtree(out / folder.name, ignore_errors=True)
+    (out / folder.name).mkdir(parents=True)
+    # The tool takes the tasks of one revision, and one limit of cases for all of them. A task whose guard admits
+    # more values than the tool's own limit was asked with a higher one (341), and without it the tool refuses.
+    calls = dict.fromkeys((r["revision"], r.get("maxCases")) for r in before.values())
+    own = folder / "records/native-selectors"
+    absent = [d for d in (own, *(own / revision for revision, _ in calls)) if not d.exists()]
+    try:
+        for revision, limit in calls:
+            tasks = [t for t, r in before.items() if (r["revision"], r.get("maxCases")) == (revision, limit)]
+            builds.append(subprocess.run([sys.executable, "examples/tools/build.py", number, "--native-selectors", ",".join(tasks),
+                                          *(["--max-cases", str(limit)] if limit else []), *(["--checker-seconds", seconds] if seconds else [])],
+                                         cwd=ROOT, env=environment(None), stdout=subprocess.PIPE, text=True))
+            print(builds[-1].stdout, flush=True)
+    finally:
+        for new in sorted(runs() - kept):  # out of the example, so that a second run compares with the stored results too
+            run = out / folder.name / new.parent.name / new.name
+            run.parent.mkdir(exist_ok=True)
+            shutil.move(new, run)
+            for result in run.glob("tasks/*/result.json"):
+                after[result.parent.name] = (json.loads(result.read_text()), run)
+        for made in reversed(absent):  # a stage keeps 363's stored runs elsewhere: the tool's own folder was not there
+            if made.is_dir() and not any(made.iterdir()):
+                made.rmdir()
+    rows = {}
+    for task, then in before.items():
+        now, run = after.get(task, (None, None))
+        rows[task] = compare_selectors(then, now)
+        if now:
+            rows[task]["statistics"] = case_statistics(now, run)
+    build = subprocess.CompletedProcess([], next((b.returncode for b in builds if b.returncode), 0), stdout="".join(b.stdout for b in builds))
+    return report(folder, build, rows, out)
+
+
+def printed(data: bytes) -> list[dict] | None:
+    """What the checker printed for one question, if DATA is that: a list of checks, each with a target and a verdict."""
+    try:
+        said = json.loads(data)
+    except ValueError:
+        return None
+    return said if isinstance(said, list) and said and all(isinstance(c, dict) and "target" in c and "verdict" in c for c in said) else None
+
+
+def outputs(where: Path) -> dict[str, list[dict]]:
+    """{file: what the checker printed into it} for one file, or for every file below a folder and in its packs."""
+    if where.is_file():
+        return {where.name: said} if (said := printed(where.read_bytes())) else {}
+    found = {}
+    for path in sorted(p for p in where.rglob("*") if p.is_file()):
+        name = str(path.relative_to(where))
+        if path.name.endswith(".tar.gz"):
+            with tarfile.open(path) as pack:
+                for member in pack.getmembers():
+                    if member.isfile() and (said := printed(pack.extractfile(member).read())):
+                        found[f"{name}:{member.name}"] = said
+        elif said := printed(path.read_bytes()):
+            found[name] = said
+    return found
+
+
+def compare_outputs(before: list[dict], after: list[dict] | None) -> dict:
+    """One stored output against the new one of the same name."""
+    def stated(checks):
+        return [{k: c.get(k) for k in ("target", "domain", "assume", "assert", "verdict")} for c in checks]
+
+    row = {"before": stated(before), "after": after and stated(after)}
+    return {**row, "same": bool(after) and row["before"] == row["after"]}
+
+
+def command(run: list[str], new: Path) -> list[str]:
+    """An experiment's command for this run. {output} is the folder for its new files. {jdk21} and {checker} are
+    what a script of November took as arguments where the later ones ask the runtime and the job themselves."""
+    named = {"{output}": lambda: str(new)}
+    if any("{jdk21}" in a for a in run):
+        from targets import runtime_jdk
+
+        if not (home := runtime_jdk.home("21")):
+            raise SystemExit("no JDK 21 for the experiment")
+        named["{jdk21}"] = lambda: home
+    if any("{checker}" in a for a in run):
+        if not os.environ.get("JVMCONTRACT"):
+            raise SystemExit("JVMCONTRACT names no checker: a job with `requires jvmcontract` sets it")
+        named["{checker}"] = lambda: os.environ["JVMCONTRACT"]
+    said = [sys.executable if a == "python3" else a for a in run]
+    for name, value in named.items():
+        said = [a.replace(name, value()) for a in said]
+    return said
+
+
+def experiments() -> dict[str, dict]:
+    return json.loads((HERE / f"{EXPERIMENTS}.json").read_text())
+
+
+def asked(experiment: dict) -> dict[str, list[dict]]:
+    """The stored outputs of an experiment that a run of today asks again."""
+    return {file: said for file, said in outputs(ROOT / experiment["stored"]).items()
+            if not any(fnmatch.fnmatch(file, pattern) for pattern in experiment.get("without", []))}
+
+
+def run_experiments(number: str) -> int:
+    example = next((e for e in experiments() if e.startswith(number + "-")), None)
+    if example is None:
+        raise SystemExit(f"{number}: {EXPERIMENTS}.json names no experiment of this example")
+    folder, out = ROOT / "examples" / example, HERE / "results" / EXPERIMENTS
+    table = experiments()[example]["experiments"]
+
+    def aside(name: str) -> Path:
+        return out / example / f"{name}.stored"
+
+    for name, experiment in table.items():  # a run that was killed left the stored outputs aside
+        if aside(name).exists() and not (ROOT / experiment["stored"]).exists():
+            shutil.move(aside(name), ROOT / experiment["stored"])
+    shutil.rmtree(out / example, ignore_errors=True)
+    (out / example).mkdir(parents=True)
+    rows, runs = {}, []
+    for name, experiment in table.items():
+        stored, new = ROOT / experiment["stored"], out / example / name
+        before, argv = asked(experiment), command(experiment["run"], new)
+        here = not any("{output}" in a for a in experiment["run"])  # the script writes where the stored outputs are
+        if here:
+            shutil.move(stored, aside(name))
+        else:
+            new.mkdir()
+        try:
+            runs.append(subprocess.run(argv, cwd=ROOT, env=environment(experiment.get("solver")), stdout=subprocess.PIPE, text=True))
+        finally:
+            if here:
+                if stored.exists():
+                    shutil.move(stored, new)
+                shutil.move(aside(name), stored)
+        after = outputs(new) if new.exists() else {}
+        print(runs[-1].stdout, flush=True)
+        for file, said in before.items():
+            now = after.get(file)
+            rows[f"{name}/{file}"] = row = compare_outputs(said, now)
+            if now and any(c["verdict"] in ("verified", "violation") for c in now):
+                row["statistics"] = {"kept": str(new.relative_to(HERE))} if counted(searches(now)) else None
+    build = subprocess.CompletedProcess([], next((r.returncode for r in runs if r.returncode), 0), stdout="".join(r.stdout for r in runs))
+    return report(folder, build, rows, out)
 
 
 def pinned(document: dict, revision: str | None, rows: list[str] | None, queued: bool = True) -> dict:
@@ -404,6 +709,70 @@ def layout(created: str, revision: str | None = None, portion: list[str] | None 
                   revision, portion, queued=False)
 
 
+def outside(created: str, revision: str | None = None, portion: list[str] | None = None) -> dict:
+    """A job an example, for the task answers that are kept outside receipts/. The tool's own limit of 90 seconds a case
+    is what most stored selector results had (354 and 359 had 30), and two CPUs and 3 GB are what their jobs had at most."""
+    where = HERE.relative_to(ROOT)
+    rows = []
+
+    def row(example: str, kind: str, count: int, limit: int | None, spent: float, outputs: list) -> dict:
+        minutes = 5 + round(2 * spent / 60)
+        builds = "upstream-build" in (ROOT / "examples" / example / "target.json").read_text()
+        return {"row": example[:3], "vars": {"example": example, "kind": kind, "count": str(count), "limit": f" {limit}" if limit else ""},
+                "override": {"resources": {"cpus": 2.0, "memory": "3G", "duration": f"{minutes}m", "timeout": f"{3 * minutes}m"}, "outputs": outputs,
+                             **({"requires": [*REQUIRES, "maven"]} if builds else {})}}
+
+    for example, kept in stored().items():
+        spent = sum(float(json.loads(p.read_text())["attempt"].get("seconds") or 0) for p in kept["tasks"].values())
+        rows.append(row(example, STORED, len(kept["tasks"]), kept["limit"], spent,
+                        [f"{where}/results/{STORED}/{example[:3]}.json", {"path": f"{where}/results/{STORED}/changed", "required": False}]))
+    for example, tasks in old_selectors().items():
+        # The tool of November stopped at the first counterexample. Today's proves every admitted value first, two
+        # at a time on a job's two CPUs: 13,614 cases where the stored results have 6,684.
+        results = [json.loads(p.read_text()) for p in tasks.values()]
+        spent = sum(max(w, w * len(r["admitted"]) / max(1, len(r["checked"])) / 2) for r in results for w in [float(r.get("wallSeconds") or 0)])
+        rows.append(row(example, SELECTORS, len(tasks), None, spent, [f"{where}/results/{SELECTORS}/{example[:3]}.json", f"{where}/results/{SELECTORS}/{example}"]))
+    return pinned({"schema": "itl-job-batch/v1", "batch": OUTSIDE, "title": "Older answers kept outside the receipts on today's checker", "created": created,
+            "submitted": {"by": "the recheck of older proofs"},
+            "template": {
+                "title": "Decide {count} older tasks of example {row} again ({kind})",
+                "description": "VF-055: the checker had two faults until 2026-11-23 that could prove a false claim. This runs the tasks of {example} "
+                               "that only an older checker has decided and whose answers are kept outside its receipts ({kind}), with the current one, "
+                               "and compares each answer with the stored one.",
+                "purpose": "verify", "workload": "verification",
+                "priority": -1, "labels": {"capability": ["jvmcontract:prove"]}, "links": {"findings": ["VF-055"], "examples": ["{row}"], "afterBriefs": LAYOUT_AFTER},
+                "expected": "every answer is the same as the stored one, every decided task leaves the checker's statistics, and the script exits 0",
+                "requires": REQUIRES,
+                "steps": [{"name": "run and compare", "run": f"python3 {where}/again.py {{kind}} {{row}}{{limit}}"}]},
+            "rows": sorted(rows, key=lambda r: r["row"])}, revision, portion, queued=False)
+
+
+def statements(created: str, revision: str | None = None, portion: list[str] | None = None) -> dict:
+    """A job an example, for what its experiment scripts printed. The resources are those of the jobs of November,
+    with room: no job has run these scripts since."""
+    where = HERE.relative_to(ROOT)
+    rows = []
+    for example, row in experiments().items():
+        count = sum(len(asked(experiment)) for experiment in row["experiments"].values())
+        builds = "upstream-build" in (ROOT / "examples" / example / "target.json").read_text()
+        rows.append({"row": example[:3], "vars": {"example": example, "count": str(count), "scripts": str(len(row["experiments"]))},
+                     "override": {"resources": row["resources"], **({"requires": [*REQUIRES, "maven"]} if builds else {}),
+                                  "outputs": [f"{where}/results/{EXPERIMENTS}/{example[:3]}.json", f"{where}/results/{EXPERIMENTS}/{example}"]}})
+    return pinned({"schema": "itl-job-batch/v1", "batch": STATEMENTS, "title": "Older statements of experiment scripts on today's checker", "created": created,
+            "submitted": {"by": "the recheck of older proofs"},
+            "template": {
+                "title": "Ask {count} older statements of example {row}'s experiments again",
+                "description": "VF-055: the checker had two faults until 2026-11-23 that could prove a false claim. The page of {example} rests on {count} "
+                               "answers that an older checker gave in experiments outside its tasks' receipts ({scripts} of them). This runs each experiment "
+                               "with the current checker and compares every answer with the stored one.",
+                "purpose": "verify", "workload": "verification",
+                "priority": -1, "labels": {"capability": ["jvmcontract:prove"]}, "links": {"findings": ["VF-055"], "examples": ["{row}"], "afterBriefs": LAYOUT_AFTER},
+                "expected": "every answer is the same as the stored one, every decided one leaves the checker's statistics, and the script exits 0",
+                "requires": REQUIRES,
+                "steps": [{"name": "run and compare", "run": f"python3 {where}/again.py {EXPERIMENTS} {{row}}"}]},
+            "rows": sorted(rows, key=lambda r: r["row"])}, revision, portion, queued=False)
+
+
 def single(job: str) -> dict:
     """A queued job that is no row of a batch, as a new one that takes its place: without its ID, its date and the
     condition `afterBriefs`. `pipeline.py submit --from-file FILE --revision REVISION` gives it the revision."""
@@ -422,7 +791,7 @@ def queued(revision: str | None = None) -> list[str]:
     run on REVISION, how many still wait for briefs, and the rows that do neither, that the map lacks, or that a later
     submission left out (the map lists those as withdrawn and keeps their jobs). Reading only."""
     lines = []
-    for document in (manifest(""), beside(""), layout("")):
+    for document in (manifest(""), beside(""), layout(""), outside(""), statements("")):
         name, rows = document["batch"], [r["row"] for r in document["rows"]]
         at = ROOT / "verification/batches" / f"{name}.json"
         if not at.is_file():
@@ -446,18 +815,42 @@ def queued(revision: str | None = None) -> list[str]:
 def main(argv: list[str]) -> int:
     if argv[:1] == ["list"]:
         rows = old()
+        own = collections.defaultdict(list)
         for example, tasks in rows.items():
             print(f"{example}: {', '.join(tasks)}")
+            for task, receipt in tasks.items():
+                for solver in solvers(ROOT / "examples" / example / "receipts" / task / receipt["attempt"]["id"]):
+                    own[solver].append(example[:3]) if solver else None
+        for solver, examples in own.items():
+            print(f"asked with {SOLVER}={solver}, as stored: {len(examples)} tasks of {', '.join(dict.fromkeys(examples))}")
         print(f"{sum(map(len, rows.values()))} tasks of {len(rows)} examples")
         older = [example[:3] for example in old_layout()]
         print(f"{len(older)} examples of the older layout: {', '.join(older)}")
+        kept, split = {example: row["tasks"] for example, row in stored().items()}, old_selectors()
+        for example, tasks in (*kept.items(), *split.items()):
+            print(f"{example}, {'a receipt outside receipts/' if tasks is kept.get(example) else 'results of the selector tool'}: {', '.join(tasks)}")
+        print(f"{sum(map(len, kept.values()))} tasks of {len(kept)} examples with a receipt outside receipts/, "
+              f"{sum(map(len, split.values()))} tasks of {len(split)} examples decided by the selector tool")
+        scripts = {example: {name: len(asked(experiment)) for name, experiment in row["experiments"].items()} for example, row in experiments().items()}
+        for example, counts in scripts.items():
+            print(f"{example}, statements of experiment scripts: {', '.join(f'{name} {count}' for name, count in counts.items())}")
+        print(f"{sum(sum(c.values()) for c in scripts.values())} statements of {sum(map(len, scripts.values()))} experiments in {len(scripts)} examples")
         return 0
     if argv[:1] == ["run"] and len(argv) == 2:
         return run_layout(argv[1])
     if argv[:1] == ["run"] and len(argv) in (3, 4):
         return run(argv[1], argv[2].split(","), argv[3] if len(argv) == 4 else None)
-    if argv[:1] in (["manifest"], ["beside"], ["layout"]) and len(argv) in (2, 3, 4):
-        batch = {"manifest": manifest, "beside": beside, "layout": layout}[argv[0]]
+    if argv[:1] == [STORED] and len(argv) in (2, 3):
+        kept = next((row for example, row in stored().items() if example.startswith(argv[1] + "-")), None)
+        if kept is None:
+            raise SystemExit(f"{argv[1]}: {STORED}.json names no task of this example")
+        return run(argv[1], list(kept["tasks"]), argv[2] if len(argv) == 3 else None, kept["tasks"])
+    if argv[:1] == [SELECTORS] and len(argv) in (2, 3):
+        return run_selectors(argv[1], argv[2] if len(argv) == 3 else None)
+    if argv[:1] == [EXPERIMENTS] and len(argv) == 2:
+        return run_experiments(argv[1])
+    if argv[:1] in (["manifest"], ["beside"], ["layout"], ["outside"], ["statements"]) and len(argv) in (2, 3, 4):
+        batch = {"manifest": manifest, "beside": beside, "layout": layout, "outside": outside, "statements": statements}[argv[0]]
         print(json.dumps(batch(*argv[1:3], *([argv[3].split(",")] if len(argv) == 4 else [])), indent=1))
         return 0
     if argv[:1] == ["queued"] and len(argv) in (1, 2):

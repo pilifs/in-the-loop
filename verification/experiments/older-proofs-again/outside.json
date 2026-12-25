@@ -1,0 +1,363 @@
+{
+ "schema": "itl-job-batch/v1",
+ "batch": "older-answers-outside-receipts",
+ "title": "Older answers kept outside the receipts on today's checker",
+ "created": "2026-12-25T22:57:00+00:00",
+ "submitted": {
+  "by": "the recheck of older proofs"
+ },
+ "template": {
+  "title": "Decide {count} older tasks of example {row} again ({kind})",
+  "description": "VF-055: the checker had two faults until 2026-11-23 that could prove a false claim. This runs the tasks of {example} that only an older checker has decided and whose answers are kept outside its receipts ({kind}), with the current one, and compares each answer with the stored one.",
+  "purpose": "verify",
+  "workload": "verification",
+  "priority": -1,
+  "labels": {
+   "capability": [
+    "jvmcontract:prove"
+   ]
+  },
+  "links": {
+   "findings": [
+    "VF-055"
+   ],
+   "examples": [
+    "{row}"
+   ],
+   "afterBriefs": [
+    "proof-01-arithmetic",
+    "proof-03-stateful-io"
+   ]
+  },
+  "expected": "every answer is the same as the stored one, every decided task leaves the checker's statistics, and the script exits 0",
+  "requires": [
+   "java",
+   "javac",
+   "git",
+   "python3",
+   "jvmcontract"
+  ],
+  "steps": [
+   {
+    "name": "run and compare",
+    "run": "python3 verification/experiments/older-proofs-again/again.py {kind} {row}{limit}"
+   }
+  ]
+ },
+ "rows": [
+  {
+   "row": "341",
+   "vars": {
+    "example": "341-utf8-chunk-boundaries",
+    "kind": "selectors",
+    "count": "7",
+    "limit": ""
+   },
+   "override": {
+    "resources": {
+     "cpus": 2.0,
+     "memory": "3G",
+     "duration": "56m",
+     "timeout": "168m"
+    },
+    "outputs": [
+     "verification/experiments/older-proofs-again/results/selectors/341.json",
+     "verification/experiments/older-proofs-again/results/selectors/341-utf8-chunk-boundaries"
+    ]
+   }
+  },
+  {
+   "row": "345",
+   "vars": {
+    "example": "345-paged-importer-upgrades",
+    "kind": "selectors",
+    "count": "16",
+    "limit": ""
+   },
+   "override": {
+    "resources": {
+     "cpus": 2.0,
+     "memory": "3G",
+     "duration": "72m",
+     "timeout": "216m"
+    },
+    "outputs": [
+     "verification/experiments/older-proofs-again/results/selectors/345.json",
+     "verification/experiments/older-proofs-again/results/selectors/345-paged-importer-upgrades"
+    ]
+   }
+  },
+  {
+   "row": "347",
+   "vars": {
+    "example": "347-importer-four-byte-field",
+    "kind": "selectors",
+    "count": "16",
+    "limit": ""
+   },
+   "override": {
+    "resources": {
+     "cpus": 2.0,
+     "memory": "3G",
+     "duration": "30m",
+     "timeout": "90m"
+    },
+    "outputs": [
+     "verification/experiments/older-proofs-again/results/selectors/347.json",
+     "verification/experiments/older-proofs-again/results/selectors/347-importer-four-byte-field"
+    ]
+   }
+  },
+  {
+   "row": "354",
+   "vars": {
+    "example": "354-commons-lang-surrogate-cuts",
+    "kind": "selectors",
+    "count": "1",
+    "limit": ""
+   },
+   "override": {
+    "resources": {
+     "cpus": 2.0,
+     "memory": "3G",
+     "duration": "7m",
+     "timeout": "21m"
+    },
+    "outputs": [
+     "verification/experiments/older-proofs-again/results/selectors/354.json",
+     "verification/experiments/older-proofs-again/results/selectors/354-commons-lang-surrogate-cuts"
+    ],
+    "requires": [
+     "java",
+     "javac",
+     "git",
+     "python3",
+     "jvmcontract",
+     "maven"
+    ]
+   }
+  },
+  {
+   "row": "359",
+   "vars": {
+    "example": "359-eclipse-boolean-list-insertion",
+    "kind": "selectors",
+    "count": "1",
+    "limit": ""
+   },
+   "override": {
+    "resources": {
+     "cpus": 2.0,
+     "memory": "3G",
+     "duration": "9m",
+     "timeout": "27m"
+    },
+    "outputs": [
+     "verification/experiments/older-proofs-again/results/selectors/359.json",
+     "verification/experiments/older-proofs-again/results/selectors/359-eclipse-boolean-list-insertion"
+    ],
+    "requires": [
+     "java",
+     "javac",
+     "git",
+     "python3",
+     "jvmcontract",
+     "maven"
+    ]
+   }
+  },
+  {
+   "row": "360",
+   "vars": {
+    "example": "360-javaparser-postorder-root",
+    "kind": "stored",
+    "count": "8",
+    "limit": " 180"
+   },
+   "override": {
+    "resources": {
+     "cpus": 2.0,
+     "memory": "3G",
+     "duration": "13m",
+     "timeout": "39m"
+    },
+    "outputs": [
+     "verification/experiments/older-proofs-again/results/stored/360.json",
+     {
+      "path": "verification/experiments/older-proofs-again/results/stored/changed",
+      "required": false
+     }
+    ],
+    "requires": [
+     "java",
+     "javac",
+     "git",
+     "python3",
+     "jvmcontract",
+     "maven"
+    ]
+   }
+  },
+  {
+   "row": "363",
+   "vars": {
+    "example": "363-parquet-nested-binary",
+    "kind": "selectors",
+    "count": "4",
+    "limit": ""
+   },
+   "override": {
+    "resources": {
+     "cpus": 2.0,
+     "memory": "3G",
+     "duration": "6m",
+     "timeout": "18m"
+    },
+    "outputs": [
+     "verification/experiments/older-proofs-again/results/selectors/363.json",
+     "verification/experiments/older-proofs-again/results/selectors/363-parquet-nested-binary"
+    ],
+    "requires": [
+     "java",
+     "javac",
+     "git",
+     "python3",
+     "jvmcontract",
+     "maven"
+    ]
+   }
+  },
+  {
+   "row": "366",
+   "vars": {
+    "example": "366-commons-csv-delimiter-lookahead",
+    "kind": "stored",
+    "count": "4",
+    "limit": " 60"
+   },
+   "override": {
+    "resources": {
+     "cpus": 2.0,
+     "memory": "3G",
+     "duration": "5m",
+     "timeout": "15m"
+    },
+    "outputs": [
+     "verification/experiments/older-proofs-again/results/stored/366.json",
+     {
+      "path": "verification/experiments/older-proofs-again/results/stored/changed",
+      "required": false
+     }
+    ],
+    "requires": [
+     "java",
+     "javac",
+     "git",
+     "python3",
+     "jvmcontract",
+     "maven"
+    ]
+   }
+  },
+  {
+   "row": "369",
+   "vars": {
+    "example": "369-boxed-ragged-rows",
+    "kind": "selectors",
+    "count": "4",
+    "limit": ""
+   },
+   "override": {
+    "resources": {
+     "cpus": 2.0,
+     "memory": "3G",
+     "duration": "6m",
+     "timeout": "18m"
+    },
+    "outputs": [
+     "verification/experiments/older-proofs-again/results/selectors/369.json",
+     "verification/experiments/older-proofs-again/results/selectors/369-boxed-ragged-rows"
+    ]
+   }
+  },
+  {
+   "row": "370",
+   "vars": {
+    "example": "370-spring-role-hierarchy",
+    "kind": "selectors",
+    "count": "4",
+    "limit": ""
+   },
+   "override": {
+    "resources": {
+     "cpus": 2.0,
+     "memory": "3G",
+     "duration": "5m",
+     "timeout": "15m"
+    },
+    "outputs": [
+     "verification/experiments/older-proofs-again/results/selectors/370.json",
+     "verification/experiments/older-proofs-again/results/selectors/370-spring-role-hierarchy"
+    ]
+   }
+  },
+  {
+   "row": "371",
+   "vars": {
+    "example": "371-javaslang-matrix-transpose",
+    "kind": "selectors",
+    "count": "2",
+    "limit": ""
+   },
+   "override": {
+    "resources": {
+     "cpus": 2.0,
+     "memory": "3G",
+     "duration": "9m",
+     "timeout": "27m"
+    },
+    "outputs": [
+     "verification/experiments/older-proofs-again/results/selectors/371.json",
+     "verification/experiments/older-proofs-again/results/selectors/371-javaslang-matrix-transpose"
+    ],
+    "requires": [
+     "java",
+     "javac",
+     "git",
+     "python3",
+     "jvmcontract",
+     "maven"
+    ]
+   }
+  },
+  {
+   "row": "372",
+   "vars": {
+    "example": "372-spring-property-accessors",
+    "kind": "selectors",
+    "count": "4",
+    "limit": ""
+   },
+   "override": {
+    "resources": {
+     "cpus": 2.0,
+     "memory": "3G",
+     "duration": "5m",
+     "timeout": "15m"
+    },
+    "outputs": [
+     "verification/experiments/older-proofs-again/results/selectors/372.json",
+     "verification/experiments/older-proofs-again/results/selectors/372-spring-property-accessors"
+    ],
+    "requires": [
+     "java",
+     "javac",
+     "git",
+     "python3",
+     "jvmcontract",
+     "maven"
+    ]
+   }
+  }
+ ]
+}

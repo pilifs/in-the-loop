@@ -2,6 +2,7 @@ import contextlib
 import io
 import json
 import subprocess
+import tarfile
 import tempfile
 import unittest
 from pathlib import Path
@@ -242,6 +243,57 @@ class Compare(unittest.TestCase):
                     self.assertIsNone(row["statistics"])
                 self.assertEqual((root / "results/changed").exists(), bool(changed))  # whole receipts only for a changed task
 
+    def test_a_task_is_asked_with_the_solver_its_stored_answer_came_from(self):
+        def emit(task, date, solver, status="established"):
+            folder = root / "examples/123-sample/receipts" / task / date
+            (folder / "records").mkdir(parents=True)
+            (folder / "result.json").write_text(json.dumps(receipt(status, at=date)))
+            environment = {"LANG": "C.UTF-8", **({again.SOLVER: solver} if solver else {})}
+            (folder / "records/verifier.json").write_text(json.dumps({"record": {"identities": {"environment": environment},
+                                                                                  "observations": [{"search": {"native": {"paths": 1}}}]}}))
+
+        def run(answer=lambda task, solver: solver, exits=(0, 0)):
+            """One run of three tasks. `answer` is the setting the new attempt of a task records, given the one it was asked with."""
+            calls.clear()
+            def build(argv, env, **kwargs):
+                tasks = argv[argv.index("--tasks") + 1].split(",")
+                calls.append((tasks, env.get(again.SOLVER), env.get(again.BITWUZLA)))
+                dates.append(f"2026-12-{10 + len(dates)}")
+                for task in tasks:
+                    emit(task, dates[-1], answer(task, env.get(again.SOLVER)))
+                return subprocess.CompletedProcess([], exits[len(calls) - 1], stdout=f"build {len(calls)}\n")
+            with (patch.object(again, "ROOT", root), patch.object(again, "HERE", root), patch.object(again.subprocess, "run", build),
+                  patch.dict(again.os.environ, {again.SOLVER: "cadical-finite", again.BITWUZLA: "/made/up"}),
+                  contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()) as warned):
+                code = again.run("123", ["a", "b", "c"], "60")
+            return code, json.loads((root / "results/123.json").read_text()), warned.getvalue()
+
+        calls, dates = [], []
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            emit("a", "2026-11-01", "bitwuzla-finite")
+            emit("b", "2026-11-01", None)
+            emit("c", "2026-11-01", "bitwuzla-finite")
+            emit("c", "2026-10-01", "bitwuzla-words")  # an earlier attempt's setting is not the stored answer's
+            code, report, warned = run()
+            # A build for each setting. The setting this process has is not passed on to the task that was decided without one.
+            self.assertEqual(calls, [(["a", "c"], "bitwuzla-finite", "/made/up"), (["b"], None, None)])  # the library only where it is loaded
+            self.assertEqual((code, report["changed"], report["buildExit"]), (0, [], 0))
+            self.assertEqual([report["tasks"][t]["solver"] for t in "abc"],
+                             [{"before": "bitwuzla-finite", "after": "bitwuzla-finite"}, {"before": None, "after": None}, {"before": "bitwuzla-finite", "after": "bitwuzla-finite"}])
+            self.assertIn("no Bitwuzla at /made/up", warned)
+            # The same verdict from another solver is not the stored answer again, in either direction. Its receipt is kept whole.
+            code, report, _ = run(lambda task, solver: None if task == "a" else "bitwuzla-finite")
+            self.assertEqual((code, report["changed"]), (1, ["a", "b"]))
+            self.assertEqual((report["tasks"]["a"]["solver"], report["tasks"]["a"]["before"]["status"], report["tasks"]["a"]["after"]["status"]),
+                             ({"before": "bitwuzla-finite", "after": None}, "established", "established"))
+            self.assertTrue((root / "results/changed/123-sample/a").is_dir())
+            # The second build's failure fails the run, whatever the first one did.
+            for folder in (root / "examples/123-sample/receipts").glob("*/2026-12-*"):
+                again.shutil.rmtree(folder)
+            code, report, _ = run(exits=(0, 3))
+            self.assertEqual((code, report["changed"], report["buildExit"]), (1, [], 3))
+
     def test_a_task_without_a_new_verdict_is_missing_and_not_also_without_statistics(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -302,9 +354,10 @@ class Compare(unittest.TestCase):
             put("verification/jobs/2026/12/23/j2.json", {"links": {"afterBriefs": ["p"]}})
             put("verification/jobs/2026/12/26/j3.json", {"source": {"revision": "f" * 40}, "links": {}})
             with (patch.object(again, "ROOT", root), patch.object(again, "manifest", batch("a", "12345")), patch.object(again, "beside", batch("b", "1")),
-                  patch.object(again, "layout", batch("c", []))):
+                  patch.object(again, "layout", batch("c", [])), patch.object(again, "outside", batch("d", "12")), patch.object(again, "statements", batch("e", "1"))):
                 self.assertEqual(again.queued(REVISION), [f"a: 5 rows, 4 in the queue; 1 on {REVISION[:12]}; 1 wait for briefs; neither, or not in the queue: 3, 4, 5",
-                                                          "b: not in the queue, 1 rows to come", "c: not in the queue, 0 rows to come"])
+                                                          "b: not in the queue, 1 rows to come", "c: not in the queue, 0 rows to come", "d: not in the queue, 2 rows to come",
+                                                          "e: not in the queue, 1 rows to come"])
                 self.assertIn("0 on no revision; 1 wait for briefs; neither, or not in the queue: 1, 3, 4, 5", again.queued()[0])
                 # A later submission that names only its own rows takes the earlier ones out of the batch. Their jobs stay.
                 put("verification/batches/a.json", {"rows": {"1": {"current": "j1"}, "2": {"current": "j2"}}, "withdrawn": ["1"]})
@@ -328,6 +381,264 @@ class Compare(unittest.TestCase):
         fresh = f"verification/.work-123/{again.BESIDE}"
         self.assertEqual(row["override"], {"steps": [{"name": "a", "run": f"python3 p/prove.py a --work {fresh}"}], "outputs": [f"{fresh}/a/o.json"],
                                            "requires": ["java"], "resources": {"memory": "4G"}})
+
+    def test_an_answer_kept_outside_the_receipts_is_asked_through_the_same_build_and_compared_with_its_own_file(self):
+        def emit(folder, status="established", date="2026-11-22", commit="old"):
+            (folder / "records").mkdir(parents=True)
+            said = receipt(status, at=date)
+            said["attempt"]["pipeline"] = {"sourceCommit": commit}
+            (folder / "result.json").write_text(json.dumps(said))
+            (folder / "records/verifier.json").write_text(json.dumps({"record": {"observations": [{"search": {"native": {"paths": 1}}}]}}))
+            return str((folder / "result.json").relative_to(root))
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            receipts = root / "examples/123-sample/receipts"
+            table = {"123-sample": {"limit": 180, "tasks": {
+                "a": emit(root / "verification/results/j1/outputs/examples/123-sample/records/stage/a/2026-11-22"),  # only a job's results keep it
+                "b": emit(root / "examples/123-sample/records/stage/b/2026-11-22", "refuted"),
+                "c": emit(root / "examples/123-sample/records/stage/c/2026-11-22")}}}
+            emit(receipts / "a/2026-11-21", None)  # the example's own receipt of a is undecided, from an earlier attempt
+            emit(receipts / "c/2026-11-23")  # c has a decided receipt of an older checker too: the batch of receipts asks it
+            (root / "stored.json").write_text(json.dumps(table))
+            (root / "examples/123-sample/target.json").write_text("{}")
+            calls = []
+
+            def build(argv, **kwargs):
+                calls.append(argv[2:])
+                emit(receipts / "a/2026-12-26", "established", "2026-12-26")
+                emit(receipts / "b/2026-12-26", "established", "2026-12-26")
+                return subprocess.CompletedProcess([], 0, stdout="")
+
+            with (patch.object(again, "ROOT", root), patch.object(again, "HERE", root), patch.object(again, "fixed", lambda commit: commit == "new"),
+                  patch.object(again.subprocess, "run", build), contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO())):
+                self.assertEqual(list(again.stored()["123-sample"]["tasks"]), ["a", "b"])
+                row, = again.outside("now", REVISION, ["123"])["rows"]
+                self.assertEqual(again.main(["stored", "123", "180"]), 1)
+                with self.assertRaises(SystemExit):
+                    again.main(["stored", "124"])
+                # A stored file that is no decided answer of an older checker stops everything that reads the table.
+                (root / "stored.json").write_text(json.dumps({"123-sample": {"tasks": {"d": emit(root / "elsewhere/d/x", "unresolved")}}}))
+                with self.assertRaises(SystemExit):
+                    again.stored()
+            self.assertEqual(calls, [["123", "--tasks", "a,b", "--checker-seconds", "180"]])
+            report = json.loads((root / "results/stored/123.json").read_text())
+            self.assertFalse((root / "results/123.json").exists())  # the batch of receipts writes that one
+            self.assertEqual((report["changed"], report["tasks"]["a"]["same"], report["tasks"]["a"]["before"]["attempt"]), (["b"], True, "2026-11-22"))
+            self.assertEqual((report["tasks"]["b"]["before"]["status"], report["tasks"]["b"]["after"]["status"]), ("refuted", "established"))
+            self.assertTrue((root / "results/stored/changed/123-sample/b/2026-12-26").is_dir())
+        self.assertEqual((row["row"], row["vars"]), ("123", {"example": "123-sample", "kind": "stored", "count": "2", "limit": " 180"}))
+        self.assertEqual(row["override"]["outputs"][0], "./results/stored/123.json")  # the script's folder is the root here
+        self.assertEqual(row["override"]["source"], {"revision": REVISION})
+
+    def test_a_task_of_the_selector_tool_is_the_same_only_with_its_question_and_every_case(self):
+        def result(status="established", cases=None, admitted=(0, 1, 2), commit="old", **changed):
+            cases = {n: "established" for n in admitted} if cases is None else cases
+            return {"schema": "native-selector-proof/v1", "identity": {"sourceClaim": "q", "inputsKey": "k", "revisions": ["parent"], "expected": status},
+                    "task": "a", "revision": "parent", "entry": "A#b(I)I", "guard": "code >= 0 && code < 3", "parameter": "code", "assertion": "result == 1",
+                    "bounds": {"unwind": 8, "maxArrayLength": 8}, "envelope": [0, 2], "admitted": list(admitted), "checker": {"commit": commit},
+                    "checked": [{"selector": n, "status": s, "raw": f"calls/k/cases/p{n}/native.json"} for n, s in cases.items()], "status": status,
+                    "wallSeconds": 1.5, **changed}
+
+        stored = result()
+        self.assertTrue(again.compare_selectors(stored, result(wallSeconds=9, checker={"commit": "new"}))["same"])
+        for now in (None, result("refuted", {0: "refuted"}), result(guard="code >= 0 && code < 2"), result(admitted=(0, 1)), result(bounds={"unwind": 9, "maxArrayLength": 8}),
+                    result(cases={0: "established", 1: "established"}),  # proved, without every admitted value
+                    result(identity={**stored["identity"], "sourceClaim": "another"})):
+            self.assertFalse(again.compare_selectors(stored, now)["same"])
+        # A refuted task stops at its first counterexample. Another value than the stored one is the same answer,
+        # the stored value proved now is not.
+        refuted = result("refuted", {1: "refuted"})
+        self.assertTrue(again.compare_selectors(refuted, result("refuted", {0: "refuted"}))["same"])
+        other = again.compare_selectors(refuted, result("refuted", {1: "established", 2: "refuted"}))
+        self.assertEqual((other["same"], other["cases"]), (False, [1]))
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            records = root / "examples/123-sample/records"
+
+            def put(run, task, said, under="native-selectors", search={"native": {"paths": 1}}):
+                folder = records / under / said["revision"] / run
+                (folder / "tasks" / task).mkdir(parents=True)
+                (folder / "tasks" / task / "result.json").write_text(json.dumps({**said, "task": task}))
+                for case in said["checked"]:
+                    (folder / case["raw"]).parent.mkdir(parents=True, exist_ok=True)
+                    (folder / case["raw"]).write_text(json.dumps([{"target": "Calls#p", "verdict": "verified", "proof": "p", "search": search}]))
+
+            put("20261120T000000Z-aaaaaaaa", "a", result("refuted", {0: "refuted"}))
+            put("20261121T000000Z-bbbbbbbb", "a", stored)  # the newest decided one counts
+            put("20261122T000000Z-cccccccc", "a", result("open", {}))
+            put("20261121T000000Z-bbbbbbbb", "b", {**result(), "revision": "fix"})
+            put("20261121T000000Z-bbbbbbbb", "later", result(commit="new"))  # a checker with both fixes decided it since
+            put("20261121T000000Z-bbbbbbbb", "asked", result())
+            # A campaign's stage keeps its run a folder deeper. This one was asked with a higher limit of cases than the tool's own.
+            put("20261121T000000Z-dddddddd", "deeper", {**result(), "revision": "landed", "maxCases": 5000}, under="final/selectors")
+            (root / "examples/123-sample/receipts/asked/2026-11-01").mkdir(parents=True)  # the batch of receipts asks this one
+            (root / "examples/123-sample/receipts/asked/2026-11-01/result.json").write_text(json.dumps(receipt()))
+            (root / "examples/123-sample/target.json").write_text("upstream-build")
+            (root / "stored.json").write_text("{}")
+            before = sorted(str(p.relative_to(root)) for p in records.rglob("*"))
+            calls = []
+
+            def build(argv, **kwargs):
+                tasks = argv[argv.index("--native-selectors") + 1].split(",")
+                calls.append(argv[2:])
+                for task in tasks:
+                    said = {**answers[task], "revision": {"b": "fix", "deeper": "landed"}.get(task, "parent")}
+                    put("20261226T000000Z-eeeeeeee", task, said, search=searches.get(task, {"native": {"paths": 1}}))
+                return subprocess.CompletedProcess([], 0, stdout="")
+
+            with (patch.object(again, "ROOT", root), patch.object(again, "HERE", root), patch.object(again, "fixed", lambda commit: commit == "new"),
+                  patch.object(again.subprocess, "run", build), contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO())):
+                self.assertEqual({t: p.parents[2].name[:8] for t, p in again.old_selectors()["123-sample"].items()},
+                                 {"a": "20261121", "b": "20261121", "deeper": "20261121"})
+                row, = again.outside("now")["rows"]
+                answers, searches = {"a": result(), "b": result(), "deeper": result()}, {}
+                self.assertEqual(again.main(["selectors", "123"]), 0)
+                first = json.loads((root / "results/selectors/123.json").read_text())
+                # The example is as it was, without the folder that the tool made for a revision it had no run of.
+                self.assertEqual(sorted(str(p.relative_to(root)) for p in records.rglob("*")), before)
+                self.assertFalse((records / "native-selectors/landed").exists())
+                # A second run compares with the stored results again, not with the first run's.
+                answers, searches = {"a": result(cases={0: "established", 1: "open", 2: "established"}, status="open"), "b": result(), "deeper": result()}, {"b": {"engine": "native"}}
+                self.assertEqual(again.main(["selectors", "123", "30"]), 1)
+                second_ = json.loads((root / "results/selectors/123.json").read_text())
+                with self.assertRaises(SystemExit):
+                    again.main(["selectors", "124"])
+            # A call a revision and a limit of cases: the tool refuses a guard that admits more values than its limit.
+            self.assertEqual(calls[:3], [["123", "--native-selectors", "a"], ["123", "--native-selectors", "b"], ["123", "--native-selectors", "deeper", "--max-cases", "5000"]])
+            self.assertEqual(calls[3], ["123", "--native-selectors", "a", "--checker-seconds", "30"])
+            self.assertEqual((first["changed"], first["withoutStatistics"]), ([], []))
+            kept = "results/selectors/123-sample/parent/20261226T000000Z-eeeeeeee"
+            self.assertEqual(first["tasks"]["a"]["statistics"], {"cases": 3, "kept": kept})
+            self.assertTrue((root / kept / "calls/k/cases/p0/native.json").is_file())  # every case as the checker printed it
+            self.assertEqual((second_["changed"], second_["withoutStatistics"], second_["tasks"]["a"]["cases"]), (["a"], ["b"], [1]))
+            self.assertIsNone(second_["tasks"]["b"]["statistics"])
+        self.assertEqual((row["vars"], row["override"]["requires"][-1]), ({"example": "123-sample", "kind": "selectors", "count": "3", "limit": ""}, "maven"))
+        self.assertEqual(row["override"]["outputs"], ["./results/selectors/123.json", "./results/selectors/123-sample"])
+
+    def test_an_experiment_script_runs_again_and_every_stored_output_of_the_checker_is_held_against_the_new_one(self):
+        def check(verdict="verified", target="A#b", assume="code >= 0", search={"native": {"paths": 1}}):
+            return json.dumps([{"target": target, "domain": "code: int", "assume": assume, "assert": "result == 1", "verdict": verdict, "search": search}])
+
+        def write(folder, files):
+            for name, text in files.items():
+                if ":" in name:
+                    pack, member = name.split(":")
+                    (folder / pack).parent.mkdir(parents=True, exist_ok=True)
+                    with tarfile.open(folder / pack, "w:gz") as archive:
+                        info = tarfile.TarInfo(member)
+                        info.size = len(text.encode())
+                        archive.addfile(info, io.BytesIO(text.encode()))
+                else:
+                    (folder / name).parent.mkdir(parents=True, exist_ok=True)
+                    (folder / name).write_text(text)
+
+        def tree(folder):
+            return {str(p.relative_to(folder)): p.read_bytes() for p in sorted(folder.rglob("*")) if p.is_file()}
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            example = root / "examples/123-sample"
+            given = {"parent/a.stdout": check(), "parent/open.stdout": check("unverifiable"), "parent/baseline-a.stdout": check("unverifiable"),
+                     "parent/measurement.json": json.dumps({"verdict": "verified"}), "parent/a.stderr": "not JSON"}
+            write(example / "records/given", given)
+            packed = {"cases.tar.gz:cases/0/native.json": check(target="Calls#p0()"), "jvm.stdout": "1 | 1"}
+            write(example / "records/written", packed)
+            before = tree(example)
+            (example / "target.json").write_text("upstream-build")
+            (root / "experiments.json").write_text(json.dumps({"123-sample": {"resources": {"cpus": 2.0, "memory": "2G", "duration": "5m"}, "experiments": {
+                "given": {"run": ["python3", "-B", "script.py", "--output", "{output}"], "stored": "examples/123-sample/records/given", "without": ["*/baseline-*"]},
+                "written": {"run": ["python3", "-B", "other.py"], "stored": "examples/123-sample/records/written"}}}}))
+            calls, answers, seen = [], {}, {}
+
+            def script(argv, env, **kwargs):
+                calls.append(argv[1:])
+                if "--output" in argv:
+                    write(Path(argv[argv.index("--output") + 1]), answers.get("given", given))
+                    return subprocess.CompletedProcess([], answers.get("exit", 0), stdout="")
+                seen["stored while it runs"] = (example / "records/written").exists()  # aside, so that nothing stale can pass for new
+                write(example / "records/written", answers.get("written", packed))
+                return subprocess.CompletedProcess([], 0, stdout="")
+
+            with (patch.object(again, "ROOT", root), patch.object(again, "HERE", root), patch.object(again.subprocess, "run", script),
+                  contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO())):
+                row, = again.statements("now")["rows"]
+                self.assertEqual(again.main(["experiments", "123"]), 0)
+                first = json.loads((root / "results/experiments/123.json").read_text())
+                self.assertEqual({k: v for k, v in tree(example).items() if k != "target.json"}, before)  # the stored outputs are back, byte for byte
+                self.assertEqual(tree(root / "results/experiments/123-sample/written"), tree(example / "records/written"))
+                changes = {"a verdict": ({"given": {**given, "parent/a.stdout": check("violation")}}, ["given/parent/a.stdout"], []),
+                           "another question": ({"given": {**given, "parent/a.stdout": check(assume="code >= 1")}}, ["given/parent/a.stdout"], []),
+                           "an open one decided": ({"given": {**given, "parent/open.stdout": check()}}, ["given/parent/open.stdout"], []),
+                           "a missing output": ({"given": {k: v for k, v in given.items() if k != "parent/a.stdout"}}, ["given/parent/a.stdout"], []),
+                           "a missing case": ({"written": {"jvm.stdout": "1 | 1"}}, ["written/cases.tar.gz:cases/0/native.json"], []),
+                           "no statistics": ({"written": {**packed, "cases.tar.gz:cases/0/native.json": check(target="Calls#p0()", search={"engine": "native"})}}, [], ["written/cases.tar.gz:cases/0/native.json"]),
+                           "a failed script": ({"exit": 3}, [], [])}
+                for name, (said, changed, blind) in changes.items():
+                    answers.clear()
+                    answers.update(said)
+                    self.assertEqual(again.main(["experiments", "123"]), 1, name)
+                    report = json.loads((root / "results/experiments/123.json").read_text())
+                    self.assertEqual((report["changed"], report["withoutStatistics"], report["buildExit"]), (changed, blind, said.get("exit", 0)), name)
+                # A run that was killed left the stored outputs aside: the next one puts them back first.
+                answers.clear()
+                (root / "results/experiments/123-sample/written.stored").parent.mkdir(parents=True, exist_ok=True)
+                (example / "records/written").rename(root / "results/experiments/123-sample/written.stored")
+                self.assertEqual(again.main(["experiments", "123"]), 0)
+                self.assertEqual({k: v for k, v in tree(example).items() if k != "target.json"}, before)
+                with self.assertRaises(SystemExit):
+                    again.main(["experiments", "124"])
+            self.assertEqual(calls[:2], [["-B", "script.py", "--output", str(root / "results/experiments/123-sample/given")], ["-B", "other.py"]])
+            self.assertEqual(seen, {"stored while it runs": False})
+            self.assertEqual((first["changed"], first["withoutStatistics"], sorted(first["tasks"])),
+                             ([], [], ["given/parent/a.stdout", "given/parent/open.stdout", "written/cases.tar.gz:cases/0/native.json"]))  # not the baseline
+            self.assertEqual(first["tasks"]["given/parent/a.stdout"]["statistics"], {"kept": "results/experiments/123-sample/given"})
+            self.assertNotIn("statistics", first["tasks"]["given/parent/open.stdout"])  # an undecided one owes none
+        self.assertEqual((row["row"], row["vars"], row["override"]["requires"][-1]), ("123", {"example": "123-sample", "count": "3", "scripts": "2"}, "maven"))
+        self.assertEqual(row["override"]["outputs"], ["./results/experiments/123.json", "./results/experiments/123-sample"])
+        self.assertEqual(row["override"]["resources"], {"cpus": 2.0, "memory": "2G", "duration": "5m"})
+
+    def test_an_experiment_gets_the_solver_of_its_job_and_the_arguments_its_script_takes(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            example = root / "examples/123-sample"
+            (example / "records").mkdir(parents=True)
+            stored = json.dumps([{"target": "A#score", "domain": "left: int", "assume": "left >= 0", "assert": "result == 1", "verdict": "verified", "search": {"native": {"paths": 1}}}])
+            (example / "records/score-native.json").write_text(stored)
+            (root / "experiments.json").write_text(json.dumps({"123-sample": {"resources": {}, "experiments": {
+                "score": {"run": ["python3", "pilot.py", "--java-home", "{jdk21}", "--native", "{checker}", "--native-record", "{output}/score-native.json"],
+                          "solver": "bitwuzla-finite", "stored": "examples/123-sample/records/score-native.json"}}}}))
+            calls = []
+
+            def pilot(argv, env, **kwargs):
+                calls.append((argv[1:], env.get("JVMCONTRACT_SOLVER"), env.get("JVMCONTRACT_BITWUZLA")))
+                Path(argv[-1]).write_text(stored)  # the folder is there: the pilot makes none
+                return subprocess.CompletedProcess([], 0, stdout="")
+
+            with (patch.object(again, "ROOT", root), patch.object(again, "HERE", root), patch.object(again.subprocess, "run", pilot),
+                  patch("targets.runtime_jdk.home", lambda feature: f"/made/up/jdk-{feature}"), contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO())):
+                with patch.dict(again.os.environ, {"JVMCONTRACT": "/made/up/jvmcontract", "JVMCONTRACT_BITWUZLA": "/made/up"}):
+                    self.assertEqual(again.main(["experiments", "123"]), 0)
+                with patch.dict(again.os.environ, {"JVMCONTRACT": ""}), self.assertRaises(SystemExit):
+                    again.main(["experiments", "123"])
+            self.assertEqual(calls, [(["pilot.py", "--java-home", "/made/up/jdk-21", "--native", "/made/up/jvmcontract", "--native-record",
+                                       str(root / "results/experiments/123-sample/score/score-native.json")], "bitwuzla-finite", "/made/up")])
+            self.assertEqual(json.loads((root / "results/experiments/123.json").read_text())["changed"], [])
+
+    def test_the_environment_names_bitwuzla_only_for_its_own_settings(self):
+        there = str(Path.home() / "tools/bitwuzla/current")
+        with contextlib.redirect_stderr(io.StringIO()):
+            for ambient, solver, expected in (({"JVMCONTRACT_SOLVER": "bitwuzla", "JVMCONTRACT_BITWUZLA": "/made/up"}, None, (None, None)),
+                                              ({"JVMCONTRACT_BITWUZLA": "/made/up"}, "cadical-finite", ("cadical-finite", None)),
+                                              ({"JVMCONTRACT_BITWUZLA": "/made/up"}, "bitwuzla-words", ("bitwuzla-words", "/made/up")),
+                                              ({"JVMCONTRACT_BITWUZLA": ""}, "bitwuzla-finite", ("bitwuzla-finite", there)),  # set and empty names no library
+                                              ({}, "bitwuzla-finite", ("bitwuzla-finite", there))):
+                with patch.dict(again.os.environ, ambient):
+                    if "JVMCONTRACT_BITWUZLA" not in ambient:
+                        again.os.environ.pop("JVMCONTRACT_BITWUZLA", None)
+                    env = again.environment(solver)
+                self.assertEqual((env.get("JVMCONTRACT_SOLVER"), env.get("JVMCONTRACT_BITWUZLA")), expected, (ambient, solver))
 
     def test_the_newest_decided_receipt_counts(self):
         found = {"a": receipt("refuted", "2026-11-01"), "b": receipt("established", "2026-11-02"), "c": receipt(None, "2026-11-03")}
