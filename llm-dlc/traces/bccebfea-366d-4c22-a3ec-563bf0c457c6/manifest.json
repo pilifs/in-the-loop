@@ -12,37 +12,41 @@
     "gemini-4-neon"
   ],
   "started": "2026-12-25T02:02:29Z",
-  "ended": "2026-12-25T17:52:04Z",
-  "duration_seconds": 56975,
+  "ended": "2026-12-25T18:27:29Z",
+  "duration_seconds": 59100,
   "stats": {
-    "turns": 5,
-    "api_calls": 127,
-    "tool_calls": 236,
-    "tool_errors": 26,
+    "turns": 7,
+    "api_calls": 159,
+    "tool_calls": 297,
+    "tool_errors": 29,
     "compactions": 1,
     "peak_context_tokens": 511302,
     "usage": {
-      "input_tokens": 2203482,
-      "output_tokens": 202247,
-      "cache_read_input_tokens": 30740080,
+      "input_tokens": 2357340,
+      "output_tokens": 244625,
+      "cache_read_input_tokens": 39569324,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Read": 92,
-    "Bash": 83,
+    "Bash": 124,
+    "Read": 107,
     "manage_task": 25,
     "update_steps": 16,
+    "Write": 13,
     "Edit": 9,
-    "Write": 8,
     "schedule": 3
   },
   "files_touched": [
     "~/.cache/in-the-loop/ad-r-tmp/audit_edge_cases.py",
     "~/.cache/in-the-loop/ad-r-tmp/audit_shadow.py",
     "~/.cache/in-the-loop/ad-r-tmp/inspect_real_journal.py",
+    "~/.cache/in-the-loop/ad-r-tmp/note-cleanup-hidden.md",
+    "~/.cache/in-the-loop/ad-r-tmp/note-coming-up-bugs.md",
+    "~/.cache/in-the-loop/ad-r-tmp/note-takeover.md",
     "~/.cache/in-the-loop/reports/age-1-ad-r.md",
     "~/.cache/in-the-loop/reports/age-2-ad-r.md",
+    "~/.cache/in-the-loop/reports/age-3-ad-r.md",
     "~/code/in-the-loop-ad-r/factory/commands/pairs.py",
     "~/code/in-the-loop-ad-r/factory/rules/pairs.py",
     "~/code/in-the-loop-ad-r/factory/test_pairs_desk.py"
@@ -65,24 +69,24 @@
     {
       "index": 1,
       "started": "2026-12-25T17:44:05Z",
-      "ended": "2026-12-25T17:52:04Z",
-      "turns": 0,
-      "api_calls": 33,
+      "ended": "2026-12-25T18:27:29Z",
+      "turns": 2,
+      "api_calls": 65,
       "usage": {
-        "input_tokens": 216402,
-        "output_tokens": 43452,
-        "cache_read_input_tokens": 3683540,
+        "input_tokens": 370260,
+        "output_tokens": 85830,
+        "cache_read_input_tokens": 12512784,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 196687
+      "peak_context_tokens": 331089
     }
   ],
   "log": {
-    "sha256": "53f58f5157ce6a6f0a34550eac66f88bb25d9139bc08564dfde77abbab2a2965",
-    "bytes": 1765043,
-    "lines": 387,
+    "sha256": "6cef41a9cdfcfff958daa6bf04a1fd32de626dbe04f6d7e535b640f56a6e90a8",
+    "bytes": 2156227,
+    "lines": 489,
     "gzip_bytes": null,
-    "cutId": "94afa9968de6574fae7cc176d9e126f35bd88b67aae4a7b4d915a3e8ee1d6f7c",
+    "cutId": "6bbfa84daa4a1ed8c07e6985c6dfc48f5db14918ba098a0b9a70f9172a7c7169",
     "generation": 1,
     "stream": "bccebfea-366d-4c22-a3ec-563bf0c457c6"
   },
@@ -143,6 +147,14 @@
       "summary": "Job results · 1 passed",
       "body": "Outputs applied for 0 of the 1 job(s); 1 declared or produced none. 20261225-174439-test-stream-and-paired-proofs-after-corr-2593260745f3: passed: 7 passed step(s) in 7m00s, peak 3.3 GiB (estimated 8m00s, 6.0 GiB); signals: cargo:tests×1 Collected by the shared verification keeper.",
       "log_sha256": "53f58f5157ce6a6f0a34550eac66f88bb25d9139bc08564dfde77abbab2a2965"
+    },
+    {
+      "change_id": "sqzyrnpllttuvuopplmxksyrokmtlzqo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Return proof-02-collections to the brief queue",
+      "body": "`brief_queue.py release proof-02-collections` puts it back where it was.",
+      "log_sha256": "6cef41a9cdfcfff958daa6bf04a1fd32de626dbe04f6d7e535b640f56a6e90a8"
     }
   ],
   "logs": {
@@ -188,6 +200,15 @@
       "lines": 387,
       "gzip_bytes": null,
       "cutId": "94afa9968de6574fae7cc176d9e126f35bd88b67aae4a7b4d915a3e8ee1d6f7c",
+      "stream": "bccebfea-366d-4c22-a3ec-563bf0c457c6",
+      "generation": 1
+    },
+    "6cef41a9cdfcfff958daa6bf04a1fd32de626dbe04f6d7e535b640f56a6e90a8": {
+      "url": null,
+      "bytes": 2156227,
+      "lines": 489,
+      "gzip_bytes": null,
+      "cutId": "6bbfa84daa4a1ed8c07e6985c6dfc48f5db14918ba098a0b9a70f9172a7c7169",
       "stream": "bccebfea-366d-4c22-a3ec-563bf0c457c6",
       "generation": 1
     }
