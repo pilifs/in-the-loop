@@ -13,24 +13,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-11-15T17:27:26.715Z",
-  "ended": "2026-12-25T19:58:16.723Z",
-  "duration_seconds": 3465050,
+  "ended": "2026-12-25T22:58:32.968Z",
+  "duration_seconds": 3475866,
   "stats": {
-    "turns": 5018,
-    "api_calls": 23938,
-    "tool_calls": 22457,
-    "tool_errors": 242,
-    "compactions": 75,
+    "turns": 5031,
+    "api_calls": 24003,
+    "tool_calls": 22553,
+    "tool_errors": 245,
+    "compactions": 76,
     "peak_context_tokens": 666881,
     "usage": {
-      "input_tokens": 58482,
-      "output_tokens": 11542985,
-      "cache_read_input_tokens": 7452306838,
-      "cache_creation_input_tokens": 46416879
+      "input_tokens": 58638,
+      "output_tokens": 11601900,
+      "cache_read_input_tokens": 7468815490,
+      "cache_creation_input_tokens": 46806368
     }
   },
   "tools": {
-    "Bash": 21590,
+    "Bash": 21686,
     "SendMessage": 343,
     "Edit": 120,
     "TaskStop": 88,
@@ -1190,24 +1190,38 @@
     {
       "index": 75,
       "started": "2026-12-25T18:52:22.552Z",
-      "ended": "2026-12-25T19:58:16.723Z",
-      "turns": 10,
-      "api_calls": 58,
+      "ended": "2026-12-25T20:06:49.214Z",
+      "turns": 13,
+      "api_calls": 76,
       "usage": {
-        "input_tokens": 130,
-        "output_tokens": 45831,
-        "cache_read_input_tokens": 10849634,
-        "cache_creation_input_tokens": 243706
+        "input_tokens": 174,
+        "output_tokens": 62434,
+        "cache_read_input_tokens": 16027967,
+        "cache_creation_input_tokens": 297891
       },
-      "peak_context_tokens": 258056
+      "peak_context_tokens": 312241
+    },
+    {
+      "index": 76,
+      "started": "2026-12-25T21:02:10.885Z",
+      "ended": "2026-12-25T22:58:32.968Z",
+      "turns": 10,
+      "api_calls": 47,
+      "usage": {
+        "input_tokens": 112,
+        "output_tokens": 42312,
+        "cache_read_input_tokens": 11330319,
+        "cache_creation_input_tokens": 335304
+      },
+      "peak_context_tokens": 349435
     }
   ],
   "log": {
-    "sha256": "60bc7e8e248f0c6dfad6c7c1d3acecb5987e69704c671549fc319ffe5ea22c7c",
-    "bytes": 107164221,
-    "lines": 135178,
+    "sha256": "69957c966752a929ccb5662b4b26bd8796ba42bc335490edd6aca5fe34a6bc2c",
+    "bytes": 108130953,
+    "lines": 135994,
     "gzip_bytes": null,
-    "cutId": "78b514c1917c3fb9ea19b1480a0558132bd16803f1a452e8c4edd44555f71111",
+    "cutId": "5c71bee77fd4ef9134ddbf2ca95eb3c50bd62d41b25a213c91ec53e8b3fe7e8a",
     "generation": 1,
     "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f"
   },
@@ -1236,7 +1250,7 @@
         "bytes": 202091,
         "lines": 39,
         "gzip_bytes": null,
-        "cutId": "8e273107767a074113c7b8231b6b0b18bb372361fce0ce81a2e7abe5664ef26b",
+        "cutId": "844b244be98489b64fb420233c704e99c675fac496c3c8c03661b48a82e15cb5",
         "generation": 1,
         "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f/agent-a276a27cd4a863516"
       }
@@ -1265,7 +1279,7 @@
         "bytes": 11599,
         "lines": 15,
         "gzip_bytes": null,
-        "cutId": "83400ecb23d8c2039bef8abe43dbf21cb6e5a848ed29f648f7edadfc3e5da0fc",
+        "cutId": "1d6ced7771f668afb8367df189f5d7d2825f1d3eae7d7138e176ef1717c6179f",
         "generation": 1,
         "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f/agent-a5ef3d56a176ba7c9"
       }
@@ -60183,6 +60197,14 @@
       "summary": "Job results · 2 passed",
       "body": "Outputs applied for 1 of the 2 job(s); 1 declared or produced none. 20261225-194501-check-the-interpreter-against-java-and-r-fb2e1f03f5cf: passed: 11 passed step(s) in 9m32s, peak 3.1 GiB (estimated 10m00s, 6.0 GiB); signals: cargo:tests×1 20261225-194503-repeat-the-ten-java-cases-with-the-repla-860c14b9898a: passed: 1 passed step(s) in 1m51s, peak 76.8 MiB (estimated 4m00s, 3.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
       "log_sha256": "60bc7e8e248f0c6dfad6c7c1d3acecb5987e69704c671549fc319ffe5ea22c7c"
+    },
+    {
+      "change_id": "myomqyxzxkvrpqozxkpkvpvluvmrtwnr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Name the fault records in the six tests that guard them",
+      "body": "The check of 5b8648b53aef wants a test and the record of the fault it guards against to name each other. Six records of 3578f752e5d3 and 153e5904fbbf were written before that check existed, so the quick tests refused to start on the merged line. Each of the six tests now has its \"# guards: ID\" line. Nothing in what the tests do has changed.\n\nVerified on the merged line in a separate workspace: 194 of 194 quick tests and 207 replays. The slower tests haven't run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "69957c966752a929ccb5662b4b26bd8796ba42bc335490edd6aca5fe34a6bc2c"
     }
   ],
   "logs": {
@@ -85575,6 +85597,15 @@
       "lines": 135178,
       "gzip_bytes": null,
       "cutId": "78b514c1917c3fb9ea19b1480a0558132bd16803f1a452e8c4edd44555f71111",
+      "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
+      "generation": 1
+    },
+    "69957c966752a929ccb5662b4b26bd8796ba42bc335490edd6aca5fe34a6bc2c": {
+      "url": null,
+      "bytes": 108130953,
+      "lines": 135994,
+      "gzip_bytes": null,
+      "cutId": "5c71bee77fd4ef9134ddbf2ca95eb3c50bd62d41b25a213c91ec53e8b3fe7e8a",
       "stream": "6c5c7798-21e3-46a5-b989-5313736bdc7f",
       "generation": 1
     }
