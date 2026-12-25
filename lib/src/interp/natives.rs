@@ -292,7 +292,16 @@ pub fn equals(m: &mut Machine, a: Value, b: Value) -> Exec<bool> {
             let result = m.call_virtual(Value::Ref(x), "java/lang/Object", "equals", "(Ljava/lang/Object;)Z", vec![b])?;
             Ok(result.map(|v| v.as_int() != 0).unwrap_or(false))
         }
-        (x, y) => Ok(x == y),
+        (x, y) => Ok(same_primitive(x, y)),
+    }
+}
+
+/// A primitive array and its boxed elements agree on NaNs and distinguish the two signs of zero.
+fn same_primitive(a: Value, b: Value) -> bool {
+    match (a, b) {
+        (Value::Float(x), Value::Float(y)) => x.to_bits() == y.to_bits() || (x.is_nan() && y.is_nan()),
+        (Value::Double(x), Value::Double(y)) => x.to_bits() == y.to_bits() || (x.is_nan() && y.is_nan()),
+        (x, y) => x == y,
     }
 }
 
@@ -350,12 +359,7 @@ fn native_equals(m: &mut Machine, r: Ref, other: Value) -> Exec<bool> {
     Ok(match (a, b) {
         (Native::String(x), Native::String(y)) => x == y,
         (Native::Boxed { class: c1, value: v1 }, Native::Boxed { class: c2, value: v2 }) => {
-            c1 == c2
-                && match (v1, v2) {
-                    (Value::Float(x), Value::Float(y)) => x.to_bits() == y.to_bits() || (x.is_nan() && y.is_nan()),
-                    (Value::Double(x), Value::Double(y)) => x.to_bits() == y.to_bits() || (x.is_nan() && y.is_nan()),
-                    (x, y) => x == y,
-                }
+            c1 == c2 && same_primitive(v1, v2)
         }
         (Native::List { elements: x, .. }, Native::List { elements: y, .. }) => {
             if x.len() != y.len() {
@@ -403,9 +407,10 @@ pub fn hash_code(m: &mut Machine, v: Value) -> Exec<i32> {
         Value::Null => Ok(0),
         Value::Int(x) => Ok(x),
         Value::Long(x) => Ok((x ^ (x >> 32)) as i32),
-        Value::Float(x) => Ok(x.to_bits() as i32),
+        // Of a NaN, the hash of its one canonical encoding.
+        Value::Float(x) => Ok(if x.is_nan() { 0x7fc0_0000 } else { x.to_bits() as i32 }),
         Value::Double(x) => {
-            let bits = x.to_bits();
+            let bits = if x.is_nan() { 0x7ff8_0000_0000_0000 } else { x.to_bits() };
             Ok((bits ^ (bits >> 32)) as i32)
         }
         Value::Ref(r) => {

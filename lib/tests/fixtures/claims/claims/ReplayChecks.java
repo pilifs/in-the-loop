@@ -26,7 +26,22 @@ public class ReplayChecks {
         return result.getClass() == Object[].class;
     }
 
+    public static boolean signedZeros() {
+        return !Arrays.equals(new float[]{0f}, new float[]{-0f})
+                && !Arrays.equals(new double[]{0d}, new double[]{-0d});
+    }
+
+    public static boolean nanPayloads() {
+        float[] f = {Float.intBitsToFloat(0x7fc00001)};
+        double[] d = {Double.longBitsToDouble(0x7ff8000000000001L)};
+        float[] f0 = {Float.NaN};
+        double[] d0 = {Double.NaN};
+        return Arrays.equals(f, f0) && Arrays.equals(d, d0)
+                && Arrays.hashCode(f) == Arrays.hashCode(f0) && Arrays.hashCode(d) == Arrays.hashCode(d0);
+    }
+
     public static void main(String[] args) {
+        if (!signedZeros() || !nanPayloads()) throw new AssertionError();
         if (!range() || !comparator() || !copiedClass() || !slicedClass()) throw new AssertionError();
     }
 }

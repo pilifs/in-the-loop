@@ -2263,3 +2263,16 @@ fn replay_refuses_overloads_that_change_the_array_operation() {
         assert!(matches!(&result, Err(Fault::Unsupported(reason)) if reason.contains("Arrays.")), "{method}: {result:?}");
     }
 }
+
+#[test]
+fn replay_preserves_the_values_observed_by_java() {
+    jvmcontract::tool_tier!();
+    use jvmcontract::interp::{Machine, Value};
+    let Some(c) = classes() else { return };
+    assert!(Command::new("java").arg("-cp").arg(c).arg("claims.ReplayChecks").status().unwrap().success());
+    let cp = jvmcontract::witness::classpath([c]).unwrap();
+    for method in ["signedZeros", "nanPayloads"] {
+        let result = Machine::new(&cp).call_static("claims/ReplayChecks", method, "()Z", vec![]);
+        assert_eq!(result, Ok(Some(Value::Int(1))), "{method}");
+    }
+}

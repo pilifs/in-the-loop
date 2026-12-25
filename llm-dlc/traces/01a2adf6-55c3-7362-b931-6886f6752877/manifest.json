@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-25T16:08:52.431Z",
-  "ended": "2026-12-25T19:34:35.912Z",
-  "duration_seconds": 12343,
+  "ended": "2026-12-25T19:36:02.158Z",
+  "duration_seconds": 12430,
   "stats": {
     "turns": 8,
-    "api_calls": 1042,
-    "tool_calls": 1984,
+    "api_calls": 1052,
+    "tool_calls": 2002,
     "tool_errors": 32,
     "compactions": 4,
     "peak_context_tokens": 427992,
     "usage": {
-      "input_tokens": 1838262,
-      "output_tokens": 304840,
-      "cache_read_input_tokens": 273967005,
+      "input_tokens": 1847311,
+      "output_tokens": 306872,
+      "cache_read_input_tokens": 276329066,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 1031,
-    "Bash": 917,
+    "exec": 1041,
+    "Bash": 925,
     "apply_patch": 36
   },
   "files_touched": [
@@ -117,24 +117,24 @@
     {
       "index": 4,
       "started": "2026-12-25T19:11:08.723Z",
-      "ended": "2026-12-25T19:34:35.912Z",
+      "ended": "2026-12-25T19:36:02.158Z",
       "turns": 2,
-      "api_calls": 81,
+      "api_calls": 91,
       "usage": {
-        "input_tokens": 223911,
-        "output_tokens": 22109,
-        "cache_read_input_tokens": 11849563,
+        "input_tokens": 232960,
+        "output_tokens": 24141,
+        "cache_read_input_tokens": 14211624,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 232674
+      "peak_context_tokens": 241574
     }
   ],
   "log": {
-    "sha256": "f4443355a6ce5da798c3e42fa38effbeec896cf3b8a3051c11cda2f22eededd7",
-    "bytes": 14777688,
-    "lines": 8378,
+    "sha256": "f0503ad2675ce842ef54232ef1f8dd70bea0df6d4e98b4b06e8cf26ee491e9e8",
+    "bytes": 14856654,
+    "lines": 8460,
     "gzip_bytes": null,
-    "cutId": "39fc3df724877aeef3e5778564c6c1a834e68383a459cddfa7c92fd417a7dfce",
+    "cutId": "f4f281dc8e93a3334570dd291e79a1662b8b8b73d87fbdddcf6d1dcb0c08beea",
     "generation": 1,
     "stream": "01a2adf6-55c3-7362-b931-6886f6752877"
   },
@@ -491,6 +491,14 @@
       "summary": "Refuse array overloads that the interpreter cannot replay",
       "body": "Only the two-array equality routine and the copies without a result class have these native implementations. A range tried to read an integer as a reference, the comparator was ignored, and reference copies kept the wrong class. Leave those four operations to a JVM.\n\nAll four observations held on JDK 21 and 25. Reproduced the panic and three wrong answers in the old interpreter. The new Java fixture and tool test checked all four refusals. Inventory lint, 27 quick Python checks and 70 saved replays passed.",
       "log_sha256": "f4443355a6ce5da798c3e42fa38effbeec896cf3b8a3051c11cda2f22eededd7"
+    },
+    {
+      "change_id": "zmxntryolmytopnlmvpqtqvvqvxnvokr",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Preserve signed zero and canonical NaNs in array replays",
+      "body": "Check the interpreter alongside the case 9 equivalence harness. The old Arrays.equals model accepted opposite signs of zero and rejected different NaN payloads. Use the same primitive comparison as boxed values and hash NaNs by canonical bits as in proof-01.\n\nThe Java witnesses held on JDK 21 and 25 and failed in the old interpreter. Both replay tests passed, as did inventory lint, 27 quick Python checks and 70 saved replays.",
+      "log_sha256": "f0503ad2675ce842ef54232ef1f8dd70bea0df6d4e98b4b06e8cf26ee491e9e8"
     }
   ],
   "logs": {
@@ -887,6 +895,15 @@
       "lines": 8378,
       "gzip_bytes": null,
       "cutId": "39fc3df724877aeef3e5778564c6c1a834e68383a459cddfa7c92fd417a7dfce",
+      "stream": "01a2adf6-55c3-7362-b931-6886f6752877",
+      "generation": 1
+    },
+    "f0503ad2675ce842ef54232ef1f8dd70bea0df6d4e98b4b06e8cf26ee491e9e8": {
+      "url": null,
+      "bytes": 14856654,
+      "lines": 8460,
+      "gzip_bytes": null,
+      "cutId": "f4f281dc8e93a3334570dd291e79a1662b8b8b73d87fbdddcf6d1dcb0c08beea",
       "stream": "01a2adf6-55c3-7362-b931-6886f6752877",
       "generation": 1
     }
