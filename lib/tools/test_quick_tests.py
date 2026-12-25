@@ -223,7 +223,8 @@ class QuickTests(unittest.TestCase):
             self.assertIn(says, out.getvalue())
         replays.assert_not_called()
         whole["Started"].assert_not_called(), whole["attempted"].assert_not_called()
-        for words, says in ((["t/helper.py"], "no Python test file"), (["t/test_gone.py"], "no Python test file"), (["../test_x.py"], "no Python test file"),
+        (self.root / "t/test_link.py").symlink_to("helper.py")
+        for words, says in ((["t/helper.py"], "no Python test file"), (["t/test_a.py", "t/test_link.py"], "test_link.py: no Python test file"), (["t/test_gone.py"], "no Python test file"), (["../test_x.py"], "no Python test file"),
                             (["t/test_a.py", "--changed"], "2"), (["t/test_a.py", "--tier", "unit"], "2")):
             with self.subTest(words), contextlib.redirect_stderr(io.StringIO()), self.assertRaisesRegex(SystemExit, says):
                 test_costs.main(["run", *words])

@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2026-12-25T22:58:31.515Z",
-  "duration_seconds": 226905,
+  "ended": "2026-12-25T22:58:52.916Z",
+  "duration_seconds": 226927,
   "stats": {
     "turns": 81,
-    "api_calls": 1409,
-    "tool_calls": 1923,
+    "api_calls": 1410,
+    "tool_calls": 1924,
     "tool_errors": 30,
     "compactions": 13,
     "peak_context_tokens": 567004,
     "usage": {
-      "input_tokens": 2970,
-      "output_tokens": 2192002,
-      "cache_read_input_tokens": 452507335,
-      "cache_creation_input_tokens": 7690262
+      "input_tokens": 2972,
+      "output_tokens": 2193839,
+      "cache_read_input_tokens": 453021196,
+      "cache_creation_input_tokens": 7691849
     }
   },
   "tools": {
-    "Bash": 1881,
+    "Bash": 1882,
     "TaskStop": 14,
     "ToolSearch": 10,
     "Read": 4,
@@ -231,24 +231,24 @@
     {
       "index": 13,
       "started": "2026-12-25T20:48:25.532Z",
-      "ended": "2026-12-25T22:58:31.515Z",
+      "ended": "2026-12-25T22:58:52.916Z",
       "turns": 5,
-      "api_calls": 83,
+      "api_calls": 84,
       "usage": {
-        "input_tokens": 174,
-        "output_tokens": 136662,
-        "cache_read_input_tokens": 25305559,
-        "cache_creation_input_tokens": 492312
+        "input_tokens": 176,
+        "output_tokens": 138499,
+        "cache_read_input_tokens": 25819420,
+        "cache_creation_input_tokens": 493899
       },
-      "peak_context_tokens": 513863
+      "peak_context_tokens": 515450
     }
   ],
   "log": {
-    "sha256": "c9a77c4cd1f0d28186538b6cf0dac8c49c8579d0f40dc6e6c353fffdf27d1330",
-    "bytes": 16733855,
-    "lines": 15198,
+    "sha256": "581f365390068871f8f9c5d40cb0092207cc22b256c5b4f37e5e6d0a1ec8189a",
+    "bytes": 16743012,
+    "lines": 15205,
     "gzip_bytes": null,
-    "cutId": "a5a0b7fc1c9c57af086ede3dd57e9477f6b82702508e70edb6e7d8e92577c700",
+    "cutId": "fafa8e21cb2cd0faff829d96ce98552d3c32696f8b8d5dba8792258c6b4e8fd8",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -1333,6 +1333,14 @@
       "summary": "Run the quick tests of the files somebody names",
       "body": "python3 factory test run FILE ... and test_costs.py run FILE ... run the quick tests of these Python test files. The command only knew the current change, so whoever wanted to check one file started it directly, with all its slow tests. test_single_run.py takes 183 seconds that way and one second now.\n\nSuch a run is never recorded as a whole default run, asks no replays and says how many slower tests it left out. change check says that too. The page for pairs names the command, and says that 'quick tests only' also rules out one slower test by its name.\n\nTested with made-up files and tried on two real ones. The quick tests that this reaches pass, and so does the Rust lint of the test tiers.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "c9a77c4cd1f0d28186538b6cf0dac8c49c8579d0f40dc6e6c353fffdf27d1330"
+    },
+    {
+      "change_id": "zmpputzqwulqlrqlknltkykrroqsmqsz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Refuse the test runner and links as named test files",
+      "body": "A finding of la-r's review. lib/tools/test_costs.py is the runner and has the name of a test file. Naming it, or a link to a file without tests, gave 'nothing to run', and beside a real test file it was dropped without a word. Both are now refused by the rule that also finds unregistered test files.\n\nTested with made-up files. The quick tests that this reaches pass.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "581f365390068871f8f9c5d40cb0092207cc22b256c5b4f37e5e6d0a1ec8189a"
     }
   ],
   "logs": {
@@ -2422,6 +2430,15 @@
       "lines": 15198,
       "gzip_bytes": null,
       "cutId": "a5a0b7fc1c9c57af086ede3dd57e9477f6b82702508e70edb6e7d8e92577c700",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "581f365390068871f8f9c5d40cb0092207cc22b256c5b4f37e5e6d0a1ec8189a": {
+      "url": null,
+      "bytes": 16743012,
+      "lines": 15205,
+      "gzip_bytes": null,
+      "cutId": "fafa8e21cb2cd0faff829d96ce98552d3c32696f8b8d5dba8792258c6b4e8fd8",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }

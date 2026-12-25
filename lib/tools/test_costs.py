@@ -1460,10 +1460,12 @@ def rust_seconds(doc):
 
 def named_suite(name, root):
     """The repository path of a Python test file that somebody names, from the root or from where they are."""
-    path = next((p for p in (Path(root) / name, Path(name).resolve()) if p.is_file()), None)
-    if path is None or not path.match("test_*.py") or not path.resolve().is_relative_to(Path(root).resolve()):
+    root = Path(root).resolve()
+    path = next((p.resolve() for p in (root / name, Path(name)) if p.is_file()), root)
+    rel = path.relative_to(root).as_posix() if path.is_relative_to(root) else ""
+    if not unregistered_suite(root, rel):
         raise SystemExit(f"{name}: no Python test file of this checkout")
-    return path.resolve().relative_to(Path(root).resolve()).as_posix()
+    return rel
 
 
 def selected_runs(tier, doc, root, only, tests, test_threads, changed, reasons=False, files=()):
