@@ -12,25 +12,25 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T17:17:04.365Z",
-  "ended": "2026-12-25T02:08:16.575Z",
-  "duration_seconds": 31872,
+  "ended": "2026-12-25T02:11:25.345Z",
+  "duration_seconds": 32061,
   "stats": {
     "turns": 10,
-    "api_calls": 446,
-    "tool_calls": 835,
+    "api_calls": 465,
+    "tool_calls": 874,
     "tool_errors": 13,
     "compactions": 1,
     "peak_context_tokens": 407792,
     "usage": {
-      "input_tokens": 593529,
-      "output_tokens": 166684,
-      "cache_read_input_tokens": 116470014,
+      "input_tokens": 613406,
+      "output_tokens": 172625,
+      "cache_read_input_tokens": 119963987,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 431,
-    "Bash": 398,
+    "exec": 450,
+    "Bash": 418,
     "wait": 5,
     "send_message_to_user_async": 1
   },
@@ -53,24 +53,24 @@
     {
       "index": 1,
       "started": "2026-12-25T01:53:04.025Z",
-      "ended": "2026-12-25T02:08:16.575Z",
+      "ended": "2026-12-25T02:11:25.345Z",
       "turns": 2,
-      "api_calls": 69,
+      "api_calls": 88,
       "usage": {
-        "input_tokens": 164712,
-        "output_tokens": 35407,
-        "cache_read_input_tokens": 8738623,
+        "input_tokens": 184589,
+        "output_tokens": 41348,
+        "cache_read_input_tokens": 12232596,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 173433
+      "peak_context_tokens": 193129
     }
   ],
   "log": {
-    "sha256": "6094f803e21a84188d3c8ffcb776203744652af011b525e67062dcc3918fa889",
-    "bytes": 5159256,
-    "lines": 3488,
+    "sha256": "5a08735cf265a8504536b59b831bc552ef8fbab0e62c7d2d05de75441b4c004d",
+    "bytes": 5327634,
+    "lines": 3657,
     "gzip_bytes": null,
-    "cutId": "fddecefbc0035b9cd629d2035f38ade28e2c3e43d2dd99c160a1f0642735af37",
+    "cutId": "016aa4b54c97288205788f965498d08dd4ee33d969683759799263c94adcc61d",
     "generation": 1,
     "stream": "01a2a90c-8470-7a90-bf95-8dc5b2a3afe2"
   },
@@ -155,6 +155,14 @@
       "summary": "Exercise the pair desk across ownership and evidence changes",
       "body": "Check expected transitions, delayed and partial offers, report order, owner replacement, direct and indirect inclusion, closure and missing sources. Reuse the isolated ITL test setup. Compare rebuilt and incremental observations and check unchanged state.\n\nThe new coverage passed in the affected quick runs. Test inventory lint agreed with the tags. Slower tests were left to the operator.",
       "log_sha256": "6094f803e21a84188d3c8ffcb776203744652af011b525e67062dcc3918fa889"
+    },
+    {
+      "change_id": "xlymuukpwlwkmukzyntzzwnqwomwprkm",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep returns stable and retire superseded review ranges",
+      "body": "A changed base can return to its earlier value. Require an observed review after that intervening change. Keep one version of a held batch across unrelated progress and retain its uncertainty if consumers disagree. Link deferrals to the original decision.\n\nThe series passed 172 quick targets including all 16 desk checks, 170 saved replays, inventory lint and the private staged sequences. No slow run.",
+      "log_sha256": "5a08735cf265a8504536b59b831bc552ef8fbab0e62c7d2d05de75441b4c004d"
     }
   ],
   "logs": {
@@ -236,6 +244,15 @@
       "lines": 3488,
       "gzip_bytes": null,
       "cutId": "fddecefbc0035b9cd629d2035f38ade28e2c3e43d2dd99c160a1f0642735af37",
+      "stream": "01a2a90c-8470-7a90-bf95-8dc5b2a3afe2",
+      "generation": 1
+    },
+    "5a08735cf265a8504536b59b831bc552ef8fbab0e62c7d2d05de75441b4c004d": {
+      "url": null,
+      "bytes": 5327634,
+      "lines": 3657,
+      "gzip_bytes": null,
+      "cutId": "016aa4b54c97288205788f965498d08dd4ee33d969683759799263c94adcc61d",
       "stream": "01a2a90c-8470-7a90-bf95-8dc5b2a3afe2",
       "generation": 1
     }

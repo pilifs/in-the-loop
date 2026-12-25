@@ -73,6 +73,12 @@ class Decisions(unittest.TestCase):
                     self.assertEqual(len(batches[0]["items"]), held)
                     subjects.add(r["actions"][0]["subject"])
         self.assertEqual(len(subjects), 1)
+        full = (replace(W, held=ids), R)
+        before, blocked = (row(*story[:i], bindings=full)["actions"][0] for i in (6, 7))
+        self.assertEqual(before["material"], blocked["material"])
+        conflict = row(*story, bindings=full)
+        self.assertIn("check-holding", reasons(conflict))
+        self.assertNotIn("check-return", reasons(conflict))
 
     def test_either_order_repeat_resume_and_changed_ranges(self):
         first, second = status(3), status(4, "r", "reviewed")
@@ -87,6 +93,10 @@ class Decisions(unittest.TestCase):
         self.assertEqual(row(first, second, writer=replace(LINE_OUTSIDE, line=TIP))["material"], matched["material"])
         for variant in (dict(base=TIP), dict(phase="new"), dict(revision=TIP), dict(report=False), dict(base="")):
             self.assertEqual(row(first, replace(second, **variant))["review"]["state"], "unmatched")
+        short = row(replace(first, revision=REV[:12]), replace(second, revision=REV[:12]))
+        self.assertNotIn("verify", reasons(short))
+        reverted = row(first, second, status(5, base=TIP), status(6))
+        self.assertEqual(reverted["review"]["state"], "unmatched")
         resumed = status(5, state="working")
         for r in (row(first, resumed, status(6, "r", "reviewed")), row(first, second, resumed, status(6)),
                   row(first, second, resumed, status(6, base=TIP)), row(first, second, status(5, "r", "testing"))):
@@ -321,6 +331,8 @@ class StandIn(test_pairs.Sandbox):
         inspect(0, 1, 0)
         self.agent.decide(fresh, "defer", reason=self.note, until="stop")
         inspect(1, 0, 0)
+        deferred = pairs.evaluate(previous, LINE_OUTSIDE, 5)["rounds"][0]["history"][-1]
+        self.assertEqual(deferred["deferredFrom"], "decision-" + fresh)
         later = self.agent.check("stop")[0]["ids"][0]
         self.assertNotEqual(later, fresh)
         self.agent.decide(later, "adopt")

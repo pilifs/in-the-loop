@@ -7,8 +7,9 @@ from __future__ import annotations
 
 from collections import defaultdict
 from dataclasses import asdict, dataclass
+import re
 
-from factory.base.refs import key
+from factory.base.refs import OID, key
 
 POLICY = "pairs-desk/1"
 INCLUDED = ("accepted", "satisfied", "indirect")
@@ -37,6 +38,7 @@ class Fact:
     topic: str = ""
     advice: str = ""
     boundary: str = ""
+    deferred_from: str = ""
 
 
 @dataclass(frozen=True)
@@ -98,6 +100,8 @@ def timeline(e):
     for field in ("state", "phase", "base", "revision", "point", "advice", "boundary"):
         if value := getattr(e, field):
             row[field] = value
+    if e.deferred_from:
+        row["deferredFrom"] = e.deferred_from
     return row
 
 
@@ -141,8 +145,10 @@ def observe(events, binding):
     if binding and active and binding.moving != (move.id if move and move.kind == "PairMove" else ""):
         missing.append("move")
     batches = defaultdict(list)
+    # A contradictory queue snapshot cannot retire a known concern.
+    possibly_held = held | set(binding.held) if binding else held
     for item in advice:
-        if item in held and item in stops:
+        if item in possibly_held and item in stops:
             batches[stops[item]].append(item)
     returns = []
     for stop, items in batches.items():
@@ -172,7 +178,7 @@ def scope(person, state):
     report = person["progress"] or {}
     if person["current"] and person["report"] and report.get("state") == state:
         fields = tuple(report.get(k) for k in ("phase", "base", "revision"))
-        if all(fields):
+        if all(fields) and all(re.fullmatch(OID, sha) for sha in fields[1:]):
             return fields
     return None
 
@@ -187,7 +193,8 @@ def coverage(people, events):
         # An intervening resumption retires even an earlier review of the
         # same range. Either partner can be the first to report thereafter.
         resumed = max((e.seq for e in events if e.member == worker["assignment"]
-                       and e.kind == "PairHandoff" and e.state not in ("handoff", "closed")), default=0)
+                       and e.kind == "PairHandoff" and (e.state != "handoff"
+                       or (e.phase, e.base, e.revision) != target)), default=0)
         matched = [p["assignment"] for p in reviewers if scope(p, "reviewed") == target
                    and p["progress"]["seq"] > resumed]
     if not worker or not reviewers:
@@ -287,7 +294,9 @@ def describe(journal, writer, events, bindings, results):
                     if p["active"] and p["role"] == "reviewer" and p["assignment"] not in review["matches"]:
                         suggest(p, "review", [report["id"], p["assignment"]])
     if not actions and not closed:
-        suggest(worker or people[0], "observe")
+        person = next((p for p in people if p["active"] and p["role"] == "worker"),
+                      next(p for p in people if p["active"]))
+        suggest(person, "observe", [(person["progress"] or {}).get("id", person["assignment"])])
     actions.sort(key=lambda a: list(CHECKS).index(a["reason"]))
     # Wall time, writer churn, repeated equivalent progress and ordinary
     # checkpoints do not change an advisor's decision.
@@ -298,7 +307,11 @@ def describe(journal, writer, events, bindings, results):
                    [(a["subject"], a["reason"], a["evidence"] if a["reason"] in
                      ("check-return", "check-offers", "check-holding", "decide") else []) for a in actions]])
     for action in actions:
-        action.update(material=key([version, action["subject"]]), pin=writer.line or None, missing=missing)
+        # A partner updating an unrelated report does not change the same
+        # recipient's return check or already offered batch.
+        basis = ([POLICY, action["reason"], action["evidence"]] if action["reason"] in
+                 ("check-return", "check-offers", "check-holding", "decide") else version)
+        action.update(material=key([basis, action["subject"]]), pin=writer.line or None, missing=missing)
     return dict(subject=subject, material=version, team=team, round=name, closed=closed,
                 seats=people, review=review, integration=asdict(integration), pin=writer.line or None,
                 ready=None, missing=missing, problems=problems, actions=actions,

@@ -58,7 +58,11 @@ def select(row, kind):
                        revision=full_sha(data["revision"]) if "revision" in data else "",
                        base=full_sha(data["base"]) if "base" in data else "", report="report" in data)
     if kind == "PairAdvice":
-        return replace(entry, topic=slot(data), point=choice(data["earliest"], ("checkpoint", "handoff", "stop")))
+        # A deferral has a single decision input instead of two assignments.
+        inputs = e["inputs"]
+        prior = identity(inputs[0]) if len(inputs) == 1 else ""
+        return replace(entry, topic=slot(data), deferred_from=prior,
+                       point=choice(data["earliest"], ("checkpoint", "handoff", "stop")))
     if kind == "PairBoundary":
         return replace(entry, point=choice(data["point"], POINTS))
     if kind == "PairDecision":
@@ -130,6 +134,11 @@ def history(work, repository, previous):
         require(seen[e.member].kind == "PairAssigned")
         if e.advice:
             require(seen[e.advice].kind == "PairAdvice" and seen[e.advice].member == e.member)
+        if e.deferred_from:
+            prior = seen[e.deferred_from]
+            require(prior.kind == "PairDecision" and prior.state == "defer" and prior.member == e.member
+                    and seen[prior.advice].topic == e.topic and e.point in ("handoff", "stop")
+                    and POINTS[e.point] >= POINTS[seen[prior.advice].point])
         if e.boundary:
             b = seen[e.boundary]
             require(b.kind == "PairBoundary" and b.member == e.member and seen[e.advice].seq < b.seq
@@ -155,13 +164,13 @@ def bindings(work, cut, consumers):
         queries.extend({"list": dict(consumer=c, open=True, data=False, after=n, limit=PAGE)}
                        for c, n in to_read.items())
         _, _, rows = ask(work, queries, cut)
-        following = {}
+        following = set()
         for name, row in zip(sorted(names), rows):
             require(row["name"] == name and type(row["generation"]) is int and row["generation"] >= 0)
             values[name] = row["value"], row["generation"]
             if name.startswith("pairs/owner/") and row["value"]:
                 require(re.fullmatch(r"pairs/session/[0-9a-f]{64}", row["value"]))
-                following[row["value"]] = True
+                following.add(row["value"])
         later = {}
         for (c, start), answer in zip(to_read.items(), rows[len(names):]):
             batch, more = page(answer, start, cut.seq)
@@ -169,7 +178,7 @@ def bindings(work, cut, consumers):
                 opened[c].append(identity(row["event"]["id"]))
             if more:
                 later[c] = more
-        names, to_read = set(following) - values.keys(), later
+        names, to_read = following - values.keys(), later
 
     require(all(values[e.topic][0] == e.id for e in pending))
     require(all(len(opened[c]) == consumers[c] for c in queues if c in consumers))
@@ -190,7 +199,7 @@ def bindings(work, cut, consumers):
         held = tuple(opened[address("held", a.id)])
         inbox = tuple(by_event[i].advice for i in opened[address("inbox", a.id)])
         yield rules.Binding(a.id, active, owner_gen if active else 0, who if active else "",
-                            move or "" if active else "", held, inbox, generation, move_gen)
+                            (move or "") if active else "", held, inbox, generation, move_gen)
 
 
 def journal(work, repository, previous=None):
