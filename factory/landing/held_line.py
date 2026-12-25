@@ -47,7 +47,7 @@ def inventories(authority, mode):
             items = json.loads((authority.directory / "private-line" / digest).read_bytes())
             require(key(items) == digest and number in held and items[0] == held[number]["case"],
                     "cannot verify the retained inventory")
-            yield number, items
+            yield held[number], items
         except (KeyError, OSError, ValueError, RuntimeError, TypeError) as exc:
             raise WriterError("cannot verify retained collection " + number) from exc
 
@@ -59,11 +59,11 @@ def refuse(authority, mode, candidate, base=None):
             raise WriterError("candidate contains replaced private history. Move only the producer's changes to the current line")
     if base and mode.get("excluded"):
         # A fresh collection can bring back the same outputs even without an old parent.
-        for number, items in inventories(authority, mode):
+        for row, items in inventories(authority, mode):
             try:
-                verify(authority, base, candidate, items[:2], items[2])
+                verify(authority, base, candidate, items[:2], items[2], active=[row])
             except WriterError as exc:
-                raise WriterError(f"candidate refused: {held_results.STOPPED} ({number}). Check the retained collection") from exc
+                raise WriterError(f"candidate refused: {held_results.STOPPED} ({row['id']}). Check the retained collection") from exc
 
 
 def object_id(writer, kind, data):
@@ -185,23 +185,27 @@ def trees(writer, changes):
     return replace
 
 
-def verify(writer, base, tip, forbidden, markers):
+def verify(writer, base, tip, forbidden, markers, *, active=None):
     """Every new file version, including merge parents, containers, paths and whole commit messages."""
     service = SimpleNamespace(repo=SimpleNamespace(REPO=writer.root))
     places = checkpoint.placements(service, tip, [base])
-    words = [s.encode() for s in forbidden]
+    case, job = [s.encode() for s in forbidden]
+    # A sibling with a longer name is independent of this case.
+    inside = re.compile(re.escape(case) + rb"(?![\w.-])")
     patterns = [(m.encode(), re.compile(rb"(?<![\w.-])" + re.escape(m.encode()) + rb"(?![\w.-])")) for m in markers]
 
     def clean(data):
         if b"\\/" in data or b"\\u" in data:
             data = data.replace(b"\\/", b"/")
             data = re.sub(rb"\\u([0-9a-fA-F]{4})", lambda m: chr(int(m[1], 16)).encode(errors="replace"), data)
-        require(not any(w in data for w in words) and not any(m in data and rule.search(data) for m, rule in patterns),
+        require(job not in data and not (case in data and inside.search(data))
+                and not any(m in data and rule.search(data) for m, rule in patterns),
                 "a private identifier remains in the proposed history")
 
     for _, path in places:
         clean(path.encode())
-    active = [row for row in held_results.holds(writer.root) if row["state"] != held_results.CLEARED]
+    if active is None:
+        active = [row for row in held_results.holds(writer.root) if row["state"] != held_results.CLEARED]
     require(not held_results._stopped(active, [p for _, p in places]), "a held path remains")
     records = {oid for oid, p in places if held_results.RESULT.fullmatch(p)}
     for oid, _, raw in git_objects.blobs(writer.root, [(oid, None) for oid in dict.fromkeys(o for o, _ in places)]):

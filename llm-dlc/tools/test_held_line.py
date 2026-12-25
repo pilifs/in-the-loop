@@ -120,6 +120,15 @@ class Replacement(test_checkpoint.Sandbox):
         self.assertIn("retained collection", self.admit(copied)["reason"])
         self.assertTrue(checkpoint.held_back(sync.services(), [], copied, self.base))
         self.assertFalse(checkpoint.held_back(sync.services(), [], new, self.base))
+        self.jj("new", new)
+        waiting = dict(self.hold, id="H9", state=held_results.WAITS, case=self.case + "-later", decided=None)
+        other = self.commit("Independent experiment", {waiting["case"] + "/output": "waiting"})
+        with mock.patch.object(held_results, "holds", return_value=[self.hold, waiting]):
+            self.assertEqual(self.admit(other)["state"], "accepted")
+            places = checkpoint.placements(sync.services(), other, [new])
+            why = checkpoint.held_back(sync.services(), places, other, new)
+            self.assertEqual(len(why), 1)
+            self.assertIn("H9", why[0])
 
     @cost("tool")
     def test_result_pin_keeps_its_digest_and_reads_the_replacement(self):

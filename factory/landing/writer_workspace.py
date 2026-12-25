@@ -643,7 +643,6 @@ def land(run, workspace, message, authority, *, attempts=1):
     if len(parents) != 1:
         raise run_common.Problem(f"producer workspace {workspace} has {len(parents)} parents; expected a single commit to land")
     incoming = parents[0]
-    authority.guard_candidate(incoming)
     source_change = jj(folder, "log", "--no-graph", "-r", incoming, "-T", "change_id")
     name = getattr(run, "name", None) or run.dir.name
     generation = len(run.read().get("legs") or [])
@@ -651,6 +650,7 @@ def land(run, workspace, message, authority, *, attempts=1):
     result = authority.receipt(submission)
     resolutions = None  # a replay may still owe cleanup after a lost acknowledgment
     try:
+        authority.guard_candidate(incoming)
         if result is not None:
             result = current_receipt(authority, result)
         if result is None:

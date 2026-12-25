@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-25T14:46:22.700Z",
-  "ended": "2026-12-25T15:22:16.328Z",
-  "duration_seconds": 2154,
+  "ended": "2026-12-25T15:27:06.175Z",
+  "duration_seconds": 2443,
   "stats": {
     "turns": 10,
-    "api_calls": 199,
-    "tool_calls": 384,
-    "tool_errors": 6,
+    "api_calls": 231,
+    "tool_calls": 448,
+    "tool_errors": 8,
     "compactions": 0,
-    "peak_context_tokens": 293055,
+    "peak_context_tokens": 312674,
     "usage": {
-      "input_tokens": 288242,
-      "output_tokens": 76547,
-      "cache_read_input_tokens": 36993342,
+      "input_tokens": 308143,
+      "output_tokens": 84282,
+      "cache_read_input_tokens": 46659399,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 178,
-    "exec": 173,
-    "apply_patch": 19,
+    "Bash": 208,
+    "exec": 205,
+    "apply_patch": 21,
     "send_message_to_user_async": 6,
     "request_user_input_async": 4,
     "wait": 2,
@@ -75,24 +75,24 @@
     {
       "index": 0,
       "started": "2026-12-25T14:46:22.700Z",
-      "ended": "2026-12-25T15:22:16.328Z",
+      "ended": "2026-12-25T15:27:06.175Z",
       "turns": 10,
-      "api_calls": 199,
+      "api_calls": 231,
       "usage": {
-        "input_tokens": 288242,
-        "output_tokens": 76547,
-        "cache_read_input_tokens": 36993342,
+        "input_tokens": 308143,
+        "output_tokens": 84282,
+        "cache_read_input_tokens": 46659399,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 293055
+      "peak_context_tokens": 312674
     }
   ],
   "log": {
-    "sha256": "2d764e0707ebd3932b047188092ae2ab466dbfe12c4d275684b79f07a5ff2a5a",
-    "bytes": 2441884,
-    "lines": 1632,
+    "sha256": "035b57d224c7c4f223cbccb4734349e8ba2ad0006912067e0442741d353d1476",
+    "bytes": 2630260,
+    "lines": 1906,
     "gzip_bytes": null,
-    "cutId": "12c670a6e8544281f9fe044fa36a0fbf30b0d2efacadeeeb77466e4cec4c31af",
+    "cutId": "6122030e0babcc935bea5da604c7cf2877b33765ccbb6084535dee206c9c7656",
     "generation": 1,
     "stream": "01a2adaa-7a21-72f0-a4e5-6065374fd151"
   },
@@ -121,6 +121,14 @@
       "summary": "Keep replaced history out of session links and later submissions",
       "body": "Filter the session index and link generation by the writer barrier, recheck the private inventory at admission and publication, and recognize finished jobs on the retained tip. Use mapped revisions for projections, review ownership and cached receipts. Check excluded parents before creating producer pins or queue merges. Teach the ledger importer about the replacement event.\n\nSix focused tests cover generated records, copied markers, mapped result pins, projection coverage, record catch-up, keeper selection, and the guarded writer. The changed quick run passed 1,740 tests across 181 targets and 190 replays. Registration and links passed.",
       "log_sha256": "2d764e0707ebd3932b047188092ae2ab466dbfe12c4d275684b79f07a5ff2a5a"
+    },
+    {
+      "change_id": "stnqmqsvpumrmmqrxouvrolxuoqusonv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Limit each replacement check to its retained result",
+      "body": "A separate experiment awaiting review can still join a local collection. Enforce each retained inventory independently and let the push check name other holds. Preserve the private inventory in both local backups. Route an early queue refusal through the normal error handler.\n\nThe focused regression admits a sibling experiment locally and verifies that its own hold stops publication. The changed quick run passed 1,258 tests and 190 replays. Guide links and test registration passed.",
+      "log_sha256": "035b57d224c7c4f223cbccb4734349e8ba2ad0006912067e0442741d353d1476"
     }
   ],
   "logs": {
@@ -148,6 +156,15 @@
       "lines": 1632,
       "gzip_bytes": null,
       "cutId": "12c670a6e8544281f9fe044fa36a0fbf30b0d2efacadeeeb77466e4cec4c31af",
+      "stream": "01a2adaa-7a21-72f0-a4e5-6065374fd151",
+      "generation": 1
+    },
+    "035b57d224c7c4f223cbccb4734349e8ba2ad0006912067e0442741d353d1476": {
+      "url": null,
+      "bytes": 2630260,
+      "lines": 1906,
+      "gzip_bytes": null,
+      "cutId": "6122030e0babcc935bea5da604c7cf2877b33765ccbb6084535dee206c9c7656",
       "stream": "01a2adaa-7a21-72f0-a4e5-6065374fd151",
       "generation": 1
     }

@@ -258,6 +258,8 @@ def writer(root: Path, folder: Path) -> None:
         shutil.copy(file, folder)
     if (said := line.directory / TEXTS).is_dir():
         shutil.copytree(said, folder / TEXTS)
+    if (inventory := line.directory / "private-line").is_dir():
+        shutil.copytree(inventory, folder / "private-line")
     refs = line.call("for-each-ref", "--format=%(refname)", PREFIX)
     # Left to itself, Git took 2.4 GB for this. With these settings it takes 0.2 GB and a few seconds more.
     line.call("-c", "pack.threads=1", "-c", "pack.windowMemory=32m", "-c", "core.deltaBaseCacheLimit=4m",
