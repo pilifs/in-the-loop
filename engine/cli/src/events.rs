@@ -18,7 +18,7 @@ pub(crate) mod window;
 pub(crate) mod worker;
 pub use turns::{tools, ToolDetails, Turns};
 
-use crate::{lines::{at_once, lines, LONGEST}, Result};
+use crate::{lines::{at_once, lines, Limit, LONGEST}, Result};
 use itl_adapters::git as objects;
 use itl_engine::{journal::{Head, History}, sha256};
 use itl_local::{Asked, Known, Lookup, Store, Together, APPLICATION, PAYLOAD_LIMIT};
@@ -282,7 +282,7 @@ fn append(root: &Path, launch: Option<(Id, &str)>) -> Result<()> {
 fn append_stream(root: &Path, launch: Option<(Id, &str)>) -> Result<()> {
     let mut output = std::io::stdout().lock();
     let (mut together, caller) = (Together::at(root)?, hooks::caller(root).ok());
-    lines(|| InvalidPayload("event batch exceeds 8 MiB".into()).into(), |lines| {
+    lines(Limit::EveryLine, || InvalidPayload("event batch exceeds 8 MiB".into()).into(), |lines| {
         let mut asked: VecDeque<_> = at_once(&lines, |line| Batch::read(line, launch, caller).map_err(Reply::from)).into();
         while !asked.is_empty() {
             // The answers keep the order of the lines, so what cannot be read is refused in its turn.

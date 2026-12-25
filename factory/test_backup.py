@@ -208,6 +208,28 @@ class Copies(unittest.TestCase):
         record(journal, "first.second.third.")
         self.assertEqual((backup.confirmed(journal), self.save(2)), ({}, []))
 
+    def test_only_the_largest_confirmed_event_stream_triggers_one_warning(self):
+        journal = self.itl / ONE
+        def warnings(limit):
+            with mock.patch.object(backup, "WARN_BYTES", limit), contextlib.redirect_stderr(io.StringIO()) as said:
+                with tarfile.open(fileobj=io.BytesIO(), mode="w") as tar:
+                    self.assertEqual(backup.pack(tar, self.itl), [])
+            return said.getvalue().splitlines()
+
+        self.assertEqual(backup.WARN_BYTES, 300_000_000)
+        self.assertEqual(warnings(6), [])  # Two six-byte journals.
+        self.assertEqual(len(warnings(5)), 1)
+        # Only the short tail needs to exist for this size check.
+        record_in_one_file(journal, "", "payload")
+        blocks, tail = divmod(backup.WARN_BYTES, backup.BLOCK["events"])
+        pack = dict(sha256="a" * 64, bytes=1, events=blocks, payloads=0)
+        (journal / ("pack-" + pack["sha256"])).write_bytes(b"X")
+        for extra in (0, 1):
+            (journal / f"events-{blocks * backup.BLOCK['events']}").write_bytes(b"x" * (tail + extra) + bytes(256))
+            data = slot(dict(turn=1, events=backup.WARN_BYTES + extra, payloads=7, packs=[pack]))
+            (journal / "ends").write_bytes(data.ljust(8192, b"\0"))
+            self.assertEqual(warnings(backup.WARN_BYTES), ["warning: largest journal has 300,000,001 event bytes before compression (over 300 MB)"] if extra else [])
+
     def test_a_compressed_journal_is_copied_with_the_packs_that_it_names(self):
         journal, held = self.itl / ONE, backup.held
         for pack in "123":

@@ -88,7 +88,8 @@ const HELP: &str = "itl  ·  local agent history
   itl events append [--launch INVOCATION HEAD]
                                    Record a JSON array from stdin, optionally checking its launch
                                    Use [] to reconcile an interrupted write without adding work
-      [--stream]                   Take one array per line and answer each with one line, so a program can keep it open
+      [--stream]                   Take one array per line and answer each with one line
+                                   A line over 8 MiB ends the stream with exit 3 after earlier replies
   itl python --events DIRECTORY    Export the application events client
   itl python --work DIRECTORY      Export the client for shared work
   itl work --help                  Hand out work and keep decisions shared by all checkouts of a repository
