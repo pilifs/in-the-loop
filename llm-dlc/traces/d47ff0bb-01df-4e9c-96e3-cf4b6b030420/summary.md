@@ -1326,6 +1326,56 @@ change `qyzxwqmptxpu` · [log `b519d7220bc1`](https://terminalvalue.net/raw-trac
 
 Outputs applied for 1 of the 1 job(s). 20261225-184835-isolate-the-usable-heap-change-in-the-cp-b3883eb92cc7: passed: 1 passed step(s) in 4m02s, peak 2.5 GiB (estimated 10m00s, 3.0 GiB); 2 output file(s) changed Applied 2 output(s). Collected by the shared verification keeper.
 
+### Build a memory limit for the scripts that agents start themselves
+
+change `ouqmkvnkqsnr` · [log `1134d0ca9b29`](https://terminalvalue.net/raw-traces/d47ff0bb-01df-4e9c-96e3-cf4b6b030420/1134d0ca9b29c95520aff32708384fb12326ec9428f03b918e5137b25d0a58b5.jsonl.gz)
+
+On 24 December a script of one agent took 84 GB and its whole window went with it (VF-152). Now each Python script that a listed agent starts can move into a systemd scope of its own before it begins: 16 GiB for the script and all it starts, no swap. The agent, its window, the shared Codex service and jobs are never moved, and the agent changes none of its commands. If the limit can't be set, the script runs once, unchanged, with a warning.
+
+It is off. The user switches it on for one agent with python3 -m factory.services.python_limit on NAME, takes it back with off NAME, and python3 factory memory-limit says which scripts really got it. This replaces the two versions made for AXE. The journal of factory pairs says which conversation an agent has, and each start is checked against what the client itself has open, so a moved window or a restarted client needs nothing.
+
+rehearse_python_limit.py tries it with stand-ins for Claude, Codex on the shared service and on its own, and Antigravity, in a home folder and tmux server of its own. 48 MiB under a limit of 32 MiB stopped that script alone. The check also accepted real commands of enrolled agents, which were only read. A protected start takes about 60 ms longer. The quick tests pass. Slower tests have not run. No real client has had the limit yet.
+
+Co-Authored-By: Claude Opus 5.6 &lt;noreply@anthropic.com>
+
+### Pin the script to be limited and keep somebody else's files
+
+change `lmnxpwxtmnpo` · [log `5bf566868a26`](https://terminalvalue.net/raw-traces/d47ff0bb-01df-4e9c-96e3-cf4b6b030420/5bf566868a26a0fc69acf049ec12b63f59b20b2a3eb9d277237fbcc72744f39a.jsonl.gz)
+
+in-r reproduced nine faults in the memory limit of 2d13e76a2d0f, before it was used anywhere.
+
+The helper took its own parent for the waiting script. If that script had just ended, the parent could have been the agent itself. It now gets the exact process and its start time, and it never moves a client. The job runner, the services of the commit writer and single_run.py are recognised by the file they run and left alone. Every mark of a Codex command has to be unchanged, and the service has to hold each conversation they name.
+
+on and off only touch files that they made, by digest, and refuse links. A limit counts only after the script has read it for itself. The report says works only for a script of the client that runs now and only since the switch, and it counts scripts in a sandbox, where no limit is possible. Switching on needs an open round in factory pairs.
+
+15 unit tests and 20 rehearsed cases pass, and so do the quick tests of the series. Slower tests have not run. It is still off everywhere.
+
+Co-Authored-By: Claude Opus 5.6 &lt;noreply@anthropic.com>
+
+### Credit the memory limit to the agent that started the script
+
+change `yqspxkknnnsz` · [log `bd5dff0b1198`](https://terminalvalue.net/raw-traces/d47ff0bb-01df-4e9c-96e3-cf4b6b030420/bd5dff0b1198762ae19eeae270c31816f0a59c086d2b48a01db0d5387f1139f5.jsonl.gz)
+
+in-r found four more faults with stand-ins. A script can carry the marks of two listed agents, when one has started the other. It counted for the first one in a fixed order. The helper now says which client is the nearest, and only that agent is credited or warned.
+
+Switching on refuses a folder that is behind a link, also when it does not exist yet, because off could not have removed the files. The report reads the start of each client once, says nothing good of a script from a client's first two seconds, and survives a client that ends meanwhile. It only looks for the conversations on its list, and the rehearsal lets it see the stand-ins only.
+
+The finding no longer calls anything proven on a real agent. 17 unit tests, 21 rehearsed cases and the quick tests of the series pass. Slower tests have not run. It is still off everywhere.
+
+Co-Authored-By: Claude Opus 5.6 &lt;noreply@anthropic.com>
+
+### Warn in tmux also when a script's own output is closed
+
+change `mwrqvqxsryrm` · [log `4d86e274a284`](https://terminalvalue.net/raw-traces/d47ff0bb-01df-4e9c-96e3-cf4b6b030420/4d86e274a2841bfb6179788a24844e4af4117b8710fbbe803d6005f29c10db81.jsonl.gz)
+
+in-r found two more faults in the memory limit with stand-ins. The warning to the agent and the one to the person were one step, so a script with a closed error output ran without its limit and nobody was told. They are separate now. If the time of the last warning cannot be kept, tmux shows it again.
+
+With nobody on the list, the report no longer looks at any program that runs. It only says whether files are left over.
+
+19 unit tests, 21 rehearsed cases and the quick tests of the series pass. Slower tests have not run. It is still off everywhere.
+
+Co-Authored-By: Claude Opus 5.6 &lt;noreply@anthropic.com>
+
 ### Job results · 2 passed
 
 change `wmqronvrqltq` · [log `a72978d222ca`](https://terminalvalue.net/raw-traces/d47ff0bb-01df-4e9c-96e3-cf4b6b030420/a72978d222ca8f4335d643343ed1be05dbdba2d831393a0c83a843950b83077c.jsonl.gz)

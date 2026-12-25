@@ -142563,12 +142563,12 @@
       "title": "Python orchestration scripts cleanup plan",
       "status": "open",
       "started": "2026-12-21T20:39:43.448Z",
-      "ended": "2026-12-25T18:25:46.798Z",
+      "ended": "2026-12-25T20:07:20.906Z",
       "models": [
         "claude-opus-5-6"
       ],
-      "turns": 117,
-      "log_sha256": "66e2846cb00569b61a8bedad2fa9a99ef3ece6e400e8b4aeecf9d6fdd99c513b",
+      "turns": 118,
+      "log_sha256": "676f7de2d2ac60229011fc5ca4d7bf7f5435bca687f814cd0ae448ef56d2ea14",
       "manifest": "traces/98159796-01e5-41dc-a107-1230d879f5ec/manifest.json",
       "summary": "traces/98159796-01e5-41dc-a107-1230d879f5ec/summary.md",
       "commits": [
@@ -143461,6 +143461,56 @@
           "change_id": "qyqozyzvuyunqrxsztmovqvwvqounvrk",
           "commit_id": null,
           "summary": "Set proof-04-unicode-parsing aside"
+        },
+        {
+          "change_id": "znssmxrmkltvtoowsupyvxwqozmrormk",
+          "commit_id": null,
+          "summary": "Never write over a run's state that can't be read"
+        },
+        {
+          "change_id": "voqkrqmqyyqtpwoxqnwztqonknuzxlsv",
+          "commit_id": null,
+          "summary": "Keep the cost of a turn that follows a cut-off row"
+        },
+        {
+          "change_id": "oovxownovsqopsupqxxkuvrznwnqwpys",
+          "commit_id": null,
+          "summary": "Call no leg clean whose state can't be read"
+        },
+        {
+          "change_id": "trlxsoymyloquztznlurltsrwklxlwxp",
+          "commit_id": null,
+          "summary": "Read a finished turn once and by the rules of the loop"
+        },
+        {
+          "change_id": "nnsymktusvpwquwnsqoplykzurttpoqm",
+          "commit_id": null,
+          "summary": "Look at the queue after a summary that says nothing new"
+        },
+        {
+          "change_id": "wlrtmrqltuosxvspvwvmkxmsspmqlxkl",
+          "commit_id": null,
+          "summary": "Don't take a client's error message for the agent's report"
+        },
+        {
+          "change_id": "prpqmwmtyqzqosqmmpnqzmtxsmltzoxy",
+          "commit_id": null,
+          "summary": "Never count a run as landed whose state can't be read"
+        },
+        {
+          "change_id": "kpvkpznmovxmqpmyymoxyqszrnssrnsk",
+          "commit_id": null,
+          "summary": "Write down what damaged run files cost and what holds now"
+        },
+        {
+          "change_id": "vsryxxwwztsuulrlvvppoxkkyuplnkxn",
+          "commit_id": null,
+          "summary": "Decide a landing on one look at the run's state"
+        },
+        {
+          "change_id": "pprulplnkmywookqtorpkontwtzqlvpr",
+          "commit_id": null,
+          "summary": "Ask who is running by the state that was read"
         }
       ]
     },
@@ -150243,12 +150293,12 @@
       "title": null,
       "status": "open",
       "started": "2026-12-24T17:31:35.909Z",
-      "ended": "2026-12-25T22:00:00.539Z",
+      "ended": "2026-12-25T22:02:31.408Z",
       "models": [
         "gpt-6.3-astra"
       ],
       "turns": 11,
-      "log_sha256": "74715aa5330ecc2b85da468ff7d7971ae7b95705c4e7b326a733f8b6d3377789",
+      "log_sha256": "dbbc101d4d3163479274446738e4bf886276eb9a1755046a1361f094c6f9d1a5",
       "manifest": "traces/01a2a91b-323c-78b1-ae03-8e94c63bdd04/manifest.json",
       "summary": "traces/01a2a91b-323c-78b1-ae03-8e94c63bdd04/summary.md",
       "commits": [
@@ -150386,6 +150436,11 @@
           "change_id": "rwoquoouykwnxzqxxlqvtrwqsmkmpkxn",
           "commit_id": null,
           "summary": "Merge reviewed proof export cleanup onto the current writer line"
+        },
+        {
+          "change_id": "xyrtsnvqonykvxstnyzmszmxrqzvlmoy",
+          "commit_id": null,
+          "summary": "Merge local bundle recovery on top of reviewed export cleanup"
         }
       ]
     },
@@ -150550,12 +150605,12 @@
       "title": null,
       "status": "open",
       "started": "2026-12-24T18:33:55.359Z",
-      "ended": "2026-12-25T18:45:15.255Z",
+      "ended": "2026-12-25T22:00:46.586Z",
       "models": [
         "gpt-6.3-astra"
       ],
-      "turns": 20,
-      "log_sha256": "e3928318e28f383c919ef2e37b207b7dd60998b7cca0b804e25d9d99a4d30ebb",
+      "turns": 22,
+      "log_sha256": "33ea6797cd2578882c322ca706551040fb7970c35aac53e5691394335973209b",
       "manifest": "traces/01a2a953-128c-7c01-8047-e80688a1c6af/manifest.json",
       "summary": "traces/01a2a953-128c-7c01-8047-e80688a1c6af/summary.md",
       "commits": [
@@ -150778,6 +150833,26 @@
           "change_id": "wnowmrxxyqxpkkzmnoyuompqxuolotrt",
           "commit_id": null,
           "summary": "Job results · 1 failed"
+        },
+        {
+          "change_id": "yzonkslwtsrqkrxzqvmlokqywquvlvzp",
+          "commit_id": null,
+          "summary": "Allow Pi agent_end rows up to 8 MiB in saved and relayed streams"
+        },
+        {
+          "change_id": "zszlrymrtsnlyomwxnorxpymmtzzuknr",
+          "commit_id": null,
+          "summary": "Let managed offline turns continue after command failures"
+        },
+        {
+          "change_id": "wkxssxswwrxumwpttsnxlyqrpzrpkmvu",
+          "commit_id": null,
+          "summary": "Preserve sibling tool calls in offline OpenCode and Pi turns"
+        },
+        {
+          "change_id": "vvlprwrqvlyrrlsonrrsumxpqvxpqyzx",
+          "commit_id": null,
+          "summary": "Merge OpenCode and Pi command results with worker checkpoints"
         }
       ]
     },
@@ -151037,12 +151112,12 @@
       "title": "OCO main:29 OpenCode/Pi workers",
       "status": "open",
       "started": "2026-12-24T18:46:08.169Z",
-      "ended": "2026-12-25T19:54:09.933Z",
+      "ended": "2026-12-25T20:06:44.519Z",
       "models": [
         "claude-opus-5-6"
       ],
-      "turns": 57,
-      "log_sha256": "6c53a833ec162a82ab69ad0f3c4314bfc0d8cf0163c16472411e456c553837b5",
+      "turns": 58,
+      "log_sha256": "f532a259fc3f18ed787d332f6d719ac135d1a4a99d26dc2395f103d008cc7966",
       "manifest": "traces/76a8c58f-df10-4c50-83a0-5f793297776b/manifest.json",
       "summary": "traces/76a8c58f-df10-4c50-83a0-5f793297776b/summary.md",
       "commits": [
@@ -151300,6 +151375,11 @@
           "change_id": "wmqronvrqltqllzrxlwxyotypltuzuwk",
           "commit_id": null,
           "summary": "Job results · 2 passed"
+        },
+        {
+          "change_id": "qvwnrrqstnmlzrmwzzrwqykunwomzzkp",
+          "commit_id": null,
+          "summary": "Read OpenCode calls that are still streaming together"
         }
       ]
     },

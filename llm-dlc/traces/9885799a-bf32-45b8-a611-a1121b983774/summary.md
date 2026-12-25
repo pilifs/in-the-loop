@@ -18,6 +18,74 @@
 
 The commits this session made, oldest first, with the message the agent wrote for each.
 
+### Read exports with four threads and let restore run beside trims
+
+change `ssmptpwwwvmk` · [log `015ced85fde5`](https://terminalvalue.net/raw-traces/9885799a-bf32-45b8-a611-a1121b983774/015ced85fde57dd1b8cde4bf808974cd605548265de2967c25a1851d5cbdf583.jsonl.gz)
+
+Two changes to the automatic cleanup of finished job folders, from the review of 3b392cd10ee9. Automatic cleanup compares every file of a folder with Git before it removes any. On the busy proof drive one thread needed 107 to 125 seconds for a folder of 107,000 files, so one worker could just keep up with about 29 folders an hour. The aim is 30, and jobs have come at about 25 an hour. Four threads needed 40 seconds. On a real folder both ways planned the same 106,409 removals in the same order.
+
+The restore command waited for the lock that a cleanup pass holds on all job folders. With a backlog the passes follow each other closely, so a person's restore would have been refused most of the time. The lock on the job's own folder is enough, because trim and restore both take it. The final restore in the test now runs while the wider lock is held.
+
+A comment in the runner is back above the loop it explains. Verified with the direct storage and cleanup tests, 151 quick test targets and 77 replays. No live folder was changed.
+
+Co-Authored-By: Claude Opus 5.6 &lt;noreply@anthropic.com>
+
+### Start the cleanup rehearsal from the drive (verification pending)
+
+change `ouxotxsosxpq` · [log `5e891dd6be18`](https://terminalvalue.net/raw-traces/9885799a-bf32-45b8-a611-a1121b983774/5e891dd6be182f30ce3786b47a9c5f46887c291cbd3290b471622fca98e598c3.jsonl.gz)
+
+Job 20261224-182256-measure-a-full-size-export-trim-that-sta-5b5eb55d198a repeats the full-size rehearsal of the automatic cleanup. It also joins the four readers and the independent restore (afe573ac743b) with the private backups of unlanded commits (16b0f3035e82).
+
+The rehearsal wrote 4 GB, read all of it for an inventory and then timed the trim, so the files were still in memory. At a tenth of the size a trim then took 4.8 seconds, against 25.5 seconds from the drive (one run each, on the busy home drive). Its number of jobs per hour would have looked far too good. The files are now dropped from memory first. The rehearsal also used about 1,070 folders, and the repository has 43,235, so it now makes about as many.
+
+Verified with the small rehearsal, the direct cleanup tests, 133 quick test targets and 78 replays. The full-size numbers are pending.
+
+Co-Authored-By: Claude Opus 5.6 &lt;noreply@anthropic.com>
+
+### Join the reviewed cleanup of job folders in one revision (verification pending)
+
+change `tpmnuywvyqkw` · [log `509507687335`](https://terminalvalue.net/raw-traces/9885799a-bf32-45b8-a611-a1121b983774/5095076873351ccdb4c855d08188a8e71ed67e5121815008da37645ac2fb3dd3.jsonl.gz)
+
+This joins the four readers and the independent restore (afe573ac743b) with the private backups of unlanded commits and the rehearsal fix (16b0f3035e82). It replaces 3d31c0cdec8a, which was meant to do that and held only the first of them: a commit of named files goes under a merge, not into it. Never land 3d31c0cdec8a by itself.
+
+Job 20261224-184528-measure-a-full-size-export-trim-that-sta repeats the full-size rehearsal with more memory. The earlier one (20261224-182256-measure-a-full-size-export-trim-that-sta-5b5eb55d198a) failed at its start, because its revision lacked the fix that puts the test volume on disk.
+
+Verified with the small rehearsal from an exported copy under the job's environment, 139 quick test targets (one unrelated test passed on its second try) and 78 replays. The full-size numbers are pending.
+
+Co-Authored-By: Claude Opus 5.6 &lt;noreply@anthropic.com>
+
+### Check trim notes before a drive copy, not after it
+
+change `lvkvnsmrlrxu` · [log `449883e210be`](https://terminalvalue.net/raw-traces/9885799a-bf32-45b8-a611-a1121b983774/449883e210be27394cea14de7c4c4a4b6b3a703f8c74d3d8cfa5142deca3463e.jsonl.gz)
+
+The switch to a copied drive hashed and copied everything before it looked at the trim notes. One interrupted trim then refused the switch after hours, without naming the folder. Finishing that trim afterwards made the two drives differ, so the next try failed too.
+
+All allocations and notes are now checked first, and the message names up to ten that hold the switch. A retry after an interrupted switch is refused early if it names another destination. An older journal without a recorded root can still be switched, as before.
+
+Verified with the direct storage, cleanup and trim tests, 1,269 quick tests, 78 replays, and a trial on throwaway folders that failed before the change. On an in-memory copy of the live inventory all 770 trimmed folders pass and would be bound in 3 seconds. No slow tests were run, by the user's decision.
+
+Co-Authored-By: Claude Opus 5.6 &lt;noreply@anthropic.com>
+
+### Join the earlier trim-note check with the export measurements
+
+change `ryyvotkwznxq` · [log `cbae9af5d46a`](https://terminalvalue.net/raw-traces/9885799a-bf32-45b8-a611-a1121b983774/cbae9af5d46a5ae524cda8cbf5e32d87aa30771221db849680f85cc0e4313fb7.jsonl.gz)
+
+One side checks all trim notes before a drive copy starts. The other times the work around a proof job and compares ways to share an unpacked source. No file was changed on both sides except the storage guide, in different sections. Nothing conflicted.
+
+Co-Authored-By: Claude Opus 5.6 &lt;noreply@anthropic.com>
+
+### Stop a full export comparison that could compare nothing
+
+change `umrokxwoynom` · [log `a4ea4fe83683`](https://terminalvalue.net/raw-traces/9885799a-bf32-45b8-a611-a1121b983774/a4ea4fe836832b013fe100955b70cafaacbd9e7e81331d78199f55b07ee005a5.jsonl.gz)
+
+With a proof drive the runner starts every ordinary job step in its own sandbox, and the overlay's sandbox can't start inside that one. The drive can't clone files either. A queued full comparison would therefore have unpacked for a long time, reported both methods as unavailable and passed.
+
+A full run now looks for a working method first and stops with the reasons if there is none. The guide says which comparison a queued job can make. The doubled import in the two new test files is gone.
+
+Verified in the runner's own sandbox with both scripts, with the direct tests of all five changed test files, 1,272 quick tests since the reviewed cleanup, 78 replays, the register and the links. No slow tests were run, by the user's decision.
+
+Co-Authored-By: Claude Opus 5.6 &lt;noreply@anthropic.com>
+
 ### Job results · 2 collected
 
 change `uxnkvkqvlxlq` · [log `226fc740df2d`](https://terminalvalue.net/raw-traces/9885799a-bf32-45b8-a611-a1121b983774/226fc740df2da0c67e1bfda9e4c3cbc9cf6a1eb2e7db1f2209c2df9a6d90397a.jsonl.gz)
