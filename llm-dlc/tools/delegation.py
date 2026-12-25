@@ -47,6 +47,7 @@ from __future__ import annotations
 from factory.base.problem import Problem
 from sync_interfaces import Services
 
+from contextlib import contextmanager
 import fcntl
 import gzip
 import hashlib
@@ -282,6 +283,21 @@ def problems(s: Services) -> list[str]:
 
 # --------------------------------------------------------------------------- on and off
 
+@contextmanager
+def changing_grant(s: Services):
+    """The grant is shared across checkouts. Its own inode changes on every replacement."""
+    path = grant_path(s)
+    path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    with path.with_suffix(".lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        yield load_grant(s)
+
+
+def same_client(p):
+    current = process(p["pid"])
+    return current is not None and current["start"] == p["start"] and boot() == p["boot"]
+
+
 def cmd_delegate(s: Services, args: list[str]) -> int:
     cmd = args[0] if args else "status"
     if cmd == "status" and len(args) <= 1:
@@ -291,7 +307,7 @@ def cmd_delegate(s: Services, args: list[str]) -> int:
             print("delegation is off: redaction decisions are a person's" + (f" (turned off {grant['off_at']})" if grant.get("off_at") else ""))
         else:
             w = grant["watcher"]
-            alive = (process(w["process"]["pid"]) or {}).get("start") == w["process"]["start"] and boot() == w["process"]["boot"]
+            alive = same_client(w["process"])
             print(f"delegation is on for the watcher of {w['run']} (session {w.get('session')}, client process {w['process']['pid']}, "
                   f"{'running' if alive else 'ended: it decides nothing more, and what it decided still counts'}), "
                   f"granted by {w['granted_by']} on {w['granted_at']}")
@@ -316,12 +332,12 @@ def cmd_delegate(s: Services, args: list[str]) -> int:
               f"A person grants it from their own terminal with: python3 llm-dlc/tools/sync.py delegate on {code}")
         return 0
     if cmd == "off" and len(args) == 1:
-        grant = load_grant(s)
-        if not grant.get("enabled"):
-            print("delegation is already off")
-            return 0
-        grant.update(enabled=False, off_at=utc())
-        s.state.atomic_write(grant_path(s), json.dumps(grant, indent=1) + "\n")
+        with changing_grant(s) as grant:
+            if not grant.get("enabled"):
+                print("delegation is already off")
+                return 0
+            grant.update(enabled=False, off_at=utc())
+            s.state.atomic_write(grant_path(s), json.dumps(grant, indent=1) + "\n")
         print("delegation is off. The watcher's decisions that are on main stand; those that are not stop counting now: `check` "
               "names them, and a person approves or vouches for them (`sync.py allow vouch`) or they are dropped.")
         return 0
@@ -335,10 +351,10 @@ def cmd_delegate(s: Services, args: list[str]) -> int:
             print(f"no request {args[1]}: the watcher makes one with `sync.py delegate request --run NAME`", file=sys.stderr)
             return 1
         p = request["process"]
-        now = process(p["pid"])
-        if now is None or now["start"] != p["start"] or boot() != p["boot"]:
+        if not same_client(p):
             print(f"request {args[1]} names a client process ({p['pid']}) that has ended: the watcher asks again", file=sys.stderr)
             return 1
+        before = load_grant(s)  # A different checkout must be able to turn it off during the prompt.
         print(f"The watcher of {request['run']} asks to take routine redaction decisions without you:\n"
               f"  session {request['session']}, client process {p['pid']} ({p['comm']}), in {request['repo']}, asked {request['at']}\n"
               "It could then approve allow-list proposals that have checkable evidence, withhold a log from publication and\n"
@@ -346,14 +362,17 @@ def cmd_delegate(s: Services, args: list[str]) -> int:
         if input(f'Type "{CONFIRM}" to grant it: ').strip() != CONFIRM:
             print("nothing granted")
             return 1
-        key(s, create=True)
-        grant = load_grant(s)
         who = s.state.run_command("git", "config", "--get", "user.name") or "maintainer"
-        watcher = {"id": secrets.token_hex(8), "run": request["run"], "session": request["session"], "process": p,
-                   "granted_by": who, "granted_at": utc()}
-        doc = {"schema": SCHEMA, "enabled": True, "watcher": watcher, "epoch": grant.get("epoch", 0) + (1 if len(args) == 3 else 0),
-               "grants": (grant.get("grants") or [])[-50:] + [{k: watcher[k] for k in ("id", "run", "session", "granted_by", "granted_at")}]}
-        s.state.atomic_write(grant_path(s), json.dumps(doc, indent=1) + "\n")
+        with changing_grant(s) as grant:
+            if grant != before or not same_client(p):
+                print("delegation or the requesting client changed during confirmation. Nothing granted. Ask again.", file=sys.stderr)
+                return 1
+            key(s, create=True)
+            watcher = {"id": secrets.token_hex(8), "run": request["run"], "session": request["session"], "process": p,
+                       "granted_by": who, "granted_at": utc()}
+            doc = {"schema": SCHEMA, "enabled": True, "watcher": watcher, "epoch": grant.get("epoch", 0) + (1 if len(args) == 3 else 0),
+                   "grants": (grant.get("grants") or [])[-50:] + [{k: watcher[k] for k in ("id", "run", "session", "granted_by", "granted_at")}]}
+            s.state.atomic_write(grant_path(s), json.dumps(doc, indent=1) + "\n")
         print(f"delegation is on for the watcher of {request['run']}. Turn it off with: python3 llm-dlc/tools/sync.py delegate off")
         return 0
     if cmd in ("approve", "withhold", "mask"):

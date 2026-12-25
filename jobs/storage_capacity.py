@@ -103,28 +103,28 @@ def accounting(router, plan):
     files = {}
     by_state = {}
     cutoff = time.time() - storage.grace_period()
-    with router.writer(recover=False) as db:
-        for row in db.execute("SELECT * FROM allocations WHERE state IN ('live','quarantined')"):
-            record = lookup.get(row["id"])
-            if not record:
-                continue
-            loc = router.live(row) if row["state"] == "live" else router.bin(row)
-            labels = {"live" if row["state"] == "live" else "quarantined"}
-            if record["references"]:
-                labels.add("pinned")
-            elif row["state"] == "quarantined" and row["deadline"] <= time.time():
-                labels.add("eligibleForPurge")
-            try:
-                router.check_inode(row, loc)
-                stats = [(loc.lstat(), None)]
-                for st, _ in itertools.chain(stats, storage.members(loc)):
-                    inode = (st.st_dev, st.st_ino)
-                    files[inode] = st.st_blocks * 512
-                    by_state.setdefault(inode, set()).update(labels)
-            except (OSError, storage.Held):
-                continue
+    with router.lock(), router.reader() as db:
+        rows = db.execute("SELECT * FROM allocations WHERE state IN ('live','quarantined')").fetchall()
         dates = list(db.execute("SELECT at,detail FROM events WHERE action='release bytes' AND at>=?", (cutoff,)))
         delta = list(db.execute("SELECT detail FROM events WHERE action='purge measured'"))
+    for row in rows:
+        record = lookup.get(row["id"])
+        if not record or record["generation"] != row["generation"] or record["state"] != row["state"]:
+            continue
+        labels = {row["state"]}
+        if record["references"]:
+            labels.add("pinned")
+        elif row["state"] == "quarantined" and row["deadline"] <= time.time():
+            labels.add("eligibleForPurge")
+        try:
+            loc = router.live(row) if row["state"] == "live" else router.bin(row)
+            router.check_inode(row, loc)
+            for st, _ in itertools.chain([(loc.lstat(), None)], storage.members(loc)):
+                inode = (st.st_dev, st.st_ino)
+                files[inode] = st.st_blocks * 512
+                by_state.setdefault(inode, set()).update(labels)
+        except (OSError, storage.Held):
+            continue
     areas = {a: footprint([router.root / a]) for a in storage.AREAS}
     return {"areas": areas, "volumeAreas": footprint([router.root / a for a in storage.AREAS]),
             "uniqueBytes": sum(files.values()), "uniqueInodes": len(files),

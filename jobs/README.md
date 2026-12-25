@@ -366,6 +366,9 @@ admits a **resolution job** for it by committing what `python3 jobs/pipeline.py 
 scheduler as any other. The [source policy](#readiness-sources) applies to the resolver.
 Only a resolution job's steps are told those sources.
 
+Use `resolve --dry-run` to preview which jobs would be written. With `--json`, `dryRun` is true and
+`written` lists the proposed jobs. A preview creates no files to commit.
+
 ### Prepared inputs and resolution
 
 **What a step on a view is given.** The view by the variable the operation names (and `ITL_READINESS_VIEW`),
@@ -1454,6 +1457,9 @@ python3 jobs/pipeline.py wait --collected ID [ID ...] --timeout 540 --json
 python3 jobs/pipeline.py batch NAME                               # row by row: job, state, reason, result, earlier jobs
 ```
 
+For `submit --manifest FILE --dry-run --json`, `dryRun` is true. Each row's `did` describes the
+proposed action. A row marked `written` in this preview would create a job on submission.
+
 ```json
 {"schema": "itl-job-batch/v1", "batch": "boot-s-setup", "title": "...", "created": "2026-11-28T09:00:00+00:00",
  "submitted": {"by": "the watcher", "run": "single-boot-s"},
@@ -1594,7 +1600,9 @@ A job stopped before it ended (cancelled) is none of the last four: it runs agai
 stands in its way, and the stopped attempt is in its `attempts`, with a `cancelled` block.
 
 **Stopping admission, and the disk.** `python3 jobs/pipeline.py drain` stops the admission of new jobs for the
-whole repository and lets the running ones finish, and `python3 jobs/pipeline.py admit` resumes it. While the
+whole repository and lets the running ones finish, and `python3 jobs/pipeline.py admit` resumes it.
+Both commands take the same lock beside the stop mark across workspaces. Repeating a drain preserves
+the first reason. If the mark changes while `admit` reads it, inspect the current stop before asking again. While the
 drain holds, a job that would start is `deferred` with that reason, the view has a top-level `drain` (since when,
 why, who asked), and with no runner at work a `queued` job's reason says the same. The runner also keeps a
 free-disk floor at admission, report-only unless its `disk_mode` says `enforce`. In report mode the floor

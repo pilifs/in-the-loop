@@ -83,10 +83,20 @@ class Submissions(Batches):
               mock.patch.object(pipeline, "submitted_by", return_value=dict(at="2026-12-15T01:00:00Z")),
               mock.patch.object(pipeline, "sources_not_allowed", return_value=[])):
             self.assertEqual(pipeline.cmd_resolve(args), 0)
+            preview = json.loads(pipeline.print.call_args.args[0])
+            self.assertTrue(preview["dryRun"])
+            self.assertEqual(preview["written"][0]["key"], key)
+            args.json = False
+            pipeline.print.reset_mock()
+            self.assertEqual(pipeline.cmd_resolve(args), 0)
+            pipeline.print.assert_called_once()
+            self.assertTrue(pipeline.print.call_args.args[0].startswith("would write "))
             self.assertFalse(self.job_files())
             self.assertFalse(self.groups)
             args.dry_run = False
+            args.json = True
             self.assertEqual(pipeline.cmd_resolve(args), 0)
+            self.assertFalse(json.loads(pipeline.print.call_args.args[0])["dryRun"])
             name, = self.job_files()
             stored = json.loads((self.root / name).read_bytes())
             self.assertEqual(stored["resultInputs"], given, "the task may read the results its requester was given")
@@ -172,6 +182,20 @@ class Submissions(Batches):
         self.assertEqual((start["kind"], request["kind"]), ("BatchSubmissionAttempted", "BatchSubmitted"))
         self.assertEqual(start["data"]["rows"], len(resolved))
         self.assertEqual(request["inputs"], [start["id"], "local", "context"])
+
+    def test_manifest_preview_labels_the_count_and_keeps_the_row_actions(self):
+        manifest = self.root / "manifest.json"
+        manifest.write_text(json.dumps(self.manifest))
+        args = ["submit", "--manifest", str(manifest), "--dry-run"]
+        self.assertEqual(pipeline.main(args), 0)
+        self.assertIn("would write 2 new job(s)", pipeline.print.call_args.args[0])
+        self.assertEqual(pipeline.main([*args, "--json"]), 0)
+        preview = json.loads(pipeline.print.call_args.args[0])
+        self.assertTrue(preview["dryRun"])
+        self.assertEqual([row["did"] for row in preview["rows"]], ["written", "written"])
+        self.assertEqual(self.job_files(), [])
+        self.assertFalse((self.root / preview["map"]).exists())
+        self.assertFalse(self.groups)
 
     def test_dry_run_validation_failure_and_disabled_settings_do_not_record_attempts(self):
         seen = Observation(Invocation("request", "trial"))

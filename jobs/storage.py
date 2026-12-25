@@ -656,6 +656,9 @@ class Router:
                     self.event(db, "recover lease", lease["allocation"], attempt.id)
 
     def holds(self, db, row, eligible):
+        return self.journal_holds(db, row) + self.owner_holds(row, eligible)
+
+    def journal_holds(self, db, row):
         holds = [str(r[0]) for r in db.execute("SELECT holder FROM leases WHERE allocation=?", (row["id"],))]
         if db.execute("SELECT 1 FROM settings WHERE key='unreconciled'").fetchone():
             holds.append("unregistered allocations from journal recovery")
@@ -668,14 +671,18 @@ class Router:
                 holds.append("scratch review " + group["id"])
         if row["kind"] == "inputs" and not row["archive"]:
             holds.append("unverified archive custody")
+        return holds
+
+    @staticmethod
+    def owner_holds(row, eligible):
         if row["kind"] in ("work", "inputs"):
             try:
                 reason = eligible(row) if eligible else "owner eligibility unverified"
             except (Held, OSError) as exc:
                 reason = str(exc)
             if reason:
-                holds.append(reason)
-        return holds
+                return [reason]
+        return []
 
     def _allocation(self, db, allocation, access, seen):
         """Keep the allocation even when its state alone rules out the request."""
@@ -691,24 +698,31 @@ class Router:
         return holds
 
     def plan(self, eligible=None, now=None, access="ordinary"):
+        """Snapshot journal facts, then inspect the files without delaying allocations.
+
+        Release and purge check the live generation and all holds again under the writer lock.
+        """
         now = time.time() if now is None else now
+        with self.lock(), self.reader() as db:
+            rows = [(row, self.journal_holds(db, row)) for row in
+                    db.execute("SELECT * FROM allocations WHERE access=? ORDER BY id", (access,))]
+        result = []
+        for row, holds in rows:
+            holds.extend(self.owner_holds(row, eligible))
+            size = {}
+            if row["state"] != "purged":
+                try:
+                    loc = self.live(row) if row["state"] == "live" else self.bin(row)
+                    self.check_inode(row, loc)
+                    size = measure(loc)
+                except (OSError, Held) as exc:
+                    holds.append(str(exc))
+            result.append({"id": row["id"], "generation": row["generation"], "owner": row["owner"], "purpose": row["purpose"],
+                           "state": row["state"], "references": holds, "reason": row["disposition"], **size,
+                           "earliestPurge": row["deadline"] or now + grace_period(), "freedBytes": row["freed"]})
         with self.writer(recover=False) as db:
-            result = []
-            for row in db.execute("SELECT * FROM allocations WHERE access=? ORDER BY id", (access,)):
-                holds = self.holds(db, row, eligible)
-                loc = self.live(row) if row["state"] == "live" else self.bin(row)
-                size = {}
-                if row["state"] != "purged":
-                    try:
-                        self.check_inode(row, loc)
-                        size = measure(loc)
-                    except (OSError, Held) as exc:
-                        holds.append(str(exc))
-                result.append({"id": row["id"], "generation": row["generation"], "owner": row["owner"], "purpose": row["purpose"],
-                               "state": row["state"], "references": holds, "reason": row["disposition"], **size,
-                               "earliestPurge": row["deadline"] or now + grace_period(), "freedBytes": row["freed"]})
             self.event(db, "plan", access, str(len(result)))
-            return result
+        return result
 
     def release(self, allocation, generation, eligible=None, now=None, access="ordinary", seen=None):
         """Set a copy aside for the grace period. SEEN takes what this looked at, also when it says no."""
