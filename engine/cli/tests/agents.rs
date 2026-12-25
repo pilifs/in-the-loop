@@ -925,6 +925,14 @@ fn a_call_waiting_in_another_checkout_stays_pending_until_its_own_hook_writes_it
     }}]});
     let hook = |at: &Path, name: &str| machine.call(&mut machine.command(at, "sh"), "itl hook codex",
         json!({"session_id":"worker","turn_id":"turn","hook_event_name":name,"tool_name":"Bash","tool_use_id":"cmd"}), json!({}));
+    // An earlier event names the agent but was recorded by a service.
+    let prior = json!({"id":"before","by":{"kind":"service","id":"worker","known":"process"},
+        "changes":[{"record":{"id":"earlier","kind":"Asked","version":1,"item":"another",
+        "inputs":[],"actor":actor,"data":{"made":commit}}}]});
+    let mut child = machine.command(&reader, "itl").args(["work", "apply"])
+        .stdin(Stdio::piped()).stdout(Stdio::piped()).spawn().unwrap();
+    child.stdin.take().unwrap().write_all(prior.to_string().as_bytes()).unwrap();
+    good(child.wait_with_output().unwrap());
     hook(&foreign, "PreToolUse");
     good(machine.command(&producer, "codex").env("CODEX_SESSION_ID", "worker").env("CODEX_TOOL_CALL_ID", "cmd")
         .args(["run", "sh", "-c", &format!("echo '{request}' | itl work apply")]).output().unwrap());
@@ -1469,6 +1477,8 @@ fn only_a_closed_launch_can_contribute_turns_to_a_resume() {
     if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
     let machine = machine();
     let repo = machine.repository("resumed");
+    machine.read(&repo, &["run", "--label", "unrelated", "--", "true"]);
+    let detail = machine.state().into_keys().find(|p| p.file_name().unwrap().to_string_lossy().starts_with("data-")).unwrap();
     machine.read(&repo, &["agents", "on"]);
     machine.script("codex", &client(""));
     let worker = "worker";
@@ -1509,12 +1519,19 @@ fn only_a_closed_launch_can_contribute_turns_to_a_resume() {
     hook("PreToolUse", json!({"turn_id":"child", "tool_use_id":"child", "agent_id":"child"}));
     let after = call("continued");
     let (two, _) = prepare(2, worker, &after, &one);
+    // An unrelated invocation label cannot invalidate a cold hook index.
+    let saved = machine.path("held-label");
+    fs::rename(&detail, &saved).unwrap();
     let joined = why(&two);
     assert_eq!(joined["origins"][0]["after"], record, "{joined}");
     assert_eq!(joined["origins"][0]["turns"], json!([pending["turn"], after["turn"]]));
     let indexed = machine.json(&repo, &["why", &two, "--json=v2", "--tools"]);
     assert_eq!(indexed["origins"][0]["turns"], joined["origins"][0]["turns"]);
     assert_eq!(indexed["origins"][0]["tools"].as_array().unwrap().len(), 2);
+    assert!(indexed["gaps"].as_array().unwrap().iter().any(|gap| gap["scope"] == "assertions"));
+    fs::rename(saved, detail).unwrap();
+    let restored = machine.json(&repo, &["why", &two, "--json=v2"]);
+    assert_eq!(restored["gaps"], json!([]));
 
     // A stopped turn is not evidence that the earlier client exited.
     begin("resume");

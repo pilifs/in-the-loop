@@ -82,6 +82,25 @@ keys = { commit = "line" }
     let head = String::from_utf8(ask(&["impact", "--head"], true).stdout).unwrap();
     let past = ask(&["why", &id, "--json", "--at", head.trim()], true);
     assert!(serde_json::from_slice::<Value>(&past.stdout).unwrap().get("shared").is_none());
+
+    // A broken local detail must preserve its own diagnostic whether or
+    // not this checkout ever observed the now unavailable commit.
+    assert!(command("git", &["-c", "user.name=A", "-c", "user.email=a@example.invalid",
+        "commit", "-q", "--allow-empty", "-m", "local"]).status().unwrap().success());
+    let original = String::from_utf8(command("git", &["rev-parse", "HEAD"]).output().unwrap().stdout).unwrap();
+    let local = original.trim();
+    ask(&["run", "--label", "local", "--", "true"], true);
+    let dir = String::from_utf8(ask(&["path"], true).stdout).unwrap();
+    let detail = fs::read_dir(dir.trim()).unwrap().flatten().find(|f| f.file_name().to_string_lossy().starts_with("data-")).unwrap();
+    fs::rename(root.join(".git/objects").join(&local[..2]).join(&local[2..]), home.path().join("held")).unwrap();
+    ask(&["why", local, "--json"], true);
+    fs::remove_file(detail.path()).unwrap();
+    for target in [&*id, local] {
+        let failure = ask(&["why", target, "--json"], false);
+        let error = String::from_utf8_lossy(&failure.stderr);
+        assert!(failure.stdout.is_empty() && error.contains("missing extension payload")
+                && !error.contains("showing recorded history"), "{error}");
+    }
 }
 
 /// Syncs cost nothing in memory, so that much happens in a short time.

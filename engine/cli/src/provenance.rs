@@ -541,6 +541,21 @@ mod tests {
 
     fn oid(n: usize) -> String { format!("{n:040x}") }
 
+    #[test]
+    fn a_mixed_relay_keeps_the_same_qualified_inputs_in_shared_order() {
+        use itl_work::Inputs;
+        let source = [Oid::try_from(oid(1)).unwrap(), Oid::try_from(oid(2)).unwrap()];
+        let check = |journal: &str, external: usize| {
+            let shared: Inputs = serde_json::from_value(json!([
+                {"in":journal,"id":oid(external)}, format!("landing-record/{}", oid(2))
+            ])).unwrap();
+            live::same_inputs(&source, &shared.0)
+        };
+        assert!(check("landing-record", 1));
+        assert!(!check("another", 1));
+        assert!(!check("landing-record", 2));
+    }
+
     fn message(id: usize, kind: &str, inputs: &[usize], data: Value, origin: Value) -> git::Message {
         let inputs: Vec<_> = inputs.iter().copied().map(oid).collect();
         let text = json!({"schema":"itl-landing-record/v1", "version":1, "kind":kind, "inputs":inputs,

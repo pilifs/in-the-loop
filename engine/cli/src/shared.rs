@@ -331,8 +331,9 @@ impl Leads {
         let mut by = |how: &str, actor: &Actor| {
             let ids = sessions(actor);
             let session = if let [id] = ids[..] { format!(" in session {id}") } else { String::new() };
+            let queued = self.waiting.iter().any(|(session, _)| ids.contains(session));
             let texts: Vec<_> = ids.into_iter().map(Target::Session).filter_map(&mut open).collect();
-            let nowhere = !waiting && command.is_none() && !texts.is_empty() && texts.iter().all(String::is_empty);
+            let nowhere = !waiting && !queued && command.is_none() && !texts.is_empty() && texts.iter().all(String::is_empty);
             let text = if nowhere { format!("  ·  {}", self.searched) } else { texts.concat() };
             writeln!(out, "    {how} {}{session}{text}", name(actor))
         };

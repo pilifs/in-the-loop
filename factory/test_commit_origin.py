@@ -75,13 +75,20 @@ class Relay(unittest.TestCase):
         work = Mock()
         self.enterContext(patch.object(landing_relay.shutil, "which", return_value="/fixture/itl"))
         self.enterContext(patch.object(itl_work, "Work", return_value=work))
-        # No journal, then no reviewed declarations. Neither gets installed.
-        writer.request("private", base, candidate, prepared=True, origin={"secret": "private words"})
-        work.value.assert_not_called()
+        # An idle writer with no record has nothing to retry.
         marker = writer.directory.parent / "itl/repository"
         marker.parent.mkdir(exist_ok=True)
         marker.touch()
         work.value.return_value = None, 0
+        with contextlib.redirect_stderr(io.StringIO()) as errors:
+            landing_relay.deliver(writer, maintenance=True)
+        self.assertEqual(errors.getvalue(), "")
+        marker.unlink()
+        work.reset_mock()
+        # No journal, then no reviewed declarations. Neither gets installed.
+        writer.request("private", base, candidate, prepared=True, origin={"secret": "private words"})
+        work.value.assert_not_called()
+        marker.touch()
         work._call.return_value = {"kinds": []}
         landing_relay.deliver(writer)
         work.apply.assert_not_called()

@@ -37,7 +37,9 @@ worktree goes away while the original private journal remains. A separate clone 
 An unregistered history of a removed worktree can only be read as an explicit offline copy.
 
 The writer, session and assertion indexes are disposable. Session rows pin positions and attachment references.
-The reader can seek past a long interval of unrelated work without opening its payloads. One sealed tip names immutable tables and the exact
+The reader can seek past a long interval of unrelated work without opening its payloads. The interval and
+assertion indexes advance independently. A missing label can hide a withdrawal, so assertions from that
+journal are withheld until the missing detail returns. Its recorded tool calls remain available. One sealed tip names immutable tables and the exact
 source position they cover. A concurrent reader can apply a suffix in memory. A damaged checkpoint or
 another chain requires rebuilding from the source. The writer rebuild reads at most 131,072 records
 or 128 MiB and can fall back to a bounded recent suffix. Each local pass stops at 16,384 groups or the first group that brings the pass to 262,144

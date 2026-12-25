@@ -78,12 +78,12 @@ impl<'a> Selection<'a> {
         };
         let (store, history) = Store::read_with_history(&root)?;
         print(store, false, |s, suffix, out| {
-            let answer = render(s, history, &id, suffix, out);
+            let known = render(s, history, &id, suffix, out)?;
             if let Some(error) = missing {
-                if s.view().parents(&id).is_none() && !matches!(answer, Ok(true)) { return Err(error); }
+                if s.view().parents(&id).is_none() && !known { return Err(error); }
                 eprintln!("itl: local revision unavailable, showing recorded history for {id}");
             }
-            answer.map(drop)
+            Ok(())
         })
     }
 }

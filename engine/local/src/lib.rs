@@ -16,7 +16,7 @@ pub mod inbox;
 mod ends;
 use ends::Ends;
 mod lookup;
-pub use lookup::{hook_launches, Lookup};
+pub use lookup::{hook_launches, Attachment, Lookup};
 mod pack;
 use pack::{Packs, Part, PARTS};
 mod past;

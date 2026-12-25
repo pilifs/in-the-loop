@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import os
+from pathlib import Path
 import shutil
 import stat
 import subprocess
@@ -14,7 +15,6 @@ import sys
 import time
 import tomllib
 
-from pathlib import Path
 from factory.base.refs import full_sha, key
 
 CURSOR = "feed/landing-record/v1"
@@ -143,8 +143,18 @@ def deliver(authority, *, maintenance=False):
             return result
 
         work = itl.Work(authority.root, program=cli, by=RECORDER, run=run, attempts=1, timeout=2)
+        try:
+            head = full_sha(git("show-ref", "--verify", "--hash", CHAIN).stdout.decode().strip())
+        except subprocess.CalledProcessError:
+            # A newly initialized writer has no landing record yet. A
+            # broken ref is a different failure and still needs a warning.
+            try:
+                git("show-ref", "--verify", "--quiet", CHAIN)
+            except subprocess.CalledProcessError as error:
+                if error.returncode == 1:
+                    return
+            raise
         after, generation = work.value(CURSOR)
-        head = full_sha(git("show-ref", "--verify", "--hash", CHAIN).stdout.decode().strip())
         if head == after or not installed(work):
             return
         rows = suffix(git, head, full_sha(after) if generation else None, maintenance)

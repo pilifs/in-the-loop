@@ -109,8 +109,30 @@ fn discover(root: &Path) -> Result<Vec<String>> {
     cache::sources(root)
 }
 
+// Git sorts input OIDs together. The shared journal sorts local inputs
+// before external ones. Compare the qualified names in one order, keeping
+// multiplicity so duplicate aliases cannot replace a missing cause.
+pub(super) fn same_inputs(source: &[Oid], shared: &[itl_work::Input]) -> bool {
+    use itl_work::Input;
+    if source.len() != shared.len() { return false; }
+    let mut actual = Vec::with_capacity(shared.len());
+    for input in shared {
+        let id = match input {
+            Input::Here(name) => name.strip_prefix("landing-record/"),
+            Input::There(other) if other.journal == "landing-record" => Some(other.id.as_str()),
+            _ => None,
+        };
+        let Some(id) = id else { return false; };
+        actual.push(id);
+    }
+    let mut expected: Vec<_> = source.iter().map(ToString::to_string).collect();
+    expected.sort_unstable();
+    actual.sort_unstable();
+    actual == expected
+}
+
 fn same_record(source: &super::Event, shown: &itl_work::Shown) -> bool {
-    use itl_work::{Basis, Input, Who};
+    use itl_work::{Basis, Who};
     let event = &shown.event;
     let data = &source.relay["data"];
     let item = data["submission"].as_str().map_or_else(|| "landing-record".into(), |id| format!("landing/{id}"));
@@ -118,11 +140,7 @@ fn same_record(source: &super::Event, shown: &itl_work::Shown) -> bool {
         && shown.recorded.by.kind == Who::Service && shown.recorded.by.known == Some(Basis::Process)
         && event.version == 1 && event.kind == source.relay["kind"] && event.item == item
         && source.relay["actor"] == json!(event.actor) && source.relay["occurred"] == json!(event.occurred)
-        && *data == event.data.value() && event.inputs.len() == source.inputs.len()
-        && event.inputs.iter().zip(&source.inputs).all(|(input, oid)| match input {
-            Input::Here(id) => *id == format!("landing-record/{oid}"),
-            Input::There(other) => other.journal == "landing-record" && other.id == oid.to_string(),
-        })
+        && *data == event.data.value() && same_inputs(&source.inputs, &event.inputs)
 }
 
 // The writer and the shared relay describe the same occurrence. Keep both
