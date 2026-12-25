@@ -482,7 +482,9 @@ def _retire_resolution(authority, name, folder, incoming, receipt):
 def _rehearse(services, authority, old, candidate, producer_root):
     """Check a candidate without submitting it or sealing legacy logs."""
     from factory.landing.writer_checks import Evidence
+    from factory.landing.held_line import refuse
 
+    refuse(authority, authority.mode(), candidate, old)
     check = Evidence(authority, services, producer_root=producer_root, preview=True)
     tree = authority.call("show", "-s", "--format=%T", candidate).decode().strip()
     request = {"before": old, "candidate": candidate, "tree": tree, "paths": authority.changes(old, candidate),
@@ -497,6 +499,13 @@ def _movement(authority, old, incoming):
     forward = authority.ancestor(old, incoming)
     already = old == incoming if forward else authority.ancestor(incoming, old)
     return landing.movement(already=already, forward=forward)
+
+
+def current_receipt(authority, receipt):
+    after = authority.current_revision(receipt["after"])
+    if not authority.ancestor(after, authority.ref(LINE)):
+        raise WriterError("the earlier receipt does not identify an ancestor of this line")
+    return receipt if after == receipt["after"] else {**receipt, "after": after, "original": receipt["after"]}
 
 
 def land_candidate(services, authority, target, message=None, *, dry_run=False, prepare_on_conflict=False):
@@ -531,8 +540,11 @@ def land_candidate(services, authority, target, message=None, *, dry_run=False, 
         return revisions[0]
 
     incoming = resolve()
+    from factory.landing.held_line import refuse
+    refuse(authority, authority.mode(), incoming)
     submission = "land-candidate/" + incoming
     if prior := authority.receipt(submission):
+        prior = current_receipt(authority, prior)
         return prior if dry_run else _retire_resolution(authority, target, folder, incoming, prior)
     old = authority.ref(LINE)
 
@@ -605,6 +617,8 @@ def land_candidate(services, authority, target, message=None, *, dry_run=False, 
         result = submit(services, authority, submission, old, candidate, producer_root=folder,
                         producer=attributed(services, incoming), fence=fence, predecessor=previous, selection=selection,
                         integration=_selected_integration(authority, target, folder, old, incoming, candidate))
+        if result["state"] == "blocked" and candidate != incoming:
+            abandon_candidate(root, candidate, failed=True)
         if result["state"] != "stale":
             return _retire_resolution(authority, target, folder, incoming, result)
         previous = result["attempt"]
@@ -636,6 +650,9 @@ def land(run, workspace, message, authority, *, attempts=1):
     result = authority.receipt(submission)
     resolutions = None  # a replay may still owe cleanup after a lost acknowledgment
     try:
+        authority.guard_candidate(incoming)
+        if result is not None:
+            result = current_receipt(authority, result)
         if result is None:
             from factory.briefs import early_setup
             with authority.record.asking(submission, incoming):
@@ -706,8 +723,8 @@ def land(run, workspace, message, authority, *, attempts=1):
                     predecessor=previous,
                     integration=_integration(incoming, list(resolutions.values()), candidate),
                 )
-                if result["state"] == "stale" and candidate != tip:
-                    abandon_candidate(root, candidate)
+                if result["state"] in ("stale", "blocked") and candidate != tip:
+                    abandon_candidate(root, candidate, failed=result["state"] == "blocked")
                 if result["state"] != "stale":
                     break
                 previous = result["attempt"]

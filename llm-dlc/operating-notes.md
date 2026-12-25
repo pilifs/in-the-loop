@@ -978,7 +978,11 @@ on the other disk supplies that comparison. A failed check leaves a `.problem` a
 `python3 factory now` reports a problem with the latest copy or a delay of two days. Each disk keeps the last good copy of
 the latest 14 days with backups and the first good copy of every month.
 
-Both disks belong to one virtual machine. So the newest good copy also goes to the
+Both disks belong to one virtual machine. While any result waits for a person or stays private, the
+complete backups stay on these two disks. A writer that retains replaced history keeps this restriction
+after a restore, too. The writer's private refs and its ledger can still identify
+what was removed from the line. An unreadable hold also stops transfer. The warning about the age
+of the last verified copy in the archive stays visible. Otherwise the newest good copy also goes to the
 [private archive](specification.md#original-outputs), as the restricted kind `itl-backup`. One marked `.problem` never does.
 The backup only seals the copy on this machine. The archive's uploader sends it from a unit of its own, outside the
 backup's limits, and repeats what fails. Whatever goes wrong there, the backup stays good and the next run comes back to it.

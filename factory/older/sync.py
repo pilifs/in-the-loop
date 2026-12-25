@@ -1118,13 +1118,24 @@ INDEX_TEMPLATE = ('change_id ++ "\\t" ++ commit_id ++ "\\t" ++ immutable ++ "\\t
                   'json(description) ++ "\\n"')
 
 
+def session_revisions(revset: str) -> str:
+    """A retired parent can stay visible to jj alongside its replacement with the same change ID."""
+    from factory.landing.writer_workspace import configured
+    writer = configured(REPO)
+    roots = writer.mode().get("excluded", []) if writer else []
+    if not roots:
+        return revset
+    return f"({revset}) ~ (" + " | ".join(f"present({rev})::" for rev in roots) + ")"
+
+
 def commit_index() -> list[dict] | None:
     """In one jj call, every change link_commits could stamp or list for any session: those that
     carry a session trailer and the mutable ancestors of @. A row's `empty` says the change is empty and has no
     description; a described change is never said to be empty. None without jj, or if the call fails."""
     if not has_jj():
         return None
-    r = jj("log", "--no-graph", "-r", f'description(substring:"{TRAILER}: ") | (mutable() & ::@)', "-T", INDEX_TEMPLATE)
+    selection = session_revisions(f'description(substring:"{TRAILER}: ") | (mutable() & ::@)')
+    r = jj("log", "--no-graph", "-r", selection, "-T", INDEX_TEMPLATE)
     if r.returncode:
         return None
     out = []
@@ -1446,7 +1457,7 @@ def link_commits(sid: str, m: dict, current: bool, publishing: bool = False) -> 
                 made = f"({made}) | {target}"
         else:
             made = f"mutable() & {target}"
-        for c in jj_commits(made):
+        for c in jj_commits(session_revisions(made)):
             is_at = current and c["change_id"] == at
             if not (is_at or c["change_id"] in explicit):
                 continue
@@ -1460,7 +1471,8 @@ def link_commits(sid: str, m: dict, current: bool, publishing: bool = False) -> 
                 jj("describe", "-r", c["change_id"], "-m", new)
     commits = []
     # jj lists children first; the manifest lists commits oldest first.
-    for c in reversed(jj_commits(f'description(substring:"{TRAILER}: {sid}")')):
+    selected = session_revisions(f'description(substring:"{TRAILER}: {sid}")')
+    for c in reversed(jj_commits(selected)):
         shas = [s for s_id, s in TRAILER_RE.findall(c["description"]) if s_id == sid]
         description = without_home(c["description"])  # the trace copy; Git retains the original wording
         commits.append({"change_id": c["change_id"],

@@ -202,7 +202,8 @@ def receipt(satisfied=False):
 
 
 def authority():
-    result = Mock(spec=["look", "receipt", "ancestor"])
+    result = Mock(spec=["look", "receipt", "ancestor", "current_revision"])
+    result.current_revision.side_effect = lambda revision: revision
     result.look.return_value = {LINE: (TIP, None), JOURNAL: (DESCRIPTOR, dict(after=TIP))}
     result.ancestor.return_value = True
     result.receipt.return_value = receipt()

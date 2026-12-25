@@ -25,6 +25,7 @@ from factory.landing.writer_ledger import Ledger
 
 RECORDS = PREFIX + "record", PREFIX + "ended/"
 FORMAT = "itl-commit-writer/v1"
+GUARDED = "itl-guarded-writer-barrier/v1"
 EFFECTS = ("private-transfer", "projections", "notify")
 STEP = "step.json"
 SETTLED = {"finished": "finished a step that was cut off halfway", "dropped": "cleared a step that was cut off before it changed anything"}
@@ -117,6 +118,13 @@ def descriptor_payload(oid, body, schema=FORMAT, family=None):
     except ValueError as exc:
         raise WriterError("invalid authority descriptor " + oid) from exc
     said = doc.get("schema") if isinstance(doc, dict) else None
+    if said == GUARDED and schema == FORMAT and doc.get("kind") == "WriterBarrier":
+        if (not isinstance(doc.get("excluded"), list) or not doc["excluded"]
+                or not isinstance(doc.get("replacements"), list) or len(doc["replacements"]) != len(doc["excluded"])):
+            raise WriterError("invalid guarded barrier")
+        for revision in doc["excluded"] + doc["replacements"]:
+            full_sha(revision)
+        return doc
     if said != schema and not (family and str(said).startswith(family)):
         raise WriterError("unsupported authority descriptor " + oid)
     return doc
@@ -507,8 +515,9 @@ class Authority:
                 return prior
             base = self.baseline()
             doc = {
-                "schema": FORMAT,
+                "schema": prior.get("schema", FORMAT),
                 "kind": "WriterBarrier",
+                **{k: prior[k] for k in ("excluded", "replacements") if k in prior},
                 "repository": base["repository"],
                 "mode": prior["mode"],
                 "version": 1,
@@ -531,6 +540,44 @@ class Authority:
         raw = self.call("diff", "--no-ext-diff", "--name-only", "--no-renames", "-z", old, new, "--")
         return path_scope([s.decode() for s in raw.split(b"\0") if s])
 
+    def replacements(self):
+        """Translate a historical receipt through each approved replacement, oldest first."""
+        mapping = {}
+        for oid in self.mode().get("replacements", []):
+            doc = self.read(oid)[0]
+            if doc.get("kind") != "LineReplaced" or self.ref(PREFIX + "retained/" + oid) != doc["before"]:
+                raise WriterError("missing retained history")
+            step = doc["mapping"]
+            mapping = {old: step.get(rev, rev) for old, rev in mapping.items()} | step
+        return mapping
+
+    def checked_parent(self, revision):
+        """A rebuilt revision inherits only its own receipt, never that of a merge parent."""
+        if known := self.ref(PREFIX + "checked/" + revision):
+            record = self.read(known)[0]
+            if record["after"] != revision:
+                raise WriterError("inconsistent admission receipt")
+            return record["before"]
+        mapping = self.replacements()
+        for original, current in mapping.items():
+            if current == revision and (known := self.ref(PREFIX + "checked/" + original)):
+                record = self.read(known)[0]
+                if record["after"] != original:
+                    raise WriterError("inconsistent historical receipt")
+                return mapping.get(record["before"], record["before"])
+        return None
+
+    def current_revision(self, revision):
+        """Map a recorded input to the equivalent revision in the current history."""
+        return self.replacements().get(revision, revision)
+
+    def guard_candidate(self, candidate, *, preparing=False, base=None):
+        from factory.landing.held_line import refuse
+        mode = self.mode()
+        if preparing and mode["mode"] != "active":
+            raise WriterError("writer intake is paused at the cutover barrier")
+        refuse(self, mode, candidate, base)
+
     def request(
         self, submission, expected, candidate, *, paths=None, attempt=None, producer=None, policy=None, phase=None, predecessor=None, selection=None,
         prepared=False, replaces=None, because=(), origin=None, integration=None
@@ -541,6 +588,7 @@ class Authority:
         committed resolutions selected before making the candidate."""
         base = self.baseline()
         expected, candidate = full_sha(expected), full_sha(candidate)
+        self.guard_candidate(candidate)
         tree, *parents = self.call("show", "-s", "--format=%T %P", candidate).decode().strip().split()
         request = {
             "schema": FORMAT,
@@ -592,6 +640,9 @@ class Authority:
                     return retired[0]
                 if barrier and barrier["mode"] != "active":
                     raise WriterError("writer intake is paused at the cutover barrier")
+                if barrier and barrier.get("excluded"):
+                    from factory.landing.held_line import refuse
+                    refuse(self, barrier, candidate)
                 records.objects.append(frozen)
                 records.ask(request, oid, replaces=replaces, prepared=prepared, because=causes, origin=origin, integration=integration)
                 self.transaction([f"create {name} {oid}", f"create {by_submission} {oid}", f"create {by_candidate} {oid}",
@@ -734,6 +785,9 @@ class Authority:
         if not satisfied and not self.ancestor(old, new):
             return self.pending(request, "blocked", why="parent", reason="candidate lacks the expected parent")
         try:
+            if authorization.get("excluded"):
+                from factory.landing.held_line import refuse
+                refuse(self, authorization, new, old)
             evidence = evaluate(request, satisfied)
             aliases = review_aliases(submission, evidence)
         except (OSError, ValueError, RuntimeError) as exc:

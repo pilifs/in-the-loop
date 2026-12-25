@@ -12,7 +12,7 @@ from pathlib import Path
 import re
 
 import artifacts
-from factory.landing.commit_writer import LINE, PREFIX, WriterError, full_sha, identifier, key
+from factory.landing.commit_writer import LINE, WriterError, full_sha, identifier, key
 from factory.briefs import planned_hold
 from factory.briefs import queue_order
 from factory.briefs import queue_state
@@ -42,12 +42,10 @@ def parent_check(authority, services, revision, generation):
         raise WriterError("selected parent is outside the checked baseline")
     if revision == base:
         return {"parent": revision, "baseline": base, "generation": generation, "visitedBindings": []}
-    known = authority.ref(PREFIX + "checked/" + revision)
-    if known:
-        descriptor = authority.read(known)[0]
-        if descriptor["after"] != revision or not authority.ancestor(revision, authority.ref(LINE)):
+    if known := authority.checked_parent(revision):
+        if not authority.ancestor(revision, authority.ref(LINE)):
             raise WriterError("the checked parent no longer identifies the canonical selection")
-        base = descriptor["before"]
+        base = known
     commits = authority.call("rev-list", revision, "--not", base).decode().splitlines()
     check = Evidence(authority, services)
     bindings, legacy = check.bindings(base, revision, commits, authority.changes(base, revision))

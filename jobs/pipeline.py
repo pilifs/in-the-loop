@@ -1030,6 +1030,10 @@ def result_heads(*, strict=False):
     if strict and proc.returncode:
         raise RuntimeError("result heads unavailable")
     lines = sorted(proc.stdout.splitlines()) if proc.returncode == 0 else []
+    if (ROOT / ".git").exists():
+        # A kept collection is still completed work after the last workspace leaves it.
+        # Only the live line can vouch for a canonical receipt.
+        lines.extend(git("for-each-ref", "--format=%(objectname)", "refs/itl/writer/v1/retained/").stdout.splitlines())
     if line_tip := canonical_result_tip():
         lines.insert(0, line_tip)
     heads = {}

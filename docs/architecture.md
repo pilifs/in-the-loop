@@ -43,3 +43,8 @@ Permission to keep it or inspect a derived fact says nothing about who may read 
 A public view has its own selection and disclosure rules. In the
 [protected rehearsal](../llm-dlc/publication-guard.md), private work can continue while public delivery
 is paused. Falling back to the private line would expose precisely the records the selection withheld.
+
+An [unpublished replacement](../llm-dlc/specification.md#isolate-a-kept-collection-before-a-checkpoint)
+keeps the original receipts locally and records which revisions took their place. A clean merge
+tree can still expose a private parent. Check ancestry at admission and keep the barrier in force
+across restarts, including for tools too old to recognize the replacement.

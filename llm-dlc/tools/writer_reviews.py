@@ -35,7 +35,7 @@ def register(authority, pair, view, *, revision=None):
         current = ledger.selected(aggregate)
         if current["command"]:
             prior = ledger.command(current["command"])["payload"]
-            if prior["source"] != revision and not authority.ancestor(prior["source"], revision):
+            if prior["source"] != revision and not authority.ancestor(authority.current_revision(prior["source"]), revision):
                 raise WriterError("a newer assessment already owns this review")
             if missing := review_inputs.lost(prior, snap):
                 raise review_inputs.Refused("results-missing", *missing)
@@ -290,8 +290,8 @@ def covers(authority, cmd, evidence, tip):
             or evidence.get("aggregate") != cmd["aggregate"]
             or cmd["aggregate"] != "review/" + evidence.get("case", "")
             or not evidence.get("revision") or not payload.get("source")
-            or not authority.ancestor(evidence["revision"], payload["source"])
-            or not authority.ancestor(answer["revision"], tip)):
+            or not authority.ancestor(authority.current_revision(evidence["revision"]), authority.current_revision(payload["source"]))
+            or not authority.ancestor(authority.current_revision(answer["revision"]), tip)):
         return False
     published = authority.receipt("review/" + cmd["id"])
     if not published or published["after"] != answer["revision"]:

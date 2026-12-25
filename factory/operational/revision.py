@@ -11,7 +11,7 @@ from . import database
 FILES = (".itl/operational-store.toml", "factory/__init__.py", "factory/__main__.py", "factory/run.py",
          "factory/commands/store.py", "factory/operational", "factory/base/refs.py", "factory/base/decided.py",
          "factory/landing/commit_writer.py", "factory/landing/writer_ledger.py", "factory/landing/writer_window.py",
-         "factory/landing/landing_record.py", "llm-dlc/tools/git_objects.py", "llm-dlc/tools/held_results.py",
+         "factory/landing/landing_record.py", "factory/landing/held_line.py", "llm-dlc/tools/git_objects.py", "llm-dlc/tools/held_results.py",
          "llm-dlc/tools/local_tree.py", "llm-dlc/tools/upstream_results.py", "jobs/records.py",
          "factory/base/git_pinned.py", "verification/layout.py")
 LOCAL_FILES = tuple(f"jobs/{name}.py" for name in (

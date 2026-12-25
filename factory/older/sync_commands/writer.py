@@ -235,6 +235,13 @@ def run(services: Services, argv: list[str]) -> int:
     )
     rollback.add_argument("--backup", required=True)
     commands.add_parser("pause", help="fence admission and new effect leases")
+    isolate = commands.add_parser("isolate", help="preview or install the line without a kept collection")
+    isolate.add_argument("hold", help="number of a kept result")
+    isolate.add_argument("--inventory", required=True, type=Path, help="watcher's private collection inventory")
+    isolate.add_argument("--expected", required=True, help="exact current writer tip")
+    isolate.add_argument("--base", required=True, help="exact origin/develop commit")
+    isolate.add_argument("--collection", metavar="SHA", help="independently rebuilt first collection commit, required to apply")
+    isolate.add_argument("--apply", metavar="SHA", help="install this exact preview while paused, keeping the old tip private")
     hand_over = commands.add_parser("hand-over", help="let itl carry out follow-up work after landings, or take it back",
                                     description="Both sides always decide and look. This says which one acts. Without WORK it means all.")
     hand_over.add_argument("work", nargs="*", metavar="WORK", help="uploads or numbers")
@@ -466,6 +473,19 @@ def run(services: Services, argv: list[str]) -> int:
             if not services.state.person_at_terminal():
                 raise WriterError("handing work over requires the operator at their terminal")
             result = effects.hand_over(writer, args.work or list(effects.WORKS), args.to)
+        elif args.action == "isolate":
+            from contextlib import nullcontext
+            import queue_lock
+            from factory.briefs import queue_state, queue_keeping
+            from factory.landing import held_line
+
+            if args.apply and queue_state.watcher_root(writer.root).resolve() != writer.root.resolve():
+                raise WriterError("only the integration checkout can replace its line")
+            with queue_lock.writer(writer.root) if args.apply else nullcontext():
+                if args.apply:
+                    queue_keeping.require_clear_keeper(writer.root)
+                result = held_line.isolate(writer, args.hold, args.inventory, args.expected, args.base, args.apply,
+                                           collection=args.collection)
         elif args.action in ("pause", "activate"):
             if args.action == "pause":
                 result = writer.set_mode("paused")

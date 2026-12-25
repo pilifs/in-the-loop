@@ -10,7 +10,7 @@ import immutable
 sys.path.append(str(Path(__file__).resolve().parents[1] / "llm-dlc/tools"))
 from factory.landing.commit_writer import Authority
 from factory.base.places import scratch
-from factory.base.refs import LINE, PREFIX, full_sha, path_scope
+from factory.base.refs import LINE, full_sha, path_scope
 from records import layout
 from factory.landing.writer_outputs import materialize
 
@@ -22,8 +22,7 @@ def canonical(authority, commit):
     if not tip or not authority.ancestor(commit, tip):
         raise ValueError("result input is outside the canonical writer line")
     if commit != tip and commit != authority.baseline()["after"]:
-        descriptor = authority.ref(PREFIX + "checked/" + commit)
-        if not descriptor or authority.read(descriptor)[0].get("after") != commit:
+        if not authority.checked_parent(commit):
             raise ValueError("result input lacks a canonical admission receipt")
 
 
@@ -67,11 +66,12 @@ def pins(root, jobs):
 
 def verified(authority, pin):
     job, commit = pin["job"], pin["canonicalCommit"]
+    commit = authority.replacements().get(commit, commit)
     canonical(authority, commit)
     directory, raw = receipt(authority, commit, job)
     if immutable.digest(raw) != pin["receiptSha256"]:
         raise ValueError(f"{job} collector digest differs from the requested result")
-    return directory, raw
+    return commit, directory, raw
 
 
 def admission(root, inputs):
@@ -115,8 +115,8 @@ def export(root, source, work, inputs):
 
     authority = Authority(root)
     for pin in inputs:
-        job, commit = pin["job"], pin["canonicalCommit"]
-        directory, raw = verified(authority, pin)
+        job = pin["job"]
+        commit, directory, raw = verified(authority, pin)
         for shape in ("flat", "shards"):
             other = layout.result_rel(job, shape)
             if other != directory and destination(work, other).exists():

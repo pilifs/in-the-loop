@@ -341,6 +341,8 @@ def beside_merge(root, snapshot, parents, own, only):
 
 
 def prepare(services, authority, snapshot, parents, paths, message, *, only=None):
+    for parent in parents:
+        authority.guard_candidate(parent, preparing=True)
     with preparation(authority.root, parents) as folder:
         take(folder, snapshot, paths)
         change = jj(folder, "log", "--no-graph", "-r", "@", "-T", "change_id", snapshot=True)
@@ -361,6 +363,7 @@ def prepare(services, authority, snapshot, parents, paths, message, *, only=None
         # Pin the completed candidate before forgetting the sparse workspace.
         name = "refs/itl/writer/v1/prepared/" + key([candidate, change])
         with authority.lock():
+            authority.guard_candidate(candidate, preparing=True)
             authority.call("update-ref", name, candidate)
         return candidate, change, traced
 

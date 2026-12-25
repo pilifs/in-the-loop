@@ -166,7 +166,7 @@ class Inspection:
         doc, _ = self.authority.read(descriptor)
         if (source != {**doc, "descriptor": descriptor, "id": key([self.repo, doc["line"], descriptor])}
                 or not self.authority.ancestor(descriptor, self.authority.ref(JOURNAL))
-                or not self.authority.ancestor(revision, self.tip)):
+                or not self.authority.ancestor(self.authority.current_revision(revision), self.tip)):
             return None
         original = reviews.classify(self.authority, revision, case)
         if original["kind"] != "support":

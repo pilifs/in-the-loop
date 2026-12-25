@@ -269,6 +269,10 @@ class Step:
             return None
         return ended[heads[0]] if len(heads) == 1 else None
 
+    def restart(self, line):
+        """Keep the earlier records. Start a new series of forward moves at the replacement."""
+        self._put("LandingRecordStarted", {"landing": self.journal, "line": line})
+
     def _catch_up(self, known):
         """Old code lands without a record. Add what the landing journal has since then: marked late, and without a time."""
         authority, head = self.authority, self.journal
@@ -277,8 +281,13 @@ class Step:
             return
         entries = authority.call("rev-list", "--reverse", "--first-parent", head, "^" + known).decode().split()
         entries = list(authority.descriptors(entries))
-        pins = authority.look(*(PREFIX + "attempts/" + key(entry["attempt"]) for _, entry in entries))
-        for (self.journal, entry), pin in zip(entries, pins.values()):
+        requests = [PREFIX + "attempts/" + key(e["attempt"]) for _, e in entries if e["kind"] != "LineReplaced"]
+        pins = authority.look(*requests) if requests else {}
+        for self.journal, entry in entries:
+            if entry["kind"] == "LineReplaced":
+                self.restart(entry["after"])
+                continue
+            pin = pins[PREFIX + "attempts/" + key(entry["attempt"])]
             name, attempt = entry["submission"], entry["attempt"]
             who = {"kind": "unknown"}
             if name.startswith(GENERATED):

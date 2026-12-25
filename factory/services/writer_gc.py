@@ -76,6 +76,14 @@ def descriptors(authority, refs):
             known.add(PREPARED + key([oid, change]))
     records = landing_record.check(authority, refs)
     known.update(name for name in refs if name == CHAIN or name.startswith(ENDED))
+    for oid in authority.mode().get("replacements", []):
+        name = PREFIX + "retained/" + oid
+        doc, parents = authority.read(oid)
+        if (doc.get("kind") != "LineReplaced" or refs.get(name) != doc.get("before")
+                or parents != [doc.get("previous")] or doc.get("repository") != authority.baseline()["repository"]):
+            raise WriterError("missing or inconsistent retained history")
+        known.add(name)
+        receipts[oid] = doc
     if known != set(refs):
         raise WriterError("unknown writer ref ownership: " + sorted(known ^ set(refs))[0])
     # Check the entire retained journal against accepted and checked receipts.

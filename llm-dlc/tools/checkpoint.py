@@ -788,6 +788,13 @@ def reviewable(s: Services, redact, rev: str) -> tuple[dict[str, dict], list[str
 
 def held_back(s: Services, places: list[tuple[str, str]], sha: str, develop: str | None) -> list[str]:
     """What waits for a person because it might be a security problem, and new findings nobody has answered for."""
+    from factory.landing.writer_workspace import configured
+    try:
+        if writer := configured(s.repo.REPO):
+            writer.guard_candidate(sha, base=develop)
+    except (ValueError, RuntimeError, OSError):
+        return ["the writer could not clear this history against its retained collections"]
+
     def at(rev):
         def read(path):
             if rev is not None:

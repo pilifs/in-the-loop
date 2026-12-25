@@ -21,6 +21,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from factory.base import decided  # noqa: E402
 from factory.services import backup  # noqa: E402
 import artifacts  # noqa: E402
+import held_results  # noqa: E402
 sys.path.append(str(Path(__file__).resolve().parents[1] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
 
@@ -442,6 +443,9 @@ class Archived(unittest.TestCase):
         self.enterContext(mock.patch.object(backup, "state", return_value=self.tmp))
         self.enterContext(mock.patch.object(os, "umask"))
         self.kick = self.enterContext(mock.patch.object(artifacts, "kick"))
+        self.holds = self.enterContext(mock.patch.object(held_results, "holds", return_value=[]))
+        self.barrier = self.enterContext(mock.patch("factory.landing.commit_writer.Authority"))
+        self.barrier.return_value.mode.return_value = {}
 
     def machine(self, name: str) -> None:
         os.environ.update(ITL_ORIGINALS_HOME=str(self.tmp / name / "archive"), ITL_ORIGINALS_CACHE=str(self.tmp / name / "cache"))
@@ -512,6 +516,21 @@ class Archived(unittest.TestCase):
         self.upload()
         self.assertEqual(self.sealed(), [(named(0), "remote_verified")])
         self.assertFalse(self.warned(0))
+
+    def test_a_private_result_keeps_the_entire_backup_here(self):
+        for day, state in enumerate((held_results.WAITS, held_results.KEPT)):
+            self.holds.return_value = [{"state": state}]
+            self.assertIn("local disks", self.run_on(day)[1])
+            self.assertTrue((self.place / named(day)).is_file())
+        self.holds.side_effect = held_results.Problem("cannot read holds")
+        self.assertIn("not sealed", self.run_on(2)[1])
+        self.assertEqual((self.sealed(), self.kick.call_count), ([], 0))
+        self.holds.side_effect = None
+        self.holds.return_value = [{"state": held_results.CLEARED}]
+        self.barrier.return_value.mode.return_value = {"excluded": ["a" * 40]}
+        self.assertIn("local disks", self.run_on(3)[1])
+        self.barrier.return_value.mode.return_value = {}
+        self.assertIn("sealed for the private archive", self.run_on(4)[1])
 
     def test_a_copy_with_a_problem_never_goes_to_the_archive(self):
         status, said = self.run_on(0, "damaged")
