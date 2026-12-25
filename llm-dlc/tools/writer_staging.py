@@ -136,9 +136,10 @@ def stage(root, pair):
                 if home.exists():
                     old = load(home / "receipt.json")
                     original = old["canonicalCommit"]
-                    result_inputs.canonical(authority, original)
+                    current_line = authority.replacements().get(original, original)
+                    result_inputs.canonical(authority, current_line)
                     for job, record in manifest["receipts"].items():
-                        if immutable.digest(result_inputs.receipt(authority, original, job)[1]) != record["receipt"]:
+                        if immutable.digest(result_inputs.receipt(authority, current_line, job)[1]) != record["receipt"]:
                             raise WriterError("private stage has lost its original canonical collector")
                     receipt["canonicalCommit"] = original
                     if pin:
@@ -155,7 +156,8 @@ def requalify(authority, consumer, prior, *, work=None):
     """Reopen the pinned proof for export or canonical publication without trusting the private cache."""
     stage_pin = prior["stage"]
     prepared, line = full_sha(stage_pin["prepared"]), full_sha(stage_pin["canonicalCommit"])
-    result_inputs.canonical(authority, line)
+    current_line = authority.replacements().get(line, line)
+    result_inputs.canonical(authority, current_line)
     if not authority.ancestor(prepared, full_sha(consumer)):
         raise WriterError("staged model belongs to a different producer line")
     with authority.lock():
@@ -168,8 +170,10 @@ def requalify(authority, consumer, prior, *, work=None):
     route = plan.get("route", {})
     if route.get("kind") != "lean-kernel" or route["lean"].get("reuseModel"):
         raise WriterError("pin the original staged Lean kernel attempt")
-    with candidate(authority, prepared, line, case) as (members, review, _):
-        verified = selection(authority, prepared, line, stage_pin["owner"], case, members, review)
+    with candidate(authority, prepared, current_line, case) as (members, review, _):
+        verified = selection(authority, prepared, current_line, stage_pin["owner"], case, members, review)
+        if verified:
+            verified["stage"]["canonicalCommit"] = line
         if not verified or verified != prior:
             raise WriterError("staged model differs from its canonical collector or kernel receipt")
         if work is not None:

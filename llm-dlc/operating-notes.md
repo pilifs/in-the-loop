@@ -979,7 +979,8 @@ on the other disk supplies that comparison. A failed check leaves a `.problem` a
 the latest 14 days with backups and the first good copy of every month.
 
 Both disks belong to one virtual machine. While any result waits for a person or stays private, the
-complete backups stay on these two disks. The writer's private refs and its ledger can still identify
+complete backups stay on these two disks. A writer that retains replaced history keeps this restriction
+after a restore, too. The writer's private refs and its ledger can still identify
 what was removed from the line. An unreadable hold also stops transfer. The warning about the age
 of the last verified copy in the archive stays visible. Otherwise the newest good copy also goes to the
 [private archive](specification.md#original-outputs), as the restricted kind `itl-backup`. One marked `.problem` never does.

@@ -16,7 +16,7 @@ TOOLS_DIR = Path(__file__).resolve().parent.parent
 if str(TOOLS_DIR) not in sys.path:
     sys.path.insert(0, str(TOOLS_DIR))
 
-from factory.landing import writer_ledger, writer_window  # noqa: E402
+from factory.landing import commit_writer, writer_ledger, writer_window  # noqa: E402
 from viewer_invalidations import classify_changed_paths, coalesce_ledger_events  # noqa: E402,F401
 
 REF_BASE = "refs/itl/writer/v1/base"
@@ -97,11 +97,16 @@ def is_ancestor(repo_root: Path, older: str, newer: str) -> bool:
     return proc.returncode == 0
 
 
-def read_descriptor(repo_root: Path, oid: str) -> tuple[dict[str, Any], list[str]]:
+def read_descriptor(repo_root: Path, oid: str, *, control=False) -> tuple[dict[str, Any], list[str]]:
     proc = _git(repo_root, "cat-file", "commit", oid, check=True)
     header, _, body = proc.stdout.partition("\n\n")
     parents = [line.split(" ", 1)[1] for line in header.splitlines() if line.startswith("parent ")]
     doc = json.loads(body)
+    if control and isinstance(doc, dict) and doc.get("schema") == commit_writer.GUARDED:
+        try:
+            return commit_writer.descriptor_payload(oid, body), parents
+        except commit_writer.WriterError as exc:
+            raise wire.ExportError("invalid guarded writer barrier") from exc
     if not isinstance(doc, dict) or doc.get("schema") != WRITER_FORMAT:
         raise wire.ExportError(f"descriptor {oid} does not match {WRITER_FORMAT}")
     return doc, parents
@@ -156,7 +161,7 @@ def read_authority_snapshot(repo_root: Path) -> AuthoritySnapshot:
     line_sha = git_ref(repo_root, REF_LINE)
     control_oid = git_ref(repo_root, REF_CONTROL)
     if control_oid is not None:
-        ctrl_doc, _ = read_descriptor(repo_root, control_oid)
+        ctrl_doc, _ = read_descriptor(repo_root, control_oid, control=True)
         mode = str(ctrl_doc.get("mode", "active"))
         mode_gen = int(ctrl_doc.get("generation", 0))
     else:

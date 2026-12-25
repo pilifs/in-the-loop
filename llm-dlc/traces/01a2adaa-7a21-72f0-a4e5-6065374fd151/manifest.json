@@ -12,57 +12,74 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-25T14:46:22.700Z",
-  "ended": "2026-12-25T14:54:40.294Z",
-  "duration_seconds": 498,
+  "ended": "2026-12-25T15:14:06.621Z",
+  "duration_seconds": 1664,
   "stats": {
-    "turns": 4,
-    "api_calls": 46,
-    "tool_calls": 84,
-    "tool_errors": 2,
+    "turns": 8,
+    "api_calls": 155,
+    "tool_calls": 298,
+    "tool_errors": 4,
     "compactions": 0,
-    "peak_context_tokens": 146135,
+    "peak_context_tokens": 242255,
     "usage": {
-      "input_tokens": 139099,
-      "output_tokens": 16139,
-      "cache_read_input_tokens": 3747693,
+      "input_tokens": 237027,
+      "output_tokens": 58308,
+      "cache_read_input_tokens": 25223551,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "Bash": 43,
-    "exec": 36,
-    "send_message_to_user_async": 2,
-    "apply_patch": 1,
-    "request_user_input_async": 1,
+    "Bash": 140,
+    "exec": 133,
+    "apply_patch": 13,
+    "send_message_to_user_async": 5,
+    "request_user_input_async": 3,
+    "wait": 2,
+    "followup_task": 1,
     "spawn_agent": 1
   },
   "files_touched": [
+    "docs/architecture.md",
+    "factory/briefs/writer_runs.py",
+    "factory/landing/commit_writer.py",
+    "factory/landing/held_line.py",
+    "factory/landing/landing_record.py",
+    "factory/landing/writer_workspace.py",
+    "factory/older/sync_commands/writer.py",
+    "factory/operational/source.py",
     "factory/services/backup.py",
+    "factory/services/writer_gc.py",
     "factory/test_backup.py",
-    "llm-dlc/operating-notes.md"
+    "jobs/result_inputs.py",
+    "llm-dlc/operating-notes.md",
+    "llm-dlc/specification.md",
+    "llm-dlc/tools/test_held_line.py",
+    "llm-dlc/tools/viewer_export/ledger_reader.py",
+    "llm-dlc/tools/writer_projections.py",
+    "llm-dlc/tools/writer_staging.py"
   ],
   "context_windows": [
     {
       "index": 0,
       "started": "2026-12-25T14:46:22.700Z",
-      "ended": "2026-12-25T14:54:40.294Z",
-      "turns": 4,
-      "api_calls": 46,
+      "ended": "2026-12-25T15:14:06.621Z",
+      "turns": 8,
+      "api_calls": 155,
       "usage": {
-        "input_tokens": 139099,
-        "output_tokens": 16139,
-        "cache_read_input_tokens": 3747693,
+        "input_tokens": 237027,
+        "output_tokens": 58308,
+        "cache_read_input_tokens": 25223551,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 146135
+      "peak_context_tokens": 242255
     }
   ],
   "log": {
-    "sha256": "7f6ae0b8f59bf1cb2b60a978467c739630ffc2f33d7994c8fe6421800603f7a5",
-    "bytes": 1121744,
-    "lines": 368,
+    "sha256": "aa2dab1ec95979beade2a69ceea37d3d511a38a5b757147f788278d9b01037c6",
+    "bytes": 1998173,
+    "lines": 1254,
     "gzip_bytes": null,
-    "cutId": "67cbd7a150b20fc492a04517f7c3c2c4a10a1f9b53b9c1fdd989e067f8e1066c",
+    "cutId": "70b50c8e481a6bf073be0fe78d8f2f09e60e7c26fff19269d4c6fd4f1933ba34",
     "generation": 1,
     "stream": "01a2adaa-7a21-72f0-a4e5-6065374fd151"
   },
@@ -75,6 +92,14 @@
       "summary": "Keep daily journal backups local while a result is held",
       "body": "A bundle can retain private ancestry through several writer pins. The ledger can name the same files even after those pins are filtered. Keep complete recovery copies on both disks and check the hold before sealing any copy for the archive, including retries. A cleared hold allows transfer again.\n\nThe four archive tests passed, including unreadable state, retention and a later clearance. The changed run passed 82 tests and 190 replays. The test inventory and guide links passed.",
       "log_sha256": "7f6ae0b8f59bf1cb2b60a978467c739630ffc2f33d7994c8fe6421800603f7a5"
+    },
+    {
+      "change_id": "qmlkmulsxwupmpnopvvspknmumlpkmvk",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Isolate a kept collection in unpublished writer history",
+      "body": "A clean tip can still publish earlier results through a merge parent. Derive a replacement from the original commits, check the collector's ownership, preserve the trace bindings and require the independently rebuilt collection and exact preview. Retain the old tip and move the line, journal, guarded barrier and landing record together under the paused writer. Map callers to the new checked revisions and keep recovery backups local.\n\nQuick tests passed across 155 targets with 1,260 cases and 190 replays. Three targeted replacement tests check the mixed collection, residue, wrong selection, receipt lookup, retention, viewer snapshot and refusal of old parents and recollection. A rehearsal on copied refs and a ledger passed the refusal and forward admission checks. Guide links and test registration passed.",
+      "log_sha256": "aa2dab1ec95979beade2a69ceea37d3d511a38a5b757147f788278d9b01037c6"
     }
   ],
   "logs": {
@@ -84,6 +109,15 @@
       "lines": 368,
       "gzip_bytes": null,
       "cutId": "67cbd7a150b20fc492a04517f7c3c2c4a10a1f9b53b9c1fdd989e067f8e1066c",
+      "stream": "01a2adaa-7a21-72f0-a4e5-6065374fd151",
+      "generation": 1
+    },
+    "aa2dab1ec95979beade2a69ceea37d3d511a38a5b757147f788278d9b01037c6": {
+      "url": null,
+      "bytes": 1998173,
+      "lines": 1254,
+      "gzip_bytes": null,
+      "cutId": "70b50c8e481a6bf073be0fe78d8f2f09e60e7c26fff19269d4c6fd4f1933ba34",
       "stream": "01a2adaa-7a21-72f0-a4e5-6065374fd151",
       "generation": 1
     }

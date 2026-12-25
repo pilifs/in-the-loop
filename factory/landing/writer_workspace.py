@@ -482,7 +482,9 @@ def _retire_resolution(authority, name, folder, incoming, receipt):
 def _rehearse(services, authority, old, candidate, producer_root):
     """Check a candidate without submitting it or sealing legacy logs."""
     from factory.landing.writer_checks import Evidence
+    from factory.landing.held_line import refuse
 
+    refuse(authority, authority.mode(), candidate, old)
     check = Evidence(authority, services, producer_root=producer_root, preview=True)
     tree = authority.call("show", "-s", "--format=%T", candidate).decode().strip()
     request = {"before": old, "candidate": candidate, "tree": tree, "paths": authority.changes(old, candidate),
@@ -531,6 +533,8 @@ def land_candidate(services, authority, target, message=None, *, dry_run=False, 
         return revisions[0]
 
     incoming = resolve()
+    from factory.landing.held_line import refuse
+    refuse(authority, authority.mode(), incoming)
     submission = "land-candidate/" + incoming
     if prior := authority.receipt(submission):
         return prior if dry_run else _retire_resolution(authority, target, folder, incoming, prior)

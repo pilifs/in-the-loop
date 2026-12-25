@@ -14,7 +14,7 @@ from factory.landing.commit_writer import Authority, FORMAT
 from factory.landing import writer_window
 
 ACTIONS = {"JobActionObserved", "JobActionCleared"}
-DESCRIPTORS = {"WriterInitialized", "CommitLanded", "SubmissionSatisfied"}
+DESCRIPTORS = {"WriterInitialized", "CommitLanded", "SubmissionSatisfied", "LineReplaced"}
 
 
 class Gap(Exception):

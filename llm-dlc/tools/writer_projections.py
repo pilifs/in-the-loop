@@ -301,7 +301,8 @@ def render(services, authority, event, acts=lambda: True):
     from factory.landing.writer_commit import preparation
 
     name, original = event["handler"], event["revision"]
-    if not authority.ancestor(original, authority.ref(LINE)):
+    source = authority.replacements().get(original, original)
+    if not authority.ancestor(source, authority.ref(LINE)):
         raise WriterError("projection source has left the canonical line")
     # An unrelated admission can move the line while this renderer is working. Render once again at that
     # generation on retry, and use the canonical compare-and-swap for the visibility change.
@@ -317,7 +318,7 @@ def render(services, authority, event, acts=lambda: True):
                 raise WriterError("waiting for the test-cost projection for " + original)
         sparse = ()
         if name == "metrics":
-            scope = metric_scope(authority, ledger, original, before)
+            scope = metric_scope(authority, ledger, source, before)
             if scope.get("state") == "covered":
                 return scope
             if waiting := _awaiting_private_transfer(services, authority, ledger, before, scope["sessions"], dependency=True):

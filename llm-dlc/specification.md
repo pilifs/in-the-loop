@@ -670,6 +670,33 @@ refresh separately. In the integration checkout `writer submit` and `writer resu
 An identical file change merges directly. A conflicting edit stays in place and the receipt reports
 `workspaceView.state = pending`. Retry the view refresh without repeating the accepted publication.
 
+### Isolate a kept collection before a checkpoint
+
+After a person keeps an entire result from a mixed job collection, the operator can preview a
+replacement of the unpushed line. Use the watcher's private inventory outside the checkout with
+the case, job and claim names to check. Give full commit IDs for the writer tip and origin/develop.
+
+```sh
+python3 llm-dlc/tools/sync.py writer isolate "$HOLD" --inventory "$FILE" --expected "$OLD" --base "$DEVELOP"
+```
+
+The preview builds unattached objects. Compare the first rebuilt commit with the independent
+rehearsal and inspect the counts. Only the kept outputs, job directory, index entry and corresponding
+reports change, along with commit numbers in generated messages. Keep the
+[backups](operating-notes.md#the-daily-backup-of-itls-journals) on this machine.
+
+For an authorized swap, rehearse on copied refs and ledger. Settle the keeper, pause the writer,
+save the boundary and repeat the preview. Add `--collection FIRST --apply NEW` in integration.
+FIRST is the independently reconstructed collection commit, and NEW is the exact preview tip.
+The command rebuilds both and leaves the writer paused. The private `retained/` ref, `LineReplaced`
+journal entry, next barrier, line and landing record move together. Check a lost acknowledgement
+with `writer status` and `writer reconcile`. Original receipts stay private. A mapped result input
+still has to match its pinned digest. The swap schedules no repeat deliveries.
+
+Refresh integration under the workspace lock and verify local edits before activation. Check a
+clean candidate and a refused old parent. Older tools cannot write under the new barrier. Move
+producer changes to the new base before requesting a landing. Check all outgoing commits again.
+
 ### The record of landing requests
 
 For every request to land a commit, `refs/itl/writer/v1/record` says who asked, when, and how it ended. It is one

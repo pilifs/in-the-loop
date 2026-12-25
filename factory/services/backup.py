@@ -382,18 +382,26 @@ def save(root: Path, itl: Path, places: list[Path], now: datetime) -> tuple[str,
     return f"{said}, {size / 1e6:.0f} MB", problems
 
 
+def private_history(root: Path) -> bool:
+    """A restored ledger can still pin private history without the original machine's hold directory."""
+    import held_results
+    from factory.landing.commit_writer import Authority
+    if any(row["state"] != held_results.CLEARED for row in held_results.holds(root)):
+        return True
+    return bool(Authority(root).mode().get("excluded"))
+
+
 def hand_over(place: Path) -> str:
     """Seal the newest good copy for the private archive, unless it has that one, and leave the rest to the archive's uploader.
     Whatever goes wrong here, the copies on the disks are as good as before, and the next run comes back to it."""
     try:
         import artifacts
-        import held_results
         newest = max(good(copies_in(place)), default="")
         if not newest or artifacts.off():
             return ""
         # A private tip has other pins. Its paths also survive in the journals and
         # command ledger. Keep both complete recovery copies on the local disks.
-        if any(row["state"] != held_results.CLEARED for row in held_results.holds(ROOT)):
+        if private_history(ROOT):
             return "kept on the local disks while a result waits or stays private"
         with contextlib.closing(artifacts.Archive()) as archive:
             if new := not archive.rows(kind=KIND, logical=f"itl-backups/{newest}"):
