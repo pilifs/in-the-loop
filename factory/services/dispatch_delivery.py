@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from functools import wraps
+import subprocess
 import time
 
 from engine.python import itl_work as itl
@@ -13,6 +15,35 @@ from .pair_dispatch import CONTROL, event, guards, roster, slot, still_current
 
 SERVICE = itl.service("dispatch-notices")
 STATES = {"pending", "attempting", "offered", "accepted", "unknown", "read", "completed"}
+
+
+def reconcile(operation):
+    """Retry only refused journal transitions. Never repeat a transport call."""
+    @wraps(operation)
+    def run(*args, **kwargs):
+        for n in range(5):
+            try:
+                return operation(*args, **kwargs)
+            except itl.Refused as exc:
+                if n == 4 or exc.reason not in ("stateMoved", "generationMoved", "headMoved"):
+                    raise
+    return run
+
+
+def previous_reader(work, delivery, seat):
+    # A common first instruction is to close the round. Only a session that
+    # actually read this delivery may continue with it across the boundary.
+    read = pairing.event(work, key(["receipt", delivery, "read"]), "DispatchReceipt")
+    caller = read["actor"]
+    owner = "pairs/session/" + seat["owner"]
+    require(read["data"] == dict(delivery=delivery, result="read") and read["inputs"] == [delivery]
+            and pairing.session(caller) == owner, "invalid reader receipt")
+    snapshot = work.ask({"status": {}}, {"value": CONTROL},
+                        {"value": "pairs/owner/" + seat["name"]}, {"value": owner})
+    status, control, forward, reverse = snapshot["answers"]
+    require(not status["paused"] and not control["value"] and forward["value"] == owner
+            and reverse["value"] == seat["name"], "reader is no longer the owner")
+    return caller, snapshot
 
 
 @dataclass(frozen=True)
@@ -70,9 +101,12 @@ class Deliveries:
         command = row.get("command", {})
         require(command.get("state") in STATES and command["selected"] and command["generation"] == 1,
                 "delivery is no longer selected")
-        entries, snapshot = roster(self.work, [seat["name"]])
-        current, _, caller = entries[0]
-        still_current(current, seat)
+        if command["state"] in ("read", "completed"):
+            caller, snapshot = previous_reader(self.work, delivery, seat)
+        else:
+            entries, snapshot = roster(self.work, [seat["name"]])
+            current, _, caller = entries[0]
+            still_current(current, seat)
         require(actor is None or actor == caller, "only the intended session may collect this message")
         require(self.work.value(slot(m["draft"])) == (batch, 2), "delivery cancelled or superseded")
         self.d.expiry(m["expires"])
@@ -103,6 +137,7 @@ class Deliveries:
         head = ticket.snapshot["head"] if result == "attempting" else None
         return self.work.apply(*changes, expect=head)
 
+    @reconcile
     def begin(self, delivery, route, *, relay=None):
         """Return the notice only to the process that made this exact transition."""
         ticket = self.ticket(delivery)
@@ -111,12 +146,7 @@ class Deliveries:
             self.check_relay(ticket, relay)
         if ticket.state != "pending":
             return None
-        try:
-            result = self.transition(ticket, "attempting", SERVICE)
-        except itl.Refused as exc:
-            if exc.reason in ("generationMoved", "stateMoved", "headMoved"):
-                return None
-            raise
+        result = self.transition(ticket, "attempting", SERVICE)
         if result["repeated"]:
             return None  # A reply was lost. Do not interpret a replay as permission.
         current = self.ticket(delivery)
@@ -132,6 +162,7 @@ class Deliveries:
         require(who == actor and author["role"] == "actions" and who["client"] == "claude",
                 "only the drafting Claude actions session can relay")
 
+    @reconcile
     def finish(self, delivery, outcome, *, relay=None):
         ticket = self.ticket(delivery)
         require(outcome in ("accepted", "offered", "unknown"), "no such transport outcome")
@@ -149,10 +180,11 @@ class Deliveries:
             return
         try:
             accepted = send(notice) is True
-        except (OSError, TimeoutError):
+        except (OSError, subprocess.SubprocessError):
             accepted = False
         self.finish(delivery, "accepted" if accepted else "unknown")
 
+    @reconcile
     def read(self, delivery, actor, *, acknowledge=False):
         require(actor is not None, "a reader needs a session")
         t = self.ticket(delivery, actor)
@@ -173,11 +205,12 @@ class Deliveries:
     def inbox(self, actor, seconds=0):
         require(type(seconds) is int and 0 <= seconds <= 300, "wait from 0 to 300 seconds")
         owner = pairing.session(actor).split("/")[-1]
+        visible = STATES - ({"read", "completed"} if seconds else {"completed"})
         end = time.monotonic() + seconds
         while True:
             found = []
             for row in self.work.events(kind="DispatchDelivery", owner=owner, newest=True,
-                                        command_state=sorted(STATES - {"completed"})):
+                                        command_state=sorted(visible)):
                 try:
                     found.append(self.ticket(row["event"]["id"], actor).delivery)
                 except Problem:
@@ -221,8 +254,11 @@ class Deliveries:
             valid = availability
             if valid == "open":
                 try:
-                    entries, _ = roster(self.work, [seat["name"]])
-                    still_current(entries[0][0], seat)
+                    if state in ("read", "completed"):
+                        previous_reader(self.work, delivery, seat)
+                    else:
+                        entries, _ = roster(self.work, [seat["name"]])
+                        still_current(entries[0][0], seat)
                 except Problem:
                     valid = "stale"
             result.append(dict(name=seat["name"], delivery=delivery, route=seat["route"], state=last,

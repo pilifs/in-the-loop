@@ -392,6 +392,46 @@ class Batch(unittest.TestCase):
         desk.finish(delivery, "accepted", relay=relay)
         self.assertEqual(desk.status(batch)[1]["state"], "accepted")
 
+    @cost("tool")
+    def test_a_receipt_survives_closing_but_does_not_travel_to_a_replacement(self):
+        from engine.python import itl_work as itl
+        from unittest.mock import patch
+        lab, desk, batch, m = self.approved(1)
+        target = m["recipients"][0]["delivery"]
+        who = lab.actors["Birch-W"]
+        first = desk.read(target, who)
+        lab.dispatch.work.apply(itl.put("pairs/active/Birch-W", None, 1))
+        self.assertEqual(desk.read(target, who), first)
+        with patch("factory.services.dispatch_delivery.time") as timer:
+            timer.monotonic.side_effect = [0, 2]
+            self.assertEqual(desk.inbox(who, 1), [])
+        desk.read(target, who, acknowledge=True)
+        self.assertEqual(desk.status(batch)[0]["state"], "acknowledged")
+        lab.dispatch.work.apply(itl.put("pairs/owner/Birch-W", "replacement", 1))
+        with self.assertRaises(Problem):
+            desk.read(target, who)
+
+    @cost("tool")
+    def test_an_acceptance_between_read_and_record_is_reconciled(self):
+        from engine.python import itl_work as itl
+        import subprocess
+        lab, desk, batch, m = self.approved()
+        first, _, other = [s["delivery"] for s in m["recipients"]]
+        original = desk.transition
+        def competing(ticket, result, actor):
+            if result == "attempting" and not desk.work.value("test/progress")[0]:
+                desk.work.apply(itl.put("test/progress", True, 0))
+            if result == "read" and ticket.state == "attempting":
+                desk.finish(first, "accepted")
+            return original(ticket, result, actor)
+
+        desk.transition = competing
+        self.assertIsNotNone(desk.begin(first, "queue"))
+        desk.read(first, lab.actors["Birch-W"])
+        def timeout(_):
+            raise subprocess.TimeoutExpired("stand-in", 1)
+        desk.queue(other, timeout)
+        self.assertEqual([s["state"] for s in desk.status(batch)], ["read", "waiting", "unknown"])
 
 
 class Review(unittest.TestCase):
