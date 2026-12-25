@@ -27,6 +27,15 @@ fn graph<'a>(cwd: &Path, heads: impl Iterator<Item = &'a str>, base: Option<&str
     read(cmd, limit)
 }
 
+/// Resolve full local commit names in one bounded call. No aliases, tag
+/// peeling, missing objects or abbreviated IDs are accepted.
+pub fn objects(cwd: &Path, ids: &[&str]) -> io::Result<Vec<Commit>> {
+    if ids.is_empty() { return Ok(vec![]); }
+    if ids.len() > RANGE || !ids.iter().all(|s| full_id(s)) { return Err(invalid()); }
+    let mut found = graph(cwd, ids.iter().copied(), None, ids.len())?;
+    ids.iter().map(|id| found.remove(*id).ok_or_else(invalid)).collect()
+}
+
 /// A bounded set of leads for earlier reports. Exclude the entire history
 /// behind each landed tip, even when a second parent leads back into it.
 /// Only ranges() can prove that a report covers the selected object.

@@ -2079,3 +2079,50 @@ fn an_oversized_or_crowded_round_does_not_hide_a_valid_review() {
     assert_eq!(result["coverage"]["review"],"reviewed");
     assert_eq!(result["reviews"][0]["event"],review);
 }
+
+#[cfg(feature = "jj")]
+#[path = "agents/noncolocated.rs"]
+mod noncolocated;
+
+#[cfg(feature = "jj")]
+#[test]
+fn provenance_uses_the_registered_jj_workspace_and_its_saved_parent() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    noncolocated::run(machine());
+}
+
+#[path = "agents/git_opt.rs"]
+mod git_opt;
+
+#[test]
+fn provenance_git_observation_requires_an_independent_opt_in() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    git_opt::run(machine());
+}
+
+#[path = "agents/git_observation.rs"]
+mod git_observation;
+
+#[test]
+fn provenance_observes_native_git_without_inheriting_reviews_or_makers() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    git_observation::run(machine());
+}
+
+#[path = "agents/commit_race.rs"]
+mod commit_race;
+
+#[test]
+fn provenance_git_commit_keeps_its_target_when_head_moves() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    commit_race::run(machine());
+}
+
+#[path = "agents/line_move.rs"]
+mod line_move;
+
+#[test]
+fn provenance_requires_an_authorized_writer_line_replacement() {
+    if std::env::var("TEST_COST").as_deref() == Ok("unit") { return; }
+    line_move::run(machine());
+}

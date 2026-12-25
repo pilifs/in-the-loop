@@ -5,7 +5,7 @@ mod changed;
 pub use changed::{changed_files, ChangedFile};
 mod nearest;
 mod ranges;
-pub use ranges::{outside, ranges};
+pub use ranges::{objects, outside, ranges};
 
 use crate::Commit;
 use std::env;
@@ -235,6 +235,48 @@ pub fn landing_head(cwd: &Path) -> io::Result<Option<String>> { writer_head(cwd,
 
 /// Pin the descriptor journal of the canonical line.
 pub fn descriptor_head(cwd: &Path) -> io::Result<Option<String>> { writer_head(cwd, "refs/itl/writer/v1/journal") }
+
+/// The private authority refs relevant to line replacements. Do not
+/// follow symbolic aliases, or accept a branch with a similar spelling.
+pub fn writer_refs(cwd: &Path) -> io::Result<std::collections::BTreeMap<String, String>> {
+    let mut cmd = git(cwd);
+    cmd.args(["for-each-ref", "--format=%(refname:strip=4) %(objectname) %(symref)", "--count=69"]);
+    cmd.args(["base", "line", "control", "journal", "retained/"].map(|name| format!("refs/itl/writer/v1/{name}")));
+    let mut refs = std::collections::BTreeMap::new();
+    let result = cmd.output()?;
+    if !result.status.success() { return Err(invalid_record()); }
+    for row in std::str::from_utf8(&result.stdout).map_err(|_| invalid_record())?.lines() {
+        let (name, oid) = row.strip_suffix(' ').and_then(|line| line.split_once(' ')).ok_or_else(invalid_record)?;
+        if refs.len() >= 68 || !full_id(oid) || !(matches!(name, "base" | "line" | "control" | "journal")
+            || name.strip_prefix("retained/").is_some_and(full_id)) { return Err(invalid_record()); }
+        refs.insert(name.to_owned(), oid.to_owned());
+    }
+    Ok(refs)
+}
+
+/// The ordered IDs in the descriptor chain. Never open the messages of
+/// the commits on the line itself or walk beyond the initialized journal.
+pub fn writer_chain(cwd: &Path, base: &str, head: &str) -> io::Result<Vec<String>> {
+    if !full_id(base) || !full_id(head) || head.len() != base.len() { return Err(invalid_record()); }
+    let mut cmd = git(cwd);
+    cmd.env("GIT_SHALLOW_FILE", "").args(["-c", "core.commitGraph=false", "rev-list", "--parents",
+        "--first-parent", "--max-count=65536", head, &format!("^{base}"), "--"]);
+    let data = read_git(&mut cmd, |child| {
+        let mut bytes = Vec::new();
+        child.stdout.take().unwrap().take((9 << 20) + 1).read_to_end(&mut bytes)?;
+        if bytes.len() > 9 << 20 { return Err(invalid_record()); }
+        Ok(bytes)
+    })?;
+    let mut ids = vec![head.to_owned()];
+    for line in std::str::from_utf8(&data).map_err(|_| invalid_record())?.lines() {
+        let (id, parent) = line.split_once(' ').ok_or_else(invalid_record)?;
+        if ids.last().unwrap() != id || !full_id(parent) || parent.len() != id.len() { return Err(invalid_record()); }
+        ids.push(parent.to_owned());
+    }
+    if ids.last().unwrap() != base { return Err(invalid_record()); }
+    ids.reverse();
+    Ok(ids)
+}
 
 const RECORD_LIMIT: usize = 4096;
 

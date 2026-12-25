@@ -36,7 +36,13 @@ Git worktrees on first use. A registration contains only the stream handle. It s
 worktree goes away while the original private journal remains. A separate clone gets its own registry.
 An unregistered history of a removed worktree can only be read as an explicit offline copy.
 
-The writer, session and assertion indexes are disposable. Session rows pin positions and attachment references.
+An internal jj Git store has its own repository identity and private report receipts.
+It registers no worktree through a query. Git recording in ordinary checkouts uses a private
+hook manifest and a temporary slot per Git process to join the two notifications. Its journal
+entries carry a dedicated Git cause. A public application event with the same name cannot
+supply that cause. The Git index keeps just event positions and IDs for verified lookups.
+
+The writer, Git, session and assertion indexes are disposable. Session rows pin positions and attachment references.
 The reader can seek past a long interval of unrelated work without opening its payloads. The interval and
 assertion indexes advance independently. A missing label can hide a withdrawal, so assertions from that
 journal are withheld until the missing detail returns. Its recorded tool calls remain available. One sealed tip names immutable tables and the exact

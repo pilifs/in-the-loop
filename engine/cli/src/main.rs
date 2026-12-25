@@ -30,6 +30,7 @@ const HELP: &str = "itl  ·  local agent history
   itl init                         Set up this Git project and list what is left to do
   itl init --history               Add shared questions about your recorded runs and picks
   itl agents [on | off]            Record the agents that work in this repository, and see what arrives
+  itl agents git [on | off]        Check or change optional recording of Git commits and rewrites
   itl agents session               Print the session of the agent that runs this command
   itl hook claude | codex | agy    Take one event from an agent on standard input, see itl agents
   itl ask global/outcomes --local  Count unexpected results in this worktree's journal
@@ -156,7 +157,8 @@ const HELP: &str = "itl  ·  local agent history
   itl why [REV] [--tools] [--json]  Show the sessions that a commit names, what is linked to it, and how it came to land
                                     if this repository has a shared journal, see itl work
   itl why [REV] --origins [--json]  Inspect recorded turns, attempts and integration for this commit
-  itl why [REV] --collaboration    Show review ranges, later changes, advice and merge coverage
+  itl why [REV] --collaboration    Show Git facts, makers, rewrites and pair review coverage
+                                    In a registered jj workspace without .git, use jj:@- or a full ID
   itl why [REV] --json=v2 [--tools]  Pin writer, shared and private provenance in one report
   itl why FULL_ID --as-of REPORT    Replay a saved v2 answer in this repository
   itl why [REV] --changed           Look for outputs matching files changed since each parent
@@ -287,7 +289,8 @@ fn dispatch(args: &[OsString]) -> Result<i32> {
     }
     // An agent waits for this. Whatever is wrong, it is not for the agent to deal with.
     if let ["hook", rest @ ..] = words.as_slice() {
-        if let Some(client) = rest.first() { events::hooks::receive(client); }
+        if let ["git", args @ ..] = rest { let _ = events::git::run(args); }
+        else if let Some(client) = rest.first() { events::hooks::receive(client); }
         return Ok(0);
     }
     if args.first().is_some_and(|a| a == "run") { return capture::run(&args[1..]); }
@@ -449,9 +452,9 @@ fn dispatch(args: &[OsString]) -> Result<i32> {
                     }
                     if origins {
                         if tools || selection.historical() { return Err("expected live why [REV] --origins [--json]".into()); }
-                        let root = git::root(&env::current_dir()?)?;
-                        let (commit, _) = resolve(&root, rev.unwrap_or("HEAD"))?;
-                        provenance::show(&root, commit, json, &mut inference::stdout())?;
+                        let at = provenance::live::location(rev.unwrap_or("HEAD"))?;
+                        let (commit, _) = resolve(&at.root, &at.revision)?;
+                        provenance::show(&at.root, commit, json, &mut inference::stdout())?;
                         return Ok(0);
                     }
                     let shared = shared::Shared::find(selection.historical());

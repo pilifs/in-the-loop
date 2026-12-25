@@ -28,6 +28,45 @@ fn status(value: &Value) -> &str {
     }
 }
 
+fn object(report: &Value, out: &mut impl Write) -> Result<()> {
+    let git = &report["git"];
+    if git.is_object() {
+        writeln!(out, "Tree       {}", oid(&git["tree"]))?;
+        for parent in rows(&git["parents"]) { writeln!(out, "Parent     {}", oid(parent))?; }
+        for entry in rows(&git["observations"]) {
+            writeln!(out, "Git commit  {}  ·  journal {}  ·  record {}",
+                short(&entry["operation"]), short(&entry["journal"]), short(&entry["record"]))?;
+        }
+    } else { writeln!(out, "Git object unavailable")?; }
+    let mut known = false;
+    for origin in rows(&report["origins"]) {
+        let caller = &origin["receipt"]["caller"];
+        if !caller["session"].is_string() { continue; }
+        known = true;
+        write!(out, "Maker      {} {}  ·  {}", name(&caller["client"]), short(&caller["session"]), name(&caller["basis"]))?;
+        if caller["call"].is_string() { write!(out, "  ·  call {}", short(&caller["call"]))?; }
+        writeln!(out)?;
+        for turn in rows(&origin["turns"]) { writeln!(out, "  Turn     {}", short(turn))?; }
+    }
+    if !known { writeln!(out, "Maker      not on record")?; }
+    if rows(&report["predecessors"]).is_empty() { writeln!(out, "Predecessor  not on record")?; }
+    for row in rows(&report["predecessors"]) {
+        let (action, record) = match row["basis"].as_str() {
+            Some("post-rewrite") => (name(&row["action"]), short(&row["record"])),
+            Some("jj-evolog") => ("jj rewrite", short(&row["operation"])),
+            Some("writer-line") => ("line replacement", short(&row["record"])),
+            _ => continue,
+        };
+        writeln!(out, "Predecessor  {}  ·  {action}  ·  record {record}", oid(&row["commit"]))?;
+    }
+    for gap in rows(&report["gaps"]) {
+        if matches!(gap["scope"].as_str(), Some("git" | "rewrite" | "journal" | "registry" | "shared")) {
+            writeln!(out, "  Gap      {}  ·  {}", name(&gap["scope"]), name(&gap["reason"]))?;
+        }
+    }
+    Ok(())
+}
+
 fn reviews(report: &Value, out: &mut impl Write) -> Result<()> {
     writeln!(out, "Review status  {}", status(&report["coverage"]["review"]))?;
     let mut history = Vec::new();
@@ -105,6 +144,7 @@ fn changes(report: &Value, out: &mut impl Write) -> Result<()> {
 
 pub(crate) fn print(report: &Value, out: &mut impl Write) -> Result<()> {
     writeln!(out, "{}  ·  collaboration", oid(&report["commit"]))?;
+    if report["snapshot"]["rules"].as_u64().unwrap_or(0) >= 3 { object(report, out)?; }
     reviews(report, out)?;
     changes(report, out)?;
     for contribution in rows(&report["contributions"]) {

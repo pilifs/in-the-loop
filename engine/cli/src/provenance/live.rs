@@ -1,6 +1,6 @@
 //! Join independently pinned sources. A queue observation is provisional.
 //! Only the verified journal can turn that observation into a recorded call.
-use super::{collaboration, links::{self, Assertion}, read, Link, Report};
+use super::{collaboration, links::{self, Assertion}, native, read, Link, Report};
 use crate::{events::origin, shared::{self, Snapshot}, Result};
 use itl_adapters::git;
 use itl_engine::journal::{sha256_hex, Head};
@@ -9,13 +9,13 @@ use itl_standard::{Id, Oid};
 use shared::native_call as caller;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
-use std::{collections::{BTreeMap, BTreeSet}, path::Path};
+use std::{collections::{BTreeMap, BTreeSet}, path::{Path, PathBuf}};
 
 mod replay;
 pub(crate) use replay::run;
 
 const SCHEMA: &str = "itl-provenance/v2";
-const RULES: u32 = 2;
+const RULES: u32 = 3;
 
 #[derive(Serialize, Deserialize)]
 struct SharedPin { id: String, head: Head, end: u64 }
@@ -27,6 +27,8 @@ struct Pins {
     registry: String,
     record: Option<String>,
     descriptor: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    control: Option<String>,
     shared: Option<SharedPin>,
     // None means that this source had no durable records at the cutoff.
     sources: BTreeMap<String, Option<Head>>,
@@ -37,6 +39,7 @@ struct Gather {
     gaps: BTreeSet<(&'static str, String, &'static str)>,
     incomplete: bool,
     assertions: Vec<Assertion>,
+    git: Vec<native::Seen>,
     calls: BTreeMap<(Id, Id), BTreeMap<String, Value>>,
 }
 
@@ -51,6 +54,10 @@ impl Gather {
     }
 
     fn local(&mut self, store: &Lookup, dir: &Path, stream: &str, commit: &Oid, targets: &BTreeMap<(Id, Id), String>) {
+        match links::git(dir, store, stream, commit) {
+            Ok(rows) => self.git.extend(rows),
+            Err(_) => self.behind("git", stream, "unverified-observations"),
+        }
         match links::current(dir, store, stream, commit) {
             Ok(rows) => self.assertions.extend(rows),
             Err(_) => self.behind("assertions", stream, "unverified-suffix"),
@@ -169,7 +176,30 @@ fn landings(shared: &Snapshot, writer: Option<&Report>, gathered: &mut Gather) -
     rows
 }
 
-fn live(root: &Path, rev: &str, tools: bool) -> Result<Value> {
+pub(crate) struct Location {
+    pub root: PathBuf,
+    pub revision: String,
+    internal_owner: Option<PathBuf>,
+}
+
+pub(crate) fn location(rev: &str) -> Result<Location> {
+    let here = std::env::current_dir()?;
+    #[cfg(feature = "jj")]
+    if let Some(ws) = itl_adapters::jj::workspace(&here)? {
+        let revision = ws.revision(rev)?.to_owned();
+        let (root, internal_owner) = if ws.internal { (ws.git_dir, Some(ws.owner)) } else { (ws.owner, None) };
+        return Ok(Location { root, revision, internal_owner });
+    }
+    let root = git::root(&here)?;
+    #[cfg(not(feature = "jj"))]
+    for at in here.ancestors().take_while(|at| *at != root) {
+        if at.join(".jj").try_exists()? { return Err("a jj workspace requires jj support".into()); }
+    }
+    Ok(Location { root, revision: rev.into(), internal_owner: None })
+}
+
+fn live(at: &Location, tools: bool) -> Result<Value> {
+    let (root, rev) = (at.root.as_path(), at.revision.as_str());
     let mut found = Gather::default();
     let (commit, mut writer, missing) = match crate::resolve(root, rev) {
         Ok((object, _)) => {
@@ -187,8 +217,11 @@ fn live(root: &Path, rev: &str, tools: bool) -> Result<Value> {
         None
     });
     let mut collaboration = collaboration::Evidence::unavailable();
-    let shared = match shared::snapshot(&commit, |draft, view, journal|
-            collaboration::read(root, &commit, writer.as_ref(), draft, view, journal)) {
+    let snapshot = if at.internal_owner.is_some() { Ok(None) } else {
+        shared::snapshot(root, &commit, |draft, view, journal|
+            collaboration::read(root, &commit, writer.as_ref(), draft, view, journal))
+    };
+    let shared = match snapshot {
         Ok(Some((shared, extra))) => {
             match extra {
                 Ok(facts) => collaboration = facts,
@@ -196,18 +229,23 @@ fn live(root: &Path, rev: &str, tools: bool) -> Result<Value> {
             }
             Some(shared)
         }
-        Ok(None) => None,
+        Ok(None) => {
+            collaboration.status = "not on record";
+            None
+        }
         Err(_) => { found.behind("shared", "", "unavailable"); None }
     };
     for &reason in &collaboration.gaps { found.gap("review", "", reason); }
     let dir = cache::directory(root, true)?;
-    let streams = discover(root).unwrap_or_else(|_| {
-        found.behind("registry", "", "discovery-incomplete");
-        cache::sources(root).unwrap_or_default()
-    });
+    let streams = if at.internal_owner.is_some() { vec![] } else {
+        discover(root).unwrap_or_else(|_| {
+            found.behind("registry", "", "discovery-incomplete");
+            cache::sources(root).unwrap_or_default()
+        })
+    };
     let mut pins = Pins {
         repository: cache::repository(root)?, rules: RULES, registry: sha256_hex(&serde_json::to_vec(&streams)?),
-        record: writer.as_ref().and_then(|report| report.record_head.clone()), descriptor,
+        record: writer.as_ref().and_then(|report| report.record_head.clone()), descriptor, control: None,
         shared: shared.as_ref().map(|s| SharedPin { id: s.id.clone(), head: Head { next:s.count, sha256:s.head.clone() }, end:s.end }),
         sources: BTreeMap::new(),
     };
@@ -269,14 +307,32 @@ fn live(root: &Path, rev: &str, tools: bool) -> Result<Value> {
         }
     }
     let landings = landings(&shared, writer.as_ref(), &mut found);
-    let git = writer.as_ref().map(|r| json!({"tree":r.tree, "parents":r.parents}));
-    let origins = writer.map_or_else(Vec::new, |r| r.origins);
+    let mut git = writer.as_ref().map(|r| json!({"tree":r.tree, "parents":r.parents}));
+    let mut origins = writer.into_iter().flat_map(|r| r.origins).map(serde_json::to_value)
+        .collect::<std::result::Result<Vec<_>,_>>()?;
+    let mut predecessors = Vec::new();
+    if let Some(object) = &mut git {
+        let records = std::mem::take(&mut found.git);
+        let result = native::explain(root, &commit, object, &mut origins, &mut predecessors, records, tools,
+            |stream, head| covered(root, &pins, stream, head));
+        for gap in result { found.gap("git", "", gap); }
+    }
+    match native::replacements(root, &commit, pins.descriptor.as_deref(), &mut predecessors) {
+        Ok(pin) => pins.control = pin,
+        Err(_) => found.behind("rewrite", "", "writer-mapping-unavailable"),
+    }
+    #[cfg(feature = "jj")]
+    native::evolution(at.internal_owner.as_deref().unwrap_or(root), &commit, &mut predecessors, &mut found.gaps);
+    let maker = origins.iter().any(|row| row["receipt"]["caller"]["session"].is_string());
+    let lineage = !predecessors.is_empty();
     let gaps = found.gaps.into_iter().map(|(scope, id, reason)| json!({"scope":scope,"id":id,"reason":reason})).collect::<Vec<_>>();
     let mut report = json!({
         "schema":SCHEMA, "commit":commit, "git":git, "snapshot":pins,
-        "origins":origins, "assertions":found.assertions, "calls":calls, "landings":landings,
+        "origins":origins, "predecessors":predecessors, "assertions":found.assertions, "calls":calls, "landings":landings,
         "other_mentions":shared.more, "tools":tools,
-        "coverage":{"review":collaboration.status, "freshness":if found.incomplete {"incomplete"} else {"current"},
+        "coverage":{"review":collaboration.status,
+                    "maker":if maker {"recorded"} else {"not on record"},
+                    "predecessor":if lineage {"recorded"} else {"not on record"}, "freshness":if found.incomplete {"incomplete"} else {"current"},
                     "capture":if gaps.is_empty() {"complete"} else {"partial"}},
         "gaps":gaps
     });

@@ -8,7 +8,7 @@ enables all three by default.
 | Feature | Interface | Runtime |
 | --- | --- | --- |
 | `git` | `git::root`, `git::resolve`, `git::log`, `git::merged`, `git::ranges`, `git::messages`, `git::file`, `git::changed_files` | Unix and Git 2.43 or later |
-| `jj` | `jj::resolve` | Includes `git` and requires an existing colocated jj repository |
+| `jj` | `jj::resolve`, `jj::workspace`, `jj::predecessors` | Includes `git` and requires an existing local jj repository |
 | `harness` | `harness::kind`, `harness::run`, `harness::run_with_env`, `harness::run_with_stdout` | Single-threaded Linux process, `libc` |
 
 ## Local history
@@ -53,13 +53,22 @@ A Git without `GIT_NO_LAZY_FETCH`, such as 2.43.0, starts a fetch when a partial
 clone lacks an object. The closed transports refuse it before it contacts anything
 or changes a file. The lookup fails just as it does on a newer Git.
 
-For jj use `@`, `@-` or a unique lowercase commit or change ID prefix of at
+For colocated jj use `@`, `@-` or a unique lowercase commit or change ID prefix of at
 least four characters. The reader requires one saved revision in a registered
 colocated checkout with a local `.jj/repo` directory. It runs `jj log` with
 `--ignore-working-copy --at-operation=@`, then reads that exact object
 through Git. It neither snapshots unsaved files nor merges operations.
 Use a trusted local repository. The jj binary still loads its repository
 settings and may maintain internal caches.
+
+For a secondary checkout or an internal Git store, `jj::workspace` verifies the saved checkout,
+the owner’s repository and existing local config registration, the Git store and the exact root
+in `jj workspace list`. A missing or ambiguous saved parent stops resolution. A linked Git
+worktree must also appear in Git’s own worktree list. `jj::predecessors` reads only the specified
+object’s direct edges from `jj evolog`, with its operation ID. Both readers ignore the working
+copy, pin the operation selector and refuse project-local jj configuration files.
+`git::objects` checks a bounded batch of full IDs against local commits. `git::writer_refs`
+and `git::writer_chain` identify the control and journal history used to verify a line replacement.
 
 ## Foreground execution
 

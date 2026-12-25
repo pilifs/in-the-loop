@@ -16,7 +16,7 @@ fn check(root: &Path, report: &Value, pins: Pins, commit: &Oid) -> Result<()> {
             return Err("commit facts changed".into());
         }
     }
-    for (name, tip) in [("writer", pins.record), ("descriptor", pins.descriptor)] {
+    for (name, tip) in [("writer", pins.record), ("descriptor", pins.descriptor), ("control", pins.control)] {
         if let Some(id) = tip {
             if !git::resolve(root, &id).is_ok_and(|got| got.id == id) {
                 return Err(format!("{name} object unavailable").into());
@@ -58,7 +58,7 @@ fn replay(root: &Path, revision: &str, path: &str, tools: bool, text: bool) -> R
     let canonical = serde_json::to_vec(&report)?;
     if seal != sha256_hex(&canonical) { return Err("saved report differs from its digest".into()); }
     let pins: Pins = serde_json::from_value(report["snapshot"].clone())?;
-    if !(pins.rules == RULES || pins.rules == 1 && !text) || pins.repository != cache::repository(root)? { return Err("different repository or rules".into()); }
+    if !((2..=RULES).contains(&pins.rules) || pins.rules == 1 && !text) || pins.repository != cache::repository(root)? { return Err("different repository or rules".into()); }
     // Resolve no source from an unattested snapshot. In particular, only
     // registered stream IDs can select paths under this repository.
     if !cache::attest(root, &canonical, false)? {
@@ -90,15 +90,16 @@ pub(crate) fn run(args: &[&str]) -> Result<i32> {
         }
     }
     if text && (tools || json) { return Err("choose --collaboration or --json=v2 [--tools]".into()); }
-    let root = git::root(&std::env::current_dir()?)?;
-    if let Some(path) = saved { return replay(&root, rev.ok_or("replay requires a full commit ID")?, path, tools, text); }
-    let mut report = live(&root, rev.unwrap_or("HEAD"), tools)?;
+    let at = super::location(rev.unwrap_or("HEAD"))?;
+    let root = &at.root;
+    if let Some(path) = saved { return replay(root, rev.ok_or("replay requires a full commit ID")?, path, tools, text); }
+    let mut report = live(&at, tools)?;
     if text { display::print(&report, &mut crate::inference::stdout())?; return Ok(0); }
     let canonical = serde_json::to_vec(&report)?;
     report["digest"] = sha256_hex(&canonical).into();
     let text = serde_json::to_vec(&report)?;
     if text.len() as u64 >= MAX { return Err("provenance report exceeds 16 MiB".into()); }
-    cache::attest(&root, &canonical, true)?;
+    cache::attest(root, &canonical, true)?;
     let mut out = crate::inference::stdout();
     out.write_all(&text)?;
     writeln!(out)?;

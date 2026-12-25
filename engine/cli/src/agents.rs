@@ -1,6 +1,7 @@
 //! `itl agents`: the switch that says whether agents working in this repository are recorded, and what
 //! has arrived from them.
 mod approval;
+pub(crate) mod git;
 mod settings;
 
 use crate::{events::hooks::{self, Client, CLIENTS}, inference::to_reader, sessions::timestamp, Result};
@@ -12,14 +13,21 @@ use std::{
     path::{Path, PathBuf}, process::{Command, Stdio},
 };
 
-const HELP: &str = "usage: itl agents [on | off | session]
+const HELP: &str = "usage: itl agents [on | off | session | git [on | off]]
 
 Record the agents that work in this repository: Claude Code, Codex and agy. They start the usual way.
 
   itl agents           Show whether it is on, and what arrives from each agent
   itl agents on        Add itl's hook to the settings of each agent on your PATH and switch it on here
-  itl agents off       Switch it off here. After the last repository the hook goes too
+  itl agents off       Switch off both agent and Git recording here
   itl agents session   Print the session of the agent that runs this command, or say why there is none
+  itl agents git       Show Git recording coverage in this repository
+  itl agents git on    Add Git hooks for commits, reference transactions and rewrites in all linked worktrees
+  itl agents git off   Disable Git recording and remove only the hooks itl installed unchanged
+
+Git recording is a separate opt-in. It requires the default hooks directory and vacant hook names.
+The Git and hooks folders must belong to you. Group writes require a private enclosing folder.
+The hooks run the installed itl by its absolute path. Recorded history survives switching off.
 
 What an agent runs with itl run joins its session, and so does what its programs send to itl events append.
 A sandbox can keep them from the history, as that of Codex does unless ~/.codex/config.toml allows the folder:
@@ -71,10 +79,11 @@ fn row(out: &mut dyn Write, client: &Client, lines: &[&str]) -> Result<()> {
 pub fn run(args: &[&str]) -> Result<()> { to_reader(|out| act(args, out)) }
 
 fn act(args: &[&str], out: &mut dyn Write) -> Result<()> {
-    if let ["--help" | "-h"] = args { writeln!(out, "{HELP}")?; return Ok(()); }
+    if matches!(args, ["--help" | "-h"] | ["git", "--help" | "-h"]) { writeln!(out, "{HELP}")?; return Ok(()); }
     let (root, git) = checkout(&env::current_dir()?)?;
+    if let ["git", rest @ ..] = args { return git::run(&root, &git, rest, out); }
     let switch = Switch::of(&root, &git)?;
-    match args {
+    let answer: Result<()> = match args {
         [] if switch.is_on() => show(out, &root, &git, &BTreeMap::new()),
         [] if found().is_empty() => { writeln!(out, "Off in this repository. {NONE}.")?; Ok(()) }
         [] => {
@@ -114,15 +123,16 @@ fn act(args: &[&str], out: &mut dyn Write) -> Result<()> {
             // What waits was reported while it was on.
             let waiting = hooks::write(&root);
             switch.turn_off()?;
+            let removed = git::off(&root, &git, out);
             writeln!(out, "Off in this repository. What was recorded stays.")?;
             if let Err(error) = waiting { writeln!(out, "The last events could not be written ({error}).")?; }
             let others = switch.others()?;
             if !others.is_empty() {
                 writeln!(out, "The hook stays in the agents' settings, because this is still on in")?;
                 for git in others { writeln!(out, "  {}", if git.ends_with(".git") { git.parent().unwrap_or(&git) } else { &git }.display())?; }
-                return Ok(());
+                return removed;
             }
-            let mut problems = Vec::new();
+            let mut problems: Vec<_> = removed.err().map(|error| error.to_string()).into_iter().collect();
             for client in &CLIENTS {
                 let settings = Settings::of(client)?;
                 match settings.change(None) {
@@ -139,8 +149,11 @@ fn act(args: &[&str], out: &mut dyn Write) -> Result<()> {
             writeln!(out, "{}", caller.session)?;
             Ok(())
         }
-        _ => Err("expected itl agents [on | off | session]".into()),
-    }
+        _ => Err("expected itl agents [on | off | session | git [on | off]]".into()),
+    };
+    answer?;
+    if args.is_empty() { git::status(&root, &git, out)?; }
+    Ok(())
 }
 
 /// Put the hook into the settings of one client. Returns what there is to tell.

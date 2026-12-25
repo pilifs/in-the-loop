@@ -1,6 +1,6 @@
 //! Index assertions and the positions of native session events. Checkpoint a
 //! complete group and all its effects together. Never promote a link to a maker.
-use crate::{events::APP_SCOPE, sessions::Detail, Result};
+use crate::{events::{observations, APP_SCOPE}, sessions::Detail, Result};
 use itl_engine::journal::Head;
 use itl_local::{provenance::index::Index, Known, Lookup, APPLICATION, DETAIL, MAX_RECORDS};
 use itl_standard::{Fact, Id, Oid, Source};
@@ -37,11 +37,11 @@ fn withdraw(index: &mut Index<Head>, target: Id, invocation: Option<Id>, id: Id)
 // Independent cursors keep a missing label or withdrawal from hiding a
 // session interval. Only long intervals need the full offset index.
 #[derive(Clone, Copy, PartialEq)]
-enum Projection { Assertions, Turns }
+enum Projection { Assertions, Turns, Git }
 
 impl Projection {
     fn open(self, dir: &Path, stream: &str) -> Result<Index<Head>> {
-        let kind = match self { Self::Assertions => "sessions-v1", Self::Turns => "turns-v1" };
+        let kind = match self { Self::Assertions => "sessions-v1", Self::Turns => "turns-v1", Self::Git => "git-v1" };
         Index::open(dir, &format!("{kind}-{stream}"))
     }
 }
@@ -59,7 +59,14 @@ fn update(index: &mut Index<Head>, store: &Lookup, stream: &str, projection: Pro
         let mut last = None;
         for group in store.groups(after.as_ref())?.take(16_384) {
             let group = group?;
-            if projection == Projection::Turns {
+            if projection == Projection::Git {
+                let mut read = observations::reader(store);
+                for row in group.attachments {
+                    if row.topic != APPLICATION || row.cause != observations::SCOPE { continue; }
+                    let fact = read(row.id, row.sha256)?;
+                    index.put(format!("g{}/{:020}", fact.target(), row.offset), &row.id)?;
+                }
+            } else if projection == Projection::Turns {
                 for row in group.attachments {
                     if row.topic == APPLICATION && row.cause != APP_SCOPE {
                         index.put(format!("h{}/{:020}", row.cause, row.offset), &(row.offset, row.id, row.sha256))?;
@@ -114,6 +121,9 @@ pub(super) fn cached(root: &Path, dir: &Path, stream: &str, commit: &Oid,
     let index = Projection::Assertions.open(dir, stream)?;
     let Some(head) = &index.cursor else { return Ok(None); };
     if !Lookup::unchanged(root, stream, head)? { return Ok(None); }
+    // Sessions and Git notifications have different cursors. If Git
+    // records here, query its index through the very same captured head.
+    if index.get::<bool>(&format!("s{}", observations::SCOPE))?.is_some() { return Ok(None); }
     for session in sessions {
         if index.get::<bool>(&format!("s{session}"))?.is_some() { return Ok(None); }
     }
@@ -149,5 +159,26 @@ pub(crate) fn session(root: &Path, store: &Lookup, stream: &str, session: Id, lo
     indexed(Projection::Turns, &dir, store, stream, |index| {
         if index.cursor.as_ref().is_none_or(|tip| tip.next <= upper) { return Err("session index still catching up".into()); }
         index.range(&prefix, &format!("{prefix}{lower:020}"), Some(&format!("{prefix}{upper:020}")), MAX_RECORDS)
+    })
+}
+
+/// Resolve only authenticated Git observations for this object. The rows
+/// locate attachments, whose identities and payloads must still verify.
+pub(super) fn git(dir: &Path, store: &Lookup, stream: &str, commit: &Oid) -> Result<Vec<super::native::Seen>> {
+    use observations::SCOPE;
+    if !matches!(store.record(SCOPE)?, Some(itl_standard::Record { source: Source::Git, fact: Fact::Observed { .. }, .. })) {
+        return Ok(Vec::new());
+    }
+    indexed(Projection::Git, dir, store, stream, |index| {
+        if index.cursor.as_ref() != store.head() { return Err("Git observations still catching up".into()); }
+        let mut read = observations::reader(store);
+        index.prefix::<Id>(&format!("g{commit}/"))?.into_iter().map(|id| {
+            let attachment = store.attachment(id)?.filter(|a| a.cause == SCOPE && a.topic == APPLICATION)
+                .ok_or("missing Git observation")?;
+            let observation = read(id, attachment.sha256)?;
+            if observation.target() != commit { return Err("Git observation for another object".into()); }
+            let (offset, head) = store.position(id)?.ok_or("missing Git observation position")?;
+            Ok(super::native::Seen { journal: stream.to_owned(), id, offset, head: head.sha256, observation })
+        }).collect()
     })
 }
