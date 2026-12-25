@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T17:09:09.187Z",
-  "ended": "2026-12-25T17:10:32.596Z",
-  "duration_seconds": 86483,
+  "ended": "2026-12-25T17:14:26.347Z",
+  "duration_seconds": 86717,
   "stats": {
     "turns": 110,
-    "api_calls": 672,
-    "tool_calls": 863,
+    "api_calls": 680,
+    "tool_calls": 873,
     "tool_errors": 13,
     "compactions": 6,
     "peak_context_tokens": 566835,
     "usage": {
-      "input_tokens": 1558,
-      "output_tokens": 801730,
-      "cache_read_input_tokens": 187120801,
-      "cache_creation_input_tokens": 3190099
+      "input_tokens": 1574,
+      "output_tokens": 816327,
+      "cache_read_input_tokens": 190282965,
+      "cache_creation_input_tokens": 3210561
     }
   },
   "tools": {
-    "Bash": 794,
+    "Bash": 804,
     "Monitor": 23,
     "TaskStop": 17,
     "ToolSearch": 9,
@@ -131,24 +131,24 @@
     {
       "index": 6,
       "started": "2026-12-25T14:16:18.096Z",
-      "ended": "2026-12-25T17:10:32.596Z",
+      "ended": "2026-12-25T17:14:26.347Z",
       "turns": 3,
-      "api_calls": 50,
+      "api_calls": 58,
       "usage": {
-        "input_tokens": 106,
-        "output_tokens": 87836,
-        "cache_read_input_tokens": 12808008,
-        "cache_creation_input_tokens": 478437
+        "input_tokens": 122,
+        "output_tokens": 102433,
+        "cache_read_input_tokens": 15970172,
+        "cache_creation_input_tokens": 498899
       },
-      "peak_context_tokens": 386208
+      "peak_context_tokens": 406670
     }
   ],
   "log": {
-    "sha256": "12099643b1e01b6c380126348329c111c19d43e17cecf4aae70a04cc49fe473b",
-    "bytes": 7340344,
-    "lines": 7426,
+    "sha256": "1717fa78f0a35f73f01de5b0dfb821c706b27c8a229bc85472d8cb78a3cbf97b",
+    "bytes": 7410982,
+    "lines": 7505,
     "gzip_bytes": null,
-    "cutId": "2ba8b70a47dc8fa0a50f05d609420f0cd58654ad7826f48cc2b72f066f78c03c",
+    "cutId": "3e2342962f93aaff803d9927131fbea92fac6774d3850f00244bac32e7fb228e",
     "generation": 1,
     "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f"
   },
@@ -657,6 +657,14 @@
       "summary": "Find the packed baseline and keep the pairs board steady",
       "body": "The access check read packed-refs with a limit of 4 MB. In the integrated checkout that file has 26.5 MB and holds the writer's baseline, so every permit would have been refused and the page would have stayed withheld. The one line is now looked up in the mapped file, up to 256 MB.\n\nThree smaller faults, each seen with the real follower on a made-up journal. A finished reading was thrown away when the ingester was busy for ten seconds, although it was valid for fifty more. It now waits up to 25 seconds. A failed refresh started a new epoch, and the viewer then drops its comparison. The failed version stays hidden, and the next one goes on in the same epoch. The first failure is followed by a second look after two seconds. A read that met a publication answered unavailable for about 30 ms. The guarded read now tries again twice, and a refusal still counts at once.\n\nKilled at every write of a publication and of a failure, a reader saw one whole board or none, and the next publication worked. The new tests cover each fault. Quick targets 188 of 188 and 192 replays agree. No slow tests ran.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "12099643b1e01b6c380126348329c111c19d43e17cecf4aae70a04cc49fe473b"
+    },
+    {
+      "change_id": "xmrvvzsrzyyopzunowytyzvwryzxynpl",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Ask the writer only about rounds the pairs board shows",
+      "body": "Each refresh asked the writer about every revision that was ever handed over. One costs about 50 ms, and some thirty come up a day, so after about a week no reading would have finished within its ten seconds and the page would have stayed unavailable. A board shows the open rounds and the eight that closed last. Only their revisions are asked about now.\n\nThe boards are the same as with all revisions in more than 3,000 made-up histories, among them 150 with 18 rounds of which 14 are closed. Quick targets 4 of 4 and 192 replays agree. No slow tests ran.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "1717fa78f0a35f73f01de5b0dfb821c706b27c8a229bc85472d8cb78a3cbf97b"
     }
   ],
   "logs": {
@@ -1116,6 +1124,15 @@
       "lines": 7426,
       "gzip_bytes": null,
       "cutId": "2ba8b70a47dc8fa0a50f05d609420f0cd58654ad7826f48cc2b72f066f78c03c",
+      "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
+      "generation": 1
+    },
+    "1717fa78f0a35f73f01de5b0dfb821c706b27c8a229bc85472d8cb78a3cbf97b": {
+      "url": null,
+      "bytes": 7410982,
+      "lines": 7505,
+      "gzip_bytes": null,
+      "cutId": "3e2342962f93aaff803d9927131fbea92fac6774d3850f00244bac32e7fb228e",
       "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
       "generation": 1
     }

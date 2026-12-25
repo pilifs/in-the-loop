@@ -1,8 +1,8 @@
 """Read-only source adapter. The containing process bounds the whole verification."""
 from dataclasses import replace
 
-from factory.rules import pairs as rules
 from factory.services import pair_evidence as evidence
+from . import pairs_board
 
 
 def capture(work, authority, repository):
@@ -11,7 +11,7 @@ def capture(work, authority, repository):
         try:
             cut, consumers = evidence.history(work, repository, None)
             cut = replace(cut, bindings=tuple(evidence.bindings(work, cut, consumers)))
-            line = evidence.writer(authority, rules.candidates(cut.events))
+            line = evidence.writer(authority, pairs_board.candidates(cut))
             _, _, (status,) = evidence.ask(work, [{"status": {}}], cut)
             evidence.require(status["events"] == cut.seq and status["paused"] is cut.paused)
             if not attempt and line.problem == "writer-moved":
@@ -26,7 +26,7 @@ def _produce(root, stamp, epoch, serial, checked):
     """This bounded child has no SQLite handle or publication authority."""
     import sys
     from engine.python import itl_work
-    from . import database, pairs_board, pairs_policy, pairs_wire, source
+    from . import database, pairs_policy, pairs_wire, source
 
     cfg = database.config(root)
     access = pairs_policy.permit(root, cfg)

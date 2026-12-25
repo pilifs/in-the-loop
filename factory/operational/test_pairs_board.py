@@ -8,7 +8,7 @@ from unittest.mock import Mock
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from factory import test_pairs_desk as desk
 from factory.operational import pairs_board, pairs_capture, pairs_wire
-from factory.rules.pairs import Binding, Fact, Journal, Writer
+from factory.rules.pairs import Binding, Fact, Inclusion, Journal, Writer
 from factory.services import pair_evidence as evidence
 
 INFO = dict(scope="1"*32, epoch="2"*32, version=1, checked=1000, expires=61000)
@@ -134,6 +134,27 @@ class Mapping(unittest.TestCase):
         for bad in (histories(65), replace(PAIR, problem="journal-unavailable"), replace(PAIR, seq=3)):
             self.assertRaises(ValueError, pairs_board.board, bad, desk.LINE_OUTSIDE, **INFO)
         self.assertEqual(pairs_board.board(histories(0), desk.LINE_OUTSIDE, **INFO)["rounds"], [])
+
+    def test_the_writer_is_asked_only_about_rounds_that_are_shown(self):
+        def shown(rounds, still_open):
+            cut = histories(rounds, close=True)
+            events, seq = [], 0
+            for e in cut.events:
+                if e.kind != "PairAssigned" and int(e.member[6:]) < still_open:
+                    continue
+                if e.kind != "PairAssigned":
+                    events.append(replace(desk.status(1, e.member), id="h"+e.member, revision=f"{int(e.member[6:]):040x}"))
+                events.append(e)
+            events += [replace(desk.status(1, f"member{i}"), id=f"h{i}", actor="one", revision=f"{i:040x}") for i in range(still_open)]
+            events = [replace(e, seq=n, actor="one") for n, e in enumerate(events, 1)]
+            seats = tuple(replace(b, active=int(b.member[6:]) < still_open) for b in cut.bindings)
+            return replace(cut, seq=len(events), events=tuple(events), bindings=seats)
+        cut = shown(30, 3)
+        asked = pairs_board.candidates(cut)
+        self.assertEqual([int(r, 16) for r in asked], [0, 1, 2, *range(22, 30)])
+        full, part = (pairs_board.board(cut, Writer(desk.TIP, desk.DESCRIPTOR, tuple(Inclusion(r, "outside") for r in revisions)), **INFO)
+                      for revisions in (pairs_board.rules.candidates(cut.events), asked))
+        self.assertEqual((full, full["state"], len(full["rounds"])), (part, "complete", 11))
 
     def test_a_same_sequence_change_during_the_writer_read_retries_once(self):
         def answer(head, first):

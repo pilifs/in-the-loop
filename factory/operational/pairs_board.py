@@ -118,6 +118,23 @@ def _round(row, labels, owners, boundaries, reporters):
                 admitted=admitted, seats=seats, actions=actions, gaps=sorted(gaps))
 
 
+def _listed(view, closed):
+    """Every open round, then the eight that closed last."""
+    opened = [row for row in view["rounds"] if not row["closed"]]
+    history = [row for row in view["rounds"] if row["closed"]]
+    history.sort(key=lambda r: max(closed[p["assignment"]].seq for p in r["seats"]), reverse=True)
+    require(len(opened) <= 64)
+    return opened + history[:8]
+
+
+def candidates(journal: rules.Journal):
+    """The revisions a board can name. Each costs the writer some 50 ms, and finished rounds only ever add to them."""
+    cut, _, closed, *_ = _owned(journal)
+    rows = _listed(rules.evaluate(cut, rules.Writer("", "", problem="writer-unavailable"), 0), closed)
+    seats = {p["assignment"] for row in rows for p in row["seats"]}
+    return rules.candidates([e for e in cut.events if e.member in seats])
+
+
 def board(journal: rules.Journal, writer: rules.Writer, *, scope, epoch, version, checked, expires):
     """Evaluate the existing policy at a single cut and validate the complete wire candidate."""
     cut, owners, closed, boundaries, reporters = _owned(journal)
@@ -133,11 +150,7 @@ def board(journal: rules.Journal, writer: rules.Writer, *, scope, epoch, version
         require(len({r.incoming for r in writer.results}) == len(writer.results))
     view = rules.evaluate(cut, writer, checked)
     require(view["policy"] == wire.POLICY)
-    opened = [row for row in view["rounds"] if not row["closed"]]
-    history = [row for row in view["rounds"] if row["closed"]]
-    history.sort(key=lambda r: max(closed[p["assignment"]].seq for p in r["seats"]), reverse=True)
-    require(len(opened) <= 64)
-    rows = [_round(r, labels, owners, boundaries, reporters) for r in opened + history[:8]]
+    rows = [_round(r, labels, owners, boundaries, reporters) for r in _listed(view, closed)]
     for row in rows:
         gaps.update(row["gaps"])
     result = dict(schema=wire.SCHEMA, policy=view["policy"], scope=scope, epoch=epoch, version=version,
