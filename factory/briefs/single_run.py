@@ -2324,8 +2324,11 @@ def cmd_notes(run: Run, targets: list[str]) -> int:
 
 def urgent(run: Run) -> dict:
     """What can't wait of a run at work: its open question, a stop that is overdue, a copy of its scratch that failed."""
-    data, asked = open_event(run)
-    stop, copied = stopping(run, data) or {}, latest(conductor.read_events(run.dir), "scratch-copy") or {}
+    try:
+        data, asked = open_event(run)
+        stop, copied = stopping(run, data) or {}, latest(conductor.read_events(run.dir), "scratch-copy") or {}
+    except Exception:  # whatever is wrong with this run's files hides no other run
+        return {"unread": True}
     said = {"question": open_question(data, asked), "stop": stop if stop.get("late") else None, "scratch": {"failed": True} if copied.get("failed") else None}
     return {k: v for k, v in said.items() if v}
 

@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-21T20:39:43.448Z",
-  "ended": "2026-12-25T22:16:22.031Z",
-  "duration_seconds": 351399,
+  "ended": "2026-12-25T22:17:27.633Z",
+  "duration_seconds": 351464,
   "stats": {
     "turns": 120,
-    "api_calls": 3223,
-    "tool_calls": 5096,
+    "api_calls": 3225,
+    "tool_calls": 5099,
     "tool_errors": 70,
     "compactions": 44,
     "peak_context_tokens": 566885,
     "usage": {
-      "input_tokens": 6656,
-      "output_tokens": 7384700,
-      "cache_read_input_tokens": 1095576397,
-      "cache_creation_input_tokens": 22577265
+      "input_tokens": 6660,
+      "output_tokens": 7389380,
+      "cache_read_input_tokens": 1096570360,
+      "cache_creation_input_tokens": 22582484
     }
   },
   "tools": {
-    "Bash": 4940,
+    "Bash": 4943,
     "Write": 39,
     "Read": 31,
     "ToolSearch": 23,
@@ -700,24 +700,24 @@
     {
       "index": 44,
       "started": "2026-12-25T20:04:42.948Z",
-      "ended": "2026-12-25T22:16:22.031Z",
+      "ended": "2026-12-25T22:17:27.633Z",
       "turns": 2,
-      "api_calls": 81,
+      "api_calls": 83,
       "usage": {
-        "input_tokens": 166,
-        "output_tokens": 159454,
-        "cache_read_input_tokens": 24243237,
-        "cache_creation_input_tokens": 647536
+        "input_tokens": 170,
+        "output_tokens": 164134,
+        "cache_read_input_tokens": 25237200,
+        "cache_creation_input_tokens": 652755
       },
-      "peak_context_tokens": 495865
+      "peak_context_tokens": 501084
     }
   ],
   "log": {
-    "sha256": "fe0181bd42f044b1529774a7648747247c608694c47cf72fc1aabebf40668075",
-    "bytes": 47250855,
-    "lines": 39340,
+    "sha256": "5220e391bf9f39a8269e0e27aa2b5262294e109602c7f878eb7ee55e9a91a8c3",
+    "bytes": 47269054,
+    "lines": 39357,
     "gzip_bytes": null,
-    "cutId": "84ef58a8e0d00a146700957cd63471fa690a4cd8209150328cf03d69f9e85ed2",
+    "cutId": "f82628c1eda0ffa9fc53dfea74a88a0016082de3919cf34addb7d775f52a286b",
     "generation": 1,
     "stream": "98159796-01e5-41dc-a107-1230d879f5ec"
   },
@@ -2908,6 +2908,14 @@
       "summary": "Write a hung wait down before it is ended",
       "body": "`single_run.py unhang` ended the hung waits of a run and wrote its record afterwards. If it was interrupted in between, nothing said what had been ended. Each wait now gets a line before its signal and one with the outcome after it. The file is locked meanwhile, so two callers don't mix their lines. That is one half of what VF-121 still lists for this command. Two callers can still pick the same wait, and the second then records that it had gone.\n\nEach of 4 deliberate faults fails a quick test, which uses stand-ins for the processes and the signals. Tests that take over 0.2 seconds haven't run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "fe0181bd42f044b1529774a7648747247c608694c47cf72fc1aabebf40668075"
+    },
+    {
+      "change_id": "wpyzpvtnutplltnntrovlovurnwoxwqv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Let no run's damaged file hide the other runs",
+      "body": "Since the list of runs also names what can't wait, it reads the events of each run at work. If one of those files couldn't be read, `run show` and `factory now` failed as a whole, and an urgent question of another run went with it. The list now says of that one run that its events can't be read, and shows the others as usual.\n\nFound by sp-r in review. Each of 10 deliberate faults fails a quick test. Tests that take over 0.2 seconds haven't run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "5220e391bf9f39a8269e0e27aa2b5262294e109602c7f878eb7ee55e9a91a8c3"
     }
   ],
   "logs": {
@@ -4555,6 +4563,15 @@
       "lines": 39340,
       "gzip_bytes": null,
       "cutId": "84ef58a8e0d00a146700957cd63471fa690a4cd8209150328cf03d69f9e85ed2",
+      "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
+      "generation": 1
+    },
+    "5220e391bf9f39a8269e0e27aa2b5262294e109602c7f878eb7ee55e9a91a8c3": {
+      "url": null,
+      "bytes": 47269054,
+      "lines": 39357,
+      "gzip_bytes": null,
+      "cutId": "f82628c1eda0ffa9fc53dfea74a88a0016082de3919cf34addb7d775f52a286b",
       "stream": "98159796-01e5-41dc-a107-1230d879f5ec",
       "generation": 1
     }

@@ -52,7 +52,8 @@ def scratch_said(kept: dict) -> list[str]:
 
 def urgent(r: dict) -> list[str]:
     """What its watcher acts on. The list of runs has it too, for a run at work."""
-    return [*([f"  asks (question {r['question']['number']}): {r['question']['type']}"] if r.get("question") else []),
+    return [*(["  not known if it asks something: its events can't be read"] if r.get("unread") else []),
+            *([f"  asks (question {r['question']['number']}): {r['question']['type']}"] if r.get("question") else []),
             *([stop_said(r["stop"])] if r.get("stop") else []), *(scratch_said(r["scratch"]) if r.get("scratch") else [])]
 
 

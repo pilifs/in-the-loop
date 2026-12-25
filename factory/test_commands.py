@@ -240,11 +240,14 @@ class Runs(unittest.TestCase):
         made("calm", cycle, {"type": "scratch-copy", "notCompared": "SECRET"}, stopAsked={"at": single_run.conductor.now(), "leg": 1})
         made("ending", cycle, {"type": "ended", "status": 0})
         made("over", cycle, asks, loop={"started": LONG, "ended": LONG})
+        made("torn")
+        (single_run.Run(folder, "torn").dir / "events.jsonl").write_bytes(b'{"n": "\xff')
         rows = single_run.known_runs(folder)
         self.assertEqual(runs.at_work(rows), [
             "busy  since 2 Jan 2020, in w", "  asks (question 1.2): compaction", "  overdue stop, asked 2 Jan 2020: the agent is not told, its turn is under way",
-            "  scratch: the last copy failed", "calm  since 2 Jan 2020, in w", "ending  since 2 Jan 2020, in w"])
-        self.assertEqual([sorted(row.keys() - rows[1].keys()) for row in rows], [["question", "scratch", "stop"], [], [], []])
+            "  scratch: the last copy failed", "calm  since 2 Jan 2020, in w", "ending  since 2 Jan 2020, in w",
+            "torn  since 2 Jan 2020, in w", "  not known if it asks something: its events can't be read"])
+        self.assertEqual([sorted(row.keys() - rows[1].keys()) for row in rows], [["question", "scratch", "stop"], [], [], [], ["unread"]])
         self.assertNotIn("SECRET", json.dumps(rows))
 
     def test_the_runs_at_work_are_named_and_who_needs_a_person_comes_first(self):
