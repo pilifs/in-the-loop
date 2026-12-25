@@ -12,23 +12,46 @@ def now():
 
     Use `python3 llm-dlc/tools/sync.py writer upcoming` for the integration service's private forecast.
     """
-    from . import changes, dark, jobs, queue, results, runs, upstream
-    from ..base import decided
-    backup, at = load("factory.services.backup"), datetime.now(timezone.utc)
+    from . import changes, jobs, queue, runs
+    at = datetime.now(timezone.utc)
     briefs, work, landed, activity = queue.view(), jobs.view(for_now=True), changes.line(), runs.known()
+    return assemble(briefs, work, activity, live(at, landed))
+
+
+def live(at, landed=None, *, root=None):
+    """These checks are always live, including when comparing providers at one clock."""
+    if root is not None and root.resolve() != ROOT:
+        raise ValueError("briefing scope differs from the live checkout")
+    from . import changes, dark, results, upstream
+    from ..base import decided
+    backup = load("factory.services.backup")
+    if landed is None:
+        landed = changes.line()
     gaps, held, told = decided.lately(decided.folder(ROOT), at), results.waiting(), upstream.view()
     try:
         unsaved = backup.overdue(backup.known(), at)
     except OSError as error:
         unsaved = f"cannot check the daily backup of itl's journals ({error.strerror or error})"
     beside, beside_jobs = (load("factory.services." + area).known() for area in ("dark_run", "dark_queue"))
+    return dict(at=at, landed=landed, gaps=gaps, held=held, told=told, unsaved=unsaved, beside=beside,
+                beside_jobs=beside_jobs, dark_lines=dark.line(beside, at, beside_jobs))
+
+
+def assemble(briefs, work, activity, checks):
+    from .. import words
+    with words.at(checks["at"]):
+        return _answer(briefs, work, activity, **checks)
+
+
+def _answer(briefs, work, activity, *, at, landed, gaps, held, told, unsaved, beside, beside_jobs, dark_lines):
+    from . import changes, jobs, queue, results, runs, upstream
     # A run can appear in both lists. Its own message includes the action to take.
     reported = {row["name"] for row in activity if row.get("needs")}
     remaining = [row for row in briefs["needsAPerson"] if row["run"] not in reported]
     parts = [("Queue", queue.said({**briefs, "needsAPerson": remaining}, short=True)), ("Runs", runs.at_work(activity)),
              ("Jobs", jobs.said(work, groups=3)), ("Changes", changes.said_line(landed)),
              ("Held", results.said(held)), ("Upstream", [upstream.short(told)]), ("Backup", [f"needs a person: {unsaved}"] if unsaved else []),
-             ("Record", [gaps] if gaps else []), ("Dark run", dark.line(beside, at, beside_jobs))]
+             ("Record", [gaps] if gaps else []), ("Dark run", dark_lines)]
     lines = [line for _, said in parts for line in said if line.startswith("needs a person")]
     for title, said in parts:
         rest = [line for line in said if not line.startswith("needs a person")]

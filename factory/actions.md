@@ -28,6 +28,8 @@ An action changes something: a file, a store, a process or something outside thi
 | Create the local operational store | `factory/operational/database.py` `init` | private database | missing |
 | Advance recorded actions, jobs and receipts | `factory/operational/project.py` `catch_up` | private database | missing |
 | Observe local job states and retained attempts | `factory/operational/local.py` `Session` | private database | missing |
+| Project retained brief and run events | `factory/operational/activity_events.py` `catch_up` | private database | missing |
+| Publish a verified observation of the briefing inputs | `factory/operational/briefing.py` `publish` | private database | missing |
 | Replace the operational views after verified replay | `factory/operational/maintenance.py` `_rebuild` | private database | missing |
 | Note an intervention in a run | `factory/briefs/writer_attention.py` `record_report` | ledger | copied |
 | Count the interventions of a period | `factory/briefs/writer_attention.py` `record_report` | ledger | copied |

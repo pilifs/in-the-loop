@@ -113,6 +113,10 @@ def _name(value):
     return value if project._match(project.JOB, value) else None
 
 
+def job_name(value):
+    return _name(value) or "unnamed-" + key(value)[:12]
+
+
 def project_view(scope, cut, view):
     """Keep queue order (including repeated invalid IDs) and join each detail to its exact row."""
     if not view["snapshot"]["views"] or any(value != "available" for value in view["snapshot"]["views"].values()):
@@ -131,7 +135,7 @@ def project_view(scope, cut, view):
         if row["state"] == "collected":
             continue
         suffix = f"{i:019}"
-        job = _name(row["id"]) or "unnamed-" + key(row["id"])[:12]
+        job = job_name(row["id"])
         jobs.add(job)
         claim, result = row.get("claim"), row.get("result") or {}
         needs = row.get("needs") or []
@@ -169,9 +173,10 @@ def snapshot(db, scope):
                                    (scope + ":", scope + ";"))) for table in OBSERVED}
 
 
-def replace(db, before, after):
+def replace(db, before, after, *, tables=OBSERVED):
     """Only write changed documents. The caller commits the input fingerprint with the changes."""
-    for table in OBSERVED:
+    for table in tables:
+        assert table in OBSERVED or table in database.BRIEFING_TABLES
         old, new = before[table], after[table]
         db.executemany(f"DELETE FROM {table} WHERE key=?", ((k,) for k in old.keys() - new.keys()))
         db.executemany(f"INSERT INTO {table} VALUES(?,?) ON CONFLICT(key) DO UPDATE SET doc=excluded.doc",

@@ -178,6 +178,19 @@ def _answer(entry: Command, words: list[str]) -> Answer | Iterator[Answer]:
     return entry.call(*plain, **named)
 
 
+def render(answer: Answer, *, full=False, as_json=False) -> str:
+    """The actual CLI rendering, also used to check a prospective provider."""
+    if as_json:
+        shown = [json.dumps(answer.data, ensure_ascii=False, default=str)]
+    else:
+        shown = answer.lines if full or answer.whole else answer.lines[:LINES]
+        if len(shown) < len(answer.lines):
+            shown = [*shown, f"... {len(answer.lines) - len(shown)} more lines with --full"]
+        if answer.next:
+            shown = [*shown, f"next: {CALL} {answer.next}"]
+    return "\n".join(shown)
+
+
 def run(argv: list[str], *, record=lambda call: None, out=print, err=lambda line: print(line, file=sys.stderr)) -> int:
     full, as_json = "--full" in argv, "--json" in argv
     words = [w for w in argv if w not in ("--full", "--json")]
@@ -198,15 +211,7 @@ def run(argv: list[str], *, record=lambda call: None, out=print, err=lambda line
         streaming = isinstance(answers, Iterator)
         code = DONE
         for answer in answers if streaming else (answers,):
-            if as_json:
-                shown = [json.dumps(answer.data, ensure_ascii=False, default=str)]
-            else:
-                shown = answer.lines if full or answer.whole else answer.lines[:LINES]
-                if len(shown) < len(answer.lines):
-                    shown = [*shown, f"... {len(answer.lines) - len(shown)} more lines with --full"]
-                if answer.next:
-                    shown = [*shown, f"next: {CALL} {answer.next}"]
-            code, text = answer.code, "\n".join(shown)
+            code, text = answer.code, render(answer, full=full, as_json=as_json)
             out(text)
             said += len(text)
             if streaming and out is print:

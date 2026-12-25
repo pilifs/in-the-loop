@@ -2,8 +2,11 @@
 
 from __future__ import annotations
 
+from contextlib import contextmanager, ExitStack
 from datetime import datetime, timezone
 import importlib.util
+import json
+import os
 from pathlib import Path
 import re
 import sys
@@ -38,24 +41,47 @@ def pipeline(root: Path):
         raise database.Error("local-unavailable") from None
 
 
-def read(root: Path, heads: tuple[str, ...], *, at: float, sides=None, last=None) -> dict:
-    """Use the caller's pinned heads and clock. Never persist or print the returned private report."""
+@contextmanager
+def _attempts(state):
+    """Read only checked local metadata, retaining the ordinary Attempt.state() liveness test."""
+    from . import attempt_history as history
+
+    with history._base(state) as (base, path):
+        def read(_state, job):
+            with history.observer._directory(history._job(job), base) as folder:
+                # The reader validates the number against the folder. Keep just one full record in memory.
+                for name in sorted(os.listdir(folder), key=lambda n: (int(n.partition("-")[0]), n)):
+                    raw, _ = history._checked_record(folder, job, name)
+                    yield history.attempts.Attempt(path / job / name, json.loads(raw))
+
+        yield set(os.listdir(base)) if base is not None else set(), read
+
+
+def _view(root, heads, at, sides, last, *, briefing):
     try:
         jobs = pipeline(root)
+        reference = briefing and sides is None
+        if briefing:
+            # Reads fills missing answers and drops heads. Never mutate the caller's saved hints.
+            last = {} if reference else {head: dict(paths) for head, paths in (last or {}).items()}
         sides = jobs.result_heads(strict=True) if sides is None else dict(sides)
         if not heads or not all(re.fullmatch(OID, rev) for rev in (*heads, *sides)):
             raise database.Error("local-unavailable")
         when = datetime.fromtimestamp(at, timezone.utc)
-        observer = SimpleNamespace(sides=sides, origins={}, at=when, last=last if last is not None else {})
+        observer = SimpleNamespace(sides=sides, origins={}, at=when.replace(microsecond=0) if briefing else when,
+                                   last=last, briefing=briefing, reference=reference)
         # Workload adapters refer to the calling module by name. Leave every other caller's module alone.
-        sys.modules[jobs.__name__] = jobs
-        try:
-            with jobs.storage.one_look():
-                view = jobs.lifecycle_view(jobs.load_config(), heads, for_now=True, observer=observer)
-        finally:
-            del sys.modules[jobs.__name__]
+        with ExitStack() as stack, jobs.storage.one_look():
+            sys.modules[jobs.__name__] = jobs
+            stack.callback(sys.modules.pop, jobs.__name__, None)
+            config = jobs.load_config()
+            if briefing:
+                observer.attempts = stack.enter_context(_attempts(config["runner"]["state_dir"]))
+            view = jobs.lifecycle_view(config, heads, for_now=True, observer=observer)
         if any(value != "available" for value in view["snapshot"]["views"].values()):
             raise database.Error("local-unavailable")
+        if briefing:
+            return view
         view["snapshot"].update(queueHeads=heads, at=at)
         deadline = jobs.batch.collection_window_end(view, now=when)
         for row in view["jobs"]:
@@ -67,3 +93,13 @@ def read(root: Path, heads: tuple[str, ...], *, at: float, sides=None, last=None
         return view
     except (Exception, SystemExit):
         raise database.Error("local-unavailable") from None
+
+
+def read(root: Path, heads: tuple[str, ...], *, at: float, sides=None, last=None) -> dict:
+    """Use the caller's pinned heads and clock. Never persist or print the returned private report."""
+    return _view(root, heads, at, sides, last if last is not None else {}, briefing=False)
+
+
+def briefing(root: Path, heads: tuple[str, ...], *, at: float, sides=None, last=None) -> dict:
+    """Private for_now report. Omitting sides requests an independent reading of all result heads."""
+    return _view(root, heads, at, sides, last, briefing=True)

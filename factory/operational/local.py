@@ -76,13 +76,15 @@ def warning(count):
 class Session:
     """Own transient watches only while ingesting. A liveness check never replays the job tree."""
 
-    def __init__(self, root, repo, tracker, *, follow=False):
+    def __init__(self, root, repo, tracker, *, follow=False, briefing=False, max_age=60):
         self.root, self.repo, self.tracker = root, repo, tracker
         self.scope = scope_of(root, repo)
         self.jobs, self.paths = set(), []
         self.deadline = None
         self.started = False
         self.follow, self.last = follow, {}
+        self.briefing, self.activity_stamp = briefing, None
+        self.max_age = max_age
         self.resume_at = self.tried_at = 0
         self.tried_anchor = None
         self.discarded = 0
@@ -95,6 +97,8 @@ class Session:
         return delay
 
     def wait_time(self, interval):
+        if self.briefing:
+            interval = min(interval, self.max_age / 2)
         if delay := self.remaining():
             return min(interval, delay)
         if self.deadline is None:
@@ -104,7 +108,26 @@ class Session:
     def refresh(self, db, *, check=lambda: None):
         """One observation is atomic. If its inputs moved, leave the prior cut wholly visible."""
         with checked():
+            if self.briefing:
+                from . import activity_events
+                database.enable_briefing(db)
+                try:
+                    activity_events.catch_up(db, self.root, self.repo, project.get(db, "positions", self.repo), check=check)
+                except source.Gap:
+                    raise database.Error("activity-gap") from None
             return self._refresh(db, check)
+
+    def _stamp(self):
+        if self.briefing:
+            from . import activity
+            return activity.stamp(self.root)
+
+    def _paths(self, cut, jobs):
+        paths = [*cut.paths, *attempt_history.paths(cut.state, jobs)]
+        if self.briefing:
+            from . import activity
+            paths.extend(activity.paths(self.root))
+        return paths
 
     def _refresh(self, db, check):
         anchor = _anchor(db, self.repo)
@@ -117,28 +140,38 @@ class Session:
             self.jobs = _jobs(db, scope)
         at, began = time.time(), time.monotonic()
         cut = self.tracker.probe()
-        if (self.started and not self.discarded and previous and _bound(previous, anchor) and previous["stamp"] == cut.stamp
+        stamp = self._stamp()
+        if (self.started and not self.discarded and self.activity_stamp == stamp
+                and previous and _bound(previous, anchor) and previous["stamp"] == cut.stamp
                 and (self.deadline is None or at < self.deadline)):
             attempts = attempt_history.prepare(db, scope, cut.state, jobs=self.jobs)
             if not attempts.changed:
-                self.paths = [*cut.paths, *attempt_history.paths(cut.state, self.jobs)]
+                self.paths = self._paths(cut, self.jobs)
+                if self.briefing and self.follow:
+                    from . import briefing
+                    briefing.rechecked(db, scope, previous, stamp, at, self.max_age)
                 return False
 
         self.tried_anchor, self.tried_at = anchor, at
         try:
-            return self._read(db, check, anchor, previous, at, cut)
+            return self._read(db, check, anchor, previous, at, cut, stamp)
         finally:
             if self.follow:
                 end = time.monotonic()
                 self.resume_at = end + min(15.0, max(1.0, 3 * (end - began)))
 
-    def _read(self, db, check, anchor, previous, at, cut):
+    def _read(self, db, check, anchor, previous, at, cut, stamp):
         scope = self.scope
         before = views.snapshot(db, scope)
         after, jobs, deadline = _project(self.root, scope, cut, at, last=self.last)
+        if self.briefing:
+            from . import briefing
+            docs = briefing.prepare(self.root, scope, self.last, self.tracker.result_owners)
         selection = self.jobs | jobs if self.started else None
         attempts = attempt_history.prepare(db, scope, cut.state, jobs=selection)
-        if cut.stamp != self.tracker.probe().stamp or deadline is not None and time.time() >= deadline:
+        paths = self._paths(cut, jobs)
+        if (stamp != self._stamp() or cut.stamp != self.tracker.probe().stamp
+                or deadline is not None and time.time() >= deadline):
             with db:
                 db.execute("BEGIN IMMEDIATE")
                 self.discarded = discards(db, scope) + 1
@@ -158,12 +191,14 @@ class Session:
             if _anchor(db, self.repo) != anchor or previous != views.get(db, "workspaces", scope):
                 raise project.Moved
             views.replace(db, before, after)
+            if self.briefing:
+                briefing.publish(db, scope, docs, header, stamp)
             attempts.apply(db)
             db.execute("INSERT OR REPLACE INTO workspaces VALUES (?,?)", (scope + ":", header))
             db.execute("DELETE FROM metadata WHERE key=?", ("discards:" + scope,))
         self.discarded = 0
         self.jobs, self.deadline, self.started = jobs, deadline, True
-        self.paths = [*cut.paths, *attempt_history.paths(cut.state, jobs)]
+        self.paths, self.activity_stamp = paths, stamp
         return True
 
 

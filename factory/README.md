@@ -42,6 +42,11 @@ For [local job observations](operational/README.md#open-jobs-in-this-checkout), 
 then ask `python3 factory store open` or `python3 factory store open JOB`. Check the observation time before using it.
 The store has no role in admission or scheduling. Use `job show` for live work in progress.
 
+To try the [briefing preview](operational/README.md#compare-the-factory-briefing), run
+`python3 factory store ingest --briefing`, then `python3 factory store compare --briefing`.
+`python3 factory store now` requires a verified observation. The ordinary `python3 factory now`
+continues to read its live providers and does not depend on the store.
+
 ## Interactive pairs
 
 Run `python3 factory pairs` to see interactive assignments and `python3 factory pairs --help` to list the group’s commands. The [pairs skill and commands](pairs.md) coordinate reviews, deliver advice at a recipient’s stopping point and keep one jj workspace per agent across domains.

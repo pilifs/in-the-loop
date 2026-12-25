@@ -78,7 +78,7 @@ def paths(state: Path, jobs: set[str]) -> list[Path]:
     return watched
 
 
-def _record(folder, job, name):
+def _checked_record(folder, job, name):
     # Use the runner observer's bounded no-follow reader and identity, state and time checks.
     # No walk of run/, work/, storage, result.json or a referenced archive.
     if not observer.FOLDER.fullmatch(name):
@@ -91,7 +91,11 @@ def _record(folder, job, name):
         after = os.stat(attempts.RECORD, dir_fd=directory, follow_symlinks=False)
         if not os.path.samestat(before, after) or before.st_ctime_ns != after.st_ctime_ns:
             raise ValueError
-    facts = {row["kind"]: row for row in observer._rows(job, name, raw)}
+    return raw, {row["kind"]: row for row in observer._rows(job, name, raw)}
+
+
+def _record(folder, job, name):
+    _, facts = _checked_record(folder, job, name)
     start, observed = facts["RunnerAttemptOpened"], facts["RunnerAttemptObserved"]["data"]
     first = start["data"]
     finish = facts.get("RunnerAttemptFinished", {})
@@ -181,6 +185,11 @@ def _stamp(rows):
 
 def stored_stamp(db, scope, *, jobs=None):
     return _stamp(_stored(db, _scope(scope), jobs))
+
+
+def live_stamp(scope, state, jobs):
+    rows = _collect(_scope(scope), state, jobs)
+    return _stamp((table, name, doc) for table in TABLES for name, doc in sorted(rows[table].items()))
 
 
 @dataclass
