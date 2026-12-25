@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:55:45.394Z",
-  "ended": "2026-12-25T01:26:11.852Z",
-  "duration_seconds": 149426,
+  "ended": "2026-12-25T01:29:19.232Z",
+  "duration_seconds": 149614,
   "stats": {
     "turns": 37,
-    "api_calls": 1084,
-    "tool_calls": 1539,
+    "api_calls": 1086,
+    "tool_calls": 1541,
     "tool_errors": 15,
     "compactions": 11,
     "peak_context_tokens": 566512,
     "usage": {
-      "input_tokens": 2264,
-      "output_tokens": 2003328,
-      "cache_read_input_tokens": 373358106,
-      "cache_creation_input_tokens": 5929756
+      "input_tokens": 2268,
+      "output_tokens": 2009022,
+      "cache_read_input_tokens": 374359115,
+      "cache_creation_input_tokens": 5939040
     }
   },
   "tools": {
-    "Bash": 1468,
+    "Bash": 1470,
     "SendMessage": 17,
     "Agent": 14,
     "Write": 12,
@@ -211,24 +211,24 @@
     {
       "index": 11,
       "started": "2026-12-25T00:51:20.544Z",
-      "ended": "2026-12-25T01:26:11.852Z",
+      "ended": "2026-12-25T01:29:19.232Z",
       "turns": 4,
-      "api_calls": 57,
+      "api_calls": 59,
       "usage": {
-        "input_tokens": 118,
-        "output_tokens": 145771,
-        "cache_read_input_tokens": 19512049,
-        "cache_creation_input_tokens": 476573
+        "input_tokens": 122,
+        "output_tokens": 151465,
+        "cache_read_input_tokens": 20513058,
+        "cache_creation_input_tokens": 485857
       },
-      "peak_context_tokens": 498124
+      "peak_context_tokens": 507408
     }
   ],
   "log": {
-    "sha256": "72315f0aac4932620ae1b866b6daa4e5f743dc8177d9b719c3072a1eb073e3e3",
-    "bytes": 14583149,
-    "lines": 12055,
+    "sha256": "dfae577e8d3ccd042522b6d52c2aa96014a0f308612d4e14feb690c69244c265",
+    "bytes": 14604600,
+    "lines": 12076,
     "gzip_bytes": null,
-    "cutId": "12082051a2408ec18e801f132b28d65a0040d24d23440d22aa3c834bc33a57ec",
+    "cutId": "b39d30791526b7f6421e1009db14ab5242c85ff06663536a5e7a19ed9d230268",
     "generation": 1,
     "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420"
   },
@@ -1328,6 +1328,14 @@
       "summary": "Don't advise a restart that the hold refuses",
       "body": "in-r's last review point on aa6b4d0fba57. When a moved-back brief with an interrupted run had the turn during a hold, next still said to continue that run, and the writer then refused the start. It now says that the run waits, and for what. The place of an error is taken only from files inside this checkout, not from a neighbouring one whose name begins the same.\n\nQuick tests: 175 of 175 files, 168 saved cases agree. The slower tests have not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "72315f0aac4932620ae1b866b6daa4e5f743dc8177d9b719c3072a1eb073e3e3"
+    },
+    {
+      "change_id": "nmuyuqsrvusyvlwkpymkupmotzmxwytw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Let a watch from before the landing go on with the new queue code",
+      "body": "A single_run.py wait or brief_queue.py watch that started before the landing has the older queue_state.py in memory. If it loaded the new brief_queue.py only afterwards, it failed on an argument that the older code does not know. What belongs to a save is now a method, which the older code simply does not call. Tried with processes that load the code of the line, and of the two running controllers, first and the rest from here.\n\nQuick tests pass, 168 saved cases agree. The slower tests have not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "dfae577e8d3ccd042522b6d52c2aa96014a0f308612d4e14feb690c69244c265"
     }
   ],
   "logs": {
@@ -2210,6 +2218,15 @@
       "lines": 12055,
       "gzip_bytes": null,
       "cutId": "12082051a2408ec18e801f132b28d65a0040d24d23440d22aa3c834bc33a57ec",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "dfae577e8d3ccd042522b6d52c2aa96014a0f308612d4e14feb690c69244c265": {
+      "url": null,
+      "bytes": 14604600,
+      "lines": 12076,
+      "gzip_bytes": null,
+      "cutId": "b39d30791526b7f6421e1009db14ab5242c85ff06663536a5e7a19ed9d230268",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     }

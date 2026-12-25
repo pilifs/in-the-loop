@@ -268,8 +268,11 @@ def taken_up(root: Path, entry: dict) -> str | None:
 
 class Working(queue_state.Working):
     def __init__(self, root: Path):
-        super().__init__(root, lock=queue_lock, reader=read, settle=lambda data: planned_hold.settle(data, now()),
+        super().__init__(root, lock=queue_lock, reader=read,
                          before_write=revoke_before_save, after_write=refresh_permits_after_save)
+
+    def settle(self, merged):
+        planned_hold.settle(merged, now())
 
 
 @contextlib.contextmanager
