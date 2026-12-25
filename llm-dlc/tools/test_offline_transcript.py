@@ -4,6 +4,7 @@ from copy import deepcopy
 from io import StringIO
 import json
 import os
+import sqlite3
 from pathlib import Path
 import tempfile
 import unittest
@@ -12,13 +13,14 @@ import uuid
 
 from factory.base.problem import Problem
 from factory.base.refs import WriterError
-from factory.clients import agent_client, continuity, managed_worker, offline_transcript as transcript, pi_client
+from factory.clients import agent_client, continuity, managed_worker, offline_transcript as transcript, offline_usage, pi_client
 from factory.clients import harness_standin as scripted
 from factory.clients.trial_transport import Pi, OpenCode
 from factory.older.sync_commands import writer
 from cache_files import sha256
 from capture_store import CaptureStore, ProviderPrefix
 import capture_store
+import metrics
 import redactor
 import pi_transcript
 import opencode_transcript
@@ -359,7 +361,8 @@ class Conversation(unittest.TestCase):
             self.info["time"]["busy"] = len(self.entries) + 2
             if path.endswith("/compact"):
                 self.entries.append(dict(id=mid, type="compaction", summary=self.examples.get("summary", "remember this"), status="completed",
-                                         reason="manual", credentialID="omit-profile"))
+                                         reason="manual", credentialID="omit-profile", model=self.info["model"],
+                                         **self.counts(3)))
             else:
                 self.entries.append(dict(id=mid, type="user", text=body["text"]))
                 tool = dict(type="tool", id="call-" + mid, name="shell",
@@ -378,10 +381,10 @@ class Conversation(unittest.TestCase):
                         return dict(messages=deepcopy(self.entries), inbox=[], info=self.info)
                     tool["state"].update(status="completed", content=[text(self.examples.get("tool-output", "output"))],
                                          metadata=dict(status="completed", exit=0))
-                    last.update(time=dict(created=3, completed=4), finish="tool-calls")
+                    last.update(time=dict(created=3, completed=4), finish="tool-calls", **self.counts(1))
                     self.entries.append(dict(type="assistant", id=last["id"]+"b", model=self.info["model"],
                                              finish="stop", time=dict(created=5, completed=6),
-                                             content=[text(self.examples.get("reply", "reply"))]))
+                                             content=[text(self.examples.get("reply", "reply"))], **self.counts(2)))
                 end = len(self.entries) + 2
                 self.entries.append(dict(type="idle", id=last["id"]+"i", outcome="succeeded", time=dict(created=end)))
                 self.info["time"]["idle"] = end
@@ -407,7 +410,7 @@ class Conversation(unittest.TestCase):
                             pendingMessageCount=0, isCompacting=False, thinkingLevel="off", model=dict(provider="fixture", id="local"))
             if command == "compact":
                 add("compaction", firstKeptEntryId=self.entries[-1]["id"], summary=self.examples.get("summary", "remember this"),
-                    systemMessage=dict(role="system", content="omit-instructions"))
+                    systemMessage=dict(role="system", content="omit-instructions"), **self.counts(3))
                 return {}
             self.assertEqual(command, "get_entries")
             return dict(entries=deepcopy(self.entries), leafId=self.entries[-1]["id"] if self.entries else None)
@@ -420,9 +423,10 @@ class Conversation(unittest.TestCase):
             call = dict(type="toolCall", name="bash", id="private"+str(len(self.entries)),
                         arguments=dict(command=self.examples.get("command", "inspect")))
             base = dict(role="assistant", provider="fixture", model="local")
-            add("message", message=dict(base, stopReason="toolUse", content=[call, dict(type="thinking", thinking=self.hidden)]))
+            add("message", message=dict(base, stopReason="toolUse", content=[call, dict(type="thinking", thinking=self.hidden)],
+                                        **self.counts(1)))
             final = dict(base, stopReason="stop", content=[text(self.examples.get("reply", "reply"))],
-                         errorMessage=self.examples.get("diagnostic"))
+                         errorMessage=self.examples.get("diagnostic"), **self.counts(2))
             pending.extend([dict(type="response", id="r", command="prompt", success=True, data=dict(disposition="started")),
                             dict(type="tool_execution_start", toolName="bash", args=call["arguments"], toolCallId=call["id"]),
                             dict(type="message_end", message=final), dict(type="agent_settled", aborted=False)])
@@ -487,6 +491,142 @@ class Conversation(unittest.TestCase):
 
     def test_opencode_reopens_running_and_settled_cuts(self):
         self.exercise("opencode")
+
+    def counts(self, n):
+        if self.client == "opencode":
+            return dict(tokens=dict(input=11*n, output=2*n, reasoning=n, cache=dict(read=5*n, write=0)), cost=n/10)
+        return dict(usage=dict(input=11*n, output=3*n, reasoning=n, cacheRead=5*n, cacheWrite=0,
+                               totalTokens=19*n, cost=dict(total=n/10, totalFromProvider=True)))
+
+    def accounting(self, client):
+        self.prepare_capture(client)
+        expected = dict(input_tokens=33, output_tokens=9, reasoning_output_tokens=3,
+                        cache_read_input_tokens=15, cache_creation_input_tokens=0)
+        for i, op in enumerate(("prompt", "compact", "prompt"), 1):
+            self.operation(op, "again" if op == "prompt" else "")
+            report = self.inspect()
+            self.assertEqual(report["turn"]["usage"], expected)
+            self.assertEqual(report["totals"]["total_tokens"], i*57)
+            self.assertAlmostEqual(report["totals"]["reported_cost_usd"], 0.3*i)
+            self.assertIsNone(report["totals"]["estimated_cost_usd"])
+            args = client, self.trace, self.cwd, self.state
+            fields = transcript.result_fields(*args, self.public["attemptId"])
+            self.assertEqual(fields["usage"], expected)
+            if client == "pi":
+                self.assertAlmostEqual(fields["turn_cost_usd"], .3)
+            else:
+                self.assertIsNone(fields["turn_cost_usd"])
+            self.assertIsNone(transcript.result_fields(*args, "previous")["usage"])
+        for n in (1, 2, 2, 4, 5, 3, 1, 5):
+            report = self.inspect(n)
+            sealed, _, raw = self.seal(n)
+            rows = [json.loads(line) for line in raw.splitlines()]
+            self.assertEqual(sealed, self.seal(n, full=True)[0])
+            running = n in (1, 4)
+            self.assertEqual(offline_usage.summarize(rows, offline_usage.prices(), running=running), report["totals"])
+            if running:
+                self.assertEqual(report["turn"]["usage"]["input_tokens"], 11 if client == "pi" else None)
+                self.assertIsNone(report["turn"]["cost_usd"])
+        self.assertEqual(report["totals"]["steps"], 5)
+
+    def test_pi_turn_and_session_costs_across_restarts(self):
+        self.accounting("pi")
+
+    def test_opencode_turn_and_session_costs_across_restarts(self):
+        self.accounting("opencode")
+
+    def test_pre_usage_opencode_store_needs_the_exact_bound_message_digest(self):
+        self.initialize("opencode")
+        self.operation("prompt", "fixture")
+        rec = json.loads(self.path.read_bytes())
+        file = transcript.source(self.store, rec)
+        old = [json.loads(line) for line in file.read_bytes().splitlines()]
+        for row in old:
+            for field in ("usageKind", "usageModel", "usageFor", "usage"):
+                row.pop(field, None)
+            row.get("message", {}).pop("usage", None)
+        raw = b"".join(json.dumps(r, sort_keys=True, separators=(",", ":")).encode() + b"\n" for r in old)
+        file.write_bytes(raw)
+        previous = None
+        for i, cut in enumerate(rec["transcript"]):
+            prefix = raw if i else b"".join(raw.splitlines(keepends=True)[:2])
+            cut.pop("usageVersion")
+            cut.pop("id")
+            cut.update(bytes=len(prefix), sha256=sha256(prefix))
+            previous = cut["id"] = transcript.identifier(rec, previous, cut)
+        def total():
+            return offline_usage.summarize(transcript.replay(self.store, rec)[1].history, offline_usage.prices())
+        self.assertIsNone(total()["total_tokens"])
+        db = self.store / "profile/data/opencode/opencode.db"
+        db.parent.mkdir(parents=True)
+        con = sqlite3.connect(db)
+        self.addCleanup(con.close)
+        con.execute("create table session_message (session_id, id, seq, type, data)")
+        con.execute("create table session_part (session_id, message_id, ordinal, data)")
+        for pos, entry in enumerate(deepcopy(self.entries)):
+            mid, kind = entry.pop("id"), entry.pop("type")
+            sid = rec["native"]["id"]
+            if kind == "assistant":
+                for n, part in enumerate(entry["content"]):
+                    con.execute("insert into session_part values (?, ?, ?, ?)", (sid, mid, n, json.dumps(part)))
+                entry["content"] = []
+            con.execute("insert into session_message values (?, ?, ?, ?, ?)", (sid, mid, pos, kind, json.dumps(entry)))
+        con.commit()
+        self.assertEqual(total()["total_tokens"], 57)
+        self.assertIsNone(transcript.replay(self.store, rec, 1)[1].history[-1]["message"]["usage"]["output_tokens"])
+        con.execute("update session_part set data='{}'")
+        con.commit()
+        self.assertIsNone(total()["total_tokens"])
+        self.assertEqual(file.read_bytes(), raw)
+
+    def test_pi_totals_cover_retries_tool_usage_branches_compaction_and_warming_once(self):
+        self.initialize("pi")
+        record = dict(trace=self.trace, native=dict(id=self.header["id"]), cwd="/lab/a")
+        entries = []
+        def add(kind, name, parent=None, **data):
+            entries.append(dict(type=kind, id=name, parentId=parent, timestamp="2026-12-24T00:00:00Z", **data))
+        add("message", "question", message=dict(role="user", content="question"))
+        for name, n in (("a", 1), ("retry", 2)):
+            add("message", name, "question", message=dict(role="assistant", responseId="same", **self.counts(n),
+                content=[text(name)], stopReason="error" if n == 1 else "stop"))
+        add("message", "tool", "retry", message=dict(role="toolResult", toolCallId="t", content="out", isError=False,
+                                                      **self.counts(4)))
+        add("branch_summary", "other", "question", summary="returned", **self.counts(8))
+        add("usage", "warm", "other", **self.counts(16))
+        add("compaction", "compact", "warm", firstKeptEntryId="other", summary="summary", **self.counts(32))
+        add("context_edit", "edit", "compact", targetId="question", replacement=dict(content="changed"))
+        view = pi_transcript.read(lines([self.header, *entries]), record, "edit")
+        self.assertFalse(any(r.get("subtype") == "usage" for r in view.context))
+        totals = offline_usage.summarize(view.history*2, offline_usage.prices())
+        self.assertEqual((totals["steps"], totals["total_tokens"]), (6, 63*19))
+        calls = metrics.read_transcript(view.history, None, str)["calls"]
+        aggregate = metrics.tally(calls)
+        self.assertEqual((aggregate["api_calls"], aggregate["thinking_tokens"]), (6, 63))
+        self.assertIsNone(aggregate["usd"])
+        with self.assertRaisesRegex(Problem, "fork"):
+            pi_transcript.read(lines([dict(self.header, parentSession="prior"), *entries]), record, "edit")
+
+    def test_usage_is_nullable_and_list_prices_need_a_match(self):
+        self.initialize("pi")
+        source = dict(role="assistant", model="local", provider="fixture", content=[text("ok")], **self.counts(1))
+        prices = dict(models={"fixture/local": dict(input=1, output=2, cache_read=0.2, cache_write_5m=2, cache_write_1h=3)})
+        def summarize(counts, **more):
+            entry = dict(id="a", type="message", timestamp="2026-12-24T00:00:00Z", message=dict(source, usage=counts, **more))
+            row = pi_transcript.convert(entry, self.trace, None)
+            return offline_usage.summarize([row], prices)
+        raw = source["usage"]
+        self.assertEqual(summarize(raw)["estimated_cost_usd"], 18e-6)
+        self.assertIsNone(summarize(raw, responseModel="other")["estimated_cost_usd"])
+        self.assertIsNone(summarize(raw, provider="other")["estimated_cost_usd"])
+        self.assertIsNone(summarize(dict(raw, cacheRead=None))["usage"]["cache_read_input_tokens"])
+        self.assertIsNone(summarize(dict(raw, reasoning=None))["usage"]["reasoning_output_tokens"])
+        self.assertIsNone(summarize(dict(raw, cacheWrite=3))["estimated_cost_usd"])
+        self.assertEqual(summarize(dict(raw, cacheWrite=3, cacheWrite1h=2, totalTokens=22))["estimated_cost_usd"], 26e-6)
+        self.assertIsNone(summarize(dict(raw, input=True))["total_tokens"])
+        self.assertTrue(summarize(dict(raw, totalTokens=1))["issues"])
+        blank = dict(input=0, output=0, cacheRead=0, cacheWrite=0, totalTokens=0, cost=dict(total=0))
+        self.assertIsNone(summarize(blank)["total_tokens"])
+        self.assertIsNone(summarize(blank)["cost_usd"])
 
     def test_pi_reopens_running_and_settled_cuts(self):
         self.exercise("pi")

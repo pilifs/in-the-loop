@@ -61,9 +61,26 @@ def model(messages):
     response = conn.getresponse()
     require(response.status == 200, "provider rejected the request")
     delta = json.loads(response.readline().removeprefix(b"data: "))["choices"][0]["delta"]
+    final = json.loads(response.readline().removeprefix(b"data: "))["usage"]
     response.read()
     conn.close()
+    delta["usage"] = final
     return delta
+
+
+def opencode_counts(reply):
+    if "usage" not in reply:
+        return {}
+    u = reply["usage"]
+    return dict(tokens=dict(input=u["prompt_tokens"], output=u["completion_tokens"], reasoning=0,
+                            cache=dict(read=0, write=0)), cost=0)
+
+
+def pi_counts(*replies):
+    def tokens(key):
+        return sum(r["usage"][key] for r in replies)
+    return dict(input=tokens("prompt_tokens"), output=tokens("completion_tokens"), totalTokens=tokens("total_tokens"),
+                reasoning=0, cacheRead=0, cacheWrite=0, cost=dict(total=0, totalFromProvider=False))
 
 
 def shell(args, **identity):
@@ -90,11 +107,13 @@ def pi_summary(entries):
     if last >= 0:
         messages.insert(0, next(e["message"] for e in entries if e["id"] == entries[last]["firstKeptEntryId"]))
     turn = max(i for i, m in enumerate(messages) if m["role"] == "user")
-    history = "No prior history."
+    replies = []
     if turn:
-        history = model([dict(role="user", content="<conversation>\n" + json.dumps(messages[:turn]) + "\n</conversation>")])["content"]
-    start = model([dict(role="user", content="# Conversation\n" + json.dumps(messages[turn:-1]) + "\n\n# Instructions\n")])["content"]
-    return history + "\n\n---\n\n**Turn Context (split turn):**\n\n" + start
+        replies.append(model([dict(role="user", content="<conversation>\n" + json.dumps(messages[:turn]) + "\n</conversation>")]))
+    history = replies[0]["content"] if turn else "No prior history."
+    replies.append(model([dict(role="user", content="# Conversation\n" + json.dumps(messages[turn:-1]) + "\n\n# Instructions\n")]))
+    return dict(summary=history + "\n\n---\n\n**Turn Context (split turn):**\n\n" + replies[-1]["content"],
+                usage=pi_counts(*replies))
 
 
 def pi():
@@ -137,7 +156,7 @@ def pi():
             tool, = response["tool_calls"]
             args = json.loads(tool["function"]["arguments"])
             call = dict(type="toolCall", id=tool["id"], name="bash", arguments=args)
-            assistant = dict(**base, content=[call], stopReason="toolUse")
+            assistant = dict(**base, content=[call], stopReason="toolUse", usage=pi_counts(response))
             add("message", message=assistant)
             say("message_end", message=assistant)
             say("tool_execution_start", toolName="bash", toolCallId=call["id"], args=args)
@@ -145,7 +164,8 @@ def pi():
             add("message", message=dict(output, role="toolResult", toolCallId=call["id"], isError=False))
             say("tool_execution_end", toolCallId=call["id"], isError=False)
             response = model(messages+[output])
-        assistant = dict(**base, content=[dict(type="text", text=response["content"])], stopReason="stop")
+        assistant = dict(**base, content=[dict(type="text", text=response["content"])], stopReason="stop",
+                         usage=pi_counts(response))
         add("message", message=assistant)
         say("message_end", message=assistant)
         say("agent_end")
@@ -169,7 +189,7 @@ def pi():
             if not compactable(entries):
                 say("response", id=command["id"], command=kind, success=False, error="Already compacted")
                 continue
-            data = dict(summary=pi_summary(entries))
+            data = pi_summary(entries)
             system = next(e["message"] for e in reversed(entries)
                           if e["type"] == "message" and e["message"]["role"] == "system")
             add("compaction", firstKeptEntryId=entries[-1]["id"], systemMessage=system, **data)
@@ -249,9 +269,10 @@ def execute(request, compact):
         row = dict(id=mid, type="compaction", reason="manual", time=dict(created=started), status="running", summary="")
         history.append(row)
         save(session)
-        summary = model(messages)["content"]
+        answer = model(messages)
+        summary = answer["content"]
         require("## Work State" in summary.splitlines(), "invalid fixture summary format")
-        row.update(status="completed", summary=summary, model=info["model"])
+        row.update(status="completed", summary=summary, model=info["model"], **opencode_counts(answer))
         if keep is not None:
             row["metadata"] = dict(keepID=keep)
     else:
@@ -272,11 +293,11 @@ def execute(request, compact):
             state.update(status="completed", content=[dict(type="text", text=output["content"])],
                          metadata=dict(status="completed", exit=0))
             save(session)  # the tool can settle before the model step does
-            step.update(finish="tool-calls", time=dict(created=started, completed=started+1))
+            step.update(finish="tool-calls", time=dict(created=started, completed=started+1), **opencode_counts(answer))
             answer = model(messages+[output])
         history.append(dict(id=mid+"b", type="assistant", agent="build", model=info["model"],
                             content=[dict(type="text", text=answer["content"])], finish="stop",
-                            time=dict(created=started+2, completed=started+3)))
+                            time=dict(created=started+2, completed=started+3), **opencode_counts(answer)))
     history.append(dict(id=mid+"i", type="idle", outcome="succeeded", time=dict(created=started+4)))
     info["time"]["idle"] = started+4
     info["outcome"] = "succeeded"

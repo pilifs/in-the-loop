@@ -422,7 +422,7 @@ class OpenCode:
                     keep_terminal(self.binding, cut, **snapshot)
                     return  # same crash point as the Pi trial
                 if transcript:
-                    transcript(checkpoint, snapshot["messages"], active=False)
+                    transcript(checkpoint, snapshot["messages"], active=False, session_tokens=snapshot["info"].get("tokens"))
                 self.binding.finish(checkpoint, observed)
                 return observed
             time.sleep(.04)

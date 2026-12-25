@@ -77,6 +77,7 @@ def check_header(header, native, cwd):
     require(isinstance(header, dict) and header.get("type") == "session" and header.get("version") == 3
             and header.get("id") == native["id"] and header.get("timestamp") and header.get("cwd") == str(cwd),
             "wrong Pi header")
+    require(not header.get("parentSession"), "cannot separate copied Pi fork usage")
 
 
 def entry_link(entry, parents, *, encode=lambda value: value):

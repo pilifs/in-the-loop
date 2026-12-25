@@ -390,6 +390,7 @@ def run(args, cwd, state, prompt, *, emit, observer, resume, attempt_path, now):
         emit(row)
 
     supplied = False
+    admitted = False
     output = "unconfirmed offline attempt"
     subtype = "error_no_result"
     try:
@@ -446,7 +447,6 @@ def run(args, cwd, state, prompt, *, emit, observer, resume, attempt_path, now):
                            attemptId=record["attemptId"], timeout=timeout, skills=selected["skills"],
                            sandbox=selected["sandbox"], policy=selected["policy"])
             done = tool = None
-            admitted = False
             # A fresh private store stays provisional through isolation, client startup and native preflight.
             # On a failed launch there is no prompt intent and no new binding to get stuck behind.
             stage = nullcontext(store) if before else provisional(folder, trace)
@@ -524,6 +524,10 @@ def run(args, cwd, state, prompt, *, emit, observer, resume, attempt_path, now):
         observe("finished", code, subtype)
     else:
         observe("failed")
+    amounts = dict(usage=None, total_cost_usd=None, turn_cost_usd=None)
+    if admitted:
+        from factory.clients.offline_transcript import result_fields
+        amounts = result_fields(client, trace, cwd, state, record["attemptId"])
     send(dict(common, type="result", subtype=subtype, is_error=bool(code), result=output,
-              duration_ms=int((time.monotonic()-started)*1000), usage=None, total_cost_usd=None, turn_cost_usd=None))
+              duration_ms=int((time.monotonic()-started)*1000), **amounts))
     return code

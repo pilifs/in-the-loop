@@ -1445,7 +1445,7 @@ def main(argv: list[str] | None = None) -> int:
     recover = sub.add_parser("reconcile", help="recover a verified offline completion without starting a client")
     common(recover, client=False)
     recover.add_argument("--client", choices=OFFLINE_CLIENTS, required=True)
-    transcript = sub.add_parser("transcript", help="verify a private offline transcript and print counts and digests")
+    transcript = sub.add_parser("transcript", help="verify a private offline transcript and show turn and session usage, costs and digests")
     common(transcript, client=False)
     transcript.add_argument("--client", choices=OFFLINE_CLIENTS, required=True)
     transcript.add_argument("--cut", type=int, help="one-based saved checkpoint number, default latest")

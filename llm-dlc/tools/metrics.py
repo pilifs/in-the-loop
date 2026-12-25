@@ -131,6 +131,17 @@ def costs(row: dict, pricing: dict) -> tuple[float | None, float | None]:
     p = pricing["models"].get(row["model"])
     if p is None:
         return None, None
+    if "usage_kind" in row:
+        if row["context_tokens"] is None or row["output_tokens"] is None:
+            return None, None
+        if row["cache_write_1h_tokens"] is None:
+            # An unknown write lifetime is priceable only when both rates agree.
+            rates = p
+            if (long := p.get("long_context")) and row["context_tokens"] > long["above"]:
+                rates = {**p, **long}
+            if rates["cache_write_5m"] != rates["cache_write_1h"]:
+                return None, None
+            row = dict(row, cache_write_5m_tokens=row["cache_write_tokens"], cache_write_1h_tokens=0)
     fresh = row["input_tokens"] + row["cache_read_tokens"] + row["cache_write_tokens"]
     # A model whose list price depends on the size of the request (OpenAI's: a prompt over 272K tokens is billed
     # whole at other rates) has them under `long_context`, with the size `above` which they hold. A row is one call.
@@ -147,15 +158,19 @@ def tally(rows: Iterable[dict]) -> dict:
     """Add up API calls, or anything already added up by this function."""
     out = {"api_calls": 0, "tool_calls": 0, **{k: 0 for k in TOKEN_KEYS}, "usd": 0.0, "uncached_usd": 0.0,
            "unpriced_calls": 0}
+    unknown_price = False
     for r in rows:
         out["api_calls"] += r.get("api_calls", 1)
         out["tool_calls"] += r["tool_calls"]
         for k in TOKEN_KEYS:
-            out[k] += r[k]
+            out[k] = None if out[k] is None or r[k] is None else out[k] + r[k]
+        unknown_price |= ("usage_kind" in r or r.get("unknown_price", False)) and r["usd"] is None
         out["usd"] += r["usd"] or 0
         out["uncached_usd"] += r["uncached_usd"] or 0
         out["unpriced_calls"] += r.get("unpriced_calls", 0 if r["usd"] is not None else 1)
     out["usd"], out["uncached_usd"] = round(out["usd"], 6), round(out["uncached_usd"], 6)
+    if unknown_price:
+        out.update(usd=None, uncached_usd=None, unknown_price=True)
     return out
 
 
@@ -199,6 +214,21 @@ def _new_call(entry: dict, msg: dict, line: int, agent: str | None, window: int,
             "window": window, "prompt": prompt, "commit": None, "model": msg.get("model"), "effort": entry.get("effort"),
             "stop_reason": None, "context_tokens": 0, **{k: 0 for k in TOKEN_KEYS}, "thinking_ms": 0,
             "tool_calls": 0, "tools": [], "usd": None, "uncached_usd": None}
+
+
+def offline_call(row: dict) -> dict:
+    """The same call shape as metrics.read_transcript, with nullable counts on these two readers."""
+    u = (row["message"] if row["type"] == "assistant" else row)["usage"]
+    fresh, read, write = u.get("input_tokens"), u.get("cache_read_input_tokens"), u.get("cache_creation_input_tokens")
+    creation = u.get("cache_creation", {})
+    return dict(model=row["usageModel"], usage_kind=row["usageKind"], input_tokens=fresh,
+                cache_read_tokens=read, cache_write_tokens=write, output_tokens=u.get("output_tokens"),
+                thinking_tokens=u.get("output_tokens_details", {}).get("thinking_tokens"),
+                cache_write_5m_tokens=creation.get("ephemeral_5m_input_tokens"),
+                cache_write_1h_tokens=creation.get("ephemeral_1h_input_tokens"),
+                context_tokens=None if None in (fresh, read, write) else fresh + read + write,
+                reported_total_tokens=u.get("reported_total_tokens"),
+                reported_cost_usd=u.get("reported_cost_usd"), reported_cost_source=u.get("reported_cost_source"))
 
 
 def _add_usage(call: dict, usage: dict) -> None:
@@ -301,6 +331,14 @@ def read_transcript(entries: list[dict], agent: str | None, clean: Clean) -> dic
                 prompts[-1]["end"] = max(prompts[-1]["end"], ts)
             elif (found := prompt_kind(e)) is not None:
                 open_prompt(found[0], found[1], len(found[1]), ts, line)
+        if "usageKind" in e:
+            # An OpenCode result completes the call whose tool was already visible.
+            # A Pi tool charge, summary or cache warm instead has its own identity.
+            key = e.get("usageFor", e["uuid"])
+            if key not in calls:
+                prompt = prompts[-1]["index"] if prompts and e["usageKind"] != "compaction" else None
+                calls[key] = _new_call(e, {}, line, agent, window, prompt)
+            calls[key].update(offline_call(e))
     return {"calls": list(calls.values()), "tools": list(tools.values()), "prompts": prompts,
             "compactions": compactions, "pauses": pauses, "stamps": stamps, "reported": reported}
 
@@ -313,6 +351,9 @@ def cache_events(calls: list[dict], pricing: dict) -> list[dict]:
     input, and costs again on every later call in the window."""
     events, prev, ttl = [], None, TTL_MS["5m"]
     for i, c in enumerate(calls):
+        if "usage_kind" in c and (c["context_tokens"] is None or c["cache_write_1h_tokens"] is None):
+            prev = None
+            continue
         also: list[str] = []
         if prev is None:
             cause = "session_start"
@@ -414,6 +455,11 @@ def _summarize_commits(commits: list[dict], prompts: list[dict], calls: list[dic
             commits[t["commit"]]["tool_errors"] += 1
 
 
+def _peak(calls):
+    values = [c["context_tokens"] for c in calls]
+    return None if None in values else max(values, default=0)
+
+
 def _window_rows(count: int, prompts: list[dict], calls: list[dict]) -> list[dict]:
     # A child's window numbers belong to its own transcript.
     calls_by_window = _by_index((c for c in calls if c["agent"] is None), "window")
@@ -422,7 +468,7 @@ def _window_rows(count: int, prompts: list[dict], calls: list[dict]) -> list[dic
         own = calls_by_window.pop(w, [])
         windows.append({"index": w, "started": own[0]["start"] if own else None, "ended": own[-1]["end"] if own else None,
                         "prompts": 0,
-                        "peak_context_tokens": max((c["context_tokens"] for c in own), default=0), **tally(own)})
+                        "peak_context_tokens": _peak(own), **tally(own)})
     for p in prompts:
         if p["kind"] == "human":
             windows[p["window"]]["prompts"] += 1
@@ -499,7 +545,7 @@ def session(manifest: dict, entries: list[dict], subagents: list[tuple[str, list
                    "commands": sum(p["kind"] == "command" for p in prompts),
                    "commits": len(commits), "compactions": len(compactions), "subagents": len(subagents),
                    "tool_errors": sum(t["status"] == "error" for t in tools),
-                   "peak_context_tokens": max((c["context_tokens"] for c in calls), default=0), **tally(calls)},
+                   "peak_context_tokens": _peak(calls), **tally(calls)},
         "after_last_commit": tally(c for c in calls if c["commit"] is None),
         "time": {"elapsed_ms": _ms(stamps[-1][1]) - _ms(stamps[0][1]) if stamps else 0, "agent_ms": agent_ms,
                  "model_ms": sum(p["model_ms"] for p in prompts), "tool_ms": sum(p["tool_ms"] for p in prompts),
@@ -553,10 +599,13 @@ def bounded(doc: dict) -> dict:
         spend: dict = {}
         for c in mine:
             row = spend.setdefault(c["model"], {"model": c["model"], "api_calls": 0, "usd": 0.0})
-            row["api_calls"], row["usd"] = row["api_calls"] + 1, row["usd"] + (c["usd"] or 0)
-        prompts.append({**p, "peak_context_tokens": max((c["context_tokens"] or 0 for c in mine if c["agent"] is None), default=0),
+            row["api_calls"] += 1
+            if row["usd"] is not None:
+                row["usd"] = None if "usage_kind" in c and c["usd"] is None else row["usd"] + (c["usd"] or 0)
+        prompts.append({**p, "peak_context_tokens": _peak(c for c in mine if c["agent"] is None),
                         "efforts": sorted({c["effort"] for c in mine if c["effort"]}),
-                        "by_model": [{**row, "usd": round(row["usd"], 6)} for row in spend.values()]})
+                        "by_model": [{**row, "usd": round(row["usd"], 6) if row["usd"] is not None else None}
+                                     for row in spend.values()]})
     text = events(doc).encode()
     out = {}
     for key, value in doc.items():

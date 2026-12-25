@@ -8,6 +8,7 @@ import stat
 import uuid
 
 from factory.base.problem import Problem
+from factory.clients import offline_usage
 from factory.clients.continuity import digest, require
 from cache_files import sha256
 import opencode_transcript
@@ -30,7 +31,7 @@ def cuts(record):
     return history
 
 
-def capture(binding, checkpoint, evidence, *, active):
+def capture(binding, checkpoint, evidence, *, active, session_tokens=None):
     """Called under the native binding lock, only after verifying the transport snapshot."""
     record = binding.record
     pending = record["pending"]
@@ -54,6 +55,10 @@ def capture(binding, checkpoint, evidence, *, active):
         position = pi_transcript.checkpoint(record, checkpoint, evidence)
     data = dict(position, attempt=pending["attempt"], operation=pending["operation"],
                 phase=phase, nativeCheckpoint=digest(checkpoint))
+    if isinstance(session_tokens, dict) and record["client"] == "opencode" and not active:
+        usage = offline_usage.counters(dict(tokens=session_tokens), "opencode")
+        data["sessionUsage"] = {k: v for k, v in usage.items() if k.endswith("_tokens") and k != "reported_total_tokens"}
+        data["sessionUsage"]["reasoning_output_tokens"] = usage["output_tokens_details"]["thinking_tokens"]
     if same:
         require(data == {k: v for k, v in prior.items() if k != "id"}, "conflicting offline transcript observation")
         return prior
@@ -70,11 +75,11 @@ class Recorder:
         self.binding = binding
         self.gap = binding.record.get("transcriptGap", False)
 
-    def __call__(self, checkpoint, evidence, *, active):
+    def __call__(self, checkpoint, evidence, *, active, session_tokens=None):
         if self.gap:
             return
         try:
-            capture(self.binding, checkpoint, evidence, active=active)
+            capture(self.binding, checkpoint, evidence, active=active, session_tokens=session_tokens)
         except (Problem, OSError, ValueError, KeyError, TypeError, AttributeError, IndexError, OverflowError):
             self.gap = True
             self.binding.save(transcriptGap=True)
@@ -109,7 +114,7 @@ def replay(store, record, number=None):
         raw = stream.read(cut["bytes"])
     require(len(raw) == cut["bytes"] and sha256(raw) == cut["sha256"], "changed offline transcript prefix")
     if record["client"] == "opencode":
-        return cut, opencode_transcript.read(raw, record["trace"])
+        return cut, opencode_transcript.read(raw, record["trace"], opencode_transcript.recover_usage(store, record))
     return cut, pi_transcript.read(raw, record, cut["leaf"])
 
 
@@ -158,17 +163,52 @@ def verified(client, trace, cwd, state, number):
         raise Problem("offline transcript could not be verified") from None
 
 
+def accounting(store, record, cut, history):
+    """The previous completed request delimits this one. Running cuts are overlapping views."""
+    pricing = offline_usage.prices()
+    checks = record["transcript"]
+    before = checks.index(cut)
+    while before and checks[before - 1]["attempt"] == cut["attempt"]:
+        before -= 1
+    start = len(replay(store, record, before)[1].history) if before else 0
+    running = cut["phase"] == "running"
+    turn = offline_usage.summarize(history[start:], pricing, running=running)
+    totals = offline_usage.summarize(history, pricing, running=running, native=cut.get("sessionUsage"))
+    return dict(turn=turn, totals=totals)
+
+
+def result_fields(client, trace, cwd, state, attempt):
+    """A missing observation must never borrow the last successful attempt's totals."""
+    empty = dict(usage=None, turn_cost_usd=None, total_cost_usd=None)
+    try:
+        store, record, cut, validate = verified(client, trace, cwd, state, None)
+        if cut["attempt"] != attempt:
+            return empty
+        _, view = replay(store, record)
+        measure = accounting(store, record, cut, view.history)
+        validate()
+        turn = measure["turn"]
+        usd = turn["cost_usd"]
+        return dict(usage=turn["usage"], turn_cost_usd=usd, total_cost_usd=usd,
+                    reported_cost_usd=turn["reported_cost_usd"], reported_cost_source=turn["reported_cost_source"],
+                    estimated_cost_usd=turn["estimated_cost_usd"], unpriced_calls=turn["unpriced_calls"],
+                    usage_issues=turn["issues"])
+    except (Problem, OSError, ValueError, TypeError, KeyError, IndexError, AttributeError, OverflowError):
+        return empty
+
+
 def describe(client, trace, cwd, state, number=None):
     """Expose counts and opaque checkpoints only, including while the host holds the launch lock."""
     store, record, cut, validate = verified(client, trace, cwd, state, number)
     try:
         _, view = replay(store, record, number)
+        measured = accounting(store, record, cut, view.history)
         validate()
         return dict(schema=VERSION, session=trace, client=client, cut=number or len(record["transcript"]),
                     cuts=len(record["transcript"]), phase=cut["phase"], operation=cut["operation"],
                     id=cut["id"], bytes=cut["bytes"], sha256=cut["sha256"], gap=bool(record.get("transcriptGap")),
                     historyRecords=len(view.history), contextRecords=len(view.context),
-                    compactions=sum(r.get("subtype") == "compact_boundary" for r in view.history))
+                    compactions=sum(r.get("subtype") == "compact_boundary" for r in view.history), **measured)
     except (OSError, ValueError, KeyError, TypeError, AttributeError, IndexError, OverflowError):
         raise Problem("offline transcript could not be verified") from None
 
@@ -182,13 +222,14 @@ def provider_prefix(client, trace, cwd, state, number=None):
     path = source(store, record)
     require(path.resolve() == path and path.is_file(), "missing or moved offline transcript")
     modules = (opencode_transcript,) if client == "opencode" else (pi_transcript, pi_client)
-    files = [Path(__file__), Path(transcript_rows.__file__), *(Path(m.__file__) for m in modules)]
-    fingerprint = digest([sha256(file.read_bytes()) for file in files])
+    files = [Path(__file__), *(Path(m.__file__) for m in (transcript_rows, offline_usage, *modules))]
+    recovered = opencode_transcript.recover_usage(store, record) if client == "opencode" else None
+    fingerprint = digest([bool(recovered), *(sha256(file.read_bytes()) for file in files)])
     stream = f"{trace}/offline/{client}/" + digest([record["native"], record["build"]])
 
     def project(rows, cursor):
         if client == "opencode":
-            return opencode_transcript.capture_rows(rows, trace, cursor)
+            return opencode_transcript.capture_rows(rows, trace, cursor, recovered)
         return pi_transcript.capture_rows(rows, record, cut["leaf"], cursor)
 
     return ProviderPrefix(path, trace, stream, client, cut["bytes"], cut["sha256"], cut["id"],
