@@ -358,9 +358,12 @@ def entry_owners(owners: Owners, folder: Path, entry: dict, data: dict) -> None:
 
     settings, runs = part("settings", {}), part("runs", None if data.get("version") else {})
     # As `resolved` in factory/briefs/queue_settings.py: the entry's own, then what its admission pinned or else the queue's, then the built-in.
-    admitted = entry.get("durableBrief") if entry.get("settingsBy") == "durable" else None
+    by, admitted = entry.get("settingsBy"), entry.get("durableBrief")
     pinned = admitted.get("pinnedSettings") if isinstance(admitted, dict) else None
-    usual = pinned if isinstance(pinned, dict) else data.get("defaults")
+    for key, value, kind in (("settingsBy", by, str), ("durableBrief", admitted, dict), ("pinnedSettings", pinned, dict)):
+        if value is not None and not isinstance(value, kind):
+            owners.unknown.append(f"the {key} of {label} can't be read")
+    usual = pinned if by == "durable" and isinstance(pinned, dict) else data.get("defaults")
     for given in (settings, usual if isinstance(usual, dict) else {}, {"workspace": SHARED_WORKSPACE}):
         if given.get("workspace") not in (None, ""):
             owners.add(given["workspace"], label)
@@ -377,7 +380,7 @@ def entry_owners(owners: Owners, folder: Path, entry: dict, data: dict) -> None:
             owners.unknown.append(f"{record} is damaged ({why})" if why else f"{record} is missing")
             continue
         started = {} if watch.get("queue") is None else watch["queue"]   # older records don't say what they were started for
-        if ("workspace" not in watch or not isinstance(started, dict) or watch.get("name", run) != run
+        if ("workspace" not in watch or phase not in STATES or not isinstance(started, dict) or watch.get("name", run) != run
                 or (started.get("entry", entry.get("name")), started.get("phase", phase)) != (entry.get("name"), phase)
                 or watch.get("memberGeneration") not in (None, entry.get("generation") or 0)):
             owners.unknown.append(f"{record} is incomplete or belongs to another run")

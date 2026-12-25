@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:56:46.293Z",
-  "ended": "2026-12-25T17:03:45.826Z",
-  "duration_seconds": 205620,
+  "ended": "2026-12-25T17:06:04.600Z",
+  "duration_seconds": 205758,
   "stats": {
-    "turns": 59,
-    "api_calls": 1209,
-    "tool_calls": 1655,
+    "turns": 60,
+    "api_calls": 1213,
+    "tool_calls": 1659,
     "tool_errors": 28,
     "compactions": 11,
     "peak_context_tokens": 567004,
     "usage": {
-      "input_tokens": 2530,
-      "output_tokens": 1886626,
-      "cache_read_input_tokens": 388805288,
-      "cache_creation_input_tokens": 6717251
+      "input_tokens": 2540,
+      "output_tokens": 1892161,
+      "cache_read_input_tokens": 390268150,
+      "cache_creation_input_tokens": 6726285
     }
   },
   "tools": {
-    "Bash": 1620,
+    "Bash": 1624,
     "TaskStop": 12,
     "ToolSearch": 8,
     "Skill": 4,
@@ -203,24 +203,24 @@
     {
       "index": 11,
       "started": "2026-12-25T15:23:13.030Z",
-      "ended": "2026-12-25T17:03:45.826Z",
-      "turns": 7,
-      "api_calls": 71,
+      "ended": "2026-12-25T17:06:04.600Z",
+      "turns": 8,
+      "api_calls": 75,
       "usage": {
-        "input_tokens": 156,
-        "output_tokens": 112649,
-        "cache_read_input_tokens": 15747195,
-        "cache_creation_input_tokens": 340694
+        "input_tokens": 166,
+        "output_tokens": 118184,
+        "cache_read_input_tokens": 17210057,
+        "cache_creation_input_tokens": 349728
       },
-      "peak_context_tokens": 362245
+      "peak_context_tokens": 371279
     }
   ],
   "log": {
-    "sha256": "74cb98edc7540dff7eea3b3f0f2f25f79ab468b240bdc1331f31997823a900d7",
-    "bytes": 14034402,
-    "lines": 13035,
+    "sha256": "1e1eb235f7ecfed57acc5eb38712691642f6b549e6fdaa3401f52bdb72e79541",
+    "bytes": 14061244,
+    "lines": 13070,
     "gzip_bytes": null,
-    "cutId": "13b99bd2740043a6211131e1231beb7c37427af71b47926d074e5e5dc90fc59b",
+    "cutId": "c407637e06fefd654c0f58462f605b12d65b7362d4de4a4ab4687dce5d164c42",
     "generation": 1,
     "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e"
   },
@@ -969,6 +969,14 @@
       "summary": "Trust a run or archive record only if it fits its queue entry",
       "body": "A run record with the right name could still belong to another phase or an earlier generation of the entry, and then hide the workspace that the entry really uses. An archive record without a known outcome and a reason retired an owner that the queue still counts. An early setup could name the workspace of another one. In all these cases the owner is now unknown, and every workspace is kept. The fields are those that the queue's own code compares. la-r found these cases in review.\n\nA test keeps the known states and outcomes equal to the queue's schema. Verified with quick tests on made-up records, the quick tests and replays that the series reaches, lint and the guide links. The slower tests haven't been judged on this commit.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "74cb98edc7540dff7eea3b3f0f2f25f79ab468b240bdc1331f31997823a900d7"
+    },
+    {
+      "change_id": "psurymkrrrwpvultxrxwtmlqqqwzlsuu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Treat unreadable pinned settings as an unknown owner",
+      "body": "An admitted brief can get its workspace from pinned settings. If those, the brief's record or the note of where its settings come from have the wrong type, the audit fell back to the queue's defaults and could offer the workspace that the brief really uses. The owner is now unknown. The same goes for a run entered under a name that is no phase. la-r found these cases in review.\n\nVerified with quick tests on made-up records, the quick tests and replays that the series reaches, lint and the guide links. The slower tests haven't been judged on this commit.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "1e1eb235f7ecfed57acc5eb38712691642f6b549e6fdaa3401f52bdb72e79541"
     }
   ],
   "logs": {
@@ -1761,6 +1769,15 @@
       "lines": 13035,
       "gzip_bytes": null,
       "cutId": "13b99bd2740043a6211131e1231beb7c37427af71b47926d074e5e5dc90fc59b",
+      "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
+      "generation": 1
+    },
+    "1e1eb235f7ecfed57acc5eb38712691642f6b549e6fdaa3401f52bdb72e79541": {
+      "url": null,
+      "bytes": 14061244,
+      "lines": 13070,
+      "gzip_bytes": null,
+      "cutId": "c407637e06fefd654c0f58462f605b12d65b7362d4de4a4ab4687dce5d164c42",
       "stream": "0fef4f6c-65d4-436b-b3d9-c4a45235cd7e",
       "generation": 1
     }

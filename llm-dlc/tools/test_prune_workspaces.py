@@ -361,6 +361,9 @@ class QueueOwners(MadeUpQueue):
                    ({"entries": [live, {**live, "settings": {"workspace": " "}}]}, "doesn't say which workspace"),
                    ({"entries": [live, {**live, "preparation": {"state": "running"}}]}, "early setup live doesn't say"),
                    ({"entries": [live, {**live, "preparation": None}]}, "the preparation of active"),
+                   ({"entries": [live, {**live, "settingsBy": ["durable"]}]}, "the settingsBy of active"),
+                   ({"entries": [live, {**live, "durableBrief": "broken"}]}, "the durableBrief of active"),
+                   ({"entries": [live, {**live, "durableBrief": {"pinnedSettings": 3}}]}, "the pinnedSettings of active"),
                    ({"entries": [live, {**live, "deadLetter": {"archive": {"reason": "r"}}}]}, "is set aside or archived in a way"),
                    ({"entries": [live], "deadLetter": [live]}, "is set aside or archived in a way"),
                    *(({"entries": [live], "deadLetter": [{**aside, "deadLetter": {"archive": broken}}]}, "is set aside or archived in a way")
@@ -382,6 +385,8 @@ class QueueOwners(MadeUpQueue):
             with self.subTest(watch):
                 self.write({"entries": [live]}, r=watch)
                 self.assertIn(reason, prune_workspaces.queue_owners(self.root).problems("other")[0])
+        self.write({"entries": [{**live, "runs": {"typo": "r"}}]}, r={"name": "r", "workspace": "w"})
+        self.assertIn("another run", prune_workspaces.queue_owners(self.root).problems("other")[0])
         (self.queue.parent / "single-r/watch.json").unlink()
         self.assertIn("(domain) is missing", prune_workspaces.queue_owners(self.root).problems("other")[0])
         self.write({"entries": ["x"] * 500 + [{**live, "name": "n" * 9000}]})

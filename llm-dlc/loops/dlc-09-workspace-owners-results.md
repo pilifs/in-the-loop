@@ -15,7 +15,7 @@ The inputs in this table are made up. "Offered" means named in the printed comma
 | Behind a link that leads nowhere, or unreadable | offered | all kept |
 | An unknown version | offered, apart from known owners | all kept |
 | `entries` is a number, or an entry's `runs` or `settings` is a list | the audit crashed | all kept |
-| An entry without a name or a known state, or archived in a way that can't be read | offered | all kept |
+| An entry without a name or a known state, or with settings or an archive record that can't be read | offered | all kept |
 | A live entry whose run record is damaged, missing, without a workspace, or of another run, phase or generation | offered | all kept |
 | A waiting entry that gets its workspace from its admission, the queue's defaults or the built-in setting | that one offered | that one kept |
 | A finished, removed or archived entry whose run has no record any more | offered | offered |
@@ -51,13 +51,14 @@ in it has landed and no process is in it. Whether an open round should keep a wo
 ## Checks and stopping point
 
 The implementation is the commits "Keep a workspace whose owner can't be established" (`48ee70039c0a6e6e195b3656ffdcba5651ff8fef`),
-"Know every workspace the brief queue will use, and check it once more" (`6d7be6586fe6e424e06b7cf76a065ac8aa045f81`) and
-"Trust a run or archive record only if it fits its queue entry", which brought this version of the page.
+"Know every workspace the brief queue will use, and check it once more" (`6d7be6586fe6e424e06b7cf76a065ac8aa045f81`),
+"Trust a run or archive record only if it fits its queue entry" (`181c231a2121df7b69f6cd213ab8cfd3414fb945`) and
+"Treat unreadable pinned settings as an unknown owner", which brought this version of the page.
 
 [The quick tests](../tools/test_prune_workspaces.py) `QueueOwners` and `OwnersInTheAudit` take under a second. Everything that forgets or
 deletes is replaced there, and the tests count its calls. No real workspace was audited, and none was removed.
-`python3 lib/tools/test_costs.py run --changed` passed 1,818 quick tests in 189 targets and 192 replays for the whole series, in run
-`d00c81a592f74fe1b0b9829c0028eeab`. Lint, the guide links and the landing preview passed.
+`python3 lib/tools/test_costs.py run --changed` passed 1,814 quick tests in 189 targets and 192 replays for the whole series, in run
+`1730ea46a602413989958afbea657053`. Lint, the guide links and the landing preview passed.
 
-The goal of the brief is met. The 1,509 slower tests that the selection left out haven't been judged on this revision, among them
+The goal of the brief is met. The 1,513 slower tests that the selection left out haven't been judged on this revision, among them
 those of this command with real `jj` repositories. Integration is separate.
