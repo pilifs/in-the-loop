@@ -152,6 +152,30 @@
       "log_sha256": "0059b7a25f2184b40b52f3c89757a16d38d2c70a9f6d29cf07598973d12ad29a"
     },
     {
+      "change_id": "oqsvsmtotnxxnlnxpzprxptlxkyuwkzv",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Record machine-local source decisions through the commit writer",
+      "body": "Keep fetch permissions local. Show a person the proposed public entries and offer older grants separately without their private reasons. Save a pending record with the grants under a short lock. Release the lock before committing just that record in the default checkout. Reconcile retries with the exact bytes on the writer line. A replacement and any grant for its stand-in share one decision batch.\n\nFor VF-121, exercise concurrent decisions, failures, private fields, earlier grants and a dirty checkout with stand-in settings and writer. The quick checks passed 1,408 tests and 168 replays. The disposable Git writer test passed on the earlier draft and exceeded the quick threshold on this revision. Slow tests await the integrated line.",
+      "log_sha256": "c4e04df5a2c9ac6df85dc30dd7e1acec2c280bab9f518659e5a9aa37866d71cc"
+    },
+    {
+      "change_id": "mpnvrnotwkvpxmmlyxpzxxromoqmnvtz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Narrow VF-121 to the remaining shared command races",
+      "body": "Record the source grant fix and the read-only audit of delegation, launch, wait termination, readiness resolution, admission and archive withdrawal. Identify which operations have private journals or writer receipts and which still lack ordering across callers. No command in the audit was executed or changed. The quick checks passed 28 tests and 168 replays, with the guide links and retired names clean.",
+      "log_sha256": "2571f3b0aa4343142ebf53a547c05b6f169d78ac15418af43128dfc3c2bd5dd7"
+    },
+    {
+      "change_id": "tsotxwvvynstkwkkyyyrtywvzkpusqpn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep recording source decisions after an earlier refusal",
+      "body": "Check each pending record against its approved digest as it is submitted. Report all refusals and keep them for retry while later decisions still get their turn. Interrupted submissions remain recoverable. Preserve ordinary query and fragment links in public reasons and flag private addresses. Restore the guidance for already allowed sources, replaced repositories and withheld requests.\n\nUpdate the VF-121 title to describe the remaining audit findings while keeping its old anchor. The quick checks passed 1,409 tests and 168 replays. The test register, links in 191 guides and retired-name checks passed. No slow tests ran.",
+      "log_sha256": "00a45349ad99b83707e99b5bba6631646bd0b04f0d63c05d2c9807850c3fc78b"
+    },
+    {
       "change_id": "qqutzmplpuqrmzuorqxsnmxqvmwwmxvp",
       "commit_id": null,
       "immutable": false,
@@ -161,39 +185,66 @@
     }
   ],
   "logs": {
-    "6728773819e03a959a3a6037034318398ac2bc3a04cbe5359f648977ac4cde9c": {
+    "0059b7a25f2184b40b52f3c89757a16d38d2c70a9f6d29cf07598973d12ad29a": {
+      "bytes": 4278433,
+      "lines": 3460,
+      "gzip_bytes": null,
       "url": null,
+      "cutId": "7e620eee3b5ab17efe95af81dd1e1290be41f432d3ea0267c7e1ee0cd0b6a916",
+      "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04",
+      "generation": 1
+    },
+    "00a45349ad99b83707e99b5bba6631646bd0b04f0d63c05d2c9807850c3fc78b": {
+      "bytes": 5861967,
+      "lines": 4382,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "fc834de29f3df9d9e79c4e6359cb934358c17d70c97e6f8583b2b2bf7632e20c",
+      "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04",
+      "generation": 1
+    },
+    "2571f3b0aa4343142ebf53a547c05b6f169d78ac15418af43128dfc3c2bd5dd7": {
+      "bytes": 5660318,
+      "lines": 4149,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "dcb1f152ff91ea580a2fd83c2c5c8f1f8f3eb0b1144b295efdc43a4e2ca4c844",
+      "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04",
+      "generation": 1
+    },
+    "6728773819e03a959a3a6037034318398ac2bc3a04cbe5359f648977ac4cde9c": {
       "bytes": 761631,
       "lines": 327,
       "gzip_bytes": null,
+      "url": null,
       "cutId": "733cf1db6c4571f4484c61626cc4bdf95a398682ad5a61c9d8dc223cd24d342f",
       "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04",
       "generation": 1
     },
     "68b8a79648bf9d13a0c2794526e8b817d67749b0bd6964fbca249d5bef89626e": {
-      "url": null,
       "bytes": 2581019,
       "lines": 2617,
       "gzip_bytes": null,
+      "url": null,
       "cutId": "b5557940292e4167fb6d72337db2103c2fa6dde26ae6d64247904f2f15c44881",
       "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04",
       "generation": 1
     },
-    "0059b7a25f2184b40b52f3c89757a16d38d2c70a9f6d29cf07598973d12ad29a": {
-      "url": null,
-      "bytes": 4278433,
-      "lines": 3460,
-      "gzip_bytes": null,
-      "cutId": "7e620eee3b5ab17efe95af81dd1e1290be41f432d3ea0267c7e1ee0cd0b6a916",
-      "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04",
-      "generation": 1
-    },
     "a0e66ea8868f7232bb00015ba449cec37537e8972eca637631f48e0ae346269d": {
-      "url": null,
       "bytes": 5976805,
       "lines": 4497,
       "gzip_bytes": null,
+      "url": null,
       "cutId": "1a4854b4347fec64d6140feb68741a9e4cae05bf72e249eaaea587c7fafef9df",
+      "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04",
+      "generation": 1
+    },
+    "c4e04df5a2c9ac6df85dc30dd7e1acec2c280bab9f518659e5a9aa37866d71cc": {
+      "bytes": 5549372,
+      "lines": 4038,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "1188eb665efe1e10d0443aa527adc47d0358705b912f3943c4db3ac0cd9d1045",
       "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04",
       "generation": 1
     }

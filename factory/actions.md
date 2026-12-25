@@ -67,8 +67,9 @@ An action changes something: a file, a store, a process or something outside thi
 | Stop admission (drain) | `jobs/pipeline.py` `cmd_drain` | nowhere | missing |
 | Admit jobs again | `jobs/pipeline.py` `cmd_admit` | nowhere | missing |
 | Give or withdraw early-setup permits | `factory/briefs/brief_queue.py` `write_permits` | nowhere | missing |
-| Allow a source | `jobs/pipeline.py` `grant_source` | sources file | missing |
-| Approve a stand-in for a source | `jobs/pipeline.py` `replace_source` | sources file | missing |
+| Allow a source | `jobs/pipeline.py` `answer_source` | machine grants and committed source decisions | missing |
+| Approve a stand-in for a source | `jobs/pipeline.py` `answer_source` | machine grants and committed source decisions | missing |
+| Commit pending or earlier source decisions | `jobs/source_grants.py` `record` | verification/source-grants | missing |
 | Start a runner | `factory/briefs/queue_keeping.py` `ensure_runner` | nowhere | missing |
 | Hand the runner over to landed code, or refuse | `jobs/pipeline.py` `handed_over` | handover log | missing |
 | End a runner | `jobs/pipeline.py` `cmd_run` | nowhere | missing |

@@ -755,6 +755,35 @@ that only shows during a resolution (a repository that redirects to another host
 `resolve KEY --again` resolves it. An agent never allows a source and never edits either file: it submits the
 job, and tells the user what is asked for.
 
+#### Public history of source decisions
+
+Only a person at a terminal may use `sources allow` or `sources replace`. Both show the proposed public
+entries before saving. Check the URLs and `--reason` for names of people or machines and private paths.
+Decline and reword if necessary. The preview masks file URLs, local addresses and known identifiers.
+It cannot recognise every name in free text. The public record gives the role and the machine-local scope.
+**Only the local settings and grants determine what the runner may fetch.** Copying the history to another
+machine grants nothing there.
+
+[The recorder](source_grants.py) saves each batch of permissions and its pending record together in
+`fetch-sources.json`. A replacement and any permission it adds for the stand-in are one batch. The recorder
+rereads the file under a short lock and asks again if the snapshot changed. It releases the lock before
+asking the default checkout's commit writer to take just `verification/source-grants/ID.json`. The ID covers
+the public data, including the sequence on this machine. The older runner's `sources/lists` observations
+still describe the effective lists at resolution time.
+
+The first person command also offers the entries already on this machine. These keep their original dates.
+Their earlier reasons stay private. Declining this separate question leaves the entries for another review,
+even if a new decision supersedes a stand-in. A person can review earlier entries without making a grant
+with `python3 jobs/pipeline.py sources allow --record-only`.
+
+If the commit fails, the local decision stands. A missing writer or an unreadable line leaves the record
+pending too. `python3 jobs/pipeline.py sources` lists pending records (`pending` in `--json`) and changes
+nothing. From a checkout with the writer, a person can repeat the command or use `--record-only` as above.
+The recorder checks the exact file on the committed line before clearing each pending entry. A lost reply
+therefore needs no second grant. A refused or damaged entry stays pending and the command reports its ID.
+Later batches can still commit. The sequence records the order of decisions if their commits arrive out of
+order. An unreadable machine file must be recovered before another decision can be saved.
+
 #### Replacement repositories
 
 **A repository that is gone has a stand-in, which a person approves.** A historical build names repositories
