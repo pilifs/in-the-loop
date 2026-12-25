@@ -131,7 +131,7 @@ import doctor
 from factory.base import decided, person
 from factory.landing import landing
 from factory.briefs import queue_keeping
-from factory.briefs import scratch_copy
+from factory.briefs import scratch_copy, scratch_newer
 import managed_recording
 import run_common
 from factory.briefs.run_record import (single_parent, unfinished_setup, record_gaps, NAME, Problem,
@@ -1320,6 +1320,9 @@ def assessment(run: Run, event: dict) -> dict:
                  if not committed else "")
     if left:
         hint += " It left files uncommitted: another cycle finishes and commits them, a stop leaves them where they are."
+    scratch = scratch_newer.words(newer, time.time()) if (newer := scratch_copy.newer(run.dir, folder)) else None
+    if scratch:
+        hint += f" {scratch} Another cycle can bring that in, a stop leaves it there."
     if client_error:
         hint += (" The client reported an error after this cycle's closing message. The cycle's commit stands and the report "
                  "is the agent's own, so judge it as any cycle; a `continue` resumes the same session, and a client that is "
@@ -1338,7 +1341,7 @@ def assessment(run: Run, event: dict) -> dict:
                      "Weigh what another cycle here would find against starting them: findings past the stopping point go "
                      "into the results page or a finding for a later brief, not into another cycle.")
     return {"cycle": event.get("cycle"), "turn": {k: result.get(k) for k in ("subtype", "num_turns", "duration_ms")},
-            "cost": costs.get(key), "commits": committed, "uncommitted": left[:20],
+            "cost": costs.get(key), "commits": committed, "uncommitted": left[:20], **({"scratch": scratch} if scratch else {}),
             **({"clientError": client_error} if client_error else {}),
             **target, **({"waitingBehind": behind} if behind is not None else {}),
             **watched_plan(folder, data),
@@ -1411,7 +1414,8 @@ def state(run: Run, *, jobs: bool = True) -> dict:
             "cycle": under_way,
             "question": {k: asked.get(k) for k in ("n", "type", "cycle")} if asked and asked.get("needsVerdict") else None,
             **({"stop": stop} if (stop := stopping(run, data)) else {}),
-            **({"scratch": {k: v for k, v in kept.items() if k not in ("n", "type")}} if (kept := latest(events, "scratch-copy")) else {}),
+            **({"scratch": {**{k: v for k, v in kept.items() if k not in ("n", "type", "newerFolders")}, "newer": scratch_copy.newer(run.dir, folder)}}
+               if (kept := latest(events, "scratch-copy")) else {}),
             "commits": run_common.commits(folder, data["base"]) if data.get("base") and folder.is_dir() else [],
             **({} if folder.is_dir() else {"workspaceGone": True}),     # its commits can't be asked for any more
             # What the run's turns reported, every one of them (its cycles, and the compactions and summaries
@@ -1440,7 +1444,7 @@ def summary_fingerprint(s: dict) -> str:
         "preservationReview": s.get("preservationReview"),
         "question": s.get("question"),
         "stop": s.get("stop"),
-        "scratch": (s.get("scratch") or {}).get("failed"),
+        "scratch": [(s.get("scratch") or {}).get(k) for k in ("failed", "newer")],
         "cycle": {"cycle": c.get("cycle"), "state": c.get("state"), "toolCalls": c.get("toolCalls")} if c else None,
         "commits": list(s.get("commits") or []),
         "spent": s.get("spent"),
@@ -1471,6 +1475,8 @@ def summary(s: dict) -> str:
         lines.append(f"- a stop was asked at {stop['asked']}. The agent {stop['agent']}")
     if (scratch := s.get("scratch") or {}).get("failed"):
         lines.append(f"- {scratch_copy.told(scratch)}")
+    if scratch.get("newer"):
+        lines.append(f"- {scratch_newer.words(scratch['newer'], time.time())}")
     commits = s["commits"]
     lines.append(f"- commits this run: {len(commits)}" + (f", the last: {commits[-1]}" if commits else ""))
     if (turns := s.get("turnCosts")) and turns["turns"] == turns["unknownTurns"]:
@@ -1989,6 +1995,8 @@ def cmd_land(run: Run) -> int:
                    "question it would answer: `python3 lib/tools/default_run.py after-merge`"
                    if out.get("landed", "").startswith("merged") else
                    "the line moved forward to the run's commits: nothing was merged, and no test run is owed for a landing")
+    if not data.get("queue") and (said := scratch_copy.handover(run)):  # of a queue's run `next` says it
+        out["scratch"] = said
     print(json.dumps(out, indent=1))
     return 0
 

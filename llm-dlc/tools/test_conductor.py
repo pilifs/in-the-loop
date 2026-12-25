@@ -305,7 +305,7 @@ class Compactions(unittest.TestCase):
         self.dir = Path(self.enterContext(tempfile.TemporaryDirectory())) / "single-one"
         self.dir.mkdir()
         self.enterContext(mock.patch.object(compaction_watch, "LOOK", 0.005))
-        self.commit = self.enterContext(mock.patch.object(compaction_watch, "last_commit"))
+        self.commit = self.enterContext(mock.patch.object(compaction_watch.scratch_newer, "last_commit"))
         self.commit.return_value = {"change": "a", "at": 0}
         self.files = {f"LOOP_WATCH_{name}": str(self.dir / name) for name in ("NOTES", "MARK", "PID")}
         self.history = mock.Mock()
@@ -341,10 +341,13 @@ class Compactions(unittest.TestCase):
             asked = self.ask(watch, "continue")
             self.assertEqual((asked["commitSince"], asked["topLevelToolCalls"]), (since, 7))
             self.assertIn(says, asked["question"])
+            self.assertNotIn("scratch", asked["question"])
         self.assertEqual(Path(self.files["LOOP_WATCH_NOTES"]).read_text().splitlines()[:2],
                          ["compacted with no commit at 600000 tokens; the conductor let the turn go on: so it is",
                           "compacted after a commit at 600000 tokens; the conductor let the turn go on: so it is"])
-        self.assertIsNotNone(self.ask(watch))
+        with mock.patch.object(compaction_watch.scratch_copy, "newer",
+                               return_value=[{"folder": "dev", "lines": 1200, "files": 3, "changed": "2026-12-25T10:00:00Z"}]):
+            self.assertIn("newer than its last commit: dev (1,200 lines, changed ", self.ask(watch)["question"])
         self.assertIsNone(self.ask(watch), "one question is open")
         watch.turn_ended()
         self.assertEqual(self.copied.call_args_list, [mock.call(self.dir, "a compaction")] * 7, "the scratch is copied each time")

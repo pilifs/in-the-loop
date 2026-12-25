@@ -5,15 +5,19 @@ import contextlib
 import fcntl
 import io
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 from unittest import mock
 
-from factory.briefs import conductor, run_record, scratch_copy
+from factory.briefs import conductor, run_record, scratch_copy, scratch_newer
 import storage
+sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
+from cost_tier import cost  # noqa: E402
 
 
 def tree(folder):
@@ -185,6 +189,56 @@ class Scratch(unittest.TestCase):
         (self.base / "volume").rename(self.base / "unmounted")
         with self.assertRaisesRegex(scratch_copy.Problem, "the proof storage: "):
             scratch_copy.copies(self.run_)
+
+    def test_a_scratch_folder_is_a_copy_by_whole_repository_paths_or_by_names_with_their_contents(self):
+        tracked = {**{f"lib/src/{n}.rs": n for n in "abcdef"}, "lib/build.toml": "t", "README.md": "r"}
+        scratch = {**{f"dev/{path}": content for path, content in tracked.items()}, **{f"saved/one/{n}.rs": n for n in "abcdef"},
+                   "dev/lib/src/b.rs": "b2", "dev/lib/new/g.rs": "g", "saved/one/c.rs": "c2", "notes.txt": "n",
+                   **{f"draft/lib/src/{n}.rs": n + "3" for n in "abc"},
+                   **{f"results/{n}.rs": "only the name is the same" for n in "abcd"}, "results/e.rs": "e"}
+        self.assertEqual(scratch_newer.origins(scratch, tracked), {"dev": "", "saved/one": "lib/src", "draft": ""})
+        self.assertEqual(scratch_newer.changed(scratch, tracked), [
+            ("dev", "dev/lib/src/b.rs", "lib/src/b.rs"), ("saved/one", "saved/one/c.rs", "lib/src/c.rs"), ("dev", "dev/lib/new/g.rs", None),
+            *(("draft", f"draft/lib/src/{n}.rs", f"lib/src/{n}.rs") for n in "abc")])
+        loose = {"a.rs": "a", "b.rs": "b", "c.rs": "c", "d.rs": "d2", "notes.txt": "n"}
+        self.assertEqual(scratch_newer.changed(loose, tracked), [("", "d.rs", "lib/src/d.rs")], "a new file there is anything")
+
+    @cost("tool")
+    def test_newer_work_was_never_in_the_repository_and_is_younger_than_the_last_commit(self):
+        self.store()
+        repo = self.base / "repo"
+
+        def commit(**files):
+            for name, text in files.items():
+                (repo / f"lib/{name}.rs").write_text(text)
+            for args in (["add", "-A"], ["-c", "user.name=a", "-c", "user.email=a@b.invalid", "commit", "-qm", "x"]):
+                subprocess.run(["git", "-C", repo, *args], check=True)
+            return {"commit": subprocess.run(["git", "-C", repo, "rev-parse", "HEAD"], check=True, capture_output=True, text=True).stdout.strip(),
+                    "at": time.time() - 100}
+        (repo / "lib").mkdir(parents=True)
+        subprocess.run(["git", "init", "-q", repo], check=True)
+        commit(**dict.fromkeys(("same", "same2", "same3", "back", "old", "work"), "1\n2\n"))
+        last = commit(back="1\n2\n3\n")
+        shutil.copytree(repo / "lib", self.scratch / "dev/lib")
+        self.write(**{"dev/lib/back.rs": "1\n2\n", "dev/lib/old.rs": "1\n", "dev/lib/work.rs": "1\nb\nc\nd\n",
+                      "dev/lib/new.rs": "a\nb\n", "dev/lib/known.rs": "1\n2\n"})
+        os.utime(self.scratch / "dev/lib/old.rs", (0, last["at"] - 1))
+        with mock.patch.object(scratch_newer, "last_commit", return_value=last), \
+                mock.patch.object(scratch_newer, "repository_of", return_value=f"{repo}/.git") as repository, \
+                mock.patch.object(scratch_copy, "now") as fresh:
+            done = scratch_copy.copy(self.run_, "one")
+            row, = done["newer"]
+            self.assertEqual((row["folder"], row["files"], row["lines"], done["since"]), ("dev", 2, 5, last["commit"]))
+            conductor.append_event(self.run_.dir, type="scratch-copy", when="one", **done)
+            self.assertRegex(scratch_copy.handover(self.run_), r"^made-up: Its scratch holds changed copies of repository files, newer than its "
+                             r"last commit: dev \(5 lines, changed 0 min ago\)\. `single_run.py start made-up` lets")
+            fresh.assert_called_once_with(self.run_.dir, "the handover")
+            repository.side_effect = OSError("a-telling-name")
+            conductor.append_event(self.run_.dir, type="scratch-copy", **(done := scratch_copy.copy(self.run_, "two")), when="two")
+            self.assertEqual(scratch_copy.handover(self.run_).split(".")[1], " It could not be compared with the last commit (OSError)")
+            self.assertEqual(scratch_copy.newer(self.run_.dir), [row], "what the copy before found still holds")
+            scratch_newer.last_commit.return_value = {"commit": "another"}
+            self.assertEqual(scratch_copy.newer(self.run_.dir), [], "only the next copy tells what a commit has left")
 
 
 if __name__ == "__main__":

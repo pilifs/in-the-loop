@@ -353,6 +353,8 @@ acknowledgment can repeat a report. A flush alone says nothing about who read it
   and `stop NAME --now` copies it before it interrupts ([scratch_copy.py](../factory/briefs/scratch_copy.py)).
   `scratch NAME` lists the copies and restores one into an empty folder. They lie in a private folder of the
   [proof storage](../jobs/storage.md), because they can hold details of a possible security problem.
+  Each copy is compared with the run's last commit. If changed copies of repository files are newer, the questions, `status`
+  and the handover name their folders ([scratch_newer.py](../factory/briefs/scratch_newer.py)). That blocks nothing.
 - **A setup phase** (`--setup`; `single_run.py setup NAME --brief FILE`). Before a brief's domain run, a setup agent
   does only the setup, through the `/run-setup` skill
   ([`jobs/README.md`](../jobs/README.md#setup-as-a-tool)): it writes one request for what the brief needs (the

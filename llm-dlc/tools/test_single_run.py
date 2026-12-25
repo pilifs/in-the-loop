@@ -355,6 +355,36 @@ class ControllerEnd(unittest.TestCase):
                 self.assertEqual(single_run.cmd_stop(run, True), 0)
             self.assertEqual(done, [(run.dir, "before stop --now"), "interrupted"])
 
+    def test_work_that_is_only_in_scratch_is_said_wherever_the_run_is_judged_or_landed(self):
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        run = single_run.Run(root, "fixture")
+        run.update(folder=str(root), workspace="made-up", cycleCosts={"0.1": 0}, loop={}, legs=[])
+        for name, value in (("uncommitted", []), ("waiting_behind", []), ("queue_counts", {"unknown": True}), ("messages", [])):
+            self.enterContext(mock.patch.object(single_run, name, return_value=value))
+        self.enterContext(mock.patch.object(single_run.run_common, "commits", return_value=[]))
+        self.enterContext(mock.patch.object(single_run.landing, "land", lambda *args, **more: {}))
+        self.enterContext(mock.patch.object(single_run.scratch_copy, "now"))
+        commit = self.enterContext(mock.patch.object(single_run.scratch_newer, "last_commit", return_value={"commit": "c"}))
+
+        def says():
+            with contextlib.redirect_stdout(io.StringIO()) as out:
+                single_run.cmd_land(run)
+            state, cycle = single_run.state(run), single_run.assessment(run, {"cycle": 1})
+            fingerprints.append(single_run.summary_fingerprint(state))
+            return [part.count("dev (1,200 lines, changed ") for part in (single_run.summary(state), cycle["hint"], cycle.get("scratch", ""), out.getvalue())]
+        row, fingerprints = {"folder": "dev", "lines": 1200, "files": 3, "changed": "2026-12-25T10:00:00Z"}, []
+        copied = dict(type="scratch-copy", when="the end of cycle 1", files=9, changed=9, leftOut=0, since="c")
+        conductor.append_event(run.dir, **copied, newer=[])
+        self.assertEqual(says(), [0, 0, 0, 0])
+        conductor.append_event(run.dir, **copied, newer=[row])
+        self.assertEqual(says(), [1, 1, 1, 1])
+        self.assertEqual(single_run.state(run)["scratch"]["newer"], [row])
+        self.assertNotEqual(*fingerprints, "a summary that is due says it")
+        run.update(queue={"entry": "one"})
+        self.assertEqual(says(), [1, 1, 1, 0], "`brief_queue.py next` says it of its own runs")
+        commit.return_value = {"commit": "another"}
+        self.assertEqual(says(), [0, 0, 0, 0])
+
     def test_an_answer_that_comes_too_late_stops_nothing(self):
         answer = conductor.cmd_decide
         for late in ("another answer", "the turn ended", "the next leg asks"):

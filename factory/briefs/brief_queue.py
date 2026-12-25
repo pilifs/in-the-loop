@@ -73,7 +73,8 @@ Commands (python3 llm-dlc/tools/brief_queue.py COMMAND ...):
         the clean workspace once, mirror `## Review & Fixer Notes` back to the external brief if one exists,
         checkpoint develop, clear what is safe to clear, and go on to the next brief. A run that has stopped is taken
         as finished only with --finished: one stopped to wait on its jobs is continued with `single_run.py jobs` and
-        `start`, not handed over. While several briefs are at work, name the RUN. A brief that cannot go on stops no
+        `start`, not handed over. `scratch` in the report names work that an ended run has only in its scratch, and stops
+        nothing. While several briefs are at work, name the RUN. A brief that cannot go on stops no
         other one, and the report has the other briefs under `others`. It never promotes `main` and never runs the
         default tests: both are the user's to decide, and it says so when a brief is done. A domain start that
         continues a session measures its context first (the settings `handover` and `handoverCompactAt`). On a line
@@ -159,6 +160,7 @@ from factory.briefs import queue_dispatch
 import queue_lock as locks
 from factory.briefs import queue_order
 from factory.briefs import queue_state
+from factory.briefs import scratch_copy
 from factory.briefs import session_record
 from factory.briefs import single_run
 
@@ -2256,6 +2258,12 @@ def remember(root: Path, name: str, looked: dict | None, answer: dict) -> None:
             decided.save(*key, looked, answer, code=OWN and OWN.loaded)
 
 
+def tell_scratch(root: Path, report: dict, run: str | None) -> None:
+    """Add to the answer what the ended RUN has only in its scratch. The run is handed over all the same."""
+    if run and (said := scratch_copy.handover(single_run.Run(root, run))):
+        report.setdefault("scratch", []).append(said)
+
+
 def next_steps(root: Path, finished: bool | str, carried: dict | None = None, hold_before_domain: bool = False) -> dict:
     """Every step that is due, for each brief that has the turn in its workspace (queue_order.py): first for the one
     --finished speaks for. The report says where it came to a stop, and under `others` where the other briefs are."""
@@ -2299,6 +2307,8 @@ def next_steps(root: Path, finished: bool | str, carried: dict | None = None, ho
                 finished = False
                 continue
             s = effective(data, entry)
+            if finished:  # before anything of the run is landed or cleared
+                tell_scratch(root, report, due_run(entry, queue_state.next_step(entry, _entry_steps(root, entry, s))))
             # Older code completed review-start on launch failure. A resumed waiver also
             # has to match the workspace again if landing was interrupted.
             if (finished and entry.get("state") == "domain" and "review-start" in entry["done"]
@@ -2382,6 +2392,7 @@ def next_steps(root: Path, finished: bool | str, carried: dict | None = None, ho
             log(root, "held", name, step=held)
         elif stop is not None:
             out = stop
+            tell_scratch(root, report, out.get("stopped"))
         if stop is not None:
             outcomes.append({"brief": name, **out})
             continue

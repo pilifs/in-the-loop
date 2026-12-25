@@ -3,11 +3,11 @@
 A run's scratch is the TMPDIR that its agent is given, a folder outside the checkout. The loop copies it at each compaction
 and at the end of each turn, and `single_run.py stop --now` copies it before it interrupts. Every run has a Git store of its
 own for that, in a private folder that the proof storage hands out and registers (jobs/storage.md). It stays until somebody
-has reviewed and released it there.
+has reviewed and released it there. Each copy is compared with the run's last commit (scratch_newer.py).
 
 **A copy can hold details of a possible security problem.** Its store has no remote, and logs, events and answers give
-counts and never a file's name. Build folders, compiled code, programs, repositories and files over 20 MB are left out. The
-copy itself lists them with their sizes.
+counts and never a file's name, only the folders that hold newer work. Build folders, compiled code, programs, repositories
+and files over 20 MB are left out. The copy itself lists them with their sizes.
 
     python3 -m factory.briefs.scratch_copy RUN-DIRECTORY WHEN
 
@@ -28,7 +28,7 @@ import sys
 import time
 
 from factory.base.problem import Problem
-from factory.briefs import conductor
+from factory.briefs import conductor, scratch_newer
 
 if (jobs := str(Path(__file__).resolve().parents[2] / "jobs")) not in sys.path:
     sys.path.append(jobs)  # for the proof storage. A test's small checkout doesn't have it, so it's imported where it's used
@@ -122,8 +122,10 @@ class Store:
         return {"PATH": os.environ["PATH"], "HOME": str(self.path), "LC_ALL": "C", "GIT_CONFIG_NOSYSTEM": "1",
                 "GIT_CONFIG_GLOBAL": os.devnull, **more}
 
-    def git(self, *args, feed: bytes | None = None, work: Path | None = None, index: str = "index") -> bytes:
-        env = self.env(GIT_DIR=str(self.path), GIT_INDEX_FILE=str(self.path / index), **({"GIT_WORK_TREE": str(work)} if work else {}))
+    def git(self, *args, feed: bytes | None = None, work: Path | None = None, index: str = "index", borrow: str | None = None) -> bytes:
+        """BORROW: a repository whose contents this one call can read too."""
+        env = self.env(GIT_DIR=str(self.path), GIT_INDEX_FILE=str(self.path / index), **({"GIT_WORK_TREE": str(work)} if work else {}),
+                       **({"GIT_ALTERNATE_OBJECT_DIRECTORIES": f"{borrow}/objects"} if borrow else {}))
         r = subprocess.run(["git", *args], input=feed, env=env, cwd=work or self.path, capture_output=True)
         if r.returncode:
             # Its words can name a file.
@@ -221,7 +223,11 @@ def copy(run, when: str) -> dict | None:
             return None
         if shutil.disk_usage(store.path).free < SPARE:
             raise Problem("less than 30 GB are free on its volume")
-        return store.add(folder, keep, left, when)
+        done = store.add(folder, keep, left, when)
+        try:
+            return {**done, **scratch_newer.compare(store, folder, run.folder)}
+        except Exception as e:  # the copy stands
+            return {**done, "notCompared": type(e).__name__}
 
 
 def restore(run, target: Path, copy: str | None = None) -> dict:
@@ -260,16 +266,17 @@ def copies(run) -> list[dict]:
 
 # -- for the loop, the watcher and the queue
 
-def last(directory: Path) -> dict:
+def last(directory: Path, which=lambda event: True) -> dict:
     """The run's last event of a copy, made or failed."""
-    return next((e for e in reversed(conductor.read_events(directory)) if e.get("type") == "scratch-copy"), {})
+    return next((e for e in reversed(conductor.read_events(directory)) if e.get("type") == "scratch-copy" and which(e)), {})
 
 
 def told(event: dict) -> str:
     """An event of a copy in a line for a log."""
     if event.get("failed"):
         return f"the scratch is not copied ({event['when']}): {event['failed']}"
-    return f"scratch copied ({event['when']}): {event['files']} files, {event['changed']} changed since the copy before, {event['leftOut']} left out"
+    return (f"scratch copied ({event['when']}): {event['files']} files, {event['changed']} changed since the copy before, {event['leftOut']} left out"
+            + (f". It could not be compared with the last commit ({event['notCompared']})" if event.get("notCompared") else ""))
 
 
 def now(directory: Path, when: str) -> str | None:
@@ -307,6 +314,27 @@ def failed(directory: Path, when: str, why: str) -> None:
 def reason(error: BaseException) -> str:
     """An ERROR in words that name no file. Only the text of a Problem is passed on."""
     return str(error) if isinstance(error, Problem) else f"{type(error).__name__}: {getattr(error, 'strerror', None) or 'unexpected'}"
+
+
+def newer(directory: Path, checkout: Path | None = None) -> list[dict]:
+    """The newer work that the last copy found (scratch_newer.py). None once the run has committed again in CHECKOUT: only
+    the next copy tells what is left of it."""
+    event = last(directory, lambda e: "since" in e)
+    if not event.get("newer") or (scratch_newer.last_commit(checkout) or {}).get("commit") != event["since"]:
+        return []
+    return event["newer"]
+
+
+def handover(run) -> str | None:
+    """What to know of an ended run's scratch before its work is taken as it was committed. It blocks nothing. The copy is a
+    fresh one: a loop that was killed made none of its last turn, and somebody may have committed by hand since."""
+    now(run.dir, "the handover")
+    event, rows = last(run.dir), newer(run.dir, run.folder)
+    said = [told(event) + "."] if event.get("failed") or event.get("notCompared") else []
+    if rows:
+        said += [scratch_newer.words(rows, time.time()), f"`single_run.py start {run.name}` lets its agent bring that in, and "
+                 f"`single_run.py scratch {run.name} --restore FOLDER` gives you the copy"]
+    return f"{run.name}: {' '.join(said)}" if said else None
 
 
 def work(directory: Path, when: str) -> int:

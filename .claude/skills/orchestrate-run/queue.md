@@ -169,6 +169,8 @@ watcher's place reads `brief_queue.py status` and carries on.
 - **"Finished" is your judgment, as `stop` is.** A run that was stopped also ends with status 0, although its work may not be
   finished. `next` says so and does nothing with it. `next --finished RUN` is your word that what it committed is enough. An
   early setup is refused until it has been started again.
+  `scratch` in the answer names work that lies only in the run's scratch: changed copies of repository files, newer than its
+  last commit. It blocks nothing, so look before you give your word. `single_run.py start RUN` lets the agent bring it in.
   A setup run that stopped to wait on its jobs is not finished:
   `single_run.py jobs`, then `start`, as [`setup.md`](setup.md) says. The setup run is watched by that page's rules,
   and the domain run by [`SKILL.md`](SKILL.md).

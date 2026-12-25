@@ -90,6 +90,21 @@ class Operations(unittest.TestCase):
             for look in says:
                 self.assertIn("may not be finished", look()["next"])
 
+    def test_next_says_what_an_ended_run_has_only_in_its_scratch_and_goes_on(self):
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        file = root / brief_queue.QUEUE
+        file.parent.mkdir(parents=True)
+        entry = {"name": "one", "state": "domain", "done": ["setup-start", "setup-land", "notes", "domain-start"], "runs": {"domain": "one"}}
+        asked, said = [], ["one: Its scratch holds newer work"]
+        for name, value in (("conflict_refusal", None), ("commit_log", None), ("log", None), ("run_state", "stopped"), ("taken_up", None)):
+            self.enterContext(mock.patch.object(brief_queue, name, return_value=value))
+        self.enterContext(mock.patch.object(brief_queue.scratch_copy, "handover", side_effect=lambda run: asked.append(run.name) or said[0]))
+        landed = self.enterContext(mock.patch.object(brief_queue, "step", side_effect=[{"stopped": "one", "next": "x"}, {"started": "two"}]))
+        for finished in (False, "one"):
+            file.write_text(json.dumps({"defaults": {}, "entries": [entry]}))
+            self.assertEqual(brief_queue.next_steps(root, finished)["scratch"], said)
+        self.assertEqual((asked, landed.call_count), (["one", "one"], 2))
+
     def test_passing_hook_incident_is_independent_of_later_passes_and_quota_notes(self):
         passed = {"id": "job", "state": "collected", "result": {"status": "passed", "finishedAt": "t1",
                   "attention": ["step was held back by its 4-CPU quota"]}}

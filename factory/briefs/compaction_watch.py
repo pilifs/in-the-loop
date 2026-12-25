@@ -2,8 +2,9 @@
 
 A turn can compact many times and go on for days, so every compaction of its own asks, after a commit too. The turn goes
 on while the watcher judges, and silence leaves it running. One question is open at a time: a compaction meanwhile asks
-nothing, and the next question covers both. Before it asks, the scratch is copied (scratch_copy.py). `stop` reaches the agent itself, which then ends the turn (conductor.py,
-STOPPING). Where the client takes no such text, the turn is ended from here.
+nothing, and the next question covers both. Before it asks, the scratch is copied (scratch_copy.py), and the question says
+whether newer work lies there. `stop` reaches the agent itself, which then ends the turn (conductor.py, STOPPING). Where the
+client takes no such text, the turn is ended from here.
 
 The display of a turn (loop-common.sh) tells a `Watch` of each compaction and of the turn's end. When to ask (`asks`), what to
 ask (`question`) and what an answer does (`follows`) are plain functions. replays/compactions puts the compactions of past
@@ -14,11 +15,10 @@ from __future__ import annotations
 import os
 from pathlib import Path
 import signal
-import subprocess
 import threading
 import time
 
-from factory.briefs import conductor, scratch_copy
+from factory.briefs import conductor, scratch_copy, scratch_newer
 
 
 LOOK = 1  # seconds between two looks for an answer
@@ -29,9 +29,9 @@ def asks(trigger: str, waiting: bool) -> bool:
     return trigger != "manual" and not waiting
 
 
-def question(commit: dict | None, seen: str, first: bool, elapsed: int, calls: int, now: float) -> dict:
+def question(commit: dict | None, seen: str, first: bool, elapsed: int, calls: int, now: float, newer: list | None = None) -> dict:
     """What the event says. COMMIT is the last one of the run's workspace, None if it couldn't be read, and SEEN the one
-    at the question before, or at the start of the cycle if this is the FIRST."""
+    at the question before, or at the start of the cycle if this is the FIRST. NEWER is the work that is only in scratch."""
     import run_common
     made = None if commit is None else commit["change"] != seen
     since, old = "the cycle began" if first else "the last question", commit and run_common.span(now - commit["at"])
@@ -40,7 +40,8 @@ def question(commit: dict | None, seen: str, first: bool, elapsed: int, calls: i
                f"No commit since {since}. The last one is {old} old.")
     return {"commitSince": made, "since": seen, "lastCommit": commit, "elapsedSeconds": elapsed, "topLevelToolCalls": calls,
             "question": f"The session compacted during the cycle, {run_common.span(elapsed)} into its turn and after {calls} tool "
-                        f"calls of its own. {commits} Is the work moving, or is the session stuck?"}
+                        f"calls of its own. {commits} {scratch_newer.words(newer, now) + ' ' if newer else ''}Is the work moving, or is "
+                        f"the session stuck?"}
 
 
 def follows(verdict: str | None, over: bool, takes_stop: bool) -> str:
@@ -49,18 +50,6 @@ def follows(verdict: str | None, over: bool, takes_stop: bool) -> str:
     if verdict == "stop":
         return "told" if takes_stop else "ended"
     return "withdrawn" if over and verdict is None else "goes on"
-
-
-def last_commit() -> dict | None:
-    """The change at @- and when it was committed. Without a snapshot: the working copy is the session at work."""
-    try:
-        r = subprocess.run(["jj", "log", "--ignore-working-copy", "--no-graph", "-r", "@-", "-T",
-                            'change_id ++ " " ++ committer.timestamp().utc().format("%s")'],
-                           capture_output=True, text=True, timeout=120)
-        change, at = r.stdout.split()
-        return {"change": change, "at": int(at)}
-    except (OSError, ValueError, subprocess.TimeoutExpired):
-        return None
 
 
 def tree(pid: int) -> list[int]:
@@ -105,8 +94,8 @@ class Watch:
             self.say(f"the conductor could not be asked ({err})")
 
     def _ask(self, tokens: int | None, at: str, calls: int, elapsed: int, boundary) -> None:
-        commit = last_commit()
-        said = question(commit, self.seen, self.first, elapsed, calls, time.time())
+        commit = scratch_newer.last_commit()
+        said = question(commit, self.seen, self.first, elapsed, calls, time.time(), scratch_copy.newer(self.directory))
         event = conductor.append_event(
             self.directory, type="compaction", needsVerdict=True, tokens=tokens, takesStop=self.takes_stop,
             compactFirst=self.environ.get("LOOP_WATCH_HANDOVER") or "unknown", cycle=self.environ.get("LOOP_WATCH_CYCLE"),
