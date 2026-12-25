@@ -14,6 +14,10 @@ FILES = (".itl/operational-store.toml", "factory/__init__.py", "factory/__main__
          "factory/landing/landing_record.py", "llm-dlc/tools/git_objects.py", "llm-dlc/tools/held_results.py",
          "llm-dlc/tools/local_tree.py", "llm-dlc/tools/upstream_results.py", "jobs/records.py",
          "factory/base/git_pinned.py", "verification/layout.py")
+LOCAL_FILES = tuple(f"jobs/{name}.py" for name in (
+    "pipeline", "readiness", "attempts", "attempt_observer", "batch", "brief_source", "lifecycle",
+    "scheduling", "job_report", "setup_permits", "job_events", "storage", "job_times", "job_attention"
+)) + ("engine/python/itl_events.py",)
 
 
 def _git(root, *args):
@@ -26,17 +30,17 @@ def _git(root, *args):
     raise database.Error("restart-required")
 
 
-def _code(root, tip):
+def _code(root, tip, files=FILES):
     if root / ".git" != Path(_git(root, "rev-parse", "--path-format=absolute", "--git-common-dir").strip()):
         raise database.Error("integrated-checkout-required")
     landed = {}
-    for row in _git(root, "ls-tree", "-r", tip, "--", *FILES).splitlines():
+    for row in _git(root, "ls-tree", "-r", tip, "--", *files).splitlines():
         details, name = row.split("\t", 1)
         if not Path(name).name.startswith("test_") and name.endswith((".py", ".toml")):
             landed[name] = details.split()[2]
     try:
         local = {(item.relative_to(root)).as_posix(): git_objects.git_blob_id(item.read_bytes(), len(tip))
-                 for file in FILES for item in ((root / file).glob("*.py") if file == "factory/operational" else [root / file])
+                 for file in files for item in ((root / file).glob("*.py") if file == "factory/operational" else [root / file])
                  if not item.name.startswith("test_") and not item.is_symlink()}
     except OSError:
         raise database.Error("restart-required") from None
@@ -46,15 +50,16 @@ def _code(root, tip):
 
 
 class Code:
-    def __init__(self, root):
+    def __init__(self, root, *, local=False):
         self.root = root
         self.revision = _git(root, "rev-parse", LINE).strip()
-        self.files = _code(root, self.revision)
+        self.paths = FILES + LOCAL_FILES if local else FILES
+        self.files = _code(root, self.revision, self.paths)
         self.checked = time.monotonic()
 
     def verify(self, *, force=False):
         if force or time.monotonic() - self.checked >= 1:
-            if _code(self.root, _git(self.root, "rev-parse", LINE).strip()) != self.files:
+            if _code(self.root, _git(self.root, "rev-parse", LINE).strip(), self.paths) != self.files:
                 raise database.Error("restart-required")
             self.checked = time.monotonic()
 

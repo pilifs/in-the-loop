@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T18:33:55.359Z",
-  "ended": "2026-12-24T23:22:19.851Z",
-  "duration_seconds": 17304,
+  "ended": "2026-12-25T00:40:31.887Z",
+  "duration_seconds": 21997,
   "stats": {
-    "turns": 10,
-    "api_calls": 600,
-    "tool_calls": 1107,
-    "tool_errors": 27,
+    "turns": 11,
+    "api_calls": 637,
+    "tool_calls": 1184,
+    "tool_errors": 29,
     "compactions": 1,
     "peak_context_tokens": 550633,
     "usage": {
-      "input_tokens": 1005649,
-      "output_tokens": 224864,
-      "cache_read_input_tokens": 158128065,
+      "input_tokens": 1050907,
+      "output_tokens": 243861,
+      "cache_read_input_tokens": 166591141,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 588,
-    "Bash": 467,
-    "apply_patch": 50,
+    "exec": 624,
+    "Bash": 500,
+    "apply_patch": 58,
     "request_user_input_async": 1,
     "send_message_to_user_async": 1
   },
@@ -51,6 +51,7 @@
     "~/code/in-the-loop-opencode-pi/factory/clients/trial_transport.py",
     "~/code/in-the-loop-opencode-pi/factory/harness_fixture.py",
     "~/code/in-the-loop-opencode-pi/factory/harness_trial.py",
+    "~/code/in-the-loop-opencode-pi/itl/changes/2026/12/offline-skill-visibility-8d3ed008fff55df8.md",
     "~/code/in-the-loop-opencode-pi/llm-dlc/factory-events.md",
     "~/code/in-the-loop-opencode-pi/llm-dlc/tools/client_events.py",
     "~/code/in-the-loop-opencode-pi/llm-dlc/tools/test_client_continuity.py",
@@ -76,24 +77,24 @@
     {
       "index": 1,
       "started": "2026-12-24T22:01:07.025Z",
-      "ended": "2026-12-24T23:22:19.851Z",
-      "turns": 1,
-      "api_calls": 108,
+      "ended": "2026-12-25T00:40:31.887Z",
+      "turns": 2,
+      "api_calls": 145,
       "usage": {
-        "input_tokens": 199528,
-        "output_tokens": 48274,
-        "cache_read_input_tokens": 13242467,
+        "input_tokens": 244786,
+        "output_tokens": 67271,
+        "cache_read_input_tokens": 21705543,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 204004
+      "peak_context_tokens": 249227
     }
   ],
   "log": {
-    "sha256": "c6e11a7cf979dd3afe07cf9f1a802bf197015acf8d2f42b2b80921b1483db2d0",
-    "bytes": 7025724,
-    "lines": 4949,
+    "sha256": "a3fa90a1dd6b1babcf7030fbce1cbbb1f22d1227e8f65364d5047cc5da94fe50",
+    "bytes": 7553790,
+    "lines": 5281,
     "gzip_bytes": null,
-    "cutId": "c2da776ba04c1ee4661f48fcdb886b8471eb2ab8f4caf1b232c307e173237408",
+    "cutId": "7148f3f15275e6f42adeb0b716812fc1c0d2960aae4dc3795cf96d29dd9cdaa6",
     "generation": 1,
     "stream": "01a2a953-128c-7c01-8047-e80688a1c6af"
   },
@@ -250,6 +251,22 @@
       "summary": "Limit offline worker resources and verify selected skills",
       "body": "Offer three pinned read-only skills by explicit name. Mount only their instruction files, check native registration before delivery and require the descriptions in model context. Bind the skill selection and permission policy to the session.\n\nKeep auto and read-only workspaces read-only. Give workspace-write a disposable work directory and expose only the source needed by the fixture. Check the mounts at startup and from the fixed shell command. Queue dispatch and live profiles remain disabled.\n\nThe changed run passed 1,487 quick tests and 163 replays, including separate permission checks with a pseudo-terminal. Inventory lint and guide links passed. The slow client lifecycles and stock releases have not run on this policy.",
       "log_sha256": "c6e11a7cf979dd3afe07cf9f1a802bf197015acf8d2f42b2b80921b1483db2d0"
+    },
+    {
+      "change_id": "rszwukpzrvlnuvmkpsmqqnkxqppssxwo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Check that denied skills stay out of offline model requests",
+      "body": "Carry bundled registrations to the local provider and check system context and tool definitions on every request. Exercise the same registry with a denied skill made visible in a negative control. Refuse an uninitialized registry and ambiguous skill identities.\n\nName the three pinned files in a quick test so each edit selects it. Record the actual release checks, including the first OpenCode compaction failure and the successful run after the paging change.\n\nThe new negative test failed before the fix. Each skill path independently selected the pin test. The changed run passed 1,474 quick tests and 163 replays. Guide links and test lint passed. Slow tests and stock clients were not run on this change.",
+      "log_sha256": "8ac94da28f2934afabc5bd8f50794f5a46cdec33114567ef81af7f90562cacf5"
+    },
+    {
+      "change_id": "lmtqnonltusknokukzqnmtznzpqymwnp",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Reclaim abandoned offline preflights and bound page rereads",
+      "body": "Mark a provisional store with a link to its session lock. On the next launch reclaim it only if the lock is free, the marker matches and no binding or permanent store exists. Leave old unmarked folders and unresolved attempts alone.\n\nKeep the OpenCode page reread within its deadline and reject changes to the previously observed sequence of IDs. The replay still permits a running message to complete between pages.\n\nThe combined quick run from d0cd4059846b passed 1,456 tests and 163 replays. Guide links and test inventory lint passed. Slow tests and stock launches were left out.",
+      "log_sha256": "a3fa90a1dd6b1babcf7030fbce1cbbb1f22d1227e8f65364d5047cc5da94fe50"
     }
   ],
   "logs": {
@@ -385,6 +402,24 @@
       "lines": 4949,
       "gzip_bytes": null,
       "cutId": "c2da776ba04c1ee4661f48fcdb886b8471eb2ab8f4caf1b232c307e173237408",
+      "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
+      "generation": 1
+    },
+    "8ac94da28f2934afabc5bd8f50794f5a46cdec33114567ef81af7f90562cacf5": {
+      "url": null,
+      "bytes": 7400824,
+      "lines": 5184,
+      "gzip_bytes": null,
+      "cutId": "1ef0995e60d9cee2c68a380da43903edfe61eb77da28225f36230441287c3d17",
+      "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
+      "generation": 1
+    },
+    "a3fa90a1dd6b1babcf7030fbce1cbbb1f22d1227e8f65364d5047cc5da94fe50": {
+      "url": null,
+      "bytes": 7553790,
+      "lines": 5281,
+      "gzip_bytes": null,
+      "cutId": "7148f3f15275e6f42adeb0b716812fc1c0d2960aae4dc3795cf96d29dd9cdaa6",
       "stream": "01a2a953-128c-7c01-8047-e80688a1c6af",
       "generation": 1
     }

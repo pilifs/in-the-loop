@@ -301,6 +301,123 @@ class Advance(unittest.TestCase):
         self.control("--pause")
         self.assertNotIn("whileHeld", early_setup.policy(q.read(self.root)))
 
+    def queue(self, *words):
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            self.assertEqual(q.main(list(words), root=self.root), 0)
+        return json.loads(out.getvalue())
+
+    def permitted(self):
+        permits = json.loads((self.root / "permits.json").read_text())
+        return [ticket["run"] for ticket in [*permits["early"], *permits["foreground"]]]
+
+    def at_work(self):
+        """`active` is in its domain run, and `one` is being set up beside it."""
+        with q.locked(self.root) as data:
+            data["entries"][0].update(state="domain", done=["setup-start", "setup-land", "notes", "domain-start"], runs={"domain": "active"})
+        return self.prepare()
+
+    def land(self, name):
+        with patch.object(q, "step", lambda *args: None):   # its review, landing and cleanup, each done
+            return q.cmd_next(self.root, name)
+
+    def test_a_planned_hold_lets_the_running_brief_land_and_the_named_setup_get_ready(self):
+        # What VF-139 asks for: one command, given while both are at work.
+        run = self.at_work()
+        plan = self.queue("hold", "--after", "active", "--finish-setup", "one", "--reason", "update itl")["plannedHold"]
+        self.assertEqual((plan["awaited"], plan["finishSetups"], plan["stopsSetups"]), (["active"], ["one"], []))
+        with q.locked(self.root) as data:
+            queue_state.set_preparation_policy(data, {"maxEarlySetups": 3, "maxPreparedAhead": 3})
+        self.assertEqual((self.poll(), self.control()["entries"][1]["reason"]), ([], "a hold is planned"), "no other setup starts")
+        out = self.land("active")
+        self.assertEqual((out["done"], out["heldAfter"], out["heldAt"], out["brief"]), (["active"], "active", "setup-start", "one"))
+        self.poll()
+        self.assertEqual(self.permitted(), [run], "its jobs may run, although the queue is held and its brief has the turn now")
+        self.done(run)
+        self.assertEqual(self.entry("one")["preparation"]["state"], "ready")
+        self.assertEqual((self.poll(), self.permitted()), ([], []))
+        self.assertEqual(q.cmd_next(self.root, False)["heldAt"], "setup-start")
+        self.assertEqual([start[0] for start in self.starts], ["one"], "nothing else has started")
+
+    def test_a_setup_that_may_finish_keeps_its_permit_whatever_else_changes(self):
+        run = self.at_work()
+        self.queue("hold", "--after", "active", "--finish-setup", "one")
+        def settings(index, **changes):
+            with q.locked(self.root) as data:
+                queue_state.settings_of(data["entries"][index]).update(changes)
+        for change in (lambda: settings(0, holdAfter="yes"), lambda: settings(2, holdAfter="yes"), lambda: self.control("--pause"),
+                       lambda: self.control("--resume"), lambda: self.queue("hold", "--reason", "now"), lambda: self.queue("resume"),
+                       lambda: self.queue("resume"), lambda: self.queue("hold"), lambda: self.queue("resume"), self.poll):
+            change()
+            self.assertEqual(self.permitted(), [run])
+        self.queue("hold")
+        self.control("--revoke-held")
+        self.assertEqual(self.permitted(), [], "until it is withdrawn")
+        self.assertNotIn("finish", self.entry("one")["preparation"])
+        self.assertEqual(self.queue("hold", "--finish-setup", "one")["finishSetups"], ["one"], "added to the hold there is")
+        self.assertEqual(self.permitted(), [run])
+        (self.root / "one.md").write_text("# New plan")
+        self.poll()
+        self.assertEqual((self.entry("one")["preparation"]["state"], self.permitted()), ("stale", []), "or its brief changes")
+
+    def test_the_save_that_ends_the_last_brief_holds_the_queue_and_takes_the_permit(self):
+        # Between two saves the setup, whose brief has the turn now, would have had its permit back.
+        run = self.at_work()
+        self.queue("hold", "--after", "active")
+        self.assertEqual(self.permitted(), [run])
+        with q.worked(self.root) as data:
+            queue_state.transition(data["entries"][0], "complete", "queue", "workflow complete")
+        self.assertTrue(q.read(self.root)["hold"])
+        self.assertEqual(self.permitted(), [])
+        rows = [row for row in queue_state.journal_rows(self.root) if row["action"] == "transition" and not row["name"]]
+        self.assertEqual([op["event"] for row in rows for op in row["operations"]], ["hold"], "the log has the reason of the hold")
+        self.assertEqual(queue_history.replay(rows)["differences"], [])
+
+    def test_a_revoked_setup_that_was_blocked_meanwhile_does_not_get_its_permit_back_by_a_retry(self):
+        run = self.at_work()
+        self.queue("hold", "--finish-setup", "one")
+        self.assertTrue(q.read(self.root)["hold"], "with neither a hold nor a plan, it holds the queue now")
+        self.ended(run)
+        with q.locked(self.root) as data:
+            early_dispatch._block(data["entries"][1], "a stopped run")
+        self.control("--revoke-held")
+        self.control("--retry", "one")
+        self.assertEqual((self.entry("one")["preparation"]["state"], self.permitted()), ("stopped", []))
+
+    def test_a_hold_names_the_setups_it_stops(self):
+        run = self.at_work()
+        self.assertEqual(self.queue("hold", "--after", "active")["plannedHold"]["stopsSetups"], ["one"])
+        self.assertEqual(self.permitted(), [run], "it goes on until then")
+        self.land("active")
+        self.poll()
+        self.assertEqual(self.permitted(), [])
+        self.assertEqual(self.queue("hold")["stopsSetups"], ["one"])
+        for name, why in (("two", "two has no early setup under way"), ("nobody", "no brief nobody")):
+            with contextlib.redirect_stderr(io.StringIO()) as said:
+                self.assertEqual(q.main(["hold", "--finish-setup", name], root=self.root), 1)
+            self.assertIn(why, said.getvalue())
+
+    def test_a_restart_beside_a_planned_hold_is_launched_and_a_new_start_is_not(self):
+        from factory.briefs import writer_runs
+        from unittest.mock import Mock
+        self.at_work()
+        with q.locked(self.root) as data:
+            queue_state.settings_of(data["entries"][3])["workspace"] = "stream-2"
+            data["entries"][3].update(state="domain", done=["domain-start"], runs={"domain": "three"})
+        self.queue("hold", "--after", "active")
+        authority, ledger = Mock(), Mock()
+        authority.mode.return_value = dict(mode="active")
+
+        def blocked(name, phase="domain"):
+            ledger.selected.side_effect = lambda key: dict(command="cmd" if key == "run/" + name else None, generation=0)
+            command = dict(id="cmd", aggregate="run/" + name, payload=dict(entry=name, memberGeneration=0, phase=phase, parent="p"))
+            return writer_runs.blocked(authority, ledger, run_record.Run(self.root, name), command)
+        self.assertEqual([blocked("active"), blocked("three")], [None, None])
+        self.land("active")
+        self.assertTrue(q.read(self.root)["hold"])
+        self.assertEqual((blocked("three"), blocked("two")), (None, "queue held or prerequisite not met"))
+        self.queue("hold", "--reason", "now")
+        self.assertEqual(blocked("three"), "queue held or prerequisite not met")
+
     def test_select_only_opted_in_and_respect_hold_boundaries(self):
         with q.locked(self.root) as data:
             queue_state.settings_of(data["entries"][0])["holdAfter"] = "yes"

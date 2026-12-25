@@ -4,6 +4,7 @@ from contextvars import ContextVar
 import time
 
 from factory.base import decided
+from factory.briefs import planned_hold
 from factory.landing.commit_writer import WriterError, key
 
 SCOPE = "brief-queue"
@@ -88,7 +89,7 @@ def deliver(authority, event, *, poll=None, inspect=None):
             reason = "stopped-or-superseded"
         elif payload["outcome"] not in ("due", "clean"):
             reason = payload["outcome"]
-        elif state.get("hold"):
+        elif planned_hold.held(state) and not planned_hold.goes_on(state, payload.get("run")):
             reason = "queue-held"
         elif payload.get("run"):
             members = [

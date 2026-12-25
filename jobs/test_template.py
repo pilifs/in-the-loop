@@ -418,8 +418,9 @@ class ACaseOfTheTemplate(test_setup.Fixture):
     @cost("tool")
     def test_a_gradle_case_names_each_pins_own_wrapper_distribution_and_keeps_its_home(self):
         asked = self.asked(self.gradle_fix, self.gradle_parent)
-        by_asking = {**asked["cases"][0], "template": {"task": "landed-tests", "fetch": "resolve"}}
-        self.assertEqual([s["name"] for s in template.expanded(asked, by_asking, FOLDER, [], self.profiles)["task"]["fetchSteps"]], ["resolve-fix", "resolve-parent"])
+        # The option of setup-three-builds-trial is gone. A request that still has it gets the builds of every other.
+        before = {**asked["cases"][0], "template": {"task": "landed-tests", "fetch": "resolve"}}
+        self.assertEqual([s["name"] for s in template.expanded(asked, before, FOLDER, [], self.profiles)["task"]["fetchSteps"]], ["fix", "parent"])
         made = template.expanded(asked, asked["cases"][0], FOLDER, [], self.profiles)
         self.assertEqual([(t["id"], t["kind"]) for t in made["tools"]], [("jdk-temurin-8", "jdk-distribution"), ("jdk-temurin-26", "jdk-distribution"), ("gradle-9.9.9", "gradle-distribution")])
         self.assertEqual(made["tools"][-1], {"id": "gradle-9.9.9", "kind": "gradle-distribution", "version": "9.9.9", "wrapperOf": {"source": "made-up", "revision": self.gradle_fix},

@@ -108,6 +108,7 @@ class Policy:
         self._active = active
         self._cases = {row["case"] for row in active}
         self._visible = {}
+        self._specs = {}
 
     def _permitted(self, job, raw, receipt):
         from upstream_results import hidden
@@ -159,6 +160,8 @@ class Policy:
                     self._visible[job, pin] = bool(then and today and then[0] == today[0]
                                                    and self._permitted(job, *then)
                                                    and (then == today or self._permitted(job, *today)))
+                    if self._visible[job, pin]:
+                        self._specs[job, pin] = spec_digest(json.loads(then[0]))
         except (OSError, ValueError, TypeError, subprocess.SubprocessError):
             raise Unavailable("policy-unavailable") from None
 
@@ -167,3 +170,7 @@ class Policy:
             return True
         self.prepare([(job, line)])
         return self._visible.get((job, line), False)
+
+    def matches(self, job, line, digest):
+        """A retained attempt may carry a different specification under the same job ID."""
+        return bool(line and digest and self.visible(job, line) and self._specs.get((job, line)) == digest)

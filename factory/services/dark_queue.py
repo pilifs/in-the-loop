@@ -29,6 +29,7 @@ import subprocess
 import sys
 import time
 import traceback
+from types import MappingProxyType
 
 from factory.base import decided
 from factory.base.problem import Problem
@@ -72,11 +73,42 @@ def look_of(row: dict) -> dict:
     return dark_jobs.seen(row["basis"]) if row["decision"] == "jobs/start" else dark_jobs.keeper_saw(row["basis"])
 
 
-def asked(part: str, look: dict, attempts: list, kept: dict) -> dict:
+class _CommittedResults:
+    """One-entry cache of committed result indexes within a single comparison batch.
+
+    Keyed by the exact ordered revisions. Any failed read clears the entry, and
+    every lookup returns a fresh dict so callers cannot mutate the cached snapshot.
+    """
+
+    def __init__(self) -> None:
+        self._key: tuple[str, ...] | None = None
+        self._value: MappingProxyType | None = None
+
+    def clear(self) -> None:
+        self._key = None
+        self._value = None
+
+    def get(self, revs: list[str]) -> dict:
+        key = tuple(revs)
+        if key == self._key and self._value is not None:
+            return dict(self._value)
+        self.clear()
+        found = dark_jobs.results(revs)
+        self._key, self._value = key, MappingProxyType(dict(found))
+        return dict(found)
+
+
+def asked(part: str, look: dict, attempts: list, kept: dict, *, committed: _CommittedResults | None = None) -> dict:
     """All that the rule of this PART needs, with what the commits say."""
     keeper = part == "keeper"
-    statuses = dark_jobs.results(look["revs"]) | (dark_jobs.nearby(look) if keeper else dark_jobs.ended(attempts, look))
-    return {"look": look, "statuses": statuses, "files": dark_jobs.read(look, statuses), **({} if keeper else {"kept": kept})}
+    try:
+        results = committed.get(look["revs"]) if committed is not None else dark_jobs.results(look["revs"])
+        statuses = results | (dark_jobs.nearby(look) if keeper else dark_jobs.ended(attempts, look))
+        return {"look": look, "statuses": statuses, "files": dark_jobs.read(look, statuses), **({} if keeper else {"kept": kept})}
+    except BaseException:
+        if committed is not None:
+            committed.clear()
+        raise
 
 
 @contextmanager
@@ -107,16 +139,22 @@ def recorded(root: Path, part: str):
             if starts and len(latest) == SLICE:    # the first one makes room, and what it read about a job still counts
                 before |= dark_jobs.lasting(latest[0][1])
             latest.append((id_, look_of(row), dark_jobs.older(row) if starts else dark_jobs.keeper_wanted(row)))
-    with commits_of(root):
-        for id_, look, answer in latest:
-            if not gone(root, look):    # otherwise the replay says how many are left
-                given = asked(part, look, tries, before)
-                given |= dark_jobs.relevant(look, given["statuses"], given["files"])
+    committed = _CommittedResults()
+    try:
+        with commits_of(root):
+            for id_, look, answer in latest:
+                if not gone(root, look):    # otherwise the replay says how many are left
+                    given = asked(part, look, tries, before, committed=committed)
+                    given |= dark_jobs.relevant(look, given["statuses"], given["files"])
+                    if starts:
+                        given["kept"] = {job: before[job] for job, *_ in given["files"]["jobs"] if job in before}
+                    yield id_, given, answer
+                else:
+                    committed.clear()
                 if starts:
-                    given["kept"] = {job: before[job] for job, *_ in given["files"]["jobs"] if job in before}
-                yield id_, given, answer
-            if starts:
-                before |= dark_jobs.lasting(look)
+                    before |= dark_jobs.lasting(look)
+    finally:
+        committed.clear()
 
 
 def attempts(root: Path) -> list[dict]:
@@ -286,31 +324,36 @@ def decide(work, facts: dict) -> int:
     from itl_work import put, record, service, utc
     began, count, (_, generation), (jobs, working, blind) = time.monotonic(), 0, work.value(FEED), standing(work)
     due = {row["item"].partition("/")[2]: row["latest"]["event"]["data"]["names"] for row in work.items("keeper/")}
-    for one in facts["passes"]:
-        if count and time.monotonic() - began > SPEND:
-            break
-        look, cause, keeper = one["look"], one["id"], one["part"] == "keeper"
-        item, who = ("keeper", "job-keeper") if keeper else ("queue", "job-runner")
-        seen = [record(cause, "QueueSeen", 1, item, {"saved": {"in": "itl-decisions", "id": cause}}, actor=service(who),
-                       occurred=utc(datetime.fromisoformat(look["began"])), inputs=[]), put(FEED, one["place"], generation)]
-        generation, count = generation + 1, count + 1
-        if commit := gone(dark_box.REPO, look):
-            work.apply(*seen, record(identity("lost", cause), "QueueLost", 1, item, {"commit": commit}, actor=service("dark-run"), inputs=[cause]))
-            blind = blind or not keeper
-            continue
-        try:
-            given = asked(one["part"], look, facts["attempts"], kept(jobs))
-            said = dark_jobs.due(**given) if keeper else dark_jobs.answer(**given)
-            over = dark_jobs.came_of(working, facts["attempts"], look) if not keeper else {}
-        except Exception as error:
-            raise Problem(f"no rule could answer the look of {look['began']}. {told(error)}") from error
-        if keeper:
-            changes, due = to_do(cause, said, due), said
-        else:
-            changes, jobs, working = follows(look, cause, said, over, jobs, working, blind)
-            blind = False
-        dark_box.nothing_late()
-        work.apply(*seen, *changes)
+    committed = _CommittedResults()
+    try:
+        for one in facts["passes"]:
+            if count and time.monotonic() - began > SPEND:
+                break
+            look, cause, keeper = one["look"], one["id"], one["part"] == "keeper"
+            item, who = ("keeper", "job-keeper") if keeper else ("queue", "job-runner")
+            seen = [record(cause, "QueueSeen", 1, item, {"saved": {"in": "itl-decisions", "id": cause}}, actor=service(who),
+                           occurred=utc(datetime.fromisoformat(look["began"])), inputs=[]), put(FEED, one["place"], generation)]
+            generation, count = generation + 1, count + 1
+            if commit := gone(dark_box.REPO, look):
+                committed.clear()
+                work.apply(*seen, record(identity("lost", cause), "QueueLost", 1, item, {"commit": commit}, actor=service("dark-run"), inputs=[cause]))
+                blind = blind or not keeper
+                continue
+            try:
+                given = asked(one["part"], look, facts["attempts"], kept(jobs), committed=committed)
+                said = dark_jobs.due(**given) if keeper else dark_jobs.answer(**given)
+                over = dark_jobs.came_of(working, facts["attempts"], look) if not keeper else {}
+            except Exception as error:
+                raise Problem(f"no rule could answer the look of {look['began']}. {told(error)}") from error
+            if keeper:
+                changes, due = to_do(cause, said, due), said
+            else:
+                changes, jobs, working = follows(look, cause, said, over, jobs, working, blind)
+                blind = False
+            dark_box.nothing_late()
+            work.apply(*seen, *changes)
+    finally:
+        committed.clear()
     return count
 
 

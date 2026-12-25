@@ -8,6 +8,7 @@ from pathlib import Path
 import re
 
 from factory.briefs import durable_brief
+from factory.briefs import planned_hold
 from factory.briefs import queue_order
 from factory.briefs import queue_state as store
 from factory.briefs import run_record
@@ -45,7 +46,7 @@ def status(entry):
     p = entry.get("preparation") or {}
     return {k: p[k] for k in ("state", "run", "workspace", "generation", "started", "readyAt", "foregroundAt",
                              "consumedAt", "invalidatedAt", "cancelledAt", "blockedAt", "reason", "jobs",
-                             "draining", "attention", "queueReadRetry", "settings", "attempt", "withheldDecisions") if k in p} or None
+                             "draining", "attention", "queueReadRetry", "settings", "attempt", "withheldDecisions", "finish") if k in p} or None
 
 
 def occupies_slot(entry):
@@ -99,14 +100,38 @@ def held_selection(data, entry):
     return selection
 
 
+def finishes(entry):
+    """Whether a person or the watcher let this setup finish under any hold (`hold --finish-setup NAME`). The mark is
+    on the setup under way. A new attempt, changed inputs or a cancelled setup ends it, and so does being ready."""
+    p = entry.get("preparation") or {}
+    return bool(p.get("finish") and p.get("state") in BUSY and enabled(entry))
+
+
+def let_finish(data, name, *, at, by):
+    """Mark the early setup of NAME as one that finishes. False when it is ready already."""
+    entry = next((e for e in store.everywhere(data) if e["name"] == name and e.get("state") != "removed"), None)
+    if entry is None:
+        raise Problem(f"no brief {name} on the queue")
+    p = entry.get("preparation") or {}
+    if p.get("state") in ("ready", "consumed"):
+        return False
+    if p.get("state") not in BUSY or not enabled(entry) or entry.get("deadLetter"):
+        raise Problem(f"{name} has no early setup under way" + (f" (it is {p['state']})" if p.get("state") else "")
+                      + ". `brief_queue.py preparation` shows those that are")
+    change(entry, p["state"], finish={"at": at, "by": by})
+    return True
+
+
 def barrier(data, entry):
     if entry.get("deadLetter") or entry.get("state") in ("done", "removed"):
         return "entry is set aside or withdrawn"
     if entry.get("intake", {}).get("pending"):
         return "intake is pending"
+    if finishes(entry):
+        return None
     selected = held_selection(data, entry)
-    if data.get("hold") and not selected:
-        return "queue held"
+    if planned_hold.held(data) and not selected and (why := planned_hold.stops(data, entry, "setup")):
+        return why
     if queue_order.has_turn(data, entry):
         return None
     if policy(data)["paused"] and not selected:
@@ -146,6 +171,8 @@ def eligible(data, e):
         return p["state"]
     if p.get("draining"):
         return "waiting for prior execution"
+    if planned_hold.pending(data):
+        return "a hold is planned"
     used = summary(data)
     if len(used["active"]) >= used["maxEarlySetups"]:
         return "concurrency limit"
@@ -206,7 +233,7 @@ def change(e, state, **extra):
     if state not in OPEN | TERMINAL:
         raise Problem("unknown early setup state")
     updated = {**p, "state": state, **extra}
-    for key in ("queueReadRetry", "blockedAt"):
+    for key in ("queueReadRetry", "blockedAt", "finish"):
         if key in extra and extra[key] is None:
             updated.pop(key, None)
     store.update_entry(e, preparation=updated)

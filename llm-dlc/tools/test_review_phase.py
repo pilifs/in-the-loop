@@ -941,6 +941,31 @@ class BriefQueueReviewFlowTest(unittest.TestCase):
         self.assertEqual(len(self.checkpoints), 1)
         self.assertIn("Keep the regression test.", (self.root / "llm-dlc/loops/held-work.md").read_text())
 
+    @cost("tool")
+    def test_a_hold_planned_after_one_brief_lets_the_one_beside_it_through_review_and_landing(self):
+        for name, workspace, *options in (("named", "ws", "--no-review"), ("beside", "ws-2"), ("later", "ws")):
+            brief = self.analysis / f"{name}.md"
+            brief.write_text(f"# The thing {name}\n")
+            self.data("add", brief, "kind=product", "cycles=1", f"workspace={workspace}", *options)
+        with mock.patch.dict(os.environ, STANDIN_MODES="idle"):   # each agent leaves what is written here, and a review finds nothing
+            out = self.data("next")
+            self.assertEqual((out["started"], [row["started"] for row in out["others"]]), ("named", ["beside"]))
+            self.assertEqual(self.data("hold", "--after", "named")["plannedHold"]["goesOn"], ["beside"])
+            for name, workspace in (("named", "ws"), ("beside", "ws-2")):
+                self.wait(name, kind="ended")
+                (self._ws(workspace) / f"{name}.txt").write_text(name)
+                self.jj("commit", "-m", f"The work of {name}", cwd=self._ws(workspace))
+            out = self.data("next", "--finished", "named")
+            self.assertEqual((out["done"], out["heldAfter"]), (["named"], "named"))
+            out = self.data("next", "--finished", "beside")
+            self.assertEqual((out["brief"], out["started"], out["others"][0]["heldAt"]), ("beside", "beside-review", "domain-start"))
+            self.wait("beside-review", kind="ended")
+            out = self.data("next", "--finished", "beside-review")
+            self.assertEqual((out["done"], out["brief"], out["heldAt"]), (["beside"], "later", "domain-start"))
+        self.assertEqual([(self.root / f"{name}.txt").read_text() for name in ("named", "beside")], ["named", "beside"])
+        self.assertEqual(len(self.checkpoints), 2)
+        self.assertFalse(self.run_dir("later").exists())
+
     def _review(self, name, mode):
         brief = self.analysis / f"{name}.md"
         brief.write_text("# A product change\n\nExercise the handover.\n")

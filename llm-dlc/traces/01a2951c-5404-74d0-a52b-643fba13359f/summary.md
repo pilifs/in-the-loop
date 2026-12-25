@@ -1268,6 +1268,30 @@ Outputs applied for 0 of the 1 job(s); 1 declared or produced none. 20261224-185
 
 change `vzmrwltxqvvu` · [log `b5bb78efd140`](https://terminalvalue.net/raw-traces/01a2951c-5404-74d0-a52b-643fba13359f/b5bb78efd14060d0603abb85f2d1f5cd6dc4ad7fecc50e89899c06f2f536838b.jsonl.gz)
 
+### Keep concurrent hold notes together and require Enter to reveal them
+
+change `lnlxkpxmxtxx` · [log `b7e1dd8cf4bc`](https://terminalvalue.net/raw-traces/01a2951c-5404-74d0-a52b-643fba13359f/b7e1dd8cf4bce8502c774e9ed8c2f8ed26dc58270d48d33bfda0449161261a70.jsonl.gz)
+
+Compare whole notes and report additions from the locked record. Join the existing hold after a competing first report or when a session has already removed its workspace copy. Keep the stored format and tell a session when the case stays private. Cancel disclosure on any nonempty reply and tolerate missing comparison metadata.
+
+Verified with synthetic cases, including five regressions seen on the parent. All 168 changed-quick suites, 163 saved cases, cost lint, guide checks and whitespace checks passed. Slower tests and full historical replay remain for the integrated line.
+
+### Preserve local edits when withdrawing a held collection
+
+change `plqnnzxrruwn` · [log `1e2b7d30c879`](https://terminalvalue.net/raw-traces/01a2951c-5404-74d0-a52b-643fba13359f/1e2b7d30c8792f2ac32aa88f46ed21950b1937a2857289f1bbb4d228d05580d2.jsonl.gz)
+
+Combine hold notes and the private prompt with staged collection. Check the collector's saved file digests, the prior contents of applied outputs and the shape of the files before undoing any writes. Preserve the original queue view when marking held jobs.
+
+Only an overlapping edit calls for taking results out during refresh. Preserve uncertainty for a missing reply and for refusals with multiple causes. The changed-quick selection passed all 173 suites with 1,675 tests, zero retries and 163 matching replays. Also checked the cost register, guide links and disposable recovery cases. Slower tests and full historical replay remain for the integrated line.
+
+### Protect pre-existing outputs when a receipt folder disappears
+
+change `upsszvxmqnot` · [log `02dbf44d5ee0`](https://terminalvalue.net/raw-traces/01a2951c-5404-74d0-a52b-643fba13359f/02dbf44d5ee076445a42c5459ec785b0102b2c295b38ed0e8e1155b761903873.jsonl.gz)
+
+Keep a private record of which jobs matched pre-existing local bytes. When a completed job has lost its checkout receipt, stop before undoing outputs if their ownership is unclear. Preserve this evidence across partial collection. A known job write can still be restored.
+
+Verified with removed receipts, unstamped records and partial collections in disposable checkouts. All 173 changed-quick suites, 163 saved cases, cost lint, guide checks and whitespace checks passed. Slow tests and full historical replay remain for the integrated line.
+
 ### Job results · 4 collected
 
 change `ouvsvkkzvkmx` · [log `5cf85c31e890`](https://terminalvalue.net/raw-traces/01a2951c-5404-74d0-a52b-643fba13359f/5cf85c31e890574f7da6372c45f5745514575839f587df818a6ed10e568908f0.jsonl.gz)

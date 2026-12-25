@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T17:09:09.187Z",
-  "ended": "2026-12-25T01:47:21.913Z",
-  "duration_seconds": 31093,
+  "ended": "2026-12-25T01:49:57.357Z",
+  "duration_seconds": 31248,
   "stats": {
     "turns": 87,
-    "api_calls": 518,
-    "tool_calls": 688,
+    "api_calls": 525,
+    "tool_calls": 695,
     "tool_errors": 13,
     "compactions": 5,
     "peak_context_tokens": 482353,
     "usage": {
-      "input_tokens": 1198,
-      "output_tokens": 610599,
-      "cache_read_input_tokens": 129367526,
-      "cache_creation_input_tokens": 1943077
+      "input_tokens": 1212,
+      "output_tokens": 616732,
+      "cache_read_input_tokens": 131481564,
+      "cache_creation_input_tokens": 1957365
     }
   },
   "tools": {
-    "Bash": 635,
+    "Bash": 642,
     "Monitor": 18,
     "TaskStop": 13,
     "ToolSearch": 8,
@@ -116,24 +116,24 @@
     {
       "index": 5,
       "started": "2026-12-25T01:08:32.012Z",
-      "ended": "2026-12-25T01:47:21.913Z",
+      "ended": "2026-12-25T01:49:57.357Z",
       "turns": 9,
-      "api_calls": 57,
+      "api_calls": 64,
       "usage": {
-        "input_tokens": 128,
-        "output_tokens": 80140,
-        "cache_read_input_tokens": 10248537,
-        "cache_creation_input_tokens": 274708
+        "input_tokens": 142,
+        "output_tokens": 86273,
+        "cache_read_input_tokens": 12362575,
+        "cache_creation_input_tokens": 288996
       },
-      "peak_context_tokens": 296259
+      "peak_context_tokens": 310547
     }
   ],
   "log": {
-    "sha256": "e9b70b3296c8e023f18e88bca693982b5b254066765ecdaf08f99f51d3dbe5c4",
-    "bytes": 5660764,
-    "lines": 5871,
+    "sha256": "cb2dde3debc23276284380bb0ef621e45ade297dbb6020c6a1da8688f0bf0bf9",
+    "bytes": 5710039,
+    "lines": 5932,
     "gzip_bytes": null,
-    "cutId": "a513a9c134990bc2d46226d89778c37893044e544c36d60dd868122a05ba8887",
+    "cutId": "fb3615a38fcbab61bd31d77b6cc159ada60319fd2d34bae8b84dcfea5d679959",
     "generation": 1,
     "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f"
   },
@@ -452,12 +452,44 @@
       "log_sha256": "b156b119e08f385a732fbaf811b659fc3fef996ab64e8564961054069c399bd1"
     },
     {
+      "change_id": "rvwvlpqpzslyzttpstntpmmtvlkkqpvs",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Halve the cost of observing open jobs and survive a malformed job file",
+      "body": "One visible head without a results folder made the observer list the results of all 373 heads. In a side by side run it happened by itself: 21.3 s and 227 MB for that reading, 2.2 s and 174 MB with this change. Such a head now keeps only its own identity.\n\nThe last commit of a job file, as of a given commit, never changes. The observer keeps those answers between its readings and asks Git only about the heads that moved. A repeated reading takes 2.3 to 2.7 s, 4.1 to 4.8 s before, and starts 22 programs, 95 before. Over 50 s on the real queue the follower used 14.7 s of CPU, 33.9 s before. Every other caller of the lifecycle view asks Git each time, as before.\n\nA job file with an unusable name, or an unusable name in its supersedes, stopped the whole observation. It is now one row, as in the pipeline's own view. A job without a usable name shows as unnamed- with a digest.\n\nThe answers for 250 open rows are the same as before at the same commits and clock. Each new test fails on the code before. Quick tests 180 of 180 and 164 replays passed. No slow tests ran.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "2009df68bc056f13ab9af2ae21ebdb185e14e35481fcc5ba18b7bcadfa3c27dc"
+    },
+    {
+      "change_id": "pzvvrkspxtyzqstuxpskkwpqotsqxoyy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Look at the ledger again soon after a wake during a pause",
+      "body": "The ledger's file changes before its commit can be read, so the follower looks again 0.2 seconds after a wake. During the pause between local readings it waited for the end of the pause instead, up to 15 seconds, or for the next ledger write.\n\nMeasured with the real ledger writer and wake in a made-up repository, always inside a pause: 3 of 222 commits were not in the store after one second, and 0 of 233 with this change. On the real queue the follower used 10.8 s of processor time in 50 s, where the version without a pause used 14.7 s, and no reading was thrown away.\n\nThe new unit test fails on the code before. Quick tests 172 of 172 and 164 replays agree. The slower tests have not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "047fee4dd4d4316690c894f1072414ddd3a84c4d1f256f0f4cd55e30bd1c5d42"
+    },
+    {
+      "change_id": "omzorsnnxwxpxmzlpuxzkkozmmwrrnmy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "proof-01-final · 1 passed, 1 failed",
+      "body": "Outputs applied for 1 of the 2 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261224-235943-proof-01-final-random-cut-92d3a100: failed: 1 failed step(s) in 24m14s, peak 688.6 MiB (estimated 25m00s, 6.0 GiB); 1 output file(s) changed 20261224-235943-proof-01-final-random-plain-f1b3e551: passed: 1 passed step(s) in 11m24s, peak 912.9 MiB (estimated 10m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
+      "log_sha256": "cfd80c5c586509579c8b4f29163ccacbc772f524ad527f062bbbb3c5a1ddf1f9"
+    },
+    {
       "change_id": "xsvuoyrrrozusxkyotqvosqwsrlnnqpo",
       "commit_id": null,
       "immutable": false,
       "summary": "Keep any job file with a wrong type from ending the queue",
       "body": "The view and the runner sort, count and look up by what a job file says before anything validates it. A priority of \"high\", a number for submitted, supersedes, needs, labels or steps, or a list where a text belongs ended both with an error, and with them the queue of every workspace, as a number for an id had.\n\nEvery file of the queue now has the types of its fields checked where it is read, against the two job schemas. One that differs is no job: the view shows one invalid row with the field and the value, and the runner says so once and goes on. That holds however many workspaces have the file, where each used to give a row and a warning at every scan. Another commit's good version of the file still runs. A field that no schema names, as a later format may have, is left alone.\n\nVerified on a queue of 1,193 files, each with one field of one format given one wrong type, beside two good jobs: 1,193 invalid rows, each said once, and both jobs passed. Before, the view and the runner failed. Files with strange values of the right types did not stop either. All 4,396 real job files pass, in about 0.06 s. Quick tests 173 of 173 and 168 replays agree. The slower tests have not run. A text with half a Unicode character still ends the view, which is not a matter of types.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
       "log_sha256": "e9b70b3296c8e023f18e88bca693982b5b254066765ecdaf08f99f51d3dbe5c4"
+    },
+    {
+      "change_id": "qtzyvuyymlsyxnlsownyztrswqmyvtwx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Merge the line into the check of a job file's types",
+      "body": "Milestone 3 of the operational store landed with a change on the line beside the new function in jobs/pipeline.py. Both stay as they are.\n\nChecked on the merged state: the queue of 1,193 files with one wrong type each gives 1,193 invalid rows and both good jobs pass, and the store's observation of open jobs shows a malformed file as one row in seven cases. Quick tests 177 of 177 and 168 replays agree. The slower tests have not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "cb2dde3debc23276284380bb0ef621e45ade297dbb6020c6a1da8688f0bf0bf9"
     }
   ],
   "logs": {
@@ -467,6 +499,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "21c80610be66ea13c46b216ae65b5634e1c71f9c59c47ed06efefe4720204b83",
+      "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
+      "generation": 1
+    },
+    "047fee4dd4d4316690c894f1072414ddd3a84c4d1f256f0f4cd55e30bd1c5d42": {
+      "bytes": 5327573,
+      "lines": 5601,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "43485307903ac2f5466442615494ad32e69071add098eadaa7464988d60e3a0c",
       "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
       "generation": 1
     },
@@ -485,6 +526,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "bb3108c2777fdaf893b7d0bbfb8d6369f81de05cf85609a07759ad0a1273cf6c",
+      "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
+      "generation": 1
+    },
+    "2009df68bc056f13ab9af2ae21ebdb185e14e35481fcc5ba18b7bcadfa3c27dc": {
+      "bytes": 4922074,
+      "lines": 5215,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "653bccbf7356f2fbcd655673f2899b33d2bede03a5693e8c0c4182315b70e493",
       "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
       "generation": 1
     },
@@ -596,12 +646,30 @@
       "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
       "generation": 1
     },
+    "9f39abdbdc096960baa7c58ba23bfbd20ced18d9e938af377af198771219a11d": {
+      "bytes": 4939683,
+      "lines": 5242,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "aa891fabce7ff15819a51bb4caa3856639bc48c3739d03827cd664d3061196ca",
+      "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
+      "generation": 1
+    },
     "adf4b64e7f7d8a57cafc35050ede63cc9cd2b420a2328aea126d64f381b0b78d": {
       "bytes": 2136829,
       "lines": 2208,
       "gzip_bytes": null,
       "url": null,
       "cutId": "efbea243428d69d01da33a04c8f53714a3485faa023e4cbdf21c97ea126a72b7",
+      "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
+      "generation": 1
+    },
+    "b156b119e08f385a732fbaf811b659fc3fef996ab64e8564961054069c399bd1": {
+      "bytes": 5102951,
+      "lines": 5386,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "e3fd7f223eded85ea2493dfbbc311747ff07e7bc6e6d1c2f08b218d0eb905731",
       "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
       "generation": 1
     },
@@ -668,6 +736,15 @@
       "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
       "generation": 1
     },
+    "cfd80c5c586509579c8b4f29163ccacbc772f524ad527f062bbbb3c5a1ddf1f9": {
+      "bytes": 5634614,
+      "lines": 5844,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "b72ed030ad979eb77c910489ba94b600035d7c70a4f0d0a9e28cd52a19c51bc1",
+      "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
+      "generation": 1
+    },
     "deabcc18531a0f69277230aa31fc23dbdbf802077808b6231ed3d8caf6a48793": {
       "bytes": 3182010,
       "lines": 3548,
@@ -683,6 +760,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "3c26179d27b5995e5432e886ebcc6401909fbc170cdef650fcd1faf41bed0029",
+      "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
+      "generation": 1
+    },
+    "e9b70b3296c8e023f18e88bca693982b5b254066765ecdaf08f99f51d3dbe5c4": {
+      "bytes": 5660764,
+      "lines": 5871,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "a513a9c134990bc2d46226d89778c37893044e544c36d60dd868122a05ba8887",
       "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
       "generation": 1
     },
@@ -722,30 +808,12 @@
       "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
       "generation": 1
     },
-    "9f39abdbdc096960baa7c58ba23bfbd20ced18d9e938af377af198771219a11d": {
+    "cb2dde3debc23276284380bb0ef621e45ade297dbb6020c6a1da8688f0bf0bf9": {
       "url": null,
-      "bytes": 4939683,
-      "lines": 5242,
+      "bytes": 5710039,
+      "lines": 5932,
       "gzip_bytes": null,
-      "cutId": "aa891fabce7ff15819a51bb4caa3856639bc48c3739d03827cd664d3061196ca",
-      "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
-      "generation": 1
-    },
-    "b156b119e08f385a732fbaf811b659fc3fef996ab64e8564961054069c399bd1": {
-      "url": null,
-      "bytes": 5102951,
-      "lines": 5386,
-      "gzip_bytes": null,
-      "cutId": "e3fd7f223eded85ea2493dfbbc311747ff07e7bc6e6d1c2f08b218d0eb905731",
-      "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
-      "generation": 1
-    },
-    "e9b70b3296c8e023f18e88bca693982b5b254066765ecdaf08f99f51d3dbe5c4": {
-      "url": null,
-      "bytes": 5660764,
-      "lines": 5871,
-      "gzip_bytes": null,
-      "cutId": "a513a9c134990bc2d46226d89778c37893044e544c36d60dd868122a05ba8887",
+      "cutId": "fb3615a38fcbab61bd31d77b6cc159ada60319fd2d34bae8b84dcfea5d679959",
       "stream": "1167654a-07b1-4880-bd64-40bfa24aea1f",
       "generation": 1
     }

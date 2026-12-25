@@ -340,11 +340,11 @@ class OpenCode:
         with suppress(OSError, HTTPException, Problem):
             self.http(path + "/interrupt?resume=false", method="POST", discard=True, timeout=1)
 
-    def snapshot(self, native):
+    def snapshot(self, native, *, deadline=None):
         path = "session/" + native["id"]
         # Read the session last. Its outcome can refer to the previous
         # execution until the server projects the new idle marker.
-        messages = opencode_messages.settled(self.http, path + "/message")
+        messages = opencode_messages.settled(self.http, path + "/message", deadline=deadline)
         inbox = self.http(path + "/inbox")
         return dict(messages=messages, inbox=inbox, info=self.http(path))
 
@@ -402,7 +402,7 @@ class OpenCode:
         deadline = time.monotonic() + (timeout if operation == "compact" else 30)
         cut = None
         while time.monotonic() < deadline:
-            snapshot = self.snapshot(native)
+            snapshot = self.snapshot(native, deadline=deadline)
             checkpoint, observed = opencode_messages.observe(native, record["checkpoint"], pending, cut=cut, **snapshot)
             if observed.call and not cut:
                 require((capture or on_tool) and not observed.finished, "unexpected or missed OpenCode shell")
@@ -423,8 +423,9 @@ def wait_for_skills(client, skills, deadline):
     while True:
         rows = client.http("skill")
         own = sum(map(offline_policy.built_in, rows))
-        if (own and len(rows) - own >= len(skills)) or time.monotonic() >= deadline:
+        if own and len(rows) - own >= len(skills):
             return offline_policy.verify_registered("opencode", skills, rows)
+        require(time.monotonic() < deadline, "incomplete OpenCode skill registry")
         time.sleep(.04)
 
 
@@ -451,7 +452,7 @@ def opencode_worker(command, binding, env, *, skills=None):
             time.sleep(.04)
         try:
             if skills is not None:
-                wait_for_skills(client, skills, deadline)
+                client.denied_skills = wait_for_skills(client, skills, deadline)
             yield client
         except BaseException:
             if binding.record.get("pending"):

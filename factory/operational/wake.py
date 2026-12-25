@@ -29,11 +29,18 @@ def _relevant(names, data):
     return False
 
 
-def _wait(fd, names, seconds):
+def _wait(fd, names, seconds, extra_fd):
     deadline = time.monotonic() + seconds
     poll = select.poll()
     poll.register(fd, select.POLLIN)
-    while (left := deadline - time.monotonic()) > 0 and poll.poll(max(1, int(left * 1000))):
+    if extra_fd is not None:
+        poll.register(extra_fd, select.POLLIN)
+    while (left := deadline - time.monotonic()) > 0:
+        ready = poll.poll(max(1, int(left * 1000)))
+        if not ready:
+            break
+        if any(wd == extra_fd for wd, _ in ready):
+            return True  # The owner of the checkout watch drains and re-arms it.
         try:
             if _relevant(names, os.read(fd, 65536)):
                 return True
@@ -43,7 +50,7 @@ def _wait(fd, names, seconds):
 
 
 @contextmanager
-def watch(path: Path, policy=()):
+def watch(path: Path, policy=(), *, extra_fd=lambda: None):
     """Observe only the database and WAL. Reading a WAL database can itself change its -shm file."""
     libc = ctypes.CDLL(None)
     fd = -1
@@ -70,7 +77,7 @@ def watch(path: Path, policy=()):
             # Includes an absent directory or watch quota. Retry registration after a bounded sleep.
             wait = lambda seconds=LIVENESS: time.sleep(min(seconds, 1.0))
         else:
-            wait = lambda seconds=LIVENESS: _wait(fd, names, seconds)
+            wait = lambda seconds=LIVENESS: _wait(fd, names, seconds, extra_fd())
         yield wait
     finally:
         if fd >= 0:

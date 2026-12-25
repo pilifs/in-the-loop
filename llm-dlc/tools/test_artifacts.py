@@ -1356,6 +1356,52 @@ class Harness(Case):
         self.assertGreaterEqual(len(measured), 8)
 
 
+class Quick(unittest.TestCase):
+    """What needs no journal of its own."""
+    def setUp(self):
+        self.dir = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.enterContext(mock.patch.dict(os.environ, {
+            "ITL_ORIGINALS_HOME": str(self.dir), "ITL_ORIGINALS_STORE": f"dir:{self.dir / 'store'}", "ITL_TRANSFERS_HOME": str(self.dir / "transfers")}))
+        self.enterContext(mock.patch.object(os, "fsync", lambda fd: None))
+        for name in ("ITL_ORIGINALS_OFF", "ITL_ORIGINALS_UPLOAD", "ITL_DEFAULT_CHECKOUT"):
+            os.environ.pop(name, None)
+
+    def test_a_fresh_machine_asks_only_for_what_was_captured_at_the_time_it_names(self):
+        ids = ["20261224T235959Z-0000010000000000", "20261225T000031Z-0000020000000000", "20261225T140000Z-0000030000000000"]
+        records = [{"id": i, "kind": "run-record", "access": "restricted", "custody": {"state": "remote_verified"}} for i in ids]
+        for record in records:
+            path = self.dir / "store" / artifacts.BUCKETS["ordinary"] / f"restricted/occurrences/{artifacts.id_date(record['id'])}/{record['id']}.json"
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(json.dumps(record))
+        journal = mock.Mock(rows=lambda: records)
+        for captured, found in ("", ids), ("20261225", ids[1:]), ("20261225T00", ids[1:2]), ("20261226", []):
+            reader = Reader(cache=self.dir / f"cache-{captured}")
+            with mock.patch.object(reader, "_get_json", side_effect=reader._get_json) as asked:
+                self.assertEqual([d["id"] for d in reader.find(captured=captured)], found)
+            self.assertEqual(asked.call_count, len(found))
+            self.assertEqual([d["id"] for d in Reader(cache=self.dir / "here", journal=journal, offline=True).find(captured=captured)], found)
+        with contextlib.redirect_stderr(io.StringIO()) as said, self.assertRaises(SystemExit):
+            artifacts.main(["list", "--captured", "2026"])
+        self.assertIn("at least its day", said.getvalue())
+
+    def test_a_service_starts_the_uploader_in_a_unit_of_its_own_and_otherwise_as_everybody_does(self):
+        words = [sys.executable, str(Path(artifacts.__file__).resolve()), "upload", "--drain", "--stay"]
+        with mock.patch("subprocess.Popen") as popen, mock.patch("subprocess.run") as run:
+            run.return_value.returncode = 0
+            self.assertTrue(artifacts.kick(own_unit=True))
+            [argv], how = run.call_args
+            self.assertEqual((argv[:4], argv[argv.index("--") + 1:]), (["systemd-run", "--user", "--quiet", "--collect"], words))
+            self.assertIn("--setenv=ITL_ORIGINALS_HOME", argv)    # a name only: the value stays out of the process list
+            self.assertEqual(how["env"]["ITL_ORIGINALS_HOME"], str(self.dir))
+            popen.assert_not_called()
+            for run.return_value.returncode, run.side_effect in (1, None), (0, FileNotFoundError("no systemd-run")):
+                self.assertTrue(artifacts.kick(own_unit=True))
+                self.assertEqual(popen.call_args.args[0], words)
+            run.reset_mock()
+            self.assertTrue(artifacts.kick())
+            run.assert_not_called()
+
+
 class Signing(unittest.TestCase):
     def test_the_signature_agrees_with_the_trace_uploaders(self):
         """The same request signed by sync.py's R2Client and by R2Store: one contract, two callers."""

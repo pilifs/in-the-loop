@@ -223,32 +223,6 @@ Each entry has an id (`VF-NNN`, never reused). Nobody types a new number: an ent
 - **To decide (the user)**: whether a test run with the network on may count as evidence. VF-135 records the principle that tests run only on what setup prepared, and none of its options allows the network during a test. Such a run could be kept as a labelled check beside the offline evidence. Whether the network would have made V03's test pass has not been tried.
 - **Closes when**: the rule is in both pages, and a later setup that meets such a test stops after one fallback, reports "needs network" and leaves the choice to the user.
 
-### VF-139: no single command says "hold the queue once this running brief is done", and each route to it has a trap
-
-- **Importance**: 3
-- **Status**: open for the command. The guide now names the way that works for a brief from intake, what it stops and how an early setup keeps its permit (2026-12-23). For the owner of the brief queue. It matters more since several briefs run side by side: `holdAfter` then stops every workspace once its own brief is done.
-- **Raised**: 2026-12-22 on `claude-vm` by the watcher (session `6c5c7798…`). The user asked to hold after `registered-schedule-checks` to update the `itl` version. Its domain was running, and the early setup of `boot-v01-v10-organic` ran beside it.
-- **Found**:
-  - **`holdAfter` says what was meant and is refused.**
-    - `intake update registered-schedule-checks --set holdAfter=yes` answers "a review amendment needs a stopped domain and its selected completion".
-    - `set` accepts only `run` and `generatorRun` for a brief that came through intake and sends the caller back to `intake update`.
-    - The setting is read only when the brief completes, so storing it earlier would not disturb the run. VF-137 made it possible for a stopped domain only.
-    - Once `next --finished` has run for that domain it is refused again: "a handover has already been requested for this domain leg". So it can be set only between the end of the domain and its handover.
-  - **A plain `hold` stops the running brief too, at its next phase.** Its domain runs to the end. Then `next --finished` answers `heldAt: review-start`, and the final pass would stop the same way (`_held` in `brief_queue.py`, before the review and before `_launch_final`).
-    - An earlier version of this finding said the brief goes on to its review, final pass and landing. That was wrong, and the watcher had told the user so. The run skill's `queue.md` says that a hold "pauses the queue between briefs" and lists generation, setup and domain runs as what it stops, without the review.
-    - What worked on 2026-12-22: `resume`, `next --finished registered-schedule-checks`, then `hold` again. Nothing else started, but nothing recorded the user's intent while the hold was off. A plain `next` in place of `next --finished` started nothing and left the queue open for a minute. A final pass would need the same steps again.
-  - **Both routes stop an early setup that is under way.**
-    - Under a hold its permit ends ("queue held"). Behind a brief with `holdAfter=yes` it ends as well ("behind holdAfter"). Its waiting jobs then stay in the queue and its session cannot be continued.
-    - `preparation --allow-held NAME` gives the permit back, for one named setup, and only after the hold exists. `hold` does not say which setup it has just stopped.
-    - The exemption is tied to that one hold, so a hold set again needs `--allow-held` again. Without it, `next --finished` on a setup that has ended answers "queue held". It is also tied to the active family and the list of `holdAfter` briefs. Setting `holdAfter` on any live brief, or a change of family, drops it.
-  - **The queue cannot show the difference between a hold that is coming and one that has arrived.** `status` says "HELD since" from the moment of the command, while the brief may run for hours more.
-- **Needs**: one command that records the intent while briefs run, for example `hold --after NAME [--finish-setup NAME ...]`.
-  - It is accepted while NAME is running, lasts across sessions, and takes effect when NAME has landed.
-  - It names every early setup it would stop, and keeps those the user lets finish until they are ready, whatever else changes in the queue.
-  - `status` shows it as planned until it takes effect.
-  - Until then, `queue.md` and the refusals should say that `hold` also stops the running brief's review and final pass, and name `preparation --allow-held`.
-- **Closes when**: on a queue with a running domain and a running early setup, one command records the hold. The brief then goes through its review and landing, the setup reaches `ready`, and nothing else starts. A test covers this, and one covers a new `holdAfter` that leaves the setup's permit intact.
-
 ### VF-135: tests that download their own dependencies at run time cannot be made ready, so their cases fall back to jars alone
 
 - **Importance**: 3
@@ -1004,6 +978,31 @@ Streams that remember a failure and rethrow the same instance make the first cas
       resumed the private setup by name after collection. Spring-01’s domain landing succeeded but a
       separate handover lost the race to a projection. The queue now reports the two outcomes separately.
     - **Remaining open items (7, 9b, plus mid-run isolation & hygiene):** commissioned in [`llm-dlc/loops/21-writer-hardening.md`](../llm-dlc/loops/21-writer-hardening.md).
+
+### VF-139: no single command says "hold the queue once this running brief is done", and each route to it has a trap
+
+- **Status**: closed 2026-12-25. `brief_queue.py hold --after NAME [--finish-setup NAME ...]` records the hold while briefs run (`planned_hold.py`). `status` shows it as planned until it takes effect. Every brief whose domain run has started by then still goes through its review, final pass and landing, and with several named the hold waits for the last. A setup that may finish keeps its permit until it is ready, whatever changes in the queue. A test takes a queue with a running domain and a running early setup through one such command, and another sets a new `holdAfter` and leaves the permit intact. A plain `hold` still stops every brief at its next phase. It now names the setups it stops, and the refusal of `holdAfter` names the new command.
+- **Raised**: 2026-12-22 on `claude-vm` by the watcher (session `6c5c7798…`). The user asked to hold after `registered-schedule-checks` to update the `itl` version. Its domain was running, and the early setup of `boot-v01-v10-organic` ran beside it.
+- **Found**:
+  - **`holdAfter` says what was meant and is refused.**
+    - `intake update registered-schedule-checks --set holdAfter=yes` answers "a review amendment needs a stopped domain and its selected completion".
+    - `set` accepts only `run` and `generatorRun` for a brief that came through intake and sends the caller back to `intake update`.
+    - The setting is read only when the brief completes, so storing it earlier would not disturb the run. VF-137 made it possible for a stopped domain only.
+    - Once `next --finished` has run for that domain it is refused again: "a handover has already been requested for this domain leg". So it can be set only between the end of the domain and its handover.
+  - **A plain `hold` stops the running brief too, at its next phase.** Its domain runs to the end. Then `next --finished` answers `heldAt: review-start`, and the final pass would stop the same way (`_held` in `brief_queue.py`, before the review and before `_launch_final`).
+    - An earlier version of this finding said the brief goes on to its review, final pass and landing. That was wrong, and the watcher had told the user so. The run skill's `queue.md` says that a hold "pauses the queue between briefs" and lists generation, setup and domain runs as what it stops, without the review.
+    - What worked on 2026-12-22: `resume`, `next --finished registered-schedule-checks`, then `hold` again. Nothing else started, but nothing recorded the user's intent while the hold was off. A plain `next` in place of `next --finished` started nothing and left the queue open for a minute. A final pass would need the same steps again.
+  - **Both routes stop an early setup that is under way.**
+    - Under a hold its permit ends ("queue held"). Behind a brief with `holdAfter=yes` it ends as well ("behind holdAfter"). Its waiting jobs then stay in the queue and its session cannot be continued.
+    - `preparation --allow-held NAME` gives the permit back, for one named setup, and only after the hold exists. `hold` does not say which setup it has just stopped.
+    - The exemption is tied to that one hold, so a hold set again needs `--allow-held` again. Without it, `next --finished` on a setup that has ended answers "queue held". It is also tied to the active family and the list of `holdAfter` briefs. Setting `holdAfter` on any live brief, or a change of family, drops it.
+  - **The queue cannot show the difference between a hold that is coming and one that has arrived.** `status` says "HELD since" from the moment of the command, while the brief may run for hours more.
+- **Needs**: one command that records the intent while briefs run, for example `hold --after NAME [--finish-setup NAME ...]`.
+  - It is accepted while NAME is running, lasts across sessions, and takes effect when NAME has landed.
+  - It names every early setup it would stop, and keeps those the user lets finish until they are ready, whatever else changes in the queue.
+  - `status` shows it as planned until it takes effect.
+  - Until then, `queue.md` and the refusals should say that `hold` also stops the running brief's review and final pass, and name `preparation --allow-held`.
+- **Closes when**: on a queue with a running domain and a running early setup, one command records the hold. The brief then goes through its review and landing, the setup reaches `ready`, and nothing else starts. A test covers this, and one covers a new `holdAfter` that leaves the setup's permit intact.
 
 ### VF-146: two kinds of Claude Code log entries are left out of the session logs
 

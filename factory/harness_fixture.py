@@ -166,9 +166,9 @@ class WorkerProvider(Provider):
 
     def respond(self, stage, body):
         context = json.dumps(body["messages"])
+        policy.verify_context(self.server.skills, body, denied=self.server.denied, require_selected=stage == "first")
         if stage == "first":
             request = self.server.request_data
-            policy.verify_context(self.server.skills, body)
             require(json.dumps(request["prompt"])[1:-1] in context, "wrong fixture input")
             if request["fresh"]:
                 text = (TREE / "CLAUDE.md").read_text().strip()

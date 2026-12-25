@@ -12,49 +12,65 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T21:48:47.949Z",
-  "ended": "2026-12-24T22:06:11.769Z",
-  "duration_seconds": 1044,
+  "ended": "2026-12-25T01:37:06.059Z",
+  "duration_seconds": 13698,
   "stats": {
-    "turns": 3,
-    "api_calls": 32,
-    "tool_calls": 84,
-    "tool_errors": 0,
-    "compactions": 0,
-    "peak_context_tokens": 320645,
+    "turns": 8,
+    "api_calls": 60,
+    "tool_calls": 153,
+    "tool_errors": 2,
+    "compactions": 1,
+    "peak_context_tokens": 323736,
     "usage": {
-      "input_tokens": 66,
-      "output_tokens": 50575,
-      "cache_read_input_tokens": 7008032,
-      "cache_creation_input_tokens": 299094
+      "input_tokens": 128,
+      "output_tokens": 106237,
+      "cache_read_input_tokens": 12384184,
+      "cache_creation_input_tokens": 876473
     }
   },
   "tools": {
-    "Bash": 83,
-    "AskUserQuestion": 1
+    "Bash": 150,
+    "AskUserQuestion": 1,
+    "TaskStop": 1,
+    "ToolSearch": 1
   },
   "files_touched": [],
   "context_windows": [
     {
       "index": 0,
       "started": "2026-12-24T21:48:47.949Z",
-      "ended": "2026-12-24T22:06:11.769Z",
-      "turns": 3,
-      "api_calls": 32,
+      "ended": "2026-12-24T23:59:43.542Z",
+      "turns": 4,
+      "api_calls": 35,
       "usage": {
-        "input_tokens": 66,
-        "output_tokens": 50575,
-        "cache_read_input_tokens": 7008032,
-        "cache_creation_input_tokens": 299094
+        "input_tokens": 74,
+        "output_tokens": 51793,
+        "cache_read_input_tokens": 7673685,
+        "cache_creation_input_tokens": 601279
       },
-      "peak_context_tokens": 320645
+      "peak_context_tokens": 323736
+    },
+    {
+      "index": 1,
+      "started": "2026-12-25T00:29:23.721Z",
+      "ended": "2026-12-25T01:37:06.059Z",
+      "turns": 4,
+      "api_calls": 25,
+      "usage": {
+        "input_tokens": 54,
+        "output_tokens": 54444,
+        "cache_read_input_tokens": 4710499,
+        "cache_creation_input_tokens": 275194
+      },
+      "peak_context_tokens": 296745
     }
   ],
   "log": {
-    "sha256": "5086a1fc64694065b16cb591b71cbde202a4c91f8452e739a9be0f139eb4d268",
-    "bytes": 781871,
-    "lines": 552,
+    "sha256": "8c8273ee7ad305e6ae818c2a2b34c2498d473b720c84aae9682096429259a414",
+    "bytes": 1495219,
+    "lines": 1071,
     "gzip_bytes": null,
-    "cutId": "ac2bd3d2ccf904737f5f12f112bd519e64301a704ca623738e25dc8145e9b6e2",
+    "cutId": "f3fcb815cdf343939514c8d1ed505b4da43c90416c39c47a485123a9b9ff2626",
     "generation": 1,
     "stream": "b5d66f34-18d6-4ccb-8bbc-f4298dc10098"
   },
@@ -67,6 +83,22 @@
       "summary": "setup-three-builds-trial U33-landed-tests · 1 job passed",
       "body": "Outputs applied for 1 of the 1 job(s). 20261223-233000-setup-three-builds-t-u33-landed-tests-8f925ebd: passed: 1 passed step(s) in 0.8s, peak 40.6 MiB (estimated 2m00s, 1.0 GiB); 6 output file(s) changed Applied 6 output(s). Collected by the shared verification keeper.",
       "log_sha256": "5086a1fc64694065b16cb591b71cbde202a4c91f8452e739a9be0f139eb4d268"
+    },
+    {
+      "change_id": "vmsvxusyxntusumtkxxnqmwrnlqlzsrn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "proof-01-final · 9 passed",
+      "body": "Outputs applied for 9 of the 9 job(s). 20261224-235943-proof-01-final-random-calendar-f8b28f8e: passed: 1 passed step(s) in 37m48s, peak 1.1 GiB (estimated 40m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261224-235943-proof-01-final-random-collections-a692c375: passed: 1 passed step(s) in 8m11s, peak 566.1 MiB (estimated 35m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261224-235943-proof-01-final-random-cut-pairs-f22da8f3: passed: 1 passed step(s) in 30m12s, peak 547.1 MiB (estimated 25m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261224-235943-proof-01-final-random-ends-3a9a5761: passed: 1 passed step(s) in 6m15s, peak 583.7 MiB (estimated 10m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261224-235943-proof-01-final-random-floats-6e5baaf3: passed: 1 passed step(s) in 4m14s, peak 473.1 MiB (estimated 15m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261224-235943-proof-01-final-random-identities-1309df75: passed: 1 passed step(s) in 9m30s, peak 863.6 MiB (estimated 12m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261224-235943-proof-01-final-random-inputs-559082af: passed: 1 passed step(s) in 32m03s, peak 832.6 MiB (estimated 25m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261224-235943-proof-01-final-random-library-0e2c20cb: passed: 1 passed step(s) in 13m51s, peak 591.7 MiB (estimated 25m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261224-235943-proof-01-final-random-objects-40d7e70d: passed: 1 passed step(s) in 5m38s, peak 502.9 MiB (estimated 10m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
+      "log_sha256": "d7ab7a76ea689c37b8143962fae5a7ac8563e93175d88f8fc69243c2269b9be2"
+    },
+    {
+      "change_id": "omzorsnnxwxpxmzlpuxzkkozmmwrrnmy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "proof-01-final · 1 passed, 1 failed",
+      "body": "Outputs applied for 1 of the 2 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261224-235943-proof-01-final-random-cut-92d3a100: failed: 1 failed step(s) in 24m14s, peak 688.6 MiB (estimated 25m00s, 6.0 GiB); 1 output file(s) changed 20261224-235943-proof-01-final-random-plain-f1b3e551: passed: 1 passed step(s) in 11m24s, peak 912.9 MiB (estimated 10m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
+      "log_sha256": "8c8273ee7ad305e6ae818c2a2b34c2498d473b720c84aae9682096429259a414"
     }
   ],
   "logs": {
@@ -76,6 +108,24 @@
       "lines": 552,
       "gzip_bytes": null,
       "cutId": "ac2bd3d2ccf904737f5f12f112bd519e64301a704ca623738e25dc8145e9b6e2",
+      "stream": "b5d66f34-18d6-4ccb-8bbc-f4298dc10098",
+      "generation": 1
+    },
+    "d7ab7a76ea689c37b8143962fae5a7ac8563e93175d88f8fc69243c2269b9be2": {
+      "url": null,
+      "bytes": 1427651,
+      "lines": 1022,
+      "gzip_bytes": null,
+      "cutId": "f479e8f8d83cb00625f1dde9b2b3030d0cd6b1994d068b97349312f68beab250",
+      "stream": "b5d66f34-18d6-4ccb-8bbc-f4298dc10098",
+      "generation": 1
+    },
+    "8c8273ee7ad305e6ae818c2a2b34c2498d473b720c84aae9682096429259a414": {
+      "url": null,
+      "bytes": 1495219,
+      "lines": 1071,
+      "gzip_bytes": null,
+      "cutId": "f3fcb815cdf343939514c8d1ed505b4da43c90416c39c47a485123a9b9ff2626",
       "stream": "b5d66f34-18d6-4ccb-8bbc-f4298dc10098",
       "generation": 1
     }

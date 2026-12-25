@@ -21,6 +21,8 @@ from unittest import mock
 
 from factory.base import decided
 from factory.briefs import brief_queue
+from factory.briefs import planned_hold
+from factory.briefs import queue_history
 import test_single_run
 
 sys.path.append(str(Path(__file__).resolve().parents[2] / "lib/tools"))
@@ -201,7 +203,7 @@ class HeldQueue(unittest.TestCase):
         return json.loads(out.getvalue()) if out.getvalue().lstrip().startswith("{") else out.getvalue()
 
 
-class SideBySide(HeldQueue):
+class TwoWorkspaces(HeldQueue):
     """Briefs `a` and `c` share a workspace and `b` has its own. A run is at work until `next --finished` names it."""
 
     def setUp(self):
@@ -218,6 +220,8 @@ class SideBySide(HeldQueue):
 
         self.enterContext(mock.patch.object(brief_queue, "step", step))
 
+
+class SideBySide(TwoWorkspaces):
     def test_one_next_starts_every_free_workspace_and_a_finish_speaks_for_its_own_brief(self):
         out = self.queue("next")
         self.assertEqual((out["started"], out["others"]), ("a", [{"brief": "b", "started": "b"}]), "c waits for its workspace")
@@ -716,6 +720,168 @@ class TheHoldAfter(HeldQueue):
         self.assertIn("ended is done", hold["reason"])
         self.queue("resume")
         self.assertEqual(self.queue("next")["started"], "waiting", "the hold is ended as any other")
+
+
+class ThePlannedHold(TwoWorkspaces):
+    """`hold --after NAME` while briefs run (VF-139): nothing at work is interrupted, and nothing else starts."""
+
+    LAND = ["domain-land", "checkpoint", "cleanup"]
+
+    def setUp(self):
+        super().setUp()
+        self.enterContext(mock.patch("os.fsync", new=lambda fd: None))   # nothing here is about a power cut
+        self.enterContext(mock.patch.object(brief_queue.run_common, "enclosing_loop", lambda *a: None))
+        self.queue("next")
+        self.steps.clear()
+
+    def refused(self, *args):
+        with contextlib.redirect_stderr(io.StringIO()) as said:
+            self.assertEqual(brief_queue.main(list(args), root=self.root), 1)
+        return said.getvalue()
+
+    def stops(self, name, phase):
+        data = brief_queue.read(self.root)
+        return planned_hold.stops(data, next(e for e in data["entries"] if e["name"] == name), phase)
+
+    def test_it_takes_effect_when_the_brief_has_landed_and_the_one_beside_it_still_lands(self):
+        plan = self.queue("hold", "--after", "a", "--reason", "update itl")["plannedHold"]
+        self.assertEqual((plan["awaited"], plan["goesOn"], plan["reason"]), (["a"], ["b"], "update itl"))
+        said = self.queue("status")
+        self.assertRegex(said, "HOLD PLANNED since .*: update itl; it takes effect when a has landed")
+        self.assertIn("b goes on to the landing under the hold", said)
+        self.assertNotIn("HELD since", said)
+        self.assertNotIn("hold", self.queue("status", "--json"))
+        self.assertEqual([self.stops(name, phase) for name in "ab" for phase in ("domain", "review", "final")], [None] * 6)
+
+        out = self.queue("next", "--finished", "a")
+        self.assertEqual((out["done"], out["heldAfter"], out["heldAt"], out["brief"]), (["a"], "a", "domain-start", "c"))
+        self.assertRegex(out["hold"]["reason"], r"update itl \(planned .*, after a\)")
+        self.assertRegex(self.queue("status"), "HELD since .*\n  b goes on to the landing under the hold")
+        self.assertEqual([self.stops("b", phase) for phase in ("domain", "review", "final")], [None] * 3, "a restart and its review")
+        self.assertEqual([self.stops("c", phase) for phase in ("domain", "review")], ["queue held"] * 2)
+        data = brief_queue.read(self.root)
+        self.assertEqual([planned_hold.goes_on(data, run) for run in ("b", "c", "another", None)], [True, False, False, False], "whose end wakes the queue")
+        self.assertEqual(self.queue("next", "--finished", "b")["done"], ["b"])
+        self.assertEqual(self.queue("next")["heldAt"], "domain-start")
+        self.assertEqual(self.steps, [f"{name}: {step}" for name in "ab" for step in self.LAND], "nothing else has started")
+
+        self.assertTrue(self.queue("resume")["resumed"])
+        self.assertNotIn("plannedHold", brief_queue.read(self.root))
+        self.assertEqual(self.queue("next")["started"], "c")
+
+    def test_with_two_briefs_named_the_workspace_of_the_first_waits_for_the_other(self):
+        self.queue("hold", "--after", "a", "b")
+        out = self.queue("next", "--finished", "a")
+        self.assertEqual((out["done"], "heldAfter" in out), (["a"], False))
+        waits, = [row for row in [out, *out["others"]] if row["brief"] == "c"]
+        self.assertEqual((waits["heldAt"], waits["plannedHold"]["over"], waits["plannedHold"]["awaited"]), ("domain-start", ["a"], ["b"]))
+        self.assertIn("a is over, and the queue is to be held after b too", waits["next"])
+        self.assertIn("takes effect when b has landed (a already is over)", self.queue("status"))
+        out = self.queue("next", "--finished", "b")
+        self.assertEqual((out["done"], out["heldAfter"], bool(out["hold"])), (["b"], "a, b", True))
+        self.assertEqual(self.steps, [f"{name}: {step}" for name in "ab" for step in self.LAND])
+
+    def test_a_brief_named_that_waits_behind_another_named_one_still_gets_its_turn(self):
+        self.queue("hold", "--after", "a", "c")
+        self.assertEqual(self.queue("next", "--finished", "a")["started"], "c")
+        self.assertEqual(self.queue("next", "--finished", "c")["heldAfter"], "a, c")
+
+    def test_a_brief_added_to_the_plan_during_the_landing_is_waited_for(self):
+        self.queue("hold", "--after", "a")
+        take = brief_queue.step
+
+        def step(root, data, entry, s, name, finished):
+            if (entry["name"], name) == ("a", "domain-land"):
+                self.queue("hold", "--after", "b")
+            return take(root, data, entry, s, name, finished)
+
+        with mock.patch.object(brief_queue, "step", step):
+            out = self.queue("next", "--finished", "a")
+        self.assertEqual((out["done"], brief_queue.read(self.root).get("hold")), (["a"], None))
+        self.assertEqual(planned_hold.awaited(brief_queue.read(self.root)), ["b"])
+        self.assertNotIn("c: domain-start", self.steps)
+
+    def test_a_brief_that_leaves_the_queue_instead_holds_it_as_well(self):
+        for command in (("hold", "a", "--reason", "a look"), ("remove", "a")):
+            with self.subTest(command[0]):
+                before = (self.root / brief_queue.QUEUE).read_bytes()
+                self.queue("hold", "--after", "a")
+                answer = self.queue(*command)
+                self.assertIn("after a", brief_queue.read(self.root)["hold"]["reason"])
+                self.assertEqual("queueHeld" in answer, command[0] == "hold")
+                (self.root / brief_queue.QUEUE).write_bytes(before)
+
+    def test_a_hold_by_hand_is_as_strict_as_ever_and_leaves_the_plan_standing(self):
+        self.queue("hold", "--after", "a")
+        answer = self.queue("hold", "--reason", "now")
+        self.assertEqual(answer["stopsBriefs"], ["a", "b"])
+        self.assertIn("`hold --after a b`", answer["next"][0], "it says how to let them land first")
+        self.assertEqual(self.stops("a", "review"), "queue held")
+        self.assertEqual(self.queue("resume")["stillPlanned"]["after"], ["a"])
+        self.queue("next", "--finished", "a")
+        self.assertIsNone(self.stops("b", "review"))
+        self.assertTrue(self.queue("hold")["already"])
+        self.assertEqual(self.stops("b", "review"), "queue held", "said again by hand, it stops the one at work too")
+
+    def test_status_tells_a_hold_by_hand_from_the_plan_beside_it(self):
+        self.queue("hold", "--after", "a")
+        self.queue("hold", "--reason", "now")
+        said = self.queue("status")
+        self.assertIn("starts nothing until `resume`", said)
+        self.assertIn("The first `resume` ends only the hold there is now, and a second one withdraws this plan", said)
+        self.assertNotIn("goes on to the landing", said, "nothing does while the hold by hand stands")
+        self.queue("resume")
+        self.queue("next", "--finished", "a")
+        self.assertIn("starts nothing else until `resume`", self.queue("status"))
+
+    def test_a_brief_beside_it_that_is_still_in_its_setup_lands_that_and_waits_before_its_domain_run(self):
+        with brief_queue.locked(self.root) as data:
+            data["entries"][1].update(state="setup", done=["setup-start"], runs={"setup": "b-setup"}, settings={"workspace": "stream-2", "setup": "yes"})
+        plan = self.queue("hold", "--after", "a")["plannedHold"]
+        self.assertEqual((plan["goesOn"], plan["landsSetup"]), ([], ["b"]))
+        out = self.queue("next", "--finished", "a")
+        self.assertEqual(out["steps"][-2:], ["b: setup-land", "b: notes"])
+        self.assertIn(("b", "domain-start"), [(row["brief"], row["heldAt"]) for row in [out, *out["others"]]])
+        self.assertEqual((self.stops("b", "setup"), self.stops("b", "domain")), (None, "queue held"), "its setup may be continued")
+        self.assertIn("b lands its setup under the hold. The domain run waits", self.queue("status"))
+
+    def test_a_plan_that_older_code_left_due_holds_all_the_same(self):
+        self.queue("hold", "--after", "a")
+        stored = json.loads((self.root / brief_queue.QUEUE).read_bytes())
+        stored["entries"][0]["state"] = "done"
+        (self.root / brief_queue.QUEUE).write_text(json.dumps(stored))
+        self.assertIn("it takes effect with the next change of the queue", self.queue("status"))
+        self.assertEqual([self.stops("c", "domain"), self.stops("b", "review")], ["queue held", None])
+        out = self.queue("next")
+        self.assertIn(("c", "domain-start"), [(row["brief"], row.get("heldAt")) for row in [out, *out["others"]]])
+        self.queue("set", "c", "effort=high")
+        self.assertTrue(brief_queue.read(self.root)["hold"])
+
+    def test_what_it_refuses_and_how_a_plan_is_withdrawn(self):
+        self.assertIn("no brief nobody on the queue", self.refused("hold", "--after", "nobody"))
+        self.assertIn("name the briefs behind them alone", self.refused("hold", "a", "--after", "b"))
+        self.queue("hold", "--after", "a")
+        self.assertEqual(self.queue("resume")["withdrawn"]["after"], ["a"])
+        self.assertEqual(self.queue("next", "--finished", "a")["started"], "c")
+        self.assertIn("a has landed already", self.refused("hold", "--after", "a"))
+        self.queue("hold")
+        self.assertIn("the queue is held already", self.refused("hold", "--after", "b"))
+        rows = [row for row in map(json.loads, brief_queue.queue_state.journal_lines(self.root)) if not row.get("name")]
+        self.assertEqual([row["action"] for row in rows], ["plan-hold", "withdraw-plan", "transition", "hold"])
+        self.assertEqual(queue_history.replay(rows)["differences"], [], "the check of the log knows these lines")
+
+    def test_the_file_has_no_field_that_the_code_of_a_running_brief_would_refuse(self):
+        # Its controller and its workspace read the queue with the code that they started with. These are the fields of then.
+        before = json.loads((self.root / brief_queue.QUEUE).read_bytes())
+        known = {"version", "entries", "deadLetter", "defaults", "kinds", "hold", "earlySetup", "landings", "sessions",
+                 "sessionHistory", "flaggedSessions", "watchSaid"}
+        for command in (("hold", "--after", "a"), ("next", "--finished", "a")):
+            self.queue(*command)
+            stored = json.loads((self.root / brief_queue.QUEUE).read_bytes())
+            self.assertEqual((stored.keys() - known, stored["landings"].keys()), (set(), {"plannedHold"}))
+        self.assertEqual(stored["hold"].keys(), {"by", "since", "source", "reason"})
+        self.queue("resume")
+        self.assertEqual(json.loads((self.root / brief_queue.QUEUE).read_bytes()).keys(), before.keys() | {"entries"})
 
 
 SESSION = "0a0a0a0a-1111-4222-8333-444455556666"

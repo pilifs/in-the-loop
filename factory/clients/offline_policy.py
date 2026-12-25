@@ -2,9 +2,9 @@
 from __future__ import annotations
 
 from html import unescape
-import json
 import os
 from pathlib import Path
+import re
 import tempfile
 
 from factory.clients.continuity import require
@@ -76,8 +76,12 @@ def built_in(row):
 def verify_registered(client, skills, rows):
     """Reject missing, duplicate, extra or shadowed resources before prompt delivery."""
     require(isinstance(rows, list), "unexpected offline resources")
+    denied = []
     if client == "opencode":
-        # The list ignores permissions. opencode_permissions denies these skills to the model.
+        # Preserve the denied registrations for an independent check of what the model sees.
+        denied = [row for row in rows if built_in(row)]
+        ids = {row["id"] for row in denied}
+        require(len(ids) == len(denied) and not ids.intersection(skills), "ambiguous OpenCode skill")
         rows = [row for row in rows if not built_in(row)]
     require(len(rows) == len(skills), "unexpected offline resource count")
     remaining = dict(skills)
@@ -93,14 +97,50 @@ def verify_registered(client, skills, rows):
                 "unconfirmed offline skill")
         if client == "opencode":
             require(row["content"].strip() == expected["body"], "changed OpenCode skill body")
+    return denied
 
 
-def verify_context(skills, body):
+def _strings(value):
+    if isinstance(value, str):
+        yield value
+    elif isinstance(value, (dict, list)):
+        for child in value.values() if isinstance(value, dict) else value:
+            yield from _strings(child)
+
+
+def _updates(messages):
+    """OpenCode's later notices, which a provider without system updates gets escaped, inside user text."""
+    for text in _strings([row.get("content") for row in messages if row.get("role") == "user"]):
+        yield from map(unescape, re.findall("<system-update>(.*?)</system-update>", text, re.S))
+
+
+def verify_context(skills, body, *, denied=(), require_selected=True):
     # A user can paste the whole catalog. Only system context and tool definitions count.
     internal = [r for r in body["messages"] if r.get("role") in ("system", "developer")]
-    context = unescape(json.dumps([internal, body.get("tools", [])], ensure_ascii=False))
-    for name, skill in skills.items():
-        require(name in context and skill["description"] in context, "missing skill in model context")
+    tools = body.get("tools", [])
+    trusted = unescape("\n".join(_strings([internal, tools])))
+    # A user can write such a notice too. So it can only count against a skill.
+    context = "\n".join([trusted, *map(unescape, _updates(body["messages"]))])
+    for row in denied:
+        for field in ("description", "path", "content"):
+            value = (row.get(field) or "").strip()
+            require(not value or unescape(value) not in context, "denied skill in model context")
+    # An entry can also advertise just an identifier, including a skill that
+    # registered late. Do not ban ordinary words such as 'report' in prose.
+    # Later entries come without the <available_skills> around the first list.
+    for entry in re.findall("<skill>(.*?)</skill>", context, re.S):
+        for _, name in re.findall(r"<(id|name)>(.*?)</\1>", entry, re.S):
+            require(name.strip() in skills, "denied skill in model catalog")
+    for tool in tools:
+        definition = tool.get("function", tool)
+        if definition.get("name") == "skill":
+            fields = definition.get("parameters", {}).get("properties", {})
+            for key in ("name", "id", "skill"):
+                require(all(name in skills for name in fields.get(key, {}).get("enum", [])),
+                        "denied skill in model tool")
+    if require_selected:
+        for name, skill in skills.items():
+            require(name in trusted and skill["description"] in trusted, "missing skill in model context")
 
 
 def opencode_permissions(names):

@@ -363,5 +363,182 @@ class SavedRows(unittest.TestCase):
                 read(found[-1][0].partition("@")[0] + "@5")
 
 
+class CommittedResultsReuse(unittest.TestCase):
+    def test_one_entry_keyed_by_exact_order_and_isolated_from_mutation(self):
+        calls = []
+
+        def fake_results(revs):
+            calls.append(tuple(revs))
+            if not revs:
+                return {}
+            return {"job": "passed" if revs[0] == "a" else "failed"}
+
+        cache = dark_queue._CommittedResults()
+        with mock.patch.object(dark_jobs, "results", side_effect=fake_results):
+            revs = ["a", "b"]
+            first = cache.get(revs)
+            self.assertEqual(first, {"job": "passed"})
+            first["job"] = "mutated"
+            revs.reverse()
+            # Mutating either the returned dict or the caller's revs list does not corrupt the cache.
+            self.assertEqual(cache.get(["a", "b"]), {"job": "passed"})
+            self.assertEqual(calls, [("a", "b")])
+            # Reordered revisions miss and replace the single cached entry.
+            self.assertEqual(cache.get(["b", "a"]), {"job": "failed"})
+            self.assertEqual(calls, [("a", "b"), ("b", "a")])
+            # Returning to ("a", "b") misses because only one entry is kept.
+            self.assertEqual(cache.get(["a", "b"]), {"job": "passed"})
+            self.assertEqual(calls, [("a", "b"), ("b", "a"), ("a", "b")])
+            # An empty result dict is still a valid cached entry.
+            self.assertEqual(cache.get([]), {})
+            self.assertEqual(cache.get([]), {})
+            self.assertEqual(calls, [("a", "b"), ("b", "a"), ("a", "b"), ()])
+
+    def test_failed_read_invalidates_and_retries_cleanly(self):
+        outcomes = iter([{"a": "passed"}, Problem("transient"), {"a": "passed"}, {"a": "passed"}])
+        calls = []
+
+        def fake_results(revs):
+            calls.append(tuple(revs))
+            item = next(outcomes)
+            if isinstance(item, Exception):
+                raise item
+            return item
+
+        cache = dark_queue._CommittedResults()
+        with mock.patch.object(dark_jobs, "results", side_effect=fake_results):
+            self.assertEqual(cache.get(["r1"]), {"a": "passed"})
+            with self.assertRaisesRegex(Problem, "transient"):
+                cache.get(["r2"])
+            # The failure cleared the prior entry and did not cache the error.
+            self.assertEqual(cache.get(["r1"]), {"a": "passed"})
+            self.assertEqual(calls, [("r1",), ("r2",), ("r1",)])
+
+        # A failure in dark_jobs.read() inside asked() also clears the cached results.
+        look = {"revs": ["r1"], "finished": {}, "uncommitted": {}, "toRelease": {}, "level": 1,
+                "running": [], "broken": [], "stagedAway": {}}
+        with mock.patch.object(dark_jobs, "results", side_effect=fake_results), \
+                mock.patch.object(dark_jobs, "read", side_effect=Problem("read broke")):
+            with self.assertRaisesRegex(Problem, "read broke"):
+                dark_queue.asked("keeper", look, [], {}, committed=cache)
+            self.assertIsNone(cache._key)
+            self.assertIsNone(cache._value)
+
+    def test_decide_reuses_within_one_batch_only_and_never_caches_read_or_decisions(self):
+        dark_box.client()
+        from factory.test_dark_jobs import KEEPS
+
+        def keeper_look(revs, **extra):
+            return dark_jobs.keeper_saw({"look": {**KEEPS, "revs": list(revs), **extra}})
+
+        def starts_look(revs, **extra):
+            return {"revs": list(revs), "ids": [], "minPriority": None, "rehearsal": None, "permits": None,
+                    "drain": None, "handover": None, "watch": True, "settings": {}, "level": 1, "running": [],
+                    "began": "2026-12-24T02:00:05.000+00:00", "ended": [], "since": "2026-12-24T02:00:00.000+00:00",
+                    "broken": [], "stagedAway": {}, "heard": None, "jobs": {}, **extra}
+
+        results_calls, read_calls, due_calls, answer_calls, gone_calls = [], [], [], [], []
+        seen_statuses = []
+
+        def fake_results(revs):
+            results_calls.append(tuple(revs))
+            return {"committed": "passed" if revs[0] == "r1" else "failed"}
+
+        def fake_read(look, statuses):
+            read_calls.append((tuple(look["revs"]), dict(statuses)))
+            seen_statuses.append(dict(statuses))
+            return {"jobs": [], "priorities": {}, "levels": {}, "problems": {}}
+
+        def fake_due(look, statuses, files):
+            due_calls.append((tuple(look["revs"]), dict(statuses), look["drain"]))
+            return {"collect": sorted(look["uncommitted"])} if look["uncommitted"] else {}
+
+        def fake_answer(look, statuses, kept, files):
+            answer_calls.append((tuple(look["revs"]), dict(statuses)))
+            return {"started": [], "jobs": {}, "order": "0" * 64}
+
+        gone_seq = iter([None, None, None, "r1", None, None, None])
+
+        def fake_gone(root, look):
+            gone_calls.append(tuple(look["revs"]))
+            return next(gone_seq)
+
+        def make_work():
+            work = mock.Mock()
+            work.value.return_value = (None, 0)
+            work.items.return_value = []
+            work.events.return_value = []
+            return work
+
+        attempts = [{"id": "a1", "job": "local-end", "number": 1, "source": "r1",
+                     "startedAt": "2026-12-24T01:59:00+00:00", "status": "cancelled",
+                     "finishedAt": "2026-12-24T02:00:00+00:00", "runnerSince": "2026-12-24T01:58:00+00:00"}]
+        passes = [
+            {"id": "p1", "place": "f@1", "part": "keeper", "look": keeper_look(["r1", "r2"])},
+            {"id": "p2", "place": "f@2", "part": "keeper", "look": keeper_look(["r1", "r2"], uncommitted={"fresh": "passed"}, drain={"why": "hold"})},
+            {"id": "p3", "place": "f@3", "part": "starts", "look": starts_look(["r1", "r2"], scanClaims=["local-end"])},
+            {"id": "p4", "place": "f@4", "part": "keeper", "look": keeper_look(["r1", "r2"])},
+            {"id": "p5", "place": "f@5", "part": "keeper", "look": keeper_look(["r1", "r2"])},
+            {"id": "p6", "place": "f@6", "part": "keeper", "look": keeper_look(["r2", "r1"])},
+        ]
+        with mock.patch.object(dark_jobs, "results", side_effect=fake_results), \
+                mock.patch.object(dark_jobs, "read", side_effect=fake_read), \
+                mock.patch.object(dark_jobs, "due", side_effect=fake_due), \
+                mock.patch.object(dark_jobs, "answer", side_effect=fake_answer), \
+                mock.patch.object(dark_queue, "gone", side_effect=fake_gone), \
+                mock.patch.object(dark_box, "nothing_late"):
+            self.assertEqual(dark_queue.decide(make_work(), {"attempts": attempts, "passes": passes}), 6)
+            # p1 miss, p2 hit, p3 hit, p4 gone (clears cache), p5 miss, p6 reordered miss.
+            self.assertEqual(results_calls, [("r1", "r2"), ("r1", "r2"), ("r2", "r1")])
+            # Every non-gone pass re-reads queue files and recomputes decisions afresh.
+            self.assertEqual(len(read_calls), 5)
+            self.assertEqual(len(due_calls), 4)
+            self.assertEqual(len(answer_calls), 1)
+            self.assertEqual(len(gone_calls), 6)
+            # Current nearby/ended statuses are combined afresh on cached hits.
+            self.assertEqual(seen_statuses[0], {"committed": "passed"})
+            self.assertEqual(seen_statuses[1], {"committed": "passed", "fresh": "passed"})
+            self.assertEqual(seen_statuses[2], {"committed": "passed", "local-end": "cancelled"})
+            self.assertEqual(seen_statuses[3], {"committed": "passed"})
+            self.assertEqual(seen_statuses[4], {"committed": "failed"})
+            # A second batch starts with a fresh cache even for the same revisions.
+            self.assertEqual(dark_queue.decide(make_work(), {"attempts": attempts, "passes": [passes[-1]]}), 1)
+            self.assertEqual(results_calls, [("r1", "r2"), ("r1", "r2"), ("r2", "r1"), ("r2", "r1")])
+
+    def test_recorded_reuses_within_one_batch_and_clears_on_missing_commit(self):
+        from factory.test_dark_jobs import KEEPS
+
+        def row(revs, **extra):
+            return {"decision": "keeper/act", "basis": {"again": False, "look": {**KEEPS, "revs": list(revs), **extra},
+                                                        "proposal": {"action": "runner", "jobs": []}},
+                    "answer": {"others": {}}}
+
+        rows = [("f@1", "id1", row(["r1", "r2"])),
+                ("f@2", "id2", row(["r1", "r2"], uncommitted={"u1": "passed"})),
+                ("f@3", "id3", row(["r1", "r2"])),
+                ("f@4", "id4", row(["r1", "r2"])),
+                ("f@5", "id5", row(["r2", "r1"]))]
+        results_calls, read_calls = [], []
+
+        def fake_results(revs):
+            results_calls.append(tuple(revs))
+            return {"c": "passed" if revs[0] == "r1" else "failed"}
+
+        def fake_read(look, statuses):
+            read_calls.append(tuple(look["revs"]))
+            return {"jobs": [], "priorities": {}, "levels": {}, "problems": {}}
+
+        gone_seq = iter([None, None, "r1", None, None])
+        with tempfile.TemporaryDirectory() as tmp, \
+                mock.patch.object(dark_queue, "saved", return_value=iter(rows)), \
+                mock.patch.object(dark_queue, "gone", side_effect=lambda *_: next(gone_seq)), \
+                mock.patch.object(dark_jobs, "results", side_effect=fake_results), \
+                mock.patch.object(dark_jobs, "read", side_effect=fake_read):
+            emitted = list(dark_queue.recorded(Path(tmp), "keeper"))
+        self.assertEqual([id_ for id_, _, _ in emitted], ["id1", "id2", "id4", "id5"])
+        self.assertEqual(results_calls, [("r1", "r2"), ("r1", "r2"), ("r2", "r1")])
+        self.assertEqual(len(read_calls), 4)
+
+
 if __name__ == "__main__":
     unittest.main()

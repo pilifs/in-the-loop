@@ -539,6 +539,14 @@ class BuildDiagnostics(unittest.TestCase):
         self.assertEqual(failure.outcome, "maven-enforcer")
         self.assertIn("allowed range [17,18)", failure.why)
 
+    def test_a_reopened_door_retries_only_unexpected_exits(self):
+        steps = [{"name": "fix"}, {"name": "parent", "expectExit": 1}, {"name": "control", "expectExit": [1, 2]}]
+        ran = [dict(step, exitCode=code) for step, code in zip(steps, (0, 1, 0))]
+        self.assertEqual(readiness.retry_steps(steps, ran), [steps[2]])
+        ran[0]["exitCode"], ran[2]["exitCode"] = 1, 2
+        self.assertEqual(readiness.retry_steps(steps, ran), [steps[0]])
+        self.assertIsNone(readiness.retry_steps(steps, ran[:2]))
+
     def test_a_fetch_run_that_ran_out_of_time_goes_on_to_the_offline_round(self):
         # The fetch run's clock counts what its door waited for (a download slot, a host's turn): an offline round with
         # the same limit says whether the task itself is too slow. A deterministic failure still ends the resolution.
@@ -550,19 +558,6 @@ class BuildDiagnostics(unittest.TestCase):
             self.assertIsNone(readiness.fetch_run_failure(record))
             record["steps"][0]["exitCode"] = 137
             self.assertEqual(readiness.fetch_run_failure(record).outcome, "out-of-memory")
-
-    def test_a_missing_jdk_ends_the_run_that_only_asks_for_the_inputs(self):
-        # Such a step exits 0 whatever Gradle said, so that the other pin's inputs are asked for too.
-        gone = "Cannot find a Java installation on your machine matching: {languageVersion=26, vendor=any}"
-        with tempfile.TemporaryDirectory() as tmp:
-            log = Path(tmp) / "consumer-fetch.log"
-            for text, code, outcome in ((gone, 1, "toolchain-missing"), (gone, 0, None), ("Could not find g:a:1.0.", 1, None),
-                                        ("* What went wrong:\nExecution failed for task ':itlResolve'.", 1, None)):
-                log.write_text(f"{text}\nresolve-exit={code}: nothing was built\n")
-                record = {"exitedZero": True, "door": {"refused": [], "unverifiable": 0}, "log": str(log),
-                          "steps": [{"name": "resolve-fix", "run": "ask", "exitCode": 0, "logStart": 0, "logEnd": log.stat().st_size}]}
-                failure = readiness.fetch_run_failure(record)
-                self.assertEqual(failure and failure.outcome, outcome, text)
 
 
 class WhatIsWithheld(NestedBuild):

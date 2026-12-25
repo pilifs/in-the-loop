@@ -14,6 +14,7 @@ import time
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from factory_events import Events, Group, fields, identity, key
+from factory.base.problem import shown
 from factory.landing.commit_writer import Authority, BASE, JOURNAL
 import writer_events
 from factory.landing import writer_ledger
@@ -389,7 +390,7 @@ def observe(authority, history, *, reviews=False, queue=False, execution_jobs=()
                 raise
             # Maintenance still has a verified writer cut. Preserve it and
             # let the next pass retry the supplemental evidence.
-            result["queue"] = {"gap": type(exc).__name__}
+            result["queue"] = shown(exc)
     return result
 
 

@@ -1,5 +1,5 @@
 """Offline managed clients at the shared CLI boundary. Default tests always select stand-ins."""
-from contextlib import redirect_stdout
+from contextlib import ExitStack, redirect_stdout
 from io import StringIO
 import json
 import os
@@ -8,6 +8,8 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import threading
+import time
 import unittest
 from unittest.mock import Mock, call, patch
 import uuid
@@ -190,6 +192,69 @@ class Managed(unittest.TestCase):
         with self.assertRaises(TimeoutError):
             rpc.run("compact", "", timeout=127)
         rpc.request.assert_called_once_with("compact", timeout=127)
+
+    def test_only_abandoned_preflights_are_reclaimed(self):
+        folder = self.state / "offline"
+        folder.mkdir(parents=True)
+        legacy = folder / ".launch-old"
+        legacy.mkdir()
+        with ExitStack() as stack:
+            def stage():
+                sid = str(uuid.uuid4())
+                lock = folder / (sid + ".lock")
+                lock.touch()
+                path = Path(stack.enter_context(worker.provisional(folder, sid)))
+                (path / "profile").mkdir()
+                return sid, path
+
+            active, busy = stage()
+            pending, reserved = stage()
+            (self.state / (pending + ".json")).write_text('{"status":"pending"}')
+            adopted, stored = stage()
+            (folder / adopted).mkdir()
+            _, unknown = stage()
+            (unknown / ".owner").unlink()
+            (unknown / ".owner").touch()
+            _, abandoned = stage()
+            with worker.exclusive(folder / (active + ".lock")):
+                worker.reclaim_launches(folder)
+                self.assertFalse(abandoned.exists())
+                self.assertTrue(all(p.is_dir() for p in (busy, reserved, stored, legacy, unknown)))
+            # SIGKILL releases the lock without running the host's directory cleanup.
+            worker.reclaim_launches(folder)
+            self.assertFalse(busy.exists())
+            self.assertTrue(all(p.is_dir() for p in (reserved, stored, legacy, unknown)))
+
+    def test_a_launch_waits_while_a_neighbour_clears_its_abandoned_preflight(self):
+        folder = self.state / "offline"
+        folder.mkdir(parents=True)
+        (folder / (self.sid + ".lock")).touch()
+        clearing, remove = threading.Event(), shutil.rmtree
+
+        def slow(path, *args, **kwargs):
+            clearing.set()
+            time.sleep(.15)
+            remove(path, *args, **kwargs)
+
+        command = ["run", "--client", "pi", "--session", self.sid, "--cwd", str(self.cwd), *self.plan, "hello"]
+        out = StringIO()
+        with (worker.provisional(folder, self.sid) as abandoned, patch.dict(os.environ, self.env, clear=True),
+              patch.object(worker.shutil, "which", return_value="bwrap"), patch.object(worker.shutil, "rmtree", slow),
+              patch.object(worker, "exchange", side_effect=OSError) as launch, redirect_stdout(out)):
+            # Sessions killed together also start again together, and each clears the folders of all.
+            neighbour = threading.Thread(target=worker.reclaim_launches, args=(folder,))
+            neighbour.start()
+            self.assertTrue(clearing.wait(5))
+            adapter.main(command)
+            neighbour.join()
+            self.assertNotIn("already in use", out.getvalue())
+            launch.assert_called_once()
+            self.assertFalse(Path(abandoned).exists())
+            # A session at work is still refused at once.
+            with worker.exclusive(folder / (self.sid + ".lock")):
+                adapter.main(command)
+            self.assertIn("already in use", out.getvalue())
+            launch.assert_called_once()
 
     def test_reconcile_lost_completion_once_without_starting_a_client(self):
         def lost(argv, request, timeout):

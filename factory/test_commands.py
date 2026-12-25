@@ -49,6 +49,23 @@ class Queue(unittest.TestCase):
             "set aside: stuck  since 2 Jan 2020: its client refused", "finished: 1"])
         self.assertEqual(queue.said(view, short=True)[1:], ["at work: a. Waiting: 1, first b", "needs a person: a: sign in"])
         self.assertEqual(queue.said({"queue": [], "deadLetter": [], "needsAPerson": []}, short=True), ["the queue is running", "at work: nothing. Waiting: 0"])
+        # A planned hold shows before it takes effect, and afterwards what still goes on under it.
+        empty = {"queue": [], "deadLetter": [], "needsAPerson": []}
+        plan = {"since": LONG, "reason": "update itl", "awaited": ["a", "b"], "goesOn": ["c"], "landsSetup": [], "stopsSetups": ["d"]}
+        self.assertEqual(queue.said({**empty, "plannedHold": plan})[:4], [
+            "the queue is running", "to be held after a, b: update itl", "goes on to its landing under the hold: c", "the hold stops the early setup of d"])
+        by_hand = {**empty, "hold": {"at": LONG, "reason": "now"}}
+        self.assertEqual(queue.said({**by_hand, "plannedHold": {**plan, "goesOn": [], "stopsSetups": []}}, short=True)[1:],
+                         ["to be held again after a, b: update itl", "at work: nothing. Waiting: 0"], "both show")
+        held = queue.said({**by_hand, "plannedHold": {**plan, "heldSince": "x", "awaited": [], "stopsSetups": []}}, short=True)
+        self.assertEqual(held[1:], ["at work: nothing. Waiting: 0"])
+
+    def test_a_planned_hold_is_handed_on_with_its_names(self):
+        with mock.patch.object(queue, "tool") as tool, mock.patch.object(queue, "whole"):
+            queue.hold(reason="update itl", after=["a", "b"], finish_setup=["c"])
+            queue.hold("a", reason="a look")
+        self.assertEqual([call.args[1:] for call in tool.call_args_list], [
+            ("hold", "--after", "a", "b", "--finish-setup", "c", "--reason", "update itl"), ("hold", "a", "--reason", "a look")])
 
     def test_one_brief_says_what_its_runs_cost_and_how_a_step_ended(self):
         said = queue.one(brief("a", "done", nextStep=None, runs={"domain": "a (stopped)"}, costs={"domain": {"usd": 1.5}},
@@ -119,6 +136,7 @@ class Jobs(unittest.TestCase):
         with (mock.patch.object(queue, "view", return_value=briefs), mock.patch.object(jobs, "view", return_value=view) as report,
               mock.patch.object(changes, "line", return_value={"last": None, "maintenance": {"state": None}}),
               mock.patch("factory.services.backup.known", return_value=["itl-20200102T030405Z.tar.zst"]) as copies,
+              mock.patch("factory.services.backup.archived", return_value="itl-20200102T030405Z.tar.zst"),
               mock.patch("factory.services.dark_run.known", return_value=None) as beside,
               mock.patch("factory.services.dark_run.given", return_value=[]) as given,
               mock.patch.object(runs, "known", return_value=activity) as known):

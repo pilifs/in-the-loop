@@ -61,6 +61,7 @@ def standing(data: dict) -> dict:
     """The hold and the unfinished briefs in their order, in a few words each. For the record of what depended on them."""
     now = turns(data)
     return {"hold": data.get("hold"), "earlySetup": data.get("earlySetup"),
+            **({"plannedHold": data["plannedHold"]} if data.get("plannedHold") else {}),
             "order": [{"name": e["name"], "state": e.get("state"), "workspace": workspace(data, e), "turn": any(e is t for t in now),
                        "begun": begun(e), "parked": bool(e.get("parked")),
                        "holdAfter": effective({"defaults": {}, **data}, e).get("holdAfter")} for e in live(data)]}

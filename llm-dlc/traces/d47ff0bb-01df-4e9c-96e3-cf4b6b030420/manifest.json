@@ -12,24 +12,24 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-23T07:55:45.394Z",
-  "ended": "2026-12-24T23:04:00.361Z",
-  "duration_seconds": 140895,
+  "ended": "2026-12-25T01:33:13.297Z",
+  "duration_seconds": 149848,
   "stats": {
-    "turns": 33,
-    "api_calls": 1027,
-    "tool_calls": 1436,
+    "turns": 38,
+    "api_calls": 1091,
+    "tool_calls": 1545,
     "tool_errors": 15,
-    "compactions": 10,
+    "compactions": 11,
     "peak_context_tokens": 566512,
     "usage": {
-      "input_tokens": 2146,
-      "output_tokens": 1857557,
-      "cache_read_input_tokens": 353846057,
-      "cache_creation_input_tokens": 5453183
+      "input_tokens": 2280,
+      "output_tokens": 2014723,
+      "cache_read_input_tokens": 376918212,
+      "cache_creation_input_tokens": 5950550
     }
   },
   "tools": {
-    "Bash": 1366,
+    "Bash": 1474,
     "SendMessage": 17,
     "Agent": 14,
     "Write": 12,
@@ -37,7 +37,8 @@
     "ListAgents": 5,
     "AskUserQuestion": 4,
     "Read": 4,
-    "TaskStop": 4
+    "TaskStop": 4,
+    "Skill": 1
   },
   "files_touched": [
     "engine/work/src/facts.rs",
@@ -206,14 +207,28 @@
         "cache_creation_input_tokens": 363895
       },
       "peak_context_tokens": 385446
+    },
+    {
+      "index": 11,
+      "started": "2026-12-25T00:51:20.544Z",
+      "ended": "2026-12-25T01:33:13.297Z",
+      "turns": 5,
+      "api_calls": 64,
+      "usage": {
+        "input_tokens": 134,
+        "output_tokens": 157166,
+        "cache_read_input_tokens": 23072155,
+        "cache_creation_input_tokens": 497367
+      },
+      "peak_context_tokens": 518918
     }
   ],
   "log": {
-    "sha256": "1ebc29bec2ea85727625762da33d6118d989a3526324bd98e2d6a8791ae18ad8",
-    "bytes": 13336426,
-    "lines": 11291,
+    "sha256": "f2049c7ea1e2be1dffd4ff2616e4cfe5d1b3350740bdb2d90ee969e0155499f4",
+    "bytes": 14639017,
+    "lines": 12120,
     "gzip_bytes": null,
-    "cutId": "a5d7bcfa6a0d767e830f88a741726e7db9c7c0bd616bf4e22adfe55a4a73ff5c",
+    "cutId": "05f4d1176508e328d4fcb4bab15f7d269f99fe25a0dbd95f1a5588b3ed4aa686",
     "generation": 1,
     "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420"
   },
@@ -1273,6 +1288,62 @@
       "summary": "Job results · 2 passed",
       "body": "Outputs applied for 2 of the 2 job(s). 20261223-233000-setup-three-builds-t-u16-landed-tests-7ac68282: passed: 1 passed step(s) in 0.4s, peak 38.0 MiB (estimated 2m00s, 1.0 GiB); 6 output file(s) changed Applied 6 output(s). 20261224-230748-resolve-001c8e621a84: passed: 1 passed step(s) in 0.4s, peak 36.0 MiB (estimated 20m00s, 2.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
       "log_sha256": "1ebc29bec2ea85727625762da33d6118d989a3526324bd98e2d6a8791ae18ad8"
+    },
+    {
+      "change_id": "spkzlrkvwxnrnoormlouzyvvuzkuszyn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Say why a recording of the writer's history failed",
+      "body": "The maintenance service kept only the type of an error, so WriterError on 24 December 23:53 and 25 December 00:39 UTC could not be explained. A failed recording now also keeps where it arose and the reason. The reason is only as much of the message as the code itself spells out, so it never holds a path, a value or another program's words. The last failure stays in the health record as itlLastGap with its time, and the service's log has one line for it.\n\nThe 15 second limit was not the cause. A call that takes too long raises TimeoutError, not WriterError. The likely cause is a write to the ledger while the service copies it, which the copy refuses. At 00:39 a landing wrote four deliveries. Measured at a load of 54: the copy takes 0.03 s (0.07 s at most), the ledger's files changed at 7 separate moments in 55 s, and the journal read takes 2.5 s. The limit stays as it is.\n\nQuick tests: 175 of 175 files. A new test changes a ledger during its copy and gets that WriterError, and gets TimeoutError from a slow program. The slower tests have not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "c2104d02b535400f337d06b3fce3b63a5caca0cbf82b896dc3ebf5dcb4054ed6"
+    },
+    {
+      "change_id": "lyywrzwsnslokwloqskynoqmtkrrrwqn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep the one-pass answer JSON when a recording fails",
+      "body": "Three points of in-r's review of 0bd6969387f9. With --once the maintenance service answers with one JSON document on stdout, and the new log line stood before it. A single pass now logs to stderr. The last failure and the log line also say whether the writer's history or only the queue's could not be recorded, so a queue failure is no longer told as a whole failure, or swallowed as a repeat. An older test over 0.2 seconds still expected the type alone. It now expects the place as well, and still that no private text is there.\n\nQuick tests pass. The test of the observer that in-r named ran once by name and passes.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "f18d02408ec6ab1b8ae4c64fb1a47074fe2c16024266ff475ed12db6549fe93f"
+    },
+    {
+      "change_id": "rpvpytultwrnorzlonnvmooulnywuswz",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Hold the queue once a running brief has landed",
+      "body": "Closes VF-139. `hold --after NAME [--finish-setup NAME ...]` is accepted while the brief runs. The hold is planned until then, and `status` and `factory queue list` show it as planned. The brief goes through its review, final pass and landing. So does every other brief that is at work when the hold takes effect. Nothing else starts, and no new early setup. With several briefs named, the hold waits for the last of them, and the workspace of each one that has landed starts nothing more meanwhile. A brief that is set aside or removed counts as over. `resume` withdraws a plan.\n\nA setup named with --finish-setup keeps its permit until it is ready, whatever happens to the hold, to holdAfter, to the pause of advance setup or to its brief's turn. The mark is on the setup and not on the hold. Without it the answer names what the hold will stop. A plain hold is as strict as before. Its answer now names the briefs and setups that it stops, and the refusal of holdAfter names the new command.\n\nThe plan is kept inside the record of the landings. The controllers and workspaces of running briefs read the queue with the code that they started with, which refuses a queue with an unknown field. Checked on a copy of the live queue with the code of the two running controllers (88fc2a75483f) and with the code in stream-2 and stream-3: each reads and writes it, and the plan survives. As a field of its own it was refused.\n\nQuick tests: 167 of 167 files, 168 saved cases agree. An end to end test with stand-in agents takes one brief through review and landing beside a hold in effect. Two older slower tests that check these rules ran once by name. The other slower tests have not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "3e538613acc5635e4f8fa7ed0c847e726008953d04888d4554be45067613a83a"
+    },
+    {
+      "change_id": "zwvwqkvtqtytooyrsyynszyqwruusssx",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Hold the queue in the same save that ends the last brief",
+      "body": "Five points of in-r's review. The planned hold took effect one save after the last brief was done. In between, the early setup of the next brief had its permit back, and an interruption would have left it there. The save that ends the brief now holds the queue as well. A plan that older code left due holds all the same.\n\npreparation --revoke-held also clears a setup that is blocked, so a retry does not bring its permit back. status and factory queue list show a hold by hand and the plan beside it, and say what each resume ends. A brief beside the hold that is still in its setup lands that setup, and its domain run waits. The status and the guides had promised more.\n\nThe maintenance service keeps a finished recording's failure before it looks for new code, with the time at which the recording ended.\n\nQuick tests: 166 of 166 files, 168 saved cases agree. Each point has a test. The code of the running briefs still reads and keeps the queue file. The slower tests have not run, but for the end to end test of the hold.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "58b8e7dd4081e561d6e55b176e02e8eae58545154e90a51121ff5977380ba728"
+    },
+    {
+      "change_id": "ykuutoqlqovxmmqkpwostqwnszkqqyok",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Don't advise a restart that the hold refuses",
+      "body": "in-r's last review point on aa6b4d0fba57. When a moved-back brief with an interrupted run had the turn during a hold, next still said to continue that run, and the writer then refused the start. It now says that the run waits, and for what. The place of an error is taken only from files inside this checkout, not from a neighbouring one whose name begins the same.\n\nQuick tests: 175 of 175 files, 168 saved cases agree. The slower tests have not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "72315f0aac4932620ae1b866b6daa4e5f743dc8177d9b719c3072a1eb073e3e3"
+    },
+    {
+      "change_id": "nmuyuqsrvusyvlwkpymkupmotzmxwytw",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Let a watch from before the landing go on with the new queue code",
+      "body": "A single_run.py wait or brief_queue.py watch that started before the landing has the older queue_state.py in memory. If it loaded the new brief_queue.py only afterwards, it failed on an argument that the older code does not know. What belongs to a save is now a method, which the older code simply does not call. Tried with processes that load the code of the line, and of the two running controllers, first and the rest from here.\n\nQuick tests pass, 168 saved cases agree. The slower tests have not run.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "dfae577e8d3ccd042522b6d52c2aa96014a0f308612d4e14feb690c69244c265"
+    },
+    {
+      "change_id": "vmsvxusyxntusumtkxxnqmwrnlqlzsrn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "proof-01-final · 9 passed",
+      "body": "Outputs applied for 9 of the 9 job(s). 20261224-235943-proof-01-final-random-calendar-f8b28f8e: passed: 1 passed step(s) in 37m48s, peak 1.1 GiB (estimated 40m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261224-235943-proof-01-final-random-collections-a692c375: passed: 1 passed step(s) in 8m11s, peak 566.1 MiB (estimated 35m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261224-235943-proof-01-final-random-cut-pairs-f22da8f3: passed: 1 passed step(s) in 30m12s, peak 547.1 MiB (estimated 25m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261224-235943-proof-01-final-random-ends-3a9a5761: passed: 1 passed step(s) in 6m15s, peak 583.7 MiB (estimated 10m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261224-235943-proof-01-final-random-floats-6e5baaf3: passed: 1 passed step(s) in 4m14s, peak 473.1 MiB (estimated 15m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261224-235943-proof-01-final-random-identities-1309df75: passed: 1 passed step(s) in 9m30s, peak 863.6 MiB (estimated 12m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261224-235943-proof-01-final-random-inputs-559082af: passed: 1 passed step(s) in 32m03s, peak 832.6 MiB (estimated 25m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261224-235943-proof-01-final-random-library-0e2c20cb: passed: 1 passed step(s) in 13m51s, peak 591.7 MiB (estimated 25m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261224-235943-proof-01-final-random-objects-40d7e70d: passed: 1 passed step(s) in 5m38s, peak 502.9 MiB (estimated 10m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
+      "log_sha256": "f2049c7ea1e2be1dffd4ff2616e4cfe5d1b3350740bdb2d90ee969e0155499f4"
     }
   ],
   "logs": {
@@ -1456,6 +1527,15 @@
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420/agent-a9f0092bdabcd75e3",
       "generation": 1
     },
+    "3e538613acc5635e4f8fa7ed0c847e726008953d04888d4554be45067613a83a": {
+      "bytes": 14451975,
+      "lines": 11935,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "bb4cd0b40ee94e3a1f1c4a401e1666634425249ff7acfbf4fe6de33685dc04f6",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
     "3e779d3187d86b17ff6113a1e2eceb05cf694d5d3ed8f0867f26f7d22b1cca14": {
       "bytes": 663501,
       "lines": 178,
@@ -1516,6 +1596,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "bf84d2344653d777407d00981dd67e8388b43c54e1fd455928fcd4ba0f68adca",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "58b8e7dd4081e561d6e55b176e02e8eae58545154e90a51121ff5977380ba728": {
+      "bytes": 14532033,
+      "lines": 11996,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "8ad8797ce3294db56ea38c3a06bbf3c451f6953f2f8c7cd767bb02185332f061",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     },
@@ -1633,6 +1722,15 @@
       "gzip_bytes": null,
       "url": null,
       "cutId": "fb8f35bd14b5375e4f8386c476cc4cb3d6762778c4a4e1681dcceae7e3d587a5",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "72315f0aac4932620ae1b866b6daa4e5f743dc8177d9b719c3072a1eb073e3e3": {
+      "bytes": 14583149,
+      "lines": 12055,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "12082051a2408ec18e801f132b28d65a0040d24d23440d22aa3c834bc33a57ec",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     },
@@ -1852,6 +1950,15 @@
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     },
+    "c2104d02b535400f337d06b3fce3b63a5caca0cbf82b896dc3ebf5dcb4054ed6": {
+      "bytes": 13999570,
+      "lines": 11654,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "70e4e5b1bf7b97b07c1632ff3c2952f8af536f15ac8e1e5c2257d061fa595429",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
     "c24681b511b8094f20d911de288d6700c2a999a5507a9d1a10921668eed75621": {
       "bytes": 5247079,
       "lines": 3735,
@@ -1987,6 +2094,15 @@
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     },
+    "dfae577e8d3ccd042522b6d52c2aa96014a0f308612d4e14feb690c69244c265": {
+      "bytes": 14604600,
+      "lines": 12076,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "b39d30791526b7f6421e1009db14ab5242c85ff06663536a5e7a19ed9d230268",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
     "e1ebc83c10e0f3d9b6d628f9c102a03ebfce14fc7b4ab3e9c298fc33a5e0917d": {
       "bytes": 11344721,
       "lines": 8744,
@@ -2059,12 +2175,30 @@
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420/agent-ab4b412bbfc3e83b2",
       "generation": 1
     },
+    "f18d02408ec6ab1b8ae4c64fb1a47074fe2c16024266ff475ed12db6549fe93f": {
+      "bytes": 14134369,
+      "lines": 11731,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "fe605f7ee0fc0971c5d5eb97f0d5aaa742f22a8f7c92f33b55be70e9f18699ef",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
     "f1a50018a6381a197b988d191077f41b2de79a0ec495ecb45876aa8f36b7ace6": {
       "bytes": 12212868,
       "lines": 10447,
       "gzip_bytes": null,
       "url": null,
       "cutId": "00fb3d3c5b46018ca73670c9bcb9aa153457b02ae7c4ff81c216aac713556aa9",
+      "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
+      "generation": 1
+    },
+    "f2049c7ea1e2be1dffd4ff2616e4cfe5d1b3350740bdb2d90ee969e0155499f4": {
+      "bytes": 14639017,
+      "lines": 12120,
+      "gzip_bytes": null,
+      "url": null,
+      "cutId": "05f4d1176508e328d4fcb4bab15f7d269f99fe25a0dbd95f1a5588b3ed4aa686",
       "stream": "d47ff0bb-01df-4e9c-96e3-cf4b6b030420",
       "generation": 1
     },

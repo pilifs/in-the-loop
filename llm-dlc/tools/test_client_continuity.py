@@ -125,6 +125,26 @@ class MessageReplay(unittest.TestCase):
         rows[:] = [running]
         self.assertEqual(pages.settled(read, "message"), ended)
 
+    def test_rereading_pages_requires_append_only_history_within_the_deadline(self):
+        first = [dict(id="msg_one")]
+        for changed in ([], [dict(id="msg_other")]):
+            with patch.object(pages, "pages", side_effect=[first, changed]), self.assertRaisesRegex(Problem, "history changed"):
+                pages.settled(None, "message")
+        with (patch.object(pages.time, "monotonic", side_effect=[1, 2]),
+              patch.object(pages, "pages", side_effect=[first, [*first, dict(id="msg_two")]]),
+              self.assertRaises(continuity.ClientFailure) as failure):
+            pages.settled(None, "message", deadline=2)
+        self.assertEqual(failure.exception.subtype, "error_timeout")
+        with patch.object(pages.time, "monotonic", side_effect=[1, 2]):
+            seen = []
+            def read(path, *, page):
+                seen.append(path)
+                return dict(data=first, cursor={"next": "next"})
+
+            with self.assertRaises(continuity.ClientFailure):
+                pages.pages(read, "message", deadline=2)
+            self.assertEqual(len(seen), 1)
+
     def test_cursor_is_opaque_and_a_loop_is_an_error(self):
         calls = []
 

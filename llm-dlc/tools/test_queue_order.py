@@ -285,6 +285,18 @@ class Commands(QueueFile):
         run.update(session="s", endedLegReceipt="r", stopAsked={"at": "then"}, memberGeneration=0)
         self.assertEqual(self.run_queue("next")["next"], "continue the interrupted run with `single_run.py start first`")
         self.assertEqual(self.data()["entries"][0]["parked"], mark, "the start still has to find it")
+        # A hold refuses that start, so `next` does not advise it. That goes for a planned one too, once its brief is over.
+        self.run_queue("hold")
+        self.assertEqual(self.run_queue("next")["next"], "queue held. The interrupted run first is continued after `brief_queue.py resume`")
+        self.run_queue("resume")
+        there = {"settings": {"workspace": "stream-2"}}
+        self.write([brief("over", "done"), entry, brief("second"), brief("beside", "domain", done=["domain-start"], runs={"domain": "b"}, **there)],
+                   landings={"plannedHold": {"since": "then", "by": "a test", "reason": None, "after": ["over", "beside"]}})
+        with mock.patch.object(queue, "step", lambda *args: {"underWay": "b"}):
+            out = self.run_queue("next")
+        advice, = [row["next"] for row in [out, *out["others"]] if row["brief"] == "first"]
+        self.assertIn("after over: the queue is to be held after beside. The interrupted run first is continued after", advice)
+        self.write([entry, brief("second")])
         run.update(stopAsked=None)
         self.run_queue("move", "second", "--before", "first")
         self.assertEqual((self.order(), first(self.data())["name"]), (["second", "first"], "first"), "no brief slips in before it")

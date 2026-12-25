@@ -12,26 +12,26 @@
     "claude-opus-5-6"
   ],
   "started": "2026-12-24T17:28:28.448Z",
-  "ended": "2026-12-25T01:02:54.382Z",
-  "duration_seconds": 27266,
+  "ended": "2026-12-25T01:42:24.761Z",
+  "duration_seconds": 29636,
   "stats": {
-    "turns": 15,
-    "api_calls": 100,
-    "tool_calls": 157,
+    "turns": 17,
+    "api_calls": 132,
+    "tool_calls": 192,
     "tool_errors": 2,
     "compactions": 1,
     "peak_context_tokens": 278953,
     "usage": {
-      "input_tokens": 236,
-      "output_tokens": 107985,
-      "cache_read_input_tokens": 16622405,
-      "cache_creation_input_tokens": 405923
+      "input_tokens": 310,
+      "output_tokens": 140108,
+      "cache_read_input_tokens": 23369019,
+      "cache_creation_input_tokens": 489415
     }
   },
   "tools": {
-    "Bash": 143,
-    "CronCreate": 4,
-    "CronDelete": 3,
+    "Bash": 176,
+    "CronCreate": 5,
+    "CronDelete": 4,
     "Monitor": 3,
     "ToolSearch": 2,
     "TaskStop": 1,
@@ -58,24 +58,24 @@
     {
       "index": 1,
       "started": "2026-12-25T00:09:38.780Z",
-      "ended": "2026-12-25T01:02:54.382Z",
-      "turns": 5,
-      "api_calls": 41,
+      "ended": "2026-12-25T01:42:24.761Z",
+      "turns": 7,
+      "api_calls": 73,
       "usage": {
-        "input_tokens": 98,
-        "output_tokens": 34823,
-        "cache_read_input_tokens": 4748031,
-        "cache_creation_input_tokens": 148521
+        "input_tokens": 172,
+        "output_tokens": 66946,
+        "cache_read_input_tokens": 11494645,
+        "cache_creation_input_tokens": 232013
       },
-      "peak_context_tokens": 170072
+      "peak_context_tokens": 253564
     }
   ],
   "log": {
-    "sha256": "f6f023549b308aebeb3e42c9667a361c9d7483b5f7f2166aff896f386c069878",
-    "bytes": 1176981,
-    "lines": 1237,
+    "sha256": "91597495ebb29807ff579efbcb03899f1b020fdf2c8cddda53e685fceaf90163",
+    "bytes": 1466983,
+    "lines": 1533,
     "gzip_bytes": null,
-    "cutId": "8ae9ac61b598aed797cf3ec121d09932a5685a56bc86767fe5d3e0f952d0a645",
+    "cutId": "b01ae6be4b37a41a444d9889b611e067ea4e4b0c2ff1f67c49f0b1f892094c43",
     "generation": 1,
     "stream": "162a5bb2-d3f8-4ec1-9831-ccbab6716ce9"
   },
@@ -112,6 +112,30 @@
       "summary": "proof-01-final · 4 passed",
       "body": "Outputs applied for 4 of the 4 job(s). 20261224-235943-proof-01-final-random-arrays-4c59e65b: passed: 1 passed step(s) in 10m05s, peak 644.0 MiB (estimated 20m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261224-235943-proof-01-final-random-edges-e41b9e08: passed: 1 passed step(s) in 15m05s, peak 584.2 MiB (estimated 25m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261224-235943-proof-01-final-random-loops-c2cbcbbc: passed: 1 passed step(s) in 10m01s, peak 827.1 MiB (estimated 35m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261224-235943-proof-01-final-random-wide-537c8ca8: passed: 1 passed step(s) in 14m06s, peak 1.3 GiB (estimated 15m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
       "log_sha256": "f6f023549b308aebeb3e42c9667a361c9d7483b5f7f2166aff896f386c069878"
+    },
+    {
+      "change_id": "zyqrtqxnvxwmorkwzqwpklvrtlnxnsqo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Keep a pair from waiting on notes nobody collects",
+      "body": "The first live pairs got stuck twice. A reviewer asked to be told when its worker starts. A worker stopped right after its handoff, so its reviewer's four notes stayed unseen until the user wrote to it. A third note lay beside an idle reviewer for five and a half minutes.\n\nA wait on a partner now also ends when a note is held for the caller's own next checkpoint, and the inbox counts such notes. Neither shows what a note says, and only a check releases it. The pairs skill tells a reviewer to start watching when it joins, and a worker to wait for its review before it stops.\n\nVerified: the new test repeats the held note with the real journal, and fails without the change. 171 quick test targets passed and 168 replays agree. 1,527 slower tests have not run, as the user decides when they do.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+      "log_sha256": "624c932ae8fc47265dbdc432c04a52efe63a002a62577bf25888ab3a89c6c2f9"
+    },
+    {
+      "change_id": "vmsvxusyxntusumtkxxnqmwrnlqlzsrn",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "proof-01-final · 9 passed",
+      "body": "Outputs applied for 9 of the 9 job(s). 20261224-235943-proof-01-final-random-calendar-f8b28f8e: passed: 1 passed step(s) in 37m48s, peak 1.1 GiB (estimated 40m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261224-235943-proof-01-final-random-collections-a692c375: passed: 1 passed step(s) in 8m11s, peak 566.1 MiB (estimated 35m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261224-235943-proof-01-final-random-cut-pairs-f22da8f3: passed: 1 passed step(s) in 30m12s, peak 547.1 MiB (estimated 25m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261224-235943-proof-01-final-random-ends-3a9a5761: passed: 1 passed step(s) in 6m15s, peak 583.7 MiB (estimated 10m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261224-235943-proof-01-final-random-floats-6e5baaf3: passed: 1 passed step(s) in 4m14s, peak 473.1 MiB (estimated 15m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261224-235943-proof-01-final-random-identities-1309df75: passed: 1 passed step(s) in 9m30s, peak 863.6 MiB (estimated 12m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261224-235943-proof-01-final-random-inputs-559082af: passed: 1 passed step(s) in 32m03s, peak 832.6 MiB (estimated 25m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261224-235943-proof-01-final-random-library-0e2c20cb: passed: 1 passed step(s) in 13m51s, peak 591.7 MiB (estimated 25m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). 20261224-235943-proof-01-final-random-objects-40d7e70d: passed: 1 passed step(s) in 5m38s, peak 502.9 MiB (estimated 10m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
+      "log_sha256": "466d11c6677894bef6411925306446b3416cfe390c63d61f7c26faff0b5f824b"
+    },
+    {
+      "change_id": "omzorsnnxwxpxmzlpuxzkkozmmwrrnmy",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "proof-01-final · 1 passed, 1 failed",
+      "body": "Outputs applied for 1 of the 2 job(s); 1 kept under outputs/, not applied (the job didn't pass). 20261224-235943-proof-01-final-random-cut-92d3a100: failed: 1 failed step(s) in 24m14s, peak 688.6 MiB (estimated 25m00s, 6.0 GiB); 1 output file(s) changed 20261224-235943-proof-01-final-random-plain-f1b3e551: passed: 1 passed step(s) in 11m24s, peak 912.9 MiB (estimated 10m00s, 6.0 GiB); 1 output file(s) changed Applied 1 output(s). Collected by the shared verification keeper.",
+      "log_sha256": "91597495ebb29807ff579efbcb03899f1b020fdf2c8cddda53e685fceaf90163"
     }
   ],
   "logs": {
@@ -139,6 +163,33 @@
       "lines": 1237,
       "gzip_bytes": null,
       "cutId": "8ae9ac61b598aed797cf3ec121d09932a5685a56bc86767fe5d3e0f952d0a645",
+      "stream": "162a5bb2-d3f8-4ec1-9831-ccbab6716ce9",
+      "generation": 1
+    },
+    "624c932ae8fc47265dbdc432c04a52efe63a002a62577bf25888ab3a89c6c2f9": {
+      "url": null,
+      "bytes": 1324731,
+      "lines": 1376,
+      "gzip_bytes": null,
+      "cutId": "4314b5484b70d124d78dfca0c71c35fe58cedfa27168e8772ef8e5f72a43105f",
+      "stream": "162a5bb2-d3f8-4ec1-9831-ccbab6716ce9",
+      "generation": 1
+    },
+    "466d11c6677894bef6411925306446b3416cfe390c63d61f7c26faff0b5f824b": {
+      "url": null,
+      "bytes": 1397098,
+      "lines": 1473,
+      "gzip_bytes": null,
+      "cutId": "bf646f7b3820a8e40a0dcf0945836d71724c3e71a83c47605c6c8c9ec52ccbed",
+      "stream": "162a5bb2-d3f8-4ec1-9831-ccbab6716ce9",
+      "generation": 1
+    },
+    "91597495ebb29807ff579efbcb03899f1b020fdf2c8cddda53e685fceaf90163": {
+      "url": null,
+      "bytes": 1466983,
+      "lines": 1533,
+      "gzip_bytes": null,
+      "cutId": "b01ae6be4b37a41a444d9889b611e067ea4e4b0c2ff1f67c49f0b1f892094c43",
       "stream": "162a5bb2-d3f8-4ec1-9831-ccbab6716ce9",
       "generation": 1
     }

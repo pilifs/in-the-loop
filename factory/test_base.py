@@ -13,7 +13,7 @@ from unittest import mock
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from factory import areas, run  # noqa: E402
 from factory.base import decided, git_pinned, own_code, person, places, refs  # noqa: E402
-from factory.base.problem import Problem  # noqa: E402
+from factory.base.problem import Problem, shown  # noqa: E402
 sys.path.append(str(Path(__file__).resolve().parents[1] / "lib/tools"))
 from cost_tier import cost  # noqa: E402
 
@@ -162,6 +162,26 @@ class Refs(unittest.TestCase):
     def test_recorded_ids_come_from_these_exact_bytes(self):
         self.assertEqual(refs.encoded({"b": [1, None], "a": "é"}), '{"a":"\\u00e9","b":[1,null]}')
         self.assertEqual(refs.key(["x"]), "cd65ea2c2ad99e94a85b1b6df72efef9cb2ed0ae933a60c32ce16317f7d7d6aa")  # sha256 of ["x"]
+
+    def test_what_is_shown_of_an_error_is_only_what_the_code_itself_spells_out(self):
+        def fails(put_in):
+            if put_in is None:
+                raise refs.WriterError("the ledger changed during the copy")
+            if put_in:
+                raise OSError(f"could not read the file {put_in}: denied")
+            raise ValueError("".join(("private ", "words of another program")))
+
+        def of(put_in):
+            try:
+                fails(put_in)
+            except Exception as exc:
+                return shown(exc)
+
+        where = "test_base.of > test_base.fails"
+        self.assertEqual(of(None), {"gap": "WriterError", "reason": "the ledger changed during the copy", "where": where})
+        self.assertEqual(of("/home/someone/key"), {"gap": "OSError", "reason": "could not read the file …", "where": where})
+        self.assertEqual(of(""), {"gap": "ValueError", "where": where})
+        self.assertEqual(shown(KeyError("never raised")), {"gap": "KeyError"})
 
     def test_a_refusal_of_the_writer_is_a_problem_and_still_a_value_error(self):
         self.assertEqual(refs.path_scope(iter(["z", "a/b", "z"])), ["a/b", "z"])
