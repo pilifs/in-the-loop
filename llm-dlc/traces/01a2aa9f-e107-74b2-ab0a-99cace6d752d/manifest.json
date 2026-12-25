@@ -12,28 +12,28 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-25T00:41:15.726Z",
-  "ended": "2026-12-25T22:05:37.258Z",
-  "duration_seconds": 77062,
+  "ended": "2026-12-25T22:51:26.211Z",
+  "duration_seconds": 79810,
   "stats": {
-    "turns": 12,
-    "api_calls": 1125,
-    "tool_calls": 1837,
+    "turns": 13,
+    "api_calls": 1164,
+    "tool_calls": 1900,
     "tool_errors": 25,
     "compactions": 2,
     "peak_context_tokens": 548331,
     "usage": {
-      "input_tokens": 1581035,
-      "output_tokens": 342768,
-      "cache_read_input_tokens": 338096744,
+      "input_tokens": 1622831,
+      "output_tokens": 351611,
+      "cache_read_input_tokens": 355653995,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 847,
-    "Bash": 798,
+    "exec": 879,
+    "Bash": 826,
     "wait": 76,
     "send_message": 63,
-    "followup_task": 39,
+    "followup_task": 42,
     "send_message_to_user_async": 5,
     "sleep": 4,
     "spawn_agent": 3,
@@ -72,24 +72,24 @@
     {
       "index": 2,
       "started": "2026-12-25T18:17:05.728Z",
-      "ended": "2026-12-25T22:05:37.258Z",
-      "turns": 2,
-      "api_calls": 299,
+      "ended": "2026-12-25T22:51:26.211Z",
+      "turns": 3,
+      "api_calls": 338,
       "usage": {
-        "input_tokens": 470924,
-        "output_tokens": 99260,
-        "cache_read_input_tokens": 69593253,
+        "input_tokens": 512720,
+        "output_tokens": 108103,
+        "cache_read_input_tokens": 87150504,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 436325
+      "peak_context_tokens": 472850
     }
   ],
   "log": {
-    "sha256": "5ba814d81478e33aa771b399d4ca0a5669f09a198f59df3857d5e8af9689ba3d",
-    "bytes": 12833820,
-    "lines": 8814,
+    "sha256": "c189d54020141efa12e406da3d6b977e6eb7c9ec6224299a87b08dd8cf42af09",
+    "bytes": 13148570,
+    "lines": 9128,
     "gzip_bytes": null,
-    "cutId": "4aebaebb78c225f3270cfae2e8547126774a9c65c93a9cd06ac82328d44c3218",
+    "cutId": "6335d9a8e92c7f88a3c96f4a87764f6d6637db32af41791c452f8d5295045c01",
     "generation": 1,
     "stream": "01a2aa9f-e107-74b2-ab0a-99cace6d752d"
   },
@@ -294,6 +294,14 @@
       "summary": "Verify journal copies one group at a time",
       "body": "Run the standard rule over a compact record of first deliveries and applied causes. Verify both the head and byte boundary before checking unique payloads. Build the payload location table once, limit concurrent inflation of packed blocks and retain the independent pack and live row checks.\n\nOn the same 300,000-event synthetic packed copy, peak RSS fell from 219,752 to 54,324 KiB. Both the copy and row checks passed with a 128 MiB limit. The old and new binaries agreed on 21 intact and damaged examples. See llm-dlc/loops/sha-7-results.md for setup and limits.\n\nFour focused unit checks passed. Quick run be4761b77f4d4cdc98d85da9f655c139 passed with a verified retry of the independent simulator shutdown test. All 199 saved replays agreed.",
       "log_sha256": "5ba814d81478e33aa771b399d4ca0a5669f09a198f59df3857d5e8af9689ba3d"
+    },
+    {
+      "change_id": "yrrnvronwlzuvrylylxmlklssutxytwu",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Warn when a journal in the daily backup exceeds 300 MB",
+      "body": "Use the largest confirmed event length including packed blocks. Ignore payloads and reserved room. A single diagnostic leaves the copy, retention and transfer decisions unchanged.\n\nChecked exact and above-threshold sizes on synthetic files. Quick run eeda3c882f3948e099c253b69258a757 passed 97 tests and all 200 saved replays.",
+      "log_sha256": "c189d54020141efa12e406da3d6b977e6eb7c9ec6224299a87b08dd8cf42af09"
     }
   ],
   "logs": {
@@ -492,6 +500,15 @@
       "lines": 8814,
       "gzip_bytes": null,
       "cutId": "4aebaebb78c225f3270cfae2e8547126774a9c65c93a9cd06ac82328d44c3218",
+      "stream": "01a2aa9f-e107-74b2-ab0a-99cace6d752d",
+      "generation": 1
+    },
+    "c189d54020141efa12e406da3d6b977e6eb7c9ec6224299a87b08dd8cf42af09": {
+      "url": null,
+      "bytes": 13148570,
+      "lines": 9128,
+      "gzip_bytes": null,
+      "cutId": "6335d9a8e92c7f88a3c96f4a87764f6d6637db32af41791c452f8d5295045c01",
       "stream": "01a2aa9f-e107-74b2-ab0a-99cace6d752d",
       "generation": 1
     }

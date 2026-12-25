@@ -952,6 +952,8 @@ Git refs ([`backup.py`](../factory/services/backup.py)). It lies on both disks, 
 `/srv/in-the-loop/itl-backups`. Before a copy counts, `itl` reads each journal, and each still has to go on from the entry
 that ended it in the last good copy. When the primary disk has no good copy left, the latest good copy
 on the other disk supplies that comparison. A failed check leaves a `.problem` archive and all older copies in place.
+The backup prints one warning if the largest journal exceeds 300 MB of confirmed event bytes before compression.
+This includes packed events and excludes payloads and space reserved for later writes. The warning leaves the backup eligible for retention and transfer.
 `python3 factory now` reports a problem with the latest copy or a delay of two days. Each disk keeps the last good copy of
 the latest 14 days with backups and the first good copy of every month.
 
