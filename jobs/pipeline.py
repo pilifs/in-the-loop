@@ -3993,15 +3993,16 @@ def cmd_resolve(args):
             written[-1]["inventory"] = {p.relative_to(ROOT).as_posix(): sha256(p.read_bytes()) for p in (path, target)}
         uncommitted_resolvers[key] = written[-1]["path"]
     if args.json:
-        print(json.dumps({"schema": "itl-job-resolve/v1", "written": written, "skipped": skipped}, indent=2))
+        print(json.dumps({"schema": "itl-job-resolve/v1", "dryRun": args.dry_run, "written": written, "skipped": skipped}, indent=2))
         return 0
+    verb = "would write" if args.dry_run else "wrote"
     for row in written:
-        print(f"wrote {row['path']}: resolves readiness {row['key'][:12]} for {', '.join(row['wantedBy'])}")
+        print(f"{verb} {row['path']}: resolves readiness {row['key'][:12]} for {', '.join(row['wantedBy'])}")
     for row in skipped:
         print(f"readiness {row['key'][:12]}: no job written: {row['why']}")
     if not written and not skipped:
         print("no readiness request is unanswered")
-    elif written:
+    elif written and not args.dry_run:
         print(f"Commit {JOBS} and " + " ".join(sorted({row['operation'] for row in written})) + " to admit " +
               ("it" if len(written) == 1 else "them") + ": the resolution job runs on the tree of its commit, which has to hold its operation.")
     return 0
@@ -6736,7 +6737,7 @@ def cmd_submit_manifest(args):
                     register_storage_needs(settings, json.loads(file.read_bytes()))
                 job_moment(state, row["job"], "written", known, by="submit --manifest", batch=said["batch"])
     if args.json:
-        print(json.dumps({"schema": "itl-job-batch-submit/v1", **said}, indent=2))
+        print(json.dumps({"schema": "itl-job-batch-submit/v1", "dryRun": args.dry_run, **said}, indent=2))
         return 0
     did = {}
     for row in said["rows"]:
@@ -6746,7 +6747,10 @@ def cmd_submit_manifest(args):
     print(f"batch {said['batch']}: {len(said['rows'])} row(s), {len(set(said['jobs']))} job(s)" + (" (dry run: nothing written)" if args.dry_run else ""))
     for key in ("written", "there", "superseded"):
         if did.get(key):
-            print(f"  {did[key]} {words[key]}")
+            if args.dry_run and key != "there":
+                print(f"  would write {did[key]} " + ("replacement job(s)" if key == "superseded" else "new job(s)"))
+            else:
+                print(f"  {did[key]} {words[key]}")
     if said["withdrawn"]:
         print(f"  {len(said['withdrawn'])} row(s) the manifest no longer has keep their jobs: {', '.join(said['withdrawn'])}")
     if not args.dry_run:
@@ -7204,7 +7208,7 @@ def main(argv=None):
     p.add_argument("--by")
     p.add_argument("--session")
     p.add_argument("--run-phase", choices=["generation", "setup", "domain", "watcher"])
-    p.add_argument("--dry-run", action="store_true")
+    p.add_argument("--dry-run", action="store_true", help="show which resolution jobs would be written without creating them")
     p.add_argument("--json", action="store_true")
     p.set_defaults(func=cmd_resolve)
 

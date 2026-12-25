@@ -366,6 +366,9 @@ admits a **resolution job** for it by committing what `python3 jobs/pipeline.py 
 scheduler as any other. The [source policy](#readiness-sources) applies to the resolver.
 Only a resolution job's steps are told those sources.
 
+Use `resolve --dry-run` to preview which jobs would be written. With `--json`, `dryRun` is true and
+`written` lists the proposed jobs. A preview creates no files to commit.
+
 ### Prepared inputs and resolution
 
 **What a step on a view is given.** The view by the variable the operation names (and `ITL_READINESS_VIEW`),
@@ -1453,6 +1456,9 @@ python3 jobs/pipeline.py wait --batch NAME                        # until every 
 python3 jobs/pipeline.py wait --collected ID [ID ...] --timeout 540 --json
 python3 jobs/pipeline.py batch NAME                               # row by row: job, state, reason, result, earlier jobs
 ```
+
+For `submit --manifest FILE --dry-run --json`, `dryRun` is true. Each row's `did` describes the
+proposed action. A row marked `written` in this preview would create a job on submission.
 
 ```json
 {"schema": "itl-job-batch/v1", "batch": "boot-s-setup", "title": "...", "created": "2026-11-28T09:00:00+00:00",

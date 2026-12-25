@@ -12,26 +12,26 @@
     "gpt-6.3-astra"
   ],
   "started": "2026-12-24T17:31:35.909Z",
-  "ended": "2026-12-25T22:21:48.941Z",
-  "duration_seconds": 103813,
+  "ended": "2026-12-25T22:23:22.043Z",
+  "duration_seconds": 103906,
   "stats": {
     "turns": 12,
-    "api_calls": 934,
-    "tool_calls": 1734,
+    "api_calls": 945,
+    "tool_calls": 1760,
     "tool_errors": 18,
     "compactions": 3,
     "peak_context_tokens": 400492,
     "usage": {
-      "input_tokens": 1729628,
-      "output_tokens": 307858,
-      "cache_read_input_tokens": 178164196,
+      "input_tokens": 1748379,
+      "output_tokens": 311113,
+      "cache_read_input_tokens": 181217764,
       "cache_creation_input_tokens": 0
     }
   },
   "tools": {
-    "exec": 913,
-    "Bash": 747,
-    "apply_patch": 67,
+    "exec": 924,
+    "Bash": 761,
+    "apply_patch": 68,
     "wait": 5,
     "request_user_input_async": 1,
     "send_message_to_user_async": 1
@@ -58,6 +58,7 @@
     "~/code/in-the-loop-set/jobs/storage_capacity.py",
     "~/code/in-the-loop-set/jobs/storage_copy.py",
     "~/code/in-the-loop-set/jobs/test_delayed_setup.py",
+    "~/code/in-the-loop-set/jobs/test_job_attempt_events.py",
     "~/code/in-the-loop-set/jobs/test_repository_cleanup.py",
     "~/code/in-the-loop-set/jobs/test_source_grants.py",
     "~/code/in-the-loop-set/jobs/test_storage.py",
@@ -125,24 +126,24 @@
     {
       "index": 3,
       "started": "2026-12-25T17:44:14.215Z",
-      "ended": "2026-12-25T22:21:48.941Z",
+      "ended": "2026-12-25T22:23:22.043Z",
       "turns": 3,
-      "api_calls": 242,
+      "api_calls": 253,
       "usage": {
-        "input_tokens": 260956,
-        "output_tokens": 65137,
-        "cache_read_input_tokens": 39154184,
+        "input_tokens": 279707,
+        "output_tokens": 68392,
+        "cache_read_input_tokens": 42207752,
         "cache_creation_input_tokens": 0
       },
-      "peak_context_tokens": 268135
+      "peak_context_tokens": 286758
     }
   ],
   "log": {
-    "sha256": "63deeebce08f3526638613dc2d315517ca80ee8d43609a69b85c02d1d6a9c358",
-    "bytes": 9794533,
-    "lines": 7490,
+    "sha256": "db8cee6866f2fb42e7e71cb108e85901fb12b7df380a43d7eec10b0a08b95253",
+    "bytes": 9963956,
+    "lines": 7587,
     "gzip_bytes": null,
-    "cutId": "a93d090eb3f826ffb4f34fa9b7e3a407ddc230139d264339585c775b6fb584f8",
+    "cutId": "d99b91be622cd7d15a5dfb5148e33ad469be05e8432b671b3f660afe61355a0b",
     "generation": 1,
     "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04"
   },
@@ -379,6 +380,14 @@
       "summary": "Release the storage journal lock before measuring job folders",
       "body": "Keep the allocation and hold snapshot together under the lock, then run owner checks and both filesystem walks outside it. Skip mismatched accounting generations or states. Record the plan once and keep the release and purge checks serialized.\n\nOn a disposable volume an independent allocation could not take the writer lock from any of the three checks before the change. All three allocations now complete during the checks. The quick selection passed 1,580 tests, 200 replays and both registers. No live storage was exercised.",
       "log_sha256": "63deeebce08f3526638613dc2d315517ca80ee8d43609a69b85c02d1d6a9c358"
+    },
+    {
+      "change_id": "xvozmxskspkylnrzklnxyxwnlpwkwzqo",
+      "commit_id": null,
+      "immutable": false,
+      "summary": "Distinguish queue previews from completed writes",
+      "body": "Use prospective wording in resolve and manifest previews and omit the instruction to commit a simulated resolution. Expose dryRun in both JSON reports while preserving written and the existing batch row actions for callers.\n\nA disposable one-request fixture and a two-row manifest reproduced the misleading success messages with zero job files. The corrected outputs describe the proposed writes and leave the fixture empty. The quick selection passed 1,661 tests and 200 replays. The guides and registers passed.",
+      "log_sha256": "db8cee6866f2fb42e7e71cb108e85901fb12b7df380a43d7eec10b0a08b95253"
     }
   ],
   "logs": {
@@ -595,6 +604,15 @@
       "lines": 7490,
       "gzip_bytes": null,
       "cutId": "a93d090eb3f826ffb4f34fa9b7e3a407ddc230139d264339585c775b6fb584f8",
+      "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04",
+      "generation": 1
+    },
+    "db8cee6866f2fb42e7e71cb108e85901fb12b7df380a43d7eec10b0a08b95253": {
+      "url": null,
+      "bytes": 9963956,
+      "lines": 7587,
+      "gzip_bytes": null,
+      "cutId": "d99b91be622cd7d15a5dfb5148e33ad469be05e8432b671b3f660afe61355a0b",
       "stream": "01a2a91b-323c-78b1-ae03-8e94c63bdd04",
       "generation": 1
     }
